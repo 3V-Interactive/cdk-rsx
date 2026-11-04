@@ -17,7 +17,7 @@ improvement; combined release qualification remains separate.
 | Measured runtime | PocketIC 16.0.0, SHA-256 `69e324bdb68d32d878b7a9504b1379f08f8d1921272bacb065b0fabb3d0f3792` | Actual benchmark target; exact replica revision not recovered |
 
 The October dependency comes from the pinned [workspace manifest](https://github.com/dfinity/ic/blob/ef2369f7abab66b2254995e73355002a8130987f/Cargo.toml#L1003).
-Fetched source hashes are in [source-manifest.json](../../archive/artifacts/2026-10-17-round2-wasm-runtime/source-manifest.json).
+Fetched source hashes are in source-manifest.json.
 Do not apply an arbitrary new Wasmtime option to our SDK: the replica owns that
 configuration. The separate [IC memory-cost investigation](2026-10-17-ic-memory-cost-model.md)
 explains tracking regions and stable first-access behavior.
@@ -83,7 +83,7 @@ loads and 3,481 SIMD stores. The Map artifact likewise already uses both bulk
 memory and SIMD. These are code-site counts, not runtime frequencies or cost
 shares. Merely enabling those target features cannot be the next optimization.
 [Reproducible WAT inventory](../2026-10-17-round2-scalar-inline/inspect.py),
-[RTree evidence](../2026-10-17-round2-scalar-inline/baseline-rtree-codegen.json)
+RTree evidence
 
 The same artifact contains a 28-line `storage::get64` function with overflow and
 slice-length branches, called from 25 static sites. Ordinary `decode_block`
@@ -92,7 +92,7 @@ this generic decoder. `put64` and `id_at` also survive out of line. This creates
 a concrete opportunity to expose static bounds to LLVM without removing a single
 source-level safety check. The separately owned ordinary-read experiment already
 inlines `live_arena` and `decode_block`; do not mix its gain into this experiment.
-[Decoder extract](../2026-10-17-round2-scalar-inline/baseline-rtree-get64-0.wat.txt),
+Decoder extract,
 [ordinary-read experiment](../2026-10-17-round2-read-codegen/README.md)
 
 The standalone scalar candidate has now built: all 25 `get64` calls disappear,
@@ -107,15 +107,15 @@ save exactly 5,657,828 across the tested budgets and both backings (0.54–1.22%
 That uniform delta is consistent with shared decoder work, not a changed memory
 layout; it does not attribute every emitted instruction individually. Root
 shortlisted the patch for combined qualification.
-[Standalone screen](../../archive/artifacts/2026-10-17-round2/scalar-inline/report.md).
-[Candidate RTree evidence](../2026-10-17-round2-scalar-inline/candidate-rtree-retained-codegen.json)
+Standalone screen.
+Candidate RTree evidence
 
 ## Ranked experiments
 
 1. **Inline the tiny shared scalar decoder.** Add `#[inline(always)]` only to
    `storage::get64`. Fixed callers can become direct loads and dynamic callers
    retain checks. The isolated patch is
-   [source.patch](../2026-10-17-round2-scalar-inline/source.patch), SHA-256
+   source.patch, SHA-256
    `efd72f68d8c2fce10813fee0bf4d9efbbcc525ba547a844603beeb55827655c8`.
    Check generated code, all shared consumers and malformed-storage tests.
    Extra code growth or changed instruction placement can offset the gain.
@@ -167,6 +167,6 @@ archived RTree and Map Wasms, both placements, confirms that Store `get64` calls
 remain absent and dynamic `id_at` keeps bounds-failure branches. The combined
 helper changes also eliminate Store `decode_block` as a separate function;
 Map's unrelated collection decoder still exists. Exact hashes and extracts are
-in [combined codegen evidence](../2026-10-17-round2-scalar-inline/combined-rtree-retained-codegen.json).
+in combined codegen evidence.
 The full combination improves 1,986 of 2,004 API cases and leaves 18 regressions;
 its three-trial results must not be presented as the isolated scalar saving.

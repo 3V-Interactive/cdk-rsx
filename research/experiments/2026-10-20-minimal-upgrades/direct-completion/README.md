@@ -37,7 +37,7 @@ Those overlapping body counters do not isolate clone/copy costs or predict an
 instruction reduction. Performance selection requires the ordinary complete
 workload after fresh canonical compilation.
 
-The [native receipt](evidence/native-receipt.json) records **67 passing checks**:
+The native receipt records **67 passing checks**:
 12 Fourcans and 55 Takt checks, with no failures or ignored cases. Existing
 timeouts, late replies, attempt fences, partial certainty, history ordering,
 capacity, parallel joins, inline reentry and exact saved requests remain covered.
@@ -65,16 +65,16 @@ Arbitrary mutating size functions are not admitted by that contract.
 
 The ordinary canonical Fourcans build used frozen engine source `d2ea2429` and
 677 unchanged input records; generated public Wire is exactly the reference.
-Its [manifest](evidence/ordinary-build-manifest.json.gz) and
-[build log](evidence/ordinary-build.log.gz) preserve that artifact. Parent-run
+Its manifest and
+build log preserve that artifact. Parent-run
 exact Heavy16 passed at **125,641,551,522 instructions**, about **4.45% below**
 the `0e438796` baseline of 131.499B, with 51 rounds and 387.625 MiB peak memory.
 Heap-page charges were 80,629,360,000 instructions and nearly unchanged; the
 residual is not a pure CPU measurement. The parent also passed all five ordinary
 application IC gates. Their raw workload evidence remains parent-owned.
 
-Fresh [callback results](evidence/callback/actual-ic.json) pass all **11 existing
-real-IC recovery gates**, and [IC logs](evidence/callback/callback-trap-logs.json)
+Fresh callback results pass all **11 existing
+real-IC recovery gates**, and IC logs
 prove one Reactor acknowledgement trap, one native mapper trap and two handler
 traps. These are real awaited SDK callback/cleanup paths. Exact packet/request
 identity, pending-KEEP rollback, capacity-one reuse, explicit reconciliation,
@@ -88,7 +88,7 @@ runtime input bytes are identical. The fresh callback Wasm SHA-256 is
 `a901c77e3008290a2517eab3aa1562349e30ff3e70b9cbe26dd61eb9c7a131dc`.
 Both builds freeze 677 inputs; the runner verifies 689 callback input/output
 records. Only owned PocketIC instance 73 was deleted; the pinned shared server
-at port 42653 remains unchanged. The [receipt](evidence/callback/receipt.json)
+at port 42653 remains unchanged. The receipt
 records source/artifact identities, original runner and collector hashes,
 compressed source pins and build/run logs. The unchanged collector retains an
 old descriptive artifact label; current identity comes from the dynamically

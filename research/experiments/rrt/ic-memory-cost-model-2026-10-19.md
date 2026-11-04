@@ -14,7 +14,7 @@ Source pins are Motoko compiler/runtime
 has SHA256 `69e324bdb68d32d878b7a9504b1379f08f8d1921272bacb065b0fabb3d0f3792`.
 The IC source revision is the package's recorded source identity, separately
 from that executable hash. File hashes and raw evidence are in the
-[source receipt](ic-memory-cost-model-2026-10-19.json).
+source receipt.
 
 | Mechanism and actual source | Access/write/allocation pattern | IC consequence and strength of evidence |
 | --- | --- | --- |

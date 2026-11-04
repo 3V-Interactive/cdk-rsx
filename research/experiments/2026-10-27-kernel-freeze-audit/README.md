@@ -55,7 +55,7 @@ the failed Arena and forgets the inconsistent Store to avoid obscuring the
 observation with its expected destructor failure. An eventual fix requires an
 actual IC rollback test too.
 
-[Evidence](evidence/index.json) preserves source probes, dependency lock,
+Evidence preserves source probes, dependency lock,
 toolchain identity, complete native logs and result summaries by hash. Capacity
 probes are small deterministic examples, not 500 GiB or instruction benchmarks.
 The directory complexity finding follows the current search loop; no new IC

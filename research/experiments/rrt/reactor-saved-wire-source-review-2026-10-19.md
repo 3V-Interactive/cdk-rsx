@@ -2,9 +2,9 @@
 
 The exact V2 source at `e8b70cb4`, rebased on selected `7cd645fd`, has no blocking
 lifetime or scheduler-boundary issue in this read-only review. The
-[V2 receipt](qualification/reactor-saved-wire-source-review-2026-10-19/v2-receipt.json)
+V2 receipt
 pins the four runtime files and their archived source. The earlier
-[V1 receipt](qualification/reactor-saved-wire-source-review-2026-10-19/receipt.json)
+V1 receipt
 remains historical: its route-materialization budget caveat is resolved by V2.
 No new build, diagnostic run or performance claim belongs to this review.
 

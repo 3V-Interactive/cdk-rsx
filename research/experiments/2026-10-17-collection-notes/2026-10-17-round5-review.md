@@ -77,7 +77,7 @@ frozen manifest.
 
 ## Measurement boundary
 
-The [round-five pin](../../archive/artifacts/2026-10-17-round5/baseline.json), SHA
+The round-five pin, SHA
 `8003f39865cafd2ae2f45aeee2846f538bee6fc6f199a70e5b74e3dcec5a260f`,
 matches thirteen frozen evidence inputs, 195 harness inputs, the runner and all
 26 baseline Wasms. The reporting successor changes only its pin and round/control
@@ -94,7 +94,7 @@ evidence is reused by path and hash instead of copied into another full archive.
 
 ## Screen evidence
 
-The [Write-fusion screen](../../archive/artifacts/2026-10-17-round5/access/comparison/summary.json)
+The Write-fusion screen
 passes independent numeric/provenance review. Its 1,492 cases show 494 improved,
 910 unchanged and 88 regressed body intervals; inner intervals show 501 improved,
 910 unchanged and 81 regressed. All observed memory metrics are unchanged;
@@ -116,7 +116,7 @@ snapshot, guards, cleanup and 126 native executions verify. The focused fixture
 contains eight tests; an initial preparation message incorrectly said nine.
 The final repeated and lifecycle gates below subsequently qualified this composition.
 
-The [Hash-clear screen](../../archive/artifacts/2026-10-17-round5/hash-clear/comparison/summary.json)
+The Hash-clear screen
 also passes independent numeric/provenance review. All 348 cases yield sixteen
 improvements, 320 ties and twelve regressions in both intervals. HashMap clearing
 100,000 entries across 98 calls improves 37.72788% retained and 41.41303% stable.
@@ -128,7 +128,7 @@ compiler closures, eight shards, guards, cleanup and 52 native executions verify
 The identical native diagnostic records zero key hash/decode/equality calls and
 fewer successful backing calls/bytes; it does not attribute IC instruction fees.
 
-The [Map-clear screen](../../archive/artifacts/2026-10-17-round5/map-clear/comparison/summary.json)
+The Map-clear screen
 passes independent review: 608 cases show 84 improvements, 524 ties and no losses
 in either interval. Clearing 100,000 entries across 98 calls improves Map by
 49.16497% retained and 51.38107% stable, and Set by 55.59132% and 57.46104%.
@@ -141,7 +141,7 @@ size increases by 4,596–4,655 bytes (0.37–0.40%), consistent with the additi
 statically selected repair path. The concise reports for all three completed
 screens pass their displayed tables, links, input hashes and scope qualifications.
 
-The [allocator screen](../../archive/artifacts/2026-10-17-round5/allocator/comparison/summary.json)
+The allocator screen
 also passes independent numeric/provenance review: 1,960 cases show 132 gains,
 1,796 ties and 32 losses in both intervals. All observed operation and population
 memory metrics are unchanged, with 216 and four unavailable values respectively.
@@ -154,12 +154,12 @@ These small shared-layer gains do not make the standalone improvements additive.
 
 ## Combined source release
 
-The [six-patch composition](../../archive/artifacts/2026-10-17-round5/combined/composition.json),
+The six-patch composition,
 SHA `0bd5d97a343f2576053611b36ad751c66d4038da0e566769b0933803f79bfd40`,
 reconstructs independently from the immutable baseline: all 37 hunks produce
 exactly the nine declared source/test files. The shared `storage.rs` changes
 remain disjoint. All 335 live and archived qualification inputs match the
-[source manifest](../../archive/artifacts/2026-10-17-round5/qualification-final/source.json),
+source manifest,
 SHA `c9ed59d3414de2354b20199f8c4448954ca2b9c2192c09c3ad4fe3fa73aebb34`.
 These are the only baseline source differences. There is no new public API,
 persisted layout, service cache or benchmark workload change. Source release
@@ -177,7 +177,7 @@ qualified by its final artifacts and receipts.
 
 ## Final performance review
 
-The [045958 full comparison](../../archive/artifacts/2026-10-17-round5/final-comparison/summary.json)
+The 045958 full comparison
 passes independent reconstruction: all 2,940 medians, 8,820 samples, 78 shards,
 exact sample union, source/artifact/compiler identities, unchanged harness and
 cleanup verify. The 415-input benchmark archive contains exactly the nine reviewed
@@ -206,8 +206,8 @@ Each 100,000-entry full clear totals 98 bounded messages; it is not one ordinary
 update with time slicing. Performance review supports acceptance of this exact
 composition; actual IC qualification also passed as recorded below.
 
-The [new-collection qualification](../../archive/artifacts/2026-10-17-round5/new-collection-qualification)
-and [clear companion](../../archive/artifacts/2026-10-17-round5/clear-qualification) pass independent
+The new-collection qualification
+and clear companion pass independent
 actual-artifact review: twelve plus two Wasms, 439 plus 248 archived source
 members, 62 plus thirteen artifacts, compiler closures and wasm64 profiles match.
 All 219 shared inputs match the final qualified composition. Eight lifecycle
@@ -219,7 +219,7 @@ remains. Owned processes and temporary state are removed. These probes do not
 claim a separate ordered Set fixture, query-side clearing, old-format migration
 or full retained-image comparison.
 
-The [existing thirteen-Wasm qualification](../../archive/artifacts/2026-10-17-round5/qualification-final/qualification.md)
+The existing thirteen-Wasm qualification
 also passes independent review. All 335 live/archive inputs, both 324-input
 before/after build guards, 51 canonical/archive artifacts and thirteen installed
 Wasms match. Successful runner exits, runner/server hashes, owned cleanup and

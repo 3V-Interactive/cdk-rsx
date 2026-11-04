@@ -1,7 +1,7 @@
 # Retired HRRT admission diagnostic
 
 [hrrt-admission.mjs](hrrt-admission.mjs) preserves the former
-`hrrt/probes/admission.mjs` byte-for-byte. Its [source receipt](source-receipt.json)
+`hrrt/probes/admission.mjs` byte-for-byte. Its source receipt
 records the original path, size and hash.
 
 The live diagnostic imported an absent `message-instructions.mjs` and assumed

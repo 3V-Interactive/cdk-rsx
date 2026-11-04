@@ -116,7 +116,7 @@ those followups is included here.
 
 ## Reproduction pins
 
-[Compact comparison and artifact/raw hashes](qualification/typed-region-pages-screen-2026-10-19/comparison.json)
+Compact comparison and artifact/raw hashes
 records every arm, source/build receipts and limitations. External reusable
 commands and complete derived rows are in
 `rrt/tmp/perf-round8/typed-region-pages-driver/`; raw results are the four

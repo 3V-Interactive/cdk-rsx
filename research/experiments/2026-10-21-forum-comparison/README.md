@@ -44,7 +44,7 @@ match across arms per fixture. Separate conformance receipts use the exact final
 artifacts and check every Small user/topic/post; benchmark population checks
 sample 32 users, 32 topics and 320 posts. Large verification is not exhaustive.
 
-The [compact evidence manifest](../../benchmarks/forum/evidence/2026-10-21/manifest.json)
+The compact evidence manifest
 indexes eight unchanged result files and compressed receipts containing 13,836
 execution summaries, source/build identities and four final conformance records.
 All 216 selected raw trace exports were hash-checked before retaining their
@@ -89,7 +89,7 @@ multi-index operations do not isolate a storage, allocation, compiler or busines
 computation cause. Exported heap-page fees are included in complete instructions;
 stable-source fees remain included but are not exported separately.
 
-The [heavy evidence manifest](../../benchmarks/forum/evidence/heavy-2026-10-21/manifest.json)
+The heavy evidence manifest
 retains eight exact results, 32 hash-checked trace summaries (396 executions),
 source/build receipts, the contract and small host oracle/harness sources.
 Offline replay checks known FNV vectors, slow BigInt arithmetic, every measured
@@ -119,7 +119,7 @@ both suites the same seeded baseline, with snapshot storage shown separately
 from heap/stable capacity and total accounting. Explicit upgrade checks sample
 stats, the last seeded post and a bounded set of derived summaries/audit rows.
 
-The [scale evidence](../../benchmarks/forum/evidence/scale10-2026-10-21/manifest.json)
+The scale evidence
 retains ten exact completed records, 294 hash-checked trace summaries and 17,598
 execution rows, source/snapshot/calibration receipts and offline oracle replay.
 Exact seed counts, 8,402 committed batches, the pinned server identity, cross-arm

@@ -134,13 +134,13 @@ separate hypotheses not refuted by this narrow result.
 
 ## Evidence and reproduction
 
-- [All case summaries](summary.json), including body/inner deltas and memory equality.
-- [Publication Map raw results](bench/results/operation-publication.json).
-- [Checked-resource Map raw results](bench/results/checked-resource-map.json).
-- [Checked-resource Deque raw results](bench/results/checked-resource-deque.json).
-- [Publication source snapshot](publication-source.tar.gz) and [patch](publication.patch).
-- [Final source snapshot](proof-source.tar.gz) and [patch](proof.patch).
-- [Native publication trace](store-trace.csv).
+- All case summaries, including body/inner deltas and memory equality.
+- Publication Map raw results.
+- Checked-resource Map raw results.
+- Checked-resource Deque raw results.
+- [Publication source snapshot](publication-source.tar.gz) and patch.
+- [Final source snapshot](proof-source.tar.gz) and patch.
+- Native publication trace.
 - `publication-manifest.json` and `proof-manifest.json` preserve source digests;
   each raw result embeds its exact source manifest, runner digest, installed Wasm
   digests, toolchain banner and server digest. `evidence-manifest.json` hashes the

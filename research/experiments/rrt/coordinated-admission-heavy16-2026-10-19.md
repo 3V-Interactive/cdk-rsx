@@ -65,7 +65,7 @@ remaining admission-priority difference is separate. These counters still do not
 prove a Rust-only timer delay: Motoko publishes its send counter in a different
 async stage, and saved per-round first-receive/acceptance entries are unavailable.
 
-The [compact receipt](qualification/coordinated-admission-2026-10-19/receipt.json)
+The compact receipt
 contains candidate raw results, source/build/native proofs and both unchanged IC
 audits. Qualified controls and artifact binaries are reused by path and hash.
 Implementation is `1703534d`, following the source-only correction `0f6f82bd`;

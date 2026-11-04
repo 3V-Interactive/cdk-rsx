@@ -22,7 +22,7 @@ size and trial. Point workloads restore that canister's populated snapshot.
 Every body and loop instruction
 counter is identical across trials. The [tables](TABLES.md) contain all sizes, both placements,
 representative inner loops, and committed memory capacities. The
-[raw report](results.json) retains setup chunks and exact artifacts/provenance.
+raw report retains setup chunks and exact artifacts/provenance.
 
 ## What matches
 
@@ -76,13 +76,13 @@ performance is already competitive and should not be sacrificed for a smaller
 warm-only loop count.
 
 The Motoko compiler, plugin binaries, plugin sources, public modules and core
-inputs are recorded in [build.json](build.json). The current compiler hash
+inputs are recorded in build.json. The current compiler hash
 matches both plugin manifests. RSX Wasm files are exact copies of the final
 shared-optimization artifacts (including matching hashes), with their source
 manifest copied under `artifacts/`. Their full source archive remains at
 `research/artifacts/2026-10-16-store-implementation/final-source.tar.gz` in this
 repository. Both source and artifact hashes were checked after the run by
-[report.py](report.py); see [verification.json](verification.json). An independent
+[report.py](report.py); see verification.json. An independent
 agent reviewed the contracts, runner, memory64 sections, hashes and result ratios.
 
 ## Separate absolute-counter diagnostic

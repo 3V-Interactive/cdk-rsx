@@ -5,7 +5,7 @@ is `1bef4f97412ad88c886f98dd8e343a3210328b584f0f3de074598de55372074d`.
 All 33 changed Rust files exactly match the audited `5388e6d2` source. Neither
 `storage.rs`'s descriptor-cache changes nor the new cache regression test is
 included. The two documentation hunks describe authority only and retain the
-current scope-local admission behavior. The [receipt](qualification/unsafe-memory-authority-review-2026-10-19/receipt.json)
+current scope-local admission behavior. The receipt
 records the exact base and every reviewed file hash.
 
 This boundary is independently required by phase-four Store's existing

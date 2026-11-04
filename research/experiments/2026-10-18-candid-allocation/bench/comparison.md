@@ -23,4 +23,4 @@ Worst selected regression across the 144 normal rows: 1.79%. Worst among the 12 
 
 Rejected alternatives remain visible: [terminal-first general allocation](frontier-comparison/comparison.md) improved the large heap but regressed retained calls and lost contiguous capacity in native pressure tests. The [256KiB codec domain](codec-comparison/comparison.md) added roughly 160–179k instructions to durable calls. Reducing only the domain size to 32 KiB removed that large penalty; no codec/parser simplification was used.
 
-All exact totals, remaining costs and separate cycle deltas: [selected 144 rows](codec32-comparison/comparison.json), [long 12 rows](long-comparison/comparison.json). These are endpoint totals, not an attribution of all remaining instructions to Candid, allocation or business logic. [Source hashes, artifact proofs, raw data and reproduction](README.md).
+All exact totals, remaining costs and separate cycle deltas: selected 144 rows, long 12 rows. These are endpoint totals, not an attribution of all remaining instructions to Candid, allocation or business logic. [Source hashes, artifact proofs, raw data and reproduction](README.md).

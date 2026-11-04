@@ -33,6 +33,6 @@ Wire budgets. It also predates the dynamic shared-page allocator. Do not
 attribute these results to those later changes. The run uses fresh installs;
 the separate app lifecycle packet qualifies typed Wire calls and KEEP upgrades.
 
-Evidence: [matched summary](public-wire-heavy-comparison.json),
-[raw run](runs/rrt-public-wire-first-complete-server-1fc9), and
-[exact source/build packet](../2026-10-19-public-wire/heavy16).
+Evidence: matched summary,
+raw run, and
+exact source/build packet.

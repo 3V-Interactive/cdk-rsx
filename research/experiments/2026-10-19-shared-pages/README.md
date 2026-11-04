@@ -54,7 +54,7 @@ query/trap rollback, old-format rejection and a 256 KiB upgrade input decoded
 before Store reopen. The independent review checks 515 source entries, 561
 execution inputs, artifact hashes and server cleanup. Official PocketIC 16
 receipts and actual results are preserved in the
-[SDK packet](../2026-10-19-shared-pages-sdk/receipts/lifecycle-independent-review.json);
+SDK packet;
 the original run is rrt/tmp/perf-round9/shared-pages-lifecycle/run-b4294990.
 
 The separate [populated SDK screen](../2026-10-19-shared-pages-sdk/README.md)

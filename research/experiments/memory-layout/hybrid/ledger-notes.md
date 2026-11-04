@@ -120,7 +120,7 @@ all three policies. Only host materialization diagnostics may differ.
 
 An independent review also exercised 880 mixed mutations, checks every reachable
 encoded node and rejects an injected old split-order bug; see
-[`ledger-byte-results.json`](ledger-byte-results.json). Target endpoint smokes
+`ledger-byte-results.json`. Target endpoint smokes
 with eight commits represented 8.76M/17.51M initial objects while materializing
 49/51 objects on the host. These are model assurance and tractability checks,
 not IC performance measurements or a qualification of the omitted guarantees.

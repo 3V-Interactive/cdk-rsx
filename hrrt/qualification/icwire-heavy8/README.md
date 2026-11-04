@@ -1,7 +1,7 @@
 # Frozen Wire heavy8 evidence index
 
 This bounded index preserves paths, sizes and hashes instead of duplicating raw
-runs or Wasm binaries. [receipt.json](receipt.json) records the exact 270 frozen
+runs or Wasm binaries. receipt.json records the exact 270 frozen
 inputs at measured `230e996d`, artifact/tool-verifier and raw-run pins, selected
 features, settings, exact work, independent review receipts and every integration
 difference against the existing main shared sources at `5db3c33a`.

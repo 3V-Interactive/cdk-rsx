@@ -4,7 +4,7 @@ Frozen candidate `5388e6d2fa06e0b8d96e30b5f869261abbf8d427` has no
 source-review blocker for the matched provisional IC screen. It is isolated on
 adopted phase-four `e44b8efd`, without the rejected Cell bypass or NativeMap.
 This review runs no builds or tests and does not select the candidate. Exact
-reviewed file hashes are in the [source receipt](qualification/write-descriptor-cache-ic-review-2026-10-19.json).
+reviewed file hashes are in the source receipt.
 
 ## Source facts
 

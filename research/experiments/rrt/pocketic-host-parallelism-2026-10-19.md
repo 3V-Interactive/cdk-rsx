@@ -4,7 +4,7 @@ No exposed independent execution-pool setting can make the existing `Tick`
 subnet loop parallel while preserving its virtual schedule. This is source
 inspection of replica `fc21803c`, corresponding to our pinned PocketIC binary;
 no server modification, build or workload was performed. The
-[receipt](qualification/pocketic-host-parallelism-2026-10-19/receipt.json)
+receipt
 records exact source URLs and hashes.
 
 The [server entry](https://github.com/dfinity/ic/blob/fc21803c3c3a8dd452b3b58b959751c41fecb89c/rs/pocket_ic_server/src/main.rs#L174)

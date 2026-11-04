@@ -107,7 +107,7 @@ BoundedVec experiment may reduce that lift's cost, so the gains cannot simply
 be added. Chat may benefit more from nonempty body/failure byte fields, but
 neither application's runtime cost is measured by this source assessment.
 
-The [source audit](experiments/native-head-engine/evidence/fresh-local-proof/source-audit.json)
+The source audit
 records exact hashes, field-bound arithmetic and declared state counts, and
 reuses the earlier diagnostic by commit. Static traversal counts are not IC
 frequency shares or new profiler evidence. Decision: a narrow opt-in prototype

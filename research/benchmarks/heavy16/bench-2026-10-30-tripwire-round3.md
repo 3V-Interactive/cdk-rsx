@@ -24,14 +24,14 @@ replicated entries and ordinary maintenance are included; discarded query work,
 aborted DTS and scheduler-only work are outside that total. Completed independent
 audits check all 1,648 shards and 44,252 recorded entries per audited run, reconcile
 cycles with zero residual, and rehash source archives and outputs. See the
-[fresh-control comparison](../../experiments/2026-10-30-tripwire-round3/review/fresh-control-matched-comparison.json),
-[codegen comparison](../../experiments/2026-10-30-tripwire-round3/review/codegen-matched-comparison.json),
-[receive](../../experiments/2026-10-30-tripwire-round3/review/receive-matched-comparison.json),
-[state-copy](../../experiments/2026-10-30-tripwire-round3/review/state-copy-matched-comparison.json)
-and [initial streaming](../../experiments/2026-10-30-tripwire-round3/review/streaming-matched-comparison.json)
+fresh-control comparison,
+codegen comparison,
+receive,
+state-copy
+and initial streaming
 comparisons, plus the final
-[flat](../../experiments/2026-10-30-tripwire-round3/review/streaming-flat-matched-comparison.json)
-and [combined](../../experiments/2026-10-30-tripwire-round3/review/combined-matched-comparison.json)
+flat
+and combined
 audits. The combination has its own full measurement; its total is not inferred
 by adding standalone savings.
 
@@ -53,13 +53,13 @@ has a different hash and 524 additional installed bytes. A fresh full run
 reproduces instructions, cycle ledger, traffic, work, latency and capacity
 exactly. Comparisons use this freshly qualified control. Full raw/installed
 hashes and build-source receipts are in the
-[codegen](../../experiments/2026-10-30-tripwire-round3/review/codegen-canonical-review.json)
-and [receive](../../experiments/2026-10-30-tripwire-round3/review/receive-canonical-review.json)
+codegen
+and receive
 canonical audits. The other artifacts have separate
-[publication](../../experiments/2026-10-30-tripwire-round3/review/state-copy-canonical-review.json),
-[streaming](../../experiments/2026-10-30-tripwire-round3/review/streaming-canonical-review.json),
-[flat](../../experiments/2026-10-30-tripwire-round3/review/streaming-flat-canonical-review.json)
-and [combined](../../experiments/2026-10-30-tripwire-round3/review/combined-canonical-review.json)
+publication,
+streaming,
+flat
+and combined
 audits. Receive is 611 installed bytes below fresh control; publication adds
 10,824 bytes (0.296615%). Both fit the approximately 2% budget.
 
@@ -78,8 +78,8 @@ behind a private validated-row capability. Complete external geometry,
 principal lengths, boolean representation and monotone data bounds are checked
 before iteration/admission. Compiler-derived scalar offsets retain one typed
 layout; synchronous ownership and checked payload selection remain. The
-[source review](../../experiments/2026-10-30-tripwire-round3/review/receive-source-review.json)
-and [170-test native receipt](../../experiments/2026-10-30-tripwire-round3/receive/native-summary.json)
+source review
+and 170-test native receipt
 cover malformed suffixes, all 48 width codes, principal boundaries, default
 Reactor and application recipes. `reactor_receive` saves 30,036,076 non-page
 instructions; timer execution adds 1,200. The entire net cycle saving is twice
@@ -117,17 +117,17 @@ instructions / 762,558,088 cycles, including 269,440,000 additional page
 instructions. Flat streaming adds 101,723,327 instructions / 203,446,654 cycles
 despite saving 10,560,000 page instructions. Both independent audits pass. The
 [initial result](../../experiments/2026-10-30-tripwire-round3/review/2026-10-30-streaming-result.md)
-and [compiled flat review](../../experiments/2026-10-30-tripwire-round3/review/streaming-flat-wasm-review.json)
+and compiled flat review
 distinguish observed shared-Call layout/stack changes from unproved causal
 attribution. No ordinary Wire/RRts performance win is claimed.
 
-The exact [selected union](../../experiments/2026-10-30-tripwire-round3/review/combined-source-review.json)
+The exact selected union
 is factory `4851c0849387d9cd8a1d151bc5707a93398c2498`, SDK
 `d0e53afc7b7fdc4b7cf4e2ccbe1e55a386133c4b`, installed SHA-256
 `12f01f912ba783fd001a8644b2d5a657cdf496f911b3d869cd8f24f5cf842e7a`.
-Its [186-check native gate](../../experiments/2026-10-30-tripwire-round3/combined/native-receipt.json)
+Its 186-check native gate
 passes. Actual
-[IC qualification](../../experiments/2026-10-30-tripwire-round3/final-qualification/qualification.json)
+IC qualification
 passes five Fourcans lifecycle checks on that same Heavy image, including
 drained KEEP, history/replay, new work and pending-work rejection/resumption.
 A separate callback image `b24be8a02990…` passes 15 checks and expected
@@ -137,7 +137,7 @@ replace the Heavy or application lifecycle run.
 Persisted record fields are unchanged, but SDK `SCALAR_OFFSETS` changes the
 tooling fingerprint used by compiler-class admission. The fresh `ca57c291`
 control/state-only catalog `5f69e9fc…` differs from receive/combined `d0e53afc`
-catalog `a38fcd69…`. The [catalog proof](../../experiments/2026-10-30-tripwire-round3/review/combined-catalog-review.json)
+catalog `a38fcd69…`. The catalog proof
 shows only the tooling context input changed: state-only shares the control
 class, and combined shares accepted receive's class. Old `ca`→`d0` cross-KEEP
 remains unqualified and its saved class is rejected. No alias, compatibility

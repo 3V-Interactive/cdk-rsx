@@ -22,7 +22,7 @@ the two changed capacities. Timings and allocated bytes are not IC projections.
 
 The report and indexed raw archive are
 [`../../descriptor-cache-capacity-native-2026-10-19.md`](../../descriptor-cache-capacity-native-2026-10-19.md)
-and [`../../qualification/descriptor-cache-capacity-native-2026-10-19/receipt.json`](../../qualification/descriptor-cache-capacity-native-2026-10-19/receipt.json).
+and `../../qualification/descriptor-cache-capacity-native-2026-10-19/receipt.json`.
 
 `boot.py` separately invokes the benchmark's actual generated native root::create
 in all three storage features, with cfg-only cache/Write-scope events. It changes

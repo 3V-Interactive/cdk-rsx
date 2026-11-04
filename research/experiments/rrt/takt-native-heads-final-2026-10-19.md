@@ -22,7 +22,7 @@ empty node-map owner; its nonempty guard remains.
 
 The minimal integration is **ten files: six Collections source/tests and four
 Takt source/tests**, recorded with exact hashes and a net patch in
-[integration.json](qualification/takt-native-heads-final-2026-10-19/integration.json).
+integration.json.
 Its source commits are `b0cf7ebd`, `e757e488`, `729c20e7`, `fb4c6c9a` and
 `87e836c4`. Use that reviewed net change rather than importing all intermediate
 research commits. It excludes obsolete experiment implementations, benchmark
@@ -189,12 +189,12 @@ as an immediate change: it would lose the independent owning detach unit and
 require a separately designed bounded-cleanup mechanism. No such workaround or
 asynchronous queue is included.
 
-The [final receipt](qualification/takt-native-heads-final-2026-10-19/receipt.json)
+The final receipt
 archives final source snapshots/guards, source/test-only integration patch,
 canonical artifacts and stage provenance, raw controls/candidates, exact audits,
 independent reviews and the invalid attempt. Earlier short/full8 ordinary source
-and Wasms remain in the [initial packet](qualification/takt-native-heads-ic-2026-10-19/receipt.json).
-The separate [research-history import](qualification/takt-native-heads-final-2026-10-19/research-history.json)
+and Wasms remain in the initial packet.
+The separate research-history import
 and tar preserve both experiment directories, the indirect-map/native-adapter/
 Takt-adoption reports and all archived intermediate/native evidence. They contain
 no runtime or whitepaper files. The runnable Observed research wrapper retains

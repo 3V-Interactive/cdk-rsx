@@ -54,7 +54,7 @@ workload, and the unrelated packages/schema cases are outside its execution path
 The later parent-constant and host-fixture fixes are separately checked,
 unmeasured follow-ups; this record does not claim byte identity for a rebuilt
 main artifact. Source and harness deltas are pinned in the
-[receipt](qualification/cached-wake-heavy8-2026-10-19/receipt.json).
+receipt.
 
 The 564 guarded inputs stay unchanged. The fresh native interface matches the
 Wire control. Native compilation takes 103.64 seconds and Wasm compilation

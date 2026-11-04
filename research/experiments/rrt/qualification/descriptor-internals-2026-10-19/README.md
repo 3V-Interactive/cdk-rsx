@@ -37,7 +37,7 @@ pruned initial ignored native probe outputs, so the small pair was repeated once
 into shared ignored storage; the recovered counts agree exactly. No unchanged
 IC workload was rerun for packaging.
 
-The [receipt](receipt.json) pins the source, commands, raw rows, output hashes,
+The receipt pins the source, commands, raw rows, output hashes,
 member hashes and limitations. The compact archive includes unique measurements
 and reproducers, not duplicate qualified control binaries. Artifact paths in the
 receipt remain immutable shared ignored outputs. Independent source review is

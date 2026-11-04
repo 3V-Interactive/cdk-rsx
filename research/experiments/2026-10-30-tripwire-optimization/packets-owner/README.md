@@ -69,12 +69,12 @@ waiver or compatibility with the previous representation is claimed.
 
 The frozen prototype passed its leased native window with no failures or source
 fixes. The shared Cargo target was returned to root for canonical qualification.
-See the [native gate receipt](native-gate.json).
+See the native gate receipt.
 
 Frozen source: harness `73cbc1117055367b4cb05f0499c4a5dc8cb88f26`, SDK
 `5ea57ab490e091f27850311932e63670e63abe33`. See the exact
-[source hash receipt](frozen-source.json), [SDK patch](sdk.patch) and
-[harness patch](harness.patch). The immediately preceding freeze differs only
+source hash receipt, SDK patch and
+harness patch. The immediately preceding freeze differs only
 in documentation clarifying that final Drop can write allocator metadata in
 payload pages; runtime and test hashes are identical. The independent IC lane
 reviewed physical/catalog reachability and the initialization, range, allocator
@@ -85,7 +85,7 @@ real carrier graph, exact length publication, allocator separation, selected
 range projection and the retained generic/panic/ZST/alignment coverage. The
 review explicitly leaves actual target physical/catalog/KEEP and Heavy16/default
 Wire effects as gates. SDK documentation checking passed all 381 local links in
-64 Markdown files; see [log](sdk-docs.log).
+64 Markdown files; see log.
 
 The focused gates retain the existing generic destructor, panicking clone,
 ZST, over-alignment, empty owner, reader panic/short/foreign return, failed
@@ -120,7 +120,7 @@ The actual compiled catalog and complete Heavy16 ran successfully, but this
 representation increased both page and computation costs. It is excluded from
 the selected combination. The [matched result report](../../../benchmarks/heavy16/bench-2026-10-30-tripwire-optimization.md)
 owns the complete numbers and exact artifact identity; the
-[canonical review](../review/owner-canonical-review.json) records the source and
+canonical review records the source and
 output checks. Native and compiled-layout diagnostics do not establish IC KEEP
 qualification. New-layout KEEP and a default-Wire performance run were not
 pursued after the complete workload regression; no changed carrier reaches the

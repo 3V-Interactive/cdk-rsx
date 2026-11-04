@@ -79,7 +79,7 @@ compiled physical/catalog evidence, actual install/KEEP/recovery evidence and
 complete affected-workload instruction/page/cycle/memory results. No saving is
 claimed by this source review.
 
-The packet lane's [native receipt](../packets-owner/native-gate.json) subsequently
+The packet lane's native receipt subsequently
 passes 233 unit/integration tests and 26 documentation tests, with no source
 fixes. It records the actual native physical-node sizes, the two-module private
 fixture and 17-module application catalog. Shared/span, constructor failure,
@@ -88,7 +88,7 @@ checks pass. The one ignored case is the explicit producer-corpus printer; the
 golden comparison passes. This strengthens native qualification without claiming
 a fabricated Wasm inventory, actual KEEP or measured performance.
 
-The [canonical audit](owner-canonical-review.json) verifies installed Wasm
+The canonical audit verifies installed Wasm
 `b2168a039dd67ee548bc21c638f76d23d6e0884997ff000823c2469814bad7a1`,
 3,659,222 bytes (0.339389% above fresh control). All 994 archived source payloads
 match the manifest, all 18 outputs verify and the build source is unchanged.
@@ -97,7 +97,7 @@ comment differ from fresh control. The compatibility alias list is empty. The
 shared-source policy identity changes from `748a16ff…71e09c85` to
 `30dd0cfc…2338a24` rather than retaining a compatibility identity.
 
-[The local catalog diagnostic](owner-compiled-catalog-probe.json) executes the
+The local catalog diagnostic executes the
 exact raw compiler modules' catalog admission exports in Node WebAssembly, with
 all IC imports replaced by throwing functions. No IC import is invoked. WABT
 confirms each raw admission operation sequence equals its installed counterpart.
@@ -110,10 +110,10 @@ pointer opening. The probe reads only the compiled catalog result and injects
 the fixed saved-digest anchor; it is not an IC install, upgrade or KEEP test.
 Its script and bounded WABT bodies are retained here.
 
-[The independent full raw audit](owner-raw-audit.json) then verifies 1,648 shards,
+The independent full raw audit then verifies 1,648 shards,
 44,252 execution rows, all source/output hashes, capture completeness and every
 page-charge equation. Cycle residual is zero.
-[Matched results](owner-matched-comparison.json) are:
+Matched results are:
 
 | Complete finished replicated scope | Owner candidate | Change from fresh control |
 | --- | ---: | ---: |

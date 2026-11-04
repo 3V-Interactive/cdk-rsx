@@ -59,13 +59,12 @@ and check the navigation:
 
 ```sh
 python3 tools/research-index.py
-python3 tools/minima-collection-index.py
 python3 tools/check-docs.py
 ```
 
 SDK web links use that commit in the SDK repository: GitHub file links cannot
 traverse the factory's submodule. Historical source identities, measured
-revisions and frozen evidence retain their recorded values. Builds record the
+revisions in written reports retain their recorded values. Builds record the
 factory and SDK revisions separately; a new pin requires fresh qualification
 before making new performance claims.
 
@@ -81,7 +80,7 @@ cdk-rsx-harness/
   compression/ # compression algorithms, interoperability and IC benchmarks
   tests/      # standalone fixtures, PocketIC host package and test-only tools
   bench/      # collection, graph and allocator fixtures, controls and publishers
-  research/   # current catalogs and preserved evidence
+  research/   # design notes, written reports and research catalogs
 ```
 
 Cargo dependencies point into `cdk-rsx/ver1`. Install the SDK's

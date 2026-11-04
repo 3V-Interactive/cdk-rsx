@@ -5,9 +5,9 @@ PocketIC 16.0.0, binary SHA-256
 `69e324bdb68d32d878b7a9504b1379f08f8d1921272bacb065b0fabb3d0f3792`.
 Its release source is `fc21803c3c3a8dd452b3b58b959751c41fecb89c`.
 The neighboring IC checkout is newer; its cost model does not describe this
-binary. [The inventory](evidence/ic-execution-source-review.json) pins the
+binary. The inventory pins the
 reviewed files and their exact digests. The preceding experiment's
-[asset provenance](../../2026-10-17-store-next/ic-migration/provenance.json)
+asset provenance
 records the original official release-asset verification.
 
 ## Atomic installation and continuations
@@ -96,7 +96,7 @@ modified-memory rate throttling. Earlier raw metadata's installation-only label
 is shorthand corrected here; the immutable measurements and actual flag stay
 unchanged. This is a scheduling/admission exception, not a per-execution
 instruction/page/memory-limit override. The distinct Benchmarking instruction
-configuration is unused. [Source hashes and reviewed lines](evidence/ic-rate-configuration-review.json)
+configuration is unused. Source hashes and reviewed lines
 pin this correction.
 
 The pinned [round scheduler](https://github.com/dfinity/ic/blob/fc21803c3c3a8dd452b3b58b959751c41fecb89c/rs/execution_environment/src/scheduler/round_schedule.rs#L711)

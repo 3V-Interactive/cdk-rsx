@@ -82,7 +82,7 @@ were not retained as files. Tests cover both backings, foreign same-owner
 resources, forged allocation identity, boundary depths, repeated leaf positions
 and targeted single-byte masks.
 
-The [new application report](../../archive/artifacts/2026-10-17-playground-remediation/apps/report.json),
+The new application report,
 SHA-256 `716405c0d33154286310b1ca4c77db905a6a867d326ea3d906326b2a9e5bd4f0`,
 now establishes actual World endpoint execution. Malformed/forged identities,
 query mismatch, positions and depth ordering reject. A 64-frame repeated-leaf
@@ -118,7 +118,7 @@ exports, but **does not require pre-upgrade**; the actual qualification runner
 independently verifies all three lifecycle exports. Its Candid checker proves embedded
 bytes and method names/modes, not independently typed argument/result schemas.
 
-The [actual standalone report](../../archive/artifacts/2026-10-17-playground-remediation/standalone/report.json),
+The actual standalone report,
 SHA-256 `21304b9cc4aac8dc2ba1f0f2b6c05d6a9c281d38f9213747378da8452fefd147`,
 passes four freshly prepared Wasms: two standalone and two recursive revisions.
 All 24 artifact/sidecar checksums match; original before/after source manifests
@@ -131,7 +131,7 @@ KEEP conversion, post-upgrade mutation, repeated V2 KEEP and fresh V2 all pass.
 This closes the actual independent-workspace pipeline gap; it is not a general
 claim about arbitrary native dependencies or caller-specific linker setups.
 
-The [application verification receipt](../../archive/artifacts/2026-10-17-playground-remediation/apps/verification.json)
+The application verification receipt
 also passes ten fresh Quickstart/Shop/Workflow/World/async revisions. The reviewer
 checked all 60 listed artifact/sidecar hashes, report/harness hashes and the
 347-input before/after source guard. Besides the cursor cases, the run covers
@@ -141,7 +141,7 @@ KEEP, timer restoration and successful post-upgrade async calls. SDK growth
 checks compare complete stable images, rooted payloads and physical page counts;
 they do not compare the entire retained Wasm image.
 
-The [lifecycle report](../../archive/artifacts/2026-10-17-playground-remediation/lifecycle/ic-report.json),
+The lifecycle report,
 SHA-256 `200c70325e9b7c5b793d0866ab9222fe930f30694cd1cb044dbd3ef5c68c367c`,
 passes three freshly prepared memory-demo revisions. All 15 archived entries,
 ten live artifact/sidecar hashes, 351 source inputs, embedded build manifest and
@@ -160,7 +160,7 @@ cleanup, and sparse retained/stable addresses above 4 GiB. The stable high-addre
 probe uses the raw adapter; it does not allocate 4 GiB of Store collections.
 Sparse marker checks do not prove every byte up to the 6-GiB limit was touched.
 
-The [additional collection execution receipt](../../archive/artifacts/2026-10-17-playground-remediation/new-collections/execution.json),
+The additional collection execution receipt,
 SHA-256 `f079e8f1d3d57b541b9843be49d3aaa7534e4d9ffe7e802f3564b59cd60b82e4`,
 passes ten cases on twelve fresh Wasms. Review verified all ten report hashes,
 451 source hashes, 62 artifact hashes and compiler dependency coverage for all
@@ -208,7 +208,7 @@ move; it checks these before detaching. Its cycle probe deliberately writes a
 new stable child before attempting the forbidden edge. The actual endpoint
 runner compares stable bytes and public canary state after rejection; exact
 resource counts and both-image rollback remain explicit native fixture checks.
-The [actual recursive result](../../archive/artifacts/2026-10-17-playground-remediation/standalone/report.json)
+The actual recursive result
 passes nested creation, sharing, movement, cycle-canary rollback with the expected
 `retention cycle` rejection, recursive folder/document conversion, surviving
 document aliases after detach, explicit reclaim budgets, repeated KEEP and fresh
@@ -230,7 +230,7 @@ The unchanged original Knowledge Base reproducer now
 compiler log completes successfully. That trial remains compile-only and does
 not establish a working Knowledge Base application.
 
-The [final native/static receipt](../../archive/artifacts/2026-10-17-playground-remediation/native/README.md)
+The final native/static receipt
 records 1,285 successful Rust test executions across feature variants and
 doctests, 94 negative and seven positive codec probes, 23 builder tests, three
 negative and one positive Wasm authoring probe, and passing SDK policy,
@@ -243,7 +243,7 @@ retained and explained in the receipt.
 ## Performance preservation scope
 
 The [focused performance report](2026-10-17-playground-performance.md) and
-[comparison receipt](../../archive/artifacts/2026-10-17-playground-remediation/performance/comparison/summary.json)
+comparison receipt
 pass: all 1,092 selected cases/3,276 samples have unchanged body and inner
 instructions, all 4,206 message-step positions are unchanged, and all 65,520
 committed-memory comparisons are unchanged. The reviewer checked table hashes,
@@ -259,7 +259,7 @@ allocation traffic and dirty-region charges. Cursor decoding and recursive
 attachment scaling remain outside this performance gate; instruction equality
 does not establish their cost or a universal preservation bound.
 
-The separate [compile-scaling receipt](../../archive/artifacts/2026-10-17-playground-remediation/performance/compile-scaling/receipt.json)
+The separate compile-scaling receipt
 has six successful native fixture checks. A 32-edge chain of **33 separately
 authored types** reached the 90-second cap and was killed without a compiler
 conclusion. This is a real compile-time qualification limit, not a compiler
@@ -271,8 +271,8 @@ matched older compile-time baseline exists.
 
 Post-measurement native/static-check corrections are recorded separately from
 frozen evidence. The final
-[standalone delta receipt](../../archive/artifacts/2026-10-17-playground-remediation/standalone/final-test-only-source-delta.json)
-and [application delta receipt](../../archive/artifacts/2026-10-17-playground-remediation/apps/final-test-only-source-delta.json)
+standalone delta receipt
+and application delta receipt
 preserve the original reports, manifests and source archives. Their final
 380-/347-input inventories and archives match current files, with four/three
 test-only changes and no added or removed inputs. Inspection against the actual

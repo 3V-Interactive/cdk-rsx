@@ -205,12 +205,12 @@ excluding compilation. The native runner Cargo build reported 0.79 seconds.
 Process timing used Linux start ticks and child reaping observed every 20 ms;
 these are qualification timings, not throughput measurements.
 
-Evidence: [audit](qualification/perf-round1-rechain-parity/audit.json),
-[build/source receipt](qualification/perf-round1-rechain-parity/build-receipt.json),
-[ledger results](qualification/perf-round1-rechain-parity/ledger-ic.json),
-[Reader protocol results](qualification/perf-round1-rechain-parity/reader-protocol-ic.json),
-[timings](qualification/perf-round1-rechain-parity/process-timings.json), and
-[failed fixture attempts](qualification/perf-round1-rechain-parity/failed-attempts.json).
+Evidence: audit,
+build/source receipt,
+ledger results,
+Reader protocol results,
+timings, and
+failed fixture attempts.
 The same directory holds compressed native/build/IC logs, compact failed logs
 and receipts, the qualification driver and a hash manifest. Native production
 gates passed 40 Rechain tests, two authority compile-fail doctests and both ledger

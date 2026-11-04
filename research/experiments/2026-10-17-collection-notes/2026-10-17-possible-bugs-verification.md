@@ -17,7 +17,7 @@ source reviews and root-owned native probes completed the useful verification.
 The API lane's draft fixture failed compilation and executed zero tests. F1,
 F2 and F4 were not exercised using malformed codecs or patched saved bytes.
 
-The compact [evidence archive](../../archive/artifacts/2026-10-17-possible-bugs-verification/evidence.json)
+The compact evidence archive
 preserves probe sources, manifests, scripts, reports and logs as text with
 individual hashes. Original working files are in the ignored
 `playground/bug-triage-2026-10-17/` directory. Existing SDK tests cited by the

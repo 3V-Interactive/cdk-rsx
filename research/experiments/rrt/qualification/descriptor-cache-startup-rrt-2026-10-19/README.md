@@ -58,7 +58,7 @@ Targets were released after workers exited. Runtime measurements use immutable
 prepared artifacts only. The full ordinary/observer runs use independent PIC
 instances; host wall time is not an isolated throughput measurement.
 
-[receipt.json](receipt.json) indexes the hash-verified [packet](packet.tar.gz),
+receipt.json indexes the hash-verified packet,
 including canonical/observer artifacts, raw candidate runs, source guards,
 Cargo freshness provenance, build/stage timings, source patches and replay
 scripts. It references existing phase4 controls by path and SHA rather than

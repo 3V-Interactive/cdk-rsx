@@ -4,7 +4,7 @@ Status: **both allocator designs are rejected for production**. They preserve
 correctness but do not produce a useful measured speedup. The group-backed
 candidate passed source review and 156 native checks; the embedded direct-return
 candidate passed source review and
-[157 native checks](../../archive/artifacts/2026-10-17-round8/growth-embedded/native-execution.json).
+157 native checks.
 Both completed their core IC companions. No growth-hint API, Store format change
 or allocator implementation from this experiment is selected for product code;
 the source patches, fixtures and receipts are retained as rejected research.
@@ -203,7 +203,7 @@ retirement more substantially. That further design is not implemented.
 
 ## First measured result: grouped backing is not a win
 
-The [group core companion](../../archive/artifacts/2026-10-17-round8/growth-group/core-summary.md)
+The group core companion
 contains 324 core timing observations and 66 interleaved observations from the
 same two Wasms, with estimates chosen at construction. Empty/one/100-entry
 memory matches across estimates, and the actual-refill/late-trap/retry/KEEP
@@ -219,7 +219,7 @@ checks pass. Correctness and lazy allocation alone do not make this useful:
   set placement, but these measurements do not establish a particular IC charge.
 - The 100k and 1m estimates follow identical bounded policies in this core
   population range and produce the same results. Actual one-million-entry
-  population is a separate [completed companion](../../archive/artifacts/2026-10-17-round8/growth-group/large-summary.md):
+  population is a separate completed companion:
   hit/miss queries still tie, new insertion adds 21 instructions, and population
   costs about 0.11% more retained / 0.14% more stable (54 timing observations).
 
@@ -259,7 +259,7 @@ this an efficient policy for many rare classes.
 A separate native characterization probe is archived at
 [`growth-policy/hash_sparse_size_class.rs`](../2026-10-17-round8/growth-policy/hash_sparse_size_class.rs),
 SHA-256 `9e78747f2e5d15ef904a38d7b4b9403766ddfafffbd3fbdd30ab02dff14a1508`.
-Its [single native run passed](../../archive/artifacts/2026-10-17-round8/growth-policy/sparse-size-class/summary.json).
+Its single native run passed.
 It creates 5,000 empty bounded-byte values, then
 replaces five existing keys with values occupying five previously unused entry
 size classes, avoiding trie splits. Four fresh maps cover retained/stable and
@@ -305,7 +305,7 @@ variants are not scheduled in this round.
 
 ## Embedded result and final selection
 
-The [embedded direct-return core companion](../../archive/artifacts/2026-10-17-round8/growth-embedded/core-summary.md)
+The embedded direct-return core companion
 also completed 324 core timing observations and 66 interleaved observations.
 Compared within its same Wasms, the hinted policy still fails the controls:
 

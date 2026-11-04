@@ -3,7 +3,7 @@
 Source review of `b975f745d7761cf3abeae4ef34e77a1b693fea6f` and its SDK
 dependency `44afb8c8` found no blocker in this slice. This qualifies the inspected
 ordering and the recorded native evidence, not a changed-Wasm upgrade. The
-[review receipt](minimal2-teardown-review.json) checks all 539 captured source
+review receipt checks all 539 captured source
 inputs against the frozen commit and verifies the compressed/raw native logs.
 
 The generated pre_upgrade runs outside executor context. It checks physical

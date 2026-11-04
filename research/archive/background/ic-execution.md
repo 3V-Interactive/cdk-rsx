@@ -13,7 +13,7 @@ source observations, not a statement that every measured or deployed replica
 uses U. The [PocketIC 16.0.0 release](https://github.com/dfinity/pocketic/releases/tag/16.0.0)
 identifies replica revision **P**, `fc21803c3c3a8dd452b3b58b959751c41fecb89c`.
 The migration investigation matched the official compressed release digest and
-the local executable; its [provenance receipt](../../experiments/2026-10-17-store-next/ic-migration/provenance.json)
+the local executable; its provenance receipt
 establishes this binary-to-source link. Historical investigations that had not
 established the link retain their original qualifications.
 

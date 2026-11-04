@@ -24,7 +24,7 @@ regression. Compilation used 16 jobs with an exclusive target directory; the
 runner used four concurrent jobs. Build time includes the one-time conversion
 of this target's older timestamp fingerprints and is not a warm-build comparison.
 
-[Receipt and per-control comparisons](receipt.json) record the source revision
+Receipt and per-control comparisons record the source revision
 and raw-data hashes. The archived samples contain instruction counts, observed
 cycles and memory measurements. This screen does not qualify every collection
 operation, IC upgrades, or the candidate's heavy RRT performance. The original

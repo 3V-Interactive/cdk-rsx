@@ -47,7 +47,7 @@ building and after the focused tests. The frozen IC source checkout remains
 untouched. No IC build or further fixed-capacity sweep was performed here.
 
 The [producer](experiments/descriptor-cache-capacity/README.md) and
-[packet](qualification/descriptor-cache-capacity-native-2026-10-19/receipt.json)
+packet
 preserve the raw rows, exact medians/counters, source provenance and test logs.
 Native nanoseconds and heap bytes do not predict first-region IC charges.
 The remaining design question is whether measured constructor demand permits

@@ -72,7 +72,7 @@ Actual IC qualification and matching application measurements remain required.
 
 ## Screen result, 18 October 2026
 
-The [receipt](qualification/takt-embedded-payloads/receipt.json) pins control
+The receipt pins control
 `08596b1f`, candidate `c4315e47`, identical harness/lock hashes, compiler and
 binary hashes. All 84 raw trials pass. The representative payload uses 96 bytes,
 which exceeds Native ByteSlot's 32-byte inline extent and therefore exercises a
@@ -117,14 +117,14 @@ three cases reserve the same backing bytes as their controls; no backing-memory
 reduction is claimed. These costs warrant matching IC application measurements
 for fitting payloads and disclose the fallback overhead.
 
-The [size output](qualification/takt-embedded-payloads/head-layout.csv) was produced
+The size output was produced
 by the archived `head-layout.measured.rs` and `.toml` in that directory. The
 portable [layout probe](experiments/embedded-payload-layout) only changes relative
 source paths and formatting; no second layout declaration is maintained.
 
-The receipt includes raw [control](qualification/takt-embedded-payloads/control.csv),
-[embedded](qualification/takt-embedded-payloads/inline.csv) and
-[native test](qualification/takt-embedded-payloads/native.txt) evidence. This
+The receipt includes raw control,
+embedded and
+native test evidence. This
 screen does not measure Reactor turns, remote calls, event delivery or rich
 history/inspection. The final combined parity source and new storage contract
 still require their own canonical Wasm and lifecycle gates.

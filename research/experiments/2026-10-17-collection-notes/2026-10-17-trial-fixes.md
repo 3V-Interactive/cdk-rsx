@@ -72,7 +72,7 @@ rose from 181,525 to 264,573 body instructions. The
 [independent IC review](../2026-10-17-trial-fixes/ic-runtime/performance-first-candidate-review.md)
 records why this candidate was not accepted despite lower committed allocation.
 
-The [matched native traces](../../archive/artifacts/2026-10-17-trial-fixes/performance/empty-trace)
+The matched native traces
 place both payload headers at offset 57,856. The new 16-KiB physical block has a
 free buddy at 74,240. Coalescence read that buddy's group and list links in an
 otherwise untouched 64-KiB retained region; the old 32-KiB block stopped without
@@ -111,7 +111,7 @@ replace it with an unbounded transient map or infer a leak from arena high water
 | Complete collection performance gate | Fresh pre-fix versus format-10: all 13 families, 78 cohorts, 2,940 cases and 8,820 samples passed with exact repetition; no measured committed memory/capacity increase; instruction residuals retained |
 | Existing app authors | All five passed 70 native executions, ten fresh app Wasms and actual public PocketIC/KEEP checks; both original 100k business workloads and identity oracles passed |
 
-The [final native receipt](../2026-10-17-trial-fixes/cleanup/final-format10/native-summary.json)
+The final native receipt
 records overlapping test executions, not unique test coverage. Its counts include
 the six shared free-head proof tests and fourteen recursive-fixture tests. The
 initial top-level command exited one: a research wrapper exported empty
@@ -121,13 +121,13 @@ remaining recursive fixture passed. Required components passed across those
 recorded batches; the original command is not reported as successful. No SDK
 source, checker or oracle changed for the retry.
 
-The final [404-file inventory](../2026-10-17-trial-fixes/source-frozen.json)
+The final 404-file inventory
 has source ID `b2adedc802cc78ca6602f2f2705ecbc373388e0d9a6b7b6a8c9fc62fb6d2be05`.
 Its only delta from the preceding 403-file fixed source is `storage.rs` and the
 new `storage/free_head_tests.rs`. Earlier receipts remain unchanged and separate.
 Git HEAD alone does not identify these uncommitted SDK changes.
 
-The [final application qualification](../2026-10-17-trial-fixes/cleanup/final-format10/qualification.json)
+The final application qualification
 binds all 14 freshly rebuilt Wasms to their source and artifact hashes. Both
 revisions use Store format 10: these are application-memory conversions and
 10-to-10 KEEP checks, with no earlier-format image or compatibility migration.
@@ -138,7 +138,7 @@ opaque child conversion, shared identities, moves, cycle rollback and bounded
 post-finalization cleanup. Both owned servers were reaped. The tracked canonical
 application report matches the archived final report byte-for-byte.
 
-The [real concurrent build receipt](../2026-10-17-trial-fixes/builder/real-concurrent/execution.json)
+The real concurrent build receipt
 checks six artifact files per revision, completion checksums, identical interface
 hashes and distinct revision Wasms. An observer-only failure in the first attempt
 was retained; the corrected observer never changes SDK build behavior. Actual

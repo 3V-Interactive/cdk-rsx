@@ -64,9 +64,9 @@ the bounded trim variant (P1). P0's matched six-cohort payload comparison has
 18 higher, 33 lower and nine equal later-operation costs. The P1 worst-case
 two-cohort comparison still has nine higher costs out of 20. Restored samples
 repeat exactly in both reports:
-[P0 comparison](../ic/comparison-consuming-candidate-repeat3.json) and
-[P1 comparison](../ic/comparison-consuming-p1-worst-repeat3.json).
-The separate [instrumented peak accounting](../ic/comparison-research-peaks.json)
+P0 comparison and
+P1 comparison.
+The separate instrumented peak accounting
 measures Store header-counter maxima through cleanup; it does not measure
 replica heap peak or qualify production instruction/cycle cost. The source
 safety findings above therefore do not recommend integrating either rejected

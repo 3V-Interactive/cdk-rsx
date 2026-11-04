@@ -9,7 +9,7 @@ they do not isolate CPU or identify hot Rust functions.
 
 Artifact `a98c4bd6757980a682cef7dd90dd82e00b4860d242ebf5396896745c0f838739`;
 result SHA256 `454d6b7bca12aec059e7cc4edfb1e626682d8df9f4efdbc6404e4a67b70ef141`.
-The [raw run](../2026-10-19-page-locality/runs/rrt-compute-profile-500m-complete)
+The raw run
 uses the same server `1fc9e6f5`, 16 canisters, 500M cooperative cutoff, default
 DTS and complete-trace accounting as ordinary `af2eb51d`. Canonical build receipt
 records 245.3843s; run receipt records 158.0101s. Feature instrumentation is the
@@ -63,7 +63,7 @@ inputs, 46 host/run guarded inputs, artifact/manifest/server hashes, all 44,367
 raw trace rows and per-file/fleet primary+complete totals. It validated sorted
 in-bounds page ranges, dirty subsets, every `80000*(access64+dirty64)` charge,
 query exclusion, tail subtraction, exact work/closure, and every profile delta
-against raw before/after snapshots. [Exact audit output](profile-audit.json)
+against raw before/after snapshots. Exact audit output
 contains all operation/phase/function totals. Run with:
 
 ```sh

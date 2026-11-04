@@ -58,7 +58,7 @@ compilation occurs at first type registration. Idle subthreshold debt is lazy;
 full drains here are explicit and charged. Takt adapter files remain separate
 uncompiled work at this core milestone.
 
-[Receipt and exact raw evidence](qualification/typed-region-native-screen-2026-10-19/receipt.json)
+Receipt and exact raw evidence
 record the compiler, both content-freshness controls, emitted executable hash,
 258 unchanged source pins, commands, logs and all phase rows. Shared ignored run
 outputs remain under `rrt/tmp/perf-round8/typed-region-native/cost-screen`.

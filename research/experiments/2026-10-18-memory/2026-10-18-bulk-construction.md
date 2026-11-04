@@ -127,7 +127,7 @@ proving the cache branch responsible for any original sample.
 
 ## Integrated qualification
 
-The [final qualification packet](../../archive/artifacts/2026-10-18-bulk-migration/qualification.json)
+The final qualification packet
 pins all 361 SDK inputs to
 `08c42ef5b2cfcc73b2a1e2f7de36b8ed0635a3ec58d65d0f48da6c3b3af71215`.
 All five phases pass: 1,388 Rust test executions across 262 suites (three
@@ -139,7 +139,7 @@ boundaries. Drivers are reaped and servers stopped/cleaned; no live owned
 remainder remains. Independent IC and allocator reviewers checked source guards,
 receipts and process cleanup.
 
-The [selected current-API packet](../../archive/artifacts/2026-10-18-bulk-migration/performance.json)
+The selected current-API packet
 covers 3,072 cases / 9,216 samples / 78 cohorts at 100, 10,000 and 100,000 entries,
 both placements and three trials. It is a disjoint evidence selection:
 

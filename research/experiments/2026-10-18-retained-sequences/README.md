@@ -69,11 +69,11 @@ Vec uses 20,250,624 main bytes and 2,126,592 Store bytes. These totals include t
 benchmark actor and its empty sibling attachments. The std heap's committed
 linear-memory total is not its collection's allocated-byte footprint.
 
-[All operation tables](comparison.md) and [machine-readable means/ranges](comparison.json)
+[All operation tables](comparison.md) and machine-readable means/ranges
 include every isolated case and every independent-call trace. The compressed
-[baseline](raw/baseline.json.gz) and [candidate](raw/candidate.json.gz) preserve
+baseline and candidate preserve
 raw samples, all warmup receipts, source fingerprints, artifact hashes and
-lifecycle qualification. [Receipt verification](receipts.json) confirms equal
+lifecycle qualification. Receipt verification confirms equal
 before/build/run source manifests, exactly one no-op update per restored case or
 sequence, and continuous measured cycle balances without intervening warmups.
 The only compiled input differences are Hash/Vec implementations, their host
@@ -83,7 +83,7 @@ std controls are unchanged. All their measurements are identical.
 Qualification passed 24 native integration tests, three borrow-escape compile
 failures and actual PocketIC16 KEEP conversion, rollback including growth,
 query discard, native ABI rejection, attachment/alias/retirement and subsequent
-writes. The separate [actual Hash FORMAT1→2 check](hash-format-rejection.json)
+writes. The separate actual Hash FORMAT1→2 check
 loaded 100,001 old-format entries including the latest committed key, rejected
 KEEP as SchemaMismatch, verified the old Wasm hash, all contents and Store
 counters, then successfully inserted and deleted under the old executable.

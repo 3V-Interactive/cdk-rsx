@@ -2,7 +2,7 @@
 
 This is a bounded diagnostic, **not the 300,000-user comparison or an optimization gain**. Five read endpoints ran twice after warmup on the previously populated Small fixture. Identical ordinary and profiled requests returned equal results and equal complete instruction counts. Population happened in earlier calls.
 
-PocketIC: `6a9a75ad9b4551d2b0f4a0d954ffb8bd5bbd0ebc44ac00290679b06ad0b2f8e6`; installed baseline: `f0c3ba4f03c65065179cb4e5323d78d16e899c9380ee9680eb67fcd5030d5824`. The [machine-readable summary](small-profile-summary.json) retains all ten ledgers, completeness flags, first-fault source sites and input hashes. Full raw dictionaries, exact DWARF/source archives and capture scripts remain in the recorded local experiment paths.
+PocketIC: `6a9a75ad9b4551d2b0f4a0d954ffb8bd5bbd0ebc44ac00290679b06ad0b2f8e6`; installed baseline: `f0c3ba4f03c65065179cb4e5323d78d16e899c9380ee9680eb67fcd5030d5824`. The machine-readable summary retains all ten ledgers, completeness flags, first-fault source sites and input hashes. Full raw dictionaries, exact DWARF/source archives and capture scripts remain in the recorded local experiment paths.
 
 | Query | Mean complete instructions | Heap access fees | Stable access fees |
 | --- | ---: | ---: | ---: |

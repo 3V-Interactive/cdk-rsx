@@ -11,13 +11,13 @@ These are the specialized native retained collections requested after the earlie
 encoded-placement experiment. The current Chat uses native collections in RRT
 and application state; its canonical Wasm is 3,954,097 bytes, SHA-256
 `93614f0da936a4e26b4404cba811a1bc0a45a77c209bcd8bc0dc5869ec9f09d6`.
-The [source guard](native-retained-results-2026-10-18/chat-source-build-receipt.json)
+The source guard
 checks unchanged source during the build against compressed source snapshot
 `907cf6b31567b999e4fc73f2fe0196dcc3f8105489f6ffbf21bc76b15228441f`.
 
 Generic native values/ownership and the native Reactor lifecycle have passed
 actual PocketIC 16 qualification, including callback traps, KEEP and nested ABI
-rejection. Chat's [original fifteen-check source suite](native-retained-results-2026-10-18/chat-correctness.json.gz)
+rejection. Chat's original fifteen-check source suite
 also passes: authorization, duplicates/conflicts, retention boundaries, evicted
 nonce replay and empty Rechain history are checked through real endpoints. Its
 four deliberately failed workflows are expected negative cases; all queues and
@@ -31,7 +31,7 @@ Its unchanged-source guard covers 289 inputs. A benchmark-crate-only
 `allow(long_running_const_eval)` lets the pinned compiler finish finite generic
 contract hashing; it changes no runtime behavior and removes no contract or
 bounds checks. The original source guard and this workaround are preserved in
-[the build receipt](native-retained-results-2026-10-18/fourcans-original-source-receipt.json).
+the build receipt.
 This is the baseline before the prepared-call scheduling correction.
 
 The original heavy-mix correctness case passes with 1,800 endpoint deliveries,
@@ -60,9 +60,9 @@ logical Wasm memory after drain is 4,313,055,232 bytes, including four 1GiB
 runtime address reservations; stable memory is 262,144 bytes. Neither logical
 allocation nor reservation subtraction is live payload size.
 
-Evidence: [native smoke](native-retained-results-2026-10-18/fourcans-small.json.gz),
-[original heavy correctness](native-retained-results-2026-10-18/fourcans-heavy-correctness.log.gz),
-[receipt](native-retained-results-2026-10-18/fourcans-small-receipt.json),
+Evidence: native smoke,
+original heavy correctness,
+receipt,
 [matched historical controls](rsx-placement-comparison-2026-10-18.md#four-cell-heavy-smoke).
 The unchanged full source suite completed **7/14 passing**. Six failures concern
 missing rich visit-history/per-node inspection fields; the seventh is the original
@@ -71,8 +71,8 @@ separate 5M qualification passes the same business assertions in 21 rounds with
 actual instruction-budget yields. The offline-child/parent KEEP case completes
 its business recovery before failing its trace-history assertion. Thus throughput
 correctness passes, while full source API parity remains unfinished. See the
-[exact assertions and log receipt](native-retained-results-2026-10-18/fourcans-source-correctness-receipt.json)
-and [separate 5M run](native-retained-results-2026-10-18/fourcans-reduced-budget-5m.json.gz).
+exact assertions and log receipt
+and separate 5M run.
 
 ## Native Fourcans: eight and sixteen canisters
 
@@ -120,9 +120,9 @@ No full Rust endpoint/timer/callback instruction total is available; cycles are
 not instruction counts. Native p50/p95 completion is 79.8/137.4s on sixteen
 canisters; this is overloaded queue drain, not sustainable offered-load capacity.
 
-Evidence: [native eight](native-retained-results-2026-10-18/fourcans-8.json.gz),
-[native sixteen](native-retained-results-2026-10-18/fourcans-16.json.gz),
-[validated receipts](native-retained-results-2026-10-18/fourcans-large-receipt.json),
+Evidence: native eight,
+native sixteen,
+validated receipts,
 [matched controls](rsx-placement-comparison-2026-10-18.md).
 Each result embeds the exact harness sources and pins the unchanged canonical
 artifact, source receipt and runtime binary.
@@ -154,11 +154,11 @@ calls. Eight-/sixteen-cell median completion rises to 180.0/121.8s; p95 is
 alone does not solve the broader performance gap. It is kept distinct from
 later instruction instrumentation and any future runtime optimization.
 
-Evidence: [small](native-retained-results-2026-10-18/fourcans-priority-small.json.gz),
-[eight](native-retained-results-2026-10-18/fourcans-priority-8.json.gz),
-[sixteen](native-retained-results-2026-10-18/fourcans-priority-16.json.gz),
-[results receipt](native-retained-results-2026-10-18/fourcans-priority-results-receipt.json),
-[exact source delta](native-retained-results-2026-10-18/fourcans-priority-source-delta.json).
+Evidence: small,
+eight,
+sixteen,
+results receipt,
+exact source delta.
 
 ## Four-cell Chat smoke
 
@@ -192,12 +192,12 @@ cycle debits are not instruction counts. The logical Wasm memory totals include
 RSX's 1GiB runtime address reservation per canister, not 1GiB of live payload.
 Management memory observations happen outside the measured load/drain interval.
 
-Evidence: [native result](native-retained-results-2026-10-18/chat-small.json.gz),
-[active harness](native-retained-results-2026-10-18/chat-small.harness.json.gz),
-[receipt](native-retained-results-2026-10-18/chat-small-receipt.json),
-[Motoko control](current-control-smoke-2026-10-18/chat-common-harness.json.gz),
-[encoded stable](qualification/chat-rsx-final-small.json.gz),
-[encoded retained](qualification/chat-retained-first-small.json.gz).
+Evidence: native result,
+active harness,
+receipt,
+Motoko control,
+encoded stable,
+encoded retained.
 
 ## Chat with 100,000 users and sixty-four canisters
 
@@ -244,12 +244,12 @@ load/drain interval; memory queries are outside it. Complete Rust instruction
 counts remain unavailable. The native and earlier RSX sources contain intervening
 correctness changes, so the cycle reduction cannot be attributed to storage alone.
 
-Evidence: [native result](native-retained-results-2026-10-18/chat-100k-250.json.gz),
-[exact harness](native-retained-results-2026-10-18/chat-100k-250.harness.json.gz),
-[receipt](native-retained-results-2026-10-18/chat-100k-250-receipt.json),
-[Motoko control](matched-large-2026-10-18/motoko-chat-100k-250.json.gz),
-[earlier stable](matched-large-2026-10-18/rsx-stable-first-chat-100k-250.json.gz),
-[earlier encoded retained](matched-large-2026-10-18/rsx-retained-first-chat-100k-250.json.gz).
+Evidence: native result,
+exact harness,
+receipt,
+Motoko control,
+earlier stable,
+earlier encoded retained.
 
 ## Chat at 3,000 sends/s per subnet
 
@@ -292,16 +292,16 @@ cover the longer capped interval and less completed work, so do not interpret a
 cycle ratio as equal-work efficiency. No post-drain memory observation was made.
 The native artifact predates the independently tested prepared-call ordering
 correction; this result identifies a bad port/load point, not an inherent limit
-of native retained collections. [Native capped result](native-retained-results-2026-10-18/chat-100k-3000.json.gz),
-[exact harness](native-retained-results-2026-10-18/chat-100k-3000.harness.json.gz),
-[receipt and final counters](native-retained-results-2026-10-18/chat-100k-3000-receipt.json).
+of native retained collections. Native capped result,
+exact harness,
+receipt and final counters.
 
 The original finite arrival window and 300-round drain cap are unchanged. The
 prior Motoko host-ENOSPC failure remains separately archived; this is an explicit
 retry, with checkpoints preserving measured data before final observers.
-Evidence: [completed control](native-retained-results-2026-10-18/motoko-chat-100k-3000.json.gz),
-[exact harness](native-retained-results-2026-10-18/motoko-chat-100k-3000.harness.json.gz),
-[receipt](native-retained-results-2026-10-18/motoko-chat-100k-3000-receipt.json).
+Evidence: completed control,
+exact harness,
+receipt.
 
 A query-only inspection during the unfinished native high-load run found
 291,979 pending workflows, a scheduler-published backlog of 271,404, and 636 instruction
@@ -319,6 +319,6 @@ Continuous admissions can therefore starve launches. The correction will be
 benchmarked separately after preserving the unchanged baseline. The inspection
 used the existing picjs query codec, no ticks/updates/time changes, and the IC
 clock was identical before/after all 64 stats queries. The benchmark itself and
-its artifact were unchanged. [Native diagnostic snapshot](native-retained-results-2026-10-18/chat-native-high-live-1.json.gz)
-and [Motoko diagnostic snapshot](native-retained-results-2026-10-18/chat-motoko-high-live-1.json.gz)
+its artifact were unchanged. Native diagnostic snapshot
+and Motoko diagnostic snapshot
 were taken at different workload stages and are not a direct throughput ratio.

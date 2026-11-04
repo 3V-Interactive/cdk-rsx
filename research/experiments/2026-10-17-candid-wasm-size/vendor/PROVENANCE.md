@@ -22,8 +22,8 @@ Changed runtime files are `src/de.rs`, `src/error.rs`, `src/binary_parser.rs`,
 `src/ser.rs`, `src/utils.rs`, `src/types/internal.rs`, `src/types/mod.rs`, and the
 new `src/types/static_type.rs`. The derive change is `src/derive.rs`.
 Complete patches against the published sources are
-[optimized runtime](../candidates/optimized-candid.patch) and
-[optimized derive](../candidates/optimized-candid_derive.patch).
+optimized runtime and
+optimized derive.
 Historical measured candidates have separate source receipts and patches.
 
 Two authoring qualifications are intentional in this experiment. `SharedLabel`

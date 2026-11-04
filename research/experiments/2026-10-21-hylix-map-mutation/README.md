@@ -3,7 +3,7 @@
 Fixture prepared against encoded-moves `b5b4cf05`; the original preparation
 evidence is recorded below. Actual matching IC results now appear in
 [results.md](results.md), with exact artifacts and proof hashes in
-[results.json](results.json). The ten-file populated
+results.json. The ten-file populated
 probe from `289b355b5eb0046398545d2cc096b8291c449bdc` is preserved at its original
 path. This separate package keeps its three interleaved maps, memory declarations
 and declarative root; all five root/memory files remain byte-identical. Endpoints

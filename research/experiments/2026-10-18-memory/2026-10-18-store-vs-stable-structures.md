@@ -26,7 +26,7 @@ The upstream reference is the repository's pinned **ic-cdk 0.20.3 and
 ic-stable-structures 0.7.2**, not an unspecified old release. See the
 [fixture manifest](../../../bench/four-way/upstream/Cargo.toml),
 [lockfile](../../../bench/four-way/upstream/Cargo.lock#L296) and
-[source provenance receipt](../../../bench/four-way/upstream/evidence/provenance.json).
+source provenance receipt.
 The stable-structures crate checksum is
 `8ee3372ddc0cf2a747fc26ce2d075a240ed6bfab151e63bc70109e8967f7ce6f`;
 its packaged source identifies upstream commit

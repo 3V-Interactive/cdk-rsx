@@ -9,9 +9,9 @@ The qualified native candidate is frozen at factory
 `3f71c504d706e497a6ea7261f32d523576340a53`, comprising the implementation
 `aabd100d3647673162fad02684fa1f811c9c4d8f` and a two-line explicit-type fix.
 Both worktrees were clean before and after native validation. The complete
-candidate patch is [factory-final.patch](factory-final.patch), with identities
-and file hashes in [source-final.json](source-final.json). The earlier
-[factory.patch](factory.patch) and first source guard remain frozen.
+candidate patch is factory-final.patch, with identities
+and file hashes in source-final.json. The earlier
+factory.patch and first source guard remain frozen.
 The factory uses the verified `combined1` sparse patterns and excludes historical
 research copies. The only source-independent symlinks are the two compiler/Cargo
 caches and the three host `node_modules` caches.
@@ -71,14 +71,14 @@ mode fallback; per-chunk common-route ownership; and malformed preamble, row,
 principal, boolean, count and data extents rejected before payload reads. The
 Host partial-ACK spy accounts for the shared prefix and newly accepted suffix.
 
-The [passing native receipt](native-2/receipt.json) records locked/offline full
+The passing native receipt records locked/offline full
 RRT and SDK metadata, 75 Reactor Tripwire checks (70 unit, one integration and
 four documentation tests), 51 ordinary Reactor checks (46, one and four), 44
 Fourcans Tripwire-workload checks including the frozen application producer
 corpus, and callback-feature compilation. The existing corpus printer is the
 only ignored test. All sources and Git identities match before/after; the
 shared-target lease was released immediately after the final check. The
-[first attempt](native-1/receipt.json) preserves a compile-only failure from
+first attempt preserves a compile-only failure from
 missing explicit `usize` cursor and `u64` fixture-sum types, fixed before
 attempt two without changing behavior.
 
@@ -88,5 +88,5 @@ complete instructions and cycles, exact work and semantics, and Wasm within the
 agreed size budget. Native success is not an IC performance claim.
 
 The initial source guard is
-[source-before-native.json](source-before-native.json), and the exact commands
-are in [gate-plan.json](gate-plan.json).
+source-before-native.json, and the exact commands
+are in gate-plan.json.

@@ -66,7 +66,7 @@ Source/artifact identities remain distinct, including their recorded source path
 | candidate-rrts | `1fd67d8dea15` | `8c66b58ee4fff2d3da29659510170c92c809b2e15f0a71e99a521afe7afe95cc` |
 | compact-rrts | `3fd63dfb19d7` | `4e927d24ecbd7d3cc5295f85fae89e644de287b2c26bb701067865a8e54e36f8` |
 
-The [receipt index](evidence/2026-10-27-parity/index.json) contains exact compact
+The receipt index contains exact compact
 copies of all audits, build manifests, launch/process receipts, native logs,
 IC lifecycle results and independent numeric reviews. Original full artifacts,
 source archives and raw trace shards remain under
@@ -75,7 +75,7 @@ package. Independent reviews reconcile all six complete raw traces, including
 per-row fees, exact work and artifact/harness/graph hashes.
 
 The final selected runtime combines RRT source from `1fd67d8d` and RRts source
-from `3fd63dfb`; [selection](evidence/2026-10-27-parity/selected-source.json)
+from `3fd63dfb`; selection
 records the integrated source and separate cold test fixture. Final workspace
 gates pass **244 RRT + 234 RRts tests**, none ignored. Actual IC probes pass
 future-reader storage/promotion/replay and restore rollback, plus a typed cold

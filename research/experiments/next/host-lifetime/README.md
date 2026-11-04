@@ -72,8 +72,8 @@ batches differ by about 0.1%, and eight-scope replacement batches regress 1.6–
 on their first pass. Keeping transient caches changes their allocation/lifetime
 and access path; this experiment does not isolate the cause of those regressions.
 
-[All paired tables](artifacts/tables.md), [raw JSON](artifacts/results.json),
-[raw CSV](artifacts/results.csv).
+All paired tables, raw JSON,
+raw CSV.
 
 ## What the counters include
 
@@ -172,13 +172,13 @@ The build script uses the already built repository Wasm transformer at
 `bench/target/x86_64-unknown-linux-gnu/release/cdk-rsx-wasm`.
 All target directories, Cargo cache and temporary files stay inside this repo.
 The runner pins the PocketIC binary hash and checks the installed Wasm hash.
-[Manifest](artifacts/manifest.json) records final source, compiler configuration,
+Manifest records final source, compiler configuration,
 transformer and Wasm hashes. Production source hashes were unchanged throughout
 the final build/run. All 67 production crate inputs also match the frozen
 [`final-source.tar.gz`](../../../archive/artifacts/2026-10-16-store-implementation/final-source.tar.gz)
 from the preceding optimization pass; use that source snapshot if production
-changes after this experiment. [Compiler](artifacts/toolchain.txt) and
-[final Wasm memory profile](artifacts/probe.memory.json) record the exact build.
+changes after this experiment. Compiler and
+final Wasm memory profile record the exact build.
 
 This is isolated research evidence, not an alternate supported Store or legacy
 compatibility implementation.

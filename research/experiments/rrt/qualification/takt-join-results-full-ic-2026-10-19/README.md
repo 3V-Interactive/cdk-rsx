@@ -109,8 +109,8 @@ minimum private slab, even while removing result resources. Twelve-result
 cases reduce resources and allocated bytes. That tradeoff remains explicit;
 native byte counts do not predict IC tracking charges.
 
-[`receipt.json`](receipt.json) indexes the archive and source/artifact hashes.
-[`raw.tar.gz`](raw.tar.gz) contains new raw runs, canonical artifacts and source
+`receipt.json` indexes the archive and source/artifact hashes.
+`raw.tar.gz` contains new raw runs, canonical artifacts and source
 snapshots, exact launchers, lifecycle artifacts and five unchanged independent
 audit receipts. Controls are referenced by hash from the
 [qualified cache306 packet](../cache-allocator-full-ic-2026-10-19/README.md).

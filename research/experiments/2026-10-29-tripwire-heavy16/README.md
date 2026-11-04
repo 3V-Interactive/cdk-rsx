@@ -49,13 +49,13 @@ unchanged source, both audits are PASS, and both owned servers were closed.
 | SDK commit, both runs | `fe0bd48d72c939c81a5babd545b6d72027561d87` | same |
 
 The candidate remains on branch `experiment/tripwire-heavy16-20261029`.
-[comparison.json](comparison.json) contains exact metrics and hashes;
-[source.patch](source.patch) preserves the experiment relative to the control.
+comparison.json contains exact metrics and hashes;
+source.patch preserves the experiment relative to the control.
 Each lane directory contains audit, launch, process, artifact and canonical
 source receipts, including the small compressed source archive. Candidate
 native-exported header and ingress layouts are also retained.
 
 **This is not a standalone trace archive.** Raw trace shards, executable
-artifacts and full runtime packets remain local. [local-references.json](local-references.json)
+artifacts and full runtime packets remain local. local-references.json
 records their absolute paths, source identities and file/index hashes. It does
 not claim that the copied receipts alone can replay the complete trace audit.

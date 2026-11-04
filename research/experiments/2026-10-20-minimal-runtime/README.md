@@ -136,7 +136,7 @@ beyond a replay window, FIFO/reopen/receipt preservation, pending capacity and
 timestamp overflow, typed-image borrow/lifetime checks, and a composed root
 reopen preserving blocks, replay results, reducer totals and peer state. The
 canonical transformer's **14 tests** pass, including the new exact-artifact guard.
-Compressed logs and the native receipt are in [native-evidence](native-evidence/receipt.json).
+Compressed logs and the native receipt are in native-evidence.
 The subsequent actual Wasm gates and full interface comparison passed, as recorded
 in [RESULTS.md](RESULTS.md). Native tests do not execute the Wasm-only retained
 allocator and are not substitutes for those IC KEEP tests.

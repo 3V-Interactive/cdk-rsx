@@ -4,7 +4,7 @@ Date: 2026-10-27. Base Newstack `15b4a116`; SDK
 `33f54b62b46a6693ff6e193a752e052eaa124884`. Source and tests were authored in an
 isolated worktree. This lane ran no Cargo, compiler, TLC/TLAPS, PocketIC server
 or benchmark. Execution and measurement belong to the shared root owner.
-The [source receipt](source-review.json) hashes the inspected neighboring files,
+The source receipt hashes the inspected neighboring files,
 including uncommitted source; Git HEAD alone does not identify those trees.
 
 ## Recovery change

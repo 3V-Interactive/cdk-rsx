@@ -6,7 +6,7 @@ three separate costs: physical metadata writes during allocation/free, stable-re
 access history during distributed lookups, and SDK work before entering the Store.
 There is also measurable node decode/save work during Map rebalancing.
 
-Canonical evidence is [the corrected v2 run](../../archive/artifacts/2026-10-17-current-profile-v2/results.json).
+Canonical evidence is the corrected v2 run.
 The complete production benchmark remains [234007](../../archive/benchmarks/reports/bench-2026-10-16-234007.md);
 this diagnostic is for attribution, not a replacement performance suite.
 
@@ -96,7 +96,7 @@ page. A first wholly unaccessed range can use a buffered copy; a request contain
 an already accessed page can use native copying and acquire a larger mapping charge.
 Observed backend order helps test that model, but it does not capture every SDK,
 stack, heap or scratch access. Unique traced regions are not automatically billable
-first touches. See the [IC region probe](../../archive/artifacts/2026-10-16-store-implementation/region-probe/README.md).
+first touches. See the IC region probe.
 
 A promising shared-access direction is reuse within a valid immutable scope and
 batching of repeated header/radix reads. That should preserve revision and ownership
@@ -154,7 +154,7 @@ recorded hashes. The 205 frozen and archived source files match; all 98 actual
 compiled source inputs are covered. The corrected collector and its allocator,
 trace and global-state borrow paths passed independent review.
 
-The [first checkpoint](../../archive/artifacts/2026-10-17-current-profile/STATUS.md) is rejected.
+The first checkpoint is rejected.
 Its post-timing result construction held a mutable global-state reference while
 allocating vectors, which could reenter the instrumented allocator and borrow the
 same state. The corrected collector copies fixed arrays and scalars into local
@@ -163,13 +163,13 @@ Every measured body/inner counter, phase ledger and ordered event reproduced exa
 only the broader profiling start/end interval changed. The rejected bytes and source
 archive remain preserved rather than silently replaced.
 
-Machine-readable accepted evidence: [summary](../../archive/artifacts/2026-10-17-current-profile-v2/analysis/summary.csv),
-[phases](../../archive/artifacts/2026-10-17-current-profile-v2/analysis/phases.csv),
-[ordered backend events](../../archive/artifacts/2026-10-17-current-profile-v2/analysis/ordered-events.csv),
-[observed footprints](../../archive/artifacts/2026-10-17-current-profile-v2/analysis/footprints.csv),
-[execution and cleanup](../../archive/artifacts/2026-10-17-current-profile-v2/execution.json),
-[analysis checks](../../archive/artifacts/2026-10-17-current-profile-v2/analysis/validation.json),
-[independent review](../../archive/artifacts/2026-10-17-current-profile-v2/REVIEW.md).
+Machine-readable accepted evidence: summary,
+phases,
+ordered backend events,
+observed footprints,
+execution and cleanup,
+analysis checks,
+independent review.
 
 Reproduction and limits are documented in the [experiment](../2026-10-17-profile/README.md)
 and [runner guide](../2026-10-17-profile/runner/README.md). No production code

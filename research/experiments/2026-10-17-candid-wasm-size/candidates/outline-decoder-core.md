@@ -1,9 +1,9 @@
 # Existing decoder helpers: annotation-only candidate
 
-[`outline-decoder-core.patch`](outline-decoder-core.patch) changes exactly two
+`outline-decoder-core.patch` changes exactly two
 attributes in Candid `src/de.rs`: `unroll_type` and `add_cost` change from
 `#[inline]` to `#[inline(never)]`. Their signatures, bodies and call sites remain
-identical. Apply it after [`outline-map-state.patch`](outline-map-state.patch),
+identical. Apply it after `outline-map-state.patch`,
 to a writable experiment copy of `candid 0.10.38`. It does not require the
 sequence/enum candidate.
 

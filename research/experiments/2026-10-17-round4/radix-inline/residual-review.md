@@ -5,7 +5,7 @@ real measured tradeoffs, with equivalent requests and exact results. They query
 a separately attached, fixed 32-key text/binary corpus. The size column names the
 surrounding numeric main-map population; these are not ranges over 100000 keys.
 
-The read-only [audit receipt](residual-audit.json) reconstructs the expected
+The read-only audit receipt reconstructs the expected
 unsigned-byte prefix/range results independently from each saved preparation.
 All 72 relevant samples (54 control, 18 candidate) have identical preparation,
 requests and complete outputs for each operation, with 26/20/15 returned pairs.

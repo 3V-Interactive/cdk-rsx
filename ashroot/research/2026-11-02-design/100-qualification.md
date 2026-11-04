@@ -50,10 +50,10 @@ Thirteen separate feature images built successfully. The engine-change image
 converted populated People Nyxus→Hylix, Cars Hylix→Minima and Passes Minima→Nyxus
 while Locks stayed Hylix. V1 and V2 declarations remained separately compiled.
 
-Readable evidence is in [evidence](evidence/README.md), including
-[per-operation comparison](evidence/comparison.json),
-[CSV](evidence/operations.csv), [size attribution](evidence/size-02.json) and the
-[final gate receipt](evidence/final-qualification.json). The frozen archive
+Readable evidence is in evidence, including
+per-operation comparison,
+CSV, size attribution and the
+final gate receipt. The frozen archive
 preserves build/source receipts, full traces, authoring outputs and failures.
 Absolute paths in historical receipts identify this run, not a fresh build in
 another checkout.

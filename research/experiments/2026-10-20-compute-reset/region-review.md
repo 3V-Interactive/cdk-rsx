@@ -30,7 +30,7 @@ falls 9,437,184 bytes (1.44%). Whole-run delivery throughput falls from 4,687.5/
 to 4,477.6/s. Capacity is not live payload or resident RAM, and these are single
 matched runs with different message packing.
 
-The [independent audit](region-audit.json) validates 44,460 raw rows, source/build/
+The independent audit validates 44,460 raw rows, source/build/
 run receipts, all trace hashes, per-file/fleet primary and complete totals,
 tracking ranges, dirty subsets, every `80000*(access64+dirty64)` charge and tail
 subtraction. The primary is 374,313,614,994 instructions over 66 rounds; the
@@ -59,7 +59,7 @@ Fourcans uses value DTOs, so it does not exercise this narrower input contract.
 Neither omission is repaired by equal successful counts or the lower measured
 capacity in this bounded workload.
 
-Reproduce from the [archived build packet](region-build):
+Reproduce from the archived build packet:
 
 ```sh
 node research/experiments/2026-10-20-compute-reset/scheduler-audit.mjs \

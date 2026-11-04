@@ -22,17 +22,17 @@ Each primary independent audit checks 737 traces and 50,726 per-output checksum 
 
 The optional byte-vector kernel uses secret-index register swizzles. Its constant-time claim is limited to supported-engine hardware register-swizzle lowering; source/native equivalence does not establish a universal-host claim. Engine/source-chain qualifications and assumptions remain explicit in independent receipts. Fixed public-zero setup remains a zero-sized owner; it is not general secret-key expansion. Standalone ChaCha profiles remain separate, with null GC suite IDs.
 
-- [Control JSON](control-results/results.json), [selected JSON](selected-results/results.json), [CSV](selected-results/results.csv) and [independent summary](review/SUMMARY.json) preserve each complete population, both samples and attempt/page ledgers.
-- [Source delta](selected-source-delta.json.gz) overlays the immutable round4 delta and verifies the complete selected-source index; every frozen source byte was checked. No large unchanged vendor/source archive is duplicated. Complete original source/debug archives remain local at their recorded paths.
-- [Native reference link](native-reference-link.json) points to the byte-identical91-row/68-probe input preserved in round4; the fresh [native receipt](native-reference-receipt.json) records its binary/source/lock identity.
+- Control JSON, selected JSON, CSV and independent summary preserve each complete population, both samples and attempt/page ledgers.
+- Source delta overlays the immutable round4 delta and verifies the complete selected-source index; every frozen source byte was checked. No large unchanged vendor/source archive is duplicated. Complete original source/debug archives remain local at their recorded paths.
+- Native reference link points to the byte-identical91-row/68-probe input preserved in round4; the fresh native receipt records its binary/source/lock identity.
 - Prepared Wasm gzip files are storage encodings; original installation receipts preserve submitted transport hashes. Raw/debug Wasm duplicates are omitted.
-- [All trace hashes](all-trace-hashes.json.gz) index 1,481 original captures; representative full body/harness/probe captures are retained. Both compressed and raw bytes were checked against capture receipts.
-- [Narrow source/model scope](proofs/narrow12/HANDOFF.md), [measured cutoff](proofs/query-cutoff/PROOF.txt), and the independent actual target receipts preserve their separate roles.
+- All trace hashes index 1,481 original captures; representative full body/harness/probe captures are retained. Both compressed and raw bytes were checked against capture receipts.
+- [Narrow source/model scope](proofs/narrow12/HANDOFF.md), measured cutoff, and the independent actual target receipts preserve their separate roles.
 
 SDK sources, root runtime and allocator match the prior frozen closure. PocketIC normal13 SHA256 remains `6a9a75ad9b4551d2b0f4a0d954ffb8bd5bbd0ebc44ac00290679b06ad0b2f8e6`. Primary instrumentation is disabled. Wall-time statistics, peak live heap and network bytes/rounds remain null. IC OT backend integration/full protocol remain blocked; existing portable/WASI evidence supplies no fresh IC OT costs.
 
-All prior round4 evidence remains byte-identical: [preservation receipt](round4-preservation.json). Original immutable run: `/srv/shared/code/newstack/playground/gc-20261031/round5-four-aes-001`. No original raw artifact, rejected experiment or receipt was removed. Source profiles, if retained, are separate diagnostics: complete charge ledgers do not make partial stack attribution complete or provide exact source-line costs.
+All prior round4 evidence remains byte-identical: preservation receipt. Original immutable run: `/srv/shared/code/newstack/playground/gc-20261031/round5-four-aes-001`. No original raw artifact, rejected experiment or receipt was removed. Source profiles, if retained, are separate diagnostics: complete charge ledgers do not make partial stack attribution complete or provide exact source-line costs.
 
-The separately audited [evaluator source profile](selected-profile/review/REVIEW.txt) covers four cohorts and one N=1000 profile. Its complete charge ledger coexists with partial/truncated stacks and top-200 boundary attribution. [Bounded summary](selected-profile/summary.json); full source/profile sidecar hashes are retained without duplicate debug modules.
+The separately audited [evaluator source profile](selected-profile/review/REVIEW.txt) covers four cohorts and one N=1000 profile. Its complete charge ledger coexists with partial/truncated stacks and top-200 boundary attribution. Bounded summary; full source/profile sidecar hashes are retained without duplicate debug modules.
 
-The separate [independent source/model receipt](source-review/source-review.json) retains its original scope and scripts alongside the exact actual-IC audits.
+The separate independent source/model receipt retains its original scope and scripts alongside the exact actual-IC audits.

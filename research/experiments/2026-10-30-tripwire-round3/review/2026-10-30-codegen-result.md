@@ -8,22 +8,22 @@ lane and is not rejected by this result.
 
 The frozen pair is factory `f60ed8b8` / SDK `08d68794`, installed Wasm
 `6d0df8b1120ad37b48c8c157aa54bdac124118d20459979c1d0887fd327f1066`.
-[Canonical integrity](codegen-canonical-review.json) rehashes all 996 archived
+Canonical integrity rehashes all 996 archived
 source files and 24 outer-manifest outputs. Only the reviewed derive, builder
 and message-test sources differ from the fresh control. Installed size increases
 674 bytes, from 3,649,180 to 3,649,854 (+0.01847%). The independent source review
 also rehashes all 429 SDK files in the passing native-test manifest.
 
-[Exact WABT](codegen-command-encoder-static-review.json) confirms the
+Exact WABT confirms the
 `CommandMessageArgs::encode_into` body shrinks from 743 to 508 bytes. The control's
 zero stores covering fixed bytes 1–35 disappear, and five `slice_index_fail`
 calls disappear. Payload helper calls increase from one to two through outlining,
 so total direct calls fall from six to two. Full field/output preflight remains.
 These are compiled-code observations, not proof of lower complete runtime cost.
 
-[The independent complete raw audit](codegen-raw-audit.json) verifies all 1,648
+The independent complete raw audit verifies all 1,648
 shards and 44,252 rows with zero cycle residual.
-[Matched comparison](codegen-matched-comparison.json) establishes:
+Matched comparison establishes:
 
 | Complete finished replicated measure | Candidate | Change |
 | --- | ---: | ---: |

@@ -181,7 +181,7 @@ and client `@dfinity/pic` 0.16.1. Shared runtime helper sources were hash-equal
 between the worktree and the explicit main source root used for imports/output
 containment; `admission-environment.json` records the comparison.
 
-[Compact qualification receipt](root-admission-receipt.json) supplies all full
+Compact qualification receipt supplies all full
 artifact/manifest hashes, raw-result hashes, expected error reasons and runner
 identity. The continuing IC researcher independently reviewed these receipts,
 raw hook backtraces and ordering, and found no blocker.

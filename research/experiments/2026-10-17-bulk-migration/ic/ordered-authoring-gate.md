@@ -4,8 +4,8 @@ Root accepts Map source `63959132aabb057df02aa9112d40dedf82a73b1b` with the
 explicit small-case setup and later-operation costs below. This is not a
 zero-regression result. No small-case runtime fast path was added.
 
-The [raw receipt](authoring-results.json), [comparison](comparison-authoring.json)
-and [CSV](comparison-authoring.csv) cover Map scalar/payload copied, Set copied,
+The raw receipt, comparison
+and CSV cover Map scalar/payload copied, Set copied,
 union, intersection and difference at populations 0, 1 and 4,096 in both
 placements. Every constructor and replacement has three snapshot-restored
 samples. There are 36 matched cases, 36 replacement cases and 216 successor
@@ -37,23 +37,23 @@ compiler attribution.
 
 ## Fixture and measured intervals
 
-The Map lane's [original freeze](evidence/authoring-original-freeze.json) pins
+The Map lane's original freeze pins
 research source `9ef6be0` and SDK runtime `6395913`. This lane's distinct
 [typed fixture](authoring-timed-canister) adds one scan endpoint to the eight
 original endpoints and uses a distinct package identity. Its
-[derivation inventory](evidence/authoring-timed-fixture.json) records every byte.
+derivation inventory records every byte.
 Only the nine-endpoint artifacts are used in this gate. The earlier eight-
 endpoint preparation artifacts have no runtime qualification claim.
 
-[Baseline build](authoring-timed-baseline-build.json) uses unchanged baseline SDK
+Baseline build uses unchanged baseline SDK
 inventory `19e0ccf8c9ed4ce1bb236b285556dd48193242bfeccc384121a7c94483279c34`.
-[Candidate build](authoring-timed-candidate-build.json) uses
+Candidate build uses
 `84fd32bf1632eb8c858bff7321346fc0dfa0357da4720755139ee6957b5a5f2f`.
 Both manifests pin actual checkout, SDK/fixture bytes, native Candid descriptors,
 fresh Wasm compilation and exact endpoint/export verification. Their fixture
 bytes differ only in the recorded absolute dependency paths. Research checkout
 HEADs include later evidence commits; runtime attribution stays at the frozen
-source above. [Archive audit](evidence/authoring-archive-audit.json) verifies all
+source above. Archive audit verifies all
 recorded artifact and input bytes.
 
 Source keys are 4*i and 6*i, seeded through descending windows before timing.

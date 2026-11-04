@@ -42,7 +42,7 @@ while transient heap/stack history can still affect IC instructions. The
 measured improvements are consistent with removing result materialization,
 without attributing every saved instruction to the static copy sites.
 
-The frozen [source, patch and manifest](../2026-10-17-round8/rtree/manifest.json)
+The frozen source, patch and manifest
 are isolated under `experiments/2026-10-17-round8/rtree/`. Production source hash:
 `9e6b12c9e4982d81e4758d324d32fd0e7480ba3c18931b28742efd22043b10c4`.
 The focused test uses 131 equal rectangles with unique values, so a late match
@@ -51,17 +51,17 @@ full misses preserve persistent bytes and cursor validity; every insufficient
 budget restores both backings and the cursor; successful removal preserves the
 remaining multiset after reopening and invalidates the old cursor.
 
-The [native receipt](../../archive/artifacts/2026-10-17-round8/rtree/native-execution.json)
+The native receipt
 records 26 passing executions across spatial, spatial_condense, spatial_private,
 tree_access, spatial unit tests and the new spatial_remove_output test. Existing
 cases cover duplicates, extreme bounds, multilevel condensation and every
 reinsertion budget boundary. Independent source, focused-test and IC reviews
 passed the frozen source.
 
-The [131508 screen](../../archive/benchmarks/results/2026-10-17-131508/merged/api.json.gz)
+The 131508 screen
 covered the complete unchanged 132-case RTree catalog at 100, 10000 and 100000
 entries in both placements, using one candidate trial against three control
-trials. The [matched summary](../../archive/artifacts/2026-10-17-round8/rtree/comparison/summary.json)
+trials. The matched summary
 records **36 improvements, 96 ties and zero losses** for both whole-body and
 inner instruction counters. All 7920 available operation-memory fields tie;
 these snapshots do not measure transient allocation traffic or intra-call peaks.
@@ -75,7 +75,7 @@ these snapshots do not measure transient allocation traffic or intra-call peaks.
 Single removals improve 0.84–2.79% retained and 1.02–1.53% stable across sizes.
 The catalog's unsuccessful removals improve by 10–12 instructions despite the
 retained branch initialization. Search/insertion and other controls tie. The
-[complete instruction table](../../archive/artifacts/2026-10-17-round8/rtree/comparison/instructions.csv)
+complete instruction table
 retains both counters for every case; no repetition-qualified or final composed
 result is claimed here.
 

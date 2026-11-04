@@ -162,4 +162,4 @@ counts, three-engine corpus results and actual API/upgrade scope. Final RRT
 guest instructions fall 0.52066%, with equal work and simulated latency;
 host-wall time increased from 229.774 to 388.960 seconds for an unresolved
 reason. RRts is not a release gate. All successful and failed trial evidence
-is retained in the [packet](evidence/README.md).
+is retained in the packet.

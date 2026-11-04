@@ -67,8 +67,8 @@ Its native artifact is independently rebuilt and run.
 ## Implementation and evidence
 
 The [selected report](../2026-10-21-explain/README.md),
-[compact receipt](../2026-10-21-explain/selected-main-receipt.json) and
-[independent MAIN review](../2026-10-21-explain/main-independent-review.json)
+compact receipt and
+independent MAIN review
 retain the qualification in research.
 
 - Unpinned eviction flushes/removes the old dirty identity, retains the unique
@@ -105,7 +105,7 @@ negative fixtures. These overlapping suites are not an aggregate test count or
 a rerun of every historical actual-IC SDK/root/conversion gate.
 
 The previous SharedCell main's [report](../2026-10-20-stable-shared-cell/README.md),
-[receipt](../2026-10-20-stable-shared-cell/receipt.json) and
+receipt and
 [independent review](../2026-10-20-stable-shared-cell/independent-review.md)
 remain the frozen direct control. Earlier Inline4/fused, dense-pool and rejected
 experiments keep their own source and qualification scope there and in the

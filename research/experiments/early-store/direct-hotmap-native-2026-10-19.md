@@ -72,7 +72,7 @@ publication remains an explicitly unsafe trusted-author surface. A complete
 safe service API and persisted structural trace plans are required before
 application adoption.
 
-[Compact receipt and all rows](experiments/direct-hotmap-native/receipt.json)
+Compact receipt and all rows
 record the exact source, commands and final artifact. The source and initial
 collector evidence are in [the shared experiment](experiments/tracing-arena/README.md)
 at `24242a46`. The exact committed-source rebuild took 6.78 seconds, with 298

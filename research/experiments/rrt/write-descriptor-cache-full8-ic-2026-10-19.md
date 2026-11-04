@@ -44,10 +44,10 @@ transport batches change the workload's composition; the aggregate improvement
 is not isolated attribution to one descriptor access. Host execution wall times
 are recorded separately and do not establish maximum capacity.
 
-The [packet](qualification/write-descriptor-cache-full8-ic-2026-10-19/receipt.json)
+The packet
 contains both candidate raws, exact commands/logs, source guard, control hashes,
 independent short/ordinary/observer reviews and a replayable audit. The
-[short-build packet](qualification/write-descriptor-cache-short-ic-2026-10-19/receipt.json)
+short-build packet
 retains artifact provenance, the original 328-input frozen interface and five
 explicitly reviewed authority-only exceptions. The ordinary Wasm remains
 `01c17aff9a0a41ea9b9fa9072b6eac04681706ce73574744079a68f084f3eac1`;

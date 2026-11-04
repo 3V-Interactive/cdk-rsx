@@ -6,7 +6,7 @@ root-owned memory: a service operates on its own generated memory view, streams
 bounded results, and composes with other services in one root scope.
 
 The APIs and documentation are implemented and source-reviewed. Fresh
-[correctness qualification](../../archive/artifacts/2026-10-16-collection-api-expansion/qualification/qualification.md)
+correctness qualification
 passed; the complete [API measurement matrix](../../archive/benchmarks/reports/bench-2026-10-16-205256.md) is
 published and [passed independent review](2026-10-16-collection-api-benchmark-review.md). The preceding
 [crate extraction report](../../archive/benchmarks/reports/bench-2026-10-16-201108.md) qualifies its frozen source,
@@ -106,7 +106,7 @@ identified there and reproduced unchanged in the published full report.
 The [full report](../../archive/benchmarks/reports/bench-2026-10-16-205256.md) contains 2,004 case rows and 6,012
 verified samples, covering both placements, three sizes and three trials. Its
 22,050 measured calls comprise API cases and population work; these are explicit
-canister calls, not DTS slices. [Coverage](../../archive/benchmarks/results/2026-10-16-205256-parallel/merged/coverage.json)
+canister calls, not DTS slices. Coverage
 passed against the archived source inventory and case catalog. The report links
 raw results, per-message counters, trial/summary CSVs and committed memory
 snapshots. [Independent final review](2026-10-16-collection-api-benchmark-review.md)
@@ -116,7 +116,7 @@ The run combines completed serial cohorts with disjoint parallel PocketIC
 cohorts using the same frozen runner and all 18 measured Wasms. A separate
 concurrent Map control matched the serial instruction, output and memory fields;
 its observations are excluded from the main matrix. The
-[merge provenance](../../archive/benchmarks/results/2026-10-16-205256-parallel/merged/merge-provenance.json)
+merge provenance
 records original inputs, selected cohorts and separately attested orchestration.
 This is a comparison of scheduling the measurement, not a new canister algorithm
 or a speed comparison with mo:fast or upstream stable structures.
@@ -125,7 +125,7 @@ After publication, the ordinary command was wired to the same explicit shard
 plan and checked merge workflow. `BENCH_JOBS` defaults to eight, accepts any
 positive requested concurrency and uses at most the number of selected cohorts.
 This host-only wiring has separate source/provenance from the frozen measured
-runner and Wasms. Its [focused actual-PocketIC qualification](../../archive/benchmarks/results/2026-10-16-214941/qualification.json)
+runner and Wasms. Its focused actual-PocketIC qualification
 passed through the ordinary command: 18 cohorts, eight concurrent workers, 668
 verified samples and 670 measured calls at size 100 with one trial. Every sample
 field matches the full matrix's size-100/trial-1 counterpart, and all 18 Wasm

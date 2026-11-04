@@ -11,8 +11,8 @@ Baseline production code is `e1fae3b6`, identical to qualified `53f7b15f` apart
 from documentation. Frozen baseline `fcad5cf1` adds the measurement fixture.
 Final selected source is `2512e70e`, built again from Main with the canonical
 builder. [Results](../../benchmarks/minima/writes-2026-10-22.md) contain all
-families; [writes/functions.csv](writes/functions.csv) and
-[writes/comparison.json](writes/comparison.json) retain every case and positive
+families; writes/functions.csv and
+writes/comparison.json retain every case and positive
 delta. [existing426](existing426/coverage.md) separately checks the existing
 read/mutation/build scenarios and ordinary collection controls.
 
@@ -57,7 +57,7 @@ original kernels remain. A fresh-Bloom read shortcut saved one initial read but
 made repeated insertion more expensive; it was excluded. These are selections
 from matched complete endpoints, not isolated causal attribution to each loop.
 See [rejected spans](reviews/rejected-write-spans.md) and the explicitly partial
-[131-row screen](screened-variants.json). Initial C's separate 426-case comparison
+131-row screen. Initial C's separate 426-case comparison
 is historical and is not final Main qualification.
 
 The complete intermediate `f8c8d2fa` round remains under
@@ -104,7 +104,7 @@ which exited 101, as a successful full run.
 The final fast-path library screen passes 386 tests with one ignored test;
 unchanged existing fixture tests and the final Main write-fixture rerun make a
 400-test union, with sources/runs separated in
-[the native summary](reviews/native-final-summary.json).
+the native summary.
 
 Mutation backend failures trap for IC rollback. Native tests compare exact
 payloads and per-input outcomes with scalar models, including Full followed by
@@ -114,14 +114,14 @@ stable-marker trap rollback, KEEP, contract rejection and continued writes.
 The new Bitmap/Memento/Aeris batch scenarios perform equivalent logical work
 but move positive probes before deletion; intermediate I/O order differs.
 
-The [runtime dependency proof](reviews/runtime-reuse.json)
+The runtime dependency proof
 reuses unchanged RRT/Nyxus/Hylix qualification by exact dependency trees and
 installed artifact pins; no Heavy workload is inferred from a Minima average.
 Host timings from concurrent suites do not establish application latency.
 
 ## Evidence
 
-[Evidence](evidence/README.md) owns compact raw captures, receipts, source patches,
+Evidence owns compact raw captures, receipts, source patches,
 test logs, omissions and checksums. Old qualified controls are referenced by hash
 rather than repackaged. Current API documentation belongs in
 [Minima](../../../docs/minima.md) and the

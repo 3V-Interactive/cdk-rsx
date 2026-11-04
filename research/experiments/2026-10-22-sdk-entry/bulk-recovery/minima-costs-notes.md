@@ -8,12 +8,12 @@ The measured product is actual Main `c5c905dc2b3b7da6b9888336bd084d38c244cad3`,
 compared with `614c714fa372e48132ecf85006ccd43f056f3110`. Canonical build
 receipts record HEAD `904f811d1ee35693267eb85229d629210eb165ab` with the frozen
 compiled product sources; source/build proofs bind them to c5c905dc. The CSV records each row's exact Wasm hash; the JSON also pins manifests. The earlier
-[c865 qualification](../qualification/all-functions.csv) remains frozen separately.
+c865 qualification remains frozen separately.
 
 The original
-[qualification](qualification-final.json)
+qualification
 pins the exact
-[all-functions CSV](all-functions.csv)
+all-functions CSV
 (its exact SHA-256 is in `minima-costs.json` and `minima-costs-validation.json`).
 The CSV has 426 existing cases, 156 default write cases and eight Slot cases.
 Four scalar Slot cases overlap; shared labels also occur in distinct core and

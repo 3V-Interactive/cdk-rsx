@@ -9,10 +9,10 @@ or formal constant-time proof.
 
 The [frozen review](review.txt) explains the inductive bounds, RFC decoding,
 ladder slot reuse, inversion, tails and source control flow. The
-[probe receipt](probe-receipt.json) records conservative interval checks,
+probe receipt records conservative interval checks,
 1,548 modular arithmetic comparisons, 2,051 subtraction cases, 23 limb-model
 ladders, all 408 independent C-fixture answers and 76 noncanonical aliases.
-[Source identities](source.json) pin all reviewed code, the oracle and the
+Source identities pin all reviewed code, the oracle and the
 existing artifact/results. No source snapshot, binary, build cache or large
 generated output is duplicated here.
 

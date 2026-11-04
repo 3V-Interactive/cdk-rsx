@@ -17,6 +17,6 @@ are retained in these receipts. They are local archives, not bundled by this
 report. Worktree roots were verified before each operation; removed trees had
 no live process/cwd/open-file/map references.
 
-This changed no application code. [Final audit](final-audit.json),
-[cache deletions](cache-deletions.json) and
-[worktree removals](worktree-removals.json) preserve the exact scope.
+This changed no application code. Final audit,
+cache deletions and
+worktree removals preserve the exact scope.

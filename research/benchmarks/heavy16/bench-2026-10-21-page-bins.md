@@ -69,7 +69,7 @@ these artifacts, not to source similarity or later rebuilds.
 
 [Four paper-guided trials](../../experiments/2026-10-21-allocator-papers/README.md)
 records mixed SDK regressions and rejected variants. The
-[evidence packet](../../experiments/2026-10-21-allocator-papers/evidence/allocator-trials.tar.xz)
+evidence packet
 retains sources, prepared Wasms, common traces, final comparison, lifecycle and
 strict live audit receipts. Full raw Heavy16 traces remain at recorded external
 paths; this compact packet cannot independently reconstruct those full traces.

@@ -6,13 +6,13 @@ retaining protocol SHA-256 for IC certification. The
 format; [private Rechain evidence](../../2026-10-26-rechain-hash-transition/README.md)
 records the preceding native checks separately.
 
-[Source review](source-review/main-hash-integration-review.json) checks framing,
+Source review checks framing,
 dependencies, certification compatibility and the absence of application SHA-256
-calls across all three ports. The [host review](source-review/heavy-host-review.json)
+calls across all three ports. The host review
 checks the shared Heavy16 runner, preserved durable-memory gates and explicit
 heap-only boundary. All three workspaces pass
-[locked offline Cargo resolution](source-review/metadata-receipt.json).
-[Copy identities](source-review/copy-index.json) preserve the exact receipts.
+locked offline Cargo resolution.
+Copy identities preserve the exact receipts.
 
 The [integrated native record](native-integrated/README.md) verifies 140 passing
 checks after regenerating 26 fixture fingerprints through the real owner CLIs.

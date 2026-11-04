@@ -1,6 +1,6 @@
 # 1 GiB runtime heap: actual IC qualification
 
-Passed on PocketIC 16 with the selected split-arena allocator. The [runtime receipt](qualification-final/runtime-heap.json), [codec receipt](qualification-final/codec.json) and [provenance summary](qualification-final/qualification.json) describe the executed gates. These are correctness and capacity tests; matched application instruction measurements are in [the performance comparison](bench-split/comparison/comparison.md).
+Passed on PocketIC 16 with the selected split-arena allocator. The runtime receipt, codec receipt and provenance summary describe the executed gates. These are correctness and capacity tests; matched application instruction measurements are in [the performance comparison](bench-split/comparison/comparison.md).
 
 The runtime address span is 1 GiB, including the 32 KiB codec allocator, starting at 2 MiB. Its general allocator has separate regions below and above the fixed 64-byte bootstrap at 16 MiB. Retained data starts at 1,075,838,976 bytes (1026 MiB). Upgrade startup resets only the first 2 MiB; ordinary allocation cannot assume that previously used heap bytes were zeroed.
 
@@ -25,7 +25,7 @@ These results distinguish allocation capacity from initialized live bytes and ph
 
 ## Provenance and reproduction
 
-All 386 shared source-input hashes matched before build, after build and after both runs. All 35 additional artifact, host-runner, archived-control and server hashes matched before and after execution. Three fresh Wasms were installed: async-probe V1/V2 and raw memory-demo V1. The two incompatible controls are exact archived binaries, not rebuilt compatibility implementations. [Old sparse build lineage](qualification-final/old-sparse-lineage/lineage.json) and the [old async manifest](qualification-final/old-async-SHA256SUMS) pin their identities. The [cleanup receipt](qualification-final/cleanup.json) confirms that both owned PocketIC servers exited.
+All 386 shared source-input hashes matched before build, after build and after both runs. All 35 additional artifact, host-runner, archived-control and server hashes matched before and after execution. Three fresh Wasms were installed: async-probe V1/V2 and raw memory-demo V1. The two incompatible controls are exact archived binaries, not rebuilt compatibility implementations. Old sparse build lineage and the old async manifest pin their identities. The cleanup receipt confirms that both owned PocketIC servers exited.
 
 The [runner](../../../ver1/tests/ic/src/bin/runtime_heap.rs) and [fixture](../../../ver1/canisters/async-probe/src/heap.rs) are test-only. From the repository root, source `ver1/tools/env.sh`, build the async V1/V2 artifacts with `ver1/tools/build-app.py`, and prepare `memory-demo-v1.wasm` with the freshly built canonical `cdk-rsx-wasm` tool. Place all three under `ver1/target/ic-apps`, with the matching before/after source manifests and async artifact `SHA256SUMS`. Use the pinned PocketIC server and a short repository-local `TMPDIR`:
 
@@ -39,4 +39,4 @@ ver1/target/x86_64-unknown-linux-gnu/debug/runtime_heap \
 ver1/target/x86_64-unknown-linux-gnu/debug/cdk-rsx-app-tests --codec-only
 ```
 
-The runner rejects archived controls with unexpected hashes. Binaries are ignored, so reproducing the two historical rejection gates requires those separately retained artifacts. Current-layout positive tests use freshly built source. The [earlier preflight](qualification-preflight-hole/failure.json) is explicitly rejected: it expected the SDK guard for an image that failed the IC minimum-memory check first, and used the superseded permanent-hole allocator candidate. It is not part of the accepted result.
+The runner rejects archived controls with unexpected hashes. Binaries are ignored, so reproducing the two historical rejection gates requires those separately retained artifacts. Current-layout positive tests use freshly built source. The earlier preflight is explicitly rejected: it expected the SDK guard for an image that failed the IC minimum-memory check first, and used the superseded permanent-hole allocator candidate. It is not part of the accepted result.

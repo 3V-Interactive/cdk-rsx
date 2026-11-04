@@ -2,7 +2,7 @@
 
 No IC blocker remains for the selected implementation and measured scope. This
 is a read-only review of main after integration, not another build or test run.
-Only this note and its [audit receipt](evidence/parent-closeout-audit.json) were
+Only this note and its audit receipt were
 added by this closeout task; no SDK code or benchmark input changed.
 
 The reviewed SDK source is `00fd490426f612f3987d1d3580110691a30a2f5f`;
@@ -10,7 +10,7 @@ its 356-input inventory remains
 `19e0ccf8c9ed4ce1bb236b285556dd48193242bfeccc384121a7c94483279c34`.
 I checked the current bytes of all 356 inputs, all five successful phase
 receipts and before/after guards, their script/log hashes, and owned-process
-cleanup. The [final packet](../../../archive/artifacts/2026-10-17-store-next/qualification.json)
+cleanup. The final packet
 correctly combines native, applications, memory, pinned collections and raw
 lifetime batches. Native has 1,349 executions in 260 suites, with three existing
 ignored examples. All thirty distinct general correctness Wasm hashes match
@@ -29,7 +29,7 @@ the explicit locked rerun exits 0. It does not change the SDK freeze or the
 already measured benchmark inputs. The report does not relabel the first wrapper
 as successful or count its repeated cases as additional coverage.
 
-The [full comparison](../full-comparison/summary.json) has no positive residual
+The full comparison has no positive residual
 to waive. I verified the CSV hashes and recounted both scopes: 2,850 of 2,940
 rows are equal and 90 save exactly 22 instructions. Of 10,634 message positions,
 10,544 are equal and the same 90 save 22. Body and inner deltas agree. All 177,696
@@ -37,7 +37,7 @@ available committed operation-memory comparisons and 429,648 step-memory
 comparisons are equal; unavailable counters remain unavailable. This is a
 preservation gate, not a meaningful general throughput or peak-memory claim.
 
-The final [migration summary](final-summary.json) supplies the separate stronger
+The final migration summary supplies the separate stronger
 fixture checks: 42 scalar operation rows and 60 payload rows have no increases;
 the latter has three exact restored-state repeats and baseline-identical memory
 counters, including prepared growth/fill/split boundaries. The 128 MiB source

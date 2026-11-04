@@ -125,7 +125,7 @@ missing its timer export; no custom observer variant or dummy timer was added.
 An independent IC-agent audit recomputes all 88 pairs and verifies wrapper counts,
 no measured no-op, body/scope reply sums, cleanup termination, paired final
 states/checksums and 36 indexed source/artifact/harness/server records. The
-[packet receipt](qualification/native-map-heads-ic-2026-10-19/receipt.json)
+packet receipt
 includes that audit, all raw rows, CSV/JSON comparisons, source/build proof,
 ordinary and diagnostic Wasms, shared observer proof and fixture corrections.
 

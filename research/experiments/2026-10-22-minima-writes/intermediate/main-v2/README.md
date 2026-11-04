@@ -11,8 +11,8 @@ Baseline production code is `e1fae3b6`, identical to qualified `53f7b15f` apart
 from documentation. Frozen baseline `fcad5cf1` adds the measurement fixture.
 Final selected source is `f8c8d2fa`, built again from Main with the canonical
 builder. [Results](../../benchmarks/minima/writes-2026-10-22.md) contain all
-families; [writes/functions.csv](writes/functions.csv) and
-[writes/comparison.json](writes/comparison.json) retain every case and positive
+families; writes/functions.csv and
+writes/comparison.json retain every case and positive
 delta. [existing426](existing426/coverage.md) separately checks the existing
 read/mutation/build scenarios and ordinary collection controls.
 

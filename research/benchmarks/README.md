@@ -1,9 +1,10 @@
-# Benchmark evidence
+# Benchmark reports
 
 [Measurement rules](https://github.com/Neutrinomic/cdk-rsx/blob/757bf506bb84c6487d6b367d56bb7f7bed96aea3/docs/benchmarks.md) and
 [profiling](https://github.com/Neutrinomic/cdk-rsx/blob/757bf506bb84c6487d6b367d56bb7f7bed96aea3/docs/profiling.md) explain how to produce and interpret results.
 These links identify the latest adequate **recorded** evidence, not fresh
 qualification of subsequent documentation, tooling or source changes.
+Raw outputs are not versioned; retained summaries describe the original runs.
 
 | Workload | Latest adequate record | Scope |
 | --- | --- | --- |
@@ -19,7 +20,7 @@ qualification of subsequent documentation, tooling or source changes.
 | Large-request selective reads | [Tripwire first qualification](bench-2026-10-29-tripwire.md) | Same 1 MiB payload; 63 complete physical calls, exact source-copy proof, malformed inputs and scope tests; explicit tiny-read regression |
 | Exact Minima stable graphs | [Layout and scratch refinements](graphs/minima-2026-10-23.md) | Three mutable layouts and frozen CSR/CSC; complete normal lifecycle checks, bounded large screens, exact per-artifact costs and rejected paths |
 | Native Nyxus exact graph | [Three optimization rounds](graphs/nyxus-2026-10-23.md) | Exact useful-work comparisons at 10k vertices/100k edges, population tradeoffs and actual KEEP/rollback checks; frozen SDK source |
-| Minima collections and sketches | [Cohort reuse and grouped frequency queries](forum/growth-2026-10-23.md) | 596 matched primary cases, no cost regressions; [independent review](forum/evidence/growth-2026-10-23/final-review.json), explicit profiler limits; [earlier rounds](minima/README.md) remain separately qualified |
+| Minima collections and sketches | [Cohort reuse and grouped frequency queries](forum/growth-2026-10-23.md) | 596 matched primary cases, no cost regressions; independent review, explicit profiler limits; [earlier rounds](minima/README.md) remain separately qualified |
 | Complete Heavy16, Nyxus RRT | [SDK presence and error qualification](../experiments/2026-11-03-ashroot-core/qualification.md#sdk-heavy16-regression-controls) | Exact instructions, page charges, cycles, latency, calls and grown capacity; one fresh sample per arm |
 | Complete Heavy16, Hylix RRts | [Explicit optional presence primitive](../experiments/2026-11-03-ashroot-core/qualification.md#sdk-heavy16-regression-controls) | Exact instructions, page charges, latency, calls and grown capacity; 684-cycle aggregate difference; two rejected broader changes retained |
 | Complete Heavy16, heap HRRT | [Matched application hash transition](heavy16/bench-2026-10-26-hash-transition.md) | Unchanged timing with a small instruction increase; matched heap source/layout qualification |
@@ -36,12 +37,11 @@ qualification of subsequent documentation, tooling or source changes.
 | Ordinary SDK and upstream comparisons | [Historical report catalog](../archive/benchmarks/reports/README.md) | Earlier carriers and measurement generations; current collection operation matrices need new runs |
 | Native byte traffic and locality | [Historical native guides](../archive/benchmarks/native-guides/README.md) | Offline screens of the recorded implementation, not complete canister instructions |
 
-The [Heavy16 directory](heavy16/README.md) describes its evidence layout. Live
-Fourcans/Chat harnesses write new output below `heavy16/results/` and
-`chat/results/`. Store bounded diagnostic captures below `profiles/`.
-Keep each run's inputs, manifests, reports and limitations together. Explicit
-output directories remain supported; the guarded Heavy16 launcher requires one.
+The [Heavy16 directory](heavy16/README.md) describes the workload and reports.
+Write fresh run output and diagnostics to ignored `tmp/` or `playground/`
+directories, then remove them after use. Record useful findings and limitations
+in Markdown. The guarded Heavy16 launcher requires an explicit output directory.
 
-Move superseded reports and their inputs to
+Move superseded written reports to
 [archive/benchmarks](../archive/benchmarks/README.md), updating links rather than
 leaving duplicate report bodies. Historical offline publishers target that archive.

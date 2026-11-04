@@ -8,14 +8,14 @@ Reactor tests, the extended actual-IC Reactor lifecycle and 16 Takt lifecycle
 checks pass. Chat's 15 correctness checks and full ordinary/observer pair pass
 with effectively flat instructions and cycles. Root integrated the qualified
 production as `81c16d39` and the lifecycle fixture as `96288e05`. The compact
-[full receipt](qualification/reactor-saved-completion-full-ic-2026-10-19/receipt.json)
+full receipt
 preserves independent audits, comparisons and original artifact/control hashes.
 
 The isolated base is main `dacd875f`: selected NativeMap/Takt runtime plus the
 already qualified const-SHA build dependency. Held descriptor caches and counted
 ownership are absent. Only Reactor `transport.rs` and its unit tests change;
 public APIs, wire data, saved contracts, Store format and scheduler policy do not.
-The [receipt](qualification/reactor-saved-completion-native-2026-10-19/receipt.json)
+The receipt
 pins source hashes, commands, compiler, content fingerprints and raw measurements.
 
 ## Mechanism and Motoko comparison
@@ -115,7 +115,7 @@ counts establish application savings for this candidate.
 
 ## Actual short IC: instruction saving, slower drain
 
-The [short receipt](qualification/reactor-saved-completion-short-ic-2026-10-19/receipt.json)
+The short receipt
 preserves full counters, comparisons, source/artifact hashes and independent IC
 audit without duplicating the large canonical artifacts or earlier controls.
 Runtime source stays frozen at `1ee070bf`; research-only source HEAD is `db1fcc9c`.

@@ -18,7 +18,7 @@ Wire bounds and bidirectional upstream block interoperability. Locked offline
 full metadata, the native registry oracle/public Reactor producer and the
 canonical debug build passed. The host matrix tests passed three tests. The
 canonical featureless Wasm is 302,364 bytes; exact identities are in
-[the summary](baseline-summary.json).
+the summary.
 
 The actual-Wasm gate passed 8,128 cases in 17 bounded updates. Every one of
 7,814 Wasm-produced compressed blocks was independently decoded by registry
@@ -38,7 +38,7 @@ prior call does not warm the next physical execution's page accounting. Each
 compression cohort's bytes also match its exported first block, which the host
 independently decodes upstream. Every decompression output equals the original.
 
-Selected raw instruction totals follow; [the CSV](baseline.csv) contains every
+Selected raw instruction totals follow; the CSV contains every
 row, output size, slot/scratch bytes, setup/warmup totals, latency and trace path.
 
 | Input | Direction | Body Counter 0 | Whole update | Page instructions |
@@ -73,7 +73,7 @@ The original canonical artifact and raw results remain at:
 - `/srv/shared/code/newstack/playground/lz4-simd-20261030/bench-baseline-results-001`
 - `/srv/shared/code/newstack/playground/lz4-simd-20261030/bench-evidence`
 
-The [raw results archive](baseline-results.tar.gz) preserves exact traces,
+The raw results archive preserves exact traces,
 input/output bytes, generated-runtime/host/source/server receipts, cycle
 snapshots, native oracle, corpus and canonical build log. It excludes the owned
 server executable, whose frozen original and SHA-256 are recorded. Archive

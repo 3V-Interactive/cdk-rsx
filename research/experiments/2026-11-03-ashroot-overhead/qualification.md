@@ -12,8 +12,8 @@ owning bodies have separate cases. Scale cases use 32 and 1,024 rows, with
 smaller edge cases held at 32. These measurements do not establish behavior
 at every population, row width or custom schema.
 
-The [result summary](result-summary.json), [complete case tables](measurements.md),
-[CSV](operations.csv) and [compressed JSON report](report.json.gz) are published
+The result summary, [complete case tables](measurements.md),
+CSV and compressed JSON report are published
 with their exact hashes. Baseline, first-candidate and final profiles each pass
 all 2,388 supported cells and retain 33 N/A cells. There are 3,980 distinct
 qualified supported measurements: the full baseline plus 796 new Ashroot
@@ -167,7 +167,7 @@ All six final Ashroot images are smaller than their baseline counterparts.
 These large fixtures compile many API/schema instantiations; the changes below
 do not predict an individual application's size or isolate the contributions
 of bulk clearing and slot-helper factoring. Full canonical receipts are in
-[artifact-summary.json](artifact-summary.json).
+artifact-summary.json.
 
 | Engine | Image | Baseline Code bytes | Final Code bytes | Change | Gzip6 change |
 | --- | --- | ---: | ---: | ---: | ---: |
@@ -234,7 +234,7 @@ Local wall time is diagnostic; memory figures describe capacity/accounting,
 and deterministic gzip and Code bytes describe artifact size rather than
 installed-module billing or live memory.
 
-The [evidence bundle](evidence/README.md) preserves raw traces, original receipts,
+The evidence bundle preserves raw traces, original receipts,
 failed/scout attempts, source archives, native checks and independent reviews.
 Scoped documentation, research navigation and whitespace checks pass.
 The global documentation checker retains 16 preexisting

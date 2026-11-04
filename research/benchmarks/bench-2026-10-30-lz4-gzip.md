@@ -93,7 +93,7 @@ Page fees are already included in the whole instruction total. These are complet
 
 LZ4 favors instruction cost and quick decompression; gzip can produce smaller outputs on varied text, JSON and Wasm. The repetitive stress corpus is a counterexample to any universal size ranking. Pseudorandom input expands with all three encoders. These results do not establish wall-clock/mainnet throughput or another gzip implementation’s performance.
 
-[Machine-readable rows](../experiments/2026-10-30-lz4-generic/summary.json) retain both body and whole costs, whole-call page fees, per-byte normalization, exact sizes and sample values. Raw traces, exact corpus inputs, build manifests and independently decoded outputs remain under the recorded local result paths.
+Machine-readable rows retain both body and whole costs, whole-call page fees, per-byte normalization, exact sizes and sample values. Raw traces, exact corpus inputs, build manifests and independently decoded outputs remain under the recorded local result paths.
 
 
 [Evidence and reproduction](../experiments/2026-10-30-lz4-generic/README.md) retain the canonical build, exact corpus and independent audits. Within each scenario, both samples have identical counters. Large batch calls include deterministic time slicing (up to 17 slices); full charges remain included. Seven native tests, four host tests, 8,128 actual-Wasm LZ4 cases and 30 gzip cases passed.

@@ -2,8 +2,8 @@
 
 Status: **rejected after the standalone screen**, against
 `d8635bfe951e98561d0b25703155a030d6e7054d` / `005041`.
-The [decision](../../archive/artifacts/2026-10-17-round2/sequence-windows/decision.json)
-and [reviewed screen](../../archive/artifacts/2026-10-17-round2/sequence-windows/report.md)
+The decision
+and reviewed screen
 record 24 body improvements and 564 regressions among 588 cases. Repeated indexed
 reads benefit, but putting the cache in every view penalizes most ordinary calls.
 No default sequence-view or API change is selected. The frozen proposal follows;

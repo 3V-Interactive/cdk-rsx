@@ -15,6 +15,6 @@ Actual N=1000 instruction costs per operation/query (retained final001 → rejec
 
 Prepared Wasm grows 542,043 → 576,359 bytes: +34,316 bytes (6.33%). Equality garbling whole cost rises by 56 instructions/query; evaluator falls by 122. These are measured function fixture updates, not a full OT protocol or an inferred application mix.
 
-[Complete JSON](results/results.json), [CSV](results/results.csv), [correctness](results/correctness.json), [exact changed frozen sources](artifact/changed-source.json.gz), [proposal/model](proofs/README.md), [all 712 trace hashes](all-trace-hashes.json.gz) and [manifest](manifest.json) preserve this rejected experiment. The prepared Wasm gzip is a storage copy; original transport identities remain in the installation receipt. Raw/debug/source archives and full trace captures remain local at the original run. No failure evidence or original file was removed.
+Complete JSON, CSV, correctness, exact changed frozen sources, [proposal/model](proofs/README.md), all 712 trace hashes and manifest preserve this rejected experiment. The prepared Wasm gzip is a storage copy; original transport identities remain in the installation receipt. Raw/debug/source archives and full trace captures remain local at the original run. No failure evidence or original file was removed.
 
 Original immutable run: `/srv/shared/code/newstack/playground/gc-20261031/round3-const-round-001`. This screening artifact does not inherit the independent final001 source audit: its source proposal/model and actual runner PASS are distinct qualification scopes.

@@ -1,7 +1,7 @@
 # Round 6 measurement queue
 
 Control is commit `0ad1dd5d2ebc913f440fab974686982b75f28477` and the accepted
-`045958` full thirteen-family suite. The [baseline pin](../../archive/artifacts/2026-10-17-round6/baseline.json)
+`045958` full thirteen-family suite. The baseline pin
 references its existing compressed raw, source, compiler, artifact and execution
 evidence. No baseline rebuild or copied source checkout is needed.
 

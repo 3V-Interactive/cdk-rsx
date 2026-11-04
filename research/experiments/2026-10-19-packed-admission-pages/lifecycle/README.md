@@ -2,7 +2,7 @@
 
 **Passed.** The private PocketIC server exited cleanly. Both final artifacts passed
 canonical validation, and all 413 source pins remained equal across build and run.
-The [independent review](independent-review.json) checked those Git/source pins,
+The independent review checked those Git/source pins,
 18 artifact entries, the exact host/server binaries and every reported value hash.
 
 This packet qualifies `PageLog<[u64; 22]>` through ordinary bounded Wire endpoints
@@ -55,9 +55,9 @@ its tracked `ver1/.cargo/config.toml`. The failure is retained separately. After
 materializing that directory, both locked/offline workspaces resolved again.
 No product or fixture source was changed to bypass this setup failure.
 
-Evidence: [raw result](results.json), [qualification receipt](qualification.json),
-[build/source receipt](build-receipt.json.gz), [exact shared Wire interface](interface.wire.json.gz),
-and [run/cleanup log](run.log). The record oracle made 4,097 complete-record
+Evidence: raw result, qualification receipt,
+build/source receipt, exact shared Wire interface,
+and run/cleanup log. The record oracle made 4,097 complete-record
 comparisons (90,134 words) over eight prefix sweeps and checked 1,122 committed
 append IDs, plus rejection of the full append and rollback of two boundary-crossing appends.
 The canister's logical capacities were 16,842,752 main-memory bytes and 65,536

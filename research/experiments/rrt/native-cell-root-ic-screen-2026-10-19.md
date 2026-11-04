@@ -46,7 +46,7 @@ Timer-executor entries increase from 28 to 44 and cost another 410.072 million;
 receive entries decrease from 525 to 502 while their total rises 100.033 million.
 These composition changes explain where the aggregate moves; they do not isolate
 the getter or prove a scheduling cause. All entry deltas and per-round raw series
-are in the [packet](qualification/native-cell-root-short-ic-2026-10-19/receipt.json).
+are in the packet.
 
 The ordinary control completes every workflow in round 19 and drains ACKs in
 round 20. The candidate has 1,879 completed in round 21, 1,900 in round 22,
@@ -91,7 +91,7 @@ reused control. Shared host load prevents interpreting these elapsed times as
 an isolated speedup. The simulated workload and completion latency remain slower.
 No further full, observer, canonical or lifecycle run was launched.
 
-The [full-eight receipt](qualification/native-cell-root-full8-ic-2026-10-19/receipt.json)
+The full-eight receipt
 archives both raw results, exact launch/configuration and harness provenance,
 per-round final tails, audit code, logs and the comparison. It references the
 short packet for the frozen source, provisional build and artifact provenance.
@@ -164,7 +164,7 @@ execution interval. These wall times share a machine with other work and are
 not an isolated host-speed comparison. Simulated IC time, process wall, execution
 host time and compilation time remain separate.
 
-The [receipt](qualification/native-cell-root-short-ic-2026-10-19/receipt.json)
+The receipt
 archives raw compressed results, exact settings/count/tail audits, per-entry and
 per-round comparisons, frozen source/interface review, verbose Cargo provenance,
 publication marker, commands, packaging code and observer structural evidence.

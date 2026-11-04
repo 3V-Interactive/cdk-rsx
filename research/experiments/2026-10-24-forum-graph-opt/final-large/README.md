@@ -15,7 +15,7 @@ The actual initial fixture is **300,000 users, 64 categories, 100,000 topics, 1,
 
 All three direct **exact** comparisons pass **107 primary rows, 1,667 logical samples, 2,147 physical calls and 21 lifecycle records per arm**; both final hosts finish all 134 rows and exit 0. Baseline→Main: **37 cheaper, 42 tied, 28 costlier**. Cache/app `34f8b344…`→Main: **27 cheaper, 55 tied, 25 costlier**. Main→rejected SDK: **87 cheaper, 19 tied, one costlier**. Raw/business replies, all counters, ordering/cursors, public Wire, exact physical function/call denominators, replica/PIN settings and canonical build class match; no counter-policy exception is used.
 
-The [complete 107-row three-arm CSV](comparison.csv) covers baseline/Main/rejected SDK; the [complete cache→Main CSV](cache-to-selected.csv) preserves the incremental NativeGraph comparison. [Structured inputs and hashes](inputs.json), including the [403-file source match](main-source-match.json), bind all exact artifacts and original reports. These are complete per-sample endpoint costs including fees, not body-only timers. Ordinary rows warm once and use 16 samples; first transitions and multi-call scenarios preserve their actual denominators. Heap fees are already included; ordinary stable fees are unavailable separately, not zero. No unrelated means are summed into throughput, and no host-CPU throughput or source-attribution claim is made.
+The complete 107-row three-arm CSV covers baseline/Main/rejected SDK; the complete cache→Main CSV preserves the incremental NativeGraph comparison. Structured inputs and hashes, including the 403-file source match, bind all exact artifacts and original reports. These are complete per-sample endpoint costs including fees, not body-only timers. Ordinary rows warm once and use 16 samples; first transitions and multi-call scenarios preserve their actual denominators. Heap fees are already included; ordinary stable fees are unavailable separately, not zero. No unrelated means are summed into throughput, and no host-CPU throughput or source-attribution claim is made.
 
 Every selected-Main regression versus baseline is retained below. Displayed means are rounded; deltas use exact totals.
 
@@ -71,7 +71,7 @@ The rejected SDK variant changes four allocator-function `inline(always)` hints,
 
 Raw result JSON, replies, traces and SDK source archives remain local. This publication was assembled from existing runs with static comparators and read-only source/hash checks; it added no new builds or server calls.
 
-[Owned shutdown receipts](owned-closure.json) confirm both hosts exited cleanly
-and removed their temporary state. [Final copy cleanup](cleanup.json) preserves
+Owned shutdown receipts confirm both hosts exited cleanly
+and removed their temporary state. Final copy cleanup preserves
 the audit for deleting their redundant server executables while retaining the
 canonical pin, evidence and user's viewer.

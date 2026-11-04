@@ -106,7 +106,7 @@ Outputs remain outside the worktree under `rrt/tmp/stable-round3/bytes/`:
 [post-run source guard](../../../rrt/tmp/stable-round3/bytes/heavy16/process-receipt.json),
 [complete native log](../../../rrt/tmp/stable-round3/bytes/native-workspace.log),
 [final affected-package log](../../../rrt/tmp/stable-round3/bytes/native-final-focused.log).
-The [compact receipt](bytes-receipt.json) hashes these files. No binaries or duplicate trace archive
+The compact receipt hashes these files. No binaries or duplicate trace archive
 are committed. The canonical SDK build stage took 161.80 host seconds; Heavy16's
 host process took 207.38 seconds while other lanes were active. Neither is used
 as a performance comparison.

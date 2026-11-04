@@ -101,7 +101,7 @@ that deferred tail. Thus RRT's small delta is not an equal completed-publication
 cost comparison. Those 537 later blocks are already hashed and committed. No additional run
 or timer flush was performed to change this boundary.
 
-[Compact pins](qualification/ready-inline-heavy8-2026-10-19/pins.json) identify the
+Compact pins identify the
 actual artifacts, controls, escaped raw Wasm, commands, raw results, source guards,
 native logs and independent reviews. They also preserve the initial RRT
 preflight failure: the canonical builder selected the new tree's absent ignored

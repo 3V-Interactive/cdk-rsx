@@ -128,7 +128,7 @@ the now-completed isolated application screen. Its 0.1494% instruction reduction
 and unchanged drain rounds leave the candidate unselected; no further full-heavy
 or canonical/lifecycle gate is planned. The native result remains a mechanism
 microbenchmark and does not establish application throughput. The
-[evidence packet](qualification/singleton-leaf-reuse-2026-10-19/receipt.json)
+evidence packet
 records the raw rows, source/binary hashes, flags, build/test logs and corrected
 fixture history from the original native-only trial. The later IC build and
 screen evidence are recorded separately in the linked short-screen report.

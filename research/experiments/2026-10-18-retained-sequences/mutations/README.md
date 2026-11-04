@@ -36,8 +36,8 @@ review, with this explicit full-clear regression. Applications dominated by
 repeated clear/repopulate workloads need a separate choice or a later measured
 clear implementation; the candidate is not an across-the-board speedup.
 
-[Baseline raw packet](baseline.json.gz), [candidate raw packet](candidate.json.gz)
-and [all means/ranges](comparison.json) include artifact hashes, complete source
+Baseline raw packet, candidate raw packet
+and all means/ranges include artifact hashes, complete source
 receipts and warmup/cycle balances. Original Wasm build sources are unchanged.
 The small native client needed two fixes after the Wasms were frozen: an explicit
 u8 operation type to match Candid nat8, and decode_args for the SDK's multiple

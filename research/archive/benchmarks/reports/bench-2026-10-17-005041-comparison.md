@@ -33,7 +33,7 @@ Counts below are improved / regressed / unchanged, separately for body and inner
 | blob | retained | 66 / 0 / 0 | 66 / 0 / 0 |
 | blob | stable | 66 / 0 / 0 | 66 / 0 / 0 |
 
-Map points retain their original pre-correction source manifest. The [explicit test-only refreeze proof](../../artifacts/2026-10-17-optimized-store/test-only-refreeze.json) links that build to this full run: only `tests/tree_access.rs` changed; all 18 Wasms, API runner and complete compiler-input audit are identical. The original partial run remains cancelled; its samples are not merged into these results.
+Map points retain their original pre-correction source manifest. The explicit test-only refreeze proof links that build to this full run: only `tests/tree_access.rs` changed; all 18 Wasms, API runner and complete compiler-input audit are identical. The original partial run remains cancelled; its samples are not merged into these results.
 
 ## Matched 100,000-entry Map points
 
@@ -58,7 +58,7 @@ Map points retain their original pre-correction source manifest. The [explicit t
 
 Eight hit/insert positions and four misses use a restored, fully verified population before each update. The separate historical split candidate does not assert the current tree shape. Batch 32 rows contain 32 inserts in one call.
 
-Frozen upstream direct/managed stable-memory reference: [matched Map appendix](../../artifacts/2026-10-17-optimized-store/upstream-comparison.md).
+Frozen upstream direct/managed stable-memory reference: matched Map appendix.
 
 ## Representative operations at every size
 
@@ -570,7 +570,7 @@ Old → combined committed measurements. Store allocations overlap IC capacity; 
 | set / stable | 10,000 | 459 → 459 | 491,520 → 491,520 | 18,153,472 → 18,153,472 | 1,376,256 → 1,376,256 |
 | set / stable | 100,000 | 4,497 → 4,497 | 4,746,240 → 4,746,240 | 18,153,472 → 18,153,472 | 5,570,560 → 5,570,560 |
 
-All common population counters are in [population-memory-comparison.csv](../../artifacts/2026-10-17-optimized-store/comparison/population-memory-comparison.csv); unavailable counters remain unavailable.
+All common population counters are in population-memory-comparison.csv; unavailable counters remain unavailable.
 
 ## Standalone experiments and qualification
 
@@ -578,24 +578,24 @@ Dispositions are supplied by the measurement owner and explained in [the round d
 
 | Disposition | Experiment evidence |
 |---|---|
-| accepted | [allocator-handoff](../../artifacts/2026-10-17-performance-candidates/allocator-handoff/report.md) |
-| accepted | [cached-store](../../artifacts/2026-10-17-performance-candidates/cached-store/report.md) |
-| accepted | [cached-store-admission](../../artifacts/2026-10-17-performance-candidates/cached-store-admission/report.md) |
-| accepted | [prefix-clear](../../artifacts/2026-10-17-performance-candidates/prefix-clear/report.md) |
-| accepted | [packed-branches](../../artifacts/2026-10-17-performance-candidates/packed-branches/report.md) |
-| accepted | [sequence-header](../../artifacts/2026-10-17-performance-candidates/sequence-header/report.md) |
+| accepted | allocator-handoff |
+| accepted | cached-store |
+| accepted | cached-store-admission |
+| accepted | prefix-clear |
+| accepted | packed-branches |
+| accepted | sequence-header |
 | accepted-stable-only-revision | [stable-only](../../../experiments/2026-10-17-metadata/stable-only/README.md) |
-| rejected | [pooled-leaves](../../artifacts/2026-10-17-performance-candidates/pooled-leaves/report.md) |
-| rejected-original-all-backing | [fused-read](../../artifacts/2026-10-17-performance-candidates/fused-read/report.md) |
-| rejected-no-Actor | [no-actor](../../artifacts/2026-10-17-performance-candidates/no-actor/report.md) |
+| rejected | pooled-leaves |
+| rejected-original-all-backing | fused-read |
+| rejected-no-Actor | no-actor |
 
 Qualification evidence:
 
-- [native](../../artifacts/2026-10-17-optimized-store/qualification/native-summary.json)
-- [ic](../../artifacts/2026-10-17-optimized-store/qualification/ic-report.json)
-- [apps](../../artifacts/2026-10-17-optimized-store/qualification/apps-report.json)
-- [execution](../../artifacts/2026-10-17-optimized-store/qualification/execution-provenance.json)
-- [summary](../../artifacts/2026-10-17-optimized-store/qualification.md)
+- native
+- ic
+- apps
+- execution
+- summary
 
 ## Exact inputs
 
@@ -604,34 +604,34 @@ hashes below were refreshed after changing “both stores” to “both backings
 those prose documents. Their measurements and all raw result, source, Wasm and
 execution-receipt hashes are unchanged.
 
-- [api.json](../results/2026-10-16-234007/merged/api.json) — `6b668a6e91faf728c38b9823c402f00232a2fa6426ca0c048b59a923c6e2d505`
-- [api.json](../results/2026-10-17-005041/merged/api.json) — `3728d40d1ebe26763e3862278e0d406470abe1530689836ec342c056bed256bc`
-- [api-comparison.json](../../artifacts/2026-10-17-optimized-store/comparison/api-comparison.json) — `2007d404f2223bbb4e36acd79a432a9c7736ed85b750621846cde1b2f347e3ce`
-- [api-comparison.csv](../../artifacts/2026-10-17-optimized-store/comparison/api-comparison.csv) — `64e52f10f67f07474753a5058a2506f7e29f1be3fac131289db8113ef466e19a`
-- [population-memory-comparison.csv](../../artifacts/2026-10-17-optimized-store/comparison/population-memory-comparison.csv) — `1d1e8f1d7acf758dc5b285123c065afce80a6dffbbf05d0ba6c1efd6dfe3ade5`
-- [points-comparison.json](../../artifacts/2026-10-17-optimized-store/points-comparison.json) — `e971e3547eb7f513589276376f9f6ec119093df90c122a2dcdf5894ecb646cea`
+- api.json — `6b668a6e91faf728c38b9823c402f00232a2fa6426ca0c048b59a923c6e2d505`
+- api.json — `3728d40d1ebe26763e3862278e0d406470abe1530689836ec342c056bed256bc`
+- api-comparison.json — `2007d404f2223bbb4e36acd79a432a9c7736ed85b750621846cde1b2f347e3ce`
+- api-comparison.csv — `64e52f10f67f07474753a5058a2506f7e29f1be3fac131289db8113ef466e19a`
+- population-memory-comparison.csv — `1d1e8f1d7acf758dc5b285123c065afce80a6dffbbf05d0ba6c1efd6dfe3ade5`
+- points-comparison.json — `e971e3547eb7f513589276376f9f6ec119093df90c122a2dcdf5894ecb646cea`
 - [bench-2026-10-17-005041.md](bench-2026-10-17-005041.md) — `7df7d25cc348d5250bef49998164a02c8e96237b37ad8ba392cfc8a8d19b988e`
 - [2026-10-17-optimization-round.md](../../../experiments/2026-10-17-collection-notes/2026-10-17-optimization-round.md) — `eda62db80d636ad085a72142b113da689dd90161db808e73d8b2b7385d3fd808`
-- [test-only-refreeze.json](../../artifacts/2026-10-17-optimized-store/test-only-refreeze.json) — `66c499c2e15e75bbbd008a43d41ee11c2249a5845d0980572c1f173760e04095`
-- [upstream-comparison.md](../../artifacts/2026-10-17-optimized-store/upstream-comparison.md) — `94e3b41549baabae7ad61087157fa3724a2ffa41a4e8286d579c4b03f4833793`
-- [results.json](../../artifacts/2026-10-16-compact-private-access/points-candidate/new-retained/results.json) — `981d51e763e661c8ec420162c77b81a5022d69a7a66afd4f6bba9e5cf241c815`
-- [results.json](../../artifacts/2026-10-17-optimized-store/points/new-retained/results.json) — `7c134ed364fb0037f72968e9f557d6a9af96ac45a3e39e4a651262956c902a05`
-- [results.json](../../artifacts/2026-10-16-compact-private-access/points-candidate/new-stable/results.json) — `332b05bc23df136599b2b610c879fa2e75591f4093ce5f34cbbd6b30ac5a1e59`
-- [results.json](../../artifacts/2026-10-17-optimized-store/points/new-stable/results.json) — `290d8a7e49bd72abbb00101eb89500a4b68b8a5afee1a5a2c8ddbd94657edc2d`
-- [native-summary.json](../../artifacts/2026-10-17-optimized-store/qualification/native-summary.json) — `94d1ccc95238f8aaad9ef2362443761582fa5a9909ac423bf43590a1f12df9f9`
-- [ic-report.json](../../artifacts/2026-10-17-optimized-store/qualification/ic-report.json) — `534f29a016666e9594f613b7c4b0703eb76983158a94d8e22495fd929f617a94`
-- [apps-report.json](../../artifacts/2026-10-17-optimized-store/qualification/apps-report.json) — `ccf0280041b41f93dd22127a90466000ed4d1f2d4a1d2873afe4f0cba8cc5e08`
-- [execution-provenance.json](../../artifacts/2026-10-17-optimized-store/qualification/execution-provenance.json) — `914d9882362f8514a8f295601160f785444721b6c7cbd1514d1dd0c1e1219f69`
-- [qualification.md](../../artifacts/2026-10-17-optimized-store/qualification.md) — `b5d412eb7c5c646025b68a2cfd311a9f3a6a792ead2932dd76b123a52a6d01b5`
-- [report.md](../../artifacts/2026-10-17-performance-candidates/allocator-handoff/report.md) — `d318300f41817c4fba5ae4d9bc67826c44ad25e512084bd77475d97003687b49`
-- [report.md](../../artifacts/2026-10-17-performance-candidates/cached-store/report.md) — `3c4231ed2921bc6dbf3470168063200ea754082b6f499b6240220aff6be33650`
-- [report.md](../../artifacts/2026-10-17-performance-candidates/cached-store-admission/report.md) — `c215ac29d0e3a311375e45f11d43f733f7c6c68e5672602bf1e1031d665c96ef`
-- [report.md](../../artifacts/2026-10-17-performance-candidates/prefix-clear/report.md) — `5c501392ce1e551996df1623acece61e25821f50d78613640a95d727c2d0faeb`
-- [report.md](../../artifacts/2026-10-17-performance-candidates/packed-branches/report.md) — `514743ac39251ba3af7a21a11f2bd35229273b4be973c273cb5a5f2697c25c1f`
-- [report.md](../../artifacts/2026-10-17-performance-candidates/sequence-header/report.md) — `13240cd1b955733109c2befc72d9a7a22a4b0bdbbd99cfb255fc2bad33ddd32a`
+- test-only-refreeze.json — `66c499c2e15e75bbbd008a43d41ee11c2249a5845d0980572c1f173760e04095`
+- upstream-comparison.md — `94e3b41549baabae7ad61087157fa3724a2ffa41a4e8286d579c4b03f4833793`
+- results.json — `981d51e763e661c8ec420162c77b81a5022d69a7a66afd4f6bba9e5cf241c815`
+- results.json — `7c134ed364fb0037f72968e9f557d6a9af96ac45a3e39e4a651262956c902a05`
+- results.json — `332b05bc23df136599b2b610c879fa2e75591f4093ce5f34cbbd6b30ac5a1e59`
+- results.json — `290d8a7e49bd72abbb00101eb89500a4b68b8a5afee1a5a2c8ddbd94657edc2d`
+- native-summary.json — `94d1ccc95238f8aaad9ef2362443761582fa5a9909ac423bf43590a1f12df9f9`
+- ic-report.json — `534f29a016666e9594f613b7c4b0703eb76983158a94d8e22495fd929f617a94`
+- apps-report.json — `ccf0280041b41f93dd22127a90466000ed4d1f2d4a1d2873afe4f0cba8cc5e08`
+- execution-provenance.json — `914d9882362f8514a8f295601160f785444721b6c7cbd1514d1dd0c1e1219f69`
+- qualification.md — `b5d412eb7c5c646025b68a2cfd311a9f3a6a792ead2932dd76b123a52a6d01b5`
+- report.md — `d318300f41817c4fba5ae4d9bc67826c44ad25e512084bd77475d97003687b49`
+- report.md — `3c4231ed2921bc6dbf3470168063200ea754082b6f499b6240220aff6be33650`
+- report.md — `c215ac29d0e3a311375e45f11d43f733f7c6c68e5672602bf1e1031d665c96ef`
+- report.md — `5c501392ce1e551996df1623acece61e25821f50d78613640a95d727c2d0faeb`
+- report.md — `514743ac39251ba3af7a21a11f2bd35229273b4be973c273cb5a5f2697c25c1f`
+- report.md — `13240cd1b955733109c2befc72d9a7a22a4b0bdbbd99cfb255fc2bad33ddd32a`
 - [README.md](../../../experiments/2026-10-17-metadata/stable-only/README.md) — `785f2ae06ffa70ff3df74384edcef0c1deffaf0e925c0c9e476c7f4d6d40a2ad`
-- [report.md](../../artifacts/2026-10-17-performance-candidates/pooled-leaves/report.md) — `71a92ce17ed2e5145e8c3d1505003b238fa4b432877284c4ee51f11dd2a34eaa`
-- [report.md](../../artifacts/2026-10-17-performance-candidates/fused-read/report.md) — `3a4a41d4138b15fe752b2738a28f9a010a436b4599595836ca403299ffa59cf2`
-- [report.md](../../artifacts/2026-10-17-performance-candidates/no-actor/report.md) — `10621aa1d43917fbfc9487ccbbe0be414e9e12bad393002d21bfc87f41774903`
+- report.md — `71a92ce17ed2e5145e8c3d1505003b238fa4b432877284c4ee51f11dd2a34eaa`
+- report.md — `3a4a41d4138b15fe752b2738a28f9a010a436b4599595836ca403299ffa59cf2`
+- report.md — `10621aa1d43917fbfc9487ccbbe0be414e9e12bad393002d21bfc87f41774903`
 
 Report generator SHA-256: `6116d1125908afce0122996877fea6db4f991c949e3b8dbbc76217f0eeec29cd`. Frozen measurements were read only.

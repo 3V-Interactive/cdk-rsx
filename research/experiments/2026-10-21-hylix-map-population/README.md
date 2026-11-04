@@ -39,5 +39,5 @@ Preparation checks pass: full locked/offline standalone Cargo metadata, two
 native library tests (including nonmonotone chunk admission and exhaustive
 contents), and five host tests. All 201 guarded native inputs remain unchanged.
 These checks establish the fixture contract; a canonical Wasm and matched IC
-measurements are still pending. The [preparation receipt](preparation.json)
+measurements are still pending. The preparation receipt
 freezes source and review hashes for that next step.

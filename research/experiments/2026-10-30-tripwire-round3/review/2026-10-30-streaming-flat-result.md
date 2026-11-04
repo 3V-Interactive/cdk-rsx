@@ -7,18 +7,18 @@ or streaming runtime belongs in the selected receive/state-copy composition.
 
 The frozen pair is factory `403ef79b` / SDK `87586913`, installed Wasm
 `6954751d95f62329589b8d2269182847872823e55bee997b11ee585e42ec8963`.
-[Canonical audit](streaming-flat-canonical-review.json) verifies 997 source
+Canonical audit verifies 997 source
 payloads and 24 outputs. Installed size is 3,652,681 bytes, +3,501 (+0.0959394%).
-Source/native checks and [deployed layout proof](streaming-flat-wasm-review.json)
+Source/native checks and deployed layout proof
 remain successful: ordinary `into_future` again requests 160 bytes, the Takt
 driver and controller frames return to 432/352 bytes, and the 4,096-byte scratch
 is outlined behind the Parts branch. The Tripwire transport frame remains 672
 bytes versus control's 512. Those fixes are real; they do not establish a net
 runtime saving.
 
-[Independent raw audit](streaming-flat-raw-audit.json) rehashes all 1,648 shards,
+Independent raw audit rehashes all 1,648 shards,
 44,252 entries, source/output closures and cycle accounting with zero residual.
-[Matched comparison](streaming-flat-matched-comparison.json) establishes:
+Matched comparison establishes:
 
 | Complete finished replicated measure | Candidate | Change |
 | --- | ---: | ---: |

@@ -91,7 +91,7 @@ All 17 final IC jobs pass, including malformed hints/scalars, invalid/mixed
 equations, partial groups and a 136-call bidirectional Noble/OpenSSL matrix at
 N1/3/5/100/500. The comparison campaign audits 594 complete traces and 337 timed
 core calls; the selected Wasm accounts for 224 of those timed calls. All 21
-owned servers closed. The [final audit](../experiments/2026-10-26-schnorr-independent-r12/qualification/qualification.json)
+owned servers closed. The final audit
 separates reused baseline controls, exact request populations and interop costs.
 Source and emitted-code reviews cover exact equations, exceptional cases,
 scratch ownership, full-coordinate checking, unchanged secret arithmetic and
@@ -103,8 +103,8 @@ Selected Wasm: `4c5fe56cefa64a2a58582f2b20b065508e99b038648cf870a194338334b80295
 Baseline: `b451c7c3eaf1b8520cead143bbce9a68f99b37da771ecae5dddcd6108acb7eb3`.
 SDK: `33f54b62b46a6693ff6e193a752e052eaa124884`.
 Compiler, features, PocketIC and compiled inputs are pinned in the
-[build receipt](../experiments/2026-10-26-schnorr-independent-r12/qualification/build.json).
-[JSON costs](2026-10-26-schnorr-independent-r12.json),
+build receipt.
+JSON costs,
 [complete tables](../../BENCHMARKS.md),
 [bidirectional runner](../../bench/interop-README.md) and the
 [preceding report](2026-10-26-crypto-r11.md) retain the other measurement scopes.

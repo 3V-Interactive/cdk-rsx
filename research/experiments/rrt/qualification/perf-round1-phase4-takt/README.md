@@ -18,7 +18,7 @@ trapped callback does not cancel its sibling.
 The deliberate `SchemaMismatch`, unresolved-address upgrade rejection and late
 callback trap are qualification cases. They are not failures in a performance
 workload. All 16 Boolean assertions and the actual errors remain in the
-[unchanged raw report](ic-report.json).
+unchanged raw report.
 
 ## Source and artifacts
 
@@ -38,7 +38,7 @@ when archiving. The complete source text is preserved in `outer-source.json.gz`.
 All four full canonical builds use 16 jobs and both required Cargo controls:
 `CARGO_UNSTABLE_CHECKSUM_FRESHNESS=true` and
 `CARGO_BUILD_FINGERPRINT=content`. All six output hashes per canonical marker
-are verified. [artifacts.tar.gz](artifacts.tar.gz) preserves the four Wasms,
+are verified. artifacts.tar.gz preserves the four Wasms,
 Candid, memory/inspection/build/toolchain metadata and original hash manifests.
 No provisional interface screen is used for this gate.
 
@@ -46,7 +46,7 @@ The native runner executable, source and manifest match the previously qualified
 16-case runner. It links PocketIC/Candid/JSON/hash libraries and no canister SDK.
 The only whole-lockfile delta adds a Reactor dependency to the unrelated
 `rrt-reactor-ic` runner; every other resolved package and the Takt runner's
-dependency closure is unchanged. [The reuse proof](phase4-takt-runner-reuse.json)
+dependency closure is unchanged. The reuse proof
 records the exact hashes and delta. The host wrapper changes only its repository,
 temporary and log paths, and reaps its own pinned PocketIC 16 server.
 
@@ -79,7 +79,7 @@ terminated to prevent duplicate later builds. Its recorded return code −15 is
 this handoff, not a compiler or source failure. The original launch, handoff,
 logs, successful parallel launch and end guards are all retained.
 
-[The receipt](receipt.json) hashes every archived evidence file and records all
+The receipt hashes every archived evidence file and records all
 16 checks, source/artifact identities, build stages, process timing and runner
 reuse. The fixture uses scalar fitting inline payloads. Owning ByteSlot/NativeSlice
 aliases, scalar/external ValueSlot fallback, late publication rollback, bounded

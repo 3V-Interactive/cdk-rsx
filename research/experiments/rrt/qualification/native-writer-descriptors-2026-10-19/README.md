@@ -41,7 +41,7 @@ attributes the combined IC delta solely to the writer.
 A fresh parallel canonical build took 152.40 seconds (native 98.19, Wasm 151.68),
 with 566 frozen inputs unchanged and a fresh DID identical to the selected-pool
 control. All heavy compiler workers exited and targets were released before
-execution; controls were reused without rebuilding. The compact [receipt](receipt.json)
+execution; controls were reused without rebuilding. The compact receipt
 and archive preserve commands, exact inputs, unique raw measurements, source
 patch, artifact hashes, source reviews and reproducers. No full 16, Chat or new
 actual-IC lifecycle qualification was run for this held composition. Runtime

@@ -5,7 +5,7 @@ smaller than compact baseline `4847007`, and 22.9150% smaller than the old SDK
 `09e68c7` control. All images use the same fixture source and deterministic
 [checked-in generator](best-source/fixture-build.rs); emitted Rust stays in Cargo
 OUT_DIR and was never patched. Exact identities and generator checksums are in
-[summary.json](summary.json).
+summary.json.
 
 | SDK / public methods | Prepared bytes | Code payload bytes |
 | --- | ---: | ---: |
@@ -18,7 +18,7 @@ OUT_DIR and was never patched. Exact identities and generator checksums are in
 
 The selected image has 458 function bodies, 48,157 custom-section payload bytes,
 and 94,347 bytes with gzip level 9. The standalone sizing refactor was rejected:
-it added 337 bytes. [sizes.json](sizes.json) retains all nine controls, raw and
+it added 337 bytes. sizes.json retains all nine controls, raw and
 prepared sizes, custom sections, official WABT 1.0.36 receipts and logical API
 identity checks.
 
@@ -27,15 +27,15 @@ invalid-input gates. Fifty-six matched full updates added 3,608 instructions
 (+0.016706% including page charges): +63 per call for two representative APIs
 and +65 for the other five. Page fees and request/reply bytes were unchanged.
 This is a small measured execution regression, not a speedup.
-[runtime.json](runtime.json) and [best-100-smoke.json](best-100-smoke.json) retain
+runtime.json and best-100-smoke.json retain
 the results. Application performance and lifecycle qualification remain separate.
 
-The [trace index](trace-index.json) binds durable baseline and selected trace
+The trace index binds durable baseline and selected trace
 archives to their original raw/gzip hashes. The selected
-[source archive](best-source/tripwire_methods.source-archive.json.gz),
-[manifest](best-source/tripwire_methods.manifest.json) and
-[build receipt](best-source/tripwire_methods.build.json) preserve original bytes.
-[artifact-locations.json](artifact-locations.json) records locations and hashes
+source archive,
+manifest and
+build receipt preserve original bytes.
+artifact-locations.json records locations and hashes
 for ignored large artifacts; executables and Wasm are not duplicated here.
 Run `python3 verify-durable.py` from this directory to check the durable bundle.
 

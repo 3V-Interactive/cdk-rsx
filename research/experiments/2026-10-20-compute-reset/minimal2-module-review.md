@@ -3,7 +3,7 @@
 Source review of module core `440bf362`, binding helper `e13b3074` and Takt's
 private cell `51fbbabe` found the inspected ownership and frame mechanisms
 coherent. The later pointer follow-up is resolved by `04fa7eae`, as described below.
-The [receipt](minimal2-module-review.json) pins those sources and the checked
+The receipt pins those sources and the checked
 native evidence. This is a core/source checkpoint; it does not qualify the whole
 port, the startup guard or an actual retained-root upgrade.
 
@@ -77,7 +77,7 @@ The committed Takt state packet verifies 520 source inputs, seven native passes
 and the expected query-write/guard-escape compiler failures. Its two fixture
 symlinks resolve to the tracked Reactor wire sources. The binding packet verifies
 18 source pins, three native passes and three intended compiler rejections.
-The later [integrated native packet](minimal2-module-native/receipt.json) at
+The later integrated native packet at
 `7601784e` verifies all 591 before/after source pins against the frozen commit,
 including carrier/provenance fixes and the consumed clean marker. Its 46 passing
 checks comprise 11 Store units, three bindings, 10 compile-failure docs, six

@@ -37,6 +37,6 @@ telemetry or storage-conversion cost. This representative-input review did not
 introduce a new compilation instrument. See the
 [instruction-accounting note](../2026-10-18-memory/2026-10-18-ic-instruction-accounting.md).
 
-Evidence: [final audit](2026-10-18-142220/whole-instructions-2026-10-18-142318/audit.json),
-[summary](2026-10-18-142220/whole-instructions-2026-10-18-142318/summary.json),
-[raw samples](2026-10-18-142220/whole-instructions-2026-10-18-142318/results.json.gz).
+Evidence: final audit,
+summary,
+raw samples.

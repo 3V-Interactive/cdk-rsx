@@ -9,24 +9,24 @@ post-clock verification, including decompression of compression outputs.
 Source `bc686ed4`, SDK `d0e53afc`, canonical Wasm
 `84a6c4d5d8b655f67798b807749bb57e3261b19eee67267609bad6dfcbfb9e4a`.
 Only benchmark code changed; the reusable LZ4 algorithm, SDK and RRT are unchanged.
-[Build manifest](build-manifest.json) and [receipt](build-receipt.json) retain
+Build manifest and receipt retain
 original absolute paths. [Implementation](implementation.md) describes gzip
 state allocation, bounded buffers and matched-stream verification.
 
-[Corpus](corpus.md), [manifest](corpus-manifest.json) and
-[archive receipt](corpus-archive.json) describe the exact docs, synthetic JSON,
+[Corpus](corpus.md), manifest and
+archive receipt describe the exact docs, synthetic JSON,
 pseudorandom bytes, repetitive log and two complete Wasm files. The
-[archive](corpus.tar.gz) preserves their exact bytes and generator. Wasm name
+archive preserves their exact bytes and generator. Wasm name
 sections are included; gzip framing and CRC are included, while LZ4 uses raw blocks.
 
-[Single-operation audit](single-audit.json), [batch audit](batch32-audit.json)
-and [gzip correctness audit](gzip-correctness-audit.json) independently validate
+Single-operation audit, batch audit
+and gzip correctness audit independently validate
 complete traces, output bytes, actual encoder/decoder stream pairing, page fees,
-cycle ledgers and source identity. [Gzip cases](gzip-correctness.json) cover
+cycle ledgers and source identity. Gzip cases cover
 four valid/empty cases and 26 malformed/output-bound rejections without traps.
 All owned servers exited; no SDK/engine runtime behavior was changed.
 
-The [summary](summary.json) and [CSV](summary.csv) separate body and whole
+The summary and CSV separate body and whole
 costs. The dated [summarizer](summarize.py) reproduces them from original local
 results using its directory argument. Raw traces and full output files remain
 under `playground/lz4-generic-20261030/results-{single,batch32}-002`; their exact

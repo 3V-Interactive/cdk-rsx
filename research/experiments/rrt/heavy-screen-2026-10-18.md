@@ -52,4 +52,4 @@ prepared-call-priority correction. The original Chat artifact is also earlier
 and has 18 Rust-path differences from main59; it must not be described as a
 matched current-main Chat control.
 
-[Raw results, exact-count receipts, source identity audit and hashes](heavy-screen-results-2026-10-18/comparison-receipt.json).
+Raw results, exact-count receipts, source identity audit and hashes.

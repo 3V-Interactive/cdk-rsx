@@ -107,4 +107,4 @@ The SDK, canister and protocol are unchanged. Strict reuse verification checked 
 Source-manifest SHA-256: `34b9b82239dce4759d6f1cded7336c70940245d857332fb934d0da4c53bde697`.
 Runner SHA-256: `4c67b9ccbcd10883ca8f42b6aa2f2428f43819d32ae7f2b9072bfb0b2cd89d4d`.
 
-Raw evidence: [all tables](../../archive/benchmarks/retained-results/2026-10-18-102809/report.md), [results and exact traces](../../archive/benchmarks/retained-results/2026-10-18-102809/results.json), [artifact lineage](../../archive/benchmarks/retained-results/2026-10-18-102809/build-lineage.json), and source manifests beside them. [IC interpretation and pinned implementation sources](../2026-10-18-memory/2026-10-18-retained-native-ic.md). [README](../../archive/docs/bench/retained-native/README.md) gives the reproduction commands.
+Raw evidence: all tables, results and exact traces, artifact lineage, and source manifests beside them. [IC interpretation and pinned implementation sources](../2026-10-18-memory/2026-10-18-retained-native-ic.md). [README](../../archive/docs/bench/retained-native/README.md) gives the reproduction commands.

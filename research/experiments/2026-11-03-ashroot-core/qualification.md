@@ -270,6 +270,6 @@ links in ten factory guides/reports and eighteen links in two SDK guides. The re
 documentation check reports the same sixteen existing missing crypto benchmark
 artifact links; it reports no new link error from this round.
 
-The [evidence package](evidence/README.md) preserves source closures, exact
+The evidence package preserves source closures, exact
 artifacts, manifests, raw traces, native logs, analysis programs, failure output
 and hash inventories. No deployment or external application upgrade was made.

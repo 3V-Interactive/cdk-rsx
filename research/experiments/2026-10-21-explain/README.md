@@ -2,7 +2,7 @@ The selected MAIN change reduces complete stable RRts Heavy16 instructions by
 **11.30%**, from **621,395,602,261 to 551,179,449,765**, with identical required
 work. Retained RRT's reported complete metrics match its control exactly. Both MAIN
 artifacts pass all five application lifecycle gates. The compact
-[receipt](selected-main-receipt.json) binds the existing evidence by SHA-256.
+receipt binds the existing evidence by SHA-256.
 
 Cache eviction refills the unique `Rc<Segment>` allocation after flushing and
 removing its old dirty identity. Pinning, initialization, failed-fill cleanup and
@@ -76,7 +76,7 @@ records**, including the package READMEs, unchanged.
 Lifecycle gates cover typed block bytes, drained KEEP preserving history/replay/
 metrics, fresh work after KEEP, rejected KEEP with pending work, and original-wait
 continuation through a later drained KEEP. The
-[independent MAIN review](main-independent-review.json) checks the selected
+independent MAIN review checks the selected
 qualification evidence.
 
 The **2e1dae35…** profiler server and **fac30ed5…** source-mapped debug artifact are

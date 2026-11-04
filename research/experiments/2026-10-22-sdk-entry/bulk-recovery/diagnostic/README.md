@@ -16,8 +16,8 @@ DWARF. The instruction ledger, page sets and logical read coverage are complete.
 Physical-stack details and runtime-origin dictionaries remain explicitly partial;
 zero stable-page fees do not mean zero copying or zero heap costs.
 
-[packet.json](packet.json) lists and verifies every original member of the
-[bounded capture archive](entry-two-gets-2026-10-22.tar.xz): raw traces, source
+packet.json lists and verifies every original member of the
+bounded capture archive: raw traces, source
 attribution, image coordinates, before/after/read/delta images and receipts.
 Canonical Wasm, debug artifacts and complete source capsules are pinned by those
 receipts but are not embedded here. This is not a portable artifact-rebuild kit.

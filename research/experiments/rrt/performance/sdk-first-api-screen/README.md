@@ -24,9 +24,9 @@ decode, business work, reply and teardown with its small sampling overhead;
 replica round accounting is outside it. No no-op cost was subtracted.
 
 Both canonical builds and all source/worker guards passed. The
-[receipt](receipt.json) identifies inputs, failed pre-measurement launches and
-the unchanged comparison reader. [Baseline](baseline.json.gz) and
-[candidate](candidate.json.gz) preserve raw merged outputs; the
-[summary](summary.json.gz) and [case table](cases.csv.gz) preserve every comparison.
+receipt identifies inputs, failed pre-measurement launches and
+the unchanged comparison reader. Baseline and
+candidate preserve raw merged outputs; the
+summary and case table preserve every comparison.
 Source inventories, compiler closure audits and worker cleanup receipts are
 archived alongside them. Binaries and temporary build trees remain ignored.

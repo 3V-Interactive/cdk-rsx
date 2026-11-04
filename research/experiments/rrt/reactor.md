@@ -45,9 +45,9 @@ sequence and byte. Small envelopes create no per-frame persistent resource.
 Fresh PocketIC 16 qualification now repeats those lifecycle gates on the native
 representation. Both 2,048,899-byte wasm64 fixtures were built against the same
 unchanged SDK/application source receipt. Results and exact hashes are in
-[`qualification/reactor-native-ic.json`](qualification/reactor-native-ic.json),
+`qualification/reactor-native-ic.json`,
 with the source receipt in
-[`qualification/reactor-native-build.json`](qualification/reactor-native-build.json).
+`qualification/reactor-native-build.json`.
 The shared queue/history/append-log primitives
 also have separate owning-edge and scoped-module lifecycle tests. See
 [the native representation audit](reactor-native-retained-requirements.md).

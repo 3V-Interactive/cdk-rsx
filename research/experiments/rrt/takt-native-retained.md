@@ -97,14 +97,14 @@ contract requirements, not per-transition full-graph scans.
 The previously qualified encoded artifacts and their source receipts remain
 immutable comparison evidence. Native conversion changes the prototype memory
 contract; it does not need an encoded compatibility mode. Fresh installs use the native contract. The
-[current native IC receipt](qualification/takt-native-ic.json) now records 13
+current native IC receipt now records 13
 passing lifecycle checks on four canonical Wasm64 artifacts: typed pending-wait
 KEEP upgrade with `u64`→`u128` data conversion, absolute deadlines, history and
 namespace preservation, unresolved-address pin, root-contract rejection with
 atomic preservation of the old program, same-version definition blocking and
 original-definition recovery, early reply with a live physical handler,
 independent callback trap cleanup, and no-reply completion becoming Unknown.
-The [build receipt](qualification/takt-native-build-receipt.json) pins the shared
+The build receipt pins the shared
 320-file source graph; V1/V2 artifacts are 2,583,946/3,121,477 bytes. This focused
 suite does not establish the complete source migration matrix, rich historical
 traces, revision archives or workload throughput.

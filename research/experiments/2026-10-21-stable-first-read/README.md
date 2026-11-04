@@ -83,10 +83,10 @@ for sources, receipts and controls.
 ## Reproduce the offline audit
 
 Run `python3 evidence/verify.py` from this directory. The
-[evidence packet](evidence/evidence.tar.xz) contains exact sources, small Wasms,
+evidence packet contains exact sources, small Wasms,
 compact raw traces, ledgers, failed attempts and verification tools. The verifier
 checks 1,154 payload hashes and reruns the selected path/population/ledger audits
 without a compiler, PocketIC server, network or playground checkout.
 
-Full tables: [forest cases](forest.csv), [32 fresh calls](fresh32.csv), and
-[single-tree controls](single-tree.csv).
+Full tables: forest cases, 32 fresh calls, and
+single-tree controls.

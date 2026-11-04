@@ -7,10 +7,10 @@ exactly equal qualified controls, so their existing Heavy16 results are reused
 without a new Heavy run.
 
 The [benchmark](../../benchmarks/minima/optimization-2026-10-21.md) and
-[exact JSON](../../benchmarks/minima/optimization-2026-10-21.json) own numeric
-comparisons and interpretation. [Evidence instructions](evidence/README.md)
+exact JSON own numeric
+comparisons and interpretation. Evidence instructions
 cover standard split tar/SHA inventories. The
-[historical paper packet](../2026-10-21-minima-paper-collections/evidence/README.md)
+historical paper packet
 is reused by link/hash; historical source archives are not duplicated.
 
 ## Selection, method and cost model
@@ -28,7 +28,7 @@ statistics/replies match. Canonical full-paper baseline is 6,028,095,398;
 matched baseline-v4 is 6,028,095,402. Matched noop remains 483,273 complete /
 480,000 heap. The equal-weight 32-case matrix is not a deployment frequency model.
 
-The preserved trial driver (see [packet instructions](evidence/README.md)) uses
+The preserved trial driver (see packet instructions) uses
 fresh populated 2048-key actors, Rateless reset before setup/progress, 32 first
 calls, 32 varied calls for each case, 32 noops and four bounded profiles: 69
 traces/1092 committed updates per matched trial. Complete endpoints include
@@ -49,8 +49,8 @@ and non-heap-page remainder are distinct observations.
 
 [Authority index](notes/authority-evidence-index.md),
 [accepted summary](notes/accepted-cohort-summary.md),
-[IC reviewer index](notes/final-ic-review.json) and
-[operator index](notes/operator-index.json) pin final immutable receipts.
+IC reviewer index and
+operator index pin final immutable receipts.
 Paper/core/sketch cover 10,880 primary + 78 profile + 32 IO replies, 452 raw traces,
 11,023 committed executions and 18 lifecycle stages. All independent audits and
 owned-server teardown pass. Native 229 unit + 30 integration + 15 doctests (one old
@@ -58,11 +58,11 @@ ignore), four accepted fixture tests and seven host tests pass. Sketch 150
 same-fixture rows all improve without page changes; no core speed comparison is
 claimed against its older different fixture.
 
-The [source review](notes/selected-minima-only-source-review.json) and
-[source equivalence](notes/accepted-source-equivalence.json) pin all 20 selected
-code/test files. [Current-source audit](notes/accepted-source-current-audit.json)
+The source review and
+source equivalence pin all 20 selected
+code/test files. Current-source audit
 checks 450 project inputs: 449 match, only the documented post-gate collection
-README differs. [Documentation delta](notes/post-qualification-docs-delta.json)
+README differs. Documentation delta
 preserves original and corrected hashes. Gate PASS applies to exact frozen
 artifact sources; no stale current-path bypass is claimed.
 
@@ -70,7 +70,7 @@ Ownership/full generations/bounds, encoded runs, register/hash bytes, immutable
 weights and likelihood interpretation are retained. [Sketch notes](notes/sketches.md)
 include prepared XXH64 proof, conservative skip inequalities, exact recurrence,
 ordered sums, fixed-point stopping and the native/Decimal boundary audit.
-[Ranges](notes/ranges.txt) retain cross-node/compression and refetch limitations.
+Ranges retain cross-node/compression and refetch limitations.
 [Workspace notes](notes/workspace.md) retain lifetime, initialization and allocator
 experiments. No duplicate-key cache or substituted sketch mechanism is used.
 
@@ -89,7 +89,7 @@ benchmark JSON and frozen notes.
 [Failure notes](failure-notes.md) preserve setup traps, ABI admission/prototype
 errors, first Heavy launcher failures and mixed-debug compiler-class rejection.
 The corrected accepted trio has identical compiler settings; no safety waiver.
-The [preserved-input index](preserved-inputs.json) inventories small patches and
+The preserved-input index inventories small patches and
 failures, including the untested deferred sketch batch/score idea.
 
 No builds, runtime calls, source/app changes or commits were performed by the

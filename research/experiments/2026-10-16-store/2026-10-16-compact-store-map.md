@@ -94,7 +94,7 @@ The [initial full diagnostic](../../archive/benchmarks/reports/bench-2026-10-16-
 metadata before arena data and kept a 16-KiB bootstrap. Its Map operation costs
 improved, but ordinary scope admission became more expensive because descriptor
 and root allocations moved into additional regions. That candidate passed
-[correctness qualification](../../archive/artifacts/2026-10-16-compact-access/qualification/qualification.md)
+correctness qualification
 and was rejected on performance. Reordering the layout corrected that placement
 mistake. The initial results remain experimental evidence, not the final benchmark.
 
@@ -108,12 +108,12 @@ alone is not the acceptance gate for a shared Store change.
 The [focused follow-up](../../archive/benchmarks/reports/bench-2026-10-16-232230-focused.md) recovered those
 Map/Set deletion and sequence/Cell/Blob paths. It still recorded NodeStore
 deletion and a few stable batched-read regressions. Its source and artifacts are
-[archived](../../archive/artifacts/2026-10-16-compact-access-local-buddy-delete/checkpoint-provenance.json).
+archived.
 The current implementation adds collection admission followed by private
 internal access; the focused result does not substitute for its full qualification.
 
 NodeStore removal is a namespace equality check followed by Map removal. A
-reproducible [structural replay](../../archive/artifacts/2026-10-16-node-delete-replay/README.md)
+reproducible structural replay
 of its monotonic-serial fixture found minimum-occupancy branch
 merges after the fanout increase. With matched free counts, one removal decoded
 414 branch keys versus 178 before, and encoded 285 versus 113; the batch decoded
@@ -133,7 +133,7 @@ The [current storage format](../../archive/docs/ver1/docs/storage-format.md) and
 [Map guide](../../archive/docs/ver1/docs/map.md) describe the implementation. The
 [whitepaper](../../archive/docs/ver1/design/kernel.md) and
 [locality design](../../archive/docs/ver1/design/automatic-locality.md) record its tradeoffs.
-The current implementation passed [correctness qualification](../../archive/artifacts/2026-10-16-compact-private-access/qualification/qualification.md)
+The current implementation passed correctness qualification
 on newly built artifacts: native/static contracts and all 13 actual PocketIC
 Wasms, including upgrades, rollback and installation time slicing. The complete
 matrix contains 6,012 exactly repeated samples: 1,966 of 2,004 operation/size/

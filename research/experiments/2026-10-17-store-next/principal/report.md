@@ -51,7 +51,7 @@ root collapse/re-expansion and reopen.
 Top-level const assertions pin the independent capabilities and layouts. Removing
 only `OBJECT_SIZE` causes E0080 at the Principal object-width assertion; restoring
 the exact source makes compilation succeed. See
-[object compile control](evidence/const-object-control.json). The earlier compile
+object compile control. The earlier compile
 control for the rejected fixed-wire declaration is preserved separately.
 
 ## Other object consumers
@@ -108,8 +108,8 @@ scalar/Summary controls are exactly equal to baseline; no compared row increases
 All ten Store statistics and both management capacities are exactly equal before
 and after mutation at every placement/population. These are committed snapshots,
 not resident or peak memory. Full data:
-[comparison](evidence/comparison-object-only.json) and
-[instruction rows](evidence/instructions-object-only.csv).
+comparison and
+instruction rows.
 
 The sequence screen also passes: 12 fresh cases and 912 samples per artifact,
 304 matched rows. Of these rows, 172 decrease and 132 are equal; none increases.
@@ -149,8 +149,8 @@ the screen does not isolate every source of those savings. The raw measured
 costs are retained without page-charge normalization. IC sequence Principals have
 8-byte payloads; all lengths are exercised natively for representation correctness.
 The IC reviewer found no blocker in the fixture, scoping, typed calls or analysis.
-Full data: [sequence comparison](evidence/comparison-sequence-object-only.json) and
-[all sequence rows](evidence/instructions-sequence-object-only.csv).
+Full data: sequence comparison and
+all sequence rows.
 
 ## Rejected fixed-wire and Map policies
 
@@ -171,11 +171,11 @@ The metadata lane's committed
 [blanket report](../metadata/principal-branch32-report.md) and
 [boundary report](../metadata/principal-tier-report.md) preserve their larger
 matched screens. Own focused results and source patches remain in
-[fixed-wire rejection](evidence/comparison.json),
-[blanket focused result](evidence/comparison-geometry32.json),
-[narrow focused result](evidence/comparison-geometry-tier32.json), and adjacent
+fixed-wire rejection,
+blanket focused result,
+narrow focused result, and adjacent
 runtime patches. These are evidence archives, not legacy adapters. Peer commits and exact report/summary
-hashes are pinned in [rejected-peer-screens.json](evidence/rejected-peer-screens.json).
+hashes are pinned in rejected-peer-screens.json.
 
 The IC reviewer identified an exact affine fit for the rejected retained hit:
 `delta(1) = 160000 − 11043`, `delta(32) = 160000 − 32 × 11043`. The measured
@@ -213,11 +213,11 @@ tests, plus the two ordinary typed service probes. The Principal feature also
 compiles without default derive features. Formatting and whitespace checks pass.
 The native counts are correctness/path evidence only. Logs are retained losslessly
 as `.log.gz`, with original hashes in `evidence/log-archives.json`. Exact commands,
-test groups and log hashes are in [native-object-summary.json](evidence/native-object-summary.json).
+test groups and log hashes are in native-object-summary.json.
 The source-only candidate is commit
 `7233fe312c77a45fe4779bc0da91881fc4494001`. Full selected/rejected artifact hashes,
 source manifests, changed-file hashes and unchanged Map/runtime-prefix proofs are
-in [selected-source-and-artifacts.json](evidence/selected-source-and-artifacts.json).
+in selected-source-and-artifacts.json.
 The final source guards still match the checkout after both builds. The baseline
 sequence wrapper restored the sole runtime file byte-for-byte on exit. No native
 or shared-target builds remain active in this lane.

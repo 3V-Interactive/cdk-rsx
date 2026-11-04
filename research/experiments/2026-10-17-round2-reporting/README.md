@@ -1,6 +1,6 @@
 # Round-two reporting
 
-All new comparisons use the single [round baseline pin](../../archive/artifacts/2026-10-17-round2/baseline.json): commit `d8635bfe951e98561d0b25703155a030d6e7054d`, full run `005041`, and its frozen Map points. Historical helpers and measurements remain unchanged. No baseline is inferred from a helper's historical default.
+All new comparisons use the single round baseline pin: commit `d8635bfe951e98561d0b25703155a030d6e7054d`, full run `005041`, and its frozen Map points. Historical helpers and measurements remain unchanged. No baseline is inferred from a helper's historical default.
 
 Run from the repository root. The existing focused planner/runner is reusable; its comparison command must receive the explicit control:
 

@@ -173,7 +173,7 @@ General pending asynchronous upgrade or heap independence is not qualified.
 
 Read-only IC checkout ee8086a9773725fd1058832a9400297cf0990112 contains local
 heap tracing; it explains source behavior, not the recovered build revision of
-the measured server. All twelve [source pins](../2026-10-20-stable-runtime/ic-source-pins.json)
+the measured server. All twelve source pins
 rehash. The server is pinned PocketIC 16.1.0 SHA256
 `1fc9e6f58f7b329a0deb0c1944306a74625293fa56decf9df653ba8ec41fa45c`,
 client 0.16.1/core 6.1.0. The prior [cost model](../2026-10-20-stable-runtime/ic-costs.md)

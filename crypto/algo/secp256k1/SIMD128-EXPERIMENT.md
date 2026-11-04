@@ -166,7 +166,7 @@ disabled; no new source-attribution profile claim is made. Signing/secret paths,
 SDK and IC runtime are unchanged.
 
 The immutable artifact manifest is preserved in the
-[verified archive](../../research/experiments/2026-10-26-schnorr-independent-r13/qualification/inactive-artifacts/r4-ec-simd-firstwave-r2-20261025.json).
+verified archive.
 Its SHA256 is `3ac08d9fa84ef09d24aa0c4935a523d5009bfe6865e1bfc8af8dc7b296bcd1c7`;
 canonical Wasm SHA256 is
 `5d408bc0280fe4bba1ae9b3b0052b31a42b46c1855369cd45a089a301a91dfa4`.

@@ -4,8 +4,8 @@ The refreshed short diagnostic completes exact work with all tails and errors
 zero on selected main `8b239b71`. It uses the qualified 58-phase profiler unchanged,
 with 28 previous hooks plus nine NativeMap/IndirectMap boundaries. All 566 frozen
 inputs remain unchanged through the fresh parallel canonical build and run.
-The [receipt](qualification/selected-coarse-short-ic-2026-10-19/receipt.json) and
-[replay audit](qualification/selected-coarse-short-ic-2026-10-19/audit.py) preserve
+The receipt and
+replay audit preserve
 source, patches, canonical artifacts, callback coverage and raw measurements.
 
 | Disjoint category | Span invocations | Exclusive share of instrumented total |

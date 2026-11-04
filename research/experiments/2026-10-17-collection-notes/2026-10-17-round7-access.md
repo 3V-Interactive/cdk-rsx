@@ -1,10 +1,10 @@
 # Round 7: compact immutable admission
 
 Baseline: `cf3cede10a7d253714afdfe66b6c6769ceaaffb4`, ordinary benchmark run
-[`2026-10-17-055802`](../../archive/benchmarks/results/2026-10-17-055802/merged/summary.csv).
+`2026-10-17-055802`.
 This shared Store change was selected after source review, 115 passing native
 executions and the standalone ordinary screen
-[`2026-10-17-113939`](../../archive/benchmarks/results/2026-10-17-113939/merged/summary.csv).
+`2026-10-17-113939`.
 That one-trial screen covers all 13 families at three sizes and both placements,
 separately from the Hash and sequence algorithm changes. Repeated combined
 performance and lifecycle qualification remain pending.
@@ -49,7 +49,7 @@ block admission and bounded reads each contain two static 152-byte cold copies
 where the baseline had one; metadata drops from three to one and object lending
 from two to zero. These are emitted static sites, not dynamic execution counts.
 The hash-checked receipts are under
-[`compact-read-map-retained.json`](../2026-10-17-round7/wasm/compact-read-map-retained.json),
+`compact-read-map-retained.json`,
 with the four-artifact comparison and interpretation in the
 [Wasm record](2026-10-17-round7-wasm.md).
 
@@ -103,12 +103,12 @@ The focused test and existing authority suite passed 115 native executions,
 including cache spill/eviction, foreign namespaces, wrong owners, stale resource
 identities, object/root admission and lifecycle checks. The exact source and test
 hashes and executable evidence are preserved in the
-[candidate receipt](../../archive/artifacts/2026-10-17-round7/access/candidate.json) and
-[native execution record](../../archive/artifacts/2026-10-17-round7/access/native-execution.json).
+candidate receipt and
+native execution record.
 
 ## Standalone result and remaining regressions
 
-The [complete comparison](../../archive/artifacts/2026-10-17-round7/access/comparison/summary.json)
+The complete comparison
 contains 2,940 matched cases, one candidate trial against three frozen baseline
 trials. This is an exploratory screen, not established candidate repetition.
 
@@ -123,7 +123,7 @@ For example, stable Map single lookup at 100,000 entries changes from 115,179 to
 and from 11,083 to 9,852 in the inner operation. These are the measured intervals;
 they do not include the entire replicated call or prove that scope cost vanished.
 
-All [27 body-or-inner regressions](../../archive/artifacts/2026-10-17-round7/access/comparison/regressions.csv)
+All 27 body-or-inner regressions
 remain visible, including eight cases where the body improves but the inner
 operation regresses. The largest body percentage regression is stable NodeStore
 `scan-pages-256` at 100,000 entries: 151,882,053 to 152,280,597 (+0.26240%). The

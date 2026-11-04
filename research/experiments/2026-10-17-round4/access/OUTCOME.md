@@ -21,7 +21,7 @@ end-to-end latency or total billed execution. The two-pass query reads three
 scalar fields and one Cell value twice; single-field controls perform exactly one
 scalar getter or one black-boxed Cell-handle projection. Query nonce values avoid
 reusing replica query responses, and repeated query fills are discarded. See the
-[exact companion observations](../../../archive/artifacts/2026-10-17-round4/access-control-retry/comparison.md)
+exact companion observations
 and [warm update residual analysis](warm-screen-analysis.md).
 
 Strong warmed update point wins remain valid: stable Map single get improved

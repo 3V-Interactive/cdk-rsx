@@ -59,4 +59,4 @@ Any later bounded prototype must preserve these obligations:
 This is distinct from the reviewed provisional interface screen, which already
 avoids the native compile while selecting runtime candidates. Final qualification
 still requires the complete canonical checks. Source details are pinned in the
-[Cell/IndirectMap review receipt](qualification/cell-and-indirect-map-ic-review-2026-10-19.json).
+Cell/IndirectMap review receipt.

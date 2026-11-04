@@ -96,7 +96,7 @@ Locked offline metadata covers the SDK, RRT and RRts workspaces without changing
 their lockfiles. Native tests exercise cleanup origin, error conversion,
 recognized and unknown reject codes, pre-dispatch failures, oversized replies,
 valid ACK variants, malformed ACKs and positive debt-retirement classification.
-The [native validation receipt](native-validation.json) retains the exact
+The native validation receipt retains the exact
 source, compiler, commands, executable hashes and logs: two core origin tests,
 43 RRT Reactor tests and 46 RRts Reactor tests pass. The new classifier/reply
 coverage is present in both implementations. Metadata covers all three locked

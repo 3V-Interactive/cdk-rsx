@@ -5,7 +5,7 @@ Factory `4851c0849387d9cd8a1d151bc5707a93398c2498` combines accepted receive
 state-copy `8567ee73553d30f5814d0a0f2eee25a3439211bd`. The SDK gitlink remains
 the accepted receive revision `d0e53afc7b7fdc4b7cf4e2ccbe1e55a386133c4b`.
 
-The [composition proof](composition.json) checks every changed path and confirms
+The composition proof checks every changed path and confirms
 each engine file's bytes and Git blob match the frozen state-copy source. Every
 other factory file is from accepted receive. The independent SDK tree is exactly
 the selected revision; its Tripwire runtime builder/source/message files remain
@@ -19,7 +19,7 @@ the index was populated with `git read-tree -mu HEAD`. Only the two compiler/
 dependency caches and three existing Node dependency caches are linked.
 Frozen component worktrees and the main checkout's unrelated edits are untouched.
 
-The [before source guard](source-before.json) covers 1,882 materialized tracked
+The before source guard covers 1,882 materialized tracked
 factory files and all 429 SDK files. Its normalized manifest SHA-256 is
 `54e2c03b3bac646b1dbc1608fc33831163269cc5435323abe6ec561baa8b141f`; the receipt
 specifies the algorithm and exact commits/tree identities. Sparse historical
@@ -39,10 +39,10 @@ The one ignored Fourcans test is the existing explicit corpus printer. This
 includes failure-before-edit, Drop, retry, recovery, migration, retained transport
 bytes, composed history/replay and all seven generated graphs.
 
-The [native receipt](native-receipt.json), [Takt log](takt-tripwire.log),
-[Fourcans log](fourcans-tripwire.log), [Reactor log](reactor-tripwire.log),
-[metadata](native-metadata.json.gz) and [compiler identity](native-toolchain.txt)
-preserve this run. [The after-native source guard](source-after-native.json)
+The native receipt, Takt log,
+Fourcans log, Reactor log,
+metadata and compiler identity
+preserve this run. The after-native source guard
 matches the before guard, and both Git roots remain clean. No source fix was
 needed.
 
@@ -65,15 +65,15 @@ The prepared artifact is
 
 Preparation, inspection, Wire checking, fresh descriptor/client generation and
 matching host verifier publication passed. All 24 published output hashes were
-verified. The [canonical receipt](canonical-receipt.json), [complete build log](build.log),
-[final manifest](manifest.json), [builder receipt](reactor_cell.build.json),
-[canonical manifest](reactor_cell.manifest.json) and [checksums](reactor_cell.SHA256SUMS)
-preserve the result. The [final source guard](source-after-build.json) still
+verified. The canonical receipt, complete build log,
+final manifest, builder receipt,
+canonical manifest and checksums
+preserve the result. The final source guard still
 matches the original; both Git roots are clean at the frozen commits.
 
 The CLI requested `tripwire-workload`; Cargo's normalized manifest lists both
 `tripwire` and `tripwire-workload`, as that feature declares. An initial
-receipt-only check expected just the CLI spelling; [the observation](receipt-check-observation.json)
+receipt-only check expected just the CLI spelling; the observation
 records that correction. The canonical build itself passed without a source fix.
 
 The shared target lease was released after final publication and verification.

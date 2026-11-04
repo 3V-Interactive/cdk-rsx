@@ -56,8 +56,8 @@ use a common 128 KiB directory; other rows use 64 KiB. Values are millions of
 | Uniform reducer, 16,384 records | 47.36 | 47.84 | 50.40 |
 | Uniform reducer, 100,000 records | 82.56 | 84.56 | 85.92 |
 
-Raw evidence: [selected.json](selected.json), [selected.csv](selected.csv),
-[large.json](large.json), [large.csv](large.csv).
+Raw evidence: selected.json, selected.csv,
+large.json, large.csv.
 
 Shared small segments reserve fewer bytes than the explicit compact-backed
 candidate in all five cases. They match its workflow charge, trade a small
@@ -82,7 +82,7 @@ python3 research/memory-layout/sim/run.py --scenarios reducer-large --seeds 1 --
 python3 research/memory-layout/audit-fixes/verify.py
 ```
 
-[verification.json](verification.json) checks all historical measurement fields
+verification.json checks all historical measurement fields
 for ten carried controls and all relevant fields for five independent audited
 baseline cases. Trace/work/final-state/address digests, page sets, charges,
 physical metadata accesses, existing memory metrics and execution phases match.

@@ -85,7 +85,7 @@ The author test manifest describes the tests-only overlay, not that composition.
 
 ## Measurement contract
 
-The [round-four pin](../../archive/artifacts/2026-10-17-round4/baseline.json) is
+The round-four pin is
 `edb1c491a08aaf47713bf2c3d61eac156cf0819e2da84806c289e57f3f47a359`.
 The reporting successor changes only its pin and round/control labels; the suite
 reader is byte-identical to the previously reviewed implementation. All pinned
@@ -97,7 +97,7 @@ composition's full 8,820-sample matrix plus relevant native and actual IC checks
 
 ## Standalone evidence
 
-The [first keyless Radix screen](../../archive/artifacts/2026-10-17-round4/radix-values/report.md)
+The first keyless Radix screen
 passes independent evidence review, but was superseded by the specialized version. All
 306 instruction/repetition rows, 102 residuals, 18,360 operation-memory rows and
 120 population-memory rows recompute exactly. There are 36 improvements, 168
@@ -110,7 +110,7 @@ runner/protocol pins, two actual Wasms and compiler closures, six gzip shards,
 fourteen displayed rows, twenty-two links and nine hash rows also verify. This
 is an operation-specific gain, not an across-the-board result.
 
-Its [const-specialized successor](../../archive/artifacts/2026-10-17-round4/radix-values-specialized/comparison/summary.json)
+Its const-specialized successor
 passes independent review: eighteen value-stream cases improve and the other
 288 cases are exactly unchanged in both intervals, including all key/pair scans.
 At 100,000 entries, value scans improve 29.4793% retained and 25.7982% stable.
@@ -119,7 +119,7 @@ six shards, 306-case union, guards, cleanup and 44 native executions verify.
 The original screen's immutable report and summary are preserved; the successor,
 not that original implementation, is selected in the accepted composition.
 
-Grouped initialization's [034758 comparison](../../archive/artifacts/2026-10-17-round4/grouped-init/comparison/summary.json)
+Grouped initialization's 034758 comparison
 also passes independent evidence review. All 1,304 cases recompute to 42 wins,
 1,232 ties and 30 losses in both intervals. Maximum body improvement is 0.052183%
 and maximum regression 0.002178%; this does not justify the added public API and
@@ -130,7 +130,7 @@ sixteen Wasms/compiler closures, thirty-two gzip shards and sample union, guards
 cleanup, 174 native executions and the locality adapter check verify. No wider
 workload claim or new experiment follows from this selected screen.
 
-The [bound-cache warm screen](../../archive/artifacts/2026-10-17-round4/bound-access/report.md)
+The bound-cache warm screen
 passes evidence review, but the candidate is rejected after the separate
 cold/single-field, dynamic-binding and actual-query controls. All 1,252 cases and 230 body-or-inner
 residuals recompute. Body has 1,026 improvements and 226 regressions; inner has
@@ -152,7 +152,7 @@ but does not by itself quantify the cause of the measured regression.
 The separate actual-query companion passes source review: unique nonces prevent
 query-result reuse; it includes genuine single-getter and handle controls,
 fresh dynamic bindings, explicit update warming, invalidation, trap/different
-retry and KEEP/rebind. Its [actual execution](../../archive/artifacts/2026-10-17-round4/access-control-retry/execution.json)
+retry and KEEP/rebind. Its actual execution
 also passes independent review: all 120 observations, twenty summary rows, four
 rollback/retry/KEEP cases, exact control/candidate compiler paths and artifacts,
 source closures and owned cleanup verify. Cold scalar/handle costs rise
@@ -160,7 +160,7 @@ source closures and owned cleanup verify. Cold scalar/handle costs rise
 update-warmed two-pass reads improve only 0.80–0.99%. This separate companion
 supports rejecting the general cache despite selected warm stable lookup gains.
 
-The [inline Radix screen](../../archive/artifacts/2026-10-17-round4/radix-inline/report.md)
+The inline Radix screen
 passes independent review and supported provisional selection. All 306 cases
 recompute to 268 improvements, 24 ties and fourteen regressions in both intervals.
 Stable 100,000-entry get32 improves 79.7438% in body instructions. Three stable
@@ -180,7 +180,7 @@ three compile-fail doctests), and the report tables verify. The one-trial screen
 measures fixed eight-byte scalar values. The final combined suite and lifecycle
 checks below qualify the selected composition; all fourteen residual controls remain.
 
-The [private-pool release screen](../../archive/artifacts/2026-10-17-round4/private-release/report.md)
+The private-pool release screen
 also passes independent review and supported provisional selection. All 1,140
 cases recompute to 52 improvements, 968 ties and 120 regressions in both intervals.
 Bounded 100,000-entry HashMap clearing improves about 1.17% retained and 0.56%
@@ -199,7 +199,7 @@ file remains. Its combined qualification is recorded below.
 
 ## Final composition release
 
-The [selected composition](../../archive/artifacts/2026-10-17-round4/combined/composition.json),
+The selected composition,
 SHA `869ca75667e824978ac13532f170b3693f6ab188f2234ecea4902295b1964e38`,
 passes exact source review. Its six changed files equal the independently
 reconstructed approved Radix and private-release compositions. All 334 live and
@@ -212,7 +212,7 @@ source-policy and Wasm capability checks pass.
 
 ## Final acceptance
 
-The [full matched evidence](../../archive/artifacts/2026-10-17-round4/final-comparison/summary.json)
+The full matched evidence
 passes independent review: 2,940 cases and 8,820 samples produce 310 improvements,
 2,436 exact ties and 194 regressions in both instruction intervals. All three
 instruction, committed-memory and measured-step trials repeat exactly. The
@@ -226,13 +226,13 @@ instructions (11.51–15.74%). They visit a separate 32-key diagnostic map, not
 32 keys in the main 100,000-entry tree. Every other body increase is at most
 0.3411% (0.3491% inner). These costs remain explicit alongside the large Radix
 lookup/value-scan gains and 7 MiB capacity reduction at 100,000 entries. The
-[complete residual table](../../archive/artifacts/2026-10-17-round4/final-comparison/regressions.csv)
+complete residual table
 preserves all 194 cases. This acceptance is not a claim of universal improvement.
 
 All **27 actual correctness Wasms** independently pass receipt and output review:
-the [existing 13-artifact lifecycle suite](../../archive/artifacts/2026-10-17-round4/qualification-final/qualification.md),
-the [12-artifact collection/conversion suite](../../archive/artifacts/2026-10-17-round4/new-collection-qualification/qualification.md)
-and the [two-artifact inline/pooling suite](../../archive/artifacts/2026-10-17-round4/collection-qualification/qualification.md).
+the existing 13-artifact lifecycle suite,
+the 12-artifact collection/conversion suite
+and the two-artifact inline/pooling suite.
 Source archives, actual artifacts, compiler inputs, execution reports and owned
 cleanup match the final selected source. Coverage includes query discard,
 trap/rollback/retry, distinct V1/V2 nested conversions with saved long cursors,

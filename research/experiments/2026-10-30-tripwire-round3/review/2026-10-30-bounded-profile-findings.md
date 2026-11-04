@@ -1,6 +1,6 @@
 # Bounded control profile findings
 
-[Pair 4](control-profile-pair4-audit.json) profiles the exact selected `89c6f4fe`
+Pair 4 profiles the exact selected `89c6f4fe`
 artifact on the frozen `6a9a75ad` server, with a 1,048,576-range origin cap and
 1,024 MiB retention. The unchanged four-round Heavy16 arrival prefix is followed
 by one drainage round. All 15 recorded on/off entries match complete and page
@@ -14,7 +14,7 @@ The module's origin map still reaches its configured range cap. The main timer
 executor and two large receive entries also set `stack_details_truncated`.
 Those limitations do not invalidate their exclusive function/block/API ledgers,
 but prohibit complete physical-stack, Rust inline or source-line attribution.
-The retained [flat ranking](control-profile-on4-flat.json) uses exact installed
+The retained flat ranking uses exact installed
 function indices and names from that artifact. Compiled names can represent
 merged equivalent code; they do not establish per-workflow execution counts.
 This diagnostic prefix is not a complete Heavy16 population profile.
@@ -66,7 +66,7 @@ durable writes and release all guards before application callbacks, allocation
 or destruction of displaced owning values. No persisted layout change or
 memory-version edit is needed merely to investigate the call pattern.
 
-[Exact original-operator/WABT proofs](control-profile-on4-bulk-proofs.json) bind
+Exact original-operator/WABT proofs bind
 the captured bulk debits to installed operator offsets, independently of the
 truncated physical-PC map. `save_node` contains a 432-byte copy executed 888
 times and a separate 428-byte copy executed 888 times, costing 763,680 bulk I
@@ -82,7 +82,7 @@ receive entries additionally allocate 1,084,800 and 1,211,454 static I to
 stacks, attributing all of that work to one key/comparison path would be an
 inference, not an observed fact.
 
-[Pair 3](control-profile-pair3-audit.json) remains preserved as a failed detail
+Pair 3 remains preserved as a failed detail
 capture. Its 256 MiB budget retained only two entries; the main timer's detail
 and page/slice sets were omitted despite a reconciled ledger. Pair 3's matching
 state/cycles and two recorded instruction totals do not prove complete trace

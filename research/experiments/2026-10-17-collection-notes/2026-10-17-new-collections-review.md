@@ -1,7 +1,7 @@
 # Independent review of the four new collections
 
 This review covers the separately developed HashMap, HashSet, RadixMap and
-BloomFilter. They are absent from the [optimization-only composition](../../archive/artifacts/2026-10-17-round2/combined/composition.json).
+BloomFilter. They are absent from the optimization-only composition.
 Source approval permits integration and qualification; it does not establish
 compilation, IC behavior or measured performance.
 
@@ -17,19 +17,19 @@ archive; all 411 benchmark inputs match, including 215 shared source entries.
 The regenerated benchmark lockfile adds only the four local canister packages
 and their Candid dependencies; external packages are unchanged. The accepted
 RTree optimization remains byte-identical to the base.
-The [initial composition](../../archive/artifacts/2026-10-17-new-collections/composition.json)
-and [final host followup](../../archive/artifacts/2026-10-17-new-collections/composition-final.json)
+The initial composition
+and final host followup
 identify the exact inputs. The final benchmark freeze differs only in three
 reviewed host oracle files: unordered clear now verifies every surviving key and
 value outside the timed operation. All 411 final hashes match, and the 331-input
 production freeze is unchanged. The dedicated qualification-fixture correction
 has its own reviewed freeze, described below.
 The benchmark author subsequently refreshed proposal paths already referenced
-by the initial composition. [Input lineage](../../archive/artifacts/2026-10-17-new-collections/input-lineage.json)
+by the initial composition. Input lineage
 preserves exact initial and final bytes under immutable artifact paths. All seven
 snapshot hashes and both unchanged composition records were independently
 verified; no source or artifact guard was affected.
-The [corrected composition](../../archive/artifacts/2026-10-17-new-collections/composition-corrected.json)
+The corrected composition
 then updates seven benchmark inputs: six host/test files replace the oversized
 survivor response with exhaustive 512-key queries and one feature-only fixture
 fixes Blob chunking. Verification checks every original key, exactly 32 missing
@@ -56,7 +56,7 @@ Compiled shape and codec facts should not become repeated runtime checks.
 | [Raw Radix tests](../2026-10-17-new-collections/radix/tests/radix.rs) | `5d7b9cab1b5eba0f68ee71f62eab038e8a8d33815d74a375a23c54ecea43ff50` | Native pass |
 
 Four-view/shared integration source also passes review at
-[patch](../2026-10-17-new-collections/integration/integration.patch)
+patch
 `c94a76fe3da50000a52133ff8cf9be256df4ab222b5179cbdea57310df6ae0b1`
 and manifest `49482b9d9485ee81b3ce233c0fd2367ccc8cf0eebcb49a38a5b0154c3ac5b05b`.
 All 21 overlay hashes match. Query compile-fail fixtures require `MutAccess`
@@ -123,7 +123,7 @@ qualification passed.
 
 ## Executed qualification
 
-The final canonical [native summary](../../archive/artifacts/2026-10-17-new-collections/existing-qualification/native-summary.json)
+The final canonical native summary
 passes independent log/hash reconciliation: 692 all-feature, four Shop V1,
 141 Store without defaults and 253 Collections without defaults executions,
 totaling 1,090 across overlapping configurations. There are no failures and
@@ -131,7 +131,7 @@ three existing ignored documentation cases. This supersedes the narrower
 isolated discovery checks for compiled-source coverage. Static and actual IC
 checks for the existing thirteen artifacts also pass, as recorded below.
 
-The existing [actual IC qualification](../../archive/artifacts/2026-10-17-new-collections/existing-qualification/qualification.md)
+The existing actual IC qualification
 passes independent audit: 331 live/archive source inputs, 320 matching build
 guards, 51 live/archive artifacts including thirteen Wasms, and exact runner,
 PocketIC and report hashes. Both runners exited successfully; owned servers
@@ -147,7 +147,7 @@ slicing, not time slicing of ordinary updates. Store-open samples were
 with and without 8,192 pending retirements. These are the probe's stated counter
 intervals, not whole-call performance claims.
 
-The isolated [IC qualification](../2026-10-17-new-collections/qualification/source-ready.json)
+The isolated IC qualification
 passes source review at manifest
 `0c16e3f619f006dda6adc49548d1fcf6c994fb708571d0f7539567ccf07d2801`;
 all 23 owned files match. The prior fixture build failed because native code
@@ -172,7 +172,7 @@ owned-process cleanups. The failed run is preserved. The reviewed correction
 uses two 64-byte appends, keeping the intended 128-byte shared-reference test. This
 is a fixture failure, not evidence of a Store defect.
 
-The corrected [dedicated execution](../../archive/artifacts/2026-10-17-new-collections/qualification-retry2/execution.json)
+The corrected dedicated execution
 passes independent audit for all twelve Wasms and ten cases. Its execution hash
 is `c6e246e6fc15dc671dcb50b290d6e769584c28a117f4cbf7aa427051381d9684`.
 The audit verifies 432 frozen sources, 435 archived members including three
@@ -197,7 +197,7 @@ and the existing IC suite's late-failure rollback checks. A second same-V2
 upgrade is labeled reopening, not another schema conversion.
 
 Additional HashMap/RadixMap rebuild adapters and the shared continuation fix pass
-source review at [patch](../2026-10-17-new-collections/integration/upgrades.patch)
+source review at patch
 `8425a535a32d12d99f0fe06ee31b5fd4fb8eb8d170fe30bf98b1f6d97e43f1e8`
 and seven-file manifest
 `cd413da7824b76e980b045b665e57df72fcfce7590e5d857ab77bbbc83100652`.
@@ -223,7 +223,7 @@ boundary resources are not represented as upgrade-persisted edge shapes.
 ## Expanded benchmark — PASS
 
 The [full report](../../archive/benchmarks/reports/bench-2026-10-17-022339.md) and
-[raw gzip](../../archive/benchmarks/results/2026-10-17-022339/merged/api.json.gz)
+raw gzip
 pass independent numeric/provenance review. The raw SHA-256 is
 `5af6edcd490df6e8cfcde890573e8324f98213689f72e5ebfddf1997279fd9d1`.
 All 2,940 cases, 8,820 samples, 78 cohorts and 31,902 measured messages are

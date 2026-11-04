@@ -150,8 +150,8 @@ revision adds memory-reporting fields without changing placement or touch paths.
 
 ## Frozen result review
 
-Independently checked all 88 rows in [core](../results/core.json),
-[adverse](../results/adverse.json) and [offset](../results/offsets.json) results:
+Independently checked all 88 rows in core,
+adverse and offset results:
 joint page-charge arithmetic, phase sums, per-canister memory totals and policy
 trace/work/final-state equality. Replayed the following five seed-1 rows directly
 from their saved configurations and compared **every replay output field** to

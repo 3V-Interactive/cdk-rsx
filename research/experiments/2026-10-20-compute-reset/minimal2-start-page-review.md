@@ -82,7 +82,7 @@ region charge: argument codecs, timers and services can share the same slab.
 The existing evidence does not support a larger per-object cost attribution.
 
 Reproduce with `python3 research/experiments/2026-10-20-compute-reset/minimal2-start-page-audit.py`.
-The [compact report](minimal2-start-page-audit.json) pins manifests/raw artifacts,
+The compact report pins manifests/raw artifacts,
 checks all 80 compressed/raw trace hashes and all 90,000 selected entry formulas,
 and records per-canister intersections. The script also extracts the exact
 header/METHODS addresses from archived raw Wasm using `wasm-objdump`. Existing

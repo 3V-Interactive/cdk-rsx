@@ -8,23 +8,23 @@ The frozen source is factory `dfd9718a41682d956a85fd181c24c7dd41ab6365` and real
 `d0e53afc7b7fdc4b7cf4e2ccbe1e55a386133c4b`, with no benchmark features. This is encoder source `972adb00`
 plus the common SDK-injected `unused_features` lint allowance and the same three
 benchmark commits used by the scalar control. The original encoder worktree
-remains frozen. [Source receipt](source.json), [patch](candidate.patch) and
-[source archive](source.tar.gz) were saved before gates.
+remains frozen. Source receipt, patch and
+source archive were saved before gates.
 
 Locked offline native workspace tests passed all four tests, including
 bidirectional registry interoperability. The three host matrix tests passed.
 The canonical featureless Wasm build used the pinned nightly-2026-10-15 compiler,
 Wasm64 +simd128, opt3, thin LTO and one codegen unit, matching the baseline.
 No additional compiler or algorithm fix was needed. The Cargo target was
-explicitly released before the Node run. [Build receipt](build.json) and
-[full build log](build.log) preserve the exact configuration.
+explicitly released before the Node run. Build receipt and
+full build log preserve the exact configuration.
 
 The installed canonical module is 302,678 bytes,
 314 bytes (+0.104%) larger than the 302,364-byte control.
 Its SHA-256 is `e7f9f27aeb32232124f03e6f431497c43270e0b7855739f92e1c80d8d7607dbb`. The named raw-Wasm
 `lz4_flex::block::compress::count_same_bytes` function contains two alignment-1
 `v128.load` instructions, `i8x16.ne`, `i8x16.bitmask` and `i32.ctz`; see
-[compiled SIMD receipt](compiled-simd.json) and [function text](simd-function-0.wat.txt).
+compiled SIMD receipt and function text.
 
 The actual-Wasm correctness gate passed 8,128 cases, including 314 adversarial
 inputs classified by the immutable upstream oracle. All 7,814 actual Wasm
@@ -54,7 +54,7 @@ subtraction or extrapolation is applied.
 | rrt-packed-128 | 85,797,659 | 90,720,347 | +5.738% | +2.551% |
 | rrt-packed-500 | 315,548,891 | 333,254,683 | +5.611% | +2.461% |
 
-The 22-row [CSV](comparison.csv) and [full comparison](comparison.json) retain
+The 22-row CSV and full comparison retain
 body, whole-call, page and cycle values, setup/warmup counts, exact hashes and
 trace paths. Host elapsed time is not used as a performance claim. The packed
 inputs are the unchanged real Reactor producer's framing with public synthetic
@@ -67,9 +67,9 @@ Original immutable paths remain:
 - `/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-screen-results-001`
 - `/srv/shared/code/newstack/playground/lz4-simd-20261030/bench-evidence/rrt-corpus/manifest.json`
 
-The [raw results archive](results.tar.gz) preserves traces, bytes, receipts,
+The raw results archive preserves traces, bytes, receipts,
 corpus, oracle and logs; SHA-256 `538986e3fc4b9c36960ba558849bd071526f7bb7b5ac1a75cd752d5e7570d54b`.
-[Verification](archive-verification.json) checked all 927 archived files.
+Verification checked all 927 archived files.
 It excludes only the session executable, whose frozen 6a9a75ad binary identity
 is recorded. The full canonical debug/source bundle remains at its original
 absolute path. The owned server exited successfully and removed only its own

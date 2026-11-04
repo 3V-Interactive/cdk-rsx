@@ -71,12 +71,12 @@ trace is claimed.
 An initial completed campaign exposed a reporter assertion that mistook the
 empty warmup-timing interval for zero instructions. Fix `7cc1582` recognizes the
 counter/branch interval without calling it warmup reads. The entire campaign was
-rerun with strict source guards; the [failure receipt](../2026-10-18-representative-traces/report-correction.json)
+rerun with strict source guards; the failure receipt
 and compressed earlier measurements remain preserved.
 
-The [final audit](../2026-10-18-representative-traces/2026-10-18-142220/whole-instructions-2026-10-18-142318/audit.json),
-[derived summary](../2026-10-18-representative-traces/2026-10-18-142220/whole-instructions-2026-10-18-142318/summary.json)
-and [compressed raw samples](../2026-10-18-representative-traces/2026-10-18-142220/whole-instructions-2026-10-18-142318/results.json.gz)
+The final audit,
+derived summary
+and compressed raw samples
 contain exact counts, per-seed means, key digests, memory and separate cycles.
 The normal command now runs both phases automatically:
 

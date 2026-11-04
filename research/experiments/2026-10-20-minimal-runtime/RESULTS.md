@@ -39,9 +39,9 @@ same qualified typed block verifier. No harness behavior or workload is changed.
 Both gates used server SHA-256
 `1fc9e6f58f7b329a0deb0c1944306a74625293fa56decf9df653ba8ec41fa45c`.
 Each test owned and deleted only its own instance. Compact raw results and the
-artifact/profile receipt are in [ic-evidence](ic-evidence/summary.json).
+artifact/profile receipt are in ic-evidence.
 
-The separate [arena fixture](ic-evidence/arena-probe-result.json) passed:
+The separate arena fixture passed:
 
 - Population, destruction and reuse of native container allocations.
 - Identical-artifact KEEP preserving `Vec`, `BTreeMap`, `VecDeque` and concrete
@@ -52,7 +52,7 @@ The separate [arena fixture](ic-evidence/arena-probe-result.json) passed:
 - A trap after replacing native data/allocations restoring the previous values
   and allocator, followed by successful new work and a second KEEP.
 
-The [four-canister application gate](ic-evidence/fourcans-result.json) ran two
+The four-canister application gate ran two
 sixty-root heavy mixes, including the original Fanout/Relay/Scheduled/Child
 graphs. Each load drained in thirteen 600ms rounds. Its 120 root admissions and
 eight children produce 128 total workflow admissions; these different counters

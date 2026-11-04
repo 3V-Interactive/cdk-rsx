@@ -49,4 +49,4 @@ Selected Main retains Memento/Aeris decoding and Q batch guard. The Set cache an
 
 Before Wasm:f7fcfc639080114eff192379164558cd8701023e79fdb47a55e06d9a51ea7e5c; current:37b1ddfc4c73c7f0b35f67ceb7cd584a6a07d0ac55b76fbb16277fa3cc91c038. Exact result/artifact/shutdown pins, every IO delta and profile scope are in the companion JSON. Full raw/source qualification is separately owned.
 
-[JSON](main-measured-review.json), [CSV](main-measured-review.csv), [candidate notes](notes.md).
+JSON, CSV, [candidate notes](notes.md).

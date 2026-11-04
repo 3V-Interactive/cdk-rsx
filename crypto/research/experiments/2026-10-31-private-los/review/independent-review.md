@@ -202,7 +202,7 @@ deterministic public domains reconstructed for matched samples. This does not
 claim production entropy or cryptographic freshness across benchmark replays.
 
 The completed independent saved-evidence audit is
-[`actual-audit.json`](actual-audit.json), reproduced by
+`actual-audit.json`, reproduced by
 [`audit_actual.py`](audit_actual.py). It verifies the exact compiled circuit
 archived with the selected artifact independently of the live checkout:
 

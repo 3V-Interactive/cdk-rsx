@@ -48,10 +48,10 @@ collection work. They do not justify a larger allocator configuration layer.
 
 Run `python3 research/experiments/2026-10-17-allocator/analyze.py` from the
 repository. It verifies the native deltas and exact IC memory comparisons,
-writing [native-comparison.json](native-comparison.json) with input hashes.
+writing native-comparison.json with input hashes.
 
 - [Baseline native log](../../archive/artifacts/2026-10-17-performance-candidates/allocator-handoff/baseline-group-allocation.log)
 - [Candidate native log](../../archive/artifacts/2026-10-17-performance-candidates/allocator-handoff/store-focused.log)
-- [API instruction comparison](../../archive/benchmarks/results/2026-10-17-allocator-handoff/comparison/instructions.csv)
-- [Screen scope and provenance](../../archive/benchmarks/results/2026-10-17-allocator-handoff/comparison/summary.json)
-- [Frozen candidate and qualification manifest](../../archive/artifacts/2026-10-17-performance-candidates/allocator-handoff/candidate.json)
+- API instruction comparison
+- Screen scope and provenance
+- Frozen candidate and qualification manifest

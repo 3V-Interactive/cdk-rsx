@@ -57,7 +57,7 @@ key-scan cleanup and retention fix, the independent out-of-order retention test
 passes on this exact pooled representation too: newly completed older result
 retained, previous result/expiry removed, counters/reopen/cleanup exact. The
 native workload additionally executes 266 result rows with its exact assertions.
-The [complete evidence](evidence/untrimmed/) contains all raw outputs, immutable
+The complete evidence contains all raw outputs, immutable
 binary hashes, source receipts (528 control / 529 candidate unchanged guarded
 files), content fingerprints and full build/test logs. Builds use 16 jobs and the
 exclusive reactor-read target, with both checksum-freshness and content mode.

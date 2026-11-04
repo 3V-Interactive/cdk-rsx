@@ -501,7 +501,7 @@ mod tests {
         let compiled = Command::new("cc")
             .args(["-O2", "-std=c99", "-fno-strict-aliasing", "-I"])
             .arg(manifest.join("tests/oracle"))
-            .arg(manifest.join("research/lightsaber-rounds-20261026/tests/toom-guard.c"))
+            .arg(manifest.join("tests/oracle/toom-guard.c"))
             .arg("-o")
             .arg(&executable)
             .output()

@@ -13,14 +13,14 @@ and the populated chat case drains in the same number of rounds. The substantial
 Fourcans gap requires investigation of the shared collection/runtime machinery;
 these measurements do not rank a future native retained implementation.
 
-The [independent audit](matched-large-2026-10-18/rsx-retained-placement-audit.json)
+The independent audit
 checks all 566 files in the initial source snapshot. Only two Rust files differ:
 the chat and Fourcans root constructors substitute `Storage::Retained` for
 `Storage::Stable`. Each child constructor receives that placement, and subsequent
 module-scoped creation restores its saved placement. Runtime indexes remain
 ordinary transient heap structures in both variants.
 
-The [overlay receipt](matched-large-2026-10-18/rsx-retained-placement-overlay.json)
+The overlay receipt
 also records removal of unrelated workspace members and Cargo's resulting
 lockfile pruning. No retained package version or registry checksum changed;
 profiles and dependency declarations are unchanged. These are build-only
@@ -61,9 +61,9 @@ same drain shape. Fixed workflow waits constrain this smoke; the larger matched
 workloads are needed before judging capacity. Cycles are not instructions, and
 no complete Rust asynchronous instruction total is available.
 
-Evidence: [retained smoke](qualification/fourcans-retained-first-small.json.gz),
-[stable smoke](qualification/fourcans-rsx-first-small.json.gz),
-[Motoko smoke](qualification/fourcans-motoko-final-small.json.gz).
+Evidence: retained smoke,
+stable smoke,
+Motoko smoke.
 
 Logical Wasm and stable allocations must be read together when comparing
 placement. Reserved lengths are not live payload or resident RAM; in particular
@@ -92,9 +92,9 @@ The different batch/scheduling shape does not close the gap to Motoko. Limits
 match the sixteen-cell case below, with the same total offered work spread over
 eight cells. Both arrival windows accumulate backlog; full drain is included.
 
-Evidence: [retained](matched-large-2026-10-18/rsx-retained-first-fourcans-8.json.gz),
-[stable](matched-large-2026-10-18/rsx-stable-first-fourcans-8.json.gz),
-[Motoko](matched-large-2026-10-18/motoko-fourcans-8.json.gz).
+Evidence: retained,
+stable,
+Motoko.
 
 ## Heavy workload, sixteen cells
 
@@ -121,9 +121,9 @@ out of stable memory, but keeps the same encoded collection/record machinery;
 this is not a benchmark of specialized native retained structures. Neither the
 stable allocation reduction nor the logical Wasm growth measures live payload.
 
-Evidence: [retained](matched-large-2026-10-18/rsx-retained-first-fourcans-16.json.gz),
-[stable](matched-large-2026-10-18/rsx-stable-first-fourcans-16.json.gz),
-[Motoko](matched-large-2026-10-18/motoko-fourcans-16.json.gz).
+Evidence: retained,
+stable,
+Motoko.
 
 ## Chat smoke, four cells over two subnets
 
@@ -139,9 +139,9 @@ two-round arrival window is not a sustained-throughput qualification.
 | Observed cycles | 1,986,745,856 | 2,189,063,936 | 2,183,463,424 |
 
 Retained uses 0.26% fewer cycles here, with the same shape as stable. Evidence:
-[retained chat](qualification/chat-retained-first-small.json.gz),
-[stable chat](qualification/chat-rsx-final-small.json.gz),
-[Motoko chat](current-control-smoke-2026-10-18/chat-common-harness.json.gz).
+retained chat,
+stable chat,
+Motoko chat.
 The frozen artifact's separate Rechain settings-name inspection mismatch remains;
 a workload pass does not imply all fifteen source API checks pass.
 
@@ -173,8 +173,8 @@ observe 9,037 evictions, check 233 retained sampled messages and account for 24
 evicted samples, with zero failed/rejected work or traps and empty final queues.
 Their separate source API qualification gaps remain unchanged.
 
-Evidence: [retained](matched-large-2026-10-18/rsx-retained-first-chat-100k-250.json.gz),
-[stable](matched-large-2026-10-18/rsx-stable-first-chat-100k-250.json.gz),
-[Motoko](matched-large-2026-10-18/motoko-chat-100k-250.json.gz).
+Evidence: retained,
+stable,
+Motoko.
 Each chat result has an adjacent `*.harness.json.gz` with its exact captured
 runner source, verified against the result's hashes.

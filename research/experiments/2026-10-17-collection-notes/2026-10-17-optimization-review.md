@@ -15,15 +15,15 @@ not improve the overall choice. Reviewers made no builds or production edits.
 
 | Candidate | Source review | Exact patch SHA-256 |
 | --- | --- | --- |
-| [Grouped allocator handoff](../2026-10-17-allocator/candidate.patch) | Pass | `83d87122d692dcb2da26c63115796e1a41c9b42e260c6ed163c7064de43ff353` |
-| [Cached SDK Store](../2026-10-17-shared-access/cached-host.patch) | Pass | `ca5639020eb83b0df5c3ec8b6eb73a465175e0d2ad11b739c0727ce338975310` |
-| [Actor admission proof](../2026-10-17-shared-access/actor-admission.patch) | Pass | `9e292f368a7590428dea7d76026adf68e4bc6c32f38c5728e1c96a6a044bb913` |
-| [Packed branch mutation](../2026-10-17-map-rebalance/candidate.patch) | Pass after borrow-check correction | `b42e6119defe0d9af6eefaf91f5741027a64ef2037c39f441a469c5c0f93574c` |
-| [Descendant leaf pools](../2026-10-17-map-pool/candidate.patch) | Pass | `14845e8819a81deaf494789741c8dd6749c4e41c40d811b36a59b513756d586f` |
-| [Bounded prefix clear](../2026-10-17-prefix-clear/candidate.patch) | Pass | `d92642928298a5b55745dc9b169101eeb813a1f8552f1e7e74f8239d948d1aae` |
-| [Bounded read fusion](../2026-10-17-metadata/fused-bounded-read.patch) | Pass after correction and cache simplification | `6c5239372b11239e22f3af642d8bbe3b7977eb6bfd52794344f301ff518ff7a0` |
-| [Stable-only read fusion](../2026-10-17-metadata/stable-only/fused-stable-only.patch) | Pass | `7d23d46d6deea679711f04a9c39aa42177493de0ad20ffa0fd441e406e226eed` |
-| [Derived sequence tail](../2026-10-17-sequence-header/source.patch) | Pass | `61c9cfd9c2794062f8bd9dadf29155818bae90237262ce1027673a60ae29df3b` |
+| Grouped allocator handoff | Pass | `83d87122d692dcb2da26c63115796e1a41c9b42e260c6ed163c7064de43ff353` |
+| Cached SDK Store | Pass | `ca5639020eb83b0df5c3ec8b6eb73a465175e0d2ad11b739c0727ce338975310` |
+| Actor admission proof | Pass | `9e292f368a7590428dea7d76026adf68e4bc6c32f38c5728e1c96a6a044bb913` |
+| Packed branch mutation | Pass after borrow-check correction | `b42e6119defe0d9af6eefaf91f5741027a64ef2037c39f441a469c5c0f93574c` |
+| Descendant leaf pools | Pass | `14845e8819a81deaf494789741c8dd6749c4e41c40d811b36a59b513756d586f` |
+| Bounded prefix clear | Pass | `d92642928298a5b55745dc9b169101eeb813a1f8552f1e7e74f8239d948d1aae` |
+| Bounded read fusion | Pass after correction and cache simplification | `6c5239372b11239e22f3af642d8bbe3b7977eb6bfd52794344f301ff518ff7a0` |
+| Stable-only read fusion | Pass | `7d23d46d6deea679711f04a9c39aa42177493de0ad20ffa0fd441e406e226eed` |
+| Derived sequence tail | Pass | `61c9cfd9c2794062f8bd9dadf29155818bae90237262ce1027673a60ae29df3b` |
 
 Allocator handoff removes a repeated free-list search and temporary refill
 publication. The selected extent remains detached until initialization; unused
@@ -41,7 +41,7 @@ SDK-owned growth across messages, growth followed by a trap and reuse in both
 placements, async cleanup, and successful/rejected upgrades must be qualified.
 Raw `memory-demo` growth tests bypass this cache and cannot substitute for them.
 
-The separate [SDK growth qualification fixture](../2026-10-17-shared-access/sdk-growth-qualification.patch)
+The separate SDK growth qualification fixture
 also passes source review (`06f941f8a3a478ee892ad7f588cf54c1df7fc18b3a55e7902f11eec21785025c`).
 It exercises SDK-owned growth in both backings across messages, repeated query
 discard, traps while the Store is checked out, exact stable-image rollback,
@@ -71,7 +71,7 @@ Tests cover root identity, pool reuse, stale cursors, retirement, references,
 topology and reopening. Combining future subtree deletion with pooling must
 preserve this invariant or deliberately change root promotion.
 
-The optional [combined Map patch](../2026-10-17-map-combined/candidate.patch)
+The optional combined Map patch
 also passes exact-source review at
 `808396a8cac9894fc0bf74bc889f57a81712b89d365207dec98a6aca8f60f623`.
 All 12 patched files reconstruct from `acbb2d7`. Prefix removal counts survive
@@ -82,7 +82,7 @@ preserved; only internal helper destructuring adapts to the branch abstraction.
 This is source readiness, not evidence that the three changes should be combined.
 Pool performance screening subsequently rejected that production direction;
 source correctness does not establish a useful performance tradeoff.
-The [reduced packed-plus-prefix patch](../2026-10-17-map-packed-prefix/candidate.patch)
+The reduced packed-plus-prefix patch
 also passes at `b78948f97631e124b6c06192e129c3be493a3af5c8cd67d9f6c1d383b62f4276`:
 all eight files exactly equal sequential application of the two approved patches
 to `acbb2d7`. It contains no Store changes, pool helpers/tags or schema change.
@@ -164,10 +164,10 @@ The issue is in diagnostic collection after timing, not production Store code;
 no observed corruption is claimed, but affected instrumented binaries cannot
 provide qualified attribution evidence without corrected reproduction.
 
-The initial [profile](../../archive/artifacts/2026-10-16-map-insert-profile) and
-[v2 profile](../../archive/artifacts/2026-10-16-map-insert-profile-v2) manifests bind collector
+The initial profile and
+v2 profile manifests bind collector
 SHA-256 `c4b1a8cc2a818451a582774064c829e4e385f8c93e31037ae68022ab9605682e`.
-The [final profile](../../archive/artifacts/2026-10-16-map-insert-profile-final)
+The final profile
 archive and compiler-input audit bind
 `8845ecdb51924b9863ccd9f38f353d37a7ee81515cd0d4800cfccc4c72a98c13`.
 Both versions contain the defect. Each run has 324 enabled-phase samples;
@@ -181,11 +181,11 @@ intervals are unaffected by this defect. The accepted ordinary collection
 benchmarks do not compile these diagnostic collectors at all. Their correctness
 and instruction comparisons remain independent; no broad benchmark invalidation
 is warranted. The rejected first 17 October collector checkpoint is separately
-marked in its [status record](../../archive/artifacts/2026-10-17-current-profile/STATUS.md).
+marked in its status record.
 
 ## Recorded evidence
 
-The [allocator screen](../../archive/benchmarks/results/2026-10-17-allocator-handoff/comparison/summary.json)
+The allocator screen
 passes independent reconstruction of 548 instruction comparisons and 190
 population-memory rows. It has 80 improvements, six constructor regressions of
 128 instructions (at most 0.0494%), and 462 unchanged cases. All population-memory
@@ -200,12 +200,12 @@ were independently checked. The isolated runtime differences are confined to
 the two approved allocator files. This evidence supports a small simplification,
 not a claim that allocator handoff solves the main performance gap.
 
-The [cached SDK Store screen](../../archive/benchmarks/results/2026-10-17-cached-store/comparison/summary.json)
+The cached SDK Store screen
 also passes independent reconstruction: all 758 body comparisons improve,
 all inner operation counters remain unchanged, and all 342 population-memory
 deltas are zero. Unweighted family median body reductions range from 0.58%
 (Set) to 2.91% (Blob). This is another one-trial screen. Its separate
-[104-case point comparison](../../archive/artifacts/2026-10-17-performance-candidates/cached-store/points-comparison.json)
+104-case point comparison
 has three identical trials and improves every body interval while leaving inner
 counters, outputs and memory unchanged. At 100k entries, eight-position insert
 medians fall from 667,714 to 660,404 retained and 717,382 to 709,964 stable;
@@ -218,16 +218,16 @@ patch against `acbb2d7`. Independent review checked the accepted baseline hash,
 receipts/owned cleanup. Source and screen evidence do not replace the required
 SDK growth, query, trap, async and upgrade qualification.
 
-The incremental [Actor-admission screen](../../archive/benchmarks/results/2026-10-17-cached-store-admission/comparison/summary.json)
+The incremental Actor-admission screen
 must retain its tradeoff: against cached SDK alone, 529 of 548 body rows improve
 and 19 regress. All regressions are NodeStore. Retained insert batches rise
 2.17% at 10k and 2.03% at 100k; retained full paged scans at 100k rise about
 0.92%, and population rises 0.41%. Against the original accepted baseline,
 534 rows improve and 14 regress. All 190 population-memory rows per comparison
-remain unchanged. The [complete comparison rows](../../archive/benchmarks/results/2026-10-17-cached-store-admission/comparison/instructions.csv)
+remain unchanged. The complete comparison rows
 preserve absolute body and inner costs.
 
-Its [104-case point comparison](../../archive/artifacts/2026-10-17-performance-candidates/cached-store-admission/points-comparison.json)
+Its 104-case point comparison
 has three exact trials and improves both body and inner counters, with unchanged
 outputs/memory. Against cached SDK, ordinary inserts save 3,347 body and 945
 inner instructions; hit/miss lookups save 3,576 body and 1,064 inner instructions.
@@ -253,20 +253,20 @@ not measured attribution. Restoring unused catalog reads as accidental
 warming is not justified. Acceptance still depends on the combined broad suite,
 with these residual costs disclosed.
 
-The [prefix-clear screen](../../archive/benchmarks/results/2026-10-17-prefix-clear/comparison/summary.json)
+The prefix-clear screen
 passes independent reconstruction of all 304 rows: 26 improve, 18 regress and
 260 are unchanged. All 76 population-memory rows are unchanged. At 100k entries,
 full bounded Map clear improves 24.18% retained and 27.22% stable; Set improves
 27.39% and 30.13%. These remain 98 calls. The 18 ordinary-deletion regressions
 are at most 0.214% (10,266 instructions for a 32-entry Set endpoint batch);
-they remain visible in the [raw comparison](../../archive/benchmarks/results/2026-10-17-prefix-clear/comparison/instructions.csv).
+they remain visible in the raw comparison.
 Its 104 point cases have three exact trials and are identical to the accepted
 baseline, including counters, outputs and memory. Review checked the exact
 approved Map-only patch, 330 archived sources, 102 compiler inputs, four Wasms,
 27 native test passes and all four workers' cleanup receipts. This supports
 shortlisting bounded batching, with final combined qualification still required.
 
-The standalone [packed-branch screen](../../archive/benchmarks/results/2026-10-17-packed-branches/comparison/summary.json)
+The standalone packed-branch screen
 passes all 548 reconstructed comparisons: 234 improve, 304 are unchanged and
 ten regress. All 190 population-memory metrics are unchanged. NodeStore's
 32-removal batch improves about 40–42% at 10k and 32% at 100k; single removal
@@ -279,7 +279,7 @@ compiler inputs, six Wasms, 47 native passes and ten cleanup receipts. The sourc
 delta contains only Map branch work and tests, with no SDK, Store, prefix-clear
 or pool changes. Combined gains must still be measured rather than added.
 
-The [pooled-leaf evidence](../../archive/benchmarks/results/2026-10-17-pooled-leaves/comparison/summary.json)
+The pooled-leaf evidence
 passes provenance/arithmetic review but rejects promotion: of 1,098 rows, 392
 improve, 688 regress and 18 are unchanged. Some NodeStore lookups regress about
 29% body cost; stable 100k single insertion regresses 14%. Point medians alone
@@ -294,7 +294,7 @@ sources, 109 compiler inputs, six Wasms, 74 native passes and 18 cleanup receipt
 These are real workload tradeoffs, not a provenance failure; pooling stays out
 of the selected production composition.
 
-The original mixed-placement [fused-read screen](../../archive/benchmarks/results/2026-10-17-fused-read/comparison/summary.json)
+The original mixed-placement fused-read screen
 also passes evidence review, with 237 improved and 609 regressed body rows.
 All 418 population-memory metrics remain unchanged. Stable Map point insertion
 improves 11.04% and hit/miss lookup about 27%, but retained point medians regress
@@ -308,7 +308,7 @@ verified. This original candidate remains experimental; a proposed stable-only
 revision must be reviewed and measured separately. Its tradeoffs must not be
 hidden by the favorable stable point medians.
 
-The [sequence-header screen](../../archive/benchmarks/results/2026-10-17-sequence-header/comparison/summary.json)
+The sequence-header screen
 passes all 588 reconstructed comparisons: 492 improve, 96 are unchanged and none
 regress in either interval. All 342 population-memory metrics and IC capacities
 are unchanged. At 100k, stable Deque single push improves 15.75% and pop 22.86%;
@@ -323,7 +323,7 @@ point rerun is claimed for this sequence-only candidate.
 The first selected composition passed independent exact-source reconstruction.
 Applying its ten frozen patches
 in memory to `acbb2d7` reproduces all 25 changed files. Every one of the 304
-[initial qualification inputs](../../archive/artifacts/2026-10-17-optimized-store/qualification-discovery/source.json)
+initial qualification inputs
 matches both the source archive and live tree; the remaining 279 unmodified inputs
 match the baseline. The noncompiler async-probe README also matches its patch.
 Manifest SHA-256:
@@ -340,7 +340,7 @@ qualification and full benchmark execution, not yet for performance acceptance.
 The first native run found two older collection tests that still required zero
 stable copying before oversized-node rejection. The approved stable-only
 contract instead permits bounded private prefetch before rejecting the header.
-The reviewed [test-only correction](../2026-10-17-metadata/stable-only/tree-access-tests.patch)
+The reviewed test-only correction
 (`68a6a4db570edfb3c45e241bc0e92f01bd1a65d35bc94a7094b4c713c1e8e25d`)
 preserves the exact allocation-length error and decoder non-exposure. It adds
 retained zero-copy/zero-lend coverage, requires exactly one stable preflight,
@@ -348,16 +348,16 @@ and tightens the maximum observed read from 65,536 to 4,032 bytes. Production
 source is unchanged. The failed receipt is preserved. Independent reconstruction
 of the eleventh patch and comparison of both manifests confirms that only
 `collections/tests/tree_access.rs` changes; the other 303 inputs are identical.
-The [current composition](../../archive/artifacts/2026-10-17-optimized-store/composition.json)
-and [304-input refreeze](../../archive/artifacts/2026-10-17-optimized-store/qualification/source.json)
+The current composition
+and 304-input refreeze
 match the live tree and archive at manifest SHA-256
 `3c2958079c5c31af2cd9348313a856bdf7eea2349098817c994bab708f8ae4ad`.
-The [explicit lineage](../../archive/artifacts/2026-10-17-optimized-store/test-only-refreeze.json)
+The explicit lineage
 preserves the already measured point artifacts; final compilation must confirm
 unchanged runtime inputs and Wasm identities. Qualification/benchmark execution
 is released again after this test-only correction.
 
-The [combined Map points](../../archive/artifacts/2026-10-17-optimized-store/points-comparison.json)
+The combined Map points
 pass independent reconstruction: all 104 body rows improve across three exact
 trials with matching outputs and memory. Stable insert median improves 12.60%
 and hit/miss medians 29.94%/29.71%; retained insertion and lookup medians improve
@@ -370,8 +370,8 @@ These point results do not establish broad-suite or lifecycle acceptance.
 
 ## Combined qualification and broad performance review
 
-The combined candidate's [actual IC execution](../../archive/artifacts/2026-10-17-optimized-store/qualification/execution.json)
-and [provenance](../../archive/artifacts/2026-10-17-optimized-store/qualification/execution-provenance.json)
+The combined candidate's actual IC execution
+and provenance
 pass independent review. All 304 frozen inputs match the archive and live tree;
 both 293-input build guards match the freeze. All 51 artifacts, including 13
 executed Wasms, match their archives and runner reports. The exact runner,
@@ -381,7 +381,7 @@ removed. Native logs contain 972 passing executions across overlapping
 configurations, three existing ignored documentation tests, and a separate seven
 passing executions for the corrected tree-access tests.
 
-The [SDK lifecycle receipt](../../archive/artifacts/2026-10-17-optimized-store/qualification/apps-report.json)
+The SDK lifecycle receipt
 confirms actual cached-Store growth in both backings across three successful
 messages, two repeated mutating-query discards, traps during a write frame and
 after checked-out Store growth, exact stable-image and physical-capacity
@@ -390,7 +390,7 @@ retains callback cleanup, lease rejection, drained-upgrade and timer restoration
 coverage. The failed SDK upgrade is a pre-upgrade drain rejection; the separate
 low-level receipt covers late conversion rollback. These are distinct cases.
 
-The [full 00:50 matrix](../../archive/benchmarks/results/2026-10-17-005041/merged/api.json)
+The full 00:50 matrix
 passes independent reconstruction: 54 worker outputs merge into 6,012 verified
 samples covering 2,004 cases, with three exact repetitions of counters, steps and
 memory snapshots. Review checked 336 archived build inputs, 153 compiler inputs,
@@ -401,7 +401,7 @@ relabeled. All 972 population-memory comparisons are unchanged, including
 allocated bytes and committed Wasm/stable capacities. These snapshots do not
 measure allocation traffic or intra-call peak memory.
 
-The [complete comparison](../../archive/artifacts/2026-10-17-optimized-store/comparison/api-comparison.csv)
+The complete comparison
 contains 1,948 improved whole-body rows and 56 regressions: 45 RTree and 11
 NodeStore. Inner counters improve in 1,683 rows and regress in 321; 265 inner
 regressions are hidden by whole-body admission savings. Many are small fixed
@@ -416,7 +416,7 @@ workloads. Result-limit-one scans add 2.79%/3.44%. RTree population adds
 (1.74%). The largest NodeStore percentage regression is 2.69% for a 100-entry
 stable scan after removal; the remaining ten are at most 1.48%.
 
-The [no-Actor A/B](../../archive/benchmarks/results/2026-10-17-no-actor/comparison/summary.json)
+The no-Actor A/B
 also passes evidence review. Its four 100k cohorts contain 106 cases with one
 trial each, compared with the three-trial 00:50 medians. Only the reviewed Actor
 patch was reversed: two runtime files and their tests change in the 336-input
@@ -433,7 +433,7 @@ RTree point misses by about 2.1%, and stable RTree population adds another
 3,887,521 instructions. This supports keeping the qualified Actor proof rather
 than exchanging broad call savings for a partial scan improvement.
 
-Independent [restoration verification](../../archive/artifacts/2026-10-17-performance-candidates/no-actor/restoration.json)
+Independent restoration verification
 confirms all 304 qualification inputs, 336 benchmark inputs, 18 original API
 Wasms, 51 qualification artifacts, the API runner and compiler audit match the
 qualified 00:50 candidate. No experimental pool machinery or alternate Actor

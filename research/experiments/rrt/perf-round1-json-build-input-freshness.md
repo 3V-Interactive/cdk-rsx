@@ -61,9 +61,9 @@ content remains cacheable. The included JSON belongs only to the native build
 script, so this adds no parser, schema, input bytes or checking to canister
 execution.
 
-Evidence: [audit](qualification/perf-round1-json-build-inputs/audit.json),
-[tiny canary results](qualification/perf-round1-json-build-inputs/tiny-canary-results.json),
-[actual build-script regression receipt](qualification/perf-round1-json-build-inputs/regression-receipt.json),
+Evidence: audit,
+tiny canary results,
+actual build-script regression receipt,
 and compressed logs/source fixtures in the same directory. The result qualifies
 generation freshness on the pinned native toolchain with checksum/content mode.
 Full application compilation and canonical Wasm qualification remain the

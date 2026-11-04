@@ -35,7 +35,7 @@ negative documentation checks pass with 656 source inputs unchanged throughout
 the final verification. Exact commands, hashes and raw logs remain outside the
 worktree in `rrt/tmp/perf-round12/store-access/retained-payloads/`. The complete
 matched Heavy16 and five application lifecycle checks now pass in the archived
-[qualification](qualification/heavy16-audit.json). The isolated artifact uses
+qualification. The isolated artifact uses
 137.455B instructions / 52 rounds; the later access combination uses 131.499B /
 51 rounds. Some savings also come from compiled static placement, so allocation
 count alone is not the causal explanation. One allocation can still dirty more

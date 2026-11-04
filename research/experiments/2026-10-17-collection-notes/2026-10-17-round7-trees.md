@@ -36,14 +36,14 @@ requests are unchanged; results may also reflect changed heap/stack region
 access and dirty history.
 
 The measurement owner ran the randomized/reopen/search, condensation,
-private-access and tree-access native suites: [25 passing executions](../../archive/artifacts/2026-10-17-round7/rtree/native-execution.json).
+private-access and tree-access native suites: 25 passing executions.
 Independent source review also passed. Existing model and recovery tests cover
 the changed operations; no implementation-mirroring test was added.
 
-The [first PocketIC screen](../../archive/benchmarks/results/2026-10-17-111349/merged/api.json.gz)
+The first PocketIC screen
 covered all 132 RTree cases at 100, 10000 and 100000 entries in both placements,
 with one candidate trial against three baseline trials. The
-[matched comparison](../../archive/artifacts/2026-10-17-round7/rtree/comparison/summary.json)
+matched comparison
 recorded **0 improvements, 12 ties and 120 regressions**. All 7920 recorded
 operation memory fields tied; those message-boundary snapshots do not measure
 allocation traffic, intra-call peaks or dirty pages. At 100000 entries:
@@ -75,9 +75,9 @@ per-read work. Write-side `load_node` grows from 720 to 1136 bytes and adds two
 440-byte copies. The search caller grows from 1136 to 2400 bytes and gains three
 static 408-byte copy sites. Those sites justified the single follow-up screen.
 
-The [caller-owned screen](../../archive/benchmarks/results/2026-10-17-112950/merged/api.json.gz)
+The caller-owned screen
 passed all 132 logical cases and the same 25 native checks. Its
-[comparison](../../archive/artifacts/2026-10-17-round7/rtree-caller/comparison/summary.json)
+comparison
 records **88 improvements, 12 ties and 32 regressions**; all 7920 operation memory
 fields again tie. This remains one exploratory candidate trial against three
 baseline trials, separate from the final combined repeated result. At 100000 entries:
@@ -93,7 +93,7 @@ baseline trials, separate from the final combined repeated result. At 100000 ent
 
 The selected tradeoff is explicit: removing 32 entries costs **+6.00% retained /
 +5.64% stable** at 100 entries and **+2.39% / +2.75%** at 10000 entries. The
-[complete instruction table](../../archive/artifacts/2026-10-17-round7/rtree-caller/comparison/instructions.csv)
+complete instruction table
 retains every residual rather than hiding them behind the scan gains.
 
 Inspection of the submitted `112950` Wasm confirms the intended mechanism: the
@@ -106,7 +106,7 @@ copies still present. These static sites are consistent with the remaining
 mutation costs, without assigning exact instruction deltas to individual sites.
 
 The [deterministic persisted corpus](../2026-10-17-round7/rtree/persisted-corpus.md)
-passed on both baseline and caller sources: [execution receipt](../../archive/artifacts/2026-10-17-round7/rtree-corpus/execution.json).
+passed on both baseline and caller sources: execution receipt.
 The exact 42-file sets and every byte match, and the shared seed image remained
 unchanged. The corpus snapshots both persistent backings across splits,
 condensation, empty-root collapse and reuse, and compares encoded cursor/result

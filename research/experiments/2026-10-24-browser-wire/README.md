@@ -39,7 +39,7 @@ concrete validators in order, recursion through concrete nodes, independent
 registries and registry changes between calls. Trusted metadata and validators
 must not mutate a registry during the same alias resolution.
 
-The [second-pass receipt](bytes-alias-unsampled.json) uses the same frozen
+The second-pass receipt uses the same frozen
 adapter, schema, browser and inputs as the first pass. Owner512 decode improves
 from 15.00 to 3.07 ms, query500 reply from 4.06 to 1.02 ms, and submit500 reply
 from 5.40 to 0.842 ms. The complete 500-packet CPU boundary improves from 39.80
@@ -47,7 +47,7 @@ to 37.10 ms. Four additional tests cover aliases, validators, cycles, recursive
 records and per-registry behavior (13 SDK tests total); five current generated
 DTO parity cases also pass.
 
-The [combined application receipt](combined-unsampled.json) additionally uses
+The combined application receipt additionally uses
 Showtime's separately optimized `NativeWire` adapter; its different adapter hash
 is explicit. Complete query preparation/encoding/reply decode improves from
 33.10 to 5.47 ms, and the combined hashing/decoding/query CPU boundary improves
@@ -66,8 +66,8 @@ node experiments/icwire-browser/bench.mjs /tmp/wire-after.json
 node --test experiments/icwire-browser/parity.test.mjs
 ```
 
-The [baseline](baseline-unsampled.json) and
-[byte traversal](bytes-unsampled.json) receipts preserve matched input digests.
+The baseline and
+byte traversal receipts preserve matched input digests.
 Five current generated DTO fixtures preserve exact bytes, values and malformed
 input classification. The SDK's focused byte tests cover all scalar values,
 budgets, depth, truncation, canonical lengths, sparse inputs and validators;

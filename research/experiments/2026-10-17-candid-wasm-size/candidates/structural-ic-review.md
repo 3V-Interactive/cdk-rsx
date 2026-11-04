@@ -41,7 +41,7 @@ These are combined effects, not isolated attribution to any one change.
 
 The separate instrumented artifact has SHA-256
 `97ac2ab4a3ec0495474943414171497a77df0ffdc364132ae7a1504b2534f661`.
-The [paired comparison](../evidence/structural-comparison.json)
+The paired comparison
 checks exact payload/reply bytes, source inputs, compiler settings, canister
 hashes and the measured PocketIC binary. All 36 calls roundtripped exactly;
 endpoint positions 1, 65 and 127 produced identical traces. They are placement
@@ -242,7 +242,7 @@ setup. The 28 native contracts and six dynamic-value tests passed for that
 source. They cover all eleven primitive types, nested newtypes, quota boundaries,
 visitor short-circuit/error behavior and following arguments.
 
-The [paired compact comparison](../evidence/compact-comparison.json)
+The paired compact comparison
 found a real vector-loop gain: warm large-vector decoding fell 28.74% from the
 original baseline, versus 0.40% for structural. Warm small/repeated decoding fell
 3.02%/21.27%; encoding traces were identical to structural at every paired sample.
@@ -415,18 +415,18 @@ not establish zero retained allocation or measure cache storage.
 
 ## Final matched size and runtime comparison
 
-The [final feature-off size receipt](../evidence/optimized-size.json) records
+The final feature-off size receipt records
 6,015,471 prepared module bytes and 4,433,906 replica-accounted code bytes,
 reductions of 42.23% and 52.47% from the original fixture. Gzip is 426,147 bytes,
 70.67% smaller. The actual prepared artifact has SHA-256
 `e5e2849ce3cd6f983135eed992af5cdd066c17d200c12166d0ea7f69d6ebca93`.
 The review rehashed both raw and prepared artifacts and verified that gzip
-decompresses to the exact prepared bytes. The [installation receipt](../evidence/optimized-install.json)
+decompresses to the exact prepared bytes. The installation receipt
 records successful chunked installation and exact plain query/update roundtrips
 for endpoints 000, 064 and 127.
 
-The [feature-off source receipt](../evidence/optimized-size-source.json) and
-[instrumented source receipt](../evidence/optimized-instruction-source-receipt.json)
+The feature-off source receipt and
+instrumented source receipt
 have identical complete Candid, derive, SDK and fixture source maps, compiler,
 flags and release settings; only the instrumentation feature selection differs.
 This pairs the size and runtime claims to the same codec revision. Data is
@@ -435,7 +435,7 @@ static boundary. All 128 methods and 6,696 defined functions remain within the
 measured replica limits. Plain name metadata is 1,190,252 bytes and remains
 separate from the exported `icp:` metadata limit.
 
-The [optimized query comparison](../evidence/optimized-query-comparison.json)
+The optimized query comparison
 uses a new matched registry baseline and the same query/update harness. The
 review independently rehashed both artifacts and their inputs, validated all
 54 actual queries per revision, and recomputed the saved comparison exactly.
@@ -463,7 +463,7 @@ queries. Each phase's three query samples had identical counters because they
 begin with the same committed state; the unique callers still force distinct
 executions. Repeated fresh-state queries do not establish cache warmth.
 
-The raw [update receipts](../evidence/optimized-instructions.json)
+The raw update receipts
 also passed an independent comparison of all 36 paired calls. Each candidate
 decode and encode interval was lower than its matched baseline sample. Warm
 medians across the three repeated updates were:

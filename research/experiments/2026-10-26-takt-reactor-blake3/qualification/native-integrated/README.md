@@ -16,7 +16,7 @@ initial resource-limited attempt. No full-workspace test pass or extra runtime
 package coverage is claimed. Native elapsed times in logs are not performance
 measurements.
 
-[The immutable final receipt](originals/integrated-native-qualification.json)
+The immutable final receipt
 records RRT 59 and RRts 54 checks rerun after correction at
 `bb26d3700e60618298925dd9b05b0ba75a9fe63d`. HRRT's 27 checks were completed at
 `4e1ae745d8bf46c4dd753fcbb1beebd2b5882cd0`; all HRRT inputs and dependencies
@@ -25,13 +25,13 @@ result is carried forward without rerunning unchanged tests. The actual
 pre-fix build source differs from requested baseline
 `0724e8681312bdb74fbdf601a8f3b062085217a5` only in documentation/research.
 The SDK remains pinned at `33f54b62b46a6693ff6e193a752e052eaa124884` and clean.
-[Source provenance](source-provenance.json) separates these identities.
+Source provenance separates these identities.
 
-The preserved [pre-fix phase](originals/before-fixture-correction.json)
+The preserved pre-fix phase
 records 108 passing checks and nine failures. All nine failed generated-fixture
 comparisons differed only in `SIGNATURE` constants. The original assertions,
 old/new signatures, executable identities and full output remain in the
-logs and [named failure inventory](originals/rrt-fixture-failure-inventory.json).
+logs and named failure inventory.
 The generator's validation and behavior tests exposed stale checked-in
 signatures; no algorithm or runtime change was needed to fix those failures.
 
@@ -41,14 +41,14 @@ HRRT had no checked-in generated Rust fixtures. No generated Rust was edited
 by hand. The private fixture commit is recorded in provenance; its integrated
 counterpart is `bb26d3700e60618298925dd9b05b0ba75a9fe63d`.
 Only 26 generated `SIGNATURE` lines changed. JSON, bindings and source-map
-hashes remained fixed. The copied [regeneration](fixture-regeneration/regenerated.json),
-[repeat CLI check](fixture-regeneration/checked.json) and
-[independent Noble BLAKE3 check](fixture-regeneration/independent-noble.json)
+hashes remained fixed. The copied regeneration,
+repeat CLI check and
+independent Noble BLAKE3 check
 retain all 26 output/input identities and generation commands. The host
 regeneration tool is a separate source change owned by that lane.
 
-[Before](originals/source-before.json) and
-[after](originals/source-after-fixture-correction.json) inventories record all
+Before and
+after inventories record all
 599 selected source/config hashes. The correction changes exactly the 26
 fixture constants; every other inventory entry agrees. Post-fix native
 execution verified all 599 hashes again. Root lockfiles, compiler identity,
@@ -66,7 +66,7 @@ the failures. After regeneration, ordinary locked/offline Cargo runs passed
 all non-UI generator groups in both maintained ports. Resource interruptions
 are not presented as compiler errors or successful UI checks.
 
-The [copy manifest](copy-manifest.json) records every byte-for-byte receipt,
+The copy manifest records every byte-for-byte receipt,
 log, lockfile and script copy. One transient empty Cargo process-lock marker
 is omitted; its zero-byte value and hash remain in the copied original index
 and manifest. The archived incomplete-UI files are only the generated shim
@@ -76,7 +76,7 @@ under `research/experiments/2026-10-26-rechain-hash-transition/` remains frozen
 and unchanged.
 
 The cleanup owner retired the explicitly released private cache after native
-execution and CLI borrowing finished. [Its separate receipt](originals/cache-retirement-final.json)
+execution and CLI borrowing finished. Its separate receipt
 preserves the exact target, successful removal and prior allocated-byte
 observation. It explicitly states that file/directory counts and an independent
 OS process scan were not collected; the retirement relied on owner lease

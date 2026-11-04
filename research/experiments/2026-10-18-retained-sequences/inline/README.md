@@ -19,6 +19,6 @@ including its byte-length dispatch. Removing one wrapper was insufficient to
 make the resulting compiled path better. No hash algorithm or ABI change is
 needed to reject this candidate.
 
-[All measured cases](comparison.md), [means/ranges](comparison.json), and
-[raw samples/source/artifact receipts](raw.json.gz) preserve this negative result.
+[All measured cases](comparison.md), means/ranges, and
+raw samples/source/artifact receipts preserve this negative result.
 The tiled-layout source is restored; this hint is not part of the selected SDK.

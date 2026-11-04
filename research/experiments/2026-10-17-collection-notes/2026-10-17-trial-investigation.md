@@ -56,7 +56,7 @@ allocation's uninitialized tail: preserve `block_len` as the reuse boundary.
 Cleanup and IC peers reviewed this distinction.
 
 See [upgrade report](../2026-10-17-trial-investigation/upgrade/report.md),
-[raw accounting](../2026-10-17-trial-investigation/upgrade/accounting.json)
+raw accounting
 and [capacity peer review](../2026-10-17-trial-investigation/cleanup/peer-review.md).
 
 ## Upgrade engine and the IC
@@ -98,8 +98,8 @@ Pinned IC memory tracking also imposes region-access and dirtying costs; the
 scope total must not all be labelled removable SDK validation. Historical
 controls from older SDK revisions are not substituted for this current probe.
 
-[Raw current samples](../2026-10-17-trial-investigation/ic-runtime/results.json),
-[analysis](../2026-10-17-trial-investigation/ic-runtime/analysis.json) and
+Raw current samples,
+analysis and
 [IC interpretation](../2026-10-17-trial-investigation/ic-runtime/report.md)
 record the measurement boundaries and target-specific costs.
 

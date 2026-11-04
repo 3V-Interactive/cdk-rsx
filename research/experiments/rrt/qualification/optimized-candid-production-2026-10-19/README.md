@@ -1,6 +1,6 @@
 # Optimized Candid production qualification
 
-[Compact index](qualification.json) pins the existing source, native checks,
+Compact index pins the existing source, native checks,
 artifacts, raw results and independent audits. Raw evidence remains in ignored
 `rrt/tmp/perf-round8/` directories. No source snapshots or full audits are
 duplicated here. See the [adoption report](../../optimized-candid-adoption-2026-10-19.md).

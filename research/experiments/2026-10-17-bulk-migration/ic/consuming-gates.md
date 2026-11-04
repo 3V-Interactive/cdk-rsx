@@ -10,10 +10,10 @@ source P0 is `6c8f9990839637badef9fdd8a98ada9b6f39571e`, SDK inventory
 Payload-only release P1 is `2c0564e706ca54f64747df37eb055b2535a5506c`, inventory
 `11bbd6e2648a82d6153a415f45c529dc8887677a3c4b59ed97b12dd93cbee41a`.
 Complete rejected runtime patches are archived under
-[evidence/source-patches](evidence/source-patches). Build manifests pin actual
+evidence/source-patches. Build manifests pin actual
 checkout, full SDK/fixture inputs, fresh recompilation, Candid/export checks and
 Wasm hashes. V1 is the same fresh baseline artifact in both policies, with
-[explicit lineage](evidence/consuming-v1-lineage.json).
+explicit lineage.
 
 ## Contract and controls
 
@@ -31,8 +31,8 @@ source groups. P1 releases/trims Payload only; all old Index members survive
 until ordinary post-cutover disposal. Both build the target through ordinary
 Map puts. No observer is instantiated in performance artifacts.
 
-Actual PocketIC16 [small controls](consuming-candidate-controls-results.json)
-and [128 MiB controls](consuming-candidate-controls-large-results.json) trap
+Actual PocketIC16 small controls
+and 128 MiB controls trap
 after the first, middle and last consumed leaf in both placements. At 49,152
 changed entries those hooks report 16, 24,576 and 49,152 completed entries.
 Each failed upgrade restores callable V1, executable hash, source and adopted
@@ -46,7 +46,7 @@ performance cohort below.
 
 ## Uninstrumented costs
 
-The [P0 comparison](comparison-consuming-candidate-repeat3.json) covers
+The P0 comparison covers
 100/4,096/49,152 changed entries, both placements, ten later operations and three
 snapshot-restored repeats. Eighteen of sixty operation rows increase, 33 decrease
 and nine equal; all repeated instruction values are exact. The startup prefix
@@ -54,7 +54,7 @@ is 4.29–9.34% lower, but stable 49,152 maximum insert and split each cost +484
 instructions (+21.28%/+18.54%), remove costs +160,009 (+4.55%), and retained 100
 maximum insert costs +84,055 (+6.453%). These measured costs were not normalized.
 
-The [P1 targeted comparison](comparison-consuming-p1-worst-repeat3.json) repeats
+The P1 targeted comparison repeats
 retained 100 and stable 49,152. Nine of twenty rows increase, nine decrease and
 two equal. Stable maximum insert/split residuals fall to +4,055 and remove to +9,
 but retained maximum insert remains +84,055; stable sixteen-gap fill costs
@@ -77,10 +77,10 @@ independent source populations.
 
 ## Separate allocated/reserved high-water and reuse probe
 
-The [instrumented comparison](comparison-research-peaks.json) uses a separate
+The instrumented comparison uses a separate
 fixture/package and research-only SDK snapshots. [Instrumenter](instrument-sdk.py),
 [new module](instrumentation/research.rs), base/modified inventories and exact
-patch hashes are archived under [evidence/instrumentation](evidence/instrumentation).
+patch hashes are archived under evidence/instrumentation.
 The instrumented build manifests name those snapshot origins explicitly.
 P1's instrumentation snapshot was prepared but not built or measured.
 

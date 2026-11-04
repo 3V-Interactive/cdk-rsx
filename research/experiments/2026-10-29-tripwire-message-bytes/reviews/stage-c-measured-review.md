@@ -47,14 +47,14 @@ and adds generated global directory admission. It contains no rejected cold
 control outlining, shared writer, in-development typed nested/list API, or later
 caller-order hardening follow-up.
 
-The [artifact/source audit](stage-c-artifact-review.json) verifies 24 outputs,
+The artifact/source audit verifies 24 outputs,
 19 canonical hashes and 985 exact archived/source-before/manifest/live inputs;
 compatibility aliases are zero and all 16 embedded policies retain raw IDs.
 Actual ingress/header metadata matches Stage B byte for byte. The
-[independent trace audit](stage-c-trace-audit.json),
-[captured cost ledger](stage-c-cost.json),
-[comparison receipt](stage-c-comparison.json) and
-[exact completed trace index](raw-indexes/stage-c.completed-index.json.gz)
+independent trace audit,
+captured cost ledger,
+comparison receipt and
+exact completed trace index
 verify all 1648 compressed/raw shards. The index retains local shard paths and
 hashes; current IC source research is separate from the measured binary.
 

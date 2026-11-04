@@ -4,12 +4,12 @@ The selected control independently reconciles again. This reviewer ran no Cargo,
 builder, server, canister call or benchmark. Writes are confined to this review
 directory. The copied audit scripts leave the previous evidence unchanged.
 
-[The repeated raw audit](control-raw-audit.json) rehashes all 1,648 explicitly
+The repeated raw audit rehashes all 1,648 explicitly
 indexed trace shards, 996 archived source files and 24 artifact outputs. All
 44,252 rows reconcile: 25,073 finished replicated entries and 19,179 discarded
 query entries. No reported capture truncation, dropped executions/instructions,
 unknown callback roles or cycle residual is present. The
-[repeat comparison](control-audit-repeat-comparison.json) agrees exactly with
+repeat comparison agrees exactly with
 the previous combined audit's work and cost measurements. This reread selects
 the outer harness `manifest.json`, so it additionally verifies six wrapper/host
 outputs beyond that audit's inner canonical manifest of 18 outputs; this is the
@@ -18,8 +18,8 @@ only raw-audit field difference.
 Installed Wasm is `89c6f4fe6a9b8a84e486aae7603e65edbf000fe72cac02009f3c57eb7c661b60`,
 3,648,656 bytes. Raw Wasm is
 `c48ef14f84b66a1000001b0bc993801452fc18da778d274f493efb2dc2465945`,
-3,537,635 bytes. [WABT sections](control-wabt-sections.txt) and
-[derived cost buckets](control-cost-buckets.json) retain exact artifact hashes
+3,537,635 bytes. WABT sections and
+derived cost buckets retain exact artifact hashes
 and callback-table origins. Factory `c58f99e2` / SDK `ca57c291` are the review
 context; they do not rename the measured archived source revisions.
 

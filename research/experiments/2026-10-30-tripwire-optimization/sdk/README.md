@@ -15,7 +15,7 @@ message layouts and wire bytes are unchanged. There is no new API, tagged
 source representation, automatic payload cache or persistent state.
 
 The selected prior artifact's
-[packed-row iterator inspection](../../2026-10-29-tripwire-typed/reviews/usage-inline2-static-review.json)
+packed-row iterator inspection
 still contains a direct call to `SliceSource::copy_range`; that checked function
 ends in `memory.copy`. Making its body available at the known slice call sites
 may let the compiler replace fixed-header copies with direct scalar reads.
@@ -33,9 +33,9 @@ bounds and ownership coverage. Full locked/offline metadata resolved 31 local
 packages beneath this independent worktree. All 428 tracked source hashes
 remained unchanged and Git status stayed clean. The parent's exclusive lease
 of `/dev/shm/newstack-rrt-parity-20261027/target` was released immediately after
-these checks. See [the native summary](candidate-a-native-summary.json),
-[native log](candidate-a-native.log), and
-[source hashes](candidate-a-source-before.json).
+these checks. See the native summary,
+native log, and
+source hashes.
 
 Focused native commands, from the candidate SDK root with the pinned environment:
 

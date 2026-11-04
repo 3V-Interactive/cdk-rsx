@@ -96,9 +96,9 @@ No SDK runtime tests, PocketIC run or full application build was needed for
 this tooling-only change. The archived actual builds exercise normal fresh
 `root::wire_interface()` generation and canonical final-artifact validation.
 
-[`evidence/receipt.json`](evidence/receipt.json) records the commands, exact
+`evidence/receipt.json` records the commands, exact
 results, target paths, guards, source hashes, archive hash and caveats.
-[`evidence/packet.tar.gz`](evidence/packet.tar.gz) preserves the executed runner,
+`evidence/packet.tar.gz` preserves the executed runner,
 all logs, all six canonical artifact sets, stage/provenance packets and the
 guarded source snapshot. Duplicate bytes use ordinary tar hardlinks. The
 archive's `MANIFEST.sha256` covers every regular file, and `verify-packet.py`

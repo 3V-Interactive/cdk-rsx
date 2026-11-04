@@ -65,24 +65,24 @@ computation or page fees. No generic argument-type redesign has been attempted.
 Pinned rustfmt, clean diff checks, SDK documentation check (383 links in64 files),
 selected sparse-pattern equality, all four workspace member manifests, exact RRT
 source equality, algorithm/bounds equality, test-assertion equality and unchanged
-future/callback/cleanup source checks pass. Independent source-only IC review passes; see [source-review.json](source-review.json). Native metadata, actual sizes, all181 tests, canonical Wasm and actual
+future/callback/cleanup source checks pass. Independent source-only IC review passes; see source-review.json. Native metadata, actual sizes, all181 tests, canonical Wasm and actual
 IC behavior are pending; this source candidate remains frozen until lease.
 
 ## Concrete compiled-layout gates
 
-The independent [original Wasm review](../../review/streaming-wasm-review.json)
+The independent original Wasm review
 measures the ordinary future's stack144→176, Call copy128→160, allocation
 request160→192 at alignment16, and state copy136→168. Its common append helper
 reserves4096 stack bytes before the Bytes/Parts branch; the scratch is not zeroed.
 That reservation itself proves instruction/stack-placement work, not a dirty
 region fee. The flat variant should restore the control's exact ordinary sizes
 and keep4096-byte scratch only in the outlined parts helper. See
-[layout-gates.json](layout-gates.json) for explicit measured-original versus
+layout-gates.json for explicit measured-original versus
 unmeasured-flat tables. No current flat native or Wasm layout is asserted.
 
 ## Native qualification completed
 
-[Native receipt](native-1/summary.json) records the unchanged181-test suite:
+Native receipt records the unchanged181-test suite:
 SDK25, Reactor Tripwire66, ordinary Reactor46, Fourcans Tripwire44 plus its existing
 ignored golden-corpus printer. Full SDK/RRT metadata and Tripwire callback-probe
 all-targets compilation pass. Pinned compiler and checksum/content freshness are
@@ -90,12 +90,12 @@ recorded; every frozen source hash and clean Git state is checked around each
 command. No runtime or test assertion changed during qualification. The lease
 was released to root immediately after native tests and layout extraction.
 
-[Actual native layout comparison](native-layout-comparison.json) measures the
+Actual native layout comparison measures the
 unmodified SDK test binaries: RawArgs56→24 bytes, Call/state160→128, RwLock176→144,
 and ArcInner192→160. RawArgParts remains56 and the future handle remains8. Call/state, RwLock and ArcInner alignment stays16; RawArgs and RawArgParts
 alignment stays8.
 Cow<[u8]> is24 bytes in both binaries. An independent pinned standard-type
-[fixture](native-1/native-size-baseline.json) also compiles the real Cow/Vec/slice
+fixture also compiles the real Cow/Vec/slice
 types and measures24/24/16, without mirroring any private declaration.
 
 These sizes establish native representation restoration. The shared target

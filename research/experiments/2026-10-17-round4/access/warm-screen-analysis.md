@@ -68,7 +68,7 @@ remain part of the selection decision.
   and `steps.csv`
 
 No production source, fixture or frozen patch was changed for this analysis.
-The [actual-query companion](../../../archive/artifacts/2026-10-17-round4/access-control-retry/comparison.md)
+The actual-query companion
 passed correctness but measured cold/dynamic regressions. This candidate was
 rejected for general production; its warm update results remain valid historical
 evidence for the unchanged measured workloads.

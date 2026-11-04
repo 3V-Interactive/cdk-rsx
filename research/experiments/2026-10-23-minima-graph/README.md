@@ -34,7 +34,7 @@ are compared across layouts. Earlier committed calls populate data. Scalars,
 batches, scans, mixed mutations, constructor work and bounded cursor trajectories
 are separate scopes. Complete instructions include SDK, reply, scratch and page
 charges; body counters and native provider traffic are narrower diagnostics.
-The [plan](measurement-plan.json) and [IC source audit](ic-source-audit.json)
+The plan and IC source audit
 preserve the target assumptions. Aligned 64 KiB native tracking and untouched
 4 KiB direct-stable-read eligibility are different mechanisms; API/copy and heap
 charges still apply. Each execution begins fresh tracking.
@@ -78,7 +78,7 @@ excluded from publication; exact external binary identities remain recorded.
 
 ## Reproducing the retained evidence
 
-The [compact publication](evidence/README.md) includes complete result ledgers,
+The compact publication includes complete result ledgers,
 exact committed source closures and selected raw profiles. Its manifest records
 which large raw files, cached tools and uncommitted source snapshots remain local.
 Use the included verifier after relocation; the pinned PocketIC runtime is an

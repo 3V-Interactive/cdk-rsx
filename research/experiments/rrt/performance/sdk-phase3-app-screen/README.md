@@ -25,5 +25,5 @@ The later [inline cache](../sdk-app-cache-screen/README.md) and
 absent here. That isolates their introduction to the subsequent cache-reuse
 candidate; it does not yet identify its allocation/access mechanism.
 
-[Every case and memory/cycle measurement](comparison.json),
-[distributed-operation tables](comparison.md), [source and raw-data receipt](receipt.json).
+Every case and memory/cycle measurement,
+[distributed-operation tables](comparison.md), source and raw-data receipt.

@@ -16,7 +16,7 @@ there is no new transport or PocketIC client framework.
 | Principal fields | Advertise the existing 30-byte object representation through `OBJECT_SIZE`; leave canonical `FIXED_SIZE` unadvertised. Direct Map/Hash packing is unchanged. | [Principal qualification](../2026-10-17-store-next/principal/report.md) |
 | Descriptor initialization | Write unused slots directly when creating a descriptor page, preserving useful admitted descriptors in the cache. Encoded bytes and allocation order stay unchanged. | [Cache experiment](../2026-10-17-store-next/metadata/cache-report.md) |
 | Raw callback safety | Detect conflicting nested writes before publishing a changed raw record snapshot. Metadata-only changes and unchanged outer snapshots remain valid. Ordinary bound field access is outside this check. | [Lifetime tests](../2026-10-17-store-next/lifetimes/README.md) |
-| Ownership boundary | Disposal candidates stop at the immortal owner-root anchor; explicit retirement of that anchor remains forbidden. | [Actual IC lifetime fixture](../2026-10-17-store-next/lifetimes/evidence/summary.json) |
+| Ownership boundary | Disposal candidates stop at the immortal owner-root anchor; explicit retirement of that anchor remains forbidden. | Actual IC lifetime fixture |
 | Build diagnostic | Reject a memory field colliding with the generated `__from_bound` constructor, at the offending field. | [Compile probes](../2026-10-17-store-next/lifetimes/constructor-diagnostic.md) |
 
 There is one production Map format and allocation policy. The prototype does not
@@ -100,7 +100,7 @@ allowances per upgrade. In the measured replica, writes also enter the distinct
 accessed-page set: the source and destination do not receive independent 8 GiB
 access allowances. DTS resumes one execution across rounds; it does not reset
 these budgets. See the pinned [IC limits and execution review](../2026-10-17-store-next/ic-migration/README.md)
-and [binary/source provenance](../2026-10-17-store-next/ic-migration/provenance.json).
+and binary/source provenance.
 The test runs are not a maximum-capacity qualification.
 
 Unchanged adoption can make a large graph cheap to upgrade. Rewriting a 200 GB
@@ -144,9 +144,9 @@ lifecycle probes, twelve collection boundary/conversion binaries, and one raw
 lifetime probe. They cover ordinary endpoints, authorization, root and nested
 conversion, aliases, sparse-address marker preservation above 4 GiB, rollback,
 KEEP and cleanup. All final-source large-migration/default/Stack controls pass
-separately. The [qualification packet](../../archive/artifacts/2026-10-17-store-next/qualification.json)
+separately. The qualification packet
 records each successful batch and confirms no owned descendants remain. The
-[coordinator record](../2026-10-17-store-next/run.json) and individual
+coordinator record and individual
 receipts retain exact source guards, metric boundaries and process cleanup.
 The [full matched benchmark](../../archive/benchmarks/reports/bench-2026-10-17-225442-comparison.md) passes
 2,940 cases / 8,820 samples: 90 lower, 2,850 equal, none higher for both body and

@@ -53,10 +53,10 @@ unresolved identity preservation and late reply after KEEP. It saves 6.07% from
 the qualified scheduler runtime, or 19.26% combined from original af2.
 
 Compact diagnostic build receipts and canonical metadata are in
-[profile-build/](profile-build); the exact unchanged source archive is already
+profile-build/; the exact unchanged source archive is already
 preserved with the [admission-aligned control](../2026-10-20-motoko-current/rsx/build).
 The full diagnostic run is stored beside the matched control under
-[page-locality runs](../2026-10-19-page-locality/runs/rrt-compute-profile-500m-complete).
+page-locality runs.
 Candidate qualification remains separate: native tests alone do not establish
 IC rollback, upgrade safety or a performance improvement.
 

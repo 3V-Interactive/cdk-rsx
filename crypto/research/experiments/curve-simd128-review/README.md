@@ -2,7 +2,7 @@
 
 This archive preserves the independent field and point/wrapper reviews from
 25–26 October 2026. No introduced correctness defect was found within their
-frozen source scope. The [archive inventory](ARCHIVE.json) records full source
+frozen source scope. The archive inventory records full source
 pins, hashes, original paths, coverage counts and deliberate omissions.
 
 | Review | Frozen sources | Independent coverage |
@@ -10,8 +10,8 @@ pins, hashes, original paths, coverage counts and deliberate omissions.
 | [Field](field/review.txt) | `ffe6a334` | 5,577 four-lane groups; 18,148 lane multiplications and 18,148 squares; all 27 narrowing bounds |
 | [Point/wrapper](point/review.txt) | ECDSA `8d74ccac` / `84c5b727`; Schnorr `a49b4142` / `6af8d2d9` | 1,666 ECDSA equations, 600 fresh verdicts, 3,072 point-lane comparisons, 129 bucket identities and 144 collision-heavy MSM cases |
 
-The [field receipt](field/review-receipt.json) and
-[point receipt](point/review-receipt.json) are unchanged originals. Compact
+The field receipt and
+point receipt are unchanged originals. Compact
 [integer-oracle](field/probe.py), [carry-bound](field/bounds.py),
 [ECDSA](point/ecdsa/src/main.rs) and [Schnorr](point/schnorr/src/main.rs) probes
 are retained with their receipts, manifests, lockfiles and small native logs.

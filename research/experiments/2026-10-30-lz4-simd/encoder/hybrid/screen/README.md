@@ -13,13 +13,13 @@ bytes on Wasm64. A scalar mismatch returns immediately; a full word advances
 both bounded slices before the unchanged SIMD helper. The final END_OFFSET=6
 and exact cursor update remain. Only `compress.rs` changes from candidate 1.
 The helper's safe prefix API, hash/search policy and output contract stay fixed.
-See [source receipt](../source.json), [candidate patch](../candidate.patch) and
-[combined patch](../combined.patch).
+See source receipt, candidate patch and
+combined patch.
 
 The benchmark union is factory `52301b18b165b6132acbe77062db748667908aa1` with real SDK
 `d0e53afc7b7fdc4b7cf4e2ccbe1e55a386133c4b`, the common lint integration fix and the same three benchmark
-commits as baseline. It has no benchmark features. [Frozen union receipt](../bench-source.json)
-and [union source archive](../bench-source.tar.gz) preceded compilation.
+commits as baseline. It has no benchmark features. Frozen union receipt
+and union source archive preceded compilation.
 Source peer review passed without blockers. Four isolated pinned native tests
 passed, including the exact extracted production count function and its existing
 upstream test. Locked native workspace tests then passed all four tests,
@@ -31,15 +31,15 @@ thin LTO and one codegen unit as control. It is 302,782
 bytes, 418 bytes (+0.138%) above the 302,364-byte baseline.
 Its SHA-256 is `09ddbe6766522d6278a09772cb9e4bfda71678431f4399804356faa35ce75912`. The Cargo lease was released
 immediately after the build and before Node; no source/compiler fix was needed.
-[Build receipt](build.json) and [full log](build.log) preserve exact flags.
+Build receipt and full log preserve exact flags.
 
 Actual raw-Wasm inspection confirms that candidate 1's six-parameter safe count
 wrapper has disappeared. In both compressor specializations, bounded scalar
 loads and comparison precede the xor/ctz mismatch branch, which skips the sole
 four-parameter helper call. That helper still contains two alignment-1
 `v128.load` instructions, `i8x16.ne`, `i8x16.bitmask` and `i32.ctz`.
-[Compiled proof](compiled-simd.json) and the [first](compress-function-0.wat.txt)
-and [second](compress-function-1.wat.txt) function texts keep the branch evidence.
+Compiled proof and the first
+and second function texts keep the branch evidence.
 This proves the intended code shape, independently of the runtime measurements.
 
 Actual installed-Wasm correctness passes all 8,128 cases and checks every
@@ -64,7 +64,7 @@ are equal. A separate direct-helper `match-probe` image was not built here.
 | rrt-packed-128 | 85,797,659 | 82,403,835 | -3.956% | -1.759% |
 | rrt-packed-500 | 315,548,891 | 303,406,459 | -3.848% | -1.687% |
 
-The full [comparison CSV](comparison.csv) and [JSON](comparison.json) retain all
+The full comparison CSV and JSON retain all
 22 rows, raw body/whole/page/cycle values, setup/warmup counters, output hashes,
 trace paths and candidate-1 comparisons. Whole compression updates include
 post-clock local decoding and output checks. No control/page subtraction,
@@ -73,7 +73,7 @@ reuse the exact baseline real Reactor producer framing with public synthetic
 bodies; they do not claim captured application traffic.
 
 The first host launch hit the existing Unix-socket path-length guard before
-server spawn or installation. [Failure evidence](launch-failure.json) is kept.
+server spawn or installation. Failure evidence is kept.
 The same artifact and corpus were rerun into fresh results002 using the helper's
 existing `CDK_RSX_BENCH_TMPDIR` setting with a short private /dev/shm root.
 No source or IC settings changed. The owned successful server exited with code0
@@ -85,9 +85,9 @@ Original immutable paths remain:
 - `/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid-screen-results-002`
 - `/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid-screen-results-001` (host launch failure)
 
-The [raw archive](results.tar.gz), SHA-256 `f52d93e8d16279acf333a3972f042afefe545d9385dfb1d6473fc3009e722651`,
+The raw archive, SHA-256 `f52d93e8d16279acf333a3972f042afefe545d9385dfb1d6473fc3009e722651`,
 preserves both launches, traces, corpus, oracle, receipts and logs.
-[Archive verification](archive-verification.json) checks all 933 files.
+Archive verification checks all 933 files.
 Only the frozen 6a9a75ad session executables are excluded. Full canonical debug
 and source artifacts remain at their original absolute path; no receipt was
 moved and reinterpreted as a new build. Candidate 1's rejected screen remains

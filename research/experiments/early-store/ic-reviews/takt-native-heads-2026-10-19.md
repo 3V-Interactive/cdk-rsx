@@ -1,7 +1,7 @@
 # Private Takt heads: independent IC review, 19 October 2026
 
 Frozen runtime `87e836c4` has no source-review blocker. This is read-only review;
-no build or benchmark is repeated. The [receipt](takt-native-heads-2026-10-19.json)
+no build or benchmark is repeated. The receipt
 pins the three reviewed Takt files and the full-eight observer audit.
 
 Execution and Node heads are private values. No public ticket, snapshot or saved
@@ -51,7 +51,7 @@ are not claimed to be flushed.
 
 This modest drain gain does not establish twofold Motoko throughput or an
 isolated capacity limit. Canonical fresh-interface equality and the retargeted 16-case Takt KEEP/async
-lifecycle gate now pass. Their [independent audit](takt-native-heads-lifecycle-2026-10-19.json)
+lifecycle gate now pass. Their independent audit
 verifies 502 source hashes, all 24 canonical output hashes, the unchanged native
 runner and all 16 assertions. The actual IC run takes 9.167 seconds; build wall
 time is separate. This qualifies the newly compiled representation, without
@@ -60,7 +60,7 @@ claiming implicit adoption of an old prototype's Cell-head layout. The tiny prim
 those changes are not material. Descriptor-cache candidates are excluded.
 
 
-The [independent Chat audit](takt-native-heads-chat-2026-10-19.json) also passes.
+The independent Chat audit also passes.
 It verifies 295 source hashes, 14 unchanged diagnostic harness files, six fresh
 canonical outputs, complete endpoint sums and callback closure. Whole returning-
 entry instructions fall from 1,614,564,245,103 to 1,602,790,089,653 (−0.72925%).

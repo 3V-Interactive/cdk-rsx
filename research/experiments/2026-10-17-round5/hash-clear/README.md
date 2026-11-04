@@ -1,7 +1,7 @@
 # HashMap and HashSet bounded structural clear
 
 Baseline: `a861045`, measured suite `2026-10-17-041451`. The frozen
-[manifest](manifest.json) identifies the two-file [candidate patch](candidate.patch).
+manifest identifies the two-file candidate patch.
 Source review is complete; candidate native execution and IC measurements are
 pending. This directory contains no alternative production implementation.
 
@@ -31,7 +31,7 @@ hashes and decoders; HashSet key references; root aliases and duplicate key/valu
 reference occurrences with mixed pooled/ordinary payloads; opposite-placement
 children; reopen/refill; and whole-message rollback.
 
-The separate [native diagnostic](diagnostic/hash_clear_diagnostic.rs) delegates
+The separate native diagnostic delegates
 the exact u64 codec and hash, counting hash/decode/equality calls and successful
 backing operations outside its logical checks. Measurement runs the same source
 before and after the patch. These counters establish removed work; actual IC

@@ -26,7 +26,7 @@ and changed placement. It is not a constant per-call cost to subtract. Exclusive
 spans total 94,843,446,695 instructions; the unprobed remainder is 27,569,737,579
 (22.5219%). Inclusive rows overlap and must not be added.
 
-The [receipt](receipt.json) includes all 20 nonzero categories, exact callback
+The receipt includes all 20 nonzero categories, exact callback
 and work counts, endpoint means, snapshots, source/build identities and an index
 of archived evidence. `result.json.gz` preserves the raw result and embedded
 harness source. `source.json.gz` preserves the complete diagnostic source.

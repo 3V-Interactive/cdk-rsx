@@ -5,7 +5,7 @@ new profile or an optimization result. The measured case inserts key `100001`
 into 100,000 previously committed, deterministically shuffled even keys. Each
 trial restores that populated snapshot and runs one untimed no-op update first.
 
-The three trials in the [ordinary benchmark receipt](../2026-10-18-four-way-comparison/final-2026-10-18-130710/summary.json)
+The three trials in the ordinary benchmark receipt
 agree exactly:
 
 | Control | Endpoint body instructions | Inner timer instructions | Observed whole-call cycles |

@@ -8,7 +8,7 @@ Each operation runs 16 actual complete calls under normal query/update budgets. 
 
 RPC p50/p95 values are local sequential PocketIC wall milliseconds with memory tracing enabled; they include host/client work and are neither mainnet latency nor production throughput. With 16 samples, p95 is the maximum under the recorded nearest-rank definition. Samples belong to one run per artifact/fixture.
 
-Population and real ordinary mutations occur before measurement: UTF-8 body edits, hidden posts, likes, topic locks, four watches/read positions for each of 32 users, and eight actual replies. Audit reads complete hidden and visible bodies, joins actual Topic/User rows and aggregates categories/authors. Reconciliation scans all posts of selected topics and rewrites durable summaries/counters; rollup scans all authored posts and real watch/read edges, then writes durable summaries. Matching summaries are recomputed and rewritten. See the exact [heavy contract](evidence/heavy-2026-10-21/inputs/spec/HEAVY.md).
+Population and real ordinary mutations occur before measurement: UTF-8 body edits, hidden posts, likes, topic locks, four watches/read positions for each of 32 users, and eight actual replies. Audit reads complete hidden and visible bodies, joins actual Topic/User rows and aggregates categories/authors. Reconciliation scans all posts of selected topics and rewrites durable summaries/counters; rollup scans all authored posts and real watch/read edges, then writes durable summaries. Matching summaries are recomputed and rewritten. See the exact heavy contract.
 
 ## Small
 
@@ -69,7 +69,7 @@ Values below are grown heap / stable capacity in MiB, not live objects or host R
 | Large end heap / stable | 83.75 / 0.00 | 1.25 / 98.06 | 115.81 / 0.00 | 704.00 / 0.00 |
 | Large end total IC accounting | 84.01 | 99.60 | 115.99 | 704.19 |
 
-Stable, RSX and Motoko all preserve base state and derived summaries on same-code upgrade. The runner rechecks existing-summary counts and exact previous-summary checksums after replacement, then repeats audit verification. RSX/Motoko use normal keep-Wasm-memory upgrade with hooks enabled; stable reopens its maps. Heap intentionally resets. The [offline oracle replay](evidence/heavy-2026-10-21/oracle-replay.json) retains expected post-upgrade folds; actual success is asserted by the frozen runner and recorded in each result's `summaryStateVerified` flag, rather than a retained dump of every actor reply.
+Stable, RSX and Motoko all preserve base state and derived summaries on same-code upgrade. The runner rechecks existing-summary counts and exact previous-summary checksums after replacement, then repeats audit verification. RSX/Motoko use normal keep-Wasm-memory upgrade with hooks enabled; stable reopens its maps. Heap intentionally resets. The offline oracle replay retains expected post-upgrade folds; actual success is asserted by the frozen runner and recorded in each result's `summaryStateVerified` flag, rather than a retained dump of every actor reply.
 
 ## Artifact and audit record
 
@@ -82,17 +82,17 @@ Stable, RSX and Motoko all preserve base state and derived summaries on same-cod
 
 Both fixture sizes select the same Wasm per arm. Exact fixture counts and sampled payload/index verification precede setup. Expected responses are computed by an independent full host model outside capture; the runner checks every actual response. Its FNV implementation passes known vectors and a slow BigInt arithmetic crosscheck. Retained offline replay reproduces every window's work and response digest, final sequence and persisted-summary counts. All per-execution sums agree with the phase totals and means, without dropped/truncated/missing execution rows. No-op warmup, management observers, expected-answer construction and validation queries are outside measurement.
 
-- Upstream heap, small: [result](evidence/heavy-2026-10-21/results/heap-heavy-small-02/result.json).
-- Upstream stable, small: [result](evidence/heavy-2026-10-21/results/stable-heavy-small-01/result.json).
-- RSX Nyxus, small: [result](evidence/heavy-2026-10-21/results/rsx-heavy-small-01/result.json).
-- Motoko, small: [result](evidence/heavy-2026-10-21/results/motoko-heavy-small-01/result.json).
-- Upstream heap, large: [result](evidence/heavy-2026-10-21/results/heap-heavy-large-02/result.json).
-- Upstream stable, large: [result](evidence/heavy-2026-10-21/results/stable-heavy-large-01/result.json).
-- RSX Nyxus, large: [result](evidence/heavy-2026-10-21/results/rsx-heavy-large-01/result.json).
-- Motoko, large: [result](evidence/heavy-2026-10-21/results/motoko-heavy-large-01/result.json).
+- Upstream heap, small: result.
+- Upstream stable, small: result.
+- RSX Nyxus, small: result.
+- Motoko, small: result.
+- Upstream heap, large: result.
+- Upstream stable, large: result.
+- RSX Nyxus, large: result.
+- Motoko, large: result.
 
 The initial Small heap calibration was rejected: 16 identical requests yielded one actual Wasm execution and 15 query-cache responses. Final audit windows are distinct: 1,004 posts at Small and 4,096 at Large. The earlier Large heap run passed but is excluded so the selected heap `-02` runs share the final harness with all other arms. Both earlier receipts remain in the compact packet; no cached latency or inferred instruction samples enter these tables.
 
-The [manifest](evidence/heavy-2026-10-21/manifest.json) indexes exact results, compressed per-execution/source/build receipts, frozen contracts and small host oracle/harness sources. All 32 selected compressed and uncompressed raw trace hashes were checked at capture. App source, Wasm, raw traces, targets and worktrees remain ignored. Original absolute paths are provenance. Offline arithmetic/oracle checks survive playground removal; rebuilding or full raw-trace replay requires ignored artifacts. No new benchmark or build was run to publish this report.
+The manifest indexes exact results, compressed per-execution/source/build receipts, frozen contracts and small host oracle/harness sources. All 32 selected compressed and uncompressed raw trace hashes were checked at capture. App source, Wasm, raw traces, targets and worktrees remain ignored. Original absolute paths are provenance. Offline arithmetic/oracle checks survive playground removal; rebuilding or full raw-trace replay requires ignored artifacts. No new benchmark or build was run to publish this report.
 
 Validate/regenerate from repository root with `python3 research/experiments/2026-10-21-forum-comparison/report-heavy.py` (append `--check` to check without writing). See [experiment notes](../../experiments/2026-10-21-forum-comparison/README.md) and [measurement guidance](../../../docs/benchmarks.md).

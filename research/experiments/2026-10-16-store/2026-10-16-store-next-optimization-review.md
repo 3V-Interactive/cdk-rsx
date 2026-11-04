@@ -4,7 +4,7 @@ Status: integrated source review and final native, build-contract and actual-IC
 qualification **pass** for Store format 8 / object ABI 2, including the bounded
 sequence index/chunk affinity policy. No known architecture/correctness blocker
 remains in the reviewed implementation. The final evidence is the
-[accepted-affinity qualification](../../archive/artifacts/2026-10-16-store-sessions-pools/accepted-affinity/qualification.md),
+accepted-affinity qualification,
 independently audited below. Performance acceptance remains a separate conclusion;
 correctness qualification does not imply that every workload became faster.
 
@@ -310,8 +310,8 @@ checks the qualifier's executed evidence against the frozen source and artifacts
 
 All 13 newly built Wasm artifacts passed the application and Store suites on
 PocketIC 16.0.0. The
-[application report](../../archive/artifacts/2026-10-16-store-sessions-pools/accepted-affinity/apps-report.json)
-and [Store report](../../archive/artifacts/2026-10-16-store-sessions-pools/accepted-affinity/ic-report.json)
+application report
+and Store report
 record these relevant boundaries:
 
 | Boundary | Executed evidence |
@@ -331,7 +331,7 @@ and 10 Store artifacts) against their archives and report manifests. Both
 frozen inputs. All 253 qualification inputs and 359 final source inputs match
 their archives and live files; four embedded harness hashes match archived source.
 All 20 hash/size records in
-[execution provenance](../../archive/artifacts/2026-10-16-store-sessions-pools/accepted-affinity/execution-provenance.json)
+execution provenance
 match, including reports, logs, archives, both executed runners, qualification
 source and the PocketIC executable. Inspector/toolchain reports agree with the
 artifacts, and the recorded server executable identifies as PocketIC 16.0.0.

@@ -15,7 +15,7 @@ of the search path and key-comparison share requires the qualification above.
 No production optimization was applied in this investigation.
 
 The frozen evidence is
-[`artifacts/2026-10-16-map-insert-profile-final/`](../../archive/artifacts/2026-10-16-map-insert-profile-final).
+`artifacts/2026-10-16-map-insert-profile-final/`.
 The earlier `map-insert-profile` and `map-insert-profile-v2` directories are
 diagnostic development runs, not the final operation-level attribution.
 
@@ -123,7 +123,7 @@ The largest individual stable exclusive intervals are:
 
 The complete per-phase and per-case data, including allocator, descriptor,
 directory, publication, reference and finalization phases, are in
-[`phase-attribution.csv`](../../archive/artifacts/2026-10-16-map-insert-profile-final/phase-attribution.csv).
+`phase-attribution.csv`.
 The scalar workload has no stored child handles to release; a reference-related
 phase can still perform empty-reference checks. It does not imply a GC or journal
 is doing substantial work here.
@@ -162,7 +162,7 @@ not every Wasm load. A byte-lend range is an upper bound on what its callback
 touches. Growth requests are not reads. Event elapsed intervals may nest and are
 not additive. See the
 [trace interpretation notes](../map-insert-profile/MEMORY-TRACE.md) and
-[`ordered-memory-events.csv`](../../archive/artifacts/2026-10-16-map-insert-profile-final/memory-analysis/ordered-memory-events.csv).
+`ordered-memory-events.csv`.
 The [structural memory trace note](2026-10-16-map-memory-attribution.md) maps the
 neighboring rank-49,999 probe to exact source/header/bitmap offsets and shows a
 matched stable-copy interval changing by 80,000 instructions after a read. Its
@@ -233,10 +233,10 @@ exact trial repetition. All six owned servers and temporary state directories
 were cleaned up with process-identity checks.
 
 Relevant outputs are
-[`measurements.csv`](../../archive/artifacts/2026-10-16-map-insert-profile-final/measurements.csv),
-[`summary.json`](../../archive/artifacts/2026-10-16-map-insert-profile-final/summary.json),
-[`execution.json`](../../archive/artifacts/2026-10-16-map-insert-profile-final/execution.json), and
-[`compiler-input-audit.json`](../../archive/artifacts/2026-10-16-map-insert-profile-final/compiler-input-audit.json).
+`measurements.csv`,
+`summary.json`,
+`execution.json`, and
+`compiler-input-audit.json`.
 Before-build, before-run and after-run source fingerprints match. Actual compiler
 dependency files additionally audit 84 repository-local runtime inputs; two
 included README files match the earlier snapshot taken before the first build.

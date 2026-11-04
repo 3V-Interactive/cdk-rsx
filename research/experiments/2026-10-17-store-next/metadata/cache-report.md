@@ -8,9 +8,9 @@ the existing cache and identity checks. No persisted field, format, allocation,
 lifetime rule, compatibility adapter or runtime check was added.
 
 Baseline SDK: `28a1d8dcd7bceddf49a771ad3f322eb59994a35c`, format 10. The exact
-[baseline](evidence/source-baseline.json) and [selected source](evidence/source-cache.json)
+baseline and selected source
 inventories include SDK Rust source files, manifests, lockfile and compiler
-configuration. The [patch](evidence/cache.patch) includes the regression test.
+configuration. The patch includes the regression test.
 Shared kernel documentation is owned by the parent integration lane.
 
 ## Matched IC results
@@ -27,8 +27,8 @@ This is metered IC instruction evidence from PocketIC, not mainnet latency.
 | Cache fix | 2,753,462 | `b7e7a61d8a9e8702fd0ecb4e1b6d0aea00ac997e2cb4c9484f7a4ab40dbf42f1` |
 
 Artifact manifests and build receipts are under
-[artifacts-baseline-actor](evidence/artifacts-baseline-actor/metadata.SHA256SUMS)
-and [artifacts-cache-actor](evidence/artifacts-cache-actor/metadata.SHA256SUMS).
+artifacts-baseline-actor
+and artifacts-cache-actor.
 The local Wasm files are ignored build products; their hashes and build receipts
 are versioned. Both artifacts use the same checked-in canister source.
 
@@ -73,14 +73,14 @@ retained/stable backing and IC Wasm/stable capacities. This screen is raw Store
 kernel qualification through typed SDK endpoints; it is not a claim about every
 application service or collection family. The parent owns broader qualification.
 
-Original receipts: [baseline metadata](evidence/ic-baseline-metadata/results.json.gz),
-[baseline Maps](evidence/ic-baseline-maps/results.json.gz), and
-[cache candidate](evidence/ic-cache-actor/results.json.gz). Full per-call comparisons
-are in [operations.csv](evidence/comparison-cache/operations.csv), with
-[metadata phases](evidence/comparison-cache/metadata.json),
-[constructors](evidence/comparison-cache/constructors.json),
-[memory differences](evidence/comparison-cache/memory-deltas.json) and
-[summary](evidence/comparison-cache/summary.json).
+Original receipts: baseline metadata,
+baseline Maps, and
+cache candidate. Full per-call comparisons
+are in operations.csv, with
+metadata phases,
+constructors,
+memory differences and
+summary.
 
 ## Native behavior and exact bytes
 
@@ -92,7 +92,7 @@ non-boundary controls retain one write and zero rereads.
 
 Four deterministic complete images, each 1,327,616 bytes, are **byte for byte
 identical** before and after the change. Reopening them preserves every original
-resource's identity, kind and liveness. [Image hashes](evidence/descriptor-images.json)
+resource's identity, kind and liveness. Image hashes
 record the comparison; binary images are ignored local outputs.
 
 The native Map behavior probe exercises 40 profile/value/placement combinations
@@ -107,10 +107,10 @@ preserves ten live scope admissions, admits the new resource, and creates no
 unused cache entries. It reopens the memory and verifies every existing identity.
 The focused test passes; the same compiled Store unit-test binary also passes
 all **61 unit tests**. Native evidence:
-[baseline probe](evidence/native-baseline.txt),
-[selected probe](evidence/native-cache.txt),
-[focused regression](evidence/sdk-cache-regression.txt),
-[complete Store unit suite](evidence/sdk-cache-unit-suite.txt).
+baseline probe,
+selected probe,
+focused regression,
+complete Store unit suite.
 
 ## Reproduction and limits
 

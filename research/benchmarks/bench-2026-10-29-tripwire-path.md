@@ -6,7 +6,7 @@ The full-copy compute profile prepares every body byte, then returns length and 
 
 ## Full-copy compute
 
-Eight recorded updates per size/codec. Totals include normal entry, argument handling, allocation, copying, selected work, reply, cleanup and recorded page charges. Means below are rounded to the nearest instruction; exact totals, rational means and min/max are in [comparison.json](../experiments/2026-10-29-tripwire-path/comparison.json). Negative Δ means fewer instructions than Wire. All eight calls, including the first, remain included.
+Eight recorded updates per size/codec. Totals include normal entry, argument handling, allocation, copying, selected work, reply, cleanup and recorded page charges. Means below are rounded to the nearest instruction; exact totals, rational means and min/max are in comparison.json. Negative Δ means fewer instructions than Wire. All eight calls, including the first, remain included.
 
 | Body bytes | Wire | Zeroed Tripwire | Δ vs Wire | Fast Tripwire | Δ vs Wire |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -108,4 +108,4 @@ The measured server is PocketIC 16.1.0, SHA-256 `6a9a75ad9b4551d2b0f4a0d954ffb8b
 
 The baseline's 19 actual host pins are preserved from its verified snapshot, including its original zeroing descriptions. The fast cohort has its own 19-pin closure. Storage's 17-pin actual host closure includes the null-prototype record fix and expanded source pins made after canonical guest archives froze, before its first run. Guest images did not change. Both the older archived host sources and actual run sources are retained without rewriting metadata.
 
-[Reproduction, native-check scope and preserved evidence](../experiments/2026-10-29-tripwire-path/README.md), [exact machine comparison](../experiments/2026-10-29-tripwire-path/comparison.json), [compute runtime audit](../experiments/2026-10-29-tripwire-path/review/runtime-review.md), [storage runtime audit](../experiments/2026-10-29-tripwire-path/review/storage-runtime-review.md), [API/ownership review](../experiments/2026-10-29-tripwire-path/review/code-review.md), and [IC memory-boundary review](../experiments/2026-10-29-tripwire-path/review/ic-review.md).
+[Reproduction, native-check scope and preserved evidence](../experiments/2026-10-29-tripwire-path/README.md), exact machine comparison, [compute runtime audit](../experiments/2026-10-29-tripwire-path/review/runtime-review.md), [storage runtime audit](../experiments/2026-10-29-tripwire-path/review/storage-runtime-review.md), [API/ownership review](../experiments/2026-10-29-tripwire-path/review/code-review.md), and [IC memory-boundary review](../experiments/2026-10-29-tripwire-path/review/ic-review.md).

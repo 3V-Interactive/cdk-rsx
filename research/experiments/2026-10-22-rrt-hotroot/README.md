@@ -76,8 +76,8 @@ contract changes. No old representation, migration or fallback path is added.
 
 Implementation `7eb5b887` and fixture correction `0802503b` remain on the
 isolated Minima branch; the bounded HotRoot refinement is `409ce120`. Their
-[storage patch](evidence/rejected-minima-storage.patch) and
-[refinement patch](evidence/rejected-minima-hotroot-refinement.patch) preserve
+storage patch and
+refinement patch preserve
 the rejected idea without integrating it. The initial standalone fixture used
 generic element serialization for a large byte vector and hit the normal Wire
 element limit. Its correction uses the explicit byte serializer; failed and
@@ -151,7 +151,7 @@ match scheduler alone. This complete measured gain occurs in `start`; all
 other complete function totals match scheduler. Full start instructions change
 14,643,923,486 to 13,216,723,486, with fees 14,309,120,000 to 12,881,920,000.
 Global timer, timer executor, receive and reply callback totals are retained
-in [results.json](results.json). Callback categories are combined there because
+in results.json. Callback categories are combined there because
 table indices are artifact-local identities.
 
 All 44,272 trace rows per artifact pass. Exact work in all four complete runs is 18,000
@@ -183,7 +183,7 @@ effect. The sample and full Heavy arrival patterns differ, so their mean
 ingress costs are reported separately. Ingress remains append-only and small;
 no processing is moved into admission.
 
-The [first 64 actual Heavy ingress calls](evidence/initial-ingress-prefix.json)
+The first 64 actual Heavy ingress calls
 on canister zero form a separate startup sample. Original mean instructions
 are 670,421.5 with 652,500 heap fees; scheduler gives 670,204.375 with the same
 fees. Both independently measured combined artifacts give 596,454.375 with
@@ -203,10 +203,10 @@ performance number. Its saved start marker does not establish zero arrivals.
 The old control manifest includes one Candid-probe README later edited outside
 compiled code. All 12,269 original records were checked; only that locator was
 rehosted to an owned copy of its original 1,588 bytes from the immutable source
-capsule. The [rehost receipt](evidence/baseline-rehost.json) preserves exact
+capsule. The rehost receipt preserves exact
 hashes. No original manifest, capsule, output or executable was modified.
 
-The [portable packet](evidence/README.md) contains original canonical manifests,
+The portable packet contains original canonical manifests,
 complete execution ledgers and audits, selected/rejected source patches,
 native/lifecycle/fresh-ingress receipts and independent review evidence. Its
 standalone verifier reconciles every execution, phase and function total.

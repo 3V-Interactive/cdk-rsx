@@ -35,7 +35,7 @@ copying and allocation costs, not pure CPU. Grown Wasm capacity falls 11,403,264
 bytes. These are single matched runs; different message packing and batch counts
 prevent treating the whole-entry delta as an isolated helper's cost.
 
-The [independent audit](completion-audit.json) validates 43,531 raw rows, 24,176
+The independent audit validates 43,531 raw rows, 24,176
 finished replicated entries, all source/build/run receipts and trace hashes,
 per-file/fleet primary and complete totals, ranges, dirty subsets, each
 `80000*(access64+dirty64)` charge and tail subtraction. The ordinary tail adds
@@ -56,7 +56,7 @@ still retired, as before. The final node and progress are published once. Reply
 mappers follow the existing non-reentrant interpreter callback contract; the
 new trait documentation makes that constraint explicit.
 
-The [actual-IC report](completion-lifecycle/actual-ic.json) passes five cases on
+The actual-IC report passes five cases on
 Wasm `af7c6e6554e332d037dc7d6ae3b5ee0c289b1ffe31d5244cee875d2180b29e9c`:
 
 1. A stale attempt leaves the completed mailbox and exact Calling visit untouched.
@@ -69,7 +69,7 @@ Wasm `af7c6e6554e332d037dc7d6ae3b5ee0c289b1ffe31d5244cee875d2180b29e9c`:
 5. Same-artifact KEEP preserves that unresolved identity; its original delayed
    inbox reply later succeeds and settles exactly once.
 
-The [independent fixture receipt](completion-lifecycle/review-receipt.json) checks
+The independent fixture receipt checks
 the report/script/build/Wasm/Wire identities and all 898 original source inputs.
 Only the host script differs from the original fixture build: it corrects a
 millisecond time advance and waits through the saved inbox retry backoff. Both

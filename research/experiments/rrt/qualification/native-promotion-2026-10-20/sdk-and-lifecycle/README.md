@@ -76,7 +76,7 @@ are separate from the complete workload and all other examples.
 
 ## Packet layout and replay
 
-[index.json](index.json) maps all eight artifacts to original manifest bytes,
+index.json maps all eight artifacts to original manifest bytes,
 metadata and two deduplicated source archives. Those archives are exact copies:
 one shared by SDK3, one shared by all five runtime variants. Base64 source records
 match every manifest pin. The original external artifact locations and all binary

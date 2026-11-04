@@ -186,16 +186,16 @@ SDK bytes are unchanged from source commit `2de2dea`. Its shared-input inventory
 is `51241a0db5d58e43f9e7e6685b9dffe530ab376c99e07c872322784664213696`;
 baseline is `19e0ccf8c9ed4ce1bb236b285556dd48193242bfeccc384121a7c94483279c34`.
 Primary audit details and exact peer input hashes are preserved in
-[ic-primary-independent-review.json](evidence/ic-primary-independent-review.json).
+ic-primary-independent-review.json.
 The IC lane owns the raw comparison/results, build reports and artifacts.
 
 Root integrated the candidate as `57075f6` with the comment clarified to
 “Group-local free fragments”, avoiding confusion with `Storage::Retained`.
 The measured candidate SDK remained untouched.
 The exact original candidate is independently reconstructible from baseline
-`1eadee2` using [allocator-source.patch](evidence/allocator-source.patch).
+`1eadee2` using allocator-source.patch.
 A temporary-index application matches the candidate's entire `ver1` tree;
-[allocator-source-reconstruction.json](evidence/allocator-source-reconstruction.json)
+allocator-source-reconstruction.json
 records that proof. This preserves the measured comment/test bytes even after
 experiment worktree cleanup.
 
@@ -229,10 +229,10 @@ The independent follow-up audit recounts all 18 raw rows, checks exact state,
 13 stats and repetitions, recomputes the published deltas, verifies all actual
 artifact hashes and the ordinary-control SDK inventories, and matches the
 client/server/runner/configuration controls. Its input hashes and findings are
-in [ic-followup-independent-review.json](evidence/ic-followup-independent-review.json).
+in ic-followup-independent-review.json.
 Raw follow-ups are owned by the IC lane:
-[ordinary caller comparison](../ic/comparison-allocator-controls.json) and
-[zero-budget comparison](../ic/comparison-allocator-zero.json).
+ordinary caller comparison and
+zero-budget comparison.
 The primary 66 plus these 18 yield **84 scopes: 78 lower, six higher, zero equal**.
 The strict audit script also checks actual Wasm bytes; rebuild the pinned
 artifacts into the IC lane's `artifacts/<mode>/` folders before rerunning it
@@ -282,13 +282,13 @@ native target `x86_64-unknown-linux-gnu`; Cargo nightly `3960fa69b`.
 Baseline probing substitutes only the `trim_allocation_group` method/comment span
 from `1eadee2` into the candidate source; all probe tests are identical. The exact
 probe source reconstruction and hashes are in
-[source-inputs.json](evidence/source-inputs.json).
+source-inputs.json.
 
 Preserved receipts:
-[baseline group tests](evidence/baseline-group-tests.log),
-[candidate storage unit tests](evidence/candidate-storage-unit.log),
-[candidate focused tests](evidence/candidate-focused-tests.log), and
-[strict native comparison](evidence/native-comparison.json), reproduced by
+baseline group tests,
+candidate storage unit tests,
+candidate focused tests, and
+strict native comparison, reproduced by
 [analyze.py](analyze.py). The earlier candidate-only group and placement logs are
 duplicates of these final receipts and are deliberately omitted, as are native
 target/dependency caches and worktree setup files.

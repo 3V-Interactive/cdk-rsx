@@ -48,7 +48,7 @@ Original repeated `Record::deserialize` bodies occupy 17,268 bytes each.
 Generated type-description construction accounts for another 1,093,593 bytes,
 while surviving serialization wrappers account for only 4,272 bytes.
 Names are diagnostic attribution, not exclusive causality after inlining.
-[Baseline](baseline.json) and [function analysis](candidates/attribution.md)
+Baseline and [function analysis](candidates/attribution.md)
 preserve the evidence. A 192-schema build was stopped at the user's request;
 there is no installation result for it.
 
@@ -92,9 +92,9 @@ respectively. Warm encode uses 94.68%, 37.43% and 49.68% fewer. Every paired fir
 update also improves both intervals. Endpoint 001's warmed decode is exactly
 80,000 instructions above the other two; this spread is recorded without
 assigning a cause that has not been traced.
-[Raw updates](evidence/optimized-instructions.json),
-[matched baseline](evidence/query-baseline-instructions.json) and
-[comparison](evidence/optimized-comparison.json) retain every observation.
+Raw updates,
+matched baseline and
+comparison retain every observation.
 
 Actual queries use unique deterministic callers to bypass cached query results.
 For each method/payload pair, three queries start from fresh installation state,
@@ -113,9 +113,9 @@ following a matching committed update reduce the sum of codec intervals by
 70.10–74.67%, 31.01–31.92% and 53.89–54.80%, respectively. Every individual
 query decode and encode interval improves. These sums are not complete query
 costs. Compare queries with queries; their counter values need not equal updates.
-[Raw queries](evidence/optimized-query-instructions.json),
-[matched query baseline](evidence/query-baseline-query-instructions.json) and
-[validated comparison](evidence/optimized-query-comparison.json) preserve the
+Raw queries,
+matched query baseline and
+validated comparison preserve the
 caller schedule, phase checks and ranges. [Query methodology](query-measurement.md)
 and [counter methodology](measurements.md) describe the exact protocol.
 

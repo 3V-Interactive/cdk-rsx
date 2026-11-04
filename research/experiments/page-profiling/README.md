@@ -40,12 +40,12 @@ Wasm work remain outside this page-transition model.
 | Master observed during review | `ee8086a9`, committed 2026-10-19: same selection/granularity. The initial sibling checkout `/srv/shared/ic` was at historical `60344996`; its older disabled feature default is not the current configuration. The later recheck uses exact Git objects, independently of the checkout's changing HEAD or working tree. |
 
 Full commits, source URLs/hashes and the observed deployment list are in
-[source-pins.json](source-pins.json) and
-[deployed-versions.json](deployed-versions.json). Published release source identity
+source-pins.json and
+deployed-versions.json. Published release source identity
 and downloaded executable hash are recorded separately; this is not a claim of
 a locally reproduced release build. The official compressed asset digest,
 unpacked digest and version output are in
-[latest-pocketic-binary.json](latest-pocketic-binary.json).
+latest-pocketic-binary.json.
 
 **Production and PocketIC take the same metering path.** Production
 [setup_ic_stack](https://github.com/dfinity/ic/blob/4a0dbb9251df6da0b65ab7a4d35e9a9871f58510/rs/replica/src/setup_ic_stack.rs#L196)
@@ -97,14 +97,14 @@ are installed after ordinary instruction-meter injection and explicitly charge
 their API overhead plus copy length. Counting the bytemap as another application
 heap touch would invent a charge.
 
-The independent [calibration review](calibration-review.json) pins the unchanged
+The independent calibration review pins the unchanged
 Wasm, original sources, both binaries and raw results. It verifies cross-entry
 reset for two updates. It does not claim callback, DTS, query or high-address
 calibration from these 11 cases; those require source reasoning or the separate
 instrumenter fixtures.
 
 Logical coverage is not an exact fee oracle even for heap copies. A separate
-[four-entry probe](calibration-followup/copy-results.json) measured a cold
+four-entry probe measured a cold
 `memory.copy(a, a, 4096)` at 84,415 instructions versus 4,415 on immediate repeat:
 an 80,000 surcharge. Copying to `a + 1` instead added 160,000. Both ranges have
 logical read/write semantics, but the identical-address case avoided the real
@@ -189,7 +189,7 @@ excluded from logical application counts but incur real instructions/tracking
 costs; HRRT BSS/layout movement must be reported. The
 [actual PocketIC calibration](calibration-followup/README.md) validates first-owner
 arithmetic, representative boundaries, host effects, callbacks and rollback.
-The [promoted artifact tool](tool-qualification.json) produces the identical
+The promoted artifact tool produces the identical
 qualified Wasm; it is part of `cdk-rsx-wasm`, with no second instrumenter runtime.
 Use [the current build commands](../../archive/docs/ver1/docs/page-profile.md) for new runs;
 the calibration packet retains its original producer commands and pins.

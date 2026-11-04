@@ -12,10 +12,10 @@ The integration and actual-main builds produced different Wasm bytes. Each
 image received its own complete run and audit; main's measured costs, page
 counts, cycles, latency, executions, calls and capacity exactly match the
 integration run. The [experiment record](../../experiments/2026-10-24-showtime-qualification/README.md)
-and [portable receipt index](../../experiments/2026-10-24-showtime-qualification/evidence/index.json)
+and portable receipt index
 bind exact source/artifact identities and original receipt paths. The
-[final qualification](../../experiments/2026-10-24-showtime-qualification/evidence/qualification-final.json)
-and [actual-main comparison](../../experiments/2026-10-24-showtime-qualification/evidence/main-heavy16-comparison.json)
+final qualification
+and actual-main comparison
 are preserved unchanged.
 
 | Image | Source revision | Prepared Wasm SHA256 | Actual Heavy16 status |

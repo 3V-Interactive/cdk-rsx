@@ -41,23 +41,23 @@ scenario; their raw proofs are retained as four `*-observer-smoke.json.gz` files
 
 ## Evidence and lineage
 
-- [All 144 comparisons](comparison/comparison.json), including absolute counts,
+- All 144 comparisons, including absolute counts,
   cycle means and population/memory receipts; [distributed tables](comparison/comparison.md).
-- [Raw counters and state oracles](results.json.gz), [report audit](audit.json),
-  [summary](summary.json) and [cleanup](cleanup.json).
-- [Baseline reuse proof](baseline-reuse.json): the previous selected
-  [codec32 packet](../../2026-10-18-candid-allocation/bench/codec32) has exactly
+- Raw counters and state oracles, report audit,
+  summary and cleanup.
+- Baseline reuse proof: the previous selected
+  codec32 packet has exactly
   the SDK/compiler/fixture/observer inputs of commit
   `73c0d8146f997ae00ef01c635d8c487258081634`. The only two fingerprint differences
   were uncompiled notes; their names and hashes are explicitly recorded.
-- [Compiled-input patch](candidate-build-inputs.patch) and
-  [source reconstruction proof](source-reconstruction.json): all ten changed
+- Compiled-input patch and
+  source reconstruction proof: all ten changed
   fingerprinted inputs are covered by the patch against that base. The full
   327-input before/build/run inventories match exactly. Only research/result
   documents changed after the run.
-- [Artifact hashes](artifacts.json), [controls](controls.json), observer receipts
-  under `inputs/`, [compiler](toolchain.txt), [server hash](pocketic.sha256) and
-  [runner hash](runner.sha256). Generated Wasm binaries remain at the ignored
+- Artifact hashes, controls, observer receipts
+  under `inputs/`, compiler, server hash and
+  runner hash. Generated Wasm binaries remain at the ignored
   original archive paths and are not duplicated in this compact packet.
 
 The higher main-memory figure is a logical capacity reservation. At N=100,000,

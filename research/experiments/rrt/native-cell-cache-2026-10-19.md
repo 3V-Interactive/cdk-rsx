@@ -15,7 +15,7 @@ Its writes refresh any overlapping cached payload copy. The
 this full-head work as a simpler hypothesis to test before adding nested field
 projections.
 
-The [small patch](experiments/native-cell-direct-screen/direct-block.patch)
+The small patch
 changes only `Cell::slot`. It reads typed metadata, checks kind/schema and retained
 storage, resolves the current root and calls the existing `with_retained_block`.
 The callback checks the complete native extent before reading the initialized
@@ -107,11 +107,11 @@ sequence/Map reads and never invokes Native Cells; its counted API is unchanged.
 No layout, complete native contract, reference accounting, finalization or
 application behavior is changed. Nested projections and batching remain deferred.
 
-The [build receipt](qualification/native-cell-direct-2026-10-19/build-receipt.json)
+The build receipt
 pins source, patch, compiler, exclusive target and both exact binaries. The
-[run receipt](qualification/native-cell-direct-2026-10-19/run-receipt.json),
-[raw trials](qualification/native-cell-direct-2026-10-19/raw.csv),
-[summary](qualification/native-cell-direct-2026-10-19/summary.json), source-hash
+run receipt,
+raw trials,
+summary, source-hash
 snapshots, build logs, symbols and getter assembly preserve the rejection.
 
 ## Same-admission native result
@@ -164,10 +164,10 @@ IC's first-region charge, and none of these host ratios projects IC instructions
 or whole-call cycles. Full Data/Error capacity, aliases, immutable values and RRT
 ordering/timeout/delivery semantics remain required for selection.
 
-The [value-root receipt](qualification/native-cell-value-root-2026-10-19/receipt.json)
+The value-root receipt
 preserves exact frozen source and all three binary hashes, the provenance
 difference between measured/frozen artifacts, the 336-process
-[matrix](qualification/native-cell-value-root-2026-10-19/raw.csv), the 24-process
-[frozen checks](qualification/native-cell-value-root-2026-10-19/frozen-checks.json),
+matrix, the 24-process
+frozen checks,
 and focused test/compile logs. Both targets and artifacts belong to this exclusive
 checkout. No application or IC build was run in this worktree.

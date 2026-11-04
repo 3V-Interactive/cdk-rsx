@@ -52,7 +52,7 @@ those code/static boundaries stay fixed. Allocation state affecting subsequent
 region touches is consequently the strongest hypothesis, not a proved address
 trace. Equal memory capacity does not imply equal accessed/dirty regions.
 
-The [diagnostics](../diagnostics/) preserve that comparison, its small script,
+The diagnostics preserve that comparison, its small script,
 independent raw-pair review and exact pinned tracking-source bytes/provenance.
 No whole-benchmark profiler, diagnostic endpoint, arbitrary padding or workload
 change was introduced. The fixed-capacity sweep stops here.
@@ -75,8 +75,8 @@ avoid a provisional Wasm build followed by another native qualification compile.
 Provisional screening remains useful when resources or native cost favor it.
 No new builder API or heavy build was added for this observation.
 
-[Receipt](receipt.json) records every comparison and artifact/source hash.
-[`packet.tar.gz`](packet.tar.gz) preserves both raw runs, guards, stage/Cargo
+Receipt records every comparison and artifact/source hash.
+`packet.tar.gz` preserves both raw runs, guards, stage/Cargo
 provenance, focused test logs, scripts and the exact two tiny source patches.
 The two heap binaries used by the WAT comparison are included as unique diagnostic
 inputs. Other prepared artifacts remain in the ignored frozen run directories.

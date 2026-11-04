@@ -6,7 +6,7 @@ The direct exact comparison passed **107 primary rows, 1,667 logical samples, 2,
 
 Initial fixture: **100 users, 16 categories, 200 topics, 2,000 posts and 6,000 likes**, plus graph/community fixtures. Population is separate from the measured API rows. Small establishes no Large gain.
 
-Baseline Wasm `f0c3ba4f03c65065179cb4e5323d78d16e899c9380ee9680eb67fcd5030d5824`; candidate `34f8b3442b290d8dc217484f470f45efaac9ec85872a2421064755aadc5451f3`; PocketIC `6a9a75ad9b4551d2b0f4a0d954ffb8bd5bbd0ebc44ac00290679b06ad0b2f8e6`. The [full three-arm comparison](comparison.csv) includes all 107 operation names, exact totals/means, fees, deltas and ties. [Input hashes and scope](inputs.json) bind the run results, both direct comparisons, manifests, native log and separate diagnostics. Raw fixture replies, traces and SDK archives remain local.
+Baseline Wasm `f0c3ba4f03c65065179cb4e5323d78d16e899c9380ee9680eb67fcd5030d5824`; candidate `34f8b3442b290d8dc217484f470f45efaac9ec85872a2421064755aadc5451f3`; PocketIC `6a9a75ad9b4551d2b0f4a0d954ffb8bd5bbd0ebc44ac00290679b06ad0b2f8e6`. The full three-arm comparison includes all 107 operation names, exact totals/means, fees, deltas and ties. Input hashes and scope bind the run results, both direct comparisons, manifests, native log and separate diagnostics. Raw fixture replies, traces and SDK archives remain local.
 
 The principal gains versus baseline are **one-tag −37.72%, AND −18.84% and related topics −26.03%**. The table includes these three and **every costlier primary row**. Means are rounded here; deltas use exact totals. Whole-call instructions include all fees, so heap fees must not be added again. Separate ordinary stable fees are unavailable, not zero.
 

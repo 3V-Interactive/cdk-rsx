@@ -13,7 +13,7 @@ change, build, new timing, IC run or allocator trace. Source is qualified
 `d117e8519c62a00faffe3370cae05663273db7d8`, identical to selected main `8b239b71`
 in production code. Eleven of twelve pinned source files are byte-identical;
 `storage.rs` differs only in native test coverage. Exact hashes are in
-[`takt-node-pool-aggregation-2026-10-19.json`](takt-node-pool-aggregation-2026-10-19.json).
+`takt-node-pool-aggregation-2026-10-19.json`.
 It includes result pooling and cache306, without the unselected fence, discard,
 TinyVec, projection, compact-slot or e210 changes. The
 [qualified result-pool packet](qualification/takt-join-results-full-ic-2026-10-19/README.md)

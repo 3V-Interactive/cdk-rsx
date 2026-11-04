@@ -36,7 +36,7 @@ cohorts. The reused execution verifier checks raw worker hashes, exact sample
 union, plan/launcher and before/after guards, timestamps, successful process
 cleanup, artifact identities and every compiler-emitted dependency closure.
 The 26 provisional Wasms and their DID/inspect/memory sidecars were independently
-secured before any final rebuild; the [archive receipt](evidence/canonical-003642/artifact-archive.json)
+secured before any final rebuild; the archive receipt
 records all 105 unchanged files. Later partial or failed rebuild outputs are not
 substituted into these measurements.
 
@@ -47,7 +47,7 @@ altered inputs.
 
 ## Results
 
-[The complete receipt](evidence/canonical-003642/comparison/summary.json) contains
+The complete receipt contains
 2,940 old cases, 8,820 samples and 10,634 distinct per-case message steps. Every
 instruction, complete step and memory record repeats exactly across all three
 restored samples on both sides.
@@ -70,9 +70,9 @@ nonzero residuals, not a claim of zero regression or a precise codegen cause.
 
 The substantial decreases are ordered copies/Set combinations: for example,
 100k stable Set union improves 71.21%, and Set copied improves 70.52%.
-[All aggregate rows](evidence/canonical-003642/comparison/instructions.csv),
-[all aggregate increases](evidence/canonical-003642/comparison/increases.csv) and
-[all increased message steps](evidence/canonical-003642/comparison/step-increases.csv)
+All aggregate rows,
+all aggregate increases and
+all increased message steps
 are retained. No meaningful ordinary-operation regression was found within this
 matched old workload, subject to the explicit residuals above.
 
@@ -94,10 +94,10 @@ PYTHONDONTWRITEBYTECODE=1 python3 compare_canonical_old_catalog.py --root /srv/s
 ```
 
 The completed raw workers are now preserved as deterministic tracked gzip
-[shards](evidence/canonical-003642/shard-archive.json). The updated reader can
+shards. The updated reader can
 fall back to those exact decoded bytes when an original JSON file is absent;
 `--archived-shards-only` verifies replay without removing any original. The
-[preservation notes](evidence/canonical-003642/README.md) distinguish tracked
+preservation notes distinguish tracked
 worker data from ignored source/binary prerequisites. The original comparison
 and historical reader bytes remain unchanged; archive replay has a separate
 receipt and does not change the canonical failure.

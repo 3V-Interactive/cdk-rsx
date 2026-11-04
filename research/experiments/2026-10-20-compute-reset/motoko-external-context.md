@@ -5,7 +5,7 @@ The latest completed matching Motoko Heavy16 found in the read-only campaigns is
 measured at 2026-10-20 10:06:53 UTC. It uses **118,380,625,057 instructions** and
 49 rounds. Current qualified RRT `1c6cb9d1` uses **115,088,475,392**, or **2.781%
 less**, also in 49 rounds. Keep frozen `4b161464` as the separately labeled
-controlled reference. The [audit receipt](motoko-external-context.json) retains
+controlled reference. The audit receipt retains
 the earlier observations and adds exact latest paths, hashes and qualification.
 No neighboring files, processes, builds or runs were changed.
 

@@ -208,7 +208,7 @@ disposition. Rust also uses shared immutable payloads, as Motoko does. Their act
 qualified artifacts remain separate from the copied abstract models.
 
 Evidence: [model scope](../../../rrt/crates/cdk-rsx-reactor/spec/README.md),
-[recorded model run](../rrt/qualification/reactor-models/summary.json),
+recorded model run,
 [typed work drivers](../../../rrt/crates/cdk-rsx-reactor/src/scheduler.rs#L74),
 [driver slots](../../../rrt/crates/cdk-rsx-reactor/src/scheduler.rs#L127),
 [physical disposition](../../../rrt/crates/cdk-rsx-reactor/src/ic.rs#L17).

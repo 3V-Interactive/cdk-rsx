@@ -23,7 +23,7 @@ payload lift/allocation-count tests, two durable Reactor address tests, and one
 migration admission test. A new dynamic-ID case runs 70 two-branch rounds with
 only three active nodes, reaches node ID140, removes each completed child,
 preserves terminal bytes and drains bounded cleanup to the original resources.
-The [receipt/log](evidence/takt-adoption/) identifies this exact source.
+The receipt/log identifies this exact source.
 
 This remains an unselected native prototype. The [real native screen](../native-head-engine/results.md) improves timed work
 but reveals retained empty-pool backing overhead. Actual IC lifecycle and

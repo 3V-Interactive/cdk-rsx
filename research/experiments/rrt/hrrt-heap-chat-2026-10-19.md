@@ -91,7 +91,7 @@ canister. Compilation limits and allocated lengths are distinct from that limit.
 
 ## Evidence
 
-The [compact packet](qualification/hrrt-heap-chat-ic-2026-10-19/receipt.json)
+The compact packet
 preserves new raw ordinary/observer measurements, exact comparisons, launches,
 build manifests, interface and observer receipts, API checks and the independent
 review. Existing controls remain referenced by hash. Instructions use the same

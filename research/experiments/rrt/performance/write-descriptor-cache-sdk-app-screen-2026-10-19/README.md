@@ -44,9 +44,9 @@ These elapsed times are not a sequential/parallel comparison. The PocketIC
 runner takes 19.617 s and the report audit 0.108 s. PIC is the same pinned
 16.0.0 binary. Targets were released after compilation.
 
-[Comparison and receipt](receipt.json) include the per-case deltas, source and
+Comparison and receipt include the per-case deltas, source and
 artifact hashes, environment, commands and measured stage times.
-[`packet.tar.gz`](packet.tar.gz) keeps raw compressed results, source guards,
+`packet.tar.gz` keeps raw compressed results, source guards,
 Cargo/stage provenance, observer receipts, canonical metadata, runner scripts,
 comparison script and logs. Prepared binaries remain in the ignored frozen run
 directory named by the receipt. No extra baseline build, full SDK suite or heavy

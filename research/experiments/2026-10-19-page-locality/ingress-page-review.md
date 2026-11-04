@@ -1,7 +1,7 @@
 # Ingress pages before PageLog
 
 This reads the completed 1.5B-budget trace of ordinary Wasm `e7ce6534…`; it adds
-no runtime experiment. [Exact counts and all sixteen raw hashes](ingress-pages-e7ce-1500m.json)
+no runtime experiment. Exact counts and all sixteen raw hashes
 cover all 18,000 successful `start` entries. Addresses below are offsets from
 the Wasm memory base. Pages are aligned 65,536-byte tracking regions.
 

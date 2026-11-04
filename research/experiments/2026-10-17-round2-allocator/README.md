@@ -2,7 +2,7 @@
 
 Status: **rejected after the standalone screen** against
 `d8635bfe951e98561d0b25703155a030d6e7054d` / `005041`.
-The [measured report](../../archive/artifacts/2026-10-17-round2/allocator-stripes/report.md)
+The measured report
 records a faster single NodeStore removal but slower batched deletion and
 insertion, together with more committed capacity at large sizes. Production
 keeps format 9; no stripe layout or compatibility reader is selected.

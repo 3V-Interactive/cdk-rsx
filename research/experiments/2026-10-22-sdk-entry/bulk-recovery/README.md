@@ -7,8 +7,8 @@ identifies the build checkout; source manifests identify the compiled product.
 
 The [benchmark overview](../../../benchmarks/sdk-runtime-2026-10-22.md) and
 [26-family tables](../../../benchmarks/minima/sdk-costs-2026-10-22.md) present the
-measured costs. [Qualification](qualification-final.json) preserves the raw gate
-outcomes; [parent selection](selection.json) records accepted tradeoffs separately.
+measured costs. Qualification preserves the raw gate
+outcomes; parent selection records accepted tradeoffs separately.
 
 Two changes are combined: optional numeric intent for new small Nyxus allocations,
 and executable-replacement recovery of leftover Runtime page ownership. Ordinary
@@ -36,13 +36,13 @@ Independent Hylix, callback and timer probes keep their original rejection
 oracles. The exact source-only review and native checks are retained with the
 qualification receipts.
 
-[packet.json](packet.json) verifies the closed 233-file
-[qualification archive](evidence/c5-qualification-2026-10-22.tar.xz), including
+packet.json verifies the closed 233-file
+qualification archive, including
 original compact results and complete derived execution/header ledgers. Raw
 trace dictionaries and canonical binary/debug/source capsules are excluded and
 remain pinned by their original receipts. The derived ledgers are not complete
 raw-trace reconstruction. The earlier c865 control packet remains an external
-published dependency. [Post-capture prose corrections](post-capture-prose.json)
+published dependency. Post-capture prose corrections
 identify the two noncompiled documentation/log-message changes after source
 release; measured files and their hashes were preserved.
 Verify either packet without extracting files using

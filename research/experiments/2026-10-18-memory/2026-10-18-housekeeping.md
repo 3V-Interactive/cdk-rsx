@@ -41,13 +41,13 @@ Map's helper; that existing feature gap remains separate from these fixes.
 
 ## Qualification
 
-- The final [standard check](../2026-10-18-housekeeping/final-check/receipt.json)
+- The final standard check
   passes: 1,510 Rust test executions in 275 groups, zero failures and three
   ignored examples, plus formatting, codec/authoring contracts, builder tests,
   SDK architecture and both-target compile-time probes. That total includes
   repeated tests under different feature configurations. The first failed
   no-default-feature check and the subsequent repair remain recorded.
-- [Native workspace receipt](../2026-10-18-housekeeping/native/receipt.json):
+- Native workspace receipt:
   942 tests passed in 161 groups, zero failures, three ignored examples; formatting
   passed. The original locality assertion failure and its cause are recorded.
 - [Tooling qualification](../2026-10-18-housekeeping/tooling/README.md):
@@ -92,7 +92,7 @@ costs. The observer includes its small measurement overhead and excludes
 scheduler-only round accounting; it covers synchronous endpoints, not subsequent
 async callback executions. Cycle debits remain a separate measurement.
 
-The [integration lineage](../2026-10-18-housekeeping/integration-lineage.json)
+The integration lineage
 separates the frozen measured source from later native diagnostic, test-only and
 host report changes. The final reporter exports complete per-trial CSV metrics
 and visibly identifies the actual artifact target; all 21 reporter tests pass.

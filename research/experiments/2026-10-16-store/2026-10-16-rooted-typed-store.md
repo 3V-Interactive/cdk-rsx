@@ -74,9 +74,9 @@ application path, including current collection-handle lookup on each operation.
 
 ## Qualification and evidence
 
-The [artifact directory](../../archive/artifacts/2026-10-16-typed-rooted-production/README.md)
+The artifact directory
 contains the frozen before inputs, implementation source/artifact manifests,
-actual PocketIC results and the [qualification record](../../archive/artifacts/2026-10-16-typed-rooted-production/qualification.md).
+actual PocketIC results and the qualification record.
 The [independent design review](2026-10-16-typed-slice-design-review.md) covers
 private-link safety, admission invalidation and representation contracts.
 The [consolidated results](../../archive/benchmarks/reports/bench-2026-10-16-173800.md) report complete rooted
@@ -96,7 +96,7 @@ replica page-fault or whole-message performance measurements.
 
 1. Private reusable pools can remove per-node headers and buddy allocation work
    while preserving resource-level reclamation. The
-   [pruning diagnostic](../../archive/artifacts/2026-10-16-typed-rooted-production/prune-diagnostic/README.md)
+   pruning diagnostic
    identifies a remote allocator free-list write after the new compact chunk is
    freed. This is a concrete placement cost to address in shared allocation,
    rather than by complicating the sequence algorithm.

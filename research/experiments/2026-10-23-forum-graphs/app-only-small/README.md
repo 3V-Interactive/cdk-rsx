@@ -8,7 +8,7 @@ The app change batches scoped read-only Board/Accounts projections, avoids disca
 
 ## Complete guest instructions
 
-The table shows rounded whole instruction means per scenario sample, including Wire, reply, cleanup and page fees. Every example below has 16 samples and 16 physical calls. [rows.csv](rows.csv) contains all 85 primary scenarios with exact rational means and physical denominators; [functions.csv](functions.csv) gives exact per-function totals and per-call means. Scenario suffixes denote query limits, not guaranteed response sizes. Unlike scenarios are not summed into throughput.
+The table shows rounded whole instruction means per scenario sample, including Wire, reply, cleanup and page fees. Every example below has 16 samples and 16 physical calls. rows.csv contains all 85 primary scenarios with exact rational means and physical denominators; functions.csv gives exact per-function totals and per-call means. Scenario suffixes denote query limits, not guaranteed response sizes. Unlike scenarios are not summed into throughput.
 
 | Scenario | Before instructions/sample | After instructions/sample | Reduction | Included heap fees/sample, before → after |
 | --- | ---: | ---: | ---: | ---: |
@@ -63,7 +63,7 @@ Baseline source commit: `8169121f6b8f3073d25b568ce82259f7f4037bcb`. Measured can
 
 Prepared Wasm SHA-256 before: `da78b88be894a8e017df650f1289de360aa72ff7c33c04e07cf012f7102fe675`. After: `eead156c3f0c7b9054a902a37336eb4d681e67b8311fb22dfb7aa84157de8dce`.
 
-Both use server `pocket-ic-server 16.1.0`, SHA-256 `360cc26cccf9d90d38070ed8d7104f4b4a2ca4e586b197af6f1cdd47e9c9fd67`, and Wire SHA-256 `9623ccc25a8f7797d6493009c4fe9dd391bf2254405335c5a848297b76b2eb6e`. [qualification.json](qualification.json) pins manifest/source-inventory/gzip identities, compiler/build class, all host-input hashes, sample/function totals and individual recovery outcomes.
+Both use server `pocket-ic-server 16.1.0`, SHA-256 `360cc26cccf9d90d38070ed8d7104f4b4a2ca4e586b197af6f1cdd47e9c9fd67`, and Wire SHA-256 `9623ccc25a8f7797d6493009c4fe9dd391bf2254405335c5a848297b76b2eb6e`. qualification.json pins manifest/source-inventory/gzip identities, compiler/build class, all host-input hashes, sample/function totals and individual recovery outcomes.
 
 Both measured guests include **identical local SDK inputs** (446 captured inputs matched). The packet omits their unpublished contents, source archives, binaries and raw traces. Its tables can be reproduced independently; rebuilding the exact guests requires those separately retained receipt-pinned inputs. Exact unchanged Nyxus/Hylix RRT control inventories allowed reuse of the already-qualified Heavy16 controls; no second RRT build/run or RRT speedup is claimed.
 

@@ -54,7 +54,7 @@ historical SDK test or performance campaign.
 The [PocketIC campaign](../../archive/docs/bench/retained-native/README.md) records actual wasm64
 artifacts, source inventories, lifecycle checks and instruction/memory results.
 The selected full-run archive is
-[`2026-10-18-093804`](../../archive/benchmarks/retained-results/2026-10-18-093804).
+`2026-10-18-093804`.
 The [selected report](../2026-10-18-retained-map-access/benchmark-2026-10-18.md) records
 four fresh Wasms, all 45 cohorts / 1,215 samples and the successful lifecycle
 gates. All 289 input fingerprints matched before build, after build and after

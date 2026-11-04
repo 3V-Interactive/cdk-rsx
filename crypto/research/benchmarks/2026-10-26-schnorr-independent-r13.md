@@ -70,7 +70,7 @@ All sixteen final IC jobs pass, including the 136-call bidirectional reference
 matrix and matched N1/N100 profiles. The comparison campaign audits 527 complete
 traces and 298 timed core calls; the selected Wasm accounts for 198 timed calls.
 All eighteen audited servers closed, including the reused baseline sampler.
-The [final audit](../experiments/2026-10-26-schnorr-independent-r13/qualification/qualification.json)
+The final audit
 records separate-call samples, invalid/malformed/tail cases, bidirectional
 reference checks, complete profiles, dependent controls and server closure.
 Source/bounds/emitted reviews retain full XY checking and unchanged scalar/SIMD
@@ -93,8 +93,8 @@ runtime were not changed or newly qualified by this algorithm-only round.
 Selected Wasm: `dceef71180ef7b6dc5b1035bc52ddb817f191c72857c8524b34377476c193f3b`.
 Baseline: `4c5fe56cefa64a2a58582f2b20b065508e99b038648cf870a194338334b80295`.
 SDK: `33f54b62b46a6693ff6e193a752e052eaa124884`.
-[Build pins](../experiments/2026-10-26-schnorr-independent-r13/qualification/build.json),
-[JSON costs](2026-10-26-schnorr-independent-r13.json),
+Build pins,
+JSON costs,
 [experiment and proofs](../experiments/2026-10-26-schnorr-independent-r13/README.md),
 [all measurements](../../BENCHMARKS.md) and the
 [preceding report](2026-10-26-schnorr-independent-r12.md) retain exact scopes.

@@ -62,5 +62,5 @@ the performance result: the twofold Motoko target is not achieved.
 The build takes 623.637 host seconds separately from 12.837 seconds of measured
 IC execution and 17.677 seconds of process time. Source, artifacts, exact work,
 timing, probe reuse, preflight history, endpoints and raw traces are preserved in
-the [qualification packet](qualification/phase4-coarse-short-ic-2026-10-19/receipt.json).
+the qualification packet.
 No full-heavy diagnostic run was needed.

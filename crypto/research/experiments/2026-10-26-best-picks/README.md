@@ -37,10 +37,10 @@ paths and rejected alternatives remain inspectable here:
 - [Emitted-code findings](emitted-code.md): packed Ed25519 doubling removes
   transposition; the proposed Poly1305 widening products did not survive LLVM.
 - [Selected secp preparation](secp/R8-PREPARATION.md) and the rejected
-  [mixed-add proposal](secp/R8-MIXED-ADD.md) with its [exact patch](secp/mixed-add.patch).
+  [mixed-add proposal](secp/R8-MIXED-ADD.md) with its exact patch.
 - [Rejected Poly1305 source](poly1305/poly2-candidate.rs),
-  [patch](poly1305/candidate.patch) and [native receipt](poly1305/native-candidate.json).
-- [Initial hash candidate](hash/native-candidate.json). Final hash initialization
+  patch and native receipt.
+- Initial hash candidate. Final hash initialization
   specializes its fixed protocol flags at build time instead of sharing a
   packed-argument path across the three modes.
 

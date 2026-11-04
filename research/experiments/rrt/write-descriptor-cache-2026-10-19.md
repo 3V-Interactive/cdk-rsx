@@ -124,7 +124,7 @@ passes. The final expanded collision regression and layout assertions were also
 rerun directly. No full SDK suite, application build or IC lifecycle gate was
 performed in this research tree before the source freeze.
 
-Source is frozen at `5388e6d2`. The [native packet](qualification/write-descriptor-cache-2026-10-19/receipt.json)
+Source is frozen at `5388e6d2`. The native packet
 contains all 360 raw timing/counter processes, original producer/source snapshots,
 binary/dependency hashes and focused final-source logs. Its replay script verifies
 artifact provenance, every five-pair median and unchanged persistent write traffic.

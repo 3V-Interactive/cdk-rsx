@@ -65,7 +65,7 @@ storage, not the workload or replica instruction limits.
 `evidence/run-packet.tar.xz` preserves actual artifacts/tools, source archives,
 native/client logs, the IC probe, failed-run receipts and complete Heavy16 trace
 shards. Its `FILES.json` binds every contained input before packaging. The
-[comparison JSON](comparison.json) contains exact control/candidate totals.
+comparison JSON contains exact control/candidate totals.
 Controls are reused from the separately qualified
 [October 28 run](../../benchmarks/heavy16/bench-2026-10-28-compatibility-tooling.md),
 not rebuilt or rewritten. See the adjacent peer review for independent joins.

@@ -4,7 +4,7 @@ The first complete Wire run reduces whole-entry instructions by **15.50%** again
 selected `f297780a`, with identical application work and benchmark settings.
 Ordinary completion falls from 130 to 114 simulated rounds. Source, canonical
 artifacts and the completed run have independent review receipts in the
-[qualification packet](qualification/ic-wire-heavy8-2026-10-19/receipt.json).
+qualification packet.
 
 | Metric | Selected Candid/CandidX control | Native Wire |
 | --- | ---: | ---: |

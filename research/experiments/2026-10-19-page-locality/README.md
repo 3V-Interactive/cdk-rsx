@@ -47,7 +47,7 @@ ownership: for example the runtime range includes the protected bootstrap.
 Stable accesses are not included in these heap counters.
 
 Raw exports and the harness/build receipts are under
-`runs/rrt-baseline-on/`; [rrt-baseline-summary.json](rrt-baseline-summary.json)
+`runs/rrt-baseline-on/`; rrt-baseline-summary.json
 contains the derived per-function, region and per-canister totals. Run
 [analyze_trace.py](analyze_trace.py) on one phase's per-canister `.json.gz` files,
 not both primary and completed exports, which overlap. Its tests check fresh

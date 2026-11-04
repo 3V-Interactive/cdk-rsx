@@ -242,7 +242,7 @@ The existing independent N100 profile records 269,568 self instructions for
 200 calls to this scalar-split helper. That is a scale indicator, not a profile
 of the current aggregate: it suggests the tiny witness is not a route to a
 large fraction of the 57.22M batch cost. The
-[frozen function ledger](experiments/2026-10-26-schnorr-independent-r13/qualification/profile-entry-calls.csv)
+frozen function ledger
 retains its exact scope.
 
 ## Other researched directions

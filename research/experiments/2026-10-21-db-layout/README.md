@@ -93,7 +93,7 @@ actual MAIN working-tree build, not a clean integration-commit rebuild. Immutabl
 source archives and current inputs were independently checked against the exact
 Git blobs. The selected branch and MAIN have identical stable instruction/latency
 vectors; observed complete cycles differ by 92, which are not instructions.
-See [machine-readable qualification](selected-main.json) and
+See machine-readable qualification and
 [independent IC audit](ic-review.md) for hashes and measurement boundaries.
 
 ## Measurement and reproduction

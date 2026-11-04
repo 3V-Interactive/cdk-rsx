@@ -6,7 +6,7 @@ Both fresh runs passed 134 rows. The existing exact comparator passed all 107 pr
 
 Initial fixture: 100 users, 16 categories, 200 topics, 2,000 posts and 6,000 likes, plus the graph/community fixtures. Population is separate from measured calls. This is neither a scale-down labelled as 300k nor a body-only timer.
 
-Baseline `f0c3ba4f03c65065179cb4e5323d78d16e899c9380ee9680eb67fcd5030d5824`; candidate `8b9c7185cf3b7414bcc5b2fcb448143cf06454002a67e1cc46192a92f373506a`; PocketIC `6a9a75ad9b4551d2b0f4a0d954ffb8bd5bbd0ebc44ac00290679b06ad0b2f8e6`. SDK inputs are unchanged. The [complete comparison](comparison.json) and [input hashes](inputs.json) retain the exact identities and denominators.
+Baseline `f0c3ba4f03c65065179cb4e5323d78d16e899c9380ee9680eb67fcd5030d5824`; candidate `8b9c7185cf3b7414bcc5b2fcb448143cf06454002a67e1cc46192a92f373506a`; PocketIC `6a9a75ad9b4551d2b0f4a0d954ffb8bd5bbd0ebc44ac00290679b06ad0b2f8e6`. SDK inputs are unchanged. The complete comparison and input hashes retain the exact identities and denominators.
 
 | Operation/scenario | Before instructions | After instructions | Change |
 | --- | ---: | ---: | ---: |

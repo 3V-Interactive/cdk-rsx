@@ -1,7 +1,7 @@
 # Tripwire input and final-storage qualification
 
 [Benchmark report](../../benchmarks/bench-2026-10-29-tripwire-path.md),
-[exact comparison](comparison.json), [compute fixture](../../../bench/protocols/tripwire-path/README.md)
+exact comparison, [compute fixture](../../../bench/protocols/tripwire-path/README.md)
 and [storage fixture](../../../bench/protocols/tripwire-storage/CONTRACT.md).
 
 ## Three separate measured source sets
@@ -82,7 +82,7 @@ receipt records each copy's original path and recovered location.
 
 ## Packet and checksums
 
-The [packet](evidence/packet.tar.xz) contains:
+The packet contains:
 
 - `artifacts/{wire,tripwire,uninit-wire,uninit-tripwire,storage-wire,storage-tripwire}`:
   complete raw/prepared images, official tools, source archives and build receipts;
@@ -99,9 +99,9 @@ remain. Measured server: PocketIC 16.1.0, SHA-256
 `6a9a75ad9b4551d2b0f4a0d954ffb8bd5bbd0ebc44ac00290679b06ad0b2f8e6`.
 Each owned temporary directory was removed after shutdown.
 
-[File inventory](evidence/files.json), [checksums](evidence/SHA256SUMS),
-[preservation verification](evidence/preservation.json) and compact original
-results under [evidence/results](evidence/results/).
+File inventory, checksums,
+preservation verification and compact original
+results under evidence/results.
 
 ## Reproduce or inspect
 

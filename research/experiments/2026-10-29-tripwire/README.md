@@ -10,7 +10,7 @@ and offsets are generated during the build. The current IC source is private
 and scoped by higher-ranked callbacks; handles cannot leave the execution.
 
 [Instruction comparison](../../benchmarks/bench-2026-10-29-tripwire.md),
-[exact rows](comparison.json), [full result](evidence/result.json), and
+exact rows, full result, and
 [independent review](review.md) describe the measured boundary.
 
 ## Qualification and limitations
@@ -56,5 +56,5 @@ The measured PocketIC is 16.1.0 with SHA-256
 Source inspection of IC commit `49a947` confirms argument copies operate on the
 requested range; actual fees are taken from this pinned server's complete traces.
 
-[Evidence manifest](evidence/files.json), [checksums](evidence/SHA256SUMS),
-and [full packet](evidence/packet.tar.xz) retain the exact qualification.
+Evidence manifest, checksums,
+and full packet retain the exact qualification.

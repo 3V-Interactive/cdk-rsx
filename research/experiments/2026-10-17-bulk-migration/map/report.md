@@ -101,7 +101,7 @@ allowances and explicit staged budgets can produce smaller batches.
 
 ## Native receipts and independent review
 
-- [Writer controls](evidence/history-writer-native.log): six passed, including
+- Writer controls: six passed, including
   empty-session nonallocation, exact ordinary topology/slot/block-address and
   slab-capacity equality in matched independent stores, uniform canonical2064
   and fixed2048 payloads, heterogeneous values, odd seven-entry wide-key leaves,
@@ -110,12 +110,12 @@ allowances and explicit staged budgets can produce smaller batches.
   reopen after every entry. Larger scalar cases include a multilevel branch
   split at 5,000 entries. Shared-child inbound counts equal the exact completed
   prefix after every reopen and return to zero after clear.
-- [Existing migration controls](evidence/history-writer-replay.log): 31 passed
+- Existing migration controls: 31 passed
   (dynamic upgrade10, module reference upgrade6, new collections2, upgrade13),
   including nested replay, aliases, abort and strict budgets.
 - `rustfmt --check` and `git diff --check` passed. The first test compile used a
   generic constructor function item where a higher-ranked closure was required;
-  [its failure](evidence/initial-test-closure-compile-failure.log) is retained.
+  its failure is retained.
   The closure fix precedes the passing receipts and source freeze.
 - Allocator lane's independent read-only review is source-pinned in commit
   `5a43d18`; it found no physical allocation, stale-slab, reference-retention or
@@ -144,7 +144,7 @@ The measured prefix starts at `post_upgrade` entry and ends in startup binding
 after conversion and cleanup. It excludes the tail, compilation and
 `pre_upgrade`; it is not total upgrade instructions. Complete charged-cycle
 differences are recorded separately. Full source/artifact/fixture hashes and
-exact per-cohort values are retained in [isolated-qualification.json](isolated-qualification.json),
+exact per-cohort values are retained in isolated-qualification.json,
 linking the IC lane's raw comparisons.
 
 | Profile | Entries | Retained prefix change | Stable prefix change |
@@ -192,7 +192,7 @@ independent target. Source cursors remain admitted because only target resources
 change. Empty Map copies skip writer setup. Each operation finishes its target
 before returning a handle for attachment.
 
-[ordered-authoring-native.log](evidence/ordered-authoring-native.log) passes nine
+ordered-authoring-native.log passes nine
 controls. Added public copies from descending source trees match ordinary identity
 `filter_map` output allocation addresses/capacities/slot offsets/statistics for
 heterogeneous values and wide keys after real reopen. Set copy/algebra matches
@@ -202,14 +202,14 @@ source and zero after clearing the copy. Ordering-equivalent reference-bearing
 Set keys retain the left representative; exact inbound counts 388/145 return to
 zero after all sources/results clear.
 
-[ordered-authoring-semantics.log](evidence/ordered-authoring-semantics.log) passes
+ordered-authoring-semantics.log passes
 48 existing tests: Map bulk14, scoped ordered3, and the previous 31 migration
 controls. Independent source review found no ordering, borrow or reference
 blocker. The preceding `ad36f0c` migration numbers must not be attributed to this
 separately qualified follow-up.
 
 The typed public-authoring fixture is frozen in research commit `9ef6be0` with
-[exact source and API hashes](authoring-canister-freeze.json). Its retained and
+exact source and API hashes. Its retained and
 stable native controls both pass: fresh copy/algebra results match independent
 models and complete payload bytes, source identities remain unchanged after
 target mutation, and replacing a result completes reclamation. Its counter
@@ -219,7 +219,7 @@ separately frozen derivative adds a timed scan endpoint and uses a unique app
 package; both SDK sides must use that same derivative. These are research
 endpoints, not public SDK API additions.
 
-The [authoring qualification pin](ordered-authoring-qualification.json) links
+The authoring qualification pin links
 the IC lane's exact raw, build, source, fixture, runner and comparison records.
 The measured nine-endpoint derivative uses a distinct package identity; the
 original eight-endpoint preparation artifacts are not the measured artifacts.

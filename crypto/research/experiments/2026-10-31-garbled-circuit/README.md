@@ -15,7 +15,7 @@ The sole whole-update sample difference is a 45-instruction Wire varint change;
 body counters and outputs agree. Integer medians round down half-instructions,
 and every original authoritative sample remains available.
 
-The [baseline evidence manifest](ic-baseline/manifest.json) hashes exact copied
+The baseline evidence manifest hashes exact copied
 JSON/CSV, build/runtime receipts, native reference, selected source snapshots,
 compressed modules and traces. Original absolute paths inside frozen receipts
 are historical local paths. The selected archive retains the algorithm,
@@ -43,7 +43,7 @@ the earlier baseline is not reinterpreted as a matched image.
 
 The [final optimized table](../../benchmarks/2026-10-31-garbled-circuit-optimized.md)
 uses a fresh 46-case scalar control and optimized image. The
-[final audit](review/audit_final.json) checks the complete cost ledgers,
+final audit checks the complete cost ledgers,
 64 bytewise XOF cases per image and separate optimized structural counts.
 The compact prefix replaces the unsuccessful general-purpose hasher cache;
 no compatibility branch remains. The vendor optimizations are opt-in and the

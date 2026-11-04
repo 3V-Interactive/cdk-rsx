@@ -21,10 +21,10 @@ format remains unchanged.
 | Selected RRT source | `945d81c5`, documentation-only followup | `d0e53afc` |
 
 Full identities, receipts, source snapshots and archive hashes are mapped in the
-[evidence index](../experiments/2026-10-30-lz4-simd/evidence/README.md).
+evidence index.
 The selected source retains `match-probe` and the screened E2 encoder.
 
-Fresh [independent full-run audits and comparison](../experiments/2026-10-30-lz4-simd/review/control-vs-selected-finish.json)
+Fresh independent full-run audits and comparison
 pass with identical captured configuration and zero work differences.
 
 | Complete Heavy16 metric | Fresh scalar control | Selected E2 | Change |
@@ -42,7 +42,7 @@ Grown heap capacity remains 269,484,032 bytes, stable memory zero. Static
 data/heap boundaries and startup reset span increase 176 bytes; public Wire
 is identical. This is capacity/page-cost parity, not layout identity.
 
-[Recovery qualification](../experiments/2026-10-30-lz4-simd/final-qualification/qualification.json)
+Recovery qualification
 passes 5/5 lifecycle checks on the selected Heavy image and 15/15 callback
 checks on a separate fixture from the same frozen tree, with expected traps
 1/1/2. Its scope is fresh installation and same-current-image KEEP.
@@ -79,7 +79,7 @@ decode every output locally and perform bytewise checks after that interval;
 whole decompression updates include post-clock checks. Whole costs therefore
 describe the complete validated fixture. Non-page charges include APIs,
 copies and computation. No loop/page subtraction, extrapolation or native
-wall-time performance claim is used. The [full E2 comparison](../experiments/2026-10-30-lz4-simd/encoder/hybrid/screen/comparison.json)
+wall-time performance claim is used. The full E2 comparison
 retains raw body, whole-update, page, cycle and output measurements.
 
 E1's vector-first match scan increased packed compression body instructions
@@ -109,7 +109,7 @@ offsets, alignments, truncations, output canaries and table thresholds are
 covered. Canaries show observed write bounds; bounded source access is also
 reviewed. Native tests do not substitute for installed-Wasm execution.
 
-The separate selected [`match-probe` image](../experiments/2026-10-30-lz4-simd/selected-probe/qualification.txt)
+The separate selected `match-probe` image
 also passed all 16,896 direct helper cases: first mismatch positions 0–65
 across every 16 × 16 input alignment pair. It repeats the public 8,128-case
 gate and has actual endpoint SIMD disassembly. This 306,737-byte correctness

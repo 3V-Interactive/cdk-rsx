@@ -67,7 +67,7 @@ lifecycle 5/5 with the unchanged `afa72033…` runner. Independent review verifi
 46,976 stable and 44,272 native raw rows, all hashes/page equations, exact work,
 drain, source and lifecycle checks.
 
-[receipt.json](receipt.json) pins the source, commands and evidence. The compact
+receipt.json pins the source, commands and evidence. The compact
 [full report](../../../rrt/tmp/stable-round5/selected-shared-cell/report.md) and
 raw/build evidence remain in `rrt/tmp/stable-round5/selected-shared-cell/`.
 No large artifacts are copied into this research directory. Source guards and

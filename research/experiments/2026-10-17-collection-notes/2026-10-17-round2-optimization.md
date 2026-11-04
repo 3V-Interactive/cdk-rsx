@@ -3,8 +3,8 @@
 The control is commit `d8635bfe951e98561d0b25703155a030d6e7054d`, measured by
 the accepted [005041 full suite](../../archive/benchmarks/reports/bench-2026-10-17-005041.md),
 [comparison](../../archive/benchmarks/reports/bench-2026-10-17-005041-comparison.md) and
-[IC qualification](../../archive/artifacts/2026-10-17-optimized-store/qualification.md).
-The [baseline manifest](../../archive/artifacts/2026-10-17-round2/baseline.json) binds its source,
+IC qualification.
+The baseline manifest binds its source,
 runner, compiler-input audit, 18 benchmark Wasms and repeated Map points.
 Every new comparison must select this control explicitly; `234007` is an earlier
 historical baseline, not the default for this round.
@@ -14,7 +14,7 @@ raw measurements and execution/source/artifact identities were unchanged.
 The accepted [014045 implementation](../../archive/benchmarks/reports/bench-2026-10-17-014045.md) combines four
 changes: ordinary-read helper inlining, scalar-decoder inlining, Compact Read
 admission facts and RTree private descendant access. Fresh
-[qualification](../../archive/artifacts/2026-10-17-round2/qualification/qualification.md) and
+qualification and
 [independent review](2026-10-17-round2-review.md) passed. Format 9 and stateless
 sequence views stay in place. The [comparison](../../archive/benchmarks/reports/bench-2026-10-17-014045-comparison.md)
 retains all residuals against `005041`; new collections belong to a separate,
@@ -63,13 +63,13 @@ all four shortlisted candidates are included in the qualified combination.
 
 | Candidate and frozen evidence | Result | Disposition |
 | --- | --- | --- |
-| [Ordinary-read code generation](../../archive/artifacts/2026-10-17-round2/read-codegen/report.md): inline only `live_arena` and `decode_block` | 396 of 470 body and inner rows improve; 74 unchanged, none regress. All 228 memory comparisons unchanged. All 104 Map point rows improve in both intervals with three repeated trials; ordinary median savings remain small. | [Selected](../../archive/artifacts/2026-10-17-round2/combined/composition.json); standalone and combined qualification passed. |
-| [RTree admitted descendants](../../archive/artifacts/2026-10-17-round2/rtree-access/report.md): common private author access after checked admission | 101 of 132 body and inner rows improve; 31 regress, at most 328 instructions (0.314% body / 1.761% inner). All 114 memory comparisons unchanged. At 100,000 entries, same-update scans using an in-memory cursor and 256-result pages improve about 75% retained / 71% stable, and population about 40% / 39%. | [Selected](../../archive/artifacts/2026-10-17-round2/combined/composition.json); standalone and combined qualification passed. |
-| [Four inline cache entries](../../archive/artifacts/2026-10-17-round2/inline-four/report.md) | 235 of 892 body rows improve and 657 regress, although 801 inner rows improve. All 104 Map point bodies regress; all 418 population-memory comparisons are unchanged. Surrounding scope cost outweighs many inner gains. | [Rejected](../../archive/artifacts/2026-10-17-round2/inline-four/decision.json); independent evidence audit passed. No width tuning or speculative combination; Compact Read proceeds separately. |
-| [Compact immutable allocation cache](../../archive/artifacts/2026-10-17-round2/compact-read/report.md): keep admitted length/flags, with the original single inline entry | 505 of 892 body rows improve, 310 unchanged and 77 regress; 509 inner rows improve. All 418 memory comparisons unchanged. Map points have 80 wins and 24 unchanged rows in both intervals. Some RTree pages improve about 23–25%; retained NodeStore scans regress about 0.71–2.06%. | [Selected](../../archive/artifacts/2026-10-17-round2/combined/composition.json); combined scan residuals are retained below. These savings cannot be added to RTree private-access savings. |
-| [Default sequence-view windows](../../archive/artifacts/2026-10-17-round2/sequence-windows/report.md) | 24 of 588 body and inner rows improve and 564 regress; all 342 memory comparisons unchanged. At 100,000 entries, indexed batches improve about 3.9% retained / 22.6% stable, but ordinary single operations and mutations pay the view's overhead. | [Rejected](../../archive/artifacts/2026-10-17-round2/sequence-windows/decision.json); independent evidence audit passed. No default view or API change selected. |
-| [Scalar decoder inlining](../../archive/artifacts/2026-10-17-round2/scalar-inline/report.md): inline safe `get64` | All 470 API body and inner rows improve; all 228 memory comparisons unchanged. All 104 Map point rows improve with three exact trials. Ordinary point operations save 304 instructions per body; gains remain small. | [Selected](../../archive/artifacts/2026-10-17-round2/combined/composition.json); standalone and combined qualification passed. |
-| [Allocator predecessor stripes](../../archive/artifacts/2026-10-17-round2/allocator-stripes/report.md): experimental format 10 | 476 of 564 body and inner rows improve, mostly by two instructions; 88 regress. NodeStore 100,000-entry single removal improves about 17–18%, but 32 removals regress about 1.9% and 10,000-entry insertion about 17–19%. Large Map/Set/NodeStore cases add 1.75 MiB retained or 1.5 MiB stable-placement total committed capacity. | [Rejected](../../archive/artifacts/2026-10-17-round2/allocator-stripes/decision.json): narrow deletion gains do not justify the workload and reservation costs. Independent evidence audit passed; format 9 remains selected. |
+| Ordinary-read code generation: inline only `live_arena` and `decode_block` | 396 of 470 body and inner rows improve; 74 unchanged, none regress. All 228 memory comparisons unchanged. All 104 Map point rows improve in both intervals with three repeated trials; ordinary median savings remain small. | Selected; standalone and combined qualification passed. |
+| RTree admitted descendants: common private author access after checked admission | 101 of 132 body and inner rows improve; 31 regress, at most 328 instructions (0.314% body / 1.761% inner). All 114 memory comparisons unchanged. At 100,000 entries, same-update scans using an in-memory cursor and 256-result pages improve about 75% retained / 71% stable, and population about 40% / 39%. | Selected; standalone and combined qualification passed. |
+| Four inline cache entries | 235 of 892 body rows improve and 657 regress, although 801 inner rows improve. All 104 Map point bodies regress; all 418 population-memory comparisons are unchanged. Surrounding scope cost outweighs many inner gains. | Rejected; independent evidence audit passed. No width tuning or speculative combination; Compact Read proceeds separately. |
+| Compact immutable allocation cache: keep admitted length/flags, with the original single inline entry | 505 of 892 body rows improve, 310 unchanged and 77 regress; 509 inner rows improve. All 418 memory comparisons unchanged. Map points have 80 wins and 24 unchanged rows in both intervals. Some RTree pages improve about 23–25%; retained NodeStore scans regress about 0.71–2.06%. | Selected; combined scan residuals are retained below. These savings cannot be added to RTree private-access savings. |
+| Default sequence-view windows | 24 of 588 body and inner rows improve and 564 regress; all 342 memory comparisons unchanged. At 100,000 entries, indexed batches improve about 3.9% retained / 22.6% stable, but ordinary single operations and mutations pay the view's overhead. | Rejected; independent evidence audit passed. No default view or API change selected. |
+| Scalar decoder inlining: inline safe `get64` | All 470 API body and inner rows improve; all 228 memory comparisons unchanged. All 104 Map point rows improve with three exact trials. Ordinary point operations save 304 instructions per body; gains remain small. | Selected; standalone and combined qualification passed. |
+| Allocator predecessor stripes: experimental format 10 | 476 of 564 body and inner rows improve, mostly by two instructions; 88 regress. NodeStore 100,000-entry single removal improves about 17–18%, but 32 removals regress about 1.9% and 10,000-entry insertion about 17–19%. Large Map/Set/NodeStore cases add 1.75 MiB retained or 1.5 MiB stable-placement total committed capacity. | Rejected: narrow deletion gains do not justify the workload and reservation costs. Independent evidence audit passed; format 9 remains selected. |
 
 RTree's decoded cursor frames each require admission before private access;
 checking one frame never authorizes another pending frame from supplied bytes.
@@ -116,15 +116,15 @@ proposals, not selected compiler changes.
 
 ## Evidence and selection
 
-The [combined source manifest](../../archive/artifacts/2026-10-17-round2/combined/composition.json)
+The combined source manifest
 selects exactly the four read/access changes. Independent reconstruction verified
-the [305 qualification inputs](../../archive/artifacts/2026-10-17-round2/qualification/source.json).
+the 305 qualification inputs.
 No allocator stripe, wider inline cache or sequence-view change is included.
 The [combined full matrix](../../archive/benchmarks/reports/bench-2026-10-17-014045.md) is complete: 1,986 of
 2,004 rows improve in both body and inner intervals, with 18 regressions in each.
 All 6,012 samples repeat their counters exactly across three trials, and all 972
 population-memory comparisons are unchanged. The
-[matched Map point matrix](../../archive/artifacts/2026-10-17-round2/combined/points-comparison.json)
+matched Map point matrix
 improves all 104 rows in both intervals, with 312 new samples and exact repeated
 counters. Independent numerical and fresh IC qualification audits passed.
 
@@ -134,18 +134,18 @@ of method-body instructions. These are measured tradeoffs, not universal wins.
 The final comparison preserves every body-or-inner residual. Standalone
 candidate gains are not added together to explain the combined result.
 
-The [qualification receipt](../../archive/artifacts/2026-10-17-round2/qualification/qualification.md)
+The qualification receipt
 records 982 passing native executions across overlapping configurations, three
 unchanged ignored documentation examples, build-time contracts and 13 freshly
 executed application/low-level Wasms. The
-[execution provenance](../../archive/artifacts/2026-10-17-round2/qualification/execution-provenance.json)
+execution provenance
 binds 305 source inputs, matching 294-input build guards and 51 artifact/metadata
 hashes. IC checks cover root conversion across three execution rounds, queued
 updates, rollback, SDK cached-Store growth/query discard and sparse addresses
 above 4 GiB. These checks qualify the selected optimization source, not the later
 new-collection work or arbitrary future collection implementations.
 
-Measurement owns the build/run queue and [screen profiles](../../archive/artifacts/2026-10-17-round2/profiles.json).
+Measurement owns the build/run queue and screen profiles.
 Freeze each source variant and state whether it is standalone or cumulative.
 Run focused correctness checks, then complete selected collection/placement/size
 cohorts with unchanged oracles. Exploratory screens use one trial; final combined

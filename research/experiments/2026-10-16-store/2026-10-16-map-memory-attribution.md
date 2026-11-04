@@ -8,9 +8,9 @@ not implicated. The original artifacts and interpretation below are preserved
 as historical evidence; see the [source review and affected artifacts](../2026-10-17-collection-notes/2026-10-17-optimization-review.md#historical-diagnostic-collector-qualification).
 
 This note interprets the historical, isolated 100,000-entry insertion profile. Its
-[raw evidence](../../archive/artifacts/2026-10-16-map-insert-profile-final),
-[ordered events](../../archive/artifacts/2026-10-16-map-insert-profile-final/memory-analysis/ordered-memory-events.csv)
-and [trace summaries](../../archive/artifacts/2026-10-16-map-insert-profile-final/memory-analysis/trace-summary.json)
+raw evidence,
+ordered events
+and trace summaries
 contain **94 complete traces and 3,776 backend invocations**. Trace instrumentation
 is deliberately more intrusive than the paired control; all event timings below
 are **gross diagnostic intervals**, not baseline operation costs. The collector's
@@ -104,7 +104,7 @@ Linux IC/PageMap OS page is **4 KiB**; the qualified deterministic tracker maps
 and charges around **64-KiB regions**. Requested copy bytes, OS-page overlap,
 mapped regions and committed dirty bytes are different measurements. The
 [IC execution research](../../archive/background/ic-execution.md) and
-[same-binary region probe](../../archive/artifacts/2026-10-16-store-implementation/region-probe/README.md)
+same-binary region probe
 provide primary-source references and qualification limits. The current trace
 does not expose the replica's actual dirty-page counter.
 

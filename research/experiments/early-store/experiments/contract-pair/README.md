@@ -140,7 +140,7 @@ build or a general cache mechanism. The single-derive implementation and fixture
 are retained only inside `actual-root-evidence.tar.gz`. Production derives and
 the unused helper are restored to their original state. The synthetic timing
 win remains a useful mechanism result, not evidence of an application speedup.
-The [actual-root receipt](actual-root-receipt.json) identifies exact source,
+The actual-root receipt identifies exact source,
 errors, commands and matching before/after source guards.
 
 ## Reproduction and evidence

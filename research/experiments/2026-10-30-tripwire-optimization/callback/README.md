@@ -10,8 +10,8 @@ Its KEEP checks apply to this fixture. Public `StackEncoded<10>` ingress is
 exercised by the separate Fourcans Heavy image `89c6f4fe…`; Heavy costs and
 codegen retain their own artifact audits.
 
-[Qualification](qualification.json), [runtime checks](actual-ic.json),
-[trap logs](callback-trap-logs.json) and [169-test native evidence](../combined/native-summary.json)
+Qualification, runtime checks,
+trap logs and 169-test native evidence
 retain the boundaries. All 1,055 source hashes stayed unchanged. The owned
 server/state was cleaned up and the target lease returned.
 

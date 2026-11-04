@@ -74,7 +74,7 @@ both report unchanged inputs. The full copied-source receipt additionally
 binds 4,414 files / 75,872,032 bytes with copy digest
 `1648d75defcaa0c131aa5202f2a2eaf409e59b37d427050d1520910081ff82d1`.
 The historical baseline retains its own
-[pinned V2 audit](evidence/2026-10-28-compatibility-tooling/rrt/heavy16-audit.json)
+pinned V2 audit
 and parser; no compatibility branch was added to current RRT.
 
 An owned supervisor used a fresh RAM-backed PocketIC, journaled exact HTTP
@@ -82,8 +82,8 @@ request/response bodies, and deferred instance deletion until the official
 auditor passed. Its explicit wall bound was 600s. The ordinary runner completed
 in 512.29s; the supervisor exited successfully in about 524s. Only then was the
 instance deleted, PocketIC joined with exit 0, and every owned worker verified
-gone. [Closure](evidence/2026-10-29-rechain-record-hooks/ownership/closed.json)
-and [release approval](evidence/2026-10-29-rechain-record-hooks/ownership/release-approved.json)
+gone. Closure
+and release approval
 preserve the exact owner PIDs/start times and auditor hash. No failed world was
 erased. Actual `/storage` reports `ram_backed:true` under `/dev/shm`.
 
@@ -94,11 +94,11 @@ work or ordinary limits were reduced to fit it. This passing workload does not
 qualify Showtime's 20k useful order actions/s, approximately 2s execution,
 50k resting orders, browser mesh or 10k-user acceptance requirements.
 
-[Compact evidence](evidence/2026-10-29-rechain-record-hooks/capture-index.json)
+Compact evidence
 binds reports, canonical metadata, ownership and trace indices.
-[Comparison](evidence/2026-10-29-rechain-record-hooks/comparison.json) and
-[API totals](evidence/2026-10-29-rechain-record-hooks/api-totals.json) preserve
+Comparison and
+API totals preserve
 exact calculations. Executable bodies, raw trace shards, frozen source and the
 1.27GB HTTP journal remain at the hash-pinned
-[local references](evidence/2026-10-29-rechain-record-hooks/local-references.json);
+local references;
 this compact packet is not a standalone reproducible build/trace archive.

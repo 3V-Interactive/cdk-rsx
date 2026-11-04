@@ -94,8 +94,8 @@ library's `find`, `any` or `all` methods.
 
 ## Frozen correctness qualification
 
-The [qualification record](../../archive/artifacts/2026-10-16-collection-api-expansion/qualification/qualification.md)
-and [execution provenance](../../archive/artifacts/2026-10-16-collection-api-expansion/qualification/execution-provenance.json)
+The qualification record
+and execution provenance
 pass independent reconciliation:
 
 - All 292 frozen source/configuration/harness inputs match both the live files
@@ -171,7 +171,7 @@ and 668 memory table rows. No smoke report blocker remains.
 ## Completed full suite
 
 The [full report](../../archive/benchmarks/reports/bench-2026-10-16-205256.md) and its
-[merged raw evidence](../../archive/benchmarks/results/2026-10-16-205256-parallel/merged/api.json)
+merged raw evidence
 pass independent review: 54 collection/placement/size cohorts, 2,004 case groups,
 6,012 observations and 22,050 measured messages. Population accounts for 9,186
 messages and API cases for 12,864. All three trials reproduce exactly for every

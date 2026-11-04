@@ -12,7 +12,7 @@ and 564 unchanged inputs; native took 98.35 seconds and the complete build took
 endpoint. The existing complete-entry observer preserves original function bodies
 and covers raw Wire timer callbacks. No profile-mask argument was passed.
 
-The [receipt](post-wire-heavy8-profile-2026-10-19.json) pins source/build/artifacts,
+The receipt pins source/build/artifacts,
 commands and raw outputs under `rrt/tmp/perf-round7/`. Controls remain the qualified
 Wire `5938b760` artifacts and runs; none was rebuilt or rerun. Current main adds
 unused-code cleanup, market-only source and private archive/lifecycle follow-ups.

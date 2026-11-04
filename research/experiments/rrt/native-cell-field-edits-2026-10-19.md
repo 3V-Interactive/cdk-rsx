@@ -18,7 +18,7 @@ pattern, not a literal Motoko byte layout.
 The isolated tree uses combined phase4 production source `38a2a499`, with unchanged
 production files at research parent `b236a3cb`. Node slots are 1632 bytes and
 Execution slots 968 bytes for the three Data shapes and Error u32. The
-[cfg-only patch](experiments/native-cell-field-probe/instrumentation.patch) adds
+cfg-only patch adds
 diagnostics at the existing Cell publication boundary. It changes no retained
 layout, reference changes, validation, admission, scheduling or reclamation.
 
@@ -117,10 +117,10 @@ remain unchanged. The separate private-head-slot investigation removes per-head
 resources while keeping full value access; narrow edits or avoiding copied head
 payloads could compose with it, but neither direction implies the other's gain.
 
-The [receipt](qualification/native-cell-field-probe-2026-10-19/receipt.json)
+The receipt
 pins source, instrumentation, exact binaries and output hashes. The
-[summary](qualification/native-cell-field-probe-2026-10-19/summary.json),
-[table](qualification/native-cell-field-probe-2026-10-19/summary.csv), compressed raw
+summary,
+table, compressed raw
 traces, full source-hash snapshot and build logs preserve the evidence. These
 small graphs do not establish actual Fourcans/Chat frequencies, IC instruction
 savings, lifecycle qualification or complete Motoko feature parity.

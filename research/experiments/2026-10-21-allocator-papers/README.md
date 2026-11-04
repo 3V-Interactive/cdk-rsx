@@ -39,9 +39,9 @@ No live object moves; failed realloc preserves its old allocation.
 
 ## Evidence and selection
 
-The [frozen review packet](evidence/paper-review.tar.xz) contains the exact source
+The frozen review packet contains the exact source
 receipt, geometry facts, paper reading limits, ranking, and magazine erratum.
-Its [manifest](evidence/manifest.json) pins the archive. TLSF coverage is its
+Its manifest pins the archive. TLSF coverage is its
 institution-hosted abstract and author overview; a full-paper read is not claimed.
 The original review's relative source links describe its original playground
 location; the current implementation is linked above.
@@ -96,17 +96,17 @@ Nevertheless, canonical main builds differ in executable/table/data bytes from
 the worktree artifacts; the cause is not proven. Source identity is therefore
 recorded separately from failed binary identity. Both actual main artifacts pass complete matched workload and startup/KEEP checks.
 They reproduce the trial complete instruction/page totals exactly, despite the
-binary differences. The [final comparison](main-comparison.json) retains the
+binary differences. The final comparison retains the
 strict flags; the [benchmark report](../../benchmarks/heavy16/bench-2026-10-21-page-bins.md)
 records the accepted tradeoffs. The final evidence packet pins the exact main
 artifacts, source receipts, all 203 native tests and lifecycle results.
 
 
-[Evidence archive](evidence/allocator-trials.tar.xz) and
-[verification instructions](evidence/verification.md) preserve the shared fixture/control,
+Evidence archive and
+verification instructions preserve the shared fixture/control,
 four frozen source variants, common traces, prepared Wasms, reviews, complete
 workload receipts and explicit incomplete fullness attempt. Full raw Heavy16
 traces remain external at the recorded original paths; the archive does not
 claim to reconstruct or independently sum those raw runs. It does include the
 strict live audit receipts and final-main comparison. The original
-[paper review](evidence/paper-review.tar.xz) remains unchanged.
+paper review remains unchanged.

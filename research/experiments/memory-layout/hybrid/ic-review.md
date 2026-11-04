@@ -65,11 +65,11 @@ aggregate matched the model without summing overlapping categories. Work,
 trace and final-state identities matched across policies. Row-capacity,
 metadata-residency, disjoint-extent and absolute logical-size arithmetic passed.
 
-The [75-row qualification packet](qualification.json) has SHA-256
+The 75-row qualification packet has SHA-256
 `bb7976e7d374a5c0f3c968198ddc0e730f911daa4be4419abb93c8d815533154`.
 All 25 three-policy groups pass source identity, work/state equivalence,
 per-entry/phase/aggregate arithmetic and memory-field checks. All twelve
-independent replay rows match it. The [six-row smoke packet](smoke.json), SHA-256
+independent replay rows match it. The six-row smoke packet, SHA-256
 `4c9bcb6cbba03d73603b6dd1fe1990e084557c5b8e9c180cc1ac10a9c436077b`,
 passes the same packet checks. Source hashes match the current frozen files.
 

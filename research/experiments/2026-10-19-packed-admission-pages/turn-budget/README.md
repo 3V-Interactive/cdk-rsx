@@ -88,8 +88,8 @@ default were added. Its guarded host inputs stayed unchanged throughout the
 The threshold is cooperative: the largest 500M entry used 511,871,021
 instructions, for example.
 
-The [500M/1.5B audit](independent-review.json) and
-[no-cutoff audit](independent-unlimited-review.json) verify raw trace hashes,
+The 500M/1.5B audit and
+no-cutoff audit verify raw trace hashes,
 page-charge totals, completed work and cleanup closure. All ingress entries
 still access and dirty exactly one mapped PageLog payload page; additional
 whole-call pages are outside that queue payload. The mapping is supported by
@@ -102,6 +102,6 @@ maintenance, rather than only the primary interval or arrival window.
 
 Run `python3 verify.py` to check all three raw trace archives, exact work,
 identical artifact/server/configuration except budget, and complete cleanup.
-It regenerates [summary.json](summary.json). The 1.5B input reuses the prior
+It regenerates summary.json. The 1.5B input reuses the prior
 packet without duplicating raw data. `500m/raw-location.json` and
 `unlimited/raw-location.json` pin the other raw result and trace paths.

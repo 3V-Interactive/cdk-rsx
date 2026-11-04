@@ -13,7 +13,7 @@ serializing decoded values again. Public endpoints use unframed native Wire;
 internal framed methods keep their IDs and directions. Fixed management protocols
 remain explicitly encoded by the management crate.
 
-[qualification.json](qualification.json) records the overlapping test groups;
+qualification.json records the overlapping test groups;
 counts from repeated runs must not be added as unique tests. The final relevant
 groups pass: 75 Rust tests/doctests before the optional-byte schema correction,
 25 focused Rust cases including that correction, 40 Python build orchestration
@@ -35,7 +35,7 @@ facade and ordinary Quickstart target have no Candid, serde_json or inventory in
 their normal/build dependency graph. Management alone keeps the required Candid
 codec. Full-workspace Cargo metadata unifies features with native tooling and is
 not a substitute for the selected-target graph. These graph receipts describe
-main after the source handoff was integrated. [source-inputs.json](source-inputs.json)
+main after the source handoff was integrated. source-inputs.json
 pins the changed SDK/tool inputs: all match main except Cargo.lock, whose ordinary
 application dependencies were removed by the separate examples lane.
 

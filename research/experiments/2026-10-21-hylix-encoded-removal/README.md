@@ -116,7 +116,7 @@ control. This does not claim query-row equality. Hylix admission is
 4.8/11.4/18.6s and 4.8/12.6/19.2s, respectively. Capacity remains logical grown
 bytes, and included heap fees cannot be subtracted to isolate pure computation.
 
-See [the current receipt and proof hashes](selected-main.json),
+See the current receipt and proof hashes,
 [populated-map mutation tables](../2026-10-21-hylix-map-mutation/results.md),
 and [the current experiment assessment](../2026-10-21-hylix-assessment/README.md).
 The mutation screen preserves all earlier access/insert measurements exactly at

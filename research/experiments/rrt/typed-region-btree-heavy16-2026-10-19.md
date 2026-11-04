@@ -51,7 +51,7 @@ collection cases, including owning values, foreign multiplicity, prefix count
 rejection, interrupted budget-one tracing/reopen and initialized inactive bytes.
 Independent artifact/source and actual16 counter reviews passed. Exact commands,
 artifact/raw hashes and compact review references are in
-[the comparison receipt](qualification/typed-region-btree-heavy16-2026-10-19/comparison.json).
+the comparison receipt.
 This does not qualify FORMAT2 plus Prefix for actual IC KEEP/rollback.
 
 One loan removes repeated dispatch/admission/control operations; repeated access

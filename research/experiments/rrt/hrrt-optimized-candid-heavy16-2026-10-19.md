@@ -59,7 +59,7 @@ quotas are fresh per decode. Typed metadata can accumulate across compiled
 schemas. No custom `CandidType` implementation occurs in this HRRT application.
 
 Evidence is summarized in
-[qualification/optimized-candid-heavy16-2026-10-19/summary.json](qualification/optimized-candid-heavy16-2026-10-19/summary.json).
+qualification/optimized-candid-heavy16-2026-10-19/summary.json.
 Raw runs remain under `rrt/tmp/perf-round8/hrrt-historical-candid-tail-full-{ordinary,observer}-16`.
 The independent review is
 `rrt/tmp/perf-round8/hrrt-historical-candid-driver/independent-heavy16-review.json`,

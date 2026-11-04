@@ -28,7 +28,7 @@ captures, both complete artifact/debug bundles, source snapshots, scoped patches
 images and native receipts. Its original gzip/dictionaries are lossless. Verify
 it with `python3 diagnostic/packet.py verify`. Physical-stack and runtime-origin
 truncation stays explicit even where page events and instruction ledgers are complete.
-The [publication receipt](diagnostic/publication.json) records whitespace-only
+The publication receipt records whitespace-only
 cleanup of the external reader; the archive and its original helper stay exact.
 
 Matched qualification uses pinned PocketIC `2e1dae35…`; source-attributed snapshots

@@ -75,9 +75,9 @@ fragmentation remain separate measurements.
 
 ## Evidence and reproduction
 
-[Summary](receipts/summary.json), [primary compared rows](comparisons/first-ten.csv),
-[296f context](comparisons/296f.csv), and all three
-[raw result arms](raw/current.json) are committed here. Source fingerprints and
+Summary, primary compared rows,
+296f context, and all three
+raw result arms are committed here. Source fingerprints and
 before/build/after guard hashes are under `sources/`; artifact identities,
 canonical memory/interface/observer receipts and execution hashes are under
 `receipts/`. The 436 current source files, guest inputs, runner, drivers and
@@ -88,7 +88,7 @@ the packet hashes, all exact action/outcome/state comparisons, observer
 arithmetic, aggregate/row counts and unchanged reference instructions/cycles.
 The same directory's `manifest.json` hashes every other committed packet file.
 
-[Reproduction inputs](receipts/reproduce.json) preserve the exact commands,
+Reproduction inputs preserve the exact commands,
 archive paths, protocol choices and server hash. `drivers/` preserves the exact
 ignored build/run/analysis scripts used. To execute them again, use the pinned
 source fingerprint, copy the scripts to the recorded shared ignored driver
@@ -97,7 +97,7 @@ than overwrite the completed archive. Qualified upstream input/output Wasms
 remain in the immutable archive listed by hash; the compact packet does not
 duplicate binaries or require rebuilding historical controls.
 
-The separate actual [shared-page lifecycle gate](receipts/lifecycle-independent-review.json)
+The separate actual shared-page lifecycle gate
 passes on frozen `b4294990`: 65 transition plus 24 boundary cases, await/query/trap
 ownership, 1.5 GiB sparse runtime release/reuse, decoded upgrade arguments across
 Store reopen, retained addresses above 4 GiB, zeroed reuse and raw old-profile

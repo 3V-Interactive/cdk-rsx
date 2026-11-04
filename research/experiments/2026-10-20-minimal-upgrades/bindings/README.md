@@ -19,7 +19,7 @@ from srrt-store. Its three documentation rejection examples then join the normal
 Rustdoc suite; the direct checks here use the same public primitives through the
 path harness and assert the expected compiler diagnostic, not just failure.
 
-[Source pins](source-pins.json) describe the exact helper/core/allocator inputs.
+Source pins describe the exact helper/core/allocator inputs.
 The compact archive checks.json.gz contains Cargo's final artifact/test output,
 compiler commands and source/diagnostics for the deliberate rejection fixtures.
 The pinned environment enables Cargo content freshness. No build target is held.

@@ -32,7 +32,7 @@ capacities and IC instruction charges, not resident RAM or pure CPU time.
 The candidate's primary is 408,298,245,085 instructions over 76 rounds, followed
 by 5,655,561 normal-tail instructions in six entries over one round.
 
-The [independent audit](native-table-audit.json) passes exact 19,200 workflows,
+The independent audit passes exact 19,200 workflows,
 594,000 visits, 202,800 attempts, 180,000 deliveries, 360,000 accepted frames,
 27,600 blocks, 1,024 sampled blocks and all sixteen certified tips 1724. No
 rejected work, reoffered frames, observed error/trap or pending workflow,

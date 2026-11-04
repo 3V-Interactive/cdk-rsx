@@ -37,7 +37,7 @@ map; absolute allocated bytes are the Store's current allocation statistic.
 The native B-tree reserves 15 full values in each leaf and branch node. Removing
 per-head resources therefore trades descriptor work for large underfilled nodes.
 All 60 cases, raw five-pair rows, allocation/traffic/resource counters, exact
-fingerprints and source hashes are in [the evidence directory](evidence/plain-map/).
+fingerprints and source hashes are in the evidence directory.
 Wall time is not IC instructions. This first screen counts backend read/write
 bytes, immutable region loans and Rust allocations; direct native slot-copy
 bytes and mutable arena traffic are not yet measured. Thus its low lookup time

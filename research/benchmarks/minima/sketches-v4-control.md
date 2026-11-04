@@ -5,7 +5,7 @@ The separately populated sketch owner passes independent qualification:
 profiles with zero companion deltas, and four actual lifecycle stages**. These
 are 120 read and 24 mutation series. This is a qualified control for the
 [selected v5 extension](benchmark-2026-10-21.md). It does not repeat the
-original 159-row matrix in the extended actor. The [independent comparison](sketches-v4-control.json)
+original 159-row matrix in the extended actor. The independent comparison
 preserves exact fractions, accuracy totals and storage budgets.
 
 The normal prepared Wasm SHA256 is

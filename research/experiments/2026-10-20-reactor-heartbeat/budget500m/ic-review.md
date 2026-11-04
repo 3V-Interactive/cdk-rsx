@@ -63,4 +63,4 @@ The prior source/native review supports the synchronous controller design, but n
 new actual heartbeat trap-injection or KEEP test is claimed. Prior warmed idle
 cost is separate and is not subtracted. The parent README and summary agree with
 this review. Exact checks, raw hashes and comparisons are in
-[independent-review.json](independent-review.json).
+independent-review.json.

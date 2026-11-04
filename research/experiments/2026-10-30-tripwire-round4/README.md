@@ -36,7 +36,7 @@ representation alongside compression. Their union with LZ4 was not measured.
 [Actual IC qualification](final-qualification/README.md) passes five lifecycle
 and fifteen callback checks on separately identified images. These cover fresh
 installs and selected-image drained KEEP, not old peer-contract upgrades.
-[The selection record](selection.json) ties those gates to the final raw audit.
-The [evidence index](evidence/README.md) locates compressed receipts, complete
+The selection record ties those gates to the final raw audit.
+The evidence index locates compressed receipts, complete
 source archives and byte-verified local raw captures. Candidate handoff notes
 retain their historical pending scopes; this report and selection supersede them.

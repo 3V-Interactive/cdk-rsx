@@ -2,7 +2,7 @@
 
 Baseline: `d8635bfe951e98561d0b25703155a030d6e7054d`, the accepted
 [00:50 matrix](../../archive/benchmarks/reports/bench-2026-10-17-005041-comparison.md).
-The [frozen baseline receipt](../../archive/artifacts/2026-10-17-round2/baseline.json)
+The frozen baseline receipt
 identifies the full API and Map point controls. Earlier 23:40 results are
 historical context, not this round's comparison baseline.
 
@@ -52,13 +52,13 @@ authors must retain the same usable Store interface.
 
 | Candidate | Review | Exact patch SHA-256 |
 | --- | --- | --- |
-| [Ordinary-read code generation](../2026-10-17-round2-read-codegen/candidate.patch) | Pass; released for measurement | `45636ce31987502eb79e04d55d05b54b1667a33a9c380cdf7200c7af78bab6aa` |
-| [RTree private descendants](../2026-10-17-round2-rtree/candidate.patch) | Pass; released for measurement | `7b82022cd4d74ed34bb73e408e211b33b5da8728eacff0ad93aad16572b1ae3d` |
-| [Four inline cache entries](../2026-10-17-round2-cache/inline-four.patch) | Pass; released for measurement | `482b70a51c98cdbb3e78884ca6bffa8e0adfc4ecac720ef3783935a0410fe44c` |
-| [Scalar decoder inlining](../2026-10-17-round2-scalar-inline/source.patch) | Pass; released for measurement | `efd72f68d8c2fce10813fee0bf4d9efbbcc525ba547a844603beeb55827655c8` |
-| [Scoped sequence reads](../2026-10-17-round2-sequence/source.patch) | Pass; released for measurement | `3eb0ec02dab0f18f291092b625dda2881c2bf42f84f9f0b65407482654f4cf5d` |
-| [Compact immutable admission cache](../2026-10-17-round2-cache/compact-read/compact-read.patch) | Pass; released for measurement | `021ba7bbd704005defe0e95ec198a307ae28fae7b57942171aa52cd37b5eade1` |
-| [Allocator predecessor stripes](../2026-10-17-round2-allocator/candidate.patch) | Pass; released for measurement | `f53d9d9f27df673c9f909a14e8e86e16f36642295260b0d76a6bdc0a4d944d93` |
+| Ordinary-read code generation | Pass; released for measurement | `45636ce31987502eb79e04d55d05b54b1667a33a9c380cdf7200c7af78bab6aa` |
+| RTree private descendants | Pass; released for measurement | `7b82022cd4d74ed34bb73e408e211b33b5da8728eacff0ad93aad16572b1ae3d` |
+| Four inline cache entries | Pass; released for measurement | `482b70a51c98cdbb3e78884ca6bffa8e0adfc4ecac720ef3783935a0410fe44c` |
+| Scalar decoder inlining | Pass; released for measurement | `efd72f68d8c2fce10813fee0bf4d9efbbcc525ba547a844603beeb55827655c8` |
+| Scoped sequence reads | Pass; released for measurement | `3eb0ec02dab0f18f291092b625dda2881c2bf42f84f9f0b65407482654f4cf5d` |
+| Compact immutable admission cache | Pass; released for measurement | `021ba7bbd704005defe0e95ec198a307ae28fae7b57942171aa52cd37b5eade1` |
+| Allocator predecessor stripes | Pass; released for measurement | `f53d9d9f27df673c9f909a14e8e86e16f36642295260b0d76a6bdc0a4d944d93` |
 
 The first candidate adds only `#[inline(always)]` to `live_arena` and
 `decode_block`. Two reviewers verified the immutable-baseline patch. Executable
@@ -84,7 +84,7 @@ adds no cached fact or lifetime. Immutable Store-level addresses stay separate
 from mutable scope-local admissions. Removal fills inline vacancies from the
 spill map, preserving uniqueness and the invariant that a nonempty spill implies
 a full inline array. Existing invalidation paths remain unchanged. Reviewed
-[focused tests](../2026-10-17-round2-cache/inline-four-tests.patch), SHA-256
+focused tests, SHA-256
 `d848240d0bbf96d9004b941ca577b6dfe09317029de5b28f750e21b5c1a112ba`,
 cover pinned, evicted and still-cached spill entries, nested reads, reuse and
 retirement with both direct and copying backings. Reported native `Read`/`Write`
@@ -115,10 +115,10 @@ are initialized allocation bytes. Views deliberately become non-`Copy`; ordinary
 method syntax stays the same. This increases per-view storage and first-lookup
 copy size, which the screen must measure rather than treating caching as an
 automatic improvement.
-Reviewed [sequence tests](../2026-10-17-round2-sequence/tests.patch)
+Reviewed sequence tests
 (`2d990804a609210f49a6e01ce522846ed6e65e2a678f958f68300cc1d2ac2185`)
 cover alias mutation, reuse, empty/refill and Ring/Log positions. The
-[retirement supplement](../2026-10-17-round2-sequence/supplemental.patch)
+retirement supplement
 (`515c3880f781473a4577219603659f8ea7d8e6d9da196451871d31b42fd52700`)
 warms all three views, replaces their owning attachments and retires/reclaims
 the old resources. Cached views must still reject them in both placements.
@@ -137,7 +137,7 @@ an unreleased prototype reset, with no old-format adapter or migration path.
 
 ## Reviewed measurements
 
-The [ordinary-read screen](../../archive/benchmarks/results/2026-10-17-round2-read-codegen/comparison/summary.json)
+The ordinary-read screen
 passes independent evidence review. Across 470 complete selected cases, 396
 improve in both body and inner instructions; 74 Deque controls are unchanged and
 none regress. All 228 population-memory comparisons are unchanged. All 104 Map
@@ -155,7 +155,7 @@ two helper calls; the retained artifact is 188 bytes smaller. The source and
 measurements support including this candidate in combined qualification, not
 accepting it as a separately qualified final implementation.
 
-The [RTree screen](../../archive/benchmarks/results/2026-10-17-round2-rtree-access/comparison/summary.json)
+The RTree screen
 passes independent review against 00:50: 101 of 132 cases improve in both
 intervals, while 31 controls add 20–328 instructions. The largest percentage
 residual is 0.314% body/1.761% inner. All 114 population-memory comparisons are
@@ -171,7 +171,7 @@ proofs survive between pages. Decoded client continuations intentionally lose
 those proofs. These gains do not establish identical speedups for separate
 client query calls.
 
-The [inline-four screen](../../archive/benchmarks/results/2026-10-17-round2-inline-four/comparison/summary.json)
+The inline-four screen
 passes evidence review but supports rejection. Of 892
 API cases, 235 improve whole-body cost and 657 regress, despite 801 improving
 internally. Every one of the 104 Map point body rows regresses. All 418 memory
@@ -183,7 +183,7 @@ possible contributors. Review verified the exact source/test patches, 337
 archived inputs, 139 compiler inputs, 14 Wasms, 168 native passes and 22 cleanup
 receipts. The candidate is rejected; no inline-width tuning is implied.
 
-The [compact-read screen](../../archive/benchmarks/results/2026-10-17-round2-compact-read/comparison/summary.json)
+The compact-read screen
 passes evidence review: 505 body rows improve, 310 are unchanged and 77 regress;
 inner counts are 509/310/73. All 418 memory comparisons are unchanged. Map points
 show 80 improvements and 24 unchanged cases in both intervals, with exact
@@ -196,7 +196,7 @@ original one-entry inline cache, exact source/tests, 336 archived inputs,
 139 compiler inputs, 14 Wasms, 165 native passes and 22 cleanup receipts.
 Combined evidence must decide whether these tradeoffs remain worthwhile.
 
-The [sequence-view screen](../../archive/benchmarks/results/2026-10-17-round2-sequence-windows/comparison/summary.json)
+The sequence-view screen
 passes independent evidence review and supports rejecting the default cache.
 Of 588 cases, 24 improve and 564 regress in both instruction intervals; all
 342 population-memory comparisons are unchanged. The useful gains are the
@@ -209,7 +209,7 @@ Review matched the exact source, initial tests and retirement supplement,
 putting the cache in every ordinary view; an explicit batch operation remains
 only a possible future experiment.
 
-The [scalar-inline screen](../../archive/benchmarks/results/2026-10-17-round2-scalar-inline/comparison/summary.json)
+The scalar-inline screen
 passes independent evidence review: all 470 API cases improve in both intervals,
 all 228 population-memory comparisons are unchanged, and all 104 Map point rows
 improve with exact three-trial repetition and unchanged outputs/memory. Ordinary
@@ -219,7 +219,7 @@ sole attribute addition, 336 archived inputs, 117 compiler inputs, eight Wasms,
 88 native passes and 12 cleanup receipts. This supports combined qualification;
 it does not turn a standalone screen into full lifecycle qualification.
 
-The [allocator-stripes screen](../../archive/benchmarks/results/2026-10-17-round2-allocator-stripes/comparison/summary.json)
+The allocator-stripes screen
 passes evidence review and supports rejection. It reports 476 wins and 88 losses
 in both intervals, but 464 wins save only 1–9 instructions and two more save 25.
 NodeStore 100k single removal improves 17–18%; 10k insertion worsens 17–19% and
@@ -236,7 +236,7 @@ layout's workload tradeoffs; format 10 is excluded from the selected source.
 
 ## Selected source
 
-The selected [four-candidate composition](../../archive/artifacts/2026-10-17-round2/combined/composition.json)
+The selected four-candidate composition
 passes exact reconstruction review at composition SHA-256
 `4b81f03049728bab59b43b0ef1ee971573791102e57762141af37864465c8e8c`.
 Applying its five approved patches to `d8635bf` in memory reproduces the live
@@ -249,7 +249,7 @@ views, inline-four and the separately developed new collections are absent.
 This establishes the source identity used by the completed qualification and
 measurements below.
 
-The combined [Map points](../../archive/artifacts/2026-10-17-round2/combined/points-comparison.json)
+The combined Map points
 pass independent evidence review: 312 samples cover 104 cases, all improving in
 both body and inner intervals with exact three-trial repetition and unchanged
 outputs/memory. Ordinary insert/hit/miss median gains are about
@@ -274,8 +274,8 @@ cases improve: 100k population by about 39–40%, and same-update full paged sea
 by about 41–74%. Of the 1,986 improving cases, 1,787 improve by less than 1%.
 These workload results do not define a single application-wide speedup.
 
-The [actual qualification](../../archive/artifacts/2026-10-17-round2/qualification/qualification.md)
-and [execution provenance](../../archive/artifacts/2026-10-17-round2/qualification/execution-provenance.json)
+The actual qualification
+and execution provenance
 also pass independent review. Native logs reproduce 982 passing executions across
 overlapping configurations, with three existing ignored documentation cases.
 Static contracts and wasm64 contracts pass. All 305 live/archive inputs, 294 build
@@ -314,7 +314,7 @@ remain intact. This approves diagnostic execution, not production-cost
 attribution. Phase-only workloads have no ordered trace; disabled trace output
 must not be reported as zero accessed pages.
 
-The [completed diagnostic run](../../archive/artifacts/2026-10-17-round2/profile/execution.json)
+The completed diagnostic run
 passes independent source, artifact, compiler-closure and raw-ledger review:
 117 samples cover 13 workloads, three modes and three identical repetitions.
 All diagnostic calls report zero overflow, unfinished spans and dropped events.

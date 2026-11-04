@@ -104,7 +104,7 @@ Outputs remain outside the worktree under `rrt/tmp/stable-round3/bytes-compact/`
 [post-run source guard](../../../rrt/tmp/stable-round3/bytes-compact/heavy16/process-receipt.json),
 [final native log](../../../rrt/tmp/stable-round3/bytes-compact/native-workspace.log),
 [independent constructor fix](../../../rrt/tmp/stable-round3/bytes-compact/shared-slice-size-guard.patch).
-The [compact receipt](bytes-compact-receipt.json) pins their hashes. The canonical
+The compact receipt pins their hashes. The canonical
 SDK build stage took 128.99 host seconds and Heavy16 took 188.62 host seconds,
 overlapping other lanes; neither is a selection metric. No binary or duplicate
 raw trace packet is committed.

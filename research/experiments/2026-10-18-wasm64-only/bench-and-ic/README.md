@@ -5,7 +5,7 @@ selector or alternate RSX32 profile. Final artifact checks still establish the
 actual memory width. The generic benchmark inspector and observer retain memory32
 encoding only for independent upstream IC CDK comparison controls.
 
-These receipts qualify the frozen changes over `2b283f1`; [source.patch](source.patch)
+These receipts qualify the frozen changes over `2b283f1`; source.patch
 records the dirty implementation tree, and the application/benchmark input
 inventories identify the exact measured sources. All builds use the pinned
 nightly compiler and PocketIC 16.0.0. No source changes occurred during either
@@ -22,17 +22,17 @@ profiles, observer preservation proofs and reproducible build commands remain.
 | Compared cycle debits and memory | All 184 cycle debits and before/after snapshots identical |
 | Process cleanup | Application server stopped; benchmark workers/servers reaped |
 
-The [application report](apps/report.json) covers ordinary install and changed-Wasm
+The application report covers ordinary install and changed-Wasm
 KEEP upgrades, Shop's explicit root/inventory conversion, latest writes, query
 growth discard, both-arena trap rollback, real callbacks and competing ingress,
 64 callback-trap cleanups, timers, and the upgrade drain boundary. Its before/after
 source inventories contain 383 entries. This run does not repeat the separate
 large raw-memory/DTS campaign.
 
-The [benchmark raw receipt](bench/api.json.gz) preserves all 581 fingerprinted
+The benchmark raw receipt preserves all 581 fingerprinted
 inputs, artifact hashes and complete endpoint observation intervals. Its
-[summary](bench/summary.csv), [per-trial measurements](bench/samples.csv), and
-[baseline comparison](comparison.json) distinguish complete synchronous endpoint
+summary, per-trial measurements, and
+baseline comparison distinguish complete synchronous endpoint
 instructions from body/inner components and observed cycle prices. The whole
 counter includes the small observer/precharged-tail cost and excludes
 scheduler-only accounting. A no-op precedes every measured sequence; diagnostics
@@ -57,7 +57,7 @@ cargo build --locked --release --manifest-path ver1/tests/apps/Cargo.toml \
 BENCH_KINDS=map BENCH_SIZES=100 BENCH_TRIALS=1 BENCH_JOBS=2 bash bench/run.sh
 ```
 
-[Host checks](host-checks.json) also cover all changed drivers, RSX memory32
+Host checks also cover all changed drivers, RSX memory32
 rejection while preserving upstream inspection, artifact reuse, report and merge
 validation. The [independent review](../ic-review.md) records the separate source and
 receipt audit.

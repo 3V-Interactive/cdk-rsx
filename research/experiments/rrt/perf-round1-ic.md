@@ -91,7 +91,7 @@ packing and simulated-time throughput separate.
 The continuation includes all scheduled business/storage/transport work; its
 large share is not scheduler overhead. Samples cover the full original returning
 Wasm entry with tiny observer overhead, excluding post-sample observer
-bookkeeping and replica-only round charges. The [outer-observer receipt](phase1-ic-results-2026-10-18/outer-observation-receipt.json)
+bookkeeping and replica-only round charges. The outer-observer receipt
 pins source/artifact identity, endpoint totals, callback closure and overhead.
 
 ## Same-boundary Motoko instruction control
@@ -123,7 +123,7 @@ These are observed whole-pipeline totals over the same exact work, not a ratio
 of receiver body timers or inverted cycle prices. The phase-two observer changes
 its schedule slightly, as described below. [Motoko artifact, coverage, callback
 closure and control perturbation](instruction-profile/2026-10-18/motoko-outer-8-receipt.json),
-[small exact-work qualification](instruction-profile/2026-10-18/motoko-outer-small-receipt.json).
+small exact-work qualification.
 
 The fixed trial offers 18,000 roots over 18 seconds and produces 180,000 logical
 deliveries. Its maximum possible full feed-plus-drain rate is therefore 10,000
@@ -187,7 +187,7 @@ batches and uses 5,423,436,861,952 observed cycles, with the same drain rounds.
 The SDK increment reduces instructions in this combined workload, while the
 candidate still fails the no-regression gate relative to the original baseline.
 Equal rounds at this offered load establish neither saturation nor a capacity
-win. [Phase-two Chat sources, API, exact work, endpoint totals and hashes](phase2-ic-results-2026-10-18/chat-comparison-receipt.json).
+win. Phase-two Chat sources, API, exact work, endpoint totals and hashes.
 
 Both phase-two heavy trials complete all original work and drain with zero
 traps/rejections. Eight cells take 307 rounds and 4,933 batches, improving
@@ -203,8 +203,8 @@ the cycle difference is not a pure observer-overhead estimate. This mixed result
 fails the combined no-regression gate. [Heavy counts, source hashes, callback
 closure and endpoint totals](phase2-ic-results-2026-10-18/fourcans-comparison-receipt.json).
 
-Evidence: [phase-one counts, provenance and file hashes](phase1-ic-results-2026-10-18/complete-workloads-receipt.json),
-[Chat API and small qualification](phase1-ic-results-2026-10-18/chat-qualification-receipt.json),
+Evidence: phase-one counts, provenance and file hashes,
+Chat API and small qualification,
 [original controls](rsx-native-comparison-2026-10-18.md), and
 [complete instruction attribution methodology and baseline](instruction-profile/results-2026-10-18.md).
 
@@ -268,7 +268,7 @@ rejected later cache candidate. Existing port-parity failures remain separate
 correctness work; no performance qualification changes the Motoko behavior,
 workload, timing, admission, budget or callback conditions.
 
-[Full heavy raw results, endpoint totals, exact drain and source hashes](phase3-ic-results-2026-10-18/fourcans-comparison-receipt.json).
+Full heavy raw results, endpoint totals, exact drain and source hashes.
 The [short exact-work screen](heavy-screen-2026-10-18.md) now provides a fast
 preliminary gate using existing artifacts; it does not replace these full gates.
 
@@ -352,7 +352,7 @@ separate from observer overhead. Host execution takes 355.30/356.81 seconds;
 canonical build wall time is 355.80 seconds, separately recorded.
 
 Together with the independently completed SDK regression gates—1,024 original
-API cases, 857 native tests, and the [2,568-call populated application screen](performance/sdk-phase3-app-screen/receipt.json)
+API cases, 857 native tests, and the 2,568-call populated application screen
 with no per-case instruction regression—this supports the phase-three
 performance increment, adopted in main as `d1a14f8d`. The frozen measured
 artifacts remain pinned to `8dc4eeae`; their source and build receipts are
@@ -361,11 +361,11 @@ above. The newer parity fixes, ranked-edge representation and inline-payload
 changes stay separate until their combined behavioral and performance gates
 pass. The target of twice Motoko throughput is not achieved.
 
-[Exact current-main Chat comparison and hashes](main59-chat-results-2026-10-18/comparison-receipt.json),
-[complete Chat graph/transport work parity](main59-chat-results-2026-10-18/work-parity-receipt.json),
-and [phase-three heavy comparison](phase3-ic-results-2026-10-18/fourcans-comparison-receipt.json).
+Exact current-main Chat comparison and hashes,
+complete Chat graph/transport work parity,
+and phase-three heavy comparison.
 
-The isolated ranked-edge candidate now passes a [focused actual IC lifecycle gate](qualification/perf-round1-ranked-edge/receipt.json):
+The isolated ranked-edge candidate now passes a focused actual IC lifecycle gate:
 fresh format 11, shared aliases, late-trap rollback, two same-format KEEP
 upgrades, and atomic rejection in both format 10/11 directions. Its 78.32-second
 small fixture build and 2.61-second execution qualify those specific boundaries,
@@ -402,7 +402,7 @@ ordinary/observer workloads and selected combined lifecycle gates pass below.
 Root reports the same SDK source passes 1,017 native tests and the
 2,568-call populated app screen with exact behavior and no instruction regressions.
 
-[Phase-four source, observer and short-screen evidence](phase4-ic-results-2026-10-19/comparison-receipt.json).
+Phase-four source, observer and short-screen evidence.
 
 ## Phase-four full heavy comparison
 
@@ -458,13 +458,13 @@ win. All 111,475 observed peer callbacks and 4,013 timer pairs close; there are
 no continuations or cleanup calls. Ordinary/observer batches and latency differ
 slightly, so their 0.02236% cycle delta is not a pure observer-overhead estimate.
 Exact work, endpoints, host/simulated times and lifecycle status are in the
-[combined comparison receipt](phase4-ic-results-2026-10-19/comparison-receipt.json).
+combined comparison receipt.
 
 The selected combined lifecycle gates are complete. The [ValueSlot actual IC
 packet](../../ver1/research/experiments/value-slot-ic/receipt.json) passes 10 checks
 for owning aliases, fitting/external fallback, late publication rollback,
 two KEEP operations, incompatible-contract rejection and bounded reclamation.
-The unchanged [Takt actual IC suite](qualification/perf-round1-phase4-takt/receipt.json)
+The unchanged Takt actual IC suite
 passes all 16 checks on exact frozen combined source `3a2c1606`, including typed
 migration, KEEP, graph blocking, physical handler ownership, late/sibling
 callbacks and unresolved ReadOnly addresses. All 497 outer inputs and four

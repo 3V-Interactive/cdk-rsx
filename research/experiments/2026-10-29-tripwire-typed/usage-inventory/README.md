@@ -7,7 +7,7 @@ reviewed integration overlays rather than claiming main already contains them.
 No product source, Cargo build, generated workflow or frozen artifact changed
 in this read-only inventory task.
 
-[The inventory](inventory.json) records 221 path/revision/SHA256/disposition
+The inventory records 221 path/revision/SHA256/disposition
 entries across main context and pending overlays. It excludes dated research,
 playground source snapshots, generated/OUT_DIR outputs, caches, targets,
 artifacts and vendor source. Only the intended maintained paths of frozen
@@ -24,10 +24,10 @@ integration commits are inspected from their Git blobs.
 | `cdk-rsx/ver1/crates/cdk-rsx-tripwire/tests/nested_source.rs` | Follow-up `74b4e6c`: positive `Outer.frame` now uses `Nested<Inner,512>`, direct InnerArgs and getter. Separate `RawEnvelope` preserves genuine opaque Source copy/uninit/empty-range tests. |
 | `cdk-rsx/ver1/crates/cdk-rsx-tripwire/tests/structure.rs` | Follow-up `74b4e6c`: selected Partition uses `Message::open_window`; raw Bytes remain essential for injecting malformed child directories. Entered flag changes only after successful open. |
 
-The [75-case/4,324-byte corpus receipt](../usage-native/summary.json) covers the
+The 75-case/4,324-byte corpus receipt covers the
 maintained RRT migration and actual old/new producer equality on SDKb8, with an
-SDK4af control. The SDK follow-up [patch](sdk-test-followup-74b.patch) and
-[native receipt](../sdk-test-usage/summary.json) cover the two final test-only
+SDK4af control. The SDK follow-up patch and
+native receipt cover the two final test-only
 changes. Read-only review independently matched their two Git blob hashes to
 identical before/after source maps and verified nine passing tests in the log.
 
@@ -59,7 +59,7 @@ identical before/after source maps and verified nine passing tests in the log.
 ## Documentation
 
 SDK `docs/tripwire.md` lines59–64 in b8/54d had recommended an adapter closure
-for a known child. [Commit b549's exact guide update](guide-update-b549.patch)
+for a known child. Commit b549's exact guide update
 now leads with `Nested<Child>` and the generated getter, and uses
 `Message::open_window(field.window(), cap)` inside an explicitly selected tag's
 branch. No additional old nested guidance was found in current SDK/harness

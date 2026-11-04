@@ -150,12 +150,12 @@ aligned 64 KiB first access and first dirty costs 80k within one physical
 execution; later executions begin fresh tracking. Cooperative 500M checks include
 costs already encountered, while later cleanup belongs to the complete ledger.
 These source facts remain separate from the measured pinned PocketIC artifact.
-Independent [review receipt](evidence/independent-review.json) from
+Independent review receipt from
 `/root/forum_analytics_review` found no blocker in identity, stale tickets,
 ordering, removal or shutdown. The review did not run more tests.
 
-The bounded [results receipt](results.json) records the measured totals and
-artifact/source boundaries. The committed [portable evidence](evidence/README.md)
+The bounded results receipt records the measured totals and
+artifact/source boundaries. The committed portable evidence
 contains complete audits/comparison, canonical manifests, all per-execution
 costs, source patch/hashes and native/lifecycle/review receipts, with a standalone
 hash/cost verifier. Complete artifacts, source capsules, commands,

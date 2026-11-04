@@ -245,8 +245,8 @@ fixture results, not the single-map IC benchmark:
 | Shared placement, 1,024-byte values | 2,240 → 562 | 113 → 115 | 261 → 264 |
 | Affinity placement, 1,024-byte values | 2,240 → 584 | 87 → 89 | 244 → 249 |
 
-Sources: [before locality CSV](../../archive/artifacts/2026-10-16-store-fast/locality/summary.csv),
-[phase-one locality CSV](../../archive/artifacts/2026-10-16-store-implementation/locality/summary.csv),
+Sources: before locality CSV,
+phase-one locality CSV,
 [diagnostic source](../../../ver1/crates/cdk-rsx-bench/src/bin/locality.rs).
 Role counts overlap: allocation headers are metadata in the same regions as
 index/value payloads. Do not add metadata, index and value region counts or
@@ -260,8 +260,8 @@ Map's 32-hit loop changed from 75,697.4 to 56,417.2 instructions/operation at
 retained Deque indexed reads also grow from 31,833.3 to 137,850.3 between those
 sizes. This is evidence of a remaining size-dependent cost, not attribution of
 that cost to page tracking or one extra tree level.
-[Frozen Map results](../../archive/benchmarks/results/2026-10-16-163407/map-after.json),
-[frozen collection results](../../archive/benchmarks/results/2026-10-16-163407/collections-after.json).
+Frozen Map results,
+frozen collection results.
 
 In phase one's format 6, each 1-MiB data arena has a 12-KiB metadata prefix.
 The new 512-byte live-start bitmap occupies the existing prefix at offset 8,256;
@@ -269,7 +269,7 @@ the arena stride remains 1 MiB + 12 KiB. A read can therefore consult authority
 metadata far from its block, even after replacing many buddy-tree reads with
 one bitmap read. The bitmap did not add another 12 KiB to every arena.
 [Frozen source archive](../../archive/artifacts/2026-10-16-store-implementation/phase1-source.tar.gz),
-[source manifest](../../archive/artifacts/2026-10-16-store-implementation/phase1-manifest.json).
+source manifest.
 
 Candidate shared-layout experiments include packing read-hot liveness metadata
 separately from allocator-only buddy metadata, or grouping it with descriptors
@@ -297,7 +297,7 @@ It makes volatile retained accesses and eight-byte stable calls, using committed
 nonzero values, an already-touched scratch word, independent update messages and
 paired counter-0 intervals. All 378 calls verified their values; all 126 cases
 had identical counters/checksums across three trials.
-[Probe source, protocol, results and limitations](../../archive/artifacts/2026-10-16-store-implementation/region-probe/README.md).
+Probe source, protocol, results and limitations.
 
 Matched first-versus-repeat differences measured **80,000 instructions per
 distinct 64-KiB retained read region** and **160,000 per initially untouched
@@ -411,8 +411,8 @@ storage and counter-0 intervals. Point setup, Set distributions and Ring batch
 sizes also differ. The compiler version banner alone does not identify its
 actual source. Do not relabel those ratios as a newly matched run.
 [Harness boundaries](../../../bench/README.md#archived-mofast-reference),
-[Imported Map provenance](../../../bench/reference/mo-fast/import.json),
-[verified source/archive hashes](../../archive/artifacts/2026-10-16-store-fast/external-source-provenance.json).
+Imported Map provenance,
+verified source/archive hashes.
 
 ## Source scope and design freedom
 

@@ -22,7 +22,7 @@ handles. The ten owning-value checks cover full payloads and aliases, external
 fallback, same-write moves, rollback, KEEP, rejection and bounded reclamation.
 All three 32-payload churn batches take exactly 160 budget-one cleanup units.
 
-The [receipt](receipt.json) indexes all 47 archive members, including the three
+The receipt indexes all 47 archive members, including the three
 Wasms, 18 canonical output hashes, source snapshot and post-IC guard, build logs,
 unchanged runner and helper pins, raw assertions and source review. The exclusive
 warm target was released before the IC run. No new native or broad suite was

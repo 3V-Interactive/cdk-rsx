@@ -59,7 +59,7 @@ notification and returned-error plan. All 474 guarded source inputs were
 unchanged. The only subsequent edit removed the unused workspace dependency
 alias; Rust source, lockfile and resolved dependencies remained unchanged.
 Full SDK/RRT locked offline metadata passed for native and wasm64 afterward.
-Native receipts and logs are archived under [build/native/](build/native).
+Native receipts and logs are archived under build/native/.
 The fresh canonical Wasm build and complete Heavy16 run passed, with source
 inputs unchanged. The matched run saved 0.80% total instructions but took 6.15%
 more simulated time; see the [results and scope](README.md). This remains an

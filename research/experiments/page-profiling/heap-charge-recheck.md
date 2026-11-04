@@ -13,7 +13,7 @@ the sibling checkout's modified working files. It independently checked the
 configuration, constructor, fault handler, instruction counter, execution
 boundaries and existing raw calibration. It did not build IC, rerun PocketIC or
 measure a deployed canister. Exact source SHA256 groups and rechecked evidence
-hashes are in [source-and-calibration-audit.json](recheck-heap/source-and-calibration-audit.json).
+hashes are in source-and-calibration-audit.json.
 
 | Identity checked | Source comparison |
 | --- | --- |
@@ -141,12 +141,12 @@ exercise that state behavior. Trapped execution produces
 while executed instructions remain accounted for.
 
 **Evidence strength and model implications.** This review revalidated the
-[original calibration receipt](calibration-review.json), its five referenced
+original calibration receipt, its five referenced
 file hashes, and all **22 exactly equal result objects** across 16.0/16.1
 (11 cases, two separate updates each). It also independently checked the raw
-[boundary](calibration-followup/boundary-results.json),
-[high-address](calibration-followup/high-results.json) and
-[copy](calibration-followup/copy-results.json) JSON: each case repeats across
+boundary,
+high-address and
+copy JSON: each case repeats across
 two updates. Unchanged fill/store contents still incur first-write fees on the
 second committed entry. These are uninstrumented body Counter0 intervals;
 argument copy, optional destination prewarm and reply are outside them.

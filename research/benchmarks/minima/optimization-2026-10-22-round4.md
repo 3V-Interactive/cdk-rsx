@@ -2,7 +2,7 @@
 
 Selected source **`53f7b15f`** is compared with the previous qualified compiled source **`17c8cec7`** (starting Main `ea1bf9f5` has identical measured inputs). Controls are reused by exact artifact, source and workload identity. These are mean complete replicated endpoint instructions: page charges, request/reply, preparation, sorting, verification and cleanup are included. There is no no-op subtraction.
 
-[Exact existing-function data](optimization-2026-10-22-round4.json), [every existing case](../../experiments/2026-10-22-minima-round-four/functions.csv), [new query cases](../../experiments/2026-10-22-minima-round-four/batch-queries.csv), [selection/rejections](../../experiments/2026-10-22-minima-round-four/README.md), and [evidence](../../experiments/2026-10-22-minima-round-four/evidence/README.md).
+Exact existing-function data, every existing case, new query cases, [selection/rejections](../../experiments/2026-10-22-minima-round-four/README.md), and evidence.
 
 The existing matrix has **378 cases across all 26 families**: 322 lower, 24 equal and 32 higher endpoint means. This includes 43 controls. A separate 48-case query lane adds 100,000-key frozen-map/set workloads at batch sizes 32 and 256: 30 lower and 18 higher. Each case uses 32 fresh calls after an unmeasured warmup. Persistent fixture population happens in earlier calls; temporary-builder input generation, population, verification and destruction remain measured. The 426 cases contain 13,632 measured executions and 13,600 saved business replies, excluding no-op replies.
 

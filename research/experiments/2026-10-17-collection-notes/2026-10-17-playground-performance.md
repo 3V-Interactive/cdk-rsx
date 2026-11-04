@@ -25,7 +25,7 @@ denote bytes; the others denote entries. Ordinary generated module-field access
 and root-scope admission/finalization remain in the measured paths. This is a
 focused preservation check, not a replacement for the complete 13-family suite.
 
-The [frozen plan](../../archive/artifacts/2026-10-17-playground-remediation/performance/plan.json)
+The frozen plan
 records the exact selection and baseline identities. The
 [comparison program](../2026-10-17-playground-remediation/compare.py)
 requires identical benchmark fixture, runner, protocol, catalog and tooling
@@ -36,11 +36,11 @@ pin. Requests, operation counts and cardinalities must match; only opaque
 NodeStore identity bytes are normalized by encoded width. Every sample must pass
 the existing logical correctness oracles.
 
-The [comparison receipt](../../archive/artifacts/2026-10-17-playground-remediation/performance/comparison/summary.json)
+The comparison receipt
 records the exact identities, source differences and validation inputs. Complete
-[instruction](../../archive/artifacts/2026-10-17-playground-remediation/performance/comparison/instructions.csv),
-[message-step](../../archive/artifacts/2026-10-17-playground-remediation/performance/comparison/steps.csv)
-and [memory](../../archive/artifacts/2026-10-17-playground-remediation/performance/comparison/operation-memory.csv)
+instruction,
+message-step
+and memory
 tables retain every selected observation. There are no instruction or memory
 regressions to omit. Twelve final Wasms passed preparation, Candid validation and
 the compiler-input closure audit. The archived canonical Wasm target flags and
@@ -62,8 +62,8 @@ Compile-time graph evaluation was observed separately with seven small native
 Store-only fixtures. Every fixture forces `CONTRACT`, `OBJECT_CONTRACT`, `SCHEMA`
 and `REFERENCE_DEPTH` evaluation. Source hashes remained unchanged and all
 dependency artifacts were already fresh; each completed fixture itself was
-rechecked. The [generator and plan](../2026-10-17-playground-remediation/compile-scaling/plan.json)
-and [raw receipt](../../archive/artifacts/2026-10-17-playground-remediation/performance/compile-scaling/receipt.json)
+rechecked. The generator and plan
+and raw receipt
 record exact inputs and command lines.
 
 | Statically authored type graph | Native check elapsed | Outcome |
@@ -92,6 +92,6 @@ qualification corrected stale schema assertions, a test feature gate and static
 probe fixtures. The derive's changed assertions are entirely inside `cfg(test)`;
 its production prefix remains byte-identical. The benchmark archive intentionally
 retains its measured source snapshot. The
-[native adjustment record](../../archive/artifacts/2026-10-17-playground-remediation/native/README.md)
-and [application delta receipt](../../archive/artifacts/2026-10-17-playground-remediation/apps/final-test-only-source-delta.json)
+native adjustment record
+and application delta receipt
 separate these test changes from the unchanged measured runtime implementation.

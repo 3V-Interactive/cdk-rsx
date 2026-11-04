@@ -115,10 +115,10 @@ temperatures and establish no compile speedup. All 40 probe processes together
 took 2.360 s wall time. Both binaries used the same exclusive native target,
 release profile, 16-job ceiling and the pinned content-freshness settings.
 
-[Receipt](qualification/rechain-idempotency-snapshot-2026-10-19/receipt.json),
-[exact unchanged encoding/contract inputs](qualification/rechain-idempotency-snapshot-2026-10-19/source-proof.json),
-[all comparison ranges and digests](qualification/rechain-idempotency-snapshot-2026-10-19/comparison.json),
-[compact raw replay](qualification/rechain-idempotency-snapshot-2026-10-19/replay.tar.gz),
+Receipt,
+exact unchanged encoding/contract inputs,
+all comparison ranges and digests,
+compact raw replay,
 and [comparison driver](experiments/rechain-snapshot/compare-native.py).
 The 29 KB archive contains logs and hashes, not another SDK/control source packet
 or executable copy. Saved native binaries remain in the isolated tree's ignored

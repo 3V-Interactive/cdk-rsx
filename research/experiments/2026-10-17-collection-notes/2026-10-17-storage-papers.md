@@ -59,7 +59,7 @@ without adopting that recovery protocol.
 
 The current Map routes fixed-width branch keys directly from bytes but still
 materializes branches for structural changes. The
-[NodeStore replay](../../archive/artifacts/2026-10-16-node-delete-replay/README.md)
+NodeStore replay
 identifies substantially more separator materialization with wider branches;
 it does not itself measure those instructions. Implement packed split,
 redistribution and merge using bounded scratch space and encoded run copies.

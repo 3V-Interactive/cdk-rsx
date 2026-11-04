@@ -47,7 +47,7 @@ while physical ownership remains, caught failure metrics and dynamic IDs; two
 large-data/error fallback tests including terminal failure/reopen/cleanup; and
 the new result-retention regression. The prior 52-test adoption gate and exact
 adapter/primitive gates remain separately scoped to their recorded sources.
-[Evidence](evidence/terminal/) contains all raw outputs, binary/source hashes,
+Evidence contains all raw outputs, binary/source hashes,
 530 unchanged guarded runtime/build/harness inputs, content fingerprints, the
 16-job build and the complete focused log. Library `e757e488` remains unchanged.
 

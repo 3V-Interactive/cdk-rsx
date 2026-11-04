@@ -60,9 +60,9 @@ not claim node merging, since that operation is outside this generator.
 ## Results
 
 All 81 replays passed logical equivalence and independent expected-work checks,
-with source hashes unchanged. Evidence is [qualification.json](qualification.json),
-[qualification.csv](qualification.csv), [smoke.json](smoke.json),
-[smoke.csv](smoke.csv) and [verification.json](verification.json). The main packet
+with source hashes unchanged. Evidence is qualification.json,
+qualification.csv, smoke.json,
+smoke.csv and verification.json. The main packet
 took about 72 seconds of Python experiment time. The source suite passed 60 tests;
 the [independent IC review](ic-review.md) checked all packet arithmetic and matched
 twelve independent physical-touch replays to their recorded rows.

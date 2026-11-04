@@ -3,7 +3,7 @@
 Frozen implementation `b4e0eb09` passes component qualification. It reduces
 complete Heavy16 instructions by **0.800424%** from dense-only while improving
 both latency scopes. Actual-main integration and retained-RRT protection remain
-separate parent-owned gates. The [compact receipt](INLINE-LOANS-RECEIPT.json)
+separate parent-owned gates. The compact receipt
 pins the ordinary artifact, native checks, complete raw audit and lifecycle run.
 
 This isolated variant starts at dense-buffer source `25904736`, artifact

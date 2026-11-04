@@ -1,4 +1,4 @@
-# Research and evidence
+# Research notes and reports
 
 For the implemented system, start with the
 [SDK documentation](https://github.com/Neutrinomic/cdk-rsx/blob/757bf506bb84c6487d6b367d56bb7f7bed96aea3/docs/README.md) and Newstack's
@@ -10,15 +10,17 @@ been superseded.
 | --- | --- |
 | Latest recorded results and their measurement scope | [Benchmarks](benchmarks/README.md) |
 | Designs, profiles, simulations and attempted optimizations | [Experiments](experiments/README.md) |
-| Superseded guides, older reports and frozen evidence | [Archive](archive/README.md) |
+| Superseded guides and older written reports | [Archive](archive/README.md) |
 | Changes and notes recovered from removed worktrees | [Worktree recovery](experiments/worktree-recovery/README.md) |
 | Compute and memory design note | [Game of compute and memory](game_of_compute_and_memory.md) |
 
 Keep experiment narratives, including unsuccessful attempts, in `experiments/`.
-Put new run output in `benchmarks/<suite>/`; link its source identity and audit
-from the experiment that made the decision. Move superseded results into the
-single archive. Do not copy performance totals into current guides.
+Keep source identities, method, findings and useful summary tables in Markdown.
+Generated results, traces, receipts, binaries, source snapshots and archives are
+not versioned. Write run output to ignored `tmp/` or `playground/` directories
+and remove it after use. Keep reusable benchmark code and genuine test fixtures
+with their benchmarks or tests. Do not copy performance totals into current guides.
 
-Historical receipts preserve original paths and hashes. A removed worktree path
-is provenance, not a promise of a currently runnable checkout. Frozen source
-snapshots describe their recorded revision; use current docs for new applications.
+Historical reports describe their recorded revisions. Their old paths and hashes
+do not imply that raw files or checkouts are available. Reproduce measurements
+with fresh local runs; use current documentation for new applications.

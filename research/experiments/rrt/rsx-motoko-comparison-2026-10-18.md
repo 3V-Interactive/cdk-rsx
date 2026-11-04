@@ -51,11 +51,11 @@ whole-workload Rust instruction total is available yet. Timed workflow waits
 also constrain this tiny run, so equal rounds do not establish equal capacity.
 
 Raw results:
-[Motoko](qualification/fourcans-motoko-final-small.json.gz),
-[Rust](qualification/fourcans-rsx-first-small.json.gz).
+Motoko,
+Rust.
 Rust Wasm SHA-256:
 `befd8f2fe910cb3cc9f10029a07a39b386bff9a06fc99c6408812bc1c9ef6d01`.
-The [source snapshot metadata](matched-large-2026-10-18/rsx-first-baseline-source.json)
+The source snapshot metadata
 pins 566 local SDK/RRT files. It was captured after the Fourcans build and during
 the chat build while those sources were frozen; it is not a retroactive claim
 that the builder captured every input. External dependency bytes and outputs
@@ -105,9 +105,9 @@ straddled one existing benchmark round; they are not an atomic per-round
 profile. They show the cooperative budget is frequently exhausted, but do not
 identify which code consumes it. No full Rust instruction count is inferred.
 
-Raw results: [Motoko](matched-large-2026-10-18/motoko-fourcans-8.json.gz),
-[first stable Rust](matched-large-2026-10-18/rsx-stable-first-fourcans-8.json.gz),
-[live diagnostic](qualification/fourcans-rsx-live-diagnostic.json.gz).
+Raw results: Motoko,
+first stable Rust,
+live diagnostic.
 The Rust artifact is the same `befd8f2f…` binary and frozen source snapshot as
 the small case above. Later fixes and placement experiments must be separately
 identified and compared against their own matching stable build.
@@ -137,8 +137,8 @@ subsequent recovery, rather than reporting an overloaded window as sustainable
 throughput. Rust records 3,267 instruction-budget yields in 3,499 scheduler turns;
 those counts are not a full-workload instruction measurement.
 
-Raw results: [Motoko](matched-large-2026-10-18/motoko-fourcans-16.json.gz),
-[first stable Rust](matched-large-2026-10-18/rsx-stable-first-fourcans-16.json.gz).
+Raw results: Motoko,
+first stable Rust.
 The Rust binary and source snapshot match the eight-cell and smoke runs.
 
 ## Chat small load, four cells over two subnets
@@ -164,8 +164,8 @@ last API inspection currently fails because Rechain's two boolean settings
 fields use snake_case instead of the source wire names. The assertion remains
 unchanged and a wire fix/rebuild is pending.
 
-Raw evidence: [current Rust chat](qualification/chat-rsx-final-small.json.gz)
-and [fresh Motoko chat](current-control-smoke-2026-10-18/chat-common-harness.json.gz).
+Raw evidence: current Rust chat
+and fresh Motoko chat.
 
 ## Chat: 100,000 users, sixty-four cells over eight subnets
 
@@ -207,12 +207,12 @@ retention. All 159 sampled history windows obey their bounds. The separate
 14/15 source API qualification gap described above remains in this frozen
 artifact; this benchmark pass does not erase it.
 
-Raw results: [Motoko](matched-large-2026-10-18/motoko-chat-100k-250.json.gz),
-[first stable Rust](matched-large-2026-10-18/rsx-stable-first-chat-100k-250.json.gz).
+Raw results: Motoko,
+first stable Rust.
 Rust Wasm SHA-256:
 `c48b8e5582b55bc0c55b134fc59bcede5ef27addcb9b6470ca488cb2248f0664`.
 Its frozen source snapshot is the same baseline identified above.
 The exact chat runner source is archived beside each result as
-`*.harness.json.gz`; the [archive index](qualification/chat-harness-archive-index.json)
+`*.harness.json.gz`; the archive index
 verifies those snapshots against the original run's recorded hashes. Fourcans
 results embed their captured runner source directly.

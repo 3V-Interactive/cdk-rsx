@@ -7,7 +7,7 @@ workload prefixes, not a complete Heavy16 performance qualification.
 Server SHA-256 is `2e1dae35a83d8169533630c06fb0a7cb4086f71fa10fa60a5fd4137ea5f3672f`;
 its actual process generation is `a518b258-1c43-4226-bafc-f4c37e5233f2`.
 API `42654` and viewer `8091` are independent from the preserved old control server.
-The [compact receipt](capture-summary.json) records exact hashes and raw paths.
+The compact receipt records exact hashes and raw paths.
 
 Retained viewers:
 

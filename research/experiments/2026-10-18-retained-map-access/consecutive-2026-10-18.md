@@ -16,7 +16,7 @@ The latest follow-up measures the exact same middle key using one ordinary looku
 
 The ordinary-loop column calls the public lookup 32 times. The separate admitted-reader optimization is also measured: native retained Map takes 284,552 instructions total (8,892.25 per lookup) when the 32 lookups share one reader admission. It is excluded from the plain-loop table above.
 
-This matched follow-up passed 99 isolated measurements, 576 consecutive calls and the same IC lifecycle gates. Canonical Wasm bytes are unchanged. [Raw matched results](../../archive/benchmarks/retained-results/2026-10-18-101731/results.json), [all matched tables](../../archive/benchmarks/retained-results/2026-10-18-101731/report.md), and [reuse lineage](../../archive/benchmarks/retained-results/2026-10-18-101731/build-lineage.json) retain the evidence.
+This matched follow-up passed 99 isolated measurements, 576 consecutive calls and the same IC lifecycle gates. Canonical Wasm bytes are unchanged. Raw matched results, all matched tables, and reuse lineage retain the evidence.
 Latest matched source-manifest SHA-256: `ab11e0dd6afafa79403fff4407d6fd0053624e64c08e20e3ef5b4176573961b9`.
 
 ## Same key at 100,000 entries
@@ -92,4 +92,4 @@ Source manifest SHA-256: `f875a8eeed8920adcd6c9a2b6166ffc4b01e2e962bb99a20798e34
 Runner SHA-256: `48fc5e047c788db460dc1e9a76cd5f092f088eb69a93aca005ed212e3c494250`.
 V1 Wasm SHA-256: `ffd5edea646052e7d48677661df1ff20aa8716da4174ab803a516a2111bc8753`.
 
-Raw evidence: [all tables](../../archive/benchmarks/retained-results/2026-10-18-101324/report.md), [results](../../archive/benchmarks/retained-results/2026-10-18-101324/results.json), [artifact lineage](../../archive/benchmarks/retained-results/2026-10-18-101324/build-lineage.json), and the three source manifests beside them. [README](../../archive/docs/bench/retained-native/README.md) gives the reproduction commands. [Earlier single-call and admitted-loop comparison](benchmark-2026-10-18.md) explains the controls and memory figures.
+Raw evidence: all tables, results, artifact lineage, and the three source manifests beside them. [README](../../archive/docs/bench/retained-native/README.md) gives the reproduction commands. [Earlier single-call and admitted-loop comparison](benchmark-2026-10-18.md) explains the controls and memory figures.

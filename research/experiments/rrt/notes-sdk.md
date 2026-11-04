@@ -15,7 +15,7 @@ runtime generic-type registry. Native tests cover read/write projections, an
 opaque child, const bounds and different instantiated signatures; the existing
 negative build suite also covers generic contracts. The final compiler-contract
 suite passed 101 checks; exact commands and evidence are recorded in
-[`qualification/sdk-foundation.json`](qualification/sdk-foundation.json).
+`qualification/sdk-foundation.json`.
 
 ## Transport limits match the IC and upstream CDK
 
@@ -37,7 +37,7 @@ attributes; these are codec tests, not assertions that every IC call context
 accepts those sizes. Actual transport qualification checks ordinary large
 requests/replies, query replies, and IC rejection at the applicable limit.
 The completed PocketIC run is recorded in
-[`qualification/reactor-ic.json`](qualification/reactor-ic.json): ordinary
+`qualification/reactor-ic.json`: ordinary
 1.9 MB request/reply, 3 MB same-subnet request and 2.9 MB query reply pass;
 over-limit cross-subnet requests and replies are rejected by the IC.
 

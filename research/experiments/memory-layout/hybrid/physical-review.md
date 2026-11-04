@@ -25,7 +25,7 @@ Each pair compares every sampled/resolved address, size and stride, every measur
 execution record, pre-resolution and final physical-memory accounting, and logical/
 placement diagnostics. Only host representation counts (`materialized_objects`,
 `materialized_segments`, `population_objects`) differ intentionally. Source hashes
-are guarded before/after the run; [physical-results.json](physical-results.json)
+are guarded before/after the run; physical-results.json
 records 24 population cases, nine reuse cases and the separate root-pointer check.
 
 [ledger_byte_probe.py](ledger_byte_probe.py) applies emitted copies to independent
@@ -35,10 +35,10 @@ reachable children, leaf sibling links, and concrete value contents against a
 separate dictionary. **880 mutations pass** across two seeds and both sparse and
 materialized bases, including cascading splits and deletion shifts. Their final
 snapshots match. Injecting the old split ordering fails this oracle.
-[ledger-byte-results.json](ledger-byte-results.json) pins the final ledger source
+ledger-byte-results.json pins the final ledger source
 and the probe; writes/initial allocations use the declared intended-value contract.
 
-The saved [qualification.json](qualification.json) has **75 successful replays,
+The saved qualification.json has **75 successful replays,
 25 complete equivalent-work groups, unchanged source hashes**, and the same three
 source pins above. Its larger replays complement the small physical oracle; they
 are not a second implementation of allocator or B+tree semantics.

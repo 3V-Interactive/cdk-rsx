@@ -54,7 +54,7 @@ or footprint evidence. Initial compilation was 16.595 seconds, followed by
 7.862 and 5.664 seconds for the two feature variants, using the pinned compiler,
 both content-freshness flags, four jobs and the lane's exclusive native target.
 
-The [packet](qualification/descriptor-cache-startup-2026-10-19/receipt.json)
+The packet
 preserves raw events, the exact instrumented storage snapshot and binary/source
 hashes. All 307 tracked SDK/application source/config inputs checked afterward
 match the exclusive checkout commit; the producer's only temporary production

@@ -40,6 +40,6 @@ Candidate prepared Wasm hashes:
 - Hylix: `88c54de28b0a32d59f66768158028c74223bd0b3b2e3fde9115f035284b91665`.
 
 See the [integration and evidence packet](../../experiments/2026-10-29-published-ic-wire/README.md)
-and its [exact comparison](../../experiments/2026-10-29-published-ic-wire/comparison.json).
+and its exact comparison.
 The performance comparison isolates the codec on the frozen application source;
 it is not a qualification of every subsequent Rechain application change.

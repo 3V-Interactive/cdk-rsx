@@ -71,9 +71,9 @@ replace Candid. The independent upstream control is exactly unchanged in both
 screens. Whole counters include the small common end observer and exclude its
 remaining tail; no no-op subtraction or cycle-to-instruction conversion is used.
 
-Canonical raw packets are [baseline](bench/baseline/audit.json),
-[terminal-first](bench/terminal-first/audit.json), and
-[256-KiB domain](bench/codec256/audit.json), with gzip raw data, frozen input
+Canonical raw packets are baseline,
+terminal-first, and
+256-KiB domain, with gzip raw data, frozen input
 inventories and artifact hashes in each directory. Their gzip bytes independently
 match the audited working archives. Binaries remain in the ignored build archive.
 
@@ -103,8 +103,8 @@ preview, +1.79%. The general arena starts within the same initial 64-KiB region
 as the compact arena, unlike the 256-KiB partition. The result is consistent with
 the proposed locality mechanism; it is still not a direct observation of charged
 regions. This screen supports further qualification rather than proving async
-or upgrade safety. The [32-KiB packet](bench/codec32/audit.json) records exact
-reuse from the frozen [focused screen](bench/codec32-screen/artifacts.json).
+or upgrade safety. The 32-KiB packet records exact
+reuse from the frozen focused screen.
 
 The 32-KiB candidate then passed the same 1,024-call traces using the exact
 screen artifacts and unchanged long-runner binary. All 20 host/artifact/server
@@ -116,8 +116,8 @@ instructions, reductions of 80.08% / 71.53% / 69.54%. Retained changes are
 upstream is exactly unchanged. Full and long archives both record successful
 owned-server cleanup. This demonstrates persistence of the gain over these
 traces, not a universal bound on fragmentation or codec-domain occupancy.
-The [long baseline](bench/long-baseline/audit.json) and
-[long candidate](bench/long-codec32/audit.json) retain the exact raw records and
+The long baseline and
+long candidate retain the exact raw records and
 input inventories; their copied gzip bytes also match the audited originals.
 
 ## IC interpretation and remaining qualification
@@ -147,7 +147,7 @@ inferred from synchronous performance screens.
 
 ## Selected allocation lifecycle
 
-The [lifecycle packet](codec-lifecycle-final/result.json), fixture `08f16d16`,
+The lifecycle packet, fixture `08f16d16`,
 uses SDK crates byte-identical to `1342f5ef`. The independent
 audit verified 25 before/after execution input hashes, all 385 source-manifest
 lines before build / after build / after run against current files, nine
@@ -185,7 +185,7 @@ overlap assertion. It is retained as a fixture preflight failure, not evidence
 of allocator corruption; the successful gate-based run uses a fresh source and
 artifact freeze. No IC/lifetime blocker remains from this focused test.
 
-The main [native check receipt](native-check.json) records 1,513 Rust test
+The main native check receipt records 1,513 Rust test
 executions in 275 groups, including repeated feature configurations, zero
 failures and three ignored tests, plus the named tooling/compile checks. I
 independently verified its log SHA-256 and all six selected SDK-file hashes

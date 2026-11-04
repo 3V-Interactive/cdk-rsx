@@ -42,7 +42,7 @@ memory, and fewer page charges is not automatically fewer complete instructions.
 
 ## Historical evidence
 
-[First-study results](results/README.md), [audit fixes](audit-fixes/README.md),
+First-study results, [audit fixes](audit-fixes/README.md),
 [peer reviews](reviews/theory.md), [audit summary](audit-summary.md) and
 [IC conformance](ic-conformance/README.md) document the experiments that selected
 this direction. Their raw data remains unchanged. The obsolete backing/cohort

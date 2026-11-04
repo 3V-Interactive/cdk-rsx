@@ -2,7 +2,7 @@
 
 **Accepted and qualified combination.** This measures Hash32 object storage, sequence cursor windows, caller-owned RTree working nodes, Radix object storage and compact immutable Read admission together against accepted `cf3cede` / `055802`. It does not add standalone gains. All **2,940 cases / 8,820 samples** cover 13 families, sizes 100/10,000/100,000 and both placements; body, inner, full steps and recorded memory repeat exactly across three trials.
 
-Body: **2,011 improvements / 793 ties / 136 regressions**. Inner: **1,993 / 793 / 154**. [Every 154 body-or-inner residual](../../artifacts/2026-10-17-round7/combined/comparison/regressions.csv), including **18 inner-only losses**, and [all instruction rows](../../artifacts/2026-10-17-round7/combined/comparison/instructions.csv) remain available.
+Body: **2,011 improvements / 793 ties / 136 regressions**. Inner: **1,993 / 793 / 154**. Every 154 body-or-inner residual, including **18 inner-only losses**, and all instruction rows remain available.
 
 At 100k entries, cells show **control body/inner → combined body/inner instructions**. Every row is one update except full clear, which totals 98 separate bounded updates. Batch rows contain 32 operations.
 
@@ -38,7 +38,7 @@ These are HashMap/HashSet rows, not ordered BTree Map/Set. The immutable histori
 | RadixMap: single hit | 338,625/253,735 → 336,830/252,491 | 107,733/22,493 → 105,712/21,271 |
 | NodeStore: single hit | 422,344/336,857 → 420,066/335,351 | 115,956/30,112 → 113,710/28,619 |
 
-The [separate sequence companion](../../artifacts/2026-10-17-round7/sequences-prefix/summary.json) compares frozen **standalone** sequence Wasms, not this combined source: all 18 one-item cases cost 1,015–1,716 more body/inner instructions (+0.57–1.51% body, +0.87–12.59% inner); all six cross-chunk 32-item cases improve. The logical sequence byte window is bounded at 2,304 bytes; this does **not** bound allocator capacity, temporary peak memory or reallocation overhead.
+The separate sequence companion compares frozen **standalone** sequence Wasms, not this combined source: all 18 one-item cases cost 1,015–1,716 more body/inner instructions (+0.57–1.51% body, +0.87–12.59% inner); all six cross-chunk 32-item cases improve. The logical sequence byte window is bounded at 2,304 bytes; this does **not** bound allocator capacity, temporary peak memory or reallocation overhead.
 
 Representative residuals follow; the complete 154-row CSV includes all sizes and both intervals.
 
@@ -70,7 +70,7 @@ The largest body percentage and absolute loss is stable10k HashSet insert32: **+
 | rtree | 100 / 0 / 32 | 100 / 0 / 32 |
 | set | 192 / 168 / 0 | 190 / 168 / 2 |
 
-Memory below is identical for HashMap and HashSet. All other 11 families’ available population metrics are unchanged. [All 78 population cohorts and 1,590 metrics](../../artifacts/2026-10-17-round7/combined/comparison/population-memory.csv) and [all operation-memory rows](../../artifacts/2026-10-17-round7/combined/comparison/operation-memory.csv) are linked.
+Memory below is identical for HashMap and HashSet. All other 11 families’ available population metrics are unchanged. All 78 population cohorts and 1,590 metrics and all operation-memory rows are linked.
 
 | Hash size / placement | Allocated block bytes: control → combined | Wasm capacity: control → combined | Stable capacity: control → combined |
 |---|---:|---:|---:|
@@ -85,9 +85,9 @@ Operation-memory metrics: **167,348 unchanged / 7,786 decreased / 2,562 increase
 
 Hash and Radix now select eligible fixed reference-free **object** layouts statically, supporting derived/padded records. Native coverage and completed actual-canister conversion gates establish correctness; the scalar timings above do not measure derived-record performance.
 
-Qualification passed: [1,234 overlapping native test executions, three ignored](../../artifacts/2026-10-17-round7/qualification/native-summary.json), with [format, static contracts, source policy and Wasm contracts passing](../../artifacts/2026-10-17-round7/qualification/build-execution.json). All **27 actual Wasm artifacts** passed: [13 application/lifecycle revisions](../../artifacts/2026-10-17-round7/qualification/qualification.md), [12 collection/conversion artifacts](../../artifacts/2026-10-17-round7/new-collection-qualification/qualification.md) and [two targeted clear/split artifacts](../../artifacts/2026-10-17-round7/clear-qualification/qualification.md). These are correctness campaigns, not additional operation timings; native executions overlap and are not unique tests. [Execution provenance](../../artifacts/2026-10-17-round7/qualification/execution-provenance.json) and the [accepted decision](../../../experiments/2026-10-17-collection-notes/2026-10-17-round7.md) preserve the qualified scope.
+Qualification passed: 1,234 overlapping native test executions, three ignored, with format, static contracts, source policy and Wasm contracts passing. All **27 actual Wasm artifacts** passed: 13 application/lifecycle revisions, 12 collection/conversion artifacts and two targeted clear/split artifacts. These are correctness campaigns, not additional operation timings; native executions overlap and are not unique tests. Execution provenance and the [accepted decision](../../../experiments/2026-10-17-collection-notes/2026-10-17-round7.md) preserve the qualified scope.
 
-After all source guards closed, an approved [wording-only successor](../../artifacts/2026-10-17-round7/post-qualification-wording/applied.json) changed one Rust comment and one emitted workload-description string to clarify the sequence reservation and historical Hash probe. The measured source archives, manifests, Wasms and raw results remain frozen; current wording bytes are not represented as the measured bytes.
+After all source guards closed, an approved wording-only successor changed one Rust comment and one emitted workload-description string to clarify the sequence reservation and historical Hash probe. The measured source archives, manifests, Wasms and raw results remain frozen; current wording bytes are not represented as the measured bytes.
 
 Read workloads execute as updates with immutable access, not query-cost measurements. Body includes scope admission/finalization; inner includes module projection, collection work and result/checksum handling. Both exclude Candid, preparation and host verification and are not whole billed-call costs. RTree full paged scans use an in-memory cursor within one update, not decoded client pagination across messages. Bounded clears are separate updates, not DTS. No instruction difference here identifies charged IC regions.
 
@@ -95,24 +95,24 @@ Exact frozen inputs:
 
 | Input | SHA-256 |
 |---|---|
-| [control pin](../../artifacts/2026-10-17-round7/baseline.json) | `c7ccb5a7f52857894fe3d87de76c284c8bc92f424e87222b936c3ea08450e13e` |
-| [control raw](../results/2026-10-17-055802/merged/api.json.gz) | `44421cb2cc889148c7a3f945b87dd838d7dff39b0820baa178835a4478918fca` |
-| [combined raw](../results/2026-10-17-114639/merged/api.json.gz) | `7dd54516cca8e46ffc793101b7f180a8e3f268e22a04bd7364abf9675471efcd` |
-| [comparison](../../artifacts/2026-10-17-round7/combined/comparison/summary.json) | `01ba00cbcb1ae8098f717bf3874cf1a0a285f34b206f321ca0ffb6f3ad3ee7c4` |
-| [instructions](../../artifacts/2026-10-17-round7/combined/comparison/instructions.csv) | `942ba5cbd10ab6665522998ef734b14a38f8da8db9757126ee18fcd22facb008` |
-| [all residuals](../../artifacts/2026-10-17-round7/combined/comparison/regressions.csv) | `1c2f6ba62480e407feac3ed15131cb1bbf7c45563fe0ab34d6e4a7e4e701be45` |
-| [population memory](../../artifacts/2026-10-17-round7/combined/comparison/population-memory.csv) | `6ac6b96ff3f9f7a459ae1df2f0bf94347ce47152d44b761f8a5692a23c5ba656` |
-| [composition](../../artifacts/2026-10-17-round7/combined/candidate.json) | `18de518086da40a5afa83dcadf030c819f127efedb9d17717f6cdc91730e61d8` |
-| [completed run](../../artifacts/2026-10-17-round7/combined/completed.json) | `69385fd018b0531c830ea519cb9d0228e5fe5e307e4d68d8416c5e36986f1a21` |
-| [native summary](../../artifacts/2026-10-17-round7/qualification/native-summary.json) | `b766e556c60f841fc2db116671298b0432b6671916b9d05e9a7ebaa4b888bc9b` |
-| [sequence prefix companion](../../artifacts/2026-10-17-round7/sequences-prefix/summary.json) | `1d52195f2672174fac080d99f7a0b4d9c76e13a81695d29c497a326a9b008309` |
+| control pin | `c7ccb5a7f52857894fe3d87de76c284c8bc92f424e87222b936c3ea08450e13e` |
+| control raw | `44421cb2cc889148c7a3f945b87dd838d7dff39b0820baa178835a4478918fca` |
+| combined raw | `7dd54516cca8e46ffc793101b7f180a8e3f268e22a04bd7364abf9675471efcd` |
+| comparison | `01ba00cbcb1ae8098f717bf3874cf1a0a285f34b206f321ca0ffb6f3ad3ee7c4` |
+| instructions | `942ba5cbd10ab6665522998ef734b14a38f8da8db9757126ee18fcd22facb008` |
+| all residuals | `1c2f6ba62480e407feac3ed15131cb1bbf7c45563fe0ab34d6e4a7e4e701be45` |
+| population memory | `6ac6b96ff3f9f7a459ae1df2f0bf94347ce47152d44b761f8a5692a23c5ba656` |
+| composition | `18de518086da40a5afa83dcadf030c819f127efedb9d17717f6cdc91730e61d8` |
+| completed run | `69385fd018b0531c830ea519cb9d0228e5fe5e307e4d68d8416c5e36986f1a21` |
+| native summary | `b766e556c60f841fc2db116671298b0432b6671916b9d05e9a7ebaa4b888bc9b` |
+| sequence prefix companion | `1d52195f2672174fac080d99f7a0b4d9c76e13a81695d29c497a326a9b008309` |
 | [ordinary report](bench-2026-10-17-114639.md) | `1193c135c8c26e8294c45d90e248157372b5fba109b61dc2cfea98f66f1f1b06` |
-| [ordinary editorial lineage](../../artifacts/2026-10-17-round7/combined/ordinary-report-note.json) | `e01a648f9c705172d6d888fe58d425851d7f62f76bc6f835968a1c56159d0cee` |
-| [qualification build steps](../../artifacts/2026-10-17-round7/qualification/build-execution.json) | `274b3771e53f5798ca878b2eb6670d58c035a3ca910b83640ad2bbc0103cdf7d` |
-| [existing lifecycle qualification](../../artifacts/2026-10-17-round7/qualification/qualification.md) | `7e3341b467d5a309d9091d06fd2bc1e05c89526860799d58506d4c72bf8c4fed` |
-| [existing lifecycle execution](../../artifacts/2026-10-17-round7/qualification/execution.json) | `a071fd5592c334701b686ee7ca6cb6ad19f0aaf163982a0f3020ee680d46fc71` |
-| [qualification provenance](../../artifacts/2026-10-17-round7/qualification/execution-provenance.json) | `ee453fe901043ee977648f81f4018ba24e1c9d0e13edce38f6987e4ba7e17851` |
-| [collection/conversion qualification](../../artifacts/2026-10-17-round7/new-collection-qualification/summary.json) | `ec0743f9c13ae67135cbb92d77220dd1319cd925acad9acd33f69db68048bbab` |
-| [targeted clear/split qualification](../../artifacts/2026-10-17-round7/clear-qualification/summary.json) | `4b6708c1ee7173eaabd2ff87d8fd235f2882ec5e3511073171b22bc521a51f74` |
-| [post-qualification wording lineage](../../artifacts/2026-10-17-round7/post-qualification-wording/applied.json) | `79b7ffa63ec3ede704824966478641bd02af648a4a429d06331acc8136d9e462` |
+| ordinary editorial lineage | `e01a648f9c705172d6d888fe58d425851d7f62f76bc6f835968a1c56159d0cee` |
+| qualification build steps | `274b3771e53f5798ca878b2eb6670d58c035a3ca910b83640ad2bbc0103cdf7d` |
+| existing lifecycle qualification | `7e3341b467d5a309d9091d06fd2bc1e05c89526860799d58506d4c72bf8c4fed` |
+| existing lifecycle execution | `a071fd5592c334701b686ee7ca6cb6ad19f0aaf163982a0f3020ee680d46fc71` |
+| qualification provenance | `ee453fe901043ee977648f81f4018ba24e1c9d0e13edce38f6987e4ba7e17851` |
+| collection/conversion qualification | `ec0743f9c13ae67135cbb92d77220dd1319cd925acad9acd33f69db68048bbab` |
+| targeted clear/split qualification | `4b6708c1ee7173eaabd2ff87d8fd235f2882ec5e3511073171b22bc521a51f74` |
+| post-qualification wording lineage | `79b7ffa63ec3ede704824966478641bd02af648a4a429d06331acc8136d9e462` |
 | [accepted decision](../../../experiments/2026-10-17-collection-notes/2026-10-17-round7.md) | `d72c053abe6a0722996217265fa8e56fad94ee07fc01f91424f54bac421159de` |

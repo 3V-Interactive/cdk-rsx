@@ -2,7 +2,7 @@
 
 This round compares selected Main **`17c8cec7`** with the last committed best **`b20da386`**. All 26 families retain per-function measurements. These are complete replicated endpoint instructions, including page charges, request/reply work, preparation, verification and cleanup; there is no no-op subtraction. The earlier original-control gains are not attributed to this round.
 
-[Exact data](optimization-2026-10-22-round3.json), [every function](../../experiments/2026-10-22-minima-round-three/functions.csv), [experiment and rejected ideas](../../experiments/2026-10-22-minima-round-three/README.md), and [compact evidence](../../experiments/2026-10-22-minima-round-three/evidence/README.md).
+Exact data, every function, [experiment and rejected ideas](../../experiments/2026-10-22-minima-round-three/README.md), and compact evidence.
 
 Across 378 measured cases: **349 lower, 29 equal, 0 higher** complete endpoint means. All 335 collection cases improve; the 43 controls comprise 14 lower and 29 unchanged cases. There are 32 fresh calls per case after warmup: 12,096 measured executions and 12,064 saved business replies, excluding the no-op control replies. Core/sketch population is 100,000; paper population is 2,048; temporary-builder sizes are in each label.
 

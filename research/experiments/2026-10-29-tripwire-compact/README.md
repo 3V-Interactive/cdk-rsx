@@ -54,37 +54,37 @@ source/build/result receipts and zero compatibility aliases. Protocol and
 retained-layout replacement is a fresh prototype contract; memory/upgrade
 admission remains separate.
 
-- [Five-cohort comparison and exact cycle components](reviews/stage-b-comparison.json),
+- Five-cohort comparison and exact cycle components,
   [full metric table](reviews/control-comparison.md) and
   [read-only cost collector](reviews/cost_breakdown.py). Each cost ledger verifies
   1648 compressed/raw shards and reconciles actual cycle events with zero residual.
-  [Completed trace-index receipts](reviews/raw-indexes/receipts.json) preserve the
+  Completed trace-index receipts preserve the
   exact local shard paths and hashes for all five captures.
 - Stage A: [source/native review](reviews/stage-a-source-review.md),
-  [actual artifact review](reviews/stage-a-artifact-review.json),
-  [trace audit](reviews/stage-a-trace-audit.json), [cost ledger](reviews/stage-a-cost.json),
-  [archived capture](evidence/a/result-packet.json.gz) and
-  [exact source](evidence/a/reactor_cell.source-archive.json.gz).
+  actual artifact review,
+  trace audit, cost ledger,
+  archived capture and
+  exact source.
 - Stage B Tripwire: [source/native review](reviews/stage-b-source-review.md),
-  [actual artifact review](reviews/stage-b-tripwire-artifact-review.json),
-  [trace audit](reviews/stage-b-tripwire-trace-audit.json),
-  [cost ledger](reviews/stage-b-tripwire-cost.json),
-  [archived capture](evidence/b/result-packet.json.gz) and
-  [exact source](evidence/b/reactor_cell.source-archive.json.gz).
-- Matched Wire B: [actual artifact review](reviews/stage-b-wire-artifact-review.json),
-  [trace audit](reviews/stage-b-wire-trace-audit.json),
-  [cost ledger](reviews/stage-b-wire-cost.json),
-  [archived capture](evidence/wire-b/result-packet.json.gz) and
-  [exact source](evidence/wire-b/reactor_cell.source-archive.json.gz).
-- Native evidence: [SDK checks](sdk-native/summary.json),
-  [Stage A application checks](app-native/summary.json) and
-  [Stage B application checks](app-b-native/summary.json). Actual IC evidence:
-  [Stage A callback/storage/KEEP qualification](ic-a/summary.json) and
-  [Stage B 15-check callback/recovery qualification](ic-b/summary.json).
+  actual artifact review,
+  trace audit,
+  cost ledger,
+  archived capture and
+  exact source.
+- Matched Wire B: actual artifact review,
+  trace audit,
+  cost ledger,
+  archived capture and
+  exact source.
+- Native evidence: SDK checks,
+  Stage A application checks and
+  Stage B application checks. Actual IC evidence:
+  Stage A callback/storage/KEEP qualification and
+  Stage B 15-check callback/recovery qualification.
 
-The independent [100-method build receipt](methods-100/build-summary.json) and
+The independent 100-method build receipt and
 [macro/codegen experiments](macro-codegen/README.md) are outside these A/B
 measurements. The combined cold-executor candidate was
-[rejected after runtime qualification](reviews/final-candidate-rejection.json).
+rejected after runtime qualification.
 Later selections are recorded in the [Stage C report](../../benchmarks/heavy16/bench-2026-10-29-tripwire-message-bytes.md)
 and [typed API experiment](../2026-10-29-tripwire-typed/README.md).

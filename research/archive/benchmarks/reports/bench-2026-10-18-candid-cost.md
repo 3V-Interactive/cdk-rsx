@@ -50,5 +50,5 @@ Three execution variants—original, whole-observed, and phase-observed—were r
 This is one new trial per trace and one fixed population history. The preview trace includes four missing-stock responses. These results do not establish universal Candid costs or current wasm64 performance.
 
 - [Detailed counters, phase boundaries and instrumentation overhead](../../../experiments/2026-10-18-candid-cost/report.md).
-- [Machine-readable summary](../../../experiments/2026-10-18-candid-cost/summary.json) and [compressed raw evidence](../../../experiments/2026-10-18-candid-cost/results.json.gz).
+- Machine-readable summary and compressed raw evidence.
 - [IC and independent evidence review](../../../experiments/2026-10-18-candid-cost/ic-review.md).

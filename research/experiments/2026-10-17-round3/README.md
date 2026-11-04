@@ -2,7 +2,7 @@
 
 The control is clean commit `1f0076f4e40a2863da31446490a54646f12af445`
 and the complete `2026-10-17-022339` thirteen-collection benchmark. The
-[baseline receipt](../../archive/artifacts/2026-10-17-round3/baseline.json) pins its
+baseline receipt pins its
 compressed raw data, 411 source inputs, 26 Wasms, runner and qualification.
 Do not use the historical nine-collection controls for this round.
 
@@ -22,7 +22,7 @@ BENCH_KINDS=hash-map,hash-set BENCH_SIZES=100,10000,100000 \
   BENCH_TRIALS=1 BENCH_JOBS=24 bash bench/run.sh
 ```
 
-The [profiles](profiles) initially select HashMap/HashSet (12 cohorts,
+The profiles initially select HashMap/HashSet (12 cohorts,
 522 cases), RadixMap (6 cohorts, 306 cases), or every family at sizes 100 and
 100,000 (52 cohorts, 1,960 cases) for shared-layer changes. Every selected
 cohort runs its complete catalog in both placements. A one-trial screen is

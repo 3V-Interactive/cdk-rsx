@@ -69,6 +69,6 @@ is retained; no duplicate generic ACK machinery was added. The finite TLA models
 remain source-protocol models, not a proof that Rust refines them. Accidental
 chain-ID alias hardening was intentionally outside this task.
 
-The [evidence index](../../benchmarks/heavy16/evidence/2026-10-27-parity/index.json)
+The evidence index
 preserves native logs, lifecycle results, earlier assertions/launch failures and
 independent raw-trace reviews. Build/source guards remained enabled throughout.

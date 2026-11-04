@@ -21,8 +21,8 @@ The benefit established here is fewer Cargo invocations and parallel scheduling
 without changing the produced canisters. Keep one build owner per physical
 target; measurement workers can still run independently.
 
-[Receipt](grouped-api-build/receipt.json), [before hashes](grouped-api-build/before.json),
-[after hashes](grouped-api-build/after.json),
-[build log](grouped-api-build/build.log), and
-[compiler-input audit](grouped-api-build/compiler-input-audit.json) preserve the
+Receipt, before hashes,
+after hashes,
+build log, and
+compiler-input audit preserve the
 qualification. The source manifest includes the changed builder's exact hash.

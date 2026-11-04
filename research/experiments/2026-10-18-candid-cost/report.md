@@ -38,4 +38,4 @@ Baseline whole is the existing outer-only observer. Phase whole adds the interio
 
 One trial per trace qualifies this fixed population history, not all Candid shapes or application workloads. The preview trace deliberately includes four missing-stock responses; its mixed reply variants are preserved. No pure codec CPU-price or current-wasm64 performance claim follows from these historical-artifact measurements.
 
-[Raw counters and oracles](results.json.gz), [numeric summary](summary.json), [source and artifact inventory](source-before.json).
+Raw counters and oracles, numeric summary, source and artifact inventory.

@@ -7,7 +7,7 @@ fixtures share a Cargo package name and target cache. Cargo could therefore
 reuse a previously compiled root crate despite a different snapshot's source
 bytes. Hashing the intended sources before/after did not detect that reuse.
 
-The audit in [fixture-attribution-audit.json](evidence/fixture-attribution-audit.json)
+The audit in fixture-attribution-audit.json
 found two endpoint mismatches. `stream128-build.json` describes the eight-method
 semantic fixture but its measured Wasms expose all fourteen payload-enabled
 methods. Its scalar result remains supporting evidence for those exact mixed

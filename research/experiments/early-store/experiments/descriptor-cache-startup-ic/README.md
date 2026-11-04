@@ -32,7 +32,7 @@ drains in two budget-one units. The ten existing owning-value cases retain full
 late rollback, KEEP and rejection, stale copies, and three 32-payload cleanup
 batches of exactly 160 budget-one units each.
 
-The [receipt](receipt.json) indexes all 39 members of `evidence.tar.gz`: three
+The receipt indexes all 39 members of `evidence.tar.gz`: three
 ordinary Wasms and their 18 canonical output hashes, DIDs, build logs, source
 snapshot/post-IC guard, the unchanged runner and helper/package pins, raw results
 and startup-path review. The exclusive warm target was released before the IC

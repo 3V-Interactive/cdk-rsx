@@ -62,7 +62,7 @@ trapped attempts would roll back their counters. Ordinary cycle debits improve
 timings are presented as instruction counts. Build time is separate from
 roughly 16-second short-screen process execution time.
 
-[The IC evidence receipt](experiments/native-head-engine/evidence/status-nodes-ic/receipt.json)
+The IC evidence receipt
 indexes both raw candidate runs, both reused control runs, canonical source and
 Cargo provenance, the comparison/audit recipe and observer checks. The final
 Wasm binaries remain in the ignored immutable artifact directories and are

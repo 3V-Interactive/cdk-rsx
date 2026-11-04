@@ -76,7 +76,7 @@ Every reported before/after memory boundary and every intermediate step boundary
 
 ## Reproduction and provenance
 
-Baseline: `b8e099dcc9deb293cc38ff6d81f216e5cccb9bea`. Candidate adds only `b4d843f2`, documentation `389a1cf5`, and `1342f5ef` (local replay HEAD `d9c61658`). Reconstruct the measured SDK from the baseline plus the committed [selected SDK patch](../bench/codec32/sdk.patch), following its [reconstruction proof](../bench/codec32/source-reconstruction.json); this does not require retaining the temporary experiment branches. No duplicate SDK source archive is committed here. The exact source file hashes are embedded in each raw result; compiler audits and `receipt.json` identify source closure and artifact hashes. All 266 measured candidate SDK source hashes match main at packaging, independently of main’s later async-test-only additions.
+Baseline: `b8e099dcc9deb293cc38ff6d81f216e5cccb9bea`. Candidate adds only `b4d843f2`, documentation `389a1cf5`, and `1342f5ef` (local replay HEAD `d9c61658`). Reconstruct the measured SDK from the baseline plus the committed selected SDK patch, following its reconstruction proof; this does not require retaining the temporary experiment branches. No duplicate SDK source archive is committed here. The exact source file hashes are embedded in each raw result; compiler audits and `receipt.json` identify source closure and artifact hashes. All 266 measured candidate SDK source hashes match main at packaging, independently of main’s later async-test-only additions.
 
 Pinned execution: PocketIC 16.0.0; compiler `rustc 1.101.0-nightly (7df81381d 2026-10-14)` with LLVM 23.1.3; wasm64 final artifacts. Both phases use:
 

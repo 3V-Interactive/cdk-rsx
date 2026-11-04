@@ -6,7 +6,7 @@ Both direct **exact** comparisons pass **107 primary rows, 1,667 logical samples
 
 This is the actual initial **300,000-user, 64-category, 100,000-topic, 1,000,000-post, 3,000,000-like** fixture, plus graph/community fixtures. Ordinary rows warm once and use 16 samples; explicit first transitions and multi-call scenarios retain their actual denominators. PocketIC pin: `6a9a75ad9b4551d2b0f4a0d954ffb8bd5bbd0ebc44ac00290679b06ad0b2f8e6`.
 
-The [full 107-row three-arm CSV](comparison.csv) retains exact totals/means, fees, deltas and ties. [Input hashes and qualification scope](inputs.json) bind both direct comparisons and immutable artifacts. Raw replies, traces and SDK archives remain local. All instructions are complete per-sample costs including fees; ordinary stable fees are unavailable separately, not zero. Displayed means are rounded; calculations use exact integer totals.
+The full 107-row three-arm CSV retains exact totals/means, fees, deltas and ties. Input hashes and qualification scope bind both direct comparisons and immutable artifacts. Raw replies, traces and SDK archives remain local. All instructions are complete per-sample costs including fees; ordinary stable fees are unavailable separately, not zero. Displayed means are rounded; calculations use exact integer totals.
 
 | Query/scenario | Baseline instructions / sample | Candidate / sample | Δ vs baseline | Δ vs prior app |
 | --- | ---: | ---: | ---: | ---: |

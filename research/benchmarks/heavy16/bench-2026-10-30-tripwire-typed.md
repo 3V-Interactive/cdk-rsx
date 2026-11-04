@@ -35,10 +35,10 @@ virtual source-window length/copy dispatch. Three `#[inline]` annotations let
 the compiler call the known checked slice copier directly, preserving every
 range check, lifetime, layout and wire byte. The first length-only experiment
 was stopped as **partial, not qualification**, after disassembly proved the
-copy dispatch remained. The [localization](../../experiments/2026-10-29-tripwire-typed/reviews/usage-peer-page-localization.json),
-[partial receipt](../../experiments/2026-10-29-tripwire-typed/inline-one-partial.json),
-[corrected source/static proof](../../experiments/2026-10-29-tripwire-typed/reviews/usage-inline2-static-review.json)
-and [final comparison](../../experiments/2026-10-29-tripwire-typed/reviews/usage-inline2-comparison.json)
+copy dispatch remained. The localization,
+partial receipt,
+corrected source/static proof
+and final comparison
 preserve that distinction. Instruction effects qualify the combined typed
 SDK, usage migration, caller-order hardening and inlining change.
 
@@ -49,8 +49,8 @@ Fresh controls protect the ordinary Wire paths:
 | Default RRT Wire | 93,281,376,994 | 48,283,200,000 | 360,489,265,988 | All counters and cycles exact |
 | Hylix | 370,092,289,418 | 52,755,120,000 | 917,787,615,855 | Instructions/work/traffic/latency/memory exact; +92 storage cycles |
 
-The [Wire audit](../../experiments/2026-10-29-tripwire-typed/reviews/usage-wire-comparison.json)
-and [Hylix audit](../../experiments/2026-10-29-tripwire-typed/reviews/hylix-b8-comparison.json)
+The Wire audit
+and Hylix audit
 verify 1,648 and 1,920 raw/gzip shards respectively, both with zero cycle
 residual. Hylix storage fees are 11,029,985 versus 11,029,893; every other cycle
 component matches. These actual `b8` images contain no linked Tripwire source-window
@@ -67,10 +67,10 @@ into final destinations with checked length/pointer publication. No child
 transmitted descriptor is introduced. The maintained
 [producer migration](../../../rrt/bench/fourcans/src/protocol.rs) matches all
 75 frozen producer recipes, totaling 4,324 bytes, on old/new native producers.
-[Source/native evidence](../../experiments/2026-10-29-tripwire-typed/reviews/usage-source-native-review.json)
-and [SDK evidence](../../experiments/2026-10-29-tripwire-typed/reviews/typed-source-native-review.json)
+Source/native evidence
+and SDK evidence
 cover the 122-test/doc foundation; the corrected annotations add a guarded
-31-test gate. The [actual callback receipt](../../experiments/2026-10-29-tripwire-typed/final-callback-54d/qualification.json)
+31-test gate. The actual callback receipt
 passes 15 recovery/retry/KEEP checks and observes the intentional Reactor,
 native-mapper and handler traps at counts 1/1/2.
 
@@ -79,7 +79,7 @@ The separate authenticated-order fixture is frozen at factory
 `b8a844092dc47fa36fc7d3065d0a3fdb03d05c07`. Its 256 timed calls use eight
 counterbalanced repetitions per cohort, two separate codec images and one
 excluded warmup each; 27 functional probes preserve state on refusal.
-The [independent audit](../../experiments/2026-10-29-tripwire-typed/reviews/typed-results-v2-review.json)
+The independent audit
 checks every raw trace, native request hash, flat reply hash and independent
 total/tax/selection/digest/revision oracle.
 
@@ -98,14 +98,14 @@ cycles rise **38.34%/34.17%**, because larger signed ingress outweighs the
 instruction savings. These frozen `b8` fixture results are not a blanket claim
 about typed full-list scans or a new measurement of the selected SDK.
 
-The separate [selected-SDK row matrix](../../experiments/2026-10-29-tripwire-typed/final-bench-54d/qualification.json)
+The separate selected-SDK row matrix
 passes 330 calls: 60 smoke calls and 270 matrix calls across Tripwire, Wire and
 Candid, with three excluded warmups. Against Wire, full typed iteration
 (`case13`) saves 26.43% whole-call instructions at 512 rows, but costs **4.23%
 more at 1,024 and 43.72% more at 4,096**. Count-only admission (`case14`) uses
 about 165,046 instructions and saves 75.79%/76.88%/88.13% at those counts.
-The [matrix table](../../experiments/2026-10-29-tripwire-typed/final-bench-54d/matrix-table.csv)
-and [raw index](../../experiments/2026-10-29-tripwire-typed/final-bench-54d/raw-trace-index.json)
+The matrix table
+and raw index
 retain the scope and byte/page/cycle results. Typed selection helps early
 admission; full scans of large lists retain a measured cost tradeoff.
 
@@ -118,20 +118,20 @@ All captures use frozen PocketIC
 captured Normal/13-node pricing charges two cycles per Wasm64 instruction.
 The integrated SDK is now `74b4e6c93212dd927525aeb70a293509b557fb8d`;
 its later changes affect documentation and two test files only, with
-[no runtime implementation delta](../../experiments/2026-10-29-tripwire-typed/integration-source-scope.json).
+no runtime implementation delta.
 This does not rename the measured `54d7` artifact.
 
-The [manifest](../../experiments/2026-10-29-tripwire-typed/evidence/usage-inline2/manifest.json),
-[exact source archive](../../experiments/2026-10-29-tripwire-typed/evidence/usage-inline2/reactor_cell.source-archive.json.gz),
-[launch](../../experiments/2026-10-29-tripwire-typed/evidence/usage-inline2/launch.json),
-[complete result](../../experiments/2026-10-29-tripwire-typed/evidence/usage-inline2/result-packet.json.gz),
-[trace audit](../../experiments/2026-10-29-tripwire-typed/reviews/usage-inline2-trace-audit.json),
-[cycle ledger](../../experiments/2026-10-29-tripwire-typed/reviews/usage-inline2-cost.json)
-and [archive hashes](../../experiments/2026-10-29-tripwire-typed/evidence/usage-inline2/SHA256SUMS)
+The manifest,
+exact source archive,
+launch,
+complete result,
+trace audit,
+cycle ledger
+and archive hashes
 retain source/build/run identity without compiled binaries. The artifact audit
 verifies 994 source inputs, 24 outputs, 19 canonical hashes and zero aliases;
 the final raw audit checks all 1,648 shards. Compact evidence also preserves
-the rejected [initial usage](../../experiments/2026-10-29-tripwire-typed/evidence/usage-b8/archive-receipt.json),
-[fresh Wire](../../experiments/2026-10-29-tripwire-typed/evidence/wire-b8/archive-receipt.json)
-and [Hylix](../../experiments/2026-10-29-tripwire-typed/evidence/hylix-b8/archive-receipt.json)
+the rejected initial usage,
+fresh Wire
+and Hylix
 captures. Current IC source research remains separate from the frozen measured binary.

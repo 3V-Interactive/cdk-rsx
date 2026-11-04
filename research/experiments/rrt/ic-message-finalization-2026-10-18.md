@@ -106,7 +106,7 @@ after whatever work preceded it. The existing whole-entry observer includes it
 if it returns successfully. Deferral is not a way to move real work outside the
 instruction total or turn cycle debit into an instruction allowance. The pinned
 replica source and tracking boundary are recorded in
-[pinned-counter-scope.json](instruction-profile/2026-10-18/pinned-counter-scope.json).
+pinned-counter-scope.json.
 
 ## Conditions for a sound implementation
 

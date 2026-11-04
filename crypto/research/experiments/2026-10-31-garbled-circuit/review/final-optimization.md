@@ -1,6 +1,6 @@
 Accepted: the final compact-prefix, four-block XOF and batched AES sources pass
 review, and the matched final scalar/optimized IC receipts pass independent
-verification. [The auditor](audit_final.py) and [complete receipt](audit_final.json)
+verification. [The auditor](audit_final.py) and complete receipt
 read saved artifacts only; this review compiled no Cargo target and started no
 server. Earlier baseline artifacts and audit files remain unchanged.
 

@@ -21,4 +21,4 @@ The [tiny IC results](reactor-body-inline-tiny-ic-2026-10-19.md) remain material
 
 The final composition adds compact values and preserves the selected pooled outcome map. Its frozen source is `623f8d6b`; it requires its own SDK comparison, Four8/16, Chat, changed-binary KEEP, separately attributable old-layout rejection, large fallback/alias, rollback and partial-join gates before integration. No body-only Chat or full16 build is needed for this decision.
 
-The compact [qualification receipt](qualification/reactor-body-inline-fourcans-2026-10-19/receipt.json) pins all candidate raws, commands, canonical metadata and audits. Existing controls remain referenced by hash rather than copied again. This is a research-only packet and does not change production sources.
+The compact qualification receipt pins all candidate raws, commands, canonical metadata and audits. Existing controls remain referenced by hash rather than copied again. This is a research-only packet and does not change production sources.

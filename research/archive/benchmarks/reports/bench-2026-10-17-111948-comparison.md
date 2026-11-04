@@ -13,12 +13,12 @@ At 100,000 entries, cells show **control body/inner → candidate body/inner ins
 | HistoryRing full iteration | 51,702,121/51,617,231 → 21,888,424/21,803,534 | 61,728,015/61,642,789 → 21,339,234/21,254,008 |
 | HistoryRing prefix 32 | 112,002/27,112 → 104,512/19,622 | 196,104/110,878 → 185,146/99,920 |
 
-Prefix-32 body gains are 6.69–6.72% retained / 5.59–5.61% stable; inner gains are 27.59–27.63% / 9.88–9.91%. The largest relative regression is retained 100-entry Deque `read_page_end`: 96,365/11,475 → 96,565/11,675 (**+200; +0.208% body / +1.743% inner**). The largest absolute regression is +202 in either interval. [All 126 residuals](../../artifacts/2026-10-17-round7/sequences/comparison/regressions.csv) are retained.
+Prefix-32 body gains are 6.69–6.72% retained / 5.59–5.61% stable; inner gains are 27.59–27.63% / 9.88–9.91%. The largest relative regression is retained 100-entry Deque `read_page_end`: 96,365/11,475 → 96,565/11,675 (**+200; +0.208% body / +1.743% inner**). The largest absolute regression is +202 in either interval. All 126 residuals are retained.
 
-All **35,280 operation-memory and 360 population-memory metrics tie** with control. These are committed snapshots, not transient cursor buffers, allocation traffic or peak memory. The candidate caches initialized bytes in the ordinary sequence cursor and decodes values lazily. [57 native checks passed](../../artifacts/2026-10-17-round7/sequences/native-execution.json); this scalar IC screen establishes no prefix-one, wide-value or variable-width performance result.
+All **35,280 operation-memory and 360 population-memory metrics tie** with control. These are committed snapshots, not transient cursor buffers, allocation traffic or peak memory. The candidate caches initialized bytes in the ordinary sequence cursor and decodes values lazily. 57 native checks passed; this scalar IC screen establishes no prefix-one, wide-value or variable-width performance result.
 
-Read workloads execute inside updates, not queries. Body includes scope entry/finalization; inner excludes it. Both exclude Candid and host verification and are not whole billed-call costs. [Execution/source guards and cleanup completed](../../artifacts/2026-10-17-round7/sequences/completed.json).
+Read workloads execute inside updates, not queries. Body includes scope entry/finalization; inner excludes it. Both exclude Candid and host verification and are not whole billed-call costs. Execution/source guards and cleanup completed.
 
-[Full instructions](../../artifacts/2026-10-17-round7/sequences/comparison/instructions.csv) · [memory](../../artifacts/2026-10-17-round7/sequences/comparison/population-memory.csv) · [raw run](../results/2026-10-17-111948/merged/api.json.gz) · [candidate identity](../../artifacts/2026-10-17-round7/sequences/candidate.json) · [source patch](../../artifacts/2026-10-17-round7/sequences/candidate.patch) · [comparison provenance](../../artifacts/2026-10-17-round7/sequences/comparison/summary.json).
+Full instructions · memory · raw run · candidate identity · source patch · comparison provenance.
 
 Comparison SHA-256: `a562702885d00ed260961522c31edbbced5ffd019453e1ec893b8eee2d2edda8`. Candidate source SHA-256: `010b3621ab6ac68110c20aea6bdd87fc92c6f5bfc39c1b162939f648197bae78`.

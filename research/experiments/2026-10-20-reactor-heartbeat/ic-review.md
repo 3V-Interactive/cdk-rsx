@@ -87,7 +87,7 @@ Candidate Wasm SHA-256 is
 `e18ec43f207b6199d901a330c1a89ad1098dacf880a29121c2ef2a878c018555`.
 Independent export inspection confirms heartbeat present and `reactor_turn`
 absent. The unrelated SDK/application global-timer export remains present.
-The [independent actual review](independent-review.json) passes for this isolated
+The independent actual review passes for this isolated
 experiment. It checks all sixteen gzip/raw hashes, ordered/bounded page sets,
 dirty-subset-accessed and `80,000 × (A + D)`, primary prefixes, exact workload,
 certified tips and queue/permit/retirement closure. Launch settings differ only
@@ -123,10 +123,10 @@ bug or an idle-cost baseline. The subsequent ordinary untimed update activates
 the normal replicated executor context before an explicitly warmed idle
 comparison; retain both states and do not attribute the difference to heartbeat
 alone.
-The resulting [warmed control](idle-control-warm/result.json) reports no work or
+The resulting warmed control reports no work or
 Store debt and zero replicated entries/instructions/cycles over ten 600 ms
 rounds. This is one empty canister, not a populated Heavy16 operation.
-The [matched heartbeat idle run](idle-heartbeat-warm/result.json), using the same
+The matched heartbeat idle run, using the same
 script/source hash and warmup, records ten heartbeats: 4,810,790 instructions,
 including 4,800,000 heap-page instructions, and 59,621,580 cycles. Its mean is
 481,079 instructions and three accessed plus three dirty regions per heartbeat.

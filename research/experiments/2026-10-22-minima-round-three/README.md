@@ -2,8 +2,8 @@
 
 The selected source is `17c8cec7`, starting from `b20da386`. Its native checks
 and all four actual-canister suites passed. The [dated report](../../benchmarks/minima/optimization-2026-10-22-round3.md)
-and [every-function CSV](functions.csv) record the final matched costs; the
-[compact evidence](evidence/README.md) retains the new cohorts and audits.
+and every-function CSV record the final matched costs; the
+compact evidence retains the new cohorts and audits.
 
 The goal is fewer complete endpoint instructions across all 26 collection
 families, with matched per-function work, saved results and page costs. Final
@@ -12,7 +12,7 @@ rejected hypotheses and evidence scope rather than provisional performance total
 
 The [previous study](../2026-10-22-minima-all-collections/README.md),
 [qualified report](../../benchmarks/minima/optimization-2026-10-22.md) and
-[compact baseline packet](../2026-10-22-minima-all-collections/evidence/README.md)
+compact baseline packet
 remain frozen. Their exact accepted Main artifacts/results provide the control;
 a Git revision alone does not establish artifact or workload identity. They are
 linked here, not repackaged or silently relabelled as this round's measurements.
@@ -20,7 +20,7 @@ linked here, not repackaged or silently relabelled as this round's measurements.
 ## Source and selection
 
 The [selection ledger](selection.md), [hypothesis ledger](hypotheses.md) and
-[machine-readable cohorts](ledger.json) distinguish component native experiments,
+machine-readable cohorts distinguish component native experiments,
 combined candidate qualification and selected Main qualification. Some families
 have family-specific work; others retain their algorithms and use the shared
 engine/hash improvement. All-family coverage does not mean every API, precision,
@@ -48,7 +48,7 @@ No performance claim for an unmeasured API is inherited from another function.
 [Author notes](author-notes/README.md), [source/native receipts](author-receipts/README.md),
 [independent reviews](reviews/README.md), [HLL rejection evidence](rejected-hll/README.md)
 and [archived tools](tools/README.md) are compact supporting snapshots. Their
-[copy manifest](copy-manifest.json) pins original paths, byte lengths and hashes.
+copy manifest pins original paths, byte lengths and hashes.
 Original wording and component counts remain scoped to their named commits;
 they do not assert final Main success.
 

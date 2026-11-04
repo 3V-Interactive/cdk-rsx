@@ -49,7 +49,7 @@ This is native evidence. All 12 modeled complete host sequences improve, while
 singleton Node scalar edits regress 8–12% and allocate 768 extra bytes.
 
 Exact source hashes and review/evidence locations are in the accompanying
-[source receipt](qualification/cell-and-indirect-map-ic-review-2026-10-19.json).
+source receipt.
 
 ## IC cost facts and hypotheses
 
@@ -61,7 +61,7 @@ counter. The existing [whole-entry observer scope](instruction-profile/review.md
 and callback accounting remain the measurement boundary; this review does not
 requalify the PocketIC release or convert cycles to instructions.
 
-The historical [fine profile](instruction-profile/2026-10-18/detail-8-receipt.json)
+The historical fine profile
 attributes 10.82% of its 1.657-trillion total to 13.64 million Cell gets. Slot-size
 units sum to 2.621 GB. One bulk copy per such slot would contribute a dynamic
 length charge of 0.158% of that total: an illustration, not measured copies,

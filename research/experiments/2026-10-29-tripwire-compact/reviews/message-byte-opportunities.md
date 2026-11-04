@@ -1,8 +1,8 @@
 # Remaining Tripwire bytes — 29 October 2026
 
 This read-only analysis uses frozen Stage B factory `f756fca5`, SDK `4847007f`,
-the [cost comparison](stage-b-comparison.json) and
-[exact archived source](../evidence/b/reactor_cell.source-archive.json.gz).
+the cost comparison and
+exact archived source.
 Projections below are hypotheses for fresh contracts, not measured savings.
 No build or source mutation was performed for this analysis.
 

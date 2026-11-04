@@ -7,13 +7,13 @@ boxed/outlined carrier is an independent candidate and has no result here.
 
 The frozen pair is factory `4305fc0f` / SDK `6f9b0805`, installed Wasm
 `8669fb73065e4a5303b7b4c94ce3f84194893330386b499ec231c3659bbd4a58`.
-[Canonical audit](streaming-canonical-review.json) rehashes 997 archived source
+Canonical audit rehashes 997 archived source
 files and 24 outer-manifest outputs. Installed size is 3,652,460 bytes, 3,280
 above fresh control (+0.0898832%). The independent
-[source/native follow-up](streaming-source-review.json) confirms frozen source
+source/native follow-up confirms frozen source
 and executable identity; native tests and actual IC performance remain distinct.
 
-[Deployed Wasm evidence](streaming-wasm-review.json) establishes that the
+Deployed Wasm evidence establishes that the
 ordinary `Call::into_future` path increases its stack frame from 144 to 176
 bytes, its Call copy from 128 to 160 bytes and its runtime allocation request
 from 160 to 192 bytes. The shared append helper reserves 4,096 stack bytes
@@ -21,9 +21,9 @@ before inspecting the Bytes/Parts discriminator. Its Bytes arm still submits
 one nonempty slice, but the compiled shared path is changed. Pointer adjustment
 alone is not a page touch; exact page effects come from measurement below.
 
-[Independent raw audit](streaming-raw-audit.json) verifies all 1,648 shards and
+Independent raw audit verifies all 1,648 shards and
 44,252 entries, with zero cycle residual.
-[Matched comparison](streaming-matched-comparison.json) establishes:
+Matched comparison establishes:
 
 | Complete finished replicated measure | Candidate | Change |
 | --- | ---: | ---: |

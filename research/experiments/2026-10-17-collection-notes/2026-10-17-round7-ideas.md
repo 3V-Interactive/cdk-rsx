@@ -70,7 +70,7 @@ large-table routing bottleneck; no wider-branch trial is requested now.
 
 ## Follow-up compromise: fixed capacity 32
 
-The [capacity-64 ordinary screen](../../archive/artifacts/2026-10-17-round7/hash-inline64/comparison/instructions.csv)
+The capacity-64 ordinary screen
 has important regressions alongside its large-table gains. Retained 100-entry
 HashMap single miss rises 81.11%, while stable 100k single hit rises 2.28%.
 Do not hide those behind the insertion and full-scan improvements. The screen

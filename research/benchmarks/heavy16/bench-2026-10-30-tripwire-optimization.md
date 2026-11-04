@@ -24,13 +24,13 @@ These totals cover finished replicated entries and maintenance; discarded query
 work is separate, and aborted DTS or scheduler-only instructions are outside
 this trace scope. Each independent audit checks all 1,648 raw/gzip shards and
 reconstructs the captured cycle balance with zero residual. See the
-[control](../../experiments/2026-10-30-tripwire-optimization/review/fresh-control-raw-audit.json),
-[inline](../../experiments/2026-10-30-tripwire-optimization/review/sdk-matched-comparison.json),
-[width](../../experiments/2026-10-30-tripwire-optimization/review/encoding-matched-comparison.json),
-[ingress](../../experiments/2026-10-30-tripwire-optimization/review/ingress-matched-comparison.json),
-[combined](../../experiments/2026-10-30-tripwire-optimization/review/combined-matched-comparison.json),
-[rejected-chunk](../../experiments/2026-10-30-tripwire-optimization/review/packets-matched-comparison.json)
-and [split-owner](../../experiments/2026-10-30-tripwire-optimization/review/owner-matched-comparison.json)
+control,
+inline,
+width,
+ingress,
+combined,
+rejected-chunk
+and split-owner
 receipts. The separately measured combination earns its own result; summing
 standalone savings would overstate its instruction improvement by 10,489,440.
 
@@ -51,8 +51,8 @@ Its relocated build differs from the prior `ae002304` image, including source
 path/address layout. A fresh complete run reproduces the prior instructions,
 function/page totals, cycle ledger, traffic, work, latency and memory exactly;
 all comparisons above use that new control. The
-[identity analysis](../../experiments/2026-10-30-tripwire-optimization/review/fresh-control-identity.json)
-and [matched audit](../../experiments/2026-10-30-tripwire-optimization/review/fresh-control-matched-comparison.json)
+identity analysis
+and matched audit
 preserve this distinction.
 
 The combined traffic reduction is **5,393,285 peer request bytes (18.7525%)**.
@@ -77,7 +77,7 @@ The three retained changes remove work within their original boundaries:
 - [Copier inline](../../experiments/2026-10-30-tripwire-optimization/sdk/README.md):
   factory `6807e264`, SDK `fa4477a4` adds one inline annotation to the checked
   slice copier. Actual
-  [iterator disassembly](../../experiments/2026-10-30-tripwire-optimization/review/sdk-frame-list-static-review.json)
+  iterator disassembly
   removes the five out-of-line copier calls. All 134,119,856 saved instructions
   are non-page work; bytes and bounds remain exact. Its native gate passes 99
   tests/doctests.
@@ -122,14 +122,14 @@ The measured combination is factory
 `9c58a3e8339656e9016a00bb55665a6a255290e6`, SDK
 `5f59c5b6d464869ff4b0b7f900ed3320c77f2e00`, installed SHA-256
 `89c6f4fe6a9b8a84e486aae7603e65edbf000fe72cac02009f3c57eb7c661b60`.
-Its [composition proof](../../experiments/2026-10-30-tripwire-optimization/combined/source-composition.json),
-[169-test native gate](../../experiments/2026-10-30-tripwire-optimization/combined/native-summary.json),
-[canonical build audit](../../experiments/2026-10-30-tripwire-optimization/review/combined-canonical-review.json)
-and [independent raw audit](../../experiments/2026-10-30-tripwire-optimization/review/combined-raw-audit.json)
+Its composition proof,
+169-test native gate,
+canonical build audit
+and independent raw audit
 verify 996 archived source receipts and 18 outputs with no source mutation,
 trace drops, truncation or cycle residual.
 
-Fresh [callback qualification](../../experiments/2026-10-30-tripwire-optimization/callback/qualification.json)
+Fresh callback qualification
 on the same factory/SDK passes 15 recovery/retry/KEEP checks and all four
 intended callback traps (Reactor/native mapper/handler counts 1/1/2). Its
 prepared callback fixture SHA-256 is

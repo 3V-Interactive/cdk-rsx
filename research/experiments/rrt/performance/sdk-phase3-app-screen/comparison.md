@@ -29,4 +29,4 @@ Whole generated synchronous endpoint instructions are primary. Means include eve
 | upstream-stable | 100,000 | preview-distributed32 | 96 | 2,699,909.50 | 2,699,909.50 | +0.00% |
 | upstream-stable | 100,000 | transfer-distributed32 | 96 | 2,487,449.03 | 2,487,449.03 | +0.00% |
 
-Every ordinary scenario, separate cycle debit and post-population capacity is retained in [comparison.json](comparison.json). Improvements and regressions must be assessed across the complete rows; no no-op subtraction or body-only inference is used.
+Every ordinary scenario, separate cycle debit and post-population capacity is retained in comparison.json. Improvements and regressions must be assessed across the complete rows; no no-op subtraction or body-only inference is used.

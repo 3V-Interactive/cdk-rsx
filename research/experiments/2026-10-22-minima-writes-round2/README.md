@@ -60,7 +60,7 @@ Canonical actual-canister gates check KEEP, contract rejection, rollback and
 continued writes. RRT/Nyxus/Hylix qualification is reused only through unchanged
 dependency trees and artifact pins; this study does not claim a fresh Heavy run.
 
-[Evidence](evidence/README.md) preserves source pins, raw accounting, checks,
+Evidence preserves source pins, raw accounting, checks,
 rejected candidates and explicitly omitted material. The predecessor packet is
 referenced by hash instead of duplicated. The current platform/IC interpretation
 and measured server/configuration remain separate evidence inputs.

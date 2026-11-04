@@ -49,9 +49,9 @@ chunks and the split-owner representation are rejected: both increase complete
 instructions and page charges. See the [result table](../../benchmarks/heavy16/bench-2026-10-30-tripwire-optimization.md)
 for costs, exact work, source/artifact identities and qualification scope.
 
-[Versioned evidence](evidence/) retains exact build/run receipts, the selected
+Versioned evidence retains exact build/run receipts, the selected
 source archive and complete result. The compressed
-[capture index](evidence/local-capture-index.json.gz) maps original paths to
+capture index maps original paths to
 byte-verified full copies in the gitignored local playground, including every
 raw trace shard. Those local captures are not shipped in Git. Embedded historical
 paths are preserved rather than rewritten; experiment worktree availability is

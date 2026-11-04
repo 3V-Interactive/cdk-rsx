@@ -5,10 +5,10 @@ packed-v4 candidate run `2026-10-17-135116`. Each artifact was checked against
 its archived `merged/provenance.json` for SHA-256 and byte length before
 `wasm2wat --enable-memory64`. No build, live target inspection or product edit
 was performed. The candidate is
-[`hash/packed/v4/manifest.json`](../../hash/packed/v4/manifest.json), source
+`hash/packed/v4/manifest.json`, source
 `40ec0366` and test `85d87632`; original source `6bf3ef87` was never built.
 The measurement receipt is
-[`hash-packed-retry/candidate.json`](../../../../archive/artifacts/2026-10-17-round8/hash-packed-retry/candidate.json).
+`hash-packed-retry/candidate.json`.
 
 `inspect_hash.py` produced the eight `baseline-` / `packed-` JSON inventories
 here: HashMap and HashSet, retained and stable. They contain exact artifact and

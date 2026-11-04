@@ -1,7 +1,7 @@
 # Store improvements after the stable baseline
 
 Base: `00ce05b4`. **Integrated and qualified at `f294d1a5`.** See
-[combined results](integrated.md) and the [compact receipt](integrated-receipt.json).
+[combined results](integrated.md) and the compact receipt.
 Candidates worked in separate sparse worktrees, then underwent
 independent review and applicable native/actual-IC gates before integration.
 Use at most five active agents, including the continuing IC researcher.

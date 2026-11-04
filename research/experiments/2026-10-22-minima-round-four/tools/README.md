@@ -17,6 +17,6 @@ reviewer receipts are separate. `check-compare-round.py` records fail-closed
 comparison checks without running a canister.
 
 `render-report.py` publishes the saved Main comparisons. `pack-evidence.py`
-freezes this round only; the [previous packet](../../2026-10-22-minima-round-three/evidence/README.md)
+freezes this round only; the previous packet
 is reused. `verify-evidence.py` checks stored archive bytes, not omitted raw,
 source or toolchain inputs. The packet is not a self-contained runner environment.

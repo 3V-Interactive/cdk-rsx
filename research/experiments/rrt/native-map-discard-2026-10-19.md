@@ -110,5 +110,5 @@ deltas to particular instructions. Keep the generic mechanism and its source
 proof as research, with runtime unselected; no combined fence/discard IC build
 should follow these results.
 
-Compact [source receipts, raw CSV and logs](experiments/native-head-engine/evidence/discard/index.json)
+Compact source receipts, raw CSV and logs
 preserve commands, immutable artifacts' identities, all pairs and the decision.

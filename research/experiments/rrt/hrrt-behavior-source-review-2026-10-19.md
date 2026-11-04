@@ -125,8 +125,8 @@ memory lengths, not live application payload, RSS or allocator-released capacity
 Heap stable memory is 0; persistent reports 524,288 bytes. The measurement does not
 turn these different storage models into persistence parity.
 
-The [independent short receipt](qualification/hrrt-heap-ic-2026-10-19/short-review.json)
-and [full-eight receipt](qualification/hrrt-heap-ic-2026-10-19/full8-review.json)
+The independent short receipt
+and full-eight receipt
 retain exact raw/artifact hashes, endpoint sums/counts, source proof and memory labels.
 No extra build or workload execution was performed for this audit. The result
 establishes the ordinary-heap reference point; within-binary fault/retry coverage

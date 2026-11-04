@@ -28,24 +28,24 @@ reply, not its populated heap.
 
 ## Evidence
 
-- [Compressed raw counters and complete oracles](results.json.gz) and
-  [derived numeric summary](summary.json).
-- [Source/server/artifact SHA-256 inventory](source-before.json), matching
-  [after-run inventory](source-after-run.json), and [packaging proof](packaging-proof.json).
-- [Reviewed phase coordinates](phase-plan-probes.json), [semantic review](phase-plan.md),
-  [compressed function inventory](phase-plan-functions.json.gz), and the four
+- Compressed raw counters and complete oracles and
+  derived numeric summary.
+- Source/server/artifact SHA-256 inventory, matching
+  after-run inventory, and packaging proof.
+- Reviewed phase coordinates, [semantic review](phase-plan.md),
+  compressed function inventory, and the four
   `phase-plan-*-calls.json` files. Earlier investigation sections retain their
   original chronology; the final runtime section records the completed run.
 - Exact measured [runner](runner) and [instrumenter](instrument) source snapshots,
-  [instrumenter receipts/tests](phase-proofs), [run log](run.log), and
-  [cleanup receipt](cleanup.json).
-- [Reporting-only changes](reporting-adjustment.json) identify the published
+  instrumenter receipts/tests, run log, and
+  cleanup receipt.
+- Reporting-only changes identify the published
   gzip-capable renderer separately from the original frozen renderer. Measured
   runner/instrumenter snapshots are unchanged.
 
 Wasms are not committed in this compact packet. Original and historical
 whole-observer files are still at the absolute paths in
-[historical-controls.json](historical-controls.json), under
+historical-controls.json, under
 `tmp/2026-10-18-app-targets/worktrees/apps/research/experiments/2026-10-18-app-targets/wasm32-2026-10-18-143100/inputs/`.
 New phase Wasms are in `tmp/2026-10-18-candid-cost/phase/`. All twelve artifact
 hashes are pinned in the source inventory and individual proof receipts. Rebuild

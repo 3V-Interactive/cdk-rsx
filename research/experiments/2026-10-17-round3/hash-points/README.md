@@ -17,7 +17,7 @@ The fixed ordinals were `100000 + offset`:
 4095, 8191, 16383, 65535
 ```
 
-The completed [source-model classification](../hash/companion-insert-shapes.json)
+The completed source-model classification
 and its [generator](../hash/companion-insert-shapes.py) are preserved separately.
 They predict 28 geometry64 insertions fitting existing capacity and four growing
 capacity: 100015, 100128 and 101023 from 32 to 64, and 100123 from 16 to 32.

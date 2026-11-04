@@ -23,7 +23,7 @@ returns a typed array. Its harness and failure log are preserved. The corrected
 runner normalizes the assertion without changing the artifact. The final run
 also checks exact format errors and old-graph replacement.
 
-[Receipt, source guard, raw runner and artifact hashes](receipt.json). The
+Receipt, source guard, raw runner and artifact hashes. The
 production candidate remains separate from the measured phase-three RRT
 artifacts; native graph-model tests and future combined RRT qualification have
 their own scope.

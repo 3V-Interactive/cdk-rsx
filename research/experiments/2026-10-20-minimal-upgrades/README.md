@@ -9,7 +9,7 @@
 
 The actual IC nested-root gate passes on frozen source `e8b99fba`. This is the
 next runtime foundation, separate from the frozen closed-root Heavy16 artifact.
-The [result](ic-evidence/result.json) records 13 checks, exact Wasm hashes and
+The result records 13 checks, exact Wasm hashes and
 before/after snapshots. Four compressed build manifests preserve the compiler,
 features, source pins, commands and outputs. Each build verified 603 inputs and
 outputs with unchanged source and checksum-based Cargo freshness.
@@ -40,11 +40,11 @@ pre-conversion snapshot to the receipt.
 
 The full RRT integration is independently built from `eb8ca683`, Wasm
 `84f8084c…`, with 650 unchanged source inputs and the identical public Wire
-interface. Its [application lifecycle result](fourcans-lifecycle-result.json)
+interface. Its application lifecycle result
 passes 60 heavy admissions, drained KEEP preserving durable stats and sampled
 block bytes, another 60 admissions, pending-work rejection with an unchanged
 snapshot, and completion of the original wait before another KEEP. The
-[build packet](fourcans-build/manifest.json) includes the source archive.
+build packet includes the source archive.
 
 | Matched Heavy16 | Complete instructions | Included heap-page charges | Rounds | Grown Wasm memory, fleet |
 | --- | ---: | ---: | ---: | ---: |
@@ -53,7 +53,7 @@ snapshot, and completion of the original wait before another KEEP. The
 | Composable native runtime | 147.933B | 89.179B | 51 | 391.31 MiB |
 | Controlled Motoko | 144.742B | 73.757B | 47 | 3,072 MiB logical capacity |
 
-The [independent replayable audit](heavy16-audit.json) checks all 19,200 workflows,
+The independent replayable audit checks all 19,200 workflows,
 594,000 visits, 202,800 attempts, 180,000 deliveries, 360,000 frames, 27,600 blocks,
 1,024 typed block samples and sixteen certified tips of 1724. All work drains,
 with no errors or reoffers. Admission-to-completion latency is 4.8s median,
@@ -67,7 +67,7 @@ neither live payload nor resident RAM. Newer independent Motoko candidates are
 This foundation reduces complete instructions 61.7% versus previous RRT, but
 is 2.2% above controlled Motoko and 21.4% above the limited minimal control.
 The performance goal remains open. The merged prototype workspace also passes
-[214 native and documentation tests](merged-native/receipt.json), with no failed
+214 native and documentation tests, with no failed
 or ignored checks; its compiled sources match the qualified artifact. Most additional computation appears in
 Reactor turns; payload allocation and repeated scoped metadata access are the
 next experiments. Successful work counts alone are not recovery proof; actual
@@ -90,9 +90,9 @@ enabled history tracing still runs.
 | Candidate | Complete instructions | Included page charges | Rounds | Grown Wasm, fleet | p50 / p95 / max latency |
 | --- | ---: | ---: | ---: | ---: | --- |
 | Composable baseline `84f8084c` | 147.933B | 89.179B | 51 | 391.31 MiB | 4.8 / 13.2 / 20.4s |
-| [Compact access `d2f8f6e5`](compact-access/heavy16-audit.json) | 141.875B | 88.767B | 51 | 399.69 MiB | 4.8 / 13.2 / 21.0s |
-| [Takt batching `627429ac`](takt-batched/heavy16-audit.json) | 144.802B | 87.846B | 51 | 398.88 MiB | 4.8 / 13.2 / 21.0s |
-| [Combined `b46bf9ea`](combined-access/heavy16-audit.json) | 141.227B | 88.929B | 51 | 400.50 MiB | 4.8 / 13.2 / 21.0s |
+| Compact access `d2f8f6e5` | 141.875B | 88.767B | 51 | 399.69 MiB | 4.8 / 13.2 / 21.0s |
+| Takt batching `627429ac` | 144.802B | 87.846B | 51 | 398.88 MiB | 4.8 / 13.2 / 21.0s |
+| Combined `b46bf9ea` | 141.227B | 88.929B | 51 | 400.50 MiB | 4.8 / 13.2 / 21.0s |
 
 Both are accepted for their complete instruction reductions (4.10% and 2.12%),
 with the small capacity and maximum-latency increases recorded above. Source
@@ -114,7 +114,7 @@ Uniquely owned Rechain history uses retained Vec directly. Actual header and
 element layouts plus the exact tail/count/drop source are certificate inputs;
 unsupported private standard-library DST layouts remain rejected.
 
-The isolated [ordinary artifact `b2867851`](shared-allocation/qualification/heavy16-audit.json)
+The isolated ordinary artifact `b2867851`
 passes exact work and all five full-app lifecycle checks. It uses **137.455B
 instructions**, including **80.120B** heap-page charges: 7.08% fewer complete
 instructions and 10.16% fewer page charges than the composable baseline.
@@ -128,7 +128,7 @@ access and Takt batching. The implementation is merged; the combined artifact
 is being qualified separately. The same measurement boundaries and newer
 Motoko comparisons apply.
 
-The [payload/access combination `700732e8`](payload-combined/heavy16-audit.json)
+The payload/access combination `700732e8`
 also passes at **131.499B instructions / 51 rounds / 387.625 MiB**, with 80.646B
 included page charges and the same 4.8 / 13.2 / 21.0s latency. All five lifecycle
 checks pass. Its complete merged workspace passes 222 native checks. Some page
@@ -144,7 +144,7 @@ IDs, ascending selectors, callback snapshots and the existing 128-live-node cap;
 empty tables release their buffers. Middle removal shifts at most 127 rows.
 The large execution index and other collections remain general native maps.
 
-The [isolated `df5de87a` artifact](node-table/heavy16-audit.json) is based on compact
+The isolated `df5de87a` artifact is based on compact
 access plus batched Takt, before shared payloads. It passes the exact workload
 and all five lifecycle checks at **126.811B instructions / 51 rounds / 257 MiB**,
 with 76.030B included page charges and 4.8 / 13.2 / 20.4s latency. This is 10.21%
@@ -153,7 +153,7 @@ parent. Native qualification comprises 94 suite checks and nine focused layout
 and state checks. The independent savings are not additive; the combination
 requires its own qualification.
 
-That [combined artifact `93ae1499`](dense-combined/heavy16-audit.json) now passes
+That combined artifact `93ae1499` now passes
 at **119.719B instructions / 51 rounds / 257 MiB**, including 70.409B page
 charges, with 4.8 / 13.2 / 20.4s latency and all five lifecycle checks passing.
 It uses 19.07% fewer complete instructions than the first composable artifact
@@ -164,7 +164,7 @@ passes 229 native checks and is being measured separately.
 
 ## Inline frame carriers and allocator header
 
-The [isolated frame artifact `a2165f04`](inline-frame/heavy16-audit.json) removes
+The isolated frame artifact `a2165f04` removes
 the outer retained Rc allocation around each queued outgoing/incoming frame.
 Snapshots and prepared exchanges own carrier clones sharing the exact origin,
 route and payload allocations; retries keep exact bytes. It passes exact work
@@ -175,7 +175,7 @@ Two additional lifetime/identity checks bring the workspace native total to 224.
 It is merged; larger contiguous carriers and repeated inner-owner count changes
 remain explicit representation tradeoffs.
 
-The [natural allocator-header artifact `d0ab0b00`](runtime-heap/heavy16-audit.json)
+The natural allocator-header artifact `d0ab0b00`
 passes with exactly the same instructions, page events, work and rounds as
 its `700732e8` parent. It removes obsolete 4 KiB padding: the transient header
 uses 1,304 bytes with eight-byte alignment. Both artifacts already colocate it
@@ -185,7 +185,7 @@ lifecycle checks passing.
 
 ## Timer coalescing screen
 
-A [separate timer candidate](timer-coalescing/heavy16-audit.json) matches Motoko's
+A separate timer candidate matches Motoko's
 policy of deferring an expired deadline to an already-armed immediate timer
 after reconciling due work. It passes the app lifecycle gate, but Heavy16 has
 identical execution/page counts, latency and 51 rounds; the total differs by

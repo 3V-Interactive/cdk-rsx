@@ -31,12 +31,12 @@ standalone ingress candidate exactly. Request normalization, source/error order,
 full external Nat domain, owner `Busy`/capacity rules, canonical receipt bytes
 and problem tags retain their reviewed behavior. The 64 KiB retained chunk
 policy remains; the rejected 4,048-byte experiment is excluded. Source proofs
-are in [the composition receipt](source-composition.json),
-[the minimal application adaptation](application-adaptation.patch) and
-[the SDK patch over the selected copier](sdk-composition.patch).
+are in the composition receipt,
+the minimal application adaptation and
+the SDK patch over the selected copier.
 
-Independent [composition review](../review/combined-source-review.json) passes.
-The [actual composed native gate](native-summary.json) passes 169
+Independent composition review passes.
+The actual composed native gate passes 169
 tests/doctests: 107 SDK Tripwire/derive, 44 Fourcans Tripwire and 18 Fourcans Wire.
 This includes all eight ingress differential/owner cases, the 75-recipe frozen
 producer corpus, all seven graphs and composed history/replay/root-rebind tests.
@@ -44,8 +44,8 @@ The existing corpus-printing test is the only ignored test; the actual frozen
 comparison passes. No failure or source correction occurred. Full locked/offline
 metadata resolves 31 SDK and 41 RRT local packages beneath the intended root.
 All 1,027 checked RRT/SDK source and configuration hashes remain unchanged; both
-Git roots remain clean. [Source hashes](native-source-before.json) and separate
-[SDK](native-sdk.log), [Tripwire](native-tripwire.log) and [Wire](native-wire.log)
+Git roots remain clean. Source hashes and separate
+SDK, Tripwire and Wire
 logs preserve the gate.
 
 Commands used while holding the parent's exclusive target lease:

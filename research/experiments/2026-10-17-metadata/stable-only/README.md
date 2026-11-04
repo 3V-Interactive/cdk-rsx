@@ -21,10 +21,10 @@ decoding remains factored, so instruction identity is not promised without tests
 
 ## Evidence and unresolved tradeoff
 
-The [original exploratory screen](../../../archive/benchmarks/results/2026-10-17-fused-read/comparison/instructions.csv)
+The original exploratory screen
 covered 22 cohorts with one trial each: 237 of 846 rows improved and 609 regressed.
 Most regressions were small; full paged RTree traversal was the material outlier.
-The separately [repeated 100k Map point measurements](../../../archive/artifacts/2026-10-17-performance-candidates/fused-read/points-comparison.json)
+The separately repeated 100k Map point measurements
 found these method-body medians:
 
 | Stable Map operation | Original control | Cross-backing fusion | Change |

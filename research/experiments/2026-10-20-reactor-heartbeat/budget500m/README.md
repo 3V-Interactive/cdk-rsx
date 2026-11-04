@@ -66,7 +66,7 @@ build and pinned PocketIC server `1fc9e6f5…`; build/native checks were not rer
 for a runtime parameter. No new trap-injection or KEEP upgrade test is claimed.
 The existing warmed idle result remains a separate 1.5B measurement.
 
-[Raw locations and exact invocation](candidate), [summary](summary.json), and
+Raw locations and exact invocation, summary, and
 [independent review](ic-review.md) preserve the evidence. Recompute with:
 
 ```sh

@@ -9,9 +9,9 @@ compiler tradeoff. No Rust compilation, runtime change or performance run was
 performed for this review.
 
 The [layout model](experiments/compact-value-feasibility/layout-model.py) and
-[output](experiments/compact-value-feasibility/layout-model-2026-10-19.json) pin the
+output pin the
 reviewed main source and use explicit `repr(C)` arithmetic. They reproduce all
-three recorded [baseline layouts](qualification/takt-embedded-payloads/head-layout.csv):
+three recorded baseline layouts:
 Task 1032, Node 1632, Execution 968, StoredOutcome 392 bytes, with Error u32.
 Predictions below are not compiled candidate layouts. Relevant implementation
 files are unchanged from the qualified SHA/NativeMap/Takt base `c44a48cb`.
@@ -48,7 +48,7 @@ The hypothetical representation is a byte buffer of exactly `T::Slot` size when
 it fits the existing threshold, otherwise 32 bytes, with alignment 1. Error slot
 is four bytes in these cases, including the Four unit-case error enum. The
 current Four Progress sizes 264/304/320 come from the independently recorded
-[source shape calculation](experiments/tiny-vectors/evidence/transition-shapes.json);
+source shape calculation;
 TinyVec's held implementation is not required for those same-width slots.
 
 | Data native slot | Task | Node | Execution | Outcome | Node/Execution slots per slab |

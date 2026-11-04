@@ -5,7 +5,7 @@ reduced `TARGET_NODE_BYTES` from 4096 to 3968, leaving the existing branch budge
 unchanged. It also advanced the prototype `MAP_SCHEMA` from 4 to 5 so a changed
 compiled layout would not accept the old contract. All populations were built
 fresh; no compatibility adapter or migration was added. The source change has
-been rolled back. [Exact candidate patch](evidence/geometry3968.patch).
+been rolled back. Exact candidate patch.
 
 The hypothesis was that some leaf maxima unnecessarily block the cold stable
 root's bounded fused read. Original fixed widths 111/112/200 require two backing
@@ -15,7 +15,7 @@ observation, not a speed measurement. Map nodes use ordinary allocations; the
 
 ## Geometry and copy costs
 
-The [complete calculations](evidence/geometry.json) include the original policy,
+The complete calculations include the original policy,
 the measured 3968 candidate and an unmeasured 4032 allocation-budget idea.
 Values below are per index node; slabs containing values are separate.
 
@@ -45,8 +45,8 @@ explain why a lower read count is insufficient evidence for promotion.
 The baseline is the independently selected E2 cache-only artifact. Both sides
 use the same typed SDK kernel probe, pinned nightly compiler, canonical build
 pipeline, wasm64 profile and PocketIC 16 application subnet as the
-[cache qualification](cache-report.md). Candidate [build receipts](evidence/artifacts-geometry3968/metadata.SHA256SUMS)
-and [source inventory](evidence/source-geometry3968.json) pin the measured bytes.
+[cache qualification](cache-report.md). Candidate build receipts
+and source inventory pin the measured bytes.
 
 | Artifact | Bytes | SHA256 |
 | --- | ---: | --- |
@@ -94,12 +94,12 @@ does not isolate one mechanism as the cause of every increase.
 
 ## Evidence and decision
 
-The original [candidate receipt](evidence/ic-geometry3968/results.json.gz) is
-losslessly compressed. Exact [operation comparisons](evidence/comparison-geometry3968/operations.csv),
-[memory differences](evidence/comparison-geometry3968/memory-deltas.json),
-[summary](evidence/comparison-geometry3968/summary.json),
-[build log](evidence/build-geometry3968.txt) and
-[native probe](evidence/native-geometry3968.txt) are retained.
+The original candidate receipt is
+losslessly compressed. Exact operation comparisons,
+memory differences,
+summary,
+build log and
+native probe are retained.
 
 ```sh
 python3 compare.py evidence/ic-cache-actor/results.json.gz \

@@ -122,7 +122,7 @@ The earlier primitive/adapter and adoption gates retain their exact separate
 source scope. Full observer, Chat, Takt lifecycle and canonical interface gates
 remain separate next qualifications. No all-bench or Motoko-speed claim is made.
 
-The [evidence receipt](qualification/takt-native-heads-ic-2026-10-19/receipt.json)
+The evidence receipt
 contains the source snapshot, exact reviewed interface exceptions, build and run
 commands/wall receipts, compressed ordinary/observer Wasms, raw short/full control
 and candidate results, audits and source guards. Twelve harness plus four observer

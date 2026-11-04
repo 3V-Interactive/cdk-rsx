@@ -54,7 +54,7 @@ AND sample1 eliminates almost two thousand API calls while transferring more sta
 
 Root separately completed exact-artifact DWARF. Existing `root-attribution/page-and-function-sites.json` map hashes are referenced in the JSON; this review does not repeat symbolization. They describe first-opening accesses, not every later user of a page or exclusive ownership of all savings by one source line. Full per-call ledger/channel values, hashes, mask coverage and stack flags are in `cache-large-profile-comparison.json`.
 
-For the first matched AND query, [exact archived source origins](cache-large-visibility-origin.json)
+For the first matched AND query, exact archived source origins
 place 47 baseline heap-opening events at `Board::visible_topic` lines 181/182
 (3,760,000 instructions), versus five at the cached predicate on line 180
 (400,000). The other page users and computation remain in their own ledgers;

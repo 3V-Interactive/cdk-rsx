@@ -24,7 +24,7 @@ and release remain intact. Compiled codec facts and trusted collection links
 avoid repeated allocator checks; public authority and physical backing bounds
 remain enforced. Application composition and IC rollback boundaries are unchanged.
 
-[Final qualification](../../archive/artifacts/2026-10-16-compact-private-access/qualification/qualification.md)
+Final qualification
 passed 944 overlapping native executions, with three existing ignored examples;
 86 invalid native and three invalid wasm64 contracts were rejected with valid
 controls. All 13 newly built Wasms were installed and exercised in PocketIC.
@@ -36,12 +36,12 @@ Independent checks matched all 295 live and archived source inputs, both
 284-input build guards, 51 live and archived artifact/metadata hashes, exact
 runners, reports and PocketIC identity. Both runners exited zero; owned servers
 stopped and temporary paths were removed. The
-[execution provenance](../../archive/artifacts/2026-10-16-compact-private-access/qualification/execution-provenance.json)
+execution provenance
 records those identities.
 
 ## Benchmark evidence
 
-The [final point comparison](../../archive/artifacts/2026-10-16-compact-private-access/points-comparison.csv)
+The final point comparison
 was independently reconstructed from 624 baseline/candidate samples. All 104
 endpoint-body rows improve and all three trials repeat exactly. Frozen inputs,
 workload oracles, allocation deltas and owned cleanup agree. At 100k entries,
@@ -66,7 +66,7 @@ of 32 entries: +1,291,241 instructions (+3.7%). At 100k, allocated bytes decreas
 21,504 for Set and 1,024 for NodeStore; other non-Map families are unchanged.
 Stable fixtures reserve 384–512 KiB more total IC capacity across both backings.
 
-The [immediate private-access gate](../../archive/benchmarks/results/2026-10-16-233430-private-focused/comparison/focused-summary.json)
+The immediate private-access gate
 isolates the latest private-access/shared-free changes from the preceding
 locality/deletion checkpoint: 347 cases improve, 256 are unchanged, and 21
 regress by at most 0.054%; all 304 memory rows against that checkpoint are unchanged. This focused
@@ -84,11 +84,11 @@ verification; raw results, receipts and earlier archives remain intact.
 The [23:05 checkpoint](../../archive/benchmarks/reports/bench-2026-10-16-230515-comparison.md) passed correctness
 but was held for material deletion and allocation regressions. Its directory
 named `compact-access-final` remains historical experimental evidence. The
-[32-arena/deletion gate](../../archive/benchmarks/results/2026-10-16-232230-focused/comparison/focused-summary.json)
+32-arena/deletion gate
 was intermediate evidence; the final implementation received fresh qualification
 and a complete matrix. Earlier unsuccessful layouts and results were not erased.
 
-The [NodeStore structural replay](../../archive/artifacts/2026-10-16-node-delete-replay/README.md)
+The NodeStore structural replay
 reproduces its saved output and verifies freed blocks/bytes against all 24 raw
 trials. It models wider-branch rebalance work; it does not attribute IC
 instructions, page faults or all remaining regressions.
@@ -97,6 +97,6 @@ Instruction figures measure endpoint-body counters, not complete message cost
 or cycles. Point workloads use `u64` keys and values; allocation deltas describe
 committed state, not peak traffic or dirty pages. The
 [upstream comparison](2026-10-16-upstream-map-comparison.md) and its
-[independent audit](../../archive/artifacts/2026-10-16-upstream-map-points/independent-review.md)
+independent audit
 disclose pointer-width, ownership and lazy-value differences. There is no fresh
 matched mo:fast victory claim. No benchmark result becomes a whitepaper guarantee.

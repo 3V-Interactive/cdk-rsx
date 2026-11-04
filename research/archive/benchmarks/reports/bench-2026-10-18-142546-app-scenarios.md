@@ -144,4 +144,4 @@ Audited 288 observer intervals and 2,568 actual measured updates. Exact observer
 
 The size-100 controls also passed all twelve scenarios against both original and observed artifacts: actions, outcomes, inspected state and memory matched exactly.
 
-[Raw results](../../../experiments/2026-10-18-app-targets/wasm32-2026-10-18-143100/results.json.gz), [summary/min/max](../../../experiments/2026-10-18-app-targets/wasm32-2026-10-18-143100/summary.json), [audit](../../../experiments/2026-10-18-app-targets/wasm32-2026-10-18-143100/audit.json), [artifact identities](../../../experiments/2026-10-18-app-targets/wasm32-2026-10-18-143100/artifacts.json), and [measurement guide](../measurement.md). Source fingerprints match before build, after build and after execution. Re-audit historical results using their frozen source revision.
+Raw results, summary/min/max, audit, artifact identities, and [measurement guide](../measurement.md). Source fingerprints match before build, after build and after execution. Re-audit historical results using their frozen source revision.

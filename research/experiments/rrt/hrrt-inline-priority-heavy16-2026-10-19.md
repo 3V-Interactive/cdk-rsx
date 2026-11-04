@@ -89,7 +89,7 @@ observer preservation, all work and round placements, 2,274 peer callbacks,
 Receipt: `rrt/tmp/perf-round8/hrrt-inline-priority-driver/independent-heavy16-review.json`,
 SHA-256 `d01cf216cc80d2df649f4091dcdefc281fa52d28f773a8f178e0f9445906e4d8`.
 
-The [compact comparison and pins](qualification/hrrt-inline-priority-heavy16-2026-10-19/comparison.json)
+The compact comparison and pins
 identify the four raw results, artifacts, commands and failed/successful gates.
 Candidate outputs are under ignored
 `rrt/tmp/perf-round8/hrrt-inline-priority-tail-full-{ordinary,observer}-16`;

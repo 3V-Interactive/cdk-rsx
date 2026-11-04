@@ -93,13 +93,13 @@ checks that the new operation cannot mutate a pre-existing resource.
 The exact source passed `cargo test --manifest-path ver1/Cargo.toml --workspace
 --locked`: 1,006 tests/doctests across 169 result groups, zero failures and three
 ignored documentation examples (two SDK README examples and one upgrade-plan
-example). See the [audit](qualification/native-cell-set-audit.json) and compressed
+example). See the audit and compressed
 full native log. Actual IC/application qualification remains a separate gate;
 this report does not claim it.
 
-Evidence: [all native case summaries](qualification/native-cell-set-summary.json),
-[baseline source and binary](qualification/native-cell-set-baseline-source.json),
-[candidate source and binary](qualification/native-cell-set-candidate-source.json),
+Evidence: all native case summaries,
+baseline source and binary,
+candidate source and binary,
 and compressed pair samples, build logs and baseline-negative log with the
 `native-cell-set-` prefix. Source guards include all three changed production
 files and the identical probe inputs. Actual IC evaluation must compare SDK218
@@ -111,7 +111,7 @@ may enter either arm implicitly.
 
 A separate integrated build exposed stale dependency reuse under Cargo's default
 mtime fingerprinting. No new build was run during this read-only audit. The
-[provenance receipt](qualification/native-cell-set-provenance.json) records the
+provenance receipt records the
 unique target path, all three derive artifact hashes, DWARF compilation origins
 for debug artifacts, and dep-info plus embedded source paths for the release
 artifact (which has no DWARF). All originate in this worktree; no foreign

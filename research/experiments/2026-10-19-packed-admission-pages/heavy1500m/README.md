@@ -62,11 +62,11 @@ during its 153.15 s canonical build. Main's subsequent changes add documentation
 and the collection's actual IC fixture, without changing the measured production
 implementation.
 
-[Independent IC audit](independent-review.json) verifies the source and artifact
+Independent IC audit verifies the source and artifact
 hashes, all 16 raw traces, page charging, completed work and cleanup closure.
 
 Run `python3 verify.py` to verify raw trace hashes and page accounting, compare
-exact completed work and recompute [summary.json](summary.json). Raw result and
+exact completed work and recompute summary.json. Raw result and
 trace archives are referenced by path and hash from each `raw-location.json`;
 they are committed once under the page-locality runs directory. Build receipts,
 source hashes and the artifact manifest are in `build/`; binaries are not copied

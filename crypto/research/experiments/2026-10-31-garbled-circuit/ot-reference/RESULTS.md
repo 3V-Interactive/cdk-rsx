@@ -6,10 +6,10 @@ fees**. The [profile and remaining gaps](../README.md) explain that boundary.
 
 The measured standalone module is 5,186,076 bytes, SHA-256
 `a47b57b288b9473d6ccdf9372e904e996f5492b42d5f5c5b422d5a184433f685`.
-Its [retained gzip](gc-ot-probe.wasm.gz) has SHA-256
+Its retained gzip has SHA-256
 `3acd0516358a00f7106d2e28447594564069a58c7dff3864e150595baccc046b`.
 Decompress before running; gzip bytes are separate from module identity.
-The [source/toolchain manifest](toolchain-and-fixture.json) pins fixture sources,
+The source/toolchain manifest pins fixture sources,
 portable BLAKE3 C files, patches, backend/dependency commits, compiler and runtime.
 
 | Standalone process | Wasmtime fuel, each of three samples | Transport bytes | Final linear-memory pages |
@@ -41,11 +41,11 @@ Each 64 KiB page is whole Wasm linear-memory capacity, including a declared
 2,048 pages (128 MiB). The final 52-page capacity at N=8,000 is 3,407,872 bytes.
 It is not live heap, allocator peak, native RSS or charged IC pages.
 
-The [flat machine rows](isolated-rows.jsonl) contain all 18 isolated samples,
+The flat machine rows contain all 18 isolated samples,
 raw-receipt paths, artifact/source identities, explicit fuel units and null IC
 cost fields. They can be regenerated with [the normalizer](../summarize_receipts.py).
-Initial samples are under [wasmtime](wasmtime/); two additional samples are
-under [repeats](repeats/). Every directory retains stdout, stderr and the complete
+Initial samples are under wasmtime; two additional samples are
+under repeats. Every directory retains stdout, stderr and the complete
 runtime receipt, including the exact 15 WASI imports and runtime policy.
 No native crypto or random-generator imports exist.
 
@@ -53,26 +53,26 @@ The full correctness fixture passes two additional rejection tests and four
 selected unmodified upstream tests, followed by all four chosen-message sizes.
 Its whole-suite 7,598,804,743 fuel value belongs only to that diagnostic suite;
 it is not a per-operation or isolated OT cost. See its
-[complete receipt](wasmtime/full/receipt.json) and
-[every checked output row](wasmtime/full/stdout.jsonl).
-The [native result](native-results.jsonl) passes the same ten named rows.
+complete receipt and
+every checked output row.
+The native result passes the same ten named rows.
 
 Fresh clone/patch/build runs using `build_reference.py` also pass natively and
 in Wasm32-WASI. Their separate
-[native](reproduction-native-build-receipt.json) and
-[Wasm](reproduction-wasi-build-receipt.json) artifact identities differ because
+native and
+Wasm artifact identities differ because
 backend source paths embedded in diagnostic strings differ. Their command
 ledgers preserve the exact build inputs. The fresh Wasm fixture's
-[full behavior receipt](reproduction-wasi-execution/receipt.json) passes all ten
+full behavior receipt passes all ten
 rows; it is not substituted into the isolated matrix above.
 
-The [failed attempts](failed-attempts/) retain the original standard-header and
+The failed attempts retain the original standard-header and
 narrowing compilation failures, the unrelated upstream Waterfall test-target
 failure, and the extra commitment fixture's initial hardcoded-size error.
 The latter sent 64 setup bytes although the backend's 20-byte commitment
 requires 52; it is corrected to use `RandomOracle::HashSize`, and the final
 native/Wasm runs verify the intended bad-decommitment rejection.
-The [Wasm64 compiler failure](wasm64-build.log) and
-[primary paper retrieval evidence](paper-retrieval-findings.json) remain open
+The Wasm64 compiler failure and
+primary paper retrieval evidence remain open
 integration/security blockers. A successful portable behavior fixture does not
 close those gaps or establish a cryptographic audit.

@@ -8,8 +8,8 @@ The selected SDK inventory is `08c42ef5…` (361 inputs). Final checks pass:
 1,388 Rust executions, thirty fresh PocketIC correctness Wasms and selected
 current-API coverage of 3,072 cases / 9,216 samples. See the
 [selection report](../2026-10-18-memory/2026-10-18-bulk-construction.md),
-[qualification packet](../../archive/artifacts/2026-10-18-bulk-migration/qualification.json)
-and [performance packet](../../archive/artifacts/2026-10-18-bulk-migration/performance.json)
+qualification packet
+and performance packet
 for the separate artifact scopes and accepted small residuals.
 Baseline: `1eadee26811bbee62521ae24abee52154adda695`.
 

@@ -45,8 +45,8 @@ At the matched populated checkpoint, heap capacity was **114.6875 MiB baseline, 
 The supported tradeoff is higher mutation cost for useful frequent live analytics. Incremental exact counters produce the large scan avoidance; sketches make the added lifetime analytics smaller and cheaper, with explicit accuracy costs. Dense metric indexing reduces the remaining write/read overhead independently.
 
 Exact operation costs, normalized page fees and source identities are preserved in the
-[portable method CSV](../../benchmarks/forum/evidence/apps-2026-10-22/methods.csv),
-[structured results](../../benchmarks/forum/evidence/apps-2026-10-22/results.json.gz)
-and [qualification catalog](../../benchmarks/forum/evidence/apps-2026-10-22/catalog.json).
+portable method CSV,
+structured results
+and qualification catalog.
 The [complete application report](../../benchmarks/forum/benchmark-apps-2026-10-22.md)
 keeps these exploratory analytics screens separate from the final exact forum.

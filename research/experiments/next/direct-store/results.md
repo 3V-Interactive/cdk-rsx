@@ -50,4 +50,4 @@ For every measured 1- and 32-operation Map/Deque read case, the first-minus-seco
 
 Dense cuts shared CPU cost substantially for reads, but does not make the existing encoded collection representation a direct-object design. Compressing authority40→16 saves three backing regions in the 100k Map fixture, while most of its node/slab footprint remains. Construction improves roughly 1.5–1.7×; the much larger warm-read wins shrink on first access. The experiment does not justify shipping Dense as-is or promising those factors for complete applications.
 
-Artifacts: [40-byte authority](artifacts/authority40/results.json), [16-byte authority](artifacts/authority16/results.json), [source/build provenance](artifacts/manifest.json).
+Artifacts: 40-byte authority, 16-byte authority, source/build provenance.

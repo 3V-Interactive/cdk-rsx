@@ -545,7 +545,7 @@ changing their logical operations, order or due times. That changes execution
 boundaries and therefore the total surcharge; it is a workload sensitivity,
 never credited as a placement improvement. The table holds this setting equal
 between candidates. Raw measurements, phase totals, tails, memory accounting and
-reproduction commands are in [the results](results/README.md).
+reproduction commands are in the results.
 
 ### Fresh audit: what can change the winner
 

@@ -2,7 +2,7 @@
 
 Frozen code: `f294d1a59a2e09ec5261db5a6db4a8aadd5a3ee3`. All selected lanes are
 integrated into the current SDK, native RRT and stable RRts. The
-[compact receipt](integrated-receipt.json) pins commands, 18 artifacts, raw logs,
+compact receipt pins commands, 18 artifacts, raw logs,
 checks, traces and source guards. Documentation changes follow that code freeze.
 The 1,199 unique manifest source/output files were rehashed without a mismatch.
 An independent IC reviewer also recomputed both complete raw Heavy16 trace sets.

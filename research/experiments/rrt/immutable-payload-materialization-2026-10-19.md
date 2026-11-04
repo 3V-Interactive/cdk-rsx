@@ -40,7 +40,7 @@ with 96-byte bytes using ValueSlot's Cell fallback. These are existing fixture
 shapes, not linked Fourcans/Chat applications.
 
 All 12 cases pass exact input/result, runtime tails and full root-resource
-cleanup assertions. The [raw counts and source receipt](experiments/native-head-engine/evidence/materialization/receipt.json)
+cleanup assertions. The raw counts and source receipt
 retain the command, compiler log and output. No timing from this instrumented
 binary is a performance result. Build time is 107s; there is one harmless unused
 Future import warning. A full Node slot extent of 1,632 bytes, or a Data slot

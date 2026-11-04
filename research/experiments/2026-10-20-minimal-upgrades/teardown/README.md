@@ -49,7 +49,7 @@ counter. The separate actual fixture must use the allocator-parameterized retain
 Rc across repeated KEEP, and must invoke old services after rejected upgrade to
 prove rollback restores old TLS, allocator and data.
 
-The [native receipt](native-receipt.json), compressed source pins and two logs
+The native receipt, compressed source pins and two logs
 record **134 passing checks**: SDK 7 unit +7 docs, runtime crates 107 unit/
 integration +13 docs. This includes existing executor cancellation/destructor
 and timer behavior, zero-backing idle inspection/restart, physical shutdown

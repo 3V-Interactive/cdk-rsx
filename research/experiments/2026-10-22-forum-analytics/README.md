@@ -37,7 +37,7 @@ is not relabeled as the final baseline. Host-only corrections initially retained
 that same Wasm hash; the final application admission fix required a new artifact
 and fresh full qualification. No failed result was overwritten.
 
-The [portable evidence](../../benchmarks/forum/evidence/analytics-2026-10-22/FILES.json)
+The portable evidence
 contains final raw traces, source bytes, artifact/host/server pins, native output,
 accuracy, independent reviews and an offline verifier. It excludes server
 executables and Cargo caches. Every final ordinary row has 16 complete physical

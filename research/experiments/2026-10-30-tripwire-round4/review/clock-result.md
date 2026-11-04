@@ -1,10 +1,10 @@
 # Clock candidate independent result
 
 Clock passes the matched performance gate against the fresh Round 4 control.
-The [raw audit](clock-raw-audit.json) independently verifies all 1,648 indexed
+The raw audit independently verifies all 1,648 indexed
 shards, 44,252 execution rows, 999 archived source files and 24 artifact outputs,
 with no failures, truncation or cycle residual. The
-[compiled callback-role comparison](clock-matched-comparison.json) has no
+compiled callback-role comparison has no
 unknown callbacks and no work or captured-configuration differences.
 
 | Complete replicated measure | Fresh control | Clock | Delta |
@@ -19,7 +19,7 @@ The whole instruction reduction is in the timer executor's non-page remainder;
 all other entry roles match exactly. Execution counts, calls, request/reply
 bytes and other cycle components match, so the cycle reduction reconciles
 exactly as twice the instruction reduction. The
-[complete capture](clock-captured-api-availability.json) has no per-name System
+complete capture has no per-name System
 API counters or instruction profiles. No removed `time` invocation count or
 API-only saving is inferred from the total delta.
 
@@ -32,8 +32,8 @@ Complete simulated time remains 29,400 ms. Root p50/p95/max remains
 
 The candidate source is `5802b666` / SDK `d0e53afc`. Installed Wasm is
 `6bca071d32d73718a086d937b6e455e1dfb1071dd896989b37e7cd1c43025e85`.
-[Source and recorded native gates](clock-source-review.json) pass; its
-[canonical static review](clock-canonical-static-review.json) records unchanged
+Source and recorded native gates pass; its
+canonical static review records unchanged
 policies and an 80-byte smaller static/reset extent without inferring a page
 gain. Actual IC lifecycle/callback qualification remains separate, and any
 combined implementation requires a fresh complete measurement.

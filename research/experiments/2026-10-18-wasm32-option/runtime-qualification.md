@@ -5,13 +5,13 @@ qualification on 18 October 2026. This is the same SDK tested by the matched typ
 application comparison; it introduces no alternate storage engine. wasm64 remains
 the default. The physical profile intentionally rejects cross-target KEEP images.
 
-The [raw receipt](final-2026-10-18-143230/results.json) and
-[audit](final-2026-10-18-143230/audit.json) and
+The raw receipt and
+audit and
 [independent IC review](final-2026-10-18-143230/ic-review.md) record three freshly built Wasms,
 274 source inputs equal before build, after build and after execution, and the
 exact compiled SDK revision. Native Store, Collections and platform tests passed
 807 cases in 115 groups, including the new capability lifetime compile-fail tests.
-The [native receipt](native-receipt.json) records the commands and compressed logs.
+The native receipt records the commands and compressed logs.
 
 | Actual IC case | Result |
 |---|---|

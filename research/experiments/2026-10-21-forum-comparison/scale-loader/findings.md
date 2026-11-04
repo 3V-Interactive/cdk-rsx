@@ -17,4 +17,4 @@ Do not queue same-time dependent seed calls: current local IC source sorts by de
 
 The first attempt failed on the pinned client optional raw_caller encoding. The final attempt uses the same omitted-caller default as awaitCall. Both evidence sets remain preserved. All work used one separately owned server/instance; it is stopped. No root-owned instance was accessed, and no frozen runner/helper/app was edited.
 
-The [compact proof](findings.json) preserves exact result, source and eight trace-receipt hashes. Full results, probe source and raw traces remain in the ignored playground; their original paths in the JSON are provenance. This retained note does not adopt the loader or claim a Large-scale gain.
+The compact proof preserves exact result, source and eight trace-receipt hashes. Full results, probe source and raw traces remain in the ignored playground; their original paths in the JSON are provenance. This retained note does not adopt the loader or claim a Large-scale gain.

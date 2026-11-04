@@ -1,10 +1,10 @@
 # Candid cache cleanup before KEEP
 
 The SDK lifecycle correction is selected at main commits `1d722b23` and
-`e3a34291`. The focused wasm64 [IC regression](evidence/selected-ic-result.json)
+`e3a34291`. The focused wasm64 IC regression
 passes all six checks. This record qualifies lifecycle correctness; it makes no
 performance claim. Exact source, artifact and evidence hashes are in
-[receipt.json](receipt.json). The [evidence manifest](evidence/manifest.json)
+receipt.json. The evidence manifest
 pins durable copies of the results, logs, failures and compressed build manifests
 by both stored and uncompressed hashes.
 
@@ -14,7 +14,7 @@ KEEP cost. That comparison preserves the original forum business source.
 
 The original Candid forum artifact passed Small population and business
 conformance, then its old-code pre-upgrade hook trapped with **491 transient
-allocations remaining**. Its [failure](evidence/original-forum-failure.json)
+allocations remaining**. Its failure
 is retained here. The [frozen Wasm](../../../playground/forum-comparison-20261021/rsx/baseline/canister.wasm)
 and earlier [read-only plan](../../../playground/forum-comparison-20261021/measurement/candid-cleanup-plan.md)
 remain optional local playground extras. The aggregate count does not attribute
@@ -52,17 +52,17 @@ recorded result. The IC checks cover:
 - An unresolved physical callback rejects KEEP, then the original request
   completes once through a live peer and drained KEEP succeeds.
 
-The merged workspace's compressed [native test log](evidence/merged-native.log.gz)
+The merged workspace's compressed native test log
 completed with exit 0: 445 reported test passes, zero failures and nine ignored
 tests, plus the successful harness-free allocation-counting executable. Coverage
 includes cold independent registration paths, repeated reset/reuse, live external
 aliases, public-byte conformance and stricter decoder limits after reset. The
-unchanged [package-boundary checker](evidence/merged-boundaries.log.gz)
+unchanged package-boundary checker
 also passed. These results do not claim that the entire `check.sh` passed; the
 whole-workspace formatting check reported pre-existing formatting differences
 in unrelated files.
 
-The [initial fixture attempt](evidence/initial-fixture-failure.json)
+The initial fixture attempt
 used a stopped peer and failed its original-callback completion assertion. It is
 preserved and excluded from the selected qualification. The replacement fixture
 keeps the original peer request live through self-calls; this repair changed only

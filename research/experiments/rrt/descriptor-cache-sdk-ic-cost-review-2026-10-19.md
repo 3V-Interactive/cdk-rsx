@@ -19,7 +19,7 @@ and observer placements/latencies agree; callback counts close with no cleanup.
 The ordinary −10.8970% cycle debit is a separate metric. Existing block samples
 and the retained certificate-prefix boundary remain unchanged.
 
-The [SDK packet](performance/write-descriptor-cache-sdk-app-screen-2026-10-19/receipt.json)
+The SDK packet
 has 96 case/size rows and 288 three-trial intervals. Independent replay verifies
 identical actions, outcomes, inspections and reported memory, plus every
 whole-wrapper/no-op counter delta. Ten heap case/size pairs regress, all at
@@ -63,7 +63,7 @@ intermediate B-tree traversal regions; they support rather than prove complete
 tracking attribution. Do not introduce padding, workload-specific cache policy,
 a custom runtime or a parser to manufacture parity.
 
-The [independent review receipt](qualification/descriptor-cache-sdk-ic-cost-review-2026-10-19.json)
+The independent review receipt
 pins source facts and raw audit locations. The [warm-cache fixture](../../ver1/research/experiments/descriptor-cache-ic/README.md)
 qualifies rollback, collisions, serial reuse and KEEP on the frozen source;
 performance selection still requires the SDK regression to be resolved.

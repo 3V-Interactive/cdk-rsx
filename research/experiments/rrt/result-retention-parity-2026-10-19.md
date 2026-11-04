@@ -24,7 +24,7 @@ counts, successful-completion metrics, reopen, and bounded reclamation to the
 initial resources. The first compile attempt had a test-only missing v1/actor
 declaration; that harness error is archived separately from the real negative.
 
-[Qualification evidence](qualification/result-retention-order/) records the
+Qualification evidence records the
 16-job exclusive-target content-mode source, complete logs and source excerpt.
 Negative runtime is exact `e757e488` (Takt runtime unchanged from3a2c1606);
 positive runtime changes only this retention block. No NativeMap Takt adoption,

@@ -11,7 +11,7 @@ is proposed in this round.
 
 ## Measured outcome
 
-The ordinary screen [`2026-10-17-140751`](../../archive/benchmarks/results/2026-10-17-140751/merged/summary.csv)
+The ordinary screen `2026-10-17-140751`
 covered all 13 families, three sizes and both placements: 2,940 candidate cases,
 one trial each against the three-trial accepted baseline. Both body and inner
 intervals had 28 improvements, 206 regressions and 2,706 ties. RTree population
@@ -22,10 +22,10 @@ a 0.868% improvement.
 All 177,696 available committed memory fields tied; 324 were unavailable. These
 fields are message-boundary snapshots, not allocation traffic, intra-call peaks
 or dirty-page measurements. Candidate repetition was not established. See the
-[strict summary](../../archive/artifacts/2026-10-17-round8/admission/comparison/summary.json),
-[complete instruction table](../../archive/artifacts/2026-10-17-round8/admission/comparison/instructions.csv),
-[all residuals](../../archive/artifacts/2026-10-17-round8/admission/comparison/regressions.csv)
-and [native receipt](../../archive/artifacts/2026-10-17-round8/admission/native-execution.json).
+strict summary,
+complete instruction table,
+all residuals
+and native receipt.
 
 Reusing constructor authority is valid, and the native fixture confirms fewer
 admission requests. Eager cache insertion nevertheless adds work to every ordinary

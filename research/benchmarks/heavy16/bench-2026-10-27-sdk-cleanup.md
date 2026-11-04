@@ -80,9 +80,9 @@ verify all four captures: 7,104 compressed shards and 175,470 finished rows,
 artifact/source hashes, page ledgers, work and recorded summaries. Source IC
 research is distinguished from the actual frozen measured binary.
 
-[Compact receipts](evidence/2026-10-27-sdk-cleanup/capture-index.json) preserve
+Compact receipts preserve
 candidate manifests, source archives, results, native/lifecycle checks and
-failure logs. [Control references](evidence/2026-10-27-sdk-cleanup/control-references.json)
+failure logs. Control references
 point to unchanged earlier evidence by hash. Full raw traces remain under
 `/dev/shm/newstack-sdk-cleanup-20261027/results/`; these compact copies are not a
 standalone build/replay bundle.

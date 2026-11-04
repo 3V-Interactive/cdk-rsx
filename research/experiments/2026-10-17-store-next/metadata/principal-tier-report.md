@@ -14,10 +14,10 @@ The runtime files exactly match that lane's supplied hashes:
 | Principal codec | `a231094869defb55a0a4d2cbcf3f8e32a3c3d99fcf6c45b77bc4f29d73eef24c` |
 | Map | `b9aa7c7b27ce259233d18ef053b303bce0d5e284a180bf13b5d7b149a8ca25b7` |
 
-[Exact patch](evidence/principal-tier.patch),
-[candidate SDK inventory](evidence/source-principal-tier.json),
-[baseline SDK inventory](evidence/source-tier-baseline.json), and
-[shared extended fixture inventory](evidence/tier-fixture-source.json) preserve
+Exact patch,
+candidate SDK inventory,
+baseline SDK inventory, and
+shared extended fixture inventory preserve
 the tested inputs. The selected E2 source stayed unchanged. All SDK tier edits
 were restored after testing; this change commits research and probes only.
 
@@ -31,8 +31,8 @@ wide-key cases were not blindly repeated.
 | E2-only baseline, extended fixture | 3,632,762 | `81f31e9507c09c18025d3f7ba2ad06c8e80fe4e829a52c053693e8f6375eea0d` |
 | Narrow tier, extended fixture | 3,632,788 | `5d0b10107470ee73b4a7123d1edb604dff9969b19e355169b457944c087d8785` |
 
-[Baseline artifact manifest](evidence/artifacts-tier-baseline/metadata.SHA256SUMS)
-and [candidate manifest](evidence/artifacts-principal-tier/metadata.SHA256SUMS).
+Baseline artifact manifest
+and candidate manifest.
 
 ## Boundary gate
 
@@ -89,13 +89,13 @@ branch policy remain in the selected source. The parent's separate follow-up
 uses Principal object width without enabling the canonical fixed-key capability;
 it is not this rejected tier and requires no geometry selection from this lane.
 
-The original [baseline result bytes](evidence/ic-tier-baseline/results.json.gz)
-and [candidate bytes](evidence/ic-principal-tier/results.json.gz) are losslessly
-compressed. See all [operation deltas](evidence/comparison-principal-tier/operations.csv),
-[memory differences](evidence/comparison-principal-tier/memory-deltas.json),
-[summary](evidence/comparison-principal-tier/summary.json),
-[native behavior](evidence/native-principal-tier.txt), and
-[candidate build](evidence/build-principal-tier.txt).
+The original baseline result bytes
+and candidate bytes are losslessly
+compressed. See all operation deltas,
+memory differences,
+summary,
+native behavior, and
+candidate build.
 
 ```sh
 python3 compare.py evidence/ic-tier-baseline/results.json.gz \

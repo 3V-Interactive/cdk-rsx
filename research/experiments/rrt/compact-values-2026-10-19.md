@@ -152,7 +152,7 @@ isolated full16 or Chat is run and no adoption/composed-runtime claim is made.
 
 Raw receipts, canonical artifacts and copied binaries remain outside the checkout
 under `/srv/shared/code/icrustmem/rrt/tmp/perf-round4/compact-values-{native,sdk-app,lifecycle,fourcans-canonical}`.
-The compact [receipt and replay evidence](qualification/compact-values-2026-10-19/receipt.json)
+The compact receipt and replay evidence
 pin these results, source guards, canonical completion records and independent
 audits without duplicating old control binaries.
 
