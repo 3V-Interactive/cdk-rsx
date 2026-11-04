@@ -6,6 +6,7 @@ use super::*;
 use creusot_std::{ghost::Perm, logic::Seq, prelude::*};
 
 #[path="provider.rs"] pub(super) mod provider;
+#[path="initialize.rs"] mod initialize;
 #[path="bit_queries.rs"] mod bit_queries;
 #[path="queries.rs"] mod queries;
 #[path="updates.rs"] mod updates;
@@ -140,6 +141,7 @@ impl<B: Backing> Pool<B> {
     #[ensures((control_words(^*words))[offset@ / 8] == value)]
     #[ensures(control_words(^*words) == control_words(**words).set(offset@ / 8, value))]
     #[ensures(forall<i> 0 <= i && i < (control_words(**words)).len() && i != offset@ / 8 ==> (control_words(^*words))[i] == (control_words(**words))[i])]
+    #[ensures((^self).config == self.config)]
     fn write_proof(&mut self, offset: usize, value: u64, words: Ghost<&mut Perm<*const [u64]>>) {
         unsafe {
             ptr::write_unaligned(self.backing.control_ptr().add(offset).cast::<u64>(), value);
@@ -172,6 +174,7 @@ impl<B: Backing> Pool<B> {
     #[ensures(table == OWNER_OFFSET && n < OWNER_WORDS ==> forall<q: usize> q < FREE_WORDS ==>
         word_at(control_words(^*words), FREE_OFFSET, q) == word_at(control_words(**words), FREE_OFFSET, q))]
     #[ensures(forall<i> 0 <= i && i < (control_words(**words)).len() && i != table@ / 8 + n@ ==> (control_words(^*words))[i] == (control_words(**words))[i])]
+    #[ensures((^self).config == self.config)]
     fn set_proof(&mut self, table: usize, n: usize, value: u64, mut words: Ghost<&mut Perm<*const [u64]>>) {
         self.write_proof(table + n * 8, value, ghost!(&mut **words));
     }
@@ -196,6 +199,7 @@ impl<B: Backing> Pool<B> {
     #[ensures(bound(^self, ^*words))]
     #[ensures((control_words(^*words))[HEADER_OFFSET@ / 8 + n@ / 8] == value)]
     #[ensures(forall<i> 0 <= i && i < (control_words(**words)).len() && i != HEADER_OFFSET@ / 8 + n@ / 8 ==> (control_words(^*words))[i] == (control_words(**words))[i])]
+    #[ensures((^self).config == self.config)]
     fn header_proof(&mut self, n: usize, value: u64, words: Ghost<&mut Perm<*const [u64]>>) {
         self.write_proof(HEADER_OFFSET + n, value, words);
     }
@@ -295,6 +299,7 @@ impl<B: Backing> Pool<B> {
         word_at(control_words(**words), summary, div4096(page)) | (1u64 << mod64(div64(page)))
     } else { word_at(control_words(**words), summary, div4096(page)) & !(1u64 << mod64(div64(page))) })]
     #[ensures(forall<i> 0 <= i && i < (control_words(**words)).len() && i != table@ / 8 + page@ / 64 && i != summary@ / 8 + page@ / 4096 ==> (control_words(^*words))[i] == (control_words(**words))[i])]
+    #[ensures((^self).config == self.config)]
     fn boundary_proof(&mut self, table: usize, summary: usize, page: usize, value: bool, mut words: Ghost<&mut Perm<*const [u64]>>) {
         let n = page / 64;
         let mask = 1 << (page % 64);
@@ -327,6 +332,7 @@ impl<B: Backing> Pool<B> {
         if has_free(owners) { word_at(control_words(**words), FREE_OFFSET, div64(n)) | (1u64 << mod64(n)) }
         else { word_at(control_words(**words), FREE_OFFSET, div64(n)) & !(1u64 << mod64(n)) }))]
     #[ensures(forall<i> 0 <= i && i < (control_words(**words)).len() && i != FREE_OFFSET@ / 8 + n@ / 64 ==> (control_words(^*words))[i] == (control_words(**words))[i])]
+    #[ensures((^self).config == self.config)]
     fn free_summary_proof(&mut self, n: usize, owners: u64, mut words: Ghost<&mut Perm<*const [u64]>>) {
         let sn = n / 64;
         let bit = 1 << (n % 64);
@@ -353,9 +359,11 @@ impl<B: Backing> Pool<B> {
         && !(OWNER_OFFSET@ / 8 <= i && i < HEAD_OFFSET@ / 8)
         && !(FREE_OFFSET@ / 8 <= i && i < HEAD_SUMMARY_OFFSET@ / 8)
         ==> (control_words(^*words))[i] == (control_words(**words))[i])]
+    #[ensures((^self).config == self.config)]
     fn owners_proof(&mut self, run: Run, owner: u8, mut words: Ghost<&mut Perm<*const [u64]>>) {
         let before = snapshot!(control_words(**words));
         let key = snapshot!(pool_key(*self));
+        let config_before = snapshot!(self.config);
         let ward = snapshot!((**words).ward());
         let final_permission = snapshot!(*words);
         let end = run.start + run.count;
@@ -364,6 +372,7 @@ impl<B: Backing> Pool<B> {
         #[invariant(well_sized(control_words(**words)))]
         #[invariant(bound(*self, **words))]
         #[invariant(pool_key(*self) == *key)]
+        #[invariant(self.config == *config_before)]
         #[invariant((**words).ward() == *ward)]
         #[invariant(^*words == ^*final_permission)]
         #[invariant(free_consistent(*before) ==> free_consistent(control_words(**words)))]
