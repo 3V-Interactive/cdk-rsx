@@ -1,6 +1,6 @@
 # Historical experiment recovery
 
-This archive preserves write-ups, source changes and recovery inputs from obsolete experiment worktrees. Recovered historical source describes attempted designs; consult the current [kernel design](https://github.com/Neutrinomic/cdk-rsx/blob/ff9fdbd3cea0a79a75bd0fe3afeeb029a7322209/docs/kernel.md) for the supported architecture.
+This archive preserves write-ups, source changes and recovery inputs from obsolete experiment worktrees. Recovered historical source describes attempted designs; consult the current [kernel design](https://github.com/Neutrinomic/cdk-rsx/blob/409a7176096c06c2dd9b7e491e8dc630951e83b4/docs/kernel.md) for the supported architecture.
 
 Start with index.json. Each `worktrees` entry identifies the original path, branch, HEAD, merge base with main and retained recovery refs. Search those fields or the original source path to find an experiment. SHA-256 values identify copied files and patches.
 

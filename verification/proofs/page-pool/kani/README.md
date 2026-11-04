@@ -36,7 +36,7 @@ under its compiler pins, matching targets and producer recheck gate.
 ## Unqualified allocation-history harness
 
 This standalone crate includes the production
-[`page_pool.rs`](https://github.com/Neutrinomic/cdk-rsx/blob/ff9fdbd3cea0a79a75bd0fe3afeeb029a7322209/ver1/crates/cdk-rsx-platform/src/memory/page_pool.rs)
+[`page_pool.rs`](https://github.com/Neutrinomic/cdk-rsx/blob/409a7176096c06c2dd9b7e491e8dc630951e83b4/ver1/crates/cdk-rsx-platform/src/memory/page_pool.rs)
 module directly. It does not copy the search, bitmap, boundary, release or
 recovery algorithms. Run the library without `--tests`, so the SDK module's
 ordinary native test modules stay excluded.
