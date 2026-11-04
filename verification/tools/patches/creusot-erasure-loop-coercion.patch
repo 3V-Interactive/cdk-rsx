@@ -1,0 +1,52 @@
+--- a/creusot/src/validate/erasure.rs
++++ b/creusot/src/validate/erasure.rs
+@@ -841,8 +841,8 @@
+                     && is_ghost_block(self.tcx, hir_id)
+                 {
+                     AnfValue::Unit
+-                } else if let Loop { body } = &self.thir[*value].kind {
+-                    let mut body = self.a_normal_form_expr_block(*body)?;
++                } else if let Some(body) = self.loop_body(*value) {
++                    let mut body = self.a_normal_form_expr_block(body)?;
+                     body.label = Some(*region_scope);
+                     bind_var(stmts, AnfOp::loop_(body))
+                 } else {
+@@ -1197,6 +1197,20 @@
+         Ok((value, expr.span))
+     }
+ 
++    // A never-returning loop is wrapped in NeverToAny when used in a
++    // value position. That coercion already erases below; retain its enclosing
++    // Scope as the loop's break/continue target, just as for a bare Loop.
++    // Do not cross other Scopes: those have their own target identities.
++    fn loop_body(&self, mut expr_id: ExprId) -> Option<ExprId> {
++        loop {
++            match &self.thir[expr_id].kind {
++                ExprKind::Loop { body } => return Some(*body),
++                ExprKind::NeverToAny { source } => expr_id = *source,
++                _ => return None,
++            }
++        }
++    }
++
+     fn unscope(&self, mut expr_id: ExprId) -> &ExprKind<'tcx> {
+         loop {
+             match &self.thir[expr_id].kind {
+@@ -1886,7 +1900,7 @@
+         self.print_indent(f)?;
+         if let Some(label) = body.label {
+             write!(f, "'")?;
+-            self.print_hir_id(label.local_id, f)?;
++            write!(f, "#h{}", label.local_id.as_u32())?;
+             write!(f, ": ")?;
+         }
+         self.print_pattern(&body.pattern, f)?;
+@@ -2121,7 +2135,7 @@
+             }
+             Label(label) => {
+                 write!(f, "'")?;
+-                self.print_hir_id(label.local_id, f)
++                write!(f, "#h{}", label.local_id.as_u32())
+             }
+         }
+     }

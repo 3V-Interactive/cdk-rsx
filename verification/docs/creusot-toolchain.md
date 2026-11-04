@@ -62,6 +62,16 @@ It never replaces a zero-sized constructor representation with a HIR zero.
 New encoded variants are appended; dependencies and metadata are rebuilt with
 the immutable installation identity. Neither extension changes MIR algorithms.
 
+The [tail-loop patch](../tools/patches/creusot-erasure-loop-coercion.patch)
+retains the enclosing loop scope through Rust's `NeverToAny` coercion. The
+normalizer already erases that coercion; previously it missed the loop label
+when a never-returning loop occupied a value position, rejecting identical
+`continue` bodies. Only a chain of those coercions may be traversed; other
+scopes remain distinct, and jump targets still require the exact established
+label correspondence. Labels print their numeric HIR identity because an
+expression need not name a binding; this also fixes a diagnostic-only panic.
+Independent source review found no relaxation of body or target comparison.
+
 Other enum representations and non-unit constructors remain outside the added
 feature. The old constructor-switch handling remains for unsupported enums
 when the discriminant read is the last statement consumed by the same switch.
@@ -108,7 +118,16 @@ count and single evaluation of an effectful iterator expression. Four controls
 change a body, iterator, tuple field use or a shadowed pattern value and must fail erasure. Five additional for functions check borrowed
 temporaries, nested labeled flow, tuple-array nesting, patterns named `produced`
 and owned non-Copy tuples by strict translation only. The complete frontend
-command passes twenty logical proof files and fourteen expected rejections.
+command originally passed twenty logical proof files and fourteen expected rejections.
+The [tail-loop fixture](../proofs/toolchain/creusot/tail_loops.rs) adds two
+logical proofs for value-position loops, including nested renamed targets.
+Its scalar countdown checks termination; the nested proof checks partial
+correctness. Three controls change a jump kind, nested target or body and must
+fail strict erasure. The target control enables debug diagnostics and also
+checks that rejection does not panic. The current command passes **twenty-two
+logical proof files and seventeen expected rejections**, plus the five separate
+translation fixtures. Both this suite and the closure suite below pass with
+immutable installation `vh7k7r6hq1mxnba9hi589ajg1ciliw3c-creusot-wrapped`.
 
 Run `python3 verification/tools/creusot_closures.py` for the separate closure
 correspondence suite. Ten positive functions pass strict erasure translation;
