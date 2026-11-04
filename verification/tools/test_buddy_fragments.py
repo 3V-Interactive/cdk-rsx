@@ -47,6 +47,29 @@ class BuddyFragmentTests(unittest.TestCase):
         with self.assertRaises(RuntimeError):
             buddy_fragments.stage(source)
 
+    def test_coalesce_complete_loop_and_final_insert_are_preserved(self):
+        source = SOURCE.read_bytes()
+        wrapper, manifest = buddy_fragments.stage(source, 'coalesce')
+        begin = source.index(b'            while order + 1 < ORDERS {')
+        end = source.index(b'            self.rebin_page(page, previous_bin);', begin)
+        fragment = source[begin:end]
+        self.assertEqual(wrapper.count(fragment), 1)
+        self.assertEqual(manifest['releaseMetadata']['bytes'], len(fragment))
+        self.assertIn(b'clear_free(page, buddy_offset, order);', fragment)
+        self.assertIn(b'offset = offset.min(buddy_offset);', fragment)
+        self.assertTrue(fragment.endswith(b'            set_free(page, offset, order);\n'))
+        self.assertNotIn(b'page_base', wrapper)
+        self.assertNotIn(b'live_spans', wrapper)
+        self.assertNotIn(b'rebin_page', wrapper)
+
+    def test_coalesce_truncation_and_unknown_fragment_are_rejected(self):
+        source = SOURCE.read_bytes()
+        truncated = source.replace(b'            set_free(page, offset, order);\n', b'')
+        with self.assertRaises(RuntimeError):
+            buddy_fragments.stage(truncated, 'coalesce')
+        with self.assertRaises(RuntimeError):
+            buddy_fragments.stage(source, 'invented')
+
 
 if __name__ == '__main__':
     unittest.main()

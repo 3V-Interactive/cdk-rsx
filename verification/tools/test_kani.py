@@ -141,6 +141,23 @@ class ReportValidationTests(unittest.TestCase):
         result['checks'][0]['description'] = kani.NEGATIVE_CONTROLS['slab-links-negative']
         kani.validate_report(value, 'slab-links-negative', 1)
 
+    def test_buddy_coalesce_research_rejects_incomplete_effect_and_conservation(self):
+        value = report()
+        for result, name in zip(value['verification_results']['results'],
+                                sorted(kani.EXPECTED_HARNESSES['buddy-coalesce-research'])):
+            result['harness_id'] = name
+        kani.validate_report(value, 'buddy-coalesce-research', 0)
+        value['verification_results']['results'].pop()
+        self.reject(value, 'buddy-coalesce-research')
+
+    def test_coalesce_negative_requires_its_designated_leaf_failure(self):
+        value = report(negative=True)
+        result = value['verification_results']['results'][0]
+        result['harness_id'] = next(iter(kani.EXPECTED_HARNESSES['buddy-coalesce-negative']))
+        self.reject(value, 'buddy-coalesce-negative', 1)
+        result['checks'][0]['description'] = kani.NEGATIVE_CONTROLS['buddy-coalesce-negative']
+        kani.validate_report(value, 'buddy-coalesce-negative', 1)
+
     def test_missing_harness_despite_success_summary(self):
         value = report()
         value['verification_results']['results'].pop()
