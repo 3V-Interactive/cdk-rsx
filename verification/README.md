@@ -4,17 +4,19 @@ Formal verification plans, specifications, proof harnesses and verification tool
 runners live here. Product implementation stays in the SDK. Verification should
 preserve production algorithms, layouts and instruction costs.
 
-Start with the [allocator assessment](docs/allocator.md): the source boundary,
-available tools, proposed properties, trusted assumptions and first proof steps.
-The first executable proofs are in the [allocator harness](proofs/allocator/kani/README.md).
-They cover native geometry and a small [contract-composition example](docs/composition.md);
-they do not establish correctness of the complete allocator.
-The [pilot results](docs/allocator-pilot.md) distinguish passing checks from the
-remaining page-ownership and platform proof obligations.
-The [page-authority work](docs/page-authority.md) adds Verus ownership theorems
-and Creusot checks connecting annotated methods to production source.
-The [parallel workflow](docs/parallel.md) describes isolated proof worktrees,
-contract ownership, integration checks and cleanup.
+Start with the [current proof scope](docs/page-authority.md): 25 actual page-pool
+methods, their checked guarantees and remaining physical/target boundaries.
+The [parallel report](docs/parallel.md) records source identities and integration.
+The [native image report](docs/workstreams/native-image.md) describes the concrete
+implementation bug found and fixed during this round.
+
+The [engine checks](docs/workstreams/engine.md) cover actual buddy bitmap and
+local bin effects; full allocation histories remain open. The
+[platform checks](docs/workstreams/platform.md) separate numeric wrapper proofs
+from physical permissions and real target compilation. Use
+[composition](docs/composition.md) before reusing a contract across layers or tools.
+The original [assessment](docs/allocator.md) and [pilot](docs/allocator-pilot.md)
+preserve the research and explicitly unqualified experiments.
 
 ## Organization
 
