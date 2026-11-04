@@ -54,6 +54,10 @@ EXPECTED = {
     'free_queries/free_query_cases/proof.json': 'vc_free_query_cases',
     'free_queries/impl_Pool_B/next_free_proof/proof.json': 'vc_next_free_proof_B',
     'free_queries/next_free_limit_client/proof.json': 'vc_next_free_limit_client_B',
+    **{f'equality/{name}/proof.json': f'vc_{name}' for name in (
+        'owner_model_matches_oracle', 'run_model_matches_oracle',
+        'owner_eq_client', 'owner_ne_client', 'run_eq_client', 'run_ne_client',
+    )},
 }
 PROVERS = frozenset(('alt-ergo', 'z3', 'cvc4', 'cvc5'))
 TACTICS = frozenset(('compute_specified', 'split_vc'))
