@@ -19,15 +19,17 @@ fn exhausted_source_keeps_empty_heap() {
     let order: u8 = kani::any();
     let band: u8 = kani::any();
     let page_band: u8 = kani::any();
+    let query_order: u8 = kani::any();
     let slot_band: u8 = kani::any();
     let slot: u8 = kani::any();
-    kani::assume(order < 8 && band < 3 && page_band < 2 && slot_band < 3 && slot < 77);
+    kani::assume(order < 8 && band < 3 && page_band < 2 && query_order < 8
+        && slot_band < 3 && slot < 77);
     let mut source = Exhausted { calls: 0 };
     let mut heap = HintedHeap::empty();
     let result = unsafe { heap.acquire_span(&mut source, order as usize, band as usize) };
     assert!(result.is_none() && source.calls == 1);
-    assert!(heap.pages[page_band as usize][order as usize].is_null());
+    assert!(heap.pages[page_band as usize][query_order as usize].is_null());
     assert!(heap.partial[slot_band as usize][slot as usize].is_null());
-    kani::cover!(order == 7 && band == 2 && slot == 76,
-        "largest request and final partial slot survive failed allocation");
+    kani::cover!(order == 7 && band == 2 && query_order == 0 && order != query_order && slot == 76,
+        "independent bin and final partial slot survive largest failed request");
 }
