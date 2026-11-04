@@ -140,3 +140,8 @@ assumption**. Only the Owner/Run generated derive bodies are mechanically
 compared across all three compilers; no claim is made that expanded product
 source includes external stdlib bodies. The extension imports no Option
 allocator lookup or mutation algorithm.
+
+The final combined lookup/equality/release qualification passed 82 proof files,
+281 goals and 916 discharged leaves; all 83 verification-tool unit tests passed.
+That result includes explicit Option imports and the exact release acceptance
+iff. The earlier 58-file result above records the narrower four-leaf checkpoint.
