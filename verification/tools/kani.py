@@ -236,6 +236,8 @@ def run(suite, timeout):
     summary = validate_report(report, suite, proc.returncode)
     print(json.dumps({'suite': suite, 'status': 'EXPECTED_COUNTEREXAMPLE' if suite in NEGATIVE_CONTROLS
                       else 'PASS', 'summary': summary, 'output': str(output)}, indent=2))
+    return {'output': str(output), 'exit_code': proc.returncode,
+            'result_sha256': sha(result_path)}
 
 
 def main():
