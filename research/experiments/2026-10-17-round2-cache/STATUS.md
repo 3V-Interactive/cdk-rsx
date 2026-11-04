@@ -1,7 +1,7 @@
 # Measured status — 17 October 2026
 
-**Inline-four was rejected.** The [reviewed screen](../../archive/artifacts/2026-10-17-round2/inline-four/report.md)
-and [decision](../../archive/artifacts/2026-10-17-round2/inline-four/decision.json) record
+**Inline-four was rejected.** The reviewed screen
+and decision record
 657 body regressions among 892 cases and regressions in all 104 Map point bodies,
 despite many inner-operation improvements. Surrounding scope cost outweighed
 those gains; the measurements do not establish stack initialization as the cause.

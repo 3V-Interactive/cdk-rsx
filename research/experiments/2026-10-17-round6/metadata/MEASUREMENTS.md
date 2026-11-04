@@ -1,9 +1,9 @@
 # Ordinary scratch screen
 
 The frozen scratch candidate was measured as
-[`2026-10-17-052712`](../../../archive/benchmarks/results/2026-10-17-052712/merged/summary.csv)
+`2026-10-17-052712`
 against baseline
-[`2026-10-17-045958`](../../../archive/benchmarks/results/2026-10-17-045958/merged/summary.csv).
+`2026-10-17-045958`.
 There are 2,940 matched cases: 408 improve, 147 are unchanged and 2,385 regress.
 All improvements are on stable storage. Every body delta equals its corresponding
 inner-operation delta, placing the observed change inside the operation rather
@@ -44,11 +44,11 @@ The stable branch avoids repeated tail initialization and includes a new prefix
 slice-bound check. Its backing requests still have the same offsets and lengths.
 The evidence does not establish removal of a fixed IC tracking-region charge.
 The reproducible artifact inspection and normalized extracts are recorded in
-[`scratch-codegen.json`](../wasm/scratch-codegen.json) and
+`scratch-codegen.json` and
 [`scratch_codegen.py`](../wasm/scratch_codegen.py).
 
 All 59,232 matched committed-memory summary rows are unchanged for before, after,
 net and maximum observed committed snapshot. Those sampled measurements do not
 establish unchanged temporary peaks or allocation traffic. The full measurement
 receipt and native log are under
-[`research/artifacts/2026-10-17-round6/scratch`](../../../archive/artifacts/2026-10-17-round6/scratch).
+`research/artifacts/2026-10-17-round6/scratch`.

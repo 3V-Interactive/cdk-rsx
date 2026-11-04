@@ -20,7 +20,7 @@ This review read `AGENTS.md`, the memory whitepaper, workload and trace notes,
 the earlier implementation review, generator/tests, selected compact packets and
 the RRT sources linked below. No shared simulator, Rust, runtime, benchmark,
 Cargo or PocketIC changes were made. All additions are in this report and
-[`audit-workload/`](../audit-workload).
+`audit-workload/`.
 
 | Decision risk | Finding | Ranking evidence | Classification |
 | --- | --- | --- | --- |
@@ -391,8 +391,8 @@ identical trace/work/final-state identities. Packed and compact payload placemen
 digests must match. No result was obtained by changing work between policies.
 Seed 1 is a falsification screen, not a statistical qualification.
 
-Evidence: [primary rows](../audit-workload/probe-results.json),
-[supplemental rows](../audit-workload/probe-extra-results.json),
+Evidence: primary rows,
+supplemental rows,
 [primary probe](https://github.com/Neutrinomic/cdk-rsx/blob/a0a35cd610a4ae5f3bb6919aa16da17c8df96d07/research/memory-layout/audit-workload/probe_workload.py), and
 [supplemental probe](https://github.com/Neutrinomic/cdk-rsx/blob/a0a35cd610a4ae5f3bb6919aa16da17c8df96d07/research/memory-layout/audit-workload/probe_extra.py), with
 [frozen-source materialization](https://github.com/Neutrinomic/cdk-rsx/blob/a0a35cd610a4ae5f3bb6919aa16da17c8df96d07/research/memory-layout/audit-workload/freeze_sim.py). JSON includes source

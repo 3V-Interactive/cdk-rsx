@@ -61,7 +61,7 @@ real complete-call cost. Exact source PCs and the reason the touch set changes
 remain unavailable. No Large extrapolation, PIC/build/source edits, DWARF or
 cleanup was performed.
 
-[Exact page sets, artifact identities and input hashes](private-read-page-diff.json). Raw traces remain in the recorded local experiment paths.
+Exact page sets, artifact identities and input hashes. Raw traces remain in the recorded local experiment paths.
 
 ## Opening instruction in the H3 diagnostic
 
@@ -69,8 +69,8 @@ Two later, matched ordinary/profiled H3 private-thread calls identify the page-2
 opening access. Exact canonical DWARF resolves original function 1842/body 41 to
 `page_pool.rs:304`, `Pool<WasmBacking>::claim` reading `self.config.max_pages`.
 The raw Wasm contains the corresponding `i64.load 32` followed by the count
-comparison. See [the exact source record](static21-origin.json) and
-[raw disassembly](static21-disassembly.txt).
+comparison. See the exact source record and
+raw disassembly.
 
 This identifies the configuration read for those two H3 calls. The original
 ordinary traces have no opening PCs, so it does not retroactively supply source

@@ -28,14 +28,14 @@ from 480,000 to 400,000 page instructions. That entire reduction cannot be
 attributed to the direct SIMD helper. No page or control subtraction defines the
 reported ranking, and no N500 or native timing result is inferred.
 
-[prototype.patch](prototype.patch) preserves private source commit
+prototype.patch preserves private source commit
 `55aec357ea0a6fb35483c0c1dab8194981b00b51` against `ad39176b`, including its
 scalar tests and accompanying derive-only API cleanup. It is historical source,
 not a patch to reapply to the current supported API. Before IC measurement,
 17 hash tests and four fixture tests passed, including every input bit,
 exact100 full outputs, changed second-call inputs, and scalar/group tail cohorts.
 
-[evidence.json](evidence.json) preserves normalized measurements for all 15
+evidence.json preserves normalized measurements for all 15
 rows and 45 successful sample calls, page regions, operation counts, source
 hashes and artifact pins. Its local raw evidence reference is
 `crypto/bench/results/blake3-direct-r3-100-20261025/results.json`, SHA-256

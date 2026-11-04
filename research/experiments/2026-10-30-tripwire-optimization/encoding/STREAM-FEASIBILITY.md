@@ -106,7 +106,7 @@ capacity, Wasm size and additional append/page counts. No microbenchmark alone
 selects the change.
 
 Pricing source: the captured
-[complete 6a computation catalog](../../2026-10-29-tripwire-typed/apps/final-session-computation-catalog.json),
+complete 6a computation catalog,
 `system_api_costs.call_data_append`, `ic.api.bytes.v1`,
 `ic.wasm.bulk_length.v1`, and the heap access/dirty rules. This uses the measured
 binary's archived catalog rather than inferring prices from a current IC tree.

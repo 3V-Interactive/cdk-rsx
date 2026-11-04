@@ -131,14 +131,14 @@ Takt heads. Generic direct vector slots elsewhere would widen and empty lowering
 would initialize more bytes. Capacity64 captures only7/495 extra entries;
 capacity96 adds no fresh-success eligibility. Capacity widening is not selected.
 
-[Native raw packet and hashes](experiments/tiny-vectors/evidence/native-index.json),
+Native raw packet and hashes,
 [replay audit](experiments/tiny-vectors/verify-native.py),
-[exact transition shapes/source pins](experiments/tiny-vectors/evidence/transition-shapes.json),
-[production diff](experiments/tiny-vectors/evidence/production.patch), and
-[independent SDK audit](experiments/tiny-vectors/evidence/sdk-independent-review.json)
-provide the compact screening evidence. The [final receipt](experiments/tiny-vectors/evidence/receipt.json)
-indexes the1.72MB [IC raw/provenance packet](experiments/tiny-vectors/evidence/ic-raw-and-provenance.tar.gz)
-and its [file hashes](experiments/tiny-vectors/evidence/ic-index.json). It includes
+exact transition shapes/source pins,
+production diff, and
+independent SDK audit
+provide the compact screening evidence. The final receipt
+indexes the1.72MB IC raw/provenance packet
+and its file hashes. It includes
 all candidate measured raw output, canonical build/provenance records, executed
 tools and exact lifecycle fixture. Frozen Wasm images and large source blobs
 remain at their shared raw paths under `rrt/tmp/perf-round3/tiny-vectors-*`;

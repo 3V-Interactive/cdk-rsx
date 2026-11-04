@@ -1,10 +1,10 @@
 # Independent review of the typed-root IC upgrade gate
 
-**PASS for the closed nested fixture.** The [archived actual-IC receipt](../2026-10-20-minimal-upgrades/ic-evidence/result.json)
+**PASS for the closed nested fixture.** The archived actual-IC receipt
 passes all 13 checks on the pinned PocketIC binary `1fc9e6f5`. The final run is
 `ic-run2`, 2026-10-20 04:18:47–04:18:49 UTC. Its SHA-256 is
 `474443dc736a4aa7ea7d3b3e2fbb46278764b15ce80b91c43d1916f4abfeda44`.
-The [review receipt](newminimal2-upgrade-ic-review.json) records exact artifact,
+The review receipt records exact artifact,
 runner and source hashes. This review performed no build or additional IC run.
 
 All four manifests independently pass `verifyBuild`: 603 recorded hashes each.

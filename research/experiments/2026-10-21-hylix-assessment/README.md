@@ -32,7 +32,7 @@ with 333 fresh native/doc checks. Query equality was never claimed. Its separate
 independent audit verified 89,139 raw rows, 36 outputs and 1,278 source/archive
 rows. These are previous-artifact counts, not a new qualification receipt.
 
-The [renamed control packet](../2026-10-21-engine-naming/receipt.json) records Hylix
+The renamed control packet records Hylix
 `96fb4fa8…` at 513,930,901,471 instructions / 85 rounds and Nyxus `2a939027…`
 at 105,264,785,076 / 49. Independent review verifies all 17 linked hashes,
 1,276 source/archive rows, 36 build outputs, both five-gate lifecycle receipts
@@ -49,7 +49,7 @@ The controls' included heap fees are 67,241,760,000 and 61,367,040,000. Of the
 instructions, bulk operations, API work and unexported stable fees. This is not
 a pure-computation estimate or a savings forecast. Exact artifacts and scope
 remain in the control packet; the
-[earlier packet](../2026-10-21-db-layout/selected-main.json) is historical.
+earlier packet is historical.
 
 The post-rename control’s [bounded source report](../../../rrt/tmp/hylix-round1-20261021/control-profile/source-profile.json)
 uses a diagnostic build of naming commit `a093354c…`: installed `fbcb5643…`, raw

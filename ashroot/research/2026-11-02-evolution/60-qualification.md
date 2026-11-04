@@ -186,7 +186,7 @@ byte. Equal capacity does not establish equal live or peak allocation.
 
 ## Evidence and remaining boundaries
 
-[Evidence navigation](evidence/README.md) links the exact per-operation
+Evidence navigation links the exact per-operation
 comparison, size attribution, final gate and archive. Both source generations,
 full traces, source/build receipts and authoring failures are preserved. Initial
 matcher failures and isolated temporary-driver receipts remain separate from
@@ -212,4 +212,4 @@ guarantee. No SDK engine/runtime performance claim is inferred from this screen.
 Current Ashroot/fixture/research links and the three changed SDK policy documents
 pass their scoped checks. Research navigation is current. The repository-wide
 documentation check still reports the same 16 pre-existing missing crypto
-benchmark artifacts; [its exact output](evidence/docs-check.txt) is preserved.
+benchmark artifacts; its exact output is preserved.

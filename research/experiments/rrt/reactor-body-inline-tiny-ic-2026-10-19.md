@@ -85,7 +85,7 @@ cleanup bound. These are single-trial mechanism measurements. Changed-layout
 rejection, same-layout KEEP, rollback and full application qualification remain
 separate gates if this representation is selected.
 
-[Compact raw rows, source pins, frozen runner and independent audits](qualification/reactor-body-inline-tiny-ic-2026-10-19/)
+Compact raw rows, source pins, frozen runner and independent audits
 are sufficient to reproduce the screen without installing a new Cargo target or
 held API on main. Full artifacts and native build caches are kept separately in
 `rrt/tmp/perf-round3/body-inline-ic`; source guards pin the exact committed inputs.

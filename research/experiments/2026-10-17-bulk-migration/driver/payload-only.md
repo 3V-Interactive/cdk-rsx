@@ -11,7 +11,7 @@ The original flat prototype passed actual IC first/middle/final post-release
 traps at 16/64/100 entries, source alias rejection, target-source adoption
 rejection, declaration read proof `[100,0,50,99]`, and kept-reference count two,
 for both placements. Independent raw receipts live in the IC lane; the derived
-[gate summary](evidence/ic-original-gate-summary.json) pins their hashes and
+gate summary pins their hashes and
 checks restored module hashes/statistics and callable V1.
 
 The matched ordinary-operation gate has 60 comparisons, each repeated three
@@ -61,7 +61,7 @@ release/trim. Primary instruction artifacts use `NoObserver`.
 
 ## Focused native verification and reproduction
 
-[Seven focused native tests pass](evidence/native-payload-only.txt), including
+Seven focused native tests pass, including
 all six previous semantic/rollback tests. The new case uses 257 fixed 2048-byte
 values in each placement and checks every mapped byte, preserved placement,
 target reuse of source payload offsets with fresh incarnations, exclusion of
@@ -77,7 +77,7 @@ actual-build compiler contracts were qualified at `6c8f999` and were not rerun
 for this allocation-order-only variant.
 
 Main does not contain this research API. Reconstruct the pinned source using
-[source/payload-only.patch](source/payload-only.patch), SHA256
+source/payload-only.patch, SHA256
 `abbda5dce4d1e8eb8bc1a4a23c7b7073422f8a93eaf1adfb6fbc297d25a7ecf8`,
 on baseline `1eadee26811bbee62521ae24abee52154adda695`, following the
 [source reconstruction guide](source/README.md). The patch includes the complete

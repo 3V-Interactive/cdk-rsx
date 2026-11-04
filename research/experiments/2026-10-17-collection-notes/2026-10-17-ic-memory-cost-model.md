@@ -26,7 +26,7 @@ Three sources must remain separate:
 | Existing benchmark executable | PocketIC 16.0.0, SHA-256 `69e324bdb68d32d878b7a9504b1379f08f8d1921272bacb065b0fabb3d0f3792` | Actual measured behavior of the qualified Linux application-subnet fixture |
 
 The PocketIC binary's exact replica source revision was not recovered. The
-[same-binary region probe](../../archive/artifacts/2026-10-16-store-implementation/region-probe/README.md)
+same-binary region probe
 nevertheless directly establishes the relevant access asymmetry: 378 verified
 update calls, three identical trials per case. Current remote source explains
 that observation. The earlier [IC execution research](../../archive/background/ic-execution.md) pins a
@@ -204,7 +204,7 @@ their intended working set.
 
 ## Candidate observations during this round
 
-The [standalone allocator-handoff screen](../../archive/benchmarks/results/2026-10-17-allocator-handoff/comparison/instructions.csv)
+The standalone allocator-handoff screen
 contains 548 compared rows: 80 improve, 462 are unchanged and six constructors
 increase by exactly 128 instructions. Candidate screening uses one trial against
 the three-trial accepted baseline; this is not final qualification. The largest
@@ -216,7 +216,7 @@ support a modest allocator-work reduction, not a demonstrated elimination of an
 80,000-instruction region charge. A reduction in backend calls alone would not
 establish the latter.
 
-The [cached SDK Store screen](../../archive/benchmarks/results/2026-10-17-cached-store/comparison/instructions.csv)
+The cached SDK Store screen
 improves all 758 compared rows, again with one candidate trial. Every inner
 operation interval is unchanged. For single-message reads the body saves 3,994
 instructions retained and 4,102 stable; writes save 7,310 and 7,418 respectively.
@@ -246,8 +246,8 @@ tracking history.
 
 ### Corrected current-source profile
 
-Use only [profile V2](../../archive/artifacts/2026-10-17-current-profile-v2/results.json) and
-its [ordered events](../../archive/artifacts/2026-10-17-current-profile-v2/analysis/ordered-events.csv).
+Use only profile V2 and
+its ordered events.
 Its 144 samples pass, with three repetitions. The earlier checkpoint had a Rust
 aliasing defect in diagnostic post-timing serialization and is rejected evidence.
 After fixing the collector, all keyed ordered events and all timed body/inner
@@ -315,7 +315,7 @@ facts justify testing the pool; they do not predict its net instruction saving.
 
 ### Pooled leaves: less capacity, uneven instruction costs
 
-The [pool point screen](../../archive/artifacts/2026-10-17-performance-candidates/pooled-leaves/points-comparison.csv)
+The pool point screen
 has three trials per case. Its retained median single-insert and hit improve,
 but appending 32 entries regresses 26.4% retained and 21.5% stable despite
 allocating fewer blocks. Insertion at rank 93,749 adds exactly 160,106
@@ -326,7 +326,7 @@ physical access placement rather than substantial extra routing work. Without
 an ordered candidate trace, they do not identify the particular newly charged
 region or prove a stable first-read fallback caused any individual regression.
 
-The [18-cohort API screen](../../archive/benchmarks/results/2026-10-17-pooled-leaves/comparison/instructions.csv)
+The 18-cohort API screen
 contains 392 improvements, 688 regressions and 18 unchanged cases. This broader
 screen has only one candidate trial. A 100k Map reduces allocated bytes from
 7,108,864 to 6,193,664 and total IC capacity by 1 MiB, but common point operations
@@ -338,7 +338,7 @@ measurements together.
 
 ### Fused admission favors sparse stable reads
 
-The first [fusion screen](../../archive/benchmarks/results/2026-10-17-fused-read/comparison/instructions.csv)
+The first fusion screen
 has 846 API cases, with one candidate trial. Stable 100k Map point medians
 improve by roughly 78k instructions for hits and 79k for insertion in the
 separate three-trial point screen. Stable RTree window searches improve
@@ -358,7 +358,7 @@ screen. Such selection would not itself fix the stable full-traversal tradeoff.
 
 ### Deriving a sequence endpoint removes a separate write obligation
 
-The [sequence-header screen](../../archive/benchmarks/results/2026-10-17-sequence-header/comparison/instructions.csv)
+The sequence-header screen
 has 492 improved and 96 unchanged cases, with one candidate trial. At 100k
 entries, stable Deque single back-push saves 80,426 instructions and back-pop
 saves 80,246; retained saves 519 and 339. The change derives the tail endpoint
@@ -379,7 +379,7 @@ every tail operation or chunk boundary.
 ### Combined qualification
 
 The selected combination uses fusion only for stable addresses and retains the
-original retained admission path. Its [100k Map point comparison](../../archive/artifacts/2026-10-17-optimized-store/points-comparison.csv)
+original retained admission path. Its 100k Map point comparison
 improves all 104 cases, with 312 samples and exact three-trial repetition.
 Retained median hit/insert move from 395,563 / 667,714 to 388,999 / 657,306;
 stable medians move from 288,970.5 / 717,382 to 202,454.5 / 626,980. Stable hit
@@ -387,7 +387,7 @@ and missing-key medians both save 86,516 instructions. That includes several
 shared changes; it must not all be labeled a mapping-charge saving. Neighboring,
 scattered and append batches also improve in both backings.
 
-The selected [005041 full matrix](../../archive/artifacts/2026-10-17-optimized-store/comparison/api-comparison.csv)
+The selected 005041 full matrix
 improves 1,948 of 2,004 body rows; 45 RTree and 11 NodeStore rows regress.
 At 100k, RTree paged full traversals with ordinary page budgets regress
 4.65–5.91% retained and 8.23–8.56% stable. Their extra work is overwhelmingly
@@ -415,7 +415,7 @@ access history across pages. They are valid warm traversal workloads, but do
 not measure an application resuming one page per canister call, which would
 start a new execution and tracking history each time.
 
-The [no-Actor comparison](../../archive/benchmarks/results/2026-10-17-no-actor/comparison/instructions.csv)
+The no-Actor comparison
 reverses only revision reuse against 005041. Its one-trial, 106-row screen has
 32 improvements and 74 regressions with unchanged committed memory. RTree full
 paged traversal improves only 0.6–2.8%, leaving substantial regression against
@@ -470,7 +470,7 @@ cost of extra bytes on isolated lookups. Windows must follow the collection's
 revision and scope; out-of-range misses should retain their early return.
 Single lookups and physical page-boundary cases remain necessary controls.
 
-The [Sequence window screen](../../archive/artifacts/2026-10-17-round2/sequence-windows/report.md)
+The Sequence window screen
 rejects that particular implementation: only 24 of 588 body rows improve and
 564 regress, with unchanged committed memory. At 100k, Deque batch-32 lookup
 improves 22.6% stable and 3.9% retained, but a single lookup costs about 1.1%
@@ -479,7 +479,7 @@ benefit is real; carrying these caches on the ordinary scoped view does not
 earn its general cost. The screen does not isolate how much comes from changed
 mapping history, fewer metadata reads, extra copies or view initialization.
 
-The [two-helper inlining screen](../../archive/artifacts/2026-10-17-round2/read-codegen/report.md)
+The two-helper inlining screen
 is a first measured separation of these costs: 396 of 470 body rows improve,
 74 remain unchanged, and none regress in the one-trial API subset. RTree 100k
 full page loops improve roughly 0.36–0.76% retained and 0.75–1.62% stable;
@@ -489,7 +489,7 @@ instruction-shape improvement, not evidence of eliminating an 80k tracking
 charge or explaining the entire earlier RTree regression. Combined qualification
 is recorded below.
 
-The independent [scalar-helper inlining screen](../../archive/artifacts/2026-10-17-round2/scalar-inline/report.md)
+The independent scalar-helper inlining screen
 improves all 470 measured body rows, with unchanged committed memory. Its
 three-trial Map point matrix saves 304 instructions on median single inserts,
 hits and misses in both backings. These small, matching backing deltas fit
@@ -497,14 +497,14 @@ reduced submitted instruction work, not a new physical-region saving. The
 actual Wasm removes all 25 `get64` calls while retaining variable-index bounds
 checks; full 100k RTree page loops save exactly 5,657,828 instructions across
 tested budgets and both backings. The
-[compact Read admission cache](../../archive/artifacts/2026-10-17-round2/compact-read/report.md)
+compact Read admission cache
 stores admitted length and flags instead of the full allocator block record;
 its standalone screen has 505 improved, 77 regressed and 310 unchanged body
 rows. Map point reads improve, while inserts are unchanged. Neither experiment
 should be credited with the other's standalone gain; their selected combination
 is measured below.
 
-The [four-inline-entry cache screen](../../archive/artifacts/2026-10-17-round2/inline-four/report.md)
+The four-inline-entry cache screen
 is a useful counterexample: 801 of 892 inner rows improve, but 657 body rows
 regress once scope setup and teardown are included. Median single Map reads
 save 620 instructions inside retained operations and 371 stable, yet body
@@ -514,7 +514,7 @@ alone does not identify the emitted Wasm copies, initialization or extra heap
 regions; the measured body cost decides whether this optimization is useful.
 This four-entry implementation was rejected.
 
-The [RTree descendant-access screen](../../archive/artifacts/2026-10-17-round2/rtree-access/report.md)
+The RTree descendant-access screen
 shows a much larger change with unchanged committed memory and node placement.
 For 100k full traversal with result pages of 256, retained saves 347,023,834
 instructions and stable saves 349,711,360 (about 75% and 71%). Similar absolute
@@ -554,7 +554,7 @@ regions 20/25/25/20, or retained physical regions 276/281/281/276. This validate
 the proposed grouping arithmetic; additional candidate accesses and whole-call
 results still determine the net gain.
 
-The [allocator stripe screen](../../archive/artifacts/2026-10-17-round2/allocator-stripes/report.md)
+The allocator stripe screen
 then saves 317,350 instructions on retained NodeStore 100k single-remove and
 317,854 stable: close to two avoided 160k cold-region costs, with additional
 bookkeeping. That is consistent with the grouping prediction, not an exact
@@ -582,18 +582,18 @@ the existing allocator geometry. The larger inline cache, Sequence windows and
 allocator stripes are excluded. New collection implementations are a separate
 qualification and are not inputs to this result.
 
-The [full comparison](../../archive/artifacts/2026-10-17-round2/combined/comparison/api-comparison.csv)
+The full comparison
 has 2,004 cases and 6,012 samples: 1,986 body rows improve, 18 regress, and all
 instruction intervals repeat exactly across three trials. Every RTree row
 improves. At 100k, its full paged traversal improves 43.6–74.1% retained and
 41.2–71.5% stable across the recorded budgets; population improves 40.1% and
 39.2%. The large gains on both backings support removing shared admission/cache
 work, rather than an explanation based only on stable first-read promotion.
-All [972 population memory comparisons](../../archive/artifacts/2026-10-17-round2/combined/comparison/population-memory-comparison.csv)
+All 972 population memory comparisons
 are unchanged; these are committed counters and capacities, not transient peaks
 or replica dirty-page counts.
 
-All [104 Map point cases](../../archive/artifacts/2026-10-17-round2/combined/points-comparison.csv)
+All 104 Map point cases
 improve. Retained median hit/insert move from 388,999 / 657,306 to
 387,820 / 656,804; stable medians move from 202,454.5 / 626,980 to
 200,896.5 / 626,361. These are modest additional shared-path gains on the

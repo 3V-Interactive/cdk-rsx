@@ -159,7 +159,7 @@ encoded Codec contract. The current source has both fixes. Native continuation
 records now preserve owning child graphs and cold byte validation; ordinary-heap
 controls reject owning slots at compile time. Empty dynamic vectors no longer
 allocate a resource. The exact reviewed source hashes are recorded in
-[the source-review receipt](qualification/native-retained-source-review.json);
+the source-review receipt;
 this receipt does not claim tests or final IC artifacts were run.
 
 The first high-load Motoko control encountered host ENOSPC while PocketIC wrote
@@ -283,7 +283,7 @@ no full-drain native throughput rate. Observed cycles were 102,056,503,362,944
 over this longer, incomplete interval; they are not comparable as equal-work
 efficiency to the completed Motoko run. No post-drain memory observation was
 performed. Exact raw results, harness, final counter sums and provenance are in
-[native high-load evidence](native-retained-results-2026-10-18/chat-100k-3000-receipt.json).
+native high-load evidence.
 
 This frozen artifact retains the confirmed prepared-call ordering mismatch. The
 separate Fourcans priority candidate restores source order but has mixed speed

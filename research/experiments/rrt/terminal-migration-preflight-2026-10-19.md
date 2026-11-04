@@ -27,7 +27,7 @@ rejection. An earlier fixture compile failure correctly enforced the vN memory
 module requirement; it was fixed in the test fixture before red execution and
 is also retained. No unchanged broad suite or IC gate was rerun.
 
-[Compact logs and source receipt](experiments/native-head-engine/evidence/terminal-migration/receipt.json)
+Compact logs and source receipt
 record exact commands and green source hash. The red run preceded source-hash
 capture, so its unstaged file bytes are not claimed as an independently frozen
 artifact. Main selected the separate correctness commit as `f07b7cf7`; this

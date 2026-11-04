@@ -40,16 +40,16 @@ zero-width, variable-inline and external codecs; lazy decode failures and
 partial-page recovery; reference retirement after prefetch; and ordinary folds
 that update unrelated state, stop early, or mutate their source.
 
-The [recorded native gate](../../archive/artifacts/2026-10-17-round7/sequences/native-execution.json)
+The recorded native gate
 passed all 57 tests across ten targets. Independent cursor/lifetime review and IC
 review passed the frozen source
 `010b3621ab6ac68110c20aea6bdd87fc92c6f5bfc39c1b162939f648197bae78`.
 
-The actual wasm64/PocketIC [111948 screen](../../archive/benchmarks/results/2026-10-17-111948)
+The actual wasm64/PocketIC 111948 screen
 covered all 588 cases for these three collections at 100, 10,000 and 100,000
 entries in both placements. It is exploratory: one candidate trial versus the
 three archived baseline trials, not a repetition-qualified result. The
-[strict comparison](../../archive/artifacts/2026-10-17-round7/sequences/comparison/summary.json)
+strict comparison
 records 198 improvements, 264 ties and 126 regressions for both instruction
 counters. At 100,000 entries:
 
@@ -68,7 +68,7 @@ Those retained/statistical counters do not measure temporary Rust heap peaks.
 
 The screen uses `u64` values. Wider/variable/reference profiles have native
 correctness and bounded-traffic coverage, not measured IC performance claims.
-The [actual short-prefix companion](../../archive/artifacts/2026-10-17-round7/sequences-prefix/summary.json)
+The actual short-prefix companion
 passed on the frozen baseline and candidate Wasms: 144 calls, 24 matched pairs,
 and three exactly repeated trials at 100,000 entries. All 18 one-item cases cost
 1,015–1,716 more instructions (+0.572–1.513% body; +0.869–12.585% inner). All six

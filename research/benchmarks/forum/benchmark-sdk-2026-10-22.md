@@ -1,6 +1,6 @@
 # Harbor Forum with the current SDK — 22 October 2026
 
-[Full operation, page-fee, latency, memory and upgrade tables](evidence/sdk-2026-10-22/report.md)
+Full operation, page-fee, latency, memory and upgrade tables
 compare the freshly measured RSX app with unchanged recorded Rust heap, Rust stable
 structures and Motoko controls from 21 October. The population is 10,000 users,
 64 categories, 10,000 topics, 100,000 posts and 300,000 likes. Business API,
@@ -25,10 +25,10 @@ is deliberately lost on upgrade; the three persistent implementations retain it.
 Cross-date host RPC timings are weaker evidence than matched instructions.
 
 The accepted SDK is Main `d69f9fce`, with the exact measured c5 source relationship
-recorded in [the source mapping](evidence/sdk-2026-10-22/accepted-source-mapping.json).
-[Compact receipts](evidence/sdk-2026-10-22/new-receipts.json.gz) preserve 1,782 new
+recorded in the source mapping.
+Compact receipts preserve 1,782 new
 execution summaries and matched outputs; the
-[portable verifier](evidence/sdk-2026-10-22/verify-receipts.py) also checks 7,116
+portable verifier also checks 7,116
 existing historical/prior-RSX rows without Wasm, caches or the SDK worktree.
 The full raw replay and rebuilding still require the ignored original artifacts.
 This application run is independent of the [SDK qualification](../sdk-runtime-2026-10-22.md).

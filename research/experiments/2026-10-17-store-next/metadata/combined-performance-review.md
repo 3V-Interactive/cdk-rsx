@@ -6,8 +6,8 @@ canonical/standalone Candid interfaces match their frozen controls byte for byte
 Baseline: `bench/results/2026-10-17-215155`, SDK `28a1d8d`. Candidate:
 `bench/results/2026-10-17-225442`, final integrated source freeze
 `19e0ccf8c9ed4ce1bb236b285556dd48193242bfeccc384121a7c94483279c34`.
-The [strict comparison](../full-comparison/summary.json) and
-[independent audit](evidence/combined-independent-audit.json) agree.
+The strict comparison and
+independent audit agree.
 
 Both artifacts cover all 13 reviewed families, retained and stable placement,
 sizes 100/10,000/100,000, and three trials: **78 cohorts, 2,940 cases and 8,820
@@ -82,7 +82,7 @@ variants remain rejected even when some of their separate measurements improved.
 All ten final canonical plus four standalone Candid files match the corresponding
 frozen `final-format10` interfaces byte for byte. Both sets' DID/Wasm manifest
 hashes and the new canonical inventory were verified. The table's SHA256 applies
-to both compared files; [interface evidence](evidence/combined-candid-review.json)
+to both compared files; interface evidence
 records their separate paths, hashes, lengths and the actual IC reports.
 
 | Artifact | Equal | DID SHA256, baseline and candidate |
@@ -107,5 +107,5 @@ exact public method names/modes through `wasmparser`; it is separate from this
 same-app interface equality check. No build or SDK edit was performed. This
 research-only record does not change the measured source.
 
-[Audit receipt hashes](evidence/combined-performance-qualification.json) pin the
+Audit receipt hashes pin the
 review, comparator inputs, run archives and unchanged live SDK source inventory.

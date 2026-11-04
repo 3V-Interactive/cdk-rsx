@@ -10,8 +10,8 @@ not a percentage comparison with the preceding nine-family run.
 
 The starting point is commit `3c6aacb` and the qualified
 [014045 optimization checkpoint](../../archive/benchmarks/reports/bench-2026-10-17-014045-comparison.md).
-The [final composition](../../archive/artifacts/2026-10-17-new-collections/composition-corrected.json)
-and [input lineage](../../archive/artifacts/2026-10-17-new-collections/input-lineage.json)
+The final composition
+and input lineage
 identify the integrated source and the later qualification/host-fixture fixes.
 Store format 9 and its allocation geometry remain unchanged; no older-format
 reader or compatibility API was added.
@@ -40,24 +40,24 @@ unchanged handle or rebuilds from an external authoritative key source.
 
 ## Executed correctness evidence
 
-The [existing suite](../../archive/artifacts/2026-10-17-new-collections/existing-qualification/qualification.md)
+The existing suite
 passed **1,090 native executions across overlapping configurations** and all
-**13 freshly built Wasms**. Its [execution provenance](../../archive/artifacts/2026-10-17-new-collections/existing-qualification/execution-provenance.json)
+**13 freshly built Wasms**. Its execution provenance
 binds 331 source inputs and 51 artifact/metadata hashes. It reruns actual root
 conversion, installation time slicing, queued-call isolation, mixed-memory trap
 rollback, cached SDK growth/query discard, nested ownership and sparse addresses
 above 4 GiB on the integrated source.
 
-The [dedicated qualification](../../archive/artifacts/2026-10-17-new-collections/qualification-retry2/qualification.md)
+The dedicated qualification
 passed **ten semantic cases using twelve Wasms**: four collections in both
 placements, plus changed-binary recursive Hash/Radix conversion in both
 placements. Cases check query discard, mutation-then-trap/retry, KEEP upgrades,
 post-upgrade mutation and boundary values. Actual V1-to-V2 conversion persists
 4,096-byte Radix cursors, then mutates and reopens the converted state. Its
-[source archive manifest](../../archive/artifacts/2026-10-17-new-collections/qualification-retry2/source-archive.json),
-[compiler inputs](../../archive/artifacts/2026-10-17-new-collections/qualification-retry2/compiler-inputs.json),
-[artifacts](../../archive/artifacts/2026-10-17-new-collections/qualification-retry2/artifacts.json)
-and [execution/cleanup](../../archive/artifacts/2026-10-17-new-collections/qualification-retry2/execution.json)
+source archive manifest,
+compiler inputs,
+artifacts
+and execution/cleanup
 were independently audited. These cases compare complete stable images, logical retained values, capacities
 and Store counters; they do not claim a full retained-memory image comparison or separately reproduce
 every failed-conversion scenario covered by the existing suite.
@@ -67,20 +67,20 @@ reference was replaced by its shared constant; a 128-byte append into a configur
 64-byte BlobBuilder became two valid appends; and an untimed Hash survivor reply
 exceeded the SDK's reply envelope. The latter verifier now queries at most 512
 keys per reply and still checks every original key/value, exactly 32 missing keys
-and final cardinality. The [corrected four-cohort smoke](../../archive/artifacts/2026-10-17-new-collections/hash-smoke-summary.json)
+and final cardinality. The corrected four-cohort smoke
 passed 174 samples. No Store or collection algorithm fix was needed for these
 failures. The [IC review](2026-10-17-new-collections-ic-review.md) preserves the
 reply-limit distinction and interpretation boundaries.
 
 ## Benchmark publication boundary
 
-The [full run receipt](../../archive/artifacts/2026-10-17-new-collections/full-api-summary.json)
+The full run receipt
 records **2,940 cases and 8,820 samples** across 78 cohorts, 26 ordinary Wasms and
 24 workers, with no discarded cohorts. All three trials repeat their body/inner
 counters, outputs and recorded memory exactly. Independent review verified the
 CSV tables, 411 frozen source inputs, 193 compiler inputs, source-aware API
 coverage and all worker cleanup. The
-[compressed raw](../../archive/benchmarks/results/2026-10-17-022339/merged/api.json.gz) is the
+compressed raw is the
 canonical aggregate; historical raw files were not recompressed or replaced.
 
 The catalog measures thirteen collection families in retained and stable

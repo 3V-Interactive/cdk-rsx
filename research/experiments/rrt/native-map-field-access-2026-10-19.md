@@ -86,9 +86,9 @@ ABI/graph construction, deadline, payload or call-ledger behavior changes. The
 independent SDK source/IC review is `fc7c5611`; it performed no new builds and
 does not qualify the subsequent Takt adaptation.
 
-The [compact evidence](experiments/native-head-engine/evidence/field-projections/receipt.json)
+The compact evidence
 pins code inputs, compiler, commands and immutable native binary hashes. The
-[head rows](experiments/native-head-engine/evidence/field-projections/head-rows.json)
+head rows
 cover 63 fresh processes, three rotating pairs, 1/16/128 populated heads, 32,768
 query commands, 8,192 scalar commands or 2,048 owning replacements per process.
 Each command enters an ordinary Module scope. Population precedes timing;
@@ -104,7 +104,7 @@ Median paired candidate/control work-plus-cleanup ratios are:
 | Scalar single-lookup modify | 0.7738 | 0.7330 | 0.7208 |
 | Grouped owning replacement | 0.9687 | 0.9839 | 0.9771 |
 
-The [workflow rows](experiments/native-head-engine/evidence/field-projections/workflow-rows.json)
+The workflow rows
 cover 40 fresh processes, five rotating pairs and 190 case rows. The four-branch,
 four-execution, three-round Medium graph improves only 1.38% in work plus cleanup
 (ratio 0.98618; median control 2.503ms, candidate 2.468ms). Commands, outputs,

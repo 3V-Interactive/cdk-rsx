@@ -7,8 +7,8 @@ committed and completed their workflows, with no failed calls, rejected
 admissions or traps. This is a measured load point, not maximum capacity or a
 mainnet throughput prediction.
 
-The [complete result](matched-large-2026-10-18/motoko-chat-100k-250.json.gz)
-and [captured harness](matched-large-2026-10-18/motoko-chat-100k-250.harness.json.gz)
+The complete result
+and captured harness
 preserve the active runner, build/server identity, population, per-round
 counters, retention checks and management memory snapshots. It was measured
 from 2026-10-18T18:43:42.423Z using the shared `bench/chat-rsx` runner.

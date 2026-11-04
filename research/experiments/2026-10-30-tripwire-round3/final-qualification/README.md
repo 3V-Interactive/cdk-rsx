@@ -7,11 +7,11 @@ runner files remain unchanged. The content guard is
 `54e2c03b3bac646b1dbc1608fc33831163269cc5435323abe6ec561baa8b141f`; both Git
 roots remain clean. No source or fixture edits were made during qualification.
 
-The [qualification receipt](qualification.json) binds commands, exits, result
-hashes, scopes and cleanup. [Before inputs](inputs-before.json),
-[after callback build](inputs-after-callback-build.json) and [final inputs](inputs-after.json)
+The qualification receipt binds commands, exits, result
+hashes, scopes and cleanup. Before inputs,
+after callback build and final inputs
 preserve runner/fixture and generated-runtime hashes against the
-[complete source guard](../combined/source-before.json).
+complete source guard.
 
 ## Fourcans lifecycle: five checks pass
 
@@ -26,12 +26,12 @@ This run installs the actual Heavy16 application artifact
 - Pending-work KEEP rejection without deadline refresh or state loss.
 - Original scheduled wait continuation followed by successful drained KEEP.
 
-[The result](fourcans-lifecycle/result.json), [log](fourcans-lifecycle.log) and
-[exact command/timing/exit receipt](fourcans-lifecycle-command.json) preserve the
+The result, log and
+exact command/timing/exit receipt preserve the
 actual run. The first attempt failed before server creation because ignored
 `rrt/tmp` did not exist. Only that output parent was created; the unchanged
-runner then passed. The [setup failure record](fourcans-lifecycle-setup-failure.json)
-and [original log](fourcans-lifecycle-setup-failure.log) retain that distinction.
+runner then passed. The setup failure record
+and original log retain that distinction.
 
 ## Callback fixture: fifteen checks and four intentional traps pass
 
@@ -39,8 +39,8 @@ The callback probe is a different image:
 `b24be8a02990604e8ef2c5daf51a166232d79290e0626588747ed549724c982e`,
 1,637,214 bytes, built canonically with `--app callback-probe --features tripwire`
 into `/dev/shm/tripwire-r3-20261030/final-callback-artifacts`. The
-[build receipt](callback-build-receipt.json), [full build log](callback-build.log)
-and [published manifest](callback-build/manifest.json) bind its source and artifact.
+build receipt, full build log
+and published manifest bind its source and artifact.
 All 21 published outputs verified; the target lease was released after this build.
 
 The unchanged `callback-safety-logs.mjs` runner passes all 15 actual callback
@@ -50,9 +50,9 @@ trap rollback and cleanup, reconciliation, upgrade barriers, and fresh work afte
 drained KEEP. Read-only canister logs prove intentional trap counts 1/1/2 for
 Reactor finalization, native mapping and the two handler callback paths.
 
-[Actual IC results](callback-safety/actual-ic.json),
-[trap logs](callback-safety/callback-trap-logs.json), [stdout](callback-safety.log)
-and [exact command/timing/exit receipt](callback-safety-command.json) preserve the
+Actual IC results,
+trap logs, stdout
+and exact command/timing/exit receipt preserve the
 run. Its scope excludes SYS_UNKNOWN timing, call_perform failure, cancellation
 before first poll, delivery-tail bounds and application financial accounting.
 These fixture results are not Heavy16 instruction or latency measurements.

@@ -73,9 +73,9 @@ unresolved-address pinning, root-contract rejection preserving the prior program
 same-version graph blocking and original-graph recovery, early handler replies,
 independent callback-trap cleanup, and no-reply uncertainty.
 
-The [result](perf-round1/takt-ic.json),
-[build receipt](perf-round1/takt-ic-build-receipt.json) and
-[exact source snapshot](perf-round1/takt-ic-source.json.gz) pin the new artifacts.
+The result,
+build receipt and
+exact source snapshot pin the new artifacts.
 The cached runner was reused unchanged, with its binary and source hashes
 recorded. These results qualify this Takt candidate with its recorded SDK and
 Reactor source; they do not qualify later integrated changes.

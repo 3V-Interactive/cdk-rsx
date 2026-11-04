@@ -1,10 +1,10 @@
 # Rejected packed Map — 23 October 2026
 
-Reject [variant](../manifests/02-artifacts-candidate-02.json.gz)
+Reject variant
 `12f373db42b21d53473090b8715b8e476c5b9554`, Wasm SHA-256
 `563d31e2998f34df467fc29bf288bf745f335449bf72e5d209f20bcc1177b280`.
 It combines 64-byte Map records with joint-query changes; the
-[baseline](../manifests/00-artifacts-baseline-final.json.gz)
+baseline
 is `98c2773811655e721bf55aac9c672b1a5f17670e`, Wasm
 `75a8a13018017553e3ecabaf837928e97013aa0eaec804c46514e0bd5886c8ab`.
 
@@ -19,16 +19,16 @@ Mean complete-instruction changes; primary rows have 16 samples.
 | Review | +0.9136% | — | — |
 | Queue/signals | 0% | — | — |
 
-[Large](../forum/rejected-packing-large.json.gz) submission rises
+Large submission rises
 1,769,081.75 → 1,839,057, including +70,000 page fees. Large now records
 `PASS`, including lifecycle checks. Small and
-[2,304-admission supplemental](../INDEX.json)
+2,304-admission supplemental
 runs pass; 2,296 ordinary supplemental admissions improve only 0.2189743%.
 Those weak gains do not justify the ordinary Large regression.
 
-[Small](../INDEX.json) resolution adds
+Small resolution adds
 59,998 instructions: +60,000 fees and −2 non-page remainder.
-[Resolution retries](../execution-ledgers.jsonl.gz)
+Resolution retries
 add exactly 80,000 fees/instructions; their non-page remainder stays
 10,787.875. That remainder includes APIs, copies and Wasm execution, not
 isolated CPU work.

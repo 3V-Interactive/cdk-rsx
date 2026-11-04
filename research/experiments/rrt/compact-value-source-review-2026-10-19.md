@@ -1,7 +1,7 @@
 # Compact immutable values: source review
 
 No blocking source issue remains at `67a13bc8` plus `8f88568c`. The
-[receipt](qualification/compact-value-source-review-2026-10-19/receipt.json)
+receipt
 archives nine exact source files. This is source review, without new tests or
 performance measurements. The prototype predates selected result pooling.
 

@@ -2,7 +2,7 @@
 
 No source blocker was found in generic API `e7d5d12e` and Takt adaptation
 `50c7c7ec`. This is read-only review, with six exact source pins in the
-[receipt](qualification/native-map-discard-source-review-2026-10-19/receipt.json).
+receipt.
 Native tests, host probes and actual IC performance remain separate evidence.
 
 `NativeMap::discard` calls the same `IndirectMap::remove` as `remove`: checked

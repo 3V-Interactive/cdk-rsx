@@ -18,7 +18,7 @@ Checked the numbered path in SDK `5f59c5b6` against the frozen combined source:
   the guide's existing source boundaries.
 
 Step 7's codec budget/two-pass description applies to Wire methods. The
-[proposed patch](initpath-followup.patch) makes that scope explicit and names
+proposed patch makes that scope explicit and names
 the raw/Tripwire `api::msg_reply` path. It changes only prose and source links,
 with no new cost or page claim. It has not been applied to the frozen SDK
 worktree; source and artifact audits remain on their original pins.

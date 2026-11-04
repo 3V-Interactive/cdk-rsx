@@ -122,10 +122,10 @@ same-size nested signedness rejection and explicit root/child V1→V2 conversion
 The negative layout is independently installable and has the same 184-byte slot;
 its incompatible KEEP rejects atomically with `SchemaMismatch`. The converted
 root keeps its shared child's identity and supports subsequent updates and KEEP.
-[Artifact hashes and checks](qualification/native-safety-ic.json) distinguish this
+Artifact hashes and checks distinguish this
 generic qualification from the still-separate RRT lifecycle/performance runs.
 
-The fresh [native Reactor IC suite](qualification/reactor-native-ic.json) also
+The fresh native Reactor IC suite also
 passes with immutable payloads spanning the native segment threshold and 1,024
 small frames. Its two-peer fault leaves the unrelated live callback's two physical
 permits intact across eight ticks, retries the original frame without duplicate
@@ -180,7 +180,7 @@ The platform maximum is also distinct from the canister's configured growth
 limit. A separate empty-canister probe on the pinned benchmark PocketIC 16
 observes the default `wasm_memory_limit = 3,221,225,472` bytes (3 GiB) and
 `memory_allocation = 0`; see
-[the actual settings receipt](qualification/pocketic16-default-memory-settings.json).
+the actual settings receipt.
 The existing workload harnesses do not override these defaults. At that default,
 the 1 GiB runtime prefix leaves roughly 2 GiB rather than 5 GiB for retained
 allocation, before current data and metadata. Larger qualification can select a
@@ -223,7 +223,7 @@ elapsed time, real operation semantics, cycle debits and memory categories
 separately. The initial high-load Motoko control later failed during post-drain host memory
 observation because the filesystem filled; its exact failure and incomplete
 measurement status are preserved in
-[the receipt](matched-large-2026-10-18/motoko-chat-100k-3000-host-failed-receipt.json).
+the receipt.
 No encoded-retained high-load run is planned after the native-representation steering.
 
 ## Source evidence
@@ -250,7 +250,7 @@ qualification. No native RRT performance claim follows from this review.
 
 ### Extended actual IC qualification: numeric slots and mixed domains
 
-The five-artifact [native safety suite](qualification/native-safety-ic.json)
+The five-artifact native safety suite
 passed on PocketIC 16 with 334 unchanged source/build inputs and archived source.
 Besides the original segmented bytes, vector/enum/bool, opaque aliases, late trap,
 KEEP and explicit conversion cases, it verifies numeric inline/external values

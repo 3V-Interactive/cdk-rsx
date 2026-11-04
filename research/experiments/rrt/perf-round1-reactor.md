@@ -49,9 +49,9 @@ fingerprint stayed unchanged across both builds and execution; the artifact
 hashes matched the actual runner's input hashes. The existing native PocketIC
 runner was reused, with its embedded source hash checked against the frozen
 runner source and its binary hash recorded. See the
-[build receipt](qualification/perf-round1-reactor-phase1-build-receipt.json),
-[IC results](qualification/perf-round1-reactor-phase1-ic-results.json) and
-[audit](qualification/perf-round1-reactor-phase1-audit.json). Compressed build
+build receipt,
+IC results and
+audit. Compressed build
 and execution logs accompany these records. These results qualify the frozen
 integrated phase one, which includes the first Reactor candidate; they do not
 qualify the later Step or payload candidate.
@@ -116,9 +116,9 @@ The native runner was freshly rebuilt. Both canonical wasm64 revisions are
 canister build inputs remained unchanged across both builds and execution; the
 fresh runner's embedded source hash and actual Wasm input hashes matched the
 receipts. See the
-[payload build receipt](qualification/perf-round1-reactor-payload-build-receipt.json),
-[IC results](qualification/perf-round1-reactor-payload-ic-results.json) and
-[audit](qualification/perf-round1-reactor-payload-audit.json), plus compressed
+payload build receipt,
+IC results and
+audit, plus compressed
 build/execution logs. This qualifies Reactor commit `357cc3f9`, including
 production payload commit `93be0ce1`, on SDK base `59e3bfa1`; it does not qualify
 a later combined SDK/Takt/Rechain integration. The complete workload benchmark

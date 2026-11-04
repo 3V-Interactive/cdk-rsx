@@ -14,11 +14,11 @@ previous best and **3.48%** below new matched Wire. Default Wire improves 0.097%
 Exact work, latency and grown memory stay unchanged. Tripwire still charges
 13.84% more complete cycles than Wire. See the
 [full report](../../benchmarks/heavy16/bench-2026-10-29-tripwire-packets.md) and
-[machine-readable comparison](comparison.json).
+machine-readable comparison.
 
 Qualified factory `4f60af6a7cae5ae68aab0ac7b1db33059c474760` and SDK
 `09e68c714fa7966704d2d776df4d7e89a9091efc`; selected files were compared with
-main in [the equality receipt](main-source-equality.json). Costs refer to the
+main in the equality receipt. Costs refer to the
 recorded artifacts, not an unmeasured rebuild at a different absolute path.
 
 ## Implementation
@@ -65,7 +65,7 @@ qualify their recorded artifacts; they are not predictions for new builds.
 
 The [source review](source-review-frozen.md), SDK checks under `sdk-span-native/`,
 application checks under `workflow-native/` and `transport-native/`, and
-[actual callback qualification](callback-qualification/summary.json) keep their
+actual callback qualification keep their
 distinct scopes. Native tests pass 44 SDK checks, 199 default RRT checks and 223
 Tripwire RRT checks. The unchanged callback runner passes 15 actual IC checks,
 including same-artifact KEEP. This is not an old-to-new SDK migration or a

@@ -5,7 +5,7 @@ equal to the qualified `30620aa9` control: 96 rows and 2,568 calls at population
 100 and 100,000, three trials. Instructions, no-op counters, cycles, outcomes,
 inspections and reported memory all match. Root independently compared raw
 objects and verified all 18 canonical marker members. Its unchanged review is
-included in the [archive](evidence.tar.gz), indexed by [receipt.json](receipt.json).
+included in the archive, indexed by receipt.json.
 
 The source is selected `8b239b71` plus compact values preserving pooled results,
 and the Reactor body policy/IndirectMap changes. Writer, descriptor-internals,

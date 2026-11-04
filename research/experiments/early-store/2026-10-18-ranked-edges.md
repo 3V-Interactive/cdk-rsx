@@ -34,8 +34,8 @@ instructions, pages or timings**. Setup is outside the measured phases.
 
 The unranked cohort has identical reads, writes and byte counts in every phase.
 Both cohorts retain exactly 257 reclamation units before and after. Raw counters
-include bytes: [before](ranked-edge-probe/ranked-edge-before.jsonl),
-[after](ranked-edge-probe/ranked-edge-after.jsonl).
+include bytes: before,
+after.
 
 The focused graph gate passes 11 cases, including mixed-rank graphs checked
 against an independent counted reachability model and aliases moved through a

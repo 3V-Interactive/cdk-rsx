@@ -11,13 +11,13 @@ Both were corrected by computing the count before borrowing the buffer mutably;
 the preserved failure and original patch remain in the measurement artifacts.
 The refrozen patch hash is
 `b42e6119defe0d9af6eefaf91f5741027a64ef2037c39f441a469c5c0f93574c`.
-The [qualification directory](../../archive/artifacts/2026-10-17-performance-candidates/packed-branches)
+The qualification directory
 contains the exact measured candidate and execution evidence.
 
 The existing packed descent already avoids decoding unchanged ancestors. A
 split or underflow still materializes every key in each affected branch and
 serializes the complete branch again. The
-[structural replay](../../archive/artifacts/2026-10-16-node-delete-replay/README.md)
+structural replay
 counts 414 fully decoded branch keys for its widened-branch single deletion,
 against 178 in the older 32-separator tree. This models structural work; it does
 not attribute IC instructions or prove the entire regression's cause.
@@ -69,7 +69,7 @@ Focused tests in the candidate:
 - Existing topology, Map mutation/navigation/slot/window tests cover the shared
   tree algorithm and unchanged generic payload movement.
 
-The [IC screen](../../archive/benchmarks/results/2026-10-17-packed-branches/comparison/summary.json)
+The IC screen
 ran 548 cases across ten cohorts, one candidate trial against the three-trial
 baseline. Body instructions improved in 234 rows, were identical in 304, and
 regressed by less than 0.2% in ten. The separate matched Map point probes left
@@ -79,7 +79,7 @@ All 190 recorded population-memory comparisons were unchanged; these are
 end-of-population snapshots, not transient allocation peaks.
 
 Selected method-body instruction counts from
-[instructions.csv](../../archive/benchmarks/results/2026-10-17-packed-branches/comparison/instructions.csv):
+instructions.csv:
 
 | NodeStore operation | Placement | Baseline | Candidate | Change |
 |---|---|---:|---:|---:|

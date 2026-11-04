@@ -1,7 +1,7 @@
 # Saved-completion native probe
 
 See the [mechanism report](../../reactor-saved-completion-2026-10-19.md) and
-[compact receipt](../../qualification/reactor-saved-completion-native-2026-10-19/receipt.json).
+compact receipt.
 This standalone native executable uses ordinary Reactor bindings and explicit
 Store scopes. It includes the real Fourcans reply DTO source to measure encoding
 widths. Its owned Memory wrapper and global allocator only observe traffic.

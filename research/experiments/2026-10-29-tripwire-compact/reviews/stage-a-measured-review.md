@@ -112,6 +112,6 @@ zero residual. Scheduler capacity and discarded query costs stay separate.
 Current IC source research is distinct from the measured binary. Callback,
 storage and same-artifact recovery tests remain separate fixture-lane evidence.
 
-[Artifact review](stage-a-artifact-review.json), [trace audit](stage-a-trace-audit.json),
-[cost ledger](stage-a-cost.json), [comparison](stage-a-comparison.json) and
+Artifact review, trace audit,
+cost ledger, comparison and
 [source/native review](stage-a-source-review.md) retain exact identities and limits.

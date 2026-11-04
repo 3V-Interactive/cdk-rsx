@@ -4,7 +4,7 @@
 queries and dynamic bindings regressed enough that the generic field cache and
 transient epoch machinery are not justified. The warm update gains remain valid
 for those workloads. See [OUTCOME.md](OUTCOME.md) and the
-[actual-query comparison](../../../archive/artifacts/2026-10-17-round4/access-control-retry/comparison.md).
+actual-query comparison.
 
 Baseline: `c2ae4faafac5f7b7628dd02a4d23709540953718`, full run
 `2026-10-17-032600`. This isolated experiment is retained as measured research;

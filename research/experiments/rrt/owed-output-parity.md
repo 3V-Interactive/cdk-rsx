@@ -113,9 +113,9 @@ The runner's embedded source hash matched its current source, and the recorded
 artifact hashes matched the actual IC results. The unchanged runner wrapper
 owned and reaped the qualified PocketIC 16 server.
 
-Evidence: [build receipt](qualification/perf-round1-reactor-owed-output-build-receipt.json),
-[actual IC results](qualification/perf-round1-reactor-owed-output-ic-results.json),
-[audit](qualification/perf-round1-reactor-owed-output-audit.json), and compressed
+Evidence: build receipt,
+actual IC results,
+audit, and compressed
 build, native-test and IC-run logs with that same prefix. An initial native
 fixture export failed because a new helper lacked its Wasm-only guard; the
 fixture correction `4396c466` preceded this complete pair, and that failed log

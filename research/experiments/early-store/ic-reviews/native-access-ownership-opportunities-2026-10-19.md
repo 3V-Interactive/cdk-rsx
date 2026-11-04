@@ -5,7 +5,7 @@ Two experiments have a clearer source basis than further cache-size tuning:
 remove repeated work while preserving the existing identity and lifetime model.
 Compact native references are feasible only with a context-aware slot boundary;
 their direct size benefit is too limited to nominate first. None is implemented,
-compiled or measured here. The [source receipt](native-access-ownership-opportunities-2026-10-19.json)
+compiled or measured here. The source receipt
 pins 16 local files and seven byte-verified public primary sources.
 
 The review uses exact SDK `c12487e6` and NativeMap/Takt `87e836c4`, as separate

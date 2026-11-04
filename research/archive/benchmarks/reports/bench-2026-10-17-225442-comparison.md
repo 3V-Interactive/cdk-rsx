@@ -26,9 +26,9 @@ The independent audit additionally checks all **10,634 message-step positions / 
 
 | Evidence | Record |
 | --- | --- |
-| Baseline | [Full report](bench-2026-10-17-215155.md), [raw measurements](../results/2026-10-17-215155/merged/api.json.gz) |
-| Candidate | [Full report](bench-2026-10-17-225442.md), [raw measurements](../results/2026-10-17-225442/merged/api.json.gz) |
-| Strict comparison | [Summary and controls](../../../experiments/2026-10-17-store-next/full-comparison/summary.json), [all operation rows](../../../experiments/2026-10-17-store-next/full-comparison/instructions.csv), [all message steps](../../../experiments/2026-10-17-store-next/full-comparison/steps.csv) |
+| Baseline | [Full report](bench-2026-10-17-215155.md), raw measurements |
+| Candidate | [Full report](bench-2026-10-17-225442.md), raw measurements |
+| Strict comparison | Summary and controls, all operation rows, all message steps |
 | Independent audit | [Review](../../../experiments/2026-10-17-store-next/metadata/combined-performance-review.md) |
 
 Fixtures, case catalog, runner, PocketIC 16 executable, pinned compiler, Wasm flags and metric contracts match. All 26 newly prepared candidate Wasms differ from their controls. Both 78-worker runs completed, all shard hashes passed, no cohorts were discarded, and owned workers/servers were reaped. Generated binaries and packaged build snapshots remain local/ignored; hashes, sources and receipts remain versioned.

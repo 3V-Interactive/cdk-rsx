@@ -14,7 +14,7 @@ Implementation is committed separately at
 `experiment/reactor-heartbeat-1500m`, worktree
 `rrt/tmp/perf-round10/worktrees/reactor-heartbeat`. Main's implementation is
 unchanged. [Implementation notes](implementation.md) describe the replacement;
-[IC review](ic-review.md) and [independent receipt](independent-review.json)
+[IC review](ic-review.md) and independent receipt
 record source, build and trace checks.
 
 ## Matched workload
@@ -110,8 +110,8 @@ quiet 600 ms rounds. State and scheduler turn counts stay unchanged throughout.
 The cached no-work path avoids running scheduler drivers, but SDK entry/exit
 still touches three regions. This is measured on an empty canister, not a fixed
 cost to subtract from populated workloads. Results and compressed traces are in
-[idle control](idle-control-warm/result.json) and
-[idle heartbeat](idle-heartbeat-warm/result.json). A pre-warmup control observation
+idle control and
+idle heartbeat. A pre-warmup control observation
 in `idle-control-r2/before.json` is retained for follow-up, not used as this
 baseline or presented as a diagnosed startup bug.
 
@@ -129,7 +129,7 @@ Focused native tests passed (42 unit, one composition, two compile-fail docs).
 The fresh canonical build took 143.56 host seconds; Heavy16 took 155.15 host
 seconds. Source guards, packaging checks and independent raw-trace/hash review
 passed. Compact build evidence is in [build/](build); exact run commands and
-raw locations are in [candidate/](candidate). Recompute the matched summary:
+raw locations are in candidate/. Recompute the matched summary:
 
 ```sh
 python3 research/experiments/2026-10-20-reactor-heartbeat/verify.py

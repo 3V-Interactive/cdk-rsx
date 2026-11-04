@@ -1,7 +1,7 @@
 # Ranked source graph pool: source review
 
 No source blocker found in the frozen three-file prototype on selected `8b239b71`.
-The [receipt](qualification/ranked-graph-pool-source-review-2026-10-19/receipt.json)
+The receipt
 pins the exact reduced-check bytes; the author had not yet committed them at
 review time. This review did not run a compiler or benchmark.
 

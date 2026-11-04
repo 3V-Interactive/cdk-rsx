@@ -47,14 +47,14 @@ and adds generated global directory admission. It contains no rejected cold
 control outlining, shared writer, in-development typed nested/list API, or later
 caller-order hardening follow-up.
 
-The [artifact/source audit](../../experiments/2026-10-29-tripwire-message-bytes/reviews/stage-c-artifact-review.json) verifies 24 outputs,
+The artifact/source audit verifies 24 outputs,
 19 canonical hashes and 985 exact archived/source-before/manifest/live inputs;
 compatibility aliases are zero and all 16 embedded policies retain raw IDs.
 Actual ingress/header metadata matches Stage B byte for byte. The
-[independent trace audit](../../experiments/2026-10-29-tripwire-message-bytes/reviews/stage-c-trace-audit.json),
-[captured cost ledger](../../experiments/2026-10-29-tripwire-message-bytes/reviews/stage-c-cost.json),
-[comparison receipt](../../experiments/2026-10-29-tripwire-message-bytes/reviews/stage-c-comparison.json) and
-[exact completed trace index](../../experiments/2026-10-29-tripwire-message-bytes/reviews/raw-indexes/stage-c.completed-index.json.gz)
+independent trace audit,
+captured cost ledger,
+comparison receipt and
+exact completed trace index
 verify all 1648 compressed/raw shards. The index retains local shard paths and
 hashes; current IC source research is separate from the measured binary.
 
@@ -63,13 +63,13 @@ and 360,489,265,988 cycles. Stage C is 11.2812% lower in instructions and 2.7167
 lower in cycles, while sending 1.4569× its peer bytes. This is not a new matched
 SDK4af Wire measurement.
 
-The compact [manifest](../../experiments/2026-10-29-tripwire-message-bytes/evidence/c/manifest.json),
-[exact source archive](../../experiments/2026-10-29-tripwire-message-bytes/evidence/c/reactor_cell.source-archive.json.gz),
-[launch](../../experiments/2026-10-29-tripwire-message-bytes/evidence/c/launch.json),
-[complete capture](../../experiments/2026-10-29-tripwire-message-bytes/evidence/c/result-packet.json.gz)
-and [archive hash manifest](../../experiments/2026-10-29-tripwire-message-bytes/evidence/c/SHA256SUMS)
+The compact manifest,
+exact source archive,
+launch,
+complete capture
+and archive hash manifest
 make the source/build/run identity reviewable without keeping binaries in the
-repository. A [combined native gate](../../experiments/2026-10-29-tripwire-message-bytes/combined-native/summary.json)
+repository. A combined native gate
 passes 168 tests/docs. The [experiment index](../../experiments/2026-10-29-tripwire-message-bytes/README.md)
 links row, reply-layout and structural native proofs. The
 [preceding two-stage report](bench-2026-10-29-tripwire-compact.md) remains frozen.

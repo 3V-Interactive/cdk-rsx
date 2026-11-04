@@ -84,7 +84,7 @@ argument/reply processing, allocation, memory tracking and teardown, plus the
 matched observer overhead. They exclude trapped executions and replica-only
 accounting; these qualified runs have no traps. Cycle charges remain separate.
 
-The [compact packet](qualification/hrrt-heap-ic-2026-10-19/receipt.json) preserves
+The compact packet preserves
 new raw results, launches, build metadata, comparisons and independent reviews.
 All 271 frozen input hashes match committed Git blobs. Existing controls are
 referenced by hash, including the explicitly requalified short observer; the

@@ -24,14 +24,14 @@ insert calls, 441 for lookups and 488 for searches.
 
 The RSX columns use the **qualified current implementation with private access**.
 Its 312 point/search samples passed; the separate
-[correctness qualification](../../archive/artifacts/2026-10-16-compact-private-access/qualification/qualification.md)
+correctness qualification
 and [full API matrix](../../archive/benchmarks/reports/bench-2026-10-16-234007.md) also passed their gates. The
 [full comparison](../../archive/benchmarks/reports/bench-2026-10-16-234007-comparison.md) records improvements
 and remaining regressions across other workloads. The
-[complete 52-case CSV](../../archive/artifacts/2026-10-16-upstream-map-points/comparison.csv)
+complete 52-case CSV
 contains exact body and inner measurements for upstream, the original RSX
 baseline, the held 23:05 checkpoint, the later locality/deletion checkpoint and
-the current private-access implementation. The [earlier comparison](../../archive/artifacts/2026-10-16-upstream-map-points/comparison-2305-checkpoint.csv)
+the current private-access implementation. The earlier comparison
 is retained as historical evidence; its columns are not current results.
 
 | Operation in populated 100k map | Upstream direct stable | Upstream managed stable | Current RSX, retained | Current RSX, stable |
@@ -112,7 +112,7 @@ are different accounting units.
 
 The exact registry sources are preserved in the
 [source archive](../../archive/artifacts/2026-10-16-upstream-map-points/inputs/upstream-sources.tar.gz)
-and [file hash manifest](../../archive/artifacts/2026-10-16-upstream-map-points/inputs/upstream-sources.json).
+and file hash manifest.
 The paths below refer to `ic-stable-structures-0.7.2/src/` in that archive.
 
 | Layer | Observed implementation | Implication for RSX |
@@ -162,9 +162,9 @@ were read-only. Build with `bash research/experiments/upstream-map-points/build.
 Then run `run-points.py` with the recorded jobs file, the built host runner and a
 new output directory; the launcher refuses to overwrite evidence.
 
-- [Direct raw samples](../../archive/artifacts/2026-10-16-upstream-map-points/measurements/upstream-direct/results.json)
-- [Managed raw samples](../../archive/artifacts/2026-10-16-upstream-map-points/measurements/upstream-managed/results.json)
-- [Independent reference audit](../../archive/artifacts/2026-10-16-upstream-map-points/independent-review.md)
-- [Execution, hashes and cleanup](../../archive/artifacts/2026-10-16-upstream-map-points/measurements/execution.json)
-- [Fixture source archive](../../archive/artifacts/2026-10-16-upstream-map-points/inputs/source.tar.gz), [direct build](../../archive/artifacts/2026-10-16-upstream-map-points/inputs/upstream-direct-build.json), [managed build](../../archive/artifacts/2026-10-16-upstream-map-points/inputs/upstream-managed-build.json)
-- [Matched comparison JSON](../../archive/artifacts/2026-10-16-upstream-map-points/comparison.json)
+- Direct raw samples
+- Managed raw samples
+- Independent reference audit
+- Execution, hashes and cleanup
+- [Fixture source archive](../../archive/artifacts/2026-10-16-upstream-map-points/inputs/source.tar.gz), direct build, managed build
+- Matched comparison JSON

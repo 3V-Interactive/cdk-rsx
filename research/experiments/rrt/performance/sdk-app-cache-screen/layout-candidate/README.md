@@ -18,8 +18,8 @@ Store access; initialization allocation/layout and build effects still need
 isolation before attributing the difference. The candidate is not promoted.
 A separate screen of the earlier SDK changes will isolate their contribution.
 
-[Every case, cycle debit and memory population](comparison.json),
-[distributed-operation tables](comparison.md), [source/results receipt](receipt.json).
+Every case, cycle debit and memory population,
+[distributed-operation tables](comparison.md), source/results receipt.
 No no-op was subtracted. All calls contribute to each primary mean. The baseline
 raw campaign remains in the parent directory; this packet preserves the new raw
 campaign, source guards and observer proofs. Wasms remain in ignored archives.

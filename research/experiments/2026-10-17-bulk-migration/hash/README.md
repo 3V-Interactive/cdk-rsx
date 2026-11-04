@@ -16,7 +16,7 @@ The initial grouped implementation was correct but changed allocation history
 and caused real later-operation regressions. It and the attempted narrow-write
 and profile policies are rejected. Their exact source patches and emitted raw
 measurements remain archived. [Research](research.md) records the primary sources
-and the reasoning; [source-chain/README.md](evidence/source-chain/README.md)
+and the reasoning; source-chain/README.md
 describes reconstruction.
 
 ## Actual IC result
@@ -69,7 +69,7 @@ records the exact lines and source hashes. It is a possible explanation for cycl
 with identical binding prefixes. Cache/checkpoint state was not observed, so no
 individual outlier is attributed or normalized, and no universal complete-cycle
 saving is claimed. All raw samples, including higher ones, are in
-[qualification.json](evidence/qualification.json).
+qualification.json.
 
 A separate [matched first-V2 control](cold-control.md) uses 12 independent fresh
 servers, with no earlier V2 installation or snapshot restore before the measured
@@ -124,7 +124,7 @@ linear-time claim is made for repeated tiny collision turns.
 
 ## Frozen attribution and reproduction
 
-[final-attribution.json](evidence/final-attribution.json) verifies all baseline
+final-attribution.json verifies all baseline
 runtime source bytes against `1eadee2`, identical fixture bytes and generated DID,
 six changed runtime files, both native/Wasm root compilations per final artifact,
 canonical preparation and Candid/export checks. The toolchain is the workspace

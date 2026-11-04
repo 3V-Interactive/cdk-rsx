@@ -18,11 +18,11 @@ At 100k entries, cells show **control body/inner → candidate body/inner instru
 
 At 100k, new-put body improves **2.52% retained/2.50% stable**, existing put **7.40%/10.25%**, insert32 **18.72%/17.93%**, population **25.48%/24.12%**, and full clear **22.82%/21.05%**. Full iteration improves only 0.0354%/0.0334%; the displayed single-get control ties. At 10k and 100k each size has 72 wins and 30 ties, with no regressions.
 
-All ten losses are at 100 entries. Population adds **78,697** in both intervals: retained **2,917,420/2,831,819 → 2,996,117/2,910,516** (+2.6975% body/+2.7790% inner), stable body +2.6525%. Insert32 adds **22,240** (+1.4734% retained/+1.4238% stable body); new put/insert/swap each add **695**. [All ten residuals](../../artifacts/2026-10-17-round8/radix-retry/comparison/regressions.csv) are retained.
+All ten losses are at 100 entries. Population adds **78,697** in both intervals: retained **2,917,420/2,831,819 → 2,996,117/2,910,516** (+2.6975% body/+2.7790% inner), stable body +2.6525%. Insert32 adds **22,240** (+1.4734% retained/+1.4238% stable body); new put/insert/swap each add **695**. All ten residuals are retained.
 
-All **18,360 operation-memory and 120 population-memory metrics tie**. Committed snapshots exclude transient peaks, allocation traffic and dirty pages. [40 native executions passed](../../artifacts/2026-10-17-round8/radix-retry/native-execution.json). The [initial native failure](../../artifacts/2026-10-17-round8/radix/native-execution.json) remains preserved: integer literals inferred `[i32; 16]`, which correctly used an external terminal payload. The [reviewed successor](../../artifacts/2026-10-17-round8/radix-retry/candidate.json) explicitly instantiates `[u8; 16]`; production source and every assertion are unchanged.
+All **18,360 operation-memory and 120 population-memory metrics tie**. Committed snapshots exclude transient peaks, allocation traffic and dirty pages. 40 native executions passed. The initial native failure remains preserved: integer literals inferred `[i32; 16]`, which correctly used an external terminal payload. The reviewed successor explicitly instantiates `[u8; 16]`; production source and every assertion are unchanged.
 
-The separate matched native [baseline](../../artifacts/2026-10-17-round8/radix-diagnostic/baseline/counts.json) and [candidate diagnostic](../../artifacts/2026-10-17-round8/radix-diagnostic/candidate/counts.json) each cover 12 terminal-mutation subcases: overwrite/insert/remove, root/internal and both placements. Requested write bytes fall by **2,092 per subcase**; read/write request counts, read bytes, opposite-backing write bytes, growth and committed statistics remain unchanged. Selected-backing totals are:
+The separate matched native baseline and candidate diagnostic each cover 12 terminal-mutation subcases: overwrite/insert/remove, root/internal and both placements. Requested write bytes fall by **2,092 per subcase**; read/write request counts, read bytes, opposite-backing write bytes, growth and committed statistics remain unchanged. Selected-backing totals are:
 
 | Native subcases | Before → after requested write bytes |
 |---|---:|
@@ -32,6 +32,6 @@ The separate matched native [baseline](../../artifacts/2026-10-17-round8/radix-d
 
 These are native software requests after reopen using VecMemory, not IC metering or page-charge counts. They explain the narrower write, not how much of any IC instruction gain it causes. Ordinary benchmark reads execute inside updates, not queries. Body includes scope entry/finalization; inner excludes it. Both exclude Candid and host verification and are not whole billed-call costs. The 98 clear updates are separate calls, not DTS.
 
-[All instructions](../../artifacts/2026-10-17-round8/radix-retry/comparison/instructions.csv) · [memory](../../artifacts/2026-10-17-round8/radix-retry/comparison/population-memory.csv) · [raw run](../results/2026-10-17-140600/merged/api.json.gz) · [completed guards](../../artifacts/2026-10-17-round8/radix-retry/completed.json) · [comparison provenance](../../artifacts/2026-10-17-round8/radix-retry/comparison/summary.json).
+All instructions · memory · raw run · completed guards · comparison provenance.
 
 Comparison SHA-256: `7db32693aff49bd98f2b19bc372acb746cacd0adf00c6f88e5a4a248877ad97d`. Radix source SHA-256: `1a03be0b316f8e24c04978f33a6ab0220537cbb3b11ab5fa8fd46d0d2dc1a1da`.

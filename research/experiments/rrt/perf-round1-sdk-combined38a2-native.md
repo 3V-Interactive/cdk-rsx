@@ -36,7 +36,7 @@ library used: `b4a422020b83707e`. Its actual Cargo dependency fingerprint record
 source file matches the frozen source guard, and an immutable copy of the used
 library is retained in the raw evidence directory.
 
-The [audit](qualification/perf-round1-sdk-combined38a2-native-audit.json) records
+The audit records
 source head/tree, complete environment and compiler versions, test counts,
 derive hash/origin/content fingerprint, actual Store/Collections content
 fingerprints, archive hashes and source guard hashes. The compressed full log,

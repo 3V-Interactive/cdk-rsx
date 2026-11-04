@@ -2,9 +2,9 @@
 
 Baseline `80b18c3`; selected source is the
 [successor overlay](successor/overlay/ver1/crates/cdk-rsx-collections/src/radix.rs).
-Use [successor/candidate.patch](successor/candidate.patch), SHA-256
+Use successor/candidate.patch, SHA-256
 `30d1ba284143a310dd3effc6db01ce988ceb80b97d76a45a7f40793bb397805b`.
-The [manifest](successor/manifest.json) pins source and focused tests.
+The manifest pins source and focused tests.
 
 The mutation walk borrows prefixes and routing bytes until a structural change
 needs an owned Node. Fitting terminal writes publish only the existing 20-byte

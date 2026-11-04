@@ -9,7 +9,7 @@ RSX `workflow` storage example.
 The current prototype uses specialized native retained cells and collections.
 The current native-host suite passes 39 tests, and the current native layout
 passes 13 actual IC lifecycle checks across four canonical artifacts. The
-[qualification receipt](qualification/takt-native-ic.json) identifies their exact
+qualification receipt identifies their exact
 320-file source snapshot. Earlier encoded receipts below remain historical.
 The native representation and its qualification are tracked in
 [takt-native-retained.md](takt-native-retained.md). There is no compatibility
@@ -201,9 +201,9 @@ that these archives or telemetry are implemented.
 
 ## Current native representation: real IC lifecycle qualification
 
-The [native IC receipt](qualification/takt-native-ic.json) records 13 passing
+The native IC receipt records 13 passing
 checks against four canonical Wasm64 artifacts using specialized native retained
-collections under one root. The [build receipt](qualification/takt-native-build-receipt.json)
+collections under one root. The build receipt
 and compressed source snapshot identify the common 320-file input graph
 (`183fc595de7e76e0047e39c8c9679fca971246d2ce1f60289dc7a386f096c734`).
 V1 is 2,583,946 bytes; V2 is 3,121,477 bytes.

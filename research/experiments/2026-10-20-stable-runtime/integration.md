@@ -161,7 +161,7 @@ change to persisted layouts or automatic ownership scans.
 
 `lifecycle-final/result.json` in the shared experiment output passed all ten
 gates on an owned PocketIC 16.1.0 server. Its selected receipt is committed as
-[`integration-result.json`](integration-result.json). The five canonical output
+`integration-result.json`. The five canonical output
 stems are under
 `/srv/shared/code/icrustmem/rrt/tmp/stable-round1/artifacts-final/stable-probe-*`.
 

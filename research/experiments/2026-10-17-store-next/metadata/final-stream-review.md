@@ -4,7 +4,7 @@ No source correctness blocker was found in the selected fallback
 `788e7ba`, integrated on main as `00fd490426f612f3987d1d3580110691a30a2f5f`.
 The review compared it with SDK baseline `28a1d8d`, including the retained
 Session/Entry interface, frame batching and installation first-item allowance.
-All 356 inputs in the [final SDK inventory](evidence/final-stream-sdk.sha256)
+All 356 inputs in the final SDK inventory
 matched the frozen files. Its SHA256 is
 `19e0ccf8c9ed4ce1bb236b285556dd48193242bfeccc384121a7c94483279c34`;
 paths are relative to `ver1/`.
@@ -72,10 +72,10 @@ checks remain compiled contracts. This grouping allowance is not a heap,
 instruction or installation-limit guarantee. Existing large-Stack tests cover
 the 80,052-byte static charge and the strict staged-budget control.
 
-The peer's [fallback replay receipt](evidence/final-stream-replay-tests.txt)
+The peer's fallback replay receipt
 records 31 passing tests: dynamic upgrades 10, module-reference upgrades 6, new
 collections 2 and typed upgrades 13. It was inspected and copied without running
-another build. [Review hashes](evidence/final-stream-review-qualification.json)
+another build. Review hashes
 pin that receipt and the reviewed source files. Parent integration owns the
 final native, Wasm and IC qualification. This review changed no SDK source and
 ran no builds.

@@ -29,16 +29,16 @@ These historical source pins are independent of future current-documentation pin
 | Heavy16 RRT/RRts | Separate regression work pending at this capture; no result imported into these gates |
 
 The candidate's complete production diff is the
-[identity-cast patch](evidence/reviews/source-patches/candidate-nyxus-cast.patch).
+identity-cast patch.
 The compiler scope changes because its conservative tooling closure includes
 that allocator source; **no compiler, LLVM or standard-library upgrade was
-qualified**. The [review](evidence/review.json) states unchanged read/write
+qualified**. The review states unchanged read/write
 interpretation for both exact scopes and the shared-class invariant. This is a
 bounded demonstration of the mechanism, not approval of arbitrary future SDK
 optimizations or automatic transitive semantic equivalence.
 
-The [plan](evidence/plan/plan.json), [suite](evidence/suite.json) and
-[qualification report](evidence/qualification.json) pin source, helper, tool,
+The plan, suite and
+qualification report pin source, helper, tool,
 server and artifact inputs. Build-time resolution substitutes an identity only
 for an approved exact context/scope/raw tuple. Unknown inputs keep their own
 identity. Actual physical graphs, owner declarations/sources/dependencies,
@@ -54,7 +54,7 @@ KEEP therefore exercises the unchanged current-catalog admission guard on the
 matching target before retained pointers open. Inventory equality alone would
 not establish this result.
 
-The [first IC result](evidence/ic-result.json) binds all six artifact roles and
+The first IC result binds all six artifact roles and
 the frozen PocketIC binary. Old code first commits 256 Minima and Hylix entries,
 SlotArena/generation state and a 100,000-byte blob. Independent formulas check
 all values. Unqualified code, a layout/declaration change and a separate owner
@@ -74,39 +74,39 @@ unqualified companion retains the raw candidate inventory. Their outcomes are
 not accidental feature/context mismatches.
 
 Approval exists only in the third experimental SDK tree C. Its
-[portable index and records](evidence/approval/approved.json) retain the exact
+portable index and records retain the exact
 reviewed payload and detached evidence. The
-[existing-index rejection receipt](evidence/rejected-existing-approval.json)
-and [relocation receipt](evidence/registry-relocation-proof.json) are actual
+existing-index rejection receipt
+and relocation receipt are actual
 executions, separate from mocked coordinator tests. The
-[ordinary-build proof](evidence/default/approval-proof.json) records equal
+ordinary-build proof records equal
 component policy identities, not byte equality or automatic whole-binary
 qualification: B is `792fe56679c55fd2000452a72b6b12e839e32fae49c0e5137c591db20ad44da8`,
 C is `661bf073c0ce7a5657f23c20a934618a0e64dc64010d34759f583f47b01325eb`.
-C has its own [eight-check lifecycle result](evidence/default/lifecycle-result.json).
-The [primary empty-index snapshot](evidence/primary-approved-empty.json) is not
+C has its own eight-check lifecycle result.
+The primary empty-index snapshot is not
 replaced by this experimental approval.
 
 The first smoke build rejected missing inventory because the custom-section
 name had an incorrect literal prefix; its failure log is retained. The
 preliminary R2 emitter retained 48 records but duplicated their initialized
 data. R3 uses `#[used(compiler)]` and the literal private custom-section name.
-The recorded [official LLVM section listing](evidence/metadata/smoke-r3-sections.txt)
+The recorded official LLVM section listing
 shows the 31,937-byte private section still present. R2→R3 active DATA segments
 drop from four to three, while `data_end` and the startup reset span fall by
 31,936 bytes; prepared size changes from 458,004 to 426,010 bytes. Those are
 preliminary artifact facts, not application instruction measurements. All final
 role bundles retain 48 records and three active DATA segments.
 
-Original [peer reviews and source hashes](evidence/reviews/) are copied without
+Original peer reviews and source hashes are copied without
 rewriting their phase-specific pending statements. The later
-[default-build peer receipt](evidence/reviews/default-evidence.md) is separate
+default-build peer receipt is separate
 from the earlier provisional-pair review. Original native,
 build, failure and lifecycle logs are deterministic gzip files; the
-[capture index](capture-index.json) records compressed and uncompressed hashes.
+capture index records compressed and uncompressed hashes.
 Six qualification-role bundles plus ordinary C and preliminary R2/R3 metadata
 are retained without Wasm, executables or full source archives. Their exact local
-paths, sizes and hashes remain in [local references](evidence/local-references.json).
+paths, sizes and hashes remain in local references.
 Those paths may be unavailable in another clone and are not a portable rebuild
 promise. Verify the captured packet with `python3 -B verify.py`; the index lists
 every other file and deliberately excludes itself.

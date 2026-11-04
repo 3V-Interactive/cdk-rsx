@@ -40,7 +40,7 @@ frozen effective SDK snapshot and were excluded from these commits.
 Native forum tests: **125 pass**. Native graph tests: **6 pass**. Locked/offline
 metadata and canonical Wasm source/output/consumed-metadata checks pass.
 
-The [executed business-gate evidence](business-gates.json) records the actual
+The executed business-gate evidence records the actual
 Small canister result: exact notifications, 40 seeded DMs, private access checks,
 retry/counter separation, eight real finalized-frame traps, same-artifact KEEP
 and fresh private work afterward. Each trap restored the complete stable image;
@@ -62,7 +62,7 @@ outcomes, identities and bounded proof metadata only.
 
 The subsequent `6a9a75ad…` server update changes browser workspace/snapshot
 diagnostics. Its published accounting rules and referenced accounting sources
-match PINd34. A [bounded actual replay](optimization/server-parity.json) also
+match PINd34. A bounded actual replay also
 matches eleven same-guest calls exactly in replies, float bits, whole-call
 instructions and heap fees. New harness defaults use this server. The matched
 study below remains measured on PINd34; this limited replay does not relabel
@@ -72,17 +72,17 @@ Large or Heavy16 results as new-server measurements.
 
 The revised full protocol passes: **107 primary scenarios, 1,667 samples and
 2,147 physical calls**, plus 21 lifecycle checks. KEEP preserves the full
-9,568,256-byte stable image. The [qualification receipt](small-qualification.json)
-and [all primary costs](small-primary.csv) retain their exact denominators.
+9,568,256-byte stable image. The qualification receipt
+and all primary costs retain their exact denominators.
 Eleven bounded profiles reconcile; four have partial physical stacks, with no
 claim that a complete origin dictionary resolves every Rust/inline frame.
 
 ## Populated-scale baseline and text-read selection
 
 The full 300,000-user fixture passes all **107 primary scenarios, 2,147 physical
-calls and 21 lifecycle checks**. The [complete cost table](optimization/Large-baseline/primary.csv),
-[capacity observations](optimization/Large-baseline/capacity.csv) and
-[qualification](optimization/Large-baseline/qualification-summary.json) keep
+calls and 21 lifecycle checks**. The complete cost table,
+capacity observations and
+qualification keep
 measurements separate from live-data size and host latency. Large traps and KEEP
 check affected owners, private state, text and canaries, followed by fresh work.
 A complete Large stable-byte export is explicitly **not run**; Small supplies
@@ -104,9 +104,9 @@ a persistent text cache or layout change.
 These are per-scenario means; overlapping scenarios are not summed into an
 application-wide speedup. The DM page still performs each stable lookup, payload
 copy and reply; its heap fees are unchanged. All 107 rows remain in the
-[delta table](optimization/B-small/primary-deltas.csv), with
-[qualification](optimization/B-small/qualification-summary.json) and the
-[acceptance audit](optimization/acceptance-audit.json). Small gains do not
+delta table, with
+qualification and the
+acceptance audit. Small gains do not
 establish Large gains.
 
 The [matched extractor](optimization/extract.py) and
@@ -118,7 +118,7 @@ Later candidate screens use the explicitly reviewed `primary-recovery` host
 adapter. It retains all primary calls, fixtures and recovery checks, while
 omitting only the listed post-primary source profiles and read-only companions.
 The extractor defaults to identical host hashes; changed hosts require the
-[paired adapter receipt](optimization/host-adapter-qualification.json), binding
+paired adapter receipt, binding
 the exact sources, results, comparison mode and omissions. It does not grant a
 general exception for different requests or reduced business coverage.
 
@@ -126,7 +126,7 @@ general exception for different requests or reduced business coverage.
 
 Fresh Heavy16 replays preserve the exact qualified guest artifacts and verify
 their immutable source/output archives and unchanged reachable dependency graph.
-The [control receipt](rrt-controls.json) records the explicit replay-binding mode;
+The control receipt records the explicit replay-binding mode;
 the original live-path checker was not rerun against relocated sources.
 
 | Heavy16 control | Complete replicated instructions | Rounds | Workflow latency p50 / p95 / max |

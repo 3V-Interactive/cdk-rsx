@@ -8,10 +8,10 @@ receipts before their executable bytes were omitted from the committed packets.
 
 | Evidence | Independent checks |
 | --- | --- |
-| [SDK3](sdk-and-lifecycle/results/sdk/result.json), source `3d8ca030` | Each artifact's 242 archived input records match its manifest and committed Git bytes; all 14 outputs verify. The three scenarios cover populated/nested KEEP, child removal, a normal native reply, ingress-trap rollback and fresh post-KEEP work. |
-| [Arena4](sdk-and-lifecycle/results/arena/result.json), source `4318e9da` | Four source-built feature variants; 13 checks. The incompatible variant adds a real persisted field. The late trap follows child conversion, restores usable old state, and successful conversion preserves the exact saved native buffer addresses and payloads. |
-| [Callback](sdk-and-lifecycle/results/callback/actual-ic.json), source `4318e9da` | Eleven checks plus logs identifying one Reactor, one native-mapper and two handler traps in real awaited callbacks. Saved uncertain requests remain unchanged; physical permits return and explicit reconciliation precedes drained KEEP. |
-| [Timer](sdk-and-lifecycle/results/timer/actual-ic.json), same callback artifact | Five checks: physical deadline cancellation/rearm, no empty global timer in the bounded canceled trace, and once/repeated/serial cancellation preserving live-call lifetime. Logs distinguish one real `timer_executor`/`poll_all` trap from its one terminal rejection echo. |
+| SDK3, source `3d8ca030` | Each artifact's 242 archived input records match its manifest and committed Git bytes; all 14 outputs verify. The three scenarios cover populated/nested KEEP, child removal, a normal native reply, ingress-trap rollback and fresh post-KEEP work. |
+| Arena4, source `4318e9da` | Four source-built feature variants; 13 checks. The incompatible variant adds a real persisted field. The late trap follows child conversion, restores usable old state, and successful conversion preserves the exact saved native buffer addresses and payloads. |
+| Callback, source `4318e9da` | Eleven checks plus logs identifying one Reactor, one native-mapper and two handler traps in real awaited callbacks. Saved uncertain requests remain unchanged; physical permits return and explicit reconciliation precedes drained KEEP. |
+| Timer, same callback artifact | Five checks: physical deadline cancellation/rearm, no empty global timer in the bounded canceled trace, and once/repeated/serial cancellation preserving live-call lifetime. Logs distinguish one real `timer_executor`/`poll_all` trap from its one terminal rejection echo. |
 
 All five runtime build variants share the same 508-record source archive, which
 matches their manifests and frozen Git bytes. All 17 outputs per variant, feature
@@ -21,7 +21,7 @@ Rust ABI compatibility or restoration of unresolved asynchronous work.
 
 ## Heavy16 and composed application
 
-The [Heavy16 receipt](heavy16/receipt.json) binds Wasm
+The Heavy16 receipt binds Wasm
 `c3346bd1f09908392f59d76fb5b38f81473df6252c66237902320a44728ac328`.
 All **507 canonical build inputs** match commit
 `cacbc0354c59c25b2ede707e8cf46f26a15d9705` exactly, without source exceptions.
@@ -45,7 +45,7 @@ The result is **8.974068% fewer instructions** than the independently qualified
 Motoko `d2a3e491` result of 118,380,625,057, with the same 49 complete rounds.
 Reported admission-to-completion p50/p95/max is **4.8/11.4/18.6 seconds**;
 fleet Wasm capacity is **269,484,032 bytes (257 MiB)**.
-The [five composed lifecycle checks](heavy16/fourcans-lifecycle/result.json)
+The five composed lifecycle checks
 pass on this same Wasm, including pending-work KEEP refusal and original-wait
 continuation before drained KEEP.
 

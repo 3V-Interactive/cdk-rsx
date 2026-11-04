@@ -111,7 +111,7 @@ built from unchanged 287-file SDK/RRT/application inputs at `299bd720`
 Wasm is 3,955,466 bytes with SHA-256
 `49eacb8c9251e0170302335769277856e6fef900eabf69c06bef1d471f16ecee`.
 
-[The archived receipt](qualification/perf-round1-chat-app/receipt.json) pins the
+The archived receipt pins the
 source snapshot, unchanged-source guard, canonical publication marker, generated
 IDL, exact server, full result and active harness. The suite includes normal
 local/XNet paths, authorization and deliberate rejection cases, duplicate and

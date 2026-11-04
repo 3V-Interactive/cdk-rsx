@@ -105,8 +105,8 @@ read totals grows a temporary page; actual IC checks confirm that growth is
 discarded. Totals are queried only before the preparatory noop and after the
 complete measured interval, with exact measure/noop call-count deltas.
 
-The [compressed raw results](../../../experiments/2026-10-18-whole-instructions/final-2026-10-18-133650/results.json.gz),
-[audit](../../../experiments/2026-10-18-whole-instructions/final-2026-10-18-133650/audit.json), [artifact identities](../../../experiments/2026-10-18-whole-instructions/final-2026-10-18-133650/artifacts.json)
+The compressed raw results,
+audit, artifact identities
 and [protocol](../../../experiments/2026-10-18-whole-instructions/protocol.md)
 retain the evidence. All 308 source inputs matched before/build/after
 execution. No SDK implementation changed. This probe measures ordinary calls;

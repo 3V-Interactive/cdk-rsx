@@ -21,12 +21,12 @@ completion time: workflow p95 falls from 28.8 to 27.0 s, and root p95 from 30.0
 to 28.8 s. Heap workflow p95 stays 13.8 s; its root/queue latency metrics are
 unsupported. All arms complete the exact work listed below without failures.
 
-[Hylix before](evidence/2026-10-26-hash-transition/rrts/before-audit.json),
-[after](evidence/2026-10-26-hash-transition/rrts/after-audit.json) and
-[comparison](evidence/2026-10-26-hash-transition/rrts/matched-comparison.json), plus
-[heap before](evidence/2026-10-26-hash-transition/hrrt/before-audit.json),
-[after](evidence/2026-10-26-hash-transition/hrrt/after-audit.json) and
-[comparison](evidence/2026-10-26-hash-transition/hrrt/matched-comparison.json),
+Hylix before,
+after and
+comparison, plus
+heap before,
+after and
+comparison,
 retain their separate source and artifact identities.
 
 The heap pair applies identical prerequisites: bounded reply support and a
@@ -81,11 +81,11 @@ separate. These are one complete run per arm, not extrapolated operation costs.
 Parallel host jobs make wall times diagnostic; simulated IC time is manually
 advanced. Capacity is neither live payload nor resident RAM.
 
-[Before audit](evidence/2026-10-26-hash-transition/rrt/before-audit.json),
-[selected audit](evidence/2026-10-26-hash-transition/rrt/after-audit.json),
-[paired comparison](evidence/2026-10-26-hash-transition/rrt/matched-comparison.json),
-[summary](evidence/2026-10-26-hash-transition/rrt/summary.json) and
-[exact copy index](evidence/2026-10-26-hash-transition/rrt/index.json) preserve the
+Before audit,
+selected audit,
+paired comparison,
+summary and
+exact copy index preserve the
 selected compact receipts. Original raw traces and full artifacts remain local;
 these copies are not a standalone replay package. The
 [qualification record](../../experiments/2026-10-26-takt-reactor-blake3/qualification/README.md)

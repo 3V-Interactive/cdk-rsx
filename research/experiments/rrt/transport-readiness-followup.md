@@ -81,9 +81,9 @@ independent sibling, full-size and 1,024-frame batches, blocked/newer-reader KEE
 failed-contact retry and separately a truly never-sent outbox through KEEP. All
 peers finish with zero incoming/outgoing/physical backlog. Each Wasm is 2,049,407
 bytes. The source snapshot remained unchanged across both builds and the IC run.
-See [IC results](qualification/reactor-readiness-ic.json),
-[build/source receipt](qualification/reactor-readiness-build.json), and
-[native tests](qualification/reactor-readiness-native.log.gz). The original frozen
+See IC results,
+build/source receipt, and
+native tests. The original frozen
 benchmark artifacts are untouched. This proves lifecycle correctness for this
 candidate; it does not quantify the throughput benefit or replace the separate
 Takt launch-order investigation.

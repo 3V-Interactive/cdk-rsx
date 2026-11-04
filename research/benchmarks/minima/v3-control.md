@@ -5,8 +5,8 @@ passes the source-reviewed host checks and independent result/profile audits:
 **159 series, 5,088 distinct committed physical updates, 17 bounded complete
 profiles and five actual lifecycle stages**. V2 passes the same gate. The
 separate sketch family is recorded in the [selected report](benchmark-2026-10-21.md).
-[Selected records](v3-control.json) and
-the [complete paired span comparison](span-v2-v3.json) accompany this report;
+Selected records and
+the complete paired span comparison accompany this report;
 the final packet preserves all original rows, traces, receipts and sources.
 
 ## Method and artifact boundary

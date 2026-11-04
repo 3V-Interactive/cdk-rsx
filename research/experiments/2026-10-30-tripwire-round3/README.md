@@ -30,7 +30,7 @@ artifact/result directories. Native checks select candidates; exact complete
 Heavy16 and relevant lifecycle checks select the implementation. Keep failed
 attempts, rejected designs and unmeasured scopes explicit.
 
-The bounded [profile](profiling/) is diagnostic, with matched canonical prefixes
+The bounded profile is diagnostic, with matched canonical prefixes
 and profiling on/off. It does not replace complete workload qualification.
 The first launch stopped before creating an instance because a fresh host tree
 had no generated Wire runtime; the retry uses the original qualified source's
@@ -56,9 +56,9 @@ the older `ca57` control. Stored record fields are unchanged, but cross-tooling
 compatibility was not qualified and no alias or digest waiver was installed.
 The [review index](review/README.md) distinguishes those admission scopes.
 
-[Versioned evidence](evidence/) keeps exact compressed manifests, run summaries
+Versioned evidence keeps exact compressed manifests, run summaries
 and the selected complete source/result archive. The
-[capture index](evidence/local-capture-index.json.gz) maps full raw artifacts,
+capture index maps full raw artifacts,
 trace shards and the callback bundle to byte-verified copies in the gitignored
 local playground. Frozen paths remain unchanged. Those complete local captures
 are not shipped in Git; the bounded profiles retain their own run receipts.

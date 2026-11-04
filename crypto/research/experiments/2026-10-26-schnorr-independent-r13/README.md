@@ -3,7 +3,7 @@
 Base: `f9892f33`; baseline Wasm
 `4c5fe56cefa64a2a58582f2b20b065508e99b038648cf870a194338334b80295`.
 The [selected report](../../benchmarks/2026-10-26-schnorr-independent-r13.md)
-and [JSON costs](../../benchmarks/2026-10-26-schnorr-independent-r13.json) own
+and JSON costs own
 current results; the [R12 report](../../benchmarks/2026-10-26-schnorr-independent-r12.md)
 retains the previous qualification.
 
@@ -13,17 +13,17 @@ normalization. Full per-record checks and exact verdicts remain. No prior-call
 signer/result cache, randomized aggregate substitution, SDK change or secret
 arithmetic change belongs to this round.
 
-- [Build](qualification/build.json), [native tests](qualification/native.json),
-  [compiled inputs](qualification/compiled-inputs.json) and
-  [target workspace](qualification/workspace-target.json) pin the artifact.
-- [Final audit](qualification/qualification.json) and
-  [frozen handoff](qualification/handoff.json) own the complete call/trace,
+- Build, native tests,
+  compiled inputs and
+  target workspace pin the artifact.
+- Final audit and
+  frozen handoff own the complete call/trace,
   error, interop, controls and server-closure evidence.
 - [Source/research review](source/review-notes.md),
-  [exact cost decomposition](source/combined-cost-decomposition.json),
+  exact cost decomposition,
   [unit bounds](source/unit-source-review.md) and
   [emitted review](source/unit-emitted-review.md) separate proofs from measurement.
-- [Frozen inputs](../2026-10-26-schnorr-independent-r12/qualification/corpora/index.json)
+- Frozen inputs
   are reused byte-for-byte: primary7ea, capacityad504 and random interopc9.
 - [Future intra-point SIMD](source/future-intra-point-simd.md) is an unimplemented
   research opportunity, with packing/codegen costs still unmeasured.

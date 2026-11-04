@@ -112,7 +112,7 @@ do not prove user-written equality/hash semantics.
 
 The implementation is checked against the
 [XXH64 v0.8.3 specification](https://raw.githubusercontent.com/Cyan4973/xxHash/v0.8.3/doc/xxhash_spec.md).
-The [reference receipt](../2026-10-17-new-collections/integration/hash-reference/receipt.json)
+The reference receipt
 records 8,193 native differential cases for lengths 0 through 8,192 against the
 official C implementation, including long-input boundaries. This is algorithm
 evidence, not a substitute for wasm64 execution or custom-projection tests.

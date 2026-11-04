@@ -87,16 +87,16 @@ The frozen candidate is factory
 `cb7e5bf958386c5da107ab2e3c64e762e057ce71`. The content manifest over all 429
 tracked SDK files hashes to
 `b66772488c0f3d35406455f1693e2cfd96767befbb9f0b818c45c6fb274958cb`;
-the algorithm and every file hash are in [source-before.json](source-before.json).
-The identical [source-after.json](source-after.json) and clean SDK status guard
+the algorithm and every file hash are in source-before.json.
+The identical source-after.json and clean SDK status guard
 the complete native window. This experimental factory commit freezes its actual
 gitlink; the root handles current SDK documentation-link refresh on integration.
 
 Full locked/offline metadata passed with 31 SDK workspace members and 140
 resolved packages. The focused Tripwire and derive command passed all 108 unit,
 integration and documentation tests, including compile-fail lifetime checks.
-The [native receipt](native-receipt.json) records commands, log/metadata hashes
-and scope; [tests.log](tests.log) preserves the complete output. The target lease
+The native receipt records commands, log/metadata hashes
+and scope; tests.log preserves the complete output. The target lease
 was returned immediately after the source guard. Native results do not establish
 install, KEEP, performance or application qualification.
 
@@ -105,9 +105,9 @@ partition has no gaps, scalar writes cover scalar intervals, and successful
 existing payload appends cover every nonfinal boundary. Scalar-only/empty
 messages and zero-byte arrays remain valid, and bool, integer little-endian and
 inline-array representations match the sealed scalar codec. The reviewer found
-no unsafe, lifetime or schema change. The [baseline WABT excerpt](baseline-command.wat)
-and [static receipt](baseline-static.json) preserve the installed-code target;
-the [native compiler version](native-toolchain.txt) records the pinned compiler.
+no unsafe, lifetime or schema change. The baseline WABT excerpt
+and static receipt preserve the installed-code target;
+the native compiler version records the pinned compiler.
 
 ## Prepared artifact inspection
 
@@ -137,11 +137,11 @@ stays 4,651 body bytes and `BatchPacket::open_window` stays 351 body bytes; equa
 body size is not a claim of instruction identity. The candidate is an encoder
 optimization and leaves request opening machinery unchanged.
 
-The [canonical WABT receipt](canonical-wabt-receipt.json) pins both artifacts,
+The canonical WABT receipt pins both artifacts,
 their build receipt hashes, sections and selected functions. Raw WABT evidence is
-in [the control excerpt](control-command.wat), [candidate excerpt](candidate-command.wat),
-[normalized diff](canonical-command.diff), [static opcode counts](canonical-opcode-counts.json),
-[control sections](control-wasm-sections.txt) and [candidate sections](candidate-wasm-sections.txt).
+in the control excerpt, candidate excerpt,
+normalized diff, static opcode counts,
+control sections and candidate sections.
 Every tracked SDK source hash remained unchanged after the canonical build.
 No Cargo command ran during this read-only comparison.
 

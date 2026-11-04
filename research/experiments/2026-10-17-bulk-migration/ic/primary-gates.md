@@ -12,12 +12,12 @@ Allocator runtime source is `2de2dea16735e58bab11b83f5da28dfdb8bbb27f`;
 Map runtime source is `ad36f0c108c702f7d5b87b6d9dd633ccca4ac300`.
 Later checkout commits during builds add research evidence. Each `*-build.json`
 pins its actual checkout, full SDK/fixture input hashes and all Wasm hashes.
-Canonical build, Candid and toolchain reports are in [evidence](evidence).
+Canonical build, Candid and toolchain reports are in evidence.
 Both fresh native descriptor and Wasm root compilations are required, followed
 by actual export/Candid verification. Unique source snapshots use fresh mtimes.
 The migration fixture has fourteen endpoints; allocator fixtures have six/seven.
 Candidate Map V1 bytes reuse the fresh baseline exactly, with
-[separate lineage](evidence/map-v1-lineage.json). No SDK edits occurred here.
+separate lineage. No SDK edits occurred here.
 
 Run from the repo, using a checkout of the named frozen SDK as SDK_ROOT:
 
@@ -46,7 +46,7 @@ resolve in the repository. Actual binaries, caches and source snapshots are igno
 
 ## Allocator
 
-[Primary comparison](comparison-allocator.json) covers nine trim geometries and
+Primary comparison covers nine trim geometries and
 two handoff scenarios, both placements, three freshly installed trials: 66 scopes.
 All 66 decrease. Results, source/final state and all thirteen before/after
 Store/memory counters match exactly. Repeats are exact. Trim gains range
@@ -61,7 +61,7 @@ source/target data and counters. These are raw Store qualification probes with
 generated lifecycle, not service authoring examples or full-conversion timing.
 No raw IC backing-image hash is claimed.
 
-[Automatic-caller comparison](comparison-allocator-controls.json) has twelve
+Automatic-caller comparison has twelve
 matched fresh scopes, all lower and all results/state/counters equal:
 
 | Scope | Retained instructions | Stable instructions |
@@ -73,9 +73,9 @@ Two previous frees prepare one live member outside the counter. Measurement
 encloses the last complete root write scope, or detachment plus finalization
 and complete reclamation. The fixture's initial build used wrong import paths
 and a u64 instead of usize budget. It was corrected and rebuilt for both SDKs;
-the [compiler failure](evidence/allocator-fixture-compile-failure.log.gz) remains.
+the compiler failure remains.
 
-An additional [zero-budget diagnostic](comparison-allocator-zero.json) reuses the
+An additional zero-budget diagnostic reuses the
 exact primary Wasms: retained 5,320 → 5,350 and stable 84,996 → 85,026
 instructions in all three fresh trials (+30, +0.564%/+0.0353%). All state and
 counters match. Root accepts this explicit constant no-op residual; the 78
@@ -83,14 +83,14 @@ nonzero-work scopes above all decrease. No runtime guard was added to hide it.
 
 ## Map conversion and later operations
 
-[Scalar comparison](comparison-map-candidate.json): six populations/placements
+Scalar comparison: six populations/placements
 (100/10,000/100,000), 42 operation rows. Thirty-eight equal; four maximum-key
 inserts cost exactly +1 instruction at 10k/100k in both placements (at most
 0.000108%). All 156 memory comparisons equal. Root accepted this negligible
 residual explicitly; this is not a zero-regression result. Post-upgrade prefix
 decreases 1.80–55.26%.
 
-[Payload comparison](comparison-map-candidate-repeat3.json): 100/4,096/49,152
+Payload comparison: 100/4,096/49,152
 entries, both placements, ten operations, three snapshot-restored repeats.
 Forty-two of sixty rows decrease, eighteen equal, none increase. All 2,262
 memory comparisons equal; repeated instructions/memory are exact. These are
@@ -109,7 +109,7 @@ does not establish an exact decomposition. Raw cycle charges remain preserved.
 
 ## Larger fresh baseline
 
-[128 MiB](baseline-large-results.json) and [256 MiB](baseline-large256-results.json)
+128 MiB and 256 MiB
 both pass late failure after complete migration/cleanup, callable V1 restoration,
 all data checks, and subsequent successful conversion in both placements.
 Logical payload is three parts changed and one adopted; every byte is checked.

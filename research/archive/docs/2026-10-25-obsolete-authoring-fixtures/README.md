@@ -7,7 +7,7 @@ removed ownership/conversion APIs. They were removed from factory test navigatio
 
 - [Standalone application guide](standalone-app/README.md)
 - [Recursive module guide](recursive-folders/README.md)
-- [Original source identities and hashes](source-receipt.json)
+- Original source identities and hashes
 
 These guides preserve historical design claims and paths. They are not runnable
 fixtures or current API instructions. No builds or actual IC qualification were

@@ -8,7 +8,7 @@ gate found material first-population regressions. Selection is held. Chat's
 canonical artifacts are preserved; Chat execution and the Takt sixteen-case
 actual-IC gate have not been started after that finding.
 
-The [compact receipt](qualification/native-heads-descriptor-cache-2026-10-19/receipt.json)
+The compact receipt
 indexes the preserved source, scripts, raw results and canonical artifacts in
 one deduplicated packet. This is evidence for an unselected candidate.
 

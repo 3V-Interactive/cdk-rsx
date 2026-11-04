@@ -90,12 +90,12 @@ body/inner measurements for selection rather than instrumented profiles alone.
 ## Next frontier: bounded private-slot release batches
 
 Future hypothesis only; do not add another experiment this round. After the
-Hash structural-clear change, the [native diagnostic](../../archive/artifacts/2026-10-17-round5/hash-clear/native.log)
+Hash structural-clear change, the native diagnostic
 on a fresh **4,096-entry retained map**, clearing **1,024 entries in one scope**,
 still records 7,294 backing reads and 4,944 writes: about 4.83 writes per removed
 entry. Hashing, key decoding and equality counts are zero. These are logical
 backing requests, not instructions, dirty pages or allocator-only attribution.
-Separately, the [single-trial IC screen](../../archive/artifacts/2026-10-17-round5/hash-clear/comparison/instructions.csv)
+Separately, the single-trial IC screen
 clears **100,000 HashMap entries over 98 updates** in 6,792,595,617 retained /
 6,795,638,421 stable body instructions. The native fixture cannot allocate
 percentages of those IC totals to individual mechanisms.

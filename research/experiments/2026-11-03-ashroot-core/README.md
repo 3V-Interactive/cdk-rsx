@@ -7,7 +7,7 @@ primitives. The playground applications remain unchanged.
   declarations and the narrow SDK error change.
 - [Qualification](qualification.md): exact source identities, native checks,
   actual IC integrity/migration results, costs, sizes and regression controls.
-- [Evidence](evidence/README.md): source archives, build receipts, raw traces,
+- Evidence: source archives, build receipts, raw traces,
   failures, independent analysis and archive verification.
 
 For application development, use the current [authoring

@@ -6,8 +6,8 @@ the time needed to drain all admitted work. These are simulated IC time rates
 from PocketIC, not mainnet throughput predictions. Rust must complete the same
 workload and checks before we compare its results.
 
-Raw evidence: [8 canisters](matched-large-2026-10-18/motoko-fourcans-8.json.gz)
-and [16 canisters](matched-large-2026-10-18/motoko-fourcans-16.json.gz). Each
+Raw evidence: 8 canisters
+and 16 canisters. Each
 contains the harness, configuration, provenance, per-round observations,
 per-canister final state and memory snapshots. Measurement timestamps are
 2026-10-18T18:39:48.158Z and 2026-10-18T18:41:28.928Z respectively.

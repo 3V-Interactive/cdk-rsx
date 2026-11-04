@@ -49,7 +49,7 @@ merely moves an IC tracking-region charge depends on the remaining reads and
 must be measured on ordinary complete operations.
 
 The independently audited baseline
-[native range trace](../../../archive/artifacts/2026-10-17-round6/range-trace-retry/trace.jsonl)
+native range trace
 supports this mechanism for a stable Map point lookup: its only observed overlap
 within a 4 KiB source page is the pair of live-bitmap reads at offsets 512 and
 644. The fused module window at 25,344 (136 bytes), Map root at 295,424 (3,456

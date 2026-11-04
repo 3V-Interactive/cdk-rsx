@@ -53,9 +53,9 @@ Final acceptance is a separate selection decision.
 
 Evidence:
 
-- [Candidate/source/native receipts](../../../archive/artifacts/2026-10-17-round5/access/candidate.json)
-- [Exact instruction comparison](../../../archive/artifacts/2026-10-17-round5/access/comparison/instructions.csv)
-- [Comparison metadata and memory counts](../../../archive/artifacts/2026-10-17-round5/access/comparison/summary.json)
+- Candidate/source/native receipts
+- Exact instruction comparison
+- Comparison metadata and memory counts
 
 Frozen source/tests, production and benchmark fixtures were not edited during this
 analysis. All instruction values describe measured body intervals, not total billed

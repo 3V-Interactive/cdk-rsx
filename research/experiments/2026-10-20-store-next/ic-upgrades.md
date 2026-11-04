@@ -92,7 +92,7 @@ closure generation remains unfinished.
 A separate follow-up rejects `LOCAL_UPGRADE_SOURCE = Some` with no graph
 SIGNATURE during const evaluation. The engine consumes the compiled pair without
 a redundant runtime missing-graph branch. The exact
-[compile receipt](ic-local-contract-compile-review.json) records two successful
+compile receipt records two successful
 used-definition builds (ordinary None default and a qualified pair) and one
 rejected source-only build with rustc `E0080` and the specific declaration error.
 `rrt/tools/test-local-upgrade-contract.py` forces code generation through an
@@ -145,7 +145,7 @@ shared server and pinned JS client 0.16.1. No trace is cleared and no shared
 server is stopped.
 
 Frozen source `2a15f7b1f6665fed53f41b12259ca536fbaed7f7` passes all ten actual
-IC checks. The compact [review receipt](ic-local-upgrade-review.json) pins raw
+IC checks. The compact review receipt pins raw
 `rrt/tmp/store-round2/ic/lifecycle-bound-1/result.json` and the independent
 `source-after.json`. Each artifact has 637 archived build inputs, unchanged
 through its canonical build, and 651 source/output checks both before and after

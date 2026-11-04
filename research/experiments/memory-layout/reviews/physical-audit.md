@@ -5,7 +5,7 @@
 > The current implementation and comparison are in [hybrid](../hybrid/README.md).
 
 Reviewed 2026-10-19 at commit `6f9876d3dd69a6a2bfd9851bca7dfde91cc9b6f9`.
-The measured source is frozen in [probe-results.json](../audit-physical/probe-results.json):
+The measured source is frozen in probe-results.json:
 `model.py` SHA-256 `012d9eba8092afb94c2af53bf63e1194bf01d55374e769033c0c168406636705`;
 `policies.py` `475db21e94af1265c8b7f102ac9ed2e7623f92e122ab603220610b837b6dd1fd`.
 Source-line anchors below refer to that snapshot. Read the whitepaper, trace

@@ -16,12 +16,12 @@ outside fenced examples. Four targets were not yet imported into main:
 All four existed in the IC peer's lane. These were pending evidence imports,
 not missing experiments. The remaining 57 links resolved. The initial document
 hashes and resolved targets are retained in
-[main-research-link-audit-initial.json](evidence/main-research-link-audit-initial.json).
+main-research-link-audit-initial.json.
 
 After IC evidence integration, the follow-up at main `30e2f86` checks **24
 documents / 97 local links, zero missing targets**. Exact document hashes and
 resolved paths are in
-[main-research-link-audit.json](evidence/main-research-link-audit.json).
+main-research-link-audit.json.
 This proves links for that source snapshot; the later final benchmark packet
 still needs its own review.
 
@@ -61,12 +61,12 @@ An independent read of main's 361 shared SDK inputs reproduces the parent's
 final inventory SHA256
 `53ddf74fc172661a194002faec58abf423ea2a161273e4f61aaec06cbfa09e4f`.
 The inventory is preserved as
-[main-final-sdk.sha256](evidence/main-final-sdk.sha256).
+main-final-sdk.sha256.
 All five Hash implementation/binding files match lean `0a702c8` exactly; the
 Hash conversion section also matches. Both Map bulk/writer files match `6395913`.
 Allocator placement matches `2de2dea` except the single documented comment
 clarification. Both rejected consuming modules are absent. These comparisons
 and per-file hashes are in
-[main-final-source-review.json](evidence/main-final-source-review.json).
+main-final-source-review.json.
 No integration source blocker was found; compiled artifacts, full benchmark
 residuals and final qualification remain distinct checks.

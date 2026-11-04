@@ -6,7 +6,7 @@ Rust evidence. No Rust throughput comparison has run yet.
 
 ## Source identity and coverage
 
-The neighboring repositories are read-only. [source-inventory.json](source-inventory.json)
+The neighboring repositories are read-only. source-inventory.json
 records source and test hashes and example entry points.
 
 | Source | Revision | Test files in inventory |

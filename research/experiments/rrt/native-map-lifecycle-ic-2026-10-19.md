@@ -8,7 +8,7 @@ descriptor-cache experiment. This qualifies the mechanism's tested lifecycle
 paths; it does not establish application throughput, full capacity or combined
 SDK regression results.
 
-The [receipt](qualification/native-map-lifecycle-ic-2026-10-19/receipt.json)
+The receipt
 indexes the complete raw checks, canonical binaries/interfaces, source snapshot,
 build logs, native test and existing pic-js host. Three ordinary canonical
 modules were built through the native `root::candid()` path with matching feature

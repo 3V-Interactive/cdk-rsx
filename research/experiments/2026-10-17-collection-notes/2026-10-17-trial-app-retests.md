@@ -19,7 +19,7 @@ These are additional application checks, separate from the SDK's
 and the [complete collection performance gate](2026-10-17-trial-fixes-performance.md).
 The application-native counts below total **70 executions** across V1/V2
 configurations; they are not seventy distinct test cases.
-The [curated qualification](../../archive/artifacts/2026-10-17-trial-fixes/apps/small/qualification.json)
+The curated qualification
 retains the five exact author-result receipts and their hashes.
 
 | Application | Native V1 / V2 | Prepared V1 bytes | Prepared V2 bytes | Actual PocketIC coverage |
@@ -119,8 +119,8 @@ Cross-project move uses 4.28% fewer sampled instructions and open-issue pages
 scope intervals, excluding transport and guards, on this full-SDK/app workload.
 They do not isolate individual implementation changes or measure conversion
 instructions. Full checkpoints, counters, request proofs and measured operations
-are retained in the [results](../../archive/artifacts/2026-10-17-trial-fixes/apps/large/issue_tracker-results.json)
-and [comparison](../../archive/artifacts/2026-10-17-trial-fixes/apps/large/issue_tracker-comparison.json).
+are retained in the results
+and comparison.
 The owned server was reaped and temporary state removed before KB's large run.
 
 One positive result outside that 100k timing summary matters: **10k create median
@@ -168,9 +168,9 @@ ordinary automatic maintenance and can inherit different queues from the nine
 cleanup calls. Dedicated cleanup timing is incomparable with the former hidden
 prepass. No cold-region cause or exclusive kernel cost is established here.
 
-The [large results](../../archive/artifacts/2026-10-17-trial-fixes/apps/large/knowledge_base-results.json)
+The large results
 retain source/artifact proofs, operation sample arrays, limits and server cleanup;
-the [counter comparison](../../archive/artifacts/2026-10-17-trial-fixes/apps/large/knowledge_base-counter-comparison.json)
+the counter comparison
 retains both capacity phases and the cleanup boundary. The owned server was
 reaped and temporary state removed. Full app sources, native runners and build
 outputs remain intentionally gitignored; these curated receipts preserve the

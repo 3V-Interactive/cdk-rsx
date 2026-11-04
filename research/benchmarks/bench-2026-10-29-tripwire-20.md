@@ -79,4 +79,4 @@ Published IC Wire runs through normal typed SDK handlers and byte adapters. Cand
 
 Exactly one startup update per codec precedes tracing. The first recorded suite is not globally cold: shared DTO/header caches may already be warm. Steady calls are eight-call case-major cohorts with rotating codec order and matched numeric-boundary/producer seeds. The first call after a schema change remains included. No observer queries, body-counter substitution or baseline subtraction enter these totals.
 
-[Exact averages, min/max, initial observations, payload sizes and artifact hashes](../experiments/2026-10-29-tripwire-20/comparison.json), [reproduction and full traces](../experiments/2026-10-29-tripwire-20/README.md), [fixture contract](../../bench/protocols/tripwire-20/CONTRACT.md), and [independent audit](../experiments/2026-10-29-tripwire-20/review.md).
+Exact averages, min/max, initial observations, payload sizes and artifact hashes, [reproduction and full traces](../experiments/2026-10-29-tripwire-20/README.md), [fixture contract](../../bench/protocols/tripwire-20/CONTRACT.md), and [independent audit](../experiments/2026-10-29-tripwire-20/review.md).

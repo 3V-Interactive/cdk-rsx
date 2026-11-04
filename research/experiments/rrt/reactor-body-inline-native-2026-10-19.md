@@ -105,7 +105,7 @@ bounded whole-container retirement; 1.8 MB completion rollback/retry; and 1.95 M
 owed replies/publications with lost/partial ACK and reopened ownership. Native
 rollback remains the test host's full-snapshot simulation, separate from IC.
 
-[Compact receipts and frozen probe sources](qualification/reactor-body-inline-native-2026-10-19/)
+Compact receipts and frozen probe sources
 pin source/binary hashes, complete rows, raw logs and build commands. The pinned
 compiler and 16 jobs use both Cargo content-freshness flags. Final native build
 walls were 21.00 s control and 17.12 s candidate; test execution is separate. Probes

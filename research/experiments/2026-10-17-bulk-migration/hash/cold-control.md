@@ -33,7 +33,7 @@ that every future upgrade is cheaper. The original 480-row raw receipt and all
 ten higher charges remain unchanged. The IC peer's [pinned source review](../ic/compilation-charge-review.md)
 explains why complete charging can vary independently of a repeatable prefix.
 
-[evidence/cold-qualification.json](evidence/cold-qualification.json) pins both
+evidence/cold-qualification.json pins both
 runner versions, the unchanged artifacts and all six paired trials. Raw merged
 JSON SHA256 is
 `5435599cd39c87ede8faba7d511fea7554ff1c4227d55061113f33b689985286`.

@@ -19,8 +19,8 @@ All values are instructions. Lookup means use 32 fresh awaited updates after
 warmup, with decoding, preparation, operation, reply and cleanup included. Heavy16
 totals cover the complete replicated workload and maintenance; discarded queries
 are separate. Controls are reused by verified artifact/source hashes. No no-op
-cost is subtracted. [Exact qualification](../experiments/2026-10-22-sdk-entry/bulk-recovery/qualification-final.json)
-and [all 590 function cases](../experiments/2026-10-22-sdk-entry/bulk-recovery/all-functions.csv)
+cost is subtracted. Exact qualification
+and all 590 function cases
 retain the workload sizes and measurement boundaries.
 
 Against the immediately previous SDK, **535 cases improve, 48 tie and seven cost
@@ -28,7 +28,7 @@ more**. Each higher-cost case acquires one extra 80k heap access fee: FrozenZor
 build/replace at 1,024 inputs, two ExternalGraph 1,024-edge ingestion patterns,
 and FrozenPhobic build/replace at all four sizes. The largest relative increase
 is PHOBIC at one input, +8.176%. Every incremental result remains in
-[the comparison CSV](../experiments/2026-10-22-sdk-entry/bulk-recovery/incremental-vs-c865.csv).
+the comparison CSV.
 
 Against 614, 589 complete cases improve and one costs more: ordinary Hylix Map
 scan at 4,096 entries, +104,003.0625 instructions (+1.889%). All 547 Minima cases
@@ -42,8 +42,8 @@ than 67** and uses **5 MiB more stable capacity** than c865; both engines retain
 269,484,032 bytes of Wasm capacity. Relative to 614, Hylix's completion increases
 64 → 68 rounds, while its workflow latency quantiles tie. The original Heavy
 gate remains `REGRESSION`; selecting the instruction/recovery gains is an
-explicit tradeoff. [Heavy comparison](../experiments/2026-10-22-sdk-entry/bulk-recovery/heavy-comparison.json)
-and [incremental Heavy results](../experiments/2026-10-22-sdk-entry/bulk-recovery/incremental-heavy-vs-c865.json)
+explicit tradeoff. Heavy comparison
+and incremental Heavy results
 preserve work, physical calls, memory, latency and errors separately.
 
 Native validation passes 434 checks. Actual-Wasm tests cover leaked Vec/Box

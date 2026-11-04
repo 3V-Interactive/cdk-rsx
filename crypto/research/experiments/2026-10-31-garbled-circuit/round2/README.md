@@ -16,8 +16,8 @@ It reproduces from the exact JSON results using
   Cheaper secret-generation bodies do not imply cheaper full benchmark updates:
   the BLAKE3 and game fixtures have different post-counter checks.
 
-[IC evidence](ic/manifest.json) contains the 79-population scalar/AES64/AES32
-results and separate instrumented checks. [SIMD evidence](game-simd/manifest.json)
+IC evidence contains the 79-population scalar/AES64/AES32
+results and separate instrumented checks. SIMD evidence
 contains the 24 matched PRG cases, complete-output checks, six independent
 terminal batch cases and an exact final-build equivalence receipt. The final
 executable is byte-identical after adding those terminal cases to the ordinary
@@ -26,7 +26,7 @@ native-reference generator and updating documentation.
 Independent [round-2](../review/round2-concise.md) and
 [SIMD reviews](../review/game-simd-review.md) verify sources, byte outputs,
 page/cycle ledgers and installed SIMD instructions. Mathematical source checks
-are in [GF](gf/receipt.json) and [the SIMD proposal](game-simd/proposal/verification.json).
+are in GF and the SIMD proposal.
 Native failures and final passing logs are retained; the fixture-count assertion
 was updated from 44 to 50 after adding the six terminal cases.
 

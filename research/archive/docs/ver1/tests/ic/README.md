@@ -150,7 +150,7 @@ its embedded metric/workload descriptions before comparing the numbers.
 
 Both map placements run the same module API workload: one `Module::update` per put,
 including bounded root validation/encoding, and one `Module::read` around each
-1,000-lookup loop. The [previous wasm64 measurements](../../../../benchmarks/native-results/ic-wasm64-before-locality-2026-10-15.json)
+1,000-lookup loop. The previous wasm64 measurements
 are archived. That version used direct owner transactions and a different
 handle/map format, so comparing revisions does not isolate placement or map
 layout improvements.

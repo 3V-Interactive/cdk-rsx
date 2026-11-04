@@ -221,7 +221,7 @@ its own local server with `RRT_PIC_SERVER_URL` unset: pinned PocketIC binary
 `@dfinity/pic` 0.16.1. It closed the server after the run. The result's instance
 number alone does not identify a shared server.
 
-[Compact qualification receipt](services-receipt.json) pins source, manifests,
+Compact qualification receipt pins source, manifests,
 artifacts, native output, runner and server identity. The continuing IC reviewer
 independently reviewed the raw result, source/environment receipts and generated
 ordering and found no lifecycle blocker. This establishes same-artifact,

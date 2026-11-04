@@ -81,7 +81,7 @@ not automatically become exact; they retain their fixed default initially.
 models. On pinned rustc 1.101.0-nightly `7df81381d027710708209f36b98d11b1c88f8d2e`,
 library compilation takes 0.0437 seconds, consumer 0.1159 seconds and execution
 0.0011 seconds. All three return zero; source hashes remain unchanged. The
-[receipt](experiments/selected-value-storage/evidence/receipt.json) records exact
+receipt records exact
 commands, compiler, flags, source/output/artifact hashes and timings.
 
 | Case | Native slot bytes | Selected buffer bytes / alignment |

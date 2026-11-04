@@ -3,7 +3,7 @@
 These are source reviews and interpretations of other lanes' recorded samples,
 not independent reruns of their fixtures. The runtime artifact is the verified
 PocketIC 16.0.0 release, IC source `fc21803c…`, as recorded in
-[provenance.json](provenance.json). The nearby read-only checkout `60344996…`
+provenance.json. The nearby read-only checkout `60344996…`
 is newer and its cost model must not be substituted for the measured release.
 
 For stable memory, both reviewed revisions enforce the upgrade's distinct
@@ -24,7 +24,7 @@ dirty region can contribute 160,000. See pinned
 [subnet configuration](https://github.com/dfinity/ic/blob/fc21803c3c3a8dd452b3b58b959751c41fecb89c/rs/config/src/subnet_config.rs#L141)
 and [hypervisor injection](https://github.com/dfinity/ic/blob/fc21803c3c3a8dd452b3b58b959751c41fecb89c/rs/execution_environment/src/hypervisor.rs#L364).
 The additional source hash is in
-[fc21803c-metering-source.json](fc21803c-metering-source.json).
+fc21803c-metering-source.json.
 This 64 KiB retained tracking rule is separate from the 4 KiB stable-limit rule.
 The newer nearby source instead has a different dirty-page cost and Wasm64
 multiplier; that is not an explanation of release 16 measurements.
@@ -109,6 +109,6 @@ general throughput gain or a page-tracking reduction. All 177,696 available
 committed-memory comparisons are equal; 324 retained metrics are unavailable.
 This establishes the measured ordinary-operation gate, not equality of
 intra-call peak memory, dirty pages or mainnet latency. The durable source is
-the parent lane's [full comparison](../full-comparison/summary.json), with
+the parent lane's full comparison, with
 baseline merged input SHA256 `08c1c9e476711fad0aea29fa17ecba5f9ccc0e50089a27fd03f6c117e7e8a32b`
 and candidate `bc2d39e444f4c5af58d835ad66d0fc0bb3883896faa9a1cfc9a5e2601f080ca8`.

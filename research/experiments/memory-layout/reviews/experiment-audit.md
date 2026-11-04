@@ -7,7 +7,7 @@
 Reviewed 2026-10-19 at repository commit `6f9876d3dd69a6a2bfd9851bca7dfde91cc9b6f9`.
 This is a fresh skeptical review of the whitepaper, simulator, workload notes,
 existing reviews and raw results. It adds 175 small Python replay rows, including
-three explicit capacity failures, under [audit-experiment](../audit-experiment).
+three explicit capacity failures, under audit-experiment.
 It changes no shared model, production code or existing results, and runs no
 Cargo or PocketIC work.
 
@@ -327,11 +327,11 @@ trace, final-state, event and logical-work fields. Setup inclusion changes only
 trace digest. Policy variants are defined in the probe script and receive no
 event iterator or future access information.
 
-The 175 rows are [baseline](../audit-experiment/baseline.json),
-[seeds](../audit-experiment/seeds.json), [offsets](../audit-experiment/offsets.json),
-[geometry](../audit-experiment/geometry.json), [cohorts](../audit-experiment/cohorts.json),
-[setup](../audit-experiment/setup.json) and [capacity](../audit-experiment/capacity.json).
-[summary.csv](../audit-experiment/summary.csv) flattens the key measurements;
+The 175 rows are baseline,
+seeds, offsets,
+geometry, cohorts,
+setup and capacity.
+summary.csv flattens the key measurements;
 the capacity JSON retains unsuccessful rows and their explicit errors. All packets
 identify the same source snapshot as the selected official compact results:
 

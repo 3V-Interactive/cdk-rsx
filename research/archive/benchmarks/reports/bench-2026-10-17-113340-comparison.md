@@ -17,7 +17,7 @@ At 100k entries, cells show **control body/inner → candidate body/inner instru
 | Set: single new insert | 682,643/596,881 → 438,556/352,794 | 766,745/680,761 → 443,733/357,625 |
 | Set: full clear | 6,599,192,702/6,590,756,078 → 586,877,527/578,472,862 | 6,577,096,088/6,568,636,514 → 597,368,231/588,929,678 |
 
-The inherited tradeoffs remain: stable 100k Map hit/miss/get-32 body rises 0.36%/1.20%/1.13%. Worst body loss is stable 10k Set insert-32, **+550,606 / +12.76% body** (+13.03% inner); worst inner percentage is stable 100-entry Map miss-32, +10.50% body/+14.86% inner. [All 127 residuals](../../artifacts/2026-10-17-round7/hash-object32/comparison/regressions.csv) are preserved.
+The inherited tradeoffs remain: stable 100k Map hit/miss/get-32 body rises 0.36%/1.20%/1.13%. Worst body loss is stable 10k Set insert-32, **+550,606 / +12.76% body** (+13.03% inner); worst inner percentage is stable 100-entry Map miss-32, +10.50% body/+14.86% inner. All 127 residuals are preserved.
 
 Allocated block bytes for both collections and placements:
 
@@ -29,10 +29,10 @@ Allocated block bytes for both collections and placements:
 
 Operation-memory rows include 20,972 ties, 7,786 decreases and 2,562 increases; memory does not improve at every size. At 100k retained Wasm capacity is 46,465,024 → 24,444,928 bytes, and stable-placement stable capacity is 29,687,808 → 7,667,712. Committed counters overlap and do not measure transient peaks, allocation traffic or dirty pages.
 
-[60 native checks passed](../../artifacts/2026-10-17-round7/hash-object32/native-execution.json), including derived `Persistent` key/value records through inline and collision entries, object-layout identity and object/wire encoding distinctions. The fresh 12-Wasm new-collection qualification is still pending; native correctness is not a substitute for that IC evidence. [Source guards and cleanup closed](../../artifacts/2026-10-17-round7/hash-object32/completed.json).
+60 native checks passed, including derived `Persistent` key/value records through inline and collision entries, object-layout identity and object/wire encoding distinctions. The fresh 12-Wasm new-collection qualification is still pending; native correctness is not a substitute for that IC evidence. Source guards and cleanup closed.
 
 Reads execute inside updates, not queries. Body includes scope entry/finalization; inner excludes it. Both exclude Candid/host verification and are not whole billed-call costs.
 
-[Full instructions](../../artifacts/2026-10-17-round7/hash-object32/comparison/instructions.csv) · [memory](../../artifacts/2026-10-17-round7/hash-object32/comparison/population-memory.csv) · [raw run](../results/2026-10-17-113340/merged/api.json.gz) · [candidate/source identity](../../artifacts/2026-10-17-round7/hash-object32/candidate.json) · [patch](../../../experiments/2026-10-17-round7/hash-object32/candidate.patch) · [comparison provenance](../../artifacts/2026-10-17-round7/hash-object32/comparison/summary.json).
+Full instructions · memory · raw run · candidate/source identity · patch · comparison provenance.
 
 Comparison SHA-256: `c97d35e0c6e42fadb4d0e5672b4e714ae7e833ecc1d93d02e1538fc603ecaded`. Source SHA-256: `fd9f9519e9810ac4b713772d496d3eefc05cfc14abae9ca240174c8b4ec96522`.

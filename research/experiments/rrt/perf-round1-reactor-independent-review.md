@@ -46,9 +46,9 @@ not replace the authoritative receive DTO or generated public interface.
 
 The Reactor lane committed the expanded lifecycle evidence in `cd268beb`:
 
-- [Audit](qualification/perf-round1-reactor-payload-audit.json)
-- [Actual IC results](qualification/perf-round1-reactor-payload-ic-results.json)
-- [Unchanged-source build receipt](qualification/perf-round1-reactor-payload-build-receipt.json)
+- Audit
+- Actual IC results
+- Unchanged-source build receipt
 
 The audit names production `93be0ce1`, fixture `357cc3f9`, and base SDK
 `59e3bfa1`. Its 322-file source fingerprint remained unchanged across the paired
@@ -94,10 +94,10 @@ The bound participates in the saved ABI. This is a correction to the unreleased
 fresh V1 contract, with KEEP between revisions using that corrected contract.
 The evidence does not establish an upgrade from the previous bounded ABI.
 
-The Reactor lane's [audit](qualification/perf-round1-reactor-owed-output-audit.json)
+The Reactor lane's audit
 records 30 native unit tests, one ownership-composition test and two compile-fail
 doctests. Its unchanged 322-file canonical pair used 2,222,081-byte Wasms on
-SDK base `59e3bfa1`. The [actual IC results](qualification/perf-round1-reactor-owed-output-ic-results.json)
+SDK base `59e3bfa1`. The actual IC results
 checked the complete decoded 1,950,001-byte pattern and real `Rejected(TooLarge)`
 ACKs, rollback, partial fanout, lost/late ACKs, independent callback permits and
 KEEP. Publisher and handler effect counts remained one each. The ordinary four

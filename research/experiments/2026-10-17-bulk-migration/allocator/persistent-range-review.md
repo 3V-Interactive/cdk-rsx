@@ -12,7 +12,7 @@ preserving conversion and consuming conversion run against that same snapshot
 and the same source bytes. Its 190-file snapshot manifest has SHA-256
 `e030e7bf46203fe1b701540f0e89ad0444405f63fd2b80ff57b67eea1b5a183b`.
 The Store and Map consuming files are pinned by `prepare.py`; the complete
-inventory is [native-ranges-sdk.sha256](evidence/native-ranges-sdk.sha256).
+inventory is native-ranges-sdk.sha256.
 
 The fixture matches the IC flat root, map creation order, scalar population,
 256-entry payload seeding scopes, keys `4*i`, and the additional 16,384 adopted
@@ -111,7 +111,7 @@ Recompute the comparisons with
 `python3 research/experiments/2026-10-17-bulk-migration/allocator/native-trace/analyze.py`.
 The analyzer also reads the committed gzip receipts. Raw JSON duplicates and
 the ignored SDK/build target are omitted. The fixture/lockfile/binary hashes
-are recorded in [native-ranges-provenance.json](evidence/native-ranges-provenance.json);
+are recorded in native-ranges-provenance.json;
 the binary is reproducible, not versioned. Logs, compressed full events and
 target block inventories, and the recomputed category/union comparison are
 preserved under `evidence/native-ranges-*`.

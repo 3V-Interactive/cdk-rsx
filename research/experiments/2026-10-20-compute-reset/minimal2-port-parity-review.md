@@ -3,7 +3,7 @@
 **No blocker found in the reviewed source/native checkpoint.** Takt is frozen at
 `a23580ed`; Rechain production source is `d422a090` plus `41fb33cb`, with evidence
 at `ae308ab0`. Comparison uses the exact `f627e1f5` control source `23b38be1`.
-The [review receipt](minimal2-port-parity-review.json) pins the inspected source,
+The review receipt pins the inspected source,
 logs and limits. No reviewer build or additional execution was performed.
 
 Every Takt engine function was compared across the port. Admission, preparation
@@ -45,7 +45,7 @@ rollback. The separated identity function preserves fingerprint framing and the
 24-hour creation-time window. Binding verifies saved immutable configuration;
 cleanup retains demand scheduling and retry/backoff behavior.
 
-The [Rechain/schema packet](../2026-10-20-minimal-upgrades/reactor-schema/checks.json)
+The Rechain/schema packet
 verifies all 60 selected pins at its evidence commit, resolving three fixture
 symlinks to tracked Reactor source. Logs confirm 20 behavior tests, three negative
 docs, six exact frame byte pairs, three priority golden bytes and optional Rc
@@ -63,7 +63,7 @@ scheduler entries, then drops APP. This explicitly breaks the transient
 Flows-to-driver-factory cycle. These are source findings, without a reviewer
 build or application IC execution.
 
-The later [Fourcans native packet](../2026-10-20-minimal-upgrades/fourcans-native/receipt.json)
+The later Fourcans native packet
 at `0cda48a4` also verifies: all 579 source pins match `661ef1ec`, its sorted pin
 digest recomputes, and the decompressed log contains 12 passing app tests.
 The inspected root/Flows production files remain unchanged. The packet records

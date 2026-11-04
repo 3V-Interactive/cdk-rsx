@@ -25,9 +25,9 @@ preparation. Saved body/operation admission and chunk reads now occur as part of
 serialization at its deferred first poll. The complete sequence below includes
 that work and the extra actor read; preparation-only gains are not the result.
 
-Probe sources are frozen as [outgoing.rs.txt](qualification/reactor-saved-wire-native-2026-10-19/outgoing.rs.txt),
-[reference_wire.rs.txt](qualification/reactor-saved-wire-native-2026-10-19/reference_wire.rs.txt)
-and [Cargo.toml.txt](qualification/reactor-saved-wire-native-2026-10-19/Cargo.toml.txt).
+Probe sources are frozen as outgoing.rs.txt,
+reference_wire.rs.txt
+and Cargo.toml.txt.
 The measured candidate runtime is `18a61152`, control `08a86a7b`. Restore these
 three evidence files to their original paths only inside those isolated checkouts
 to reproduce the probe; no Cargo target or held-runtime API is installed on main.
@@ -74,7 +74,7 @@ and cover finish before first poll. Takt coordination3 and addressed-completion2
 checks pass with real encode/decode between peers. These are native checks;
 actual IC first-poll/rollback/KEEP remains separate.
 
-[Compact receipts, commands and comparisons](qualification/reactor-saved-wire-native-2026-10-19/)
+Compact receipts, commands and comparisons
 pin the exact source/binary hashes, jobs16, both Cargo content-freshness settings
 and external raw files. V1 and V2 raw results remain at
 `rrt/tmp/perf-round3/outgoing-saved-native`; no broad SDK or expensive application

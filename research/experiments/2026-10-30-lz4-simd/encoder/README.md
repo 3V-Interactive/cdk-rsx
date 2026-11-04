@@ -16,7 +16,7 @@ The separate direct-helper probe and full application selection remain with the
 parent lane. Native tests, compiled code shape, body counters and complete
 validated calls have separate receipts in the linked reports.
 
-[Research notes](research.txt) preserve the source reference, safety argument,
+Research notes preserve the source reference, safety argument,
 initial plan and native scope. Original source worktrees, rejected alternatives,
 canonical artifacts and raw result archives remain intact. This lane holds no
 Cargo lease and has shut down its private measurement servers.

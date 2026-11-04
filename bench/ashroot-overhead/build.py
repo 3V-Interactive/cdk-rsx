@@ -68,8 +68,6 @@ def main():
                            "--out-dir",str(artifact),"--name","overhead","--offline","--locked",
                            "--generated-dir",str(HERE/"tmp"),"--generated-dir",str(ROOT/"ashroot/tmp"),
                            "--generated-dir",str(ROOT/"tests/tmp")]
-                for generated in sorted((ROOT/"ashroot/research").glob("*/evidence")):
-                    command += ["--generated-dir",str(generated)]
                 if args.debug_artifacts: command += ["--debug-artifacts"]
                 if features: command += ["--features",",".join(features)]
                 log = output / "logs" / f"{name}.log"

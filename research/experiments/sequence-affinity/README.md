@@ -59,7 +59,7 @@ appears at different sequence lengths, so the growth comparison uses the union
 of exact logical inputs rather than treating different growth calls as matched.
 
 The universal rule is unsuitable as a default without further qualification.
-The [wide-value native diagnostic](../../archive/artifacts/2026-10-16-store-sessions-pools/diagnostics/affinity-footprint/report.txt)
+The wide-value native diagnostic
 finds that 32k fixed64/variable-inline64 entries use 3.166% more allocated bytes.
 More seriously, the same indexed32 operation and same requested byte count spread
 over 34→58 retained and 35→60 stable 64-KiB regions. The padded wide index occupies

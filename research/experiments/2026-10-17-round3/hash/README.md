@@ -20,7 +20,7 @@ instruction get/contains difference alone does not prove either mechanism.
 
 ## Candidate A: adaptive private node capacity
 
-[`layout/candidate.patch`](layout/candidate.patch) keeps the checked root at
+`layout/candidate.patch` keeps the checked root at
 392 bytes and gives private children a few geometric capacities:
 
 | Private node | Initialized bytes | Pool stride |
@@ -68,7 +68,7 @@ slack. These are measurement questions, not accepted tradeoffs.
 
 ## Candidate B: borrowed point routing and fixed entry read fusion
 
-[`reads/candidate.patch`](reads/candidate.patch) preserves every persisted byte
+`reads/candidate.patch` preserves every persisted byte
 and format. Point operations borrow node bytes to select one child or matching
 full-hash group. They do not allocate a leaf `Vec` or decode all branch links.
 The result is an owned link; the node borrow ends before reading an entry.

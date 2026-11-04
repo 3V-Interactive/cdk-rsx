@@ -129,8 +129,6 @@ def main():
                    "--generated-dir", str(HERE / "tmp"),
                    "--generated-dir", str(ROOT / "ashroot/tmp"),
                    "--generated-dir", str(ROOT / "tests/tmp")]
-        for generated in sorted((ROOT / "ashroot/research").glob("*/evidence")):
-            command += ["--generated-dir", str(generated)]
         if a.debug_artifacts:
             command.append("--debug-artifacts")
         log = out / "logs" / (version + ".log")

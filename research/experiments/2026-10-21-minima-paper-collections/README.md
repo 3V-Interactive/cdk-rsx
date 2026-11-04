@@ -10,7 +10,7 @@ independent final evidence audits pass for ic-v3.
 The [dated benchmark report](../../benchmarks/minima/papers-2026-10-21.md)
 records complete endpoint costs, accuracy observations and memory components.
 This is scoped qualification of supported variants, not a universal cheap
-default or paper performance inheritance. The [reference index](references.json)
+default or paper performance inheritance. The reference index
 pins all thirteen implementations, primary papers, reviewed revisions and
 provenance. Current APIs belong to the [Minima guide](../../../docs/minima.md)
 and [collection API table](../../../ver1/crates/cdk-rsx-collections-minima/README.md#paper-collections).
@@ -64,8 +64,8 @@ merge/joint operations require a second node buffer or bounded staging.
 
 ## Evidence status
 
-The [initial native checkpoint](evidence/native-checkpoint.json) preserves 256
-passes before follow-ups. The [final library/doctest receipt](evidence/native-final.json)
+The initial native checkpoint preserves 256
+passes before follow-ups. The final library/doctest receipt
 preserves 260 passes / one existing optional ignore; the guest integration adds
 one pass, giving 261. Its complete private-root flow covers all thirteen types.
 Older checkpoint status fields describe the time recorded; final actual
@@ -105,7 +105,7 @@ belongs to its own recorded artifacts/populations; its costs do not transfer.
 
 ## Preservation boundary
 
-The [packet plan](evidence/plan.json) is FROZEN. One content-addressed archive
+The packet plan is FROZEN. One content-addressed archive
 preserves current owner/review notes, the original preparation checkpoint,
 independent oracle drivers, native commands, setup failures, pins/notices,
 canonical prepared artifacts/build receipts/source archive, exact host sources
@@ -120,6 +120,6 @@ reference revisions remain available without packaging whole repositories.
 
 Source contents and repeated immutable trace catalogs/rules deduplicate.
 Original gzip hashes and every reconstructed logical file are checked by the
-portable verifier. The [packet instructions](evidence/README.md) and
-[sidecar manifest](evidence/packet.json) identify extraction, scope, hashes
+portable verifier. The packet instructions and
+sidecar manifest identify extraction, scope, hashes
 and the recorded encoder requirement.

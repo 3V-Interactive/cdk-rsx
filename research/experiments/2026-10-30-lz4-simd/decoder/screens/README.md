@@ -6,7 +6,7 @@ and rejected in their current forms. The final, separately authorized D
 threshold experiment restores short-copy lowering but supplies no meaningful
 packed-input gain, so it is also rejected for this round.
 
-[`preparation.json`](preparation.json) records the isolated screen worktrees,
+`preparation.json` records the isolated screen worktrees,
 candidate heads, three shared benchmark commits, real SDK checkouts and allowed
 cache links. Each canonical artifact is featureless and uses the SDK's pinned
 Wasm64 SIMD128 typed-root runtime. The original candidate worktrees were left
@@ -48,7 +48,7 @@ also includes decoder effects. No loop, setup, page or control subtraction is
 used. Raw latency remains available, but candidate Node execution overlapped
 later builds, so these screens establish no isolated latency improvement.
 
-[`comparison.json`](comparison.json) and [`comparison.csv`](comparison.csv)
+`comparison.json` and `comparison.csv`
 preserve every row and the raw result/artifact paths. Checks confirm identical
 plans, input/output hashes, returned lengths, logical work, output validation,
 page charges and all staged/after/cleared footprints. Every measured update has
@@ -61,8 +61,8 @@ released after C's build and before C's Node run.
 The initial A host attempt stopped before creating an output directory or
 server because the inherited sparse patterns omitted the tracked host helper
 `crypto/bench/profile.mjs`. Its
-[failure receipt](a-import-failure.json) and
-[log](a-run-initial-import-failure.log.txt) are preserved. Adding that exact
+failure receipt and
+log are preserved. Adding that exact
 tracked file to each screen's sparse checkout fixed the imports without
 changing source bytes or the compiled algorithm.
 
@@ -70,18 +70,18 @@ The source reviewer independently audited A and suggested that variable exact
 short copies may lose the compiler's existing constant-size SIMD lowering.
 That is a hypothesis for D, not a per-function attribution claim from these
 unprofiled screens. See the
-[independent A comparison](../../review/decoder-a-micro-comparison.json).
+independent A comparison.
 
 D preserves the upstream fixed short copies, gates all explicit helpers at
 64 bytes and forces helper/wrapper inlining. Its exact frozen source is recorded
-in [`d-source.json`](d-source.json). It passes four native wrapper integration
+in `d-source.json`. It passes four native wrapper integration
 tests and the same actual 8,128-case/22-row gate. Its
-[paired comparison](d-comparison.json) and [CSV](d-comparison.csv) verify the same
+paired comparison and CSV verify the same
 source/input/output/page/footprint parity and zero cycle residual. Its owned
 server also exits zero and removes its temporary directory.
 
-The actual [WAT proof](d-wat-proof.json) and
-[selected fragments](d-wat-fragments.txt) confirm restored short fastcpy guards
+The actual WAT proof and
+selected fragments confirm restored short fastcpy guards
 at 4/8/17/33 bytes, the constant18-byte copy as a vector plus a 16-bit tail, and
 zero outlined Sink calls. A had six such calls. Long vector loops and a periodic
 swizzle remain in the decoder. These static observations explain the intended

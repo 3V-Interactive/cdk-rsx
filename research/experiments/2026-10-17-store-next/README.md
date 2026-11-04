@@ -2,7 +2,7 @@
 
 Complete against baseline `28a1d8d`, Store format 10. Start with the
 [implementation and results](../2026-10-17-collection-notes/2026-10-17-store-next.md),
-[qualification packet](../../archive/artifacts/2026-10-17-store-next/qualification.json)
+qualification packet
 and [full matched comparison](../../archive/benchmarks/reports/bench-2026-10-17-225442-comparison.md).
 The [earlier hypothesis review](../2026-10-17-collection-notes/2026-10-17-possible-bugs-verification.md)
 is the pre-change investigation, not proof of these fixes.
@@ -27,7 +27,7 @@ extra normal-call scan, rollback journal or compatibility implementation.
 | Upgrades | [Selected path and rejected builders](upgrade/report.md), [consuming proposal](upgrade/consuming-design.md) |
 | Lifetimes | [Callback/anchor probes](lifetimes/README.md), [build diagnostic](lifetimes/constructor-diagnostic.md) |
 | Metadata | [Cache experiment](metadata/cache-report.md), [source review](metadata/final-stream-review.md), [performance/interface review](metadata/combined-performance-review.md) |
-| IC | [Large migration, limits and boundaries](ic-migration/README.md), [final summary](ic-migration/final-summary.json) |
+| IC | [Large migration, limits and boundaries](ic-migration/README.md), final summary |
 
 Final native/static checks, thirty fresh correctness Wasms and the complete
 8,820-sample thirteen-family benchmark pass. All available ordinary-operation

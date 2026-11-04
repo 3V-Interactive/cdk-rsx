@@ -10,11 +10,11 @@ Wider branch fanouts remain analytical controls, not measurement candidates.
 
 Run `python3 -B shape-model.py > results.json` in this directory. The
 [model](shape-model.py) pins baseline source hashes and its own hash in
-[raw results](results.json). It projects the complete XXH64 seed-zero algorithm
+raw results. It projects the complete XXH64 seed-zero algorithm
 for an eight-byte little-endian `u64`, matching current `StableHash<u64>`.
 The saved `100123` vector matches the earlier independently checked upstream
 vector; the prior broader hash verification is recorded in the
-[reference receipt](../../2026-10-17-new-collections/integration/hash-reference/receipt.json).
+reference receipt.
 
 Populations are distinct keys `0..n`, for `n = 100, 10,000, 100,000`. The ordinary
 Hash catalog uses shuffled ordinals from this same set. This script's separately
@@ -66,7 +66,7 @@ costs require ordinary population, insertion, scan and clear controls.
 
 ### Why capacity 32 is now worth a measured comparison
 
-The [capacity-64 screen](../../../archive/artifacts/2026-10-17-round7/hash-inline64/comparison/instructions.csv)
+The capacity-64 screen
 shows large-table gains alongside real regressions: 100-entry retained HashMap
 single miss increases by 80,130 instructions (81.11%); stable 100k single hit
 increases 2.28%. These are one candidate trial against three baseline trials,

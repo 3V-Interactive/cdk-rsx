@@ -17,12 +17,12 @@ At 100k entries, cells show **control body/inner → candidate body/inner instru
 
 The largest relative loss is 100-entry retained RTree population: **2,810,027/2,724,397 → 2,908,282/2,821,814**, adding **98,255 body / 97,417 inner** (+3.4966%/+3.5757%). The largest absolute loss is stable 100k RTree population: **+129,965,839 body / +128,625,346 inner** (+1.4761%/+1.4637%). At 100k, RTree insert32 adds 12,308 in each interval; its single-insert control ties.
 
-The largest relative improvement is stable 100-entry Radix population: **2,966,851/2,880,792 → 2,941,099/2,854,785** (−0.8680% body/−0.9028% inner). Retained 100k Radix population saves only 79,516 body / 79,863 inner, about 0.0011%. These gains do not establish a general allocation speedup. [All 206 residuals](../../artifacts/2026-10-17-round8/admission/comparison/regressions.csv) remain available.
+The largest relative improvement is stable 100-entry Radix population: **2,966,851/2,880,792 → 2,941,099/2,854,785** (−0.8680% body/−0.9028% inner). Retained 100k Radix population saves only 79,516 body / 79,863 inner, about 0.0011%. These gains do not establish a general allocation speedup. All 206 residuals remain available.
 
-**All observed committed-memory metrics tie:** 177,696 operation and 1,584 population rows. Another 324 operation and six population cardinality rows remain unavailable for Bloom; they are not zero-filled. These snapshots do not measure transient peaks, allocation traffic or dirty pages. [128 native executions passed](../../artifacts/2026-10-17-round8/admission/native-execution.json); correctness evidence does not change the performance rejection.
+**All observed committed-memory metrics tie:** 177,696 operation and 1,584 population rows. Another 324 operation and six population cardinality rows remain unavailable for Bloom; they are not zero-filled. These snapshots do not measure transient peaks, allocation traffic or dirty pages. 128 native executions passed; correctness evidence does not change the performance rejection.
 
 Ordinary read cases execute inside updates, not queries. Body includes scope entry/finalization; inner excludes it. Both exclude Candid and host verification and are not whole billed-call costs. No instruction difference here is attributed to an instrumented IC page charge.
 
-[All instructions](../../artifacts/2026-10-17-round8/admission/comparison/instructions.csv) · [population memory](../../artifacts/2026-10-17-round8/admission/comparison/population-memory.csv) · [raw run](../results/2026-10-17-140751/merged/api.json.gz) · [completed guards](../../artifacts/2026-10-17-round8/admission/completed.json) · [candidate source](../../artifacts/2026-10-17-round8/admission/candidate.json) · [comparison provenance](../../artifacts/2026-10-17-round8/admission/comparison/summary.json).
+All instructions · population memory · raw run · completed guards · candidate source · comparison provenance.
 
 Comparison SHA-256: `80ef674fee3ee228a8affd05448b34abe441d833617876cca153b9312ee60956`. Store source SHA-256: `4f0d46067b68481b0b4f221e5e84f023005def2cb6b65a9875d32a8f2bcd4071`.

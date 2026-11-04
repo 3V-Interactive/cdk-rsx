@@ -56,15 +56,15 @@ and harness differences explicit.
 
 Relevant sources:
 
-- [Imported Map reference provenance](../../../bench/reference/mo-fast/import.json).
+- Imported Map reference provenance.
 - [Comparator compiler](../../motoko_experiments/comparator-sdk/src/codegen/compile.ml),
   [plugin SDK contract](../../motoko_experiments/comparator-sdk/src/codegen/plugin_codegen.ml).
 - [Current Map generator](../../motoko_experiments/plugins/plugins/mutable-map/compiler/generator.ml),
   [Queue generator](../../motoko_experiments/plugins/plugins/queue/compiler/generator.ml).
 - [Motoko value/object representation](../../motoko_experiments/comparator-sdk/rts/motoko-rts/src/types.rs),
   [heap allocator](../../motoko_experiments/comparator-sdk/rts/motoko-rts/src/gc/incremental/partitioned_heap.rs).
-- [Native diagnostic source/artifact hashes](../../archive/artifacts/2026-10-16-store-fast/provenance.json).
-- [Verified plugin/compiler archive hashes](../../archive/artifacts/2026-10-16-store-fast/external-source-provenance.json).
+- Native diagnostic source/artifact hashes.
+- Verified plugin/compiler archive hashes.
 
 ## What the Motoko plugin SDK provides
 
@@ -324,7 +324,7 @@ allocation affinity, each hit averages:
 read. The test checks every result and confirms zero requested bytes belonging
 to other maps. Thus useful value locality does not imply cheap metadata access.
 The 4-KiB/64-KiB range columns are region accounting, not observed IC page faults.
-Raw [locality table](../../archive/artifacts/2026-10-16-store-fast/locality/summary.csv).
+Raw locality table.
 
 ### Tiny values and temporary allocations
 
@@ -346,7 +346,7 @@ Allocation bytes are cumulative requested sizes, not live heap. Reallocation
 bytes sum the new requested sizes, not bytes actually copied. Optimizers may
 produce different native/Wasm events. Scope teardown is counted, whereas Store
 opening, fixture construction, value checks and formatting are excluded. No
-backing growth occurs in measured operations. Raw [trace CSV](../../archive/artifacts/2026-10-16-store-fast/store-trace.csv).
+backing growth occurs in measured operations. Raw trace CSV.
 
 These counts confirm shared overhead even for a Cell, where tree algorithm
 choice is irrelevant. They do not prove that allocating a particular byte costs

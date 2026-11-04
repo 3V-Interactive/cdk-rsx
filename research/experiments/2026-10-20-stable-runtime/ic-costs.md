@@ -15,9 +15,9 @@ probe, not a qualification of the new allocator, collections or Heavy16 runtime.
 | Evidence | Identity | Scope |
 | --- | --- | --- |
 | Measured server | PocketIC `16.1.0`, SHA-256 `1fc9e6f58f7b329a0deb0c1944306a74625293fa56decf9df653ba8ec41fa45c` | Actual Linux application-subnet measurements at `http://127.0.0.1:42653` |
-| Read-only IC checkout | `/srv/shared/ic`, HEAD `ee8086a9773725fd1058832a9400297cf0990112`, branch `pocketic-memory-access-tracing` | Source explanation; file hashes in [ic-source-pins.json](ic-source-pins.json) |
+| Read-only IC checkout | `/srv/shared/ic`, HEAD `ee8086a9773725fd1058832a9400297cf0990112`, branch `pocketic-memory-access-tracing` | Source explanation; file hashes in ic-source-pins.json |
 | Probe source | [probe.wat](../../../ver1/canisters/stable-meter-probe/probe.wat), [run.mjs](../../../ver1/canisters/stable-meter-probe/run.mjs) | Direct wasm64 ABI; no SDK wrapper, allocator or generated profile code |
-| Measurements | [probe-results.csv](probe-results.csv), [probe-receipt.json](probe-receipt.json) | All interval vectors, exact artifact/source hashes and configuration |
+| Measurements | probe-results.csv, probe-receipt.json | All interval vectors, exact artifact/source hashes and configuration |
 
 The executable's build revision was not recovered. Do not relabel this source
 checkout as a proven build receipt for that binary. Ten of the twelve pinned
@@ -288,7 +288,7 @@ while execution phase, batching and entry counts differ.
 
 The remainder includes untraced stable access/dirty fees as well as copies,
 codecs and other instructions. These heap-only traces cannot divide the
-regression among those causes. The [independent review](stable-heavy16-ic-review.json)
+regression among those causes. The independent review
 pins both artifacts, all 542 archived stable source inputs, all 16 raw trace
 hashes, exact work, signed deltas, source-policy comparisons and scope limits.
 The exact final artifact repeats the instruction/function totals, per-canister

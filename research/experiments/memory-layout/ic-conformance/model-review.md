@@ -6,7 +6,7 @@
 
 Reviewed snapshot `e25aacaf30ab986d62a5d0fc99718fd612b870e8`;
 `model.py` SHA-256 `f6a8cec5680c581f704dc0ac18e2f23a9f337bc881eeacf795fd2fbbb5b4a442`.
-[heap_probe.py](https://github.com/Neutrinomic/cdk-rsx/blob/a0a35cd610a4ae5f3bb6919aa16da17c8df96d07/research/memory-layout/ic-conformance/heap_probe.py) and [heap-results.json](heap-results.json) record
+[heap_probe.py](https://github.com/Neutrinomic/cdk-rsx/blob/a0a35cd610a4ae5f3bb6919aa16da17c8df96d07/research/memory-layout/ic-conformance/heap_probe.py) and heap-results.json record
 the exact model, probe, contract, calibration and recheck-document hashes.
 No Cargo, PocketIC, replica-source execution, production edit or commit occurred.
 
@@ -56,8 +56,8 @@ No immediate instruction-limit trap is simulated at a touch; ordinary Wasm/API
 costs and metering checkpoints remain outside this projection.
 
 The probe replays **44 existing calibration rows / 132 paired differences** from
-the saved [16.0](../../page-profiling/calibration/pic16-results.json),
-[16.1](../../page-profiling/calibration/pic161-results.json), boundary, high-address
+the saved 16.0,
+16.1, boundary, high-address
 and copy packets. Forty-two rows match all paired deltas. The other two are the
 documented identical-address copy case: the logical model predicts
 `[160000, 0, 160000]`, while the saved native deltas are `[80000, 0, 80000]`.

@@ -29,7 +29,7 @@ nonmultiples of four and capacity 500. Matched profiles reconcile instruction
 and page totals. Both paired methods pay the same page fees in the qualified
 artifact. An earlier context constant occupied a separate heap region; later
 linking moved it into an already-accessed region. That layout effect is recorded
-[separately](../../research/experiments/blake3-context-pages/2026-10-25-linked-artifact-audit.json)
+separately
 and must not be credited to the compression kernel.
 
 The shared rounds, permutation and transpose follow pinned

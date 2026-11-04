@@ -196,7 +196,7 @@ new main artifacts.
 Those fresh checks pass: 112 Ashroot tests, eight focused SDK tests, locked
 metadata/import checks and canonical artifact verification. A representative
 main-checkout Hylix image is 1,336,188 bytes; this is a relocation check, not a
-new performance measurement. See the [main receipt](main-relocation.json).
+new performance measurement. See the main receipt.
 
 ## Optimization and qualification
 
@@ -214,7 +214,7 @@ retains the measured instruction, logical-state and error guarantees on
 Nyxus, Hylix and Minima; host-wall limits remain explicit. Migrations remain
 one synchronous upgrade call under DTS.
 
-The [evidence packet](evidence/README.md) preserves source bundles/snapshots,
+The evidence packet preserves source bundles/snapshots,
 canonical artifacts, raw traces, failed trials, dependency/compiler receipts and
 independent verification. Original absolute paths remain historical receipt
 identities; extraction or source relocation does not turn them into fresh builds.

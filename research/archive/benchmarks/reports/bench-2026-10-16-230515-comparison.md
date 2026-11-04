@@ -136,10 +136,10 @@ Material rows below have either ≥5% and ≥10,000 additional body instructions
 
 ## Evidence
 
-[Full API report](bench-2026-10-16-230515.md); [API comparison CSV](../../artifacts/2026-10-16-compact-access-final/api-comparison.csv); [API provenance JSON](../../artifacts/2026-10-16-compact-access-final/api-comparison.json); [point comparison CSV](../../artifacts/2026-10-16-compact-access-final/points-comparison.csv); [point provenance JSON](../../artifacts/2026-10-16-compact-access-final/points-comparison.json). Source checksums, compiler inputs and artifact hashes remain with those frozen runs. This generator cross-checks every displayed/CSV median against the raw samples and requires the point and API Map artifact hashes to match.
+[Full API report](bench-2026-10-16-230515.md); API comparison CSV; API provenance JSON; point comparison CSV; point provenance JSON. Source checksums, compiler inputs and artifact hashes remain with those frozen runs. This generator cross-checks every displayed/CSV median against the raw samples and requires the point and API Map artifact hashes to match.
 
-Raw API runs: [baseline](../results/2026-10-16-205256-parallel/merged/api.json); [candidate](../results/2026-10-16-230515/merged/api.json). Point runs: [new-retained](../../artifacts/2026-10-16-compact-access-final/points-candidate/new-retained/results.json); [new-stable](../../artifacts/2026-10-16-compact-access-final/points-candidate/new-stable/results.json); [old-retained](../../artifacts/2026-10-16-compact-access/points-baseline-final/old-retained/results.json); [old-stable](../../artifacts/2026-10-16-compact-access/points-baseline-final/old-stable/results.json).
+Raw API runs: baseline; candidate. Point runs: new-retained; new-stable; old-retained; old-stable.
 
-Upstream raw runs: [direct](../../artifacts/2026-10-16-upstream-map-points/measurements/upstream-direct/results.json); [managed](../../artifacts/2026-10-16-upstream-map-points/measurements/upstream-managed/results.json). Their embedded provenance records the wasm32 builds and source hashes.
+Upstream raw runs: direct; managed. Their embedded provenance records the wasm32 builds and source hashes.
 
 Generator SHA-256: `22533b91bd468048c3762a3be549b2804e0ac8a1658b12cc6221ea4a93b0a9d6`. API CSV/JSON: `b17e6d5a2645331f0fa330c222d1c1c7a5c4823d61a818bb26fc4c7231918d35` / `8a29cb0b102ed717b2476249bd9a63bbd04ec61f016c1d9d00b489ef27f291be`. Point CSV/JSON: `286739f1efdba5fe1747c0c5b5b724f2e03faf1ddb6fd6435fcb499787003d8b` / `4cce399508fb05344254a726c86b4ea5f002716c6e6b3a11157f95ca32d25741`.

@@ -262,7 +262,7 @@ main runtime: throughput improves 9.80%/8.51%. The exact previous-main Chat
 control costs 1.783 trillion complete instructions; the candidate uses 1.690
 trillion, a 5.22% reduction for identical graph and transport work. Motoko uses
 1.436 trillion, so the adopted Rust increment still costs about 17.72% more.
-See the [matched current-main comparison](main59-chat-results-2026-10-18/comparison-receipt.json).
+See the matched current-main comparison.
 
 The third candidate's SDK subset passes the
 [populated-app screen](performance/sdk-phase3-app-screen/README.md): 2,568 calls,

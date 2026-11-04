@@ -112,14 +112,14 @@ passed. The generated Wasm SHA-256 is
 `adc3a703b700a1805dc40b2330103b83092988f76f9e407deaf72f988b37d7cb`.
 The PocketIC server SHA-256 is
 `69e324bdb68d32d878b7a9504b1379f08f8d1921272bacb065b0fabb3d0f3792`.
-The [source receipt](../2026-10-18-memory-scale/source-receipt.json)
+The source receipt
 records compiled Rust source hashes, locked dependencies and compiler details.
 
-Raw evidence: [100 MiB](../2026-10-18-memory-scale/results/100/result.json),
-[500 MiB](../2026-10-18-memory-scale/results/500/result.json),
-[2 GiB](../2026-10-18-memory-scale/results/2048/result.json), with
+Raw evidence: 100 MiB,
+500 MiB,
+2 GiB, with
 corresponding `population.json` files for setup and fill coverage. The compact
-[summary](../2026-10-18-memory-scale/summary.json) records memory sizes
+summary records memory sizes
 and aggregate counts. Recorded `host_elapsed_ms` includes host-side oracle and
 key-selection work; it is not presented as pure IC execution latency.
 

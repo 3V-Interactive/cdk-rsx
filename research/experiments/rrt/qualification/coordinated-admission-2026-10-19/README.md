@@ -1,7 +1,7 @@
 # Coordinated admission: compact evidence
 
 [Report](../../coordinated-admission-heavy16-2026-10-19.md) and
-[receipt](receipt.json) qualify standalone `1703534d` against reused Wire controls.
+receipt qualify standalone `1703534d` against reused Wire controls.
 They do not qualify composition with later Candid main.
 
 Four compressed candidate raw results retain the complete measured intervals and

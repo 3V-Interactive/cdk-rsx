@@ -42,7 +42,7 @@ below because all positive rows are Map or Set.
 All 97,584 available aggregate memory comparisons and 357,568 step-memory
 comparisons are equal, with 216 and 1,072 unavailable respectively. No memory
 increase is inferred away. The source/archive proof, filtered recount and 146
-input hashes are in [selected-old-scope-independent-audit.json](evidence/selected-old-scope-independent-audit.json).
+input hashes are in selected-old-scope-independent-audit.json.
 This is ordinary-operation preservation, not current-catalog completeness or
 Hash performance qualification.
 
@@ -91,7 +91,7 @@ drivers were reaped and temporary directories removed; receipt servers were
 stopped (11 gone, 67 briefly zombie). A later identity-aware `/proc` check found
 all 78 server PIDs gone. No live server leak was observed.
 
-[final-qualification-independent-audit.json](evidence/final-qualification-independent-audit.json)
+final-qualification-independent-audit.json
 records the independent recount and 354 exact input hashes. The auditer is
 [audit_final_qualification.py](audit_final_qualification.py); it reads data and
 artifact files only. It also confirms the recorded `53dd` native, memory, raw
@@ -114,7 +114,7 @@ These numbers are not a fractional “269 of 283 covered” statement.
 The authoritative raw gzip SHA256 is
 `34d727b11c86b7711577833028c1db1e5d8c15efa7205bd9ada0e59e0fc00fc9`.
 The independent result and 153 checked input hashes are in
-[expanded-canonical-independent-audit.json](evidence/expanded-canonical-independent-audit.json),
+expanded-canonical-independent-audit.json,
 reproduced by [audit_expanded_canonical.py](audit_expanded_canonical.py).
 Disposable frozen-reader source scans are redirected to this lane; main is
 read-only. No worker recovery journal remains in the completed expanded run.
@@ -138,7 +138,7 @@ reproduces all **3,072 rows** in the parent's selected summary from the disjoint
 raw cohorts: 2,418 inherited non-Hash cases and 654 fresh Hash cases. Units,
 method classifications, body/inner metrics, messages, min/max and trials match.
 Every performance-packet reference hash and all 26 selected artifact identities
-verify. Its result is [selected-performance-independent-audit.json](evidence/selected-performance-independent-audit.json).
+verify. Its result is selected-performance-independent-audit.json.
 The result is complete selected-source API coverage over 78 cohorts / 9,216
 samples, not a new matched thirteen-family baseline comparison.
 
@@ -158,7 +158,7 @@ same-app interface in `final-format10`: ten canonical and four standalone files.
 The standalone report's different 399-file source guard is verified to contain
 all 361 selected SDK inputs unchanged, with its additional fixture inputs. The
 exact fourteen hashes and all audit inputs are in
-[selected-phases-independent-audit.json](evidence/selected-phases-independent-audit.json).
+selected-phases-independent-audit.json.
 The final qualification packet's thirty actual correctness Wasms and all phase
 reference hashes also verify.
 These are selected-source correctness/interface checks, not performance samples.
@@ -188,7 +188,7 @@ snapshot restore. The report preserves the scope: those profiles cost 0.76%
 and 11.11% fewer complete cycles respectively, while internal cache/checkpoint
 state remains unobserved and individual original outliers remain unattributed.
 The original full-gate runner is preserved losslessly as
-[hash-full-runner.rs.gz](evidence/hash-full-runner.rs.gz), decoded SHA256
+hash-full-runner.rs.gz, decoded SHA256
 `2cc59b7f381c62e8603cbe7c4a777a83c8304668ed31b2b2424e69d1caac7e83`.
 
 ## Cleanup and reproduction

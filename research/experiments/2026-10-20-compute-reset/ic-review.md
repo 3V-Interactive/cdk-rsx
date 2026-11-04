@@ -414,7 +414,7 @@ Option and takes it only after all loans succeed. The actual held-history-loan
 regression verifies the failing path drops once after Nodes can be borrowed.
 Native pure-size and mapper reentry tests preserve original-node visibility and
 reject an outer reply after reentrant positive resolution. The fresh actual-IC
-callback [packet](../2026-10-20-minimal-upgrades/direct-completion/evidence/callback/receipt.json)
+callback packet
 (`a901c77e`, source `f0f745c8`) repeats all eleven gates and four
 awaited trap logs. Independently compared 677-input maps differ from the ordinary
 artifact only in the callback fixture's SharedSlice source-policy correction;

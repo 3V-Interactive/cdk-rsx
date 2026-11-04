@@ -44,7 +44,7 @@ change category totals; this does not isolate the price of a closure allocation
 or establish statistical significance. The slight cost increase outweighs the
 one-round decrease for this iteration's cost decision.
 
-The compact [result record](results/hrrt-cached-wake-heavy.json) pins raw paths,
+The compact result record pins raw paths,
 hashes, exact settings, artifacts, reviews and the external postprocessor. It
 separates raw compiler Wasm, packaged Wasm, gzip install bytes and logical memory.
 The ordinary run had already started using `/tmp/hrrt-cached-wake` when the root

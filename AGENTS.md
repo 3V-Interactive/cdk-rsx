@@ -12,7 +12,7 @@ Clone with `git clone --recurse-submodules`; initialize existing checkouts with
 `git submodule update --init --recursive`. The factory's gitlink owns the SDK
 source pin. Follow the [SDK update workflow](README.md#clone-and-update-the-sdk)
 when changing it, including `tools/sdk_links.py` and current SDK web links in the
-same factory change. Keep historical source pins and frozen evidence intact.
+same factory change. Keep historical source identities in written reports.
 
 This is an unreleased prototype. Replace superseded code, APIs and tests;
 do not preserve abandoned formats, compatibility readers or legacy adapters.
@@ -46,15 +46,18 @@ Keep an IC source reviewer involved for runtime/performance changes; distinguish
 source research from the measured PocketIC binary. Do not deploy or upgrade
 external applications without authorization.
 
-Keep current documentation under `docs/`; dated evidence belongs under
-`research/experiments/` or `research/benchmarks/`. Shared research, including SDK
-evidence and archives, belongs here. Preserve frozen narratives, source snapshots
-and artifact receipts byte-for-byte; update their current navigation separately.
+Keep current documentation under `docs/`; dated Markdown findings belong under
+`research/experiments/` or `research/benchmarks/`. Keep authored notes, summaries
+and reproducible benchmark/test source. Do not commit generated evidence:
+raw results, traces, receipts, binaries, copied source snapshots or archives.
+Use ignored `tmp/` or `playground/` paths for run output and remove it when the
+experiment is finished. Genuine test vectors and reusable fixtures belong with
+their tests or benchmarks, not in research output directories.
 Benchmark fixtures, controls and report tools belong in `bench/`. Standalone
 canister and authoring fixtures, generic PocketIC helpers and test-only scripts
 belong in `tests/`. Keep inline and crate-local tests inside `cdk-rsx/`; product
 build and client-generation tools stay with the SDK.
 Run `python3 tools/check-docs.py` and `python3 tools/research-index.py --check`
-after documentation moves. Preserve failures and unique notes before removing experiment
-worktrees. Never delete another process's server, viewer, live state or leases.
+after documentation moves. Summarize failures and findings in concise notes before
+removing experiment worktrees. Never delete another process's server, viewer, live state or leases.
 Use at most five active subagents across the team, including nested agents.

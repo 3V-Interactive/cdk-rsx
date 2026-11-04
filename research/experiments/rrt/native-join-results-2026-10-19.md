@@ -121,7 +121,7 @@ build evidence are already archived in research commit `4e10ca77` at
 report does not select that discarded runtime change.
 
 Commands, raw measurements, source/artifact hashes and summaries are indexed in
-[`evidence/join-results/receipt.json`](experiments/native-head-engine/evidence/join-results/receipt.json).
+`evidence/join-results/receipt.json`.
 The native decision is to proceed to a matched IC experiment, with the small-join
 space tradeoff explicit. The canonical candidate is separately rebased onto
 qualified cache306 main `ab4c53ac`; its native result must not be described as

@@ -2,7 +2,7 @@
 
 This archive preserves write-ups, source changes and recovery inputs from obsolete experiment worktrees. Recovered historical source describes attempted designs; consult the current [kernel design](https://github.com/Neutrinomic/cdk-rsx/blob/757bf506bb84c6487d6b367d56bb7f7bed96aea3/docs/kernel.md) for the supported architecture.
 
-Start with [index.json](index.json). Each `worktrees` entry identifies the original path, branch, HEAD, merge base with main and retained recovery refs. Search those fields or the original source path to find an experiment. SHA-256 values identify copied files and patches.
+Start with index.json. Each `worktrees` entry identifies the original path, branch, HEAD, merge base with main and retained recovery refs. Search those fields or the original source path to find an experiment. SHA-256 values identify copied files and patches.
 
 - `<tree-id>/notes/` contains unique committed Markdown. `committed_markdown_notes` records its original path and HEAD. Identical content is stored once, so an entry can point into another tree's notes or existing copied files.
 - `patches/*.head.patch` preserves tracked working-tree changes against the saved HEAD. When staged changes existed, separate staged and unstaged patches preserve that distinction. `committed_source_patch` links compact branch changes to their recorded base and HEAD.

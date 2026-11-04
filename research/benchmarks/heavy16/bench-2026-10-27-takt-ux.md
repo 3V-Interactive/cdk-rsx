@@ -78,7 +78,7 @@ smokes validate a complete app, remap a deliberately missing Operations name
 to its JSON field, and pass after restoration. Repeated scaffolding preserves
 all existing files and leaves the memory contract explicitly handwritten.
 
-[Compact evidence](evidence/2026-10-27-takt-ux/capture-index.json) preserves
+Compact evidence preserves
 exact manifests, results, audits, source archives, native checks and failure
 logs with their original paths and hashes. Complete raw trace shards remain in
 `/dev/shm/newstack-takt-ux-20261027/results/`; these compact copies are not a

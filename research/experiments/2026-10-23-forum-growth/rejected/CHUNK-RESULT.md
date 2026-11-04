@@ -4,18 +4,18 @@ Reject the chunked report log. The combined candidate passed exact behavior
 checks but increased ordinary report admission costs enough to stop its Large
 run. This is a losing experiment, not selected application code.
 
-The [baseline](../manifests/00-artifacts-baseline-final.json.gz)
+The baseline
 is commit `98c2773811655e721bf55aac9c672b1a5f17670e`, Wasm SHA-256
 `75a8a13018017553e3ecabaf837928e97013aa0eaec804c46514e0bd5886c8ab`.
-The [rejected candidate](../manifests/01-artifacts-candidate-01.json.gz)
+The rejected candidate
 is commit `66bb7dbe4641cca56e8a674c7134b2b63fcea687`, Wasm SHA-256
 `ad0aac94f49083c8233eaeec1ceb35b5e538c85a114141a02cccd1c8e1d293a6`.
 It combines packed 64-byte reports in lazy 1,024-row native Vec chunks with the
 SDK joint-query/caller changes. Both builds preserve the same public Wire
 contract; the comparisons verify matching host inputs and exact oracle results.
 
-The [Small comparison](../INDEX.json) has
-58 workload rows. The [supplemental comparison](../INDEX.json)
+The Small comparison has
+58 workload rows. The supplemental comparison
 captures every one of 2,304 genuine report admissions, including the first
 admission and both chunk transitions. Across all admissions, mean complete
 instructions rise **19.22%**; the 2,296 ordinary admissions rise **19.18%**.
@@ -35,7 +35,7 @@ difference, including APIs, stable access, copies, codecs, Store/allocation work
 and Wasm execution; it is not isolated CPU or business-body cost. Single-boundary
 rows are individual physical calls, not distributions.
 
-The [ID-512 traces and digests](../receipts/chunk-rejection.json.gz) explain the
+The ID-512 traces and digests explain the
 ordinary-call loss: complete instructions increase from 1,064,311 to 1,303,319,
 while the non-page remainder falls from 184,311 to 183,319. The candidate adds
 access to heap region 38 and newly dirties regions 38 and 74: three additional

@@ -114,7 +114,7 @@ cleanup is charged, so selection must use unprofiled complete heavy16 plus norma
 tail. Direct shared decoding is a separate possible experiment; its borrowed-byte
 visitors and decode allocation limits require source review first.
 
-[Compact comparison and exact artifact/raw/source receipt pins](qualification/hrrt-entry-profile-heavy16-2026-10-19/comparison.json)
+Compact comparison and exact artifact/raw/source receipt pins
 retain the complete scope/count arithmetic. Raw files remain in
 `rrt/tmp/perf-round8/hrrt-entry-profile-tail-full-{ordinary,observer}-16`; this
 report does not duplicate a large evidence packet. Independent complete-run

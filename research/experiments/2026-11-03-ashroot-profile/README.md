@@ -2,7 +2,7 @@
 
 The round is complete: [qualification and per-case results](qualification.md),
 [profiled trials and rejected approaches](profiled-trials.md), and the
-[verified evidence packet](evidence/README.md). Prepared benchmark Wasm shrinks
+verified evidence packet. Prepared benchmark Wasm shrinks
 6.8–14.0%; instruction wins and small regressions remain explicit per API.
 The original plan follows.
 

@@ -46,8 +46,8 @@ python3 ver1/tools/build-app.py --manifest-path rrt/examples/rechain-basic/Cargo
 RRT_PIC_SERVER_URL=http://127.0.0.1:42653 node rrt/research/qualification/native-promotion-2026-10-20/examples/smoke.mjs --source-root="$PWD" --output="$PWD/rrt/tmp/perf-round12/promotion" --pocket-ic="$POCKET_IC_BIN"
 ```
 
-[receipt.json](receipt.json) frames the artifact and file hashes;
-[result.json](result.json) records the final actual-IC result;
-[smoke.mjs](smoke.mjs) is its exact runner. Compressed manifests, build receipts,
+receipt.json frames the artifact and file hashes;
+result.json records the final actual-IC result;
+smoke.mjs is its exact runner. Compressed manifests, build receipts,
 logs and the shared source archive are adjacent. Wasm binaries remain in the
 ignored output directories identified by the receipt.

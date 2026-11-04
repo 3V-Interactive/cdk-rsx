@@ -10,7 +10,7 @@ Read-only review of frozen source
 including the exact simplification from rejected `d135ec5`. All eight changed
 SDK/test files match their pinned Git bytes. No SDK edits or builds were made
 by this reviewer. Exact source and receipt hashes are in
-[hash-final-source-review.json](evidence/hash-final-source-review.json).
+hash-final-source-review.json.
 
 No blocking source correctness issue was found. This is source/native-receipt
 review, not IC performance acceptance. The predecessor's public grouping/static
@@ -109,7 +109,7 @@ Independently reviewed
 The 123-runtime-file component inventory is
 `f2a72f91b543cb575bd2a104a82a6f9836195377e1c0c300e682aed82d46cfad`;
 it is not the combined main SDK inventory. Source and receipt hashes are in
-[hash-ordinary-target-source-review.json](evidence/hash-ordinary-target-source-review.json).
+hash-ordinary-target-source-review.json.
 No source correctness blocker was found; its own actual IC gate is separate.
 
 The private grouped writer, its buffers, publication helper and saved-hash hint
@@ -139,7 +139,7 @@ the existing ordinary insertion path owns each target entry's references.
 
 The selected `1c4f90a` report and all 480 compressed raw rows were independently
 recounted by [audit_hash_final.py](audit_hash_final.py). Its result and 229 input
-hashes are in [hash-final-independent-audit.json](evidence/hash-final-independent-audit.json).
+hashes are in hash-final-independent-audit.json.
 The six actual final/control Wasms match their receipts. All 123 frozen runtime
 files match the selected Git bytes; baseline bytes, common fixture sources,
 generated DID, native/Wasm root builds and 177 lossless archive records verify.

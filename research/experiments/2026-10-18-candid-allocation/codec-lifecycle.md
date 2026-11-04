@@ -1,6 +1,6 @@
 # Compact codec allocation lifecycle qualification
 
-The 32 KiB candidate passed actual wasm64 PocketIC 16 lifecycle checks. The candidate SDK source tested is `1342f5ef`; the fixture and typed client are frozen at `08f16d16`. No SDK source changed during this qualification. [Result](codec-lifecycle-final/result.json), [source and artifact proof](codec-lifecycle-final/qualification.json).
+The 32 KiB candidate passed actual wasm64 PocketIC 16 lifecycle checks. The candidate SDK source tested is `1342f5ef`; the fixture and typed client are frozen at `08f16d16`. No SDK source changed during this qualification. Result, source and artifact proof.
 
 The fixture uses the ordinary generated Candid decoder, two separately installed canisters on different application subnets, and the normal executor and root lifecycle hooks. Its test endpoints remain in `async-probe`, outside application roots. A peer gate is closed before the request and explicitly released after every competing operation. The peer resumes through real IC callbacks. The runner asserts that the original ingress remains pending after each competing call; there is no elapsed-time assumption.
 
@@ -20,7 +20,7 @@ The compact range is `[2 MiB, 2 MiB + 32 KiB)`. The held input began at address 
 
 Both Wasms are 1,181,225 bytes; generated interface metadata matches each artifact. The recorded before-build, after-build and after-run inventories contain 385 identical source inputs. Separate input guards cover the executed runner binary, its source, the PocketIC binary, and the artifacts. The actual installed hashes match the receipt. These checks establish ownership and rollback behavior, not a memory-fault count or a performance measurement.
 
-The first attempt used a finite 64-callback delay. Its pending-ingress assertion correctly failed when that delay ended too early; [the rejected attempt is preserved](codec-lifecycle-attempt1/failure.json). The successful run replaces that timing assumption with the explicit release gate; it does not weaken the pending assertion.
+The first attempt used a finite 64-callback delay. Its pending-ingress assertion correctly failed when that delay ended too early; the rejected attempt is preserved. The successful run replaces that timing assumption with the explicit release gate; it does not weaken the pending assertion.
 
 Reproduce with the pinned environment: build `async-probe-v1` and `async-probe-v2 --features revision-two` using `ver1/tools/build-app.py`, create the normal source/artifact manifests, then run the existing `ver1/tests/apps` typed PocketIC client with `--codec-only`. The full default application client includes this qualification as well as the existing application and executor suites. Use a short `TMPDIR` under the repository for PocketIC sockets.
 

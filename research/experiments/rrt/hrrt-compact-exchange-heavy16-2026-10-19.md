@@ -54,6 +54,6 @@ It checks Git/current/build identity, original-body observer proof, complete
 Counter0, callback closure, full work and certification. All Cargo/PIC processes
 were reaped and targets released.
 
-[Compact exact pins and entry deltas](qualification/hrrt-compact-exchange-heavy16-2026-10-19/comparison.json)
+Compact exact pins and entry deltas
 point to preserved artifacts under `rrt/tmp/hrrt/fourcans-compact-exchange*` and
 raws under `rrt/tmp/perf-round8/hrrt-compact-exchange-tail-full-*-16`.

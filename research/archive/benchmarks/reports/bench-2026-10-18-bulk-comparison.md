@@ -19,7 +19,7 @@ These are complete benchmark body intervals, including their scope overhead.
 The writer also accelerates retained placement. It preserves ordinary payload
 growth, promotion and split allocation history; arbitrary-input insertion and
 bounded merge-into helpers retain their ordinary path. The
-[matched tables](../../../experiments/2026-10-17-bulk-migration/map/evidence/canonical-003642/comparison/instructions.csv)
+matched tables
 contain every size and placement.
 
 ## Conversion and shared allocator
@@ -71,13 +71,13 @@ sample. All original charges remain. Small scalar Map installs retain about
 
 ## Qualification and coverage
 
-The [qualification packet](../../artifacts/2026-10-18-bulk-migration/qualification.json)
+The qualification packet
 passes 1,388 Rust test executions, static/build checks and thirty fresh actual
 PocketIC correctness Wasms, including upgrades, rollback and addresses above
 4 GiB. The actual 128 MiB upgrade also passes a fresh production-default stable
 control and full-data rollback checks.
 
-The [selected API summary](../../artifacts/2026-10-18-bulk-migration/selected-api-summary.csv)
+The selected API summary
 covers **3,072 cases / 9,216 samples / 78 cohorts**, both placements,
 100/10,000/100,000 entries and three trials. This is a disjoint selection:
 
@@ -87,7 +87,7 @@ covers **3,072 cases / 9,216 samples / 78 cohorts**, both placements,
 - HashMap and HashSet use 654 cases / 1,962 samples from the
   [fresh selected Hash run](bench-2026-10-18-011218.md).
 
-The [performance packet](../../artifacts/2026-10-18-bulk-migration/performance.json)
+The performance packet
 pins both publications and the artifact proof. It does not present the selection
 as a new single-run canonical publication or inherit changed Hash measurements.
 The old-catalog `003642` run correctly failed publication for missing the newly

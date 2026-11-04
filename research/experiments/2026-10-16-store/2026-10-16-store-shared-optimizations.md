@@ -75,7 +75,7 @@ Two concrete causes warranted correction:
   the bins reduced that case to 274. Interior free space still uses bounded bins;
   this does not restore the old linear allocator. Mixed-lifetime and realloc
   cases are recorded separately in the
-  [probe evidence](../../archive/artifacts/2026-10-16-store-implementation/allocator-probe/README.md).
+  probe evidence.
 
 The shared inline byte container additionally eliminates most per-key heap
 allocations in Map mutation. It increases transient entry width, so the resulting
@@ -102,8 +102,8 @@ before; phase one requested 4,560 but performed 65 allocations. Allocation bytes
 are cumulative requested sizes, not peak live heap or copied bytes. Reallocations
 are counted separately in the CSV.
 
-[Before trace](../../archive/artifacts/2026-10-16-store-implementation/store-trace-before.csv),
-[final trace](../../archive/artifacts/2026-10-16-store-implementation/store-trace-final.csv),
+Before trace,
+final trace,
 [source fixture](../../../ver1/crates/cdk-rsx-bench/src/bin/store_trace.rs).
 
 ## IC measurements and qualification
@@ -152,8 +152,8 @@ The final source passed `ver1/tools/check.sh` (688 successful native test
 executions across overlapping configurations, 61 rejected build fixtures and
 three rejected wasm64 fixtures), `ver1/tools/run-examples.sh` and
 `ver1/tools/wasm-retain/smoke.sh`. Current proof flags and artifact hashes are in
-the archived [application report](../../archive/artifacts/2026-10-16-store-implementation/final-apps.json)
-and [low-level IC report](../../archive/artifacts/2026-10-16-store-implementation/final-ic.json).
+the archived application report
+and low-level IC report.
 
 Targeted reviews and tests cover forged interior headers, all metadata fields,
 wrong/retired handles, duplicate reference pins, disposal during Ring overwrite,
@@ -179,7 +179,7 @@ allocation groups, requests fell from 2,432 to 512 while the union of requested
 charges. Metadata includes allocation headers sharing payload regions, so the
 categories cannot be summed as independent costs. See the mo:fast reference for
 the IC-region investigation. A new isolated
-[region probe](../../archive/artifacts/2026-10-16-store-implementation/region-probe/README.md)
+region probe
 ran 378 verified calls on the exact benchmark PocketIC 16 binary. In that probe,
 a retained region's first read adds 80,000 instructions over repeat reads; its
 first write adds 160,000 over repeat writes. An initial eight-byte stable read

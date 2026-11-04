@@ -11,7 +11,7 @@ This implements the nodes-only experiment from the
 [source audit](takt-node-pool-aggregation-2026-10-19.md), not its larger options.
 All measurements below are native; they are not IC instructions or simulated
 throughput predictions. The
-[receipt and raw evidence](experiments/native-head-engine/evidence/global-nodes/receipt.json)
+receipt and raw evidence
 pin exact sources, commands, nine frozen binary hashes and the paired rows.
 
 ## Source and unchanged behavior

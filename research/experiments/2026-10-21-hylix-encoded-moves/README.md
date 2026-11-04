@@ -10,7 +10,7 @@ is not claimed. Actual MAIN Nyxus **`8292eb70c3f475f5…`** remains exactly
 105,264,785,076 instructions /49 rounds, including all 14 audit/67 workload
 vectors and all 25,091 replicated rows except sequence numbers; life5 passes.
 Fresh MAIN native/doc checks pass **194 SDK +139 RRts** with no failures,
-ignored or filtered tests. The [selected receipt](selected-main.json) pins
+ignored or filtered tests. The selected receipt pins
 the actual artifacts and evidence.
 
 | Complete Heavy16 metric | Control | Encoded moves |

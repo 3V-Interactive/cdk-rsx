@@ -1,9 +1,9 @@
 # Round 5 measured optimization queue
 
 Control is commit `a86104512464a5c1f25e7bf1491f4347144469ce` and the accepted
-`041451` full suite. The [baseline pin](../../archive/artifacts/2026-10-17-round5/baseline.json)
+`041451` full suite. The baseline pin
 references existing compressed evidence and exact tool/source/artifact identities;
-the [cost analysis](../../archive/artifacts/2026-10-17-round5/bottleneck-analysis.md)
+the cost analysis
 separates measured body/inner work from source-supported hypotheses.
 
 Each candidate runs alone after source review, focused native tests, and exact

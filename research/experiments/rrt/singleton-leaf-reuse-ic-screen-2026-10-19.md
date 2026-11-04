@@ -74,7 +74,7 @@ Their measured replica-execution host intervals were about 12 seconds; simulated
 drain time was 12,000 ms. Build, process wall, host execution and simulated time
 are distinct measurements. No build-speed ratio is claimed against phase four.
 
-The [receipt and comparison](qualification/singleton-leaf-reuse-short-ic-2026-10-19/receipt.json)
+The receipt and comparison
 preserve raw compressed control/candidate results, exact-count/tail audits,
 provisional source/interface review, marker/build receipts, verbose compiler log,
 observer structural evidence and packaging helper. The prepared artifacts and

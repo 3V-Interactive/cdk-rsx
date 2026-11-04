@@ -26,7 +26,7 @@ workflow is not one execution. Receive, delayed processing and ACK are separate
 consumers, and a turn can advance many workflows. These facts defeat the easy
 equation of workflow identity with locality.
 
-The recorded [large reducer result](../results/large.csv) is especially useful:
+The recorded large reducer result is especially useful:
 shared packed costs 501.04 million modeled surcharge versus dense's 201.60
 million. Yet the review records identical payload-access region counts, 945.
 The shared packed allocator performs 14,816 backing-fit probes, and metadata
@@ -34,7 +34,7 @@ touches cover its complete accessed union. This rejects searching through
 payload-region headers, including full backings. It does not establish the
 ranking after replacing that search and paying for its replacement.
 
-The [core matrix](../results/core.csv) also resists a universal placement story.
+The core matrix also resists a universal placement story.
 Shared packing helps small workflow/transport traces; dense wins on indexed
 reducers; cohort packing does not beat shared packing in the first two cases.
 Wrong hints hurt. Fixed scheduling and matched trace/state digests are strengths,
@@ -224,8 +224,8 @@ each comparison. Values below are modeled heap surcharge in millions:
 | Uniform reducer | 47.36 | 74.96 | 50.40 |
 | Large reducer | 82.56 | 326.64 | 85.92 |
 
-The [compact packet](../results/compact.json) and
-[large packet](../results/compact-large.json) preserve exact payload-placement
+The compact packet and
+large packet preserve exact payload-placement
 digests between the packed policies, as well as trace, work and final-state
 equivalence. Thus the large reduction isolates paid metadata placement rather
 than better payload affinity: fit probes remain 14,816, while total large-case

@@ -3,8 +3,8 @@
 Baseline: `d8635bf` / accepted benchmark `005041`.
 
 Status: **accepted in the qualified 014045 combination** after the
-[reviewed standalone screen](../../archive/artifacts/2026-10-17-round2/scalar-inline/report.md).
-The [combined qualification](../../archive/artifacts/2026-10-17-round2/qualification/qualification.md)
+reviewed standalone screen.
+The combined qualification
 and [final comparison](../../archive/benchmarks/reports/bench-2026-10-17-014045-comparison.md) retain
 this small shared change; standalone observations remain separate below.
 
@@ -40,7 +40,7 @@ definition and all 25 static calls. `decode_block` now uses direct loads at know
 header offsets and shares the repeated offset-16 load; dynamic `id_at` still
 contains slice-failure checks. Bulk-copy site counts are unchanged. Archived
 candidate artifacts and exact extracts are referenced in `candidate-*-codegen.json`.
-The [standalone report](../../archive/artifacts/2026-10-17-round2/scalar-inline/report.md)
+The standalone report
 records the measured gain. At 100k, Map hit/miss/single-insert medians save 304
 instructions in each backing; full RTree paged traversals save 5,657,828 across
 all tested budgets and both backings (about 0.54–1.22% of body cost). These are

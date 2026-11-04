@@ -11,7 +11,7 @@ rebuild and repeat all five controls, three sizes and three trials.
 The [dated tables](../../archive/benchmarks/reports/bench-2026-10-18-130710-four-way.md) include all sizes,
 operation bodies, complete-call debits, memory and upgrades.
 
-[Complete compressed results](final-2026-10-18-130710/results.json.gz) contain
+Complete compressed results contain
 15 ordinary cohorts, 545 committed population updates, 765 isolated points,
 5,760 consecutive calls, 1,440 fixed-stack calls and 45 actual upgrades. All three
 isolated trials have identical body/hot instruction counts and cycle debits.
@@ -19,15 +19,15 @@ Three durable controls preserve every record and the latest custom sentinel;
 two plain heap controls reset. Every upgrade starts with the same N+2 entries.
 No new trap/failed-upgrade qualification is claimed for this upstream fixture.
 
-The [audit receipt](final-2026-10-18-130710/audit.json) recomputes outcomes and
-balance accounting. [Artifact identities](final-2026-10-18-130710/artifacts.json),
-[build lineage](final-2026-10-18-130710/build-lineage.json), and the three source
+The audit receipt recomputes outcomes and
+balance accounting. Artifact identities,
+build lineage, and the three source
 inventories identify exactly what ran. All 300 inputs match before build, after
 build and after execution. Wasm binaries and caches remain untracked; compressed
 JSON preserves the full observations without duplicate per-cohort files.
 
 After measurement, the parent added the report generator and its final invocation
-to `run.sh`. The [reporting-only receipt](final-2026-10-18-130710/post-run-reporting.json)
+to `run.sh`. The reporting-only receipt
 records that delta; SDK, fixture and runner inputs remain unchanged. The strict
 historical `audit.py` compares source against its current checkout, so rerun it
 from frozen benchmark commit `f70aa64`, rather than treating a later reporting

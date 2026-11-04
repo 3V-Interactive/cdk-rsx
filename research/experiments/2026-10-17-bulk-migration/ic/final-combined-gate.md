@@ -9,32 +9,32 @@ nor the rejected grouped Hash target writer is selected.
 
 The original measurements below used inventory
 `53ddf74fc172661a194002faec58abf423ea2a161273e4f61aaec06cbfa09e4f`.
-A fresh [selected build](selected-build.json) compiles all four Map V2/late-failure
-artifacts against the selected SDK. [Actual byte comparisons](evidence/selected-map-artifact-lineage.json)
+A fresh selected build compiles all four Map V2/late-failure
+artifacts against the selected SDK. Actual byte comparisons
 prove all four are identical to the measured artifacts, with unchanged Candid,
 fixture source and exact baseline V1 lineage. Thus their measurements apply to
 the selected Map artifacts without inventing a rerun. The Hash migration gate is
 qualified separately by its own changed artifacts and receipts.
 
-The original exact [build manifest](combined-final-build.json)
-and [artifact/source audit](evidence/combined-final-artifact-audit.json) pin the
+The original exact build manifest
+and artifact/source audit pin the
 actual checkout, all fixture/SDK bytes, fresh native and Wasm compilations,
 Candid/export inventory and all four V2/late-failure Wasm hashes. The SDK source
 inventory matches its recorded freeze before and after building. The selected
 SDK receives an independent before/after and current-byte guard in its new build.
-[V1 lineage](evidence/combined-final-v1-lineage.json) reuses the identical
+V1 lineage reuses the identical
 fresh baseline artifacts, with unchanged fixture source and fourteen endpoints.
 
 ## Scalar and uniform payload controls
 
-[Scalar comparison](comparison-combined-final.json) covers six cohorts at
+Scalar comparison covers six cohorts at
 100/10,000/100,000 entries in both placements. Of 42 later operations, 38 are
 exactly equal and four maximum-key inserts cost +1 instruction (at most
 0.000108%). All 156 before/after memory comparisons match. Startup prefixes
 fall 1.81–55.24%. The same negligible residual was explicitly accepted in the
 isolated gate; this is not zero regression.
 
-[Payload comparison](comparison-combined-final-repeat3.json) covers
+Payload comparison covers
 100/4,096/49,152 changed entries in both placements and three exact
 snapshot-restored repeats. Of sixty operation rows, 42 decrease and eighteen
 are equal; none increase. All 2,262 memory comparisons match. Startup prefixes
@@ -52,13 +52,13 @@ not relabeled as these combined measurements.
 
 ## Actual 128 MiB upgrade and rollback
 
-[Raw large receipt](combined-final-large-results.json) and
-[baseline comparison](comparison-combined-final-large.json) use 49,152 changed
+Raw large receipt and
+baseline comparison use 49,152 changed
 2,048-byte payloads plus 16,384 unchanged adopted payloads: 100,663,296 changed
 bytes + 33,554,432 adopted bytes = 134,217,728 logical bytes. A separate
 100-entry scalar Map also converts. Every payload byte is validated; changed
 payload byte sums must change, while adopted identities and bytes survive.
-The [resource preflight](evidence/combined-final-resource-preflight.json) precedes
+The resource preflight precedes
 this bounded cohort.
 
 | Placement | Baseline startup prefix | Final prefix | Change | Allocated bytes before → after | Post-upgrade payload backing extent |
@@ -84,7 +84,7 @@ submitted queued observer. The startup prefix excludes that observer.
 
 ## Fresh production-default control
 
-The [fresh stable control](combined-final-default-control-results.json) succeeds
+The fresh stable control succeeds
 with PocketIC's default application-subnet configuration, without disabled rate
 limiting, snapshots, restored state or a previous upgrade attempt. The same
 128 MiB population is installed through bounded seed updates before upgrading.

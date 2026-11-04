@@ -25,7 +25,7 @@ The rotating 128/1024 sets deliberately cause all 64 direct-cache slots to colli
 
 The historical matched producer, counter instrumentation, three alternative
 patches and prior safe-trait alias reproduction are frozen in
-[`preliminary-probe-source.tar.gz`](../../qualification/write-descriptor-cache-2026-10-19/preliminary-probe-source.tar.gz).
+`preliminary-probe-source.tar.gz`.
 Extract that archive at this same path in an isolated e44b8efd checkout to replay
 its recorded builds. It includes the old safe Memory fixture solely as evidence
 of the authority gap; it is not a valid implementation of today's unsafe trait.
@@ -45,4 +45,4 @@ python3 rrt/research/experiments/write-descriptor-cache/analyze.py
 ```
 
 See [report](../../write-descriptor-cache-2026-10-19.md) and
-[receipt](../../qualification/write-descriptor-cache-2026-10-19/receipt.json).
+receipt.

@@ -193,7 +193,7 @@ whole-body gate decides whether the next change is useful.
 ## Selected final IC evidence
 
 The selected archive is
-[`bench/retained-native/results/2026-10-18-093804/`](../../archive/benchmarks/retained-results/2026-10-18-093804).
+`bench/retained-native/results/2026-10-18-093804/`.
 The tracked [benchmark summary](../2026-10-18-retained-map-access/benchmark-2026-10-18.md)
 provides the complete operation/memory comparison and reproduction commands.
 Independent checks verified:
@@ -428,9 +428,9 @@ README clarify this per-case distinction. Frozen raw receipts are preserved.
 ## Consecutive client-call follow-up
 
 The selected follow-up is
-[`2026-10-18-101324/report.md`](../../archive/benchmarks/retained-results/2026-10-18-101324/report.md),
+`2026-10-18-101324/report.md`,
 with exact per-call evidence in
-[`results.json`](../../archive/benchmarks/retained-results/2026-10-18-101324/results.json).
+`results.json`.
 It reuses all four 093804 Wasms byte-for-byte: the lineage guard verifies every
 compiled SDK/canister input, permitting only native-runner and orchestration
 changes. The 289-input before/build/run manifests match each other and current
@@ -478,7 +478,7 @@ establish that allocator fragmentation, a particular page-fault count or Candid
 alone causes it. Preserve the body and cycle results as distinct evidence.
 
 The final exact-32 packet,
-[`2026-10-18-101731`](../../archive/benchmarks/retained-results/2026-10-18-101731/report.md),
+`2026-10-18-101731`,
 passes three controls at 100,000 entries with three identical trials each. Its
 289-input guards match current inputs, all four artifacts still match 093804,
 and the actual IC lifecycle gate passes again. The ordinary-loop case sends

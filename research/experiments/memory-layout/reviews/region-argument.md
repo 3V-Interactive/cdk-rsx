@@ -43,8 +43,8 @@ have 945 payload-access region events, while shared packed has 4,736 total
 access events and 14,816 backing-fit probes. Reading each backing's local
 64-byte header makes an allocator scan a scan of charged 64 KiB regions.
 The metadata and payload counts overlap; they cannot be added as independent
-charges. See [large.json](../results/large.json) and
-[workload-sensitivity.json](../results/workload-sensitivity.json).
+charges. See large.json and
+workload-sensitivity.json.
 
 The memory penalty survives even if search is fixed. Current 4 KiB packing
 reserves fifteen units per backing: the 64-byte backing header and 4,032-byte
@@ -179,7 +179,7 @@ cohort partitioning and a static hybrid remain unmeasured proposals.
 All comparisons need identical logical trace, work and final-state digests;
 phase totals and maxima matter alongside aggregate totals. The original reducer
 packet has 384 cleanup executions and only twelve reducer turns. The matched
-[32-item cleanup sensitivity](../results/cleanup-batched.json) reduces uniform
+32-item cleanup sensitivity reduces uniform
 reducer executions to 26 and its dense/shared-packed totals to 47.36/74.96
 million; mixed totals become 149.36/141.60 million. This preserves the direction
 of those comparisons while changing their magnitude substantially. Use the
@@ -199,8 +199,8 @@ placement hypotheses survive their falsifying traces.
 
 The selected `shared-compact` experiment now tests hypothesis 1. I reviewed its
 frozen source and focused tests, then inspected the recorded results in
-[compact.json](../results/compact.json) and
-[compact-large.json](../results/compact-large.json). Both packets record model
+compact.json and
+compact-large.json. Both packets record model
 SHA-256 `012d9eba8092afb94c2af53bf63e1194bf01d55374e769033c0c168406636705`.
 The simulator owner reports forty passing tests; the reviewed focused cases
 cover unchanged allocation addresses, contiguous-run fragmentation, table

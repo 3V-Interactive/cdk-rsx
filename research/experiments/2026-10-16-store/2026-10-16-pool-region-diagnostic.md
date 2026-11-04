@@ -23,10 +23,10 @@ offsets include the actual SDK's 16-MiB plus 64-byte base. Stable offsets start
 at zero. These are **requested backing ranges, not observed IC page faults**;
 native VecMemory does not reproduce IC mapping behavior or scratch writes.
 
-Evidence lives in [the region probe](../../archive/artifacts/2026-10-16-store-sessions-pools/diagnostics/region-probe).
+Evidence lives in the region probe.
 `baseline-*` is the qualified prior Store. `pre-active-*` is the candidate before
 the subsequent active-slab fix. The original 40-case native access cohort is
-preserved separately under [pre-active](../../archive/artifacts/2026-10-16-store-sessions-pools/diagnostics/pre-active),
+preserved separately under pre-active,
 including its original names and hashes.
 
 ## Prefix removal: a remote list-head write
@@ -104,7 +104,7 @@ the same snapshot policy. Do not pad layouts to make only the midpoint win.
 The broader actual-IC collection matrix exposed another placement issue after
 the active-slab correction. At capacity 100,000, overwriting 32 entries costs
 approximately 164k more body instructions in either placement. The ordered
-[Ring overwrite trace](../../archive/artifacts/2026-10-16-store-sessions-pools/diagnostics/ring-overwrite)
+Ring overwrite trace
 reproduces the exact capacity, ascending construction and pushes
 `100000..100032`. It labels each push separately. All four 10k/100k native
 before/after physical allocation totals match the actual-IC fixtures; inserted
@@ -135,7 +135,7 @@ and chunks, keeping the logical radix node width at 256 bytes. It should be
 evaluated across value sizes, growth, reclamation, point positions and other
 sequences before adoption. Merely improving a single Ring fixture is insufficient.
 
-The [isolated native affinity experiment](../../archive/artifacts/2026-10-16-store-sessions-pools/diagnostics/sequence-affinity)
+The isolated native affinity experiment
 now reproduces 24 exact operations with only this allocation-class change. It
 removes the extra Ring write region in both tiers, reduces Ring overwrite body
 reads by four, and removes the extra midpoint read region at retained 100k and
@@ -143,7 +143,7 @@ the repeated stable page at 10k. u64 Ring allocation falls by one 256-byte pool
 control. These native findings support the placement mechanism, but do not
 justify applying the policy to every element layout.
 
-The [wide-type qualification](../../archive/artifacts/2026-10-16-store-sessions-pools/diagnostics/affinity-footprint)
+The wide-type qualification
 rejects universal padding. At 32,000 entries, fixed 64-byte objects and inline
 values bounded to 64 bytes use one chunk per 4-KiB slab. Enlarging their radix
 allocations to the chunk class raises physical allocation by 130,816 bytes
@@ -163,7 +163,7 @@ eligibility boundaries (7/8-byte and 15/16-byte objects), plus restoration of
 compact wide-value footprints and distributed reads. The universal experiment
 and its evidence remain preserved; the bounded policy is a separate candidate.
 
-The [bounded native qualification](../../archive/artifacts/2026-10-16-store-sessions-pools/diagnostics/affinity-bounded)
+The bounded native qualification
 uses the same 32,000-entry fixture in both tiers, verifies every drained value,
 and records 32 distributed indexed reads after reopening Store:
 
@@ -189,7 +189,7 @@ these native boundary cases establish layout bounds and correctness, not
 instruction improvements for every eligible element type.
 
 The bounded policy is now integrated into production. A fresh
-[accepted native cohort](../../archive/artifacts/2026-10-16-store-sessions-pools/diagnostics/accepted-affinity)
+accepted native cohort
 reruns all 40 access cases with unchanged harnesses and checksums. Its 50 compiled
 inputs remain identical before and after execution; all 42 Store/derive Rust
 source files are byte-identical to the bounded experiment, explicitly linking

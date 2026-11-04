@@ -1,7 +1,7 @@
 # Immutable origin reuse: source review
 
 No source blocker found in `2672a433` plus the explicit contract/test follow-up
-`34e2fa05`, on selected `8b239b71`. The [receipt](qualification/immutable-origin-source-review-2026-10-19/receipt.json)
+`34e2fa05`, on selected `8b239b71`. The receipt
 pins all three production files. This is a read-only review, with no new build
 or execution; a later composition onto compact/body `623f8d6b` is separate.
 

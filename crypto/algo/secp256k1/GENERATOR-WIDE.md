@@ -17,7 +17,7 @@ An isolated feature build does not qualify this full multi-algorithm artifact.
 The first combined canonical attempt was rejected by prepare: active data ended
 at2,639,297, exceeding the fixed2,097,152static limit by542,145bytes. This was a
 static-budget failure, not an installed benchmark result. See the
-[failure receipt](../../research/generator-wide-static-budget-20261025.json).
+failure receipt.
 The raw rejected module and log are preserved in the receipt's evidence directory.
 No SDK/runtime/profile limit was changed.
 

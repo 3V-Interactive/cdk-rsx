@@ -55,7 +55,7 @@ Final Nyxus prepared Wasm is byte-identical to the already measured compact
 directory candidate (`cefe6a3` SDK). Its complete executable SHA-256 is
 `f18512904eb1128a03337827c5042a2b73002561b42fa7f74808f75533107cde`.
 The original measurement remains labelled R2; final R3 reuses it through
-[explicit byte-equivalence evidence](evidence/2026-10-28-kernel-preparation/performance/rrt-byte-equivalence.json).
+explicit byte-equivalence evidence.
 It is not a new run or a relabelled source cohort. Hylix was measured directly
 from the final R3 artifact. Public Wire JSON/TypeScript remain byte-identical
 to the controls.
@@ -92,9 +92,9 @@ workspaces additionally include the independently added Keccak dependency and
 refreshed lockfiles; this report does not claim IC performance for those newer
 crypto changes.
 
-[Independent review](evidence/2026-10-28-kernel-preparation/reviews/final-evidence.md),
-[comparison](evidence/2026-10-28-kernel-preparation/comparison.json) and
-[capture index](evidence/2026-10-28-kernel-preparation/capture-index.json) preserve
+Independent review,
+comparison and
+capture index preserve
 original source/artifact identities, guarded receipts and rejected candidates.
 Full binaries and raw traces remain at their recorded local paths; the compact
 copies are not a standalone replay bundle. General kernel migration is not implemented, and no production freeze is

@@ -74,7 +74,7 @@ The concrete duplication is in the current load/change/save interface:
 
 The first three paths are in `rrt/crates/cdk-rsx-takt`; the collection and Store
 paths are in `ver1/crates`. The exact inspected bytes are recorded in
-[source pins](qualification/post-wire-store-plan-2026-10-19/source-pins.json).
+source pins.
 Current heads already use one-resource `NativeMap` private value slots rather
 than separate head Cells. This proposal targets their remaining access and
 ownership machinery, not the already removed Cell resource.

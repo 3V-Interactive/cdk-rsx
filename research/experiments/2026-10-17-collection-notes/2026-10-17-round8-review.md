@@ -300,7 +300,7 @@ The combination introduces no new regression category. Single point-read
 controls tie; committed snapshots do not establish transient peaks or dirty-page
 costs. Standalone percentages are not additive.
 
-The [shared lifecycle qualification](../../archive/artifacts/2026-10-17-round8/qualification/qualification.md)
+The shared lifecycle qualification
 passes on thirteen fresh Wasms: all 348 source inputs, 337 build guards and 51
 manifest artifacts match their archives and execution identities. Both runners
 exit successfully; exact SDK growth/query-discard/trap, async, conversion, KEEP,

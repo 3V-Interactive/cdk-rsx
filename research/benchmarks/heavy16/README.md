@@ -7,7 +7,7 @@ The [Ashroot and SDK qualification](../../experiments/2026-11-03-ashroot-core/qu
 records fresh default-Wire Nyxus/Hylix controls for the explicit optional
 presence primitive and original SDK conversion errors. Both preserve complete
 execution metrics; Hylix's total cycle charge differs by 684 cycles. Its shared
-[evidence package](../../experiments/2026-11-03-ashroot-core/evidence/README.md)
+evidence package
 retains raw traces, source closures and exact artifacts for both controls and
 two rejected variants, alongside Ashroot's separate integrity/cost qualification.
 
@@ -58,7 +58,7 @@ earlier lifecycle coverage and its separate latency tradeoffs. The
 per-family controls and heap-only qualification. The
 [Showtime qualification](bench-2026-10-24-showtime.md) retains its separate
 SDK integration and companion lifecycle probes. Its
-[portable receipt index](../../experiments/2026-10-24-showtime-qualification/evidence/index.json)
+portable receipt index
 maps unchanged selected JSON copies to their original local evidence paths.
 The benchmark catalog retains the separate recorded Hylix qualification.
 

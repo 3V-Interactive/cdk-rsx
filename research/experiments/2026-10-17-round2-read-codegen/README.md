@@ -2,7 +2,7 @@
 
 Status: **accepted in the qualified 014045 combination** after 88 focused native
 tests and the standalone screen. See the
-[combined qualification](../../archive/artifacts/2026-10-17-round2/qualification/qualification.md)
+combined qualification
 and [final comparison](../../archive/benchmarks/reports/bench-2026-10-17-014045-comparison.md).
 This directory preserves the isolated experiment against
 `d8635bfe951e98561d0b25703155a030d6e7054d` / `005041`.
@@ -80,7 +80,7 @@ a final Wasm.
 
 ## Exploratory result
 
-The [matched screen report](../../archive/artifacts/2026-10-17-round2/read-codegen/report.md)
+The matched screen report
 records 396 of 470 body and inner cases improved, 74 unchanged (Deque), and
 none regressed. All 228 population-memory comparison rows are unchanged. This
 API screen used one candidate trial, so repetition is not established. The

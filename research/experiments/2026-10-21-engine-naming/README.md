@@ -56,7 +56,7 @@ These suites overlap and are not summed into a project-wide test count.
 ## Reproduction and limits
 
 Implementation commit: `a093354c`. Canonical archives pin 604 Hylix and 672
-Nyxus inputs. The [receipt](receipt.json) links exact hashes,
+Nyxus inputs. The receipt links exact hashes,
 commands' output directories, guards, full results, raw audits and lifecycle
 checks. Recorded build HEAD may precede the naming commit; frozen source bytes
 are authoritative. Same-binary comparisons use pinned `1fc9e6f5` and the frozen

@@ -6,7 +6,7 @@ not evidence of a Rust speedup. Sibling `/srv/shared/ic` stays read-only.
 
 ## Custom-server preflight and tiny actual calibration
 
-[Server preflight](server-preflight.json) pins the user-provided custom binary
+Server preflight pins the user-provided custom binary
 `ee3ef3cd56bf6d08f13242f239b0f489cdeb1c75fcdd942eba7c5dc1d5a7f1f2`,
 which reports 16.1.0. Its reported build source is the dirty local tracing branch
 on `ee8086a9…`, not the official 16.1 release. That correspondence remains
@@ -14,7 +14,7 @@ user-reported; experimental use is authorized without rebuilding IC. Existing
 16.0 matched results keep their original pin. See the
 [API/source review](../page-profiling/pocketic-memory-access-tracing.md).
 
-[Actual calibration](calibration/actual-01/results.json), SHA-256
+Actual calibration, SHA-256
 `6dd1431bd0930a9e202a76960a1ed84d007fe794bf30011f329b4867e7dde72b`,
 passes **58 assertions** with 18 recorded executions. Binary, fixture and host
 source pins match before/after. The isolated server exited normally and was

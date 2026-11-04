@@ -57,7 +57,7 @@ experimental comparison, not a replacement for persistent RRT. Public endpoints
 still use Candid; Reactor frames, inner messages, SDK timer messages and Rechain
 payloads use Wire. There is no old queued Candid reader or conversion.
 
-The [compact evidence packet](qualification/hrrt-wire-heavy8-2026-10-19/receipt.json)
+The compact evidence packet
 preserves all four exact raw runs, three independent reviews, build/observer
 receipts and all 270 frozen source inputs. Binary artifacts remain externally
 pinned rather than duplicated. The failed initial deep-path launch submitted no

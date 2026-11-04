@@ -13,9 +13,9 @@ The ordinary screen compares accepted `80b18c3` / `114639` with the object-value
 | NodeStore: edit single | 675,296/589,238 → 674,979/588,921 | 696,490/610,062 → 696,173/609,745 |
 | NodeStore: populate (196 updates) | 2,810,028,512/2,793,206,292 → 2,778,328,504/2,761,506,284 | 3,568,430,568/3,551,553,106 → 3,536,730,560/3,519,853,098 |
 
-At 100k, scalar Map put/edit saves 269 instructions; NodeStore edit saves 317. Map/NodeStore single-get and full-iteration controls tie; all 360 Set cases tie. All **65,880 operation-memory and 360 population-memory metrics tie**. [98 native executions passed](../../artifacts/2026-10-17-round8/map-object/native-execution.json).
+At 100k, scalar Map put/edit saves 269 instructions; NodeStore edit saves 317. Map/NodeStore single-get and full-iteration controls tie; all 360 Set cases tie. All **65,880 operation-memory and 360 population-memory metrics tie**. 98 native executions passed.
 
-The [separate record report](../../artifacts/2026-10-17-round8/map-records/comparison.md) and [complete measurements](../../artifacts/2026-10-17-round8/map-records/comparison.json) compare fresh baseline and object-only canisters with identical derived `Record8`/`Record16` fixtures. They cover Map and NodeStore, 100/100k keys and both placements: 72 scenario medians from three repetitions on each side, 432 measured calls total. These are 8/16-byte object layouts without a fixed wire layout. All eight body-or-inner regressions occur at **100k with Record16**:
+The separate record report and complete measurements compare fresh baseline and object-only canisters with identical derived `Record8`/`Record16` fixtures. They cover Map and NodeStore, 100/100k keys and both placements: 72 scenario medians from three repetitions on each side, 432 measured calls total. These are 8/16-byte object layouts without a fixed wire layout. All eight body-or-inner regressions occur at **100k with Record16**:
 
 | Record16 operation | Placement | Control → object body | Control → object inner | Body change |
 |---|---|---:|---:|---:|
@@ -32,6 +32,6 @@ The other 64 record scenarios improve. At 100k, full record iteration improves a
 
 Both fixtures time reads inside updates using immutable access, not query execution. Body includes scope entry/finalization; inner brackets the collection work. Candid, setup and independent verification are excluded; these are not whole billed-call costs. Record mutations are restored outside timing between repetitions. This companion does not establish arbitrary key/variable-value performance or upgrade correctness. The subsequently measured packed+object combination also remains rejected; packed editing alone stays selected.
 
-[Scalar instructions](../../artifacts/2026-10-17-round8/map-object/comparison/instructions.csv) · [scalar memory](../../artifacts/2026-10-17-round8/map-object/comparison/population-memory.csv) · [raw run](../results/2026-10-17-135730/merged/api.json.gz) · [source identity](../../artifacts/2026-10-17-round8/map-object/candidate.json) · [completed guards](../../artifacts/2026-10-17-round8/map-object/completed.json) · [scalar comparison](../../artifacts/2026-10-17-round8/map-object/comparison/summary.json) · [record methodology](../../../experiments/2026-10-17-round8/map/record-companion/README.md).
+Scalar instructions · scalar memory · raw run · source identity · completed guards · scalar comparison · [record methodology](../../../experiments/2026-10-17-round8/map/record-companion/README.md).
 
 Scalar comparison SHA-256: `deb2c67669b17889b59a86b72888155d0a8edb5ea48c675ecac226aeaa1d9dcc`; record comparison SHA-256: `3c31001eb3eb4472ced89e9787838654553f8f1057ab2a306e4c1716efac60cb`.

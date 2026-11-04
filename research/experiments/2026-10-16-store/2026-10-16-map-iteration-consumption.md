@@ -1,9 +1,9 @@
 # Map iteration: collecting references versus consuming fields
 
 16 October 2026. The first focused 100,000-entry cohort exposed a timing-boundary
-difference between Motoko and Rust. Its [552 verified observations](../../archive/artifacts/2026-10-16-map-100k/results.json)
+difference between Motoko and Rust. Its 552 verified observations
 remain diagnostic evidence. The subsequent
-[consumed-output cohort](../../archive/artifacts/2026-10-16-map-100k-consumed)
+consumed-output cohort
 adds a shared checksum to make both implementations read the requested fields
 before their measurement counters stop. Results from those cohorts must not be
 mixed.
@@ -13,8 +13,8 @@ mixed.
 Both mo:fast search branches called the same inclusive `Map.entriesFrom` cursor.
 The Entries branch copied each returned tuple reference into its output array;
 the Keys branch destructured the tuple to obtain its key. See the frozen first
-[comparator](../../archive/artifacts/2026-10-16-map-100k/inputs/mo-fast-source/main.mo#L76)
-and [Map cursor](../../archive/artifacts/2026-10-16-map-100k/inputs/mo-fast-source/inputs/fast/Map.mo#L160).
+comparator
+and Map cursor.
 The cursor returns `node.entries[index]` directly at line 220, preserving the
 stored tuple. It does not eagerly copy both fields into a new tuple.
 
@@ -22,7 +22,7 @@ This is not a specialized iterator plugin versus a generic fallback. Both
 branches use the same Motoko cursor. The mutable-map compiler plugin registers
 only `Get`, `Get_entry`, `Contains`, `Add`, `Insert`, `Swap`, `Replace`, `Remove`,
 `Delete`, and `Take`; see the frozen
-[registration source](../next/matched-mofast/sources/plugin-source/mutable-map/compiler/register.ml#L21).
+registration source.
 The source `Map.find` implementation is also ordinary Motoko traversal, separate
 from those generated point operations.
 
@@ -32,7 +32,7 @@ The local compiler source matches the installed artifact's provenance:
 revision `9f6ebeedc547e389a0529b4c91442e46b88fcbe0`, with `compile.ml` SHA-256
 `bcc433801a346e283900e241de781660620cff7b2d2554641891cf4f0a5f51f6`.
 The plugin's recorded compiler hash and source hashes are preserved in
-[its build manifest](../../archive/artifacts/2026-10-16-map-100k/inputs/mo-fast-source/inputs/mutable-map/build.json).
+its build manifest.
 
 Relevant read-only local compiler locations:
 
@@ -63,7 +63,7 @@ has the form `N * 80,000 + 5 * returned_rows - 8`, including empty results.
 
 The extra tuple dereferences are directly supported by the source. The large
 multiples of 80,000 are consistent with the separately measured IC first-access
-[region behavior](../../archive/artifacts/2026-10-16-store-implementation/region-probe/README.md).
+region behavior.
 Attributing each multiple to a particular tuple region remains an inference:
 this cohort did not trace addresses or individual region faults. It is neither
 evidence of disk I/O nor a universal per-load price.

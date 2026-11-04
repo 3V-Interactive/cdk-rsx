@@ -22,10 +22,10 @@ must not be hidden by those improvements. Placement/cache-footprint effects are
 being investigated, not established as the cause.
 
 Means include every call in each trace; no no-op was subtracted. Cycle debits and
-post-population memory are separate in [all rows](comparison.json). Each cohort
+post-population memory are separate in all rows. Each cohort
 contains two N-entry maps and max(10, N/10) receipts. The baseline and candidate
 archives preserve all sample memory boundaries, observer counters and results.
 
-[Distributed tables](comparison.md), [receipt and file hashes](receipt.json).
+[Distributed tables](comparison.md), receipt and file hashes.
 The receipt also records a report-path recovery after successful measurement;
 no measurement was discarded or rerun. Wasms remain in ignored build archives.

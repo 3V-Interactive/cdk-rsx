@@ -13,8 +13,8 @@ fixtures live under [canisters](../canisters/); composed runtime and upgrade
 fixtures live under [rrt/tests](../../rrt/tests/) in this factory.
 
 Earlier application, IC, standalone and recursive-folder runner sources are
-retired. Their [application reports](../../research/archive/benchmarks/sdk-lifecycle/apps/),
-[IC memory reports](../../research/archive/benchmarks/sdk-lifecycle/ic/) and
+retired. Their application reports,
+IC memory reports and
 [original guides](../../research/archive/docs/ver1/tests/) are archived evidence
 for the artifacts they record.
 

@@ -14,8 +14,8 @@ candidate history and individual reports.
 
 ## Selected source
 
-The [final composition](../../archive/artifacts/2026-10-17-round3/combined/composition.json)
-contains five changes. Its [333-input freeze](../../archive/artifacts/2026-10-17-round3/qualification-final/source.json)
+The final composition
+contains five changes. Its 333-input freeze
 has SHA-256 `beecc5bfd7c9f5baa2508e86be39d435c34ec96556ef8db4be34cdc7abd2bbc2`.
 The patch sequence was independently reconstructed from the immutable baseline,
 including formatting and the final cutoff successor. All frozen live/archive
@@ -47,20 +47,20 @@ in the linked reports.
 
 | Screen | Audited result and disposition |
 | --- | --- |
-| [Lean release](../../archive/artifacts/2026-10-17-round3/allocator-lean-release/report.md) | 1,960 cases; modest deletion savings, maximum body regression 0.07551%; shortlisted. |
-| [Paired counters](../../archive/artifacts/2026-10-17-round3/allocator-paired-counters/report.md) | 1,056 cases; 210 improvements, 846 unchanged, no regression in either interval; shortlisted. |
-| [Object reads](../../archive/artifacts/2026-10-17-round3/object-read-fusion/report.md) | 1,960 cases; 1,239 body improvements, with two body-or-inner stable Radix prefix residuals; shortlisted with combined controls. |
-| [Hash reads](../../archive/artifacts/2026-10-17-round3/hash-reads/report.md) | 522 cases; 270 improvements, 186 unchanged, 66 small regressions in both intervals; shortlisted separately from layout changes. |
-| [Radix scalar values](../../archive/artifacts/2026-10-17-round3/radix-pooled-values/report.md) | 306 cases; 284 improvements, 18 unchanged, four small retained replacement regressions. This measures scalar values, not variable-width boundaries. |
-| [Adaptive Hash layout](../../archive/artifacts/2026-10-17-round3/hash-layout/report.md) | Rejected despite memory savings: ordinary single insertion at 100,000 entries rose 74.47% retained / 55.27% stable. |
-| [Adaptive Hash leaf capacity 64](../../archive/artifacts/2026-10-17-round3/hash-geometry64/report.md) | Rejected: partition insertion rose 111.82% / 80.03%, with additional ordinary insertion regressions. |
+| Lean release | 1,960 cases; modest deletion savings, maximum body regression 0.07551%; shortlisted. |
+| Paired counters | 1,056 cases; 210 improvements, 846 unchanged, no regression in either interval; shortlisted. |
+| Object reads | 1,960 cases; 1,239 body improvements, with two body-or-inner stable Radix prefix residuals; shortlisted with combined controls. |
+| Hash reads | 522 cases; 270 improvements, 186 unchanged, 66 small regressions in both intervals; shortlisted separately from layout changes. |
+| Radix scalar values | 306 cases; 284 improvements, 18 unchanged, four small retained replacement regressions. This measures scalar values, not variable-width boundaries. |
+| Adaptive Hash layout | Rejected despite memory savings: ordinary single insertion at 100,000 entries rose 74.47% retained / 55.27% stable. |
+| Adaptive Hash leaf capacity 64 | Rejected: partition insertion rose 111.82% / 80.03%, with additional ordinary insertion regressions. |
 
-The [2,048-byte width experiment](../../archive/artifacts/2026-10-17-round3/width-2048/timing.md)
+The 2,048-byte width experiment
 exposed a class boundary: at 1,025 encoded bytes, committed allocation increased
 by 69,888 bytes per backing and retained replacement instructions rose 47.81%
 for one replacement and 11.91% for 32. This justified the simpler 1,024-byte limit.
 
-The [final width gate](../../archive/artifacts/2026-10-17-round3/width-1024/timing.md) independently
+The final width gate independently
 passes all 144 observations, 24 three-trial medians, instruction/memory table
 values, source/artifact lineage and owned cleanup. The archived control Wasms
 were rerun; their 72 observations reproduced the earlier control exactly.
@@ -78,7 +78,7 @@ Memory values are committed snapshots, not peak allocation or traffic.
 
 ## Qualification boundary
 
-The [native lineage](../../archive/artifacts/2026-10-17-round3/qualification-final/native-summary.json)
+The native lineage
 verifies 1,116 overlapping passing executions at the combined 2,048-byte checkpoint,
 then 42 affected final-cutoff reruns: library, raw/scoped Radix, pooled reference
 boundaries and collection upgrades. Formatting, static contracts and source policy
@@ -86,7 +86,7 @@ passed. Only the cutoff constant and its test changed between those checkpoints.
 This is explicitly broad-checkpoint coverage plus affected reruns, not 1,116
 unique tests or a complete broad rerun at the final cutoff.
 
-The [existing IC suite](../../archive/artifacts/2026-10-17-round3/qualification-final/qualification.md)
+The existing IC suite
 passes independent audit of all 333 live/archive inputs, both 322-input build
 guards, 51 actual/archive artifacts, 13 installed Wasms, runner/report identities
 and owned cleanup. Actual reports confirm typed/nested upgrades, cached-Store
@@ -96,7 +96,7 @@ restoring both complete backing images and the old binary. Installation consumed
 1,037,352 with and without 8,192 pending retirements. These are lifecycle probes,
 not ordinary collection performance measurements.
 
-The [new-collection campaign](../../archive/artifacts/2026-10-17-round3/new-collection-qualification/execution.json)
+The new-collection campaign
 also passes: 434 frozen inputs, 437 archive members, 62 artifacts, 12 compiler
 closures and all ten case/runner identities and cleanup verify. Eight cases test
 query discard, trap/retry, KEEP and boundaries in both placements; two distinct
@@ -112,7 +112,7 @@ retry and reference checks, then takes the pre-KEEP baseline. Exact value,
 reference, stable-image and counter assertions remain; the separate corrected
 correctness artifacts do not replace the identical timed fixture.
 
-The [corrected pooling lifecycle](../../archive/artifacts/2026-10-17-round3/pooling-qualification/qualification.md)
+The corrected pooling lifecycle
 passes both placements. Its 246 archived inputs, 13 artifacts, two compiler
 closures, installed identities and cleanup verify. Exact reference multiplicities
 survive 1,024→1,025→256→2,048→2,049-byte replacements, post-finalization trap/retry
@@ -123,7 +123,7 @@ of every reserved byte. The ordinary Hash 191-key growth/clear/refill probe pass
 ## Final matched result
 
 The [032600 summary](../../archive/benchmarks/reports/bench-2026-10-17-032600-summary.md) and
-[complete comparison](../../archive/artifacts/2026-10-17-round3/combined/comparison/summary.json)
+complete comparison
 pass independent numerical and provenance review. All 2,940 instruction/repetition
 rows, 178,020 operation-memory rows, 1,590 population rows and their residual/change
 subsets were recomputed from both 8,820-sample raw archives. All three final trials

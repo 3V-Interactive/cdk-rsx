@@ -4,7 +4,7 @@ The inline singleton NodeTable candidate is **rejected**. Its complete matched
 60-root screen costs 1,436,639,547 instructions versus 1,371,401,158 for the exact
 qualified Hylix control: **+65,238,389 (+4.757%)**. The implementation remains in
 experiment commit `6f9b6bac`; none of its source belongs in Main.
-The [candidate patch](candidate.patch) preserves the implementation independently
+The candidate patch preserves the implementation independently
 of the disposable worktree.
 
 The candidate keeps a one-node execution's row in its shared NodeTable record,
@@ -72,20 +72,20 @@ use mapped stable memory, whose region fees are paid once per physical execution
 Larger buffering requires an actual avoided-work counterfactual. Typed row
 staging would also have to integrate retirement, coherent publication, loan
 exclusion and teardown; broad guards cannot span application callbacks. The
-[IC source review](ic-source-review.json) distinguishes current read-only source
+IC source review distinguishes current read-only source
 inspection from the qualified binary and recorded ledgers.
 
-[The compact result](result.json), [screen comparison](screen-comparison.json),
-[paired source guards](screen-pair-receipt.json), [native gate](native-tests.json),
-[artifact/lifecycle gate](artifact-lifecycle.json),
-[control reuse receipt](baseline-artifact-rehost.json) and
-[qualified original controls](qualified-controls.json) preserve the decision.
+The compact result, screen comparison,
+paired source guards, native gate,
+artifact/lifecycle gate,
+control reuse receipt and
+qualified original controls preserve the decision.
 Full artifacts, exact raw traces, scripts, logs and canonical source capsules
 remain outside the disposable worktree under
 `playground/rrt-engine-20261022/hylix-rounds/`; a second compact evidence copy is
 under `playground/rrt-engine-20261022/experiment/hylix-rounds/`.
 
-The separate [Minima and HotRoot peer review](peer-review-minima-hotroot.json)
+The separate Minima and HotRoot peer review
 finds no ownership, retirement, reopen, source-contract or shutdown blocker in
 the frozen candidate sources. It pins 16 source blobs and checks the exact
 history-probe, HotRoot and hybrid artifact hashes against their existing actual

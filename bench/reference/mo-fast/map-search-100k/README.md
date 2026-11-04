@@ -50,10 +50,13 @@ Build from the repository root:
 python3 bench/reference/mo-fast/map-search-100k/build.py
 ```
 
-The script stages the previously frozen matching core/Map source and installed
-mutable-map compiler plugin under `inputs/`. It asserts that the plugin's compiler
-and binary hashes match, uses enhanced orthogonal persistence (memory64), and
-records exact source/compiler/RTS/plugin/Wasm hashes in `build.json`. All output
-stays in this directory; neighboring Motoko repositories and the installed
-compiler bundle remain read-only. PocketIC execution and outcome verification
-belong to the shared `map-search` runner.
+The script uses the tracked matching core/Map sources under `inputs/core` and
+`inputs/fast`, and stages the installed mutable-map compiler plugin under ignored
+`tmp/mutable-map`. The library inputs are byte-identical to the original frozen
+comparator sources. It asserts that the plugin's compiler and binary hashes
+match, uses enhanced orthogonal persistence (memory64), and records exact
+source/compiler/RTS/plugin/Wasm hashes in ignored `tmp/build.json`. All output stays in
+this directory; neighboring Motoko repositories and the installed compiler bundle
+remain read-only. PocketIC execution and outcome verification belong to the shared
+`map-search` runner. Source relocation requires fresh artifacts before making
+performance claims.

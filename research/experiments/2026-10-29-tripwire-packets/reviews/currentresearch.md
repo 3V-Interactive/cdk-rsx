@@ -288,7 +288,7 @@ mutate one fixed record in place. No new mutable packet projection is introduced
 
 Canonical candidate artifacts now exist at
 `/dev/shm/tripwire-packets-20261029/packet-artifacts/`. The independent
-read-only audit is [artifact-review.json](artifact-review.json), SHA-256
+read-only audit is artifact-review.json, SHA-256
 `2af807cef18dbcebaf3512eb9fcb32b92a4e15817d9042cf0fe3fcb05261ccc3`.
 The installed `reactor_cell.wasm` hashes to
 `b0b376ffede2583af3415664d3e807fabebbb3fa24c5f0d047d70d17035d912c`,
@@ -326,7 +326,7 @@ source `4f60af6a` and SDK `09e68c7`, with feature `tripwire` and the same frozen
 The compact evidence is under
 `research/experiments/2026-10-29-tripwire-packets/callback-qualification/`.
 The independent read-only reconciliation is
-[callback-review.json](callback-review.json), SHA-256
+callback-review.json, SHA-256
 `6d061c5502226e8423f935895cb17fca9e426ef8e90f1264868d24af60dc33a0`.
 
 The reviewer rehashed all 980 source receipts and 21 artifact outputs with zero
@@ -358,7 +358,7 @@ lengths, no-drop/no-truncation flags, exact installed module/server identity,
 sequence uniqueness/order, page bounds, dirty-subset relationships and
 80,000-times-access-plus-dirty fees all pass. Per-shard, per-cell, per-function
 and complete totals match. The independent record is
-[packet-raw-trace-audit.json](packet-raw-trace-audit.json), SHA-256
+packet-raw-trace-audit.json, SHA-256
 `fe6aa36f02e0d5bf251539271299637d7db9e72d73b5c3f67366bc9291f52059`.
 All 980 archived source contents and 24 candidate artifact outputs also rehash
 correctly; source closure
@@ -366,7 +366,7 @@ correctly; source closure
 matches the recorded auditor.
 
 The exact comparison is
-[comparison-to-tripwire-c.json](comparison-to-tripwire-c.json), SHA-256
+comparison-to-tripwire-c.json, SHA-256
 `22f6a9144c85a4cfb8a6c10f1a60957286b27fa5d5099adc462ea3bbf277df34`:
 
 | Complete primary plus maintenance | Packet candidate | Previous Tripwire C | Change |
@@ -410,7 +410,7 @@ The fresh Wire run also passes. The reviewer independently reread all 1,648 raw
 Wire shards and 44,272 unique finished rows, with the same hash, identity,
 no-drop/no-truncation, range and fee checks as the packet run. All raw,
 per-function and complete totals reconcile. The record is
-[wire-raw-trace-audit.json](wire-raw-trace-audit.json), SHA-256
+wire-raw-trace-audit.json, SHA-256
 `9810ac3fddf8a50d05b46d538da800a9d408bdcc2faa83c8be400934009b70d0`.
 Its 980 archived source payloads and 22 outputs rehash correctly. Both process
 receipts report return code zero and unchanged guarded inputs. The source
@@ -418,7 +418,7 @@ receipts and source archive are identical between variants; the selected feature
 set differs as intended.
 
 The final acceptance record is
-[final-paired-review.json](final-paired-review.json), SHA-256
+final-paired-review.json, SHA-256
 `9461712a33b86903ef7c8cb15183c0e502da4d26881b2b2edcb703dda67c054d`.
 
 | Complete primary plus maintenance | Packet Tripwire | Matched Wire | Packet change |

@@ -101,7 +101,7 @@ allocated bytes and 1,328,128/1,328,128/3,425,280 physical bytes. These are fina
 root-store counters, not allocation-traffic totals. No IC 80k tracking-region
 or whole-workflow savings are inferred from the native timings.
 
-Compact [raw evidence and source index](experiments/native-head-engine/evidence/mailbox-discard/index.json)
+Compact raw evidence and source index
 retain both screens, focused/compiler logs, failure logs and immutable binary
 identity. The binary itself remains an ignored local artifact. The decision is
 to hand off the two-call candidate for selection with this behavior proof and

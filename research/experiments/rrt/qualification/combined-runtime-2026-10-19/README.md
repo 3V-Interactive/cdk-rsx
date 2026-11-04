@@ -9,13 +9,13 @@ source; persistent RRT uses the freshly measured direct-Wire-only artifact.
 |---|---|
 | [RRT four-cell packet](rrt/README.md) | Candid control, direct Wire, admission-only and full combination; exact compressed raw pairs, source manifests, original-body proofs and independent reviews. |
 | [HRRT packet](hrrt/README.md) | Selected combination and previous Candid control; complete work, counters, rounds, latency, memory and independent review. |
-| [Native summary](native-summary.json) and `native/` | 202 tests plus two compile-fail checks on the full combination; separate 14-test allocator fixture correction. RRT's rejected admission tests remain historical evidence. |
+| Native summary and `native/` | 202 tests plus two compile-fail checks on the full combination; separate 14-test allocator fixture correction. RRT's rejected admission tests remain historical evidence. |
 | `sdk/` | 96 intervals / 856 updates, all complete samples identical to the previous selected Candid control; original-body and state checks. |
 | `combined-lifecycle/` | Initial combined-source lifecycle, original host budget failure, corrected sixteen-check Takt pass and codec lifetime/KEEP pass. |
 | `selected-lifecycle/` | Fresh final RRT source, four canonical canister variants, corrected host and sixteen lifecycle checks. |
 | `source-freeze.json.gz` | Original 1,261-input integration freeze, prior to the RRT admission ablation. |
 | `metadata-integration.json.gz` | Full native/wasm64 locked offline resolution of thirteen integration workspaces. |
-| [Additional active workspace metadata](metadata-active-workspaces.json) | Fifteen benchmark/fixture workspace closures; six stale locks corrected without registry version changes. |
+| Additional active workspace metadata | Fifteen benchmark/fixture workspace closures; six stale locks corrected without registry version changes. |
 
 Compressed JSON and logs are exact copies of the producer evidence. Component
 indexes retain original absolute paths and hashes as provenance; those ignored

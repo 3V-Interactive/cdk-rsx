@@ -12,7 +12,7 @@ SDK `54d7c40cd69aaa6d0c97fa84f780515a500a6c03`, installed Wasm
 Main SDK `74b4e6c` adds only documentation/tests to the measured SDK; that does
 not rename the measured artifact.
 
-[The independent audit](baseline-raw-audit.json) rehashes all 1,648 explicitly
+The independent audit rehashes all 1,648 explicitly
 indexed gzip/raw shards, 994 archived source payloads and 18 listed artifact
 outputs. All 44,252 trace rows reconcile with the completed summary. No dropped
 execution/instruction count or capture truncation is present. There are 25,073
@@ -113,12 +113,12 @@ from 70 to 54. Neither version has an indirect call or memory.copy in this body;
 the old calls entered the checked copying helper. The candidate directly loads
 the selected scalar header fields with fewer temporary stores. This supports
 the elimination hypothesis independently of global placement effects. See
-[the exact static comparison](sdk-frame-list-static-review.json), with its
+the exact static comparison, with its
 separately retained control/candidate disassembly excerpts. Full Heavy remains
 the performance gate.
 
-The SDK candidate then passes [independent complete raw audit](sdk-raw-audit.json)
-and [matched comparison](sdk-matched-comparison.json). All 1,648 shards and
+The SDK candidate then passes independent complete raw audit
+and matched comparison. All 1,648 shards and
 44,252 execution rows verify; cycle residual is zero. Complete instructions fall
 134,119,856 (0.162185%) to 82,561,390,153; cycles fall exactly twice that amount,
 268,239,712 (0.076515%), to 350,302,224,306. Page instructions remain
@@ -149,15 +149,15 @@ still receives an exact-size chunk and the following frame replaces that owner.
 No message format, persisted record type, allocator authority or `await` path
 changes. Actual native, callback/recovery and performance gates remain separate.
 
-The packet canonical bundle passes [independent verification](packets-canonical-review.json):
+The packet canonical bundle passes independent verification:
 Wasm `4ac2ffdf3b35ca9aaa272c1c66fc7cd939a187dd1a909f0ccdfadbb12c778133`,
 3,646,828 bytes, 17 fewer than fresh control. All 994 archived source payloads
 and 18 outputs rehash, with unchanged build sources. The only source-content
 delta from fresh control is the reviewed transport Tripwire file.
 
 The packet candidate fails the performance selection gate. Its
-[complete raw audit](packets-raw-audit.json) verifies all 1,648 shards and 44,252
-rows with zero cycle residual; [matched comparison](packets-matched-comparison.json)
+complete raw audit verifies all 1,648 shards and 44,252
+rows with zero cycle residual; matched comparison
 finds 599,091,409 more instructions (0.724455%) and 1,198,182,818 more cycles
 (0.341781%). Included page instructions increase by 605,920,000, representing
 3,742 additional first-access and 3,832 additional first-dirty events. The other
@@ -187,7 +187,7 @@ does not authorize converting live unresolved bytes on an old contract. Its
 byte reduction must earn any dynamic-width dispatch overhead in complete
 instructions and cycles.
 
-The encoding canonical bundle passes [independent verification](encoding-canonical-review.json):
+The encoding canonical bundle passes independent verification:
 Wasm `50f92a4b2878cd1321537ad8ed6a7c5730eb752d4ea61641207b0f58b101ad7f`,
 3,652,438 bytes, 5,593 more than fresh control (0.153%). All 994 archived source
 payloads and 18 outputs rehash, with unchanged build sources. Only the three
@@ -196,8 +196,8 @@ is `a12169723a693b501cddffd4295ed4ce266c2cb9`; its sole delta from initially
 reviewed `919991ed` corrects the independent row-vector test's expected length
 from 47 to 30. Runtime source is identical between those two pins.
 
-The encoding candidate passes [independent complete raw audit](encoding-raw-audit.json)
-and [matched comparison](encoding-matched-comparison.json): all 1,648 shards and
+The encoding candidate passes independent complete raw audit
+and matched comparison: all 1,648 shards and
 44,252 rows verify, including source-manifest matching, and cycle residual is
 zero. Complete instructions fall 129,772,609 (0.156928%) to 82,565,737,400;
 included page instructions fall 118,880,000 to 42,200,160,000. The other remainder
@@ -228,21 +228,21 @@ tags. It introduces no persisted schema, workflow or transport change and holds
 no borrowed source across await. Native and actual artifact qualification remain
 separate gates.
 
-The ingress lane's [native receipt](../ingress/native-summary.json) subsequently
+The ingress lane's native receipt subsequently
 passes 44 Tripwire, 18 Wire and three Common tests, including eight new cases and
 the 75-recipe producer corpus. All 1,026 guarded source/config hashes are
 unchanged. The one ignored test is the existing explicit corpus printer; its
 corpus comparison passes. Actual canonical/Heavy/recovery qualification remains
 with root.
 
-The ingress canonical bundle passes [independent verification](ingress-canonical-review.json):
+The ingress canonical bundle passes independent verification:
 Wasm `ec4631c9f799c6f31c997deba8614a9e3301b7d5a34e345ff451c875f442f46b`,
 3,644,526 bytes. All 995 archived source payloads and 18 listed outputs rehash and
 match the manifest. The extra path is the new ingress test module, and the only
 changed existing source contents are the three reviewed application files.
 
-The ingress [complete raw audit](ingress-raw-audit.json) and
-[matched comparison](ingress-matched-comparison.json) subsequently pass all
+The ingress complete raw audit and
+matched comparison subsequently pass all
 1,648 shards and 44,252 rows with zero cycle residual. Complete instructions
 fall 125,267,520 (0.151480%) to 82,570,242,489 and cycles fall 250,535,040
 (0.071465%) to 350,319,928,978. Page costs, traffic, work, calls, model time,
@@ -266,7 +266,7 @@ adoption is separate from the already measured inline candidate.
 
 Composition `9c58a3e8339656e9016a00bb55665a6a255290e6`, SDK
 `5f59c5b6d464869ff4b0b7f900ed3320c77f2e00`, passes
-[source comparison](combined-source-review.json). Its encoding files, admission
+source comparison. Its encoding files, admission
 owner/tests, source copier and stack helper match the reviewed components
 exactly. The minimal adaptation removes the application-owned reply buffer and
 uses generated StackEncoded<10>, with identical checked response bytes. The
@@ -274,13 +274,13 @@ original chunk policy remains. The composed native receipt passes 169 tests and
 doctests with 1,027 guarded source/config hashes unchanged. Its exact canonical
 artifact and complete measurement remain separate gates.
 
-The composed [canonical review](combined-canonical-review.json) and
-[complete raw audit](combined-raw-audit.json) subsequently pass. Exact Wasm
+The composed canonical review and
+complete raw audit subsequently pass. Exact Wasm
 `89c6f4fe6a9b8a84e486aae7603e65edbf000fe72cac02009f3c57eb7c661b60`
 is 3,648,656 bytes (0.049659% above fresh control). All 996 archived source
 payloads match their manifest receipts, all 18 outputs verify, and all 1,648 raw
 shards / 44,252 rows reconcile with zero cycle residual.
-[The actual matched result](combined-matched-comparison.json) is 82,316,839,464
+The actual matched result is 82,316,839,464
 instructions, 42,200,160,000 included page instructions and 344,419,837,928
 cycles. This saves 378,670,545 instructions (0.457909%) and 6,150,626,090 cycles
 (1.754462%). The cycle saving is exactly 5,393,285,000 transmission plus
@@ -299,7 +299,7 @@ not included in the measured standalone results above.
 
 The independently built factory `4287cf9c` / SDK `74b4e6c` control installs Wasm
 `793174b35135577e30fa1dd0e6d897d00356f25b6728adc737009dd400db7b57`,
-3,646,845 bytes. [Section comparison](fresh-control-identity.json) uses WABT's
+3,646,845 bytes. Section comparison uses WABT's
 section bounds and exact installed bytes. Its Code section has the same length
 (1,956,241 bytes) as the frozen control but a different hash. Data shrinks by
 216 bytes, Elem grows by 12, and the name custom section grows by 2,890. Type,
@@ -310,10 +310,10 @@ counts do not establish equal generated placement or page charges. Root is
 measuring this fresh control; old measured numbers must remain explicitly tied
 to their original artifact.
 
-The fresh control subsequently passes [independent full raw audit](fresh-control-raw-audit.json):
+The fresh control subsequently passes independent full raw audit:
 1,648 shards, 44,252 rows, 994 source payloads and 18 listed outputs verify, with
 zero dropped/truncated capture flags, page-geometry failures or cycle residual.
-[Matched reconstruction](fresh-control-matched-comparison.json) finds exact
+Matched reconstruction finds exact
 equality with the old artifact in complete/discarded instruction and page totals,
 all function buckets and their full page-count histograms, cycle components and
 event counts, request/reply bytes and calls, completed work, both latency

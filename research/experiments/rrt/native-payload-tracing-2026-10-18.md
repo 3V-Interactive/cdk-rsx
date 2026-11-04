@@ -67,7 +67,7 @@ payload allocations or report per-source ownership. Removing the trie therefore
 has a plausible large memory benefit and a measurable instruction hypothesis,
 but the evidence does not establish a speedup or close the remaining 7.359×
 whole-heavy instruction gap to Motoko.
-[Profile evidence](instruction-profile/2026-10-18/detail-8-receipt.json).
+Profile evidence.
 
 ## Preserve the ownership contract
 

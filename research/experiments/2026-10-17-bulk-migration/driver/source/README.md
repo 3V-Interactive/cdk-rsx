@@ -14,7 +14,7 @@ The patch uses zero context, full object IDs and literal new-file contents. Appl
 it only to the pinned base, with `--unidiff-zero`. A temporary Git index was
 loaded from that base, patched, and compared with the candidate's complete
 `ver1` tree: no difference. The ordinary candidate also passed the reverse-apply
-check. [reconstruction.json](reconstruction.json) records that read-only proof;
+check. reconstruction.json records that read-only proof;
 no current SDK file was changed during reconstruction verification.
 
 From a qualified main checkout containing this research directory, construct a
@@ -58,7 +58,7 @@ and `evidence/source-payload-only.sha256` for the inventory comparison. Its patc
 SHA256 is `abbda5dce4d1e8eb8bc1a4a23c7b7073422f8a93eaf1adfb6fbc297d25a7ecf8`;
 SDK inventory SHA256 is
 `11bbd6e2648a82d6153a415f45c529dc8887677a3c4b59ed97b12dd93cbee41a`.
-[reconstruction-payload-only.json](reconstruction-payload-only.json) records its
+reconstruction-payload-only.json records its
 independent exact-tree verification. See the [P1 report](../payload-only.md)
 for the original and targeted gate failures and the precise changed policy.
 Both source variants are rejected this round; reconstruct them only for research.

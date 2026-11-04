@@ -8,7 +8,7 @@ Population finishes in earlier committed calls. Instructions are complete public
 
 Wall times are local sequential PocketIC RPC times with memory tracing enabled, including host/client overhead; they are neither production throughput nor mainnet latency. Heap/stable bytes measure grown capacity and IC accounting, not live allocations or host RSS. Query dirty-range reporting differs from updates.
 
-Generated from eight explicitly selected [result records and receipts](evidence/2026-10-21/manifest.json). [Interpretation and failed attempts](../../experiments/2026-10-21-forum-comparison/README.md) describe the experiment; [measurement guidance](../../../docs/benchmarks.md) defines current practice.
+Generated from eight explicitly selected result records and receipts. [Interpretation and failed attempts](../../experiments/2026-10-21-forum-comparison/README.md) describe the experiment; [measurement guidance](../../../docs/benchmarks.md) defines current practice.
 
 ## Small populated forum
 
@@ -166,15 +166,15 @@ Each selected run passes exact fixture-count checks, sampled payload/index verif
 
 All calls use distinct ordinary arguments/callers as prescribed by the harness. One untimed no-op precedes each sequence. Missing execution rows/query-cache hits reject a measured sequence. The mixed interaction reads a topic, likes a post, replies, marks read and reads the new reply. Samples describe one controlled local run per artifact/fixture; they are not independent deployment repetitions.
 
-- Upstream heap, small: [result](evidence/2026-10-21/results/heap-benchmark-small-01/result.json), Wasm SHA-256 `b18b50d95a98ae4acb154b7c2d7b279be853c13479818b96b102f0b20974bf02`.
-- Upstream stable, small: [result](evidence/2026-10-21/results/stable-benchmark-small-01/result.json), Wasm SHA-256 `ba0dafe2ff78e88e3a27a0c0237f5839e58e18ff5c519e3d8b8829f26782380e`.
-- RSX Nyxus, small: [result](evidence/2026-10-21/results/rsx-benchmark-small-01/result.json), Wasm SHA-256 `7e88568776490cbce1d26cfd9e54586b55ee90a78608c685bab4c7455f92e02f`.
-- Motoko, small: [result](evidence/2026-10-21/results/motoko-benchmark-small-02/result.json), Wasm SHA-256 `2bbe2c874f34e2162f203ef1b61b18ac9de7bd24595a5e4a21226db92fa8868b`.
-- Upstream heap, large: [result](evidence/2026-10-21/results/heap-benchmark-large-01/result.json), Wasm SHA-256 `b18b50d95a98ae4acb154b7c2d7b279be853c13479818b96b102f0b20974bf02`.
-- Upstream stable, large: [result](evidence/2026-10-21/results/stable-benchmark-large-01/result.json), Wasm SHA-256 `ba0dafe2ff78e88e3a27a0c0237f5839e58e18ff5c519e3d8b8829f26782380e`.
-- RSX Nyxus, large: [result](evidence/2026-10-21/results/rsx-benchmark-large-01/result.json), Wasm SHA-256 `7e88568776490cbce1d26cfd9e54586b55ee90a78608c685bab4c7455f92e02f`.
-- Motoko, large: [result](evidence/2026-10-21/results/motoko-benchmark-large-02/result.json), Wasm SHA-256 `2bbe2c874f34e2162f203ef1b61b18ac9de7bd24595a5e4a21226db92fa8868b`.
+- Upstream heap, small: result, Wasm SHA-256 `b18b50d95a98ae4acb154b7c2d7b279be853c13479818b96b102f0b20974bf02`.
+- Upstream stable, small: result, Wasm SHA-256 `ba0dafe2ff78e88e3a27a0c0237f5839e58e18ff5c519e3d8b8829f26782380e`.
+- RSX Nyxus, small: result, Wasm SHA-256 `7e88568776490cbce1d26cfd9e54586b55ee90a78608c685bab4c7455f92e02f`.
+- Motoko, small: result, Wasm SHA-256 `2bbe2c874f34e2162f203ef1b61b18ac9de7bd24595a5e4a21226db92fa8868b`.
+- Upstream heap, large: result, Wasm SHA-256 `b18b50d95a98ae4acb154b7c2d7b279be853c13479818b96b102f0b20974bf02`.
+- Upstream stable, large: result, Wasm SHA-256 `ba0dafe2ff78e88e3a27a0c0237f5839e58e18ff5c519e3d8b8829f26782380e`.
+- RSX Nyxus, large: result, Wasm SHA-256 `7e88568776490cbce1d26cfd9e54586b55ee90a78608c685bab4c7455f92e02f`.
+- Motoko, large: result, Wasm SHA-256 `2bbe2c874f34e2162f203ef1b61b18ac9de7bd24595a5e4a21226db92fa8868b`.
 
-The [compact packet](evidence/2026-10-21/receipts.json.gz) retains per-execution counters, trace hashes, source inventories, build/toolchain identities, matching-artifact conformance and failed-attempt receipts. At publication, all 216 selected raw trace exports matched their compressed/uncompressed receipt hashes. Raw traces, Wasm, app sources, targets and temporary worktrees stay ignored. Original absolute paths inside receipts are provenance; future arithmetic/table checks require only this retained packet, while rebuilding or full raw-trace replay requires the playground. The pinned binary hash identifies the measured server; a reviewed IC checkout is not claimed to be its exact build source.
+The compact packet retains per-execution counters, trace hashes, source inventories, build/toolchain identities, matching-artifact conformance and failed-attempt receipts. At publication, all 216 selected raw trace exports matched their compressed/uncompressed receipt hashes. Raw traces, Wasm, app sources, targets and temporary worktrees stay ignored. Original absolute paths inside receipts are provenance; future arithmetic/table checks require only this retained packet, while rebuilding or full raw-trace replay requires the playground. The pinned binary hash identifies the measured server; a reviewed IC checkout is not claimed to be its exact build source.
 
 Regenerate/validate from the repository root: `python3 research/experiments/2026-10-21-forum-comparison/report.py` (append `--check` to validate without writing).

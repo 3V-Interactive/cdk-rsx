@@ -95,7 +95,7 @@ pass correctness and source integrity for both; this standalone candidate is not
 selected under the latency gate. Allocator computation is not the whole workload:
 budget-driven scheduling can change after instruction reductions.
 
-[Comparisons and strict audit receipts](class-facts-heavy16/manifest.json) preserve
+Comparisons and strict audit receipts preserve
 these decisions. This receipt bundle does not reconstruct the candidate's full
 raw traces; that scope is explicit in its manifest. All original traces remain
 in the ignored experiment results. The SDK v3 source/trace packet is below.
@@ -116,18 +116,18 @@ canonical manifest's worktree root, still requiring exact archived byte hashes.
 
 ## Reproducible evidence
 
-[Packet hashes](evidence/manifest.json) pin selected and rejected source,
+Packet hashes pin selected and rejected source,
 artifacts, compact traces, profiles, failed attempts and verifier scripts.
 Build targets and server binaries are not archival evidence.
 
 | Packet | Scope | Verification |
 | --- | --- | --- |
-| [startup](evidence/startup.tar.xz) | Bounded reset and real BSS/TLS/KEEP checks | `python3 evidence/verify-startup.py evidence/startup.tar.xz` |
-| [compact v2](evidence/compact-v2.tar.xz) | Exact SDK fixture, patch and micro results | `python3 evidence/verify-compact.py evidence/compact-v2.tar.xz` |
-| [dense v2 complete runs](evidence/dense-v2-heavy16.tar.xz) | Four full runs, startup cohorts, diagnostics and rejection | Extract; run its `v2-evidence/verify-v2-evidence.py` |
-| [class facts](evidence/class-facts.tar.xz) | SDK v3 patch, native sequence proof and equal physical page sets | `python3 evidence/verify-class-facts.py evidence/class-facts.tar.xz --repo ../../..` |
-| [rejected caches](evidence/rejected-caches.tar.xz) | Warm-page and combined variants | `python3 evidence/verify-caches.py evidence/rejected-caches.tar.xz` |
-| [rejected lazy context](evidence/rejected-lazy.tar.xz) | Lifecycle ordering and measured rejection | `python3 evidence/verify-lazy.py evidence/rejected-lazy.tar.xz` |
+| startup | Bounded reset and real BSS/TLS/KEEP checks | `python3 evidence/verify-startup.py evidence/startup.tar.xz` |
+| compact v2 | Exact SDK fixture, patch and micro results | `python3 evidence/verify-compact.py evidence/compact-v2.tar.xz` |
+| dense v2 complete runs | Four full runs, startup cohorts, diagnostics and rejection | Extract; run its `v2-evidence/verify-v2-evidence.py` |
+| class facts | SDK v3 patch, native sequence proof and equal physical page sets | `python3 evidence/verify-class-facts.py evidence/class-facts.tar.xz --repo ../../..` |
+| rejected caches | Warm-page and combined variants | `python3 evidence/verify-caches.py evidence/rejected-caches.tar.xz` |
+| rejected lazy context | Lifecycle ordering and measured rejection | `python3 evidence/verify-lazy.py evidence/rejected-lazy.tar.xz` |
 
 Commands assume this directory. The dense-v2 packet reconstructs exact decoded
 HTTP JSON, retaining original gzip-container hashes separately. Its lean source

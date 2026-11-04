@@ -22,20 +22,20 @@ The [C source](control.c) contains only volatile `store8` writes at addresses
 65,536 and 131,072 followed by `ic0.msg_reply`. It has no SDK, allocator, argument
 copy, reply buffer, root, setup call or data initialization. The module has three
 64 KiB wasm64 memory regions and a 64 KiB stack that its emitted functions do not
-use. [Disassembly](control.disassembly.txt) confirms exactly six direct stores
+use. Disassembly confirms exactly six direct stores
 across the four functions, with no stack access or bulk-memory operations.
 The actual profiles touch only regions 1/2. Distinct fixed-length query callers
 ensure physical execution rather than a cached query reply.
 
-The 489-byte [Wasm](control.wasm) SHA256 is
+The 489-byte Wasm SHA256 is
 `0fcf227fbc966a1c0ea255e42be135823e443f4ad687c11aa65fc20d1fd17758`.
 Source SHA256 is
 `340a02b2fded6fb7c9ebba5d6d3c2f24fedc8c1e533072024525168ce65c8b02`.
-The [build receipt](build-receipt.json) retains exact compiler/linker identities,
+The build receipt retains exact compiler/linker identities,
 commands, artifact hashes and memory-layout checks. No Cargo or shared build
 target was used.
 
-The [summary](results/summary.json), per-call ledgers, exact compressed native
+The summary, per-call ledgers, exact compressed native
 traces under `results/traces/`, and session/catalog receipts retain all evidence.
 Every complete ledger reconciles with zero unexplained instructions. Query rows
 are `not_applicable`; update rows are committed. The independently owned server

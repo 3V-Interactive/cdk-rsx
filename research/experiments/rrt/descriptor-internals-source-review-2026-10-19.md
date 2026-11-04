@@ -1,7 +1,7 @@
 # Internal descriptor reuse: source review
 
 No blocking source issue was found at frozen `e210258b`. The
-[receipt](qualification/descriptor-internals-source-review-2026-10-19/receipt.json)
+receipt
 pins and archives both production files and the three focused tests. This was a
 read-only review, with no new build or measurement.
 

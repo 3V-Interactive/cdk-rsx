@@ -18,7 +18,7 @@ mapping penalty. It is not an instruction-by-instruction attribution.
 
 The frozen retained Wasms confirm a changed call shape. Their hashes match
 the runs' artifact manifests; selected `wasm-objdump` output and hashes are in
-[`codegen/summary.json`](codegen/summary.json).
+`codegen/summary.json`.
 
 | Generated path | Baseline | First keyless candidate |
 | --- | --- | --- |

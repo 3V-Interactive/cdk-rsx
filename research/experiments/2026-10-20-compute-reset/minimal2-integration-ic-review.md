@@ -9,4 +9,4 @@ PASS for the frozen artifacts and focused gates below. The Heavy16 performance t
 
 The callback fixture qualifies these injected paths, not arbitrary failure recovery, cleanup traps, resource exhaustion or every destructor. Fullapp KEEP uses the same Wasm; changed-Wasm admission and explicit conversion have separate nested-fixture evidence. Complete Heavy16 is a separate workload gate, not a recovery test. Page charges are included in instructions; their residual is not pure CPU, and grown memory is capacity rather than live payload.
 
-Exact receipt hashes, raw paths, scope limits and the replay command are in [the compact review record](minimal2-integration-ic-review.json). Existing Heavy16 accounting remains authoritative in `rrt/tmp/perf-round12/minimal-upgrades/heavy16-audit.json`; no duplicate trace packet was added.
+Exact receipt hashes, raw paths, scope limits and the replay command are in the compact review record. Existing Heavy16 accounting remains authoritative in `rrt/tmp/perf-round12/minimal-upgrades/heavy16-audit.json`; no duplicate trace packet was added.

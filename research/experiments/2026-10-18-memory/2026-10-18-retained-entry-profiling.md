@@ -85,9 +85,9 @@ height-grouped tree allocation targets extra routing regions; Hash tiling target
 hash/key/value columns spread across regions. Retain tests for both normal public
 calls and direct diagnostic access when selecting those improvements.
 
-Evidence: [prefix raw](../2026-10-18-retained-upgrades/entry-profile/prefix.json),
-[direct raw](../2026-10-18-retained-upgrades/entry-profile/raw.json), and
-[source/artifact receipt](../2026-10-18-retained-upgrades/entry-profile/receipt.json).
+Evidence: prefix raw,
+direct raw, and
+source/artifact receipt.
 All before/build/after-run source manifests matched. The exact diagnostic source
 and original artifacts are in the isolated `entry` worktree under this campaign's
 repository `tmp/` directory; the first source/receipt commits are `c24e971` and
@@ -125,8 +125,8 @@ This range-filtered cache is an intermediate candidate result; the smaller
 cache-index follow-up below is selected for final combined qualification. The
 generic stable-write and full-HashMap-clear tradeoffs remain documented in the
 campaign report.
-Evidence: [combined raw](../2026-10-18-retained-upgrades/entry-profile/combined-range.json)
-and [receipt](../2026-10-18-retained-upgrades/entry-profile/combined-range-receipt.json).
+Evidence: combined raw
+and receipt.
 
 The selected corrected sorted-index SDK `83ef596`, diagnostic source `863e2bc`,
 repeats the unchanged fixture with a fresh artifact. All guards and all 384
@@ -141,5 +141,5 @@ with an existing nonempty cached range. Final combined qualification passed:
 791 native tests, ten actual Wasm variants, and the separate public-operation
 suite with 600 isolated and 4,608 consecutive update measurements. These direct
 diagnostic measurements remain a different artifact and timing boundary from
-that normal public suite. Evidence: [selected raw](../2026-10-18-retained-upgrades/entry-profile/combined-index.json)
-and [selected receipt](../2026-10-18-retained-upgrades/entry-profile/combined-index-receipt.json).
+that normal public suite. Evidence: selected raw
+and selected receipt.

@@ -37,7 +37,7 @@ Counts below are improved / regressed / unchanged, separately for body and inner
 | blob | retained | 66 / 0 / 0 | 66 / 0 / 0 |
 | blob | stable | 66 / 0 / 0 | 66 / 0 / 0 |
 
-Baseline Map points retain their original pre-correction source manifest. The [explicit test-only refreeze proof](../../artifacts/2026-10-17-optimized-store/test-only-refreeze.json) links those points to the accepted baseline full run: only `tests/tree_access.rs` changed; all 18 Wasms, API runner and complete compiler-input audit are identical. The original partial baseline run remains cancelled; candidate points require exact candidate source identity.
+Baseline Map points retain their original pre-correction source manifest. The explicit test-only refreeze proof links those points to the accepted baseline full run: only `tests/tree_access.rs` changed; all 18 Wasms, API runner and complete compiler-input audit are identical. The original partial baseline run remains cancelled; candidate points require exact candidate source identity.
 
 ## Matched 100,000-entry Map points
 
@@ -265,7 +265,7 @@ Old → combined committed measurements. Store allocations overlap IC capacity; 
 | set / stable | 10,000 | 459 → 459 | 491,520 → 491,520 | 18,153,472 → 18,153,472 | 1,376,256 → 1,376,256 |
 | set / stable | 100,000 | 4,497 → 4,497 | 4,746,240 → 4,746,240 | 18,153,472 → 18,153,472 | 5,570,560 → 5,570,560 |
 
-All common population counters are in [population-memory-comparison.csv](../../artifacts/2026-10-17-round2/combined/comparison/population-memory-comparison.csv); unavailable counters remain unavailable.
+All common population counters are in population-memory-comparison.csv; unavailable counters remain unavailable.
 
 ## Standalone experiments and qualification
 
@@ -273,57 +273,57 @@ Dispositions are supplied by the measurement owner and explained in [the round d
 
 | Disposition | Experiment evidence |
 |---|---|
-| accepted | [read-codegen](../../artifacts/2026-10-17-round2/read-codegen/report.md) |
-| accepted | [scalar-inline](../../artifacts/2026-10-17-round2/scalar-inline/report.md) |
-| accepted | [compact-read](../../artifacts/2026-10-17-round2/compact-read/report.md) |
-| accepted | [rtree-access](../../artifacts/2026-10-17-round2/rtree-access/report.md) |
-| rejected | [inline-four](../../artifacts/2026-10-17-round2/inline-four/report.md) |
-| rejected | [sequence-windows](../../artifacts/2026-10-17-round2/sequence-windows/report.md) |
-| rejected | [allocator-stripes](../../artifacts/2026-10-17-round2/allocator-stripes/report.md) |
+| accepted | read-codegen |
+| accepted | scalar-inline |
+| accepted | compact-read |
+| accepted | rtree-access |
+| rejected | inline-four |
+| rejected | sequence-windows |
+| rejected | allocator-stripes |
 
 Qualification evidence:
 
-- [native](../../artifacts/2026-10-17-round2/qualification/native-summary.json)
-- [ic](../../artifacts/2026-10-17-round2/qualification/qualification.md)
-- [ic-raw](../../artifacts/2026-10-17-round2/qualification/ic-report.json)
-- [apps](../../artifacts/2026-10-17-round2/qualification/apps-report.json)
-- [provenance](../../artifacts/2026-10-17-round2/qualification/execution-provenance.json)
-- [cleanup](../../artifacts/2026-10-17-round2/qualification/execution.json)
+- native
+- ic
+- ic-raw
+- apps
+- provenance
+- cleanup
 
 ## Exact inputs
 
-- [api.json](../results/2026-10-17-005041/merged/api.json) — `3728d40d1ebe26763e3862278e0d406470abe1530689836ec342c056bed256bc`
-- [api.json](../results/2026-10-17-014045/merged/api.json) — `88eb5be5f18c4f36283ac5e1742678aab13112cc654db892def18e220615d02b`
-- [api-comparison.json](../../artifacts/2026-10-17-round2/combined/comparison/api-comparison.json) — `b9fd97f86f115cf3993d560a5ee24022e23816d0ff45443cd1cc4c371fe333f1`
-- [api-comparison.csv](../../artifacts/2026-10-17-round2/combined/comparison/api-comparison.csv) — `522f81217ce201403abe551cd9e424a97591d900072ed6a8ed3141acf783d27e`
-- [population-memory-comparison.csv](../../artifacts/2026-10-17-round2/combined/comparison/population-memory-comparison.csv) — `1d1e8f1d7acf758dc5b285123c065afce80a6dffbbf05d0ba6c1efd6dfe3ade5`
-- [points-comparison.json](../../artifacts/2026-10-17-round2/combined/points-comparison.json) — `7c993bffa75ec81f9720660d8946af200c119ebe8fb31ac52765ab8c4f167348`
+- api.json — `3728d40d1ebe26763e3862278e0d406470abe1530689836ec342c056bed256bc`
+- api.json — `88eb5be5f18c4f36283ac5e1742678aab13112cc654db892def18e220615d02b`
+- api-comparison.json — `b9fd97f86f115cf3993d560a5ee24022e23816d0ff45443cd1cc4c371fe333f1`
+- api-comparison.csv — `522f81217ce201403abe551cd9e424a97591d900072ed6a8ed3141acf783d27e`
+- population-memory-comparison.csv — `1d1e8f1d7acf758dc5b285123c065afce80a6dffbbf05d0ba6c1efd6dfe3ade5`
+- points-comparison.json — `7c993bffa75ec81f9720660d8946af200c119ebe8fb31ac52765ab8c4f167348`
 - [bench-2026-10-17-014045.md](bench-2026-10-17-014045.md) — `efc71aa7d7a8f331ec5c28e7de3611d267f26d6f4d11e4505d019345ba32b87e`
 - [2026-10-17-round2-optimization.md](../../../experiments/2026-10-17-collection-notes/2026-10-17-round2-optimization.md) — `959c49d877aea2cdf42be63407258cc36bbc6b27f33369c5532c83cb08915274`
-- [baseline.json](../../artifacts/2026-10-17-round2/baseline.json) — `5eed7f7213b88af3102d6a692ffce4c2c4d45ee01aef8d9b4b6a60cd938f4217`
-- [source-manifest.json](../results/2026-10-17-005041/source-manifest.json) — `546abe0786f2f4b0ed17546dbabc77f5dba6559fe2904a1fac78d9c773c524eb`
-- [compiler-input-audit.json](../results/2026-10-17-005041/compiler-input-audit.json) — `79e217d6536794ff234c6f1c854d68ff065dcb4a99b02976c594583480bbe9da`
-- [parallel-plan.json](../results/2026-10-17-005041/parallel-plan.json) — `ab4e13c647b978bb631c036ca6a554e1a36004040fc18299d58d15bd3a118beb`
-- [source.json](../../artifacts/2026-10-17-optimized-store/qualification/source.json) — `3c2958079c5c31af2cd9348313a856bdf7eea2349098817c994bab708f8ae4ad`
-- [execution-provenance.json](../../artifacts/2026-10-17-optimized-store/qualification/execution-provenance.json) — `914d9882362f8514a8f295601160f785444721b6c7cbd1514d1dd0c1e1219f69`
-- [results.json](../../artifacts/2026-10-17-optimized-store/points/new-retained/results.json) — `7c134ed364fb0037f72968e9f557d6a9af96ac45a3e39e4a651262956c902a05`
-- [results.json](../../artifacts/2026-10-17-optimized-store/points/new-stable/results.json) — `290d8a7e49bd72abbb00101eb89500a4b68b8a5afee1a5a2c8ddbd94657edc2d`
-- [points-comparison.json](../../artifacts/2026-10-17-optimized-store/points-comparison.json) — `e971e3547eb7f513589276376f9f6ec119093df90c122a2dcdf5894ecb646cea`
-- [test-only-refreeze.json](../../artifacts/2026-10-17-optimized-store/test-only-refreeze.json) — `66c499c2e15e75bbbd008a43d41ee11c2249a5845d0980572c1f173760e04095`
-- [results.json](../../artifacts/2026-10-17-round2/combined/points/new-retained/results.json) — `86ad986119294638efed029795627dd1d7b19e651aee997994a568a9bb6d49b5`
-- [results.json](../../artifacts/2026-10-17-round2/combined/points/new-stable/results.json) — `19f9bf59048b3831ce5d536a03575e01c5ad8411846d9745104479f3a58bafdf`
-- [native-summary.json](../../artifacts/2026-10-17-round2/qualification/native-summary.json) — `e99066193d2ce82863f932770f79c9ae0bb9fe9d3ee9f4187d364fe0a5e9a7a6`
-- [qualification.md](../../artifacts/2026-10-17-round2/qualification/qualification.md) — `8c42c0cbf469fe2fb6feb242d500db407bf07ff7b5c7d3b0a7f6b35db582b6ed`
-- [ic-report.json](../../artifacts/2026-10-17-round2/qualification/ic-report.json) — `10a6f00dbde21fca941c1accb79975f1ed6d24e4bd01b9c572b095f8122323aa`
-- [apps-report.json](../../artifacts/2026-10-17-round2/qualification/apps-report.json) — `b38ada6a42f53508e4b83ceddebc4da9301ad6aa7e48de8ffd465f8076160c73`
-- [execution-provenance.json](../../artifacts/2026-10-17-round2/qualification/execution-provenance.json) — `5fa6a1e16d95eab980b0d66d2c1abad125b657db33371ccfaf981879caedd13d`
-- [execution.json](../../artifacts/2026-10-17-round2/qualification/execution.json) — `1c19c807bf85be85ab6ff56c810030637952db98096f1bbeb88327f86d0389a4`
-- [report.md](../../artifacts/2026-10-17-round2/read-codegen/report.md) — `054e56226ff9d00269a9e82d331b95b7eea26d3f9e3d1a29fd79f474003b3558`
-- [report.md](../../artifacts/2026-10-17-round2/scalar-inline/report.md) — `cc5a2a731efbcb0a91cdb4d61965665f370e107e30967fe72de21b8f497502e2`
-- [report.md](../../artifacts/2026-10-17-round2/compact-read/report.md) — `b1f936f559f80157ecb7e144ea56706126a13c087f664953b279861a338d7077`
-- [report.md](../../artifacts/2026-10-17-round2/rtree-access/report.md) — `4bc8288aba006448f7e466244d7011d1ec93f712e02a2e3acf78f4e3d8097c7b`
-- [report.md](../../artifacts/2026-10-17-round2/inline-four/report.md) — `67d6847e32b0b63a3605bf76c22d04bf0f455918d0321cace06a70366a746b36`
-- [report.md](../../artifacts/2026-10-17-round2/sequence-windows/report.md) — `30106a4539c01b368388a54f7d5c483e92880c3fb52bbc39426e0467cda7d038`
-- [report.md](../../artifacts/2026-10-17-round2/allocator-stripes/report.md) — `8e60b85d541d66ab4e12399ae99464a0221df5acd7f247d65be3313f98fd809c`
+- baseline.json — `5eed7f7213b88af3102d6a692ffce4c2c4d45ee01aef8d9b4b6a60cd938f4217`
+- source-manifest.json — `546abe0786f2f4b0ed17546dbabc77f5dba6559fe2904a1fac78d9c773c524eb`
+- compiler-input-audit.json — `79e217d6536794ff234c6f1c854d68ff065dcb4a99b02976c594583480bbe9da`
+- parallel-plan.json — `ab4e13c647b978bb631c036ca6a554e1a36004040fc18299d58d15bd3a118beb`
+- source.json — `3c2958079c5c31af2cd9348313a856bdf7eea2349098817c994bab708f8ae4ad`
+- execution-provenance.json — `914d9882362f8514a8f295601160f785444721b6c7cbd1514d1dd0c1e1219f69`
+- results.json — `7c134ed364fb0037f72968e9f557d6a9af96ac45a3e39e4a651262956c902a05`
+- results.json — `290d8a7e49bd72abbb00101eb89500a4b68b8a5afee1a5a2c8ddbd94657edc2d`
+- points-comparison.json — `e971e3547eb7f513589276376f9f6ec119093df90c122a2dcdf5894ecb646cea`
+- test-only-refreeze.json — `66c499c2e15e75bbbd008a43d41ee11c2249a5845d0980572c1f173760e04095`
+- results.json — `86ad986119294638efed029795627dd1d7b19e651aee997994a568a9bb6d49b5`
+- results.json — `19f9bf59048b3831ce5d536a03575e01c5ad8411846d9745104479f3a58bafdf`
+- native-summary.json — `e99066193d2ce82863f932770f79c9ae0bb9fe9d3ee9f4187d364fe0a5e9a7a6`
+- qualification.md — `8c42c0cbf469fe2fb6feb242d500db407bf07ff7b5c7d3b0a7f6b35db582b6ed`
+- ic-report.json — `10a6f00dbde21fca941c1accb79975f1ed6d24e4bd01b9c572b095f8122323aa`
+- apps-report.json — `b38ada6a42f53508e4b83ceddebc4da9301ad6aa7e48de8ffd465f8076160c73`
+- execution-provenance.json — `5fa6a1e16d95eab980b0d66d2c1abad125b657db33371ccfaf981879caedd13d`
+- execution.json — `1c19c807bf85be85ab6ff56c810030637952db98096f1bbeb88327f86d0389a4`
+- report.md — `054e56226ff9d00269a9e82d331b95b7eea26d3f9e3d1a29fd79f474003b3558`
+- report.md — `cc5a2a731efbcb0a91cdb4d61965665f370e107e30967fe72de21b8f497502e2`
+- report.md — `b1f936f559f80157ecb7e144ea56706126a13c087f664953b279861a338d7077`
+- report.md — `4bc8288aba006448f7e466244d7011d1ec93f712e02a2e3acf78f4e3d8097c7b`
+- report.md — `67d6847e32b0b63a3605bf76c22d04bf0f455918d0321cace06a70366a746b36`
+- report.md — `30106a4539c01b368388a54f7d5c483e92880c3fb52bbc39426e0467cda7d038`
+- report.md — `8e60b85d541d66ab4e12399ae99464a0221df5acd7f247d65be3313f98fd809c`
 
 Report generator SHA-256: `fc9e56dffa37c5a44fb23c45981f9f4279b106a2ad20257dbb94e83e1ddce1bf`; reused validator SHA-256: `6116d1125908afce0122996877fea6db4f991c949e3b8dbbc76217f0eeec29cd`. Frozen measurements were read only.

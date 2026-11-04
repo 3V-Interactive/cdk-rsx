@@ -8,7 +8,7 @@ selection `5236ba92`. Graph pool, tracing arena, saved-wire, projection, writer,
 TinyVec and HRRT experiments are absent. This does not establish complete Motoko
 feature parity or a universal workload improvement.
 
-The [receipt](qualification/persistent-request-origin-mapper-2026-10-19/receipt.json)
+The receipt
 indexes compact raw evidence and independent audits. Large canonical Wasms and
 unchanged controls stay in the shared artifact directories, pinned by hash;
 controls are not reconstructed or copied into another measurement.

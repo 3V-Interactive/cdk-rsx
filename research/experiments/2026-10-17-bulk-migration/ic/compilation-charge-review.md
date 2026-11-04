@@ -20,16 +20,16 @@ Its selected ordinary-target run has 120 lower bind prefixes, but complete
 charges are 110 lower / 10 higher, including a +125.451% sample. Those facts
 must not become a claim that every complete upgrade costs fewer cycles.
 
-[Source hashes and reviewed lines](evidence/ic-compilation-charge-review.json)
+Source hashes and reviewed lines
 pin this review to release fc21803c and the measured PocketIC16 binary. The
 [IC constraints](ic-constraints.md) separately identify the execution-rate flags
 and per-execution hard-budget boundaries.
 
 
-The separate [first-V2 control](../hash/evidence/cold-ordinary/ic.json.gz) uses twelve
+The separate first-V2 control uses twelve
 fresh process/server instances, no earlier V2 install or pre-upgrade restore:
 both variants, three trials, retained Set10k and fixed100k. The
-[independent audit](evidence/hash-cold-independent-audit.json) checks every
+independent audit checks every
 individual receipt digest. All three samples repeat exactly: Set charges
 6,908,495,471 → 6,855,837,676 (−0.7622%); fixed charges
 9,484,248,071 → 8,430,803,446 (−11.1073%). Prefixes also decrease, sixty reads

@@ -10,7 +10,7 @@ remain explicit below.
 
 ## Reporting and evidence boundary
 
-The [baseline pin](../../archive/artifacts/2026-10-17-round7/baseline.json), `c7ccb5a7…50e13e`,
+The baseline pin, `c7ccb5a7…50e13e`,
 and reporter `2ad2f638…acb726` pass review. Only round labels and the pin change;
 the strict reader is unchanged. Independent checks cover fourteen durable inputs,
 195 benchmark inputs, 26 archived/current Wasms and the runner. Comparing all
@@ -45,7 +45,7 @@ receipts agree. The [wire32 report](../../archive/benchmarks/reports/bench-2026-
 and [object32 report](../../archive/benchmarks/reports/bench-2026-10-17-113340-comparison.md) retain all 127
 residuals. Object-ABI scalar equality is not a derived-record performance claim.
 
-The [sequence prefix companion](../../archive/artifacts/2026-10-17-round7/sequences-prefix/summary.json)
+The sequence prefix companion
 passes independent review of 144 calls, 24 pairs and three exact repeats.
 All eighteen one-item cases cost another 1,015–1,716 instructions
 (+0.572–1.513% body, up to 12.585% inner); six crossing-32 cases save 7,604–11,126
@@ -99,7 +99,7 @@ unchanged. The transient Node is 448 bytes on the supported target; 64 resident
 nodes alone account for 28 KiB, not an emitted stack bound. Recursive mutations
 still carry owned nodes.
 
-The [native corpus receipt](../../archive/artifacts/2026-10-17-round7/rtree-corpus/execution.json),
+The native corpus receipt,
 `f1a85bf0…96672`, passes independent review: exact 42-file sets and bytes on each
 side, two unchanged seed files and two passing native runs. The 532-entry corpus
 covers extreme/duplicate rectangles, split, condensation, empty collapse, reuse,
@@ -158,10 +158,10 @@ all source hashes pass independent review. Final execution passes below.
 
 ## Final composition release
 
-The [composition](../../archive/artifacts/2026-10-17-round7/combined/composition.json),
+The composition,
 `98e5ffda…23bde`, passes exact in-memory reconstruction of seven approved patches
 from `cf3cede`. All eleven outputs match; the only overlap is Hash plus its
-selected-mask cleanup. The [qualification source](../../archive/artifacts/2026-10-17-round7/qualification/source.json),
+selected-mask cleanup. The qualification source,
 `c9f0bf37…39afb`, has 344 matching live/archive inputs. Every other frozen input
 is baseline-identical except the explicit freeze helper. Rejected Node/geometry
 variants and optional diagnostics are absent. The sole source archive is
@@ -175,7 +175,7 @@ hashes and both replacements pass review; frozen measured inputs remain unchange
 
 ## Final measured acceptance
 
-The [full comparison](../../archive/artifacts/2026-10-17-round7/combined/comparison/summary.json),
+The full comparison,
 `01ba00cb…ee7c4`, passes independent recomputation of all 8,820 samples and 2,940
 cases. Three trials repeat exactly. Body counts are 2,011 improvements, 793 ties
 and 136 regressions; inner counts are 1,993/793/154. All 154 body-or-inner
@@ -198,7 +198,7 @@ Hash algorithm ranking.
 
 ## Final correctness and provenance
 
-The [existing lifecycle qualification](../../archive/artifacts/2026-10-17-round7/qualification/qualification.md)
+The existing lifecycle qualification
 passes independent verification of 344 live/archive inputs, 333 build-guard inputs,
 51 live/archive artifacts and thirteen newly built Wasms. Twelve build steps and
 both actual host runners exit zero; report hashes, 68 read-only runtime inputs,
@@ -210,8 +210,8 @@ instruction install spans three rounds and restores both complete backing images
 on late failure. Same-geometry lookup is 947,991 instructions with and without
 8,192 retirements.
 
-The [new twelve-Wasm campaign](../../archive/artifacts/2026-10-17-round7/new-collection-qualification/qualification.md)
-and [two-Wasm boundary campaign](../../archive/artifacts/2026-10-17-round7/clear-qualification/qualification.md)
+The new twelve-Wasm campaign
+and two-Wasm boundary campaign
 pass separate independent source, compiler, archive, runtime and cleanup review.
 All twelve execution cases pass. Fresh current-format Hash and Radix V1/V2
 conversions exercise derived object widths 8→16, including Hash inline→external.

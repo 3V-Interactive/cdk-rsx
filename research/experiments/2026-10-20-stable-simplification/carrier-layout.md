@@ -90,5 +90,5 @@ copy, stack and allocator components. Host wall time is not a performance claim.
 Independent source and raw-trace reviews pass. Select Box caches for integration
 on complete instruction cost. The final combined RRts application still needs
 its actual IC lifecycle gates. No separate candidate KEEP/rollback claim is made.
-The compact [receipt](carrier-layout-receipt.json) pins the raw manifests, logs,
+The compact receipt pins the raw manifests, logs,
 size evidence and measurements under `rrt/tmp/stable-round3/carrier-layout/`.

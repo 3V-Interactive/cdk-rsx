@@ -48,7 +48,7 @@ retain actor-rooted collections across messages and use the same server, Map
 keys, batching and snapshot restoration. This is substantially better matched
 than the old archive, while still measuring complete storage stacks.
 
-The [host-lifetime tables](host-lifetime/artifacts/tables.md) correctly show that
+The host-lifetime tables correctly show that
 reopening the unchanged Store has a measurable fixed cost. Acquisition-only
 savings are not application savings. At 32 operations in one scope, measured
 endpoint changes span 15.2% better for retained Cell reads to 1.25% worse for

@@ -4,7 +4,7 @@ Against the matched `032600` control, this combined build improves **310 of 2,94
 
 The measured composition contains **inline fixed reference-free Radix values, specialized value-only traversal, and private-pool release admission reuse**. Grouped initialization, the bound-field cache and the original unspecialized keyless traversal are excluded. These are combined measurements, not sums of standalone gains. This build is accepted after independent review of the full benchmark, source/provenance and all 27 actual qualification Wasms.
 
-[Full absolute report](bench-2026-10-17-041451.md) · [all matched instructions](../../artifacts/2026-10-17-round4/final-comparison/instructions.csv) · [all 194 residuals](../../artifacts/2026-10-17-round4/final-comparison/regressions.csv) · [provenance receipt](../../artifacts/2026-10-17-round4/final-comparison/summary.json).
+[Full absolute report](bench-2026-10-17-041451.md) · all matched instructions · all 194 residuals · provenance receipt.
 
 Coverage is **13 families × two placements × three sizes (100, 10,000, 100,000): 78 cohorts, 2,940 cases and 8,820 samples**, with three candidate trials versus three control trials. The frozen runner, timed fixtures, protocol, catalog, PocketIC 16 and measurement intervals match the control. The receipt validates 26 actual Wasms, 414 archived source inputs, compiler closures, shard coverage and worker cleanup. Rows are independent per-case medians, not an averaged whole-suite speedup.
 
@@ -63,7 +63,7 @@ Family counts apply separately to both counters. The main 100,000-entry cases fo
 
 At 100,000 entries, Radix pair and key scans improve in the combined build, while value scans improve **45.72% retained / 47.87% stable**. This ordinary fixture stores fixed eight-byte values. The implementation also supports eligible compiled fixed widths through sixteen bytes, but the performance table does not establish variable-width, reference-bearing or all-width performance.
 
-Every body-or-inner regression, including small population and removal increases, is preserved in the [complete 194-row residual CSV](../../artifacts/2026-10-17-round4/final-comparison/regressions.csv) with absolute before/after instructions, size, operation and call count. There are no additional inner-only residuals. The material residuals and a representative removal regression are shown below.
+Every body-or-inner regression, including small population and removal increases, is preserved in the complete 194-row residual CSV with absolute before/after instructions, size, operation and call count. There are no additional inner-only residuals. The material residuals and a representative removal regression are shown below.
 
 | Collection / placement | Size | Operation | Body control → candidate (change) | Inner control → candidate (change) |
 |---|---:|---|---:|---:|
@@ -108,33 +108,33 @@ All 26 population rows at size 100,000 follow, in bytes. An arrow means control 
 | set / retained | 100,000 | 4,746,240 | 22,347,776 | 65,536 |
 | set / stable | 100,000 | 4,746,240 | 18,153,472 | 5,570,560 |
 
-Across all sizes, [1,590 population-memory rows](../../artifacts/2026-10-17-round4/final-comparison/population-memory.csv) contain 1,530 unchanged, 54 decreased and six unavailable Bloom counts. [178,020 operation-memory rows](../../artifacts/2026-10-17-round4/final-comparison/operation-memory.csv) contain 169,518 unchanged, 8,178 decreased and 324 unavailable values. No observed metric increases, disappears or is zero-filled. [All 8,178 changed operation-memory rows](../../artifacts/2026-10-17-round4/final-comparison/memory-changes.csv) retain exact values. These are committed snapshots and maxima observed at message boundaries, **not allocation traffic, intra-call peaks or dirty-page counts**.
+Across all sizes, 1,590 population-memory rows contain 1,530 unchanged, 54 decreased and six unavailable Bloom counts. 178,020 operation-memory rows contain 169,518 unchanged, 8,178 decreased and 324 unavailable values. No observed metric increases, disappears or is zero-filled. All 8,178 changed operation-memory rows retain exact values. These are committed snapshots and maxima observed at message boundaries, **not allocation traffic, intra-call peaks or dirty-page counts**.
 
 Body includes scoped access entry/finalization; inner excludes them. Both exclude Candid and host verification, and **neither is a complete billed IC call**. Read cases execute inside updates with immutable Store access, not actual queries. RTree full paged loops retain an in-memory cursor within one update; they do not measure decoded client pagination across messages. Comparisons stay within frozen workloads, not ratios between differently shaped Map, Hash and Radix traces.
 
-Correctness qualification is separate from throughput. The [new-collection lifecycle/conversion run](../../artifacts/2026-10-17-round4/new-collection-qualification/qualification.md) passed ten cases using twelve final Wasms, including changed root/child value conversion and persistent cursors. The [inline/pooled-value run](../../artifacts/2026-10-17-round4/collection-qualification/qualification.md) passed two final Wasms covering unit/fixed16 terminal presence, fixed17/variable16 external storage, reference-bearing 1024/1025 boundaries, ownership, trap/rollback/retry, KEEP and reclamation. Retained evidence is logical values and Store counters, not full memory images; same-contract KEEP does not establish migration from an older internal Radix format. The [existing application/lifecycle qualification](../../artifacts/2026-10-17-round4/qualification-final/qualification.md) passed thirteen final Wasms covering generated root installation, typed nested conversion, query discard, rollback/retry, growth, KEEP, reclamation and sparse addresses above 4 GiB. Together these campaigns cover 27 actual Wasms; their correctness probes are separate from collection throughput.
+Correctness qualification is separate from throughput. The new-collection lifecycle/conversion run passed ten cases using twelve final Wasms, including changed root/child value conversion and persistent cursors. The inline/pooled-value run passed two final Wasms covering unit/fixed16 terminal presence, fixed17/variable16 external storage, reference-bearing 1024/1025 boundaries, ownership, trap/rollback/retry, KEEP and reclamation. Retained evidence is logical values and Store counters, not full memory images; same-contract KEEP does not establish migration from an older internal Radix format. The existing application/lifecycle qualification passed thirteen final Wasms covering generated root installation, typed nested conversion, query discard, rollback/retry, growth, KEEP, reclamation and sparse addresses above 4 GiB. Together these campaigns cover 27 actual Wasms; their correctness probes are separate from collection throughput.
 
-[Fresh final-source native runs](../../artifacts/2026-10-17-round4/qualification-final/native-summary.json) record **1,138 overlapping passing executions and three ignored executions**, not 1,138 unique tests. The accepted [round decision record](../../../experiments/2026-10-17-collection-notes/2026-10-17-round4.md) preserves selection rationale, rejected experiments and all measured tradeoffs.
+Fresh final-source native runs record **1,138 overlapping passing executions and three ignored executions**, not 1,138 unique tests. The accepted [round decision record](../../../experiments/2026-10-17-collection-notes/2026-10-17-round4.md) preserves selection rationale, rejected experiments and all measured tradeoffs.
 
 Exact frozen inputs, outputs and final decision record:
 
 | Evidence | SHA-256 |
 |---|---|
-| [2026-10-17-round4/baseline.json](../../artifacts/2026-10-17-round4/baseline.json) | `edb1c491a08aaf47713bf2c3d61eac156cf0819e2da84806c289e57f3f47a359` |
-| [merged/api.json.gz](../results/2026-10-17-032600/merged/api.json.gz) | `6c3724528a6262fc1c2b573757bb3890197f02170b8ddafe08c229568fdcf55c` |
-| [merged/api.json.gz](../results/2026-10-17-041451/merged/api.json.gz) | `f8f708c6f8cffeb11e4f711f2158a68cc119b31a8c576c08aa2b670728e6abc1` |
-| [combined/composition.json](../../artifacts/2026-10-17-round4/combined/composition.json) | `869ca75667e824978ac13532f170b3693f6ab188f2234ecea4902295b1964e38` |
-| [2026-10-17-round4/full-completed.json](../../artifacts/2026-10-17-round4/full-completed.json) | `6328bd16dfc155e2467d3d70d9c0f39a9faf835fc31a584e77d7cd028170d8a1` |
-| [final-comparison/summary.json](../../artifacts/2026-10-17-round4/final-comparison/summary.json) | `13abf8357273a81203fcdf3e056139a6a85bb00d2a56890bc905b6c6a57e0726` |
-| [final-comparison/instructions.csv](../../artifacts/2026-10-17-round4/final-comparison/instructions.csv) | `03e7714f7469a8e3924714e547c7fd7c331d1a21f689938776b4a409355695d8` |
-| [final-comparison/regressions.csv](../../artifacts/2026-10-17-round4/final-comparison/regressions.csv) | `ac036a93f1f2ed56d737eb86ecf961708f43c7ce522a43586d4906c1044f6644` |
-| [final-comparison/population-memory.csv](../../artifacts/2026-10-17-round4/final-comparison/population-memory.csv) | `bab0ca5901dd291d1e086707a0557c0389040b2a52929082de6d2a1c2d0d4352` |
-| [final-comparison/operation-memory.csv](../../artifacts/2026-10-17-round4/final-comparison/operation-memory.csv) | `02fe9cf1f6aa55311012e2493a812ea67ee17893e589f35952eb756eb7e8fe7c` |
-| [final-comparison/memory-changes.csv](../../artifacts/2026-10-17-round4/final-comparison/memory-changes.csv) | `0253a338637b713ba6408c808b65bfe788da7796cb20c6059f07acdb6a1905db` |
-| [final-comparison/repetition.csv](../../artifacts/2026-10-17-round4/final-comparison/repetition.csv) | `84839fe00684086e66afeabf8f0623c1aee080d18dd2bed1aeef6327722f9682` |
-| [qualification-final/native-summary.json](../../artifacts/2026-10-17-round4/qualification-final/native-summary.json) | `e813c395544d14fb3e4087e0426eec4d86bdbeb9ff26f6aaf67cd20c0c5e8ab7` |
-| [new-collection-qualification/summary.json](../../artifacts/2026-10-17-round4/new-collection-qualification/summary.json) | `8ba04f8dce35348cc7f7e3879a1d4fea8127bcaee8267e935e2d2501e11bc412` |
-| [collection-qualification/summary.json](../../artifacts/2026-10-17-round4/collection-qualification/summary.json) | `ee7a5f5c638ad0762571ac8e175d5ad88d16554d1763a844010562b6df7ec41d` |
-| [qualification-final/qualification.md](../../artifacts/2026-10-17-round4/qualification-final/qualification.md) | `3a4a747b6b69e53684812a822d84916b45232dfa5c9f54dd4581ae1aaaa6617c` |
-| [qualification-final/execution-provenance.json](../../artifacts/2026-10-17-round4/qualification-final/execution-provenance.json) | `ab95f395a9183aa1b2d2f393efe7070c7d39d35ccc55ca955c75aa150faa5c87` |
+| 2026-10-17-round4/baseline.json | `edb1c491a08aaf47713bf2c3d61eac156cf0819e2da84806c289e57f3f47a359` |
+| merged/api.json.gz | `6c3724528a6262fc1c2b573757bb3890197f02170b8ddafe08c229568fdcf55c` |
+| merged/api.json.gz | `f8f708c6f8cffeb11e4f711f2158a68cc119b31a8c576c08aa2b670728e6abc1` |
+| combined/composition.json | `869ca75667e824978ac13532f170b3693f6ab188f2234ecea4902295b1964e38` |
+| 2026-10-17-round4/full-completed.json | `6328bd16dfc155e2467d3d70d9c0f39a9faf835fc31a584e77d7cd028170d8a1` |
+| final-comparison/summary.json | `13abf8357273a81203fcdf3e056139a6a85bb00d2a56890bc905b6c6a57e0726` |
+| final-comparison/instructions.csv | `03e7714f7469a8e3924714e547c7fd7c331d1a21f689938776b4a409355695d8` |
+| final-comparison/regressions.csv | `ac036a93f1f2ed56d737eb86ecf961708f43c7ce522a43586d4906c1044f6644` |
+| final-comparison/population-memory.csv | `bab0ca5901dd291d1e086707a0557c0389040b2a52929082de6d2a1c2d0d4352` |
+| final-comparison/operation-memory.csv | `02fe9cf1f6aa55311012e2493a812ea67ee17893e589f35952eb756eb7e8fe7c` |
+| final-comparison/memory-changes.csv | `0253a338637b713ba6408c808b65bfe788da7796cb20c6059f07acdb6a1905db` |
+| final-comparison/repetition.csv | `84839fe00684086e66afeabf8f0623c1aee080d18dd2bed1aeef6327722f9682` |
+| qualification-final/native-summary.json | `e813c395544d14fb3e4087e0426eec4d86bdbeb9ff26f6aaf67cd20c0c5e8ab7` |
+| new-collection-qualification/summary.json | `8ba04f8dce35348cc7f7e3879a1d4fea8127bcaee8267e935e2d2501e11bc412` |
+| collection-qualification/summary.json | `ee7a5f5c638ad0762571ac8e175d5ad88d16554d1763a844010562b6df7ec41d` |
+| qualification-final/qualification.md | `3a4a747b6b69e53684812a822d84916b45232dfa5c9f54dd4581ae1aaaa6617c` |
+| qualification-final/execution-provenance.json | `ab95f395a9183aa1b2d2f393efe7070c7d39d35ccc55ca955c75aa150faa5c87` |
 | [Final decision record](../../../experiments/2026-10-17-collection-notes/2026-10-17-round4.md) | `ae388dc981c16706ec45c66ec09041e7132ec264d367f0081a533c037e782851` |

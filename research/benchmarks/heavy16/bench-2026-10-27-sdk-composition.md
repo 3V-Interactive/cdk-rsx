@@ -103,9 +103,9 @@ also identified stale graph benchmark policy oracles; their subsequent removal
 and graph-specific qualification use the separate follow-up above, with the SDK
 unchanged. They do not relabel the frozen Heavy16 images.
 
-[Compact receipts](evidence/2026-10-27-sdk-composition/capture-index.json)
+Compact receipts
 preserve exact source archives, manifests, results, lifecycle checks and diagnostic
-logs. [Control references](evidence/2026-10-27-sdk-composition/control-references.json)
+logs. Control references
 hash the unchanged previous evidence. Full raw trace shards and executable
 binaries remain local under `/dev/shm/newstack-sdk-composition-20261027/`;
 the compact copies are not a standalone replay bundle. One matched run per arm

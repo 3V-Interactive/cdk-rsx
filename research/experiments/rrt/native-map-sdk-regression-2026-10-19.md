@@ -24,7 +24,7 @@ from 329,326,068 to 329,327,856 instructions. This sum combines scenario interva
 means with different call counts; it is a comparison statistic, not a weighted
 application mix, per-call mean or throughput measurement. Complete per-case
 instructions and separate cycle debits are retained in the
-[comparison](qualification/native-map-sdk-2026-10-19/comparison.json).
+comparison.
 
 ## Matched scope and provenance
 
@@ -75,7 +75,7 @@ the result.
 
 ## Evidence and limits
 
-The [packet receipt](qualification/native-map-sdk-2026-10-19/receipt.json)
+The packet receipt
 indexes raw per-trial results, phase4 comparison inputs, all canonical and
 diagnostic modules, observer proofs, Cargo-stage evidence, source contents,
 tool identities and logs. An independent IC review verifies all 352 inputs,

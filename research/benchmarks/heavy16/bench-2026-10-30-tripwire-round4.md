@@ -57,7 +57,7 @@ Selected factory is `b4cc74d1dc2839d5d9b0fc696b29db0bfd5010e8`; installed SHA-25
 Recorded installed sizes fit the approximately 2% budget against the fresh
 3,659,917-byte control.
 
-The [fresh-control comparison](../../experiments/2026-10-30-tripwire-round4/review/fresh-control-vs-preserved-comparison.json)
+The fresh-control comparison
 reproduces the prior `12f01f912ba7` image's complete costs, work, traffic,
 latency and memory exactly. Fresh Wasm adds four bytes; its archived source
 closure matches all 999 inputs. The compiled-section comparison is retained.
@@ -88,9 +88,9 @@ LZ4 block under a ten-byte header. Authentication and fixed admission precede
 decompression; output is bounded to 2 MB, exact length/header agreement is
 checked, and temporary heap buffers cannot enter queues. Only admitted fields
 enter existing retained chunks. The
-[dependency and source review](../../experiments/2026-10-30-tripwire-round4/review/compression-source-review.json)
+dependency and source review
 pins checksum-verified `lz4_flex =0.14.0` with safe encode/decode and checked
-decode. The [combined source proof](../../experiments/2026-10-30-tripwire-round4/review/combined-envelope-source-review.json)
+decode. The combined source proof
 contains exactly clock plus envelope, without common-route metadata. Neither
 changes persisted memory fields, saved retries, batching, priorities or physical
 accounting. Changed peer contracts require matching fresh installations, with no
@@ -98,13 +98,13 @@ old-byte decoder, migration or negotiation.
 
 Standalone LZ4 fails the instruction objective: **+294,762,799 I**, including
 394,880,000 additional page I, despite saving 14,035,994,402 cycles. The
-[paired page review](../../experiments/2026-10-30-tripwire-round4/review/compression-page-paired-review.json)
+paired page review
 locates the increase in heap/provider regions; no matched receive/timer adds
 any 64 KiB region below 32.
-The [measured combination](../../experiments/2026-10-30-tripwire-round4/review/combined-envelope-vs-compression-comparison.json)
+The measured combination
 reproduces clock's exact standalone delta against compression, with pages,
 bytes and calls unchanged. These are measured results, not added predictions.
-Sharing compressed-input and decoded-output [receive workspace](../../experiments/2026-10-30-tripwire-round4/review/workspace-vs-combined-comparison.json) saves another
+Sharing compressed-input and decoded-output receive workspace saves another
 1,376,947 I and 2,753,894 cycles. Its 38 fewer access/dirty region pairs save
 6,080,000 page I while other I rises 4,703,053. **388,800,000 additional page I
 versus control remain**; coalescing does not solve the full overhead.
@@ -112,7 +112,7 @@ versus control remain**; coalescing does not solve the full overhead.
 Native qualification is distinct: clock passes 125 checks across default and
 Tripwire; metadata passes 170 plus callback compilation; compression passes 193
 plus callback compilation; the combined source passes 123 plus callback
-compilation. The [workspace source/native review](../../experiments/2026-10-30-tripwire-round4/review/compression-workspace-source-review.json)
+compilation. The workspace source/native review
 passes 250 checks. Application producer bytes match the frozen corpus. Metadata's
 first compile-only type-inference failure, compression's callback adaptation and
 probe-link failures, an excluded mixed-profile probe, and a Heavy launch blocked
@@ -122,7 +122,7 @@ Pack16/zero-word packing was excluded after poor native compression; unsafe
 encoder research was not adopted. The selected workspace retains safe encoding
 and decoding.
 
-Actual [IC qualification](../../experiments/2026-10-30-tripwire-round4/final-qualification/qualification.json)
+Actual IC qualification
 passes five lifecycle checks on selected Heavy image `494ffe07483c` and 15 on
 separate callback image `5e61e0d2afa5`, including expected trap counts 1/1/2.
 Same-image drained KEEP, pending-work rejection/resumption and callback recovery

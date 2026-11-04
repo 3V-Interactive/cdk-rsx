@@ -172,8 +172,8 @@ row adds no region fee; writing the second adds 160,000. The last summary ends
 exactly at the descriptor bank. This tests absolute geometry, not a claim that
 the default 512-row bank spans multiple charged regions.
 
-Checked all 15 rows in [compact](../results/compact.json) and
-[compact-large](../results/compact-large.json) for charge/phase/memory arithmetic
+Checked all 15 rows in compact and
+compact-large for charge/phase/memory arithmetic
 and equal trace, work, logical state, payload-placement digest, probe count and
 reservation within each shared-packed/compact pair. Reproduced every output
 field of the following five rows. An independent interval-boundary walker

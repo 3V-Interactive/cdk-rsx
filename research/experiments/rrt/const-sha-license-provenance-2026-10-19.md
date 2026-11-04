@@ -42,7 +42,7 @@ should carry only the needed SHA-256 implementation. This is separate from
 selecting the experiment on performance grounds; no new cryptographic algorithm,
 digest format, contract version, or graph acceptance limit is proposed.
 
-The [receipt](experiments/const-sha/evidence/license-provenance/receipt.json)
+The receipt
 indexes twelve primary-source responses, their retrieval URLs/status/headers,
 and an archive hash. It preserves the empty successful response as evidence.
 The [compile experiment](experiments/const-sha/README.md) remains unselected.

@@ -90,7 +90,7 @@ regions. Runtime source hashes are:
 | `engine/commit.rs` | `81a2fb2f3180a5bd5eedb22a5ffa961c232cc23909984664cf92445ff67092cb` |
 | `engine/save_tests.rs` | `7591274132dd10bd97d5bc31fd38d85c4c7b26347104ef46a6a63eef86120931` |
 
-The [complete source guard](source-before.json) covers 1,881 materialized tracked
+The complete source guard covers 1,881 materialized tracked
 factory files and all 429 tracked SDK files. Its normalized content manifest
 SHA-256 is `c29c2d51853a20d229a77ced0221017beb5b30f1abde839867c692fcafd37188`;
 the receipt records the exact algorithm, commits and tree identities. Sparse
@@ -117,11 +117,11 @@ checks include new failure-before-edit/fallback/Drop checks; existing timeout,
 retry, uncertainty, reentrancy and migration checks; and the real composed root
 rebind/history/replay plus all seven generated graphs. No source fix was needed.
 
-The [native receipt](native-receipt.json) records exact commands, freshness
-controls and hashes. [Default Takt](takt-default.log), [Tripwire Takt](takt-tripwire.log)
-and [Fourcans logs](fourcans-tripwire.log), [full metadata](native-metadata.json.gz)
-and [compiler identity](native-toolchain.txt) preserve the run. Every file in
-[the after guard](source-after.json) matches the before guard, and both Git roots
+The native receipt records exact commands, freshness
+controls and hashes. Default Takt, Tripwire Takt
+and Fourcans logs, full metadata
+and compiler identity preserve the run. Every file in
+the after guard matches the before guard, and both Git roots
 remain clean. The target lease was returned immediately afterward.
 
 Native tests do not establish actual install/KEEP or performance. The standalone
@@ -130,11 +130,11 @@ and actual lifecycle checks remain integration gates.
 
 ## Standalone Heavy16 result: pass
 
-The [independent matched comparison](../review/state-copy-matched-comparison.json)
+The independent matched comparison
 passes for candidate artifact
 `b1cef1bcdcc3d18d725e811049d5615ec5d2a3911d816deadf773eb0c80073a5`
 against fresh control `6160b8fb71ebe323f89cd7cd32b1ae5a95fdf4408312ed4fd404159e5db9f695`.
-The [complete raw audit](../review/state-copy-raw-audit.json) records
+The complete raw audit records
 81,770,459,808 instructions and 343,327,078,616 cycles: reductions of
 546,379,656 instructions (0.66375%) and 1,092,759,312 cycles (0.31728%). The
 instruction change is entirely timer-executor computation outside the page
@@ -146,8 +146,8 @@ memory are unchanged. Root p50/p95/max remain 4.8/12.6/19.8 seconds; drained Was
 memory remains 269,484,032 bytes and stable memory remains zero. Installed Wasm
 is 3,660,004 bytes, +10,824 bytes (0.29661%) versus fresh control.
 
-[Canonical review](../review/state-copy-canonical-review.json) and
-[bounded WABT review](../review/state-copy-and-flat-static-review.json) preserve
+Canonical review and
+bounded WABT review preserve
 artifact/source and compiler evidence. This standalone win does not predict the
 combined receive/state-copy result by adding individual savings. Combined
 measurement and actual lifecycle qualification remain with the root.

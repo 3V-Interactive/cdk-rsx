@@ -6,7 +6,7 @@ are separate from the frozen 014045 optimization report. The
 [collection source review](2026-10-17-new-collections-papers.md) provide the
 background for the new actual Wasm results.
 
-The completed [022339 matrix](../../archive/benchmarks/results/2026-10-17-022339/merged/api.json.gz)
+The completed 022339 matrix
 contains 8,820 samples: 2,940 cases, three trials each, with exact repetition of
 both instruction intervals. Raw SHA-256:
 `5af6edcd490df6e8cfcde890573e8324f98213689f72e5ebfddf1997279fd9d1`.
@@ -21,7 +21,7 @@ algorithm comparison.
 
 The first full 100k Hash survivor verification query exceeded the SDK reply
 envelope, despite its estimated reply fitting the IC transport limit. The
-[021407 smoke receipt](../../archive/benchmarks/results/2026-10-17-021407/execution.json) records
+021407 smoke receipt records
 the failure for HashMap and HashSet in both backings; the
 [first worker log](../../archive/benchmarks/results/2026-10-17-021407/workers/worker-0001/run.log)
 identifies `reply exceeds 128 KiB envelope limit` from `api_check`. Current
@@ -41,7 +41,7 @@ existing query endpoint. It independently checks exactly 32 missing keys,
 unchanged values for every survivor, and the exact remaining collection length.
 This work is outside benchmark timers. It preserves the SDK limit and exact
 verification without adding a product paging API. The
-[corrected 022147 smoke](../../archive/artifacts/2026-10-17-new-collections/hash-smoke-summary.json)
+corrected 022147 smoke
 passes all 174 samples for 100k HashMap/HashSet in both backings. Its four
 clear-32 cases each complete 196 bounded queries. This validates the verifier
 against the actual SDK envelope; it is not the full collection matrix.

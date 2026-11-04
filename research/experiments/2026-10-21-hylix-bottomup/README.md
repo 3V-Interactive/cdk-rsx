@@ -34,12 +34,12 @@ retains 14 audit /67 workload vectors,
 outside that claim. Fresh native suites pass **345 checks**: SDK 176+30 docs and
 RRts 134+five docs, with **958 source guards unchanged**.
 
-- [Independent final audit](../../benchmarks/heavy16/evidence/2026-10-21-bottomup/independent_final_audit.json)
-- [Final dual-engine audit and protection](../../benchmarks/heavy16/evidence/2026-10-21-bottomup/final_core_aggregate.json)
-- [Hylix comparison](../../benchmarks/heavy16/evidence/2026-10-21-bottomup/hylix_comparison.json)
-- [Native review](../../benchmarks/heavy16/evidence/2026-10-21-bottomup/native_review.json)
-- [Integration source review](../../benchmarks/heavy16/evidence/2026-10-21-bottomup/source_review.json)
-- [Compact identities and review hashes](selected-main.json)
+- Independent final audit
+- Final dual-engine audit and protection
+- Hylix comparison
+- Native review
+- Integration source review
+- Compact identities and review hashes
 
 Complete instructions include maintenance and memory fees; queries, aborted DTS
 and scheduler-only accounting are excluded. Exported fees cover heap only; the
@@ -65,12 +65,12 @@ The audited existing leaf-prefix 300k artifact saves **3.04%** and uses
 **21,823,488 stable bytes** versus 41,025,536; several reads/single transfers
 regress. Its separate 3M screen saves 6.55%/46.87% instructions/capacity, but
 Heavy16 is +0.033% at 68 rounds. The layout remains unselected.
-[Exact 300k audit](../../benchmarks/heavy16/evidence/2026-10-21-bottomup/leaf-prefix-review.json).
+Exact 300k audit.
 
 The repetition capture failed a host assertion before its planned trace ticks.
 Its partial receipt, query inspection and fresh snapshots from all 16 canisters
 do not qualify the planned two-tick repetition comparison or cache savings.
 Class-fit stopped before implementation. Population fixtures
 reached preparation/native/host checks; canonical Wasm/IC runs were cancelled.
-All further experiments are cancelled. [Capture receipt](../../benchmarks/heavy16/evidence/2026-10-21-bottomup/repetition-capture.json)
-and [batch closure](../../benchmarks/heavy16/evidence/2026-10-21-bottomup/batch-closure.json).
+All further experiments are cancelled. Capture receipt
+and batch closure.

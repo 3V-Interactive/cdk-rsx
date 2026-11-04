@@ -1,7 +1,7 @@
 # Tiny bounded vectors: independent source review
 
 No blocking source issue found in `76a54fcf` on `c44a48cb`. The
-[receipt](tiny-bounded-vectors-review-2026-10-19.json) pins eight implementation and
+receipt pins eight implementation and
 test files. The author reports 22 focused tests passing; this reviewer ran no
 builds or tests. Native mechanism savings do not establish application throughput
 or actual-IC lifecycle qualification.

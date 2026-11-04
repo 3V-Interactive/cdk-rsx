@@ -50,14 +50,14 @@ target insertion, and per-leaf frees/trim. The zero-sized default observer has a
 empty monomorphized call. No instruction-speed claim follows from the native
 tests.
 
-The full SDK inventory in [source-flat-final.sha256](evidence/source-flat-final.sha256)
+The full SDK inventory in source-flat-final.sha256
 is unchanged after verification; inventory-file SHA256:
 `1a5bcbac0016e7e64b83063dcc0d90e383d23c45157ed2de82f47edd86918340`.
 
 | Verification | Result and scope |
 | --- | --- |
-| [Focused native tests](evidence/native-flat-final.txt) | 6 passed: both placements, empty/leaf/split sizes, complete scalar data, adoption/placement/reopen and later mutations, one declaration and mapper call per entry, hidden and surviving aliases, destination address reuse with fresh incarnations, and first/middle/final traps with complete two-arena restoration. |
-| [Actual-build compiler contracts](evidence/contracts-flat-final/summary.json) | 7 passed: owned snapshot positive control; private token, borrowed-reader capture, write-capability, and reference-bearing key/value/target negative controls. Uses `cargo build`, so inline const assertions are monomorphized. |
+| Focused native tests | 6 passed: both placements, empty/leaf/split sizes, complete scalar data, adoption/placement/reopen and later mutations, one declaration and mapper call per entry, hidden and surviving aliases, destination address reuse with fresh incarnations, and first/middle/final traps with complete two-arena restoration. |
+| Actual-build compiler contracts | 7 passed: owned snapshot positive control; private token, borrowed-reader capture, write-capability, and reference-bearing key/value/target negative controls. Uses `cargo build`, so inline const assertions are monomorphized. |
 | Formatting and staged whitespace | `cargo fmt ... -- --check` and `git diff --cached --check` passed for the source commit. |
 
 Native traps use the existing test-host full-image rollback simulation, including

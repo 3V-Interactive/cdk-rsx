@@ -6,15 +6,15 @@ All three recorded **exact** comparisons pass **107 primary rows, 1,667 logical 
 
 | Alternative | Status | Frozen mechanism / canonical source | Wasm | Cheaper / tied / costlier | Complete 107-row evidence |
 | --- | --- | --- | --- | ---: | --- |
-| Native Lazy | Rejected for this selection | `a660df72` / `5f6e6198` | `79e75992…` | 19 / 52 / 36 | [CSV](native-lazy.csv) |
-| Minima H1 | Unselected | `d45ac7e9` / `91e90bb5` | `ef46ab6f…` | 10 / 86 / 11 | [CSV](minima-h1.csv) |
-| Minima H3 | Rejected for this selection | `0631f23a` / `d28f30a0` | `632e1dc5…` | 17 / 61 / 29 | [CSV](minima-h3.csv) |
+| Native Lazy | Rejected for this selection | `a660df72` / `5f6e6198` | `79e75992…` | 19 / 52 / 36 | CSV |
+| Minima H1 | Unselected | `d45ac7e9` / `91e90bb5` | `ef46ab6f…` | 10 / 86 / 11 | CSV |
+| Minima H3 | Rejected for this selection | `0631f23a` / `d28f30a0` | `632e1dc5…` | 17 / 61 / 29 | CSV |
 
-[Input hashes and complete qualification scope](inputs.json) retain full source/Wasm identities, original comparator hashes, all population totals and capacity checkpoints. Each CSV preserves every operation name, exact instruction/fee totals and means, gains, ties and regressions. Costs below are whole instructions per sample, including fees; ordinary stable fees are unavailable separately, not zero. No sum of unrelated means is presented as throughput.
+Input hashes and complete qualification scope retain full source/Wasm identities, original comparator hashes, all population totals and capacity checkpoints. Each CSV preserves every operation name, exact instruction/fee totals and means, gains, ties and regressions. Costs below are whole instructions per sample, including fees; ordinary stable fees are unavailable separately, not zero. No sum of unrelated means is presented as throughput.
 
 Frozen source diffs preserve the experiments independently of disposable
-worktrees: [Lazy](native-lazy.patch), [H1](minima-h1.patch) and
-[H3 over H1](minima-h3.patch). Apply these context-free patches only to their
+worktrees: Lazy, H1 and
+H3 over H1. Apply these context-free patches only to their
 recorded parent commits with `git apply --unidiff-zero`. They are reproduction
 artifacts, not supported runtime alternatives.
 

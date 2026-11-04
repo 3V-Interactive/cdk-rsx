@@ -13,8 +13,8 @@ uses the ordinary production `srrt_reactor::ic::start` and
 endpoints; the benchmark endpoints, limits, byte contracts and application code
 are unchanged. No runtime fix or workaround was required.
 
-The [actual result](actual-ic.json), [trap log assertions](callback-trap-logs.json)
-and [receipt](receipt.json) preserve the exact tested boundaries:
+The actual result, trap log assertions
+and receipt preserve the exact tested boundaries:
 
 | Gate | Observation |
 | --- | --- |

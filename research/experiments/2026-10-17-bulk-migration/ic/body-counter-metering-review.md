@@ -36,7 +36,7 @@ while executing the call. Its distinct accessed/dirty bytemap and globals enforc
 Those limit counters are separate from the 64 KiB fault-cost regions and from
 64 KiB Wasm growth units. None is a measurement of peak memory capacity.
 
-[Exact source hashes and reviewed lines](evidence/ic-body-counter-metering-review.json)
+Exact source hashes and reviewed lines
 pin the complete chain. The rule establishes that this cost mechanism is
 visible to our metric. It does not prove that every observed 80k/160k residual
 comes from the persistent ranges in a native trace, which omits canister

@@ -2,7 +2,7 @@
 
 No blocking source issue found in production `beb24ecb511d997201581f0858d0b1384d229726`
 against `74c53af1`. This is a read-only review, not Wasm or actual-IC qualification.
-The [receipt](rechain-idempotency-snapshot-review-2026-10-19.json) pins nine reviewed
+The receipt pins nine reviewed
 source files; the author's 15 unchanged-input hashes and all 53 compact replay
 archive members were also verified. No builds or tests were repeated.
 

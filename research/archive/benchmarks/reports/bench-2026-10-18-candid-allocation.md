@@ -40,12 +40,12 @@ The standard application matrix covers 100, 10,000 and 100,000 sizes, all four c
 The long baseline and selected variant each execute 12,288 business calls. All actions, replies and affected state match, as do the original 32-action prefixes. Source, binary and PocketIC hashes are frozen before and after. The independent IC review recomputes counter deltas and comparisons.
 
 - [Complete benchmark packet and reproduction instructions](../../../experiments/2026-10-18-candid-allocation/bench/README.md).
-- [All standard comparison rows](../../../experiments/2026-10-18-candid-allocation/bench/codec32-comparison/comparison.json) and [long-run rows](../../../experiments/2026-10-18-candid-allocation/bench/long-comparison/comparison.json).
+- All standard comparison rows and long-run rows.
 - [Rejected allocator policies](../../../experiments/2026-10-18-candid-allocation/allocator-locality.md).
 - [Independent IC review](../../../experiments/2026-10-18-candid-allocation/ic-review.md).
 - [Runtime memory guide and limits](../../../../docs/runtime-memory.md).
 
-The [native/static check](../../../experiments/2026-10-18-candid-allocation/native-check.json) passes 1,513 Rust test executions across 275 groups, with zero failures and three ignored cases; repeated feature configurations count separately. Authoring, build tooling, codec contracts and actual wasm64 compile probes also pass.
+The native/static check passes 1,513 Rust test executions across 275 groups, with zero failures and three ignored cases; repeated feature configurations count separately. Authoring, build tooling, codec contracts and actual wasm64 compile probes also pass.
 
 The [actual IC lifetime qualification](../../../experiments/2026-10-18-candid-allocation/codec-lifecycle.md) passes with two freshly built, different V1/V2 binaries. It holds a decoded compact allocation across await while other calls exhaust the compact area, checks query discard and traps both inside and after allocation scopes, grows into general memory, verifies free/reuse, and performs KEEP with root preservation and transient reset.
 

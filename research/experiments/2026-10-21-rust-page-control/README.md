@@ -7,7 +7,7 @@ collection allocators and RSX runtime changes. Fresh reviewers added rollback
 and copy-boundary experiments; an additional collection curve tests how many
 lookups per call are needed before locality helps in these workloads.
 
-The [evidence manifest](evidence/manifest.json) indexes retained traces, exact
+The evidence manifest indexes retained traces, exact
 sources/build identities, complete matrices, rejected captures and review notes.
 Validate the packets without building or calling a canister:
 

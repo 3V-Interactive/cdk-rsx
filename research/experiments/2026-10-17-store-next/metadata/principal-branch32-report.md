@@ -11,8 +11,8 @@ runtime files supplied by that lane, over the selected E2 cache fix.
 | Principal codec | `a231094869defb55a0a4d2cbcf3f8e32a3c3d99fcf6c45b77bc4f29d73eef24c` |
 | Map | `47da0f7070af4a5465bd4b3931bc909a8d2fecd5488f076d1b9bd73eb3c49f18` |
 
-[Exact patch](evidence/principal-branch32.patch) and
-[SDK source inventory](evidence/source-principal-branch32.json) are retained.
+Exact patch and
+SDK source inventory are retained.
 The fixture is the source committed in `f486cab` (and unchanged in `0d1c6ed`).
 The earlier leaf-clamp experiment was fully removed before this build.
 
@@ -20,7 +20,7 @@ The compiler, canonical wasm64 build, typed endpoints and PocketIC 16 applicatio
 subnet match the [cache screen](cache-report.md). The fresh candidate artifact is
 2,753,475 bytes, SHA256
 `1b95012b8a57c9adabb64dbeb0f7a05e3eac2391eabe8752e58e75c025f1adbc`.
-[Build manifest](evidence/artifacts-principal-branch32/metadata.SHA256SUMS).
+Build manifest.
 
 There are 150 freshly populated cases per artifact and 13 named operations × three
 repetitions within each case, for 5,850 matched operation samples. Insert/remove
@@ -59,12 +59,12 @@ rejects the general geometry adjustment; it does not dispute Principal's truthfu
 codec declaration or the Principal lane's narrower measurements. This matrix has
 no fixed 17–32-byte key and cannot establish a replacement tier's behavior.
 
-Original [result bytes](evidence/ic-principal-branch32/results.json.gz) are
-losslessly compressed. See all [operation deltas](evidence/comparison-principal-branch32/operations.csv),
-[memory deltas](evidence/comparison-principal-branch32/memory-deltas.json),
-[summary](evidence/comparison-principal-branch32/summary.json),
-[native probe](evidence/native-principal-branch32.txt) and
-[build log](evidence/build-principal-branch32.txt).
+Original result bytes are
+losslessly compressed. See all operation deltas,
+memory deltas,
+summary,
+native probe and
+build log.
 
 ```sh
 python3 compare.py evidence/ic-cache-actor/results.json.gz \

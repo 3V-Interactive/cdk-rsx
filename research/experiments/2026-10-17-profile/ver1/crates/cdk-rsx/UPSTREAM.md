@@ -2,7 +2,7 @@
 
 cdk-rsx is a source fork of [dfinity/cdk-rs](https://github.com/dfinity/cdk-rs),
 under Apache-2.0. Each copied crate retains its LICENSE. Exact published versions,
-archive SHA-256 hashes and source commits are recorded in [UPSTREAM.json](UPSTREAM.json).
+archive SHA-256 hashes and source commits are recorded in UPSTREAM.json.
 The fork does not depend on the original runtime crates.
 
 | Original package | Version | Local package |

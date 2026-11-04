@@ -71,6 +71,6 @@ Actual Main result SHA `d9051158d25d75b05379ff4c310f082a25d46d603c1a9084bc6c3e32
 
 Independent candidate combined-source review (adbbacc8) SHA `8a91899ce5a0a90bc47e0eee616d2c49f22e58d8bab4e160c82c9c5ac66faeb5`. Main17c8 changes from adbbacc8 are the baseline HLL restoration/tests and four documentation files; all paper and engine production files are unchanged. Main artifacts and results are independently pinned. This saved-result review is separate from full raw/source-archive qualification.
 
-Companion files: [JSON](paper-main.json), [CSV](paper-main.csv). Primary source/result and original control paths are pinned there. No source edit, build or additional benchmark was performed for this review.
+Companion files: JSON, CSV. Primary source/result and original control paths are pinned there. No source edit, build or additional benchmark was performed for this review.
 
 Main vs candidate adbbacc8: 0 primary metric differences across all 32 rows (complete instructions, heap fees/regions, and body counter summaries), 0 business-reply differences, 0 diagnostic traffic differences, and 0 profile-ledger differences. Main Wasm `f7fcfc639080114eff192379164558cd8701023e79fdb47a55e06d9a51ea7e5c` and candidate `4723456d44591d60d7c02f1948debee5b2e2950006a15169474c67e24f3d95a5` are distinct artifacts; these are separate actual runs.

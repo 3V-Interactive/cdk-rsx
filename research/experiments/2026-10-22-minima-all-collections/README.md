@@ -2,12 +2,12 @@
 
 The selected source has passed actual Main core, sketch, paper and supplementary
 operation gates. The [dated report](../../benchmarks/minima/optimization-2026-10-22.md)
-and [generated data](../../benchmarks/minima/optimization-2026-10-22.json) cover all
+and generated data cover all
 26 collection families, counting Rateless encoder/decoder together and frozen
 Map/Set separately. They retain original-to-Main and checkpoint-to-Main results
 separately; no mixed-population aggregate is presented as application throughput.
 
-The [compact evidence packet](evidence/README.md) preserves saved replies,
+The compact evidence packet preserves saved replies,
 per-function results and execution ledgers with explicit retained/omitted scope.
 
 This pass starts from `dd497158` and retains the
@@ -15,7 +15,7 @@ This pass starts from `dd497158` and retains the
 The selected compiled inputs equal experimental E `8dd48fb1`; actual Main was
 rebuilt after documentation changes. Its manifests record the then-current HEAD
 `dd497158` with selected code staged. Source/output manifests and the
-[source equivalence proof](main-qualification/source-native-equivalence.json),
+source equivalence proof,
 not that HEAD alone, identify the tested implementation.
 
 ## Accepted scope
@@ -43,18 +43,18 @@ Scalar access remains appropriate where source-page reuse cannot repay grouping.
 SDK/Store and ordinary engines remain unchanged. Actual rebuilt Main RRT
 installed **and raw** modules match the qualified controls, with matching
 compiler/flags/features/Cargo/Wasm-tool evidence in the
-[RRT reuse proof](main-qualification/rrt-exact-reuse.json). Historical Heavy16
+RRT reuse proof. Historical Heavy16
 observations are reused by exact identity; no new Heavy16 run is implied.
 
 ## Matched evidence
 
 | Evidence lane | Captured scope | Retained comparison |
 | --- | --- | --- |
-| Final core/sketch vs matched original library control | 159 core + 150 sketch scenarios, public replies and source/fixture proof | [Coverage](main-to-matched-control/coverage.md), [all functions](main-to-matched-control/functions.csv), [exact data](main-to-matched-control/comparison.json) |
-| Final core/sketch vs checkpoint | Same existing functions, separate denominator | [Coverage](main-to-checkpoint/coverage.md), [all functions](main-to-checkpoint/functions.csv), [exact data](main-to-checkpoint/comparison.json) |
-| Final thirteen paper families | 32 scenarios, 13 profile pairs, 32 IO companions, nine lifecycle stages | [Comparison](main-papers/comparison.md), [all labelled controls](main-papers/functions.csv), [profile scope](main-papers/profile-scope.json) |
-| Final supplementary APIs and builders | 37 scenarios with 32 calls each; six strict bounded profiles | [Comparison](main-operations/comparison.md), [all functions](main-operations/functions.csv), [operator receipt](main-operations/operator-receipt.json) |
-| Native source reuse | 317 engine/collection/integration/doctest passes, one existing ignore; one operation-model fixture; five paper-fixture tests | [Source/log proof](main-qualification/source-native-equivalence.json) |
+| Final core/sketch vs matched original library control | 159 core + 150 sketch scenarios, public replies and source/fixture proof | [Coverage](main-to-matched-control/coverage.md), all functions, exact data |
+| Final core/sketch vs checkpoint | Same existing functions, separate denominator | [Coverage](main-to-checkpoint/coverage.md), all functions, exact data |
+| Final thirteen paper families | 32 scenarios, 13 profile pairs, 32 IO companions, nine lifecycle stages | [Comparison](main-papers/comparison.md), all labelled controls, profile scope |
+| Final supplementary APIs and builders | 37 scenarios with 32 calls each; six strict bounded profiles | [Comparison](main-operations/comparison.md), all functions, operator receipt |
+| Native source reuse | 317 engine/collection/integration/doctest passes, one existing ignore; one operation-model fixture; five paper-fixture tests | Source/log proof |
 
 Core/sketch populations are 100,000; paper population is 2,048. Each lane retains
 its own inputs, counts, geometry, source and artifact identities. New bulk APIs

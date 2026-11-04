@@ -37,18 +37,18 @@ The new executable hash is distinct. Both full native reference JSON files are
 byte-identical, SHA-256
 `2f418e6d5c3a94a4ff7cfb2b33d3f481174849e657bbc5ebe2bbb5122267da9e`.
 
-[`reuse-native-audit.json`](reuse-native-audit.json) records a fresh immutable
+`reuse-native-audit.json` records a fresh immutable
 artifact/source audit and independent reconstruction of all 48 request/reply
 records, 943,360 bytes, using Python integer Half-Gates garbling/evaluation,
 OpenSSL AES and Noble BLAKE3. It also rechecks every frozen compiled map against
 ordinary closed-segment geometry for all 262,144 position pairs.
 
-The original [`actual-audit.json`](actual-audit.json) and its script are frozen
+The original `actual-audit.json` and its script are frozen
 as the baseline. [`audit_reuse.py`](audit_reuse.py) audits the distinct
 `reuse-001` artifacts and results and asserts the exact one-file source change,
 identical compiled-program bytes and SDK source closure, and matching per-query
 frames, counts and outputs. Its completed
-[`reuse-actual-audit.json`](reuse-actual-audit.json) is **PASS**, SHA-256
+`reuse-actual-audit.json` is **PASS**, SHA-256
 `f1cc99e6265490a7f06ab7d8644a9fb66dab080c9c6912c422e13b3546e699fe`.
 
 The fresh audit reconciles all 770 primary and 48 structural traces, all 90

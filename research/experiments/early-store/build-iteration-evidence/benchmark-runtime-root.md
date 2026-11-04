@@ -33,5 +33,5 @@ existing canister artifacts. Both completed; their performance decisions are
 separate from this orchestration fix. No canister rebuild was needed to verify
 the saved runtime-root evidence.
 
-[The receipt](benchmark-runtime-root-receipt.json) records the resolver/binary
+The receipt records the resolver/binary
 hashes and all five outcomes. Its temporary executable is deliberately untracked.

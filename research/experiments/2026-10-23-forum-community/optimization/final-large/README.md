@@ -28,11 +28,11 @@ within 512 candidates, so they retain every membership check and pay a small
 streaming overhead. We accept that explicit tradeoff. Business items, order and
 cursors match; only the four declared tag-work fields may differ.
 
-The [full current table](primary.csv), [all deltas](primary-deltas.csv),
-[physical function counts](exact-function-calls.csv) and
-[qualification](qualification-summary.json) retain exact totals and denominators.
-The [acceptance audit](final-large-acceptance-audit.json) and
-[Large-only host receipt](host-adapter-qualification-large.json) bind the exact
+The full current table, all deltas,
+physical function counts and
+qualification retain exact totals and denominators.
+The acceptance audit and
+Large-only host receipt bind the exact
 run, sources, calls and intentionally omitted post-primary profiles. Earlier
 Small receipts remain unchanged.
 
@@ -40,15 +40,15 @@ Population costs tie exactly: 15,137 calls and 632,790,801,447 instructions per
 arm. Heap/stable high-water marks also tie: after recovery, 1,207,369,728 heap
 bytes and 1,693,777,920 stable bytes. The heap limit is 3 GiB, leaving
 2,013,855,744 heap bytes of headroom; it does not cap combined storage. These are
-allocated/accounting sizes, not live payloads. See [capacity](capacity.csv).
+allocated/accounting sizes, not live payloads. See capacity.
 
-[Actual recovery](lifecycle.csv) includes traps, bounded owner/private/text
+Actual recovery includes traps, bounded owner/private/text
 observations, KEEP and fresh work. Full Large stable-byte export is **not run**;
 Small separately verifies the entire stable image. Final source profiles are
 also **not run**, while complete instruction/heap-fee/access ledgers remain.
 Seventy query-containing rows retain unavailable dirty counts, rather than zero.
 Instructions already include fees; separate ordinary-trace fees cover heap only.
 
-[Cleanup](final-runtime-cleanup.json) confirms the owned server, host, port and
+Cleanup confirms the owned server, host, port and
 temporary state are closed. Warm build caches and the user's viewer remain
 untouched. Raw SDK snapshots, Wasm and large traces stay local.

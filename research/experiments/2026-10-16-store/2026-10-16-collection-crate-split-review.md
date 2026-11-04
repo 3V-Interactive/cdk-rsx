@@ -126,8 +126,8 @@ as an IC canister.
 
 ## Executed correctness qualification
 
-The [final qualification record](../../archive/artifacts/2026-10-16-collection-crate-split/qualification/qualification.md)
-and [execution provenance](../../archive/artifacts/2026-10-16-collection-crate-split/qualification/execution-provenance.json)
+The final qualification record
+and execution provenance
 pass independent audit:
 
 - Logs contain 565 workspace passes, four Shop V1 passes, 131 Store passes without
@@ -211,4 +211,4 @@ collection benchmarks do not establish upgrade instruction or peak-memory parity
 
 The review did not run builds or modify production source. Execution logs,
 artifact provenance and the final performance comparison belong under
-[the split qualification artifacts](../../archive/artifacts/2026-10-16-collection-crate-split/README.md).
+the split qualification artifacts.

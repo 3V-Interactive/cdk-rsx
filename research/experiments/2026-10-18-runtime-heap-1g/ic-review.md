@@ -149,13 +149,13 @@ allocations or upgrades. Capacity/lifecycle receipts are separate below.
 
 ## Final actual IC qualification
 
-The [qualification packet](qualification-final/qualification.json) and
-[runtime result](qualification-final/runtime-heap.json) pass independent audit.
+The qualification packet and
+runtime result pass independent audit.
 All 35 host/artifact input hashes and 386 source entries agree before/build/run
 and match current files. Three current actual Wasm artifacts match their hashes;
 both async revisions declare memory64, the 6-GiB maximum, format 2, fixed
 16-MiB bootstrap, 1026-MiB retained base and two-MiB reset. The re-run
-[codec lifecycle](qualification-final/codec.json) uses those same async hashes.
+codec lifecycle uses those same async hashes.
 
 The runtime fixture fully initializes and verifies 100 MiB through bounded
 committed updates, holds it across an explicitly gated real callback, tests
@@ -181,7 +181,7 @@ bootstrap, retaining its module, root/live heap, high marker, capacity and
 continued writes. That old raw module has no pre-upgrade hook, so this is not an
 old-hook trap mistaken for the new guard. No old image was modified or migrated.
 
-The [native receipt](native-final.json) separately records 1,517 Rust test
+The native receipt separately records 1,517 Rust test
 executions in 275 groups, including repeated configurations, zero failures and
 three ignored tests, plus its listed tooling/compile gates. Native checks do not
 replace the actual IC results above. No remaining IC, source-safety or

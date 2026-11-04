@@ -34,7 +34,7 @@ are consistent with reuse of this lane's own earlier compilation.
 | Native Store `6dca386a91c1947b` rlib | `57cab22134ca8fcd5e14490b85337fc2d5bab23ba3276e8c38aca58c199b219d` |
 | Wasm Store `1761887669db8d36` rlib | `36ffe7edf29a7378c03e30418a27bb5016c5f5177e4c5e35a872fd5721f2bd0b` |
 
-The [audit and metadata](qualification/perf-round1-rechain-dependency-audit/audit.json)
+The audit and metadata
 preserve full artifact hashes, recorded input paths, Cargo fingerprints and
 compressed dep-info, including the debug derive variants. No cache artifact was
 deleted, replaced or rebuilt during this inspection.

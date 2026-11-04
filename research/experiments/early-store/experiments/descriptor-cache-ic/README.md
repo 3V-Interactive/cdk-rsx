@@ -59,7 +59,7 @@ The negative binary is separately installable; its rejection preserves state and
 the prior module hash. These are focused lifecycle facts, not throughput or
 whole-SDK nonregression evidence.
 
-[receipt.json](receipt.json) indexes the deterministic `evidence.tar.gz` archive:
+receipt.json indexes the deterministic `evidence.tar.gz` archive:
 all three Wasms/canonical markers/DIDs, build logs, source snapshot and post-IC
 guard, focused native log, exact runner/helpers and raw 17-check report. External
 registry/compiler and PocketIC bytes are pinned by the build/runtime receipts;

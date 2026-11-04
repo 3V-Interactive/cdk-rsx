@@ -14,7 +14,7 @@ Each execution/callback starts fresh page tracking. Grown memory is capacity,
 not live allocation or host RSS.
 
 Historical collection-operation matrices and native byte-traffic screens remain
-in dated reports and [benchmarks/results](../../../benchmarks/native-results). Their old
+in dated reports and benchmarks/results. Their old
 encoded-object canisters/runners were removed with that engine. The new native
 carriers need a fresh operation matrix; old results must not be relabeled.
 See [measurement details](../../../benchmarks/measurement.md),

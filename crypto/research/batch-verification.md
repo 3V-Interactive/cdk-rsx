@@ -155,7 +155,7 @@ both entries. Their nonzero residuals are opposites and cancel. Two genuine
 records can be added to reach the author's aggregate path above size three.
 Complete altered-transcript binding of U does not change equal h inputs yielding
 equal tau. The local [public-integer reproducer](../algo/batch/tests/research/check_hss_precursor.py)
-follows Algorithm 4 and retains [128 tested-U results](../algo/batch/tests/research/hss-precursor-counterexample.json),
+follows Algorithm 4 and retains 128 tested-U results,
 including transcript-bound choices, using RFC8032's first published signature
 as a public input. It is an algebraic review tool, not an Ed25519 verifier, a
 security proof or a test of the inaccessible 2026 construction. The finding

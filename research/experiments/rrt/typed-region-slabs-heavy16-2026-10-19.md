@@ -45,7 +45,7 @@ The public API and internal Wire protocol do not change. Consumer/API cleanup
 `4cc88afa` is not included. A fresh native DID and 580 unchanged inputs guard the
 canonical build, which takes 342.73 host seconds separately from execution.
 
-The [compact comparison](qualification/typed-region-slabs-heavy16-2026-10-19/comparison.json)
+The compact comparison
 pins raw hashes, source, scopes and the independent accounting review
 `c112ab394ca332164576ff6e597e590e486eedb616211b5364dce70fe2662d25`.
 Commands and immutable artifacts remain under `rrt/tmp/perf-round8/` in

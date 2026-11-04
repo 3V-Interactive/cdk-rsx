@@ -1,7 +1,7 @@
 # Reactor saved-completion sharing: independent IC review
 
 Read-only review of frozen `1ee070bf` on `dacd875f` finds no source blocker for
-the isolated prototype. The [receipt](reactor-saved-completion-review-2026-10-19.json)
+the isolated prototype. The receipt
 pins five exact source files. This review ran no builds or tests, and makes no
 performance or actual IC lifecycle claim. The candidate has no descriptor cache
 or counted-publication changes.

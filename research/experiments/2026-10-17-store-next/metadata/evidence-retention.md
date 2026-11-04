@@ -2,7 +2,7 @@
 
 The selected cache fix and all three rejected geometry experiments have complete
 versioned reports, source inputs, patches, build receipts, result JSON and
-comparisons. The [audit](evidence/evidence-audit.json) checks report links,
+comparisons. The audit checks report links,
 qualification hashes, six SDK source inventories, nine extended-fixture inputs,
 six artifact manifests, seven compressed results and eight local image copies.
 There are no SDK experiment changes left in this worktree. This lane has stopped

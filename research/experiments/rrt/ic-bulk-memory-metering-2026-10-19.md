@@ -5,7 +5,7 @@ length**. Wasm64 scalar and SIMD loads/stores cost **2 each**, with operand,
 address and control instructions charged separately. First-access and dirty
 tracking charges are additional. These are instruction costs, not cycles or
 native time. The [exact source](https://raw.githubusercontent.com/dfinity/ic/fc21803c3c3a8dd452b3b58b959751c41fecb89c/rs/embedders/src/wasm_utils/instrumentation.rs)
-and [hashed receipt](qualification/ic-bulk-memory-metering-2026-10-19/receipt.json)
+and hashed receipt
 are pinned to the measured runtime.
 
 Consequently, fewer initialized bytes do not specify the saving. LLVM can emit

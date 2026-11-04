@@ -1,7 +1,7 @@
 # Takt completed-mailbox discard: independent source review
 
 No blocking source issue found in `57ffa554232248912fac3c887b8bf9f55d5bce9c`,
-based on `fbae7a5e`. The [receipt](takt-completed-mailbox-discard-review-2026-10-19.json)
+based on `fbae7a5e`. The receipt
 pins five source files. This review ran no builds or tests; the author's focused
 native cases passed in test-only `bd30fff5` (seven tests, reported by the author,
 not rerun here). Production blobs are pinned separately from these inline test

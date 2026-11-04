@@ -2,7 +2,7 @@
 
 This packet preserves the original inventory, source audits, shard planner,
 merger, report publisher and their tests from cdk-rsx revision `4c13c749`.
-[source-files.json](source-files.json) records the full revision, original paths,
+source-files.json records the full revision, original paths,
 Git blob identities, modes and SHA-256 hashes. Files under `bench/` retain their
 original bytes and relative layout; `json_io.py` is an archival copy of the
 shared helper that remains in the current benchmark tools. The original

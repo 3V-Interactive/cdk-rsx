@@ -6,7 +6,7 @@ The current Map clear is expensive because it performs ordinary B+ tree deletion
 
 ## What the current measurement establishes
 
-These are the three completed, verified trials for `map/clear_all_bounded1024` in the [final merged results](../../archive/benchmarks/results/2026-10-16-205256-parallel/merged/api.json). All three trials have identical counters for each row. They were investigated while the full suite was running and remain unchanged in the [published complete report](../../archive/benchmarks/reports/bench-2026-10-16-205256.md). This table covers only clear, not the other operations in that report.
+These are the three completed, verified trials for `map/clear_all_bounded1024` in the final merged results. All three trials have identical counters for each row. They were investigated while the full suite was running and remain unchanged in the [published complete report](../../archive/benchmarks/reports/bench-2026-10-16-205256.md). This table covers only clear, not the other operations in that report.
 
 | Placement | Starting entries | Messages | Body instructions | Inner instructions | Body instructions / removed entry |
 |---|---:|---:|---:|---:|---:|
@@ -27,7 +27,7 @@ The stable case reduces Store `allocated_block_bytes` from 6,890,496 to 20,224 a
 
 There is no per-function instruction profile, allocation-traffic measurement or dirty-page profile in these rows. Attribution below is based on the executed source paths; percentages for individual helper functions would require additional instrumentation.
 
-Provenance for the selected stable 100,000-entry trial 1: canonical JSON (`sort_keys=True`, compact separators) SHA-256 `ad9d6b400eb8bda209181e6b4f941923e24488e999a974637eddd89bf4b69cf3`. This identifies the sample object within the final merged `api.json`, not the complete file. The hash was rechecked after merging and matches the original investigation's sample. The [merge provenance](../../archive/benchmarks/results/2026-10-16-205256-parallel/merged/merge-provenance.json) preserves the selected serial/parallel cohort origins. The transient JSONL journal is not a durable citation.
+Provenance for the selected stable 100,000-entry trial 1: canonical JSON (`sort_keys=True`, compact separators) SHA-256 `ad9d6b400eb8bda209181e6b4f941923e24488e999a974637eddd89bf4b69cf3`. This identifies the sample object within the final merged `api.json`, not the complete file. The hash was rechecked after merging and matches the original investigation's sample. The merge provenance preserves the selected serial/parallel cohort origins. The transient JSONL journal is not a durable citation.
 
 ## The work currently repeated for every entry
 

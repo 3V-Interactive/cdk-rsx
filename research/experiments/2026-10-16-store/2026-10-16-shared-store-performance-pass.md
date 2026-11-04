@@ -139,7 +139,7 @@ refinement. They explain why it was investigated; they are not its final results
 
 The first integrated sequence pilot exposed costs that native request totals
 alone did not explain. The ordered
-[region traces](../../archive/artifacts/2026-10-16-store-sessions-pools/diagnostics/region-probe)
+region traces
 separate startup from the measured operation and translate the retained Store
 offset to its actual hosted base. They record requested ranges, not replica
 faults. The [detailed diagnostic record](2026-10-16-pool-region-diagnostic.md)
@@ -166,14 +166,14 @@ The accepted post-correction native traces show no extra write region in all
 eight investigated prefix-removal cases, while all twelve single-read ordered
 traces remain byte-identical to the pre-correction traces. This isolates the
 allocator correction from the remaining read-placement behavior. The
-[post-correction PocketIC pilot](../../archive/artifacts/2026-10-16-store-sessions-pools/collections-active-pilot.json)
+post-correction PocketIC pilot
 passed all 84 Queue/Log cases and removed the regression in all twelve measured
-remove/prune groups. The [matched comparison](../../archive/artifacts/2026-10-16-store-sessions-pools/collections-active-pilot-comparison.json)
+remove/prune groups. The matched comparison
 records those intervals. This supports the correction for the investigated
 workloads; the final broader cohort and actual upgrade/rollback qualification
 remain separate evidence.
 
-The [post-correction cold-position probe](../../archive/artifacts/2026-10-16-store-sessions-pools/cold-sequence-reads/active-results.json)
+The post-correction cold-position probe
 verified 128 calls: baseline/candidate, two arenas, two populations and sixteen
 positions per case. Each position has one trial restored from the same populated
 snapshot; this is a position distribution, not repeat-trial stability or proof
@@ -224,9 +224,9 @@ checks or IC rollback. Whole-object `get`/`edit` remains available.
 ## Qualification and evidence
 
 The selected bounded sequence index/data-affinity refinement passed its
-[fresh qualification](../../archive/artifacts/2026-10-16-store-sessions-pools/accepted-affinity/qualification.md).
-The [accepted artifact directory](../../archive/artifacts/2026-10-16-store-sessions-pools/accepted-affinity)
-and [execution provenance](../../archive/artifacts/2026-10-16-store-sessions-pools/accepted-affinity/execution-provenance.json)
+fresh qualification.
+The accepted artifact directory
+and execution provenance
 identify the actual format-8 IC artifacts, executed harnesses/server and 253
 frozen source inputs that remained unchanged. The accepted implementation passed
 550 workspace tests, four Shop V1 tests and 278 Store-without-derive tests;
@@ -243,7 +243,7 @@ upgrade and further mutation. Actor conversion crossed IC execution rounds;
 queued work waited for the finished root, and late failure restored both arenas
 and the old executable. The async fixture covered callback-trap cleanup, drain
 and upgrade. Exact logs, hashes and limitations belong to the qualification
-record. The [pre-affinity qualification](../../archive/artifacts/2026-10-16-store-sessions-pools/qualification.md)
+record. The pre-affinity qualification
 and preceding format-7 artifacts remain historical evidence.
 
 Focused native checks supplied by the implementation owners cover Map window

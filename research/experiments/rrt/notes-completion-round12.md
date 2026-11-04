@@ -61,7 +61,7 @@ The fresh native Wire interface, prepare/inspect/check-wire and artifact
 checksums pass. Build time is 94.371s; all 898 captured tracked source inputs
 remain unchanged through that build with content fingerprints and 16 jobs.
 
-The [recorded assertions and snapshots](qualification/completion-rollback-ic-2026-10-20.json)
+The recorded assertions and snapshots
 establish stale-target nonconsumption, original mailbox visibility during the
 mapper, whole-message rollback after its deliberate trap, exact successful
 replay and once-only drain. An independently installed request times out into

@@ -55,7 +55,7 @@ paid controls as the reviewed experiment: shared sequential 4/16/64 KiB segments
 8-byte alignment, no collection hash and no explicit packed-backing layer.
 New checks and selected replays are recorded in
 [audit-fixes](audit-fixes/README.md). The original
-[158-row packet](results/README.md) stays frozen; source receipts describe the
+158-row packet stays frozen; source receipts describe the
 code used for each experiment, not whichever model is currently checked out.
 
 That correction suite passed 46 tests. Fifteen selected replays preserve all prior

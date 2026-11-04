@@ -3,7 +3,7 @@ costs. Both actual PocketIC runs pass: all 25 operation phases, the five-call mi
 interaction, their response digests, and same-code KEEP. Across Small and Large,
 all **3,456 ordinary execution vectors match exactly**, including full guest
 instructions, page fees, accessed/dirty page counts, completion and state disposition.
-The [compact receipt](performance.json) contains every phase and raw-trace proof.
+The compact receipt contains every phase and raw-trace proof.
 
 | Original workload | Replicated instructions, both artifacts | Query instructions, both artifacts | Ordinary instruction delta | KEEP instruction delta |
 | --- | ---: | ---: | ---: | ---: |
@@ -47,8 +47,8 @@ The candidate prepared Wasm is
 `7364c44a8e8c60072129f7b5bb1986e494bb0ba25e8c746f29494025c102dd69`;
 the reused control is
 `7e88568776490cbce1d26cfd9e54586b55ee90a78608c685bab4c7455f92e02f`.
-The original [Small control](../../benchmarks/forum/evidence/2026-10-21/results/rsx-benchmark-small-01/result.json)
-and [Large control](../../benchmarks/forum/evidence/2026-10-21/results/rsx-benchmark-large-01/result.json)
+The original Small control
+and Large control
 were preserved before the separate heavy-endpoint extension. That extension is
 outside this matched protection pair.
 

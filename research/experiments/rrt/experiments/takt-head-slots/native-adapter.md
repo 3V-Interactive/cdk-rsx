@@ -20,7 +20,7 @@ tests and the seven primitive tests**. New tests cover scoped domain values,
 exact 2,000,000-byte immutable fallback, repeated owning aliases, partial removal
 and replacement across reopen, zero/maximum keys, missing-entry replacement,
 absence of unused lifts, and custom lowering that removes/reuses private slots
-in the same map. The [receipt](evidence/native-adapter/receipt.json) and full log
+in the same map. The receipt and full log
 identify source and content fingerprints. This provides no new performance or
 actual IC claim.
 

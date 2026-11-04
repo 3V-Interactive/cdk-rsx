@@ -34,8 +34,6 @@ node_modules/
 *.tar
 *.tar.gz
 *.tar.xz
-!/ashroot/research/2026-11-02-design/evidence/qualification.tar.xz
-!/ashroot/research/2026-11-02-evolution/evidence/qualification.tar.xz
 *.tar.zst
 *.tgz
 *.zip
@@ -64,59 +62,22 @@ __pycache__/
 *.key
 credentials.json
 
-# Research source packets are retained; generated runtime caches stay local.
-/research/**/map-search-runner
-/research/**/wasm-tool
-/research/**/candid-tool
-/research/experiments/2026-10-17-trial-investigation/builder/evidence/native/driver
-/research/experiments/2026-10-17-trial-fixes/builder/fake-tests/
-/research/experiments/2026-10-17-trial-fixes/builder/fake-tests-02/
-/research/experiments/2026-10-17-trial-investigation/builder/evidence/interleavings-vytqw06u/
-/research/experiments/2026-10-17-trial-fixes/cleanup/standalone-lock.diff
-/research/archive/benchmarks/results/**/focused-inputs/api-runner
-/research/archive/artifacts/**/focused-inputs/api-runner
-/research/archive/artifacts/**/source-snapshot
-/research/archive/benchmarks/results/**/candidate-inputs/api-runner
-/research/archive/artifacts/**/candidate-inputs/api-runner
-/research/archive/artifacts/**/inputs/map-points
-/research/**/inputs/*/cdk-rsx-wasm
-/research/**/inputs/*/runner
-/research/archive/artifacts/**/mutation-gates/cdk-rsx-wasm
-/research/archive/artifacts/**/mutation-gates/runner
-/research/archive/artifacts/**/diagnostics/**/access-trace
-/research/archive/artifacts/**/diagnostics/**/access-trace-baseline
-/research/archive/artifacts/**/diagnostics/**/access-trace-final
-/research/archive/artifacts/**/diagnostics/gate-reuse/gate-reuse-baseline
-/research/archive/artifacts/**/diagnostics/gate-reuse/gate-reuse-final
-/research/archive/artifacts/**/diagnostics/affinity-bounded/affinity_bounded_candidate
-/research/archive/artifacts/**/diagnostics/affinity-bounded/affinity_bounded_production
-/research/archive/artifacts/**/diagnostics/affinity-footprint/affinity_footprint_experiment
-/research/archive/artifacts/**/diagnostics/affinity-footprint/affinity_footprint_production
-/research/archive/artifacts/**/diagnostics/affinity-footprint/affinity_indexed_affinity
-/research/archive/artifacts/**/diagnostics/affinity-footprint/affinity_indexed_production
-/research/archive/artifacts/**/diagnostics/region-probe/region-probe-baseline
-/research/archive/artifacts/**/diagnostics/region-probe/region-probe-final
-/research/archive/artifacts/**/diagnostics/region-probe/region-probe-pre-active
-/research/archive/artifacts/**/diagnostics/sequence-affinity/affinity-regions
-/research/archive/artifacts/**/diagnostics/sequence-affinity/affinity-ring
-/research/archive/artifacts/**/diagnostics/ring-overwrite/ring-overwrite-baseline
-/research/archive/artifacts/**/diagnostics/ring-overwrite/ring-overwrite-final
-/research/archive/benchmarks/native-results/**/icrustmem-bench
-/research/archive/benchmarks/native-results/**/locality/locality
-/research/archive/benchmarks/native-results/**/scaling/scaling
-/research/archive/benchmarks/native-results/**/hybrid/hybrid
-/research/archive/benchmarks/results/**/workers/*/api.json
-/research/archive/benchmarks/results/**/workers/*/api.jsonl
-!/research/experiments/2026-10-21-rust-page-control/evidence/*.tar.xz
-!/research/experiments/2026-10-21-transient-allocation/evidence/*.tar.xz
-!/research/experiments/2026-10-21-stable-first-read/evidence/*.tar.xz
-!/research/experiments/2026-10-21-allocator-papers/evidence/*.tar.xz
-!/research/experiments/2026-10-21-minima-collections/evidence/*.tar.xz
-!/research/experiments/2026-10-21-minima-paper-collections/evidence/*.tar.xz
-!/research/experiments/2026-10-22-minima-access-scratch/evidence/*.tar.xz
-!/research/experiments/2026-10-23-nyxus-graph/evidence/*.tar.gz
-!/research/experiments/2026-10-23-minima-graph/evidence/*.tar.xz
-!/research/experiments/2026-10-29-published-ic-wire/evidence/*.tar.xz
+# Generated research output is local; retain authored notes and source only.
+**/research/**/evidence/
+**/research/**/artifacts/
+**/research/**/results/
+**/research/**/retained-results/
+**/research/**/native-results/
+**/research/**/traces/
+**/research/**/snapshots/
+**/research/**/objects/
+**/research/**/*.json
+**/research/**/*.jsonl
+**/research/**/*.ndjson
+**/research/**/*.csv
+**/research/**/*.gz
+**/research/**/*.zst
+*.tar.zst.part*
 
 /bench/target
 /bench/tmp
@@ -124,6 +85,17 @@ credentials.json
 # Local generated-to-source descriptors include checkout-specific paths.
 *.rs.source.json
 
-!/research/experiments/2026-10-29-tripwire/evidence/*.tar.xz
-!/research/experiments/2026-10-29-tripwire-20/evidence/*.tar.xz
-!/research/experiments/2026-10-29-tripwire-path/evidence/*.tar.xz
+# Imported benchmark runs and prototype receipts are regenerated locally.
+/bench/reference/mo-fast/raw/
+/bench/reference/mo-fast/*.json
+/bench/reference/mo-fast-collections/**/raw/
+/bench/reference/mo-fast-collections/**/results.json
+/bench/reference/mo-fast-collections/**/selected.json
+/bench/reference/mo-fast-collections/**/import.json
+/bench/reference/mo-fast-collections/**/build.json
+/bench/reference/mo-fast-collections/**/provenance.json
+/bench/four-way/upstream/evidence/
+/hrrt/qualification/
+/crypto/algo/batch/tests/evidence/
+/crypto/algo/curves/vendor/curve25519-dalek/tools/x25519-field/r11/*receipt.json
+/crypto/algo/curves/vendor/curve25519-dalek/tools/x25519-field/r11/inversion-proof.json

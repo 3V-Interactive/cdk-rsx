@@ -67,8 +67,8 @@ calibration rows match; the other two are the known identical-address copy case
 (logical 160,000 versus observed 80,000). These are isolated page-charge deltas,
 not complete endpoint instruction totals. No new IC/PocketIC run was needed.
 
-[Frozen pre-correction results](heap-results.json) preserve the discoveries.
-[Post-correction verification](fixed-results.json) requires all 14 invalid inputs
+Frozen pre-correction results preserve the discoveries.
+Post-correction verification requires all 14 invalid inputs
 to reject, the supported conformance cases to remain identical, and every prior
 result field in 15 selected allocator rows to match. Only the declared scope is
 added to those valid results. Source and input hashes accompany the check.

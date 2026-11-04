@@ -13,7 +13,7 @@ The [fresh selected profile](selected-coarse-profile-2026-10-19.md) places relea
 and retain at 7.67% and 5.76% of the diagnostic total, with allocation 5.68% and
 reclaim 3.62%. It includes 14.88% instrumentation overhead and changed placement.
 Those categories include necessary target updates and real payload work; none
-is a predicted saving from deleting edges. The [source receipt](qualification/ranked-destruction-boundary-2026-10-19/receipt.json)
+is a predicted saving from deleting edges. The source receipt
 pins selected `8b239b71` and the read-only Motoko checkout reviewed here.
 
 ## What the replacement must still prove

@@ -58,7 +58,7 @@ prefix, preserving key-only traversal and variable-width fallbacks. That would
 require its own diagnostic and correctness/performance gate; it is not included
 in this candidate.
 
-The baseline-compatible [native diagnostic](diagnostic/radix_parent_diagnostic.rs)
+The baseline-compatible native diagnostic
 counts successful backing requests/bytes for unchanged-child insertion,
 child widening, unchanged-child terminal removal and child collapse in both
 placements. Logical checks and final memory statistics are outside the counted
@@ -68,7 +68,7 @@ The unchanged diagnostic passed on the baseline. Retained same-link insertion
 made 16 reads/1386 bytes and 9 writes/368 bytes; terminal removal made 4
 reads/552 bytes and 5 writes/272 bytes. Stable placement had the same aggregate
 traffic split across the two backings. The
-[baseline log](../../../archive/artifacts/2026-10-17-round6/baseline-diagnostics/baseline.log)
+baseline log
 also records widening/collapse and final memory. Candidate measurements remain
 pending.
 

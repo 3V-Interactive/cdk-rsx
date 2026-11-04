@@ -7,18 +7,18 @@ Root granted qualification of provisional source
 the performance result and root's decision. Lifecycle passed all five checks on the actual
 Heavy image `494ffe07483c4ad1d8103a264f6c63ea18dde47390ba7a504e0d496938a54d9b`
 from `/dev/shm/tripwire-r4-20261030/workspace-artifacts`.
-[The before guard](inputs-before.json) records 1,883 factory files, 429 SDK files,
+The before guard records 1,883 factory files, 429 SDK files,
 fixtures and generated host runtime. Callback waits for its separately published
 current image. These fixtures run serially; this lane launches no Heavy16 run and
 uses no Cargo. Root retains the limit of two concurrent Heavy runs and owns all
 build leases. The commands below document the reviewed qualification procedure.
 
-[Lifecycle result](fourcans-lifecycle/result.json),
-[stdout](fourcans-lifecycle.log) and
-[command/timing receipt](fourcans-lifecycle-command.json) record exit 0 in 53.6 s.
+Lifecycle result,
+stdout and
+command/timing receipt record exit 0 in 53.6 s.
 Its owned private server and state children are gone, and only the empty
 `/dev/shm/r4final-life` parent was removed; see the
-[cleanup receipt](fourcans-lifecycle-cleanup.json).
+cleanup receipt.
 
 ## Prerequisites and scope
 

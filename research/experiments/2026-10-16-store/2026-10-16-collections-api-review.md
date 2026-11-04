@@ -125,7 +125,7 @@ the explicit constructor witnesses.
 
 ## Evidence and disposition
 
-Independent read-only audit of the [correctness qualification](../../archive/artifacts/2026-10-16-collection-api-expansion/qualification/qualification.md)
+Independent read-only audit of the correctness qualification
 found no mismatch: all 292 source inputs match the live files and archive; both
 281-input build guards match; all 51 artifact records, covering 13 fresh Wasms,
 hash correctly. Native logs show 924 overlapping executions with zero failures,

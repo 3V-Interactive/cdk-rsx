@@ -16,7 +16,7 @@ tail. The targeted gap was grouped allocation: `alloc_in(group, len)` cannot
 accept that prefix, so fresh Map blocks can be zeroed before their real bytes
 are written. The experiment added a generic prefix operation while keeping group
 ownership, accounting and publication in the existing path. It is **rejected**:
-the [screen](../../archive/artifacts/2026-10-17-round4/grouped-init/report.md) finds a maximum
+the screen finds a maximum
 body saving of 0.05218% and unchanged 100k Map single insertion. That does not
 justify the new API and adapter surface for these workloads.
 [Current allocator](../../../ver1/crates/cdk-rsx-store/src/storage.rs),
@@ -66,7 +66,7 @@ its column-store design and benchmark ratios do not transfer to RSX.
 [Abadi et al., ICDE 2007](https://www.cs.umd.edu/~abadi/papers/abadiicde2007.pdf)
 
 The first candidate made Radix's terminal step return `ValueRef` without a key.
-Its [screen](../../archive/artifacts/2026-10-17-round4/radix-values/report.md) improves 100k
+Its screen improves 100k
 values-only scans by 29.36% retained / 25.69% stable, but regresses key/pair
 scans; moving result construction changed generated call/return shape. The
 [const-specialized successor](../2026-10-17-round4/radix-values-specialized/README.md)
@@ -107,7 +107,7 @@ complete boundary; it must restore/invalidate the cache or establish a fresh
 Store identity; the candidate implements the fresh-epoch option. This adds no
 runtime journal. Real query heap fills are discarded, so repeated cold queries
 do not warm this cache across calls; previous committed update/startup access
-must have seeded it. The [ordinary screen](../../archive/artifacts/2026-10-17-round4/bound-access/report.md)
+must have seeded it. The ordinary screen
 measures warmed update execution and reports both gains and regressions.
 Actual-query and cold/dynamic-binding controls are separate gates.
 [IC message atomicity](https://docs.internetcomputer.org/references/message-execution-properties/#property-5),

@@ -1,10 +1,10 @@
 # Native graph diagnostic pairs
 
-[Thirty matched calls](calls.csv) compare baseline `f0c3ba4f…` with Dense-only
+Thirty matched calls compare baseline `f0c3ba4f…` with Dense-only
 `db89b10a…` after their exact Large primary suites. Sixteen queries have paired
 ordinary/profiled captures; fourteen accepted changed writes are profile-only,
 so no update observer delta is claimed. Requests and replies match. The
-[receipt](receipt.json) binds the source captures and preserves their ledger,
+receipt binds the source captures and preserves their ledger,
 stack and mask limitations. These samples do not replace the
 [16-sample primary means](../nyxus-dense-large/README.md).
 

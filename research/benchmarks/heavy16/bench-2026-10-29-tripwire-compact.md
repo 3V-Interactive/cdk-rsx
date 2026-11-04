@@ -56,7 +56,7 @@ Stage B's isolated 23,135,516,678-cycle saving is exactly 4,084,588,678 fewer
 instruction cycles plus 19,050,928,000 fewer request-byte cycles. Calls, fixed
 execution fees, replies and ingress match Stage A. Stage B Tripwire still sends
 2.4479× Wire's peer bytes, explaining its higher cycle charge despite fewer
-instructions. The [complete cost comparison](../../experiments/2026-10-29-tripwire-compact/reviews/stage-b-comparison.json)
+instructions. The complete cost comparison
 reconciles all five captures with zero residual, using captured Normal Application
 13-node prices: 2 cycles/Wasm64 instruction, 5M/execution, 260k/call pair,
 1000/request or actual reply byte, and ingress 1.2M + 2000/signed-envelope byte.
@@ -87,25 +87,25 @@ Current IC source research is separate from that measured executable.
 
 | Installed artifact | Wasm SHA-256 | Build receipt and exact source |
 | --- | --- | --- |
-| Original Tripwire | `b0b376ffede2583af3415664d3e807fabebbb3fa24c5f0d047d70d17035d912c` | [Manifest](../../experiments/2026-10-29-tripwire-packets/evidence/packet/manifest.json), [source](../../experiments/2026-10-29-tripwire-packets/evidence/source-archive.json.gz) |
-| Original Wire | `f897844375f458494e915634959ab14a8aec7e657f9ae0efcc8ee4b20c77a4c1` | [Manifest](../../experiments/2026-10-29-tripwire-packets/evidence/wire/manifest.json), [source](../../experiments/2026-10-29-tripwire-packets/evidence/source-archive.json.gz) |
-| Stage A Tripwire | `066e09fd6ba90b4bedd672b78da835ad0f92aff50ad659947e67e79e3b901537` | [Manifest](../../experiments/2026-10-29-tripwire-compact/evidence/a/manifest.json), [source](../../experiments/2026-10-29-tripwire-compact/evidence/a/reactor_cell.source-archive.json.gz) |
-| Stage B Tripwire | `7b325efa05752e12aa3a70031d76b2bee9730211552ba374e85d4c055d4c2d81` | [Manifest](../../experiments/2026-10-29-tripwire-compact/evidence/b/manifest.json), [source](../../experiments/2026-10-29-tripwire-compact/evidence/b/reactor_cell.source-archive.json.gz) |
-| Stage B Wire | `86699d8e110a7986aad48c2981249650dcf026402a2610c6c8b83b2dab655d09` | [Manifest](../../experiments/2026-10-29-tripwire-compact/evidence/wire-b/manifest.json), [source](../../experiments/2026-10-29-tripwire-compact/evidence/wire-b/reactor_cell.source-archive.json.gz) |
+| Original Tripwire | `b0b376ffede2583af3415664d3e807fabebbb3fa24c5f0d047d70d17035d912c` | Manifest, source |
+| Original Wire | `f897844375f458494e915634959ab14a8aec7e657f9ae0efcc8ee4b20c77a4c1` | Manifest, source |
+| Stage A Tripwire | `066e09fd6ba90b4bedd672b78da835ad0f92aff50ad659947e67e79e3b901537` | Manifest, source |
+| Stage B Tripwire | `7b325efa05752e12aa3a70031d76b2bee9730211552ba374e85d4c055d4c2d81` | Manifest, source |
+| Stage B Wire | `86699d8e110a7986aad48c2981249650dcf026402a2610c6c8b83b2dab655d09` | Manifest, source |
 
 Independent audits verify 1648 compressed/raw shards per capture, unchanged
 source during builds/runs, complete work and actual cycle events. Exact completed
 trace indexes retain local raw-shard paths and hashes for
-[original Tripwire](../../experiments/2026-10-29-tripwire-compact/reviews/raw-indexes/original-tripwire.completed-index.json.gz),
-[original Wire](../../experiments/2026-10-29-tripwire-compact/reviews/raw-indexes/original-wire.completed-index.json.gz),
-[Stage A](../../experiments/2026-10-29-tripwire-compact/reviews/raw-indexes/stage-a.completed-index.json.gz),
-[Stage B Tripwire](../../experiments/2026-10-29-tripwire-compact/reviews/raw-indexes/stage-b-tripwire.completed-index.json.gz)
-and [Stage B Wire](../../experiments/2026-10-29-tripwire-compact/reviews/raw-indexes/stage-b-wire.completed-index.json.gz).
+original Tripwire,
+original Wire,
+Stage A,
+Stage B Tripwire
+and Stage B Wire.
 Finished replicated entries include ordinary maintenance; discarded queries and
 scheduler capacity stay separate. Native checks, actual callback/recovery,
 KEEP/storage fixtures and compact receipts are indexed in the
 [experiment](../../experiments/2026-10-29-tripwire-compact/README.md).
 
-The independent [100-method build receipt](../../experiments/2026-10-29-tripwire-compact/methods-100/build-summary.json)
+The independent 100-method build receipt
 is pending whole-endpoint behavior/instruction and macro selection qualification.
 Its SDK candidates are outside these A/B results.

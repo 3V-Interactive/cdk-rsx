@@ -3,7 +3,7 @@
 This is a source/design review of the minimal-upgrades proposal on `9082d60a`.
 It is not implementation, safety or performance qualification. The frozen
 `f627e1f5` Heavy16 result remains the control; its exact-artifact-only guard has
-not been relaxed by this review. [Source receipt](minimal2-source-review.json)
+not been relaxed by this review. Source receipt
 pins the inspected proposal, local Rust sources and read-only IC source.
 
 The proposed default-transient allocator, allocator-typed retained containers,

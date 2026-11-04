@@ -14,7 +14,7 @@ pinned compiler, PocketIC 16, upstream ic-cdk 0.20.3 and stable-structures 0.7.2
 RSX artifacts are wasm64; the upstream control is wasm32. Each control was built
 fresh and its original and observed Wasm hashes are retained. The generalized
 observer also produces byte-identical outputs for the four previously qualified
-default inputs; see [that proof](observer-default-identity.json).
+default inputs; see that proof.
 
 Each population N contains N balances, N inventory records and max(10, N/10)
 receipts in three u64-to-u64 maps. All controls use identical shuffled insertion
@@ -86,7 +86,7 @@ financial service or idempotency/authentication design.
 
 ## Compact evidence
 
-The [archive](final-2026-10-18-141700/audit.json) retains compressed aggregate
+The archive retains compressed aggregate
 results, the original-artifact smoke results, exact hashes, observer receipts,
 source fingerprints, tool identities, summary/min/max and the audit. Binary
 Wasms and duplicate uncompressed worker results stay local and are not committed.

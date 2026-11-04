@@ -11,9 +11,9 @@ the low nibble and y in the high nibble of each private byte, without wrapping.
 The [benchmark guide](../../bench/private-proximity/README.md) and
 [API/compiler guide](../../algo/private-los/README.md) describe the stage and
 encoding contracts. Principal data are the committed
-[cost summary](../experiments/2026-10-31-private-proximity/cost-summary.json), [CSV](../experiments/2026-10-31-private-proximity/costs.csv.gz),
-[complete primary results](../experiments/2026-10-31-private-proximity/selected-results/results.json.gz) and
-[independent audit](../experiments/2026-10-31-private-proximity/review/actual-audit.json).
+cost summary, CSV,
+complete primary results and
+independent audit.
 
 ## Circuits and constructed bytes
 
@@ -59,8 +59,8 @@ separate stage intervals are never added into a claimed measured composition.
 The following are actual whole-update totals for garbling and evaluation.
 Whole updates include wrappers, in-endpoint preparation, prelude, postchecks
 and reply serialization. Page charges are included already. Earlier setup
-updates remain separate. The [full ledger](../experiments/2026-10-31-private-proximity/cost-summary.json) and
-[CSV](../experiments/2026-10-31-private-proximity/costs.csv.gz) retain all five stages, prelude/postcheck counters,
+updates remain separate. The full ledger and
+CSV retain all five stages, prelude/postcheck counters,
 per-query quotients and actual benchmark endpoint Wire lengths.
 
 | Program | Actual N | Garble checked update | Garble included pages | Evaluate checked update | Evaluate included pages |
@@ -110,7 +110,7 @@ unmeasured. All four references have eight live Bob input bits.
 | Synthetic selector | 100 | 193,505.7 | 2,214,102.7 | 1,412,796.8 | 125,618.7 | 54,806.7 |
 
 These values come from the unchanged committed
-[LOS results](../experiments/2026-10-31-private-los/selected-results/results.json.gz)
+LOS results
 (uncompressed SHA-256 `8c6da624a7babed84da3b345d9cfe83e1daf0ba361caab0eb90d1258c68f4eca`).
 The [LOS report](2026-10-31-private-los.md) retains its own qualification and scope.
 
@@ -119,12 +119,12 @@ The [LOS report](2026-10-31-private-los.md) retains its own qualification and sc
 Native checks passed 19 algorithm tests, three fixture tests and 14 host tests.
 Independent evaluation of the exact emitted gate tables checked all 65,536
 position pairs per radius with zero mismatches. The
-[native byte audit](../experiments/2026-10-31-private-proximity/review/native-byte-audit.json) independently reconstructed
+native byte audit independently reconstructed
 all 96 frame pairs (984,448 bytes) and 11,264 chosen-label bytes. Both installed
 images reproduced those bytes. The separate instrumented image checked compiled
 AND/XOR counts and four Alice/two Bob hashes per AND; it supplies no cost rows.
 The [final review](../experiments/2026-10-31-private-proximity/review/final-review.txt) and
-[actual audit](../experiments/2026-10-31-private-proximity/review/actual-audit.json) pass 418 primary and 96 structural
+actual audit pass 418 primary and 96 structural
 complete traces, 4,040 native checksum items and all 160 run endpoint Wire
 request/reply lengths. Both owned sessions shut down cleanly.
 

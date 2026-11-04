@@ -5,15 +5,15 @@ small costs in their reports. The material Hash private-grouped regression is
 rejected. Selected SDK inventory08c42ef5 uses ordinary Hash target insertion;
 its separate full gate removes the earlier read penalty. Its fresh four Map
 upgrade/failure Wasms are byte-identical to measured53ddf74 artifacts, with
-[explicit lineage](evidence/selected-map-artifact-lineage.json). The Map results
+explicit lineage. The Map results
 apply through those actual bytes, not a silent source-label replacement.
 
 ## Old normal-operation catalog: exact artifact lineage
 
-The [independent audit](evidence/final-old-catalog-independent-audit.json) reads
+The independent audit reads
 all 26 actual Wasms in the prior measured archive and the parent's fresh serial
 build. Each pair has exactly the same SHA-256 and size, matching the
-[parent lineage](../../../archive/artifacts/2026-10-18-bulk-migration/final-old-catalog-build-serial/lineage.json).
+parent lineage.
 The fresh serial build pins SDK inventory
 `53ddf74fc172661a194002faec58abf423ea2a161273e4f61aaec06cbfa09e4f`.
 This makes the old-catalog measurements applicable to those final-source
@@ -96,7 +96,7 @@ This establishes metric visibility, not each native footprint's full attribution
 
 ## Final selected current-API scope
 
-The [final independent audit](evidence/selected-performance-independent-audit.json)
+The final independent audit
 reproduces all 3,072 selected summary rows from their exact source rows: 2,418
 non-Hash cases from `005542` and 654 Hash cases from `011218`. The selected case
 keys are unique and disjoint; their 9,216 source samples provide three exact

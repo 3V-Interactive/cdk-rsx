@@ -65,10 +65,10 @@ Do not ship several overlapping runtimes just because each wins one benchmark.
 ## Baseline
 
 The current frozen source is identified by
-[`final-manifest.json`](../../archive/artifacts/2026-10-16-store-implementation/final-manifest.json)
+`final-manifest.json`
 and [`final-source.tar.gz`](../../archive/artifacts/2026-10-16-store-implementation/final-source.tar.gz).
 The [last complete report](../../archive/benchmarks/reports/bench-2026-10-16-164814.md) describes that baseline.
-The [IC region probe](../../archive/artifacts/2026-10-16-store-implementation/region-probe/README.md)
+The IC region probe
 is the starting evidence for access experiments; its measured tariffs must not
 be generalized to every read or described as physical disk faults.
 

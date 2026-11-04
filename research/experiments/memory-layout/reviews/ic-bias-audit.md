@@ -193,8 +193,8 @@ distinct from the target-cost limitations above. Their frozen fixes pass all
   A test matches it exactly against the experiment auditor's independent policy
   adapter. It is a stronger control, not a newly established universal winner.
 
-Checked all 15 [selected](../audit-fixes/selected.json) and
-[large](../audit-fixes/large.json) rows for price/phase arithmetic, memory-field
+Checked all 15 selected and
+large rows for price/phase arithmetic, memory-field
 relationships and equal logical trace/work/state within each comparison. All
 ten historical dense/compact rows preserve their prior page/counter, placement
 and historical memory values exactly: host assurance has not acquired fictitious

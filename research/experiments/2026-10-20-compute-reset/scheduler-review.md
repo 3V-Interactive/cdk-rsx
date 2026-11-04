@@ -43,7 +43,7 @@ concurrency and ordinary DTS settings match the control.
 The candidate's complete total is primary 332,204,326,779 plus 4,107,723 normal
 tail instructions in three finished replicated entries. Its 24,318 replicated
 entries include the tail; query entries are excluded and retained separately.
-The [independent audit](scheduler-audit.json) checks all 43,671 raw rows across
+The independent audit checks all 43,671 raw rows across
 16 archived traces, per-file/fleet primary+complete totals, hashes, sorted and
 in-bounds page ranges, dirty subsets, every `80000*(access64+dirty64)` charge,
 tail subtraction, work counters, closure and source/build/run receipts.
@@ -69,7 +69,7 @@ fired-wait recovery and deadline ordering.
 The corrected lifecycle fixture at `92b6d2f8` uses the identical Takt runtime
 source as `05e7991e`; only the probe and its test script change. Its canonical
 Wasm is `b4ccbea38ed93ceb77b1f0c683a8951e32deb70298d8461adc3036e130a1cdff`.
-The [strengthened actual-IC report](scheduler-rollback-strengthened.json) passes
+The strengthened actual-IC report passes
 on pinned server `1fc9e6f5`, using an owned instance that is deleted afterward:
 
 1. Trapping after a due-wake pop restores saved state and permits immediate retry.
@@ -81,14 +81,14 @@ on pinned server `1fc9e6f5`, using an owned instance that is deleted afterward:
 4. The restored timer completes that future wait, with zero pending workflows,
    logical/physical calls, callback units or permits.
 
-The [review receipt](scheduler-lifecycle-review-receipt.json) records the exact
+The review receipt records the exact
 script/report hashes, artifact identity, pinned server-file hash, unchanged
 runtime comparison and 1,224 original fixture inputs checked after the run.
-[Compact build evidence](scheduler-lifecycle) preserves the corrected build
+Compact build evidence preserves the corrected build
 receipt and original gate. The first fixture's automatic-pump interleaving is
 retained there as an incomplete test. A subsequent strengthened-script assertion
 initially expected two interpreter items to finish in one; its
-[test-only failure](scheduler-rollback-strengthened-first.json) is preserved.
+test-only failure is preserved.
 The corrected [script](scheduler-rollback-strengthened.mjs) passes without any
 runtime change or Wasm rebuild. These gates test queue rollback and restoration;
 they do not claim a general changed-layout Store upgrade contract.

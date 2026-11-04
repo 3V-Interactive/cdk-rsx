@@ -6,6 +6,6 @@ for exact inputs, artifacts, raw calls, profiles and checks.
 
 The [field prescale note](reviews/field-factor-note.md),
 [integer checker](reviews/field_factor_check.py) and
-[original receipt](reviews/field-factor-check.json) preserve the rejected source
+original receipt preserve the rejected source
 candidate. Its arithmetic was correct; compiled IC charges increased. The
 runtime retains the original field implementation.

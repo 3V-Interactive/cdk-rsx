@@ -29,7 +29,7 @@ actions, outcomes, inspections and reported memory match exactly across retained
 stable, heap and upstream controls. All 96 case means therefore have zero
 instruction change; there is no runtime speedup claim. The native/Wasm SDK builds
 take 11.13 / 5.42 / 4.02 seconds; execution takes 18.88 seconds. The independent
-[IC audit](qualification/const-sha-product-2026-10-19/independent-ic-review.json)
+IC audit
 rechecks the raw comparisons without rerunning the gate.
 
 ## Artifact identity and limits
@@ -63,7 +63,7 @@ checksum freshness and content fingerprints are enabled. The three SDK builds
 generate fresh native interfaces with the ordinary feature sets and verify all
 18 completion-marker outputs. The small pair verifies another 12 outputs.
 
-The [lock audit](qualification/const-sha-product-2026-10-19/lock-audit.json)
+The lock audit
 covers five SDK/workspace/fixture locks and five benchmark-consumer locks. Each
 changes only the registry SHA package to the local prefixed package and Store's
 dependency edge; all other package records, including duplicate names/versions,
@@ -71,12 +71,12 @@ are preserved. The benchmark preflight permits exactly that substitution in its
 one affected pinned lockfile; every other benchmark input remains byte-identical.
 Historical research/control locks are retained as evidence, not runtime aliases.
 
-The [receipt](qualification/const-sha-product-2026-10-19/receipt.json) indexes
+The receipt indexes
 compact candidate results/source guards, producer/Cargo provenance, marker hashes,
 the small canonical pair, inspection helper and replay launchers. It references
 the existing SDK control by SHA-256 `da5c58e3…` rather than duplicating its packet.
 Candidate results hash is `644c837f…`. Full digests and paths are in
-[proof.json](qualification/const-sha-product-2026-10-19/proof.json).
+proof.json.
 
 Replay uses the archived `run-sha-sdk-app.py` and comparator from a clean checkout
 of `988761be` plus `00a82795`, sourced `ver1/tools/env.sh`, the qualified runner/

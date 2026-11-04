@@ -91,8 +91,6 @@ def main():
                    "--source-file",ROOT / "cdk-rsx/docs/convention.md",
                    "--source-file",ROOT / "cdk-rsx/docs/upgrades.md",
                    "--source-file",ROOT / "cdk-rsx/AGENTS.md"]
-        for generated in sorted((ROOT / "ashroot/research").glob("*/evidence")):
-            command += ["--generated-dir", generated]
         if features:
             command += ["--features", ",".join(features)]
         run("build-" + name, command, env)

@@ -374,7 +374,7 @@ be used as the baseline for a cold rooted RSX object populated over many message
 Neither counter interval is automatically total billed work; record GC and
 message-finalization exclusions.
 
-The [region probe](../../archive/artifacts/2026-10-16-store-implementation/region-probe/README.md)
+The region probe
 justifies combined stable reads and region-conscious layout experiments. It does
 not establish a universal per-read fee, nor imply that copying complete 64-KiB
 regions is optimal. Destination dirtying, workspace pressure and cache invalidation

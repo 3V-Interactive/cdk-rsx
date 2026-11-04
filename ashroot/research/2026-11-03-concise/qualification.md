@@ -5,7 +5,7 @@
 `0cad0e28baf8383def0a7ab515fd6b67a83bba39`. The [review](review.md) records the intended changes and
 rejected complexity. The [current authoring guide](../../docs/authoring.md)
 is the API reference. Source identities and exact commands are retained in the
-[evidence](evidence/README.md). This is a fresh generation; previous app source,
+evidence. This is a fresh generation; previous app source,
 archives and qualified binaries remain unchanged.
 
 ## What became smaller

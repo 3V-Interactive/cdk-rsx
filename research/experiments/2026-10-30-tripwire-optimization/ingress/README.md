@@ -44,7 +44,7 @@ retained. Pinned source formatting, diff checks and exact message-declaration
 comparison passed before freezing. Independent source review passed the complete
 Nat predicate, validation order, owner rejection and exact reply proof.
 
-The [native gate](native-summary.json) passes 44 Tripwire, 18 Wire and three
+The native gate passes 44 Tripwire, 18 Wire and three
 shared codec tests (65 total). The 75-recipe frozen producer corpus, all seven
 graphs and composed history/replay/root-rebind tests pass. One existing ignored
 test prints the corpus for explicit review; the actual frozen comparison runs

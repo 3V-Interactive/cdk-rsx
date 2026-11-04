@@ -6,7 +6,7 @@ private-read proof, routing, public APIs and ordinary fallback are unchanged.
 The single constant controls both allocation selection and private descriptor
 length admission. This prototype does not preserve trial-format compatibility.
 
-The [2048-cutoff width companion](../../../../archive/artifacts/2026-10-17-round3/width-2048/timing-summary.json)
+The 2048-cutoff width companion
 measured 144 observations over six complete encoded widths, two placements,
 replacement counts 1/32 and three trials. At width 1025, allocated bytes increased
 from 103936 to 173824 in both placements; retained single replacement increased

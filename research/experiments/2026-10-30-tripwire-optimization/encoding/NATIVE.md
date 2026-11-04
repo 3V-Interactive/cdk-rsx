@@ -27,12 +27,12 @@ returned to the root immediately after completion, with no remaining lane
 Cargo/build process. These are native gates; canonical codegen, Wasm size,
 PocketIC callback behavior and matched Heavy16 remain parent-owned gates.
 
-See [the machine-readable summary](candidate-b-native-summary.json),
-[Reactor log](candidate-b-reactor-native.log),
-[Fourcans log](candidate-b-fourcans-native.log),
-[metadata](candidate-b-metadata.json),
-[source hashes](candidate-b-source-before.json), and
-[preserved initial failure](candidate-b-reactor-native-initial-failure.log).
+See the machine-readable summary,
+Reactor log,
+Fourcans log,
+metadata,
+source hashes, and
+preserved initial failure.
 
 Static formatting and `git diff --check` pass. The factory documentation checker
 reports 16 preexisting missing links to ignored crypto benchmark outputs; it

@@ -1,10 +1,10 @@
 # Common-route metadata independent result
 
 Metadata passes the matched performance gate against the fresh Round 4 control.
-The [raw audit](metadata-raw-audit.json) independently verifies all 1,648 indexed
+The raw audit independently verifies all 1,648 indexed
 shards, 44,252 execution rows, 999 archived source files and 24 artifact outputs,
 with no failures, truncation or cycle residual. The
-[callback-role comparison](metadata-matched-comparison.json) reports no unknown
+callback-role comparison reports no unknown
 callbacks, exact-work differences or captured-configuration differences.
 
 | Complete replicated measure | Fresh control | Metadata | Delta |
@@ -19,7 +19,7 @@ callbacks, exact-work differences or captured-configuration differences.
 The cycle change reconciles exactly as `2 * -34,948,078 + 1000 * -1,125,050`.
 Other fixed cycle components match. Request-byte savings include the changed
 batch representation; they are not inferred from route-frequency assumptions.
-The [complete capture](metadata-captured-api-availability.json) contains no
+The complete capture contains no
 instruction profiles or per-name API counters, so no API-only cost or append
 invocation total is claimed.
 
@@ -38,7 +38,7 @@ deliveries, 360,000 frames and 1,024 verified canonical blocks, with zero traps.
 
 Candidate source is `3f71c504` / SDK `d0e53afc`. Installed Wasm is
 `2eec675b0d172033928d63610c6c6ada36449549fb4573e1d48107e36c6dc076`.
-[Frozen source and recorded native gates](metadata-final-source-review.json)
+Frozen source and recorded native gates
 pass. This is a fresh-install peer contract, and actual IC lifecycle/callback
 qualification remains separate. Any combined implementation needs its own
 complete measurement; standalone deltas must not be added.

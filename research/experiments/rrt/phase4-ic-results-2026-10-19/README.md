@@ -30,7 +30,7 @@ measured; no full result is projected from the short screen.
 Root reports 1,017 SDK native tests and 2,568 populated app calls across 96 rows
 passing at the same SDK source, with exact behavior and no instruction regressions.
 The full matched performance and selected combined lifecycle gates below pass.
-The [receipt](comparison-receipt.json) keeps source/artifact, endpoint, callback,
+The receipt keeps source/artifact, endpoint, callback,
 work-count and build/execution timing evidence separate. Known parity gaps and
 historical baseline provenance limits remain explicit in the living round report.
 
@@ -146,7 +146,7 @@ Native SDK and populated-app regression gates remain passing. The focused
 [ValueSlot actual IC gate](../../../ver1/research/experiments/value-slot-ic/receipt.json)
 passes all 10 checks, including owning aliases, fallback, late-trap rollback,
 two KEEP operations, incompatible-contract rejection and bounded reclamation.
-The unchanged [Takt lifecycle suite](../qualification/perf-round1-phase4-takt/receipt.json)
+The unchanged Takt lifecycle suite
 passes all 16 checks against exact combined source `3a2c1606`, covering typed
 migration, KEEP, graph blocking, physical handler ownership, late/sibling
 callbacks and unresolved ReadOnly addresses. Its 497-input outer source guard

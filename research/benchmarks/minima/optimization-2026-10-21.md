@@ -12,11 +12,11 @@ influenced by Aeris range. It is not a deployment frequency model. Complete
 instructions include protocol, Store, work, reply and cleanup. Body Counter0,
 heap charges and endpoints overlap; no noop or page floor is subtracted.
 
-[Exact data](optimization-2026-10-21.json), the
+Exact data, the
 [experiment index](../../experiments/2026-10-21-minima-optimization/README.md) and
-[split tar/SHA evidence](../../experiments/2026-10-21-minima-optimization/evidence/README.md)
+split tar/SHA evidence
 retain accepted and rejected cohorts separately. The
-[original paper packet](../../experiments/2026-10-21-minima-paper-collections/evidence/README.md)
+original paper packet
 is reused by hash rather than duplicated.
 
 ## Exact accepted scope
@@ -141,7 +141,7 @@ seven. The 150 same-fixture sketch rows all improve (-49 to -384,005 mean
 instructions), with unchanged pages. No core performance comparison is claimed:
 the old core `ic-v3` fixture predates the sketch child/API.
 
-[Exact RRT proof](../../experiments/2026-10-21-minima-optimization/notes/accepted-rrt-reuse-both.json)
+Exact RRT proof
 checks installed **and raw** module equality, compiler/tools/flags/remaps,
 source/output archives and application graphs. Qualified control observations
 are reused, not remeasured:
@@ -163,7 +163,7 @@ regression flags and original Hylix latency/capacity tradeoffs.
 
 The [full accepted core table](../../experiments/2026-10-21-minima-optimization/notes/accepted-core-results.md)
 and [full accepted sketch table](../../experiments/2026-10-21-minima-optimization/notes/accepted-sketch-results.md)
-retain every endpoint row. All [150 sketch comparisons](../../experiments/2026-10-21-minima-optimization/notes/accepted-sketches-comparison.json)
+retain every endpoint row. All 150 sketch comparisons
 are saved with exact inputs and page metrics. Representative current 100,000-key
 core single-operation costs follow (32 samples, scalar repeat pattern). These are
 current full-call costs; no matched old core speedup is claimed.

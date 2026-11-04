@@ -7,7 +7,7 @@ factory worktree `playground/lz4-simd-20261030/decoder`, on branch
 `experiment/lz4-simd-20261030-decoder`. Research notes stay here in the main
 checkout. Cargo targets and dependency caches are leased by the root agent.
 
-[`sourceproof.json`](sourceproof.json) records clean worktree and SDK identities
+`sourceproof.json` records clean worktree and SDK identities
 and hashes of all six lane files, checked against their committed blobs.
 
 ## Candidate A: exact copies and wide-offset expansion
@@ -51,7 +51,7 @@ qualify the SIMD implementation.
 
 Original A source: `bcd420c38ccad6498392095dea66446bce3134f8`. The pinned compiler
 passed all four native integration tests using private standalone-rustc outputs;
-[`native-rustc-a.json`](native-rustc-a.json) records the exact commands. No Cargo
+`native-rustc-a.json` records the exact commands. No Cargo
 target or dependency cache was written by that private check. Later canonical
 builds and actual-Wasm screens passed correctness but rejected A for performance;
 see the [screen results](screens/README.md).
@@ -133,8 +133,8 @@ no outlined Sink calls. Longer vector loops and the periodic swizzle remain
 reachable. Its packed decoder body is 0.0101% higher and its micro image grows
 by 3,502 bytes. D therefore supplies no meaningful production-packed gain and
 is rejected for this round; retain the upstream decoder. All four attempts and
-the [D comparison](screens/d-comparison.json) and
-[WAT proof](screens/d-wat-proof.json) remain preserved.
+the D comparison and
+WAT proof remain preserved.
 
 ## References and licenses
 
@@ -151,7 +151,7 @@ throughput numbers do not establish IC performance.
 
 The source reviewer recorded immutable reference hashes and IC source
 `84f1e4c32b3fe0c521823cbd4cb19f7d31afb67b` in
-[`../review/sourcehashes.json`](../review/sourcehashes.json). That source charges
+`../review/sourcehashes.json`. That source charges
 `v128.load/store` two instructions, splats and swizzles one instruction, and
 bulk `memory.copy/fill` `100 + byte_count` instructions. Pointer, local and loop
 costs still matter; only the measured IC binary and actual artifact establish

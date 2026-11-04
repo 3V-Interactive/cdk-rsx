@@ -6,7 +6,7 @@ Production SDK and playground files were read-only. All authored code/evidence i
 
 ## Exact accounting from the existing app receipts
 
-Numbers are bytes. [accounting.json](accounting.json) records the complete before/after counters, source JSON SHA-256 values and these derived quantities. [summarize.py](summarize.py) regenerates it from the frozen receipts and native output.
+Numbers are bytes. accounting.json records the complete before/after counters, source JSON SHA-256 values and these derived quantities. [summarize.py](summarize.py) regenerates it from the frozen receipts and native output.
 
 | Counter | Tracker before | Tracker after | Delta |
 | --- | ---: | ---: | ---: |
@@ -76,7 +76,7 @@ At 100,009 representative documents, the fixed slot adds **26,402,376 encoded ob
 
 [src/main.rs](src/main.rs), [src/tracker/memory](src/tracker/memory), [src/document/memory](src/document/memory) and [src/directory/memory](src/directory/memory) use public APIs against the unchanged SDK. These are focused kernel microprobes, not IC/app performance benchmarks. Tracker is one retained map of exact trial Issue Cells, 90% 160-byte / 10% 1,024-byte descriptions. Knowledge base is exact stable Document records + 1 KiB stable Blobs, with one retained catalog map and one stable folder map aliasing every document. It omits the full app's other owners/indexes. Constructors/converters remain owner-local.
 
-The read-only FORMAT=9 census classifies every allocated block by tier, resource kind, flags, payload length and physical class; it walks the global free lists. Every snapshot asserts both `census allocated == public allocated_bytes` and `allocated + global free + group free == arenas × 1 MiB`. It changes no SDK checks or write behavior. [native-results.json](native-results.json) retains complete snapshots and [native-run.log](native-run.log) records the successful run.
+The read-only FORMAT=9 census classifies every allocated block by tier, resource kind, flags, payload length and physical class; it walks the global free lists. Every snapshot asserts both `census allocated == public allocated_bytes` and `allocated + global free + group free == arenas × 1 MiB`. It changes no SDK checks or write behavior. native-results.json retains complete snapshots and [native-run.log](native-run.log) records the successful run.
 
 | Shape/size | Boundary | Retained | Stable | Allocated | Descriptor pages |
 | --- | --- | ---: | ---: | ---: | ---: |
@@ -153,4 +153,4 @@ CARGO_BUILD_JOBS=3 CARGO_INCREMENTAL=0 CARGO_PROFILE_DEV_DEBUG=0 CARGO_PROFILE_T
 python3 research/experiments/2026-10-17-trial-investigation/upgrade/summarize.py
 ```
 
-The final run passed all census, value, ownership-alias, Blob-identity/content and drained-retirement assertions. [toolchain.txt](toolchain.txt) and [sdk-revision.txt](sdk-revision.txt) record the compiler/revision used.
+The final run passed all census, value, ownership-alias, Blob-identity/content and drained-retirement assertions. toolchain.txt and sdk-revision.txt record the compiler/revision used.

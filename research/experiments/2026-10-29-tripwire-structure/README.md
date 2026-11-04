@@ -3,7 +3,7 @@
 SDK `4af0ec83b12d107dfc9ac77462767faf2fe83959`, based on hygiene + cold rejection
 SDK `205eb83`, checks the complete cumulative-end directory before a generated
 handler runs. It contains no cold executor outlining or shared writer change.
-[Patch](structural.patch), [native results](native/summary.json).
+Patch, native results.
 
 For E stored ends, generated const-offset reads load E u32 words from the fixed
 area. E−1 adjacent comparisons establish nondecreasing order; one final comparison

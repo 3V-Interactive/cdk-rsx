@@ -17,7 +17,7 @@ The build records exact flags, compiler identity, source/artifact hashes and
 validated instruction counts. The scalar artifact must contain zero SIMD
 operators; the enabled artifact must contain some. Source and artifact manifests
 are checked before execution and before writing
-[the report](../native-results/ic-modern-simd.json).
+the report.
 
 This comparison includes compiler vectorization in the rebuilt standard library
 and all linked code. It does not isolate a hand-written vectorized Map search,

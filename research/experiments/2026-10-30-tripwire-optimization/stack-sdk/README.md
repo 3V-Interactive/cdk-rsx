@@ -30,7 +30,7 @@ is made here. This supports replacing an application-specific stack reply owner
 if the separately measured ingress experiment is selected. It is not an
 additional workload or a change to any frozen candidate.
 
-The [focused native gate](native-summary.json) passes 107 tests/doctests,
+The focused native gate passes 107 tests/doctests,
 including six new functional tests, a positive ownership example, a fixed-header
 compile-fail example and the existing primitive-shadowing test extended to this
 method. Coverage includes zero/exact/spare capacity, dynamic payload overflow,
@@ -38,8 +38,8 @@ field and child/list bounds, exact independent byte recipes, ownership beyond
 borrowed Args/request scope and adversarial writer prefixes. All 429 tracked
 source hashes remain unchanged; full locked/offline metadata resolves 31 local
 packages under the intended worktree. Git status stays clean. No failed gate or
-source correction occurred. The [log](native-attempt1.log) and
-[source hashes](source-before.json) preserve the exact tested source.
+source correction occurred. The log and
+source hashes preserve the exact tested source.
 
 The SDK facade already reexports `cdk_rsx_tripwire::*`, so this carrier needs no
 new facade plumbing. Pinned formatting, diff checks and the SDK documentation

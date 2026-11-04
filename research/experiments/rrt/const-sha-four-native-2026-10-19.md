@@ -87,9 +87,9 @@ It does not select a product implementation. A product candidate still needs
 Store graph/static regression gates and matching canonical artifact outputs.
 No Wasm, runtime benchmark, or full SDK/RRT behavior qualification was run here.
 
-The [packet receipt](experiments/const-sha/evidence/four-native/receipt.json)
+The packet receipt
 indexes six files plus 63 raw archive members. It preserves the exact compiler
 input contents, commands, flags, timings, fresh-artifact records, dependency
 hashes, generated output, DID/contracts, identical native binaries, and failed
-attempt. [Machine comparison](experiments/const-sha/evidence/four-native/comparison.json)
+attempt. Machine comparison
 contains unrounded values. The exclusive target remains warm and idle.

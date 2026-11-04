@@ -100,7 +100,7 @@ reaches the normal free boundary. Query exit and writable unwind discard header
 and descriptor entries. Committed frames may retain current validated entries;
 reopening starts empty. Discard remains cache cleanup, not a rollback journal.
 
-The [independent source review](../../benchmarks/heavy16/evidence/2026-10-28-kernel-preparation/reviews/optimized-source.md) found no source
+The independent source review found no source
 correctness blocker in coded D (`545a561d`, integrated as `712f14a`). Its proof
 and focused tests cover exact invalidation, stale-header imitation after
 coalescing, resize bounds, collisions, callback loans and discard. This is source
@@ -160,7 +160,7 @@ it is not Hylix evidence.
 Final D RRts finishes in 36.6 s versus 39.0 s, with lower stable capacity and
 unchanged heap capacity. It has higher heap page fees and more physical calls;
 the complete instruction total still decreases and cycles are nearly flat. The
-[final review](../../benchmarks/heavy16/evidence/2026-10-28-kernel-preparation/reviews/final-evidence.md)
+final review
 reconciles the work, source guards and exact ledgers. One matched simulation
 does not establish general or mainnet performance.
 

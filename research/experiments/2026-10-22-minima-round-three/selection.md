@@ -7,7 +7,7 @@ numeric comparisons belong to the [dated report](../../benchmarks/minima/optimiz
 
 | Layer | Selected source decision | Evidence and limit |
 | --- | --- | --- |
-| Shared Minima engine | Opaque Collection borrow plus admitted block base; raw Block uses its separate liveness-checked path | [Source proof](author-notes/collection-borrow-proof.md), [independent review](reviews/engine-430ece69.json); source/native proof alone is not an IC saving |
+| Shared Minima engine | Opaque Collection borrow plus admitted block base; raw Block uses its separate liveness-checked path | [Source proof](author-notes/collection-borrow-proof.md), independent review; source/native proof alone is not an IC saving |
 | Indexed/frozen | Bound group scans by remaining records; avoid duplicate validation on fetched paths; narrow key-only/scan prefixes; add sorted `get_many` | [Author scope](author-notes/indexed-frozen.md); preserve no-fetch Root checks and original-position output |
 | Shared hashing | Reuse the seed-independent second XXH64 lane | Exact input bytes, seeds and arithmetic; no replacement hash or encoding |
 | Sketch/filter | Lazy CountMin rows/full-span preparation, singleton counting/fuse scratch, bounded Cuckoo snapshot | [Author scope](author-notes/sketches-filters.md); global rejection preflight, actual traffic and exact BFS remain required |

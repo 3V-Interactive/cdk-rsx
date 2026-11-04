@@ -3,9 +3,9 @@
 Source review **passes** for the private-access candidate. This review covers
 the actual Store helper/alignment contract, Map core/slots/navigation, Sequence
 helper delegation, migration forwarding and scoped cursor access. Subsequent
-[final qualification](../../archive/artifacts/2026-10-16-compact-private-access/qualification/qualification.md)
+final qualification
 passed native, build-time and actual PocketIC checks; its
-[provenance receipt](../../archive/artifacts/2026-10-16-compact-private-access/qualification/execution-provenance.json)
+provenance receipt
 binds the executed artifacts to the frozen source. The completed
 [benchmark matrix](../../archive/benchmarks/reports/bench-2026-10-16-234007.md) and
 [comparison](../../archive/benchmarks/reports/bench-2026-10-16-234007-comparison.md) record performance gains,

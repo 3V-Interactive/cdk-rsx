@@ -6,8 +6,8 @@ bucket-local SIMD accumulation with targeted inlining. SDK, protocols and
 acceptance/erasure contracts remain fixed.
 
 Read the [final comparison](../../benchmarks/2026-10-26-schnorr-x25519-r10.md),
-[source/emitted review](review.md), [source/native evidence map](evidence.json)
-and [selected qualification](qualification/handoff.json). Exact patches are
+[source/emitted review](review.md), source/native evidence map
+and selected qualification. Exact patches are
 under `source/`; native logs/receipts are under `native/`; initial profiling
 and pinned IC pricing are under `profile/`. Logs preserve original bytes. The
 [initial source note](native/initial-source-review.md) is a frozen pre-measurement

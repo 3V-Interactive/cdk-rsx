@@ -287,7 +287,7 @@ are byte-identical to the default memory fixtures qualified above. SIMD128 is
 therefore enabled in the one supported application profile. These are whole-module
 instruction samples, not page-fault latency or universal collection speedups.
 The [methodology](../benchmarks/native-guides/simd.md) and
-[raw report](../benchmarks/native-results/ic-modern-simd.json) preserve exact flags,
+raw report preserve exact flags,
 source/artifact identity and three fresh-canister repetitions per configuration.
 
 Final evidence and performance decisions are recorded in

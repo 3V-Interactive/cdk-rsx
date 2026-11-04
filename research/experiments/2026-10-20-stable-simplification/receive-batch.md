@@ -137,7 +137,7 @@ application lifecycle qualification belongs to integration; no new KEEP/rollback
 claim is made by this isolated screen. Preserve all outputs and stop builds.
 
 
-The [compact receipt](receive-batch-receipt.json) pins source/build/run evidence,
+The compact receipt pins source/build/run evidence,
 the independent-audit result, native qualification, actual meter fixtures and
 paired maxima under the ignored output directory. Integration commits are
 `52d42a3c` (code), `a2c85793` (initial frozen report), then this final report/receipt.

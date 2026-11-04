@@ -11,8 +11,8 @@ application APIs.
 | [Heavy16 and composed root](heavy16/README.md) | exact workload, raw traces, app5 lifecycle and artifact/source receipts |
 | [Chat and basic Rechain](examples/README.md) | 2 additional canonical canisters and public-business/drained KEEP smokes; no throughput claim |
 | [Independent review](independent-review.md) | source/output identity and independent raw-trace recomputation |
-| [Full RRT native receipt](native/rrt-workspace.json) | 176 pass; standalone 14 overlap 8 production cases; intended compiler rejections and generator freshness |
-| [Full SDK native receipt](native/sdk-workspace.json) | 255 tests/doctests pass, zero failures, nine ignored documentation examples |
+| Full RRT native receipt | 176 pass; standalone 14 overlap 8 production cases; intended compiler rejections and generator freshness |
+| Full SDK native receipt | 255 tests/doctests pass, zero failures, nine ignored documentation examples |
 
 The promoted artifact uses **107.757B complete instructions / 49 rounds** versus
 latest qualified Motoko **118.381B / 49 rounds**: **8.97% fewer instructions with

@@ -69,7 +69,7 @@ subsequent source approval without rewriting that frozen evidence.
 
 ## Standalone scalar screen
 
-The [matched screen](../../../archive/artifacts/2026-10-17-round3/radix-pooled-values/report.md)
+The matched screen
 records 40 passing native executions and 306 measured cases: 284 improve,
 18 remain unchanged and four retained 100-entry replacement cases regress by
 at most 0.510% body instructions. This is one exploratory candidate trial per

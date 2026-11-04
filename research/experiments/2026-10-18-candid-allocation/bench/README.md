@@ -4,8 +4,8 @@ The selected 32 KiB codec allocation domain reduces the 100k heap application's
 complete endpoint instruction means by 70–80%, with a worst 1.79% regression
 across the ordinary 144-row application matrix. The longer 1,024-call traces
 retain that improvement, with a worst 1.83% durable-control regression. See the
-[compact comparison](comparison.md), [full matched rows](codec32-comparison/comparison.json)
-and [long matched rows](long-comparison/comparison.json). Candid wire encoding,
+[compact comparison](comparison.md), full matched rows
+and long matched rows. Candid wire encoding,
 decoding validation, business rules and collection algorithms are unchanged.
 
 Each size N means N account rows, N inventory rows and max(10,N/10) receipt rows.
@@ -28,13 +28,13 @@ the unchanged canister query limit and never enter the measured sequence.
 
 | Packet | SDK source revision | Measured intervals / updates | Scope |
 |---|---|---:|---|
-| [baseline](baseline) | `b8e099dc` | 432 / 3,852 | Current wasm64 before the change |
-| [terminal-first](terminal-first) | `cb5b01e6` (same SDK as `b9d8d06b`) | 432 / 3,852 | Rejected general allocator policy |
-| [codec256](codec256) | `378284f3` (same SDK as `b4d843f2`) | 432 / 3,852 | Initial 256 KiB domain |
-| [codec32-screen](codec32-screen) | `920f4928` (`b4d843f2` + `1342f5ef`) | 144 / 1,284 | Focused 100k screen |
-| [codec32](codec32) | `920f4928`, exact screen Wasms | 432 / 3,852 | Selected full matrix |
-| [long-baseline](long-baseline) | Exact baseline Wasms | 12 / 12,288 | Longer trace reference |
-| [long-codec32](long-codec32) | Exact selected Wasms | 12 / 12,288 | Longer trace qualification |
+| baseline | `b8e099dc` | 432 / 3,852 | Current wasm64 before the change |
+| terminal-first | `cb5b01e6` (same SDK as `b9d8d06b`) | 432 / 3,852 | Rejected general allocator policy |
+| codec256 | `378284f3` (same SDK as `b4d843f2`) | 432 / 3,852 | Initial 256 KiB domain |
+| codec32-screen | `920f4928` (`b4d843f2` + `1342f5ef`) | 144 / 1,284 | Focused 100k screen |
+| codec32 | `920f4928`, exact screen Wasms | 432 / 3,852 | Selected full matrix |
+| long-baseline | Exact baseline Wasms | 12 / 12,288 | Longer trace reference |
+| long-codec32 | Exact selected Wasms | 12 / 12,288 | Longer trace qualification |
 
 All normal full matrices include original-versus-observer size-100 behavioral and
 memory identity checks, in addition to the binary transform's preservation proof.
@@ -50,7 +50,7 @@ artifact lineage are retained in each packet. Wasm binaries remain in the ignore
 measured archives named by controls/artifact-reuse metadata; their hashes and
 observer-preservation proofs are committed. The canonical raw result is
 `results.json.gz`; redundant uncompressed/per-cohort outputs remain only in those
-ignored archives. All owned servers were stopped. The [packaging proof](packaging-proof.json)
+ignored archives. All owned servers were stopped. The packaging proof
 identifies raw hashes and original locations. Read the [IC review](../ic-review.md)
 and [rejected allocator pressure experiments](../allocator-locality.md).
 

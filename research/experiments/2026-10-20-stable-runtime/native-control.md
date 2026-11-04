@@ -29,7 +29,7 @@ tails, all 16 certified tips and 1,024 typed block samples. The audit sums 44,27
 trace rows, separating replicated executions from discarded queries. Both runs
 use the pinned PocketIC 16.1.0 binary `1fc9e6f5…` and identical Heavy16 settings.
 
-[The compact receipt](native-control.json) preserves totals, identities, compiler
+The compact receipt preserves totals, identities, compiler
 information and the 129.54-second host execution time. Reproduce using the
 canonical `rrt/tools/build.py` and `rrt/tools/run-heavy.py` from that commit.
 Reusable artifacts and full traces remain under gitignored

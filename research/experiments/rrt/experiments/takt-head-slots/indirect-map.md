@@ -37,10 +37,10 @@ collection storage, not a general externally retained local-key arena.
 
 One earlier wrapper kept a separate owner resource plus a native index resource.
 It improved populated cases but regressed singleton admission, and is archived
-under [two-resource evidence](evidence/two-resource/). A later staging-buffer
+under two-resource evidence. A later staging-buffer
 version correctly zeroed its complete byte extent after independent review
 caught valid custom-writer padding, but added a head copy; its passing tests and
-mixed singleton performance remain under [staged evidence](evidence/staged-slots/).
+mixed singleton performance remain under staged evidence.
 The final candidate writes directly in the already initialized private slot.
 Neither superseded implementation is a live compatibility path.
 
@@ -59,7 +59,7 @@ The 16-job content-mode full Collections gate took 21.94 seconds on the exclusiv
 warm target. All 484 guarded build inputs remained unchanged. The prior full
 staging gate is preserved separately and took 75.90 seconds; it must not be
 confused with the final direct source. Source/fingerprint receipts and full
-verbose output are in [direct evidence](evidence/direct-slots/).
+verbose output are in direct evidence.
 
 Seven pairs use a fresh process for **every** width/population/body/model case,
 rotating the three model orders. All 252 processes pass exact final bytes,

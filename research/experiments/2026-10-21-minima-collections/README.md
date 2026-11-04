@@ -164,9 +164,9 @@ original gzip bytes with their exact headers/DEFLATE recipes and checks the
 original hashes. Compiler binaries, native builder tools, raw/debug Wasm,
 PocketIC copies/state, targets, caches and raw downloaded papers are external
 and explicitly listed. The [checkpoint](HANDOFF.md) predates v3 qualification.
-The [sealed 32.11-MiB packet](evidence/packet.json) preserves exact prepared
+The sealed 32.11-MiB packet preserves exact prepared
 normal/reject artifacts and original gzip byte hashes; all 4,162 logical files
-verify. The [packet instructions](evidence/README.md) describe the exact-byte verifier
+verify. The packet instructions describe the exact-byte verifier
 and the frozen v4 Cuckoo report correction. A separate future capability audit
 is retained in `notes/capability-audit/` inside the packet: it identifies retained
 metadata checks worth studying, with no implementation or measured savings.

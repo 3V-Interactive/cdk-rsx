@@ -1,6 +1,6 @@
 # Forum application design measurements — 22 October 2026
 
-All figures below are complete mean instructions in millions, including page fees, on the unchanged Large 100k fixture and immutable c5 SDK accepted as d69. The five-call discussion and six-call analytics means are per interaction; other means are per public call. [Portable catalog](evidence/apps-2026-10-22/catalog.json), [method CSV](evidence/apps-2026-10-22/methods.csv), [source manifest](evidence/apps-2026-10-22/source-manifest.json) and [experiment decisions](../../experiments/2026-10-22-forum-app-layouts/README.md) preserve scope and regressions.
+All figures below are complete mean instructions in millions, including page fees, on the unchanged Large 100k fixture and immutable c5 SDK accepted as d69. The five-call discussion and six-call analytics means are per interaction; other means are per public call. Portable catalog, method CSV, source manifest and [experiment decisions](../../experiments/2026-10-22-forum-app-layouts/README.md) preserve scope and regressions.
 
 Completed final64 records: dense-combined-exact-borrowed (`8d39b6d5c1e8`), likes-combined-exact-inline4 (`8c00f61d9f79`), likes-combined-retained-bloom (`49062cdf4dbe`). All three passed Small, the original 64 ordinary/dashboard32/heavy16 schedules, both real mutation traps, and same-code KEEP after 64 hot-post admissions/retries. Only the full API candidate is compared by complete original DTO digests; the counts-only pair uses its declared independent command models.
 
@@ -17,7 +17,7 @@ Completed final64 records: dense-combined-exact-borrowed (`8d39b6d5c1e8`), likes
 | topic-reconciliation | 45.728 | 114.240 | 947.031 | 33.176 |
 | author-rollup | 78.996 | 223.213 | 2,093.188 | 67.002 |
 
-The original 23-method business contract and Large fixture are retained in the full API candidate. These are whole-application comparisons: historical Rust uses wasm32/Candid (stable structures 0.7.2), Motoko uses Candid/EOP, and RSX uses its pinned wasm64 compiler, bounded Wire and Nyxus. Compiler, codec, data layout and measurement date differ; these figures do not isolate a storage-engine cause. The unchanged historical rows and artifact identities are copied by hash from the [tracked canonical control CSV](evidence/apps-2026-10-22/historical-controls.csv), whose original provenance remains in the [prior report](benchmark-sdk-2026-10-22.md). Heap deliberately loses state on upgrade; the persistent arms retain it.
+The original 23-method business contract and Large fixture are retained in the full API candidate. These are whole-application comparisons: historical Rust uses wasm32/Candid (stable structures 0.7.2), Motoko uses Candid/EOP, and RSX uses its pinned wasm64 compiler, bounded Wire and Nyxus. Compiler, codec, data layout and measurement date differ; these figures do not isolate a storage-engine cause. The unchanged historical rows and artifact identities are copied by hash from the tracked canonical control CSV, whose original provenance remains in the [prior report](benchmark-sdk-2026-10-22.md). Heap deliberately loses state on upgrade; the persistent arms retain it.
 
 ## Final64: same API exact candidate
 
@@ -38,7 +38,7 @@ The original 23-method business contract and Large fixture are retained in the f
 | author-rollup | 74.104 | 67.002 | -9.58% | 5.670 |
 | mixed-discussion | 10.807 | 7.132 | -34.01% | 6.603 |
 
-All 29 scored sequences, including the five-call interaction, match the accepted final64 control's complete response digests and final counters. The selected composition is dense-row plus exact inline4/overflow likes plus the borrowed full-byte audit. Category creation regresses 0.62%; noop and stats instruction means tie. All rows, units, bytes, fees and latency remain in the [complete exact CSV](evidence/apps-2026-10-22/finalists-64/same-api-exact.csv).
+All 29 scored sequences, including the five-call interaction, match the accepted final64 control's complete response digests and final counters. The selected composition is dense-row plus exact inline4/overflow likes plus the borrowed full-byte audit. Category creation regresses 0.62%; noop and stats instruction means tie. All rows, units, bytes, fees and latency remain in the complete exact CSV.
 
 The five-call interaction uses 7.131901M complete instructions and 6.6025M included heap fees per interaction, versus 10.806858M and 10.2175M in the control. The corresponding candidate per-public-call values are 1.426380M and 1.3205M. Grown heap capacity after population is 100.3125 MiB versus the baseline's 114.6875 MiB; this is a capacity/high-water observation, not live allocation or RSS.
 
@@ -53,9 +53,9 @@ The five-call interaction uses 7.131901M complete instructions and 6.6025M inclu
 | content-audit | 116.795956 | 116.796656 | +0.0006% | 7.9500 |
 | mixed-discussion | 6.405898 | 6.405976 | +0.0012% | 5.8975 |
 
-Both variants remove unlike and liked_by_me. Bloom add/retry costs are essentially tied with exact inline4; the final add difference is only 78 instructions (+0.0075%). Grown heap capacity is 100.3125 MiB for exact counts4 and 93.3125 MiB for Bloom. The 7 MiB difference is capacity/high water, not proven live allocation. Bloom suppresses four legitimate first admissions in the original 300,000-attempt seed; exact counts4 suppresses none. Admitted counts, sequence-dependent fields and later checksums use each artifact's exact independent command model, so complete DTO equality between this pair or with the full API is not required. The [pair CSV](evidence/apps-2026-10-22/finalists-64/counts-only-pair.csv) and [frozen selection](evidence/apps-2026-10-22/finalists-64/frozen/selection.json) preserve this boundary and every artifact/source/host hash. Query dirty-page evidence is unavailable: public derived CSV cells are blank/null, while the unchanged frozen source reports retain their raw exported zeros only as provenance.
+Both variants remove unlike and liked_by_me. Bloom add/retry costs are essentially tied with exact inline4; the final add difference is only 78 instructions (+0.0075%). Grown heap capacity is 100.3125 MiB for exact counts4 and 93.3125 MiB for Bloom. The 7 MiB difference is capacity/high water, not proven live allocation. Bloom suppresses four legitimate first admissions in the original 300,000-attempt seed; exact counts4 suppresses none. Admitted counts, sequence-dependent fields and later checksums use each artifact's exact independent command model, so complete DTO equality between this pair or with the full API is not required. The pair CSV and frozen selection preserve this boundary and every artifact/source/host hash. Query dirty-page evidence is unavailable: public derived CSV cells are blank/null, while the unchanged frozen source reports retain their raw exported zeros only as provenance.
 
-In the separate final-artifact [64-user hot-post supplement](evidence/apps-2026-10-22/finalists-64/frozen/hotpost.csv), exact counts4/Bloom add means are 1.140628M/1.002619M and retry means 0.921080M/0.842239M. All 64 new admissions, all 64 retries and subsequent KEEP pass. This skewed overflow workload is distinct from the balanced ordinary sample above.
+In the separate final-artifact 64-user hot-post supplement, exact counts4/Bloom add means are 1.140628M/1.002619M and retry means 0.921080M/0.842239M. All 64 new admissions, all 64 retries and subsequent KEEP pass. This skewed overflow workload is distinct from the balanced ordinary sample above.
 
 ## Exploratory16: same API representation and borrowed audit
 

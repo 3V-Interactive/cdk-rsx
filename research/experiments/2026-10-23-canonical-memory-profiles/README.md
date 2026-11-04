@@ -9,7 +9,7 @@ The inspected base was `e5726ef3`, with the new SDK edits present in its working
 tree. That base commit alone does not identify the qualified implementation.
 Each canonical SDK artifact captures 427 source/configuration inputs before and
 after its build, plus the compiler, flags, source archive and output hashes.
-[Qualification](qualification.json) pins all seven manifests and prepared Wasm
+Qualification pins all seven manifests and prepared Wasm
 hashes. Complete immutable canonical capsules remain under
 `rrt/tmp/sdk-memory-profile-lifecycle-20261023T132618Z/artifacts32/` and
 `artifacts64/`; do not discard those capsules with a compiler cache.
@@ -51,13 +51,13 @@ are preserved rather than relabeled as passes.
 
 | Check | Exact evidence | Outcome |
 | --- | --- | --- |
-| SDK native/tool/doc tests | [Final native log](logs/showtime-sdk32-native-tests-attempt3.log) | 125 total passes |
-| Independent Wire clients | [Wire authoring log](logs/showtime-sdk32-wire-authoring.log) | Fixed-width schema/extreme-value roundtrip passes; four pointer-sized DTO cases reject with only intended WireType E0277 diagnostics |
-| Canonical SDK fixture builds | [Commands and build results](build-results.json) | Five memory64 variants plus memory32 normal/trap variants pass |
-| Memory64 root lifecycle | [Result](results/root-authoring64.json), [log](logs/ram-root-authoring64.log) | Four named groups pass: populated KEEP, bad source/policy rejection, late restore rollback, declared V2 conversion/publication and downgrade rejection |
-| Memory64 Runtime recovery | [Result](results/transient-recovery64.json), [log](logs/ram-transient-recovery64.log) | Five named groups pass |
-| Memory32 Runtime recovery | [Result](results/transient-recovery32.json), [log](logs/ram-transient-recovery32.log) | Five named groups pass |
-| Paired profile rejection | [Result](results/cross-profile.json), [runner](cross-profile.mjs), [log](logs/ram-cross-profile.log) | Descriptor/runtime byte parity and both cross-profile KEEP directions pass |
+| SDK native/tool/doc tests | Final native log | 125 total passes |
+| Independent Wire clients | Wire authoring log | Fixed-width schema/extreme-value roundtrip passes; four pointer-sized DTO cases reject with only intended WireType E0277 diagnostics |
+| Canonical SDK fixture builds | Commands and build results | Five memory64 variants plus memory32 normal/trap variants pass |
+| Memory64 root lifecycle | Result, log | Four named groups pass: populated KEEP, bad source/policy rejection, late restore rollback, declared V2 conversion/publication and downgrade rejection |
+| Memory64 Runtime recovery | Result, log | Five named groups pass |
+| Memory32 Runtime recovery | Result, log | Five named groups pass |
+| Paired profile rejection | Result, [runner](cross-profile.mjs), log | Descriptor/runtime byte parity and both cross-profile KEEP directions pass |
 
 The Runtime recovery checks store u64::MAX and another full-width scalar, then
 forget a 786,432-byte ordinary Vec and a same-sized Box. On both widths,
@@ -81,14 +81,14 @@ separate negative-test obligation and are not claimed by this result.
 All passing IC checks used PocketIC SHA-256
 `360cc26cccf9d90d38070ed8d7104f4b4a2ca4e586b197af6f1cdd47e9c9fd67`
 on a separately owned server started with explicit `--ram`.
-The server's [/storage proof](server-storage.json) reports `ram_backed: true`
-and `/dev/shm/pic-SCHKfc`. [All four instance slots](instances-after.json)
+The server's /storage proof reports `ram_backed: true`
+and `/dev/shm/pic-SCHKfc`. All four instance slots
 reported Deleted before the owned server received
-[SIGTERM](server-shutdown.json). No other server, instance or cache was removed.
+SIGTERM. No other server, instance or cache was removed.
 
 The SDK harness's default child-server path omitted `--ram`; the first attempt
 was cancelled after preserving its handles and log. It is recorded as a
-[configuration mismatch](attempt1-configuration-mismatch.json), with no claimed
+configuration mismatch, with no claimed
 SDK result or timeout diagnosis. Fresh attempt2 used RRT_PIC_SERVER_URL, which
 the unchanged runners already support.
 
@@ -97,8 +97,8 @@ The lane used pinned `nightly-2026-10-15`, CARGO_HOME
 `/tmp/showtime-sdk32-lifecycle-target`, 12 Cargo jobs and locked offline builds.
 Related artifacts used identical build paths and canonical profile/debug
 settings; only the intended target and application fixture features differed.
-[Exact canonical commands](build-results.json) and
-[runner commands](run-results.json) are retained. The existing original SDK
+Exact canonical commands and
+runner commands are retained. The existing original SDK
 chat-rsx node_modules was linked read-only into this worktree; no dependencies
 were installed. Use a fresh output/instance and verify the selected server's
 storage mode when reproducing; a binary hash alone does not select RAM mode.
@@ -109,7 +109,7 @@ fresh sibling attempt beneath the canonical receipt root, whose parent contains
 
 ## Parent-owned application evidence
 
-[Parent qualification](parent-qualification.json) records exact source/manifest,
+Parent qualification records exact source/manifest,
 artifact, receipt and copied-log hashes for the separately run Showtime checks:
 97 application native tests; memory32 public-view 6, encrypted 11 (including
 an old-key sealed query after KEEP), controlled 14; and memory64 controlled 14
@@ -137,5 +137,5 @@ needed for performance claims. The preserved format number does not bypass
 compiler, layout, policy or semantic admission after future source changes.
 
 Logs and JSON files preserve failures, scope corrections and exact result
-boundaries. [SHA256SUMS](SHA256SUMS) seals this research copy; the canonical
+boundaries. SHA256SUMS seals this research copy; the canonical
 artifact directories retain their own completion checksums and full capsules.

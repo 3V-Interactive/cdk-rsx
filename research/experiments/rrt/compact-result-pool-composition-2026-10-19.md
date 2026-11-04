@@ -9,7 +9,7 @@ from approved compact `67a13bc8` plus backing-offset fix `8f88568c`, preserving
 the selected result pool. Commit `af0a4127` updates seven active consumers.
 Canonical design documentation is deferred until runtime selection.
 
-The [source receipt](compact-result-pool-composition-2026-10-19.json) establishes:
+The source receipt establishes:
 
 - All five Store/derive production files are byte-identical to approved `8f`.
 - Takt's engine, memory and migration files are byte-identical to selected `8b`

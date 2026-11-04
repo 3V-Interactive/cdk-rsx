@@ -3,7 +3,7 @@
 Read-only review of frozen `343cc9c4` in
 `rrt/tmp/perf-round2/worktrees/takt-native-projection`, based on selected
 `830e9b5f`, finds no remaining source blocker for the isolated native prototype.
-The [receipt](native-field-projection-review-2026-10-19.json) pins eight exact
+The receipt pins eight exact
 source files. No build, test or benchmark was rerun by this review. This is not
 IC lifecycle or RRT performance qualification.
 

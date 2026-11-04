@@ -45,35 +45,35 @@ Stage B remains factory `f756fca53a40f6271bf0b5d22ac0e1d1d769f6b1` and SDK
 `4847007fcd6bd95c41b98a179f3affe77cf065d4`; its evidence and the original
 packet controls remain in the [preceding experiment](../2026-10-29-tripwire-compact/README.md).
 
-- [Actual artifact/source audit](reviews/stage-c-artifact-review.json),
-  [complete trace audit](reviews/stage-c-trace-audit.json),
-  [captured cost ledger](reviews/stage-c-cost.json) and
-  [comparison receipt](reviews/stage-c-comparison.json). All 1648 compressed/raw
+- Actual artifact/source audit,
+  complete trace audit,
+  captured cost ledger and
+  comparison receipt. All 1648 compressed/raw
   shards verify and actual cycle events reconcile with zero residual. The
-  [trace-index receipt](reviews/raw-indexes/stage-c-receipt.json) pins exact local
+  trace-index receipt pins exact local
   shard paths and hashes.
-- Compact [build manifest](evidence/c/manifest.json),
-  [exact source](evidence/c/reactor_cell.source-archive.json.gz),
-  [launch](evidence/c/launch.json), [process receipt](evidence/c/process-receipt.json),
-  [complete capture](evidence/c/result-packet.json.gz) and
-  [archive hash manifest](evidence/c/SHA256SUMS). The archive contains 27 compact
+- Compact build manifest,
+  exact source,
+  launch, process receipt,
+  complete capture and
+  archive hash manifest. The archive contains 27 compact
   source/build/run files; Wasm and native executables remain local.
-- Rows: [native qualification](rows-native/qualification.json),
-  [hash manifest](rows-native/SHA256SUMS) and
-  [independent source review](reviews/byte-rows-source-review.json). Tests cover
+- Rows: native qualification,
+  hash manifest and
+  independent source review. Tests cover
   all 900 principal-length pairs on both business variants, exact byte vectors,
   malformed geometry before admission, segment reordering and lazy final copies.
-- [Combined native gate](combined-native/summary.json) and
-  [exact log](combined-native/cargo-test.log): 168 tests/docs pass on the composed
+- Combined native gate and
+  exact log: 168 tests/docs pass on the composed
   9cdb/4af source. Individual component and canonical build/run source guards
   retain their separately recorded scopes.
-- Outputs: [source and copy-count evidence](metrics/source-before-and-copy-counts.json)
-  and [native output metadata](metrics/output-layout.json), including full caller
+- Outputs: source and copy-count evidence
+  and native output metadata, including full caller
   widths, metric extremes and borrowed output tails. These component receipts
   describe the pre-combination SDK205 source; the actual capture pins SDK4af.
 - Structural admission: [design and proof](../2026-10-29-tripwire-structure/README.md),
-  [73 native tests +8 doctests](../2026-10-29-tripwire-structure/native/summary.json)
-  and [independent source review](../2026-10-29-tripwire-structure/reviews/structural-admission-source-review.json).
+  73 native tests +8 doctests
+  and independent source review.
 
 The frozen Stage B Wire result is a historical reference, not a new matched
 SDK4af Wire run: Stage C uses 11.2812% fewer instructions and 2.7167% fewer cycles,
@@ -84,7 +84,7 @@ time is 29,400 ms and grown fleet Wasm/stable memory is 269,484,032/0 bytes.
 
 Rejected cold executor outlining and shared writer f8 are absent. The separate
 typed SourceWindow/Nested/List foundation and
-[caller-order hardening follow-up](metrics/caller-order-hardening.json) are also
+caller-order hardening follow-up are also
 outside this frozen source and its measurements. Current IC source research,
 mainnet capacity and live-payload memory are separate from the frozen simulator
 and address high-water evidence used here.

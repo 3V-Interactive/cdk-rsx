@@ -101,4 +101,4 @@ Source manifest SHA-256: `b2eeebc1f278c91ff2ac6d212b8203e98bb4e346f8b1e6b7be96c3
 Runner SHA-256: `0d5b4e22dea73cee0c9ca83c7acb948c0b6ebc697e2727478193ff58d6e92312`.
 PocketIC SHA-256: `69e324bdb68d32d878b7a9504b1379f08f8d1921272bacb065b0fabb3d0f3792`.
 
-Local raw evidence: [all rows](../../archive/benchmarks/retained-results/2026-10-18-093804/report.md), [results and artifact receipts](../../archive/benchmarks/retained-results/2026-10-18-093804/results.json), [lifecycle checks](../../archive/benchmarks/retained-results/2026-10-18-093804/qualification.json), and the three source manifests beside them. Generated Wasm binaries are gitignored; the summary, reproducible harness and final JSON evidence are retained. See [README](../../archive/docs/bench/retained-native/README.md) for execution and measurement details.
+Local raw evidence: all rows, results and artifact receipts, lifecycle checks, and the three source manifests beside them. Generated Wasm binaries are gitignored; the summary, reproducible harness and final JSON evidence are retained. See [README](../../archive/docs/bench/retained-native/README.md) for execution and measurement details.

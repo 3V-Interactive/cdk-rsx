@@ -142,9 +142,9 @@ Build with `rrts/tools/build.py`; run the shared `rrt/tools/run-heavy.py` with
 `--source-root`, `--artifact` and `--output`. Worktrees need their pinned host
 dependencies installed or linked before launch. The placement and ownership
 details are in [the port report](rrts.md); independent cost and source review is
-in [the IC review](stable-heavy16-ic-review.json).
+in the IC review.
 
-[Qualification metadata](qualification) preserves the exact final source
+Qualification metadata preserves the exact final source
 archive, build metadata, raw result and all sixteen compressed completed traces.
 Executable binaries are intentionally omitted; their hashes remain pinned.
 The archived metadata can be checked without the temporary worktrees:

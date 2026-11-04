@@ -58,9 +58,9 @@ the result records its executable hash and the exact PocketIC server hash.
 
 Preserved evidence:
 
-- [Actual result](qualification/takt-source-parity-ic.json).
-- [Four-artifact source/build receipt](qualification/takt-source-parity-build-receipt.json).
-- [Complete hashed source snapshot](qualification/takt-source-parity-source.json.gz).
+- Actual result.
+- Four-artifact source/build receipt.
+- Complete hashed source snapshot.
 
 The local artifacts remain in `rrt/tmp/takt-correctness-ic`; build and run logs
 are `rrt/tmp/takt-correctness-ic-{build,run}.log`. This qualifies the selected

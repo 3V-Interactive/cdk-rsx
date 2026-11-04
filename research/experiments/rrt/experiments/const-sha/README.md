@@ -50,7 +50,7 @@ falls **13.540 → 12.380 seconds (−8.57%)**. There are two samples per arm on
 shared host. This is a small root compilation result, not a heavy application
 projection or a runtime instruction/throughput improvement.
 
-The [packet](evidence/cheap-root/receipt.json) preserves all timings, commands,
+The packet preserves all timings, commands,
 compiler messages, exact hashes/DID, 303 immutable guarded inputs, selected-source
 identities, source contents and provenance. The selected build copy is restored
 to the byte-exact control after the run. The first warmup failed because the
@@ -61,7 +61,7 @@ warmup. No algorithm or product code was changed for that correction.
 
 The registry package declares MIT OR Apache-2.0 in its preserved manifest; its
 packaged empty LICENSE.md and upstream README are preserved as supplied.
-[Provenance](provenance.json) records the exact package archive and file hashes.
+Provenance records the exact package archive and file hashes.
 The [upstream audit](../../const-sha-license-provenance-2026-10-19.md) verifies
 the pinned fork and records the missing notice; no complete license notice or
 copyright text is claimed.

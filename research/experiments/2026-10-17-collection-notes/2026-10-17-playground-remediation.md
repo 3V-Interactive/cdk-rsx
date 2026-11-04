@@ -94,13 +94,13 @@ depth; it is recorded as an unresolved build-time scaling limitation.
 
 | Check | Result and evidence |
 | --- | --- |
-| Native/static integration | [1,285 successful Rust test executions](../../archive/artifacts/2026-10-17-playground-remediation/native/README.md), with three existing ignored doctests; 94 invalid codec programs rejected and seven valid controls compiled; 23 builder tests; Wasm authoring and SDK policy checks passed |
-| Recursive fixture | [19 native tests](../../archive/artifacts/2026-10-17-playground-remediation/recursive-native/summary.json) cover V1/V2 behavior, shared lifetimes, rollback and structural contracts |
-| External application build | [Separate-workspace, all-features build](../../archive/artifacts/2026-10-17-playground-remediation/standalone-external/report.json) passed, including literal app/output paths, unchanged sources, canonical profile and temporary-driver cleanup |
-| Standalone and recursive canisters | [Four fresh Wasms](../../archive/artifacts/2026-10-17-playground-remediation/standalone/report.json) passed installation, changed-binary KEEP conversion, repeated/fresh V2, feature/interface checks, opaque recursive moves/sharing and late cycle-trap rollback |
-| Existing applications | [Ten fresh Wasms](../../archive/artifacts/2026-10-17-playground-remediation/apps/verification.json) passed, including actual adversarial World cursors and async drain/upgrade checks |
-| Store lifecycle | [Three fresh Wasms](../../archive/artifacts/2026-10-17-playground-remediation/lifecycle/summary.json) passed conversions, actual upgrade time slicing, late-failure rollback, mixed storage, cleanup and sparse addresses above 4 GiB |
-| Collection lifecycle/conversion | [Twelve fresh Wasms, ten cases](../../archive/artifacts/2026-10-17-playground-remediation/new-collections/summary.json) passed retained/stable population, mutation, query discard, trap rollback, retry and KEEP/conversion checks |
+| Native/static integration | 1,285 successful Rust test executions, with three existing ignored doctests; 94 invalid codec programs rejected and seven valid controls compiled; 23 builder tests; Wasm authoring and SDK policy checks passed |
+| Recursive fixture | 19 native tests cover V1/V2 behavior, shared lifetimes, rollback and structural contracts |
+| External application build | Separate-workspace, all-features build passed, including literal app/output paths, unchanged sources, canonical profile and temporary-driver cleanup |
+| Standalone and recursive canisters | Four fresh Wasms passed installation, changed-binary KEEP conversion, repeated/fresh V2, feature/interface checks, opaque recursive moves/sharing and late cycle-trap rollback |
+| Existing applications | Ten fresh Wasms passed, including actual adversarial World cursors and async drain/upgrade checks |
+| Store lifecycle | Three fresh Wasms passed conversions, actual upgrade time slicing, late-failure rollback, mixed storage, cleanup and sparse addresses above 4 GiB |
+| Collection lifecycle/conversion | Twelve fresh Wasms, ten cases passed retained/stable population, mutation, query discard, trap rollback, retry and KEEP/conversion checks |
 | Performance | [Twelve benchmark Wasms](2026-10-17-playground-performance.md), 3,276 verified samples; all measured instruction and committed-memory comparisons unchanged |
 
 The four correctness campaigns executed **29 fresh Wasms**. These are qualification
@@ -112,11 +112,11 @@ discoverable. No application-specific domain behavior is inferred from these che
 Native qualification corrected old compact-schema expectations, independently
 recalculated a frozen wire header, restored meaningful derive-token assertions
 and fixed test feature gating. Earlier attempts and exact adjustments are
-preserved. The [final application delta](../../archive/artifacts/2026-10-17-playground-remediation/apps/final-test-only-source-delta.json)
-and [standalone delta](../../archive/artifacts/2026-10-17-playground-remediation/standalone/final-test-only-source-delta.json)
+preserved. The final application delta
+and standalone delta
 prove post-measurement changes were test-only, including the derive's `cfg(test)`
 section; runtime implementation bytes were not changed to obtain passing results.
-The [final hygiene receipt](../../archive/artifacts/2026-10-17-playground-remediation/post-qualification-hygiene.json)
+The final hygiene receipt
 also records removal of one trailing blank line from the standalone fixture's
 manifest, with identical parsed TOML, and a byte-preserving patch-file rename.
 

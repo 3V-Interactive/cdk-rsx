@@ -2,7 +2,7 @@
 
 Baseline: `80b18c3`. The isolated candidate is
 [round8/radix](../2026-10-17-round8/radix), with its exact source and
-focused-test hashes in the [successor manifest](../2026-10-17-round8/radix/successor/manifest.json).
+focused-test hashes in the successor manifest.
 The patch changes no persisted format, object/wire selection, allocation policy,
 public API or root ownership convention. The original `70fee65b…` patch passed
 independent source and focused-test review. Its test-only successor `30d1ba28…`
@@ -79,7 +79,7 @@ rollback, explicit derived-record conversion and populated KEEP upgrades. The
 qualification audit found no need to add another Radix fixture for this change.
 
 The unchanged-source native
-[diagnostic](../2026-10-17-round8/radix/diagnostic/radix_mutation_diagnostic.rs)
+diagnostic
 uses a dense 65-child node and a 97-byte prefix. Twelve cases cover both placements,
 root/internal location and overwrite/terminal insertion/terminal removal. It
 records successful backing requests and byte counts before logical checks, plus
@@ -103,7 +103,7 @@ overwrite, and from 2168 to 76 for terminal insertion/removal. Stable placement
 changed its selected-backing write from 2112 to 20 bytes; retained metadata traffic
 stayed unchanged. These counters do not measure transient allocation, IC region
 charges or instructions. Exact receipts are in
-[radix-diagnostic](../../archive/artifacts/2026-10-17-round8/radix-diagnostic).
+radix-diagnostic.
 
 The first product native run passed 25 prior tests and two new tests, but the
 remaining fixture's slot-count assertion exposed a test type-inference error.
@@ -150,8 +150,8 @@ The screen does not isolate the emitted cause of each extra instruction.
 The candidate is provisionally selected on the large mutation gains with unchanged
 lookup costs and committed memory. Final combination results can differ and remain
 the acceptance gate. Sources:
-[matched comparison](../../archive/artifacts/2026-10-17-round8/radix-retry/comparison/summary.json),
-[instruction rows](../../archive/artifacts/2026-10-17-round8/radix-retry/comparison/instructions.csv),
-[all regressions](../../archive/artifacts/2026-10-17-round8/radix-retry/comparison/regressions.csv),
-[native execution](../../archive/artifacts/2026-10-17-round8/radix-retry/native-execution.json), and
+matched comparison,
+instruction rows,
+all regressions,
+native execution, and
 [ordinary benchmark report](../../archive/benchmarks/reports/bench-2026-10-17-140600.md).

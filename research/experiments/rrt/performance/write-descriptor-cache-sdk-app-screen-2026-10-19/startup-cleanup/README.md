@@ -69,8 +69,8 @@ uses two exclusively owned warm targets and both content-freshness controls.
 These shared-host stage times are not a controlled build-speed comparison.
 Targets were released after completion. No Chat/Fourcans target was used.
 
-[Receipt](receipt.json) contains all rows, commands, hashes, guards and the
-independent-review references. [`packet.tar.gz`](packet.tar.gz) includes raw
+Receipt contains all rows, commands, hashes, guards and the
+independent-review references. `packet.tar.gz` includes raw
 results, stage/Cargo provenance, focused logs, the source patch, scripts, and the
 unique heap artifact used by the no-build WAT comparison. Other prepared binaries
 remain in the ignored frozen run directory. The uncleared-64 comparison input

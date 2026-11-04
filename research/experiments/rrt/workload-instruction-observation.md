@@ -44,7 +44,7 @@ heavy workloads. It uses the same end-of-original-Wasm Counter0 boundary, with
 an exhaustive audit of compiler callback callsites/table slots and closed
 successful callback tails. The full Motoko total is 192,093,730,828 instructions;
 its unchanged 54-round/1,317-batch schedule and 0.002012% cycle perturbation are
-pinned in the [matched control receipt](instruction-profile/2026-10-18/motoko-outer-8-receipt.json).
+pinned in the matched control receipt.
 RTS counters remain separate fields; they are not substituted for this common
 observer boundary.
 

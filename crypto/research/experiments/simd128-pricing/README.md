@@ -2,8 +2,8 @@
 
 These arithmetic counts are deductions from the pinned PocketIC binary's
 compiled IC metering catalog, checked against its exact IC source. They are
-not standalone operation timings. No runtime or instruction support changes. See [cost evidence](costs.json) and the
-[catalog hash recipe](catalog-hashes.json).
+not standalone operation timings. No runtime or instruction support changes. See cost evidence and the
+catalog hash recipe.
 
 | Arithmetic work | SIMD instructions charged | Scalar arithmetic charged |
 |---|---:|---:|

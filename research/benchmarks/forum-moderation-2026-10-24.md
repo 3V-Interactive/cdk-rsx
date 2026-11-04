@@ -1,6 +1,6 @@
 # Forum moderation and anti-spam — 2026-10-24
 
-[Scoped acceptance](forum-moderation-2026-10-24/acceptance.json) qualifies three separate scopes; **the original Large run remains FAIL overall**.
+Scoped acceptance qualifies three separate scopes; **the original Large run remains FAIL overall**.
 
 | Scope | Primary rows / logical samples / RPCs | All saved rows / RPCs | Recovery evidence |
 | --- | --- | --- | --- |
@@ -20,7 +20,7 @@ Ordinary graph/private-message and moderation fixtures follow population. The [l
 
 ## New-operation costs
 
-Each Small/Large row has **16 measured logical samples**. Complete endpoint costs include Wire, reply/cleanup and charged page fees. Table means round to the nearest instruction; [operation CSV](forum-moderation-2026-10-24/operations-small-large.csv) preserves exact totals, means, ranges, RPC counts and **already included heap fees**. Do not add those fees again. Separate stable-fee breakdowns are unavailable. Different fixture scales do not establish an optimization ratio or aggregate throughput.
+Each Small/Large row has **16 measured logical samples**. Complete endpoint costs include Wire, reply/cleanup and charged page fees. Table means round to the nearest instruction; operation CSV preserves exact totals, means, ranges, RPC counts and **already included heap fees**. Do not add those fees again. Separate stable-fee breakdowns are unavailable. Different fixture scales do not establish an optimization ratio or aggregate throughput.
 
 | Scalar operation | Execution | Small mean instructions | Large mean instructions¹ |
 | --- | --- | ---: | ---: |
@@ -45,7 +45,7 @@ Each scalar sample is one RPC: 16 measured RPCs per row per fixture. ¹ Large va
 | --- | ---: | ---: | ---: |
 | Page → claim → private detail → action → exact retry | 10,106,488 | 12,466,361 | 80 |
 
-Each workflow sample is **two query + three update RPCs**. [Endpoint data](forum-moderation-2026-10-24/endpoint-executions-small-large.csv) separates complete query/update costs. The `act_on_case` endpoint combines the first action and exact retry; its per-RPC mean is not first-action-only cost. Across all 15 new rows each fixture records 240 samples and 304 RPCs (160 query, 144 update). Moderation rows exclude one warmup; Abuse rows retain their recorded sequences without an added warmup. Independent checks cover 32 cases, private evidence/notes, opaque identity links, votes, appeals, stale claims/revisions and privacy. No rate cap is raised for fixture throughput.
+Each workflow sample is **two query + three update RPCs**. Endpoint data separates complete query/update costs. The `act_on_case` endpoint combines the first action and exact retry; its per-RPC mean is not first-action-only cost. Across all 15 new rows each fixture records 240 samples and 304 RPCs (160 query, 144 update). Moderation rows exclude one warmup; Abuse rows retain their recorded sequences without an added warmup. Independent checks cover 32 cases, private evidence/notes, opaque identity links, votes, appeals, stale claims/revisions and privacy. No rate cap is raised for fixture throughput.
 
 ## Recovery scopes
 
@@ -53,7 +53,7 @@ Each workflow sample is **two query + three update RPCs**. [Endpoint data](forum
 
 **Original Large:** raw traces and immutable awaited control flow support 24 completed stages, including both finalized-frame case traps, KEEP and Delete acceptance/retry. Its final graph fixture used actor 65,536, deliberately permanently restricted by Abuse; `Restricted` was the correct denial. The function threw before returning its accumulated lifecycle array, which remains empty. The final graph work, idle row and later long-resolution/separate-capacity tail are not completed in that original protocol. Its overall FAIL is preserved.
 
-**Bounded follow-up:** the same guest/PIN passes four separate stages. After KEEP, actor 65,536 remains permanently restricted (mask 63) and its follow is denied. Unrestricted actor 65,535 completes the graph workflow—follow, staff-authorized tag replacement, reply-to and citation—with new post ID 65,541. The separate idle-expiry reply costs **7,479,231 whole instructions**, including 5,360,000 heap fees, for one sample/one update RPC ([data](forum-moderation-2026-10-24/bounded-recovery.csv)). This qualifies the uncovered path on the stated fixture, not the entire 300k protocol. Large and bounded full stable exports are **NOT_RUN**; no cross-artifact KEEP is claimed.
+**Bounded follow-up:** the same guest/PIN passes four separate stages. After KEEP, actor 65,536 remains permanently restricted (mask 63) and its follow is denied. Unrestricted actor 65,535 completes the graph workflow—follow, staff-authorized tag replacement, reply-to and citation—with new post ID 65,541. The separate idle-expiry reply costs **7,479,231 whole instructions**, including 5,360,000 heap fees, for one sample/one update RPC (data). This qualifies the uncovered path on the stated fixture, not the entire 300k protocol. Large and bounded full stable exports are **NOT_RUN**; no cross-artifact KEEP is claimed.
 
 ## Allocated capacity and source binding
 
@@ -66,6 +66,6 @@ Each workflow sample is **two query + three update RPCs**. [Endpoint data](forum
 
 These are allocated IC capacity/accounting values, not live allocations or host RSS. The final Small snapshot follows KEEP **and fresh work**. IC total accounting includes components beyond heap plus stable memory. **These runs configured a 3 GiB Wasm linear-heap limit**, distinct from the platform’s [6 GiB address range](../../docs/runtime-memory.md). Prepared deployable Wasm is **3,075,239 bytes**; IC binary accounting is a different metric.
 
-[Source bindings and SDK reuse](forum-moderation-2026-10-24/source-bindings-and-sdk-reuse.json) distinguish compiled guest `61fc00f0` / `8baf0600…be59d7`, native-qualified source `d9fa3d6d`, original executed host `900155c4` and bounded host `116d0445`. The 366 normalized native/build inputs match; original hosts seal 30 inputs and the bounded host seals 35. Saved default/rollback native gates each pass 185 tests; actual compiled policies bind 69 source inputs. Whole Git-tree equality is not asserted.
+Source bindings and SDK reuse distinguish compiled guest `61fc00f0` / `8baf0600…be59d7`, native-qualified source `d9fa3d6d`, original executed host `900155c4` and bounded host `116d0445`. The 366 normalized native/build inputs match; original hosts seal 30 inputs and the bounded host seals 35. Saved default/rollback native gates each pass 185 tests; actual compiled policies bind 69 source inputs. Whole Git-tree equality is not asserted.
 
-Prior unchanged Nyxus/Hylix Heavy16 evidence on PIN `6a9a75ad…b2f8e6` is reused through 705/637 matching reachable records and 146-package closures. No fresh Heavy16 or original current-live verifier PASS is claimed. Post-primary origin/source profiles are **NOT_RUN**; ordinary complete endpoint/page totals do not imply attribution completeness. [Qualification](forum-moderation-2026-10-24/qualification.json) and [input hashes](forum-moderation-2026-10-24/inputs.json) preserve exact scopes and local evidence paths. Raw SDK archives, huge traces and duplicated replies remain local.
+Prior unchanged Nyxus/Hylix Heavy16 evidence on PIN `6a9a75ad…b2f8e6` is reused through 705/637 matching reachable records and 146-package closures. No fresh Heavy16 or original current-live verifier PASS is claimed. Post-primary origin/source profiles are **NOT_RUN**; ordinary complete endpoint/page totals do not imply attribution completeness. Qualification and input hashes preserve exact scopes and local evidence paths. Raw SDK archives, huge traces and duplicated replies remain local.

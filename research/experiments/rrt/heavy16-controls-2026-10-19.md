@@ -90,7 +90,7 @@ Raw evidence is in the repository's ignored `rrt/tmp/perf-round8/`:
 
 The runner is `run-control16-tail.py`; each output directory contains its launch
 and process receipt. Motoko's artifact/source pins and callback closure are in
-the [compact receipt](qualification/motoko-outer16-2026-10-19/receipt.json), with
-a reproducible [accounting audit](qualification/motoko-outer16-2026-10-19/audit.py).
+the compact receipt, with
+a reproducible accounting audit.
 Root independently reran that audit successfully. PocketIC 16 binary SHA-256:
 `69e324bdb68d32d878b7a9504b1379f08f8d1921272bacb065b0fabb3d0f3792`.

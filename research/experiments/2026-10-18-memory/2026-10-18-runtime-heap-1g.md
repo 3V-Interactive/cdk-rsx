@@ -83,7 +83,7 @@ results and the reused baseline's provenance.
 
 ## Qualification
 
-The selected source passes the [full native/static check](../2026-10-18-runtime-heap-1g/native-final.json):
+The selected source passes the full native/static check:
 1,517 Rust test executions in 275 groups, zero failures and three ignored cases.
 Formatting, build tools, contracts, architecture and actual wasm64 authoring
 compile probes also pass. Counts include repeated feature configurations.

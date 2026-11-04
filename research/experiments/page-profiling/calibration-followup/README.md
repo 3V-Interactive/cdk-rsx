@@ -94,7 +94,7 @@ wrapper placement; this packet does not add a dedicated long-running DTS probe.
 `logical-summary.json` is compact; `logical-results.json.gz` contains every
 expected/actual label row, input and Counter0 span. `raw-snapshots.tar.gz` contains
 the exact compressed query responses, trap/rejection strings and upgrade headers.
-The unchanged [independent review](independent-review.json) directly decoded all
+The unchanged independent review directly decoded all
 69 snapshots and recomputed the 28 normal deltas, cleanup commits and flags.
 `boundary-results.json`, `high-results.json` and `copy-results.json` contain the
 original body measurements, exact work descriptions, commands and server hashes.

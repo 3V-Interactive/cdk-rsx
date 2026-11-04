@@ -5,7 +5,7 @@
 `4cf66eba`) and fixture `65beaab1`. Its two full canonical binaries have
 independently generated equal Candid interfaces and different executable hashes.
 All 443 captured inputs stayed unchanged through builds and execution.
-[receipt.json](receipt.json) indexes the 39-member [archive](evidence.tar.gz).
+receipt.json indexes the 39-member archive.
 
 Each success/error execution has three ordered branches. Two finish before a
 third waits on its original absolute deadline. Their data/error type has a

@@ -20,7 +20,7 @@ separate checks validated all nine report tables (230 numeric cost cells), all
 exact path, size and hash. The staged manifest totals 5,982,511 bytes; the copy
 set excludes the staging generator, SDK trees, Wasm binaries, targets and raw
 traces. Frozen input hashes and machine results are in
-[independent-publication.json](independent-publication.json).
+independent-publication.json.
 
 The separate raw finalist check validates all 29 full-API response digests,
 heavy work/windows, final counters and population identity against the recorded
@@ -29,7 +29,7 @@ heavy work/windows, final counters and population identity against the recorded
 `8d39b6d5…`; all finalists share the same 426 SDK inputs and pinned server
 `2e1dae35…`, Node v24.11.1 and @dfinity/pic 0.16.1. The source/host capsules and
 canonical manifests preserve exact identities rather than relying on the
-current checkout. See [independent-finalists.json](independent-finalists.json).
+current checkout. See independent-finalists.json.
 
 Conclusions and boundaries checked:
 

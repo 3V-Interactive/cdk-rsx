@@ -25,7 +25,7 @@ The native phase-1 and phase-3 builds also explicitly compiled the SDK macros,
 executor, sys, timers and Takt generator. Phase 2 reused those unchanged inputs.
 Wasm builds normally reuse the host procedural macro produced by the preceding
 native stage. Exact commands, complete local crate invocation lists, saved
-artifact hashes and compressed original logs are in [receipt.json](receipt.json).
+artifact hashes and compressed original logs are in receipt.json.
 
 There is a useful negative control for the current-main59 Chat cache reuse.
 Commit `59e3bfa1` has no `Retained::same_references` method. The phase-3 derive
@@ -43,7 +43,7 @@ canonical outputs byte-identical, including the 3,995,138-byte Wasm
 `d42da1c60e6c3868669550d8139c9837148a7aaaac22d68b9dbea1b7cf4f4445`.
 The entire source snapshot also matches byte-for-byte. The log confirms both
 the mtime-to-content transition and rustc checksum flags, and retains explicit
-local derive/runtime compiler invocations. See the [fresh-build receipt](phase3-chat-revalidation/receipt.json).
+local derive/runtime compiler invocations. See the fresh-build receipt.
 
 The first mode transition rebuilt previously timestamp-fingerprinted dependencies;
 its build wall time is recorded separately. The exact executable match validates

@@ -94,7 +94,7 @@ charge 6,144,810,321 total instructions, including the observed warm compilation
 debit. Prepayment minus refund reconciles exactly. This is the selected deployment
 configuration and population, not a universal maximum-size upgrade guarantee.
 
-[Exact cost/size summaries](evidence/README.md) link full per-operation, stage,
+Exact cost/size summaries link full per-operation, stage,
 page, physical/logical accounting and coverage receipts.
 
 ## Concrete DAO layout

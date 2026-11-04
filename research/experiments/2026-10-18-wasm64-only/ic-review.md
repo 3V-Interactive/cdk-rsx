@@ -19,7 +19,7 @@ wasm64 guard/profile coverage. The full check log independently totals 1,509
 passed test executions across 275 groups, zero failures and three ignored;
 the log and input-inventory hashes match its receipt.
 
-The fresh [application packet](bench-and-ic/apps/report.json) passes with ten
+The fresh application packet passes with ten
 actual memory64 artifacts. Independently verified 383 source hashes, 41 artifact
 hash entries, the pinned PocketIC 16 server and driver/source hashes, and actual
 memory declarations with the 6-GiB maximum. The recorded 161 queries, 78 updates
@@ -33,7 +33,7 @@ receipts, four original/observed Wasms, shard copies, observer arithmetic and
 CSV projections. Original function bodies and import/data/memory/table/custom
 sections are preserved. All 184 whole/body/inner/no-op counts, cycle debits,
 outcomes and before/after memory snapshots exactly match the earlier wasm64
-Map rows in `2026-10-18-150700`. See the [comparison](bench-and-ic/comparison.json).
+Map rows in `2026-10-18-150700`. See the comparison.
 
 This qualifies the simplification and selected paths, not a new full performance
 matrix, dense multi-GiB graph or universal safety proof. Whole counters cover

@@ -6,7 +6,7 @@ Both fresh runs passed 134 rows. The exact comparator passed all **107 primary r
 
 Initial fixture: **100 users, 16 categories, 200 topics, 2,000 posts and 6,000 likes**, plus the graph/community fixtures. Population costs remain separate. The Large series uses separate fresh runs; these Small results alone establish no Large gain.
 
-Baseline `f0c3ba4f03c65065179cb4e5323d78d16e899c9380ee9680eb67fcd5030d5824`; candidate `898efeae920a561d7fe8da13a3d4cb24352a06d9e0e7796ed316f33f9350fc9c`; PocketIC `6a9a75ad9b4551d2b0f4a0d954ffb8bd5bbd0ebc44ac00290679b06ad0b2f8e6`. SDK inputs are unchanged. The [complete 107-row comparison](comparison.json) and [input hashes and qualification scope](inputs.json) retain exact identities and denominators. SDK policy evidence is an explicit transfer from prior compiled proof using exact archived source equality, not a fresh metadata probe or current-live source-checker PASS.
+Baseline `f0c3ba4f03c65065179cb4e5323d78d16e899c9380ee9680eb67fcd5030d5824`; candidate `898efeae920a561d7fe8da13a3d4cb24352a06d9e0e7796ed316f33f9350fc9c`; PocketIC `6a9a75ad9b4551d2b0f4a0d954ffb8bd5bbd0ebc44ac00290679b06ad0b2f8e6`. SDK inputs are unchanged. The complete 107-row comparison and input hashes and qualification scope retain exact identities and denominators. SDK policy evidence is an explicit transfer from prior compiled proof using exact archived source equality, not a fresh metadata probe or current-live source-checker PASS.
 
 The table shows every changed row. Instructions are whole-call costs, including all fees; means are rounded here. A sample can contain several physical calls. The heap-fee delta is already included in the instruction delta. Separate stable fees are unavailable in ordinary rows, not zero.
 

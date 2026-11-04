@@ -25,16 +25,16 @@ stack-truncated sorted profile remain a **failed partial qualification** that
 never reached lifecycle checks.
 
 The [original v3 report](v3-control.md), [v4 sketch control](sketches-v4-control.md)
-and [exact selected row summaries](benchmark-2026-10-21.json) retain separate identities.
+and exact selected row summaries retain separate identities.
 The v3 actor populates the original owner with Minima and Hylix/Nyxus controls;
 the extended actor populates only the sketch owner. The 150 rows are not a
 rerun of the original 159 in the extended actor. Absolute endpoints across
 these two population contexts are not matched comparisons.
 
-Selected raw provenance is directly available as [v3 artifact/manifest pins](receipts/ic-v3/artifacts.json),
-[v3 host receipt](receipts/ic-v3/host-receipt.json), [v3 audit](receipts/ic-v3/independent-audit.json),
-[v3 profile audit](receipts/ic-v3/independent-profiles.json), [v5 artifact/manifest pins](receipts/ic-sketches-v5/artifacts.json),
-[v5 host receipt](receipts/ic-sketches-v5/host-receipt.json) and [v5 full audit](receipts/ic-sketches-v5/independent-audit.json).
+Selected raw provenance is directly available as v3 artifact/manifest pins,
+v3 host receipt, v3 audit,
+v3 profile audit, v5 artifact/manifest pins,
+v5 host receipt and v5 full audit.
 The canonical source archives identify exact compiled bytes; their earlier
 Git label alone does not describe the uncommitted additions. The complete
 prepared normal/reject modules, interfaces, manifests, original results and
@@ -113,7 +113,7 @@ Its 1,000-key dense update costs 2,293,057 versus 5,475,626 sparse, but dense
 costs 4.13% more at 128 keys and 43.32% more at 32. The v4 automatic threshold
 of 128 was suboptimal at that measured point. Selected v5 uses sparse at 128
 and dense from 256: automatic means are 1,591,986 / 1,751,057 / 1,937,614 at
-128 / 256 / 512 keys. The [matched comparison](sketches-v4-v5.json) finds
+128 / 256 / 512 keys. The matched comparison finds
 143 of 144 common rows identical in complete/body/heap costs and saved replies;
 the changed default128 row improves 3.970%, and six 256/512 rows are added.
 All nine profile ledgers match. More seriously for precision,
@@ -122,7 +122,7 @@ width is unsuitable for exact or small-frequency answers in this population.
 No-underestimation and C-backed model agreement do not establish useful
 precision or the independent-hash probability theorem for practical XXH64 seeds.
 Its useful role is bounded approximate hot-frequency storage, with measured
-small-frequency limitations. A further [v4 crossover probe](count-min-crossover-v4.json) qualifies four rows /
+small-frequency limitations. A further v4 crossover probe qualifies four rows /
 128 timed updates: dense wins 20.15% at 256 and 46.74% at 512, motivating the
 selected v5 threshold of 256. V5's complete expanded matrix independently
 passes; these tested sizes do not identify a universal crossover optimum.
@@ -169,9 +169,9 @@ from the supplied base. This evidence adds separate crates and fixture code;
 it does not relabel an old Heavy16 run as freshly executed. RingLog,
 FixedMultiMap and Column remain deferred without implementation or measured
 rejection. See the [experiment record](../../experiments/2026-10-21-minima-collections/README.md)
-for constraints and primary references, and the [packet instructions](../../experiments/2026-10-21-minima-collections/evidence/README.md)
+for constraints and primary references, and the packet instructions
 for exact prepared artifacts, source archives, raw receipts and verification.
-The [sealed manifest](../../experiments/2026-10-21-minima-collections/evidence/packet.json)
+The sealed manifest
 pins a 33,672,272-byte archive with all 4,162 logical hashes checked. Original
 raw results/traces restore under `runs/ic-v3/` and `runs/ic-sketches-v5/`;
 their qualified controls and failed partial v1 remain separate directories.

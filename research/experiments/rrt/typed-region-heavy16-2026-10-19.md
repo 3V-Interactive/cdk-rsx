@@ -46,7 +46,7 @@ general safe app publication, generational tracing and stable paging are not
 established by this heavy-load screen. Internal Wire bytes, exact retries and
 workflow behavior stay unchanged; no legacy layout or protocol reader is added.
 
-The [compact comparison](qualification/typed-region-heavy16-2026-10-19/comparison.json)
+The compact comparison
 pins the six raw files and records exact placement, debt and memory scopes.
 Builds used pinned checksum/content freshness, complete locked offline metadata,
 fresh native Candid and 580 unchanged source inputs. The combined canonical build

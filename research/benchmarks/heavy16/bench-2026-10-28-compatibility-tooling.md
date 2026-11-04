@@ -43,7 +43,7 @@ results, not a binary-identity or isolated causal comparison. The
 [previous kernel qualification](bench-2026-10-28-kernel-preparation.md) owns the
 control identities, including its exact Nyxus executable reuse.
 
-[Compact receipts](evidence/2026-10-28-compatibility-tooling/capture-index.json)
+Compact receipts
 bind the canonical artifacts, reports, full-auditor verdicts and local raw trace
 references. The qualification tool's separate
 [experiment packet](../../experiments/2026-10-28-persistence-qualification/README.md)

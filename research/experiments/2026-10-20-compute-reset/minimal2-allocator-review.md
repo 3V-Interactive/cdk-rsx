@@ -1,10 +1,10 @@
 # Review of the explicit retained allocator
 
 No source blocker was found in `d84ea6cf` plus `1b5bafbf`. The
-[review receipt](minimal2-allocator-review.json) verifies the peer's 16 listed
+review receipt verifies the peer's 16 listed
 source pins against the frozen commit, all five native log/metadata hashes,
 three existing test binaries and the pinned compiler. The
-[compact native packet](minimal2-arena-native/receipt.json) preserves the receipt
+compact native packet preserves the receipt
 and compressed logs/metadata. These are focused native checks, not a complete
 canonical build inventory or actual target allocator qualification.
 

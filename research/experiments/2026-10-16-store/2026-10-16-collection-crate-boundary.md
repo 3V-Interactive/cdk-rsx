@@ -107,7 +107,7 @@ Implementation and consumer migration are complete. Fresh execution passed:
 | Actual IC artifacts | All 13 freshly built application, async and low-level Wasms passed PocketIC |
 | Upgrade/runtime cases | Root conversion across three IC execution rounds, queued calls, late failure, both-arena image rollback, mixed objects/pools, backlog and sparse addresses above 4 GiB passed |
 
-The [qualification record](../../archive/artifacts/2026-10-16-collection-crate-split/qualification/qualification.md)
+The qualification record
 records 274 frozen qualification inputs, 263 before/after build guards and 51
 artifact hashes. [Independent source and execution review](2026-10-16-collection-crate-split-review.md)
 passed. [Matched measurements](../../archive/benchmarks/reports/bench-2026-10-16-201108.md) executed all 22 newly
@@ -123,6 +123,6 @@ boundary. It does not establish upgrade alias-index cost parity or guarantee the
 performance of a new collection algorithm, value profile or compiler setup.
 
 The [previous report](../../archive/benchmarks/reports/bench-2026-10-16-193017.md) and its
-[qualification record](../../archive/artifacts/2026-10-16-store-sessions-pools/accepted-affinity/qualification.md)
+qualification record
 remain evidence for their exact monolithic source snapshot. The new qualification
 and benchmark records separately identify the extracted implementation.

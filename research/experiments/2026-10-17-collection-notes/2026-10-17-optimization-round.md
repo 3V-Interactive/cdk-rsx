@@ -8,7 +8,7 @@ workloads but left expensive allocation, structural deletion, bounded clearing
 and some stable batched reads. This record tracks decisions; detailed traces,
 tables and source provenance belong with each experiment.
 
-The [selected composition](../../archive/artifacts/2026-10-17-optimized-store/composition.json)
+The selected composition
 passed combined qualification and is accepted: allocator handoff, cached SDK
 Store, Actor admission proof, packed branches with prefix clear, derived sequence
 endpoints and stable-only fused reads. The [full report](../../archive/benchmarks/reports/bench-2026-10-17-005041.md)
@@ -40,12 +40,12 @@ merges; packed branch work may be complementary. Ordinary removal and endpoint
 operations need regression controls even when their source behavior is unchanged.
 
 Frozen variants start with the [allocator handoff](../2026-10-17-allocator/README.md)
-and [cached SDK Store patch](../2026-10-17-shared-access/cached-host.patch).
+and cached SDK Store patch.
 The latter moves the existing Store into/out of transient TLS, returning it at
 scope end before releasing the exclusive lease and clearing it on binary startup. It adds no persisted
 state or payload cache; root, catalog, revision and bounds checks remain. These
 source-level properties do not establish its lifecycle correctness or speed.
-The separate [actor-admission patch](../2026-10-17-shared-access/actor-admission.patch)
+The separate actor-admission patch
 keeps one transient revision from a fully validated bind. An unchanged admitted
 catalog skips its allocation-header and payload reads; a changed revision takes
 the existing full check. The proof lasts until a new binding is constructed;
@@ -73,7 +73,7 @@ and AppendLog.
 
 ## Evidence plan
 
-The [baseline manifest](../../archive/artifacts/2026-10-17-performance-candidates/baseline.json)
+The baseline manifest
 binds the control commit, API/point results and qualification hashes. The
 [paper review](2026-10-17-storage-papers.md) motivates pool locality, packed branch
 edits and separate key arrays; native cache/SSD results do not predict IC costs.
@@ -122,14 +122,14 @@ introduced merely to preserve a prototype implementation.
 
 | Exact variant | Evidence | Decision |
 | --- | --- | --- |
-| [Standalone allocator handoff](../../archive/artifacts/2026-10-17-performance-candidates/allocator-handoff/candidate.json) | [Screen and point tables](../../archive/artifacts/2026-10-17-performance-candidates/allocator-handoff/report.md): 80 improved, 6 small constructor regressions, 462 unchanged API rows. Three-trial Map points: 8 improved, 96 unchanged rows. | Accepted as a small shared cleanup in the qualified combination. |
-| [Standalone cached SDK Store](../../archive/artifacts/2026-10-17-performance-candidates/cached-store/candidate.json) | [Screen and point tables](../../archive/artifacts/2026-10-17-performance-candidates/cached-store/report.md): all 758 body rows improve, inner intervals and memory unchanged. Three-trial Map points also improve. | Accepted after actual SDK growth, rollback, query-discard and upgrade qualification. |
-| [Cached SDK + Actor proof](../../archive/artifacts/2026-10-17-performance-candidates/cached-store-admission/candidate.json), increment over SDK-only | [Incremental tables](../../archive/artifacts/2026-10-17-performance-candidates/cached-store-admission/report.md): 19 of 548 rows regress against SDK-only, including NodeStore cases up to 2.17%. Incremental Map points all improve. | Accepted in the final combination after the no-Actor comparison; SDK-only remains an experimental control. |
-| [Standalone prefix clear](../../archive/artifacts/2026-10-17-performance-candidates/prefix-clear/candidate.json) | [Screen and point tables](../../archive/artifacts/2026-10-17-performance-candidates/prefix-clear/report.md): 26 improved, 260 unchanged, 18 regressed rows; worst regression 0.214%. Full 100,000-entry clear improves 24–30% with the same 98 bounded calls. Map points all unchanged. | Accepted in the fully qualified combination. |
-| [Standalone packed branches](../../archive/artifacts/2026-10-17-performance-candidates/packed-branches/candidate.json) | [Screen and point tables](../../archive/artifacts/2026-10-17-performance-candidates/packed-branches/report.md): 234 improved, 304 unchanged, 10 small regressed body rows. NodeStore 10,000-entry insertion improves about 10–12%; 100,000-entry 32-removal batches about 31–32%. Map lookup/miss points unchanged. | Accepted in the fully qualified combination. |
-| [Standalone pooled leaves](../../archive/artifacts/2026-10-17-performance-candidates/pooled-leaves/candidate.json) | [Screen and point tables](../../archive/artifacts/2026-10-17-performance-candidates/pooled-leaves/report.md): the 100,000-entry Map saves 915,200 allocated bytes and 1 MiB committed capacity, but material append/read cases regress about 20–29%; stable NodeStore insertion regresses about 14%. | [Rejected on performance](../../archive/artifacts/2026-10-17-performance-candidates/pooled-leaves/decision.json), despite passing native checks and result oracles. Final Map combination retains ordinary allocations. |
-| [Standalone all-backing fused read](../../archive/artifacts/2026-10-17-performance-candidates/fused-read/candidate.json) | [Screen and point tables](../../archive/artifacts/2026-10-17-performance-candidates/fused-read/report.md): stable point/window gains coexist with about 5–6% stable RTree paged-scan regressions. RTree's minimum and maximum payload bounds are equal, so over-reading does not explain that regression. | [Revise to stable-only dispatch](../../archive/artifacts/2026-10-17-performance-candidates/fused-read/decision.json); preserve this original evidence and identify the changed source separately in the combined gate. |
-| [Standalone derived sequence tail](../../archive/artifacts/2026-10-17-performance-candidates/sequence-header/candidate.json) | [Screen tables](../../archive/artifacts/2026-10-17-performance-candidates/sequence-header/report.md): 492 improved, 96 unchanged, no body or inner regressions across 588 rows; all 342 memory comparisons unchanged. Stable 100,000-entry tail push/pop and log append improve about 16–23%. | Accepted after focused and combined qualification; this standalone screen did not rerun Map points. |
+| Standalone allocator handoff | Screen and point tables: 80 improved, 6 small constructor regressions, 462 unchanged API rows. Three-trial Map points: 8 improved, 96 unchanged rows. | Accepted as a small shared cleanup in the qualified combination. |
+| Standalone cached SDK Store | Screen and point tables: all 758 body rows improve, inner intervals and memory unchanged. Three-trial Map points also improve. | Accepted after actual SDK growth, rollback, query-discard and upgrade qualification. |
+| Cached SDK + Actor proof, increment over SDK-only | Incremental tables: 19 of 548 rows regress against SDK-only, including NodeStore cases up to 2.17%. Incremental Map points all improve. | Accepted in the final combination after the no-Actor comparison; SDK-only remains an experimental control. |
+| Standalone prefix clear | Screen and point tables: 26 improved, 260 unchanged, 18 regressed rows; worst regression 0.214%. Full 100,000-entry clear improves 24–30% with the same 98 bounded calls. Map points all unchanged. | Accepted in the fully qualified combination. |
+| Standalone packed branches | Screen and point tables: 234 improved, 304 unchanged, 10 small regressed body rows. NodeStore 10,000-entry insertion improves about 10–12%; 100,000-entry 32-removal batches about 31–32%. Map lookup/miss points unchanged. | Accepted in the fully qualified combination. |
+| Standalone pooled leaves | Screen and point tables: the 100,000-entry Map saves 915,200 allocated bytes and 1 MiB committed capacity, but material append/read cases regress about 20–29%; stable NodeStore insertion regresses about 14%. | Rejected on performance, despite passing native checks and result oracles. Final Map combination retains ordinary allocations. |
+| Standalone all-backing fused read | Screen and point tables: stable point/window gains coexist with about 5–6% stable RTree paged-scan regressions. RTree's minimum and maximum payload bounds are equal, so over-reading does not explain that regression. | Revise to stable-only dispatch; preserve this original evidence and identify the changed source separately in the combined gate. |
+| Standalone derived sequence tail | Screen tables: 492 improved, 96 unchanged, no body or inner regressions across 588 rows; all 342 memory comparisons unchanged. Stable 100,000-entry tail push/pop and log append improve about 16–23%. | Accepted after focused and combined qualification; this standalone screen did not rerun Map points. |
 
 The allocator [mechanism check](../2026-10-17-allocator/RESULTS.md)
 reproduces the expected backend-call savings in both placements. All screened
@@ -148,7 +148,7 @@ refrozen. Production source, the 18 benchmark Wasms and point-runner inputs were
 unchanged, with that lineage recorded by measurement.
 
 The combined `005041` [full matrix](../../archive/benchmarks/reports/bench-2026-10-17-005041.md) completed
-6,012 samples, with [1,948 improved and 56 regressed body rows](../../archive/artifacts/2026-10-17-optimized-store/comparison/api-comparison.json)
+6,012 samples, with 1,948 improved and 56 regressed body rows
 against `234007`. Body regressions are confined to RTree and NodeStore; stable
 RTree full paged traversal is a material tradeoff: larger-page 100,000-entry
 scans regress about 4.65–5.91% retained and 8.23–8.56% stable. The largest
@@ -159,15 +159,15 @@ measure allocation traffic or intra-call peaks.
 
 The [independent review](2026-10-17-optimization-review.md#combined-qualification-and-broad-performance-review)
 confirms source/artifact provenance and fresh native/IC lifecycle qualification.
-The [no-Actor screen](../../archive/artifacts/2026-10-17-performance-candidates/no-actor/report.md)
+The no-Actor screen
 improved 32 of 106 body rows and worsened 74 against the qualified combination.
 Its scan improvement was only about 0.6–2.8%, while point/sparse controls worsened.
-That variant was [rejected](../../archive/artifacts/2026-10-17-performance-candidates/no-actor/decision.json); [restoration](../../archive/artifacts/2026-10-17-performance-candidates/no-actor/restoration.json)
+That variant was rejected; restoration
 identifies the restored qualified source and artifacts. The comparison does not
 establish the precise cause of the remaining scan costs. Read cases retain the
 update-execution boundary described above.
 
-The separate [100,000-entry Map point comparison](../../archive/artifacts/2026-10-17-optimized-store/points-comparison.json)
+The separate 100,000-entry Map point comparison
 contains 104 improved body rows over 312 exactly repeated samples. Three stable
 predicate-find inner intervals regress slightly; body and inner claims are kept
 separate. The full report's complete regression tables, not a sum of standalone

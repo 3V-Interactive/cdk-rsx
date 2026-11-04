@@ -162,14 +162,14 @@ Rows with unchanged inner intervals are fully retained in the linked CSVs.
 
 ## Complete evidence
 
-- [Strict comparison summary](../../artifacts/2026-10-17-trial-fixes/performance/comparison-fixed/summary.json)
-- [Every operation interval](../../artifacts/2026-10-17-trial-fixes/performance/comparison-fixed/instructions.csv)
-- [Every positive body or inner row](../../artifacts/2026-10-17-trial-fixes/performance/comparison-fixed/regressions.csv)
-- [All 10,634 distinct measured message positions](../../artifacts/2026-10-17-trial-fixes/performance/comparison-fixed/steps.csv)
-- [All committed operation-memory comparisons](../../artifacts/2026-10-17-trial-fixes/performance/comparison-fixed/operation-memory.csv)
-- [Every changed operation-memory metric](../../artifacts/2026-10-17-trial-fixes/performance/comparison-fixed/memory-changes.csv)
-- [Every changed per-message before/after boundary](../../artifacts/2026-10-17-trial-fixes/performance/comparison-fixed/step-memory-changes.csv)
-- [Population memory](../../artifacts/2026-10-17-trial-fixes/performance/comparison-fixed/population-memory.csv)
-- [Exact repetition checks](../../artifacts/2026-10-17-trial-fixes/performance/comparison-fixed/repetition.csv)
-- [Prepared Wasm sizes and hashes](../../artifacts/2026-10-17-trial-fixes/performance/comparison-fixed/artifacts.csv)
+- Strict comparison summary
+- Every operation interval
+- Every positive body or inner row
+- All 10,634 distinct measured message positions
+- All committed operation-memory comparisons
+- Every changed operation-memory metric
+- Every changed per-message before/after boundary
+- Population memory
+- Exact repetition checks
+- Prepared Wasm sizes and hashes
 - [Mechanism, controls and qualification narrative](../../../experiments/2026-10-17-collection-notes/2026-10-17-trial-fixes-performance.md)

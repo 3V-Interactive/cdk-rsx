@@ -66,7 +66,7 @@ body instructions per measured message. These are real outside-inner compiled
 path residuals, not noise and not evidence of additional runtime validation.
 The six positive inner cases are Cell population/clearing operations. Every
 positive row, including absolute and relative values, is retained in the
-[first comparison tables](../../archive/artifacts/2026-10-17-trial-fixes/performance/comparison).
+first comparison tables.
 
 The material row is retained Cell 10,000 `set_empty`: body
 181,525→264,573 (+83,048; +45.7502%), inner 96,087→179,130
@@ -77,7 +77,7 @@ both placements. Exposed capacities remain unchanged.
 
 ## Causal trace and allocator correction
 
-The [native byte-address traces](../../archive/artifacts/2026-10-17-trial-fixes/performance/empty-trace)
+The native byte-address traces
 use the same Cell/root layout. Both policies place the payload at offset 57,856.
 The smaller 16-KiB block has a free sibling at 74,240; clearing reads its group
 and list links in the next 64-KiB retained region. The former 32-KiB block stops
@@ -130,23 +130,23 @@ step; the surviving residual is explicitly retained. Stable clearing adds 14
 body/9 inner instructions. Positive Map allocation/free changes are at most 85
 body instructions and below 0.006%. Overall 54 cases improve, 231 body cases
 match and 119 increase; 336 inner cases match and 14 increase. See
-[all screen tables](../../archive/artifacts/2026-10-17-trial-fixes/performance/singleton-screen-comparison).
-Its [receipt](../../archive/artifacts/2026-10-17-trial-fixes/performance/singleton-fix/screen-receipt.json)
+all screen tables.
+Its receipt
 verifies all 404 frozen SDK files, 434 source inputs and reaping of all owned
 drivers/servers.
 
 ## Archives and publication
 
 - [Fresh baseline report](../../archive/benchmarks/reports/bench-2026-10-17-185445.md) and
-  [raw archive](../../archive/benchmarks/results/2026-10-17-185445/merged/api.json.gz).
+  raw archive.
 - [Rejected first candidate report](../../archive/benchmarks/reports/bench-2026-10-17-190539.md) and
-  [strict comparison](../../archive/artifacts/2026-10-17-trial-fixes/performance/comparison/summary.json).
+  strict comparison.
 - [Focused screen report](../../archive/benchmarks/reports/bench-2026-10-17-193210.md) and
-  [strict comparison](../../archive/artifacts/2026-10-17-trial-fixes/performance/singleton-screen-comparison/summary.json).
+  strict comparison.
 - [Final full report](../../archive/benchmarks/reports/bench-2026-10-17-194923.md),
   [dated matched tables](../../archive/benchmarks/reports/bench-2026-10-17-194923-comparison.md),
-  [raw results](../../archive/benchmarks/results/2026-10-17-194923/merged/api.json.gz), and
-  [strict comparison](../../archive/artifacts/2026-10-17-trial-fixes/performance/comparison-fixed/summary.json).
+  raw results, and
+  strict comparison.
 
 Baseline publication initially rejected a source snapshot missing two report-only
 classification witnesses, `convention.md` and `ver1/docs/verification.md`.
@@ -201,8 +201,8 @@ Compared directly with the rejected first candidate, the correction improves
 The complete operation-memory, population-memory and changed step-boundary
 tables are byte-identical between the two candidate comparisons: the correction
 preserves all Object allocation gains and does not defer freeing. See the
-[correction effect](../../archive/artifacts/2026-10-17-trial-fixes/performance/correction-effect/summary.json)
-and its [source/memory proof](../../archive/artifacts/2026-10-17-trial-fixes/performance/correction-effect/source-proof.json).
+correction effect
+and its source/memory proof.
 
 Against the baseline, 177,588 operation-memory comparisons are equal, 108 decrease,
 and none increase; 324 are unavailable on both sides. At individual before/after
@@ -211,7 +211,7 @@ and 1,072 are unavailable on both sides. Every decrease is allocated block bytes
 in Cell. Backing capacities do not increase. The 10,000/100,000 populated Cell
 reductions remain 16,384/131,072 bytes in both placements.
 
-The [final receipts](../../archive/artifacts/2026-10-17-trial-fixes/performance/final-fixed-receipts.json)
+The final receipts
 verify all 404 frozen SDK files and 434 snapshot inputs, the real Store/SDK
 recompilation, 52 emitted preparation/inspection manifests, immutable source and
 artifact hashes, and reaping of all 78 drivers and 78 servers. No owned benchmark

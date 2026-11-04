@@ -58,7 +58,7 @@ ordinary lifecycle mode defaults false and retains the original fault/large-body
 checks. Production encoding, ACK logic, tracing and scheduling are unchanged.
 The unchanged host runner was reused, not recompiled, for the corrected run.
 
-[Compact packet](qualification/reactor-saved-wire-tiny-ic-2026-10-19/) contains both
+Compact packet contains both
 raw matrices compressed, explicit invalidation, commands/manifests, source and
 artifact hashes, and all stage comparisons (about67KB). Canonical outputs and
 build/fingerprint provenance remain in `rrt/tmp/perf-round3/saved-wire-ic-neutral`;

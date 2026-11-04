@@ -123,22 +123,22 @@ Capacities are MiB, not live allocation or host RSS. Each cell shows grown heap 
 | Ordinary / heavy same-code state persistence | No (expected) / No (expected) | Yes / Yes | Yes / Yes | Yes / Yes | Yes / Yes |
 | Same-code hook instructions: ordinary / heavy | 0 / 0 | 2,438,970 / 2,438,970 | 27,484,440 / 27,484,850 | 2,686,044 / 2,686,486 | 2,686,044 / 2,686,486 |
 
-Both explicit upgrades compare logical stats and the last seeded post on persistent arms. The heavy upgrade additionally checks previous-row folds for the first three topic and three author summaries, plus a 32-post audit. This samples persisted summary state rather than exhaustively reading all 2,048 topic and 4,096 author summaries. Heap deliberately resets on replacement; its zero hook counter means no recorded Wasm lifecycle hooks, not a free persistent upgrade. Hook counters exclude compilation and management work. Snapshot load independently restores the seed and is followed by exact stats/post and sampled payload/index checks. Take/load/delete, compilation and snapshot storage charges occur outside application captures. Small calibration verifies this protocol on the measured PocketIC binary; reviewed local IC source is not claimed to be that binary's exact build source. The [bounded IC/artifact review](evidence/scale10-2026-10-21/inputs/measurement/scale-ic.md) verifies Motoko memory64, documents the configured limit versus address-mode ceiling and the EOP GC heuristic, and separates source facts from actual run outcomes.
+Both explicit upgrades compare logical stats and the last seeded post on persistent arms. The heavy upgrade additionally checks previous-row folds for the first three topic and three author summaries, plus a 32-post audit. This samples persisted summary state rather than exhaustively reading all 2,048 topic and 4,096 author summaries. Heap deliberately resets on replacement; its zero hook counter means no recorded Wasm lifecycle hooks, not a free persistent upgrade. Hook counters exclude compilation and management work. Snapshot load independently restores the seed and is followed by exact stats/post and sampled payload/index checks. Take/load/delete, compilation and snapshot storage charges occur outside application captures. Small calibration verifies this protocol on the measured PocketIC binary; reviewed local IC source is not claimed to be that binary's exact build source. The bounded IC/artifact review verifies Motoko memory64, documents the configured limit versus address-mode ceiling and the EOP GC heuristic, and separates source facts from actual run outcomes.
 
 ## Provenance and verification
 
-The [manifest](evidence/scale10-2026-10-21/manifest.json) retains exact selected results/failures, same-artifact ordinary controls, per-execution/source/snapshot receipts, calibration and small frozen host/spec sources. Matching returned business digests, final state counts, complete execution sums, means, page charges and local percentile arithmetic are checked offline. Heavy oracle replay also checks known FNV vectors, slow BigInt arithmetic, work/checksums and expected persisted-summary folds. Sources/artifacts remain unchanged within every run. Population and Large-row verification are sampled rather than exhaustive.
+The manifest retains exact selected results/failures, same-artifact ordinary controls, per-execution/source/snapshot receipts, calibration and small frozen host/spec sources. Matching returned business digests, final state counts, complete execution sums, means, page charges and local percentile arithmetic are checked offline. Heavy oracle replay also checks known FNV vectors, slow BigInt arithmetic, work/checksums and expected persisted-summary folds. Sources/artifacts remain unchanged within every run. Population and Large-row verification are sampled rather than exhaustive.
 
-- `heap-scale10-01`: [PASS record](evidence/scale10-2026-10-21/results/heap-scale10-01/result.json).
-- `stable-scale10-01`: [PASS record](evidence/scale10-2026-10-21/results/stable-scale10-01/result.json).
-- `rsx-scale10-01`: [PASS record](evidence/scale10-2026-10-21/results/rsx-scale10-01/result.json).
-- `motoko-scale10-01`: [PASS record](evidence/scale10-2026-10-21/results/motoko-scale10-01/result.json).
-- `heap-round2-ordinary-large-01`: [PASS record](evidence/scale10-2026-10-21/results/heap-round2-ordinary-large-01/result.json).
-- `stable-round2-ordinary-large-01`: [PASS record](evidence/scale10-2026-10-21/results/stable-round2-ordinary-large-01/result.json).
-- `rsx-round2-ordinary-large-01`: [PASS record](evidence/scale10-2026-10-21/results/rsx-round2-ordinary-large-01/result.json).
-- `motoko-round2-ordinary-large-01`: [PASS record](evidence/scale10-2026-10-21/results/motoko-round2-ordinary-large-01/result.json).
-- `motoko-scale10-6g-01`: [PASS record](evidence/scale10-2026-10-21/results/motoko-scale10-6g-01/result.json).
-- `motoko-round2-scale-large-6g-01`: [PASS record](evidence/scale10-2026-10-21/results/motoko-round2-scale-large-6g-01/result.json).
+- `heap-scale10-01`: PASS record.
+- `stable-scale10-01`: PASS record.
+- `rsx-scale10-01`: PASS record.
+- `motoko-scale10-01`: PASS record.
+- `heap-round2-ordinary-large-01`: PASS record.
+- `stable-round2-ordinary-large-01`: PASS record.
+- `rsx-round2-ordinary-large-01`: PASS record.
+- `motoko-round2-ordinary-large-01`: PASS record.
+- `motoko-scale10-6g-01`: PASS record.
+- `motoko-round2-scale-large-6g-01`: PASS record.
 
 Raw traces, app source, Wasm, targets and worktrees stay ignored. Original absolute paths are provenance. The compact retained evidence supports arithmetic, source-identity and oracle replay after playground removal; rebuilding or full raw-trace replay requires ignored artifacts. Publication performs no builds or canister runs.
 

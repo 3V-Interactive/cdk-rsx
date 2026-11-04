@@ -84,7 +84,7 @@ The baseline diagnostic passed. For budgets 1, 32 and 1024 it recorded exactly
 placement. At budget 1024, retained storage made 17554 backing reads and 8705
 writes. Stable placement made 16111 stable plus 1442 retained reads, and 3457
 stable plus 5248 retained writes. Neither backing grew. The
-[execution log](../../archive/artifacts/2026-10-17-round5/hash-clear-diagnostic/baseline.log)
+execution log
 records requested byte counts as well. Candidate counters and IC measurements
 remain pending; these baseline counts do not yet quantify instruction savings.
 

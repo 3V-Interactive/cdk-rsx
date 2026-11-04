@@ -111,7 +111,7 @@ integration; this experiment does not publish a new main SDK pin.
 
 ## Native qualification completed
 
-[Native receipt](native-1/summary.json) records all commands, durations, source
+Native receipt records all commands, durations, source
 checks and exact counts. SDK lib tests pass 25/25; Reactor Tripwire passes 66/66,
 including the independent original-byte oracle; ordinary Reactor passes 46/46;
 Fourcans Tripwire workload passes 44 with one existing ignored corpus printer.
@@ -120,7 +120,7 @@ metadata resolves SDK's 140 packages/31 members and RRT's 202 packages/16 member
 All commands use the pinned nightly, host target and checksum/content freshness.
 Both worktrees and every captured source hash remain unchanged throughout.
 
-[Actual native layouts](native-1/native-layout.json) come from DWARF in the
+Actual native layouts come from DWARF in the
 unmodified SDK native test executable, whose hash is in the receipt. RawArgs and
 RawArgParts are each 56 bytes; Call and both response variants of CallFutureState
 are each 160 bytes (alignment16). RwLock(state) is176, ArcInner(state) is192, and
@@ -143,9 +143,9 @@ root/workflow latency and grown capacity match the control. The cycle ledger
 has zero residual. Page instructions add269,440,000 and other instructions add
 111,839,044. These totals do not identify a particular faulting object.
 
-See the [qualification summary](qualification-summary.json), independent
-[matched comparison](../review/streaming-matched-comparison.json), and
-[actual Wasm review](../review/streaming-wasm-review.json). The Wasm review
+See the qualification summary, independent
+matched comparison, and
+actual Wasm review. The Wasm review
 measures larger common Call/future copies and allocation requests, plus4-KiB
 scratch reservation before selecting the Bytes/Parts branch. The separate
 [flat carrier variant](flat/README.md) restores measured native representation;

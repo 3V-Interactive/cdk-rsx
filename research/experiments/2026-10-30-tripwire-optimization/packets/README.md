@@ -91,8 +91,8 @@ tests will be rerun with the new bound once this lane owns the shared target.
 - Locked offline full dependency metadata: passed.
 - Reactor with Tripwire: all 60 unit tests and five documentation tests passed
   on the frozen source, including chunk owner/drop, refusal, reader restoration
-  and exact retry-byte tests. See [receipt](native-gate.json),
-  [log](native-reactor-tripwire.log) and [exact patch](candidate-4048.patch).
+  and exact retry-byte tests. See receipt,
+  log and exact patch.
 - Shared target lease returned directly to the encoding lane after the gate;
   this lane started no canonical build or server.
 - Canonical build and complete Heavy16: **REJECTED** by the root-owned matched
@@ -100,7 +100,7 @@ tests will be rerun with the new bound once this lane owns the shared target.
   included page instructions rose by 605,920,000 and charged cycles by
   1,198,182,818. Work, traffic, calls, latency and grown memory matched exactly.
   Receive added 219,360,000 page instructions and transport replies added
-  392,400,000. See the [independent comparison](../review/packets-matched-comparison.json).
+  392,400,000. See the independent comparison.
 - Failed measured layout: the 4,048-byte candidate remains frozen at `1e523c3a`.
   The 4,080/16,368 alternatives were rejected
   as inefficient span geometry before implementation; neither is a measured run.

@@ -1,6 +1,6 @@
 Accepted for the measured garbling functions and fixed equality fixture. The
 independent audit checked saved bytes only, without compiling Cargo or starting
-a server. [The machine-readable receipt](ic-audit.json) and
+a server. The machine-readable receipt and
 [reproducible auditor](audit_ic.py) retain the checks.
 
 Run 004 completed the one-command path, including CSV output and the separate

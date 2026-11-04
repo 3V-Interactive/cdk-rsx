@@ -11,13 +11,13 @@ frontiers, and grouped sequential batches were measured as separate frozen
 versions. Runtime final source is `cb126fbc`; `a8cdef7e` only clarifies its README.
 All twelve steady lanes improve over baseline. Ingestion and the final hub mixed
 regression relative to round two remain visible; no universal optimum is claimed.
-See [research and failures](notes.md), [source paths](source-files.txt) and the
-machine-readable [summary](summary.json).
+See [research and failures](notes.md), source paths and the
+machine-readable summary.
 
-The [publication packet](evidence/nyxus-evidence-publication-20261023.tar.gz)
+The publication packet
 contains canonical artifacts, exact source archives, host/raw measurements,
 profiles, lifecycle checks and independent audits. Its
-[verification receipt](evidence/nyxus-evidence-publication-20261023.json) records
+verification receipt records
 all retained entries and nine explicit cached-server omissions. Extract it and
 run `verify-publication.py`. Its `PUBLICATION.md` explains dependencies: the
 runtime is not self-contained. Supply PocketIC SHA-256

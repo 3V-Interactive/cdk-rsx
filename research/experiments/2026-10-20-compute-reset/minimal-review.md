@@ -33,7 +33,7 @@ allocation and runtime work; they are not pure CPU. Whole-run endpoint throughpu
 is 5,882.4/s versus Motoko's 6,383.0/s. Grown capacity is not resident RAM or live
 payload. These are single matched runs with different execution packing.
 
-The [independent audit](minimal-audit.json) verifies all 44,238 raw rows, their
+The independent audit verifies all 44,238 raw rows, their
 compressed/raw hashes, every per-file/fleet primary and complete total, range
 bounds, dirty subsets and each `80000*(access64+dirty64)` heap charge. Its 25,016
 finished replicated entries include the complete workload. Primary and complete
@@ -53,20 +53,20 @@ reclamation debt. Result SHA256:
 The runtime replaces general Store object/edge machinery with private typed
 module states and native collections retained under one closed root. It preserves
 root service composition and rebuilds transient bindings after startup. The
-[build archive](minimal-build) contains the original hash-only source list and
+build archive contains the original hash-only source list and
 manifest plus a post-build exact-source archive: all 546 files were read from
 the frozen commit and individually checked against the original build-guarded
 hashes and sizes. The auditor validates that relationship and the raw-artifact
 digest recorded by canonical `cdk-rsx-wasm` metadata. It labels this as rewritten
 source rather than asserting that the old SDK/Takt/Reactor implementations match.
 
-The [actual Fourcans lifecycle report](minimal-lifecycle/fourcans-keep.json),
+The actual Fourcans lifecycle report,
 bound to the same `f627e1f5` artifact, passes full-drain KEEP with composed roots,
 history, replay evidence, counters, peers and metrics intact; fresh Heavy work
 then succeeds. KEEP with an unfinished timed workflow rejects, preserves that
 workflow and its original continuation, and succeeds after it drains. The exact
 [smoke script](minimal-lifecycle/fourcans-smoke.mjs) is hash-checked against its
-report. The separate [arena IC probe](minimal-lifecycle/arena-keep-rollback.json)
+report. The separate arena IC probe
 passes native Vec/Map/queue/Rc alias preservation, post-KEEP allocation/free/reuse,
 late update-trap allocator/state rollback, another KEEP afterward, and atomic
 rejection of a changed raw artifact. Its canonical transformer binary matches the

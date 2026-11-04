@@ -17,7 +17,7 @@ every Error occurrence, including an 8-byte scalar or a fallback Cell. In this
 source the Cell handle is 32 bytes: a 16-byte Store ID and two 64-bit fields.
 It is not 24 bytes. The current exact Takt native head sizes with Error u32 are
 Task 1032, Node 1632, Execution 968 and StoredOutcome 392 bytes, as recorded by the
-[earlier layout probe](qualification/takt-embedded-payloads/head-layout.csv).
+earlier layout probe.
 
 Motoko workflow records refer to immutable application objects. This does not
 imply copying a 304-byte Rust native slot into every record. The Rust
@@ -105,10 +105,10 @@ Only then should actual Takt head sizes, a small matched cost screen, and select
 Wasm lifecycle/performance qualification follow. No fallback capacity, ownership
 guarantee, payload immutability or observable workflow behavior is relaxed here.
 
-The [receipt](qualification/compact-value-feasibility-2026-10-19/receipt.json)
+The receipt
 records the compiler, flags, exact source and output hashes and all seven
-subprocess results. The archived [successful size output](qualification/compact-value-feasibility-2026-10-19/consumer-feature-layout.stdout),
-[older-solver error](qualification/compact-value-feasibility-2026-10-19/consumer-legacy.stderr)
+subprocess results. The archived successful size output,
+older-solver error
 and compressed default-consumer failure preserve the result. The replay script
 expects both negative compiler outcomes; it does not suppress them or treat them
 as a passing SDK gate. No broad SDK tests, application builds or actual IC runs

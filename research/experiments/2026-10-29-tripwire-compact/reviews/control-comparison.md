@@ -57,7 +57,7 @@ The original Tripwire-minus-Wire cycle difference is exactly:
 | Ingress byte component | +3,924,000,000 |
 | Total | +51,010,034,946 |
 
-See [Tripwire JSON](control-tripwire-cost.json) and [Wire JSON](control-wire-cost.json)
+See Tripwire JSON and Wire JSON
 for full receipts, captured rule/source identities, per-method request traffic,
 function instruction groups, work, latency and memory. Model time is not host
 wall throughput or a mainnet capacity prediction; grown memory is not live

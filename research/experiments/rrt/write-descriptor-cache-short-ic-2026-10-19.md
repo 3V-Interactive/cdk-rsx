@@ -59,7 +59,7 @@ The unchanged instrumenter preserves all original function bodies, data/memory,
 table and import definitions. Its binary and 16 recorded harness/instrumenter
 source hashes match the prior control review.
 
-The [packet](qualification/write-descriptor-cache-short-ic-2026-10-19/receipt.json)
+The packet
 contains raw controls/candidates, artifact markers/manifests, source guards and
 exceptions, verbose build provenance, exact commands, observer structural proof,
 work/tail/count audits and comparison. Native evidence remains separate at

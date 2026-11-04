@@ -16,7 +16,7 @@ Both `CARGO_UNSTABLE_CHECKSUM_FRESHNESS=true` and
 `CARGO_BUILD_FINGERPRINT=content` were verified, with one exclusive target in
 `worktrees/takt-owning-degree/rrt/tmp/target-owning-degree`. No local-package target
 was shared between worktrees. The pinned compiler, patch, source and binary
-hashes are in the [receipt](qualification/owning-degree-2026-10-19/receipt.json).
+hashes are in the receipt.
 
 Hooks record successful resource descriptor publication, exact target/count
 changes, physical allocation identities and incarnations, graph leaf/branch
@@ -104,7 +104,7 @@ bytes tiny, 28,448 external/fallback, 33,696 parallel and 16,880 Reactor. Those 
 counts exclude allocator zeroing, headers, descriptor/counter writes, reads,
 reclamation work and compiled-wrapper costs. They must not be called total
 graph traffic. Full checkpoint and per-type details are in the compressed
-[summary](qualification/owning-degree-2026-10-19/summary.json.gz), and raw events
+summary, and raw events
 are replayable with the committed analyzer.
 
 ## Interpretation and safety boundary

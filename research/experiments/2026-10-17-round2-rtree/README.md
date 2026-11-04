@@ -2,10 +2,10 @@
 
 Status: **accepted in the qualified 014045 combination**, after a standalone screen against
 `d8635bfe951e98561d0b25703155a030d6e7054d` / `005041`.
-The [measured report](../../archive/artifacts/2026-10-17-round2/rtree-access/report.md)
-and [decision](../../archive/artifacts/2026-10-17-round2/rtree-access/decision.json) record
+The measured report
+and decision record
 the isolated result and residual regressions. The
-[combined qualification](../../archive/artifacts/2026-10-17-round2/qualification/qualification.md)
+combined qualification
 and [final comparison](../../archive/benchmarks/reports/bench-2026-10-17-014045-comparison.md) establish
 the accepted composition. The proposal below preserves the standalone design.
 Independent source review approved exact patch

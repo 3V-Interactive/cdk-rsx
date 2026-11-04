@@ -16,7 +16,7 @@ Execution completed with root's exact artifact and serial run-window grants:
 all five lifecycle checks, all 15 callback checks, and trap counts 1/1/2 passed.
 The lifecycle image is `0e83f8056472c542ce80db0692b29af39d9ae76022684cf7bb8938081f93e7ac`;
 the separate callback image is `974e3a70269135d1dd26050f52a69975e13ea223b3f94066fec5751cee41004d`.
-See [the qualification receipt](qualification.json) for immutable raw evidence,
+See the qualification receipt for immutable raw evidence,
 source/runtime equality, exact commands and owned cleanup. The commands below
 preserve the reviewed procedure used for those actual runs.
 

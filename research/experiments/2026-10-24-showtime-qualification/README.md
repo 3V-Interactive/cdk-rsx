@@ -7,13 +7,13 @@ the different image built from main passed their own complete Heavy16 runs.
 All recorded costs, page counts, cycles, latency, executions, calls and
 capacity match between those two images. The
 [Heavy16 report](../../benchmarks/heavy16/bench-2026-10-24-showtime.md) owns the
-numbers and limitations. The [portable receipt index](evidence/index.json)
+numbers and limitations. The portable receipt index
 maps unchanged selected copies to original local paths, sizes and hashes.
-[Final qualification](evidence/qualification-final.json),
-[actual-main comparison](evidence/main-heavy16-comparison.json),
-[build-class proof](evidence/main-build-class.json),
-[compiled-policy proof](evidence/main-compiled-policies.json) and
-[resource closure](evidence/resource-closure.json) are preserved in this tree.
+Final qualification,
+actual-main comparison,
+build-class proof,
+compiled-policy proof and
+resource closure are preserved in this tree.
 Large raw traces, source archives and executable artifacts remain local; this
 selected packet is not an independently replayable build package.
 

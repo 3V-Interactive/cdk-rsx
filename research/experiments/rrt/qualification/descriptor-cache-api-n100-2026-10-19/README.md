@@ -45,8 +45,8 @@ receipts pass. No measured case/sample was discarded.
 | map / stable | `populate` | 3,362,909 | 3,510,865 | +4.3996% |
 | node-store / retained | `populate` | 3,968,907 | 4,124,575 | +3.9222% |
 
-[regressions.csv.gz](regressions.csv.gz) contains **all 407 positive rows**, sorted
-by percentage, with body/inner counters, cycles and noops. [cases.csv.gz](cases.csv.gz)
+regressions.csv.gz contains **all 407 positive rows**, sorted
+by percentage, with body/inner counters, cycles and noops. cases.csv.gz
 retains all 1,024 rows. Every positive case is also retained in
 the packet's comparison/summary.json; nothing is filtered from the primary mean.
 
@@ -122,7 +122,7 @@ the **unchanged 26 Wasms**. No control or canister build/measurement was repeate
 The proper orchestration fix will use an explicit runtime root rather than an
 embedded build-checkout path; repeated cache-busting flags are not the design.
 
-[receipt.json](receipt.json) indexes the verified [packet](packet.tar.gz): exact
+receipt.json indexes the verified packet: exact
 merged raw outputs, all comparison/memory data, source guards/base source archive
 plus candidate patch, compiler/fingerprint provenance, stage timings, failures
 and scripts. Original/observed canister binaries and all 52 raw Wasms remain in

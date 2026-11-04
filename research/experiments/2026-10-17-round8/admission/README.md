@@ -3,14 +3,14 @@
 Baseline: `80b18c3033a065ad1305d2163fa5f6d3c4932197`, accepted ordinary run
 `2026-10-17-114639`. **Rejected after measurement.** Independent source review and
 128 native executions passed, but the ordinary one-trial screen
-[`2026-10-17-140751`](../../../archive/benchmarks/results/2026-10-17-140751/merged/summary.csv)
+`2026-10-17-140751`
 showed 28 improvements, 206 regressions and 2,706 ties in both measured instruction
 intervals across 2,940 cases. RTree population regressed 1.48–3.50%; the largest
 body improvement was 0.868%. The Store change and canonical test copy are excluded
 from the selected Round 8 composition. This overlay preserves the research only.
 
-The [strict comparison](../../../archive/artifacts/2026-10-17-round8/admission/comparison/summary.json)
-and [all 206 residuals](../../../archive/artifacts/2026-10-17-round8/admission/comparison/regressions.csv)
+The strict comparison
+and all 206 residuals
 preserve the complete result. All 177,696 available committed memory fields tied;
 324 were unavailable. These snapshots do not measure allocation traffic or
 intra-call heap peaks. Candidate repetition was not established by this screen.

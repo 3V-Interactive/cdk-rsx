@@ -19,7 +19,7 @@ reuse and Store peaks, not merely lower final live counts. At the large cohort,
 allocated peak falls from 947,037,440 to 541,493,504 bytes; group reservation peak
 falls from 947,112,960 to 541,542,400 bytes. There are 3,358 exact original-start
 reuse events, versus none for the copying baseline. The derived
-[peak/rollback summary](evidence/ic-original-peak-summary.json) pins the raw
+peak/rollback summary pins the raw
 receipt hashes. These are overlapping Store accounting metrics, not additive
 memory totals, transient frontier measurements or replica RAM. Instrumented
 instructions/cycles are excluded from the performance decision.

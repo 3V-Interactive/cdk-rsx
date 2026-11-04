@@ -13,7 +13,7 @@ This is an independent source review, with existing actual PocketIC evidence
 rechecked rather than rerun. No simulator, production code, binary pin or build
 changed. Exact source identities, newly fetched source hashes and the equality
 check of all 22 saved calibration result objects are in
-[source-verification.json](recheck-stable/source-verification.json).
+source-verification.json.
 
 | Source identity | Stable replacement and relevant difference |
 | --- | --- |
@@ -133,7 +133,7 @@ native tracking fees remain chargeable.
 | Nonzero access/write quota failure | Explicit debit already occurred; no payload copy. | Same for requests passing preliminary checks. |
 
 The source difference is preserved in
-[master-stable64-debit.diff](recheck-stable/master-stable64-debit.diff).
+master-stable64-debit.diff.
 These debit-order changes concern `stable64` replacements: the 32-bit
 `stable_read/write` replacements still debit before the zero-length return in
 reviewed master. The `length + 20` statement above describes valid sizes; do not
@@ -174,9 +174,9 @@ sequence. Argument handling, prewarm and reply were outside these spans.
 The last row first marks one logical page through the helper, then the mixed
 8-byte range crosses 64 KiB and maps two cold stable regions. Exact requests,
 repeated-entry rows and comparison are in
-[pic16-results.json](calibration/pic16-results.json),
-[pic161-results.json](calibration/pic161-results.json) and
-[comparison.json](calibration/comparison.json). These establish the charged
+pic16-results.json,
+pic161-results.json and
+comparison.json. These establish the charged
 differences for those bodies, not an exact complete-call total. Zero-length,
 invalid-range, quota-exhaustion and master debit differences in this report are
 source-derived; no new run is claimed.

@@ -51,7 +51,7 @@ atomic replacement extension. This observation is not a static promise that
 every Node/StoredOutcome type or future workflow stays singleton.
 
 Independently reviewed the hooks and analyzer, verified all archived
-probe/evidence hashes against the [receipt](qualification/owning-degree-2026-10-19/receipt.json),
+probe/evidence hashes against the receipt,
 and replayed the three compressed raw event logs in memory. All eight full
 summaries match the archive exactly, including descriptor degree, lifecycle and
 `2n-1` live-trie-block checks at checkpoints. This replays recorded evidence; it

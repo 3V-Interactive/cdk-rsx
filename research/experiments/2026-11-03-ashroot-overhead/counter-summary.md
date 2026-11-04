@@ -1,6 +1,6 @@
 # Native structural observations
 
-Opt0 instrumentation; these are algorithm counters, not IC instructions. All populations below are 1,024. The complete observations and source receipts are in [counter-summary.json](counter-summary.json). An uninstrumented retirement counter is N/A.
+Opt0 instrumentation; these are algorithm counters, not IC instructions. All populations below are 1,024. The complete observations and source receipts are in counter-summary.json. An uninstrumented retirement counter is N/A.
 
 | Case | Engine | Baseline comparisons | Final comparisons | Direct split / flat comparisons | Baseline / final value decodes |
 | --- | --- | ---: | ---: | ---: | ---: |

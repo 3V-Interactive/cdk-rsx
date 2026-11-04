@@ -98,7 +98,7 @@ The adversarial source checks found the following necessary conditions intact:
 | Optional checkpoint suffix | Every recurrence `C_j=beta*C_(j+1)+W_j` is checked, with last state W_(m-1) and terminal state O. Backward induction fixes every saved point uniquely and implies the same Horner check. Thus omitting this suffix from the seed is sound here; it cannot provide another accepted suffix for fixed W or bypass the unchanged relation. |
 | IC trust boundary | Both ordinary and packed updates allocate fresh scratch and call the full verifier on submitted bytes. No prior query verdict, key cache or saved proof is an acceptance premise. The benchmark report's `verified` field carries the verdict; signature validity does not establish application authorization/replay policy. |
 
-The independent [toy script](../temp/math-toy-proof.py) exhaustively enumerated
+The independent toy script exhaustively enumerated
 720,728 nonzero-error/challenge pairs over ten small prime-group parameter
 sets with `2^t<p`. Every fixed error vector meets the `2^-t` bound, including
 vectors restricted by false-statement identity reconstruction. Separate
@@ -126,7 +126,7 @@ python3 /dev/shm/newstack-schnorr-soundness-20261027/temp/math-toy-proof.py \
   > /dev/shm/newstack-schnorr-soundness-20261027/reviews/math-toy-receipt.json
 ```
 
-[The PASS receipt](math-toy-receipt.json) includes all source-file SHA256s,
+The PASS receipt includes all source-file SHA256s,
 Python version, exact populations and counterexamples. Script SHA256:
 `9fa17be9ceb85ec525951dd172d4b98ac93039a7a8437727f7d7220a7dff467a`.
 Receipt SHA256:

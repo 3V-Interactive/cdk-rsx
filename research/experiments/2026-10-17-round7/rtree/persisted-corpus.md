@@ -38,7 +38,7 @@ not a universal equivalence proof or an IC performance measurement.
 The executed comparison passed for baseline `e8ac511f…52bf0` and caller
 `fb4efc247…d08c5`, using diagnostic source
 `14dddbdc32c4b2f710386de753c5f8149039d248d0ff4412e682f0b02c0c7adb`.
-The [receipt](../../../archive/artifacts/2026-10-17-round7/rtree-corpus/execution.json)
+The receipt
 records two successful runs, unchanged seed hashes and byte identity for the
 exact 42-file sets. Both sides are retained in the verified `images.tar.gz`
 archive beside the receipt; redundant uncompressed outputs and the temporary

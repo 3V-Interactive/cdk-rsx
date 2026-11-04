@@ -2,7 +2,7 @@
 
 **X25519 SIMD/global is qualified for the measured N100 agreement workloads:** 86,585,349 whole instructions for independent raw keys and 86,584,732 for one raw local key with 100 peers. The final LightSABER checkpoint costs **67,102,103 / 85,973,327 / 101,016,659** whole instructions for keygen/encapsulation/decapsulation. Its three identical samples are separately pinned from the original 192-row PQC baseline below. **ML-KEM Q15 is now independently target-qualified**, with first-call and retained-output-replacement median3 costs reported separately.
 
-The [compact summary](2026-10-26-pqc-x25519-qualification.json) pins source/artifact/host/PocketIC identities, exact workload rows, body/page counts and audits. [Preferred choices](../../best.md) and [all measurements](../../BENCHMARKS.md) preserve each contract. These are IC instruction counts, not native wall-time speedups.
+The compact summary pins source/artifact/host/PocketIC identities, exact workload rows, body/page counts and audits. [Preferred choices](../../best.md) and [all measurements](../../BENCHMARKS.md) preserve each contract. These are IC instruction counts, not native wall-time speedups.
 
 ## X25519
 

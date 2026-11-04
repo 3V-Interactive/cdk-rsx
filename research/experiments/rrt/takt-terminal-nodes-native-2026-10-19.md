@@ -89,7 +89,7 @@ calls, root-completion publication and typed migration topology remain intact.
 It confirms the inconsistent-private-graph boundary and changed-contract KEEP
 limitation below. The review did not build or independently replay this screen.
 
-[The evidence receipt](experiments/native-head-engine/evidence/status-nodes/receipt.json)
+The evidence receipt
 indexes both build receipts, the focused gate, all raw CSV/stderr, 190 rows,
 19 paired summaries, binary hashes and the exact guarded candidate source. The
 raw executables remain in the ignored work directory and are identified by hash;

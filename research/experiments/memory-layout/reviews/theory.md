@@ -246,5 +246,5 @@ scratch and retained objects, whereas the current SDK separates their arenas and
 upgrade lifecycles. Logical work/final-state equality does not qualify ownership,
 alias retention, rollback, reclamation or upgrades. Seeds describe synthetic
 sensitivity, not statistical confidence about RRT. The recorded
-[results](../results) support a next allocator experiment, not production
+results support a next allocator experiment, not production
 implementation or an IC speedup claim.
