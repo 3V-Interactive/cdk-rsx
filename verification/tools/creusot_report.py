@@ -86,6 +86,8 @@ EXPECTED = {
     **{f'option_equality/{name}/proof.json': f'vc_{name}' for name in (
         'option_model_matches_oracle', 'option_run_eq_client', 'option_run_ne_client',
     )},
+    'release/exact_run_candidates_unique/proof.json': 'vc_exact_run_candidates_unique',
+    'release/release_exact_client/proof.json': 'vc_release_exact_client_B',
     'release/release_table_frame/proof.json': 'vc_release_table_frame',
     'release/release_keeps_partition/proof.json': 'vc_release_keeps_partition',
     'release/impl_Pool_B/release_proof/proof.json': 'vc_release_proof_B',
