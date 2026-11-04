@@ -1,2 +1,0 @@
-2026-10-17T06:06:08.824430Z  INFO pocket_ic_server: The PocketIC server is listening on port 46475
-PASS pooling-retained: ownership, inline/pool boundaries, full-batch clear, packed Map and Radix parent-link rollback/retry/KEEP

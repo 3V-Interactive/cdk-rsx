@@ -1,4 +1,0 @@
-# Immutable original evidence: retain bytes, including original Cargo log EOFs.
-originals/** -text
-fixture-regeneration/** -text
-originals/*.log -diff

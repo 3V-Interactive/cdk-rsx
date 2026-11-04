@@ -1,9 +1,0 @@
-{
-  "format": "showtime-rechain-heavy16-source-recheck-v1",
-  "receipt": "/srv/shared/code/showtime/.runtime/rechain-hooks-20261028/rrt-frozen-source.json",
-  "receiptSha256": "ba672625b7036bd49d673577954d11adc1fb2a28c9e603cc4cf8c6705a466156",
-  "sourceRoot": "/tmp/showtime-rechain-heavy16-source-80uxhar5/source/newstack",
-  "files": 4414,
-  "changed": [],
-  "unchanged": true
-}

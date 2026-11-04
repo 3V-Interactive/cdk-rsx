@@ -1,9 +1,0 @@
-{
-  "status": "cancelled_partial_not_qualification",
-  "factory_revision": "7b53e663af997ae93eb7cb7f8fcea58be8f42a3e",
-  "sdk_revision": "1e069fe36808a562b084f561e94ecaf02ade0285",
-  "reason": "Independent WABT review proved SourceWindow::copy_range still read SliceSource vtable page 25; from_source-only inlining did not eliminate the known path. Cancelled owned runner with SIGINT to avoid a full known-bad gate.",
-  "result_directory": "/dev/shm/tripwire-typed-heavy-20261030/inline-results",
-  "log": "/dev/shm/tripwire-inline-heavy-run-20261030.log",
-  "recorded_at": "2026-10-30T01:07:02.197071+00:00"
-}

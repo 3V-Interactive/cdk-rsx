@@ -1,1 +1,0 @@
-{"private": true, "type": "module", "dependencies": {"@dfinity/pic": "0.16.1", "@icp-sdk/core": "6.1.0", "dcid": "file:vendor/dcid"}}

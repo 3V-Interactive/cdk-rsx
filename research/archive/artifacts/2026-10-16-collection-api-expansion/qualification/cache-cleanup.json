@@ -1,9 +1,0 @@
-{
-  "removed_units": 269,
-  "inventory": "obsolete-cache-candidates.json",
-  "reclaimed_free_bytes": 4872495104,
-  "free_bytes_before": 4699643904,
-  "free_bytes_after": 9572139008,
-  "time_unix": 1792182956.2673151,
-  "preserved": "Current Store/Collections build outputs, all release executables and all research evidence"
-}

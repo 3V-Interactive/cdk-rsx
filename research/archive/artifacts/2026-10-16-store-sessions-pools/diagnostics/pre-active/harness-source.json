@@ -1,7 +1,0 @@
-{
-  "note": "Identical diagnostic sources used against frozen baseline Store and production Store. Native counts only; no IC costs.",
-  "sha256": {
-    "ver1/crates/cdk-rsx-bench/src/bin/access_trace.rs": "66a1be2d2e6379b98f1f9274670467f59cba058a3dc00c80467c6981116af810",
-    "ver1/crates/cdk-rsx-bench/src/counting.rs": "7c23c2c826de98fb06b7ad118d92bf299c21bc7d00c09b787cbacc244dd881ef"
-  }
-}

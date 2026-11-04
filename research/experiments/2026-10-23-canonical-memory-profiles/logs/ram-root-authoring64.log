@@ -1,4 +1,0 @@
-generated defaults admit populated exact-artifact KEEP
-changed custom policy and undeclared source reject before app restoration; old values remain live
-callback error after converted app save restores old root layout and child mutation
-declared owner conversion publishes V2 catalog; downgrade rejects at admission and V2 KEEP remains writable

@@ -1,8 +1,0 @@
-error: crate `candid` required to be available in rlib format, but was not found in this form
-
-error: crate `map_bench_protocol` required to be available in rlib format, but was not found in this form
-
-error: crate `pocket_ic` required to be available in rlib format, but was not found in this form
-
-error: aborting due to 3 previous errors
-

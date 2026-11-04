@@ -1,1 +1,0 @@
-Setup stopped before compilation: fingerprint referenced the former cdk-rsx-management-canister README path. The current package is cdk-rsx-management. All 269 registry lock entries matched baseline. The fresh retry corrects only this provenance path; source/fixture workload unchanged.

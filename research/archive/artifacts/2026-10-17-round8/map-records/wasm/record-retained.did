@@ -1,7 +1,0 @@
-service : () -> {
-  check : (nat8, nat8, nat64, blob) -> (nat64) query;
-  measure : (nat8, nat8, nat8, nat64, nat64, blob) -> (vec nat64);
-  populate : (nat8, nat8, nat64, nat64, nat64) -> (blob);
-  restore : (nat8, nat8, nat64, blob) -> ();
-  state : () -> (vec record { text; nat64 }) query;
-}

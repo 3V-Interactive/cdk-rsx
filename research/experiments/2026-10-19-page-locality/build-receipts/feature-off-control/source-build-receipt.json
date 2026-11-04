@@ -1,9 +1,0 @@
-{
-  "returncode": 0,
-  "wall_seconds": 157.94670986698475,
-  "source_unchanged_during_build": true,
-  "changed_inputs": [],
-  "source_snapshot_sha256": "d2b40890b18b9549bdb648c087cd0f7030d9547bb6bf8ee5f16ec119fb8d4074",
-  "source_files": 674,
-  "wasm_sha256": "4cb1d6f07279a1bdcbc2670d1db13c6a52cdef2cc2a44d435a4ce40e65c5bd87"
-}

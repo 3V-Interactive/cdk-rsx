@@ -1,7 +1,0 @@
-{
-  "path": "hrrt/tools/wasm/Cargo.lock",
-  "sha256": "6825605614a11180fbb1673400ce83d9f8dfb8bfe2f9ddac2a96848fd2715501",
-  "locked_offline_metadata": "PASS",
-  "delta": "diff --git a/hrrt/tools/wasm/Cargo.lock b/hrrt/tools/wasm/Cargo.lock\nindex 02554933..0653ab02 100644\n--- a/hrrt/tools/wasm/Cargo.lock\n+++ b/hrrt/tools/wasm/Cargo.lock\n@@ -201,10 +201,15 @@ dependencies = [\n name = \"cdk-rsx-const-sha256\"\n version = \"0.1.0\"\n \n+[[package]]\n+name = \"cdk-rsx-page-profile\"\n+version = \"0.1.0\"\n+\n [[package]]\n name = \"cdk-rsx-platform\"\n version = \"0.1.0\"\n dependencies = [\n+ \"cdk-rsx-page-profile\",\n  \"cdk-rsx-store\",\n ]\n \n@@ -213,6 +218,7 @@ name = \"cdk-rsx-store\"\n version = \"0.1.0\"\n dependencies = [\n  \"cdk-rsx-const-sha256\",\n+ \"cdk-rsx-page-profile\",\n  \"cdk-rsx-store-derive\",\n  \"getrandom 0.4.3\",\n ]\n",
-  "scope": "Standalone tool-only new page-profile dependency edges; generated before source snapshot, no guarded runtime input changed."
-}

@@ -1,1 +1,0 @@
-{"status":"PASS","scope":"native capacity policy, not IC instructions","cap_bytes":196608,"same_class_reuses":true,"small_phase_high_water":69632,"cross_class_request":120000,"cross_class_failed_with_zero_live_blocks":true,"fresh_same_cap_accepts_request":true,"shrink_1m_to_8_keeps_identity_and_span":true,"shrink_high_water":1052672,"after_second_1m_high_water":2101248}

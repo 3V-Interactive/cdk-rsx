@@ -1,6 +1,0 @@
-{
-  "compiled_archive": "/srv/shared/code/icrustmem/tmp/2026-10-18-candid-allocation/baseline",
-  "compiled_revision": "b8e099dcc9deb293cc38ff6d81f216e5cccb9bea",
-  "source_before_build_run_equal": true,
-  "change": "host runner extends existing exact trace formulas to1,024calls and chunks diagnostics; no canister code, memory layout, endpoint or observer changes"
-}

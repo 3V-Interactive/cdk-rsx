@@ -1,5 +1,0 @@
-   Compiling cdk-rsx-collections v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round3/worktrees/takt-discard/ver1/crates/cdk-rsx-collections)
-   Compiling cdk-rsx-reactor v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round3/worktrees/takt-discard/rrt/crates/cdk-rsx-reactor)
-   Compiling cdk-rsx-takt v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round3/worktrees/takt-discard/rrt/crates/cdk-rsx-takt)
-   Compiling native-head-engine-screen v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round3/worktrees/takt-discard/rrt/research/experiments/native-head-engine)
-    Finished `release` profile [optimized] target(s) in 1m 03s

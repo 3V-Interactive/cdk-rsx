@@ -1,9 +1,0 @@
-{
-  "base_sdk": "/srv/shared/code/icrustmem/tmp/2026-10-17-bulk-migration/worktrees/driver/ver1",
-  "base_git_head": "2c0564e706ca54f64747df37eb055b2535a5506c",
-  "base_inventory_sha256": "11bbd6e2648a82d6153a415f45c529dc8887677a3c4b59ed97b12dd93cbee41a",
-  "instrumented_inventory_sha256": "52c792f8ebd3511dc148d330aadefd567ca22e491c9f90a3b7b1f64af6231ad1",
-  "patch_sha256": "8920de4ab114ed770285f7b45e2196b19f4bd249597e1314ce17448a615b8cb0",
-  "added_research_module_sha256": "90674bee2a83301c05fbc08a47c767aea69f2327f7c72d03feca1306dc0629b3",
-  "scope": "research-only allocator high-water/reuse; instruction/cycle comparisons forbidden; not replica/Rust-heap peak"
-}

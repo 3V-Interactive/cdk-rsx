@@ -1,7 +1,0 @@
-workload,backend,entries_per_map,map_count,operations,sample,total_ns,read_calls,read_bytes,write_calls,write_bytes,growth_calls,grown_bytes,logical_bytes,physical_bytes,allocated_bytes,allocated_blocks,descriptor_pages,live_resources,checksum
-map_get_1024,kernel_vec_instrumented,1024,1,2000,0,2766329,856000,16226000,0,0,0,0,1077248,1077248,149504,68,1,1,17274073
-map_get_1024,kernel_vec_instrumented,1024,1,2000,1,2701489,856000,16226000,0,0,0,0,1077248,1077248,149504,68,1,1,17274073
-map_get_1024,kernel_vec_instrumented,1024,1,2000,2,2742548,856000,16226000,0,0,0,0,1077248,1077248,149504,68,1,1,17274073
-map_get_1024,std_btreemap_nonpersistent,1024,1,2000,0,80110,0,0,0,0,0,0,0,0,0,0,0,0,17274073
-map_get_1024,std_btreemap_nonpersistent,1024,1,2000,1,79360,0,0,0,0,0,0,0,0,0,0,0,0,17274073
-map_get_1024,std_btreemap_nonpersistent,1024,1,2000,2,78730,0,0,0,0,0,0,0,0,0,0,0,0,17274073

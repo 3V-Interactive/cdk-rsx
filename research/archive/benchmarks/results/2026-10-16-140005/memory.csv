@@ -1,5 +1,0 @@
-implementation,size,logical_payload_bytes,empty_wasm_bytes,empty_stable_bytes,wasm_capacity_bytes,stable_capacity_bytes,delta_capacity_bytes,delta_bytes_per_entry,allocated_block_bytes
-rsx-retained,100,1600,17891328,65536,17891328,65536,0,0.0,27904
-rsx-stable,100,1600,17891328,65536,17891328,1114112,1048576,10485.76,27904
-upstream-raw,100,1600,1179648,65536,1179648,65536,0,0.0,
-upstream-managed,100,1600,1245184,8454144,1245184,8454144,0,0.0,

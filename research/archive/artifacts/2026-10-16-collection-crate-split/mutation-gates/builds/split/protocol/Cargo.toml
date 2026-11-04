@@ -1,7 +1,0 @@
-[package]
-name = "rsx-mutation-gates-protocol"
-version.workspace = true
-edition.workspace = true
-[dependencies]
-candid = "=0.10.38"
-serde = { version = "1", features = ["derive"] }

@@ -1,7 +1,0 @@
-{
-  "status": "shortlisted",
-  "decision": "Root selected this exact two-attribute codegen candidate for later combined qualification",
-  "evidence": "report.md",
-  "baseline": "../baseline.json",
-  "qualification": "Standalone470-case one-trial screen and312 three-trialMap points; final combination still requires fullmatrix/native/IC gates"
-}

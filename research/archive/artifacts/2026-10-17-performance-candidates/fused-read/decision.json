@@ -1,7 +1,0 @@
-{
-  "decision": "original cross-backing fusion not selected unchanged; stable-only refinement queued for combined acceptance gate",
-  "basis": "stable Map pointread gains~27% and RTree sparsewindows~37\u201339%, but retainedwarm paths and fullpagedRTree regress; original846rows237improve/609regress",
-  "refinement": "dispatch retained reads through existing admitted path before newfusion; no arbitrarypayload threshold; exactrevisedpatch and combinedmeasurements required",
-  "known_tradeoff": "stable fullpagedRTree search+4.62\u20135.99% in originalscreen; stable-only refinement is not assumed to remove it",
-  "qualification": "19 nativepasses; independent evidenceauditPASS; nofinalacceptance fromthisstandalone"
-}

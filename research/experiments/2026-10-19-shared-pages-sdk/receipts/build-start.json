@@ -1,7 +1,0 @@
-{
-  "code_base": "be687a225fa71d6312e44c0dab2e1d2fe4f19731",
-  "head_at_start": "ab7cc3dc20b85b81f1cc8ab86d0a7b1486ff3337",
-  "target": "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/sdk-app-target",
-  "baseline": "/srv/shared/code/icrustmem/rrt/tmp/perf-round9/unified-screen/combined-main",
-  "comparison_scope": "Current Wire SDK/shared-page allocator and Store stack against immutable first-ten Candid artifacts; combined stack comparison, not an isolated allocator ablation."
-}

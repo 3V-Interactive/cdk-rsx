@@ -1,7 +1,0 @@
-{
-  "status": "PASS",
-  "suite_id": "c93cec6c2f3fd4e73d9928f5a2634786706b6691feddc055e990e1a6e00f0daf",
-  "instrumented": true,
-  "rows": [],
-  "scope": "Correctness and structural counters only; no primary performance measurements."
-}

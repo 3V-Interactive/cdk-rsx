@@ -1,4 +1,0 @@
-**/target/
-**/artifacts/
-# Selected qualification logs are evidence, not disposable build output.
-!**/evidence/**/*.log

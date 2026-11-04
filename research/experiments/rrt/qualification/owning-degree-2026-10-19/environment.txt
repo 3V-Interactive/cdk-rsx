@@ -1,3 +1,0 @@
-true
-content
---cfg graph_degree_probe --check-cfg=cfg(graph_degree_probe)

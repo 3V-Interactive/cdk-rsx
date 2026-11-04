@@ -1,9 +1,0 @@
-{
-  "research/artifacts/2026-10-17-playground-remediation/new-collections/native-deps/bench-candid.d": "16e94c55c4612824db564f048f8614b2df7c33c566077e2405c5f31bd087c42a",
-  "research/artifacts/2026-10-17-playground-remediation/new-collections/native-deps/conversion-retained-v1.d": "48283e4437c0920e36bd6fa724765c59750a2c66932aff214efde23a8e17dbe4",
-  "research/artifacts/2026-10-17-playground-remediation/new-collections/native-deps/conversion-retained-v2.d": "75d6279c9b47e6c3f3340e423f85296d576055747101a8d93d1093f93c34211f",
-  "research/artifacts/2026-10-17-playground-remediation/new-collections/native-deps/conversion-stable-v1.d": "48283e4437c0920e36bd6fa724765c59750a2c66932aff214efde23a8e17dbe4",
-  "research/artifacts/2026-10-17-playground-remediation/new-collections/native-deps/conversion-stable-v2.d": "75d6279c9b47e6c3f3340e423f85296d576055747101a8d93d1093f93c34211f",
-  "research/artifacts/2026-10-17-playground-remediation/new-collections/native-deps/runner.d": "58f98053be21a42141eb5d2ac36f02a168d981c9f1f316aec01fedb4fe2d5170",
-  "research/artifacts/2026-10-17-playground-remediation/new-collections/native-deps/wasm-tool.d": "ac0a05e891c7378633ed2dfc1ec0f22d9eb408a3b9b7b588e3a39fa5607c40bb"
-}

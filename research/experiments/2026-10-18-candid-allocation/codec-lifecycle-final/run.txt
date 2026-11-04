@@ -1,2 +1,0 @@
-2026-10-18T16:41:55.051250Z  INFO pocket_ic_server: The PocketIC server is listening on port 39659
-Application qualification passed (codec_only=true)

@@ -1,5 +1,0 @@
-{
-  "scope": "Post-run reporting and packaging only. Clarifies the observed whole-counter increase and its excluded tail; displays the existing decode+encode sum; reads either plain JSON or the authoritative gzip without rewriting existing gzip evidence. Numeric calculations and measured runner/instrumenter snapshots are unchanged. source-before.json pins the original frozen tmp report.py; this published renderer is separately identified here.",
-  "original_reporter_sha256": "9e2718cbca7831aefd05807d8a85e12518444a7e4e003f2a175f5869e563f367",
-  "published_reporter_sha256": "1fef77940e67e11456a09fda119b6bc5a9b2f6c4a58e778c6e643d87e7ea236a"
-}

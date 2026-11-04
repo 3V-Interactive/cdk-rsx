@@ -1,8 +1,0 @@
-{
-  "base": "1f0076f4e40a2863da31446490a54646f12af445",
-  "baseline_benchmark": "022339",
-  "source_sha256": "cfce9bf2ad2edc40992e884bf308675921e9af0cecb444b24c0668fb79024ea3",
-  "patch_sha256": "6d4d76e42be0cf2b3d53649fb827069937d0eb9c45020382f4dfa8e58abe97bb",
-  "status": "source review passed; native and IC measurements pending",
-  "changes": "borrowed point routing and fixed entry prefix fusion; no layout/schema change"
-}

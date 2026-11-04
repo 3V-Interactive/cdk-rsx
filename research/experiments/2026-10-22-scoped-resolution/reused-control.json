@@ -1,5 +1,0 @@
-{
-  "source": "/srv/shared/code/icrustmem/playground/scoped-resolution-20261022/results/minima-screen-03/failure.json",
-  "sourceSha256": "3332bde891e54ac18e37f4160b78fb30771c74cbb83842c93b673864a4384976",
-  "reason": "All eight complete control64-call rows passed before unrelated parallel snapshot HTTP409. Reuse unchanged artifact/keys/workload traces; lifecycle is retried on a separate freshly populated control."
-}

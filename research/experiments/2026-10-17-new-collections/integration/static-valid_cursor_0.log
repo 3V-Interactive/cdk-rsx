@@ -1,8 +1,0 @@
-warning: unused dependency `cdk-rsx-collections`
- --> Cargo.toml:8:1
-  |
-8 | cdk-rsx-collections={path="/srv/shared/code/icrustmem/research/experiments/2026-10-17-new-collections/integration/native/crates/cdk-rsx-collections"}
-  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  |
-  = note: `cargo::unused_dependencies` is set to `warn` by default
-help: consider removing the dependency on `cdk-rsx-collections`

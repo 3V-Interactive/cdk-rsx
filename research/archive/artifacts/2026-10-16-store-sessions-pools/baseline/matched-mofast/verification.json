@@ -1,9 +1,0 @@
-{
-  "status": "pass",
-  "observations": 432,
-  "source_inputs": 634,
-  "input_sha256": "f9df767dc9ea3ca6fd204180e21d0f7788f0d8805eceb3ac973dd595dabe6cf3",
-  "result_sha256": "244c509f0a4ef9c7f51b820de6cb7be7477d2729893051eb9c54d8438d36c5b7",
-  "runner_sha256": "bb6ca2a1d3b44d5454caf1c5f0565af7d3247bc662e515e3f98195f2dbd032c8",
-  "source_artifact_runner_hashes_rechecked_after_run": true
-}

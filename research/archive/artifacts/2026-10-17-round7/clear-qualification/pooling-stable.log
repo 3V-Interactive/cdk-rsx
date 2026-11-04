@@ -1,2 +1,0 @@
-2026-10-17T11:54:37.678359Z  INFO pocket_ic_server: The PocketIC server is listening on port 46769
-PASS pooling-stable: ownership, inline/pool boundaries, full-batch clear, packed Map, Radix parent-link and inline Hash rollback/retry/KEEP

@@ -1,9 +1,0 @@
-{
-  "archive": "research/artifacts/2026-10-17-playground-remediation/apps/source-snapshot.tar.gz",
-  "changed_files": [
-    "ver1/crates/cdk-rsx-store/tests/recursive_contract.rs",
-    "ver1/crates/cdk-rsx-store-derive/src/lib.rs",
-    "ver1/tools/check-codec-contracts.py"
-  ],
-  "derive_production_prefix_identical": true
-}

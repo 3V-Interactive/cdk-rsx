@@ -1,9 +1,0 @@
-{
-  "status": "complete",
-  "exit_code": 0,
-  "started_unix_ms": 1792207516504,
-  "finished_unix_ms": 1792207548985,
-  "source_ready_sha256": "993d305fa97b9f75fb618bed903a50eebd9e3b5f4e113ca743e927bbc9deda06",
-  "build_log_sha256": "82ffbb0d78107fffc4f9cd7911b0490b959234841186b1d3d8fbe21ebd991c7b",
-  "control_reused_from": "/srv/shared/code/icrustmem/research/artifacts/2026-10-17-round3/width-2048/control"
-}

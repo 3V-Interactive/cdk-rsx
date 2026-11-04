@@ -1,2 +1,0 @@
-2026-10-17T11:53:19.977742Z  INFO pocket_ic_server: The PocketIC server is listening on port 38997
-PASS radix-map-retained: actual IC lifecycle, query discard, trap rollback, retry, and boundaries

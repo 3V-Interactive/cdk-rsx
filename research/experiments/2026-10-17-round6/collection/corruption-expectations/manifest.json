@@ -1,9 +1,0 @@
-{
-  "base": "0ad1dd5d2ebc913f440fab974686982b75f28477",
-  "packed_patch_sha256": "56ae3c3a3736a637c05ef98e2df8a032c5873490f1a34c613d219263681d3f1d",
-  "patch_sha256": "37eb6a12a8c203a00387bd1b04aede5f172f43073316e97ad4869f699b9e7c9b",
-  "files": {
-    "ver1/crates/cdk-rsx-collections/tests/tree_access.rs": "952449f069deb5a6c02cceacc33ae297781a085f30d0b4b5d0ee640ac89494d7"
-  },
-  "status": "test-only exact rejection update; source review pending; no author builds"
-}

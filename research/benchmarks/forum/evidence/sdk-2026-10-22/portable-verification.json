@@ -1,8 +1,0 @@
-{
-  "status": "PASS_PORTABLE_COMPACT_RECEIPTS",
-  "packetSha256": "1fccd5aaca453f17dab6c8e6d43e8a99d468a299e83fdc51de77123bbb2b0ec0",
-  "newExecutionRows": 1782,
-  "historicalAndPreviousRsxRows": 7116,
-  "newTraceReceipts": 32,
-  "scope": "Retained summary arithmetic, schema/source identities, oracle-equivalent outputs/work and persistence assertions. Full raw trace/Wasm replay and rebuilding require ignored originals."
-}

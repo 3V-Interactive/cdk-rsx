@@ -1,7 +1,0 @@
-{
-  "unchanged": false,
-  "changed": [
-    "callback-generated/wire-runtime.mts",
-    "callback-generated/wire-codec.mts"
-  ]
-}

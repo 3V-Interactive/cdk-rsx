@@ -1,8 +1,0 @@
-{
-  "integer_cases": 29692,
-  "negative_128_digits": 414,
-  "widths": "2..8",
-  "scalar_bits": "0..256",
-  "max_digit_slots": 33,
-  "claims": "exact integer reconstruction; complete carry consumption; independent iterative quotient oracle; no IC measurement"
-}

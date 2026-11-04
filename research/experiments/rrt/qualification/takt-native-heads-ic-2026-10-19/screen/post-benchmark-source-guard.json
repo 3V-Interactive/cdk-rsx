@@ -1,8 +1,0 @@
-{
-  "source_files": 339,
-  "unchanged": true,
-  "runtime_commit": "87e836c4",
-  "tool_commit": "3453ccae",
-  "ordinary_wasm_sha256": "e667a344428b3f468fdf0e4e2e814365b91d4662a597524e555bed6872cac45e",
-  "scope": "Checked after short and full ordinary benchmark; no build or source changes between runs."
-}

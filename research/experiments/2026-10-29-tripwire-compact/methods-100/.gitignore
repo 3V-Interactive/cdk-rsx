@@ -1,4 +1,0 @@
-__pycache__/
-*.pyc
-!compact-100-traces.tar.gz
-!best-100-traces.tar.gz

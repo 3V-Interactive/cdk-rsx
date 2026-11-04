@@ -1,5 +1,0 @@
-{
-  "path": "../../round4/query-batch/native-reference.json",
-  "sha256": "2b19a1c8f0d87e2e9fb0637801ed8c2181c525f482d902cd074683274164f7ce",
-  "scope": "All91 native rows and68 batch cases are byte-identical; immutable baseline input reused without another large copy."
-}

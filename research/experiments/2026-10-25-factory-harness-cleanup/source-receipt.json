@@ -1,7 +1,0 @@
-{
-  "source": "hrrt/probes/admission.mjs",
-  "snapshot": "hrrt-admission.mjs",
-  "sha256": "83825a82cb0ce2f2fba54aa4b6dfb75f0036f3d354ca1f147d0e866c844f6c53",
-  "bytes": 5605,
-  "reason": "No maintained callers; absent message-instructions.mjs import and obsolete generated Candid idlFactory assumption; retained unchanged source, no fresh qualification claim."
-}

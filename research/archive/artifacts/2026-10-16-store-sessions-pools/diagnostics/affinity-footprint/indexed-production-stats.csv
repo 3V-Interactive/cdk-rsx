@@ -1,9 +1,0 @@
-variant,codec,storage,phase,len,codec_max_size,codec_fixed_size,object_size,sequence_slot_bytes,chunk_bytes,allocated_bytes,allocated_blocks,private_slots,private_slot_bytes,pool_reserved_bytes,group_reserved_bytes,logical_bytes,physical_bytes
-production,fixed_object64,retained,empty,0,84,,64,64,2064,19456,13,0,0,0,0,1093632,1093632
-production,fixed_object64,retained,full,32000,84,,64,64,2064,4132352,1019,1036,2075024,4112384,0,4276224,4276224
-production,variable_inline64,retained,empty,0,64,,,72,2320,19456,13,0,0,0,0,1093632,1093632
-production,variable_inline64,retained,full,32000,64,,,72,2320,4132352,1019,1036,2331280,4112384,0,4276224,4276224
-production,fixed_object64,stable,empty,0,84,,64,64,2064,19456,13,0,0,0,0,2154496,2154496
-production,fixed_object64,stable,full,32000,84,,64,64,2064,4132352,1019,1036,2075024,4112384,0,5337088,5337088
-production,variable_inline64,stable,empty,0,64,,,72,2320,19456,13,0,0,0,0,2154496,2154496
-production,variable_inline64,stable,full,32000,64,,,72,2320,4132352,1019,1036,2331280,4112384,0,5337088,5337088

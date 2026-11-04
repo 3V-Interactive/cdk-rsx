@@ -1,5 +1,0 @@
-{
-  "status": "rejected-source-guard",
-  "runtime_executed": false,
-  "reason": "SDK and fixture changed during initial compile preflight"
-}

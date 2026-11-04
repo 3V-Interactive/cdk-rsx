@@ -1,7 +1,0 @@
-{
-  "baseline_commit": "acbb2d7b46bbf7d06575b63801cc26e57fffd836",
-  "production_files": {
-    "ver1/crates/cdk-rsx/src/wasm.rs": "7d5c31a5558b18467232ac08dbce00757cbfc8479d7d1de65fef4ef0a68186f7"
-  },
-  "patch_sha256": "ca5639020eb83b0df5c3ec8b6eb73a465175e0d2ad11b739c0727ce338975310"
-}

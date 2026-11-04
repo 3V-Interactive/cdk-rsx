@@ -1,1 +1,0 @@
-PASS: four wrong-difference/diagonal/cross/even-coefficient source mutations rejected

@@ -1,6 +1,0 @@
-{
-  "run_directory": "research/experiments/2026-10-19-page-locality/runs/rrt-public-wire-control-1500m-complete",
-  "result": "research/experiments/2026-10-19-page-locality/runs/rrt-public-wire-control-1500m-complete/heavy-sustained-30rounds-1000rps-16can-same-600ms-1500000000-concurrency4096-batches1024-bytes1900000-callbacks40-396d8865-native-trace-complete-pic1fc9e6f5-rounddefault-nddefault.json",
-  "trace_directory": "research/experiments/2026-10-19-page-locality/runs/rrt-public-wire-control-1500m-complete/memory-trace/1000load-1024batch/completed",
-  "result_sha256": "7930be02a98c43fce72a701ade3283686c6efd1b5c2467393c2fbb9bb205cc75"
-}

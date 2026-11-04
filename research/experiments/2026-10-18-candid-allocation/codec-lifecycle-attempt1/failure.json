@@ -1,8 +1,0 @@
-{
-  "status": "fixture synchronization failure",
-  "source_revision": "b652da61",
-  "reason": "The finite 64-callback peer delay completed before all competing operations. The required pending-ingress assertion rejected the run; this is not an allocator qualification failure.",
-  "next": "Replace finite delay with a host-released peer flag observed in real self-call callbacks.",
-  "actual_assertion": "codec operation must execute while decoded Vec is suspended",
-  "log": "codec-lifecycle-run.log (local ignored execution log)"
-}

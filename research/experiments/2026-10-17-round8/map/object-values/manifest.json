@@ -1,9 +1,0 @@
-{
-  "map_object_values.rs": "fff495948841ec215fa3528445f1125018175fb6d0aa99e69df19a4e2696698a",
-  "collection_object_abi.rs": "9a835eca03f57a2232ee4cec393216b54a974c08ab9eea12eeec869946341c31",
-  "map.rs": "8d25f3827eff079a268e7d3a696b77d7a7f2153dffc707caa9ea7ef9b5818d0b",
-  "nodes.rs": "3c3a11ae6a397c1fe16d7f0142fdd6b63a96195b937ed93cfe59cda49406c542",
-  "candidate.patch": "5fd968fd15b00d32fc43152542a08680c060db3302efdbebab1dc81f8ebe6d53",
-  "map/navigation.rs": "669e8d1934f9344afb5621ab6944b3a143fe7363ec10f95f6484896514403675",
-  "map/packed_leaf.rs": "62dd442aa8e190146a927e1e74aac0c9447cb6eaee8e260cdbc078e40c9421e4"
-}

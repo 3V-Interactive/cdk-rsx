@@ -1,5 +1,0 @@
-placement,value_bytes,entries_per_map,physical_bytes,logical_bytes,allocated_blocks,allocated_bytes,allocation_groups,group_reserved_bytes,live_resources
-shared,16,4096,2138112,2138112,1585,1633792,6,0,3
-shared,1024,4096,51998720,51998720,1585,50985472,6,0,3
-affinity,16,4096,2138112,2138112,1585,1633792,6,1769472,3
-affinity,1024,4096,51998720,51998720,1585,50985472,6,51265536,3

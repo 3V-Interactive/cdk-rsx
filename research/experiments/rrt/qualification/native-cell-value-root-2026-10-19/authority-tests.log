@@ -1,9 +1,0 @@
-    Finished `release` profile [optimized] target(s) in 0.04s
-     Running unittests src/lib.rs (rrt/tmp/target-native-cell-direct/x86_64-unknown-linux-gnu/release/build/cdk-rsx-store/5e3c0f278751735d/out/cdk_rsx_store-5e3c0f278751735d)
-
-running 2 tests
-test storage::retained_tests::typed_retained_root_admits_once_and_observes_replacement_and_retirement ... ok
-test storage::retained_tests::typed_value_root_admits_once_and_observes_replacement_and_retirement ... ok
-
-test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 94 filtered out; finished in 0.00s
-

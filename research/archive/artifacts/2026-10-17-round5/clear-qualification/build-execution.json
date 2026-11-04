@@ -1,8 +1,0 @@
-{
-  "status": "complete",
-  "exit_code": 0,
-  "started_unix_ms": 1792213559885,
-  "finished_unix_ms": 1792213615519,
-  "source_ready_sha256": "ec6fa06a5d3530f0701954ce52973c894589d7b148bbe159e3d1b0292e31f848",
-  "build_log_sha256": "71d4beb039574752beed0cef0beca5d6fe1ce41f865c61012089068199ebe3eb"
-}

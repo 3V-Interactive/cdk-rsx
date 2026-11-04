@@ -1,8 +1,0 @@
-{
-  "reason": "Root-authorized stop for two obsolete stable-prefetch native test assertions; no production change",
-  "pid": 1935457,
-  "command": "/nix/store/jd20rkmqmkfkcvk2wl2lmzz7acq4svlr-python3-3.12.12/bin/python3 tools/run-api-shards.py /srv/shared/code/icrustmem/bench/results/2026-10-17-004522/parallel-plan.json --jobs 24 ",
-  "signal": "SIGTERM",
-  "time_unix": 1792198104.2127788,
-  "phase": "execution began before stop request; preserve partial run and let owned launcher cleanup finish"
-}

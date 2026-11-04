@@ -1,7 +1,0 @@
-service : () -> {
-  build_revision : () -> (nat32) query;
-  mutate : () -> ();
-  placement_is_stable : () -> (bool) query;
-  populate : () -> ();
-  verify : () -> (vec nat64) query;
-}

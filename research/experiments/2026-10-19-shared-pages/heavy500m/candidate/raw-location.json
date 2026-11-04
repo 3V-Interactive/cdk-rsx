@@ -1,6 +1,0 @@
-{
-  "run_directory": "research/experiments/2026-10-19-page-locality/runs/rrt-shared-pages-deferred-first-complete",
-  "result": "research/experiments/2026-10-19-page-locality/runs/rrt-shared-pages-deferred-first-complete/heavy-sustained-30rounds-1000rps-16can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-e7ce6534-native-trace-complete-pic1fc9e6f5-rounddefault-nddefault.json",
-  "result_sha256": "6d8a1831ebbb4fd1d7f51fa87e01dedc8ec7a8d7a195c7954af2e6d6a86abee1",
-  "trace_directory": "research/experiments/2026-10-19-page-locality/runs/rrt-shared-pages-deferred-first-complete/memory-trace/1000load-1024batch/completed"
-}

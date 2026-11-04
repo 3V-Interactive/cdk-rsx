@@ -1,7 +1,0 @@
-{
-  "cause": "Shared Cargo target reused same-named runner binary with old compile-time manifest directory. Distinct package/binary name forced correct compilation.",
-  "old_cohort_final_manifest_all_hashes_match": true,
-  "old_results_sha256": "9788a7b373003292d7a302b816bd67393029eedfeee928547362cd0672c74b1f",
-  "candidate_artifacts_affected": false,
-  "replacement_runner_sha256": "b30d86991cd762e99dee5a668ec84e1c6e77219098da4e4c15fa6a580edf2b10"
-}

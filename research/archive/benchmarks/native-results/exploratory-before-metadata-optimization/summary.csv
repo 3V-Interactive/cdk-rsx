@@ -1,3 +1,0 @@
-workload,backend,operations,samples,median_ns_per_op,min_ns_per_op,max_ns_per_op,median_read_calls_per_op,median_read_bytes_per_op,median_write_calls_per_op,median_write_bytes_per_op,logical_bytes,physical_bytes,allocated_bytes,descriptor_pages,checksum
-map_get_1024,kernel_vec_instrumented,2000,3,1371.274,1350.745,1383.165,428.000,8113.000,0.000,0.000,1077248,1077248,149504,1,17274073
-map_get_1024,std_btreemap_nonpersistent,2000,3,39.680,39.365,40.055,0.000,0.000,0.000,0.000,0,0,0,0,17274073

@@ -1,6 +1,0 @@
-{
-  "status": "rejected runner preflight",
-  "reason": "The SDK encodes a Rust tuple return as multiple Candid values; the client incorrectly used decode_one for that reply. Corrected to decode_args in the final run.",
-  "sdk_failure": false,
-  "superseded_by": "../final-2026-10-18-143230"
-}

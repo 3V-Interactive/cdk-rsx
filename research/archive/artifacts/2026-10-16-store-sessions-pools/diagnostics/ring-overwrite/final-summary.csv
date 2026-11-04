@@ -1,5 +1,0 @@
-variant,collection,storage,size,operation,before_blocks,after_blocks,before_bytes,after_bytes
-final,ring,retained,10000,overwrite32,39,39,118272,118272
-final,ring,retained,100000,overwrite32,246,246,966144,966144
-final,ring,stable,10000,overwrite32,39,39,118272,118272
-final,ring,stable,100000,overwrite32,246,246,966144,966144

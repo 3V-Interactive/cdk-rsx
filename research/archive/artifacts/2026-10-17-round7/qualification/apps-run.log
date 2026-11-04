@@ -1,7 +1,0 @@
-2026-10-17T11:57:37.502435Z  INFO pocket_ic_server: The PocketIC server is listening on port 33839
-quickstart: installed xp3jw-ot777-77777-aaaaa-cai, Candid calls passed, changed-binary keep upgrade preserved state
-shop: installed xi2pc-dl777-77777-aaaaq-cai, Candid calls passed, changed-binary keep upgrade preserved state
-workflow: installed xbze6-vd777-77777-aaaba-cai, Candid calls passed, changed-binary keep upgrade preserved state
-world: installed xgyck-y3777-77777-aaabq-cai, Candid calls passed, changed-binary keep upgrade preserved state
-cdk-rsx: async calls, competing ingress, 64 callback-trap cleanups, upgrade gate and stopped/drained upgrade passed
-All four application canisters passed; evidence: tests/apps/report.json

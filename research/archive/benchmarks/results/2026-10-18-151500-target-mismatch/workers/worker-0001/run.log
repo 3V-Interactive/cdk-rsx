@@ -1,7 +1,0 @@
-2026-10-18T15:15:14.834164Z  INFO pocket_ic_server: The PocketIC server is listening on port 39853
-
-thread 'main' (25989) panicked at runner/src/bin/api.rs:429:13:
-assertion `left == right` failed: artifact differs from selected target
-  left: "wasm64-unknown-unknown"
- right: "wasm32-unknown-unknown"
-note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace

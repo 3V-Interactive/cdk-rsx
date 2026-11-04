@@ -1,8 +1,0 @@
-{
-  "base_commit": "80b18c3033a065ad1305d2163fa5f6d3c4932197",
-  "source_patch_sha256": "68b55ee5da2bac078d4276ec8dc127d0699f7a78e6c530b807ccf9dd25fe09c6",
-  "test_patch_sha256": "dca00fd95d91f2d45ba93bb45188724e61a02294cb65edc2575a8a6c3cd0aef5",
-  "test_file_sha256": "8f554d3da57d06b287c905a4a4f1479ed01bbfb0acd9f6015108239828b3fa25",
-  "test_target": "fresh_allocation_admission",
-  "test_count": 4
-}

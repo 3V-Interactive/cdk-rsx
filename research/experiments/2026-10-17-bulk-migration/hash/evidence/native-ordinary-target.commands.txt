@@ -1,6 +1,0 @@
-source ver1/tools/env.sh
-unset RUSTFLAGS CARGO_ENCODED_RUSTFLAGS
-export CARGO_BUILD_JOBS=6 CARGO_INCREMENTAL=0 CARGO_PROFILE_DEV_DEBUG=0 CARGO_PROFILE_TEST_DEBUG=0
-cargo test --manifest-path ver1/Cargo.toml -p cdk-rsx-collections --all-features --lib --test hash_bulk --test hash_inline --test new_collection_upgrades --test scoped_hash --target "$ICRUSTMEM_HOST_TARGET"
-cargo test --manifest-path ver1/Cargo.toml -p cdk-rsx-collections --all-features --doc hash_map::bulk --target "$ICRUSTMEM_HOST_TARGET"
-# 26 library +6 hash_bulk +11 hash_inline +2 new_collection_upgrades +5 scoped_hash =50; const65 compile-fail =1.

@@ -1,2 +1,0 @@
-fixture,status,label,execution_class,endpoint,logical_samples,physical_rpcs_per_sample,measured_physical_rpcs,whole_instructions_total,whole_instructions_mean,included_heap_fee_total,included_heap_fee_mean,separate_stable_fee_status,scope
-bounded-wide-65537,PASS_BOUNDED_WIDE_RECOVERY_ONLY,transition-first-post-after-idle-expiry,update,reply,1,1,1,7479231,7479231,5360000,5360000,UNAVAILABLE,Separate bounded fixture; not merged into original Large counts or costs

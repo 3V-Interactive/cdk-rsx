@@ -1,7 +1,0 @@
-
-running 1 test
-unit_raw_phi_vectors 2057 loose27bit_limb2 1024
-test exact_scalar_raw_products_import_with_matching_residues_multiply_square_and_negation ... ok
-
-test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
-

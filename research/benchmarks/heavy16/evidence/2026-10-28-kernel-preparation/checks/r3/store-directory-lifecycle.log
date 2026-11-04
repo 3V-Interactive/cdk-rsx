@@ -1,5 +1,0 @@
-earlier committed calls populate all 32 inventories; independent oracle verifies every item and capacity
-committed interior branch retirement survives same-artifact KEEP with all survivors intact
-separate post-KEEP calls refill the bounded directory and accept fresh item writes
-a second retirement/KEEP/refill cycle preserves survivors and gives reopened business keys empty inventories
-fresh checkout after directory reuse commits exact taxed stock change and survives another populated KEEP

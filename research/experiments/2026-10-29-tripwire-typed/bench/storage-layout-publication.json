@@ -1,6 +1,0 @@
-{
-  "source": "/srv/shared/code/newstack/research/experiments/2026-10-29-tripwire-typed/bench/layout-storage.stdout",
-  "published": "/dev/shm/tripwire-typed-bench-20261029/layouts/storage.json",
-  "sha256": "6c1228c2f9edfa34db8eba3cdad6c6d648f53ffc5d395747eb92c76d37cc2b43",
-  "scope": "Existing native storage layout CLI emits its JSON on stdout; copied exact captured bytes to external input path, with no Cargo rerun or serializer replacement."
-}

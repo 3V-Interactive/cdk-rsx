@@ -1,3 +1,0 @@
-# Preserve archived inputs whose original names matched cache or log ignore rules.
-!*
-!*/
