@@ -34,7 +34,7 @@ PROOF_FILES = tuple(PROOF_DIR / name for name in (
     'partition.rs', 'free_bits.rs', 'free_queries.rs', 'provider.rs',
     'boundary_bits.rs', 'lookup.rs', 'equality.rs',
     'validation_helpers.rs', 'validation.rs', 'option_equality.rs', 'release.rs', 'initialize.rs',
-    'lifecycle.rs', 'recovery.rs', 'counting.rs', 'claim.rs', 'resource_admission.rs', 'borrowed_zero.rs',
+    'lifecycle.rs', 'recovery.rs', 'counting.rs', 'claim.rs', 'claim_completeness.rs', 'resource_admission.rs', 'borrowed_zero.rs',
 )) + (ROOT / 'verification/proofs/provider/creusot/copy_fill.rs',)
 ERASURE_TARGETS = tuple(PROOF_DIR / n for n in ('equality_targets.rs', 'option_equality_targets.rs')) + (PROOF_DIR.parent / 'shared/count_model.rs', ROOT / 'verification/proofs/provider/creusot/borrowed_backing.rs')
 PROOF_SCOPES = {
@@ -43,8 +43,9 @@ PROOF_SCOPES = {
     'handoff': ('claim/', 'provider/'),
     'claim': ('claim/impl_Pool_B/claim_proof/',),
     'claim-completeness': ('claim/',),
+    'claim-committed-view': ('claim/completeness/',),
     'claim-completeness-support': ('claim/search/', 'claim/prefix_choice/',
-        'claim/unbase_candidate/', 'claim/search_progress/',
+        'claim/unbase_candidate/', 'claim/search_progress/', 'claim/completeness/',
         'claim/claim_committed_without_growth/', 'claim/claim_positive_witness/'),
     'claim-search-lemmas': tuple('claim/search/' + name + '/' for name in (
         'committed_admit', 'committed_request', 'committed_free_choice', 'aligned_ceiling_bound',
@@ -70,8 +71,8 @@ ORIGINAL_SOURCE_GOALS = {
 }
 MODEL_CONTROLS = {
     'claim-skip-model': ('claim.rs',
-        '#[ensures(no_fit_before(*image, config, count, alignment, *pages, used + 1usize))]',
-        '#[ensures(no_fit_before(*image, config, count, alignment, *pages, used + 2usize))]',
+        '#[ensures(no_fit_before(*image, config, count, alignment, *pages, used + 1usize))]\n    pub(in super::super) fn committed_skip_occupied',
+        '#[ensures(no_fit_before(*image, config, count, alignment, *pages, used + 2usize))]\n    pub(in super::super) fn committed_skip_occupied',
         'claim/search/committed_skip_occupied'),
     'claim-exhaustion-model': ('claim.rs',
         '#[ensures(match result { Ok(run) => run.count == count, _ => false })]',
@@ -106,6 +107,11 @@ MODEL_CONTROL_SUPPORT = {
 
 
 ERASURE_CONTROLS = {
+    'claim-completeness-erasure': (
+        'claim_completeness.rs', 'let run = Run { start: p, count };',
+        'let run = Run { start: p, count: count + 1 };',
+        'page_pool::proof::claim::completeness::<impl page_pool::Pool<B>>::claim_committed_proof',
+    ),
     'claim-zero-omission': (
         'claim.rs',
         '''unsafe {
@@ -324,7 +330,7 @@ def audit_proof():
             'Control resources must use byte permissions, not an aligned u64 surrogate')
     names = set(re.findall(r'\bfn (\w+_proof)\b', source))
     require(names == {name + '_proof' for name in creusot_report.METHODS} |
-            {'read_proof', 'write_proof'}, 'Unexpected checked-method set')
+            {'read_proof', 'write_proof', 'claim_committed_proof'}, 'Unexpected checked-method set')
     trusted = [re.search(r'\bfn (\w+)\b', source[m.end():]).group(1)
                for m in re.finditer(r'#\[\s*(?:[A-Za-z_]\w*\s*::\s*)*trusted\s*\]', source)]
     require(trusted == ['read_proof', 'write_proof', 'observed_pages',

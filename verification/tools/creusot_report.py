@@ -33,6 +33,10 @@ EXPECTED = {
         'committed_rounding_safe', 'committed_rounding_keeps_candidate',
         'committed_cursor_bound', 'committed_skip_occupied',
     )},
+    **{f'claim/completeness/{name}/proof.json': f'vc_{name}' for name in (
+        'complete_unbase_candidate', 'complete_search_progress', 'complete_prefix_choice',
+    )},
+    'claim/completeness/impl_Pool_B/claim_committed_proof/proof.json': 'vc_claim_committed_proof_B',
     'claim/impl_Pool_B/claim_proof/proof.json': 'vc_claim_proof_B',
     'claim/claim_committed_without_growth/proof.json': 'vc_claim_committed_without_growth_B',
     'claim/claim_without_growth/proof.json': 'vc_claim_without_growth_B',
