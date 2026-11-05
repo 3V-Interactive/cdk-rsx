@@ -31,9 +31,9 @@ SUITES = {
     'initialization-research': ('native_callbacks_feasibility.rs', {PREFIX + 'actual_native_initialization_frontend'}),
     'bounds-research': ('native_callbacks_feasibility.rs', {PREFIX + 'actual_native_bounds_frontend'}),
     'positive': ('native_callbacks.rs', {PREFIX + name for name in (
-        'actual_callback_admits_exact_store_geometry',
+        'actual_callback_root_store_windows_and_rejections',
         'actual_mutable_callback_frames_live_loans_and_rejoins_owner',
-        'actual_mutable_callback_obeys_geometry',
+        'actual_mutable_callback_root_store_windows',
         'wrong_sized_retained_image_rejects_without_changing_owner')}),
     'runtime-negative': ('native_callbacks_negative.rs', {PREFIX + 'negative_actual_callback_admits_runtime'}),
     'control-negative': ('native_callbacks_negative.rs', {PREFIX + 'negative_actual_callback_admits_control'}),
@@ -119,7 +119,7 @@ def run(suite, timeout):
     staged = stage(output, suite)
     receipt = run_receipt.write(ROOT, output, {'sources': before, 'staged': staged, 'toolIdentity': tools, 'hostStackBytes': list(resource.getrlimit(resource.RLIMIT_STACK)),
         'loopUnwind': {'default': 10, INITIALIZE_LOOP: 50, FIXTURE_LOOP: 50},
-        'scope': 'native64, eight symbolic byte offsets and values in concrete root/Store windows, actual unchanged VecMemory/VecBounds/Region/Pool source; five preallocated '
+        'scope': 'native64, constant first-byte offsets and symbolic values in concrete root/Store windows, actual unchanged VecMemory/VecBounds/Region/Pool source; five preallocated '
                  'pages; callback proof assumes explicit reviewed saved-image fields; native byte equality '
                  'and full reopen check production initialize/install/Store/Runtime/Store history '
                  'complementarily, not a formal history bridge; no growth, release '
