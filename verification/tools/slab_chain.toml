@@ -1,0 +1,23 @@
+# Source-reviewed obligations, never learned from verifier output.
+[files]
+"allocator/kani/slab_chain_geometry.rs" = "d2591e0bc62b06f8ea117ac151362a31de1f97e13601606f129fea12e2cf053d"
+"allocator/kani/slab_chain_steps.rs" = "460800f9122670d4601c8499c07fc7012362e039c5688c8bc93afb7f8bce7c09"
+"allocator/kani/slab_chain_negative.rs" = "b3c793a030ea17b976e56902fc6bde0ece279981de4eea5a87f28542d7b62182"
+
+[model]
+sha256 = "a8adf375376c1cd16e1dd95ca03d8067281e7801b091abdb0f592df7b305d2ce"
+proofs = ["push_occurrences", "remove_occurrences", "prepend_occurrences", "member_positive", "two_members", "chain_is_acyclic_unique", "issued_ownership_is_unique", "conditional_fresh_partition", "allocation_preserves_partition", "nonfinal_release_preserves_partition", "allocation_payload_frame", "release_link_frame", "reserved_stride_disjoint", "final_release_dispatch", "step_preserves_partition", "finite_history_partition", "ascending_occurrences", "filled_partition", "final_bump_and_full_to_partial", "nonmonotone_chain_exists", "nonempty_and_boundary_states_exist"]
+recursive_specs = ["occurrences"]
+obligations = 27
+
+[suites."slab-chain-geometry"]
+"transient::proofs::all_classes_reserve_complete_slots" = ["allocator/kani/slab_chain_geometry.rs::all_classes_reserve_complete_slots"]
+
+[suites."slab-chain-steps"]
+"transient::proofs::heap_all_class_allocation" = ["allocator/kani/slab_chain_steps.rs::heap_all_class_allocation", "allocator/kani/slab_chain_steps.rs::parameters", "allocator/kani/slab_chain_steps.rs::allocation"]
+"transient::proofs::hinted_all_class_allocation" = ["allocator/kani/slab_chain_steps.rs::hinted_all_class_allocation", "allocator/kani/slab_chain_steps.rs::parameters", "allocator/kani/slab_chain_steps.rs::allocation"]
+"transient::proofs::heap_all_class_release" = ["allocator/kani/slab_chain_steps.rs::heap_all_class_release", "allocator/kani/slab_chain_steps.rs::parameters", "allocator/kani/slab_chain_steps.rs::release"]
+"transient::proofs::hinted_all_class_release" = ["allocator/kani/slab_chain_steps.rs::hinted_all_class_release", "allocator/kani/slab_chain_steps.rs::parameters", "allocator/kani/slab_chain_steps.rs::release"]
+
+[suites."slab-chain-negative"]
+"transient::proofs::negative_release_preserves_user_prefix" = ["allocator/kani/slab_chain_negative.rs::negative_release_preserves_user_prefix"]
