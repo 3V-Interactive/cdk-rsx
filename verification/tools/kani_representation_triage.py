@@ -115,7 +115,7 @@ def candidate_checks(report, harness, exit_code):
             'designatedFailures': len(failed), 'reachableChecks': sum(reach.values())}
 
 
-def replay_candidate(output, candidate, candidate_sha, timeout):
+def replay_candidate(output, candidate, candidate_sha, timeout, solver):
     kani.require(candidate.is_file() and not candidate.is_symlink()
                  and kani.sha(candidate) == candidate_sha, 'Candidate backend pin mismatch')
     baseline = json.loads((output / 'result.json').read_text())
@@ -128,9 +128,7 @@ def replay_candidate(output, candidate, candidate_sha, timeout):
         harness = identities[mangled]
         kani.require(harness not in records and harness in comparison.EXPECTED, 'Candidate harness mismatch')
         argv[0] = str(candidate)
-        # This isolated build uses pinned system MiniSat2. This is explicitly
-        # a different solver from the installed Kani release, not a release swap.
-        argv[argv.index('--sat-solver') + 1] = 'minisat2'
+        argv[argv.index('--sat-solver') + 1] = solver
         prefix = output / ('candidate-' + harness.split('::')[-1])
         with prefix.with_suffix('.json').open('w') as stdout, prefix.with_suffix('.stderr').open('w') as stderr:
             result = subprocess.run(argv, env=kani.environment(), cwd=kani.ROOT,
@@ -143,7 +141,7 @@ def replay_candidate(output, candidate, candidate_sha, timeout):
     return records
 
 
-def run(timeout, candidate=None, candidate_sha=None):
+def run(timeout, candidate=None, candidate_sha=None, candidate_solver='cadical'):
     checkout = run_receipt.checkout(kani.ROOT)
     tool = kani.kani_install.capture(kani.TEMP)
     kani.kani_obligations.required(comparison.SUITE, comparison.EXPECTED)
@@ -159,7 +157,7 @@ def run(timeout, candidate=None, candidate_sha=None):
     if candidate is not None:
         candidate = candidate.resolve(strict=True)
         kani.require(candidate_sha == kani.sha(candidate), 'Explicit candidate hash differs')
-        candidate_record = {'path': str(candidate), 'sha256': candidate_sha,
+        candidate_record = {'path': str(candidate), 'sha256': candidate_sha, 'solver': candidate_solver,
                             'scope': 'isolated backend experiment; no release qualification or producer ticket'}
     env = kani.environment()
     env['CARGO_HOME'] = str(kani.TEMP / 'representation-cargo-home')
@@ -194,7 +192,7 @@ def run(timeout, candidate=None, candidate_sha=None):
     sealed = {'target': lowered, 'mir': mir,
               'result.json': kani.sha(output / 'result.json'), 'run.log': kani.sha(output / 'run.log')}
     native = comparison.native(output)
-    replayed = replay_candidate(output, candidate, candidate_sha, timeout) if candidate else None
+    replayed = replay_candidate(output, candidate, candidate_sha, timeout, candidate_solver) if candidate else None
     verify()
     verify_files(output / 'target', lowered)
     verify_files(output / 'mir', mir)
@@ -216,11 +214,12 @@ if __name__ == '__main__':
     parser.add_argument('--timeout', type=int, default=90)
     parser.add_argument('--candidate', type=Path)
     parser.add_argument('--candidate-sha256')
+    parser.add_argument('--candidate-solver', choices=('cadical', 'minisat2'), default='cadical')
     args = parser.parse_args()
     try:
         with (kani.TEMP / '.kani-runner.lock').open('w') as lock:
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-            run(args.timeout, args.candidate, args.candidate_sha256)
+            run(args.timeout, args.candidate, args.candidate_sha256, args.candidate_solver)
     except (RuntimeError, subprocess.CalledProcessError, BlockingIOError) as error:
         print('Representation triage refused: ' + str(error), file=sys.stderr)
         sys.exit(1)
