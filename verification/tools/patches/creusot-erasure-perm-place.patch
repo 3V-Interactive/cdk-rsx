@@ -17,8 +17,8 @@
 +                };
 +                bind_var(stmts, AnfOp::deref(pointer))
              }
-             Index { lhs, index } => {
-                 // ExprKind::Index is builtin indexing. Overloaded Index/IndexMut
+             Index { .. } => {
+                 // Builtin indexing evaluates a place, not a copy of its array.
 @@ -1236,6 +1244,27 @@
          }
      }

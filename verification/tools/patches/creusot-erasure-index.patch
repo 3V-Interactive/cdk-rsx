@@ -4,8 +4,8 @@
      Continue,
      /// Ordinary runtime closure: exact kind/signature/capture types live in Ty.
      Closure(ty::Ty<'tcx>),
-+    /// Read one builtin array/slice element; operands retain evaluation order.
-+    Index,
++    /// One builtin index bounds check, before later projection effects.
++    IndexCheck(ty::Ty<'tcx>),
  }
  
  impl<'tcx> AnfOp<'tcx> {
@@ -46,12 +46,12 @@
                  let arg = self.a_normal_form_expr(*arg, stmts)?;
                  bind_var(stmts, AnfOp::deref(arg))
              }
-+            Index { lhs, index } => {
-+                // ExprKind::Index is builtin indexing. Overloaded Index/IndexMut
-+                // remains an ordinary Call with its real callee identity.
-+                let lhs = self.a_normal_form_expr(*lhs, stmts)?;
-+                let index = self.a_normal_form_expr(*index, stmts)?;
-+                bind_var(stmts, AnfOp::by_value(OpTag::Index, vec![lhs, index]))
++            Index { .. } => {
++                // Builtin indexing evaluates a place, not a copy of its array.
++                // Read only after every index effect and bounds check. Overloaded
++                // Index/IndexMut remains a Call with its real callee identity.
++                let place = self.a_normal_form_place(expr_id, stmts)?;
++                bind_var(stmts, AnfOp::read((AnfValue::Borrow(place.into()), expr.span)))
 +            }
              // Reborrows
              Borrow { arg, .. } if let Deref { arg } = self.unscope(*arg) => {
@@ -82,20 +82,35 @@
                  stmts.push(AnfStmt {
                      pattern: AnfPattern::Wild,
                      rhs: AnfOp::assign(op.into(), (lhs, lspan), rhs),
-@@ -1253,6 +1269,12 @@
+@@ -1253,6 +1269,27 @@
              Field { lhs, variant_index, name } => {
                  let place = self.a_normal_form_place(*lhs, stmts)?;
                  Ok(place.field(*variant_index, *name))
 +            }
 +            Index { lhs, index } => {
++                let container = self.thir[*lhs].ty;
++                if !matches!(container.kind(), ty::TyKind::Array(..) | ty::TyKind::Slice(..)) {
++                    return Err(self.unsupported_syntax(expr.span, "non-array/slice builtin index"));
++                }
 +                let mut place = self.a_normal_form_place(*lhs, stmts)?;
 +                let index = self.a_normal_form_expr(*index, stmts)?;
++                // Keep EACH check here: a later index may have an effect that
++                // must not run if this check panics. Borrow is ANF place notation;
++                // it does not read/copy the array or introduce a Rust reference.
++                stmts.push(AnfStmt {
++                    pattern: AnfPattern::Wild,
++                    rhs: AnfOp::by_value(OpTag::IndexCheck(container), vec![
++                        (AnfValue::Borrow(Box::new(place.clone())), self.thir[*lhs].span),
++                        index.clone(),
++                    ]),
++                    span: expr.span,
++                });
 +                place.projections.push(AnfProjection::Index(Box::new(index.0)));
 +                Ok(place)
              }
              _ => {
                  let v = self.a_normal_form_expr(expr_id, stmts)?;
-@@ -1668,7 +1690,14 @@
+@@ -1668,7 +1705,14 @@
              (AnfPlaceBase::ImmutVar(v1), AnfPlaceBase::ImmutVar(v2)) => self.equate_value(v1, v2),
              _ => false,
          };
@@ -111,15 +126,15 @@
      }
  
      fn equate_pat(&mut self, pat1: &AnfPattern, pat2: &AnfPattern) -> Result<(), ()> {
-@@ -2047,6 +2076,7 @@
+@@ -2047,6 +2091,7 @@
              Guard => write!(f, "guard"),
              Break => write!(f, "break"),
              Continue => write!(f, "continue"),
-+            Index => write!(f, "index"),
++            IndexCheck(ty) => write!(f, "index_check<{ty:?}>"),
              Loop => write!(f, "loop"),
          }
      }
-@@ -2064,6 +2094,11 @@
+@@ -2064,6 +2109,11 @@
                  }
                  Field { variant: _, field } => {
                      write!(f, ".{field:?}")?;
