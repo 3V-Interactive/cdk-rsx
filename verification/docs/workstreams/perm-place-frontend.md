@@ -36,21 +36,36 @@ before commit. This patch leaves ordinary raw place normalization unchanged.
 The native [control source](../../proofs/toolchain/creusot/perm_places_native.rs)
 is reusable; no generated executable or output is committed.
 
-## Qualified fragment
+## Historical qualified fragment
 
 Owner-built immutable tool
-`/nix/store/ap3x2k9hb7915iqbfda2k113hqjs5fbg-creusot-wrapped`, authenticated by
-the [pin](../../tools/creusot.toml), passes four logical reports, eight fresh
-main/imported goals and eight discharged leaves. Five further functions are
-explicitly translation-only. All thirteen altered-source controls reject their
+`/nix/store/ap3x2k9hb7915iqbfda2k113hqjs5fbg-creusot-wrapped`, authenticated at
+factory `c018e9da12b7da3fd40e4851c5fb9c62e6ca8c40`, passed four logical reports,
+eight fresh main/imported goals and eight discharged leaves. Five further functions
+were explicitly translation-only. All thirteen altered-source controls rejected their
 designated change, including mutable/computed pointer capture and an extra
 ordinary effect inside a Ghost-typed permission argument. The native two-form
-control also passes on the pinned production compiler.
+control also passed on the pinned production compiler.
 
-The indexed suite passes five logical reports and eleven mutations on this same
-tool. The existing frontend passes 22 logical reports, 17 rejection controls and
-five translation-only functions; the closure suite passes ten erasures and
+The indexed suite passed five logical reports and eleven mutations on this same
+tool. The existing frontend passed 22 logical reports, 17 rejection controls and
+five translation-only functions; the closure suite passed ten erasures and
 eleven rejections. No broad or escaping-reference rule was added.
+
+The later final audit found two builtin-index evaluation-order defects on this
+same `ap3` tool. Their [repair and required requalification](index-frontend.md)
+supersede the general index qualification; the historical counts above do not
+qualify the replacement frontend. The permission patch was rebased by context
+only and still requires a fresh complete permission-suite/consumer replay.
+
+An immutable pointer binding does not itself prove that an effectful index
+cannot use an alias into the pointee while `Perm::as_mut` introduces a whole-object
+reference. Current allocator consumers use scalar indices and exclusive header
+permissions. The effectful pointer fixture changes a separate cursor and is
+translation-only; it is not a checked pointee-aliasing example. A helper needing
+the same permission should be excluded by the ordinary ghost borrow discipline,
+but a dedicated alias-helper rejection/semantic qualification remains open.
+No general alias/lifetime equivalence is claimed by the current controls.
 
 Two earlier fixture attempts stopped at typechecking: the original erasure
 target incorrectly accepted a Ghost argument, and its escaping-reference fixture
