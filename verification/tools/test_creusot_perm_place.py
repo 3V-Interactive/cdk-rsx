@@ -7,7 +7,7 @@ import creusot_perm_place as proof
 
 
 class PermissionAliasDiagnostic(unittest.TestCase):
-    def fixture(self, *, exit_code=1, code='E0499', line=3, extra_error=False):
+    def fixture(self, *, exit_code=1, code='E0499', line=3, extra_error=False, leading_warning=False):
         with tempfile.TemporaryDirectory() as directory:
             source = Path(directory) / 'src/lib.rs'
             source.parent.mkdir()
@@ -18,10 +18,15 @@ class PermissionAliasDiagnostic(unittest.TestCase):
                    'error: could not compile `fixture` due to 1 previous error\n')
             if extra_error:
                 log += 'error[E0308]: mismatched types\n'
+            if leading_warning:
+                log = 'warning: unused assignment\n  --> src/lib.rs:1:1\n' + log
             proof.validate_alias_rejection(log, exit_code, source)
 
     def test_designated_alias_borrow_is_accepted(self):
         self.fixture()
+
+    def test_warning_location_does_not_replace_error_location(self):
+        self.fixture(leading_warning=True)
 
     def test_green_or_wrong_code_is_refused(self):
         with self.assertRaisesRegex(RuntimeError, 'must fail compilation'):
