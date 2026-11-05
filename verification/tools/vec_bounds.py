@@ -200,6 +200,7 @@ def complement(frontend):
         creusot.require_no_fatal_diagnostics((output / 'run.log').read_text(), ())
         print('UNQUALIFIED_DIRECT_BYTES_FRONTEND_ONLY', output)
     else:
+        artifact = native_witness.executable_hash(output / 'witness')
         with (output / 'native.log').open('w') as log:
             result = subprocess.run([str(output / 'witness')], cwd=output, env=env,
                 stdout=log, stderr=subprocess.STDOUT, timeout=30)
@@ -207,6 +208,8 @@ def complement(frontend):
                         == 'actual_direct_byte_callbacks_ok\n', 'Native byte callback context failed')
         receipt.verify()
         creusot.require(before == native_witness.snapshot(before_paths), 'Native source changed')
+        creusot.require(native_witness.compiler_identity() == identity, 'Native compiler changed')
+        native_witness.executable_hash(output / 'witness', artifact)
         print('PASS_FINITE_NATIVE_COMPLEMENT', output)
     return output
 
