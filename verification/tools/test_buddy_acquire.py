@@ -63,7 +63,9 @@ class SplitCorrespondenceTests(unittest.TestCase):
             with self.subTest(code=code), self.assertRaises(RuntimeError):
                 subject.allocator.require_logical_rejection(log, code, 'vc_split_metadata_proof')
         for extra in ('Error: compiler crashed\n', 'error[E123]: unrelated error\n',
-                      'Goal Coma.vc_split_geometry: failed\n', "thread panicked at source.rs:1\n"):
+                      'Goal Coma.vc_split_geometry: failed\n', "thread panicked at source.rs:1\n",
+                      'LLVM ERROR: unrelated crash\n',
+                      '{"reason":"compiler-message","message":{"level":"fatal"}}\n'):
             with self.subTest(extra=extra), self.assertRaises(RuntimeError):
                 subject.allocator.require_logical_rejection(log + extra, 1, 'vc_split_metadata_proof')
 

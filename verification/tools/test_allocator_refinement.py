@@ -86,6 +86,12 @@ class VerifiedCalleeAudit(unittest.TestCase):
         for goal in ('vc_split_metadata_proof', 'vc_block_bytes_proof'):
             with self.subTest(goal=goal), self.assertRaises(RuntimeError):
                 subject.require_logical_rejection(log, 1, goal)
+        for extra in ('LLVM ERROR: unrelated crash\n',
+                      "thread 'rustc' panicked at backend.rs:1\n",
+                      '\x1b[31mFATAL: unrelated backend failure\x1b[0m\n',
+                      '{"reason":"compiler-message","message":{"level":"error"}}\n'):
+            with self.subTest(extra=extra), self.assertRaises(RuntimeError):
+                subject.require_logical_rejection(log + extra, 1, 'vc_release_metadata_proof')
 
     def test_all_separately_staged_originals_are_rejected(self):
         for body in (
