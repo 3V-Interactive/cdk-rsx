@@ -5,6 +5,9 @@
 # macros remain unqualified and fail this gate.
 
 [files]
+"regions/kani/retained_regions.rs" = "18d29865349febc540bca4d7399e896c4d56659e0129ed49dc81c367ecc2074d"
+"regions/kani/retained_regions_negative.rs" = "4acb5e2382f76a7d0b9bda505a6f17b82744f9f756056b7e115e8011d66090af"
+"regions/kani/retained_regions_support.rs" = "176c193340c632d51ad4570a9eea791cdcad4d06bcf64a5788b9c34e302fe670"
 "allocator/kani/allocation_facade.rs" = "bf389e4e295026b8454b3a4a871f8bc403d9304456cfb8b332a4ae87524d4f41"
 "allocator/kani/allocation_facade_negative.rs" = "2385980e9505c2f0a652697be36b71097581e5a7a049956b4ec1ac89fe293f49"
 "allocator/kani/allocation_facade_support.rs" = "4d3e2f3e5272e83dc2525a198ec82d519c8261bae10c2ef4228521e5942f485f"
@@ -346,3 +349,21 @@
 
 [suites."allocation-facade-fast-negative"]
 "transient::proofs::negative_fast_resize_loses_pointer" = ["allocator/kani/allocation_facade_support.rs::fast_pointer_control", "allocator/kani/allocation_facade_support.rs::owned_page"]
+
+[suites."retained-regions-positive"]
+"region::proofs::address_extent_full_domain" = ["regions/kani/retained_regions.rs::address_extent_full_domain"]
+"region::proofs::dense_constructor_and_read_projection" = ["regions/kani/retained_regions.rs::dense_constructor_and_read_projection"]
+"region::proofs::sparse_read_checks_exact_callback_and_copy" = ["regions/kani/retained_regions.rs::sparse_read_checks_exact_callback_and_copy", "regions/kani/retained_regions_support.rs::contains"]
+"region::proofs::dense_mutable_range_has_exact_effect_and_frame" = ["regions/kani/retained_regions.rs::dense_mutable_range_has_exact_effect_and_frame"]
+"region::proofs::sparse_mutation_preserves_shared_hole_and_owner" = ["regions/kani/retained_regions.rs::sparse_mutation_preserves_shared_hole_and_owner", "regions/kani/retained_regions_support.rs::contains"]
+"region::proofs::safe_index_projections_keep_sparse_authority" = ["regions/kani/retained_regions.rs::safe_index_projections_keep_sparse_authority", "regions/kani/retained_regions_support.rs::contains"]
+"region::proofs::empty_region_constructors_and_projections" = ["regions/kani/retained_regions.rs::empty_region_constructors_and_projections"]
+
+[suites."retained-regions-address-negative"]
+"region::proofs::negative_wrapped_address_extent_is_admitted" = ["regions/kani/retained_regions_negative.rs::negative_wrapped_address_extent_is_admitted"]
+
+[suites."retained-regions-hole-negative"]
+"region::proofs::negative_readable_reborrow_admits_hole" = ["regions/kani/retained_regions_negative.rs::negative_readable_reborrow_admits_hole", "regions/kani/retained_regions_support.rs::contains"]
+
+[suites."retained-regions-frame-negative"]
+"region::proofs::negative_mutation_changes_excluded_hole" = ["regions/kani/retained_regions_negative.rs::negative_mutation_changes_excluded_hole", "regions/kani/retained_regions_support.rs::contains"]
