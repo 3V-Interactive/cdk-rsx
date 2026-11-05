@@ -17,7 +17,8 @@ PROOFS = ROOT / 'verification/proofs/allocator/kani'
 EXPECTED = {
     'buddy-iteration': {'transient::proofs::' + name for name in (
         'coalesce_iteration_exact_effect', 'coalesce_iteration_free_pending_conservation',
-        'initial_reserved_free_partition', 'final_free_insertion_conservation')},
+        'initial_reserved_free_partition', 'final_free_insertion_conservation',
+        'coalesce_geometry_for_all_coordinates')},
     'buddy-iteration-negative': {'transient::proofs::negative_consumed_buddy_remains_free'},
 }
 
@@ -51,7 +52,7 @@ def run(suite, timeout):
     output.mkdir(parents=True)
     proof = PROOFS / ('buddy_iteration_negative.rs' if suite.endswith('negative') else 'buddy_iteration.rs')
     sources = [kani.PLATFORM / 'transient.rs', kani.PLATFORM / 'allocation.rs',
-               proof, PROOFS / 'buddy_support.rs', Path(__file__), Path(kani.__file__),
+               proof, PROOFS / 'buddy_support.rs', PROOFS.parent / 'shared/coverage.rs', Path(__file__), Path(kani.__file__),
                Path(kani.__file__).with_suffix('.toml'), Path(__file__).with_name('buddy_fragments.py'),
                *kani.kani_obligations.INPUTS, *kani.kani_install.INPUTS]
     before = {str(p.relative_to(ROOT)): kani.sha(p) for p in sources}
