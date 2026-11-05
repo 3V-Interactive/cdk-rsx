@@ -72,9 +72,33 @@ was then specialized into separate class-zero and class-fifteen contracts,
 removing symbolic class division from the search without changing the selected
 production algorithm or increasing the cap.
 
-Qualification is pending at this authored implementation checkpoint. Final
-results will record their actual frozen factory identity after the source is
-committed. The preliminary development run is not relabelled as a final run.
+Final qualification uses factory
+`269b8a6b620baed2e7a859d0dc5430f0cfdaa377`, unchanged SDK
+`409a7176096c06c2dd9b7e491e8dc630951e83b4`, and the existing pinned Kani
+0.68.0 native64 installation. All **ten positive harnesses** and **66 required
+covers** pass complete source/report/diagnostic admission. The positive suite's
+reported verification duration is 394.792 seconds; each harness retains the
+90-second cap, with one solver worker to limit contention. This is solver time,
+not product execution cost.
+
+The separate tail-loss negative has one harness, one satisfied cover and exactly
+its designated false assertion failing; all other checks pass. It completes in
+1.189 seconds and returns the required exit code one. The runner's overall
+positive-plus-control command exits zero. Reconsumption independently rechecks
+source/staging/metadata/checkout/tool identities and both complete results.
+
+The first class-specialized development run solved all ten harnesses, but the
+semantic inventory correctly refused a reuse-only assertion as unreachable in
+bump wrappers. Its final form is an equivalent reachable guarded assertion,
+without adding an inventory exclusion or changing the validator. This source
+repair precedes the final frozen qualification above; the earlier green solver
+output is not accepted as a suite result.
+
+All **328 verification-tool tests** pass, including six new fragment, inventory
+and provenance regressions. Documentation links, research indexes and the
+committed-change whitespace check pass. No production defect was found and the
+SDK remains unchanged. This authored result is separate from later integration
+source identities.
 
 ```sh
 python3 verification/tools/slab_allocation.py all --timeout 90
