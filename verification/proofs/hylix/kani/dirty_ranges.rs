@@ -1,8 +1,8 @@
 use super::*;
 
 #[kani::proof]
-// 64 iterations construct the actual initialized Vec<u64> owner; keep the
-// unwinding assertion enabled for this standard-library loop.
+// Keep a checked bound for the ordinary word-owner construction; no default
+// safety or unwinding assertion is disabled.
 #[kani::unwind(66)]
 fn actual_segment_dirty_union_empty_and_clear() {
     let first: usize = kani::any();
@@ -12,8 +12,9 @@ fn actual_segment_dirty_union_empty_and_clear() {
     let position: usize = kani::any();
     kani::assume(first <= first_end && first_end <= 512);
     kani::assume(next <= next_end && next_end <= 512);
+    let original: [u64; 64] = kani::any();
     let mut segment = Segment {
-        buffer: Buffer::Scoped(vec![0x1717171717171717; 64]),
+        buffer: Buffer::Scoped(original.to_vec()),
         dirty_start: Cell::new(usize::MAX), dirty_end: Cell::new(0),
         dirty_position: Cell::new(position),
     };
@@ -31,7 +32,7 @@ fn actual_segment_dirty_union_empty_and_clear() {
     let query: u8 = kani::any();
     kani::assume(query < 64);
     match &mut segment.buffer {
-        Buffer::Scoped(words) => assert!(words[query as usize] == 0x1717171717171717),
+        Buffer::Scoped(words) => assert!(words[query as usize] == original[query as usize]),
         Buffer::Pooled { .. } => unreachable!(),
     }
     kani::cover!(first == first_end && next == next_end && expected.is_none(),
