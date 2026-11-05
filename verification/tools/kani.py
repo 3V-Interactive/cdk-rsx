@@ -40,8 +40,9 @@ SUITES = {
     'buddy-coalesce-witness': ('buddy_coalesce_witness.rs', 1),
     'buddy-coalesce-negative': ('buddy_coalesce_negative.rs', 1),
     'buddy-negative': ('buddy_negative.rs', 1),
-    'buddy-bins': ('buddy_bins.rs', 3),
+    'buddy-bins': ('buddy_bins.rs', 6),
     'buddy-bins-negative': ('buddy_bins_negative.rs', 1),
+    'buddy-bins-heap-negative': ('buddy_bins_heap_negative.rs', 1),
     'slab-links': ('slab_links.rs', 6),
     'slab-links-negative': ('slab_links_negative.rs', 1),
     'slab-slots': ('slab_slots.rs', 2),
@@ -60,6 +61,7 @@ NEGATIVE_CONTROLS = {
     'equality-negative': 'NEGATIVE_CONTROL_RUN_COUNT',
     'buddy-negative': 'NEGATIVE_CONTROL_BUDDY_SHARED_WORD',
     'buddy-bins-negative': 'NEGATIVE_CONTROL_BIN_PREDECESSOR',
+    'buddy-bins-heap-negative': 'NEGATIVE_CONTROL_BIN_PREDECESSOR',
     'buddy-split-negative': 'NEGATIVE_CONTROL_ACQUIRED_CELL_FREE',
     'slab-links-negative': 'NEGATIVE_CONTROL_SLAB_PREDECESSOR',
     'buddy-coalesce-negative': 'NEGATIVE_CONTROL_COALESCED_LEAF_FREE',
@@ -94,10 +96,14 @@ EXPECTED_HARNESSES = {
     'buddy-negative': {'transient::proofs::negative_clearing_one_order_empties_shared_word'},
     'buddy-bins': {
         'transient::proofs::page_link_exact_local_contract',
+        'transient::proofs::page_link_heap',
+        'transient::proofs::page_unlink_heap',
+        'transient::proofs::page_rebin_heap',
         'transient::proofs::page_unlink_exact_local_contract',
         'transient::proofs::page_rebin_exact_local_contract',
     },
     'buddy-bins-negative': {'transient::proofs::negative_link_preserves_old_head_predecessor'},
+    'buddy-bins-heap-negative': {'transient::proofs::negative_heap_link_preserves_old_head_predecessor'},
     'slab-links': {
         'transient::proofs::slab_link_heap', 'transient::proofs::slab_link_hinted',
         'transient::proofs::slab_unlink_heap', 'transient::proofs::slab_unlink_hinted',
@@ -323,11 +329,13 @@ def run(suite, timeout):
         sources = [PLATFORM / 'allocation.rs', PLATFORM / 'transient.rs', proof]
         if suite in ('buddy', 'buddy-step', 'buddy-split', 'buddy-split-negative',
                      'buddy-coalesce-research', 'buddy-coalesce-witness', 'buddy-coalesce-negative',
-                     'buddy-negative', 'buddy-bins', 'buddy-bins-negative',
+                     'buddy-negative', 'buddy-bins', 'buddy-bins-negative', 'buddy-bins-heap-negative',
                      'buddy-acquire-research', 'buddy-spans-research'):
             sources.append(VERIFY / 'proofs/allocator/kani/buddy_support.rs')
         if suite in ('buddy-acquire-research', 'buddy-spans-research'):
             sources.append(VERIFY / 'proofs/allocator/kani/buddy_span_support.rs')
+        if suite in ('buddy-bins-negative', 'buddy-bins-heap-negative'):
+            sources.append(VERIFY / 'proofs/allocator/kani/buddy_bins_negative_support.rs')
         if suite in ('slab-links', 'slab-links-negative'):
             sources.append(VERIFY / 'proofs/allocator/kani/slab_support.rs')
         if suite in ('slab-slots', 'slab-slots-negative', 'slab-hinted-slots-research'):

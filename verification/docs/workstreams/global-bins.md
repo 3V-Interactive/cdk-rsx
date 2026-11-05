@@ -7,11 +7,14 @@ representation. It does not assume a whole allocator implementation.
 
 ## Native source producers
 
-The existing three `buddy-bins` harnesses execute the actual `link_page`,
-`unlink_page` and `rebin_page` on the production two-band `HintedHeap`, with
-arbitrary valid band/order, symbolic header payloads and valid distinct local
-neighbors. Their exact head/neighbor effects and metadata frames are checked.
-The existing predecessor negative must fail only its designated assertion.
+Three shared generic contract bodies execute the actual `link_page`,
+`unlink_page` and `rebin_page` through six separately registered harnesses: the
+production one-band `Heap` and two-band `HintedHeap`. Both retain arbitrary valid
+band/order, symbolic header payloads and valid distinct local neighbors. Their
+exact head/neighbor effects and metadata frames are checked. Compile-time
+function-type bindings tie the literal generic instantiations to both actual
+product aliases. Each policy has a separately qualified predecessor negative
+using the same shared failure body; only its designated assertion may fail.
 Other bins may be arbitrary pointer values; they are framed, not dereferenced.
 
 The new [source checks](../../proofs/allocator/kani/buddy_live_count.rs) add:
@@ -21,8 +24,8 @@ The new [source checks](../../proofs/allocator/kani/buddy_live_count.rs) add:
   count it proves one decrement, the independently calculated previous bin,
   and all other header fields unchanged. It excludes page-base recovery,
   the later branches, physical page return, coalescing and rebinning.
-- A real three-page native history starting from `HintedHeap::empty`: insert
-  three pages, change one page's actual free bitmap and move it to another
+- A shared real three-page native history, separately instantiated from ordinary
+  and hinted heap `empty` constructors: insert three pages, change one page's actual free bitmap and move it to another
   bin, exhaust/unlink another page, and observe the unchanged remaining lists.
   The removed page's inactive `next` field deliberately remains stale.
   Its final source-prefix decrement reaches zero; no page return is claimed.
@@ -42,8 +45,9 @@ sequence per active bin. Distinct positive IDs represent distinct non-null
 page pointers. A global uniqueness predicate prevents duplicate entries within
 or across bins. A separate placement predicate assigns every active page to
 its current target bin. The native target is `band * 8 + largest_order`, with
-`-1` for source order eight. The arithmetic encoding covers the actual two
-bands; pure sequence results allow arbitrary finite bin/page populations.
+`-1` for source order eight. The arithmetic encoding covers both actual bands
+and explicitly proves the ordinary band-zero key stays below eight; pure
+sequence results allow arbitrary finite bin/page populations.
 
 The representation's head/previous/next functions encode each active sequence.
 The proof checks exactly the native local effects:
@@ -77,8 +81,7 @@ postconditions requires revisiting this representation bridge.
 The live-sequence cardinality lemmas are an arithmetic handoff, not a proof of
 unique span capabilities or the reserved/live/free partition. General physical
 PageSource effects, page generations, full acquire/release composition, source
-admission of arbitrary heaps and the one-band Heap instantiation remain outside
-this native checkpoint. Active membership soundness does not alone prove that
+admission of arbitrary heaps remain outside this native checkpoint. Active membership soundness does not alone prove that
 every physically live page with free space is represented; search/completeness
 needs that additional caller/world invariant.
 
@@ -89,9 +92,10 @@ python3 verification/tools/global_bins.py
 python3 -m unittest discover -s verification/tools -p test_global_bins.py
 ```
 
-Each invocation freshly checks the three source bin harnesses, the source bin
-negative, the two new native checks, and their exact double-decrement negative.
-The five positive native harnesses require all seventeen covers. Kani's installed
+Each invocation freshly checks six source bin harnesses, both policies' source
+bin negatives, the counter-prefix check and both native histories, and the exact
+double-decrement negative. The nine positive native harnesses require all 28
+covers. Kani's installed
 closure, source/helper assertion inventory and complete report plus diagnostic
 log are admitted before and after execution and again at model consumption.
 The model proof passes all 23 local obligations with `--no-cheating`. Its duplicate
@@ -100,7 +104,8 @@ all 23 positive obligations remain proved in each negative crate.
 
 All local theorem identities are required even if a summary remains green.
 Inputs, staged files, source-producer reports/logs and SDK identity are rechecked.
-The eight runner regressions reject omitted theorems, partial/bool/changed
+The nine runner regressions require both policies to retain every shared source
+contract/history clause, and reject omitted theorems, partial/bool/changed
 summaries, unknown proof notes, unchecked assumptions, source-contract drift,
 rewritten source boundaries and unrelated negative failures. Development parser,
 trigger and extensional-equality errors were corrected before acceptance, with
@@ -113,3 +118,15 @@ negatives, all 23 model obligations and both exact model negatives. All 208
 verification-tool unit tests pass at this component checkpoint; documentation
 links and research indexes are current. This final run preserves the original
 90-second model/per-harness budgets. No active owned verifier or lease remains.
+
+The ordinary-Heap follow-up shares proof bodies rather than copying bin
+algorithms. The original two-band checkpoint above retains its historical source
+identity. The follow-up changes only verification instantiations, complete
+source/helper inventories and their reviewed contract hash; no SDK semantics,
+layout, instruction path or solver budget changes.
+
+The final post-commit follow-up at code commit `3ac21257` passes nine native
+harnesses, all 28 covers, three exact native negatives, 23 model obligations and
+both model negatives. All 209 component runner tests pass. Both policies retain
+the same shared assertion/cover bodies; the policy-inventory regression rejects
+missing ordinary instantiations or a history without its shared clauses.
