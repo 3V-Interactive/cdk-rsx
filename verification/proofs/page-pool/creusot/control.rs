@@ -339,6 +339,7 @@ impl<B: Backing + provider::ResourceBacking> Pool<B> {
     #[ensures(forall<i> 0 <= i && i < (control_words(**words)).len() && i != table@ / 8 + page@ / 64 && i != summary@ / 8 + page@ / 4096 ==> (control_words(^*words))[i] == (control_words(**words))[i])]
     #[ensures((^self).config == self.config)]
     fn boundary_proof(&mut self, table: usize, summary: usize, page: usize, value: bool, mut words: Ghost<&mut Perm<*const [u8]>>) {
+        let summary_before = snapshot!(word_at(control_words(**words), summary, div4096(page)));
         let n = page / 64;
         let mask = 1 << (page % 64);
         let old = self.word_proof(table, n, ghost!(&**words));
@@ -346,7 +347,10 @@ impl<B: Backing + provider::ResourceBacking> Pool<B> {
         self.set_proof(table, n, new, ghost!(&mut **words));
         let sn = n / 64;
         let sb = 1 << (n % 64);
+        proof_assert!(sn == div4096(page));
+        proof_assert!(summary@ / 8 + sn@ != table@ / 8 + n@);
         let old = self.word_proof(summary, sn, ghost!(&**words));
+        proof_assert!(old == *summary_before);
         self.set_proof(summary, sn, if new != 0 { old | sb } else { old & !sb }, ghost!(&mut **words));
     }
 
