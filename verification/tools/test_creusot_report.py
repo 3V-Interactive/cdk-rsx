@@ -400,13 +400,16 @@ class WholeCrateGoalInventory(unittest.TestCase):
 class OriginalDerivedHelpers(unittest.TestCase):
     def test_unchecked_local_and_container_helpers_are_rejected(self):
         for helper in ('eq_Run', 'ne_ref_Run', 'eq_Option_Run', 'eq_Result_unit_PoolError',
-                       'clone_Config', 'fmt_Owner', 'assert_fields_are_eq_PoolError'):
+                       'clone_Config', 'fmt_Owner', 'assert_fields_are_eq_PoolError',
+                       'dyn_Debug_of_ref_Option_Run', 'dyn_PartialEq_of_ref_Owner',
+                       'dyn_Clone_of_ref_Config'):
             with self.subTest(helper=helper), self.assertRaisesRegex(RuntimeError, 'Unchecked original-derived'):
                 checker.audit_checked_coma('let ' + helper + ' = any')
 
     def test_existing_qualified_wrapper_names_remain_distinct(self):
         checker.audit_checked_coma('let owner_eq = any\nlet owner_ne = any\nlet run_eq = any\n'
-                                   'let run_ne = any\nlet option_run_eq = any\nlet option_run_ne = any\n')
+                                   'let run_ne = any\nlet option_run_eq = any\nlet option_run_ne = any\n'
+                                   'let dyn_Debug_of_ref_u64 = any\nlet dyn_FnOnce_of_Run = any\n')
         self.assertEqual(len(creusot.ORIGINAL_SOURCE_GOALS), 20)
         self.assertEqual(sum(map(len, creusot.ORIGINAL_SOURCE_GOALS.values())), 25)
 

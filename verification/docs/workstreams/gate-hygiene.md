@@ -144,3 +144,9 @@ checks plus read-only task printing; it claims no renewed allocator proof.
 All **276** verification-tool unit tests pass, including **62** focused Creusot
 tests. Documentation and research-index checks pass. Reproduce the source gate
 checks with `python3 -m unittest discover -s verification/tools -p 'test_*.py'`.
+
+The checked-Coma leak audit also rejects local-type dynamic Debug/PartialEq/Eq/
+Clone constructors, including the actual `dyn_Debug_of_ref_Option_Run` spelling.
+Those constructors can conceal an unchecked derived method behind dispatch;
+ordinary unrelated scalar Debug and closure helpers remain admitted. The new
+control extends the exact pinned naming guard, not a general Rust call graph.
