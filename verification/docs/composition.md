@@ -148,11 +148,14 @@ prefix is composed on the same header; the last-owner provider call remains
 open. A separate slab final-dispatch recorder exports pre-call observations
 only, with no physical release or post-call frame guarantee.
 
-The [LINK representation comparison](workstreams/slab-release-batch6.md) is
-`EXPERIMENTAL_UNQUALIFIED`: pinned Kani accepts a false property in one mixed
-owner representation. No report or producer ticket from that diagnostic may be
-used as a premise. Passing operation-specific UNLINK controls or byte/byte
-fixtures does not establish a general compiler or memory-model theorem.
+The historical [LINK representation comparison](workstreams/slab-release-batch6.md)
+with the original backend accepted a false property in one mixed representation.
+The [corrected backend and fresh paired comparison](workstreams/kani-representation-batch7.md)
+now agree on the three true and three independent false properties. That
+diagnostic still exports no allocator producer ticket. Neither it nor passing
+operation-specific UNLINK/byte fixtures establishes general Rust provenance,
+compiler correctness or a memory-model theorem. Experimental function-contract
+dispatch remains separately unqualified at its recorded instrumentation boundary.
 
 Authored helper assertions must be registered in the source-obligation inventory
 and their valid paths must be reachable; every intentionally false control must
