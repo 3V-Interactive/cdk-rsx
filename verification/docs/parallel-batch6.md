@@ -1,82 +1,79 @@
 # Sixth verification batch
 
 Starting factory `b8a2c210feec5d7d08a313abcb389d2e38842f7c`, SDK
-`409a7176096c06c2dd9b7e491e8dc630951e83b4`, 5 November 2026. This batch
-extends the [foundation map](foundation.md) through ten independently scoped
-workstreams. The table is a work allocation, not a claim of qualification.
+`409a7176096c06c2dd9b7e491e8dc630951e83b4`, 5 November 2026. Ten independently
+scoped contributions are merged. Each linked note preserves the actual frozen
+qualification identity, bounds, assumptions, controls and reproduction commands.
+The SDK is unchanged throughout this batch; verification adds no product code,
+runtime checks, stored metadata or Wasm bytes.
 
-| Area | Concrete target | Current status |
+| Area | Checked contribution | Remaining boundary |
 | --- | --- | --- |
-| Native providers | Actual native image admission, empty provisioning and growth/frame boundaries | Qualified no-growth/overflow frames at `83754b54`; allocating growth and provisioning remain open |
-| Wasm memory authority | Actual observation/growth wrapper composition; explicit mutable VM model and remaining physical authority | Qualified finite scalar histories at `31441eff`; physical authority remains open |
-| Buddy acquisition | Actual selection/splitting loop and acquired metadata, reusing checked primitive contracts | Qualified universal split-loop/counter contract at `ca370268`; selection and physical ownership remain open |
-| Buddy release | Actual release/counter/bin composition around checked coalescing; exact ownership premises | Active |
-| Slab allocation | Extend selected slot checks toward general free chains and additional classes/policies | Qualified local free-head/chain effects for both policies, classes 0 and 15, at `269b8a6b` |
-| Slab release | Actual slot return, list transitions and final-span release boundary | Active |
-| Allocation facade | Actual zeroing/resize/failure behavior and preservation of live bytes | Active |
-| Stable leases | Actual caller-supplied stable-domain authority, cached-count mismatch diagnostics and update ordering | Qualified finite scalar traces at `c6b89d40`; physical exclusivity remains a caller obligation |
-| Stable I/O | Extend bounded byte checks with general range/frame contracts and actual adapter correspondence | Qualified writer/reader/rejection at `9d8bd66f`; writes through 4 GiB minus one, reads through 255 bytes, explicit native/System API assumptions |
-| Retained regions | Actual checked address arithmetic, sparse bounds and safe loan projections | Active |
+| [Native providers](workstreams/native-providers-batch6.md) | Actual VecBacking no-growth/overflow paths, arbitrary contents and ultimate owner frames; 5 reports/23 goals/23 leaves | Allocating provisioning, relocation and growth |
+| [Wasm observations](workstreams/wasm-authority-batch6.md) | Actual wrappers over changing explicit VM page observations; 2 native harnesses/20 covers | Actual VM execution and exclusive physical world authority |
+| [Buddy acquisition](workstreams/buddy-acquire-batch6.md) | Actual splitting/counter fragment with conservation for all 256 cells of the same execution; 5 new reports/36 goals/117 leaves | Initial selection, bin removal and physical ownership |
+| [Buddy release](workstreams/buddy-release-batch6.md) | Universal coalescing/insertion conservation and actual nonfinal live-counter prefix on the same header, with owning clients | Last-owner physical return and complete allocator/resource embedding |
+| [Slab allocation](workstreams/slab-allocation-batch6.md) | Actual partial-allocation fragment, free-head/remaining-chain effects; both policies/classes 0 and 15; 10 harnesses/66 covers | Other classes, arbitrary chains and fresh spans |
+| [Slab release](workstreams/slab-release-batch6.md) | Actual nonfinal paths: 4 harnesses/32 covers; separate conditional final dispatch: 4/14 | Final recorder supplies only pre-call snapshots; physical release remains open |
+| [Allocation facade](workstreams/allocation-facade-batch6.md) | Actual fast resize, invalid size and failed replacement; 6 harnesses/6 covers and 2 controls | General moving/zeroed allocation and full ownership composition; alignment is a fixture premise |
+| [Stable leases](workstreams/stable-leases-batch6.md) | Actual failure/retry/cached-count sequencing; 4 harnesses/11 covers and 2 controls | Constructing the exclusive physical stable domain |
+| [Stable I/O](workstreams/stable-io-batch6.md) | Actual adapter range/frame checks; 4 harnesses/10 covers and 3 controls; native writes through 4 GiB minus one, reads through 255 bytes | Actual System API/VM correspondence and wider byte histories |
+| [Retained regions](workstreams/retained-regions-batch6.md) | Full-domain extent arithmetic, real 32-byte region bounds/projections; 7 harnesses/20 covers, 3 semantic controls and 3 exact native borrow rejection checks | General provider/provenance, containers and lifetime refinement |
 
-At most four workers run alongside the integrating agent, respecting the
-repository's five-agent limit. Each area has its own Git worktree and private
-mutable compiler/solver outputs; installed pinned tools remain immutable.
-Workers do not install or update tools, change shared caches, add runtime
-ownership machinery or introduce assumed high-level algorithms. The SDK remains
-unchanged unless a real implementation defect requires a separately reviewed
-repair and the normal product checks.
+Counts describe different scoped artifacts and overlapping dependencies; they
+must not be summed into a CDK correctness percentage. Native model checking,
+deductive loop contracts, conditional models and compiler rejection tests retain
+their separate meanings. Twenty original-derived core files/twenty-five goals
+remain explicitly unproved.
 
-Acceptance requires actual source correspondence, complete freshly derived
-report/goal populations, reachable valid cases, exact designated negative
-controls, source/tool/configuration rechecks and an authored scope note. A
-separate model, finite window, native target or conditional primitive contract
-retains that limit. An unsuccessful wider attempt is not a qualified theorem.
-Each contribution receives source review before integration and affected checks
-are repeated on the combined source. Shared runner changes are coordinated by
-the integrating agent. This work adds no proof machinery to production builds.
+## Review findings and repairs
 
-The first reviewed contributions are [native provider frames](workstreams/native-providers-batch6.md)
-and [stable adapter sequencing](workstreams/stable-leases-batch6.md). Their
-qualification notes retain the actual frozen proof identities, required negative
-controls and precise remaining boundaries. In particular, verifying an unsafe
-constructor's diagnostic behavior does not construct its caller-supplied
-exclusive physical authority.
+Independent maximum-effort source reviews by [Astra](reviews/astra-foundation-batch6-20261105.md)
+and authenticated [Claude Fable 5.1](reviews/claude-foundation-batch6-20261105.md)
+found host-side qualification gaps and missing focused controls. These are
+source reviews, separate from executed solver results. Source/receipt and
+diagnostic admission repairs are being qualified separately before final
+integration; their results are not inferred from earlier worker passes.
 
-The next reviewed contributions check [changing Wasm observations](workstreams/wasm-authority-batch6.md)
-and [partial-slab allocation](workstreams/slab-allocation-batch6.md). The former
-has two native wrapper harnesses and twenty covers under explicit scalar VM
-semantics; the latter has ten harnesses and sixty-six covers over exact selected
-source bytes, real native objects and two representative classes. Their scope
-does not extend to actual VM authority or general slab histories. Root source
-review and focused tests pass. Independent worker reviews additionally found no
-material issue in the admitted native-provider/stable-lease scopes or in the
-candidate acquisition universal-lifting design; proof acceptance remains
-separate from those source reviews.
+[Unlink correspondence](workstreams/unlink-correspondence-batch6.md) now checks
+nine paired correct/incorrect head properties on identical valid fixtures.
+The complete default allocation command admits 19 positive harnesses and rejects
+10 exact negatives, accounting for 355 authored assertions and 85 required
+covers. No incorrect UNLINK property was accepted. The resize failure control
+now checks an actual callback count rather than an unchanged fixture flag.
 
-Integration preserves every existing source pin, suite and exclusion in the
-shared Kani manifest. Independent additions are merged structurally and parsed
-before commitment; complete merged-source checks remain required. The SDK is
-unchanged.
+The slab release research exposed a pinned-Kani **false-theorem discrepancy**:
+byte-backed Slab plus typed Heap makes actual LINK accept an incorrect retained
+head property contradicted by both native compilers. Typed/typed and byte/byte
+comparisons behave correctly. The [six-case diagnostic](workstreams/slab-release-batch6.md)
+is explicitly `EXPERIMENTAL_UNQUALIFIED` and exports no producer ticket. Qualified
+release fixtures state their byte/byte representation. This does not repair or
+prove the verifier's general memory model; operation-specific UNLINK controls
+address the admitted allocation path only. No SDK bug was confirmed by this
+finding and no production code was changed to appease the model.
 
-[Acquisition](workstreams/buddy-acquire-batch6.md) now exports conservation for
-every cell of the same actual split-loop execution. Its five new reports close
-36 freshly inventoried goals and 117 leaves within a 19-report/109-goal/304-leaf
-pipeline; all three fault controls pass. The old fourteen producers are included
-in those totals, not added again as distinct coverage. Root and a separate worker
-reviewed the fixed-snapshot ghost induction and exact source boundary.
+## Integration and operating rules
 
-[Stable I/O](workstreams/stable-io-batch6.md) checks four positive native
-harnesses/ten covers and three exact controls. Its same-execution frames use
-real symbolic native objects, capped at 4 GiB minus one; reads additionally cap
-the copied count at 255. The complete actual adapter and range-checker bodies
-remain unchanged. Wider failed attempts and optional research retain their
-unqualified status, and no actual VM or exclusive-domain admission is inferred.
+At most four workers run alongside the integrating agent, including nested and
+external review processes. Each area owns its worktree and mutable outputs;
+pinned installed tools remain immutable. No installs, shared-cache mutation,
+assumed high-level algorithms or runtime ownership machinery are introduced.
 
-The first combined-source regression run passes 354 tests at `ece9d4f1`, before
-the acquisition and symbolic-I/O merges. Later combinations require their own
-checks; that earlier result is not relabelled as testing later source.
+Every contribution receives source review. Acceptance requires exact source
+correspondence, freshly derived complete report populations, reachable valid
+cases, designated negative controls and unchanged source/tool/configuration
+identities. Separate models and unsuccessful wider attempts retain their bounds
+and unqualified status. The shared Kani manifest preserves prior entries while
+adding independently reviewed obligations; the facade refinement deliberately
+updates only its two changed source pins and failure-control entry.
+
+The initial combined regression run passed 354 tests at `ece9d4f1`, before the
+acquisition and symbolic-I/O merges. Each later worker qualification has its
+own recorded source identity. Those runs are not relabelled as final combined
+source checks. Final integration results and independent review follow-ups will
+be recorded here when complete.
 
 Authored proofs, reusable tests and concise findings stay under `verification/`.
-Generated output stays ignored and is removed after its findings are preserved.
-Before cleanup, check exact repository roots, clean SDK/source, merged ancestry,
-free leases and process references. Never remove another process's state.
+Generated output remains ignored and is removed after findings are preserved.
+Cleanup requires exact roots, clean source/SDK, merged ancestry, free leases and
+no process references; another process's state must never be removed.

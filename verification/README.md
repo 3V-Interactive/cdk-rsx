@@ -9,8 +9,8 @@ dependency order and next proof producers. The [current proof scope](docs/page-a
 covers 25 actual page-pool
 methods, their checked guarantees and remaining physical/target boundaries.
 The [parallel report](docs/parallel.md) records source identities and integration.
-The [sixth batch](docs/parallel-batch6.md) allocates ten further provider,
-allocator, stable-memory and retained-region workstreams in isolated worktrees.
+The [sixth batch](docs/parallel-batch6.md) records ten merged provider,
+allocator, stable-memory and retained-region workstreams and their exact limits.
 The fifth-batch [component replay](docs/workstreams/component-replay-batch5.md)
 preserves the repaired-tool component results separately from core acceptance.
 The [native image report](docs/workstreams/native-image.md) describes the concrete
