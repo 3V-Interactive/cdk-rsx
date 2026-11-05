@@ -1,6 +1,6 @@
 """Reject incomplete Why3find reports for the checked page-control scope."""
 from pathlib import Path
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from concurrent.futures import ThreadPoolExecutor
 import hashlib
 import json
@@ -288,7 +288,7 @@ def validate_negative_directory(proof_root, inventory, expected, negative_file):
     return result
 
 
-def theory_goals(text):
+def theory_goals(text, *, extra_names=()):
     """Read the pinned Why3 printer's *generated* Coma theory, not Coma syntax.
 
     Why3 has already resolved imports and generated their VCs. Only the current
@@ -316,11 +316,25 @@ def theory_goals(text):
             'Unexpected Why3 theory set')
     require(not re.search(r'^\s*(?:module|lemma)\b', text, re.M),
             'Unreviewed Why3 proof declaration')
-    names = re.findall(r"^\s*goal\s+(vc_[A-Za-z0-9_']+)\s*:", text, re.M)
+    names = re.findall(r"^\s*goal\s+([A-Za-z_][A-Za-z0-9_']*)\s*:", text, re.M)
     require(len(names) == len(re.findall(r'^\s*goal\b', text, re.M)),
+            'Unrecognized generated goal identity')
+    require(all(re.fullmatch(r"vc_[A-Za-z0-9_']+", name) or name in extra_names for name in names),
             'Unrecognized generated goal identity')
     require(len(names) == len(set(names)), 'Duplicate generated goal identity')
     return frozenset(names)
+
+
+def audit_checked_coma(source):
+    """No unchecked original derive or container specialization enters a checked client.
+
+    The qualified owner_eq/run_eq/option_run_eq wrappers have distinct names.
+    This gate follows the pinned frontend's monomorphized helper naming.
+    """
+    helpers = re.findall(r"\b(?:eq|ne|clone|fmt|assert_fields_are_eq)_[A-Za-z0-9_']+", source)
+    leaked = sorted({name for name in helpers
+                     if re.search(r"(?:^|_)(?:Config|Owner|PoolError|Run)(?:_|'|$)", name)})
+    require(not leaked, 'Unchecked original-derived helper in checked Coma: ' + str(leaked))
 
 
 def input_hashes(roots, files):
@@ -339,34 +353,46 @@ class GoalInventory:
     roots: tuple
     files: tuple
     hashes: dict
+    original_source_goals: dict = field(default_factory=dict)
 
     def verify(self):
         require(input_hashes(self.roots, self.files) == self.hashes,
                 'Translation, imports or Why3 changed after goal enumeration')
 
 
-def goal_inventory(proof_root, expected, why3_binary, *, load_paths, config, cwd, env, output_dir):
-    """Enumerate every fresh Coma file before proof search; never read proof.json.
+def goal_inventory(proof_root, expected, why3_binary, *, load_paths, config, cwd, env, output_dir,
+                   translation_root, original_source_goals=None):
+    """Print every crate Coma before proof search; never learn scope from proof.json.
 
     Call after translation-only and before prove-only. `load_paths` must contain
     the same pinned package imports as Why3find. The caller authenticates the
     pinned Why3/Coma implementation; its default standard library remains part
     of that tool trust boundary. All explicitly supplied imports, translations,
     configuration and the Why3 executable are content-rechecked after proving.
+    Outside the checked proof subtree, only the exact explicit original-source
+    file/goal classification is admitted. Those goals remain unproved and may
+    not supply unchecked derived helpers to the checked clients.
     """
     proof_root, output_dir = Path(proof_root), Path(output_dir)
+    translation_root = Path(translation_root)
+    original_source_goals = {} if original_source_goals is None else original_source_goals
     require(proof_root.is_dir(), 'Missing fresh Coma translation directory')
-    require(not any(proof_root.rglob('proof.json')), 'Goal enumeration must precede proof reports')
-    sources = sorted(proof_root.rglob('*.coma'))
+    require(proof_root.is_relative_to(translation_root) and translation_root.is_dir(),
+            'Proof scope escapes crate translation root')
+    require(not any(translation_root.rglob('proof.json')), 'Goal enumeration must precede proof reports')
+    sources = sorted(translation_root.rglob('*.coma'))
     require(sources and all(not path.is_symlink() for path in sources),
             'Missing or symlinked Coma translation')
-    roots = tuple(dict.fromkeys((proof_root, *(Path(path) for path in load_paths))))
+    roots = tuple(dict.fromkeys((translation_root, *(Path(path) for path in load_paths))))
     files = (Path(why3_binary), Path(config))
     before = input_hashes(roots, files)
     output_dir.mkdir(parents=True, exist_ok=False)
 
     def enumerate_file(source):
-        relative = source.relative_to(proof_root)
+        checked = source.is_relative_to(proof_root)
+        relative = source.relative_to(translation_root)
+        if checked:
+            audit_checked_coma(source.read_text())
         printed = output_dir / relative.with_suffix('.why')
         printed.parent.mkdir(parents=True, exist_ok=True)
         args = [str(why3_binary), 'prove', '--print-theory', '--config=' + str(config),
@@ -377,16 +403,25 @@ def goal_inventory(proof_root, expected, why3_binary, *, load_paths, config, cwd
         with printed.open('w') as out, printed.with_suffix('.log').open('w') as err:
             process = subprocess.run(args, cwd=cwd, env=env, stdout=out, stderr=err)
         require(process.returncode == 0, 'Why3 goal enumeration failed: ' + str(printed.with_suffix('.log')))
-        goals = theory_goals(printed.read_text())
-        return (relative.with_suffix('') / 'proof.json').as_posix(), goals
+        goals = theory_goals(printed.read_text(), extra_names=() if checked else ('refines',))
+        name = ((source.relative_to(proof_root).with_suffix('') / 'proof.json').as_posix()
+                if checked else relative.as_posix())
+        return checked, name, goals
 
     with ThreadPoolExecutor(max_workers=4) as workers:
-        goals = {name: names for name, names in workers.map(enumerate_file, sources) if names}
+        enumerated = list(workers.map(enumerate_file, sources))
+    goals = {name: names for checked, name, names in enumerated if checked and names}
+    originals = {name: names for checked, name, names in enumerated if not checked}
+    require(set(originals) == set(original_source_goals),
+            'Unregistered original-source Coma files: missing=' + str(sorted(set(original_source_goals) - set(originals)))
+            + ', unexpected=' + str(sorted(set(originals) - set(original_source_goals))))
+    require(all(originals[name] == frozenset(required) for name, required in original_source_goals.items()),
+            'Original-source goal classification differs')
     require(set(goals) == set(expected),
             'Generated goal-file scope differs: missing=' + str(sorted(set(expected) - set(goals)))
             + ', unexpected=' + str(sorted(set(goals) - set(expected))))
     require(all(main in goals[name] for name, main in expected.items()),
             'Fresh translation lacks a required main goal')
-    inventory = GoalInventory(goals, roots, files, before)
+    inventory = GoalInventory(goals, roots, files, before, originals)
     inventory.verify()
     return inventory

@@ -139,6 +139,7 @@ def run(control):
         creusot.require(result.returncode == 0, 'Native zero translation failed: ' + str(output))
         proof_root = output / 'verif/page_pool_creusot_rlib/native/zero'
         inventory = creusot_report.goal_inventory(proof_root, EXPECTED, creusot.TOOL / 'bin/why3',
+            translation_root=output / 'verif/page_pool_creusot_rlib',
             load_paths=[creusot.TOOL / 'share/why3find/packages/creusot'],
             config=creusot.TOOL / 'creusot_why3.conf', cwd=output, env=env, output_dir=output / 'goal-inventory')
         command = [creusot.TOOL / 'bin/cargo-creusot', 'creusot', '--only=prove', '-j', '4',
