@@ -82,7 +82,9 @@ partial header values. Only the owners' representation differs:
 
 Thus the mixed case is stronger than a false alarm: pinned Kani accepts a
 postcondition contradicted by the same source executed with both production
-Rust 1.101 and Kani's own native Rust 1.93. All normal pointer, memory, overflow
+Rust 1.101 and Kani's pinned native Rust 1.100.0-nightly
+(`8925ea358`, 20 August 2026), the version enforced by the comparison runner.
+All normal pointer, memory, overflow
 and assertion-reachability checks remain enabled in this preserved comparison.
 The earlier diagnostic trace printed a flattened `partial[0][154]` store while
 `partial[2][0]` retained its old value. That observation suggests a representation
