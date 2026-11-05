@@ -5,7 +5,6 @@ import argparse
 import datetime
 import fcntl
 import json
-import re
 import subprocess
 import sys
 import uuid
@@ -74,21 +73,12 @@ def stage(output, control):
     return {str(p.relative_to(output)): creusot.sha(p) for p in output.rglob('*') if p.is_file()}
 
 
-def require_negative_diagnostics(log, exit_code):
-    creusot.require(type(exit_code) is int and exit_code == 1, 'Unexpected acquisition control exit code')
-    errors = re.findall(r'^(?:Error:|error:|error\[[^]]+\]:).*$', log, re.M)
-    creusot.require(re.findall(r'^Goal Coma\.([^:\s]+):', log, re.M) == ['vc_split_metadata_proof']
-        and errors == ['Error: 1 unproved file', "Error: 'why3find prove' failed"]
-        and 'panicked at' not in log and 'internal compiler error' not in log,
-        'Unexpected acquisition control diagnostics')
-
-
 def run(control=None, translate_only=False):
     creusot.validate_source()
     binaries = creusot.validate_binaries()
     buddy_steps_bridge.audit()
     paths = list(dict.fromkeys([PROOF, Path(__file__), Path(allocator.__file__),
-        *allocator.PROOF.parent.glob('*.rs'), Path(buddy_fragments.__file__),
+        *allocator.PROOF.parent.glob('*.rs'), Path(buddy_fragments.__file__), Path(allocator.bin_live_count.__file__),
         Path(kani_obligations.__file__), *buddy_numeric.INPUTS, *buddy_clear_bridge.INPUTS,
         *buddy_steps_bridge.INPUTS, Path(creusot.__file__), Path(creusot.__file__).with_suffix('.toml'),
         Path(creusot_report.__file__), Path(creusot_frontend.__file__),
@@ -156,7 +146,7 @@ def run(control=None, translate_only=False):
                                 cwd=output, env=env, stdout=log, stderr=subprocess.STDOUT)
     qualified()
     if control in ('semantic', 'coverage'):
-        require_negative_diagnostics((output / 'run.log').read_text(), result.returncode)
+        allocator.require_logical_rejection((output / 'run.log').read_text(), result.returncode, 'vc_split_metadata_proof')
         creusot_report.validate_negative_directory(reports, inventory, EXPECTED, 'acquire/split_metadata_proof/proof.json')
         print('EXPECTED_SEMANTIC_REJECTION', flush=True)
     else:
