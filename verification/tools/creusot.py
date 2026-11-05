@@ -13,6 +13,7 @@ import sys
 import tomllib
 import uuid
 import creusot_report
+import run_receipt
 import equality_bridge
 import standard_contracts
 
@@ -336,7 +337,7 @@ def stage(output):
 
 def proof_inputs(extra=()):
     return [PRODUCT, *PROOF_FILES, *ERASURE_TARGETS, *FRONTEND_PATCHES, NIX_EXPRESSION,
-            Path(__file__), Path(__file__).with_suffix('.toml'),
+            Path(__file__), Path(__file__).with_suffix('.toml'), Path(run_receipt.__file__),
             Path(creusot_report.__file__), Path(standard_contracts.__file__), *[PROOF_DIR / name for name in
                ('Cargo.toml', 'Cargo.lock', 'why3find.json')], *extra]
 
@@ -420,7 +421,7 @@ def run(translate_only, control=None, *, extra_inputs=(), scope='all'):
     staged_paths = sorted((output / 'src').rglob('*.rs')) + [output / name for name in
                          ('Cargo.toml', 'Cargo.lock', 'why3find.json')]
     staged_before = {str(path.relative_to(output)): sha(path) for path in staged_paths}
-    (output / 'inputs.json').write_text(json.dumps({
+    receipt = run_receipt.write(ROOT, output, {
         'factory': git(ROOT, 'rev-parse', 'HEAD'),
         'sdk': git(ROOT / 'cdk-rsx', 'rev-parse', 'HEAD'),
         'sdk_status': git(ROOT / 'cdk-rsx', 'status', '--porcelain'),
@@ -428,7 +429,7 @@ def run(translate_only, control=None, *, extra_inputs=(), scope='all'):
         'creusot_frontend_patches': PIN['frontend_patches'],
         'unproved_original_source_goals': {name: sorted(goals) for name, goals in ORIGINAL_SOURCE_GOALS.items()},
         'nix_store': str(TOOL.resolve()), 'binaries': binaries, 'negative_control': control, 'scope': scope,
-    }, indent=2) + '\n')
+    })
     print('Creusot output: ' + str(output), flush=True)
     selected = (('page_pool/proof/owner_chunk',) if control == 'semantic' else
                 model_control_paths(control) if control in MODEL_CONTROLS else
@@ -440,6 +441,7 @@ def run(translate_only, control=None, *, extra_inputs=(), scope='all'):
     with (output / 'run.log').open('w') as log:
         result = subprocess.run([str(a) for a in args], cwd=output, env=environment(output),
                                 stdout=log, stderr=subprocess.STDOUT)
+    receipt.verify()
     require(before == {str(p.relative_to(ROOT)): sha(p) for p in paths}, 'Proof inputs changed during run')
     require(staged_before == {str(path.relative_to(output)): sha(path) for path in staged_paths},
             'Staged proof changed during translation')
@@ -483,6 +485,7 @@ def run(translate_only, control=None, *, extra_inputs=(), scope='all'):
     with (output / 'run.log').open('a') as log:
         result = subprocess.run([str(a) for a in args], cwd=output, env=environment(output),
                                 stdout=log, stderr=subprocess.STDOUT)
+    receipt.verify()
     require(before == {str(p.relative_to(ROOT)): sha(p) for p in paths}, 'Proof inputs changed during run')
     require(staged_before == {str(path.relative_to(output)): sha(path) for path in staged_paths},
             'Staged proof changed during verification')

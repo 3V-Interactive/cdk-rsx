@@ -141,7 +141,10 @@ class ModelControlSupport(unittest.TestCase):
             inventory = reports.GoalInventory(self.full_inventory, (), (), {})
             expected_paths = list(creusot.model_control_paths('count-model'))
             calls = []
-            def invoke(argv, *, cwd, stdout, **kwargs):
+            actual_run = creusot.subprocess.run
+            def invoke(argv, *, cwd=None, stdout=None, **kwargs):
+                if str(argv[0]) == 'git':
+                    return actual_run(argv, cwd=cwd, stdout=stdout, **kwargs)
                 argv = [str(value) for value in argv]
                 calls.append(argv)
                 start = argv.index('-j') + 2
@@ -165,7 +168,6 @@ class ModelControlSupport(unittest.TestCase):
             mocks.enter_context(patch.object(creusot, 'TEMP', temp))
             mocks.enter_context(patch.object(creusot, 'validate_source'))
             mocks.enter_context(patch.object(creusot, 'validate_binaries', return_value={'fixture': 'pinned'}))
-            mocks.enter_context(patch.object(creusot, 'git', return_value='1'*40))
             mocks.enter_context(patch.object(creusot.equality_bridge, 'qualify', return_value=({}, [])))
             mocks.enter_context(patch.object(creusot.equality_bridge, 'verify'))
             mocks.enter_context(patch.object(reports, 'goal_inventory', return_value=inventory))

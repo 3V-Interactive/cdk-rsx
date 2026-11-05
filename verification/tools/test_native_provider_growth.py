@@ -8,6 +8,10 @@ import creusot_report
 import native_provider_growth as growth
 
 
+def diagnostics(control):
+    return (1, "Goal Coma.vc_sufficient_capacity_witness: failed\nError: 1 unproved file\nError: 'why3find prove' failed\n") if control else (0, '')
+
+
 class NativeProviderGrowth(unittest.TestCase):
     def test_actual_body_and_reviewed_source(self):
         growth.audit_source(growth.PROOF.read_text())
@@ -52,7 +56,7 @@ class NativeProviderGrowth(unittest.TestCase):
             with self.subTest(control=control), tempfile.TemporaryDirectory() as directory:
                 root = Path(directory)
                 inventory = self.fixture(root, bool(control))
-                result = growth.validate_reports(root, inventory, control)
+                result = growth.validate_reports(root, inventory, control, *diagnostics(control))
                 self.assertEqual(result['files'], len(growth.EXPECTED))
                 self.assertEqual(result['goal_count'], len(growth.EXPECTED) * 2)
                 if control:
@@ -68,7 +72,7 @@ class NativeProviderGrowth(unittest.TestCase):
                 del report['proofs']['Coma']['vc_imported']
                 path.write_text(json.dumps(report))
                 with self.assertRaises(RuntimeError):
-                    growth.validate_reports(root, inventory, control)
+                    growth.validate_reports(root, inventory, control, *diagnostics(control))
 
     def test_changed_inventory_refused(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -76,7 +80,7 @@ class NativeProviderGrowth(unittest.TestCase):
             inventory = self.fixture(root)
             altered = creusot_report.GoalInventory(inventory.goals, (), (), {'changed': 'input'})
             with self.assertRaises(RuntimeError):
-                growth.validate_reports(root, altered, None)
+                growth.validate_reports(root, altered, None, *diagnostics(None))
 
     def test_unrelated_open_negative_refused(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -87,7 +91,7 @@ class NativeProviderGrowth(unittest.TestCase):
             report['proofs']['Coma']['vc_empty_no_growth_witness'] = None
             path.write_text(json.dumps(report))
             with self.assertRaises(RuntimeError):
-                growth.validate_reports(root, inventory, 'semantic')
+                growth.validate_reports(root, inventory, 'semantic', *diagnostics('semantic'))
 
     def test_open_imported_negative_refused(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -98,7 +102,7 @@ class NativeProviderGrowth(unittest.TestCase):
             report['proofs']['Coma']['vc_imported'] = None
             path.write_text(json.dumps(report))
             with self.assertRaises(RuntimeError):
-                growth.validate_reports(root, inventory, 'semantic')
+                growth.validate_reports(root, inventory, 'semantic', *diagnostics('semantic'))
 
     def test_extra_goal_inventory_file_refused(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -106,7 +110,7 @@ class NativeProviderGrowth(unittest.TestCase):
             inventory = self.fixture(root, True)
             inventory.goals['extra/proof.json'] = frozenset(('vc_extra',))
             with self.assertRaises(RuntimeError):
-                growth.validate_reports(root, inventory, 'semantic')
+                growth.validate_reports(root, inventory, 'semantic', *diagnostics('semantic'))
 
     def test_extra_report_or_missing_report_refused(self):
         for missing in (True, False):
@@ -121,7 +125,7 @@ class NativeProviderGrowth(unittest.TestCase):
                     extra.parent.mkdir()
                     extra.write_text(path.read_text())
                 with self.assertRaises(RuntimeError):
-                    growth.validate_reports(root, inventory, 'semantic')
+                    growth.validate_reports(root, inventory, 'semantic', *diagnostics('semantic'))
 
     def test_report_symlink_refused(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -132,7 +136,7 @@ class NativeProviderGrowth(unittest.TestCase):
             path.rename(target)
             path.symlink_to(target)
             with self.assertRaises(RuntimeError):
-                growth.validate_reports(root, inventory, 'semantic')
+                growth.validate_reports(root, inventory, 'semantic', *diagnostics('semantic'))
 
 
 if __name__ == '__main__':

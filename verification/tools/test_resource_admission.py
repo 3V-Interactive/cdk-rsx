@@ -162,9 +162,12 @@ class ResourceHelperControls(unittest.TestCase):
             temp = Path(directory)
             mocks.enter_context(patch.object(resource.creusot, 'TEMP', temp))
             mocks.enter_context(patch.object(resource.creusot, 'validate_source'))
-            mocks.enter_context(patch.object(resource.creusot, 'git',
-                side_effect=lambda repo, *args: '' if 'status' in args else 'fixture-source'))
+            actual_run = resource.subprocess.run
+            compiler_calls = []
             def translate(argv, **kwargs):
+                if str(argv[0]) == 'git':
+                    return actual_run(argv, **kwargs)
+                compiler_calls.append(argv)
                 self.assertIn('--erasure-check=error', argv)
                 self.assertIn('--only=coma', argv)
                 self.assertNotIn('--only=prove', argv)
@@ -180,7 +183,7 @@ class ResourceHelperControls(unittest.TestCase):
                 return SimpleNamespace()
             inventory = mocks.enter_context(patch.object(reports, 'goal_inventory', side_effect=enumerate_goals))
             with redirect_stdout(io.StringIO()): resource.run_negative(mode)
-            self.assertEqual(compiler.call_count, 1)
+            self.assertEqual(len(compiler_calls), 1)
             self.assertEqual(inventory.call_count, 1)
 
     def test_admission_control_uses_strict_translation_and_never_starts_a_solver(self):
