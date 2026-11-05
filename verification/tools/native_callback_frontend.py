@@ -23,9 +23,9 @@ POOL = provider_resource.POOL
 def annotate(source):
     marker = '#[creusot_std::prelude::trusted]'
     creusot.require(marker not in source, 'Product source already annotated')
-    staged = re.sub(r'(?m)^([ \t]*)((?:pub(?:\([^)]*\))? )?(?:unsafe )?fn )',
+    staged = re.sub(r'(?m)^([ \t]*)((?:pub(?:\([^)]*\))? )?(?:unsafe )?(?:const )?fn )',
         lambda m: m[1] + marker + '\n' + m[1] + m[2], source)
-    staged = re.sub(r'(?m)^([ \t]*)((?:pub )?const )',
+    staged = re.sub(r'(?m)^([ \t]*)((?:pub )?const (?!fn\b))',
         lambda m: m[1] + marker + '\n' + m[1] + '#[creusot_std::prelude::constant(eval)]\n' + m[1] + m[2], staged)
     recovered = re.sub(r'(?m)^[ \t]*#\[creusot_std::prelude::(?:trusted|constant\(eval\))\]\n', '', staged)
     creusot.require(recovered == source, 'Frontend staging changed SDK bytes')
