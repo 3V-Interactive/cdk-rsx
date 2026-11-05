@@ -1,7 +1,7 @@
 //! Owned existing-bin path. Native64, singleton page, source-selected arm.
 //! No physical PageSource constructor, fresh page, general heap or final return.
 use super::*;
-use creusot_std::{ghost::perm::PermTarget, invariant::Guarded, std::ptr::PtrLive};
+use creusot_std::invariant::Guarded;
 use core::mem::MaybeUninit;
 
 struct PageParts<'a> {
@@ -205,8 +205,9 @@ fn owning_transition(order: usize) {
         ghost!(&mut *parts.header.inner), ghost!(&*parts.payload.inner)) }.unwrap();
     proof_assert!(parts.payload.inner.val_unsized()@ == *before);
     let (old, mut available) = ghost! { parts.payload.inner.split_at_mut(32256) }.split();
+    let selected_cut = snapshot!(width(order)@);
     let (mut selected_bytes, free_complement) = ghost! {
-        available.inner.split_at_mut(width(order)@)
+        available.inner.split_at_mut(selected_cut.into_ghost().into_inner())
     }.split();
     let _ = snapshot!((page as *const u8).offset_logic_assoc(512, 32256));
     proof_assert!(selected_bytes.guard().thin() as *const u8 == result as *const u8);
