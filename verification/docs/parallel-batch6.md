@@ -7,14 +7,14 @@ workstreams. The table is a work allocation, not a claim of qualification.
 
 | Area | Concrete target | Current status |
 | --- | --- | --- |
-| Native providers | Actual native image admission, empty provisioning and growth/frame boundaries | Queued |
+| Native providers | Actual native image admission, empty provisioning and growth/frame boundaries | Active |
 | Wasm memory authority | One nonduplicable authority connected to actual observation/growth wrappers; explicit VM assumptions | Queued |
-| Buddy acquisition | Actual selection/splitting loop and acquired metadata, reusing checked primitive contracts | Queued |
+| Buddy acquisition | Actual selection/splitting loop and acquired metadata, reusing checked primitive contracts | Active |
 | Buddy release | Actual release/counter/bin composition around checked coalescing; exact ownership premises | Queued |
-| Slab allocation | Extend selected slot checks toward general free chains and additional classes/policies | Queued |
+| Slab allocation | Extend selected slot checks toward general free chains and additional classes/policies | Active |
 | Slab release | Actual slot return, list transitions and final-span release boundary | Queued |
 | Allocation facade | Actual zeroing/resize/failure behavior and preservation of live bytes | Queued |
-| Stable leases | Real exclusive stable-domain admission, stale generations and observation/update ordering | Queued |
+| Stable leases | Actual caller-supplied stable-domain authority, cached-count mismatch diagnostics and update ordering | Active |
 | Stable I/O | Extend bounded byte checks with general range/frame contracts and actual adapter correspondence | Queued |
 | Retained regions | Actual checked address arithmetic, sparse bounds and safe loan projections | Queued |
 
