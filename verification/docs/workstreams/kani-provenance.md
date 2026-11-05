@@ -8,13 +8,24 @@ backend/model closure. The source baseline here is factory `f3591f3a` and SDK
 ## Content boundary
 
 The read-only [helper](../../tools/kani_install.py) executes no tool and performs
-no installation. Its `capture(temp)` validates three input groups:
+no installation. Its `capture(temp)` validates four input groups:
 
 - The compressed Kani release is SHA-256 authenticated against `kani.toml`.
   Those exact authenticated bytes supply the complete expected archive tree.
   All **120** installed Kani-owned files, including driver/compiler, CBMC/goto
   tools, libraries and model sources, must match path, type, executable bit,
-  length and content. Extra, deleted or symbolic-link replacements fail.
+  length and content, except the single exact CBMC replacement below. Extra,
+  deleted or symbolic-link replacements fail.
+  Each executable must also have its owner-execute bit and effective-user execute
+  access. The canonical boolean-executable digest stays unchanged for valid
+  files; group/other-only execute bits cannot hide a PATH fallback.
+- Schema-two closure pins authorize only `bin/cbmc`, with its exact size/hash,
+  upstream source commit and tracked `cbmc-nested-offset.patch` hash. The patch
+  must be a regular file and is included in every caller's tool-input closure.
+  All other release entries remain byte-for-byte identical to the authenticated
+  archive. Reverting to the archive's backend, an arbitrary replacement/path,
+  an unreviewed patch or a missing pin fails. The identity records both base and
+  installed release hashes plus old/new backend and source-patch identities.
 - The native Rust installation is checked against a small authored content pin:
   all `bin`/`libexec` files, top-level compiler/LLVM libraries and the complete
   native target's library/linker trees. This is **85** files in the reviewed
@@ -26,13 +37,27 @@ The [native/launcher pins](../../tools/kani_install.toml) identify previously
 provisioned bytes, including local Nix ELF-loader patches. They are explicit
 bootstrap trust anchors; the helper does not claim to reproduce Rust from source
 or authenticate that native installation against an upstream distribution.
-The Kani-owned release files do match the authenticated published archive without
-normalization. Matching version strings never substitute for these content checks.
+Apart from that one reviewed backend, Kani-owned release files match the
+authenticated published archive without normalization. Matching version strings
+never substitute for these content checks. The current source selects only
+`kani-fixed-home`; there is no original-home fallback or environment-selected
+replacement. The integration owner provisions that separate immutable tree;
+ordinary runners provide no setup/install command. Historical qualification
+below used the original archive backend at its stated source identities and
+does not qualify the corrected installation. It requires fresh qualification.
+
+The actual `KANI_HOME` passed to the proxy must contain exactly the selected
+version entry, with no extra files, directories or symlink markers. The original
+archive stays outside this home. This closes the proxy's interrupted-setup
+`.tar.gz` trigger before invocation. Its canonical home identity is recorded and
+rechecked, including when the home or selected release is reached through an
+owner-provided alias; checking only the resolved release's parent is insufficient.
 
 The proof Rustup home must be a real private directory, its required nightly
 must already exist, and its pin must resolve to the same native installation as
 Kani's sysroot link. An absent pin or shared-home symlink fails before invoking
 a launcher. This prevents the known accidental implicit-provisioning path.
+The child environment also sets `RUSTUP_AUTO_INSTALL=0`.
 
 `verify(identity, temp)` rehashes the actual inputs at consumption and requires
 the complete typed identity to match. It does not trust a saved receipt or reuse
@@ -57,9 +82,9 @@ an environment sandbox. Host Python/Rustup/OS behavior, external system/Nix
 shared libraries, installation-owner trust and verifier/compiler correctness
 remain explicit dependencies. This is not a whole-host closure proof.
 
-## Checks
+## Historical checks and qualification
 
-Seventeen tiny-fixture tests reject same-version backend, model, compiler,
+The original seventeen tiny-fixture tests reject same-version backend, model, compiler,
 sysroot and launcher changes; extra/deleted inputs; interior symlinks; executable
 mode changes; malformed/duplicate/traversing archive entries; private-home/pin
 failures; and incomplete or wrongly typed saved identities. One model mutation

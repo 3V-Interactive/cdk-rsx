@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Install isolated pinned Kani or run source-linked allocator proof suites."""
+"""Read-only admission of corrected pinned Kani and source-linked proof suites."""
 from pathlib import Path
 import argparse
 import datetime
@@ -7,12 +7,10 @@ import fcntl
 import hashlib
 import json
 import os
-import platform
 import re
 import subprocess
 import sys
 import tomllib
-import urllib.request
 import uuid
 import buddy_fragments
 import kani_obligations
@@ -24,7 +22,7 @@ TEMP = VERIFY / 'tmp'
 PIN = tomllib.loads(Path(__file__).with_suffix('.toml').read_text())
 PLATFORM = ROOT / 'cdk-rsx/ver1/crates/cdk-rsx-platform/src'
 LAUNCHER = TEMP / 'kani-launcher/bin'
-KANI = TEMP / 'kani-home' / ('kani-' + PIN['version'])
+KANI = TEMP / PIN['home_dir'] / ('kani-' + PIN['version'])
 SUITES = {
     'geometry': ('geometry.rs', 4),
     'pointer-fit': ('pointer_fit.rs', 1),
@@ -180,44 +178,24 @@ def git(repo, *args):
     return subprocess.check_output(['git', '-C', str(repo), *args], text=True).strip()
 
 
-def environment(*, provision=False):
+def environment():
     home = TEMP / 'rustup'
     require(not home.is_symlink(), 'Kani needs a private proof Rustup home')
-    if not provision:
-        require((home / 'toolchains' / PIN['rust_toolchain'] / 'bin/rustc').is_file(),
-                'Required existing Kani toolchain is absent; implicit installation forbidden')
+    require((home / 'toolchains' / PIN['rust_toolchain'] / 'bin/rustc').is_file(),
+            'Required existing Kani toolchain is absent; implicit installation forbidden')
     env = dict(os.environ)
     # Proof tools never select or modify the SDK's retention compiler.
     for key in ('RUSTC_WRAPPER', 'RUSTC_WORKSPACE_WRAPPER', 'CARGO_ENCODED_RUSTFLAGS',
                 'RUSTFLAGS', 'RUSTUP_TOOLCHAIN', 'RUSTC', 'CARGO_BUILD_TARGET',
                 'CARGO', 'LD_LIBRARY_PATH', 'LD_PRELOAD', 'LD_AUDIT'):
         env.pop(key, None)
-    env.update(KANI_HOME=str(TEMP / 'kani-home'), RUSTUP_HOME=str(TEMP / 'rustup'),
+    env.update(KANI_HOME=str(TEMP / PIN['home_dir']), RUSTUP_HOME=str(TEMP / 'rustup'),
+               RUSTUP_AUTO_INSTALL='0',
                RUSTC=str(KANI / 'toolchain/bin/rustc'), CARGO=str(KANI / 'toolchain/bin/cargo'),
                RUSTUP_TOOLCHAIN=PIN['rust_toolchain'],
                PATH=str(KANI / 'toolchain/bin') + ':' + env['PATH'],
                PYTHONDONTWRITEBYTECODE='1')
     return env
-
-
-def setup():
-    require(sys.platform == 'linux' and platform.machine() == 'x86_64',
-            'This tool pin covers x86_64 Linux only')
-    if not (LAUNCHER / 'kani').exists():
-        env = dict(os.environ, CARGO_TARGET_DIR=str(TEMP / 'install-target'))
-        command(['rustup', 'run', PIN['bootstrap_toolchain'], 'cargo', 'install',
-                 '--locked', '--version', PIN['version'], '--root',
-                 TEMP / 'kani-launcher', 'kani-verifier'], env=env)
-    # Always authenticate a downloaded bundle before handing it to the installer.
-    bundle = TEMP / ('kani-' + PIN['version'] + '.tar.gz')
-    if not bundle.exists():
-        urllib.request.urlretrieve(PIN['bundle_url'], bundle)
-    require(sha(bundle) == PIN['bundle_sha256'], 'Kani release bundle hash mismatch')
-    command([LAUNCHER / 'cargo-kani', 'setup', '--use-local-bundle', bundle],
-            env=environment(provision=True))
-    require((KANI / 'rust-toolchain-version').read_text().strip() == PIN['rust_toolchain'],
-            'Unexpected verifier toolchain')
-    print('Installed pinned Kani in verification/tmp; production toolchain untouched')
 
 
 def validate_diagnostics(text):
@@ -329,7 +307,7 @@ def run(suite, timeout):
     kani_obligations.required(suite, EXPECTED_HARNESSES[suite])
     require(not git(ROOT, 'status', '--porcelain'), 'Commit factory source before qualification')
     require((LAUNCHER / 'kani').is_file() and (KANI / 'toolchain/bin/rustc').is_file(),
-            'Run python3 verification/tools/kani.py setup first')
+            'Required corrected Kani installation is absent; integration owner must provision it')
     tool_identity = kani_install.capture(TEMP)
     suffix = datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%SZ')
     output = TEMP / 'runs' / (suffix + '-' + suite + '-' + uuid.uuid4().hex[:8])
@@ -451,7 +429,6 @@ def run(suite, timeout):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest='action', required=True)
-    sub.add_parser('setup')
     sub.add_parser('tool-help', help='Show Kani options using the isolated installation')
     p = sub.add_parser('run')
     p.add_argument('suite', choices=[*SUITES, 'page-pool'])
@@ -460,11 +437,9 @@ def main():
     TEMP.mkdir(exist_ok=True)
     with (TEMP / '.kani-runner.lock').open('w') as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        if options.action == 'setup':
-            setup()
-        elif options.action == 'tool-help':
+        if options.action == 'tool-help':
             require((LAUNCHER / 'kani').is_file() and (KANI / 'toolchain/bin/rustc').is_file(),
-                    'Install the pinned isolated tools before inspecting Kani options')
+                    'Required corrected Kani installation is absent; integration owner must provision it')
             kani_install.capture(TEMP)
             command([LAUNCHER / 'kani', '--help'], env=environment())
         else:
