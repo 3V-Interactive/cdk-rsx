@@ -42,6 +42,47 @@ see [Kani provenance](kani-provenance.md). No path override or fallback profile
 is used for ordinary qualification. The final build supports the unchanged
 default CaDiCaL selector; the current replay supplies no solver override.
 
+### Final binary build inputs
+
+The retained final-candidate metadata authenticates the actual CMake cache and
+compile-command inventory. Their hashes were rechecked before writing this
+recipe; this documentation follow-up does not rebuild the binary. The final
+build used CMake **4.1.6**, GCC/G++ **15.3.0**, Ninja **1.13.2**, and system
+CaDiCaL **3.0.0**, with `WITH_JBMC=OFF`, `WITH_MEMORY_ANALYZER=OFF`,
+`sat_impl=system-cadical`, and `CMAKE_BUILD_TYPE=Release`. The generated changed-file
+compile command uses CBMC's project-selected `-O2 -std=c++17`; the generic cache's
+Release `-O3` default is not the effective optimization for that command.
+
+The build-only Nix output is
+`/nix/store/j839i8n62dq09dq12lq04qxn3zym6fkj-verification-cbmc-cadical-build-tools`,
+derivation
+`/nix/store/6cm3ipijh3q6ryjb86g6yd3difjrzry2-verification-cbmc-cadical-build-tools.drv`.
+It combines Flex 2.6.4, Bison 3.8.2, Ninja 1.13.2, zlib 1.3.2 development files,
+and CaDiCaL 3.0.0 development/static-library outputs. Its packages use the existing
+Creusot flake's locked Nixpkgs revision
+`569d578509928497eddc3fdbf94a799027050be4`, NAR hash
+`sha256-+nv/MctTR0m3m5D9cFV2aZC0dQSJB5cThnML4dgVYdg=`, from the
+[locked Nixpkgs source](https://releases.nixos.org/nixos/26.05/nixos-26.05.4808.569d57850992/nixexprs.tar.xz).
+The existing Creusot `flake.lock` hash is
+`b48ed3d3d2483a9e1224c7f46bdd8e6266fd5043afa2079bdc8ed4364b763cb9`.
+CMake resolves to `/nix/store/q52v1h4w22zxywx62mzs4axv22c2nn5p-cmake-4.1.6/bin/cmake`;
+the host `cc`/`c++` resolve into
+`/nix/store/0592hadxldzhhd3ppc6nskslzd39fwlz-gcc-wrapper-15.3.0/bin/`.
+
+To reproduce the configuration in a separate integration-owned build directory,
+start from the exact upstream commit above, apply the tracked final patch and
+verify the patched C++ hash. Use Ninja and the flags above; set
+`CMAKE_PREFIX_PATH` to that build-tools output, and
+`CMAKE_EXE_LINKER_FLAGS` to `-L<build-tools>/lib -Wl,-rpath,<build-tools>/lib`.
+CMake records the CaDiCaL include directory as `<build-tools>/include` and the
+library as `<build-tools>/lib/libcadical.a`, resolving to
+`/nix/store/c0hn55ksn1zh7pjd33nqja75506wddwx-cadical-3.0.0-lib/lib/libcadical.a`.
+Build the `cbmc` target and authenticate the resulting binary before admission;
+these instructions alone do not guarantee a byte-identical rebuild. Compiler,
+linker, build dependencies and host loader/libraries remain build/execution trust
+inputs. This configuration compiles verification tooling only; it changes no SDK
+code and establishes no SDK instruction-speed or product Wasm-size result.
+
 ## Final candidate controls, before ordinary admission
 
 Factory `69f64b73c583107a421a29bfd6da1dc54fe4d8d5`, SDK
