@@ -14,15 +14,21 @@ experiments with this using Kani:
    `stub_verified`. Kani abstracts the callee by its checked contract. The caller
    establishes the class precondition and proves that the resulting span divides
    a half-page and fits in that interval.
-3. The [runner](../tools/kani.py) requires both harnesses, their successful
-   property checks and the caller's reachable cover. It does not accept a
-   successful stubbed caller while omitting the callee's proof.
+3. At the original experiment checkpoint, the [runner](../tools/kani.py)
+   required both harnesses, their successful property checks and the caller's
+   reachable cover. A successful stubbed caller alone was insufficient.
 
-Run the example from the repository root:
+The original experiment command was:
 
 ```sh
 python3 verification/tools/kani.py run contracts
 ```
+
+The current [source-obligation gate](report-inventory.md) refuses this
+unregistered experimental suite before launching a verifier. The earlier
+passing output below remains a historical, unqualified observation. Restoring
+the experiment requires a reviewed source inventory as well as resolving its
+instrumentation qualification gap.
 
 **Qualification open:** the 4 November foundation review reran this example
 and observed backend warnings in Kani's internal `enter_contract_clause` and

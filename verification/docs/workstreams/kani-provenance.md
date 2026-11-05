@@ -45,8 +45,9 @@ boundary: tools must remain owner-controlled/read-only between these checks.
 All callers must hash `kani_install.INPUTS` with their other source inputs,
 capture before launching and verify again before accepting/consuming results.
 Cross-verifier producers retain the identity through consumer qualification.
-Adding the helper alone does not change existing runner acceptance; the root
-integration owns the common runner, specialized runners and equality bridge.
+Root integration commit `3b035cff` wires this protocol into the common runner,
+specialized runners and equality bridge. Every comparison producer records the
+identity, and the consumer rechecks that identity and its actual installed bytes.
 
 The child environment must select pinned `RUSTC`, `CARGO`, native-bin `PATH` and
 `RUSTUP_TOOLCHAIN`, and clear `LD_LIBRARY_PATH`, `LD_PRELOAD` and `LD_AUDIT`
@@ -76,6 +77,12 @@ actual-source `ceil32` producer and its designated negative control. This took
 overhead, not an SDK instruction measurement. All **152** verification-tool unit
 tests pass at this component checkpoint, including the 17 replacement fixtures.
 Documentation and research-index checks pass. No installed tool was modified.
+
+The final fresh [integration](../parallel.md#fourth-batch-integration) uses the
+same admission before and after 43 positive native harnesses, their 11 negative
+controls, all comparison bridge producers and their page-pool consumers. The
+combined runner suite has 169 passing tests. These are verification costs and
+checks, not runtime measurements.
 
 Generated probe output stays ignored under `verification/tmp/`. Normal SDK
 builds contain none of this helper, its pins or its tests. There is no production

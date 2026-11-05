@@ -127,6 +127,13 @@ remaining live span and corresponding actual counter premise. Canonical maximal
 free blocks and search/exhaustion completeness are additional invariants still
 needed for an end-to-end allocator contract.
 
+Final integration uses the common [source-obligation inventory](../report-inventory.md)
+for all assertions and all 15 covers, replacing the first checkpoint's separate
+cover map. Kani's installed tool/model content is authenticated before and after
+the source producer. The four harnesses and exact negative passed fresh in the
+combined checkout, followed by all 17 separate model obligations and their
+reserved-alias negative. No model/source embedding premise was removed.
+
 ## Tool observation
 
 The first unqualified model probe used a prepared shared Rustup-home link and
