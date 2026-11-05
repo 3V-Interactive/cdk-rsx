@@ -14,8 +14,7 @@ import kani
 ROOT = kani.ROOT
 PROOFS = ROOT / 'verification/proofs/allocator/kani'
 EXPECTED = {
-    'allocation-facade': {'transient::proofs::' + name for name in (
-        'failed_growth_heap')},
+    'allocation-facade': {'transient::proofs::failed_growth_heap'},
     'allocation-facade-failure-negative': {'transient::proofs::negative_failed_resize_releases_old'},
     'allocation-facade-fast-negative': {'transient::proofs::negative_fast_resize_loses_pointer'},
 }
