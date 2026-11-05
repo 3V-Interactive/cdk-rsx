@@ -295,6 +295,47 @@ class RunConsumptionTests(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, 'backend argument warning'):
                 kani.validate_run(output, 'ceil32-negative', 1)
 
+    def test_complete_positive_and_negative_reports_cannot_hide_fatal_diagnostics(self):
+        fatal = (
+            'error[E999]: unrelated compiler error\n',
+            'error: unrelated backend error\n',
+            'ERROR: independent backend failure\n',
+            'fatal error: broken backend\n',
+            'LLVM ERROR: broken module\n',
+            'cbmc: error: independent parser failure\n',
+            "thread 'rustc' panicked at backend.rs:1\n",
+            'thread panicked at backend.rs:1\n',
+            'panicked at backend.rs:1\n',
+            'internal compiler error: broken query\n',
+            'Segmentation fault (core dumped)\n',
+            'terminate called after throwing an instance of backend_error\n',
+            'Killed\n',
+            '[ERROR backend] independent fatal failure\n',
+            '\x1b[31merror[E999]: colored compiler error\x1b[0m\n',
+            json.dumps({'$message_type': 'diagnostic', 'level': 'error', 'message': 'JSON compiler error'}) + '\n',
+            *[json.dumps({'reason': 'compiler-message', 'message': {'level': level,
+                         'message': 'Cargo compiler error'}}) + '\n' for level in ('error', 'fatal', 'ice')],
+        )
+        for suite in ('ceil32', 'ceil32-negative'):
+            for message in fatal:
+                with self.subTest(suite=suite, fatal=message), tempfile.TemporaryDirectory() as directory:
+                    output = self.stage(directory, suite, message)
+                    with self.assertRaisesRegex(RuntimeError, 'Fatal'):
+                        kani.validate_run(output, suite, int(suite.endswith('-negative')))
+
+    def test_normal_warnings_and_symbolic_panic_descriptions_are_not_fatal(self):
+        text = ('warning: unused import; error handling and panic text are ordinary here\n'
+                'Check 1: std::panicking::assert_failed.assertion.1\n'
+                ' - Description: "thread panicked at model.rs:1; error: modeled failure"\n')
+        text += json.dumps({'reason': 'compiler-message', 'message': {'level': 'warning',
+                   'message': 'panic/error words', 'children': [{'level': 'error'}]}}) + '\n'
+        text += json.dumps({'reason': 'symbolic-property', 'message': {'level': 'error'}}) + '\n'
+        for suite in ('ceil32', 'ceil32-negative'):
+            with self.subTest(suite=suite), tempfile.TemporaryDirectory() as directory:
+                presentation = 'VERIFICATION:- FAILED\nManual Harness Summary:\n' if suite.endswith('-negative') else 'VERIFICATION:- SUCCESSFUL\n'
+                output = self.stage(directory, suite, text + presentation)
+                kani.validate_run(output, suite, int(suite.endswith('-negative')))
+
     def test_missing_or_symlinked_report_and_log_rejected(self):
         for name in ('result.json', 'run.log'):
             for symlink in (False, True):
@@ -362,7 +403,10 @@ class RunStagingIntegrityTests(unittest.TestCase):
             staged_names = {'main.rs', 'page_pool.rs' if suite == 'ceil32' else 'transient.rs'}
             self.assertEqual(set(record['staged_sha256']), staged_names)
             self.assertEqual(record['staged_sha256'], {name: kani.sha(output / name) for name in staged_names})
-            self.assertEqual(json.loads((output / 'inputs.json').read_text())['staged'], record['staged_sha256'])
+            metadata = json.loads((output / 'inputs.json').read_text())
+            self.assertEqual(metadata['staged'], record['staged_sha256'])
+            self.assertEqual(set(metadata), {'factory', 'sdk', 'sdkStatus', 'sources', 'toolIdentity',
+                                             'staged', 'exactProductionPrefixBytes'})
 
     def test_common_page_and_allocator_producers_seal_complete_compilation_inputs(self):
         for suite in ('ceil32', 'buddy-ceil64'):

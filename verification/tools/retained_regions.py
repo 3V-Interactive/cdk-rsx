@@ -12,6 +12,7 @@ import sys
 import uuid
 
 import kani
+import run_receipt
 import native_witness
 from provider_resource import complete_item
 
@@ -62,7 +63,7 @@ def sources():
     return [REGION, MEMORY, kani.PLATFORM / 'memory/error.rs', NATIVE,
             *[PROOFS / name for name in ('retained_regions_support.rs', 'retained_regions.rs',
                                         'retained_regions_negative.rs')],
-            Path(__file__), Path(kani.__file__), Path(kani.__file__).with_suffix('.toml'),
+            Path(__file__), Path(run_receipt.__file__), Path(kani.__file__), Path(kani.__file__).with_suffix('.toml'),
             Path(__file__).with_name('provider_resource.py'), Path(native_witness.creusot.__file__),
             *native_witness.INPUTS,
             *kani.kani_obligations.INPUTS, *kani.kani_install.INPUTS]
@@ -82,8 +83,7 @@ def checkout():
 def unchanged(identity, before, output, staged):
     kani.require(checkout() == identity, 'Retained-region checkout changed')
     kani.require(snapshot() == before, 'Retained-region input changed')
-    kani.require(staged == {name: kani.sha(output / name) for name in staged},
-                 'Retained-region staging changed')
+    run_receipt.verify_staged(output, staged)
 
 
 def run(suite, timeout):
@@ -97,12 +97,12 @@ def run(suite, timeout):
     output = kani.TEMP / 'runs' / (stamp + '-' + key + '-' + uuid.uuid4().hex[:8])
     output.mkdir(parents=True)
     staged = stage(output, suite)
-    (output / 'inputs.json').write_text(json.dumps({
+    receipt = run_receipt.write(ROOT, output, {
         **identity, 'sources': before, 'staged': staged, 'toolIdentity': tools,
         'scope': 'native64; whole actual region.rs with proof child; full u64 address arithmetic; '
                  'full native start/end values over initialized owned 32-byte dense/sparse objects; '
                  'not generic physical provider admission, Rust alias-model proof or Wasm execution',
-    }, indent=2) + '\n')
+    })
     env = kani.environment()
     env['CARGO_HOME'] = str(kani.TEMP / 'retained-regions-cargo-home')
     env['RUSTFLAGS'] = '--edition=2024 -A dead_code --check-cfg=cfg(test)'
@@ -115,6 +115,7 @@ def run(suite, timeout):
     with (output / 'run.log').open('w') as log:
         process = subprocess.run([str(arg) for arg in command], cwd=ROOT, env=env,
                                  stdout=log, stderr=subprocess.STDOUT)
+    receipt.verify()
     unchanged(identity, before, output, staged)
     kani.kani_install.verify(tools, kani.TEMP)
     summary = kani.validate_run(output, key, process.returncode)

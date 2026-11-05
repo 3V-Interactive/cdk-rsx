@@ -11,6 +11,7 @@ import sys
 import uuid
 
 import creusot
+import run_receipt
 import creusot_report
 import provider_resource
 
@@ -73,7 +74,8 @@ def stage(output, control):
     return {str(p.relative_to(output)): creusot.sha(p) for p in output.rglob('*') if p.is_file()}
 
 
-def validate_reports(proof_root, inventory, control):
+def validate_reports(proof_root, inventory, control, exit_code, log):
+    provider_resource.validate_diagnostics(log, exit_code, 'vc_sufficient_capacity_witness' if control == 'semantic' else None)
     if control is None:
         return creusot_report.validate_directory(proof_root, inventory, expected=EXPECTED)
     creusot.require(control == 'semantic', 'Unexpected native growth report control')
@@ -105,7 +107,7 @@ def run(control):
                              + '-' + (control or 'positive') + '-' + uuid.uuid4().hex[:8])
     output.mkdir()
     inputs = [PROOF, provider_resource.MEMORY, provider_resource.POOL,
-              Path(__file__), Path(provider_resource.__file__), Path(creusot.__file__),
+              Path(__file__), Path(run_receipt.__file__), Path(provider_resource.__file__), Path(creusot.__file__),
               Path(creusot.__file__).with_suffix('.toml'), Path(creusot.__file__).with_suffix('.nix'),
               Path(creusot_report.__file__),
               *creusot.FRONTEND_PATCHES,
@@ -113,18 +115,18 @@ def run(control):
     before = {str(p.relative_to(ROOT)): creusot.sha(p) for p in inputs}
     staged = stage(output, control)
     creusot.require(not creusot.git(ROOT / 'cdk-rsx', 'status', '--porcelain'), 'SDK is dirty')
-    (output / 'inputs.json').write_text(json.dumps({
+    receipt = run_receipt.write(ROOT, output, {
         'factory': creusot.git(ROOT, 'rev-parse', 'HEAD'),
         'sdk': creusot.git(ROOT / 'cdk-rsx', 'rev-parse', 'HEAD'),
         'sources': before, 'staged': staged, 'binaries': binaries, 'control': control,
         'scope': 'actual VecBacking growth body; nonallocating paths only; arbitrary native Vec contents',
-    }, indent=2) + '\n')
+    })
     env = creusot.environment(output)
     command = [creusot.TOOL / 'bin/cargo-creusot', 'creusot', '--erasure-check=error',
                '--only=coma', '-j', '4', 'native/growth', '--', '--locked', '--offline']
     with (output / 'run.log').open('w') as log:
         result = subprocess.run([str(x) for x in command], cwd=output, env=env, stdout=log, stderr=subprocess.STDOUT)
-    provider_resource.verify_inputs(output, inputs, before, staged, binaries)
+    provider_resource.verify_inputs(inputs, before, binaries, receipt)
     if control == 'erasure':
         log = (output / 'run.log').read_text()
         expected = "error: failed #[erasure] check for native::growth::<impl native::VecBacking<'_>>::grow_to_proof"
@@ -146,9 +148,9 @@ def run(control):
                    'native/growth', '--', '--locked', '--offline']
         with (output / 'run.log').open('a') as log:
             result = subprocess.run([str(x) for x in command], cwd=output, env=env, stdout=log, stderr=subprocess.STDOUT)
-        provider_resource.verify_inputs(output, inputs, before, staged, binaries)
+        provider_resource.verify_inputs(inputs, before, binaries, receipt)
         creusot.require(result.returncode == (1 if control else 0), 'Unexpected native growth outcome')
-        summary = validate_reports(proof_root, inventory, control)
+        summary = validate_reports(proof_root, inventory, control, result.returncode, (output / 'run.log').read_text())
     print(json.dumps({'suite': control or 'positive', 'summary': summary, 'output': str(output)}, indent=2), flush=True)
     return output
 

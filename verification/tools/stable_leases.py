@@ -10,6 +10,7 @@ import sys
 import uuid
 
 import kani
+import run_receipt
 from platform_providers import item
 
 ROOT = kani.ROOT
@@ -70,7 +71,7 @@ def run(suite, timeout):
     identity = kani.kani_install.capture(kani.TEMP)
     sources = [kani.PLATFORM / name for name in ('stable_capacity.rs', 'wasm.rs', 'profile.rs', 'memory/error.rs')]
     sources += [PROOFS / name for name in ('stable_lease_support.rs', 'stable_leases.rs', 'stable_leases_negative.rs')]
-    sources += [Path(__file__), Path(kani.__file__), Path(kani.__file__).with_suffix('.toml'),
+    sources += [Path(__file__), Path(run_receipt.__file__), Path(kani.__file__), Path(kani.__file__).with_suffix('.toml'),
                 Path(__file__).with_name('platform_providers.py'),
                 *kani.kani_obligations.INPUTS, *kani.kani_install.INPUTS]
     before = {str(path.relative_to(ROOT)): kani.sha(path) for path in sources}
@@ -78,13 +79,13 @@ def run(suite, timeout):
     output = kani.TEMP / 'runs' / (stamp + '-' + key + '-' + uuid.uuid4().hex[:8])
     output.mkdir(parents=True)
     staged = stage(output, suite)
-    (output / 'inputs.json').write_text(json.dumps({
+    receipt = run_receipt.write(ROOT, output, {
         'factory': factory, 'sdk': sdk, 'sources': before, 'staged': staged, 'toolIdentity': identity,
         'scope': 'native64; full scalar domains subject to explicit range premises; finite adapter traces; '
                  'exact actual capacity/acquire/Memory implementation; scalar System API model; '
                  'two simultaneous handles deliberately violate the unsafe acquire contract; '
                  'not constructed exclusive byte authority, arbitrary histories, Wasm ABI or VM proof',
-    }, indent=2) + '\n')
+    })
     env = kani.environment()
     env['CARGO_HOME'] = str(kani.TEMP / 'stable-leases-cargo-home')
     env['RUSTFLAGS'] = '--edition=2024 -A dead_code --check-cfg=cfg(test)'
@@ -97,6 +98,7 @@ def run(suite, timeout):
     with (output / 'run.log').open('w') as log:
         process = subprocess.run([str(arg) for arg in command], cwd=ROOT, env=env,
                                  stdout=log, stderr=subprocess.STDOUT)
+    receipt.verify()
     kani.require(before == {str(path.relative_to(ROOT)): kani.sha(path) for path in sources},
                  'Stable lease source changed during proof')
     kani.require(staged == {name: kani.sha(output / name) for name in staged},

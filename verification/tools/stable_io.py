@@ -10,6 +10,7 @@ import sys
 import uuid
 
 import kani
+import run_receipt
 from platform_providers import item
 
 ROOT = kani.ROOT
@@ -88,7 +89,7 @@ def run(suite, timeout):
     identity = kani.kani_install.capture(kani.TEMP)
     sources = [kani.PLATFORM / name for name in ('stable_capacity.rs', 'wasm.rs', 'profile.rs', 'memory/error.rs')]
     sources += [PROOFS / name for name in ('stable_io_support.rs', 'stable_io.rs', 'stable_io_negative.rs')]
-    sources += [Path(__file__), Path(kani.__file__), Path(kani.__file__).with_suffix('.toml'),
+    sources += [Path(__file__), Path(run_receipt.__file__), Path(kani.__file__), Path(kani.__file__).with_suffix('.toml'),
                 Path(__file__).with_name('platform_providers.py'),
                 *kani.kani_obligations.INPUTS, *kani.kani_install.INPUTS]
     before = {str(path.relative_to(ROOT)): kani.sha(path) for path in sources}
@@ -96,7 +97,7 @@ def run(suite, timeout):
     output = kani.TEMP / 'runs' / (stamp + '-' + key + '-' + uuid.uuid4().hex[:8])
     output.mkdir(parents=True)
     staged = stage(output, suite)
-    (output / 'inputs.json').write_text(json.dumps({
+    receipt = run_receipt.write(ROOT, output, {
         'factory': factory, 'sdk': sdk, 'sources': before, 'staged': staged, 'toolIdentity': identity,
         'rustflags': rustflags(suite), 'objectLimitBytes': 2**32 - 1, 'readerLimitBytes': 255,
         'scope': 'native64; authenticated Kani symbolic-length native u8 slices bounded to u32::MAX bytes per object; reader/roundtrip-research copy count bounded to255; '
@@ -104,7 +105,7 @@ def run(suite, timeout):
                  'exact actual checked/acquire/Memory implementation under explicit scalar/copy System API models; '
                  'allocation success and Kani native memory semantics remain premises; '
                  'not physical stable authority construction, actual IC VM, Wasm ABI or growth proof',
-    }, indent=2) + '\n')
+    })
     env = kani.environment()
     env['CARGO_HOME'] = str(kani.TEMP / 'stable-io-cargo-home')
     env['RUSTFLAGS'] = rustflags(suite)
@@ -117,6 +118,7 @@ def run(suite, timeout):
     with (output / 'run.log').open('w') as log:
         process = subprocess.run([str(arg) for arg in command], cwd=ROOT, env=env,
                                  stdout=log, stderr=subprocess.STDOUT)
+    receipt.verify()
     kani.require(before == {str(path.relative_to(ROOT)): kani.sha(path) for path in sources},
                  'Stable symbolic I/O source changed during proof')
     kani.require(staged == {name: kani.sha(output / name) for name in staged},
