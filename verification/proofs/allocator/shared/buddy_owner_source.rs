@@ -19,7 +19,8 @@ const _: () = {
 };
 
 fn page_parts(image: &mut PageImage) -> (*mut PageHeader, *mut MaybeUninit<u8>) {
-    let header = &mut image.header as *mut PageHeader;
-    let payload = &mut image.payload[..] as *mut [MaybeUninit<u8>];
-    (header, payload as *mut MaybeUninit<u8>)
+    let parent = image as *mut PageImage;
+    let header = parent.cast::<PageHeader>();
+    let payload = unsafe { core::ptr::addr_of_mut!((*parent).payload).cast::<MaybeUninit<u8>>() };
+    (header, payload)
 }
