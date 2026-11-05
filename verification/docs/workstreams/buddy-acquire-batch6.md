@@ -101,6 +101,14 @@ at 1,476 local links/224 Markdown files; research indexes and the committed diff
 against `ee1a0883` are clean. No production bug or SDK change was found in this
 workstream. Solver wall time is not a runtime instruction measurement.
 
+The subsequent [release composition](buddy-release-batch6.md) strengthens the
+shared coalescing producers and centralizes exact logical-rejection diagnostics.
+At its frozen source `541b9d21`, this acquisition runner freshly passes the
+expanded **25-report/137-goal/375-leaf** positive and all three controls. The five
+acquisition reports retain their original source bodies; the larger population
+also qualifies the shared universal release and actual-counter clients. The
+earlier `ca370268` result above retains its original nineteen-report identity.
+
 No new trusted function, allocator algorithm or changed solver budget is added.
 The existing numeric, bitmap and per-cell insertion bridges retain their explicit
 cross-verifier assumptions and independent source/report/log/tool checks.
