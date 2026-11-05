@@ -29,6 +29,10 @@ source-derived; general wasm32 saved-format refinement remains open. The
 Verus proof identities. New source-preserving proof work uses separately
 qualified [indexed](workstreams/index-frontend.md) and
 [permission-place](workstreams/perm-place-frontend.md) erasure fragments.
+The [actual coalescing loop](workstreams/allocator-refinement.md) now has checked
+control flow and real owning clients. [Global bins](workstreams/global-bins.md)
+cover both native heap policies and a separate sequence/history theorem, still
+conditional on initial representation and native/model correspondence.
 
 ## Dependency order
 
@@ -37,7 +41,7 @@ qualified [indexed](workstreams/index-frontend.md) and
 | 0. Execution semantics | Rust/compiler memory semantics, target widths, IC memory/grow/rollback behavior | Explicit trust; native/wasm32/wasm64 config compilation and a specific actual wasm32 header witness do not prove general target refinement | Every later brick |
 | 1. Physical bytes and capabilities | Live disjoint ranges, correct observations, byte/word correspondence, zeroing and byte preservation, resource construction/transport | Selected raw bodies checked on native 24-byte objects; actual native page observation and proof-side root/control/payload byte loans checked; typed-word/Wasm admission, growth and payload semantics open | Main/stable providers and typed access |
 | 2. Address geometry and page authority | Checked arithmetic, exact runs, nonoverlap, Control protection, validation, reclamation and counts | 25 source-linked Pool methods checked conditionally; search completeness and some whole-function termination open | PageSource adapters and allocation engine |
-| 3. Buddy spans and bins | Valid free forest, reserved/live/free partition, exact split/coalesce and local/global membership | Split and coalescing-step source effects checked; separate partition/history model proved under footprint equations; full source/resource embedding and owned-span transitions open | Slab span ownership and direct allocations |
+| 3. Buddy spans and bins | Valid free forest, reserved/live/free partition, exact split/coalesce and local/global membership | Actual coalescing-loop fragment and owning clients checked; both heap policies' bin effects and separate global/partition history models checked; complete acquire/release/resource embedding remains open | Slab span ownership and direct allocations |
 | 4. Slab slots | Disjoint live/free/bump slots, valid free chains, live counts, list membership and exact release | Geometry and local lists checked for both policies; ordinary Heap class-zero bump/one-free reuse checked; other slots, release and liveness open | Allocator/GlobalAlloc, owning values |
 | 5. Allocation facade | Layout/alignment, zeroed allocation, failure preservation, resize prefix, ownership token consumption | Geometry/pointer feasibility and native tests; full composition open | Runtime heap and Nyxus |
 | 6. Stable storage | Exclusive lease, rounded growth, byte-range bounds, allocation ownership, codecs and flush discipline | Full-domain capacity/I/O bounds and scalar operands checked; actual adapter byte effects checked over explicit finite windows; exclusive resource, general byte refinement, arenas/codecs/flush open | Hylix and Minima |

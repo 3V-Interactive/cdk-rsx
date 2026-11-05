@@ -31,6 +31,10 @@ reviews' concrete qualification gaps.
 The fifth batch adds [source configuration and target-width checks](docs/workstreams/targets-config.md),
 [stable read/write checks](docs/workstreams/stable-bytes.md), and
 [diagnostic/report admission repairs](docs/workstreams/gate-hygiene.md).
+The [allocator refinement](docs/workstreams/allocator-refinement.md) checks the
+actual coalescing loop with owning clients; [global bin checks](docs/workstreams/global-bins.md)
+cover both heap policies and a separate conditional history model. Complete
+allocation/release and physical span ownership remain open.
 The qualified [indexing](docs/workstreams/index-frontend.md) and
 [restricted permission-place](docs/workstreams/perm-place-frontend.md) frontend
 extensions keep source erasure strict, with effect-order and pointer-capture
