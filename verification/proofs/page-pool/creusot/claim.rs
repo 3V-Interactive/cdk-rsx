@@ -607,6 +607,10 @@ impl<B: Backing + provider::ResourceBacking> Pool<B> {
                 let pages = resulting_pages.into_ghost().into_inner();
                 marked_valid(before_mark, marked, config, pages, owner as u64, run);
             };
+            proof_assert!(clean_pages(**state) == *finished_clean);
+            proof_assert!(forall<q: usize> q < page_count(**state) ==> clean_pages(**state)[q@] ==
+                if run.start <= q && q@ < run.start@ + run.count@ { equality::same_variant(owner, Owner::Store) }
+                else if q < *original_pages { original_clean[q@] } else { true });
             proof_assert!(forall<q: usize> q < MAX_PAGES ==>
                 table_bit(physical_words(**state), HEAD_OFFSET, q) ==
                     if q == run.start { true } else { table_bit(*original, HEAD_OFFSET, q) });
