@@ -53,3 +53,19 @@ and conditional scope of the engine/planner pilots. Its final clarity edits
 preserve permitted early Hylix dirty-eviction writes while specifying final
 publication ordering, and separate stable-domain authority from linear-memory
 Wasm authority. No remaining synthesis blocker was reported by either reviewer.
+
+## Integration and cleanup
+
+The four report commits (`2690e7c4`, `c5503d47`, `e8972e05`, `7e7e1da8`)
+were reviewed and merged. The integrated synthesis clarifies the allocator
+report's zeroing consumer without changing its inspected implementation.
+Documentation checks pass 1,551 local links in 240 current Markdown files;
+a separate pass checks 53 local inline links in all eight new planning/research
+files, including this research subtree. Research catalogs and whitespace checks
+pass. These are documentation checks, not proof qualification.
+
+All four research worktrees/branches and their ignored scratch were removed
+after preserving the authored reports, checking exact roots, clean factory/SDK,
+merged ancestry, free locks and process references (command lines, cwd,
+executables, maps and open files). No research job, compiler/prover run or
+research worktree remains. Product/proof/tool source and SDK remain unchanged.
