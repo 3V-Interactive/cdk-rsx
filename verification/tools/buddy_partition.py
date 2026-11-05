@@ -12,6 +12,7 @@ import uuid
 
 import buddy_induction
 import kani
+import run_receipt
 import verus
 
 ROOT = kani.ROOT
@@ -84,6 +85,7 @@ def validate_negative(stderr, source):
 
 
 def run(timeout):
+    checkout = run_receipt.checkout(ROOT)
     # The wrapper may otherwise provision a missing Rust pin implicitly. Require
     # a private home with existing read-only distribution links before invoking it.
     home = kani.TEMP / 'rustup'
@@ -94,7 +96,7 @@ def run(timeout):
     verus.validate_install()
     source = PROOF.read_text()
     audit_source(source)
-    paths = [PROOF, Path(__file__), Path(buddy_induction.__file__),
+    paths = [PROOF, Path(__file__), Path(run_receipt.__file__), Path(buddy_induction.__file__),
              Path(kani.__file__), Path(kani.__file__).with_suffix('.toml'),
              Path(verus.__file__), Path(verus.__file__).with_suffix('.toml'),
              kani.PLATFORM / 'transient.rs', kani.PLATFORM / 'allocation.rs',
@@ -104,9 +106,6 @@ def run(timeout):
              buddy_induction.PROOFS.parent / 'shared/coverage.rs',
              Path(__file__).with_name('buddy_fragments.py'), *kani.kani_obligations.INPUTS, *kani.kani_install.INPUTS]
     before = {str(p.relative_to(ROOT)): kani.sha(p) for p in paths}
-    factory = kani.git(ROOT, 'rev-parse', 'HEAD')
-    sdk = kani.git(ROOT / 'cdk-rsx', 'rev-parse', 'HEAD')
-    sdk_status = kani.git(ROOT / 'cdk-rsx', 'status', '--porcelain')
     # These remain separate results. No axiom imports the source producer's
     # theorem into the mathematical model or vice versa.
     producer = [buddy_induction.run('buddy-iteration', 90),
@@ -123,36 +122,37 @@ def run(timeout):
                  'Source-step metadata/staged/report files changed before model proof')
     kani.require(before == {str(p.relative_to(ROOT)): kani.sha(p) for p in paths},
                  'Partition/source producer inputs changed')
-    metadata = {'factory': factory, 'sdk': sdk, 'sdkStatus': sdk_status,
+    staged_inputs = {}
+    for negative in (False, True):
+        directory = output / ('negative' if negative else 'positive')
+        directory.mkdir()
+        staged = directory / 'buddy_partition.rs'
+        staged.write_text(source[:-3] + NEGATIVE + '\n}\n' if negative else source)
+        staged_inputs[str(staged.relative_to(output))] = kani.sha(staged)
+    metadata = {**checkout, 'staged': staged_inputs,
                 'sources': before, 'requiredProofs': list(PROOFS),
                 'sourceStepRuns': [record['output'] for record in producer],
                 'sourceStepHashes': producer_hashes,
                 'scope': 'conditional mathematical partition/history model; NOT actual whole-method or resource refinement'}
-    (output / 'inputs.json').write_text(json.dumps(metadata, indent=2) + '\n')
+    receipt = run_receipt.write(ROOT, output, metadata)
     env = verus.environment()
     env['RUSTUP_HOME'] = str(home)
     print('Partition model: ' + str(output), flush=True)
     for negative in (False, True):
         directory = output / ('negative' if negative else 'positive')
-        directory.mkdir()
         staged = directory / 'buddy_partition.rs'
-        text = source[:-3] + NEGATIVE + '\n}\n' if negative else source
-        staged.write_text(text)
-        digest = kani.sha(staged)
         argv = [verus.TOOL / 'verus', staged, '--crate-type', 'lib', '--crate-name', 'buddy_partition',
                 '--output-json', '--no-cheating', '--num-threads', '4',
                 '--log-dir', directory / 'solver-logs']
         with (directory / 'result.json').open('w') as out, (directory / 'stderr.log').open('w') as err:
             process = subprocess.run([str(x) for x in argv], cwd=ROOT, env=env,
                                      stdout=out, stderr=err, timeout=timeout)
-        kani.require(kani.sha(staged) == digest, 'Partition staged source changed')
+        receipt.verify()
+        verus.validate_install()
         kani.require(before == {str(p.relative_to(ROOT)): kani.sha(p) for p in paths}, 'Partition inputs changed')
         kani.require(all(Path(path).is_file() and not Path(path).is_symlink()
                          and kani.sha(Path(path)) == digest for path, digest in producer_hashes.items()),
                      'Completed source-step metadata/staged/report changed during model proof')
-        kani.require(sdk == kani.git(ROOT / 'cdk-rsx', 'rev-parse', 'HEAD')
-                     and sdk_status == kani.git(ROOT / 'cdk-rsx', 'status', '--porcelain'),
-                     'SDK identity changed during combined qualification')
         stderr = (directory / 'stderr.log').read_text()
         kani.require('required rust toolchain' not in stderr, 'Verus runtime was not admitted')
         result = validate_report(verus.parse_report((directory / 'result.json').read_text()),

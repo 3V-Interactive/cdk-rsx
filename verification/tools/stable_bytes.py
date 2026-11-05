@@ -10,6 +10,7 @@ import sys
 import uuid
 
 import kani
+import run_receipt
 from platform_providers import item
 
 ROOT = kani.ROOT
@@ -53,13 +54,14 @@ def stage(output, suite):
 
 
 def run(suite, timeout):
+    checkout = run_receipt.checkout(ROOT)
     register()
     key = 'stable-bytes-' + suite
     kani.kani_obligations.required(key, SUITES[suite][1])
     identity = kani.kani_install.capture(kani.TEMP)
     sources = [kani.PLATFORM / name for name in ('stable_capacity.rs', 'wasm.rs', 'profile.rs', 'memory/error.rs')]
     sources += [PROOFS / name for name in ('byte_support.rs', SUITES[suite][0])]
-    sources += [Path(__file__), Path(kani.__file__), Path(kani.__file__).with_suffix('.toml'),
+    sources += [Path(__file__), Path(run_receipt.__file__), Path(kani.__file__), Path(kani.__file__).with_suffix('.toml'),
                 Path(__file__).with_name('platform_providers.py'),
                 *kani.kani_obligations.INPUTS, *kani.kani_install.INPUTS]
     before = {str(path.relative_to(ROOT)): kani.sha(path) for path in sources}
@@ -67,15 +69,13 @@ def run(suite, timeout):
     output = kani.TEMP / 'runs' / (stamp + '-' + key + '-' + uuid.uuid4().hex[:8])
     output.mkdir(parents=True)
     staged = stage(output, suite)
-    (output / 'inputs.json').write_text(json.dumps({
-        'factory': kani.git(ROOT, 'rev-parse', 'HEAD'),
-        'sdk': kani.git(ROOT / 'cdk-rsx', 'rev-parse', 'HEAD'),
-        'sdkStatus': kani.git(ROOT / 'cdk-rsx', 'status', '--porcelain'),
+    receipt = run_receipt.write(ROOT, output, {
+        **checkout,
         'sources': before, 'staged': staged, 'toolIdentity': identity,
         'scope': 'native64 full-domain bounds/scalar casts; exact actual adapter bodies; '
                  'independent symbolic 16-byte stable image/0..8-byte requests under explicit VM semantics; '
                  'not physical authority construction, unbounded byte I/O, Wasm ABI or VM proof',
-    }, indent=2) + '\n')
+    })
     env = kani.environment()
     env['CARGO_HOME'] = str(kani.TEMP / 'stable-bytes-cargo-home')
     env['RUSTFLAGS'] = '--edition=2024 -A dead_code --check-cfg=cfg(test)'
@@ -86,10 +86,9 @@ def run(suite, timeout):
     with (output / 'run.log').open('w') as log:
         process = subprocess.run([str(arg) for arg in command], cwd=ROOT, env=env,
                                  stdout=log, stderr=subprocess.STDOUT)
+    receipt.verify()
     kani.require(before == {str(path.relative_to(ROOT)): kani.sha(path) for path in sources},
                  'Stable byte source changed during proof')
-    kani.require(staged == {name: kani.sha(output / name) for name in staged},
-                 'Stable byte staging changed during proof')
     kani.kani_install.verify(identity, kani.TEMP)
     kani.require(result.is_file(), 'No stable byte report; inspect ' + str(output / 'run.log'))
     summary = kani.validate_run(output, key, process.returncode)

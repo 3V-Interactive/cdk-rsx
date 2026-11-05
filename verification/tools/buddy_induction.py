@@ -10,6 +10,7 @@ import subprocess
 import uuid
 
 import kani
+import run_receipt
 from buddy_fragments import unique_between
 
 ROOT = kani.ROOT
@@ -46,13 +47,15 @@ def stage(source):
 
 
 def run(suite, timeout):
+    checkout = run_receipt.checkout(ROOT)
+    kani.kani_obligations.required(suite, EXPECTED[suite])
     tool_identity = kani.kani_install.capture(kani.TEMP)
     suffix = datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%SZ')
     output = kani.TEMP / 'runs' / (suffix + '-' + suite + '-' + uuid.uuid4().hex[:8])
     output.mkdir(parents=True)
     proof = PROOFS / ('buddy_iteration_negative.rs' if suite.endswith('negative') else 'buddy_iteration.rs')
     sources = [kani.PLATFORM / 'transient.rs', kani.PLATFORM / 'allocation.rs',
-               proof, PROOFS / 'buddy_support.rs', PROOFS.parent / 'shared/coverage.rs', Path(__file__), Path(kani.__file__),
+               proof, PROOFS / 'buddy_support.rs', PROOFS.parent / 'shared/coverage.rs', Path(__file__), Path(run_receipt.__file__), Path(kani.__file__),
                Path(kani.__file__).with_suffix('.toml'), Path(__file__).with_name('buddy_fragments.py'),
                *kani.kani_obligations.INPUTS, *kani.kani_install.INPUTS]
     before = {str(p.relative_to(ROOT)): kani.sha(p) for p in sources}
@@ -63,13 +66,10 @@ def run(suite, timeout):
     (output / 'main.rs').write_text('extern crate core;\n#[path=' + json.dumps(str(sources[1]))
                                   + '] mod allocation;\nmod transient;\nfn main() {}\n')
     staged = {p.name: kani.sha(p) for p in output.iterdir() if p.is_file()}
-    inputs = {'factory': kani.git(ROOT, 'rev-parse', 'HEAD'),
-              'sdk': kani.git(ROOT / 'cdk-rsx', 'rev-parse', 'HEAD'),
-              'sdkStatus': kani.git(ROOT / 'cdk-rsx', 'status', '--porcelain'),
+    inputs = {**checkout,
               'sources': before, 'toolIdentity': tool_identity, 'staged': staged, 'fragment': fragment,
               'scope': 'native64, actual iteration in one-iteration loop receiver context; no whole-method claim'}
-    kani.require(not inputs['sdkStatus'], 'SDK must be clean')
-    (output / 'inputs.json').write_text(json.dumps(inputs, indent=2) + '\n')
+    receipt = run_receipt.write(ROOT, output, inputs)
     metadata_sha = kani.sha(output / 'inputs.json')
     env = kani.environment()
     env['RUSTFLAGS'] = '--edition=2024 -A dead_code --check-cfg=cfg(test)'
@@ -80,15 +80,9 @@ def run(suite, timeout):
     with (output / 'run.log').open('w') as log:
         process = subprocess.run([str(x) for x in argv], cwd=ROOT, env=env,
                                  stdout=log, stderr=subprocess.STDOUT)
+    receipt.verify()
     kani.require(before == {str(p.relative_to(ROOT)): kani.sha(p) for p in sources}, 'Iteration inputs changed')
-    kani.require(all((output / name).is_file() and not (output / name).is_symlink()
-                     for name in ('inputs.json', *staged)), 'Missing or symlinked iteration metadata/staged file')
-    kani.require(kani.sha(output / 'inputs.json') == metadata_sha, 'Iteration metadata changed')
-    kani.require(staged == {name: kani.sha(output / name) for name in staged}, 'Iteration staging changed')
     kani.require((output / 'transient.rs').read_bytes() == original + tail, 'Production prefix/iteration changed')
-    kani.require(inputs['factory'] == kani.git(ROOT, 'rev-parse', 'HEAD')
-        and inputs['sdk'] == kani.git(ROOT / 'cdk-rsx', 'rev-parse', 'HEAD')
-        and not kani.git(ROOT / 'cdk-rsx', 'status', '--porcelain'), 'Iteration checkout identity changed')
     kani.require(result.is_file(), 'No complete iteration report: inspect run.log')
     kani.EXPECTED_HARNESSES.update(EXPECTED)
     kani.NEGATIVE_CONTROLS['buddy-iteration-negative'] = 'NEGATIVE_CONTROL_COALESCE_BUDDY_REMAINS_FREE'

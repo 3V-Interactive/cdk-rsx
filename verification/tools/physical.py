@@ -10,6 +10,7 @@ import sys
 import uuid
 
 import kani
+import run_receipt
 
 ROOT = kani.ROOT
 PROOFS = ROOT / 'verification/proofs/physical'
@@ -51,6 +52,7 @@ def raw_methods(text):
 
 
 def run(suite, timeout):
+    checkout = run_receipt.checkout(ROOT)
     tool_identity = kani.kani_install.capture(kani.TEMP)
     kani.kani_obligations.required(suite, EXPECTED[suite])
     stamp = datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%SZ')
@@ -58,7 +60,7 @@ def run(suite, timeout):
     output.mkdir(parents=True)
     inputs = [PRODUCT, PROOFS / 'kani/window_fixture.rs', PROOFS / 'kani/windows.rs',
               PROOFS / 'kani/negative.rs', PROOFS / 'shared/byte_word.rs',
-              Path(__file__), Path(kani.__file__), Path(kani.__file__).with_suffix('.toml'),
+              Path(__file__), Path(run_receipt.__file__), Path(kani.__file__), Path(kani.__file__).with_suffix('.toml'),
               *kani.kani_obligations.INPUTS, *kani.kani_install.INPUTS]
     before = {str(path.relative_to(ROOT)): kani.sha(path) for path in inputs}
     # The receiver context changes deliberately: no page count, unsafe Backing
@@ -72,13 +74,11 @@ def run(suite, timeout):
             + '#[cfg(kani)] mod proofs { include!(' + json.dumps(str(proof)) + '); }\nfn main() {}\n')
     (output / 'main.rs').write_text(main)
     staged = {path.name: kani.sha(path) for path in output.iterdir() if path.is_file()}
-    identities = {'factory': kani.git(ROOT, 'rev-parse', 'HEAD'),
-                  'sdk': kani.git(ROOT / 'cdk-rsx', 'rev-parse', 'HEAD'),
-                  'sdkStatus': kani.git(ROOT / 'cdk-rsx', 'status', '--porcelain'),
+    identities = {**checkout,
                   'sources': before, 'toolIdentity': tool_identity, 'staged': staged,
                   'exactSelectedItemBytes': len(selected.encode()),
                   'scope': 'native64 little-endian; selected raw bodies, different receiver, 24-byte windows'}
-    (output / 'inputs.json').write_text(json.dumps(identities, indent=2) + '\n')
+    receipt = run_receipt.write(ROOT, output, identities)
     env = kani.environment()
     env['CARGO_HOME'] = str(kani.TEMP / 'physical-cargo-home')
     env['RUSTFLAGS'] = '--edition=2024 -A dead_code -A unexpected_cfgs'
@@ -90,10 +90,9 @@ def run(suite, timeout):
     with (output / 'run.log').open('w') as log:
         process = subprocess.run([str(x) for x in argv], cwd=ROOT, env=env,
                                  stdout=log, stderr=subprocess.STDOUT)
+    receipt.verify()
     kani.require(before == {str(path.relative_to(ROOT)): kani.sha(path) for path in inputs},
                  'Source changed during physical verification')
-    kani.require(staged == {name: kani.sha(output / name) for name in staged},
-                 'Staged proof changed during verification')
     kani.require(result.is_file(), 'No complete result: inspect ' + str(output / 'run.log'))
     kani.EXPECTED_HARNESSES.update(EXPECTED)
     kani.NEGATIVE_CONTROLS['physical-negative'] = 'NEGATIVE_CONTROL_BIG_ENDIAN_MATCHES_NATIVE_LITTLE_ENDIAN'
