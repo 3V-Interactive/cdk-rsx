@@ -7,6 +7,7 @@ import fcntl
 import hashlib
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tomllib
@@ -218,7 +219,11 @@ def native_environment(output, compiler):
     for name in ('BASH_ENV', 'ENV'): env.pop(name, None)
     env.update(CARGO_HOME=str(home), CARGO_TARGET_DIR=str(output / 'target'), TMPDIR=str(output / 'temp'),
                CARGO_NET_OFFLINE='true', RUSTUP_AUTO_INSTALL='0')
-    source = subprocess.run(['/bin/bash', '--noprofile', '--norc', '-c', 'source "$1"; env -0',
+    shell = shutil.which('bash')
+    kani.require(shell is not None, 'Existing Bash is required for the pinned SDK environment')
+    shell = Path(shell).resolve()
+    shell_sha = native_witness.executable_hash(shell)
+    source = subprocess.run([str(shell), '--noprofile', '--norc', '-c', 'source "$1"; env -0',
                              'stable-authority-env', str(factory / 'tools/env.sh')],
                             cwd=ROOT, env=env, capture_output=True, timeout=30)
     kani.require(source.returncode == 0 and not source.stderr, 'Pinned native environment failed')
@@ -229,7 +234,7 @@ def native_environment(output, compiler):
                  'Native compiler/cache/target selection changed')
     env['RUSTFLAGS'] = '-Cpanic=unwind'
     return env, {str(factory / name): kani.sha(factory / name)
-                 for name in ('tools/env.sh', 'cdk-rsx/ver1/tools/env.sh')}
+                 for name in ('tools/env.sh', 'cdk-rsx/ver1/tools/env.sh')} | {str(shell): shell_sha}
 
 
 def dependency_snapshot(metadata, project):
