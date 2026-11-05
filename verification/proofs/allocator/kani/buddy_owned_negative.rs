@@ -2,9 +2,8 @@ include!("buddy_owned_support.rs");
 
 #[cfg_attr(kani, kani::proof)] #[cfg_attr(kani, kani::unwind(10))]
 pub fn negative_owned_split_loses_bin() {
-    let mut owned = MaybeUninit::<OwnedPage>::uninit();
-    let resource = seed(&mut owned);
-    let page = (&raw mut *resource).cast::<PageHeader>();
+    let owned = seed();
+    let page = owned.base.as_ptr().cast::<PageHeader>();
     let mut heap = HintedHeap::empty();
     heap.pages[0][7] = page;
     let mut source = NoProvider { allocations: 0, releases: 0 };

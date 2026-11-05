@@ -3,20 +3,22 @@
 use super::*;
 use core::mem::MaybeUninit;
 
-#[repr(C, align(65536))]
-struct OwnedPage {
-    header: PageHeader,
-    reserved: [MaybeUninit<u8>; 512 - core::mem::size_of::<PageHeader>()],
-    payload: [MaybeUninit<u8>; 65536 - 512],
+// Affine owner of one actual std-allocated address-space object. Allocation,
+// alignment, pinning and exclusivity use the explicit native std premise.
+struct OwnedPage { base: NonNull<u8> }
+impl OwnedPage {
+    fn payload(&mut self) -> &mut [MaybeUninit<u8>] {
+        unsafe { core::slice::from_raw_parts_mut(self.base.as_ptr().add(512).cast(), PAGE - 512) }
+    }
 }
-
+impl Drop for OwnedPage {
+    fn drop(&mut self) {
+        unsafe { std::alloc::dealloc(self.base.as_ptr(), Layout::from_size_align(PAGE, PAGE).unwrap()); }
+    }
+}
 // No Copy/Clone: the mutable loan, not an integer flag, owns these bytes.
 struct Span<'a> { bytes: &'a mut [MaybeUninit<u8>] }
-
-const _: () = {
-    assert!(core::mem::size_of::<OwnedPage>() == PAGE && core::mem::align_of::<OwnedPage>() == PAGE);
-    assert!(core::mem::offset_of!(OwnedPage, payload) == 512);
-};
+const _: () = { assert!(PAGE == 65536 && core::mem::size_of::<PageHeader>() <= 512); };
 
 #[cfg(not(kani))]
 static NATIVE_CELL: std::sync::atomic::AtomicU8 = std::sync::atomic::AtomicU8::new(0);
@@ -42,18 +44,20 @@ fn byte_query(native: u8) -> u8 {
     #[cfg(not(kani))] { native }
 }
 
-fn seed(storage: &mut MaybeUninit<OwnedPage>) -> &mut OwnedPage {
-    // Initialize the typed header in place. Every other field is MaybeUninit,
-    // so forming the typed page loan does not assert initialized user bytes.
-    let page = storage.as_mut_ptr();
+fn seed() -> OwnedPage {
+    let layout = Layout::from_size_align(PAGE, PAGE).unwrap();
+    let raw = unsafe { std::alloc::alloc(layout) };
+    assert!(!raw.is_null());
+    assert!(raw.addr().is_multiple_of(PAGE));
+    let owned = OwnedPage { base: NonNull::new(raw).unwrap() };
     unsafe {
-        (&raw mut (*page).header).write(PageHeader {
+        raw.cast::<PageHeader>().write(PageHeader {
             previous: ptr::null_mut(), next: ptr::null_mut(),
             free: [0, 0, 0, 0, 0, 0, 0, 1u64 << 61], live_spans: 6,
             available: 128, nonempty_words: 128, band: 0,
         });
-        storage.assume_init_mut()
     }
+    owned
 }
 
 fn partition<const B: usize, const P: usize>(heap: &AllocatorHeap<B, P>, page: *mut PageHeader,
@@ -106,22 +110,21 @@ unsafe impl PageSource for NoProvider {
 }
 
 fn acquire<const B: usize, const P: usize, const ORDER: usize>() -> bool {
-    let mut owned = MaybeUninit::<OwnedPage>::uninit();
-    let resource = seed(&mut owned);
-    let page = (&raw mut *resource).cast::<PageHeader>();
+    let mut owned = seed();
+    let page = owned.base.as_ptr().cast::<PageHeader>();
     let mut heap = AllocatorHeap::<B, P>::empty();
     heap.pages[0][7] = page;
-    partition(&heap, page, &resource.header, None);
+    partition(&heap, page, unsafe { &*page }, None);
 
     let old_index = index_query(32768 - 512);
     let old_byte = byte_query(0xa5);
-    resource.payload[old_index].write(old_byte);
+    unsafe { owned.base.as_ptr().add(512 + old_index).write(old_byte); }
     let mut source = NoProvider { allocations: 0, releases: 0 };
     let result = unsafe { heap.acquire_span(&mut source, ORDER, 0) }.unwrap();
     assert!(result == unsafe { page.cast::<u8>().add(32768) });
     assert!(result.addr().is_multiple_of(256usize << ORDER));
     assert!(source.allocations == 0 && source.releases == 0);
-    partition(&heap, page, &resource.header, Some(ORDER));
+    partition(&heap, page, unsafe { &*page }, Some(ORDER));
     let index = index_query(256usize << ORDER);
     let byte = byte_query(0x5a);
     unsafe { result.add(index).write(byte); }
@@ -129,7 +132,7 @@ fn acquire<const B: usize, const P: usize, const ORDER: usize>() -> bool {
     // Only after the raw-pointer consumer ends, split the real owning payload
     // into safe disjoint loans. Matching the actual returned origin connects
     // its selected bytes to this nonduplicable token, with no conjured resource.
-    let (old, free) = resource.payload.split_at_mut(32768 - 512);
+    let (old, free) = owned.payload().split_at_mut(32768 - 512);
     assert!(result == free.as_mut_ptr().cast::<u8>());
     let (selected, remaining) = free.split_at_mut(256usize << ORDER);
     let token = Span { bytes: selected };
@@ -137,7 +140,7 @@ fn acquire<const B: usize, const P: usize, const ORDER: usize>() -> bool {
     assert!(unsafe { old[old_index].assume_init() } == old_byte);
     assert!(token.bytes.len() == 256usize << ORDER);
     assert!(remaining.len() == if ORDER == 6 { 16384 } else { 0 });
-    assert!(source.releases == 0 && resource.header.live_spans == 7);
+    assert!(source.releases == 0 && unsafe { (*page).live_spans } == 7);
     let complete = heap.pages[0][if ORDER == 6 { 6 } else { 7 }].is_null();
     #[cfg(kani)] kani::cover!(remaining.len() == 32768 - (256usize << ORDER),
         "owning consumer reaches exact free complement");

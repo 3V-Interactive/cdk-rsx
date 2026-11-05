@@ -42,8 +42,9 @@ class OwnedBuddy(unittest.TestCase):
     def test_independent_negative_has_no_successful_postcondition_prerequisite(self):
         required = kani.kani_obligations.required('buddy-owned-negative', subject.EXPECTED['buddy-owned-negative'])
         checks = next(iter(required.values()))
-        self.assertEqual([check.category for check in checks], ['cover', 'assertion'])
-        self.assertTrue(all(check.file.endswith('buddy_owned_negative.rs') for check in checks))
+        self.assertEqual([check.category for check in checks], ['assertion', 'assertion', 'cover', 'assertion'])
+        self.assertTrue(all(check.file.endswith('buddy_owned_negative.rs') for check in checks[-2:]))
+        self.assertTrue(all(check.file.endswith('buddy_owned_support.rs') for check in checks[:2]))
         self.assertEqual(checks[-1].description, ('"' + subject.NEGATIVE + '"',))
 
     def test_receipt_source_and_tool_checks_are_all_required(self):

@@ -100,8 +100,9 @@ def run(mode, timeout=90, compiler_kind=None):
     receipt = run_receipt.write(ROOT, output, {**checkout, 'sources': before, 'staged': staged,
         'toolIdentity': tool, 'compiler': compiler, 'mode': mode,
         'scope': 'complete native single-page existing-bin acquisition, orders6/7, six pre-owned spans; '
-                 'actual source, typed page/payload object, safe disjoint loans, symbolic bytes in first256-byte windows; not provider construction, '
-                 'arbitrary histories, Wasm, final release or a deductive reusable allocator contract'})
+                 'actual source, std-allocated page object and typed header, operation-specific native/opposite controls, '
+                 'safe disjoint loans, first256-byte symbolic windows; not provider construction, arbitrary histories, Wasm, '
+                 'final release or a deductive reusable allocator contract'})
     print('Owned buddy ' + (compiler_kind or 'kani') + ' ' + mode + ': ' + str(output), flush=True)
     if compiler:
         executable = Path(compiler['path'])
