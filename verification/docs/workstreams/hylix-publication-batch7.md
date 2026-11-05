@@ -5,9 +5,27 @@ sequencing and local dirty-span effects**, plus complementary native execution o
 actual cache paths. This is a conditional native source checkpoint, not a complete
 Hylix cache, Arena, Store, ownership or IC rollback theorem.
 
-Qualification source: factory `b79ea8c0840d003052de18714cb55eb639214c1c`, SDK
-`409a7176096c06c2dd9b7e491e8dc630951e83b4`. Product source is unchanged. The
-shared optional-manifest API was coordinated with N6: original `e7f9046c`,
+Current corrected-default qualification: factory
+`6594b158a9c26e2cc87a7ae2654f6122b2348fc1`, SDK
+`16bbcc1f2f4a312631cad3ce74c6b2f044d09cd3`. The complete
+`hylix_publication.py all` run passes: all five positive harnesses, 29 required
+semantic assertions, ten reachable covers, four exact negative controls, and the
+complementary native execution. All emitted normal safety checks remain enabled.
+
+The corrected pinned CBMC SHA-256 is
+`19577c12fe9b233a2288519b42b780b2974fd03566e9fd27a1dd98043ca69f85`, with patch
+`fe28fc4c0addca30ebd2fd2cbe4080bbdf7fd869cde183e8bbbdc4ad4e80546f`. The ordinary
+solver, options, checked loop bounds and 90-second harness budgets are unchanged.
+Fresh sealed outputs remain for independent review only in the ignored
+`verification/tmp/` of
+`playground/verification-20261105-07/callback-repair`; the log is
+`hylix-corrected-qualification.log` and names all seven result directories. This
+documentation follow-up does not change the frozen source identity, extend the
+checked scope, or qualify the separate cold-cache research case.
+
+Original qualification source: factory `b79ea8c0840d003052de18714cb55eb639214c1c`, SDK
+`409a7176096c06c2dd9b7e491e8dc630951e83b4`. This checkpoint did not change product
+source. The shared optional-manifest API was coordinated with N6: original `e7f9046c`,
 cherry-picked here as `a675c434`. Hylix passes its own source-bound manifest
 explicitly; it does not replace the common global manifest. Documentation-only
 follow-ups do not change this historical qualification identity.
