@@ -150,6 +150,7 @@ impl super::super::super::Heap {
     #[ensures(singleton(^self, page_key, if order == 6usize { 6usize } else { 8usize }))]
     unsafe fn existing_acquire_proof(&mut self, order: usize, band: usize, page_key: *mut PageHeader,
         mut own: Ghost<&mut Perm<*const PageHeader>>, payload: Ghost<&Perm<*const [MaybeUninit<u8>]>>) -> Option<*mut u8> {
+        let original_loan = snapshot!(*own);
         let mut previous_bin = order;
         #[invariant(order <= previous_bin && previous_bin <= 7usize)]
         #[invariant(singleton(*self, page_key, 7usize))]
@@ -160,10 +161,16 @@ impl super::super::super::Heap {
         let page = self.pages[band][previous_bin];
         unsafe {
             let mut found = ((*Perm::as_mut(page, ghost!(&mut **own))).available & (u8::MAX << order)).trailing_zeros() as usize;
+            proof_assert!(found == 7usize);
             let word = ((*Perm::as_mut(page, ghost!(&mut **own))).nonempty_words & order_word_mask_proof(found)).trailing_zeros() as usize;
+            proof_assert!(word == 7usize);
             let bit = ((*Perm::as_mut(page, ghost!(&mut **own))).free[word] & order_bit_mask_proof(found)).trailing_zeros() as usize;
+            proof_assert!(bit == 61usize);
             let offset = (word * 64 + bit - tree_start_proof(found)) * block_bytes_proof(found);
+            proof_assert!(offset == 32768usize);
             clear::clear_free_import(page, offset, found, ghost!(&mut **own));
+            #[invariant(^*original_loan == ^*own)]
+            #[invariant(*(**own).ward() == page as *const PageHeader)]
             #[invariant(found == 7usize || found == order)]
             #[invariant(order <= found && found <= 7usize)]
             #[invariant((**own).val().previous.is_null_logic() && (**own).val().next.is_null_logic())]
