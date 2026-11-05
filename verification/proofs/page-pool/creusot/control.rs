@@ -5,6 +5,20 @@
 use super::*;
 use creusot_std::{ghost::Perm, logic::Seq, prelude::*, std::ptr::{SizedPointerExt, PtrAddExt}};
 
+// Actual metadata-only byte permission. A borrowed owner supplies the token;
+// the receiver relation binds both its base and its actual count observation.
+// The root prefix is not inside this mutable permission.
+struct PhysicalState<'p> {
+    control: &'p mut Perm<*const [u8]>,
+    pages: usize,
+    // Conservative ghost bookkeeping, meaningful only while the caller retains
+    // exclusive payload authority. A handout invalidates its pages before use.
+    clean: Seq<bool>,
+    zeroes: Seq<(usize, usize)>,
+}
+
+
+#[path="copy_fill.rs"] mod copy_fill;
 #[path="provider.rs"] pub(super) mod provider;
 #[path="boundary_bits.rs"] mod boundary_bits;
 #[path="lookup.rs"] mod lookup;
