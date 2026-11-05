@@ -1,8 +1,9 @@
 # Source-reviewed obligations, never learned from verifier output.
 [files]
-"allocator/kani/slab_chain_geometry.rs" = "d2591e0bc62b06f8ea117ac151362a31de1f97e13601606f129fea12e2cf053d"
-"allocator/kani/slab_chain_steps.rs" = "460800f9122670d4601c8499c07fc7012362e039c5688c8bc93afb7f8bce7c09"
-"allocator/kani/slab_chain_negative.rs" = "b3c793a030ea17b976e56902fc6bde0ece279981de4eea5a87f28542d7b62182"
+"allocator/kani/slab_chain_list_negative.rs" = "b4819d032da40ca76d4e31f587a810034527385e50543c180098dc30e55b05e5"
+"allocator/kani/slab_chain_geometry.rs" = "985508b11bf60294ae35594c46b1e712da8af0864610b66a9234b57af1cdcc8d"
+"allocator/kani/slab_chain_steps.rs" = "d37f8f89279a079fd765b16cfa51ed65c6698cd9e7a9140c2dcb8c3a0d68eb53"
+"allocator/kani/slab_chain_negative.rs" = "24ac5fca7062b58dc4b4656fa16db837254a1f326bc9e91439d9451d645f5f62"
 
 [model]
 sha256 = "a8adf375376c1cd16e1dd95ca03d8067281e7801b091abdb0f592df7b305d2ce"
@@ -21,3 +22,6 @@ obligations = 27
 
 [suites."slab-chain-negative"]
 "transient::proofs::negative_release_preserves_user_prefix" = ["allocator/kani/slab_chain_negative.rs::negative_release_preserves_user_prefix"]
+
+[suites."slab-chain-list-negative"]
+"transient::proofs::negative_released_full_slab_stays_unlisted" = ["allocator/kani/slab_chain_list_negative.rs::negative_released_full_slab_stays_unlisted"]

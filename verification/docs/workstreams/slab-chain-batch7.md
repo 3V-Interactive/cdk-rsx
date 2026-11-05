@@ -25,25 +25,37 @@ model tracks a conservative initialized prefix bounded by the requested size,
 resets the guaranteed prefix to zero on allocation, and frames other live prefixes.
 Owning uninitialized padding does not make reading it valid.
 
-Actual source checks use the unchanged SDK prefix and existing exact, source-pinned
-partial allocation and nonfinal release fragments. The complete original release
-guard and both path blocks remain pinned. Release executes the prefix, checks the
-same live header is positive, and executes the else body without reconstruction.
-The native local fixture deliberately has at most two reusable identities, with
-arbitrary valid indices/successor, and otherwise live issued slots. It is not a
-realization of every general ghost chain. Typed real Slab/Heap objects and a real
-aligned uninitialized payload owner avoid the quarantined mixed byte-Slab/typed-Heap
-Kani representation. Ordinary Heap uses domain 0; HintedHeap uses all three bands.
-One arbitrary initialized payload byte is framed outside the released two-byte word.
-One-slot classes have no nonfinal release; class 76 is reached by final bump/full unlink.
+Actual source checks keep the unchanged SDK prefix and pin the complete partial
+allocation/nonfinal release bodies and guards. The executed components are smaller:
+two pop statements (with the intervening pointer calculation omitted), contiguous
+bump/counter/full-unlink statements, release decrement, and contiguous two-byte
+push/full-to-partial statements. Actual list helpers execute on typed real Slab/Heap
+objects. A separately owned initialized word supplies pop; release initializes a
+separately owned uninitialized u16. One arbitrary other partial-list cell and a
+separate initialized word are framed. Ordinary Heap uses domain 0; HintedHeap uses
+all three bands. Counts, head and successor indices are variable, including states
+compatible with longer ghost tails. This is conditional source-component coverage,
+not a whole path: the integrating proof must bind the word to its actual span slot,
+bind release index/pointer, and establish the complete ghost-chain correspondence.
+No annotation/refactoring was added to production code. One-slot classes have no
+nonfinal release; class 76 is reached by final bump/full unlink.
+
+The first physical-span experiment at factory `a292b7ed` had a typed 32KiB payload
+and tried whole partial-allocation/nonfinal paths over all classes. Its first
+HintedHeap release harness timed out at the normal 90-second cap; remaining owned
+Kani/CBMC jobs were stopped. There is no complete result.json and the entire source
+step experiment is UNQUALIFIED. Its earlier separate model/geometry passes do not
+qualify the physical paths. The final design uses exact small components with
+explicit binding premises; it neither increases the cap nor suppresses pointer
+checks. The known mixed byte-Slab/typed-Heap backend discrepancy is not used.
 
 An explicit 77-row geometry specification independently checks actual stride,
 span and capacity, including maximum capacity 28 and the 18 one-slot classes.
 The logical witness reaches the maximum 28 identities, final bump, full→partial,
 nonmonotone `[7,0,27]` chain, a reused head, and class-76 final-release boundary.
 Five model controls mutate a cycle, live/free duplicate, lost tail, count or another
-live initialized prefix. A separate actual-source control rejects preserving the
-old user word after release. Only each designated semantic assertion may fail.
+live initialized prefix. Two actual-source controls reject preserving the old user word and keeping a
+previously full slab out of its partial list after release. Only each designated semantic assertion may fail.
 
 Reproduce from a clean frozen checkout with
 `python3 verification/tools/slab_chain.py all`. The default per-harness/process

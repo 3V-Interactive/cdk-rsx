@@ -61,13 +61,17 @@ class SourceTests(unittest.TestCase):
         with self.assertRaises(RuntimeError):
             chain.audit_model(source.replace('let a = allocate(g, s, request);', 'assume(false);'), inventory)
 
-    def test_native_fixture_owns_stride_but_does_not_initialize_payload(self):
+    def test_native_components_have_real_word_ownership_and_explicit_binding_gap(self):
         source = (chain.PROOFS / 'kani/slab_chain_steps.rs').read_text()
-        self.assertIn('header: Slab, payload: MaybeUninit<[u8; 32736]>', source)
+        self.assertIn('let mut cell = MaybeUninit::<u16>::uninit()', source)
         self.assertNotIn('write_bytes', source)
-        self.assertIn('span_base(pointer, class) == base', source)
+        self.assertIn('pointer-offset embedding is not proved', source)
         self.assertIn('assert!((*slab).live > 0)', source)
-        self.assertIn('capacity > free_count + 1', source)
+        self.assertIn('1 < count && count <= capacity', source)
+        wrapper, _ = chain.slab_chain_fragments.stage((kani.PLATFORM / 'transient.rs').read_bytes())
+        self.assertNotIn(b'let cell = slab.cast', wrapper)
+        self.assertNotIn(b'let index = (pointer.addr()', wrapper)
+        self.assertEqual(len(chain.slab_chain_fragments.PINS), 6)
 
 class ModelAdmissionTests(unittest.TestCase):
     def report(self, negative=False):

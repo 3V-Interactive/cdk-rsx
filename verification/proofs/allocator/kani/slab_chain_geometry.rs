@@ -91,6 +91,7 @@ fn all_classes_reserve_complete_slots() {
     assert!(span_bytes(class) == span);
     assert!(slots(class) == capacity);
     assert!(width >= 8 && width <= 16384 && capacity >= 1 && capacity <= 28);
+    assert!(width % 8 == 0);
     assert!(span >= 256 && span <= 32768 && span.is_power_of_two());
     assert!(32 + capacity * width <= span);
     assert!(span < 32 + (capacity + 1) * width);
