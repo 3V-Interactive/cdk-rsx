@@ -108,3 +108,21 @@ resolved it without installing anything. These failed attempts are not proofs.
 All authored source remains under `verification/`. Generated Wasm, reports,
 translations, logs and caches remain ignored. No SDK implementation change,
 instruction-cost claim, layout change or runtime metadata is introduced.
+
+## Qualified checkpoint
+
+Fresh post-commit qualification at factory
+`6ed57bdf` and SDK `409a7176096c06c2dd9b7e491e8dc630951e83b4` passes all three
+Kani harnesses and eight required covers, followed by its single designated
+narrowing counterexample. Source/staged hashes, source-obligation inventories,
+installed Kani content and diagnostic logs are admitted and rechecked. The
+native64 and PocketIC wasm32 executions produce the table above. Both built-in
+configs pass const compilation on native64, wasm32 and source-built wasm64,
+each under default and `page-profile`; all seven malformed-config compiler
+controls reject exactly as intended. No selective solver retry or increased
+budget was used. All 187 verification-runner tests and documentation/index
+checks pass. No production bug was demonstrated or SDK repair made.
+
+The final note is a documentation-only follow-up to that qualified code snapshot.
+Generated run output remains ignored for the integration owner's checks and
+cleanup; no owned verifier, PocketIC server or host process remains active.
