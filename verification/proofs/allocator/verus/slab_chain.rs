@@ -374,4 +374,101 @@ pub proof fn nonempty_and_boundary_states_exist()
     assert(partition(single, full) && full.count == 1 && !full.listed);
 }
 
+// Canonical mutants are shared by positive invalidity theorems and the exact
+// wrong-assertion controls. A rejected assertion alone is not an invalidity proof.
+pub open spec fn mutant_cycle() -> State {
+    let s = chain_witness();
+    State { links: s.links.update(7, 7), ..s }
+}
+pub open spec fn mutant_duplicate() -> State {
+    let s = chain_witness();
+    State { live: s.live.push(7), count: s.count + 1, ..s }
+}
+pub open spec fn mutant_lost_tail() -> State {
+    let s = chain_witness();
+    State { free: seq![7], ..s }
+}
+pub open spec fn mutant_cardinality() -> State {
+    let s = chain_witness();
+    State { count: s.count + 1, ..s }
+}
+pub open spec fn mutant_live_prefix() -> State {
+    let after = release(witness_geometry(), chain_witness(), 0);
+    State { initialized: after.initialized.update(2, 1),
+        requested: after.requested.update(2, 8), ..after }
+}
+
+pub proof fn cycle_is_invalid()
+    ensures partition(witness_geometry(), chain_witness()),
+        mutant_cycle().free[0] == 7, mutant_cycle().free[1] == 0,
+        mutant_cycle().links[7] == 7,
+        !partition(witness_geometry(), mutant_cycle()),
+{
+    nonmonotone_chain_exists();
+    let bad = mutant_cycle();
+    if partition(witness_geometry(), bad) {
+        assert(bad.links[bad.free[0]] == bad.free[1]);
+    }
+}
+
+pub proof fn duplicate_is_invalid()
+    ensures partition(witness_geometry(), chain_witness()),
+        occurrences(mutant_duplicate().live, 7) > 0,
+        occurrences(mutant_duplicate().free, 7) > 0,
+        !partition(witness_geometry(), mutant_duplicate()),
+{
+    nonmonotone_chain_exists();
+    let bad = mutant_duplicate();
+    member_positive(bad.live, bad.live.len() - 1);
+    member_positive(bad.free, 0);
+    if partition(witness_geometry(), bad) {
+        issued_ownership_is_unique(witness_geometry(), bad, 7);
+    }
+}
+
+pub proof fn lost_tail_is_invalid()
+    ensures partition(witness_geometry(), chain_witness()),
+        mutant_lost_tail().free.len() == 1, mutant_lost_tail().live.len() == 25,
+        mutant_lost_tail().bump == 28,
+        !partition(witness_geometry(), mutant_lost_tail()),
+{
+    nonmonotone_chain_exists();
+}
+
+pub proof fn cardinality_is_invalid()
+    ensures partition(witness_geometry(), chain_witness()),
+        mutant_cardinality().count == 26, mutant_cardinality().live.len() == 25,
+        !partition(witness_geometry(), mutant_cardinality()),
+{
+    nonmonotone_chain_exists();
+}
+
+pub proof fn live_prefix_is_not_a_step()
+    ensures partition(witness_geometry(), chain_witness()),
+        partition(witness_geometry(), mutant_live_prefix()),
+        mutant_live_prefix().live[0] == 2,
+        mutant_live_prefix().requested[2] == 8, chain_witness().requested[2] == 0,
+        !step(witness_geometry(), chain_witness(), mutant_live_prefix()),
+{
+    nonmonotone_chain_exists();
+    let g = witness_geometry();
+    let s = chain_witness();
+    nonfinal_release_preserves_partition(g, s, 0);
+    let bad = mutant_live_prefix();
+    assert(partition(g, bad));
+    if step(g, s, bad) {
+        if exists|request: int| 0 <= request <= g.stride && s.count < g.capacity
+            && bad == allocate(g, s, request) {
+            let request = choose|request: int| 0 <= request <= g.stride && s.count < g.capacity
+                && bad == allocate(g, s, request);
+            assert(bad.count == s.count + 1);
+            assert(bad.count == s.count - 1);
+        } else {
+            let index = choose|index: int| 0 <= index < s.live.len() && s.count > 1
+                && bad == release(g, s, index);
+            assert(bad.requested[2] == s.requested[2]);
+        }
+    }
+}
+
 }

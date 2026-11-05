@@ -1,6 +1,6 @@
 # N6 slab chain, live slots and bump partition
 
-Qualified factory source: `2e1283f3d547c2d7fea50399730d92b39315547b`.
+Historical qualified factory source: `2e1283f3d547c2d7fea50399730d92b39315547b`.
 SDK source: `409a7176096c06c2dd9b7e491e8dc630951e83b4`. This final notes update
 is separate from that clean frozen source. Earlier frontend feasibility is not
 being counted as qualification.
@@ -9,8 +9,9 @@ This work separates a conditional mathematical invariant from actual-source
 checks. Neither establishes a whole allocator theorem. An integrating proof must
 own the entire correctly aligned span, bind the actual header and free-word cells
 to the ghost state, consume/restore client loans, supply valid list ownership, and
-connect fresh acquisition/final retirement to the buddy capability. N5 establishes
-an acquisition seed separately; no successful N5 contract is assumed here.
+connect fresh acquisition/final retirement to the buddy capability. N5 has a
+native owning acquisition seed; its formal physical connection remains open.
+No successful N5 contract is assumed here.
 
 The model partitions the issued prefix into unique live identities and an ordered,
 acyclic free-chain sequence; the bump suffix is unissued. Counts, termination links
@@ -37,8 +38,18 @@ push/full-to-partial statements. Actual list helpers execute on typed real Slab/
 objects. A separately owned initialized word supplies pop; release initializes a
 separately owned uninitialized u16. One arbitrary other partial-list cell and a
 separate initialized word are framed. Ordinary Heap uses domain 0; HintedHeap uses
-all three bands. Counts, head and successor indices are variable, including states
-compatible with longer ghost tails. This is conditional source-component coverage,
+all three bands. The selected native partial list is empty before full→partial
+insertion and a singleton for allocation/full-unlink or an already-partial release.
+Its header's previous/next are null: populated-list insertion, middle/tail unlink
+and global list-world invariants are not native claims here. An independently
+selected other bin contains a singleton canary and is framed. Pop uses
+`bump == capacity`; bump allocation uses `bump == count`, and release uses
+`bump == capacity`. Thus variable counts/head/successor do not imply arbitrary-bump
+pop coverage. Local head/successor values can be compatible with longer ghost
+tails, but the native fixture owns only the selected word, not a realized chain.
+The broader ghost model permits arbitrary valid chains/bump partitions and tracks
+per-slab listed status; it is not a physical populated-list embedding.
+This is conditional source-component coverage,
 not a whole path: the integrating proof must bind the word to its actual span slot,
 bind release index/pointer, and establish the complete ghost-chain correspondence.
 No annotation/refactoring was added to production code. One-slot classes have no
@@ -77,7 +88,7 @@ bytes plus exit), and all unwind checks remain enabled. The complete 469-test
 Python suite passed on that clean source in 332.773s before this bound correction
 and the explicit padding/frame-control additions. Final qualification is below.
 
-## Final qualification
+## Historical qualification at 2e1283f3
 
 Pinned Verus `0.2026.11.02.8bf68ee` and Kani `0.68.0` / CBMC `6.11.0`, native64,
 were used unchanged through isolated private environments. No tool installation,
@@ -123,3 +134,21 @@ The incomplete physical-span trial and the rejected unwind-four component trial
 remain explicitly unqualified. Final outputs are retained for integration review;
 superseded model/geometry outputs and frontend scratch have been removed. No
 generated evidence is committed.
+
+## Review follow-up: positive fault invalidity
+
+The historical 29-VC run above is not relabeled. Five additional self-contained
+positive theorems now prove the canonical cycle, duplicate, lost-tail and count
+mutants violate the partition, and that the live-prefix mutant preserves the
+partition but is not an allowed step. Each also establishes the valid base witness;
+the duplicate theorem exposes simultaneous live/free ownership, and the frame
+theorem exposes the changed still-live request. Exact wrong-assertion controls use
+the same model constructors and invoke their positive invalidity theorem before
+their designated failing assertion. Thus a mere failure to prove an invalid-state
+assertion is not the evidence of invalidity.
+
+The reviewed inventory now has 34 VCs: 27 proof functions, one recursive-spec
+termination check and six arithmetic blocks. Source/type guards and all native
+Rust fixtures are unchanged; their native results and 469-test result remain
+historical at `2e1283f3`. This model/docs-only follow-up qualifies the new model
+and its five exact fault controls separately. Qualification is pending below.
