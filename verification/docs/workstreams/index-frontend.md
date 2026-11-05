@@ -40,6 +40,8 @@ operators retain their ordinary call identities. Non-array/slice builtin index
 nodes fail closed. Other unsupported THIR forms keep the existing rejection
 paths; this patch does not establish general equivalence of arbitrary temporary,
 raw-reference or lifetime transformations.
+Dedicated slice and array-valued temporary fixtures have not been qualified;
+the concrete controls below use arrays and existing reference-returning callees.
 
 ## Required controls and scope
 
@@ -70,7 +72,8 @@ separate required owner check, not something the Creusot runner performs.
 Fresh qualification must also replay the complete frontend, closure and
 [immediate permission-place](perm-place-frontend.md) suites, actual allocator
 consumers, and the merged proof/control inventory on the new pinned binary.
-The permission patch changed only context when rebased onto this repair. The
+The initial permission patch rebase changed only context; its subsequent callee
+evaluation repair is tracked in the permission note. The
 whole-object reference/aliasing question remains a separate frontier; these
 index controls add no ownership assumption or broad reference-erasure rule.
 

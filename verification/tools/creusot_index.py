@@ -137,7 +137,8 @@ def verify_inputs(paths, before, staged, hashes, binaries):
     creusot.require(creusot.validate_binaries() == binaries, 'Index tool changed')
 
 
-def qualify(fixture, functions, build_cases, *, extra_inputs=(), prefix='index', logical_negatives=None):
+def qualify(fixture, functions, build_cases, *, extra_inputs=(), prefix='index', logical_negatives=None,
+            compiler_controls=None):
     creusot.validate_source()
     binaries = creusot.validate_binaries()
     paths = [fixture, Path(__file__), *extra_inputs, Path(creusot.__file__), Path(creusot_report.__file__),
@@ -155,13 +156,18 @@ def qualify(fixture, functions, build_cases, *, extra_inputs=(), prefix='index',
     print('Index qualification: ' + str(output), flush=True)
     expected = creusot_frontend.expected_reports(functions)
     logical_negatives = dict(logical_negatives or {})
+    compiler_controls = dict(compiler_controls or {})
     rows = build_cases(fixture.read_text())
     creusot.require(set(logical_negatives) <= {row[0] for row in rows}
         and all(name in expected for name in logical_negatives.values()),
         'Missing designated index logical control')
+    creusot.require(set(compiler_controls) <= {row[0] for row in rows}
+        and not set(compiler_controls).intersection(logical_negatives),
+        'Missing or ambiguous compiler control')
     for label, source, selected, rejection in rows:
         negative_file = logical_negatives.get(label)
-        creusot.require(not (rejection and negative_file), 'Ambiguous index rejection control')
+        compiler_control = compiler_controls.get(label)
+        creusot.require(not (rejection and (negative_file or compiler_control)), 'Ambiguous index rejection control')
         directory = output / label
         creusot_frontend.stage(directory, source)
         staged = [directory / 'src/lib.rs', *[directory / n for n in ('Cargo.toml', 'Cargo.lock', 'why3find.json')]]
@@ -172,7 +178,10 @@ def qualify(fixture, functions, build_cases, *, extra_inputs=(), prefix='index',
         with (directory / 'run.log').open('w') as log:
             result = subprocess.run(argv, cwd=directory, env=env, stdout=log, stderr=subprocess.STDOUT, timeout=240)
         verify_inputs(paths, before, staged, hashes, binaries)
-        if rejection:
+        if compiler_control:
+            compiler_control((directory / 'run.log').read_text(), result.returncode, staged[0])
+            print('EXPECTED_COMPILER_REJECTION ' + label, flush=True)
+        elif rejection:
             creusot.require(result.returncode != 0, 'Altered builtin indexing accepted: ' + label)
             creusot_frontend.require_rejection((directory / 'run.log').read_text(),
                 'failed #[erasure] check for ' + rejection)
