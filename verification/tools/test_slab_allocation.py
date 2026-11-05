@@ -73,6 +73,39 @@ class SlabAllocationTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, 'source obligations changed'):
             kani.kani_obligations.required('slab-allocation', names, manifest=manifest)
 
+    def test_correspondence_has_independent_paired_controls_on_same_prestate(self):
+        source = (slab_allocation.PROOFS / slab_allocation.UNLINK_PROOF).read_text()
+        lex = kani.kani_obligations
+        self.assertEqual(len(slab_allocation.UNLINK_CASES), 9)
+        self.assertEqual(len(slab_allocation.SUITES['slab-unlink-correspondence'][1]), 9)
+        self.assertEqual(len(slab_allocation.SUITES), 12)
+        for name in slab_allocation.UNLINK_CASES:
+            true_body = [t.text for t in lex.function_tokens(source, name)]
+            false_body = [t.text for t in lex.function_tokens(source, 'negative_' + name)]
+            # The only distinction is which postcondition observes the SAME
+            # initialized owner/prestate and actual operation instantiation.
+            self.assertEqual(['opposite' if t == 'correct' else t for t in true_body], false_body)
+            suite = 'slab-unlink-' + name.replace('_', '-') + '-negative'
+            names = slab_allocation.SUITES[suite][1]
+            self.assertEqual(names, {'transient::proofs::negative_' + name})
+            clauses = lex.required(suite, names)['transient::proofs::negative_' + name]
+            self.assertTrue(any('NEGATIVE_CONTROL_SLAB_UNLINK_RETAINED_HEAD' in str(c.description)
+                                for c in clauses))
+            self.assertFalse(any('replaced' in c.description for c in clauses))
+        body = [t.text for t in lex.function_tokens(source, 'observe')]
+        self.assertNotIn('assume', body)
+        self.assertNotIn('correct', body)
+        negative = lex.source_obligations(slab_allocation.PROOFS / slab_allocation.UNLINK_PROOF, 'opposite')
+        self.assertEqual(len(negative), 1)
+
+    def test_changed_correspondence_pin_is_rejected(self):
+        import tomllib
+        manifest = tomllib.loads(kani.kani_obligations.MANIFEST.read_text())
+        manifest['files']['allocator/kani/' + slab_allocation.UNLINK_PROOF] = '0' * 64
+        names = slab_allocation.SUITES['slab-unlink-correspondence'][1]
+        with self.assertRaisesRegex(RuntimeError, 'source obligations changed'):
+            kani.kani_obligations.required('slab-unlink-correspondence', names, manifest=manifest)
+
     def test_metadata_and_complete_staged_inputs_are_rechecked(self):
         with tempfile.TemporaryDirectory() as directory:
             output = Path(directory)

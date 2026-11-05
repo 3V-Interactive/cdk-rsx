@@ -5,6 +5,7 @@
 # macros remain unqualified and fail this gate.
 
 [files]
+"allocator/kani/slab_unlink_correspondence.rs" = "767e32e5c96bf8b20e293167c1a168e4902de257c7eeedde84fc2d5736b3ed86"
 "allocator/kani/slab_release.rs" = "edd75f2355f92c3c3989fe5b834a85ebfe6c680f0fe8900d4d8534657e5138ac"
 "allocator/kani/slab_release_boundary.rs" = "50d8a1b43ea94d7619892323617be4784125381db85667b242747fb7a0ef806d"
 "allocator/kani/slab_release_boundary_negative.rs" = "8f5d50846beb83c2130d7fd84265ec8bdb4332c5402030a7b3a71d74e15aa4b6"
@@ -400,3 +401,41 @@
 "transient::proofs::false_property_typed_header_and_heap" = ["allocator/kani/slab_release_representation.rs::false_property_typed_header_and_heap"]
 "transient::proofs::false_property_byte_header_and_typed_heap" = ["allocator/kani/slab_release_representation.rs::false_property_byte_header_and_typed_heap"]
 "transient::proofs::false_property_byte_header_and_heap" = ["allocator/kani/slab_release_representation.rs::false_property_byte_header_and_heap"]
+
+[suites."slab-unlink-correspondence"]
+"transient::proofs::complete_heap_span256" = ["allocator/kani/slab_unlink_correspondence.rs::complete_heap_span256", "allocator/kani/slab_unlink_correspondence.rs::observe", "allocator/kani/slab_unlink_correspondence.rs::correct"]
+"transient::proofs::partial_heap_class0" = ["allocator/kani/slab_unlink_correspondence.rs::partial_heap_class0", "allocator/kani/slab_unlink_correspondence.rs::observe", "allocator/kani/slab_unlink_correspondence.rs::correct"]
+"transient::proofs::partial_heap_class15" = ["allocator/kani/slab_unlink_correspondence.rs::partial_heap_class15", "allocator/kani/slab_unlink_correspondence.rs::observe", "allocator/kani/slab_unlink_correspondence.rs::correct"]
+"transient::proofs::partial_hinted_class0" = ["allocator/kani/slab_unlink_correspondence.rs::partial_hinted_class0", "allocator/kani/slab_unlink_correspondence.rs::observe", "allocator/kani/slab_unlink_correspondence.rs::correct"]
+"transient::proofs::partial_hinted_class15" = ["allocator/kani/slab_unlink_correspondence.rs::partial_hinted_class15", "allocator/kani/slab_unlink_correspondence.rs::observe", "allocator/kani/slab_unlink_correspondence.rs::correct"]
+"transient::proofs::unlink_heap_class0" = ["allocator/kani/slab_unlink_correspondence.rs::unlink_heap_class0", "allocator/kani/slab_unlink_correspondence.rs::observe", "allocator/kani/slab_unlink_correspondence.rs::correct"]
+"transient::proofs::unlink_heap_class15" = ["allocator/kani/slab_unlink_correspondence.rs::unlink_heap_class15", "allocator/kani/slab_unlink_correspondence.rs::observe", "allocator/kani/slab_unlink_correspondence.rs::correct"]
+"transient::proofs::unlink_hinted_class0" = ["allocator/kani/slab_unlink_correspondence.rs::unlink_hinted_class0", "allocator/kani/slab_unlink_correspondence.rs::observe", "allocator/kani/slab_unlink_correspondence.rs::correct"]
+"transient::proofs::unlink_hinted_class15" = ["allocator/kani/slab_unlink_correspondence.rs::unlink_hinted_class15", "allocator/kani/slab_unlink_correspondence.rs::observe", "allocator/kani/slab_unlink_correspondence.rs::correct"]
+
+[suites."slab-unlink-unlink-heap-class0-negative"]
+"transient::proofs::negative_unlink_heap_class0" = ["allocator/kani/slab_unlink_correspondence.rs::negative_unlink_heap_class0", "allocator/kani/slab_unlink_correspondence.rs::observe", "allocator/kani/slab_unlink_correspondence.rs::opposite"]
+
+[suites."slab-unlink-unlink-hinted-class0-negative"]
+"transient::proofs::negative_unlink_hinted_class0" = ["allocator/kani/slab_unlink_correspondence.rs::negative_unlink_hinted_class0", "allocator/kani/slab_unlink_correspondence.rs::observe", "allocator/kani/slab_unlink_correspondence.rs::opposite"]
+
+[suites."slab-unlink-unlink-heap-class15-negative"]
+"transient::proofs::negative_unlink_heap_class15" = ["allocator/kani/slab_unlink_correspondence.rs::negative_unlink_heap_class15", "allocator/kani/slab_unlink_correspondence.rs::observe", "allocator/kani/slab_unlink_correspondence.rs::opposite"]
+
+[suites."slab-unlink-unlink-hinted-class15-negative"]
+"transient::proofs::negative_unlink_hinted_class15" = ["allocator/kani/slab_unlink_correspondence.rs::negative_unlink_hinted_class15", "allocator/kani/slab_unlink_correspondence.rs::observe", "allocator/kani/slab_unlink_correspondence.rs::opposite"]
+
+[suites."slab-unlink-partial-heap-class0-negative"]
+"transient::proofs::negative_partial_heap_class0" = ["allocator/kani/slab_unlink_correspondence.rs::negative_partial_heap_class0", "allocator/kani/slab_unlink_correspondence.rs::observe", "allocator/kani/slab_unlink_correspondence.rs::opposite"]
+
+[suites."slab-unlink-partial-hinted-class0-negative"]
+"transient::proofs::negative_partial_hinted_class0" = ["allocator/kani/slab_unlink_correspondence.rs::negative_partial_hinted_class0", "allocator/kani/slab_unlink_correspondence.rs::observe", "allocator/kani/slab_unlink_correspondence.rs::opposite"]
+
+[suites."slab-unlink-partial-heap-class15-negative"]
+"transient::proofs::negative_partial_heap_class15" = ["allocator/kani/slab_unlink_correspondence.rs::negative_partial_heap_class15", "allocator/kani/slab_unlink_correspondence.rs::observe", "allocator/kani/slab_unlink_correspondence.rs::opposite"]
+
+[suites."slab-unlink-partial-hinted-class15-negative"]
+"transient::proofs::negative_partial_hinted_class15" = ["allocator/kani/slab_unlink_correspondence.rs::negative_partial_hinted_class15", "allocator/kani/slab_unlink_correspondence.rs::observe", "allocator/kani/slab_unlink_correspondence.rs::opposite"]
+
+[suites."slab-unlink-complete-heap-span256-negative"]
+"transient::proofs::negative_complete_heap_span256" = ["allocator/kani/slab_unlink_correspondence.rs::negative_complete_heap_span256", "allocator/kani/slab_unlink_correspondence.rs::observe", "allocator/kani/slab_unlink_correspondence.rs::opposite"]
