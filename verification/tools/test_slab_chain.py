@@ -73,6 +73,21 @@ class SourceTests(unittest.TestCase):
         self.assertNotIn(b'let index = (pointer.addr()', wrapper)
         self.assertEqual(len(chain.slab_chain_fragments.PINS), 6)
 
+    def test_each_fault_uses_same_positive_invalidity_witness(self):
+        source = chain.MODEL.read_text()
+        inventory = chain.manifest()['model']
+        for kind, (constructor, proof) in chain.MUTATIONS.items():
+            with self.subTest(kind=kind):
+                self.assertIn(proof, inventory['proofs'])
+                self.assertIn('pub open spec fn ' + constructor + '()', source)
+                body = kani.kani_obligations.function_tokens(source, proof)
+                self.assertIn(constructor, [token.text for token in body])
+                negative = chain.negative_source(source, kind)
+                self.assertIn('    ' + proof + '();', negative)
+                self.assertIn('    let invalid = ' + constructor + '();', negative)
+                self.assertIn('    assert(designated_slab_chain_fault);', negative)
+                self.assertNotIn('assume(', negative)
+
 class ModelAdmissionTests(unittest.TestCase):
     def report(self, negative=False):
         import verus
