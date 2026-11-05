@@ -94,6 +94,18 @@ def run(timeout):
     verus.validate_install()
     source = PROOF.read_text()
     audit_source(source)
+    paths = [PROOF, Path(__file__), Path(buddy_induction.__file__),
+             Path(kani.__file__), Path(kani.__file__).with_suffix('.toml'),
+             Path(verus.__file__), Path(verus.__file__).with_suffix('.toml'),
+             kani.PLATFORM / 'transient.rs', kani.PLATFORM / 'allocation.rs',
+             buddy_induction.PROOFS / 'buddy_iteration.rs',
+             buddy_induction.PROOFS / 'buddy_iteration_negative.rs',
+             buddy_induction.PROOFS / 'buddy_support.rs',
+             Path(__file__).with_name('buddy_fragments.py')]
+    before = {str(p.relative_to(ROOT)): kani.sha(p) for p in paths}
+    factory = kani.git(ROOT, 'rev-parse', 'HEAD')
+    sdk = kani.git(ROOT / 'cdk-rsx', 'rev-parse', 'HEAD')
+    sdk_status = kani.git(ROOT / 'cdk-rsx', 'status', '--porcelain')
     # These remain separate results. No axiom imports the source producer's
     # theorem into the mathematical model or vice versa.
     producer = [buddy_induction.run('buddy-iteration', 90),
@@ -101,15 +113,14 @@ def run(timeout):
     stamp = datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%SZ')
     output = kani.TEMP / 'runs' / (stamp + '-buddy-partition-' + uuid.uuid4().hex[:8])
     output.mkdir(parents=True)
-    paths = [PROOF, Path(__file__), Path(buddy_induction.__file__),
-             Path(kani.__file__), Path(kani.__file__).with_suffix('.toml'),
-             Path(verus.__file__), Path(verus.__file__).with_suffix('.toml')]
-    before = {str(p.relative_to(ROOT)): kani.sha(p) for p in paths}
-    metadata = {'factory': kani.git(ROOT, 'rev-parse', 'HEAD'),
-                'sdk': kani.git(ROOT / 'cdk-rsx', 'rev-parse', 'HEAD'),
-                'sdkStatus': kani.git(ROOT / 'cdk-rsx', 'status', '--porcelain'),
+    producer_hashes = {str(path / name): kani.sha(path / name)
+                       for path in producer for name in ('inputs.json', 'result.json')}
+    kani.require(before == {str(p.relative_to(ROOT)): kani.sha(p) for p in paths},
+                 'Partition/source producer inputs changed')
+    metadata = {'factory': factory, 'sdk': sdk, 'sdkStatus': sdk_status,
                 'sources': before, 'requiredProofs': list(PROOFS),
                 'sourceStepRuns': [str(path) for path in producer],
+                'sourceStepHashes': producer_hashes,
                 'scope': 'conditional mathematical partition/history model; NOT actual whole-method or resource refinement'}
     (output / 'inputs.json').write_text(json.dumps(metadata, indent=2) + '\n')
     env = verus.environment()
@@ -130,6 +141,11 @@ def run(timeout):
                                      stdout=out, stderr=err, timeout=timeout)
         kani.require(kani.sha(staged) == digest, 'Partition staged source changed')
         kani.require(before == {str(p.relative_to(ROOT)): kani.sha(p) for p in paths}, 'Partition inputs changed')
+        kani.require(producer_hashes == {path: kani.sha(Path(path)) for path in producer_hashes},
+                     'Completed source-step report changed during model proof')
+        kani.require(sdk == kani.git(ROOT / 'cdk-rsx', 'rev-parse', 'HEAD')
+                     and sdk_status == kani.git(ROOT / 'cdk-rsx', 'status', '--porcelain'),
+                     'SDK identity changed during combined qualification')
         stderr = (directory / 'stderr.log').read_text()
         kani.require('required rust toolchain' not in stderr, 'Verus runtime was not admitted')
         result = validate_report(verus.parse_report((directory / 'result.json').read_text()),
