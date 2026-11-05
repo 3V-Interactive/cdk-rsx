@@ -151,4 +151,31 @@ The reviewed inventory now has 34 VCs: 27 proof functions, one recursive-spec
 termination check and six arithmetic blocks. Source/type guards and all native
 Rust fixtures are unchanged; their native results and 469-test result remain
 historical at `2e1283f3`. This model/docs-only follow-up qualifies the new model
-and its five exact fault controls separately. Qualification is pending below.
+and its five exact fault controls separately.
+
+Follow-up qualified factory: `bd79b40c23b7bcdee338a6ec0df206dabf30f0e6`, SDK
+`409a7176096c06c2dd9b7e491e8dc630951e83b4`. At that clean frozen source the
+unchanged pinned Verus tool closed **34/34 VCs** in the independent positive
+crate. All five wrong-assertion controls then rejected exactly their designated
+assertion, with all 34 positive obligations still closed in every run. Each
+invalidity theorem therefore succeeds independently of the corresponding negative
+failure; the latter is not being interpreted as a solver-produced counterexample.
+The 90-second cap and complete-crate/source/tool/diagnostic checks are unchanged.
+
+Nine focused component/admission tests passed in 0.367s; 43 common Kani admission
+tests passed in 15.231s. The coupling regression checks that the negative control
+uses the constructor named in the positive theorem's postcondition and invokes
+that theorem. Its initial body-only inspection missed two postcondition-only
+references and was corrected; no mathematical invalidity theorem failed.
+Documentation and research-index checks passed. The earlier 469-test qualification
+was preserved as historical and was not relabeled or rerun for this scoped delta.
+
+The final ignored model run is
+`20261105T212510Z-slab-chain-model-866f83df`. Its original input-receipt SHA256 is
+`db5370796a95eb271c9a0312c43aff6fb4faa07fb780c5419639d2df25a20040`.
+Independent final reconsumption passed all six reports, exact negative diagnostics,
+source and staged hashes, clean factory/SDK identities, reviewed inventory and
+installed archive/executable identities. Native fixture source/type guards are
+byte-for-byte unchanged from the historical source; their results are not rerun
+or claimed fresh here. No SDK/runtime change, new assumption, populated-list
+embedding or arbitrary-bump native pop theorem is introduced.
