@@ -18,6 +18,7 @@ import uuid
 import equality_bridge
 import kani
 import minima_owner as owner
+import native_witness
 import run_receipt
 import target_configs
 
@@ -113,6 +114,7 @@ def run(mode, revision, pocket_ic):
         Path(run_receipt.__file__), Path(equality_bridge.__file__), Path(target_configs.__file__),
         Path(kani.__file__), Path(kani.__file__).with_suffix('.toml'),
         Path(__file__).with_name('platform_providers.py'),
+        Path(native_witness.creusot.__file__), *native_witness.INPUTS,
         *[ROOT / 'tests/pocketic' / name for name in ('session.mjs','strict-tick.mjs','package-lock.json')]]
     before = {str(path.relative_to(ROOT)): kani.sha(path) for path in sources}
     stamp = datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%SZ')
@@ -150,11 +152,16 @@ def run(mode, revision, pocket_ic):
             process = target_configs.compile_command([*args, output / 'runtime.rs', '-o', artifact], log, env, output)
             kani.require(process.returncode == 0, 'Target compilation failed; inspect ' + str(output / 'compile.log'))
     kani.validate_diagnostics((output / 'compile.log').read_text())
+    native_hash = native_witness.executable_hash(output / 'witness-native')
+    kani.require(run_receipt.regular(output / 'witness.wasm'), 'Missing or substituted target Wasm')
+    artifacts = {'witness-native': native_hash, 'witness.wasm': kani.sha(output / 'witness.wasm')}
     native = subprocess.run([str(output / 'witness-native')], env=env, cwd=output,
         text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    native_witness.executable_hash(output / 'witness-native', native_hash)
     (output / 'native.log').write_text(native.stdout)
     kani.require(native.returncode == 0 and native.stdout.strip() == '31', 'Native target witness failed')
-    artifacts = {name: kani.sha(output / name) for name in ('witness-native','witness.wasm')}
+    kani.require(run_receipt.regular(output / 'witness.wasm')
+        and kani.sha(output / 'witness.wasm') == artifacts['witness.wasm'], 'Target Wasm changed before execution')
     with tempfile.TemporaryDirectory(prefix='rsx-minima-') as state:
         process = subprocess.run([str(node), str(HOST), str(launcher), str(output / 'witness.wasm'), state,
             mode, str(output / 'execution.json')], cwd=ROOT, env=env,
@@ -163,7 +170,8 @@ def run(mode, revision, pocket_ic):
     verify()
     kani.require(process.returncode == 0, 'Target execution failed; inspect ' + str(output / 'run.log'))
     kani.validate_diagnostics(process.stdout)
-    kani.require(artifacts == {name: kani.sha(output / name) for name in artifacts}, 'Target artifact changed')
+    kani.require(all(run_receipt.regular(output / name) and kani.sha(output / name) == digest
+                    for name, digest in artifacts.items()), 'Target artifact changed')
     result = json.loads((output / 'execution.json').read_text())
     validate_execution(result, mode)
     (output / 'artifacts.json').write_text(json.dumps(artifacts, indent=2) + '\n')
