@@ -10,13 +10,13 @@ plan](docs/next-batch.md) selects ten scoped follow-ups from the latest audit. T
 covers 25 actual page-pool
 methods, their checked guarantees and remaining physical/target boundaries.
 The [parallel report](docs/parallel.md) records source identities and integration.
-The [seventh batch](docs/parallel-batch7.md) implements the ten reviewed follow-ups
-in isolated worktrees. The [sixth batch](docs/parallel-batch6.md) records ten merged provider,
+The [seventh batch](docs/parallel-batch7.md) records ten scoped follow-ups,
+their integrated checkpoints and remaining proof boundaries. The [sixth batch](docs/parallel-batch6.md) records ten merged provider,
 allocator, stable-memory and retained-region workstreams and their exact limits.
 The fifth-batch [component replay](docs/workstreams/component-replay-batch5.md)
 preserves the repaired-tool component results separately from core acceptance.
-The [native image report](docs/workstreams/native-image.md) describes the concrete
-implementation bug found and fixed in the previous round.
+The [runtime-fix ledger](docs/runtime-fixes.md) separates implementation fixes
+from repairs to proof tools and harnesses.
 
 The new foundation checkpoints cover [native byte windows](docs/workstreams/physical.md),
 [buddy metadata transitions](docs/workstreams/buddy.md),
