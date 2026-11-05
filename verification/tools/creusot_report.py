@@ -341,7 +341,7 @@ def theory_goals(text, *, extra_names=()):
     return frozenset(names)
 
 
-def audit_checked_coma(source):
+def audit_checked_coma(source, *, source_path=None):
     """Admit this finite reviewed source/translation's owned-type program helpers.
 
     Source/stage and whole-crate hashes bind the exact helper manifest. Pinned
@@ -354,7 +354,8 @@ def audit_checked_coma(source):
     leaked = {name for name in programs if owned.search(name) and name not in OWNED_PROGRAM_HELPERS}
     constructors = re.findall(r"\bdyn_(?:Debug|PartialEq|Eq|Clone)_[A-Za-z0-9_']+", source)
     leaked.update(name for name in constructors if owned.search(name))
-    require(not leaked, 'Unchecked original-derived helper in checked Coma: ' + str(sorted(leaked)))
+    location = '' if source_path is None else ' at ' + str(source_path)
+    require(not leaked, 'Unchecked original-derived helper in checked Coma' + location + ': ' + str(sorted(leaked)))
 
 
 def input_hashes(roots, files):
@@ -412,7 +413,7 @@ def goal_inventory(proof_root, expected, why3_binary, *, load_paths, config, cwd
         checked = source.is_relative_to(proof_root)
         relative = source.relative_to(translation_root)
         if checked:
-            audit_checked_coma(source.read_text())
+            audit_checked_coma(source.read_text(), source_path=source)
         printed = output_dir / relative.with_suffix('.why')
         printed.parent.mkdir(parents=True, exist_ok=True)
         args = [str(why3_binary), 'prove', '--print-theory', '--config=' + str(config),
