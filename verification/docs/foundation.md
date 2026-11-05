@@ -11,8 +11,11 @@ The fifth batch replaces its whole-control-page word surrogate with actual
 metadata byte permissions, constructs a [fixed native resource](workstreams/resources.md)
 while a separate shared root loan stays live, and exports the actual
 [Store initialization handoff](workstreams/initialization-handoff.md).
-The component claim proof closes at `6f45aa71`; fresh merged proof/control
-qualification remains pending. Earlier 148-report results retain their original
+The component claim proof closes at `6f45aa71`; the repaired-tool initializer
+closes seven reports/43 goals/412 leaves at `29d92b04`. Its fresh whole-source
+inventory contains 180 admitted files/657 goals, with twenty original-derived
+files/twenty-five goals explicitly unproved. Complete proof/control qualification
+remains pending. Earlier 148-report results retain their original
 source identities and resource assumptions.
 
 The same batch checks the [actual coalescing loop](workstreams/allocator-refinement.md)

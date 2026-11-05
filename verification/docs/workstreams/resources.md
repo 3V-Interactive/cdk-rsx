@@ -6,6 +6,12 @@ The complete combined resource/initialization scope is **not yet qualified**.
 Closed component proofs below are checkpoints, not a substitute for the final
 fresh producer, inventory, positive and negative runs over their union.
 
+The final source `29d92b04` freshly inventories 180 admitted files/657
+main-imported goals, alongside twenty original-derived files/twenty-five goals
+explicitly unproved. Its focused actual initializer passes seven reports,
+43 goals and 412 leaves. Complete positive/control replay is still pending;
+the earlier 179-file checkpoints below keep their original identities.
+
 The follow-up actual claim producer closes at `6f45aa71`: one complete report,
 52 main/imported goals and 400 leaves after fresh 179-file/657-goal enumeration.
 This removes the former outstanding producer, while final merged replay remains

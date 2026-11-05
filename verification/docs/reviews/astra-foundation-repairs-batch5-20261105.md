@@ -99,3 +99,21 @@ I inspected commits read-only and executed no compiler, verifier, or tests. My c
 The bootstrap boundary remains important: the existing resolver—including `EQUALITY_PRODUCTION_RUSTC`—selects an initially trusted compiler. Its exact version is checked and its initial path/hash are recorded for drift detection; neither an independently approved compiler hash nor the sysroot/linker/library closure is authenticated. The documentation’s recording-and-rechecking claims fit that scope.
 
 Core proof admission, frontend patches, pins, and proof sources remain unchanged from `6020b7b6`. I inspected source and synthetic-test coverage only; I ran no compiler, verifier, or tests. Both frozen checkouts remain clean. Fresh execution results and final qualification acceptance remain root’s separate evidence.
+
+## Final initializer and scope delta
+
+The independent maximum-effort reviewer also inspected the final core source
+`29d92b044390500f385f6a8516052210d1f7217e`. This addendum covers only the frozen
+page snapshot, checked sequence-assembly helper and explicit scope dispatcher;
+it retains the earlier whole-layer and repair reviews. The focused owner proof
+passes seven reports/43 goals/412 leaves at this source. The complete core and
+controls are separate acceptance work.
+
+No concrete issue found in `29d92b044390500f385f6a8516052210d1f7217e` versus `6020b7b6`, reviewing only the three requested commits.
+
+- `header_format_written` is a checked ghost lemma, with no new assumption or trusted attribute. Its ten sequence updates match the header predicate; indices 64, 65, and 72–79 are distinct and within the required 8192-word sequence.
+- The helper does not depend on `initialize_proof`. The caller still must prove the accumulated writes match physical memory and that the frozen page count remains unchanged.
+- Focused initializer admission requires exactly seven namespace reports, including both the new helper and actual `initialize_proof`. Default qualification retains the whole proof inventory and all eleven controls.
+- Runtime writes, existing contracts, solver budgets, tool pins, trust declarations, and original-goal classification are unchanged.
+
+Reviewed factory `29d92b04`, SDK `409a7176`, and upstream `65349025`; inspected checkouts were clean. No edits, tests, compiler, or prover execution performed. This is a source-review conclusion; the owner’s pending proof run remains separate evidence.

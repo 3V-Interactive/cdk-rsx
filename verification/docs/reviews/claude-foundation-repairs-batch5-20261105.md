@@ -1,6 +1,6 @@
 # Fifth-batch foundation repair reviews: Claude Fable 5.1
 
-Both independent read-only reviews below ran through the actual Claude CLI with
+The independent read-only reviews below ran through the actual Claude CLI with
 `--model claude-fable-5-1 --effort max`. Each returned an authenticated
 `modelUsage` entry for `claude-fable-5-1` with nonzero output. Available tools were
 Read, Glob and Grep; no compiler, solver, shell, nested agent or write capability
@@ -9,10 +9,11 @@ before and after each review. The SDK identity was
 `409a7176096c06c2dd9b7e491e8dc630951e83b4` throughout.
 
 The renewed whole-layer review used factory
-`9a1ce49d6fddcc07d9aa940ad76f07fd4a79bb8b`. Its final narrow addendum used
+`9a1ce49d6fddcc07d9aa940ad76f07fd4a79bb8b`. Its first narrow addendum used
 `69a532817eec0b96238d11ead975bb7f67559200`, covering the fixture roles,
 compiler-diagnostic isolation, actual derived-helper negatives, automated native
-witnesses and pointwise-contract clarification. Source identities supplied by
+witnesses and pointwise-contract clarification. The final initializer/scope
+addendum reviews `29d92b04`. Source identities supplied by
 the owner are distinguished from reviewer observations in the reports.
 The original [whole-layer review](claude-foundation-batch5-20261105.md) is
 preserved separately. These reviews do not certify the pending complete-core
@@ -25,7 +26,7 @@ Index executes one native fixture and Perm executes both fixtures on every run,
 then rechecks their records through translation and proof. N3's fail-closed
 whole-crate gate has since been exercised by the native and component replays;
 the complete core still needs its initializer leaf repaired before acceptance.
-The final addendum's only actionable item was stale documentation naming
+The `69a53281` addendum's only actionable item was stale documentation naming
 `cloned_Option_ref_Run`; the current gate note now records the actual exact
 `clone_Run`/`cloned_Run` pair. Later owner qualification notes also supersede the
 reviewed text's pending-native status.
@@ -127,3 +128,35 @@ The complete page-pool and native producer replay remains pending, and nothing i
 ## Limitations
 
 Read-only review with Read, Glob and Grep; no compiler, solver or test execution; no git diffs. The owner-run statuses for a9fc1fa8, 6020b7b6 and 2e40898c are supplied facts. The pending complete-core proofs and native matrices are not certified by this review, and nothing here extends the trust claim beyond initial compiler provisioning and captured binary drift.
+
+## Final initializer and scope addendum at 29d92b04
+
+The final actual CLI review used factory
+`29d92b044390500f385f6a8516052210d1f7217e`, the same SDK pin and maximum effort.
+Its returned `modelUsage` key was again `claude-fable-5-1`; owner checks confirmed
+clean factory/SDK identities before and after. Read/Glob/Grep remained the only
+enabled tools. The supplied exact diff covered only the frozen header snapshot,
+checked pure header-assembly lemma, its explicit report registration and the
+initializer/handoff/claim/all dispatcher. Both independent requested reviewers
+therefore inspect the final core proof source, while solver acceptance remains
+separate.
+
+The inventory observation below is reconciled by source identity: `6020b7b6`
+had 179 admitted files/655 main-imported goals; the new helper and its imported
+obligation make the freshly printed `29d92b04` inventory 180 files/657 goals.
+The earlier 179/657 records retain their older source/trait-import identities.
+Historical counts are not relabelled as current runs.
+
+**Verdict: no concrete bug or weakening found in the delta.** All four changed files in the worktree match the supplied post-image, and every item you asked me to verify checks out by reading. Frozen identity as supplied: factory 29d92b04, SDK 409a7176, tools 6jsb7a72jzazhdgzpil4sh0w75lk8a70. I did not run git, so worktree-equals-commit and diff-equals-commit-range rest on your check, not mine.
+
+**5965 (page snapshot).** Only ghost text changed. The two new `snapshot!` lets follow the existing `original_words` pattern and are erased. The two `written` updates swap `page_count(**state)` for `*header_pages` inside `snapshot!`. Both `header_proof(0/8, observed_pages(...))` runtime lines appear as unchanged diff context. The `initialize_proof` requires/ensures, `initialize_without_growth`, `header_format`, `initialized`, the `extern_spec!`, the trusted list, `why3find.json` and `WHY3_MAIN_DEFAULTS` are all outside the diff. The new `page_count(**state) == *header_pages` assert is backed by `control_mut`'s page-count-preserving ensures in provider.rs.
+
+**29d (header lemma).** `header_format_written` is `#[check(ghost)]` with an empty body and the single `well_sized` prerequisite. No trusted marker, no axiom, no self-reference, and it passes every audit regex (not `_proof`, no `.backing.`, no `ptr::`). Its ten `set` entries match the ten `header_format` conjuncts one for one, and match the ten `initialization_prefix_write` steps in the same order with identical index and value terms. With ROOT_BYTES 512 and HEADER_OFFSET 576 the indices are words 64, 65, 72 to 79: distinct, below the owner table at word 80, and inside the 8192-word `well_sized` length, so the lemma is non-vacuous. `Seq::set` is the Why3 builtin with no precondition. The caller already needed `well_sized(header_before)` for the first prefix-write step. Linkage is the existing `physical_words(**state) == **written` assert after the tenth step. The EXPECTED entry is added, and `goal_inventory` runs with the full EXPECTED regardless of scope, so a missing Coma file or main goal fails closed.
+
+**20c1 (scopes).** `PROOF_SCOPES` is the single source for both selection and report validation. `scope_paths` reproduces the old tuples exactly: `handoff` equals the old `initialization` paths, `claim` is unchanged, `all` is `page_pool/proof`. `scope_reports('initializer')` yields exactly the 7 `initialize/` reports including `initialize_proof`. The string `initialization` is gone from creusot.py, and no doc, script or CI file invokes `--scope` on creusot.py. Controls remain all-only in both `run()` and `main()`. Focused runs no longer append the 11 controls. `inputs.json` and the PASS line still record the scope. The focused-run test would have failed under the old dispatch, and the initializer test's inclusion/exclusion assertions are independent of the implementation. `test_creusot_report.py` derives fixtures from EXPECTED, so no fixture is stale.
+
+**Observations, non-blocking:**
+- Low: five docs hard-code the 179-file inventory (resources.md, gate-hygiene.md, initialization-handoff.md, parallel.md, page-authority.md). The fresh inventory is now 180 files. Refresh after the full replay.
+- Informational: the docs say 657 goals while your background says 655. Worth reconciling, but it is not touched by this delta.
+
+**Limits.** This is a source reading, not solver evidence. Provability of the lemma and of the aggregation in the 364-line VC is inferred from term shape and constants. The full positive run and the 11 controls remain pending and uncertified, and they must retranslate the new lemma since it lives in a shared proof input.
