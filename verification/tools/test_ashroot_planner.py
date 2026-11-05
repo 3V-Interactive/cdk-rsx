@@ -60,7 +60,7 @@ class PlannerCorrespondenceTests(unittest.TestCase):
 
     def test_deductive_bodies_erase_to_complete_actual_bodies(self):
         actual = (planner.ROOT / 'ashroot/src/planner.rs').read_text()
-        for control in (None, 'semantic', 'erasure'):
+        for control in (None, 'semantic', 'erasure', 'client-semantic'):
             with tempfile.TemporaryDirectory() as folder:
                 output = Path(folder)
                 admit.stage(output, control)
@@ -75,6 +75,26 @@ class PlannerCorrespondenceTests(unittest.TestCase):
                         self.assertEqual(original_body, checked_body)
                 self.assertNotIn('super::admit(', checked)
                 self.assertNotIn('super::charge(', checked)
+
+    def test_erasure_target_full_items_allow_only_the_recorded_bounds_and_attributes(self):
+        actual = (planner.ROOT / 'ashroot/src/planner.rs').read_text()
+        targets = '\n'.join('#[trusted]\n' + planner.item(actual, signature)
+                            for signature in ('fn charge(', 'fn admit<K: Copy + Ord>('))
+        targets = targets.replace('K: Copy + Ord', admit.KEY_BOUNDS)
+        admit.audit_targets(actual, targets)
+        for changed in (targets.replace('rows.push(row);', 'rows.push(row); rows.push(row);'),
+                        targets.replace('extra: usize', 'extra: u64'),
+                        targets.replace('#[trusted]', '#[trusted]\n#[allow(dead_code)]', 1),
+                        targets.replace('DeepModelTy: OrdLogic', 'DeepModelTy: Clone')):
+            with self.subTest(changed=changed), self.assertRaises(RuntimeError):
+                admit.audit_targets(actual, changed)
+
+    def test_checked_client_cannot_import_call_or_alias_unchecked_targets_or_assumptions(self):
+        for source in ('fn bad() { admit(row); }', 'use super::charge as hidden;',
+                       'fn bad() { let hidden = super::admit; }', '#[trusted] fn bad() {}',
+                       'fn bad() { Ghost::conjure() }'):
+            with self.subTest(source=source), self.assertRaises(RuntimeError):
+                admit.audit_checked(source)
 
     def test_exact_source_obligation_inventory_cannot_drop_or_hide_assertions_and_cover(self):
         original = synthetic_report()
@@ -107,7 +127,8 @@ class PlannerCorrespondenceTests(unittest.TestCase):
         original = tomllib.loads((admit.PROOFS / 'original_goals.toml').read_text())['original_source_goals']
         self.assertEqual(len(original), 22)
         self.assertFalse(any(name.startswith('proof/') for name in original))
-        self.assertEqual(set(admit.EXPECTED), {'admit_checked/proof.json', 'charge_checked/proof.json'})
+        self.assertEqual(set(admit.EXPECTED), {'admit_checked/proof.json', 'charge_checked/proof.json',
+                                             'admit_two_owned/proof.json'})
         for path in planner.PROOFS.glob('*.rs'):
             if path.name in ('probe.rs', 'support.rs'):
                 manifest = tomllib.loads(planner.MANIFEST.read_text())

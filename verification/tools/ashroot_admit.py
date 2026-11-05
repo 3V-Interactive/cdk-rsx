@@ -20,11 +20,36 @@ from platform_providers import item
 ROOT = planner.ROOT
 PROOFS = ROOT / 'verification/proofs/ashroot/creusot'
 EXPECTED = {'charge_checked/proof.json': 'vc_charge_checked',
-            'admit_checked/proof.json': 'vc_admit_checked_K'}
+            'admit_checked/proof.json': 'vc_admit_checked_K',
+            'admit_two_owned/proof.json': 'vc_admit_two_owned'}
+KEY_BOUNDS = 'K: Copy + Ord + DeepModel<DeepModelTy: OrdLogic>'
+
+
+def audit_targets(source, targets):
+    """Removing only inserted attributes/bounds must restore full source items."""
+    for name in ('charge', 'admit'):
+        signature = 'fn charge(' if name == 'charge' else 'fn admit<K: Copy + Ord>('
+        staged_signature = signature.replace('K: Copy + Ord', KEY_BOUNDS)
+        target = item(targets, staged_signature)
+        if name == 'admit':
+            target = target.replace(KEY_BOUNDS, 'K: Copy + Ord')
+        creusot.require(target.encode() == item(source, signature).encode(),
+                        'Admit erasure target differs from complete source item: ' + name)
+    restored = targets.replace('#[trusted]\n', '').replace(KEY_BOUNDS, 'K: Copy + Ord')
+    creusot.require(restored == '\n'.join(item(source, 'fn charge(' if name == 'charge'
+        else 'fn admit<K: Copy + Ord>(') for name in ('charge', 'admit')),
+        'Admit erasure target attributes/inventory differ from source')
+
+
+def audit_checked(source):
+    source = re.sub(r'//[^\n]*', '', source)
+    source = re.sub(r'#\[erasure\(super::(?:admit|charge)\)\]', '', source)
+    creusot.require(not re.search(r'\b(?:admit|charge|trusted|assume|conjure|external_body)\b', source),
+                    'Unchecked admit target or assumption referenced by checked code')
 
 
 def stage(output, control=None):
-    source = (ROOT / 'ashroot/src/planner.rs').read_text()
+    source = (ROOT / 'ashroot/src/planner.rs').read_bytes().decode()
     (output / 'src').mkdir()
     context = planner.context((ROOT / 'ashroot/src/lib.rs').read_text())
     context = context.replace('pub enum Error {}', 'pub struct Error;')
@@ -35,15 +60,18 @@ def stage(output, control=None):
     context = context.replace('pub struct RowId<K> {', 'pub struct RowId<K: DeepModel<DeepModelTy: OrdLogic>> {')
     originals = '\n'.join('#[trusted]\n' + item(source, 'fn ' + name + '(' if name == 'charge'
         else 'fn admit<K: Copy + Ord>(') for name in ('charge', 'admit'))
+    originals = originals.replace('K: Copy + Ord', KEY_BOUNDS)
+    audit_targets(source, originals)
     (output / 'src/lib.rs').write_text('#![allow(dead_code, unused_imports)]\n'
+        '#![recursion_limit="256"]\n'
         '#![feature(allocator_api)]\nuse creusot_std::prelude::{trusted, DeepModel, OrdLogic};\nuse std::collections::BTreeSet;\n'
-        + context + originals.replace('K: Copy + Ord>', 'K: Copy + Ord + DeepModel<DeepModelTy: OrdLogic>>') + '\nmod proof;\n')
+        + context + originals + '\nmod proof;\n')
     checked = []
     for name in ('charge', 'admit'):
         signature = 'fn charge(' if name == 'charge' else 'fn admit<K: Copy + Ord>('
         body = item(source, signature).replace('fn ' + name, 'fn ' + name + '_checked', 1)
         if name == 'admit':
-            body = body.replace('charge(', 'charge_checked(').replace('K: Copy + Ord>', 'K: Copy + Ord + DeepModel<DeepModelTy: OrdLogic>>')
+            body = body.replace('charge(', 'charge_checked(').replace('K: Copy + Ord', KEY_BOUNDS)
         attrs = (PROOFS / (name + '.attrs')).read_text()
         creusot.require(not re.search(r'\b(?:trusted|assume|conjure|external_body)\b', attrs), 'Unchecked admit proof annotation')
         if name == 'admit' and control == 'erasure':
@@ -52,8 +80,15 @@ def stage(output, control=None):
         if name == 'admit' and control == 'semantic':
             attrs += '#[ensures(result == Ok(()) && !stdlib::contents(*null_rows).contains(row.deep_model()) ==> (^rows)@ == rows@)]\n'
         checked.append(attrs + body)
-    (output / 'src/proof.rs').write_text('use super::*;\nuse creusot_std::prelude::*;\n#[path="stdlib.rs"] mod stdlib;\n'
-        + '\n'.join(checked) + '\n')
+    client = (PROOFS / 'client.rs').read_text()
+    creusot.require(not re.search(r'\b(?:trusted|assume|conjure|external_body)\b', client), 'Unchecked admit client')
+    if control == 'client-semantic':
+        anchor = 'pub fn admit_two_owned('
+        creusot.require(client.count(anchor) == 1, 'Admit client control anchor changed')
+        client = client.replace(anchor, '#[ensures(result.4 == Ok(()) ==> result.0@.len() == 1)]\n' + anchor)
+    proof = 'use super::*;\nuse creusot_std::prelude::*;\n#[path="stdlib.rs"] mod stdlib;\n' + '\n'.join(checked) + '\n' + client
+    audit_checked(proof)
+    (output / 'src/proof.rs').write_text(proof)
     (output / 'src/stdlib.rs').write_bytes((PROOFS / 'stdlib.rs').read_bytes())
     for name in ('Cargo.toml', 'Cargo.lock', 'why3find.json'):
         (output / name).write_bytes((creusot.PROOF_DIR / name).read_bytes())
@@ -78,7 +113,8 @@ def run(control=None, translate_only=False):
     staged = stage(output, control)
     receipt = run_receipt.write(ROOT, output, {'sources': before, 'staged': staged, 'binaries': binaries, 'control': control,
         'scope': 'actual complete admit/charge bodies; strict erasure; conditional std BTreeSet and Vec leaves; '
-                 'lawful deterministic Ord and logical storage purity premises; no engine ownership theorem'})
+                 'pure deterministic Eq/Ord agree with injective deep-model identity and logical order; '
+                 'owning u64 two-admission consumer; no engine ownership theorem'})
     env = creusot.environment(output)
     env['CARGO_TARGET_DIR'] = str(creusot.INSTALL / 'targets/ashroot-admit')
     env['XDG_CACHE_HOME'] = str(output / 'cache')
@@ -122,9 +158,10 @@ def run(control=None, translate_only=False):
     verify_inputs()
     inventory.verify()
     log = (output / 'run.log').read_text()
-    if control == 'semantic':
-        creusot.require_logical_rejection(log, process.returncode, EXPECTED['admit_checked/proof.json'])
-        summary = creusot_report.validate_negative_directory(root, inventory, EXPECTED, 'admit_checked/proof.json')
+    if control in ('semantic', 'client-semantic'):
+        designated = 'admit_two_owned/proof.json' if control == 'client-semantic' else 'admit_checked/proof.json'
+        creusot.require_logical_rejection(log, process.returncode, EXPECTED[designated])
+        summary = creusot_report.validate_negative_directory(root, inventory, EXPECTED, designated)
         status = 'EXPECTED_SEMANTIC_REJECTION'
     else:
         creusot.require_no_fatal_diagnostics(log, [])
@@ -137,13 +174,13 @@ def run(control=None, translate_only=False):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('action', choices=('positive', 'erasure', 'semantic', 'all'), nargs='?', default='positive')
+    parser.add_argument('action', choices=('positive', 'erasure', 'semantic', 'client-semantic', 'all'), nargs='?', default='positive')
     parser.add_argument('--translate-only', action='store_true')
     args = parser.parse_args()
     try:
         with (creusot.TEMP / '.ashroot-admit-runner.lock').open('w') as lock:
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-            for control in (None, 'erasure', 'semantic') if args.action == 'all' else (None if args.action == 'positive' else args.action,):
+            for control in (None, 'erasure', 'semantic', 'client-semantic') if args.action == 'all' else (None if args.action == 'positive' else args.action,):
                 run(control, args.translate_only)
     except (RuntimeError, subprocess.CalledProcessError, BlockingIOError) as error:
         print('Ashroot admit proof refused: ' + str(error), file=sys.stderr)
