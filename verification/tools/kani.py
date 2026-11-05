@@ -256,7 +256,8 @@ def result_status(suite):
     return 'EXPECTED_COUNTEREXAMPLE' if suite in NEGATIVE_CONTROLS else 'PASS'
 
 
-def validate_run(output, suite, exit_code, *, expected_report_sha256=None, expected_log_sha256=None):
+def validate_run(output, suite, exit_code, *, expected_report_sha256=None, expected_log_sha256=None,
+                 manifest=None):
     """Consume a complete report together with its backend diagnostics."""
     output = Path(output)
     result, log = output / 'result.json', output / 'run.log'
@@ -267,17 +268,17 @@ def validate_run(output, suite, exit_code, *, expected_report_sha256=None, expec
     if expected_log_sha256 is not None:
         require(sha(log) == expected_log_sha256, 'Changed producer diagnostic log')
     validate_diagnostics(log.read_text())
-    return validate_report(json.loads(result.read_text()), suite, exit_code)
+    return validate_report(json.loads(result.read_text()), suite, exit_code, manifest=manifest)
 
 
-def validate_report(report, suite, exit_code):
+def validate_report(report, suite, exit_code, *, manifest=None):
     require(report['tools']['kani'] == PIN['version'], 'Unexpected Kani result version')
     require(report['metadata']['target'] == PIN['target'], 'Unexpected proof target')
     require(report['tools']['rustc'] == PIN['rustc_version'], 'Unexpected proof rustc')
     require(report['tools']['cbmc'].startswith(PIN['cbmc_version'] + ' '), 'Unexpected CBMC')
     summary = report['verification_results']['summary']
     expected = EXPECTED_HARNESSES[suite]
-    obligations = kani_obligations.required(suite, expected)
+    obligations = kani_obligations.required(suite, expected, manifest=manifest)
     count = len(expected)
     require(summary['status'] == 'completed' and summary['executed'] == count
             and summary['total_harnesses'] == count, 'Incomplete or unexpected harness set')
