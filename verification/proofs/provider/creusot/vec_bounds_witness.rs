@@ -4,17 +4,20 @@ use super::super::queries::vec_bounds_query::{admitted, query_bound};
 use super::super::super::borrowed_backing::BorrowedBacking;
 use crate::page_pool::VecBounds;
 
+#[ensures(match result { Ok(()) => true, _ => false })]
 fn owned_queries() -> Result<(), PoolError> {
     let mut image = creusot_std::vec![0xa5u8; PAGE_BYTES * 4];
     {
         let (base, mut whole) = Perm::from_mut(&mut image[..]);
         let live = ghost! { Perm::live_mut(&whole.inner) };
         let payload_start = unsafe { (base as *mut u8).add_live(PAGE_BYTES, live) };
+        let root_cut = snapshot!(ROOT_BYTES@);
+        let metadata_cut = snapshot!((PAGE_BYTES - ROOT_BYTES)@);
         let (root_permission, mut rest_permission) = ghost! {
-            whole.inner.split_at_mut(ROOT_BYTES@)
+            whole.inner.split_at_mut(root_cut.into_ghost().into_inner())
         }.split();
         let (mut metadata_permission, mut payload_permission) = ghost! {
-            rest_permission.inner.split_at_mut((PAGE_BYTES - ROOT_BYTES)@)
+            rest_permission.inner.split_at_mut(metadata_cut.into_ghost().into_inner())
         }.split();
         ghost_let!(mut payload_token = &mut *payload_permission.inner);
         let payload_pointer = core::ptr::slice_from_raw_parts_mut(payload_start, PAGE_BYTES * 3);
@@ -35,7 +38,7 @@ fn owned_queries() -> Result<(), PoolError> {
         let runtime = Run { start: 2, count: 1 };
         pool.mark_proof(Owner::Runtime, runtime, ghost! { state.control_mut() });
         ghost! { super::marked_valid(before_runtime, snapshot!(physical_words(*state)), config, 4, 1, runtime); };
-        assert!(pool.validate_proof(state.borrow()) == Ok(()));
+        assert!(match pool.validate_proof(state.borrow()) { Ok(()) => true, _ => false });
         pool.install_store_proof(ghost! { state.control_mut() })?;
         let view = VecBounds { pointer: base as *mut u8, pages: 4 };
         let metadata = ghost! { state.control() };

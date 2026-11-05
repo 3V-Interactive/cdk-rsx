@@ -98,11 +98,11 @@ def stage(output, control=None):
     (output / 'src/vec_bounds_witness.rs').write_text(witness)
     for name, module in (('queries.rs', 'vec_bounds_query'), ('claim.rs', 'vec_bounds_witness')):
         path = output / 'src' / name
-        path.write_text(path.read_text() + '\n#[path="' + module + '.rs"] mod ' + module + ';\n')
+        path.write_text(path.read_text() + '\n#[path="' + module + '.rs"] pub(in crate::page_pool) mod ' + module + ';\n')
     return {str(p.relative_to(output)): creusot.sha(p) for p in output.rglob('*') if p.is_file()}
 
 
-def run(control=None, translate=False):
+def run(control=None, translate=False, frontend=False):
     run_receipt.checkout(ROOT)
     creusot.validate_source()
     binaries = creusot.validate_binaries()
@@ -112,16 +112,17 @@ def run(control=None, translate=False):
     output = creusot.TEMP / ('vec-bounds-' + datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%SZ')
                             + '-' + (control or 'positive') + '-' + uuid.uuid4().hex[:8])
     output.mkdir()
-    bridge, bridge_paths = equality_bridge.qualify(output, creusot.TOOL / 'bin/rustc', inputs)
+    bridge, bridge_paths = (None, ()) if frontend else equality_bridge.qualify(output, creusot.TOOL / 'bin/rustc', inputs)
     staged = stage(output, control)
     receipt = run_receipt.write(ROOT, output, {'sources': before, 'staged': staged, 'binaries': binaries,
-        'scope': SCOPE, 'control': control, 'selected_support': SUPPORT})
+        'scope': SCOPE, 'control': control, 'selected_support': SUPPORT, 'frontend_only': frontend})
 
     def verify():
         receipt.verify()
         creusot.require(before == {str(p.relative_to(ROOT)): creusot.sha(p) for p in inputs}, 'Bounds source changed')
         creusot.require(binaries == creusot.validate_binaries(), 'Bounds tool changed')
-        equality_bridge.verify(bridge, output, bridge_paths)
+        if bridge is not None:
+            equality_bridge.verify(bridge, output, bridge_paths)
 
     env = creusot.environment(output)
     command = [creusot.TOOL / 'bin/cargo-creusot', 'creusot', '--erasure-check=error',
@@ -138,6 +139,9 @@ def run(control=None, translate=False):
         return output
     creusot.require_no_fatal_diagnostics(log, ())
     creusot.require(result.returncode == 0, 'VecBounds translation failed: ' + str(output / 'run.log'))
+    if frontend:
+        print('UNQUALIFIED_FRONTEND_TRANSLATION_ONLY', output)
+        return output
     root = output / 'verif/page_pool_creusot_rlib/page_pool/proof'
     all_expected = {**creusot_report.EXPECTED, **NEW}
     inventory = creusot_report.goal_inventory(root, all_expected, creusot.TOOL / 'bin/why3',
@@ -176,13 +180,14 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('action', choices=('positive', 'boundary', 'frame', 'erasure', 'all'), nargs='?', default='positive')
     parser.add_argument('--translate-only', action='store_true')
+    parser.add_argument('--frontend-only', action='store_true', help='type/erasure feasibility only; no producer or proof admission')
     args = parser.parse_args()
     try:
-        creusot.require(not args.translate_only or args.action == 'positive', 'Translation requires positive')
+        creusot.require(not (args.translate_only or args.frontend_only) or args.action == 'positive', 'Translation requires positive')
         with (creusot.TEMP / '.vec-bounds.lock').open('w') as lease:
             fcntl.flock(lease, fcntl.LOCK_EX | fcntl.LOCK_NB)
             for control in (None, 'boundary', 'frame', 'erasure') if args.action == 'all' else (None if args.action == 'positive' else args.action,):
-                run(control, args.translate_only)
+                run(control, args.translate_only, args.frontend_only)
     except (RuntimeError, subprocess.CalledProcessError, BlockingIOError) as error:
         print('VecBounds refused: ' + str(error), file=sys.stderr)
         sys.exit(1)
