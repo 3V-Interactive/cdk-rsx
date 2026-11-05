@@ -13,6 +13,8 @@ import uuid
 import creusot
 import creusot_report
 import equality_bridge
+import native_callbacks
+import native_witness
 import provider_resource
 import run_receipt
 
@@ -21,6 +23,8 @@ MEMORY = provider_resource.MEMORY
 REGION = MEMORY.parent / 'memory/region.rs'
 QUERY = ROOT / 'verification/proofs/provider/creusot/vec_bounds_query.rs'
 WITNESS = QUERY.with_name('vec_bounds_witness.rs')
+DIRECT = QUERY.with_name('direct_bytes_frontend.rs')
+NATIVE = ROOT / 'verification/proofs/provider/native/direct_bytes.rs'
 PREFIX = 'queries/vec_bounds_query/'
 NEW = {PREFIX + 'config_query/proof.json': 'vc_config_query',
        PREFIX + 'admitted_client/proof.json': 'vc_admitted_client',
@@ -54,6 +58,18 @@ def annotate(text):
 
 
 def audit(query):
+    creusot.require(re.findall(r'#\[(?:[a-z_:]+::)?trusted\][\s\S]*?\bfn ([a-z_]+)', query) == ['read_query'],
+                    'The only trusted query function must be read_query')
+    ceil = '''extern_spec! {
+    impl usize {
+        #[requires(rhs > 0usize)]
+        #[ensures(result@ == (self@ + rhs@ - 1) / rhs@)]
+        const fn div_ceil(self, rhs: usize) -> usize;
+    }
+}'''
+    creusot.require(query.count('extern_spec!') == 1
+        and provider_resource.complete_item(query, 'extern_spec!') == ceil,
+        'Unexpected standard arithmetic contract')
     creusot.require(query.count('#[trusted]') == 1 and 'Ghost::conjure' not in query
         and not re.search(r'\b(?:assume|admit)\s*!?\(', query), 'Unexpected query trust')
     creusot.require('impl ResourceBacking for VecBounds' not in query,
@@ -64,6 +80,14 @@ def audit(query):
     creusot.require(creusot.function_body(query, 'read_query') ==
         creusot.function_body(provider_resource.POOL.read_text(), 'read'),
         'Raw read differs from the admitted primitive')
+
+
+def audit_witness(witness):
+    creusot.require(not re.search(r'#\[[^\]\n]*\b(?:requires|trusted|ignore|external_body)\b', witness)
+        and 'Ghost::conjure' not in witness and not re.search(r'\b(?:assume|admit)\s*!?\(', witness),
+        'Owning witness must be unconditional and checked')
+    creusot.require('let pages = image.len() / PAGE_BYTES;' in witness
+        and 'Perm::from_mut(&mut image[..])' in witness, 'Page bounds must come from the real owner')
 
 
 def stage(output, control=None):
@@ -84,14 +108,19 @@ def stage(output, control=None):
                       + '\n'.join(annotate(piece) for piece in pieces) + '\n')
     query, witness = QUERY.read_text(), WITNESS.read_text()
     audit(query)
+    audit_witness(witness)
     if control == 'erasure':
         old = 'if bytes.end <= page_pool::ROOT_BYTES {\n            return true;'
         creusot.require(query.count(old) == 1, 'Erasure control changed')
         query = query.replace(old, old.replace('return true;', 'return false;'))
     elif control == 'boundary':
-        old = 'bytes.end <= ROOT_BYTES ||'
-        creusot.require(query.count(old) == 1, 'Boundary control changed')
-        query = query.replace(old, 'bytes.end < ROOT_BYTES ||')
+        old = 'assert!(view.contains_query(0..ROOT_BYTES, metadata));'
+        creusot.require(witness.count(old) == 1, 'Boundary control changed')
+        witness = witness.replace(old, old.replace('assert!(view', 'assert!(!view'))
+    elif control == 'origin':
+        old = 'let view = VecBounds { pointer: base as *mut u8, pages };'
+        creusot.require(witness.count(old) == 1, 'Origin control changed')
+        witness = witness.replace(old, 'let view = VecBounds { pointer: payload_start, pages };')
     elif control == 'frame':
         old = 'assert!(image[0] == 0xa5u8);'
         creusot.require(witness.count(old) == 1, 'Frame control changed')
@@ -102,6 +131,84 @@ def stage(output, control=None):
         path = output / 'src' / name
         path.write_text(path.read_text() + '\n#[path="' + module + '.rs"] pub(in crate::page_pool) mod ' + module + ';\n')
     return {str(p.relative_to(output)): creusot.sha(p) for p in output.rglob('*') if p.is_file()}
+
+
+def byte_frontend_stage(output):
+    stage(output)
+    source = MEMORY.read_text()
+    item = provider_resource.complete_item
+    trait = item(source, 'pub unsafe trait Memory')
+    implementation = item(source, 'unsafe impl Memory for VecMemory')
+    names = ('with_retained_bytes', 'with_retained_bytes_mut')
+    narrowed_trait = 'pub unsafe trait Memory {\n' + '\n'.join(
+        item(trait, 'fn ' + n + '<T>') for n in names) + '\n}'
+    narrowed_impl = 'unsafe impl Memory for VecMemory {\n' + '\n'.join(
+        item(implementation, 'fn ' + n + '<T>') for n in names) + '\n}'
+    helpers = 'impl VecMemory {\n' + item(source, 'fn bounds(&self)') + '\n' + item(
+        source, 'fn check_range(&self,') + '\n}'
+    target = output / 'src/page_pool.rs'
+    target.write_text(target.read_text() + '\n#[path="direct_bytes_native.rs"] mod direct_bytes_native;\n')
+    (output / 'src/direct_bytes_native.rs').write_text('use crate::page_pool;\n'
+        'use super::{VecBounds, RetainedBounds};\n#[path="byte_error.rs"] mod byte_error;\n'
+        'use byte_error::{MemoryError as Error, MemoryResult as Result};\n'
+        + item(source, 'pub struct VecMemory') + '\n' + annotate(narrowed_trait) + '\n'
+        + annotate(narrowed_impl) + '\n' + annotate(helpers)
+        + '\n#[path="direct_bytes_frontend.rs"] mod direct_bytes_frontend;\n')
+    error = (MEMORY.parent / 'memory/error.rs').read_text()
+    old = '#[derive(Debug, Clone, PartialEq, Eq)]'
+    creusot.require(error.count(old) == 1, 'MemoryError derive changed')
+    (output / 'src/byte_error.rs').write_text(error.replace(old,
+        '#[derive(Debug, Clone, PartialEq, Eq, creusot_std::prelude::DeepModel)]'))
+    (output / 'src/direct_bytes_frontend.rs').write_bytes(DIRECT.read_bytes())
+
+
+def complement(frontend):
+    """Explicit frontend/native complement, never a formal producer ticket."""
+    run_receipt.checkout(ROOT)
+    before_paths = tuple(dict.fromkeys([QUERY, WITNESS, DIRECT, NATIVE, Path(__file__),
+        Path(native_callbacks.__file__), *native_callbacks.sources(),
+        *native_witness.INPUTS, *creusot.proof_inputs()]))
+    before = native_witness.snapshot(before_paths)
+    label = 'byte-frontend' if frontend else 'byte-native'
+    output = creusot.TEMP / ('vec-bounds-' + label + '-' + uuid.uuid4().hex[:8])
+    output.mkdir()
+    if frontend:
+        identity = creusot.validate_binaries()
+        byte_frontend_stage(output)
+        command = [creusot.TOOL / 'bin/cargo-creusot', 'creusot', '--erasure-check=error',
+                   '--only=coma', '-j', '4', '--', '--locked', '--offline']
+        env = creusot.environment(output)
+    else:
+        identity = native_witness.compiler_identity()
+        native_callbacks.stage(output)
+        (output / 'main.rs').write_bytes(NATIVE.read_bytes())
+        command = [identity['path'], '--edition=2024', '--target', equality_bridge.TARGET,
+                   '-Cpanic=unwind', output / 'main.rs', '-o', output / 'witness']
+        env = native_witness.environment(Path(identity['path']))
+    staged = {str(p.relative_to(output)): creusot.sha(p) for p in output.rglob('*') if p.is_file()}
+    receipt = run_receipt.write(ROOT, output, {'sources': before, 'staged': staged,
+        'tool': identity, 'scope': label + '; explicitly not a formal physical callback theorem'})
+    with (output / 'run.log').open('w') as log:
+        result = subprocess.run(list(map(str, command)), cwd=output, env=env,
+                                stdout=log, stderr=subprocess.STDOUT, timeout=120)
+    receipt.verify()
+    creusot.require(before == native_witness.snapshot(before_paths), 'Complement source changed')
+    creusot.require(identity == (creusot.validate_binaries() if frontend
+                    else native_witness.compiler_identity()), 'Complement tool changed')
+    creusot.require(result.returncode == 0, 'Complement failed: ' + str(output / 'run.log'))
+    if frontend:
+        creusot.require_no_fatal_diagnostics((output / 'run.log').read_text(), ())
+        print('UNQUALIFIED_DIRECT_BYTES_FRONTEND_ONLY', output)
+    else:
+        with (output / 'native.log').open('w') as log:
+            result = subprocess.run([str(output / 'witness')], cwd=output, env=env,
+                stdout=log, stderr=subprocess.STDOUT, timeout=30)
+        creusot.require(result.returncode == 0 and (output / 'native.log').read_text()
+                        == 'actual_direct_byte_callbacks_ok\n', 'Native byte callback context failed')
+        receipt.verify()
+        creusot.require(before == native_witness.snapshot(before_paths), 'Native source changed')
+        print('PASS_FINITE_NATIVE_COMPLEMENT', output)
+    return output
 
 
 def run(control=None, translate=False, frontend=False):
@@ -164,8 +271,7 @@ def run(control=None, translate=False, frontend=False):
     log = (output / 'run.log').read_text()
     goals = {name: inventory.goals[name] for name in EXPECTED}
     if control:
-        designated = (PREFIX + 'impl_VecBounds/contains_query/proof.json' if control == 'boundary'
-                      else 'claim/vec_bounds_witness/owned_queries/proof.json')
+        designated = 'claim/vec_bounds_witness/owned_queries/proof.json'
         creusot.require_logical_rejection(log, result.returncode, EXPECTED[designated])
         summary = creusot_report.validate_negative_directory(root, goals, EXPECTED, designated)
         status = 'EXPECTED_REJECTION'
@@ -180,7 +286,7 @@ def run(control=None, translate=False, frontend=False):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('action', choices=('positive', 'boundary', 'frame', 'erasure', 'all'), nargs='?', default='positive')
+    parser.add_argument('action', choices=('positive', 'origin', 'boundary', 'frame', 'erasure', 'byte-frontend', 'native', 'all'), nargs='?', default='positive')
     parser.add_argument('--translate-only', action='store_true')
     parser.add_argument('--frontend-only', action='store_true', help='type/erasure feasibility only; no producer or proof admission')
     args = parser.parse_args()
@@ -188,7 +294,10 @@ if __name__ == '__main__':
         creusot.require(not (args.translate_only or args.frontend_only) or args.action == 'positive', 'Translation requires positive')
         with (creusot.TEMP / '.vec-bounds.lock').open('w') as lease:
             fcntl.flock(lease, fcntl.LOCK_EX | fcntl.LOCK_NB)
-            for control in (None, 'boundary', 'frame', 'erasure') if args.action == 'all' else (None if args.action == 'positive' else args.action,):
+            if args.action in ('byte-frontend', 'native'):
+                complement(args.action == 'byte-frontend')
+                sys.exit(0)
+            for control in (None, 'origin', 'boundary', 'frame', 'erasure') if args.action == 'all' else (None if args.action == 'positive' else args.action,):
                 run(control, args.translate_only, args.frontend_only)
     except (RuntimeError, subprocess.CalledProcessError, BlockingIOError) as error:
         print('VecBounds refused: ' + str(error), file=sys.stderr)
