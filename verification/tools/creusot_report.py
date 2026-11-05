@@ -1,7 +1,12 @@
 """Reject incomplete Why3find reports for the checked page-control scope."""
 from pathlib import Path
+from dataclasses import dataclass
+from concurrent.futures import ThreadPoolExecutor
+import hashlib
 import json
 import math
+import re
+import subprocess
 
 
 BASE_METHODS = (
@@ -192,35 +197,147 @@ def report_goals(report, main_goal):
     return goals
 
 
-def validate_report(report, main_goal):
+def validate_report(report, main_goal, expected_goals):
     goals = report_goals(report, main_goal)
+    require(main_goal in expected_goals and set(goals) == set(expected_goals),
+            'Missing or unexpected verification goals: missing='
+            + str(sorted(set(expected_goals) - set(goals))) + ', unexpected='
+            + str(sorted(set(goals) - set(expected_goals))))
     leaves = sum(proved_leaves(node) for node in goals.values())
     require(leaves > 0, 'No prover result')
     return {'goal_count': len(goals), 'prover_leaves': leaves}
 
 
-def validate_expected_rejection(report, main_goal):
+def validate_expected_rejection(report, main_goal, expected_goals):
     goals = report_goals(report, main_goal)
-    require(set(goals) == {main_goal}, 'Unexpected negative-control goals')
+    require(set(goals) == set(expected_goals) == {main_goal}, 'Unexpected negative-control goals')
     leaves, open_goals = proof_counts(goals[main_goal], allow_open=True)
     require(leaves > 0 and open_goals == 1,
             'Negative control must leave exactly its designated subgoal unproved')
     return {'prover_leaves': leaves, 'open_goals': open_goals}
 
 
-def validate_directory(proof_root):
+def validate_directory(proof_root, inventory, expected=EXPECTED):
     proof_root = Path(proof_root)
     require(proof_root.is_dir(), 'Missing proof directory')
+    if isinstance(inventory, GoalInventory):
+        inventory.verify()
+        inventory = inventory.goals
+    require(set(inventory) == set(expected), 'Missing or unexpected source goal inventories')
     found = {path.relative_to(proof_root).as_posix(): path
              for path in proof_root.rglob('proof.json')}
-    require(set(found) == set(EXPECTED),
-            'Missing or unexpected proof files: missing=' + str(sorted(set(EXPECTED) - set(found)))
-            + ', unexpected=' + str(sorted(set(found) - set(EXPECTED))))
+    require(set(found) == set(expected),
+            'Missing or unexpected proof files: missing=' + str(sorted(set(expected) - set(found)))
+            + ', unexpected=' + str(sorted(set(found) - set(expected))))
     summary = {'files': len(found), 'goal_count': 0, 'prover_leaves': 0}
-    for name, main_goal in EXPECTED.items():
+    for name, main_goal in expected.items():
         path = found[name]
         require(not path.is_symlink(), 'Proof-report symlink refused')
-        result = validate_report(parse_report(path.read_text()), main_goal)
+        result = validate_report(parse_report(path.read_text()), main_goal, inventory[name])
         summary['goal_count'] += result['goal_count']
         summary['prover_leaves'] += result['prover_leaves']
     return summary
+
+
+def theory_goals(text):
+    """Read the pinned Why3 printer's *generated* Coma theory, not Coma syntax.
+
+    Why3 has already resolved imports and generated their VCs. Only the current
+    single-Coma-theory format is admitted. No hand parser tries to infer VCs from
+    Rust contracts or Coma `let`s. A changed printer grammar requires review.
+    """
+    # Why3 comments nest. Keep newlines so declaration anchors stay meaningful.
+    output, cursor, depth = [], 0, 0
+    while cursor < len(text):
+        if text.startswith('(*', cursor):
+            depth += 1
+            cursor += 2
+        elif text.startswith('*)', cursor):
+            require(depth > 0, 'Malformed Why3 printer comment')
+            depth -= 1
+            cursor += 2
+        else:
+            char = text[cursor]
+            output.append(char if depth == 0 or char == '\n' else ' ')
+            cursor += 1
+    require(depth == 0, 'Unterminated Why3 printer comment')
+    text = ''.join(output)
+    require(re.findall(r'^\s*theory\s+(\S+)', text, re.M) == ['Coma']
+            and text.rstrip().endswith('\nend'),
+            'Unexpected Why3 theory set')
+    require(not re.search(r'^\s*(?:module|lemma)\b', text, re.M),
+            'Unreviewed Why3 proof declaration')
+    names = re.findall(r"^\s*goal\s+(vc_[A-Za-z0-9_']+)\s*:", text, re.M)
+    require(len(names) == len(re.findall(r'^\s*goal\b', text, re.M)),
+            'Unrecognized generated goal identity')
+    require(len(names) == len(set(names)), 'Duplicate generated goal identity')
+    return frozenset(names)
+
+
+def input_hashes(roots, files):
+    paths = set(Path(path) for path in files)
+    for root in roots:
+        require(root.is_dir(), 'Missing translation/import directory: ' + str(root))
+        paths.update(path for path in root.rglob('*')
+                     if path.is_file() and path.suffix in ('.coma', '.why', '.mlw'))
+    require(all(path.is_file() for path in paths), 'Missing inventory input')
+    return {str(path): hashlib.sha256(path.read_bytes()).hexdigest() for path in sorted(paths)}
+
+
+@dataclass(frozen=True)
+class GoalInventory:
+    goals: dict
+    roots: tuple
+    files: tuple
+    hashes: dict
+
+    def verify(self):
+        require(input_hashes(self.roots, self.files) == self.hashes,
+                'Translation, imports or Why3 changed after goal enumeration')
+
+
+def goal_inventory(proof_root, expected, why3_binary, *, load_paths, config, cwd, env, output_dir):
+    """Enumerate every fresh Coma file before proof search; never read proof.json.
+
+    Call after translation-only and before prove-only. `load_paths` must contain
+    the same pinned package imports as Why3find. The caller authenticates the
+    pinned Why3/Coma implementation; its default standard library remains part
+    of that tool trust boundary. All explicitly supplied imports, translations,
+    configuration and the Why3 executable are content-rechecked after proving.
+    """
+    proof_root, output_dir = Path(proof_root), Path(output_dir)
+    require(proof_root.is_dir(), 'Missing fresh Coma translation directory')
+    require(not any(proof_root.rglob('proof.json')), 'Goal enumeration must precede proof reports')
+    sources = sorted(proof_root.rglob('*.coma'))
+    require(sources and all(not path.is_symlink() for path in sources),
+            'Missing or symlinked Coma translation')
+    roots = tuple(dict.fromkeys((proof_root, *(Path(path) for path in load_paths))))
+    files = (Path(why3_binary), Path(config))
+    before = input_hashes(roots, files)
+    output_dir.mkdir(parents=True, exist_ok=False)
+
+    def enumerate_file(source):
+        relative = source.relative_to(proof_root)
+        printed = output_dir / relative.with_suffix('.why')
+        printed.parent.mkdir(parents=True, exist_ok=True)
+        args = [str(why3_binary), 'prove', '--print-theory', '--config=' + str(config),
+                '--warn-off=unused_variable,axiom_abstract,clone_not_abstract']
+        for path in load_paths:
+            args += ['-L', str(path)]
+        args.append(str(source))
+        with printed.open('w') as out, printed.with_suffix('.log').open('w') as err:
+            process = subprocess.run(args, cwd=cwd, env=env, stdout=out, stderr=err)
+        require(process.returncode == 0, 'Why3 goal enumeration failed: ' + str(printed.with_suffix('.log')))
+        goals = theory_goals(printed.read_text())
+        return (relative.with_suffix('') / 'proof.json').as_posix(), goals
+
+    with ThreadPoolExecutor(max_workers=4) as workers:
+        goals = {name: names for name, names in workers.map(enumerate_file, sources) if names}
+    require(set(goals) == set(expected),
+            'Generated goal-file scope differs: missing=' + str(sorted(set(expected) - set(goals)))
+            + ', unexpected=' + str(sorted(set(goals) - set(expected))))
+    require(all(main in goals[name] for name, main in expected.items()),
+            'Fresh translation lacks a required main goal')
+    inventory = GoalInventory(goals, roots, files, before)
+    inventory.verify()
+    return inventory
