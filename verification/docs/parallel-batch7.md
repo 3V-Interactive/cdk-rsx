@@ -9,16 +9,16 @@ qualified result. Historical research and previous proof identities stay intact.
 
 | Workstream | Status | Initial scope |
 | --- | --- | --- |
-| N1 Receipt coverage | Assigned first wave | Existing receipt policy across older runners and partial model/checkout guards |
-| N2 Kani representation triage | Assigned first wave | Exact mixed-owner LINK lowering discrepancy, independent true/false/native checks |
-| N3 Actual callback capability | Assigned first wave | No-growth VecMemory/VecBounds callback, explicit raw/zeroing/Perm premises |
-| N4 Claim search completeness | Assigned first wave | Search completeness inside committed memory, precise growth-refusal boundary |
-| N5 Owned buddy acquisition | Queued | One real owned page/bin representation through actual selection and checked split |
+| N1 Receipt coverage | Merged scoped qualification | Eight older runners; [scope and exact runs](workstreams/receipt-coverage-batch7.md) |
+| N2 Kani representation triage | Integrating agent investigating | MIR/GOTO preserve the intended address; independent narrow-index C example reproduces the erroneous symbolic write; still unqualified |
+| N3 Actual callback capability | Merged dense checkpoint; sparse open | Actual dense callbacks and malformed retained-image rejection; [sparse frontend/solver limits](workstreams/native-callback-batch7.md) |
+| N4 Claim search completeness | Worker proving actual producer | Checked search lemmas and native witnesses; strengthened whole producer remains open |
+| N5 Owned buddy acquisition | Active second wave | One real owned page/bin representation through actual selection and checked split |
 | N6 General slab invariant | Queued | Parameterized chain/live/bump partition and actual local transitions |
 | N7 Successful facade path | Queued | Successful Heap resize prefix/retirement; separate grow_zeroed consumer |
-| N8 Minima mapping/owner seed | Queued | Small actual owner/generation/page reuse and virtual-map disjointness |
-| N9 Hylix publication seed | Queued | Actual dirty eviction, normal/Err completion and query non-publication |
-| N10 Ashroot planner seed | Queued | Actual planner/delta pilot under complete immutable edge/storage contracts |
+| N8 Minima mapping/owner seed | Active second wave | Small actual owner/generation/page reuse and virtual-map disjointness |
+| N9 Hylix publication seed | Active second wave | Actual dirty eviction, normal/Err completion and query non-publication |
+| N10 Ashroot planner seed | Merged admission checkpoint; full planner open | Actual admit/charge: 27 goals under explicit std/key-model laws; [native complements and remaining scope](workstreams/planner-batch7.md) |
 
 At most four workers run alongside the integrating agent, including external
 reviews. Each task owns an isolated worktree and private mutable tool/cache/output
@@ -33,6 +33,13 @@ bounds, imported laws and producer/consumer premises. No observation-only model
 or successful finite fixture becomes an unconditional ownership/VM theorem.
 Known Kani discrepancy cases stay unqualified until a separately qualified
 repair or supported-fragment result establishes the connection.
+
+The user explicitly authorized genuine runtime bug fixes during verification:
+this is an unpublished prototype. Fix the implementation and affected contracts
+and tests when there is a real defect; do not preserve superseded behavior for
+compatibility. Keep verifier repairs distinct from runtime fixes, and qualify
+actual runtime/performance changes under the repository's normal rules. The
+three merged checkpoints above make no SDK change.
 
 Workers commit authored proof/tool/test source and concise scope notes under
 `verification/`. Generated outputs remain ignored and are removed after findings
