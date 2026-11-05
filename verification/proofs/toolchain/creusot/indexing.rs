@@ -17,28 +17,28 @@ fn selected_array(left: &mut [u64; 8], _right: &mut [u64; 8], index: usize, valu
 mod proof {
     use super::*;
     #[erasure(super::read)]
-    #[requires(index < 8)]
+    #[requires(index < 8usize)]
     #[ensures(result == words@[index@])]
     fn checked_read(words: &[u64; 8], index: usize) -> u64 { words[index] }
 
     #[erasure(super::write)]
-    #[requires(index < 8)]
+    #[requires(index < 8usize)]
     #[ensures((^words)@ == words@.set(index@, value))]
     fn checked_write(words: &mut [u64; 8], index: usize, value: u64) { words[index] = value; }
 
     #[erasure(super::combine)]
-    #[requires(index < 8)]
+    #[requires(index < 8usize)]
     #[ensures((^words)@[index@] == words@[index@] | value)]
-    #[ensures(forall<j: usize> j < 8 && j != index ==> (^words)@[j@] == words@[j@])]
+    #[ensures(forall<j: usize> j < 8usize && j != index ==> (^words)@[j@] == words@[j@])]
     fn checked_combine(words: &mut [u64; 8], index: usize, value: u64) { words[index] |= value; }
 
     #[erasure(super::nested)]
-    #[requires(row < 2 && column < 8)]
+    #[requires(row < 2usize && column < 8usize)]
     #[ensures(result == words@[row@]@[column@])]
     fn checked_nested(words: &[[u64; 8]; 2], row: usize, column: usize) -> u64 { words[row][column] }
 
     #[erasure(super::selected_array)]
-    #[requires(index < 8)]
+    #[requires(index < 8usize)]
     #[ensures((^left)@ == left@.set(index@, value))]
     #[ensures(^right == *right)]
     fn checked_selected_array(left: &mut [u64; 8], right: &mut [u64; 8], index: usize, value: u64) {

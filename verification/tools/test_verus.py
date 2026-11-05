@@ -2,6 +2,7 @@
 """Fail-closed JSON and designated-counterexample checks without solver installation."""
 import json
 from pathlib import Path
+import re
 import unittest
 import tempfile
 from unittest.mock import patch
@@ -146,6 +147,21 @@ class ReportValidationTests(unittest.TestCase):
                     value = report(suite)
                     del value['func-details'][crate + '::' + name]
                     self.reject(value, suite=suite)
+
+    def test_reviewed_identity_list_covers_actual_local_obligated_declarations(self):
+        # Independent source check for these flat, reviewed fixture modules.
+        # This is not a verifier/VC parser or an inventory of vstd imports.
+        for filename, _, _, functions in verus.SUITES.values():
+            source = (verus.PROOFS / filename).read_text()
+            declarations = re.finditer(
+                r'(?m)^(?:pub )?(?:open |closed )?(spec|proof) fn (\w+)\(', source)
+            required = set()
+            for declaration in declarations:
+                header = source[declaration.start():source.index('{', declaration.end())]
+                if declaration[1] == 'proof' or re.search(r'\bdecreases\b', header):
+                    required.add(declaration[2])
+            self.assertTrue(required)
+            self.assertEqual(set(functions), required)
 
     def test_failed_proof_notes_cannot_hide_behind_success_summary(self):
         value = report()
