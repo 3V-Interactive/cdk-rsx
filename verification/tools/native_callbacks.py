@@ -30,21 +30,26 @@ INITIALIZE_LOOP = '_RNvMs_NtNtCs92CoSSnyEbs_4main6memory9page_poolINtB4_4PoolNtB
 SUITES = {
     'initialization-research': ('native_callbacks_feasibility.rs', {PREFIX + 'actual_native_initialization_frontend'}),
     'bounds-research': ('native_callbacks_feasibility.rs', {PREFIX + 'actual_native_bounds_frontend'}),
-    'positive': ('native_callbacks.rs', {PREFIX + name for name in (
+    'dense-positive': ('native_callbacks_dense.rs', {PREFIX + name for name in (
+        'actual_dense_callback_reads_owned_windows_and_returns_result',
+        'actual_dense_callback_frames_loans_rejoins_owner_and_returns_error')}),
+    'dense-frame-negative': ('native_callbacks_dense.rs', {PREFIX + 'negative_actual_dense_callback_changes_neighbor'}),
+    'rejection-positive': ('native_callbacks.rs', {PREFIX + 'wrong_sized_retained_image_rejects_without_changing_owner'}),
+    'sparse-research': ('native_callbacks.rs', {PREFIX + name for name in (
         'actual_callback_root_store_windows_and_rejections',
         'actual_mutable_callback_frames_live_loans_and_rejoins_owner',
-        'actual_mutable_callback_root_store_windows',
-        'wrong_sized_retained_image_rejects_without_changing_owner')}),
-    'runtime-negative': ('native_callbacks_negative.rs', {PREFIX + 'negative_actual_callback_admits_runtime'}),
-    'control-negative': ('native_callbacks_negative.rs', {PREFIX + 'negative_actual_callback_admits_control'}),
-    'hole-negative': ('native_callbacks_negative.rs', {PREFIX + 'negative_actual_callback_admits_free_hole'}),
-    'frame-negative': ('native_callbacks_negative.rs', {PREFIX + 'negative_actual_callback_changes_neighbor'}),
+        'actual_mutable_callback_root_store_windows')}),
+    'runtime-negative-research': ('native_callbacks_negative.rs', {PREFIX + 'negative_actual_callback_admits_runtime'}),
+    'control-negative-research': ('native_callbacks_negative.rs', {PREFIX + 'negative_actual_callback_admits_control'}),
+    'hole-negative-research': ('native_callbacks_negative.rs', {PREFIX + 'negative_actual_callback_admits_free_hole'}),
+    'frame-negative-research': ('native_callbacks_negative.rs', {PREFIX + 'negative_actual_callback_changes_neighbor'}),
 }
 NEGATIVES = {
-    'runtime-negative': 'NEGATIVE_CONTROL_NATIVE_CALLBACK_RUNTIME_ADMITTED',
-    'control-negative': 'NEGATIVE_CONTROL_NATIVE_CALLBACK_CONTROL_ADMITTED',
-    'hole-negative': 'NEGATIVE_CONTROL_NATIVE_CALLBACK_FREE_HOLE_ADMITTED',
-    'frame-negative': 'NEGATIVE_CONTROL_NATIVE_CALLBACK_RUNTIME_NEIGHBOR_CHANGED',
+    'dense-frame-negative': 'NEGATIVE_CONTROL_ACTUAL_DENSE_CALLBACK_NEIGHBOR_CHANGED',
+    'runtime-negative-research': 'NEGATIVE_CONTROL_NATIVE_CALLBACK_RUNTIME_ADMITTED',
+    'control-negative-research': 'NEGATIVE_CONTROL_NATIVE_CALLBACK_CONTROL_ADMITTED',
+    'hole-negative-research': 'NEGATIVE_CONTROL_NATIVE_CALLBACK_FREE_HOLE_ADMITTED',
+    'frame-negative-research': 'NEGATIVE_CONTROL_NATIVE_CALLBACK_RUNTIME_NEIGHBOR_CHANGED',
 }
 CASES = {
     'escape': (None, 'lifetime may not live long enough',
@@ -72,7 +77,7 @@ def sources():
     helpers = [p for p in (ROOT / 'verification/tools').iterdir()
                if p.is_file() and p.suffix in ('.py', '.toml', '.nix', '.patch')]
     return list(dict.fromkeys([*COMPONENTS, SUPPORT, PROOFS / 'native_callbacks.rs',
-        PROOFS / 'native_callbacks_negative.rs', PROOFS / 'native_callbacks_feasibility.rs', NATIVE, MANIFEST, *helpers,
+        PROOFS / 'native_callbacks_negative.rs', PROOFS / 'native_callbacks_feasibility.rs', PROOFS / 'native_callbacks_dense.rs', NATIVE, MANIFEST, *helpers,
         ROOT / 'cdk-rsx/ver1/rust-toolchain.toml']))
 
 
@@ -120,8 +125,8 @@ def run(suite, timeout):
     receipt = run_receipt.write(ROOT, output, {'sources': before, 'staged': staged, 'toolIdentity': tools, 'hostStackBytes': list(resource.getrlimit(resource.RLIMIT_STACK)),
         'loopUnwind': {'default': 10, INITIALIZE_LOOP: 50, FIXTURE_LOOP: 50},
         'objectRepresentation': 'safe Vec<[u8;8]>::into_flattened; not arbitrary Vec allocation histories',
-        'scope': 'native64, constant first-byte offsets and symbolic values in concrete root/Store windows, actual unchanged VecMemory/VecBounds/Region/Pool source; five preallocated '
-                 'pages; callback proof assumes explicit reviewed saved-image fields; native byte equality '
+        'scope': ('native64 actual dense callback, initialized 32-byte Vec, symbolic values/offsets and full native range arithmetic; ' if suite.startswith('dense-') else 'native64 actual provider/region source; five preallocated ')
+                 + 'pages; callback research assumes explicit reviewed saved-image fields; native byte equality '
                  'and full reopen check production initialize/install/Store/Runtime/Store history '
                  'complementarily, not a formal history bridge; no growth, release '
                  'or arbitrary prior histories; concrete byte/loan frames under Kani model; not a '
@@ -132,8 +137,8 @@ def run(suite, timeout):
     command = [kani.LAUNCHER / 'kani', output / 'main.rs', '--target-dir', output / 'target',
                '-Z', 'unstable-options', '--harness-timeout', str(timeout) + 's',
                '--export-json', output / 'result.json']
-    if len(SUITES[suite][1]) == 1:
-        command += ['--harness', next(iter(SUITES[suite][1]))]
+    for harness in sorted(SUITES[suite][1]):
+        command += ['--harness', harness]
     # Keep all unwinding assertions: 50 only for the real 48-word free-summary
     # initializer; every other loop retains the smaller checked bound.
     command += ['--cbmc-args', '--unwindset', INITIALIZE_LOOP + ':50,' + FIXTURE_LOOP + ':50']
