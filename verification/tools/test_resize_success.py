@@ -1,6 +1,5 @@
 """Source admission and negative-control validation; no solver invocation."""
 import copy
-import json
 from pathlib import Path
 import tempfile
 import tomllib
@@ -42,6 +41,7 @@ class ResizeSuccess(unittest.TestCase):
             (source, proof.replace('core::ptr::copy_nonoverlapping(source, destination, count)',
                                   'core::ptr::copy_nonoverlapping(source, destination, count - 1)')),
             (source, proof + '\nfn leak() { source.allocate_pages(2, 1); }'),
+            (source, proof + '\nfn leak() { <ResizeSource as PageSource>::release_pages(source, base, 1); }'),
             (source, proof + '\n#[trusted] fn bypass() {}'),
         ):
             with self.subTest(source=changed_source != source), self.assertRaises(RuntimeError):
@@ -63,7 +63,7 @@ class ResizeSuccess(unittest.TestCase):
         with self.assertRaises(RuntimeError): resize.mutate(proof.replace('if i < 37 {', 'if i < 38 {'), 'wrong-prefix')
 
     def test_erasure_control_refuses_unrelated_failure_crash_and_wrong_method(self):
-        target = 'resize::<impl DirectPath>::resize_proof'
+        target = 'resize::<impl AllocatorHeap<2, 1>>::resize_proof'
         diagnostic = ('error: failed #[erasure] check for ' + target + '\n'
                       'error: aborting due to 1 previous error\nError: Compilation failed\n')
         creusot.require_erasure_rejection(diagnostic, 1, target)

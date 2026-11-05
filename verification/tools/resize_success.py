@@ -19,6 +19,7 @@ import run_receipt
 ROOT = creusot.ROOT
 PROOF = ROOT / 'verification/proofs/allocator/creusot/resize_success.rs'
 SDK = ROOT / 'cdk-rsx/ver1/crates/cdk-rsx-platform/src/transient.rs'
+ALLOCATION = SDK.with_name('allocation.rs')
 FIXTURE = ROOT / 'verification/proofs/allocator/shared/resize_source.rs'
 NATIVE = ROOT / 'verification/proofs/allocator/native/resize_success.rs'
 EXPECTED = {name + '/proof.json': 'vc_' + name for name in (
@@ -63,7 +64,7 @@ def audit(source, proof):
         'Direct-path class guard changed')
     creusot.require('pub type Heap = AllocatorHeap<2, 1>;' in source, 'Ordinary Heap specialization changed')
     ordinary = re.sub(r'#\[erasure\([^\n]+\)\]', '', proof)
-    creusot.require(not re.search(r'\bsuper::run_geometry\b|\b(?:self|source)\.(?:allocate|release|resize|allocate_pages|release_pages)\s*\(', ordinary),
+    creusot.require(not re.search(r'\b(?:run_geometry|allocate|release|resize|allocate_pages|release_pages)\s*\(', ordinary),
                     'Checked code called an unchecked target')
     return original
 
@@ -129,7 +130,9 @@ def stage(output, control=None):
     creusot.require(types[-1].replace('    partial_heads:', '    partial:') == heap,
                     'Receiver alpha-renaming changed representation')
     root += '\n' + '\n'.join(constants + types)
-    root += '\n#[repr(transparent)]\nstruct WritePriority(pub u8);\ntype DirectPath=AllocatorHeap<2,1>;\nimpl DirectPath {\n'
+    priority = re.findall(r'#\[repr\(transparent\)\]\npub struct WritePriority\([^;]+;', ALLOCATION.read_text())
+    creusot.require(priority == ['#[repr(transparent)]\npub struct WritePriority(pub u8);'], 'Priority representation changed')
+    root += '\n' + priority[0] + '\ntype DirectPath=AllocatorHeap<2,1>;\nimpl DirectPath {\n'
     root += '#[trusted]\nunsafe fn allocate(&mut self, source: &mut ResizeSource, layout: Layout, priority: WritePriority) -> *mut u8 {\n' + direct_allocate + '}\n'
     root += '#[trusted]\nunsafe fn release(&mut self, source: &mut ResizeSource, pointer: *mut u8, layout: Layout) {\n' + direct_release + '}\n'
     root += '#[trusted]\nunsafe fn resize(&mut self, source: &mut ResizeSource, pointer: *mut u8, old: Layout, new: Layout, priority: WritePriority) -> *mut u8 {\n' + move + '}\n}\n'
@@ -143,7 +146,7 @@ def stage(output, control=None):
 def run(translate=False, control=None):
     creusot.validate_source()
     binaries = creusot.validate_binaries()
-    paths = list(dict.fromkeys([PROOF, SDK, FIXTURE, Path(__file__), Path(creusot.__file__),
+    paths = list(dict.fromkeys([PROOF, SDK, ALLOCATION, FIXTURE, Path(__file__), Path(creusot.__file__),
         Path(creusot.__file__).with_suffix('.toml'), Path(creusot.__file__).with_suffix('.nix'),
         Path(creusot_report.__file__), Path(run_receipt.__file__), Path(provider_resource.__file__),
         *creusot.FRONTEND_PATCHES, *[creusot.PROOF_DIR / name for name in ('Cargo.toml', 'Cargo.lock', 'why3find.json')]]))
@@ -169,7 +172,7 @@ def run(translate=False, control=None):
     verify()
     log = (output / 'run.log').read_text()
     if control == 'erasure':
-        creusot.require_erasure_rejection(log, result.returncode, 'resize::<impl DirectPath>::resize_proof')
+        creusot.require_erasure_rejection(log, result.returncode, 'resize::<impl AllocatorHeap<2, 1>>::resize_proof')
         print('EXPECTED_ERASURE_REJECTION', output, flush=True)
         return
     creusot.require_no_fatal_diagnostics(log, ())
