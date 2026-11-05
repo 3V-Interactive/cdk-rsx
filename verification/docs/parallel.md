@@ -496,3 +496,13 @@ Astra and Claude Fable 5.1, both at maximum effort, to independently review the
 complete bottom-layer verification again. Their review baseline must be the
 merged code, and their findings must distinguish checked producers from still
 conditional ownership/target assumptions. No raw evidence is committed.
+
+The user expanded this batch to smaller gaps as well. A fourth active worker
+handles Kani diagnostic/status consistency and Verus function-report omissions.
+Prepared `targets` and `stable-io` worktrees queue source-known configuration,
+target-width acceptance, and stable read/write/import contracts as slots become
+free. Root plus four workers remains the ceiling; no nested agents are launched.
+Final independent reviews follow the complete merged batch, including these
+smaller repairs. Tool frontend extensions, if needed for real source syntax,
+must retain strict erasure and receive their own positive/negative fixtures;
+only the integration owner builds/distributes a new immutable verifier pin.
