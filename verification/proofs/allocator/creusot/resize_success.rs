@@ -1,5 +1,6 @@
-//! N7 first interface checkpoint: Layout geometry, owned bytes and retirement.
-//! Layout observations and the raw copy are explicit standard-library TCB.
+//! N7 source-selected direct arms and resize suffix, with owned byte capabilities.
+//! Fixed native64 layouts; not a whole Heap/slab or grow_zeroed theorem.
+//! Layout observations, raw copy and provider poison are explicit std TCB.
 use super::*;
 use core::alloc::Layout;
 use creusot_std::{ghost::{Perm, perm::PermTarget}, prelude::*};
