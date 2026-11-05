@@ -16,9 +16,9 @@ fn negative_release_preserves_user_prefix() {
         // The caller owns all eight reserved bytes even if its requested
         // initialized user prefix was only one byte. Prepare two for the test.
         pointer.cast::<u16>().write(0xcafe);
-        let was_full = heap.proof_release_prefix(slab, 0);
+        let was_full = heap.proof_chain_release_prefix(slab, 0);
         assert!((*slab).live > 0 && was_full);
-        heap.proof_release_nonfinal_tail(pointer, slab, 0, was_full);
+        heap.proof_chain_released(slab, pointer, 0, 0, was_full);
         assert!(pointer.cast::<u16>().read() == NO_SLOT);
         kani::cover!(true, "release control reaches initialized two-byte free link");
         assert!(pointer.cast::<u16>().read() == 0xcafe, "NEGATIVE_CONTROL_SLAB_CHAIN_USER_PREFIX");
