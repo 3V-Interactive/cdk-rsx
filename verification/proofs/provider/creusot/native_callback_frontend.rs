@@ -39,7 +39,7 @@ impl VecMemory {
 }
 
 pub fn concrete_closure_probe() {
-    let mut image = VecMemory { bytes: creusot_std::vec![7u8; 65536], sparse: true };
+    let mut image = VecMemory::from_bytes(creusot_std::vec![7u8; 65536]);
     let read = image.frontend_callback_probe(|_region| Ok(17usize));
     assert!(read == Ok(17usize));
     let write = image.frontend_callback_mut_probe(|_region| Ok(23usize));
