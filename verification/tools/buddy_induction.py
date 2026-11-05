@@ -20,20 +20,7 @@ EXPECTED = {
         'initial_reserved_free_partition', 'final_free_insertion_conservation')},
     'buddy-iteration-negative': {'transient::proofs::negative_consumed_buddy_remains_free'},
 }
-COVERS = {
-    'coalesce_iteration_exact_effect': {
-        'minimum left child merges', 'minimum right child merges',
-        'largest merging iteration', 'missing buddy exits without mutation'},
-    'coalesce_iteration_free_pending_conservation': {
-        'pending cell stays exclusively pending', 'free buddy cell transfers to pending',
-        'unrelated cell stays framed', 'no-merge conservation is reachable'},
-    'initial_reserved_free_partition': {
-        'first reserved cell', 'second reserved cell', 'first free cell', 'last free cell'},
-    'final_free_insertion_conservation': {
-        'minimum pending cell becomes free', 'maximum pending cell becomes free',
-        'unrelated free cell stays free'},
-    'negative_consumed_buddy_remains_free': {'negative reaches a real merge'},
-}
+
 
 
 def stage(source):
@@ -55,12 +42,6 @@ def stage(source):
         'scope': 'one loop-body iteration; order+1<8 is a caller premise; no final free insertion'}
 
 
-def check_covers(report, suite):
-    for result in report['verification_results']['results']:
-        name = result['harness_id'].split('::')[-1]
-        actual = [c['description'].strip('"') for c in result['checks'] if c['category'] == 'cover']
-        kani.require(len(actual) == len(set(actual)) and set(actual) == COVERS[name],
-                     'Missing, duplicate or unexpected iteration reachability check: ' + name)
 
 
 def run(suite, timeout):
@@ -70,7 +51,8 @@ def run(suite, timeout):
     proof = PROOFS / ('buddy_iteration_negative.rs' if suite.endswith('negative') else 'buddy_iteration.rs')
     sources = [kani.PLATFORM / 'transient.rs', kani.PLATFORM / 'allocation.rs',
                proof, PROOFS / 'buddy_support.rs', Path(__file__), Path(kani.__file__),
-               Path(kani.__file__).with_suffix('.toml'), Path(__file__).with_name('buddy_fragments.py')]
+               Path(kani.__file__).with_suffix('.toml'), Path(__file__).with_name('buddy_fragments.py'),
+               *kani.kani_obligations.INPUTS]
     before = {str(p.relative_to(ROOT)): kani.sha(p) for p in sources}
     original = sources[0].read_bytes()
     wrapper, fragment = stage(original)
@@ -104,7 +86,6 @@ def run(suite, timeout):
     kani.EXPECTED_HARNESSES.update(EXPECTED)
     kani.NEGATIVE_CONTROLS['buddy-iteration-negative'] = 'NEGATIVE_CONTROL_COALESCE_BUDDY_REMAINS_FREE'
     summary = kani.validate_report(report, suite, process.returncode)
-    check_covers(report, suite)
     print(json.dumps({'suite': suite, 'summary': summary, 'output': str(output)}, indent=2))
     return output
 
