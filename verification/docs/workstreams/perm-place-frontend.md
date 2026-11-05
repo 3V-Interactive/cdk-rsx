@@ -21,10 +21,9 @@ Separate translation-only effect/escaping-reference and mutable-base rejection c
 ownership claim. Mutations must reject changed pointers, fields, indices,
 operators, pointer-evaluation multiplicity and added/escaped broad borrows.
 
-This candidate is **unqualified** until the integration owner builds its own
-immutable frontend and runs the focused controls plus the complete existing
-frontend suites. The existing Index-qualified pin remains unchanged here. The
-new rule does not solve field-permission splitting or a whole allocator proof.
+The initial candidate required an owner-built immutable frontend and focused
+controls plus the complete existing frontend suites. The qualified fragment
+below does not solve field-permission splitting or a whole allocator proof.
 
 A native control reproduced why this restriction matters: in a raw indexed
 place `(*p).words[switch(&mut p, other)] = value`, the index changes `p` before
@@ -36,3 +35,25 @@ production compiler. A proposed generic eager-Deref normalization was discarded
 before commit. This patch leaves ordinary raw place normalization unchanged.
 The native [control source](../../proofs/toolchain/creusot/perm_places_native.rs)
 is reusable; no generated executable or output is committed.
+
+## Qualified fragment
+
+Owner-built immutable tool
+`/nix/store/ap3x2k9hb7915iqbfda2k113hqjs5fbg-creusot-wrapped`, authenticated by
+the [pin](../../tools/creusot.toml), passes four logical reports, eight fresh
+main/imported goals and eight discharged leaves. Five further functions are
+explicitly translation-only. All thirteen altered-source controls reject their
+designated change, including mutable/computed pointer capture and an extra
+ordinary effect inside a Ghost-typed permission argument. The native two-form
+control also passes on the pinned production compiler.
+
+The indexed suite passes five logical reports and eleven mutations on this same
+tool. The existing frontend passes 22 logical reports, 17 rejection controls and
+five translation-only functions; the closure suite passes ten erasures and
+eleven rejections. No broad or escaping-reference rule was added.
+
+Two earlier fixture attempts stopped at typechecking: the original erasure
+target incorrectly accepted a Ghost argument, and its escaping-reference fixture
+omitted the permission borrow's explicit return lifetime. Both were corrected;
+neither failed attempt was counted as a proof. The shared caller's source,
+staging, tool and independently enumerated goal gates remain mandatory.
