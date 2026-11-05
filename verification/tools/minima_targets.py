@@ -7,7 +7,9 @@ import fcntl
 import hashlib
 import json
 import os
+import re
 import shlex
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -39,12 +41,40 @@ def sdk_source(revision):
 
 
 def tree_hash(root):
+    root = root.resolve(strict=True)
     digest = hashlib.sha256()
     for path in sorted(root.rglob('*')):
+        if path.is_symlink():
+            kani.require(path.resolve(strict=True).is_relative_to(root), 'Dependency link leaves its sealed tree')
+            digest.update(path.relative_to(root).as_posix().encode() + b'\0link\0')
+            digest.update(os.readlink(path).encode() + b'\0')
         if path.is_file():
             digest.update(path.relative_to(root).as_posix().encode() + b'\0')
             digest.update(bytes.fromhex(kani.sha(path)))
     return digest.hexdigest()
+
+
+def execution_environment():
+    env = target_configs.compiler_environment()
+    for name in ('NODE_OPTIONS', 'NODE_PATH', 'NODE_COMPILE_CACHE', 'NODE_V8_COVERAGE'):
+        env.pop(name, None)
+    return env
+
+
+def validate_execution(result, mode):
+    kani.require(mode in ('baseline', 'fixed') and type(result) is dict
+        and set(result) == {'mode', 'directWasm', 'pocketIc', 'response', 'work'}
+        and result['mode'] == mode and result['directWasm'] is True and result['pocketIc'] is True
+        and result['response'] == [32, 29 if mode == 'baseline' else 31],
+        'Target result inventory changed')
+    work = result['work']
+    kani.require(type(work) is list and len(work) == 4, 'Missing target work population')
+    for item, count in zip(work, (0, 1, 1024, 4096)):
+        kani.require(type(item) is dict and set(item) == {'count', 'instructions', 'completed'}
+            and type(item['count']) is int and item['count'] == count
+            and item['completed'] == str(count) and type(item['instructions']) is str
+            and re.fullmatch(r'0|[1-9][0-9]*', item['instructions']) is not None,
+            'Target work or instruction accounting changed')
 
 
 def stage(output, blobs):
@@ -61,10 +91,15 @@ def run(mode, revision, pocket_ic):
     checkout = run_receipt.checkout(ROOT)
     evaluated, blobs = sdk_source(revision)
     rustc = equality_bridge.production_compiler()
-    env = target_configs.compiler_environment()
+    env = execution_environment()
     version = subprocess.check_output([str(rustc), '--version'], env=env, text=True).strip()
     kani.require(version == equality_bridge.VERSIONS['production'], 'Unexpected target compiler')
     compiler_hash = kani.sha(rustc)
+    node_path = shutil.which('node', path=env['PATH'])
+    kani.require(node_path is not None, 'Existing Node installation is required')
+    node = Path(node_path).resolve(strict=True)
+    node_identity = {'path': str(node), 'sha256': kani.sha(node),
+        'version': subprocess.check_output([str(node), '--version'], env=env, text=True).strip()}
     pic = pocket_ic.resolve(strict=True)
     pic_hash = kani.sha(pic)
     dependencies = (ROOT / 'tests/pocketic/node_modules').resolve(strict=True)
@@ -88,6 +123,7 @@ def run(mode, revision, pocket_ic):
         'evaluatedSdk': evaluated, 'mode': mode,
         'compiler': {'path': str(rustc), 'version': version, 'sha256': compiler_hash},
         'pocketIc': {'path': str(pic), 'sha256': pic_hash},
+        'node': node_identity,
         'nodeModules': {'path': str(dependencies), 'sha256': dependency_hash},
         'scope': 'exact selected complete Root/Block bodies from evaluatedSdk; Global allocator context; '
                  'native64, actual wasm32 in Node and PocketIC; fixed raw regression and matched useful validation loop; '
@@ -98,6 +134,7 @@ def run(mode, revision, pocket_ic):
         kani.require(sdk_source(evaluated['commit'])[0] == evaluated, 'Evaluated SDK source changed')
         kani.require(before == {name: kani.sha(ROOT / name) for name in before}, 'Target source changed')
         kani.require(kani.sha(rustc) == compiler_hash and kani.sha(pic) == pic_hash
+            and kani.sha(node) == node_identity['sha256']
             and tree_hash(dependencies) == dependency_hash, 'Target execution input changed')
 
     with (output / 'compile.log').open('w') as log:
@@ -114,7 +151,7 @@ def run(mode, revision, pocket_ic):
     kani.require(native.returncode == 0 and native.stdout.strip() == '31', 'Native target witness failed')
     artifacts = {name: kani.sha(output / name) for name in ('witness-native','witness.wasm')}
     with tempfile.TemporaryDirectory(prefix='rsx-minima-') as state:
-        process = subprocess.run(['node', str(HOST), str(launcher), str(output / 'witness.wasm'), state,
+        process = subprocess.run([str(node), str(HOST), str(launcher), str(output / 'witness.wasm'), state,
             mode, str(output / 'execution.json')], cwd=ROOT, env=env,
             text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
     (output / 'run.log').write_text(process.stdout)
@@ -123,11 +160,7 @@ def run(mode, revision, pocket_ic):
     kani.validate_diagnostics(process.stdout)
     kani.require(artifacts == {name: kani.sha(output / name) for name in artifacts}, 'Target artifact changed')
     result = json.loads((output / 'execution.json').read_text())
-    kani.require(result['mode'] == mode and result['directWasm'] and result['pocketIc']
-        and result['response'] == [32, 29 if mode == 'baseline' else 31]
-        and [item['count'] for item in result['work']] == [0,1,1024,4096]
-        and all(int(item['completed']) == item['count'] for item in result['work']),
-        'Target result inventory changed')
+    validate_execution(result, mode)
     (output / 'artifacts.json').write_text(json.dumps(artifacts, indent=2) + '\n')
     print('Target qualification complete: ' + str(output), flush=True)
     return output
