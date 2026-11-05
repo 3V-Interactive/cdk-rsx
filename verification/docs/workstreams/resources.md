@@ -73,6 +73,14 @@ lemmas preserve zero ownership words across prefix writes and preserve header
 fields across ownership marking. No additional capability, axiom or runtime
 operation is used. The remaining full union still requires fresh qualification.
 
+The complete `cc9f9c04` candidate passed fresh source/erasure and all seven
+comparison/count producer gates, with 179 independently enumerated files and
+657 main/imported goals. Its full positive run closed 178 files and failed on
+four leaves of the generic claim main. The actual native constructor file closed
+all 60 of its main/imported goals and 290 leaves, conditional on that remaining
+claim producer. This is an unsuccessful union qualification, not a full pass;
+the follow-up claim composition changes require a fresh union run.
+
 ## Deliberate limits and trust
 
 This is a usable proof-side implementation of the production generic Backing
