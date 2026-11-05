@@ -82,6 +82,8 @@ pub(super) fn initialize_and_install_borrowed_image(image: &mut [u8], clear_one:
             payload_start, payload_len);
         let payload = unsafe { Perm::as_mut(payload_pointer, ghost!(&mut **payload_token)) };
         let backing = BorrowedBacking { base: base as *mut u8, pages, payload };
+        let original_payload = snapshot!(backing_payload(backing));
+        proof_assert!(*original_payload == original.subsequence(PAGE_BYTES@, original.len()));
         assert!(backing.page_observation() == pages);
         assert!(backing.base_observation() == base as *mut u8);
         let config = Config { reserved_pages: 1, max_pages: pages, alignment_origin: 0, protected: None };
@@ -109,9 +111,16 @@ pub(super) fn initialize_and_install_borrowed_image(image: &mut [u8], clear_one:
             proof_assert!(payload_zero_run(pool.backing, run));
             proof_assert!(backing_payload(pool.backing)[0] == 0u8);
             proof_assert!(backing_payload(pool.backing)[PAGE_BYTES@ - 1] == 0u8);
+            let before_handoff = snapshot!(*state);
             handoff_payload(state.borrow_mut(), run);
+            ghost! { forget_bound(snapshot!(pool.backing), before_handoff, snapshot!(*state)); };
         }
+        proof_assert!(word_at(physical_words(*state), HEADER_OFFSET, 2usize) == 0u64);
+        proof_assert!(word_at(physical_words(*state), HEADER_OFFSET, 3usize) == !0u64);
         let result = pool.install_store_proof(ghost! { state.control_mut() });
+        proof_assert!(match result { Ok(()) => true, _ => false });
+        proof_assert!(word_at(physical_words(*state), HEADER_OFFSET, 2usize) == 1u64);
+        proof_assert!(word_at(physical_words(*state), HEADER_OFFSET, 3usize) == !1u64);
         ghost! { metadata_word(state.control(), HEADER_OFFSET + 16); };
         ghost! { metadata_word(state.control(), HEADER_OFFSET + 24); };
         proof_assert!(decode_word(state.control.val_unsized()@, (HEADER_OFFSET + 16usize - ROOT_BYTES)@) == 1u64);
@@ -120,11 +129,16 @@ pub(super) fn initialize_and_install_borrowed_image(image: &mut [u8], clear_one:
         proof_assert!(root@ == *root_before);
         proof_assert!(root@ == original.subsequence(0, ROOT_BYTES@));
         let backing = pool.into_backing_proof();
+        let returned_payload = snapshot!(backing_payload(backing));
+        proof_assert!(returned_payload.len() == original_payload.len());
+        proof_assert!(forall<j> 0 <= j && j < original_payload.len() ==> returned_payload[j] ==
+            if clear_one && j < PAGE_BYTES@ { 0u8 } else { original_payload[j] });
         if clear_one {
             assert!(backing.payload[0] == 0u8);
             assert!(backing.payload[PAGE_BYTES - 1] == 0u8);
         }
         drop(backing);
+        proof_assert!(payload_token.val_unsized()@ == *returned_payload);
         let final_metadata = snapshot!(state.control.val_unsized()@);
         drop(state);
         proof_assert!(metadata_token.val_unsized()@ == *final_metadata);
@@ -133,6 +147,7 @@ pub(super) fn initialize_and_install_borrowed_image(image: &mut [u8], clear_one:
         drop(metadata_permission);
         proof_assert!(*payload_token.ward() == *payload_key);
         let final_payload = snapshot!(payload_token.val_unsized()@);
+        proof_assert!(*final_payload == *returned_payload);
         drop(payload_token);
         drop(payload_permission);
         proof_assert!(rest_permission.inner.val_unsized()@ == final_metadata.concat(*final_payload));
@@ -143,6 +158,7 @@ pub(super) fn initialize_and_install_borrowed_image(image: &mut [u8], clear_one:
         proof_assert!(final_root.len() == ROOT_BYTES@);
         proof_assert!(final_metadata.len() == (PAGE_BYTES - ROOT_BYTES)@);
         ghost! { metadata_join(final_root, final_metadata, final_payload); };
+        ghost! { payload_join(original, final_root, final_metadata, final_payload, clear_one); };
         proof_assert!(whole.inner.val_unsized()@.subsequence(ROOT_BYTES@, PAGE_BYTES@) == *final_metadata);
         drop(whole);
         (result, final_metadata)
@@ -151,6 +167,21 @@ pub(super) fn initialize_and_install_borrowed_image(image: &mut [u8], clear_one:
     ghost! { decode_window(snapshot!(image@), ROOT_BYTES, PAGE_BYTES, HEADER_OFFSET + 16); };
     ghost! { decode_window(snapshot!(image@), ROOT_BYTES, PAGE_BYTES, HEADER_OFFSET + 24); };
     result
+}
+
+#[check(ghost)]
+#[requires(PAGE_BYTES@ <= original.len())]
+#[requires(root.len() == ROOT_BYTES@ && metadata.len() == (PAGE_BYTES - ROOT_BYTES)@)]
+#[requires(payload.len() == original.len() - PAGE_BYTES@)]
+#[requires(forall<j> 0 <= j && j < payload.len() ==> payload[j] ==
+    if clear_one && j < PAGE_BYTES@ { 0u8 } else { original[PAGE_BYTES@ + j] })]
+#[ensures(forall<i> PAGE_BYTES@ <= i && i < original.len() ==>
+    root.concat(metadata.concat(*payload))[i] ==
+        if clear_one && i < 2 * PAGE_BYTES@ { 0u8 } else { original[i] })]
+fn payload_join(original: Snapshot<Seq<u8>>, root: Snapshot<Seq<u8>>,
+    metadata: Snapshot<Seq<u8>>, payload: Snapshot<Seq<u8>>, clear_one: bool) {
+    proof_assert!(forall<j> 0 <= j && j < payload.len() ==>
+        root.concat(metadata.concat(*payload))[PAGE_BYTES@ + j] == payload[j]);
 }
 
 #[check(ghost)]

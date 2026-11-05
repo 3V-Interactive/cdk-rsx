@@ -113,6 +113,7 @@ pub(super) fn physical_bound<B: ResourceBacking>(backing: B, state: PhysicalStat
 pub(super) fn payload_zero_run<B: ResourceBacking>(backing: B, run: Run) -> bool {
     pearlite! { 1usize <= run.start && 0usize < run.count
         && run.start@ + run.count@ <= backing_pages(backing)@
+        && (run.start@ + run.count@ - 1) * PAGE_BYTES@ <= backing_payload(backing).len()
         && forall<p: usize, byte> run.start <= p && p@ < run.start@ + run.count@
             && 0 <= byte && byte < PAGE_BYTES@ ==>
             backing_payload(backing)[(p@ - 1) * PAGE_BYTES@ + byte] == 0u8 }
@@ -126,6 +127,8 @@ pub(super) fn initialized_bytes<B: ResourceBacking>(backing: Snapshot<B>, state:
 #[check(ghost)]
 #[requires(payload_zero_run(*backing, run))]
 #[requires(run.start <= page && page@ < run.start@ + run.count@ && byte < PAGE_BYTES)]
+#[ensures(0 <= (page@ - 1) * PAGE_BYTES@ + byte@)]
+#[ensures((page@ - 1) * PAGE_BYTES@ + byte@ < backing_payload(*backing).len())]
 #[ensures(backing_payload(*backing)[(page@ - 1) * PAGE_BYTES@ + byte@] == 0u8)]
 pub(super) fn initialized_byte<B: ResourceBacking>(backing: Snapshot<B>, run: Run, page: usize, byte: usize) {}
 
@@ -141,6 +144,19 @@ pub(super) fn initialized_byte<B: ResourceBacking>(backing: Snapshot<B>, run: Ru
 #[requires(physical_bytes(*after).len() == physical_bytes(*before).len())]
 #[ensures(physical_bound(*after_backing, *after) && physical_ready(*after))]
 pub(super) fn metadata_frame<B: ResourceBacking>(before_backing: Snapshot<B>, after_backing: Snapshot<B>,
+    before: Snapshot<PhysicalState>, after: Snapshot<PhysicalState>) {}
+
+// Forgetting cleanliness only weakens a bound; the forget operation itself
+// needs no payload owner or ownership premise.
+#[check(ghost)]
+#[requires(physical_bound(*backing, *before))]
+#[requires(physical_ready(*after))]
+#[requires(page_count(*after) == page_count(*before))]
+#[requires(physical_byte_key(*after) == physical_byte_key(*before))]
+#[requires(forall<p: usize> p < page_count(*before) && clean_pages(*after)[p@] ==>
+    clean_pages(*before)[p@])]
+#[ensures(physical_bound(*backing, *after))]
+pub(super) fn forget_bound<B: ResourceBacking>(backing: Snapshot<B>,
     before: Snapshot<PhysicalState>, after: Snapshot<PhysicalState>) {}
 
 impl<'p> PhysicalState<'p> {

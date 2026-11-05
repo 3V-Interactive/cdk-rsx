@@ -37,6 +37,9 @@ PROOF_FILES = tuple(PROOF_DIR / name for name in (
 )) + (ROOT / 'verification/proofs/provider/creusot/copy_fill.rs',)
 ERASURE_TARGETS = tuple(PROOF_DIR / n for n in ('equality_targets.rs', 'option_equality_targets.rs')) + (PROOF_DIR.parent / 'shared/count_model.rs', ROOT / 'verification/proofs/provider/creusot/borrowed_backing.rs')
 MODEL_CONTROLS = {
+    'payload-bound-model': ('provider.rs',
+        '\n        && (run.start@ + run.count@ - 1) * PAGE_BYTES@ <= backing_payload(backing).len()',
+        '', 'provider/initialized_byte'),
     'dirty-handoff': ('provider.rs',
         'proof_assert!(!initialized_run(**state, run));',
         'proof_assert!(initialized_run(**state, run));', 'provider/handed_out_payload_is_dirty'),
@@ -60,7 +63,7 @@ ERASURE_CONTROLS = {
                     zero_payload(&mut self.backing, p * PAGE_BYTES..end.min(committed) * PAGE_BYTES,
                         ghost!(&mut **state));
                 }''',
-        '()',
+        '{}',
         'page_pool::proof::claim::<impl page_pool::Pool<B>>::claim_proof',
     ),
     'claim-zero-erasure': (
@@ -409,7 +412,7 @@ def run(translate_only, control=None, *, extra_inputs=(), scope='all'):
         return
     if control in MODEL_CONTROLS:
         name = MODEL_CONTROLS[control][3]
-        goal = 'vc_' + name.split('/')[-1]
+        goal = creusot_report.EXPECTED[name + '/proof.json']
         report_path = output / 'verif/page_pool_creusot_rlib/page_pool/proof' / name / 'proof.json'
         require(result.returncode != 0 and report_path.is_file(),
                 'False equality-model mapping did not produce a failed proof')
