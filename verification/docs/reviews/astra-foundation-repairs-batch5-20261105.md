@@ -35,8 +35,8 @@ The authored reports below retain their original wording and source identities.
 
 Source review supports the index repairs and the subsequent permission repair at `d476219c0098a7113517f3c3585378ca18bd1ddb`. Fresh binary and regression qualification remains necessary.
 
-- **High severity, confirmed and repaired:** the earlier permission rewrite discarded callee evaluation. `permission_deref_args` recognized `FnDef` identity but returned only its arguments; both immediate-dereference paths skipped `fun`. The concrete mutation  
-  `(*({ *calls += 1; Perm::as_ref })(pointer, { *calls += 1; own })).words[0]`  
+- **High severity, confirmed and repaired:** the earlier permission rewrite discarded callee evaluation. `permission_deref_args` recognized `FnDef` identity but returned only its arguments; both immediate-dereference paths skipped `fun`. The concrete mutation
+  `(*({ *calls += 1; Perm::as_ref })(pointer, { *calls += 1; own })).words[0]`
   executes two increments but normalized like the existing one-increment target. The integration owner confirmed acceptance on `dcjp` at `faa4000b`. This was an actual frontend correspondence defect, independent of the ownership trust boundary.
 
 - **Permission fix:** `d476219c` returns the callee alongside the arguments and normalizes it exactly once, before pointer and permission, in both expression and place paths. It preserves the restrictions to the actual permission intrinsics, immediate dereference, and immutable `VarRef` pointer operands. Computed/mutable pointers and escaping/let-bound references retain their previous paths. No remaining concrete counterexample found in this narrow repair.

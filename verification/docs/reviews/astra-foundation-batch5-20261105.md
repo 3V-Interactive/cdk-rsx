@@ -13,7 +13,7 @@ Reviewed factory `c018e9da12b7da3fd40e4851c5fb9c62e6ca8c40` and SDK `409a7176096
 
 Three findings need resolution before accepting the broader qualification:
 
-1. **High severity; high confidence in the source analysis: builtin indexed reads capture the array value too early.**  
+1. **High severity; high confidence in the source analysis: builtin indexed reads capture the array value too early.**
    [The index patch, line 52](../../tools/patches/creusot-erasure-index.patch) normalizes the base as a value before evaluating the index. Rust evaluates the base as a place and reads its element after index effects.
 
    These safe, in-bounds bodies differ:
@@ -28,7 +28,7 @@ Three findings need resolution before accepting the broader qualification:
 
    This threatens the source-linkage boundary even without unsafe code or Perm aliases. The smallest correct repair is to retain place evaluation and perform the element read after the index; conservatively rejecting effectful indexed reads is an interim alternative. Qualification needs this strict-erasure negative, a reachable logical consumer, and retained pure/nested/overloaded-index controls. Current allocator consumers use scalar indices, so this does not demonstrate an allocator malfunction.
 
-2. **Medium severity; high confidence in the source analysis: nested indexed places omit intermediate bounds-check ordering.**  
+2. **Medium severity; high confidence in the source analysis: nested indexed places omit intermediate bounds-check ordering.**
    [Place normalization, lines 90–94](../../tools/patches/creusot-erasure-index.patch) accumulates projections without an operation marking each bounds check. For `words: [[u64; 1]; 1]`, compare:
    ```rust
    words[row][{ *calls += 1; 0 }] = 7;
@@ -37,7 +37,7 @@ Three findings need resolution before accepting the broader qualification:
 
    Preserve each indexing check before subsequent projection effects, or reject these effectful nested forms. Add a strict negative tied to the native observation. This has lower immediate proof impact because current checked consumers establish valid indices; it nevertheless limits any claim of general erasure equivalence.
 
-3. **Medium severity; confirmed source-level acceptance gap: equality/count producers lack complete metadata and compiled-input binding.**  
+3. **Medium severity; confirmed source-level acceptance gap: equality/count producers lack complete metadata and compiled-input binding.**
    [equality_bridge.py:230](../../tools/equality_bridge.py) reads unsealed `inputs.json`, accepts its source map by subset comparison—so `{}` passes—and checks only that staged `page_pool.rs` starts with production bytes. It does not authenticate the generated proof tail or `main.rs`. The existing [test fixture:112](../../tools/test_equality_bridge.py) actually supplies production-only staging and an empty source map.
 
    Separately, [kani.py:333](../../tools/kani.py) creates the compiled `main.rs`, but [post-run validation:396](../../tools/kani.py) does not recheck it. Thus complete source provenance is not established even when report/log identities are correct. This does **not** show that the fresh proofs were falsified.
