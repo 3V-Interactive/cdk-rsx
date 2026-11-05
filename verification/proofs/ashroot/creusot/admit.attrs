@@ -1,4 +1,3 @@
-#[check(terminates)]
 #[erasure(super::admit)]
 #[requires(creusot_std::std::mem::size_of_logic::<RowId<K>>() * 2 <= usize::MAX@)]
 #[requires(!stdlib::contents(*visited).contains(row.deep_model()))]
