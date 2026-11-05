@@ -71,7 +71,7 @@ class ControlDispatch(unittest.TestCase):
         self.assertIn('claim/marked_valid/proof.json', selected)
         self.assertIn('provider/resource_admission/committed_claim_borrowed_image/proof.json', selected)
         self.assertIn('provider/resource_admission/actual_committed_owner_witness/proof.json', selected)
-        self.assertIn('release/release_exact_client/proof.json', selected)
+        self.assertIn('release/impl_Pool_B/release_proof/proof.json', selected)
         self.assertNotIn('claim/impl_Pool_B/claim_proof/proof.json', selected)
 
     def test_translation_only_does_not_schedule_proof_search(self):
