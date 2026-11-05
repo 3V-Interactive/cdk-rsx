@@ -5,7 +5,6 @@ import argparse
 import datetime
 import fcntl
 import json
-import re
 import subprocess
 import sys
 import uuid
@@ -72,15 +71,6 @@ def stage(output, control):
     buddy.write_text(buddy.read_text() + '\n#[path="acquire.rs"] mod acquire;\n')
     (output / 'src/acquire.rs').write_text(proof)
     return {str(p.relative_to(output)): creusot.sha(p) for p in output.rglob('*') if p.is_file()}
-
-
-def require_negative_diagnostics(log, exit_code):
-    creusot.require(type(exit_code) is int and exit_code == 1, 'Unexpected acquisition control exit code')
-    errors = re.findall(r'^(?:Error:|error:|error\[[^]]+\]:).*$', log, re.M)
-    creusot.require(re.findall(r'^Goal Coma\.([^:\s]+):', log, re.M) == ['vc_split_metadata_proof']
-        and errors == ['Error: 1 unproved file', "Error: 'why3find prove' failed"]
-        and 'panicked at' not in log and 'internal compiler error' not in log,
-        'Unexpected acquisition control diagnostics')
 
 
 def run(control=None, translate_only=False):
@@ -156,7 +146,7 @@ def run(control=None, translate_only=False):
                                 cwd=output, env=env, stdout=log, stderr=subprocess.STDOUT)
     qualified()
     if control in ('semantic', 'coverage'):
-        require_negative_diagnostics((output / 'run.log').read_text(), result.returncode)
+        allocator.require_logical_rejection((output / 'run.log').read_text(), result.returncode, 'vc_split_metadata_proof')
         creusot_report.validate_negative_directory(reports, inventory, EXPECTED, 'acquire/split_metadata_proof/proof.json')
         print('EXPECTED_SEMANTIC_REJECTION', flush=True)
     else:
