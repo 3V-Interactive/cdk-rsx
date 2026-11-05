@@ -294,11 +294,14 @@ def run(translate_only, control=None):
         source = staged_proof.read_text()
         require(source.count(old) == 1, 'Missing comparison-model control target')
         staged_proof.write_text(source.replace(old, new))
+    staged_paths = sorted((output / 'src').rglob('*.rs')) + [output / name for name in
+                         ('Cargo.toml', 'Cargo.lock', 'why3find.json')]
+    staged_before = {str(path.relative_to(output)): sha(path) for path in staged_paths}
     (output / 'inputs.json').write_text(json.dumps({
         'factory': git(ROOT, 'rev-parse', 'HEAD'),
         'sdk': git(ROOT / 'cdk-rsx', 'rev-parse', 'HEAD'),
         'sdk_status': git(ROOT / 'cdk-rsx', 'status', '--porcelain'),
-        'sources': before, 'creusot_revision': PIN['revision'],
+        'sources': before, 'staged': staged_before, 'creusot_revision': PIN['revision'],
         'creusot_frontend_patches': PIN['frontend_patches'],
         'nix_store': str(TOOL.resolve()), 'binaries': binaries, 'negative_control': control,
     }, indent=2) + '\n')
@@ -307,15 +310,15 @@ def run(translate_only, control=None):
                 'page_pool/proof/' + MODEL_CONTROLS[control][3] if control in MODEL_CONTROLS
                 else 'page_pool/proof')
     # Leave room for other isolated worktrees on the shared 64-core host.
-    args = [TOOL / 'bin/cargo-creusot', 'creusot', '--erasure-check=error', '-j', '8', selected]
-    if translate_only:
-        args += ['--only=coma']
-    args += ['--', '--locked']
+    args = [TOOL / 'bin/cargo-creusot', 'creusot', '--erasure-check=error', '-j', '8', selected,
+            '--only=coma', '--', '--locked']
     equality_bridge.verify(bridge, output, bridge_paths)
     with (output / 'run.log').open('w') as log:
         result = subprocess.run([str(a) for a in args], cwd=output, env=environment(output),
                                 stdout=log, stderr=subprocess.STDOUT)
     require(before == {str(p.relative_to(ROOT)): sha(p) for p in paths}, 'Proof inputs changed during run')
+    require(staged_before == {str(path.relative_to(output)): sha(path) for path in staged_paths},
+            'Staged proof changed during translation')
     equality_bridge.verify(bridge, output, bridge_paths)
     if control in ERASURE_CONTROLS:
         log = (output / 'run.log').read_text()
@@ -335,12 +338,36 @@ def run(translate_only, control=None):
                         'Unrelated erasure-control tool failure: ' + line)
         print('EXPECTED_' + control.upper().replace('-', '_') + '_REJECTION: ' + str(output))
         return
+    require(result.returncode == 0, 'Creusot translation failed; see ' + str(output / 'run.log'))
+    proof_root = output / 'verif/page_pool_creusot_rlib/page_pool/proof'
+    inventory = creusot_report.goal_inventory(
+        proof_root, creusot_report.EXPECTED, TOOL / 'bin/why3',
+        load_paths=[TOOL / 'share/why3find/packages/creusot'],
+        config=TOOL / 'creusot_why3.conf', cwd=output, env=environment(output),
+        output_dir=output / 'goal-inventory')
+    if translate_only:
+        print('TRANSLATED (not proved): ' + str(output))
+        return
+    # Prove exactly the already-enumerated translation. Recompiling here would
+    # sever the link between the independent goal inventory and proof.json.
+    args = [TOOL / 'bin/cargo-creusot', 'creusot', '--only=prove', '-j', '8', selected,
+            '--', '--locked']
+    with (output / 'run.log').open('a') as log:
+        result = subprocess.run([str(a) for a in args], cwd=output, env=environment(output),
+                                stdout=log, stderr=subprocess.STDOUT)
+    require(before == {str(p.relative_to(ROOT)): sha(p) for p in paths}, 'Proof inputs changed during run')
+    require(staged_before == {str(path.relative_to(output)): sha(path) for path in staged_paths},
+            'Staged proof changed during verification')
+    require(validate_binaries() == binaries, 'Pinned verifier identity changed during run')
+    inventory.verify()
+    equality_bridge.verify(bridge, output, bridge_paths)
     if control == 'semantic':
         report_path = output / 'verif/page_pool_creusot_rlib/page_pool/proof/owner_chunk/proof.json'
         require(result.returncode != 0 and report_path.is_file(),
                 'False semantic postcondition did not produce a failed proof')
         report = creusot_report.parse_report(report_path.read_text())
-        creusot_report.validate_expected_rejection(report, 'vc_owner_chunk')
+        creusot_report.validate_expected_rejection(report, 'vc_owner_chunk',
+                                                 inventory.goals['owner_chunk/proof.json'])
         log = (output / 'run.log').read_text()
         require('Goal Coma.vc_owner_chunk:' in log and 'Error: 1 unproved file' in log,
                 'Unexpected semantic-control failure')
@@ -354,7 +381,7 @@ def run(translate_only, control=None):
                 'False equality-model mapping did not produce a failed proof')
         report = creusot_report.parse_report(report_path.read_text())
         goals = creusot_report.report_goals(report, goal)
-        require(set(goals) == {goal}
+        require(set(goals) == inventory.goals[name + '/proof.json'] == {goal}
                 and creusot_report.proof_counts(goals[goal], allow_open=True)[1] == 1,
                 'False equality-model mapping was not rejected')
         log = (output / 'run.log').read_text()
@@ -363,12 +390,8 @@ def run(translate_only, control=None):
         print('EXPECTED_' + control.upper().replace('-', '_') + '_REJECTION: ' + str(output))
         return
     require(result.returncode == 0, 'Creusot failed; see ' + str(output / 'run.log'))
-    if translate_only:
-        print('TRANSLATED (not proved): ' + str(output))
-    else:
-        summary = creusot_report.validate_directory(
-            output / 'verif/page_pool_creusot_rlib/page_pool/proof')
-        print(json.dumps({'status': 'PASS', 'summary': summary, 'output': str(output)}, indent=2))
+    summary = creusot_report.validate_directory(proof_root, inventory)
+    print(json.dumps({'status': 'PASS', 'summary': summary, 'output': str(output)}, indent=2))
 
 
 def main():
