@@ -215,12 +215,18 @@ def verify(ticket, consumer_output, paths):
     require(ticket['sources'] == snapshot(paths), 'producer/consumer inputs changed')
     require(set(ticket['producers']) == set(BRIDGE_SUITES), 'missing actual equality producer')
     for suite, record in ticket['producers'].items():
+        require(set(record) == {'output', 'exit_code', 'result_sha256', 'log_sha256'},
+                'missing producer report/diagnostic identity')
+        require(all(isinstance(record[key], str)
+                    and re.fullmatch('[0-9a-f]{64}', record[key]) is not None
+                    for key in ('result_sha256', 'log_sha256')),
+                'invalid producer report/diagnostic identity')
         location = Path(record['output'])
         require(location.is_relative_to(kani.TEMP / 'runs') and location.is_dir(),
                 'missing producer output')
-        require(kani.sha(location / 'result.json') == record['result_sha256'], 'changed producer report')
-        report = json.loads((location / 'result.json').read_text())
-        kani.validate_report(report, suite, record['exit_code'])
+        kani.validate_run(location, suite, record['exit_code'],
+                          expected_report_sha256=record['result_sha256'],
+                          expected_log_sha256=record['log_sha256'])
         admitted = json.loads((location / 'inputs.json').read_text())
         require(admitted.get('toolIdentity') == ticket['toolIdentity'], 'Producer tool identity differs from consumer')
         sources = admitted['sources']
