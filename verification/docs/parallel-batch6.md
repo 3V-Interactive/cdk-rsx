@@ -31,9 +31,11 @@ remain explicitly unproved.
 Independent maximum-effort source reviews by [Astra](reviews/astra-foundation-batch6-20261105.md)
 and authenticated [Claude Fable 5.1](reviews/claude-foundation-batch6-20261105.md)
 found host-side qualification gaps and missing focused controls. These are
-source reviews, separate from executed solver results. Source/receipt and
-diagnostic admission repairs are being qualified separately before final
-integration; their results are not inferred from earlier worker passes.
+source reviews, separate from executed solver results. The
+[receipt/diagnostic repairs](workstreams/gate-repairs-batch6.md) and
+[allocator-runner checks](workstreams/runner-clean-batch6.md) are merged with
+their own qualification identities. A final compile-control diagnostic
+follow-up remains in review; earlier worker passes do not qualify that delta.
 
 [Unlink correspondence](workstreams/unlink-correspondence-batch6.md) now checks
 nine paired correct/incorrect head properties on identical valid fixtures.
@@ -72,8 +74,21 @@ acquisition and symbolic-I/O merges. Each later worker qualification has its
 own recorded source identity. Those runs are not relabelled as final combined
 source checks. The ten-contribution combined suite passes all **406 tests** in 202.430
 seconds, started at `b713d6aa`; the only intervening main change is the
-documentation-only `1ae0c406`. Shared admission repairs and their independent
-review follow-ups retain separate pending qualification below.
+documentation-only `1ae0c406`. The full combined suite then passes **426 tests**
+in 221.548 seconds at `572ffabe9ab07482c248019e7856aa4974a241d8`, including
+the shared receipt/diagnostic repairs and allocator clean-checkout checks.
+The later compile-control follow-up requires its own checks.
+
+The fresh shared core run at `f4c23a0af699f1dd6878d9fbcfcce6a0cc596cb9`
+closes **180 reports/657 goals/2,615 leaves**, with all eleven core and seven
+resource controls passing. The prior 2,613-leaf result retains its historical
+identity; changed solver splitting adds no logical coverage. All 32 staged
+source files and all 200 complete printed Why3 theory files match the earlier
+baseline byte-for-byte, with no normalization. Twenty original-derived files
+and twenty-five goals remain unproved. Later classifier-only replays at
+`7fb7c8c0` accept all 43 actual report/log populations and reject all 301 fatal
+mutations; they do not create fresh solver or sealed-receipt results at that
+later HEAD. The linked gate note preserves exact scopes and reproduction.
 
 Authored proofs, reusable tests and concise findings stay under `verification/`.
 Generated output remains ignored and is removed after findings are preserved.
