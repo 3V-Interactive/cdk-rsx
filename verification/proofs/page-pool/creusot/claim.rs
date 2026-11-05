@@ -86,7 +86,7 @@ fn subtracted_result(origin: usize, rounded: usize, relative: Option<usize>) {
 #[requires(rounded == ((from + origin + (alignment - 1usize)) & !(alignment - 1usize)))]
 #[ensures(no_fit_before(*image, config, count, alignment, *pages, candidate))]
 #[ensures(committed_fit(*image, config, count, alignment, *pages) ==>
-    candidate@ + count@ <= (*pages)@ && candidate@ + count@ <= config.max_(*pages)@)]
+    candidate@ + count@ <= (*pages)@ && candidate@ + count@ <= config.max_pages@)]
 fn unbase_candidate(from: usize, origin: usize, alignment: usize, rounded: usize, candidate: usize,
     image: Snapshot<Seq<u64>>, config: Config, count: usize, pages: Snapshot<usize>) {
     proof_assert!(candidate == rounded - origin);
@@ -268,7 +268,7 @@ mod search {
     #[check(ghost)]
     #[requires(0usize < count && alignment != 0usize
         && alignment & (alignment - 1usize) == 0usize)]
-    #[requires(config.reserved_pages <= start && pages <= config.max_*pages)]
+    #[requires(config.reserved_pages <= start && *pages <= config.max_pages)]
     #[requires(start@ + count@ <= (*pages)@)]
     #[requires(start@ + config.alignment_origin@ <= usize::MAX@)]
     #[requires((start + config.alignment_origin) & (alignment - 1usize) == 0usize)]
@@ -284,7 +284,7 @@ mod search {
     #[ensures(committed_fit(*image, config, count, alignment, *pages) ==>
         0usize < count && count <= config.max_pages && alignment != 0usize
         && alignment & (alignment - 1usize) == 0usize)]
-    #[ensures(no_fit_before(*image, config, count, alignment, *pages, config.reserved_*pages))]
+    #[ensures(no_fit_before(*image, config, count, alignment, *pages, config.reserved_pages))]
     pub(super) fn committed_request(image: Snapshot<Seq<u64>>, config: Config,
         count: usize, alignment: usize, pages: Snapshot<usize>) {}
 
@@ -351,7 +351,7 @@ mod search {
     #[requires(config_well_formed(config))]
     #[requires(no_fit_before(*image, config, count, alignment, *pages, cursor))]
     #[ensures(committed_fit(*image, config, count, alignment, *pages) ==>
-        cursor@ + count@ <= (*pages)@ && cursor@ + count@ <= config.max_(*pages)@)]
+        cursor@ + count@ <= (*pages)@ && cursor@ + count@ <= config.max_pages@)]
     pub(super) fn committed_cursor_bound(image: Snapshot<Seq<u64>>, config: Config,
         count: usize, alignment: usize, pages: Snapshot<usize>, cursor: usize) {}
 
@@ -386,7 +386,7 @@ fn immediate(words: Seq<u64>, config: Config, owner: Owner, count: usize, alignm
     && owner_bits(*image, found) == 0u64 && all_occupied(*image, cursor, found),
 })]
 #[ensures(immediate(*image, config, owner, count, alignment) && cursor == config.reserved_pages ==>
-    choice == Some(config.reserved_*pages))]
+    choice == Some(config.reserved_pages))]
 #[requires(no_fit_before(*image, config, count, alignment, *pages, cursor))]
 #[requires(alignment != 0usize && alignment & (alignment - 1usize) == 0usize)]
 #[ensures(committed_fit(*image, config, count, alignment, *pages) ==> choice != None)]

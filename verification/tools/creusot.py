@@ -70,8 +70,8 @@ ORIGINAL_SOURCE_GOALS = {
 }
 MODEL_CONTROLS = {
     'claim-skip-model': ('claim.rs',
-        '#[ensures(no_fit_before(*image, config, count, alignment, pages, used + 1usize))]',
-        '#[ensures(no_fit_before(*image, config, count, alignment, pages, used + 2usize))]',
+        '#[ensures(no_fit_before(*image, config, count, alignment, *pages, used + 1usize))]',
+        '#[ensures(no_fit_before(*image, config, count, alignment, *pages, used + 2usize))]',
         'claim/search/committed_skip_occupied'),
     'claim-exhaustion-model': ('claim.rs',
         '#[ensures(match result { Ok(run) => run.count == count, _ => false })]',
