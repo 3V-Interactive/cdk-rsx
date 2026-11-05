@@ -42,6 +42,18 @@ precise final-effect cutpoints. The small prefix producer closes one report,
 one goal and one prover leaf after independent 176-file/645-goal enumeration;
 the actual consumers still require the combined union qualification.
 
+The combined `cc9f9c04` run enumerated 179 files and 657 goals, closing every
+file except claim (374 closed leaves, four open). The native owning client and
+initializer are complete in that source. Subsequent claim-only gates keep the
+same full-source erasure, comparison producers, fresh goal/import inventory and
+ordinary five-second/depth-six budget. `85ad519b` retained three leaves
+(377 closed); `dfae2f78` retained one final clean-page forall (353 closed).
+Those are failed, unqualified claim attempts. The byte-content quantifier is
+now private to the provider, and the existing checked prefix helpers export
+sequence effects directly. The remaining candidate separates trace,
+initialization and clean-frame contracts without weakening their Ok/Error
+cases or adding a trusted algorithm.
+
 Earlier full/claim-focused candidates left five and seven new payload leaves
 open and are not qualified. An experiment exporting private-field equations
 in logic postconditions generated invalid imported Coma (`ERROR_UNBOUND_*`),
