@@ -51,8 +51,8 @@ unsafe fn page_add(base: *mut u8, count: usize,
 
 #[logic(open(self))]
 fn singleton(heap: super::super::super::Heap, page: *mut PageHeader, bin: usize) -> bool {
-    pearlite! { forall<i> 0 <= i && i < 8 ==> heap.pages[0][i] ==
-        if i == bin@ { page } else { core::ptr::null_mut() } }
+    pearlite! { forall<i> 0 <= i && i < 8 ==>
+        if i == bin@ { heap.pages[0][i] == page } else { heap.pages[0][i].is_null_logic() } }
 }
 #[logic(open(self))]
 fn seed(header: PageHeader) -> bool {
