@@ -78,6 +78,7 @@ fn retire(mut state: Ghost<&mut Retirement>) {
     ghost! { (**state).returned = (**state).live.take(); };
 }
 
+#[bitwise_proof]
 fn geometry_owning_witness() {
     let old = match Layout::from_size_align(37, PAGE) { Ok(layout) => layout, Err(_) => panic!("valid old layout") };
     let new = match Layout::from_size_align(65537, PAGE) { Ok(layout) => layout, Err(_) => panic!("valid new layout") };
@@ -88,8 +89,10 @@ fn geometry_owning_witness() {
 fn copy_owning_witness() {
     let mut old = creusot_std::vec![0xa5u8; 37];
     let mut new = creusot_std::vec![0x3cu8; 53];
-    let (source, mut old_permission) = Perm::from_mut(old.as_mut_slice());
-    let (destination, mut new_permission) = Perm::from_mut(new.as_mut_slice());
+    let old_slice: &mut [u8] = &mut old;
+    let new_slice: &mut [u8] = &mut new;
+    let (source, mut old_permission) = Perm::from_mut(old_slice);
+    let (destination, mut new_permission) = Perm::from_mut(new_slice);
     ghost! { old_permission.inner.disjoint_lemma(&*new_permission.inner); };
     unsafe { copy_bytes(source as *const u8, destination as *mut u8, 37,
         ghost!(&*old_permission.inner), ghost!(&mut *new_permission.inner)); }
