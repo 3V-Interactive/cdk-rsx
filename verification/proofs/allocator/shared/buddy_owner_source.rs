@@ -1,0 +1,25 @@
+// Proof/native fixture only: one real object owns header, padding and payload.
+use core::mem::MaybeUninit;
+
+const PAYLOAD_BYTES: usize = PAGE - 512;
+const HEADER_PADDING: usize = 512 - core::mem::size_of::<PageHeader>();
+
+#[repr(C, align(65536))]
+struct PageImage {
+    header: PageHeader,
+    padding: [MaybeUninit<u8>; HEADER_PADDING],
+    payload: [MaybeUninit<u8>; PAYLOAD_BYTES],
+}
+const _: () = {
+    assert!(core::mem::size_of::<PageHeader>() == 88);
+    assert!(core::mem::offset_of!(PageImage, header) == 0);
+    assert!(core::mem::offset_of!(PageImage, payload) == 512);
+    assert!(core::mem::size_of::<PageImage>() == PAGE);
+    assert!(core::mem::align_of::<PageImage>() == PAGE);
+};
+
+fn page_parts(image: &mut PageImage) -> (*mut PageHeader, *mut MaybeUninit<u8>) {
+    let header = &mut image.header as *mut PageHeader;
+    let payload = &mut image.payload[..] as *mut [MaybeUninit<u8>];
+    (header, payload as *mut MaybeUninit<u8>)
+}
