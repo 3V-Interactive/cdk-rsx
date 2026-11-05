@@ -78,7 +78,7 @@ def run(control=None, translate_only=False):
     binaries = creusot.validate_binaries()
     buddy_steps_bridge.audit()
     paths = list(dict.fromkeys([PROOF, Path(__file__), Path(allocator.__file__),
-        *allocator.PROOF.parent.glob('*.rs'), Path(buddy_fragments.__file__),
+        *allocator.PROOF.parent.glob('*.rs'), Path(buddy_fragments.__file__), Path(allocator.bin_live_count.__file__),
         Path(kani_obligations.__file__), *buddy_numeric.INPUTS, *buddy_clear_bridge.INPUTS,
         *buddy_steps_bridge.INPUTS, Path(creusot.__file__), Path(creusot.__file__).with_suffix('.toml'),
         Path(creusot_report.__file__), Path(creusot_frontend.__file__),

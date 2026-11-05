@@ -60,9 +60,25 @@ class VerifiedCalleeAudit(unittest.TestCase):
             after = (negative / 'src/coalesce.rs').read_text()
             self.assertEqual(after, before.replace(
                 '== free_prefix((**own).val().free@, cell, 8) + pending(offset, order, cell))]',
-                '== free_prefix((**own).val().free@, cell, 8) + pending(offset, order, cell) + 1)]'))
+                '== free_prefix((**own).val().free@, cell, 8) + pending(offset, order, cell))]'
+                '\n#[ensures(forall<cell: usize> cell < 256usize ==> '
+                'free_prefix((^*own).val().free@, cell, 8) '
+                '== free_prefix((**own).val().free@, cell, 8) + pending(offset, order, cell) + 1)]', 1))
             self.assertIn('coalesce/merge_coverage_all/proof.json', subject.EXPECTED)
             self.assertIn('coalesce/insertion_coverage_all/proof.json', subject.EXPECTED)
+
+    def test_prefix_control_retains_exact_target_and_changes_only_checked_decrement(self):
+        with tempfile.TemporaryDirectory() as directory:
+            positive, negative = Path(directory) / 'positive', Path(directory) / 'negative'
+            positive.mkdir(); negative.mkdir()
+            subject.stage(positive, None)
+            subject.stage(negative, 'prefix-erasure')
+            self.assertEqual((positive / 'src/lib.rs').read_bytes(), (negative / 'src/lib.rs').read_bytes())
+            before = (positive / 'src/coalesce.rs').read_text()
+            after = (negative / 'src/coalesce.rs').read_text()
+            self.assertEqual(after, before.replace('.live_spans -= 1;', '.live_spans -= 2;'))
+            self.assertIn('coalesce/release_live_count_proof/proof.json', subject.EXPECTED)
+            self.assertIn('coalesce/release_nonfinal_client/proof.json', subject.EXPECTED)
 
     def test_logical_rejection_requires_the_callers_exact_goal(self):
         log = "Goal Coma.vc_release_metadata_proof: failed\nError: 1 unproved file\nError: 'why3find prove' failed\n"
@@ -78,6 +94,8 @@ class VerifiedCalleeAudit(unittest.TestCase):
             'let operation = super::clear_free; unsafe { operation(page, 512, 1); }',
             'let operation = super::coverage::free_count; operation(words, cell);',
             'unsafe { super::proof_release_metadata(page, offset, order); }',
+            'unsafe { super::proof_release_live_count(page); }',
+            'let f = super::proof_release_live_count;',
             'unsafe { (super::set_free)(page, offset, order); }',
             '#[erasure(super::set_free)] unsafe fn same_line() { super::clear_free(page, offset, order); }',
         ):

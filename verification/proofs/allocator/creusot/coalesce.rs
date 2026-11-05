@@ -1,5 +1,34 @@
-//! Actual complete coalescing/free-insertion fragment; counter/provider/bins excluded.
+//! Actual coalescing and counter fragments; physical provider/bins remain outside.
 use super::*;
+
+#[logic(open(self))]
+fn availability_bin(available: u8) -> usize {
+    if available == 0u8 { 8usize } else if available >= 128u8 { 7usize }
+    else if available >= 64u8 { 6usize } else if available >= 32u8 { 5usize }
+    else if available >= 16u8 { 4usize } else if available >= 8u8 { 3usize }
+    else if available >= 4u8 { 2usize } else if available >= 2u8 { 1usize } else { 0usize }
+}
+
+#[check(terminates)]
+#[bitwise_proof]
+#[erasure(super::super::proof_release_live_count)]
+#[requires(*(**own).ward() == page as *const PageHeader && 0u16 < (**own).val().live_spans)]
+#[ensures((^*own).ward() == (**own).ward())]
+#[ensures(result == availability_bin((**own).val().available))]
+#[ensures((^*own).val().live_spans@ + 1 == (**own).val().live_spans@)]
+#[ensures((^*own).val().free@ == (**own).val().free@)]
+#[ensures((^*own).val().available == (**own).val().available && (^*own).val().nonempty_words == (**own).val().nonempty_words)]
+#[ensures((^*own).val().previous == (**own).val().previous && (^*own).val().next == (**own).val().next)]
+#[ensures((^*own).val().band == (**own).val().band)]
+#[ensures(clear::summaries((**own).val()) ==> clear::summaries((^*own).val()))]
+pub(super) unsafe fn release_live_count_proof(page: *mut PageHeader,
+    mut own: Ghost<&mut Perm<*const PageHeader>>) -> usize {
+    unsafe {
+        let previous_bin = largest_order_proof((*Perm::as_mut(page, ghost!(&mut **own))).available);
+        (*Perm::as_mut(page, ghost!(&mut **own))).live_spans -= 1;
+        previous_bin
+    }
+}
 
 #[logic(open(self))]
 fn empty(words: creusot_std::logic::Seq<u64>) -> bool {
@@ -151,6 +180,32 @@ pub(super) unsafe fn release_metadata_proof(page: *mut PageHeader, mut offset: u
     }
 }
 
+// This new checked client composes two actual SDK fragments on one resource.
+// It deliberately does not replace the enclosing release_span method or assume
+// page-base recovery, global list membership, payload ownership or provider return.
+#[check(terminates)]
+#[requires(order < 8usize && offset < PAGE && offset@ % width(order)@ == 0)]
+#[requires(*(**own).ward() == page as *const PageHeader && clear::summaries((**own).val()))]
+#[requires(1u16 < (**own).val().live_spans)]
+#[requires(forall<cell: usize> cell < 256usize ==>
+    free_prefix((**own).val().free@, cell, 8) + pending(offset, order, cell) <= 1)]
+#[ensures((^*own).ward() == (**own).ward())]
+#[ensures(result == availability_bin((**own).val().available))]
+#[ensures((^*own).val().live_spans@ + 1 == (**own).val().live_spans@ && 0u16 < (^*own).val().live_spans)]
+#[ensures(clear::summaries((^*own).val()))]
+#[ensures((^*own).val().previous == (**own).val().previous && (^*own).val().next == (**own).val().next)]
+#[ensures((^*own).val().band == (**own).val().band)]
+#[ensures(forall<cell: usize> cell < 256usize ==>
+    free_prefix((^*own).val().free@, cell, 8)
+        == free_prefix((**own).val().free@, cell, 8) + pending(offset, order, cell))]
+#[ensures(forall<cell: usize> cell < 256usize ==> free_prefix((^*own).val().free@, cell, 8) <= 1)]
+pub(super) unsafe fn release_nonfinal_client(page: *mut PageHeader, offset: usize, order: usize,
+    mut own: Ghost<&mut Perm<*const PageHeader>>) -> usize {
+    let previous = unsafe { release_live_count_proof(page, ghost!(&mut **own)) };
+    let _ = unsafe { release_metadata_proof(page, offset, order, ghost!(&mut **own)) };
+    previous
+}
+
 #[bitwise_proof]
 fn coalesce_resource_client() {
     let (page, mut own) = Perm::new(PageHeader {
@@ -182,4 +237,32 @@ fn coalesce_merge_resource_client() {
     assert!(header.available == 2 && header.nonempty_words == 16);
     assert!(header.previous.is_null() && header.next.is_null());
     assert!(header.live_spans == 2 && header.band == 1);
+}
+
+#[bitwise_proof]
+fn release_nonfinal_owning_client() {
+    let (page, mut own) = Perm::new(PageHeader {
+        previous: core::ptr::null_mut(), next: core::ptr::null_mut(),
+        free: [8, 0, 0, 0, 0, 0, 0, 0], live_spans: 2, available: 1, nonempty_words: 1, band: 1,
+    });
+    let before = snapshot!((*own).val().free@);
+    let previous = unsafe { release_nonfinal_client(page, 512, 0, ghost!(&mut *own)) };
+    assert!(previous == 0);
+    proof_assert!(forall<cell: usize> cell < 256usize ==>
+        free_prefix((*own).val().free@, cell, 8) == free_prefix(*before, cell, 8) + pending(512usize, 0usize, cell));
+    let header = unsafe { Perm::to_box(page, own) };
+    assert!(header.live_spans == 1 && header.band == 1);
+    assert!(header.available == 2 && header.nonempty_words == 16);
+}
+
+#[bitwise_proof]
+fn release_last_count_owning_client() {
+    let (page, mut own) = Perm::new(PageHeader {
+        previous: core::ptr::null_mut(), next: core::ptr::null_mut(), free: [0; TREE_WORDS],
+        live_spans: 1, available: 0, nonempty_words: 0, band: 1,
+    });
+    let previous = unsafe { release_live_count_proof(page, ghost!(&mut *own)) };
+    assert!(previous == 8);
+    let header = unsafe { Perm::to_box(page, own) };
+    assert!(header.live_spans == 0 && header.free[7] == 0 && header.band == 1);
 }

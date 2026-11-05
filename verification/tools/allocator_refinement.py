@@ -17,6 +17,7 @@ import buddy_numeric
 import buddy_clear_bridge
 import buddy_steps_bridge
 import buddy_fragments
+import bin_live_count
 import kani_obligations
 from provider_resource import complete_item
 
@@ -30,6 +31,10 @@ EXPECTED['set_free_resource_client/proof.json'] = 'vc_set_free_resource_client'
 EXPECTED['clear_free_resource_client/proof.json'] = 'vc_clear_free_resource_client'
 EXPECTED['free_count_checked/proof.json'] = 'vc_free_count_checked'
 EXPECTED.update({'coalesce/release_metadata_proof/proof.json': 'vc_release_metadata_proof',
+                 'coalesce/release_live_count_proof/proof.json': 'vc_release_live_count_proof',
+                 'coalesce/release_nonfinal_client/proof.json': 'vc_release_nonfinal_client',
+                 'coalesce/release_nonfinal_owning_client/proof.json': 'vc_release_nonfinal_owning_client',
+                 'coalesce/release_last_count_owning_client/proof.json': 'vc_release_last_count_owning_client',
                  'coalesce/merge_coverage_all/proof.json': 'vc_merge_coverage_all',
                  'coalesce/insertion_coverage_all/proof.json': 'vc_insertion_coverage_all',
                  'coalesce/coalesce_resource_client/proof.json': 'vc_coalesce_resource_client',
@@ -37,10 +42,10 @@ EXPECTED.update({'coalesce/release_metadata_proof/proof.json': 'vc_release_metad
 
 
 def audit_checked_source(source):
-    banned = {*HELPERS, 'clear_free', 'free_count', 'proof_release_metadata'}
+    banned = {*HELPERS, 'clear_free', 'free_count', 'proof_release_metadata', 'proof_release_live_count'}
     erasures = {'erasure(super::' + name + ')' for name in HELPERS}
     erasures.update(('erasure(super::clear_free)', 'erasure(super::coverage::free_count)',
-                     'erasure(super::super::proof_release_metadata)'))
+                     'erasure(super::super::proof_release_metadata)', 'erasure(super::super::proof_release_live_count)'))
     items, ordinary, cursor = kani_obligations.tokens(source), [], 0
     while cursor < len(items):
         if items[cursor].text == '#' and cursor + 1 < len(items) and items[cursor + 1].text == '[':
@@ -79,14 +84,21 @@ def stage(output, control):
     elif control == 'coalesce-erasure':
         creusot.require(coalesce.count('order += 1;') == 1, 'Coalescing erasure control anchor changed')
         coalesce = coalesce.replace('order += 1;', 'order += 2;')
+    elif control == 'prefix-erasure':
+        anchor = '(*Perm::as_mut(page, ghost!(&mut **own))).live_spans -= 1;'
+        creusot.require(coalesce.count(anchor) == 1, 'Release prefix erasure anchor changed')
+        coalesce = coalesce.replace(anchor, anchor.replace('-= 1;', '-= 2;'))
     elif control == 'frame-semantic':
         anchor = '#[ensures((^*own).val().live_spans == (**own).val().live_spans && (^*own).val().band == (**own).val().band)]'
         creusot.require(coalesce.count(anchor) == 1, 'Coalescing frame control anchor changed')
         coalesce = coalesce.replace(anchor, anchor + '\n#[ensures((^*own).val().live_spans@ == (**own).val().live_spans@ + 1)]')
     elif control == 'coverage-semantic':
         anchor = '== free_prefix((**own).val().free@, cell, 8) + pending(offset, order, cell))]'
-        creusot.require(coalesce.count(anchor) == 1, 'Universal release control anchor changed')
-        coalesce = coalesce.replace(anchor, anchor.replace('cell))]', 'cell) + 1)]'))
+        creusot.require(coalesce.count(anchor) == 2, 'Universal release control anchor changed')
+        false_post = ('\n#[ensures(forall<cell: usize> cell < 256usize ==> '
+                      'free_prefix((^*own).val().free@, cell, 8) '
+                      '== free_prefix((**own).val().free@, cell, 8) + pending(offset, order, cell) + 1)]')
+        coalesce = coalesce.replace(anchor, anchor + false_post, 1)
     elif control not in (None, 'numeric-model'):
         raise RuntimeError('Unexpected allocator control')
     constants = [line for line in product.splitlines() if re.match(r'^(?:pub )?const (?:PAGE|MIN_BLOCK|ORDERS|CELLS|TREE_BITS|TREE_WORDS):', line)]
@@ -99,6 +111,8 @@ def stage(output, control):
     targets.append('#[trusted]\n' + complete_item(product, 'unsafe fn clear_free('))
     fragment, _receipt = buddy_fragments.stage(product.encode(), 'coalesce')
     targets.append(fragment.decode().replace('#[cfg(kani)]', '#[trusted]'))
+    prefix, _receipt = bin_live_count.stage(product.encode())
+    targets.append(prefix.decode().replace('#[cfg(kani)]', '#[trusted]'))
     (output / 'src').mkdir()
     (output / 'src/lib.rs').write_text('#![allow(dead_code)]\n#![recursion_limit="256"]\n'
         '#[cfg(not(all(target_pointer_width="64", target_endian="little")))]\n'
@@ -143,7 +157,7 @@ def run(control, translate_only=False):
     buddy_steps_bridge.audit()
     paths = list(dict.fromkeys([PRODUCT, PROOF, Path(__file__), Path(creusot.__file__),
              Path(creusot.__file__).with_suffix('.toml'), Path(creusot_report.__file__), Path(creusot_frontend.__file__),
-             Path(__file__).with_name('provider_resource.py'), *buddy_numeric.INPUTS, *buddy_clear_bridge.INPUTS, *buddy_steps_bridge.INPUTS, PROOF.with_name('coalesce.rs'), Path(kani_obligations.__file__), Path(buddy_fragments.__file__), ROOT / 'verification/proofs/allocator/shared/coverage.rs', *creusot.FRONTEND_PATCHES,
+             Path(__file__).with_name('provider_resource.py'), *buddy_numeric.INPUTS, *buddy_clear_bridge.INPUTS, *buddy_steps_bridge.INPUTS, PROOF.with_name('coalesce.rs'), Path(kani_obligations.__file__), Path(buddy_fragments.__file__), Path(bin_live_count.__file__), ROOT / 'verification/proofs/allocator/shared/coverage.rs', *creusot.FRONTEND_PATCHES,
              *[creusot.PROOF_DIR / name for name in ('Cargo.toml', 'Cargo.lock', 'why3find.json')]]))
     before = {str(p.relative_to(ROOT)): creusot.sha(p) for p in paths}
     checkout = {name: creusot.git(where, 'rev-parse', 'HEAD') for name, where in
@@ -177,9 +191,10 @@ def run(control, translate_only=False):
     with (output / 'run.log').open('w') as log:
         result = subprocess.run(argv, cwd=output, env=env, stdout=log, stderr=subprocess.STDOUT)
     verify_inputs()
-    if control in ('erasure', 'coalesce-erasure'):
+    if control in ('erasure', 'coalesce-erasure', 'prefix-erasure'):
         creusot.require(result.returncode == 1, 'Allocator changed body did not produce its exact rejection exit')
-        target = 'proof::block_bytes_proof' if control == 'erasure' else 'proof::coalesce::release_metadata_proof'
+        target = {'erasure': 'proof::block_bytes_proof', 'coalesce-erasure': 'proof::coalesce::release_metadata_proof',
+                  'prefix-erasure': 'proof::coalesce::release_live_count_proof'}[control]
         creusot_frontend.require_rejection((output / 'run.log').read_text(),
             'failed #[erasure] check for ' + target)
         print('EXPECTED_ERASURE_REJECTION (compiler control, no theorem)', flush=True)
@@ -236,13 +251,13 @@ def run(control, translate_only=False):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('action', choices=('positive', 'erasure', 'coalesce-erasure', 'semantic', 'frame-semantic', 'coverage-semantic', 'numeric-model', 'all'), default='all', nargs='?')
+    parser.add_argument('action', choices=('positive', 'erasure', 'coalesce-erasure', 'prefix-erasure', 'semantic', 'frame-semantic', 'coverage-semantic', 'numeric-model', 'all'), default='all', nargs='?')
     parser.add_argument('--translate-only', action='store_true')
     args = parser.parse_args()
     try:
         with (creusot.TEMP / '.creusot-runner.lock').open('w') as lock:
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-            for control in (None, 'erasure', 'coalesce-erasure', 'semantic', 'frame-semantic', 'coverage-semantic', 'numeric-model') if args.action == 'all' else (None if args.action == 'positive' else args.action,): run(control, args.translate_only)
+            for control in (None, 'erasure', 'coalesce-erasure', 'prefix-erasure', 'semantic', 'frame-semantic', 'coverage-semantic', 'numeric-model') if args.action == 'all' else (None if args.action == 'positive' else args.action,): run(control, args.translate_only)
     except (RuntimeError, subprocess.CalledProcessError, BlockingIOError) as error:
         print('Allocator proof refused: ' + str(error), file=sys.stderr)
         sys.exit(1)
