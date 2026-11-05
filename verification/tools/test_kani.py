@@ -219,6 +219,13 @@ class ReportValidationTests(unittest.TestCase):
 
 
 class SourceInventoryTests(unittest.TestCase):
+    def test_free_chain_assertion_required_only_for_reuse_wrapper(self):
+        expected = inventory.normalized('assertion failed: base.add(link_offset).cast::<u16>().read() == NO_SLOT')
+        required = inventory.required('slab-slots', kani.EXPECTED_HARNESSES['slab-slots'])
+        for name, obligations in required.items():
+            self.assertEqual(any(item.description == expected for item in obligations),
+                             name.endswith('slab_reuse_heap'))
+
     def test_source_deletion_replacement_and_missing_file_require_manifest_review(self):
         filename = 'page-pool/kani/ceil32.rs'
         suite = 'ceil32'
