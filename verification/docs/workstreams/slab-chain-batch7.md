@@ -1,8 +1,9 @@
 # N6 slab chain, live slots and bump partition
 
-SDK source: `409a7176096c06c2dd9b7e491e8dc630951e83b4`. Source qualification is
-pending. Frontend feasibility closed the Verus model; it is not a frozen-source
-qualification receipt.
+Qualified factory source: `2e1283f3d547c2d7fea50399730d92b39315547b`.
+SDK source: `409a7176096c06c2dd9b7e491e8dc630951e83b4`. This final notes update
+is separate from that clean frozen source. Earlier frontend feasibility is not
+being counted as qualification.
 
 This work separates a conditional mathematical invariant from actual-source
 checks. Neither establishes a whole allocator theorem. An integrating proof must
@@ -75,3 +76,50 @@ no positive source-step result was admitted. The reviewed bound is ten (nine
 bytes plus exit), and all unwind checks remain enabled. The complete 469-test
 Python suite passed on that clean source in 332.773s before this bound correction
 and the explicit padding/frame-control additions. Final qualification is below.
+
+## Final qualification
+
+Pinned Verus `0.2026.11.02.8bf68ee` and Kani `0.68.0` / CBMC `6.11.0`, native64,
+were used unchanged through isolated private environments. No tool installation,
+SDK change, runtime annotation or unchecked high-level allocator contract was
+introduced. The per-harness/process cap remained 90 seconds. The four positive
+component harnesses use unwind ten only to close the actual nine-byte memcmp;
+scalar geometry has no loop bound, and native controls retain unwind four.
+
+| Suite | Result | Reachable covers | Backend duration |
+| --- | --- | --- | --- |
+| Conditional Verus partition/history | 29/29 VCs; five controls each reject exactly one assertion, leaving 29 closed | Concrete 28-identity/nonmonotone/single-slot witnesses | — |
+| Actual all-77 geometry | 1/1 harness | 5/5 | 3.645s |
+| Actual conditional components, both policies | 4/4 harnesses | 16/16 | 107.172s total |
+| Released user-word control | Exact designated assertion rejected | 1/1 | 0.351s |
+| Full→partial list control | Exact designated assertion rejected | 1/1 | 5.811s |
+
+The four component durations were Hinted release 24.988117s, Heap release
+14.339381s, Hinted allocation 53.056202s and Heap allocation 14.789757s. Their
+claims remain the conditional components described above, not complete calls.
+The local manifest requires 84 source-derived semantic macro clauses across
+seven native harnesses; none is learned from successful solver output. All 23
+native covers are reached. The 29 mathematical VCs comprise 22 proof functions,
+one recursive-spec termination check and six separately checked arithmetic blocks;
+rechecking the same 29 positives in fault runs does not create additional theorems.
+
+The complete Python verification suite passed **469 tests in 326.401s** at the
+frozen source. Documentation validation passed 1,574 local links in 245 Markdown
+files; research indexes were current. An independent final reconsumption checked
+the original receipt digests, checkout identities/status, every source and staged
+input, installed tool identities, original report/diagnostic digests, complete
+source-derived obligations, reachable covers and exact semantic negative failures.
+No SDK defect was found. No physical span/refinement or wasm32 claim is added.
+
+Final ignored run basenames beneath this worktree's `verification/tmp/runs/`:
+
+- `20261105T203840Z-slab-chain-model-940d1552`
+- `20261105T203900Z-slab-chain-geometry-ae780481`
+- `20261105T203914Z-slab-chain-steps-142ecda3`
+- `20261105T204113Z-slab-chain-negative-7ecfa1aa`
+- `20261105T204123Z-slab-chain-list-negative-bf1daa62`
+
+The incomplete physical-span trial and the rejected unwind-four component trial
+remain explicitly unqualified. Final outputs are retained for integration review;
+superseded model/geometry outputs and frontend scratch have been removed. No
+generated evidence is committed.
