@@ -5,7 +5,6 @@ use super::*;
 struct NoCalls {
     base: NonNull<u8>,
     count: usize,
-    live: bool,
     allocations: usize,
     releases: usize,
 }
@@ -24,6 +23,8 @@ fn owned_page() -> NonNull<u8> {
     let layout = Layout::from_size_align(PAGE, PAGE * 2).unwrap();
     let raw = unsafe { std::alloc::alloc(layout) };
     assert!(!raw.is_null());
+    // The aligned allocator contract is a fixture premise. This assertion
+    // checks only Kani's native pointer encoding, not host or VM alignment.
     assert!(raw.addr().is_multiple_of(PAGE * 2));
     NonNull::new(raw).unwrap()
 }
@@ -41,12 +42,14 @@ pub fn direct_resize_fast<const B: usize, const P: usize>() {
     kani::assume((query as u32) < old_size);
     let byte: u8 = kani::any();
     unsafe { pointer.add(query as usize).write(byte); }
-    let mut source = NoCalls { base, count: 1, live: true, allocations: 0, releases: 0 };
+    let mut source = NoCalls { base, count: 1, allocations: 0, releases: 0 };
     let mut heap = AllocatorHeap::<B, P>::empty();
     let result = unsafe { heap.resize_layout(&mut source, pointer, old, new) };
     assert!(result == pointer);
+    // Model sanity under the aligned-input premise; pointer identity is the
+    // checked resize result, not an independent physical-alignment theorem.
     assert!(result.addr().is_multiple_of(new_align));
-    assert!(source.base == base && source.count == 1 && source.live);
+    assert!(source.base == base && source.count == 1);
     assert!(source.allocations == 0 && source.releases == 0);
     assert!(unsafe { pointer.add(query as usize).read() } == byte);
     let domain: u8 = kani::any();
@@ -72,30 +75,30 @@ pub fn invalid_resize<const B: usize, const P: usize>() {
     kani::assume(query < 37);
     let byte: u8 = kani::any();
     unsafe { pointer.add(query as usize).write(byte); }
-    let mut source = NoCalls { base, count: 1, live: true, allocations: 0, releases: 0 };
+    let mut source = NoCalls { base, count: 1, allocations: 0, releases: 0 };
     let mut heap = AllocatorHeap::<B, P>::empty();
     assert!(unsafe { heap.resize(&mut source, pointer, old, size) }.is_null());
-    assert!(source.base == base && source.count == 1 && source.live);
+    assert!(source.base == base && source.count == 1);
     assert!(source.allocations == 0 && source.releases == 0);
     assert!(unsafe { pointer.add(query as usize).read() } == byte);
-    kani::cover!(size == usize::MAX, "invalid maximum resize keeps original bytes and ownership");
+    kani::cover!(size == usize::MAX, "invalid maximum resize keeps original bytes and source record");
     unsafe { std::alloc::dealloc(pointer, Layout::from_size_align(PAGE, PAGE * 2).unwrap()); }
 }
 
 pub fn fast_pointer_control() {
     let base = owned_page();
     let pointer = base.as_ptr();
-    let mut source = NoCalls { base, count: 1, live: true, allocations: 0, releases: 0 };
+    let mut source = NoCalls { base, count: 1, allocations: 0, releases: 0 };
     let mut heap = Heap::empty();
     let old = Layout::from_size_align(37, 64).unwrap();
     let new = Layout::from_size_align(99, 128).unwrap();
     let result = unsafe { heap.resize_layout(&mut source, pointer, old, new) };
-    assert!(source.allocations == 0 && source.releases == 0 && source.live);
+    assert!(source.allocations == 0 && source.releases == 0);
     assert!(result.is_null(), "NEGATIVE_CONTROL_FACADE_FAST_POINTER_LOST");
 }
 
 struct FailingSource {
-    base: NonNull<u8>, count: usize, live: bool,
+    base: NonNull<u8>, count: usize,
     allocations: usize, releases: usize, requested_count: usize, requested_alignment: usize,
 }
 unsafe impl PageSource for FailingSource {
@@ -107,11 +110,11 @@ unsafe impl PageSource for FailingSource {
     }
     unsafe fn release_pages(&mut self, _: NonNull<u8>, _: usize) {
         self.releases += 1;
-        panic!("failed direct replacement must not release its live old run");
+        panic!("failed direct replacement must not release its old run");
     }
 }
 
-pub fn failed_growth<const B: usize, const P: usize>() -> bool {
+pub fn failed_growth<const B: usize, const P: usize>() -> usize {
     let base = owned_page();
     let pointer = base.as_ptr();
     let old = Layout::from_size_align(37, PAGE).unwrap();
@@ -120,16 +123,18 @@ pub fn failed_growth<const B: usize, const P: usize>() -> bool {
     kani::assume(query < 37);
     let byte: u8 = kani::any();
     unsafe { pointer.add(query as usize).write(byte); }
-    let mut source = FailingSource { base, count: 1, live: true, allocations: 0,
+    let mut source = FailingSource { base, count: 1, allocations: 0,
         releases: 0, requested_count: 0, requested_alignment: 0 };
     let mut heap = AllocatorHeap::<B, P>::empty();
     let result = unsafe { heap.resize_layout(&mut source, pointer, old, new) };
     assert!(result.is_null());
     assert!(source.allocations == 1 && source.releases == 0);
     assert!(source.requested_count == 2 && source.requested_alignment == 1);
-    assert!(source.base == base && source.count == 1 && source.live);
+    assert!(source.base == base && source.count == 1);
     assert!(unsafe { pointer.add(query as usize).read() } == byte);
-    kani::cover!(source.allocations == 1 && source.live, "actual two-page replacement failure preserves the one-page owner");
+    kani::cover!(source.allocations == 1 && source.releases == 0,
+                 "actual failed replacement observes one attempt and zero releases");
+    let attempts = source.allocations;
     unsafe { std::alloc::dealloc(pointer, Layout::from_size_align(PAGE, PAGE * 2).unwrap()); }
-    source.live
+    attempts
 }
