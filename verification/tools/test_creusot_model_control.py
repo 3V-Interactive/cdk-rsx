@@ -61,6 +61,13 @@ class ModelControlSupport(unittest.TestCase):
             else:
                 self.assertEqual(creusot.model_control_paths(control), ('page_pool/proof/' + values[3],))
 
+    def test_registered_model_controls_target_one_current_source_anchor(self):
+        for name, (file, old, new, target) in creusot.MODEL_CONTROLS.items():
+            with self.subTest(control=name):
+                self.assertEqual((creusot.PROOF_DIR / file).read_text().count(old), 1)
+                self.assertNotEqual(old, new)
+                self.assertIn(target + '/proof.json', reports.EXPECTED)
+
     def test_open_only_anchor_and_closed_support_imports_are_admitted(self):
         self.assertEqual(self.validate(), {'files': 2, 'goal_count': 3, 'prover_leaves': 2, 'open_goals': 1})
         with self.assertRaisesRegex(RuntimeError, 'designated subgoal unproved'):
