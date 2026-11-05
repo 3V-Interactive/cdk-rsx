@@ -91,8 +91,13 @@ unless explicitly marked as terminating; allocating witnesses do not prove OOM
 handling or a real host's resource availability.
 
 Every run captures factory/SDK, source, staged-file and pinned binary identities.
-The seven required reports and every required main/imported goal are checked;
-missing, extra, unsupported or open obligations are refused. The native SDK must
+The seven required report/main-function paths declare the intended scope.
+After strict translation-only, the runner uses the pinned Why3 task printer to
+enumerate every main/imported goal from each fresh Coma file before any solver
+report exists. Prove-only consumes that same translation, and final validation
+rechecks the translation/import/config/Why3 hashes and matches each report to
+its independently derived goal set. There is no successful-run goal receipt
+table. Missing, extra, unsupported or open obligations are refused. The native SDK must
 remain clean. The runner takes the same Creusot lease as existing consumers,
 so it cannot race their shared target/cache in one checkout.
 
@@ -133,8 +138,18 @@ At the source baseline above, the final positive run passes **seven complete
 reports, 32 main/imported goals and 32 discharged leaves**. The semantic control
 has the same complete 32-goal membership and exactly one designated open leaf;
 all its other obligations close. The erased-body and live-loan-growth controls
-each fail only their expected compiler error. All six new runner regressions
-pass, including imported-goal omission and unrelated compiler rejection cases.
+each fail only their expected compiler error. At the first checkpoint, all six new runner regressions passed, including
+imported-goal omission and unrelated compiler rejection cases.
 No production defect was found. Final root integration must rerun these source
 and staging gates after merging; the source identities above retain their
 historical qualification.
+
+The task-inventory follow-up integrates shared gate commit `a6593e15`. Positive
+and semantic runs each derive their own fresh task inventories; compiler error
+controls retain their exact designated error checks. Seven provider runner
+regressions now use authored synthetic expected-goal fixtures, check omitted
+imports, and reject a changed inventory before either positive or semantic
+report consumption. The proof bodies and SDK source are unchanged by this
+qualification upgrade. The fresh follow-up again passes seven reports and
+32 independently enumerated goals, with all three designated controls behaving
+as expected. All 130 tool-unit checks pass at this merged component source.

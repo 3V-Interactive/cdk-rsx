@@ -24,22 +24,6 @@ EXPECTED = {
     **{name + '/proof.json': 'vc_' + name for name in (
         'one_page_witness', 'empty_witness', 'partial_page_witness', 'two_page_witness')},
 }
-EXPECTED_GOALS = {
-    'admit/proof.json': {'vc_admit', 'vc_deref_mut_Vec_u8_Global', 'vc_len_u8',
-                         'vc_pages_proof', 'vc_split_at_mut_u8'},
-    'impl_VecBacking/pages_proof/proof.json': {'vc_len_u8', 'vc_pages_proof'},
-    'write_control_while_root_loaned/proof.json': {
-        'vc_as_ref_slice_u8', 'vc_from_ref_slice_u8', 'vc_write_control_while_root_loaned'},
-    'one_page_witness/proof.json': {'vc_admit', 'vc_from_elem_u8',
-        "vc_index_Vec_u8_Global'0", 'vc_one_page_witness', 'vc_unwrap_NativeBytes',
-        'vc_write_control_while_root_loaned'},
-    'empty_witness/proof.json': {'vc_admit', 'vc_empty_witness', 'vc_is_none_NativeBytes', 'vc_new_u8'},
-    'partial_page_witness/proof.json': {'vc_admit', 'vc_from_elem_u8',
-        "vc_index_Vec_u8_Global'0", 'vc_is_none_NativeBytes', 'vc_pages_proof', 'vc_partial_page_witness'},
-    'two_page_witness/proof.json': {'vc_admit', 'vc_from_elem_u8',
-        "vc_index_Vec_u8_Global'0", 'vc_two_page_witness', 'vc_unwrap_NativeBytes',
-        'vc_write_control_while_root_loaned'},
-}
 
 
 def complete_item(source, signature):
@@ -115,23 +99,41 @@ def stage(output, control):
     return {str(p.relative_to(output)): creusot.sha(p) for p in output.rglob('*') if p.is_file()}
 
 
-def validate_reports(proof_root, control=None):
+def validate_reports(proof_root, inventory, control=None):
+    if isinstance(inventory, creusot_report.GoalInventory):
+        inventory.verify()
+        expected_goals = inventory.goals
+    else:
+        expected_goals = inventory
+    if control is None:
+        result = creusot_report.validate_directory(proof_root, inventory, expected=EXPECTED)
+        return {**result, 'open_goals': 0}
+    creusot.require(control == 'semantic', 'Unexpected report control')
     found = {p.relative_to(proof_root).as_posix(): p for p in proof_root.rglob('proof.json')}
-    creusot.require(set(found) == set(EXPECTED), 'Missing or unexpected provider report')
+    creusot.require(set(found) == set(EXPECTED) == set(expected_goals),
+                    'Missing or unexpected provider report/inventory')
     summary = {'files': len(found), 'goal_count': 0, 'prover_leaves': 0, 'open_goals': 0}
     for relative, path in found.items():
         creusot.require(not path.is_symlink(), 'Provider report symlink refused')
-        goals = creusot_report.report_goals(creusot_report.parse_report(path.read_text()), EXPECTED[relative])
-        creusot.require(set(goals) == EXPECTED_GOALS[relative], 'Missing or unexpected provider goal: ' + relative)
+        report = creusot_report.parse_report(path.read_text())
+        if relative != 'one_page_witness/proof.json':
+            result = creusot_report.validate_report(report, EXPECTED[relative], expected_goals[relative])
+            summary['goal_count'] += result['goal_count']
+            summary['prover_leaves'] += result['prover_leaves']
+            continue
+        goals = creusot_report.report_goals(report, EXPECTED[relative])
+        creusot.require(set(goals) == set(expected_goals[relative]),
+                        'Missing or unexpected semantic-control goal')
         for name, node in goals.items():
-            deliberate = control == 'semantic' and relative == 'one_page_witness/proof.json' and name == 'vc_one_page_witness'
+            deliberate = name == 'vc_one_page_witness'
             leaves, opened = creusot_report.proof_counts(node, allow_open=deliberate)
-            creusot.require(not deliberate or opened == 1, 'Semantic control must leave exactly its designated goal open')
+            creusot.require(not deliberate or opened == 1,
+                            'Semantic control must leave exactly its designated goal open')
             summary['prover_leaves'] += leaves
             summary['open_goals'] += opened
         summary['goal_count'] += len(goals)
-    creusot.require(summary['prover_leaves'] > 0, 'No discharged provider obligation')
-    creusot.require(summary['open_goals'] == (1 if control == 'semantic' else 0), 'Unexpected open provider goals')
+    creusot.require(summary['prover_leaves'] > 0 and summary['open_goals'] == 1,
+                    'Unexpected semantic-control proof outcome')
     return summary
 
 
@@ -148,6 +150,16 @@ def validate_compile_control(log, exit_code, control):
         expected = 'error[E0499]: cannot borrow `*backing.0` as mutable more than once at a time'
         creusot.require(substantive == [expected] and 'first borrow later used here' in log,
                         'Live-loan growth was not rejected at its expected borrow')
+
+
+def verify_inputs(output, inputs, before, staged, binaries):
+    creusot.require(before == {str(p.relative_to(ROOT)): creusot.sha(p) for p in inputs},
+                    'Provider input changed during proof')
+    creusot.require(staged == {name: creusot.sha(output / name) for name in staged},
+                    'Staged provider input changed')
+    creusot.require(creusot.validate_binaries() == binaries, 'Pinned verifier changed during proof')
+    creusot.require(not creusot.git(ROOT / 'cdk-rsx', 'status', '--porcelain'),
+                    'SDK source changed during proof')
 
 
 def run(control=None):
@@ -171,26 +183,39 @@ def run(control=None):
         'scope': 'native64 source pages; proof-side exclusive Vec byte loans; no u64/opaque-key/Wasm transport',
     }, indent=2) + '\n')
     command = [creusot.TOOL / 'bin/cargo-creusot', 'creusot', '--erasure-check=error',
-               '-j', '4', 'native/proof', '--', '--locked']
+               '-j', '4', 'native/proof', '--only=coma', '--', '--locked']
     print('Provider ' + (control or 'positive') + ': ' + str(output), flush=True)
+    env = creusot.environment(output)
+    env['CARGO_TERM_COLOR'] = 'never'
     with (output / 'run.log').open('w') as log:
-        env = creusot.environment(output)
-        env['CARGO_TERM_COLOR'] = 'never'
-        process = subprocess.run([str(x) for x in command], cwd=output,
+        translation = subprocess.run([str(x) for x in command], cwd=output,
             env=env, stdout=log, stderr=subprocess.STDOUT)
-    creusot.require(before == {str(p.relative_to(ROOT)): creusot.sha(p) for p in inputs}, 'Provider input changed during proof')
-    creusot.require(staged == {name: creusot.sha(output / name) for name in staged}, 'Staged provider input changed')
-    creusot.require(not creusot.git(ROOT / 'cdk-rsx', 'status', '--porcelain'), 'SDK source changed during proof')
-    log = (output / 'run.log').read_text()
-    if control == 'erasure':
-        validate_compile_control(log, process.returncode, control)
-        summary = {'status': 'EXPECTED_ERASURE_REJECTION'}
-    elif control == 'alias':
-        validate_compile_control(log, process.returncode, control)
-        summary = {'status': 'EXPECTED_BORROW_REJECTION'}
+    verify_inputs(output, inputs, before, staged, binaries)
+    if control in ('erasure', 'alias'):
+        validate_compile_control((output / 'run.log').read_text(), translation.returncode, control)
+        summary = {'status': 'EXPECTED_' + ('ERASURE' if control == 'erasure' else 'BORROW') + '_REJECTION'}
     else:
-        creusot.require(process.returncode == (1 if control == 'semantic' else 0), 'Provider proof did not complete as expected')
-        summary = validate_reports(output / 'verif/page_pool_creusot_rlib/native/proof', control)
+        creusot.require(translation.returncode == 0, 'Provider translation failed')
+        proof_root = output / 'verif/page_pool_creusot_rlib/native/proof'
+        inventory = creusot_report.goal_inventory(
+            proof_root, EXPECTED, creusot.TOOL / 'bin/why3',
+            load_paths=[creusot.TOOL / 'share/why3find/packages/creusot'],
+            config=creusot.TOOL / 'creusot_why3.conf', cwd=output, env=env,
+            output_dir=output / 'goal-inventory')
+        (output / 'goal-inventory.json').write_text(json.dumps({
+            'goals': {name: sorted(goals) for name, goals in inventory.goals.items()},
+            'inputs': inventory.hashes,
+        }, indent=2) + '\n')
+        command = [creusot.TOOL / 'bin/cargo-creusot', 'creusot', '--only=prove',
+                   '-j', '4', 'native/proof', '--', '--locked']
+        with (output / 'run.log').open('a') as log:
+            process = subprocess.run([str(x) for x in command], cwd=output,
+                env=env, stdout=log, stderr=subprocess.STDOUT)
+        verify_inputs(output, inputs, before, staged, binaries)
+        inventory.verify()
+        creusot.require(process.returncode == (1 if control == 'semantic' else 0),
+                        'Provider proof did not complete as expected')
+        summary = validate_reports(proof_root, inventory, control)
     print(json.dumps({'suite': control or 'positive', 'summary': summary, 'output': str(output)}, indent=2))
     return output
 
