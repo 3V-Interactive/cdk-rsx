@@ -5,6 +5,7 @@ import tempfile
 import unittest
 
 import creusot_report as reports
+import resource_admission as resource
 
 
 class ResourceNegativeReports(unittest.TestCase):
@@ -62,6 +63,46 @@ class ResourceNegativeReports(unittest.TestCase):
             changed = reports.GoalInventory(inventory, (), (), {'missing': 'hash'})
             with self.assertRaisesRegex(RuntimeError, 'Translation, imports or Why3 changed'):
                 self.validate(root, changed)
+
+
+class ResourceCompileControls(unittest.TestCase):
+    def test_unrelated_borrow_or_erasure_failure_rejected(self):
+        with tempfile.TemporaryDirectory() as root:
+            source = Path(root) / 'src/resource_admission.rs'
+            source.parent.mkdir()
+            source.write_text(resource.EXTRA['overlap'][1])
+            with self.assertRaises(RuntimeError):
+                resource.compilation_rejection('overlap',
+                    'error[E0502]: cannot borrow `other` as mutable\n'
+                    'error: could not compile `x` due to 1 previous error', 1, source)
+            with self.assertRaises(RuntimeError):
+                resource.compilation_rejection('erasure',
+                    'error: wrong erasure target\nerror: could not compile `x` due to 1 previous error', 1, source)
+
+    def test_warning_locations_do_not_mask_designated_rejection(self):
+        with tempfile.TemporaryDirectory() as root:
+            source = Path(root) / 'src/resource_admission.rs'
+            source.parent.mkdir()
+            source.write_text(resource.EXTRA['overlap'][1])
+            anchor = '    let unique = unsafe { Perm::as_mut(pointer, ghost!(&mut *permission.inner)) };'
+            line = source.read_text().splitlines().index(anchor) + 1
+            log = ('warning: unrelated source warning\n --> src/other.rs:1:1\n'
+                   'error[E0502]: cannot borrow `permission` as mutable because it is also borrowed as immutable\n'
+                   f' --> src/resource_admission.rs:{line}:62\n{anchor}\n'
+                   'error: could not compile `x` due to 1 previous error; 1 warning emitted')
+            resource.compilation_rejection('overlap', log, 1, source)
+
+    def test_borrow_kind_with_wrong_source_location_rejected(self):
+        with tempfile.TemporaryDirectory() as root:
+            source = Path(root) / 'src/resource_admission.rs'
+            source.parent.mkdir()
+            source.write_text(resource.EXTRA['duplicate'][1])
+            log = ('error[E0499]: cannot borrow `permission` as mutable more than once at a time\n'
+                   ' --> src/other.rs:4:1\n'
+                   'let second = ghost!(&mut *permission.inner);\n'
+                   'error: could not compile `x` due to 1 previous error')
+            with self.assertRaisesRegex(RuntimeError, 'outside its intended loan'):
+                resource.compilation_rejection('duplicate', log, 1, source)
 
 
 if __name__ == '__main__':
