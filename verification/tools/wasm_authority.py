@@ -10,6 +10,7 @@ import sys
 import uuid
 
 import kani
+import run_receipt
 import platform_providers
 
 ROOT = kani.ROOT
@@ -36,7 +37,7 @@ def inputs():
             ROOT / 'cdk-rsx/ver1/Cargo.toml',
             *[PROOFS / name for name in ('wasm_authority.rs', 'wasm_authority_negative.rs',
                                         'wasm_authority_model.rs')],
-            Path(__file__), Path(platform_providers.__file__), Path(kani.__file__),
+            Path(__file__), Path(run_receipt.__file__), Path(platform_providers.__file__), Path(kani.__file__),
             Path(kani.__file__).with_suffix('.toml'),
             *kani.kani_obligations.INPUTS, *kani.kani_install.INPUTS]
 
@@ -72,11 +73,10 @@ def stage(output, suite):
     return {p.name: kani.sha(p) for p in output.iterdir() if p.is_file()}
 
 
-def verify_inputs(output, paths, before, staged, tool_identity):
+def verify_inputs(paths, before, tool_identity, receipt):
+    receipt.verify()
     kani.require(before == {str(p.relative_to(ROOT)): kani.sha(p) for p in paths},
                  'Wasm authority input changed during verification')
-    kani.require(staged == {name: kani.sha(output / name) for name in staged},
-                 'Wasm authority staged source changed during verification')
     kani.require(not kani.git(ROOT / 'cdk-rsx', 'status', '--porcelain'),
                  'Wasm authority requires unchanged clean SDK source')
     kani.kani_install.verify(tool_identity, kani.TEMP)
@@ -98,7 +98,7 @@ def run(suite, timeout):
         'sources': before, 'toolIdentity': tool_identity, 'staged': staged,
         'scope': 'native64 exact wrappers; two profile contexts; bootstrap and interleaved mutable counts; '
                  'bootstrap capacity step only, no ensure_pool/raw pointers/VM or physical authority proof'}
-    (output / 'inputs.json').write_text(json.dumps(identities, indent=2) + '\n')
+    receipt = run_receipt.write(ROOT, output, identities)
     env = kani.environment()
     env['CARGO_TARGET_DIR'] = str(output / 'target')
     env['CARGO_HOME'] = str(kani.TEMP / 'wasm-authority-cargo-home')
@@ -115,7 +115,7 @@ def run(suite, timeout):
     with (output / 'run.log').open('w') as log:
         process = subprocess.run([str(x) for x in command], cwd=ROOT, env=env,
                                  stdout=log, stderr=subprocess.STDOUT)
-    verify_inputs(output, paths, before, staged, tool_identity)
+    verify_inputs(paths, before, tool_identity, receipt)
     kani.EXPECTED_HARNESSES.update(EXPECTED)
     kani.NEGATIVE_CONTROLS.update(NEGATIVES)
     summary = kani.validate_run(output, suite, process.returncode)

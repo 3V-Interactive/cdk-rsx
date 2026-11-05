@@ -8,6 +8,7 @@ import hashlib
 import json
 import os
 import platform
+import re
 import subprocess
 import sys
 import tomllib
@@ -224,6 +225,24 @@ def validate_diagnostics(text):
     # Other ordinary compiler warnings are not a qualification failure.
     require('not enough arguments, inserting non-deterministic value'
             not in ' '.join(text.split()), 'Unqualified backend argument warning')
+    plain = re.sub(r'\x1b\[[0-?]*[ -/]*[@-~]', '', text)
+    fatal = re.compile(r'^[ \t]*(?:'
+        r'(?:[A-Za-z0-9_./-]+:[ \t]+)?(?:error(?:\[[^]]+\])?|fatal(?: error| exception)?|llvm error|cbmc error):'
+        r'|thread\b.*\bpanicked at\b|panicked at\b|internal compiler error\b'
+        r'|terminate called\b|segmentation fault\b|bus error\b|aborted(?:\s|$)|killed(?:\s|$)'
+        r'|process didn.t exit successfully:.*\bSIG(?:SEGV|ABRT|BUS)\b'
+        r'|\[(?:ERROR|FATAL)(?:\s|\]))', re.I)
+    for line in plain.splitlines():
+        if line.lstrip().lower().startswith('warning:'):
+            continue
+        require(not fatal.search(line), 'Fatal verifier diagnostic: ' + line.strip())
+        if line.lstrip().startswith('{'):
+            try:
+                message = json.loads(line)
+            except (ValueError, TypeError):
+                continue
+            require(not isinstance(message, dict) or message.get('level') not in ('error', 'fatal', 'ice'),
+                    'Fatal JSON compiler diagnostic')
 
 
 def result_status(suite):
@@ -303,6 +322,7 @@ def validate_report(report, suite, exit_code):
 
 def run(suite, timeout):
     kani_obligations.required(suite, EXPECTED_HARNESSES[suite])
+    require(not git(ROOT, 'status', '--porcelain'), 'Commit factory source before qualification')
     require((LAUNCHER / 'kani').is_file() and (KANI / 'toolchain/bin/rustc').is_file(),
             'Run python3 verification/tools/kani.py setup first')
     tool_identity = kani_install.capture(TEMP)
@@ -380,9 +400,10 @@ def run(suite, timeout):
                 'Production source changed during staging')
     identities = {'factory': git(ROOT, 'rev-parse', 'HEAD'),
                   'sdk': git(ROOT / 'cdk-rsx', 'rev-parse', 'HEAD'),
+                  'factoryStatus': git(ROOT, 'status', '--porcelain'),
                   'sdkStatus': git(ROOT / 'cdk-rsx', 'status', '--porcelain'),
                   'sources': before, 'toolIdentity': tool_identity}
-    require(not identities['sdkStatus'], 'SDK must be clean')
+    require(not identities['factoryStatus'] and not identities['sdkStatus'], 'Factory and SDK must be clean')
     staged_hashes = {}
     if suite != 'page-pool':
         staged_hashes = {path.name: sha(path) for path in (main, staged)}
@@ -409,6 +430,7 @@ def run(suite, timeout):
         require(staged.read_bytes() == original + tail, 'Staged source changed during verification')
     require(identities['factory'] == git(ROOT, 'rev-parse', 'HEAD')
             and identities['sdk'] == git(ROOT / 'cdk-rsx', 'rev-parse', 'HEAD')
+            and not git(ROOT, 'status', '--porcelain')
             and not git(ROOT / 'cdk-rsx', 'status', '--porcelain'),
             'Producer checkout identity changed during verification')
     require(result_path.is_file(), 'Verifier produced no result; inspect run.log')
