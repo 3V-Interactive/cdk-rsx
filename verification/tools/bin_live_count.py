@@ -80,4 +80,5 @@ def run(negative=False, timeout=30):
     summary = kani.validate_run(output,suite,process.returncode)
     print(json.dumps({'suite':suite,'status':kani.result_status(suite),'summary':summary,'output':str(output)}),flush=True)
     return {'output':str(output),'exit_code':process.returncode,
-        'result_sha256':kani.sha(output/'result.json'),'log_sha256':kani.sha(output/'run.log')}
+        'result_sha256':kani.sha(output/'result.json'),'log_sha256':kani.sha(output/'run.log'),
+        'inputs_sha256':metadata_sha,'staged_sha256':staged}

@@ -4,7 +4,6 @@ from pathlib import Path
 import argparse
 import datetime
 import fcntl
-import hashlib
 import json
 import re
 import subprocess
@@ -142,13 +141,6 @@ def producer_files(output):
     return files
 
 
-def seal_producer(record):
-    """Capture expected hashes once, immediately after the fresh native run."""
-    files=producer_files(record['output'])
-    return {**record,'inputs_sha256':kani.sha(files['inputs.json']),
-            'staged_sha256':{name:kani.sha(files[name]) for name in STAGED_FILES}}
-
-
 def is_digest(value):
     return type(value) is str and re.fullmatch(r'[0-9a-f]{64}',value) is not None
 
@@ -181,8 +173,7 @@ def verify_producers(producers, source_before, paths, tool, sdk, factory):
                      'Native producer source differs from global consumer')
         expected={'factory':factory,'sdk':sdk,'sdkStatus':'','sources':sources,'toolIdentity':tool}
         if suite in NATIVE_SUITES:
-            expected.update(stagedSourceSha256=hashlib.sha256(staged['transient.rs']).hexdigest(),
-                            exactProductionPrefixBytes=prefix)
+            expected.update(staged=record['staged_sha256'],exactProductionPrefixBytes=prefix)
         else:
             expected.update(staged=record['staged_sha256'],sourceFragment=fragment)
         kani.require(verus.parse_report(files['inputs.json'].read_text())==expected,
@@ -199,9 +190,9 @@ def run(timeout):
     tool=kani.kani_install.capture(kani.TEMP)
     with (kani.TEMP/'.kani-runner.lock').open('w') as lock:
         fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
-        producers={suite:seal_producer(kani.run(suite,90)) for suite in NATIVE_SUITES}
-        producers['buddy-live-count']=seal_producer(bin_live_count.run(False))
-        producers['buddy-live-count-negative']=seal_producer(bin_live_count.run(True))
+        producers={suite:kani.run(suite,90) for suite in NATIVE_SUITES}
+        producers['buddy-live-count']=bin_live_count.run(False)
+        producers['buddy-live-count-negative']=bin_live_count.run(True)
     verify_producers(producers,before,paths,tool,sdk,factory)
     output=kani.TEMP/'runs'/(datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%SZ')
         +'-global-bins-'+uuid.uuid4().hex[:8]);output.mkdir(parents=True)

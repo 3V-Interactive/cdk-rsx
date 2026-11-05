@@ -85,3 +85,105 @@ negative through the same shared diagnostic consumer. These runs retain their
 source identities; they are not a fresh 148-report page-pool proof. The subsequent
 test/notes change adds the independent source-declaration coverage check and does
 not change producer or runner inputs.
+
+## Final control, configuration and whole-crate goal gates
+
+The Fable MAX source review of factory
+`c018e9da12b7da3fd40e4851c5fb9c62e6ca8c40` identified omitted model controls,
+local Why3 configuration drift and a goal-enumeration boundary that stopped at
+`page_pool/proof`. This source repair follows the separate equality provenance
+repair `3b4f9b04103ea896310e4abe535b77d2ebdecdeb`; SDK
+`409a7176096c06c2dd9b7e491e8dc630951e83b4` is unchanged. No tool pin, proof
+contract or solver budget changes here.
+
+`creusot.py controls` now runs every erasure control, the semantic control and
+every `MODEL_CONTROLS` entry, including `payload-bound-model` and
+`dirty-handoff`. An ordinary proof run schedules the same complete controls;
+individual `run --control NAME` remains available. Dispatcher tests cover both
+entry paths and registration of another model control.
+
+The effective Why3 configuration is retained in each caller's `binaries`
+identity and revalidated after execution. The private auto-generated config is
+admitted with exactly `[main]` values `magic=14`, `running_provers_max=32`,
+`memlimit=1000`, `timelimit=5.0`; custom sections, incomplete configs, symlinks
+and changed values fail. An initially absent file and subsequent normal
+auto-generation have the same normalized identity. The fixed prover-command
+config's content hash is also bound. Tracked Why3find settings remain 5 seconds,
+depth 6; this gate does not increase time, depth or memory limits.
+
+A follow-up audit of `0729dea0` found that frontend and closure cache setup
+overrode `XDG_CONFIG_HOME` after obtaining that identity. Both now inherit the
+gated base configuration directory while retaining private Cargo, target and
+cache directories; no other caller overrides the effective configuration.
+The closure runner also seals every staged Rust source, manifest, lock and
+Why3find settings file, rechecking all completed variants plus original inputs
+and the binary/configuration identity after each variant and finally. Six
+solver-free controls cover the actual child environment, content/symlink drift,
+changes to an earlier variant, and tool/configuration drift. Closure qualification
+remains strict erasure translation only; renewed compiler qualification is pending.
+
+Read-only `why3 prove --print-theory` on the frozen translation found **20**
+Coma files and **25** goals outside the proof subtree, contrary to the review's
+goal-free observation: four Clone goals; eight Debug goals, including imported
+formatting preconditions; four Eq marker goals; five PartialEq body goals; and
+four separately named `refines` goals. These are generated original-source
+derives for Config, Owner, PoolError and Run. They were excluded by both the old
+subtree enumeration and proof selection. They are not newly proved traits. In
+particular, the `refines` formulas quantify a result without relating it to the
+actual comparison body; they cannot replace the qualified equality producers.
+
+The audit of all **179** checked Coma files found no direct local derive helper
+imports or calls, but found two `eq_Result_unit_PoolError` imports/calls in the
+native ownership witnesses. Their executable assertions now inspect the
+Result variant with explicit matches, preserving their Ok-only check without
+instantiating that comparison law. The existing six native-qualified comparison
+wrappers remain the explicit Owner/Run/Option comparison boundary.
+
+The shared inventory now task-prints every Coma in each caller's crate. The
+page-pool and resource-control callers classify the exact 20 original-source
+files and their 25 goals separately as **unproved original-source goals**.
+Unknown outside files, extra or missing goals, and unchecked derived helpers
+including container specializations in checked Coma fail admission. Other
+callers admit no outside files. The entire crate stays in the before/after
+content identity. Real task-printer controls reject omitted goals and extra
+outside files, including goal-free files; no solver runs in these tests.
+
+The current checked-source helper manifest admits exactly twelve full program
+names involving Config, Owner, PoolError or Run: the reviewed structural
+Result branches, residual conversions, error identity, Option observation and
+move/fallback operations. New helpers, including `cloned_Option_ref_Run` and
+`from_elem_Run`, require review; generated suffixes do not inherit admission.
+Known dynamic Debug/PartialEq/Eq/Clone constructors involving those types also
+fail, including logical constructor declarations. Logical DeepModel definitions
+and unrelated scalar helpers remain separate. Rechecking all 179 frozen Coma
+files still rejects exactly the two old Result comparisons described above.
+This is a finite reviewed current-source/translation boundary bound by source,
+stage and whole-crate hashes plus the manifest. The pinned helper naming uses
+only the first relevant function type argument; it is not a generic
+instantiation or call-graph proof and does not establish universal trait isolation.
+
+The reusable `resource_admission.py cloned` and `from-elem` controls inject calls
+inside the existing `actual_owner_witness`, preserving the method inventory.
+They require successful strict translation, then whole-crate admission must
+reject exactly `cloned_Option_ref_Run` or `from_elem_Run` in that witness's Coma
+file. Compile/erasure errors, another helper/path, unrelated goal failures or
+missing rejection cannot qualify; neither control starts proof search. Both
+are included in `all`. The from-elem vector is observed through its logical
+length, keeping the designated runtime helper separate from a new `len_Run`
+import. These source controls still require actual compiler qualification.
+
+The frontend enum fixture has another generated producer:
+`impl_Clone_for_Tag/clone.coma`. Read-only task printing of both enum variants
+finds exactly `vc_clone_Tag`. Frontend proof/report scope now covers the whole
+crate, including that checked Clone producer and every prefixed `proof/` client.
+The wrong-tag control still permits only its designated open goal; Clone and
+all other imported goals must close. No original derive is trusted or dropped
+to achieve this scope. Fresh compiler/prover qualification remains pending.
+
+Fresh translation must confirm that the two Result helpers disappear, and
+fresh native producers and prover qualification must exercise the complete
+controls under the repaired frontend. This checkpoint includes source and unit
+checks plus read-only task printing; it claims no renewed allocator proof.
+All **276** verification-tool unit tests pass, including **62** focused Creusot
+tests. Documentation and research-index checks pass. Reproduce the source gate
+checks with `python3 -m unittest discover -s verification/tools -p 'test_*.py'`.

@@ -10,6 +10,7 @@ import subprocess
 import sys
 
 import kani
+from verus import parse_report
 
 ROOT = kani.ROOT
 PROOF_DIR = ROOT / 'verification/proofs/page-pool/creusot'
@@ -19,6 +20,7 @@ LEAVES = ('owner_eq', 'owner_ne', 'run_eq', 'run_ne')
 OPTION_LEAVES = ('option_run_eq', 'option_run_ne')
 COUNT_LEAVES = ('count_ones', 'ceil32')
 BRIDGE_SUITES = ('equality', 'equality-negative', 'option-equality', 'count-ones', 'count-ones-negative', 'ceil32', 'ceil32-negative')
+STAGED_FILES = ('main.rs', 'page_pool.rs')
 # A source change to a producer demands review of its oracle and assertions.
 PRODUCERS = {
     'option_equality.rs': 'dba4a768ca35f42c94dd28466680455fab947914a785f5d155cf4adcd36845fa',
@@ -158,6 +160,7 @@ def audit_count_wrapper(source):
 
 def input_paths(extra=()):
     return [PRODUCT, Path(__file__), Path(kani.__file__), Path(kani.__file__).with_suffix('.toml'),
+            Path(__file__).with_name('verus.py'), Path(__file__).with_name('verus.toml'),
             *kani.kani_obligations.INPUTS, *kani.kani_install.INPUTS,
             ROOT / 'cdk-rsx/ver1/rust-toolchain.toml', PROOF_DIR / 'equality.rs',
             PROOF_DIR / 'equality_targets.rs', PROOF_DIR / 'option_equality.rs',
@@ -168,6 +171,27 @@ def input_paths(extra=()):
 
 def snapshot(paths):
     return {str(p.relative_to(ROOT)): kani.sha(p) for p in paths}
+
+
+def producer_paths(suite):
+    require(suite in BRIDGE_SUITES, 'unknown equality producer')
+    paths = [PRODUCT, ROOT / 'verification/proofs/page-pool/kani' / kani.SUITES[suite][0]]
+    if suite in ('count-ones', 'count-ones-negative', 'ceil32', 'ceil32-negative'):
+        paths.append(ROOT / 'verification/proofs/page-pool/shared/count_model.rs')
+    return [*paths, Path(kani.__file__), Path(kani.__file__).with_suffix('.toml'),
+            *kani.kani_obligations.INPUTS, *kani.kani_install.INPUTS]
+
+
+def producer_staging(suite):
+    original = PRODUCT.read_bytes()
+    proof = ROOT / 'verification/proofs/page-pool/kani' / kani.SUITES[suite][0]
+    tail = ('\n#[cfg(kani)] mod proofs { include!(' + json.dumps(str(proof)) + '); }\n').encode()
+    return {'main.rs': b'extern crate core;\nmod page_pool;\nfn main() {}\n',
+            'page_pool.rs': original + tail}
+
+
+def is_digest(value):
+    return type(value) is str and re.fullmatch(r'[0-9a-f]{64}', value) is not None
 
 
 def production_compiler():
@@ -207,33 +231,52 @@ def compare_compilers(output, creusot_compiler):
 
 def verify(ticket, consumer_output, paths):
     """Recheck source identity and full producer results immediately at consumption."""
-    require(ticket is not None and set(ticket) == {'consumer', 'target', 'sources', 'producers', 'compilers', 'toolIdentity'},
+    require(type(ticket) is dict and set(ticket) == {'consumer', 'target', 'sources', 'producers', 'compilers', 'toolIdentity'},
             'missing producer qualification')
     kani.kani_install.verify(ticket['toolIdentity'], kani.TEMP)
     require(ticket['consumer'] == str(consumer_output), 'producer belongs to a different consumer run')
     require(ticket['target'] == TARGET == kani.PIN['target'], 'producer/consumer target mismatch')
     require(ticket['sources'] == snapshot(paths), 'producer/consumer inputs changed')
-    require(set(ticket['producers']) == set(BRIDGE_SUITES), 'missing actual equality producer')
+    require(type(ticket['producers']) is dict and set(ticket['producers']) == set(BRIDGE_SUITES),
+            'missing actual equality producer')
+    factory = kani.git(ROOT, 'rev-parse', 'HEAD')
+    sdk = kani.git(ROOT / 'cdk-rsx', 'rev-parse', 'HEAD')
+    require(not kani.git(ROOT / 'cdk-rsx', 'status', '--porcelain'), 'SDK must be clean')
     for suite, record in ticket['producers'].items():
-        require(set(record) == {'output', 'exit_code', 'result_sha256', 'log_sha256'},
+        require(type(record) is dict and set(record) == {'output', 'exit_code', 'result_sha256', 'log_sha256',
+                                                       'inputs_sha256', 'staged_sha256'},
                 'missing producer report/diagnostic identity')
-        require(all(isinstance(record[key], str)
-                    and re.fullmatch('[0-9a-f]{64}', record[key]) is not None
-                    for key in ('result_sha256', 'log_sha256')),
+        require(type(record['output']) is str and type(record['exit_code']) is int
+                and record['exit_code'] == int(suite in kani.NEGATIVE_CONTROLS)
+                and all(is_digest(record[key]) for key in ('result_sha256', 'log_sha256', 'inputs_sha256'))
+                and type(record['staged_sha256']) is dict and set(record['staged_sha256']) == set(STAGED_FILES)
+                and all(is_digest(digest) for digest in record['staged_sha256'].values()),
                 'invalid producer report/diagnostic identity')
         location = Path(record['output'])
-        require(location.is_relative_to(kani.TEMP / 'runs') and location.is_dir(),
+        runs = kani.TEMP / 'runs'
+        require(location.parent == runs and location.is_dir() and not location.is_symlink()
+                and runs.is_dir() and not runs.is_symlink(),
                 'missing producer output')
+        files = {name: location / name for name in ('inputs.json', *STAGED_FILES)}
+        require(all(path.is_file() and not path.is_symlink() for path in files.values()),
+                'missing or symlinked producer metadata/staged file')
+        require(kani.sha(files['inputs.json']) == record['inputs_sha256'], 'producer metadata changed')
+        require(all(kani.sha(files[name]) == record['staged_sha256'][name] for name in STAGED_FILES),
+                'producer staged source changed')
+        staged = producer_staging(suite)
+        require(all(files[name].read_bytes() == staged[name] for name in STAGED_FILES),
+                'producer staged files differ from exact source/configuration')
+        sources = snapshot(producer_paths(suite))
+        require(all(is_digest(digest) and ticket['sources'].get(name) == digest
+                    for name, digest in sources.items()), 'producer source differs from consumer')
+        expected = {'factory': factory, 'sdk': sdk, 'sdkStatus': '', 'sources': sources,
+                    'toolIdentity': ticket['toolIdentity'], 'staged': record['staged_sha256'],
+                    'exactProductionPrefixBytes': len(PRODUCT.read_bytes())}
+        require(parse_report(files['inputs.json'].read_text()) == expected,
+                'producer metadata/source/configuration differs')
         kani.validate_run(location, suite, record['exit_code'],
                           expected_report_sha256=record['result_sha256'],
                           expected_log_sha256=record['log_sha256'])
-        admitted = json.loads((location / 'inputs.json').read_text())
-        require(admitted.get('toolIdentity') == ticket['toolIdentity'], 'Producer tool identity differs from consumer')
-        sources = admitted['sources']
-        require(all(ticket['sources'].get(name) == digest for name, digest in sources.items()),
-                'producer source differs from consumer')
-        require((location / 'page_pool.rs').read_bytes().startswith(PRODUCT.read_bytes()),
-                'producer did not retain identical production source')
     require(set(ticket['compilers']) == set(VERSIONS), 'missing compiler equivalence check')
     require(all(record['target'] == TARGET and record['version'] == VERSIONS[label]
                 for label, record in ticket['compilers'].items()), 'changed compiler target/version')

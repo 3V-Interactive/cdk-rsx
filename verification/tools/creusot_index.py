@@ -190,6 +190,7 @@ def qualify(fixture, functions, build_cases, *, extra_inputs=(), prefix='index',
             creusot.require(result.returncode == 0, 'Index logical translation failed: ' + str(directory))
             root = directory / 'verif/page_pool_creusot_rlib/proof'
             inventory = creusot_report.goal_inventory(root, expected, creusot.TOOL / 'bin/why3',
+                translation_root=directory / 'verif/page_pool_creusot_rlib',
                 load_paths=[creusot.TOOL / 'share/why3find/packages/creusot'],
                 config=creusot.TOOL / 'creusot_why3.conf', cwd=directory, env=env,
                 output_dir=directory / 'goal-inventory')
