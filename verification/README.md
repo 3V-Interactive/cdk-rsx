@@ -91,6 +91,12 @@ annotations or harnesses must not add runtime checks, allocation or stored
 metadata. Source changes still need the usual compatibility and performance
 checks. Keep useful findings in Markdown and generated output untracked.
 
+Ordinary Kani runs require the integration owner's separately provisioned
+`verification/tmp/kani-fixed-home`: the official release with exactly one
+reviewed, content-pinned CBMC replacement. The [admission guide](docs/workstreams/kani-provenance.md)
+describes that boundary. The runner is read-only and provides no setup command,
+installation path or fallback to the original backend.
+
 From the repository root, validate this documentation with:
 
 ```sh
