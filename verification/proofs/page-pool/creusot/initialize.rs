@@ -142,12 +142,13 @@ pub(super) fn minimum_pages(config: Config) -> Int {
 #[ensures(initialized(*words, config, *pages))]
 fn assemble_initialized(words: Snapshot<Seq<u64>>, config: Config, pages: Snapshot<usize>) {}
 
-impl<B: Backing> Pool<B> {
+impl<B: Backing + provider::ResourceBacking> Pool<B> {
     #[erasure(Pool::<B>::initialize)]
     #[requires(physical_bound(backing, **state) && physical_ready(**state))]
     #[ensures(match result {
         Ok(pool) => pool.config == config && physical_bound(pool.backing, ^*state)
             && physical_ready(^*state)
+            && provider::backing_end(pool.backing) == provider::backing_end(backing)
             && initialized(physical_words(^*state), config, page_count(^*state))
             && (forall<i> 0 <= i && i < ROOT_BYTES@ / 8 ==>
                 physical_words(^*state)[i] == physical_words(**state)[i]),
@@ -158,6 +159,8 @@ impl<B: Backing> Pool<B> {
         },
     })]
     #[ensures(physical_key(^*state) == physical_key(**state))]
+    #[ensures(physical_byte_key(^*state) == physical_byte_key(**state))]
+    #[ensures(end_control(^*state) == end_control(**state))]
     #[ensures(page_count(**state) <= page_count(^*state))]
     #[ensures(valid_config(config) && minimum_pages(config) <= page_count(**state)@ ==>
         page_count(^*state) == page_count(**state))]
@@ -221,6 +224,8 @@ impl<B: Backing> Pool<B> {
         #[invariant(minimum_pages(config) <= page_count(**state)@)]
         #[invariant(config.reserved_pages <= page_count(**state) && page_count(**state) <= config.max_pages)]
         #[invariant(physical_key(**state) == physical_key(**final_state))]
+        #[invariant(physical_byte_key(**state) == physical_byte_key(**final_state))]
+        #[invariant(end_control(**state) == end_control(**final_state))]
         #[invariant(header_format(physical_words(**state), config, protected, *loop_count))]
         #[invariant(forall<i> 0 <= i && i < ROOT_BYTES@ / 8 ==>
             physical_words(**state)[i] == original_words[i])]
@@ -289,7 +294,7 @@ impl<B: Backing> Pool<B> {
 #[requires(valid_config(config) && minimum_pages(config) <= page_count(**state)@)]
 #[requires(page_count(**state) <= config.max_pages)]
 #[ensures(match result { Ok(_) => true, Err(_) => false })]
-pub(super) unsafe fn initialize_without_growth<B: Backing>(
+pub(super) unsafe fn initialize_without_growth<B: Backing + provider::ResourceBacking>(
     backing: B, config: Config, state: Ghost<&mut PhysicalState>,
 ) -> Result<Pool<B>, PoolError> {
     unsafe { Pool::<B>::initialize_proof(backing, config, state) }

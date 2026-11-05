@@ -1,6 +1,6 @@
 //! Source-linked quiescent Runtime reclamation, following arbitrary-image validation.
 use super::*;
-use super::provider::{PhysicalState, physical_words, physical_key, physical_bound, page_count};
+use super::provider::{PhysicalState, physical_words, physical_key, physical_byte_key, end_control, physical_bound, page_count};
 use super::validation::{config_well_formed, saved_valid, saved_header, saved_coverage};
 use super::queries::committed_model;
 use super::lookup::exact_run;
@@ -134,7 +134,7 @@ fn all_retained_runs_preserved(before: Snapshot<Seq<u64>>, after: Snapshot<Seq<u
         && table_bit(*after, END_OFFSET, q) == table_bit(*before, END_OFFSET, q));
 }
 
-impl<B: Backing> Pool<B> {
+impl<B: Backing + provider::ResourceBacking> Pool<B> {
     #[erasure(Pool::<B>::recover_runtime)]
     #[requires(config_well_formed(self.config))]
     #[requires(well_sized(physical_words(**physical)))]
@@ -142,6 +142,8 @@ impl<B: Backing> Pool<B> {
     #[ensures((^self).config == (*self).config)]
     #[ensures(physical_bound((^self).backing, ^*physical))]
     #[ensures(physical_key(^*physical) == physical_key(**physical))]
+    #[ensures(physical_byte_key(^*physical) == physical_byte_key(**physical))]
+    #[ensures(end_control(^*physical) == end_control(**physical))]
     #[ensures(page_count(^*physical) == page_count(**physical))]
     #[ensures(match result {
         Ok(()) => saved_valid(physical_words(**physical), (*self).config, page_count(**physical))
@@ -168,7 +170,8 @@ impl<B: Backing> Pool<B> {
         let mut p = self.config.reserved_pages;
         #[invariant(^*words == ^*final_words)]
         #[invariant(config_well_formed(self.config) && self.config == *config)]
-        #[invariant(bound(*self, **words) && *(**words).ward() == *key)]
+        #[invariant(provider::backing_pages(self.backing) == *pages)]
+        #[invariant(bound(*self, **words) && (**words).ward().thin().offset_logic(-ROOT_BYTES@) as *mut u8 == *key)]
         #[invariant(config.reserved_pages <= p && p <= *pages && *pages <= MAX_PAGES)]
         #[invariant(saved_valid(control_words(**words), *config, *pages))]
         #[invariant(committed_model(control_words(**words)) == *pages)]

@@ -32,9 +32,9 @@ PROOF_FILES = tuple(PROOF_DIR / name for name in (
     'partition.rs', 'free_bits.rs', 'free_queries.rs', 'provider.rs',
     'boundary_bits.rs', 'lookup.rs', 'equality.rs',
     'validation_helpers.rs', 'validation.rs', 'option_equality.rs', 'release.rs', 'initialize.rs',
-    'lifecycle.rs', 'recovery.rs', 'counting.rs', 'claim.rs',
+    'lifecycle.rs', 'recovery.rs', 'counting.rs', 'claim.rs', 'resource_admission.rs',
 ))
-ERASURE_TARGETS = tuple(PROOF_DIR / n for n in ('equality_targets.rs', 'option_equality_targets.rs')) + (PROOF_DIR.parent / 'shared/count_model.rs',)
+ERASURE_TARGETS = tuple(PROOF_DIR / n for n in ('equality_targets.rs', 'option_equality_targets.rs')) + (PROOF_DIR.parent / 'shared/count_model.rs', ROOT / 'verification/proofs/provider/creusot/borrowed_backing.rs')
 MODEL_CONTROLS = {
     'count-model': ('counting.rs', 'if bits <= 0 || 64 < bits { 0 }',
                     'if bits <= 0 || 64 < bits { 1 }', 'counting/bit_population_anchor'),
@@ -176,6 +176,13 @@ def audit_oracle_calls(source):
 def audit_proof():
     source = '\n'.join(path.read_text() for path in PROOF_FILES)
     audit_oracle_calls(source)
+    admission = (PROOF_DIR / 'resource_admission.rs').read_text()
+    ordinary = re.sub(r'#\[erasure\([^\n]*\)\]\n', '', admission)
+    require(not re.search(r'(?:\.\s*(?:pages|control_ptr|grow_to|zero)\s*\(|'
+                          r'\bBacking\s*::\s*(?:pages|control_ptr|grow_to|zero)\b)', ordinary),
+            'Original borrowed receiver primitive used as an assumed proof callee')
+    require('Perm<*const [u64]>' not in source,
+            'Control resources must use byte permissions, not an aligned u64 surrogate')
     names = set(re.findall(r'\bfn (\w+_proof)\b', source))
     require(names == {name + '_proof' for name in creusot_report.METHODS} |
             {'read_proof', 'write_proof'}, 'Unexpected checked-method set')
@@ -210,7 +217,7 @@ def audit_proof():
     require(calls <= names, 'Call to an unchecked original Pool method: ' + str(calls - names))
     static_calls = set(re.findall(r'\b(?:Pool(?:::[^\n]*?)?|Self)::(\w+)\s*\(', source))
     require(static_calls <= names, 'Unchecked static Pool call: ' + str(static_calls - names))
-    require(source.count('.backing.') == 2 and source.count('ptr::') == 5,
+    require(source.count('.backing.') == 2 and source.count('ptr::') == 7,
             'Raw backing access outside the declared bridge')
     require(re.sub(r'\s+', '', function_body(source, 'observed_pages')) == '{backing.pages()}',
             'Page observer differs from the Backing primitive')
@@ -260,7 +267,14 @@ def stage(output):
     return len(original.encode())
 
 
-def run(translate_only, control=None):
+def proof_inputs(extra=()):
+    return [PRODUCT, *PROOF_FILES, *ERASURE_TARGETS, *FRONTEND_PATCHES, NIX_EXPRESSION,
+            Path(__file__), Path(__file__).with_suffix('.toml'),
+            Path(creusot_report.__file__), *[PROOF_DIR / name for name in
+               ('Cargo.toml', 'Cargo.lock', 'why3find.json')], *extra]
+
+
+def run(translate_only, control=None, *, extra_inputs=()):
     validate_source()
     audit_proof()
     require((TOOL / 'bin/cargo-creusot').exists(), 'Run creusot.py setup first')
@@ -268,10 +282,7 @@ def run(translate_only, control=None):
     stamp = datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%SZ')
     output = TEMP / ('creusot-' + stamp + '-' + uuid.uuid4().hex[:8])
     output.mkdir(parents=True, exist_ok=False)
-    paths = [PRODUCT, *PROOF_FILES, *ERASURE_TARGETS, *FRONTEND_PATCHES, NIX_EXPRESSION,
-             Path(__file__), Path(__file__).with_suffix('.toml'),
-             Path(creusot_report.__file__), *[PROOF_DIR / name for name in
-                ('Cargo.toml', 'Cargo.lock', 'why3find.json')]]
+    paths = proof_inputs(extra_inputs)
     before = {str(p.relative_to(ROOT)): sha(p) for p in paths}
     require(PIN['target'] == equality_bridge.TARGET, 'Equality consumer target mismatch')
     bridge, bridge_paths = equality_bridge.qualify(output, TOOL / 'bin/rustc', paths)

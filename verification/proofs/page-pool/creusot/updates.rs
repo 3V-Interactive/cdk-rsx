@@ -137,7 +137,7 @@ fn boundary_summaries_reachable() {
 fn mark_table_frame(before: Snapshot<Seq<u64>>, owned: Snapshot<Seq<u64>>,
     headed: Snapshot<Seq<u64>>, ended: Snapshot<Seq<u64>>, start: usize, last: usize) {}
 
-impl<B: Backing> Pool<B> {
+impl<B: Backing + provider::ResourceBacking> Pool<B> {
     #[erasure(Pool::<B>::mark)]
     #[bitwise_proof]
     #[requires(well_sized(control_words(**words)))]
@@ -145,6 +145,8 @@ impl<B: Backing> Pool<B> {
     #[requires(0usize < run.count && run.start < MAX_PAGES && run.count <= MAX_PAGES - run.start)]
     #[ensures(well_sized(control_words(^*words)))]
     #[ensures(pool_key(^self) == pool_key(*self))]
+    #[ensures(provider::backing_payload((^self).backing) == provider::backing_payload(self.backing))]
+    #[ensures(provider::backing_end((^self).backing) == provider::backing_end(self.backing))]
     #[ensures((^*words).ward() == (**words).ward())]
     #[ensures(bound(^self, ^*words))]
     #[ensures(forall<q: usize> q < MAX_PAGES ==> owner_bits(control_words(^*words), q) ==
@@ -163,7 +165,7 @@ impl<B: Backing> Pool<B> {
         && !(OWNER_OFFSET@ / 8 <= i && i < METADATA_END@ / 8)
         ==> (control_words(^*words))[i] == (control_words(**words))[i])]
     #[ensures((^self).config == self.config)]
-    pub(super) fn mark_proof(&mut self, owner: Owner, run: Run, mut words: Ghost<&mut Perm<*const [u64]>>) {
+    pub(super) fn mark_proof(&mut self, owner: Owner, run: Run, mut words: Ghost<&mut Perm<*const [u8]>>) {
         let before = snapshot!(control_words(**words));
         ghost!(owner_code_range(owner));
         self.owners_proof(run, owner as u8, ghost!(&mut **words));
