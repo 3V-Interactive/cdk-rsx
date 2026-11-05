@@ -160,6 +160,14 @@ by the exact gate and corrected to these printed names. These are admission
 rejections, not SMT proofs. The four frontend suites' inputs are unchanged by
 that resource-control-only correction; their qualification retains `a9fc1fa8`.
 
+At `2e40898cb197bfd3fe573a7bade318df33d8c675`, fresh Index and permission runs
+also pass the automated native admission described above. All three native
+witnesses compile and execute with the recorded production compiler, return
+their exact sentinels, and remain bound through logical report consumption.
+The eleven/thirteen and ten/thirty logical report/goal counts and every
+designated control remain unchanged. The frontend and closure checkpoints
+retain their `a9fc1fa8` identity because those runners and inputs did not change.
+
 The [parallel report](../parallel.md) records the separate final consumer replay
 and independent reviews. This fixture checkpoint does not qualify the whole
 allocator, built-in Wasm backing, or the twenty original-derived files containing
