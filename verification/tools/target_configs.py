@@ -276,6 +276,9 @@ def run_targets(rustc, pocket_ic=None, wasm64=False):
     rustc = Path(compiler['path'])
     core = wasm64_inputs(rustc) if wasm64 else None
     host_inputs = None
+    host_env = dict(env)
+    if 'LD_LIBRARY_PATH' in os.environ:
+        host_env['LD_LIBRARY_PATH'] = os.environ['LD_LIBRARY_PATH']
     if pocket_ic is not None:
         node_path = shutil.which('node', path=env.get('PATH'))
         kani.require(node_path is not None, 'Node is needed for the target witness')
@@ -285,7 +288,8 @@ def run_targets(rustc, pocket_ic=None, wasm64=False):
         host_inputs = {'node': {'path': str(node), 'sha256': native_witness.executable_hash(node),
             'version': subprocess.check_output([str(node), '--version'], env=env, text=True).strip()},
             'pocketIc': {'path': str(pic), 'sha256': native_witness.executable_hash(pic)},
-            'nodeModules': {'path': str(dependencies), 'sha256': dependency_hash(dependencies)}}
+            'nodeModules': {'path': str(dependencies), 'sha256': dependency_hash(dependencies)},
+            'loaderLibraryPath': host_env.get('LD_LIBRARY_PATH')}
         verify_sources()
     output = output_dir('compiled')
     stage(output)
@@ -393,7 +397,7 @@ def run_targets(rustc, pocket_ic=None, wasm64=False):
                 verify()
                 with tempfile.TemporaryDirectory(prefix='rsx-targets-') as state:
                     host = subprocess.run([str(node), str(Path(__file__).with_name('target_header.mjs')),
-                        str(launcher), str(artifact), state], cwd=ROOT, env=env,
+                        str(launcher), str(artifact), state], cwd=ROOT, env=host_env,
                         stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
                 (output / 'pocketic.log').write_text(host.stdout)
                 verify()

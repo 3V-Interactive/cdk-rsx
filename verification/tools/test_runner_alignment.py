@@ -5,6 +5,7 @@ from types import SimpleNamespace
 from unittest.mock import patch
 import io
 import json
+import os
 import tempfile
 import unittest
 
@@ -213,6 +214,7 @@ class TargetExecutionAdmission(unittest.TestCase):
                 return '[64, 1, 1, 1, 0, 1]\n'
             def compile_only(args, log, env, output):
                 state.actions += 1
+                self.assertNotIn('LD_LIBRARY_PATH', env)
                 self.assertTrue((output / 'protected-overflow.rs').is_file())
                 args = list(map(str, args))
                 if '--crate-name' in args and args[args.index('--crate-name') + 1] == 'bad_config':
@@ -228,6 +230,7 @@ class TargetExecutionAdmission(unittest.TestCase):
             def host_run(args, **kwargs):
                 self.assertEqual(Path(args[0]), node)
                 state.host += 1
+                self.assertEqual(kwargs['env'].get('LD_LIBRARY_PATH'), os.environ.get('LD_LIBRARY_PATH'))
                 state.hook('host', Path(args[3]).parent.parent)
                 return SimpleNamespace(returncode=0, stdout=json.dumps({
                     'status': 'EXECUTED_WASM32_HEADER_WITNESS', 'response': [32, 1, 1, 0, 1, 1]}) + '\n')
