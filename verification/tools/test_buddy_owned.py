@@ -98,6 +98,19 @@ class OwnedBuddy(unittest.TestCase):
             with self.subTest(fatal=fatal), self.assertRaises(RuntimeError):
                 subject.validate_native(expected + fatal, 101, True)
 
+    def test_native_controls_are_mandatory_and_default_does_not_run_formal_probes(self):
+        native = [(mode, 90, compiler) for compiler in ('production', 'kani-rust')
+                  for mode in ('positive', 'negative', 'retirement')]
+        for action, modes in ((None, ()), ('native', ()), ('positive', ('positive', 'negative')),
+                              ('all', ('positive', 'negative')), ('negative', ('negative',))):
+            with self.subTest(action=action), tempfile.TemporaryDirectory() as temporary, \
+                 patch.object(kani, 'TEMP', Path(temporary)), \
+                 patch.object(subject.sys, 'argv', ['buddy_owned.py'] + ([action] if action else [])), \
+                 patch.object(subject, 'run') as run:
+                subject.main()
+                self.assertEqual([call.args for call in run.call_args_list],
+                                 native + [(mode, 90) for mode in modes])
+
 
 if __name__ == '__main__':
     unittest.main()

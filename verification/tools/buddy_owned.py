@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check a complete actual-source buddy transition on one native owned page."""
+"""Native owned-page seed and explicitly unqualified formal feasibility probes."""
 from pathlib import Path
 import argparse
 import datetime
@@ -144,23 +144,24 @@ def run(mode, timeout=90, compiler_kind=None):
         kani.EXPECTED_HARNESSES.update(EXPECTED)
         kani.NEGATIVE_CONTROLS['buddy-owned-negative'] = NEGATIVE
         summary = kani.validate_run(output, suite, result.returncode)
-        print(json.dumps({'suite': suite, 'summary': summary}), flush=True)
+        print(json.dumps({'suite': suite, 'status': 'EXPERIMENTAL_UNQUALIFIED', 'summary': summary}), flush=True)
     return output
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('action', choices=('positive', 'negative', 'native', 'all'), nargs='?', default='all')
+    parser.add_argument('action', choices=('positive', 'negative', 'native', 'all'), nargs='?', default='native')
     parser.add_argument('--timeout', type=int, default=90)
     args = parser.parse_args()
     with (kani.TEMP / '.kani-runner.lock').open('w') as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        if args.action in ('all', 'native'):
-            for compiler in ('production', 'kani-rust'):
-                for mode in ('positive', 'negative', 'retirement'):
-                    run(mode, args.timeout, compiler)
+        # Every feasibility action retains this exact representation's native
+        # true/false/borrow controls. There is no formal producer ticket yet.
+        for compiler in ('production', 'kani-rust'):
+            for mode in ('positive', 'negative', 'retirement'):
+                run(mode, args.timeout, compiler)
         if args.action != 'native':
-            for mode in ('positive', 'negative') if args.action == 'all' else (args.action,):
+            for mode in ('positive', 'negative') if args.action in ('all', 'positive') else ('negative',):
                 run(mode, args.timeout)
 
 
