@@ -43,6 +43,14 @@ source hashes and dependency locks are checked; output stays under ignored
 `verification/tmp/`. The runner owns a separate cache, with target directories
 keyed by the installed verifier identity.
 
+Logical cases first translate without proof search. The shared
+[goal inventory](../../../tools/creusot_report.py) independently enumerates each
+fresh Coma theory and its imported obligations before the prove-only stage.
+Report admission checks exact relative file paths and complete goal sets,
+including the twelve successful files in the wrong-tag control. The closure
+suite and the five separate for-loop translation functions retain their explicit
+erasure-only scope; they do not admit logical proof reports.
+
 These tests exercise the patch and catch the selected bad cases. They do not
 formally prove the verifier's translation code or remove the trusted frontend
 boundary.
