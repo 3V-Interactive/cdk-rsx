@@ -23,8 +23,6 @@ EXPECTED = {
     'dirty_reuse_zero_witness/proof.json': 'vc_dirty_reuse_zero_witness',
     'empty_zero_witness/proof.json': 'vc_empty_zero_witness',
 }
-FILL_CONTRACT = standard_contracts.COPY_FILL
-
 CONTROLS = {
     'erasure': ('self.0[bytes].fill(0);', 'self.0[bytes].fill(1);'),
     'semantic': ('assert!(bytes[page_pool::PAGE_BYTES * 2] == 0xa5u8);',
@@ -36,9 +34,8 @@ def audit_source(source):
     creusot.require(not re.search(r'#\[[^\]\n]*\b(?:trusted|assume|ignore|external_body)\b', source)
                     and not re.search(r'\b(?:assume|admit|conjure)\s*!?\s*\(', source),
                     'Native zero proof must not assume an algorithm')
-    creusot.require(source.count('extern_spec!') == 0 and FILL.read_text().count('extern_spec!') == 1
-                    and FILL_CONTRACT in FILL.read_text(),
-                    'Unreviewed slice-fill contract')
+    creusot.require(source.count('extern_spec!') == 0, 'Unreviewed slice-fill contract')
+    standard_contracts.audit_copy_fill(FILL.read_text())
     erasure = [line.strip() for line in source.splitlines() if '#[erasure(' in line]
     creusot.require(erasure == ["#[erasure(<VecBacking<'_> as page_pool::Backing>::zero)]"],
                     'Unexpected native zero erasure target')
