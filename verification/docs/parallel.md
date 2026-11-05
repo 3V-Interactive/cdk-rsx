@@ -526,3 +526,11 @@ native/model correspondence premises. None of these proof-only additions changes
 the SDK implementation or claims a new performance measurement. Finished lane
 worktrees and owned generated output were removed after preserving their notes,
 checking commits and SDK state, and auditing processes and leases.
+
+A fresh integration-checkout run at `c492eb25` repeats the bin, stable-byte and
+target checks and their designated negatives in the table. Built-in configurations
+again compile for native64, wasm32 and wasm64 under both feature variants; all
+seven malformed-config controls reject. Actual native64 and isolated PocketIC
+wasm32 executions reproduce the documented header difference. All 210 merged
+runner tests pass. This checkpoint precedes the larger resource/initialization
+merge and is not a fresh full Pool proof or final independent review.
