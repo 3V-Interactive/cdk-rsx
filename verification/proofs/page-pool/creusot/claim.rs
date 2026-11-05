@@ -260,6 +260,10 @@ fn cleared_prefix(before: Snapshot<Seq<bool>>, after: Snapshot<Seq<bool>>,
 fn minimum_normal_form(left: usize, right: usize) {}
 
 #[check(ghost)]
+#[ensures((*trace).ext_eq(*trace))]
+fn zero_trace_reflexive(trace: Snapshot<Seq<(usize, usize)>>) {}
+
+#[check(ghost)]
 #[requires(1usize <= first && first <= end && 1usize <= old_pages)]
 #[requires(before.len() == (old_pages@ - 1) * PAGE_BYTES@)]
 #[requires(before.len() <= grown.len() && after.len() == grown.len())]
@@ -619,18 +623,25 @@ impl<B: Backing + provider::ResourceBacking> Pool<B> {
                 if run.start <= q && q@ < run.start@ + run.count@ { equality::same_variant(owner, Owner::Store) }
                 else if q < *original_pages { original_clean[q@] } else { true });
             proof_assert!(forall<q: usize> q < MAX_PAGES ==>
+                owner_bits(physical_words(**state), q) ==
+                    if run.start <= q && q < run.start + count { owner as u64 }
+                    else { owner_bits(*original, q) });
+            proof_assert!(forall<q: usize> q < MAX_PAGES ==>
                 table_bit(physical_words(**state), HEAD_OFFSET, q) ==
                     if q == run.start { true } else { table_bit(*original, HEAD_OFFSET, q) });
             proof_assert!(forall<q: usize> q < MAX_PAGES ==>
                 table_bit(physical_words(**state), END_OFFSET, q) ==
                     if q == run.start + run.count - 1usize { true }
                     else { table_bit(*original, END_OFFSET, q) });
-            proof_assert!(zero_requests(**state) == if equality::same_variant(owner, Owner::Store)
+            let expected_zeroes = snapshot!(if equality::same_variant(owner, Owner::Store)
                 && run.start < *original_pages {
                     original_zeroes.push_back((run.start * PAGE_BYTES,
                         (if run.start + run.count < *original_pages { run.start + run.count }
                         else { *original_pages }) * PAGE_BYTES))
                 } else { *original_zeroes });
+            proof_assert!(zero_requests(**state) == *expected_zeroes);
+            ghost! { zero_trace_reflexive(expected_zeroes); };
+            proof_assert!(zero_requests(**state).ext_eq(*expected_zeroes));
             proof_assert!(*original_zeroes == zero_requests(*entry_state));
             proof_assert!(*original_pages == page_count(*entry_state));
             proof_assert!(forall<i> 0 <= i && i < original_payload.len() ==>

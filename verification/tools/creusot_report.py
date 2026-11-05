@@ -25,7 +25,7 @@ EXPECTED = {
         'unbase_candidate', 'search_progress', 'payload_geometry', 'claim_owner',
         'header_advance', 'marked_valid', 'free_interval_frame', 'claim_effects',
         'prefix_choice', 'claim_positive_witness',
-        'payload_result', 'cleared_prefix', 'minimum_normal_form', 'old_payload_window',
+        'payload_result', 'cleared_prefix', 'minimum_normal_form', 'zero_trace_reflexive', 'old_payload_window',
     )},
     'claim/impl_Pool_B/claim_proof/proof.json': 'vc_claim_proof_B',
     'claim/claim_without_growth/proof.json': 'vc_claim_without_growth_B',
