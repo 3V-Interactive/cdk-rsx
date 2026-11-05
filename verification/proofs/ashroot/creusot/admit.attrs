@@ -1,5 +1,6 @@
 #[erasure(super::admit)]
 #[requires(creusot_std::std::mem::size_of_logic::<RowId<K>>() * 2 <= usize::MAX@)]
+#[requires(*affected <= limits.rows)]
 #[requires(!stdlib::contents(*visited).contains(row.deep_model()))]
 #[requires(forall<value: RowId<K>> stdlib::contents(*visited).contains(value.deep_model()) == rows@.contains(value))]
 #[ensures(result == Ok(()) || result == Err(Error::Limit) || result == Err(Error::Resource))]
@@ -10,3 +11,4 @@
 #[ensures(result == Ok(()) ==> ^bytes <= limits.bytes)]
 #[ensures(result == Err(Error::Limit) ==> (^rows)@ == rows@ && stdlib::contents(^visited) == stdlib::contents(*visited) && ^affected == *affected && ^bytes == *bytes)]
 #[ensures(result == Err(Error::Resource) ==> (^rows)@ == rows@ && stdlib::contents(^visited) == stdlib::contents(*visited) && ^affected == *affected && (^bytes)@ == (*bytes)@ + 2 * creusot_std::std::mem::size_of_logic::<RowId<K>>())]
+#[ensures(result == Ok(()) ==> ^affected <= limits.rows)]
