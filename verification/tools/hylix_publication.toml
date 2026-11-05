@@ -1,0 +1,32 @@
+# Reviewed actual-source obligations, independent of successful verifier output.
+[files]
+"hylix/kani/context_negative.rs" = "ab94a206cb5b6685dda535ffb595a5fff1c397f6676997aa81c1e6f3586b6400"
+"hylix/kani/context_publication.rs" = "1356c5daf803c12a47017188fe6df975db73f5f7d6b02a68b14facceddab0aca"
+"hylix/kani/context_support.rs" = "5115e2839cd23e1782194ba8c0b3c293edfe00d69188b397ab9e0ec8eb573ab9"
+"hylix/kani/dirty_ranges.rs" = "71d053f16e69dba3e55387ebdda8d2c1c7deb8f01e5108f4981f2a57de744203"
+"hylix/kani/dirty_ranges_negative.rs" = "6c7cc88f2c3f18b938dabf2f9fe7db02c0a5c648357c71bff296d2d03bac2648"
+"hylix/kani/publication_probe.rs" = "afadcff0d548509735b0316513d9668b710b41dfa2fef5d77b59cfd2243987a1"
+
+[suites.hylix-publication-context]
+"context::proofs::actual_constructed_loan_ends_before_finalization_and_next_epoch" = ["hylix/kani/context_publication.rs::actual_constructed_loan_ends_before_finalization_and_next_epoch"]
+"context::proofs::actual_epoch_check_and_drop_have_exact_conditional_scalar_effect" = ["hylix/kani/context_publication.rs::actual_epoch_check_and_drop_have_exact_conditional_scalar_effect"]
+"context::proofs::actual_query_discards_and_cannot_obtain_mutable_storage" = ["hylix/kani/context_publication.rs::actual_query_discards_and_cannot_obtain_mutable_storage"]
+"context::proofs::actual_update_finishes_after_normal_and_returned_error" = ["hylix/kani/context_publication.rs::actual_update_finishes_after_normal_and_returned_error"]
+
+[suites.hylix-publication-err-negative]
+"context::proofs::negative_returned_error_discards_instead_of_finishing" = ["hylix/kani/context_negative.rs::negative_returned_error_discards_instead_of_finishing"]
+
+[suites.hylix-publication-query-negative]
+"context::proofs::negative_query_calls_finish" = ["hylix/kani/context_negative.rs::negative_query_calls_finish"]
+
+[suites.hylix-publication-epoch-negative]
+"context::proofs::negative_stale_guard_can_publish" = ["hylix/kani/context_negative.rs::negative_stale_guard_can_publish"]
+
+[suites.hylix-publication-dirty]
+"working_set::proofs::actual_segment_dirty_union_empty_and_clear" = ["hylix/kani/dirty_ranges.rs::actual_segment_dirty_union_empty_and_clear"]
+
+[suites.hylix-publication-dirty-negative]
+"working_set::proofs::negative_later_edit_replaces_prior_dirty_interval" = ["hylix/kani/dirty_ranges_negative.rs::negative_later_edit_replaces_prior_dirty_interval"]
+
+[suites.hylix-publication-cold-research]
+"working_set::proofs::actual_working_set_frontend_probe" = ["hylix/kani/publication_probe.rs::actual_working_set_frontend_probe"]
