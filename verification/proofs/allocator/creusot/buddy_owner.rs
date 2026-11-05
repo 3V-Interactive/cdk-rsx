@@ -23,7 +23,7 @@ struct PageParts<'a> {
 #[ensures(result.2.payload.inner.val_unsized()@.len() == 65024)]
 #[ensures(result.1 as *const u8 == (result.0 as *const u8).offset_logic(512))]
 #[ensures(!(result.0 as *const PageHeader).is_null_logic())]
-#[ensures((result.0 as *const u8).is_aligned_to_logic(65536))]
+#[ensures((result.0 as *const u8).is_aligned_to_logic(65536usize))]
 fn page_parts_proof(image: &mut super::super::super::PageImage)
     -> (*mut PageHeader, *mut MaybeUninit<u8>, Ghost<PageParts<'_>>)
 {
@@ -139,7 +139,7 @@ impl super::super::super::Heap {
     #[erasure(super::super::super::Heap::existing_acquire)]
     #[requires(band == 0usize && (order == 6usize || order == 7usize))]
     #[requires(*(**own).ward() == page_key as *const PageHeader && seed((**own).val()))]
-    #[requires(singleton(*self, page_key, 7usize))]
+    #[requires(singleton(*self, page_key, 7usize) && !page_key.is_null_logic())]
     #[requires(payload.val_unsized()@.len() == 65024)]
     #[requires(payload.ward().thin() as *const u8 == (page_key as *const u8).offset_logic(512))]
     #[ensures(match result { Some(pointer) => pointer as *const u8 == (page_key as *const u8).offset_logic(32768), None => false })]
@@ -204,7 +204,8 @@ fn owning_transition(order: usize) {
     let result = unsafe { heap.existing_acquire_proof(order, 0, page,
         ghost!(&mut *parts.header.inner), ghost!(&*parts.payload.inner)) }.unwrap();
     proof_assert!(parts.payload.inner.val_unsized()@ == *before);
-    let (old, mut available) = ghost! { parts.payload.inner.split_at_mut(32256) }.split();
+    let old_cut = snapshot!(32256);
+    let (old, mut available) = ghost! { parts.payload.inner.split_at_mut(old_cut.into_ghost().into_inner()) }.split();
     let selected_cut = snapshot!(width(order)@);
     let (mut selected_bytes, free_complement) = ghost! {
         available.inner.split_at_mut(selected_cut.into_ghost().into_inner())
