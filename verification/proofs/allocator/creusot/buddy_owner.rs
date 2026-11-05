@@ -1,0 +1,225 @@
+//! Owned existing-bin path. Native64, singleton page, source-selected arm.
+//! No physical PageSource constructor, fresh page, general heap or final return.
+use super::*;
+use creusot_std::{ghost::perm::PermTarget, invariant::Guarded, std::ptr::PtrLive};
+use core::mem::MaybeUninit;
+
+struct PageParts<'a> {
+    header: Guarded<&'a mut Perm<*const PageHeader>, *const PageHeader>,
+    payload: Guarded<&'a mut Perm<*const [MaybeUninit<u8>]>, *const [MaybeUninit<u8>]>,
+}
+
+// Narrow native repr(C)/field-origin leaf. Both permissions are obtained from
+// disjoint safe fields of ONE actual PageImage, never from header metadata.
+// The runner binds the complete body and the real compile-time layout asserts.
+#[trusted]
+#[erasure(super::super::super::page_parts)]
+#[ensures(result.2.header.guard() == result.0 as *const PageHeader)]
+#[ensures(result.2.payload.guard().thin() == result.1 as *const MaybeUninit<u8>)]
+#[ensures(result.2.header.inner.val() == image.header)]
+#[ensures(result.2.payload.inner.val_unsized()@ == image.payload@)]
+#[ensures((^image).header == (^result.2.header.inner).val())]
+#[ensures((^image).payload@ == (^result.2.payload.inner).val_unsized()@)]
+#[ensures(result.2.payload.inner.val_unsized()@.len() == 65024)]
+#[ensures(result.1 as *const u8 == (result.0 as *const u8).offset_logic(512))]
+#[ensures(!(result.0 as *const PageHeader).is_null_logic())]
+#[ensures((result.0 as *const u8).is_aligned_to_logic(65536))]
+fn page_parts_proof(image: &mut super::super::super::PageImage)
+    -> (*mut PageHeader, *mut MaybeUninit<u8>, Ghost<PageParts<'_>>)
+{
+    let (header, header_permission) = Perm::from_mut(&mut image.header);
+    let (payload, payload_permission) = Perm::from_mut(&mut image.payload[..]);
+    (header, payload as *mut MaybeUninit<u8>, ghost! { PageParts {
+        header: header_permission.into_inner(), payload: payload_permission.into_inner(),
+    } })
+}
+
+// Raw offset/provenance leaf, not an allocator contract. The page header and
+// payload have the same native allocation provenance supplied by page_parts.
+#[trusted]
+#[erasure(<*mut u8>::add)]
+#[requires(payload.val_unsized()@.len() == 65024)]
+#[requires(payload.ward().thin() as *const u8 == (base as *const u8).offset_logic(512))]
+#[requires(512usize <= count && count < 65536usize)]
+#[ensures(result as *const u8 == (base as *const u8).offset_logic(count@))]
+unsafe fn page_add(base: *mut u8, count: usize,
+    payload: Ghost<&Perm<*const [MaybeUninit<u8>]>>) -> *mut u8 {
+    unsafe { base.add(count) }
+}
+
+#[logic(open(self))]
+fn singleton(heap: super::super::super::Heap, page: *mut PageHeader, bin: usize) -> bool {
+    pearlite! { forall<i> 0 <= i && i < 8 ==> heap.pages[0][i] ==
+        if i == bin@ { page } else { core::ptr::null_mut() } }
+}
+#[logic(open(self))]
+fn seed(header: PageHeader) -> bool {
+    pearlite! {
+        header.previous.is_null_logic() && header.next.is_null_logic() && header.band == 0u8
+        && header.live_spans == 6u16 && header.available == 128u8 && header.nonempty_words == 128u8
+        && (forall<i> 0 <= i && i < 8 ==> header.free@[i] == if i == 7 { 0x2000000000000000u64 } else { 0u64 })
+    }
+}
+#[logic(open(self))]
+fn selected(header: PageHeader, order: usize) -> bool {
+    pearlite! {
+        header.previous.is_null_logic() && header.next.is_null_logic() && header.band == 0u8
+        && header.live_spans == 7u16
+        && header.available == if order == 6usize { 64u8 } else { 0u8 }
+        && header.nonempty_words == if order == 6usize { 128u8 } else { 0u8 }
+        && (forall<i> 0 <= i && i < 8 ==> header.free@[i] ==
+            if i == 7 && order == 6usize { 0x0800000000000000u64 } else { 0u64 })
+    }
+}
+
+impl super::super::super::Heap {
+    #[erasure(super::super::super::Heap::unlink_page)]
+    #[requires(order == 7usize && singleton(*self, page, 7usize))]
+    #[requires(*(**own).ward() == page as *const PageHeader)]
+    #[requires((**own).val().previous.is_null_logic() && (**own).val().next.is_null_logic() && (**own).val().band == 0u8)]
+    #[ensures(singleton(^self, page, 8usize))]
+    #[ensures((^*own).ward() == (**own).ward() && (^*own).val() == (**own).val())]
+    unsafe fn unlink_page_proof(&mut self, page: *mut PageHeader, order: usize,
+        mut own: Ghost<&mut Perm<*const PageHeader>>) {
+        unsafe {
+            let previous = (*Perm::as_ref(page, ghost!(&**own))).previous;
+            let next = (*Perm::as_ref(page, ghost!(&**own))).next;
+            if previous.is_null() {
+                self.pages[(*Perm::as_ref(page, ghost!(&**own))).band as usize][order] = next;
+            } else {
+                (*Perm::as_mut(previous, ghost!(&mut **own))).next = next;
+            }
+            if !next.is_null() {
+                (*Perm::as_mut(next, ghost!(&mut **own))).previous = previous;
+            }
+        }
+    }
+
+    #[erasure(super::super::super::Heap::link_page)]
+    #[requires(order == 6usize && singleton(*self, page, 8usize))]
+    #[requires(*(**own).ward() == page as *const PageHeader)]
+    #[requires((**own).val().previous.is_null_logic() && (**own).val().next.is_null_logic() && (**own).val().band == 0u8)]
+    #[ensures(singleton(^self, page, 6usize))]
+    #[ensures((^*own).ward() == (**own).ward() && (^*own).val() == (**own).val())]
+    unsafe fn link_page_proof(&mut self, page: *mut PageHeader, order: usize,
+        mut own: Ghost<&mut Perm<*const PageHeader>>) {
+        unsafe {
+            let band = (*Perm::as_ref(page, ghost!(&**own))).band as usize;
+            (*Perm::as_mut(page, ghost!(&mut **own))).previous = core::ptr::null_mut();
+            (*Perm::as_mut(page, ghost!(&mut **own))).next = self.pages[band][order];
+            if !self.pages[band][order].is_null() {
+                (*Perm::as_mut(self.pages[band][order], ghost!(&mut **own))).previous = page;
+            }
+            self.pages[band][order] = page;
+        }
+    }
+
+    #[erasure(super::super::super::Heap::rebin_page)]
+    #[requires(previous == 7usize && singleton(*self, page, 7usize))]
+    #[requires(*(**own).ward() == page as *const PageHeader)]
+    #[requires(selected((**own).val(), *order) && (*order == 6usize || *order == 7usize))]
+    #[ensures(singleton(^self, page, if *order == 6usize { 6usize } else { 8usize }))]
+    #[ensures((^*own).ward() == (**own).ward() && (^*own).val() == (**own).val())]
+    unsafe fn rebin_page_proof(&mut self, page: *mut PageHeader, previous: usize, order: Ghost<usize>,
+        mut own: Ghost<&mut Perm<*const PageHeader>>) {
+        unsafe {
+            let next = largest_order_proof((*Perm::as_ref(page, ghost!(&**own))).available);
+            if previous != next {
+                if previous != ORDERS {
+                    self.unlink_page_proof(page, previous, ghost!(&mut **own));
+                }
+                if next != ORDERS {
+                    self.link_page_proof(page, next, ghost!(&mut **own));
+                }
+            }
+        }
+    }
+
+    #[bitwise_proof]
+    #[erasure(super::super::super::Heap::existing_acquire)]
+    #[requires(band == 0usize && (order == 6usize || order == 7usize))]
+    #[requires(*(**own).ward() == page_key as *const PageHeader && seed((**own).val()))]
+    #[requires(singleton(*self, page_key, 7usize))]
+    #[requires(payload.val_unsized()@.len() == 65024)]
+    #[requires(payload.ward().thin() as *const u8 == (page_key as *const u8).offset_logic(512))]
+    #[ensures(match result { Some(pointer) => pointer as *const u8 == (page_key as *const u8).offset_logic(32768), None => false })]
+    #[ensures((^*own).ward() == (**own).ward() && selected((^*own).val(), order))]
+    #[ensures(singleton(^self, page_key, if order == 6usize { 6usize } else { 8usize }))]
+    unsafe fn existing_acquire_proof(&mut self, order: usize, band: usize, page_key: *mut PageHeader,
+        mut own: Ghost<&mut Perm<*const PageHeader>>, payload: Ghost<&Perm<*const [MaybeUninit<u8>]>>) -> Option<*mut u8> {
+        let mut previous_bin = order;
+        #[invariant(order <= previous_bin && previous_bin <= 7usize)]
+        #[invariant(singleton(*self, page_key, 7usize))]
+        #[variant(7 - previous_bin@)]
+        while previous_bin < ORDERS && self.pages[band][previous_bin].is_null() {
+            previous_bin += 1;
+        }
+        let page = self.pages[band][previous_bin];
+        unsafe {
+            let mut found = ((*Perm::as_ref(page, ghost!(&**own))).available & (u8::MAX << order)).trailing_zeros() as usize;
+            let word = ((*Perm::as_ref(page, ghost!(&**own))).nonempty_words & order_word_mask_proof(found)).trailing_zeros() as usize;
+            let bit = ((*Perm::as_ref(page, ghost!(&**own))).free[word] & order_bit_mask_proof(found)).trailing_zeros() as usize;
+            let offset = (word * 64 + bit - tree_start_proof(found)) * block_bytes_proof(found);
+            clear::clear_free_import(page, offset, found, ghost!(&mut **own));
+            #[invariant(found == 7usize || found == order)]
+            #[invariant(order <= found && found <= 7usize)]
+            #[invariant((**own).val().previous.is_null_logic() && (**own).val().next.is_null_logic())]
+            #[invariant((**own).val().band == 0u8 && (**own).val().live_spans == 6u16)]
+            #[invariant((**own).val().available == if found == 7usize { 0u8 } else { 64u8 })]
+            #[invariant((**own).val().nonempty_words == if found == 7usize { 0u8 } else { 128u8 })]
+            #[invariant(forall<i> 0 <= i && i < 8 ==> (**own).val().free@[i] ==
+                if i == 7 && found == 6usize { 0x0800000000000000u64 } else { 0u64 })]
+            #[variant(found@ - order@)]
+            while found > order {
+                found -= 1;
+                set_free_proof(page, offset + block_bytes_proof(found), found, ghost!(&mut **own));
+            }
+            (*Perm::as_mut(page, ghost!(&mut **own))).live_spans += 1;
+            self.rebin_page_proof(page, previous_bin, ghost!(order), ghost!(&mut **own));
+            Some(page_add(page.cast::<u8>(), offset, payload))
+        }
+    }
+}
+
+struct Span<'a> { bytes: &'a mut [MaybeUninit<u8>] }
+
+#[bitwise_proof]
+#[requires(order == 6usize || order == 7usize)]
+fn owning_transition(order: usize) {
+    let mut image = super::super::super::PageImage {
+        header: PageHeader { previous: core::ptr::null_mut(), next: core::ptr::null_mut(),
+            free: [0, 0, 0, 0, 0, 0, 0, 0x2000000000000000u64],
+            live_spans: 6, available: 128, nonempty_words: 128, band: 0 },
+        padding: [MaybeUninit::uninit(); 424],
+        payload: [MaybeUninit::uninit(); 65024],
+    };
+    image.payload[0] = MaybeUninit::new(0xa5u8);
+    let (page, payload_pointer, mut parts) = page_parts_proof(&mut image);
+    let mut heap = super::super::super::Heap {
+        partial_heads: [[core::ptr::null_mut(); 77]; 2],
+        pages: [[core::ptr::null_mut(); 8]; 1],
+    };
+    heap.pages[0][7] = page;
+    let before = snapshot!(parts.payload.inner.val_unsized()@);
+    let result = unsafe { heap.existing_acquire_proof(order, 0, page,
+        ghost!(&mut *parts.header.inner), ghost!(&*parts.payload.inner)) }.unwrap();
+    proof_assert!(parts.payload.inner.val_unsized()@ == *before);
+    let (old, mut available) = ghost! { parts.payload.inner.split_at_mut(32256) }.split();
+    let (mut selected_bytes, free_complement) = ghost! {
+        available.inner.split_at_mut(width(order)@)
+    }.split();
+    let _ = snapshot!((page as *const u8).offset_logic_assoc(512, 32256));
+    proof_assert!(selected_bytes.guard().thin() as *const u8 == result as *const u8);
+    let pointer = core::ptr::slice_from_raw_parts_mut(result.cast::<MaybeUninit<u8>>(), width(order));
+    let mut span = Span { bytes: unsafe { Perm::as_mut(pointer, ghost!(&mut *selected_bytes.inner)) } };
+    assert!(span.bytes.len() == width(order));
+    span.bytes[0].write(0x5au8);
+    assert!(unsafe { span.bytes[0].assume_init() } == 0x5au8);
+    proof_assert!(old.inner.val_unsized()@[0]@ == Some(0xa5u8));
+    proof_assert!(free_complement.inner.val_unsized()@.len() == if order == 6usize { 16384 } else { 0 });
+    proof_assert!(selected(parts.header.inner.val(), order));
+    drop(span);
+}
+
+fn owning_split_witness() { owning_transition(6); }
+fn owning_exhaust_witness() { owning_transition(7); }

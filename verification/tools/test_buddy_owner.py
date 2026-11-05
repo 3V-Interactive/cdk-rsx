@@ -1,0 +1,59 @@
+from pathlib import Path
+import tempfile
+import unittest
+
+import buddy_owner as owner
+
+
+class OwnedAcquireSource(unittest.TestCase):
+    def test_existing_arm_preserves_search_and_exact_actual_suffix(self):
+        source = owner.allocator.PRODUCT.read_text()
+        arm = owner.existing_arm(source)
+        self.assertIn('while previous_bin < ORDERS && self.pages[band][previous_bin].is_null()', arm)
+        self.assertIn('clear_free(page, offset, found);', arm)
+        self.assertIn('self.rebin_page(page, previous_bin);', arm)
+        self.assertIn('Some(page.cast::<u8>().add(offset))', arm)
+        with self.assertRaisesRegex(RuntimeError, 'Existing-bin arm'):
+            owner.existing_arm(source.replace('self.pages[band][previous_bin]\n        };',
+                                             'self.pages[band][order]\n        };'))
+
+    def test_same_object_constructor_cannot_be_replaced_by_unrelated_loans(self):
+        proof, fixture = owner.PROOF.read_text(), owner.FIXTURE.read_text()
+        owner.audit(proof, fixture)
+        with self.assertRaisesRegex(RuntimeError, 'constructor'):
+            owner.audit(proof.replace('Perm::from_mut(&mut image.payload[..])',
+                                      'Perm::from_mut(&mut unrelated[..])'), fixture)
+        with self.assertRaisesRegex(RuntimeError, 'representation guard'):
+            owner.audit(proof, fixture.replace('== 512);', '== 256);'))
+
+    def test_no_new_trusted_algorithm_or_unchecked_target(self):
+        proof, fixture = owner.PROOF.read_text(), owner.FIXTURE.read_text()
+        with self.assertRaisesRegex(RuntimeError, 'trust leaf'):
+            owner.audit(proof + '\n#[trusted]\nfn assumed_acquire(){}', fixture)
+        with self.assertRaisesRegex(RuntimeError, 'unchecked source target'):
+            owner.audit(proof + '\nfn unchecked(h: &mut Heap, p: *mut PageHeader) { unsafe { h.rebin_page(p,7); } }', fixture)
+
+    def test_independent_controls_keep_original_true_postcondition(self):
+        proof = owner.PROOF.read_text()
+        for control in owner.CONTROLS:
+            changed = owner.mutate(proof, control)
+            self.assertNotEqual(changed, proof)
+        changed = owner.mutate(proof, 'wrong-origin')
+        self.assertIn('offset_logic(32768), None => false', changed)
+        self.assertIn('#[ensures(result == None)]', changed)
+
+    def test_real_staging_retains_native_object_and_source_types(self):
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory)
+            staged = owner.stage(output)
+            self.assertEqual(staged['src/buddy_owner.rs'], owner.creusot.sha(owner.PROOF))
+            text = (output / 'src/lib.rs').read_text()
+            self.assertIn('#[repr(C, align(65536))]\nstruct PageImage', text)
+            self.assertIn('payload: [MaybeUninit<u8>; PAYLOAD_BYTES]', text)
+            self.assertIn('type Heap=AllocatorHeap<2,1>;', text)
+            self.assertIn('let page = self.pages[band][previous_bin];', text)
+            self.assertNotIn('    partial:', text)
+
+
+if __name__ == '__main__':
+    unittest.main()
