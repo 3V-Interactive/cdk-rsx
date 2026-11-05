@@ -6,6 +6,13 @@ artifacts do not add runtime code, stored metadata or allocation-path checks.
 The checked source/resource results are native64 little-endian. They do not
 claim an unproved transfer of raw-pointer provenance or header ABI to Wasm32.
 
+The sixth-batch [release composition](buddy-release-batch6.md) supersedes the
+pointwise coalescing interface described at the historical checkpoints below.
+It proves universal same-execution cell conservation, checks the actual counter
+prefix and composes both on one owned header for a nonfinal release. Complete
+physical span ownership, provider return and global bin dispatch remain open.
+Its qualification record is separate from the earlier fourteen-report results.
+
 ## Checked scalar producer
 
 The [source contracts](../../proofs/allocator/creusot/buddy.rs) check actual
@@ -99,12 +106,12 @@ The checked coalescing wrapper retains the contiguous actual SDK `while`,
 `break`, buddy test/removal, minimum/order update and final insertion. It carries
 Ward ownership, summary, geometry, envelope, frame and per-cell conservation
 invariants through that actual control flow. It excludes live-counter decrement,
-provider return, pointer recovery and global rebinning. Its arbitrary query-cell
-contract requires the caller's partition projection and exports one ghost-chosen
-cell per call. A whole-partition consumer needs a universally quantified contract
-or a checked uniformity theorem about the same execution; supplying every input
-projection alone does not give every output instance from one call. This
-checkpoint does not manufacture a global partition or physical resource. The owning clients include an empty-bitmap maximal-order case and a real merge
+provider return, pointer recovery and global rebinning. The fifth-batch arbitrary
+query-cell contract exported one ghost-chosen cell per call. The later
+[universal replacement](buddy-release-batch6.md) resolves that particular handoff
+gap with checked ghost induction over fixed before/after snapshots; it does not
+manufacture a global partition or physical resource. The original owning
+clients include an empty-bitmap maximal-order case and a real merge
 followed by a missing-buddy break. The latter starts with the free node at 768
 bytes and pending node at 512 bytes, checks result `(512, 1)`, exact resulting
 words/summaries and named frames, then consumes the owned header. A general
