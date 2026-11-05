@@ -28,7 +28,7 @@ def stage(output):
     context = context.replace('#[derive(', '#[derive(creusot_std::prelude::DeepModel)]\n#[derive(')
     context = context.replace('#[derive(creusot_std::prelude::DeepModel)]\n#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]\npub struct RowId<K>', '#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]\npub struct RowId<K>')
     context += (PROOFS / 'row_model.rs').read_text()
-    context = context.replace('RowId<K> {', 'RowId<K: DeepModel<DeepModelTy: OrdLogic>> {')
+    context = context.replace('pub struct RowId<K> {', 'pub struct RowId<K: DeepModel<DeepModelTy: OrdLogic>> {')
     originals = '\n'.join('#[trusted]\n' + item(source, 'fn ' + name + '(' if name == 'charge'
         else 'fn admit<K: Copy + Ord>(') for name in ('charge', 'admit'))
     (output / 'src/lib.rs').write_text('#![allow(dead_code, unused_imports)]\n'
