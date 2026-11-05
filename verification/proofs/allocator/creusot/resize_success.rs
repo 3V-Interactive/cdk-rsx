@@ -87,17 +87,13 @@ fn geometry_owning_witness() {
 }
 
 fn copy_owning_witness() {
-    let mut old = creusot_std::vec![0xa5u8; 37];
-    let mut new = creusot_std::vec![0x3cu8; 53];
-    let old_slice: &mut [u8] = &mut old;
-    let new_slice: &mut [u8] = &mut new;
-    let (source, mut old_permission) = Perm::from_mut(old_slice);
-    let (destination, mut new_permission) = Perm::from_mut(new_slice);
-    ghost! { old_permission.inner.disjoint_lemma(&*new_permission.inner); };
+    let (source, mut old_permission) = Perm::from_box(creusot_std::vec![0xa5u8; 37].into_boxed_slice());
+    let (destination, mut new_permission) = Perm::from_box(creusot_std::vec![0x3cu8; 53].into_boxed_slice());
+    ghost! { old_permission.disjoint_lemma(&*new_permission); };
     unsafe { copy_bytes(source as *const u8, destination as *mut u8, 37,
-        ghost!(&*old_permission.inner), ghost!(&mut *new_permission.inner)); }
-    drop(old_permission);
-    drop(new_permission);
+        ghost!(&*old_permission), ghost!(&mut *new_permission)); }
+    let _old = unsafe { Perm::to_box(source, old_permission) };
+    let new = unsafe { Perm::to_box(destination, new_permission) };
     assert!(new[0] == 0xa5u8 && new[36] == 0xa5u8);
     assert!(new[37] == 0x3cu8 && new[52] == 0x3cu8);
 }
