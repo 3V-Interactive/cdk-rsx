@@ -112,10 +112,18 @@ pub(super) fn initialize_and_install_borrowed_image(image: &mut [u8]) -> Result<
         drop(metadata_permission);
         drop(pool);
         proof_assert!(*payload_token.ward() == *payload_key);
+        let final_payload = snapshot!(payload_token.val_unsized()@);
         drop(payload_token);
         drop(payload_permission);
+        proof_assert!(rest_permission.inner.val_unsized()@ == final_metadata.concat(*final_payload));
+        let final_root = snapshot!(root@);
         drop(root_permission);
         drop(rest_permission);
+        proof_assert!(whole.inner.val_unsized()@ == final_root.concat(final_metadata.concat(*final_payload)));
+        proof_assert!(final_root.len() == ROOT_BYTES@);
+        proof_assert!(final_metadata.len() == (PAGE_BYTES - ROOT_BYTES)@);
+        ghost! { metadata_join(final_root, final_metadata, final_payload); };
+        proof_assert!(whole.inner.val_unsized()@.subsequence(ROOT_BYTES@, PAGE_BYTES@) == *final_metadata);
         drop(whole);
         (result, final_metadata)
     };
@@ -123,6 +131,15 @@ pub(super) fn initialize_and_install_borrowed_image(image: &mut [u8]) -> Result<
     ghost! { decode_window(snapshot!(image@), ROOT_BYTES, PAGE_BYTES, HEADER_OFFSET + 16); };
     ghost! { decode_window(snapshot!(image@), ROOT_BYTES, PAGE_BYTES, HEADER_OFFSET + 24); };
     result
+}
+
+#[check(ghost)]
+#[requires(root.len() == ROOT_BYTES@)]
+#[requires(metadata.len() == (PAGE_BYTES - ROOT_BYTES)@)]
+#[ensures(root.concat(metadata.concat(*payload)).subsequence(ROOT_BYTES@, PAGE_BYTES@) == *metadata)]
+fn metadata_join(root: Snapshot<Seq<u8>>, metadata: Snapshot<Seq<u8>>, payload: Snapshot<Seq<u8>>) {
+    proof_assert!(forall<i> 0 <= i && i < metadata.len() ==>
+        root.concat(metadata.concat(*payload))[i + ROOT_BYTES@] == metadata[i]);
 }
 
 #[check(ghost)]
