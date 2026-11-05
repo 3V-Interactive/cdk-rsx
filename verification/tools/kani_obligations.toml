@@ -6,8 +6,8 @@
 
 [files]
 "allocator/kani/buddy_owned.rs" = "07794c5b3435a09728a9a14f4a1ae8e1c6d84ed3f2067ffe908efaf9a81742c9"
-"allocator/kani/buddy_owned_negative.rs" = "5a2fe9396ee70b6d18170f4976d77a3f500f7c86d66ed1eb43313e58f00ae986"
-"allocator/kani/buddy_owned_support.rs" = "024804b942027415c7965efef0a525796872cc4452a639c387abc5159f909b0a"
+"allocator/kani/buddy_owned_negative.rs" = "a4e0857d78bc6c1ba7f2f7cf409baa8348e9fdc7e8ced1fc48adde5e7a309976"
+"allocator/kani/buddy_owned_support.rs" = "1d2cf4badb306791514611c9d3a07b2f05e3a6aba68890c00d5e9f14d9bbf618"
 "allocator/kani/slab_unlink_correspondence.rs" = "767e32e5c96bf8b20e293167c1a168e4902de257c7eeedde84fc2d5736b3ed86"
 "allocator/kani/slab_release.rs" = "edd75f2355f92c3c3989fe5b834a85ebfe6c680f0fe8900d4d8534657e5138ac"
 "allocator/kani/slab_release_boundary.rs" = "50d8a1b43ea94d7619892323617be4784125381db85667b242747fb7a0ef806d"
@@ -444,10 +444,10 @@
 "transient::proofs::negative_complete_heap_span256" = ["allocator/kani/slab_unlink_correspondence.rs::negative_complete_heap_span256", "allocator/kani/slab_unlink_correspondence.rs::observe", "allocator/kani/slab_unlink_correspondence.rs::opposite"]
 
 [suites."buddy-owned"]
-"transient::proofs::owned_split_heap" = ["allocator/kani/buddy_owned.rs::owned_split_heap", "allocator/kani/buddy_owned_support.rs::partition", "allocator/kani/buddy_owned_support.rs::acquire"]
-"transient::proofs::owned_split_hinted" = ["allocator/kani/buddy_owned.rs::owned_split_hinted", "allocator/kani/buddy_owned_support.rs::partition", "allocator/kani/buddy_owned_support.rs::acquire"]
-"transient::proofs::owned_exhaust_heap" = ["allocator/kani/buddy_owned.rs::owned_exhaust_heap", "allocator/kani/buddy_owned_support.rs::partition", "allocator/kani/buddy_owned_support.rs::acquire"]
-"transient::proofs::owned_exhaust_hinted" = ["allocator/kani/buddy_owned.rs::owned_exhaust_hinted", "allocator/kani/buddy_owned_support.rs::partition", "allocator/kani/buddy_owned_support.rs::acquire"]
+"transient::proofs::owned_split_heap" = ["allocator/kani/buddy_owned_support.rs::seed", "allocator/kani/buddy_owned.rs::owned_split_heap", "allocator/kani/buddy_owned_support.rs::partition", "allocator/kani/buddy_owned_support.rs::acquire"]
+"transient::proofs::owned_split_hinted" = ["allocator/kani/buddy_owned_support.rs::seed", "allocator/kani/buddy_owned.rs::owned_split_hinted", "allocator/kani/buddy_owned_support.rs::partition", "allocator/kani/buddy_owned_support.rs::acquire"]
+"transient::proofs::owned_exhaust_heap" = ["allocator/kani/buddy_owned_support.rs::seed", "allocator/kani/buddy_owned.rs::owned_exhaust_heap", "allocator/kani/buddy_owned_support.rs::partition", "allocator/kani/buddy_owned_support.rs::acquire"]
+"transient::proofs::owned_exhaust_hinted" = ["allocator/kani/buddy_owned_support.rs::seed", "allocator/kani/buddy_owned.rs::owned_exhaust_hinted", "allocator/kani/buddy_owned_support.rs::partition", "allocator/kani/buddy_owned_support.rs::acquire"]
 
 [suites."buddy-owned-negative"]
-"transient::proofs::negative_owned_split_loses_bin" = ["allocator/kani/buddy_owned_negative.rs::negative_owned_split_loses_bin"]
+"transient::proofs::negative_owned_split_loses_bin" = ["allocator/kani/buddy_owned_support.rs::seed", "allocator/kani/buddy_owned_negative.rs::negative_owned_split_loses_bin"]
