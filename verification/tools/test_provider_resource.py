@@ -9,12 +9,15 @@ import provider_resource as proof
 
 class ProviderReports(unittest.TestCase):
     def fixture(self, directory):
-        for relative, goals in proof.EXPECTED_GOALS.items():
+        inventory = {relative: {main, 'vc_required_import'}
+                     for relative, main in proof.EXPECTED.items()}
+        for relative, goals in inventory.items():
             path = Path(directory) / relative
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(json.dumps({'profile': [], 'proofs': {'Coma': {
                 name: {'prover': 'z3', 'time': 0.01} for name in goals
             }}}))
+        return inventory
 
     def change(self, directory, relative, operation):
         path = Path(directory) / relative
@@ -24,37 +27,45 @@ class ProviderReports(unittest.TestCase):
 
     def test_complete_inventory_and_imported_goal_omission(self):
         with tempfile.TemporaryDirectory() as directory:
-            self.fixture(directory)
-            self.assertEqual(proof.validate_reports(Path(directory))['goal_count'], 32)
-            self.change(directory, 'admit/proof.json', lambda goals: goals.pop('vc_deref_mut_Vec_u8_Global'))
-            with self.assertRaisesRegex(RuntimeError, 'Missing or unexpected provider goal'):
-                proof.validate_reports(Path(directory))
+            inventory = self.fixture(directory)
+            self.assertEqual(proof.validate_reports(Path(directory), inventory)['goal_count'], len(proof.EXPECTED) * 2)
+            self.change(directory, 'admit/proof.json', lambda goals: goals.pop('vc_required_import'))
+            with self.assertRaisesRegex(RuntimeError, 'Missing or unexpected verification goals'):
+                proof.validate_reports(Path(directory), inventory)
 
     def test_missing_file_and_unexpected_goal(self):
         with tempfile.TemporaryDirectory() as directory:
-            self.fixture(directory)
+            inventory = self.fixture(directory)
             self.change(directory, 'admit/proof.json', lambda goals: goals.update(vc_unexpected={'prover': 'z3', 'time': 0.01}))
             with self.assertRaises(RuntimeError):
-                proof.validate_reports(Path(directory))
-            self.fixture(directory)
+                proof.validate_reports(Path(directory), inventory)
+            inventory = self.fixture(directory)
             (Path(directory) / 'empty_witness/proof.json').unlink()
-            with self.assertRaisesRegex(RuntimeError, 'Missing or unexpected provider report'):
-                proof.validate_reports(Path(directory))
+            with self.assertRaisesRegex(RuntimeError, 'Missing or unexpected proof files'):
+                proof.validate_reports(Path(directory), inventory)
 
     def test_semantic_control_only_its_designated_single_open_leaf(self):
         with tempfile.TemporaryDirectory() as directory:
-            self.fixture(directory)
+            inventory = self.fixture(directory)
             relative = 'one_page_witness/proof.json'
             def opened(goals):
                 goals['vc_one_page_witness'] = {'tactic': 'split_vc', 'children': [
                     {'prover': 'z3', 'time': 0.01}, None]}
             self.change(directory, relative, opened)
-            self.assertEqual(proof.validate_reports(Path(directory), 'semantic')['open_goals'], 1)
+            self.assertEqual(proof.validate_reports(Path(directory), inventory, 'semantic')['open_goals'], 1)
             with self.assertRaises(RuntimeError):
-                proof.validate_reports(Path(directory))
+                proof.validate_reports(Path(directory), inventory)
             self.change(directory, 'admit/proof.json', lambda goals: goals.update(vc_admit=None))
             with self.assertRaises(RuntimeError):
-                proof.validate_reports(Path(directory), 'semantic')
+                proof.validate_reports(Path(directory), inventory, 'semantic')
+
+    def test_inventory_mutation_is_checked_before_each_report_mode(self):
+        with tempfile.TemporaryDirectory() as directory:
+            goals = self.fixture(directory)
+            changed = proof.creusot_report.GoalInventory(goals, (), (), {'changed': 'hash'})
+            for control in (None, 'semantic'):
+                with self.assertRaisesRegex(RuntimeError, 'Translation, imports or Why3 changed'):
+                    proof.validate_reports(Path(directory), changed, control)
 
 
 class ProviderSource(unittest.TestCase):
