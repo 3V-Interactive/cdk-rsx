@@ -86,8 +86,8 @@ Eight synthetic compiler/executable tests exercise identity, source/staging,
 artifact and transcript drift, sentinel/process failures, symlink replacement
 and runner wiring. They execute no native compiler. Together with the existing
 Index, permission diagnostic and fixture-role tests, all 24 focused tests pass.
-Fresh Index and permission native/logical qualification of this automation is
-pending; the source identities in the qualified checkpoint below remain intact.
+Fresh Index and permission native/logical qualification of this automation
+passes at `2e40898c`; the qualified checkpoint below records its exact scope.
 
 At `9a1ce49d`, the whole-crate inventory correctly refused ten translation-only
 Index outputs outside `proof`: selecting a CLI pattern had not prevented those

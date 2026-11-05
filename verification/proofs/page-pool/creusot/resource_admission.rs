@@ -77,7 +77,7 @@ pub(super) fn initialize_and_install_borrowed_image(image: &mut [u8], clear_one:
     let original = snapshot!(image@);
     let (result, final_metadata) = {
         let pages = image.len() / PAGE_BYTES;
-    
+
         let (base, mut whole) = Perm::from_mut(image);
         ghost! {
             let _live = whole.inner.live();

@@ -71,7 +71,8 @@ the shared [native admission gate](index-frontend.md#required-controls-and-scope
 Both sources belong to the runner's input inventory. Exact stdout sentinels,
 successful exits and unchanged source/compiler/artifact hashes are mandatory;
 these native checks still establish call observations rather than Perm ownership.
-Fresh qualification of the automated path is pending.
+Fresh qualification of the automated path passes at `2e40898c`; see the
+[index qualification note](index-frontend.md).
 
 A further compiler control moves the checked index helper into an indexed
 assignment while the outer `Perm::as_mut` loan is still active. It must fail

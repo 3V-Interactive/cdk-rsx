@@ -10,4 +10,3 @@ extern_spec! {
         fn fill(&mut self, value: T);
     }
 }
-
