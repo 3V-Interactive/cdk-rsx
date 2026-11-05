@@ -150,6 +150,9 @@ def require_logical_rejection(log, exit_code, main_goal):
 
 
 def run(control, translate_only=False):
+    checkout = {name: creusot.git(where, 'rev-parse', 'HEAD') for name, where in
+                (('factory', ROOT), ('sdk', ROOT / 'cdk-rsx'))}
+    creusot.require(not creusot.git(ROOT, 'status', '--porcelain'), 'Allocator proof requires a clean factory')
     creusot.validate_source()
     binaries = creusot.validate_binaries()
     buddy_numeric.audit()
@@ -160,8 +163,6 @@ def run(control, translate_only=False):
              Path(__file__).with_name('provider_resource.py'), *buddy_numeric.INPUTS, *buddy_clear_bridge.INPUTS, *buddy_steps_bridge.INPUTS, PROOF.with_name('coalesce.rs'), Path(kani_obligations.__file__), Path(buddy_fragments.__file__), Path(bin_live_count.__file__), ROOT / 'verification/proofs/allocator/shared/coverage.rs', *creusot.FRONTEND_PATCHES,
              *[creusot.PROOF_DIR / name for name in ('Cargo.toml', 'Cargo.lock', 'why3find.json')]]))
     before = {str(p.relative_to(ROOT)): creusot.sha(p) for p in paths}
-    checkout = {name: creusot.git(where, 'rev-parse', 'HEAD') for name, where in
-                (('factory', ROOT), ('sdk', ROOT / 'cdk-rsx'))}
     creusot.require(not creusot.git(ROOT / 'cdk-rsx', 'status', '--porcelain'), 'Allocator source proof requires a clean SDK')
     output = creusot.TEMP / ('allocator-' + datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%SZ') + '-' + (control or 'positive') + '-' + uuid.uuid4().hex[:8])
     output.mkdir()
@@ -182,6 +183,7 @@ def run(control, translate_only=False):
         creusot.require(creusot.validate_binaries() == binaries, 'Allocator verifier changed')
         creusot.require(checkout == {name: creusot.git(where, 'rev-parse', 'HEAD') for name, where in
             (('factory', ROOT), ('sdk', ROOT / 'cdk-rsx'))}, 'Allocator checkout changed')
+        creusot.require(not creusot.git(ROOT, 'status', '--porcelain'), 'Allocator factory changed')
         creusot.require(not creusot.git(ROOT / 'cdk-rsx', 'status', '--porcelain'), 'Allocator SDK changed')
 
     print('Allocator source proof: ' + str(output), flush=True)

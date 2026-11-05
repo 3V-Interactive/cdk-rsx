@@ -126,6 +126,12 @@ def native(output):
 
 
 def run(timeout):
+    checkout = {name: kani.git(where, 'rev-parse', 'HEAD') for name, where in
+                (('factory', kani.ROOT), ('sdk', kani.ROOT / 'cdk-rsx'))}
+    kani.require(not kani.git(kani.ROOT, 'status', '--porcelain'),
+                 'Representation comparison requires a clean factory')
+    kani.require(not kani.git(kani.ROOT / 'cdk-rsx', 'status', '--porcelain'),
+                 'Representation comparison requires a clean SDK')
     tool = kani.kani_install.capture(kani.TEMP)
     kani.kani_obligations.required(SUITE, EXPECTED)
     paths = [PROOF, Path(__file__), Path(slab_release.__file__), Path(slab_release.slab_release_fragment.__file__),
@@ -138,8 +144,7 @@ def run(timeout):
     output = kani.TEMP / 'runs' / (stamp + '-slab-release-representation-' + uuid.uuid4().hex[:8])
     output.mkdir(parents=True)
     original, tail, fragment, staged = slab_release.stage(output, PROOF.name)
-    identities = {'factory': kani.git(kani.ROOT, 'rev-parse', 'HEAD'),
-                  'sdk': kani.git(kani.ROOT / 'cdk-rsx', 'rev-parse', 'HEAD'),
+    identities = {**checkout,
                   'sources': before, 'toolIdentity': tool, 'staged': staged,
                   'status': 'EXPERIMENTAL_UNQUALIFIED', 'sourceFragment': fragment}
     (output / 'inputs.json').write_text(json.dumps(identities, indent=2) + '\n')

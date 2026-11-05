@@ -74,6 +74,9 @@ def stage(output, control):
 
 
 def run(control=None, translate_only=False):
+    checkout = {name: creusot.git(where, 'rev-parse', 'HEAD') for name, where in
+                (('factory', ROOT), ('sdk', ROOT / 'cdk-rsx'))}
+    creusot.require(not creusot.git(ROOT, 'status', '--porcelain'), 'Acquisition proof requires a clean factory')
     creusot.validate_source()
     binaries = creusot.validate_binaries()
     buddy_steps_bridge.audit()
@@ -85,8 +88,6 @@ def run(control=None, translate_only=False):
         ROOT / 'verification/tools/provider_resource.py', *creusot.FRONTEND_PATCHES,
         *[creusot.PROOF_DIR / name for name in ('Cargo.toml', 'Cargo.lock', 'why3find.json')]]))
     before = {str(p.relative_to(ROOT)): creusot.sha(p) for p in paths}
-    checkout = {name: creusot.git(where, 'rev-parse', 'HEAD') for name, where in
-                (('factory', ROOT), ('sdk', ROOT / 'cdk-rsx'))}
     creusot.require(not creusot.git(ROOT / 'cdk-rsx', 'status', '--porcelain'), 'SDK must be clean')
     stamp = datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%SZ')
     output = creusot.TEMP / ('buddy-acquire-' + stamp + '-' + (control or 'positive') + '-' + uuid.uuid4().hex[:8])
@@ -99,11 +100,15 @@ def run(control=None, translate_only=False):
     def verify():
         creusot.validate_source()
         creusot.require(before == {str(p.relative_to(ROOT)): creusot.sha(p) for p in paths}, 'Acquisition sources changed')
+        creusot.require(all((output / name).is_file() and not (output / name).is_symlink()
+                            for name in ('inputs.json', *staged)),
+                        'Acquisition metadata/staged input is missing or symlinked')
         creusot.require(staged == {name: creusot.sha(output / name) for name in staged}, 'Acquisition staging changed')
         creusot.require(metadata_sha == creusot.sha(output / 'inputs.json'), 'Acquisition metadata changed')
         creusot.require(creusot.validate_binaries() == binaries, 'Acquisition tools changed')
         creusot.require(checkout == {name: creusot.git(where, 'rev-parse', 'HEAD') for name, where in
             (('factory', ROOT), ('sdk', ROOT / 'cdk-rsx'))}, 'Acquisition checkout changed')
+        creusot.require(not creusot.git(ROOT, 'status', '--porcelain'), 'Acquisition factory changed')
         creusot.require(not creusot.git(ROOT / 'cdk-rsx', 'status', '--porcelain'), 'SDK changed')
 
     env = creusot.environment(output)
