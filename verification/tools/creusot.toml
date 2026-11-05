@@ -46,8 +46,8 @@ sha256 = "afa3fdfce031d56bab4863306b830d2a08e440a9473d5231070fab8222f05fee"
 
 [[frontend_patches]]
 path = "patches/creusot-erasure-index.patch"
-sha256 = "3eb25ae8a4f7f2245c65fb6cb3fb8e17345a45ed55e12629d93462e9981f7b81"
+sha256 = "59c16e7985b19b07cdfbe0aa102fcde591d75833656ddfd638c0ead27fe6d1a1"
 
 [[frontend_patches]]
 path = "patches/creusot-erasure-perm-place.patch"
-sha256 = "e4efaa3ee47c5e51302da56806d7bc37c603c57316be878b19fab9392a17d6b7"
+sha256 = "01bc56fb943efa18535de5c1fd7eeb9c0b41148a18d74b5426cd8565d96d473e"
