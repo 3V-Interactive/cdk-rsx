@@ -9,8 +9,9 @@ This work separates a conditional mathematical invariant from actual-source
 checks. Neither establishes a whole allocator theorem. An integrating proof must
 own the entire correctly aligned span, bind the actual header and free-word cells
 to the ghost state, consume/restore client loans, supply valid list ownership, and
-connect fresh acquisition/final retirement to the buddy capability. N5 establishes
-an acquisition seed separately; no successful N5 contract is assumed here.
+connect fresh acquisition/final retirement to the buddy capability. N5 has a
+native owning acquisition seed; its formal physical connection remains open.
+No successful N5 contract is assumed here.
 
 The model partitions the issued prefix into unique live identities and an ordered,
 acyclic free-chain sequence; the bump suffix is unissued. Counts, termination links
