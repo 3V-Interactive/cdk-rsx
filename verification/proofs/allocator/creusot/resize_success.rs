@@ -127,7 +127,7 @@ fn bytes(slot: Option<Perm<*const [u8]>>) -> creusot_std::logic::Seq<u8> {
 fn source_ready(source: ResizeSource, caps: RunCaps) -> bool {
     pearlite! {
         source.old_count == 1usize && source.new_count == 2usize
-        && source.old_base != core::ptr::null_mut() && source.new_base != core::ptr::null_mut()
+        && !source.old_base.is_null_logic() && !source.new_base.is_null_logic()
         && source.old_live && !source.new_live && source.allocations == 1usize && source.releases == 0usize
         && (match caps.old_live { None => false, Some(own) => own.ward().thin() == source.old_base
             && own.val_unsized()@.len() == PAGE@ && own.ward().is_aligned_to_logic(PAGE) })
@@ -140,7 +140,7 @@ fn source_ready(source: ResizeSource, caps: RunCaps) -> bool {
 fn acquired(source: ResizeSource, caps: RunCaps) -> bool {
     pearlite! {
         source.old_count == 1usize && source.new_count == 2usize
-        && source.old_base != core::ptr::null_mut() && source.new_base != core::ptr::null_mut()
+        && !source.old_base.is_null_logic() && !source.new_base.is_null_logic()
         && source.old_live && source.new_live && source.allocations == 2usize && source.releases == 0usize
         && (match caps.old_live { None => false, Some(own) => own.ward().thin() == source.old_base
             && own.val_unsized()@.len() == PAGE@ && own.ward().is_aligned_to_logic(PAGE) })
@@ -217,7 +217,7 @@ impl DirectPath {
     #[requires(source_ready(*source, **caps))]
     #[requires(layout_align(layout) == PAGE && layout_size(layout) == 65537usize)]
     #[ensures(acquired(^source, ^*caps))]
-    #[ensures(result == source.new_base && result != core::ptr::null_mut())]
+    #[ensures(result == source.new_base && !result.is_null_logic())]
     #[ensures((^source).old_base == source.old_base && (^source).new_base == source.new_base)]
     #[ensures(bytes((^*caps).old_live) == bytes((**caps).old_live))]
     #[ensures(bytes((^*caps).new_live) == bytes((**caps).new_available))]
@@ -255,7 +255,7 @@ impl DirectPath {
     #[requires(source_ready(*source, **caps) && pointer == source.old_base)]
     #[requires(layout_align(old) == PAGE && layout_size(old) == 37usize)]
     #[requires(layout_align(new) == PAGE && layout_size(new) == 65537usize)]
-    #[ensures(result == source.new_base && result != core::ptr::null_mut())]
+    #[ensures(result == source.new_base && !result.is_null_logic())]
     #[ensures(!(^source).old_live && (^source).new_live && (^source).releases == 1usize)]
     #[ensures((^source).released_base == source.old_base && (^source).released_count == 1usize)]
     #[ensures(key((^*caps).old_live) == None && key((^*caps).new_available) == None)]
