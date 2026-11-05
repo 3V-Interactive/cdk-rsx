@@ -122,13 +122,19 @@ def run(mode, timeout=90, compiler_kind=None):
         if mode == 'retirement':
             print('EXPECTED_RETIREMENT_BORROW_REJECTION', flush=True)
         else:
+            witness = output / 'witness'
+            witness_hash = native_witness.executable_hash(witness)
             with (output / 'run.log').open('w') as log:
-                result = subprocess.run([str(output / 'witness')], cwd=ROOT, env=env,
+                result = subprocess.run([str(witness)], cwd=ROOT, env=env,
                                         stdout=log, stderr=subprocess.STDOUT, timeout=90)
+            native_witness.executable_hash(witness, witness_hash)
             verify(paths, before, tool, receipt)
             kani.require(compiler == native_compiler(compiler_kind), 'Native compiler identity changed')
             log = (output / 'run.log').read_text()
             validate_native(log, result.returncode, mode == 'negative')
+            (output / 'native.json').write_text(json.dumps({'witness_sha256': witness_hash,
+                'compile_log_sha256': kani.sha(output / 'compile.log'),
+                'run_log_sha256': kani.sha(output / 'run.log'), 'exit_code': result.returncode}, indent=2) + '\n')
             print('EXPECTED_NATIVE_REJECTION' if mode == 'negative' else 'EXECUTED_NATIVE_PASS', flush=True)
     else:
         env = kani.environment()
