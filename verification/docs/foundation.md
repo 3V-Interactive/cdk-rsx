@@ -59,6 +59,14 @@ quarantined as unqualified research, not imported downstream. Nine independent
 admitted allocation fixtures. Supported fixtures do not prove general Rust
 provenance or verifier correctness.
 
+The sixth-batch [shared-gate replay](workstreams/gate-repairs-batch6.md) freshly
+closes the same 180-report/657-goal core at `f4c23a0a`, with 2,615 closed leaves
+and all eleven core/seven resource controls. All 32 staged files and all 200
+complete printed theory files match the prior translation byte-for-byte.
+Solver splitting changes the leaf count, not logical coverage. Later host-only
+diagnostic replays and combined tool tests retain separate identities; no new
+physical-memory or target guarantee follows from admission hardening.
+
 ## Dependency order
 
 | Brick | Required guarantee | Current frontier | Downstream consumers |
