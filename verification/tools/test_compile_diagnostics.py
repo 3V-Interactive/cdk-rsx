@@ -20,11 +20,14 @@ SUMMARY = 'error: could not compile `page-pool-creusot` due to 1 previous error\
 FATAL = (
     "thread 'rustc' panicked at backend.rs:1\n", '  thread panicked at backend.rs:1\n',
     'LLVM ERROR: unrelated crash\n', 'FATAL: unrelated failure\n',
+    'rustc-LLVM ERROR: unrelated crash\n', 'fatal runtime error: stack overflow\n',
+    "thread 'rustc' has overflowed its stack\n",
+    "  process didn't exit successfully: `x` (signal: 9, SIGKILL: kill)\n",
     '\x1b[31mLLVM ERROR: colored crash\x1b[0m\n', 'Segmentation fault (core dumped)\n',
     'Error: unrelated tool failure\n',
     json.dumps({'level': 'error', 'message': 'Rust JSON error'}) + '\n',
     *[json.dumps({'reason': 'compiler-message', 'message': {'level': level}}) + '\n'
-      for level in ('error', 'fatal', 'ice')],
+      for level in ('error', 'fatal', 'ice', 'error: internal compiler error')],
 )
 BENIGN = ('warning: error: panic words in warning text\n' +
     json.dumps({'reason': 'compiler-message', 'message': {'level': 'warning',

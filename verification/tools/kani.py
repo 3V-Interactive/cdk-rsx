@@ -227,10 +227,11 @@ def validate_diagnostics(text):
             not in ' '.join(text.split()), 'Unqualified backend argument warning')
     plain = re.sub(r'\x1b\[[0-?]*[ -/]*[@-~]', '', text)
     fatal = re.compile(r'^[ \t]*(?:'
-        r'(?:[A-Za-z0-9_./-]+:[ \t]+)?(?:error(?:\[[^]]+\])?|fatal(?: error| exception)?|llvm error|cbmc error):'
+        r'(?:[A-Za-z0-9_./-]+:[ \t]+)?(?:error(?:\[[^]]+\])?|fatal(?: runtime error| error| exception)?|(?:rustc-)?llvm error|cbmc error):'
         r'|thread\b.*\bpanicked at\b|panicked at\b|internal compiler error\b'
         r'|terminate called\b|segmentation fault\b|bus error\b|aborted(?:\s|$)|killed(?:\s|$)'
-        r'|process didn.t exit successfully:.*\bSIG(?:SEGV|ABRT|BUS)\b'
+        r'|process didn.t exit successfully:.*(?:\bSIG[A-Z0-9]+\b|\(signal:\s*\d+)'
+        r'|thread\b.*\bhas overflowed its stack\b'
         r'|\[(?:ERROR|FATAL)(?:\s|\]))', re.I)
     for line in plain.splitlines():
         if line.lstrip().lower().startswith('warning:'):
@@ -243,7 +244,8 @@ def validate_diagnostics(text):
                 continue
             if isinstance(message, dict) and message.get('reason') == 'compiler-message':
                 message = message.get('message')
-            require(not isinstance(message, dict) or message.get('level') not in ('error', 'fatal', 'ice'),
+            level = message.get('level') if isinstance(message, dict) else None
+            require(not isinstance(level, str) or not (level.startswith('error') or level in ('fatal', 'ice')),
                     'Fatal JSON compiler diagnostic')
 
 

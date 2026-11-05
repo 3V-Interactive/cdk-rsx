@@ -302,6 +302,10 @@ class RunConsumptionTests(unittest.TestCase):
             'ERROR: independent backend failure\n',
             'fatal error: broken backend\n',
             'LLVM ERROR: broken module\n',
+            'rustc-LLVM ERROR: broken module\n',
+            'fatal runtime error: stack overflow\n',
+            "thread 'rustc' has overflowed its stack\n",
+            "  process didn't exit successfully: `x` (signal: 9, SIGKILL: kill)\n",
             'cbmc: error: independent parser failure\n',
             "thread 'rustc' panicked at backend.rs:1\n",
             'thread panicked at backend.rs:1\n',
@@ -314,7 +318,8 @@ class RunConsumptionTests(unittest.TestCase):
             '\x1b[31merror[E999]: colored compiler error\x1b[0m\n',
             json.dumps({'$message_type': 'diagnostic', 'level': 'error', 'message': 'JSON compiler error'}) + '\n',
             *[json.dumps({'reason': 'compiler-message', 'message': {'level': level,
-                         'message': 'Cargo compiler error'}}) + '\n' for level in ('error', 'fatal', 'ice')],
+                         'message': 'Cargo compiler error'}}) + '\n'
+              for level in ('error', 'fatal', 'ice', 'error: internal compiler error')],
         )
         for suite in ('ceil32', 'ceil32-negative'):
             for message in fatal:
