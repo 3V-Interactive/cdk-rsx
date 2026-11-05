@@ -625,3 +625,75 @@ Generic BorrowedBacking primitive-law correspondence remains reviewed TCB;
 checked implication wrappers and actual Wasm/world/growth authority remain next
 proof producers. No SDK implementation changed. Independent repair reviews and
 fresh qualification will use their own later source/tool identities.
+
+
+### Repaired frontend, admission and component qualification
+
+The source audits exposed three actual erasure-checker correspondence defects:
+an indexed read copied the base before an effectful index, nested indexing
+omitted intermediate bounds-check timing, and an immediate permission dereference
+dropped an effectful callee expression. Owner-run strict-erasure controls
+reproduced the first two on `ap3` and the third on `dcjp`. These were verifier
+defects; no SDK implementation change or allocator counterexample resulted.
+The repaired immutable frontend is `6jsb7a72jzazhdgzpil4sh0w75lk8a70`.
+The production compiler and prover binaries retain their previous pins.
+
+At `a9fc1fa8`, fresh Index qualification closes 11 reports, 13 goals and 13
+leaves, with 17 erasure rejections and its exact wrong-result logical control.
+Perm qualification closes 10 reports, 30 goals and 30 leaves, with 25 erasure
+rejections and the designated E0499 same-permission loan rejection. Their ten
+translation-only cases each retain that scope. The base frontend closes all 23
+logical producers, including generated `Clone_Tag`, with 17 rejection controls;
+closure qualification passes ten erasures and eleven controls and remains
+translation-only. Explicit fixture compilation roles keep translation-only
+modules out of logical populations without weakening whole-crate inventory.
+The [index](workstreams/index-frontend.md) and
+[permission-place](workstreams/perm-place-frontend.md) notes preserve failed
+qualification attempts and the final restrictions.
+
+At `6020b7b6`, real strict translation of `cloned` and `from-elem` mutations
+rejects precisely the actual unchecked helper sets at the designated existing
+ownership witness. No solver is used to accept these admission controls.
+Twenty original-derived files containing twenty-five goals remain explicitly
+**unproved**. The two owning witnesses now match Result variants directly.
+An exact twelve-helper manifest admits the reviewed structural operations in
+this pinned translation; it is not a generic trait call-graph theorem.
+The effective configuration directory, before/after tool/configuration identity,
+complete staging and imported goal populations are checked consistently.
+
+At `2e40898c`, fresh Index and Perm runs also compile and execute all three
+native witnesses with the production compiler and exact output sentinels.
+Source, staged executable, compiler and output identities are rechecked through
+translation and proof. Initial compiler resolution and the wider compiler/runtime
+closure remain explicit trust. The native witnesses establish finite observations,
+not permission ownership or general target/compiler correctness.
+
+The [component replay](workstreams/component-replay-batch5.md) records all 24
+successful phases at frozen factory `6020b7b6`, unchanged SDK `409a7176`, and the
+repaired tool. It includes fresh native producer/consumer handoffs, actual
+coalescing-loop qualification of 14 reports/73 goals/187 leaves with all five
+controls, separate global-bin and partition models, local slab, stable and
+target checks. Separate native zero-body qualification passes three reports,
+eleven goals and eleven leaves plus both controls. Actual Wasm32 execution and
+Wasm64 compilation retain their earlier identities and were not repeated here.
+
+The independent maximum-effort [Astra repair reviews](reviews/astra-foundation-repairs-batch5-20261105.md)
+found the permission-callee defect and subsequently reviewed the composed
+frontend, gates, fixture roles and native automation. The actual
+`claude-fable-5-1` CLI at maximum effort repeated the whole-bottom-layer source
+review at `9a1ce49d` and a final narrow addendum at `69a53281`; its
+[authored reports](reviews/claude-foundation-repairs-batch5-20261105.md) retain
+both identities and supplied-versus-observed limits. No further concrete defect
+remained in those deltas. One stale helper name in the gate documentation is
+corrected. Suggested generic call-free syntax checks were left as the explicit
+finite consumer/trusted-helper obligation rather than adding a new parser.
+
+The repaired-tool complete core attempt at `6020b7b6` independently inventories
+179 admitted reports and 655 main/imported goals. All 178 other reports close,
+including actual claim and the native owning clients; the initializer leaves
+one of 362 main leaves open. Complete report membership, all 655 goal identities,
+staging, tool/configuration and native-producer rechecks pass before the
+nonzero proof result is refused. This attempt is **not qualified**. The open
+leaf aggregates ten actual header writes before the free-table loop. Its page
+frames and write effects are present; checked proof structuring and a fresh
+complete positive/control replay remain required before core acceptance.
