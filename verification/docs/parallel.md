@@ -474,3 +474,25 @@ installed verifier/compiler distributions and reusable dependency caches remain.
 No raw reports, translations, receipts, copied SDK trees or binaries are committed.
 Documentation links, research indexes and whitespace checks pass. No push or
 deployment was made.
+
+## Fifth batch: usable resources, initialization and allocator refinement
+
+Starts 5 November 2026 from committed factory `d8227cc7` and SDK
+`409a7176096c06c2dd9b7e491e8dc630951e83b4`. Three isolated worktrees under ignored
+`playground/verification-20261105-05/` address the three principal review gaps:
+
+| Workstream | Required handoff |
+| --- | --- |
+| Physical resources | Construct and transport usable split typed permissions; preserve a live root loan and distinguish real native/Wasm admission from an assumed constructor |
+| Store initialization | Export actual claim zero-request/growth cleanliness and initialized-payload guarantees, with physical byte semantics and trusted leaves stated separately |
+| Allocator refinement | Relate actual acquire/release control flow, packed words, live counters and bin membership to the checked partition model |
+
+Each worker owns proof code, reproducible runners and a concise component note.
+No shared verifier/compiler installation is mutated or provisioned. Private
+Rustup homes reference existing compiler distributions; source clones, mutable
+Cargo homes, targets, solver caches and leases remain worktree-local. The root
+owner resolves shared interfaces and qualifies the merged result before asking
+Astra and Claude Fable 5.1, both at maximum effort, to independently review the
+complete bottom-layer verification again. Their review baseline must be the
+merged code, and their findings must distinguish checked producers from still
+conditional ownership/target assumptions. No raw evidence is committed.
