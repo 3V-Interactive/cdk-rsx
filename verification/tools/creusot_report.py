@@ -28,7 +28,17 @@ EXPECTED = {
         'prefix_choice', 'claim_positive_witness',
         'payload_result', 'cleared_prefix', 'minimum_normal_form', 'zero_trace_reflexive', 'old_payload_window',
     )},
+    **{f'claim/search/{name}/proof.json': f'vc_{name}' for name in (
+        'committed_admit', 'committed_request', 'committed_free_choice', 'aligned_ceiling_bound',
+        'committed_rounding_safe', 'committed_rounding_keeps_candidate',
+        'committed_cursor_bound', 'committed_skip_occupied',
+    )},
+    **{f'claim/completeness/{name}/proof.json': f'vc_{name}' for name in (
+        'complete_unbase_candidate', 'complete_search_progress', 'complete_prefix_choice',
+    )},
+    'claim/completeness/impl_Pool_B/claim_committed_proof/proof.json': 'vc_claim_committed_proof_B',
     'claim/impl_Pool_B/claim_proof/proof.json': 'vc_claim_proof_B',
+    'claim/claim_committed_without_growth/proof.json': 'vc_claim_committed_without_growth_B',
     'claim/claim_without_growth/proof.json': 'vc_claim_without_growth_B',
     'claim/claim_invalid_client/proof.json': 'vc_claim_invalid_client_B',
     'provider/borrow_control/proof.json': 'vc_borrow_control',
@@ -151,6 +161,7 @@ EXPECTED = {
         'receiver_count_is_required', 'initialize_and_install_borrowed_image', 'installation_frame',
         'metadata_word', 'metadata_join', 'payload_join', 'decode_window', 'decoded_low_byte', 'complement_low_byte',
         'actual_owner_witness', 'actual_store_owner_witness',
+        'committed_claim_borrowed_image', 'actual_committed_owner_witness',
     )},
 }
 PROVERS = frozenset(('alt-ergo', 'z3', 'cvc4', 'cvc5'))
