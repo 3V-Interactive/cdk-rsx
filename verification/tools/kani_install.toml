@@ -1,11 +1,19 @@
 # Authored identity of the previously provisioned native proof tool inputs.
-# Kani-owned files are instead compared to the freshly authenticated release
-# archive on every check. These two hashes pin reviewed installed bytes, including
+# Kani-owned files are compared to the freshly authenticated release archive,
+# with only the exact reviewed CBMC replacement below. These hashes pin installed bytes, including
 # local Nix ELF-loader patches; they do not authenticate an upstream Rust source
 # build. A new host/toolchain installation needs explicit owner requalification.
-schema = 1
+schema = 2
 version = "0.68.0"
 target = "x86_64-unknown-linux-gnu"
 rust_toolchain = "nightly-2026-08-21-x86_64-unknown-linux-gnu"
 native_rust_sha256 = "260f33228545d7d4f6d465d6f99189830bb9e6b3ca8604717fbd7c82f3f8264a"
 launcher_sha256 = "69fbb3ee7295c87f8d8b47786ff049dc1e99bfc483da8a273458e873ec91c809"
+
+[backend]
+source_commit = "820ff0f555b43fb78e0cd9332e498461bd14244b"
+# Pending the integration owner's reviewed patch and CaDiCaL-capable build.
+# Zero size deliberately refuses admission until those identities are supplied.
+patch_sha256 = "0000000000000000000000000000000000000000000000000000000000000000"
+sha256 = "0000000000000000000000000000000000000000000000000000000000000000"
+size = 0
