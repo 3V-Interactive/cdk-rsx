@@ -213,6 +213,7 @@ impl ResizeSource {
 }
 
 impl DirectPath {
+    #[ensures(^self == *self)]
     #[erasure(super::DirectPath::allocate)]
     #[requires(source_ready(*source, **caps))]
     #[requires(layout_align(layout) == PAGE && layout_size(layout) == 65537usize)]
@@ -235,6 +236,7 @@ impl DirectPath {
         }
     }
 
+    #[ensures(^self == *self)]
     #[erasure(super::DirectPath::release)]
     #[requires(acquired(*source, **caps) && pointer == source.old_base)]
     #[requires(layout_align(layout) == PAGE && layout_size(layout) == 37usize)]
@@ -251,6 +253,7 @@ impl DirectPath {
         unsafe { source.release_pages_proof(NonNull::new_unchecked(pointer), count, caps); }
     }
 
+    #[ensures(^self == *self)]
     #[erasure(super::DirectPath::resize)]
     #[requires(source_ready(*source, **caps) && pointer == source.old_base)]
     #[requires(layout_align(old) == PAGE && layout_size(old) == 37usize)]

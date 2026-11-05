@@ -12,7 +12,7 @@ EXPECTED={name+'/proof.json':'vc_'+name for name in ('run_geometry_proof','retir
 EXPECTED.update({
  'impl_ResizeSource/allocate_pages_proof/proof.json':'vc_allocate_pages_proof',
  'impl_ResizeSource/release_pages_proof/proof.json':'vc_release_pages_proof',
- **{'impl_DirectPath/'+name+'_proof/proof.json':'vc_'+name+'_proof' for name in ('allocate','release','resize')},
+ **{'impl_AllocatorHeap/'+name+'_proof/proof.json':'vc_'+name+'_proof' for name in ('allocate','release','resize')},
 })
 
 def stage(output):
@@ -46,6 +46,9 @@ def stage(output):
         constants.append('#[trusted]\n#[constant(eval)]\n'+matches[0])
     types=[provider_resource.complete_item(source,signature) for signature in (
         '#[repr(C)]\nstruct PageHeader', '#[repr(C, align(16))]\nstruct Slab', 'pub struct AllocatorHeap<')]
+    heap = types[-1]
+    types[-1] = heap.replace('    partial:', '    partial_heads:')
+    creusot.require(types[-1].replace('    partial_heads:', '    partial:') == heap, 'Receiver alpha-renaming changed representation')
     root+='\n'+'\n'.join(constants+types)+'\n#[repr(transparent)]\nstruct WritePriority(pub u8);\ntype DirectPath=AllocatorHeap<2,1>;\nimpl DirectPath {\n' 
     root+='#[trusted]\nunsafe fn allocate(&mut self, source: &mut ResizeSource, layout: Layout, priority: WritePriority) -> *mut u8 {\n'+direct_allocate+'}\n'
     root+='#[trusted]\nunsafe fn release(&mut self, source: &mut ResizeSource, pointer: *mut u8, layout: Layout) {\n'+direct_release+'}\n'
@@ -67,7 +70,9 @@ def run(translate):
     print('Resize checkpoint:',out,flush=True)
     with (out/'run.log').open('w') as log:r=subprocess.run(cmd,cwd=out,env=env,stdout=log,stderr=subprocess.STDOUT)
     verify();creusot.require_no_fatal_diagnostics((out/'run.log').read_text(),());creusot.require(r.returncode==0,'Strict translation failed: '+str(out/'run.log'))
-    root=out/'verif/page_pool_creusot_rlib/resize';inventory=creusot_report.goal_inventory(root,EXPECTED,creusot.TOOL/'bin/why3',load_paths=[creusot.TOOL/'share/why3find/packages/creusot'],config=creusot.TOOL/'creusot_why3.conf',cwd=out,env=env,output_dir=out/'goal-inventory',translation_root=out/'verif/page_pool_creusot_rlib')
+    root=out/'verif/page_pool_creusot_rlib/resize';inventory=creusot_report.goal_inventory(root,EXPECTED,creusot.TOOL/'bin/why3',load_paths=[creusot.TOOL/'share/why3find/packages/creusot'],config=creusot.TOOL/'creusot_why3.conf',cwd=out,env=env,output_dir=out/'goal-inventory',translation_root=out/'verif/page_pool_creusot_rlib',original_source_goals={
+        'impl_PageSource_for_ResizeSource/allocate_pages__refines.coma': ('refines',),
+        'impl_PageSource_for_ResizeSource/release_pages__refines.coma': ('refines',)})
     verify()
     if translate:print('TRANSLATION_ONLY',len(inventory.goals));return
     cmd=[str(creusot.TOOL/'bin/cargo-creusot'),'creusot','--only=prove','-j','8','resize','--','--locked','--offline']
