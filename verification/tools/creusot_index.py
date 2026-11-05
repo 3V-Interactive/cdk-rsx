@@ -84,15 +84,21 @@ def cases(source):
     ]
 
 
-def run():
+def verify_inputs(paths, before, staged, hashes, binaries):
+    creusot.require(hashes == {str(p): creusot.sha(p) for p in staged}, 'Index staged input changed')
+    creusot.require(before == {str(p.relative_to(creusot.ROOT)): creusot.sha(p) for p in paths}, 'Index proof input changed')
+    creusot.require(creusot.validate_binaries() == binaries, 'Index tool changed')
+
+
+def qualify(fixture, functions, build_cases, *, extra_inputs=(), prefix='index'):
     creusot.validate_source()
     binaries = creusot.validate_binaries()
-    paths = [FIXTURE, Path(__file__), Path(creusot.__file__), Path(creusot_report.__file__),
+    paths = [fixture, Path(__file__), *extra_inputs, Path(creusot.__file__), Path(creusot_report.__file__),
              Path(creusot_frontend.__file__), Path(creusot.__file__).with_suffix('.toml'),
              *creusot.FRONTEND_PATCHES,
              *[creusot.PROOF_DIR / n for n in ('Cargo.toml', 'Cargo.lock', 'why3find.json')]]
     before = {str(p.relative_to(creusot.ROOT)): creusot.sha(p) for p in paths}
-    output = creusot.TEMP / ('creusot-index-' + datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%SZ') + '-' + uuid.uuid4().hex[:8])
+    output = creusot.TEMP / ('creusot-' + prefix + '-' + datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%SZ') + '-' + uuid.uuid4().hex[:8])
     output.mkdir()
     (output / 'inputs.json').write_text(json.dumps({
         'factory': creusot.git(creusot.ROOT, 'rev-parse', 'HEAD'),
@@ -100,7 +106,8 @@ def run():
         'sources': before, 'tool': str(creusot.TOOL.resolve()),
     }, indent=2) + '\n')
     print('Index qualification: ' + str(output), flush=True)
-    for label, source, selected, rejection in cases(FIXTURE.read_text()):
+    expected = creusot_frontend.expected_reports(functions)
+    for label, source, selected, rejection in build_cases(fixture.read_text()):
         directory = output / label
         creusot_frontend.stage(directory, source)
         staged = [directory / 'src/lib.rs', *[directory / n for n in ('Cargo.toml', 'Cargo.lock', 'why3find.json')]]
@@ -110,6 +117,7 @@ def run():
                 selected, '--only=coma', '--', '--locked', '--offline']
         with (directory / 'run.log').open('w') as log:
             result = subprocess.run(argv, cwd=directory, env=env, stdout=log, stderr=subprocess.STDOUT, timeout=240)
+        verify_inputs(paths, before, staged, hashes, binaries)
         if rejection:
             creusot.require(result.returncode != 0, 'Altered builtin indexing accepted: ' + label)
             creusot_frontend.require_rejection((directory / 'run.log').read_text(),
@@ -118,7 +126,7 @@ def run():
         elif label == 'logical':
             creusot.require(result.returncode == 0, 'Index logical translation failed: ' + str(directory))
             root = directory / 'verif/page_pool_creusot_rlib/proof'
-            inventory = creusot_report.goal_inventory(root, EXPECTED, creusot.TOOL / 'bin/why3',
+            inventory = creusot_report.goal_inventory(root, expected, creusot.TOOL / 'bin/why3',
                 load_paths=[creusot.TOOL / 'share/why3find/packages/creusot'],
                 config=creusot.TOOL / 'creusot_why3.conf', cwd=directory, env=env,
                 output_dir=directory / 'goal-inventory')
@@ -126,14 +134,16 @@ def run():
                 result = subprocess.run([str(creusot.TOOL / 'bin/cargo-creusot'), 'creusot', '--only=prove',
                     '-j', '4', selected, '--', '--locked', '--offline'],
                     cwd=directory, env=env, stdout=log, stderr=subprocess.STDOUT, timeout=240)
+            verify_inputs(paths, before, staged, hashes, binaries)
             creusot.require(result.returncode == 0, 'Index logical proof failed: ' + str(directory))
-            print('PASS logical: ' + str(creusot_report.validate_directory(root, inventory, expected=EXPECTED)), flush=True)
+            print('PASS logical: ' + str(creusot_report.validate_directory(root, inventory, expected=expected)), flush=True)
         else:
             creusot.require(result.returncode == 0, 'Index translation-only fixture failed: ' + str(directory))
             print('PASS ' + label + ': strict erasure translated (not logically proved)', flush=True)
-        creusot.require(hashes == {str(p): creusot.sha(p) for p in staged}, 'Index staged input changed')
-        creusot.require(before == {str(p.relative_to(creusot.ROOT)): creusot.sha(p) for p in paths}, 'Index proof input changed')
-        creusot.require(creusot.validate_binaries() == binaries, 'Index tool changed')
+
+
+def run():
+    qualify(FIXTURE, FUNCTIONS, cases)
 
 
 if __name__ == '__main__':
