@@ -205,6 +205,7 @@ def run():
                     inventory = creusot_report.goal_inventory(
                         directory / 'verif/page_pool_creusot_rlib/proof',
                         expected_reports(logical_cases[label]), creusot.TOOL / 'bin/why3',
+                        translation_root=directory / 'verif/page_pool_creusot_rlib',
                         load_paths=[creusot.TOOL / 'share/why3find/packages/creusot'],
                         config=creusot.TOOL / 'creusot_why3.conf', cwd=directory, env=case_env,
                         output_dir=directory / 'goal-inventory')
