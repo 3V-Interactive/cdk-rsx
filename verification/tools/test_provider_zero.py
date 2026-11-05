@@ -28,6 +28,17 @@ class NativeZero(unittest.TestCase):
             with patch.object(provider_zero, 'FILL', fill), self.assertRaises(RuntimeError):
                 provider_zero.audit_source(provider_zero.PROOF.read_text())
 
+    def test_extra_shared_fill_assumptions_or_code_rejected(self):
+        source = provider_zero.FILL.read_text()
+        for extra in ('\n#[trusted]\nfn skipped() {}\n',
+                      '\nfn forged() { assume(false); }\n',
+                      '\nextern_spec! { fn skipped(); }\n'):
+            with self.subTest(extra=extra), tempfile.TemporaryDirectory() as directory:
+                fill = Path(directory) / 'copy_fill.rs'
+                fill.write_text(source + extra)
+                with patch.object(provider_zero, 'FILL', fill), self.assertRaises(RuntimeError):
+                    provider_zero.audit_source(provider_zero.PROOF.read_text())
+
     def test_unchecked_zero_target_call(self):
         with self.assertRaises(RuntimeError):
             provider_zero.audit_source(provider_zero.PROOF.read_text() + '\nfn f(b: &mut VecBacking) { b.zero(0..1); }')
