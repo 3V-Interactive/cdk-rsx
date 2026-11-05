@@ -29,7 +29,7 @@ fn owned_queries() -> Result<(), PoolError> {
         let payload_pointer = core::ptr::slice_from_raw_parts_mut(payload_start, PAGE_BYTES * 3);
         let payload = unsafe { Perm::as_mut(payload_pointer, ghost!(&mut **payload_token)) };
         let backing = BorrowedBacking { base: base as *mut u8, pages, payload };
-        ghost! { super::super::provider::resource_admission::vec_bounds_binding::expose(&backing); };
+        ghost! { super::super::provider::vec_bounds_binding::expose(&backing); };
         ghost_let!(mut metadata_token = &mut *metadata_permission.inner);
         let mut state = borrow_control(ghost!(&mut **metadata_token), pages);
         let _ = snapshot!((base as *const u8).offset_logic_assoc(ROOT_BYTES@, -ROOT_BYTES@));
