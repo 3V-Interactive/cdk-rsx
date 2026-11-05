@@ -347,3 +347,44 @@ ancestry, clean factory/SDK, process-reference and free-lease checks. Authored
 source and findings are preserved; shared tool/compiler installations and useful
 dependency caches remain. Generated integration output is removed after this
 summary; no raw reports, receipts, staged SDK source or binaries are committed.
+
+## Fourth batch: ownership producers and independent reviews
+
+Started 4 November and continued 5 November 2026 from factory
+`a4548fc13f84ffecc8c75446d3dd89b211802659`, with SDK
+`409a7176096c06c2dd9b7e491e8dc630951e83b4` unchanged. Four isolated worktrees
+under ignored `playground/verification-20261104-04/` separate two proof producers
+from two independent reviews. Root plus four active workers, including the
+external Claude process, is the concurrency ceiling; no nested agents run.
+
+| Workstream | Scope |
+| --- | --- |
+| Provider | Derive native byte permissions from an actual exclusive Vec borrow; split root, provider control and payload, and connect actual page observations |
+| Buddy | Check actual coalescing iterations and final insertion, then prove a general partition transition model with explicit source-refinement premises |
+| Astra | `gpt-6-astra`, maximum reasoning effort; independent source, trust-boundary and report-gate audit |
+| Claude | Explicit CLI model `claude-fable-5-1`, maximum effort; independent read-only review with Read/Glob/Grep only, no subagents or mutation tools |
+
+The [Astra review](reviews/astra-foundation-20261104.md), committed as
+`36379f76`, identifies report-obligation inventory gaps, the full-control-page
+permission's unresolved composition with live Store-root loans, and a Kani
+installed-tool provenance gap. Its solver-free diagnostic reproduces acceptance
+of omitted report obligations; it does not demonstrate that earlier complete
+recorded proofs were false. Astra continues with source/task-derived report
+inventory repairs; provider work incorporates the root/control split requirement.
+Claude's review is tracked independently before recommendations are reconciled.
+
+The first buddy source-step checkpoint is preserved as `6bb14421`. A mathematical
+history theorem remains separate from proving whole production acquire/release,
+page ownership, pointer validity or global bin membership. Native Vec byte
+admission likewise must not be called a completed typed-word/Wasm constructor.
+
+One tool-preparation defect was caught during the Verus model probe: an absent
+1.99.1 pin in the shared proof Rustup home led to an implicit installation. The
+probe emitted a missing-toolchain warning and was not accepted as qualified.
+Each worktree now has a real private Rustup home with references to both existing
+required toolchains. The newly created duplicate was removed after process/map
+and ownership checks; the original compiler and shared settings were retained.
+Its Nix loader patch differs from the original installation, so binary identity
+was not inferred from equal version strings. Fresh baseline Verus checks pass
+after returning to the original compiler. Root commit `addab171` adds a
+pre-launch private-home/present-pin guard; only explicit owner setup can provision.
