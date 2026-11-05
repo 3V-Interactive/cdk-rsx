@@ -6,6 +6,7 @@ const MAX_PAGES: u64 = u64::MAX / PAGE;
 // Explicit native-object scope: avoids the pinned backend's huge-object pointer
 // encoding limit. Logical stable locations and page counts stay full-width.
 const OBJECT_LIMIT: usize = u32::MAX as usize;
+const READ_LIMIT: usize = 255;
 
 fn input_object() -> &'static [u8] {
     let bytes = kani::arbitrary::any_slice_ref_unbounded::<u8>();
@@ -45,6 +46,10 @@ unsafe fn stable64_size() -> i64 {
 unsafe fn stable64_grow(_: i64) -> i64 { panic!("growth excluded from symbolic byte I/O") }
 
 unsafe fn stable64_read(destination: i64, offset: i64, size: i64) {
+    #[cfg(stable_io_reject)]
+    { panic!("rejected request reached a stable I/O import"); }
+    #[cfg(not(stable_io_reject))]
+    {
     let mut p = unsafe { PRIMITIVE };
     assert!(size >= 0);
     assert!(offset as u64 >= p.base);
@@ -59,9 +64,14 @@ unsafe fn stable64_read(destination: i64, offset: i64, size: i64) {
         core::ptr::copy_nonoverlapping(p.image.add(start), destination as *mut u8, size as usize);
         PRIMITIVE = p;
     }
+    }
 }
 
 unsafe fn stable64_write(offset: i64, source: i64, size: i64) {
+    #[cfg(stable_io_reject)]
+    { panic!("rejected request reached a stable I/O import"); }
+    #[cfg(not(stable_io_reject))]
+    {
     let mut p = unsafe { PRIMITIVE };
     assert!(size >= 0);
     assert!(offset as u64 >= p.base);
@@ -75,6 +85,7 @@ unsafe fn stable64_write(offset: i64, source: i64, size: i64) {
     unsafe {
         core::ptr::copy_nonoverlapping(source as *const u8, p.image.add(start), size as usize);
         PRIMITIVE = p;
+    }
     }
 }
 

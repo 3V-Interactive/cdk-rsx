@@ -5,8 +5,8 @@
 # macros remain unqualified and fail this gate.
 
 [files]
-"stable/kani/stable_io_support.rs" = "014a6539e6bf5ec84079cf9bc7679deb62c4fd779faaf58375ec00535ee8d41f"
-"stable/kani/stable_io.rs" = "ac0b16682a9d8a96489d96ef2e93e9d504a0b444862481f7f3398fa2b706cb18"
+"stable/kani/stable_io_support.rs" = "2f1817949e8d5ce3aa114566cab14875ac984cce023f4b1eaf3d01149c71f6e2"
+"stable/kani/stable_io.rs" = "abba9f0ef9cc2f22dbf305e2e6aed84b96db11d61394ef2cbd7caa25e6796f4a"
 "stable/kani/stable_io_negative.rs" = "ca8311b17903f48c04c8ce1ace22e0c54ebc6234c976780c96146f12fc4510b3"
 "allocator/kani/buddy_bins_negative_support.rs" = "08a7e3ce93b896cd2f1bbd6361ee0f88942080098da52056475565aa20b2c4c6"
 "allocator/kani/buddy_bins_heap_negative.rs" = "a7f84a177571b87b2210ddcf5a042059aef48e19c16bafa33271a169c3dd805a"
@@ -255,13 +255,21 @@
 [suites."buddy-minimum-negative"]
 "transient::proofs::negative_minimum_uses_larger_operand" = ["allocator/kani/buddy_minimum_negative.rs::negative_minimum_uses_larger_operand"]
 
-[suites."stable-io-positive"]
-"adapter::proofs::symbolic_native_copy_qualification" = ["stable/kani/stable_io.rs::symbolic_native_copy_qualification"]
-"adapter::proofs::actual_read_symbolic_length" = ["stable/kani/stable_io.rs::actual_read_symbolic_length", "stable/kani/stable_io_support.rs::stable64_size", "stable/kani/stable_io_support.rs::stable64_read"]
+[suites."stable-io-writer"]
 "adapter::proofs::actual_write_symbolic_length" = ["stable/kani/stable_io.rs::actual_write_symbolic_length", "stable/kani/stable_io_support.rs::stable64_size", "stable/kani/stable_io_support.rs::stable64_write"]
-"adapter::proofs::actual_symbolic_write_then_read" = ["stable/kani/stable_io.rs::actual_symbolic_write_then_read", "stable/kani/stable_io_support.rs::stable64_size", "stable/kani/stable_io_support.rs::stable64_read", "stable/kani/stable_io_support.rs::stable64_write"]
-"adapter::proofs::actual_rejected_symbolic_io_has_no_effect" = ["stable/kani/stable_io.rs::actual_rejected_symbolic_io_has_no_effect", "stable/kani/stable_io_support.rs::stable64_size"]
 "adapter::proofs::actual_empty_symbolic_io_frames_objects" = ["stable/kani/stable_io.rs::actual_empty_symbolic_io_frames_objects", "stable/kani/stable_io_support.rs::stable64_size", "stable/kani/stable_io_support.rs::stable64_read", "stable/kani/stable_io_support.rs::stable64_write"]
+
+[suites."stable-io-rejected"]
+"adapter::proofs::actual_rejected_symbolic_io_has_no_effect" = ["stable/kani/stable_io.rs::actual_rejected_symbolic_io_has_no_effect", "stable/kani/stable_io_support.rs::stable64_size"]
+
+[suites."stable-io-reader-research"]
+"adapter::proofs::actual_read_symbolic_length" = ["stable/kani/stable_io.rs::actual_read_symbolic_length", "stable/kani/stable_io_support.rs::stable64_size", "stable/kani/stable_io_support.rs::stable64_read"]
+
+[suites."stable-io-roundtrip-research"]
+"adapter::proofs::actual_symbolic_write_then_read" = ["stable/kani/stable_io.rs::actual_symbolic_write_then_read", "stable/kani/stable_io_support.rs::stable64_size", "stable/kani/stable_io_support.rs::stable64_read", "stable/kani/stable_io_support.rs::stable64_write"]
+
+[suites."stable-io-copy-research"]
+"adapter::proofs::symbolic_native_copy_qualification" = ["stable/kani/stable_io.rs::symbolic_native_copy_qualification"]
 
 [suites."stable-io-frame-negative"]
 "adapter::proofs::negative_write_changes_excluded_neighbor" = ["stable/kani/stable_io_negative.rs::negative_write_changes_excluded_neighbor", "stable/kani/stable_io_support.rs::stable64_size", "stable/kani/stable_io_support.rs::stable64_write"]

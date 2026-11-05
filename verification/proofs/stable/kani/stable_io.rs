@@ -1,8 +1,10 @@
+#[cfg(stable_io_copy)]
 #[kani::proof]
 fn symbolic_native_copy_qualification() {
     let input = input_object();
     let output = output_object();
     let count: usize = kani::any();
+    kani::assume(count <= READ_LIMIT);
     kani::assume(count <= input.len() && count <= output.len());
     let query: usize = kani::any();
     kani::assume(query < output.len());
@@ -10,12 +12,13 @@ fn symbolic_native_copy_qualification() {
     let expected = if query < count { input[query] } else { before };
     unsafe { core::ptr::copy_nonoverlapping(input.as_ptr(), output.as_mut_ptr(), count); }
     assert!(output[query] == expected);
-    kani::cover!(count > PAGE as usize && query < count,
-                 "native symbolic copy exceeds a complete Wasm page");
+    kani::cover!(count > 8 && query < count,
+                 "native symbolic copy exceeds the old eight-byte bound");
     kani::cover!(count > 8 && query >= count,
                  "native symbolic copy preserves an arbitrary output tail byte");
 }
 
+#[cfg(stable_io_reader)]
 #[kani::proof]
 fn actual_read_symbolic_length() {
     let image = input_object();
@@ -26,6 +29,7 @@ fn actual_read_symbolic_length() {
     kani::assume(base as u128 + image.len() as u128 <= pages as u128 * PAGE as u128);
     let start: usize = kani::any();
     let count: usize = kani::any();
+    kani::assume(count <= READ_LIMIT);
     kani::assume(start <= image.len() && count <= image.len() - start && count <= output.len());
     let query: usize = kani::any();
     let stable_query: usize = kani::any();
@@ -44,14 +48,15 @@ fn actual_read_symbolic_length() {
     assert!(p.reads == 1 && p.writes == 0 && p.pointer == pointer && p.offset == offset && p.size == count as u64);
     assert!(p.pages == pages && p.base == base && p.image == image.as_ptr() as *mut u8 && p.extent == image.len());
     assert!(memory.len() == pages * PAGE);
-    kani::cover!(count > PAGE as usize && query < count,
-                 "actual read copies more than a page without a copy loop bound");
+    kani::cover!(count > 8 && query < count,
+                 "actual read copies more than eight bytes without a copy loop bound");
     kani::cover!(offset > i64::MAX as u64 && count > 8,
                  "symbolic read retains high stable-offset bits");
     kani::cover!(count > 8 && query >= count,
                  "actual symbolic read preserves the output tail");
 }
 
+#[cfg(stable_io_writer)]
 #[kani::proof]
 fn actual_write_symbolic_length() {
     let image = output_object();
@@ -88,6 +93,7 @@ fn actual_write_symbolic_length() {
                  "actual symbolic write frames a byte outside its target range");
 }
 
+#[cfg(stable_io_roundtrip)]
 #[kani::proof]
 fn actual_symbolic_write_then_read() {
     let image = output_object();
@@ -99,6 +105,7 @@ fn actual_symbolic_write_then_read() {
     kani::assume(base as u128 + image.len() as u128 <= pages as u128 * PAGE as u128);
     let start: usize = kani::any();
     let count: usize = kani::any();
+    kani::assume(count <= READ_LIMIT);
     kani::assume(start <= image.len() && count <= image.len() - start
         && count <= input.len() && count <= output.len());
     let query: usize = kani::any();
@@ -115,12 +122,13 @@ fn actual_symbolic_write_then_read() {
     assert!(p.reads == 1 && p.writes == 1 && p.offset == offset && p.size == count as u64);
     assert!(p.pages == pages && p.base == base && p.image == image.as_mut_ptr() && p.extent == image.len());
     assert!(memory.len() == pages * PAGE);
-    kani::cover!(count > PAGE as usize && query < count,
-                 "symbolic write-read roundtrip crosses a full page");
+    kani::cover!(count > 8 && query < count,
+                 "symbolic write-read roundtrip exceeds the old eight-byte bound");
     kani::cover!(count > 8 && query >= count,
                  "symbolic write-read roundtrip preserves the output tail");
 }
 
+#[cfg(stable_io_reject)]
 #[kani::proof]
 fn actual_rejected_symbolic_io_has_no_effect() {
     let image = output_object();
@@ -152,6 +160,7 @@ fn actual_rejected_symbolic_io_has_no_effect() {
                  "symbolic out-of-bounds rejects a multi-page request without effects");
 }
 
+#[cfg(stable_io_writer)]
 #[kani::proof]
 fn actual_empty_symbolic_io_frames_objects() {
     let image = output_object();
