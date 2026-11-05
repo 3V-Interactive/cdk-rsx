@@ -151,7 +151,7 @@ outside files, including goal-free files; no solver runs in these tests.
 The current checked-source helper manifest admits exactly twelve full program
 names involving Config, Owner, PoolError or Run: the reviewed structural
 Result branches, residual conversions, error identity, Option observation and
-move/fallback operations. New helpers, including `cloned_Option_ref_Run` and
+move/fallback operations. New helpers, including `clone_Run`, `cloned_Run` and
 `from_elem_Run`, require review; generated suffixes do not inherit admission.
 Known dynamic Debug/PartialEq/Eq/Clone constructors involving those types also
 fail, including logical constructor declarations. Logical DeepModel definitions
@@ -165,8 +165,8 @@ instantiation or call-graph proof and does not establish universal trait isolati
 The reusable `resource_admission.py cloned` and `from-elem` controls inject calls
 inside the existing `actual_owner_witness`, preserving the method inventory.
 They require successful strict translation, then whole-crate admission must
-reject exactly `cloned_Option_ref_Run` or `from_elem_Run` in that witness's Coma
-file. Compile/erasure errors, another helper/path, unrelated goal failures or
+reject exactly the pair `clone_Run` and `cloned_Run`, or the single
+`from_elem_Run`, in that witness's Coma file. Compile/erasure errors, another helper/path, unrelated goal failures or
 missing rejection cannot qualify; neither control starts proof search. Both
 are included in `all`. The from-elem vector is observed through its logical
 length, keeping the designated runtime helper separate from a new `len_Run`

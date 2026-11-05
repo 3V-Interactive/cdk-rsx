@@ -6,7 +6,8 @@ Reviewer: Astra, maximum reasoning effort. Reviewed factory
 review is not solver evidence. Findings and line numbers below refer to that
 frozen source; file links navigate current files. Subsequent owner reproductions,
 repairs and fresh qualifications are recorded in the [parallel report](../parallel.md).
-The original authored review follows; final repair addenda remain pending.
+The original authored review follows. The independent [repair addenda](astra-foundation-repairs-batch5-20261105.md)
+preserve subsequent source reviews and their exact boundaries.
 
 Reviewed factory `c018e9da12b7da3fd40e4851c5fb9c62e6ca8c40` and SDK `409a7176096c06c2dd9b7e491e8dc630951e83b4` in `astra-final5`. This was read-only source review: no edits, tests, builds, solver runs or nested agents. I do **not** certify the pending final replay.
 
