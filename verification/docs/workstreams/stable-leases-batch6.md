@@ -73,7 +73,19 @@ python3 verification/tools/stable_leases.py
 python3 -m unittest discover -s verification/tools -p test_stable_leases.py
 ```
 
-Source qualification is pending the first committed actual run. The six focused
-runner regressions pass. Production builds include none of the proof source;
-no runtime metadata, checks, instruction or Wasm-size change is introduced.
-Generated run output remains ignored until its findings are preserved.
+Fresh actual qualification at factory
+`c6b89d406730bfe3ec308e20dabea1a7a80a54ef` passes all four positive harnesses
+and all eleven mandatory covers. Both negative suites each retain their one
+reachable diagnostic witness and fail only their designated false assertion.
+The positive suite took 8.609 verifier seconds; the two negatives took 0.296 and
+0.507 seconds. These are solver runtimes, not canister instruction measurements.
+
+All fifty focused/shared admission regressions pass, including the six new
+lease runner tests. Documentation links, research indexes and the full baseline
+diff whitespace check pass. The actual source identity above remains distinct
+from this later qualification-note commit; all proof, runner, manifest and SDK
+inputs are unchanged by the note.
+
+Production builds include none of the proof source. No runtime metadata,
+checks, instruction or Wasm-size change is introduced. Generated run output
+remains ignored until its findings are preserved.
