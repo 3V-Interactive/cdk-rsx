@@ -23,7 +23,7 @@ unsafe impl Memory for Image {
 }
 
 #[kani::proof]
-#[kani::unwind(12)]
+#[kani::unwind(20)]
 fn actual_working_set_frontend_probe() {
     let mut ws = WorkingSet::new(Image { bytes: [0; 1536], writes: 0 },
         WorkingSetConfig { segment_bytes: 512, max_segments: 1, retain_clean: false }).unwrap();
