@@ -7,15 +7,15 @@ workstreams. The table is a work allocation, not a claim of qualification.
 
 | Area | Concrete target | Current status |
 | --- | --- | --- |
-| Native providers | Actual native image admission, empty provisioning and growth/frame boundaries | Active |
-| Wasm memory authority | One nonduplicable authority connected to actual observation/growth wrappers; explicit VM assumptions | Queued |
+| Native providers | Actual native image admission, empty provisioning and growth/frame boundaries | Qualified no-growth/overflow frames at `83754b54`; allocating growth and provisioning remain open |
+| Wasm memory authority | Actual observation/growth wrapper composition; explicit mutable VM model and remaining physical authority | Active |
 | Buddy acquisition | Actual selection/splitting loop and acquired metadata, reusing checked primitive contracts | Active |
 | Buddy release | Actual release/counter/bin composition around checked coalescing; exact ownership premises | Queued |
 | Slab allocation | Extend selected slot checks toward general free chains and additional classes/policies | Active |
 | Slab release | Actual slot return, list transitions and final-span release boundary | Queued |
 | Allocation facade | Actual zeroing/resize/failure behavior and preservation of live bytes | Queued |
-| Stable leases | Actual caller-supplied stable-domain authority, cached-count mismatch diagnostics and update ordering | Active |
-| Stable I/O | Extend bounded byte checks with general range/frame contracts and actual adapter correspondence | Queued |
+| Stable leases | Actual caller-supplied stable-domain authority, cached-count mismatch diagnostics and update ordering | Qualified finite scalar traces at `c6b89d40`; physical exclusivity remains a caller obligation |
+| Stable I/O | Extend bounded byte checks with general range/frame contracts and actual adapter correspondence | Active |
 | Retained regions | Actual checked address arithmetic, sparse bounds and safe loan projections | Queued |
 
 At most four workers run alongside the integrating agent, respecting the
@@ -34,6 +34,13 @@ retains that limit. An unsuccessful wider attempt is not a qualified theorem.
 Each contribution receives source review before integration and affected checks
 are repeated on the combined source. Shared runner changes are coordinated by
 the integrating agent. This work adds no proof machinery to production builds.
+
+The first reviewed contributions are [native provider frames](workstreams/native-providers-batch6.md)
+and [stable adapter sequencing](workstreams/stable-leases-batch6.md). Their
+qualification notes retain the actual frozen proof identities, required negative
+controls and precise remaining boundaries. In particular, verifying an unsafe
+constructor's diagnostic behavior does not construct its caller-supplied
+exclusive physical authority.
 
 Authored proofs, reusable tests and concise findings stay under `verification/`.
 Generated output stays ignored and is removed after its findings are preserved.
