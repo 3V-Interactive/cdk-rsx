@@ -8,12 +8,12 @@ workstreams. The table is a work allocation, not a claim of qualification.
 | Area | Concrete target | Current status |
 | --- | --- | --- |
 | Native providers | Actual native image admission, empty provisioning and growth/frame boundaries | Qualified no-growth/overflow frames at `83754b54`; allocating growth and provisioning remain open |
-| Wasm memory authority | Actual observation/growth wrapper composition; explicit mutable VM model and remaining physical authority | Active |
+| Wasm memory authority | Actual observation/growth wrapper composition; explicit mutable VM model and remaining physical authority | Qualified finite scalar histories at `31441eff`; physical authority remains open |
 | Buddy acquisition | Actual selection/splitting loop and acquired metadata, reusing checked primitive contracts | Active |
 | Buddy release | Actual release/counter/bin composition around checked coalescing; exact ownership premises | Queued |
-| Slab allocation | Extend selected slot checks toward general free chains and additional classes/policies | Active |
-| Slab release | Actual slot return, list transitions and final-span release boundary | Queued |
-| Allocation facade | Actual zeroing/resize/failure behavior and preservation of live bytes | Queued |
+| Slab allocation | Extend selected slot checks toward general free chains and additional classes/policies | Qualified local free-head/chain effects for both policies, classes 0 and 15, at `269b8a6b` |
+| Slab release | Actual slot return, list transitions and final-span release boundary | Active |
+| Allocation facade | Actual zeroing/resize/failure behavior and preservation of live bytes | Active |
 | Stable leases | Actual caller-supplied stable-domain authority, cached-count mismatch diagnostics and update ordering | Qualified finite scalar traces at `c6b89d40`; physical exclusivity remains a caller obligation |
 | Stable I/O | Extend bounded byte checks with general range/frame contracts and actual adapter correspondence | Active |
 | Retained regions | Actual checked address arithmetic, sparse bounds and safe loan projections | Queued |
@@ -41,6 +41,22 @@ qualification notes retain the actual frozen proof identities, required negative
 controls and precise remaining boundaries. In particular, verifying an unsafe
 constructor's diagnostic behavior does not construct its caller-supplied
 exclusive physical authority.
+
+The next reviewed contributions check [changing Wasm observations](workstreams/wasm-authority-batch6.md)
+and [partial-slab allocation](workstreams/slab-allocation-batch6.md). The former
+has two native wrapper harnesses and twenty covers under explicit scalar VM
+semantics; the latter has ten harnesses and sixty-six covers over exact selected
+source bytes, real native objects and two representative classes. Their scope
+does not extend to actual VM authority or general slab histories. Root source
+review and focused tests pass. Independent worker reviews additionally found no
+material issue in the admitted native-provider/stable-lease scopes or in the
+candidate acquisition universal-lifting design; proof acceptance remains
+separate from those source reviews.
+
+Integration preserves every existing source pin, suite and exclusion in the
+shared Kani manifest. Independent additions are merged structurally and parsed
+before commitment; complete merged-source checks remain required. The SDK is
+unchanged.
 
 Authored proofs, reusable tests and concise findings stay under `verification/`.
 Generated output stays ignored and is removed after its findings are preserved.
