@@ -1,20 +1,68 @@
 diff --git a/src/util/pointer_offset_size.cpp b/src/util/pointer_offset_size.cpp
-index 57c021ab..3c34828e 100644
+index 57c021ab..f1fb42ab 100644
 --- a/src/util/pointer_offset_size.cpp
 +++ b/src/util/pointer_offset_size.cpp
-@@ -782,3 +782,6 @@ std::optional<exprt> get_subexpression_at_offset(
-           expr_at_offset_C.has_value() && expr_at_offset_C->id() == ID_index &&
+@@ -763,29 +762,0 @@ std::optional<exprt> get_subexpression_at_offset(
+-      // If we have an offset C + x (where C is a constant) we can try to
+-      // recurse by first looking at the member at offset C.
+-      if(
+-        offset.id() == ID_plus && offset.operands().size() == 2 &&
+-        (to_multi_ary_expr(offset).op0().is_constant() ||
+-         to_multi_ary_expr(offset).op1().is_constant()))
+-      {
+-        const plus_exprt &offset_plus = to_plus_expr(offset);
+-        const auto &const_factor = numeric_cast_v<mp_integer>(to_constant_expr(
+-          offset_plus.op0().is_constant() ? offset_plus.op0()
+-                                          : offset_plus.op1()));
+-        const exprt &other_factor = offset_plus.op0().is_constant()
+-                                      ? offset_plus.op1()
+-                                      : offset_plus.op0();
+-
+-        auto expr_at_offset_C =
+-          get_subexpression_at_offset(expr, const_factor, target_type, ns);
+-
+-        if(
+-          expr_at_offset_C.has_value() && expr_at_offset_C->id() == ID_index &&
 -          to_index_expr(*expr_at_offset_C).index() == 0)
-+          to_index_expr(*expr_at_offset_C).index() == 0 &&
-+          // Dropping only the innermost zero index loses enclosing array
-+          // coordinates. Keep the byte-extract fallback for nested arrays.
-+          to_index_expr(*expr_at_offset_C).array().id() != ID_index)
-         {
-@@ -911,3 +914,6 @@ std::optional<exprt> get_subexpression_at_offset(
-           expr_at_offset_C.has_value() && expr_at_offset_C->id() == ID_index &&
+-        {
+-          return get_subexpression_at_offset(
+-            to_index_expr(*expr_at_offset_C).array(),
+-            other_factor,
+-            target_type,
+-            ns);
+-        }
+-      }
+@@ -795 +766 @@ std::optional<exprt> get_subexpression_at_offset(
+-      else if(
++      if(
+@@ -892,30 +862,0 @@ std::optional<exprt> get_subexpression_at_offset(
+-      // If we have an offset C + x (where C is a constant) we can try to
+-      // recurse by first looking at the member at offset C.
+-      else if(
+-        offset.id() == ID_plus && offset.operands().size() == 2 &&
+-        (to_multi_ary_expr(offset).op0().is_constant() ||
+-         to_multi_ary_expr(offset).op1().is_constant()))
+-      {
+-        const plus_exprt &offset_plus = to_plus_expr(offset);
+-        const auto &const_factor = numeric_cast_v<mp_integer>(to_constant_expr(
+-          offset_plus.op0().is_constant() ? offset_plus.op0()
+-                                          : offset_plus.op1()));
+-        const exprt &other_factor = offset_plus.op0().is_constant()
+-                                      ? offset_plus.op1()
+-                                      : offset_plus.op0();
+-
+-        auto expr_at_offset_C =
+-          get_subexpression_at_offset(expr, const_factor, target_type, ns);
+-
+-        if(
+-          expr_at_offset_C.has_value() && expr_at_offset_C->id() == ID_index &&
 -          to_index_expr(*expr_at_offset_C).index() == 0)
-+          to_index_expr(*expr_at_offset_C).index() == 0 &&
-+          // Dropping only the innermost zero index loses enclosing array
-+          // coordinates. Keep the byte-extract fallback for nested arrays.
-+          to_index_expr(*expr_at_offset_C).array().id() != ID_index)
-         {
+-        {
+-          return get_subexpression_at_offset(
+-            to_index_expr(*expr_at_offset_C).array(),
+-            other_factor,
+-            target_type,
+-            ns);
+-        }
+-      }
+-
