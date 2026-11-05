@@ -28,6 +28,16 @@ handoffs. The [report inventory gate](docs/report-inventory.md) and
 [Kani input authentication](docs/workstreams/kani-provenance.md) address the
 reviews' concrete qualification gaps.
 
+The fifth batch adds [source configuration and target-width checks](docs/workstreams/targets-config.md),
+[stable read/write checks](docs/workstreams/stable-bytes.md), and
+[diagnostic/report admission repairs](docs/workstreams/gate-hygiene.md).
+The qualified [indexing](docs/workstreams/index-frontend.md) and
+[restricted permission-place](docs/workstreams/perm-place-frontend.md) frontend
+extensions keep source erasure strict, with effect-order and pointer-capture
+rejection controls. The [interim handoff audit](docs/workstreams/handoff-audit.md)
+records the conditions still required by the active resource/initialization work;
+it is separate from the final independent reviews.
+
 The [engine checks](docs/workstreams/engine.md) cover actual buddy bitmap and
 local bin effects; full allocation histories remain open. The
 [platform checks](docs/workstreams/platform.md) separate numeric wrapper proofs
