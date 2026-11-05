@@ -130,7 +130,7 @@ class Reports(unittest.TestCase):
                          {'vc_example', 'vc_imported'}), {'prover_leaves': 3, 'open_goals': 1})
 
     def test_negative_import_omission_open_and_replacement_rejected(self):
-        for change in ('omitted', 'open', 'replaced', 'unproved_main'):
+        for change in ('omitted', 'open', 'replaced'):
             with self.subTest(change=change), self.assertRaises(RuntimeError):
                 value = self.negative()
                 value['proofs']['Coma']['vc_imported'] = leaf()
@@ -138,11 +138,16 @@ class Reports(unittest.TestCase):
                     del value['proofs']['Coma']['vc_imported']
                 elif change == 'open':
                     value['proofs']['Coma']['vc_imported'] = None
-                elif change == 'replaced':
-                    value['proofs']['Coma']['vc_other'] = value['proofs']['Coma'].pop('vc_imported')
                 else:
-                    value['proofs']['Coma']['vc_example'] = None
+                    value['proofs']['Coma']['vc_other'] = value['proofs']['Coma'].pop('vc_imported')
                 checker.validate_expected_rejection(value, 'vc_example', {'vc_example', 'vc_imported'})
+
+    def test_negative_null_main_with_exact_proved_import(self):
+        value = self.negative()
+        value['proofs']['Coma']['vc_example'] = None
+        value['proofs']['Coma']['vc_imported'] = leaf()
+        self.assertEqual(checker.validate_expected_rejection(value, 'vc_example',
+                         {'vc_example', 'vc_imported'}), {'prover_leaves': 1, 'open_goals': 1})
 
     def test_negative_rejects_bad_schema_and_prover(self):
         for change in ('schema', 'prover'):
