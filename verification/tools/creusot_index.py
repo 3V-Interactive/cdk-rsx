@@ -84,6 +84,12 @@ def cases(source):
     ]
 
 
+def verify_inputs(paths, before, staged, hashes, binaries):
+    creusot.require(hashes == {str(p): creusot.sha(p) for p in staged}, 'Index staged input changed')
+    creusot.require(before == {str(p.relative_to(creusot.ROOT)): creusot.sha(p) for p in paths}, 'Index proof input changed')
+    creusot.require(creusot.validate_binaries() == binaries, 'Index tool changed')
+
+
 def qualify(fixture, functions, build_cases, *, extra_inputs=(), prefix='index'):
     creusot.validate_source()
     binaries = creusot.validate_binaries()
@@ -111,6 +117,7 @@ def qualify(fixture, functions, build_cases, *, extra_inputs=(), prefix='index')
                 selected, '--only=coma', '--', '--locked', '--offline']
         with (directory / 'run.log').open('w') as log:
             result = subprocess.run(argv, cwd=directory, env=env, stdout=log, stderr=subprocess.STDOUT, timeout=240)
+        verify_inputs(paths, before, staged, hashes, binaries)
         if rejection:
             creusot.require(result.returncode != 0, 'Altered builtin indexing accepted: ' + label)
             creusot_frontend.require_rejection((directory / 'run.log').read_text(),
@@ -127,14 +134,12 @@ def qualify(fixture, functions, build_cases, *, extra_inputs=(), prefix='index')
                 result = subprocess.run([str(creusot.TOOL / 'bin/cargo-creusot'), 'creusot', '--only=prove',
                     '-j', '4', selected, '--', '--locked', '--offline'],
                     cwd=directory, env=env, stdout=log, stderr=subprocess.STDOUT, timeout=240)
+            verify_inputs(paths, before, staged, hashes, binaries)
             creusot.require(result.returncode == 0, 'Index logical proof failed: ' + str(directory))
             print('PASS logical: ' + str(creusot_report.validate_directory(root, inventory, expected=expected)), flush=True)
         else:
             creusot.require(result.returncode == 0, 'Index translation-only fixture failed: ' + str(directory))
             print('PASS ' + label + ': strict erasure translated (not logically proved)', flush=True)
-        creusot.require(hashes == {str(p): creusot.sha(p) for p in staged}, 'Index staged input changed')
-        creusot.require(before == {str(p.relative_to(creusot.ROOT)): creusot.sha(p) for p in paths}, 'Index proof input changed')
-        creusot.require(creusot.validate_binaries() == binaries, 'Index tool changed')
 
 
 def run():
