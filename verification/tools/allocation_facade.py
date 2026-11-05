@@ -17,11 +17,11 @@ EXPECTED = {
     'allocation-facade': {'transient::proofs::' + name for name in (
         'direct_resize_heap', 'direct_resize_hinted', 'invalid_resize_heap', 'invalid_resize_hinted')},
     'allocation-facade-failure-negative': {'transient::proofs::negative_failed_resize_releases_old'},
-    'allocation-facade-copy-negative': {'transient::proofs::negative_resize_omits_copy'},
+    'allocation-facade-fast-negative': {'transient::proofs::negative_fast_resize_loses_pointer'},
 }
 NEGATIVES = {
     'allocation-facade-failure-negative': 'NEGATIVE_CONTROL_FACADE_FAILURE_RELEASED_OLD',
-    'allocation-facade-copy-negative': 'NEGATIVE_CONTROL_FACADE_COPY_OMITTED',
+    'allocation-facade-fast-negative': 'NEGATIVE_CONTROL_FACADE_FAST_POINTER_LOST',
 }
 
 
@@ -79,15 +79,15 @@ def run(suite, timeout):
     staged = stage(output, suite)
     identities = {'factory': factory, 'sdk': sdk, 'sources': before, 'toolIdentity': tool_identity,
         'staged': staged, 'scope': 'native64 direct paths of complete actual heap bodies; both policies; '
-        'fresh native slice owners <=u32::MAX bytes; 64/131072-byte Layout alignments with explicit '
-        'base-alignment premises; finite allocate/resize/release trace; no built-in provider/Wasm proof'}
+        'one native-owned aligned page; direct equal-geometry fast paths and invalid Layout rejection; '
+        'no initial allocation history, move/copy/release/provider or Wasm theorem'}
     metadata = (json.dumps(identities, indent=2) + '\n').encode()
     (output / 'inputs.json').write_bytes(metadata)
     env = kani.environment()
     env['CARGO_HOME'] = str(kani.TEMP / 'allocation-facade-cargo-home')
     env['RUSTFLAGS'] = '--edition=2024 -A dead_code -A unexpected_cfgs'
     control = {'allocation-facade-failure-negative': 'allocation_facade_failure',
-               'allocation-facade-copy-negative': 'allocation_facade_copy'}.get(suite)
+               'allocation-facade-fast-negative': 'allocation_facade_fast'}.get(suite)
     if control:
         env['RUSTFLAGS'] += ' --cfg ' + control
     result = output / 'result.json'

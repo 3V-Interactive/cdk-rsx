@@ -5,9 +5,9 @@
 # macros remain unqualified and fail this gate.
 
 [files]
-"allocator/kani/allocation_facade.rs" = "ca742e8019dd670411fa5aa78df2bf1d6fd05294c26c0147651625a6e3320d0b"
-"allocator/kani/allocation_facade_negative.rs" = "ef047867ba1500809a1e0bab2a0ca62395f660640a13dcc49412498137a8bb44"
-"allocator/kani/allocation_facade_support.rs" = "9d8052c4601f1158225b3e7bc4a573d8abca7770f4991a494845f9a8efd36715"
+"allocator/kani/allocation_facade.rs" = "f10dae4e450f4ff11273c40adad27e1fc1f9e7373918bf374e5cda6a07dd34bf"
+"allocator/kani/allocation_facade_negative.rs" = "66cd288bcffd01368d2a22baddf3c94b70482eea1b4513f92e4e80d352a348e9"
+"allocator/kani/allocation_facade_support.rs" = "9251eb9befa4a1ef0b48a03097d5bf15e49d08dbc5378da11fe1b5a5b84fdc93"
 "allocator/kani/buddy_bins_negative_support.rs" = "08a7e3ce93b896cd2f1bbd6361ee0f88942080098da52056475565aa20b2c4c6"
 "allocator/kani/buddy_bins_heap_negative.rs" = "a7f84a177571b87b2210ddcf5a042059aef48e19c16bafa33271a169c3dd805a"
 "allocator/kani/buddy_live_count_negative.rs" = "0261342b13034fd402c10fa7d547f9ba1ceda0642d28f9e98cde641e9cef78be"
@@ -256,13 +256,13 @@
 "transient::proofs::negative_minimum_uses_larger_operand" = ["allocator/kani/buddy_minimum_negative.rs::negative_minimum_uses_larger_operand"]
 
 [suites."allocation-facade"]
-"transient::proofs::direct_resize_heap" = ["allocator/kani/allocation_facade_support.rs::direct_resize", "allocator/kani/allocation_facade_support.rs::request_geometry", "allocator/kani/allocation_facade_support.rs::initial_grant", "allocator/kani/allocation_facade_support.rs::replacement_attempt", "allocator/kani/allocation_facade_support.rs::replacement_grant", "allocator/kani/allocation_facade_support.rs::exact_release"]
-"transient::proofs::direct_resize_hinted" = ["allocator/kani/allocation_facade_support.rs::direct_resize", "allocator/kani/allocation_facade_support.rs::request_geometry", "allocator/kani/allocation_facade_support.rs::initial_grant", "allocator/kani/allocation_facade_support.rs::replacement_attempt", "allocator/kani/allocation_facade_support.rs::replacement_grant", "allocator/kani/allocation_facade_support.rs::exact_release"]
-"transient::proofs::invalid_resize_heap" = ["allocator/kani/allocation_facade_support.rs::invalid_resize", "allocator/kani/allocation_facade_support.rs::request_geometry", "allocator/kani/allocation_facade_support.rs::initial_grant"]
-"transient::proofs::invalid_resize_hinted" = ["allocator/kani/allocation_facade_support.rs::invalid_resize", "allocator/kani/allocation_facade_support.rs::request_geometry", "allocator/kani/allocation_facade_support.rs::initial_grant"]
+"transient::proofs::direct_resize_heap" = ["allocator/kani/allocation_facade_support.rs::direct_resize_fast", "allocator/kani/allocation_facade_support.rs::owned_page"]
+"transient::proofs::direct_resize_hinted" = ["allocator/kani/allocation_facade_support.rs::direct_resize_fast", "allocator/kani/allocation_facade_support.rs::owned_page"]
+"transient::proofs::invalid_resize_heap" = ["allocator/kani/allocation_facade_support.rs::invalid_resize", "allocator/kani/allocation_facade_support.rs::owned_page"]
+"transient::proofs::invalid_resize_hinted" = ["allocator/kani/allocation_facade_support.rs::invalid_resize", "allocator/kani/allocation_facade_support.rs::owned_page"]
 
 [suites."allocation-facade-failure-negative"]
-"transient::proofs::negative_failed_resize_releases_old" = ["allocator/kani/allocation_facade_support.rs::failure_release_control", "allocator/kani/allocation_facade_support.rs::request_geometry", "allocator/kani/allocation_facade_support.rs::initial_grant", "allocator/kani/allocation_facade_support.rs::replacement_attempt"]
+"transient::proofs::negative_failed_resize_releases_old" = ["allocator/kani/allocation_facade_support.rs::failure_release_control", "allocator/kani/allocation_facade_support.rs::owned_page"]
 
-[suites."allocation-facade-copy-negative"]
-"transient::proofs::negative_resize_omits_copy" = ["allocator/kani/allocation_facade_support.rs::copied_prefix_control", "allocator/kani/allocation_facade_support.rs::request_geometry", "allocator/kani/allocation_facade_support.rs::initial_grant", "allocator/kani/allocation_facade_support.rs::replacement_attempt", "allocator/kani/allocation_facade_support.rs::replacement_grant", "allocator/kani/allocation_facade_support.rs::exact_release"]
+[suites."allocation-facade-fast-negative"]
+"transient::proofs::negative_fast_resize_loses_pointer" = ["allocator/kani/allocation_facade_support.rs::fast_pointer_control", "allocator/kani/allocation_facade_support.rs::owned_page"]
