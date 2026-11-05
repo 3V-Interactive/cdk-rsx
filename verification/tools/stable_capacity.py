@@ -103,9 +103,6 @@ def run(suite, timeout):
     kani.require(staged.read_bytes() == original + tail, 'Production source staging changed')
     kani.require(staged_hashes == {p: kani.sha(Path(p)) for p in staged_hashes}, 'Staged input changed')
     qualified = suite in ('direct', 'direct-negative', 'adapter', 'adapter-negative')
-    if qualified:
-        kani.require('not enough arguments, inserting non-deterministic value'
-                     not in (output / 'run.log').read_text(), 'Unqualified backend argument warning')
     kani.require(result.is_file(), 'No report; inspect run.log')
     report = json.loads(result.read_text())
     key = 'stable-' + suite
@@ -119,9 +116,9 @@ def run(suite, timeout):
         check_bad_producer(failures)
         kani.NEGATIVE_CONTROLS[key] = BAD_PRODUCER_DESCRIPTION
     kani.kani_install.verify(tool_identity, kani.TEMP)
-    summary = kani.validate_report(report, key, proc.returncode)
+    summary = kani.validate_run(output, key, proc.returncode)
     print(json.dumps({'suite': key, 'qualified': qualified,
-                      'status': 'EXPECTED_COUNTEREXAMPLE' if key in kani.NEGATIVE_CONTROLS else 'PASS',
+                      'status': kani.result_status(key),
                       'summary': summary, 'output': str(output)}, indent=2))
     return summary
 
