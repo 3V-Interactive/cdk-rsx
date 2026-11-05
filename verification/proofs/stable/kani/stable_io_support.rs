@@ -3,6 +3,20 @@ use crate::stable_capacity::{CapacityError, StableCapacity};
 
 const PAGE: u64 = 65_536;
 const MAX_PAGES: u64 = u64::MAX / PAGE;
+// Explicit native-object scope: avoids the pinned backend's huge-object pointer
+// encoding limit. Logical stable locations and page counts stay full-width.
+const OBJECT_LIMIT: usize = u32::MAX as usize;
+
+fn input_object() -> &'static [u8] {
+    let bytes = kani::arbitrary::any_slice_ref_unbounded::<u8>();
+    kani::assume(bytes.len() <= OBJECT_LIMIT);
+    bytes
+}
+fn output_object() -> &'static mut [u8] {
+    let bytes = kani::arbitrary::any_slice_mut_unbounded::<u8>();
+    kani::assume(bytes.len() <= OBJECT_LIMIT);
+    bytes
+}
 
 #[derive(Clone, Copy)]
 struct Primitive {
