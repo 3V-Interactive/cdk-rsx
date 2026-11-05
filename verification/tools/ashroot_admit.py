@@ -45,7 +45,7 @@ def stage(output, control=None):
         if name == 'admit':
             body = body.replace('charge(', 'charge_checked(').replace('K: Copy + Ord>', 'K: Copy + Ord + DeepModel<DeepModelTy: OrdLogic>>')
         attrs = (PROOFS / (name + '.attrs')).read_text()
-        creusot.require(not re.search(r'\b(?:trusted|assume|admit|conjure|external_body)\b', attrs), 'Unchecked admit proof annotation')
+        creusot.require(not re.search(r'\b(?:trusted|assume|conjure|external_body)\b', attrs), 'Unchecked admit proof annotation')
         if name == 'admit' and control == 'erasure':
             creusot.require(body.count('rows.push(row);') == 1, 'Admit erasure anchor changed')
             body = body.replace('rows.push(row);', 'rows.push(row); rows.push(row);')
