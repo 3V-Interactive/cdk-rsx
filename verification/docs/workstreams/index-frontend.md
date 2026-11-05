@@ -67,7 +67,27 @@ calls. Their false preconditions establish no logical producer guarantee. The
 checks the `1`/`99` read difference, caught-panic counters for nested read/write/RMW,
 valid nested executions, and RHS-first trace `21` for both assignment forms.
 Its source is included in the runner's input inventory; native execution is a
-separate required owner check, not something the Creusot runner performs.
+required runner prerequisite before the Creusot cases. Native execution and
+logical/erasure qualification retain their separate scopes.
+
+The shared native helper resolves the existing production compiler through
+`production_compiler()`, including `EQUALITY_PRODUCTION_RUSTC`. It requires an
+already installed executable with the exact pinned production version, records
+its resolved path and content hash, and rechecks both version and bytes before
+and after compilation/execution and at subsequent proof consumption. It performs
+no installation or Cargo setup. Fresh staged sources, native executables and all
+compile/run output streams are hashed alongside the complete runner inputs and
+exact factory/SDK identities. Compilation and execution must exit zero; stdout
+must be exactly the authored sentinel plus one newline. Stderr is captured and
+retained: the indexing fixture deliberately emits diagnostics from caught panics.
+No old native receipt authorizes a new runner invocation.
+
+Eight synthetic compiler/executable tests exercise identity, source/staging,
+artifact and transcript drift, sentinel/process failures, symlink replacement
+and runner wiring. They execute no native compiler. Together with the existing
+Index, permission diagnostic and fixture-role tests, all 24 focused tests pass.
+Fresh Index and permission native/logical qualification of this automation is
+pending; the source identities in the qualified checkpoint below remain intact.
 
 At `9a1ce49d`, the whole-crate inventory correctly refused ten translation-only
 Index outputs outside `proof`: selecting a CLI pattern had not prevented those

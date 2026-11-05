@@ -65,7 +65,13 @@ classified as unproved exceptions to the whole-crate inventory.
 The [native callee control](../../proofs/toolchain/creusot/perm_callee_native.rs)
 checks once-only effects and callee-before-argument traces `12` versus `21`;
 its zero-sized argument models ordinary call evaluation, not Perm ownership.
-Native execution remains a separate owner check.
+The runner now compiles and executes this callee control and the earlier
+`perm_places_native.rs` pointer-capture control before its logical cases, using
+the shared [native admission gate](index-frontend.md#required-controls-and-scope).
+Both sources belong to the runner's input inventory. Exact stdout sentinels,
+successful exits and unchanged source/compiler/artifact hashes are mandatory;
+these native checks still establish call observations rather than Perm ownership.
+Fresh qualification of the automated path is pending.
 
 A further compiler control moves the checked index helper into an indexed
 assignment while the outer `Perm::as_mut` loan is still active. It must fail
