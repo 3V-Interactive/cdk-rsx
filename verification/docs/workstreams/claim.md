@@ -6,6 +6,13 @@ Factory starting point: `ae1719f7`; SDK starting point:
 The qualified source uses SDK `409a7176096c06c2dd9b7e491e8dc630951e83b4`,
 which also contains the separately repaired native retained-image alignment guard.
 
+The [initialization handoff](initialization-handoff.md) extends this checkpoint
+with exact zero-request history, a conditional just-returned Store initialization
+guarantee, conservative Runtime/handoff invalidation and a separately checked
+native zero wrapper. The original checkpoint below retains its qualification
+identity; its missing exported initialization contract is superseded by that
+extension, not silently inferred from its former call-site checks.
+
 ## Physical contract repair
 
 The former unsafe `Backing::grow_to` documentation allowed both successful
@@ -45,11 +52,11 @@ of that contract remains TCB.
 bound the requested payload range within physical pages and exclude the control
 page. Its postconditions preserve the control words, count and backing identity.
 The erased body and local precondition checks retain and bound the actual range
-expression. The exported `claim_proof` postcondition does not record that request
-or prove initialized Store bytes. A consumer cannot reuse the call site as an
-initialization theorem. Exporting an exact zero event or byte-cleanness predicate,
-including freshly grown pages, remains a separate proof obligation; the provider's
-actual memset and payload contents are also unproved.
+expression. At this original checkpoint the exported `claim_proof` postcondition
+did not record that request or prove initialized Store bytes; a consumer could
+not reuse the call site as an initialization theorem. The linked extension now
+exports that handoff, including fresh-growth cleanliness, while retaining the
+physical implementation and payload-resource binding as explicit dependencies.
 
 The native proof target is 64-bit, little-endian, with a live aligned pinned
 control page already in the provider's exposed prefix (`page_count >= 1`),

@@ -78,7 +78,7 @@ fn exact_run_candidates_unique(image: Snapshot<Seq<u64>>, owner: u64, candidate:
         ==> other.count == candidate.count);
 }
 
-impl<B: Backing> Pool<B> {
+impl<B: Backing + provider::ResourceBacking> Pool<B> {
     #[erasure(Pool::<B>::release)]
     #[requires(bound(*self, **words) && partition(control_words(**words)))]
     #[requires(committed_model(control_words(**words)) <= MAX_PAGES)]
@@ -89,6 +89,8 @@ impl<B: Backing> Pool<B> {
     #[ensures(bound(^self, ^*words) && partition(control_words(^*words)))]
     #[ensures((^self).config == (*self).config)]
     #[ensures(pool_key(^self) == pool_key(*self) && (^*words).ward() == (**words).ward())]
+    #[ensures(provider::backing_payload((^self).backing) == provider::backing_payload(self.backing))]
+    #[ensures(provider::backing_end((^self).backing) == provider::backing_end(self.backing))]
     #[ensures(free_consistent(control_words(**words)) ==> free_consistent(control_words(^*words)))]
     #[ensures(boundary_consistent(control_words(^*words), HEAD_OFFSET, HEAD_SUMMARY_OFFSET))]
     #[ensures(boundary_consistent(control_words(^*words), END_OFFSET, END_SUMMARY_OFFSET))]
@@ -112,7 +114,7 @@ impl<B: Backing> Pool<B> {
         _ => false,
     })]
     pub unsafe fn release_proof(&mut self, owner: Owner, run: Run,
-        mut words: Ghost<&mut Perm<*const [u64]>>) -> Result<(), PoolError> {
+        mut words: Ghost<&mut Perm<*const [u8]>>) -> Result<(), PoolError> {
         let before = snapshot!(control_words(**words));
         proof_assert!(owner as u64 != 0u64);
         ghost!(exact_run_candidates_unique(before, owner as u64, run));
@@ -158,7 +160,7 @@ impl<B: Backing> Pool<B> {
     && exact_run(control_words(**words), owner as u64, run))]
 #[ensures(match result { Ok(()) => true, _ => false })]
 #[ensures(partition(control_words(^*words)))]
-pub(super) unsafe fn release_exact_client<B: Backing>(pool: &mut Pool<B>, owner: Owner, run: Run,
-    mut words: Ghost<&mut Perm<*const [u64]>>) -> Result<(), PoolError> {
+pub(super) unsafe fn release_exact_client<B: Backing + provider::ResourceBacking>(pool: &mut Pool<B>, owner: Owner, run: Run,
+    mut words: Ghost<&mut Perm<*const [u8]>>) -> Result<(), PoolError> {
     unsafe { pool.release_proof(owner, run, ghost!(&mut **words)) }
 }

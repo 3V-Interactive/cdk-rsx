@@ -4,7 +4,7 @@ use super::partition::partition;
 use super::queries::committed_model;
 use super::updates::{boundary_consistent, table_bit};
 use super::validation_helpers::*;
-use super::provider::{PhysicalState, observed_pages, page_count, physical_bound, physical_words};
+use super::provider::{observed_pages, page_count, physical_bound, physical_words};
 
 #[logic(open(super))]
 pub(super) fn protected_model(config: Config) -> Run {
@@ -93,7 +93,7 @@ pub(super) fn saved_valid(words: Seq<u64>, config: Config, physical_pages: usize
 }
 
 
-impl<B: Backing> Pool<B> {
+impl<B: Backing + provider::ResourceBacking> Pool<B> {
     #[erasure(Pool::<B>::validate)]
     #[bitwise_proof]
     #[requires(config_well_formed(self.config))]

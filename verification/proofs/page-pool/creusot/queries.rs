@@ -12,7 +12,7 @@ pub(super) fn all_owned(words: Seq<u64>, start: usize, end: usize, owner: u64) -
     pearlite! { forall<q: usize> start <= q && q < end ==> owner_bits(words, q) == owner }
 }
 
-impl<B: Backing> Pool<B> {
+impl<B: Backing + provider::ResourceBacking> Pool<B> {
     #[erasure(Pool::<B>::contains)]
     #[bitwise_proof]
     #[requires(well_sized(control_words(**words)))]
@@ -20,7 +20,7 @@ impl<B: Backing> Pool<B> {
     #[requires(committed_model(control_words(**words)) <= MAX_PAGES)]
     #[ensures(result == (pages.start <= pages.end && pages.end <= committed_model(control_words(**words))
         && all_owned(control_words(**words), pages.start, pages.end, owner as u64)))]
-    pub fn contains_proof(&self, owner: Owner, pages: Range<usize>, words: Ghost<&Perm<*const [u64]>>) -> bool {
+    pub fn contains_proof(&self, owner: Owner, pages: Range<usize>, words: Ghost<&Perm<*const [u8]>>) -> bool {
         let image = snapshot!(control_words(**words));
         if pages.start > pages.end || pages.end > self.committed_pages_proof(words) {
             return false;
@@ -64,7 +64,7 @@ impl<B: Backing> Pool<B> {
             && owner_bits(control_words(**words), q) != 0u64
             && all_owned(control_words(**words), run.start, q, 0u64),
     })]
-    pub(super) fn first_occupied_proof(&self, run: Run, words: Ghost<&Perm<*const [u64]>>) -> Option<usize> {
+    pub(super) fn first_occupied_proof(&self, run: Run, words: Ghost<&Perm<*const [u8]>>) -> Option<usize> {
         let image = snapshot!(control_words(**words));
         let end = run.start + run.count;
         let mut p = run.start;
@@ -159,7 +159,7 @@ fn occupied_chunk_correspondence(image: Snapshot<Seq<u64>>, p: usize, slots: usi
 #[requires(pages.start <= pages.end && pages.end <= committed_model(control_words(**words)))]
 #[requires(all_owned(control_words(**words), pages.start, pages.end, owner as u64))]
 #[ensures(result)]
-pub(super) fn contains_client<B: Backing>(pool: &Pool<B>, owner: Owner, pages: Range<usize>, words: Ghost<&Perm<*const [u64]>>) -> bool {
+pub(super) fn contains_client<B: Backing + provider::ResourceBacking>(pool: &Pool<B>, owner: Owner, pages: Range<usize>, words: Ghost<&Perm<*const [u8]>>) -> bool {
     pool.contains_proof(owner, pages, words)
 }
 
