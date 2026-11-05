@@ -111,7 +111,7 @@ def stage(output, control=None):
         methods.append('    #[trusted]\n' + complete_item(source, '    unsafe fn ' + name + '('))
     fixture = fixture.replace('fn page_parts(', '#[trusted]\nfn page_parts(')
     main = output / 'src/lib.rs'
-    main.write_text(main.read_text() + '\n' + '\n'.join(constants) + '\n' + slab + '\n' + renamed
+    main.write_text(main.read_text() + '\nuse core::ptr;\n' + '\n'.join(constants) + '\n' + slab + '\n' + renamed
         + '\ntype Heap=AllocatorHeap<2,1>;\nimpl Heap {\n' + '\n'.join(methods) + '\n}\n' + fixture)
     acquire = output / 'src/acquire.rs'
     acquire.write_text(acquire.read_text() + '\n#[path="buddy_owner.rs"] mod owned;\n')
