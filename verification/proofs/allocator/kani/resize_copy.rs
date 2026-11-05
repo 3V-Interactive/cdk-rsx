@@ -1,4 +1,4 @@
-//! Independent tiny operation check of the explicit copy TCB, not a page theorem.
+// Independent tiny operation check of the explicit copy TCB, not a page theorem.
 #[cfg(not(copy_negative))]
 #[kani::proof]
 #[kani::unwind(16)]

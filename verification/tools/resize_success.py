@@ -39,7 +39,14 @@ def stage(output):
     (output/'src').mkdir();(output/'src/resize_success.rs').write_text(proof)
     page=next(line for line in source.splitlines() if line.startswith('pub const PAGE:'))
     root='#![allow(dead_code,unexpected_cfgs)]\n#![deny(creusot::contractless_external_function)]\nuse creusot_std::prelude::*;\nuse core::{alloc::Layout,ptr::{self,NonNull}};\n#[trusted]\n#[constant(eval)]\n'+page+'\n#[trusted]\n'+target+'\n'+trait+'\n'+staged_fixture
-    root+='\nstruct WritePriority(pub u8);\nstruct DirectPath;\nimpl DirectPath {\n'
+    constants=[]
+    for name in ('MIN_BLOCK','ORDERS','CLASSES','CELLS','TREE_BITS','TREE_WORDS','SLAB_RESERVED'):
+        matches=re.findall(r'(?m)^const '+name+r':[^;]+;',source)
+        creusot.require(len(matches)==1,'Heap constant changed: '+name)
+        constants.append('#[trusted]\n#[constant(eval)]\n'+matches[0])
+    types=[provider_resource.complete_item(source,signature) for signature in (
+        '#[repr(C)]\nstruct PageHeader', '#[repr(C, align(16))]\nstruct Slab', 'pub struct AllocatorHeap<')]
+    root+='\n'+'\n'.join(constants+types)+'\n#[repr(transparent)]\nstruct WritePriority(pub u8);\ntype DirectPath=AllocatorHeap<2,1>;\nimpl DirectPath {\n' 
     root+='#[trusted]\nunsafe fn allocate(&mut self, source: &mut ResizeSource, layout: Layout, priority: WritePriority) -> *mut u8 {\n'+direct_allocate+'}\n'
     root+='#[trusted]\nunsafe fn release(&mut self, source: &mut ResizeSource, pointer: *mut u8, layout: Layout) {\n'+direct_release+'}\n'
     root+='#[trusted]\nunsafe fn resize(&mut self, source: &mut ResizeSource, pointer: *mut u8, old: Layout, new: Layout, priority: WritePriority) -> *mut u8 {\n'+move+'}\n}\n'
