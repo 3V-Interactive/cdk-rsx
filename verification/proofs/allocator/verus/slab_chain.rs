@@ -225,6 +225,25 @@ pub proof fn reserved_stride_disjoint(g: Geometry, a: int, b: int, request: int)
     assert((b + 1) * g.stride == b * g.stride + g.stride) by (nonlinear_arith);
 }
 
+pub open spec fn trailing_padding(g: Geometry) -> int {
+    g.span - 32 - g.capacity * g.stride
+}
+pub proof fn reservation_and_padding(g: Geometry, id: int, request: int)
+    requires geometry(g), 0 <= id < g.capacity, 0 <= request <= g.stride,
+    ensures 0 <= trailing_padding(g) < g.stride,
+        g.span == 32 + g.capacity * g.stride + trailing_padding(g),
+        32 <= 32 + id * g.stride,
+        32 + id * g.stride + g.stride <= 32 + g.capacity * g.stride,
+        0 <= g.stride - request, 2 <= g.stride,
+{
+    assert(0 <= g.span - 32 - g.capacity * g.stride < g.stride
+        && 0 <= id * g.stride
+        && id * g.stride + g.stride <= g.capacity * g.stride) by (nonlinear_arith)
+        requires 0 <= id < g.capacity, g.stride >= 8,
+            32 + g.capacity * g.stride <= g.span,
+            g.span < 32 + (g.capacity + 1) * g.stride;
+}
+
 // This is a pre-dispatch theorem only. Actual release_span remains a separate
 // consumer of the owned span; no post-release memory/frame claim is made.
 pub proof fn final_release_dispatch(g: Geometry, s: State, index: int)

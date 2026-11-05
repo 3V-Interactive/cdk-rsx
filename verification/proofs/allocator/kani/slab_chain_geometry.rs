@@ -86,7 +86,7 @@ fn all_classes_reserve_complete_slots() {
     let class = kani::any::<u8>() as usize;
     kani::assume(class < 77);
     let (width, span, capacity) = CLASS_SPEC[class];
-    assert!(CLASSES == 77 && SLAB_HEADER == 32);
+    assert!(CLASSES == 77 && SLAB_HEADER == 32 && SLAB_RESERVED == 9 && core::mem::size_of::<usize>() == 8);
     assert!(stride(class) == width);
     assert!(span_bytes(class) == span);
     assert!(slots(class) == capacity);

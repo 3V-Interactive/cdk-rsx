@@ -120,11 +120,12 @@ fn release<const B: usize, const P: usize>() {
     kani::cover!(domain == if B == 3 { 2 } else { 0 }, "all-class release component reaches final policy band");
 }
 
-#[kani::proof] #[kani::unwind(4)]
+// Native64 Slab has nine reserved bytes: memcmp needs nine steps plus exit.
+#[kani::proof] #[kani::unwind(10)]
 fn heap_all_class_allocation() { allocation::<2, 1>(); }
-#[kani::proof] #[kani::unwind(4)]
+#[kani::proof] #[kani::unwind(10)]
 fn hinted_all_class_allocation() { allocation::<3, 2>(); }
-#[kani::proof] #[kani::unwind(4)]
+#[kani::proof] #[kani::unwind(10)]
 fn heap_all_class_release() { release::<2, 1>(); }
-#[kani::proof] #[kani::unwind(4)]
+#[kani::proof] #[kani::unwind(10)]
 fn hinted_all_class_release() { release::<3, 2>(); }

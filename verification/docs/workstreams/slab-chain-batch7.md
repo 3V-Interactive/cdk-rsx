@@ -23,7 +23,10 @@ reserved stride byte even when a user asks for one byte. That request reserves a
 eight-byte slot; release writes two bytes after consuming the user's loan. The
 model tracks a conservative initialized prefix bounded by the requested size,
 resets the guaranteed prefix to zero on allocation, and frames other live prefixes.
-Owning uninitialized padding does not make reading it valid.
+An explicit trailing-padding length is bounded below one stride; the 32-byte
+header, reserved slot strides, each user prefix, and trailing padding are distinct
+regions of the geometry. This is arithmetic separation, not a physical resource
+capability. Owning uninitialized padding does not make reading it valid.
 
 Actual source checks keep the unchanged SDK prefix and pin the complete partial
 allocation/nonfinal release bodies and guards. The executed components are smaller:
@@ -54,7 +57,9 @@ span and capacity, including maximum capacity 28 and the 18 one-slot classes.
 The logical witness reaches the maximum 28 identities, final bump, full→partial,
 nonmonotone `[7,0,27]` chain, a reused head, and class-76 final-release boundary.
 Five model controls mutate a cycle, live/free duplicate, lost tail, count or another
-live initialized prefix. Two actual-source controls reject preserving the old user word and keeping a
+live initialized prefix. The last mutation preserves the partition itself but
+violates the allocator step's frame relation, so it tests more than prefix bounds.
+Two actual-source controls reject preserving the old user word and keeping a
 previously full slab out of its partial list after release. Only each designated semantic assertion may fail.
 
 Reproduce from a clean frozen checkout with
@@ -62,3 +67,11 @@ Reproduce from a clean frozen checkout with
 cap is 90 seconds; larger caps are refused. Source-derived local inventories,
 source/tool/checkout/staged metadata receipts and exact diagnostics gate admission.
 Generated output remains ignored under `verification/tmp/`.
+
+The first component run at `fb1699c1470e572e612fbe981041ddc2e2fa2da1` was
+rejected because the four-step unwind bound did not close the nine-byte header
+memcmp. Its four harnesses completed in 35.689s with only that unwind failure;
+no positive source-step result was admitted. The reviewed bound is ten (nine
+bytes plus exit), and all unwind checks remain enabled. The complete 469-test
+Python suite passed on that clean source in 332.773s before this bound correction
+and the explicit padding/frame-control additions. Final qualification is below.
