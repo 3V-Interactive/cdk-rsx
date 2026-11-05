@@ -241,6 +241,8 @@ def validate_diagnostics(text):
                 message = json.loads(line)
             except (ValueError, TypeError):
                 continue
+            if isinstance(message, dict) and message.get('reason') == 'compiler-message':
+                message = message.get('message')
             require(not isinstance(message, dict) or message.get('level') not in ('error', 'fatal', 'ice'),
                     'Fatal JSON compiler diagnostic')
 
