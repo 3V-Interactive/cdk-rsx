@@ -712,11 +712,11 @@ pub(super) fn claim_without_growth<B: Backing + provider::ResourceBacking>(pool:
 #[ensures(page_count(^*state) == page_count(**state))]
 #[ensures(saved_valid(physical_words(^*state), pool.config, page_count(^*state)))]
 #[ensures(match result { Ok(run) => pool.config.reserved_pages <= run.start
-    && 0usize < run.count && exact_run(physical_words(^*state), Owner::Runtime as u64, run)
+    && 0usize < run.count && exact_run(physical_words(^*state), 1u64, run)
     && all_owned(physical_words(**state), run.start, run.start + run.count, 0u64), _ => false })]
 #[ensures(match result { Ok(run) => forall<q: usize> q < MAX_PAGES ==>
     owner_bits(physical_words(^*state), q) ==
-        if run.start <= q && q < run.start + count { Owner::Runtime as u64 }
+        if run.start <= q && q < run.start + count { 1u64 }
         else { owner_bits(physical_words(**state), q) }, _ => false })]
 #[ensures(match result { Ok(run) => forall<q: usize> q < MAX_PAGES ==>
     table_bit(physical_words(^*state), HEAD_OFFSET, q) ==

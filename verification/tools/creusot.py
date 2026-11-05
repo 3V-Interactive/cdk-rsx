@@ -86,7 +86,7 @@ MODEL_CONTROLS = {
         'provider/resource_admission/committed_claim_borrowed_image'),
     'claim-chain-free-model': ('resource_admission.rs',
         'proof_assert!(super::super::queries::all_owned(physical_words(*state), remaining, remaining + 1usize, 0u64));',
-        'proof_assert!(super::super::queries::all_owned(physical_words(*state), remaining, remaining + 1usize, Owner::Runtime as u64));',
+        'proof_assert!(super::super::queries::all_owned(physical_words(*state), remaining, remaining + 1usize, 1u64));',
         'provider/resource_admission/committed_claim_borrowed_image'),
     'claim-chain-success-model': ('resource_admission.rs',
         'Ok(run) => run.count == 1usize && run.start + run.count <= 3usize,',
