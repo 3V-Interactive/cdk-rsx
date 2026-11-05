@@ -93,7 +93,7 @@ pub(super) fn saved_valid(words: Seq<u64>, config: Config, physical_pages: usize
 }
 
 
-impl<B: Backing> Pool<B> {
+impl<B: Backing + provider::ResourceBacking> Pool<B> {
     #[erasure(Pool::<B>::validate)]
     #[bitwise_proof]
     #[requires(config_well_formed(self.config))]

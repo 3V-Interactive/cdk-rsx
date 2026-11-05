@@ -1,0 +1,168 @@
+//! Construct the metadata resource from an actual exclusive byte image.
+//! Byte permissions support production unaligned access; no typed-u64 cast occurs.
+use super::*;
+use super::super::super::borrowed_backing::BorrowedBacking;
+
+unsafe impl ResourceBacking for BorrowedBacking<'_> {
+    #[logic(open(self))]
+    fn resource_base(self) -> *mut u8 { self.base }
+    #[logic(open(self))]
+    fn resource_pages(self) -> usize { self.pages }
+    #[logic(open(self))]
+    fn resource_payload(self) -> Seq<u8> { pearlite! { self.payload@ } }
+    #[logic(prophetic, open(self))]
+    fn resource_end(self) -> Seq<u8> { pearlite! { (^self.payload)@ } }
+}
+
+impl BorrowedBacking<'_> {
+    #[erasure(<BorrowedBacking<'_> as Backing>::pages)]
+    #[check(terminates)]
+    #[ensures(result == self.pages && result == backing_pages(*self))]
+    pub(super) fn page_observation(&self) -> usize { self.pages }
+
+    #[erasure(<BorrowedBacking<'_> as Backing>::control_ptr)]
+    #[check(terminates)]
+    #[ensures(result == self.base && result == backing_key(*self))]
+    pub(super) fn base_observation(&self) -> *mut u8 { self.base }
+
+    #[erasure(<BorrowedBacking<'_> as Backing>::grow_to)]
+    #[check(terminates)]
+    #[ensures(self.base == (^self).base && self.pages == (^self).pages)]
+    #[ensures((^self).payload@ == self.payload@)]
+    #[ensures(^(^self).payload == ^self.payload)]
+    #[ensures(result == (pages <= self.pages))]
+    pub(super) fn fixed_growth(&mut self, pages: usize) -> bool { pages <= self.pages }
+}
+
+#[check(ghost)]
+#[requires(physical_bound(*backing, **state) && wrong_pages != backing.pages)]
+#[ensures(!(physical_key(**state) == backing_key(*backing)
+    && page_count(**state) == wrong_pages))]
+fn receiver_count_is_required(backing: &BorrowedBacking, state: Ghost<&PhysicalState>, wrong_pages: usize) {}
+
+
+#[logic(open)]
+fn image_admissible(image: Seq<u8>) -> bool {
+    pearlite! { PAGE_BYTES@ <= image.len() && image.len() % PAGE_BYTES@ == 0 }
+}
+
+#[requires(image_admissible(image@))]
+#[requires(image@.len() / PAGE_BYTES@ <= MAX_PAGES@)]
+#[ensures(result == Ok(()))]
+#[ensures((^image)@.len() == image@.len())]
+#[ensures((^image)@.subsequence(0, ROOT_BYTES@) == image@.subsequence(0, ROOT_BYTES@))]
+#[ensures((^image)@.subsequence(PAGE_BYTES@, image@.len()) == image@.subsequence(PAGE_BYTES@, image@.len()))]
+#[ensures(decode_word((^image)@, (HEADER_OFFSET + 16usize)@) == 1u64)]
+#[ensures(decode_word((^image)@, (HEADER_OFFSET + 24usize)@) == !1u64)]
+pub(super) fn initialize_and_install_borrowed_image(image: &mut [u8]) -> Result<(), PoolError> {
+    let original = snapshot!(image@);
+    let (result, final_metadata) = {
+        let pages = image.len() / PAGE_BYTES;
+    
+        let (base, mut whole) = Perm::from_mut(image);
+        ghost! {
+            let _live = whole.inner.live();
+            proof_assert!((base as *const u8).addr_logic()@ + original.len() <= usize::MAX@);
+        };
+        let image_live = ghost! { Perm::live_mut(&whole.inner) };
+        let payload_start = unsafe { (base as *mut u8).add_live(PAGE_BYTES, image_live) };
+        let root_cut = snapshot!(ROOT_BYTES@);
+        let metadata_cut = snapshot!((PAGE_BYTES - ROOT_BYTES)@);
+        let (root_permission, mut rest_permission) =
+            ghost! { whole.inner.split_at_mut(root_cut.into_ghost().into_inner()) }.split();
+        let (mut metadata_permission, mut payload_permission) = ghost! {
+            rest_permission.inner.split_at_mut(metadata_cut.into_ghost().into_inner())
+        }.split();
+        let payload_len = pages * PAGE_BYTES - PAGE_BYTES;
+        let payload_pointer = core::ptr::slice_from_raw_parts_mut(
+            payload_start, payload_len);
+        let payload = unsafe { Perm::as_mut(payload_pointer, ghost!(&mut *payload_permission.inner)) };
+        let backing = BorrowedBacking { base: base as *mut u8, pages, payload };
+        assert!(backing.page_observation() == pages);
+        assert!(backing.base_observation() == base as *mut u8);
+        let config = Config { reserved_pages: 1, max_pages: pages, alignment_origin: 0, protected: None };
+        let mut state = ghost! { PhysicalState {
+            control: &mut *metadata_permission.inner,
+            pages,
+        } };
+        let original_byte_key = snapshot!(physical_byte_key(*state));
+        let _ = snapshot!((base as *const u8).offset_logic_assoc(ROOT_BYTES@, -ROOT_BYTES@));
+        let _ = snapshot!((base as *const u8).offset_logic_zero());
+        proof_assert!(physical_bound(backing, *state));
+        ghost! { receiver_count_is_required(&backing, state.borrow(), pages + 1); };
+        proof_assert!(well_sized(physical_words(*state)));
+        proof_assert!(physical_ready(*state));
+        let root_pointer = core::ptr::slice_from_raw_parts(base as *const u8, ROOT_BYTES);
+        let root = unsafe { Perm::as_ref(root_pointer, ghost!(&*root_permission.inner)) };
+        let root_before = snapshot!(root@);
+        let mut pool = unsafe { Pool::initialize_proof(backing, config, state.borrow_mut())? };
+        let result = pool.install_store_proof(ghost! { state.control_mut() });
+        ghost! { metadata_word(state.control(), HEADER_OFFSET + 16); };
+        ghost! { metadata_word(state.control(), HEADER_OFFSET + 24); };
+        proof_assert!(decode_word(state.control.val_unsized()@, (HEADER_OFFSET + 16usize - ROOT_BYTES)@) == 1u64);
+        proof_assert!(decode_word(state.control.val_unsized()@, (HEADER_OFFSET + 24usize - ROOT_BYTES)@) == !1u64);
+        proof_assert!(physical_byte_key(*state) == *original_byte_key);
+        proof_assert!(root@ == *root_before);
+        proof_assert!(root@ == original.subsequence(0, ROOT_BYTES@));
+        let final_metadata = snapshot!(state.control.val_unsized()@);
+        drop(state);
+        proof_assert!(metadata_permission.inner.val_unsized()@ == *final_metadata);
+        drop(metadata_permission);
+        drop(payload_permission);
+        drop(root_permission);
+        drop(rest_permission);
+        drop(whole);
+        (result, final_metadata)
+    };
+    proof_assert!(image@.subsequence(ROOT_BYTES@, PAGE_BYTES@) == *final_metadata);
+    ghost! { decode_window(snapshot!(image@), ROOT_BYTES, PAGE_BYTES, HEADER_OFFSET + 16); };
+    ghost! { decode_window(snapshot!(image@), ROOT_BYTES, PAGE_BYTES, HEADER_OFFSET + 24); };
+    result
+}
+
+#[check(ghost)]
+#[requires(well_sized(control_words(*permission)))]
+#[requires(ROOT_BYTES <= offset && offset <= PAGE_BYTES - 8usize && offset@ % 8 == 0)]
+#[ensures(control_words(*permission)[offset@ / 8] ==
+    decode_word(permission.val_unsized()@, offset@ - ROOT_BYTES@))]
+fn metadata_word(permission: &Perm<*const [u8]>, offset: usize) {
+    proof_assert!(offset@ / 8 * 8 == offset@);
+}
+
+#[check(ghost)]
+#[requires(start <= offset && offset@ + 8 <= end@ && end@ <= bytes.len())]
+#[ensures(decode_word(bytes.subsequence(start@, end@), offset@ - start@) ==
+    decode_word(*bytes, offset@))]
+fn decode_window(bytes: Snapshot<Seq<u8>>, start: usize, end: usize, offset: usize) {
+    proof_assert!(bytes.subsequence(start@, end@)[offset@ - start@ + 0] == bytes[offset@ + 0]);
+    proof_assert!(bytes.subsequence(start@, end@)[offset@ - start@ + 1] == bytes[offset@ + 1]);
+    proof_assert!(bytes.subsequence(start@, end@)[offset@ - start@ + 2] == bytes[offset@ + 2]);
+    proof_assert!(bytes.subsequence(start@, end@)[offset@ - start@ + 3] == bytes[offset@ + 3]);
+    proof_assert!(bytes.subsequence(start@, end@)[offset@ - start@ + 4] == bytes[offset@ + 4]);
+    proof_assert!(bytes.subsequence(start@, end@)[offset@ - start@ + 5] == bytes[offset@ + 5]);
+    proof_assert!(bytes.subsequence(start@, end@)[offset@ - start@ + 6] == bytes[offset@ + 6]);
+    proof_assert!(bytes.subsequence(start@, end@)[offset@ - start@ + 7] == bytes[offset@ + 7]);
+}
+
+#[check(ghost)]
+#[bitwise_proof]
+#[ensures((!1u64) as u8 == 254u8)]
+fn complement_low_byte() {}
+
+#[check(ghost)]
+#[bitwise_proof]
+#[requires(0 <= start@ && start@ + 8 <= bytes.len())]
+#[ensures(decode_word(*bytes, start@) as u8 == bytes[start@])]
+fn decoded_low_byte(bytes: Snapshot<Seq<u8>>, start: usize) {}
+
+pub(super) fn actual_owner_witness() {
+    let mut image = creusot_std::vec![0xa5u8; PAGE_BYTES * 2];
+    assert!(initialize_and_install_borrowed_image(&mut image) == Ok(()));
+    assert!(image[0] == 0xa5u8);
+    assert!(image[PAGE_BYTES] == 0xa5u8);
+    ghost! { decoded_low_byte(snapshot!(image@), HEADER_OFFSET + 16); };
+    ghost! { decoded_low_byte(snapshot!(image@), HEADER_OFFSET + 24); };
+    assert!(image[HEADER_OFFSET + 16] == 1u8);
+    ghost! { complement_low_byte(); };
+    assert!(image[HEADER_OFFSET + 24] == 254u8);
+}

@@ -241,7 +241,7 @@ fn prefix_choice(image: Snapshot<Seq<u64>>, config: Config, owner: Owner,
         && cursor == config.reserved_pages && choice == Some(found) ==> found == cursor);
 }
 
-impl<B: Backing> Pool<B> {
+impl<B: Backing + provider::ResourceBacking> Pool<B> {
     #[erasure(Pool::<B>::claim)]
     #[bitwise_proof]
     #[requires(config_well_formed(self.config))]
@@ -249,7 +249,9 @@ impl<B: Backing> Pool<B> {
     #[requires(saved_valid(physical_words(**state), self.config, page_count(**state)))]
     #[ensures(self.config == (^self).config)]
     #[ensures(physical_bound((^self).backing, ^*state) && physical_ready(^*state))]
-    #[ensures(pool_key(^self) == pool_key(*self) && physical_key(^*state) == physical_key(**state))]
+    #[ensures(pool_key(^self).0 == pool_key(*self).0 && physical_key(^*state) == physical_key(**state))]
+    #[ensures(physical_byte_key(^*state) == physical_byte_key(**state))]
+    #[ensures(end_control(^*state) == end_control(**state))]
     #[ensures(saved_valid(physical_words(^*state), self.config, page_count(^*state)))]
     #[ensures(forall<i> 0 <= i && i < physical_words(**state).len()
         && !(HEADER_OFFSET@ / 8 <= i && i < HEADER_OFFSET@ / 8 + 2)
@@ -301,6 +303,7 @@ impl<B: Backing> Pool<B> {
         let final_state = snapshot!(*state);
         let final_self = snapshot!(self);
         #[invariant(^*state == ^*final_state)]
+        #[invariant(end_control(**state) == end_control(**final_state))]
         #[invariant(^self == ^*final_self)]
         #[invariant(self.config == *config)]
         #[invariant(physical_words(**state) == *original && page_count(**state) == *original_pages)]
@@ -392,7 +395,7 @@ impl<B: Backing> Pool<B> {
                 proof_assert!(header_frame(*original, physical_words(**state)));
             }
             proof_assert!(physical_bound(self.backing, **state) && physical_ready(**state));
-            proof_assert!(physical_key(**state) == *original_key && pool_key(*self) == *original_key);
+            proof_assert!(physical_key(**state) == *original_key && pool_key(*self).0 == *original_key);
             proof_assert!(page_count(**state) == if committed < end { end } else { committed });
             proof_assert!(committed_model(physical_words(**state)) == page_count(**state));
             proof_assert!(word_at(physical_words(**state), HEADER_OFFSET, 1usize)
@@ -432,7 +435,7 @@ impl<B: Backing> Pool<B> {
             ghost!(free_interval_frame(original, before_mark, run));
             self.mark_proof(owner, run, ghost!((*state).control_mut()));
             proof_assert!(physical_bound(self.backing, **state) && physical_ready(**state));
-            proof_assert!(physical_key(**state) == *original_key && pool_key(*self) == *original_key);
+            proof_assert!(physical_key(**state) == *original_key && pool_key(*self).0 == *original_key);
             proof_assert!(page_count(**state) == *resulting_pages);
             let marked = snapshot!(physical_words(**state));
             ghost!(claim_effects(original, before_mark, marked, run, owner as u64));
@@ -451,7 +454,7 @@ impl<B: Backing> Pool<B> {
 #[requires(saved_valid(physical_words(**state), pool.config, page_count(**state)))]
 #[requires(immediate(physical_words(**state), pool.config, Owner::Runtime, count, 1usize))]
 #[ensures(match result { Ok(run) => run.start == pool.config.reserved_pages && run.count == count, _ => false })]
-pub(super) fn claim_without_growth<B: Backing>(pool: &mut Pool<B>, count: usize,
+pub(super) fn claim_without_growth<B: Backing + provider::ResourceBacking>(pool: &mut Pool<B>, count: usize,
     state: Ghost<&mut PhysicalState>) -> Result<Run, PoolError> {
     pool.claim_proof(Owner::Runtime, count, 1, state)
 }
@@ -502,7 +505,7 @@ fn claim_positive_witness() {
 #[ensures(match result { Err(PoolError::Invalid) => true, _ => false })]
 #[ensures(physical_words(^*state) == physical_words(**state))]
 #[ensures(page_count(^*state) == page_count(**state))]
-fn claim_invalid_client<B: Backing>(pool: &mut Pool<B>, count: usize, alignment: usize,
+fn claim_invalid_client<B: Backing + provider::ResourceBacking>(pool: &mut Pool<B>, count: usize, alignment: usize,
     state: Ghost<&mut PhysicalState>) -> Result<Run, PoolError> {
     pool.claim_proof(Owner::Control, count, alignment, state)
 }
