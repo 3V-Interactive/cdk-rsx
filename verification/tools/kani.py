@@ -400,10 +400,10 @@ def run(suite, timeout):
                 'Production source changed during staging')
     identities = {'factory': git(ROOT, 'rev-parse', 'HEAD'),
                   'sdk': git(ROOT / 'cdk-rsx', 'rev-parse', 'HEAD'),
-                  'factoryStatus': git(ROOT, 'status', '--porcelain'),
                   'sdkStatus': git(ROOT / 'cdk-rsx', 'status', '--porcelain'),
                   'sources': before, 'toolIdentity': tool_identity}
-    require(not identities['factoryStatus'] and not identities['sdkStatus'], 'Factory and SDK must be clean')
+    require(not git(ROOT, 'status', '--porcelain') and not identities['sdkStatus'],
+            'Factory and SDK must be clean')
     staged_hashes = {}
     if suite != 'page-pool':
         staged_hashes = {path.name: sha(path) for path in (main, staged)}
