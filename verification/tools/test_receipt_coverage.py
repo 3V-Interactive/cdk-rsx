@@ -26,7 +26,8 @@ import stable_bytes
 import stable_capacity
 import verus
 from test_buddy_partition import report as partition_report
-from test_global_bins import NativeProducerProvenance, report as bins_report
+import test_global_bins as bins_fixtures
+from test_global_bins import report as bins_report
 from test_kani import report as native_report
 
 
@@ -43,7 +44,7 @@ class ReceiptCoverage(unittest.TestCase):
             stack.enter_context(patch.object(kani, 'TEMP', temporary))
             fixture = None
             if case == 'bins':
-                fixture = NativeProducerProvenance()
+                fixture = bins_fixtures.NativeProducerProvenance()
                 fixture.setUp()
                 stack.callback(fixture.doCleanups)
                 stack.enter_context(patch.object(kani, 'run',
@@ -122,7 +123,7 @@ class ReceiptCoverage(unittest.TestCase):
                                if '-' + key + '-' in output.name)
                     result.write_text(json.dumps(native_report(key)))
                     mutate(output)
-                    return SimpleNamespace(returncode=0)
+                    return SimpleNamespace(returncode=int(key in kani.NEGATIVE_CONTROLS))
                 if binary == 'verus':
                     staged = Path(argv[1])
                     output = staged.parent.parent
