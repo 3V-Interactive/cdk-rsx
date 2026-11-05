@@ -7,6 +7,8 @@
 [files]
 "allocator/kani/buddy_ceil64.rs" = "1de621baf55b99b8d097a9997f67d3704b2801d7516abb7ca374d7d32e56b68b"
 "allocator/kani/buddy_ceil64_negative.rs" = "29a003839012a53ddcda8bed49b6230977f5e4cc3ebf145b0704dba15d9b7c40"
+"platform/kani/target_width.rs" = "07b65ba480102525beb335aea9cf8f60c71c850133aee0d1abddff93a6132b20"
+"platform/kani/target_width_negative.rs" = "fcca508519b883cf82b1efb4de652ea5f255b07cfafc6fa2c9b4156ce03e354a"
 "allocator/kani/buddy.rs" = "918620765008990b0d01d7d3d1d92ce665ec5ce2a15b1dfa0993bf3cae621f25"
 "allocator/kani/buddy_bins.rs" = "74153f0d1a4876f08ecfb483c8ad65444f47b5c7760017c984d7e7878924dffb"
 "allocator/kani/buddy_bins_negative.rs" = "24e133267b2a16b9596f3eaf31d444a0aa5b39d8f2c38e7499cafe9672d635ad"
@@ -201,3 +203,10 @@
 
 [suites."buddy-ceil64-negative"]
 "transient::proofs::negative_ceil64_truncates_partial_word" = ["allocator/kani/buddy_ceil64_negative.rs::negative_ceil64_truncates_partial_word"]
+[suites."target-width"]
+"page_pool::proofs::actual_native_committed_word" = ["platform/kani/target_width.rs::actual_native_committed_word"]
+"page_pool::proofs::scalar_u64_width_projection" = ["platform/kani/target_width.rs::scalar_u64_width_projection"]
+"page_pool::proofs::actual_builtin_configs_admitted" = ["platform/kani/target_width.rs::actual_builtin_configs_admitted"]
+
+[suites."target-width-negative"]
+"page_pool::proofs::negative_header_width_always_lossless" = ["platform/kani/target_width_negative.rs::negative_header_width_always_lossless"]
