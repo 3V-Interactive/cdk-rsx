@@ -43,7 +43,7 @@ PROOF_SCOPES = {
     'handoff': ('claim/', 'provider/'),
     'claim': ('claim/impl_Pool_B/claim_proof/',),
     'claim-completeness': ('claim/',),
-    'claim-search-lemmas': tuple('claim/' + name + '/' for name in (
+    'claim-search-lemmas': tuple('claim/search/' + name + '/' for name in (
         'committed_request', 'committed_free_choice', 'aligned_ceiling_bound',
         'committed_rounding_safe', 'committed_rounding_keeps_candidate',
         'committed_cursor_bound', 'committed_skip_occupied')),
