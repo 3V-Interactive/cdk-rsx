@@ -19,7 +19,7 @@ EXTRA = {
     'root': ('negative_root_frame', '''
 pub(super) fn negative_root_frame() {
     let mut image = creusot_std::vec![0xa5u8; PAGE_BYTES * 2];
-    assert!(initialize_and_install_borrowed_image(&mut image, false) == Ok(()));
+    assert!(match initialize_and_install_borrowed_image(&mut image, false) { Ok(()) => true, Err(_) => false });
     assert!(image[0] == 0x5au8);
 }
 '''),
@@ -49,6 +49,34 @@ fn negative_duplicate_loan(image: &mut [u8]) {
 }
 '''),
 }
+
+
+ADMISSION_CONTROLS = {
+    'cloned': ('cloned_Option_ref_Run', '''
+    let admission_run = Run { start: 1, count: 1 };
+    let admission_cloned = Some(&admission_run).cloned();
+    assert!(admission_cloned.is_some());
+'''),
+    'from-elem': ('from_elem_Run', '''
+    let admission_repeated = creusot_std::vec![Run { start: 1, count: 1 }; 2];
+    proof_assert!(admission_repeated@.len() == 2);
+'''),
+}
+CONTROLS = ('root', 'count', 'erasure', 'overlap', 'duplicate', *ADMISSION_CONTROLS)
+
+
+def mutate_admission_control(source, mode):
+    anchor = 'pub(super) fn actual_owner_witness() {'
+    creusot.require(source.count(anchor) == 1, 'Resource helper-control witness anchor changed')
+    return source.replace(anchor, anchor + ADMISSION_CONTROLS[mode][1])
+
+
+def admission_rejection(mode, error, proof_root):
+    witness = proof_root / PREFIX / 'actual_owner_witness.coma'
+    expected = ('Unchecked original-derived helper in checked Coma at ' + str(witness)
+                + ': ' + str([ADMISSION_CONTROLS[mode][0]]))
+    creusot.require(str(error) == expected,
+                    'Resource helper control failed outside its designated witness/helper: ' + str(error))
 
 
 def compilation_rejection(mode, log, code, source):
@@ -99,6 +127,8 @@ def run_negative(mode):
         old = 'pub(super) fn base_observation(&self) -> *mut u8 { self.base }'
         creusot.require(source.read_text().count(old) == 1, 'Receiver-body control anchor changed')
         source.write_text(source.read_text().replace(old, old.replace('self.base', 'core::ptr::null_mut()')))
+    elif mode in ADMISSION_CONTROLS:
+        source.write_text(mutate_admission_control(source.read_text(), mode))
     else:
         source.write_text(source.read_text() + EXTRA[mode][1])
     staged = {str(p.relative_to(out)): creusot.sha(p) for p in out.rglob('*')
@@ -127,6 +157,20 @@ def run_negative(mode):
     with (out / 'run.log').open('w') as log:
         translated = subprocess.run([str(x) for x in cmd], cwd=out, env=env, stdout=log, stderr=subprocess.STDOUT)
     unchanged()
+    if mode in ADMISSION_CONTROLS:
+        creusot.require(translated.returncode == 0, 'Resource helper control did not translate successfully')
+        proof_root = out / 'verif/page_pool_creusot_rlib/page_pool/proof'
+        try:
+            creusot_report.goal_inventory(proof_root, creusot_report.EXPECTED, creusot.TOOL / 'bin/why3',
+                translation_root=out / 'verif/page_pool_creusot_rlib', original_source_goals=creusot.ORIGINAL_SOURCE_GOALS,
+                load_paths=[creusot.TOOL / 'share/why3find/packages/creusot'],
+                config=creusot.TOOL / 'creusot_why3.conf', cwd=out, env=env, output_dir=out / 'goal-inventory')
+        except RuntimeError as error:
+            admission_rejection(mode, error, proof_root)
+            unchanged()
+            print('EXPECTED_' + mode.upper().replace('-', '_') + '_ADMISSION_REJECTION (not a proof)', flush=True)
+            return out
+        raise RuntimeError('Unchecked helper admitted by whole-crate inventory: ' + mode)
     if not logical:
         compilation_rejection(mode, (out / 'run.log').read_text(), translated.returncode, source)
         print('EXPECTED_' + mode.upper() + '_REJECTION', flush=True)
@@ -155,15 +199,15 @@ def run_negative(mode):
     return out
 
 
-def main():
+def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('mode', choices=('all', 'positive', 'root', 'count', 'erasure', 'overlap', 'duplicate'), nargs='?', default='all')
-    mode = parser.parse_args().mode
+    parser.add_argument('mode', choices=('all', 'positive', *CONTROLS), nargs='?', default='all')
+    mode = parser.parse_args(argv).mode
     with (creusot.TEMP / '.creusot-runner.lock').open('w') as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         if mode in ('all', 'positive'):
             creusot.run(False, extra_inputs=(Path(__file__),))
-        for control in ('root', 'count', 'erasure', 'overlap', 'duplicate') if mode == 'all' else (() if mode == 'positive' else (mode,)):
+        for control in CONTROLS if mode == 'all' else (() if mode == 'positive' else (mode,)):
             run_negative(control)
 
 
