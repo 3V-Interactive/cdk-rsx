@@ -337,10 +337,7 @@ impl<B: Backing + provider::ResourceBacking> Pool<B> {
             && all_owned(physical_words(**state), run.start, run.start + count, 0u64)
             && (run.start@ + self.config.alignment_origin@ <= usize::MAX@)
             && ((run.start + self.config.alignment_origin) & (alignment - 1usize) == 0usize)
-            && page_count(^*state) == if page_count(**state) < run.start + count { run.start + count } else { page_count(**state) }
-            && (forall<q: usize> q < MAX_PAGES ==> owner_bits(physical_words(^*state), q) ==
-                if run.start <= q && q < run.start + count { owner as u64 }
-                else { owner_bits(physical_words(**state), q) }),
+            && page_count(^*state) == if page_count(**state) < run.start + count { run.start + count } else { page_count(**state) },
         Err(PoolError::Invalid) => physical_words(^*state) == physical_words(**state)
             && page_count(^*state) == page_count(**state)
             && (equality::same_variant(owner, Owner::Control) || count == 0usize
@@ -350,6 +347,13 @@ impl<B: Backing + provider::ResourceBacking> Pool<B> {
             && !equality::same_variant(owner, Owner::Control) && count != 0usize
             && alignment != 0usize && alignment & (alignment - 1usize) == 0usize,
         _ => false,
+    })]
+    #[ensures(match result {
+        Ok(run) => forall<q: usize> q < MAX_PAGES ==>
+            owner_bits(physical_words(^*state), q) ==
+                if run.start <= q && q < run.start + count { owner as u64 }
+                else { owner_bits(physical_words(**state), q) },
+        _ => true,
     })]
     #[ensures(match result {
         Ok(run) => forall<q: usize> q < MAX_PAGES ==>
