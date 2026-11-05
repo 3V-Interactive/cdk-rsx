@@ -68,6 +68,8 @@ def audit(query):
 
 def stage(output, control=None):
     creusot.stage(output)
+    crate = output / 'src/lib.rs'
+    crate.write_text(crate.read_text() + '\n#[cfg(not(all(target_pointer_width="64", target_endian="little")))]\ncompile_error!("VecBounds proof requires native64 little endian");\n')
     memory = MEMORY.read_text()
     pieces = [
         '#[derive(Clone, Copy)]\n' + provider_resource.complete_item(memory, 'struct VecBounds'),
@@ -146,7 +148,7 @@ def run(control=None, translate=False, frontend=False):
     all_expected = {**creusot_report.EXPECTED, **NEW}
     inventory = creusot_report.goal_inventory(root, all_expected, creusot.TOOL / 'bin/why3',
         load_paths=[creusot.TOOL / 'share/why3find/packages/creusot'], config=creusot.TOOL / 'creusot_why3.conf',
-        cwd=output, env=env, output_dir=output / 'goal-inventory', translation_root=root.parent,
+        cwd=output, env=env, output_dir=output / 'goal-inventory', translation_root=root.parent.parent,
         original_source_goals=ORIGINAL)
     verify()
     if translate:
