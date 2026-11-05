@@ -56,7 +56,33 @@
              // Reborrows
              Borrow { arg, .. } if let Deref { arg } = self.unscope(*arg) => {
                  let arg_ty = &self.thir[*arg].ty;
-@@ -1253,6 +1263,12 @@
+@@ -1156,8 +1166,11 @@
+                 let l = &self.thir[lhs];
+                 let lspan = l.span;
+                 let is_ghost = is_ghost_or_snap(self.tcx, l.ty);
++                // Primitive assignment evaluates RHS before the destination place,
++                // including any effectful builtin index. Overloaded assignment
++                // operators are ordinary Calls and keep their call evaluation.
++                let rhs = self.a_normal_form_expr(rhs, stmts)?;
+                 let lhs = self.a_normal_form_place(lhs, stmts)?;
+-                let rhs = self.a_normal_form_expr(rhs, stmts)?;
+                 if !is_ghost {
+                     stmts.push(AnfStmt {
+                         pattern: AnfPattern::Wild,
+@@ -1169,8 +1182,11 @@
+             }
+             &AssignOp { op, lhs, rhs } => {
+                 let lspan = self.thir[lhs].span;
++                // Primitive assignment evaluates RHS before the destination place,
++                // including any effectful builtin index. Overloaded assignment
++                // operators are ordinary Calls and keep their call evaluation.
++                let rhs = self.a_normal_form_expr(rhs, stmts)?;
+                 let lhs = self.a_normal_form_place(lhs, stmts)?;
+-                let rhs = self.a_normal_form_expr(rhs, stmts)?;
+                 stmts.push(AnfStmt {
+                     pattern: AnfPattern::Wild,
+                     rhs: AnfOp::assign(op.into(), (lhs, lspan), rhs),
+@@ -1253,6 +1269,12 @@
              Field { lhs, variant_index, name } => {
                  let place = self.a_normal_form_place(*lhs, stmts)?;
                  Ok(place.field(*variant_index, *name))
@@ -69,7 +95,7 @@
              }
              _ => {
                  let v = self.a_normal_form_expr(expr_id, stmts)?;
-@@ -1668,7 +1684,14 @@
+@@ -1668,7 +1690,14 @@
              (AnfPlaceBase::ImmutVar(v1), AnfPlaceBase::ImmutVar(v2)) => self.equate_value(v1, v2),
              _ => false,
          };
@@ -85,7 +111,7 @@
      }
  
      fn equate_pat(&mut self, pat1: &AnfPattern, pat2: &AnfPattern) -> Result<(), ()> {
-@@ -2047,6 +2070,7 @@
+@@ -2047,6 +2076,7 @@
              Guard => write!(f, "guard"),
              Break => write!(f, "break"),
              Continue => write!(f, "continue"),
@@ -93,7 +119,7 @@
              Loop => write!(f, "loop"),
          }
      }
-@@ -2064,6 +2088,11 @@
+@@ -2064,6 +2094,11 @@
                  }
                  Field { variant: _, field } => {
                      write!(f, ".{field:?}")?;
