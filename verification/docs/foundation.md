@@ -22,6 +22,11 @@ and [configuration/target checks](workstreams/targets-config.md). The high-word
 native/wasm32 acceptance difference has an actual PocketIC witness; general
 Wasm saved-format refinement remains open.
 
+The repaired-tool [component replay](workstreams/component-replay-batch5.md)
+passes all 24 scoped phases and the separate native zero-body suite at
+`6020b7b6`. Its complete core attempt still refuses one open initializer leaf;
+successful component results do not qualify that failed union.
+
 The [report inventory gate](report-inventory.md), [Kani authentication](workstreams/kani-provenance.md)
 and [diagnostic repairs](workstreams/gate-hygiene.md) bind complete reports to
 source and tools. Final source reviews exposed and repaired indexed-read,
