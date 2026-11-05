@@ -703,6 +703,12 @@ pub(super) fn claim_without_growth<B: Backing + provider::ResourceBacking>(pool:
 #[requires(committed_fit(physical_words(**state), pool.config, count, alignment, page_count(**state)))]
 #[ensures(match result { Ok(run) => run.count == count, _ => false })]
 #[ensures(match result { Ok(run) => run.start@ + run.count@ <= page_count(**state)@, _ => false })]
+#[ensures(pool.config == (^pool).config)]
+#[ensures(physical_bound((^pool).backing, ^*state) && physical_ready(^*state))]
+#[ensures(pool_key(^pool).0 == pool_key(*pool).0 && physical_key(^*state) == physical_key(**state))]
+#[ensures(physical_byte_key(^*state) == physical_byte_key(**state))]
+#[ensures(end_control(^*state) == end_control(**state))]
+#[ensures(backing_end((^pool).backing) == backing_end(pool.backing))]
 #[ensures(page_count(^*state) == page_count(**state))]
 pub(super) fn claim_committed_without_growth<B: Backing + provider::ResourceBacking>(
     pool: &mut Pool<B>, count: usize, alignment: usize,

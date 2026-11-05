@@ -79,6 +79,10 @@ impl<B: Backing + provider::ResourceBacking> Pool<B> {
     #[requires(saved_valid(physical_words(**state), self.config, page_count(**state)))]
     #[requires(!equality::same_variant(owner, Owner::Control))]
     #[requires(committed_fit(physical_words(**state), self.config, count, alignment, page_count(**state)))]
+    #[ensures(pool_key(^self).0 == pool_key(*self).0 && physical_key(^*state) == physical_key(**state))]
+    #[ensures(physical_byte_key(^*state) == physical_byte_key(**state))]
+    #[ensures(end_control(^*state) == end_control(**state))]
+    #[ensures(backing_end((^self).backing) == backing_end(self.backing))]
     #[ensures(self.config == (^self).config)]
     #[ensures(physical_bound((^self).backing, ^*state) && physical_ready(^*state))]
     #[ensures(match result { Ok(run) => run.count == count
