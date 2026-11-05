@@ -22,18 +22,21 @@ SUITES = {
         'adapter::proofs::negative_write_changes_excluded_neighbor'}),
     'bounds-negative': ('stable_io_negative.rs', {
         'adapter::proofs::negative_capacity_endpoint_accepts_nonempty_write'}),
-    'reader-research': ('stable_io.rs', {'adapter::proofs::actual_read_symbolic_length'}),
+    'reader': ('stable_io.rs', {'adapter::proofs::actual_read_symbolic_length'}),
+    'read-frame-negative': ('stable_io_negative.rs', {
+        'adapter::proofs::negative_read_changes_excluded_output_tail'}),
     'roundtrip-research': ('stable_io.rs', {'adapter::proofs::actual_symbolic_write_then_read'}),
     'copy-research': ('stable_io.rs', {'adapter::proofs::symbolic_native_copy_qualification'}),
 }
-CORE = ('writer', 'rejected', 'frame-negative', 'bounds-negative')
+CORE = ('writer', 'reader', 'rejected', 'frame-negative', 'read-frame-negative', 'bounds-negative')
 ROLES = {'writer': 'stable_io_writer', 'rejected': 'stable_io_reject',
          'frame-negative': None, 'bounds-negative': 'stable_io_reject',
-         'reader-research': 'stable_io_reader', 'roundtrip-research': 'stable_io_roundtrip',
+         'reader': 'stable_io_reader', 'read-frame-negative': None, 'roundtrip-research': 'stable_io_roundtrip',
          'copy-research': 'stable_io_copy'}
 NEGATIVES = {
     'frame-negative': 'NEGATIVE_CONTROL_SYMBOLIC_IO_NEIGHBOR_CHANGED',
     'bounds-negative': 'NEGATIVE_CONTROL_SYMBOLIC_IO_ENDPOINT_ACCEPTED',
+    'read-frame-negative': 'NEGATIVE_CONTROL_SYMBOLIC_IO_READ_TAIL_CHANGED',
 }
 
 
@@ -95,8 +98,8 @@ def run(suite, timeout):
     staged = stage(output, suite)
     (output / 'inputs.json').write_text(json.dumps({
         'factory': factory, 'sdk': sdk, 'sources': before, 'staged': staged, 'toolIdentity': identity,
-        'rustflags': rustflags(suite), 'objectLimitBytes': 2**32 - 1, 'researchReadLimitBytes': 255,
-        'scope': 'native64; authenticated Kani symbolic-length native u8 slices bounded to u32::MAX bytes per object; read/roundtrip research copy count bounded to255;  '
+        'rustflags': rustflags(suite), 'objectLimitBytes': 2**32 - 1, 'readerLimitBytes': 255,
+        'scope': 'native64; authenticated Kani symbolic-length native u8 slices bounded to u32::MAX bytes per object; reader/roundtrip-research copy count bounded to255; '
                  'arbitrary selected-byte effects for the same real disjoint native copy execution; '
                  'exact actual checked/acquire/Memory implementation under explicit scalar/copy System API models; '
                  'allocation success and Kani native memory semantics remain premises; '

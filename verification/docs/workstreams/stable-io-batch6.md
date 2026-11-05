@@ -4,7 +4,7 @@ Starting factory `ee1a0883eb9a471da6a64cd913e7da20d3a3c270`, SDK
 `409a7176096c06c2dd9b7e491e8dc630951e83b4`. The SDK is unchanged. This extends
 the [finite stable-byte checkpoint](stable-bytes.md) beyond its sixteen-byte
 image and eight-byte copy population. This note distinguishes the admitted
-writer/rejection fragment from separately selected reader research.
+writer/reader/rejection fragments from separately selected composition research.
 
 ## Actual implementation and owned objects
 
@@ -40,6 +40,7 @@ scalar domains; native object and copy bounds remain explicit.
 | Suite | Actual behavior checked |
 | --- | --- |
 | `writer` | Every copied byte and excluded byte of the owned model window; input preservation; exact pointer/offset/size operands, one write import and unchanged capacity. Copy count can range through the 4-GiB-minus-one object bound. |
+| `reader` | Every admitted copied/output-tail byte and stable-source frame over large native objects, with read request count explicitly bounded to **255 bytes**. Exact operands, one import and capacity preservation. |
 | `writer`, empty client | Exactly one empty read and write at the window endpoint, with unchanged objects; includes zero capacity and all-empty slices. |
 | `rejected` | Actual checked read/write return the precise Bounds/Overflow alternative with no import and unchanged selected bytes in both real objects. |
 
@@ -55,21 +56,22 @@ complete native-copy primitive model. This is a direct no-call proof, without
 experimental function-contract stubbing. Compile-selected roles and their exact
 harness populations are checked by the runner and regression tests.
 
-Both required controls run by default. The frame control performs a real
+All three required controls run by default. The frame control performs a real
 sixteen-byte write, checks its first/last copied bytes, then falsely claims an
 excluded neighbor changed. The bounds control calls the actual wrapper with a
 nonempty symbolic slice at physical capacity, then falsely claims success.
-Each must retain its named reachable witness and fail only its one designated
+A separate reader control performs a seventeen-byte read, checks its copied
+endpoints and falsely claims its excluded output-tail byte changed. Each
+control must retain its named reachable witness and fail only its one designated
 assertion; unrelated import/compiler/safety failures cannot qualify it.
 
 ## Separately selected research
 
-`reader-research`, `roundtrip-research` and `copy-research` are outside default
-admission. They use the same symbolic objects but bound read/roundtrip/copy
+`roundtrip-research` and `copy-research` are outside default admission. They use the same symbolic objects but bound read/roundtrip/copy
 requests to **255 bytes**. Their output is explicitly
 `EXPERIMENTAL_UNQUALIFIED`; a successful optional probe is not silently counted
-as an admitted writer theorem or an arbitrary-length I/O result. Reader and
-roundtrip proofs need their own complete fresh qualification and controls.
+as an admitted writer theorem or an arbitrary-length I/O result. Roundtrip/copy research is not automatically promoted by admitted reader and
+writer checks.
 
 An initial standalone unrestricted generator/copy experiment closed, but had no
 registered obligation inventory and remained unqualified. The complete
@@ -81,7 +83,10 @@ The `57b89dc1` 4-GiB-minus-one attempt closed actual write/frame and empty-endpo
 checks. Read, roundtrip, rejection and standalone-copy cases each hit the same
 90-second cap; the whole suite was again refused. A selected one-MiB copy probe
 also hit its 30-second research cap. An explicitly unqualified selected
-255-byte read probe then closed in 2.974 seconds. These results motivate the
+255-byte read probe then closed in 2.974 seconds. A fully registered isolated
+reader-research replay at `6c22c202` also closed in 2.963 seconds, while remaining
+explicitly unqualified. Its useful tractable scope is now selected as a separate
+reader suite with its own required read-frame control. These results motivate the
 separate scopes rather than a larger solver budget. Failed attempts never
 qualify the admitted subset by subtraction; the subset needs its own frozen
 run with exact inventories and required controls.
@@ -112,6 +117,13 @@ python3 verification/tools/stable_io.py
 python3 -m unittest discover -s verification/tools -p test_stable_io.py
 ```
 
-The frozen writer/rejection/control qualification is pending. All source/models
+A frozen intermediate qualification at factory
+`6c22c202ff9f202c61a9bff2466ccec70301dfc2` passes both writer harnesses/five
+covers (6.364 seconds), the rejected-I/O harness/two covers (1.145 seconds), and
+both then-required frame/bounds controls (1.215/0.694 seconds). All 54 shared and
+focused admission tests pass. This checkpoint is retained separately from the
+new combined qualification that adds the reader and its dedicated control.
+
+Final combined qualification is pending. All source/models
 stay outside SDK builds: no runtime state, branch, instruction or Wasm-size
 cost is added. Generated reports and diagnostics remain ignored.
