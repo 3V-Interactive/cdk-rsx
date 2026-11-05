@@ -101,16 +101,11 @@ def stage(output, control):
 
 
 def validate_diagnostics(log, exit_code, goal):
-    plain = creusot.diagnostic_text(log)
-    errors = re.findall(r'^[ \t]*(?:Error:|error:|error\[[^]]+\]:).*$', plain, re.M)
-    errors = [line.strip() for line in errors]
-    expected = ['Error: 1 unproved file', "Error: 'why3find prove' failed"] if goal else []
-    creusot.require(type(exit_code) is int and exit_code == (1 if goal else 0)
-                    and errors == expected, 'Unexpected native proof exit/root diagnostics')
     if goal:
-        creusot.require(re.findall(r'^Goal Coma\.([^:\s]+):', plain, re.M) == [goal],
-                        'Native semantic control failed outside its exact main goal')
-    creusot.require_no_fatal_diagnostics(plain, expected)
+        creusot.require_logical_rejection(log, exit_code, goal)
+    else:
+        creusot.require(type(exit_code) is int and exit_code == 0, 'Unexpected native proof exit')
+        creusot.require_no_fatal_diagnostics(log, [])
 
 
 def validate_reports(proof_root, inventory, control, exit_code, log):

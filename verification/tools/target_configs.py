@@ -169,10 +169,16 @@ def compile_command(args, log, env, cwd):
 
 
 def validate_config_rejection(log, returncode):
-    primary = re.findall(r'^error(?:\[[^\]]+\])?: (.+)$', log, re.M)
-    substantive = [line for line in primary if not line.startswith('aborting due to ')]
-    kani.require(returncode == 1 and substantive == ['evaluation panicked: NEGATIVE_CONFIG_ADMISSION'],
-                 'Malformed config failed for an unrelated reason: ' + repr(primary))
+    log = re.sub(r'\x1b\[[0-?]*[ -/]*[@-~]', '', log)
+    headers = re.findall(r'^error(?:\[[^\]]+\])?: .+$', log, re.M)
+    primary = [line for line in headers if not re.fullmatch(
+        r'error: aborting due to 1 previous error(?:; [1-9][0-9]* warnings? emitted)?', line)]
+    substantive = [re.sub(r'^error(?:\[[^\]]+\])?: ', '', line) for line in primary]
+    kani.require(type(returncode) is int and returncode == 1
+                 and substantive == ['evaluation panicked: NEGATIVE_CONFIG_ADMISSION'],
+                 'Malformed config failed for an unrelated reason: ' + repr(headers))
+    # Only the exact admitted primary/summary population may bypass the generic screen.
+    kani.validate_diagnostics('\n'.join(line for line in log.splitlines() if line not in headers))
 
 
 def standard_library_hash(root):

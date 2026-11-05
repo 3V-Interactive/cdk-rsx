@@ -154,6 +154,18 @@ def require_no_fatal_diagnostics(log, allowed_errors):
                     'Fatal JSON compiler diagnostic')
 
 
+def require_logical_rejection(log, exit_code, main_goal):
+    log = diagnostic_text(log)
+    errors = re.findall(r'^[ \t]*(?:Error:|error:|error\[[^]]+\]:).*$', log, re.MULTILINE)
+    errors = [line.strip() for line in errors]
+    require(type(exit_code) is int and exit_code == 1,
+            'Logical control requires exit code 1')
+    require(re.findall(r'^Goal Coma\.([^:\s]+):', log, re.MULTILINE) == [main_goal]
+            and errors == ['Error: 1 unproved file', "Error: 'why3find prove' failed"],
+            'Unexpected logical control diagnostics')
+    require_no_fatal_diagnostics(log, errors)
+
+
 def require_erasure_rejection(log, exit_code, target):
     log = diagnostic_text(log)
     designated = 'error: failed #[erasure] check for ' + target
@@ -415,14 +427,7 @@ def validate_model_control(output, control, inventory, exit_code):
         report = creusot_report.parse_report(report_path.read_text())
         result = creusot_report.validate_expected_rejection(report, goal, inventory.goals[relative])
     log = (output / 'run.log').read_text()
-    if control in MODEL_CONTROL_SUPPORT:
-        errors = re.findall(r'^(?:Error:|error:|error\[[^]]+\]:).*$', log, re.M)
-        require(re.findall(r'^Goal Coma\.([^:\s]+):', log, re.M) == [goal]
-                and errors == ['Error: 1 unproved file', "Error: 'why3find prove' failed"],
-                'Unexpected paired-model control diagnostics')
-    else:
-        require('Goal Coma.' + goal + ':' in log and 'Error: 1 unproved file' in log,
-                'Unexpected equality-model control failure')
+    require_logical_rejection(log, exit_code, goal)
     return result
 
 
@@ -528,8 +533,7 @@ def run(translate_only, control=None, *, extra_inputs=(), scope='all'):
         creusot_report.validate_expected_rejection(report, 'vc_owner_chunk',
                                                  inventory.goals['owner_chunk/proof.json'])
         log = (output / 'run.log').read_text()
-        require('Goal Coma.vc_owner_chunk:' in log and 'Error: 1 unproved file' in log,
-                'Unexpected semantic-control failure')
+        require_logical_rejection(log, result.returncode, 'vc_owner_chunk')
         print('EXPECTED_SEMANTIC_REJECTION: ' + str(output))
         return
     if control in MODEL_CONTROLS:

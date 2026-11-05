@@ -12,6 +12,8 @@ import creusot
 import creusot_frontend as frontend
 import provider_resource as provider
 import resource_admission as resource
+import target_configs
+import test_creusot_model_control as model_fixtures
 
 
 SUMMARY = 'error: could not compile `page-pool-creusot` due to 1 previous error\n'
@@ -77,15 +79,15 @@ class CompileDiagnostics(unittest.TestCase):
 
     def test_frontend_wrong_tag_exact_diagnostics_and_exit(self):
         log = "Goal Coma.vc_checked_byte: failed\nError: 1 unproved file\nError: 'why3find prove' failed\n"
-        self.check_faults(log, lambda text: frontend.require_wrong_tag_rejection(text, 1))
+        self.check_faults(log, lambda text: creusot.require_logical_rejection(text, 1, 'vc_checked_byte'))
         for code in (0, 2, -11, True):
             with self.assertRaises(RuntimeError):
-                frontend.require_wrong_tag_rejection(log, code)
+                creusot.require_logical_rejection(log, code, 'vc_checked_byte')
         for change in (log.replace('vc_checked_byte', 'vc_unrelated'),
                        log + 'Goal Coma.vc_unrelated: failed\n',
                        log.replace('1 unproved file', '2 unproved files')):
             with self.assertRaises(RuntimeError):
-                frontend.require_wrong_tag_rejection(change, 1)
+                creusot.require_logical_rejection(change, 1, 'vc_checked_byte')
 
     def test_resource_exact_error_and_source_location_stay_required(self):
         for mode, anchor, primary, detail in (
@@ -103,6 +105,40 @@ class CompileDiagnostics(unittest.TestCase):
                 source.write_text(anchor + '\n')
                 log = primary + '\n --> ' + str(source) + ':1:1\n' + anchor + '\n' + detail + SUMMARY
                 self.check_faults(log, lambda text: resource.compilation_rejection(mode, text, 1, source))
+
+    def test_complete_paired_model_report_cannot_hide_fatal_diagnostics(self):
+        fixture = model_fixtures.ModelControlSupport()
+        fixture.setUp()
+        try:
+            log = (fixture.output / 'run.log').read_text()
+            fixture.validate()
+            for fault in FATAL:
+                (fixture.output / 'run.log').write_text(log + fault)
+                with self.subTest(fault=fault), self.assertRaises(RuntimeError):
+                    fixture.validate()
+        finally:
+            fixture.doCleanups()
+
+    def test_shared_logical_guard_checks_exact_goal_roots_exit_and_fatals(self):
+        log = "Goal Coma.vc_test: failed\nError: 1 unproved file\nError: 'why3find prove' failed\n"
+        self.check_faults(log, lambda text: creusot.require_logical_rejection(text, 1, 'vc_test'))
+        for code in (0, 2, -11, True):
+            with self.assertRaises(RuntimeError):
+                creusot.require_logical_rejection(log, code, 'vc_test')
+        for changed in (log + 'Goal Coma.vc_other: failed\n',
+                        log.replace('vc_test', 'vc_other'),
+                        log.replace("Error: 'why3find prove' failed\n", ''),
+                        log.replace('1 unproved file', '2 unproved files')):
+            with self.assertRaises(RuntimeError):
+                creusot.require_logical_rejection(changed, 1, 'vc_test')
+
+    def test_target_config_expected_eval_panic_cannot_hide_backend_failure(self):
+        log = ('error[E0080]: evaluation panicked: NEGATIVE_CONFIG_ADMISSION\n'
+               'error: aborting due to 1 previous error\n')
+        self.check_faults(log, lambda text: target_configs.validate_config_rejection(text, 1))
+        for code in (0, 2, -11, True):
+            with self.assertRaises(RuntimeError):
+                target_configs.validate_config_rejection(log, code)
 
     def test_frontend_pipeline_refuses_wrong_exit_despite_expected_log(self):
         for code in (0, 2, -11):
