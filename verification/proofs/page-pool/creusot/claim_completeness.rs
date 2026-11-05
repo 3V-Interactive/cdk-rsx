@@ -243,8 +243,11 @@ impl<B: Backing + provider::ResourceBacking> Pool<B> {
             proof_assert!(physical_words(**state) == *original);
             self.mark_proof(owner, run, ghost!((*state).control_mut()));
             ghost! { metadata_frame(before_backing, snapshot!(self.backing), before_mark, snapshot!(**state)); };
-            ghost! { marked_valid(original, snapshot!(physical_words(**state)),
-                self.config, *original_pages, owner as u64, run); };
+            ghost! {
+                let pages = original_pages.into_ghost().into_inner();
+                marked_valid(original, snapshot!(physical_words(**state)),
+                    self.config, pages, owner as u64, run);
+            };
             return Ok(run);
         }
     }
