@@ -35,7 +35,7 @@ allocator parameter with Global and keeps the actual std Rc/RefCell/Vec
 operations. It does **not** establish retained allocation origin, physical
 stable-domain exclusivity, KEEP admission or whole-engine correctness.
 
-Final qualification source is harness `e7844557`. Its checkout SDK remains the
+Final qualification source is harness `a1167de9`. Its checkout SDK remains the
 factory-pinned baseline, while `evaluatedSdk` separately records and authenticates
 the exact baseline or candidate commit, tree and complete source blobs. Before
 and after execution, receipts seal checkout/source/staging identities, production
@@ -49,11 +49,11 @@ The final paired runs are:
 
 | Evaluated SDK | Output ID |
 | --- | --- |
-| Baseline `409a7176` | `20261105T202654Z-minima-target-baseline-cd4dd4be` |
-| Candidate `16bbcc1` | `20261105T202657Z-minima-target-fixed-c62f1889` |
+| Baseline `409a7176` | `20261105T203243Z-minima-target-baseline-2f515c89` |
+| Candidate `16bbcc1` | `20261105T203246Z-minima-target-fixed-c72ab89d` |
 
-Earlier `e0385148` target runs retain their preliminary identities; they do not
-inherit the later Node-sealing gates. An initial checked-conversion implementation
+Earlier `e0385148` and `e7844557` target runs retain their preliminary identities;
+they do not inherit later Node/lookup-alias gates. An initial checked-conversion implementation
 at SDK `cb64c92` also passed the target regression, but its valid-path cost was
 higher. The final source validates the complete table bound once and uses safe
 indexing afterward.
@@ -105,6 +105,9 @@ PYTHONPATH=verification/tools python3 -m unittest test_minima test_run_receipt
 python3 verification/tools/minima_owner.py probe --timeout 180
 ```
 
-The source/receipt cohort passes **13 tests** at `e7844557`. Generated Wasm,
+The source/receipt cohort passes **14 tests** at `a1167de9`. The independent
+[runtime/IC source review](../reviews/minima-owner-runtime-batch7.md) authenticates
+this final pair and finds no runtime blocker; it separately excludes RRT/Nyxus
+from the changed dependency/interpretation paths. Generated Wasm,
 receipts, server state, native output and solver files remain ignored. Only
 authored proof/test/tool source and this scope note are committed.
