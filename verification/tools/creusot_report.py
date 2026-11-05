@@ -25,7 +25,7 @@ EXPECTED = {
         'rounded_alignment', 'candidate_arithmetic', 'padded_result', 'subtracted_result',
         'unbase_candidate', 'search_progress', 'payload_geometry', 'claim_owner',
         'header_advance', 'marked_valid', 'free_interval_frame', 'claim_effects',
-        'prefix_choice', 'claim_positive_witness',
+        'prefix_choice', 'claim_positive_witness', 'chain_alignment_one', 'chain_singleton_run',
         'payload_result', 'cleared_prefix', 'minimum_normal_form', 'zero_trace_reflexive', 'old_payload_window',
     )},
     **{f'claim/search/{name}/proof.json': f'vc_{name}' for name in (

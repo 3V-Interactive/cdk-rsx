@@ -53,6 +53,7 @@ PROOF_SCOPES = {
         'provider/resource_admission/actual_committed_owner_witness/'),
     'claim-chain': ('claim/search/', 'claim/prefix_choice/', 'claim/unbase_candidate/',
         'claim/search_progress/', 'claim/marked_valid/', 'claim/completeness/',
+        'claim/chain_alignment_one/', 'claim/chain_singleton_run/',
         'claim/claim_committed_without_growth/', 'claim/fresh_store_admitted/',
         'release/impl_Pool_B/release_proof/',
         'provider/resource_admission/committed_claim_borrowed_image/',

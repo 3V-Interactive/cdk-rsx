@@ -656,6 +656,23 @@ impl<B: Backing + provider::ResourceBacking> Pool<B> {
 }
 
 #[check(ghost)]
+#[bitwise_proof]
+#[ensures((start & 0usize) == 0usize)]
+pub(super) fn chain_alignment_one(start: usize) {}
+
+#[check(ghost)]
+#[requires(run.count == 1usize && run.start < MAX_PAGES)]
+#[requires(owner_bits(*image, run.start) == owner)]
+#[requires(table_bit(*image, HEAD_OFFSET, run.start))]
+#[requires(table_bit(*image, END_OFFSET, run.start))]
+#[ensures(exact_run(*image, owner, run))]
+pub(super) fn chain_singleton_run(image: Snapshot<Seq<u64>>, owner: u64, run: Run) {
+    proof_assert!(all_owned(*image, run.start, run.start + run.count, owner));
+    proof_assert!(super::lookup::clear_pages(*image, HEAD_OFFSET, run.start + 1usize, run.start + run.count));
+    proof_assert!(super::lookup::clear_pages(*image, END_OFFSET, run.start, run.start + run.count - 1usize));
+}
+
+#[check(ghost)]
 #[requires(super::initialize::initialized(*words, config, pages))]
 #[requires(config.reserved_pages == 1usize && config.alignment_origin == 0usize)]
 #[requires(config.protected == None && 2usize <= pages)]
