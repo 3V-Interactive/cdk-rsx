@@ -7,6 +7,7 @@ import fcntl
 import json
 import os
 import re
+import resource
 import subprocess
 import sys
 import uuid
@@ -111,7 +112,7 @@ def run(suite, timeout):
     before, tools = snapshot(), kani.kani_install.capture(kani.TEMP)
     output = output_dir(suite)
     staged = stage(output, suite)
-    receipt = run_receipt.write(ROOT, output, {'sources': before, 'staged': staged, 'toolIdentity': tools,
+    receipt = run_receipt.write(ROOT, output, {'sources': before, 'staged': staged, 'toolIdentity': tools, 'hostStackBytes': list(resource.getrlimit(resource.RLIMIT_STACK)),
         'scope': 'native64, actual unchanged VecMemory/VecBounds/Region/Pool source; five preallocated '
                  'pages, actual initialize/install and Store/Runtime/Store claims; no growth, release '
                  'or arbitrary prior histories; concrete byte/loan frames under Kani model; not a '
@@ -122,7 +123,7 @@ def run(suite, timeout):
     command = [kani.LAUNCHER / 'kani', output / 'main.rs', '--target-dir', output / 'target',
                '-Z', 'unstable-options', '--harness-timeout', str(timeout) + 's',
                '--export-json', output / 'result.json']
-    if suite in NEGATIVES:
+    if len(SUITES[suite][1]) == 1:
         command += ['--harness', next(iter(SUITES[suite][1]))]
     print('Actual native callbacks ' + suite + ': ' + str(output), flush=True)
     with (output / 'run.log').open('w') as log:
