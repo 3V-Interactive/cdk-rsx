@@ -210,3 +210,67 @@ populations. It is not general helper discovery, call-graph completeness or a
 new future-authoring enforcement mechanism. The reviewed finite manifest and
 its authoring obligations remain in force. No runtime state or proof framework
 was added to make this claim.
+
+## Compiler-control and remaining logical-control closure
+
+A later independent caller audit found the same diagnostic omission in
+compiler-failure controls: matching the expected erasure/borrow error still
+allowed an appended compiler panic or LLVM failure. Source
+`93233e11d11e4daf4b65e64f090a34c5542cc177` adds a shared fatal screen in the
+already-captured `creusot.py`. Each caller first authorizes its exact ordinary
+error population, then screens every remaining diagnostic. ANSI normalization,
+raw Rust JSON and the known Cargo wrapper are included; arbitrary symbolic JSON
+is not recursively searched.
+
+Core and native erasure contexts share an exact designated-target guard.
+Compiler controls require integer exit one, including the frontend entry point.
+Provider/resource borrow guards retain their source-location and original-error
+checks. All **141 focused tests pass** at this source (22.103 seconds), including
+seven new complete-context/pipeline regressions. Seven fresh compiler-only
+controls also pass their ordinary runner receipt/source/tool checks and CLI
+exit zero. These invoke strict translation/compile rejection, not SMT search.
+
+| Fresh compiler control | Actual output ID at `93233e11` |
+| --- | --- |
+| native growth erasure | `native-growth-20261105T153956Z-erasure-278dec0c` |
+| native provider erasure | `provider-20261105T153957Z-erasure-d504f496` |
+| native provider borrow | `provider-20261105T153958Z-alias-88bebd2f` |
+| native zero erasure | `zero-20261105T154000Z-erasure-de4ae8ec` |
+| resource erasure | `resource-20261105T154001Z-erasure-e72ea531` |
+| resource overlapping loan | `resource-20261105T154007Z-overlap-a18ae522` |
+| resource duplicate loan | `resource-20261105T154012Z-duplicate-9410605e` |
+
+The seven original `f4` compiler logs and these seven fresh logs were reconsumed
+under their specific guards and the frontend diagnostic grammar. All fourteen
+baselines and ANSI/benign variants were admitted; **308 appended fatal
+mutations were rejected** across the two consumers. No removed child-worktree
+log was silently reconstructed or claimed to have been reconsumed.
+
+The completed caller audit also identified adjacent logical-control sites and
+nonzero compiler-exit guards. Source
+`c0fe75d1be7c8e85155512d9fe0deceb1659d14f` centralizes logical rejection as
+`require_logical_rejection(log, exit_code, main_goal)`: integer exit one, exactly
+one named main, exactly the two expected why3find root errors, and the fatal
+screen. Core semantic/model, resource root/count, indexed and frontend logical
+controls and native semantic diagnostics use it. Indexed/closure compilation
+uses the exact-exit frontend guard. Target-config compilation retains its
+specific constant-evaluation error, authorizes only its ordinary headers, then
+uses its already-captured Kani diagnostic screen. No new cross-target execution
+or qualification is claimed. The integration owner separately wires the newer
+allocator/buddy rejection helper to this same logical guard.
+
+All **150 focused tests pass** at `c0fe75d1` (22.486 seconds). They include a
+complete paired-model report population with two closed support leaves and one
+designated open leaf, wrong exits, extra/wrong main diagnostics, malformed root
+summaries, and independent fatal mutations. The shared guard also reconsumed
+five retained actual `f4` native/resource logical logs: all baselines and
+ANSI/benign variants were admitted, and all **55 fatal mutations were rejected**.
+
+The `c0` logical-log checks and the historical-log part of the `932` checks are
+**diagnostic-only replays**. Original `f4` proof/receipt identities remain
+unchanged; there is no fresh full pipeline, solver result, or normal old-receipt
+closure inferred at either later source. The seven fresh compiler-only `932`
+results are separately identified above. Core control logs from removed A/B
+worktrees are represented by their recorded historical qualification and exact
+IDs, not a later replay claim. Product/proof Rust, staged algorithms, tools,
+solver budgets, manifest and SDK remain unchanged.
