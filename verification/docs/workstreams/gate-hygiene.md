@@ -148,6 +148,20 @@ callers admit no outside files. The entire crate stays in the before/after
 content identity. Real task-printer controls reject omitted goals and extra
 outside files, including goal-free files; no solver runs in these tests.
 
+The current checked-source helper manifest admits exactly twelve full program
+names involving Config, Owner, PoolError or Run: the reviewed structural
+Result branches, residual conversions, error identity, Option observation and
+move/fallback operations. New helpers, including `cloned_Option_ref_Run` and
+`from_elem_Run`, require review; generated suffixes do not inherit admission.
+Known dynamic Debug/PartialEq/Eq/Clone constructors involving those types also
+fail, including logical constructor declarations. Logical DeepModel definitions
+and unrelated scalar helpers remain separate. Rechecking all 179 frozen Coma
+files still rejects exactly the two old Result comparisons described above.
+This is a finite reviewed current-source/translation boundary bound by source,
+stage and whole-crate hashes plus the manifest. The pinned helper naming uses
+only the first relevant function type argument; it is not a generic
+instantiation or call-graph proof and does not establish universal trait isolation.
+
 Fresh translation must confirm that the two Result helpers disappear, and
 fresh native producers and prover qualification must exercise the complete
 controls under the repaired frontend. This checkpoint includes source and unit
