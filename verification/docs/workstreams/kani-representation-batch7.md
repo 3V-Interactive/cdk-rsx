@@ -109,3 +109,8 @@ lowering inventory, candidate binary and installed tool identities are checked
 before result consumption. Candidate outputs remain explicitly
 `EXPERIMENTAL_UNQUALIFIED`. No performance claim about SDK instructions or
 product Wasm follows from this verifier-only change.
+
+A later patch-format cleanup reduces unified-diff context to avoid literal
+trailing spaces in blank context lines. Applying it to the pinned pristine source
+with zero fuzz reproduces the same patched C++ bytes exactly. The candidate
+binary and all qualification source identities above retain their original runs.
