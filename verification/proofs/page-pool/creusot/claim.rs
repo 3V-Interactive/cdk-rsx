@@ -386,6 +386,7 @@ impl<B: Backing + provider::ResourceBacking> Pool<B> {
     pub(super) fn claim_proof(&mut self, owner: Owner, count: usize, alignment: usize,
         mut state: Ghost<&mut PhysicalState>) -> Result<Run, PoolError> {
         let original = snapshot!(physical_words(**state));
+        let entry_state = snapshot!(**state);
         let original_pages = snapshot!(page_count(**state));
         let original_key = snapshot!(physical_key(**state));
         let original_clean = snapshot!(clean_pages(**state));
@@ -406,8 +407,8 @@ impl<B: Backing + provider::ResourceBacking> Pool<B> {
         let final_self = snapshot!(self);
         #[invariant(^*state == ^*final_state)]
         #[invariant(end_control(**state) == end_control(**final_state))]
-        #[invariant(zero_requests(**final_state) == *original_zeroes)]
-        #[invariant(page_count(**final_state) == *original_pages)]
+        #[invariant(zero_requests(*entry_state) == *original_zeroes)]
+        #[invariant(page_count(*entry_state) == *original_pages)]
         #[invariant(^self == ^*final_self)]
         #[invariant(self.config == *config)]
         #[invariant(physical_words(**state) == *original && page_count(**state) == *original_pages)]
@@ -626,8 +627,8 @@ impl<B: Backing + provider::ResourceBacking> Pool<B> {
                         (if run.start + run.count < *original_pages { run.start + run.count }
                         else { *original_pages }) * PAGE_BYTES))
                 } else { *original_zeroes });
-            proof_assert!(*original_zeroes == zero_requests(**final_state));
-            proof_assert!(*original_pages == page_count(**final_state));
+            proof_assert!(*original_zeroes == zero_requests(*entry_state));
+            proof_assert!(*original_pages == page_count(*entry_state));
             proof_assert!(forall<i> 0 <= i && i < original_payload.len() ==>
                 backing_payload(self.backing)[i] ==
                     if equality::same_variant(owner, Owner::Store)
