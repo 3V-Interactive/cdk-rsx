@@ -19,7 +19,7 @@
              }
              Index { lhs, index } => {
                  // ExprKind::Index is builtin indexing. Overloaded Index/IndexMut
-@@ -1236,6 +1244,20 @@
+@@ -1236,6 +1244,27 @@
          }
      }
  
@@ -30,17 +30,24 @@
 +        let ExprKind::Call { fun, args, .. } = self.unscope(expr) else { return None };
 +        let ctx = self.ctx?;
 +        let ty::TyKind::FnDef(def, _) = self.thir[*fun].ty.kind() else { return None };
-+        if args.len() == 2 && matches!(ctx.intrinsic(*def), Intrinsic::PermAsRef | Intrinsic::PermAsMut) {
-+            Some((args[0], args[1]))
-+        } else {
-+            None
++        if args.len() != 2 || !matches!(ctx.intrinsic(*def), Intrinsic::PermAsRef | Intrinsic::PermAsMut) {
++            return None;
 +        }
++        // A direct raw place may defer loading a mutable pointer until its
++        // index is evaluated, whereas a function argument is copied earlier.
++        // Admit only an already-bound immutable pointer value; no effect or
++        // alias analysis is inferred for computed/mutable pointer operands.
++        let ExprKind::VarRef { id } = self.unscope(args[0]) else { return None };
++        if !matches!(self.alias.get(&id.0.local_id), Some(VarValue::Value(_))) {
++            return None;
++        }
++        Some((args[0], args[1]))
 +    }
 +
      fn a_normal_form_place(
          &mut self,
          expr_id: ExprId,
-@@ -1257,13 +1279,20 @@
+@@ -1257,13 +1286,23 @@
                  None => Ok(AnfPlace::immut(AnfValue::Unit)), // Ghost place
              },
              Deref { arg } => {
@@ -52,8 +59,11 @@
 -                place.add_deref(unsafe_);
 -                Ok(place)
 +                if let Some((pointer, permission)) = self.permission_deref_args(*arg) {
-+                    let mut place = self.a_normal_form_place(pointer, stmts)?;
++                    // A raw pointer is a copied operand: snapshot it before any
++                    // ordinary permission-argument or subsequent index effects.
++                    let pointer = self.a_normal_form_expr(pointer, stmts)?;
 +                    let _permission = self.a_normal_form_expr(permission, stmts)?;
++                    let mut place = AnfPlace::immut(pointer.0);
 +                    place.add_deref(true);
 +                    Ok(place)
 +                } else {
