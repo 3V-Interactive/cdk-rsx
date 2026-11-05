@@ -1,6 +1,6 @@
 --- a/creusot/src/validate/erasure.rs
 +++ b/creusot/src/validate/erasure.rs
-@@ -1029,8 +1029,16 @@
+@@ -1029,8 +1029,17 @@
              NonHirLiteral { lit, .. } => AnfValue::NonHirLiteral(*lit, expr.ty),
              ConstParam { param, .. } => AnfValue::Const(ty::Const::new_param(self.tcx, *param)),
              Deref { arg } => {
@@ -8,7 +8,8 @@
 -                bind_var(stmts, AnfOp::deref(arg))
 +                // Only an immediately consumed permission intrinsic is reduced.
 +                // Escaping or let-bound references keep UnsafeBorrow below.
-+                let pointer = if let Some((pointer, permission)) = self.permission_deref_args(*arg) {
++                let pointer = if let Some((callee, pointer, permission)) = self.permission_deref_args(*arg) {
++                    let _callee = self.a_normal_form_expr(callee, stmts)?;
 +                    let pointer = self.a_normal_form_expr(pointer, stmts)?;
 +                    let _permission = self.a_normal_form_expr(permission, stmts)?;
 +                    pointer
@@ -17,16 +18,16 @@
 +                };
 +                bind_var(stmts, AnfOp::deref(pointer))
              }
-             Index { lhs, index } => {
-                 // ExprKind::Index is builtin indexing. Overloaded Index/IndexMut
-@@ -1236,6 +1244,27 @@
+             Index { .. } => {
+                 // Builtin indexing evaluates a place, not a copy of its array.
+@@ -1236,6 +1245,30 @@
          }
      }
  
 +    /// Recognize only the pinned permission intrinsics directly under `*`.
 +    /// The permission precondition is checked by ordinary verification, while
-+    /// erasure retains the pointer computation and every projected access.
-+    fn permission_deref_args(&self, expr: ExprId) -> Option<(ExprId, ExprId)> {
++    /// erasure retains callee/argument evaluation and every projected access.
++    fn permission_deref_args(&self, expr: ExprId) -> Option<(ExprId, ExprId, ExprId)> {
 +        let ExprKind::Call { fun, args, .. } = self.unscope(expr) else { return None };
 +        let ctx = self.ctx?;
 +        let ty::TyKind::FnDef(def, _) = self.thir[*fun].ty.kind() else { return None };
@@ -41,13 +42,16 @@
 +        if !matches!(self.alias.get(&id.0.local_id), Some(VarValue::Value(_))) {
 +            return None;
 +        }
-+        Some((args[0], args[1]))
++        // A FnDef type identifies the intrinsic, but its callee expression
++        // can still have effects (for example `{ tick(); Perm::as_ref }`).
++        // Evaluate it exactly once, before either argument, on both rewrite paths.
++        Some((*fun, args[0], args[1]))
 +    }
 +
      fn a_normal_form_place(
          &mut self,
          expr_id: ExprId,
-@@ -1257,13 +1286,23 @@
+@@ -1257,13 +1290,24 @@
                  None => Ok(AnfPlace::immut(AnfValue::Unit)), // Ghost place
              },
              Deref { arg } => {
@@ -58,9 +62,10 @@
 -                let mut place = self.a_normal_form_place(*arg, stmts)?;
 -                place.add_deref(unsafe_);
 -                Ok(place)
-+                if let Some((pointer, permission)) = self.permission_deref_args(*arg) {
++                if let Some((callee, pointer, permission)) = self.permission_deref_args(*arg) {
 +                    // A raw pointer is a copied operand: snapshot it before any
 +                    // ordinary permission-argument or subsequent index effects.
++                    let _callee = self.a_normal_form_expr(callee, stmts)?;
 +                    let pointer = self.a_normal_form_expr(pointer, stmts)?;
 +                    let _permission = self.a_normal_form_expr(permission, stmts)?;
 +                    let mut place = AnfPlace::immut(pointer.0);

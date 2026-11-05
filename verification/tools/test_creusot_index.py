@@ -14,14 +14,16 @@ import creusot_index
 
 class IndexedCallerAdmission(unittest.TestCase):
     def run_fixture(self, *, omission=False, source_change=False, stage_change=False,
-                    unrelated_error=False, green_rejection=False):
+                    unrelated_error=False, green_rejection=False, logical_negative=False,
+                    negative_green=False, negative_extra_open=False, negative_wrong_goal=False):
         with tempfile.TemporaryDirectory(dir=creusot.TEMP) as directory, ExitStack() as mocks:
             temp = Path(directory)
             fixture = temp / 'fixture.rs'
             fixture.write_text('mod proof { fn checked() {} }\n')
             expected = {'checked/proof.json': frozenset({'vc_checked', 'vc_dependency'} if omission else {'vc_checked'})}
             rejects = unrelated_error or green_rejection
-            rows = lambda source: [('control', source, 'proof', 'proof::checked')] if rejects else [('logical', source, 'proof', None)]
+            label = 'wrong-result' if logical_negative else 'logical'
+            rows = lambda source: [('control', source, 'proof', 'proof::checked')] if rejects else [(label, source, 'proof', None)]
 
             def run(argv, *, cwd, stdout, **_kwargs):
                 cwd = Path(cwd)
@@ -30,9 +32,16 @@ class IndexedCallerAdmission(unittest.TestCase):
                 if '--only=prove' in argv:
                     target = root / 'checked/proof.json'
                     target.parent.mkdir()
-                    target.write_text(json.dumps({'profile': [], 'proofs': {'Coma': {'vc_checked': {'prover': 'z3', 'time': 0.001}}}}))
+                    node = {'prover': 'z3', 'time': 0.001}
+                    if logical_negative and not negative_green:
+                        node = {'tactic': 'split_vc', 'children': [node, None] + ([None] if negative_extra_open else [])}
+                    target.write_text(json.dumps({'profile': [], 'proofs': {'Coma': {'vc_checked': node}}}))
                     if source_change:
                         fixture.write_text('changed after translation\n')
+                    if logical_negative and not negative_green:
+                        goal = 'vc_unrelated' if negative_wrong_goal else 'vc_checked'
+                        stdout.write('Goal Coma.' + goal + ': unproved\nError: 1 unproved file\n')
+                        return SimpleNamespace(returncode=1)
                 if stage_change:
                     (cwd / 'src/lib.rs').write_text('changed staged source\n')
                 if unrelated_error:
@@ -47,7 +56,8 @@ class IndexedCallerAdmission(unittest.TestCase):
             mocks.enter_context(patch.object(creusot_index.subprocess, 'run', side_effect=run))
             inventory = mocks.enter_context(patch.object(creusot_index.creusot_report, 'goal_inventory', return_value=expected))
             with redirect_stdout(io.StringIO()):
-                creusot_index.qualify(fixture, ('checked',), rows)
+                controls = {'wrong-result': 'checked/proof.json'} if logical_negative else None
+                creusot_index.qualify(fixture, ('checked',), rows, logical_negatives=controls)
             return inventory.call_count
 
     def test_missing_imported_goal_is_rejected_even_with_green_process(self):
@@ -72,6 +82,18 @@ class IndexedCallerAdmission(unittest.TestCase):
 
     def test_complete_independently_scoped_fixture_passes(self):
         self.assertEqual(self.run_fixture(), 1)
+
+    def test_logical_control_requires_its_designated_open_goal(self):
+        self.assertEqual(self.run_fixture(logical_negative=True), 1)
+        for change in ({'negative_green': True}, {'negative_wrong_goal': True}):
+            with self.assertRaisesRegex(RuntimeError, 'did not reject its designated goal'):
+                self.run_fixture(logical_negative=True, **change)
+
+    def test_logical_control_rejects_missing_import_and_extra_open_leaf(self):
+        with self.assertRaisesRegex(RuntimeError, 'Missing or unexpected negative verification goals'):
+            self.run_fixture(logical_negative=True, omission=True)
+        with self.assertRaisesRegex(RuntimeError, 'exactly one open leaf'):
+            self.run_fixture(logical_negative=True, negative_extra_open=True)
 
 
 if __name__ == '__main__':
