@@ -130,3 +130,49 @@ harnesses, all 28 covers, three exact native negatives, 23 model obligations and
 both model negatives. All 209 component runner tests pass. Both policies retain
 the same shared assertion/cover bodies; the policy-inventory regression rejects
 missing ordinary instantiations or a history without its shared clauses.
+
+## Producer artifact admission
+
+A follow-up at factory baseline `c492eb2543bf1033fdfd3034dcf9fb1c6e445f09`
+found a runner gap, with the SDK still unchanged. A solver-free reproduction
+used complete source-derived Kani reports and the real report validator; only
+installed-tool authentication was mocked. The old consumer accepted null
+expected report/log hashes, an empty producer source map, and altered staged
+`main.rs` and `transient.rs`. Thus its report/log binding alone did not preserve
+the claimed source provenance at later model consumption. This was a
+verification acceptance bug, not an observed allocator defect.
+
+Each freshly returned source producer is now sealed immediately with the
+metadata digest and both staged-file digests, alongside the existing report/log
+digests. Every model consumption requires typed lowercase 64-hex hashes,
+regular nonsymlink files directly under this invocation's run root, unchanged
+metadata/staging, and the complete independently enumerated suite-specific
+source inventory. It checks the captured clean SDK and factory revisions and
+the authenticated Kani installation. It also reconstructs both compiled files
+from the current admitted SDK bytes, exact harness include and, for the counter,
+the exact release-prefix extractor. Resealing changed metadata or staging
+cannot bypass those content checks. Metadata decoding rejects duplicate keys.
+The standalone counter runner additionally seals and rechecks its metadata and
+requires regular staged files before returning; the global consumer applies
+the same record gate to all five native producers.
+
+Mutation regressions retain real source staging, hashes and complete Kani
+report/assertion/cover validation. They reject absent, null, boolean and malformed
+digests; drift, deletion and equal-content symlinks for metadata, both staged
+files, reports and logs; resealed incomplete or changed source/configuration
+metadata; resealed changed compilation inputs; duplicate metadata keys; altered
+exit/status/path shapes; and substituted checkout identities. These checks
+change no SDK source, theorem, harness assertion, tool pin or solver budget.
+The reviewed native/model correspondence and physical/caller premises above
+remain explicit trust boundaries.
+
+The fresh private pipeline passed nine native positive harnesses and all 28
+required covers, three exact native negatives, all 23 global-bin obligations,
+and both exact model negatives. All 219 verification-runner tests passed,
+including the nine new producer-provenance regressions. Documentation and
+research-index gates passed. The canonical sorted JSON digest of that run's
+source inventory is
+`3a81bad2d9886ddf3fb6432095aed686be6339784de6a1980f982c319086854e`;
+the native contract SHA remains the reviewed value above. No solver budget was
+increased. Generated outputs are removed at handoff; owned verifier processes
+and runner locks are released.

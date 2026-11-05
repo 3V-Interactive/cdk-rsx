@@ -1,12 +1,18 @@
 """Fail-closed source/obligation and native/model handoff tests."""
 from pathlib import Path
 from unittest.mock import patch
+from contextlib import ExitStack
+from tempfile import TemporaryDirectory
+import copy
+import hashlib
+import json
 import unittest
 
 import bin_live_count
 import global_bins
 import kani
 import verus
+from test_kani import report as native_report
 
 
 def report(negative=None):
@@ -87,7 +93,148 @@ class GlobalBinAdmission(unittest.TestCase):
 
     def test_missing_native_producer_is_rejected_before_consumption(self):
         with self.assertRaisesRegex(RuntimeError,'Missing source'):
-            global_bins.verify_producers({}, {}, [], {})
+            global_bins.verify_producers({}, {}, [], {}, '', '')
+
+
+class NativeProducerProvenance(unittest.TestCase):
+    """Complete synthetic reports exercise the real consumer, without a solver.
+
+    Only installed-tool authentication is mocked; all artifact hashes, exact
+    SDK staging, source inventories and per-harness report checks remain real.
+    """
+    def setUp(self):
+        self.stack=ExitStack();self.addCleanup(self.stack.close)
+        temp=Path(self.stack.enter_context(TemporaryDirectory(dir=kani.TEMP)))
+        self.stack.enter_context(patch.object(kani,'TEMP',temp))
+        self.stack.enter_context(patch.dict(kani.EXPECTED_HARNESSES,bin_live_count.EXPECTED))
+        self.stack.enter_context(patch.dict(kani.NEGATIVE_CONTROLS,
+            {'buddy-live-count-negative':'NEGATIVE_CONTROL_LIVE_DOUBLE_DECREMENT'}))
+        self.tool={'synthetic':'installed authentication is mocked'}
+        self.auth=self.stack.enter_context(patch.object(kani.kani_install,'verify'))
+        self.paths=global_bins.producer_inputs()
+        self.before={str(p.relative_to(global_bins.ROOT)):kani.sha(p) for p in self.paths}
+        self.sdk=kani.git(global_bins.ROOT/'cdk-rsx','rev-parse','HEAD')
+        self.factory=kani.git(global_bins.ROOT,'rev-parse','HEAD')
+        self.records={}
+        for suite in (*global_bins.NATIVE_SUITES,*global_bins.COUNTER_SUITES):
+            output=temp/'runs'/suite;output.mkdir(parents=True)
+            staged,prefix,fragment=global_bins.producer_staging(suite)
+            for name,content in staged.items():(output/name).write_bytes(content)
+            digests={name:hashlib.sha256(content).hexdigest() for name,content in staged.items()}
+            sources={str(p.relative_to(global_bins.ROOT)):kani.sha(p) for p in global_bins.producer_paths(suite)}
+            meta={'factory':self.factory,'sdk':self.sdk,'sdkStatus':'','sources':sources,'toolIdentity':self.tool}
+            if suite in global_bins.NATIVE_SUITES:
+                meta.update(stagedSourceSha256=digests['transient.rs'],exactProductionPrefixBytes=prefix)
+            else:meta.update(staged=digests,sourceFragment=fragment)
+            (output/'inputs.json').write_text(json.dumps(meta))
+            (output/'result.json').write_text(json.dumps(native_report(suite)))
+            (output/'run.log').write_text('')
+            self.records[suite]=global_bins.seal_producer({'output':str(output),
+                'exit_code':int(suite.endswith('-negative')),'result_sha256':kani.sha(output/'result.json'),
+                'log_sha256':kani.sha(output/'run.log')})
+
+    def verify(self,records=None):
+        global_bins.verify_producers(self.records if records is None else records,self.before,
+            self.paths,self.tool,self.sdk,self.factory)
+
+    def test_complete_fresh_records_are_admitted_through_real_report_checks(self):
+        self.verify()
+        self.auth.assert_called_once_with(self.tool,kani.TEMP)
+
+    def test_every_expected_digest_is_a_required_typed_64_hex_value(self):
+        for suite in self.records:
+            for field in ('result_sha256','log_sha256','inputs_sha256',*global_bins.STAGED_FILES):
+                for invalid in (None,False,True,0,'','0'*63,'g'*64,{'sha256':'0'*64}):
+                    records=copy.deepcopy(self.records)
+                    target=records[suite]['staged_sha256'] if field in global_bins.STAGED_FILES else records[suite]
+                    target[field]=invalid
+                    with self.subTest(suite=suite,field=field,value=invalid),self.assertRaisesRegex(RuntimeError,'Incomplete source'):
+                        self.verify(records)
+
+    def test_all_metadata_staged_report_and_log_drift_is_rejected_after_sealing(self):
+        for suite,record in self.records.items():
+            for name in ('inputs.json','main.rs','transient.rs','result.json','run.log'):
+                path=Path(record['output'])/name;original=path.read_bytes()
+                try:
+                    path.write_bytes(original+b'\n ')
+                    with self.subTest(suite=suite,name=name),self.assertRaises(RuntimeError):self.verify()
+                finally:path.write_bytes(original)
+
+    def test_equal_content_symlinks_and_missing_files_are_rejected(self):
+        for suite,record in self.records.items():
+            for name in ('inputs.json','main.rs','transient.rs','result.json','run.log'):
+                path=Path(record['output'])/name;original=path.read_bytes()
+                replacement=kani.TEMP/'replacement';replacement.write_bytes(original)
+                path.unlink()
+                try:
+                    with self.subTest(suite=suite,name=name,mode='missing'),self.assertRaises(RuntimeError):self.verify()
+                    path.symlink_to(replacement)
+                    with self.subTest(suite=suite,name=name,mode='symlink'),self.assertRaisesRegex(RuntimeError,'symlinked'):
+                        self.verify()
+                finally:
+                    if path.is_symlink():path.unlink()
+                    path.write_bytes(original);replacement.unlink()
+
+    def test_resealed_metadata_still_requires_full_source_and_configuration_admission(self):
+        for suite,record in self.records.items():
+            path=Path(record['output'])/'inputs.json';original=path.read_bytes()
+            mutations=('empty-sources','missing-source','extra-source','changed-source','sdk','sdkStatus',
+                       'factory','toolIdentity','staging-contract')
+            try:
+                for mutation in mutations:
+                    meta=json.loads(original)
+                    if mutation=='empty-sources':meta['sources']={}
+                    elif mutation=='missing-source':meta['sources'].pop(next(iter(meta['sources'])))
+                    elif mutation=='extra-source':meta['sources']['unrelated.rs']='0'*64
+                    elif mutation=='changed-source':meta['sources'][next(iter(meta['sources']))]='0'*64
+                    elif mutation=='staging-contract':
+                        if suite in global_bins.NATIVE_SUITES:meta['exactProductionPrefixBytes']-=1
+                        else:meta['sourceFragment']['sha256']='0'*64
+                    else:meta[mutation]={'unexpected':'identity'}
+                    path.write_text(json.dumps(meta));records=copy.deepcopy(self.records)
+                    records[suite]['inputs_sha256']=kani.sha(path)
+                    with self.subTest(suite=suite,mutation=mutation),self.assertRaisesRegex(RuntimeError,'metadata/source/configuration'):
+                        self.verify(records)
+            finally:path.write_bytes(original)
+
+    def test_resealed_staging_cannot_change_compiled_main_or_actual_sdk_bytes(self):
+        for suite,record in self.records.items():
+            for name in global_bins.STAGED_FILES:
+                path=Path(record['output'])/name;original=path.read_bytes()
+                try:
+                    path.write_bytes(original+b'\n// replaced after the source proof\n')
+                    records=copy.deepcopy(self.records)
+                    records[suite]['staged_sha256'][name]=kani.sha(path)
+                    with self.subTest(suite=suite,name=name),self.assertRaisesRegex(RuntimeError,'exact source/configuration'):
+                        self.verify(records)
+                finally:path.write_bytes(original)
+
+    def test_duplicate_metadata_keys_are_rejected_even_when_resealed(self):
+        for suite,record in self.records.items():
+            path=Path(record['output'])/'inputs.json';original=path.read_bytes()
+            try:
+                path.write_bytes(b'{"sdk":"discarded",'+original[1:])
+                records=copy.deepcopy(self.records);records[suite]['inputs_sha256']=kani.sha(path)
+                with self.subTest(suite=suite),self.assertRaisesRegex(RuntimeError,'Duplicate JSON'):self.verify(records)
+            finally:path.write_bytes(original)
+
+    def test_record_exit_status_location_and_shapes_are_strict(self):
+        suite=global_bins.NATIVE_SUITES[0]
+        for mutation in ('bool-exit','wrong-exit','extra-record','missing-staged','extra-staged','outside-run'):
+            records=copy.deepcopy(self.records);record=records[suite]
+            if mutation=='bool-exit':record['exit_code']=False
+            elif mutation=='wrong-exit':record['exit_code']=1
+            elif mutation=='extra-record':record['unreviewed']=True
+            elif mutation=='missing-staged':record['staged_sha256'].pop('main.rs')
+            elif mutation=='extra-staged':record['staged_sha256']['extra.rs']='0'*64
+            else:record['output']=str(kani.TEMP/'runs'/suite/'..'/suite)
+            with self.subTest(mutation=mutation),self.assertRaises(RuntimeError):self.verify(records)
+
+    def test_expected_checkout_identities_cannot_be_replaced(self):
+        for name in ('sdk','factory'):
+            arguments={'sdk':self.sdk,'factory':self.factory};arguments[name]='0'*40
+            with self.subTest(identity=name),self.assertRaisesRegex(RuntimeError,'checkout identity'):
+                global_bins.verify_producers(self.records,self.before,self.paths,self.tool,**arguments)
 
 
 if __name__=='__main__':unittest.main()
