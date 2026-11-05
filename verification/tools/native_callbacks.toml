@@ -3,6 +3,7 @@
 "provider/kani/native_callbacks_support.rs" = "76e07aeccdb8951747c5dce6d1152a3ad9ec116bf0661be72e861821d36cfbea"
 "provider/kani/native_callbacks.rs" = "167f35e107db1cc1726a3769ca285e50d4d16b47e587172f6128fd10b48f3124"
 "provider/kani/native_callbacks_negative.rs" = "b54b9a37aa1a282b684de8d15e062bb9fd968af0e9099ecdad26e82597f075ff"
+"provider/kani/native_callbacks_feasibility.rs" = "5c306b666e7374c835f55cfc6d27b294f8beb56db00bd1e642855b5cc20fcb82"
 
 [suites.native-callbacks-positive]
 "memory::proofs::actual_callback_admits_exact_store_geometry" = ["provider/kani/native_callbacks.rs::actual_callback_admits_exact_store_geometry", "provider/kani/native_callbacks_support.rs::fixture"]
@@ -18,3 +19,9 @@
 
 [suites.native-callbacks-frame-negative]
 "memory::proofs::negative_actual_callback_changes_neighbor" = ["provider/kani/native_callbacks_negative.rs::negative_actual_callback_changes_neighbor", "provider/kani/native_callbacks_support.rs::fixture"]
+
+[suites.native-callbacks-initialization-research]
+"memory::proofs::actual_native_initialization_frontend" = ["provider/kani/native_callbacks_feasibility.rs::actual_native_initialization_frontend", "provider/kani/native_callbacks_support.rs::fixture"]
+
+[suites.native-callbacks-bounds-research]
+"memory::proofs::actual_native_bounds_frontend" = ["provider/kani/native_callbacks_feasibility.rs::actual_native_bounds_frontend", "provider/kani/native_callbacks_support.rs::fixture"]
