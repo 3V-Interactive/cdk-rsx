@@ -101,30 +101,11 @@ def stage(output, control):
 
 
 def validate_diagnostics(log, exit_code, goal):
-    plain = re.sub(r'\x1b\[[0-?]*[ -/]*[@-~]', '', log)
-    errors = re.findall(r'^[ \t]*(?:Error:|error:|error\[[^]]+\]:).*$', plain, re.M)
-    errors = [line.strip() for line in errors]
-    expected = ['Error: 1 unproved file', "Error: 'why3find prove' failed"] if goal else []
-    creusot.require(type(exit_code) is int and exit_code == (1 if goal else 0)
-                    and errors == expected, 'Unexpected native proof exit/root diagnostics')
     if goal:
-        creusot.require(re.findall(r'^Goal Coma\.([^:\s]+):', plain, re.M) == [goal],
-                        'Native semantic control failed outside its exact main goal')
-    creusot.require(not re.search(r'^[ \t]*(?:thread\b.*\bpanicked at\b|panicked at\b|'
-        r'internal compiler error\b|LLVM ERROR:|FATAL(?: ERROR| EXCEPTION)?:|ERROR:|'
-        r'terminate called\b|Segmentation fault\b|Bus error\b|Killed(?:\s|$)|Aborted(?:\s|$))',
-        '\n'.join(line for line in plain.splitlines() if line.strip() not in expected),
-        re.M | re.I), 'Fatal native compiler/prover diagnostic')
-    for line in plain.splitlines():
-        if line.lstrip().startswith('{'):
-            try:
-                message = json.loads(line)
-            except (ValueError, TypeError):
-                continue
-            if isinstance(message, dict) and message.get('reason') == 'compiler-message':
-                message = message.get('message')
-            creusot.require(not isinstance(message, dict) or message.get('level') not in ('error', 'fatal', 'ice'),
-                            'Fatal JSON native compiler diagnostic')
+        creusot.require_logical_rejection(log, exit_code, goal)
+    else:
+        creusot.require(type(exit_code) is int and exit_code == 0, 'Unexpected native proof exit')
+        creusot.require_no_fatal_diagnostics(log, [])
 
 
 def validate_reports(proof_root, inventory, control, exit_code, log):
@@ -167,9 +148,10 @@ def validate_reports(proof_root, inventory, control, exit_code, log):
 
 
 def validate_compile_control(log, exit_code, control):
+    log = creusot.diagnostic_text(log)
     errors = [line for line in log.splitlines() if line.startswith('error')]
     substantive = [line for line in errors if not creusot.one_error_compiler_summary(line)]
-    creusot.require(exit_code == 1 and len(errors) == 2 and len(substantive) == 1,
+    creusot.require(type(exit_code) is int and exit_code == 1 and len(errors) == 2 and len(substantive) == 1,
                     'Compiler control must fail only its designated error')
     if control == 'erasure':
         expected = "error: failed #[erasure] check for native::proof::<impl native::VecBacking<'_>>::pages_proof"
@@ -179,6 +161,7 @@ def validate_compile_control(log, exit_code, control):
         expected = 'error[E0499]: cannot borrow `*backing.0` as mutable more than once at a time'
         creusot.require(substantive == [expected] and 'first borrow later used here' in log,
                         'Live-loan growth was not rejected at its expected borrow')
+    creusot.require_no_fatal_diagnostics(log, [*errors, 'Error: Compilation failed'])
 
 
 def verify_inputs(inputs, before, binaries, receipt):

@@ -40,7 +40,7 @@ class IndexedCallerAdmission(unittest.TestCase):
                         fixture.write_text('changed after translation\n')
                     if logical_negative and not negative_green:
                         goal = 'vc_unrelated' if negative_wrong_goal else 'vc_checked'
-                        stdout.write('Goal Coma.' + goal + ': unproved\nError: 1 unproved file\n')
+                        stdout.write('Goal Coma.' + goal + ': unproved\nError: 1 unproved file\nError: \'why3find prove\' failed\n')
                         return SimpleNamespace(returncode=1)
                 if stage_change:
                     (cwd / 'src/lib.rs').write_text('changed staged source\n')
@@ -77,7 +77,7 @@ class IndexedCallerAdmission(unittest.TestCase):
             self.run_fixture(unrelated_error=True)
 
     def test_green_process_is_not_control_success(self):
-        with self.assertRaisesRegex(RuntimeError, 'Altered builtin indexing accepted'):
+        with self.assertRaisesRegex(RuntimeError, 'exit code one'):
             self.run_fixture(green_rejection=True)
 
     def test_complete_independently_scoped_fixture_passes(self):
@@ -85,8 +85,9 @@ class IndexedCallerAdmission(unittest.TestCase):
 
     def test_logical_control_requires_its_designated_open_goal(self):
         self.assertEqual(self.run_fixture(logical_negative=True), 1)
-        for change in ({'negative_green': True}, {'negative_wrong_goal': True}):
-            with self.assertRaisesRegex(RuntimeError, 'did not reject its designated goal'):
+        for change, message in (({'negative_green': True}, 'exit code 1'),
+                                ({'negative_wrong_goal': True}, 'Unexpected logical control diagnostics')):
+            with self.assertRaisesRegex(RuntimeError, message):
                 self.run_fixture(logical_negative=True, **change)
 
     def test_logical_control_rejects_missing_import_and_extra_open_leaf(self):

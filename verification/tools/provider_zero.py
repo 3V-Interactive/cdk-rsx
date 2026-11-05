@@ -128,14 +128,8 @@ def run(control):
         result = subprocess.run([str(x) for x in command], cwd=output, env=env, stdout=log, stderr=subprocess.STDOUT)
     provider_resource.verify_inputs(inputs, before, binaries, receipt)
     if control == 'erasure':
-        log = (output / 'run.log').read_text()
-        expected = "error: failed #[erasure] check for native::zero::<impl native::VecBacking<'_>>::zero_proof"
-        errors = [line for line in log.splitlines() if line.startswith(('error', 'Error:'))]
-        creusot.require(result.returncode == 1 and errors and errors[0] == expected
-            and all(line == expected or creusot.one_error_compiler_summary(line)
-                    or line == 'error: aborting due to 1 previous error' or line == 'Error: Compilation failed'
-                    for line in errors) and errors.count(expected) == 1,
-            'Changed native zero body failed for an unrelated reason')
+        creusot.require_erasure_rejection((output / 'run.log').read_text(), result.returncode,
+            "native::zero::<impl native::VecBacking<'_>>::zero_proof")
         summary = {'status': 'EXPECTED_ZERO_ERASURE_REJECTION'}
     else:
         creusot.require(result.returncode == 0, 'Native zero translation failed: ' + str(output))

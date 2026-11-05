@@ -107,10 +107,18 @@ def check_reports(output, inventory, negative=False, functions=FUNCTIONS, *, clo
 
 
 def require_rejection(log, fragment):
-    headers = re.findall(r'^error(?:\[[^\]]+\])?: (.+)$', log, re.MULTILINE)
-    primary = [h for h in headers if not h.startswith(('aborting due to ', 'could not compile '))]
+    log = creusot.diagnostic_text(log)
+    headers = re.findall(r'^error(?:\[[^\]]+\])?: .+$', log, re.MULTILINE)
+    primary = [line for line in headers if not creusot.one_error_compiler_summary(line)
+               and line != 'error: aborting due to 1 previous error']
     require(len(primary) == 1 and fragment in primary[0],
             'Fixture failed for an unexpected reason: ' + str(primary))
+    creusot.require_no_fatal_diagnostics(log, [*headers, 'Error: Compilation failed'])
+
+
+def require_compile_rejection(log, exit_code, fragment):
+    require(type(exit_code) is int and exit_code == 1, 'Compiler control requires exit code one')
+    require_rejection(log, fragment)
 
 
 def run():
@@ -255,33 +263,31 @@ def run():
                     print('PASS ' + label + ': ' + str(check_reports(
                         directory, inventory, functions=logical_cases[label], clone_tag=label == 'positive')), flush=True)
                 elif label == 'wrong-tag':
-                    require(process.returncode != 0 and 'Goal Coma.vc_checked_byte:' in log
-                            and 'Error: 1 unproved file' in log, 'Wrong-tag control failed for an unexpected reason')
+                    creusot.require_logical_rejection(log, process.returncode, 'vc_checked_byte')
                     print('EXPECTED_REJECTION ' + label + ': ' + str(check_reports(directory, inventory, True, clone_tag=True)), flush=True)
                 else:
-                    require(process.returncode != 0, 'Unsupported/altered source was accepted: ' + label)
                     if label == 'erasure' or label.startswith('continue-'):
                         name = 'checked_byte' if label == 'erasure' else 'checked_nested'
-                        require_rejection(log, 'failed #[erasure] check for proof::' + name)
+                        require_compile_rejection(log, process.returncode, 'failed #[erasure] check for proof::' + name)
                     elif label.startswith('tail-'):
                         name = 'checked_tail' if label == 'tail-body' else 'checked_nested'
-                        require_rejection(log, 'failed #[erasure] check for proof::' + name)
+                        require_compile_rejection(log, process.returncode, 'failed #[erasure] check for proof::' + name)
                         require('panicked at' not in log and 'internal compiler error' not in log,
                                 'Tail-loop diagnostics crashed the compiler')
                     elif label in ('literal-variant', 'literal-offset'):
                         name = 'checked_literal_control' if label == 'literal-variant' else 'checked_literal_after_control'
-                        require_rejection(log, 'failed #[erasure] check for proof::' + name)
+                        require_compile_rejection(log, process.returncode, 'failed #[erasure] check for proof::' + name)
                     elif label in ('for-body', 'for-iterator'):
                         name = 'checked_count' if label == 'for-body' else 'checked_named_effectful'
-                        require_rejection(log, 'failed #[erasure] check for proof::' + name)
+                        require_compile_rejection(log, process.returncode, 'failed #[erasure] check for proof::' + name)
                     elif label == 'for-shadowed-field':
-                        require_rejection(log, 'failed #[erasure] check for translation::checked_shadowed')
+                        require_compile_rejection(log, process.returncode, 'failed #[erasure] check for translation::checked_shadowed')
                     elif label == 'for-tuple-field':
-                        require_rejection(log, 'failed #[erasure] check for translation::checked_tuple_array_nested')
+                        require_compile_rejection(log, process.returncode, 'failed #[erasure] check for translation::checked_tuple_array_nested')
                     elif label == 'payload':
-                        require_rejection(log, 'non-primitive cast')
+                        require_compile_rejection(log, process.returncode, 'non-primitive cast')
                     else:
-                        require_rejection(log, 'unsupported cast from Tag to ')
+                        require_compile_rejection(log, process.returncode, 'unsupported cast from Tag to ')
                     print('EXPECTED_REJECTION ' + label, flush=True)
         finally:
             require(before == {str(p.relative_to(ROOT)): creusot.sha(p) for p in paths},
