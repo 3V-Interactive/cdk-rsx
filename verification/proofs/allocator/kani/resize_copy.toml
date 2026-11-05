@@ -1,0 +1,8 @@
+[files]
+"allocator/kani/resize_copy.rs" = "c6eeab962e1c74688ba6881de4a45bc7bdb4e2313199a66f28b2874a00be9c11"
+
+[suites.resize-copy]
+"resize_copy::copy_window" = ["allocator/kani/resize_copy.rs::copy_window"]
+
+[suites.resize-copy-negative]
+"resize_copy::wrong_prefix" = ["allocator/kani/resize_copy.rs::wrong_prefix"]
