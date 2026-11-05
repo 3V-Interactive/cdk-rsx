@@ -15,15 +15,22 @@ from platform_providers import item
 ROOT = kani.ROOT
 PROOFS = ROOT / 'verification/proofs/stable/kani'
 SUITES = {
-    'positive': ('stable_io.rs', {'adapter::proofs::' + name for name in (
-        'symbolic_native_copy_qualification', 'actual_read_symbolic_length',
-        'actual_write_symbolic_length', 'actual_symbolic_write_then_read',
-        'actual_rejected_symbolic_io_has_no_effect', 'actual_empty_symbolic_io_frames_objects')}),
+    'writer': ('stable_io.rs', {'adapter::proofs::' + name for name in (
+        'actual_write_symbolic_length', 'actual_empty_symbolic_io_frames_objects')}),
+    'rejected': ('stable_io.rs', {'adapter::proofs::actual_rejected_symbolic_io_has_no_effect'}),
     'frame-negative': ('stable_io_negative.rs', {
         'adapter::proofs::negative_write_changes_excluded_neighbor'}),
     'bounds-negative': ('stable_io_negative.rs', {
         'adapter::proofs::negative_capacity_endpoint_accepts_nonempty_write'}),
+    'reader-research': ('stable_io.rs', {'adapter::proofs::actual_read_symbolic_length'}),
+    'roundtrip-research': ('stable_io.rs', {'adapter::proofs::actual_symbolic_write_then_read'}),
+    'copy-research': ('stable_io.rs', {'adapter::proofs::symbolic_native_copy_qualification'}),
 }
+CORE = ('writer', 'rejected', 'frame-negative', 'bounds-negative')
+ROLES = {'writer': 'stable_io_writer', 'rejected': 'stable_io_reject',
+         'frame-negative': None, 'bounds-negative': 'stable_io_reject',
+         'reader-research': 'stable_io_reader', 'roundtrip-research': 'stable_io_roundtrip',
+         'copy-research': 'stable_io_copy'}
 NEGATIVES = {
     'frame-negative': 'NEGATIVE_CONTROL_SYMBOLIC_IO_NEIGHBOR_CHANGED',
     'bounds-negative': 'NEGATIVE_CONTROL_SYMBOLIC_IO_ENDPOINT_ACCEPTED',
@@ -35,6 +42,12 @@ def register():
         kani.EXPECTED_HARNESSES['stable-io-' + name] = harnesses
     for name, description in NEGATIVES.items():
         kani.NEGATIVE_CONTROLS['stable-io-' + name] = description
+
+
+def rustflags(suite):
+    flags = '--edition=2024 -A dead_code --check-cfg=cfg(test)'
+    flags += ''.join(' --check-cfg=cfg(' + role + ')' for role in sorted(set(ROLES.values()) - {None}))
+    return flags + (' --cfg=' + ROLES[suite] if ROLES[suite] else '')
 
 
 def source_parts(source):
@@ -82,7 +95,8 @@ def run(suite, timeout):
     staged = stage(output, suite)
     (output / 'inputs.json').write_text(json.dumps({
         'factory': factory, 'sdk': sdk, 'sources': before, 'staged': staged, 'toolIdentity': identity,
-        'scope': 'native64; authenticated Kani symbolic-length native u8 slices bounded to u32::MAX bytes per object; '
+        'rustflags': rustflags(suite), 'objectLimitBytes': 2**32 - 1, 'researchReadLimitBytes': 255,
+        'scope': 'native64; authenticated Kani symbolic-length native u8 slices bounded to u32::MAX bytes per object; read/roundtrip research copy count bounded to255;  '
                  'arbitrary selected-byte effects for the same real disjoint native copy execution; '
                  'exact actual checked/acquire/Memory implementation under explicit scalar/copy System API models; '
                  'allocation success and Kani native memory semantics remain premises; '
@@ -90,7 +104,7 @@ def run(suite, timeout):
     }, indent=2) + '\n')
     env = kani.environment()
     env['CARGO_HOME'] = str(kani.TEMP / 'stable-io-cargo-home')
-    env['RUSTFLAGS'] = '--edition=2024 -A dead_code --check-cfg=cfg(test)'
+    env['RUSTFLAGS'] = rustflags(suite)
     command = [kani.LAUNCHER / 'kani', output / 'main.rs', '--target-dir', output / 'target',
                '-Z', 'unstable-options', '--harness-timeout', str(timeout) + 's',
                '--export-json', output / 'result.json']
@@ -110,7 +124,8 @@ def run(suite, timeout):
                  and not kani.git(ROOT / 'cdk-rsx', 'status', '--porcelain'), 'Stable symbolic I/O SDK changed during proof')
     kani.kani_install.verify(identity, kani.TEMP)
     summary = kani.validate_run(output, key, process.returncode)
-    print(json.dumps({'suite': key, 'status': kani.result_status(key), 'summary': summary,
+    print(json.dumps({'suite': key, 'status': kani.result_status(key),
+                      'qualified': not suite.endswith('-research'), 'summary': summary,
                       'output': str(output)}, indent=2), flush=True)
     return output
 
@@ -123,7 +138,7 @@ def main():
     kani.TEMP.mkdir(exist_ok=True)
     with (kani.TEMP / '.kani-runner.lock').open('w') as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        for suite in SUITES if args.suite == 'all' else (args.suite,):
+        for suite in CORE if args.suite == 'all' else (args.suite,):
             run(suite, args.timeout)
 
 

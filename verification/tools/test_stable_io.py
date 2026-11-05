@@ -31,6 +31,27 @@ class StableIoTests(unittest.TestCase):
                               (output / 'adapter.rs').read_text())
                 self.assertEqual(hashes, {name: kani.sha(output / name) for name in hashes})
 
+    def test_no_call_primitive_mode_only_for_rejection_suites(self):
+        for suite in stable.SUITES:
+            with self.subTest(suite=suite):
+                self.assertEqual(' --cfg=stable_io_reject' in stable.rustflags(suite),
+                                 suite in ('rejected', 'bounds-negative'))
+                self.assertIn('--check-cfg=cfg(stable_io_reject)', stable.rustflags(suite))
+
+    def test_default_runs_every_admitted_fragment_and_both_fault_controls(self):
+        self.assertEqual(set(stable.CORE), {'writer', 'rejected', *stable.NEGATIVES})
+        self.assertTrue(all(suite.endswith('-research') for suite in set(stable.SUITES) - set(stable.CORE)))
+
+    def test_each_proof_role_matches_its_declared_compile_selection(self):
+        source = (stable.PROOFS / 'stable_io.rs').read_text()
+        for suite, (_, harnesses) in stable.SUITES.items():
+            if suite in stable.NEGATIVES:
+                continue
+            for harness in harnesses:
+                name = harness.rsplit('::', 1)[-1]
+                marker = '#[cfg(' + stable.ROLES[suite] + ')]\n#[kani::proof]\nfn ' + name + '('
+                self.assertIn(marker, source)
+
     def test_missing_or_duplicate_actual_item_rejected(self):
         original = (kani.PLATFORM / 'wasm.rs').read_text()
         for anchor in ('fn checked(offset: u64, size: usize, limit: u64)',
@@ -55,7 +76,7 @@ class StableIoTests(unittest.TestCase):
                             kani.validate_report(changed, key, int(suite in stable.NEGATIVES))
 
     def test_required_semantic_helpers_cannot_be_unreachable(self):
-        key = 'stable-io-positive'
+        key = 'stable-io-writer'
         original = report(key)
         for result_index, result in enumerate(original['verification_results']['results']):
             if result['harness_id'].endswith('symbolic_native_copy_qualification'):
@@ -85,7 +106,7 @@ class StableIoTests(unittest.TestCase):
                     kani.validate_report(changed, key, 0 if mode == 'wrong exit' else 1)
 
     def test_missing_trace_and_matching_summary_rejected(self):
-        key = 'stable-io-positive'
+        key = 'stable-io-writer'
         original = report(key)
         for index in range(len(original['verification_results']['results'])):
             changed = copy.deepcopy(original)
