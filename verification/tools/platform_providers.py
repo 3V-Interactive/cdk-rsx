@@ -117,8 +117,9 @@ def run(suite, timeout):
     kani.EXPECTED_HARNESSES.update(EXPECTED)
     kani.NEGATIVE_CONTROLS['platform-negative'] = 'NEGATIVE_CONTROL_GROWTH_STRICTLY_INCREASES'
     kani.kani_install.verify(tool_identity, kani.TEMP)
-    summary = kani.validate_report(json.loads(result.read_text()), suite, process.returncode)
-    print(json.dumps({'suite': suite, 'summary': summary, 'output': str(output)}, indent=2))
+    summary = kani.validate_run(output, suite, process.returncode)
+    print(json.dumps({'suite': suite, 'status': kani.result_status(suite),
+                      'summary': summary, 'output': str(output)}, indent=2))
 
 
 def main():
