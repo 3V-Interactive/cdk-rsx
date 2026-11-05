@@ -45,6 +45,7 @@ def stage(source):
 
 
 def run(suite, timeout):
+    tool_identity = kani.kani_install.capture(kani.TEMP)
     suffix = datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%SZ')
     output = kani.TEMP / 'runs' / (suffix + '-' + suite + '-' + uuid.uuid4().hex[:8])
     output.mkdir(parents=True)
@@ -52,7 +53,7 @@ def run(suite, timeout):
     sources = [kani.PLATFORM / 'transient.rs', kani.PLATFORM / 'allocation.rs',
                proof, PROOFS / 'buddy_support.rs', Path(__file__), Path(kani.__file__),
                Path(kani.__file__).with_suffix('.toml'), Path(__file__).with_name('buddy_fragments.py'),
-               *kani.kani_obligations.INPUTS]
+               *kani.kani_obligations.INPUTS, *kani.kani_install.INPUTS]
     before = {str(p.relative_to(ROOT)): kani.sha(p) for p in sources}
     original = sources[0].read_bytes()
     wrapper, fragment = stage(original)
@@ -64,7 +65,7 @@ def run(suite, timeout):
     inputs = {'factory': kani.git(ROOT, 'rev-parse', 'HEAD'),
               'sdk': kani.git(ROOT / 'cdk-rsx', 'rev-parse', 'HEAD'),
               'sdkStatus': kani.git(ROOT / 'cdk-rsx', 'status', '--porcelain'),
-              'sources': before, 'staged': staged, 'fragment': fragment,
+              'sources': before, 'toolIdentity': tool_identity, 'staged': staged, 'fragment': fragment,
               'scope': 'native64, actual iteration in one-iteration loop receiver context; no whole-method claim'}
     (output / 'inputs.json').write_text(json.dumps(inputs, indent=2) + '\n')
     env = kani.environment()
@@ -85,6 +86,7 @@ def run(suite, timeout):
     report = json.loads(result.read_text())
     kani.EXPECTED_HARNESSES.update(EXPECTED)
     kani.NEGATIVE_CONTROLS['buddy-iteration-negative'] = 'NEGATIVE_CONTROL_COALESCE_BUDDY_REMAINS_FREE'
+    kani.kani_install.verify(tool_identity, kani.TEMP)
     summary = kani.validate_report(report, suite, process.returncode)
     print(json.dumps({'suite': suite, 'summary': summary, 'output': str(output)}, indent=2))
     return output

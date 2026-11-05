@@ -39,6 +39,7 @@ def item(text, signature):
 
 
 def run(suite, timeout):
+    tool_identity = kani.kani_install.capture(kani.TEMP)
     kani.kani_obligations.required(suite, EXPECTED[suite])
     stamp = datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%SZ')
     output = kani.TEMP / 'runs' / (stamp + '-' + suite + '-' + uuid.uuid4().hex[:8])
@@ -50,7 +51,7 @@ def run(suite, timeout):
               dependency / 'src/lib.rs', dependency / 'Cargo.toml',
               ROOT / 'cdk-rsx/ver1/Cargo.toml', proof, PROOFS / 'primitive.rs', Path(__file__),
               Path(kani.__file__), Path(kani.__file__).with_suffix('.toml'),
-              *kani.kani_obligations.INPUTS]
+              *kani.kani_obligations.INPUTS, *kani.kani_install.INPUTS]
     before = {str(p.relative_to(ROOT)): kani.sha(p) for p in inputs}
     wasm = inputs[0].read_bytes().decode()
     bodies = [item(wasm, signature) for signature in (
@@ -94,7 +95,7 @@ def run(suite, timeout):
     identities = {'factory': kani.git(ROOT, 'rev-parse', 'HEAD'),
                   'sdk': kani.git(ROOT / 'cdk-rsx', 'rev-parse', 'HEAD'),
                   'sdkStatus': kani.git(ROOT / 'cdk-rsx', 'status', '--porcelain'),
-                  'sources': before, 'staged': staged,
+                  'sources': before, 'toolIdentity': tool_identity, 'staged': staged,
                   'scope': 'native64 actual bodies, two profile contexts, explicit primitive model'}
     (output / 'inputs.json').write_text(json.dumps(identities, indent=2) + '\n')
     env = kani.environment()
@@ -115,6 +116,7 @@ def run(suite, timeout):
     kani.require(result.is_file(), 'No complete result: inspect ' + str(output / 'run.log'))
     kani.EXPECTED_HARNESSES.update(EXPECTED)
     kani.NEGATIVE_CONTROLS['platform-negative'] = 'NEGATIVE_CONTROL_GROWTH_STRICTLY_INCREASES'
+    kani.kani_install.verify(tool_identity, kani.TEMP)
     summary = kani.validate_report(json.loads(result.read_text()), suite, process.returncode)
     print(json.dumps({'suite': suite, 'summary': summary, 'output': str(output)}, indent=2))
 

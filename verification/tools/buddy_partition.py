@@ -101,7 +101,7 @@ def run(timeout):
              buddy_induction.PROOFS / 'buddy_iteration.rs',
              buddy_induction.PROOFS / 'buddy_iteration_negative.rs',
              buddy_induction.PROOFS / 'buddy_support.rs',
-             Path(__file__).with_name('buddy_fragments.py'), *kani.kani_obligations.INPUTS]
+             Path(__file__).with_name('buddy_fragments.py'), *kani.kani_obligations.INPUTS, *kani.kani_install.INPUTS]
     before = {str(p.relative_to(ROOT)): kani.sha(p) for p in paths}
     factory = kani.git(ROOT, 'rev-parse', 'HEAD')
     sdk = kani.git(ROOT / 'cdk-rsx', 'rev-parse', 'HEAD')

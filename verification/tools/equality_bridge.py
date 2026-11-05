@@ -158,7 +158,7 @@ def audit_count_wrapper(source):
 
 def input_paths(extra=()):
     return [PRODUCT, Path(__file__), Path(kani.__file__), Path(kani.__file__).with_suffix('.toml'),
-            *kani.kani_obligations.INPUTS,
+            *kani.kani_obligations.INPUTS, *kani.kani_install.INPUTS,
             ROOT / 'cdk-rsx/ver1/rust-toolchain.toml', PROOF_DIR / 'equality.rs',
             PROOF_DIR / 'equality_targets.rs', PROOF_DIR / 'option_equality.rs',
             PROOF_DIR / 'option_equality_targets.rs',
@@ -207,8 +207,9 @@ def compare_compilers(output, creusot_compiler):
 
 def verify(ticket, consumer_output, paths):
     """Recheck source identity and full producer results immediately at consumption."""
-    require(ticket is not None and set(ticket) == {'consumer', 'target', 'sources', 'producers', 'compilers'},
+    require(ticket is not None and set(ticket) == {'consumer', 'target', 'sources', 'producers', 'compilers', 'toolIdentity'},
             'missing producer qualification')
+    kani.kani_install.verify(ticket['toolIdentity'], kani.TEMP)
     require(ticket['consumer'] == str(consumer_output), 'producer belongs to a different consumer run')
     require(ticket['target'] == TARGET == kani.PIN['target'], 'producer/consumer target mismatch')
     require(ticket['sources'] == snapshot(paths), 'producer/consumer inputs changed')
@@ -220,7 +221,9 @@ def verify(ticket, consumer_output, paths):
         require(kani.sha(location / 'result.json') == record['result_sha256'], 'changed producer report')
         report = json.loads((location / 'result.json').read_text())
         kani.validate_report(report, suite, record['exit_code'])
-        sources = json.loads((location / 'inputs.json').read_text())['sources']
+        admitted = json.loads((location / 'inputs.json').read_text())
+        require(admitted.get('toolIdentity') == ticket['toolIdentity'], 'Producer tool identity differs from consumer')
+        sources = admitted['sources']
         require(all(ticket['sources'].get(name) == digest for name, digest in sources.items()),
                 'producer source differs from consumer')
         require((location / 'page_pool.rs').read_bytes().startswith(PRODUCT.read_bytes()),
@@ -237,12 +240,13 @@ def qualify(output, creusot_compiler, extra=()):
     audit_source()
     paths = input_paths(extra)
     before = snapshot(paths)
+    tool_identity = kani.kani_install.capture(kani.TEMP)
     records = compare_compilers(output, creusot_compiler)
     with (kani.TEMP / '.kani-runner.lock').open('w') as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         producers = {suite: kani.run(suite, 180) for suite in BRIDGE_SUITES}
     ticket = {'consumer': str(output), 'target': TARGET, 'sources': before,
-              'producers': producers, 'compilers': records}
+              'producers': producers, 'compilers': records, 'toolIdentity': tool_identity}
     verify(ticket, output, paths)
     (output / 'equality-bridge.json').write_text(json.dumps(ticket, indent=2) + '\n')
     return ticket, paths

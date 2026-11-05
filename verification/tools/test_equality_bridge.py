@@ -11,7 +11,19 @@ class EqualityBridgeTests(unittest.TestCase):
     def setUp(self):
         self.consumer = Path('/unused/consumer')
         self.ticket = {'consumer': str(self.consumer), 'target': bridge.TARGET,
-                       'sources': {}, 'producers': {}, 'compilers': {}}
+                       'sources': {}, 'producers': {}, 'compilers': {}, 'toolIdentity': {'fixture': True}}
+        admitted = patch.object(bridge.kani.kani_install, 'verify')
+        self.tool_admission = admitted.start()
+        self.addCleanup(admitted.stop)
+
+    def test_missing_tool_identity_blocks_consumer(self):
+        del self.ticket['toolIdentity']
+        self.reject(self.ticket, 'missing producer qualification')
+        self.tool_admission.assert_not_called()
+
+    def test_tool_content_rejection_blocks_consumer(self):
+        self.tool_admission.side_effect = RuntimeError('changed tool content')
+        self.reject(self.ticket, 'changed tool content')
 
     def reject(self, ticket, message):
         with self.assertRaisesRegex(RuntimeError, message):

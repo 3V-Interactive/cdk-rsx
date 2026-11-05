@@ -15,6 +15,7 @@ import urllib.request
 import uuid
 import buddy_fragments
 import kani_obligations
+import kani_install
 
 ROOT = Path(__file__).resolve().parents[2]
 VERIFY = ROOT / 'verification'
@@ -162,14 +163,22 @@ def git(repo, *args):
     return subprocess.check_output(['git', '-C', str(repo), *args], text=True).strip()
 
 
-def environment():
+def environment(*, provision=False):
+    home = TEMP / 'rustup'
+    require(not home.is_symlink(), 'Kani needs a private proof Rustup home')
+    if not provision:
+        require((home / 'toolchains' / PIN['rust_toolchain'] / 'bin/rustc').is_file(),
+                'Required existing Kani toolchain is absent; implicit installation forbidden')
     env = dict(os.environ)
     # Proof tools never select or modify the SDK's retention compiler.
     for key in ('RUSTC_WRAPPER', 'RUSTC_WORKSPACE_WRAPPER', 'CARGO_ENCODED_RUSTFLAGS',
-                'RUSTFLAGS', 'RUSTUP_TOOLCHAIN', 'RUSTC', 'CARGO_BUILD_TARGET'):
+                'RUSTFLAGS', 'RUSTUP_TOOLCHAIN', 'RUSTC', 'CARGO_BUILD_TARGET',
+                'CARGO', 'LD_LIBRARY_PATH', 'LD_PRELOAD', 'LD_AUDIT'):
         env.pop(key, None)
     env.update(KANI_HOME=str(TEMP / 'kani-home'), RUSTUP_HOME=str(TEMP / 'rustup'),
-               RUSTC=str(KANI / 'toolchain/bin/rustc'),
+               RUSTC=str(KANI / 'toolchain/bin/rustc'), CARGO=str(KANI / 'toolchain/bin/cargo'),
+               RUSTUP_TOOLCHAIN=PIN['rust_toolchain'],
+               PATH=str(KANI / 'toolchain/bin') + ':' + env['PATH'],
                PYTHONDONTWRITEBYTECODE='1')
     return env
 
@@ -188,7 +197,7 @@ def setup():
         urllib.request.urlretrieve(PIN['bundle_url'], bundle)
     require(sha(bundle) == PIN['bundle_sha256'], 'Kani release bundle hash mismatch')
     command([LAUNCHER / 'cargo-kani', 'setup', '--use-local-bundle', bundle],
-            env=environment())
+            env=environment(provision=True))
     require((KANI / 'rust-toolchain-version').read_text().strip() == PIN['rust_toolchain'],
             'Unexpected verifier toolchain')
     print('Installed pinned Kani in verification/tmp; production toolchain untouched')
@@ -252,6 +261,7 @@ def run(suite, timeout):
     kani_obligations.required(suite, EXPECTED_HARNESSES[suite])
     require((LAUNCHER / 'kani').is_file() and (KANI / 'toolchain/bin/rustc').is_file(),
             'Run python3 verification/tools/kani.py setup first')
+    tool_identity = kani_install.capture(TEMP)
     suffix = datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%SZ')
     output = TEMP / 'runs' / (suffix + '-' + suite + '-' + uuid.uuid4().hex[:8])
     output.mkdir(parents=True, exist_ok=False)
@@ -315,7 +325,7 @@ def run(suite, timeout):
         argv = [LAUNCHER / 'kani', main, '--target-dir', output / 'target', *args]
         if suite == 'contracts':
             argv += ['-Z', 'function-contracts', '-Z', 'stubbing']
-    sources += [Path(__file__), Path(__file__).with_suffix('.toml'), *kani_obligations.INPUTS]
+    sources += [Path(__file__), Path(__file__).with_suffix('.toml'), *kani_obligations.INPUTS, *kani_install.INPUTS]
     before = {str(p.relative_to(ROOT)): sha(p) for p in sources}
     if suite != 'page-pool':
         require(hashlib.sha256(original).hexdigest() == before[str(production_source.relative_to(ROOT))],
@@ -323,7 +333,7 @@ def run(suite, timeout):
     identities = {'factory': git(ROOT, 'rev-parse', 'HEAD'),
                   'sdk': git(ROOT / 'cdk-rsx', 'rev-parse', 'HEAD'),
                   'sdkStatus': git(ROOT / 'cdk-rsx', 'status', '--porcelain'),
-                  'sources': before}
+                  'sources': before, 'toolIdentity': tool_identity}
     if suite != 'page-pool':
         identities['stagedSourceSha256'] = sha(staged)
         identities['exactProductionPrefixBytes'] = len(original)
@@ -341,6 +351,7 @@ def run(suite, timeout):
         require(staged.read_bytes() == original + tail, 'Staged source changed during verification')
     require(result_path.is_file(), 'Verifier produced no result; inspect run.log')
     report = json.loads(result_path.read_text())
+    kani_install.verify(tool_identity, TEMP)
     summary = validate_report(report, suite, proc.returncode)
     print(json.dumps({'suite': suite, 'status': 'EXPECTED_COUNTEREXAMPLE' if suite in NEGATIVE_CONTROLS
                       else 'EXPERIMENTAL_UNQUALIFIED' if suite == 'contracts' else 'PASS',
@@ -366,6 +377,7 @@ def main():
         elif options.action == 'tool-help':
             require((LAUNCHER / 'kani').is_file() and (KANI / 'toolchain/bin/rustc').is_file(),
                     'Install the pinned isolated tools before inspecting Kani options')
+            kani_install.capture(TEMP)
             command([LAUNCHER / 'kani', '--help'], env=environment())
         else:
             run(options.suite, options.timeout)

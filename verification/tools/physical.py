@@ -51,6 +51,7 @@ def raw_methods(text):
 
 
 def run(suite, timeout):
+    tool_identity = kani.kani_install.capture(kani.TEMP)
     kani.kani_obligations.required(suite, EXPECTED[suite])
     stamp = datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%SZ')
     output = kani.TEMP / 'runs' / (stamp + '-' + suite + '-' + uuid.uuid4().hex[:8])
@@ -58,7 +59,7 @@ def run(suite, timeout):
     inputs = [PRODUCT, PROOFS / 'kani/window_fixture.rs', PROOFS / 'kani/windows.rs',
               PROOFS / 'kani/negative.rs', PROOFS / 'shared/byte_word.rs',
               Path(__file__), Path(kani.__file__), Path(kani.__file__).with_suffix('.toml'),
-              *kani.kani_obligations.INPUTS]
+              *kani.kani_obligations.INPUTS, *kani.kani_install.INPUTS]
     before = {str(path.relative_to(ROOT)): kani.sha(path) for path in inputs}
     # The receiver context changes deliberately: no page count, unsafe Backing
     # implementation, Pool constructor, saved-format admission or provider claim.
@@ -74,7 +75,7 @@ def run(suite, timeout):
     identities = {'factory': kani.git(ROOT, 'rev-parse', 'HEAD'),
                   'sdk': kani.git(ROOT / 'cdk-rsx', 'rev-parse', 'HEAD'),
                   'sdkStatus': kani.git(ROOT / 'cdk-rsx', 'status', '--porcelain'),
-                  'sources': before, 'staged': staged,
+                  'sources': before, 'toolIdentity': tool_identity, 'staged': staged,
                   'exactSelectedItemBytes': len(selected.encode()),
                   'scope': 'native64 little-endian; selected raw bodies, different receiver, 24-byte windows'}
     (output / 'inputs.json').write_text(json.dumps(identities, indent=2) + '\n')
@@ -96,6 +97,7 @@ def run(suite, timeout):
     kani.require(result.is_file(), 'No complete result: inspect ' + str(output / 'run.log'))
     kani.EXPECTED_HARNESSES.update(EXPECTED)
     kani.NEGATIVE_CONTROLS['physical-negative'] = 'NEGATIVE_CONTROL_BIG_ENDIAN_MATCHES_NATIVE_LITTLE_ENDIAN'
+    kani.kani_install.verify(tool_identity, kani.TEMP)
     summary = kani.validate_report(json.loads(result.read_text()), suite, process.returncode)
     print(json.dumps({'suite': suite, 'summary': summary, 'output': str(output)}, indent=2))
     return output
