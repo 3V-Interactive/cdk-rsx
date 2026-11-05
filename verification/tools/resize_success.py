@@ -6,24 +6,50 @@ import creusot,creusot_report,run_receipt,provider_resource
 ROOT=creusot.ROOT
 PROOF=ROOT/'verification/proofs/allocator/creusot/resize_success.rs'
 SDK=ROOT/'cdk-rsx/ver1/crates/cdk-rsx-platform/src/transient.rs'
+FIXTURE=ROOT/'verification/proofs/allocator/shared/resize_source.rs'
 EXPECTED={name+'/proof.json':'vc_'+name for name in ('run_geometry_proof','retire','geometry_owning_witness','copy_owning_witness','retirement_owning_witness')}
+EXPECTED.update({
+ 'impl_ResizeSource/allocate_pages_proof/proof.json':'vc_allocate_pages_proof',
+ 'impl_ResizeSource/release_pages_proof/proof.json':'vc_release_pages_proof',
+ **{'impl_DirectPath/'+name+'_proof/proof.json':'vc_'+name+'_proof' for name in ('allocate','release','resize')},
+})
 
 def stage(output):
     source=SDK.read_text();proof=PROOF.read_text()
     creusot.require(re.findall(r'#\[trusted\]\s*fn (\w+)',proof)==['layout_size','layout_align'], 'Unexpected trusted model')
-    creusot.require(proof.count('#[trusted]')==3 and 'Ghost::conjure' not in proof and not re.search(r'\b(?:assume|admit)\s*!?\(',proof),'Unexpected assumption')
+    creusot.require(proof.count('#[trusted]')==4 and 'Ghost::conjure' not in proof and not re.search(r'\b(?:assume|admit)\s*!?\(',proof),'Unexpected assumption')
     target=provider_resource.complete_item(source,'fn run_geometry(')
     creusot.require(creusot.function_body(target,'run_geometry')==creusot.function_body(proof,'run_geometry_proof'),'Geometry source mismatch')
     creusot.require(creusot.function_body(proof,'copy_bytes')=='{\n    unsafe { core::ptr::copy_nonoverlapping(source, destination, count) }\n}','Copy primitive body changed')
+    allocate=provider_resource.complete_item(source,'pub unsafe fn allocate(')
+    release=provider_resource.complete_item(source,'pub unsafe fn release(')
+    resize=provider_resource.complete_item(source,'pub unsafe fn resize_layout(')
+    a=allocate.index('            let Some((count, alignment)) = run_geometry(layout) else {')
+    direct_allocate=allocate[a:allocate.rindex('        }\n    }')]
+    a=release.index('            let (count, _) = run_geometry(layout).expect(')
+    direct_release=release[a:release.rindex('        }\n    }')]
+    a=resize.index('        let result = unsafe { self.allocate(source, new, priority) };')
+    move=resize[a:resize.rindex('    }')]
+    trait=provider_resource.complete_item(source,'pub unsafe trait PageSource')
+    fixture=FIXTURE.read_text()
+    marker='#[creusot_std::prelude::trusted]'
+    staged_fixture=re.sub(r'(?m)^(    )((?:unsafe )?fn )',lambda m:m[1]+marker+'\n'+m[1]+m[2],fixture)
+    creusot.require(re.sub(r'(?m)^    #\[creusot_std::prelude::trusted\]\n','',staged_fixture)==fixture,'Fixture source changed')
     (output/'src').mkdir();(output/'src/resize_success.rs').write_text(proof)
     page=next(line for line in source.splitlines() if line.startswith('pub const PAGE:'))
-    (output/'src/lib.rs').write_text('#![allow(dead_code,unexpected_cfgs)]\n#![deny(creusot::contractless_external_function)]\nuse creusot_std::prelude::*;\nuse core::alloc::Layout;\n#[trusted]\n#[constant(eval)]\n'+page+'\n#[trusted]\n'+target+'\n#[path="resize_success.rs"] mod resize;\n')
+    root='#![allow(dead_code,unexpected_cfgs)]\n#![deny(creusot::contractless_external_function)]\nuse creusot_std::prelude::*;\nuse core::{alloc::Layout,ptr::{self,NonNull}};\n#[trusted]\n#[constant(eval)]\n'+page+'\n#[trusted]\n'+target+'\n'+trait+'\n'+staged_fixture
+    root+='\nstruct WritePriority(pub u8);\nstruct DirectPath;\nimpl DirectPath {\n'
+    root+='#[trusted]\nunsafe fn allocate(&mut self, source: &mut ResizeSource, layout: Layout, priority: WritePriority) -> *mut u8 {\n'+direct_allocate+'}\n'
+    root+='#[trusted]\nunsafe fn release(&mut self, source: &mut ResizeSource, pointer: *mut u8, layout: Layout) {\n'+direct_release+'}\n'
+    root+='#[trusted]\nunsafe fn resize(&mut self, source: &mut ResizeSource, pointer: *mut u8, old: Layout, new: Layout, priority: WritePriority) -> *mut u8 {\n'+move+'}\n}\n'
+    root+='#[path="resize_success.rs"] mod resize;\n'
+    (output/'src/lib.rs').write_text(root)
     for name in ('Cargo.toml','Cargo.lock','why3find.json'):(output/name).write_bytes((creusot.PROOF_DIR/name).read_bytes())
     return {str(p.relative_to(output)):creusot.sha(p) for p in output.rglob('*') if p.is_file()}
 
 def run(translate):
     creusot.validate_source();binaries=creusot.validate_binaries()
-    paths=[PROOF,SDK,Path(__file__),Path(creusot.__file__),Path(creusot.__file__).with_suffix('.toml'),Path(creusot.__file__).with_suffix('.nix'),Path(creusot_report.__file__),Path(run_receipt.__file__),Path(provider_resource.__file__),*creusot.FRONTEND_PATCHES,*[creusot.PROOF_DIR/n for n in ('Cargo.toml','Cargo.lock','why3find.json')]]
+    paths=[PROOF,SDK,FIXTURE,Path(__file__),Path(creusot.__file__),Path(creusot.__file__).with_suffix('.toml'),Path(creusot.__file__).with_suffix('.nix'),Path(creusot_report.__file__),Path(run_receipt.__file__),Path(provider_resource.__file__),*creusot.FRONTEND_PATCHES,*[creusot.PROOF_DIR/n for n in ('Cargo.toml','Cargo.lock','why3find.json')]]
     before={str(p.relative_to(ROOT)):creusot.sha(p) for p in paths}
     out=creusot.TEMP/('resize-success-'+datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%SZ')+'-'+uuid.uuid4().hex[:8]);out.mkdir();staged=stage(out)
     receipt=run_receipt.write(ROOT,out,{'sources':before,'staged':staged,'binaries':binaries,'scope':'Layout/copy/linear retirement frontend checkpoint; no Heap resize theorem'})

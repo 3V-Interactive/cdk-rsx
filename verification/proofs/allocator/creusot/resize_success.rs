@@ -108,3 +108,174 @@ fn retirement_owning_witness() {
     let bytes = unsafe { Perm::to_box(pointer, owner) };
     assert!(bytes.len() == 37);
 }
+
+struct RunCaps {
+    old_live: Option<Perm<*const [u8]>>,
+    new_available: Option<Perm<*const [u8]>>,
+    new_live: Option<Perm<*const [u8]>>,
+    returned_old: Option<Perm<*const [u8]>>,
+}
+#[logic(open(self))]
+fn key(slot: Option<Perm<*const [u8]>>) -> Option<*const [u8]> {
+    match slot { None => None, Some(own) => Some(*own.ward()) }
+}
+#[logic(open(self))]
+fn bytes(slot: Option<Perm<*const [u8]>>) -> creusot_std::logic::Seq<u8> {
+    match slot { None => creusot_std::logic::Seq::empty(), Some(own) => own.val_unsized()@ }
+}
+#[logic(open(self))]
+fn source_ready(source: ResizeSource, caps: RunCaps) -> bool {
+    pearlite! {
+        source.old_count == 1usize && source.new_count == 2usize
+        && source.old_base != core::ptr::null_mut() && source.new_base != core::ptr::null_mut()
+        && source.old_live && !source.new_live && source.allocations == 1usize && source.releases == 0usize
+        && (match caps.old_live { None => false, Some(own) => own.ward().thin() == source.old_base
+            && own.val_unsized()@.len() == PAGE@ && own.ward().is_aligned_to_logic(PAGE) })
+        && (match caps.new_available { None => false, Some(own) => own.ward().thin() == source.new_base
+            && own.val_unsized()@.len() == 2 * PAGE@ && own.ward().is_aligned_to_logic(PAGE) })
+        && key(caps.new_live) == None && key(caps.returned_old) == None
+    }
+}
+#[logic(open(self))]
+fn acquired(source: ResizeSource, caps: RunCaps) -> bool {
+    pearlite! {
+        source.old_count == 1usize && source.new_count == 2usize
+        && source.old_base != core::ptr::null_mut() && source.new_base != core::ptr::null_mut()
+        && source.old_live && source.new_live && source.allocations == 2usize && source.releases == 0usize
+        && (match caps.old_live { None => false, Some(own) => own.ward().thin() == source.old_base
+            && own.val_unsized()@.len() == PAGE@ && own.ward().is_aligned_to_logic(PAGE) })
+        && (match caps.new_live { None => false, Some(own) => own.ward().thin() == source.new_base
+            && own.val_unsized()@.len() == 2 * PAGE@ && own.ward().is_aligned_to_logic(PAGE) })
+        && key(caps.new_available) == None && key(caps.returned_old) == None
+    }
+}
+
+#[trusted]
+#[erasure(core::ptr::write_bytes::<u8>)]
+#[requires((**own).ward().thin() == pointer && count@ == (**own).val_unsized()@.len())]
+#[ensures((^*own).ward() == (**own).ward())]
+#[ensures((^*own).val_unsized()@.len() == count@)]
+#[ensures(forall<i> 0 <= i && i < count@ ==> (^*own).val_unsized()@[i] == value)]
+unsafe fn overwrite_returned(pointer: *mut u8, value: u8, count: usize, own: Ghost<&mut Perm<*const [u8]>>) {
+    unsafe { core::ptr::write_bytes(pointer, value, count) }
+}
+
+impl ResizeSource {
+    #[erasure(<ResizeSource as PageSource>::allocate_pages)]
+    #[requires(source_ready(*self, **caps) && count == 2usize && alignment_pages == 1usize)]
+    #[ensures(acquired(^self, ^*caps))]
+    #[ensures(key((^*caps).old_live) == key((**caps).old_live))]
+    #[ensures(bytes((^*caps).old_live) == bytes((**caps).old_live))]
+    #[ensures(key((^*caps).new_live) == key((**caps).new_available))]
+    #[ensures(bytes((^*caps).new_live) == bytes((**caps).new_available))]
+    #[ensures((^self).old_base == self.old_base && (^self).new_base == self.new_base)]
+    #[ensures(match result { None => false, Some(pointer) => pointer@ == self.new_base })]
+    unsafe fn allocate_pages_proof(&mut self, count: usize, alignment_pages: usize,
+        mut caps: Ghost<&mut RunCaps>) -> Option<NonNull<u8>> {
+        assert!(alignment_pages == 1);
+        let pointer = if self.allocations == 0 {
+            assert!(count == self.old_count && !self.old_live);
+            self.old_live = true;
+            self.old_base
+        } else {
+            assert!(self.allocations == 1 && self.old_live && !self.new_live && count == self.new_count);
+            self.new_live = true;
+            self.new_base
+        };
+        self.allocations += 1;
+        ghost! { (**caps).new_live = (**caps).new_available.take(); };
+        NonNull::new(pointer)
+    }
+
+    #[erasure(<ResizeSource as PageSource>::release_pages)]
+    #[requires(acquired(*self, **caps))]
+    #[requires(base@ == self.old_base && count == 1usize)]
+    #[ensures((^self).old_base == self.old_base && (^self).new_base == self.new_base)]
+    #[ensures((^self).old_count == self.old_count && (^self).new_count == self.new_count)]
+    #[ensures(!(^self).old_live && (^self).new_live && (^self).releases == 1usize && (^self).allocations == 2usize)]
+    #[ensures((^self).released_base == self.old_base && (^self).released_count == 1usize)]
+    #[ensures(key((^*caps).old_live) == None && key((^*caps).new_available) == None)]
+    #[ensures(key((^*caps).returned_old) == key((**caps).old_live))]
+    #[ensures(key((^*caps).new_live) == key((**caps).new_live))]
+    #[ensures(bytes((^*caps).new_live) == bytes((**caps).new_live))]
+    unsafe fn release_pages_proof(&mut self, base: NonNull<u8>, count: usize,
+        mut caps: Ghost<&mut RunCaps>) {
+        assert!(self.old_live && self.new_live && self.releases == 0);
+        assert!(base.as_ptr() == self.old_base && count == self.old_count);
+        self.old_live = false;
+        self.releases += 1;
+        self.released_base = base.as_ptr();
+        self.released_count = count;
+        ghost! { (**caps).returned_old = (**caps).old_live.take(); };
+        unsafe { overwrite_returned(self.old_base, 0xd9, self.old_count * PAGE,
+            ghost!((**caps).returned_old.as_mut().unwrap())); }
+    }
+}
+
+impl DirectPath {
+    #[erasure(super::DirectPath::allocate)]
+    #[requires(source_ready(*source, **caps))]
+    #[requires(layout_align(layout) == PAGE && layout_size(layout) == 65537usize)]
+    #[ensures(acquired(^source, ^*caps))]
+    #[ensures(result == source.new_base && result != core::ptr::null_mut())]
+    #[ensures((^source).old_base == source.old_base && (^source).new_base == source.new_base)]
+    #[ensures(bytes((^*caps).old_live) == bytes((**caps).old_live))]
+    #[ensures(bytes((^*caps).new_live) == bytes((**caps).new_available))]
+    #[ensures(key((^*caps).old_live) == key((**caps).old_live))]
+    #[ensures(key((^*caps).new_live) == key((**caps).new_available))]
+    unsafe fn allocate_proof(&mut self, source: &mut ResizeSource, layout: Layout, priority: WritePriority,
+        mut caps: Ghost<&mut RunCaps>) -> *mut u8 {
+        let Some((count, alignment)) = run_geometry_proof(layout) else {
+            return ptr::null_mut();
+        };
+        unsafe {
+            source
+                .allocate_pages_proof(count, alignment, ghost!(&mut **caps))
+                .map_or(ptr::null_mut(), NonNull::as_ptr)
+        }
+    }
+
+    #[erasure(super::DirectPath::release)]
+    #[requires(acquired(*source, **caps) && pointer == source.old_base)]
+    #[requires(layout_align(layout) == PAGE && layout_size(layout) == 37usize)]
+    #[ensures(!(^source).old_live && (^source).new_live && (^source).releases == 1usize)]
+    #[ensures((^source).released_base == source.old_base && (^source).released_count == 1usize)]
+    #[ensures((^source).old_base == source.old_base && (^source).new_base == source.new_base)]
+    #[ensures(key((^*caps).old_live) == None && key((^*caps).new_available) == None)]
+    #[ensures(key((^*caps).returned_old) == key((**caps).old_live))]
+    #[ensures(key((^*caps).new_live) == key((**caps).new_live))]
+    #[ensures(bytes((^*caps).new_live) == bytes((**caps).new_live))]
+    unsafe fn release_proof(&mut self, source: &mut ResizeSource, pointer: *mut u8, layout: Layout,
+        caps: Ghost<&mut RunCaps>) {
+        let (count, _) = run_geometry_proof(layout).expect("live allocation has valid geometry");
+        unsafe { source.release_pages_proof(NonNull::new_unchecked(pointer), count, caps); }
+    }
+
+    #[erasure(super::DirectPath::resize)]
+    #[requires(source_ready(*source, **caps) && pointer == source.old_base)]
+    #[requires(layout_align(old) == PAGE && layout_size(old) == 37usize)]
+    #[requires(layout_align(new) == PAGE && layout_size(new) == 65537usize)]
+    #[ensures(result == source.new_base && result != core::ptr::null_mut())]
+    #[ensures(!(^source).old_live && (^source).new_live && (^source).releases == 1usize)]
+    #[ensures((^source).released_base == source.old_base && (^source).released_count == 1usize)]
+    #[ensures(key((^*caps).old_live) == None && key((^*caps).new_available) == None)]
+    #[ensures(key((^*caps).returned_old) == key((**caps).old_live))]
+    #[ensures(key((^*caps).new_live) == key((**caps).new_available))]
+    #[ensures(forall<i> 0 <= i && i < 2 * PAGE@ ==> bytes((^*caps).new_live)[i] ==
+        if i < 37 { bytes((**caps).old_live)[i] } else { bytes((**caps).new_available)[i] })]
+    unsafe fn resize_proof(&mut self, source: &mut ResizeSource, pointer: *mut u8,
+        old: Layout, new: Layout, priority: WritePriority, mut caps: Ghost<&mut RunCaps>) -> *mut u8 {
+        let result = unsafe { self.allocate_proof(source, new, priority, ghost!(&mut **caps)) };
+        if !result.is_null() {
+            unsafe {
+                ghost! {
+                    (**caps).old_live.as_mut().unwrap().disjoint_lemma((**caps).new_live.as_ref().unwrap());
+                };
+                copy_bytes(pointer, result, old.size().min(new.size()),
+                    ghost!((**caps).old_live.as_ref().unwrap()), ghost!((**caps).new_live.as_mut().unwrap()));
+                self.release_proof(source, pointer, old, ghost!(&mut **caps));
+            }
+        }
+        result
+    }
+}
