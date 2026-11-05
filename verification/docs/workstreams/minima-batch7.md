@@ -117,3 +117,15 @@ this final pair and finds no runtime blocker; it separately excludes RRT/Nyxus
 from the changed dependency/interpretation paths. Generated Wasm,
 receipts, server state, native output and solver files remain ignored. Only
 authored proof/test/tool source and this scope note are committed.
+
+## Artifact and source-binding follow-ups
+
+At root `897ea1e0`/SDK16, the paired target witness is freshly replayed with
+executables sealed before and after use: baseline
+`20261105T205959Z-minima-target-baseline-d4497561`, fixed
+`20261105T210002Z-minima-target-fixed-731d3225`. Both pass their exact expected
+outcomes and retain the earlier matched body costs. They do not relabel the
+original `a1167de9` runs. The later `b3634f6a` staging guard binds allocator and
+metadata import substitutions exactly; its 23 focused context/artifact tests
+pass. This is witness-admission precision, not an additional ownership theorem
+or a new SDK runtime change.
