@@ -83,9 +83,9 @@ fn actual_dense_callback_frames_loans_rejoins_owner_and_returns_error() {
     kani::assume(query < 32);
     let query = query as usize;
     assert!(bytes[query] == if query == 16 { 0x71 } else if query == 8 + index { value } else { original[query] });
-    kani::cover!(fail && original[index] == 0xa5 && value == 0x31 && index == 7,
+    kani::cover!(fail && original[8 + index] == 0xa5 && value == 0x31 && index == 7,
                  "actual callback returns error after its exact native byte effect and owner rejoin");
-    kani::cover!(!fail && query == 31 && original[31] == 0xa5 && value == 0x31,
+    kani::cover!(!fail && query == 31 && original[31] == 0xa5 && original[8 + index] != value && value == 0x31,
                  "actual callback normal return preserves a distant neighbor byte");
 }
 
