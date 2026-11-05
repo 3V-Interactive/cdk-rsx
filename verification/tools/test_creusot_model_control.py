@@ -46,6 +46,9 @@ class ModelControlSupport(unittest.TestCase):
 
     def test_only_confirmed_controls_select_the_existing_ceil_producer_with_their_anchor(self):
         self.assertEqual(creusot.MODEL_CONTROL_SUPPORT, {
+            'claim-root-frame-model': ('claim/search/committed_request',),
+            'claim-skip-model': ('claim/search/committed_cursor_bound',),
+            'claim-exhaustion-model': ('claim/search/committed_request',),
             'count-model': ('counting/ceil32_model_checked',),
             'equality-model': ('counting/ceil32_model_checked',),
         })
@@ -54,9 +57,17 @@ class ModelControlSupport(unittest.TestCase):
         for control, values in creusot.MODEL_CONTROLS.items():
             if control in creusot.MODEL_CONTROL_SUPPORT:
                 self.assertEqual(creusot.model_control_paths(control),
-                                 ('page_pool/proof/' + values[3], 'page_pool/proof/counting/ceil32_model_checked'))
+                                 ('page_pool/proof/' + values[3], *(
+                                     'page_pool/proof/' + value for value in creusot.MODEL_CONTROL_SUPPORT[control])))
             else:
                 self.assertEqual(creusot.model_control_paths(control), ('page_pool/proof/' + values[3],))
+
+    def test_registered_model_controls_target_one_current_source_anchor(self):
+        for name, (file, old, new, target) in creusot.MODEL_CONTROLS.items():
+            with self.subTest(control=name):
+                self.assertEqual((creusot.PROOF_DIR / file).read_text().count(old), 1)
+                self.assertNotEqual(old, new)
+                self.assertIn(target + '/proof.json', reports.EXPECTED)
 
     def test_open_only_anchor_and_closed_support_imports_are_admitted(self):
         self.assertEqual(self.validate(), {'files': 2, 'goal_count': 3, 'prover_leaves': 2, 'open_goals': 1})

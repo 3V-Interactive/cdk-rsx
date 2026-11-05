@@ -696,13 +696,33 @@ pub(super) fn claim_without_growth<B: Backing + provider::ResourceBacking>(pool:
     pool.claim_proof(Owner::Runtime, count, 1, state)
 }
 
+/// Any aligned free committed interval suffices, even behind fragmentation.
+#[requires(config_well_formed(pool.config))]
+#[requires(physical_bound(pool.backing, **state) && physical_ready(**state))]
+#[requires(saved_valid(physical_words(**state), pool.config, page_count(**state)))]
+#[requires(committed_fit(physical_words(**state), pool.config, count, alignment, page_count(**state)))]
+#[ensures(match result { Ok(run) => run.count == count, _ => false })]
+#[ensures(match result { Ok(run) => run.start@ + run.count@ <= page_count(**state)@, _ => false })]
+#[ensures(pool.config == (^pool).config)]
+#[ensures(physical_bound((^pool).backing, ^*state) && physical_ready(^*state))]
+#[ensures(pool_key(^pool).0 == pool_key(*pool).0 && physical_key(^*state) == physical_key(**state))]
+#[ensures(physical_byte_key(^*state) == physical_byte_key(**state))]
+#[ensures(end_control(^*state) == end_control(**state))]
+#[ensures(backing_end((^pool).backing) == backing_end(pool.backing))]
+#[ensures(page_count(^*state) == page_count(**state))]
+pub(super) fn claim_committed_without_growth<B: Backing + provider::ResourceBacking>(
+    pool: &mut Pool<B>, count: usize, alignment: usize,
+    state: Ghost<&mut PhysicalState>) -> Result<Run, PoolError> {
+    pool.claim_committed_proof(Owner::Runtime, count, alignment, state)
+}
+
 /// A concrete saved image satisfying the ordinary successful-client hypotheses.
 #[check(ghost)]
 #[bitwise_proof]
 fn claim_positive_witness() {
-    let config = snapshot!(Config {
+    let config = Config {
         reserved_pages: 1usize, max_pages: 8usize, alignment_origin: 0usize, protected: None,
-    });
+    };
     let image = snapshot!(Seq::create(PAGE_BYTES@ / 8, |i|
         if i == HEADER_OFFSET@ / 8 { 2u64 }
         else if i == HEADER_OFFSET@ / 8 + 1 { !2u64 }
@@ -715,23 +735,25 @@ fn claim_positive_witness() {
             || i == HEAD_SUMMARY_OFFSET@ / 8 || i == END_SUMMARY_OFFSET@ / 8 { 1u64 }
         else if FREE_OFFSET@ / 8 <= i && i < HEAD_SUMMARY_OFFSET@ / 8 { !0u64 }
         else { 0u64 }));
-    proof_assert!(config_well_formed(*config));
+    proof_assert!(config_well_formed(config));
     proof_assert!(forall<q: usize> q < MAX_PAGES ==>
         owner_bits(*image, q) == if q == 0usize { 3u64 } else { 0u64 });
     proof_assert!(forall<q: usize> q < MAX_PAGES ==>
         table_bit(*image, HEAD_OFFSET, q) == (q == 0usize)
         && table_bit(*image, END_OFFSET, q) == (q == 0usize));
     proof_assert!(partition(*image));
-    proof_assert!(saved_header(*image, *config, 2usize));
-    proof_assert!(forall<q: usize> q < MAX_PAGES ==> config_control(*config, q) == (q == 0usize));
-    proof_assert!(saved_coverage(*image, *config));
+    proof_assert!(saved_header(*image, config, 2usize));
+    proof_assert!(forall<q: usize> q < MAX_PAGES ==> config_control(config, q) == (q == 0usize));
+    proof_assert!(saved_coverage(*image, config));
     proof_assert!(forall<n: usize> n < OWNER_WORDS ==>
         word_at(*image, OWNER_OFFSET, n) == if n == 0usize { 3u64 } else { 0u64 });
     proof_assert!(free_consistent(*image));
     proof_assert!(boundary_consistent(*image, HEAD_OFFSET, HEAD_SUMMARY_OFFSET));
     proof_assert!(boundary_consistent(*image, END_OFFSET, END_SUMMARY_OFFSET));
-    proof_assert!(saved_valid(*image, *config, 2usize));
-    proof_assert!(immediate(*image, *config, Owner::Runtime, 1usize, 1usize));
+    proof_assert!(saved_valid(*image, config, 2usize));
+    proof_assert!(immediate(*image, config, Owner::Runtime, 1usize, 1usize));
+    committed_admit(image, config, 1usize, 1usize, snapshot!(2usize), 1usize);
+    proof_assert!(committed_fit(*image, config, 1usize, 1usize, 2usize));
 }
 
 
@@ -746,3 +768,143 @@ fn claim_invalid_client<B: Backing + provider::ResourceBacking>(pool: &mut Pool<
     state: Ghost<&mut PhysicalState>) -> Result<Run, PoolError> {
     pool.claim_proof(Owner::Control, count, alignment, state)
 }
+
+// Quantified search facts stay behind checked helper contracts so the main
+// byte/resource transition does not repeatedly expand the candidate predicate.
+mod search {
+    use super::*;
+    use super::super::free_queries::all_occupied;
+
+    // A candidate is wholly committed: finding it must not depend on provider growth.
+    // Its absolute aligned address is representable, including the rounding margin
+    // implied by a power-of-two alignment. Ownership remains an independent premise.
+    #[logic(open(self))]
+    pub(in super::super) fn committed_candidate(words: Seq<u64>, config: Config,
+        count: usize, alignment: usize, pages: usize, start: usize) -> bool {
+        pearlite! { 0usize < count && alignment != 0usize
+            && alignment & (alignment - 1usize) == 0usize
+            && config.reserved_pages <= start && pages <= config.max_pages
+            && start@ + count@ <= pages@
+            && start@ + config.alignment_origin@ <= usize::MAX@
+            && (start + config.alignment_origin) & (alignment - 1usize) == 0usize
+            && all_owned(words, start, start + count, 0u64) }
+    }
+
+    #[logic(open(self))]
+    pub(in super::super) fn committed_fit(words: Seq<u64>, config: Config,
+        count: usize, alignment: usize, pages: usize) -> bool {
+        pearlite! { exists<start: usize> committed_candidate(words, config, count, alignment, pages, start) }
+    }
+
+    #[logic(open(self))]
+    pub(in super::super) fn no_fit_before(words: Seq<u64>, config: Config, count: usize,
+        alignment: usize, pages: usize, cursor: usize) -> bool {
+        pearlite! { forall<start: usize> start < cursor ==>
+            !committed_candidate(words, config, count, alignment, pages, start) }
+    }
+
+    /// Introduce an explicit admitted interval; this proves the existential premise.
+    #[check(ghost)]
+    #[requires(0usize < count && alignment != 0usize
+        && alignment & (alignment - 1usize) == 0usize)]
+    #[requires(config.reserved_pages <= start && *pages <= config.max_pages)]
+    #[requires(start@ + count@ <= (*pages)@)]
+    #[requires(start@ + config.alignment_origin@ <= usize::MAX@)]
+    #[requires((start + config.alignment_origin) & (alignment - 1usize) == 0usize)]
+    #[requires(all_owned(*image, start, start + count, 0u64))]
+    #[ensures(committed_fit(*image, config, count, alignment, *pages))]
+    pub(in super::super) fn committed_admit(image: Snapshot<Seq<u64>>, config: Config,
+        count: usize, alignment: usize, pages: Snapshot<usize>, start: usize) {
+        proof_assert!(committed_candidate(*image, config, count, alignment, *pages, start));
+    }
+
+    #[check(ghost)]
+    #[requires(config_well_formed(config))]
+    #[ensures(committed_fit(*image, config, count, alignment, *pages) ==>
+        0usize < count && count <= config.max_pages && alignment != 0usize
+        && alignment & (alignment - 1usize) == 0usize)]
+    #[ensures(no_fit_before(*image, config, count, alignment, *pages, config.reserved_pages))]
+    pub(in super::super) fn committed_request(image: Snapshot<Seq<u64>>, config: Config,
+        count: usize, alignment: usize, pages: Snapshot<usize>) {}
+
+    #[check(ghost)]
+    #[bitwise_proof]
+    #[requires(config_well_formed(config))]
+    #[requires(no_fit_before(*image, config, count, alignment, *pages, cursor))]
+    #[requires((choice == None) == (cursor >= config.max_pages || all_occupied(*image, cursor, MAX_PAGES)))]
+    #[requires(match choice { None => true, Some(found) =>
+        cursor < config.max_pages && cursor <= found && found < MAX_PAGES
+        && owner_bits(*image, found) == 0u64 && all_occupied(*image, cursor, found),
+    })]
+    #[ensures(committed_fit(*image, config, count, alignment, *pages) ==> choice != None)]
+    #[ensures(forall<found: usize> choice == Some(found) ==>
+        no_fit_before(*image, config, count, alignment, *pages, found))]
+    pub(in super::super) fn committed_free_choice(image: Snapshot<Seq<u64>>, config: Config, count: usize,
+        alignment: usize, pages: Snapshot<usize>, cursor: usize, choice: Option<usize>) {
+        proof_assert!(forall<start: usize> committed_candidate(*image, config, count, alignment, *pages, start) ==>
+            start < MAX_PAGES && start < start + count);
+        proof_assert!(forall<start: usize> committed_candidate(*image, config, count, alignment, *pages, start) ==>
+            owner_bits(*image, start) == 0u64);
+    }
+
+    #[check(ghost)]
+    #[bitwise_proof]
+    #[requires(alignment != 0usize && alignment & (alignment - 1usize) == 0usize)]
+    #[ensures(forall<from: usize, target: usize> from <= target
+        && target & (alignment - 1usize) == 0usize ==>
+        from@ + alignment@ - 1 <= usize::MAX@
+        && (from + (alignment - 1usize)) & !(alignment - 1usize) <= target)]
+    pub(in super::super) fn aligned_ceiling_bound(alignment: usize) {}
+
+    #[check(ghost)]
+    #[bitwise_proof]
+    #[requires(config_well_formed(config))]
+    #[requires(no_fit_before(*image, config, count, alignment, *pages, from))]
+    #[requires(alignment != 0usize && alignment & (alignment - 1usize) == 0usize)]
+    #[ensures(committed_fit(*image, config, count, alignment, *pages) ==>
+        from@ + config.alignment_origin@ + alignment@ - 1 <= usize::MAX@)]
+    pub(in super::super) fn committed_rounding_safe(image: Snapshot<Seq<u64>>, config: Config,
+        count: usize, alignment: usize, pages: Snapshot<usize>, from: usize) {
+        aligned_ceiling_bound(alignment);
+        proof_assert!(forall<start: usize> committed_candidate(*image, config, count, alignment, *pages, start) ==>
+            (start + config.alignment_origin)@ == start@ + config.alignment_origin@);
+        proof_assert!(forall<start: usize> committed_candidate(*image, config, count, alignment, *pages, start) ==>
+            start@ + config.alignment_origin@ + alignment@ - 1 <= usize::MAX@);
+    }
+
+    #[check(ghost)]
+    #[bitwise_proof]
+    #[requires(config_well_formed(config))]
+    #[requires(no_fit_before(*image, config, count, alignment, *pages, from))]
+    #[requires(alignment != 0usize && alignment & (alignment - 1usize) == 0usize)]
+    #[requires(from@ + config.alignment_origin@ + alignment@ - 1 <= usize::MAX@)]
+    #[requires(candidate == ((from + config.alignment_origin + (alignment - 1usize))
+        & !(alignment - 1usize)) - config.alignment_origin)]
+    #[ensures(no_fit_before(*image, config, count, alignment, *pages, candidate))]
+    pub(in super::super) fn committed_rounding_keeps_candidate(image: Snapshot<Seq<u64>>, config: Config,
+        count: usize, alignment: usize, pages: Snapshot<usize>, from: usize, candidate: usize) {
+        aligned_ceiling_bound(alignment);
+    }
+
+    #[check(ghost)]
+    #[requires(config_well_formed(config))]
+    #[requires(no_fit_before(*image, config, count, alignment, *pages, cursor))]
+    #[ensures(committed_fit(*image, config, count, alignment, *pages) ==>
+        cursor@ + count@ <= (*pages)@ && cursor@ + count@ <= config.max_pages@)]
+    pub(in super::super) fn committed_cursor_bound(image: Snapshot<Seq<u64>>, config: Config,
+        count: usize, alignment: usize, pages: Snapshot<usize>, cursor: usize) {}
+
+    #[check(ghost)]
+    #[requires(config_well_formed(config))]
+    #[requires(no_fit_before(*image, config, count, alignment, *pages, cursor))]
+    #[requires(cursor <= used && used@ < cursor@ + count@ && used < MAX_PAGES)]
+    #[requires(owner_bits(*image, used) != 0u64)]
+    #[ensures(no_fit_before(*image, config, count, alignment, *pages, used + 1usize))]
+    pub(in super::super) fn committed_skip_occupied(image: Snapshot<Seq<u64>>, config: Config,
+        count: usize, alignment: usize, pages: Snapshot<usize>, cursor: usize, used: usize) {}
+
+}
+pub(super) use search::*;
+
+
+#[path="claim_completeness.rs"] mod completeness;
