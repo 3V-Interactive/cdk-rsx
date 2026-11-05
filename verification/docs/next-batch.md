@@ -1,5 +1,10 @@
 # Next verification batch
 
+This is the historical plan used for [batch 7](parallel-batch7.md).
+The latest source reassessment and proposed work are in the
+[batch-8 proposal](next-batch8.md). Its results do not rewrite this plan's
+original source identities or research findings.
+
 Assessment: 5 November 2026, factory
 `87b7233794da334e03f8fa0b714a9b3cd902efa6`, SDK
 `409a7176096c06c2dd9b7e491e8dc630951e83b4`.

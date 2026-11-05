@@ -71,10 +71,11 @@ Solver splitting changes the leaf count, not logical coverage. Later host-only
 diagnostic replays and combined tool tests retain separate identities; no new
 physical-memory or target guarantee follows from admission hardening.
 
-The [board-wide research and next-batch plan](next-batch.md) records the latest
-source audit: remaining older-runner receipt gaps, resource/representation
-handoffs, conditional engine pilots and explicitly deferred target/owner work.
-It adds no new executed theorem and keeps the qualified identities above intact.
+The [post-batch-7 research and next-batch proposal](next-batch8.md) records the
+latest source audit: selected target-config/Verus runner alignment, chainable
+resource contracts, actual allocator/engine ownership and conditional Store
+consumers. It adds no executed theorem and keeps all qualified identities above
+intact. The [earlier plan](next-batch.md) retains the batch-7 assignments.
 
 The [seventh batch status](parallel-batch7.md) adds actual claim-search
 completeness, conditional slab partition and selected owning resize contracts,
