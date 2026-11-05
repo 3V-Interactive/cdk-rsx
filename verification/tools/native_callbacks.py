@@ -25,6 +25,7 @@ SUPPORT = PROOFS / 'native_callbacks_support.rs'
 NATIVE = ROOT / 'verification/proofs/provider/native/native_callbacks_borrows.rs'
 MANIFEST = Path(__file__).with_suffix('.toml')
 PREFIX = 'memory::proofs::'
+INITIALIZE_LOOP = '_RNvMs_NtNtCs92CoSSnyEbs_4main6memory9page_poolINtB4_4PoolNtB6_10VecBackingE10initializeB8_.0'
 SUITES = {
     'initialization-research': ('native_callbacks_feasibility.rs', {PREFIX + 'actual_native_initialization_frontend'}),
     'bounds-research': ('native_callbacks_feasibility.rs', {PREFIX + 'actual_native_bounds_frontend'}),
@@ -113,6 +114,7 @@ def run(suite, timeout):
     output = output_dir(suite)
     staged = stage(output, suite)
     receipt = run_receipt.write(ROOT, output, {'sources': before, 'staged': staged, 'toolIdentity': tools, 'hostStackBytes': list(resource.getrlimit(resource.RLIMIT_STACK)),
+        'loopUnwind': {'default': 10, INITIALIZE_LOOP: 50},
         'scope': 'native64, actual unchanged VecMemory/VecBounds/Region/Pool source; five preallocated '
                  'pages, actual initialize/install and Store/Runtime/Store claims; no growth, release '
                  'or arbitrary prior histories; concrete byte/loan frames under Kani model; not a '
@@ -125,6 +127,9 @@ def run(suite, timeout):
                '--export-json', output / 'result.json']
     if len(SUITES[suite][1]) == 1:
         command += ['--harness', next(iter(SUITES[suite][1]))]
+    # Keep all unwinding assertions: 50 only for the real 48-word free-summary
+    # initializer; every other loop retains the smaller checked bound.
+    command += ['--cbmc-args', '--unwindset', INITIALIZE_LOOP + ':50']
     print('Actual native callbacks ' + suite + ': ' + str(output), flush=True)
     with (output / 'run.log').open('w') as log:
         process = subprocess.run([str(x) for x in command], cwd=ROOT, env=env,
