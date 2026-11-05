@@ -58,14 +58,14 @@ class SplitCorrespondenceTests(unittest.TestCase):
 
     def test_logical_control_requires_exact_exit_and_only_designated_diagnostic(self):
         log = "Goal Coma.vc_split_metadata_proof: failed\nError: 1 unproved file\nError: 'why3find prove' failed\n"
-        subject.require_negative_diagnostics(log, 1)
+        subject.allocator.require_logical_rejection(log, 1, 'vc_split_metadata_proof')
         for code in (0, 2, -9, True):
             with self.subTest(code=code), self.assertRaises(RuntimeError):
-                subject.require_negative_diagnostics(log, code)
+                subject.allocator.require_logical_rejection(log, code, 'vc_split_metadata_proof')
         for extra in ('Error: compiler crashed\n', 'error[E123]: unrelated error\n',
                       'Goal Coma.vc_split_geometry: failed\n', "thread panicked at source.rs:1\n"):
             with self.subTest(extra=extra), self.assertRaises(RuntimeError):
-                subject.require_negative_diagnostics(log + extra, 1)
+                subject.allocator.require_logical_rejection(log + extra, 1, 'vc_split_metadata_proof')
 
 
 if __name__ == '__main__':
