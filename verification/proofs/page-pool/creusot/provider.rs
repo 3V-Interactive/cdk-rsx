@@ -46,6 +46,15 @@ pub(super) struct PhysicalState<'p> {
     pages: usize,
 }
 
+// Borrow an existing real token; page observation is bound by the caller.
+#[check(ghost)]
+#[ensures(result.control == control)]
+#[ensures(page_count(result) == pages)]
+#[ensures(end_control(result) == ^control)]
+pub(super) fn borrow_control<'p>(control: &'p mut Perm<*const [u8]>, pages: usize) -> PhysicalState<'p> {
+    PhysicalState { control, pages }
+}
+
 #[logic(open(self))]
 pub(super) fn page_count(state: PhysicalState) -> usize { state.pages }
 

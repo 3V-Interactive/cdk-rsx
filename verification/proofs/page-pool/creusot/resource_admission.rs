@@ -81,10 +81,7 @@ pub(super) fn initialize_and_install_borrowed_image(image: &mut [u8]) -> Result<
         assert!(backing.page_observation() == pages);
         assert!(backing.base_observation() == base as *mut u8);
         let config = Config { reserved_pages: 1, max_pages: pages, alignment_origin: 0, protected: None };
-        let mut state = ghost! { PhysicalState {
-            control: &mut *metadata_permission.inner,
-            pages,
-        } };
+        let mut state = ghost! { borrow_control(&mut *metadata_permission.inner, pages) };
         let original_byte_key = snapshot!(physical_byte_key(*state));
         let _ = snapshot!((base as *const u8).offset_logic_assoc(ROOT_BYTES@, -ROOT_BYTES@));
         let _ = snapshot!((base as *const u8).offset_logic_zero());
