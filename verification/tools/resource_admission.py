@@ -52,12 +52,12 @@ fn negative_duplicate_loan(image: &mut [u8]) {
 
 
 ADMISSION_CONTROLS = {
-    'cloned': ('cloned_Option_ref_Run', '''
+    'cloned': (('clone_Run', 'cloned_Run'), '''
     let admission_run = Run { start: 1, count: 1 };
     let admission_cloned = Some(&admission_run).cloned();
     assert!(admission_cloned.is_some());
 '''),
-    'from-elem': ('from_elem_Run', '''
+    'from-elem': (('from_elem_Run',), '''
     let admission_repeated = creusot_std::vec![Run { start: 1, count: 1 }; 2];
     proof_assert!(admission_repeated@.len() == 2);
 '''),
@@ -74,7 +74,7 @@ def mutate_admission_control(source, mode):
 def admission_rejection(mode, error, proof_root):
     witness = proof_root / PREFIX / 'actual_owner_witness.coma'
     expected = ('Unchecked original-derived helper in checked Coma at ' + str(witness)
-                + ': ' + str([ADMISSION_CONTROLS[mode][0]]))
+                + ': ' + str(list(ADMISSION_CONTROLS[mode][0])))
     creusot.require(str(error) == expected,
                     'Resource helper control failed outside its designated witness/helper: ' + str(error))
 
