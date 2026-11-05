@@ -78,6 +78,13 @@ python3 verification/tools/retained_regions.py
 python3 -m unittest discover -s verification/tools -p test_retained_regions.py
 ```
 
-Qualification is pending committed-source runs. Generated verifier output,
-native binaries and diagnostic records stay ignored. All authored proof/runner
-source remains outside SDK builds, adding no runtime state, checks or layout.
+The first frozen run at `e1478c3a` closes all seven formal positive harnesses and
+all three exact negative controls. Its native valid-context gate refuses a
+standalone staging error: child modules resolve under the memory/ directory,
+while the copied source files are at the output root. Explicit paths now bind
+those module declarations to the exact staged source files. Trait and region
+bodies are unchanged. That first run is not a combined native qualification.
+
+Final combined qualification is pending. Generated verifier output, native
+binaries and diagnostic records stay ignored. All authored proof/runner source
+remains outside SDK builds, adding no runtime state, checks or layout.
