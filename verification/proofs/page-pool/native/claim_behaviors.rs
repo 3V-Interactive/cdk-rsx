@@ -78,6 +78,21 @@ fn fragmented_and_adjacent() {
     let run = pool.claim(Owner::Store,2,1).unwrap();
     check_store_result(pool,run,4,2);
 }
+// A used+2 skip would miss the only fitting interval and falsely exhaust.
+fn occupied_then_only_final_fit() {
+    let cfg = config(5,0);
+    let mut pool = unsafe { Pool::initialize(image(5),cfg) }.unwrap();
+    let first = pool.claim(Owner::Runtime,1,1).unwrap();
+    assert_eq!(pool.claim(Owner::Runtime,1,1).unwrap().start,2);
+    unsafe { pool.release(Owner::Runtime,first).unwrap(); }
+    let backing = pool.into_backing();
+    candidate(&backing.bytes,cfg,3,2,1);
+    assert_eq!((owned(&backing.bytes,1),owned(&backing.bytes,2)),(0,1));
+    let mut pool = unsafe { Pool::attach(backing,cfg) };
+    let run = pool.claim(Owner::Store,2,1).unwrap();
+    check_store_result(pool,run,3,2);
+}
+
 fn final_fit_with_origin() {
     let cfg = config(8,2);
     let mut pool = unsafe { Pool::initialize(image(8),cfg) }.unwrap();
@@ -115,7 +130,8 @@ fn overflow_and_growth_refusal() {
 }
 fn main() {
     assert_eq!(usize::BITS,64);
-    fragmented_and_adjacent(); final_fit_with_origin(); crossed_owner_word();
+    fragmented_and_adjacent(); occupied_then_only_final_fit();
+    final_fit_with_origin(); crossed_owner_word();
     overflow_and_growth_refusal();
     println!("CLAIM_COMPLETENESS_NATIVE_OK");
 }
