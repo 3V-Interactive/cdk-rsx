@@ -172,7 +172,7 @@ def compiler_environment():
     env = dict(os.environ)
     for name in ('RUSTFLAGS', 'CARGO_ENCODED_RUSTFLAGS', 'RUSTC_WRAPPER',
                  'RUSTC_WORKSPACE_WRAPPER', 'RRT_PIC_SERVER_URL', 'RRT_PIC_STATE_DIR',
-                 'LD_LIBRARY_PATH', 'LD_PRELOAD', 'LD_AUDIT', 'NODE_OPTIONS', 'NODE_PATH',
+                 'LD_PRELOAD', 'LD_AUDIT', 'NODE_OPTIONS', 'NODE_PATH',
                  'NODE_COMPILE_CACHE', 'NODE_V8_COVERAGE'):
         env.pop(name, None)
     env['RUSTUP_AUTO_INSTALL'] = '0'
@@ -264,7 +264,9 @@ def compile_wasm64(output, rustc, env, identity, verify):
 def run_targets(rustc, pocket_ic=None, wasm64=False):
     checkout = run_receipt.checkout(ROOT)
     before = snapshot(all_inputs())
-    env = compiler_environment()
+    host_env = compiler_environment()
+    env = dict(host_env)
+    env.pop('LD_LIBRARY_PATH', None)
 
     def verify_sources():
         kani.require(checkout == run_receipt.checkout(ROOT), 'Target checkout changed')
@@ -276,9 +278,6 @@ def run_targets(rustc, pocket_ic=None, wasm64=False):
     rustc = Path(compiler['path'])
     core = wasm64_inputs(rustc) if wasm64 else None
     host_inputs = None
-    host_env = dict(env)
-    if 'LD_LIBRARY_PATH' in os.environ:
-        host_env['LD_LIBRARY_PATH'] = os.environ['LD_LIBRARY_PATH']
     if pocket_ic is not None:
         node_path = shutil.which('node', path=env.get('PATH'))
         kani.require(node_path is not None, 'Node is needed for the target witness')
@@ -395,7 +394,7 @@ def run_targets(rustc, pocket_ic=None, wasm64=False):
                 kani.require(result.returncode == 0, 'Wasm32 witness compile failed; inspect run.log')
                 seal(artifact)
                 verify()
-                with tempfile.TemporaryDirectory(prefix='rsx-targets-') as state:
+                with tempfile.TemporaryDirectory(prefix='rsx-targets-', dir='/tmp') as state:
                     host = subprocess.run([str(node), str(Path(__file__).with_name('target_header.mjs')),
                         str(launcher), str(artifact), state], cwd=ROOT, env=host_env,
                         stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)

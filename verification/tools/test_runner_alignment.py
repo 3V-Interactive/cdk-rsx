@@ -134,6 +134,7 @@ class TargetProofAdmission(unittest.TestCase):
                 state.hook('proof', output)
                 return SimpleNamespace(returncode=0)
             stack.enter_context(redirect_stdout(io.StringIO()))
+            stack.enter_context(patch.object(tempfile, 'tempdir', str(root)))
             stack.enter_context(patch.object(targets, 'ROOT', root))
             stack.enter_context(patch.object(targets, 'all_inputs', return_value=[seed]))
             stack.enter_context(patch.object(kani, 'TEMP', root / 'proof-output'))
@@ -230,11 +231,13 @@ class TargetExecutionAdmission(unittest.TestCase):
             def host_run(args, **kwargs):
                 self.assertEqual(Path(args[0]), node)
                 state.host += 1
+                self.assertEqual(Path(args[4]).parent, Path('/tmp'))
                 self.assertEqual(kwargs['env'].get('LD_LIBRARY_PATH'), os.environ.get('LD_LIBRARY_PATH'))
                 state.hook('host', Path(args[3]).parent.parent)
                 return SimpleNamespace(returncode=0, stdout=json.dumps({
                     'status': 'EXECUTED_WASM32_HEADER_WITNESS', 'response': [32, 1, 1, 0, 1, 1]}) + '\n')
             stack.enter_context(redirect_stdout(io.StringIO()))
+            stack.enter_context(patch.object(tempfile, 'tempdir', str(root)))
             stack.enter_context(patch.object(targets, 'ROOT', root))
             stack.enter_context(patch.object(kani, 'TEMP', temporary))
             stack.enter_context(patch.object(targets, 'all_inputs', return_value=[source]))
