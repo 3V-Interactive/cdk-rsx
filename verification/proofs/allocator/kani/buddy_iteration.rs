@@ -2,14 +2,8 @@
 use super::*;
 mod spec { include!("buddy_support.rs"); }
 
-fn free_count(words: [u64; 8], cell: usize) -> usize {
-    let mut result = 0;
-    for level in 0..8 {
-        let bit = spec::START[level] + (cell >> level);
-        result += usize::from(words[bit / 64] & (1 << (bit % 64)) != 0);
-    }
-    result
-}
+mod coverage { include!("../shared/coverage.rs"); }
+fn free_count(words: [u64; 8], cell: usize) -> usize { coverage::free_count(words, cell) }
 
 fn contains(first: usize, width: usize, cell: usize) -> bool {
     first <= cell && cell < first + width
@@ -107,4 +101,23 @@ fn final_free_insertion_conservation() {
     kani::cover!(order == 0 && pending, "minimum pending cell becomes free");
     kani::cover!(order == 7 && pending, "maximum pending cell becomes free");
     kani::cover!(!pending && before_free == 1, "unrelated free cell stays free");
+}
+
+#[kani::proof]
+#[kani::unwind(10)]
+fn coalesce_geometry_for_all_coordinates() {
+    let (order, node, offset) = spec::coordinate();
+    kani::assume(order < 7);
+    let buddy = offset ^ block_bytes(order);
+    let bit = spec::START[order] + (node ^ 1);
+    let mut words = [0u64; 8];
+    words[bit / 64] |= 1 << (bit % 64);
+    let mut page = spec::page(words);
+    let (parent, next_order) = unsafe { proof_coalesce_iteration(&mut page, offset, order) }.unwrap();
+    assert!(buddy < PAGE && buddy % block_bytes(order) == 0);
+    assert!(parent == offset.min(buddy) && next_order == order + 1);
+    assert!(parent < PAGE && parent % block_bytes(next_order) == 0);
+    assert!(parent <= offset && offset + block_bytes(order) <= parent + block_bytes(next_order));
+    kani::cover!(order == 0 && node == 255, "last minimum node has an admitted parent");
+    kani::cover!(order == 6 && node == 3, "last largest merging node has an admitted parent");
 }
