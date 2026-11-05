@@ -60,6 +60,10 @@
 
 "allocator/kani/buddy_iteration.rs" = "49dde5be7deb1528c1099817bdda9443d7ad962f61c6aa4bdabe8a7715adb52c"
 "allocator/kani/buddy_iteration_negative.rs" = "4dfc36514b6a40f96987c58fdc370868761be3a8cbac1ab98ee1e4d59ec25d02"
+"allocator/kani/slab_allocation.rs" = "67620e9724e5cb63fd9848bcddbf8c5554d3976c7020ef5553cf75fcb7ff0abf"
+"allocator/kani/slab_allocation_support.rs" = "8210b48c4f214c984995a0362177543a4225647e8d04d8be49d0edeb9b3a685e"
+"allocator/kani/slab_allocation_negative.rs" = "16be1e442673c1c173d8b014e831d257dc3c1ab72cb94a59403c36a1f329b050"
+
 [suites."geometry"]
 "transient::proofs::classifier_covers_valid_layouts" = ["allocator/kani/geometry.rs::classifier_covers_valid_layouts"]
 "transient::proofs::direct_run_geometry" = ["allocator/kani/geometry.rs::direct_run_geometry"]
@@ -251,3 +255,18 @@
 
 [suites."buddy-minimum-negative"]
 "transient::proofs::negative_minimum_uses_larger_operand" = ["allocator/kani/buddy_minimum_negative.rs::negative_minimum_uses_larger_operand"]
+
+[suites."slab-allocation"]
+"transient::proofs::partial_bump_heap_class0" = ["allocator/kani/slab_allocation.rs::partial_bump_heap_class0", "allocator/kani/slab_allocation_support.rs::transition"]
+"transient::proofs::partial_reuse_heap_class0" = ["allocator/kani/slab_allocation.rs::partial_reuse_heap_class0", "allocator/kani/slab_allocation_support.rs::transition"]
+"transient::proofs::partial_bump_hinted_class0" = ["allocator/kani/slab_allocation.rs::partial_bump_hinted_class0", "allocator/kani/slab_allocation_support.rs::transition"]
+"transient::proofs::partial_reuse_hinted_class0" = ["allocator/kani/slab_allocation.rs::partial_reuse_hinted_class0", "allocator/kani/slab_allocation_support.rs::transition"]
+"transient::proofs::partial_bump_heap_class15" = ["allocator/kani/slab_allocation.rs::partial_bump_heap_class15", "allocator/kani/slab_allocation_support.rs::transition"]
+"transient::proofs::partial_reuse_heap_class15" = ["allocator/kani/slab_allocation.rs::partial_reuse_heap_class15", "allocator/kani/slab_allocation_support.rs::transition"]
+"transient::proofs::partial_bump_hinted_class15" = ["allocator/kani/slab_allocation.rs::partial_bump_hinted_class15", "allocator/kani/slab_allocation_support.rs::transition"]
+"transient::proofs::partial_reuse_hinted_class15" = ["allocator/kani/slab_allocation.rs::partial_reuse_hinted_class15", "allocator/kani/slab_allocation_support.rs::transition"]
+"transient::proofs::chain_heap" = ["allocator/kani/slab_allocation.rs::chain_heap", "allocator/kani/slab_allocation_support.rs::chain_witness"]
+"transient::proofs::chain_hinted" = ["allocator/kani/slab_allocation.rs::chain_hinted", "allocator/kani/slab_allocation_support.rs::chain_witness"]
+
+[suites."slab-allocation-negative"]
+"transient::proofs::negative_reuse_drops_chain_tail" = ["allocator/kani/slab_allocation_negative.rs::negative_reuse_drops_chain_tail"]
