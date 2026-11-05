@@ -34,8 +34,10 @@ found host-side qualification gaps and missing focused controls. These are
 source reviews, separate from executed solver results. The
 [receipt/diagnostic repairs](workstreams/gate-repairs-batch6.md) and
 [allocator-runner checks](workstreams/runner-clean-batch6.md) are merged with
-their own qualification identities. A final compile-control diagnostic
-follow-up remains in review; earlier worker passes do not qualify that delta.
+their own qualification identities. The subsequent compiler/logical-control
+repair centralizes exact exit, goal/error and fatal-diagnostic checks without
+changing proof algorithms. Its seven fresh compiler controls and 150 focused
+tests pass; the linked gate note separates those results from earlier SMT runs.
 
 [Unlink correspondence](workstreams/unlink-correspondence-batch6.md) now checks
 nine paired correct/incorrect head properties on identical valid fixtures.
@@ -77,14 +79,19 @@ seconds, started at `b713d6aa`; the only intervening main change is the
 documentation-only `1ae0c406`. The full combined suite then passes **426 tests**
 in 221.548 seconds at `572ffabe9ab07482c248019e7856aa4974a241d8`, including
 the shared receipt/diagnostic repairs and allocator clean-checkout checks.
-The later compile-control follow-up requires its own checks.
+The final shared compiler/logical guards and allocator/acquisition delegation
+are checked together at `b4c8df2b6d1b4e3cf0267574dd928359f82d945e`: all
+**436 tests pass** in 216.809 seconds. The additional allocator/acquisition
+mutation tests exercise real LLVM, panic, ANSI and Cargo JSON cases. Subsequent
+changes are authored reports/documentation and cleanup, not algorithm changes.
 
 The fresh shared core run at `f4c23a0af699f1dd6878d9fbcfcce6a0cc596cb9`
 closes **180 reports/657 goals/2,615 leaves**, with all eleven core and seven
 resource controls passing. The prior 2,613-leaf result retains its historical
 identity; changed solver splitting adds no logical coverage. All 32 staged
 source files and all 200 complete printed Why3 theory files match the earlier
-baseline byte-for-byte, with no normalization. Twenty original-derived files
+baseline `385819cd53a5695c7a33831a96c9f98407c75120` byte-for-byte, with no
+normalization. Twenty original-derived files
 and twenty-five goals remain unproved. Later classifier-only replays at
 `7fb7c8c0` accept all 43 actual report/log populations and reject all 301 fatal
 mutations; they do not create fresh solver or sealed-receipt results at that

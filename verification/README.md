@@ -32,6 +32,9 @@ handoffs. The [report inventory gate](docs/report-inventory.md) and
 [Kani input authentication](docs/workstreams/kani-provenance.md) address the
 reviews' concrete qualification gaps.
 
+New Claude review runs use **Opus 5.5 at maximum effort**. Historical Fable
+reports retain their original model, scope and source identities.
+
 The fifth batch adds [usable fixed native byte resources](docs/workstreams/resources.md)
 and the actual [Store initialization handoff](docs/workstreams/initialization-handoff.md),
 with final merged qualification recorded separately in the parallel report. It also adds [source configuration and target-width checks](docs/workstreams/targets-config.md),
