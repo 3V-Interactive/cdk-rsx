@@ -244,23 +244,20 @@ fn prefix_choice(image: Snapshot<Seq<u64>>, config: Config, owner: Owner,
 #[check(ghost)]
 #[requires(first <= last && last <= pages)]
 #[requires(start@ == first@ * PAGE_BYTES@ && end@ == last@ * PAGE_BYTES@)]
+#[requires(last == if end_pages < committed { end_pages } else { committed })]
 #[requires(forall<p: usize> p < pages ==> after[p@] ==
     if start@ / PAGE_BYTES@ <= p@ && p@ < end@ / PAGE_BYTES@ { true } else { before[p@] })]
 #[ensures(forall<p: usize> p < pages ==> after[p@] ==
-    if first <= p && p < last { true } else { before[p@] })]
+    if first <= p && p < committed && p@ < end_pages@ { true } else { before[p@] })]
 fn cleared_prefix(before: Snapshot<Seq<bool>>, after: Snapshot<Seq<bool>>,
-    first: usize, last: usize, start: usize, end: usize, pages: usize) {}
+    first: usize, last: usize, start: usize, end: usize, pages: usize,
+    end_pages: usize, committed: usize) {}
 
 #[check(ghost)]
 #[ensures(forall<chosen: usize> chosen@ <= left@ && chosen@ <= right@
     && (chosen == left || chosen == right) ==>
     chosen == if left < right { left } else { right })]
 fn minimum_normal_form(left: usize, right: usize) {}
-
-#[check(ghost)]
-#[ensures(forall<q: Int> (q < (if end < committed { end } else { committed })@) ==
-    (q < end@ && q < committed@))]
-fn prefix_window(end: usize, committed: usize) {}
 
 #[check(ghost)]
 #[requires(1usize <= first && first <= end && 1usize <= old_pages)]
@@ -502,7 +499,6 @@ impl<B: Backing + provider::ResourceBacking> Pool<B> {
             proof_assert!(run.start@ + run.count@ == end@ && end <= page_count(**state));
             proof_assert!(*original_pages <= page_count(**state));
             ghost! { old_payload_window(run.start, end, committed); };
-            ghost! { prefix_window(end, committed); };
             proof_assert!(forall<q: usize> q < page_count(**state) ==> clean_pages(**state)[q@] ==
                 if q < *original_pages { original_clean[q@] } else { true });
             proof_assert!(zero_requests(**state) == *original_zeroes);
@@ -531,7 +527,7 @@ impl<B: Backing + provider::ResourceBacking> Pool<B> {
                     let last = zero_end.into_ghost().into_inner();
                     let pages = resulting_pages.into_ghost().into_inner();
                     cleared_prefix(grown_clean, cleared, p, last,
-                        p * PAGE_BYTES, last * PAGE_BYTES, pages);
+                        p * PAGE_BYTES, last * PAGE_BYTES, pages, end, committed);
                 };
             }
             let cleared_clean = snapshot!(clean_pages(**state));
@@ -588,6 +584,10 @@ impl<B: Backing + provider::ResourceBacking> Pool<B> {
             proof_assert!(forall<q: usize> q < MAX_PAGES ==>
                 table_bit(physical_words(**state), HEAD_OFFSET, q) ==
                     if q == run.start { true } else { table_bit(*original, HEAD_OFFSET, q) });
+            proof_assert!(forall<q: usize> q < MAX_PAGES ==>
+                table_bit(physical_words(**state), END_OFFSET, q) ==
+                    if q == run.start + run.count - 1usize { true }
+                    else { table_bit(*original, END_OFFSET, q) });
             proof_assert!(zero_requests(**state) == if equality::same_variant(owner, Owner::Store)
                 && run.start < *original_pages {
                     original_zeroes.push_back((run.start * PAGE_BYTES,
