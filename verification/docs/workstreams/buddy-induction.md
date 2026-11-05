@@ -98,13 +98,13 @@ The model proves:
   free buddy, and publish the merged free range while the first span stays live.
   This checks that the model's transition premises are jointly satisfiable.
 
-The [model runner](../../tools/buddy_partition.py) refreshes the four actual
+The [model runner](../../tools/buddy_partition.py) refreshes the five actual
 source-step checks and their negative, authenticates the existing Verus release,
 requires all 17 obligations and every named proof, checks the entire-crate report
 and input/staged hashes, and runs a reserved-alias negative. That negative adds
 one live span on the first reserved cell and falsely asserts the partition;
 only its exact named assertion may fail. Both positive and negative model gates
-pass. The combined source refresh took 19.712 seconds plus its 0.456-second
+pass. The original four-check source refresh took 19.712 seconds plus its 0.456-second
 negative; these remain solver costs. Unit checks reject missing history/witness
 proofs despite green summaries, partial/noninteger reports, unrelated failures,
 changed proof inventories and unchecked assumptions.
@@ -133,6 +133,13 @@ cover map. Kani's installed tool/model content is authenticated before and after
 the source producer. The four harnesses and exact negative passed fresh in the
 combined checkout, followed by all 17 separate model obligations and their
 reserved-alias negative. No model/source embedding premise was removed.
+
+The current source producer adds an all-coordinate parent-geometry harness: five
+harnesses and 17 required covers, with the same exact wrong-buddy negative. The
+separate 17-obligation model and reserved-alias negative requalified with that
+producer. [Source refinement](allocator-refinement.md) additionally checks the
+actual coalescing loop with explicit permission/frame and per-cell contracts;
+its cross-verifier import and whole-allocator boundaries remain explicit.
 
 ## Tool observation
 

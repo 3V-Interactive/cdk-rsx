@@ -34,6 +34,8 @@ SUITES = {
     'option-equality': ('option_equality.rs', 1),
     'buddy': ('buddy.rs', 4),
     'buddy-ceil64': ('buddy_ceil64.rs', 1),
+    'buddy-minimum': ('buddy_minimum.rs', 1),
+    'buddy-minimum-negative': ('buddy_minimum_negative.rs', 1),
     'buddy-ceil64-negative': ('buddy_ceil64_negative.rs', 1),
     'buddy-step': ('buddy_step.rs', 1),
     'buddy-split': ('buddy_split.rs', 2),
@@ -59,6 +61,7 @@ SUITES = {
 
 NEGATIVE_CONTROLS = {
     'buddy-ceil64-negative': 'NEGATIVE_CONTROL_BUDDY_CEIL64_TRUNCATES',
+    'buddy-minimum-negative': 'NEGATIVE_CONTROL_BUDDY_MINIMUM_LARGER',
     'negative': 'NEGATIVE_CONTROL_EXACT_STRIDE',
     'equality-negative': 'NEGATIVE_CONTROL_RUN_COUNT',
     'buddy-negative': 'NEGATIVE_CONTROL_BUDDY_SHARED_WORD',
@@ -74,6 +77,8 @@ NEGATIVE_CONTROLS = {
 
 EXPECTED_HARNESSES = {
     'buddy-ceil64': {'transient::proofs::ceil64_matches_wide_rounding'},
+    'buddy-minimum': {'transient::proofs::minimum_matches_branch'},
+    'buddy-minimum-negative': {'transient::proofs::negative_minimum_uses_larger_operand'},
     'buddy-ceil64-negative': {'transient::proofs::negative_ceil64_truncates_partial_word'},
     'geometry': {
         'transient::proofs::small_layout_geometry',

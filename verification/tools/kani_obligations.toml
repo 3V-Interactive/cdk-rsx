@@ -5,6 +5,8 @@
 # macros remain unqualified and fail this gate.
 
 [files]
+"allocator/kani/buddy_minimum.rs" = "3963f54af945caa9dd13cbeed0183b4d03f356bdcfadc1aedb7c0a5365f5d058"
+"allocator/kani/buddy_minimum_negative.rs" = "1f9cee11ea1d4cd81ccda5a2158b0bf959d9aca8d47eda20056a90da38fde9a9"
 "allocator/kani/buddy_ceil64.rs" = "1de621baf55b99b8d097a9997f67d3704b2801d7516abb7ca374d7d32e56b68b"
 "allocator/kani/buddy_ceil64_negative.rs" = "29a003839012a53ddcda8bed49b6230977f5e4cc3ebf145b0704dba15d9b7c40"
 "platform/kani/target_width.rs" = "07b65ba480102525beb335aea9cf8f60c71c850133aee0d1abddff93a6132b20"
@@ -48,7 +50,7 @@
 "stable/kani/direct.rs" = "7b66d2fdd7ddf0ddc8acff0159f63d0c113d26ba9b7942927ded8fa6a6e4c4f0"
 "stable/kani/direct_negative.rs" = "9ba0bacf2d54928f51521990ddf6cb8b55a109ba71115bf4d3e5dc60a09517f7"
 
-"allocator/kani/buddy_iteration.rs" = "74f25e5f64c4197df03fbf9963bd2583d81ba86d2eb26442788eecdd49ba265d"
+"allocator/kani/buddy_iteration.rs" = "49dde5be7deb1528c1099817bdda9443d7ad962f61c6aa4bdabe8a7715adb52c"
 "allocator/kani/buddy_iteration_negative.rs" = "4dfc36514b6a40f96987c58fdc370868761be3a8cbac1ab98ee1e4d59ec25d02"
 [suites."geometry"]
 "transient::proofs::classifier_covers_valid_layouts" = ["allocator/kani/geometry.rs::classifier_covers_valid_layouts"]
@@ -190,6 +192,7 @@
 
 
 [suites."buddy-iteration"]
+"transient::proofs::coalesce_geometry_for_all_coordinates" = ["allocator/kani/buddy_iteration.rs::coalesce_geometry_for_all_coordinates"]
 "transient::proofs::coalesce_iteration_exact_effect" = ["allocator/kani/buddy_iteration.rs::coalesce_iteration_exact_effect", "allocator/kani/buddy_support.rs::effects"]
 "transient::proofs::coalesce_iteration_free_pending_conservation" = ["allocator/kani/buddy_iteration.rs::coalesce_iteration_free_pending_conservation"]
 "transient::proofs::initial_reserved_free_partition" = ["allocator/kani/buddy_iteration.rs::initial_reserved_free_partition"]
@@ -210,3 +213,9 @@
 
 [suites."target-width-negative"]
 "page_pool::proofs::negative_header_width_always_lossless" = ["platform/kani/target_width_negative.rs::negative_header_width_always_lossless"]
+
+[suites."buddy-minimum"]
+"transient::proofs::minimum_matches_branch" = ["allocator/kani/buddy_minimum.rs::minimum_matches_branch"]
+
+[suites."buddy-minimum-negative"]
+"transient::proofs::negative_minimum_uses_larger_operand" = ["allocator/kani/buddy_minimum_negative.rs::negative_minimum_uses_larger_operand"]
