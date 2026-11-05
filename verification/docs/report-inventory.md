@@ -44,8 +44,34 @@ deletion/replacement/duplicate/wrong-location controls, including helper
 assertions. Other registered allocator suites still require fresh integration
 qualification after their new gates are merged.
 
-The dated [independent review](reviews/astra-foundation-20261104.md) records the
-original baseline. At this checkpoint the diagnostic rejects its Kani omission
-and still reports the open Creusot inner-goal omission. Exact fresh Coma goal
-enumeration is the next repair; the original 148-file inventory alone does not
-provide it.
+Creusot now runs translation-only, independently enumerates the generated goals,
+then runs prove-only against that same translation. The pinned Why3 Coma parser
+and VC generator resolve the explicit package imports; `why3 prove
+--print-theory` exposes the resulting goal declarations without invoking a
+prover. The [report gate](../tools/creusot_report.py) admits only the current
+single-`Coma` printer format and compares the exact per-file goal-name sets.
+Names are derived before any `proof.json` exists. The existing authored
+file/main-goal map still fixes the intended proof scope; it supplies no imported
+goal counts. Translation files, explicit imports, Why3 executable and
+configuration are content-rechecked after proof search. The runner also checks
+the staged Rust sources and reauthenticates its pinned binaries.
+
+This depends on the pinned Why3/Coma implementation and its default standard
+library producing the correct VCs, and on the reviewed printer-name mapping.
+It does not independently verify the frontend, axioms, SMT certificates or the
+number of children a proof tactic ought to generate. Each supplied proof tree
+still receives the existing strict prover/tactic/open-goal checks.
+
+At the second repair checkpoint, a fresh baseline translation independently
+enumerated 148 scoped files and 519 goals. Those numbers are observations, not
+acceptance constants. A focused fresh `word_proof` proof contained both its main
+goal and imported `vc_read_proof_B`; deleting or replacing that imported goal was
+rejected. The full proof run remains for integration with the separate installed
+tool authentication change. The 123 Python tests also cover changed, missing and
+added translation/import inputs, duplicate goal identities and absent source
+inventories. No generated report or inventory receipt is committed.
+
+The dated [independent review](reviews/astra-foundation-20261104.md) preserves the
+original source identities and findings. Its reusable
+[omission diagnostic](../proofs/toolchain/report_inventory_diagnostic.py) now
+exits successfully only when both incomplete synthetic reports are rejected.
