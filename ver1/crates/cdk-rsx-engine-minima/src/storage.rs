@@ -153,11 +153,14 @@ impl Root {
             return Err(Error::InvalidInput("foreign Minima owner"));
         }
         let authority = self.inner.authority.borrow();
-        let index = usize::try_from(id.owner)
-            .map_err(|_| Error::InvalidInput("retired Minima owner"))?;
-        match authority.owners.get(index) {
-            Some(owner) if owner.next_free == LIVE && owner.generation == id.generation => Ok(()),
-            _ => Err(Error::InvalidInput("retired Minima owner")),
+        if id.owner >= authority.owners.len() as u64 {
+            return Err(Error::InvalidInput("retired Minima owner"));
+        }
+        let owner = &authority.owners[id.owner as usize];
+        if owner.next_free == LIVE && owner.generation == id.generation {
+            Ok(())
+        } else {
+            Err(Error::InvalidInput("retired Minima owner"))
         }
     }
     fn validate_block(&self, block: BlockRef<'_>) -> Result<()> {
