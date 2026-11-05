@@ -59,6 +59,11 @@ def fragments(source):
 
 
 def source_context(source, library):
+    for binding in ('use cdk_rsx_engine_nyxus::{Nyxus, NyxusData};',
+                    'type RetainedVec<T> = std::vec::Vec<T, Nyxus>;',
+                    'use std::rc::Rc;', 'use core::cell::{Cell, RefCell};'):
+        kani.require(source.splitlines().count(binding) == 1,
+                     'Minima modeled allocator/metadata binding changed: ' + binding)
     constants = []
     for text, names in ((source, ('LIVE',)), (library, ('BLOCK_BYTES',))):
         lines = text.splitlines()

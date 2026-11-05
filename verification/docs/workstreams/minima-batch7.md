@@ -11,7 +11,9 @@ SDK candidate `16bbcc1f2f4a312631cad3ce74c6b2f044d09cd3` checks the complete
 owner index against the owner table before conversion to the target index type.
 Foreign-domain rejection retains its precedence. Private canonical identities
 keep their existing representation and ownership paths. A crate-local regression
-covers valid, out-of-range, foreign and retired identities.
+covers valid, out-of-range, foreign and retired identities. That test also passes
+on the old native64 implementation; the actual Wasm32 baseline/candidate witness
+is the target-specific regression that distinguishes the correction.
 
 The user authorized genuine runtime fixes in this unpublished prototype. This
 change adds no compatibility reader, migration protocol or new runtime state.
@@ -34,6 +36,10 @@ from immutable evaluated SDK Git blobs. The context models only the Nyxus
 allocator parameter with Global and keeps the actual std Rc/RefCell/Vec
 operations. It does **not** establish retained allocation origin, physical
 stable-domain exclusivity, KEEP admission or whole-engine correctness.
+The fixture constructs typed Root metadata directly, rather than provisioning
+through `Arena::format`. Exact-once source checks bind the Nyxus/Vec/Rc/RefCell
+imports to the declared allocator substitution; an SDK binding change rejects
+staging. The separate native SDK suites exercise the actual Arena paths.
 
 Final qualification source is harness `a1167de9`. Its checkout SDK remains the
 factory-pinned baseline, while `evaluatedSdk` separately records and authenticates

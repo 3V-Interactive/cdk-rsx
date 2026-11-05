@@ -17,6 +17,16 @@ def execution(mode='fixed'):
 
 
 class MinimaWitnessAdmission(unittest.TestCase):
+    def test_allocator_and_metadata_substitution_requires_exact_source_bindings(self):
+        source, library = owner.PRODUCT.read_text(), owner.LIB.read_text()
+        owner.source_context(source, library)
+        for binding in ('use cdk_rsx_engine_nyxus::{Nyxus, NyxusData};',
+                        'type RetainedVec<T> = std::vec::Vec<T, Nyxus>;',
+                        'use std::rc::Rc;', 'use core::cell::{Cell, RefCell};'):
+            for changed in (source.replace(binding, '// changed binding', 1), source + '\n' + binding):
+                with self.subTest(binding=binding), self.assertRaisesRegex(RuntimeError, 'binding changed'):
+                    owner.source_context(changed, library)
+
     def test_full_target_work_is_required(self):
         for mode in ('baseline', 'fixed'):
             target.validate_execution(execution(mode), mode)
