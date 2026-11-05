@@ -31,9 +31,20 @@ python3 verification/tools/allocator_refinement.py positive --translate-only
 python3 verification/tools/buddy_acquire.py positive --translate-only
 ```
 
-Frozen-source host tests and actual strict-erasure translation/inventory checks
-are recorded after qualification below. Translation-only results are not fresh
-solver proofs or newly qualified cross-verifier imports. Previous theorem results
-retain their original source identities and assumptions. No product benchmark
-is needed for these host-only admission changes. Generated translations, logs
-and inventories remain ignored pending review and cleanup.
+Frozen-source qualification at factory
+`db1d4677dc2c8f4123fadd63c41082192edd07e9`, SDK
+`409a7176096c06c2dd9b7e491e8dc630951e83b4`, passes **124 affected/shared Python
+tests**, including the five new admission tests and their mutation matrices.
+Actual allocator and acquisition translation-only runs both pass strict source
+erasure, complete fresh task inventories and all source/staging/tool/checkout
+postchecks on immutable Creusot frontend `6jsb7a72jzazhdgzpil4sh0w75lk8a70`.
+The cold allocator compilation takes 37.10 seconds and the warmed acquisition
+compilation 1.11 seconds; these are host compilation times, not runtime costs.
+
+Translation-only results are not fresh solver proofs or newly qualified
+cross-verifier imports. Previous theorem results retain their original source
+identities and assumptions. The experimental representation comparison remains
+unqualified; this change reruns its host admission tests, not its unchanged
+comparison matrix. No product benchmark is needed for these host-only changes.
+Generated translations, logs and inventories remain ignored pending review and
+cleanup.
