@@ -3,6 +3,8 @@
 import argparse
 import importlib.util
 from pathlib import Path
+import re
+import subprocess
 import sys
 from urllib.parse import unquote, urlsplit
 
@@ -78,6 +80,12 @@ def check_sdk_boundary(paths, engine):
         if not path.is_file() or not path.is_relative_to(ROOT):
             continue
         text = path.read_text()
+        # Qualification notes cite the exact implementation they checked.
+        # Updating the factory pin must not rewrite those historical identities.
+        historical = (path.is_relative_to(ROOT / 'verification/docs/reviews')
+            or path.is_relative_to(ROOT / 'verification/docs/workstreams')
+            or path == ROOT / 'verification/docs/allocator.md'
+            or (path.is_relative_to(ROOT / 'research') and path.name != 'README.md'))
         for offset, target, undefined in engine.links(text):
             if undefined is not None:
                 continue
@@ -88,7 +96,13 @@ def check_sdk_boundary(paths, engine):
                 failures.append(f"{label}: local target crosses the SDK submodule; use a pinned SDK repository URL: {target}")
             elif target.startswith(prefixes):
                 parts = urlsplit(target).path.split("/", 5)
-                if len(parts) != 6 or parts[4] != SDK_REVISION:
+                if historical and len(parts) == 6 and re.fullmatch(r'[0-9a-f]{40}', parts[4]):
+                    found = subprocess.run(['git', '-C', str(sdk_root), 'cat-file', '-e',
+                        parts[4] + ':' + unquote(parts[5])], stdout=subprocess.DEVNULL,
+                        stderr=subprocess.DEVNULL)
+                    if found.returncode:
+                        failures.append(f"{label}: missing historical SDK source {target}")
+                elif len(parts) != 6 or parts[4] != SDK_REVISION:
                     failures.append(f"{label}: SDK target must use revision {SDK_REVISION}: {target}")
                 elif not (sdk_root / unquote(parts[5])).exists():
                     failures.append(f"{label}: missing SDK target {target}")

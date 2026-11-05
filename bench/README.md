@@ -1,11 +1,11 @@
 # Benchmark tools and reference controls
 
 For current measurement rules and selected recorded results, use
-[benchmark documentation](https://github.com/Neutrinomic/cdk-rsx/blob/409a7176096c06c2dd9b7e491e8dc630951e83b4/docs/benchmarks.md) and the
+[benchmark documentation](https://github.com/Neutrinomic/cdk-rsx/blob/16bbcc1f2f4a312631cad3ce74c6b2f044d09cd3/docs/benchmarks.md) and the
 [research catalog](../research/benchmarks/README.md).
 
 These fixtures and tools belong to Newstack. SDK source and the canonical
-builder remain in [cdk-rsx](https://github.com/Neutrinomic/cdk-rsx/blob/409a7176096c06c2dd9b7e491e8dc630951e83b4/README.md); generic
+builder remain in [cdk-rsx](https://github.com/Neutrinomic/cdk-rsx/blob/16bbcc1f2f4a312631cad3ce74c6b2f044d09cd3/README.md); generic
 [PocketIC helpers](../tests/pocketic/README.md) belong to the factory. Run the commands in these guides from the Newstack
 repository root with `source tools/env.sh`.
 
