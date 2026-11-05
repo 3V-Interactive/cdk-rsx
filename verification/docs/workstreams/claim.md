@@ -44,8 +44,12 @@ of that contract remains TCB.
 `zero_payload` names the actual unsafe `Backing::zero` call. Its preconditions
 bound the requested payload range within physical pages and exclude the control
 page. Its postconditions preserve the control words, count and backing identity.
-The proof establishes which range the allocator requests; it does not model
-payload bytes or prove a provider's memset implementation.
+The erased body and local precondition checks retain and bound the actual range
+expression. The exported `claim_proof` postcondition does not record that request
+or prove initialized Store bytes. A consumer cannot reuse the call site as an
+initialization theorem. Exporting an exact zero event or byte-cleanness predicate,
+including freshly grown pages, remains a separate proof obligation; the provider's
+actual memset and payload contents are also unproved.
 
 The native proof target is 64-bit, little-endian, with a live aligned pinned
 control page already in the provider's exposed prefix (`page_count >= 1`),

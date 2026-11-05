@@ -77,8 +77,12 @@ Validation may still observe a zero count and reject the saved image.
 Raw word access, physical count/pointer observation, bounded pointer addition,
 metadata memset and payload-zero calls remain explicit physical primitives.
 Growth assumes the documented exact, failure-atomic count contract and preservation
-of existing words. The zeroing bridge checks the requested payload range and
-control-page frame; it does not model or prove payload-byte contents.
+of existing words. The zeroing bridge bounds each call's payload range and
+preserves the control-page frame. The exported claim contract does not record
+the zero request or prove initialized Store bytes; both that handoff and actual
+payload-byte contents remain open. The [independent review](reviews/claude-foundation-20261105.md)
+explains the distinction between a checked call-site condition and an exported
+consumer guarantee.
 The [initialization note](workstreams/initialize.md) records the exposed-page
 admission correction and the open empty-memory provisioning step.
 

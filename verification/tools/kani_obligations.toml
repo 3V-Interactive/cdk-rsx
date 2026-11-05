@@ -44,6 +44,8 @@
 "stable/kani/direct.rs" = "7b66d2fdd7ddf0ddc8acff0159f63d0c113d26ba9b7942927ded8fa6a6e4c4f0"
 "stable/kani/direct_negative.rs" = "9ba0bacf2d54928f51521990ddf6cb8b55a109ba71115bf4d3e5dc60a09517f7"
 
+"allocator/kani/buddy_iteration.rs" = "74f25e5f64c4197df03fbf9963bd2583d81ba86d2eb26442788eecdd49ba265d"
+"allocator/kani/buddy_iteration_negative.rs" = "4dfc36514b6a40f96987c58fdc370868761be3a8cbac1ab98ee1e4d59ec25d02"
 [suites."geometry"]
 "transient::proofs::classifier_covers_valid_layouts" = ["allocator/kani/geometry.rs::classifier_covers_valid_layouts"]
 "transient::proofs::direct_run_geometry" = ["allocator/kani/geometry.rs::direct_run_geometry"]
@@ -177,3 +179,13 @@
 [excluded]
 "proofs::wasm64_profile_ensure" = ["assertion failed: bytes <= u32::MAX as u64", "assertion failed: requested * 65_536 <= u32::MAX as u128"]
 "proofs::wasm64_profile_backing" = ["assertion failed: request as u128 * 65_536 + profile::CONTROL_BASE as u128 <= u32::MAX as u128"]
+
+
+[suites."buddy-iteration"]
+"transient::proofs::coalesce_iteration_exact_effect" = ["allocator/kani/buddy_iteration.rs::coalesce_iteration_exact_effect", "allocator/kani/buddy_support.rs::effects"]
+"transient::proofs::coalesce_iteration_free_pending_conservation" = ["allocator/kani/buddy_iteration.rs::coalesce_iteration_free_pending_conservation"]
+"transient::proofs::initial_reserved_free_partition" = ["allocator/kani/buddy_iteration.rs::initial_reserved_free_partition"]
+"transient::proofs::final_free_insertion_conservation" = ["allocator/kani/buddy_iteration.rs::final_free_insertion_conservation", "allocator/kani/buddy_support.rs::effects"]
+
+[suites."buddy-iteration-negative"]
+"transient::proofs::negative_consumed_buddy_remains_free" = ["allocator/kani/buddy_iteration_negative.rs::negative_consumed_buddy_remains_free"]

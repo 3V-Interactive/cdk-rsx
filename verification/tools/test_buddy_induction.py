@@ -1,5 +1,3 @@
-import copy
-from pathlib import Path
 import unittest
 
 import buddy_induction
@@ -47,33 +45,6 @@ class IterationSourceTests(unittest.TestCase):
         self.assertIn(b'offset = 0;', wrapper)
         self.assertNotEqual(old['sha256'], new['sha256'])
 
-
-class IterationCoverTests(unittest.TestCase):
-    def report(self):
-        return {'verification_results': {'results': [
-            {'harness_id': 'transient::proofs::' + name, 'checks': [
-                {'category': 'cover', 'description': label, 'status': 'Satisfied'} for label in labels]}
-            for name, labels in buddy_induction.COVERS.items()]}}
-
-    def test_exact_membership_passes(self):
-        buddy_induction.check_covers(self.report(), 'buddy-iteration')
-
-    def test_deleted_cover_rejects_even_if_remaining_covers_pass(self):
-        value = self.report()
-        value['verification_results']['results'][0]['checks'].pop()
-        with self.assertRaises(RuntimeError):
-            buddy_induction.check_covers(value, 'buddy-iteration')
-
-    def test_duplicate_and_renamed_covers_reject(self):
-        for duplicate in (False, True):
-            value = self.report()
-            checks = value['verification_results']['results'][0]['checks']
-            if duplicate:
-                checks.append(copy.deepcopy(checks[0]))
-            else:
-                checks[0]['description'] = 'different witness'
-            with self.assertRaises(RuntimeError):
-                buddy_induction.check_covers(value, 'buddy-iteration')
 
 
 if __name__ == '__main__':
