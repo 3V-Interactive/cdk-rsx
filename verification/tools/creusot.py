@@ -54,7 +54,7 @@ PROOF_SCOPES = {
     'claim-chain': ('claim/search/', 'claim/prefix_choice/', 'claim/unbase_candidate/',
         'claim/search_progress/', 'claim/marked_valid/', 'claim/completeness/',
         'claim/claim_committed_without_growth/', 'claim/fresh_store_admitted/',
-        'release/release_exact_client/',
+        'release/impl_Pool_B/release_proof/',
         'provider/resource_admission/committed_claim_borrowed_image/',
         'provider/resource_admission/actual_committed_owner_witness/'),
     'claim-search-lemmas': tuple('claim/search/' + name + '/' for name in (

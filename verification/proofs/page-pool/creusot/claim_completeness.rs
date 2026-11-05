@@ -1,4 +1,4 @@
-//! Conditional completeness view of the complete actual claim body.
+//! Runtime-only completeness view of the complete actual claim body.
 //! The ordinary full-effects proof remains in claim.rs. This view admits a real
 //! committed free interval and proves success plus chainable metadata effects,
 //! without changing the page count. It adds no Store payload-history promise.
@@ -78,7 +78,7 @@ impl<B: Backing + provider::ResourceBacking> Pool<B> {
     #[requires(config_well_formed(self.config))]
     #[requires(physical_bound(self.backing, **state) && physical_ready(**state))]
     #[requires(saved_valid(physical_words(**state), self.config, page_count(**state)))]
-    #[requires(!equality::same_variant(owner, Owner::Control))]
+    #[requires(equality::same_variant(owner, Owner::Runtime))]
     #[requires(committed_fit(physical_words(**state), self.config, count, alignment, page_count(**state)))]
     #[ensures(pool_key(^self).0 == pool_key(*self).0 && physical_key(^*state) == physical_key(**state))]
     #[ensures(physical_byte_key(^*state) == physical_byte_key(**state))]

@@ -661,9 +661,10 @@ impl<B: Backing + provider::ResourceBacking> Pool<B> {
 #[requires(config.protected == None && 2usize <= pages)]
 #[ensures(config_well_formed(config) && saved_valid(*words, config, pages))]
 #[ensures(immediate(*words, config, Owner::Store, 1usize, 1usize))]
+#[ensures(all_owned(*words, 1usize, pages, 0u64))]
 pub(super) fn fresh_store_admitted(words: Snapshot<Seq<u64>>, config: Config, pages: usize) {
     super::lifecycle::initialized_is_saved_valid(words, config, pages);
-    proof_assert!(all_owned(*words, 1usize, 2usize, 0u64));
+    proof_assert!(all_owned(*words, 1usize, pages, 0u64));
 }
 
 // A caller consumes the just-returned initialization guarantee, then hands the

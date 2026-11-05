@@ -334,8 +334,9 @@ fn committed_claim_borrowed_image(image: &mut [u8]) -> Result<Run, PoolError> {
     proof_assert!(first.start != second.start);
     proof_assert!(super::super::lookup::exact_run(*first_words, 1u64, first));
     proof_assert!(super::super::lookup::exact_run(physical_words(*state), 1u64, first));
-    unsafe { super::super::release::release_exact_client(
-        &mut pool, Owner::Runtime, first, ghost! { state.control_mut() })?; }
+    let released = unsafe { pool.release_proof(
+        Owner::Runtime, first, ghost! { state.control_mut() }) };
+    assert!(match released { Ok(()) => true, _ => false });
     proof_assert!(super::super::queries::all_owned(physical_words(*state), first.start, first.start + first.count, 0u64));
     proof_assert!(super::super::lookup::exact_run(physical_words(*state), 1u64, second));
     proof_assert!(root@ == *root_before);
