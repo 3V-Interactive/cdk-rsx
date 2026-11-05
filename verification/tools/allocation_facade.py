@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check complete actual direct-run allocation/resize/release bodies."""
+"""Check actual fixed-Layout resize failure, reuse and invalid-input paths."""
 from pathlib import Path
 import argparse
 import datetime
@@ -19,11 +19,11 @@ EXPECTED = {
         ('growth', ('failed_growth_heap', 'failed_growth_hinted')),
         ('fast', ('direct_resize_heap', 'direct_resize_hinted')),
         ('invalid', ('invalid_resize_heap', 'invalid_resize_hinted')))},
-    'allocation-facade-failure-negative': {'transient::proofs::negative_failed_resize_releases_old'},
+    'allocation-facade-failure-negative': {'transient::proofs::negative_failed_resize_skips_provider'},
     'allocation-facade-fast-negative': {'transient::proofs::negative_fast_resize_loses_pointer'},
 }
 NEGATIVES = {
-    'allocation-facade-failure-negative': 'NEGATIVE_CONTROL_FACADE_FAILURE_RELEASED_OLD',
+    'allocation-facade-failure-negative': 'NEGATIVE_CONTROL_FACADE_FAILED_REPLACEMENT_SKIPPED',
     'allocation-facade-fast-negative': 'NEGATIVE_CONTROL_FACADE_FAST_POINTER_LOST',
 }
 
@@ -82,7 +82,8 @@ def run(suite, timeout):
     staged = stage(output, suite)
     identities = {'factory': factory, 'sdk': sdk, 'sources': before, 'toolIdentity': tool_identity,
         'staged': staged, 'suite': suite, 'harnesses': sorted(EXPECTED[suite]), 'scope': 'native64 direct paths of complete actual heap bodies; both policies; '
-        'one native-owned aligned page; fixed-Layout complete resize failure/fast/guard paths; '
+        'pre-existing native allocation with standard allocator alignment as a fixture premise; '
+        'integer-address checks are native-model sanity only; fixed-Layout resize failure/reuse/guard paths; '
         'selected byte arbitrary in old logical extent; no initial allocation history, successful '
         'move/copy/release/provider or Wasm theorem'}
     metadata = (json.dumps(identities, indent=2) + '\n').encode()
