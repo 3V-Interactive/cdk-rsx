@@ -20,17 +20,27 @@ Their report-inventory and Kani tool-content findings led to stricter acceptance
 gates; resource construction, root-loan composition and exported initialization
 remain distinct proof obligations.
 
+Fifth-batch smaller checks now include [actual built-in config admission and a
+native64/PocketIC wasm32 header example](workstreams/targets-config.md), plus
+[stable I/O bounds, operands and bounded byte windows](workstreams/stable-bytes.md).
+The specific high-word acceptance divergence is executed, rather than only
+source-derived; general wasm32 saved-format refinement remains open. The
+[gate repairs](workstreams/gate-hygiene.md) require diagnostic logs and all local
+Verus proof identities. New source-preserving proof work uses separately
+qualified [indexed](workstreams/index-frontend.md) and
+[permission-place](workstreams/perm-place-frontend.md) erasure fragments.
+
 ## Dependency order
 
 | Brick | Required guarantee | Current frontier | Downstream consumers |
 | --- | --- | --- | --- |
-| 0. Execution semantics | Rust/compiler memory semantics, target widths, IC memory/grow/rollback behavior | Explicit trust; real wasm32 compilation is not a target proof | Every later brick |
+| 0. Execution semantics | Rust/compiler memory semantics, target widths, IC memory/grow/rollback behavior | Explicit trust; native/wasm32/wasm64 config compilation and a specific actual wasm32 header witness do not prove general target refinement | Every later brick |
 | 1. Physical bytes and capabilities | Live disjoint ranges, correct observations, byte/word correspondence, zeroing and byte preservation, resource construction/transport | Selected raw bodies checked on native 24-byte objects; actual native page observation and proof-side root/control/payload byte loans checked; typed-word/Wasm admission, growth and payload semantics open | Main/stable providers and typed access |
 | 2. Address geometry and page authority | Checked arithmetic, exact runs, nonoverlap, Control protection, validation, reclamation and counts | 25 source-linked Pool methods checked conditionally; search completeness and some whole-function termination open | PageSource adapters and allocation engine |
 | 3. Buddy spans and bins | Valid free forest, reserved/live/free partition, exact split/coalesce and local/global membership | Split and coalescing-step source effects checked; separate partition/history model proved under footprint equations; full source/resource embedding and owned-span transitions open | Slab span ownership and direct allocations |
 | 4. Slab slots | Disjoint live/free/bump slots, valid free chains, live counts, list membership and exact release | Geometry and local lists checked for both policies; ordinary Heap class-zero bump/one-free reuse checked; other slots, release and liveness open | Allocator/GlobalAlloc, owning values |
 | 5. Allocation facade | Layout/alignment, zeroed allocation, failure preservation, resize prefix, ownership token consumption | Geometry/pointer feasibility and native tests; full composition open | Runtime heap and Nyxus |
-| 6. Stable storage | Exclusive lease, rounded growth, byte-range bounds, allocation ownership, codecs and flush discipline | Full-domain capacity source and adapter count model checked; exclusive resource, byte I/O, arenas/codecs/flush open | Hylix and Minima |
+| 6. Stable storage | Exclusive lease, rounded growth, byte-range bounds, allocation ownership, codecs and flush discipline | Full-domain capacity/I/O bounds and scalar operands checked; actual adapter byte effects checked over explicit finite windows; exclusive resource, general byte refinement, arenas/codecs/flush open | Hylix and Minima |
 | 7. Owning containers | Element initialization/drop, unique ownership, iterator/borrow lifetime and structural invariants | Runtime/compile tests; no general formal layer | Engine collections and module values |
 | 8. Store ownership | One root, private module identity, generation/epoch safety, attachment retirement and scoped access | Compiler/runtime protections; formal refinement open | Application memories and upgrades |
 | 9. Admission and upgrades | Signature checked before interpretation; converters preserve ownership and retire old data exactly once | Checked runtime lifecycle rules; application/domain proof open | Restored modules and services |
