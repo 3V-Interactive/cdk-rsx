@@ -88,7 +88,7 @@ python3 verification/tools/provider_zero.py all
 python3 -m unittest discover -s verification/tools -p 'test_*.py'
 ```
 
-The common runner adds a changed-zero-range erasure control. A separate
+The common runner adds omitted-zero-call and changed-zero-range erasure controls. A separate
 `dirty-handoff` model control falsely asserts that a positive handed-out run is
 still initialized; only its designated semantic assertion may remain open.
 The native zero runner rejects an altered fill byte by strict erasure and a
