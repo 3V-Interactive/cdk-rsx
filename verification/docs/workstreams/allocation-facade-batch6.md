@@ -3,7 +3,7 @@
 Starting factory `ee1a0883eb9a471da6a64cd913e7da20d3a3c270`, SDK
 `409a7176096c06c2dd9b7e491e8dc630951e83b4`. This work changes no SDK source,
 production layout or instructions. It extends the [allocator foundations](../foundation.md)
-with complete actual resize paths on an explicitly supplied native live run.
+with complete actual resize paths on an explicitly supplied pre-existing run.
 
 ## Checked source and admitted old run
 
@@ -13,13 +13,14 @@ and, for failed replacement, `allocate` execute without high-level stubs,
 experimental function contracts or replacement algorithms. Both ordinary Heap
 and Hinted policies pass. This is not the Wasm RuntimeAllocator startup wrapper.
 
-Each fixture starts with one actual native allocation of 65,536 bytes, requested
-with 131,072-byte alignment. The verifier checks nonnullness and the actual
-base alignment. The fixture supplies that pinned object as a pre-existing
-one-page direct allocation with a 37-byte logical old Layout. It establishes
-physical addressability and a caller-supplied live-run state, not the history
-that a production PageSource originally issued the run. Source-domain identity
-and that ownership prestate remain explicit premises.
+Each fixture requests one native allocation of 65,536 bytes with 131,072-byte
+alignment. The standard allocator contract and the caller's pre-existing
+aligned allocation supply the fixture premise. Nonnullness and integer-address
+alignment assertions check Kani's native object encoding; they do not prove host
+or VM physical alignment. Under that premise the supplied run is one page with
+a 37-byte logical old Layout. Source-domain identity, exclusive access and the
+history that a production PageSource issued the run remain outside this check.
+No fixture boolean is treated as physical ownership evidence.
 
 One arbitrary old position from 0 through 36 is initialized with an arbitrary
 byte and checked after resize. Other bytes need not initialize. This is a
@@ -29,8 +30,8 @@ it is native test-domain teardown, not an allocator release transition.
 
 | Complete actual path | Qualified fixed Layouts and guarantee |
 | --- | --- |
-| Failed direct replacement | Old `Layout(37,65536)`, new `Layout(65537,65536)`. Actual resize calls actual allocate; the provider records exactly one request for two pages aligned to one page and returns None. Result is null, no release occurs, old base/count/liveness and the selected old byte remain unchanged. |
-| Equal direct geometry | Old `Layout(37,64)`, new `Layout(99,128)`. Both occupy one page. Resize returns the exact original pointer with the new alignment, performs no provider call, preserves the selected byte and an independent arbitrary slab/bin coordinate. |
+| Failed direct replacement | Old `Layout(37,65536)`, new `Layout(65537,65536)`. Actual resize calls actual allocate; the provider records exactly one request for two pages aligned to one page and returns None. Result is null, no release callback occurs, and the old base/count record and selected old byte remain unchanged. |
+| Equal direct geometry | Old `Layout(37,64)`, new `Layout(99,128)`. Both occupy one page. Resize returns the exact original pointer, performs no provider call and preserves the selected byte and an independent arbitrary slab/bin coordinate. The assumed aligned input satisfies the new fixed geometry; integer-address congruence remains a model sanity check. |
 | Invalid new Layout | Old `Layout(37,64)`, new size `usize::MAX`. Actual resize returns null before delegation, with zero provider calls and unchanged old identity and selected byte. |
 
 The refusing provider is proof infrastructure. Its allocation failure models
@@ -46,17 +47,24 @@ python3 verification/tools/allocation_facade.py all
 python3 -m unittest discover -s verification/tools -p test_allocation_facade.py
 ```
 
-Frozen-source qualification at factory
+Historical frozen-source qualification at factory
 `112bb4583d1d2333deed41038965f8424406f384` passes **six positive harnesses and six mandatory
 covers** across separate growth, fast and invalid scopes. Their total solver
-times are 46.894, 62.746 and 34.775 seconds. The failed-owner-retirement control
-reuses the actual checked failed-growth producer and falsely asserts that the
-old owner was retired. The fast-pointer control falsely claims the admitted
-in-place resize returned null. Each rejects exactly its designated assertion;
-all other required semantic and safety properties pass. Those controls take
-24.915 and 0.452 solver seconds. These are solver costs, not canister instruction
-measurements. The checked unwind bound is 80 with normal unwinding assertions;
-per-harness timeout is 90 seconds. No production defect was found.
+times are 46.894, 62.746 and 34.775 seconds. Its old owner-retirement negative
+negated an inert fixture flag, which independent review correctly identified as
+insufficient observation of a computed effect. That control is superseded; its
+past rejection is not qualification of the current control. The original
+integer-address alignment wording also exceeded the native model's guarantee.
+
+The current failed-replacement control consumes the count incremented by the
+actual allocation callback, then falsely asserts that no attempt occurred.
+The required positive producer checks one attempt with the exact page request
+and zero release callbacks. The fast-pointer control still falsely claims the
+admitted in-place resize returned null. All inert ownership flags are removed.
+Fresh qualification of all six positive cases and both exact controls follows
+at a new frozen source identity. The checked unwind bound is 80 with normal
+unwinding assertions; per-harness timeout remains 90 seconds. These checks add
+no production behavior or instruction cost.
 
 The reviewed source manifest declares each actual semantic assertion and cover
 before execution. Complete reports, exact source/staging hashes, factory/SDK
@@ -67,12 +75,16 @@ changed identities and dirty source fail admission. Native-model unsupported
 operations may remain only on unreachable paths; a reachable unsupported or
 failed safety check rejects the result.
 
-All five new runner regressions and forty shared Kani regressions pass. They
+At the historical qualification, five runner regressions and forty shared Kani
+regressions passed. They
 exercise exact source prefixes, every declared assertion/cover, only the named
 negative failure, changed source/staging/metadata, symlinked artifacts, changed
 factory/SDK identities and dirty source. Documentation checks pass 1,473 local
 links in 224 Markdown files; research indexes and the complete committed-baseline
-whitespace check pass. SDK source remains clean and unchanged.
+whitespace check passed. The current additional regressions require the computed
+callback observation to be reachable and reject the superseded tag and harness;
+their fresh results are recorded with the refined qualification below. SDK
+source remains clean and unchanged.
 
 ## Wider attempts and remaining work
 

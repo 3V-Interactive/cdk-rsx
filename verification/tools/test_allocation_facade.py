@@ -52,6 +52,38 @@ class AllocationFacade(unittest.TestCase):
                 with self.subTest(suite=suite), self.assertRaises(RuntimeError):
                     kani.validate_report(value, suite, int(suite in facade.NEGATIVES))
 
+    def test_failed_control_requires_reachable_callback_observation(self):
+        suite = 'allocation-facade-failure-negative'
+        with patch.dict(kani.EXPECTED_HARNESSES, facade.EXPECTED), \
+             patch.dict(kani.NEGATIVE_CONTROLS, facade.NEGATIVES):
+            value = report(suite)
+            checks = value['verification_results']['results'][0]['checks']
+            expected = kani.kani_obligations.normalized(
+                'assertion failed: source.allocations == 1 && source.releases == 0')
+            observed = [check for check in checks
+                        if kani.kani_obligations.normalized(check['description']) == expected]
+            self.assertEqual(len(observed), 1)
+            self.assertTrue(observed[0]['location']['file'].endswith('allocation_facade_support.rs'))
+            observed[0]['status'] = 'Unreachable'
+            with self.assertRaises(RuntimeError):
+                kani.validate_report(value, suite, 1)
+
+    def test_superseded_constant_flag_control_cannot_qualify(self):
+        suite = 'allocation-facade-failure-negative'
+        with patch.dict(kani.EXPECTED_HARNESSES, facade.EXPECTED), \
+             patch.dict(kani.NEGATIVE_CONTROLS, facade.NEGATIVES):
+            for mode in ('old tag', 'old harness'):
+                with self.subTest(mode=mode):
+                    value = report(suite)
+                    result = value['verification_results']['results'][0]
+                    if mode == 'old tag':
+                        failed = next(check for check in result['checks'] if check['status'] == 'Failure')
+                        failed['description'] = 'NEGATIVE_CONTROL_FACADE_FAILURE_RELEASED_OLD'
+                    else:
+                        result['harness_id'] = 'transient::proofs::negative_failed_resize_releases_old'
+                    with self.assertRaises(RuntimeError):
+                        kani.validate_report(value, suite, 1)
+
     def test_metadata_or_staged_content_tampering_refused(self):
         for mode in ('source', 'staged', 'metadata', 'metadata-link', 'staged-link'):
             with self.subTest(mode=mode), tempfile.TemporaryDirectory() as directory:
