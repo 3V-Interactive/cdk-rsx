@@ -12,8 +12,6 @@ launcher_sha256 = "69fbb3ee7295c87f8d8b47786ff049dc1e99bfc483da8a273458e873ec91c
 
 [backend]
 source_commit = "820ff0f555b43fb78e0cd9332e498461bd14244b"
-# Pending the integration owner's reviewed patch and CaDiCaL-capable build.
-# Zero size deliberately refuses admission until those identities are supplied.
-patch_sha256 = "0000000000000000000000000000000000000000000000000000000000000000"
-sha256 = "0000000000000000000000000000000000000000000000000000000000000000"
-size = 0
+patch_sha256 = "fe28fc4c0addca30ebd2fd2cbe4080bbdf7fd869cde183e8bbbdc4ad4e80546f"
+sha256 = "19577c12fe9b233a2288519b42b780b2974fd03566e9fd27a1dd98043ca69f85"
+size = 18918056
