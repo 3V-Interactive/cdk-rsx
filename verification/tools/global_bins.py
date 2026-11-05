@@ -12,6 +12,7 @@ import uuid
 
 import bin_live_count
 import kani
+import run_receipt
 import verus
 
 ROOT = kani.ROOT
@@ -93,7 +94,7 @@ def validate_negative(stderr, source, negative):
 
 
 def producer_inputs():
-    return [PROOF,Path(__file__),Path(bin_live_count.__file__),Path(verus.__file__),
+    return [PROOF,Path(__file__),Path(run_receipt.__file__),Path(bin_live_count.__file__),Path(verus.__file__),
         Path(verus.__file__).with_suffix('.toml'),Path(kani.__file__),Path(kani.__file__).with_suffix('.toml'),
         Path(__file__).with_name('buddy_fragments.py'),kani.PLATFORM/'transient.rs',kani.PLATFORM/'allocation.rs',
         *[ROOT/'verification/proofs/allocator/kani'/n for n in ('buddy_bins.rs','buddy_bins_negative.rs','buddy_bins_heap_negative.rs','buddy_bins_negative_support.rs',
@@ -152,7 +153,8 @@ def verify_producers(producers, source_before, paths, tool, sdk, factory):
                  'Global/native inputs changed')
     kani.require(sdk==kani.git(ROOT/'cdk-rsx','rev-parse','HEAD')
         and not kani.git(ROOT/'cdk-rsx','status','--porcelain')
-        and factory==kani.git(ROOT,'rev-parse','HEAD'),'Global/native checkout identity changed')
+        and factory==kani.git(ROOT,'rev-parse','HEAD')
+        and not kani.git(ROOT,'status','--porcelain'),'Global/native checkout identity changed')
     kani.kani_install.verify(tool,kani.TEMP)
     for suite,record in producers.items():
         kani.require(type(record) is dict and set(record)=={'output','exit_code','result_sha256','log_sha256',
@@ -183,10 +185,10 @@ def verify_producers(producers, source_before, paths, tool, sdk, factory):
 
 
 def run(timeout):
+    checkout=run_receipt.checkout(ROOT)
     source=PROOF.read_text();audit(source);verus.validate_install()
     paths=producer_inputs();before={str(p.relative_to(ROOT)):kani.sha(p) for p in paths}
-    sdk=kani.git(ROOT/'cdk-rsx','rev-parse','HEAD');kani.require(not kani.git(ROOT/'cdk-rsx','status','--porcelain'),'SDK must be clean')
-    factory=kani.git(ROOT,'rev-parse','HEAD')
+    sdk=checkout['sdk'];factory=checkout['factory']
     tool=kani.kani_install.capture(kani.TEMP)
     with (kani.TEMP/'.kani-runner.lock').open('w') as lock:
         fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
@@ -196,20 +198,24 @@ def run(timeout):
     verify_producers(producers,before,paths,tool,sdk,factory)
     output=kani.TEMP/'runs'/(datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%SZ')
         +'-global-bins-'+uuid.uuid4().hex[:8]);output.mkdir(parents=True)
-    (output/'inputs.json').write_text(json.dumps({'factory':kani.git(ROOT,'rev-parse','HEAD'),'sdk':sdk,
-        'sources':before,'nativeProducers':producers,'toolIdentity':tool,'requiredProofs':PROOFS,
-        'scope':'separate canonical list representation/induction theorem; native/model correspondence is reviewed, not shared-kernel proof'},indent=2)+'\n')
+    staged_inputs={}
     for negative in (None,*NEGATIVES):
         directory=output/(negative or 'positive');directory.mkdir()
-        staged=directory/'global_bins.rs';text=source if negative is None else source[:-3]+NEGATIVES[negative][1]+'\n}\n'
-        staged.write_text(text);digest=kani.sha(staged)
+        staged=directory/'global_bins.rs'
+        staged.write_text(source if negative is None else source[:-3]+NEGATIVES[negative][1]+'\n}\n')
+        staged_inputs[str(staged.relative_to(output))]=kani.sha(staged)
+    receipt=run_receipt.write(ROOT,output,{**checkout,'staged':staged_inputs,
+        'sources':before,'nativeProducers':producers,'toolIdentity':tool,'requiredProofs':PROOFS,
+        'scope':'separate canonical list representation/induction theorem; native/model correspondence is reviewed, not shared-kernel proof'})
+    for negative in (None,*NEGATIVES):
+        directory=output/(negative or 'positive')
+        staged=directory/'global_bins.rs'
         argv=[verus.TOOL/'verus',staged,'--crate-type','lib','--crate-name','global_bins',
             '--output-json','--no-cheating','--num-threads','4','--log-dir',directory/'solver-logs']
         with (directory/'result.json').open('w') as out,(directory/'stderr.log').open('w') as err:
             result=subprocess.run([str(x) for x in argv],cwd=ROOT,env=verus.environment(),stdout=out,stderr=err,timeout=timeout)
-        kani.require(kani.sha(staged)==digest,'Global model staged source changed')
+        receipt.verify()
         verify_producers(producers,before,paths,tool,sdk,factory)
-        kani.require(sdk==kani.git(ROOT/'cdk-rsx','rev-parse','HEAD') and not kani.git(ROOT/'cdk-rsx','status','--porcelain'),'SDK changed')
         verus.validate_install()
         summary=validate_model(verus.parse_report((directory/'result.json').read_text()),result.returncode,negative)
         if negative:validate_negative((directory/'stderr.log').read_text(),staged,negative)
