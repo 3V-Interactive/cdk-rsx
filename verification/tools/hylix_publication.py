@@ -4,6 +4,7 @@ from pathlib import Path
 import argparse
 import datetime
 import fcntl
+import hashlib
 import json
 import os
 import resource
@@ -64,7 +65,7 @@ def storage_source():
     fragments={marker:complete_item(original,marker) for marker in STORAGE_ITEMS}
     staged='use crate::{Error,Result};\n'+'\n'.join(fragments.values())+'\n'
     staged+='pub(crate) fn fixture_block()->Block { Block { offset:1,generation:1 } }\n'
-    return staged,{key:kani.hashlib.sha256(value.encode()).hexdigest() for key,value in fragments.items()}
+    return staged,{key:hashlib.sha256(value.encode()).hexdigest() for key,value in fragments.items()}
 
 
 def stage(output,suite):
@@ -109,12 +110,12 @@ def run(suite,timeout):
     kani.kani_obligations.required(key,SUITES[suite][1])
     before,tools=snapshot(),kani.kani_install.capture(kani.TEMP)
     output=output_dir(suite);staged,fragments=stage(output,suite)
-    scope=('actual complete context source and actual Block/Storage declarations, one conditional16-byte '
+    scope=('actual complete context source and actual Block/Storage declarations, one conditional 16-byte '
         'Storage image/trace with read-only discard and exact I/O; method-local epoch scalar premise '
         'separate from reached guard construction' if suite in ('context','err-negative','query-negative','epoch-negative') else
-        'actual complete WorkingSet source, actual Segment scalar dirty interval effects with a real512-byte '
+        'actual complete WorkingSet source, actual Segment scalar dirty interval effects with a real 512-byte '
         'scoped word owner; bounded valid edit ranges, no HashMap/Rc/cache-publication theorem')
-    if suite=='cold-research':scope='unqualified actual cold WorkingSet512-byte segment, one-slot cache,1536-byte provider feasibility'
+    if suite=='cold-research':scope='unqualified actual cold WorkingSet 512-byte segment, one-slot cache, 1536-byte provider feasibility'
     receipt=run_receipt.write(ROOT,output,{'sources':before,'staged':staged,'toolIdentity':tools,
         'sourceFragments':fragments,'hostStackBytes':list(resource.getrlimit(resource.RLIMIT_STACK)),
         'scope':'native64; '+scope+'; std/raw/verifier premises explicit; not an IC/world/Arena/Store ownership theorem'})
@@ -137,7 +138,7 @@ def native():
     output=output_dir('native');staged,fragments=stage(output,'native')
     receipt=run_receipt.write(ROOT,output,{'sources':before,'staged':staged,'compiler':compiler,'sourceFragments':fragments,
         'scope':'native-only complete actual WorkingSet/context source; finite event/byte integration over '
-                'exclusive owned1536-byte provider and forwarding Storage fixture, no decoded Arena metadata; not formal engine ownership or IC rollback'})
+                'exclusive owned 1536-byte provider and forwarding Storage fixture, no decoded Arena metadata; not formal engine ownership or IC rollback'})
     env=native_witness.environment(Path(compiler['path']));artifact=output/'witness'
     argv=[compiler['path'],'--edition=2024','--target',kani.PIN['target'],'-Cpanic=unwind',output/'main.rs','-o',artifact]
     with (output/'compile.log').open('wb') as log:
@@ -150,6 +151,10 @@ def native():
     unchanged(before,receipt);kani.require(native_witness.compiler_identity()==compiler,'Native compiler changed')
     kani.require(all(native_witness.regular(output/name) and kani.sha(output/name)==digest for name,digest in sealed.items()),'Native artifact changed')
     kani.require(ran.returncode==0 and (output/'run.stdout').read_bytes()==b'hylix_actual_publication_context_ok\n','Hylix native context failed')
+    files={**staged,**sealed,**{name:kani.sha(output/name) for name in ('run.stdout','run.stderr')}}
+    record={'compiler':compiler,'sources':before,'files':files,'scope':'native finite integration only'}
+    (output/'native.json').write_text(json.dumps(record,indent=2)+'\n')
+    kani.require(all(native_witness.regular(output/name) and kani.sha(output/name)==digest for name,digest in files.items()),'Native context output changed')
     print(json.dumps({'suite':'hylix-publication-native','status':'PASS','output':str(output)},indent=2),flush=True)
     return output
 
