@@ -81,9 +81,10 @@ def admission_rejection(mode, error, proof_root):
 
 
 def compilation_rejection(mode, log, code, source):
+    log = creusot.diagnostic_text(log)
     errors = [line for line in log.splitlines() if line.startswith('error')]
     substantive = [line for line in errors if not creusot.one_error_compiler_summary(line)]
-    creusot.require(code == 1 and len(errors) == 2 and len(substantive) == 1,
+    creusot.require(type(code) is int and code == 1 and len(errors) == 2 and len(substantive) == 1,
                     'Resource compiler control must fail only one designated error')
     if mode == 'erasure':
         expected = "error: failed #[erasure] check for page_pool::proof::provider::resource_admission::<impl page_pool::borrowed_backing::BorrowedBacking<'_>>::base_observation"
@@ -108,6 +109,7 @@ def compilation_rejection(mode, log, code, source):
     creusot.require(actual.resolve() == source.resolve()
                     and int(line) == lines.index(anchor) + 1 and anchor.strip() in log,
                     'Compiler control failed outside its intended loan')
+    creusot.require_no_fatal_diagnostics(log, [*errors, 'Error: Compilation failed'])
 
 
 def run_negative(mode):
