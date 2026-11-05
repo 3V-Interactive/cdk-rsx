@@ -75,6 +75,7 @@ class Installation(unittest.TestCase):
         self.assertEqual(identity['release_files'], 4)
         self.assertEqual(identity['native_rust_files'], 4)
         self.assertEqual(identity['launcher_files'], 2)
+        self.assertEqual(identity['paths']['home'], str(self.release.parent.resolve()))
         self.assertNotEqual(identity['release_sha256'], identity['base_release_sha256'])
         self.assertEqual(identity['backend']['base_sha256'], hashlib.sha256(self.original_backend).hexdigest())
         self.assertEqual(identity['backend']['sha256'], hashlib.sha256(self.fixed_backend).hexdigest())
@@ -142,6 +143,61 @@ class Installation(unittest.TestCase):
         fixed = self.temp / 'kani-fixed-home'
         fixed.rename(self.temp / 'kani-home')
         self.reject()
+
+    def test_actual_home_rejects_setup_markers_and_any_unexpected_entry(self):
+        for kind in ('file', 'directory', 'symlink', 'dangling', 'harmless'):
+            with self.subTest(kind=kind):
+                marker = self.release.parent / ('README' if kind == 'harmless' else 'interrupted.tar.gz')
+                if kind == 'directory':
+                    marker.mkdir()
+                elif kind in ('symlink', 'dangling'):
+                    marker.symlink_to(self.archive if kind == 'symlink' else self.temp / 'missing')
+                else:
+                    marker.write_bytes(b'unexpected home input')
+                self.reject()
+                marker.rmdir() if kind == 'directory' else marker.unlink()
+
+    def test_home_alias_retargeting_to_same_release_invalidates_identity(self):
+        home = self.temp / 'kani-fixed-home'
+        actual = self.temp / 'original-home'
+        home.rename(actual)
+        home.symlink_to(actual, target_is_directory=True)
+        identity = install.capture(self.temp)
+        other = self.temp / 'other-home'
+        other.mkdir()
+        (other / 'kani-test').symlink_to(self.release.resolve(), target_is_directory=True)
+        home.unlink()
+        home.symlink_to(other, target_is_directory=True)
+        with self.assertRaisesRegex(RuntimeError, 'Tool inputs changed|tool inputs changed'):
+            install.verify(identity, self.temp)
+
+    def test_setup_marker_is_checked_at_lookup_home_not_resolved_release_parent(self):
+        home = self.temp / 'kani-fixed-home'
+        resolved_parent = self.temp / 'release-parent'
+        home.rename(resolved_parent)
+        home.mkdir()
+        (home / 'kani-test').symlink_to(resolved_parent / 'kani-test', target_is_directory=True)
+        install.capture(self.temp)
+        (home / 'interrupted.tar.gz').write_bytes(b'proxy setup trigger outside resolved release parent')
+        self.reject()
+
+    def test_owner_execute_bit_is_required_for_every_executable_group(self):
+        for executable in (self.release / 'bin/cbmc', self.release / 'bin/kani-compiler',
+                           self.native / 'bin/rustc', self.launcher / 'kani'):
+            with self.subTest(executable=executable):
+                executable.chmod(0o011)
+                self.reject()
+                executable.chmod(0o755)
+
+    def test_effective_execute_denial_is_rejected_in_every_executable_group(self):
+        access = install.os.access
+        for executable in (self.release / 'bin/cbmc', self.release / 'bin/kani-compiler',
+                           self.native / 'bin/rustc', self.launcher / 'kani'):
+            def permitted(path, mode, *, effective_ids=False):
+                self.assertTrue(effective_ids)
+                return False if path == executable else access(path, mode, effective_ids=effective_ids)
+            with self.subTest(executable=executable), patch.object(install.os, 'access', side_effect=permitted):
+                self.reject()
 
     def test_home_pin_cannot_select_a_legacy_or_external_directory(self):
         for value in ('kani-home', '../outside', '/tmp/other-home', None):
