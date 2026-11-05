@@ -7,6 +7,7 @@ Four agent source audits plus an integrating review cover the foundation and
 upper-layer handoffs. The [research packet](../research/experiments/2026-11-05-after-batch7/README.md)
 contains source anchors, candidate contracts, controls, obstacles and fallbacks.
 This is a proposal and status reassessment, not an implementation/proof run.
+Its authorized execution and qualification are tracked in [batch 8](parallel-batch8.md).
 
 ## Status after batch 7
 
