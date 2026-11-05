@@ -1,5 +1,5 @@
-//! Native ownership seed: one typed header and its payload in one page object.
-//! The seed is admitted directly, not claimed to come from Wasm or PageSource.
+// Native ownership seed: one typed header and its payload in one page object.
+// The seed is admitted directly, not claimed to come from Wasm or PageSource.
 use super::*;
 use core::mem::MaybeUninit;
 
