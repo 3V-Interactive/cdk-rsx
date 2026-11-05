@@ -111,6 +111,17 @@ auto-generation have the same normalized identity. The fixed prover-command
 config's content hash is also bound. Tracked Why3find settings remain 5 seconds,
 depth 6; this gate does not increase time, depth or memory limits.
 
+A follow-up audit of `0729dea0` found that frontend and closure cache setup
+overrode `XDG_CONFIG_HOME` after obtaining that identity. Both now inherit the
+gated base configuration directory while retaining private Cargo, target and
+cache directories; no other caller overrides the effective configuration.
+The closure runner also seals every staged Rust source, manifest, lock and
+Why3find settings file, rechecking all completed variants plus original inputs
+and the binary/configuration identity after each variant and finally. Six
+solver-free controls cover the actual child environment, content/symlink drift,
+changes to an earlier variant, and tool/configuration drift. Closure qualification
+remains strict erasure translation only; renewed compiler qualification is pending.
+
 Read-only `why3 prove --print-theory` on the frozen translation found **20**
 Coma files and **25** goals outside the proof subtree, contrary to the review's
 goal-free observation: four Clone goals; eight Debug goals, including imported
