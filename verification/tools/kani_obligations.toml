@@ -7,7 +7,7 @@
 [files]
 "stable/kani/stable_io_support.rs" = "2f1817949e8d5ce3aa114566cab14875ac984cce023f4b1eaf3d01149c71f6e2"
 "stable/kani/stable_io.rs" = "abba9f0ef9cc2f22dbf305e2e6aed84b96db11d61394ef2cbd7caa25e6796f4a"
-"stable/kani/stable_io_negative.rs" = "ca8311b17903f48c04c8ce1ace22e0c54ebc6234c976780c96146f12fc4510b3"
+"stable/kani/stable_io_negative.rs" = "e141bfe6706a824b49fc80d7821edd4863d621cccc5be1bb4132c15dabc903c1"
 "allocator/kani/buddy_bins_negative_support.rs" = "08a7e3ce93b896cd2f1bbd6361ee0f88942080098da52056475565aa20b2c4c6"
 "allocator/kani/buddy_bins_heap_negative.rs" = "a7f84a177571b87b2210ddcf5a042059aef48e19c16bafa33271a169c3dd805a"
 "allocator/kani/buddy_live_count_negative.rs" = "0261342b13034fd402c10fa7d547f9ba1ceda0642d28f9e98cde641e9cef78be"
@@ -262,7 +262,7 @@
 [suites."stable-io-rejected"]
 "adapter::proofs::actual_rejected_symbolic_io_has_no_effect" = ["stable/kani/stable_io.rs::actual_rejected_symbolic_io_has_no_effect", "stable/kani/stable_io_support.rs::stable64_size"]
 
-[suites."stable-io-reader-research"]
+[suites."stable-io-reader"]
 "adapter::proofs::actual_read_symbolic_length" = ["stable/kani/stable_io.rs::actual_read_symbolic_length", "stable/kani/stable_io_support.rs::stable64_size", "stable/kani/stable_io_support.rs::stable64_read"]
 
 [suites."stable-io-roundtrip-research"]
@@ -276,3 +276,6 @@
 
 [suites."stable-io-bounds-negative"]
 "adapter::proofs::negative_capacity_endpoint_accepts_nonempty_write" = ["stable/kani/stable_io_negative.rs::negative_capacity_endpoint_accepts_nonempty_write", "stable/kani/stable_io_support.rs::stable64_size"]
+
+[suites."stable-io-read-frame-negative"]
+"adapter::proofs::negative_read_changes_excluded_output_tail" = ["stable/kani/stable_io_negative.rs::negative_read_changes_excluded_output_tail", "stable/kani/stable_io_support.rs::stable64_size", "stable/kani/stable_io_support.rs::stable64_read"]

@@ -38,8 +38,8 @@ class StableIoTests(unittest.TestCase):
                                  suite in ('rejected', 'bounds-negative'))
                 self.assertIn('--check-cfg=cfg(stable_io_reject)', stable.rustflags(suite))
 
-    def test_default_runs_every_admitted_fragment_and_both_fault_controls(self):
-        self.assertEqual(set(stable.CORE), {'writer', 'rejected', *stable.NEGATIVES})
+    def test_default_runs_every_admitted_fragment_and_all_fault_controls(self):
+        self.assertEqual(set(stable.CORE), {'writer', 'reader', 'rejected', *stable.NEGATIVES})
         self.assertTrue(all(suite.endswith('-research') for suite in set(stable.SUITES) - set(stable.CORE)))
 
     def test_each_proof_role_matches_its_declared_compile_selection(self):

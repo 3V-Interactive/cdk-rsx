@@ -36,3 +36,21 @@ fn negative_capacity_endpoint_accepts_nonempty_write() {
                  "symbolic bounds control rejects a nonempty multi-page endpoint request");
     assert!(result == 0, "NEGATIVE_CONTROL_SYMBOLIC_IO_ENDPOINT_ACCEPTED");
 }
+
+#[kani::proof]
+fn negative_read_changes_excluded_output_tail() {
+    let image = input_object();
+    let output = output_object();
+    kani::assume(image.len() >= 17 && output.len() >= 18);
+    output[17] = 0x7b;
+    unsafe { PRIMITIVE = Primitive { pages: MAX_PAGES, base: 0,
+        image: image.as_ptr() as *mut u8, extent: image.len(),
+        reads: 0, writes: 0, pointer: 0, offset: 0, size: 0 }; }
+    let memory = unsafe { StableMemory::acquire() };
+    assert!(outcome(memory.read(0, &mut output[..17])) == 0);
+    let p = unsafe { PRIMITIVE };
+    assert!(p.reads == 1 && p.writes == 0 && p.size == 17);
+    assert!(output[0] == image[0] && output[16] == image[16]);
+    kani::cover!(output[17] == 0x7b, "symbolic read control reaches an unchanged excluded output byte");
+    assert!(output[17] != 0x7b, "NEGATIVE_CONTROL_SYMBOLIC_IO_READ_TAIL_CHANGED");
+}
