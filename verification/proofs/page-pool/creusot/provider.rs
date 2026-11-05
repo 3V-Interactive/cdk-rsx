@@ -97,6 +97,16 @@ pub(super) fn physical_byte_key(state: PhysicalState) -> *const [u8] {
     pearlite! { *state.control.ward() }
 }
 
+// Keep the byte-content quantifier inside the provider proof boundary. Sibling
+// algorithms use the checked preservation/extraction lemmas below; identity,
+// page count and extents remain transparent in physical_bound.
+#[logic(open(self))]
+pub(super) fn clean_payload(payload: Seq<u8>, clean: Seq<bool>, pages: usize) -> bool {
+    pearlite! { forall<p: usize, byte> 1usize <= p && p < pages
+        && clean[p@] && 0 <= byte && byte < PAGE_BYTES@ ==>
+        payload[(p@ - 1) * PAGE_BYTES@ + byte] == 0u8 }
+}
+
 #[logic(open(super))]
 pub(super) fn physical_bound<B: ResourceBacking>(backing: B, state: PhysicalState) -> bool {
     pearlite! { physical_bytes(state).len() == (PAGE_BYTES - ROOT_BYTES)@
@@ -104,9 +114,7 @@ pub(super) fn physical_bound<B: ResourceBacking>(backing: B, state: PhysicalStat
         && clean_pages(state).len() == page_count(state)@
         && backing_payload(backing).len() == if page_count(state) == 0usize { 0 }
             else { (page_count(state)@ - 1) * PAGE_BYTES@ }
-        && forall<p: usize, byte> 1usize <= p && p < page_count(state)
-            && clean_pages(state)[p@] && 0 <= byte && byte < PAGE_BYTES@ ==>
-            backing_payload(backing)[(p@ - 1) * PAGE_BYTES@ + byte] == 0u8 }
+        && clean_payload(backing_payload(backing), clean_pages(state), page_count(state)) }
 }
 
 #[logic(open(super))]
