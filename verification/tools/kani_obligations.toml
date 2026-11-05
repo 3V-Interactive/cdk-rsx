@@ -5,6 +5,9 @@
 # macros remain unqualified and fail this gate.
 
 [files]
+"allocator/kani/slab_allocation.rs" = "67620e9724e5cb63fd9848bcddbf8c5554d3976c7020ef5553cf75fcb7ff0abf"
+"allocator/kani/slab_allocation_negative.rs" = "16be1e442673c1c173d8b014e831d257dc3c1ab72cb94a59403c36a1f329b050"
+"allocator/kani/slab_allocation_support.rs" = "8210b48c4f214c984995a0362177543a4225647e8d04d8be49d0edeb9b3a685e"
 "platform/kani/wasm_authority.rs" = "28b58270a4aee52ecc4e43fe9a1ad4a13b5436469d561bdb616f236105876b5d"
 "platform/kani/wasm_authority_model.rs" = "60fb8f3c6f4c96226e311474429321daf1621c0fc4c60cc991655c703872bb1b"
 "platform/kani/wasm_authority_negative.rs" = "f2a04dc07fa835ede3860d4d289b3ccda4ada8553e62875b890dc33753767a9c"
@@ -279,3 +282,18 @@
 
 [suites."wasm-authority-failed-negative"]
 "proofs::negative_failed_growth_committed" = ["platform/kani/wasm_authority_negative.rs::negative_failed_growth_committed", "platform/kani/wasm_authority_model.rs::memory_size", "platform/kani/wasm_authority_model.rs::memory_grow"]
+
+[suites."slab-allocation"]
+"transient::proofs::partial_bump_heap_class0" = ["allocator/kani/slab_allocation.rs::partial_bump_heap_class0", "allocator/kani/slab_allocation_support.rs::transition"]
+"transient::proofs::partial_reuse_heap_class0" = ["allocator/kani/slab_allocation.rs::partial_reuse_heap_class0", "allocator/kani/slab_allocation_support.rs::transition"]
+"transient::proofs::partial_bump_hinted_class0" = ["allocator/kani/slab_allocation.rs::partial_bump_hinted_class0", "allocator/kani/slab_allocation_support.rs::transition"]
+"transient::proofs::partial_reuse_hinted_class0" = ["allocator/kani/slab_allocation.rs::partial_reuse_hinted_class0", "allocator/kani/slab_allocation_support.rs::transition"]
+"transient::proofs::partial_bump_heap_class15" = ["allocator/kani/slab_allocation.rs::partial_bump_heap_class15", "allocator/kani/slab_allocation_support.rs::transition"]
+"transient::proofs::partial_reuse_heap_class15" = ["allocator/kani/slab_allocation.rs::partial_reuse_heap_class15", "allocator/kani/slab_allocation_support.rs::transition"]
+"transient::proofs::partial_bump_hinted_class15" = ["allocator/kani/slab_allocation.rs::partial_bump_hinted_class15", "allocator/kani/slab_allocation_support.rs::transition"]
+"transient::proofs::partial_reuse_hinted_class15" = ["allocator/kani/slab_allocation.rs::partial_reuse_hinted_class15", "allocator/kani/slab_allocation_support.rs::transition"]
+"transient::proofs::chain_heap" = ["allocator/kani/slab_allocation.rs::chain_heap", "allocator/kani/slab_allocation_support.rs::chain_witness"]
+"transient::proofs::chain_hinted" = ["allocator/kani/slab_allocation.rs::chain_hinted", "allocator/kani/slab_allocation_support.rs::chain_witness"]
+
+[suites."slab-allocation-negative"]
+"transient::proofs::negative_reuse_drops_chain_tail" = ["allocator/kani/slab_allocation_negative.rs::negative_reuse_drops_chain_tail"]
