@@ -5,6 +5,7 @@ import argparse
 import datetime
 import fcntl
 import json
+import hashlib
 import re
 import subprocess
 import sys
@@ -17,17 +18,21 @@ import buddy_numeric
 import buddy_steps_bridge
 import creusot
 import creusot_report
+import global_bins
+import native_witness
 import run_receipt
 from provider_resource import complete_item
 
 ROOT = creusot.ROOT
 PROOF = ROOT / 'verification/proofs/allocator/creusot/buddy_owner.rs'
 FIXTURE = ROOT / 'verification/proofs/allocator/shared/buddy_owner_source.rs'
+NATIVE = ROOT / 'verification/proofs/allocator/native/buddy_owner.rs'
 NAMES = ('owning_transition', 'owning_split_witness', 'owning_exhaust_witness')
 EXPECTED = {**buddy_acquire.EXPECTED,
     **{'acquire/owned/' + name + '/proof.json': 'vc_' + name for name in NAMES},
     **{'acquire/owned/impl_AllocatorHeap/' + name + '/proof.json': 'vc_' + name for name in
-       ('link_page_proof', 'unlink_page_proof', 'rebin_page_proof', 'existing_acquire_proof')}}
+       ('unlink_page_proof', 'rebin_page_proof', 'existing_acquire_proof')}}
+LINK_IMPORT_SHA = '5c1515bdbedabc9345966a900819cc3a4599bd880aca97ff50cbec52db11c472'
 CONTROLS = ('wrong-origin', 'wrong-complement', 'erasure')
 SCOPE = ('Native64 singleton existing-bin source-selected acquisition; ordinary Heap; orders6/7; '
          'one actual page object supplies header and MaybeUninit payload permissions; '
@@ -49,7 +54,7 @@ def existing_arm(source):
 
 
 def audit(proof, fixture):
-    creusot.require(re.findall(r'#\[trusted\]', proof) == ['#[trusted]', '#[trusted]'], 'Unreviewed owned-acquire trust leaf')
+    creusot.require(re.findall(r'#\[trusted\]', proof) == ['#[trusted]', '#[trusted]', '#[trusted]'], 'Unreviewed owned-acquire trust leaf')
     creusot.require('Ghost::conjure' not in proof and not re.search(r'\b(?:assume|admit)\s*!?\(', proof), 'Owned acquire manufactured a premise')
     creusot.require(re.findall(r'#\[erasure\(([^\n]+)\)\]', proof) == [
         '<*mut u8>::add',
@@ -75,6 +80,13 @@ def audit(proof, fixture):
     for name, body in (('page_add', '{\n    unsafe { base.add(count) }\n}'),):
         item = complete_item(proof, 'unsafe fn ' + name + '(')
         creusot.require(item[item.index('{'):] == body, 'Raw offset primitive body changed')
+    link = complete_item(proof, '    unsafe fn link_page_import(')
+    start = proof.rfind('    #[trusted]', 0, proof.index('    unsafe fn link_page_import('))
+    full = proof[start:proof.index(link) + len(link)]
+    creusot.require(hashlib.sha256(full.encode()).hexdigest() == LINK_IMPORT_SHA, 'Unreviewed link import contract')
+    product = complete_item(allocator.PRODUCT.read_text(), '    unsafe fn link_page(')
+    creusot.require(link[link.index('{'):] == product[product.index('{'):], 'Link import source body changed')
+    global_bins.audit(global_bins.PROOF.read_text())
     ordinary = re.sub(r'#\[erasure\([^\n]+\)\]', '', proof)
     creusot.require(not re.search(r'\b(?:existing_acquire|rebin_page|link_page|unlink_page|set_free|clear_free|tree_start|block_bytes|order_word_mask|order_bit_mask)\s*\(', ordinary),
                     'Checked owning code calls an unchecked source target')
@@ -125,10 +137,10 @@ def stage(output, control=None):
 def run(control=None, translate_only=False):
     creusot.validate_source()
     binaries = creusot.validate_binaries()
-    paths = list(dict.fromkeys([PROOF, FIXTURE, allocator.PRODUCT, Path(__file__),
+    paths = list(dict.fromkeys([PROOF, FIXTURE, NATIVE, allocator.PRODUCT, Path(__file__),
         Path(buddy_acquire.__file__), Path(allocator.__file__), Path(run_receipt.__file__),
         *allocator.PROOF.parent.glob('*.rs'), *buddy_numeric.INPUTS, *buddy_clear_bridge.INPUTS,
-        *buddy_steps_bridge.INPUTS, Path(creusot.__file__), Path(creusot.__file__).with_suffix('.toml'),
+        *buddy_steps_bridge.INPUTS, *global_bins.producer_inputs(), Path(global_bins.__file__), Path(creusot.__file__), Path(creusot.__file__).with_suffix('.toml'),
         Path(creusot_report.__file__), ROOT / 'verification/tools/provider_resource.py',
         ROOT / 'verification/tools/buddy_fragments.py', ROOT / 'verification/tools/bin_live_count.py',
         ROOT / 'verification/tools/kani_obligations.py', ROOT / 'verification/tools/creusot_frontend.py',
@@ -170,11 +182,19 @@ def run(control=None, translate_only=False):
         numeric, numeric_paths = buddy_numeric.qualify(output, paths)
         bitmap, bitmap_paths = buddy_clear_bridge.qualify(output, paths)
         footprint, footprint_paths = buddy_steps_bridge.qualify(output, paths, bitmap, bitmap_paths)
+        tool = global_bins.kani.kani_install.capture(creusot.TEMP)
+        bin_sources = global_bins.producer_inputs()
+        bin_before = {str(p.relative_to(ROOT)): creusot.sha(p) for p in bin_sources}
+        bins = {suite: global_bins.kani.run(suite, 90) for suite in global_bins.NATIVE_SUITES}
+        bins['buddy-live-count'] = global_bins.bin_live_count.run(False)
+        bins['buddy-live-count-negative'] = global_bins.bin_live_count.run(True)
+        checkout = run_receipt.checkout(ROOT)
     def qualified():
         verify(); inventory.verify()
         buddy_numeric.verify(numeric, output, numeric_paths)
         buddy_clear_bridge.verify(bitmap, output, bitmap_paths)
         buddy_steps_bridge.verify(footprint, output, footprint_paths)
+        global_bins.verify_producers(bins, bin_before, bin_sources, tool, checkout['sdk'], checkout['factory'])
     qualified()
     with (output / 'run.log').open('a') as log:
         result = subprocess.run([str(creusot.TOOL / 'bin/cargo-creusot'), 'creusot', '--only=prove', '-j', '4',
@@ -192,16 +212,38 @@ def run(control=None, translate_only=False):
         print('PASS', creusot_report.validate_directory(reports, inventory, expected=EXPECTED), output, flush=True)
 
 
+def native():
+    checkout = run_receipt.checkout(ROOT)
+    output = creusot.TEMP / ('buddy-owner-native-' + datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%SZ') + '-' + uuid.uuid4().hex[:8])
+    output.mkdir()
+    transient = output / 'transient.rs'
+    transient.write_bytes(allocator.PRODUCT.read_bytes() + ('\npub mod owner_native { include!(' + json.dumps(str(NATIVE)) + '); }\n').encode())
+    main = output / 'native_main.rs'
+    main.write_text('extern crate core;\n#[path=' + json.dumps(str(allocator.PRODUCT.with_name('allocation.rs'))) + '] mod allocation;\n#[path=' + json.dumps(str(transient)) + '] mod transient;\nfn main(){transient::owner_native::native_all();}\n')
+    paths = tuple(dict.fromkeys([NATIVE, FIXTURE, allocator.PRODUCT, allocator.PRODUCT.with_name('allocation.rs'), Path(__file__), *native_witness.INPUTS, main, transient]))
+    before = native_witness.snapshot(paths)
+    receipt = run_receipt.write(ROOT, output, {'sources': before, 'staged': {p.name: creusot.sha(p) for p in (main, transient)}, 'scope': SCOPE})
+    witnesses = ((main, 'BUDDY_OWNER_NATIVE_OK'),)
+    ticket = native_witness.qualify(output / 'native', witnesses, paths, before)
+    receipt.verify()
+    native_witness.verify(ticket, witnesses, paths, before)
+    creusot.require(checkout == run_receipt.checkout(ROOT), 'Owning native checkout changed')
+    print('NATIVE_PASS', output, flush=True)
+
+
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('action', choices=('positive', *CONTROLS, 'all'), nargs='?', default='positive')
+    parser.add_argument('action', choices=('positive', *CONTROLS, 'native', 'all'), nargs='?', default='positive')
     parser.add_argument('--translate-only', action='store_true')
     args = parser.parse_args()
     try:
         creusot.require(not args.translate_only or args.action == 'positive', 'Translation-only requires positive')
         with (creusot.TEMP / '.buddy-owner.lock').open('w') as lock:
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-            for control in (None, *CONTROLS) if args.action == 'all' else (None if args.action == 'positive' else args.action,):
-                run(control, args.translate_only)
+            if args.action == 'native':
+                native()
+            else:
+                for control in (None, *CONTROLS) if args.action == 'all' else (None if args.action == 'positive' else args.action,):
+                    run(control, args.translate_only)
     except (RuntimeError, subprocess.CalledProcessError, BlockingIOError) as error:
         print('Owned acquisition refused:', error, file=sys.stderr); sys.exit(1)
