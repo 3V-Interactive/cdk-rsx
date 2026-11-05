@@ -1,0 +1,47 @@
+# Eighth verification batch
+
+Started 5 November 2026 from factory
+`b9bb772c40c432a2a4e5e8523e93989786fe497e`, SDK
+`16bbcc1f2f4a312631cad3ce74c6b2f044d09cd3`. The user authorized implementation,
+formal qualification, review and merging of the
+[ten proposed workstreams](next-batch8.md). Queued or active work is not a
+qualified result. Earlier proof identities and limits remain in
+[batch 7](parallel-batch7.md).
+
+| Workstream | Status | First scoped result |
+| --- | --- | --- |
+| B8-1 Runner alignment | Provisioning | Target-config and standalone Verus use existing receipt/artifact helpers |
+| B8-2 Chainable committed claim | Provisioning | One Runtime success/validity/run/free-frame contract and actual repeated caller |
+| B8-3 VecBounds/sparse callback | Provisioning | Query-only actual bounds admission, then byte callback feasibility |
+| B8-4 Owned buddy acquisition | Provisioning | Same-page header/payload token through actual existing-bin path |
+| B8-5 Slab embedding | Queued | Actual free-word/cell and populated-list resource frames |
+| B8-6 Direct resize | Queued | Full ordinary/hinted entry and initialized/uninitialized byte state |
+| B8-7 Stable authority | Queued | One supplied physical owner through sharing/virtual lease lifetime |
+| B8-8 Hylix coherence | Queued | Actual dirty-index/resident transition invariant |
+| B8-9 Minima generations/partition | Queued | Owner-table/physical-slot transitions, then claim-pages composition |
+| B8-10 Store bindings | Queued | Actual resolution/epoch checks and owning metadata caller |
+
+At most four workers run alongside the integrating agent, including external
+reviews. Each owns an isolated worktree, SDK checkout and private mutable
+cache/target/output paths. The integration owner provisions links to immutable
+installed tools; workers do not install, update or retarget tools, even for help.
+Kani is invoked only through the isolated ordinary runners.
+
+Freeze source before qualification. Require actual implementation linkage,
+strict erasure where applicable, constructed valid callers, complete fresh
+obligation inventories and exact independent false/body controls. State every
+resource origin, primitive/stdlib law, target bound and conditional fallback.
+No timeout, native witness or separate model becomes an owning implementation
+theorem. Refresh only producers actually imported by the new consumer.
+
+Keep annotations/ghost state erased from product builds. Fix genuine runtime
+bugs under the normal SDK/native/IC/performance workflow; coordinate source pins
+and review before integration. User-facing runtime issue reports use only the
+confirmed counter, currently **2**. Proof/runner repairs do not increment it.
+Preserve one synchronous upgrade/DTS, owner-private memory and IC rollback; add
+no migration continuations, local journals or runtime ownership registry.
+
+Commit authored proof/runner/test source and concise scope notes. Generated
+results remain ignored and are removed after review and process/lease audits.
+The integrating agent reviews and merges ready work, then starts the next
+independent queued area. No push or external deployment is part of this batch.
