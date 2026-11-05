@@ -195,14 +195,13 @@ struct Span<'a> { bytes: &'a mut [MaybeUninit<u8>] }
 
 #[bitwise_proof]
 #[requires(order == 6usize || order == 7usize)]
-fn owning_transition(order: usize) {
-    let mut image = super::super::super::PageImage {
-        header: PageHeader { previous: core::ptr::null_mut(), next: core::ptr::null_mut(),
-            free: [0, 0, 0, 0, 0, 0, 0, 0x2000000000000000u64],
-            live_spans: 6, available: 128, nonempty_words: 128, band: 0 },
-        padding: [MaybeUninit::uninit(); 424],
-        payload: [MaybeUninit::uninit(); 65024],
-    };
+fn owning_transition(mut image: super::super::super::PageImage, order: usize) {
+    // A real owned page value supplies arbitrary initialized/uninitialized bytes.
+    // Only the small seed header is constructed here; its allocation history is
+    // a fixture premise, not a theorem about PageSource.
+    image.header = PageHeader { previous: core::ptr::null_mut(), next: core::ptr::null_mut(),
+        free: [0, 0, 0, 0, 0, 0, 0, 0x2000000000000000u64],
+        live_spans: 6, available: 128, nonempty_words: 128, band: 0 };
     image.payload[0] = MaybeUninit::new(0xa5u8);
     let (page, _payload_pointer, parts) = page_parts_proof(&mut image);
     let (mut header_part, mut payload_part) = ghost! {
@@ -230,7 +229,7 @@ fn owning_transition(order: usize) {
     let pointer = core::ptr::slice_from_raw_parts_mut(result.cast::<MaybeUninit<u8>>(), span_bytes);
     let span = Span { bytes: unsafe { Perm::as_mut(pointer, ghost!(&mut *selected_bytes.inner)) } };
     assert!(span.bytes.len() == span_bytes);
-    span.bytes[0].write(0x5au8);
+    span.bytes[0] = MaybeUninit::new(0x5au8);
     assert!(unsafe { span.bytes[0].assume_init() } == 0x5au8);
     proof_assert!(old.inner.val_unsized()@[0]@ == Some(0xa5u8));
     proof_assert!(old.inner.val_unsized()@ == before.subsequence(0, 32256));
@@ -240,5 +239,5 @@ fn owning_transition(order: usize) {
     drop(span);
 }
 
-fn owning_split_witness() { owning_transition(6); }
-fn owning_exhaust_witness() { owning_transition(7); }
+fn owning_split_witness(image: super::super::super::PageImage) { owning_transition(image, 6); }
+fn owning_exhaust_witness(image: super::super::super::PageImage) { owning_transition(image, 7); }
