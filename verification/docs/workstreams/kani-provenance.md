@@ -87,3 +87,50 @@ checks, not runtime measurements.
 Generated probe output stays ignored under `verification/tmp/`. Normal SDK
 builds contain none of this helper, its pins or its tests. There is no production
 instruction, layout or Wasm-size change.
+
+## Equality handoff repair after final source review
+
+The final review of factory `c018e9da12b7da3fd40e4851c5fb9c62e6ca8c40`
+found a separate source-provenance gap. SDK
+`409a7176096c06c2dd9b7e491e8dc630951e83b4` remains unchanged. A reproduction
+using the real report/diagnostic validators admitted equality producer metadata
+with `sources: {}`, then admitted a changed staged `page_pool.rs` tail. The old
+unit fixture contained that same empty source map. The common native runner
+also omitted generated `main.rs` and metadata from its checks after execution.
+These observations do not change the frozen review's source identity.
+
+The native producer record now requires `inputs_sha256` and a
+`staged_sha256` map containing every staged compilation file: `main.rs` and
+`page_pool.rs` or `transient.rs`. The common runner captures these before
+launching, rechecks regular-file type and content after execution, and checks
+factory/clean-SDK identities. The iteration and live-counter producers export
+the same record; iteration metadata also receives an execution-time check.
+Consumers retain these original bindings instead of resealing files later.
+
+Equality and numeric/bitmap/footprint consumers independently require each
+suite's complete source inventory, reconstruct both compiled files including
+the exact include tail, and compare complete metadata against current
+factory/SDK/tool identities. Empty, partial, extra or malformed source maps fail,
+even when metadata is rehashed. Metadata and staged files must be nonsymlinked
+regular files in the private run root. Required digests are typed lowercase
+64-digit SHA-256 values; null values cannot bypass report or diagnostic checks.
+The global-bin consumer uses the complete staged-file map, and the separate
+partition model retains both staged compilation files in its source-step hashes.
+Existing source assertion/cover admission and diagnostic rejection stay active.
+
+Synthetic complete reports exercise the actual consumer validators, mocking
+only installed-tool authentication. Tamper controls cover metadata edits,
+empty/partial inventories, malformed digests, changed tails and `main.rs`, and
+equal-content symlink replacements. Private synthetic launchers additionally
+exercise the common runner's before/after checks without running a compiler or
+verifier. These tests are source/admission checks, not renewed native proofs.
+The repair checkpoint passes all 261 tests with
+`python3 -m unittest discover -s verification/tools -p 'test_*.py'`, plus the
+documentation and research-index checks.
+
+Fresh qualification is still required from the repair source: the seven
+equality/count producers and their Creusot consumers/controls; numeric, bitmap
+and iteration producers and imported clients; and global-bin/counter and
+partition-model runs. All common-runner suites need fresh records before their
+results can qualify this changed runner. No native/prover run was performed for
+this repair's source checkpoint, and no old absolute-path receipt is reused.

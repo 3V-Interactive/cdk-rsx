@@ -114,13 +114,18 @@ def run(timeout):
     stamp = datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%SZ')
     output = kani.TEMP / 'runs' / (stamp + '-buddy-partition-' + uuid.uuid4().hex[:8])
     output.mkdir(parents=True)
-    producer_hashes = {str(path / name): kani.sha(path / name)
-                       for path in producer for name in ('inputs.json', 'result.json', 'run.log')}
+    producer_hashes = {str(Path(record['output']) / name): digest
+                       for record in producer for name, digest in {
+                           'inputs.json': record['inputs_sha256'], 'result.json': record['result_sha256'],
+                           'run.log': record['log_sha256'], **record['staged_sha256']}.items()}
+    kani.require(all(Path(path).is_file() and not Path(path).is_symlink()
+                     and kani.sha(Path(path)) == digest for path, digest in producer_hashes.items()),
+                 'Source-step metadata/staged/report files changed before model proof')
     kani.require(before == {str(p.relative_to(ROOT)): kani.sha(p) for p in paths},
                  'Partition/source producer inputs changed')
     metadata = {'factory': factory, 'sdk': sdk, 'sdkStatus': sdk_status,
                 'sources': before, 'requiredProofs': list(PROOFS),
-                'sourceStepRuns': [str(path) for path in producer],
+                'sourceStepRuns': [record['output'] for record in producer],
                 'sourceStepHashes': producer_hashes,
                 'scope': 'conditional mathematical partition/history model; NOT actual whole-method or resource refinement'}
     (output / 'inputs.json').write_text(json.dumps(metadata, indent=2) + '\n')
@@ -142,8 +147,9 @@ def run(timeout):
                                      stdout=out, stderr=err, timeout=timeout)
         kani.require(kani.sha(staged) == digest, 'Partition staged source changed')
         kani.require(before == {str(p.relative_to(ROOT)): kani.sha(p) for p in paths}, 'Partition inputs changed')
-        kani.require(producer_hashes == {path: kani.sha(Path(path)) for path in producer_hashes},
-                     'Completed source-step report changed during model proof')
+        kani.require(all(Path(path).is_file() and not Path(path).is_symlink()
+                         and kani.sha(Path(path)) == digest for path, digest in producer_hashes.items()),
+                     'Completed source-step metadata/staged/report changed during model proof')
         kani.require(sdk == kani.git(ROOT / 'cdk-rsx', 'rev-parse', 'HEAD')
                      and sdk_status == kani.git(ROOT / 'cdk-rsx', 'status', '--porcelain'),
                      'SDK identity changed during combined qualification')

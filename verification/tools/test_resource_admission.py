@@ -3,6 +3,11 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import call, patch
+import re
+from contextlib import ExitStack, redirect_stdout
+from types import SimpleNamespace
+import io
 
 import creusot_report as reports
 import resource_admission as resource
@@ -103,6 +108,81 @@ class ResourceCompileControls(unittest.TestCase):
                    'error: could not compile `x` due to 1 previous error')
             with self.assertRaisesRegex(RuntimeError, 'outside its intended loan'):
                 resource.compilation_rejection('duplicate', log, 1, source)
+
+
+class ResourceHelperControls(unittest.TestCase):
+    def test_mutations_stay_inside_the_existing_witness_and_preserve_method_set(self):
+        source = (resource.creusot.PROOF_DIR / 'resource_admission.rs').read_text()
+        methods = re.findall(r'\bfn\s+(\w+)\s*\(', source)
+        for mode, (helper, snippet) in resource.ADMISSION_CONTROLS.items():
+            with self.subTest(mode=mode):
+                changed = resource.mutate_admission_control(source, mode)
+                self.assertEqual(re.findall(r'\bfn\s+(\w+)\s*\(', changed), methods)
+                self.assertIn('pub(super) fn actual_owner_witness() {' + snippet, changed)
+                self.assertEqual(changed.replace(snippet, '', 1), source)
+                self.assertNotIn(helper, reports.OWNED_PROGRAM_HELPERS)
+                with self.assertRaisesRegex(RuntimeError, 'witness anchor changed'):
+                    resource.mutate_admission_control(source.replace('actual_owner_witness()', 'changed_witness()'), mode)
+
+    def test_only_exact_helper_and_witness_rejection_qualifies(self):
+        root = Path('/private/verif/page_pool/proof')
+        witness = root / resource.PREFIX / 'actual_owner_witness.coma'
+        for mode, (helper, _) in resource.ADMISSION_CONTROLS.items():
+            with self.assertRaises(RuntimeError) as rejected:
+                reports.audit_checked_coma('let ' + helper + ' = any', source_path=witness)
+            resource.admission_rejection(mode, rejected.exception, root)
+            for text in ('Why3 goal enumeration failed', 'Creusot translation failed',
+                         str(rejected.exception).replace(str(witness), str(witness.with_name('other.coma'))),
+                         str(rejected.exception).replace(helper, 'eq_Run')):
+                with self.subTest(mode=mode, text=text), self.assertRaisesRegex(RuntimeError, 'designated witness/helper'):
+                    resource.admission_rejection(mode, RuntimeError(text), root)
+
+    def test_cli_all_and_individual_modes_include_both_admission_controls(self):
+        with tempfile.TemporaryDirectory() as directory, patch.object(resource.creusot, 'TEMP', Path(directory)), \
+                patch.object(resource.creusot, 'run') as positive, patch.object(resource, 'run_negative') as negative:
+            resource.main(['all'])
+            positive.assert_called_once()
+            self.assertEqual(negative.call_args_list, [call(mode) for mode in resource.CONTROLS])
+            for mode in resource.ADMISSION_CONTROLS:
+                negative.reset_mock()
+                resource.main([mode])
+                negative.assert_called_once_with(mode)
+
+    def run_control(self, mode, *, compile_failure=False, unrelated=False, admitted=False):
+        with tempfile.TemporaryDirectory(dir=resource.creusot.TEMP) as directory, ExitStack() as mocks:
+            temp = Path(directory)
+            mocks.enter_context(patch.object(resource.creusot, 'TEMP', temp))
+            mocks.enter_context(patch.object(resource.creusot, 'validate_source'))
+            mocks.enter_context(patch.object(resource.creusot, 'git',
+                side_effect=lambda repo, *args: '' if 'status' in args else 'fixture-source'))
+            def translate(argv, **kwargs):
+                self.assertIn('--erasure-check=error', argv)
+                self.assertIn('--only=coma', argv)
+                self.assertNotIn('--only=prove', argv)
+                return SimpleNamespace(returncode=int(compile_failure))
+            compiler = mocks.enter_context(patch.object(resource.subprocess, 'run', side_effect=translate))
+            def enumerate_goals(proof_root, expected, *args, **kwargs):
+                self.assertEqual(expected, reports.EXPECTED)
+                self.assertEqual(kwargs['translation_root'], proof_root.parent.parent)
+                if not admitted:
+                    helper = 'eq_Run' if unrelated else resource.ADMISSION_CONTROLS[mode][0]
+                    reports.audit_checked_coma('let ' + helper + ' = any',
+                        source_path=proof_root / resource.PREFIX / 'actual_owner_witness.coma')
+                return SimpleNamespace()
+            inventory = mocks.enter_context(patch.object(reports, 'goal_inventory', side_effect=enumerate_goals))
+            with redirect_stdout(io.StringIO()): resource.run_negative(mode)
+            self.assertEqual(compiler.call_count, 1)
+            self.assertEqual(inventory.call_count, 1)
+
+    def test_admission_control_uses_strict_translation_and_never_starts_a_solver(self):
+        for mode in resource.ADMISSION_CONTROLS:
+            with self.subTest(mode=mode): self.run_control(mode)
+
+    def test_compile_failure_unrelated_gate_or_missing_rejection_cannot_qualify(self):
+        for mutation, message in (('compile_failure', 'did not translate successfully'),
+                                  ('unrelated', 'designated witness/helper'), ('admitted', 'Unchecked helper admitted')):
+            with self.subTest(mutation=mutation), self.assertRaisesRegex(RuntimeError, message):
+                self.run_control('cloned', **{mutation: True})
 
 
 if __name__ == '__main__':
