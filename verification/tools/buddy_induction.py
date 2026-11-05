@@ -68,7 +68,9 @@ def run(suite, timeout):
               'sdkStatus': kani.git(ROOT / 'cdk-rsx', 'status', '--porcelain'),
               'sources': before, 'toolIdentity': tool_identity, 'staged': staged, 'fragment': fragment,
               'scope': 'native64, actual iteration in one-iteration loop receiver context; no whole-method claim'}
+    kani.require(not inputs['sdkStatus'], 'SDK must be clean')
     (output / 'inputs.json').write_text(json.dumps(inputs, indent=2) + '\n')
+    metadata_sha = kani.sha(output / 'inputs.json')
     env = kani.environment()
     env['RUSTFLAGS'] = '--edition=2024 -A dead_code --check-cfg=cfg(test)'
     result = output / 'result.json'
@@ -79,8 +81,14 @@ def run(suite, timeout):
         process = subprocess.run([str(x) for x in argv], cwd=ROOT, env=env,
                                  stdout=log, stderr=subprocess.STDOUT)
     kani.require(before == {str(p.relative_to(ROOT)): kani.sha(p) for p in sources}, 'Iteration inputs changed')
+    kani.require(all((output / name).is_file() and not (output / name).is_symlink()
+                     for name in ('inputs.json', *staged)), 'Missing or symlinked iteration metadata/staged file')
+    kani.require(kani.sha(output / 'inputs.json') == metadata_sha, 'Iteration metadata changed')
     kani.require(staged == {name: kani.sha(output / name) for name in staged}, 'Iteration staging changed')
     kani.require((output / 'transient.rs').read_bytes() == original + tail, 'Production prefix/iteration changed')
+    kani.require(inputs['factory'] == kani.git(ROOT, 'rev-parse', 'HEAD')
+        and inputs['sdk'] == kani.git(ROOT / 'cdk-rsx', 'rev-parse', 'HEAD')
+        and not kani.git(ROOT / 'cdk-rsx', 'status', '--porcelain'), 'Iteration checkout identity changed')
     kani.require(result.is_file(), 'No complete iteration report: inspect run.log')
     kani.EXPECTED_HARNESSES.update(EXPECTED)
     kani.NEGATIVE_CONTROLS['buddy-iteration-negative'] = 'NEGATIVE_CONTROL_COALESCE_BUDDY_REMAINS_FREE'
@@ -88,7 +96,9 @@ def run(suite, timeout):
     summary = kani.validate_run(output, suite, process.returncode)
     print(json.dumps({'suite': suite, 'status': kani.result_status(suite),
                       'summary': summary, 'output': str(output)}, indent=2))
-    return output
+    return {'output': str(output), 'exit_code': process.returncode,
+            'result_sha256': kani.sha(result), 'log_sha256': kani.sha(output / 'run.log'),
+            'inputs_sha256': metadata_sha, 'staged_sha256': staged}
 
 
 def main():
