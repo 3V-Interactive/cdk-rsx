@@ -176,3 +176,11 @@ source inventory is
 the native contract SHA remains the reviewed value above. No solver budget was
 increased. Generated outputs are removed at handoff; owned verifier processes
 and runner locks are released.
+
+The integration checkout repeated that complete sealed pipeline at factory
+`110fc7d6d8dc49d1d7eb2f17a100fb4a2c151637`, SDK
+`409a7176096c06c2dd9b7e491e8dc630951e83b4`: nine native positives, all 28 covers,
+three native negatives, 23 model obligations and both model negatives passed.
+All eighteen focused runner regressions also passed. This preserves the
+component's native/model and caller-premise scope; it is not a whole-allocator
+ownership theorem. The completed follow-up worktree was audited and removed.
