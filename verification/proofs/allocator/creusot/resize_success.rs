@@ -33,6 +33,7 @@ extern_spec! {
 fn run_geometry_proof(layout: Layout) -> Option<(usize, usize)> {
     let bytes = layout.size().max(1).checked_add(PAGE - 1)?;
     let count = bytes / PAGE;
+    // PageSource's owned run is also used as the provenance of the user slice.
     if count.checked_mul(PAGE)? > isize::MAX as usize {
         return None;
     }
