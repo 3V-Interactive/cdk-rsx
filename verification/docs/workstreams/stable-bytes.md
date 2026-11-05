@@ -92,3 +92,10 @@ within the stated bounds, while avoiding irrelevant string/array equality
 machinery. No timeout budget was enlarged. An intermediate rewrite did not
 typecheck; it produced no accepted report. These are proof-authoring/tool
 observations, not production defects.
+
+Fresh post-commit qualification at `443c0e75` again passes all six harnesses,
+14 required covers and the designated negative (14.019 and 0.295 verifier
+seconds respectively). All 186 component runner tests, local documentation
+links, research indexes and whitespace checks pass. Product source remains the
+SDK identity above. These counts are observations, not report-acceptance
+constants; all generated reports remain ignored.
