@@ -64,6 +64,16 @@ class ControlDispatch(unittest.TestCase):
             with self.subTest(name=name):
                 self.assertEqual(self.dispatch(['run', '--control', name]), [call(False, name)])
 
+    def test_chain_scope_checks_same_call_metadata_and_real_owning_consumer(self):
+        selected = set(creusot.scope_reports('claim-chain'))
+        self.assertIn('claim/completeness/impl_Pool_B/claim_committed_proof/proof.json', selected)
+        self.assertIn('claim/claim_committed_without_growth/proof.json', selected)
+        self.assertIn('claim/marked_valid/proof.json', selected)
+        self.assertIn('provider/resource_admission/committed_claim_borrowed_image/proof.json', selected)
+        self.assertIn('provider/resource_admission/actual_committed_owner_witness/proof.json', selected)
+        self.assertIn('release/release_exact_client/proof.json', selected)
+        self.assertNotIn('claim/impl_Pool_B/claim_proof/proof.json', selected)
+
     def test_translation_only_does_not_schedule_proof_search(self):
         self.assertEqual(self.dispatch(['run', '--translate-only']), [call(True, scope='all')])
 

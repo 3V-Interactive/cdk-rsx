@@ -710,6 +710,21 @@ pub(super) fn claim_without_growth<B: Backing + provider::ResourceBacking>(pool:
 #[ensures(end_control(^*state) == end_control(**state))]
 #[ensures(backing_end((^pool).backing) == backing_end(pool.backing))]
 #[ensures(page_count(^*state) == page_count(**state))]
+#[ensures(saved_valid(physical_words(^*state), pool.config, page_count(^*state)))]
+#[ensures(match result { Ok(run) => pool.config.reserved_pages <= run.start
+    && 0usize < run.count && exact_run(physical_words(^*state), Owner::Runtime as u64, run)
+    && all_owned(physical_words(**state), run.start, run.start + run.count, 0u64), _ => false })]
+#[ensures(match result { Ok(run) => forall<q: usize> q < MAX_PAGES ==>
+    owner_bits(physical_words(^*state), q) ==
+        if run.start <= q && q < run.start + count { Owner::Runtime as u64 }
+        else { owner_bits(physical_words(**state), q) }, _ => false })]
+#[ensures(match result { Ok(run) => forall<q: usize> q < MAX_PAGES ==>
+    table_bit(physical_words(^*state), HEAD_OFFSET, q) ==
+        if q == run.start { true } else { table_bit(physical_words(**state), HEAD_OFFSET, q) }, _ => false })]
+#[ensures(match result { Ok(run) => forall<q: usize> q < MAX_PAGES ==>
+    table_bit(physical_words(^*state), END_OFFSET, q) ==
+        if q == run.start + count - 1usize { true }
+        else { table_bit(physical_words(**state), END_OFFSET, q) }, _ => false })]
 pub(super) fn claim_committed_without_growth<B: Backing + provider::ResourceBacking>(
     pool: &mut Pool<B>, count: usize, alignment: usize,
     state: Ghost<&mut PhysicalState>) -> Result<Run, PoolError> {
