@@ -220,7 +220,8 @@ def validate_report(report, suite, exit_code):
         require(isinstance(checks, list) and len(checks) > 0,
                 'Harness has no property checks: ' + result['harness_id'])
         require(all(isinstance(check, dict) for check in checks), 'Invalid property check')
-        kani_obligations.validate(checks, obligations[result['harness_id']], result['harness_id'])
+        kani_obligations.validate(checks, obligations[result['harness_id']], result['harness_id'],
+                                 negative=is_negative)
         for check in checks:
             if check['category'] == 'cover':
                 # An unreachable cover does not establish its nonvacuity claim.
@@ -248,6 +249,7 @@ def validate_report(report, suite, exit_code):
 
 
 def run(suite, timeout):
+    kani_obligations.required(suite, EXPECTED_HARNESSES[suite])
     require((LAUNCHER / 'kani').is_file() and (KANI / 'toolchain/bin/rustc').is_file(),
             'Run python3 verification/tools/kani.py setup first')
     suffix = datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%SZ')
