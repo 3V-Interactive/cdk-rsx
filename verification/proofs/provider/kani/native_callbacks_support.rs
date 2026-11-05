@@ -28,7 +28,9 @@ pub fn actual_fixture() -> VecMemory {
 // actual_fixture() and reopens/validates it, which is complementary finite
 // evidence, not a deductive initialization/history bridge.
 pub fn fixture() -> VecMemory {
-    let mut bytes = vec![INITIAL; IMAGE_BYTES];
+    // Explicit bounded object representation: safe flattening retains the same
+    // initialized allocation and ownership while exposing the actual Vec<u8>.
+    let mut bytes = vec![[INITIAL; 8]; IMAGE_BYTES / 8].into_flattened();
     let header = page_pool::HEADER_OFFSET;
     let owner = header + 64;
     let heads = owner + (page_pool::MAX_PAGES / 32) * 8;

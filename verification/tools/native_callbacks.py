@@ -119,7 +119,7 @@ def run(suite, timeout):
     staged = stage(output, suite)
     receipt = run_receipt.write(ROOT, output, {'sources': before, 'staged': staged, 'toolIdentity': tools, 'hostStackBytes': list(resource.getrlimit(resource.RLIMIT_STACK)),
         'loopUnwind': {'default': 10, INITIALIZE_LOOP: 50, FIXTURE_LOOP: 50},
-        'arrayEncoding': 'CBMC --arrays-uf-always; all default safety and unwinding checks retained',
+        'objectRepresentation': 'safe Vec<[u8;8]>::into_flattened; not arbitrary Vec allocation histories',
         'scope': 'native64, constant first-byte offsets and symbolic values in concrete root/Store windows, actual unchanged VecMemory/VecBounds/Region/Pool source; five preallocated '
                  'pages; callback proof assumes explicit reviewed saved-image fields; native byte equality '
                  'and full reopen check production initialize/install/Store/Runtime/Store history '
@@ -136,7 +136,7 @@ def run(suite, timeout):
         command += ['--harness', next(iter(SUITES[suite][1]))]
     # Keep all unwinding assertions: 50 only for the real 48-word free-summary
     # initializer; every other loop retains the smaller checked bound.
-    command += ['--cbmc-args', '--arrays-uf-always', '--unwindset', INITIALIZE_LOOP + ':50,' + FIXTURE_LOOP + ':50']
+    command += ['--cbmc-args', '--unwindset', INITIALIZE_LOOP + ':50,' + FIXTURE_LOOP + ':50']
     print('Actual native callbacks ' + suite + ': ' + str(output), flush=True)
     with (output / 'run.log').open('w') as log:
         process = subprocess.run([str(x) for x in command], cwd=ROOT, env=env,
