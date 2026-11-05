@@ -114,7 +114,7 @@ def run(timeout):
     output = kani.TEMP / 'runs' / (stamp + '-buddy-partition-' + uuid.uuid4().hex[:8])
     output.mkdir(parents=True)
     producer_hashes = {str(path / name): kani.sha(path / name)
-                       for path in producer for name in ('inputs.json', 'result.json')}
+                       for path in producer for name in ('inputs.json', 'result.json', 'run.log')}
     kani.require(before == {str(p.relative_to(ROOT)): kani.sha(p) for p in paths},
                  'Partition/source producer inputs changed')
     metadata = {'factory': factory, 'sdk': sdk, 'sdkStatus': sdk_status,

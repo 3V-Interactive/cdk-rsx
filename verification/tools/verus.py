@@ -30,13 +30,16 @@ SUITES = {
     'words': ('word_lemmas.rs', 'word_lemmas', PIN['word_obligations'],
               ('pair_encoding_range', 'replicated_owner', 'masked_owner_update',
                'free_pair_bit', 'allocated_pair_bit', 'allocated_word_count',
-               'owner_chunk_progress', 'free_word_iff_zero_pair', 'summary_bit_write')),
+               'owner_chunk_progress', 'free_word_iff_zero_pair', 'summary_bit_write',
+               'owner_mask_geometry', 'allocated_popcount_prefix', 'nonzero_has_bit',
+               'free_summary_bit_write', 'popcount_prefix', 'matching_count')),
     'authority': ('authority.rs', 'authority', PIN['authority_obligations'],
                   ('unique_cover', 'append_disjoint_run', 'remove_exact_run',
                    'fresh_control_partition', 'claim_preserves_control_coverage',
                    'release_preserves_control_coverage',
                    'recovery_preserves_partition_and_other_owners',
-                   'recovery_preserves_control_coverage')),
+                   'recovery_preserves_control_coverage', 'covering_runs_overlap',
+                   'owner_of_cover', 'free_interval_is_disjoint', 'recovered')),
 }
 MUTATIONS = {
     'words': ('ensures owner_pair(word, slot) <= 3,',
