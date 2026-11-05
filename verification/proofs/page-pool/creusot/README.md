@@ -9,8 +9,9 @@ component qualification, integration and cleanup.
 From the factory root, use the separately pinned verification tools:
 
 ```sh
-python3 verification/tools/creusot.py run
-python3 verification/tools/equality_bridge.py controls
+python3 verification/tools/resource_admission.py all
+python3 verification/tools/creusot.py controls
+python3 verification/tools/provider_zero.py all
 python3 -m unittest discover -s verification/tools -p 'test_*.py'
 ```
 
@@ -20,12 +21,25 @@ and own their mutable caches. For verifier options use `kani.py tool-help`;
 the raw Kani launcher can install default tools even for help commands.
 Production compiler selection stays separate.
 
-`run` proves the complete registered scope, then requires owner-body, claim-count, omitted-zero and changed-zero-range
-erasure failures and the false owner-chunk postcondition failure.
-The bridge controls reject false Run/Option, bit-count and ceil-model mappings.
+`resource_admission.py all` proves the complete registered scope, then checks
+all seven resource controls. `creusot.py controls` requires four erased-body
+rejections, the false owner-chunk postcondition failure and all six registered
+model controls, including dirty handoff and the clean-to-byte bound.
+The separate `creusot.py run` entry point combines the complete positive with
+those eleven common controls. Resource and zero-body controls belong to their
+respective runners above.
+`provider_zero.py all` separately checks the selected concrete zero body and
+both of its controls.
 Each consumer first refreshes every comparison/numeric producer and designated
 Kani counterexample; stale or incomplete reports do not qualify a consumer.
 `run --translate-only` checks compilation/erasure without claiming a proof.
+
+For a focused proof use `creusot.py run --scope initializer`, `--scope handoff`
+or `--scope claim`. These select the actual initializer namespace, claim/provider
+handoff namespaces or exact claim function respectively. Their reports state
+the selected scope and do not schedule the eleven common controls. The default
+`all` scope proves every registered producer; focused success is not a whole-core
+result.
 
 ## Source and trust checks
 
@@ -40,6 +54,10 @@ are audited. The ordinary shared numeric oracles are erasure targets only;
 proof calls, imports, aliases and function pointers to them are rejected.
 Independent per-page cardinality connects the packed counting loop to its API,
 rather than trusting a replacement counting routine.
+Every translated Coma file is inventoried. The twenty original-derived files
+and their twenty-five goals stay explicitly unproved, with the finite reviewed
+helper boundary preventing their use by current checked clients. Their
+classification does not count them as verified traits.
 
 The [claim component](../../../docs/workstreams/claim.md) names existing Option
 results with immutable aliases so checked arithmetic lemmas can consume them.
