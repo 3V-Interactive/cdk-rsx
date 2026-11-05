@@ -1,9 +1,15 @@
 # Component-local reviewed source obligations; never inferred from successful output.
 [files]
 "provider/kani/native_callbacks_support.rs" = "30d7db105f211bbbc75a50cf6f97131fe07d5581b205eeeb950bb70f37e2fc05"
-"provider/kani/native_callbacks.rs" = "95595353cb62b3b8dc676a8f129a67e01eefce10cfda252a6fe745cc17cdf28e"
-"provider/kani/native_callbacks_negative.rs" = "cfacd36bdfad9f3ec918269193a931d57bd3613dbd93f5cfbb8fc55108122c54"
+"provider/kani/native_callbacks.rs" = "26db971ef690580dc063b1967d00631751ce19078784c014a8d2848610d51ae2"
+"provider/kani/native_callbacks_negative.rs" = "ded7decab189082a2305d1a5b2d87ddc066662bcc7dc784bf1a0402c55dc3637"
 "provider/kani/native_callbacks_feasibility.rs" = "f4e6c542999b2841e9fd0872c93a360326a47fd839d44285d8c1bdc15ac596d5"
+
+[suites.native-callbacks-initialization-research]
+"memory::proofs::actual_native_initialization_frontend" = ["provider/kani/native_callbacks_feasibility.rs::actual_native_initialization_frontend", "provider/kani/native_callbacks_support.rs::actual_fixture"]
+
+[suites.native-callbacks-bounds-research]
+"memory::proofs::actual_native_bounds_frontend" = ["provider/kani/native_callbacks_feasibility.rs::actual_native_bounds_frontend"]
 
 [suites.native-callbacks-positive]
 "memory::proofs::actual_callback_admits_exact_store_geometry" = ["provider/kani/native_callbacks.rs::actual_callback_admits_exact_store_geometry"]
@@ -17,11 +23,8 @@
 [suites.native-callbacks-control-negative]
 "memory::proofs::negative_actual_callback_admits_control" = ["provider/kani/native_callbacks_negative.rs::negative_actual_callback_admits_control"]
 
+[suites.native-callbacks-hole-negative]
+"memory::proofs::negative_actual_callback_admits_free_hole" = ["provider/kani/native_callbacks_negative.rs::negative_actual_callback_admits_free_hole"]
+
 [suites.native-callbacks-frame-negative]
 "memory::proofs::negative_actual_callback_changes_neighbor" = ["provider/kani/native_callbacks_negative.rs::negative_actual_callback_changes_neighbor"]
-
-[suites.native-callbacks-initialization-research]
-"memory::proofs::actual_native_initialization_frontend" = ["provider/kani/native_callbacks_feasibility.rs::actual_native_initialization_frontend", "provider/kani/native_callbacks_support.rs::actual_fixture"]
-
-[suites.native-callbacks-bounds-research]
-"memory::proofs::actual_native_bounds_frontend" = ["provider/kani/native_callbacks_feasibility.rs::actual_native_bounds_frontend"]

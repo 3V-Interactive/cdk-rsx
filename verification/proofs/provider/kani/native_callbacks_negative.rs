@@ -29,3 +29,14 @@ fn negative_actual_callback_changes_neighbor() {
     assert!(image.bytes[2 * PAGE] != INITIAL,
             "NEGATIVE_CONTROL_NATIVE_CALLBACK_RUNTIME_NEIGHBOR_CHANGED");
 }
+
+#[kani::proof]
+#[kani::unwind(10)]
+fn negative_actual_callback_admits_free_hole() {
+    let image = fixture();
+    image.with_retained_region(|cap| {
+        assert!(cap.get(4 * PAGE..4 * PAGE + 1).is_some(),
+                "NEGATIVE_CONTROL_NATIVE_CALLBACK_FREE_HOLE_ADMITTED");
+        Ok(())
+    }).unwrap();
+}
