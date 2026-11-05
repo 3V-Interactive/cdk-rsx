@@ -18,6 +18,11 @@ FIXTURE = creusot.ROOT / 'verification/proofs/toolchain/creusot/closures.rs'
 CACHE = creusot.TEMP / 'creusot-closure-owner'
 
 
+def staged_inputs(directory):
+    return [path for path in directory.rglob('*') if path.is_file()
+            and (path.suffix == '.rs' or path.name in ('Cargo.toml', 'Cargo.lock', 'why3find.json'))]
+
+
 def variants(source):
     # Mutate only the proof module: targets remain independently unchanged.
     prefix, checked = source.split('mod proof {', 1)
@@ -56,7 +61,7 @@ def variants(source):
 
 def run():
     creusot.validate_source()
-    creusot.validate_binaries()
+    binaries = creusot.validate_binaries()
     CACHE.mkdir(parents=True, exist_ok=True)
     with (CACHE / 'lock').open('w') as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
@@ -74,23 +79,36 @@ def run():
         (output / 'inputs.json').write_text(json.dumps({
             'factory': creusot.git(creusot.ROOT, 'rev-parse', 'HEAD'),
             'sdk': creusot.git(creusot.ROOT / 'cdk-rsx', 'rev-parse', 'HEAD'),
-            'sources': before, 'tool': str(creusot.TOOL.resolve()),
+            'sources': before, 'tool': str(creusot.TOOL.resolve()), 'binaries': binaries,
         }, indent=2) + '\n')
         print('Closure-erasure qualification: ' + str(output), flush=True)
         env = creusot.environment(output)
         identity = creusot.TOOL.resolve().name
         env.update(CARGO_HOME=str(home), CARGO_TARGET_DIR=str(CACHE / ('target-' + identity)),
-                   XDG_CONFIG_HOME=str(CACHE / ('config-' + identity)),
                    XDG_CACHE_HOME=str(CACHE / ('cache-' + identity)), CARGO_TERM_COLOR='never')
+        staged_directories, staged_before = [], {}
+
+        def unchanged():
+            require(before == {str(path.relative_to(creusot.ROOT)): creusot.sha(path) for path in paths},
+                    'Closure qualification inputs changed')
+            current = [path for directory in staged_directories for path in staged_inputs(directory)]
+            require(all(not path.is_symlink() for path in current)
+                    and staged_before == {str(path): creusot.sha(path) for path in current},
+                    'Closure staged inputs changed')
+            require(creusot.validate_binaries() == binaries, 'Closure tool/configuration identity changed')
+
         try:
             for name, source, designated in variants(FIXTURE.read_text()):
                 directory = output / name
                 stage(directory, source)
+                staged_directories.append(directory)
+                staged_before.update({str(path): creusot.sha(path) for path in staged_inputs(directory)})
                 with (directory / 'run.log').open('w') as log:
                     result = subprocess.run([
                         str(creusot.TOOL / 'bin/cargo-creusot'), 'creusot',
                         '--erasure-check=error', 'proof', '--only=coma', '--', '--locked', '--offline',
                     ], cwd=directory, env=env, stdout=log, stderr=subprocess.STDOUT, timeout=240)
+                unchanged()
                 log = (directory / 'run.log').read_text()
                 if designated is None:
                     require(result.returncode == 0, 'Positive closure fixture failed: ' + str(directory))
@@ -104,8 +122,7 @@ def run():
                         require_rejection(log, 'failed #[erasure] check for proof::' + designated)
                     print('EXPECTED_REJECTION ' + name, flush=True)
         finally:
-            require(before == {str(path.relative_to(creusot.ROOT)): creusot.sha(path) for path in paths},
-                    'Closure qualification inputs changed')
+            unchanged()
 
 
 if __name__ == '__main__':
