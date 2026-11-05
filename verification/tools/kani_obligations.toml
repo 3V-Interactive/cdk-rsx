@@ -5,6 +5,9 @@
 # macros remain unqualified and fail this gate.
 
 [files]
+"platform/kani/wasm_authority.rs" = "28b58270a4aee52ecc4e43fe9a1ad4a13b5436469d561bdb616f236105876b5d"
+"platform/kani/wasm_authority_model.rs" = "60fb8f3c6f4c96226e311474429321daf1621c0fc4c60cc991655c703872bb1b"
+"platform/kani/wasm_authority_negative.rs" = "f2a04dc07fa835ede3860d4d289b3ccda4ada8553e62875b890dc33753767a9c"
 "stable/kani/stable_lease_support.rs" = "1ab7347a054d2b4172f971e903989b5395f122c354036f660a879483e00a2174"
 "stable/kani/stable_leases.rs" = "e3f805a4afa4970d16290cca003f257ac286a79a21ccd13dfb321a845e8909a4"
 "stable/kani/stable_leases_negative.rs" = "877cdd01eb90600273e07fe5dba703fe46202e76cf03122ec5502b11ca2f63ba"
@@ -266,3 +269,13 @@
 
 [suites."stable-leases-retry-negative"]
 "adapter::proofs::negative_stale_retry_reuses_previous_growth" = ["stable/kani/stable_leases_negative.rs::negative_stale_retry_reuses_previous_growth", "stable/kani/stable_lease_support.rs::stable64_size", "stable/kani/stable_lease_support.rs::stable64_grow"]
+
+[suites."wasm-authority"]
+"proofs::wasm32_bootstrap_and_interleaved_growth" = ["platform/kani/wasm_authority.rs::history", "platform/kani/wasm_authority_model.rs::memory_size", "platform/kani/wasm_authority_model.rs::memory_grow"]
+"proofs::wasm64_bootstrap_and_interleaved_growth" = ["platform/kani/wasm_authority.rs::history", "platform/kani/wasm_authority_model.rs::memory_size", "platform/kani/wasm_authority_model.rs::memory_grow"]
+
+[suites."wasm-authority-stale-negative"]
+"proofs::negative_receiver_pure_observation" = ["platform/kani/wasm_authority_negative.rs::negative_receiver_pure_observation", "platform/kani/wasm_authority_model.rs::memory_size", "platform/kani/wasm_authority_model.rs::memory_grow"]
+
+[suites."wasm-authority-failed-negative"]
+"proofs::negative_failed_growth_committed" = ["platform/kani/wasm_authority_negative.rs::negative_failed_growth_committed", "platform/kani/wasm_authority_model.rs::memory_size", "platform/kani/wasm_authority_model.rs::memory_grow"]
