@@ -34,7 +34,7 @@ fn owned_queries() -> Result<(), PoolError> {
         let _ = snapshot!((base as *const u8).offset_logic_assoc(ROOT_BYTES@, -ROOT_BYTES@));
         let _ = snapshot!((base as *const u8).offset_logic_zero());
         proof_assert!(physical_bound(backing, *state) && physical_ready(*state));
-        let config = Config { reserved_pages: 1, max_pages: pages, alignment_origin: 0, protected: None };
+        let config = Config { reserved_pages: 1, max_pages: MAX_PAGES, alignment_origin: 0, protected: None };
         let mut pool = unsafe { Pool::initialize_proof(backing, config, state.borrow_mut())? };
         proof_assert!(super::saved_valid(physical_words(*state), config, pages));
         let before_store = snapshot!(physical_words(*state));

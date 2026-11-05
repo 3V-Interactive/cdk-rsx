@@ -12,20 +12,20 @@ extern_spec! {
     }
 }
 
-#[logic(open)]
+#[logic(open(super::super))]
 pub(in crate::page_pool) fn query_bound(bounds: VecBounds, permission: Perm<*const [u8]>) -> bool {
     pearlite! { permission.val_unsized()@.len() == (PAGE_BYTES - ROOT_BYTES)@
         && permission.ward().thin().offset_logic(-ROOT_BYTES@) as *mut u8 == bounds.pointer }
 }
 
-#[logic(open)]
+#[logic(open(super::super))]
 pub(in crate::page_pool) fn admitted(bounds: VecBounds, permission: Perm<*const [u8]>) -> bool {
     pearlite! { query_bound(bounds, permission) && 1usize <= bounds.pages
         && bounds.pages <= MAX_PAGES
         && (control_words(permission))[HEADER_OFFSET@ / 8] == bounds.pages as u64 }
 }
 
-#[logic(open)]
+#[logic(open(super::super))]
 fn byte_window(bounds: VecBounds, words: Seq<u64>, bytes: Range<usize>) -> bool {
     pearlite! { bytes.start <= bytes.end && bytes.end@ <= bounds.pages@ * PAGE_BYTES@
         && (bytes.end <= ROOT_BYTES || (PAGE_BYTES <= bytes.start
