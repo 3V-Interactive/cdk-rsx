@@ -36,11 +36,12 @@ NEGATIVES = {
 
 
 def run(suite, timeout):
+    tool_identity = kani.kani_install.capture(kani.TEMP)
     proof, expected = SUITES[suite]
     kani.kani_obligations.required('stable-' + suite, expected)
     sources = [kani.PLATFORM / 'stable_capacity.rs', PROOFS / proof,
                PROOFS / 'capacity.rs', PROOFS / 'model.rs', Path(__file__), Path(kani.__file__),
-               Path(kani.__file__).with_suffix('.toml'), *kani.kani_obligations.INPUTS]
+               Path(kani.__file__).with_suffix('.toml'), *kani.kani_obligations.INPUTS, *kani.kani_install.INPUTS]
     sources = list(dict.fromkeys(sources))
     sources += [kani.PLATFORM / 'profile.rs']
     if suite.startswith('adapter'):
@@ -75,7 +76,7 @@ def run(suite, timeout):
               'sdk': kani.git(ROOT / 'cdk-rsx', 'rev-parse', 'HEAD'),
               'sdkStatus': kani.git(ROOT / 'cdk-rsx', 'status', '--porcelain'),
               'scope': 'native64, full u64 arithmetic, verbatim capacity source; not Wasm ABI or VM',
-              'sources': before, 'stagedSourceSha256': kani.sha(staged),
+              'sources': before, 'toolIdentity': tool_identity, 'stagedSourceSha256': kani.sha(staged),
               'exactProductionPrefixBytes': len(original)}
     staged_hashes = {str(p): kani.sha(p) for p in (main, staged, adapter) if p is not None}
     inputs['staged'] = staged_hashes
@@ -117,6 +118,7 @@ def run(suite, timeout):
         failures = [check for check in checks if check['status'] == 'Failure']
         check_bad_producer(failures)
         kani.NEGATIVE_CONTROLS[key] = BAD_PRODUCER_DESCRIPTION
+    kani.kani_install.verify(tool_identity, kani.TEMP)
     summary = kani.validate_report(report, key, proc.returncode)
     print(json.dumps({'suite': key, 'qualified': qualified,
                       'status': 'EXPECTED_COUNTEREXAMPLE' if key in kani.NEGATIVE_CONTROLS else 'PASS',
