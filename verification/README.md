@@ -37,10 +37,11 @@ The [allocator refinement](docs/workstreams/allocator-refinement.md) checks the
 actual coalescing loop with owning clients; [global bin checks](docs/workstreams/global-bins.md)
 cover both heap policies and a separate conditional history model. Complete
 allocation/release and physical span ownership remain open.
-The qualified [indexing](docs/workstreams/index-frontend.md) and
+The [indexing](docs/workstreams/index-frontend.md) and
 [restricted permission-place](docs/workstreams/perm-place-frontend.md) frontend
-extensions keep source erasure strict, with effect-order and pointer-capture
-rejection controls. The [interim handoff audit](docs/workstreams/handoff-audit.md)
+extensions have effect-order and pointer-capture rejection controls. The final
+audit's index evaluation-order repair and required fresh qualification are
+tracked in the indexing note. The [interim handoff audit](docs/workstreams/handoff-audit.md)
 records the conditions still required by the active resource/initialization work;
 it is separate from the final independent reviews.
 
