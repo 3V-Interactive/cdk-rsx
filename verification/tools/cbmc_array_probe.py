@@ -47,12 +47,12 @@ def properties(raw, code, expected):
 
 def classification(correct, incorrect):
     pair = correct['assertion'], incorrect['assertion']
-    kani.require(pair in (('SUCCESS', 'FAILURE'), ('FAILURE', 'SUCCESS')),
-                 'Array probe lacks an independent true/false distinction')
-    return 'correct' if pair[0] == 'SUCCESS' else 'incorrect-retained-old'
+    kani.require(pair == ('SUCCESS', 'FAILURE'),
+                 'Array probe disagrees with the independent true/false properties')
+    return 'correct'
 
 
-def run(candidate=None, candidate_sha=None, expect_fixed=False):
+def run(candidate=None, candidate_sha=None):
     run_receipt.checkout(kani.ROOT)
     tool = kani.kani_install.capture(kani.TEMP)
     binary = (candidate or kani.KANI / 'bin/cbmc').resolve(strict=True)
@@ -78,7 +78,7 @@ def run(candidate=None, candidate_sha=None, expect_fixed=False):
         'staged': {source.name: kani.sha(source)}, 'toolIdentity': tool,
         'cbmc': {'path': str(binary), 'sha256': digest, 'version': version},
         'nativeCompiler': {'path': str(compiler), 'sha256': compiler_digest, 'version': native_version},
-        'safetyArguments': SAFETY, 'candidate': bool(candidate), 'expectFixed': expect_fixed,
+        'safetyArguments': SAFETY, 'candidate': bool(candidate),
         'scope': 'defined C nested-array diagnostic and finite native execution; '
                  'not an allocator theorem, Kani qualification, or whole verifier soundness result'})
 
@@ -137,13 +137,6 @@ def run(candidate=None, candidate_sha=None, expect_fixed=False):
                     results['classification'] = classification(results['correct'], results['incorrect'])
                     records[label] = results
                     unchanged()
-    if expect_fixed:
-        kani.require(all(record['classification'] == 'correct' for record in records.values()),
-                     'Candidate still misrepresents an array write')
-    else:
-        kani.require(records['flat-u8-77-typed']['classification'] == 'incorrect-retained-old'
-                     and records['flat-u32-77-typed']['classification'] == 'correct',
-                     'Pinned diagnostic behavior changed; investigate before updating expectations')
     unchanged()
     artifacts = {str(path.relative_to(output)): kani.sha(path) for path in output.rglob('*')
                  if path.is_file()}
@@ -157,8 +150,7 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--candidate', type=Path)
     parser.add_argument('--candidate-sha256')
-    parser.add_argument('--expect-fixed', action='store_true')
     args = parser.parse_args()
     with (kani.TEMP / '.kani-runner.lock').open('w') as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        run(args.candidate, args.candidate_sha256, args.expect_fixed)
+        run(args.candidate, args.candidate_sha256)

@@ -1,4 +1,4 @@
-"""A known false array theorem must remain diagnostic, with exact failures."""
+"""Array diagnostics require correct, independent true and false properties."""
 import json
 import unittest
 
@@ -20,9 +20,9 @@ class ArrayDiagnosticAdmission(unittest.TestCase):
         false = probe.properties(report('FAILURE', 'NARROW_ROW_RETAINED_OLD'), 10,
                                  'NARROW_ROW_RETAINED_OLD')
         self.assertEqual(probe.classification(correct, false), 'correct')
-        self.assertEqual(probe.classification(false, correct), 'incorrect-retained-old')
-        with self.assertRaisesRegex(RuntimeError, 'true/false distinction'):
-            probe.classification(correct, correct)
+        for pair in ((false, correct), (correct, correct), (false, false)):
+            with self.subTest(pair=pair), self.assertRaisesRegex(RuntimeError, 'true/false properties'):
+                probe.classification(*pair)
 
     def test_reject_unrelated_safety_failure(self):
         wrong = {'property': 'apply.bounds.1', 'description': 'bounds', 'status': 'FAILURE'}

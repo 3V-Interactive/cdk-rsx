@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Reproduce a pinned-Kani representation discrepancy; never an SDK theorem."""
+"""Check the corrected Kani representation matrix; never an SDK theorem."""
 from pathlib import Path
 import argparse
 import datetime
@@ -19,10 +19,9 @@ EXPECTED = {'transient::proofs::' + name for name in (
     'typed_header_and_heap', 'byte_header_and_typed_heap', 'byte_header_and_heap',
     'false_property_typed_header_and_heap', 'false_property_byte_header_and_typed_heap',
     'false_property_byte_header_and_heap')}
-DISPUTED = 'transient::proofs::byte_header_and_typed_heap'
 EXPECTED_FAILURES = {
-    DISPUTED: 'UNQUALIFIED_KANI_BYTE_HEADER_BIN',
     'transient::proofs::false_property_typed_header_and_heap': 'FALSE_PROPERTY_TYPED_BIN_RETAINED',
+    'transient::proofs::false_property_byte_header_and_typed_heap': 'FALSE_PROPERTY_MIXED_BIN_RETAINED',
     'transient::proofs::false_property_byte_header_and_heap': 'FALSE_PROPERTY_BYTE_BIN_RETAINED',
 }
 SENTINEL = 'SLAB_RELEASE_REPRESENTATIONS_NATIVE_PASS\n'
@@ -45,12 +44,12 @@ def validate(report, exit_code):
     obligations = kani.kani_obligations.required(SUITE, EXPECTED)
     failures = []
     for result in results:
-        disputed = result['harness_id'] in EXPECTED_FAILURES
-        kani.require(result['status'] == ('Failure' if disputed else 'Success'),
+        negative = result['harness_id'] in EXPECTED_FAILURES
+        kani.require(result['status'] == ('Failure' if negative else 'Success'),
                      'Representation status changed')
         checks = result['checks']
         kani.kani_obligations.validate(checks, obligations[result['harness_id']],
-                                       result['harness_id'], negative=disputed)
+                                       result['harness_id'], negative=negative)
         for check in checks:
             if check['category'] == 'cover':
                 kani.require(check['status'] == 'Satisfied', 'Representation witness unreachable')
@@ -95,18 +94,22 @@ def native(output):
                 '-Adead_code', '-Aunexpected_cfgs', str(directory / 'main.rs'), '-o', str(artifact)],
                 cwd=kani.ROOT, env=env, stdout=stdout, stderr=stderr, timeout=120)
         kani.require(compiled.returncode == 0, 'Native representation compile failed')
+        artifact_sha = native_witness.executable_hash(artifact)
         with (directory / 'run.stdout').open('w') as stdout, (directory / 'run.stderr').open('w') as stderr:
             ran = subprocess.run([str(artifact)], cwd=kani.ROOT, env=env,
                                  stdout=stdout, stderr=stderr, timeout=30)
+        native_witness.executable_hash(artifact, artifact_sha)
         kani.require(ran.returncode == 0 and (directory / 'run.stdout').read_text() == SENTINEL,
                      'Native representation assertion differs')
         opposite = {}
         for mode, marker in (('false-typed', 'FALSE_PROPERTY_TYPED_BIN_RETAINED'),
                              ('false-mixed', 'FALSE_PROPERTY_MIXED_BIN_RETAINED'),
                              ('false-byte', 'FALSE_PROPERTY_BYTE_BIN_RETAINED')):
+            native_witness.executable_hash(artifact, artifact_sha)
             with (directory / (mode + '.stdout')).open('w') as stdout, (directory / (mode + '.stderr')).open('w') as stderr:
                 failed = subprocess.run([str(artifact), mode], cwd=kani.ROOT, env=env,
                                         stdout=stdout, stderr=stderr, timeout=30)
+            native_witness.executable_hash(artifact, artifact_sha)
             kani.require(failed.returncode == 101 and marker in (directory / (mode + '.stderr')).read_text(),
                          'Native compiler did not reject the exact false retained-head property')
             opposite[mode] = failed.returncode
@@ -115,8 +118,10 @@ def native(output):
         records[name] = {'compiler': identity, 'compile_exit': compiled.returncode,
                          'run_exit': ran.returncode, 'false_property_exits': opposite,
                          'files': {p.name: kani.sha(p) for p in directory.iterdir() if p.is_file()}}
+        kani.require(records[name]['files']['native'] == artifact_sha, 'Native executable changed')
     for name, record in records.items():
         directory = output / name
+        native_witness.executable_hash(directory / 'native', record['files']['native'])
         kani.require(all((directory / n).is_file() and not (directory / n).is_symlink()
                          and kani.sha(directory / n) == digest for n, digest in record['files'].items()),
                      'Native representation artifacts changed')
@@ -154,7 +159,7 @@ def run(timeout):
     env = kani.environment()
     env['CARGO_HOME'] = str(kani.TEMP / 'slab-release-cargo-home')
     env['RUSTFLAGS'] = '--edition=2024 -A dead_code --check-cfg=cfg(test)'
-    print('UNQUALIFIED representation comparison: ' + str(output), flush=True)
+    print('Representation diagnostic (no SDK theorem): ' + str(output), flush=True)
     argv = [kani.LAUNCHER / 'kani', output / 'main.rs', '--target-dir', output / 'target',
             '-Z', 'unstable-options', '--harness-timeout', str(timeout) + 's',
             '--export-json', output / 'result.json', '--output-format', 'terse']
@@ -171,8 +176,8 @@ def run(timeout):
     verify()
     kani.require(recorded == {n: kani.sha(output / n) for n in recorded}, 'Representation evidence changed')
     (output / 'native.json').write_text(json.dumps(records, indent=2) + '\n')
-    print('EXPERIMENTAL_UNQUALIFIED: pinned Kani accepts the false mixed retained-head property; '
-          'both native compilers reject it and the two unaffected Kani representations reject their false property', flush=True)
+    print('EXPERIMENTAL_UNQUALIFIED: corrected Kani and both native compilers agree on '
+          'three true and three independent false properties; all covers reachable; no SDK theorem', flush=True)
 
 
 if __name__ == '__main__':
