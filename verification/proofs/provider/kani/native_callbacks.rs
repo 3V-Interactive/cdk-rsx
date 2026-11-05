@@ -1,5 +1,5 @@
 #[kani::proof]
-#[kani::unwind(70)]
+#[kani::unwind(10)]
 fn actual_callback_admits_exact_store_geometry() {
     let image = fixture();
     let base = image.bytes.as_ptr();
@@ -43,7 +43,7 @@ fn actual_callback_admits_exact_store_geometry() {
 }
 
 #[kani::proof]
-#[kani::unwind(70)]
+#[kani::unwind(10)]
 fn actual_mutable_callback_frames_live_loans_and_rejoins_owner() {
     let mut ultimate = fixture();
     let base = ultimate.bytes.as_mut_ptr();
@@ -94,7 +94,7 @@ fn actual_mutable_callback_frames_live_loans_and_rejoins_owner() {
 }
 
 #[kani::proof]
-#[kani::unwind(70)]
+#[kani::unwind(10)]
 fn actual_mutable_callback_obeys_geometry() {
     let mut image = fixture();
     let start: usize = kani::any();

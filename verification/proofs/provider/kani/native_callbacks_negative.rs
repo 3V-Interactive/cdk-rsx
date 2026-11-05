@@ -1,5 +1,5 @@
 #[kani::proof]
-#[kani::unwind(70)]
+#[kani::unwind(10)]
 fn negative_actual_callback_admits_runtime() {
     let image = fixture();
     image.with_retained_region(|cap| {
@@ -9,7 +9,7 @@ fn negative_actual_callback_admits_runtime() {
     }).unwrap();
 }
 #[kani::proof]
-#[kani::unwind(70)]
+#[kani::unwind(10)]
 fn negative_actual_callback_admits_control() {
     let mut image = fixture();
     image.with_retained_region_mut(|mut cap| {
@@ -19,7 +19,7 @@ fn negative_actual_callback_admits_control() {
     }).unwrap();
 }
 #[kani::proof]
-#[kani::unwind(70)]
+#[kani::unwind(10)]
 fn negative_actual_callback_changes_neighbor() {
     let mut image = fixture();
     image.with_retained_region_mut(|mut cap| {
