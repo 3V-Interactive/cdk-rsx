@@ -193,3 +193,19 @@ Clone constructors, including the actual `dyn_Debug_of_ref_Option_Run` spelling.
 Those constructors can conceal an unchecked derived method behind dispatch;
 ordinary unrelated scalar Debug and closure helpers remain admitted. The new
 control extends the exact pinned naming guard, not a general Rust call graph.
+
+## Repaired-tool qualification checkpoints
+
+The [parallel report](../parallel.md) records fresh four-suite frontend and
+closure qualification at `a9fc1fa8`, both real derived-helper admission controls
+at `6020b7b6`, and automated native witness/Index/Perm qualification at
+`2e40898c`. Generated `Clone_Tag` is included and proved. Successful component
+replays at `6020b7b6` also exercise the strict whole-crate inventory and repaired
+native handoffs; see the [component audit](component-replay-batch5.md).
+
+The final initializer/scope repair at `29d92b04` has a freshly printed complete
+inventory of 180 admitted files/657 main-imported goals, plus twenty original-derived
+files/twenty-five goals separately **unproved**. The older 179-file counts above
+refer to their historical source populations. Full core/control replay remains
+pending at this checkpoint. All 312 integrated verification-tool unit tests pass;
+source/body/import and complete tool/configuration validation also pass.

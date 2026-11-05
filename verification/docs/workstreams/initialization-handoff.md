@@ -3,6 +3,12 @@
 Factory starting point `430ec47887efde032f48b5e6735d3697017f0758`; SDK
 `409a7176096c06c2dd9b7e491e8dc630951e83b4`. Product source is unchanged.
 
+The repaired-frontend initializer checkpoint at `29d92b04` closes seven reports,
+43 freshly inventoried main/imported goals and 412 leaves. The complete fresh
+source inventory is now 180 admitted files/657 goals, with twenty original-derived
+files/twenty-five goals separately unproved. Full core/control acceptance remains
+pending; the older claim and failed-union identities below retain their scopes.
+
 The actual Store allocation producer is qualified at factory `6f45aa71` on
 immutable Creusot `ap3x2k9hb7915iqbfda2k113hqjs5fbg`: one claim report,
 52 freshly inventoried main/imported goals and 400 closed prover leaves. The
@@ -51,6 +57,46 @@ also timed out; it was not accepted as a proof or used to increase the tracked
 budget. An earlier private-field export experiment generated invalid imported
 Coma (`ERROR_UNBOUND_*`) and was rejected before proving. Private owner scope
 and transparent read-only views replaced it without exposing mutable fields.
+
+## Final initializer assembly
+
+The repaired immutable frontend is `6jsb7a72jzazhdgzpil4sh0w75lk8a70`.
+At `6020b7b6`, the complete positive attempt closed 178 of 179 reports and
+verified every one of its 655 main/imported goal identities. The initializer
+alone left one main leaf open (361 closed/one open; 395 closed/one open with
+imports). Exact task inspection identified the first `header_format` assertion
+after ten prefix writes, before the free-table loop. The required write and
+page-count effects existed behind nested mutable-loan resolutions.
+
+`5965b3b1` freezes the expected page count for the ghost accumulator and adds
+checked cutpoints. Its first owner invocation used the old `initialization`
+scope, which selected claim/provider handoff instead of the initializer. That
+owned process tree was cancelled before acceptance. `20c1baed` removes the
+ambiguous label: `initializer` selects the actual initialize namespace,
+`handoff` selects claim/provider, `claim` selects the exact claim producer and
+default `all` selects the complete proof. Tests cover both selection and report
+namespaces. Focused runs perform only their named proof; full/default runs and
+the controls command retain all eleven common controls.
+
+The correct `20c1baed` initializer run remained unqualified, with 363 of 364
+main leaves closed. Its page-count snapshot equality closed; the remaining
+leaf was pure ten-write header aggregation. `29d92b04` separates that sequence
+fact into `header_format_written`, a checked ghost producer requiring only a
+well-sized input. Its ten distinct in-bounds updates match the header predicate
+and actual write accumulator. The caller still proves the physical-word and
+page-count links. The new report is mandatory in the inventory. No production
+body, existing contract, trust declaration, solver budget or physical premise
+changed.
+
+Fresh focused qualification at `29d92b04` passes seven initializer reports,
+43 independently printed main/imported goals and 412 closed leaves, all seven
+native producer suites, strict body erasure and source/staged/tool/config/import
+rechecks. It uses the existing five-second/1000-MB profile and depth six.
+Both independent maximum-effort source reviewers inspected this final delta;
+their [Astra](../reviews/astra-foundation-repairs-batch5-20261105.md) and
+[Claude](../reviews/claude-foundation-repairs-batch5-20261105.md) conclusions
+are separate from solver evidence. Complete 180-file/657-goal positive and
+control qualification remains the integration acceptance gate.
 
 ## Exported contract
 

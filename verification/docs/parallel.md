@@ -697,3 +697,37 @@ nonzero proof result is refused. This attempt is **not qualified**. The open
 leaf aggregates ten actual header writes before the free-table loop. Its page
 frames and write effects are present; checked proof structuring and a fresh
 complete positive/control replay remain required before core acceptance.
+
+
+### Final initializer producer and source freeze
+
+At `29d92b04`, the actual initializer now qualifies seven namespace reports,
+43 independently printed main/imported goals and 412 closed leaves under the
+existing five-second/1000-MB profile and depth six. The repair adds a checked
+pure sequence lemma for the same ten header writes; the caller separately
+proves the physical-word and frozen-page links. Strict body erasure, seven
+fresh native producer suites and all source/staged/import/tool/configuration
+rechecks pass. Runtime calls, existing contracts and trust declarations are
+unchanged. The [handoff note](workstreams/initialization-handoff.md) preserves
+the preceding failed candidates and the cancelled invocation that exposed the
+old misleading scope name. Explicit initializer/handoff/claim scopes now select
+and validate their stated populations; default `all` retains the full proof
+and all eleven common controls.
+
+The complete source inventory at that frozen commit is freshly enumerated as
+**180 admitted files and 657 main/imported goals**, alongside the unchanged
+twenty original-derived files/twenty-five **unproved** goals. Both requested
+independent maximum-effort reviewers inspected this final proof/scope delta.
+Astra found no concrete issue, and the actual `claude-fable-5-1` CLI at maximum
+effort returned the same conclusion with authenticated model usage and unchanged
+factory/SDK checks. Their source conclusions remain separate from solver
+acceptance. The complete positive and control replay is still pending here.
+
+All **312** integrated verification-tool unit tests pass. Fresh source/body/import
+and complete verifier/configuration checks pass, as do relocated SDK metadata
+and native platform-library compilation under the pinned production compiler.
+The SDK is unchanged; no new runtime/performance measurement is claimed.
+Completed review and obsolete core checkouts are removed after preserved source
+ancestry, clean factory/SDK status, free leases and zero process command/cwd/maps/fd
+references. Authored reports and notes retain useful findings; installed immutable
+tools and reusable caches remain.
