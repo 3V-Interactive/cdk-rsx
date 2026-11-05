@@ -30,7 +30,8 @@ def validate_alias_rejection(log, exit_code, staged):
         and 'first borrow later used here' in log,
         'Alias control did not reject the overlapping mutable permission loan')
     lines = [line for line, text in enumerate(staged.read_text().splitlines(), 1) if ALIAS_ANCHOR in text]
-    locations = re.findall(r'^\s*--> (.+):(\d+):(\d+)\s*$', log, re.M)
+    diagnostic = log[re.search(r'^error\[E0499\]:', log, re.M).start():]
+    locations = re.findall(r'^\s*--> (.+):(\d+):(\d+)\s*$', diagnostic, re.M)
     creusot.require(len(lines) == 1 and locations, 'Missing designated alias loan location')
     path = Path(locations[0][0])
     if not path.is_absolute():
