@@ -9,6 +9,11 @@ requires an explicit manifest review. A report deletion, replacement, duplicate,
 wrong source location or unsatisfied cover is rejected. No successful report is
 used to learn the expected inventory.
 
+Required semantic assertions must be `Success`, including assertions in helpers.
+An `Unreachable` result for one of those assertions is refused even if other
+assertions succeed. Negative suites additionally admit their single designated
+`Failure`, with the original exact negative-control checks still enforced.
+
 The manifest is a reviewed helper selection, not an automatically proved Rust
 call graph. The reader supports the direct assertion/cover macros used here and
 rejects unsupported local macro definitions and nonliteral cover labels. The
@@ -17,7 +22,7 @@ macro-expansion model. Wasm64 helper instantiations have three explicit excluded
 assertions in branches removed by the `SMALL=false` specialization. The source
 pins also cover those branches.
 
-Unregistered suites fail closed. In particular, experimental function-contract
+Unregistered suites fail closed before a verifier is launched. In particular, experimental function-contract
 instrumentation and the unregistered full-history research harnesses cannot use
 the report gate to claim qualification. Their existing semantic/tool limitations
 remain. New harnesses must add their source and helper selectors to the manifest,

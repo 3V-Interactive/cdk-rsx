@@ -56,6 +56,10 @@ class ReportValidationTests(unittest.TestCase):
     def test_unregistered_function_contracts_cannot_qualify(self):
         self.reject(report(), 'contracts')
 
+    def test_unregistered_suite_is_refused_before_any_solver_launch(self):
+        with self.assertRaisesRegex(RuntimeError, 'no qualified source inventory'):
+            kani.run('contracts', 1)
+
     def test_every_missing_harness_rejected_even_if_summary_adjusted(self):
         for suite in ('equality', 'buddy', 'buddy-bins', 'buddy-split', 'slab-links',
                       'slab-slots', 'buddy-coalesce-research'):
@@ -118,6 +122,17 @@ class ReportValidationTests(unittest.TestCase):
         for item in value['verification_results']['results'][0]['checks']:
             if item['category'] == 'assertion': item['status'] = 'Unreachable'
         self.reject(value)
+
+    def test_one_unreachable_semantic_assertion_is_rejected_despite_other_successes(self):
+        value = report()
+        value['verification_results']['results'][0]['checks'][0]['status'] = 'Unreachable'
+        self.reject(value)
+
+    def test_negative_control_cannot_hide_unreachable_semantic_checks(self):
+        value = report('buddy-bins-negative')
+        next(item for item in value['verification_results']['results'][0]['checks']
+             if item['category'] == 'assertion' and item['status'] == 'Success')['status'] = 'Unreachable'
+        self.reject(value, 'buddy-bins-negative', 1)
 
     def test_ordinary_check_cannot_use_cover_status(self):
         value = report()

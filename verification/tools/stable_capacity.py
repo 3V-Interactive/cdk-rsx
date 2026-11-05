@@ -37,6 +37,7 @@ NEGATIVES = {
 
 def run(suite, timeout):
     proof, expected = SUITES[suite]
+    kani.kani_obligations.required('stable-' + suite, expected)
     sources = [kani.PLATFORM / 'stable_capacity.rs', PROOFS / proof,
                PROOFS / 'capacity.rs', PROOFS / 'model.rs', Path(__file__), Path(kani.__file__),
                Path(kani.__file__).with_suffix('.toml'), *kani.kani_obligations.INPUTS]
