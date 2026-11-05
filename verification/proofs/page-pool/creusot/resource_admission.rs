@@ -99,8 +99,13 @@ pub(super) fn initialize_and_install_borrowed_image(image: &mut [u8], clear_one:
         let root_before = snapshot!(root@);
         let mut pool = unsafe { Pool::initialize_proof(backing, config, state.borrow_mut())? };
         if clear_one {
-            let run = super::super::claim::fresh_store_page(&mut pool, state.borrow_mut())?;
+            ghost! { super::super::claim::fresh_store_admitted(
+                snapshot!(physical_words(*state)), config, pages); };
+            let run = pool.claim_proof(Owner::Store, 1, 1, state.borrow_mut())?;
             assert!(run.start == 1usize && run.count == 1usize);
+            ghost! { initialized_bytes(snapshot!(pool.backing), state.borrow(), run); };
+            ghost! { initialized_byte(snapshot!(pool.backing), run, run.start, 0); };
+            ghost! { initialized_byte(snapshot!(pool.backing), run, run.start, PAGE_BYTES - 1); };
             proof_assert!(payload_zero_run(pool.backing, run));
             proof_assert!(backing_payload(pool.backing)[0] == 0u8);
             proof_assert!(backing_payload(pool.backing)[PAGE_BYTES@ - 1] == 0u8);

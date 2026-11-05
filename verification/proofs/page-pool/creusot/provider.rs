@@ -123,6 +123,26 @@ pub(super) fn payload_zero_run<B: ResourceBacking>(backing: B, run: Run) -> bool
 #[ensures(payload_zero_run(*backing, run))]
 pub(super) fn initialized_bytes<B: ResourceBacking>(backing: Snapshot<B>, state: Ghost<&PhysicalState>, run: Run) {}
 
+#[check(ghost)]
+#[requires(payload_zero_run(*backing, run))]
+#[requires(run.start <= page && page@ < run.start@ + run.count@ && byte < PAGE_BYTES)]
+#[ensures(backing_payload(*backing)[(page@ - 1) * PAGE_BYTES@ + byte@] == 0u8)]
+pub(super) fn initialized_byte<B: ResourceBacking>(backing: Snapshot<B>, run: Run, page: usize, byte: usize) {}
+
+// Rebuild the physical binding after a metadata-only operation. The operation
+// may change metadata bytes, but cannot change their extent or the payload.
+#[check(ghost)]
+#[requires(physical_bound(*before_backing, *before) && physical_ready(*before))]
+#[requires(backing_key(*after_backing) == backing_key(*before_backing))]
+#[requires(backing_pages(*after_backing) == backing_pages(*before_backing))]
+#[requires(backing_payload(*after_backing) == backing_payload(*before_backing))]
+#[requires(page_count(*after) == page_count(*before) && clean_pages(*after) == clean_pages(*before))]
+#[requires(physical_byte_key(*after) == physical_byte_key(*before))]
+#[requires(physical_bytes(*after).len() == physical_bytes(*before).len())]
+#[ensures(physical_bound(*after_backing, *after) && physical_ready(*after))]
+pub(super) fn metadata_frame<B: ResourceBacking>(before_backing: Snapshot<B>, after_backing: Snapshot<B>,
+    before: Snapshot<PhysicalState>, after: Snapshot<PhysicalState>) {}
+
 impl<'p> PhysicalState<'p> {
     #[check(ghost)]
     #[ensures(result.val_unsized()@ == physical_bytes(*self))]
