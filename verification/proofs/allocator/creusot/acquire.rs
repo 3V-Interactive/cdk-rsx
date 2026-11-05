@@ -13,7 +13,12 @@ use super::*;
 #[ensures(pending(offset, parent, cell)
     == pending(offset, parent - 1usize, cell)
         + pending(offset + width(parent - 1usize), parent - 1usize, cell))]
-pub(super) fn split_geometry(offset: usize, parent: usize, cell: usize) {}
+pub(super) fn split_geometry(offset: usize, parent: usize, cell: usize) {
+    match parent { 1 => {}, 2 => {}, 3 => {}, 4 => {}, 5 => {}, 6 => {}, _ => {} }
+    proof_assert!(width(parent)@ == 2 * width(parent - 1usize)@);
+    proof_assert!((offset + width(parent - 1usize))@ / 256
+        == offset@ / 256 + width(parent - 1usize)@ / 256);
+}
 
 // Lift the existing separately-qualified pointwise insertion primitive through a
 // checked ghost loop. The resulting universal statement concerns the SAME two
@@ -50,6 +55,7 @@ pub(super) fn split_coverage_all(before: Snapshot<creusot_std::logic::Seq<u64>>,
 }
 
 #[check(terminates)]
+#[bitwise_proof]
 #[erasure(super::super::proof_split_metadata)]
 #[requires(order <= found && found < 8usize)]
 #[requires(offset < PAGE && offset@ % width(found)@ == 0)]
