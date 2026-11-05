@@ -80,8 +80,9 @@ class SourceTests(unittest.TestCase):
             with self.subTest(kind=kind):
                 self.assertIn(proof, inventory['proofs'])
                 self.assertIn('pub open spec fn ' + constructor + '()', source)
-                body = kani.kani_obligations.function_tokens(source, proof)
-                self.assertIn(constructor, [token.text for token in body])
+                start = source.index('pub proof fn ' + proof + '(')
+                contract = source[start:source.index('\n{', start)]
+                self.assertIn(constructor + '()', contract)
                 negative = chain.negative_source(source, kind)
                 self.assertIn('    ' + proof + '();', negative)
                 self.assertIn('    let invalid = ' + constructor + '();', negative)
