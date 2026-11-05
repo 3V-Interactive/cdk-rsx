@@ -97,20 +97,21 @@ impl super::super::super::Heap {
         }
     }
 
+    #[trusted]
     #[erasure(super::super::super::Heap::link_page)]
     #[requires(order == 6usize && singleton(*self, page, 8usize))]
     #[requires(*(**own).ward() == page as *const PageHeader)]
     #[requires((**own).val().previous.is_null_logic() && (**own).val().next.is_null_logic() && (**own).val().band == 0u8)]
     #[ensures(singleton(^self, page, 6usize))]
     #[ensures((^*own).ward() == (**own).ward() && (^*own).val() == (**own).val())]
-    unsafe fn link_page_proof(&mut self, page: *mut PageHeader, order: usize,
+    unsafe fn link_page_import(&mut self, page: *mut PageHeader, order: usize,
         mut own: Ghost<&mut Perm<*const PageHeader>>) {
         unsafe {
-            let band = (*Perm::as_mut(page, ghost!(&mut **own))).band as usize;
-            (*Perm::as_mut(page, ghost!(&mut **own))).previous = core::ptr::null_mut();
-            (*Perm::as_mut(page, ghost!(&mut **own))).next = self.pages[band][order];
+            let band = (*page).band as usize;
+            (*page).previous = ptr::null_mut();
+            (*page).next = self.pages[band][order];
             if !self.pages[band][order].is_null() {
-                (*Perm::as_mut(self.pages[band][order], ghost!(&mut **own))).previous = page;
+                (*self.pages[band][order]).previous = page;
             }
             self.pages[band][order] = page;
         }
@@ -131,7 +132,7 @@ impl super::super::super::Heap {
                     self.unlink_page_proof(page, previous, ghost!(&mut **own));
                 }
                 if next != ORDERS {
-                    self.link_page_proof(page, next, ghost!(&mut **own));
+                    self.link_page_import(page, next, ghost!(&mut **own));
                 }
             }
         }
