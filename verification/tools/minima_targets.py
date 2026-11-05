@@ -162,7 +162,7 @@ def run(mode, revision, pocket_ic):
     kani.require(native.returncode == 0 and native.stdout.strip() == '31', 'Native target witness failed')
     kani.require(run_receipt.regular(output / 'witness.wasm')
         and kani.sha(output / 'witness.wasm') == artifacts['witness.wasm'], 'Target Wasm changed before execution')
-    with tempfile.TemporaryDirectory(prefix='rsx-minima-') as state:
+    with tempfile.TemporaryDirectory(prefix='rsx-minima-', dir='/tmp') as state:
         process = subprocess.run([str(node), str(HOST), str(launcher), str(output / 'witness.wasm'), state,
             mode, str(output / 'execution.json')], cwd=ROOT, env=env,
             text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)

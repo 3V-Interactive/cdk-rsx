@@ -1,5 +1,9 @@
 """Minima's conditional target witnesses must preserve source and useful work."""
 import os
+import io
+import json
+from contextlib import ExitStack, redirect_stdout
+from types import SimpleNamespace
 from pathlib import Path
 import tempfile
 import unittest
@@ -60,6 +64,51 @@ class MinimaWitnessAdmission(unittest.TestCase):
             env = target.execution_environment()
         self.assertTrue(all(name not in env for name in names))
         self.assertIn('PATH', env)
+
+    def test_host_loader_path_survives_shared_environment_helper(self):
+        with patch.dict(os.environ, {'LD_LIBRARY_PATH': '/owner/prepared/lib', 'NODE_OPTIONS': '/unrelated'}):
+            env = target.execution_environment()
+        self.assertEqual(env['LD_LIBRARY_PATH'], '/owner/prepared/lib')
+        self.assertNotIn('NODE_OPTIONS', env)
+
+    def test_existing_target_host_uses_short_state_root_under_private_tmpdir(self):
+        with tempfile.TemporaryDirectory() as directory, ExitStack() as stack:
+            base = Path(directory)
+            output = base / 'outputs'
+            output.mkdir()
+            compiler, node = base / 'rustc', base / 'node'
+            for path in (compiler, node):
+                path.write_bytes(path.name.encode())
+                path.chmod(0o755)
+            blobs = {target.PATHS[0]: owner.PRODUCT.read_bytes(), target.PATHS[1]: owner.LIB.read_bytes(),
+                     target.PATHS[2]: (target.SDK / target.PATHS[2]).read_bytes()}
+            def version(args, **kwargs):
+                return target.equality_bridge.VERSIONS['production'] if Path(args[0]) == compiler else 'v24.0.0'
+            def compile_only(args, log, env, cwd):
+                artifact = Path(args[-1])
+                artifact.write_bytes(b'artifact')
+                artifact.chmod(0o755)
+                return SimpleNamespace(returncode=0)
+            def execute(args, **kwargs):
+                if len(args) == 1:
+                    return SimpleNamespace(returncode=0, stdout='31')
+                self.assertEqual(Path(args[4]).parent, Path('/tmp'))
+                Path(args[-1]).write_text(json.dumps(execution()))
+                return SimpleNamespace(returncode=0, stdout='TARGET_HOST_OK')
+            stack.enter_context(redirect_stdout(io.StringIO()))
+            stack.enter_context(patch.object(tempfile, 'tempdir', str(base)))
+            stack.enter_context(patch.object(target.kani, 'TEMP', output))
+            stack.enter_context(patch.object(target.run_receipt, 'checkout', return_value={
+                'factory': 'factory', 'sdk': 'sdk', 'factory_status': '', 'sdk_status': ''}))
+            stack.enter_context(patch.object(target, 'sdk_source', return_value=({'commit': 'fixed'}, blobs)))
+            stack.enter_context(patch.object(target.equality_bridge, 'production_compiler', return_value=compiler))
+            stack.enter_context(patch.object(target.shutil, 'which', return_value=str(node)))
+            stack.enter_context(patch.object(target, 'tree_hash', return_value='dependencies'))
+            stack.enter_context(patch.object(target, 'verify_dependencies'))
+            stack.enter_context(patch.object(target.subprocess, 'check_output', side_effect=version))
+            stack.enter_context(patch.object(target.subprocess, 'run', side_effect=execute))
+            stack.enter_context(patch.object(target.target_configs, 'compile_command', side_effect=compile_only))
+            target.run('fixed', 'HEAD', compiler)
 
     def test_complete_dependency_tree_and_links_are_sealed(self):
         with tempfile.TemporaryDirectory() as temporary:
