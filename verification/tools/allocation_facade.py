@@ -14,7 +14,11 @@ import kani
 ROOT = kani.ROOT
 PROOFS = ROOT / 'verification/proofs/allocator/kani'
 EXPECTED = {
-    'allocation-facade': {'transient::proofs::failed_growth_heap'},
+    **{'allocation-facade-' + scope: {'transient::proofs::' + name for name in names}
+       for scope, names in (
+        ('growth', ('failed_growth_heap', 'failed_growth_hinted')),
+        ('fast', ('direct_resize_heap', 'direct_resize_hinted')),
+        ('invalid', ('invalid_resize_heap', 'invalid_resize_hinted')))},
     'allocation-facade-failure-negative': {'transient::proofs::negative_failed_resize_releases_old'},
     'allocation-facade-fast-negative': {'transient::proofs::negative_fast_resize_loses_pointer'},
 }
@@ -77,16 +81,20 @@ def run(suite, timeout):
     output.mkdir(parents=True)
     staged = stage(output, suite)
     identities = {'factory': factory, 'sdk': sdk, 'sources': before, 'toolIdentity': tool_identity,
-        'staged': staged, 'scope': 'native64 direct paths of complete actual heap bodies; both policies; '
-        'one native-owned aligned page; actual one-to-two-page direct replacement failure; '
-        'no initial allocation history, successful move/copy/release/provider or Wasm theorem'}
+        'staged': staged, 'suite': suite, 'harnesses': sorted(EXPECTED[suite]), 'scope': 'native64 direct paths of complete actual heap bodies; both policies; '
+        'one native-owned aligned page; fixed-Layout complete resize failure/fast/guard paths; '
+        'selected byte arbitrary in old logical extent; no initial allocation history, successful '
+        'move/copy/release/provider or Wasm theorem'}
     metadata = (json.dumps(identities, indent=2) + '\n').encode()
     (output / 'inputs.json').write_bytes(metadata)
     env = kani.environment()
     env['CARGO_HOME'] = str(kani.TEMP / 'allocation-facade-cargo-home')
     env['RUSTFLAGS'] = '--edition=2024 -A dead_code -A unexpected_cfgs'
-    control = {'allocation-facade-failure-negative': 'allocation_facade_failure',
-               'allocation-facade-fast-negative': 'allocation_facade_fast'}.get(suite)
+    control = {'allocation-facade-growth': 'allocation_facade_growth',
+               'allocation-facade-fast': 'allocation_facade_fast',
+               'allocation-facade-invalid': 'allocation_facade_invalid',
+               'allocation-facade-failure-negative': 'allocation_facade_failure',
+               'allocation-facade-fast-negative': 'allocation_facade_fast_negative'}[suite]
     if control:
         env['RUSTFLAGS'] += ' --cfg ' + control
     result = output / 'result.json'
