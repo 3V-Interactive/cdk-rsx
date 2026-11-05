@@ -35,9 +35,9 @@ fn working_config(retain_clean: bool, max_segments: usize) -> WorkingSet<Image> 
         WorkingSetConfig { segment_bytes:512, max_segments, retain_clean }).unwrap()
 }
 fn working(retain_clean: bool) -> WorkingSet<Image> { working_config(retain_clean, 1) }
-struct Frame { working: WorkingSet<Image> }
+struct Frame { working: WorkingSet<Image>, reject_finish: bool }
 impl Frame {
-    fn fresh() -> Self { Self { working:working(true) } }
+    fn fresh() -> Self { Self { working:working(true), reject_finish:false } }
     fn event(&self, e: Event) { self.working.memory.borrow().events.borrow_mut().push(e); }
 }
 // A transparent no-allocation Storage adapter over the REAL WorkingSet. It has
@@ -46,7 +46,9 @@ impl Frame {
 impl Storage for Frame {
     fn frame_begin(&self,writable:bool)->Result<()> { self.event(Event::Begin); self.working.begin(writable) }
     fn frame_finish(&mut self)->Result<()> {
-        self.event(Event::Finish); self.working.finish()?; self.event(Event::Finished); Ok(())
+        self.event(Event::Finish);
+        if self.reject_finish { return Err(Error::Bounds); }
+        self.working.finish()?; self.event(Event::Finished); Ok(())
     }
     fn frame_discard(&self) { self.event(Event::Discard); self.working.discard(); }
     fn allocate(&mut self,_:u64)->Result<Block>{Err(Error::Bounds)}
@@ -166,6 +168,20 @@ fn native_failure_is_not_rollback_and_guard_quarantine() {
     assert_eq!(frame.working.memory.borrow().bytes[9],0);
     // Whole failed image is abandoned; no continuation from caught partial state.
     drop(frame);
+
+    let mut frame=Frame::fresh(); frame.reject_finish=true;
+    let failed=catch_unwind(AssertUnwindSafe(||context::using(&mut frame,||{
+        context::with_storage(|s|s.write(crate::storage::fixture_block(),8,&[0x31]))?;
+        context::with_storage(|s|s.write(crate::storage::fixture_block(),520,&[0x47]))
+    })));
+    let payload=failed.expect_err("returned finalization failure must abort before returning R");
+    let message=payload.downcast_ref::<String>().map(String::as_str)
+        .or_else(||payload.downcast_ref::<&'static str>().copied());
+    assert_eq!(message,Some("Hylix frame finalization: Bounds"));
+    assert_eq!(frame.working.memory.borrow().bytes[8],0x31); // earlier eviction remains
+    assert_eq!(frame.working.memory.borrow().bytes[520],0); // pending buffer discarded
+    assert!(!frame.working.active());
+    drop(frame); // abandon this entire failed image too
 
     let mut frame=Frame::fresh(); let mut old=None;
     let failed=catch_unwind(AssertUnwindSafe(||context::using(&mut frame,||{

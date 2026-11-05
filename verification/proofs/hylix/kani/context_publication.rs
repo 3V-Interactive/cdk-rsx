@@ -1,10 +1,11 @@
 #[kani::proof]
 #[kani::unwind(20)]
 fn actual_update_finishes_after_normal_and_returned_error() {
-    let initial: u8 = kani::any();
+    let original: [u8; 16] = kani::any();
+    let initial = original[3];
     let value: u8 = kani::any();
     let fail: bool = kani::any();
-    let mut storage = TraceStorage::new(initial);
+    let mut storage = TraceStorage { bytes: original, events: Cell::new(0) };
     let returned = using(&mut storage, || {
         with_storage(|s| s.write(crate::storage::fixture_block(), 3, &[value]))?;
         if fail { Err(Error::Bounds) } else { Ok(17usize) }
@@ -14,7 +15,7 @@ fn actual_update_finishes_after_normal_and_returned_error() {
     assert!(storage.events.get() == 0x123);
     let query: u8 = kani::any();
     kani::assume(query < 16);
-    assert!(storage.bytes[query as usize] == if query == 3 { value } else { initial });
+    assert!(storage.bytes[query as usize] == if query == 3 { value } else { original[query as usize] });
     assert!(EPOCH.get() == 0 && LOANS.get() == 0);
     assert!(ACTIVE.with(|slot| slot.borrow().is_none()));
     kani::cover!(fail && value != initial && query == 3,
@@ -26,9 +27,10 @@ fn actual_update_finishes_after_normal_and_returned_error() {
 #[kani::proof]
 #[kani::unwind(20)]
 fn actual_query_discards_and_cannot_obtain_mutable_storage() {
-    let initial: u8 = kani::any();
+    let original: [u8; 16] = kani::any();
+    let initial = original[3];
     let fail: bool = kani::any();
-    let storage = TraceStorage::new(initial);
+    let storage = TraceStorage { bytes: original, events: Cell::new(0) };
     let called = Cell::new(false);
     let returned = using_read(&storage, || {
         let denied = with_storage(|_| { called.set(true); Ok(()) });
@@ -44,7 +46,7 @@ fn actual_query_discards_and_cannot_obtain_mutable_storage() {
     assert!(storage.events.get() == 0x645);
     let query: u8 = kani::any();
     kani::assume(query < 16);
-    assert!(storage.bytes[query as usize] == initial);
+    assert!(storage.bytes[query as usize] == original[query as usize]);
     assert!(EPOCH.get() == 0 && LOANS.get() == 0);
     assert!(ACTIVE.with(|slot| slot.borrow().is_none()));
     kani::cover!(fail && initial == 0x37, "query Err still discards without a write or finish");
