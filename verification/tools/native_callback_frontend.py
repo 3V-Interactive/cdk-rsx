@@ -27,7 +27,9 @@ def annotate(source):
         lambda m: m[1] + marker + '\n' + m[1] + m[2], source)
     staged = re.sub(r'(?m)^([ \t]*)((?:pub )?const (?!fn\b))',
         lambda m: m[1] + marker + '\n' + m[1] + '#[creusot_std::prelude::constant(eval)]\n' + m[1] + m[2], staged)
-    recovered = re.sub(r'(?m)^[ \t]*#\[creusot_std::prelude::(?:trusted|constant\(eval\))\]\n', '', staged)
+    staged = re.sub(r'(#\[derive\([^\n]*PartialEq[^\n]*)(\)\])', r'\1, creusot_std::model::DeepModel\2', staged)
+    recovered = staged.replace(', creusot_std::model::DeepModel', '')
+    recovered = re.sub(r'(?m)^[ \t]*#\[creusot_std::prelude::(?:trusted|constant\(eval\))\]\n', '', recovered)
     creusot.require(recovered == source, 'Frontend staging changed SDK bytes')
     return staged
 
