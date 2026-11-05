@@ -102,12 +102,10 @@ fn copy_owning_witness() {
 fn retirement_owning_witness() {
     let bytes = creusot_std::vec![0xa5u8; 37].into_boxed_slice();
     let (pointer, own) = Perm::from_box(bytes);
-    ghost! {
-        let mut state = Retirement { live: Some(own.into_inner()), returned: None };
-        retire(ghost!(&mut state));
-        proof_assert!(live_key(state) == None && returned_key(state) == Some(pointer as *const [u8]));
-        let owner = state.returned.take().unwrap();
-        let bytes = unsafe { Perm::to_box(pointer, ghost!(owner)) };
-        proof_assert!(bytes@.len() == 37);
-    };
+    let mut state = ghost! { Retirement { live: Some(own.into_inner()), returned: None } };
+    retire(state.borrow_mut());
+    proof_assert!(live_key(*state) == None && returned_key(*state) == Some(pointer as *const [u8]));
+    let owner = ghost! { state.returned.take().unwrap() };
+    let bytes = unsafe { Perm::to_box(pointer, owner) };
+    assert!(bytes.len() == 37);
 }
