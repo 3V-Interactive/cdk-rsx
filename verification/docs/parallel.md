@@ -791,3 +791,12 @@ complete buddy acquire/release and span ownership, general slab/free-chain and
 release composition, and one exclusive stable domain for Hylix/Minima. Search
 completeness and the documented partial-correctness/termination limits remain.
 No SDK implementation, runtime layout or cost changed, and no push is authorized.
+
+All completed component, core and independent-review worktrees and their merged
+branches are removed. Before each removal the owner verified exact factory/SDK
+roots, clean source, preserved ancestry, free leases and zero process
+command/cwd/executable/maps/fd references. Only main and the integration checkout
+remain for the final handoff. Obsolete owned reports, translations, transcripts,
+binaries and temporary orchestration output are removed after authored summaries
+and reusable test/proof source are preserved. Immutable installed tools, the Kani
+archive and reusable Cargo/tool caches remain. No generated evidence is committed.
