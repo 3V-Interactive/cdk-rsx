@@ -38,7 +38,7 @@ MUTATIONS = {
     'duplicate': 'State { live: s.live.push(7), count: s.count + 1, ..s }',
     'lost-tail': 'State { free: seq![7], ..s }',
     'cardinality': 'State { count: s.count + 1, ..s }',
-    'live-prefix': 'State { initialized: s.initialized.update(1, 9), ..s }',
+    'live-prefix': 'State { initialized: after.initialized.update(2, 1), requested: after.requested.update(2, 8), ..after }',
 }
 
 def manifest():
@@ -129,13 +129,20 @@ def run_source(suite, timeout):
 
 def negative_source(source, kind):
     name = 'negative_' + kind.replace('-', '_')
+    preparation = ('''    nonfinal_release_preserves_partition(g, s, 0);
+    let after = release(g, s, 0);
+    assert(after.live[0] == 2);
+''' if kind == 'live-prefix' else '')
+    check = ('    assert(partition(g, invalid));\n'
+             '    let designated_slab_chain_fault = step(g, s, invalid);\n'
+             if kind == 'live-prefix' else '    let designated_slab_chain_fault = partition(g, invalid);\n')
     return source[:-3] + '\n' + f'''pub proof fn {name}() {{
     nonmonotone_chain_exists();
     let g = witness_geometry();
     let s = chain_witness();
     assert(partition(g, s));
-    let invalid = {MUTATIONS[kind]};
-    let designated_slab_chain_fault = partition(g, invalid);
+{preparation}    let invalid = {MUTATIONS[kind]};
+{check}\
     assert(designated_slab_chain_fault);
 }}
 ''' + '\n}\n'

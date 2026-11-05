@@ -52,7 +52,7 @@ class SourceTests(unittest.TestCase):
         source = chain.MODEL.read_text()
         inventory = chain.manifest()
         chain.audit_model(source, inventory)
-        # One VC per proof, one occurrence-recursion VC, five separately
+        # One VC per proof, one occurrence-recursion VC, six separately
         # checked nonlinear arithmetic blocks. No count is learned from JSON.
         self.assertEqual(inventory['model']['obligations'], len(inventory['model']['proofs'])
                          + len(inventory['model']['recursive_specs']) + source.count('by (nonlinear_arith)'))
