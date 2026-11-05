@@ -10,6 +10,7 @@ import subprocess
 import uuid
 
 import kani
+import native_witness
 import run_receipt
 
 SOURCE = kani.ROOT / 'verification/proofs/allocator/native/narrow_array_write.c'
@@ -60,7 +61,8 @@ def run(candidate=None, candidate_sha=None, expect_fixed=False):
     if candidate:
         kani.require(candidate_sha == digest, 'Candidate CBMC hash differs from explicit pin')
     paths = [SOURCE, Path(__file__), Path(run_receipt.__file__), Path(kani.__file__),
-             Path(kani.__file__).with_suffix('.toml'), *kani.kani_install.INPUTS]
+             Path(kani.__file__).with_suffix('.toml'), Path(native_witness.creusot.__file__),
+             *native_witness.INPUTS, *kani.kani_install.INPUTS]
     before = {str(path.relative_to(kani.ROOT)): kani.sha(path) for path in dict.fromkeys(paths)}
     env = kani.environment()
     compiler = Path(shutil.which('cc', path=env['PATH'])).resolve(strict=True)
@@ -118,11 +120,13 @@ def run(candidate=None, candidate_sha=None, expect_fixed=False):
                     built = subprocess.run(command, env=env, text=True, capture_output=True, timeout=60)
                     kani.require(built.returncode == 0 and not built.stderr,
                                  'Native array witness did not compile cleanly')
+                    executable_hash = native_witness.executable_hash(executable)
                     ran = subprocess.run([str(executable)], env=env, text=True,
                                          capture_output=True, timeout=10)
+                    native_witness.executable_hash(executable, executable_hash)
                     (folder / (entry + '.native.json')).write_text(json.dumps({
                         'compile': built.returncode, 'exit': ran.returncode,
-                        'stdout': ran.stdout, 'stderr': ran.stderr, 'binary_sha256': kani.sha(executable)}))
+                        'stdout': ran.stdout, 'stderr': ran.stderr, 'binary_sha256': executable_hash}))
                     kani.require(not ran.stdout and
                         (ran.returncode, ran.stderr) == ((0, '') if entry == 'correct'
                             else (101, 'NARROW_ROW_RETAINED_OLD\n')),
