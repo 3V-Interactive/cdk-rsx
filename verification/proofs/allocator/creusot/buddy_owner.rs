@@ -27,9 +27,12 @@ struct PageParts<'a> {
 fn page_parts_proof(image: &mut super::super::super::PageImage)
     -> (*mut PageHeader, *mut MaybeUninit<u8>, Ghost<PageParts<'_>>)
 {
-    let (header, header_permission) = Perm::from_mut(&mut image.header);
-    let (payload, payload_permission) = Perm::from_mut(&mut image.payload[..]);
-    (header, payload as *mut MaybeUninit<u8>, ghost! { PageParts {
+    let parent = image as *mut super::super::super::PageImage;
+    let header = parent.cast::<PageHeader>();
+    let payload = unsafe { core::ptr::addr_of_mut!((*parent).payload).cast::<MaybeUninit<u8>>() };
+    let (_, header_permission) = Perm::from_mut(&mut image.header);
+    let (_, payload_permission) = Perm::from_mut(&mut image.payload[..]);
+    (header, payload, ghost! { PageParts {
         header: header_permission.into_inner(), payload: payload_permission.into_inner(),
     } })
 }
@@ -194,32 +197,37 @@ fn owning_transition(order: usize) {
         payload: [MaybeUninit::uninit(); 65024],
     };
     image.payload[0] = MaybeUninit::new(0xa5u8);
-    let (page, payload_pointer, mut parts) = page_parts_proof(&mut image);
+    let (page, _payload_pointer, parts) = page_parts_proof(&mut image);
+    let (mut header_part, mut payload_part) = ghost! {
+        let PageParts { header, payload } = parts.into_inner();
+        (header, payload)
+    }.split();
     let mut heap = super::super::super::Heap {
         partial_heads: [[core::ptr::null_mut(); 77]; 2],
         pages: [[core::ptr::null_mut(); 8]; 1],
     };
     heap.pages[0][7] = page;
-    let before = snapshot!(parts.payload.inner.val_unsized()@);
+    let before = snapshot!(payload_part.inner.val_unsized()@);
     let result = unsafe { heap.existing_acquire_proof(order, 0, page,
-        ghost!(&mut *parts.header.inner), ghost!(&*parts.payload.inner)) }.unwrap();
-    proof_assert!(parts.payload.inner.val_unsized()@ == *before);
+        ghost!(&mut *header_part.inner), ghost!(&*payload_part.inner)) }.unwrap();
+    proof_assert!(payload_part.inner.val_unsized()@ == *before);
     let old_cut = snapshot!(32256);
-    let (old, mut available) = ghost! { parts.payload.inner.split_at_mut(old_cut.into_ghost().into_inner()) }.split();
+    let (old, mut available) = ghost! { payload_part.inner.split_at_mut(old_cut.into_ghost().into_inner()) }.split();
     let selected_cut = snapshot!(width(order)@);
     let (mut selected_bytes, free_complement) = ghost! {
         available.inner.split_at_mut(selected_cut.into_ghost().into_inner())
     }.split();
     let _ = snapshot!((page as *const u8).offset_logic_assoc(512, 32256));
     proof_assert!(selected_bytes.guard().thin() as *const u8 == result as *const u8);
-    let pointer = core::ptr::slice_from_raw_parts_mut(result.cast::<MaybeUninit<u8>>(), width(order));
-    let mut span = Span { bytes: unsafe { Perm::as_mut(pointer, ghost!(&mut *selected_bytes.inner)) } };
-    assert!(span.bytes.len() == width(order));
+    let span_bytes = block_bytes_proof(order);
+    let pointer = core::ptr::slice_from_raw_parts_mut(result.cast::<MaybeUninit<u8>>(), span_bytes);
+    let span = Span { bytes: unsafe { Perm::as_mut(pointer, ghost!(&mut *selected_bytes.inner)) } };
+    assert!(span.bytes.len() == span_bytes);
     span.bytes[0].write(0x5au8);
     assert!(unsafe { span.bytes[0].assume_init() } == 0x5au8);
     proof_assert!(old.inner.val_unsized()@[0]@ == Some(0xa5u8));
     proof_assert!(free_complement.inner.val_unsized()@.len() == if order == 6usize { 16384 } else { 0 });
-    proof_assert!(selected(parts.header.inner.val(), order));
+    proof_assert!(selected(header_part.inner.val(), order));
     drop(span);
 }
 

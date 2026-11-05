@@ -63,9 +63,12 @@ def audit(proof, fixture):
                  'assert!(core::mem::align_of::<PageImage>() == PAGE);'):
         creusot.require(fixture.count(text) == 1, 'Owned page native representation guard changed')
     layout_body = complete_item(proof, 'fn page_parts_proof(')
-    expected = ('{\n    let (header, header_permission) = Perm::from_mut(&mut image.header);\n'
-        '    let (payload, payload_permission) = Perm::from_mut(&mut image.payload[..]);\n'
-        '    (header, payload as *mut MaybeUninit<u8>, ghost! { PageParts {\n'
+    expected = ('{\n    let parent = image as *mut super::super::super::PageImage;\n'
+        '    let header = parent.cast::<PageHeader>();\n'
+        '    let payload = unsafe { core::ptr::addr_of_mut!((*parent).payload).cast::<MaybeUninit<u8>>() };\n'
+        '    let (_, header_permission) = Perm::from_mut(&mut image.header);\n'
+        '    let (_, payload_permission) = Perm::from_mut(&mut image.payload[..]);\n'
+        '    (header, payload, ghost! { PageParts {\n'
         '        header: header_permission.into_inner(), payload: payload_permission.into_inner(),\n'
         '    } })\n}')
     creusot.require(layout_body[layout_body.index('{'):] == expected, 'Same-object permission constructor changed')
