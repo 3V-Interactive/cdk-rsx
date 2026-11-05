@@ -77,6 +77,10 @@ def cases(source):
             'fn checked_assignment_order(words: &mut [u64; 8], trace: &mut usize) { words[mark(trace, 1)] = mark(trace, 2) as u64; }',
             'fn checked_assignment_order(words: &mut [u64; 8], trace: &mut usize) { let index = mark(trace, 1); words[index] = mark(trace, 2) as u64; }'),
             'order_translation', 'order_translation::checked_assignment_order'),
+        ('compound-order', changed(source,
+            'fn checked_compound_order(words: &mut [u64; 8], trace: &mut usize) { words[mark(trace, 1)] |= mark(trace, 2) as u64; }',
+            'fn checked_compound_order(words: &mut [u64; 8], trace: &mut usize) { let index = mark(trace, 1); words[index] |= mark(trace, 2) as u64; }'),
+            'order_translation', 'order_translation::checked_compound_order'),
     ]
 
 
