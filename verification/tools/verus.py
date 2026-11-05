@@ -59,13 +59,23 @@ def git(repo, *args):
     return subprocess.check_output(['git', '-C', str(repo), *args], text=True).strip()
 
 
-def environment():
+def environment(*, provision=False):
+    home = TEMP / 'rustup'
+    require(not home.is_symlink(),
+            'Prepare a private proof Rustup home before invoking Verus')
+    if provision:
+        home.mkdir(parents=True, exist_ok=True)
+    require(home.is_dir(), 'Missing private proof Rustup home')
+    if not provision:
+        require((home / 'toolchains' / PIN['rust_toolchain'] / 'bin/rustc').is_file(),
+                'Required Verus toolchain is absent; do not allow implicit installation')
     env = dict(os.environ)
     for key in ('RUSTC_WRAPPER', 'RUSTC_WORKSPACE_WRAPPER', 'RUSTFLAGS',
                 'CARGO_ENCODED_RUSTFLAGS', 'RUSTC', 'CARGO_BUILD_TARGET',
                 'VERUS_Z3_PATH', 'VERUS_Z3_VERSION', 'LD_LIBRARY_PATH'):
         env.pop(key, None)
-    env.update(RUSTUP_TOOLCHAIN=PIN['rust_toolchain'], PYTHONDONTWRITEBYTECODE='1')
+    env.update(RUSTUP_HOME=str(home), RUSTUP_TOOLCHAIN=PIN['rust_toolchain'],
+               PYTHONDONTWRITEBYTECODE='1')
     return env
 
 
@@ -204,7 +214,7 @@ def setup():
                 (INSTALL / member.filename).chmod((member.external_attr >> 16) & 0o777)
     # Rustup authenticates its official distribution; no production override changes.
     subprocess.run(['rustup', 'toolchain', 'install', PIN['rust_toolchain'], '--profile', 'minimal'],
-                   env=environment(), check=True)
+                   env=environment(provision=True), check=True)
     validate_install()
     print('Pinned Verus installed and authenticated; production compiler unchanged')
 

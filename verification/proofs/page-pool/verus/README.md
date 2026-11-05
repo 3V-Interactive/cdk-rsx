@@ -34,6 +34,14 @@ copies, reports, logs, commands and input receipts remain under ignored
 `verification/tmp/verus-*` directories. A lock gives one runner ownership of its
 installation and run. The timeout defaults to 180 seconds per verifier process.
 
+The runner uses a real, private `verification/tmp/rustup` home. A component
+worktree must have its own home, with read-only references to already installed
+required toolchains. A shared-home symlink or missing pin is rejected before
+Verus can attempt implicit provisioning. Only the explicit install-owner `setup`
+path may prepare and install into that private home; component workers must not
+run setup. This guard also applies to version/help probes through the runner's
+environment.
+
 Every run verifies both complete crates using `--crate-type lib --output-json
 --no-cheating`. Passing requires process success, an entire-crate report, the
 pinned nonzero counts (32 word obligations and 12 authority obligations), zero

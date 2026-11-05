@@ -3,6 +3,8 @@
 import json
 from pathlib import Path
 import unittest
+import tempfile
+from unittest.mock import patch
 
 import verus
 
@@ -26,6 +28,39 @@ def report(suite='words', negative=False):
 
 
 class ReportValidationTests(unittest.TestCase):
+    def test_missing_or_shared_rustup_home_rejected_before_launch(self):
+        with tempfile.TemporaryDirectory() as directory, patch.object(verus, 'TEMP', Path(directory)):
+            with self.assertRaises(RuntimeError):
+                verus.environment()
+            home = Path(directory) / 'rustup'
+            shared = Path(directory) / 'shared'
+            shared.mkdir()
+            home.symlink_to(shared, target_is_directory=True)
+            with self.assertRaises(RuntimeError):
+                verus.environment()
+            home.unlink()
+            home.mkdir()
+            with self.assertRaises(RuntimeError):
+                verus.environment()
+
+    def test_private_home_requires_present_pin_and_overrides_inherited_home(self):
+        with tempfile.TemporaryDirectory() as directory, patch.object(verus, 'TEMP', Path(directory)):
+            home = Path(directory) / 'rustup'
+            compiler = home / 'toolchains' / verus.PIN['rust_toolchain'] / 'bin/rustc'
+            compiler.parent.mkdir(parents=True)
+            compiler.touch()
+            with patch.dict('os.environ', {'RUSTUP_HOME': '/other/shared/home'}):
+                env = verus.environment()
+            self.assertEqual(env['RUSTUP_HOME'], str(home))
+            self.assertEqual(env['RUSTUP_TOOLCHAIN'], verus.PIN['rust_toolchain'])
+
+    def test_explicit_setup_environment_creates_only_a_private_home(self):
+        with tempfile.TemporaryDirectory() as directory, patch.object(verus, 'TEMP', Path(directory)):
+            env = verus.environment(provision=True)
+            self.assertEqual(env['RUSTUP_HOME'], str(Path(directory) / 'rustup'))
+            with self.assertRaises(RuntimeError):
+                verus.environment()
+
     def reject(self, value, suite='words', exit_code=0, negative=False):
         with self.assertRaises(RuntimeError):
             verus.validate_report(value, suite, exit_code, negative)
