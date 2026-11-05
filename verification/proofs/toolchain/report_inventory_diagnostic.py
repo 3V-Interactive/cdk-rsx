@@ -3,8 +3,9 @@
 
 These are authored synthetic fixtures, not recorded solver results. Exit 1 means
 an incomplete fixture was accepted. No verifier, installation or cache is used.
-The fixture schema follows the reviewed a4548fc13f84ffecc8c75446d3dd89b211802659
-runner; a future schema change must update the positive fixtures too.
+The original baseline a4548fc13f84ffecc8c75446d3dd89b211802659 accepted both
+omissions. Current positive fixtures use the required source inventory; a schema
+change must update the positive fixtures too.
 """
 from pathlib import Path
 import copy
@@ -17,40 +18,22 @@ import stable_capacity
 
 
 def kani_fixture():
-    covers = {
-        'actual_constructor_full_domain': ('direct maximum cache', 'direct full u64 overflow'),
-        'actual_growth_full_domain': (
-            'direct no redundant growth', 'direct maximum page delta',
-            'direct overflow before callback', 'direct exhaustion', 'direct full u64 lease mismatch'),
-    }
-    names = stable_capacity.SUITES['direct'][1]
-    kani.EXPECTED_HARNESSES['review-stable-direct'] = names
-    return {
-        'tools': {'kani': kani.PIN['version'], 'rustc': kani.PIN['rustc_version'],
-                  'cbmc': kani.PIN['cbmc_version'] + ' (synthetic fixture)'},
-        'metadata': {'target': kani.PIN['target']},
-        'verification_results': {
-            'summary': {'status': 'completed', 'executed': len(names),
-                        'total_harnesses': len(names), 'successful': len(names), 'failed': 0},
-            'results': [{'harness_id': name, 'status': 'Success', 'checks': [
-                {'category': 'assertion', 'status': 'Success',
-                 'description': 'unrelated reachable assertion'},
-                *({'category': 'cover', 'status': 'Satisfied', 'description': label}
-                  for label in covers[name.rsplit('::', 1)[1]]),
-            ]} for name in sorted(names)],
-        },
-    }
+    # Source-derived synthetic checks include the actual semantic postconditions;
+    # this is not a recorded or trusted successful verifier result.
+    from test_kani import report
+    kani.EXPECTED_HARNESSES['stable-direct'] = stable_capacity.SUITES['direct'][1]
+    return report('stable-direct')
 
 
 def main():
     accepted = []
     complete = kani_fixture()
-    kani.validate_report(complete, 'review-stable-direct', 0)
+    kani.validate_report(complete, 'stable-direct', 0)
     missing = copy.deepcopy(complete)
     for result in missing['verification_results']['results']:
         result['checks'] = [c for c in result['checks'] if c['category'] != 'cover']
     try:
-        kani.validate_report(missing, 'review-stable-direct', 0)
+        kani.validate_report(missing, 'stable-direct', 0)
         accepted.append('Kani: zero of seven declared direct-suite covers')
     except RuntimeError:
         pass

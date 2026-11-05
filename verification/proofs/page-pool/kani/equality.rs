@@ -29,21 +29,15 @@ fn owner_eq_ne_contract() {
     assert!(<Owner as core::cmp::PartialEq>::ne(&left, right) == !expected);
     kani::cover!(alias, "owner aliased references");
     kani::cover!(!alias, "owner distinct references");
-    macro_rules! pair {
-        ($a:ident, $b:ident, $label:literal) => {
-            kani::cover!(matches!((left, *right), (Owner::$a, Owner::$b)),
-                $label);
-        }
-    }
-    pair!(Runtime, Runtime, "Runtime / Runtime");
-    pair!(Runtime, Store, "Runtime / Store");
-    pair!(Runtime, Control, "Runtime / Control");
-    pair!(Store, Runtime, "Store / Runtime");
-    pair!(Store, Store, "Store / Store");
-    pair!(Store, Control, "Store / Control");
-    pair!(Control, Runtime, "Control / Runtime");
-    pair!(Control, Store, "Control / Store");
-    pair!(Control, Control, "Control / Control");
+    kani::cover!(matches!((left, *right), (Owner::Runtime, Owner::Runtime)), "Runtime / Runtime");
+    kani::cover!(matches!((left, *right), (Owner::Runtime, Owner::Store)), "Runtime / Store");
+    kani::cover!(matches!((left, *right), (Owner::Runtime, Owner::Control)), "Runtime / Control");
+    kani::cover!(matches!((left, *right), (Owner::Store, Owner::Runtime)), "Store / Runtime");
+    kani::cover!(matches!((left, *right), (Owner::Store, Owner::Store)), "Store / Store");
+    kani::cover!(matches!((left, *right), (Owner::Store, Owner::Control)), "Store / Control");
+    kani::cover!(matches!((left, *right), (Owner::Control, Owner::Runtime)), "Control / Runtime");
+    kani::cover!(matches!((left, *right), (Owner::Control, Owner::Store)), "Control / Store");
+    kani::cover!(matches!((left, *right), (Owner::Control, Owner::Control)), "Control / Control");
 }
 
 #[kani::proof]
