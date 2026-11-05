@@ -95,8 +95,9 @@ the shared receipt/diagnostic repairs and allocator clean-checkout checks.
 The final shared compiler/logical guards and allocator/acquisition delegation
 are checked together at `b4c8df2b6d1b4e3cf0267574dd928359f82d945e`: all
 **436 tests pass** in 216.809 seconds. The additional allocator/acquisition
-mutation tests exercise real LLVM, panic, ANSI and Cargo JSON cases. Subsequent
-changes are authored reports/documentation and cleanup, not algorithm changes.
+mutation tests exercise LLVM, panic, ANSI and Cargo JSON diagnostic cases.
+The later Opus format follow-up has its separate successful qualification above;
+changes after that run are authored reports/documentation and cleanup.
 
 The fresh shared core run at `f4c23a0af699f1dd6878d9fbcfcce6a0cc596cb9`
 closes **180 reports/657 goals/2,615 leaves**, with all eleven core and seven
@@ -104,8 +105,8 @@ resource controls passing. The prior 2,613-leaf result retains its historical
 identity; changed solver splitting adds no logical coverage. All 32 staged
 source files and all 200 complete printed Why3 theory files match the earlier
 baseline `385819cd53a5695c7a33831a96c9f98407c75120` byte-for-byte, with no
-normalization. Twenty original-derived files
-and twenty-five goals remain unproved. Later classifier-only replays at
+normalization. Twenty original-derived files and twenty-five goals remain
+unproved. Later classifier-only replays at
 `7fb7c8c0` accept all 43 actual report/log populations and reject all 301 fatal
 mutations; they do not create fresh solver or sealed-receipt results at that
 later HEAD. The linked gate note preserves exact scopes and reproduction.
@@ -115,8 +116,11 @@ Generated output remains ignored and is removed after findings are preserved.
 Cleanup requires exact roots, clean source/SDK, merged ancestry, free leases and
 no process references; another process's state must never be removed.
 
-Seventeen completed contribution, refinement and control/review worktrees
-and their merged branches have been removed after clean source/SDK and merged-ancestry checks, free-lock
-checks, and a full process-reference audit (command lines, working directories,
-executables, maps and open files). Their generated output was removed with them.
-Only the read-only final Opus review worktree remains active.
+All eighteen contribution, refinement, control and review worktrees and their
+sixteen merged branches have been removed after clean source/SDK and
+merged-ancestry checks, free-lock checks, and a full process-reference audit
+(command lines, working directories, executables, maps and open files).
+Their generated output and the integration owner's baseline, review and test
+output were removed after these authored findings were committed. Installed
+immutable tools and reusable caches remain. No batch worktree or owned
+verification/review job remains.
