@@ -134,10 +134,11 @@ def require_no_fatal_diagnostics(log, allowed_errors):
     """Ordinary error lines must already pass the caller's exact context check."""
     allowed = set(allowed_errors)
     fatal = re.compile(r'^[ \t]*(?:'
-        r'(?:[A-Za-z0-9_./-]+:[ \t]+)?(?:error(?:\[[^]]+\])?|fatal(?: error| exception)?|llvm error|cbmc error):'
+        r'(?:[A-Za-z0-9_./-]+:[ \t]+)?(?:error(?:\[[^]]+\])?|fatal(?: runtime error| error| exception)?|(?:rustc-)?llvm error|cbmc error):'
         r'|thread\b.*\bpanicked at\b|panicked at\b|internal compiler error\b'
         r'|terminate called\b|segmentation fault\b|bus error\b|aborted(?:\s|$)|killed(?:\s|$)'
-        r'|process didn.t exit successfully:.*\bSIG(?:SEGV|ABRT|BUS)\b'
+        r'|process didn.t exit successfully:.*(?:\bSIG[A-Z0-9]+\b|\(signal:\s*\d+)'
+        r'|thread\b.*\bhas overflowed its stack\b'
         r'|\[(?:ERROR|FATAL)(?:\s|\]))', re.I)
     for line in diagnostic_text(log).splitlines():
         if line.strip() in allowed or line.lstrip().lower().startswith('warning:'):
@@ -150,7 +151,8 @@ def require_no_fatal_diagnostics(log, allowed_errors):
                 continue
             if isinstance(message, dict) and message.get('reason') == 'compiler-message':
                 message = message.get('message')
-            require(not isinstance(message, dict) or message.get('level') not in ('error', 'fatal', 'ice'),
+            level = message.get('level') if isinstance(message, dict) else None
+            require(not isinstance(level, str) or not (level.startswith('error') or level in ('fatal', 'ice')),
                     'Fatal JSON compiler diagnostic')
 
 
