@@ -1,10 +1,14 @@
 #!/usr/bin/env python3
 """Fail-closed cross-verifier inputs, reviewed derive forms and contract leaves."""
 from pathlib import Path
+import json
+import sys
+import tempfile
 import unittest
 from unittest.mock import patch
 
 import equality_bridge as bridge
+from test_kani import report
 
 
 class EqualityBridgeTests(unittest.TestCase):
@@ -96,6 +100,64 @@ class EqualityBridgeTests(unittest.TestCase):
         for missing in ('count-ones', 'count-ones-negative', 'ceil32', 'ceil32-negative'):
             self.ticket['producers'] = {name: {} for name in bridge.BRIDGE_SUITES if name != missing}
             self.reject(self.ticket, 'missing actual equality producer')
+
+    def complete_fixture(self, temp):
+        ticket = {**self.ticket, 'producers': {}, 'compilers': {}}
+        for suite in bridge.BRIDGE_SUITES:
+            location = temp / 'runs' / suite
+            location.mkdir(parents=True)
+            result, log = location / 'result.json', location / 'run.log'
+            result.write_text(json.dumps(report(suite)))
+            log.write_text('warning: unused import: `Example`\n')
+            (location / 'page_pool.rs').write_bytes(bridge.PRODUCT.read_bytes())
+            (location / 'inputs.json').write_text(json.dumps({
+                'toolIdentity': ticket['toolIdentity'], 'sources': {}}))
+            ticket['producers'][suite] = {
+                'output': str(location), 'exit_code': int(suite in bridge.kani.NEGATIVE_CONTROLS),
+                'result_sha256': bridge.kani.sha(result), 'log_sha256': bridge.kani.sha(log)}
+        for label, version in bridge.VERSIONS.items():
+            ticket['compilers'][label] = {
+                'target': bridge.TARGET, 'version': version, 'path': sys.executable,
+                'rustc_sha256': bridge.kani.sha(Path(sys.executable))}
+        return ticket
+
+    def test_consumer_requires_producer_log_identity(self):
+        with tempfile.TemporaryDirectory() as directory, patch.object(bridge.kani, 'TEMP', Path(directory)):
+            ticket = self.complete_fixture(Path(directory))
+            bridge.verify(ticket, self.consumer, [])
+            del ticket['producers']['equality']['log_sha256']
+            self.reject(ticket, 'missing producer report/diagnostic identity')
+
+    def test_consumer_rechecks_missing_or_changed_producer_diagnostics(self):
+        for missing in (True, False):
+            with self.subTest(missing=missing), tempfile.TemporaryDirectory() as directory:
+                temp = Path(directory)
+                ticket = self.complete_fixture(temp)
+                log = Path(ticket['producers']['equality']['output']) / 'run.log'
+                if missing: log.unlink()
+                else: log.write_text('changed benign diagnostics\n')
+                with patch.object(bridge.kani, 'TEMP', temp):
+                    self.reject(ticket, 'diagnostic log')
+
+    def test_null_or_malformed_log_identity_cannot_disable_hash_recheck(self):
+        for invalid in (None, False, '', 'not-a-hash'):
+            with self.subTest(invalid=invalid), tempfile.TemporaryDirectory() as directory:
+                temp = Path(directory)
+                ticket = self.complete_fixture(temp)
+                ticket['producers']['equality']['log_sha256'] = invalid
+                with patch.object(bridge.kani, 'TEMP', temp):
+                    self.reject(ticket, 'invalid producer report/diagnostic identity')
+
+    def test_rehashing_an_unsupported_warning_still_does_not_admit_it(self):
+        with tempfile.TemporaryDirectory() as directory:
+            temp = Path(directory)
+            ticket = self.complete_fixture(temp)
+            record = ticket['producers']['equality']
+            log = Path(record['output']) / 'run.log'
+            log.write_text('warning: not enough arguments, inserting non-deterministic value\n')
+            record['log_sha256'] = bridge.kani.sha(log)
+            with patch.object(bridge.kani, 'TEMP', temp):
+                self.reject(ticket, 'backend argument warning')
 
     def test_counting_wrappers_are_audited(self):
         source = (bridge.PROOF_DIR / 'counting.rs').read_text()
