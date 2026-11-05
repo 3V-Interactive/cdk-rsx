@@ -166,3 +166,13 @@ python3 -m unittest discover -s verification/tools -p 'test_*.py'
 
 All output, translations and receipts stay in ignored `verification/tmp/` and
 are removed once the final maintained summary records the qualified results.
+
+The integration checkout at factory `3afeb128` and unchanged SDK `409a7176`
+freshly passed the positive pipeline: fourteen complete reports, seventy-three
+independently enumerated goals and 187 discharged leaves. It refreshed all eleven
+positive native harnesses and four designated native counterexamples before the
+consumer proof, with the original budgets and all source/tool/staging checks.
+The five source/semantic/model controls retain their complete component
+qualification at `d1bfb56e`; this positive integration run does not relabel them
+as fresh controls in this checkout. The experiment worktree was audited and
+removed after merging its source and preserving its notes.
