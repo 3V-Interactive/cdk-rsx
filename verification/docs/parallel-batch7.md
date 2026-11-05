@@ -39,3 +39,15 @@ Workers commit authored proof/tool/test source and concise scope notes under
 are preserved. Review and merge each qualified contribution, then start its next
 consumer or another independent queued task. Review-time Claude calls use Opus
 5.5 at maximum effort. No push or external deployment is part of this batch.
+
+## Initial comparison baseline
+
+At clean factory `0152845bb96feba5b7acbfc639c950c51e87436f`, unchanged SDK
+`409a7176096c06c2dd9b7e491e8dc630951e83b4`, the integrating agent refreshed
+all seven native producer/control suites and strict core translation. All 32
+staged source hashes and all 200 complete printed Why3 theory hashes match the
+previous frozen core translation byte-for-byte, without normalization. The
+original 20 derived files/25 goals remain explicitly unproved. This baseline
+is translation and producer qualification only; no fresh core SMT pass is
+claimed, and the prior full proof retains its `f4c23a0a` identity. Later changes
+must qualify their actual new source/task populations separately.
