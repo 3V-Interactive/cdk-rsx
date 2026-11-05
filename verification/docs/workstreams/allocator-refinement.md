@@ -100,8 +100,11 @@ The checked coalescing wrapper retains the contiguous actual SDK `while`,
 Ward ownership, summary, geometry, envelope, frame and per-cell conservation
 invariants through that actual control flow. It excludes live-counter decrement,
 provider return, pointer recovery and global rebinning. Its arbitrary query-cell
-contract requires the caller's partition projection; it does not manufacture a
-global partition or physical resource. The owning clients include an empty-bitmap maximal-order case and a real merge
+contract requires the caller's partition projection and exports one ghost-chosen
+cell per call. A whole-partition consumer needs a universally quantified contract
+or a checked uniformity theorem about the same execution; supplying every input
+projection alone does not give every output instance from one call. This
+checkpoint does not manufacture a global partition or physical resource. The owning clients include an empty-bitmap maximal-order case and a real merge
 followed by a missing-buddy break. The latter starts with the free node at 768
 bytes and pending node at 512 bytes, checks result `(512, 1)`, exact resulting
 words/summaries and named frames, then consumes the owned header. A general
