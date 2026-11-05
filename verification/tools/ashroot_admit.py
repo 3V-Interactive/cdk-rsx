@@ -26,7 +26,7 @@ def stage(output):
     originals = '\n'.join('#[trusted]\n' + item(source, 'fn ' + name + '(' if name == 'charge'
         else 'fn admit<K: Copy + Ord>(') for name in ('charge', 'admit'))
     (output / 'src/lib.rs').write_text('#![allow(dead_code, unused_imports)]\n'
-        'use creusot_std::prelude::*;\nuse std::collections::BTreeSet;\n'
+        'use creusot_std::prelude::trusted;\nuse std::collections::BTreeSet;\n'
         + context + originals + '\nmod proof;\n')
     checked = []
     for name in ('charge', 'admit'):
@@ -35,7 +35,7 @@ def stage(output):
         if name == 'admit':
             body = body.replace('charge(', 'charge_checked(')
         checked.append((PROOFS / (name + '.attrs')).read_text() + body)
-    (output / 'src/proof.rs').write_text('use super::*;\n#[path="stdlib.rs"] mod stdlib;\n'
+    (output / 'src/proof.rs').write_text('use super::*;\nuse creusot_std::prelude::*;\n#[path="stdlib.rs"] mod stdlib;\n'
         + '\n'.join(checked) + '\n')
     (output / 'src/stdlib.rs').write_bytes((PROOFS / 'stdlib.rs').read_bytes())
     for name in ('Cargo.toml', 'Cargo.lock', 'why3find.json'):
@@ -61,7 +61,7 @@ def run():
         'scope': 'actual complete admit/charge bodies; strict erasure; conditional std BTreeSet and Vec leaves; '
                  'lawful deterministic Ord and logical storage purity premises; no engine ownership theorem'})
     env = creusot.environment(output)
-    env['CARGO_TARGET_DIR'] = str(output / 'target')
+    env['CARGO_TARGET_DIR'] = str(creusot.INSTALL / 'targets/ashroot-admit')
     env['XDG_CACHE_HOME'] = str(output / 'cache')
     print('Ashroot admit translation: ' + str(output), flush=True)
     with (output / 'run.log').open('w') as log:
