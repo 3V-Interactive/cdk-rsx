@@ -1,0 +1,40 @@
+# Component-local reviewed source obligations; never inferred from successful output.
+[files]
+"provider/kani/native_callbacks_support.rs" = "3ed0add228f294d212eee100f91232763338ea7c34fffc0726ff86d44948ee01"
+"provider/kani/native_callbacks.rs" = "0a6f7ab9638c8467b20a8316b2c616de1676dbd6373958b48eeb77fb5122efad"
+"provider/kani/native_callbacks_negative.rs" = "ded7decab189082a2305d1a5b2d87ddc066662bcc7dc784bf1a0402c55dc3637"
+"provider/kani/native_callbacks_feasibility.rs" = "f4e6c542999b2841e9fd0872c93a360326a47fd839d44285d8c1bdc15ac596d5"
+"provider/kani/native_callbacks_dense.rs" = "a9b6294b4364d5706675518606b4818bc39ad3dcadda8135f35f74262ec25b3b"
+
+[suites.native-callbacks-initialization-research]
+"memory::proofs::actual_native_initialization_frontend" = ["provider/kani/native_callbacks_feasibility.rs::actual_native_initialization_frontend", "provider/kani/native_callbacks_support.rs::actual_fixture"]
+
+[suites.native-callbacks-bounds-research]
+"memory::proofs::actual_native_bounds_frontend" = ["provider/kani/native_callbacks_feasibility.rs::actual_native_bounds_frontend"]
+
+[suites.native-callbacks-dense-positive]
+"memory::proofs::actual_dense_callback_frames_loans_rejoins_owner_and_returns_error" = ["provider/kani/native_callbacks_dense.rs::actual_dense_callback_frames_loans_rejoins_owner_and_returns_error"]
+"memory::proofs::actual_dense_callback_reads_owned_windows_and_returns_result" = ["provider/kani/native_callbacks_dense.rs::actual_dense_callback_reads_owned_windows_and_returns_result"]
+
+[suites.native-callbacks-dense-frame-negative]
+"memory::proofs::negative_actual_dense_callback_changes_neighbor" = ["provider/kani/native_callbacks_dense.rs::negative_actual_dense_callback_changes_neighbor"]
+
+[suites.native-callbacks-rejection-positive]
+"memory::proofs::wrong_sized_retained_image_rejects_without_changing_owner" = ["provider/kani/native_callbacks.rs::wrong_sized_retained_image_rejects_without_changing_owner"]
+
+[suites.native-callbacks-sparse-research]
+"memory::proofs::actual_callback_root_store_windows_and_rejections" = ["provider/kani/native_callbacks.rs::actual_callback_root_store_windows_and_rejections"]
+"memory::proofs::actual_mutable_callback_frames_live_loans_and_rejoins_owner" = ["provider/kani/native_callbacks.rs::actual_mutable_callback_frames_live_loans_and_rejoins_owner"]
+"memory::proofs::actual_mutable_callback_root_store_windows" = ["provider/kani/native_callbacks.rs::actual_mutable_callback_root_store_windows"]
+
+[suites.native-callbacks-runtime-negative-research]
+"memory::proofs::negative_actual_callback_admits_runtime" = ["provider/kani/native_callbacks_negative.rs::negative_actual_callback_admits_runtime"]
+
+[suites.native-callbacks-control-negative-research]
+"memory::proofs::negative_actual_callback_admits_control" = ["provider/kani/native_callbacks_negative.rs::negative_actual_callback_admits_control"]
+
+[suites.native-callbacks-hole-negative-research]
+"memory::proofs::negative_actual_callback_admits_free_hole" = ["provider/kani/native_callbacks_negative.rs::negative_actual_callback_admits_free_hole"]
+
+[suites.native-callbacks-frame-negative-research]
+"memory::proofs::negative_actual_callback_changes_neighbor" = ["provider/kani/native_callbacks_negative.rs::negative_actual_callback_changes_neighbor"]
