@@ -534,3 +534,14 @@ seven malformed-config controls reject. Actual native64 and isolated PocketIC
 wasm32 executions reproduce the documented header difference. All 210 merged
 runner tests pass. This checkpoint precedes the larger resource/initialization
 merge and is not a fresh full Pool proof or final independent review.
+
+Two further read-only diagnostic worktrees at `a82aa209` investigated the large
+initialization/claim clients without edits, solver launches or new assumptions.
+They found that the required header/reference facts were present but buried in
+expanded byte views; checked sequence staging simplified that composition.
+The native client needed explicit installer-success facts and a checked
+relative-payload/absolute-image reindexing lemma. Claim needed min/prefix-window
+normalization and conservative cleanliness weakening. The proof owners added
+and independently checked those small producers before refreshing the large
+consumers. These diagnostic reviews are separate from the requested final
+maximum-effort Astra and Claude reviews.
