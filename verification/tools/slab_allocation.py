@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Qualify the exact partial-slab allocation fragment on real native objects."""
+"""Qualify partial allocation and matched local-unlink correspondence controls."""
 from pathlib import Path
 import argparse
 import datetime
@@ -14,6 +14,10 @@ import slab_allocation_fragment
 
 ROOT = kani.ROOT
 PROOFS = ROOT / 'verification/proofs/allocator/kani'
+UNLINK_PROOF = 'slab_unlink_correspondence.rs'
+UNLINK_CASES = ('unlink_heap_class0', 'unlink_hinted_class0', 'unlink_heap_class15', 'unlink_hinted_class15',
+                'partial_heap_class0', 'partial_hinted_class0', 'partial_heap_class15', 'partial_hinted_class15',
+                'complete_heap_span256')
 SUITES = {
     'slab-allocation': ('slab_allocation.rs', {
         'transient::proofs::' + name for name in (
@@ -25,6 +29,10 @@ SUITES = {
     'slab-allocation-negative': ('slab_allocation_negative.rs', {
         'transient::proofs::negative_reuse_drops_chain_tail'}),
 }
+SUITES['slab-unlink-correspondence'] = (UNLINK_PROOF, {'transient::proofs::' + name for name in UNLINK_CASES})
+for name in UNLINK_CASES:
+    SUITES['slab-unlink-' + name.replace('_', '-') + '-negative'] = (
+        UNLINK_PROOF, {'transient::proofs::negative_' + name})
 
 
 def stage(output, proof):
@@ -65,7 +73,7 @@ def run(suite, timeout):
     kani.require(not kani.git(ROOT / 'cdk-rsx', 'status', '--porcelain'), 'Slab proof requires clean SDK')
     tool = kani.kani_install.capture(kani.TEMP)
     paths = [kani.PLATFORM / 'transient.rs', kani.PLATFORM / 'allocation.rs',
-             PROOFS / proof, PROOFS / 'slab_allocation_support.rs', Path(__file__),
+             PROOFS / proof, PROOFS / 'slab_allocation_support.rs', PROOFS / UNLINK_PROOF, Path(__file__),
              Path(slab_allocation_fragment.__file__), Path(kani.__file__),
              Path(kani.__file__).with_suffix('.toml'),
              *kani.kani_obligations.INPUTS, *kani.kani_install.INPUTS]
@@ -80,7 +88,9 @@ def run(suite, timeout):
                   'sdk': kani.git(ROOT / 'cdk-rsx', 'rev-parse', 'HEAD'),
                   'sources': before, 'toolIdentity': tool, 'staged': staged,
                   'exactProductionPrefixBytes': len(original), 'sourceFragment': fragment,
-                  'scope': 'native64 partial-slab fragment; classes 0 and 15; caller-supplied valid head and chain; no fresh-span/provider or full-allocate theorem'}
+                  'scope': ('native64 byte-owned Slab and typed heap; partial allocation classes 0/15; '
+                            'matched local unlink and ordinary class-zero Span256 existing-partial allocate; '
+                            'caller-supplied valid local head/chain; no fresh-span/provider or whole-history theorem')}
     (output / 'inputs.json').write_text(json.dumps(identities, indent=2) + '\n')
     metadata_sha = kani.sha(output / 'inputs.json')
     env = kani.environment()
@@ -89,6 +99,10 @@ def run(suite, timeout):
     argv = [kani.LAUNCHER / 'kani', output / 'main.rs', '--target-dir', output / 'target',
             '-Z', 'unstable-options', '--harness-timeout', str(timeout) + 's',
             '--export-json', output / 'result.json', '--jobs', '1', '--output-format', 'terse']
+    if proof == UNLINK_PROOF:
+        argv.append('--exact')
+        for harness in sorted(expected):
+            argv += ['--harness', harness]
     print('Running ' + suite + ': ' + str(output), flush=True)
     with (output / 'run.log').open('w') as log:
         proc = subprocess.run([str(x) for x in argv], cwd=ROOT, env=env,
@@ -96,7 +110,8 @@ def run(suite, timeout):
     verify_inputs(output, before, identities, metadata_sha, original, tail, tool)
     kani.EXPECTED_HARNESSES[suite] = expected
     if suite.endswith('-negative'):
-        kani.NEGATIVE_CONTROLS[suite] = 'NEGATIVE_CONTROL_SLAB_CHAIN_TAIL_DROPPED'
+        kani.NEGATIVE_CONTROLS[suite] = ('NEGATIVE_CONTROL_SLAB_UNLINK_RETAINED_HEAD' if proof == UNLINK_PROOF
+                                         else 'NEGATIVE_CONTROL_SLAB_CHAIN_TAIL_DROPPED')
     summary = kani.validate_run(output, suite, proc.returncode)
     print(json.dumps({'suite': suite, 'status': kani.result_status(suite),
                       'summary': summary, 'output': str(output)}, indent=2), flush=True)
