@@ -209,3 +209,28 @@ files/twenty-five goals separately **unproved**. The older 179-file counts above
 refer to their historical source populations. Full core/control replay remains
 pending at this checkpoint. All 312 integrated verification-tool unit tests pass;
 source/body/import and complete tool/configuration validation also pass.
+
+## Open-only model-control reports
+
+At factory `29d92b044390500f385f6a8516052210d1f7217e`, with unchanged SDK
+`409a7176096c06c2dd9b7e491e8dc630951e83b4`, the count-model and Run equality-model
+controls each emitted exactly their intended null main goal and no closed
+leaves. The existing negative validator correctly refused both. The ceiling
+and Option-model controls passed their original single-file gates.
+
+Only those two observed open-only controls now select the unchanged existing
+`counting/ceil32_model_checked` producer in the same prove invocation as their
+false anchor. Consumption uses the existing negative-directory validator:
+exactly those two reports must exist, every support/imported goal must close,
+precisely the designated main leaf remains open, and total closed leaves must
+be positive. Paired controls additionally require exit code 1, exactly one
+designated `Goal Coma` diagnostic, the single-unproved-file error and its known
+Why3find launcher-failure trailer, with no unrelated compiler/tool errors.
+
+No proof source, false mutation, trusted leaf, verifier budget, global report
+validator or main positive branch changes. The existing ceiling producer is an
+independent arithmetic check, not an added tautology. Other model controls keep
+their existing single-file selection and admission. Forty-eight source-only
+unit tests cover selection in both stages, exact report/import populations,
+process/root diagnostics and unchanged rejection rules. Fresh translation and
+actual paired-control qualification are still required for this runner repair.

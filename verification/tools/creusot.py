@@ -77,6 +77,13 @@ MODEL_CONTROLS = {
     'option-equality-model': ('option_equality.rs', '(None, None) => true',
                               '(None, None) => false', 'option_equality/option_model_matches_oracle'),
 }
+# These confirmed false anchors can have one open leaf and no closed leaves.
+# Prove this existing independent producer in the same invocation; keep both
+# complete report inventories and the shared nonzero-closed-leaf requirement.
+MODEL_CONTROL_SUPPORT = {
+    'count-model': ('counting/ceil32_model_checked',),
+    'equality-model': ('counting/ceil32_model_checked',),
+}
 
 
 ERASURE_CONTROLS = {
@@ -343,6 +350,40 @@ def scope_reports(scope):
             if name.startswith(PROOF_SCOPES[scope])}
 
 
+def model_control_paths(control):
+    names = (MODEL_CONTROLS[control][3], *MODEL_CONTROL_SUPPORT.get(control, ()))
+    return tuple('page_pool/proof/' + name for name in names)
+
+
+def validate_model_control(output, control, inventory, exit_code):
+    name = MODEL_CONTROLS[control][3]
+    relative = name + '/proof.json'
+    goal = creusot_report.EXPECTED[relative]
+    proof_root = output / 'verif/page_pool_creusot_rlib/page_pool/proof'
+    report_path = proof_root / relative
+    require(exit_code != 0 and report_path.is_file(),
+            'False equality-model mapping did not produce a failed proof')
+    if control in MODEL_CONTROL_SUPPORT:
+        require(type(exit_code) is int and exit_code == 1,
+                'Paired model control did not fail with exit code 1')
+        expected = {path + '/proof.json': creusot_report.EXPECTED[path + '/proof.json']
+                    for path in (name, *MODEL_CONTROL_SUPPORT[control])}
+        result = creusot_report.validate_negative_directory(proof_root, inventory, expected, relative)
+    else:
+        report = creusot_report.parse_report(report_path.read_text())
+        result = creusot_report.validate_expected_rejection(report, goal, inventory.goals[relative])
+    log = (output / 'run.log').read_text()
+    if control in MODEL_CONTROL_SUPPORT:
+        errors = re.findall(r'^(?:Error:|error:|error\[[^]]+\]:).*$', log, re.M)
+        require(re.findall(r'^Goal Coma\.([^:\s]+):', log, re.M) == [goal]
+                and errors == ['Error: 1 unproved file', "Error: 'why3find prove' failed"],
+                'Unexpected paired-model control diagnostics')
+    else:
+        require('Goal Coma.' + goal + ':' in log and 'Error: 1 unproved file' in log,
+                'Unexpected equality-model control failure')
+    return result
+
+
 def run(translate_only, control=None, *, extra_inputs=(), scope='all'):
     require(scope in PROOF_SCOPES and (control is None or scope == 'all'),
             'Invalid proof scope/control combination')
@@ -390,7 +431,7 @@ def run(translate_only, control=None, *, extra_inputs=(), scope='all'):
     }, indent=2) + '\n')
     print('Creusot output: ' + str(output), flush=True)
     selected = (('page_pool/proof/owner_chunk',) if control == 'semantic' else
-                ('page_pool/proof/' + MODEL_CONTROLS[control][3],) if control in MODEL_CONTROLS else
+                model_control_paths(control) if control in MODEL_CONTROLS else
                 scope_paths(scope))
     # Leave room for other isolated worktrees on the shared 64-core host.
     args = [TOOL / 'bin/cargo-creusot', 'creusot', '--erasure-check=error', '-j', '8', *selected,
@@ -461,16 +502,7 @@ def run(translate_only, control=None, *, extra_inputs=(), scope='all'):
         print('EXPECTED_SEMANTIC_REJECTION: ' + str(output))
         return
     if control in MODEL_CONTROLS:
-        name = MODEL_CONTROLS[control][3]
-        goal = creusot_report.EXPECTED[name + '/proof.json']
-        report_path = output / 'verif/page_pool_creusot_rlib/page_pool/proof' / name / 'proof.json'
-        require(result.returncode != 0 and report_path.is_file(),
-                'False equality-model mapping did not produce a failed proof')
-        report = creusot_report.parse_report(report_path.read_text())
-        creusot_report.validate_expected_rejection(report, goal, inventory.goals[name + '/proof.json'])
-        log = (output / 'run.log').read_text()
-        require('Goal Coma.' + goal + ':' in log and 'Error: 1 unproved file' in log,
-                'Unexpected equality-model control failure')
+        validate_model_control(output, control, inventory, result.returncode)
         print('EXPECTED_' + control.upper().replace('-', '_') + '_REJECTION: ' + str(output))
         return
     require(result.returncode == 0, 'Creusot failed; see ' + str(output / 'run.log'))
