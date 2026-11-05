@@ -373,7 +373,8 @@ def audit_proof():
     require(calls <= names, 'Call to an unchecked original Pool method: ' + str(calls - names))
     static_calls = set(re.findall(r'\b(?:Pool(?:::[^\n]*?)?|Self)::(\w+)\s*\(', source))
     require(static_calls <= names, 'Unchecked static Pool call: ' + str(static_calls - names))
-    require(source.count('.backing.') == 2 and source.count('ptr::') == 7,
+    # Two additional standard slice constructors belong to the owned committed-fit seed.
+    require(source.count('.backing.') == 2 and source.count('ptr::') == 9,
             'Raw backing access outside the declared bridge')
     require(re.sub(r'\s+', '', function_body(source, 'observed_pages')) == '{backing.pages()}',
             'Page observer differs from the Backing primitive')
