@@ -29,11 +29,12 @@ unsafe impl Memory for Image {
         output.copy_from_slice(input); Ok(())
     }
 }
-fn working(retain_clean: bool) -> WorkingSet<Image> {
+fn working_config(retain_clean: bool, max_segments: usize) -> WorkingSet<Image> {
     WorkingSet::new(Image { bytes:[0;1536], reads:Cell::new(0), writes:0,
         events:Rc::new(RefCell::new(Vec::new())), fail:false },
-        WorkingSetConfig { segment_bytes:512, max_segments:1, retain_clean }).unwrap()
+        WorkingSetConfig { segment_bytes:512, max_segments, retain_clean }).unwrap()
 }
+fn working(retain_clean: bool) -> WorkingSet<Image> { working_config(retain_clean, 1) }
 struct Frame { working: WorkingSet<Image> }
 impl Frame {
     fn fresh() -> Self { Self { working:working(true) } }
@@ -106,6 +107,22 @@ fn crossing_and_pinned_reads() {
     empty.edit(1536,0,|bytes|{called=true;assert!(bytes.is_empty());Ok(())}).unwrap();
     empty.finish().unwrap(); assert!(called); assert_eq!(empty.memory.borrow().writes,0);
 }
+fn pinned_dirty_identity_moves_without_invalidating_its_view() {
+    let mut ws=working_config(true,2);
+    ws.begin(true).unwrap();ws.write(8,&[0x31]).unwrap();ws.write(520,&[0x47]).unwrap();
+    ws.visit(512,16,|pinned|{
+        assert_eq!(pinned[8],0x47);
+        let mut third=[0];ws.read(1024,&mut third)?;
+        assert_eq!(pinned[8],0x47); // dirty-position Cell moved; byte loan stayed pinned
+        Ok(())
+    }).unwrap();
+    assert_eq!(ws.memory.borrow().writes,1);
+    assert_eq!(ws.state.borrow().dirty.as_slice(),&[512]);
+    assert_eq!(ws.state.borrow().segments.get(&512).unwrap().dirty_position.get(),0);
+    ws.finish().unwrap();
+    assert_eq!(ws.memory.borrow().writes,2);
+    assert_eq!(ws.memory.borrow().bytes[8],0x31);assert_eq!(ws.memory.borrow().bytes[520],0x47);
+}
 fn returned_errors_and_early_write_trace() {
     for fail in [false,true] {
         let mut frame=Frame::fresh();
@@ -173,6 +190,7 @@ fn native_failure_is_not_rollback_and_guard_quarantine() {
 pub fn run() {
     eviction_discard_query_and_clean_cache();
     crossing_and_pinned_reads();
+    pinned_dirty_identity_moves_without_invalidating_its_view();
     returned_errors_and_early_write_trace();
     native_failure_is_not_rollback_and_guard_quarantine();
     println!("hylix_actual_publication_context_ok");
