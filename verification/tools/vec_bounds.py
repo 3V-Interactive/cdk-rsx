@@ -107,7 +107,7 @@ def run(control=None, translate=False):
     creusot.validate_source()
     binaries = creusot.validate_binaries()
     inputs = tuple(dict.fromkeys([QUERY, WITNESS, MEMORY, REGION, Path(__file__),
-        Path(provider_resource.__file__), *creusot.proof_inputs(), *equality_bridge.INPUTS]))
+        Path(provider_resource.__file__), *creusot.proof_inputs(), *equality_bridge.input_paths()]))
     before = {str(p.relative_to(ROOT)): creusot.sha(p) for p in inputs}
     output = creusot.TEMP / ('vec-bounds-' + datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%SZ')
                             + '-' + (control or 'positive') + '-' + uuid.uuid4().hex[:8])
