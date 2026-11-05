@@ -276,7 +276,7 @@ impl DirectPath {
                     (old, new)
                 }.split();
                 copy_bytes(pointer, result, old.size().min(new.size()), ghost!(&**old_loan), new_loan);
-                drop(old_loan);
+                ghost! { drop(old_loan.into_inner()); };
                 self.release_proof(source, pointer, old, ghost!(&mut **caps));
             }
         }

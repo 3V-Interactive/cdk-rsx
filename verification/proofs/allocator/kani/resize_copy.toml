@@ -1,5 +1,5 @@
 [files]
-"allocator/kani/resize_copy.rs" = "a77909f2a9c6998362f0b7b2d652fe745e230da59c03d016e2b5100c380435a7"
+"allocator/kani/resize_copy.rs" = "c6eeab962e1c74688ba6881de4a45bc7bdb4e2313199a66f28b2874a00be9c11"
 
 [suites.resize-copy]
 "resize_copy::copy_window" = ["allocator/kani/resize_copy.rs::copy_window"]
