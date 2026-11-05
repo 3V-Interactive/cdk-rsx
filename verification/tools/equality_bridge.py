@@ -22,7 +22,7 @@ BRIDGE_SUITES = ('equality', 'equality-negative', 'option-equality', 'count-ones
 # A source change to a producer demands review of its oracle and assertions.
 PRODUCERS = {
     'option_equality.rs': 'dba4a768ca35f42c94dd28466680455fab947914a785f5d155cf4adcd36845fa',
-    'equality.rs': '313089b827776ae5648ee10a775e3e0a5b1fd0fb6358ee7d9c4025a45de8b35a',
+    'equality.rs': '8aea2d1505e3fc88382c13aa8357260e8c681a5a23996234496b3534830d4be0',
     'equality_negative.rs': 'c3b8624a33bf31e305712594f4fe0d0113436ad93f1aa13381789d3989d4e69f',
 }
 COUNT_PRODUCERS = {
@@ -158,6 +158,7 @@ def audit_count_wrapper(source):
 
 def input_paths(extra=()):
     return [PRODUCT, Path(__file__), Path(kani.__file__), Path(kani.__file__).with_suffix('.toml'),
+            *kani.kani_obligations.INPUTS,
             ROOT / 'cdk-rsx/ver1/rust-toolchain.toml', PROOF_DIR / 'equality.rs',
             PROOF_DIR / 'equality_targets.rs', PROOF_DIR / 'option_equality.rs',
             PROOF_DIR / 'option_equality_targets.rs',

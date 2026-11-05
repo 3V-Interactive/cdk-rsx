@@ -1,0 +1,179 @@
+# Reviewed source inventory. These are source pins, not successful-run receipts.
+# Each harness lists its body and every helper containing required semantic macros.
+# New/mutated proof clauses require source review and a new pin; no count is learned
+# from result.json. Function-contract instrumentation and unregistered research
+# macros remain unqualified and fail this gate.
+
+[files]
+"allocator/kani/buddy.rs" = "918620765008990b0d01d7d3d1d92ce665ec5ce2a15b1dfa0993bf3cae621f25"
+"allocator/kani/buddy_bins.rs" = "74153f0d1a4876f08ecfb483c8ad65444f47b5c7760017c984d7e7878924dffb"
+"allocator/kani/buddy_bins_negative.rs" = "24e133267b2a16b9596f3eaf31d444a0aa5b39d8f2c38e7499cafe9672d635ad"
+"allocator/kani/buddy_coalesce.rs" = "de100cd6d1a351f700b6955b1328d354c7f0d74eea80c52a05324e8abe1d5990"
+"allocator/kani/buddy_coalesce_negative.rs" = "4169365554746c1e848eb2f1c95c6d2818a2b2517f4537fd9f16582444479288"
+"allocator/kani/buddy_coalesce_witness.rs" = "bee1c58a7ced5324fb77105e1db7b0c44e13124190eefa253597673da767eb5c"
+"allocator/kani/buddy_negative.rs" = "da2c1f739e1f881c448eaa410f46869f66ef7f97514e989bc3db1138947b021b"
+"allocator/kani/buddy_split.rs" = "efc59ec788184ec950dfed3156f1e77c03d91effa59f42465304a3690f3cc3ed"
+"allocator/kani/buddy_split_negative.rs" = "11d45ffc9a09ee0bde364e99fe235c987ee435d7aa8a5ae76efaec5340c9f590"
+"allocator/kani/buddy_step.rs" = "517790ef051befc7ee2fb0cee1a45f7326e5db722cf2e8b3542ddb78f3c916e1"
+"allocator/kani/buddy_support.rs" = "2f9798f8c5030b490cd6dd2235101a051a46578aa110fcb0f36ed1c6f4f23579"
+"allocator/kani/geometry.rs" = "fa59ca694ed20885df1f814f55b14c587bc658f15c63b49be3430d96abca92d4"
+"allocator/kani/negative.rs" = "558290d804f693f7cf0de9f62bfe38b5e002e36189d094bad340b0055c77c9f4"
+"allocator/kani/pointer_fit.rs" = "56aa97aba3e68d4d4e5889a61fa2759db38bb3316307b4ae986a418312d6d29b"
+"allocator/kani/slab_hinted_slots_research.rs" = "6b68e888dc15cbb30d963484c283a8b1daaab8d68b2b8aef5052209f26bce995"
+"allocator/kani/slab_links.rs" = "10b2c0c71e52cc7aa4135b98eb5a04ae02744c3d17ec9acedfd0b07ce6d1edcf"
+"allocator/kani/slab_links_negative.rs" = "65e2c14b836a4b4762c7fb9374ffe024718a5272295cbdd2f0b160c5ea2609e2"
+"allocator/kani/slab_slot_support.rs" = "041d2909e1e60901cbfd18bbeaf170d58b51a0c8dd0824d116bc21ad16be9e33"
+"allocator/kani/slab_slots.rs" = "cc2a2556be8e4f406896ca2285333f9d8cd14b6fb344d390e638e64cd7b2b3e8"
+"allocator/kani/slab_slots_negative.rs" = "db5bda3f48f2ec793f1e2afc1845b749ac49890bb9b23af83d7660290cff3a22"
+"allocator/kani/slab_support.rs" = "bfbbcacc4729a84a497ac28a01023acf0b3563ba7cbce668c637e2fd3c967bae"
+"page-pool/kani/ceil32.rs" = "d762a54f86da56898c852d78cd2546dc490f4998cae2e07d8fc1b76a468da5e2"
+"page-pool/kani/ceil32_negative.rs" = "ddbc9d57172443567bbeba30e542764ca46162a1dbd7de4ddf5340c14f55ca1b"
+"page-pool/kani/count_ones.rs" = "93f10409c0b87924f8a9b421244084b0edf35038510be72361656ec14c420102"
+"page-pool/kani/count_ones_negative.rs" = "fc0247c7bed66635be69a5a19d5c4b38800f75b37c73bcd2a10e7e9da4473ad0"
+"page-pool/kani/equality.rs" = "8aea2d1505e3fc88382c13aa8357260e8c681a5a23996234496b3534830d4be0"
+"page-pool/kani/equality_negative.rs" = "c3b8624a33bf31e305712594f4fe0d0113436ad93f1aa13381789d3989d4e69f"
+"page-pool/kani/option_equality.rs" = "dba4a768ca35f42c94dd28466680455fab947914a785f5d155cf4adcd36845fa"
+"physical/kani/negative.rs" = "08e735bd8e716401632dc210c6a966824c2b948ea6efe468a9cea1dc31bc5ad7"
+"physical/kani/windows.rs" = "52c8ddb14d1fc7e00796c6a6bdcf04d74be1b81c3b2c2c40e9106370b9a35553"
+"platform/kani/negative.rs" = "c16a907996e38f2bda140d7d4c8fd67d58ad9601ebf453c83260cced83382aef"
+"platform/kani/positive.rs" = "9e18cf8a186dc82fc78d52605ef9b7072ac3309a3eba99d7f205fbe589caf550"
+"platform/kani/primitive.rs" = "118b2eadc2e0201904fee028b354bb6e3d31a38f9b380e007b11e2ec123b84fb"
+"stable/kani/adapter.rs" = "f77e34db30d202541d094d337fc051d68eb79c15faa9dc707d3d375b8aed08db"
+"stable/kani/adapter_negative.rs" = "2e4834598358b834283665b52f72f30102c56e107c2b7dd2861f80fbfc2c9c21"
+"stable/kani/adapter_support.rs" = "d5d3e02685d79d9e6bb74635ad772517c204355f9c9a1099d1d8c79dfd268959"
+"stable/kani/direct.rs" = "7b66d2fdd7ddf0ddc8acff0159f63d0c113d26ba9b7942927ded8fa6a6e4c4f0"
+"stable/kani/direct_negative.rs" = "9ba0bacf2d54928f51521990ddf6cb8b55a109ba71115bf4d3e5dc60a09517f7"
+
+[suites."geometry"]
+"transient::proofs::classifier_covers_valid_layouts" = ["allocator/kani/geometry.rs::classifier_covers_valid_layouts"]
+"transient::proofs::direct_run_geometry" = ["allocator/kani/geometry.rs::direct_run_geometry"]
+"transient::proofs::priority_band_roundtrip" = ["allocator/kani/geometry.rs::priority_band_roundtrip"]
+"transient::proofs::small_layout_geometry" = ["allocator/kani/geometry.rs::small_layout_geometry"]
+
+[suites."pointer-fit"]
+"transient::proofs::real_arena_header_recovery" = ["allocator/kani/pointer_fit.rs::real_arena_header_recovery"]
+
+[suites."negative"]
+"transient::proofs::negative_exact_size_class" = ["allocator/kani/negative.rs::negative_exact_size_class"]
+
+[suites."equality"]
+"page_pool::proofs::owner_eq_ne_contract" = ["page-pool/kani/equality.rs::owner_eq_ne_contract"]
+"page_pool::proofs::run_eq_ne_contract" = ["page-pool/kani/equality.rs::run_eq_ne_contract"]
+
+[suites."equality-negative"]
+"page_pool::proofs::negative_run_identity_drops_count" = ["page-pool/kani/equality_negative.rs::negative_run_identity_drops_count"]
+
+[suites."option-equality"]
+"page_pool::proofs::option_run_eq_ne_contract" = ["page-pool/kani/option_equality.rs::option_run_eq_ne_contract"]
+
+[suites."buddy"]
+"transient::proofs::buddy_clear_exact" = ["allocator/kani/buddy.rs::buddy_clear_exact", "allocator/kani/buddy_support.rs::effects"]
+"transient::proofs::buddy_geometry" = ["allocator/kani/buddy.rs::buddy_geometry"]
+"transient::proofs::buddy_roundtrip" = ["allocator/kani/buddy.rs::buddy_roundtrip", "allocator/kani/buddy_support.rs::effects"]
+"transient::proofs::buddy_set_exact" = ["allocator/kani/buddy.rs::buddy_set_exact", "allocator/kani/buddy_support.rs::effects"]
+
+[suites."buddy-step"]
+"transient::proofs::exhausted_source_keeps_empty_heap" = ["allocator/kani/buddy_step.rs::exhausted_source_keeps_empty_heap", "allocator/kani/buddy_step.rs::allocate_pages"]
+
+[suites."buddy-split"]
+"transient::proofs::acquire_metadata_exact" = ["allocator/kani/buddy_split.rs::acquire_metadata_exact", "allocator/kani/buddy_support.rs::effects"]
+"transient::proofs::acquire_pointwise_free_conservation" = ["allocator/kani/buddy_split.rs::acquire_pointwise_free_conservation"]
+
+[suites."buddy-split-negative"]
+"transient::proofs::negative_acquired_cell_stays_free" = ["allocator/kani/buddy_split_negative.rs::negative_acquired_cell_stays_free"]
+
+[suites."buddy-coalesce-research"]
+"transient::proofs::release_metadata_exact" = ["allocator/kani/buddy_coalesce.rs::release_metadata_exact", "allocator/kani/buddy_support.rs::effects"]
+"transient::proofs::release_pointwise_free_conservation" = ["allocator/kani/buddy_coalesce.rs::release_pointwise_free_conservation"]
+
+[suites."buddy-coalesce-witness"]
+"transient::proofs::upper_half_seven_level_coalesce_witness" = ["allocator/kani/buddy_coalesce_witness.rs::upper_half_seven_level_coalesce_witness", "allocator/kani/buddy_support.rs::effects"]
+
+[suites."buddy-coalesce-negative"]
+"transient::proofs::negative_coalesced_leaf_stays_free" = ["allocator/kani/buddy_coalesce_negative.rs::negative_coalesced_leaf_stays_free"]
+
+[suites."buddy-negative"]
+"transient::proofs::negative_clearing_one_order_empties_shared_word" = ["allocator/kani/buddy_negative.rs::negative_clearing_one_order_empties_shared_word"]
+
+[suites."buddy-bins"]
+"transient::proofs::page_link_exact_local_contract" = ["allocator/kani/buddy_bins.rs::page_link_exact_local_contract", "allocator/kani/buddy_bins.rs::payload", "allocator/kani/buddy_bins.rs::bin_frame"]
+"transient::proofs::page_rebin_exact_local_contract" = ["allocator/kani/buddy_bins.rs::page_rebin_exact_local_contract", "allocator/kani/buddy_bins.rs::payload"]
+"transient::proofs::page_unlink_exact_local_contract" = ["allocator/kani/buddy_bins.rs::page_unlink_exact_local_contract", "allocator/kani/buddy_bins.rs::payload", "allocator/kani/buddy_bins.rs::bin_frame"]
+
+[suites."buddy-bins-negative"]
+"transient::proofs::negative_link_preserves_old_head_predecessor" = ["allocator/kani/buddy_bins_negative.rs::negative_link_preserves_old_head_predecessor"]
+
+[suites."slab-links"]
+"transient::proofs::slab_link_heap" = ["allocator/kani/slab_links.rs::slab_link_heap", "allocator/kani/slab_links.rs::link", "allocator/kani/slab_support.rs::payload"]
+"transient::proofs::slab_link_hinted" = ["allocator/kani/slab_links.rs::slab_link_hinted", "allocator/kani/slab_links.rs::link", "allocator/kani/slab_support.rs::payload"]
+"transient::proofs::slab_roundtrip_heap" = ["allocator/kani/slab_links.rs::slab_roundtrip_heap", "allocator/kani/slab_links.rs::roundtrip", "allocator/kani/slab_support.rs::payload"]
+"transient::proofs::slab_roundtrip_hinted" = ["allocator/kani/slab_links.rs::slab_roundtrip_hinted", "allocator/kani/slab_links.rs::roundtrip", "allocator/kani/slab_support.rs::payload"]
+"transient::proofs::slab_unlink_heap" = ["allocator/kani/slab_links.rs::slab_unlink_heap", "allocator/kani/slab_links.rs::unlink", "allocator/kani/slab_support.rs::payload"]
+"transient::proofs::slab_unlink_hinted" = ["allocator/kani/slab_links.rs::slab_unlink_hinted", "allocator/kani/slab_links.rs::unlink", "allocator/kani/slab_support.rs::payload"]
+
+[suites."slab-links-negative"]
+"transient::proofs::negative_link_preserves_old_slab_predecessor" = ["allocator/kani/slab_links_negative.rs::negative_link_preserves_old_slab_predecessor"]
+
+[suites."slab-slots"]
+"transient::proofs::slab_bump_heap" = ["allocator/kani/slab_slots.rs::slab_bump_heap", "allocator/kani/slab_slot_support.rs::transition"]
+"transient::proofs::slab_reuse_heap" = ["allocator/kani/slab_slots.rs::slab_reuse_heap", "allocator/kani/slab_slot_support.rs::transition"]
+
+[suites."slab-slots-negative"]
+"transient::proofs::negative_bump_returns_following_slot" = ["allocator/kani/slab_slots_negative.rs::negative_bump_returns_following_slot"]
+
+[suites."slab-hinted-slots-research"]
+"transient::proofs::slab_bump_hinted" = ["allocator/kani/slab_hinted_slots_research.rs::slab_bump_hinted", "allocator/kani/slab_slot_support.rs::transition"]
+"transient::proofs::slab_reuse_hinted" = ["allocator/kani/slab_hinted_slots_research.rs::slab_reuse_hinted", "allocator/kani/slab_slot_support.rs::transition"]
+
+[suites."count-ones"]
+"page_pool::proofs::count_ones_matches_bit_count" = ["page-pool/kani/count_ones.rs::count_ones_matches_bit_count"]
+
+[suites."count-ones-negative"]
+"page_pool::proofs::negative_count_ones_drops_low_bit" = ["page-pool/kani/count_ones_negative.rs::negative_count_ones_drops_low_bit"]
+
+[suites."ceil32"]
+"page_pool::proofs::ceil32_matches_wide_arithmetic" = ["page-pool/kani/ceil32.rs::ceil32_matches_wide_arithmetic"]
+
+[suites."ceil32-negative"]
+"page_pool::proofs::negative_ceil32_rounds_down" = ["page-pool/kani/ceil32_negative.rs::negative_ceil32_rounds_down"]
+
+[suites."physical"]
+"proofs::aligned_write_refines_three_word_image" = ["physical/kani/windows.rs::aligned_write_refines_three_word_image"]
+"proofs::oracle_byte_word_bijection" = ["physical/kani/windows.rs::oracle_byte_word_bijection"]
+"proofs::window_read_is_exact_and_preserves_bytes" = ["physical/kani/windows.rs::window_read_is_exact_and_preserves_bytes"]
+"proofs::window_write_has_exact_value_and_frame" = ["physical/kani/windows.rs::window_write_has_exact_value_and_frame"]
+
+[suites."physical-negative"]
+"proofs::negative_big_endian_word" = ["physical/kani/negative.rs::negative_big_endian_word"]
+
+[suites."stable-direct"]
+"stable_capacity::proofs::actual_constructor_full_domain" = ["stable/kani/direct.rs::actual_constructor_full_domain"]
+"stable_capacity::proofs::actual_growth_full_domain" = ["stable/kani/direct.rs::actual_growth_full_domain"]
+
+[suites."stable-direct-negative"]
+"stable_capacity::proofs::negative_failed_growth_has_requested_capacity" = ["stable/kani/direct_negative.rs::negative_failed_growth_has_requested_capacity"]
+
+[suites."stable-adapter"]
+"adapter::proofs::actual_adapter_exclusive_growth" = ["stable/kani/adapter.rs::actual_adapter_exclusive_growth", "stable/kani/adapter_support.rs::stable64_size", "stable/kani/adapter_support.rs::stable64_grow"]
+"adapter::proofs::actual_adapter_stale_lease_physical_growth_witness" = ["stable/kani/adapter.rs::actual_adapter_stale_lease_physical_growth_witness", "stable/kani/adapter_support.rs::stable64_size", "stable/kani/adapter_support.rs::stable64_grow"]
+
+[suites."stable-adapter-negative"]
+"adapter::proofs::negative_lease_failure_rolls_back_physical_growth" = ["stable/kani/adapter_negative.rs::negative_lease_failure_rolls_back_physical_growth", "stable/kani/adapter_support.rs::stable64_size", "stable/kani/adapter_support.rs::stable64_grow"]
+
+[suites."platform"]
+"proofs::actual_empty_vec_backing_nonallocating_paths" = ["platform/kani/positive.rs::actual_empty_vec_backing_nonallocating_paths"]
+"proofs::actual_profiles_and_saved_constants_agree" = ["platform/kani/positive.rs::actual_profiles_and_saved_constants_agree"]
+"proofs::actual_run_byte_geometry" = ["platform/kani/positive.rs::actual_run_byte_geometry"]
+"proofs::actual_vec_bounds_is_read_only" = ["platform/kani/positive.rs::actual_vec_bounds_is_read_only"]
+"proofs::wasm32_profile_backing" = ["platform/kani/positive.rs::wasm32_profile_backing", "platform/kani/positive.rs::backing_contract", "platform/kani/primitive.rs::memory_size", "platform/kani/primitive.rs::memory_grow"]
+"proofs::wasm32_profile_ensure" = ["platform/kani/positive.rs::wasm32_profile_ensure", "platform/kani/positive.rs::ensure_contract", "platform/kani/primitive.rs::memory_size", "platform/kani/primitive.rs::memory_grow"]
+"proofs::wasm64_profile_backing" = ["platform/kani/positive.rs::wasm64_profile_backing", "platform/kani/positive.rs::backing_contract", "platform/kani/primitive.rs::memory_size", "platform/kani/primitive.rs::memory_grow"]
+"proofs::wasm64_profile_ensure" = ["platform/kani/positive.rs::wasm64_profile_ensure", "platform/kani/positive.rs::ensure_contract", "platform/kani/primitive.rs::memory_size", "platform/kani/primitive.rs::memory_grow"]
+
+[suites."platform-negative"]
+"proofs::negative_success_need_not_grow" = ["platform/kani/negative.rs::negative_success_need_not_grow", "platform/kani/primitive.rs::memory_size"]
+
+# Explicit source-reviewed constant-false branches in the Wasm64 instantiations.
+[excluded]
+"proofs::wasm64_profile_ensure" = ["assertion failed: bytes <= u32::MAX as u64", "assertion failed: requested * 65_536 <= u32::MAX as u128"]
+"proofs::wasm64_profile_backing" = ["assertion failed: request as u128 * 65_536 + profile::CONTROL_BASE as u128 <= u32::MAX as u128"]
