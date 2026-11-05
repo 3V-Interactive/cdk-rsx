@@ -147,7 +147,7 @@ EXPECTED = {
     **{f'provider/resource_admission/impl_BorrowedBacking/{name}/proof.json': f'vc_{name}'
        for name in ('page_observation', 'base_observation', 'fixed_growth')},
     **{f'provider/resource_admission/{name}/proof.json': f'vc_{name}' for name in (
-        'receiver_count_is_required', 'initialize_and_install_borrowed_image',
+        'receiver_count_is_required', 'initialize_and_install_borrowed_image', 'installation_frame',
         'metadata_word', 'metadata_join', 'payload_join', 'decode_window', 'decoded_low_byte', 'complement_low_byte',
         'actual_owner_witness', 'actual_store_owner_witness',
     )},

@@ -46,6 +46,23 @@ fn image_admissible(image: Seq<u8>) -> bool {
     pearlite! { PAGE_BYTES@ <= image.len() && image.len() % PAGE_BYTES@ == 0 }
 }
 
+#[check(ghost)]
+#[requires(super::super::initialize::header_format(*before, config,
+    super::super::initialize::protected_run(config), pages))]
+#[requires(well_sized(*after))]
+#[requires(forall<i> 0 <= i && i < before.len()
+    && !(HEADER_OFFSET@ / 8 <= i && i < HEADER_OFFSET@ / 8 + 2)
+    && !(OWNER_OFFSET@ / 8 <= i && i < METADATA_END@ / 8) ==> after[i] == before[i])]
+#[ensures(word_at(*after, HEADER_OFFSET, 2usize) == 0u64)]
+#[ensures(word_at(*after, HEADER_OFFSET, 3usize) == !0u64)]
+fn installation_frame(before: Snapshot<Seq<u64>>, after: Snapshot<Seq<u64>>,
+    config: Config, pages: usize) {
+    proof_assert!(before[(HEADER_OFFSET + 16usize)@ / 8] == 0u64);
+    proof_assert!(before[(HEADER_OFFSET + 24usize)@ / 8] == !0u64);
+    proof_assert!(after[(HEADER_OFFSET + 16usize)@ / 8] == before[(HEADER_OFFSET + 16usize)@ / 8]);
+    proof_assert!(after[(HEADER_OFFSET + 24usize)@ / 8] == before[(HEADER_OFFSET + 24usize)@ / 8]);
+}
+
 #[requires(image_admissible(image@))]
 #[requires(image@.len() / PAGE_BYTES@ <= MAX_PAGES@)]
 #[requires(!clear_one || 2 * PAGE_BYTES@ <= image@.len())]
@@ -100,6 +117,8 @@ pub(super) fn initialize_and_install_borrowed_image(image: &mut [u8], clear_one:
         let root = unsafe { Perm::as_ref(root_pointer, ghost!(&*root_permission.inner)) };
         let root_before = snapshot!(root@);
         let mut pool = unsafe { Pool::initialize_proof(backing, config, state.borrow_mut())? };
+        let initialized_words = snapshot!(physical_words(*state));
+        let initial_pages = snapshot!(page_count(*state));
         if clear_one {
             ghost! { super::super::claim::fresh_store_admitted(
                 snapshot!(physical_words(*state)), config, pages); };
@@ -115,6 +134,8 @@ pub(super) fn initialize_and_install_borrowed_image(image: &mut [u8], clear_one:
             handoff_payload(state.borrow_mut(), run);
             ghost! { forget_bound(snapshot!(pool.backing), before_handoff, snapshot!(*state)); };
         }
+        ghost! { installation_frame(initialized_words, snapshot!(physical_words(*state)),
+            config, initial_pages.into_ghost().into_inner()); };
         proof_assert!(word_at(physical_words(*state), HEADER_OFFSET, 2usize) == 0u64);
         proof_assert!(word_at(physical_words(*state), HEADER_OFFSET, 3usize) == !0u64);
         let result = pool.install_store_proof(ghost! { state.control_mut() });
