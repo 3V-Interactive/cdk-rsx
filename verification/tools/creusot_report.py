@@ -331,7 +331,9 @@ def audit_checked_coma(source):
     The qualified owner_eq/run_eq/option_run_eq wrappers have distinct names.
     This gate follows the pinned frontend's monomorphized helper naming.
     """
-    helpers = re.findall(r"\b(?:eq|ne|clone|fmt|assert_fields_are_eq)_[A-Za-z0-9_']+", source)
+    helpers = re.findall(
+        r"\b(?:(?:eq|ne|clone|fmt|assert_fields_are_eq)_|dyn_(?:Debug|PartialEq|Eq|Clone)_)[A-Za-z0-9_']+",
+        source)
     leaked = sorted({name for name in helpers
                      if re.search(r"(?:^|_)(?:Config|Owner|PoolError|Run)(?:_|'|$)", name)})
     require(not leaked, 'Unchecked original-derived helper in checked Coma: ' + str(leaked))
