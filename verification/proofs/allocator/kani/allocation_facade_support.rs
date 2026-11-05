@@ -110,3 +110,43 @@ pub fn fast_pointer_control() {
     assert!(source.allocations == 0 && source.releases == 0 && source.live);
     assert!(result.is_null(), "NEGATIVE_CONTROL_FACADE_FAST_POINTER_LOST");
 }
+
+struct FailingSource {
+    base: NonNull<u8>, count: usize, live: bool,
+    allocations: usize, releases: usize, requested_count: usize, requested_alignment: usize,
+}
+unsafe impl PageSource for FailingSource {
+    unsafe fn allocate_pages(&mut self, count: usize, alignment: usize) -> Option<NonNull<u8>> {
+        self.allocations += 1;
+        self.requested_count = count;
+        self.requested_alignment = alignment;
+        None
+    }
+    unsafe fn release_pages(&mut self, _: NonNull<u8>, _: usize) {
+        self.releases += 1;
+        panic!("failed direct replacement must not release its live old run");
+    }
+}
+
+pub fn failed_growth<const B: usize, const P: usize>() -> bool {
+    let base = owned_page();
+    let pointer = base.as_ptr();
+    let old = Layout::from_size_align(37, PAGE).unwrap();
+    let new = Layout::from_size_align(PAGE + 1, PAGE).unwrap();
+    let query: u8 = kani::any();
+    kani::assume(query < 37);
+    let byte: u8 = kani::any();
+    unsafe { pointer.add(query as usize).write(byte); }
+    let mut source = FailingSource { base, count: 1, live: true, allocations: 0,
+        releases: 0, requested_count: 0, requested_alignment: 0 };
+    let mut heap = AllocatorHeap::<B, P>::empty();
+    let result = unsafe { heap.resize_layout(&mut source, pointer, old, new) };
+    assert!(result.is_null());
+    assert!(source.allocations == 1 && source.releases == 0);
+    assert!(source.requested_count == 2 && source.requested_alignment == 1);
+    assert!(source.base == base && source.count == 1 && source.live);
+    assert!(unsafe { pointer.add(query as usize).read() } == byte);
+    kani::cover!(source.allocations == 1 && source.live, "actual two-page replacement failure preserves the one-page owner");
+    unsafe { std::alloc::dealloc(pointer, Layout::from_size_align(PAGE, PAGE * 2).unwrap()); }
+    source.live
+}

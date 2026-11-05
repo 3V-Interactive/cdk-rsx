@@ -15,7 +15,7 @@ ROOT = kani.ROOT
 PROOFS = ROOT / 'verification/proofs/allocator/kani'
 EXPECTED = {
     'allocation-facade': {'transient::proofs::' + name for name in (
-        'invalid_resize_heap', 'invalid_resize_hinted')},
+        'failed_growth_heap')},
     'allocation-facade-failure-negative': {'transient::proofs::negative_failed_resize_releases_old'},
     'allocation-facade-fast-negative': {'transient::proofs::negative_fast_resize_loses_pointer'},
 }
@@ -79,8 +79,8 @@ def run(suite, timeout):
     staged = stage(output, suite)
     identities = {'factory': factory, 'sdk': sdk, 'sources': before, 'toolIdentity': tool_identity,
         'staged': staged, 'scope': 'native64 direct paths of complete actual heap bodies; both policies; '
-        'one native-owned aligned page; direct equal-geometry fast paths and invalid Layout rejection; '
-        'no initial allocation history, move/copy/release/provider or Wasm theorem'}
+        'one native-owned aligned page; actual one-to-two-page direct replacement failure; '
+        'no initial allocation history, successful move/copy/release/provider or Wasm theorem'}
     metadata = (json.dumps(identities, indent=2) + '\n').encode()
     (output / 'inputs.json').write_bytes(metadata)
     env = kani.environment()
