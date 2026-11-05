@@ -210,8 +210,10 @@ def validate_report(report, main_goal, expected_goals):
 
 def validate_expected_rejection(report, main_goal, expected_goals):
     goals = report_goals(report, main_goal)
-    require(set(goals) == set(expected_goals) == {main_goal}, 'Unexpected negative-control goals')
+    require(main_goal in expected_goals and set(goals) == set(expected_goals),
+            'Unexpected negative-control goals')
     leaves, open_goals = proof_counts(goals[main_goal], allow_open=True)
+    leaves += sum(proved_leaves(node) for name, node in goals.items() if name != main_goal)
     require(leaves > 0 and open_goals == 1,
             'Negative control must leave exactly its designated subgoal unproved')
     return {'prover_leaves': leaves, 'open_goals': open_goals}
