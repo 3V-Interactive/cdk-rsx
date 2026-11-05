@@ -29,3 +29,12 @@ builds a new immutable pinned frontend, and runs these controls plus the complet
 existing logical and closure fixtures. Existing pins and installed tools are
 unchanged. Further raw-permission/reborrow compatibility may remain a separate
 blocker even after builtin indexing is supported. No product code changes.
+
+The integration owner reproduced one related erasure-order defect with the
+pinned production compiler: primitive assignment and primitive compound
+assignment both execute an effectful RHS before the indexed destination (trace
+21), while the old ANF normalizer visited the LHS first. The candidate corrects
+that order for both primitive THIR nodes. Overloaded operators remain ordinary
+calls. Positive RHS-first spellings and exact index-first negative controls
+cover both forms. This is a verification-frontend defect; no SDK runtime code
+was changed. Acceptance still awaits the new immutable frontend qualification.
