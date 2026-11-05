@@ -313,6 +313,8 @@ class RunConsumptionTests(unittest.TestCase):
             '[ERROR backend] independent fatal failure\n',
             '\x1b[31merror[E999]: colored compiler error\x1b[0m\n',
             json.dumps({'$message_type': 'diagnostic', 'level': 'error', 'message': 'JSON compiler error'}) + '\n',
+            *[json.dumps({'reason': 'compiler-message', 'message': {'level': level,
+                         'message': 'Cargo compiler error'}}) + '\n' for level in ('error', 'fatal', 'ice')],
         )
         for suite in ('ceil32', 'ceil32-negative'):
             for message in fatal:
@@ -325,6 +327,9 @@ class RunConsumptionTests(unittest.TestCase):
         text = ('warning: unused import; error handling and panic text are ordinary here\n'
                 'Check 1: std::panicking::assert_failed.assertion.1\n'
                 ' - Description: "thread panicked at model.rs:1; error: modeled failure"\n')
+        text += json.dumps({'reason': 'compiler-message', 'message': {'level': 'warning',
+                   'message': 'panic/error words', 'children': [{'level': 'error'}]}}) + '\n'
+        text += json.dumps({'reason': 'symbolic-property', 'message': {'level': 'error'}}) + '\n'
         for suite in ('ceil32', 'ceil32-negative'):
             with self.subTest(suite=suite), tempfile.TemporaryDirectory() as directory:
                 presentation = 'VERIFICATION:- FAILED\nManual Harness Summary:\n' if suite.endswith('-negative') else 'VERIFICATION:- SUCCESSFUL\n'

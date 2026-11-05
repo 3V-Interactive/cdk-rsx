@@ -45,7 +45,9 @@ class NativeDiagnosticGates(unittest.TestCase):
                "thread 'rustc' panicked at backend.rs:1\n", 'thread panicked at backend.rs:1\n',
                'LLVM ERROR: unrelated crash\n', 'FATAL: backend failure\n',
                'Segmentation fault (core dumped)\n',
-               json.dumps({'level': 'error', 'message': 'JSON compiler error'}) + '\n')
+               json.dumps({'level': 'error', 'message': 'JSON compiler error'}) + '\n',
+               *[json.dumps({'reason': 'compiler-message', 'message': {'level': level,
+                             'message': 'Cargo compiler error'}}) + '\n' for level in ('error', 'fatal', 'ice')])
         for module, goal in CASES:
             for control in (None, 'semantic'):
                 with self.subTest(module=module.__name__, control=control), tempfile.TemporaryDirectory() as temporary:
@@ -81,18 +83,22 @@ class NativeDiagnosticGates(unittest.TestCase):
                 root = Path(temporary)
                 inventory = fixture(module, root, True)
                 log = 'Warning: panic/error words in ordinary diagnostics are permitted\n' + negative_log(goal)
+                log += json.dumps({'reason': 'compiler-message', 'message': {'level': 'warning',
+                    'message': 'panic/error words', 'children': [{'level': 'error'}]}}) + '\n'
+                log += json.dumps({'reason': 'symbolic-property', 'message': {'level': 'error'}}) + '\n'
                 module.validate_reports(root, inventory, 'semantic', 1, log)
 
     def test_default_dispatch_keeps_every_required_control(self):
         for module, expected in ((growth, [None, 'semantic', 'erasure']),
                                  (provider_zero, [None, 'semantic', 'erasure']),
                                  (provider_resource, [None, 'semantic', 'erasure', 'alias'])):
-            with self.subTest(module=module.__name__), tempfile.TemporaryDirectory() as temporary:
-                with patch.object(module.creusot, 'TEMP', Path(temporary)), \
-                     patch.object(module, 'run') as run, \
-                     patch.object(sys, 'argv', [module.__file__, 'all']):
-                    module.main()
-                self.assertEqual([call.args[0] for call in run.call_args_list], expected)
+            for arguments in ([], ['all']):
+                with self.subTest(module=module.__name__, arguments=arguments), tempfile.TemporaryDirectory() as temporary:
+                    with patch.object(module.creusot, 'TEMP', Path(temporary)), \
+                         patch.object(module, 'run') as run, \
+                         patch.object(sys, 'argv', [module.__file__, *arguments]):
+                        module.main()
+                    self.assertEqual([call.args[0] for call in run.call_args_list], expected)
 
 
 if __name__ == '__main__':
