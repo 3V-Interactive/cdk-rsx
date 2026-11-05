@@ -3,74 +3,65 @@
 Factory starting point `430ec47887efde032f48b5e6735d3697017f0758`; SDK
 `409a7176096c06c2dd9b7e491e8dc630951e83b4`. Product source is unchanged.
 
-Integration candidate: the current source has merged the resource checkpoints
-through `762a5578`, with named loan/rejoin changes from `31da3c2a` and `caa70c62`.
-`PhysicalState` now belongs to the private parent proof module; pure provider
-views are transparent to its children without public mutable fields. Its bound
-ties clean flags to the actual receiver payload view. The fixed native fixture
-has one admission tree with an optional Store claim, real reads after returning
-the backing, and a three-page dirty owner witness. Strict erasure/translation
-passes, and fresh goal enumeration finds 169 files and 638 main/imported goals.
-**Combined proof qualification is pending; this inventory is not a proof result.**
+The actual Store allocation producer is qualified at factory `6f45aa71` on
+immutable Creusot `ap3x2k9hb7915iqbfda2k113hqjs5fbg`: one claim report,
+52 freshly inventoried main/imported goals and 400 closed prover leaves. The
+ordinary five-second/depth-six run passed strict source erasure, all seven
+comparison-producer suites, the complete 179-file/657-goal source inventory,
+and source, staged-source, binary and imported-library rechecks. This is a
+**claim-scoped result**. Final merged whole-core proof and control replay remain
+the integration owner's responsibility.
 
-The `f416d821` focused attempt completed with 38 closed reports and two failed
-mains: claim had 14 open leaves (325 closed), and the owning Store client had
-11 open leaves (215 closed). It is not qualified. The next candidate removes
-the forwarding Store wrapper: a checked admission lemma supplies its premises,
-and the real owning client calls the actual claim shadow directly. Claim now
-exports exact old-payload zero/outside-range effects and the final payload
-owner frame. Checked metadata-binding and single-byte extraction lemmas keep
-those compositional facts local; their strict translation and focused diagnostic
-proofs close, with combined source inventory and qualification still pending.
-Recovery's byte-identity and payload-owner frame fix is included from `fd759e21`.
+The checked contract now composes dirty reused pages, zero-filled growth,
+Runtime handout, metadata mutation and actual payload views. All added state
+is ghost-only. `PhysicalState` belongs to the private proof owner, and its bound
+ties receiver identity/count and clean facts to actual bytes. The native client
+constructs genuine disjoint root/metadata/payload loans, calls the actual claim
+shadow directly and reads its returned backing before rejoining the owner.
+That client and the initializer closed in the earlier `cc9f9c04` whole-core
+attempt; those historical results must not be relabeled as a fresh merged run.
 
-The normal-budget `a82aa209` attempt enumerated 171 files and 634 goals, then
-closed 40 scoped reports. Claim retained nine open leaves (355 closed); the
-owning client retained three (221 closed). It is not qualified. The next
-candidate isolates min/prefix-window normalization, conservative clean-fact
-weakening and payload-relative/whole-image reindexing as checked small lemmas.
-The exported zero-run view now includes its actual payload length, and byte
-extraction includes its index bounds. Existing real clients already retained
-those bounds; this is interface hardening, not a demonstrated access bug.
+Proof composition was simplified with checked sequence-effect lemmas,
+unchanged contracts split into separate postconditions, and an opaque private
+clean-to-byte quantifier. The final trace bridge proves only reflexivity of
+`Seq<(usize, usize)>::ext_eq`: the local equality cutpoint and the exported
+sequence equality use different Why3 encodings. Its independent producer
+closed one goal/one leaf before the actual claim replay. No high-level
+algorithm, incoming clean predicate or zero-body theorem was assumed.
 
-The `8a4b2a32` ordinary-budget attempt closed 44 scoped reports and retained
-four claim leaves (374 closed) plus two native-client leaves (229 closed).
-Both native leaves are the explicit pre-installation marker facts; its actual
-byte reads, ownership rejoin and whole-image payload frame close conditional on
-those facts. The `c81d9222` candidate adds a checked prefix-threshold lemma and
-precise final-effect cutpoints. The small prefix producer closes one report,
-one goal and one prover leaf after independent 176-file/645-goal enumeration;
-the actual consumers still require the combined union qualification.
+Failed intermediate attempts are retained here as source history, not proof
+qualifications. Every count below is closed/open main leaves; the scope
+column distinguishes a whole-core attempt from selected consumer replays.
 
-The combined `cc9f9c04` run enumerated 179 files and 657 goals, closing every
-file except claim (374 closed leaves, four open). The native owning client and
-initializer are complete in that source. Subsequent claim-only gates keep the
-same full-source erasure, comparison producers, fresh goal/import inventory and
-ordinary five-second/depth-six budget. `85ad519b` retained three leaves
-(377 closed); `dfae2f78` retained one final clean-page forall (353 closed).
-Those are failed, unqualified claim attempts. The byte-content quantifier is
-now private to the provider, and the existing checked prefix helpers export
-sequence effects directly. The remaining candidate separates trace,
-initialization and clean-frame contracts without weakening their Ok/Error
-cases or adding a trusted algorithm.
+| Factory | Scope | Claim | Native owner client |
+| --- | --- | --- | --- |
+| `f416d821` | selected consumers, 169-file inventory | 325/14 | 215/11 |
+| `a82aa209` | selected consumers, 171-file inventory | 355/9 | 221/3 |
+| `8a4b2a32` | selected consumers, 175-file inventory | 374/4 | 229/2 |
+| `cc9f9c04` | whole core, 179 files/657 goals | 374/4 | closed |
+| `85ad519b` | actual claim | 377/3 | not replayed |
+| `dfae2f78` | actual claim | 353/1 | not replayed |
+| `907d4d84` | actual claim | 352/1 | not replayed |
+| `2b70bbf2` | actual claim | 354/1 | not replayed |
+| `5848aaaf` | actual claim | 355/2 | not replayed |
+| `df385744` | actual claim | 344/2 | not replayed |
 
-Earlier full/claim-focused candidates left five and seven new payload leaves
-open and are not qualified. An experiment exporting private-field equations
-in logic postconditions generated invalid imported Coma (`ERROR_UNBOUND_*`),
-which was rejected before proving. It is removed. The shared private owner and
-transparent read-only views replace that experiment. No field setter, assumed
-constructor or logic postcondition was introduced to conceal those failures.
+A bounded 30-second diagnostic on the unchanged `2b70bbf2` success postcondition
+also timed out; it was not accepted as a proof or used to increase the tracked
+budget. An earlier private-field export experiment generated invalid imported
+Coma (`ERROR_UNBOUND_*`) and was rejected before proving. Private owner scope
+and transparent read-only views replaced it without exposing mutable fields.
 
-## Intended exported contract
+## Exported contract
 
-The candidate erasure-checked `Pool::claim` contract exports its exact zero-request
+The erasure-checked `Pool::claim` contract exports its exact zero-request
 history. Successful Store allocation appends exactly one request iff its run
 starts before the original committed count. That request is the half-open byte
 range `[run.start * PAGE_BYTES, min(run.end, old_pages) * PAGE_BYTES)`.
 Runtime allocation, a Store run entirely in newly exposed pages, and rejected
 claims append nothing. Rejections also preserve the cleanliness bookkeeping.
 
-The intended complete source proof derives initialization of every page of a just-returned
+The source proof derives initialization of every page of a just-returned
 Store run: the previously exposed prefix is covered by that exact clear, and
 the rest by successful zero-filled growth. It does not require any incoming
 page to be clean. The existing narrow physical grow/zero primitives retain their
@@ -130,6 +121,10 @@ python3 -m unittest discover -s verification/tools -p 'test_*.py'
 The common runner adds omitted-zero-call and changed-zero-range erasure controls. A separate
 `dirty-handoff` model control falsely asserts that a positive handed-out run is
 still initialized; only its designated semantic assertion may remain open.
+The four new page-pool controls (omitted zero call, changed zero range, dirty
+handout and missing payload bound) passed at historical factory `f6808c90`,
+each with fresh comparison, source and import gates. They require replay on the
+final merged source; the claim-only qualification does not stand in for them.
 The native zero runner rejects an altered fill byte by strict erasure and a
 false neighboring-page mutation claim by its exact semantic control. Its fresh
 translation/import/Why3 inventory precedes every proof, and reports, staged
