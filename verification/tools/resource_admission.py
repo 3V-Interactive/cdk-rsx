@@ -11,6 +11,7 @@ import sys
 import uuid
 
 import creusot
+import run_receipt
 import creusot_report
 import equality_bridge
 
@@ -134,14 +135,15 @@ def run_negative(mode):
     staged = {str(p.relative_to(out)): creusot.sha(p) for p in out.rglob('*')
               if p.is_file() and (p.suffix == '.rs' or p.name in ('Cargo.toml', 'Cargo.lock', 'why3find.json'))}
     creusot.require(not creusot.git(creusot.ROOT / 'cdk-rsx', 'status', '--porcelain'), 'SDK source is dirty')
-    (out / 'inputs.json').write_text(json.dumps({
+    receipt = run_receipt.write(creusot.ROOT, out, {
         'factory': creusot.git(creusot.ROOT, 'rev-parse', 'HEAD'),
         'sdk': creusot.git(creusot.ROOT / 'cdk-rsx', 'rev-parse', 'HEAD'),
         'sources': before, 'staged': staged, 'binaries': binaries,
         'nix_store': str(creusot.TOOL.resolve()), 'control': mode,
-    }, indent=2) + '\n')
+    })
 
     def unchanged():
+        receipt.verify()
         creusot.require(before == {str(p.relative_to(creusot.ROOT)): creusot.sha(p) for p in inputs},
                         'Resource proof inputs changed')
         creusot.require(staged == {name: creusot.sha(out / name) for name in staged}, 'Staged resource source changed')

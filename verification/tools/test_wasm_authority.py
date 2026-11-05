@@ -10,6 +10,14 @@ import wasm_authority as authority
 
 
 class WasmAuthority(unittest.TestCase):
+    def staged_inputs(self, output):
+        paths = authority.inputs()
+        before = {str(path.relative_to(authority.ROOT)): kani.sha(path) for path in paths}
+        staged = authority.stage(output, 'wasm-authority')
+        receipt = authority.run_receipt.write(authority.ROOT, output,
+            {'sources': before, 'staged': staged, 'scope': 'actual source staging test'})
+        return paths, before, receipt
+
     def test_complete_actual_wrappers_in_both_profiles(self):
         product = (kani.PLATFORM / 'wasm.rs').read_text()
         with tempfile.TemporaryDirectory() as directory:
@@ -96,28 +104,38 @@ class WasmAuthority(unittest.TestCase):
                 with self.assertRaises(RuntimeError):
                     self.validate(report, suite)
 
+    def test_review_fatal_log_witness_rejected_beside_complete_negative_report(self):
+        suite = 'wasm-authority-stale-negative'
+        with tempfile.TemporaryDirectory() as temporary:
+            output = Path(temporary)
+            (output / 'result.json').write_text(json.dumps(self.report(suite)))
+            (output / 'run.log').write_text('error[E999]: unrelated compiler error\n'
+                                             'thread panicked at backend.rs:1\n')
+            with patch.dict(kani.EXPECTED_HARNESSES, authority.EXPECTED), \
+                 patch.dict(kani.NEGATIVE_CONTROLS, authority.NEGATIVES), \
+                 self.assertRaisesRegex(RuntimeError, 'Fatal'):
+                kani.validate_run(output, suite, 1)
+
     def test_changed_input_or_staged_source_refused(self):
         for staged_change in (True, False):
             with self.subTest(staged_change=staged_change), tempfile.TemporaryDirectory() as directory:
-                root = Path(directory)
-                source = root / 'source.rs'
-                source.write_text('original')
-                output = root / 'run'
-                output.mkdir()
-                staged = output / 'lib.rs'
-                staged.write_text('staged')
-                before, hashes = {'source.rs': kani.sha(source)}, {'lib.rs': kani.sha(staged)}
-                (staged if staged_change else source).write_text('changed')
-                with patch.object(authority, 'ROOT', root), self.assertRaises(RuntimeError):
-                    authority.verify_inputs(output, [source], before, hashes, {})
+                output = Path(directory)
+                paths, before, receipt = self.staged_inputs(output)
+                if staged_change:
+                    (output / 'lib.rs').write_text('changed')
+                else:
+                    before[str(paths[0].relative_to(authority.ROOT))] = '0' * 64
+                with patch.object(kani.kani_install, 'verify'), self.assertRaises(RuntimeError):
+                    authority.verify_inputs(paths, before, {}, receipt)
 
     def test_dirty_sdk_and_changed_tool_refused(self):
         for changed_tool in (False, True):
             with self.subTest(changed_tool=changed_tool), tempfile.TemporaryDirectory() as directory:
+                paths, before, receipt = self.staged_inputs(Path(directory))
                 with patch.object(kani, 'git', return_value='' if changed_tool else 'dirty'), \
                      patch.object(kani.kani_install, 'verify', side_effect=RuntimeError('tool changed') if changed_tool else None), \
                      self.assertRaises(RuntimeError):
-                    authority.verify_inputs(Path(directory), [], {}, {}, {})
+                    authority.verify_inputs(paths, before, {}, receipt)
 
 
 if __name__ == '__main__':

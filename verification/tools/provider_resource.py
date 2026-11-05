@@ -11,6 +11,7 @@ import sys
 import uuid
 
 import creusot
+import run_receipt
 import creusot_report
 
 ROOT = creusot.ROOT
@@ -99,7 +100,35 @@ def stage(output, control):
     return {str(p.relative_to(output)): creusot.sha(p) for p in output.rglob('*') if p.is_file()}
 
 
-def validate_reports(proof_root, inventory, control=None):
+def validate_diagnostics(log, exit_code, goal):
+    plain = re.sub(r'\x1b\[[0-?]*[ -/]*[@-~]', '', log)
+    errors = re.findall(r'^[ \t]*(?:Error:|error:|error\[[^]]+\]:).*$', plain, re.M)
+    errors = [line.strip() for line in errors]
+    expected = ['Error: 1 unproved file', "Error: 'why3find prove' failed"] if goal else []
+    creusot.require(type(exit_code) is int and exit_code == (1 if goal else 0)
+                    and errors == expected, 'Unexpected native proof exit/root diagnostics')
+    if goal:
+        creusot.require(re.findall(r'^Goal Coma\.([^:\s]+):', plain, re.M) == [goal],
+                        'Native semantic control failed outside its exact main goal')
+    creusot.require(not re.search(r'^[ \t]*(?:thread\b.*\bpanicked at\b|panicked at\b|'
+        r'internal compiler error\b|LLVM ERROR:|FATAL(?: ERROR| EXCEPTION)?:|ERROR:|'
+        r'terminate called\b|Segmentation fault\b|Bus error\b|Killed(?:\s|$)|Aborted(?:\s|$))',
+        '\n'.join(line for line in plain.splitlines() if line.strip() not in expected),
+        re.M | re.I), 'Fatal native compiler/prover diagnostic')
+    for line in plain.splitlines():
+        if line.lstrip().startswith('{'):
+            try:
+                message = json.loads(line)
+            except (ValueError, TypeError):
+                continue
+            if isinstance(message, dict) and message.get('reason') == 'compiler-message':
+                message = message.get('message')
+            creusot.require(not isinstance(message, dict) or message.get('level') not in ('error', 'fatal', 'ice'),
+                            'Fatal JSON native compiler diagnostic')
+
+
+def validate_reports(proof_root, inventory, control, exit_code, log):
+    validate_diagnostics(log, exit_code, 'vc_one_page_witness' if control == 'semantic' else None)
     if isinstance(inventory, creusot_report.GoalInventory):
         inventory.verify()
         expected_goals = inventory.goals
@@ -152,11 +181,10 @@ def validate_compile_control(log, exit_code, control):
                         'Live-loan growth was not rejected at its expected borrow')
 
 
-def verify_inputs(output, inputs, before, staged, binaries):
+def verify_inputs(inputs, before, binaries, receipt):
+    receipt.verify()
     creusot.require(before == {str(p.relative_to(ROOT)): creusot.sha(p) for p in inputs},
                     'Provider input changed during proof')
-    creusot.require(staged == {name: creusot.sha(output / name) for name in staged},
-                    'Staged provider input changed')
     creusot.require(creusot.validate_binaries() == binaries, 'Pinned verifier changed during proof')
     creusot.require(not creusot.git(ROOT / 'cdk-rsx', 'status', '--porcelain'),
                     'SDK source changed during proof')
@@ -168,20 +196,20 @@ def run(control=None):
     stamp = datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%SZ')
     output = creusot.TEMP / ('provider-' + stamp + '-' + (control or 'positive') + '-' + uuid.uuid4().hex[:8])
     output.mkdir(parents=True)
-    inputs = [MEMORY, POOL, PROOF, Path(__file__), Path(creusot.__file__),
+    inputs = [MEMORY, POOL, PROOF, Path(__file__), Path(run_receipt.__file__), Path(creusot.__file__),
         Path(creusot.__file__).with_suffix('.toml'), Path(creusot.__file__).with_suffix('.nix'),
         Path(creusot_report.__file__), *creusot.FRONTEND_PATCHES,
         *[creusot.PROOF.parent / name for name in ('Cargo.toml', 'Cargo.lock', 'why3find.json')]]
     before = {str(p.relative_to(ROOT)): creusot.sha(p) for p in inputs}
     staged = stage(output, control)
     creusot.require(not creusot.git(ROOT / 'cdk-rsx', 'status', '--porcelain'), 'SDK source is dirty')
-    (output / 'inputs.json').write_text(json.dumps({
+    receipt = run_receipt.write(ROOT, output, {
         'factory': creusot.git(ROOT, 'rev-parse', 'HEAD'),
         'sdk': creusot.git(ROOT / 'cdk-rsx', 'rev-parse', 'HEAD'),
         'sources': before, 'staged': staged, 'binaries': binaries,
         'nix_store': str(creusot.TOOL.resolve()), 'control': control,
         'scope': 'native64 source pages; proof-side exclusive Vec byte loans; no u64/opaque-key/Wasm transport',
-    }, indent=2) + '\n')
+    })
     command = [creusot.TOOL / 'bin/cargo-creusot', 'creusot', '--erasure-check=error',
                '-j', '4', 'native/proof', '--only=coma', '--', '--locked']
     print('Provider ' + (control or 'positive') + ': ' + str(output), flush=True)
@@ -190,7 +218,7 @@ def run(control=None):
     with (output / 'run.log').open('w') as log:
         translation = subprocess.run([str(x) for x in command], cwd=output,
             env=env, stdout=log, stderr=subprocess.STDOUT)
-    verify_inputs(output, inputs, before, staged, binaries)
+    verify_inputs(inputs, before, binaries, receipt)
     if control in ('erasure', 'alias'):
         validate_compile_control((output / 'run.log').read_text(), translation.returncode, control)
         summary = {'status': 'EXPECTED_' + ('ERASURE' if control == 'erasure' else 'BORROW') + '_REJECTION'}
@@ -212,11 +240,11 @@ def run(control=None):
         with (output / 'run.log').open('a') as log:
             process = subprocess.run([str(x) for x in command], cwd=output,
                 env=env, stdout=log, stderr=subprocess.STDOUT)
-        verify_inputs(output, inputs, before, staged, binaries)
+        verify_inputs(inputs, before, binaries, receipt)
         inventory.verify()
         creusot.require(process.returncode == (1 if control == 'semantic' else 0),
                         'Provider proof did not complete as expected')
-        summary = validate_reports(proof_root, inventory, control)
+        summary = validate_reports(proof_root, inventory, control, process.returncode, (output / 'run.log').read_text())
     print(json.dumps({'suite': control or 'positive', 'summary': summary, 'output': str(output)}, indent=2))
     return output
 

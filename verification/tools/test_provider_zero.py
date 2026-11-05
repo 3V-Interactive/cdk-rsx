@@ -9,6 +9,10 @@ import creusot_report
 import provider_zero
 
 
+def diagnostics(control):
+    return (1, "Goal Coma.vc_dirty_reuse_zero_witness: failed\nError: 1 unproved file\nError: 'why3find prove' failed\n") if control else (0, '')
+
+
 class NativeZero(unittest.TestCase):
     def test_reviewed_source(self):
         provider_zero.audit_source(provider_zero.PROOF.read_text())
@@ -62,7 +66,7 @@ class NativeZero(unittest.TestCase):
             with self.subTest(control=control), tempfile.TemporaryDirectory() as directory:
                 root = Path(directory)
                 inventory = self.fixture(root, bool(control))
-                result = provider_zero.validate_reports(root, inventory, control)
+                result = provider_zero.validate_reports(root, inventory, control, *diagnostics(control))
                 self.assertEqual(result['files'], 3)
                 self.assertEqual(result['goal_count'], 6)
                 if control:
@@ -78,7 +82,7 @@ class NativeZero(unittest.TestCase):
                 del report['proofs']['Coma']['vc_imported']
                 path.write_text(json.dumps(report))
                 with self.assertRaises(RuntimeError):
-                    provider_zero.validate_reports(root, inventory, control)
+                    provider_zero.validate_reports(root, inventory, control, *diagnostics(control))
 
     def test_changed_inventory_refused(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -86,7 +90,7 @@ class NativeZero(unittest.TestCase):
             inventory = self.fixture(root)
             altered = creusot_report.GoalInventory(inventory.goals, (), (), {'changed': 'input'})
             with self.assertRaises(RuntimeError):
-                provider_zero.validate_reports(root, altered, None)
+                provider_zero.validate_reports(root, altered, None, *diagnostics(None))
 
     def test_unrelated_open_negative_refused(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -97,7 +101,7 @@ class NativeZero(unittest.TestCase):
             report['proofs']['Coma']['vc_empty_zero_witness'] = None
             path.write_text(json.dumps(report))
             with self.assertRaises(RuntimeError):
-                provider_zero.validate_reports(root, inventory, 'semantic')
+                provider_zero.validate_reports(root, inventory, 'semantic', *diagnostics('semantic'))
 
 
 if __name__ == '__main__':
