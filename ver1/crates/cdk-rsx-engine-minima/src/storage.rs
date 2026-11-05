@@ -153,7 +153,9 @@ impl Root {
             return Err(Error::InvalidInput("foreign Minima owner"));
         }
         let authority = self.inner.authority.borrow();
-        match authority.owners.get(id.owner as usize) {
+        let index = usize::try_from(id.owner)
+            .map_err(|_| Error::InvalidInput("retired Minima owner"))?;
+        match authority.owners.get(index) {
             Some(owner) if owner.next_free == LIVE && owner.generation == id.generation => Ok(()),
             _ => Err(Error::InvalidInput("retired Minima owner")),
         }
@@ -1557,6 +1559,33 @@ mod tests {
         assert_eq!(root.allocated_blocks(), 1);
         drop(collection);
         assert_eq!(root.allocated_blocks(), 0);
+    }
+
+    #[test]
+    fn owner_validation_checks_the_complete_identity() {
+        let arena = Arena::format(VecMemory::new()).unwrap();
+        let root = arena.root();
+        let id = root.owner().unwrap();
+        assert_eq!(root.validate(id), Ok(()));
+        for owner in [id.owner + (1u64 << 32), u64::MAX] {
+            assert_eq!(
+                root.validate(CollectionId { owner, ..id }),
+                Err(Error::InvalidInput("retired Minima owner"))
+            );
+            assert_eq!(
+                root.validate(CollectionId {
+                    domain: id.domain + 1,
+                    owner,
+                    ..id
+                }),
+                Err(Error::InvalidInput("foreign Minima owner"))
+            );
+        }
+        root.retire_owner(id);
+        assert_eq!(
+            root.validate(id),
+            Err(Error::InvalidInput("retired Minima owner"))
+        );
     }
 
     #[test]
