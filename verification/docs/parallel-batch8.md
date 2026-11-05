@@ -10,10 +10,10 @@ qualified result. Earlier proof identities and limits remain in
 
 | Workstream | Status | First scoped result |
 | --- | --- | --- |
-| B8-1 Runner alignment | Provisioning | Target-config and standalone Verus use existing receipt/artifact helpers |
-| B8-2 Chainable committed claim | Provisioning | One Runtime success/validity/run/free-frame contract and actual repeated caller |
-| B8-3 VecBounds/sparse callback | Provisioning | Query-only actual bounds admission, then byte callback feasibility |
-| B8-4 Owned buddy acquisition | Provisioning | Same-page header/payload token through actual existing-bin path |
+| B8-1 Runner alignment | Active in isolated worktree | Target-config and standalone Verus use existing receipt/artifact helpers |
+| B8-2 Chainable committed claim | Active in isolated worktree | One Runtime success/validity/run/free-frame contract and actual repeated caller |
+| B8-3 VecBounds/sparse callback | Active in isolated worktree | Query-only actual bounds admission, then byte callback feasibility |
+| B8-4 Owned buddy acquisition | Active in isolated worktree | Same-page header/payload token through actual existing-bin path |
 | B8-5 Slab embedding | Queued | Actual free-word/cell and populated-list resource frames |
 | B8-6 Direct resize | Queued | Full ordinary/hinted entry and initialized/uninitialized byte state |
 | B8-7 Stable authority | Queued | One supplied physical owner through sharing/virtual lease lifetime |
