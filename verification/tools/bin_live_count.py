@@ -13,7 +13,7 @@ from buddy_fragments import unique_between
 ROOT = kani.ROOT
 PROOFS = ROOT / 'verification/proofs/allocator/kani'
 EXPECTED = {
-    'buddy-live-count': {'transient::proofs::actual_release_live_count_prefix', 'transient::proofs::actual_three_page_bin_history'},
+    'buddy-live-count': {'transient::proofs::actual_release_live_count_prefix', 'transient::proofs::actual_three_page_bin_history', 'transient::proofs::actual_three_page_heap_history'},
     'buddy-live-count-negative': {'transient::proofs::negative_release_decrements_twice'},
 }
 

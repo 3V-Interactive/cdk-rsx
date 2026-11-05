@@ -59,6 +59,20 @@ class GlobalBinAdmission(unittest.TestCase):
         with self.assertRaises(RuntimeError):bin_live_count.stage(source.replace(original,original+b'\n'+original))
         with self.assertRaises(RuntimeError):bin_live_count.stage(source.replace(b'    unsafe fn rebin_page(',b'    unsafe fn changed_rebin('))
 
+    def test_both_actual_policies_require_the_same_shared_contract_clauses(self):
+        names=kani.EXPECTED_HARNESSES['buddy-bins']
+        self.assertEqual(len(names),6)
+        obligations=kani.kani_obligations.required('buddy-bins',names)
+        for operation in ('link','unlink','rebin'):
+            hinted='transient::proofs::page_'+operation+'_exact_local_contract'
+            ordinary='transient::proofs::page_'+operation+'_heap'
+            self.assertIn(ordinary,names)
+            self.assertEqual(set(obligations[hinted]),set(obligations[ordinary]))
+        history=bin_live_count.EXPECTED['buddy-live-count']
+        proof=kani.kani_obligations.required('buddy-live-count',history)
+        self.assertEqual(set(proof['transient::proofs::actual_three_page_bin_history']),
+            set(proof['transient::proofs::actual_three_page_heap_history']))
+
     def test_exact_negative_identity_is_required(self):
         from tempfile import TemporaryDirectory
         with TemporaryDirectory(dir=kani.TEMP) as directory:

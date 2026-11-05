@@ -44,6 +44,7 @@ pub open spec fn desired_bin(band: int, order: int) -> int {
 pub proof fn bin_key_encoding(band: int, order: int)
     requires 0 <= band < 2, 0 <= order <= 8,
     ensures order == 8 ==> desired_bin(band,order) == -1,
+        band == 0 && order < 8 ==> desired_bin(band,order) == order && desired_bin(band,order) < 8,
         order < 8 ==> 0 <= desired_bin(band,order) < 16
             && desired_bin(band,order) / 8 == band && desired_bin(band,order) % 8 == order,
 {}
