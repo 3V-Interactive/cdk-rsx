@@ -82,6 +82,15 @@ witness quiescent; it is not an admission theorem with arbitrary live app payloa
 loans. Built-in provider construction, relocating Vec growth, Wasm growth with
 live capabilities, and actual callback/world composition remain separate work.
 
+Production WasmBacking is a unit type: a pure `resource_pages(backing)` function
+of that receiver value alone cannot describe a changing VM page count. Actual
+admission therefore needs an explicit nonduplicable VM/world resource or an
+erased ghost carrier tied to real System API observations. The fixed native
+BorrowedBacking has actual fields and borrowed contents, so its constructor is
+unaffected. Generic fresh-growth contracts remain conditional; they are not an
+actual Wasm admission proof. A new uninterpreted law or trusted high-level
+constructor would not establish this missing connection.
+
 Raw load/store, pointer/provenance, grow/zero primitive contracts and concrete
 provider correspondence remain explicit physical trust boundaries. The shared
 Copy-fill contract is a named standard-library leaf. Standard ownership,
