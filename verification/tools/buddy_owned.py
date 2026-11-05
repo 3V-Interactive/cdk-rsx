@@ -83,6 +83,8 @@ def validate_native(log, code, negative):
     kani.require(type(code) is int and code == (101 if negative else 0)
         and (log.count(NEGATIVE) == 1 and log.count('panicked at') == 1
              if negative else log == 'OWNED_BUDDY_NATIVE_PASS\n'), 'Wrong native owned-buddy result')
+    expected_panic = [line.strip() for line in log.splitlines() if 'panicked at' in line] if negative else []
+    creusot.require_no_fatal_diagnostics(log, expected_panic)
 
 
 def run(mode, timeout=90, compiler_kind=None):
