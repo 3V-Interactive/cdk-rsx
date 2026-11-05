@@ -4,6 +4,7 @@ from pathlib import Path
 import argparse
 import datetime
 import fcntl
+import hashlib
 import json
 import re
 import subprocess
@@ -28,6 +29,9 @@ PROOFS = (
 # A reviewed contract correspondence, not a theorem exchange between kernels.
 # Updating native clauses requires revisiting the model's encoding lemmas.
 PRODUCER_SHA = '17b4ac182d20a033cd5c1c1669b3e7af09fa71a4d0c2b04229ce189ce8e44757'
+NATIVE_SUITES = ('buddy-bins','buddy-bins-negative','buddy-bins-heap-negative')
+COUNTER_SUITES = tuple(bin_live_count.EXPECTED)
+STAGED_FILES = ('main.rs','transient.rs')
 NEGATIVES = {
     'duplicate': ('negative_duplicate_membership', '''
 pub proof fn negative_duplicate_membership() {
@@ -98,35 +102,107 @@ def producer_inputs():
         *kani.kani_obligations.INPUTS,*kani.kani_install.INPUTS]
 
 
-def verify_producers(producers, source_before, paths, tool):
-    kani.require(set(producers) == {'buddy-bins','buddy-bins-negative','buddy-bins-heap-negative','buddy-live-count','buddy-live-count-negative'},
+def producer_paths(suite):
+    """Independent, complete input admission for each native producer."""
+    kani.require(suite in (*NATIVE_SUITES,*COUNTER_SUITES), 'Unknown bin producer')
+    proofs=ROOT/'verification/proofs/allocator/kani'
+    if suite in NATIVE_SUITES:
+        paths=[kani.PLATFORM/'allocation.rs',kani.PLATFORM/'transient.rs',proofs/kani.SUITES[suite][0],
+               proofs/'buddy_support.rs']
+        if suite.endswith('-negative'):paths.append(proofs/'buddy_bins_negative_support.rs')
+    else:
+        paths=[kani.PLATFORM/'transient.rs',kani.PLATFORM/'allocation.rs',
+               proofs/('buddy_live_count_negative.rs' if suite.endswith('-negative') else 'buddy_live_count.rs'),
+               proofs/'buddy_support.rs',Path(bin_live_count.__file__),Path(__file__).with_name('buddy_fragments.py')]
+    return [*paths,Path(kani.__file__),Path(kani.__file__).with_suffix('.toml'),
+            *kani.kani_obligations.INPUTS,*kani.kani_install.INPUTS]
+
+
+def producer_staging(suite):
+    """Reconstruct both compiled files, including exact native/prefix bytes."""
+    original=(kani.PLATFORM/'transient.rs').read_bytes()
+    proof=(ROOT/'verification/proofs/allocator/kani'/kani.SUITES[suite][0] if suite in NATIVE_SUITES
+           else bin_live_count.PROOFS/('buddy_live_count_negative.rs' if suite.endswith('-negative') else 'buddy_live_count.rs'))
+    wrapper,fragment=(b'',None) if suite in NATIVE_SUITES else bin_live_count.stage(original)
+    tail=wrapper+('\n#[cfg(kani)] mod proofs { include!('+json.dumps(str(proof))+'); }\n').encode()
+    main=('extern crate core;\n#[path='+json.dumps(str(kani.PLATFORM/'allocation.rs'))
+          +'] mod allocation;\nmod transient;\nfn main() {}\n').encode()
+    return {'main.rs':main,'transient.rs':original+tail},len(original),fragment
+
+
+def producer_files(output):
+    """Fresh producer artifacts must be direct, regular files in our run root."""
+    output=Path(output)
+    runs=kani.TEMP/'runs'
+    kani.require(output.parent==runs and output.is_dir() and not output.is_symlink()
+        and runs.is_dir() and not runs.is_symlink(),'Wrong source result location')
+    files={name:output/name for name in ('inputs.json','result.json','run.log',*STAGED_FILES)}
+    kani.require(all(path.is_file() and not path.is_symlink() for path in files.values()),
+                 'Missing or symlinked native metadata/staged/result file')
+    return files
+
+
+def seal_producer(record):
+    """Capture expected hashes once, immediately after the fresh native run."""
+    files=producer_files(record['output'])
+    return {**record,'inputs_sha256':kani.sha(files['inputs.json']),
+            'staged_sha256':{name:kani.sha(files[name]) for name in STAGED_FILES}}
+
+
+def is_digest(value):
+    return type(value) is str and re.fullmatch(r'[0-9a-f]{64}',value) is not None
+
+
+def verify_producers(producers, source_before, paths, tool, sdk, factory):
+    kani.require(set(producers) == set((*NATIVE_SUITES,*COUNTER_SUITES)),
                  'Missing source bin/counter producer')
     kani.require(source_before == {str(p.relative_to(ROOT)):kani.sha(p) for p in paths},
                  'Global/native inputs changed')
+    kani.require(sdk==kani.git(ROOT/'cdk-rsx','rev-parse','HEAD')
+        and not kani.git(ROOT/'cdk-rsx','status','--porcelain')
+        and factory==kani.git(ROOT,'rev-parse','HEAD'),'Global/native checkout identity changed')
     kani.kani_install.verify(tool,kani.TEMP)
     for suite,record in producers.items():
-        kani.require(set(record)=={'output','exit_code','result_sha256','log_sha256'},'Incomplete source qualification')
-        output=Path(record['output'])
-        kani.require(output.is_relative_to(kani.TEMP/'runs') and output.is_dir(),'Wrong source result location')
+        kani.require(type(record) is dict and set(record)=={'output','exit_code','result_sha256','log_sha256',
+            'inputs_sha256','staged_sha256'} and type(record['output']) is str
+            and type(record['exit_code']) is int and record['exit_code']==int(suite.endswith('-negative'))
+            and all(is_digest(record[key]) for key in ('result_sha256','log_sha256','inputs_sha256'))
+            and type(record['staged_sha256']) is dict and set(record['staged_sha256'])==set(STAGED_FILES)
+            and all(is_digest(value) for value in record['staged_sha256'].values()),'Incomplete source qualification')
+        output=Path(record['output']);files=producer_files(output)
+        kani.require(kani.sha(files['inputs.json'])==record['inputs_sha256'],'Native producer metadata changed')
+        kani.require(all(kani.sha(files[name])==record['staged_sha256'][name] for name in STAGED_FILES),
+                     'Native producer staged files changed')
+        staged,prefix,fragment=producer_staging(suite)
+        kani.require(all(files[name].read_bytes()==staged[name] for name in STAGED_FILES),
+                     'Native staged files differ from exact source/configuration')
+        sources={str(p.relative_to(ROOT)):kani.sha(p) for p in producer_paths(suite)}
+        kani.require(all(is_digest(digest) and source_before.get(name)==digest for name,digest in sources.items()),
+                     'Native producer source differs from global consumer')
+        expected={'factory':factory,'sdk':sdk,'sdkStatus':'','sources':sources,'toolIdentity':tool}
+        if suite in NATIVE_SUITES:
+            expected.update(stagedSourceSha256=hashlib.sha256(staged['transient.rs']).hexdigest(),
+                            exactProductionPrefixBytes=prefix)
+        else:
+            expected.update(staged=record['staged_sha256'],sourceFragment=fragment)
+        kani.require(verus.parse_report(files['inputs.json'].read_text())==expected,
+                     'Native producer metadata/source/configuration differs')
         kani.validate_run(output,suite,record['exit_code'],expected_report_sha256=record['result_sha256'],
             expected_log_sha256=record['log_sha256'])
-        inputs=json.loads((output/'inputs.json').read_text())
-        kani.require(inputs['toolIdentity']==tool,'Source tool differs from global consumer')
-        kani.require(all(source_before.get(name)==digest for name,digest in inputs['sources'].items()),
-                     'Native producer source differs from global consumer')
 
 
 def run(timeout):
     source=PROOF.read_text();audit(source);verus.validate_install()
     paths=producer_inputs();before={str(p.relative_to(ROOT)):kani.sha(p) for p in paths}
     sdk=kani.git(ROOT/'cdk-rsx','rev-parse','HEAD');kani.require(not kani.git(ROOT/'cdk-rsx','status','--porcelain'),'SDK must be clean')
+    factory=kani.git(ROOT,'rev-parse','HEAD')
     tool=kani.kani_install.capture(kani.TEMP)
     with (kani.TEMP/'.kani-runner.lock').open('w') as lock:
         fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
-        producers={suite:kani.run(suite,90) for suite in ('buddy-bins','buddy-bins-negative','buddy-bins-heap-negative')}
-        producers['buddy-live-count']=bin_live_count.run(False)
-        producers['buddy-live-count-negative']=bin_live_count.run(True)
-    verify_producers(producers,before,paths,tool)
+        producers={suite:seal_producer(kani.run(suite,90)) for suite in NATIVE_SUITES}
+        producers['buddy-live-count']=seal_producer(bin_live_count.run(False))
+        producers['buddy-live-count-negative']=seal_producer(bin_live_count.run(True))
+    verify_producers(producers,before,paths,tool,sdk,factory)
     output=kani.TEMP/'runs'/(datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%SZ')
         +'-global-bins-'+uuid.uuid4().hex[:8]);output.mkdir(parents=True)
     (output/'inputs.json').write_text(json.dumps({'factory':kani.git(ROOT,'rev-parse','HEAD'),'sdk':sdk,
@@ -141,7 +217,7 @@ def run(timeout):
         with (directory/'result.json').open('w') as out,(directory/'stderr.log').open('w') as err:
             result=subprocess.run([str(x) for x in argv],cwd=ROOT,env=verus.environment(),stdout=out,stderr=err,timeout=timeout)
         kani.require(kani.sha(staged)==digest,'Global model staged source changed')
-        verify_producers(producers,before,paths,tool)
+        verify_producers(producers,before,paths,tool,sdk,factory)
         kani.require(sdk==kani.git(ROOT/'cdk-rsx','rev-parse','HEAD') and not kani.git(ROOT/'cdk-rsx','status','--porcelain'),'SDK changed')
         verus.validate_install()
         summary=validate_model(verus.parse_report((directory/'result.json').read_text()),result.returncode,negative)

@@ -58,6 +58,7 @@ def run(negative=False, timeout=30):
     (output / 'inputs.json').write_text(json.dumps({'factory': kani.git(ROOT, 'rev-parse', 'HEAD'),
         'sdk': sdk, 'sdkStatus': status, 'sources': before, 'toolIdentity': tool,
         'staged': staged, 'sourceFragment': fragment}, indent=2)+'\n')
+    metadata_sha = kani.sha(output/'inputs.json')
     env = kani.environment()
     env['RUSTFLAGS'] = '--edition=2024 -A dead_code --check-cfg=cfg(test)'
     argv = [kani.LAUNCHER/'kani', output/'main.rs', '--target-dir', output/'target',
@@ -66,6 +67,9 @@ def run(negative=False, timeout=30):
     with (output/'run.log').open('w') as log:
         process = subprocess.run([str(x) for x in argv], cwd=ROOT,env=env,stdout=log,stderr=subprocess.STDOUT)
     kani.require(before == {str(p.relative_to(ROOT)): kani.sha(p) for p in paths}, 'Counter inputs changed')
+    kani.require(all((output/name).is_file() and not (output/name).is_symlink()
+                     for name in ('inputs.json',*staged)), 'Missing or symlinked counter metadata/staged file')
+    kani.require(kani.sha(output/'inputs.json') == metadata_sha, 'Counter metadata changed')
     kani.require(staged == {name: kani.sha(output/name) for name in staged}, 'Counter staging changed')
     kani.require((output/'transient.rs').read_bytes() == original+tail, 'Actual counter prefix changed')
     kani.require(sdk == kani.git(ROOT/'cdk-rsx','rev-parse','HEAD') and not kani.git(ROOT/'cdk-rsx','status','--porcelain'),
