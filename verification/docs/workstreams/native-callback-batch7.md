@@ -30,7 +30,7 @@ buffer origin. Both native result branches and exactly-once closure invocation
 remain in scope. This is a bounded client over the actual implementation, not a
 general Rust alias/provenance or complete `Memory` theorem.
 
-Repair source `883fb56933e827da9fdd55be039b9df6d925b17a` uses SDK
+Repair source `1fa38494662b7e7c8f1d0c481795bbe13cfe5b30` uses SDK
 `16bbcc1f2f4a312631cad3ce74c6b2f044d09cd3`, unchanged by this work. At that source,
 ten runner tests pass, and the production native compiler accepts/executes the
 positive context and rejects exactly four designated cases. The new E0502
