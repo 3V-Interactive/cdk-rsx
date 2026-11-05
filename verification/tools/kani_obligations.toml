@@ -7,7 +7,7 @@
 [files]
 "allocator/kani/allocation_facade.rs" = "ca742e8019dd670411fa5aa78df2bf1d6fd05294c26c0147651625a6e3320d0b"
 "allocator/kani/allocation_facade_negative.rs" = "ef047867ba1500809a1e0bab2a0ca62395f660640a13dcc49412498137a8bb44"
-"allocator/kani/allocation_facade_support.rs" = "9ea6594c834d7286452ce508b80b1b9a5f3e811c37c599e2561385ce1946acd3"
+"allocator/kani/allocation_facade_support.rs" = "9d8052c4601f1158225b3e7bc4a573d8abca7770f4991a494845f9a8efd36715"
 "allocator/kani/buddy_bins_negative_support.rs" = "08a7e3ce93b896cd2f1bbd6361ee0f88942080098da52056475565aa20b2c4c6"
 "allocator/kani/buddy_bins_heap_negative.rs" = "a7f84a177571b87b2210ddcf5a042059aef48e19c16bafa33271a169c3dd805a"
 "allocator/kani/buddy_live_count_negative.rs" = "0261342b13034fd402c10fa7d547f9ba1ceda0642d28f9e98cde641e9cef78be"

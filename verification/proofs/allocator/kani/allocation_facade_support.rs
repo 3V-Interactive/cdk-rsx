@@ -1,5 +1,5 @@
-//! A provider fixture owning two fresh native objects; no allocator operation
-//! is replaced. Base alignment and bounded object extents are admitted inputs.
+// A provider fixture owning two fresh native objects; no allocator operation
+// is replaced. Base alignment and bounded object extents are admitted inputs.
 use super::*;
 
 struct DirectSource {
@@ -69,8 +69,8 @@ fn exact_release(source: &DirectSource, base: NonNull<u8>, count: usize) {
 }
 
 pub fn direct_resize<const B: usize, const P: usize>() {
-    let old_bytes = kani::any_slice_mut_unbounded::<u8>();
-    let new_bytes = kani::any_slice_mut_unbounded::<u8>();
+    let old_bytes = kani::arbitrary::any_slice_mut_unbounded::<u8>();
+    let new_bytes = kani::arbitrary::any_slice_mut_unbounded::<u8>();
     kani::assume(old_bytes.len() <= u32::MAX as usize);
     kani::assume(new_bytes.len() > 0 && new_bytes.len() <= u32::MAX as usize);
     let old_size: usize = kani::any();
@@ -156,7 +156,7 @@ pub fn direct_resize<const B: usize, const P: usize>() {
 }
 
 pub fn invalid_resize<const B: usize, const P: usize>() {
-    let old_bytes = kani::any_slice_mut_unbounded::<u8>();
+    let old_bytes = kani::arbitrary::any_slice_mut_unbounded::<u8>();
     kani::assume(old_bytes.len() == PAGE);
     let pointer = old_bytes.as_mut_ptr();
     kani::assume(pointer.addr().is_multiple_of(PAGE));
@@ -183,7 +183,7 @@ pub fn invalid_resize<const B: usize, const P: usize>() {
 }
 
 pub fn failure_release_control() {
-    let bytes = kani::any_slice_mut_unbounded::<u8>();
+    let bytes = kani::arbitrary::any_slice_mut_unbounded::<u8>();
     kani::assume(bytes.len() == PAGE);
     let base = bytes.as_mut_ptr();
     kani::assume(base.addr().is_multiple_of(PAGE));
@@ -203,8 +203,8 @@ pub fn failure_release_control() {
 }
 
 pub fn copied_prefix_control() {
-    let old_bytes = kani::any_slice_mut_unbounded::<u8>();
-    let new_bytes = kani::any_slice_mut_unbounded::<u8>();
+    let old_bytes = kani::arbitrary::any_slice_mut_unbounded::<u8>();
+    let new_bytes = kani::arbitrary::any_slice_mut_unbounded::<u8>();
     kani::assume(old_bytes.len() == PAGE && new_bytes.len() == PAGE * 2);
     let old_pointer = old_bytes.as_mut_ptr();
     let new_pointer = new_bytes.as_mut_ptr();
