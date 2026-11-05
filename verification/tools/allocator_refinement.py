@@ -141,12 +141,7 @@ def stage(output, control):
 
 
 def require_logical_rejection(log, exit_code, main_goal):
-    creusot.require(type(exit_code) is int and exit_code == 1, 'Unexpected logical control exit code')
-    errors = re.findall(r'^(?:Error:|error:|error\[[^]]+\]:).*$', log, re.M)
-    creusot.require(re.findall(r'^Goal Coma\.([^:\s]+):', log, re.M) == [main_goal]
-        and errors == ['Error: 1 unproved file', "Error: 'why3find prove' failed"]
-        and 'panicked at' not in log and 'internal compiler error' not in log,
-        'Unexpected logical control diagnostics')
+    creusot.require_logical_rejection(log, exit_code, main_goal)
 
 
 def run(control, translate_only=False):
