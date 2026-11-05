@@ -122,20 +122,32 @@ def run(suite, timeout):
     before, tools = snapshot(), kani.kani_install.capture(kani.TEMP)
     output = output_dir(suite)
     staged = stage(output, suite)
-    receipt = run_receipt.write(ROOT, output, {'sources': before, 'staged': staged, 'toolIdentity': tools, 'hostStackBytes': list(resource.getrlimit(resource.RLIMIT_STACK)),
+    if suite.startswith('dense-'):
+        scope = ('native64 actual dense VecMemory callback; initialized 32-byte Vec, arbitrary u8 '
+                 'values, eight mutation offsets, full native read range arithmetic; exact native '
+                 'Ok/Err passthrough and byte frames; not sparse VecBounds admission')
+        representation = 'ordinary Vec<u8> with 32 initialized bytes'
+    elif suite == 'rejection-positive':
+        scope = ('native64 actual initialization/reopen rejection of a 65537-byte partial-page '
+                 'Vec; full native query index over that object; unchanged owner and bytes')
+        representation = 'ordinary Vec<u8> with 65537 initialized bytes'
+    else:
+        scope = ('native64 actual provider/region source, five preallocated pages; callback research '
+                 'assumes explicit reviewed saved-image fields; native exact image/reopen evidence '
+                 'is complementary, not a formal history bridge; no growth/release/arbitrary histories')
+        representation = ('ordinary Vec<u8> for actual initialization' if suite == 'initialization-research'
+                          else 'safe Vec<[u8;8]>::into_flattened; not arbitrary allocation histories')
+    receipt = run_receipt.write(ROOT, output, {'sources': before, 'staged': staged, 'toolIdentity': tools,
+        'hostStackBytes': list(resource.getrlimit(resource.RLIMIT_STACK)),
         'loopUnwind': {'default': 10, INITIALIZE_LOOP: 50, FIXTURE_LOOP: 50},
-        'objectRepresentation': 'safe Vec<[u8;8]>::into_flattened; not arbitrary Vec allocation histories',
-        'scope': ('native64 actual dense callback, initialized 32-byte Vec, symbolic values/offsets and full native range arithmetic; ' if suite.startswith('dense-') else 'native64 actual provider/region source; five preallocated ')
-                 + 'pages; callback research assumes explicit reviewed saved-image fields; native byte equality '
-                 'and full reopen check production initialize/install/Store/Runtime/Store history '
-                 'complementarily, not a formal history bridge; no growth, release '
-                 'or arbitrary prior histories; concrete byte/loan frames under Kani model; not a '
-                 'generic Rust provenance, Wasm RuntimePages or allocator-growth theorem'})
+        'objectRepresentation': representation,
+        'scope': scope + '; concrete native byte/access checks under Kani model, not a generic Rust '
+                         'provenance, Wasm RuntimePages or allocator-growth theorem'})
     env = kani.environment()
     env['CARGO_HOME'] = str(kani.TEMP / 'native-callbacks-cargo-home')
     env['RUSTFLAGS'] = '--edition=2024 -A dead_code --check-cfg=cfg(test)'
     command = [kani.LAUNCHER / 'kani', output / 'main.rs', '--target-dir', output / 'target',
-               '-Z', 'unstable-options', '--harness-timeout', str(timeout) + 's',
+               '-Z', 'unstable-options', '--default-unwind', '10', '--harness-timeout', str(timeout) + 's',
                '--export-json', output / 'result.json']
     for harness in sorted(SUITES[suite][1]):
         command += ['--harness', harness]

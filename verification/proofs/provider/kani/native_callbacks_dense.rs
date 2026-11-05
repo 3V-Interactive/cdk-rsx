@@ -56,7 +56,12 @@ fn actual_dense_callback_frames_loans_rejoins_owner_and_returns_error() {
             if fail { Err(Error::Bounds) } else { Ok(23usize) }
         });
         assert!(calls == 1);
-        assert!(returned == if fail { Err(Error::Bounds) } else { Ok(23usize) });
+        let correct = match returned {
+            Ok(number) => !fail && number == 23,
+            Err(Error::Bounds) => fail,
+            Err(_) => false,
+        };
+        assert!(correct);
         assert!(current.bytes[8 + index] == value);
         assert!(before[index] == initial && after[index] == initial);
         // The neighbor loans end before the next owner operation.

@@ -9,6 +9,7 @@ import subprocess
 import uuid
 
 import creusot
+import creusot_frontend
 import provider_resource
 import run_receipt
 
@@ -47,7 +48,14 @@ def stage(output):
     return {str(p.relative_to(output)): creusot.sha(p) for p in output.rglob('*') if p.is_file()}
 
 
+def validate_rejection(log, code):
+    creusot_frontend.require_compile_rejection(log, code,
+        'forbidden dyn type: dyn memory::region::RetainedBounds '
+        '(dyn support is currently minimal, please open an issue to improve this feature)')
+
+
 def run():
+    run_receipt.checkout(ROOT)
     creusot.validate_source()
     binaries = creusot.validate_binaries()
     inputs = [PROOF, MEMORY, REGION, ERROR, POOL, Path(__file__), Path(creusot.__file__),
@@ -55,6 +63,9 @@ def run():
         Path(creusot.__file__).with_suffix('.toml'), Path(creusot.__file__).with_suffix('.nix'),
         *creusot.FRONTEND_PATCHES,
         *[creusot.PROOF_DIR / name for name in ('Cargo.toml', 'Cargo.lock', 'why3find.json')]]
+    inputs += [p for p in (ROOT / 'verification/tools').iterdir()
+               if p.is_file() and p.suffix in ('.py', '.toml', '.nix', '.patch')]
+    inputs = list(dict.fromkeys(inputs))
     before = {str(p.relative_to(ROOT)): creusot.sha(p) for p in inputs}
     output = creusot.TEMP / ('native-callback-frontend-' + datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%SZ') + '-' + uuid.uuid4().hex[:8])
     output.mkdir()
@@ -72,7 +83,8 @@ def run():
     receipt.verify()
     creusot.require(before == {str(p.relative_to(ROOT)): creusot.sha(p) for p in inputs}, 'Frontend inputs changed')
     creusot.require(creusot.validate_binaries() == binaries, 'Frontend pinned tools changed')
-    print(json.dumps({'status': 'EXPERIMENTAL_UNQUALIFIED', 'compileExit': result.returncode,
+    validate_rejection((output / 'run.log').read_text(), result.returncode)
+    print(json.dumps({'status': 'BLOCKED_FRONTEND', 'compileExit': result.returncode,
                       'output': str(output)}, indent=2), flush=True)
     return output, result.returncode
 
