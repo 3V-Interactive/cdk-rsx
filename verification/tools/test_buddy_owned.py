@@ -93,6 +93,10 @@ class OwnedBuddy(unittest.TestCase):
             ('OWNED_BUDDY_NATIVE_PASS\nextra', 0, False)):
             with self.subTest(log=log, code=code), self.assertRaises(RuntimeError):
                 subject.validate_native(log, code, negative)
+        expected = 'thread main panicked at source.rs:1\n' + subject.NEGATIVE + '\n'
+        for fatal in ('LLVM ERROR: crash\n', 'fatal: unrelated\n', 'Segmentation fault\n'):
+            with self.subTest(fatal=fatal), self.assertRaises(RuntimeError):
+                subject.validate_native(expected + fatal, 101, True)
 
 
 if __name__ == '__main__':
