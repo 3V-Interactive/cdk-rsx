@@ -38,6 +38,8 @@ On normal return:
   limit; its refusal preserves the original byte count.
 
 Creusot closed **2 files / 27 freshly enumerated goals / 27 prover leaves**.
+That count belongs to historical factory `bf18bab6` above; it does not include
+the owning caller extension described below.
 The [explicit original inventory](../../proofs/ashroot/creusot/original_goals.toml)
 classifies **22 derived files / 40 goals as unproved**. They are separate from
 the checked scope, and the runner rejects imports of their RowId/Error/Limits
@@ -53,6 +55,68 @@ specifications supply Vec push, scalar checked arithmetic, size and Result/Try
 behavior. These are trusted library contracts; collection internals, allocation,
 custom comparator laws and owning resources are not proved here. The original
 trusted target functions are erasure targets, never checked proof callees.
+
+The current collection-leaf domain is explicit: key `Eq` and `Ord` must be pure,
+deterministic and total; `eq(a, b)` must return exactly whether their deep models
+are equal, and `cmp(a, b)` must return the deep models' `cmp_log` result. The
+logical order must satisfy `OrdLogic`'s total-order laws. Borrowed-key lookup
+must preserve the same ordering, as required by `BTreeSet`. These are behavioral
+premises of the trusted std leaves, not theorems established by writing an
+arbitrary `K: Ord + DeepModel` bound. The proof additionally **requires** the
+encoded `model_injective::<K>()`: equal deep models imply equal logical key
+values. Thus distinct keys cannot collapse into one modeled identity. The
+`RowId` model retains both table and key, and the BTreeSet leaves explicitly
+require injectivity for their element type. Pinned Creusot `cmp.rs` gives the
+Eq/Ord model contracts; this proof does not import unproved derived comparator
+bodies as program callees or establish user comparator purity/termination.
+The behavioral premises apply to both keys and RowId elements. Their lift
+through RowId's source-derived fieldwise Eq and lexicographic Ord is trusted;
+the derived implementations remain in the explicit unproved original inventory.
+
+The [owning caller](../../proofs/ashroot/creusot/client.rs) starts with an actual
+empty Vec and two actual empty BTreeSets, then calls checked `admit` twice for
+distinct `u64` keys. Every normal return preserves exact rows/set membership,
+`affected == rows.len()` and a length bound of two. Success contains exactly
+the two ordered rows and four RowId sizes of charged bytes. Resource refusal
+remains possible at either reserve; no success law is assumed for allocation.
+The caller contract also permits Limit: admission's checked postcondition does
+not export an iff characterization of that refusal, even when these concrete
+limits suffice. The caller does not assume a stronger whole-admission contract.
+The caller requires representable four-record charging for its concrete row
+type. The only new constructor leaf is `BTreeSet::new`'s empty finite-set view;
+the pinned Vec specification already supplies empty `Vec::new`. This is a
+consumer of the admission theorem, not a whole-planner or physical-owner proof.
+
+The staged erasure-target audit independently removes only the inserted trusted
+attribute and generic model bounds and requires exact original complete-item
+bytes, including signatures. Checked code cannot call or alias these unchecked
+targets. The altered-body erasure control and original false admission
+postcondition remain; a separate caller control falsely requires a successful
+two-admission result to contain one row. Qualification of this extension is
+recorded separately from the historical 27-goal result.
+
+The owning-consumer extension froze factory
+`6b34b875ee8bb11b13e695ed16dbd4a0d2e6a594`, SDK
+`16bbcc1f2f4a312631cad3ce74c6b2f044d09cd3`, before qualification. The normal
+runner closed **3 files / 32 enumerated goals / 32 prover leaves**: eight charge
+goals, nineteen admission goals and five owning-caller goals. The 22 original
+derived files / 40 goals remain explicitly unproved. The altered-body control
+failed only its designated strict-erasure check. The false admission control
+closed 76 prover leaves with exactly its designated admission leaf open; the
+independent false caller control closed 50 leaves with exactly its designated
+caller leaf open. Both controls inventory the same complete 32-goal scope.
+The Python cohort passed **103 tests**, including full-item erasure-target
+mutation and unchecked call/import/alias rejection regressions.
+
+Fresh native checks separately froze factory
+`eaed735d947e527eba5a36e8fdc2da2761e450aa`, the same SDK pin, and passed all eight
+complete-planner positive tests and all five designated false-result controls.
+These retain their finite native scope above. An initial caller draft could
+not prove exclusion of Limit from admission's weaker exported contract; that
+claim was removed. The first expanded admission-control translation hit the
+host Rust macro recursion limit; the proof crate now sets it to 256. Neither
+rejected attempt is counted as qualification. No production body, tool pin,
+allocation outcome or full-planner theorem was changed to obtain these results.
 
 A planner consumer must establish complete immutable reverse-entry enumeration,
 presence observations consistent with the same database snapshot, lawful key
