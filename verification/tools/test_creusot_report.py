@@ -7,6 +7,7 @@ from unittest.mock import patch
 import subprocess
 
 import creusot_report as checker
+import creusot
 
 
 def leaf():
@@ -289,6 +290,7 @@ end
 
         with patch.object(checker.subprocess, 'run', side_effect=print_theory):
             return checker.goal_inventory(proof, {'example/proof.json': 'vc_example'}, binary,
+                translation_root=proof,
                 load_paths=[imports], config=config, cwd=root, env={}, output_dir=root / 'printed')
 
     def test_enumeration_precedes_reports_and_required_import_cannot_disappear(self):
@@ -331,6 +333,82 @@ end
                 elif mutation == 'missing': fixture[2].unlink()
                 else: (fixture[0] / 'extra.coma').write_text('another translated obligation')
                 with self.assertRaises(RuntimeError): self.enumerate(root, fixture)
+
+
+class WholeCrateGoalInventory(unittest.TestCase):
+    """Run the actual pinned task printer on tiny Coma inputs; never invoke a solver."""
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory(dir=creusot.TEMP)
+        self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name)
+        self.crate = self.root / 'crate'
+        self.proof = self.crate / 'proof'
+        self.proof.mkdir(parents=True)
+        self.source = self.proof / 'example.coma'
+        self.source.write_text('goal vc_example: true\ngoal vc_imported: true\n')
+        self.original = self.crate / 'original.coma'
+        self.original.write_text('goal vc_original: true\ngoal refines: true\n')
+        self.original_goals = {'original.coma': frozenset(('vc_original', 'refines'))}
+
+    def enumerate(self):
+        creusot.validate_binaries()
+        return checker.goal_inventory(self.proof, {'example/proof.json': 'vc_example'},
+            creusot.TOOL / 'bin/why3', translation_root=self.crate,
+            original_source_goals=self.original_goals,
+            load_paths=[creusot.TOOL / 'share/why3find/packages/creusot'],
+            config=creusot.TOOL / 'creusot_why3.conf', cwd=self.root, env=creusot.environment(self.root),
+            output_dir=self.root / 'printed')
+
+    def test_all_goals_are_printed_and_original_goals_are_explicitly_unproved(self):
+        inventory = self.enumerate()
+        self.assertEqual(inventory.goals, {'example/proof.json': frozenset(('vc_example', 'vc_imported'))})
+        self.assertEqual(inventory.original_source_goals, self.original_goals)
+        self.assertFalse(any(self.crate.rglob('proof.json')))
+        value = {'profile': [], 'proofs': {'Coma': {'vc_example': leaf(), 'vc_imported': leaf()}}}
+        checker.validate_report(value, 'vc_example', inventory.goals['example/proof.json'])
+        del value['proofs']['Coma']['vc_imported']
+        with self.assertRaisesRegex(RuntimeError, 'Missing or unexpected verification goals'):
+            checker.validate_report(value, 'vc_example', inventory.goals['example/proof.json'])
+
+    def test_missing_or_changed_original_goals_and_extra_outside_files_fail(self):
+        for mutation in ('missing-file', 'missing-goal', 'extra-goal', 'extra-file', 'extra-goalless-file'):
+            with self.subTest(mutation=mutation):
+                self.original.write_text('goal vc_original: true\ngoal refines: true\n')
+                if mutation == 'missing-file': self.original.unlink()
+                elif mutation == 'missing-goal': self.original.write_text('goal vc_original: true\n')
+                elif mutation == 'extra-goal': self.original.write_text('goal vc_original: true\ngoal refines: true\ngoal vc_hidden: true\n')
+                else: (self.crate / 'extra.coma').write_text('goal vc_hidden: true\n' if mutation == 'extra-file' else '')
+                try:
+                    with self.assertRaisesRegex(RuntimeError, 'original-source Coma files|goal classification'):
+                        self.enumerate()
+                finally:
+                    __import__('shutil').rmtree(self.root / 'printed')
+                    (self.crate / 'extra.coma').unlink(missing_ok=True)
+
+    def test_outside_translation_changes_are_bound_after_enumeration(self):
+        inventory = self.enumerate()
+        self.original.write_text('goal vc_original: false\ngoal refines: true\n')
+        with self.assertRaisesRegex(RuntimeError, 'changed after goal enumeration'):
+            inventory.verify()
+
+    def test_unclassified_outside_goals_cannot_be_ignored(self):
+        self.original_goals = {}
+        with self.assertRaisesRegex(RuntimeError, 'Unregistered original-source'):
+            self.enumerate()
+
+
+class OriginalDerivedHelpers(unittest.TestCase):
+    def test_unchecked_local_and_container_helpers_are_rejected(self):
+        for helper in ('eq_Run', 'ne_ref_Run', 'eq_Option_Run', 'eq_Result_unit_PoolError',
+                       'clone_Config', 'fmt_Owner', 'assert_fields_are_eq_PoolError'):
+            with self.subTest(helper=helper), self.assertRaisesRegex(RuntimeError, 'Unchecked original-derived'):
+                checker.audit_checked_coma('let ' + helper + ' = any')
+
+    def test_existing_qualified_wrapper_names_remain_distinct(self):
+        checker.audit_checked_coma('let owner_eq = any\nlet owner_ne = any\nlet run_eq = any\n'
+                                   'let run_ne = any\nlet option_run_eq = any\nlet option_run_ne = any\n')
+        self.assertEqual(len(creusot.ORIGINAL_SOURCE_GOALS), 20)
+        self.assertEqual(sum(map(len, creusot.ORIGINAL_SOURCE_GOALS.values())), 25)
 
 
 if __name__ == '__main__':

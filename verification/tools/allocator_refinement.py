@@ -162,6 +162,7 @@ def run(control, translate_only=False):
     creusot.require(result.returncode == 0, 'Allocator translation failed: ' + str(output / 'run.log'))
     root = output / 'verif/page_pool_creusot_rlib/proof'
     inventory = creusot_report.goal_inventory(root, EXPECTED, creusot.TOOL / 'bin/why3',
+        translation_root=output / 'verif/page_pool_creusot_rlib',
         load_paths=[creusot.TOOL / 'share/why3find/packages/creusot'], config=creusot.TOOL / 'creusot_why3.conf',
         cwd=output, env=env, output_dir=output / 'goal-inventory')
     if translate_only:
