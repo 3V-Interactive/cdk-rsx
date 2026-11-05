@@ -232,5 +232,25 @@ validator or main positive branch changes. The existing ceiling producer is an
 independent arithmetic check, not an added tautology. Other model controls keep
 their existing single-file selection and admission. Forty-eight source-only
 unit tests cover selection in both stages, exact report/import populations,
-process/root diagnostics and unchanged rejection rules. Fresh translation and
-actual paired-control qualification are still required for this runner repair.
+process/root diagnostics and unchanged rejection rules.
+
+Fresh qualification at runner source
+`a7bcc7d609ad4cdc908f9c513850bb041027dd04`, unchanged SDK
+`409a7176096c06c2dd9b7e491e8dc630951e83b4`, and immutable tool
+`6jsb7a72jzazhdgzpil4sh0w75lk8a70` passes. The default translation first refreshes
+all seven native bridge suites and passes strict erasure and the complete
+180-file/657-goal inventory, with twenty original-derived files/twenty-five
+goals separately unproved. Its exact 32-file staged hash map and every printed
+goal-file/name set match the full positive run at `29d92b04`; that earlier full
+proof retains its source identity and was not rerun under this control-only
+runner change.
+
+Both paired controls then refresh their own seven native producer suites and
+complete source inventory. Count and equality each admit exactly two reports,
+two goals, one closed ceiling-producer leaf and one designated open leaf, with
+exit code 1 and only the expected root failure diagnostics. Independent report
+consumption confirms these populations. Each staged map differs from the
+default only by its exact authored false-model mutation in `counting.rs` or
+`equality.rs`. Source and tool inputs stayed unchanged throughout all three
+jobs. These are qualified rejection controls, not proofs of the false models
+or new allocator/runtime guarantees.
