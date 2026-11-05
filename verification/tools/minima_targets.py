@@ -61,6 +61,11 @@ def execution_environment():
     return env
 
 
+def verify_dependencies(access_path, dependencies, expected_hash):
+    kani.require(access_path.resolve(strict=True) == dependencies
+        and tree_hash(dependencies) == expected_hash, 'Target dependency identity changed')
+
+
 def validate_execution(result, mode):
     kani.require(mode in ('baseline', 'fixed') and type(result) is dict
         and set(result) == {'mode', 'directWasm', 'pocketIc', 'response', 'work'}
@@ -134,8 +139,8 @@ def run(mode, revision, pocket_ic):
         kani.require(sdk_source(evaluated['commit'])[0] == evaluated, 'Evaluated SDK source changed')
         kani.require(before == {name: kani.sha(ROOT / name) for name in before}, 'Target source changed')
         kani.require(kani.sha(rustc) == compiler_hash and kani.sha(pic) == pic_hash
-            and kani.sha(node) == node_identity['sha256']
-            and tree_hash(dependencies) == dependency_hash, 'Target execution input changed')
+            and kani.sha(node) == node_identity['sha256'], 'Target execution input changed')
+        verify_dependencies(ROOT / 'tests/pocketic/node_modules', dependencies, dependency_hash)
 
     with (output / 'compile.log').open('w') as log:
         for target in ('x86_64-unknown-linux-gnu', 'wasm32-unknown-unknown'):
