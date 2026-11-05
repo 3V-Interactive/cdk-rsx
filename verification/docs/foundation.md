@@ -24,11 +24,15 @@ Wasm saved-format refinement remains open.
 
 The [report inventory gate](report-inventory.md), [Kani authentication](workstreams/kani-provenance.md)
 and [diagnostic repairs](workstreams/gate-hygiene.md) bind complete reports to
-source and tools. The qualified [index](workstreams/index-frontend.md) and
-[permission-place](workstreams/perm-place-frontend.md) frontend fragments retain
-strict erasure. The earlier independent [Astra](reviews/astra-foundation-20261104.md)
-and [Claude](reviews/claude-foundation-20261105.md) reviews are historical source
-reviews, not solver evidence; final fifth-batch reviews are still pending.
+source and tools. Final source reviews exposed and repaired indexed-read,
+nested-bounds and permission-callee correspondence bugs. The repaired
+[index](workstreams/index-frontend.md) and
+[permission-place](workstreams/perm-place-frontend.md) fragments retain strict
+erasure and freshly executed native witnesses. Independent maximum-effort
+[Astra](reviews/astra-foundation-repairs-batch5-20261105.md) and
+[Claude Fable 5.1](reviews/claude-foundation-repairs-batch5-20261105.md) repair
+reviews preserve the findings, fixes and remaining scope. They are source
+reviews; complete core proof/control acceptance remains separate.
 
 ## Dependency order
 
