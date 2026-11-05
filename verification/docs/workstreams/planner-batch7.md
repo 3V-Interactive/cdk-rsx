@@ -69,6 +69,9 @@ values. Thus distinct keys cannot collapse into one modeled identity. The
 require injectivity for their element type. Pinned Creusot `cmp.rs` gives the
 Eq/Ord model contracts; this proof does not import unproved derived comparator
 bodies as program callees or establish user comparator purity/termination.
+The behavioral premises apply to both keys and RowId elements. Their lift
+through RowId's source-derived fieldwise Eq and lexicographic Ord is trusted;
+the derived implementations remain in the explicit unproved original inventory.
 
 The [owning caller](../../proofs/ashroot/creusot/client.rs) starts with an actual
 empty Vec and two actual empty BTreeSets, then calls checked `admit` twice for
@@ -91,6 +94,29 @@ targets. The altered-body erasure control and original false admission
 postcondition remain; a separate caller control falsely requires a successful
 two-admission result to contain one row. Qualification of this extension is
 recorded separately from the historical 27-goal result.
+
+The owning-consumer extension froze factory
+`6b34b875ee8bb11b13e695ed16dbd4a0d2e6a594`, SDK
+`16bbcc1f2f4a312631cad3ce74c6b2f044d09cd3`, before qualification. The normal
+runner closed **3 files / 32 enumerated goals / 32 prover leaves**: eight charge
+goals, nineteen admission goals and five owning-caller goals. The 22 original
+derived files / 40 goals remain explicitly unproved. The altered-body control
+failed only its designated strict-erasure check. The false admission control
+closed 76 prover leaves with exactly its designated admission leaf open; the
+independent false caller control closed 50 leaves with exactly its designated
+caller leaf open. Both controls inventory the same complete 32-goal scope.
+The Python cohort passed **103 tests**, including full-item erasure-target
+mutation and unchecked call/import/alias rejection regressions.
+
+Fresh native checks separately froze factory
+`eaed735d947e527eba5a36e8fdc2da2761e450aa`, the same SDK pin, and passed all eight
+complete-planner positive tests and all five designated false-result controls.
+These retain their finite native scope above. An initial caller draft could
+not prove exclusion of Limit from admission's weaker exported contract; that
+claim was removed. The first expanded admission-control translation hit the
+host Rust macro recursion limit; the proof crate now sets it to 256. Neither
+rejected attempt is counted as qualification. No production body, tool pin,
+allocation outcome or full-planner theorem was changed to obtain these results.
 
 A planner consumer must establish complete immutable reverse-entry enumeration,
 presence observations consistent with the same database snapshot, lawful key
