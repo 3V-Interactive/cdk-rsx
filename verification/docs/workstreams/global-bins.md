@@ -124,3 +124,9 @@ algorithms. The original two-band checkpoint above retains its historical source
 identity. The follow-up changes only verification instantiations, complete
 source/helper inventories and their reviewed contract hash; no SDK semantics,
 layout, instruction path or solver budget changes.
+
+The final post-commit follow-up at code commit `3ac21257` passes nine native
+harnesses, all 28 covers, three exact native negatives, 23 model obligations and
+both model negatives. All 209 component runner tests pass. Both policies retain
+the same shared assertion/cover bodies; the policy-inventory regression rejects
+missing ordinary instantiations or a history without its shared clauses.
