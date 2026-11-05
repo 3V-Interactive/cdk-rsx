@@ -40,8 +40,12 @@ allocation/release and physical span ownership remain open.
 The [indexing](docs/workstreams/index-frontend.md) and
 [restricted permission-place](docs/workstreams/perm-place-frontend.md) frontend
 extensions have effect-order and pointer-capture rejection controls. The final
-audit's index evaluation-order repair and required fresh qualification are
-tracked in the indexing note. The [interim handoff audit](docs/workstreams/handoff-audit.md)
+audit's index evaluation-order and permission-callee repairs, native witnesses
+and fresh qualification are tracked in those notes. Independent maximum-effort
+[Astra](docs/reviews/astra-foundation-repairs-batch5-20261105.md) and
+[Claude Fable 5.1](docs/reviews/claude-foundation-repairs-batch5-20261105.md) repair
+reviews retain the exact source identities and open boundaries.
+The [interim handoff audit](docs/workstreams/handoff-audit.md)
 records the conditions still required by the active resource/initialization work;
 it is separate from the final independent reviews.
 
