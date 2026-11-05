@@ -11,9 +11,12 @@ import uuid
 import creusot
 import creusot_frontend
 import creusot_report
+import native_witness
 
 FIXTURE = creusot.ROOT / 'verification/proofs/toolchain/creusot/indexing.rs'
 NATIVE_FIXTURE = FIXTURE.with_name('indexing_native.rs')
+NATIVE_WITNESSES = ((NATIVE_FIXTURE,
+    'INDEX_READ_AFTER_EFFECT; EACH_BOUNDS_CHECK_BEFORE_NEXT_INDEX; ASSIGNMENT_RHS_FIRST'),)
 FUNCTIONS = ('checked_read', 'checked_write', 'checked_combine', 'checked_nested', 'checked_selected_array',
              'checked_read_after_index', 'checked_read_after_index_spelled', 'read_after_index_client',
              'checked_nested_read_effect', 'checked_nested_write_effect', 'checked_nested_compound_effect')
@@ -132,27 +135,31 @@ def cases(source):
     ]
 
 
-def verify_inputs(paths, before, staged, hashes, binaries):
+def verify_inputs(paths, before, staged, hashes, binaries, native=None, witnesses=()):
     creusot.require(hashes == {str(p): creusot.sha(p) for p in staged}, 'Index staged input changed')
     creusot.require(before == {str(p.relative_to(creusot.ROOT)): creusot.sha(p) for p in paths}, 'Index proof input changed')
     creusot.require(creusot.validate_binaries() == binaries, 'Index tool changed')
+    if native is not None:
+        native_witness.verify(native, witnesses, paths, before)
 
 
 def qualify(fixture, functions, build_cases, *, extra_inputs=(), prefix='index', logical_negatives=None,
-            compiler_controls=None, translation_modules=()):
+            compiler_controls=None, translation_modules=(), native_witnesses=()):
     creusot.validate_source()
     binaries = creusot.validate_binaries()
     paths = [fixture, Path(__file__), *extra_inputs, Path(creusot.__file__), Path(creusot_report.__file__),
              Path(creusot_frontend.__file__), Path(creusot.__file__).with_suffix('.toml'),
+             *native_witness.INPUTS, *[source for source, _ in native_witnesses],
              *creusot.FRONTEND_PATCHES,
              *[creusot.PROOF_DIR / n for n in ('Cargo.toml', 'Cargo.lock', 'why3find.json')]]
     before = {str(p.relative_to(creusot.ROOT)): creusot.sha(p) for p in paths}
     output = creusot.TEMP / ('creusot-' + prefix + '-' + datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%SZ') + '-' + uuid.uuid4().hex[:8])
     output.mkdir()
+    native = native_witness.qualify(output / 'native', native_witnesses, paths, before) if native_witnesses else None
     (output / 'inputs.json').write_text(json.dumps({
         'factory': creusot.git(creusot.ROOT, 'rev-parse', 'HEAD'),
         'sdk': creusot.git(creusot.ROOT / 'cdk-rsx', 'rev-parse', 'HEAD'),
-        'sources': before, 'tool': str(creusot.TOOL.resolve()),
+        'sources': before, 'tool': str(creusot.TOOL.resolve()), 'native_witnesses': native,
     }, indent=2) + '\n')
     print('Index qualification: ' + str(output), flush=True)
     expected = creusot_frontend.expected_reports(functions)
@@ -179,7 +186,7 @@ def qualify(fixture, functions, build_cases, *, extra_inputs=(), prefix='index',
                 selected, '--only=coma', '--', '--locked', '--offline']
         with (directory / 'run.log').open('w') as log:
             result = subprocess.run(argv, cwd=directory, env=env, stdout=log, stderr=subprocess.STDOUT, timeout=240)
-        verify_inputs(paths, before, staged, hashes, binaries)
+        verify_inputs(paths, before, staged, hashes, binaries, native, native_witnesses)
         if compiler_control:
             compiler_control((directory / 'run.log').read_text(), result.returncode, staged[0])
             print('EXPECTED_COMPILER_REJECTION ' + label, flush=True)
@@ -200,7 +207,7 @@ def qualify(fixture, functions, build_cases, *, extra_inputs=(), prefix='index',
                 result = subprocess.run([str(creusot.TOOL / 'bin/cargo-creusot'), 'creusot', '--only=prove',
                     '-j', '4', selected, '--', '--locked', '--offline'],
                     cwd=directory, env=env, stdout=log, stderr=subprocess.STDOUT, timeout=240)
-            verify_inputs(paths, before, staged, hashes, binaries)
+            verify_inputs(paths, before, staged, hashes, binaries, native, native_witnesses)
             if negative_file:
                 log = (directory / 'run.log').read_text()
                 creusot.require(result.returncode != 0
@@ -218,8 +225,8 @@ def qualify(fixture, functions, build_cases, *, extra_inputs=(), prefix='index',
 
 
 def run():
-    qualify(FIXTURE, FUNCTIONS, cases, extra_inputs=[NATIVE_FIXTURE], logical_negatives=LOGICAL_NEGATIVES,
-            translation_modules=TRANSLATION_MODULES)
+    qualify(FIXTURE, FUNCTIONS, cases, logical_negatives=LOGICAL_NEGATIVES,
+            translation_modules=TRANSLATION_MODULES, native_witnesses=NATIVE_WITNESSES)
 
 
 if __name__ == '__main__':
@@ -227,6 +234,6 @@ if __name__ == '__main__':
         with (creusot.TEMP / '.creusot-runner.lock').open('w') as lock:
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
             run()
-    except (RuntimeError, subprocess.CalledProcessError, subprocess.TimeoutExpired, BlockingIOError) as error:
+    except (RuntimeError, OSError, subprocess.CalledProcessError, subprocess.TimeoutExpired, BlockingIOError) as error:
         print('Index qualification refused: ' + str(error), file=sys.stderr)
         sys.exit(1)
