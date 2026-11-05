@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Read-only content admission for the pinned Kani/native-Rust installation.
 
-The release archive authenticates Kani-owned executables, libraries and models.
+The release archive authenticates Kani-owned executables, libraries and models,
+with exactly one reviewed, content-pinned replacement of bin/cbmc.
 Authored pins identify the previously provisioned native Rust and launcher
 inputs. They are bootstrap trust anchors, not a proof of compiler correctness or
 of the external ELF loader/system libraries. No tool is executed or installed.
@@ -10,13 +11,15 @@ from pathlib import Path, PurePosixPath
 import hashlib
 import io
 import json
+import re
 import stat
 import tarfile
 import tomllib
 
 
 HERE = Path(__file__).resolve()
-INPUTS = (HERE, HERE.with_suffix('.toml'), HERE.with_name('kani.toml'))
+PATCH = HERE.with_name('cbmc-nested-offset.patch')
+INPUTS = (HERE, HERE.with_suffix('.toml'), HERE.with_name('kani.toml'), PATCH)
 PIN = tomllib.loads(INPUTS[2].read_text())
 CLOSURE = tomllib.loads(INPUTS[1].read_text())
 
@@ -114,11 +117,21 @@ def rust_inventory(root, target):
 def capture(temp):
     """Authenticate selected inputs and return the identity for this invocation."""
     temp = Path(temp).resolve()
-    require(type(CLOSURE['schema']) is int and CLOSURE['schema'] == 1
+    require(type(CLOSURE['schema']) is int and CLOSURE['schema'] == 2
             and CLOSURE['version'] == PIN['version']
             and CLOSURE['target'] == PIN['target']
             and CLOSURE['rust_toolchain'] == PIN['rust_toolchain'],
             'Kani closure pin does not match the verifier pin')
+    require(PIN.get('home_dir') == 'kani-fixed-home', 'Only the reviewed corrected Kani home is supported')
+    backend = CLOSURE.get('backend')
+    require(type(backend) is dict and set(backend) == {'source_commit', 'patch_sha256', 'sha256', 'size'}
+            and all(type(backend[name]) is str and re.fullmatch(r'[0-9a-f]{64}', backend[name])
+                    for name in ('patch_sha256', 'sha256'))
+            and type(backend['source_commit']) is str and re.fullmatch(r'[0-9a-f]{40}', backend['source_commit'])
+            and type(backend['size']) is int and backend['size'] > 0,
+            'Incomplete or malformed corrected backend pin')
+    require(PATCH.is_file() and not PATCH.is_symlink() and file_hash(PATCH) == backend['patch_sha256'],
+            'Corrected backend source patch differs from its reviewed pin')
     home = temp / 'rustup'
     require(home.is_dir() and not home.is_symlink(),
             'Kani requires a real private Rustup home, not a shared-home symlink')
@@ -126,7 +139,9 @@ def capture(temp):
     require((provisioned / 'bin/rustc').is_file(),
             'Kani proof toolchain absent; implicit installation is not permitted')
     name = 'kani-' + PIN['version']
-    release = (temp / 'kani-home' / name).resolve(strict=True)
+    required = temp / PIN['home_dir'] / name
+    require(required.is_dir(), 'Missing corrected Kani installation; integration owner must provision it')
+    release = required.resolve(strict=True)
     require(release.is_dir(), 'Missing Kani release installation')
     rust = (release / 'toolchain').resolve(strict=True)
     require(rust == provisioned.resolve(),
@@ -138,8 +153,13 @@ def capture(temp):
             'Kani release archive differs from its published content pin')
     expected = release_inventory(archive_bytes, name)
     del archive_bytes
+    base_release = digest(expected)
+    original = expected.get('bin/cbmc')
+    require(original is not None and original[:2] == ('F', True), 'Archive lacks the executable CBMC base')
+    require(backend['sha256'] != original[3], 'Corrected backend must replace the archived backend')
+    expected['bin/cbmc'] = ('F', True, backend['size'], backend['sha256'])
     actual = inventory(release, exclude=('toolchain',))
-    require(actual == expected, 'Installed Kani executable/model tree differs from authenticated archive')
+    require(actual == expected, 'Installed Kani tree differs from archive plus its exact corrected backend')
     require((release / 'rust-toolchain-version').read_text().strip() == PIN['rust_toolchain'],
             'Kani release requests a different Rust toolchain')
     native = rust_inventory(rust, PIN['target'])
@@ -150,12 +170,15 @@ def capture(temp):
     require(digest(launcher) == CLOSURE['launcher_sha256'],
             'Kani bootstrap launchers differ from their reviewed content pin')
     return {
-        'schema': 1,
+        'schema': 2,
         'version': PIN['version'],
         'target': PIN['target'],
         'rust_toolchain': PIN['rust_toolchain'],
         'archive_sha256': PIN['bundle_sha256'],
+        'base_release_sha256': base_release,
         'release_sha256': digest(actual),
+        'backend': {**backend, 'version': PIN['cbmc_version'],
+                    'base_sha256': original[3], 'base_size': original[2]},
         'native_rust_sha256': digest(native),
         'launcher_sha256': digest(launcher),
         'release_files': sum(value[0] == 'F' for value in actual.values()),

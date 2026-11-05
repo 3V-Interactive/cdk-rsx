@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Fail-closed result validation; synthetic source-derived fixtures, no solver."""
 import copy
-from contextlib import ExitStack, redirect_stdout
+from contextlib import ExitStack, redirect_stderr, redirect_stdout
 import io
 import json
+import os
 from pathlib import Path
 import tempfile
 import tomllib
@@ -452,6 +453,35 @@ class RunStagingIntegrityTests(unittest.TestCase):
             for name in ('main.rs', 'inputs.json', body):
                 with self.subTest(suite=suite, name=name), self.assertRaisesRegex(RuntimeError, 'symlinked'):
                     self.run_fixture(suite, 'symlink:' + name)
+
+
+class FixedToolEnvironmentTests(unittest.TestCase):
+    def test_required_home_overrides_ambient_selection_and_disables_installation(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            compiler = root / 'rustup/toolchains' / kani.PIN['rust_toolchain'] / 'bin/rustc'
+            compiler.parent.mkdir(parents=True)
+            compiler.write_text('never executed\n')
+            installed = root / kani.PIN['home_dir'] / ('kani-' + kani.PIN['version'])
+            with patch.object(kani, 'TEMP', root), patch.object(kani, 'KANI', installed), \
+                 patch.dict(os.environ, {'KANI_HOME': '/untrusted', 'RUSTUP_HOME': '/untrusted',
+                     'RUSTUP_AUTO_INSTALL': '1', 'RUSTC_WRAPPER': '/untrusted'}):
+                env = kani.environment()
+            self.assertEqual(env['KANI_HOME'], str(root / 'kani-fixed-home'))
+            self.assertEqual(env['RUSTC'], str(installed / 'toolchain/bin/rustc'))
+            self.assertEqual(env['CARGO'], str(installed / 'toolchain/bin/cargo'))
+            self.assertEqual(env['RUSTUP_HOME'], str(root / 'rustup'))
+            self.assertEqual(env['RUSTUP_AUTO_INSTALL'], '0')
+            self.assertNotIn('RUSTC_WRAPPER', env)
+
+    def test_setup_is_not_a_supported_command_and_cannot_install(self):
+        self.assertFalse(hasattr(kani, 'setup'))
+        with patch.object(kani.sys, 'argv', ['kani.py', 'setup']), \
+             patch.object(kani.subprocess, 'run') as invoked, redirect_stderr(io.StringIO()):
+            with self.assertRaises(SystemExit) as result:
+                kani.main()
+        self.assertEqual(result.exception.code, 2)
+        invoked.assert_not_called()
 
 
 if __name__ == '__main__':
