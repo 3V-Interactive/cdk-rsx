@@ -131,6 +131,13 @@ EXPECTED = {
     )},
     'counting/impl_Pool_B/allocated_pages_proof/proof.json': 'vc_allocated_pages_proof_B',
     'counting/validated_count_client/proof.json': 'vc_validated_count_client_B',
+    **{f'provider/resource_admission/impl_BorrowedBacking/{name}/proof.json': f'vc_{name}'
+       for name in ('page_observation', 'base_observation', 'fixed_growth')},
+    **{f'provider/resource_admission/{name}/proof.json': f'vc_{name}' for name in (
+        'receiver_count_is_required', 'initialize_and_install_borrowed_image',
+        'metadata_word', 'decode_window', 'decoded_low_byte', 'complement_low_byte',
+        'actual_owner_witness',
+    )},
 }
 PROVERS = frozenset(('alt-ergo', 'z3', 'cvc4', 'cvc5'))
 TACTICS = frozenset(('compute_specified', 'split_vc'))
