@@ -25,6 +25,8 @@ NATIVE = ROOT / 'verification/proofs/provider/native/native_callbacks_borrows.rs
 MANIFEST = Path(__file__).with_suffix('.toml')
 PREFIX = 'memory::proofs::'
 SUITES = {
+    'initialization-research': ('native_callbacks_feasibility.rs', {PREFIX + 'actual_native_initialization_frontend'}),
+    'bounds-research': ('native_callbacks_feasibility.rs', {PREFIX + 'actual_native_bounds_frontend'}),
     'positive': ('native_callbacks.rs', {PREFIX + name for name in (
         'actual_callback_admits_exact_store_geometry',
         'actual_mutable_callback_frames_live_loans_and_rejoins_owner',
@@ -65,7 +67,7 @@ def sources():
     helpers = [p for p in (ROOT / 'verification/tools').iterdir()
                if p.is_file() and p.suffix in ('.py', '.toml', '.nix', '.patch')]
     return list(dict.fromkeys([*COMPONENTS, SUPPORT, PROOFS / 'native_callbacks.rs',
-        PROOFS / 'native_callbacks_negative.rs', NATIVE, MANIFEST, *helpers,
+        PROOFS / 'native_callbacks_negative.rs', PROOFS / 'native_callbacks_feasibility.rs', NATIVE, MANIFEST, *helpers,
         ROOT / 'cdk-rsx/ver1/rust-toolchain.toml']))
 
 
@@ -211,7 +213,7 @@ def main():
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         if args.suite in ('all', 'native'):
             native()
-        for suite in SUITES if args.suite == 'all' else (() if args.suite == 'native' else (args.suite,)):
+        for suite in [key for key in SUITES if not key.endswith('-research')] if args.suite == 'all' else (() if args.suite == 'native' else (args.suite,)):
             run(suite, args.timeout)
 
 
