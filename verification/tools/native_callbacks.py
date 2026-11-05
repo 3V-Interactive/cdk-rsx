@@ -25,6 +25,7 @@ SUPPORT = PROOFS / 'native_callbacks_support.rs'
 NATIVE = ROOT / 'verification/proofs/provider/native/native_callbacks_borrows.rs'
 MANIFEST = Path(__file__).with_suffix('.toml')
 PREFIX = 'memory::proofs::'
+FIXTURE_LOOP = '_RNvNtNtCs92CoSSnyEbs_4main6memory6proofs7fixture.0'
 INITIALIZE_LOOP = '_RNvMs_NtNtCs92CoSSnyEbs_4main6memory9page_poolINtB4_4PoolNtB6_10VecBackingE10initializeB8_.0'
 SUITES = {
     'initialization-research': ('native_callbacks_feasibility.rs', {PREFIX + 'actual_native_initialization_frontend'}),
@@ -110,13 +111,16 @@ def output_dir(label):
 def run(suite, timeout):
     key = 'native-callbacks-' + suite
     kani.kani_obligations.required(key, SUITES[suite][1])
+    run_receipt.checkout(ROOT)
     before, tools = snapshot(), kani.kani_install.capture(kani.TEMP)
     output = output_dir(suite)
     staged = stage(output, suite)
     receipt = run_receipt.write(ROOT, output, {'sources': before, 'staged': staged, 'toolIdentity': tools, 'hostStackBytes': list(resource.getrlimit(resource.RLIMIT_STACK)),
-        'loopUnwind': {'default': 10, INITIALIZE_LOOP: 50},
+        'loopUnwind': {'default': 10, INITIALIZE_LOOP: 50, FIXTURE_LOOP: 50},
         'scope': 'native64, actual unchanged VecMemory/VecBounds/Region/Pool source; five preallocated '
-                 'pages, actual initialize/install and Store/Runtime/Store claims; no growth, release '
+                 'pages; callback proof assumes explicit reviewed saved-image fields; native byte equality '
+                 'and full reopen check production initialize/install/Store/Runtime/Store history '
+                 'complementarily, not a formal history bridge; no growth, release '
                  'or arbitrary prior histories; concrete byte/loan frames under Kani model; not a '
                  'generic Rust provenance, Wasm RuntimePages or allocator-growth theorem'})
     env = kani.environment()
@@ -129,7 +133,7 @@ def run(suite, timeout):
         command += ['--harness', next(iter(SUITES[suite][1]))]
     # Keep all unwinding assertions: 50 only for the real 48-word free-summary
     # initializer; every other loop retains the smaller checked bound.
-    command += ['--cbmc-args', '--unwindset', INITIALIZE_LOOP + ':50']
+    command += ['--cbmc-args', '--unwindset', INITIALIZE_LOOP + ':50,' + FIXTURE_LOOP + ':50']
     print('Actual native callbacks ' + suite + ': ' + str(output), flush=True)
     with (output / 'run.log').open('w') as log:
         process = subprocess.run([str(x) for x in command], cwd=ROOT, env=env,
@@ -163,6 +167,7 @@ def validate_rejection(stderr, code, case, staged):
 
 
 def native():
+    run_receipt.checkout(ROOT)
     before, compiler = snapshot(), native_witness.compiler_identity()
     output = output_dir('native')
     env = native_witness.environment(Path(compiler['path']))
