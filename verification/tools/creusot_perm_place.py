@@ -21,6 +21,7 @@ def cases(source):
     return [
         ('logical', source, 'proof', None),
         ('effects', source, 'translation', None),
+        ('base-capture', source, 'capture_translation', None),
         ('pointer', edit(source, read, read.replace('pointer, own', 'core::ptr::null(), own')), 'proof', 'proof::checked_read'),
         ('field', edit(source, marker, marker.replace('.marker', '.words[0]')), 'proof', 'proof::checked_marker'),
         ('index', edit(source, read, read.replace('[index]', '[(index + 1) % 8]')), 'proof', 'proof::checked_read'),
@@ -30,10 +31,28 @@ def cases(source):
             'proof', 'proof::checked_read'),
         ('unrelated-helper', edit(source, read, 'unsafe { (*bogus_as_ref(pointer)).words[index] }'),
             'proof', 'proof::checked_read'),
-        ('repeat-pointer-effect', edit(source,
-            'unsafe { (*Perm::as_ref(effect(pointer, calls), own)).words[0] }',
-            'unsafe { effect(pointer, calls); (*Perm::as_ref(effect(pointer, calls), own)).words[0] }'),
+        ('computed-pointer', edit(source,
+            '''let observed = effect(pointer, calls);
+        unsafe { (*Perm::as_ref(observed, own)).words[0] }''',
+            'unsafe { (*Perm::as_ref(effect(pointer, calls), own)).words[0] }'),
             'translation', 'translation::checked_effect'),
+        ('repeat-pointer-effect', edit(source,
+            '''let observed = effect(pointer, calls);
+        unsafe { (*Perm::as_ref(observed, own)).words[0] }''',
+            '''effect(pointer, calls);
+        let observed = effect(pointer, calls);
+        unsafe { (*Perm::as_ref(observed, own)).words[0] }'''),
+            'translation', 'translation::checked_effect'),
+        ('index-mutates-base', edit(source,
+            'unsafe { (*Perm::as_mut(pointer, own)).words[switch(&mut cursor, replacement, trace)] = value; }',
+            'unsafe { let index = switch(&mut cursor, replacement, trace); (*Perm::as_mut(cursor, own)).words[index] = value; }'),
+            'capture_translation', 'capture_translation::checked_immutable_index'),
+        ('permission-mutates-base', edit(source,
+            '''let returned = permission_effect(&mut pointer, replacement, own);
+        let selected = pointer;
+        unsafe { (*Perm::as_mut(selected, returned)).words[index] = value; }''',
+            'unsafe { (*Perm::as_mut(pointer, permission_effect(&mut pointer, replacement, own))).words[index] = value; }'),
+            'capture_translation', 'capture_translation::checked_permission_after'),
         ('escaped-pointer', edit(source,
             'unsafe { Perm::as_ref(pointer, own) }',
             'unsafe { (*Perm::as_ref(pointer, own)).words.as_ptr().cast::<Header>().as_ref().unwrap() }'),

@@ -48,7 +48,8 @@ mod proof {
 fn effect(pointer: *const Header, calls: &mut usize) -> *const Header { *calls += 1; pointer }
 #[trusted]
 unsafe fn effect_read(pointer: *const Header, calls: &mut usize) -> u64 {
-    unsafe { (*effect(pointer, calls)).words[0] }
+    let observed = effect(pointer, calls);
+    unsafe { (*observed).words[0] }
 }
 #[trusted]
 unsafe fn bogus_as_ref<'a>(pointer: *const Header) -> &'a Header { unsafe { &*pointer } }
@@ -60,12 +61,56 @@ mod translation {
     #[requires(false)]
     #[erasure(super::effect_read)]
     unsafe fn checked_effect(pointer: *const Header, calls: &mut usize, own: Ghost<&Perm<*const Header>>) -> u64 {
-        unsafe { (*Perm::as_ref(effect(pointer, calls), own)).words[0] }
+        let observed = effect(pointer, calls);
+        unsafe { (*Perm::as_ref(observed, own)).words[0] }
     }
     // Escaping reference creation is retained, using the original erasure rule.
     #[requires(false)]
     #[erasure(super::escaping)]
     unsafe fn checked_escaping<'a>(pointer: *const Header, own: Ghost<&Perm<*const Header>>) -> &'a Header {
         unsafe { Perm::as_ref(pointer, own) }
+    }
+}
+
+#[trusted]
+fn switch(pointer: &mut *mut Header, replacement: *mut Header, trace: &mut usize) -> usize {
+    *trace += 1;
+    *pointer = replacement;
+    0
+}
+#[trusted]
+unsafe fn immutable_index(pointer: *mut Header, replacement: *mut Header, trace: &mut usize, value: u64) {
+    let mut cursor = pointer;
+    unsafe { (*pointer).words[switch(&mut cursor, replacement, trace)] = value; }
+}
+#[trusted]
+fn permission_effect<'a>(pointer: &mut *mut Header, replacement: *mut Header, own: Ghost<&'a mut Perm<*const Header>>) -> Ghost<&'a mut Perm<*const Header>> {
+    *pointer = replacement;
+    own
+}
+#[trusted]
+unsafe fn permission_after(mut pointer: *mut Header, replacement: *mut Header, index: usize, value: u64,
+    own: Ghost<&mut Perm<*const Header>>) {
+    let _ = permission_effect(&mut pointer, replacement, own);
+    let selected = pointer;
+    unsafe { (*selected).words[index] = value; }
+}
+mod capture_translation {
+    use super::*;
+    #[requires(false)]
+    #[erasure(super::immutable_index)]
+    unsafe fn checked_immutable_index(pointer: *mut Header, replacement: *mut Header, trace: &mut usize, value: u64,
+        own: Ghost<&mut Perm<*const Header>>) {
+        let mut cursor = pointer;
+        unsafe { (*Perm::as_mut(pointer, own)).words[switch(&mut cursor, replacement, trace)] = value; }
+    }
+    // This positive keeps the same mutation-before-dereference order as source.
+    #[requires(false)]
+    #[erasure(super::permission_after)]
+    unsafe fn checked_permission_after(mut pointer: *mut Header, replacement: *mut Header, index: usize, value: u64,
+        own: Ghost<&mut Perm<*const Header>>) {
+        let returned = permission_effect(&mut pointer, replacement, own);
+        let selected = pointer;
+        unsafe { (*Perm::as_mut(selected, returned)).words[index] = value; }
     }
 }
