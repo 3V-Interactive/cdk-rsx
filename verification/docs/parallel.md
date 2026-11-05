@@ -588,3 +588,40 @@ checks pass. Both completed core worktrees and their merged branches/output were
 removed after checking intended roots, clean SDK/source, preserved ancestry,
 free leases and no process references. Only the integration checkout remains
 for the fresh combined replay and independent final reviews.
+
+
+### First frozen fifth-batch replay and review findings
+
+At factory `c018e9da12b7da3fd40e4851c5fb9c62e6ca8c40` and SDK `409a7176`,
+the complete registered page-pool run closed **179 files, 657 independently
+inventoried main/imported goals and 2,610 leaves** on the former immutable `ap3`
+frontend. All five resource controls, five standard controls and the explicit
+payload-bound model control passed. Remaining old-tool phases were not run:
+after the active control completed, the verified owner scheduler was stopped
+before starting another phase. No active prover was killed or result relabelled.
+This is a historical checkpoint, not final repaired-tool qualification.
+
+The independent whole-layer reviews used Astra at maximum reasoning effort and
+the actual Claude CLI at maximum effort, whose returned modelUsage key was
+`claude-fable-5-1`. Both reviewed that same frozen factory/SDK source read-only.
+They independently identified eager builtin indexed reads; Astra also identified
+nested bounds-check timing and an equality/count producer provenance gap.
+Owner-run native controls and strict-erasure probes confirmed both frontend
+unexpected acceptances. Current scalar-index allocator consumers were not shown
+to malfunction. The generic indexing qualification is superseded pending repair.
+
+The provenance defect was independently reproduced through real report/log
+validators. Repair `3b4f9b04` seals metadata and every compiled source, reconstructs
+exact suite inputs, and updates the numeric/bin/partition consumers. Its 261
+Python tests pass; native producer/consumer replay remains pending. Further gate
+work inventories original compiler-generated trait obligations outside the
+registered proof subtree, removes unaudited Result equality from owning witnesses,
+automates all model controls and constrains local Why3 budgets. No generated
+trait obligation is silently counted as proved or made trusted.
+
+The reviewers also clarified that a pointwise ghost-cell loop contract needs a
+universal strengthening or uniformity theorem for one whole-partition call.
+Generic BorrowedBacking primitive-law correspondence remains reviewed TCB;
+checked implication wrappers and actual Wasm/world/growth authority remain next
+proof producers. No SDK implementation changed. Independent repair reviews and
+fresh qualification will use their own later source/tool identities.

@@ -95,9 +95,9 @@ fn coalesce_resource_client() {
         previous: core::ptr::null_mut(), next: core::ptr::null_mut(), free: [0; TREE_WORDS],
         live_spans: 2, available: 0, nonempty_words: 0, band: 1,
     });
-    // A valid ordinary resource, with all 256 query cells handled by the same
-    // generic contract. This witness uses one query; the caller supplies its
-    // partition projection at every cell before claiming a global theorem.
+    // This call exports conservation for one ghost-chosen query cell.
+    // Whole-partition composition needs a universally quantified contract or a
+    // checked uniformity theorem for the same execution, beyond this witness.
     let result = unsafe { release_metadata_proof(page, 32768, 7, ghost!(&mut *own), ghost!(128usize)) };
     assert!(result == (32768, 7));
     let header = unsafe { Perm::to_box(page, own) };
