@@ -5,6 +5,8 @@
 # macros remain unqualified and fail this gate.
 
 [files]
+"allocator/kani/buddy_live_count_negative.rs" = "0261342b13034fd402c10fa7d547f9ba1ceda0642d28f9e98cde641e9cef78be"
+"allocator/kani/buddy_live_count.rs" = "5a2b45d0ee8dfb86f4cb5999c1474ad914296956d10aeece4d0d3e83e8e769ad"
 "platform/kani/target_width.rs" = "07b65ba480102525beb335aea9cf8f60c71c850133aee0d1abddff93a6132b20"
 "platform/kani/target_width_negative.rs" = "fcca508519b883cf82b1efb4de652ea5f255b07cfafc6fa2c9b4156ce03e354a"
 
@@ -218,3 +220,10 @@
 
 [suites."stable-bytes-negative"]
 "adapter::proofs::negative_write_changes_neighbor" = ["stable/kani/bytes_negative.rs::negative_write_changes_neighbor", "stable/kani/byte_support.rs::stable64_size", "stable/kani/byte_support.rs::stable64_write"]
+
+[suites."buddy-live-count"]
+"transient::proofs::actual_three_page_bin_history" = ["allocator/kani/buddy_live_count.rs::actual_three_page_bin_history"]
+"transient::proofs::actual_release_live_count_prefix" = ["allocator/kani/buddy_live_count.rs::actual_release_live_count_prefix"]
+
+[suites."buddy-live-count-negative"]
+"transient::proofs::negative_release_decrements_twice" = ["allocator/kani/buddy_live_count_negative.rs::negative_release_decrements_twice"]
