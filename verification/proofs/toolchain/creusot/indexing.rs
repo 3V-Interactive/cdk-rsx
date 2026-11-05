@@ -90,6 +90,9 @@ fn receiver_order(words: &[u64; 8], trace: &mut usize) -> u64 { receiver(words, 
 #[trusted]
 fn assignment_order(words: &mut [u64; 8], trace: &mut usize) { words[mark(trace, 1)] = mark(trace, 2) as u64; }
 
+#[trusted]
+fn compound_order(words: &mut [u64; 8], trace: &mut usize) { words[mark(trace, 1)] |= mark(trace, 2) as u64; }
+
 mod order_translation {
     use super::*;
     #[requires(false)]
@@ -98,4 +101,19 @@ mod order_translation {
     #[requires(false)]
     #[erasure(super::assignment_order)]
     fn checked_assignment_order(words: &mut [u64; 8], trace: &mut usize) { words[mark(trace, 1)] = mark(trace, 2) as u64; }
+    #[requires(false)]
+    #[erasure(super::assignment_order)]
+    fn checked_assignment_rhs_first(words: &mut [u64; 8], trace: &mut usize) {
+        let value = mark(trace, 2) as u64;
+        words[mark(trace, 1)] = value;
+    }
+    #[requires(false)]
+    #[erasure(super::compound_order)]
+    fn checked_compound_order(words: &mut [u64; 8], trace: &mut usize) { words[mark(trace, 1)] |= mark(trace, 2) as u64; }
+    #[requires(false)]
+    #[erasure(super::compound_order)]
+    fn checked_compound_rhs_first(words: &mut [u64; 8], trace: &mut usize) {
+        let value = mark(trace, 2) as u64;
+        words[mark(trace, 1)] |= value;
+    }
 }
