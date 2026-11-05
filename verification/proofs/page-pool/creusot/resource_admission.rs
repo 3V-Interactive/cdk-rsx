@@ -73,15 +73,18 @@ pub(super) fn initialize_and_install_borrowed_image(image: &mut [u8]) -> Result<
         let (mut metadata_permission, mut payload_permission) = ghost! {
             rest_permission.inner.split_at_mut(metadata_cut.into_ghost().into_inner())
         }.split();
+        ghost_let!(mut payload_token = &mut *payload_permission.inner);
+        let payload_key = snapshot!(*payload_token.ward());
         let payload_len = pages * PAGE_BYTES - PAGE_BYTES;
         let payload_pointer = core::ptr::slice_from_raw_parts_mut(
             payload_start, payload_len);
-        let payload = unsafe { Perm::as_mut(payload_pointer, ghost!(&mut *payload_permission.inner)) };
+        let payload = unsafe { Perm::as_mut(payload_pointer, ghost!(&mut **payload_token)) };
         let backing = BorrowedBacking { base: base as *mut u8, pages, payload };
         assert!(backing.page_observation() == pages);
         assert!(backing.base_observation() == base as *mut u8);
         let config = Config { reserved_pages: 1, max_pages: pages, alignment_origin: 0, protected: None };
-        let mut state = ghost! { borrow_control(&mut *metadata_permission.inner, pages) };
+        ghost_let!(mut metadata_token = &mut *metadata_permission.inner);
+        let mut state = ghost! { borrow_control(&mut **metadata_token, pages) };
         let original_byte_key = snapshot!(physical_byte_key(*state));
         let _ = snapshot!((base as *const u8).offset_logic_assoc(ROOT_BYTES@, -ROOT_BYTES@));
         let _ = snapshot!((base as *const u8).offset_logic_zero());
@@ -103,8 +106,13 @@ pub(super) fn initialize_and_install_borrowed_image(image: &mut [u8]) -> Result<
         proof_assert!(root@ == original.subsequence(0, ROOT_BYTES@));
         let final_metadata = snapshot!(state.control.val_unsized()@);
         drop(state);
-        proof_assert!(metadata_permission.inner.val_unsized()@ == *final_metadata);
+        proof_assert!(metadata_token.val_unsized()@ == *final_metadata);
+        proof_assert!(*metadata_token.ward() == *original_byte_key);
+        drop(metadata_token);
         drop(metadata_permission);
+        drop(pool);
+        proof_assert!(*payload_token.ward() == *payload_key);
+        drop(payload_token);
         drop(payload_permission);
         drop(root_permission);
         drop(rest_permission);
