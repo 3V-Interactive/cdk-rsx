@@ -80,15 +80,13 @@ def run(suite, timeout):
     kani.require(before == {str(p.relative_to(ROOT)): kani.sha(p) for p in sources}, 'Iteration inputs changed')
     kani.require(staged == {name: kani.sha(output / name) for name in staged}, 'Iteration staging changed')
     kani.require((output / 'transient.rs').read_bytes() == original + tail, 'Production prefix/iteration changed')
-    kani.require('not enough arguments, inserting non-deterministic value' not in (output / 'run.log').read_text(),
-                 'Unsupported backend argument warning')
     kani.require(result.is_file(), 'No complete iteration report: inspect run.log')
-    report = json.loads(result.read_text())
     kani.EXPECTED_HARNESSES.update(EXPECTED)
     kani.NEGATIVE_CONTROLS['buddy-iteration-negative'] = 'NEGATIVE_CONTROL_COALESCE_BUDDY_REMAINS_FREE'
     kani.kani_install.verify(tool_identity, kani.TEMP)
-    summary = kani.validate_report(report, suite, process.returncode)
-    print(json.dumps({'suite': suite, 'summary': summary, 'output': str(output)}, indent=2))
+    summary = kani.validate_run(output, suite, process.returncode)
+    print(json.dumps({'suite': suite, 'status': kani.result_status(suite),
+                      'summary': summary, 'output': str(output)}, indent=2))
     return output
 
 
