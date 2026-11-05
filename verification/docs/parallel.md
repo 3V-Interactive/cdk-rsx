@@ -388,3 +388,89 @@ Its Nix loader patch differs from the original installation, so binary identity
 was not inferred from equal version strings. Fresh baseline Verus checks pass
 after returning to the original compiler. Root commit `addab171` adds a
 pre-launch private-home/present-pin guard; only explicit owner setup can provision.
+
+## Fourth-batch integration
+
+The requested independent reviews ran as **Claude Fable 5.1 at max effort**
+(the returned model identity was `claude-fable-5-1`) and **Astra at max reasoning
+effort**. Both reviewed factory `a4548fc1` and SDK `409a7176` independently.
+Their authored [Claude](reviews/claude-foundation-20261105.md) and
+[Astra](reviews/astra-foundation-20261104.md) reports are retained. They did not
+find a production allocator bug by inspection; source review is not solver
+qualification. Root kept the real native byte-admission work rather than treating
+a proposed trusted Wasm constructor as a verified ownership producer.
+
+| Merged work | Preserved source | What it establishes |
+| --- | --- | --- |
+| [Native byte admission](workstreams/provider-resource.md) | `5e729abc`, `9f16ab5f` | Actual VecBacking page observation with strict erasure; proof-side root/control/payload byte loans, root-preserving control mutation and final Vec rejoin |
+| [Buddy induction](workstreams/buddy-induction.md) | `6bb14421`, `70381c59`, `9b0578a3` | Four actual source/constant checks and a separate 17-obligation logical partition/history model; full production-loop/resource refinement remains open |
+| [Source/task inventories](report-inventory.md) | `cb0ce21c`, `c8fa52b4`, `a6593e15`, `98106388` | Kani requires source-bound assertions/covers and reachability; Creusot checks exact fresh generated goal sets including imports |
+| [Tool content](workstreams/kani-provenance.md) | `8a59bdc7`, `3b035cff` | Authenticated Kani release/model tree, pinned native Rust/launchers, before/after content rechecks and comparison-consumer binding |
+| Frontend callers | `c1597854`, `f9103dc9` | Updated all logical fixture report callers to the fresh inventory API; closure fixtures retain their translation-only claim |
+
+The complete integration source snapshot is factory
+`7e4b318af15c9f90ed882edbd4f05a2f484ffe43` with SDK
+`409a7176096c06c2dd9b7e491e8dc630951e83b4`. Subsequent changes are documentation.
+The full page-pool proof passed **148 reports, 519 independently enumerated goals
+and 2,064 discharged leaves** with strict erasure and tool-content admission.
+The native byte producer separately passed **seven reports, 32 generated goals
+and 32 discharged leaves**. Its changed-body erasure control, false-root-frame
+control and live-loan growth rejection each produced only its designated result.
+This does not construct the existing typed-word `PhysicalState` or establish a
+Wasm/world capability.
+
+The refreshed native Kani matrix passed **43 positive harnesses, all 127 required
+covers and 11 exact negative controls**. Every required authored semantic
+assertion is present and successful, subject only to five explicit reviewed
+specialization exclusions; generated safety checks retain their original strict
+status checks. The separate buddy model passed **17 obligations** and its exact
+reserved-alias negative. Those model theorems are conditional on footprint and
+embedding premises; no source theorem is silently imported across verifiers.
+
+The source manifests fix reviewed helper membership and clause identity; they
+are not a verified Rust call graph. The fresh Coma inventory trusts the pinned
+Why3/Coma VC generator and printer mapping. Kani admission authenticates all
+120 archive-owned files, 85 selected native Rust inputs and two launchers,
+without timestamps as evidence. Native/tool bootstrap trust and external host
+libraries remain explicit. Proof machinery adds no runtime state or checks.
+
+The full positive page-pool job's automatic control phase initially refused a
+busy Kani lease held by the concurrent native matrix. No result from that refused
+control attempt was accepted. The completed positive proof was retained; only
+the remaining control commands were sequenced after the matrix, preserving the
+one-owner rule and original proof budgets.
+
+All three standard page-pool controls and all four comparison/count/rounding
+model controls rejected exactly their intended fault, each with fresh seven-suite
+Kani qualification. The last rounding control's retained report was rechecked
+against its independently printed goal inventory, source/staged hashes, compiler
+identities and producer ticket after the streaming terminal session ended.
+The option/count/rounding controls recorded factory `fd9264f8`, whose only change
+after the complete integration snapshot is the frontend qualification note.
+No proof or runner input changed between those identities.
+
+The combined runner suite passes all **169 tests**, including content-tampering,
+source-obligation, imported-goal, and caller-regression controls. The reusable
+omission diagnostic rejects both incomplete reports. The component frontend
+qualification at `c1597854` passed 22 logical proof files and 17 designated
+rejections, plus five translation-only functions; the separate closure fixture
+passed ten strict erasures and eleven designated rejections. These component
+observations retain that source identity, rather than being reported as a new
+full frontend run in the combined checkout.
+
+The principal remaining producers are: split/refine typed-word permissions for
+root/control independence and real Wasm admission; export exact zero-request and
+Store-initialization guarantees from `claim`; connect actual allocator control
+flow, live counts, bins and provider effects to the checked partition model.
+The reviewers' wasm32 high-word example remains a source-derived target
+acceptance divergence, not an executed target repair. No SDK/runtime change or
+new instruction/Wasm-size measurement is claimed by this batch.
+
+The four initial worktrees and the later Kani-authentication worktree are removed,
+with their commits merged here. Intended roots, SDK pins, ancestry, clean tracked
+state, process references and free leases were checked before removal. All 101
+owned generated run directories were deleted after preserving these findings;
+installed verifier/compiler distributions and reusable dependency caches remain.
+No raw reports, translations, receipts, copied SDK trees or binaries are committed.
+Documentation links, research indexes and whitespace checks pass. No push or
+deployment was made.

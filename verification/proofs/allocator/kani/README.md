@@ -6,7 +6,6 @@ These harnesses use the production SDK allocation functions. Run them through
 ```sh
 python3 verification/tools/kani.py setup
 python3 verification/tools/kani.py run geometry
-python3 verification/tools/kani.py run contracts
 python3 verification/tools/kani.py run pointer-fit
 python3 verification/tools/kani.py run negative
 python3 verification/tools/kani.py run buddy
@@ -40,12 +39,18 @@ The [fresh acquire probe](buddy_acquire_probe.rs) and
 [bounded span histories](buddy_spans.rs) are **unqualified research harnesses**.
 They compile against the same verbatim implementation but did not close within
 the stated solver budgets. They establish no allocator correctness result.
-Their separate suites retain the same fail-closed result/source checks:
+Their original experiment commands were:
 
 ```sh
 python3 verification/tools/kani.py run buddy-acquire-research --timeout 30
 python3 verification/tools/kani.py run buddy-spans-research --timeout 30
 ```
+
+The current [source-obligation gate](../../../docs/report-inventory.md) refuses
+those two unregistered research suites and `run contracts` before launching a
+verifier. Their historical compile/timeout or warning-bearing success records
+are not fresh qualification. Further experiments require a reviewed source and
+helper inventory, then resolution of the stated semantic/tool limitations.
 
 See the [engine workstream](../../../docs/workstreams/engine.md) for attempted
 decompositions, fixture assumptions and exact unresolved scope.
@@ -68,9 +73,9 @@ does not fully model allocator-requested alignment: the pointer suite checks
 alignment/recovery in that model and is a compatibility experiment. Reference
 aliasing rules and other unsupported UB categories remain outside these results.
 
-The experimental function-contract and verified-stubbing features are enabled
-only for the contracts suite. The runner checks both the callee contract and the
-caller; a stubbed caller alone would be conditional on an unproved promise.
+The experimental function-contract and verified-stubbing features were enabled
+only for the contracts suite. Its original gate checked both the callee contract
+and the caller; a stubbed caller alone would be conditional on an unproved promise.
 Even both passing reports are currently insufficient: internal clause-depth
 argument warnings leave this experimental suite unqualified for contract reuse.
 The other suites use direct assertions without this instrumentation.

@@ -11,14 +11,23 @@ assumptions. Local buddy/bin checks and provider arithmetic are additional
 qualified islands. The recent [native image bug](workstreams/native-image.md)
 shows why a correct consumer does not establish its provider's admission contract.
 
+The 5 November continuation adds a genuine native Vec byte-loan producer and
+actual coalescing-step checks, with a separately proved logical partition model.
+The [Astra](reviews/astra-foundation-20261104.md) and
+[Claude Fable 5.1](reviews/claude-foundation-20261105.md) reviews inspected the
+bottom layer independently at maximum effort. Neither review is solver evidence.
+Their report-inventory and Kani tool-content findings led to stricter acceptance
+gates; resource construction, root-loan composition and exported initialization
+remain distinct proof obligations.
+
 ## Dependency order
 
 | Brick | Required guarantee | Current frontier | Downstream consumers |
 | --- | --- | --- | --- |
 | 0. Execution semantics | Rust/compiler memory semantics, target widths, IC memory/grow/rollback behavior | Explicit trust; real wasm32 compilation is not a target proof | Every later brick |
-| 1. Physical bytes and capabilities | Live disjoint ranges, correct observations, byte/word correspondence, zeroing and byte preservation, resource construction/transport | Selected raw bodies checked on native 24-byte objects; existing word-permission trust remains; actual provider provisioning, relocation and payload semantics open | Main/stable providers and typed access |
+| 1. Physical bytes and capabilities | Live disjoint ranges, correct observations, byte/word correspondence, zeroing and byte preservation, resource construction/transport | Selected raw bodies checked on native 24-byte objects; actual native page observation and proof-side root/control/payload byte loans checked; typed-word/Wasm admission, growth and payload semantics open | Main/stable providers and typed access |
 | 2. Address geometry and page authority | Checked arithmetic, exact runs, nonoverlap, Control protection, validation, reclamation and counts | 25 source-linked Pool methods checked conditionally; search completeness and some whole-function termination open | PageSource adapters and allocation engine |
-| 3. Buddy spans and bins | Valid free forest, reserved/live/free partition, exact split/coalesce and local/global membership | Bitmap/bin effects and selection/split fragment checked; one coalesce witness; complete owned-span transitions open | Slab span ownership and direct allocations |
+| 3. Buddy spans and bins | Valid free forest, reserved/live/free partition, exact split/coalesce and local/global membership | Split and coalescing-step source effects checked; separate partition/history model proved under footprint equations; full source/resource embedding and owned-span transitions open | Slab span ownership and direct allocations |
 | 4. Slab slots | Disjoint live/free/bump slots, valid free chains, live counts, list membership and exact release | Geometry and local lists checked for both policies; ordinary Heap class-zero bump/one-free reuse checked; other slots, release and liveness open | Allocator/GlobalAlloc, owning values |
 | 5. Allocation facade | Layout/alignment, zeroed allocation, failure preservation, resize prefix, ownership token consumption | Geometry/pointer feasibility and native tests; full composition open | Runtime heap and Nyxus |
 | 6. Stable storage | Exclusive lease, rounded growth, byte-range bounds, allocation ownership, codecs and flush discipline | Full-domain capacity source and adapter count model checked; exclusive resource, byte I/O, arenas/codecs/flush open | Hylix and Minima |
@@ -153,21 +162,31 @@ compiler, wasm32/wasm64 layout or IC binary.
 
 1. Construct and transport an actual provider capability: exposed control bytes,
    independently observed physical size, representation, exclusive payload ranges
-   and growth frames. Use a small source/target pilot before extending the model.
-2. Establish the complete buddy initial invariant and preserve it across acquire
+   and growth frames. The full-control-page word permission currently includes
+   Store roots: it must be split/refined to compose with a live root loan. The
+   native byte pilot does not instantiate the original typed-word `PhysicalState`.
+   A trusted Wasm admission function alone would add an assumption, not close this
+   proof; require explicit single authority and checked caller/transport premises.
+2. Export the Store initialization handoff from actual `claim`: exact zero requests
+   and freshly grown zero bytes, followed by an initialized-payload guarantee that
+   the allocation adapter can consume. Local range precondition checks and a
+   metadata frame do not establish that exported theorem. Keep any clean-state
+   bookkeeping ghost-only and distinguish it from proving the physical memset.
+3. Establish the complete buddy initial invariant and preserve it across acquire
    and release, including reserved/live/free coverage and global bin membership.
-   General coalescing needs a deductive step; native arena timeouts are not progress
-   toward an arbitrary-history theorem.
-3. Compose owned spans into general slab free chains and slot transitions, then
+   Connect the checked source-step footprints to the logical partition model,
+   live counter and whole control flow. The model's finite-history induction does
+   not establish that every real allocator call satisfies its transition relation.
+4. Compose owned spans into general slab free chains and slot transitions, then
    the allocation facade's zeroing, resize-prefix and failure guarantees. Existing
    local list/bitmap/byte checks can supply only their narrow stated premises.
-4. Prove retained-region admission and owning-container initialization, mutation,
+5. Prove retained-region admission and owning-container initialization, mutation,
    iterator loans and destruction against Nyxus's allocator contract. A safe
    container API does not independently verify its unsafe allocator implementation.
-5. Build the parallel stable branch from byte access into Hylix's arena/working-set
+6. Build the parallel stable branch from byte access into Hylix's arena/working-set
    coherence and Minima's physical mapping/generation authority, joining the Nyxus
    metadata obligations where needed.
-6. Lift those contracts into Store privacy, attachment/drop and frame lifetimes;
+7. Lift those contracts into Store privacy, attachment/drop and frame lifetimes;
    then signature-before-interpretation and synchronous upgrades; then Ashroot
    index/FK integrity. Wire parsing and executor/task lifecycles have their own
    consumers and must not inherit an unrelated allocator theorem.
@@ -177,19 +196,26 @@ lemma idle. Independent arithmetic/codecs can be checked in parallel, provided
 their ownership and execution assumptions remain unresolved premises until their
 actual producers are qualified.
 
-## Next parallel batch
+## Recommended follow-up split
 
-Four isolated worktrees target the lowest independent open producers:
+After the [fourth batch](parallel.md#fourth-batch-integration), the lowest useful
+independent producers for four isolated worktrees are:
 
-1. **Physical resource bridge:** byte/word and range frames, legitimate exposed
-   control-page construction, payload and empty-provisioning boundaries.
-2. **Buddy transitions:** actual split/acquire/coalesce/release metadata, using
-   checked local contracts instead of another unconstrained arena trace.
-3. **Slab transitions:** actual slot and partial-list effects with precise span
-   and liveness obligations; state clearly where buddy/provider contracts remain
-   conditional.
-4. **Stable capacity:** actual capacity/lease/growth logic and the narrow stable
-   adapter boundary, producing contracts useful to Hylix/Minima.
+1. **Usable physical resource:** refine the checked native byte split into
+   aligned typed-word permissions while preserving a live root loan. Establish
+   a single real authority and explicit transport premises before any Wasm
+   constructor claim. Treat relocation and empty provisioning separately.
+2. **Store initialization handoff:** export exact zero-request events and fresh
+   growth cleanliness from actual `claim`, then connect the allocation adapter
+   to initialized payloads. Keep ghost state and actual byte-zero semantics
+   distinct; do not silently turn a new trusted predicate into a physical proof.
+3. **Whole buddy refinement:** connect packed free words, live-span identities
+   and counters to the checked partition model; prove actual acquire/release
+   footprints and global bin membership. Reuse local source checks without
+   assuming the complete algorithm or repeating timed-out arena unrolls.
+4. **Stable byte ownership:** connect checked capacity and lease arithmetic to
+   exact read/write bounds, actual import operands and byte frames, with one
+   physical stable-memory owner shared by Hylix/Minima.
 
 Each workstream first inventories its source and proposes a minimal contract.
 Qualified checkpoints include source linkage, complete reports, reachable cases,

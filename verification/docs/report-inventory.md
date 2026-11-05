@@ -75,8 +75,7 @@ At the second repair checkpoint, a fresh baseline translation independently
 enumerated 148 scoped files and 519 goals. Those numbers are observations, not
 acceptance constants. A focused fresh `word_proof` proof contained both its main
 goal and imported `vc_read_proof_B`; deleting or replacing that imported goal was
-rejected. The full proof run remains for integration with the separate installed
-tool authentication change. The 124 Python tests also cover changed, missing and
+rejected. The 124 Python tests at that checkpoint also cover changed, missing and
 added translation/import inputs, duplicate goal identities and absent source
 inventories. No generated report or inventory receipt is committed.
 
@@ -93,5 +92,17 @@ designated rejections; its command still makes no logical helper-proof claim.
 Caller regression tests reject imported-goal deletion/replacement in positive
 and wrong-tag cases, changed translations, missing inventories and an extra
 report hidden under a duplicate basename. The caller audit found no additional
-legacy report-validator calls in the reviewed worktree. The unit suite now
-contains 129 passing tests.
+legacy report-validator calls in the reviewed worktree. The unit suite at that
+checkpoint contained 129 passing tests.
+
+The final fresh integration at factory
+`7e4b318af15c9f90ed882edbd4f05a2f484ffe43`, SDK
+`409a7176096c06c2dd9b7e491e8dc630951e83b4`, passed all 148 page-pool reports,
+519 independently enumerated goals and 2,064 discharged leaves with installed
+tool authentication. The native matrix passed 43 positive harnesses, all 127
+required covers and 11 designated negatives. The separate native byte producer
+passed seven reports and 32 generated goals. Three standard and four model-mapping
+page-pool controls rejected their exact faults. No count above is an acceptance
+constant. All 169 runner tests and the two omission diagnostics pass. See
+[the integration record](parallel.md#fourth-batch-integration) for scope, source
+identities and the refused concurrent-lease attempt.

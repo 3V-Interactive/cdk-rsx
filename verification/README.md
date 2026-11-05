@@ -20,6 +20,14 @@ separate checked local effects from still-open provider and global ownership
 contracts. Experimental Kani function-contract reuse is currently
 [unqualified](docs/composition.md).
 
+The latest checkpoints add a [native split-byte resource producer](docs/workstreams/provider-resource.md)
+and [coalescing steps with a separate partition model](docs/workstreams/buddy-induction.md).
+Independent maximum-effort reviews by [Astra](docs/reviews/astra-foundation-20261104.md)
+and [Claude Fable 5.1](docs/reviews/claude-foundation-20261105.md) guide the next
+handoffs. The [report inventory gate](docs/report-inventory.md) and
+[Kani input authentication](docs/workstreams/kani-provenance.md) address the
+reviews' concrete qualification gaps.
+
 The [engine checks](docs/workstreams/engine.md) cover actual buddy bitmap and
 local bin effects; full allocation histories remain open. The
 [platform checks](docs/workstreams/platform.md) separate numeric wrapper proofs
