@@ -149,6 +149,10 @@ impl<B: Backing + provider::ResourceBacking> Pool<B> {
         Ok(pool) => pool.config == config && physical_bound(pool.backing, ^*state)
             && physical_ready(^*state)
             && provider::backing_end(pool.backing) == provider::backing_end(backing)
+            && (forall<i> 0 <= i && i < provider::backing_payload(backing).len() ==>
+                provider::backing_payload(pool.backing)[i] == provider::backing_payload(backing)[i])
+            && (minimum_pages(config) <= page_count(**state)@ ==>
+                provider::backing_payload(pool.backing) == provider::backing_payload(backing))
             && initialized(physical_words(^*state), config, page_count(^*state))
             && (forall<i> 0 <= i && i < ROOT_BYTES@ / 8 ==>
                 physical_words(^*state)[i] == physical_words(**state)[i]),
@@ -219,6 +223,8 @@ impl<B: Backing + provider::ResourceBacking> Pool<B> {
         let header_words = snapshot!(physical_words(**state));
         let loop_count = snapshot!(page_count(**state));
         let final_state = snapshot!(*state);
+        let payload_before_loop = snapshot!(provider::backing_payload(pool.backing));
+        let backing_before_loop = snapshot!(pool.backing);
         #[invariant(^*state == ^*final_state)]
         #[invariant(page_count(**state) == *loop_count)]
         #[invariant(minimum_pages(config) <= page_count(**state)@)]
@@ -237,6 +243,8 @@ impl<B: Backing + provider::ResourceBacking> Pool<B> {
                 if n@ < produced.len() { !0u64 } else { 0u64 })]
         #[invariant(physical_bound(pool.backing, **state) && physical_ready(**state))]
         #[invariant(pool.config == config)]
+        #[invariant(provider::backing_payload(pool.backing) == *payload_before_loop)]
+        #[invariant(provider::backing_end(pool.backing) == provider::backing_end(*backing_before_loop))]
         for n in 0..FREE_WORDS {
             pool.set_proof(FREE_OFFSET, n, !0, ghost!((*state).control_mut()));
         }
