@@ -218,12 +218,17 @@ def check_identity(check):
         return None
 
 
-def validate(checks, obligations, harness):
+def validate(checks, obligations, harness, *, negative=False):
     identities = [check_identity(check) for check in checks]
     for required_check in obligations:
         require(identities.count(required_check) == 1,
                 'missing, replaced or duplicate required ' + required_check.category + ' in '
                 + harness + ' at ' + required_check.file + ':' + str(required_check.line))
+        if required_check.category == 'assertion':
+            status = checks[identities.index(required_check)]['status']
+            require(status in (('Success', 'Failure') if negative else ('Success',)),
+                    'required semantic assertion is not reachable: ' + harness + ' at '
+                    + required_check.file + ':' + str(required_check.line))
     # Covers establish specifically named witnesses, so an unregistered cover
     # is also a manifest error. Compiler/library safety checks remain permitted
     # and all their statuses are validated by kani.validate_report.
