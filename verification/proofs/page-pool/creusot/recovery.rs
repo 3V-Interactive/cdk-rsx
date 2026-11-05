@@ -1,6 +1,6 @@
 //! Source-linked quiescent Runtime reclamation, following arbitrary-image validation.
 use super::*;
-use super::provider::{PhysicalState, physical_words, physical_key, physical_byte_key, end_control, physical_bound, page_count};
+use super::provider::{physical_words, physical_key, physical_byte_key, end_control, physical_bound, page_count};
 use super::validation::{config_well_formed, saved_valid, saved_header, saved_coverage};
 use super::queries::committed_model;
 use super::lookup::exact_run;

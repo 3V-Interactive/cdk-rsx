@@ -14,6 +14,7 @@ import tomllib
 import uuid
 import creusot_report
 import equality_bridge
+import standard_contracts
 
 ROOT = Path(__file__).resolve().parents[2]
 VERIFY = ROOT / 'verification'
@@ -32,10 +33,13 @@ PROOF_FILES = tuple(PROOF_DIR / name for name in (
     'partition.rs', 'free_bits.rs', 'free_queries.rs', 'provider.rs',
     'boundary_bits.rs', 'lookup.rs', 'equality.rs',
     'validation_helpers.rs', 'validation.rs', 'option_equality.rs', 'release.rs', 'initialize.rs',
-    'lifecycle.rs', 'recovery.rs', 'counting.rs', 'claim.rs', 'resource_admission.rs',
-))
+    'lifecycle.rs', 'recovery.rs', 'counting.rs', 'claim.rs', 'resource_admission.rs', 'borrowed_zero.rs',
+)) + (ROOT / 'verification/proofs/provider/creusot/copy_fill.rs',)
 ERASURE_TARGETS = tuple(PROOF_DIR / n for n in ('equality_targets.rs', 'option_equality_targets.rs')) + (PROOF_DIR.parent / 'shared/count_model.rs', ROOT / 'verification/proofs/provider/creusot/borrowed_backing.rs')
 MODEL_CONTROLS = {
+    'dirty-handoff': ('provider.rs',
+        'proof_assert!(!initialized_run(**state, run));',
+        'proof_assert!(initialized_run(**state, run));', 'provider/handed_out_payload_is_dirty'),
     'count-model': ('counting.rs', 'if bits <= 0 || 64 < bits { 0 }',
                     'if bits <= 0 || 64 < bits { 1 }', 'counting/bit_population_anchor'),
     'ceil-model': ('counting.rs',
@@ -50,6 +54,11 @@ MODEL_CONTROLS = {
 
 
 ERASURE_CONTROLS = {
+    'claim-zero-erasure': (
+        'claim.rs', 'p * PAGE_BYTES..end.min(committed) * PAGE_BYTES',
+        'p * PAGE_BYTES..p * PAGE_BYTES',
+        'page_pool::proof::claim::<impl page_pool::Pool<B>>::claim_proof',
+    ),
     'erasure': (
         'control.rs',
         '((self.word_proof(OWNER_OFFSET, page / 32, words) >> ((page % 32) * 2)) & 3) as u8',
@@ -195,7 +204,10 @@ def audit_proof():
     equality_bridge.audit_wrappers((PROOF_DIR / 'equality.rs').read_text())
     equality_bridge.audit_option_wrappers((PROOF_DIR / 'option_equality.rs').read_text())
     equality_bridge.audit_count_wrapper((PROOF_DIR / 'counting.rs').read_text())
-    require(source.count('extern_spec!') == 1, 'Unexpected external contract declaration')
+    require(source.count('extern_spec!') == 2, 'Unexpected external contract declaration')
+    fill = ROOT / 'verification/proofs/provider/creusot/copy_fill.rs'
+    require(fill.read_text().count('extern_spec!') == 1
+            and standard_contracts.COPY_FILL in fill.read_text(), 'Unreviewed fill contract')
     std_contract = function_body('fn std_tcb ' + source.split('extern_spec!', 1)[1], 'std_tcb')
     expected_std_contract = """{
         impl<T> Option<T> {
@@ -270,11 +282,13 @@ def stage(output):
 def proof_inputs(extra=()):
     return [PRODUCT, *PROOF_FILES, *ERASURE_TARGETS, *FRONTEND_PATCHES, NIX_EXPRESSION,
             Path(__file__), Path(__file__).with_suffix('.toml'),
-            Path(creusot_report.__file__), *[PROOF_DIR / name for name in
+            Path(creusot_report.__file__), Path(standard_contracts.__file__), *[PROOF_DIR / name for name in
                ('Cargo.toml', 'Cargo.lock', 'why3find.json')], *extra]
 
 
-def run(translate_only, control=None, *, extra_inputs=()):
+def run(translate_only, control=None, *, extra_inputs=(), scope='all'):
+    require(scope in ('all', 'initialization') and (control is None or scope == 'all'),
+            'Invalid proof scope/control combination')
     validate_source()
     audit_proof()
     require((TOOL / 'bin/cargo-creusot').exists(), 'Run creusot.py setup first')
@@ -314,14 +328,15 @@ def run(translate_only, control=None, *, extra_inputs=()):
         'sdk_status': git(ROOT / 'cdk-rsx', 'status', '--porcelain'),
         'sources': before, 'staged': staged_before, 'creusot_revision': PIN['revision'],
         'creusot_frontend_patches': PIN['frontend_patches'],
-        'nix_store': str(TOOL.resolve()), 'binaries': binaries, 'negative_control': control,
+        'nix_store': str(TOOL.resolve()), 'binaries': binaries, 'negative_control': control, 'scope': scope,
     }, indent=2) + '\n')
     print('Creusot output: ' + str(output), flush=True)
-    selected = ('page_pool/proof/owner_chunk' if control == 'semantic' else
-                'page_pool/proof/' + MODEL_CONTROLS[control][3] if control in MODEL_CONTROLS
-                else 'page_pool/proof')
+    selected = (('page_pool/proof/owner_chunk',) if control == 'semantic' else
+                ('page_pool/proof/' + MODEL_CONTROLS[control][3],) if control in MODEL_CONTROLS else
+                ('page_pool/proof/claim', 'page_pool/proof/provider') if scope == 'initialization'
+                else ('page_pool/proof',))
     # Leave room for other isolated worktrees on the shared 64-core host.
-    args = [TOOL / 'bin/cargo-creusot', 'creusot', '--erasure-check=error', '-j', '8', selected,
+    args = [TOOL / 'bin/cargo-creusot', 'creusot', '--erasure-check=error', '-j', '8', *selected,
             '--only=coma', '--', '--locked']
     equality_bridge.verify(bridge, output, bridge_paths)
     with (output / 'run.log').open('w') as log:
@@ -361,7 +376,7 @@ def run(translate_only, control=None, *, extra_inputs=()):
         return
     # Prove exactly the already-enumerated translation. Recompiling here would
     # sever the link between the independent goal inventory and proof.json.
-    args = [TOOL / 'bin/cargo-creusot', 'creusot', '--only=prove', '-j', '8', selected,
+    args = [TOOL / 'bin/cargo-creusot', 'creusot', '--only=prove', '-j', '8', *selected,
             '--', '--locked']
     with (output / 'run.log').open('a') as log:
         result = subprocess.run([str(a) for a in args], cwd=output, env=environment(output),
@@ -391,35 +406,45 @@ def run(translate_only, control=None, *, extra_inputs=()):
         require(result.returncode != 0 and report_path.is_file(),
                 'False equality-model mapping did not produce a failed proof')
         report = creusot_report.parse_report(report_path.read_text())
-        goals = creusot_report.report_goals(report, goal)
-        require(set(goals) == inventory.goals[name + '/proof.json'] == {goal}
-                and creusot_report.proof_counts(goals[goal], allow_open=True)[1] == 1,
-                'False equality-model mapping was not rejected')
+        creusot_report.validate_expected_rejection(report, goal, inventory.goals[name + '/proof.json'])
         log = (output / 'run.log').read_text()
         require('Goal Coma.' + goal + ':' in log and 'Error: 1 unproved file' in log,
                 'Unexpected equality-model control failure')
         print('EXPECTED_' + control.upper().replace('-', '_') + '_REJECTION: ' + str(output))
         return
     require(result.returncode == 0, 'Creusot failed; see ' + str(output / 'run.log'))
-    summary = creusot_report.validate_directory(proof_root, inventory)
-    print(json.dumps({'status': 'PASS', 'summary': summary, 'output': str(output)}, indent=2))
+    if scope == 'initialization':
+        expected = {name: main for name, main in creusot_report.EXPECTED.items()
+                    if name.startswith(('claim/', 'provider/'))}
+        require(expected, 'Missing initialization proof scope')
+        summary = creusot_report.validate_directory(proof_root,
+            {name: inventory.goals[name] for name in expected}, expected=expected)
+    else:
+        summary = creusot_report.validate_directory(proof_root, inventory)
+    print(json.dumps({'status': 'PASS', 'scope': scope, 'summary': summary, 'output': str(output)}, indent=2))
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('action', choices=['setup', 'run', 'controls'])
     parser.add_argument('--translate-only', action='store_true')
+    parser.add_argument('--scope', choices=('all', 'initialization'), default='all')
+    parser.add_argument('--control', choices=(*ERASURE_CONTROLS, 'semantic', *MODEL_CONTROLS))
     args = parser.parse_args()
+    require(not args.control or args.action == 'run' and not args.translate_only and args.scope == 'all',
+            '--control requires run without --translate-only')
     TEMP.mkdir(exist_ok=True)
     with (TEMP / '.creusot-runner.lock').open('w') as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         if args.action == 'setup':
             setup()
+        elif args.control:
+            run(False, args.control)
         elif args.action == 'controls':
             for control in (*ERASURE_CONTROLS, 'semantic'):
                 run(False, control)
         else:
-            run(args.translate_only)
+            run(args.translate_only, scope=args.scope)
             if not args.translate_only:
                 for control in (*ERASURE_CONTROLS, 'semantic'):
                     run(False, control)
