@@ -15,8 +15,16 @@ pub fn native_main() {
 
 #[cfg(all(not(kani), buddy_owned_retirement))]
 pub fn native_main() {
-    let mut owned = seed();
-    let token = Span { bytes: &mut owned.payload[32768 - 512..] };
+    let mut owned = MaybeUninit::<OwnedPage>::uninit();
+    let resource = seed(&mut owned);
+    let page = (&raw mut *resource).cast::<PageHeader>();
+    let mut heap = HintedHeap::empty();
+    heap.pages[0][7] = page;
+    let mut source = NoProvider { allocations: 0, releases: 0 };
+    let result = unsafe { heap.acquire_span(&mut source, 6, 0) }.unwrap();
+    let selected = &mut resource.payload[32768 - 512..49152 - 512];
+    assert!(result == selected.as_mut_ptr().cast::<u8>());
+    let token = Span { bytes: selected };
     drop(owned);
-    assert!(token.bytes.len() == 32768);
+    assert!(token.bytes.len() == 16384);
 }
