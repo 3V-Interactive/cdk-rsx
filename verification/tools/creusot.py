@@ -60,7 +60,7 @@ ERASURE_CONTROLS = {
                     zero_payload(&mut self.backing, p * PAGE_BYTES..end.min(committed) * PAGE_BYTES,
                         ghost!(&mut **state));
                 }''',
-        '()',
+        '{}',
         'page_pool::proof::claim::<impl page_pool::Pool<B>>::claim_proof',
     ),
     'claim-zero-erasure': (

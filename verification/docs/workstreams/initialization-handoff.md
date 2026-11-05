@@ -24,6 +24,15 @@ those compositional facts local; their strict translation and focused diagnostic
 proofs close, with combined source inventory and qualification still pending.
 Recovery's byte-identity and payload-owner frame fix is included from `fd759e21`.
 
+The normal-budget `a82aa209` attempt enumerated 171 files and 634 goals, then
+closed 40 scoped reports. Claim retained nine open leaves (355 closed); the
+owning client retained three (221 closed). It is not qualified. The next
+candidate isolates min/prefix-window normalization, conservative clean-fact
+weakening and payload-relative/whole-image reindexing as checked small lemmas.
+The exported zero-run view now includes its actual payload length, and byte
+extraction includes its index bounds. Existing real clients already retained
+those bounds; this is interface hardening, not a demonstrated access bug.
+
 Earlier full/claim-focused candidates left five and seven new payload leaves
 open and are not qualified. An experiment exporting private-field equations
 in logic postconditions generated invalid imported Coma (`ERROR_UNBOUND_*`),

@@ -251,6 +251,20 @@ fn prefix_choice(image: Snapshot<Seq<u64>>, config: Config, owner: Owner,
 fn cleared_prefix(before: Snapshot<Seq<bool>>, after: Snapshot<Seq<bool>>,
     first: usize, last: usize, start: usize, end: usize, pages: usize) {}
 
+#[check(ghost)]
+#[ensures(forall<chosen: usize> chosen@ <= left@ && chosen@ <= right@
+    && (chosen == left || chosen == right) ==>
+    chosen == if left < right { left } else { right })]
+fn minimum_normal_form(left: usize, right: usize) {}
+
+#[check(ghost)]
+#[requires(1usize <= first && first <= end && 1usize <= old_pages)]
+#[ensures(forall<i> 0 <= i && i < (old_pages@ - 1) * PAGE_BYTES@ ==>
+    (((first@ - 1) * PAGE_BYTES@ <= i && i < (end@ - 1) * PAGE_BYTES@) ==
+        (first < old_pages && (first@ - 1) * PAGE_BYTES@ <= i
+            && i < ((if end < old_pages { end } else { old_pages })@ - 1) * PAGE_BYTES@)))]
+fn old_payload_window(first: usize, end: usize, old_pages: usize) {}
+
 // Compose the three small payload effects outside the bitvector search proof:
 // growth frames old pages, Store clears its reused prefix, Runtime hands out its
 // returned run. No assumption supplies the complete claim transition.
@@ -480,6 +494,7 @@ impl<B: Backing + provider::ResourceBacking> Pool<B> {
             let grown_clean = snapshot!(clean_pages(**state));
             proof_assert!(run.start@ + run.count@ == end@ && end <= page_count(**state));
             proof_assert!(*original_pages <= page_count(**state));
+            ghost! { old_payload_window(run.start, end, committed); };
             proof_assert!(forall<q: usize> q < page_count(**state) ==> clean_pages(**state)[q@] ==
                 if q < *original_pages { original_clean[q@] } else { true });
             proof_assert!(zero_requests(**state) == *original_zeroes);
@@ -491,6 +506,7 @@ impl<B: Backing + provider::ResourceBacking> Pool<B> {
             };
             if owner_eq(&owner, &Owner::Store) && p < committed {
                 let zero_end = snapshot!(if end < committed { end } else { committed });
+                ghost! { minimum_normal_form(end, committed); };
                 proof_assert!(1usize <= p && p <= *zero_end && *zero_end <= page_count(**state));
                 ghost!(payload_geometry(p));
                 ghost! {
@@ -501,6 +517,7 @@ impl<B: Backing + provider::ResourceBacking> Pool<B> {
                     zero_payload(&mut self.backing, p * PAGE_BYTES..end.min(committed) * PAGE_BYTES,
                         ghost!(&mut **state));
                 }
+                proof_assert!(page_count(**state) == *resulting_pages);
                 let cleared = snapshot!(clean_pages(**state));
                 ghost! {
                     let last = zero_end.into_ghost().into_inner();
@@ -510,6 +527,8 @@ impl<B: Backing + provider::ResourceBacking> Pool<B> {
                 };
             }
             let cleared_clean = snapshot!(clean_pages(**state));
+            proof_assert!(page_count(**state) == *resulting_pages);
+            proof_assert!(run.start@ + run.count@ <= page_count(**state)@);
             proof_assert!(forall<q: usize> q < page_count(**state) ==> clean_pages(**state)[q@] ==
                 if equality::same_variant(owner, Owner::Store) && run.start <= q
                     && q < committed && q@ < run.start@ + run.count@ { true } else { grown_clean[q@] });
@@ -519,10 +538,13 @@ impl<B: Backing + provider::ResourceBacking> Pool<B> {
                 else { *original_zeroes });
             ghost! {
                 if owner as u8 == Owner::Runtime as u8 {
+                    let before_handoff = snapshot!(**state);
                     handoff_payload(ghost!(&mut **state), run);
+                    forget_bound(snapshot!(self.backing), before_handoff, snapshot!(**state));
                 }
             };
             let finished_clean = snapshot!(clean_pages(**state));
+            proof_assert!(page_count(**state) == *resulting_pages);
             ghost! {
                 let initial = original_pages.into_ghost().into_inner();
                 let pages = resulting_pages.into_ghost().into_inner();
