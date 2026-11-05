@@ -79,3 +79,23 @@ mod translation {
     #[erasure(super::unchecked_read)]
     fn checked_unchecked(words: &[u64; 8], index: usize) -> u64 { words[index] }
 }
+
+#[trusted]
+fn receiver<'a>(words: &'a [u64; 8], trace: &mut usize) -> &'a [u64; 8] {
+    *trace = *trace * 10 + 1;
+    words
+}
+#[trusted]
+fn receiver_order(words: &[u64; 8], trace: &mut usize) -> u64 { receiver(words, trace)[mark(trace, 2)] }
+#[trusted]
+fn assignment_order(words: &mut [u64; 8], trace: &mut usize) { words[mark(trace, 1)] = mark(trace, 2) as u64; }
+
+mod order_translation {
+    use super::*;
+    #[requires(false)]
+    #[erasure(super::receiver_order)]
+    fn checked_receiver(words: &[u64; 8], trace: &mut usize) -> u64 { receiver(words, trace)[mark(trace, 2)] }
+    #[requires(false)]
+    #[erasure(super::assignment_order)]
+    fn checked_assignment_order(words: &mut [u64; 8], trace: &mut usize) { words[mark(trace, 1)] = mark(trace, 2) as u64; }
+}
