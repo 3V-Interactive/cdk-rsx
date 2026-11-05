@@ -370,13 +370,18 @@ impl<B: Backing + provider::ResourceBacking> Pool<B> {
                 zero_requests(**state).push_back((run.start * PAGE_BYTES,
                     (if run.start + run.count < page_count(**state) { run.start + run.count }
                     else { page_count(**state) }) * PAGE_BYTES))
-            } else { zero_requests(**state) }
-            && (equality::same_variant(owner, Owner::Store) ==> initialized_run(^*state, run))
-            && (forall<p: usize> p < page_count(^*state) ==> clean_pages(^*state)[p@] ==
+            } else { zero_requests(**state) },
+        _ => zero_requests(^*state) == zero_requests(**state),
+    })]
+    #[ensures(match result {
+        Ok(run) => equality::same_variant(owner, Owner::Store) ==> initialized_run(^*state, run),
+        _ => true,
+    })]
+    #[ensures(match result {
+        Ok(run) => forall<p: usize> p < page_count(^*state) ==> clean_pages(^*state)[p@] ==
                 if run.start <= p && p@ < run.start@ + run.count@ { equality::same_variant(owner, Owner::Store) }
-                else if p < page_count(**state) { clean_pages(**state)[p@] } else { true }),
-        _ => zero_requests(^*state) == zero_requests(**state)
-            && clean_pages(^*state) == clean_pages(**state),
+                else if p < page_count(**state) { clean_pages(**state)[p@] } else { true },
+        _ => clean_pages(^*state) == clean_pages(**state),
     })]
     pub(super) fn claim_proof(&mut self, owner: Owner, count: usize, alignment: usize,
         mut state: Ghost<&mut PhysicalState>) -> Result<Run, PoolError> {
