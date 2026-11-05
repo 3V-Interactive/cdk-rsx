@@ -46,6 +46,7 @@ class ModelControlSupport(unittest.TestCase):
 
     def test_only_confirmed_controls_select_the_existing_ceil_producer_with_their_anchor(self):
         self.assertEqual(creusot.MODEL_CONTROL_SUPPORT, {
+            'claim-root-frame-model': ('claim/search/committed_request',),
             'claim-skip-model': ('claim/search/committed_cursor_bound',),
             'claim-exhaustion-model': ('claim/search/committed_request',),
             'count-model': ('counting/ceil32_model_checked',),

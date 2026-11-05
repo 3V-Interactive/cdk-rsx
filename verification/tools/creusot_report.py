@@ -161,6 +161,7 @@ EXPECTED = {
         'receiver_count_is_required', 'initialize_and_install_borrowed_image', 'installation_frame',
         'metadata_word', 'metadata_join', 'payload_join', 'decode_window', 'decoded_low_byte', 'complement_low_byte',
         'actual_owner_witness', 'actual_store_owner_witness',
+        'committed_claim_borrowed_image', 'actual_committed_owner_witness',
     )},
 }
 PROVERS = frozenset(('alt-ergo', 'z3', 'cvc4', 'cvc5'))
