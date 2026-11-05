@@ -154,6 +154,22 @@ EXPECTED = {
 }
 PROVERS = frozenset(('alt-ergo', 'z3', 'cvc4', 'cvc5'))
 TACTICS = frozenset(('compute_specified', 'split_vc'))
+# Reviewed structural branch/move/fallback/identity operations in the current
+# checked translation. Full names only; another helper requires source review.
+OWNED_PROGRAM_HELPERS = frozenset((
+    'branch_Result_Pool_BorrowedBacking_PoolError',
+    'branch_Result_Run_PoolError',
+    'branch_Result_bool_PoolError',
+    'branch_Result_unit_PoolError',
+    'branch_Result_usize_PoolError',
+    'from_PoolError',
+    'from_residual_Option_Run',
+    'from_residual_Result_Run_PoolError',
+    'from_residual_Result_unit_PoolError',
+    'is_some_Run',
+    'ok_or_Run',
+    'unwrap_or_Run',
+))
 
 
 def require(condition, message):
@@ -326,17 +342,19 @@ def theory_goals(text, *, extra_names=()):
 
 
 def audit_checked_coma(source):
-    """No unchecked original derive or container specialization enters a checked client.
+    """Admit this finite reviewed source/translation's owned-type program helpers.
 
-    The qualified owner_eq/run_eq/option_run_eq wrappers have distinct names.
-    This gate follows the pinned frontend's monomorphized helper naming.
+    Source/stage and whole-crate hashes bind the exact helper manifest. Pinned
+    helper naming can omit later generic arguments: this is not a general
+    instantiation or call-graph proof. Logical DeepModel definitions are separate.
+    The authenticated owner_eq/run_eq/option_run_eq wrappers have distinct names.
     """
-    helpers = re.findall(
-        r"\b(?:(?:eq|ne|clone|fmt|assert_fields_are_eq)_|dyn_(?:Debug|PartialEq|Eq|Clone)_)[A-Za-z0-9_']+",
-        source)
-    leaked = sorted({name for name in helpers
-                     if re.search(r"(?:^|_)(?:Config|Owner|PoolError|Run)(?:_|'|$)", name)})
-    require(not leaked, 'Unchecked original-derived helper in checked Coma: ' + str(leaked))
+    owned = re.compile(r"(?:^|_)(?:Config|Owner|PoolError|Run)(?:_|'|$)")
+    programs = re.findall(r"^[ \t]*let[ \t]+([A-Za-z_][A-Za-z0-9_']*)", source, re.M)
+    leaked = {name for name in programs if owned.search(name) and name not in OWNED_PROGRAM_HELPERS}
+    constructors = re.findall(r"\bdyn_(?:Debug|PartialEq|Eq|Clone)_[A-Za-z0-9_']+", source)
+    leaked.update(name for name in constructors if owned.search(name))
+    require(not leaked, 'Unchecked original-derived helper in checked Coma: ' + str(sorted(leaked)))
 
 
 def input_hashes(roots, files):

@@ -114,7 +114,6 @@ def run():
         env = creusot.environment(output)
         identity = hashlib.sha256(str(creusot.TOOL.resolve()).encode()).hexdigest()[:12]
         env.update(CARGO_HOME=str(home), CARGO_TARGET_DIR=str(CACHE / ('target-' + identity)),
-                   XDG_CONFIG_HOME=str(CACHE / ('config-' + identity)),
                    XDG_CACHE_HOME=str(CACHE / ('cache-' + identity)), CARGO_TERM_COLOR='never')
         original = FIXTURE.read_text()
         wrong_anchor = '#[erasure(super::byte)]\n    #[ensures(result == expected_byte(tag))]\n    fn checked_byte('

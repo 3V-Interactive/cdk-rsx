@@ -111,6 +111,17 @@ auto-generation have the same normalized identity. The fixed prover-command
 config's content hash is also bound. Tracked Why3find settings remain 5 seconds,
 depth 6; this gate does not increase time, depth or memory limits.
 
+A follow-up audit of `0729dea0` found that frontend and closure cache setup
+overrode `XDG_CONFIG_HOME` after obtaining that identity. Both now inherit the
+gated base configuration directory while retaining private Cargo, target and
+cache directories; no other caller overrides the effective configuration.
+The closure runner also seals every staged Rust source, manifest, lock and
+Why3find settings file, rechecking all completed variants plus original inputs
+and the binary/configuration identity after each variant and finally. Six
+solver-free controls cover the actual child environment, content/symlink drift,
+changes to an earlier variant, and tool/configuration drift. Closure qualification
+remains strict erasure translation only; renewed compiler qualification is pending.
+
 Read-only `why3 prove --print-theory` on the frozen translation found **20**
 Coma files and **25** goals outside the proof subtree, contrary to the review's
 goal-free observation: four Clone goals; eight Debug goals, including imported
@@ -136,6 +147,20 @@ including container specializations in checked Coma fail admission. Other
 callers admit no outside files. The entire crate stays in the before/after
 content identity. Real task-printer controls reject omitted goals and extra
 outside files, including goal-free files; no solver runs in these tests.
+
+The current checked-source helper manifest admits exactly twelve full program
+names involving Config, Owner, PoolError or Run: the reviewed structural
+Result branches, residual conversions, error identity, Option observation and
+move/fallback operations. New helpers, including `cloned_Option_ref_Run` and
+`from_elem_Run`, require review; generated suffixes do not inherit admission.
+Known dynamic Debug/PartialEq/Eq/Clone constructors involving those types also
+fail, including logical constructor declarations. Logical DeepModel definitions
+and unrelated scalar helpers remain separate. Rechecking all 179 frozen Coma
+files still rejects exactly the two old Result comparisons described above.
+This is a finite reviewed current-source/translation boundary bound by source,
+stage and whole-crate hashes plus the manifest. The pinned helper naming uses
+only the first relevant function type argument; it is not a generic
+instantiation or call-graph proof and does not establish universal trait isolation.
 
 Fresh translation must confirm that the two Result helpers disappear, and
 fresh native producers and prover qualification must exercise the complete
