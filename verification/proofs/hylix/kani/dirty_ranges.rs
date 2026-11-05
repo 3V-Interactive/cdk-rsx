@@ -1,7 +1,9 @@
 use super::*;
 
 #[kani::proof]
-#[kani::unwind(20)]
+// 64 iterations construct the actual initialized Vec<u64> owner; keep the
+// unwinding assertion enabled for this standard-library loop.
+#[kani::unwind(66)]
 fn actual_segment_dirty_union_empty_and_clear() {
     let first: usize = kani::any();
     let first_end: usize = kani::any();
