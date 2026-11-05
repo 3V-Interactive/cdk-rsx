@@ -70,10 +70,18 @@ updates only its two changed source pins and failure-control entry.
 The initial combined regression run passed 354 tests at `ece9d4f1`, before the
 acquisition and symbolic-I/O merges. Each later worker qualification has its
 own recorded source identity. Those runs are not relabelled as final combined
-source checks. Final integration results and independent review follow-ups will
-be recorded here when complete.
+source checks. The ten-contribution combined suite passes all **406 tests** in 202.430
+seconds, started at `b713d6aa`; the only intervening main change is the
+documentation-only `1ae0c406`. Shared admission repairs and their independent
+review follow-ups retain separate pending qualification below.
 
 Authored proofs, reusable tests and concise findings stay under `verification/`.
 Generated output remains ignored and is removed after findings are preserved.
 Cleanup requires exact roots, clean source/SDK, merged ancestry, free leases and
 no process references; another process's state must never be removed.
+
+The twelve completed contribution/refinement worktrees and their merged branches
+have been removed after clean source/SDK and merged-ancestry checks, free-lock
+checks, and a full process-reference audit (command lines, working directories,
+executables, maps and open files). Their generated output was removed with them.
+Review, shared-control and final admission-repair worktrees remain active.
