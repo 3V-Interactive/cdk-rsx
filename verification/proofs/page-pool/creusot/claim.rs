@@ -258,6 +258,11 @@ fn cleared_prefix(before: Snapshot<Seq<bool>>, after: Snapshot<Seq<bool>>,
 fn minimum_normal_form(left: usize, right: usize) {}
 
 #[check(ghost)]
+#[ensures(forall<q: Int> (q < (if end < committed { end } else { committed })@) ==
+    (q < end@ && q < committed@))]
+fn prefix_window(end: usize, committed: usize) {}
+
+#[check(ghost)]
 #[requires(1usize <= first && first <= end && 1usize <= old_pages)]
 #[ensures(forall<i> 0 <= i && i < (old_pages@ - 1) * PAGE_BYTES@ ==>
     (((first@ - 1) * PAGE_BYTES@ <= i && i < (end@ - 1) * PAGE_BYTES@) ==
@@ -367,6 +372,7 @@ impl<B: Backing + provider::ResourceBacking> Pool<B> {
         let original_zeroes = snapshot!(zero_requests(**state));
         let original_payload = snapshot!(backing_payload(self.backing));
         let original_backing = snapshot!(self.backing);
+        proof_assert!(original_payload.len() == (page_count(**state)@ - 1) * PAGE_BYTES@);
         let config = snapshot!(self.config);
         if owner_eq(&owner, &Owner::Control) || count == 0 || !alignment.is_power_of_two() {
             return Err(PoolError::Invalid);
@@ -457,6 +463,7 @@ impl<B: Backing + provider::ResourceBacking> Pool<B> {
             let committed = self.committed_pages_proof(ghost!((*state).control()));
             proof_assert!(committed == *original_pages);
             let end = p + count;
+            proof_assert!(end == run.start + run.count);
             proof_assert!(end <= self.config.max_pages);
             if end > committed {
                 if !grow_pages(&mut self.backing, end, ghost!(&mut **state)) {
@@ -495,6 +502,7 @@ impl<B: Backing + provider::ResourceBacking> Pool<B> {
             proof_assert!(run.start@ + run.count@ == end@ && end <= page_count(**state));
             proof_assert!(*original_pages <= page_count(**state));
             ghost! { old_payload_window(run.start, end, committed); };
+            ghost! { prefix_window(end, committed); };
             proof_assert!(forall<q: usize> q < page_count(**state) ==> clean_pages(**state)[q@] ==
                 if q < *original_pages { original_clean[q@] } else { true });
             proof_assert!(zero_requests(**state) == *original_zeroes);
@@ -577,6 +585,21 @@ impl<B: Backing + provider::ResourceBacking> Pool<B> {
                 let pages = resulting_pages.into_ghost().into_inner();
                 marked_valid(before_mark, marked, config, pages, owner as u64, run);
             };
+            proof_assert!(forall<q: usize> q < MAX_PAGES ==>
+                table_bit(physical_words(**state), HEAD_OFFSET, q) ==
+                    if q == run.start { true } else { table_bit(*original, HEAD_OFFSET, q) });
+            proof_assert!(zero_requests(**state) == if equality::same_variant(owner, Owner::Store)
+                && run.start < *original_pages {
+                    original_zeroes.push_back((run.start * PAGE_BYTES,
+                        (if run.start + run.count < *original_pages { run.start + run.count }
+                        else { *original_pages }) * PAGE_BYTES))
+                } else { *original_zeroes });
+            proof_assert!(forall<i> 0 <= i && i < original_payload.len() ==>
+                backing_payload(self.backing)[i] ==
+                    if equality::same_variant(owner, Owner::Store)
+                        && (run.start@ - 1) * PAGE_BYTES@ <= i
+                        && i < (run.start@ + run.count@ - 1) * PAGE_BYTES@ { 0u8 }
+                    else { original_payload[i] });
             return Ok(run);
         }
     }
