@@ -11,11 +11,12 @@ The fifth batch replaces its whole-control-page word surrogate with actual
 metadata byte permissions, constructs a [fixed native resource](workstreams/resources.md)
 while a separate shared root loan stays live, and exports the actual
 [Store initialization handoff](workstreams/initialization-handoff.md).
-The component claim proof closes at `6f45aa71`; the repaired-tool initializer
-closes seven reports/43 goals/412 leaves at `29d92b04`. Its fresh whole-source
-inventory contains 180 admitted files/657 goals, with twenty original-derived
-files/twenty-five goals explicitly unproved. Complete proof/control qualification
-remains pending. Earlier 148-report results retain their original
+The full repaired-tool positive at `29d92b04` closes 180 reports, 657 freshly
+inventoried goals and 2,613 leaves. All eleven common, seven resource and two
+native-zero controls pass at their recorded `29d92b04`/`a7bcc7d6` identities.
+Twenty original-derived files/twenty-five goals remain explicitly unproved.
+Fresh formatting follow-up `c9e82b9d` reproduces all 200 complete printed theory
+files byte-for-byte, preserving the original prover identity. Earlier 148-report results retain their original
 source identities and resource assumptions.
 
 The same batch checks the [actual coalescing loop](workstreams/allocator-refinement.md)
@@ -27,8 +28,8 @@ Wasm saved-format refinement remains open.
 
 The repaired-tool [component replay](workstreams/component-replay-batch5.md)
 passes all 24 scoped phases and the separate native zero-body suite at
-`6020b7b6`. Its complete core attempt still refuses one open initializer leaf;
-successful component results do not qualify that failed union.
+`6020b7b6`. Its failed core attempt remains historical; the subsequent complete
+positive and controls have their separate identities above.
 
 The [report inventory gate](report-inventory.md), [Kani authentication](workstreams/kani-provenance.md)
 and [diagnostic repairs](workstreams/gate-hygiene.md) bind complete reports to

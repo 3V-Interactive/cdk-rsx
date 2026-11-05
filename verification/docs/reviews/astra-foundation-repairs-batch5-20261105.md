@@ -117,3 +117,23 @@ No concrete issue found in `29d92b044390500f385f6a8516052210d1f7217e` versus `60
 - Runtime writes, existing contracts, solver budgets, tool pins, trust declarations, and original-goal classification are unchanged.
 
 Reviewed factory `29d92b04`, SDK `409a7176`, and upstream `65349025`; inspected checkouts were clean. No edits, tests, compiler, or prover execution performed. This is a source-review conclusion; the owner’s pending proof run remains separate evidence.
+
+## Final open-only control support at a7bcc7d6
+
+The final host-only control repair is source
+`a7bcc7d609ad4cdc908f9c513850bb041027dd04`, with unchanged SDK and tool pins.
+Both actual paired controls qualify there: each has exactly two inventoried
+reports/two goals, one closed existing ceiling-producer leaf and one designated
+open negative-anchor leaf. No global validator or proof source was weakened.
+The owner also freshly translated the default proof and required all 32 staged
+hashes and complete printed goal sets to match the `29d92b04` positive baseline.
+This review is source-only and does not supply those execution results.
+
+No concrete issue found in the control-only delta `a7bcc7d609ad4cdc908f9c513850bb041027dd04` versus `c07e73de`.
+
+- Only count/equality controls gain the existing ceiling producer, selected in the same prove invocation. Its unchanged body and contract use scalar arithmetic, independent of either mutated model or false anchor.
+- Admission requires exactly two reports with complete inventoried goal sets. Only the designated negative main may have one open leaf; every support/imported goal must close, with positive closed-leaf count.
+- Exact exit-code and diagnostic checks reject unrelated failures. No synthetic positive result, new assumption, proof-source change, or global-validator relaxation was introduced.
+- Default positive qualification, other controls, budgets, trust boundaries, and existing source/staging/tool identity checks remain unchanged.
+
+Reviewed factory `a7bcc7d6` and SDK `409a7176`, both clean at inspection. No edits, tests, compiler, or prover execution performed. Actual qualification remains the owner’s separate evidence.

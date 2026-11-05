@@ -2,20 +2,23 @@
 
 Factory baseline `430ec478`, SDK
 `409a7176096c06c2dd9b7e491e8dc630951e83b4`. Product source is unchanged.
-The complete combined resource/initialization scope is **not yet qualified**.
-Closed component proofs below are checkpoints, not a substitute for the final
-fresh producer, inventory, positive and negative runs over their union.
+The complete combined resource/initialization positive qualifies at `29d92b04`:
+180 admitted reports, 657 freshly inventoried main/imported goals and 2,613
+closed leaves. All seven resource controls, eleven common controls and both
+native-zero controls pass at their recorded `29d92b04`/`a7bcc7d6` identities.
+The [parallel report](../parallel.md) preserves the failed predecessors and
+final source/format equivalence checks.
 
 The final source `29d92b04` freshly inventories 180 admitted files/657
 main-imported goals, alongside twenty original-derived files/twenty-five goals
 explicitly unproved. Its focused actual initializer passes seven reports,
-43 goals and 412 leaves. Complete positive/control replay is still pending;
+43 goals and 412 leaves. The complete positive and controls now pass as above;
 the earlier 179-file checkpoints below keep their original identities.
 
 The follow-up actual claim producer closes at `6f45aa71`: one complete report,
 52 main/imported goals and 400 leaves after fresh 179-file/657-goal enumeration.
-This removes the former outstanding producer, while final merged replay remains
-pending. Its checked tuple-history extensionality lemma adds no trust leaf.
+That component removed the former outstanding claim producer before the later
+complete replay above. Its checked tuple-history extensionality lemma adds no trust leaf.
 
 ## Real origin and separated authority
 
@@ -69,7 +72,8 @@ zeroing contract. Runtime handout invalidates the allocated run's clean facts.
 A Store caller must likewise forget those facts before untracked payload writes.
 This discipline adds no per-write runtime bookkeeping. The new three-page
 consumer checks actual cleared endpoints while preserving the dirty root and
-adjacent payload page; its latest combined qualification is still pending.
+adjacent payload page. The full `29d92b04` positive and complete final controls
+now qualify this combined native witness under the explicit primitive laws.
 
 ## Completed source-frame checkpoints
 

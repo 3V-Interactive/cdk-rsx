@@ -6,8 +6,10 @@ Factory starting point `430ec47887efde032f48b5e6735d3697017f0758`; SDK
 The repaired-frontend initializer checkpoint at `29d92b04` closes seven reports,
 43 freshly inventoried main/imported goals and 412 leaves. The complete fresh
 source inventory is now 180 admitted files/657 goals, with twenty original-derived
-files/twenty-five goals separately unproved. Full core/control acceptance remains
-pending; the older claim and failed-union identities below retain their scopes.
+files/twenty-five goals separately unproved. The full `29d92b04` positive closes
+all 180 reports/657 goals/2,613 leaves; the complete common/resource/zero control
+matrix also passes at its recorded `29d92b04`/`a7bcc7d6` identities. The older
+claim and failed-union identities below retain their scopes.
 
 The actual Store allocation producer is qualified at factory `6f45aa71` on
 immutable Creusot `ap3x2k9hb7915iqbfda2k113hqjs5fbg`: one claim report,
@@ -15,8 +17,8 @@ immutable Creusot `ap3x2k9hb7915iqbfda2k113hqjs5fbg`: one claim report,
 ordinary five-second/depth-six run passed strict source erasure, all seven
 comparison-producer suites, the complete 179-file/657-goal source inventory,
 and source, staged-source, binary and imported-library rechecks. This is a
-**claim-scoped result**. Final merged whole-core proof and control replay remain
-the integration owner's responsibility.
+**claim-scoped result**; it is separate from the later complete qualification
+above.
 
 The checked contract now composes dirty reused pages, zero-filled growth,
 Runtime handout, metadata mutation and actual payload views. All added state
@@ -95,8 +97,8 @@ rechecks. It uses the existing five-second/1000-MB profile and depth six.
 Both independent maximum-effort source reviewers inspected this final delta;
 their [Astra](../reviews/astra-foundation-repairs-batch5-20261105.md) and
 [Claude](../reviews/claude-foundation-repairs-batch5-20261105.md) conclusions
-are separate from solver evidence. Complete 180-file/657-goal positive and
-control qualification remains the integration acceptance gate.
+are separate from solver evidence. The later complete 180-file/657-goal positive
+and control acceptance is recorded in the [parallel report](../parallel.md).
 
 ## Exported contract
 
@@ -171,8 +173,8 @@ The common runner adds omitted-zero-call and changed-zero-range erasure controls
 still initialized; only its designated semantic assertion may remain open.
 The four new page-pool controls (omitted zero call, changed zero range, dirty
 handout and missing payload bound) passed at historical factory `f6808c90`,
-each with fresh comparison, source and import gates. They require replay on the
-final merged source; the claim-only qualification does not stand in for them.
+each with fresh comparison, source and import gates. All four also pass in the
+fresh `29d92b04` control replay; the historical claim-only result remains separate.
 The native zero runner rejects an altered fill byte by strict erasure and a
 false neighboring-page mutation claim by its exact semantic control. Its fresh
 translation/import/Why3 inventory precedes every proof, and reports, staged
