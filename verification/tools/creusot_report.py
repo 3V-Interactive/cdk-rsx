@@ -25,7 +25,7 @@ EXPECTED = {
         'unbase_candidate', 'search_progress', 'payload_geometry', 'claim_owner',
         'header_advance', 'marked_valid', 'free_interval_frame', 'claim_effects',
         'prefix_choice', 'claim_positive_witness',
-        'payload_result', 'cleared_prefix',
+        'payload_result', 'cleared_prefix', 'minimum_normal_form', 'old_payload_window',
     )},
     'claim/impl_Pool_B/claim_proof/proof.json': 'vc_claim_proof_B',
     'claim/claim_without_growth/proof.json': 'vc_claim_without_growth_B',
@@ -37,6 +37,7 @@ EXPECTED = {
     'provider/initialized_bytes/proof.json': 'vc_initialized_bytes_B',
     'provider/initialized_byte/proof.json': 'vc_initialized_byte_B',
     'provider/metadata_frame/proof.json': 'vc_metadata_frame_B',
+    'provider/forget_bound/proof.json': 'vc_forget_bound_B',
     'provider/borrowed_zero/impl_BorrowedBacking/cleared_payload/proof.json': 'vc_cleared_payload',
     'provider/handed_out_payload_is_dirty/proof.json': 'vc_handed_out_payload_is_dirty',
     'provider/impl_PhysicalState/control/proof.json': "vc_control'0",
@@ -147,7 +148,7 @@ EXPECTED = {
        for name in ('page_observation', 'base_observation', 'fixed_growth')},
     **{f'provider/resource_admission/{name}/proof.json': f'vc_{name}' for name in (
         'receiver_count_is_required', 'initialize_and_install_borrowed_image',
-        'metadata_word', 'metadata_join', 'decode_window', 'decoded_low_byte', 'complement_low_byte',
+        'metadata_word', 'metadata_join', 'payload_join', 'decode_window', 'decoded_low_byte', 'complement_low_byte',
         'actual_owner_witness', 'actual_store_owner_witness',
     )},
 }
