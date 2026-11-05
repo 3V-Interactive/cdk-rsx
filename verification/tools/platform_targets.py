@@ -10,15 +10,26 @@ import sys
 import uuid
 
 import kani
+import run_receipt
 from platform_providers import item
+
+
+def compiler_identity(rustc, env):
+    path = Path(rustc).resolve(strict=True)
+    kani.require(path.is_file(), 'Missing target compiler')
+    version = subprocess.check_output([str(path), '--version'], env=env, text=True).strip()
+    kani.require(version == 'rustc 1.101.0-nightly (7df81381d 2026-10-14)',
+                 'Unexpected production compiler: ' + version)
+    return {'rustcPath': str(path), 'rustc': version, 'rustcSha256': kani.sha(path)}
 
 
 def run(rustc, target):
     root = kani.ROOT
+    checkout = run_receipt.checkout(root)
     source = kani.PLATFORM
     dependency = root / 'cdk-rsx/ver1/crates/cdk-rsx-page-profile/src/lib.rs'
     inputs = [source / 'wasm.rs', source / 'profile.rs', source / 'memory/page_pool.rs',
-              source / 'memory/error.rs', dependency, Path(__file__),
+              source / 'memory/error.rs', dependency, Path(__file__), Path(run_receipt.__file__),
               Path(__file__).with_name('platform_providers.py'), Path(kani.__file__),
               Path(kani.__file__).with_suffix('.toml')]
     before = {str(p.relative_to(root)): kani.sha(p) for p in inputs}
@@ -53,16 +64,11 @@ def run(rustc, target):
     for name in ('RUSTFLAGS', 'CARGO_ENCODED_RUSTFLAGS', 'RUSTC_WRAPPER',
                  'RUSTC_WORKSPACE_WRAPPER'):
         env.pop(name, None)
-    version = subprocess.check_output([str(rustc), '--version'], env=env, text=True).strip()
-    kani.require(version == 'rustc 1.101.0-nightly (7df81381d 2026-10-14)',
-                 'Unexpected production compiler: ' + version)
-    identities = {'factory': kani.git(root, 'rev-parse', 'HEAD'),
-                  'sdk': kani.git(root / 'cdk-rsx', 'rev-parse', 'HEAD'),
-                  'sdkStatus': kani.git(root / 'cdk-rsx', 'status', '--porcelain'),
-                  'rustc': version, 'rustcSha256': kani.sha(rustc.resolve()),
-                  'sources': before, 'target': target, 'stagedSha256': staged_hash,
+    compiler = compiler_identity(rustc, env)
+    identities = {**checkout, **compiler,
+                  'sources': before, 'target': target, 'staged': {'lib.rs': staged_hash},
                   'scope': 'target compilation and const assertions only; no formal target proof'}
-    (output / 'inputs.json').write_text(json.dumps(identities, indent=2) + '\n')
+    receipt = run_receipt.write(root, output, identities)
     commands = [
         [rustc, '--edition=2024', '--crate-name', 'cdk_rsx_page_profile',
          '--crate-type', 'rlib', '--target', target, dependency, '--out-dir', output],
@@ -74,12 +80,15 @@ def run(rustc, target):
         for command in commands:
             subprocess.run([str(x) for x in command], env=env, check=True,
                            stdout=log, stderr=subprocess.STDOUT)
-    kani.require(before == {str(p.relative_to(root)): kani.sha(p) for p in inputs},
-                 'Source changed during target compilation')
-    kani.require(staged_hash == kani.sha(output / 'lib.rs'), 'Staged target source changed')
+            receipt.verify()
+            kani.require(before == {str(p.relative_to(root)): kani.sha(p) for p in inputs},
+                         'Source changed during target compilation')
+            kani.require(compiler_identity(rustc, env) == compiler,
+                         'Target compiler identity changed during compilation')
     kani.require((output / 'libplatform_target_check.rmeta').is_file(), 'No target metadata')
     print(json.dumps({'target': target, 'status': 'COMPILED_NOT_FORMALLY_PROVED',
                       'output': str(output)}, indent=2))
+    return output
 
 
 def main():
