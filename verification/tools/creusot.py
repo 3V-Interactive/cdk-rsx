@@ -298,7 +298,7 @@ def proof_inputs(extra=()):
 
 
 def run(translate_only, control=None, *, extra_inputs=(), scope='all'):
-    require(scope in ('all', 'initialization') and (control is None or scope == 'all'),
+    require(scope in ('all', 'initialization', 'claim') and (control is None or scope == 'all'),
             'Invalid proof scope/control combination')
     validate_source()
     audit_proof()
@@ -345,6 +345,7 @@ def run(translate_only, control=None, *, extra_inputs=(), scope='all'):
     selected = (('page_pool/proof/owner_chunk',) if control == 'semantic' else
                 ('page_pool/proof/' + MODEL_CONTROLS[control][3],) if control in MODEL_CONTROLS else
                 ('page_pool/proof/claim', 'page_pool/proof/provider') if scope == 'initialization'
+                else ('page_pool/proof/claim/impl_Pool_B/claim_proof',) if scope == 'claim'
                 else ('page_pool/proof',))
     # Leave room for other isolated worktrees on the shared 64-core host.
     args = [TOOL / 'bin/cargo-creusot', 'creusot', '--erasure-check=error', '-j', '8', *selected,
@@ -424,10 +425,13 @@ def run(translate_only, control=None, *, extra_inputs=(), scope='all'):
         print('EXPECTED_' + control.upper().replace('-', '_') + '_REJECTION: ' + str(output))
         return
     require(result.returncode == 0, 'Creusot failed; see ' + str(output / 'run.log'))
-    if scope == 'initialization':
-        expected = {name: main for name, main in creusot_report.EXPECTED.items()
-                    if name.startswith(('claim/', 'provider/'))}
-        require(expected, 'Missing initialization proof scope')
+    if scope != 'all':
+        expected = ({'claim/impl_Pool_B/claim_proof/proof.json':
+                     creusot_report.EXPECTED['claim/impl_Pool_B/claim_proof/proof.json']}
+                    if scope == 'claim' else
+                    {name: main for name, main in creusot_report.EXPECTED.items()
+                     if name.startswith(('claim/', 'provider/'))})
+        require(expected, 'Missing selected proof scope')
         summary = creusot_report.validate_directory(proof_root,
             {name: inventory.goals[name] for name in expected}, expected=expected)
     else:
@@ -439,7 +443,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('action', choices=['setup', 'run', 'controls'])
     parser.add_argument('--translate-only', action='store_true')
-    parser.add_argument('--scope', choices=('all', 'initialization'), default='all')
+    parser.add_argument('--scope', choices=('all', 'initialization', 'claim'), default='all')
     parser.add_argument('--control', choices=(*ERASURE_CONTROLS, 'semantic', *MODEL_CONTROLS))
     args = parser.parse_args()
     require(not args.control or args.action == 'run' and not args.translate_only and args.scope == 'all',
