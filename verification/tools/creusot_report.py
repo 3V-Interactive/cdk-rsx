@@ -27,6 +27,7 @@ EXPECTED = {
     'claim/impl_Pool_B/claim_proof/proof.json': 'vc_claim_proof_B',
     'claim/claim_without_growth/proof.json': 'vc_claim_without_growth_B',
     'claim/claim_invalid_client/proof.json': 'vc_claim_invalid_client_B',
+    'provider/borrow_control/proof.json': 'vc_borrow_control',
     'provider/impl_PhysicalState/control/proof.json': "vc_control'0",
     'provider/impl_PhysicalState/control_mut/proof.json': 'vc_control_mut',
     'initialize/impl_Pool_B/initialize_proof/proof.json': 'vc_initialize_proof_B',
@@ -244,6 +245,33 @@ def validate_directory(proof_root, inventory, expected=EXPECTED):
         summary['goal_count'] += result['goal_count']
         summary['prover_leaves'] += result['prover_leaves']
     return summary
+
+
+def validate_negative_directory(proof_root, inventory, expected, negative_file):
+    """Require every scoped goal, allowing one open main leaf in one file."""
+    proof_root = Path(proof_root)
+    if isinstance(inventory, GoalInventory):
+        inventory.verify()
+        inventory = inventory.goals
+    require(negative_file in expected and set(expected) <= set(inventory),
+            'Missing designated negative goal inventory')
+    found = {p.relative_to(proof_root).as_posix(): p for p in proof_root.rglob('proof.json')}
+    require(set(found) == set(expected), 'Missing or unexpected negative proof files')
+    result = {'files': len(found), 'goal_count': 0, 'prover_leaves': 0, 'open_goals': 0}
+    for relative, path in found.items():
+        require(not path.is_symlink(), 'Proof-report symlink refused')
+        goals = report_goals(parse_report(path.read_text()), expected[relative])
+        require(set(goals) == set(inventory[relative]), 'Missing or unexpected negative verification goals')
+        result['goal_count'] += len(goals)
+        for name, node in goals.items():
+            designated = relative == negative_file and name == expected[relative]
+            leaves, opened = proof_counts(node, allow_open=designated)
+            require(not designated or opened == 1, 'Designated negative must leave exactly one open leaf')
+            result['prover_leaves'] += leaves
+            result['open_goals'] += opened
+    require(result['prover_leaves'] > 0 and result['open_goals'] == 1,
+            'Unexpected negative proof outcome')
+    return result
 
 
 def theory_goals(text):
