@@ -5,6 +5,9 @@
 # macros remain unqualified and fail this gate.
 
 [files]
+"allocator/kani/allocation_facade.rs" = "bf389e4e295026b8454b3a4a871f8bc403d9304456cfb8b332a4ae87524d4f41"
+"allocator/kani/allocation_facade_negative.rs" = "2385980e9505c2f0a652697be36b71097581e5a7a049956b4ec1ac89fe293f49"
+"allocator/kani/allocation_facade_support.rs" = "4d3e2f3e5272e83dc2525a198ec82d519c8261bae10c2ef4228521e5942f485f"
 "stable/kani/stable_io.rs" = "abba9f0ef9cc2f22dbf305e2e6aed84b96db11d61394ef2cbd7caa25e6796f4a"
 "stable/kani/stable_io_negative.rs" = "e141bfe6706a824b49fc80d7821edd4863d621cccc5be1bb4132c15dabc903c1"
 "stable/kani/stable_io_support.rs" = "2f1817949e8d5ce3aa114566cab14875ac984cce023f4b1eaf3d01149c71f6e2"
@@ -325,3 +328,21 @@
 
 [suites."stable-io-read-frame-negative"]
 "adapter::proofs::negative_read_changes_excluded_output_tail" = ["stable/kani/stable_io_negative.rs::negative_read_changes_excluded_output_tail", "stable/kani/stable_io_support.rs::stable64_size", "stable/kani/stable_io_support.rs::stable64_read"]
+
+[suites."allocation-facade-growth"]
+"transient::proofs::failed_growth_heap" = ["allocator/kani/allocation_facade_support.rs::failed_growth", "allocator/kani/allocation_facade_support.rs::owned_page"]
+"transient::proofs::failed_growth_hinted" = ["allocator/kani/allocation_facade_support.rs::failed_growth", "allocator/kani/allocation_facade_support.rs::owned_page"]
+
+[suites."allocation-facade-fast"]
+"transient::proofs::direct_resize_heap" = ["allocator/kani/allocation_facade_support.rs::direct_resize_fast", "allocator/kani/allocation_facade_support.rs::owned_page"]
+"transient::proofs::direct_resize_hinted" = ["allocator/kani/allocation_facade_support.rs::direct_resize_fast", "allocator/kani/allocation_facade_support.rs::owned_page"]
+
+[suites."allocation-facade-invalid"]
+"transient::proofs::invalid_resize_heap" = ["allocator/kani/allocation_facade_support.rs::invalid_resize", "allocator/kani/allocation_facade_support.rs::owned_page"]
+"transient::proofs::invalid_resize_hinted" = ["allocator/kani/allocation_facade_support.rs::invalid_resize", "allocator/kani/allocation_facade_support.rs::owned_page"]
+
+[suites."allocation-facade-failure-negative"]
+"transient::proofs::negative_failed_resize_releases_old" = ["allocator/kani/allocation_facade_negative.rs::negative_failed_resize_releases_old", "allocator/kani/allocation_facade_support.rs::failed_growth", "allocator/kani/allocation_facade_support.rs::owned_page"]
+
+[suites."allocation-facade-fast-negative"]
+"transient::proofs::negative_fast_resize_loses_pointer" = ["allocator/kani/allocation_facade_support.rs::fast_pointer_control", "allocator/kani/allocation_facade_support.rs::owned_page"]
