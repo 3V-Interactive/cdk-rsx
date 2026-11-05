@@ -106,3 +106,10 @@ rewritten source boundaries and unrelated negative failures. Development parser,
 trigger and extensional-equality errors were corrected before acceptance, with
 no solver budget increase. No product instruction or Wasm-size claim is made.
 Generated outputs stay ignored and are removed after this authored summary.
+
+The final post-commit invocation at code commit `296e73b7` passed the complete
+combined pipeline again: five native positives, seventeen covers, both native
+negatives, all 23 model obligations and both exact model negatives. All 208
+verification-tool unit tests pass at this component checkpoint; documentation
+links and research indexes are current. This final run preserves the original
+90-second model/per-harness budgets. No active owned verifier or lease remains.
