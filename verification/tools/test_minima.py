@@ -77,6 +77,21 @@ class MinimaWitnessAdmission(unittest.TestCase):
         with self.assertRaises(RuntimeError):
             owner.validate_report(report, 'probe', 1)
 
+    def test_same_content_dependency_alias_retargeting_is_rejected(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            first, second, access = root / 'first', root / 'second', root / 'access'
+            for folder in (first, second):
+                folder.mkdir()
+                (folder / 'entry.mjs').write_text('same module bytes')
+            access.symlink_to(first, target_is_directory=True)
+            expected_hash = target.tree_hash(first)
+            target.verify_dependencies(access, first, expected_hash)
+            access.unlink()
+            access.symlink_to(second, target_is_directory=True)
+            with self.assertRaisesRegex(RuntimeError, 'dependency identity changed'):
+                target.verify_dependencies(access, first, expected_hash)
+
 
 if __name__ == '__main__':
     unittest.main()
