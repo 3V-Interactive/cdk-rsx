@@ -92,24 +92,21 @@ pub(super) fn physical_bound<B: ResourceBacking>(backing: B, state: PhysicalStat
 impl<'p> PhysicalState<'p> {
     #[check(ghost)]
     #[ensures(result.val_unsized()@ == physical_bytes(*self))]
-    #[ensures(result.val_unsized()@ == self.control.val_unsized()@)]
     #[ensures(control_words(*result) == physical_words(*self))]
     #[ensures(result.ward().thin().offset_logic(-ROOT_BYTES@) as *mut u8 == physical_key(*self))]
     pub(super) fn control(&self) -> &Perm<*const [u8]> { &*self.control }
 
     #[check(ghost)]
     #[ensures(result.val_unsized()@ == physical_bytes(*self))]
-    #[ensures(result.val_unsized()@ == self.control.val_unsized()@)]
     #[ensures((^result).val_unsized()@ == physical_bytes(^self))]
-    #[ensures((^result).val_unsized()@ == (^self).control.val_unsized()@)]
     #[ensures(control_words(*result) == physical_words(*self))]
     #[ensures(control_words(^result) == physical_words(^self))]
     #[ensures(result.ward().thin().offset_logic(-ROOT_BYTES@) as *mut u8 == physical_key(*self))]
     #[ensures((^result).ward().thin().offset_logic(-ROOT_BYTES@) as *mut u8 == physical_key(^self))]
     #[ensures(page_count(^self) == page_count(*self))]
     #[ensures(end_control(^self) == end_control(*self))]
-    #[ensures(result.ward() == self.control.ward())]
-    #[ensures((^result).ward() == (^self).control.ward())]
+    #[ensures(*result.ward() == physical_byte_key(*self))]
+    #[ensures(*(^result).ward() == physical_byte_key(^self))]
     pub(super) fn control_mut(&mut self) -> &mut Perm<*const [u8]> { &mut *self.control }
 
 }

@@ -136,7 +136,7 @@ EXPECTED = {
        for name in ('page_observation', 'base_observation', 'fixed_growth')},
     **{f'provider/resource_admission/{name}/proof.json': f'vc_{name}' for name in (
         'receiver_count_is_required', 'initialize_and_install_borrowed_image',
-        'metadata_word', 'decode_window', 'decoded_low_byte', 'complement_low_byte',
+        'metadata_word', 'metadata_join', 'decode_window', 'decoded_low_byte', 'complement_low_byte',
         'actual_owner_witness',
     )},
 }
