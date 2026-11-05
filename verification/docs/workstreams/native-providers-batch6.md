@@ -48,11 +48,25 @@ must close. A distinct control changes the actual multiplication and must fail
 only its exact strict-erasure error. Neither an unrelated compiler failure nor
 an incomplete/changed inventory qualifies a control.
 
-The initial exploratory positive passed five reports, 23 main/imported goals
-and 23 leaves before the final runner/test changes. Final frozen-source positive
-and negative qualification is recorded after those changes below. Generated
-translations, proof reports and logs remain ignored and are removed after the
-findings are preserved.
+Frozen-source qualification at factory
+`83754b54bab14f263cb579a18845ecc69d4349cc` on immutable frontend
+`6jsb7a72jzazhdgzpil4sh0w75lk8a70` passes **five reports, 23 freshly inventoried
+main/imported goals and 23 closed leaves**. The semantic control retains all
+five reports/23 goals, closes 34 leaves and leaves exactly its one false byte
+assertion open. The multiplication change fails only its designated strict
+erasure error. Sources, staged files, binaries, configuration and imported
+translations pass their consumption rechecks. The existing five-second/1000-MB
+profile and depth six are unchanged.
+
+All twelve focused runner tests pass, covering changed bodies and assumptions,
+unchecked original calls, exact report populations, omitted imports, changed or
+extra inventories, unrelated open goals and symlinked reports. Documentation
+checks pass 1,475 local links in 224 Markdown files; research indexes and the
+committed-baseline whitespace check pass. SDK source remains clean and unchanged.
+The initial exploratory positive has the same five/23/23 scoped result but is
+not relabelled as the final frozen-source run. Generated translations, proof
+reports and logs remain ignored and are removed after these findings are
+preserved.
 
 ## Remaining boundary
 
