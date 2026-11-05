@@ -69,6 +69,16 @@ valid nested executions, and RHS-first trace `21` for both assignment forms.
 Its source is included in the runner's input inventory; native execution is a
 separate required owner check, not something the Creusot runner performs.
 
+At `9a1ce49d`, the whole-crate inventory correctly refused ten translation-only
+Index outputs outside `proof`: selecting a CLI pattern had not prevented those
+modules from being translated. Index, permission and for-loop fixtures now mark
+their separate translation-only modules with `#[cfg(any())]`. Logical runs use
+that authored source unchanged. Dedicated translation, erasure or compiler
+cases targeting such a module enable only that module by changing its marked attribute to
+`#[cfg(all())]` before staging. Exact module/marker counts are checked; no body,
+contract, tool pin or Cargo flag changes. The whole-crate inventory still requires
+every generated logical goal, including the frontend's separate Clone producer.
+
 Fresh qualification must also replay the complete frontend, closure and
 [immediate permission-place](perm-place-frontend.md) suites, actual allocator
 consumers, and the merged proof/control inventory on the new pinned binary.

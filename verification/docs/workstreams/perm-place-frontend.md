@@ -58,7 +58,11 @@ callee effects for shared/mutable permissions on both dereference paths, a
 checked permission-taking index helper, and an owning client that calls them.
 Twenty-five strict negatives cover the original thirteen plus added, dropped,
 repeated and reordered callee effects. Ten other functions are explicitly
-translation-only. The [native callee control](../../proofs/toolchain/creusot/perm_callee_native.rs)
+translation-only. Their modules are disabled in authored logical source and
+enabled individually for dedicated cases by the explicit
+[fixture role gate](index-frontend.md#required-controls-and-scope); they are not
+classified as unproved exceptions to the whole-crate inventory.
+The [native callee control](../../proofs/toolchain/creusot/perm_callee_native.rs)
 checks once-only effects and callee-before-argument traces `12` versus `21`;
 its zero-sized argument models ordinary call evaluation, not Perm ownership.
 Native execution remains a separate owner check.

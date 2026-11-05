@@ -151,6 +151,7 @@ unsafe fn bogus_as_ref<'a>(pointer: *const Header) -> &'a Header { unsafe { &*po
 #[trusted]
 unsafe fn escaping<'a>(pointer: *const Header) -> &'a Header { unsafe { &*pointer } }
 
+#[cfg(any())] // translation-only fixture
 mod translation {
     use super::*;
     #[requires(false)]
@@ -184,6 +185,7 @@ unsafe fn permission_after(mut pointer: *mut Header, replacement: *mut Header, i
     let selected = pointer;
     unsafe { (*selected).words[index] = value; }
 }
+#[cfg(any())] // translation-only fixture
 mod capture_translation {
     use super::*;
     #[requires(false)]
@@ -209,6 +211,7 @@ unsafe fn permission_counter(pointer: *const Header, calls: &mut usize) -> u64 {
     *calls += 1;
     unsafe { (*pointer).words[0] }
 }
+#[cfg(any())] // translation-only fixture
 mod permission_translation {
     use super::*;
     #[requires(false)]
@@ -249,6 +252,7 @@ unsafe fn alias_sequence(pointer: *mut Header) {
     }
 }
 
+#[cfg(any())] // translation-only fixture
 mod callee_translation {
     use super::*;
     #[requires(false)]
@@ -277,6 +281,7 @@ mod callee_translation {
     }
 }
 
+#[cfg(any())] // translation-only fixture
 mod alias_translation {
     use super::*;
     #[requires(false)]

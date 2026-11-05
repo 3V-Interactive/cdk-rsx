@@ -16,6 +16,8 @@ FUNCTIONS = ('checked_read', 'checked_write', 'checked_combine', 'checked_marker
              'checked_callee_ref_value', 'checked_callee_ref_place', 'checked_callee_mut_value',
              'checked_callee_mut_place', 'checked_alias_index', 'callee_resource_client')
 ALIAS_ANCHOR = 'proof::checked_alias_index(pointer, ghost!(&mut **own))'
+TRANSLATION_MODULES = ('translation', 'capture_translation', 'permission_translation',
+                       'callee_translation', 'alias_translation')
 
 
 def validate_alias_rejection(log, exit_code, staged):
@@ -133,7 +135,7 @@ def cases(source):
 def run():
     creusot_index.qualify(FIXTURE, FUNCTIONS, cases,
         extra_inputs=[Path(__file__), NATIVE_FIXTURE], prefix='perm-place',
-        compiler_controls={'alias-reuse': validate_alias_rejection})
+        compiler_controls={'alias-reuse': validate_alias_rejection}, translation_modules=TRANSLATION_MODULES)
 
 
 if __name__ == '__main__':

@@ -19,6 +19,7 @@ FUNCTIONS = ('checked_read', 'checked_write', 'checked_combine', 'checked_nested
              'checked_nested_read_effect', 'checked_nested_write_effect', 'checked_nested_compound_effect')
 EXPECTED = creusot_frontend.expected_reports(FUNCTIONS)
 LOGICAL_NEGATIVES = {'wrong-read-result': 'read_after_index_client/proof.json'}
+TRANSLATION_MODULES = ('translation', 'order_translation', 'overload_translation')
 
 
 def changed(source, old, new):
@@ -138,7 +139,7 @@ def verify_inputs(paths, before, staged, hashes, binaries):
 
 
 def qualify(fixture, functions, build_cases, *, extra_inputs=(), prefix='index', logical_negatives=None,
-            compiler_controls=None):
+            compiler_controls=None, translation_modules=()):
     creusot.validate_source()
     binaries = creusot.validate_binaries()
     paths = [fixture, Path(__file__), *extra_inputs, Path(creusot.__file__), Path(creusot_report.__file__),
@@ -169,6 +170,7 @@ def qualify(fixture, functions, build_cases, *, extra_inputs=(), prefix='index',
         compiler_control = compiler_controls.get(label)
         creusot.require(not (rejection and (negative_file or compiler_control)), 'Ambiguous index rejection control')
         directory = output / label
+        source = creusot_frontend.fixture_role(source, translation_modules, selected)
         creusot_frontend.stage(directory, source)
         staged = [directory / 'src/lib.rs', *[directory / n for n in ('Cargo.toml', 'Cargo.lock', 'why3find.json')]]
         hashes = {str(p): creusot.sha(p) for p in staged}
@@ -216,7 +218,8 @@ def qualify(fixture, functions, build_cases, *, extra_inputs=(), prefix='index',
 
 
 def run():
-    qualify(FIXTURE, FUNCTIONS, cases, extra_inputs=[NATIVE_FIXTURE], logical_negatives=LOGICAL_NEGATIVES)
+    qualify(FIXTURE, FUNCTIONS, cases, extra_inputs=[NATIVE_FIXTURE], logical_negatives=LOGICAL_NEGATIVES,
+            translation_modules=TRANSLATION_MODULES)
 
 
 if __name__ == '__main__':
