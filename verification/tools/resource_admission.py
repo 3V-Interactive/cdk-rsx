@@ -137,6 +137,7 @@ def run_negative(mode):
     expected = {**creusot_report.EXPECTED, negative_file: 'vc_' + negative_name}
     proof_root = out / 'verif/page_pool_creusot_rlib/page_pool/proof'
     inventory = creusot_report.goal_inventory(proof_root, expected, creusot.TOOL / 'bin/why3',
+        translation_root=out / 'verif/page_pool_creusot_rlib', original_source_goals=creusot.ORIGINAL_SOURCE_GOALS,
         load_paths=[creusot.TOOL / 'share/why3find/packages/creusot'],
         config=creusot.TOOL / 'creusot_why3.conf', cwd=out, env=env, output_dir=out / 'goal-inventory')
     cmd = [creusot.TOOL / 'bin/cargo-creusot', 'creusot', '--only=prove', '-j', '4', selected, '--', '--locked']

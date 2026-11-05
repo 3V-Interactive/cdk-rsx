@@ -251,7 +251,7 @@ fn decoded_low_byte(bytes: Snapshot<Seq<u8>>, start: usize) {}
 
 pub(super) fn actual_owner_witness() {
     let mut image = creusot_std::vec![0xa5u8; PAGE_BYTES * 2];
-    assert!(initialize_and_install_borrowed_image(&mut image, false) == Ok(()));
+    assert!(match initialize_and_install_borrowed_image(&mut image, false) { Ok(()) => true, Err(_) => false });
     assert!(image[0] == 0xa5u8);
     assert!(image[PAGE_BYTES] == 0xa5u8);
     ghost! { decoded_low_byte(snapshot!(image@), HEADER_OFFSET + 16); };
@@ -264,7 +264,7 @@ pub(super) fn actual_owner_witness() {
 
 pub(super) fn actual_store_owner_witness() {
     let mut image = creusot_std::vec![0xa5u8; PAGE_BYTES * 3];
-    assert!(initialize_and_install_borrowed_image(&mut image, true) == Ok(()));
+    assert!(match initialize_and_install_borrowed_image(&mut image, true) { Ok(()) => true, Err(_) => false });
     assert!(image[0] == 0xa5u8);
     assert!(image[PAGE_BYTES] == 0u8);
     assert!(image[PAGE_BYTES * 2 - 1] == 0u8);
