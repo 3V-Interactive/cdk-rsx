@@ -1,0 +1,107 @@
+--- a/creusot/src/validate/erasure.rs
++++ b/creusot/src/validate/erasure.rs
+@@ -345,6 +345,8 @@
+     Continue,
+     /// Ordinary runtime closure: exact kind/signature/capture types live in Ty.
+     Closure(ty::Ty<'tcx>),
++    /// Read one builtin array/slice element; operands retain evaluation order.
++    Index,
+ }
+ 
+ impl<'tcx> AnfOp<'tcx> {
+@@ -521,7 +523,7 @@
+ #[derive(Clone, Debug, PartialEq, Eq, TypeVisitable, TypeFoldable, TyDecodable, TyEncodable)]
+ struct AnfPlace<'tcx> {
+     base: AnfPlaceBase<'tcx>,
+-    projections: Vec<AnfProjection>,
++    projections: Vec<AnfProjection<'tcx>>,
+ }
+ 
+ impl<'tcx> AnfPlace<'tcx> {
+@@ -546,17 +548,18 @@
+ }
+ 
+ #[derive(Clone, Debug, PartialEq, Eq, TypeVisitable, TypeFoldable, TyDecodable, TyEncodable)]
+-enum AnfProjection {
++enum AnfProjection<'tcx> {
+     Deref { unsafe_: bool },
+     Field { variant: VariantIdx, field: FieldIdx },
+-}
+-
+-impl AnfProjection {
++    Index(Box<AnfValue<'tcx>>),
++}
++
++impl AnfProjection<'_> {
+     fn is_unsafe(&self) -> bool {
+         use AnfProjection::*;
+         match self {
+             Deref { unsafe_ } => *unsafe_,
+-            Field { .. } => false,
++            Field { .. } | Index(_) => false,
+         }
+     }
+ }
+@@ -1029,6 +1032,13 @@
+                 let arg = self.a_normal_form_expr(*arg, stmts)?;
+                 bind_var(stmts, AnfOp::deref(arg))
+             }
++            Index { lhs, index } => {
++                // ExprKind::Index is builtin indexing. Overloaded Index/IndexMut
++                // remains an ordinary Call with its real callee identity.
++                let lhs = self.a_normal_form_expr(*lhs, stmts)?;
++                let index = self.a_normal_form_expr(*index, stmts)?;
++                bind_var(stmts, AnfOp::by_value(OpTag::Index, vec![lhs, index]))
++            }
+             // Reborrows
+             Borrow { arg, .. } if let Deref { arg } = self.unscope(*arg) => {
+                 let arg_ty = &self.thir[*arg].ty;
+@@ -1253,6 +1263,12 @@
+             Field { lhs, variant_index, name } => {
+                 let place = self.a_normal_form_place(*lhs, stmts)?;
+                 Ok(place.field(*variant_index, *name))
++            }
++            Index { lhs, index } => {
++                let mut place = self.a_normal_form_place(*lhs, stmts)?;
++                let index = self.a_normal_form_expr(*index, stmts)?;
++                place.projections.push(AnfProjection::Index(Box::new(index.0)));
++                Ok(place)
+             }
+             _ => {
+                 let v = self.a_normal_form_expr(expr_id, stmts)?;
+@@ -1668,7 +1684,14 @@
+             (AnfPlaceBase::ImmutVar(v1), AnfPlaceBase::ImmutVar(v2)) => self.equate_value(v1, v2),
+             _ => false,
+         };
+-        equate_base && p1.projections == p2.projections
++        equate_base && p1.projections.len() == p2.projections.len()
++            && p1.projections.iter().zip(&p2.projections).all(|(a, b)| match (a, b) {
++                (AnfProjection::Deref { unsafe_: a }, AnfProjection::Deref { unsafe_: b }) => a == b,
++                (AnfProjection::Field { variant: av, field: af },
++                 AnfProjection::Field { variant: bv, field: bf }) => av == bv && af == bf,
++                (AnfProjection::Index(a), AnfProjection::Index(b)) => self.equate_value(a, b),
++                _ => false,
++            })
+     }
+ 
+     fn equate_pat(&mut self, pat1: &AnfPattern, pat2: &AnfPattern) -> Result<(), ()> {
+@@ -2047,6 +2070,7 @@
+             Guard => write!(f, "guard"),
+             Break => write!(f, "break"),
+             Continue => write!(f, "continue"),
++            Index => write!(f, "index"),
+             Loop => write!(f, "loop"),
+         }
+     }
+@@ -2064,6 +2088,11 @@
+                 }
+                 Field { variant: _, field } => {
+                     write!(f, ".{field:?}")?;
++                }
++                Index(index) => {
++                    write!(f, "[")?;
++                    self.print_value(index, f)?;
++                    write!(f, "]")?;
+                 }
+             }
+         }
