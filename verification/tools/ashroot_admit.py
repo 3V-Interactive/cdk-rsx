@@ -63,6 +63,7 @@ def stage(output, control=None):
     originals = originals.replace('K: Copy + Ord', KEY_BOUNDS)
     audit_targets(source, originals)
     (output / 'src/lib.rs').write_text('#![allow(dead_code, unused_imports)]\n'
+        '#![recursion_limit="256"]\n'
         '#![feature(allocator_api)]\nuse creusot_std::prelude::{trusted, DeepModel, OrdLogic};\nuse std::collections::BTreeSet;\n'
         + context + originals + '\nmod proof;\n')
     checked = []
