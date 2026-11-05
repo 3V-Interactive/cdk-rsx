@@ -89,3 +89,124 @@ factory status at entry, capture and recheck. The common receipt separately
 records both statuses. A staging regression now checks the exact emitted
 producer metadata keys. This failed bridge attempt is not a core proof pass;
 the repaired source requires a new frozen replay.
+
+## Frozen full pipeline qualification
+
+All full proof pipelines below ran with clean factory
+`f4c23a0af699f1dd6878d9fbcfcce6a0cc596cb9` and the SDK identity above.
+The source commit preceded these runs. Default solver limits and existing
+logical contracts, role flags, assumptions, exclusions and finite bounds were
+preserved.
+
+| Completed pipeline | Actual positive population | Required controls |
+| --- | --- | --- |
+| Wasm authority | 2 harnesses, 20 satisfied covers | 2 exact negatives |
+| Stable leases | 4 harnesses, 11 satisfied covers | 2 exact negatives |
+| Stable I/O | 4 harnesses, 10 satisfied covers | 3 exact negatives |
+| Retained regions | 7 harnesses, 20 satisfied covers | 3 exact negatives; native callback executes and 3 exact lifetime compile failures |
+| Native growth | 5 reports, 23 goals, 23 closed leaves | semantic and erasure |
+| Native provider resource | 7 reports, 32 goals, 32 closed leaves | semantic, erasure and borrow |
+| Native zero | 3 reports, 11 goals, 11 closed leaves | semantic and erasure |
+| Full core/resource positive | 180 reports, 657 goals, **2,615 closed leaves** | all 7 resource controls and all 11 core controls below |
+
+The four Kani component matrices total 17 positive harnesses and 61 mandatory
+covers, plus ten exact negative controls. The native positive matrices total
+15 reports/66 goals/66 closed leaves. These are existing scoped contracts
+replayed through stronger host gates, not new logical coverage. Twenty original
+source files/twenty-five goals remain explicitly unproved. The previous
+historical full-core leaf count was 2,613; the actual fresh solver result is
+2,615. Different proof splitting does not enlarge the theorem set.
+
+The full positive output is `creusot-20261105T144844Z-0ec9a8a4`. Its backend
+printed `Proved (180 files)` and the normal consumer accepted exit zero after
+all receipt, source, staged-input, tool, bridge, complete-goal and complete-report
+rechecks. The integration owner independently compared it with the earlier
+frozen baseline: **all 32 staged hashes and all 200 complete printed Why3 theory
+raw hashes are identical**, without normalization. Theory equality and this
+actual solver completion are separate observations.
+
+Resource default dispatch completed all seven controls with exit zero. Root
+and count each retain exactly one designated open goal; their actual closed
+leaf counts are 322 and 317 respectively. The last two controls are authoring
+admission rejections, not proofs of a false proposition.
+
+| Resource control | Actual output ID |
+| --- | --- |
+| root | `resource-20261105T151018Z-root-d6181985` |
+| count | `resource-20261105T151333Z-count-3be8318e` |
+| erasure | `resource-20261105T151644Z-erasure-48bd2ddf` |
+| overlap | `resource-20261105T151650Z-overlap-ea4764d5` |
+| duplicate | `resource-20261105T151656Z-duplicate-0071dd13` |
+| cloned | `resource-20261105T151701Z-cloned-17606ead` |
+| from-elem | `resource-20261105T151717Z-from-elem-1b7996eb` |
+
+All eleven core controls also completed with CLI exit zero and their exact
+expected rejection marker. Two additional owned worktrees ran disjoint control
+sets at the same frozen `f4c23a0a` identity, using private caches and existing
+immutable tools. Each control freshly refreshed all seven native producer
+suites. The 77 resulting producer records repeat the same seven import scopes;
+they are not 77 distinct new proofs.
+
+| Core control | Actual output ID |
+| --- | --- |
+| claim-zero-omission | `creusot-20261105T150439Z-e21ef81f` |
+| claim-zero-erasure | `creusot-20261105T150633Z-489cf061` |
+| erasure | `creusot-20261105T150750Z-7eba9b72` |
+| claim-erasure | `creusot-20261105T150907Z-29da506e` |
+| semantic | `creusot-20261105T151024Z-97de55d6` |
+| count-model | `creusot-20261105T151246Z-395d6e28` |
+| payload-bound-model | `creusot-20261105T150436Z-0e03d055` |
+| dirty-handoff | `creusot-20261105T150737Z-f74fbfa2` |
+| ceil-model | `creusot-20261105T151010Z-cf5d6463` |
+| equality-model | `creusot-20261105T151223Z-9cb11dbc` |
+| option-equality-model | `creusot-20261105T151437Z-dacca41a` |
+
+The complete **399 Python tests pass** at `f4c23a0a` (205.917 seconds).
+Documentation checks pass 1,500 local links in 233 Markdown files, and research
+indexes are current. All logical Rust, SDK bytes, frontend patches, tool pins,
+solver configuration and assertion manifest remain byte-unchanged from the
+starting identity.
+
+## Later diagnostic-only qualification
+
+After the frozen pipelines completed, the integration review identified Cargo's
+known JSON wrapper, `reason: "compiler-message"` with a nested `message.level`.
+Classifier source `7fb7c8c05bc062ba7579828473d7b14e9cb5a1cb` now recognizes
+that wrapper in both Kani and native provider diagnostic gates. It does not
+recursively search arbitrary symbolic messages. Complete positive/negative
+regressions reject nested `error`, `fatal` and `ice`, while allowing a nested
+warning and unrelated symbolic JSON. Dispatch tests cover both no-argument and
+explicit `all` native entry points.
+
+All **91 focused admission tests pass** at this later source (37.622 seconds).
+Its diagnostic/report consumers were applied to the actual completed `f4`
+report/log populations: 37 Kani populations, comprising the component matrix
+and three refreshes of the seven import suites, and six native
+positive/semantic populations. All 43 original populations were admitted; all
+43 benign warning/opaque-wrapper variants were admitted; all **301 fatal-log
+mutations were rejected** (259 Kani, 42 native), including Cargo wrapper errors.
+Copies used for tamper checks were temporary; original receipts/logs/reports
+were not rewritten.
+
+This is a **classifier-only admission replay**, not a fresh full pipeline or
+solver run at `7fb7c8c0`. Factory/source closure changed, so the normal sealed
+`f4` receipts cannot be claimed to verify under the later HEAD. Full proof and
+receipt qualification retains the exact `f4` identity above. The integration
+owner's later combined tests and source/theory comparisons are separate checks.
+
+## Bounded helper assertion audit
+
+A read-only audit of completed retained reports in six areas (stable I/O,
+leases, retained regions, Wasm authority, allocation facade and slab allocation)
+found zero unregistered authored assertion-macro properties among 465 emitted
+macro-property instances across 23 run populations. Repeated harness/helper
+instances are not distinct logical assertions. Compiler overflow/index checks
+also have category `assertion`; panic-forbidden-call sentinels can report
+`Success`, expressing checked panic absence. Blindly demanding `Unreachable`
+would misclassify these real reports.
+
+This is a bounded audit against the current pinned sources and emitted
+populations. It is not general helper discovery, call-graph completeness or a
+new future-authoring enforcement mechanism. The reviewed finite manifest and
+its authoring obligations remain in force. No runtime state or proof framework
+was added to make this claim.
