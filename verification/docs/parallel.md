@@ -506,3 +506,23 @@ Final independent reviews follow the complete merged batch, including these
 smaller repairs. Tool frontend extensions, if needed for real source syntax,
 must retain strict erasure and receive their own positive/negative fixtures;
 only the integration owner builds/distributes a new immutable verifier pin.
+
+### Smaller workstreams merged during batch five
+
+These lanes were run in separate worktrees as slots became available. Their
+commits are merged before the three larger handoffs finish; the final independent
+reviews must include them, rather than reviewing only the principal producers.
+
+| Component | Preserved commits | Qualified scope |
+| --- | --- | --- |
+| [Report and diagnostic gates](workstreams/gate-hygiene.md) | `6f646ada`, `21fc8d08` | Required, hash-bound Kani logs; reject known backend argument warnings; require every local Verus theorem identity |
+| [Target/configuration](workstreams/targets-config.md) | `6ed57bdf`, `24e11bc6` | Native64/wasm32/wasm64 built-in configuration compilation, seven malformed configuration controls, three native proofs/eight covers, and the actual native/PocketIC high-word header comparison |
+| [Stable byte access](workstreams/stable-bytes.md) | `443c0e75`, `e3fa2915` | Six native harnesses/fourteen covers and the exact neighbor negative; full scalar bounds with explicitly bounded byte-effect windows |
+| [Global bins/accounting](workstreams/global-bins.md) | `296e73b7`, `7deed743`, `3ac21257`, `398c672f` | Both actual heap policies: nine native harnesses/twenty-eight covers, three exact native negatives, and twenty-three separate model obligations with two model negatives |
+
+The target comparison establishes an acceptance difference, not a safety bug or
+a general Wasm refinement. The bin/history model retains explicit admission and
+native/model correspondence premises. None of these proof-only additions changes
+the SDK implementation or claims a new performance measurement. Finished lane
+worktrees and owned generated output were removed after preserving their notes,
+checking commits and SDK state, and auditing processes and leases.
