@@ -30,7 +30,7 @@ fn byte_window(bounds: VecBounds, words: Seq<u64>, bytes: Range<usize>) -> bool 
     pearlite! { bytes.start <= bytes.end && bytes.end@ <= bounds.pages@ * PAGE_BYTES@
         && (bytes.end <= ROOT_BYTES || (PAGE_BYTES <= bytes.start
             && (forall<q: usize> bytes.start@ / PAGE_BYTES@ <= q@
-                && q@ < (bytes.end@ + PAGE_BYTES@ - 1) / PAGE_BYTES@ ==> owner_bits(words, q) == 2u64)))) }
+                && q@ < (bytes.end@ + PAGE_BYTES@ - 1) / PAGE_BYTES@ ==> owner_bits(words, q) == 2u64))) }
 }
 
 #[erasure(native_pool_config)]
