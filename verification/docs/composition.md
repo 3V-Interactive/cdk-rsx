@@ -138,3 +138,18 @@ conjunction split into its concrete fields; all final obligations close without
 new assumptions. This is checked contract compatibility, not a separate proof
 of an IC startup entry point. It retains both methods' physical-memory and
 partial-correctness boundaries.
+
+
+The [sixth-batch allocator contracts](parallel-batch6.md) lift per-cell laws to
+all 256 cells using ghost induction over fixed before/after snapshots of the
+same actual split or coalesce execution. A consumer still supplies the valid
+forest, embedding and physical ownership premises. The actual nonfinal release
+prefix is composed on the same header; the last-owner provider call remains
+open. A separate slab final-dispatch recorder exports pre-call observations
+only, with no physical release or post-call frame guarantee.
+
+The [LINK representation comparison](workstreams/slab-release-batch6.md) is
+`EXPERIMENTAL_UNQUALIFIED`: pinned Kani accepts a false property in one mixed
+owner representation. No report or producer ticket from that diagnostic may be
+used as a premise. Passing operation-specific UNLINK controls or byte/byte
+fixtures does not establish a general compiler or memory-model theorem.

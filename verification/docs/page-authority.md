@@ -137,7 +137,13 @@ fragment with real owning clients. Its seven cross-verifier leaves remain
 explicit. [Global bins](workstreams/global-bins.md) cover both heap policies and
 a separate conditional history model. Complete acquire/release, physical span
 ownership and search completeness still require composition. The [slab checks](workstreams/slab.md)
-retain their stated local-list and ordinary-Heap class-zero bounds.
+retain their stated local-list and ordinary-Heap class-zero bounds. The
+[sixth batch](parallel-batch6.md) adds same-execution universal split/coalesce
+contracts, selected two-policy allocation/nonfinal release and facade paths,
+larger native stable I/O windows and retained-region projections. Each retains
+its physical ownership, target and representation boundary. The known
+[LINK verifier discrepancy](workstreams/slab-release-batch6.md) remains
+unqualified; no downstream import may consume that diagnostic.
 
 The [platform](workstreams/platform.md) and [target](workstreams/targets-config.md)
 checks distinguish native arithmetic, real target compilation and one actual
