@@ -12,6 +12,11 @@ import creusot_index
 
 FIXTURE = creusot.ROOT / 'verification/proofs/toolchain/creusot/perm_places.rs'
 NATIVE_FIXTURE = FIXTURE.with_name('perm_callee_native.rs')
+NATIVE_PLACE_FIXTURE = FIXTURE.with_name('perm_places_native.rs')
+NATIVE_WITNESSES = (
+    (NATIVE_FIXTURE, 'CALLEE_EFFECT_ONCE; CALLEE_BEFORE_PERMISSION_ARGUMENT; SHARED_AND_MUTABLE_VALUE_AND_PLACE'),
+    (NATIVE_PLACE_FIXTURE, 'RAW_PLACE_DEFERS_BASE; FUNCTION_ARGUMENT_CAPTURES_BASE'),
+)
 FUNCTIONS = ('checked_read', 'checked_write', 'checked_combine', 'checked_marker',
              'checked_callee_ref_value', 'checked_callee_ref_place', 'checked_callee_mut_value',
              'checked_callee_mut_place', 'checked_alias_index', 'callee_resource_client')
@@ -135,7 +140,7 @@ def cases(source):
 
 def run():
     creusot_index.qualify(FIXTURE, FUNCTIONS, cases,
-        extra_inputs=[Path(__file__), NATIVE_FIXTURE], prefix='perm-place',
+        extra_inputs=[Path(__file__)], prefix='perm-place', native_witnesses=NATIVE_WITNESSES,
         compiler_controls={'alias-reuse': validate_alias_rejection}, translation_modules=TRANSLATION_MODULES)
 
 
@@ -144,6 +149,6 @@ if __name__ == '__main__':
         with (creusot.TEMP / '.creusot-runner.lock').open('w') as lock:
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
             run()
-    except (RuntimeError, subprocess.CalledProcessError, subprocess.TimeoutExpired, BlockingIOError) as error:
+    except (RuntimeError, OSError, subprocess.CalledProcessError, subprocess.TimeoutExpired, BlockingIOError) as error:
         print('Permission-place qualification refused: ' + str(error), file=sys.stderr)
         sys.exit(1)
