@@ -67,11 +67,12 @@ assertion; unrelated import/compiler/safety failures cannot qualify it.
 
 ## Separately selected research
 
-`roundtrip-research` and `copy-research` are outside default admission. They use the same symbolic objects but bound read/roundtrip/copy
-requests to **255 bytes**. Their output is explicitly
+`roundtrip-research` and `copy-research` are outside default admission. They use
+the same symbolic objects but bound roundtrip/copy requests to **255 bytes**.
+Their output is explicitly
 `EXPERIMENTAL_UNQUALIFIED`; a successful optional probe is not silently counted
-as an admitted writer theorem or an arbitrary-length I/O result. Roundtrip/copy research is not automatically promoted by admitted reader and
-writer checks.
+as an admitted writer theorem or an arbitrary-length I/O result. Roundtrip/copy
+research is not automatically promoted by admitted reader and writer checks.
 
 An initial standalone unrestricted generator/copy experiment closed, but had no
 registered obligation inventory and remained unqualified. The complete
@@ -124,6 +125,27 @@ both then-required frame/bounds controls (1.215/0.694 seconds). All 54 shared an
 focused admission tests pass. This checkpoint is retained separately from the
 new combined qualification that adds the reader and its dedicated control.
 
-Final combined qualification is pending. All source/models
-stay outside SDK builds: no runtime state, branch, instruction or Wasm-size
-cost is added. Generated reports and diagnostics remain ignored.
+## Final qualified checkpoint
+
+The complete default replay at factory
+`9d8bd66fcc307623031ad277990600ad2ee7b478`, SDK identity above, passes all
+**four positive harnesses and ten mandatory covers**. Writer/empty take 7.306
+verifier seconds, reader takes 3.302 and rejected-I/O takes 1.150. All three
+exact controls pass: write frame 1.143 seconds, read frame 1.198 and bounds
+0.709. Each has one satisfied cover and exactly its designated failed assertion,
+with every other property successful or legitimately unreachable.
+
+Every default phase passes clean factory/SDK, source/staging, installed-tool,
+role-configuration, complete obligation/report and diagnostic rechecks. All
+**54 focused/shared admission tests** pass, including nine new role/source/
+inventory regressions. Documentation checks pass 1,474 local links in 224
+Markdown files; research indexes and the complete `ee1a0883` baseline whitespace
+check pass. This later note does not relabel the actual prover source identity.
+
+The positive counts retain the asymmetric bounds above: **writes through
+4 GiB minus one, reads through 255 bytes**, with native object sizes through
+4 GiB minus one. These are scoped native-model results, not arbitrary-length,
+Wasm or actual VM theorems. No production bug was found.
+
+All source/models stay outside SDK builds: no runtime state, branch, instruction
+or Wasm-size cost is added. Generated reports and diagnostics remain ignored.
