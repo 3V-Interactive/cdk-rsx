@@ -76,6 +76,9 @@ distinct `u64` keys. Every normal return preserves exact rows/set membership,
 `affected == rows.len()` and a length bound of two. Success contains exactly
 the two ordered rows and four RowId sizes of charged bytes. Resource refusal
 remains possible at either reserve; no success law is assumed for allocation.
+The caller contract also permits Limit: admission's checked postcondition does
+not export an iff characterization of that refusal, even when these concrete
+limits suffice. The caller does not assume a stronger whole-admission contract.
 The caller requires representable four-record charging for its concrete row
 type. The only new constructor leaf is `BTreeSet::new`'s empty finite-set view;
 the pinned Vec specification already supplies empty `Vec::new`. This is a

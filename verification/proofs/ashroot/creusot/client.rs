@@ -5,7 +5,7 @@
 #[ensures(forall<value: RowId<u64>> stdlib::contents(result.1).contains(value.deep_model()) == result.0@.contains(value))]
 #[ensures(result.2@ == result.0@.len())]
 #[ensures(result.0@.len() <= 2)]
-#[ensures(result.4 == Ok(()) || result.4 == Err(Error::Resource))]
+#[ensures(result.4 == Ok(()) || result.4 == Err(Error::Limit) || result.4 == Err(Error::Resource))]
 #[ensures(result.4 == Ok(()) ==> result.0@.len() == 2 && result.0@[0] == RowId { table: 0usize, key: first } && result.0@[1] == RowId { table: 0usize, key: second })]
 #[ensures(result.4 == Ok(()) ==> result.3@ == 4 * creusot_std::std::mem::size_of_logic::<RowId<u64>>())]
 pub fn admit_two_owned(first: u64, second: u64)

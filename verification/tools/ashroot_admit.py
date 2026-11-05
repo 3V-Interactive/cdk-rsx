@@ -49,7 +49,7 @@ def audit_checked(source):
 
 
 def stage(output, control=None):
-    source = (ROOT / 'ashroot/src/planner.rs').read_text()
+    source = (ROOT / 'ashroot/src/planner.rs').read_bytes().decode()
     (output / 'src').mkdir()
     context = planner.context((ROOT / 'ashroot/src/lib.rs').read_text())
     context = context.replace('pub enum Error {}', 'pub struct Error;')
