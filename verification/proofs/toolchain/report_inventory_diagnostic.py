@@ -42,16 +42,18 @@ def main():
     leaf = {'prover': 'cvc5', 'time': 0.1}
     complete = {'profile': [], 'proofs': {'Coma': {
         'vc_example': leaf, 'vc_callee_precondition': leaf}}}
-    creusot_report.validate_report(complete, 'vc_example')
+    creusot_report.validate_report(complete, 'vc_example', {'vc_example', 'vc_callee_precondition'})
     missing = copy.deepcopy(complete)
     del missing['proofs']['Coma']['vc_callee_precondition']
     try:
-        creusot_report.validate_report(missing, 'vc_example')
+        creusot_report.validate_report(missing, 'vc_example', {'vc_example', 'vc_callee_precondition'})
         accepted.append('Creusot: omitted non-main verification goal')
     except RuntimeError:
         pass
     for gap in accepted:
         print('INCOMPLETE_REPORT_ACCEPTED: ' + gap)
+    if not accepted:
+        print('OMISSION_CONTROLS_REJECTED: Kani source covers and Creusot generated goal inventory')
     return bool(accepted)
 
 
