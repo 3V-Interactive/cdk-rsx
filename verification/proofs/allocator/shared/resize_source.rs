@@ -1,5 +1,5 @@
-//! Fixed native provider fixture; physical runs are supplied by its caller.
-//! It caches returned storage and poisons it immediately, as PageSource permits.
+// Fixed native provider fixture; physical runs are supplied by its caller.
+// It caches returned storage and poisons it immediately, as PageSource permits.
 struct ResizeSource {
     old_base: *mut u8,
     new_base: *mut u8,

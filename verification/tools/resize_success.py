@@ -2,11 +2,12 @@
 """N7 strict frontend/resource checkpoint; never assume a whole Heap algorithm."""
 from pathlib import Path
 import argparse,datetime,fcntl,json,re,subprocess,sys,uuid
-import creusot,creusot_report,run_receipt,provider_resource
+import creusot,creusot_report,run_receipt,provider_resource,native_witness
 ROOT=creusot.ROOT
 PROOF=ROOT/'verification/proofs/allocator/creusot/resize_success.rs'
 SDK=ROOT/'cdk-rsx/ver1/crates/cdk-rsx-platform/src/transient.rs'
 FIXTURE=ROOT/'verification/proofs/allocator/shared/resize_source.rs'
+NATIVE=ROOT/'verification/proofs/allocator/native/resize_success.rs'
 EXPECTED={name+'/proof.json':'vc_'+name for name in ('run_geometry_proof','retire','geometry_owning_witness','copy_owning_witness','retirement_owning_witness')}
 EXPECTED.update({
  'impl_ResizeSource/allocate_pages_proof/proof.json':'vc_allocate_pages_proof',
@@ -67,7 +68,19 @@ def run(translate):
     verify();inventory.verify();creusot.require_no_fatal_diagnostics((out/'run.log').read_text(),());creusot.require(r.returncode==0,'Proof failed: '+str(out/'run.log'))
     print(json.dumps(creusot_report.validate_directory(root,inventory,expected=EXPECTED)))
 
+def native():
+    checkout=run_receipt.checkout(ROOT)
+    paths=tuple(dict.fromkeys([NATIVE,FIXTURE,SDK,SDK.with_name('allocation.rs'),Path(__file__),Path(creusot.__file__),Path(run_receipt.__file__),*native_witness.INPUTS]))
+    before=native_witness.snapshot(paths)
+    output=creusot.TEMP/('resize-native-'+datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%SZ')+'-'+uuid.uuid4().hex[:8])
+    ticket=native_witness.qualify(output,((NATIVE,'RESIZE_SUCCESS_NATIVE_OK'),),paths,before)
+    creusot.require(checkout==run_receipt.checkout(ROOT),'Native checkout changed')
+    native_witness.verify(ticket,((NATIVE,'RESIZE_SUCCESS_NATIVE_OK'),),paths,before)
+    print('NATIVE_PASS',output)
+
 if __name__=='__main__':
-    parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--translate-only',action='store_true');args=parser.parse_args()
+    parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--translate-only',action='store_true');parser.add_argument('--native',action='store_true');args=parser.parse_args()
     with (creusot.TEMP/'.resize-success.lock').open('w') as lease:
-        fcntl.flock(lease,fcntl.LOCK_EX|fcntl.LOCK_NB);run(args.translate_only)
+        fcntl.flock(lease,fcntl.LOCK_EX|fcntl.LOCK_NB)
+        if args.native:native()
+        else:run(args.translate_only)

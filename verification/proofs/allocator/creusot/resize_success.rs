@@ -121,7 +121,7 @@ fn key(slot: Option<Perm<*const [u8]>>) -> Option<*const [u8]> {
 }
 #[logic(open(self))]
 fn bytes(slot: Option<Perm<*const [u8]>>) -> creusot_std::logic::Seq<u8> {
-    match slot { None => creusot_std::logic::Seq::empty(), Some(own) => own.val_unsized()@ }
+    pearlite! { match slot { None => creusot_std::logic::Seq::empty(), Some(own) => own.val_unsized()@ } }
 }
 #[logic(open(self))]
 fn source_ready(source: ResizeSource, caps: RunCaps) -> bool {
