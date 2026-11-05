@@ -387,10 +387,10 @@ impl<B: Backing + provider::ResourceBacking> Pool<B> {
         mut state: Ghost<&mut PhysicalState>) -> Result<Run, PoolError> {
         let original = snapshot!(physical_words(**state));
         let entry_state = snapshot!(**state);
-        let original_pages = snapshot!(page_count(**state));
+        let original_pages = snapshot!(page_count(*entry_state));
         let original_key = snapshot!(physical_key(**state));
         let original_clean = snapshot!(clean_pages(**state));
-        let original_zeroes = snapshot!(zero_requests(**state));
+        let original_zeroes = snapshot!(zero_requests(*entry_state));
         let original_payload = snapshot!(backing_payload(self.backing));
         let original_backing = snapshot!(self.backing);
         proof_assert!(original_payload.len() == (page_count(**state)@ - 1) * PAGE_BYTES@);
