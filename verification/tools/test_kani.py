@@ -280,6 +280,27 @@ class RunConsumptionTests(unittest.TestCase):
                               expected_report_sha256=kani.sha(output / 'result.json'),
                               expected_log_sha256=kani.sha(output / 'run.log'))
 
+    def test_component_manifest_uses_identical_source_obligation_gate(self):
+        manifest = tomllib.loads(inventory.MANIFEST.read_text())
+        with tempfile.TemporaryDirectory() as directory:
+            output = self.stage(directory)
+            self.assertEqual(kani.validate_run(output, 'ceil32', 0, manifest=manifest),
+                             report('ceil32')['verification_results']['summary'])
+            altered = copy.deepcopy(manifest)
+            selector = next(iter(altered['suites']['ceil32'].values()))[0]
+            filename, _ = selector.rsplit('::', 1)
+            altered['files'][filename] = '0' * 64
+            with self.assertRaisesRegex(RuntimeError, 'source obligations changed'):
+                kani.validate_run(output, 'ceil32', 0, manifest=altered)
+            missing = copy.deepcopy(manifest)
+            del missing['suites']['ceil32']
+            with self.assertRaisesRegex(RuntimeError, 'no qualified source inventory'):
+                kani.validate_run(output, 'ceil32', 0, manifest=missing)
+            value = report('ceil32')
+            value['verification_results']['results'][0]['checks'].pop()
+            with self.assertRaises(RuntimeError):
+                kani.validate_report(value, 'ceil32', 0, manifest=manifest)
+
     def test_green_report_cannot_hide_known_backend_diagnostic(self):
         for message in ('warning: not enough arguments, inserting non-deterministic value\n',
                         'warning: not enough arguments,\n  inserting non-deterministic value\n'):
