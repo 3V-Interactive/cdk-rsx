@@ -147,13 +147,16 @@ def run(suite, timeout):
     env['CARGO_HOME'] = str(kani.TEMP / 'native-callbacks-cargo-home')
     env['RUSTFLAGS'] = '--edition=2024 -A dead_code --check-cfg=cfg(test)'
     command = [kani.LAUNCHER / 'kani', output / 'main.rs', '--target-dir', output / 'target',
-               '-Z', 'unstable-options', '--default-unwind', '10', '--harness-timeout', str(timeout) + 's',
+               '-Z', 'unstable-options', '--exact', '--harness-timeout', str(timeout) + 's',
                '--export-json', output / 'result.json']
     for harness in sorted(SUITES[suite][1]):
         command += ['--harness', harness]
     # Keep all unwinding assertions: 50 only for the real 48-word free-summary
     # initializer; every other loop retains the smaller checked bound.
-    command += ['--cbmc-args', '--unwindset', INITIALIZE_LOOP + ':50,' + FIXTURE_LOOP + ':50']
+    if suite.endswith('-research'):
+        command += ['--cbmc-args', '--unwindset', INITIALIZE_LOOP + ':50,' + FIXTURE_LOOP + ':50']
+    else:
+        command += ['--default-unwind', '10']
     print('Actual native callbacks ' + suite + ': ' + str(output), flush=True)
     with (output / 'run.log').open('w') as log:
         process = subprocess.run([str(x) for x in command], cwd=ROOT, env=env,
