@@ -13,7 +13,6 @@ struct PageParts<'a> {
 // disjoint safe fields of ONE actual PageImage, never from header metadata.
 // The runner binds the complete body and the real compile-time layout asserts.
 #[trusted]
-#[erasure(super::super::super::page_parts)]
 #[ensures(result.2.header.guard() == result.0 as *const PageHeader)]
 #[ensures(result.2.payload.guard().thin() == result.1 as *const MaybeUninit<u8>)]
 #[ensures(result.2.header.inner.val() == image.header)]

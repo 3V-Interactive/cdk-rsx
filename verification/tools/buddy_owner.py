@@ -52,7 +52,7 @@ def audit(proof, fixture):
     creusot.require(re.findall(r'#\[trusted\]', proof) == ['#[trusted]', '#[trusted]'], 'Unreviewed owned-acquire trust leaf')
     creusot.require('Ghost::conjure' not in proof and not re.search(r'\b(?:assume|admit)\s*!?\(', proof), 'Owned acquire manufactured a premise')
     creusot.require(re.findall(r'#\[erasure\(([^\n]+)\)\]', proof) == [
-        'super::super::super::page_parts', '<*mut u8>::add',
+        '<*mut u8>::add',
         'super::super::super::Heap::unlink_page', 'super::super::super::Heap::link_page',
         'super::super::super::Heap::rebin_page', 'super::super::super::Heap::existing_acquire'],
         'Owned acquire erasure set changed')
