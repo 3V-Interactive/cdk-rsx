@@ -6,33 +6,47 @@ import tempfile
 import unittest
 
 import buddy_numeric
+import buddy_steps_bridge
 import kani
+from test_kani import report
 
 
 class BuddyNumericAdmission(unittest.TestCase):
-    def fixture(self, temp):
+    def fixture(self, temp, suites=buddy_numeric.SUITES):
         input_file = temp / 'source.rs'
         input_file.write_text('authored input\n')
         output = temp / 'consumer'
         output.mkdir()
         identity = {'fixture': 'tool'}
-        ticket = {'consumer': str(output), 'sources': buddy_numeric.snapshot([input_file]),
+        self.paths = [input_file, *buddy_numeric.INPUTS,
+                      *[path for suite in suites for path in buddy_numeric.producer_paths(suite)]]
+        ticket = {'consumer': str(output), 'sources': buddy_numeric.snapshot(self.paths),
                   'toolIdentity': identity, 'producers': {},
                   'compilers': {name: {'path': str(path.resolve()), 'sha256': kani.sha(path)}
                     for name, path in {'kani': kani.KANI / 'toolchain/bin/rustc',
                                       'creusot': buddy_numeric.creusot.TOOL / 'bin/rustc',
                                       'production': buddy_numeric.equality_bridge.production_compiler()}.items()}}
-        for suite in buddy_numeric.SUITES:
+        for suite in suites:
             directory = kani.TEMP / 'runs' / (temp.name + '-' + suite)
             directory.mkdir(parents=True)
             self.addCleanup(lambda p=directory: __import__('shutil').rmtree(p))
-            (directory / 'result.json').write_text('{}')
+            (directory / 'result.json').write_text(json.dumps(report(suite)))
             (directory / 'run.log').write_text('pinned diagnostic output\n')
-            (directory / 'transient.rs').write_bytes(buddy_numeric.PRODUCT.read_bytes())
-            (directory / 'inputs.json').write_text(json.dumps({'toolIdentity': identity, 'sources': ticket['sources']}))
+            staged, fragment = buddy_numeric.producer_staging(suite)
+            for name, content in staged.items(): (directory / name).write_bytes(content)
+            digests = {name: kani.sha(directory / name) for name in staged}
+            meta = {
+                'factory': kani.git(kani.ROOT, 'rev-parse', 'HEAD'),
+                'sdk': kani.git(kani.ROOT / 'cdk-rsx', 'rev-parse', 'HEAD'), 'sdkStatus': '',
+                'toolIdentity': identity, 'sources': buddy_numeric.snapshot(buddy_numeric.producer_paths(suite)),
+                'staged': digests}
+            if fragment is None: meta['exactProductionPrefixBytes'] = len(buddy_numeric.PRODUCT.read_bytes())
+            else: meta.update(fragment=fragment,
+                scope='native64, actual iteration in one-iteration loop receiver context; no whole-method claim')
+            (directory / 'inputs.json').write_text(json.dumps(meta))
             ticket['producers'][suite] = {'output': str(directory), 'exit_code': int(suite.endswith('-negative')),
                 'result_sha256': kani.sha(directory / 'result.json'), 'log_sha256': kani.sha(directory / 'run.log'),
-                'inputs_sha256': kani.sha(directory / 'inputs.json'), 'staged_sha256': kani.sha(directory / 'transient.rs')}
+                'inputs_sha256': kani.sha(directory / 'inputs.json'), 'staged_sha256': digests}
         return output, input_file, ticket
 
     def test_changed_rounding_contract_is_rejected(self):
@@ -47,14 +61,14 @@ class BuddyNumericAdmission(unittest.TestCase):
             output, source, ticket = self.fixture(Path(directory))
             del ticket['producers']['buddy-ceil64-negative']
             with patch.object(kani.kani_install, 'verify'), self.assertRaisesRegex(RuntimeError, 'Missing numeric producer/control'):
-                buddy_numeric.verify(ticket, output, [source])
+                buddy_numeric.verify(ticket, output, self.paths)
 
     def test_changed_inputs_are_rejected_before_result_consumption(self):
         with tempfile.TemporaryDirectory(dir=kani.TEMP) as directory:
             output, source, ticket = self.fixture(Path(directory))
             source.write_text('changed input\n')
             with patch.object(kani.kani_install, 'verify'), self.assertRaisesRegex(RuntimeError, 'Changed numeric consumer/input identity'):
-                buddy_numeric.verify(ticket, output, [source])
+                buddy_numeric.verify(ticket, output, self.paths)
 
     def test_changed_diagnostic_log_is_rejected_before_parsing_report(self):
         with tempfile.TemporaryDirectory(dir=kani.TEMP) as directory:
@@ -62,7 +76,7 @@ class BuddyNumericAdmission(unittest.TestCase):
             record = ticket['producers']['buddy-ceil64']
             (Path(record['output']) / 'run.log').write_text('changed diagnostic output\n')
             with patch.object(kani.kani_install, 'verify'), self.assertRaisesRegex(RuntimeError, 'Changed producer diagnostic log'):
-                buddy_numeric.verify(ticket, output, [source])
+                buddy_numeric.verify(ticket, output, self.paths)
 
     def test_changed_installed_producer_identity_is_rejected(self):
         with tempfile.TemporaryDirectory(dir=kani.TEMP) as directory:
@@ -73,17 +87,19 @@ class BuddyNumericAdmission(unittest.TestCase):
             packet['toolIdentity'] = {'different': 'tool'}
             meta.write_text(json.dumps(packet))
             record['inputs_sha256'] = kani.sha(meta)
-            with patch.object(kani.kani_install, 'verify'), patch.object(kani, 'validate_run'), self.assertRaisesRegex(RuntimeError, 'Changed numeric tool identity'):
-                buddy_numeric.verify(ticket, output, [source])
+            with patch.object(kani.kani_install, 'verify'), self.assertRaisesRegex(RuntimeError, 'metadata/source/configuration'):
+                buddy_numeric.verify(ticket, output, self.paths)
 
     def test_null_or_malformed_digest_cannot_disable_optional_hash_checks(self):
-        for key in ('result_sha256', 'log_sha256', 'inputs_sha256', 'staged_sha256'):
+        for key in ('result_sha256', 'log_sha256', 'inputs_sha256', *buddy_numeric.STAGED_FILES):
             for value in (None, False, '', 'not-a-digest'):
                 with self.subTest(key=key, value=value), tempfile.TemporaryDirectory(dir=kani.TEMP) as directory:
                     output, source, ticket = self.fixture(Path(directory))
-                    ticket['producers']['buddy-ceil64'][key] = value
-                    with patch.object(kani.kani_install, 'verify'), patch.object(kani, 'validate_run'), self.assertRaisesRegex(RuntimeError, 'producer identity'):
-                        buddy_numeric.verify(ticket, output, [source])
+                    record = ticket['producers']['buddy-ceil64']
+                    target = record['staged_sha256'] if key in buddy_numeric.STAGED_FILES else record
+                    target[key] = value
+                    with patch.object(kani.kani_install, 'verify'), self.assertRaisesRegex(RuntimeError, 'producer identity'):
+                        buddy_numeric.verify(ticket, output, self.paths)
 
     def test_producer_metadata_cannot_be_emptied_after_qualification(self):
         with tempfile.TemporaryDirectory(dir=kani.TEMP) as directory:
@@ -92,27 +108,74 @@ class BuddyNumericAdmission(unittest.TestCase):
             packet = json.loads(meta.read_text())
             packet['sources'] = {}
             meta.write_text(json.dumps(packet))
-            with patch.object(kani.kani_install, 'verify'), patch.object(kani, 'validate_run'), self.assertRaisesRegex(RuntimeError, 'producer metadata changed'):
-                buddy_numeric.verify(ticket, output, [source])
+            with patch.object(kani.kani_install, 'verify'), self.assertRaisesRegex(RuntimeError, 'producer metadata changed'):
+                buddy_numeric.verify(ticket, output, self.paths)
 
     def test_changed_staged_tail_is_rejected_even_if_product_prefix_matches(self):
         with tempfile.TemporaryDirectory(dir=kani.TEMP) as directory:
             output, source, ticket = self.fixture(Path(directory))
             staged = Path(ticket['producers']['buddy-ceil64']['output']) / 'transient.rs'
             staged.write_bytes(staged.read_bytes() + b'changed proof tail')
-            with patch.object(kani.kani_install, 'verify'), patch.object(kani, 'validate_run'), self.assertRaisesRegex(RuntimeError, 'staged source changed'):
-                buddy_numeric.verify(ticket, output, [source])
+            with patch.object(kani.kani_install, 'verify'), self.assertRaisesRegex(RuntimeError, 'staged source changed'):
+                buddy_numeric.verify(ticket, output, self.paths)
 
-    def test_complete_ticket_binds_both_result_and_log_hashes(self):
+    def test_complete_ticket_passes_real_report_and_log_validators(self):
         with tempfile.TemporaryDirectory(dir=kani.TEMP) as directory:
             output, source, ticket = self.fixture(Path(directory))
-            with patch.object(kani.kani_install, 'verify'), patch.object(kani, 'validate_run') as validate:
-                buddy_numeric.verify(ticket, output, [source])
-            self.assertEqual(validate.call_count, len(buddy_numeric.SUITES))
-            for call in validate.call_args_list:
-                record = ticket['producers'][call.args[1]]
-                self.assertEqual(call.kwargs['expected_log_sha256'], record['log_sha256'])
-                self.assertEqual(call.kwargs['expected_report_sha256'], record['result_sha256'])
+            with patch.object(kani.kani_install, 'verify'):
+                buddy_numeric.verify(ticket, output, self.paths)
+
+    def test_bitmap_and_iteration_records_pass_the_same_complete_admission(self):
+        buddy_steps_bridge.audit()
+        with tempfile.TemporaryDirectory(dir=kani.TEMP) as directory:
+            output, source, ticket = self.fixture(Path(directory), buddy_steps_bridge.SUITES)
+            with patch.object(kani.kani_install, 'verify'):
+                buddy_steps_bridge.verify(ticket, output, self.paths)
+
+    def test_resealed_numeric_metadata_requires_full_sources_and_identity(self):
+        with tempfile.TemporaryDirectory(dir=kani.TEMP) as directory:
+            output, source, ticket = self.fixture(Path(directory))
+            record = ticket['producers']['buddy-ceil64']
+            path = Path(record['output']) / 'inputs.json'
+            original = path.read_text()
+            for mutation in ('empty', 'partial', 'extra', 'null', 'malformed', 'factory', 'sdk', 'sdkStatus',
+                             'toolIdentity', 'staged', 'exactProductionPrefixBytes'):
+                meta = json.loads(original)
+                if mutation == 'empty': meta['sources'] = {}
+                elif mutation == 'partial': meta['sources'].pop(next(iter(meta['sources'])))
+                elif mutation == 'extra': meta['sources']['unexpected.rs'] = '0'*64
+                elif mutation in ('null', 'malformed'):
+                    meta['sources'][next(iter(meta['sources']))] = None if mutation == 'null' else 'bad'
+                else: meta[mutation] = {'changed': True}
+                path.write_text(json.dumps(meta))
+                record['inputs_sha256'] = kani.sha(path)
+                with self.subTest(mutation=mutation), patch.object(kani.kani_install, 'verify'), self.assertRaisesRegex(
+                        RuntimeError, 'metadata/source/configuration'):
+                    buddy_numeric.verify(ticket, output, self.paths)
+
+    def test_numeric_main_and_metadata_cannot_be_symlinked_or_resealed(self):
+        with tempfile.TemporaryDirectory(dir=kani.TEMP) as directory:
+            output, source, ticket = self.fixture(Path(directory))
+            record = ticket['producers']['buddy-ceil64']
+            for name in ('inputs.json', *buddy_numeric.STAGED_FILES):
+                path = Path(record['output']) / name
+                original = path.read_bytes()
+                try:
+                    alternate = Path(directory) / 'replacement'
+                    alternate.write_bytes(original)
+                    path.unlink()
+                    path.symlink_to(alternate)
+                    with patch.object(kani.kani_install, 'verify'), self.assertRaisesRegex(RuntimeError, 'symlinked'):
+                        buddy_numeric.verify(ticket, output, self.paths)
+                    path.unlink()
+                    if name in buddy_numeric.STAGED_FILES:
+                        path.write_bytes(original + b'\n// resealed change\n')
+                        record['staged_sha256'][name] = kani.sha(path)
+                        with patch.object(kani.kani_install, 'verify'), self.assertRaisesRegex(RuntimeError, 'exact source/configuration'):
+                            buddy_numeric.verify(ticket, output, self.paths)
+                finally:
+                    path.write_bytes(original)
+                    if name in buddy_numeric.STAGED_FILES: record['staged_sha256'][name] = kani.sha(path)
 
     def test_alternate_valid_binary_cannot_replace_expected_compiler(self):
         with tempfile.TemporaryDirectory(dir=kani.TEMP) as directory:
@@ -120,8 +183,8 @@ class BuddyNumericAdmission(unittest.TestCase):
             alternate = Path(directory) / 'arbitrary-rustc'
             alternate.write_text('unapproved compiler')
             ticket['compilers']['production'] = {'path': str(alternate), 'sha256': kani.sha(alternate)}
-            with patch.object(kani.kani_install, 'verify'), patch.object(kani, 'validate_run'), self.assertRaisesRegex(RuntimeError, 'Numeric compiler changed'):
-                buddy_numeric.verify(ticket, output, [source])
+            with patch.object(kani.kani_install, 'verify'), self.assertRaisesRegex(RuntimeError, 'Numeric compiler changed'):
+                buddy_numeric.verify(ticket, output, self.paths)
 
 
 if __name__ == '__main__':
