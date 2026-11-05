@@ -93,7 +93,7 @@ budget raised, method stubbed or remaining job left running. An initial
 include-file doc-comment error was corrected before these solver probes and
 established no allocator defect. No production bug was demonstrated.
 
-The known byte-Slab/typed-Heap LINK discrepancy remains quarantined. These native
+At this original source, the byte-Slab/typed-Heap LINK discrepancy was quarantined. These native
 page controls do not qualify it, repair Kani, or establish general byte/typed
 correspondence. Orders zero through five, other bands, multiple pages, fresh
 PageSource initialization, arbitrary histories, final return, Wasm origin and
@@ -121,3 +121,24 @@ typed-header/payload embedding must remain visible until actually discharged.
 Native tests complement that admission; they do not replace it. All product
 source, layouts, tool pins and runtime performance are unchanged. Generated
 evidence stays ignored; only authored source and this scope note are committed.
+
+## Native artifact admission follow-up
+
+The original native qualification recorded executable bytes only after execution.
+The admission repair at `897ea1e0` seals each executable before its first use and
+rechecks it after execution, independently from its source/compiler/staged-input
+checks. Root replays all six phases at that source with SDK16:
+
+| Compiler | Positive | Exact opposite | Retirement rejection |
+| --- | --- | --- | --- |
+| Production | `20261105T210001Z-buddy-owned-production-positive-f3cad7ff` | `20261105T210011Z-buddy-owned-production-negative-df8b0848` | `20261105T210021Z-buddy-owned-production-retirement-d5632308` |
+| Kani-native | `20261105T210028Z-buddy-owned-kani-rust-positive-35ce4470` | `20261105T210038Z-buddy-owned-kani-rust-negative-79787aaf` | `20261105T210047Z-buddy-owned-kani-rust-retirement-6f095f67` |
+
+All pass and the independent repair review consumes their sealed artifacts.
+The native fixture checks finite first/last cell-byte positions. Historical
+receipt wording about symbolic windows describes the separate unqualified Kani
+experiment, not these native executions. The current runner selects a precise
+native or symbolic window label; this metadata-only change leaves proof/native
+fixtures and executable behavior unchanged. The [backend correction](kani-representation-batch7.md)
+is separately qualified; these native witnesses neither prove that correction
+nor close the formal physical-ownership frontier above.

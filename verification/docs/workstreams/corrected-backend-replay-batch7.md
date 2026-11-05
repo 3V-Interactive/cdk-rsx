@@ -96,3 +96,50 @@ Other scalar/buddy/slab/core-translation and tooling replays belong to the
 integration owner's separate populations. No SDK instruction, latency, memory
 or Wasm-size comparison is claimed. Reports remain ignored for review; only
 this authored scope note is committed.
+
+## Root scalar, buddy and slab replay
+
+A separate sequential root cohort uses the same clean factory `17887d56` and
+SDK16 pair above, the same authenticated corrected tool inventory, ordinary
+solver selection and each runner's default budget. Every positive and exact
+negative is admitted by the unchanged shared source/property/diagnostic gates.
+The cohorts below overlap earlier proofs and are not new disjoint coverage.
+
+| Suite | Positive harnesses | Positive covers | Exact negatives | Negative covers | Output ID |
+| --- | ---: | ---: | ---: | ---: | --- |
+| geometry | 4 | 7 | 0 | 0 | 20261105T214717Z-geometry-f8aa2bef |
+| negative | 0 | 0 | 1 | 0 | 20261105T214744Z-negative-a0675e94 |
+| pointer-fit | 1 | 1 | 0 | 0 | 20261105T214751Z-pointer-fit-6eef6fae |
+| buddy | 4 | 9 | 0 | 0 | 20261105T214941Z-buddy-13ddb972 |
+| buddy-negative | 0 | 0 | 1 | 0 | 20261105T215001Z-buddy-negative-4de49dd3 |
+| buddy-split | 2 | 6 | 0 | 0 | 20261105T215008Z-buddy-split-f518846d |
+| buddy-split-negative | 0 | 0 | 1 | 1 | 20261105T215148Z-buddy-split-negative-696ed972 |
+| buddy-bins | 6 | 20 | 0 | 0 | 20261105T215156Z-buddy-bins-b61fa212 |
+| buddy-bins-negative | 0 | 0 | 1 | 0 | 20261105T215248Z-buddy-bins-negative-eeb340a1 |
+| buddy-bins-heap-negative | 0 | 0 | 1 | 0 | 20261105T215255Z-buddy-bins-heap-negative-fb304333 |
+| slab-links | 6 | 18 | 0 | 0 | 20261105T215302Z-slab-links-574fc77d |
+| slab-links-negative | 0 | 0 | 1 | 1 | 20261105T215758Z-slab-links-negative-a627e363 |
+| slab-slots | 2 | 10 | 0 | 0 | 20261105T215805Z-slab-slots-3df7dbca |
+| slab-slots-negative | 0 | 0 | 1 | 1 | 20261105T215833Z-slab-slots-negative-67183520 |
+| slab-chain-geometry | 1 | 5 | 0 | 0 | 20261105T215841Z-slab-chain-geometry-b9ec9974 |
+| slab-chain-steps | 4 | 16 | 0 | 0 | 20261105T215855Z-slab-chain-steps-11e980f0 |
+| slab-chain-negative | 0 | 0 | 1 | 1 | 20261105T220036Z-slab-chain-negative-ac908433 |
+| slab-chain-list-negative | 0 | 0 | 1 | 1 | 20261105T220046Z-slab-chain-list-negative-768dfc2d |
+
+Reproduce the same population from a clean prepared checkout:
+
+```sh
+for suite in geometry negative pointer-fit buddy buddy-negative buddy-split \
+  buddy-split-negative buddy-bins buddy-bins-negative buddy-bins-heap-negative \
+  slab-links slab-links-negative slab-slots slab-slots-negative; do
+  python3 verification/tools/kani.py run "$suite"
+done
+for suite in slab-chain-geometry slab-chain-steps slab-chain-negative slab-chain-list-negative; do
+  python3 verification/tools/slab_chain.py "$suite"
+done
+```
+
+The slab chain source fixtures retain the empty/singleton/bump-capacity bounds
+in their [scope note](slab-chain-batch7.md); the separate 34-VC model is not
+reproved by this native cohort. No whole allocator, physical provider, Wasm or
+arbitrary Rust aliasing guarantee follows from these results.
