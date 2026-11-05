@@ -5,6 +5,9 @@
 # macros remain unqualified and fail this gate.
 
 [files]
+"stable/kani/stable_lease_support.rs" = "1ab7347a054d2b4172f971e903989b5395f122c354036f660a879483e00a2174"
+"stable/kani/stable_leases.rs" = "e3f805a4afa4970d16290cca003f257ac286a79a21ccd13dfb321a845e8909a4"
+"stable/kani/stable_leases_negative.rs" = "877cdd01eb90600273e07fe5dba703fe46202e76cf03122ec5502b11ca2f63ba"
 "allocator/kani/buddy_bins_negative_support.rs" = "08a7e3ce93b896cd2f1bbd6361ee0f88942080098da52056475565aa20b2c4c6"
 "allocator/kani/buddy_bins_heap_negative.rs" = "a7f84a177571b87b2210ddcf5a042059aef48e19c16bafa33271a169c3dd805a"
 "allocator/kani/buddy_live_count_negative.rs" = "0261342b13034fd402c10fa7d547f9ba1ceda0642d28f9e98cde641e9cef78be"
@@ -251,3 +254,15 @@
 
 [suites."buddy-minimum-negative"]
 "transient::proofs::negative_minimum_uses_larger_operand" = ["allocator/kani/buddy_minimum_negative.rs::negative_minimum_uses_larger_operand"]
+
+[suites."stable-leases-positive"]
+"adapter::proofs::sole_owner_failure_then_retry" = ["stable/kani/stable_leases.rs::sole_owner_failure_then_retry", "stable/kani/stable_lease_support.rs::stable64_size", "stable/kani/stable_lease_support.rs::stable64_grow"]
+"adapter::proofs::two_handle_interference_full_domain" = ["stable/kani/stable_leases.rs::two_handle_interference_full_domain", "stable/kani/stable_lease_support.rs::stable64_size", "stable/kani/stable_lease_support.rs::stable64_grow"]
+"adapter::proofs::stale_retries_repeat_physical_growth" = ["stable/kani/stable_leases.rs::stale_retries_repeat_physical_growth", "stable/kani/stable_lease_support.rs::stable64_size", "stable/kani/stable_lease_support.rs::stable64_grow"]
+"adapter::proofs::orderly_reacquisition_observes_current_capacity" = ["stable/kani/stable_leases.rs::orderly_reacquisition_observes_current_capacity", "stable/kani/stable_lease_support.rs::stable64_size", "stable/kani/stable_lease_support.rs::stable64_grow"]
+
+[suites."stable-leases-noop-negative"]
+"adapter::proofs::negative_stale_noop_renews_capacity" = ["stable/kani/stable_leases_negative.rs::negative_stale_noop_renews_capacity", "stable/kani/stable_lease_support.rs::stable64_size", "stable/kani/stable_lease_support.rs::stable64_grow"]
+
+[suites."stable-leases-retry-negative"]
+"adapter::proofs::negative_stale_retry_reuses_previous_growth" = ["stable/kani/stable_leases_negative.rs::negative_stale_retry_reuses_previous_growth", "stable/kani/stable_lease_support.rs::stable64_size", "stable/kani/stable_lease_support.rs::stable64_grow"]
