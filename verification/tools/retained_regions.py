@@ -137,10 +137,11 @@ def stage_native(output):
     (output / 'case.rs').write_bytes(NATIVE.read_bytes())
     (output / 'region.rs').write_bytes(REGION.read_bytes())
     (output / 'error.rs').write_bytes((kani.PLATFORM / 'memory/error.rs').read_bytes())
-    (output / 'memory.rs').write_text('mod error;\n'
+    (output / 'memory.rs').write_text('#[path=' + json.dumps(str(output / 'error.rs')) + '] mod error;\n'
         'pub use error::{MemoryError, MemoryResult};\n'
         'use error::{MemoryError as Error, MemoryResult as Result};\n'
-        'mod region;\npub use region::{RetainedBounds, RetainedRegion, RetainedRegionMut};\n'
+        '#[path=' + json.dumps(str(output / 'region.rs')) + '] mod region;\n'
+        'pub use region::{RetainedBounds, RetainedRegion, RetainedRegionMut};\n'
         + complete_item(MEMORY.read_text(), 'pub unsafe trait Memory {') + '\n')
     return {name: kani.sha(output / name) for name in ('case.rs', 'region.rs', 'error.rs', 'memory.rs')}
 

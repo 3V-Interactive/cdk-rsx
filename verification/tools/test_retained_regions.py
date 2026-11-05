@@ -37,6 +37,9 @@ class RetainedRegionTests(unittest.TestCase):
             self.assertEqual((output / 'region.rs').read_bytes(), regions.REGION.read_bytes())
             trait = regions.complete_item(regions.MEMORY.read_text(), 'pub unsafe trait Memory {')
             self.assertIn(trait, (output / 'memory.rs').read_text())
+            for name in ('error.rs', 'region.rs'):
+                self.assertIn('#[path=' + json.dumps(str(output / name)) + ']',
+                              (output / 'memory.rs').read_text())
             self.assertEqual(hashes, {name: kani.sha(output / name) for name in hashes})
 
     def test_ambiguous_or_missing_memory_trait_rejected(self):
