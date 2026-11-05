@@ -12,7 +12,7 @@ import uuid
 import creusot
 import creusot_frontend
 import creusot_report
-from creusot_frontend import require, require_rejection, stage
+from creusot_frontend import require, require_compile_rejection, stage
 
 FIXTURE = creusot.ROOT / 'verification/proofs/toolchain/creusot/closures.rs'
 CACHE = creusot.TEMP / 'creusot-closure-owner'
@@ -114,12 +114,11 @@ def run():
                     require(result.returncode == 0, 'Positive closure fixture failed: ' + str(directory))
                     print('PASS positive: strict erasure translated (not a logical helper proof)', flush=True)
                 else:
-                    require(result.returncode != 0, 'Altered/unsupported closure accepted: ' + name)
                     if name.startswith('unsupported-'):
-                        require_rejection(log, 'unsupported syntax for #[erasure] check in proof::checked_binder_pattern')
+                        require_compile_rejection(log, result.returncode, 'unsupported syntax for #[erasure] check in proof::checked_binder_pattern')
                         require(log.count(designated) == 1, 'Missing or repeated designated closure pattern rejection')
                     else:
-                        require_rejection(log, 'failed #[erasure] check for proof::' + designated)
+                        require_compile_rejection(log, result.returncode, 'failed #[erasure] check for proof::' + designated)
                     print('EXPECTED_REJECTION ' + name, flush=True)
         finally:
             unchanged()

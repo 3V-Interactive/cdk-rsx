@@ -121,16 +121,6 @@ def require_compile_rejection(log, exit_code, fragment):
     require_rejection(log, fragment)
 
 
-def require_wrong_tag_rejection(log, exit_code):
-    log = creusot.diagnostic_text(log)
-    errors = re.findall(r'^(?:Error:|error:|error\[[^]]+\]:).*$', log, re.MULTILINE)
-    require(type(exit_code) is int and exit_code == 1
-            and re.findall(r'^Goal Coma\.([^:\s]+):', log, re.MULTILINE) == ['vc_checked_byte']
-            and errors == ['Error: 1 unproved file', "Error: 'why3find prove' failed"],
-            'Wrong-tag control failed for an unexpected reason')
-    creusot.require_no_fatal_diagnostics(log, errors)
-
-
 def run():
     creusot.validate_source()
     binaries = creusot.validate_binaries()
@@ -273,7 +263,7 @@ def run():
                     print('PASS ' + label + ': ' + str(check_reports(
                         directory, inventory, functions=logical_cases[label], clone_tag=label == 'positive')), flush=True)
                 elif label == 'wrong-tag':
-                    require_wrong_tag_rejection(log, process.returncode)
+                    creusot.require_logical_rejection(log, process.returncode, 'vc_checked_byte')
                     print('EXPECTED_REJECTION ' + label + ': ' + str(check_reports(directory, inventory, True, clone_tag=True)), flush=True)
                 else:
                     if label == 'erasure' or label.startswith('continue-'):

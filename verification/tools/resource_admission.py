@@ -196,9 +196,7 @@ def run_negative(mode):
     focus = {name: goal for name, goal in expected.items() if name.startswith(PREFIX)}
     summary = creusot_report.validate_negative_directory(proof_root, inventory, focus, negative_file)
     log = (out / 'run.log').read_text()
-    creusot.require(proved.returncode == 1 and 'Error: 1 unproved file' in log
-                    and 'Goal Coma.vc_' + negative_name + ':' in log,
-                    'Resource control failed outside its designated goal')
+    creusot.require_logical_rejection(log, proved.returncode, 'vc_' + negative_name)
     print(json.dumps({'status': 'EXPECTED_' + mode.upper() + '_REJECTION', 'summary': summary}), flush=True)
     return out
 
