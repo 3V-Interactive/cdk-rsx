@@ -139,6 +139,14 @@ class ReportValidationTests(unittest.TestCase):
         value['func-details'] = {}
         self.reject(value)
 
+    def test_each_local_proof_and_recursive_spec_identity_is_required(self):
+        for suite, (_, crate, _, functions) in verus.SUITES.items():
+            for name in functions:
+                with self.subTest(suite=suite, name=name):
+                    value = report(suite)
+                    del value['func-details'][crate + '::' + name]
+                    self.reject(value, suite=suite)
+
     def test_failed_proof_notes_cannot_hide_behind_success_summary(self):
         value = report()
         value['func-details']['word_lemmas::masked_owner_update']['failed_proof_notes'] = ['failed']

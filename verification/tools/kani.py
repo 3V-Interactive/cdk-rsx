@@ -203,6 +203,34 @@ def setup():
     print('Installed pinned Kani in verification/tmp; production toolchain untouched')
 
 
+def validate_diagnostics(text):
+    # This backend warning admits an altered call with an invented argument.
+    # Other ordinary compiler warnings are not a qualification failure.
+    require('not enough arguments, inserting non-deterministic value'
+            not in ' '.join(text.split()), 'Unqualified backend argument warning')
+
+
+def result_status(suite):
+    if (suite.endswith(('-research', '-experimental'))
+            or suite in ('contracts', 'page-pool', 'stable-bad-producer', 'stable-bad-consumer')):
+        return 'EXPERIMENTAL_UNQUALIFIED'
+    return 'EXPECTED_COUNTEREXAMPLE' if suite in NEGATIVE_CONTROLS else 'PASS'
+
+
+def validate_run(output, suite, exit_code, *, expected_report_sha256=None, expected_log_sha256=None):
+    """Consume a complete report together with its backend diagnostics."""
+    output = Path(output)
+    result, log = output / 'result.json', output / 'run.log'
+    require(all(path.is_file() and not path.is_symlink() for path in (result, log)),
+            'Missing or symlinked verifier report/diagnostic log')
+    if expected_report_sha256 is not None:
+        require(sha(result) == expected_report_sha256, 'Changed producer report')
+    if expected_log_sha256 is not None:
+        require(sha(log) == expected_log_sha256, 'Changed producer diagnostic log')
+    validate_diagnostics(log.read_text())
+    return validate_report(json.loads(result.read_text()), suite, exit_code)
+
+
 def validate_report(report, suite, exit_code):
     require(report['tools']['kani'] == PIN['version'], 'Unexpected Kani result version')
     require(report['metadata']['target'] == PIN['target'], 'Unexpected proof target')
@@ -350,14 +378,12 @@ def run(suite, timeout):
     if suite != 'page-pool':
         require(staged.read_bytes() == original + tail, 'Staged source changed during verification')
     require(result_path.is_file(), 'Verifier produced no result; inspect run.log')
-    report = json.loads(result_path.read_text())
     kani_install.verify(tool_identity, TEMP)
-    summary = validate_report(report, suite, proc.returncode)
-    print(json.dumps({'suite': suite, 'status': 'EXPECTED_COUNTEREXAMPLE' if suite in NEGATIVE_CONTROLS
-                      else 'EXPERIMENTAL_UNQUALIFIED' if suite == 'contracts' else 'PASS',
+    summary = validate_run(output, suite, proc.returncode)
+    print(json.dumps({'suite': suite, 'status': result_status(suite),
                       'summary': summary, 'output': str(output)}, indent=2))
     return {'output': str(output), 'exit_code': proc.returncode,
-            'result_sha256': sha(result_path)}
+            'result_sha256': sha(result_path), 'log_sha256': sha(output / 'run.log')}
 
 
 def main():
