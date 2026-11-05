@@ -10,6 +10,7 @@ import sys
 import uuid
 
 import kani
+import run_receipt
 
 ROOT = kani.ROOT
 SOURCES = kani.PLATFORM
@@ -39,6 +40,7 @@ def item(text, signature):
 
 
 def run(suite, timeout):
+    checkout = run_receipt.checkout(ROOT)
     tool_identity = kani.kani_install.capture(kani.TEMP)
     kani.kani_obligations.required(suite, EXPECTED[suite])
     stamp = datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%SZ')
@@ -49,8 +51,7 @@ def run(suite, timeout):
     inputs = [SOURCES / 'wasm.rs', SOURCES / 'profile.rs', SOURCES / 'memory.rs',
               SOURCES / 'memory/page_pool.rs', SOURCES / 'memory/error.rs',
               dependency / 'src/lib.rs', dependency / 'Cargo.toml',
-              ROOT / 'cdk-rsx/ver1/Cargo.toml', proof, PROOFS / 'primitive.rs', Path(__file__),
-              Path(kani.__file__), Path(kani.__file__).with_suffix('.toml'),
+              ROOT / 'cdk-rsx/ver1/Cargo.toml', proof, PROOFS / 'primitive.rs', Path(__file__), Path(run_receipt.__file__), Path(kani.__file__), Path(kani.__file__).with_suffix('.toml'),
               *kani.kani_obligations.INPUTS, *kani.kani_install.INPUTS]
     before = {str(p.relative_to(ROOT)): kani.sha(p) for p in inputs}
     wasm = inputs[0].read_bytes().decode()
@@ -92,12 +93,10 @@ def run(suite, timeout):
                 'cdk-rsx-page-profile={path=' + json.dumps(str(dependency)) + '}\n')
     (output / 'Cargo.toml').write_text(manifest)
     staged = {p.name: kani.sha(p) for p in output.iterdir() if p.is_file()}
-    identities = {'factory': kani.git(ROOT, 'rev-parse', 'HEAD'),
-                  'sdk': kani.git(ROOT / 'cdk-rsx', 'rev-parse', 'HEAD'),
-                  'sdkStatus': kani.git(ROOT / 'cdk-rsx', 'status', '--porcelain'),
+    identities = {**checkout,
                   'sources': before, 'toolIdentity': tool_identity, 'staged': staged,
                   'scope': 'native64 actual bodies, two profile contexts, explicit primitive model'}
-    (output / 'inputs.json').write_text(json.dumps(identities, indent=2) + '\n')
+    receipt = run_receipt.write(ROOT, output, identities)
     env = kani.environment()
     env['CARGO_TARGET_DIR'] = str(output / 'target')
     env['CARGO_HOME'] = str(kani.TEMP / 'platform-cargo-home')
@@ -109,10 +108,9 @@ def run(suite, timeout):
     with (output / 'run.log').open('w') as log:
         process = subprocess.run([str(x) for x in argv], cwd=ROOT, env=env,
                                  stdout=log, stderr=subprocess.STDOUT)
+    receipt.verify()
     kani.require(before == {str(p.relative_to(ROOT)): kani.sha(p) for p in inputs},
                  'Source changed during platform verification')
-    kani.require(staged == {name: kani.sha(output / name) for name in staged},
-                 'Staged proof changed during verification')
     kani.require(result.is_file(), 'No complete result: inspect ' + str(output / 'run.log'))
     kani.EXPECTED_HARNESSES.update(EXPECTED)
     kani.NEGATIVE_CONTROLS['platform-negative'] = 'NEGATIVE_CONTROL_GROWTH_STRICTLY_INCREASES'

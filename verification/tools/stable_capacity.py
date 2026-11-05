@@ -9,6 +9,7 @@ import subprocess
 import uuid
 
 import kani
+import run_receipt
 from platform_providers import item
 
 ROOT = kani.ROOT
@@ -36,11 +37,12 @@ NEGATIVES = {
 
 
 def run(suite, timeout):
+    checkout = run_receipt.checkout(ROOT)
     tool_identity = kani.kani_install.capture(kani.TEMP)
     proof, expected = SUITES[suite]
     kani.kani_obligations.required('stable-' + suite, expected)
     sources = [kani.PLATFORM / 'stable_capacity.rs', PROOFS / proof,
-               PROOFS / 'capacity.rs', PROOFS / 'model.rs', Path(__file__), Path(kani.__file__),
+               PROOFS / 'capacity.rs', PROOFS / 'model.rs', Path(__file__), Path(run_receipt.__file__), Path(kani.__file__),
                Path(kani.__file__).with_suffix('.toml'), *kani.kani_obligations.INPUTS, *kani.kani_install.INPUTS]
     sources = list(dict.fromkeys(sources))
     sources += [kani.PLATFORM / 'profile.rs']
@@ -72,17 +74,15 @@ def run(suite, timeout):
                            + json.dumps(str(PROOFS / proof)) + '); }\n')
         text += '#[path=' + json.dumps(str(kani.PLATFORM / 'memory/error.rs')) + '] mod error;\nmod adapter;\n'
     main.write_text(text + 'fn main() {}\n')
-    inputs = {'factory': kani.git(ROOT, 'rev-parse', 'HEAD'),
-              'sdk': kani.git(ROOT / 'cdk-rsx', 'rev-parse', 'HEAD'),
-              'sdkStatus': kani.git(ROOT / 'cdk-rsx', 'status', '--porcelain'),
+    inputs = {**checkout,
               'scope': 'native64, full u64 arithmetic, verbatim capacity source; not Wasm ABI or VM',
               'sources': before, 'toolIdentity': tool_identity, 'stagedSourceSha256': kani.sha(staged),
               'exactProductionPrefixBytes': len(original)}
-    staged_hashes = {str(p): kani.sha(p) for p in (main, staged, adapter) if p is not None}
+    staged_hashes = {str(p.relative_to(output)): kani.sha(p) for p in (main, staged, adapter) if p is not None}
     inputs['staged'] = staged_hashes
     if suite.startswith('adapter'):
         inputs['scope'] += '; exact complete StableMemory impl under explicit scalar stable64 model'
-    (output / 'inputs.json').write_text(json.dumps(inputs, indent=2) + '\n')
+    receipt = run_receipt.write(ROOT, output, inputs)
     env = kani.environment()
     env['CARGO_HOME'] = str(kani.TEMP / 'stable-cargo-home')
     env['RUSTFLAGS'] = '--edition=2024 -A dead_code --check-cfg=cfg(test)'
@@ -98,10 +98,10 @@ def run(suite, timeout):
     with (output / 'run.log').open('w') as log:
         proc = subprocess.run([str(arg) for arg in argv], cwd=ROOT, env=env,
                               stdout=log, stderr=subprocess.STDOUT)
+    receipt.verify()
     kani.require(before == {str(p.relative_to(ROOT)): kani.sha(p) for p in sources},
                  'Input changed during proof')
     kani.require(staged.read_bytes() == original + tail, 'Production source staging changed')
-    kani.require(staged_hashes == {p: kani.sha(Path(p)) for p in staged_hashes}, 'Staged input changed')
     qualified = suite in ('direct', 'direct-negative', 'adapter', 'adapter-negative')
     kani.require(result.is_file(), 'No report; inspect run.log')
     report = json.loads(result.read_text())
