@@ -70,6 +70,24 @@ fn initialization_prefix_write(before: Snapshot<Seq<u64>>, index: Snapshot<Int>,
     snapshot!(before.set(*index, *value))
 }
 
+// Reconstruct the fixed header using sequence facts alone, outside the
+// mutable resource and byte-decoder context of the actual writes.
+#[check(ghost)]
+#[requires(well_sized(*before))]
+#[ensures(header_format(before
+    .set(ROOT_BYTES@ / 8, protected.start as u64)
+    .set((ROOT_BYTES + 8usize)@ / 8, protected.count as u64)
+    .set(HEADER_OFFSET@ / 8, *pages as u64)
+    .set((HEADER_OFFSET + 8usize)@ / 8, !(*pages as u64))
+    .set((HEADER_OFFSET + 16usize)@ / 8, 0u64)
+    .set((HEADER_OFFSET + 24usize)@ / 8, !0u64)
+    .set((HEADER_OFFSET + 32usize)@ / 8, config.max_pages as u64)
+    .set((HEADER_OFFSET + 40usize)@ / 8, METADATA_END as u64)
+    .set((HEADER_OFFSET + 48usize)@ / 8, config.reserved_pages as u64)
+    .set((HEADER_OFFSET + 56usize)@ / 8, config.alignment_origin as u64),
+    config, protected, *pages))]
+fn header_format_written(before: Snapshot<Seq<u64>>, config: Config, protected: Run, pages: Snapshot<usize>) {}
+
 #[check(ghost)]
 #[requires(header_format(*before, config, protected, pages) && well_sized(*after))]
 #[requires(forall<i> 0 <= i && i < before.len()
@@ -227,7 +245,9 @@ impl<B: Backing + provider::ResourceBacking> Pool<B> {
                 METADATA_END - HEADER_OFFSET, ghost!(&mut **state),
             );
         }
-        let mut written = ghost! { snapshot!(physical_words(**state)) };
+        let header_pages = snapshot!(page_count(**state));
+        let header_before = snapshot!(physical_words(**state));
+        let mut written = ghost! { header_before };
         pool.write_proof(ROOT_BYTES, protected.start as u64, ghost!((*state).control_mut()));
         written = ghost! { initialization_prefix_write(*written, snapshot!(ROOT_BYTES@ / 8), snapshot!(protected.start as u64)) };
         proof_assert!(physical_words(**state) == **written);
@@ -235,10 +255,10 @@ impl<B: Backing + provider::ResourceBacking> Pool<B> {
         written = ghost! { initialization_prefix_write(*written, snapshot!((ROOT_BYTES + 8usize)@ / 8), snapshot!(protected.count as u64)) };
         proof_assert!(physical_words(**state) == **written);
         pool.header_proof(0, observed_pages(&pool.backing, ghost!(&**state)) as u64, ghost!((*state).control_mut()));
-        written = ghost! { initialization_prefix_write(*written, snapshot!(HEADER_OFFSET@ / 8), snapshot!(page_count(**state) as u64)) };
+        written = ghost! { initialization_prefix_write(*written, snapshot!(HEADER_OFFSET@ / 8), snapshot!(*header_pages as u64)) };
         proof_assert!(physical_words(**state) == **written);
         pool.header_proof(8, !(observed_pages(&pool.backing, ghost!(&**state)) as u64), ghost!((*state).control_mut()));
-        written = ghost! { initialization_prefix_write(*written, snapshot!((HEADER_OFFSET + 8usize)@ / 8), snapshot!(!(page_count(**state) as u64))) };
+        written = ghost! { initialization_prefix_write(*written, snapshot!((HEADER_OFFSET + 8usize)@ / 8), snapshot!(!(*header_pages as u64))) };
         proof_assert!(physical_words(**state) == **written);
         pool.header_proof(16, 0, ghost!((*state).control_mut())); // Store root not installed yet.
         written = ghost! { initialization_prefix_write(*written, snapshot!((HEADER_OFFSET + 16usize)@ / 8), snapshot!(0u64)) };
@@ -258,6 +278,9 @@ impl<B: Backing + provider::ResourceBacking> Pool<B> {
         pool.header_proof(56, config.alignment_origin as u64, ghost!((*state).control_mut()));
         written = ghost! { initialization_prefix_write(*written, snapshot!((HEADER_OFFSET + 56usize)@ / 8), snapshot!(config.alignment_origin as u64)) };
         proof_assert!(physical_words(**state) == **written);
+        proof_assert!(page_count(**state) == *header_pages);
+        ghost!(header_format_written(header_before, config, protected, header_pages));
+        proof_assert!(header_format(physical_words(**state), config, protected, *header_pages));
         proof_assert!(header_format(physical_words(**state), config, protected, page_count(**state)));
         proof_assert!(forall<i> OWNER_OFFSET@ / 8 <= i && i < METADATA_END@ / 8 ==>
             physical_words(**state)[i] == 0u64);
