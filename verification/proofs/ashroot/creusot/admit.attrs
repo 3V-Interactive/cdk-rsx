@@ -1,4 +1,5 @@
 #[erasure(super::admit)]
+#[requires(stdlib::model_injective::<K>())]
 #[requires(creusot_std::std::mem::size_of_logic::<RowId<K>>() * 2 <= usize::MAX@)]
 #[requires(*affected <= limits.rows)]
 #[requires(!stdlib::contents(*visited).contains(row.deep_model()))]
