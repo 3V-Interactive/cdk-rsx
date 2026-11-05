@@ -28,7 +28,8 @@ same changing page count, including growth performed through the other handle.
 A failed second grow preserves the first successful grow. The domain includes
 all native `usize` request values, independently varied failures and every
 initial count from zero through that profile's configured physical maximum.
-Literal wider-independent profile arithmetic supplies the expected counts.
+Independent literal profile limits and a step-by-step count oracle supply the
+expected results.
 
 The history is a fixed sequence: bootstrap capacity plus two growth requests
 and one redundant request, with arbitrary scalar inputs. Ten mandatory covers
@@ -66,12 +67,10 @@ python3 verification/tools/wasm_authority.py all
 python3 -m unittest discover -s verification/tools -p test_wasm_authority.py
 ```
 
-The first exploratory positive passes both harnesses and all twenty covers.
-The final frozen-source qualification is recorded after implementation and
-runner tests are committed. One negative asserts that an untouched unit handle
-retains its old page observation after another grows memory; another falsely
-asserts that failed growth committed beyond a prior successful grow. Each must
-fail only its designated assertion while every other property succeeds.
+One negative asserts that an untouched unit handle retains its old page
+observation after another grows memory; another falsely asserts that failed
+growth committed beyond a prior successful grow. Each must fail only its
+designated assertion while every other property succeeds.
 
 The reviewed source manifest independently declares all history assertions,
 required covers and primitive assertions before execution. Complete reports,
@@ -80,3 +79,19 @@ identities are rechecked at consumption. Omitted/replaced obligations,
 unreachable covers, unrelated failures, changed sources and dirty SDK state
 fail admission. Generated reports, translations and binaries remain ignored;
 only authored proof, test and runner source and these findings are retained.
+
+The exploratory positive passed both harnesses and all twenty covers before
+the final scope metadata, tests and notes were added. Frozen-source qualification
+at factory `31441eff8f9be57132df26dae4a06a69e961f717` passes both positive
+harnesses and all twenty mandatory covers. The stale-observation and
+failed-growth controls each reject exactly
+their designated assertion, with all other semantic and safety checks accepted.
+The positive took 8.615 verifier seconds; the two controls took 0.203 and 0.287
+seconds. These are solver times, not canister instruction measurements. No
+production defect was found. This qualification retains its actual source
+identity rather than being relabelled as the later notes commit.
+
+All eight new runner regressions and forty shared Kani regressions pass.
+Documentation checks pass 1,475 local links in 224 Markdown files; research
+indexes and the complete committed-baseline whitespace check pass. SDK source
+remains clean and unchanged.
