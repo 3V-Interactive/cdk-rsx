@@ -115,6 +115,28 @@ compiler erasure diagnostic. Unrelated errors and unexpected success are refused
 
 ## Limits and failed approaches
 
+The specialized exported contract does **not** include the general view's
+`saved_valid(post)`, `exact_run`, exact owner/head/end-mark effects, Store zeroing,
+clean-page updates or ordered zero-request/payload handoff guarantees. Its identity,
+physical-readiness and page-count frames do not imply those omitted properties.
+In particular, a second claim needs saved-valid input, so this view alone does
+not provide a chainable repeated-claim API. Independently proving the two
+same-body views does not mechanically conjoin their postconditions for one
+execution. A checked combined contract or explicit same-execution composition
+bridge is still required before a consumer uses completeness together with all
+allocation effects. This clarification follows the
+[Opus frozen batch-7 review](../reviews/opus-batch7.md); no contract is changed.
+
+The generic bound is `B: ResourceBacking`; the only current implementation of
+that proof-side trait is `BorrowedBacking` in `resource_admission.rs`. Production
+`VecBacking`, `VecBounds` and `WasmBacking` are not admitted by this theorem.
+The deductive owning seed uses one initialized three-page Vec image, Runtime
+ownership, alignment one and the first free interval at the reserved prefix.
+It establishes that concrete committed-fit premise and rejoins real loans.
+Fragmented/adjacent, nonzero-origin/aligned, Store, cross-word, overflow and
+refusing-provider examples are **native executions only**, not additional formal
+owning constructions or general built-in-provider admission.
+
 This remains **partial correctness on the existing native64 target**, under the
 existing raw-pointer/physical-provider and pinned verifier/std TCB. The local
 search variant is checked; imported scan/callback termination and a universal

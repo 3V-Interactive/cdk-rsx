@@ -37,7 +37,7 @@ order, closure captures and effects under the same strict comparison.
 | `contains`, `first_occupied`, `next_free` | Ownership coverage, earliest occupied page and exact first free page under their admitted bounds |
 | `adjacent_boundary`, `containing` | Nearest inclusive boundary and exact committed run, including separate adjacent same-owner runs |
 | `initialize` | Complete initial headers, reserved/protected Control coverage, partition/summaries, root-byte frame and classified errors |
-| `claim` | Originally free, bounded, absolutely aligned exact allocation; precise owner/head/end changes; saved-format preservation, exact growth/error counts, zero-request history and just-returned Store initialization |
+| `claim` | General effects view: originally free, bounded, absolutely aligned exact allocation; precise owner/head/end changes; saved-format preservation, exact growth/error counts, zero-request history and just-returned Store initialization. Separate committed-fit view: success/count/page bounds and physical identity/readiness frames only; it omits saved-valid, exact-run/mark and initialization/handoff postconditions. |
 | `release` | Exact current non-Control run acceptance iff; precise removal, invariant preservation and unchanged rejection |
 | `validate` | Ok iff arbitrary saved words satisfy the complete format, partition and summary invariants, using an independent physical count |
 | `recover_runtime` | Validates before writes; corrupt rejection is unchanged; removes all and only Runtime runs while preserving every exact Store/Control run |
@@ -49,8 +49,22 @@ unrelated allocation identities. Invalid inputs return Invalid; Exhausted leaves
 control words and physical count unchanged and requires otherwise valid
 owner/count/alignment arguments. A checked no-growth client proves successful
 allocation from a fitting free prefix. A full-size valid image witnesses those
-hypotheses. General earliest-fit optimality and an iff exhaustion theorem remain
-open; see [claim](workstreams/claim.md).
+hypotheses. The [batch-7 committed-fit view](workstreams/claim-completeness-batch7.md)
+separately proves success from any admitted committed candidate. It does not
+export `saved_valid(post)`, `exact_run`, owner/head/end changes, zeroing,
+clean-page or ordered handoff effects. Its result cannot alone admit a second
+claim, and the two independently checked same-body views cannot automatically
+be conjoined for one call. A combined checked contract/composition bridge remains
+open, alongside general earliest-fit optimality, growth-success completeness and
+an iff exhaustion theorem; see [claim](workstreams/claim.md). Provider refusal
+must not be interpreted as absence of all logical free intervals.
+
+Both claim views require the proof-side `ResourceBacking` bound, currently
+implemented only by `BorrowedBacking`. They do not admit production Vec/Wasm
+backings. The new formal owning seed derives first-fit Runtime/alignment-one
+admission from actual initialization of a three-page Vec image and rejoins its
+root/metadata/payload loans. The broader fragmented/aligned/Store/origin cases
+are native fixtures, not universal formal owning witnesses.
 
 Recovery starts from arbitrary saved words, not an assumed valid image. Its
 prefix invariant proves each reclaimed Runtime run starts at the cursor, and
