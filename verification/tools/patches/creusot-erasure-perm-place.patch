@@ -1,0 +1,70 @@
+--- a/creusot/src/validate/erasure.rs
++++ b/creusot/src/validate/erasure.rs
+@@ -1029,8 +1029,16 @@
+             NonHirLiteral { lit, .. } => AnfValue::NonHirLiteral(*lit, expr.ty),
+             ConstParam { param, .. } => AnfValue::Const(ty::Const::new_param(self.tcx, *param)),
+             Deref { arg } => {
+-                let arg = self.a_normal_form_expr(*arg, stmts)?;
+-                bind_var(stmts, AnfOp::deref(arg))
++                // Only an immediately consumed permission intrinsic is reduced.
++                // Escaping or let-bound references keep UnsafeBorrow below.
++                let pointer = if let Some((pointer, permission)) = self.permission_deref_args(*arg) {
++                    let pointer = self.a_normal_form_expr(pointer, stmts)?;
++                    let _permission = self.a_normal_form_expr(permission, stmts)?;
++                    pointer
++                } else {
++                    self.a_normal_form_expr(*arg, stmts)?
++                };
++                bind_var(stmts, AnfOp::deref(pointer))
+             }
+             Index { lhs, index } => {
+                 // ExprKind::Index is builtin indexing. Overloaded Index/IndexMut
+@@ -1236,6 +1244,20 @@
+         }
+     }
+ 
++    /// Recognize only the pinned permission intrinsics directly under `*`.
++    /// The permission precondition is checked by ordinary verification, while
++    /// erasure retains the pointer computation and every projected access.
++    fn permission_deref_args(&self, expr: ExprId) -> Option<(ExprId, ExprId)> {
++        let ExprKind::Call { fun, args, .. } = self.unscope(expr) else { return None };
++        let ctx = self.ctx?;
++        let ty::TyKind::FnDef(def, _) = self.thir[*fun].ty.kind() else { return None };
++        if args.len() == 2 && matches!(ctx.intrinsic(*def), Intrinsic::PermAsRef | Intrinsic::PermAsMut) {
++            Some((args[0], args[1]))
++        } else {
++            None
++        }
++    }
++
+     fn a_normal_form_place(
+         &mut self,
+         expr_id: ExprId,
+@@ -1257,13 +1279,20 @@
+                 None => Ok(AnfPlace::immut(AnfValue::Unit)), // Ghost place
+             },
+             Deref { arg } => {
+-                let unsafe_ = match self.thir[*arg].ty.kind() {
+-                    ty::TyKind::Ref(_, _, _) => false,
+-                    _ => true, // RawPtr
+-                };
+-                let mut place = self.a_normal_form_place(*arg, stmts)?;
+-                place.add_deref(unsafe_);
+-                Ok(place)
++                if let Some((pointer, permission)) = self.permission_deref_args(*arg) {
++                    let mut place = self.a_normal_form_place(pointer, stmts)?;
++                    let _permission = self.a_normal_form_expr(permission, stmts)?;
++                    place.add_deref(true);
++                    Ok(place)
++                } else {
++                    let unsafe_ = match self.thir[*arg].ty.kind() {
++                        ty::TyKind::Ref(_, _, _) => false,
++                        _ => true, // RawPtr
++                    };
++                    let mut place = self.a_normal_form_place(*arg, stmts)?;
++                    place.add_deref(unsafe_);
++                    Ok(place)
++                }
+             }
+             Scope { value, .. } => self.a_normal_form_place(*value, stmts),
+             Field { lhs, variant_index, name } => {
