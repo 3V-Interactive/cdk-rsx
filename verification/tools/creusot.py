@@ -54,6 +54,15 @@ MODEL_CONTROLS = {
 
 
 ERASURE_CONTROLS = {
+    'claim-zero-omission': (
+        'claim.rs',
+        '''unsafe {
+                    zero_payload(&mut self.backing, p * PAGE_BYTES..end.min(committed) * PAGE_BYTES,
+                        ghost!(&mut **state));
+                }''',
+        '()',
+        'page_pool::proof::claim::<impl page_pool::Pool<B>>::claim_proof',
+    ),
     'claim-zero-erasure': (
         'claim.rs', 'p * PAGE_BYTES..end.min(committed) * PAGE_BYTES',
         'p * PAGE_BYTES..p * PAGE_BYTES',
@@ -206,8 +215,7 @@ def audit_proof():
     equality_bridge.audit_count_wrapper((PROOF_DIR / 'counting.rs').read_text())
     require(source.count('extern_spec!') == 2, 'Unexpected external contract declaration')
     fill = ROOT / 'verification/proofs/provider/creusot/copy_fill.rs'
-    require(fill.read_text().count('extern_spec!') == 1
-            and standard_contracts.COPY_FILL in fill.read_text(), 'Unreviewed fill contract')
+    standard_contracts.audit_copy_fill(fill.read_text())
     std_contract = function_body('fn std_tcb ' + source.split('extern_spec!', 1)[1], 'std_tcb')
     expected_std_contract = """{
         impl<T> Option<T> {
