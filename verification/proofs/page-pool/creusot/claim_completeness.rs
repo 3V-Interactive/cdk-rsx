@@ -210,7 +210,7 @@ impl<B: Backing + provider::ResourceBacking> Pool<B> {
                 }
             }
             ghost! {
-                if equality::same_variant(owner, Owner::Runtime) {
+                if let Owner::Runtime = owner {
                     let before = snapshot!(**state);
                     handoff_payload(ghost!(&mut **state), run);
                     forget_bound(snapshot!(self.backing), before, snapshot!(**state));
