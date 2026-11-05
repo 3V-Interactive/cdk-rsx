@@ -4,7 +4,7 @@
 "provider/kani/native_callbacks.rs" = "0a6f7ab9638c8467b20a8316b2c616de1676dbd6373958b48eeb77fb5122efad"
 "provider/kani/native_callbacks_negative.rs" = "ded7decab189082a2305d1a5b2d87ddc066662bcc7dc784bf1a0402c55dc3637"
 "provider/kani/native_callbacks_feasibility.rs" = "f4e6c542999b2841e9fd0872c93a360326a47fd839d44285d8c1bdc15ac596d5"
-"provider/kani/native_callbacks_dense.rs" = "8a2e8fe24969ff805383da1973caf2cb217f76434da8193d088bf96296aa09cf"
+"provider/kani/native_callbacks_dense.rs" = "fa6216cd1ef7aa3097fd51255821f509e4d5acfed835c6236967a7b324f220a5"
 
 [suites.native-callbacks-initialization-research]
 "memory::proofs::actual_native_initialization_frontend" = ["provider/kani/native_callbacks_feasibility.rs::actual_native_initialization_frontend", "provider/kani/native_callbacks_support.rs::actual_fixture"]
