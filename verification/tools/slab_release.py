@@ -68,12 +68,16 @@ def verify_inputs(output, before, identities, metadata_sha, original, tail, tool
                  'Slab exact production prefix/fragment changed')
     kani.require(identities['factory'] == kani.git(ROOT, 'rev-parse', 'HEAD')
                  and identities['sdk'] == kani.git(ROOT / 'cdk-rsx', 'rev-parse', 'HEAD')
+                 and not kani.git(ROOT, 'status', '--porcelain')
                  and not kani.git(ROOT / 'cdk-rsx', 'status', '--porcelain'),
                  'Slab checkout identity changed')
     kani.kani_install.verify(tool, kani.TEMP)
 
 
 def run(suite, timeout):
+    checkout = {name: kani.git(where, 'rev-parse', 'HEAD') for name, where in
+                (('factory', ROOT), ('sdk', ROOT / 'cdk-rsx'))}
+    kani.require(not kani.git(ROOT, 'status', '--porcelain'), 'Slab proof requires a clean factory')
     proof, expected = SUITES[suite]
     kani.kani_obligations.required(suite, expected)
     kani.require(not kani.git(ROOT / 'cdk-rsx', 'status', '--porcelain'), 'Slab proof requires clean SDK')
@@ -90,8 +94,7 @@ def run(suite, timeout):
     original, tail, fragment, staged = stage(output, proof)
     kani.require(kani.sha(kani.PLATFORM / 'transient.rs') == before[str((kani.PLATFORM / 'transient.rs').relative_to(ROOT))],
                  'Slab production source changed while staging')
-    identities = {'factory': kani.git(ROOT, 'rev-parse', 'HEAD'),
-                  'sdk': kani.git(ROOT / 'cdk-rsx', 'rev-parse', 'HEAD'),
+    identities = {**checkout,
                   'sources': before, 'toolIdentity': tool, 'staged': staged,
                   'exactProductionPrefixBytes': len(original), 'sourceFragment': fragment,
                   'scope': ('native64 conditional final dispatch-only model; exact prefix/then/list bodies on BoundaryHeap with a checked zero-live guard; recording callee is NOT actual release_span; only pre-call snapshots, no physical/post-release ownership guarantee'
