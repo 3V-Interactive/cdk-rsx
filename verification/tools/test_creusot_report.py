@@ -3,6 +3,8 @@ from pathlib import Path
 import json
 import tempfile
 import unittest
+from unittest.mock import patch
+import subprocess
 
 import creusot_report as checker
 
@@ -20,10 +22,10 @@ def report(main='vc_example'):
 class Reports(unittest.TestCase):
     def reject(self, value):
         with self.assertRaises(RuntimeError):
-            checker.validate_report(value, 'vc_example')
+            checker.validate_report(value, 'vc_example', {'vc_example', 'vc_callee_precondition'})
 
     def test_complete_report(self):
-        self.assertEqual(checker.validate_report(report(), 'vc_example'),
+        self.assertEqual(checker.validate_report(report(), 'vc_example', {'vc_example', 'vc_callee_precondition'}),
                          {'goal_count': 2, 'prover_leaves': 3})
 
     def test_main_goal_missing(self):
@@ -38,6 +40,14 @@ class Reports(unittest.TestCase):
         value = report()
         value['proofs']['Coma']['vc_callee_precondition'] = None
         self.reject(value)
+
+    def test_deleted_or_replaced_imported_goal(self):
+        for replacement in (False, True):
+            value = report()
+            node = value['proofs']['Coma'].pop('vc_callee_precondition')
+            if replacement:
+                value['proofs']['Coma']['vc_unrelated_success'] = node
+            self.reject(value)
 
     def test_nested_open_goal(self):
         value = report()
@@ -88,6 +98,8 @@ class Reports(unittest.TestCase):
     def test_duplicate_keys(self):
         with self.assertRaises(RuntimeError):
             checker.parse_report('{"profile":[],"profile":[]}')
+        with self.assertRaises(RuntimeError):
+            checker.parse_report('{"profile":[],"proofs":{"Coma":{"vc_example":null,"vc_example":null}}}')
 
     def test_nonfinite_and_truncated_json(self):
         for raw in ('{"x":NaN}', '{"x":Infinity}', '{"x":', '{}{}'):
@@ -108,7 +120,7 @@ class Reports(unittest.TestCase):
         return value
 
     def test_expected_negative(self):
-        self.assertEqual(checker.validate_expected_rejection(self.negative(), 'vc_example'),
+        self.assertEqual(checker.validate_expected_rejection(self.negative(), 'vc_example', {'vc_example'}),
                          {'prover_leaves': 2, 'open_goals': 1})
 
     def test_negative_rejects_bad_schema_and_prover(self):
@@ -119,28 +131,31 @@ class Reports(unittest.TestCase):
                     value['profile'] = {}
                 else:
                     value['proofs']['Coma']['vc_example']['children'][0]['prover'] = 'unknown'
-                checker.validate_expected_rejection(value, 'vc_example')
+                checker.validate_expected_rejection(value, 'vc_example', {'vc_example'})
 
     def test_negative_rejects_wrong_goals(self):
         with self.assertRaises(RuntimeError):
-            checker.validate_expected_rejection(self.negative(), 'vc_unrelated')
+            checker.validate_expected_rejection(self.negative(), 'vc_unrelated', {'vc_example'})
         value = self.negative()
         value['proofs']['Coma']['vc_unrelated'] = None
         with self.assertRaises(RuntimeError):
-            checker.validate_expected_rejection(value, 'vc_example')
+            checker.validate_expected_rejection(value, 'vc_example', {'vc_example'})
 
     def test_negative_rejects_wrong_open_count(self):
         for open_count in (0, 2):
             with self.subTest(open_count=open_count), self.assertRaises(RuntimeError):
                 value = self.negative()
                 value['proofs']['Coma']['vc_example']['children'] = [leaf()] + [None] * open_count
-                checker.validate_expected_rejection(value, 'vc_example')
+                checker.validate_expected_rejection(value, 'vc_example', {'vc_example'})
 
     def test_negative_rejects_no_proved_goals(self):
         value = self.negative()
         value['proofs']['Coma']['vc_example'] = None
         with self.assertRaises(RuntimeError):
-            checker.validate_expected_rejection(value, 'vc_example')
+            checker.validate_expected_rejection(value, 'vc_example', {'vc_example'})
+
+    def inventory(self):
+        return {name: {main, 'vc_callee_precondition'} for name, main in checker.EXPECTED.items()}
 
     def create_directory(self, path):
         for filename, main in checker.EXPECTED.items():
@@ -152,7 +167,7 @@ class Reports(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             self.create_directory(root)
-            self.assertEqual(checker.validate_directory(root),
+            self.assertEqual(checker.validate_directory(root, self.inventory()),
                              {'files': len(checker.EXPECTED), 'goal_count': 2 * len(checker.EXPECTED),
                               'prover_leaves': 3 * len(checker.EXPECTED)})
 
@@ -164,18 +179,27 @@ class Reports(unittest.TestCase):
             saved = first.read_text()
             first.unlink()
             with self.assertRaises(RuntimeError):
-                checker.validate_directory(root)
+                checker.validate_directory(root, self.inventory())
             first.write_text(saved)
             extra = root / 'unreviewed/proof.json'
             extra.parent.mkdir()
             extra.write_text(saved)
             with self.assertRaises(RuntimeError):
-                checker.validate_directory(root)
+                checker.validate_directory(root, self.inventory())
+
+    def test_missing_source_inventory_despite_complete_reports(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            self.create_directory(root)
+            expected = self.inventory()
+            expected.pop(next(iter(expected)))
+            with self.assertRaisesRegex(RuntimeError, 'source goal inventories'):
+                checker.validate_directory(root, expected)
 
     def test_missing_directory(self):
         with tempfile.TemporaryDirectory() as directory:
             with self.assertRaises(RuntimeError):
-                checker.validate_directory(Path(directory) / 'absent')
+                checker.validate_directory(Path(directory) / 'absent', self.inventory())
 
     def test_symlink_report(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -186,7 +210,101 @@ class Reports(unittest.TestCase):
             first.rename(target)
             first.symlink_to(target)
             with self.assertRaises(RuntimeError):
-                checker.validate_directory(root)
+                checker.validate_directory(root, self.inventory())
+
+
+class FreshGoalInventory(unittest.TestCase):
+    PRINTED = """theory Coma
+  (* imported condition; (* nested printer comment *) goal vc_fake : false *)
+  goal vc_callee_precondition : true
+  goal vc_example : forall x:int. match x with | _ -> true end
+end
+"""
+
+    def test_imported_and_main_goal_identities_come_from_generated_theory(self):
+        self.assertEqual(checker.theory_goals(self.PRINTED),
+                         {'vc_example', 'vc_callee_precondition'})
+
+    def test_bad_or_duplicate_generated_goal_format_is_rejected(self):
+        for text in (self.PRINTED.replace('vc_example', 'unreviewed'),
+                     self.PRINTED.replace('vc_example', 'vc_callee_precondition'),
+                     self.PRINTED.replace('theory Coma', 'theory Other'),
+                     self.PRINTED + 'theory Extra\nend\n',
+                     self.PRINTED.replace('goal vc_example', 'lemma vc_example'),
+                     self.PRINTED + '(* open'):
+            with self.subTest(text=text), self.assertRaises(RuntimeError):
+                checker.theory_goals(text)
+
+    def fixture(self, root):
+        proof = root / 'proof'
+        imports = root / 'imports'
+        proof.mkdir()
+        imports.mkdir()
+        source = proof / 'example.coma'
+        source.write_text('authored translation fixture; mocked Why3 parser below\n')
+        dependency = imports / 'prelude.coma'
+        dependency.write_text('authored import fixture\n')
+        binary = root / 'why3'
+        binary.write_text('synthetic executable identity\n')
+        config = root / 'why3.conf'
+        config.write_text('synthetic configuration\n')
+        return proof, imports, source, dependency, binary, config
+
+    def enumerate(self, root, fixture):
+        proof, imports, _, _, binary, config = fixture
+
+        def print_theory(args, **kwargs):
+            self.assertIn('--print-theory', args)
+            self.assertIn('--config=' + str(config), args)
+            self.assertNotIn('-P', args)
+            self.assertNotIn('-a', args)
+            kwargs['stdout'].write(self.PRINTED)
+            return subprocess.CompletedProcess(args, 0)
+
+        with patch.object(checker.subprocess, 'run', side_effect=print_theory):
+            return checker.goal_inventory(proof, {'example/proof.json': 'vc_example'}, binary,
+                load_paths=[imports], config=config, cwd=root, env={}, output_dir=root / 'printed')
+
+    def test_enumeration_precedes_reports_and_required_import_cannot_disappear(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            fixture = self.fixture(root)
+            inventory = self.enumerate(root, fixture)
+            self.assertEqual(inventory.goals, {'example/proof.json': {'vc_example', 'vc_callee_precondition'}})
+            self.assertFalse(any(fixture[0].rglob('proof.json')))
+            value = report()
+            checker.validate_report(value, 'vc_example', inventory.goals['example/proof.json'])
+            del value['proofs']['Coma']['vc_callee_precondition']
+            with self.assertRaises(RuntimeError):
+                checker.validate_report(value, 'vc_example', inventory.goals['example/proof.json'])
+
+    def test_changed_missing_or_added_translation_import_or_tool_is_rejected(self):
+        for index in (2, 3, 4, 5):
+            for mutation in ('change', 'remove'):
+                with self.subTest(index=index, mutation=mutation), tempfile.TemporaryDirectory() as directory:
+                    root = Path(directory)
+                    fixture = self.fixture(root)
+                    inventory = self.enumerate(root, fixture)
+                    path = fixture[index]
+                    if mutation == 'change': path.write_text('changed\n')
+                    else: path.unlink()
+                    with self.assertRaises(RuntimeError): inventory.verify()
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            fixture = self.fixture(root)
+            inventory = self.enumerate(root, fixture)
+            (fixture[0] / 'new.coma').write_text('new source obligation\n')
+            with self.assertRaises(RuntimeError): inventory.verify()
+
+    def test_existing_report_or_missing_source_cannot_seed_inventory(self):
+        for mutation in ('report', 'missing', 'new-goal-file'):
+            with self.subTest(mutation=mutation), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                fixture = self.fixture(root)
+                if mutation == 'report': (fixture[0] / 'proof.json').write_text('{}')
+                elif mutation == 'missing': fixture[2].unlink()
+                else: (fixture[0] / 'extra.coma').write_text('another translated obligation')
+                with self.assertRaises(RuntimeError): self.enumerate(root, fixture)
 
 
 if __name__ == '__main__':

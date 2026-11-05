@@ -14,6 +14,7 @@ import tomllib
 import urllib.request
 import uuid
 import buddy_fragments
+import kani_obligations
 
 ROOT = Path(__file__).resolve().parents[2]
 VERIFY = ROOT / 'verification'
@@ -200,6 +201,7 @@ def validate_report(report, suite, exit_code):
     require(report['tools']['cbmc'].startswith(PIN['cbmc_version'] + ' '), 'Unexpected CBMC')
     summary = report['verification_results']['summary']
     expected = EXPECTED_HARNESSES[suite]
+    obligations = kani_obligations.required(suite, expected)
     count = len(expected)
     require(summary['status'] == 'completed' and summary['executed'] == count
             and summary['total_harnesses'] == count, 'Incomplete or unexpected harness set')
@@ -218,6 +220,8 @@ def validate_report(report, suite, exit_code):
         require(isinstance(checks, list) and len(checks) > 0,
                 'Harness has no property checks: ' + result['harness_id'])
         require(all(isinstance(check, dict) for check in checks), 'Invalid property check')
+        kani_obligations.validate(checks, obligations[result['harness_id']], result['harness_id'],
+                                 negative=is_negative)
         for check in checks:
             if check['category'] == 'cover':
                 # An unreachable cover does not establish its nonvacuity claim.
@@ -245,6 +249,7 @@ def validate_report(report, suite, exit_code):
 
 
 def run(suite, timeout):
+    kani_obligations.required(suite, EXPECTED_HARNESSES[suite])
     require((LAUNCHER / 'kani').is_file() and (KANI / 'toolchain/bin/rustc').is_file(),
             'Run python3 verification/tools/kani.py setup first')
     suffix = datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%SZ')
@@ -310,7 +315,7 @@ def run(suite, timeout):
         argv = [LAUNCHER / 'kani', main, '--target-dir', output / 'target', *args]
         if suite == 'contracts':
             argv += ['-Z', 'function-contracts', '-Z', 'stubbing']
-    sources += [Path(__file__), Path(__file__).with_suffix('.toml')]
+    sources += [Path(__file__), Path(__file__).with_suffix('.toml'), *kani_obligations.INPUTS]
     before = {str(p.relative_to(ROOT)): sha(p) for p in sources}
     if suite != 'page-pool':
         require(hashlib.sha256(original).hexdigest() == before[str(production_source.relative_to(ROOT))],
