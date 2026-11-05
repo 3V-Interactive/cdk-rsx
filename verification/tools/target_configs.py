@@ -17,6 +17,8 @@ import uuid
 
 import equality_bridge
 import kani
+import native_witness
+import run_receipt
 from platform_providers import item
 
 ROOT = kani.ROOT
@@ -112,7 +114,9 @@ def all_inputs():
             Path(__file__).with_name('platform_providers.py'),
             Path(kani.__file__), Path(kani.__file__).with_suffix('.toml'),
             PROOFS / 'kani/target_width.rs', PROOFS / 'kani/target_width_negative.rs',
-            PROOFS / 'targets/header.rs', *kani.kani_obligations.INPUTS, *kani.kani_install.INPUTS]
+            PROOFS / 'targets/header.rs', Path(run_receipt.__file__), Path(native_witness.creusot.__file__),
+            *native_witness.INPUTS, *kani.kani_obligations.INPUTS, *kani.kani_install.INPUTS,
+            *[ROOT / 'tests/pocketic' / name for name in ('session.mjs', 'strict-tick.mjs', 'package-lock.json')]]
 
 
 def output_dir(label):
@@ -121,45 +125,57 @@ def output_dir(label):
 
 
 def run_kani(negative=False, timeout=90):
+    checkout = run_receipt.checkout(ROOT)
     suite = 'target-width-negative' if negative else 'target-width'
     kani.EXPECTED_HARNESSES.update(EXPECTED)
     kani.NEGATIVE_CONTROLS['target-width-negative'] = 'NEGATIVE_CONTROL_HEADER_WIDTH_LOSSLESS'
     kani.kani_obligations.required(suite, EXPECTED[suite])
-    tool_identity = kani.kani_install.capture(kani.TEMP)
-    kani.require(not kani.git(ROOT / 'cdk-rsx', 'status', '--porcelain'), 'Target-width SDK must be clean')
     before = snapshot(all_inputs())
+    tool_identity = kani.kani_install.capture(kani.TEMP)
+    kani.require(checkout == run_receipt.checkout(ROOT), 'Checkout changed during tool authentication')
+    kani.require(snapshot(all_inputs()) == before, 'Target-width sources changed during authentication')
     output = output_dir(suite)
     original, suffix = stage(output, negative)
     staged = {path.name: kani.sha(path) for path in output.iterdir() if path.is_file()}
-    (output / 'inputs.json').write_text(json.dumps({
-        'factory': kani.git(ROOT, 'rev-parse', 'HEAD'), 'sdk': kani.git(ROOT / 'cdk-rsx', 'rev-parse', 'HEAD'),
-        'sdkStatus': kani.git(ROOT / 'cdk-rsx', 'status', '--porcelain'),
-        'sources': before, 'staged': staged, 'toolIdentity': tool_identity,
+    receipt = run_receipt.write(ROOT, output, {
+        **checkout, 'sources': before, 'staged': staged, 'toolIdentity': tool_identity,
         'scope': 'native64 actual query/configs and explicit u32 scalar cast model; not a Wasm proof',
-    }, indent=2) + '\n')
+    })
+
+    def verify():
+        receipt.verify()
+        kani.require(snapshot(all_inputs()) == before, 'Target-width sources changed')
+        kani.require((output / 'page_pool.rs').read_bytes() == original + suffix, 'Production source prefix changed')
+        kani.kani_install.verify(tool_identity, kani.TEMP)
+        receipt.verify()
+
     env = kani.environment()
     env.update(CARGO_HOME=str(kani.TEMP / 'platform-cargo-home'), CARGO_TARGET_DIR=str(output / 'target'))
     args = [kani.LAUNCHER / 'cargo-kani', '--manifest-path', output / 'Cargo.toml',
             '-Z', 'unstable-options', '--harness-timeout', str(timeout) + 's',
             '--export-json', output / 'result.json', '--jobs', '3', '--output-format', 'terse']
     print('Target-width Kani: ' + str(output), flush=True)
+    verify()
     with (output / 'run.log').open('w') as log:
         process = subprocess.run([str(arg) for arg in args], cwd=ROOT, env=env,
                                  stdout=log, stderr=subprocess.STDOUT)
-    kani.require(snapshot(all_inputs()) == before, 'Target-width sources changed')
-    kani.require(staged == {name: kani.sha(output / name) for name in staged}, 'Target-width staged inputs changed')
-    kani.require((output / 'page_pool.rs').read_bytes() == original + suffix, 'Production source prefix changed')
-    kani.kani_install.verify(tool_identity, kani.TEMP)
-    kani.require((output / 'result.json').is_file(), 'No complete target-width report; inspect ' + str(output / 'run.log'))
+    verify()
+    kani.require(all(run_receipt.regular(output / name) for name in ('result.json', 'run.log')),
+                 'Missing or symlinked target-width report/log')
     summary = kani.validate_run(output, suite, process.returncode)
-    print(json.dumps({'status': kani.result_status(suite), 'suite': suite, 'summary': summary}))
+    print(json.dumps({'status': kani.result_status(suite), 'suite': suite, 'summary': summary,
+                      'output': str(output)}))
+    return output
 
 
 def compiler_environment():
     env = dict(os.environ)
     for name in ('RUSTFLAGS', 'CARGO_ENCODED_RUSTFLAGS', 'RUSTC_WRAPPER',
-                 'RUSTC_WORKSPACE_WRAPPER', 'RRT_PIC_SERVER_URL', 'RRT_PIC_STATE_DIR'):
+                 'RUSTC_WORKSPACE_WRAPPER', 'RRT_PIC_SERVER_URL', 'RRT_PIC_STATE_DIR',
+                 'LD_PRELOAD', 'LD_AUDIT', 'NODE_OPTIONS', 'NODE_PATH',
+                 'NODE_COMPILE_CACHE', 'NODE_V8_COVERAGE'):
         env.pop(name, None)
+    env['RUSTUP_AUTO_INSTALL'] = '0'
     return env
 
 
@@ -190,125 +206,217 @@ def standard_library_hash(root):
     return digest.hexdigest()
 
 
-def compile_wasm64(output, rustc, env):
-    # Use the existing product compiler and existing cached dependencies only.
-    # This builds a private core, not a new tool installation or shared sysroot.
+def compiler_identity(rustc, env):
+    path = rustc.resolve(strict=True)
+    digest = native_witness.executable_hash(path)
+    version = subprocess.check_output([str(path), '--version'], env=env, text=True).strip()
+    kani.require(version == equality_bridge.VERSIONS['production'], 'Wrong production compiler')
+    native_witness.executable_hash(path, digest)
+    kani.require(rustc.resolve(strict=True) == path, 'Target compiler selection changed')
+    return {'path': str(path), 'version': version, 'sha256': digest}
+
+
+def dependency_hash(root):
+    root = root.resolve(strict=True)
+    digest = hashlib.sha256()
+    for path in sorted(root.rglob('*')):
+        if path.is_symlink():
+            kani.require(path.resolve(strict=True).is_relative_to(root), 'Dependency link leaves its tree')
+            digest.update(path.relative_to(root).as_posix().encode() + b'\0link\0')
+            digest.update(os.readlink(path).encode() + b'\0')
+        if path.is_file():
+            digest.update(path.relative_to(root).as_posix().encode() + b'\0')
+            digest.update(bytes.fromhex(kani.sha(path)))
+    return digest.hexdigest()
+
+
+def wasm64_inputs(rustc):
     cargo = rustc.parent / 'cargo'
-    home = kani.TEMP / 'target-cargo-home'
     library = rustc.parent.parent / 'lib/rustlib/src/rust/library'
-    kani.require(cargo.is_file() and home.is_dir() and (library / 'Cargo.lock').is_file(),
+    kani.require(cargo.is_file() and (kani.TEMP / 'target-cargo-home').is_dir()
+                 and (library / 'Cargo.lock').is_file(),
                  'Wasm64 check requires existing pinned Cargo/rust-src and a private populated Cargo home')
-    identity = {'cargoSha256': kani.sha(cargo.resolve()), 'rustLibrarySha256': standard_library_hash(library)}
-    core_env = dict(env)
-    core_env.update(RUSTC=str(rustc), CARGO_HOME=str(home),
+    return {'cargoPath': str(cargo.resolve(strict=True)),
+            'cargoSha256': native_witness.executable_hash(cargo.resolve(strict=True)),
+            'rustLibrarySha256': standard_library_hash(library)}
+
+
+def wasm64_environment(rustc, env):
+    return dict(env, RUSTC=str(rustc), CARGO_HOME=str(kani.TEMP / 'target-cargo-home'),
         CARGO_TARGET_DIR=str(kani.TEMP / 'target-config-wasm64-cache'),
         CARGO_UNSTABLE_CHECKSUM_FRESHNESS='true', CARGO_BUILD_FINGERPRINT='content')
+
+
+def compile_wasm64(output, rustc, env, identity, verify):
+    # The private core is built offline from already provisioned sources/cache.
+    # Cargo.lock is prepared and sealed before this compilation phase.
     with (output / 'wasm64.log').open('w') as log:
-        result = compile_command([cargo, 'generate-lockfile', '--manifest-path', output / 'Cargo.toml', '--offline'],
-                                 log, core_env, output)
-        kani.require(result.returncode == 0, 'Offline Wasm64 lockfile generation failed; inspect wasm64.log')
-        lock_hash = kani.sha(output / 'Cargo.lock')
         for profile in (False, True):
+            verify()
             flags = ['--features', 'page-profile'] if profile else []
-            result = compile_command([cargo, 'build', '--manifest-path', output / 'Cargo.toml',
+            result = compile_command([identity['cargoPath'], 'build', '--manifest-path', output / 'Cargo.toml',
                 '--target', 'wasm64-unknown-unknown', '-Zbuild-std=core', '--locked', '--offline', *flags],
-                log, core_env, output)
+                log, wasm64_environment(rustc, env), output)
+            verify()
             kani.require(result.returncode == 0, 'Wasm64 const compilation failed; inspect wasm64.log')
-    kani.require(identity == {'cargoSha256': kani.sha(cargo.resolve()),
-        'rustLibrarySha256': standard_library_hash(library)}, 'Wasm64 tool/standard-library sources changed')
-    kani.require(kani.sha(output / 'Cargo.lock') == lock_hash, 'Wasm64 dependency lockfile changed')
-    return {**identity, 'dependencyLockSha256': lock_hash}
 
 
 def run_targets(rustc, pocket_ic=None, wasm64=False):
-    kani.require(not kani.git(ROOT / 'cdk-rsx', 'status', '--porcelain'), 'Target/config SDK must be clean')
+    checkout = run_receipt.checkout(ROOT)
     before = snapshot(all_inputs())
+    host_env = compiler_environment()
+    env = dict(host_env)
+    env.pop('LD_LIBRARY_PATH', None)
+
+    def verify_sources():
+        kani.require(checkout == run_receipt.checkout(ROOT), 'Target checkout changed')
+        kani.require(snapshot(all_inputs()) == before, 'Target source changed')
+
+    compiler = compiler_identity(rustc, env)
+    verify_sources()
+    rustc_argument = rustc
+    rustc = Path(compiler['path'])
+    core = wasm64_inputs(rustc) if wasm64 else None
+    host_inputs = None
+    if pocket_ic is not None:
+        node_path = shutil.which('node', path=env.get('PATH'))
+        kani.require(node_path is not None, 'Node is needed for the target witness')
+        node = Path(node_path).resolve(strict=True)
+        pic = pocket_ic.resolve(strict=True)
+        dependencies = (ROOT / 'tests/pocketic/node_modules').resolve(strict=True)
+        host_inputs = {'node': {'path': str(node), 'sha256': native_witness.executable_hash(node),
+            'version': subprocess.check_output([str(node), '--version'], env=env, text=True).strip()},
+            'pocketIc': {'path': str(pic), 'sha256': native_witness.executable_hash(pic)},
+            'nodeModules': {'path': str(dependencies), 'sha256': dependency_hash(dependencies)},
+            'loaderLibraryPath': host_env.get('LD_LIBRARY_PATH')}
+        verify_sources()
     output = output_dir('compiled')
     stage(output)
-    staged = {path.name: kani.sha(path) for path in output.iterdir() if path.is_file()}
-    env = compiler_environment()
-    version = subprocess.check_output([str(rustc), '--version'], env=env, text=True).strip()
-    kani.require(version == equality_bridge.VERSIONS['production'], 'Wrong production compiler')
-    compiler_hash = kani.sha(rustc.resolve())
-    metadata = {'factory': kani.git(ROOT, 'rev-parse', 'HEAD'),
-        'sdk': kani.git(ROOT / 'cdk-rsx', 'rev-parse', 'HEAD'),
-        'sdkStatus': kani.git(ROOT / 'cdk-rsx', 'status', '--porcelain'),
-        'sources': before, 'staged': staged, 'rustc': version, 'rustcSha256': compiler_hash,
-        'scope': 'actual const compilation and header witnesses; no general target/VM proof'}
-    (output / 'inputs.json').write_text(json.dumps(metadata, indent=2) + '\n')
+    for name, bad in MALFORMED.items():
+        (output / (name + '.rs')).write_text((output / 'lib.rs').read_text()
+            + '\nconst _: () = assert!(config_well_formed(' + bad + '), "NEGATIVE_CONFIG_ADMISSION");\n')
+    if host_inputs:
+        launcher = output / 'pocketic-launcher'
+        launcher.write_text('#!/bin/sh\nexec ' + shlex.quote(str(pic))
+            + ' "$@" 2>' + shlex.quote(str(output / 'pocketic-server.log')) + '\n')
+        launcher.chmod(0o755)
+    staged = {str(path.relative_to(output)): kani.sha(path) for path in output.rglob('*') if path.is_file()}
+    if core:
+        # Lockfile generation is preparation, not a compiled-target result. Bind
+        # the existing stage and source/tool identity around that action too.
+        run_receipt.verify_staged(output, staged)
+        with (output / 'wasm64-prepare.log').open('w') as log:
+            result = compile_command([core['cargoPath'], 'generate-lockfile', '--manifest-path',
+                output / 'Cargo.toml', '--offline'], log, wasm64_environment(rustc, env), output)
+        verify_sources()
+        run_receipt.verify_staged(output, staged)
+        kani.require(compiler_identity(rustc_argument, env) == compiler
+            and wasm64_inputs(rustc) == core, 'Wasm64 preparation tools changed')
+        kani.require(result.returncode == 0 and run_receipt.regular(output / 'Cargo.lock'),
+                     'Offline Wasm64 lockfile preparation failed')
+        staged['Cargo.lock'] = kani.sha(output / 'Cargo.lock')
+    receipt = run_receipt.write(ROOT, output, {**checkout, 'sources': before, 'staged': staged,
+        'compiler': compiler, 'wasm64Inputs': core, 'hostInputs': host_inputs,
+        'scope': 'actual const compilation and header witnesses; no general target/VM proof'})
+    artifacts = {}
+
+    def seal(path, executable=False):
+        kani.require(run_receipt.regular(path), 'Missing or substituted target artifact')
+        digest = native_witness.executable_hash(path) if executable else kani.sha(path)
+        artifacts[str(path.relative_to(output))] = {'sha256': digest, 'executable': executable}
+
+    def verify():
+        receipt.verify()
+        verify_sources()
+        kani.require(compiler_identity(rustc_argument, env) == compiler, 'Target compiler changed')
+        if core:
+            kani.require(wasm64_inputs(rustc) == core, 'Wasm64 tool/standard-library sources changed')
+        if host_inputs:
+            kani.require(pocket_ic.resolve(strict=True) == pic
+                and native_witness.executable_hash(pic) == host_inputs['pocketIc']['sha256']
+                and native_witness.executable_hash(node) == host_inputs['node']['sha256'], 'Target host tool changed')
+            kani.require((ROOT / 'tests/pocketic/node_modules').resolve(strict=True) == dependencies
+                and dependency_hash(dependencies) == host_inputs['nodeModules']['sha256'], 'Target dependencies changed')
+        for name, identity in artifacts.items():
+            path = output / name
+            kani.require(run_receipt.regular(path) and kani.sha(path) == identity['sha256'], 'Target artifact changed')
+            if identity['executable']:
+                native_witness.executable_hash(path, identity['sha256'])
+        receipt.verify()
+
+    def compile_checked(args, log):
+        verify()
+        result = compile_command(args, log, env, output)
+        verify()
+        return result
+
+    observations = {}
     common = [rustc, '--edition=2024', '-Cpanic=abort', '-Copt-level=2']
+    print('Target/config output: ' + str(output), flush=True)
     with (output / 'run.log').open('w') as log:
         for target in ('x86_64-unknown-linux-gnu', 'wasm32-unknown-unknown'):
             folder = output / target
             folder.mkdir()
             dependency = folder / 'libcdk_rsx_page_profile.rlib'
-            result = compile_command([*common, '--crate-name', 'cdk_rsx_page_profile', '--crate-type=rlib',
-                '--target', target, DEPENDENCY / 'src/lib.rs', '-o', dependency], log, env, output)
+            result = compile_checked([*common, '--crate-name', 'cdk_rsx_page_profile', '--crate-type=rlib',
+                '--target', target, DEPENDENCY / 'src/lib.rs', '-o', dependency], log)
             kani.require(result.returncode == 0, 'Page-profile target compile failed; inspect run.log')
+            seal(dependency)
             link = ['--extern', 'cdk_rsx_page_profile=' + str(dependency)]
             for profile in (False, True):
                 flags = ['--cfg', 'feature="page-profile"'] if profile else []
-                result = compile_command([*common, '--crate-name', 'config_admission', '--crate-type=lib',
+                result = compile_checked([*common, '--crate-name', 'config_admission', '--crate-type=lib',
                     '--emit=metadata', '--target', target, *flags, output / 'lib.rs', *link,
-                    '-o', folder / ('profile.rmeta' if profile else 'default.rmeta')], log, env, output)
+                    '-o', folder / ('profile.rmeta' if profile else 'default.rmeta')], log)
                 kani.require(result.returncode == 0, 'Source-known config compile failed; inspect run.log')
             if target.startswith('x86_64'):
-                for name, bad in MALFORMED.items():
-                    source = output / (name + '.rs')
-                    source.write_text((output / 'lib.rs').read_text()
-                        + '\nconst _: () = assert!(config_well_formed(' + bad + '), "NEGATIVE_CONFIG_ADMISSION");\n')
+                for name in MALFORMED:
                     with (output / (name + '.log')).open('w') as negative_log:
-                        result = compile_command([*common, '--crate-name', 'bad_config', '--crate-type=lib',
-                            '--emit=metadata', '--target', target, source, *link, '-o', folder / 'bad.rmeta'],
-                            negative_log, env, output)
+                        result = compile_checked([*common, '--crate-name', 'bad_config', '--crate-type=lib',
+                            '--emit=metadata', '--target', target, output / (name + '.rs'), *link,
+                            '-o', folder / 'bad.rmeta'], negative_log)
                     validate_config_rejection((output / (name + '.log')).read_text(), result.returncode)
-                result = compile_command([*common, '--target', target, output / 'runtime.rs', *link,
-                    '-o', folder / 'header'], log, env, output)
+                artifact = folder / 'header'
+                result = compile_checked([*common, '--target', target, output / 'runtime.rs', *link,
+                    '-o', artifact], log)
                 kani.require(result.returncode == 0, 'Native witness compile failed; inspect run.log')
-                response = subprocess.check_output([str(folder / 'header')], text=True, env=env).strip()
+                seal(artifact, True)
+                verify()
+                response = subprocess.check_output([str(artifact)], text=True, env=env).strip()
+                verify()
                 kani.require(response == '[64, 1, 1, 1, 0, 1]', 'Unexpected native header witness: ' + response)
+                observations['nativeResponse'] = response
                 print('EXECUTED_NATIVE64_HEADER_WITNESS: ' + response, flush=True)
-            elif pocket_ic:
-                result = compile_command([*common, '--crate-type=cdylib', '--target', target,
-                    output / 'runtime.rs', *link, '-o', folder / 'header.wasm'], log, env, output)
+            elif host_inputs:
+                artifact = folder / 'header.wasm'
+                result = compile_checked([*common, '--crate-type=cdylib', '--target', target,
+                    output / 'runtime.rs', *link, '-o', artifact], log)
                 kani.require(result.returncode == 0, 'Wasm32 witness compile failed; inspect run.log')
-                node = shutil.which('node')
-                kani.require(node is not None, 'Node is needed for the target witness')
-                helpers = [ROOT / 'tests/pocketic' / name for name in ('session.mjs', 'strict-tick.mjs', 'package-lock.json')]
-                helper_hashes = snapshot(helpers)
-                binary_hash = kani.sha(pocket_ic.resolve())
-                # Exec preserves the generic helper's server PID/cleanup. Retain
-                # stderr outside its disposable state directory, even on a
-                # create-instance failure before a session can be returned.
-                launcher = output / 'pocketic-launcher'
-                launcher.write_text('#!/bin/sh\nexec ' + shlex.quote(str(pocket_ic.resolve()))
-                    + ' "$@" 2>' + shlex.quote(str(output / 'pocketic-server.log')) + '\n')
-                launcher.chmod(0o755)
-                # PocketIC creates AF_UNIX sockets below its state path. Nested
-                # worktree/output paths exceed SUN_LEN, so own a short-lived,
-                # uniquely created /tmp directory and remove it after shutdown.
-                with tempfile.TemporaryDirectory(prefix='rsx-targets-') as state:
-                    host = subprocess.run([node, str(Path(__file__).with_name('target_header.mjs')),
-                        str(launcher), str(folder / 'header.wasm'), state],
-                        cwd=ROOT, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+                seal(artifact)
+                verify()
+                with tempfile.TemporaryDirectory(prefix='rsx-targets-', dir='/tmp') as state:
+                    host = subprocess.run([str(node), str(Path(__file__).with_name('target_header.mjs')),
+                        str(launcher), str(artifact), state], cwd=ROOT, env=host_env,
+                        stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
                 (output / 'pocketic.log').write_text(host.stdout)
+                verify()
                 kani.require(host.returncode == 0, 'Wasm32 execution failed; inspect pocketic.log and pocketic-server.log')
-                kani.require(snapshot(helpers) == helper_hashes and kani.sha(pocket_ic.resolve()) == binary_hash,
-                             'PocketIC execution inputs changed')
+                records = [json.loads(line) for line in host.stdout.splitlines() if line.startswith('{')]
+                kani.require(records == [{'status': 'EXECUTED_WASM32_HEADER_WITNESS',
+                    'response': [32, 1, 1, 0, 1, 1]}], 'Changed or missing Wasm32 header outcome')
+                kani.validate_diagnostics(host.stdout)
+                observations['wasm32Response'] = records[0]
                 print(host.stdout.strip(), flush=True)
-                metadata.update(pocketIcSha256=binary_hash, hostSources=helper_hashes,
-                                hostLauncherSha256=kani.sha(launcher),
-                                hostNode=subprocess.check_output([node, '--version'], text=True).strip())
-    if wasm64:
-        metadata['wasm64CoreBuild'] = compile_wasm64(output, rustc, env)
-    kani.require(snapshot(all_inputs()) == before and kani.sha(rustc.resolve()) == compiler_hash,
-                 'Target source/compiler changed')
-    kani.require(staged == {name: kani.sha(output / name) for name in staged}, 'Target staging changed')
-    (output / 'inputs.json').write_text(json.dumps(metadata, indent=2) + '\n')
+    if core:
+        compile_wasm64(output, rustc, env, core, verify)
+        observations['wasm64CoreBuild'] = {**core, 'dependencyLockSha256': kani.sha(output / 'Cargo.lock')}
+    verify()
+    (output / 'observations.json').write_text(json.dumps({'artifacts': artifacts, **observations}, indent=2) + '\n')
     print(json.dumps({'status': 'TARGET_CHECKS_PASSED', 'output': str(output),
         'executedWasm32': pocket_ic is not None, 'compiledWasm64': wasm64,
         'configFeatures': ['default', 'page-profile'],
-        'scope': metadata['scope']}), flush=True)
+        'scope': 'actual const compilation and header witnesses; no general target/VM proof'}), flush=True)
+    return output
 
 
 def main():
