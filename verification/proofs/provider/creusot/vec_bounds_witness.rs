@@ -1,0 +1,68 @@
+//! One real byte owner, checked saved authority and a query-only Copy adapter.
+use super::*;
+use super::super::queries::vec_bounds_query::{admitted, query_bound};
+use super::super::super::borrowed_backing::BorrowedBacking;
+use crate::page_pool::VecBounds;
+
+fn owned_queries() -> Result<(), PoolError> {
+    let mut image = creusot_std::vec![0xa5u8; PAGE_BYTES * 4];
+    {
+        let (base, mut whole) = Perm::from_mut(&mut image[..]);
+        let live = ghost! { Perm::live_mut(&whole.inner) };
+        let payload_start = unsafe { (base as *mut u8).add_live(PAGE_BYTES, live) };
+        let (root_permission, mut rest_permission) = ghost! {
+            whole.inner.split_at_mut(ROOT_BYTES@)
+        }.split();
+        let (mut metadata_permission, mut payload_permission) = ghost! {
+            rest_permission.inner.split_at_mut((PAGE_BYTES - ROOT_BYTES)@)
+        }.split();
+        ghost_let!(mut payload_token = &mut *payload_permission.inner);
+        let payload_pointer = core::ptr::slice_from_raw_parts_mut(payload_start, PAGE_BYTES * 3);
+        let payload = unsafe { Perm::as_mut(payload_pointer, ghost!(&mut **payload_token)) };
+        let backing = BorrowedBacking { base: base as *mut u8, pages: 4, payload };
+        ghost_let!(mut metadata_token = &mut *metadata_permission.inner);
+        let mut state = borrow_control(ghost!(&mut **metadata_token), 4);
+        let _ = snapshot!((base as *const u8).offset_logic_assoc(ROOT_BYTES@, -ROOT_BYTES@));
+        let _ = snapshot!((base as *const u8).offset_logic_zero());
+        proof_assert!(physical_bound(backing, *state) && physical_ready(*state));
+        let config = Config { reserved_pages: 1, max_pages: 4, alignment_origin: 0, protected: None };
+        let mut pool = unsafe { Pool::initialize_proof(backing, config, state.borrow_mut())? };
+        let before_store = snapshot!(physical_words(*state));
+        let store = Run { start: 1, count: 1 };
+        pool.mark_proof(Owner::Store, store, ghost! { state.control_mut() });
+        ghost! { super::marked_valid(before_store, snapshot!(physical_words(*state)), config, 4, 2, store); };
+        let before_runtime = snapshot!(physical_words(*state));
+        let runtime = Run { start: 2, count: 1 };
+        pool.mark_proof(Owner::Runtime, runtime, ghost! { state.control_mut() });
+        ghost! { super::marked_valid(before_runtime, snapshot!(physical_words(*state)), config, 4, 1, runtime); };
+        assert!(pool.validate_proof(state.borrow()) == Ok(()));
+        pool.install_store_proof(ghost! { state.control_mut() })?;
+        let view = VecBounds { pointer: base as *mut u8, pages: 4 };
+        let metadata = ghost! { state.control() };
+        proof_assert!(query_bound(view, **metadata));
+        proof_assert!(admitted(view, **metadata));
+        assert!(view.contains_query(0..ROOT_BYTES, metadata));
+        assert!(view.contains_query(PAGE_BYTES..PAGE_BYTES * 2, metadata));
+        assert!(!view.contains_query(PAGE_BYTES * 2..PAGE_BYTES * 3, metadata));
+        assert!(!view.contains_query(PAGE_BYTES * 3..PAGE_BYTES * 4, metadata));
+        assert!(!view.contains_query(ROOT_BYTES..PAGE_BYTES, metadata));
+        assert!(!view.contains_query(PAGE_BYTES * 2 - 1..PAGE_BYTES * 2 + 1, metadata));
+        // Empty boundary requests deliberately do not inspect a page owner.
+        assert!(view.contains_query(PAGE_BYTES * 2..PAGE_BYTES * 2, metadata));
+        assert!(view.contains_query(PAGE_BYTES * 4..PAGE_BYTES * 4, metadata));
+        assert!(!view.contains_query(PAGE_BYTES * 2 + 1..PAGE_BYTES * 2 + 1, metadata));
+        drop(metadata);
+        let backing = pool.into_backing_proof();
+        drop(backing);
+        drop(payload_token);
+        drop(payload_permission);
+        drop(state);
+        drop(metadata_token);
+        drop(metadata_permission);
+        proof_assert!(root_permission.inner.val_unsized()@[0] == 0xa5u8);
+        drop(root_permission);
+        drop(rest_permission);
+    }
+    assert!(image[0] == 0xa5u8);
+    Ok(())
+}
