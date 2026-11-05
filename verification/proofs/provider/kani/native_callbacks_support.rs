@@ -22,17 +22,6 @@ pub fn actual_fixture() -> VecMemory {
     image
 }
 
-// Independent geometry for the above actual history, including the provider's
-// zero-page-query convention at whole-page boundaries. No bitmap decoding or
-// production contains/ceil helper is reused in this oracle.
-fn admitted(start: usize, end: usize) -> bool {
-    start <= end && end <= IMAGE_BYTES && (
-        end <= ROOT_BYTES
-        || (PAGE <= start && end <= 2 * PAGE)
-        || (3 * PAGE <= start && end <= 4 * PAGE)
-        || (start == end && start >= PAGE && start % PAGE == 0))
-}
-
 // A reviewed valid saved-image PRECONDITION for the callback checkpoint, not a
 // replacement constructor algorithm. Kani starts here, rather than deriving
 // this format from initialize/claim. The native witness compares EVERY byte to

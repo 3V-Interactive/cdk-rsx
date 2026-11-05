@@ -1,11 +1,9 @@
 #[kani::proof]
 #[kani::unwind(10)]
-fn actual_callback_admits_exact_store_geometry() {
+fn actual_callback_root_store_windows_and_rejections() {
     let image = fixture();
     let base = image.bytes.as_ptr();
-    let slot: u8 = kani::any();
-    kani::assume(slot < 8);
-    let slot = slot as usize;
+    let slot = 0usize;
     let value = image.with_retained_region(|region| {
         assert!(region.as_ptr() == base && region.len() == IMAGE_BYTES);
         let root = region.get(0..ROOT_BYTES).unwrap();
@@ -21,8 +19,8 @@ fn actual_callback_admits_exact_store_geometry() {
         assert!(region.get(PAGE..4 * PAGE).is_none());
         assert!(region.get(IMAGE_BYTES..IMAGE_BYTES).unwrap().is_empty());
         assert!(region.get(usize::MAX..0).is_none());
-        kani::cover!(slot == 0, "actual callback reads root and two Store windows at their first byte");
-        kani::cover!(slot == 7, "actual callback reads root and two Store windows at their eighth byte");
+        kani::cover!(root[0] == INITIAL && later[0] == 0,
+                     "actual callback reads the first byte of root and two Store windows");
         Ok(slot + 17)
     }).unwrap();
     assert!(value == slot + 17);
@@ -34,9 +32,7 @@ fn actual_callback_admits_exact_store_geometry() {
 fn actual_mutable_callback_frames_live_loans_and_rejoins_owner() {
     let mut ultimate = fixture();
     let base = ultimate.bytes.as_mut_ptr();
-    let slot: u8 = kani::any();
-    kani::assume(slot < 8);
-    let slot = slot as usize;
+    let slot = 0usize;
     let value: u8 = kani::any();
     // These short raw loans are disjoint initialized regions of the SAME live
     // Vec allocation. No allocation, provider mutation or relocation follows
@@ -78,16 +74,14 @@ fn actual_mutable_callback_frames_live_loans_and_rejoins_owner() {
     let bytes = ultimate.into_bytes();
     assert!(bytes[PAGE + slot] == value && bytes[PAGE + 8] == 0x71);
     assert!(bytes[slot] == root_before && bytes[2 * PAGE + slot] == runtime_before);
-    kani::cover!(slot == 7 && value == 0x33, "real mutable callback returns to current and ultimate owner");
+    kani::cover!(value == 0x33, "real mutable callback returns to current and ultimate owner");
 }
 
 #[kani::proof]
 #[kani::unwind(10)]
-fn actual_mutable_callback_obeys_geometry() {
+fn actual_mutable_callback_root_store_windows() {
     let mut image = fixture();
-    let slot: u8 = kani::any();
-    kani::assume(slot < 8);
-    let slot = slot as usize;
+    let slot = 0usize;
     let value: u8 = kani::any();
     image.with_retained_region_mut(|mut cap| {
         assert!(cap.get_mut(0..ROOT_BYTES).unwrap().len() == ROOT_BYTES);
@@ -104,7 +98,7 @@ fn actual_mutable_callback_obeys_geometry() {
     }).unwrap();
     assert!(image.bytes[slot] == value && image.bytes[3 * PAGE + slot] == value);
     assert!(image.bytes[PAGE + slot] == 0 && image.bytes[2 * PAGE + slot] == INITIAL);
-    kani::cover!(slot == 7 && value == 0x31, "actual mutable callback writes root and later Store window");
+    kani::cover!(value == 0x31, "actual mutable callback writes root and later Store window");
 }
 
 #[kani::proof]

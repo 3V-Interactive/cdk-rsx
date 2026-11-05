@@ -1,7 +1,7 @@
 # Component-local reviewed source obligations; never inferred from successful output.
 [files]
-"provider/kani/native_callbacks_support.rs" = "30d7db105f211bbbc75a50cf6f97131fe07d5581b205eeeb950bb70f37e2fc05"
-"provider/kani/native_callbacks.rs" = "26db971ef690580dc063b1967d00631751ce19078784c014a8d2848610d51ae2"
+"provider/kani/native_callbacks_support.rs" = "64f0ea603215b8d07cba99ac1c528eab562507ff3bda767d0357247f4f50b02c"
+"provider/kani/native_callbacks.rs" = "0a6f7ab9638c8467b20a8316b2c616de1676dbd6373958b48eeb77fb5122efad"
 "provider/kani/native_callbacks_negative.rs" = "ded7decab189082a2305d1a5b2d87ddc066662bcc7dc784bf1a0402c55dc3637"
 "provider/kani/native_callbacks_feasibility.rs" = "f4e6c542999b2841e9fd0872c93a360326a47fd839d44285d8c1bdc15ac596d5"
 
@@ -12,9 +12,9 @@
 "memory::proofs::actual_native_bounds_frontend" = ["provider/kani/native_callbacks_feasibility.rs::actual_native_bounds_frontend"]
 
 [suites.native-callbacks-positive]
-"memory::proofs::actual_callback_admits_exact_store_geometry" = ["provider/kani/native_callbacks.rs::actual_callback_admits_exact_store_geometry"]
+"memory::proofs::actual_callback_root_store_windows_and_rejections" = ["provider/kani/native_callbacks.rs::actual_callback_root_store_windows_and_rejections"]
 "memory::proofs::actual_mutable_callback_frames_live_loans_and_rejoins_owner" = ["provider/kani/native_callbacks.rs::actual_mutable_callback_frames_live_loans_and_rejoins_owner"]
-"memory::proofs::actual_mutable_callback_obeys_geometry" = ["provider/kani/native_callbacks.rs::actual_mutable_callback_obeys_geometry"]
+"memory::proofs::actual_mutable_callback_root_store_windows" = ["provider/kani/native_callbacks.rs::actual_mutable_callback_root_store_windows"]
 "memory::proofs::wrong_sized_retained_image_rejects_without_changing_owner" = ["provider/kani/native_callbacks.rs::wrong_sized_retained_image_rejects_without_changing_owner"]
 
 [suites.native-callbacks-runtime-negative]
