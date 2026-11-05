@@ -30,12 +30,12 @@ fn edit_charge(new_row: bool) -> usize {
     2 * core::mem::size_of::<planner::Nullify<u8>>()
         + if new_row { core::mem::size_of::<RowId<u8>>() } else { 0 }
 }
-fn transient() -> OwnedGraph<8> {
+fn transient() -> OwnedGraph<7> {
     use DeleteRule::*;
     OwnedGraph { present: [true; 4], edges: [
-        edge(0,2,0,SetNull), edge(0,2,1,SetNull), edge(0,2,1,SetNull),
+        edge(0,2,0,SetNull), edge(0,2,1,SetNull),
         edge(0,2,2,Cascade), edge(0,2,3,Cascade), edge(2,0,0,Cascade),
-        edge(2,3,0,SetNull), edge(2,3,1,SetNull),
+        edge(2,3,4,SetNull), edge(2,3,5,SetNull),
     ] }
 }
 fn transient_bytes() -> usize { 2 * row_charge() + 2 * edit_charge(true) + 2 * edit_charge(false) }

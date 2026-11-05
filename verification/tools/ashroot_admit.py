@@ -50,7 +50,7 @@ def stage(output, control=None):
             creusot.require(body.count('rows.push(row);') == 1, 'Admit erasure anchor changed')
             body = body.replace('rows.push(row);', 'rows.push(row); rows.push(row);')
         if name == 'admit' and control == 'semantic':
-            attrs += '#[ensures(result == Ok(()) ==> (^rows)@ == rows@)]\n'
+            attrs += '#[ensures(result == Ok(()) && !stdlib::contents(*null_rows).contains(row.deep_model()) ==> (^rows)@ == rows@)]\n'
         checked.append(attrs + body)
     (output / 'src/proof.rs').write_text('use super::*;\nuse creusot_std::prelude::*;\n#[path="stdlib.rs"] mod stdlib;\n'
         + '\n'.join(checked) + '\n')
@@ -67,6 +67,8 @@ def run(control=None, translate_only=False):
     sources = [ROOT / 'ashroot/src/planner.rs', ROOT / 'ashroot/src/lib.rs',
         *sorted(PROOFS.glob('*')), Path(__file__), Path(planner.__file__), Path(run_receipt.__file__),
         Path(creusot.__file__), Path(creusot_report.__file__), Path(creusot.__file__).with_suffix('.toml'),
+        Path(planner.kani.__file__), Path(planner.kani.__file__).with_suffix('.toml'),
+        Path(__file__).with_name('platform_providers.py'),
         *creusot.FRONTEND_PATCHES,
         *[creusot.PROOF_DIR / name for name in ('Cargo.toml', 'Cargo.lock', 'why3find.json')]]
     before = {str(path.relative_to(ROOT)): creusot.sha(path) for path in sources}

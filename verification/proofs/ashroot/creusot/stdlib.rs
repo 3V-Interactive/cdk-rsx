@@ -6,7 +6,7 @@ use std::{alloc::Allocator, borrow::Borrow, collections::TryReserveError};
 
 #[trusted]
 #[logic(opaque)]
-pub fn contents<T: DeepModel, A: Allocator + std::clone::Clone>(set: BTreeSet<T, A>) -> FSet<T::DeepModelTy> { dead }
+pub fn contents<T: DeepModel, A: Allocator + std::clone::Clone>(_set: BTreeSet<T, A>) -> FSet<T::DeepModelTy> { dead }
 
 extern_spec! {
     impl<T: Ord + DeepModel, A: Allocator + std::clone::Clone> BTreeSet<T, A> {

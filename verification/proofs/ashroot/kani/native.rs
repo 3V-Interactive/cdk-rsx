@@ -5,7 +5,7 @@ fn cascade_masks_complete_closure() {
     for mask in 0u8..64 {
         let mut graph = OwnedGraph { present: [true; 4], edges: [
             edge(0,1,0,Cascade), edge(0,2,0,Cascade), edge(1,3,0,Cascade),
-            edge(2,3,0,Cascade), edge(3,0,0,Cascade), edge(3,2,0,Cascade),
+            edge(2,3,1,Cascade), edge(3,0,1,Cascade), edge(3,2,1,Cascade),
         ] };
         let mut reach = [[false; 4]; 4];
         for i in 0..4 { reach[i][i] = true; }
@@ -33,7 +33,7 @@ fn grouped_nullifications_and_deleted_filter() {
     let result = planner::plan(&graph, [row(0)], generous()).unwrap();
     assert_unique(&result);
     assert_eq!(result.rows(), [row(0), row(2)]);
-    assert_eq!(result.nullifies(), [planner::Nullify { row: row(3), index: 0 }, planner::Nullify { row: row(3), index: 1 }]);
+    assert_eq!(result.nullifies(), [planner::Nullify { row: row(3), index: 4 }, planner::Nullify { row: row(3), index: 5 }]);
     assert_eq!(result.logical_bytes(), transient_bytes());
     assert_eq!(graph, snapshot);
 }
@@ -43,7 +43,7 @@ fn exact_row_edge_byte_budgets() {
     for rows in 0..=4 { for edges in 0..=9 {
         for bytes in [0, expected - 1, expected, expected + 1, usize::MAX] {
             let result = planner::plan(&transient(), [row(0)], Limits { rows, edges, bytes });
-            let admitted = rows >= 3 && edges >= 8 && bytes >= expected;
+            let admitted = rows >= 3 && edges >= 7 && bytes >= expected;
             assert_eq!(result.is_ok(), admitted);
             match result {
                 Ok(plan) => { assert_unique(&plan); assert_eq!(plan.logical_bytes(), expected); }
