@@ -1,6 +1,6 @@
 #[check(terminates)]
 #[erasure(super::charge)]
-#[ensures((result == Ok(())) == (*bytes@ + extra@ <= usize::MAX@ && *bytes@ + extra@ <= limits.bytes@))]
-#[ensures(result == Ok(()) ==> ^bytes@ == *bytes@ + extra@)]
+#[ensures((result == Ok(())) == ((*bytes)@ + extra@ <= usize::MAX@ && (*bytes)@ + extra@ <= limits.bytes@))]
+#[ensures(result == Ok(()) ==> (^bytes)@ == (*bytes)@ + extra@)]
 #[ensures(result == Err(Error::Limit) ==> ^bytes == *bytes)]
 #[ensures(result == Ok(()) || result == Err(Error::Limit))]
