@@ -67,6 +67,11 @@ Solver splitting changes the leaf count, not logical coverage. Later host-only
 diagnostic replays and combined tool tests retain separate identities; no new
 physical-memory or target guarantee follows from admission hardening.
 
+The [board-wide research and next-batch plan](next-batch.md) records the latest
+source audit: remaining older-runner receipt gaps, resource/representation
+handoffs, conditional engine pilots and explicitly deferred target/owner work.
+It adds no new executed theorem and keeps the qualified identities above intact.
+
 ## Dependency order
 
 | Brick | Required guarantee | Current frontier | Downstream consumers |
