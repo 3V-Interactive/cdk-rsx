@@ -84,3 +84,14 @@ The dated [independent review](reviews/astra-foundation-20261104.md) preserves t
 original source identities and findings. Its reusable
 [omission diagnostic](../proofs/toolchain/report_inventory_diagnostic.py) now
 exits successfully only when both incomplete synthetic reports are rejected.
+
+The frontend qualification runner uses the same fresh inventory before its
+prove-only stage. Its migrated caller passed all 22 logical proof files and 17
+designated rejection cases, plus five explicitly translation-only functions.
+The separate closure fixture also passed ten strict erasures and eleven
+designated rejections; its command still makes no logical helper-proof claim.
+Caller regression tests reject imported-goal deletion/replacement in positive
+and wrong-tag cases, changed translations, missing inventories and an extra
+report hidden under a duplicate basename. The caller audit found no additional
+legacy report-validator calls in the reviewed worktree. The unit suite now
+contains 129 passing tests.
