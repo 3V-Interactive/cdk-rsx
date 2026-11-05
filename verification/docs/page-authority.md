@@ -1,9 +1,13 @@
 # Page-authority verification
 
 The fifth-batch components check **25 actual Pool methods** at SDK
-`409a7176096c06c2dd9b7e491e8dc630951e83b4`. The current source has 179
-independently inventoried report files and 657 main/imported goals. Actual claim
-closes at `6f45aa71`; complete merged proof/control replay is pending.
+`409a7176096c06c2dd9b7e491e8dc630951e83b4`. The repaired-tool replay at
+`29d92b04` freshly inventories 180 admitted report files and 657 main/imported
+goals. Actual claim closes in the earlier `6020b7b6` attempt; the focused
+initializer closes seven reports, 43 goals and 412 leaves at `29d92b04`.
+Complete merged proof/control replay is pending. Twenty original-derived files
+with twenty-five goals are separately classified as unproved, not closed proof
+reports.
 Strict source erasure remains enabled. The checked target is native x86-64
 little-endian under the explicit physical trust below.
 
