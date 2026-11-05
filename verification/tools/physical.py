@@ -56,7 +56,8 @@ def run(suite, timeout):
     output.mkdir(parents=True)
     inputs = [PRODUCT, PROOFS / 'kani/window_fixture.rs', PROOFS / 'kani/windows.rs',
               PROOFS / 'kani/negative.rs', PROOFS / 'shared/byte_word.rs',
-              Path(__file__), Path(kani.__file__), Path(kani.__file__).with_suffix('.toml')]
+              Path(__file__), Path(kani.__file__), Path(kani.__file__).with_suffix('.toml'),
+              *kani.kani_obligations.INPUTS]
     before = {str(path.relative_to(ROOT)): kani.sha(path) for path in inputs}
     # The receiver context changes deliberately: no page count, unsafe Backing
     # implementation, Pool constructor, saved-format admission or provider claim.

@@ -48,7 +48,8 @@ def run(suite, timeout):
               SOURCES / 'memory/page_pool.rs', SOURCES / 'memory/error.rs',
               dependency / 'src/lib.rs', dependency / 'Cargo.toml',
               ROOT / 'cdk-rsx/ver1/Cargo.toml', proof, PROOFS / 'primitive.rs', Path(__file__),
-              Path(kani.__file__), Path(kani.__file__).with_suffix('.toml')]
+              Path(kani.__file__), Path(kani.__file__).with_suffix('.toml'),
+              *kani.kani_obligations.INPUTS]
     before = {str(p.relative_to(ROOT)): kani.sha(p) for p in inputs}
     wasm = inputs[0].read_bytes().decode()
     bodies = [item(wasm, signature) for signature in (
