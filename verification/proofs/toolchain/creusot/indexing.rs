@@ -124,6 +124,7 @@ fn ordered(words: &[u64; 8], trace: &mut usize) -> u64 {
 #[trusted]
 fn unchecked_read(words: &[u64; 8], index: usize) -> u64 { words[index] }
 
+#[cfg(any())] // translation-only fixture
 mod translation {
     use super::*;
     #[requires(false)]
@@ -154,6 +155,7 @@ fn assignment_order(words: &mut [u64; 8], trace: &mut usize) { words[mark(trace,
 #[trusted]
 fn compound_order(words: &mut [u64; 8], trace: &mut usize) { words[mark(trace, 1)] |= mark(trace, 2) as u64; }
 
+#[cfg(any())] // translation-only fixture
 mod order_translation {
     use super::*;
     #[requires(false)]
@@ -194,6 +196,7 @@ impl core::ops::IndexMut<usize> for Indexed {
 fn overloaded_read(words: &Indexed, index: usize) -> u64 { words[index] }
 #[trusted]
 fn overloaded_write(words: &mut Indexed, index: usize, value: u64) { words[index] = value; }
+#[cfg(any())] // translation-only fixture
 mod overload_translation {
     use super::*;
     #[requires(false)]

@@ -30,6 +30,9 @@ CONTINUE_FUNCTIONS = ('checked_simple', 'checked_nested')
 TAIL_FUNCTIONS = ('checked_tail', 'checked_nested')
 LITERAL_FUNCTIONS = ('checked_literal_control', 'checked_literal_is_control', 'checked_literal_after_control')
 FOR_FUNCTIONS = ('checked_count', 'checked_named_effectful')
+FOR_TRANSLATION_MODULES = ('translation',)
+TRANSLATION_DISABLED = '#[cfg(any())] // translation-only fixture\n'
+TRANSLATION_ENABLED = '#[cfg(all())] // translation-only fixture\n'
 
 
 def require(condition, message):
@@ -50,6 +53,23 @@ def stage(output, source):
     (output / 'src/lib.rs').write_text('#![allow(dead_code)]\n' + source)
     for name in ('Cargo.toml', 'Cargo.lock', 'why3find.json'):
         shutil.copyfile(creusot.PROOF.parent / name, output / name)
+
+
+def fixture_role(source, modules, selected):
+    """Enable only a declared translation-only module; proof source stays exact."""
+    require(len(modules) == len(set(modules)) and 'proof' not in modules
+            and all(re.fullmatch(r'[a-z][a-z0-9_]*', name) for name in modules),
+            'Invalid translation-only fixture module list')
+    require(source.count(TRANSLATION_DISABLED) == len(modules) and TRANSLATION_ENABLED not in source,
+            'Unexpected translation-only fixture marker count')
+    for name in modules:
+        require(source.count(TRANSLATION_DISABLED + 'mod ' + name + ' {') == 1,
+                'Missing or changed translation-only fixture module: ' + name)
+    require(selected == 'proof' or selected in modules, 'Unknown fixture role: ' + selected)
+    if selected == 'proof':
+        return source
+    old = TRANSLATION_DISABLED + 'mod ' + selected + ' {'
+    return source.replace(old, TRANSLATION_ENABLED + 'mod ' + selected + ' {', 1)
 
 
 def expected_reports(functions):
@@ -192,11 +212,12 @@ def run():
         try:
             for label, source in cases:
                 directory = output / label
+                selected = 'translation' if label in ('for-translation-positive', 'for-tuple-field', 'for-shadowed-field') else 'proof'
+                source = fixture_role(source, FOR_TRANSLATION_MODULES if label.startswith('for-') else (), selected)
                 stage(directory, source)
                 staged_paths = [directory / 'src/lib.rs', *[directory / name for name in
                                 ('Cargo.toml', 'Cargo.lock', 'why3find.json')]]
                 staged_before = {str(path): creusot.sha(path) for path in staged_paths}
-                selected = 'translation' if label in ('for-translation-positive', 'for-tuple-field', 'for-shadowed-field') else 'proof'
                 args = [str(creusot.TOOL / 'bin/cargo-creusot'), 'creusot', '--erasure-check=error',
                         selected, '--only=coma', '--', '--locked', '--offline']
                 with (directory / 'run.log').open('w') as log:
