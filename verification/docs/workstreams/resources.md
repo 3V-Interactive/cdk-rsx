@@ -1,61 +1,97 @@
-# Split-byte resources and concrete receiver observations
+# Byte resources for actual page-pool callers
 
-This continuation starts from factory `430ec478` and SDK
+Factory baseline `430ec478`, SDK
 `409a7176096c06c2dd9b7e491e8dc630951e83b4`. Product source is unchanged.
-The current implementation checkpoint is **not yet qualified**: strict source
-translation passes, but actual-owner rejoin and the combined core proof still
-need to close after the initialization/payload merge.
+The complete combined resource/initialization scope is **not yet qualified**.
+Closed component proofs below are checkpoints, not a substitute for the final
+fresh producer, inventory, positive and negative runs over their union.
 
-## Resource interface
+## Real origin and separated authority
 
-The page-pool proofs now borrow only metadata bytes `[512,65536)` through an
-actual `Perm<*const [u8]>`. Their u64 image decodes unaligned little-endian bytes;
-indices below 512/8 are mathematical zero padding, not Store-root contents.
-There is no fabricated aligned `Perm<[u64]>` for an arbitrary byte Vec.
-Read/write admission requires the exact metadata extent and valid relative word
-positions. Physical readiness also bounds the full observed numeric extent.
+The [admission client](../../proofs/page-pool/creusot/resource_admission.rs)
+starts with an actual exclusive native byte image. `Perm::from_mut` supplies
+its real pointer and permission; the existing liveness API justifies pointer
+addition within that image. Checked code splits its authority into root bytes
+`[0,512)`, metadata `[512,65536)`, and payload `[65536,image.len())`.
+No trusted resource constructor, invented backing key or aligned Vec premise is
+introduced.
 
-The opaque generic backing key is replaced with `ResourceBacking` models for
-actual base, page observation, present payload bytes and the ultimate payload
-borrow image. Physical binding includes the receiver count, so a receiver with
-the same base and a different cached count cannot consume an unrelated resource.
-Metadata mutators frame present payload values and its ultimate borrow separately.
-The control token likewise exports exact byte values, fat identity and ultimate
-reference frames, rather than only equality of a decoded-word abstraction.
+Only the metadata byte permission reaches the page-pool mutators. A separate
+actual shared root reference stays live while source-erased Pool operations
+mutate metadata. The original byte owner regains the final image after all
+loans end. Named ghost reborrows keep each outer guard alive until its inner
+permission is restored; checked sequence joins reconnect the bytes to the
+original owner.
 
-The proof-side fixed `BorrowedBacking` owns an actual disjoint mutable payload
-slice. Its page/base/no-growth bodies have strict-erasure-checked shadows. The
-admission client obtains the original full image permission and liveness,
-splits root/metadata/payload authority, and binds the actual receiver to those
-observations. It calls real source-erased Pool methods while a root reference
-remains live. The external guarded metadata loan carries owner identity through
-that scope; the temporary PhysicalState borrows the guard's inner permission.
+The former whole-page `Perm<*const [u64]>` surrogate is replaced by the actual
+metadata-only `Perm<*const [u8]>`. Its word view decodes unaligned little-endian
+bytes. Word indices below `512/8` are mathematical zero padding, **not actual
+root contents**. Actual root preservation follows from the disjoint byte loan.
+Admission requires the exact metadata extent, not merely its length divided by
+eight. Full numeric extent bounds do not themselves prove allocation provenance.
 
-This is a new proof-side implementation of the production generic Backing trait,
-not a replacement or verification claim for SDK VecBacking or WasmBacking.
-The whole payload reference makes this a quiescent native admission scope; it
-must not be promoted to a proof with arbitrary outstanding app payload loans.
-Numeric bounds alone supply neither allocation provenance nor payload authority.
-Raw read/write/grow/zero semantics and model correspondence remain explicit
-physical trust leaves; the actual native full-image constructor demonstrates
-its own concrete origin, not every possible ResourceBacking implementation.
+## Receiver and payload binding
 
-## Development observations
+The proof-only `ResourceBacking` models the receiver's base, independent page
+observation, present payload bytes and ultimate payload-borrow image. Binding
+includes both base and count: a same-base receiver with a different cached count
+cannot consume the resource. Payload length is exactly `(pages-1)*65536`, and
+clean-page facts imply zero bytes in that actual payload view.
 
-Putting a Guarded token inside PhysicalState and returning its bare mutable
-inner reference correctly left a guard-invariant VC open. Retaining the owner
-Guarded loan outside and borrowing its inner permission avoids that API error.
+The fixed [BorrowedBacking](../../proofs/provider/creusot/borrowed_backing.rs)
+owns the actual disjoint mutable payload slice. Its base/page observations,
+no-growth behavior and clearing body have checked source-erasure shadows.
+Metadata operations frame both present payload values and the ultimate borrow
+separately; the control loan also frames its exact fat pointer and ultimate
+permission. These frames reconnect mutations through `into_backing` and loan
+resolution instead of granting an independent ghost sequence.
 
-The actual image consumer also exposed missing interfaces that a conditional
-word-only client could not detect: byte equality does not follow merely from an
-opaque decoded-word equality, and reference-prophecy transport must reconnect
-mutations to the original owner. These frames are being checked rather than
-introduced as new high-level trust. An initial combined constructor probe left
-two owner-rejoin/guard leaves open; it is not counted as a successful proof.
+Clean flags and zero-request events are ghost data. A Store allocation exposes
+its immediate zero guarantee; fresh growth depends on the explicit provider
+zeroing contract. Runtime handout invalidates the allocated run's clean facts.
+A Store caller must likewise forget those facts before untracked payload writes.
+This discipline adds no per-write runtime bookkeeping. The new three-page
+consumer checks actual cleared endpoints while preserving the dirty root and
+adjacent payload page; its latest combined qualification is still pending.
 
-The next coordinated step links actual payload bytes to clean-page facts, proves
-the fixed provider zero body, and checks a dirty three-page Store-claim client.
-It must preserve dirty roots and the adjacent payload page while clearing exactly
-the claimed page, then consume the backing/loan and read the real bytes.
-Generated translations, reports and diagnostics stay ignored and are removed
-once the final qualified source and limits are recorded.
+## Completed source-frame checkpoints
+
+The no-claim actual-owner constructor and rejoin closed at `caa70c62`; the
+current client extends that same loan tree with an actual Store claim. This
+historical component result must not be relabeled as qualification of the
+extended client.
+
+At `fd759e21`, the focused recovery main closes with an exact fat-pointer loop
+frame and present/future payload frames. At `234598f2`, the focused boundary
+main closes using explicit table/summary index separation. At `a675c784`, the
+checked header wrapper forwards its underlying exact `Seq::set` effect.
+
+At `a81e712c`, strict-erasure initialization closes all six focused files; its
+main has 360 closed leaves and none open. A ghost expected-word accumulator
+links each real write to its exact word effect. Two checked pure sequence
+lemmas preserve zero ownership words across prefix writes and preserve header
+fields across ownership marking. No additional capability, axiom or runtime
+operation is used. The remaining full union still requires fresh qualification.
+
+## Deliberate limits and trust
+
+This is a usable proof-side implementation of the production generic Backing
+trait. It does not establish the SDK bootstrap's admission of VecBacking or
+WasmBacking. Holding the whole payload as one mutable slice makes the native
+witness quiescent; it is not an admission theorem with arbitrary live app payload
+loans. Built-in provider construction, relocating Vec growth, Wasm growth with
+live capabilities, and actual callback/world composition remain separate work.
+
+Raw load/store, pointer/provenance, grow/zero primitive contracts and concrete
+provider correspondence remain explicit physical trust boundaries. The shared
+Copy-fill contract is a named standard-library leaf. Standard ownership,
+allocation, slice/Vec and pointer-permission contracts, the pinned verifier,
+compiler and VM are also outside this batch's implementation proof. Numeric
+base/count equality cannot supply those missing origin laws for arbitrary
+ResourceBacking implementations. Allocating witnesses do not prove host
+resource availability or OOM handling.
+
+The final runner must independently enumerate every fresh main/imported goal,
+check exact source erasure and producer identities, and reject unrelated failures
+in designated negative controls. Generated translations, reports and diagnostics
+remain ignored; only authored source, tests and this scope note are retained.
