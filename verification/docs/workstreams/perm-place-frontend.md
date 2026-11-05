@@ -8,8 +8,9 @@ let-bound probe is deliberately not made equivalent by this candidate.
 The [candidate patch](../../tools/patches/creusot-erasure-perm-place.patch)
 recognizes only the pinned `PermAsRef`/`PermAsMut` intrinsic immediately beneath
 `*`, with an immutable local/parameter pointer operand. Computed and mutable
-pointer operands keep the original non-equivalence. It processes the permission argument
-for any ordinary effects, retains the exact dereference and subsequent field /
+pointer operands keep the original non-equivalence. It evaluates the callee,
+pointer and permission argument in order, retaining their ordinary effects and
+the exact dereference and subsequent field /
 index projections, and leaves let-bound or escaping references on the original
 `UnsafeBorrow` path. It does not match helpers by name. Every actual permission
 precondition must still be proved by the normal logical verifier; source linkage
@@ -36,6 +37,41 @@ before commit. This patch leaves ordinary raw place normalization unchanged.
 The native [control source](../../proofs/toolchain/creusot/perm_places_native.rs)
 is reusable; no generated executable or output is committed.
 
+## Callee evaluation repair
+
+At factory `faa4000b47506f6b457435fc9522532da3132db3`, immutable tool
+`/nix/store/dcjp4p12cxhf3k48vlb4rq3lh971nj0p-creusot-wrapped` passed the repaired
+index suite and the earlier permission/frontend/closure controls. The root owner
+then independently reproduced another unexpected strict-erasure acceptance:
+`(*({ *calls += 1; Perm::as_ref })(pointer, own)).words[0]` matched a raw read
+that did not increment `calls`. Recognizing the callee's `FnDef` type did not
+make evaluating its expression effect-free; the immediate rewrite omitted it.
+
+Patch `d476219c` retains that callee expression and normalizes it exactly once,
+before the pointer and permission argument, on both value-dereference and
+place-dereference paths. Intrinsic identity and immutable-pointer restrictions
+are unchanged. The source author ran no compiler, native control or prover;
+the owner manages the replacement immutable binary and fresh qualification.
+
+The current runner requires ten logical reports: the four original operations,
+callee effects for shared/mutable permissions on both dereference paths, a
+checked permission-taking index helper, and an owning client that calls them.
+Twenty-five strict negatives cover the original thirteen plus added, dropped,
+repeated and reordered callee effects. Ten other functions are explicitly
+translation-only. The [native callee control](../../proofs/toolchain/creusot/perm_callee_native.rs)
+checks once-only effects and callee-before-argument traces `12` versus `21`;
+its zero-sized argument models ordinary call evaluation, not Perm ownership.
+Native execution remains a separate owner check.
+
+A further compiler control moves the checked index helper into an indexed
+assignment while the outer `Perm::as_mut` loan is still active. It must fail
+with the sole `E0499` at the helper's second `ghost!(&mut **own)` loan, with
+the outer loan reported as still used. The sequential baseline must translate,
+and the helper/client must prove. This is evidence about that checked permission
+reuse, not a general raw-alias theorem. A helper declared `#[trusted]` that
+accesses the raw pointee without requiring the corresponding permission remains
+an ordinary TCB obligation; the borrow-control result cannot qualify it.
+
 ## Historical qualified fragment
 
 Owner-built immutable tool
@@ -55,17 +91,18 @@ eleven rejections. No broad or escaping-reference rule was added.
 The later final audit found two builtin-index evaluation-order defects on this
 same `ap3` tool. Their [repair and required requalification](index-frontend.md)
 supersede the general index qualification; the historical counts above do not
-qualify the replacement frontend. The permission patch was rebased by context
-only and still requires a fresh complete permission-suite/consumer replay.
+qualify the replacement frontend. The initial permission patch rebase changed
+context only; the later callee correction above requires another complete
+permission-suite/consumer replay.
 
 An immutable pointer binding does not itself prove that an effectful index
 cannot use an alias into the pointee while `Perm::as_mut` introduces a whole-object
 reference. Current allocator consumers use scalar indices and exclusive header
 permissions. The effectful pointer fixture changes a separate cursor and is
-translation-only; it is not a checked pointee-aliasing example. A helper needing
-the same permission should be excluded by the ordinary ghost borrow discipline,
-but a dedicated alias-helper rejection/semantic qualification remains open.
-No general alias/lifetime equivalence is claimed by the current controls.
+translation-only; it is not a checked pointee-aliasing example. The new designated
+borrow rejection covers a helper requiring the same permission. General
+alias/lifetime equivalence and helpers that bypass that discipline remain
+outside the current controls.
 
 Two earlier fixture attempts stopped at typechecking: the original erasure
 target incorrectly accepted a Ghost argument, and its escaping-reference fixture
