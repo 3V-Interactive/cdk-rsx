@@ -37,11 +37,13 @@ SUITES = {
         'wrong_sized_retained_image_rejects_without_changing_owner')}),
     'runtime-negative': ('native_callbacks_negative.rs', {PREFIX + 'negative_actual_callback_admits_runtime'}),
     'control-negative': ('native_callbacks_negative.rs', {PREFIX + 'negative_actual_callback_admits_control'}),
+    'hole-negative': ('native_callbacks_negative.rs', {PREFIX + 'negative_actual_callback_admits_free_hole'}),
     'frame-negative': ('native_callbacks_negative.rs', {PREFIX + 'negative_actual_callback_changes_neighbor'}),
 }
 NEGATIVES = {
     'runtime-negative': 'NEGATIVE_CONTROL_NATIVE_CALLBACK_RUNTIME_ADMITTED',
     'control-negative': 'NEGATIVE_CONTROL_NATIVE_CALLBACK_CONTROL_ADMITTED',
+    'hole-negative': 'NEGATIVE_CONTROL_NATIVE_CALLBACK_FREE_HOLE_ADMITTED',
     'frame-negative': 'NEGATIVE_CONTROL_NATIVE_CALLBACK_RUNTIME_NEIGHBOR_CHANGED',
 }
 CASES = {
@@ -117,7 +119,7 @@ def run(suite, timeout):
     staged = stage(output, suite)
     receipt = run_receipt.write(ROOT, output, {'sources': before, 'staged': staged, 'toolIdentity': tools, 'hostStackBytes': list(resource.getrlimit(resource.RLIMIT_STACK)),
         'loopUnwind': {'default': 10, INITIALIZE_LOOP: 50, FIXTURE_LOOP: 50},
-        'scope': 'native64, actual unchanged VecMemory/VecBounds/Region/Pool source; five preallocated '
+        'scope': 'native64, eight symbolic byte offsets and values in concrete root/Store windows, actual unchanged VecMemory/VecBounds/Region/Pool source; five preallocated '
                  'pages; callback proof assumes explicit reviewed saved-image fields; native byte equality '
                  'and full reopen check production initialize/install/Store/Runtime/Store history '
                  'complementarily, not a formal history bridge; no growth, release '
