@@ -268,11 +268,15 @@ impl DirectPath {
         let result = unsafe { self.allocate_proof(source, new, priority, ghost!(&mut **caps)) };
         if !result.is_null() {
             unsafe {
-                ghost! {
-                    (**caps).old_live.as_mut().unwrap().disjoint_lemma((**caps).new_live.as_ref().unwrap());
-                };
-                copy_bytes(pointer, result, old.size().min(new.size()),
-                    ghost!((**caps).old_live.as_ref().unwrap()), ghost!((**caps).new_live.as_mut().unwrap()));
+                let (old_loan, new_loan) = ghost! {
+                    let state = &mut **caps;
+                    let old = state.old_live.as_mut().unwrap();
+                    let new = state.new_live.as_mut().unwrap();
+                    old.disjoint_lemma(&*new);
+                    (old, new)
+                }.split();
+                copy_bytes(pointer, result, old.size().min(new.size()), ghost!(&**old_loan), new_loan);
+                drop(old_loan);
                 self.release_proof(source, pointer, old, ghost!(&mut **caps));
             }
         }
