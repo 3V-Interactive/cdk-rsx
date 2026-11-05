@@ -79,15 +79,17 @@ saved-format or VM refinement theorem.
 The separate full page-pool attempt independently inventories 179 checked files
 and 655 goals, but **is not qualified**: `vc_initialize_proof_B` closes 361 of
 362 leaves and leaves one initializer leaf unproved. That attempt exits through
-the failure gate. A repair and fresh complete core/control replay remain pending;
-the successful component and zero-body phases do not turn that failure into a
-whole-core pass.
+the failure gate. A repair and fresh complete core/control replay were required;
+the successful component and zero-body phases did not turn that failure into a
+whole-core pass. The subsequent `29d92b04` full positive and final controls
+qualify separately in the [parallel report](../parallel.md), retaining that
+later source identity.
 
 The current whole-crate goal gate was active in the affected successful Creusot
 component phases. Its separate classification of 20 original-derived files
 containing 25 goals remains explicitly **unproved**; these are not extra closed
 component goals. The full core inventory contains that classification as well,
-but its initializer failure still prevents core qualification. Existing source,
+but that attempt's initializer failure prevented core qualification. Existing source,
 staged-file, complete report/diagnostic, installed-tool and cross-verifier
 producer checks remain part of each component's admission.
 

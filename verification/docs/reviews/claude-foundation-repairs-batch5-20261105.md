@@ -16,8 +16,8 @@ witnesses and pointwise-contract clarification. The final initializer/scope
 addendum reviews `29d92b04`. Source identities supplied by
 the owner are distinguished from reviewer observations in the reports.
 The original [whole-layer review](claude-foundation-batch5-20261105.md) is
-preserved separately. These reviews do not certify the pending complete-core
-proof/control replay; qualifications retain their own exact source identities.
+preserved separately. These reviews do not certify owner-run solver/control
+results; those qualifications retain their own exact source identities.
 
 ## Owner reconciliation
 
@@ -25,7 +25,9 @@ N1 is repaired by `2e40898c` and freshly qualified on the pinned native compiler
 Index executes one native fixture and Perm executes both fixtures on every run,
 then rechecks their records through translation and proof. N3's fail-closed
 whole-crate gate has since been exercised by the native and component replays;
-the complete core still needs its initializer leaf repaired before acceptance.
+the subsequent complete `29d92b04` positive closes the repaired initializer and
+all other admitted reports. Final control and formatting/task-equivalence
+acceptance is recorded in the parallel report.
 The `69a53281` addendum's only actionable item was stale documentation naming
 `cloned_Option_ref_Run`; the current gate note now records the actual exact
 `clone_Run`/`cloned_Run` pair. Later owner qualification notes also supersede the
@@ -160,3 +162,35 @@ Historical counts are not relabelled as current runs.
 - Informational: the docs say 657 goals while your background says 655. Worth reconciling, but it is not touched by this delta.
 
 **Limits.** This is a source reading, not solver evidence. Provability of the lemma and of the aggregation in the 364-line VC is inferred from term shape and constants. The full positive run and the 11 controls remain pending and uncertified, and they must retranslate the new lemma since it lives in a shared proof input.
+
+## Final open-only control support at a7bcc7d6
+
+The final host-only control repair is source
+`a7bcc7d609ad4cdc908f9c513850bb041027dd04`, with unchanged SDK and tool pins.
+Both actual paired controls qualify there: each has exactly two inventoried
+reports/two goals, one closed existing ceiling-producer leaf and one designated
+open negative-anchor leaf. No global validator or proof source was weakened.
+The owner also freshly translated the default proof and required all 32 staged
+hashes and complete printed goal sets to match the `29d92b04` positive baseline.
+This review is source-only and does not supply those execution results.
+
+The actual CLI again used maximum effort and returned authenticated `modelUsage`
+key `claude-fable-5-1`; owner factory/SDK checks remained clean before/after.
+
+**Verdict: no material counterexample found.** The on-disk `verification/tools/creusot.py` matches the owner-supplied diff. This is a source-only reading, not prover evidence, and the worker's fresh results are not mine to certify.
+
+**What I confirmed by reading**
+
+- **Exactly two controls are paired.** `MODEL_CONTROL_SUPPORT` at `creusot.py:83` holds only count-model and equality-model, both pointing at `counting/ceil32_model_checked`. `model_control_paths` at `creusot.py:353` yields two paths for those and one for every other model control, and the same `selected` tuple feeds both the translation and the prove invocation at `creusot.py:433` and `creusot.py:481`.
+- **The support producer is real and independent.** `ceil32_model_checked` at `counting.rs:43` has an executable u128 body with an arithmetic postcondition and is itself the ceil-model anchor, so its contract is known to be prover-sensitive. The count-model mutation touches only the `bit_population` base case and the equality-model mutation touches only `same_fields` in `equality.rs:48`. Neither is referenced by the ceil producer. No tautology or self-proof.
+- **Report consumption is tight.** `validate_negative_directory` at `creusot_report.py:281` requires exactly the two expected report files under the proof root, each report's goal set equal to the fresh Why3 inventory including imports, every non-designated goal closed, exactly one open leaf under the designated anchor main, and total closed leaves positive with total open equal to one. The inventory stays the full crate enumeration because `goal_inventory` is still called with the complete expected map.
+- **Exit and diagnostics are exact.** The paired branch demands an int exit code equal to 1, rejecting bools and signals. It requires the only `Goal Coma.` line to name the designated goal and the only root error lines to be the single-unproved-file error and the launcher failure. In the Creusot source, `why3find_wrapper.rs:107` returns that launcher error without added context, and `main.rs:23` returns an anyhow result, so Rust prints the exact `Error:` line and exits 1.
+- **Other behavior is unchanged.** The positive branch still uses `scope_paths` and `validate_directory`. The four non-paired model controls take else branches identical to the old code. The inputs manifest fields are unchanged. Callers in `equality_bridge.py:313` and the dispatch test only use control names.
+- **The new test matches the code.** Each expected failure message in `test_creusot_model_control.py` corresponds to a `require` message on the path it exercises, and the argument slicing checks both invocations carry the same two paths.
+
+**Residual notes, none material**
+
+- The single-unproved-file string and the `Goal Coma.` line format come from why3find, whose source is not in the local tree. Prior passes already depended on their presence. The new exclusivity check can only fail closed if why3find emits extra lines.
+- The log regexes scan translation output too, but translation must already have exited 0 before proving.
+- The end-to-end unit test requires the real pinned tool path to exist at `creusot.py:392`, which is an environment dependency only.
+- The reused failure message naming the equality model for all model controls is cosmetic.

@@ -731,3 +731,63 @@ Completed review and obsolete core checkouts are removed after preserved source
 ancestry, clean factory/SDK status, free leases and zero process command/cwd/maps/fd
 references. Authored reports and notes retain useful findings; installed immutable
 tools and reusable caches remain.
+
+
+### Final accepted fifth-batch qualification
+
+The full positive at factory `29d92b044390500f385f6a8516052210d1f7217e`, SDK
+`409a7176096c06c2dd9b7e491e8dc630951e83b4`, closes **180 reports, 657 freshly
+inventoried main/imported goals and 2,613 leaves**. Strict source erasure,
+seven fresh native producer suites and complete source/staged/import/tool/config
+rechecks pass. The immutable frontend is `6jsb7a72jzazhdgzpil4sh0w75lk8a70`;
+the five-second/1000-MB profile and depth six are unchanged. Twenty
+original-derived files containing twenty-five goals remain separately
+**unproved** and outside the admitted closed report count.
+
+All twenty required core controls pass, retaining their actual identities:
+
+| Controls | Factory and result |
+| --- | --- |
+| Four common erased-body changes, false owner-chunk result, payload-bound and dirty-handoff models, ceiling and Option models | Nine exact rejections at `29d92b04` |
+| Count and Run equality models | Two paired exact rejections at `a7bcc7d6`, each with two reports/two goals, one closed existing ceiling-producer leaf and one designated open anchor |
+| Root frame, receiver count, receiver erasure, overlapping/duplicate ownership and both derived-helper admission mutations | All seven resource controls at `29d92b04`; each logical control leaves only its designated failure and closes every other required goal |
+| Native zero false byte frame and changed fill byte | Both exact controls at `29d92b04`; the positive independently closes three reports/eleven goals/eleven leaves |
+
+The count and Run-model controls initially emitted only their intended null
+anchor, with no closed leaf; the strict gate correctly refused them. Repair
+`a7bcc7d6` adds the unchanged existing ceiling producer to those two invocations.
+Exact two-report inventories, all imported/support goals closed, nonzero proved
+leaves, one designated open leaf, exit code one and the exact root diagnostics
+remain mandatory. No global validator, false mutation, proof source, budget or
+trusted declaration was weakened. Fresh default translation there reproduces
+all 32 staged hashes and the complete printed goal populations of the full
+`29d92b04` positive. Both requested maximum-effort reviewers inspected this final
+host-only delta; Astra and the authenticated actual `claude-fable-5-1` CLI found
+no material new admission issue. Their authored addenda remain source reviews.
+
+Final formatting commit `c9e82b9d` removes spaces on one blank proof-source
+line and one extra EOF blank line, plus Markdown hard-break whitespace and stale
+qualification wording. It is a new source identity. Fresh strict translation,
+seven native producer suites and the complete inventory pass. Only
+`src/resource_admission.rs` and `src/copy_fill.rs` differ in the 32-entry staged
+map, solely by those whitespace changes. **All 200 complete printed Why3 theory
+files have identical raw content hashes to the qualified `29d92b04` run**:
+no path, label, formula or whitespace normalization was needed. This establishes
+the complete logical-task correspondence, rather than comparing only counts or
+goal names. The original full prover result is not relabelled as a new run.
+
+All **322** integrated tool tests pass. Source/body/import and complete
+verifier/configuration validation, relocated SDK metadata and native platform
+library compilation pass. The diff check is against the actual main baseline
+`eddae5f2`, covering committed changes as well as the worktree. The
+[component replay](workstreams/component-replay-batch5.md) retains its separate
+24 successful phases at `6020b7b6`; frontend and native witnesses retain their
+`a9fc1fa8`/`2e40898c` identities. Actual PocketIC Wasm32 and Wasm64 compilation
+remain earlier historical results, not fresh claims of this replay.
+
+Remaining work is actual built-in provider/world and growth authority,
+concrete-law implication wrappers, live payload/typed-callback transport,
+complete buddy acquire/release and span ownership, general slab/free-chain and
+release composition, and one exclusive stable domain for Hylix/Minima. Search
+completeness and the documented partial-correctness/termination limits remain.
+No SDK implementation, runtime layout or cost changed, and no push is authorized.

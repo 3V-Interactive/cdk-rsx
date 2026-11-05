@@ -254,3 +254,12 @@ default only by its exact authored false-model mutation in `counting.rs` or
 `equality.rs`. Source and tool inputs stayed unchanged throughout all three
 jobs. These are qualified rejection controls, not proofs of the false models
 or new allocator/runtime guarantees.
+
+The final complete acceptance combines the full `29d92b04` positive
+(180 reports/657 goals/2,613 leaves), nine common controls there, these two
+paired controls at `a7bcc7d6`, all seven resource controls and both native-zero
+controls. All 322 integrated tool tests pass. Formatting follow-up `c9e82b9d`
+passes fresh strict translation/native producers and reproduces every one of
+the 200 complete printed theory files byte-for-byte. Exact source identities,
+including the unproved original-derived population, remain in the
+[parallel report](../parallel.md).
