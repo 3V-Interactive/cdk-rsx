@@ -51,6 +51,13 @@ including the twelve successful files in the wrong-tag control. The closure
 suite and the five separate for-loop translation functions retain their explicit
 erasure-only scope; they do not admit logical proof reports.
 
+Current frontend logical cases inventory and prove the whole generated crate.
+Both enum variants additionally require the generated `Clone<Tag>` producer at
+`impl_Clone_for_Tag/clone/proof.json`, with main goal `vc_clone_Tag`. It must be
+closed in the wrong-tag control as well. The earlier component counts above
+describe the prior client scope; fresh qualification of this added producer is
+pending.
+
 These tests exercise the patch and catch the selected bad cases. They do not
 formally prove the verifier's translation code or remove the trusted frontend
 boundary.

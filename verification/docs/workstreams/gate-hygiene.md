@@ -162,6 +162,24 @@ stage and whole-crate hashes plus the manifest. The pinned helper naming uses
 only the first relevant function type argument; it is not a generic
 instantiation or call-graph proof and does not establish universal trait isolation.
 
+The reusable `resource_admission.py cloned` and `from-elem` controls inject calls
+inside the existing `actual_owner_witness`, preserving the method inventory.
+They require successful strict translation, then whole-crate admission must
+reject exactly `cloned_Option_ref_Run` or `from_elem_Run` in that witness's Coma
+file. Compile/erasure errors, another helper/path, unrelated goal failures or
+missing rejection cannot qualify; neither control starts proof search. Both
+are included in `all`. The from-elem vector is observed through its logical
+length, keeping the designated runtime helper separate from a new `len_Run`
+import. These source controls still require actual compiler qualification.
+
+The frontend enum fixture has another generated producer:
+`impl_Clone_for_Tag/clone.coma`. Read-only task printing of both enum variants
+finds exactly `vc_clone_Tag`. Frontend proof/report scope now covers the whole
+crate, including that checked Clone producer and every prefixed `proof/` client.
+The wrong-tag control still permits only its designated open goal; Clone and
+all other imported goals must close. No original derive is trusted or dropped
+to achieve this scope. Fresh compiler/prover qualification remains pending.
+
 Fresh translation must confirm that the two Result helpers disappear, and
 fresh native producers and prover qualification must exercise the complete
 controls under the repaired frontend. This checkpoint includes source and unit
