@@ -1,6 +1,7 @@
 //! Conditional completeness view of the complete actual claim body.
 //! The ordinary full-effects proof remains in claim.rs. This view admits a real
-//! committed free interval and proves success without changing the page count.
+//! committed free interval and proves success plus chainable metadata effects,
+//! without changing the page count. It adds no Store payload-history promise.
 use super::*;
 use super::super::free_queries::all_occupied;
 
@@ -86,7 +87,24 @@ impl<B: Backing + provider::ResourceBacking> Pool<B> {
     #[ensures(self.config == (^self).config)]
     #[ensures(physical_bound((^self).backing, ^*state) && physical_ready(^*state))]
     #[ensures(match result { Ok(run) => run.count == count
-        && run.start@ + run.count@ <= page_count(**state)@, _ => false })]
+        && 0usize < run.count && self.config.reserved_pages <= run.start
+        && run.start@ + run.count@ <= page_count(**state)@
+        && exact_run(physical_words(^*state), owner as u64, run)
+        && all_owned(physical_words(**state), run.start, run.start + run.count, 0u64)
+        && (run.start@ + self.config.alignment_origin@ <= usize::MAX@)
+        && ((run.start + self.config.alignment_origin) & (alignment - 1usize) == 0usize), _ => false })]
+    #[ensures(saved_valid(physical_words(^*state), self.config, page_count(^*state)))]
+    #[ensures(match result { Ok(run) => forall<q: usize> q < MAX_PAGES ==>
+        owner_bits(physical_words(^*state), q) ==
+            if run.start <= q && q < run.start + count { owner as u64 }
+            else { owner_bits(physical_words(**state), q) }, _ => false })]
+    #[ensures(match result { Ok(run) => forall<q: usize> q < MAX_PAGES ==>
+        table_bit(physical_words(^*state), HEAD_OFFSET, q) ==
+            if q == run.start { true } else { table_bit(physical_words(**state), HEAD_OFFSET, q) }, _ => false })]
+    #[ensures(match result { Ok(run) => forall<q: usize> q < MAX_PAGES ==>
+        table_bit(physical_words(^*state), END_OFFSET, q) ==
+            if q == run.start + count - 1usize { true }
+            else { table_bit(physical_words(**state), END_OFFSET, q) }, _ => false })]
     #[ensures(page_count(^*state) == page_count(**state))]
     pub(super) fn claim_committed_proof(&mut self, owner: Owner, count: usize, alignment: usize,
         mut state: Ghost<&mut PhysicalState>) -> Result<Run, PoolError> {
@@ -222,8 +240,11 @@ impl<B: Backing + provider::ResourceBacking> Pool<B> {
             };
             let before_mark = snapshot!(**state);
             let before_backing = snapshot!(self.backing);
+            proof_assert!(physical_words(**state) == *original);
             self.mark_proof(owner, run, ghost!((*state).control_mut()));
             ghost! { metadata_frame(before_backing, snapshot!(self.backing), before_mark, snapshot!(**state)); };
+            ghost! { marked_valid(original, snapshot!(physical_words(**state)),
+                self.config, *original_pages, owner as u64, run); };
             return Ok(run);
         }
     }

@@ -51,6 +51,12 @@ PROOF_SCOPES = {
         'claim/claim_committed_without_growth/', 'claim/claim_positive_witness/',
         'provider/resource_admission/committed_claim_borrowed_image/',
         'provider/resource_admission/actual_committed_owner_witness/'),
+    'claim-chain': ('claim/search/', 'claim/prefix_choice/', 'claim/unbase_candidate/',
+        'claim/search_progress/', 'claim/marked_valid/', 'claim/completeness/',
+        'claim/claim_committed_without_growth/', 'claim/fresh_store_admitted/',
+        'release/release_exact_client/',
+        'provider/resource_admission/committed_claim_borrowed_image/',
+        'provider/resource_admission/actual_committed_owner_witness/'),
     'claim-search-lemmas': tuple('claim/search/' + name + '/' for name in (
         'committed_admit', 'committed_request', 'committed_free_choice', 'aligned_ceiling_bound',
         'committed_rounding_safe', 'committed_rounding_keeps_candidate',
@@ -74,6 +80,18 @@ ORIGINAL_SOURCE_GOALS = {
        for ty in ('Config', 'Owner', 'PoolError', 'Run')},
 }
 MODEL_CONTROLS = {
+    'claim-chain-run-model': ('resource_admission.rs',
+        'proof_assert!(first.start != second.start);',
+        'proof_assert!(first.start == second.start);',
+        'provider/resource_admission/committed_claim_borrowed_image'),
+    'claim-chain-free-model': ('resource_admission.rs',
+        'proof_assert!(super::super::queries::all_owned(physical_words(*state), remaining, remaining + 1usize, 0u64));',
+        'proof_assert!(super::super::queries::all_owned(physical_words(*state), remaining, remaining + 1usize, Owner::Runtime as u64));',
+        'provider/resource_admission/committed_claim_borrowed_image'),
+    'claim-chain-success-model': ('resource_admission.rs',
+        'Ok(run) => run.count == 1usize && run.start + run.count <= 3usize,',
+        'Err(PoolError::Exhausted) => true,',
+        'provider/resource_admission/actual_committed_owner_witness'),
     'claim-root-frame-model': ('resource_admission.rs',
         '// Committed fit preserves the independently retained root loan.\n    assert!(image[0] == 0xa5u8);',
         '// Committed fit preserves the independently retained root loan.\n    assert!(image[0] == 0u8);',
@@ -107,6 +125,9 @@ MODEL_CONTROLS = {
 # Prove this existing independent producer in the same invocation; keep both
 # complete report inventories and the shared nonzero-closed-leaf requirement.
 MODEL_CONTROL_SUPPORT = {
+    'claim-chain-run-model': ('claim/search/committed_request',),
+    'claim-chain-free-model': ('claim/search/committed_request',),
+    'claim-chain-success-model': ('claim/search/committed_request',),
     'claim-root-frame-model': ('claim/search/committed_request',),
     'claim-skip-model': ('claim/search/committed_cursor_bound',),
     'claim-exhaustion-model': ('claim/search/committed_request',),
