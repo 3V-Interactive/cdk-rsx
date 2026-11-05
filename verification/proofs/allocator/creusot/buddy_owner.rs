@@ -84,10 +84,10 @@ impl super::super::super::Heap {
     unsafe fn unlink_page_proof(&mut self, page: *mut PageHeader, order: usize,
         mut own: Ghost<&mut Perm<*const PageHeader>>) {
         unsafe {
-            let previous = (*Perm::as_ref(page, ghost!(&**own))).previous;
-            let next = (*Perm::as_ref(page, ghost!(&**own))).next;
+            let previous = (*Perm::as_mut(page, ghost!(&mut **own))).previous;
+            let next = (*Perm::as_mut(page, ghost!(&mut **own))).next;
             if previous.is_null() {
-                self.pages[(*Perm::as_ref(page, ghost!(&**own))).band as usize][order] = next;
+                self.pages[(*Perm::as_mut(page, ghost!(&mut **own))).band as usize][order] = next;
             } else {
                 (*Perm::as_mut(previous, ghost!(&mut **own))).next = next;
             }
@@ -106,7 +106,7 @@ impl super::super::super::Heap {
     unsafe fn link_page_proof(&mut self, page: *mut PageHeader, order: usize,
         mut own: Ghost<&mut Perm<*const PageHeader>>) {
         unsafe {
-            let band = (*Perm::as_ref(page, ghost!(&**own))).band as usize;
+            let band = (*Perm::as_mut(page, ghost!(&mut **own))).band as usize;
             (*Perm::as_mut(page, ghost!(&mut **own))).previous = core::ptr::null_mut();
             (*Perm::as_mut(page, ghost!(&mut **own))).next = self.pages[band][order];
             if !self.pages[band][order].is_null() {
@@ -125,7 +125,7 @@ impl super::super::super::Heap {
     unsafe fn rebin_page_proof(&mut self, page: *mut PageHeader, previous: usize, order: Ghost<usize>,
         mut own: Ghost<&mut Perm<*const PageHeader>>) {
         unsafe {
-            let next = largest_order_proof((*Perm::as_ref(page, ghost!(&**own))).available);
+            let next = largest_order_proof((*Perm::as_mut(page, ghost!(&mut **own))).available);
             if previous != next {
                 if previous != ORDERS {
                     self.unlink_page_proof(page, previous, ghost!(&mut **own));
@@ -158,9 +158,9 @@ impl super::super::super::Heap {
         }
         let page = self.pages[band][previous_bin];
         unsafe {
-            let mut found = ((*Perm::as_ref(page, ghost!(&**own))).available & (u8::MAX << order)).trailing_zeros() as usize;
-            let word = ((*Perm::as_ref(page, ghost!(&**own))).nonempty_words & order_word_mask_proof(found)).trailing_zeros() as usize;
-            let bit = ((*Perm::as_ref(page, ghost!(&**own))).free[word] & order_bit_mask_proof(found)).trailing_zeros() as usize;
+            let mut found = ((*Perm::as_mut(page, ghost!(&mut **own))).available & (u8::MAX << order)).trailing_zeros() as usize;
+            let word = ((*Perm::as_mut(page, ghost!(&mut **own))).nonempty_words & order_word_mask_proof(found)).trailing_zeros() as usize;
+            let bit = ((*Perm::as_mut(page, ghost!(&mut **own))).free[word] & order_bit_mask_proof(found)).trailing_zeros() as usize;
             let offset = (word * 64 + bit - tree_start_proof(found)) * block_bytes_proof(found);
             clear::clear_free_import(page, offset, found, ghost!(&mut **own));
             #[invariant(found == 7usize || found == order)]
