@@ -6,8 +6,8 @@
 
 [files]
 "allocator/kani/buddy_owned.rs" = "07794c5b3435a09728a9a14f4a1ae8e1c6d84ed3f2067ffe908efaf9a81742c9"
-"allocator/kani/buddy_owned_negative.rs" = "50deb95a4017437d26982ffd9595364f5c30a3ad5ada0a7173235d22684c3623"
-"allocator/kani/buddy_owned_support.rs" = "209330150af92ccf2ec20604ac55b64bc18f2759dd4c6a205080a334a12caac8"
+"allocator/kani/buddy_owned_negative.rs" = "5a2fe9396ee70b6d18170f4976d77a3f500f7c86d66ed1eb43313e58f00ae986"
+"allocator/kani/buddy_owned_support.rs" = "024804b942027415c7965efef0a525796872cc4452a639c387abc5159f909b0a"
 "allocator/kani/slab_unlink_correspondence.rs" = "767e32e5c96bf8b20e293167c1a168e4902de257c7eeedde84fc2d5736b3ed86"
 "allocator/kani/slab_release.rs" = "edd75f2355f92c3c3989fe5b834a85ebfe6c680f0fe8900d4d8534657e5138ac"
 "allocator/kani/slab_release_boundary.rs" = "50d8a1b43ea94d7619892323617be4784125381db85667b242747fb7a0ef806d"
