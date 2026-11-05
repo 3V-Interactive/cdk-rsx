@@ -24,16 +24,18 @@ REGION = MEMORY.parent / 'memory/region.rs'
 QUERY = ROOT / 'verification/proofs/provider/creusot/vec_bounds_query.rs'
 WITNESS = QUERY.with_name('vec_bounds_witness.rs')
 DIRECT = QUERY.with_name('direct_bytes_frontend.rs')
+BINDING = QUERY.with_name('vec_bounds_binding.rs')
 NATIVE = ROOT / 'verification/proofs/provider/native/direct_bytes.rs'
 PREFIX = 'queries/vec_bounds_query/'
 NEW = {PREFIX + 'config_query/proof.json': 'vc_config_query',
        PREFIX + 'admitted_client/proof.json': 'vc_admitted_client',
-       'claim/vec_bounds_witness/owned_queries/proof.json': 'vc_owned_queries'}
+       'claim/vec_bounds_witness/owned_queries/proof.json': 'vc_owned_queries',
+       'provider/resource_admission/vec_bounds_binding/expose/proof.json': 'vc_expose'}
 NEW.update({PREFIX + 'impl_VecBounds/' + name + '/proof.json': 'vc_' + name
             for name in ('base_query', 'pages_query', 'pool_query', 'contains_query')})
 NEW.update({PREFIX + 'impl_Pool_VecBounds/' + name + '/proof.json': 'vc_' + name
             for name in ('attach_query', 'word_query', 'committed_query', 'contains_query')})
-SUPPORT = ('queries/query_geometry', 'queries/range_match_correspondence',
+SUPPORT = ('lifecycle/initialized_is_saved_valid', 'owner_region_frame', 'queries/query_geometry', 'queries/range_match_correspondence',
     'owner_step_geometry', 'bit_queries/chunk_matches', 'bit_queries/first_set_bit',
     'initialize/impl_Pool_B/initialize_proof', 'updates/impl_Pool_B/mark_proof',
     'claim/marked_valid', 'validation/impl_Pool_B/validate_proof',
@@ -127,7 +129,9 @@ def stage(output, control=None):
         witness = witness.replace(old, 'assert!(image[0] == 0x5au8);')
     (output / 'src/vec_bounds_query.rs').write_text(query)
     (output / 'src/vec_bounds_witness.rs').write_text(witness)
-    for name, module in (('queries.rs', 'vec_bounds_query'), ('claim.rs', 'vec_bounds_witness')):
+    (output / 'src/vec_bounds_binding.rs').write_bytes(BINDING.read_bytes())
+    for name, module in (('queries.rs', 'vec_bounds_query'), ('claim.rs', 'vec_bounds_witness'),
+                         ('resource_admission.rs', 'vec_bounds_binding')):
         path = output / 'src' / name
         path.write_text(path.read_text() + '\n#[path="' + module + '.rs"] pub(in crate::page_pool) mod ' + module + ';\n')
     return {str(p.relative_to(output)): creusot.sha(p) for p in output.rglob('*') if p.is_file()}
@@ -165,7 +169,7 @@ def byte_frontend_stage(output):
 def complement(frontend):
     """Explicit frontend/native complement, never a formal producer ticket."""
     run_receipt.checkout(ROOT)
-    before_paths = tuple(dict.fromkeys([QUERY, WITNESS, DIRECT, NATIVE, Path(__file__),
+    before_paths = tuple(dict.fromkeys([QUERY, WITNESS, BINDING, DIRECT, NATIVE, Path(__file__),
         Path(native_callbacks.__file__), *native_callbacks.sources(),
         *native_witness.INPUTS, *creusot.proof_inputs()]))
     before = native_witness.snapshot(before_paths)
@@ -218,7 +222,7 @@ def run(control=None, translate=False, frontend=False):
     run_receipt.checkout(ROOT)
     creusot.validate_source()
     binaries = creusot.validate_binaries()
-    inputs = tuple(dict.fromkeys([QUERY, WITNESS, MEMORY, REGION, Path(__file__),
+    inputs = tuple(dict.fromkeys([QUERY, WITNESS, BINDING, MEMORY, REGION, Path(__file__),
         Path(provider_resource.__file__), *creusot.proof_inputs(), *equality_bridge.input_paths()]))
     before = {str(p.relative_to(ROOT)): creusot.sha(p) for p in inputs}
     output = creusot.TEMP / ('vec-bounds-' + datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%SZ')
@@ -264,7 +268,8 @@ def run(control=None, translate=False, frontend=False):
     if translate:
         print('TRANSLATED_ONLY', len(inventory.goals), output)
         return output
-    paths = ('queries/vec_bounds_query', 'claim/vec_bounds_witness', *SUPPORT)
+    paths = ('queries/vec_bounds_query', 'claim/vec_bounds_witness',
+             'provider/resource_admission/vec_bounds_binding', *SUPPORT)
     command = [creusot.TOOL / 'bin/cargo-creusot', 'creusot', '--only=prove', '-j', '8',
                *['page_pool/proof/' + p for p in paths], '--', '--locked', '--offline']
     with (output / 'run.log').open('a') as log:

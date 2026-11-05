@@ -29,6 +29,7 @@ fn owned_queries() -> Result<(), PoolError> {
         let payload_pointer = core::ptr::slice_from_raw_parts_mut(payload_start, PAGE_BYTES * 3);
         let payload = unsafe { Perm::as_mut(payload_pointer, ghost!(&mut **payload_token)) };
         let backing = BorrowedBacking { base: base as *mut u8, pages, payload };
+        ghost! { super::super::provider::resource_admission::vec_bounds_binding::expose(&backing); };
         ghost_let!(mut metadata_token = &mut *metadata_permission.inner);
         let mut state = borrow_control(ghost!(&mut **metadata_token), pages);
         let _ = snapshot!((base as *const u8).offset_logic_assoc(ROOT_BYTES@, -ROOT_BYTES@));
@@ -36,6 +37,8 @@ fn owned_queries() -> Result<(), PoolError> {
         proof_assert!(physical_bound(backing, *state) && physical_ready(*state));
         let config = Config { reserved_pages: 1, max_pages: MAX_PAGES, alignment_origin: 0, protected: None };
         let mut pool = unsafe { Pool::initialize_proof(backing, config, state.borrow_mut())? };
+        ghost! { super::super::lifecycle::initialized_is_saved_valid(
+            snapshot!(physical_words(*state)), config, pages); };
         proof_assert!(super::saved_valid(physical_words(*state), config, pages));
         let before_store = snapshot!(physical_words(*state));
         let store = Run { start: 1, count: 1 };
@@ -48,7 +51,12 @@ fn owned_queries() -> Result<(), PoolError> {
         ghost! { super::marked_valid(before_runtime, snapshot!(physical_words(*state)), config, pages, 1, runtime); };
         proof_assert!(super::saved_valid(physical_words(*state), config, pages));
         assert!(match pool.validate_proof(state.borrow()) { Ok(()) => true, _ => false });
+        let before_install = snapshot!(physical_words(*state));
         pool.install_store_proof(ghost! { state.control_mut() })?;
+        ghost! { super::super::owner_region_frame(before_install, snapshot!(physical_words(*state))); };
+        proof_assert!(owner_bits(physical_words(*state), 1usize) == 2u64);
+        proof_assert!(owner_bits(physical_words(*state), 2usize) == 1u64);
+        proof_assert!(owner_bits(physical_words(*state), 3usize) == 0u64);
         let view = VecBounds { pointer: base as *mut u8, pages };
         let metadata = ghost! { state.control() };
         proof_assert!(query_bound(view, **metadata));
