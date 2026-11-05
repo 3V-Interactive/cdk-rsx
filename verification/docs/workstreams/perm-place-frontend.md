@@ -76,6 +76,13 @@ reuse, not a general raw-alias theorem. A helper declared `#[trusted]` that
 accesses the raw pointee without requiring the corresponding permission remains
 an ordinary TCB obligation; the borrow-control result cannot qualify it.
 
+The owner-qualified replacement fixture checkpoint is recorded with the
+[indexing qualification](index-frontend.md#repaired-fixture-qualification):
+factory `a9fc1fa8`, immutable tool `6jsb7a72jzazhdgzpil4sh0w75lk8a70`, ten logical
+reports with thirty closed goals/leaves, all twenty-five source rejections,
+the designated `E0499`, and ten separately translated functions. Full consumer
+qualification remains a separate integration result.
+
 ## Historical qualified fragment
 
 Owner-built immutable tool

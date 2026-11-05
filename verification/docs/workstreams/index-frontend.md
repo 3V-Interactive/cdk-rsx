@@ -101,3 +101,47 @@ rejections. The later `ap3` tool also passed those index controls. These are
 historical scoped results, superseded as general index qualification by the two
 reproductions above. No solver budget increase or product-code change is part
 of this repair.
+
+## Repaired fixture qualification
+
+Factory `a9fc1fa8c58f41e84add5cd02570dfcd0402a0e8`, with unchanged SDK
+`409a7176096c06c2dd9b7e491e8dc630951e83b4`, passes all four fixture suites on
+owner-built immutable tool
+`/nix/store/6jsb7a72jzazhdgzpil4sh0w75lk8a70-creusot-wrapped`:
+
+- Indexing: eleven logical reports, thirteen independently printed goals and
+  thirteen closed leaves; all seventeen source mutations and the designated
+  wrong-result logical control reject. Ten other functions translate separately.
+- Immediate permissions: ten logical reports, thirty printed goals and thirty
+  closed leaves; all twenty-five source mutations and the designated second-loan
+  `E0499` reject. Ten other functions translate separately.
+- Existing frontend: twenty-two handwritten logical reports plus the previously
+  omitted generated `Clone<Tag>` report prove. All seventeen negative controls
+  pass; the five for-loop translation functions retain their separate scope.
+- Closures: ten source erasures and all eleven designated rejections pass.
+  This remains correspondence qualification, not a logical callback theorem.
+
+The two native evaluation-order fixtures also pass with the SDK's pinned
+`rustc 1.101.0-nightly (7df81381d 2026-10-14)`. They establish the observed native
+read, panic and call-order differences; they do not prove permission ownership.
+Only three frontend binary hashes changed across the final immutable rebuild;
+the Rust compiler, solvers and Cargo launcher payload remain unchanged.
+
+The first whole-crate attempt at `9a1ce49d` correctly rejected the mixed fixture
+populations; `145e0487` separated their roles. A subsequent permission run
+produced the correct `E0499` but its validator selected an earlier warning's
+location. `a9fc1fa8` anchors that check at the sole error diagnostic and includes
+a warning-location regression. Neither failed attempt counts as a passed suite.
+
+At `6020b7b6`, both actual resource helper controls translate strictly and then
+reject at their exact witness: `cloned` imports `clone_Run` and `cloned_Run`;
+`from-elem` imports `from_elem_Run`. An initial expected-name guess was refused
+by the exact gate and corrected to these printed names. These are admission
+rejections, not SMT proofs. The four frontend suites' inputs are unchanged by
+that resource-control-only correction; their qualification retains `a9fc1fa8`.
+
+The [parallel report](../parallel.md) records the separate final consumer replay
+and independent reviews. This fixture checkpoint does not qualify the whole
+allocator, built-in Wasm backing, or the twenty original-derived files containing
+twenty-five explicitly unproved obligations. No product source, runtime layout
+or runtime instruction measurement changed.
