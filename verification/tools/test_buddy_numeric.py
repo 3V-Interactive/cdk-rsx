@@ -24,7 +24,7 @@ class BuddyNumericAdmission(unittest.TestCase):
                                       'production': buddy_numeric.equality_bridge.production_compiler()}.items()}}
         for suite in buddy_numeric.SUITES:
             directory = kani.TEMP / 'runs' / (temp.name + '-' + suite)
-            directory.mkdir()
+            directory.mkdir(parents=True)
             self.addCleanup(lambda p=directory: __import__('shutil').rmtree(p))
             (directory / 'result.json').write_text('{}')
             (directory / 'run.log').write_text('pinned diagnostic output\n')

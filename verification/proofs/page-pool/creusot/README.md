@@ -1,7 +1,7 @@
 # Creusot page-control proofs
 
 The [current scope](../../../docs/page-authority.md) covers 25 actual Pool
-methods with 148 complete proof reports. It defines the exact guarantees,
+methods with metadata byte resources and an actual fixed native owning client. It defines the exact guarantees,
 physical/target assumptions, partial-correctness limits and remaining work.
 The [parallel report](../../../docs/parallel.md) records source identities,
 component qualification, integration and cleanup.
@@ -20,8 +20,8 @@ and own their mutable caches. For verifier options use `kani.py tool-help`;
 the raw Kani launcher can install default tools even for help commands.
 Production compiler selection stays separate.
 
-`run` proves the complete registered scope, then requires owner-body and
-claim-count erasure failures and the false owner-chunk postcondition failure.
+`run` proves the complete registered scope, then requires owner-body, claim-count, omitted-zero and changed-zero-range
+erasure failures and the false owner-chunk postcondition failure.
 The bridge controls reject false Run/Option, bit-count and ceil-model mappings.
 Each consumer first refreshes every comparison/numeric producer and designated
 Kani counterexample; stale or incomplete reports do not qualify a consumer.
@@ -49,11 +49,15 @@ reviewed frontend changes and their positive/negative fixtures.
 
 ## Resource and admission
 
-A nonduplicable word permission and independent physical count represent a
-single backing resource. Pointer identity binds it to the actual backing.
+A nonduplicable metadata byte permission and independent physical count represent
+a single backing resource. Both base and count bind it to the actual receiver.
+A checked fixed native constructor splits real root/control/payload loans, keeps
+a shared root loan live and rejoins the final owner; see the [resource note](../../../docs/workstreams/resources.md).
 Pinned control operations require at least one already-exposed control page;
 a capacity buffer at count zero is insufficient. Initial provisioning,
-relocating Vec transport, payload-byte effects and Wasm execution remain open.
+relocating Vec transport, live application-payload transport and Wasm execution remain open.
+Claim exports exact zero events and immediate Store initialization under its
+physical zero/growth assumptions, then handout invalidates continuing clean facts.
 Unsafe release still requires the caller to own the exact currently live run;
 metadata equality alone is not a generation or liveness capability.
 
@@ -63,8 +67,9 @@ lookup and release to reclaim only Runtime runs. Allocation composes free search
 checked alignment, growth, range zeroing and marking. The source implementations
 of these algorithms are checked, not imported as trusted routines.
 
-The standalone proof crate uses native x86-64 little-endian, aligned control-word
-resources. Production unaligned access has a broader domain than this model.
+The standalone proof crate uses native x86-64 little-endian metadata byte
+resources with unaligned little-endian decoding. Word-view padding below the
+metadata window is virtual zero, not the real root contents.
 Loop progress and whole-function termination are distinct claims; see the
 [current scope](../../../docs/page-authority.md) before reusing a contract.
 

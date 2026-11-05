@@ -5,8 +5,10 @@ and SDK `409a7176096c06c2dd9b7e491e8dc630951e83b4`. It examines the actual
 `page_pool.rs` raw read/write helpers, `provider.rs` proof boundary,
 `WasmBacking` and native `VecBacking`. It changes no production source.
 
-The result is a native byte-access checkpoint, not a production physical-resource
-constructor. The existing Creusot word-permission assumptions remain explicit.
+This historical result is a native byte-access checkpoint. The later
+[resource work](resources.md) replaces the former aligned whole-page surrogate
+with real metadata byte permissions and a fixed native owner. It retains the
+raw physical TCB and does not admit built-in Vec/Wasm growth.
 
 ## Minimum legitimate contract
 
@@ -15,7 +17,7 @@ live allocation, valid pointer provenance and no conflicting writer. A write
 requires exclusive mutation authority over those eight bytes. The allocation
 and byte address remain stable during the operation; computing the endpoint
 cannot wrap. `read_unaligned` and `write_unaligned` do not require `u64` alignment.
-The larger `Perm<*const [u64]>` representation does require an actual aligned
+The former `Perm<*const [u64]>` representation required an actual aligned
 typed permission; a byte-aligned buffer alone cannot manufacture it.
 
 On a little-endian target, byte `j` of a word is `(word >> (8*j)) as u8`, for
@@ -90,9 +92,11 @@ existing trusted word read/write and provider leaves remain trusted. In
 particular, native bounds/byte effects do not establish Rust provenance,
 permissions, or Wasm execution for a global canister memory provider.
 
-## Resource construction remains open
+## Resource frontier after the native constructor
 
-`PhysicalState` currently has private fields and no safe constructor. A caller
+The later fixed native constructor borrows a real metadata byte permission and
+preserves separate root/payload ownership. It does not admit arbitrary providers.
+At this earlier checkpoint `PhysicalState` had private fields and no safe constructor. A caller
 must not replace that missing proof with an arbitrary ghost page count plus
 pointer equality. A legitimate constructor needs exclusive authority over the
 actual provider/world observation: physical pages, actual initialized allocation,

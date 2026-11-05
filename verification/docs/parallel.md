@@ -545,3 +545,46 @@ normalization and conservative cleanliness weakening. The proof owners added
 and independently checked those small producers before refreshing the large
 consumers. These diagnostic reviews are separate from the requested final
 maximum-effort Astra and Claude reviews.
+
+
+### Qualified core and final integration preparation
+
+The source commits through `6f45aa71`, the authored claim note `c93b57e6`, and
+resource trust note `851a2739` are merged, preserving all component history.
+SDK `409a7176096c06c2dd9b7e491e8dc630951e83b4` is unchanged. The actual claim
+producer passes one complete report, 52 freshly inventoried main/imported goals
+and 400 closed leaves under the original five-second/depth-six settings and all
+seven fresh native producer suites. Its complete source inventory has 179 files
+and 657 goals. This is a component result; final merged proof/control replay is
+still pending.
+
+The last composition failures were solver presentation issues. An unconditional
+checked tuple-sequence extensional-reflexivity lemma closes one report/goal/leaf;
+the actual claim combines it with the already proved exact ordered event trace.
+An exact owner-bitmap cutpoint exposes the existing source effect. Earlier
+failed candidates and bounded diagnostics remain recorded in the
+[initialization note](workstreams/initialization-handoff.md). No postcondition,
+algorithm, trusted equality law or physical premise was weakened.
+
+The relocated integration checkout passes fresh SDK Cargo metadata and native
+platform library compilation using the existing pinned production compiler.
+The first offline build lacked a cached workspace registry entry; copying the
+existing registry into its private Cargo home resolved it without downloading
+or installing tools. The first merged unit run exposed a test-fixture setup bug:
+numeric bridge tests assumed the ignored runs parent already existed. Creating
+that fixture's parents makes the tests work in a fresh checkout. This changes
+only the tests, not producer admission.
+
+Both obsolete read-only diagnostic worktrees were removed after source/SDK,
+clean-state, preserved ancestry and process command/cwd/maps/fd audits. Their
+source and findings remain in the merged history. Active proof inputs, shared
+tools and reusable caches were retained. Final maximum-effort independent
+reviews have not started; the merged source will be frozen after the remaining
+preflight checks. No push, deployment or performance measurement is claimed.
+
+The fresh merged runner suite now passes all **250 tests**. Documentation checks
+pass 1,414 local links in 217 Markdown files; research indexes and whitespace
+checks pass. Both completed core worktrees and their merged branches/output were
+removed after checking intended roots, clean SDK/source, preserved ancestry,
+free leases and no process references. Only the integration checkout remains
+for the fresh combined replay and independent final reviews.
