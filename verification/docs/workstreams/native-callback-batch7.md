@@ -2,136 +2,146 @@
 
 This is N3 of the [seventh batch](../parallel-batch7.md). The intended sparse
 `VecMemory` → `VecBounds` → retained-callback ownership handoff remains open.
-This checkpoint qualifies its **actual dense callback branch and partial-image
-rejection**, preserves a genuine frontend blocker, and adds complementary native
-coverage of the actual sparse branch. These are distinct results.
+The current dense client derives **safe subloans inside an admitted capability**;
+it does not claim external shared references survive whole-buffer mutable admission.
 
-Qualified source: factory `490b443d1794749f220336cb2355453b543c07d3`, SDK
-`409a7176096c06c2dd9b7e491e8dc630951e83b4`. Product source and shared core
-proofs/inventories are unchanged. The actual SDK edges are
-`ver1/crates/cdk-rsx-platform/src/memory.rs:344` (bounds), `:450` and `:465`
-(callbacks), and `src/memory/region.rs:100` / `:226` (read/mutable projection).
-A documentation-only follow-up does not create
-a new proof identity; integration must repeat source/receipt gates after merging.
+## Dense-client repair and current status
 
-## Checked results
+The completed Opus review found a verification-authoring error in the original
+mutable client: raw-derived shared slices existed before the actual dense callback
+created its whole-buffer mutable loan. Those slices were not valid external
+neighbor evidence under Rust's stacked-borrow rules. Kani does not implement that
+alias model, so its passing report did not establish the claimed alias validity.
+That interpretation is withdrawn. No SDK algorithm defect was demonstrated.
 
-| Check | Result at that source |
-| --- | --- |
-| Actual dense read/mutable callbacks | Two positive Kani harnesses; 15 required semantic assertions, five reachable covers |
-| Actual partial-page initialization/reopen rejection | One positive Kani harness; four required assertions, one reachable cover |
-| Dense neighbor-frame false control | Exactly its one designated assertion fails; no unrelated failed check |
-| Complete actual sparse native context | One valid execution, exact full-image comparison and saved-image reopen |
-| Actual sparse callback lifetime contexts | Three exact compiler rejections: escape, shared/mutable conflict, overlapping mutable loans |
-| Actual callback Creusot frontend | Exact `dyn RetainedBounds` rejection; **BLOCKED_FRONTEND**, no theorem/erasure certificate |
-| Runner regressions | Eight new tests; all 444 verification-tool tests pass |
+The repaired [dense harness](../../proofs/provider/kani/native_callbacks_dense.rs)
+now obtains `cap.get_mut(0..32)` **inside** the actual
+`with_retained_region_mut` callback, splits at 8, then splits the remainder at 16.
+Shared before/after reborrows remain live while one of the first eight middle
+bytes changes. Every split loan ends before `cap.as_region`, callback return and
+`current.write`. Final `into_bytes` checks retain the exact arbitrary-query byte
+frame and current/ultimate owner rejoin. There is no unsafe alias construction
+in this client.
 
-The [Kani runner](../../tools/native_callbacks.py) stages complete, unchanged
-`memory.rs`, `memory/region.rs`, `memory/error.rs` and `memory/page_pool.rs`, then
-adds a proof child. It does not replace the callback, receiver, bounds method or
-page-pool algorithm. A component-local [source inventory](../../tools/native_callbacks.toml)
-pins complete proof files and enumerates required assertions/covers independently
-of results. Missing checks, unreachable required assertions, unsatisfied covers,
-extra failures and changed source/tool/staging/checkout receipts are refused.
+Both dense clients now start from arbitrary `[u8; 32]` data. Read windows check
+both the exact pointer offset and `original[start + query]`; a nonuniform cover
+and independent wrong-origin control distinguish the requested window from the
+buffer origin. Both native result branches and exactly-once closure invocation
+remain in scope. This is a bounded client over the actual implementation, not a
+general Rust alias/provenance or complete `Memory` theorem.
 
-The [dense proofs](../../proofs/provider/kani/native_callbacks_dense.rs) use an
-actual initialized 32-byte `VecMemory`. Read range arithmetic spans native `usize`;
-valid byte queries span that object. The mutable proof uses arbitrary byte values,
-eight possible mutation offsets and both closure-result branches. It holds live
-shared neighbor loans from the same owner, checks the write through a readable
-reborrow, returns to the current mutable owner, mutates again, consumes the
-ultimate owner and proves the exact final value for every queried byte. The
-callback runs exactly once and propagates its result.
+Repair source `1fa38494662b7e7c8f1d0c481795bbe13cfe5b30` uses SDK
+`16bbcc1f2f4a312631cad3ce74c6b2f044d09cd3`, unchanged by this work. At that source,
+ten runner tests pass, and the production native compiler accepts/executes the
+positive context and rejects exactly four designated cases. The new E0502
+control attempts a capability reborrow while safely split neighbor loans remain
+live; the previous escape/shared/overlap controls remain exact.
+
+The repaired source inventory declares:
+
+| Selected source obligations | Assertions | Reachable-cover requirements |
+| --- | ---: | ---: |
+| Dense read and mutable clients | 17 | 6 |
+| Partial-page initialization/reopen rejection | 4 | 1 |
+| False neighbor-frame control | 1 designated failure | 0 |
+| False window-origin control | 1 designated failure | 0 |
+
+These are **declared obligations, not fresh proof results**. No solver qualification
+was performed with the old installed backend for this repair. Corrected-default-
+backend requalification is owned by root integration and remains pending. Native
+compiler checks are complementary evidence; they are not an alias-model theorem.
+
+The runner parses a source-sealed local manifest and uses the common explicit
+`manifest` keyword API. Production registration no longer changes the global
+manifest. Synthetic report tests may temporarily patch it within their own scope.
+
+## Historical checkpoint
+
+The original factory `490b443d1794749f220336cb2355453b543c07d3`, SDK
+`409a7176096c06c2dd9b7e491e8dc630951e83b4`, recorded two positive dense Kani
+harnesses with 15 semantic assertions/five covers, partial-image rejection with
+four assertions/one cover, and one exact false-frame failure. It also recorded
+one sparse native execution, three compiler rejections, the exact Creusot dynamic-
+trait rejection, and 444 passing verification-tool tests. Preserve those source
+identities as historical model/execution results; the invalid external-neighbor
+interpretation above must not be carried forward as a proved Rust contract.
+
+The actual SDK source edges are platform `memory.rs:344` (bounds), `:450` and
+`:465` (callbacks), and `memory/region.rs:100` / `:226` (read/mutable projection).
+The [runner](../../tools/native_callbacks.py) stages complete unchanged Memory,
+region, error and page-pool modules, then appends proof children. It does not
+replace the receiver or algorithm. The [local inventory](../../tools/native_callbacks.toml)
+pins complete proof files and independently names every required assertion/cover.
+Missing checks, unreachable required assertions, unsatisfied covers, unrelated
+failures and altered source/staging/tool/checkout receipts are refused.
 
 Returning `Err` from this native primitive preserves the byte effect already
-performed by its closure. This is **not** an IC rollback result. Persistent
-application failures still require a trap/IC execution rollback; no local journal
-or new recovery mechanism is introduced. No loan, guard or view crosses await.
+performed by its closure. This is not an IC rollback result. Persistent application
+failures still require trap/IC execution rollback; no local journal is introduced.
+No loan, guard or view crosses await.
 
-The partial-image proof starts from an actual 65,537-byte Vec. Actual initialization
+The partial-image client starts from an actual 65,537-byte Vec. Actual initialization
 rejects before formatting or changing mode, preserving its pointer, length and
-all queried bytes. Actual `reopen_retained` also rejects that partial image.
+queried bytes; actual `reopen_retained` also rejects the partial image. Normal
+harness budget remains 90 seconds with checked loop bound ten and all default
+safety/unwinding checks. Std, compiler/verifier and actual raw-pointer producer
+semantics remain trusted. No arbitrary allocation history, Wasm RuntimePages
+admission, physical-world or IC execution theorem follows.
 
-These are native64 bounded checks under Kani 0.68.0/CBMC 6.11.0 and its pinned
-Rust/sysroot/model closure. The normal harness budget is 90 seconds and the checked
-loop bound is ten; no default safety or unwinding check is disabled. Standard
-allocation, slice, raw-pointer and verifier/compiler semantics remain trusted.
-This is not a generic Rust provenance, arbitrary native allocation/history,
-Wasm RuntimePages admission, physical-world or IC execution theorem.
-
-## Sparse source and frontier
+## Sparse source and frontend frontier
 
 The [native context](../../proofs/provider/native/native_callbacks_borrows.rs)
-uses one owned five-page image. Actual initialization/install and three actual
-claims produce Control/root page 0, Store page 1, Runtime page 2, Store page 3
-and an unclaimed page 4, without growth. The complementary saved-image fixture
-is authored from reviewed format fields, not a committed binary snapshot. Its
-Vec is created by safe `Vec<[u8;8]>::into_flattened()`; the complete actual
-initializer image is compared byte for byte, then the saved image is reopened
-and validated by production methods.
+retains one owned five-page image. Actual initialization/install and three claims
+produce Control/root page 0, Store page 1, Runtime page 2, Store page 3 and free
+page 4 without growth. Its reviewed-field saved-image fixture is compared byte
+for byte against actual initialization, then reopened/validated by production
+methods. Native sparse callbacks accept Store/root windows and reject nonempty
+provider, Runtime and unclaimed windows. The positive native context now also
+executes the repaired dense safe-split pattern using nonuniform bytes.
 
-Actual sparse callbacks admit root/Store windows, reject nonempty provider,
-Runtime and unclaimed windows, preserve neighboring bytes, and permit mutation
-after callback/owner rejoin. This native execution and the exact borrow diagnostics
-are finite runtime/compiler checks. **They do not supply a formal initialization,
-format-admission, alias/provenance or sparse ownership bridge.** The fixture is an
-explicit proposed predecessor state in the optional sparse Kani research cases.
-Root-byte admission itself does not validate saved metadata or typed Store roots.
+Those finite executions and compiler rejections are not a formal initialization,
+format-admission, sparse ownership or physical provenance bridge. Optional sparse
+Kani research cases remain unqualified with their own raw/provenance premises;
+this dense repair neither discharges nor broadens them. Root-byte admission does
+not validate saved metadata or typed Store roots.
 
-The [frontend probe](../../tools/native_callback_frontend.py) requests strict
-erasure against both actual callback bodies and supplies concrete closure clients.
-The pinned Creusot `6jsb7a72jzazhdgzpil4sh0w75lk8a70` frontend rejects the actual
-`dyn memory::region::RetainedBounds` type before producing a certificate. The
-runner accepts only that exact failure and refuses unrelated compiler/backend
-errors. Original methods are annotated as unverified syntax/erasure targets in
-ignored staging; removing those attributes recovers original SDK bytes. No
-high-level callback or complete `Memory` law is assumed. This probe does not
-establish whether later closure/pointer-permission obligations would succeed.
+The [Creusot probe](../../tools/native_callback_frontend.py) requests strict erasure
+against both actual callback bodies. The historical pinned `6js` frontend rejects
+`dyn memory::region::RetainedBounds` before producing a certificate. The runner
+accepts only that exact failure, refuses unrelated compiler/backend errors and
+recovers original SDK bytes after removing staging annotations. No whole-callback
+or complete `Memory` law is assumed. This does not establish whether later closure
+or permission-transport obligations would succeed.
 
-Full five-page Kani attempts also remain unqualified. At factory `2d88ae5c`,
-actual initialization alone crashed CBMC instrumentation at the normal 8 MiB
-host stack. The separately recorded 64 MiB diagnostic at `f8387aa2` reached
-later execution but still failed with status 139. Narrowed
-saved-image/query attempts reached SAT encoding but exceeded the 90-second budget
-or grew large enough to stop; array-abstraction exploration at `7af97652`
-was stopped, and the safe flattened-object bounds probe at `32586bd3` exceeded
-90 seconds. These historical diagnostic source identities differ from the
-qualified dense/rejection source above. These are tooling/feasibility observations, not demonstrated
-SDK bugs or accepted counterexamples. Explicit research suites remain excluded
-from the default qualified run; their source is a reproducible next-step fixture.
+Historical five-page Kani diagnostics remain unqualified: `2d88ae5c` crashed
+initialization instrumentation at an 8 MiB host stack; `f8387aa2` reached later
+execution at 64 MiB but failed with status 139; `7af97652` array exploration was
+stopped; `32586bd3` flattened-object bounds exceeded 90 seconds. These older
+identities are not measurements or qualification of the corrected backend.
 
-The next smallest deductive step is actual `VecBounds::contains`, using the
-existing exclusive metadata-byte permission and actual Pool query contracts,
-with full range arithmetic and explicit page/count/format premises. It can be
-staged without the `RetainedRegion` dynamic-object field. Then close real callback
-permission transport once frontend support permits it, preserving both current
-and ultimate owner frames. Do not replace this connection with a whole-callback
-axiom or promote native byte equality to a formal history bridge.
+The next deductive connection remains actual `VecBounds::contains`, consuming
+exclusive metadata-byte permission and actual Pool query contracts with explicit
+page/count/format premises, then actual callback permission transport. Preserve
+current/ultimate owner frames and safe client loans. Native byte equality must
+not become a formal history bridge or assumed whole-callback axiom.
 
 The [resource admission](provider-resource.md),
 [initialization handoff](initialization-handoff.md) and
 [retained-region](retained-regions-batch6.md) contracts remain predecessors:
-one initialized owner, exclusive controls, validated saved authority, live disjoint
-root/payload resources, actual zeroing, and their explicit raw/Perm/std TCB. No
-native growing allocation or Wasm provider admission is closed here. This work
-does not alter the single physical stable-memory domain shared by Hylix/Minima,
-Minima's additional Nyxus metadata ownership, or higher-layer integrity/upgrade
-obligations.
+one initialized owner, exclusive controls, validated saved authority, disjoint
+live resources, actual zeroing, and explicit raw/Perm/std trust. This work does
+not close native growing allocation or Wasm admission, change the single physical
+stable domain shared by Hylix/Minima, or supply Minima's Nyxus metadata ownership.
 
-## Reproduce
-
-From a clean, provisioned isolated worktree, run:
+After root provisions the reviewed corrected profile in a clean isolated checkout:
 
 ```sh
 python3 verification/tools/native_callbacks.py all
 python3 verification/tools/native_callback_frontend.py
-python3 -m unittest discover -s verification/tools
+python3 -m unittest discover -s verification/tools -p test_native_callbacks.py
 ```
 
-`all` runs the native contexts, dense positives, false-frame control and
-partial-image rejection. Optional `*-research` suites are deliberately separate
-and remain unqualified even if a future experimental invocation succeeds. Their
-receipts record object representation, unwind overrides and host-stack limits.
-All runs seal source, staged files, complete helper inputs, checkout and pinned
-tool identities before and after execution. Generated output belongs only in
-ignored worktree-local `verification/tmp/`; no raw evidence is committed.
+`all` selects native contexts, dense positives, both false controls and partial-
+image rejection; explicit `*-research` suites stay separate and unqualified.
+Each run seals source, helpers, staged files, clean checkout and pinned tools
+before/after. Generated output belongs only in ignored `verification/tmp/`.
