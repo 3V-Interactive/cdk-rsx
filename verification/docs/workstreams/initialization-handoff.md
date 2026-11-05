@@ -80,6 +80,14 @@ not substitute a convenient loop for the product algorithm. Connecting this
 native wrapper to a relocating provider resource, or proving the Wasm raw zero,
 requires their own resource/target refinements.
 
+The current shared-fill native suite is qualified at factory `d0758ceb` on the
+immutable `ap3x2k9hb7915iqbfda2k113hqjs5fbg` Creusot tool: three reports,
+11 freshly enumerated goals and 11 closed prover leaves. The false neighboring
+byte control retains exactly one designated open leaf (23 closed), with all
+11 inventoried goals present; the altered fill byte produces exactly the
+expected erasure rejection. This is a component result, not qualification of
+the combined Store allocation producer/client.
+
 ## Reproduction and controls
 
 ```sh
