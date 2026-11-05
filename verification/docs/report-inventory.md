@@ -20,7 +20,9 @@ rejects unsupported local macro definitions and nonliteral cover labels. The
 owner-equality matrix uses nine explicit covers so the inventory requires no
 macro-expansion model. Wasm64 helper instantiations have three explicit excluded
 assertions in branches removed by the `SMALL=false` specialization. The source
-pins also cover those branches.
+pins also cover those branches. Each slab bump wrapper passes `from_free=false`;
+its free-chain sentinel assertion is explicitly excluded, while remaining
+mandatory for each reuse wrapper. Those are the five reviewed exclusions.
 
 Unregistered suites fail closed before a verifier is launched. In particular, experimental function-contract
 instrumentation and the unregistered full-history research harnesses cannot use
@@ -43,6 +45,13 @@ tests include source deletion/replacement/missing-file controls and report
 deletion/replacement/duplicate/wrong-location controls, including helper
 assertions. Other registered allocator suites still require fresh integration
 qualification after their new gates are merged.
+
+The stricter reachability gate subsequently passed fresh buddy bitmap, split,
+page-bin, slab-link and slab-slot suites: 17 positive harnesses, plus the slab-slot
+negative control. The first strict slab-bump run exposed its constant-false
+free-chain branch; after the explicit source-reviewed exclusion, both slot
+harnesses passed. The hinted slot research suite remains unqualified by this
+checkpoint; registering its source inventory alone is not a successful proof.
 
 Creusot now runs translation-only, independently enumerates the generated goals,
 then runs prove-only against that same translation. The pinned Why3 Coma parser
@@ -67,7 +76,7 @@ enumerated 148 scoped files and 519 goals. Those numbers are observations, not
 acceptance constants. A focused fresh `word_proof` proof contained both its main
 goal and imported `vc_read_proof_B`; deleting or replacing that imported goal was
 rejected. The full proof run remains for integration with the separate installed
-tool authentication change. The 123 Python tests also cover changed, missing and
+tool authentication change. The 124 Python tests also cover changed, missing and
 added translation/import inputs, duplicate goal identities and absent source
 inventories. No generated report or inventory receipt is committed.
 
