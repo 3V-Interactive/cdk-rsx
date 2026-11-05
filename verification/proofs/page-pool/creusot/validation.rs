@@ -4,7 +4,7 @@ use super::partition::partition;
 use super::queries::committed_model;
 use super::updates::{boundary_consistent, table_bit};
 use super::validation_helpers::*;
-use super::provider::{PhysicalState, observed_pages, page_count, physical_bound, physical_words};
+use super::provider::{observed_pages, page_count, physical_bound, physical_words};
 
 #[logic(open(super))]
 pub(super) fn protected_model(config: Config) -> Run {

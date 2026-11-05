@@ -23,11 +23,20 @@ EXPECTED = {
         'unbase_candidate', 'search_progress', 'payload_geometry', 'claim_owner',
         'header_advance', 'marked_valid', 'free_interval_frame', 'claim_effects',
         'prefix_choice', 'claim_positive_witness',
+        'payload_result', 'cleared_prefix',
     )},
     'claim/impl_Pool_B/claim_proof/proof.json': 'vc_claim_proof_B',
     'claim/claim_without_growth/proof.json': 'vc_claim_without_growth_B',
     'claim/claim_invalid_client/proof.json': 'vc_claim_invalid_client_B',
     'provider/borrow_control/proof.json': 'vc_borrow_control',
+    'claim/store_claim_handoff/proof.json': 'vc_store_claim_handoff_B',
+    'claim/fresh_store_admitted/proof.json': 'vc_fresh_store_admitted',
+    'provider/handoff_payload/proof.json': 'vc_handoff_payload',
+    'provider/initialized_bytes/proof.json': 'vc_initialized_bytes_B',
+    'provider/initialized_byte/proof.json': 'vc_initialized_byte_B',
+    'provider/metadata_frame/proof.json': 'vc_metadata_frame_B',
+    'provider/borrowed_zero/impl_BorrowedBacking/cleared_payload/proof.json': 'vc_cleared_payload',
+    'provider/handed_out_payload_is_dirty/proof.json': 'vc_handed_out_payload_is_dirty',
     'provider/impl_PhysicalState/control/proof.json': "vc_control'0",
     'provider/impl_PhysicalState/control_mut/proof.json': 'vc_control_mut',
     'initialize/impl_Pool_B/initialize_proof/proof.json': 'vc_initialize_proof_B',
@@ -137,7 +146,7 @@ EXPECTED = {
     **{f'provider/resource_admission/{name}/proof.json': f'vc_{name}' for name in (
         'receiver_count_is_required', 'initialize_and_install_borrowed_image',
         'metadata_word', 'metadata_join', 'decode_window', 'decoded_low_byte', 'complement_low_byte',
-        'actual_owner_witness',
+        'actual_owner_witness', 'actual_store_owner_witness',
     )},
 }
 PROVERS = frozenset(('alt-ergo', 'z3', 'cvc4', 'cvc5'))
@@ -218,8 +227,10 @@ def validate_report(report, main_goal, expected_goals):
 
 def validate_expected_rejection(report, main_goal, expected_goals):
     goals = report_goals(report, main_goal)
-    require(set(goals) == set(expected_goals) == {main_goal}, 'Unexpected negative-control goals')
+    require(main_goal in expected_goals and set(goals) == set(expected_goals),
+            'Unexpected negative-control goals')
     leaves, open_goals = proof_counts(goals[main_goal], allow_open=True)
+    leaves += sum(proved_leaves(node) for name, node in goals.items() if name != main_goal)
     require(leaves > 0 and open_goals == 1,
             'Negative control must leave exactly its designated subgoal unproved')
     return {'prover_leaves': leaves, 'open_goals': open_goals}
