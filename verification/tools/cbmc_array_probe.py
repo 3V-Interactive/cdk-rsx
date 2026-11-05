@@ -92,54 +92,57 @@ def run(candidate=None, candidate_sha=None, expect_fixed=False):
 
     print('UNQUALIFIED array diagnostic: ' + str(output), flush=True)
     records = {}
-    for width, row_type in WIDTHS.items():
-        for columns in (3, 77):
-            for byte_address in (False, True):
-                label = f'{width}-{columns}-' + ('byte' if byte_address else 'typed')
-                folder = output / label
-                folder.mkdir()
-                defines = ['-DROW_TYPE=' + row_type, '-DCOLUMNS=' + str(columns)]
-                if byte_address:
-                    defines.append('-DBYTE_ADDRESS')
-                results = {}
-                for entry, assertion in (('correct', 'NARROW_ROW_WRITE'),
-                                         ('incorrect', 'NARROW_ROW_RETAINED_OLD')):
-                    command = [str(binary), str(source), *defines, '--function', entry,
-                               *SAFETY, '--json-ui']
-                    with (folder / (entry + '.json')).open('w') as stdout, \
-                         (folder / (entry + '.stderr')).open('w') as stderr:
-                        result = subprocess.run(command, env=env, cwd=output,
-                            stdout=stdout, stderr=stderr, timeout=60)
-                    results[entry] = properties((folder / (entry + '.json')).read_text(),
-                                               result.returncode, assertion)
-                    executable = folder / ('native-' + entry)
-                    command = [str(compiler), str(source), *defines, '-DNATIVE',
-                               '-std=c11', '-Wall', '-Wextra', '-Werror', '-o', str(executable)]
-                    if entry == 'incorrect':
-                        command.append('-DFALSE_POST')
-                    built = subprocess.run(command, env=env, text=True, capture_output=True, timeout=60)
-                    kani.require(built.returncode == 0 and not built.stderr,
-                                 'Native array witness did not compile cleanly')
-                    executable_hash = native_witness.executable_hash(executable)
-                    ran = subprocess.run([str(executable)], env=env, text=True,
-                                         capture_output=True, timeout=10)
-                    native_witness.executable_hash(executable, executable_hash)
-                    (folder / (entry + '.native.json')).write_text(json.dumps({
-                        'compile': built.returncode, 'exit': ran.returncode,
-                        'stdout': ran.stdout, 'stderr': ran.stderr, 'binary_sha256': executable_hash}))
-                    kani.require(not ran.stdout and
-                        (ran.returncode, ran.stderr) == ((0, '') if entry == 'correct'
-                            else (101, 'NARROW_ROW_RETAINED_OLD\n')),
-                        'Native array control failed for an unrelated reason')
-                results['classification'] = classification(results['correct'], results['incorrect'])
-                records[label] = results
-                unchanged()
+    for layout in ('flat', 'record', 'bare'):
+        for width, row_type in WIDTHS.items():
+            for columns in (3, 77):
+                for byte_address in (False, True):
+                    label = f'{layout}-{width}-{columns}-' + ('byte' if byte_address else 'typed')
+                    folder = output / label
+                    folder.mkdir()
+                    defines = ['-DROW_TYPE=' + row_type, '-DCOLUMNS=' + str(columns)]
+                    if layout != 'flat':
+                        defines.append('-D' + ('RECORD_ARRAY' if layout == 'record' else 'BARE_ARRAY'))
+                    if byte_address:
+                        defines.append('-DBYTE_ADDRESS')
+                    results = {}
+                    for entry, assertion in (('correct', 'NARROW_ROW_WRITE'),
+                                             ('incorrect', 'NARROW_ROW_RETAINED_OLD')):
+                        command = [str(binary), str(source), *defines, '--function', entry,
+                                   *SAFETY, '--json-ui']
+                        with (folder / (entry + '.json')).open('w') as stdout, \
+                             (folder / (entry + '.stderr')).open('w') as stderr:
+                            result = subprocess.run(command, env=env, cwd=output,
+                                stdout=stdout, stderr=stderr, timeout=60)
+                        results[entry] = properties((folder / (entry + '.json')).read_text(),
+                                                   result.returncode, assertion)
+                        executable = folder / ('native-' + entry)
+                        command = [str(compiler), str(source), *defines, '-DNATIVE',
+                                   '-std=c11', '-Wall', '-Wextra', '-Werror', '-o', str(executable)]
+                        if entry == 'incorrect':
+                            command.append('-DFALSE_POST')
+                        built = subprocess.run(command, env=env, text=True, capture_output=True, timeout=60)
+                        kani.require(built.returncode == 0 and not built.stderr,
+                                     'Native array witness did not compile cleanly')
+                        executable_hash = native_witness.executable_hash(executable)
+                        ran = subprocess.run([str(executable)], env=env, text=True,
+                                             capture_output=True, timeout=10)
+                        native_witness.executable_hash(executable, executable_hash)
+                        (folder / (entry + '.native.json')).write_text(json.dumps({
+                            'compile': built.returncode, 'exit': ran.returncode,
+                            'stdout': ran.stdout, 'stderr': ran.stderr, 'binary_sha256': executable_hash}))
+                        kani.require(not ran.stdout and
+                            (ran.returncode, ran.stderr) == ((0, '') if entry == 'correct'
+                                else (101, 'NARROW_ROW_RETAINED_OLD\n')),
+                            'Native array control failed for an unrelated reason')
+                    results['classification'] = classification(results['correct'], results['incorrect'])
+                    records[label] = results
+                    unchanged()
     if expect_fixed:
         kani.require(all(record['classification'] == 'correct' for record in records.values()),
                      'Candidate still misrepresents an array write')
     else:
-        kani.require(records['u8-77-typed']['classification'] == 'incorrect-retained-old'
-                     and records['u32-77-typed']['classification'] == 'correct',
+        kani.require(records['flat-u8-77-typed']['classification'] == 'incorrect-retained-old'
+                     and records['flat-u32-77-typed']['classification'] == 'correct',
                      'Pinned diagnostic behavior changed; investigate before updating expectations')
     unchanged()
     artifacts = {str(path.relative_to(output)): kani.sha(path) for path in output.rglob('*')
