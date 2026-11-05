@@ -140,6 +140,8 @@ impl<B: Backing + provider::ResourceBacking> Pool<B> {
     #[requires(well_sized(physical_words(**physical)))]
     #[requires(physical_bound(self.backing, **physical))]
     #[ensures((^self).config == (*self).config)]
+    #[ensures(provider::backing_payload((^self).backing) == provider::backing_payload(self.backing))]
+    #[ensures(provider::backing_end((^self).backing) == provider::backing_end(self.backing))]
     #[ensures(physical_bound((^self).backing, ^*physical))]
     #[ensures(physical_key(^*physical) == physical_key(**physical))]
     #[ensures(physical_byte_key(^*physical) == physical_byte_key(**physical))]
@@ -162,6 +164,9 @@ impl<B: Backing + provider::ResourceBacking> Pool<B> {
         let config = snapshot!(self.config);
         let pages = snapshot!(page_count(**physical));
         let key = snapshot!(physical_key(**physical));
+        let byte_key = snapshot!(physical_byte_key(**physical));
+        let payload_before = snapshot!(provider::backing_payload(self.backing));
+        let backing_before = snapshot!(self.backing);
         self.validate_proof(ghost!(&**physical))?;
         let mut words = ghost!((**physical).control_mut());
         proof_assert!(bound(*self, **words));
@@ -171,6 +176,9 @@ impl<B: Backing + provider::ResourceBacking> Pool<B> {
         #[invariant(^*words == ^*final_words)]
         #[invariant(config_well_formed(self.config) && self.config == *config)]
         #[invariant(provider::backing_pages(self.backing) == *pages)]
+        #[invariant(*(**words).ward() == *byte_key)]
+        #[invariant(provider::backing_payload(self.backing) == *payload_before)]
+        #[invariant(provider::backing_end(self.backing) == provider::backing_end(*backing_before))]
         #[invariant(bound(*self, **words) && (**words).ward().thin().offset_logic(-ROOT_BYTES@) as *mut u8 == *key)]
         #[invariant(config.reserved_pages <= p && p <= *pages && *pages <= MAX_PAGES)]
         #[invariant(saved_valid(control_words(**words), *config, *pages))]
