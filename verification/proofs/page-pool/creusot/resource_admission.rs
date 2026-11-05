@@ -281,6 +281,7 @@ pub(super) fn actual_store_owner_witness() {
 fn committed_claim_borrowed_image(image: &mut [u8]) -> Result<Run, PoolError> {
     let original = snapshot!(image@);
     let pages = image.len() / PAGE_BYTES;
+    assert!(pages == 3usize);
     let (base, mut whole) = Perm::from_mut(image);
     ghost! {
         let _live = whole.inner.live();
@@ -311,6 +312,8 @@ fn committed_claim_borrowed_image(image: &mut [u8]) -> Result<Run, PoolError> {
     let root_before = snapshot!(root@);
     proof_assert!(root_before[0] == original[0]);
     let mut pool = unsafe { Pool::initialize_proof(backing, config, state.borrow_mut())? };
+    assert!(pool.config.reserved_pages == 1usize);
+    proof_assert!(page_count(*state) == 3usize);
     ghost! { super::super::claim::fresh_store_admitted(
         snapshot!(physical_words(*state)), config, pages); };
     proof_assert!(super::super::queries::all_owned(physical_words(*state), 1usize, 3usize, 0u64));
@@ -319,12 +322,16 @@ fn committed_claim_borrowed_image(image: &mut [u8]) -> Result<Run, PoolError> {
         config, 1usize, 1usize, snapshot!(pages), 1usize); };
     let first = super::super::claim::claim_committed_without_growth(
         &mut pool, 1, 1, state.borrow_mut())?;
+    assert!(pool.config.reserved_pages == 1usize);
+    proof_assert!(page_count(*state) == 3usize);
+    proof_assert!(1usize <= first.start && first.start@ + first.count@ <= 3);
     assert!(first.count == 1usize && (first.start == 1usize || first.start == 2usize));
     let remaining = if first.start == 1usize { 2usize } else { 1usize };
     proof_assert!(remaining != first.start && 1usize <= remaining && remaining < 3usize);
     proof_assert!(super::super::queries::all_owned(*initialized_words, remaining, remaining + 1usize, 0u64));
     // The first call's exact owner frame preserves the other committed page.
     proof_assert!(super::super::queries::all_owned(physical_words(*state), remaining, remaining + 1usize, 0u64));
+    ghost! { super::super::claim::chain_alignment_one(remaining); };
     ghost! { super::super::claim::committed_admit(snapshot!(physical_words(*state)),
         config, 1usize, 1usize, snapshot!(pages), remaining); };
     let first_words = snapshot!(physical_words(*state));
@@ -333,12 +340,22 @@ fn committed_claim_borrowed_image(image: &mut [u8]) -> Result<Run, PoolError> {
     assert!(second.count == 1usize);
     proof_assert!(first.start != second.start);
     proof_assert!(super::super::lookup::exact_run(*first_words, 1u64, first));
-    proof_assert!(super::super::lookup::exact_run(physical_words(*state), 1u64, first));
+    proof_assert!(super::super::owner_bits(physical_words(*state), first.start) == 1u64);
+    proof_assert!(super::super::updates::table_bit(physical_words(*state), HEAD_OFFSET, first.start));
+    proof_assert!(super::super::updates::table_bit(physical_words(*state), END_OFFSET, first.start));
+    ghost! { super::super::claim::chain_singleton_run(snapshot!(physical_words(*state)), 1u64, first); };
+    let before_release_state = snapshot!(*state);
+    let before_release_backing = snapshot!(pool.backing);
     let released = unsafe { pool.release_proof(
         Owner::Runtime, first, ghost! { state.control_mut() }) };
     assert!(match released { Ok(()) => true, _ => false });
+    ghost! { metadata_frame(before_release_backing, snapshot!(pool.backing),
+        before_release_state, snapshot!(*state)); };
     proof_assert!(super::super::queries::all_owned(physical_words(*state), first.start, first.start + first.count, 0u64));
-    proof_assert!(super::super::lookup::exact_run(physical_words(*state), 1u64, second));
+    proof_assert!(super::super::owner_bits(physical_words(*state), second.start) == 1u64);
+    proof_assert!(super::super::updates::table_bit(physical_words(*state), HEAD_OFFSET, second.start));
+    proof_assert!(super::super::updates::table_bit(physical_words(*state), END_OFFSET, second.start));
+    ghost! { super::super::claim::chain_singleton_run(snapshot!(physical_words(*state)), 1u64, second); };
     proof_assert!(root@ == *root_before);
     drop(pool);
     drop(state);
