@@ -7,6 +7,10 @@
 [files]
 "platform/kani/target_width.rs" = "07b65ba480102525beb335aea9cf8f60c71c850133aee0d1abddff93a6132b20"
 "platform/kani/target_width_negative.rs" = "fcca508519b883cf82b1efb4de652ea5f255b07cfafc6fa2c9b4156ce03e354a"
+
+"stable/kani/bytes.rs" = "00ccd31676b968f39ffca6eeb2e43fb62e398b89c78f88df2dd665cf00867c44"
+"stable/kani/bytes_negative.rs" = "1cff983c2c098981ebcff25a8c1b3164d85cf9fe3562d7ad0a5baa630bd72c38"
+"stable/kani/byte_support.rs" = "e5fb84f773be03da97914559163b195eb55ae612862d6e0bc35019ded486cc20"
 "allocator/kani/buddy.rs" = "918620765008990b0d01d7d3d1d92ce665ec5ce2a15b1dfa0993bf3cae621f25"
 "allocator/kani/buddy_bins.rs" = "74153f0d1a4876f08ecfb483c8ad65444f47b5c7760017c984d7e7878924dffb"
 "allocator/kani/buddy_bins_negative.rs" = "24e133267b2a16b9596f3eaf31d444a0aa5b39d8f2c38e7499cafe9672d635ad"
@@ -203,3 +207,14 @@
 
 [suites."target-width-negative"]
 "page_pool::proofs::negative_header_width_always_lossless" = ["platform/kani/target_width_negative.rs::negative_header_width_always_lossless"]
+
+[suites."stable-bytes-positive"]
+"adapter::proofs::checked_full_domain" = ["stable/kani/bytes.rs::checked_full_domain"]
+"adapter::proofs::stable64_scalar_operands" = ["stable/kani/bytes.rs::stable64_scalar_operands"]
+"adapter::proofs::actual_read_window" = ["stable/kani/bytes.rs::actual_read_window", "stable/kani/byte_support.rs::stable64_size", "stable/kani/byte_support.rs::stable64_read"]
+"adapter::proofs::actual_write_window" = ["stable/kani/bytes.rs::actual_write_window", "stable/kani/byte_support.rs::stable64_size", "stable/kani/byte_support.rs::stable64_write"]
+"adapter::proofs::actual_invalid_io_frames" = ["stable/kani/bytes.rs::actual_invalid_io_frames", "stable/kani/byte_support.rs::stable64_size"]
+"adapter::proofs::actual_empty_zero_capacity" = ["stable/kani/bytes.rs::actual_empty_zero_capacity", "stable/kani/byte_support.rs::stable64_size", "stable/kani/byte_support.rs::stable64_read", "stable/kani/byte_support.rs::stable64_write"]
+
+[suites."stable-bytes-negative"]
+"adapter::proofs::negative_write_changes_neighbor" = ["stable/kani/bytes_negative.rs::negative_write_changes_neighbor", "stable/kani/byte_support.rs::stable64_size", "stable/kani/byte_support.rs::stable64_write"]
