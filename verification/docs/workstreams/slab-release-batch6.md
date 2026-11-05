@@ -102,8 +102,31 @@ this model. General memory-model and compiler correctness remain trusted/open.
 
 ## Qualification and reproduction
 
-Final frozen qualification is pending at this authoring checkpoint. Development
-checks are not relabelled as final results. The normal runner independently
+Final qualification uses factory
+`25d6b24b8f954cd6a6d426a550ec49b4b41c1597`, unchanged SDK
+`409a7176096c06c2dd9b7e491e8dc630951e83b4`, Kani 0.68.0/CBMC 6.11.0,
+and unchanged 90-second per-harness caps with one solver worker.
+
+| Scope | Final observed result |
+| --- | --- |
+| Actual nonfinal paths | Four harnesses, 32 required covers, all checks pass; reported solver duration 216.208 seconds |
+| Conditional final dispatch model | Four harnesses, 14 required covers, all checks pass; 16.028 seconds |
+| Actual-path payload fault control | One harness/one cover; only its designated false assertion fails; exact exit one; 6.357 seconds |
+| Dispatch-model membership fault control | One harness/one cover; only its designated false assertion fails; exact exit one; 0.552 seconds |
+| Quarantined representation comparison | Six harnesses/six covers reproduce the exact mixed false-theorem pattern; both native compilers execute all correct clients and reject every false client at its exact assertion |
+
+The normal complete command and separate diagnostic command both finish through
+their intended gates. The latter still exports no theorem or producer ticket.
+Independent reconsumption rechecks source, complete staging, metadata,
+factory/SDK, pinned tools, reports and logs, together with every recorded native
+artifact and compiler hash. All checks pass at the frozen source identity.
+All **336 verification-tool tests** pass, including fourteen new source-path,
+inventory, provenance and diagnostic-admission regressions. Documentation links,
+research indexes and baseline whitespace checks pass. Solver durations above
+are not product instruction, latency or memory measurements.
+
+Development results retain their earlier unqualified scopes and are not
+relabelled as this frozen qualification. The normal runner independently
 derives source obligations, authenticates pinned tools, and rechecks source,
 complete staged files, metadata and factory/SDK identities before consuming
 complete reports and diagnostic logs. Required fault controls reject a claim
