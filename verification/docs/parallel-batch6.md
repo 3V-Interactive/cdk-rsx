@@ -56,6 +56,19 @@ prove the verifier's general memory model; operation-specific UNLINK controls
 address the admitted allocation path only. No SDK bug was confirmed by this
 finding and no production code was changed to appease the model.
 
+The [final Astra addendum](reviews/astra-foundation-batch6-20261105.md) reviews
+all ten proof scopes and repaired caller paths. The authenticated
+[Opus 5.5 MAX follow-up](reviews/opus-admission-final-batch6-20261105.md) is a
+bounded source-only admission review at `b4c8df2b`, with no blocker in wiring
+or context checks. Its three nonblocking format recommendations were reproduced
+and repaired in both screens at
+`1ddefde26c6118ca3410d5320b6475e936b1a84b`; 56 focused tests and all **436
+combined tests** pass (15.487 and 220.638 seconds). Astra independently audited
+that four-file patch and found no blocker. The larger final Fable attempt
+timed out without a result and is not counted; its completed initial review
+retains its original scope and identity. General diagnostic completeness,
+compiler/verifier soundness and the physical ownership/VM frontiers remain open.
+
 ## Integration and operating rules
 
 At most four workers run alongside the integrating agent, including nested and
