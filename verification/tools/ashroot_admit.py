@@ -26,14 +26,14 @@ def stage(output):
     originals = '\n'.join('#[trusted]\n' + item(source, 'fn ' + name + '(' if name == 'charge'
         else 'fn admit<K: Copy + Ord>(') for name in ('charge', 'admit'))
     (output / 'src/lib.rs').write_text('#![allow(dead_code, unused_imports)]\n'
-        'use creusot_std::prelude::trusted;\nuse std::collections::BTreeSet;\n'
-        + context + originals + '\nmod proof;\n')
+        '#![feature(allocator_api)]\nuse creusot_std::prelude::{trusted, DeepModel};\nuse std::collections::BTreeSet;\n'
+        + context.replace('pub struct RowId<K> {', '#[derive(DeepModel)]\npub struct RowId<K> {') + originals + '\nmod proof;\n')
     checked = []
     for name in ('charge', 'admit'):
         signature = 'fn charge(' if name == 'charge' else 'fn admit<K: Copy + Ord>('
         body = item(source, signature).replace('fn ' + name, 'fn ' + name + '_checked', 1)
         if name == 'admit':
-            body = body.replace('charge(', 'charge_checked(')
+            body = body.replace('charge(', 'charge_checked(').replace('K: Copy + Ord>', 'K: Copy + Ord + DeepModel>')
         checked.append((PROOFS / (name + '.attrs')).read_text() + body)
     (output / 'src/proof.rs').write_text('use super::*;\nuse creusot_std::prelude::*;\n#[path="stdlib.rs"] mod stdlib;\n'
         + '\n'.join(checked) + '\n')

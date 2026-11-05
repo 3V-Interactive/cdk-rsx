@@ -2,24 +2,24 @@
 // verified BTreeSet internals or physical allocation/ownership producers.
 use super::*;
 use creusot_std::logic::FSet;
-use std::{borrow::Borrow, collections::TryReserveError};
+use std::{alloc::Allocator, borrow::Borrow, collections::TryReserveError};
 
 #[trusted]
 #[logic(opaque)]
-pub fn contents<T>(set: BTreeSet<T>) -> FSet<T> { dead }
+pub fn contents<T: DeepModel, A: Allocator>(set: BTreeSet<T, A>) -> FSet<T::DeepModelTy> { dead }
 
 extern_spec! {
-    impl<T: Ord> BTreeSet<T> {
+    impl<T: Ord + DeepModel, A: Allocator> BTreeSet<T, A> {
         #[check(terminates)]
-        #[ensures(result == contents(*self).contains(*value))]
-        fn contains(&self, value: &T) -> bool;
+        #[ensures(result == contents(*self).contains(value.deep_model()))]
+        fn contains<Q: ?Sized + Ord + DeepModel<DeepModelTy = T::DeepModelTy>>(&self, value: &Q) -> bool where T: Borrow<Q>;
 
         #[check(terminates)]
-        #[ensures(contents(^self) == contents(*self).insert(value))]
-        #[ensures(result == !contents(*self).contains(value))]
+        #[ensures(contents(^self) == contents(*self).insert(value.deep_model()))]
+        #[ensures(result == !contents(*self).contains(value.deep_model()))]
         fn insert(&mut self, value: T) -> bool;
     }
-    impl<T> Vec<T> {
+    impl<T, A: Allocator> Vec<T, A> {
         #[check(terminates)]
         #[ensures((^self)@ == self@)]
         fn try_reserve(&mut self, additional: usize) -> core::result::Result<(), TryReserveError>;
