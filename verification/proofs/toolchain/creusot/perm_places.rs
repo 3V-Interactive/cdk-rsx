@@ -67,7 +67,7 @@ mod translation {
     // Escaping reference creation is retained, using the original erasure rule.
     #[requires(false)]
     #[erasure(super::escaping)]
-    unsafe fn checked_escaping<'a>(pointer: *const Header, own: Ghost<&Perm<*const Header>>) -> &'a Header {
+    unsafe fn checked_escaping<'a>(pointer: *const Header, own: Ghost<&'a Perm<*const Header>>) -> &'a Header {
         unsafe { Perm::as_ref(pointer, own) }
     }
 }
@@ -84,14 +84,8 @@ unsafe fn immutable_index(pointer: *mut Header, replacement: *mut Header, trace:
     unsafe { (*pointer).words[switch(&mut cursor, replacement, trace)] = value; }
 }
 #[trusted]
-fn permission_effect<'a>(pointer: &mut *mut Header, replacement: *mut Header, own: Ghost<&'a mut Perm<*const Header>>) -> Ghost<&'a mut Perm<*const Header>> {
-    *pointer = replacement;
-    own
-}
-#[trusted]
-unsafe fn permission_after(mut pointer: *mut Header, replacement: *mut Header, index: usize, value: u64,
-    own: Ghost<&mut Perm<*const Header>>) {
-    let _ = permission_effect(&mut pointer, replacement, own);
+unsafe fn permission_after(mut pointer: *mut Header, replacement: *mut Header, index: usize, value: u64) {
+    pointer = replacement;
     let selected = pointer;
     unsafe { (*selected).words[index] = value; }
 }
@@ -109,8 +103,23 @@ mod capture_translation {
     #[erasure(super::permission_after)]
     unsafe fn checked_permission_after(mut pointer: *mut Header, replacement: *mut Header, index: usize, value: u64,
         own: Ghost<&mut Perm<*const Header>>) {
-        let returned = permission_effect(&mut pointer, replacement, own);
+        let returned = { pointer = replacement; own };
         let selected = pointer;
         unsafe { (*Perm::as_mut(selected, returned)).words[index] = value; }
+    }
+}
+
+#[trusted]
+unsafe fn permission_counter(pointer: *const Header, calls: &mut usize) -> u64 {
+    *calls += 1;
+    unsafe { (*pointer).words[0] }
+}
+mod permission_translation {
+    use super::*;
+    #[requires(false)]
+    #[erasure(super::permission_counter)]
+    unsafe fn checked_permission_counter(pointer: *const Header, calls: &mut usize,
+        own: Ghost<&Perm<*const Header>>) -> u64 {
+        unsafe { (*Perm::as_ref(pointer, { *calls += 1; own })).words[0] }
     }
 }
