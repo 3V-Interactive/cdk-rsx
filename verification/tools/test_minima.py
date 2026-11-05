@@ -1,0 +1,82 @@
+"""Minima's conditional target witnesses must preserve source and useful work."""
+import os
+from pathlib import Path
+import tempfile
+import unittest
+from unittest.mock import patch
+
+import minima_owner as owner
+import minima_targets as target
+
+
+def execution(mode='fixed'):
+    return {'mode': mode, 'directWasm': True, 'pocketIc': True,
+            'response': [32, 31 if mode == 'fixed' else 29],
+            'work': [{'count': count, 'completed': str(count), 'instructions': str(211 + 71 * count)}
+                     for count in (0, 1, 1024, 4096)]}
+
+
+class MinimaWitnessAdmission(unittest.TestCase):
+    def test_full_target_work_is_required(self):
+        for mode in ('baseline', 'fixed'):
+            target.validate_execution(execution(mode), mode)
+        for mutate in (lambda r: r['work'].pop(),
+                       lambda r: r['work'].reverse(),
+                       lambda r: r['work'][2].update(completed='1023'),
+                       lambda r: r['work'][1].update(count=True),
+                       lambda r: r.update(response=[64, 31]),
+                       lambda r: r.update(directWasm=1),
+                       lambda r: r.update(pocketIc=False)):
+            value = execution()
+            mutate(value)
+            with self.subTest(value=value), self.assertRaises(RuntimeError):
+                target.validate_execution(value, 'fixed')
+
+    def test_accounting_rejects_noncanonical_or_missing_counters(self):
+        for instructions in ('-1', '1.5', '01', '', None, True, 1):
+            value = execution()
+            value['work'][1]['instructions'] = instructions
+            with self.subTest(instructions=instructions), self.assertRaises(RuntimeError):
+                target.validate_execution(value, 'fixed')
+        for key in execution():
+            value = execution()
+            del value[key]
+            with self.subTest(key=key), self.assertRaises(RuntimeError):
+                target.validate_execution(value, 'fixed')
+
+    def test_node_injection_and_shared_cache_environment_are_removed(self):
+        names = ('NODE_OPTIONS', 'NODE_PATH', 'NODE_COMPILE_CACHE', 'NODE_V8_COVERAGE')
+        with patch.dict(os.environ, {name: '/unrelated' for name in names}):
+            env = target.execution_environment()
+        self.assertTrue(all(name not in env for name in names))
+        self.assertIn('PATH', env)
+
+    def test_complete_dependency_tree_and_links_are_sealed(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            base = Path(temporary)
+            sealed = base / 'modules'
+            sealed.mkdir()
+            source = sealed / 'module.mjs'
+            source.write_text('export const value = 1;')
+            original = target.tree_hash(sealed)
+            source.write_text('export const value = 2;')
+            self.assertNotEqual(target.tree_hash(sealed), original)
+            outside = base / 'external'
+            outside.mkdir()
+            (outside / 'loaded.mjs').write_text('outside sealed tree')
+            (sealed / 'foreign').symlink_to(outside, target_is_directory=True)
+            with self.assertRaisesRegex(RuntimeError, 'leaves its sealed tree'):
+                target.tree_hash(sealed)
+
+    def test_unfinished_metadata_probe_cannot_become_a_theorem(self):
+        report = {'tools': {'kani': owner.kani.PIN['version'], 'rustc': owner.kani.PIN['rustc_version'],
+                           'cbmc': owner.kani.PIN['cbmc_version'] + ' pinned'},
+                  'metadata': {'target': owner.kani.PIN['target']},
+                  'verification_results': {'summary': {'status': 'incomplete', 'executed': 0,
+                       'total_harnesses': 1}, 'results': []}}
+        with self.assertRaises(RuntimeError):
+            owner.validate_report(report, 'probe', 1)
+
+
+if __name__ == '__main__':
+    unittest.main()
