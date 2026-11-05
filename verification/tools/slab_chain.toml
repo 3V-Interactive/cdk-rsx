@@ -6,10 +6,10 @@
 "allocator/kani/slab_chain_negative.rs" = "24ac5fca7062b58dc4b4656fa16db837254a1f326bc9e91439d9451d645f5f62"
 
 [model]
-sha256 = "71185754067686b5373696afba83f18308a59cb92c8df28b5d3e4a0131992755"
-proofs = ["push_occurrences", "remove_occurrences", "prepend_occurrences", "member_positive", "two_members", "chain_is_acyclic_unique", "issued_ownership_is_unique", "conditional_fresh_partition", "allocation_preserves_partition", "nonfinal_release_preserves_partition", "allocation_payload_frame", "release_link_frame", "reserved_stride_disjoint", "reservation_and_padding", "final_release_dispatch", "step_preserves_partition", "finite_history_partition", "ascending_occurrences", "filled_partition", "final_bump_and_full_to_partial", "nonmonotone_chain_exists", "nonempty_and_boundary_states_exist"]
+sha256 = "f3529886965dde15966a016fab579f2dbe930ddc00710a3a65b7760c4cd4a833"
+proofs = ["push_occurrences", "remove_occurrences", "prepend_occurrences", "member_positive", "two_members", "chain_is_acyclic_unique", "issued_ownership_is_unique", "conditional_fresh_partition", "allocation_preserves_partition", "nonfinal_release_preserves_partition", "allocation_payload_frame", "release_link_frame", "reserved_stride_disjoint", "reservation_and_padding", "final_release_dispatch", "step_preserves_partition", "finite_history_partition", "ascending_occurrences", "filled_partition", "final_bump_and_full_to_partial", "nonmonotone_chain_exists", "nonempty_and_boundary_states_exist", "cycle_is_invalid", "duplicate_is_invalid", "lost_tail_is_invalid", "cardinality_is_invalid", "live_prefix_is_not_a_step"]
 recursive_specs = ["occurrences"]
-obligations = 29
+obligations = 34
 
 [suites."slab-chain-geometry"]
 "transient::proofs::all_classes_reserve_complete_slots" = ["allocator/kani/slab_chain_geometry.rs::all_classes_reserve_complete_slots"]

@@ -31,14 +31,15 @@ SUITES = {
 NEGATIVES = {'slab-chain-negative': 'NEGATIVE_CONTROL_SLAB_CHAIN_USER_PREFIX',
              'slab-chain-list-negative': 'NEGATIVE_CONTROL_SLAB_CHAIN_STILL_FULL'}
 
-# Each control starts with the same independently proved nonmonotone chain.
-# Only the named invalid mutation changes; no new assumption is introduced.
+# Canonical model constructors and their positive invalidity proofs. Each exact
+# wrong-assertion control also invokes its checked invalidity theorem, so solver
+# incompleteness cannot be mistaken for evidence that the mutant is invalid.
 MUTATIONS = {
-    'cycle': 'State { links: s.links.update(7, 7), ..s }',
-    'duplicate': 'State { live: s.live.push(7), count: s.count + 1, ..s }',
-    'lost-tail': 'State { free: seq![7], ..s }',
-    'cardinality': 'State { count: s.count + 1, ..s }',
-    'live-prefix': 'State { initialized: after.initialized.update(2, 1), requested: after.requested.update(2, 8), ..after }',
+    'cycle': ('mutant_cycle', 'cycle_is_invalid'),
+    'duplicate': ('mutant_duplicate', 'duplicate_is_invalid'),
+    'lost-tail': ('mutant_lost_tail', 'lost_tail_is_invalid'),
+    'cardinality': ('mutant_cardinality', 'cardinality_is_invalid'),
+    'live-prefix': ('mutant_live_prefix', 'live_prefix_is_not_a_step'),
 }
 
 def manifest():
@@ -101,7 +102,8 @@ def run_source(suite, timeout):
     receipt = run_receipt.write(ROOT, output, {**checkout, 'staged': staged, 'sources': sources,
         'toolIdentity': tool, 'fragments': fragments, 'scope':
         'native64 all77 scalar geometry; conditional exact scalar/owned-u16/list components with typed real Slab/Heap, '
-        'arbitrary local counts/head/successor, separate initialized word frame; pointer offset/slot binding and '
+        'selected-bin empty/singleton lists only, pop bump==capacity, variable counts/head/successor, '
+        'separate initialized word frame; pointer offset/slot binding and '
         'full-stride owned span are consumer premises; NOT whole path, general chain embedding or allocator theorem'})
     env = kani.environment()
     env['CARGO_HOME'] = str(kani.TEMP / 'slab-chain-cargo-home')
@@ -129,10 +131,7 @@ def run_source(suite, timeout):
 
 def negative_source(source, kind):
     name = 'negative_' + kind.replace('-', '_')
-    preparation = ('''    nonfinal_release_preserves_partition(g, s, 0);
-    let after = release(g, s, 0);
-    assert(after.live[0] == 2);
-''' if kind == 'live-prefix' else '')
+    constructor, invalidity_proof = MUTATIONS[kind]
     check = ('    assert(partition(g, invalid));\n'
              '    let designated_slab_chain_fault = step(g, s, invalid);\n'
              if kind == 'live-prefix' else '    let designated_slab_chain_fault = partition(g, invalid);\n')
@@ -141,7 +140,8 @@ def negative_source(source, kind):
     let g = witness_geometry();
     let s = chain_witness();
     assert(partition(g, s));
-{preparation}    let invalid = {MUTATIONS[kind]};
+    {invalidity_proof}();
+    let invalid = {constructor}();
 {check}\
     assert(designated_slab_chain_fault);
 }}
