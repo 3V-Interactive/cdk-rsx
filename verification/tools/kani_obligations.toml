@@ -5,9 +5,9 @@
 # macros remain unqualified and fail this gate.
 
 [files]
-"allocator/kani/allocation_facade.rs" = "76b25f4d0e895d0804282aed9d0139f0596518f93002c2faa0a122c1f17e89c1"
-"allocator/kani/allocation_facade_negative.rs" = "66cd288bcffd01368d2a22baddf3c94b70482eea1b4513f92e4e80d352a348e9"
-"allocator/kani/allocation_facade_support.rs" = "68ac563178a72eb22fd0cb4a3d1f845e56696fc758b9bb4b47589dc66f29b70e"
+"allocator/kani/allocation_facade.rs" = "bf389e4e295026b8454b3a4a871f8bc403d9304456cfb8b332a4ae87524d4f41"
+"allocator/kani/allocation_facade_negative.rs" = "2385980e9505c2f0a652697be36b71097581e5a7a049956b4ec1ac89fe293f49"
+"allocator/kani/allocation_facade_support.rs" = "4d3e2f3e5272e83dc2525a198ec82d519c8261bae10c2ef4228521e5942f485f"
 "allocator/kani/buddy_bins_negative_support.rs" = "08a7e3ce93b896cd2f1bbd6361ee0f88942080098da52056475565aa20b2c4c6"
 "allocator/kani/buddy_bins_heap_negative.rs" = "a7f84a177571b87b2210ddcf5a042059aef48e19c16bafa33271a169c3dd805a"
 "allocator/kani/buddy_live_count_negative.rs" = "0261342b13034fd402c10fa7d547f9ba1ceda0642d28f9e98cde641e9cef78be"
@@ -255,11 +255,20 @@
 [suites."buddy-minimum-negative"]
 "transient::proofs::negative_minimum_uses_larger_operand" = ["allocator/kani/buddy_minimum_negative.rs::negative_minimum_uses_larger_operand"]
 
-[suites."allocation-facade"]
+[suites."allocation-facade-growth"]
 "transient::proofs::failed_growth_heap" = ["allocator/kani/allocation_facade_support.rs::failed_growth", "allocator/kani/allocation_facade_support.rs::owned_page"]
+"transient::proofs::failed_growth_hinted" = ["allocator/kani/allocation_facade_support.rs::failed_growth", "allocator/kani/allocation_facade_support.rs::owned_page"]
+
+[suites."allocation-facade-fast"]
+"transient::proofs::direct_resize_heap" = ["allocator/kani/allocation_facade_support.rs::direct_resize_fast", "allocator/kani/allocation_facade_support.rs::owned_page"]
+"transient::proofs::direct_resize_hinted" = ["allocator/kani/allocation_facade_support.rs::direct_resize_fast", "allocator/kani/allocation_facade_support.rs::owned_page"]
+
+[suites."allocation-facade-invalid"]
+"transient::proofs::invalid_resize_heap" = ["allocator/kani/allocation_facade_support.rs::invalid_resize", "allocator/kani/allocation_facade_support.rs::owned_page"]
+"transient::proofs::invalid_resize_hinted" = ["allocator/kani/allocation_facade_support.rs::invalid_resize", "allocator/kani/allocation_facade_support.rs::owned_page"]
 
 [suites."allocation-facade-failure-negative"]
-"transient::proofs::negative_failed_resize_releases_old" = ["allocator/kani/allocation_facade_support.rs::failure_release_control", "allocator/kani/allocation_facade_support.rs::owned_page"]
+"transient::proofs::negative_failed_resize_releases_old" = ["allocator/kani/allocation_facade_negative.rs::negative_failed_resize_releases_old", "allocator/kani/allocation_facade_support.rs::failed_growth", "allocator/kani/allocation_facade_support.rs::owned_page"]
 
 [suites."allocation-facade-fast-negative"]
 "transient::proofs::negative_fast_resize_loses_pointer" = ["allocator/kani/allocation_facade_support.rs::fast_pointer_control", "allocator/kani/allocation_facade_support.rs::owned_page"]
