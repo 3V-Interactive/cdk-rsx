@@ -2,6 +2,7 @@
 //! The ordinary full-effects proof remains in claim.rs. This view admits a real
 //! committed free interval and proves success without changing the page count.
 use super::*;
+use super::super::free_queries::all_occupied;
 
 #[check(ghost)]
 #[bitwise_proof]
