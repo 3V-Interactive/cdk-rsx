@@ -6,6 +6,11 @@ The complete combined resource/initialization scope is **not yet qualified**.
 Closed component proofs below are checkpoints, not a substitute for the final
 fresh producer, inventory, positive and negative runs over their union.
 
+The follow-up actual claim producer closes at `6f45aa71`: one complete report,
+52 main/imported goals and 400 leaves after fresh 179-file/657-goal enumeration.
+This removes the former outstanding producer, while final merged replay remains
+pending. Its checked tuple-history extensionality lemma adds no trust leaf.
+
 ## Real origin and separated authority
 
 The [admission client](../../proofs/page-pool/creusot/resource_admission.rs)

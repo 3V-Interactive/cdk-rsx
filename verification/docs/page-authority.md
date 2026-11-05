@@ -1,17 +1,17 @@
 # Page-authority verification
 
-The fresh integration at factory `fc2548d6` and SDK
-`409a7176096c06c2dd9b7e491e8dc630951e83b4` passes **148 proof files, 519
-reported goals and 2,061 discharged solver leaves**, covering **25 actual Pool
-methods**. Strict source erasure is enabled. The checked target is native
-x86-64 little-endian memory under the explicit resource assumptions below.
-This is not a proof of the complete allocation engine or its Wasm execution.
+The fifth-batch components check **25 actual Pool methods** at SDK
+`409a7176096c06c2dd9b7e491e8dc630951e83b4`. The current source has 179
+independently inventoried report files and 657 main/imported goals. Actual claim
+closes at `6f45aa71`; complete merged proof/control replay is pending.
+Strict source erasure remains enabled. The checked target is native x86-64
+little-endian under the explicit physical trust below.
 
-The [parallel report](parallel.md) preserves component commits and earlier
-qualification identities, including the previous 101-file checkpoint at factory
-`3055228a61f24a93713692ddbf7b514c91df0c51` and SDK
-`757bf506bb84c6487d6b367d56bb7f7bed96aea3`. Reported solver leaves depend on
-proof decomposition; they are not a coverage percentage.
+The [parallel report](parallel.md) preserves earlier qualifications, including
+factory `fc2548d6`'s 148 reports, 519 goals and 2,061 leaves, and the earlier
+101-file checkpoint. Those historical whole-page word-resource results are not
+relabelled as new byte-resource proofs. Solver leaf counts depend on decomposition
+and are not a coverage percentage.
 
 ## Checked implementation
 
@@ -32,7 +32,7 @@ order, closure captures and effects under the same strict comparison.
 | `contains`, `first_occupied`, `next_free` | Ownership coverage, earliest occupied page and exact first free page under their admitted bounds |
 | `adjacent_boundary`, `containing` | Nearest inclusive boundary and exact committed run, including separate adjacent same-owner runs |
 | `initialize` | Complete initial headers, reserved/protected Control coverage, partition/summaries, root-byte frame and classified errors |
-| `claim` | Originally free, bounded, absolutely aligned exact allocation; precise owner/head/end changes; saved-format preservation and exact growth/error count effects |
+| `claim` | Originally free, bounded, absolutely aligned exact allocation; precise owner/head/end changes; saved-format preservation, exact growth/error counts, zero-request history and just-returned Store initialization |
 | `release` | Exact current non-Control run acceptance iff; precise removal, invariant preservation and unchanged rejection |
 | `validate` | Ok iff arbitrary saved words satisfy the complete format, partition and summary invariants, using an independent physical count |
 | `recover_runtime` | Validates before writes; corrupt rejection is unchanged; removes all and only Runtime runs while preserving every exact Store/Control run |
@@ -66,25 +66,38 @@ retain partial-correctness scope. No termination waiver is introduced.
 
 ## Primitive and target boundary
 
-The model uses a nonduplicable `Perm<*const [u64]>` tied to the backing identity,
-with an independently represented physical count. An arbitrary ghost sequence
-cannot substitute for that permission. Pinned growth/control operations require
-an already-exposed, live, aligned full control page: **page_count >= 1**.
-Owning initialized capacity alone does not establish that condition. Its
-allocation must remain pinned and disjoint from the pool/configuration objects.
-Validation may still observe a zero count and reject the saved image.
+The private `PhysicalState` borrows a nonduplicable `Perm<*const [u8]>` over
+metadata **[512,65536)**, with an independently bound physical count. Its word
+view decodes little-endian bytes without an aligned u64 cast. Indices below
+512/8 are virtual zero padding, not observations of Store roots. Real root
+preservation follows from disjoint authority, rather than padding values.
 
-Raw word access, physical count/pointer observation, bounded pointer addition,
-metadata memset and payload-zero calls remain explicit physical primitives.
-Growth assumes the documented exact, failure-atomic count contract and preservation
-of existing words. The zeroing bridge bounds each call's payload range and
-preserves the control-page frame. The exported claim contract does not record
-the zero request or prove initialized Store bytes; both that handoff and actual
-payload-byte contents remain open. The [independent review](reviews/claude-foundation-20261105.md)
-explains the distinction between a checked call-site condition and an exported
-consumer guarantee.
-The [initialization note](workstreams/initialize.md) records the exposed-page
-admission correction and the open empty-memory provisioning step.
+The [fixed native constructor](workstreams/resources.md) starts from an actual
+exclusive byte image, splits root/metadata/payload permissions and retains a
+shared root loan through actual source-erased initialization, optional Store
+claim and installation. Current and ultimate payload/control frames reconnect
+the final bytes to the original owner. A dirty three-page witness checks cleared
+allocation endpoints and untouched root/neighbor bytes. This proof-side
+BorrowedBacking owns one quiescent payload slice; it is not SDK bootstrap or
+arbitrary live application-payload admission.
+
+The [claim handoff](workstreams/initialization-handoff.md) exports the exact
+ordered zero request on the previously exposed Store prefix, and initializes
+the returned Store run using clearing plus conditional fresh-growth zeros.
+Runtime allocation and explicit handout conservatively invalidate clean flags.
+The flags/events are ghost data; they do not promise zero bytes after caller
+writes. Concrete native zero bodies are separately checked using the named std
+Copy-fill contract.
+
+Generic raw reads/writes, pointer observation/addition, metadata memset,
+payload zeroing and pinned exact/failure-atomic growth remain explicit physical
+TCB. Separately checked concrete methods qualify matching laws by source review;
+they do not mechanically replace the generic trusted leaves. The pinned growth
+subclass is stronger than production Backing, which permits native relocation
+when loans have ended. `page_count >= 1` still requires an already exposed live
+control page. Built-in Vec/Wasm admission, empty provisioning, moving growth,
+actual VM/world authority and typed callback transport remain open. A pure
+receiver-only page function cannot model changing memory for unit WasmBacking.
 
 Six narrow comparison imports require fresh actual-source Kani results, matching
 native targets, checked model correspondence and derive-body checks across the
@@ -113,18 +126,20 @@ word obligations and 12 abstract authority obligations. They are not silently
 imported as axioms into the source proof. The actual claim/recovery/accounting
 methods above have their own checked connections and arithmetic lemmas.
 
-The [engine work](workstreams/engine.md) separately checks four actual buddy
-geometry/bitmap contracts and three local bin-link contracts. Full split/coalesce,
-slab, resize and arbitrary allocation histories remain open: the bounded span
-research timed out and is explicitly unqualified. Native synchronization and
-caller ownership/liveness of released pointers are further obligations.
+The [allocator refinement](workstreams/allocator-refinement.md) checks actual
+geometry helpers, metadata producers and the complete coalescing/insertion
+fragment with real owning clients. Its seven cross-verifier leaves remain
+explicit. [Global bins](workstreams/global-bins.md) cover both heap policies and
+a separate conditional history model. Complete acquire/release, physical span
+ownership and search completeness still require composition. The [slab checks](workstreams/slab.md)
+retain their stated local-list and ordinary-Heap class-zero bounds.
 
-The [platform work](workstreams/platform.md) checks eight native arithmetic/query
-harnesses, actual Run byte geometry and both real profile constants under an
-explicit Wasm primitive-count model. Actual wasm32 compilation is checked;
-that is not a formal target proof. Allocating/relocating Vec operations, initial
-permission construction, raw byte/word representation and payload preservation
-remain open. A higher layer may reuse only contracts with matching assumptions.
+The [platform](workstreams/platform.md) and [target](workstreams/targets-config.md)
+checks distinguish native arithmetic, real target compilation and one actual
+PocketIC wasm32 saved-header example. They do not prove general Wasm execution.
+[Stable bytes](workstreams/stable-bytes.md) have full scalar bounds/operands but
+explicitly finite byte windows; exclusive stable authority and Hylix/Minima
+ownership remain separate. Consumers may reuse only matching guarantees.
 
 ## Bugs and runtime cost
 

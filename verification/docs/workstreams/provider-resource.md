@@ -6,6 +6,10 @@ This work continues the [physical byte checkpoint](physical.md) and addresses
 one part of the [foundation handoff](../foundation.md): obtaining useful
 exclusive byte loans from an actual owner, without inventing page observations.
 
+The fifth batch [constructs usable metadata byte resources](resources.md) and
+composes actual Pool operations with a separate root loan. The pilot and counts
+below retain their original fourth-batch source identity.
+
 ## Checked producer and resource pilot
 
 The actual `VecBacking::pages` body is checked with strict Creusot erasure. Its
@@ -51,8 +55,8 @@ new checked code. Do not count this as a complete production-provider proof.
 
 ## Root-loan boundary
 
-The existing page-pool proof owns one `Perm<*const [u64]>` spanning the entire
-control page, including root bytes. Its mutable whole-page token is not yet a
+At this historical checkpoint, the page-pool proof owned one `Perm<*const [u64]>` spanning the entire
+control page, including root bytes. Its mutable whole-page token was not a
 proof that provider operations may coexist with an outstanding root callback.
 The product intentionally avoids materializing references across those roots;
 metadata framing alone does not discharge that alias/resource obligation.
@@ -64,13 +68,13 @@ tries to resize the original Vec while the resource remains live and must fail
 at exactly its E0499 borrow conflict. This is distinct from proving a Wasm growth
 that preserves separate live root/control/payload capabilities.
 
-No typed u8-to-u64 permission transport, eight-byte alignment, original opaque
-`backing_key` binding, integer-offset/provenance lifting or existing
-`PhysicalState` constructor is established. The original physical TCB is not
-silently replaced by this byte adapter. Empty-image allocation/provisioning,
-Vec relocation and capacity growth, actual `VecBacking::zero`/payload clearing,
-`WasmBacking`, and actual runtime/callback composition remain open. A new trusted
-Wasm constructor would state a new premise rather than verify these boundaries.
+That pilot did not establish typed u8-to-u64 permission transport, alignment,
+opaque backing-key binding, integer-offset/provenance lifting or a constructor
+for the then-existing PhysicalState. The later [resource work](resources.md)
+uses metadata bytes directly instead; the separate [native zero proof](initialization-handoff.md#actual-native-clear)
+checks the actual Vec clear wrapper. Built-in admission, empty provisioning,
+relocation/growth, Wasm/world authority and actual callback composition remain
+open. A trusted Wasm constructor alone would add a premise.
 
 ## Source, tools and controls
 

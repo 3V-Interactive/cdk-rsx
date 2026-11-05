@@ -20,7 +20,7 @@ separate checked local effects from still-open provider and global ownership
 contracts. Experimental Kani function-contract reuse is currently
 [unqualified](docs/composition.md).
 
-The latest checkpoints add a [native split-byte resource producer](docs/workstreams/provider-resource.md)
+The earlier checkpoints add a [native split-byte resource pilot](docs/workstreams/provider-resource.md)
 and [coalescing steps with a separate partition model](docs/workstreams/buddy-induction.md).
 Independent maximum-effort reviews by [Astra](docs/reviews/astra-foundation-20261104.md)
 and [Claude Fable 5.1](docs/reviews/claude-foundation-20261105.md) guide the next
@@ -28,7 +28,9 @@ handoffs. The [report inventory gate](docs/report-inventory.md) and
 [Kani input authentication](docs/workstreams/kani-provenance.md) address the
 reviews' concrete qualification gaps.
 
-The fifth batch adds [source configuration and target-width checks](docs/workstreams/targets-config.md),
+The fifth batch adds [usable fixed native byte resources](docs/workstreams/resources.md)
+and the actual [Store initialization handoff](docs/workstreams/initialization-handoff.md),
+with final merged qualification recorded separately in the parallel report. It also adds [source configuration and target-width checks](docs/workstreams/targets-config.md),
 [stable read/write checks](docs/workstreams/stable-bytes.md), and
 [diagnostic/report admission repairs](docs/workstreams/gate-hygiene.md).
 The [allocator refinement](docs/workstreams/allocator-refinement.md) checks the
@@ -48,8 +50,8 @@ local bin effects; full allocation histories remain open. The
 from physical permissions and real target compilation. Use
 [composition](docs/composition.md) before reusing a contract across layers or tools.
 The [physical byte checks](docs/workstreams/physical.md) qualify selected raw
-read/write bodies in an owned native window; provider permission construction
-remains open.
+read/write bodies in an owned native window. Fixed native resource construction
+is covered separately above; built-in Vec/Wasm and moving growth remain open.
 The original [assessment](docs/allocator.md) and [pilot](docs/allocator-pilot.md)
 preserve the research and explicitly unqualified experiments.
 

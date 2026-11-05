@@ -42,6 +42,11 @@ termination obligation remains documented in the main composition scope.
 
 ## Provider boundary
 
+The resource description in this original checkpoint is historical. The fifth
+batch [resource interface](resources.md) replaces the full-page u64 permission
+with metadata-only bytes and a checked fixed native owner/root-loan composition.
+Its primitive, growth and target limits remain explicit.
+
 `provider.rs` gives initialization and validation one shared physical resource.
 Private, non-Copy `PhysicalState` holds a unique mutable borrow of the actual
 `Perm<*const [u64]>` plus a private page count. There is no safe constructor or
