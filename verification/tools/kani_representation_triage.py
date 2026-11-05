@@ -17,15 +17,17 @@ import slab_release_representation as comparison
 
 
 def files(directory):
-    return {str(p.relative_to(directory)): kani.sha(p)
-            for p in sorted(directory.rglob('*')) if p.is_file()}
+    kani.require(directory.is_dir() and not directory.is_symlink(), 'Invalid lowering directory')
+    result = {}
+    for path in sorted(directory.rglob('*')):
+        kani.require(not path.is_symlink(), 'Changed lowering artifact: symlink ' + str(path))
+        if path.is_file():
+            result[str(path.relative_to(directory))] = kani.sha(path)
+    return result
 
 
 def verify_files(directory, expected):
-    for name, digest in expected.items():
-        path = directory / name
-        kani.require(path.is_file() and not path.is_symlink()
-                     and kani.sha(path) == digest, 'Changed lowering artifact: ' + name)
+    kani.require(files(directory) == expected, 'Changed lowering artifact inventory or content')
 
 
 def source_paths():
@@ -60,9 +62,13 @@ def run(timeout):
     (output / 'mir').mkdir()
     original, tail, fragment, staged = slab_release.stage(output, comparison.PROOF.name)
     argv = arguments(output, timeout)
+    env = kani.environment()
+    env['CARGO_HOME'] = str(kani.TEMP / 'representation-cargo-home')
+    env['RUSTFLAGS'] = ('--edition=2024 -A dead_code --check-cfg=cfg(test) '
+                        '-Zdump-mir=link_slab -Zdump-mir-dir=' + str(output / 'mir'))
     metadata = {**checkout, 'sources': before, 'staged': staged, 'toolIdentity': tool,
                 'status': 'EXPERIMENTAL_UNQUALIFIED', 'sourceFragment': fragment,
-                'argv': [str(x) for x in argv]}
+                'argv': [str(x) for x in argv], 'rustflags': env['RUSTFLAGS']}
     receipt = run_receipt.write(kani.ROOT, output, metadata)
 
     def verify():
@@ -73,10 +79,6 @@ def run(timeout):
                      'Representation production prefix or fixture changed')
         kani.kani_install.verify(tool, kani.TEMP)
 
-    env = kani.environment()
-    env['CARGO_HOME'] = str(kani.TEMP / 'representation-cargo-home')
-    env['RUSTFLAGS'] = ('--edition=2024 -A dead_code --check-cfg=cfg(test) '
-                        '-Zdump-mir=link_slab -Zdump-mir-dir=' + str(output / 'mir'))
     print('UNQUALIFIED lowering triage: ' + str(output), flush=True)
     with (output / 'run.log').open('w') as log:
         result = subprocess.run([str(x) for x in argv], cwd=kani.ROOT, env=env,

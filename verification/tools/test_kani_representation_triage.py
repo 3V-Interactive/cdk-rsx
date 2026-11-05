@@ -27,6 +27,11 @@ class LoweringTriage(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, 'Changed lowering artifact'):
                 triage.verify_files(folder, expected)
             artifact.write_bytes(b'retained stage')
+            extra = folder / 'unsealed.goto'
+            extra.write_bytes(b'new stage')
+            with self.assertRaisesRegex(RuntimeError, 'Changed lowering artifact'):
+                triage.verify_files(folder, expected)
+            extra.unlink()
             backup = folder / 'elsewhere'
             artifact.rename(backup)
             artifact.symlink_to(backup)
