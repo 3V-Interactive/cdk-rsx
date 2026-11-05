@@ -153,3 +153,12 @@ The [LINK representation comparison](workstreams/slab-release-batch6.md) is
 owner representation. No report or producer ticket from that diagnostic may be
 used as a premise. Passing operation-specific UNLINK controls or byte/byte
 fixtures does not establish a general compiler or memory-model theorem.
+
+Authored helper assertions must be registered in the source-obligation inventory
+and their valid paths must be reachable; every intentionally false control must
+fail at its designated property with the exact report population and exit code.
+Current-source audits check helper assertions separately from implicit overflow,
+bounds and forbidden-call panic properties, which may correctly be unreachable.
+General automatic discovery/enforcement of every future helper assertion is
+not established by the current registry. This remains an explicit verification
+authoring and review obligation, not a production runtime check.

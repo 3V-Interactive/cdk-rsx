@@ -186,3 +186,13 @@ The five source/semantic/model controls retain their complete component
 qualification at `d1bfb56e`; this positive integration run does not relabel them
 as fresh controls in this checkout. The experiment worktree was audited and
 removed after merging its source and preserving its notes.
+
+
+The [sixth-batch release extension](buddy-release-batch6.md) strengthens the
+current contracts with universal conservation over all cells of the same
+coalesce/insertion execution, composes the actual nonfinal release counter
+prefix on the same header, and adds owning clients. The current pipeline has
+20 reports/101 goals/258 leaves and seven controls at its recorded source.
+The [acquisition consumer](buddy-acquire-batch6.md) includes those producers in
+its 25-report/137-goal/375-leaf pipeline; these overlapping totals must not be
+added. Earlier checkpoint identities above retain their original scopes.

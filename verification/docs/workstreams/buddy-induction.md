@@ -151,3 +151,10 @@ both already-existing distributions. Subsequent model runs require that private
 home and an existing pinned compiler before invoking Verus, with no installation
 command. The qualified positive/negative runs emit no missing-toolchain warning.
 Shared-installation audit and cleanup belong to the integration owner.
+
+
+The [sixth-batch source release contracts](buddy-release-batch6.md) now lift the
+actual loop's per-cell laws to universal same-execution conservation and compose
+the actual nonfinal counter prefix. The abstract partition model here remains
+a separate conditional theorem; universal metadata conservation still does not
+construct physical span or payload ownership.
