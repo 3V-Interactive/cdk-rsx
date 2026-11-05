@@ -126,6 +126,59 @@ def one_error_compiler_summary(line):
                         r'(?:; [1-9][0-9]* warnings? emitted)?', line) is not None
 
 
+def diagnostic_text(log):
+    return re.sub(r'\x1b\[[0-?]*[ -/]*[@-~]', '', log)
+
+
+def require_no_fatal_diagnostics(log, allowed_errors):
+    """Ordinary error lines must already pass the caller's exact context check."""
+    allowed = set(allowed_errors)
+    fatal = re.compile(r'^[ \t]*(?:'
+        r'(?:[A-Za-z0-9_./-]+:[ \t]+)?(?:error(?:\[[^]]+\])?|fatal(?: error| exception)?|llvm error|cbmc error):'
+        r'|thread\b.*\bpanicked at\b|panicked at\b|internal compiler error\b'
+        r'|terminate called\b|segmentation fault\b|bus error\b|aborted(?:\s|$)|killed(?:\s|$)'
+        r'|process didn.t exit successfully:.*\bSIG(?:SEGV|ABRT|BUS)\b'
+        r'|\[(?:ERROR|FATAL)(?:\s|\]))', re.I)
+    for line in diagnostic_text(log).splitlines():
+        if line.strip() in allowed or line.lstrip().lower().startswith('warning:'):
+            continue
+        require(not fatal.search(line), 'Fatal compiler/prover diagnostic: ' + line.strip())
+        if line.lstrip().startswith('{'):
+            try:
+                message = json.loads(line)
+            except (ValueError, TypeError):
+                continue
+            if isinstance(message, dict) and message.get('reason') == 'compiler-message':
+                message = message.get('message')
+            require(not isinstance(message, dict) or message.get('level') not in ('error', 'fatal', 'ice'),
+                    'Fatal JSON compiler diagnostic')
+
+
+def require_logical_rejection(log, exit_code, main_goal):
+    log = diagnostic_text(log)
+    errors = re.findall(r'^[ \t]*(?:Error:|error:|error\[[^]]+\]:).*$', log, re.MULTILINE)
+    errors = [line.strip() for line in errors]
+    require(type(exit_code) is int and exit_code == 1,
+            'Logical control requires exit code 1')
+    require(re.findall(r'^Goal Coma\.([^:\s]+):', log, re.MULTILINE) == [main_goal]
+            and errors == ['Error: 1 unproved file', "Error: 'why3find prove' failed"],
+            'Unexpected logical control diagnostics')
+    require_no_fatal_diagnostics(log, errors)
+
+
+def require_erasure_rejection(log, exit_code, target):
+    log = diagnostic_text(log)
+    designated = 'error: failed #[erasure] check for ' + target
+    errors = [line for line in log.splitlines() if line.startswith(('error', 'Error:'))]
+    require(type(exit_code) is int and exit_code == 1 and errors and errors[0] == designated
+            and errors.count(designated) == 1 and log.count('error: failed #[erasure] check') == 1,
+            'Altered executable body was not rejected by its designated erasure check')
+    require(all(line == designated or line == 'error: aborting due to 1 previous error'
+                or one_error_compiler_summary(line) or line == 'Error: Compilation failed'
+                for line in errors), 'Unrelated erasure-control compiler/tool failure')
+    require_no_fatal_diagnostics(log, errors)
+
+
 def command(argv, **kwargs):
     return subprocess.run([str(x) for x in argv], check=True, **kwargs)
 
@@ -374,14 +427,7 @@ def validate_model_control(output, control, inventory, exit_code):
         report = creusot_report.parse_report(report_path.read_text())
         result = creusot_report.validate_expected_rejection(report, goal, inventory.goals[relative])
     log = (output / 'run.log').read_text()
-    if control in MODEL_CONTROL_SUPPORT:
-        errors = re.findall(r'^(?:Error:|error:|error\[[^]]+\]:).*$', log, re.M)
-        require(re.findall(r'^Goal Coma\.([^:\s]+):', log, re.M) == [goal]
-                and errors == ['Error: 1 unproved file', "Error: 'why3find prove' failed"],
-                'Unexpected paired-model control diagnostics')
-    else:
-        require('Goal Coma.' + goal + ':' in log and 'Error: 1 unproved file' in log,
-                'Unexpected equality-model control failure')
+    require_logical_rejection(log, exit_code, goal)
     return result
 
 
@@ -448,21 +494,8 @@ def run(translate_only, control=None, *, extra_inputs=(), scope='all'):
     require(validate_binaries() == binaries, 'Pinned verifier/configuration changed during translation')
     equality_bridge.verify(bridge, output, bridge_paths)
     if control in ERASURE_CONTROLS:
-        log = (output / 'run.log').read_text()
-        designated = 'error: failed #[erasure] check for ' + ERASURE_CONTROLS[control][3]
-        require(result.returncode != 0 and designated in log,
-                'Altered executable body was not rejected by erasure checking')
-        require(log.count('error: failed #[erasure] check') == 1,
-                'Unexpected erasure-control failure')
-        for line in log.splitlines():
-            if line.startswith(('error:', 'error[')):
-                require(line == designated
-                        or line == 'error: aborting due to 1 previous error'
-                        or one_error_compiler_summary(line),
-                        'Unrelated erasure-control compiler failure: ' + line)
-            elif line.startswith('Error:'):
-                require(line == 'Error: Compilation failed',
-                        'Unrelated erasure-control tool failure: ' + line)
+        require_erasure_rejection((output / 'run.log').read_text(), result.returncode,
+                                  ERASURE_CONTROLS[control][3])
         print('EXPECTED_' + control.upper().replace('-', '_') + '_REJECTION: ' + str(output))
         return
     require(result.returncode == 0, 'Creusot translation failed; see ' + str(output / 'run.log'))
@@ -500,8 +533,7 @@ def run(translate_only, control=None, *, extra_inputs=(), scope='all'):
         creusot_report.validate_expected_rejection(report, 'vc_owner_chunk',
                                                  inventory.goals['owner_chunk/proof.json'])
         log = (output / 'run.log').read_text()
-        require('Goal Coma.vc_owner_chunk:' in log and 'Error: 1 unproved file' in log,
-                'Unexpected semantic-control failure')
+        require_logical_rejection(log, result.returncode, 'vc_owner_chunk')
         print('EXPECTED_SEMANTIC_REJECTION: ' + str(output))
         return
     if control in MODEL_CONTROLS:

@@ -85,7 +85,7 @@ class ModelControlSupport(unittest.TestCase):
         for log in ('Goal Coma.vc_unrelated: unproved\nError: 1 unproved file\n',
                     'Goal Coma.vc_bit_population_anchor: unproved\nError: 2 unproved files\n'):
             (self.output / 'run.log').write_text(log)
-            with self.subTest(log=log), self.assertRaisesRegex(RuntimeError, 'Unexpected paired-model control diagnostics'):
+            with self.subTest(log=log), self.assertRaisesRegex(RuntimeError, 'Unexpected logical control diagnostics'):
                 self.validate()
         moved = self.output / 'wrong-root.json'
         (self.root / self.anchor).rename(moved)
@@ -112,7 +112,7 @@ class ModelControlSupport(unittest.TestCase):
         main = reports.EXPECTED[relative]
         self.write(relative, {main: {'tactic': 'split_vc', 'children': [self.leaf(), None]},
                               'vc_support_import': self.leaf()})
-        (self.output / 'run.log').write_text('Goal Coma.' + main + ': unproved\nError: 1 unproved file\n')
+        (self.output / 'run.log').write_text('Goal Coma.' + main + ': unproved\nError: 1 unproved file\nError: \'why3find prove\' failed\n')
         result = creusot.validate_model_control(self.output, 'ceil-model', SimpleNamespace(goals=self.goals), 1)
         self.assertEqual(result, {'prover_leaves': 2, 'open_goals': 1})
         self.write(relative, {main: None})
@@ -132,7 +132,7 @@ class ModelControlSupport(unittest.TestCase):
                     original.replace('Goal Coma.vc_bit_population_anchor:',
                                      'Goal Coma.vc_bit_population_anchor: unproved\nGoal Coma.vc_bit_population_anchor:')):
             (self.output / 'run.log').write_text(log)
-            with self.subTest(log=log), self.assertRaisesRegex(RuntimeError, 'Unexpected paired-model control diagnostics'):
+            with self.subTest(log=log), self.assertRaisesRegex(RuntimeError, 'Unexpected logical control diagnostics'):
                 self.validate()
 
     def test_same_prove_invocation_selects_and_consumes_both_existing_files(self):

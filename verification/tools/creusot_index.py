@@ -191,9 +191,8 @@ def qualify(fixture, functions, build_cases, *, extra_inputs=(), prefix='index',
             compiler_control((directory / 'run.log').read_text(), result.returncode, staged[0])
             print('EXPECTED_COMPILER_REJECTION ' + label, flush=True)
         elif rejection:
-            creusot.require(result.returncode != 0, 'Altered builtin indexing accepted: ' + label)
-            creusot_frontend.require_rejection((directory / 'run.log').read_text(),
-                'failed #[erasure] check for ' + rejection)
+            creusot_frontend.require_compile_rejection((directory / 'run.log').read_text(),
+                result.returncode, 'failed #[erasure] check for ' + rejection)
             print('EXPECTED_REJECTION ' + label, flush=True)
         elif label == 'logical' or negative_file:
             creusot.require(result.returncode == 0, 'Index logical translation failed: ' + str(directory))
@@ -210,10 +209,7 @@ def qualify(fixture, functions, build_cases, *, extra_inputs=(), prefix='index',
             verify_inputs(paths, before, staged, hashes, binaries, native, native_witnesses)
             if negative_file:
                 log = (directory / 'run.log').read_text()
-                creusot.require(result.returncode != 0
-                    and 'Goal Coma.' + expected[negative_file] + ':' in log
-                    and 'Error: 1 unproved file' in log,
-                    'Index logical control did not reject its designated goal')
+                creusot.require_logical_rejection(log, result.returncode, expected[negative_file])
                 summary = creusot_report.validate_negative_directory(root, inventory, expected, negative_file)
                 print('EXPECTED_LOGICAL_REJECTION ' + label + ': ' + str(summary), flush=True)
             else:
