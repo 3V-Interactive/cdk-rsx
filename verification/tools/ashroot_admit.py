@@ -24,7 +24,10 @@ def stage(output):
     (output / 'src').mkdir()
     context = planner.context((ROOT / 'ashroot/src/lib.rs').read_text())
     context = context.replace('pub enum Error {}', 'pub struct Error;')
+    context = context.replace(planner.declaration((ROOT / 'ashroot/src/lib.rs').read_text(), 'pub enum DeleteRule {'), '')
     context = context.replace('#[derive(', '#[derive(creusot_std::prelude::DeepModel)]\n#[derive(')
+    context = context.replace('#[derive(creusot_std::prelude::DeepModel)]\n#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]\npub struct RowId<K>', '#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]\npub struct RowId<K>')
+    context += (PROOFS / 'row_model.rs').read_text()
     context = context.replace('RowId<K> {', 'RowId<K: DeepModel<DeepModelTy: OrdLogic>> {')
     originals = '\n'.join('#[trusted]\n' + item(source, 'fn ' + name + '(' if name == 'charge'
         else 'fn admit<K: Copy + Ord>(') for name in ('charge', 'admit'))
