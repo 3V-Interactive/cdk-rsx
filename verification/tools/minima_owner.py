@@ -58,11 +58,10 @@ def fragments(source):
     return selected
 
 
-def stage(output, suite):
-    source = PRODUCT.read_text()
+def source_context(source, library):
     constants = []
-    for path, names in ((PRODUCT, ('LIVE',)), (LIB, ('BLOCK_BYTES',))):
-        lines = path.read_text().splitlines()
+    for text, names in ((source, ('LIVE',)), (library, ('BLOCK_BYTES',))):
+        lines = text.splitlines()
         for name in names:
             found = [line for line in lines if re.match(r'(?:pub )?const ' + name + r':', line)]
             kani.require(len(found) == 1, 'Minima source constant changed: ' + name)
@@ -72,8 +71,13 @@ def stage(output, suite):
         'use std::alloc::Global as Nyxus;\nuse std::rc::Rc;\nuse core::cell::{Cell, RefCell};\n'
         'type RetainedVec<T> = std::vec::Vec<T, Nyxus>;\n'
         'mod error;\nuse error::{MemoryError as Error, MemoryResult as Result};\n')
+    return prefix + '\n'.join(constants + selected), selected
+
+
+def stage(output, suite):
+    context, selected = source_context(PRODUCT.read_text(), LIB.read_text())
     (output / 'error.rs').write_bytes((kani.PLATFORM / 'memory/error.rs').read_bytes())
-    (output / 'main.rs').write_text(prefix + '\n'.join(constants + selected)
+    (output / 'main.rs').write_text(context
         + '\n#[cfg(kani)] mod proofs { use super::*; include!('
         + json.dumps(str(PROOFS / 'support.rs')) + ');\nmod ' + suite.replace('-', '_')
         + ' { include!(' + json.dumps(str(PROOFS / SUITES[suite][0])) + '); } }\nfn main() {}\n')
