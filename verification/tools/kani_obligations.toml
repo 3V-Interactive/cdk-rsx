@@ -5,9 +5,9 @@
 # macros remain unqualified and fail this gate.
 
 [files]
-"stable/kani/stable_io_support.rs" = "52a3084c206e3943ef6875c40644e1276fd16bdaed3eb57abb530ec30e28198b"
-"stable/kani/stable_io.rs" = "f3123f959f238d2dc3f4f44e88f9a45233562de8d296847cf1135b820c9a6ec5"
-"stable/kani/stable_io_negative.rs" = "30951ac1feb02f6b2f548dfcd09007317a125ad36965c1041be1431ff0481fd3"
+"stable/kani/stable_io_support.rs" = "014a6539e6bf5ec84079cf9bc7679deb62c4fd779faaf58375ec00535ee8d41f"
+"stable/kani/stable_io.rs" = "ac0b16682a9d8a96489d96ef2e93e9d504a0b444862481f7f3398fa2b706cb18"
+"stable/kani/stable_io_negative.rs" = "ca8311b17903f48c04c8ce1ace22e0c54ebc6234c976780c96146f12fc4510b3"
 "allocator/kani/buddy_bins_negative_support.rs" = "08a7e3ce93b896cd2f1bbd6361ee0f88942080098da52056475565aa20b2c4c6"
 "allocator/kani/buddy_bins_heap_negative.rs" = "a7f84a177571b87b2210ddcf5a042059aef48e19c16bafa33271a169c3dd805a"
 "allocator/kani/buddy_live_count_negative.rs" = "0261342b13034fd402c10fa7d547f9ba1ceda0642d28f9e98cde641e9cef78be"

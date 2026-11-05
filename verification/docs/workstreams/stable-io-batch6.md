@@ -15,7 +15,8 @@ directly; no convenient replacement implements their bounds or result handling.
 
 Kani's authenticated `any_slice_ref_unbounded::<u8>` and
 `any_slice_mut_unbounded::<u8>` generate fresh native allocations with symbolic
-lengths and contents. These generators assume valid native slice sizes and
+lengths and contents, with an explicit per-object bound of `u32::MAX` bytes
+(4 GiB minus one). These generators assume valid native slice sizes and
 successful allocation. Distinct calls provide disjoint real native objects.
 The proofs do not fabricate a slice whose pointer addresses an unrelated small
 array, invent an independent ghost image, or equate a native pointer with a
@@ -26,7 +27,7 @@ native slice: its base and extent fit the independently supplied physical page
 count, and its pointer comes from that same owned object. Modeled read/write
 imports use actual native `copy_nonoverlapping` from/to that object and the
 actual buffer pointer passed by the SDK wrapper. The complete copy has symbolic
-length; there is no per-byte loop or authored array/window bound to unroll.
+length; there is no per-byte loop or small array/window bound to unroll.
 
 Each frame/result assertion selects an arbitrary byte before and after the
 same copy execution. This checks every admitted byte position without replacing
@@ -60,7 +61,9 @@ named reachable witness and fail only its one designated assertion.
 
 These are native64 implementation checks under the pinned Kani memory model,
 successful symbolic native allocation and the supplied stable64 copy semantics.
-There is no authored eight-byte copy limit, but this is not an assertion that
+The explicit object bound is 4 GiB minus one, replacing the earlier sixteen/
+eight-byte populations; it must not be promoted into an arbitrary-length
+theorem. This is not an assertion that
 every native allocation size is available on a real host or canister. Page
 counts, logical window locations and request positions retain their admitted
 scalar domains; actual slices obey native validity and model allocation limits.
@@ -75,9 +78,13 @@ cannot grant permission over arbitrary actual stable bytes.
 Creusot's pinned frontend rejects the pointer-exposing casts in the actual
 wrappers. This work uses its already pinned Kani implementation path rather
 than adding a frontend patch or assuming a high-level Memory method. An initial
-isolated generator/copy experiment passed, but remained explicitly unqualified
-until registered proof sources, exact controls and complete admission gates
-were in place.
+isolated generator/copy experiment passed, but remained explicitly unqualified.
+The first complete replay at `1337bceb` was correctly refused: three actual
+wrapper traces failed Kani's native pointer-add address check on unconstrained
+huge generated objects; rejected-I/O verification exhausted its unchanged
+90-second cap. Two harnesses closed, which did not qualify that suite. The new
+explicit object bound avoids claiming those unsupported huge-object executions.
+No timeout budget, primitive safety check or report validator is relaxed.
 
 ## Admission and reproduction
 

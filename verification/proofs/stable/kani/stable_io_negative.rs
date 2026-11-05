@@ -1,7 +1,7 @@
 #[kani::proof]
 fn negative_write_changes_excluded_neighbor() {
-    let image = kani::arbitrary::any_slice_mut_unbounded::<u8>();
-    let input = kani::arbitrary::any_slice_ref_unbounded::<u8>();
+    let image = output_object();
+    let input = input_object();
     kani::assume(image.len() >= 17 && image.len() <= PAGE as usize && input.len() >= 16);
     image[16] = 0xa5;
     unsafe { PRIMITIVE = Primitive { pages: 1, base: 0, image: image.as_mut_ptr(), extent: image.len(),
@@ -17,8 +17,8 @@ fn negative_write_changes_excluded_neighbor() {
 
 #[kani::proof]
 fn negative_capacity_endpoint_accepts_nonempty_write() {
-    let image = kani::arbitrary::any_slice_mut_unbounded::<u8>();
-    let input = kani::arbitrary::any_slice_ref_unbounded::<u8>();
+    let image = output_object();
+    let input = input_object();
     let pages: u64 = kani::any();
     kani::assume(pages <= MAX_PAGES && image.len() as u128 <= pages as u128 * PAGE as u128);
     kani::assume(!input.is_empty());

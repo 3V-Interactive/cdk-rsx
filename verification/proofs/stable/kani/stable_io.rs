@@ -1,7 +1,7 @@
 #[kani::proof]
 fn symbolic_native_copy_qualification() {
-    let input = kani::arbitrary::any_slice_ref_unbounded::<u8>();
-    let output = kani::arbitrary::any_slice_mut_unbounded::<u8>();
+    let input = input_object();
+    let output = output_object();
     let count: usize = kani::any();
     kani::assume(count <= input.len() && count <= output.len());
     let query: usize = kani::any();
@@ -18,8 +18,8 @@ fn symbolic_native_copy_qualification() {
 
 #[kani::proof]
 fn actual_read_symbolic_length() {
-    let image = kani::arbitrary::any_slice_ref_unbounded::<u8>();
-    let output = kani::arbitrary::any_slice_mut_unbounded::<u8>();
+    let image = input_object();
+    let output = output_object();
     let pages: u64 = kani::any();
     let base: u64 = kani::any();
     kani::assume(pages <= MAX_PAGES);
@@ -54,8 +54,8 @@ fn actual_read_symbolic_length() {
 
 #[kani::proof]
 fn actual_write_symbolic_length() {
-    let image = kani::arbitrary::any_slice_mut_unbounded::<u8>();
-    let input = kani::arbitrary::any_slice_ref_unbounded::<u8>();
+    let image = output_object();
+    let input = input_object();
     let pages: u64 = kani::any();
     let base: u64 = kani::any();
     kani::assume(pages <= MAX_PAGES);
@@ -90,9 +90,9 @@ fn actual_write_symbolic_length() {
 
 #[kani::proof]
 fn actual_symbolic_write_then_read() {
-    let image = kani::arbitrary::any_slice_mut_unbounded::<u8>();
-    let input = kani::arbitrary::any_slice_ref_unbounded::<u8>();
-    let output = kani::arbitrary::any_slice_mut_unbounded::<u8>();
+    let image = output_object();
+    let input = input_object();
+    let output = output_object();
     let pages: u64 = kani::any();
     let base: u64 = kani::any();
     kani::assume(pages <= MAX_PAGES);
@@ -123,8 +123,8 @@ fn actual_symbolic_write_then_read() {
 
 #[kani::proof]
 fn actual_rejected_symbolic_io_has_no_effect() {
-    let image = kani::arbitrary::any_slice_mut_unbounded::<u8>();
-    let output = kani::arbitrary::any_slice_mut_unbounded::<u8>();
+    let image = output_object();
+    let output = output_object();
     let pages: u64 = kani::any();
     let offset: u64 = kani::any();
     kani::assume(pages <= MAX_PAGES);
@@ -154,9 +154,9 @@ fn actual_rejected_symbolic_io_has_no_effect() {
 
 #[kani::proof]
 fn actual_empty_symbolic_io_frames_objects() {
-    let image = kani::arbitrary::any_slice_mut_unbounded::<u8>();
-    let output = kani::arbitrary::any_slice_mut_unbounded::<u8>();
-    let input = kani::arbitrary::any_slice_ref_unbounded::<u8>();
+    let image = output_object();
+    let output = output_object();
+    let input = input_object();
     let pages: u64 = kani::any();
     let base: u64 = kani::any();
     kani::assume(pages <= MAX_PAGES);

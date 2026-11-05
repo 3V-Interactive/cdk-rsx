@@ -82,7 +82,7 @@ def run(suite, timeout):
     staged = stage(output, suite)
     (output / 'inputs.json').write_text(json.dumps({
         'factory': factory, 'sdk': sdk, 'sources': before, 'staged': staged, 'toolIdentity': identity,
-        'scope': 'native64; authenticated Kani symbolic-length native u8 slices; '
+        'scope': 'native64; authenticated Kani symbolic-length native u8 slices bounded to u32::MAX bytes per object; '
                  'arbitrary selected-byte effects for the same real disjoint native copy execution; '
                  'exact actual checked/acquire/Memory implementation under explicit scalar/copy System API models; '
                  'allocation success and Kani native memory semantics remain premises; '
