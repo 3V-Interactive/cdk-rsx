@@ -8,7 +8,10 @@ coverage of the actual sparse branch. These are distinct results.
 
 Qualified source: factory `490b443d1794749f220336cb2355453b543c07d3`, SDK
 `409a7176096c06c2dd9b7e491e8dc630951e83b4`. Product source and shared core
-proofs/inventories are unchanged. A documentation-only follow-up does not create
+proofs/inventories are unchanged. The actual SDK edges are
+`ver1/crates/cdk-rsx-platform/src/memory.rs:344` (bounds), `:450` and `:465`
+(callbacks), and `src/memory/region.rs:100` / `:226` (read/mutable projection).
+A documentation-only follow-up does not create
 a new proof identity; integration must repeat source/receipt gates after merging.
 
 ## Checked results
@@ -85,12 +88,15 @@ ignored staging; removing those attributes recovers original SDK bytes. No
 high-level callback or complete `Memory` law is assumed. This probe does not
 establish whether later closure/pointer-permission obligations would succeed.
 
-Full five-page Kani attempts also remain unqualified. Actual initialization
-alone crashed CBMC instrumentation at the normal 8 MiB host stack. A separately
-recorded 64 MiB diagnostic reached later execution but still failed. Narrowed
+Full five-page Kani attempts also remain unqualified. At factory `2d88ae5c`,
+actual initialization alone crashed CBMC instrumentation at the normal 8 MiB
+host stack. The separately recorded 64 MiB diagnostic at `f8387aa2` reached
+later execution but still failed with status 139. Narrowed
 saved-image/query attempts reached SAT encoding but exceeded the 90-second budget
-or grew large enough to stop; array-abstraction and safe flattened-object variants
-did not close the gap. These are tooling/feasibility observations, not demonstrated
+or grew large enough to stop; array-abstraction exploration at `7af97652`
+was stopped, and the safe flattened-object bounds probe at `32586bd3` exceeded
+90 seconds. These historical diagnostic source identities differ from the
+qualified dense/rejection source above. These are tooling/feasibility observations, not demonstrated
 SDK bugs or accepted counterexamples. Explicit research suites remain excluded
 from the default qualified run; their source is a reproducible next-step fixture.
 
