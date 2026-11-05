@@ -26,6 +26,16 @@ class OwnedAcquireSource(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, 'representation guard'):
             owner.audit(proof, fixture.replace('== 512);', '== 256);'))
 
+    def test_parent_raw_origin_and_bin_import_remain_source_bound(self):
+        proof, fixture = owner.PROOF.read_text(), owner.FIXTURE.read_text()
+        with self.assertRaisesRegex(RuntimeError, 'parent raw projection'):
+            owner.audit(proof, fixture.replace('let parent = image as *mut PageImage;',
+                'let parent = &mut image.header as *mut PageHeader as *mut PageImage;'))
+        with self.assertRaisesRegex(RuntimeError, 'link import contract'):
+            owner.audit(proof.replace('unsafe fn link_page_import', 'unsafe fn link_page_import', 1)
+                .replace('#[requires(order == 6usize && singleton(*self, page, 8usize))]',
+                         '#[requires(order == 6usize)]'), fixture)
+
     def test_no_new_trusted_algorithm_or_unchecked_target(self):
         proof, fixture = owner.PROOF.read_text(), owner.FIXTURE.read_text()
         with self.assertRaisesRegex(RuntimeError, 'trust leaf'):

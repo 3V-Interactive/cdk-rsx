@@ -67,6 +67,12 @@ def audit(proof, fixture):
                  'assert!(core::mem::size_of::<PageImage>() == PAGE);',
                  'assert!(core::mem::align_of::<PageImage>() == PAGE);'):
         creusot.require(fixture.count(text) == 1, 'Owned page native representation guard changed')
+    native_parts = complete_item(fixture, 'fn page_parts(')
+    native_body = ('{\n    let parent = image as *mut PageImage;\n'
+        '    let header = parent.cast::<PageHeader>();\n'
+        '    let payload = unsafe { core::ptr::addr_of_mut!((*parent).payload).cast::<MaybeUninit<u8>>() };\n'
+        '    (header, payload)\n}')
+    creusot.require(native_parts[native_parts.index('{'):] == native_body, 'Native parent raw projection changed')
     layout_body = complete_item(proof, 'fn page_parts_proof(')
     expected = ('{\n    let parent = image as *mut super::super::super::PageImage;\n'
         '    let header = parent.cast::<PageHeader>();\n'

@@ -226,6 +226,8 @@ fn owning_transition(order: usize) {
     span.bytes[0].write(0x5au8);
     assert!(unsafe { span.bytes[0].assume_init() } == 0x5au8);
     proof_assert!(old.inner.val_unsized()@[0]@ == Some(0xa5u8));
+    proof_assert!(old.inner.val_unsized()@ == before.subsequence(0, 32256));
+    proof_assert!(free_complement.inner.val_unsized()@ == before.subsequence(32256 + span_bytes@, 65024));
     proof_assert!(free_complement.inner.val_unsized()@.len() == if order == 6usize { 16384 } else { 0 });
     proof_assert!(selected(header_part.inner.val(), order));
     drop(span);
