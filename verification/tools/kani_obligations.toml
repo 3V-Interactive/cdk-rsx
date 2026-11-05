@@ -60,6 +60,16 @@
 
 "allocator/kani/buddy_iteration.rs" = "49dde5be7deb1528c1099817bdda9443d7ad962f61c6aa4bdabe8a7715adb52c"
 "allocator/kani/buddy_iteration_negative.rs" = "4dfc36514b6a40f96987c58fdc370868761be3a8cbac1ab98ee1e4d59ec25d02"
+"allocator/kani/slab_release.rs" = "edd75f2355f92c3c3989fe5b834a85ebfe6c680f0fe8900d4d8534657e5138ac"
+"allocator/kani/slab_release_support.rs" = "e59271a943d0c3e66953f3c47f02fcda36dad7e11cee4d559bb2f1356c18574f"
+"allocator/kani/slab_release_negative.rs" = "b847e564e9f32864a9b5e0bdabbdf78590593baef0aa13f5d947df364605b49a"
+
+"allocator/kani/slab_release_boundary.rs" = "50d8a1b43ea94d7619892323617be4784125381db85667b242747fb7a0ef806d"
+"allocator/kani/slab_release_boundary_support.rs" = "2cc93b5e4ec6bf5eb12279dbc0c07da94327a358eab19445c9e21c2cba995e07"
+"allocator/kani/slab_release_boundary_negative.rs" = "8f5d50846beb83c2130d7fd84265ec8bdb4332c5402030a7b3a71d74e15aa4b6"
+
+"allocator/kani/slab_release_representation.rs" = "9eae5a1617b21fa69d1253c6d2919a1fd3a1e1ce31fad12779946dc9435212e9"
+
 [suites."geometry"]
 "transient::proofs::classifier_covers_valid_layouts" = ["allocator/kani/geometry.rs::classifier_covers_valid_layouts"]
 "transient::proofs::direct_run_geometry" = ["allocator/kani/geometry.rs::direct_run_geometry"]
@@ -251,3 +261,29 @@
 
 [suites."buddy-minimum-negative"]
 "transient::proofs::negative_minimum_uses_larger_operand" = ["allocator/kani/buddy_minimum_negative.rs::negative_minimum_uses_larger_operand"]
+
+[suites."slab-release"]
+"transient::proofs::nonfinal_heap_class0" = ["allocator/kani/slab_release.rs::nonfinal_heap_class0", "allocator/kani/slab_release_support.rs::transition"]
+"transient::proofs::nonfinal_hinted_class0" = ["allocator/kani/slab_release.rs::nonfinal_hinted_class0", "allocator/kani/slab_release_support.rs::transition"]
+"transient::proofs::nonfinal_heap_class15" = ["allocator/kani/slab_release.rs::nonfinal_heap_class15", "allocator/kani/slab_release_support.rs::transition"]
+"transient::proofs::nonfinal_hinted_class15" = ["allocator/kani/slab_release.rs::nonfinal_hinted_class15", "allocator/kani/slab_release_support.rs::transition"]
+
+[suites."slab-release-negative"]
+"transient::proofs::negative_released_payload_is_preserved" = ["allocator/kani/slab_release_negative.rs::negative_released_payload_is_preserved"]
+
+[suites."slab-release-boundary"]
+"transient::proofs::final_boundary_heap_class0" = ["allocator/kani/slab_release_boundary.rs::final_boundary_heap_class0", "allocator/kani/slab_release_boundary_support.rs::boundary"]
+"transient::proofs::final_boundary_hinted_class0" = ["allocator/kani/slab_release_boundary.rs::final_boundary_hinted_class0", "allocator/kani/slab_release_boundary_support.rs::boundary"]
+"transient::proofs::final_boundary_heap_class76" = ["allocator/kani/slab_release_boundary.rs::final_boundary_heap_class76", "allocator/kani/slab_release_boundary_support.rs::boundary"]
+"transient::proofs::final_boundary_hinted_class76" = ["allocator/kani/slab_release_boundary.rs::final_boundary_hinted_class76", "allocator/kani/slab_release_boundary_support.rs::boundary"]
+
+[suites."slab-release-boundary-negative"]
+"transient::proofs::negative_final_slab_keeps_partial_membership" = ["allocator/kani/slab_release_boundary_negative.rs::negative_final_slab_keeps_partial_membership"]
+
+[suites."slab-release-representation-research"]
+"transient::proofs::typed_header_and_heap" = ["allocator/kani/slab_release_representation.rs::typed_header_and_heap"]
+"transient::proofs::byte_header_and_typed_heap" = ["allocator/kani/slab_release_representation.rs::byte_header_and_typed_heap"]
+"transient::proofs::byte_header_and_heap" = ["allocator/kani/slab_release_representation.rs::byte_header_and_heap"]
+"transient::proofs::false_property_typed_header_and_heap" = ["allocator/kani/slab_release_representation.rs::false_property_typed_header_and_heap"]
+"transient::proofs::false_property_byte_header_and_typed_heap" = ["allocator/kani/slab_release_representation.rs::false_property_byte_header_and_typed_heap"]
+"transient::proofs::false_property_byte_header_and_heap" = ["allocator/kani/slab_release_representation.rs::false_property_byte_header_and_heap"]
