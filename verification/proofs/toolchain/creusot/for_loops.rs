@@ -94,6 +94,7 @@ mod proof {
     }
 }
 
+#[cfg(any())] // translation-only fixture
 mod translation {
     use super::*;
 

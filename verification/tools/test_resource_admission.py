@@ -114,28 +114,37 @@ class ResourceHelperControls(unittest.TestCase):
     def test_mutations_stay_inside_the_existing_witness_and_preserve_method_set(self):
         source = (resource.creusot.PROOF_DIR / 'resource_admission.rs').read_text()
         methods = re.findall(r'\bfn\s+(\w+)\s*\(', source)
-        for mode, (helper, snippet) in resource.ADMISSION_CONTROLS.items():
+        for mode, (helpers, snippet) in resource.ADMISSION_CONTROLS.items():
             with self.subTest(mode=mode):
                 changed = resource.mutate_admission_control(source, mode)
                 self.assertEqual(re.findall(r'\bfn\s+(\w+)\s*\(', changed), methods)
                 self.assertIn('pub(super) fn actual_owner_witness() {' + snippet, changed)
                 self.assertEqual(changed.replace(snippet, '', 1), source)
-                self.assertNotIn(helper, reports.OWNED_PROGRAM_HELPERS)
+                for helper in helpers:
+                    self.assertNotIn(helper, reports.OWNED_PROGRAM_HELPERS)
                 with self.assertRaisesRegex(RuntimeError, 'witness anchor changed'):
                     resource.mutate_admission_control(source.replace('actual_owner_witness()', 'changed_witness()'), mode)
 
     def test_only_exact_helper_and_witness_rejection_qualifies(self):
         root = Path('/private/verif/page_pool/proof')
         witness = root / resource.PREFIX / 'actual_owner_witness.coma'
-        for mode, (helper, _) in resource.ADMISSION_CONTROLS.items():
+        for mode, (helpers, _) in resource.ADMISSION_CONTROLS.items():
             with self.assertRaises(RuntimeError) as rejected:
-                reports.audit_checked_coma('let ' + helper + ' = any', source_path=witness)
+                reports.audit_checked_coma('\n'.join('let ' + helper + ' = any' for helper in helpers), source_path=witness)
             resource.admission_rejection(mode, rejected.exception, root)
             for text in ('Why3 goal enumeration failed', 'Creusot translation failed',
                          str(rejected.exception).replace(str(witness), str(witness.with_name('other.coma'))),
-                         str(rejected.exception).replace(helper, 'eq_Run')):
+                         str(rejected.exception).replace(helpers[-1], 'eq_Run')):
                 with self.subTest(mode=mode, text=text), self.assertRaisesRegex(RuntimeError, 'designated witness/helper'):
                     resource.admission_rejection(mode, RuntimeError(text), root)
+
+    def test_partial_clone_dependency_rejection_does_not_qualify(self):
+        root = Path('/private/verif/page_pool/proof')
+        witness = root / resource.PREFIX / 'actual_owner_witness.coma'
+        with self.assertRaises(RuntimeError) as rejected:
+            reports.audit_checked_coma('let cloned_Run = any', source_path=witness)
+        with self.assertRaisesRegex(RuntimeError, 'designated witness/helper'):
+            resource.admission_rejection('cloned', rejected.exception, root)
 
     def test_cli_all_and_individual_modes_include_both_admission_controls(self):
         with tempfile.TemporaryDirectory() as directory, patch.object(resource.creusot, 'TEMP', Path(directory)), \
@@ -165,8 +174,8 @@ class ResourceHelperControls(unittest.TestCase):
                 self.assertEqual(expected, reports.EXPECTED)
                 self.assertEqual(kwargs['translation_root'], proof_root.parent.parent)
                 if not admitted:
-                    helper = 'eq_Run' if unrelated else resource.ADMISSION_CONTROLS[mode][0]
-                    reports.audit_checked_coma('let ' + helper + ' = any',
+                    helpers = ('eq_Run',) if unrelated else resource.ADMISSION_CONTROLS[mode][0]
+                    reports.audit_checked_coma('\n'.join('let ' + helper + ' = any' for helper in helpers),
                         source_path=proof_root / resource.PREFIX / 'actual_owner_witness.coma')
                 return SimpleNamespace()
             inventory = mocks.enter_context(patch.object(reports, 'goal_inventory', side_effect=enumerate_goals))

@@ -13,8 +13,13 @@ import creusot_frontend
 import creusot_report
 
 FIXTURE = creusot.ROOT / 'verification/proofs/toolchain/creusot/indexing.rs'
-FUNCTIONS = ('checked_read', 'checked_write', 'checked_combine', 'checked_nested', 'checked_selected_array')
+NATIVE_FIXTURE = FIXTURE.with_name('indexing_native.rs')
+FUNCTIONS = ('checked_read', 'checked_write', 'checked_combine', 'checked_nested', 'checked_selected_array',
+             'checked_read_after_index', 'checked_read_after_index_spelled', 'read_after_index_client',
+             'checked_nested_read_effect', 'checked_nested_write_effect', 'checked_nested_compound_effect')
 EXPECTED = creusot_frontend.expected_reports(FUNCTIONS)
+LOGICAL_NEGATIVES = {'wrong-read-result': 'read_after_index_client/proof.json'}
+TRANSLATION_MODULES = ('translation', 'order_translation', 'overload_translation')
 
 
 def changed(source, old, new):
@@ -25,8 +30,51 @@ def changed(source, old, new):
 def cases(source):
     return [
         ('logical', source, 'proof', None),
+        ('wrong-read-result', changed(source, 'assert!(first_result == 1u64);',
+            'assert!(first_result == 99u64);'), 'proof', None),
         ('effects', source, 'translation', None),
         ('effect-order', source, 'order_translation', None),
+        ('overloaded', source, 'overload_translation', None),
+        ('read-base-copy', changed(source,
+            '''fn checked_read_after_index(mut words: [u64; 1]) -> u64 {
+        words[{ words[0] = 1; 0usize }]
+    }''',
+            '''fn checked_read_after_index(mut words: [u64; 1]) -> u64 {
+        let saved = words;
+        saved[{ words[0] = 1; 0usize }]
+    }'''), 'proof', 'proof::checked_read_after_index'),
+        ('nested-read-bounds-order', changed(source,
+            '''fn checked_nested_read_effect(words: &[[u64; 1]; 1], row: usize, calls: &mut usize) -> u64 {
+        words[row][{ *calls += 1; 0usize }]
+    }''',
+            '''fn checked_nested_read_effect(words: &[[u64; 1]; 1], row: usize, calls: &mut usize) -> u64 {
+        let column = { *calls += 1; 0usize };
+        words[row][column]
+    }'''), 'proof', 'proof::checked_nested_read_effect'),
+        ('nested-write-bounds-order', changed(source,
+            '''fn checked_nested_write_effect(words: &mut [[u64; 1]; 1], row: usize, calls: &mut usize) {
+        words[row][{ *calls += 1; 0usize }] = 7;
+    }''',
+            '''fn checked_nested_write_effect(words: &mut [[u64; 1]; 1], row: usize, calls: &mut usize) {
+        let column = { *calls += 1; 0usize };
+        words[row][column] = 7;
+    }'''), 'proof', 'proof::checked_nested_write_effect'),
+        ('nested-compound-bounds-order', changed(source,
+            '''fn checked_nested_compound_effect(words: &mut [[u64; 1]; 1], row: usize, calls: &mut usize) {
+        words[row][{ *calls += 1; 0usize }] |= 7;
+    }''',
+            '''fn checked_nested_compound_effect(words: &mut [[u64; 1]; 1], row: usize, calls: &mut usize) {
+        let column = { *calls += 1; 0usize };
+        words[row][column] |= 7;
+    }'''), 'proof', 'proof::checked_nested_compound_effect'),
+        ('overloaded-read-call', changed(source,
+            'fn checked_overloaded_read(words: &Indexed, index: usize) -> u64 { words[index] }',
+            'fn checked_overloaded_read(words: &Indexed, index: usize) -> u64 { words.words[index] }'),
+            'overload_translation', 'overload_translation::checked_overloaded_read'),
+        ('overloaded-write-call', changed(source,
+            'fn checked_overloaded_write(words: &mut Indexed, index: usize, value: u64) { words[index] = value; }',
+            'fn checked_overloaded_write(words: &mut Indexed, index: usize, value: u64) { words.words[index] = value; }'),
+            'overload_translation', 'overload_translation::checked_overloaded_write'),
         ('read-index', changed(source,
             'fn checked_read(words: &[u64; 8], index: usize) -> u64 { words[index] }',
             'fn checked_read(words: &[u64; 8], index: usize) -> u64 { words[(index + 1) % 8] }'),
@@ -90,7 +138,8 @@ def verify_inputs(paths, before, staged, hashes, binaries):
     creusot.require(creusot.validate_binaries() == binaries, 'Index tool changed')
 
 
-def qualify(fixture, functions, build_cases, *, extra_inputs=(), prefix='index'):
+def qualify(fixture, functions, build_cases, *, extra_inputs=(), prefix='index', logical_negatives=None,
+            compiler_controls=None, translation_modules=()):
     creusot.validate_source()
     binaries = creusot.validate_binaries()
     paths = [fixture, Path(__file__), *extra_inputs, Path(creusot.__file__), Path(creusot_report.__file__),
@@ -107,8 +156,21 @@ def qualify(fixture, functions, build_cases, *, extra_inputs=(), prefix='index')
     }, indent=2) + '\n')
     print('Index qualification: ' + str(output), flush=True)
     expected = creusot_frontend.expected_reports(functions)
-    for label, source, selected, rejection in build_cases(fixture.read_text()):
+    logical_negatives = dict(logical_negatives or {})
+    compiler_controls = dict(compiler_controls or {})
+    rows = build_cases(fixture.read_text())
+    creusot.require(set(logical_negatives) <= {row[0] for row in rows}
+        and all(name in expected for name in logical_negatives.values()),
+        'Missing designated index logical control')
+    creusot.require(set(compiler_controls) <= {row[0] for row in rows}
+        and not set(compiler_controls).intersection(logical_negatives),
+        'Missing or ambiguous compiler control')
+    for label, source, selected, rejection in rows:
+        negative_file = logical_negatives.get(label)
+        compiler_control = compiler_controls.get(label)
+        creusot.require(not (rejection and (negative_file or compiler_control)), 'Ambiguous index rejection control')
         directory = output / label
+        source = creusot_frontend.fixture_role(source, translation_modules, selected)
         creusot_frontend.stage(directory, source)
         staged = [directory / 'src/lib.rs', *[directory / n for n in ('Cargo.toml', 'Cargo.lock', 'why3find.json')]]
         hashes = {str(p): creusot.sha(p) for p in staged}
@@ -118,12 +180,15 @@ def qualify(fixture, functions, build_cases, *, extra_inputs=(), prefix='index')
         with (directory / 'run.log').open('w') as log:
             result = subprocess.run(argv, cwd=directory, env=env, stdout=log, stderr=subprocess.STDOUT, timeout=240)
         verify_inputs(paths, before, staged, hashes, binaries)
-        if rejection:
+        if compiler_control:
+            compiler_control((directory / 'run.log').read_text(), result.returncode, staged[0])
+            print('EXPECTED_COMPILER_REJECTION ' + label, flush=True)
+        elif rejection:
             creusot.require(result.returncode != 0, 'Altered builtin indexing accepted: ' + label)
             creusot_frontend.require_rejection((directory / 'run.log').read_text(),
                 'failed #[erasure] check for ' + rejection)
             print('EXPECTED_REJECTION ' + label, flush=True)
-        elif label == 'logical':
+        elif label == 'logical' or negative_file:
             creusot.require(result.returncode == 0, 'Index logical translation failed: ' + str(directory))
             root = directory / 'verif/page_pool_creusot_rlib/proof'
             inventory = creusot_report.goal_inventory(root, expected, creusot.TOOL / 'bin/why3',
@@ -136,15 +201,25 @@ def qualify(fixture, functions, build_cases, *, extra_inputs=(), prefix='index')
                     '-j', '4', selected, '--', '--locked', '--offline'],
                     cwd=directory, env=env, stdout=log, stderr=subprocess.STDOUT, timeout=240)
             verify_inputs(paths, before, staged, hashes, binaries)
-            creusot.require(result.returncode == 0, 'Index logical proof failed: ' + str(directory))
-            print('PASS logical: ' + str(creusot_report.validate_directory(root, inventory, expected=expected)), flush=True)
+            if negative_file:
+                log = (directory / 'run.log').read_text()
+                creusot.require(result.returncode != 0
+                    and 'Goal Coma.' + expected[negative_file] + ':' in log
+                    and 'Error: 1 unproved file' in log,
+                    'Index logical control did not reject its designated goal')
+                summary = creusot_report.validate_negative_directory(root, inventory, expected, negative_file)
+                print('EXPECTED_LOGICAL_REJECTION ' + label + ': ' + str(summary), flush=True)
+            else:
+                creusot.require(result.returncode == 0, 'Index logical proof failed: ' + str(directory))
+                print('PASS logical: ' + str(creusot_report.validate_directory(root, inventory, expected=expected)), flush=True)
         else:
             creusot.require(result.returncode == 0, 'Index translation-only fixture failed: ' + str(directory))
             print('PASS ' + label + ': strict erasure translated (not logically proved)', flush=True)
 
 
 def run():
-    qualify(FIXTURE, FUNCTIONS, cases)
+    qualify(FIXTURE, FUNCTIONS, cases, extra_inputs=[NATIVE_FIXTURE], logical_negatives=LOGICAL_NEGATIVES,
+            translation_modules=TRANSLATION_MODULES)
 
 
 if __name__ == '__main__':
