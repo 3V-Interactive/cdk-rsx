@@ -72,8 +72,16 @@ their separate scope; their source-identity record is not a production
 correspondence proof. Generated output stays ignored and is removed after the
 integration owner preserves these findings.
 
-The component checks pass **180 runner tests**. The source producer and designated
+The component checks pass **181 runner tests**. The source producer and designated
 rounding negative both pass under the common diagnostic gate. Fresh mathematical
 Verus runs pass 32 word obligations and 12 authority obligations; the corresponding
 negatives leave only their designated failure (31 and 11 discharged obligations).
 No source-body or verifier implementation change was needed for these repairs.
+
+The final comparison refresh at component commit `6f646ada` passes all seven
+producer suites and consumes their complete log-bound ticket. The specialized
+physical runner then passes its four native-window checks and exact endian
+negative through the same shared diagnostic consumer. These runs retain their
+source identities; they are not a fresh 148-report page-pool proof. The subsequent
+test/notes change adds the independent source-declaration coverage check and does
+not change producer or runner inputs.
