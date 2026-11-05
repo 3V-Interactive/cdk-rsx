@@ -79,3 +79,13 @@ python3 verification/tools/creusot.py controls
 Fresh fixed-source results and their exact identity will be recorded after the
 source commit. Earlier component qualifications retain the identities in their
 own workstream notes; this repair does not retrospectively relabel them.
+
+An intermediate `38efb2575559faed14e70ae4588269959f0183b6` replay passed
+all four new Kani matrices, three native provider matrices and 399 Python tests.
+Its first core bridge was refused before translation: a newly added redundant
+`factoryStatus` field did not match the bridge's intentionally exact native
+producer schema. The producer keeps that exact schema and enforces clean
+factory status at entry, capture and recheck. The common receipt separately
+records both statuses. A staging regression now checks the exact emitted
+producer metadata keys. This failed bridge attempt is not a core proof pass;
+the repaired source requires a new frozen replay.

@@ -398,7 +398,10 @@ class RunStagingIntegrityTests(unittest.TestCase):
             staged_names = {'main.rs', 'page_pool.rs' if suite == 'ceil32' else 'transient.rs'}
             self.assertEqual(set(record['staged_sha256']), staged_names)
             self.assertEqual(record['staged_sha256'], {name: kani.sha(output / name) for name in staged_names})
-            self.assertEqual(json.loads((output / 'inputs.json').read_text())['staged'], record['staged_sha256'])
+            metadata = json.loads((output / 'inputs.json').read_text())
+            self.assertEqual(metadata['staged'], record['staged_sha256'])
+            self.assertEqual(set(metadata), {'factory', 'sdk', 'sdkStatus', 'sources', 'toolIdentity',
+                                             'staged', 'exactProductionPrefixBytes'})
 
     def test_common_page_and_allocator_producers_seal_complete_compilation_inputs(self):
         for suite in ('ceil32', 'buddy-ceil64'):
