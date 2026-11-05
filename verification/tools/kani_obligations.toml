@@ -5,6 +5,8 @@
 # macros remain unqualified and fail this gate.
 
 [files]
+"allocator/kani/buddy_ceil64.rs" = "1de621baf55b99b8d097a9997f67d3704b2801d7516abb7ca374d7d32e56b68b"
+"allocator/kani/buddy_ceil64_negative.rs" = "29a003839012a53ddcda8bed49b6230977f5e4cc3ebf145b0704dba15d9b7c40"
 "allocator/kani/buddy.rs" = "918620765008990b0d01d7d3d1d92ce665ec5ce2a15b1dfa0993bf3cae621f25"
 "allocator/kani/buddy_bins.rs" = "74153f0d1a4876f08ecfb483c8ad65444f47b5c7760017c984d7e7878924dffb"
 "allocator/kani/buddy_bins_negative.rs" = "24e133267b2a16b9596f3eaf31d444a0aa5b39d8f2c38e7499cafe9672d635ad"
@@ -193,3 +195,9 @@
 
 [suites."buddy-iteration-negative"]
 "transient::proofs::negative_consumed_buddy_remains_free" = ["allocator/kani/buddy_iteration_negative.rs::negative_consumed_buddy_remains_free"]
+
+[suites."buddy-ceil64"]
+"transient::proofs::ceil64_matches_wide_rounding" = ["allocator/kani/buddy_ceil64.rs::ceil64_matches_wide_rounding"]
+
+[suites."buddy-ceil64-negative"]
+"transient::proofs::negative_ceil64_truncates_partial_word" = ["allocator/kani/buddy_ceil64_negative.rs::negative_ceil64_truncates_partial_word"]

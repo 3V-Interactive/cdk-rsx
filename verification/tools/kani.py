@@ -33,6 +33,8 @@ SUITES = {
     'equality-negative': ('equality_negative.rs', 1),
     'option-equality': ('option_equality.rs', 1),
     'buddy': ('buddy.rs', 4),
+    'buddy-ceil64': ('buddy_ceil64.rs', 1),
+    'buddy-ceil64-negative': ('buddy_ceil64_negative.rs', 1),
     'buddy-step': ('buddy_step.rs', 1),
     'buddy-split': ('buddy_split.rs', 2),
     'buddy-split-negative': ('buddy_split_negative.rs', 1),
@@ -56,6 +58,7 @@ SUITES = {
 }
 
 NEGATIVE_CONTROLS = {
+    'buddy-ceil64-negative': 'NEGATIVE_CONTROL_BUDDY_CEIL64_TRUNCATES',
     'negative': 'NEGATIVE_CONTROL_EXACT_STRIDE',
     'equality-negative': 'NEGATIVE_CONTROL_RUN_COUNT',
     'buddy-negative': 'NEGATIVE_CONTROL_BUDDY_SHARED_WORD',
@@ -70,6 +73,8 @@ NEGATIVE_CONTROLS = {
 
 
 EXPECTED_HARNESSES = {
+    'buddy-ceil64': {'transient::proofs::ceil64_matches_wide_rounding'},
+    'buddy-ceil64-negative': {'transient::proofs::negative_ceil64_truncates_partial_word'},
     'geometry': {
         'transient::proofs::small_layout_geometry',
         'transient::proofs::classifier_covers_valid_layouts',
@@ -330,6 +335,8 @@ def run(suite, timeout):
             sources.append(VERIFY / 'proofs/allocator/kani/buddy_span_support.rs')
         if suite in ('slab-links', 'slab-links-negative'):
             sources.append(VERIFY / 'proofs/allocator/kani/slab_support.rs')
+        if suite in ('buddy-ceil64', 'buddy-ceil64-negative'):
+            sources.append(VERIFY / 'proofs/allocator/shared/ceil64.rs')
         if suite in ('slab-slots', 'slab-slots-negative', 'slab-hinted-slots-research'):
             sources.append(VERIFY / 'proofs/allocator/kani/slab_slot_support.rs')
         production_source = sources[1]
