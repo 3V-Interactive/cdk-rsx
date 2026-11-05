@@ -30,7 +30,7 @@ class ControlDispatch(unittest.TestCase):
         self.assertEqual(self.dispatch(['run']), [call(False, scope='all'), *self.controls()])
 
     def test_focused_runs_select_only_the_named_scope(self):
-        for scope in creusot.PROOF_SCOPES:
+        for scope in set(creusot.PROOF_SCOPES) - {'all'}:
             with self.subTest(scope=scope):
                 self.assertEqual(self.dispatch(['run', '--scope', scope]), [call(False, scope=scope)])
 
