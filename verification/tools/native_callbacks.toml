@@ -4,7 +4,7 @@
 "provider/kani/native_callbacks.rs" = "0a6f7ab9638c8467b20a8316b2c616de1676dbd6373958b48eeb77fb5122efad"
 "provider/kani/native_callbacks_negative.rs" = "ded7decab189082a2305d1a5b2d87ddc066662bcc7dc784bf1a0402c55dc3637"
 "provider/kani/native_callbacks_feasibility.rs" = "f4e6c542999b2841e9fd0872c93a360326a47fd839d44285d8c1bdc15ac596d5"
-"provider/kani/native_callbacks_dense.rs" = "a9b6294b4364d5706675518606b4818bc39ad3dcadda8135f35f74262ec25b3b"
+"provider/kani/native_callbacks_dense.rs" = "8a2e8fe24969ff805383da1973caf2cb217f76434da8193d088bf96296aa09cf"
 
 [suites.native-callbacks-initialization-research]
 "memory::proofs::actual_native_initialization_frontend" = ["provider/kani/native_callbacks_feasibility.rs::actual_native_initialization_frontend", "provider/kani/native_callbacks_support.rs::actual_fixture"]
@@ -38,3 +38,6 @@
 
 [suites.native-callbacks-frame-negative-research]
 "memory::proofs::negative_actual_callback_changes_neighbor" = ["provider/kani/native_callbacks_negative.rs::negative_actual_callback_changes_neighbor"]
+
+[suites.native-callbacks-dense-window-negative]
+"memory::proofs::negative_actual_dense_callback_uses_buffer_origin_for_window" = ["provider/kani/native_callbacks_dense.rs::negative_actual_dense_callback_uses_buffer_origin_for_window"]
