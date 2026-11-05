@@ -85,6 +85,35 @@ while the copied source files are at the output root. Explicit paths now bind
 those module declarations to the exact staged source files. Trait and region
 bodies are unchanged. That first run is not a combined native qualification.
 
-Final combined qualification is pending. Generated verifier output, native
-binaries and diagnostic records stay ignored. All authored proof/runner source
-remains outside SDK builds, adding no runtime state, checks or layout.
+## Qualified checkpoint
+
+The full default replay at factory
+`860d2392be2b717c5860accc02b844d1382e205b`, SDK identity above, passes
+**seven formal positive harnesses and all twenty required covers** in 12.497
+verifier seconds. All three exact semantic controls pass, each with its one
+satisfied cover and only its designated false assertion failing. Their verifier
+times are 0.056, 0.485 and 0.783 seconds. These are solver costs, not runtime SDK
+instruction measurements.
+
+The native valid callback context compiles and executes successfully. All three
+compiler controls fail at their exact authored primary locations: the callback
+escape lifetime error, shared-loan mutation E0502 and overlapping-loan E0499.
+The actual production compiler is Rust 1.101.0-nightly
+`7df81381d 2026-10-14`, target `x86_64-unknown-linux-gnu`; its recorded/rechecked
+executable SHA-256 is
+`e0f499c302dd85756cd712f6da9d122937559c320a3d73af073c4433589204c2`.
+No compiler installation or shared tool mutation occurs.
+
+All **58 focused/shared admission tests** pass, including nine new source,
+callback inventory, diagnostic and tamper regressions. Documentation checks
+pass 1,474 local links in 224 Markdown files; research indexes and the complete
+`ee1a0883` baseline diff whitespace check pass. Clean exact checkout, product
+inputs, staged files, tool/compiler identities and diagnostic/report checks
+close for every phase. The later qualification-note commit retains the actual
+prover/compiler source identity above. No production defect was found.
+
+The scalar theorem remains full-domain; byte/capability effects remain the
+explicit native owned-object scopes, and compiler rejection is distinct from
+formal lifetime verification. Generated verifier output, native binaries and
+diagnostic records stay ignored. All authored proof/runner source remains
+outside SDK builds, adding no runtime state, checks or layout.
