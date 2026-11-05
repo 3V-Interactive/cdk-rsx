@@ -18,6 +18,8 @@ EXPECTED = {
     f'impl_Pool_B/{name}_proof/proof.json': f'vc_{name}_proof_B'
     for name in BASE_METHODS
 } | {
+    'initialize/initialization_prefix_write/proof.json': 'vc_initialization_prefix_write',
+    'initialize/header_format_preserved/proof.json': 'vc_header_format_preserved',
     **{f'claim/{name}/proof.json': f'vc_{name}' for name in (
         'rounded_alignment', 'candidate_arithmetic', 'padded_result', 'subtracted_result',
         'unbase_candidate', 'search_progress', 'payload_geometry', 'claim_owner',
