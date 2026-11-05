@@ -160,7 +160,7 @@ fn owner_cast(owner: Owner) {}
 #[ensures((words * 32usize)@ == words@ * 32)]
 fn rounded_value(words: usize) {}
 
-impl<B: Backing> Pool<B> {
+impl<B: Backing + provider::ResourceBacking> Pool<B> {
     #[erasure(Pool::<B>::allocated_pages)]
     #[requires(well_sized(control_words(**words)) && bound(*self, **words))]
     #[requires(queries::committed_model(control_words(**words)) <= MAX_PAGES)]
@@ -169,7 +169,7 @@ impl<B: Backing> Pool<B> {
     #[ensures(result@ == owner_population(control_words(**words), owner as u64,
         queries::committed_model(control_words(**words))))]
     #[ensures(result <= MAX_PAGES)]
-    pub fn allocated_pages_proof(&self, owner: Owner, words: Ghost<&Perm<*const [u64]>>) -> usize {
+    pub fn allocated_pages_proof(&self, owner: Owner, words: Ghost<&Perm<*const [u8]>>) -> usize {
         ghost!(owner_cast(owner));
         let image = snapshot!(control_words(**words));
         let committed = snapshot!(queries::committed_model(*image));
@@ -223,8 +223,8 @@ fn bit_population_anchor() {}
 #[requires(bound(*pool, **words) && validation::config_well_formed(pool.config))]
 #[requires(validation::saved_valid(control_words(**words), pool.config, pages))]
 #[ensures(result@ == owner_population(control_words(**words), owner as u64, pages))]
-fn validated_count_client<B: Backing>(pool: &Pool<B>, owner: Owner, pages: usize,
-    words: Ghost<&Perm<*const [u64]>>) -> usize {
+fn validated_count_client<B: Backing + provider::ResourceBacking>(pool: &Pool<B>, owner: Owner, pages: usize,
+    words: Ghost<&Perm<*const [u8]>>) -> usize {
     proof_assert!(queries::committed_model(control_words(**words)) == pages);
     pool.allocated_pages_proof(owner, words)
 }

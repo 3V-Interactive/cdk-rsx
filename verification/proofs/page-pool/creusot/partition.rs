@@ -83,6 +83,8 @@ pub(super) fn mark_keeps_partition(
     owner_bits(control_words(**words), q) == 0u64)]
 #[ensures(partition(control_words(^*words)))]
 #[ensures(pool_key(^pool) == pool_key(*pool))]
+#[ensures(provider::backing_payload((^pool).backing) == provider::backing_payload(pool.backing))]
+#[ensures(provider::backing_end((^pool).backing) == provider::backing_end(pool.backing))]
 #[ensures((^*words).ward() == (**words).ward())]
 #[ensures(bound(^pool, ^*words))]
 #[ensures(free_consistent(control_words(**words)) ==> free_consistent(control_words(^*words)))]
@@ -91,8 +93,8 @@ pub(super) fn mark_keeps_partition(
 #[ensures(boundary_consistent(control_words(**words), END_OFFSET, END_SUMMARY_OFFSET)
     ==> boundary_consistent(control_words(^*words), END_OFFSET, END_SUMMARY_OFFSET))]
 #[ensures((^pool).config == pool.config)]
-pub(super) fn mark_preserves_partition<B: Backing>(
-    pool: &mut Pool<B>, owner: Owner, run: Run, mut words: Ghost<&mut Perm<*const [u64]>>,
+pub(super) fn mark_preserves_partition<B: Backing + provider::ResourceBacking>(
+    pool: &mut Pool<B>, owner: Owner, run: Run, mut words: Ghost<&mut Perm<*const [u8]>>,
 ) {
     let before = snapshot!(control_words(**words));
     pool.mark_proof(owner, run, ghost!(&mut **words));

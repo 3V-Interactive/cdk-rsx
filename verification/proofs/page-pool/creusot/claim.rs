@@ -241,7 +241,70 @@ fn prefix_choice(image: Snapshot<Seq<u64>>, config: Config, owner: Owner,
         && cursor == config.reserved_pages && choice == Some(found) ==> found == cursor);
 }
 
-impl<B: Backing> Pool<B> {
+#[check(ghost)]
+#[requires(first <= last && last <= pages)]
+#[requires(start@ == first@ * PAGE_BYTES@ && end@ == last@ * PAGE_BYTES@)]
+#[requires(last == if end_pages < committed { end_pages } else { committed })]
+#[requires(forall<p: usize> p < pages ==> after[p@] ==
+    if start@ / PAGE_BYTES@ <= p@ && p@ < end@ / PAGE_BYTES@ { true } else { before[p@] })]
+#[ensures(forall<p: usize> p < pages ==> after[p@] ==
+    if first <= p && p < committed && p@ < end_pages@ { true } else { before[p@] })]
+fn cleared_prefix(before: Snapshot<Seq<bool>>, after: Snapshot<Seq<bool>>,
+    first: usize, last: usize, start: usize, end: usize, pages: usize,
+    end_pages: usize, committed: usize) {}
+
+#[check(ghost)]
+#[ensures(forall<chosen: usize> chosen@ <= left@ && chosen@ <= right@
+    && (chosen == left || chosen == right) ==>
+    chosen == if left < right { left } else { right })]
+fn minimum_normal_form(left: usize, right: usize) {}
+
+#[check(ghost)]
+#[ensures((*trace).ext_eq(*trace))]
+fn zero_trace_reflexive(trace: Snapshot<Seq<(usize, usize)>>) {}
+
+#[check(ghost)]
+#[requires(1usize <= first && first <= end && 1usize <= old_pages)]
+#[requires(before.len() == (old_pages@ - 1) * PAGE_BYTES@)]
+#[requires(before.len() <= grown.len() && after.len() == grown.len())]
+#[requires(forall<i> 0 <= i && i < before.len() ==> grown[i] == before[i])]
+#[requires(forall<i> 0 <= i && i < grown.len() ==> after[i] ==
+    if equality::same_variant(owner, Owner::Store) && first < old_pages
+        && (first@ - 1) * PAGE_BYTES@ <= i
+        && i < ((if end < old_pages { end } else { old_pages })@ - 1) * PAGE_BYTES@ { 0u8 }
+    else { grown[i] })]
+#[ensures(forall<i> 0 <= i && i < before.len() ==> after[i] ==
+    if equality::same_variant(owner, Owner::Store)
+        && (first@ - 1) * PAGE_BYTES@ <= i && i < (end@ - 1) * PAGE_BYTES@ { 0u8 }
+    else { before[i] })]
+fn old_payload_window(before: Snapshot<Seq<u8>>, grown: Snapshot<Seq<u8>>,
+    after: Snapshot<Seq<u8>>, owner: Owner, first: usize, end: usize, old_pages: usize) {}
+
+// Compose the three small payload effects outside the bitvector search proof:
+// growth frames old pages, Store clears its reused prefix, Runtime hands out its
+// returned run. No assumption supplies the complete claim transition.
+#[check(ghost)]
+#[requires(!equality::same_variant(owner, Owner::Control))]
+#[requires(1usize <= run.start && 0usize < run.count)]
+#[requires(run.start@ + run.count@ <= pages@ && old_pages <= pages)]
+#[requires(forall<p: usize> p < pages ==> grown[p@] ==
+    if p < old_pages { original[p@] } else { true })]
+#[requires(forall<p: usize> p < pages ==> cleared[p@] ==
+    if equality::same_variant(owner, Owner::Store) && run.start <= p
+        && p < old_pages && p@ < run.start@ + run.count@ { true } else { grown[p@] })]
+#[requires(forall<p: usize> p < pages ==> finished[p@] ==
+    if equality::same_variant(owner, Owner::Runtime) && run.start <= p
+        && p@ < run.start@ + run.count@ { false } else { cleared[p@] })]
+#[ensures(forall<p: usize> p < pages ==> finished[p@] ==
+    if run.start <= p && p@ < run.start@ + run.count@ { equality::same_variant(owner, Owner::Store) }
+    else if p < old_pages { original[p@] } else { true })]
+#[ensures(equality::same_variant(owner, Owner::Store) ==>
+    forall<p: usize> run.start <= p && p@ < run.start@ + run.count@ ==> finished[p@])]
+fn payload_result(original: Snapshot<Seq<bool>>, grown: Snapshot<Seq<bool>>,
+    cleared: Snapshot<Seq<bool>>, finished: Snapshot<Seq<bool>>, owner: Owner,
+    run: Run, old_pages: usize, pages: usize) {}
+
+impl<B: Backing + provider::ResourceBacking> Pool<B> {
     #[erasure(Pool::<B>::claim)]
     #[bitwise_proof]
     #[requires(config_well_formed(self.config))]
@@ -249,7 +312,19 @@ impl<B: Backing> Pool<B> {
     #[requires(saved_valid(physical_words(**state), self.config, page_count(**state)))]
     #[ensures(self.config == (^self).config)]
     #[ensures(physical_bound((^self).backing, ^*state) && physical_ready(^*state))]
-    #[ensures(pool_key(^self) == pool_key(*self) && physical_key(^*state) == physical_key(**state))]
+    #[ensures(pool_key(^self).0 == pool_key(*self).0 && physical_key(^*state) == physical_key(**state))]
+    #[ensures(physical_byte_key(^*state) == physical_byte_key(**state))]
+    #[ensures(end_control(^*state) == end_control(**state))]
+    #[ensures(backing_end((^self).backing) == backing_end(self.backing))]
+    #[ensures(match result {
+        Ok(run) => forall<i> 0 <= i && i < backing_payload(self.backing).len() ==>
+            backing_payload((^self).backing)[i] ==
+                if equality::same_variant(owner, Owner::Store)
+                    && (run.start@ - 1) * PAGE_BYTES@ <= i
+                    && i < (run.start@ + run.count@ - 1) * PAGE_BYTES@ { 0u8 }
+                else { backing_payload(self.backing)[i] },
+        _ => backing_payload((^self).backing) == backing_payload(self.backing),
+    })]
     #[ensures(saved_valid(physical_words(^*state), self.config, page_count(^*state)))]
     #[ensures(forall<i> 0 <= i && i < physical_words(**state).len()
         && !(HEADER_OFFSET@ / 8 <= i && i < HEADER_OFFSET@ / 8 + 2)
@@ -266,14 +341,7 @@ impl<B: Backing> Pool<B> {
             && all_owned(physical_words(**state), run.start, run.start + count, 0u64)
             && (run.start@ + self.config.alignment_origin@ <= usize::MAX@)
             && ((run.start + self.config.alignment_origin) & (alignment - 1usize) == 0usize)
-            && page_count(^*state) == if page_count(**state) < run.start + count { run.start + count } else { page_count(**state) }
-            && (forall<q: usize> q < MAX_PAGES ==> owner_bits(physical_words(^*state), q) ==
-                if run.start <= q && q < run.start + count { owner as u64 }
-                else { owner_bits(physical_words(**state), q) })
-            && (forall<q: usize> q < MAX_PAGES ==> table_bit(physical_words(^*state), HEAD_OFFSET, q) ==
-                if q == run.start { true } else { table_bit(physical_words(**state), HEAD_OFFSET, q) })
-            && (forall<q: usize> q < MAX_PAGES ==> table_bit(physical_words(^*state), END_OFFSET, q) ==
-                if q == run.start + count - 1usize { true } else { table_bit(physical_words(**state), END_OFFSET, q) }),
+            && page_count(^*state) == if page_count(**state) < run.start + count { run.start + count } else { page_count(**state) },
         Err(PoolError::Invalid) => physical_words(^*state) == physical_words(**state)
             && page_count(^*state) == page_count(**state)
             && (equality::same_variant(owner, Owner::Control) || count == 0usize
@@ -284,11 +352,56 @@ impl<B: Backing> Pool<B> {
             && alignment != 0usize && alignment & (alignment - 1usize) == 0usize,
         _ => false,
     })]
+    #[ensures(match result {
+        Ok(run) => forall<q: usize> q < MAX_PAGES ==>
+            owner_bits(physical_words(^*state), q) ==
+                if run.start <= q && q < run.start + count { owner as u64 }
+                else { owner_bits(physical_words(**state), q) },
+        _ => true,
+    })]
+    #[ensures(match result {
+        Ok(run) => forall<q: usize> q < MAX_PAGES ==>
+            table_bit(physical_words(^*state), HEAD_OFFSET, q) ==
+                if q == run.start { true } else { table_bit(physical_words(**state), HEAD_OFFSET, q) },
+        _ => true,
+    })]
+    #[ensures(match result {
+        Ok(run) => forall<q: usize> q < MAX_PAGES ==>
+            table_bit(physical_words(^*state), END_OFFSET, q) ==
+                if q == run.start + count - 1usize { true }
+                else { table_bit(physical_words(**state), END_OFFSET, q) },
+        _ => true,
+    })]
+    #[ensures(match result {
+        Ok(run) => zero_requests(^*state) == if equality::same_variant(owner, Owner::Store)
+            && run.start < page_count(**state) {
+                zero_requests(**state).push_back((run.start * PAGE_BYTES,
+                    (if run.start + run.count < page_count(**state) { run.start + run.count }
+                    else { page_count(**state) }) * PAGE_BYTES))
+            } else { zero_requests(**state) },
+        _ => zero_requests(^*state) == zero_requests(**state),
+    })]
+    #[ensures(match result {
+        Ok(run) => equality::same_variant(owner, Owner::Store) ==> initialized_run(^*state, run),
+        _ => true,
+    })]
+    #[ensures(match result {
+        Ok(run) => forall<p: usize> p < page_count(^*state) ==> clean_pages(^*state)[p@] ==
+                if run.start <= p && p@ < run.start@ + run.count@ { equality::same_variant(owner, Owner::Store) }
+                else if p < page_count(**state) { clean_pages(**state)[p@] } else { true },
+        _ => clean_pages(^*state) == clean_pages(**state),
+    })]
     pub(super) fn claim_proof(&mut self, owner: Owner, count: usize, alignment: usize,
         mut state: Ghost<&mut PhysicalState>) -> Result<Run, PoolError> {
         let original = snapshot!(physical_words(**state));
-        let original_pages = snapshot!(page_count(**state));
+        let entry_state = snapshot!(**state);
+        let original_pages = snapshot!(page_count(*entry_state));
         let original_key = snapshot!(physical_key(**state));
+        let original_clean = snapshot!(clean_pages(**state));
+        let original_zeroes = snapshot!(zero_requests(*entry_state));
+        let original_payload = snapshot!(backing_payload(self.backing));
+        let original_backing = snapshot!(self.backing);
+        proof_assert!(original_payload.len() == (page_count(**state)@ - 1) * PAGE_BYTES@);
         let config = snapshot!(self.config);
         if owner_eq(&owner, &Owner::Control) || count == 0 || !alignment.is_power_of_two() {
             return Err(PoolError::Invalid);
@@ -301,10 +414,17 @@ impl<B: Backing> Pool<B> {
         let final_state = snapshot!(*state);
         let final_self = snapshot!(self);
         #[invariant(^*state == ^*final_state)]
+        #[invariant(end_control(**state) == end_control(**final_state))]
+        #[invariant(zero_requests(*entry_state) == *original_zeroes)]
+        #[invariant(page_count(*entry_state) == *original_pages)]
         #[invariant(^self == ^*final_self)]
         #[invariant(self.config == *config)]
         #[invariant(physical_words(**state) == *original && page_count(**state) == *original_pages)]
         #[invariant(physical_key(**state) == *original_key)]
+        #[invariant(clean_pages(**state) == *original_clean)]
+        #[invariant(zero_requests(**state) == *original_zeroes)]
+        #[invariant(backing_payload(self.backing) == *original_payload)]
+        #[invariant(backing_end(self.backing) == backing_end(*original_backing))]
         #[invariant(physical_bound(self.backing, **state) && physical_ready(**state))]
         #[invariant(config_well_formed(self.config) && saved_valid(physical_words(**state), self.config, page_count(**state)))]
         #[invariant(self.config.reserved_pages <= p && p <= MAX_PAGES)]
@@ -374,6 +494,7 @@ impl<B: Backing> Pool<B> {
             let committed = self.committed_pages_proof(ghost!((*state).control()));
             proof_assert!(committed == *original_pages);
             let end = p + count;
+            proof_assert!(end == run.start + run.count);
             proof_assert!(end <= self.config.max_pages);
             if end > committed {
                 if !grow_pages(&mut self.backing, end, ghost!(&mut **state)) {
@@ -381,18 +502,26 @@ impl<B: Backing> Pool<B> {
                 }
                 proof_assert!(physical_bound(self.backing, **state) && physical_ready(**state));
                 proof_assert!(page_count(**state) == end);
+                let before_header = snapshot!(**state);
+                let before_header_backing = snapshot!(self.backing);
                 self.header_proof(0, end as u64, ghost!((*state).control_mut()));
+                ghost! { metadata_frame(before_header_backing, snapshot!(self.backing),
+                    before_header, snapshot!(**state)); };
                 proof_assert!(physical_bound(self.backing, **state) && physical_ready(**state));
                 proof_assert!(page_count(**state) == end);
                 proof_assert!(committed_model(physical_words(**state)) == end);
+                let before_header = snapshot!(**state);
+                let before_header_backing = snapshot!(self.backing);
                 self.header_proof(8, !(end as u64), ghost!((*state).control_mut()));
+                ghost! { metadata_frame(before_header_backing, snapshot!(self.backing),
+                    before_header, snapshot!(**state)); };
                 proof_assert!(physical_bound(self.backing, **state) && physical_ready(**state));
                 proof_assert!(page_count(**state) == end);
                 proof_assert!(word_at(physical_words(**state), HEADER_OFFSET, 1usize) == !(end as u64));
                 proof_assert!(header_frame(*original, physical_words(**state)));
             }
             proof_assert!(physical_bound(self.backing, **state) && physical_ready(**state));
-            proof_assert!(physical_key(**state) == *original_key && pool_key(*self) == *original_key);
+            proof_assert!(physical_key(**state) == *original_key && pool_key(*self).0 == *original_key);
             proof_assert!(page_count(**state) == if committed < end { end } else { committed });
             proof_assert!(committed_model(physical_words(**state)) == page_count(**state));
             proof_assert!(word_at(physical_words(**state), HEADER_OFFSET, 1usize)
@@ -400,6 +529,13 @@ impl<B: Backing> Pool<B> {
             proof_assert!(header_frame(*original, physical_words(**state)));
             let headed = snapshot!(physical_words(**state));
             let resulting_pages = snapshot!(page_count(**state));
+            let grown_clean = snapshot!(clean_pages(**state));
+            let grown_payload = snapshot!(backing_payload(self.backing));
+            proof_assert!(run.start@ + run.count@ == end@ && end <= page_count(**state));
+            proof_assert!(*original_pages <= page_count(**state));
+            proof_assert!(forall<q: usize> q < page_count(**state) ==> clean_pages(**state)[q@] ==
+                if q < *original_pages { original_clean[q@] } else { true });
+            proof_assert!(zero_requests(**state) == *original_zeroes);
             ghost! {
                 let config = self.config;
                 let initial = original_pages.into_ghost().into_inner();
@@ -408,6 +544,7 @@ impl<B: Backing> Pool<B> {
             };
             if owner_eq(&owner, &Owner::Store) && p < committed {
                 let zero_end = snapshot!(if end < committed { end } else { committed });
+                ghost! { minimum_normal_form(end, committed); };
                 proof_assert!(1usize <= p && p <= *zero_end && *zero_end <= page_count(**state));
                 ghost!(payload_geometry(p));
                 ghost! {
@@ -418,7 +555,43 @@ impl<B: Backing> Pool<B> {
                     zero_payload(&mut self.backing, p * PAGE_BYTES..end.min(committed) * PAGE_BYTES,
                         ghost!(&mut **state));
                 }
+                proof_assert!(page_count(**state) == *resulting_pages);
+                let cleared = snapshot!(clean_pages(**state));
+                ghost! {
+                    let last = zero_end.into_ghost().into_inner();
+                    let pages = resulting_pages.into_ghost().into_inner();
+                    cleared_prefix(grown_clean, cleared, p, last,
+                        p * PAGE_BYTES, last * PAGE_BYTES, pages, end, committed);
+                };
             }
+            let cleared_clean = snapshot!(clean_pages(**state));
+            let cleared_payload = snapshot!(backing_payload(self.backing));
+            ghost! { old_payload_window(original_payload, grown_payload, cleared_payload,
+                owner, run.start, end, committed); };
+            proof_assert!(page_count(**state) == *resulting_pages);
+            proof_assert!(run.start@ + run.count@ <= page_count(**state)@);
+            proof_assert!(forall<q: usize> q < page_count(**state) ==> clean_pages(**state)[q@] ==
+                if equality::same_variant(owner, Owner::Store) && run.start <= q
+                    && q < committed && q@ < run.start@ + run.count@ { true } else { grown_clean[q@] });
+            proof_assert!(zero_requests(**state) == if equality::same_variant(owner, Owner::Store)
+                && run.start < committed { original_zeroes.push_back((run.start * PAGE_BYTES,
+                    (if end < committed { end } else { committed }) * PAGE_BYTES)) }
+                else { *original_zeroes });
+            ghost! {
+                if owner as u8 == Owner::Runtime as u8 {
+                    let before_handoff = snapshot!(**state);
+                    handoff_payload(ghost!(&mut **state), run);
+                    forget_bound(snapshot!(self.backing), before_handoff, snapshot!(**state));
+                }
+            };
+            let finished_clean = snapshot!(clean_pages(**state));
+            proof_assert!(page_count(**state) == *resulting_pages);
+            ghost! {
+                let initial = original_pages.into_ghost().into_inner();
+                let pages = resulting_pages.into_ghost().into_inner();
+                payload_result(original_clean, grown_clean, cleared_clean, finished_clean,
+                    owner, run, initial, pages);
+            };
             let before_mark = snapshot!(physical_words(**state));
             proof_assert!(forall<q: usize> q < MAX_PAGES ==>
                 owner_bits(*before_mark, q) == owner_bits(*original, q)
@@ -430,9 +603,13 @@ impl<B: Backing> Pool<B> {
                 ==> before_mark[i] == original[i]);
             proof_assert!(0usize < run.count && run.start < MAX_PAGES && run.count <= MAX_PAGES - run.start);
             ghost!(free_interval_frame(original, before_mark, run));
+            let before_mark_state = snapshot!(**state);
+            let before_mark_backing = snapshot!(self.backing);
             self.mark_proof(owner, run, ghost!((*state).control_mut()));
+            ghost! { metadata_frame(before_mark_backing, snapshot!(self.backing),
+                before_mark_state, snapshot!(**state)); };
             proof_assert!(physical_bound(self.backing, **state) && physical_ready(**state));
-            proof_assert!(physical_key(**state) == *original_key && pool_key(*self) == *original_key);
+            proof_assert!(physical_key(**state) == *original_key && pool_key(*self).0 == *original_key);
             proof_assert!(page_count(**state) == *resulting_pages);
             let marked = snapshot!(physical_words(**state));
             ghost!(claim_effects(original, before_mark, marked, run, owner as u64));
@@ -441,9 +618,72 @@ impl<B: Backing> Pool<B> {
                 let pages = resulting_pages.into_ghost().into_inner();
                 marked_valid(before_mark, marked, config, pages, owner as u64, run);
             };
+            proof_assert!(clean_pages(**state) == *finished_clean);
+            proof_assert!(forall<q: usize> q < page_count(**state) ==> clean_pages(**state)[q@] ==
+                if run.start <= q && q@ < run.start@ + run.count@ { equality::same_variant(owner, Owner::Store) }
+                else if q < *original_pages { original_clean[q@] } else { true });
+            proof_assert!(forall<q: usize> q < MAX_PAGES ==>
+                owner_bits(physical_words(**state), q) ==
+                    if run.start <= q && q < run.start + count { owner as u64 }
+                    else { owner_bits(*original, q) });
+            proof_assert!(forall<q: usize> q < MAX_PAGES ==>
+                table_bit(physical_words(**state), HEAD_OFFSET, q) ==
+                    if q == run.start { true } else { table_bit(*original, HEAD_OFFSET, q) });
+            proof_assert!(forall<q: usize> q < MAX_PAGES ==>
+                table_bit(physical_words(**state), END_OFFSET, q) ==
+                    if q == run.start + run.count - 1usize { true }
+                    else { table_bit(*original, END_OFFSET, q) });
+            let expected_zeroes = snapshot!(if equality::same_variant(owner, Owner::Store)
+                && run.start < *original_pages {
+                    original_zeroes.push_back((run.start * PAGE_BYTES,
+                        (if run.start + run.count < *original_pages { run.start + run.count }
+                        else { *original_pages }) * PAGE_BYTES))
+                } else { *original_zeroes });
+            proof_assert!(zero_requests(**state) == *expected_zeroes);
+            ghost! { zero_trace_reflexive(expected_zeroes); };
+            proof_assert!(zero_requests(**state).ext_eq(*expected_zeroes));
+            proof_assert!(*original_zeroes == zero_requests(*entry_state));
+            proof_assert!(*original_pages == page_count(*entry_state));
+            proof_assert!(forall<i> 0 <= i && i < original_payload.len() ==>
+                backing_payload(self.backing)[i] ==
+                    if equality::same_variant(owner, Owner::Store)
+                        && (run.start@ - 1) * PAGE_BYTES@ <= i
+                        && i < (run.start@ + run.count@ - 1) * PAGE_BYTES@ { 0u8 }
+                    else { original_payload[i] });
             return Ok(run);
         }
     }
+}
+
+#[check(ghost)]
+#[requires(super::initialize::initialized(*words, config, pages))]
+#[requires(config.reserved_pages == 1usize && config.alignment_origin == 0usize)]
+#[requires(config.protected == None && 2usize <= pages)]
+#[ensures(config_well_formed(config) && saved_valid(*words, config, pages))]
+#[ensures(immediate(*words, config, Owner::Store, 1usize, 1usize))]
+pub(super) fn fresh_store_admitted(words: Snapshot<Seq<u64>>, config: Config, pages: usize) {
+    super::lifecycle::initialized_is_saved_valid(words, config, pages);
+    proof_assert!(all_owned(*words, 1usize, 2usize, 0u64));
+}
+
+// A caller consumes the just-returned initialization guarantee, then hands the
+// payload out. The retained control resource cannot keep claiming zero content
+// after that point; arbitrary app writes need no per-write runtime bookkeeping.
+#[requires(config_well_formed(pool.config))]
+#[requires(physical_bound(pool.backing, **state) && physical_ready(**state))]
+#[requires(saved_valid(physical_words(**state), pool.config, page_count(**state)))]
+#[ensures(match result {
+    Ok(run) => forall<p: usize> run.start <= p && p@ < run.start@ + run.count@ ==> !clean_pages(^*state)[p@],
+    _ => true,
+})]
+pub(super) fn store_claim_handoff<B: Backing + provider::ResourceBacking>(pool: &mut Pool<B>, count: usize, alignment: usize,
+    mut state: Ghost<&mut PhysicalState>) -> Result<Run, PoolError> {
+    let result = pool.claim_proof(Owner::Store, count, alignment, ghost!(&mut **state));
+    if let Ok(run) = result {
+        proof_assert!(initialized_run(**state, run));
+        handoff_payload(ghost!(&mut **state), run);
+    }
+    result
 }
 
 #[requires(config_well_formed(pool.config))]
@@ -451,7 +691,7 @@ impl<B: Backing> Pool<B> {
 #[requires(saved_valid(physical_words(**state), pool.config, page_count(**state)))]
 #[requires(immediate(physical_words(**state), pool.config, Owner::Runtime, count, 1usize))]
 #[ensures(match result { Ok(run) => run.start == pool.config.reserved_pages && run.count == count, _ => false })]
-pub(super) fn claim_without_growth<B: Backing>(pool: &mut Pool<B>, count: usize,
+pub(super) fn claim_without_growth<B: Backing + provider::ResourceBacking>(pool: &mut Pool<B>, count: usize,
     state: Ghost<&mut PhysicalState>) -> Result<Run, PoolError> {
     pool.claim_proof(Owner::Runtime, count, 1, state)
 }
@@ -502,7 +742,7 @@ fn claim_positive_witness() {
 #[ensures(match result { Err(PoolError::Invalid) => true, _ => false })]
 #[ensures(physical_words(^*state) == physical_words(**state))]
 #[ensures(page_count(^*state) == page_count(**state))]
-fn claim_invalid_client<B: Backing>(pool: &mut Pool<B>, count: usize, alignment: usize,
+fn claim_invalid_client<B: Backing + provider::ResourceBacking>(pool: &mut Pool<B>, count: usize, alignment: usize,
     state: Ghost<&mut PhysicalState>) -> Result<Run, PoolError> {
     pool.claim_proof(Owner::Control, count, alignment, state)
 }

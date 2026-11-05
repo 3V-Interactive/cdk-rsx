@@ -3,8 +3,22 @@
 //! the separate, conditional physical-observation boundary. Original staged
 //! methods are erasure targets and are never called by these verified methods.
 use super::*;
-use creusot_std::{ghost::Perm, logic::Seq, prelude::*};
+use creusot_std::{ghost::Perm, logic::Seq, prelude::*, std::ptr::{SizedPointerExt, PtrAddExt}};
 
+// Actual metadata-only byte permission. A borrowed owner supplies the token;
+// the receiver relation binds both its base and its actual count observation.
+// The root prefix is not inside this mutable permission.
+struct PhysicalState<'p> {
+    control: &'p mut Perm<*const [u8]>,
+    pages: usize,
+    // Conservative ghost bookkeeping, meaningful only while the caller retains
+    // exclusive payload authority. A handout invalidates its pages before use.
+    clean: Seq<bool>,
+    zeroes: Seq<(usize, usize)>,
+}
+
+
+#[path="copy_fill.rs"] mod copy_fill;
 #[path="provider.rs"] pub(super) mod provider;
 #[path="boundary_bits.rs"] mod boundary_bits;
 #[path="lookup.rs"] mod lookup;
@@ -22,21 +36,40 @@ use creusot_std::{ghost::Perm, logic::Seq, prelude::*};
 #[path="validation_helpers.rs"] mod validation_helpers;
 #[path="validation.rs"] mod validation;
 
-// Nonforgeable ownership of the actual control-page words. The trusted raw
-// bridges below bind this permission's pointer to the backing's stable identity.
-// The opaque backing key identifies the provider. Its correspondence to
-// Backing::control_ptr is part of the explicit physical primitive contracts.
+// Ownership covers metadata bytes only. The word view decodes unaligned little-
+// endian bytes and uses zero padding for indices below ROOT_BYTES/8; that padding
+// is not a model of Store root contents. Root byte loans are separate resources.
+// Receiver identity includes both the actual base and its independent page count.
+// Raw load/store semantics remain the explicitly listed physical primitives.
 #[logic(open(self))]
-fn pool_key<B>(pool: Pool<B>) -> *const [u64] { provider::backing_key(pool.backing) }
-
-#[logic(open(self))]
-fn control_words(permission: Perm<*const [u64]>) -> Seq<u64> {
-    pearlite! { permission.val_unsized()@ }
+fn pool_key<B: provider::ResourceBacking>(pool: Pool<B>) -> (*mut u8, usize) {
+    (provider::backing_key(pool.backing), provider::backing_pages(pool.backing))
 }
 
 #[logic(open(self))]
-fn bound<B>(pool: Pool<B>, permission: Perm<*const [u64]>) -> bool {
-    pearlite! { *permission.ward() == pool_key(pool) }
+fn control_words(permission: Perm<*const [u8]>) -> Seq<u64> {
+    pearlite! { Seq::create(ROOT_BYTES@ / 8 + permission.val_unsized()@.len() / 8,
+        |i: Int| if i < ROOT_BYTES@ / 8 { 0u64 } else {
+            decode_word(permission.val_unsized()@, i * 8 - ROOT_BYTES@)
+        }) }
+}
+
+#[logic(open(self))]
+fn decode_word(bytes: Seq<u8>, start: Int) -> u64 {
+    (bytes[start] as u64)
+        | ((bytes[start + 1] as u64) << 8usize)
+        | ((bytes[start + 2] as u64) << 16usize)
+        | ((bytes[start + 3] as u64) << 24usize)
+        | ((bytes[start + 4] as u64) << 32usize)
+        | ((bytes[start + 5] as u64) << 40usize)
+        | ((bytes[start + 6] as u64) << 48usize)
+        | ((bytes[start + 7] as u64) << 56usize)
+}
+
+#[logic(open(self))]
+fn bound<B: provider::ResourceBacking>(pool: Pool<B>, permission: Perm<*const [u8]>) -> bool {
+    pearlite! { permission.val_unsized()@.len() == (PAGE_BYTES - ROOT_BYTES)@
+        && permission.ward().thin().offset_logic(-ROOT_BYTES@) as *mut u8 == pool_key(pool).0 }
 }
 
 #[logic(open(self))]
@@ -117,11 +150,11 @@ fn admitted_owner_update_exists() {
 #[ensures(result == Ok(()))]
 #[ensures((control_words(^*words))[(HEADER_OFFSET + 16usize)@ / 8] == 1u64)]
 #[ensures(forall<i> OWNER_OFFSET@ / 8 <= i && i < METADATA_END@ / 8 ==> (control_words(^*words))[i] == (control_words(**words))[i])]
-pub fn install_client<B: Backing>(pool: &mut Pool<B>, words: Ghost<&mut Perm<*const [u64]>>) -> Result<(), PoolError> {
+pub fn install_client<B: Backing + provider::ResourceBacking>(pool: &mut Pool<B>, words: Ghost<&mut Perm<*const [u8]>>) -> Result<(), PoolError> {
     pool.install_store_proof(words)
 }
 
-impl<B: Backing> Pool<B> {
+impl<B: Backing + provider::ResourceBacking> Pool<B> {
     // TCB: the ghost sequence describes the exclusively owned control page;
     // valid aligned offsets read its little-endian u64 word without side effects.
     #[trusted]
@@ -129,9 +162,9 @@ impl<B: Backing> Pool<B> {
     #[erasure(Pool::<B>::read)]
     #[requires(well_sized(control_words(**words)))]
     #[requires(bound(*self, **words))]
-    #[requires(offset@ % 8 == 0 && offset <= PAGE_BYTES - 8usize)]
+    #[requires(ROOT_BYTES <= offset && offset@ % 8 == 0 && offset <= PAGE_BYTES - 8usize)]
     #[ensures(result == (control_words(**words))[offset@ / 8])]
-    fn read_proof(&self, offset: usize, words: Ghost<&Perm<*const [u64]>>) -> u64 {
+    fn read_proof(&self, offset: usize, words: Ghost<&Perm<*const [u8]>>) -> u64 {
         unsafe { ptr::read_unaligned(self.backing.control_ptr().add(offset).cast::<u64>()) }
     }
 
@@ -141,16 +174,18 @@ impl<B: Backing> Pool<B> {
     #[erasure(Pool::<B>::write)]
     #[requires(well_sized(control_words(**words)))]
     #[requires(bound(*self, **words))]
-    #[requires(offset@ % 8 == 0 && offset <= PAGE_BYTES - 8usize)]
+    #[requires(ROOT_BYTES <= offset && offset@ % 8 == 0 && offset <= PAGE_BYTES - 8usize)]
     #[ensures(well_sized(control_words(^*words)))]
     #[ensures(pool_key(^self) == pool_key(*self))]
+    #[ensures(provider::backing_payload((^self).backing) == provider::backing_payload(self.backing))]
+    #[ensures(provider::backing_end((^self).backing) == provider::backing_end(self.backing))]
     #[ensures((^*words).ward() == (**words).ward())]
     #[ensures(bound(^self, ^*words))]
     #[ensures((control_words(^*words))[offset@ / 8] == value)]
     #[ensures(control_words(^*words) == control_words(**words).set(offset@ / 8, value))]
     #[ensures(forall<i> 0 <= i && i < (control_words(**words)).len() && i != offset@ / 8 ==> (control_words(^*words))[i] == (control_words(**words))[i])]
     #[ensures((^self).config == self.config)]
-    fn write_proof(&mut self, offset: usize, value: u64, words: Ghost<&mut Perm<*const [u64]>>) {
+    fn write_proof(&mut self, offset: usize, value: u64, words: Ghost<&mut Perm<*const [u8]>>) {
         unsafe {
             ptr::write_unaligned(self.backing.control_ptr().add(offset).cast::<u64>(), value);
         }
@@ -160,10 +195,10 @@ impl<B: Backing> Pool<B> {
     #[erasure(Pool::<B>::word)]
     #[requires(well_sized(control_words(**words)))]
     #[requires(bound(*self, **words))]
-    #[requires(table@ % 8 == 0 && table <= PAGE_BYTES - 8usize)]
+    #[requires(ROOT_BYTES <= table && table@ % 8 == 0 && table <= PAGE_BYTES - 8usize)]
     #[requires(n@ <= (PAGE_BYTES@ - 8 - table@) / 8)]
     #[ensures(result == word_at(control_words(**words), table, n))]
-    fn word_proof(&self, table: usize, n: usize, words: Ghost<&Perm<*const [u64]>>) -> u64 {
+    fn word_proof(&self, table: usize, n: usize, words: Ghost<&Perm<*const [u8]>>) -> u64 {
         self.read_proof(table + n * 8, words)
     }
 
@@ -171,10 +206,12 @@ impl<B: Backing> Pool<B> {
     #[erasure(Pool::<B>::set)]
     #[requires(well_sized(control_words(**words)))]
     #[requires(bound(*self, **words))]
-    #[requires(table@ % 8 == 0 && table <= PAGE_BYTES - 8usize)]
+    #[requires(ROOT_BYTES <= table && table@ % 8 == 0 && table <= PAGE_BYTES - 8usize)]
     #[requires(n@ <= (PAGE_BYTES@ - 8 - table@) / 8)]
     #[ensures(well_sized(control_words(^*words)))]
     #[ensures(pool_key(^self) == pool_key(*self))]
+    #[ensures(provider::backing_payload((^self).backing) == provider::backing_payload(self.backing))]
+    #[ensures(provider::backing_end((^self).backing) == provider::backing_end(self.backing))]
     #[ensures((^*words).ward() == (**words).ward())]
     #[ensures(bound(^self, ^*words))]
     #[ensures(word_at(control_words(^*words), table, n) == value)]
@@ -183,7 +220,7 @@ impl<B: Backing> Pool<B> {
         word_at(control_words(^*words), FREE_OFFSET, q) == word_at(control_words(**words), FREE_OFFSET, q))]
     #[ensures(forall<i> 0 <= i && i < (control_words(**words)).len() && i != table@ / 8 + n@ ==> (control_words(^*words))[i] == (control_words(**words))[i])]
     #[ensures((^self).config == self.config)]
-    fn set_proof(&mut self, table: usize, n: usize, value: u64, mut words: Ghost<&mut Perm<*const [u64]>>) {
+    fn set_proof(&mut self, table: usize, n: usize, value: u64, mut words: Ghost<&mut Perm<*const [u8]>>) {
         self.write_proof(table + n * 8, value, ghost!(&mut **words));
     }
 
@@ -192,7 +229,7 @@ impl<B: Backing> Pool<B> {
     #[requires(well_sized(control_words(**words)))]
     #[requires(bound(*self, **words))]
     #[ensures(result == (control_words(**words))[HEADER_OFFSET@ / 8] as usize)]
-    pub fn committed_pages_proof(&self, words: Ghost<&Perm<*const [u64]>>) -> usize {
+    pub fn committed_pages_proof(&self, words: Ghost<&Perm<*const [u8]>>) -> usize {
         self.read_proof(HEADER_OFFSET, words) as usize
     }
 
@@ -203,12 +240,15 @@ impl<B: Backing> Pool<B> {
     #[requires(n@ % 8 == 0 && n <= 56usize)]
     #[ensures(well_sized(control_words(^*words)))]
     #[ensures(pool_key(^self) == pool_key(*self))]
+    #[ensures(provider::backing_payload((^self).backing) == provider::backing_payload(self.backing))]
+    #[ensures(provider::backing_end((^self).backing) == provider::backing_end(self.backing))]
     #[ensures((^*words).ward() == (**words).ward())]
     #[ensures(bound(^self, ^*words))]
     #[ensures((control_words(^*words))[HEADER_OFFSET@ / 8 + n@ / 8] == value)]
+    #[ensures(control_words(^*words) == control_words(**words).set(HEADER_OFFSET@ / 8 + n@ / 8, value))]
     #[ensures(forall<i> 0 <= i && i < (control_words(**words)).len() && i != HEADER_OFFSET@ / 8 + n@ / 8 ==> (control_words(^*words))[i] == (control_words(**words))[i])]
     #[ensures((^self).config == self.config)]
-    fn header_proof(&mut self, n: usize, value: u64, words: Ghost<&mut Perm<*const [u64]>>) {
+    fn header_proof(&mut self, n: usize, value: u64, words: Ghost<&mut Perm<*const [u8]>>) {
         self.write_proof(HEADER_OFFSET + n, value, words);
     }
 
@@ -225,7 +265,7 @@ impl<B: Backing> Pool<B> {
             && ((control_words(**words))[(HEADER_OFFSET + 16usize)@ / 8] > 1u64
                 || (control_words(**words))[(HEADER_OFFSET + 24usize)@ / 8] != !(control_words(**words))[(HEADER_OFFSET + 16usize)@ / 8]),
     })]
-    pub fn installed_proof(&self, words: Ghost<&Perm<*const [u64]>>) -> Result<bool, PoolError> {
+    pub fn installed_proof(&self, words: Ghost<&Perm<*const [u8]>>) -> Result<bool, PoolError> {
         let n = self.read_proof(HEADER_OFFSET + 16, words);
         if n > 1 || self.read_proof(HEADER_OFFSET + 24, words) != !n {
             return Err(PoolError::Corrupt);
@@ -239,6 +279,8 @@ impl<B: Backing> Pool<B> {
     #[requires(bound(*self, **words))]
     #[ensures(well_sized(control_words(^*words)))]
     #[ensures(pool_key(^self) == pool_key(*self))]
+    #[ensures(provider::backing_payload((^self).backing) == provider::backing_payload(self.backing))]
+    #[ensures(provider::backing_end((^self).backing) == provider::backing_end(self.backing))]
     #[ensures((^*words).ward() == (**words).ward())]
     #[ensures(bound(^self, ^*words))]
     #[ensures(match result {
@@ -254,7 +296,7 @@ impl<B: Backing> Pool<B> {
     #[ensures(forall<i> 0 <= i && i < (control_words(**words)).len()
         && i != (HEADER_OFFSET + 16usize)@ / 8 && i != (HEADER_OFFSET + 24usize)@ / 8
         ==> (control_words(^*words))[i] == (control_words(**words))[i])]
-    pub fn install_store_proof(&mut self, mut words: Ghost<&mut Perm<*const [u64]>>) -> Result<(), PoolError> {
+    pub fn install_store_proof(&mut self, mut words: Ghost<&mut Perm<*const [u8]>>) -> Result<(), PoolError> {
         if self.installed_proof(ghost!(&**words))? {
             return Err(PoolError::Invalid);
         }
@@ -272,7 +314,7 @@ impl<B: Backing> Pool<B> {
     #[ensures(result == ((word_at(control_words(**words), OWNER_OFFSET, div32(page)) >> ((mod32(page)) * 2usize)) & 3u64) as u8)]
     #[ensures(result <= 3u8)]
     #[ensures(result as u64 == owner_bits(control_words(**words), page))]
-    fn owner_proof(&self, page: usize, words: Ghost<&Perm<*const [u64]>>) -> u8 {
+    fn owner_proof(&self, page: usize, words: Ghost<&Perm<*const [u8]>>) -> u8 {
         ((self.word_proof(OWNER_OFFSET, page / 32, words) >> ((page % 32) * 2)) & 3) as u8
     }
 
@@ -284,7 +326,7 @@ impl<B: Backing> Pool<B> {
     #[requires(table == HEAD_OFFSET || table == END_OFFSET)]
     #[requires(page < MAX_PAGES)]
     #[ensures(result == (word_at(control_words(**words), table, div64(page)) & (1u64 << (mod64(page))) != 0u64))]
-    fn bit_proof(&self, table: usize, page: usize, words: Ghost<&Perm<*const [u64]>>) -> bool {
+    fn bit_proof(&self, table: usize, page: usize, words: Ghost<&Perm<*const [u8]>>) -> bool {
         self.word_proof(table, page / 64, words) & (1 << (page % 64)) != 0
     }
 
@@ -297,6 +339,8 @@ impl<B: Backing> Pool<B> {
     #[requires(page < MAX_PAGES)]
     #[ensures(well_sized(control_words(^*words)))]
     #[ensures(pool_key(^self) == pool_key(*self))]
+    #[ensures(provider::backing_payload((^self).backing) == provider::backing_payload(self.backing))]
+    #[ensures(provider::backing_end((^self).backing) == provider::backing_end(self.backing))]
     #[ensures((^*words).ward() == (**words).ward())]
     #[ensures(bound(^self, ^*words))]
     #[ensures((word_at(control_words(^*words), table, div64(page)) & (1u64 << (mod64(page))) != 0u64) == value)]
@@ -309,7 +353,8 @@ impl<B: Backing> Pool<B> {
     } else { word_at(control_words(**words), summary, div4096(page)) & !(1u64 << mod64(div64(page))) })]
     #[ensures(forall<i> 0 <= i && i < (control_words(**words)).len() && i != table@ / 8 + page@ / 64 && i != summary@ / 8 + page@ / 4096 ==> (control_words(^*words))[i] == (control_words(**words))[i])]
     #[ensures((^self).config == self.config)]
-    fn boundary_proof(&mut self, table: usize, summary: usize, page: usize, value: bool, mut words: Ghost<&mut Perm<*const [u64]>>) {
+    fn boundary_proof(&mut self, table: usize, summary: usize, page: usize, value: bool, mut words: Ghost<&mut Perm<*const [u8]>>) {
+        let summary_before = snapshot!(word_at(control_words(**words), summary, div4096(page)));
         let n = page / 64;
         let mask = 1 << (page % 64);
         let old = self.word_proof(table, n, ghost!(&**words));
@@ -317,7 +362,10 @@ impl<B: Backing> Pool<B> {
         self.set_proof(table, n, new, ghost!(&mut **words));
         let sn = n / 64;
         let sb = 1 << (n % 64);
+        proof_assert!(sn == div4096(page));
+        proof_assert!(summary@ / 8 + sn@ != table@ / 8 + n@);
         let old = self.word_proof(summary, sn, ghost!(&**words));
+        proof_assert!(old == *summary_before);
         self.set_proof(summary, sn, if new != 0 { old | sb } else { old & !sb }, ghost!(&mut **words));
     }
 
@@ -329,6 +377,8 @@ impl<B: Backing> Pool<B> {
     #[requires(n < OWNER_WORDS)]
     #[ensures(well_sized(control_words(^*words)))]
     #[ensures(pool_key(^self) == pool_key(*self))]
+    #[ensures(provider::backing_payload((^self).backing) == provider::backing_payload(self.backing))]
+    #[ensures(provider::backing_end((^self).backing) == provider::backing_end(self.backing))]
     #[ensures((^*words).ward() == (**words).ward())]
     #[ensures(bound(^self, ^*words))]
     #[ensures((word_at(control_words(^*words), FREE_OFFSET, div64(n)) & (1u64 << (mod64(n))) != 0u64) == (!(owners | (owners >> 1i32)) & EVEN_BITS != 0u64))]
@@ -342,7 +392,7 @@ impl<B: Backing> Pool<B> {
         else { word_at(control_words(**words), FREE_OFFSET, div64(n)) & !(1u64 << mod64(n)) }))]
     #[ensures(forall<i> 0 <= i && i < (control_words(**words)).len() && i != FREE_OFFSET@ / 8 + n@ / 64 ==> (control_words(^*words))[i] == (control_words(**words))[i])]
     #[ensures((^self).config == self.config)]
-    fn free_summary_proof(&mut self, n: usize, owners: u64, mut words: Ghost<&mut Perm<*const [u64]>>) {
+    fn free_summary_proof(&mut self, n: usize, owners: u64, mut words: Ghost<&mut Perm<*const [u8]>>) {
         let sn = n / 64;
         let bit = 1 << (n % 64);
         let old = self.word_proof(FREE_OFFSET, sn, ghost!(&**words));
@@ -358,6 +408,8 @@ impl<B: Backing> Pool<B> {
     #[requires(run.start <= MAX_PAGES && run.count <= MAX_PAGES - run.start)]
     #[ensures(well_sized(control_words(^*words)))]
     #[ensures(pool_key(^self) == pool_key(*self))]
+    #[ensures(provider::backing_payload((^self).backing) == provider::backing_payload(self.backing))]
+    #[ensures(provider::backing_end((^self).backing) == provider::backing_end(self.backing))]
     #[ensures((^*words).ward() == (**words).ward())]
     #[ensures(bound(^self, ^*words))]
     #[ensures(forall<q: usize> q < MAX_PAGES ==> owner_bits(control_words(^*words), q) == if run.start <= q && q < run.start + run.count {
@@ -369,9 +421,11 @@ impl<B: Backing> Pool<B> {
         && !(FREE_OFFSET@ / 8 <= i && i < HEAD_SUMMARY_OFFSET@ / 8)
         ==> (control_words(^*words))[i] == (control_words(**words))[i])]
     #[ensures((^self).config == self.config)]
-    fn owners_proof(&mut self, run: Run, owner: u8, mut words: Ghost<&mut Perm<*const [u64]>>) {
+    fn owners_proof(&mut self, run: Run, owner: u8, mut words: Ghost<&mut Perm<*const [u8]>>) {
         let before = snapshot!(control_words(**words));
         let key = snapshot!(pool_key(*self));
+        let payload_before = snapshot!(provider::backing_payload(self.backing));
+        let backing_before = snapshot!(self.backing);
         let config_before = snapshot!(self.config);
         let ward = snapshot!((**words).ward());
         let final_permission = snapshot!(*words);
@@ -381,6 +435,8 @@ impl<B: Backing> Pool<B> {
         #[invariant(well_sized(control_words(**words)))]
         #[invariant(bound(*self, **words))]
         #[invariant(pool_key(*self) == *key)]
+        #[invariant(provider::backing_payload(self.backing) == *payload_before)]
+        #[invariant(provider::backing_end(self.backing) == provider::backing_end(*backing_before))]
         #[invariant(self.config == *config_before)]
         #[invariant((**words).ward() == *ward)]
         #[invariant(^*words == ^*final_permission)]

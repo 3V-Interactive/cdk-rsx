@@ -110,7 +110,7 @@ fn summary_prefix_full(image: Snapshot<Seq<u64>>, start: usize, end: usize) {
     }
 }
 
-impl<B: Backing> Pool<B> {
+impl<B: Backing + provider::ResourceBacking> Pool<B> {
     #[check(terminates)]
     #[erasure(Pool::<B>::next_free)]
     #[bitwise_proof]
@@ -123,7 +123,7 @@ impl<B: Backing> Pool<B> {
             && owner_bits(control_words(**words), q) == 0u64
             && all_occupied(control_words(**words), from, q),
     })]
-    pub(super) fn next_free_proof(&self, from: usize, words: Ghost<&Perm<*const [u64]>>) -> Option<usize> {
+    pub(super) fn next_free_proof(&self, from: usize, words: Ghost<&Perm<*const [u8]>>) -> Option<usize> {
         let image = snapshot!(control_words(**words));
         if from >= self.config.max_pages {
             return None;
@@ -192,7 +192,7 @@ impl<B: Backing> Pool<B> {
 #[requires(pool.config.max_pages == 70usize && free_consistent(control_words(**words)))]
 #[requires(owner_bits(control_words(**words), 69usize) != 0u64 && owner_bits(control_words(**words), 70usize) == 0u64)]
 #[ensures(result == Some(70usize))]
-pub(super) fn next_free_limit_client<B: Backing>(pool: &Pool<B>, words: Ghost<&Perm<*const [u64]>>) -> Option<usize> {
+pub(super) fn next_free_limit_client<B: Backing + provider::ResourceBacking>(pool: &Pool<B>, words: Ghost<&Perm<*const [u8]>>) -> Option<usize> {
     pool.next_free_proof(69, words)
 }
 

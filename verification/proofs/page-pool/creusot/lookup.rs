@@ -305,7 +305,7 @@ fn lookup_adjacent_cases() {
     proof_assert!(!exact_run(*adjacent, 2u64, Run { start: 0usize, count: 1usize }));
 }
 
-impl<B: Backing> Pool<B> {
+impl<B: Backing + provider::ResourceBacking> Pool<B> {
     #[check(terminates)]
     #[erasure(Pool::<B>::adjacent_boundary)]
     #[bitwise_proof]
@@ -321,7 +321,7 @@ impl<B: Backing> Pool<B> {
         Some(q) => nearest_boundary(control_words(**words), table, page, forward, q),
     })]
     pub(super) fn adjacent_boundary_proof(&self, table: usize, summary: usize, page: usize,
-        forward: bool, words: Ghost<&Perm<*const [u64]>>) -> Option<usize> {
+        forward: bool, words: Ghost<&Perm<*const [u8]>>) -> Option<usize> {
         let image = snapshot!(control_words(**words));
         let mut n = page / 64;
         let shift = page % 64;
@@ -422,7 +422,7 @@ impl<B: Backing> Pool<B> {
             && run.start + run.count <= committed_model(control_words(**words)),
     })]
     pub(super) fn containing_proof(&self, owner: Owner, page: usize,
-        words: Ghost<&Perm<*const [u64]>>) -> Option<Run> {
+        words: Ghost<&Perm<*const [u8]>>) -> Option<Run> {
         let image = snapshot!(control_words(**words));
         if page >= self.committed_pages_proof(words) || self.owner_proof(page, words) != owner as u8 {
             return None;

@@ -18,15 +18,28 @@ EXPECTED = {
     f'impl_Pool_B/{name}_proof/proof.json': f'vc_{name}_proof_B'
     for name in BASE_METHODS
 } | {
+    'initialize/initialization_prefix_write/proof.json': 'vc_initialization_prefix_write',
+    'initialize/header_format_preserved/proof.json': 'vc_header_format_preserved',
     **{f'claim/{name}/proof.json': f'vc_{name}' for name in (
         'rounded_alignment', 'candidate_arithmetic', 'padded_result', 'subtracted_result',
         'unbase_candidate', 'search_progress', 'payload_geometry', 'claim_owner',
         'header_advance', 'marked_valid', 'free_interval_frame', 'claim_effects',
         'prefix_choice', 'claim_positive_witness',
+        'payload_result', 'cleared_prefix', 'minimum_normal_form', 'zero_trace_reflexive', 'old_payload_window',
     )},
     'claim/impl_Pool_B/claim_proof/proof.json': 'vc_claim_proof_B',
     'claim/claim_without_growth/proof.json': 'vc_claim_without_growth_B',
     'claim/claim_invalid_client/proof.json': 'vc_claim_invalid_client_B',
+    'provider/borrow_control/proof.json': 'vc_borrow_control',
+    'claim/store_claim_handoff/proof.json': 'vc_store_claim_handoff_B',
+    'claim/fresh_store_admitted/proof.json': 'vc_fresh_store_admitted',
+    'provider/handoff_payload/proof.json': 'vc_handoff_payload',
+    'provider/initialized_bytes/proof.json': 'vc_initialized_bytes_B',
+    'provider/initialized_byte/proof.json': 'vc_initialized_byte_B',
+    'provider/metadata_frame/proof.json': 'vc_metadata_frame_B',
+    'provider/forget_bound/proof.json': 'vc_forget_bound_B',
+    'provider/borrowed_zero/impl_BorrowedBacking/cleared_payload/proof.json': 'vc_cleared_payload',
+    'provider/handed_out_payload_is_dirty/proof.json': 'vc_handed_out_payload_is_dirty',
     'provider/impl_PhysicalState/control/proof.json': "vc_control'0",
     'provider/impl_PhysicalState/control_mut/proof.json': 'vc_control_mut',
     'initialize/impl_Pool_B/initialize_proof/proof.json': 'vc_initialize_proof_B',
@@ -131,6 +144,13 @@ EXPECTED = {
     )},
     'counting/impl_Pool_B/allocated_pages_proof/proof.json': 'vc_allocated_pages_proof_B',
     'counting/validated_count_client/proof.json': 'vc_validated_count_client_B',
+    **{f'provider/resource_admission/impl_BorrowedBacking/{name}/proof.json': f'vc_{name}'
+       for name in ('page_observation', 'base_observation', 'fixed_growth')},
+    **{f'provider/resource_admission/{name}/proof.json': f'vc_{name}' for name in (
+        'receiver_count_is_required', 'initialize_and_install_borrowed_image', 'installation_frame',
+        'metadata_word', 'metadata_join', 'payload_join', 'decode_window', 'decoded_low_byte', 'complement_low_byte',
+        'actual_owner_witness', 'actual_store_owner_witness',
+    )},
 }
 PROVERS = frozenset(('alt-ergo', 'z3', 'cvc4', 'cvc5'))
 TACTICS = frozenset(('compute_specified', 'split_vc'))
@@ -239,6 +259,33 @@ def validate_directory(proof_root, inventory, expected=EXPECTED):
         summary['goal_count'] += result['goal_count']
         summary['prover_leaves'] += result['prover_leaves']
     return summary
+
+
+def validate_negative_directory(proof_root, inventory, expected, negative_file):
+    """Require every scoped goal, allowing one open main leaf in one file."""
+    proof_root = Path(proof_root)
+    if isinstance(inventory, GoalInventory):
+        inventory.verify()
+        inventory = inventory.goals
+    require(negative_file in expected and set(expected) <= set(inventory),
+            'Missing designated negative goal inventory')
+    found = {p.relative_to(proof_root).as_posix(): p for p in proof_root.rglob('proof.json')}
+    require(set(found) == set(expected), 'Missing or unexpected negative proof files')
+    result = {'files': len(found), 'goal_count': 0, 'prover_leaves': 0, 'open_goals': 0}
+    for relative, path in found.items():
+        require(not path.is_symlink(), 'Proof-report symlink refused')
+        goals = report_goals(parse_report(path.read_text()), expected[relative])
+        require(set(goals) == set(inventory[relative]), 'Missing or unexpected negative verification goals')
+        result['goal_count'] += len(goals)
+        for name, node in goals.items():
+            designated = relative == negative_file and name == expected[relative]
+            leaves, opened = proof_counts(node, allow_open=designated)
+            require(not designated or opened == 1, 'Designated negative must leave exactly one open leaf')
+            result['prover_leaves'] += leaves
+            result['open_goals'] += opened
+    require(result['prover_leaves'] > 0 and result['open_goals'] == 1,
+            'Unexpected negative proof outcome')
+    return result
 
 
 def theory_goals(text):
