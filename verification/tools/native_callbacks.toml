@@ -1,27 +1,27 @@
 # Component-local reviewed source obligations; never inferred from successful output.
 [files]
-"provider/kani/native_callbacks_support.rs" = "76e07aeccdb8951747c5dce6d1152a3ad9ec116bf0661be72e861821d36cfbea"
+"provider/kani/native_callbacks_support.rs" = "30d7db105f211bbbc75a50cf6f97131fe07d5581b205eeeb950bb70f37e2fc05"
 "provider/kani/native_callbacks.rs" = "95595353cb62b3b8dc676a8f129a67e01eefce10cfda252a6fe745cc17cdf28e"
 "provider/kani/native_callbacks_negative.rs" = "cfacd36bdfad9f3ec918269193a931d57bd3613dbd93f5cfbb8fc55108122c54"
-"provider/kani/native_callbacks_feasibility.rs" = "c1c5603b8a1181155db00d46c1f09862e089e4a4ab01197e413801f323e0f7fe"
+"provider/kani/native_callbacks_feasibility.rs" = "f4e6c542999b2841e9fd0872c93a360326a47fd839d44285d8c1bdc15ac596d5"
 
 [suites.native-callbacks-positive]
-"memory::proofs::actual_callback_admits_exact_store_geometry" = ["provider/kani/native_callbacks.rs::actual_callback_admits_exact_store_geometry", "provider/kani/native_callbacks_support.rs::fixture"]
-"memory::proofs::actual_mutable_callback_frames_live_loans_and_rejoins_owner" = ["provider/kani/native_callbacks.rs::actual_mutable_callback_frames_live_loans_and_rejoins_owner", "provider/kani/native_callbacks_support.rs::fixture"]
-"memory::proofs::actual_mutable_callback_obeys_geometry" = ["provider/kani/native_callbacks.rs::actual_mutable_callback_obeys_geometry", "provider/kani/native_callbacks_support.rs::fixture"]
+"memory::proofs::actual_callback_admits_exact_store_geometry" = ["provider/kani/native_callbacks.rs::actual_callback_admits_exact_store_geometry"]
+"memory::proofs::actual_mutable_callback_frames_live_loans_and_rejoins_owner" = ["provider/kani/native_callbacks.rs::actual_mutable_callback_frames_live_loans_and_rejoins_owner"]
+"memory::proofs::actual_mutable_callback_obeys_geometry" = ["provider/kani/native_callbacks.rs::actual_mutable_callback_obeys_geometry"]
 "memory::proofs::wrong_sized_retained_image_rejects_without_changing_owner" = ["provider/kani/native_callbacks.rs::wrong_sized_retained_image_rejects_without_changing_owner"]
 
 [suites.native-callbacks-runtime-negative]
-"memory::proofs::negative_actual_callback_admits_runtime" = ["provider/kani/native_callbacks_negative.rs::negative_actual_callback_admits_runtime", "provider/kani/native_callbacks_support.rs::fixture"]
+"memory::proofs::negative_actual_callback_admits_runtime" = ["provider/kani/native_callbacks_negative.rs::negative_actual_callback_admits_runtime"]
 
 [suites.native-callbacks-control-negative]
-"memory::proofs::negative_actual_callback_admits_control" = ["provider/kani/native_callbacks_negative.rs::negative_actual_callback_admits_control", "provider/kani/native_callbacks_support.rs::fixture"]
+"memory::proofs::negative_actual_callback_admits_control" = ["provider/kani/native_callbacks_negative.rs::negative_actual_callback_admits_control"]
 
 [suites.native-callbacks-frame-negative]
-"memory::proofs::negative_actual_callback_changes_neighbor" = ["provider/kani/native_callbacks_negative.rs::negative_actual_callback_changes_neighbor", "provider/kani/native_callbacks_support.rs::fixture"]
+"memory::proofs::negative_actual_callback_changes_neighbor" = ["provider/kani/native_callbacks_negative.rs::negative_actual_callback_changes_neighbor"]
 
 [suites.native-callbacks-initialization-research]
-"memory::proofs::actual_native_initialization_frontend" = ["provider/kani/native_callbacks_feasibility.rs::actual_native_initialization_frontend", "provider/kani/native_callbacks_support.rs::fixture"]
+"memory::proofs::actual_native_initialization_frontend" = ["provider/kani/native_callbacks_feasibility.rs::actual_native_initialization_frontend", "provider/kani/native_callbacks_support.rs::actual_fixture"]
 
 [suites.native-callbacks-bounds-research]
-"memory::proofs::actual_native_bounds_frontend" = ["provider/kani/native_callbacks_feasibility.rs::actual_native_bounds_frontend", "provider/kani/native_callbacks_support.rs::fixture"]
+"memory::proofs::actual_native_bounds_frontend" = ["provider/kani/native_callbacks_feasibility.rs::actual_native_bounds_frontend"]

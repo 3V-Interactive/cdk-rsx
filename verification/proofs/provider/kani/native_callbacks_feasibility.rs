@@ -2,7 +2,7 @@
 #[kani::proof]
 #[kani::unwind(10)]
 fn actual_native_initialization_frontend() {
-    let image = fixture();
+    let image = actual_fixture();
     assert!(image.sparse && image.bytes.len() == IMAGE_BYTES);
 }
 

@@ -6,8 +6,9 @@ const PAGE: usize = memory::page_pool::PAGE_BYTES;
 #[cfg(case_positive)]
 fn main() {
     let mut image = memory::native_fixture::fixture();
+    assert_eq!(image.as_bytes(), memory::native_fixture::actual_fixture().as_bytes());
     image.with_retained_region(|cap| {
-        assert_eq!(cap.get(0..512).unwrap(), &[0xa5; 512]);
+        assert_eq!(cap.get(0..512).unwrap(), &[0; 512]);
         assert!(cap.get(512..513).is_none());
         assert!(cap.get(2 * PAGE..2 * PAGE + 1).is_none());
         assert!(cap.get(4 * PAGE..4 * PAGE + 1).is_none());
@@ -25,8 +26,8 @@ fn main() {
     }
     let bytes = image.into_bytes();
     assert_eq!(&bytes[PAGE..PAGE + 9], &[1,2,3,4,5,6,7,8,0x71]);
-    assert_eq!(bytes[0], 0xa5);
-    assert_eq!(bytes[2 * PAGE], 0xa5);
+    assert_eq!(bytes[0], 0);
+    assert_eq!(bytes[2 * PAGE], 0);
     assert_eq!(bytes[3 * PAGE], 0);
     // Native integration witness reopens and validates the complete saved
     // authority; the bounded Kani fixture deliberately excludes that large scan.
