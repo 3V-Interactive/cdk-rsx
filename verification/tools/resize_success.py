@@ -17,7 +17,7 @@ def stage(output):
     creusot.require(creusot.function_body(proof,'copy_bytes')=='{\n    unsafe { core::ptr::copy_nonoverlapping(source, destination, count) }\n}','Copy primitive body changed')
     (output/'src').mkdir();(output/'src/resize_success.rs').write_text(proof)
     page=next(line for line in source.splitlines() if line.startswith('pub const PAGE:'))
-    (output/'src/lib.rs').write_text('#![allow(dead_code,unexpected_cfgs)]\nuse creusot_std::prelude::*;\nuse core::alloc::Layout;\n#[trusted]\n#[constant(eval)]\n'+page+'\n#[trusted]\n'+target+'\n#[path="resize_success.rs"] mod resize;\n')
+    (output/'src/lib.rs').write_text('#![allow(dead_code,unexpected_cfgs)]\n#![deny(creusot::contractless_external_function)]\nuse creusot_std::prelude::*;\nuse core::alloc::Layout;\n#[trusted]\n#[constant(eval)]\n'+page+'\n#[trusted]\n'+target+'\n#[path="resize_success.rs"] mod resize;\n')
     for name in ('Cargo.toml','Cargo.lock','why3find.json'):(output/name).write_bytes((creusot.PROOF_DIR/name).read_bytes())
     return {str(p.relative_to(output)):creusot.sha(p) for p in output.rglob('*') if p.is_file()}
 
@@ -32,13 +32,13 @@ def run(translate):
     env=creusot.environment(out);cmd=[str(creusot.TOOL/'bin/cargo-creusot'),'creusot','--erasure-check=error','--only=coma','-j','4','--','--locked','--offline']
     print('Resize checkpoint:',out,flush=True)
     with (out/'run.log').open('w') as log:r=subprocess.run(cmd,cwd=out,env=env,stdout=log,stderr=subprocess.STDOUT)
-    verify();creusot.require(r.returncode==0,'Strict translation failed: '+str(out/'run.log'))
+    verify();creusot.require_no_fatal_diagnostics((out/'run.log').read_text(),());creusot.require(r.returncode==0,'Strict translation failed: '+str(out/'run.log'))
     root=out/'verif/page_pool_creusot_rlib/resize';inventory=creusot_report.goal_inventory(root,EXPECTED,creusot.TOOL/'bin/why3',load_paths=[creusot.TOOL/'share/why3find/packages/creusot'],config=creusot.TOOL/'creusot_why3.conf',cwd=out,env=env,output_dir=out/'goal-inventory',translation_root=out/'verif/page_pool_creusot_rlib')
     verify()
     if translate:print('TRANSLATION_ONLY',len(inventory.goals));return
     cmd=[str(creusot.TOOL/'bin/cargo-creusot'),'creusot','--only=prove','-j','8','resize','--','--locked','--offline']
     with (out/'run.log').open('a') as log:r=subprocess.run(cmd,cwd=out,env=env,stdout=log,stderr=subprocess.STDOUT)
-    verify();inventory.verify();creusot.require(r.returncode==0,'Proof failed: '+str(out/'run.log'))
+    verify();inventory.verify();creusot.require_no_fatal_diagnostics((out/'run.log').read_text(),());creusot.require(r.returncode==0,'Proof failed: '+str(out/'run.log'))
     print(json.dumps(creusot_report.validate_directory(root,inventory,expected=EXPECTED)))
 
 if __name__=='__main__':
