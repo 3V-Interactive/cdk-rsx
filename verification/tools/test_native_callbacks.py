@@ -3,6 +3,7 @@ import copy
 import json
 from pathlib import Path
 import tempfile
+import tomllib
 import unittest
 from unittest.mock import patch
 
@@ -60,6 +61,26 @@ class NativeCallbacks(unittest.TestCase):
                 else: failed['status'] = 'Success'
                 with self.subTest(suite=suite, mutation=mutation), self.assertRaises(RuntimeError):
                     kani.validate_report(changed, key, 1)
+
+    def test_dense_client_does_not_construct_unsafe_external_aliases(self):
+        source = (callback.PROOFS / 'native_callbacks_dense.rs').read_text()
+        body = kani.kani_obligations.function_tokens(
+            source, 'actual_dense_callback_frames_loans_rejoins_owner_and_returns_error')
+        words = {token.text for token in body}
+        self.assertNotIn('unsafe', words)
+        self.assertNotIn('from_raw_parts', words)
+        self.assertNotIn('from_raw_parts_mut', words)
+
+    def test_local_manifest_is_source_bound_without_global_registration_mutation(self):
+        sentinel = Path('/not-the-callback-manifest')
+        with patch.object(kani.kani_obligations, 'MANIFEST', sentinel):
+            callback.register()
+            self.assertEqual(kani.kani_obligations.MANIFEST, sentinel)
+        before = callback.snapshot()
+        self.assertEqual(callback.local_manifest(before), tomllib.loads(callback.MANIFEST.read_text()))
+        before[str(callback.MANIFEST.relative_to(callback.ROOT))] = '0' * 64
+        with self.assertRaisesRegex(RuntimeError, 'manifest changed'):
+            callback.local_manifest(before)
 
     def test_scope_boundaries_keep_sparse_experiments_unqualified(self):
         for suite in callback.SUITES:
