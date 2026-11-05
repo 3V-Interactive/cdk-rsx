@@ -13,6 +13,17 @@ the backing, and a three-page dirty owner witness. Strict erasure/translation
 passes, and fresh goal enumeration finds 169 files and 638 main/imported goals.
 **Combined proof qualification is pending; this inventory is not a proof result.**
 
+The `f416d821` focused attempt completed with 38 closed reports and two failed
+mains: claim had 14 open leaves (325 closed), and the owning Store client had
+11 open leaves (215 closed). It is not qualified. The next candidate removes
+the forwarding Store wrapper: a checked admission lemma supplies its premises,
+and the real owning client calls the actual claim shadow directly. Claim now
+exports exact old-payload zero/outside-range effects and the final payload
+owner frame. Checked metadata-binding and single-byte extraction lemmas keep
+those compositional facts local; their strict translation and focused diagnostic
+proofs close, with combined source inventory and qualification still pending.
+Recovery's byte-identity and payload-owner frame fix is included from `fd759e21`.
+
 Earlier full/claim-focused candidates left five and seven new payload leaves
 open and are not qualified. An experiment exporting private-field equations
 in logic postconditions generated invalid imported Coma (`ERROR_UNBOUND_*`),
