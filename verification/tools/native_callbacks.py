@@ -1,0 +1,223 @@
+#!/usr/bin/env python3
+"""Bounded actual no-growth VecMemory callbacks and exact native borrow controls."""
+from pathlib import Path
+import argparse
+import datetime
+import fcntl
+import json
+import os
+import re
+import subprocess
+import sys
+import uuid
+
+import kani
+import native_witness
+import run_receipt
+
+ROOT = kani.ROOT
+MEMORY = kani.PLATFORM / 'memory.rs'
+COMPONENTS = [MEMORY, *[kani.PLATFORM / ('memory/' + name + '.rs')
+                       for name in ('error', 'region', 'page_pool')]]
+PROOFS = ROOT / 'verification/proofs/provider/kani'
+SUPPORT = PROOFS / 'native_callbacks_support.rs'
+NATIVE = ROOT / 'verification/proofs/provider/native/native_callbacks_borrows.rs'
+MANIFEST = Path(__file__).with_suffix('.toml')
+PREFIX = 'memory::proofs::'
+SUITES = {
+    'positive': ('native_callbacks.rs', {PREFIX + name for name in (
+        'actual_callback_admits_exact_store_geometry',
+        'actual_mutable_callback_frames_live_loans_and_rejoins_owner',
+        'actual_mutable_callback_obeys_geometry',
+        'wrong_sized_retained_image_rejects_without_changing_owner')}),
+    'runtime-negative': ('native_callbacks_negative.rs', {PREFIX + 'negative_actual_callback_admits_runtime'}),
+    'control-negative': ('native_callbacks_negative.rs', {PREFIX + 'negative_actual_callback_admits_control'}),
+    'frame-negative': ('native_callbacks_negative.rs', {PREFIX + 'negative_actual_callback_changes_neighbor'}),
+}
+NEGATIVES = {
+    'runtime-negative': 'NEGATIVE_CONTROL_NATIVE_CALLBACK_RUNTIME_ADMITTED',
+    'control-negative': 'NEGATIVE_CONTROL_NATIVE_CALLBACK_CONTROL_ADMITTED',
+    'frame-negative': 'NEGATIVE_CONTROL_NATIVE_CALLBACK_RUNTIME_NEIGHBOR_CHANGED',
+}
+CASES = {
+    'escape': (None, 'lifetime may not live long enough',
+        '    let escaped = image.with_retained_region(|region| Ok(region)).unwrap();'),
+    'shared': ('E0502', 'cannot borrow `cap` as mutable because it is also borrowed as immutable',
+        '        cap[PAGE] = 1;'),
+    'overlap': ('E0499', 'cannot borrow `cap` as mutable more than once at a time',
+        '        let second = cap.get_mut(PAGE + 8..PAGE + 24).unwrap();'),
+}
+
+
+def register():
+    # A component-local reviewed manifest avoids changing the common inventory
+    # while independent workers add their suites. The same validator is used.
+    kani.kani_obligations.MANIFEST = MANIFEST
+    for name, (_, harnesses) in SUITES.items():
+        kani.EXPECTED_HARNESSES['native-callbacks-' + name] = harnesses
+    for name, description in NEGATIVES.items():
+        kani.NEGATIVE_CONTROLS['native-callbacks-' + name] = description
+
+
+def sources():
+    # Complete imported runner closure is captured conservatively. This also
+    # captures the production-compiler bridge and all recursive helper changes.
+    helpers = [p for p in (ROOT / 'verification/tools').iterdir()
+               if p.is_file() and p.suffix in ('.py', '.toml', '.nix', '.patch')]
+    return list(dict.fromkeys([*COMPONENTS, SUPPORT, PROOFS / 'native_callbacks.rs',
+        PROOFS / 'native_callbacks_negative.rs', NATIVE, MANIFEST, *helpers,
+        ROOT / 'cdk-rsx/ver1/rust-toolchain.toml']))
+
+
+def snapshot():
+    return {str(p.relative_to(ROOT)): kani.sha(p) for p in sources()}
+
+
+def stage(output, suite=None):
+    (output / 'memory').mkdir()
+    for source in COMPONENTS[1:]:
+        (output / 'memory' / source.name).write_bytes(source.read_bytes())
+    if suite is None:
+        tail = '\n#[path="memory/native_fixture.rs"] pub mod native_fixture;\n'
+        (output / 'memory/native_fixture.rs').write_bytes(SUPPORT.read_bytes())
+        (output / 'main.rs').write_bytes(NATIVE.read_bytes())
+    else:
+        tail = ('\n#[cfg(kani)] mod proofs { include!(' + json.dumps(str(SUPPORT)) + '); include!('
+                + json.dumps(str(PROOFS / SUITES[suite][0])) + '); }\n')
+        (output / 'main.rs').write_text('#![allow(dead_code,unexpected_cfgs)]\nmod memory;\nfn main() {}\n')
+    (output / 'memory.rs').write_bytes(MEMORY.read_bytes() + tail.encode())
+    return {str(p.relative_to(output)): kani.sha(p) for p in output.rglob('*') if p.is_file()}
+
+
+def unchanged(before, receipt, tools=None):
+    receipt.verify()
+    kani.require(snapshot() == before, 'Actual callback inputs changed')
+    if tools is not None:
+        kani.kani_install.verify(tools, kani.TEMP)
+
+
+def output_dir(label):
+    stamp = datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%SZ')
+    output = kani.TEMP / ('native-callbacks-' + label + '-' + stamp + '-' + uuid.uuid4().hex[:8])
+    output.mkdir()
+    return output
+
+
+def run(suite, timeout):
+    key = 'native-callbacks-' + suite
+    kani.kani_obligations.required(key, SUITES[suite][1])
+    before, tools = snapshot(), kani.kani_install.capture(kani.TEMP)
+    output = output_dir(suite)
+    staged = stage(output, suite)
+    receipt = run_receipt.write(ROOT, output, {'sources': before, 'staged': staged, 'toolIdentity': tools,
+        'scope': 'native64, actual unchanged VecMemory/VecBounds/Region/Pool source; five preallocated '
+                 'pages, actual initialize/install and Store/Runtime/Store claims; no growth, release '
+                 'or arbitrary prior histories; concrete byte/loan frames under Kani model; not a '
+                 'generic Rust provenance, Wasm RuntimePages or allocator-growth theorem'})
+    env = kani.environment()
+    env['CARGO_HOME'] = str(kani.TEMP / 'native-callbacks-cargo-home')
+    env['RUSTFLAGS'] = '--edition=2024 -A dead_code --check-cfg=cfg(test)'
+    command = [kani.LAUNCHER / 'kani', output / 'main.rs', '--target-dir', output / 'target',
+               '-Z', 'unstable-options', '--harness-timeout', str(timeout) + 's',
+               '--export-json', output / 'result.json']
+    if suite in NEGATIVES:
+        command += ['--harness', next(iter(SUITES[suite][1]))]
+    print('Actual native callbacks ' + suite + ': ' + str(output), flush=True)
+    with (output / 'run.log').open('w') as log:
+        process = subprocess.run([str(x) for x in command], cwd=ROOT, env=env,
+                                 stdout=log, stderr=subprocess.STDOUT)
+    unchanged(before, receipt, tools)
+    summary = kani.validate_run(output, key, process.returncode)
+    print(json.dumps({'suite': key, 'status': kani.result_status(key), 'summary': summary,
+                      'output': str(output)}, indent=2), flush=True)
+    return output
+
+
+def validate_rejection(stderr, code, case, staged):
+    expected_code, expected_message, anchor = CASES[case]
+    source = NATIVE.read_text()
+    kani.require(source.count(anchor) == 1, 'Native callback source anchor changed')
+    line = source.count('\n', 0, source.index(anchor)) + 1
+    diagnostics = [json.loads(raw) for raw in stderr.splitlines() if raw.strip()]
+    errors = [item for item in diagnostics if item.get('level') == 'error']
+    substantive = [item for item in errors if not re.fullmatch(
+        r'aborting due to 1 previous error(?:; [0-9]+ warnings? emitted)?', item.get('message', ''))]
+    kani.require(code == 1 and len(substantive) == 1 and len(errors) in (1, 2),
+                 'Native callback control must fail only its designated diagnostic')
+    error = substantive[0]
+    actual_code = error.get('code')
+    actual_code = actual_code.get('code') if isinstance(actual_code, dict) else actual_code
+    kani.require(actual_code == expected_code and error.get('message') == expected_message,
+                 'Native callback control failed for an unrelated error')
+    kani.require(any(span.get('is_primary') and Path(span.get('file_name', '')).resolve() == staged.resolve()
+        and span.get('line_start') == line for span in error.get('spans', [])),
+        'Native callback control failed at unrelated source')
+
+
+def native():
+    before, compiler = snapshot(), native_witness.compiler_identity()
+    output = output_dir('native')
+    env = native_witness.environment(Path(compiler['path']))
+    records = {}
+    for case in ('positive', *CASES):
+        folder = output / case
+        folder.mkdir()
+        staged = stage(folder)
+        receipt = run_receipt.write(ROOT, folder, {'sources': before, 'staged': staged, 'compiler': compiler,
+            'scope': 'complete unchanged actual Memory/VecMemory/VecBounds/Region/Pool native '
+                     'compile and finite execution; exact borrow rejections, not formal alias theorem'})
+        executable = folder / 'witness'
+        command = [compiler['path'], '--edition=2024', '--target', kani.PIN['target'], '--error-format=json',
+                   '-Cpanic=unwind', '--cfg=case_' + case, folder / 'main.rs', '-o', executable]
+        if case != 'positive':
+            command += ['--emit=metadata']
+        with (folder / 'compile.stdout').open('wb') as stdout, (folder / 'compile.stderr').open('wb') as stderr:
+            result = subprocess.run([str(x) for x in command], cwd=folder, env=env,
+                                    stdout=stdout, stderr=stderr, timeout=120)
+        unchanged(before, receipt)
+        kani.require(native_witness.compiler_identity() == compiler, 'Native compiler changed')
+        files = {**staged, **{name: kani.sha(folder / name) for name in ('compile.stdout', 'compile.stderr')}}
+        if case == 'positive':
+            kani.require(result.returncode == 0 and native_witness.regular(executable)
+                         and os.access(executable, os.X_OK), 'Valid actual callback context did not compile')
+            files['witness'] = kani.sha(executable)
+            with (folder / 'run.stdout').open('wb') as stdout, (folder / 'run.stderr').open('wb') as stderr:
+                ran = subprocess.run([str(executable)], cwd=folder, env=env,
+                                     stdout=stdout, stderr=stderr, timeout=30)
+            kani.require(ran.returncode == 0 and (folder / 'run.stdout').read_bytes()
+                         == b'actual_native_callback_context_ok\n', 'Valid actual callback execution failed')
+            files.update({name: kani.sha(folder / name) for name in ('run.stdout', 'run.stderr')})
+        else:
+            validate_rejection((folder / 'compile.stderr').read_text(), result.returncode, case, folder / 'main.rs')
+        unchanged(before, receipt)
+        kani.require(native_witness.compiler_identity() == compiler, 'Native compiler changed')
+        kani.require(all(native_witness.regular(folder / name) and kani.sha(folder / name) == digest
+                         for name, digest in files.items()), 'Actual callback artifact changed')
+        records[case] = {'compileExit': result.returncode, 'files': files}
+    (output / 'native.json').write_text(json.dumps({'sources': before, 'compiler': compiler,
+        'cases': records, 'target': kani.PIN['target']}, indent=2) + '\n')
+    print(json.dumps({'suite': 'native-callbacks-native', 'status': 'PASS', 'validExecution': 1,
+        'designatedCompileRejections': len(CASES), 'output': str(output)}, indent=2), flush=True)
+    return output
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('suite', choices=('all', 'native', *SUITES), nargs='?', default='all')
+    parser.add_argument('--timeout', type=int, default=90)
+    args = parser.parse_args()
+    register()
+    with (kani.TEMP / '.kani-runner.lock').open('w') as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        if args.suite in ('all', 'native'):
+            native()
+        for suite in SUITES if args.suite == 'all' else (() if args.suite == 'native' else (args.suite,)):
+            run(suite, args.timeout)
+
+
+if __name__ == '__main__':
+    try:
+        main()
+    except (RuntimeError, subprocess.CalledProcessError, BlockingIOError) as error:
+        print('Verification refused: ' + str(error), file=sys.stderr)
+        sys.exit(1)
