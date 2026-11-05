@@ -1,7 +1,8 @@
 # Foundation proof map
 
-Reassessed 5 November 2026 with SDK
-`409a7176096c06c2dd9b7e491e8dc630951e83b4`. This map separates checked source
+Reassessed 5 November 2026; the seventh batch integrates SDK
+`16bbcc1f2f4a312631cad3ce74c6b2f044d09cd3`. Earlier proof runs retain their
+`409a7176096c06c2dd9b7e491e8dc630951e83b4` SDK identity. This map separates checked source
 contracts, conditional imports, runtime tests and unproved dependencies. A proof
 count is not a percentage of CDK correctness. The [parallel report](parallel.md)
 records exact component and integration identities.
@@ -11,8 +12,9 @@ The fifth batch replaces its whole-control-page word surrogate with actual
 metadata byte permissions, constructs a [fixed native resource](workstreams/resources.md)
 while a separate shared root loan stays live, and exports the actual
 [Store initialization handoff](workstreams/initialization-handoff.md).
-The full repaired-tool positive at `29d92b04` closes 180 reports, 657 freshly
-inventoried goals and 2,613 leaves. All eleven common, seven resource and two
+The latest full core positive at `f4c23a0a` closes 180 reports, 657 freshly
+inventoried goals and 2,615 leaves. The earlier `29d92b04` run closed the same
+reports/goals with 2,613 leaves. All eleven common, seven resource and two
 native-zero controls pass at their recorded `29d92b04`/`a7bcc7d6` identities.
 Twenty original-derived files/twenty-five goals remain explicitly unproved.
 Fresh formatting follow-up `c9e82b9d` reproduces all 200 complete printed theory
@@ -53,8 +55,10 @@ scoped checks. These do not complete whole-allocator ownership or physical
 provider/VM contracts. Each contribution's note retains its own frozen identity.
 
 A [Kani LINK representation discrepancy](workstreams/slab-release-batch6.md)
-accepts a false property in the byte-Slab/typed-Heap configuration. It is
-quarantined as unqualified research, not imported downstream. Nine independent
+was quarantined rather than imported downstream. The seventh batch's
+[backend correction](workstreams/kani-representation-batch7.md) and
+[authenticated installation](workstreams/kani-provenance.md) keep the historical
+failure separate from fresh corrected-profile qualification. Nine independent
 [UNLINK true/false pairs](workstreams/unlink-correspondence-batch6.md) pass for
 admitted allocation fixtures. Supported fixtures do not prove general Rust
 provenance or verifier correctness.
@@ -72,21 +76,30 @@ source audit: remaining older-runner receipt gaps, resource/representation
 handoffs, conditional engine pilots and explicitly deferred target/owner work.
 It adds no new executed theorem and keeps the qualified identities above intact.
 
+The [seventh batch status](parallel-batch7.md) adds actual claim-search
+completeness, conditional slab partition and selected owning resize contracts,
+dense callback checks, Hylix publication checks and an Ashroot admission seed.
+Owned buddy acquisition is still native-only. Minima's current checkpoint is a
+target witness and tested implementation correction, not an engine ownership
+proof. These checkpoints do not complete any whole-engine theorem. Integrated
+SDK changes touch Minima storage outside the other lanes' checked source
+closures; worker proofs are not relabeled as runs against the new pin.
+
 ## Dependency order
 
 | Brick | Required guarantee | Current frontier | Downstream consumers |
 | --- | --- | --- | --- |
 | 0. Execution semantics | Rust/compiler memory semantics, target widths, IC memory/grow/rollback behavior | Explicit trust; native/wasm32/wasm64 config compilation and a specific actual wasm32 header witness do not prove general target refinement | Every later brick |
 | 1. Physical bytes and capabilities | Live disjoint ranges, correct observations, byte/word correspondence, zeroing and byte preservation, resource construction/transport | Selected raw bodies checked on native 24-byte objects; metadata-only byte permissions and fixed native owner/root/payload composition checked by components; generic physical primitives, built-in Vec/Wasm admission, growth and live payload transport remain conditional | Main/stable providers and typed access |
-| 2. Address geometry and page authority | Checked arithmetic, exact runs, nonoverlap, Control protection, validation, reclamation and counts | 25 source-linked Pool methods checked conditionally; search completeness and some whole-function termination open | PageSource adapters and allocation engine |
+| 2. Address geometry and page authority | Checked arithmetic, exact runs, nonoverlap, Control protection, validation, reclamation and counts | 25 source-linked Pool methods checked conditionally; actual committed-search completeness has a specialized success/count/frame contract; complete post-state and some whole-function termination remain open | PageSource adapters and allocation engine |
 | 3. Buddy spans and bins | Valid free forest, reserved/live/free partition, exact split/coalesce and local/global membership | Actual split and coalescing/insertion fragments have same-execution universal conservation; actual nonfinal release counter composition and owning clients checked; both policies' bin effects and separate conditional history models checked; complete acquire/release/resource embedding remains open | Slab span ownership and direct allocations |
-| 4. Slab slots | Disjoint live/free/bump slots, valid free chains, live counts, list membership and exact release | Geometry/local lists and actual partial allocation/nonfinal release checked for both policies/classes 0 and 15; final dispatch checked only in a separate conditional model; other classes, arbitrary chains and whole ownership remain open | Allocator/GlobalAlloc, owning values |
-| 5. Allocation facade | Layout/alignment, zeroed allocation, failure preservation, resize prefix, ownership token consumption | Selected actual fast resize, invalid-size and failed replacement paths checked in native fixtures; physical alignment remains a premise, moving/zeroed allocation and full composition open | Runtime heap and Nyxus |
+| 4. Slab slots | Disjoint live/free/bump slots, valid free chains, live counts, list membership and exact release | General chain partition has a separate conditional model; actual native transitions cover empty/singleton lists, not arbitrary physical chains; final dispatch remains conditional and whole ownership open | Allocator/GlobalAlloc, owning values |
+| 5. Allocation facade | Layout/alignment, zeroed allocation, failure preservation, resize prefix, ownership token consumption | Selected direct resize arms and copy/release suffix compose with initialized owned runs; full Heap entry, general provider refinement, uninitialized destinations and grow_zeroed remain open | Runtime heap and Nyxus |
 | 6. Stable storage | Exclusive lease, rounded growth, byte-range bounds, allocation ownership, codecs and flush discipline | Full-domain capacity/I/O bounds and scalar sequencing checked; actual adapter writes on native objects through 4 GiB minus one and reads through 255 bytes; exclusive resource, general VM byte refinement, arenas/codecs/flush open | Hylix and Minima |
 | 7. Owning containers | Element initialization/drop, unique ownership, iterator/borrow lifetime and structural invariants | Retained-region arithmetic and 32-byte projections checked with exact native loan rejection tests; general element/drop/structural and lifetime proofs remain open | Engine collections and module values |
 | 8. Store ownership | One root, private module identity, generation/epoch safety, attachment retirement and scoped access | Compiler/runtime protections; formal refinement open | Application memories and upgrades |
 | 9. Admission and upgrades | Signature checked before interpretation; converters preserve ownership and retire old data exactly once | Checked runtime lifecycle rules; application/domain proof open | Restored modules and services |
-| 10. Ashroot and protocols | Primary/index/FK correspondence, bounded encoding, exact retry bytes and durable workflow identities | Extensive tests/benchmarks; formal invariants open | Application integrity and orchestration |
+| 10. Ashroot and protocols | Primary/index/FK correspondence, bounded encoding, exact retry bytes and durable workflow identities | Actual planner admit/charge has a conditional modular proof; full planner closure, table/index/FK and workflow invariants remain open | Application integrity and orchestration |
 
 ```mermaid
 flowchart TD

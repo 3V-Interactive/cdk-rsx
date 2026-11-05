@@ -9,7 +9,7 @@ no second registry or optional legacy receipt path is introduced.
 
 Each runner captures clean factory/SDK HEAD and status before authentication,
 records the helper in its source closure, seals the original `inputs.json` bytes
-and complete relative staged inventory, and verifies them after every tool action
+and the relative staged inventory captured at sealing, and verifies them after every tool action
 before admitting its report. Existing source hashes, installed-tool identities,
 obligation/report inventories, diagnostic checks and solver budgets remain in
 force. Both models now stage every positive and negative file before sealing one
@@ -17,6 +17,11 @@ receipt, so a future phase's source is protected during earlier phases too.
 Partition also revalidates the installed Verus distribution after each action.
 Target compilation rechecks compiler canonical path, exact version and binary
 hash after each compiler action. Native producer record shapes are unchanged.
+The receipt rechecks every listed staged file; it does not reject every extra
+unlisted output file. The production compiler receipt authenticates its selected
+executable and version, rather than its complete driver/sysroot closure. Host
+Cargo ancestor configuration and ordinary system loader behavior remain host
+assumptions; this is not a hermetic host-execution theorem.
 
 ## Qualified source and scope
 
