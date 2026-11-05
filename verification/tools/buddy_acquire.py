@@ -5,6 +5,7 @@ import argparse
 import datetime
 import fcntl
 import json
+import re
 import subprocess
 import sys
 import uuid
@@ -58,6 +59,10 @@ def stage(output, control):
         anchor = '#[ensures((^*own).val().live_spans@ == (**own).val().live_spans@ + 1)]'
         creusot.require(proof.count(anchor) == 1, 'Split semantic anchor changed')
         proof = proof.replace(anchor, anchor + '\n#[ensures((^*own).val().live_spans == (**own).val().live_spans)]')
+    elif control == 'coverage':
+        anchor = '== free_prefix((**own).val().free@, cell, 8) + pending(offset, found, cell))]'
+        creusot.require(proof.count(anchor) == 1, 'Universal conservation control anchor changed')
+        proof = proof.replace(anchor, anchor.replace('cell))]', 'cell) + 1)]'))
     elif control is not None:
         raise RuntimeError('Unknown acquisition control')
     allocator.stage(output, None)
@@ -67,6 +72,15 @@ def stage(output, control):
     buddy.write_text(buddy.read_text() + '\n#[path="acquire.rs"] mod acquire;\n')
     (output / 'src/acquire.rs').write_text(proof)
     return {str(p.relative_to(output)): creusot.sha(p) for p in output.rglob('*') if p.is_file()}
+
+
+def require_negative_diagnostics(log, exit_code):
+    creusot.require(type(exit_code) is int and exit_code == 1, 'Unexpected acquisition control exit code')
+    errors = re.findall(r'^(?:Error:|error:|error\[[^]]+\]:).*$', log, re.M)
+    creusot.require(re.findall(r'^Goal Coma\.([^:\s]+):', log, re.M) == ['vc_split_metadata_proof']
+        and errors == ['Error: 1 unproved file', "Error: 'why3find prove' failed"]
+        and 'panicked at' not in log and 'internal compiler error' not in log,
+        'Unexpected acquisition control diagnostics')
 
 
 def run(control=None, translate_only=False):
@@ -110,7 +124,7 @@ def run(control=None, translate_only=False):
         result = subprocess.run(command, cwd=output, env=env, stdout=log, stderr=subprocess.STDOUT)
     verify()
     if control == 'erasure':
-        creusot.require(result.returncode != 0, 'Changed splitting body accepted')
+        creusot.require(result.returncode == 1, 'Changed splitting body did not return its exact rejection code')
         creusot_frontend.require_rejection((output / 'run.log').read_text(),
             'failed #[erasure] check for proof::acquire::split_metadata_proof')
         print('EXPECTED_ERASURE_REJECTION', flush=True)
@@ -141,14 +155,9 @@ def run(control=None, translate_only=False):
                                  'proof', '--', '--locked', '--offline'],
                                 cwd=output, env=env, stdout=log, stderr=subprocess.STDOUT)
     qualified()
-    if control == 'semantic':
-        creusot.require(result.returncode != 0, 'False acquisition counter accepted')
-        creusot.require({p.relative_to(reports).as_posix() for p in reports.rglob('proof.json')} == set(EXPECTED),
-                        'Incomplete acquisition control reports')
-        for name, main in EXPECTED.items():
-            report = creusot_report.parse_report((reports / name).read_text())
-            validator = creusot_report.validate_expected_rejection if name == 'acquire/split_metadata_proof/proof.json' else creusot_report.validate_report
-            validator(report, main, inventory.goals[name])
+    if control in ('semantic', 'coverage'):
+        require_negative_diagnostics((output / 'run.log').read_text(), result.returncode)
+        creusot_report.validate_negative_directory(reports, inventory, EXPECTED, 'acquire/split_metadata_proof/proof.json')
         print('EXPECTED_SEMANTIC_REJECTION', flush=True)
     else:
         creusot.require(result.returncode == 0, 'Acquisition proof failed: ' + str(output / 'run.log'))
@@ -157,13 +166,13 @@ def run(control=None, translate_only=False):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('action', choices=('positive', 'erasure', 'semantic', 'all'), default='all', nargs='?')
+    parser.add_argument('action', choices=('positive', 'erasure', 'semantic', 'coverage', 'all'), default='all', nargs='?')
     parser.add_argument('--translate-only', action='store_true')
     args = parser.parse_args()
     try:
         with (creusot.TEMP / '.creusot-runner.lock').open('w') as lock:
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-            for control in (None, 'erasure', 'semantic') if args.action == 'all' else (None if args.action == 'positive' else args.action,):
+            for control in (None, 'erasure', 'semantic', 'coverage') if args.action == 'all' else (None if args.action == 'positive' else args.action,):
                 run(control, args.translate_only)
     except (RuntimeError, subprocess.CalledProcessError, BlockingIOError) as error:
         print('Acquisition proof refused: ' + str(error), file=sys.stderr)
