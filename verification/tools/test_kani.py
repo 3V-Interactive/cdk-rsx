@@ -1,11 +1,14 @@
 #!/usr/bin/env python3
 """Fail-closed result validation; synthetic source-derived fixtures, no solver."""
 import copy
+from contextlib import ExitStack, redirect_stdout
+import io
 import json
 from pathlib import Path
 import tempfile
 import tomllib
 import unittest
+from unittest.mock import patch
 
 import kani
 import kani_obligations as inventory
@@ -322,6 +325,63 @@ class RunConsumptionTests(unittest.TestCase):
             self.assertEqual(kani.result_status(suite), 'EXPERIMENTAL_UNQUALIFIED')
         self.assertEqual(kani.result_status('ceil32'), 'PASS')
         self.assertEqual(kani.result_status('ceil32-negative'), 'EXPECTED_COUNTEREXAMPLE')
+
+
+class RunStagingIntegrityTests(unittest.TestCase):
+    """A private synthetic launcher writes real admitted reports; no native tool runs."""
+    def run_fixture(self, suite, mutation=None):
+        with ExitStack() as stack:
+            temp = Path(stack.enter_context(tempfile.TemporaryDirectory(dir=kani.TEMP)))
+            launcher, installation = temp / 'launcher', temp / 'installation'
+            launcher.mkdir()
+            compiler = installation / 'toolchain/bin/rustc'
+            compiler.parent.mkdir(parents=True)
+            compiler.write_text('fixture compiler is never executed\n')
+            private_compiler = temp / 'rustup/toolchains' / kani.PIN['rust_toolchain'] / 'bin/rustc'
+            private_compiler.parent.mkdir(parents=True)
+            private_compiler.write_text('fixture private pin\n')
+            script = launcher / 'kani'
+            script.write_text('#!/usr/bin/env python3\nfrom pathlib import Path\nimport json,sys\n'
+                'output=Path(sys.argv[1]).parent\n'
+                + (('path=output/' + repr(mutation.removeprefix('symlink:')) + '\n'
+                    + ('replacement=output/"replacement"\npath.rename(replacement)\npath.symlink_to(replacement)\n'
+                       if mutation.startswith('symlink:') else
+                       'path.write_bytes(path.read_bytes()+b"\\n// changed during run\\n")\n'))
+                   if mutation is not None else '')
+                + '(output/"result.json").write_text(json.dumps(' + repr(report(suite)) + '))\n'
+                + 'sys.exit(' + str(int(suite in kani.NEGATIVE_CONTROLS)) + ')\n')
+            script.chmod(0o755)
+            for name, value in (('TEMP', temp), ('LAUNCHER', launcher), ('KANI', installation)):
+                stack.enter_context(patch.object(kani, name, value))
+            stack.enter_context(patch.object(kani.kani_install, 'capture', return_value={'fixture': 'tool'}))
+            stack.enter_context(patch.object(kani.kani_install, 'verify'))
+            with redirect_stdout(io.StringIO()):
+                record = kani.run(suite, 1)
+            output = Path(record['output'])
+            self.assertEqual(record['inputs_sha256'], kani.sha(output / 'inputs.json'))
+            staged_names = {'main.rs', 'page_pool.rs' if suite == 'ceil32' else 'transient.rs'}
+            self.assertEqual(set(record['staged_sha256']), staged_names)
+            self.assertEqual(record['staged_sha256'], {name: kani.sha(output / name) for name in staged_names})
+            self.assertEqual(json.loads((output / 'inputs.json').read_text())['staged'], record['staged_sha256'])
+
+    def test_common_page_and_allocator_producers_seal_complete_compilation_inputs(self):
+        for suite in ('ceil32', 'buddy-ceil64'):
+            with self.subTest(suite=suite): self.run_fixture(suite)
+
+    def test_main_metadata_and_staged_body_changes_during_run_are_rejected(self):
+        for suite in ('ceil32', 'buddy-ceil64'):
+            body = 'page_pool.rs' if suite == 'ceil32' else 'transient.rs'
+            for name in ('main.rs', 'inputs.json', body):
+                with self.subTest(suite=suite, name=name), self.assertRaisesRegex(
+                        RuntimeError, 'metadata changed during|compilation files changed during'):
+                    self.run_fixture(suite, name)
+
+    def test_equal_content_symlink_replacements_during_run_are_rejected(self):
+        for suite in ('ceil32', 'buddy-ceil64'):
+            body = 'page_pool.rs' if suite == 'ceil32' else 'transient.rs'
+            for name in ('main.rs', 'inputs.json', body):
+                with self.subTest(suite=suite, name=name), self.assertRaisesRegex(RuntimeError, 'symlinked'):
+                    self.run_fixture(suite, 'symlink:' + name)
 
 
 if __name__ == '__main__':

@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Fail-closed cross-verifier inputs, reviewed derive forms and contract leaves."""
 from pathlib import Path
+import copy
+import hashlib
 import json
 import sys
 import tempfile
@@ -14,6 +16,7 @@ from test_kani import report
 class EqualityBridgeTests(unittest.TestCase):
     def setUp(self):
         self.consumer = Path('/unused/consumer')
+        self.paths = []
         self.ticket = {'consumer': str(self.consumer), 'target': bridge.TARGET,
                        'sources': {}, 'producers': {}, 'compilers': {}, 'toolIdentity': {'fixture': True}}
         admitted = patch.object(bridge.kani.kani_install, 'verify')
@@ -31,7 +34,7 @@ class EqualityBridgeTests(unittest.TestCase):
 
     def reject(self, ticket, message):
         with self.assertRaisesRegex(RuntimeError, message):
-            bridge.verify(ticket, self.consumer, [])
+            bridge.verify(ticket, self.consumer, self.paths)
 
     def test_missing_qualification_blocks_consumer(self):
         self.reject(None, 'missing producer qualification')
@@ -102,19 +105,27 @@ class EqualityBridgeTests(unittest.TestCase):
             self.reject(self.ticket, 'missing actual equality producer')
 
     def complete_fixture(self, temp):
-        ticket = {**self.ticket, 'producers': {}, 'compilers': {}}
+        self.paths = bridge.input_paths()
+        ticket = {**self.ticket, 'sources': bridge.snapshot(self.paths), 'producers': {}, 'compilers': {}}
         for suite in bridge.BRIDGE_SUITES:
             location = temp / 'runs' / suite
             location.mkdir(parents=True)
             result, log = location / 'result.json', location / 'run.log'
             result.write_text(json.dumps(report(suite)))
             log.write_text('warning: unused import: `Example`\n')
-            (location / 'page_pool.rs').write_bytes(bridge.PRODUCT.read_bytes())
+            staged = bridge.producer_staging(suite)
+            for name, content in staged.items():
+                (location / name).write_bytes(content)
+            digests = {name: hashlib.sha256(content).hexdigest() for name, content in staged.items()}
             (location / 'inputs.json').write_text(json.dumps({
-                'toolIdentity': ticket['toolIdentity'], 'sources': {}}))
+                'factory': bridge.kani.git(bridge.ROOT, 'rev-parse', 'HEAD'),
+                'sdk': bridge.kani.git(bridge.ROOT / 'cdk-rsx', 'rev-parse', 'HEAD'), 'sdkStatus': '',
+                'toolIdentity': ticket['toolIdentity'], 'sources': bridge.snapshot(bridge.producer_paths(suite)),
+                'staged': digests, 'exactProductionPrefixBytes': len(bridge.PRODUCT.read_bytes())}))
             ticket['producers'][suite] = {
                 'output': str(location), 'exit_code': int(suite in bridge.kani.NEGATIVE_CONTROLS),
-                'result_sha256': bridge.kani.sha(result), 'log_sha256': bridge.kani.sha(log)}
+                'result_sha256': bridge.kani.sha(result), 'log_sha256': bridge.kani.sha(log),
+                'inputs_sha256': bridge.kani.sha(location / 'inputs.json'), 'staged_sha256': digests}
         for label, version in bridge.VERSIONS.items():
             ticket['compilers'][label] = {
                 'target': bridge.TARGET, 'version': version, 'path': sys.executable,
@@ -124,7 +135,7 @@ class EqualityBridgeTests(unittest.TestCase):
     def test_consumer_requires_producer_log_identity(self):
         with tempfile.TemporaryDirectory() as directory, patch.object(bridge.kani, 'TEMP', Path(directory)):
             ticket = self.complete_fixture(Path(directory))
-            bridge.verify(ticket, self.consumer, [])
+            bridge.verify(ticket, self.consumer, self.paths)
             del ticket['producers']['equality']['log_sha256']
             self.reject(ticket, 'missing producer report/diagnostic identity')
 
@@ -158,6 +169,99 @@ class EqualityBridgeTests(unittest.TestCase):
             record['log_sha256'] = bridge.kani.sha(log)
             with patch.object(bridge.kani, 'TEMP', temp):
                 self.reject(ticket, 'backend argument warning')
+
+    def test_complete_source_bound_ticket_passes_real_report_validators(self):
+        with tempfile.TemporaryDirectory() as directory:
+            temp = Path(directory)
+            ticket = self.complete_fixture(temp)
+            with patch.object(bridge.kani, 'TEMP', temp):
+                bridge.verify(ticket, self.consumer, self.paths)
+
+    def test_all_required_digests_and_staged_members_are_strict(self):
+        with tempfile.TemporaryDirectory() as directory:
+            temp = Path(directory)
+            ticket = self.complete_fixture(temp)
+            with patch.object(bridge.kani, 'TEMP', temp):
+                for suite in bridge.BRIDGE_SUITES:
+                    for field in ('result_sha256', 'log_sha256', 'inputs_sha256', *bridge.STAGED_FILES):
+                        for invalid in (None, False, True, 0, '', '0'*63, 'g'*64, {'sha256': '0'*64}):
+                            changed = copy.deepcopy(ticket)
+                            record = changed['producers'][suite]
+                            target = record['staged_sha256'] if field in bridge.STAGED_FILES else record
+                            target[field] = invalid
+                            with self.subTest(suite=suite, field=field, invalid=invalid):
+                                self.reject(changed, 'invalid producer report/diagnostic identity')
+                    for mutation in ('missing', 'extra'):
+                        changed = copy.deepcopy(ticket)
+                        staged = changed['producers'][suite]['staged_sha256']
+                        if mutation == 'missing': staged.pop('main.rs')
+                        else: staged['extra.rs'] = '0'*64
+                        self.reject(changed, 'invalid producer report/diagnostic identity')
+
+    def test_metadata_and_all_staged_files_are_bound_and_reconstructed(self):
+        with tempfile.TemporaryDirectory() as directory:
+            temp = Path(directory)
+            ticket = self.complete_fixture(temp)
+            with patch.object(bridge.kani, 'TEMP', temp):
+                for suite, record in ticket['producers'].items():
+                    for name in ('inputs.json', *bridge.STAGED_FILES):
+                        path = Path(record['output']) / name
+                        original = path.read_bytes()
+                        try:
+                            path.write_bytes(original + b'\n// changed tail after native execution\n')
+                            self.reject(ticket, 'producer metadata changed|producer staged source changed')
+                            if name in bridge.STAGED_FILES:
+                                changed = copy.deepcopy(ticket)
+                                changed['producers'][suite]['staged_sha256'][name] = bridge.kani.sha(path)
+                                self.reject(changed, 'exact source/configuration')
+                        finally:
+                            path.write_bytes(original)
+
+    def test_resealed_metadata_requires_exact_suite_sources_and_identities(self):
+        with tempfile.TemporaryDirectory() as directory:
+            temp = Path(directory)
+            ticket = self.complete_fixture(temp)
+            with patch.object(bridge.kani, 'TEMP', temp):
+                for suite, record in ticket['producers'].items():
+                    path = Path(record['output']) / 'inputs.json'
+                    original = path.read_bytes()
+                    try:
+                        for mutation in ('empty', 'partial', 'extra', 'null', 'malformed', 'factory', 'sdk',
+                                         'sdkStatus', 'toolIdentity', 'staged', 'exactProductionPrefixBytes'):
+                            meta = json.loads(original)
+                            if mutation == 'empty': meta['sources'] = {}
+                            elif mutation == 'partial': meta['sources'].pop(next(iter(meta['sources'])))
+                            elif mutation == 'extra': meta['sources']['unexpected.rs'] = '0'*64
+                            elif mutation in ('null', 'malformed'):
+                                meta['sources'][next(iter(meta['sources']))] = None if mutation == 'null' else 'bad'
+                            else: meta[mutation] = {'changed': True}
+                            path.write_text(json.dumps(meta))
+                            changed = copy.deepcopy(ticket)
+                            changed['producers'][suite]['inputs_sha256'] = bridge.kani.sha(path)
+                            with self.subTest(suite=suite, mutation=mutation):
+                                self.reject(changed, 'metadata/source/configuration')
+                    finally:
+                        path.write_bytes(original)
+
+    def test_missing_and_equal_content_symlinked_metadata_or_staged_file_fail(self):
+        with tempfile.TemporaryDirectory() as directory:
+            temp = Path(directory)
+            ticket = self.complete_fixture(temp)
+            with patch.object(bridge.kani, 'TEMP', temp):
+                for name in ('inputs.json', *bridge.STAGED_FILES):
+                    path = Path(ticket['producers']['equality']['output']) / name
+                    original = path.read_bytes()
+                    alternate = temp / 'replacement'
+                    alternate.write_bytes(original)
+                    path.unlink()
+                    try:
+                        self.reject(ticket, 'missing or symlinked')
+                        path.symlink_to(alternate)
+                        self.reject(ticket, 'missing or symlinked')
+                    finally:
+                        if path.is_symlink(): path.unlink()
+                        path.write_bytes(original)
+                        alternate.unlink()
 
     def test_counting_wrappers_are_audited(self):
         source = (bridge.PROOF_DIR / 'counting.rs').read_text()
