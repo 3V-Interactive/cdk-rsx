@@ -12,7 +12,8 @@ records the source audits and peer-review corrections. The [current proof scope]
 covers 25 actual page-pool
 methods, their checked guarantees and remaining physical/target boundaries.
 The [parallel report](docs/parallel.md) records source identities and integration.
-The [seventh batch](docs/parallel-batch7.md) records ten scoped follow-ups,
+The [eighth batch](docs/parallel-batch8.md) tracks the authorized implementation,
+qualification and merging of the new workstreams. The [seventh batch](docs/parallel-batch7.md) records ten scoped follow-ups,
 their integrated checkpoints and remaining proof boundaries. The [sixth batch](docs/parallel-batch6.md) records ten merged provider,
 allocator, stable-memory and retained-region workstreams and their exact limits.
 The fifth-batch [component replay](docs/workstreams/component-replay-batch5.md)

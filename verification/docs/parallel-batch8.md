@@ -45,3 +45,12 @@ Commit authored proof/runner/test source and concise scope notes. Generated
 results remain ignored and are removed after review and process/lease audits.
 The integrating agent reviews and merges ready work, then starts the next
 independent queued area. No push or external deployment is part of this batch.
+
+## Initial integration baseline
+
+At clean factory `36f36a66e1b7a45c6f80247db8817564de91e173`, SDK16, root
+refreshes all seven cross-verifier producer/control suites and strict core
+translation. Output `creusot-20261105T231226Z-b1969d55` contains 215 complete
+printed Why3 theories and retains the original 20 derived files/25 unproved
+goals. This is a translation and producer baseline for comparing later merged
+changes, not a new full-core SMT run. Historical proof identities stay intact.
