@@ -12,6 +12,7 @@ import sys
 import uuid
 
 import creusot
+import creusot_report
 from creusot_report import parse_report, validate_report, report_goals, proof_counts
 
 ROOT = creusot.ROOT
@@ -51,21 +52,30 @@ def stage(output, source):
         shutil.copyfile(creusot.PROOF.parent / name, output / name)
 
 
-def check_reports(output, negative=False, functions=FUNCTIONS):
+def expected_reports(functions):
+    return {name + '/proof.json': 'vc_' + name for name in functions}
+
+
+def check_reports(output, inventory, negative=False, functions=FUNCTIONS):
     proof_root = output / 'verif/page_pool_creusot_rlib/proof'
-    found = {p.parent.name: p for p in proof_root.rglob('proof.json')}
-    require(set(found) == set(functions), 'Missing or unexpected toolchain proof files: ' + str(sorted(found)))
+    expected = expected_reports(functions)
+    inventory.verify()
+    require(set(inventory.goals) == set(expected), 'Missing or unexpected frontend source inventories')
+    found = {p.relative_to(proof_root).as_posix(): p for p in proof_root.rglob('proof.json')}
+    require(set(found) == set(expected), 'Missing or unexpected toolchain proof files: ' + str(sorted(found)))
     leaves = 0
     for name, path in found.items():
+        require(not path.is_symlink(), 'Frontend proof-report symlink refused')
         report = parse_report(path.read_text())
-        if negative and name == 'checked_byte':
-            goals = report_goals(report, 'vc_' + name)
-            require(set(goals) == {'vc_' + name}, 'Unexpected wrong-tag control goals')
-            proved, open_goals = proof_counts(goals['vc_' + name], allow_open=True)
+        main = expected[name]
+        if negative and name == 'checked_byte/proof.json':
+            goals = report_goals(report, main)
+            require(set(goals) == inventory.goals[name] == {main}, 'Unexpected wrong-tag control goals')
+            proved, open_goals = proof_counts(goals[main], allow_open=True)
             require(open_goals == 1, 'Wrong-tag control must have exactly one open goal')
             leaves += proved
         else:
-            leaves += validate_report(report, 'vc_' + name)['prover_leaves']
+            leaves += validate_report(report, main, inventory.goals[name])['prover_leaves']
     return {'files': len(found), 'prover_leaves': leaves}
 
 
@@ -78,7 +88,7 @@ def require_rejection(log, fragment):
 
 def run():
     creusot.validate_source()
-    creusot.validate_binaries()
+    binaries = creusot.validate_binaries()
     CACHE.mkdir(parents=True, exist_ok=True)
     with (CACHE / 'lock').open('w') as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
@@ -168,15 +178,21 @@ def run():
         require(tuple_checked.count(shadow_anchor) == 1, 'Shadowed-pattern mutation anchor changed')
         cases += [('for-shadowed-field', tuple_prefix + 'mod translation {' + tuple_checked.replace(
             shadow_anchor, 'consume_tuple(other, produced, 0)'))]
+        logical_cases = {
+            'positive': FUNCTIONS, 'wrong-tag': FUNCTIONS,
+            'continue-positive': CONTINUE_FUNCTIONS, 'tail-positive': TAIL_FUNCTIONS,
+            'literal-positive': LITERAL_FUNCTIONS, 'for-positive': FOR_FUNCTIONS,
+        }
         try:
             for label, source in cases:
                 directory = output / label
                 stage(directory, source)
+                staged_paths = [directory / 'src/lib.rs', *[directory / name for name in
+                                ('Cargo.toml', 'Cargo.lock', 'why3find.json')]]
+                staged_before = {str(path): creusot.sha(path) for path in staged_paths}
                 selected = 'translation' if label in ('for-translation-positive', 'for-tuple-field', 'for-shadowed-field') else 'proof'
-                args = [str(creusot.TOOL / 'bin/cargo-creusot'), 'creusot', '--erasure-check=error', selected]
-                if label not in ('positive', 'wrong-tag', 'continue-positive', 'tail-positive', 'literal-positive', 'for-positive'):
-                    args.append('--only=coma')
-                args += ['--', '--locked', '--offline']
+                args = [str(creusot.TOOL / 'bin/cargo-creusot'), 'creusot', '--erasure-check=error',
+                        selected, '--only=coma', '--', '--locked', '--offline']
                 with (directory / 'run.log').open('w') as log:
                     case_env = dict(env)
                     if label == 'tail-target':
@@ -184,21 +200,35 @@ def run():
                         case_env['RUST_LOG'] = 'creusot::validate::erasure=debug'
                     process = subprocess.run(args, cwd=directory, env=case_env,
                                              stdout=log, stderr=subprocess.STDOUT, timeout=240)
+                if label in logical_cases:
+                    require(process.returncode == 0, 'Frontend translation failed before proof: ' + str(directory))
+                    inventory = creusot_report.goal_inventory(
+                        directory / 'verif/page_pool_creusot_rlib/proof',
+                        expected_reports(logical_cases[label]), creusot.TOOL / 'bin/why3',
+                        load_paths=[creusot.TOOL / 'share/why3find/packages/creusot'],
+                        config=creusot.TOOL / 'creusot_why3.conf', cwd=directory, env=case_env,
+                        output_dir=directory / 'goal-inventory')
+                    with (directory / 'run.log').open('a') as log:
+                        process = subprocess.run([
+                            str(creusot.TOOL / 'bin/cargo-creusot'), 'creusot', '--only=prove',
+                            '-j', '4', selected, '--', '--locked', '--offline',
+                        ], cwd=directory, env=case_env, stdout=log, stderr=subprocess.STDOUT, timeout=240)
+                    inventory.verify()
+                require(staged_before == {str(path): creusot.sha(path) for path in staged_paths},
+                        'Frontend staged input changed: ' + label)
+                require(creusot.validate_binaries() == binaries, 'Frontend tool identity changed: ' + label)
                 log = (directory / 'run.log').read_text()
                 if label == 'for-translation-positive':
                     require(process.returncode == 0, 'Positive for-erasure translation failed: ' + str(directory))
                     print('PASS for-translation-positive: strict erasure translated (not logically proved)', flush=True)
                 elif label in ('positive', 'continue-positive', 'tail-positive', 'literal-positive', 'for-positive'):
                     require(process.returncode == 0, 'Positive frontend fixture failed: ' + str(directory))
-                    functions = (CONTINUE_FUNCTIONS if label == 'continue-positive' else
-                                 TAIL_FUNCTIONS if label == 'tail-positive' else
-                                 FOR_FUNCTIONS if label == 'for-positive' else
-                                 LITERAL_FUNCTIONS if label == 'literal-positive' else FUNCTIONS)
-                    print('PASS ' + label + ': ' + str(check_reports(directory, functions=functions)), flush=True)
+                    print('PASS ' + label + ': ' + str(check_reports(
+                        directory, inventory, functions=logical_cases[label])), flush=True)
                 elif label == 'wrong-tag':
                     require(process.returncode != 0 and 'Goal Coma.vc_checked_byte:' in log
                             and 'Error: 1 unproved file' in log, 'Wrong-tag control failed for an unexpected reason')
-                    print('EXPECTED_REJECTION ' + label + ': ' + str(check_reports(directory, True)), flush=True)
+                    print('EXPECTED_REJECTION ' + label + ': ' + str(check_reports(directory, inventory, True)), flush=True)
                 else:
                     require(process.returncode != 0, 'Unsupported/altered source was accepted: ' + label)
                     if label == 'erasure' or label.startswith('continue-'):
