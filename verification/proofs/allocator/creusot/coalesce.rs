@@ -184,6 +184,7 @@ pub(super) unsafe fn release_metadata_proof(page: *mut PageHeader, mut offset: u
 // It deliberately does not replace the enclosing release_span method or assume
 // page-base recovery, global list membership, payload ownership or provider return.
 #[check(terminates)]
+#[bitwise_proof]
 #[requires(order < 8usize && offset < PAGE && offset@ % width(order)@ == 0)]
 #[requires(*(**own).ward() == page as *const PageHeader && clear::summaries((**own).val()))]
 #[requires(1u16 < (**own).val().live_spans)]
@@ -199,6 +200,9 @@ pub(super) unsafe fn release_metadata_proof(page: *mut PageHeader, mut offset: u
     free_prefix((^*own).val().free@, cell, 8)
         == free_prefix((**own).val().free@, cell, 8) + pending(offset, order, cell))]
 #[ensures(forall<cell: usize> cell < 256usize ==> free_prefix((^*own).val().free@, cell, 8) <= 1)]
+#[ensures(order < 7usize && singleton((**own).val().free@, offset ^ width(order), order)
+    ==> singleton((^*own).val().free@,
+        if offset < offset ^ width(order) { offset } else { offset ^ width(order) }, order + 1usize))]
 pub(super) unsafe fn release_nonfinal_client(page: *mut PageHeader, offset: usize, order: usize,
     mut own: Ghost<&mut Perm<*const PageHeader>>) -> usize {
     let previous = unsafe { release_live_count_proof(page, ghost!(&mut **own)) };
