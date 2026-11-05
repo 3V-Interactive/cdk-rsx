@@ -33,6 +33,30 @@ fn main() {
     // authority; the bounded Kani fixture deliberately excludes that large scan.
     let reopened = VecMemory::reopen_retained(bytes).unwrap();
     reopened.with_retained_region(|cap| { assert_eq!(cap[PAGE + 8], 0x71); Ok(()) }).unwrap();
+    let original: [u8; 32] = core::array::from_fn(|i| i as u8);
+    let mut dense = VecMemory::from_bytes(original.to_vec());
+    dense.with_retained_region(|cap| {
+        assert_eq!(cap.get(8..16).unwrap(), &original[8..16]);
+        Ok(())
+    }).unwrap();
+    dense.with_retained_region_mut(|mut cap| {
+        {
+            let (before, remaining) = cap.get_mut(0..32).unwrap().split_at_mut(8);
+            let (middle, after) = remaining.split_at_mut(16);
+            let before = &*before;
+            let after = &*after;
+            middle[7] = 0xa5;
+            assert_eq!(before, &original[..8]);
+            assert_eq!(after, &original[24..]);
+        }
+        assert_eq!(cap.as_region()[15], 0xa5);
+        Ok(())
+    }).unwrap();
+    dense.write(16, &[0x71]).unwrap();
+    let mut expected = original;
+    expected[15] = 0xa5;
+    expected[16] = 0x71;
+    assert_eq!(dense.into_bytes(), expected);
     println!("actual_native_callback_context_ok");
 }
 
@@ -61,6 +85,21 @@ fn main() {
         let first = cap.get_mut(PAGE..PAGE + 16).unwrap();
         let second = cap.get_mut(PAGE + 8..PAGE + 24).unwrap();
         first[0] = second[0];
+        Ok(())
+    }).unwrap();
+}
+
+#[cfg(case_dense_reborrow)]
+fn main() {
+    let mut image = VecMemory::from_bytes(vec![0; 32]);
+    image.with_retained_region_mut(|mut cap| {
+        let (before, remaining) = cap.get_mut(0..32).unwrap().split_at_mut(8);
+        let (middle, after) = remaining.split_at_mut(16);
+        let before = &*before;
+        middle[0] = 1;
+        let admitted_again = cap.as_region();
+        assert_eq!(before[0], admitted_again[0]);
+        assert_eq!(after[0], 0);
         Ok(())
     }).unwrap();
 }

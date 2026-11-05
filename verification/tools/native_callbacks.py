@@ -4,12 +4,14 @@ from pathlib import Path
 import argparse
 import datetime
 import fcntl
+import hashlib
 import json
 import os
 import re
 import resource
 import subprocess
 import sys
+import tomllib
 import uuid
 
 import kani
@@ -33,6 +35,7 @@ SUITES = {
     'dense-positive': ('native_callbacks_dense.rs', {PREFIX + name for name in (
         'actual_dense_callback_reads_owned_windows_and_returns_result',
         'actual_dense_callback_frames_loans_rejoins_owner_and_returns_error')}),
+    'dense-window-negative': ('native_callbacks_dense.rs', {PREFIX + 'negative_actual_dense_callback_uses_buffer_origin_for_window'}),
     'dense-frame-negative': ('native_callbacks_dense.rs', {PREFIX + 'negative_actual_dense_callback_changes_neighbor'}),
     'rejection-positive': ('native_callbacks.rs', {PREFIX + 'wrong_sized_retained_image_rejects_without_changing_owner'}),
     'sparse-research': ('native_callbacks.rs', {PREFIX + name for name in (
@@ -45,6 +48,7 @@ SUITES = {
     'frame-negative-research': ('native_callbacks_negative.rs', {PREFIX + 'negative_actual_callback_changes_neighbor'}),
 }
 NEGATIVES = {
+    'dense-window-negative': 'NEGATIVE_CONTROL_ACTUAL_DENSE_CALLBACK_WRONG_WINDOW_ORIGIN',
     'dense-frame-negative': 'NEGATIVE_CONTROL_ACTUAL_DENSE_CALLBACK_NEIGHBOR_CHANGED',
     'runtime-negative-research': 'NEGATIVE_CONTROL_NATIVE_CALLBACK_RUNTIME_ADMITTED',
     'control-negative-research': 'NEGATIVE_CONTROL_NATIVE_CALLBACK_CONTROL_ADMITTED',
@@ -52,6 +56,8 @@ NEGATIVES = {
     'frame-negative-research': 'NEGATIVE_CONTROL_NATIVE_CALLBACK_RUNTIME_NEIGHBOR_CHANGED',
 }
 CASES = {
+    'dense_reborrow': ('E0502', 'cannot borrow `cap` as immutable because it is also borrowed as mutable',
+        '        let admitted_again = cap.as_region();'),
     'escape': (None, 'lifetime may not live long enough',
         '    let escaped = image.with_retained_region(|region| Ok(region)).unwrap();'),
     'shared': ('E0502', 'cannot borrow `cap` as mutable because it is also borrowed as immutable',
@@ -64,7 +70,6 @@ CASES = {
 def register():
     # A component-local reviewed manifest avoids changing the common inventory
     # while independent workers add their suites. The same validator is used.
-    kani.kani_obligations.MANIFEST = MANIFEST
     for name, (_, harnesses) in SUITES.items():
         kani.EXPECTED_HARNESSES['native-callbacks-' + name] = harnesses
     for name, description in NEGATIVES.items():
@@ -83,6 +88,13 @@ def sources():
 
 def snapshot():
     return {str(p.relative_to(ROOT)): kani.sha(p) for p in sources()}
+
+
+def local_manifest(before):
+    source = MANIFEST.read_bytes()
+    kani.require(hashlib.sha256(source).hexdigest() == before[str(MANIFEST.relative_to(ROOT))],
+                 'Actual callback manifest changed after source capture')
+    return tomllib.loads(source.decode())
 
 
 def stage(output, suite=None):
@@ -117,14 +129,17 @@ def output_dir(label):
 
 def run(suite, timeout):
     key = 'native-callbacks-' + suite
-    kani.kani_obligations.required(key, SUITES[suite][1])
     run_receipt.checkout(ROOT)
-    before, tools = snapshot(), kani.kani_install.capture(kani.TEMP)
+    before = snapshot()
+    manifest = local_manifest(before)
+    kani.kani_obligations.required(key, SUITES[suite][1], manifest=manifest)
+    tools = kani.kani_install.capture(kani.TEMP)
     output = output_dir(suite)
     staged = stage(output, suite)
     if suite.startswith('dense-'):
-        scope = ('native64 actual dense VecMemory callback; initialized 32-byte Vec, arbitrary u8 '
-                 'values, eight mutation offsets, full native read range arithmetic; exact native '
+        scope = ('native64 actual dense VecMemory callback; arbitrary initialized 32-byte Vec, safe '
+                 'disjoint subloans split inside admitted whole-buffer capability, eight mutation '
+                 'offsets, full native read range arithmetic and exact window values; exact native '
                  'Ok/Err passthrough and byte frames; not sparse VecBounds admission')
         representation = 'ordinary Vec<u8> with 32 initialized bytes'
     elif suite == 'rejection-positive':
@@ -162,7 +177,7 @@ def run(suite, timeout):
         process = subprocess.run([str(x) for x in command], cwd=ROOT, env=env,
                                  stdout=log, stderr=subprocess.STDOUT)
     unchanged(before, receipt, tools)
-    summary = kani.validate_run(output, key, process.returncode)
+    summary = kani.validate_run(output, key, process.returncode, manifest=manifest)
     print(json.dumps({'suite': key, 'status': kani.result_status(key), 'summary': summary,
                       'output': str(output)}, indent=2), flush=True)
     return output
