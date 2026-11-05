@@ -46,6 +46,12 @@ separately; the control loan also frames its exact fat pointer and ultimate
 permission. These frames reconnect mutations through `into_backing` and loan
 resolution instead of granting an independent ghost sequence.
 
+`ResourceBacking` is unsafe proof-side modeling, not automatic admission.
+An implementation must qualify **all imported primitive obligations** used by
+its caller: observations, control/payload authority, zeroing, growth/pinning,
+failure effects and present/future frames. Two correct observation methods alone
+do not establish those laws.
+
 Clean flags and zero-request events are ghost data. A Store allocation exposes
 its immediate zero guarantee; fresh growth depends on the explicit provider
 zeroing contract. Runtime handout invalidates the allocated run's clean facts.
@@ -90,6 +96,20 @@ witness quiescent; it is not an admission theorem with arbitrary live app payloa
 loans. Built-in provider construction, relocating Vec growth, Wasm growth with
 live capabilities, and actual callback/world composition remain separate work.
 
+The current proof module uses the pinned-control subset. Production Backing
+reacquires `control_ptr` after growth and permits native relocation when no
+payload loan/pointer exists. Its contract alone therefore does not establish the
+stronger pinned `grow_pages` law below; growing VecBacking is not admitted here.
+
+| Primitive | Current qualification |
+| --- | --- |
+| Fixed base/pages | Actual fields checked by source erasure; real-image origin constructed separately. |
+| Borrowed payload zero | Actual slice body/range/frame checked; shared Copy-fill remains a named std leaf. |
+| Fixed `grow_to` | Checked no-expansion behavior; no successful physical-growth admission. |
+| Generic pinned growth | TCB law for stable control authority, exact counts, payload frames and fresh zeros. |
+| Raw read/write/add/metadata zero | Narrow source-linked TCB bridges; their raw memory semantics are not proved here. |
+| Unit WasmBacking | World/System API admission remains open. |
+
 Production WasmBacking is a unit type: a pure `resource_pages(backing)` function
 of that receiver value alone cannot describe a changing VM page count. Actual
 admission therefore needs an explicit nonduplicable VM/world resource or an
@@ -99,11 +119,9 @@ unaffected. Generic fresh-growth contracts remain conditional; they are not an
 actual Wasm admission proof. A new uninterpreted law or trusted high-level
 constructor would not establish this missing connection.
 
-Raw load/store, pointer/provenance, grow/zero primitive contracts and concrete
-provider correspondence remain explicit physical trust boundaries. The shared
-Copy-fill contract is a named standard-library leaf. Standard ownership,
-allocation, slice/Vec and pointer-permission contracts, the pinned verifier,
-compiler and VM are also outside this batch's implementation proof. Numeric
+Standard ownership, allocation, slice/Vec and pointer-permission contracts,
+the pinned verifier, compiler and VM are also outside this batch's
+implementation proof. Numeric
 base/count equality cannot supply those missing origin laws for arbitrary
 ResourceBacking implementations. Allocating witnesses do not prove host
 resource availability or OOM handling.
