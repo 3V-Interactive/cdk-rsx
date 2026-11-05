@@ -17,6 +17,8 @@ import urllib.request
 import uuid
 import zipfile
 
+import run_receipt
+
 ROOT = Path(__file__).resolve().parents[2]
 VERIFY = ROOT / 'verification'
 TEMP = VERIFY / 'tmp'
@@ -230,50 +232,65 @@ def mutate(source, suite):
 
 def run(timeout):
     require(timeout > 0, 'Timeout must be positive')
+    checkout = run_receipt.checkout(ROOT)
+    paths = [PRODUCT, PROOFS / 'word_lemmas.rs', PROOFS / 'authority.rs',
+             Path(__file__), Path(__file__).with_suffix('.toml'), Path(run_receipt.__file__)]
+    before = {str(p.relative_to(ROOT)): sha(p) for p in paths}
     validate_install()
+    require(checkout == run_receipt.checkout(ROOT), 'Checkout changed during tool authentication')
+    require(before == {str(p.relative_to(ROOT)): sha(p) for p in paths},
+            'Verification input changed during tool authentication')
     stamp = datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%SZ')
     output = TEMP / ('verus-' + stamp + '-' + uuid.uuid4().hex[:8])
     output.mkdir(parents=True, exist_ok=False)
-    paths = [PRODUCT, PROOFS / 'word_lemmas.rs', PROOFS / 'authority.rs',
-             Path(__file__), Path(__file__).with_suffix('.toml')]
-    before = {str(p.relative_to(ROOT)): sha(p) for p in paths}
-    receipt = {
-        'factory': git(ROOT, 'rev-parse', 'HEAD'),
-        'sdk': git(ROOT / 'cdk-rsx', 'rev-parse', 'HEAD'),
-        'sdk_status': git(ROOT / 'cdk-rsx', 'status', '--porcelain'),
-        'sources': before, 'verus_revision': PIN['revision'],
-        'bundle_sha256': PIN['bundle_sha256'],
+    cases = []
+    for suite, (filename, crate, _, _) in SUITES.items():
+        original = (PROOFS / filename).read_text()
+        for negative in (False, True):
+            label = suite + ('-negative' if negative else '')
+            directory = output / label
+            directory.mkdir()
+            source = directory / filename
+            source.write_text(mutate(original, suite) if negative else original)
+            args = [str(TOOL / 'verus'), str(source), '--crate-type', 'lib',
+                    '--crate-name', crate, '--output-json', '--no-cheating',
+                    '--num-threads', '4', '--log-dir', str(directory / 'solver-logs')]
+            (directory / 'command.json').write_text(json.dumps(args, indent=2) + '\n')
+            cases.append((label, suite, negative, directory, source, args))
+    staged = {str(p.relative_to(output)): sha(p) for p in output.rglob('*') if p.is_file()}
+    receipt = run_receipt.write(ROOT, output, {
+        **checkout, 'sources': before, 'staged': staged,
+        'verus_revision': PIN['revision'], 'bundle_sha256': PIN['bundle_sha256'],
         'scope': 'Mathematical proofs; source identity audit is not implementation correspondence',
-    }
-    (output / 'inputs.json').write_text(json.dumps(receipt, indent=2) + '\n')
+    })
+
+    def verify():
+        receipt.verify()
+        require(before == {str(p.relative_to(ROOT)): sha(p) for p in paths}, 'Verification input changed during run')
+        validate_install()
+        receipt.verify()
+        require(before == {str(p.relative_to(ROOT)): sha(p) for p in paths}, 'Verification input changed during tool check')
+
+    verify()
     print('Verus output: ' + str(output), flush=True)
     results = {}
-    try:
-        for suite, (filename, crate, _, _) in SUITES.items():
-            original = (PROOFS / filename).read_text()
-            for negative in (False, True):
-                label = suite + ('-negative' if negative else '')
-                directory = output / label
-                directory.mkdir()
-                source = directory / filename
-                source.write_text(mutate(original, suite) if negative else original)
-                args = [str(TOOL / 'verus'), str(source), '--crate-type', 'lib',
-                        '--crate-name', crate, '--output-json', '--no-cheating',
-                        '--num-threads', '4', '--log-dir', str(directory / 'solver-logs')]
-                (directory / 'command.json').write_text(json.dumps(args, indent=2) + '\n')
-                with (directory / 'result.json').open('w') as stdout, (directory / 'stderr.log').open('w') as stderr:
-                    proc = subprocess.run(args, cwd=ROOT, env=environment(),
-                                          stdout=stdout, stderr=stderr, timeout=timeout)
-                report = parse_report((directory / 'result.json').read_text())
-                results[label] = validate_report(report, suite, proc.returncode, negative)
-                if negative:
-                    validate_negative_diagnostic((directory / 'stderr.log').read_text(), source, suite)
-                print(label + ': ' + ('EXPECTED_REJECTION' if negative else 'PASS')
-                      + ' (' + str(results[label]['verified']) + ' verified)', flush=True)
-    finally:
-        require(before == {str(p.relative_to(ROOT)): sha(p) for p in paths},
-                'Verification input changed during run')
+    for label, suite, negative, directory, source, args in cases:
+        verify()
+        with (directory / 'result.json').open('w') as stdout, (directory / 'stderr.log').open('w') as stderr:
+            proc = subprocess.run(args, cwd=ROOT, env=environment(),
+                                  stdout=stdout, stderr=stderr, timeout=timeout)
+        verify()
+        require(all(run_receipt.regular(directory / name) for name in ('result.json', 'stderr.log')),
+                'Missing or symlinked Verus output')
+        report = parse_report((directory / 'result.json').read_text())
+        results[label] = validate_report(report, suite, proc.returncode, negative)
+        if negative:
+            validate_negative_diagnostic((directory / 'stderr.log').read_text(), source, suite)
+        print(label + ': ' + ('EXPECTED_REJECTION' if negative else 'PASS')
+              + ' (' + str(results[label]['verified']) + ' verified)', flush=True)
+    verify()
     (output / 'summary.json').write_text(json.dumps(results, indent=2) + '\n')
+    return output
 
 
 def main():
