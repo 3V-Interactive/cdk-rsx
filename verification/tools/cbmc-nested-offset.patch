@@ -1,0 +1,28 @@
+diff --git a/src/util/pointer_offset_size.cpp b/src/util/pointer_offset_size.cpp
+index 57c021ab..3c34828e 100644
+--- a/src/util/pointer_offset_size.cpp
++++ b/src/util/pointer_offset_size.cpp
+@@ -780,7 +780,10 @@ std::optional<exprt> get_subexpression_at_offset(
+ 
+         if(
+           expr_at_offset_C.has_value() && expr_at_offset_C->id() == ID_index &&
+-          to_index_expr(*expr_at_offset_C).index() == 0)
++          to_index_expr(*expr_at_offset_C).index() == 0 &&
++          // Dropping only the innermost zero index loses enclosing array
++          // coordinates. Keep the byte-extract fallback for nested arrays.
++          to_index_expr(*expr_at_offset_C).array().id() != ID_index)
+         {
+           return get_subexpression_at_offset(
+             to_index_expr(*expr_at_offset_C).array(),
+@@ -909,7 +912,10 @@ std::optional<exprt> get_subexpression_at_offset(
+ 
+         if(
+           expr_at_offset_C.has_value() && expr_at_offset_C->id() == ID_index &&
+-          to_index_expr(*expr_at_offset_C).index() == 0)
++          to_index_expr(*expr_at_offset_C).index() == 0 &&
++          // Dropping only the innermost zero index loses enclosing array
++          // coordinates. Keep the byte-extract fallback for nested arrays.
++          to_index_expr(*expr_at_offset_C).array().id() != ID_index)
+         {
+           return get_subexpression_at_offset(
+             to_index_expr(*expr_at_offset_C).array(),
