@@ -263,7 +263,12 @@ fn committed_request(image: Snapshot<Seq<u64>>, config: Config,
 #[ensures(forall<found: usize> choice == Some(found) ==>
     no_fit_before(*image, config, count, alignment, pages, found))]
 fn committed_free_choice(image: Snapshot<Seq<u64>>, config: Config, count: usize,
-    alignment: usize, pages: usize, cursor: usize, choice: Option<usize>) {}
+    alignment: usize, pages: usize, cursor: usize, choice: Option<usize>) {
+    proof_assert!(forall<start: usize> committed_candidate(*image, config, count, alignment, pages, start) ==>
+        start < MAX_PAGES && start < start + count);
+    proof_assert!(forall<start: usize> committed_candidate(*image, config, count, alignment, pages, start) ==>
+        owner_bits(*image, start) == 0u64);
+}
 
 #[check(ghost)]
 #[bitwise_proof]
@@ -284,6 +289,10 @@ fn aligned_ceiling_bound(alignment: usize) {}
 fn committed_rounding_safe(image: Snapshot<Seq<u64>>, config: Config,
     count: usize, alignment: usize, pages: usize, from: usize) {
     aligned_ceiling_bound(alignment);
+    proof_assert!(forall<start: usize> committed_candidate(*image, config, count, alignment, pages, start) ==>
+        (start + config.alignment_origin)@ == start@ + config.alignment_origin@);
+    proof_assert!(forall<start: usize> committed_candidate(*image, config, count, alignment, pages, start) ==>
+        start@ + config.alignment_origin@ + alignment@ - 1 <= usize::MAX@);
 }
 
 #[check(ghost)]
