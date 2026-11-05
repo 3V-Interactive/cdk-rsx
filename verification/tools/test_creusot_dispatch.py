@@ -30,7 +30,7 @@ class ControlDispatch(unittest.TestCase):
         self.assertEqual(self.dispatch(['run']), [call(False, scope='all'), *self.controls()])
 
     def test_focused_runs_select_only_the_named_scope(self):
-        for scope in ('initializer', 'handoff', 'claim'):
+        for scope in creusot.PROOF_SCOPES:
             with self.subTest(scope=scope):
                 self.assertEqual(self.dispatch(['run', '--scope', scope]), [call(False, scope=scope)])
 
@@ -47,6 +47,17 @@ class ControlDispatch(unittest.TestCase):
                          {'claim/impl_Pool_B/claim_proof/proof.json'})
         self.assertEqual(creusot.scope_paths('all'), ('page_pool/proof',))
         self.assertEqual(creusot.scope_reports('all'), creusot.creusot_report.EXPECTED)
+
+    def test_completeness_scope_checks_actual_consumer_and_every_search_lemma(self):
+        selected = set(creusot.scope_reports('claim-completeness'))
+        self.assertIn('claim/impl_Pool_B/claim_proof/proof.json', selected)
+        self.assertIn('claim/claim_committed_without_growth/proof.json', selected)
+        self.assertEqual(selected, {name for name in creusot.creusot_report.EXPECTED
+                                    if name.startswith('claim/')})
+        helpers = set(creusot.scope_reports('claim-search-lemmas'))
+        self.assertEqual(helpers, {name for name in selected if name.startswith('claim/search/')})
+        self.assertEqual(len(helpers), 8)
+        self.assertFalse(any(name.startswith('provider/') for name in selected))
 
     def test_individual_controls_remain_available_without_other_runs(self):
         for name in (*creusot.ERASURE_CONTROLS, 'semantic', *creusot.MODEL_CONTROLS):

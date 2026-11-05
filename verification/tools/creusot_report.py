@@ -29,11 +29,12 @@ EXPECTED = {
         'payload_result', 'cleared_prefix', 'minimum_normal_form', 'zero_trace_reflexive', 'old_payload_window',
     )},
     **{f'claim/search/{name}/proof.json': f'vc_{name}' for name in (
-        'committed_request', 'committed_free_choice', 'aligned_ceiling_bound',
+        'committed_admit', 'committed_request', 'committed_free_choice', 'aligned_ceiling_bound',
         'committed_rounding_safe', 'committed_rounding_keeps_candidate',
         'committed_cursor_bound', 'committed_skip_occupied',
     )},
     'claim/impl_Pool_B/claim_proof/proof.json': 'vc_claim_proof_B',
+    'claim/claim_committed_without_growth/proof.json': 'vc_claim_committed_without_growth_B',
     'claim/claim_without_growth/proof.json': 'vc_claim_without_growth_B',
     'claim/claim_invalid_client/proof.json': 'vc_claim_invalid_client_B',
     'provider/borrow_control/proof.json': 'vc_borrow_control',
