@@ -514,7 +514,7 @@ impl<B: Backing + provider::ResourceBacking> Pool<B> {
         let original_backing = snapshot!(self.backing);
         proof_assert!(original_payload.len() == (page_count(**state)@ - 1) * PAGE_BYTES@);
         let config = snapshot!(self.config);
-        ghost! { committed_request(original, self.config, count, alignment, *original_pages); };
+        ghost! { committed_request(original, self.config, count, alignment, original_pages.into_ghost().into_inner()); };
         if owner_eq(&owner, &Owner::Control) || count == 0 || !alignment.is_power_of_two() {
             return Err(PoolError::Invalid);
         }
@@ -549,14 +549,14 @@ impl<B: Backing + provider::ResourceBacking> Pool<B> {
             ghost! {
                 let cursor = cursor.into_ghost().into_inner();
                 prefix_choice(original, self.config, owner, count, alignment, cursor, free);
-                committed_free_choice(original, self.config, count, alignment, *original_pages, cursor, free);
+                committed_free_choice(original, self.config, count, alignment, original_pages.into_ghost().into_inner(), cursor, free);
             };
             p = free.ok_or(PoolError::Exhausted)?;
             proof_assert!(no_fit_before(*original, *config, count, alignment, *original_pages, p));
             proof_assert!(immediate(*original, *config, owner, count, alignment) ==> p == self.config.reserved_pages);
             let from = snapshot!(p);
             let origin = snapshot!(self.config.alignment_origin);
-            ghost! { committed_rounding_safe(original, self.config, count, alignment, *original_pages, p); };
+            ghost! { committed_rounding_safe(original, self.config, count, alignment, original_pages.into_ghost().into_inner(), p); };
             let absolute = p.checked_add(self.config.alignment_origin);
             let padded = absolute.and_then(
                 #[requires(0usize < alignment)]
@@ -587,8 +587,8 @@ impl<B: Backing + provider::ResourceBacking> Pool<B> {
                 let origin = origin.into_ghost().into_inner();
                 let rounded = rounded.into_ghost().into_inner();
                 unbase_candidate(from, origin, alignment, rounded, p);
-                committed_rounding_keeps_candidate(original, self.config, count, alignment, *original_pages, from, p);
-                committed_cursor_bound(original, self.config, count, alignment, *original_pages, p);
+                committed_rounding_keeps_candidate(original, self.config, count, alignment, original_pages.into_ghost().into_inner(), from, p);
+                committed_cursor_bound(original, self.config, count, alignment, original_pages.into_ghost().into_inner(), p);
             };
             proof_assert!(*from <= p);
             proof_assert!((p + self.config.alignment_origin) & (alignment - 1usize) == 0usize);
@@ -604,7 +604,7 @@ impl<B: Backing + provider::ResourceBacking> Pool<B> {
                     let cursor = cursor.into_ghost().into_inner();
                     let from = from.into_ghost().into_inner();
                     search_progress(cursor, from, p, used);
-                    committed_skip_occupied(original, self.config, count, alignment, *original_pages, p, used);
+                    committed_skip_occupied(original, self.config, count, alignment, original_pages.into_ghost().into_inner(), p, used);
                 };
                 proof_assert!(!immediate(*original, *config, owner, count, alignment));
                 p = used + 1;
