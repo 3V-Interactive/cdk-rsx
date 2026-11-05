@@ -6,6 +6,12 @@ import tempfile
 import unittest
 
 import buddy_numeric
+import buddy_induction
+import run_receipt
+from contextlib import redirect_stdout
+import io
+import subprocess
+from types import SimpleNamespace
 import buddy_steps_bridge
 import kani
 from test_kani import report
@@ -41,8 +47,10 @@ class BuddyNumericAdmission(unittest.TestCase):
                 'toolIdentity': identity, 'sources': buddy_numeric.snapshot(buddy_numeric.producer_paths(suite)),
                 'staged': digests}
             if fragment is None: meta['exactProductionPrefixBytes'] = len(buddy_numeric.PRODUCT.read_bytes())
-            else: meta.update(fragment=fragment,
-                scope='native64, actual iteration in one-iteration loop receiver context; no whole-method claim')
+            else:
+                meta.pop('sdkStatus')
+                meta.update(factory_status='', sdk_status='', fragment=fragment,
+                    scope='native64, actual iteration in one-iteration loop receiver context; no whole-method claim')
             (directory / 'inputs.json').write_text(json.dumps(meta))
             ticket['producers'][suite] = {'output': str(directory), 'exit_code': int(suite.endswith('-negative')),
                 'result_sha256': kani.sha(directory / 'result.json'), 'log_sha256': kani.sha(directory / 'run.log'),
@@ -131,6 +139,53 @@ class BuddyNumericAdmission(unittest.TestCase):
             output, source, ticket = self.fixture(Path(directory), buddy_steps_bridge.SUITES)
             with patch.object(kani.kani_install, 'verify'):
                 buddy_steps_bridge.verify(ticket, output, self.paths)
+
+    def test_actual_iteration_runner_receipts_feed_the_bridge(self):
+        # Run real staging/receipt/report code; only external execution and its
+        # installation are mocked. This does not synthesize the receipt schema.
+        buddy_steps_bridge.audit()
+        with tempfile.TemporaryDirectory(dir=kani.TEMP) as directory:
+            output, source, ticket = self.fixture(Path(directory), buddy_steps_bridge.SUITES)
+            original_run = subprocess.run
+            checkout = {'factory': kani.git(kani.ROOT, 'rev-parse', 'HEAD'),
+                        'sdk': kani.git(kani.ROOT / 'cdk-rsx', 'rev-parse', 'HEAD'),
+                        'factory_status': '', 'sdk_status': ''}
+            def backend(argv, **kwargs):
+                if Path(argv[0]).name == 'git':
+                    return original_run(argv, **kwargs)
+                self.assertEqual(Path(argv[0]).name, 'kani')
+                path = Path(argv[argv.index('--export-json') + 1])
+                suite = 'buddy-iteration-negative' if '-buddy-iteration-negative-' in path.parent.name else 'buddy-iteration'
+                path.write_text(json.dumps(report(suite)))
+                return SimpleNamespace(returncode=int(suite.endswith('-negative')))
+            with patch.object(kani.kani_install, 'capture', return_value=ticket['toolIdentity']), \
+                 patch.object(kani.kani_install, 'verify'), \
+                 patch.object(kani, 'environment', return_value={}), \
+                 patch.object(run_receipt, 'checkout', return_value=checkout), \
+                 patch.object(subprocess, 'run', side_effect=backend), redirect_stdout(io.StringIO()):
+                for suite in ('buddy-iteration', 'buddy-iteration-negative'):
+                    record = buddy_induction.run(suite, 1)
+                    self.addCleanup(lambda p=Path(record['output']): __import__('shutil').rmtree(p))
+                    ticket['producers'][suite] = record
+                buddy_steps_bridge.verify(ticket, output, self.paths)
+
+    def test_current_iteration_receipt_schema_and_sources_remain_exact(self):
+        buddy_steps_bridge.audit()
+        for mutation in ('factory_status', 'sdk_status', 'old-schema', 'missing-status', 'missing-receipt-source'):
+            with self.subTest(mutation=mutation), tempfile.TemporaryDirectory(dir=kani.TEMP) as directory:
+                output, source, ticket = self.fixture(Path(directory), buddy_steps_bridge.SUITES)
+                record = ticket['producers']['buddy-iteration']
+                path = Path(record['output']) / 'inputs.json'
+                meta = json.loads(path.read_text())
+                if mutation in ('factory_status', 'sdk_status'): meta[mutation] = ' M changed.rs'
+                elif mutation == 'old-schema':
+                    meta.pop('factory_status'); meta.pop('sdk_status'); meta['sdkStatus'] = ''
+                elif mutation == 'missing-status': meta.pop('factory_status')
+                else: meta['sources'].pop('verification/tools/run_receipt.py')
+                path.write_text(json.dumps(meta))
+                record['inputs_sha256'] = kani.sha(path)
+                with patch.object(kani.kani_install, 'verify'), self.assertRaisesRegex(RuntimeError, 'metadata/source/configuration'):
+                    buddy_steps_bridge.verify(ticket, output, self.paths)
 
     def test_resealed_numeric_metadata_requires_full_sources_and_identity(self):
         with tempfile.TemporaryDirectory(dir=kani.TEMP) as directory:
