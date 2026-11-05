@@ -246,6 +246,21 @@ mod search {
             !committed_candidate(words, config, count, alignment, pages, start) }
     }
 
+    /// Introduce an explicit admitted interval; this proves the existential premise.
+    #[check(ghost)]
+    #[requires(0usize < count && alignment != 0usize
+        && alignment & (alignment - 1usize) == 0usize)]
+    #[requires(config.reserved_pages <= start && pages <= config.max_pages)]
+    #[requires(start@ + count@ <= pages@)]
+    #[requires(start@ + config.alignment_origin@ <= usize::MAX@)]
+    #[requires((start + config.alignment_origin) & (alignment - 1usize) == 0usize)]
+    #[requires(all_owned(*image, start, start + count, 0u64))]
+    #[ensures(committed_fit(*image, config, count, alignment, pages))]
+    pub(super) fn committed_admit(image: Snapshot<Seq<u64>>, config: Config,
+        count: usize, alignment: usize, pages: usize, start: usize) {
+        proof_assert!(committed_candidate(*image, config, count, alignment, pages, start));
+    }
+
     #[check(ghost)]
     #[requires(config_well_formed(config))]
     #[ensures(committed_fit(*image, config, count, alignment, pages) ==>
@@ -834,6 +849,20 @@ pub(super) fn claim_without_growth<B: Backing + provider::ResourceBacking>(pool:
     pool.claim_proof(Owner::Runtime, count, 1, state)
 }
 
+/// Any aligned free committed interval suffices, even behind fragmentation.
+#[requires(config_well_formed(pool.config))]
+#[requires(physical_bound(pool.backing, **state) && physical_ready(**state))]
+#[requires(saved_valid(physical_words(**state), pool.config, page_count(**state)))]
+#[requires(committed_fit(physical_words(**state), pool.config, count, alignment, page_count(**state)))]
+#[ensures(match result { Ok(run) => run.count == count, _ => false })]
+#[ensures(match result { Ok(run) => run.start@ + run.count@ <= page_count(**state)@, _ => false })]
+#[ensures(page_count(^*state) == page_count(**state))]
+pub(super) fn claim_committed_without_growth<B: Backing + provider::ResourceBacking>(
+    pool: &mut Pool<B>, count: usize, alignment: usize,
+    state: Ghost<&mut PhysicalState>) -> Result<Run, PoolError> {
+    pool.claim_proof(Owner::Runtime, count, alignment, state)
+}
+
 /// A concrete saved image satisfying the ordinary successful-client hypotheses.
 #[check(ghost)]
 #[bitwise_proof]
@@ -870,6 +899,8 @@ fn claim_positive_witness() {
     proof_assert!(boundary_consistent(*image, END_OFFSET, END_SUMMARY_OFFSET));
     proof_assert!(saved_valid(*image, *config, 2usize));
     proof_assert!(immediate(*image, *config, Owner::Runtime, 1usize, 1usize));
+    committed_admit(image, config.into_ghost().into_inner(), 1usize, 1usize, 2usize, 1usize);
+    proof_assert!(committed_fit(*image, *config, 1usize, 1usize, 2usize));
 }
 
 

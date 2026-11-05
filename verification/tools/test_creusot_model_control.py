@@ -46,6 +46,8 @@ class ModelControlSupport(unittest.TestCase):
 
     def test_only_confirmed_controls_select_the_existing_ceil_producer_with_their_anchor(self):
         self.assertEqual(creusot.MODEL_CONTROL_SUPPORT, {
+            'claim-skip-model': ('claim/search/committed_cursor_bound',),
+            'claim-exhaustion-model': ('claim/search/committed_request',),
             'count-model': ('counting/ceil32_model_checked',),
             'equality-model': ('counting/ceil32_model_checked',),
         })
@@ -54,7 +56,8 @@ class ModelControlSupport(unittest.TestCase):
         for control, values in creusot.MODEL_CONTROLS.items():
             if control in creusot.MODEL_CONTROL_SUPPORT:
                 self.assertEqual(creusot.model_control_paths(control),
-                                 ('page_pool/proof/' + values[3], 'page_pool/proof/counting/ceil32_model_checked'))
+                                 ('page_pool/proof/' + values[3], *(
+                                     'page_pool/proof/' + value for value in creusot.MODEL_CONTROL_SUPPORT[control])))
             else:
                 self.assertEqual(creusot.model_control_paths(control), ('page_pool/proof/' + values[3],))
 
