@@ -400,13 +400,42 @@ class WholeCrateGoalInventory(unittest.TestCase):
 class OriginalDerivedHelpers(unittest.TestCase):
     def test_unchecked_local_and_container_helpers_are_rejected(self):
         for helper in ('eq_Run', 'ne_ref_Run', 'eq_Option_Run', 'eq_Result_unit_PoolError',
-                       'clone_Config', 'fmt_Owner', 'assert_fields_are_eq_PoolError'):
+                       'clone_Config', 'fmt_Owner', 'assert_fields_are_eq_PoolError',
+                       'cloned_Option_ref_Run', 'cloned_Result_ref_Run_PoolError', 'from_elem_Run',
+                       'unreviewed_Config', 'dyn_FnOnce_of_Run'):
             with self.subTest(helper=helper), self.assertRaisesRegex(RuntimeError, 'Unchecked original-derived'):
                 checker.audit_checked_coma('let ' + helper + ' = any')
 
+    def test_dynamic_trait_constructors_are_rejected_including_logical_declarations(self):
+        for helper in ('dyn_Debug_of_ref_Option_Run', 'dyn_PartialEq_of_ref_Owner',
+                       'dyn_Eq_of_ref_Run', 'dyn_Clone_of_ref_Config'):
+            for declaration in ('let', 'function'):
+                with self.subTest(helper=helper, declaration=declaration), self.assertRaisesRegex(
+                        RuntimeError, 'Unchecked original-derived'):
+                    checker.audit_checked_coma(declaration + ' ' + helper + ' = any')
+
+    def test_only_the_exact_twelve_reviewed_structural_program_names_are_admitted(self):
+        reviewed = (
+            'branch_Result_Pool_BorrowedBacking_PoolError', 'branch_Result_Run_PoolError',
+            'branch_Result_bool_PoolError', 'branch_Result_unit_PoolError',
+            'branch_Result_usize_PoolError', 'from_PoolError', 'from_residual_Option_Run',
+            'from_residual_Result_Run_PoolError', 'from_residual_Result_unit_PoolError',
+            'is_some_Run', 'ok_or_Run', 'unwrap_or_Run',
+        )
+        self.assertEqual(checker.OWNED_PROGRAM_HELPERS, frozenset(reviewed))
+        for helper in reviewed:
+            checker.audit_checked_coma('let ' + helper + ' = any')
+            for suffix in ('_unreviewed', "'0", "'"):
+                with self.subTest(helper=helper, suffix=suffix), self.assertRaisesRegex(
+                        RuntimeError, 'Unchecked original-derived'):
+                    checker.audit_checked_coma('let ' + helper + suffix + ' = any')
+
     def test_existing_qualified_wrapper_names_remain_distinct(self):
         checker.audit_checked_coma('let owner_eq = any\nlet owner_ne = any\nlet run_eq = any\n'
-                                   'let run_ne = any\nlet option_run_eq = any\nlet option_run_ne = any\n')
+                                   'let run_ne = any\nlet option_run_eq = any\nlet option_run_ne = any\n'
+                                   'let cloned_Option_ref_u64 = any\nlet from_elem_u64 = any\n'
+                                   'function dyn_Debug_of_ref_u64 = any\nlet dyn_FnOnce_of_u64 = any\n'
+                                   'function deep_model_Run = any\nfunction deep_model_Config = any\n')
         self.assertEqual(len(creusot.ORIGINAL_SOURCE_GOALS), 20)
         self.assertEqual(sum(map(len, creusot.ORIGINAL_SOURCE_GOALS.values())), 25)
 
