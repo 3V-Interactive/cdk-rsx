@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Fail-closed result validation; synthetic source-derived fixtures, no solver."""
 import copy
+import json
 from pathlib import Path
 import tempfile
 import tomllib
@@ -260,6 +261,67 @@ class SourceInventoryTests(unittest.TestCase):
                 path = Path(directory) / 'sample.rs'
                 path.write_text('fn sample() {' + body + '}')
                 with self.assertRaises(RuntimeError): inventory.source_obligations(path, 'sample')
+
+
+class RunConsumptionTests(unittest.TestCase):
+    def stage(self, directory, suite='ceil32', log='warning: unused import: `Example`\n'):
+        output = Path(directory)
+        (output / 'result.json').write_text(json.dumps(report(suite)))
+        (output / 'run.log').write_text(log)
+        return output
+
+    def test_complete_report_with_benign_warning_passes(self):
+        with tempfile.TemporaryDirectory() as directory:
+            output = self.stage(directory)
+            kani.validate_run(output, 'ceil32', 0,
+                              expected_report_sha256=kani.sha(output / 'result.json'),
+                              expected_log_sha256=kani.sha(output / 'run.log'))
+
+    def test_green_report_cannot_hide_known_backend_diagnostic(self):
+        for message in ('warning: not enough arguments, inserting non-deterministic value\n',
+                        'warning: not enough arguments,\n  inserting non-deterministic value\n'):
+            with self.subTest(message=message), tempfile.TemporaryDirectory() as directory:
+                output = self.stage(directory, log=message)
+                with self.assertRaisesRegex(RuntimeError, 'backend argument warning'):
+                    kani.validate_run(output, 'ceil32', 0)
+
+    def test_designated_counterexample_cannot_hide_backend_warning(self):
+        with tempfile.TemporaryDirectory() as directory:
+            output = self.stage(directory, 'ceil32-negative',
+                                'not enough arguments, inserting non-deterministic value')
+            with self.assertRaisesRegex(RuntimeError, 'backend argument warning'):
+                kani.validate_run(output, 'ceil32-negative', 1)
+
+    def test_missing_or_symlinked_report_and_log_rejected(self):
+        for name in ('result.json', 'run.log'):
+            for symlink in (False, True):
+                with self.subTest(name=name, symlink=symlink), tempfile.TemporaryDirectory() as directory:
+                    output = self.stage(directory)
+                    path = output / name
+                    alternate = output / ('alternate-' + name)
+                    path.rename(alternate)
+                    if symlink: path.symlink_to(alternate)
+                    with self.assertRaisesRegex(RuntimeError, 'report/diagnostic log'):
+                        kani.validate_run(output, 'ceil32', 0)
+
+    def test_changed_report_or_diagnostics_refused_at_consumption(self):
+        for name in ('result.json', 'run.log'):
+            with self.subTest(name=name), tempfile.TemporaryDirectory() as directory:
+                output = self.stage(directory)
+                report_hash = kani.sha(output / 'result.json')
+                log_hash = kani.sha(output / 'run.log')
+                with (output / name).open('a') as changed: changed.write('\n')
+                with self.assertRaisesRegex(RuntimeError, 'Changed producer'):
+                    kani.validate_run(output, 'ceil32', 0,
+                                      expected_report_sha256=report_hash, expected_log_sha256=log_hash)
+
+    def test_research_never_gets_a_qualified_pass_label(self):
+        for suite in ('contracts', 'page-pool', 'buddy-coalesce-research',
+                      'slab-hinted-slots-research', 'stable-contracts-experimental',
+                      'stable-bad-producer', 'stable-bad-consumer'):
+            self.assertEqual(kani.result_status(suite), 'EXPERIMENTAL_UNQUALIFIED')
+        self.assertEqual(kani.result_status('ceil32'), 'PASS')
+        self.assertEqual(kani.result_status('ceil32-negative'), 'EXPECTED_COUNTEREXAMPLE')
 
 
 if __name__ == '__main__':
