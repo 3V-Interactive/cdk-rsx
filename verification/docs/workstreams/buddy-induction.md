@@ -70,6 +70,70 @@ physical page pinning, payload permissions or target compilation refinement.
 All proof code stays outside normal SDK builds; no runtime checks or metadata
 are added.
 
-A separate deductive partition model is being developed to make those logical
-transition and induction premises explicit. It is not yet qualified and is not
-imported as an actual whole-method theorem.
+## Checked deductive partition model
+
+The separate [Verus model](../../proofs/allocator/verus/buddy_partition.rs)
+checks 17 obligations with `--no-cheating`, without an assumed allocation or
+coalescing implementation. The state records coordinate extents for logical
+live spans, a free-owner count per cell, a pending span and the fixed two-cell
+reserved prefix. Its invariant requires exactly one reserved/live/free/pending
+owner at each of the 256 cells, with bounded nonempty live/pending spans.
+The interval theorem applies to arbitrary valid intervals; source buddy spans
+are the dyadic subset, whose packed encoding is a separate refinement.
+
+The model proves:
+
+- Initial empty-live partition; live-list append/remove cardinality per cell;
+  unique live cover, disjoint live intervals and exclusion of reserved cells.
+- Partition preservation when acquiring a span, beginning its release,
+  transferring free coverage into a coalesced pending span and finally making
+  the pending span free. Each transition states its exact footprint equation.
+- Induction over arbitrary finite logical histories satisfying those transition
+  relations. This is an unbounded-length mathematical induction, rather than a
+  bounded native allocator-call trace.
+- A sequence of merging orders that increments once per step reaches at most
+  order seven. The source-step check independently verifies that increment.
+- A concrete nonempty trace containing all four action kinds: acquire a four-cell
+  live span, acquire a separate minimum span, release the latter, merge with its
+  free buddy, and publish the merged free range while the first span stays live.
+  This checks that the model's transition premises are jointly satisfiable.
+
+The [model runner](../../tools/buddy_partition.py) refreshes the four actual
+source-step checks and their negative, authenticates the existing Verus release,
+requires all 17 obligations and every named proof, checks the entire-crate report
+and input/staged hashes, and runs a reserved-alias negative. That negative adds
+one live span on the first reserved cell and falsely asserts the partition;
+only its exact named assertion may fail. Both positive and negative model gates
+pass. The combined source refresh took 19.712 seconds plus its 0.456-second
+negative; these remain solver costs. Unit checks reject missing history/witness
+proofs despite green summaries, partial/noninteger reports, unrelated failures,
+changed proof inventories and unchecked assumptions.
+
+```sh
+python3 verification/tools/buddy_partition.py --timeout 90
+```
+
+These are **two separate checked scopes**. No axiom silently imports a Kani
+theorem into Verus. The model's footprint equations match the source-step
+statements, but the packed-word/live-identity embedding and whole production
+control-flow refinement are not yet mechanically proved. A downstream caller
+must establish that representation relation, acquire/release preconditions,
+actual live-counter agreement and the missing physical/list contracts. The
+logical history theorem therefore is not an actual complete allocator-history
+theorem. Coordinate extents do not supply nonduplicable payload capabilities,
+allocation generations or authority to release through a stale pointer.
+Final-page provider return is not modeled; nonfinal release needs a
+remaining live span and corresponding actual counter premise. Canonical maximal
+free blocks and search/exhaustion completeness are additional invariants still
+needed for an end-to-end allocator contract.
+
+## Tool observation
+
+The first unqualified model probe used a prepared shared Rustup-home link and
+printed a missing Verus Rust-toolchain message before ordinary model diagnostics.
+It was not counted. Work stopped while the integration owner audited possible
+implicit provisioning. The owner supplied a private home with read-only links to
+both already-existing distributions. Subsequent model runs require that private
+home and an existing pinned compiler before invoking Verus, with no installation
+command. The qualified positive/negative runs emit no missing-toolchain warning.
+Shared-installation audit and cleanup belong to the integration owner.
