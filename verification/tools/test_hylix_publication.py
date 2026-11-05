@@ -2,16 +2,40 @@
 import copy
 from pathlib import Path
 import tempfile
+import tomllib
 import unittest
 from unittest.mock import patch
 import kani
 import hylix_publication as hylix
-from test_kani import report
+
+
+def manifest(): return tomllib.loads(hylix.MANIFEST.read_text())
+
+
+def report(key):
+    negative=key in kani.NEGATIVE_CONTROLS
+    names=kani.EXPECTED_HARNESSES[key]
+    obligations=kani.kani_obligations.required(key,names,manifest=manifest())
+    results=[]
+    for name in sorted(names):
+        checks=[item.check() for item in obligations[name]]
+        if negative:
+            for item in checks:
+                if item['description'].strip('"')==kani.NEGATIVE_CONTROLS[key]: item['status']='Failure'
+        results.append({'harness_id':name,'status':'Failure' if negative else 'Success','checks':checks})
+    return {'tools':{'kani':kani.PIN['version'],'rustc':kani.PIN['rustc_version'],
+                    'cbmc':kani.PIN['cbmc_version']+' (synthetic fixture)'},
+            'metadata':{'target':kani.PIN['target']},
+            'verification_results':{'summary':{'status':'completed','executed':len(names),
+                'total_harnesses':len(names),'successful':0 if negative else len(names),
+                'failed':len(names) if negative else 0},'results':results}}
+
+
+def validate(data,key,code): return kani.validate_report(data,key,code,manifest=manifest())
 
 
 class HylixPublication(unittest.TestCase):
     def setUp(self):
-        self.enterContext(patch.object(kani.kani_obligations,'MANIFEST',hylix.MANIFEST))
         self.enterContext(patch.dict(kani.EXPECTED_HARNESSES))
         self.enterContext(patch.dict(kani.NEGATIVE_CONTROLS))
         hylix.register()
@@ -43,13 +67,13 @@ class HylixPublication(unittest.TestCase):
     def test_complete_semantic_and_cover_inventory_required(self):
         for suite in hylix.SUITES:
             key='hylix-publication-'+suite;original=report(key);code=int(suite in hylix.NEGATIVES)
-            kani.validate_report(original,key,code)
+            validate(original,key,code)
             for ri,result in enumerate(original['verification_results']['results']):
                 for ci in range(len(result['checks'])):
                     changed=copy.deepcopy(original)
                     changed['verification_results']['results'][ri]['checks'].pop(ci)
                     with self.subTest(suite=suite,check=ci),self.assertRaises(RuntimeError):
-                        kani.validate_report(changed,key,code)
+                        validate(changed,key,code)
 
     def test_unreachable_assertion_and_unsatisfied_cover_refused(self):
         for suite in ('context','dirty'):
@@ -60,7 +84,7 @@ class HylixPublication(unittest.TestCase):
                     check=changed['verification_results']['results'][ri]['checks'][ci]
                     check['status']='Unreachable' if check['category']=='assertion' else 'Unsatisfiable'
                     with self.subTest(suite=suite,check=ci),self.assertRaises(RuntimeError):
-                        kani.validate_report(changed,key,0)
+                        validate(changed,key,0)
 
     def test_only_the_exact_designated_negative_can_fail(self):
         for suite in hylix.NEGATIVES:
@@ -73,7 +97,7 @@ class HylixPublication(unittest.TestCase):
                 elif mode=='extra':checks.append({**fault,'description':'unrelated safety fault'})
                 else:fault['status']='Success'
                 with self.subTest(suite=suite,mode=mode),self.assertRaises(RuntimeError):
-                    kani.validate_report(changed,key,1)
+                    validate(changed,key,1)
 
     def test_dirty_factory_refused_before_tools_or_staging(self):
         with patch.object(hylix.run_receipt,'checkout',side_effect=RuntimeError('dirty factory')), \
@@ -84,6 +108,18 @@ class HylixPublication(unittest.TestCase):
              patch.object(hylix.native_witness,'compiler_identity') as compiler:
             with self.assertRaisesRegex(RuntimeError,'dirty factory'):hylix.native()
             compiler.assert_not_called()
+
+    def test_local_manifest_is_explicit_and_source_bound(self):
+        current=kani.kani_obligations.MANIFEST
+        hylix.register()
+        self.assertEqual(kani.kani_obligations.MANIFEST,current)
+        before=hylix.snapshot()
+        self.assertEqual(hylix.local_manifest(before),manifest())
+        before[str(hylix.MANIFEST.relative_to(hylix.ROOT))]='0'*64
+        with self.assertRaisesRegex(RuntimeError,'manifest changed'):hylix.local_manifest(before)
+        key='hylix-publication-context'
+        with self.assertRaisesRegex(RuntimeError,'no qualified source inventory'):
+            kani.validate_report(report(key),key,0)
 
     def test_input_closure_captures_whole_sdk_and_authored_helper_sources(self):
         inputs=hylix.inputs()

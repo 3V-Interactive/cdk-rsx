@@ -10,6 +10,7 @@ import os
 import resource
 import subprocess
 import sys
+import tomllib
 import uuid
 import kani
 import native_witness
@@ -46,7 +47,6 @@ NEGATIVES={'err-negative':'NEGATIVE_CONTROL_HYLIX_ERR_DISCARDS',
 
 
 def register():
-    kani.kani_obligations.MANIFEST=MANIFEST
     for key,(_,harnesses) in SUITES.items():kani.EXPECTED_HARNESSES['hylix-publication-'+key]=harnesses
     for key,text in NEGATIVES.items():kani.NEGATIVE_CONTROLS['hylix-publication-'+key]=text
 
@@ -58,6 +58,13 @@ def inputs():
 
 
 def snapshot():return {str(p.relative_to(ROOT)):kani.sha(p) for p in inputs()}
+
+
+def local_manifest(before):
+    source=MANIFEST.read_bytes()
+    kani.require(hashlib.sha256(source).hexdigest()==before[str(MANIFEST.relative_to(ROOT))],
+                 'Hylix manifest changed after source capture')
+    return tomllib.loads(source.decode())
 
 
 def storage_source():
@@ -107,8 +114,9 @@ def unchanged(before,receipt,tools=None):
 
 def run(suite,timeout):
     run_receipt.checkout(ROOT);key='hylix-publication-'+suite
-    kani.kani_obligations.required(key,SUITES[suite][1])
-    before,tools=snapshot(),kani.kani_install.capture(kani.TEMP)
+    before=snapshot();manifest=local_manifest(before)
+    kani.kani_obligations.required(key,SUITES[suite][1],manifest=manifest)
+    tools=kani.kani_install.capture(kani.TEMP)
     output=output_dir(suite);staged,fragments=stage(output,suite)
     scope=('actual complete context source and actual Block/Storage declarations, one conditional 16-byte '
         'Storage image/trace with read-only discard and exact I/O; method-local epoch scalar premise '
@@ -128,7 +136,7 @@ def run(suite,timeout):
     with (output/'run.log').open('w') as log:
         result=subprocess.run([str(x) for x in argv],cwd=ROOT,env=env,stdout=log,stderr=subprocess.STDOUT)
     unchanged(before,receipt,tools)
-    summary=kani.validate_run(output,key,result.returncode)
+    summary=kani.validate_run(output,key,result.returncode,manifest=manifest)
     print(json.dumps({'suite':key,'status':kani.result_status(key),'summary':summary,'output':str(output)},indent=2),flush=True)
     return output
 
