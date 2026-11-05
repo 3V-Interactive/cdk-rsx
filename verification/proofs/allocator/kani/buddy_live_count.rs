@@ -24,10 +24,8 @@ fn actual_release_live_count_prefix() {
     kani::cover!(bin == 7, "maximum free bin before release");
 }
 
-#[kani::proof]
-#[kani::unwind(10)]
-fn actual_three_page_bin_history() {
-    let mut heap = HintedHeap::empty();
+fn three_page_history<const B: usize, const P: usize>() {
+    let mut heap = AllocatorHeap::<B,P>::empty();
     let mut a = spec::page([0;8]);
     let mut b = spec::page([0;8]);
     let mut c = spec::page([0;8]);
@@ -51,7 +49,7 @@ fn actual_three_page_bin_history() {
     unsafe { clear_free(&mut b,512,0); heap.rebin_page(&mut b,0); }
     assert!(heap.pages[0][0] == ap && a.previous.is_null() && a.next.is_null());
     assert!(b.previous.is_null() && b.next == ap); // stale inactive edge retained
-    for band in 0..2 { for order in 0..8 {
+    for band in 0..P { for order in 0..8 {
         assert!(heap.pages[band][order] == if band == 0 && order == 0 { ap }
             else if band == 0 && order == 1 { cp } else { ptr::null_mut() });
     }}
@@ -61,3 +59,8 @@ fn actual_three_page_bin_history() {
     kani::cover!(heap.pages[0][0] == ap && heap.pages[0][1] == cp,
         "three-page native history retains distinct correct bin heads");
 }
+
+#[kani::proof] #[kani::unwind(10)]
+fn actual_three_page_bin_history() { three_page_history::<3,2>(); }
+#[kani::proof] #[kani::unwind(10)]
+fn actual_three_page_heap_history() { three_page_history::<2,1>(); }
