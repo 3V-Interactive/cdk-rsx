@@ -27,7 +27,7 @@ PROOFS = (
 )
 # A reviewed contract correspondence, not a theorem exchange between kernels.
 # Updating native clauses requires revisiting the model's encoding lemmas.
-PRODUCER_SHA = '74153f0d1a4876f08ecfb483c8ad65444f47b5c7760017c984d7e7878924dffb'
+PRODUCER_SHA = '17b4ac182d20a033cd5c1c1669b3e7af09fa71a4d0c2b04229ce189ce8e44757'
 NEGATIVES = {
     'duplicate': ('negative_duplicate_membership', '''
 pub proof fn negative_duplicate_membership() {
@@ -93,13 +93,13 @@ def producer_inputs():
     return [PROOF,Path(__file__),Path(bin_live_count.__file__),Path(verus.__file__),
         Path(verus.__file__).with_suffix('.toml'),Path(kani.__file__),Path(kani.__file__).with_suffix('.toml'),
         Path(__file__).with_name('buddy_fragments.py'),kani.PLATFORM/'transient.rs',kani.PLATFORM/'allocation.rs',
-        *[ROOT/'verification/proofs/allocator/kani'/n for n in ('buddy_bins.rs','buddy_bins_negative.rs',
+        *[ROOT/'verification/proofs/allocator/kani'/n for n in ('buddy_bins.rs','buddy_bins_negative.rs','buddy_bins_heap_negative.rs','buddy_bins_negative_support.rs',
             'buddy_live_count.rs','buddy_live_count_negative.rs','buddy_support.rs')],
         *kani.kani_obligations.INPUTS,*kani.kani_install.INPUTS]
 
 
 def verify_producers(producers, source_before, paths, tool):
-    kani.require(set(producers) == {'buddy-bins','buddy-bins-negative','buddy-live-count','buddy-live-count-negative'},
+    kani.require(set(producers) == {'buddy-bins','buddy-bins-negative','buddy-bins-heap-negative','buddy-live-count','buddy-live-count-negative'},
                  'Missing source bin/counter producer')
     kani.require(source_before == {str(p.relative_to(ROOT)):kani.sha(p) for p in paths},
                  'Global/native inputs changed')
@@ -123,7 +123,7 @@ def run(timeout):
     tool=kani.kani_install.capture(kani.TEMP)
     with (kani.TEMP/'.kani-runner.lock').open('w') as lock:
         fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
-        producers={suite:kani.run(suite,90) for suite in ('buddy-bins','buddy-bins-negative')}
+        producers={suite:kani.run(suite,90) for suite in ('buddy-bins','buddy-bins-negative','buddy-bins-heap-negative')}
         producers['buddy-live-count']=bin_live_count.run(False)
         producers['buddy-live-count-negative']=bin_live_count.run(True)
     verify_producers(producers,before,paths,tool)

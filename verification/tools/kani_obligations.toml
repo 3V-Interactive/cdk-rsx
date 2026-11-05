@@ -5,8 +5,10 @@
 # macros remain unqualified and fail this gate.
 
 [files]
+"allocator/kani/buddy_bins_negative_support.rs" = "08a7e3ce93b896cd2f1bbd6361ee0f88942080098da52056475565aa20b2c4c6"
+"allocator/kani/buddy_bins_heap_negative.rs" = "a7f84a177571b87b2210ddcf5a042059aef48e19c16bafa33271a169c3dd805a"
 "allocator/kani/buddy_live_count_negative.rs" = "0261342b13034fd402c10fa7d547f9ba1ceda0642d28f9e98cde641e9cef78be"
-"allocator/kani/buddy_live_count.rs" = "5a2b45d0ee8dfb86f4cb5999c1474ad914296956d10aeece4d0d3e83e8e769ad"
+"allocator/kani/buddy_live_count.rs" = "7b736a05a31bc33bd3098a191cc805ff55cbb9c101e0a9c787d37574d0259c4f"
 "platform/kani/target_width.rs" = "07b65ba480102525beb335aea9cf8f60c71c850133aee0d1abddff93a6132b20"
 "platform/kani/target_width_negative.rs" = "fcca508519b883cf82b1efb4de652ea5f255b07cfafc6fa2c9b4156ce03e354a"
 
@@ -14,8 +16,8 @@
 "stable/kani/bytes_negative.rs" = "1cff983c2c098981ebcff25a8c1b3164d85cf9fe3562d7ad0a5baa630bd72c38"
 "stable/kani/byte_support.rs" = "e5fb84f773be03da97914559163b195eb55ae612862d6e0bc35019ded486cc20"
 "allocator/kani/buddy.rs" = "918620765008990b0d01d7d3d1d92ce665ec5ce2a15b1dfa0993bf3cae621f25"
-"allocator/kani/buddy_bins.rs" = "74153f0d1a4876f08ecfb483c8ad65444f47b5c7760017c984d7e7878924dffb"
-"allocator/kani/buddy_bins_negative.rs" = "24e133267b2a16b9596f3eaf31d444a0aa5b39d8f2c38e7499cafe9672d635ad"
+"allocator/kani/buddy_bins.rs" = "17b4ac182d20a033cd5c1c1669b3e7af09fa71a4d0c2b04229ce189ce8e44757"
+"allocator/kani/buddy_bins_negative.rs" = "ce3351453d88010404a605e0468557f956231bbf9387af0311e7dfb925d5f0f0"
 "allocator/kani/buddy_coalesce.rs" = "de100cd6d1a351f700b6955b1328d354c7f0d74eea80c52a05324e8abe1d5990"
 "allocator/kani/buddy_coalesce_negative.rs" = "4169365554746c1e848eb2f1c95c6d2818a2b2517f4537fd9f16582444479288"
 "allocator/kani/buddy_coalesce_witness.rs" = "bee1c58a7ced5324fb77105e1db7b0c44e13124190eefa253597673da767eb5c"
@@ -106,12 +108,18 @@
 "transient::proofs::negative_clearing_one_order_empties_shared_word" = ["allocator/kani/buddy_negative.rs::negative_clearing_one_order_empties_shared_word"]
 
 [suites."buddy-bins"]
-"transient::proofs::page_link_exact_local_contract" = ["allocator/kani/buddy_bins.rs::page_link_exact_local_contract", "allocator/kani/buddy_bins.rs::payload", "allocator/kani/buddy_bins.rs::bin_frame"]
-"transient::proofs::page_rebin_exact_local_contract" = ["allocator/kani/buddy_bins.rs::page_rebin_exact_local_contract", "allocator/kani/buddy_bins.rs::payload"]
-"transient::proofs::page_unlink_exact_local_contract" = ["allocator/kani/buddy_bins.rs::page_unlink_exact_local_contract", "allocator/kani/buddy_bins.rs::payload", "allocator/kani/buddy_bins.rs::bin_frame"]
+"transient::proofs::page_link_exact_local_contract" = ["allocator/kani/buddy_bins.rs::page_link_exact_local_contract", "allocator/kani/buddy_bins.rs::link", "allocator/kani/buddy_bins.rs::payload", "allocator/kani/buddy_bins.rs::bin_frame"]
+"transient::proofs::page_link_heap" = ["allocator/kani/buddy_bins.rs::page_link_heap", "allocator/kani/buddy_bins.rs::link", "allocator/kani/buddy_bins.rs::payload", "allocator/kani/buddy_bins.rs::bin_frame"]
+"transient::proofs::page_unlink_exact_local_contract" = ["allocator/kani/buddy_bins.rs::page_unlink_exact_local_contract", "allocator/kani/buddy_bins.rs::unlink", "allocator/kani/buddy_bins.rs::payload", "allocator/kani/buddy_bins.rs::bin_frame"]
+"transient::proofs::page_unlink_heap" = ["allocator/kani/buddy_bins.rs::page_unlink_heap", "allocator/kani/buddy_bins.rs::unlink", "allocator/kani/buddy_bins.rs::payload", "allocator/kani/buddy_bins.rs::bin_frame"]
+"transient::proofs::page_rebin_exact_local_contract" = ["allocator/kani/buddy_bins.rs::page_rebin_exact_local_contract", "allocator/kani/buddy_bins.rs::rebin", "allocator/kani/buddy_bins.rs::payload"]
+"transient::proofs::page_rebin_heap" = ["allocator/kani/buddy_bins.rs::page_rebin_heap", "allocator/kani/buddy_bins.rs::rebin", "allocator/kani/buddy_bins.rs::payload"]
 
 [suites."buddy-bins-negative"]
-"transient::proofs::negative_link_preserves_old_head_predecessor" = ["allocator/kani/buddy_bins_negative.rs::negative_link_preserves_old_head_predecessor"]
+"transient::proofs::negative_link_preserves_old_head_predecessor" = ["allocator/kani/buddy_bins_negative.rs::negative_link_preserves_old_head_predecessor", "allocator/kani/buddy_bins_negative_support.rs::negative_link"]
+
+[suites."buddy-bins-heap-negative"]
+"transient::proofs::negative_heap_link_preserves_old_head_predecessor" = ["allocator/kani/buddy_bins_heap_negative.rs::negative_heap_link_preserves_old_head_predecessor", "allocator/kani/buddy_bins_negative_support.rs::negative_link"]
 
 [suites."slab-links"]
 "transient::proofs::slab_link_heap" = ["allocator/kani/slab_links.rs::slab_link_heap", "allocator/kani/slab_links.rs::link", "allocator/kani/slab_support.rs::payload"]
@@ -222,7 +230,8 @@
 "adapter::proofs::negative_write_changes_neighbor" = ["stable/kani/bytes_negative.rs::negative_write_changes_neighbor", "stable/kani/byte_support.rs::stable64_size", "stable/kani/byte_support.rs::stable64_write"]
 
 [suites."buddy-live-count"]
-"transient::proofs::actual_three_page_bin_history" = ["allocator/kani/buddy_live_count.rs::actual_three_page_bin_history"]
+"transient::proofs::actual_three_page_bin_history" = ["allocator/kani/buddy_live_count.rs::actual_three_page_bin_history", "allocator/kani/buddy_live_count.rs::three_page_history"]
+"transient::proofs::actual_three_page_heap_history" = ["allocator/kani/buddy_live_count.rs::actual_three_page_heap_history", "allocator/kani/buddy_live_count.rs::three_page_history"]
 "transient::proofs::actual_release_live_count_prefix" = ["allocator/kani/buddy_live_count.rs::actual_release_live_count_prefix"]
 
 [suites."buddy-live-count-negative"]

@@ -2,18 +2,22 @@
 mod spec { include!("buddy_support.rs"); }
 use super::*;
 
-fn coordinate() -> (usize, usize) {
+// Keep literal proof instantiations tied to the actual product aliases.
+const _: fn() -> Heap = heap::<2,1>;
+const _: fn() -> HintedHeap = heap::<3,2>;
+
+fn coordinate<const P: usize>() -> (usize, usize) {
     let band: u8 = kani::any();
     let order: u8 = kani::any();
-    kani::assume(band < 2 && order < 8);
+    kani::assume((band as usize) < P && order < 8);
     (band as usize, order as usize)
 }
-fn heap() -> HintedHeap {
-    let mut heap = HintedHeap::empty();
+fn heap<const B: usize, const P: usize>() -> AllocatorHeap<B, P> {
+    let mut heap = AllocatorHeap::<B, P>::empty();
     // Other bins are arbitrary, never dereferenced by these local operations.
     // Preserving them is a frame claim, not a claim that these raw values form
     // a well-formed allocator. The selected bin uses distinct initialized objects.
-    for band in 0..2 {
+    for band in 0..P {
         for order in 0..8 { heap.pages[band][order] = kani::any::<usize>() as *mut PageHeader; }
     }
     heap
@@ -25,20 +29,18 @@ fn payload(before: &PageHeader, after: &PageHeader) {
     assert!(before.nonempty_words == after.nonempty_words);
     assert!(before.band == after.band);
 }
-fn bin_frame(before: [[*mut PageHeader; 8]; 2], heap: &HintedHeap,
+fn bin_frame<const B: usize, const P: usize>(before: [[*mut PageHeader; 8]; P], heap: &AllocatorHeap<B, P>,
              band: usize, order: usize, head: *mut PageHeader) {
-    for b in 0..2 {
+    for b in 0..P {
         for o in 0..8 {
             assert!(heap.pages[b][o] == if b == band && o == order { head } else { before[b][o] });
         }
     }
 }
 
-#[kani::proof]
-#[kani::unwind(10)]
-fn page_link_exact_local_contract() {
-    let (band, order) = coordinate();
-    let mut heap = heap();
+fn link<const B: usize, const P: usize>() {
+    let (band, order) = coordinate::<P>();
+    let mut heap = heap::<B, P>();
     let mut node = spec::page(kani::any());
     let mut head = spec::page(kani::any());
     node.band = band as u8;
@@ -60,11 +62,9 @@ fn page_link_exact_local_contract() {
     kani::cover!(!present, "link into empty bin");
 }
 
-#[kani::proof]
-#[kani::unwind(10)]
-fn page_unlink_exact_local_contract() {
-    let (band, order) = coordinate();
-    let mut heap = heap();
+fn unlink<const B: usize, const P: usize>() {
+    let (band, order) = coordinate::<P>();
+    let mut heap = heap::<B, P>();
     let mut node = spec::page(kani::any());
     let mut previous = spec::page(kani::any());
     let mut next = spec::page(kani::any());
@@ -100,14 +100,12 @@ fn page_unlink_exact_local_contract() {
     kani::cover!(!has_previous && !has_next, "unlink sole node");
 }
 
-#[kani::proof]
-#[kani::unwind(10)]
-fn page_rebin_exact_local_contract() {
-    let (band, _) = coordinate();
+fn rebin<const B: usize, const P: usize>() {
+    let (band, _) = coordinate::<P>();
     let old: u8 = kani::any();
     kani::assume(old <= 8);
     let old = old as usize;
-    let mut heap = heap();
+    let mut heap = heap::<B, P>();
     let mut node = spec::page(kani::any());
     let mut previous = spec::page(kani::any());
     let mut next = spec::page(kani::any());
@@ -134,7 +132,7 @@ fn page_rebin_exact_local_contract() {
     let next_before = spec::copied(&next);
     let head_before = spec::copied(&head);
     unsafe { heap.rebin_page(&mut node, old) };
-    for b in 0..2 {
+    for b in 0..P {
         for o in 0..8 {
             let expected = if b == band && new != old {
                 if o == new { &mut node as *mut _ }
@@ -163,3 +161,17 @@ fn page_rebin_exact_local_contract() {
     kani::cover!(old != 8 && new == 8 && has_previous && has_next, "exhausted middle page leaves bin");
     kani::cover!(old != new && old != 8 && new != 8 && has_head, "move page between occupied bins");
 }
+
+// Both supported heap policies instantiate the same unchanged proof bodies.
+#[kani::proof] #[kani::unwind(10)]
+fn page_link_exact_local_contract() { link::<3,2>(); }
+#[kani::proof] #[kani::unwind(10)]
+fn page_unlink_exact_local_contract() { unlink::<3,2>(); }
+#[kani::proof] #[kani::unwind(10)]
+fn page_rebin_exact_local_contract() { rebin::<3,2>(); }
+#[kani::proof] #[kani::unwind(10)]
+fn page_link_heap() { link::<2,1>(); }
+#[kani::proof] #[kani::unwind(10)]
+fn page_unlink_heap() { unlink::<2,1>(); }
+#[kani::proof] #[kani::unwind(10)]
+fn page_rebin_heap() { rebin::<2,1>(); }
