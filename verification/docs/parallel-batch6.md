@@ -102,8 +102,8 @@ Generated output remains ignored and is removed after findings are preserved.
 Cleanup requires exact roots, clean source/SDK, merged ancestry, free leases and
 no process references; another process's state must never be removed.
 
-The twelve completed contribution/refinement worktrees and their merged branches
-have been removed after clean source/SDK and merged-ancestry checks, free-lock
+Seventeen completed contribution, refinement and control/review worktrees
+and their merged branches have been removed after clean source/SDK and merged-ancestry checks, free-lock
 checks, and a full process-reference audit (command lines, working directories,
 executables, maps and open files). Their generated output was removed with them.
-Review, shared-control and final admission-repair worktrees remain active.
+Only the read-only final Opus review worktree remains active.
