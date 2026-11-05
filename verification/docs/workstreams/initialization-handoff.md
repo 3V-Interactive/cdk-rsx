@@ -33,6 +33,15 @@ The exported zero-run view now includes its actual payload length, and byte
 extraction includes its index bounds. Existing real clients already retained
 those bounds; this is interface hardening, not a demonstrated access bug.
 
+The `8a4b2a32` ordinary-budget attempt closed 44 scoped reports and retained
+four claim leaves (374 closed) plus two native-client leaves (229 closed).
+Both native leaves are the explicit pre-installation marker facts; its actual
+byte reads, ownership rejoin and whole-image payload frame close conditional on
+those facts. The `c81d9222` candidate adds a checked prefix-threshold lemma and
+precise final-effect cutpoints. The small prefix producer closes one report,
+one goal and one prover leaf after independent 176-file/645-goal enumeration;
+the actual consumers still require the combined union qualification.
+
 Earlier full/claim-focused candidates left five and seven new payload leaves
 open and are not qualified. An experiment exporting private-field equations
 in logic postconditions generated invalid imported Coma (`ERROR_UNBOUND_*`),
@@ -40,16 +49,16 @@ which was rejected before proving. It is removed. The shared private owner and
 transparent read-only views replace that experiment. No field setter, assumed
 constructor or logic postcondition was introduced to conceal those failures.
 
-## Exported contract
+## Intended exported contract
 
-The actual erasure-checked `Pool::claim` now exports its exact zero-request
+The candidate erasure-checked `Pool::claim` contract exports its exact zero-request
 history. Successful Store allocation appends exactly one request iff its run
 starts before the original committed count. That request is the half-open byte
 range `[run.start * PAGE_BYTES, min(run.end, old_pages) * PAGE_BYTES)`.
 Runtime allocation, a Store run entirely in newly exposed pages, and rejected
 claims append nothing. Rejections also preserve the cleanliness bookkeeping.
 
-The same source proof derives initialization of every page of a just-returned
+The intended complete source proof derives initialization of every page of a just-returned
 Store run: the previously exposed prefix is covered by that exact clear, and
 the rest by successful zero-filled growth. It does not require any incoming
 page to be clean. The existing narrow physical grow/zero primitives retain their
@@ -64,8 +73,9 @@ forgets cleanliness before any claimed run is handed to arbitrary application
 code. The `store_claim_handoff` client first consumes the just-returned Store
 initialization guarantee and then invalidates the continuing flags. There is
 no promise that a live Store allocation remains zero after its caller writes.
-An implementation of payload permission transport must preserve this discipline;
-the current conditional control-word resource alone is not that implementation.
+The native owner fixture retains a separate actual payload loan and applies this
+discipline. Production Wasm authority, relocation and typed Nyxus payload
+permission transport remain separate handoffs.
 
 Metadata borrowing, count updates and metadata memset frame the clean model
 and event history. The arithmetic covers reused runs, newly grown runs and
@@ -117,6 +127,6 @@ negative failures are refused by runner regressions.
 
 These source proofs retain native64 little-endian, explicit physical-memory,
 exclusive-access and partial-correctness assumptions. They do not establish
-actual Wasm/IC execution, physical capability construction, borrowing across
+actual Wasm/IC execution, production physical capability construction, borrowing across
 await, the production compiler, or complete Nyxus ownership. Generated solver
 output stays ignored and is removed after preserving qualification notes.
