@@ -3,9 +3,9 @@ use super::*;
 
 #[cfg(allocation_facade_failure)]
 #[kani::proof] #[kani::unwind(80)]
-fn negative_failed_resize_releases_old() {
-    let live = facade::failed_growth::<2, 1>();
-    assert!(!live, "NEGATIVE_CONTROL_FACADE_FAILURE_RELEASED_OLD");
+fn negative_failed_resize_skips_provider() {
+    let attempts = facade::failed_growth::<2, 1>();
+    assert!(attempts == 0, "NEGATIVE_CONTROL_FACADE_FAILED_REPLACEMENT_SKIPPED");
 }
 #[cfg(allocation_facade_fast_negative)]
 #[kani::proof] #[kani::unwind(80)]
