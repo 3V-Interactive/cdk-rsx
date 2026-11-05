@@ -245,6 +245,7 @@ impl<B: Backing + provider::ResourceBacking> Pool<B> {
     #[ensures((^*words).ward() == (**words).ward())]
     #[ensures(bound(^self, ^*words))]
     #[ensures((control_words(^*words))[HEADER_OFFSET@ / 8 + n@ / 8] == value)]
+    #[ensures(control_words(^*words) == control_words(**words).set(HEADER_OFFSET@ / 8 + n@ / 8, value))]
     #[ensures(forall<i> 0 <= i && i < (control_words(**words)).len() && i != HEADER_OFFSET@ / 8 + n@ / 8 ==> (control_words(^*words))[i] == (control_words(**words))[i])]
     #[ensures((^self).config == self.config)]
     fn header_proof(&mut self, n: usize, value: u64, words: Ghost<&mut Perm<*const [u8]>>) {
