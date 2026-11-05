@@ -128,6 +128,28 @@ class NativeWitnessAdmission(unittest.TestCase):
             native.verify(ticket, self.witnesses, self.paths, self.before)
 
 
+class ExecutableSeal(unittest.TestCase):
+    def test_changed_same_content_link_and_lost_execute_permission_are_rejected(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            path = Path(temporary) / 'witness'
+            path.write_bytes(b'compiled witness')
+            path.chmod(0o700)
+            expected = native.executable_hash(path)
+            path.write_bytes(b'changed artifact')
+            with self.assertRaisesRegex(RuntimeError, 'executable changed'):
+                native.executable_hash(path, expected)
+            path.write_bytes(b'compiled witness')
+            path.chmod(0o600)
+            with self.assertRaisesRegex(RuntimeError, 'substituted'):
+                native.executable_hash(path, expected)
+            path.chmod(0o700)
+            saved = path.with_name('original')
+            path.rename(saved)
+            path.symlink_to(saved)
+            with self.assertRaisesRegex(RuntimeError, 'substituted'):
+                native.executable_hash(path, expected)
+
+
 class NativeWitnessDispatch(unittest.TestCase):
     def test_index_and_perm_runners_require_all_three_native_sources(self):
         with patch.object(creusot_index, 'qualify') as qualify:

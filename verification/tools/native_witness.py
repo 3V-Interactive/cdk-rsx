@@ -51,6 +51,13 @@ def regular(path):
     return path.is_file() and not path.is_symlink()
 
 
+def executable_hash(path, expected=None):
+    creusot.require(regular(path) and os.access(path, os.X_OK), 'Missing or substituted native executable')
+    digest = creusot.sha(path)
+    creusot.require(expected is None or digest == expected, 'Native executable changed')
+    return digest
+
+
 def verify(ticket, witnesses, paths, before):
     output = Path(ticket['output'])
     receipt = output / 'native.json'
