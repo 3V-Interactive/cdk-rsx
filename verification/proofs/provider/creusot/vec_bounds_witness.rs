@@ -7,8 +7,14 @@ use crate::page_pool::VecBounds;
 #[ensures(match result { Ok(()) => true, _ => false })]
 fn owned_queries() -> Result<(), PoolError> {
     let mut image = creusot_std::vec![0xa5u8; PAGE_BYTES * 4];
+    let original = snapshot!(image@);
     {
+        let pages = image.len() / PAGE_BYTES;
         let (base, mut whole) = Perm::from_mut(&mut image[..]);
+        ghost! {
+            let _live = whole.inner.live();
+            proof_assert!((base as *const u8).addr_logic()@ + original.len() <= usize::MAX@);
+        };
         let live = ghost! { Perm::live_mut(&whole.inner) };
         let payload_start = unsafe { (base as *mut u8).add_live(PAGE_BYTES, live) };
         let root_cut = snapshot!(ROOT_BYTES@);
@@ -22,25 +28,28 @@ fn owned_queries() -> Result<(), PoolError> {
         ghost_let!(mut payload_token = &mut *payload_permission.inner);
         let payload_pointer = core::ptr::slice_from_raw_parts_mut(payload_start, PAGE_BYTES * 3);
         let payload = unsafe { Perm::as_mut(payload_pointer, ghost!(&mut **payload_token)) };
-        let backing = BorrowedBacking { base: base as *mut u8, pages: 4, payload };
+        let backing = BorrowedBacking { base: base as *mut u8, pages, payload };
         ghost_let!(mut metadata_token = &mut *metadata_permission.inner);
-        let mut state = borrow_control(ghost!(&mut **metadata_token), 4);
+        let mut state = borrow_control(ghost!(&mut **metadata_token), pages);
         let _ = snapshot!((base as *const u8).offset_logic_assoc(ROOT_BYTES@, -ROOT_BYTES@));
         let _ = snapshot!((base as *const u8).offset_logic_zero());
         proof_assert!(physical_bound(backing, *state) && physical_ready(*state));
-        let config = Config { reserved_pages: 1, max_pages: 4, alignment_origin: 0, protected: None };
+        let config = Config { reserved_pages: 1, max_pages: pages, alignment_origin: 0, protected: None };
         let mut pool = unsafe { Pool::initialize_proof(backing, config, state.borrow_mut())? };
+        proof_assert!(super::saved_valid(physical_words(*state), config, pages));
         let before_store = snapshot!(physical_words(*state));
         let store = Run { start: 1, count: 1 };
         pool.mark_proof(Owner::Store, store, ghost! { state.control_mut() });
-        ghost! { super::marked_valid(before_store, snapshot!(physical_words(*state)), config, 4, 2, store); };
+        ghost! { super::marked_valid(before_store, snapshot!(physical_words(*state)), config, pages, 2, store); };
+        proof_assert!(super::saved_valid(physical_words(*state), config, pages));
         let before_runtime = snapshot!(physical_words(*state));
         let runtime = Run { start: 2, count: 1 };
         pool.mark_proof(Owner::Runtime, runtime, ghost! { state.control_mut() });
-        ghost! { super::marked_valid(before_runtime, snapshot!(physical_words(*state)), config, 4, 1, runtime); };
+        ghost! { super::marked_valid(before_runtime, snapshot!(physical_words(*state)), config, pages, 1, runtime); };
+        proof_assert!(super::saved_valid(physical_words(*state), config, pages));
         assert!(match pool.validate_proof(state.borrow()) { Ok(()) => true, _ => false });
         pool.install_store_proof(ghost! { state.control_mut() })?;
-        let view = VecBounds { pointer: base as *mut u8, pages: 4 };
+        let view = VecBounds { pointer: base as *mut u8, pages };
         let metadata = ghost! { state.control() };
         proof_assert!(query_bound(view, **metadata));
         proof_assert!(admitted(view, **metadata));
