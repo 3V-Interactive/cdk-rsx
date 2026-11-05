@@ -6,7 +6,8 @@ Reviewer: Claude Fable 5.1, maximum effort; actual CLI modelUsage key `claude-fa
 review is not solver evidence. Findings and line numbers below refer to that
 frozen source; file links navigate current files. Subsequent owner reproductions,
 repairs and fresh qualifications are recorded in the [parallel report](../parallel.md).
-The original authored review follows; final repair addenda remain pending.
+The original authored review follows. The independent [repair reviews](claude-foundation-repairs-batch5-20261105.md)
+preserve the renewed whole-layer review and final source addendum.
 
 Read-only audit of factory `c018e9da12b7da3fd40e4851c5fb9c62e6ca8c40` with SDK `409a7176096c06c2dd9b7e491e8dc630951e83b4` in worktree `playground/verification-20261105-05/claude-final5`, plus the pinned upstream Creusot source. I ran no solver, test, install or agent, and wrote nothing. This is source review, not evidence for the pending replay. No plan file was created because the deliverable is this review.
 
