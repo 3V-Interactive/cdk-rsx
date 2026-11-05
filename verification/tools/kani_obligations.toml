@@ -179,6 +179,10 @@
 [excluded]
 "proofs::wasm64_profile_ensure" = ["assertion failed: bytes <= u32::MAX as u64", "assertion failed: requested * 65_536 <= u32::MAX as u128"]
 "proofs::wasm64_profile_backing" = ["assertion failed: request as u128 * 65_536 + profile::CONTROL_BASE as u128 <= u32::MAX as u128"]
+# Both bump wrappers call transition(false). The free-chain sentinel assertion
+# is inside `if from_free`; it remains mandatory for both reuse wrappers.
+"transient::proofs::slab_bump_heap" = ["assertion failed: base.add(link_offset).cast::<u16>().read() == NO_SLOT"]
+"transient::proofs::slab_bump_hinted" = ["assertion failed: base.add(link_offset).cast::<u16>().read() == NO_SLOT"]
 
 
 [suites."buddy-iteration"]
