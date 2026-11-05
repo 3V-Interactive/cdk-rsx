@@ -44,9 +44,13 @@ PROOF_SCOPES = {
     'claim': ('claim/impl_Pool_B/claim_proof/',),
     'claim-completeness': ('claim/',),
     'claim-committed-view': ('claim/completeness/',),
+    'claim-physical-witness': ('provider/resource_admission/committed_claim_borrowed_image/',
+        'provider/resource_admission/actual_committed_owner_witness/'),
     'claim-completeness-support': ('claim/search/', 'claim/prefix_choice/',
         'claim/unbase_candidate/', 'claim/search_progress/', 'claim/completeness/',
-        'claim/claim_committed_without_growth/', 'claim/claim_positive_witness/'),
+        'claim/claim_committed_without_growth/', 'claim/claim_positive_witness/',
+        'provider/resource_admission/committed_claim_borrowed_image/',
+        'provider/resource_admission/actual_committed_owner_witness/'),
     'claim-search-lemmas': tuple('claim/search/' + name + '/' for name in (
         'committed_admit', 'committed_request', 'committed_free_choice', 'aligned_ceiling_bound',
         'committed_rounding_safe', 'committed_rounding_keeps_candidate',
@@ -70,6 +74,10 @@ ORIGINAL_SOURCE_GOALS = {
        for ty in ('Config', 'Owner', 'PoolError', 'Run')},
 }
 MODEL_CONTROLS = {
+    'claim-root-frame-model': ('resource_admission.rs',
+        '// Committed fit preserves the independently retained root loan.\n    assert!(image[0] == 0xa5u8);',
+        '// Committed fit preserves the independently retained root loan.\n    assert!(image[0] == 0u8);',
+        'provider/resource_admission/actual_committed_owner_witness'),
     'claim-skip-model': ('claim.rs',
         '#[ensures(no_fit_before(*image, config, count, alignment, *pages, used + 1usize))]\n    pub(in super::super) fn committed_skip_occupied',
         '#[ensures(no_fit_before(*image, config, count, alignment, *pages, used + 2usize))]\n    pub(in super::super) fn committed_skip_occupied',
@@ -99,6 +107,7 @@ MODEL_CONTROLS = {
 # Prove this existing independent producer in the same invocation; keep both
 # complete report inventories and the shared nonzero-closed-leaf requirement.
 MODEL_CONTROL_SUPPORT = {
+    'claim-root-frame-model': ('claim/search/committed_request',),
     'claim-skip-model': ('claim/search/committed_cursor_bound',),
     'claim-exhaustion-model': ('claim/search/committed_request',),
     'count-model': ('counting/ceil32_model_checked',),

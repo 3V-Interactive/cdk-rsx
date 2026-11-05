@@ -270,3 +270,74 @@ pub(super) fn actual_store_owner_witness() {
     assert!(image[PAGE_BYTES * 2 - 1] == 0u8);
     assert!(image[PAGE_BYTES * 2] == 0xa5u8);
 }
+
+
+/// Reach the committed-fit premise through actual owned bytes and initialization.
+/// No arbitrary PhysicalState, fit axiom or generic provider seed is supplied.
+#[requires(image@.len() == 3 * PAGE_BYTES@)]
+#[ensures((^image)@[0] == image@[0])]
+#[ensures(match result { Ok(run) => run.count == 1usize
+    && run.start@ + run.count@ <= 3, _ => false })]
+fn committed_claim_borrowed_image(image: &mut [u8]) -> Result<Run, PoolError> {
+    let original = snapshot!(image@);
+    let pages = image.len() / PAGE_BYTES;
+    let (base, mut whole) = Perm::from_mut(image);
+    ghost! {
+        let _live = whole.inner.live();
+        proof_assert!((base as *const u8).addr_logic()@ + original.len() <= usize::MAX@);
+    };
+    let image_live = ghost! { Perm::live_mut(&whole.inner) };
+    let payload_start = unsafe { (base as *mut u8).add_live(PAGE_BYTES, image_live) };
+    let root_cut = snapshot!(ROOT_BYTES@);
+    let metadata_cut = snapshot!((PAGE_BYTES - ROOT_BYTES)@);
+    let (root_permission, mut rest_permission) =
+        ghost! { whole.inner.split_at_mut(root_cut.into_ghost().into_inner()) }.split();
+    let (mut metadata_permission, mut payload_permission) = ghost! {
+        rest_permission.inner.split_at_mut(metadata_cut.into_ghost().into_inner())
+    }.split();
+    ghost_let!(mut payload_token = &mut *payload_permission.inner);
+    let payload_pointer = core::ptr::slice_from_raw_parts_mut(
+        payload_start, pages * PAGE_BYTES - PAGE_BYTES);
+    let payload = unsafe { Perm::as_mut(payload_pointer, ghost!(&mut **payload_token)) };
+    let backing = BorrowedBacking { base: base as *mut u8, pages, payload };
+    let config = Config { reserved_pages: 1, max_pages: pages, alignment_origin: 0, protected: None };
+    ghost_let!(mut metadata_token = &mut *metadata_permission.inner);
+    let mut state = borrow_control(ghost!(&mut **metadata_token), pages);
+    let _ = snapshot!((base as *const u8).offset_logic_assoc(ROOT_BYTES@, -ROOT_BYTES@));
+    let _ = snapshot!((base as *const u8).offset_logic_zero());
+    proof_assert!(physical_bound(backing, *state) && physical_ready(*state));
+    let root_pointer = core::ptr::slice_from_raw_parts(base as *const u8, ROOT_BYTES);
+    let root = unsafe { Perm::as_ref(root_pointer, ghost!(&*root_permission.inner)) };
+    let root_before = snapshot!(root@);
+    proof_assert!(root_before[0] == original[0]);
+    let mut pool = unsafe { Pool::initialize_proof(backing, config, state.borrow_mut())? };
+    ghost! { super::super::claim::fresh_store_admitted(
+        snapshot!(physical_words(*state)), config, pages); };
+    proof_assert!(super::super::queries::all_owned(physical_words(*state), 1usize, 2usize, 0u64));
+    ghost! { super::super::claim::committed_admit(snapshot!(physical_words(*state)),
+        config, 1usize, 1usize, snapshot!(pages), 1usize); };
+    let result = super::super::claim::claim_committed_without_growth(
+        &mut pool, 1, 1, state.borrow_mut());
+    proof_assert!(root@ == *root_before);
+    drop(pool);
+    drop(state);
+    drop(metadata_token);
+    drop(metadata_permission);
+    drop(payload_token);
+    drop(payload_permission);
+    drop(root_permission);
+    drop(rest_permission);
+    proof_assert!(whole.inner.val_unsized()@[0] == root_before[0]);
+    drop(whole);
+    result
+}
+
+pub(super) fn actual_committed_owner_witness() {
+    let mut image = creusot_std::vec![0xa5u8; PAGE_BYTES * 3];
+    assert!(match committed_claim_borrowed_image(&mut image) {
+        Ok(run) => run.count == 1usize && run.start + run.count <= 3usize,
+        _ => false,
+    });
+    // Committed fit preserves the independently retained root loan.
+    assert!(image[0] == 0xa5u8);
+}
