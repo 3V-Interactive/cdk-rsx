@@ -16,6 +16,9 @@ no installation. Its `capture(temp)` validates four input groups:
   tools, libraries and model sources, must match path, type, executable bit,
   length and content, except the single exact CBMC replacement below. Extra,
   deleted or symbolic-link replacements fail.
+  Each executable must also have its owner-execute bit and effective-user execute
+  access. The canonical boolean-executable digest stays unchanged for valid
+  files; group/other-only execute bits cannot hide a PATH fallback.
 - Schema-two closure pins authorize only `bin/cbmc`, with its exact size/hash,
   upstream source commit and tracked `cbmc-nested-offset.patch` hash. The patch
   must be a regular file and is included in every caller's tool-input closure.
@@ -42,6 +45,13 @@ replacement. The integration owner provisions that separate immutable tree;
 ordinary runners provide no setup/install command. Historical qualification
 below used the original archive backend at its stated source identities and
 does not qualify the corrected installation. It requires fresh qualification.
+
+The actual `KANI_HOME` passed to the proxy must contain exactly the selected
+version entry, with no extra files, directories or symlink markers. The original
+archive stays outside this home. This closes the proxy's interrupted-setup
+`.tar.gz` trigger before invocation. Its canonical home identity is recorded and
+rechecked, including when the home or selected release is reached through an
+owner-provided alias; checking only the resolved release's parent is insufficient.
 
 The proof Rustup home must be a real private directory, its required nightly
 must already exist, and its pin must resolve to the same native installation as

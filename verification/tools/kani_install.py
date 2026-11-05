@@ -11,6 +11,7 @@ from pathlib import Path, PurePosixPath
 import hashlib
 import io
 import json
+import os
 import re
 import stat
 import tarfile
@@ -63,6 +64,9 @@ def inventory(root, *, exclude=(), roots=('.',), top_files=()):
                     visit(child)
         else:
             require(stat.S_ISREG(mode), 'Tool input is not a regular file: ' + str(path))
+            if mode & 0o111:
+                require(mode & stat.S_IXUSR and os.access(path, os.X_OK, effective_ids=True),
+                        'Tool executable lacks owner/effective execute permission: ' + str(path))
             records[name] = ('F', bool(mode & 0o111), path.stat().st_size, file_hash(path))
 
     for relative in roots:
@@ -139,7 +143,10 @@ def capture(temp):
     require((provisioned / 'bin/rustc').is_file(),
             'Kani proof toolchain absent; implicit installation is not permitted')
     name = 'kani-' + PIN['version']
-    required = temp / PIN['home_dir'] / name
+    selected_home = temp / PIN['home_dir']
+    require(selected_home.is_dir() and {path.name for path in selected_home.iterdir()} == {name},
+            'Kani home must contain only the selected release; setup markers or extra entries are forbidden')
+    required = selected_home / name
     require(required.is_dir(), 'Missing corrected Kani installation; integration owner must provision it')
     release = required.resolve(strict=True)
     require(release.is_dir(), 'Missing Kani release installation')
@@ -184,7 +191,8 @@ def capture(temp):
         'release_files': sum(value[0] == 'F' for value in actual.values()),
         'native_rust_files': sum(value[0] == 'F' for value in native.values()),
         'launcher_files': sum(value[0] == 'F' for value in launcher.values()),
-        'paths': {'release': str(release), 'native_rust': str(rust),
+        'paths': {'home': str(selected_home.resolve(strict=True)),
+                  'release': str(release), 'native_rust': str(rust),
                   'launchers': str(launchers), 'archive': str(archive.resolve())},
     }
 
