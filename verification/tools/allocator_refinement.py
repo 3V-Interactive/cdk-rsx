@@ -30,6 +30,8 @@ EXPECTED['set_free_resource_client/proof.json'] = 'vc_set_free_resource_client'
 EXPECTED['clear_free_resource_client/proof.json'] = 'vc_clear_free_resource_client'
 EXPECTED['free_count_checked/proof.json'] = 'vc_free_count_checked'
 EXPECTED.update({'coalesce/release_metadata_proof/proof.json': 'vc_release_metadata_proof',
+                 'coalesce/merge_coverage_all/proof.json': 'vc_merge_coverage_all',
+                 'coalesce/insertion_coverage_all/proof.json': 'vc_insertion_coverage_all',
                  'coalesce/coalesce_resource_client/proof.json': 'vc_coalesce_resource_client',
                  'coalesce/coalesce_merge_resource_client/proof.json': 'vc_coalesce_merge_resource_client'})
 
@@ -81,6 +83,10 @@ def stage(output, control):
         anchor = '#[ensures((^*own).val().live_spans == (**own).val().live_spans && (^*own).val().band == (**own).val().band)]'
         creusot.require(coalesce.count(anchor) == 1, 'Coalescing frame control anchor changed')
         coalesce = coalesce.replace(anchor, anchor + '\n#[ensures((^*own).val().live_spans@ == (**own).val().live_spans@ + 1)]')
+    elif control == 'coverage-semantic':
+        anchor = '== free_prefix((**own).val().free@, cell, 8) + pending(offset, order, cell))]'
+        creusot.require(coalesce.count(anchor) == 1, 'Universal release control anchor changed')
+        coalesce = coalesce.replace(anchor, anchor.replace('cell))]', 'cell) + 1)]'))
     elif control not in (None, 'numeric-model'):
         raise RuntimeError('Unexpected allocator control')
     constants = [line for line in product.splitlines() if re.match(r'^(?:pub )?const (?:PAGE|MIN_BLOCK|ORDERS|CELLS|TREE_BITS|TREE_WORDS):', line)]
@@ -120,6 +126,15 @@ def stage(output, control):
     return {str(p.relative_to(output)): creusot.sha(p) for p in output.rglob('*') if p.is_file()}
 
 
+def require_logical_rejection(log, exit_code, main_goal):
+    creusot.require(type(exit_code) is int and exit_code == 1, 'Unexpected logical control exit code')
+    errors = re.findall(r'^(?:Error:|error:|error\[[^]]+\]:).*$', log, re.M)
+    creusot.require(re.findall(r'^Goal Coma\.([^:\s]+):', log, re.M) == [main_goal]
+        and errors == ['Error: 1 unproved file', "Error: 'why3find prove' failed"]
+        and 'panicked at' not in log and 'internal compiler error' not in log,
+        'Unexpected logical control diagnostics')
+
+
 def run(control, translate_only=False):
     creusot.validate_source()
     binaries = creusot.validate_binaries()
@@ -131,19 +146,29 @@ def run(control, translate_only=False):
              Path(__file__).with_name('provider_resource.py'), *buddy_numeric.INPUTS, *buddy_clear_bridge.INPUTS, *buddy_steps_bridge.INPUTS, PROOF.with_name('coalesce.rs'), Path(kani_obligations.__file__), Path(buddy_fragments.__file__), ROOT / 'verification/proofs/allocator/shared/coverage.rs', *creusot.FRONTEND_PATCHES,
              *[creusot.PROOF_DIR / name for name in ('Cargo.toml', 'Cargo.lock', 'why3find.json')]]))
     before = {str(p.relative_to(ROOT)): creusot.sha(p) for p in paths}
+    checkout = {name: creusot.git(where, 'rev-parse', 'HEAD') for name, where in
+                (('factory', ROOT), ('sdk', ROOT / 'cdk-rsx'))}
     creusot.require(not creusot.git(ROOT / 'cdk-rsx', 'status', '--porcelain'), 'Allocator source proof requires a clean SDK')
     output = creusot.TEMP / ('allocator-' + datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%SZ') + '-' + (control or 'positive') + '-' + uuid.uuid4().hex[:8])
     output.mkdir()
     staged = stage(output, control)
     (output / 'inputs.json').write_text(json.dumps({
-        'factory': creusot.git(ROOT, 'rev-parse', 'HEAD'), 'sdk': creusot.git(ROOT / 'cdk-rsx', 'rev-parse', 'HEAD'),
+        **checkout,
         'sources': before, 'staged': staged, 'control': control, 'binaries': binaries,
     }, indent=2) + '\n')
+    metadata_sha = creusot.sha(output / 'inputs.json')
 
     def verify_inputs():
+        creusot.validate_source()
         creusot.require(before == {str(p.relative_to(ROOT)): creusot.sha(p) for p in paths}, 'Allocator proof source changed')
+        creusot.require(all((output / name).is_file() and not (output / name).is_symlink()
+                            for name in ('inputs.json', *staged)), 'Allocator metadata/staged input is missing or symlinked')
         creusot.require(staged == {name: creusot.sha(output / name) for name in staged}, 'Allocator staged proof changed')
+        creusot.require(metadata_sha == creusot.sha(output / 'inputs.json'), 'Allocator metadata changed')
         creusot.require(creusot.validate_binaries() == binaries, 'Allocator verifier changed')
+        creusot.require(checkout == {name: creusot.git(where, 'rev-parse', 'HEAD') for name, where in
+            (('factory', ROOT), ('sdk', ROOT / 'cdk-rsx'))}, 'Allocator checkout changed')
+        creusot.require(not creusot.git(ROOT / 'cdk-rsx', 'status', '--porcelain'), 'Allocator SDK changed')
 
     print('Allocator source proof: ' + str(output), flush=True)
     argv = [str(creusot.TOOL / 'bin/cargo-creusot'), 'creusot', '--erasure-check=error',
@@ -153,7 +178,7 @@ def run(control, translate_only=False):
         result = subprocess.run(argv, cwd=output, env=env, stdout=log, stderr=subprocess.STDOUT)
     verify_inputs()
     if control in ('erasure', 'coalesce-erasure'):
-        creusot.require(result.returncode != 0, 'Allocator changed body accepted')
+        creusot.require(result.returncode == 1, 'Allocator changed body did not produce its exact rejection exit')
         target = 'proof::block_bytes_proof' if control == 'erasure' else 'proof::coalesce::release_metadata_proof'
         creusot_frontend.require_rejection((output / 'run.log').read_text(),
             'failed #[erasure] check for ' + target)
@@ -192,25 +217,17 @@ def run(control, translate_only=False):
     buddy_clear_bridge.verify(bitmap, output, bitmap_paths)
     buddy_steps_bridge.verify(footprint, output, footprint_paths)
     if control == 'numeric-model':
-        creusot.require(result.returncode != 0, 'False numeric model mapping accepted')
+        require_logical_rejection((output / 'run.log').read_text(), result.returncode, 'vc_ceil64_model_checked')
         relative = 'ceil64_model_checked/proof.json'
         found = {p.relative_to(root).as_posix() for p in root.rglob('proof.json')}
         creusot.require(found == {relative}, 'Unexpected numeric-model reports')
         report = creusot_report.parse_report((root / relative).read_text())
         creusot_report.validate_expected_rejection(report, EXPECTED[relative], inventory.goals[relative])
         print('EXPECTED_NUMERIC_MODEL_REJECTION', flush=True)
-    elif control in ('semantic', 'frame-semantic'):
-        creusot.require(result.returncode != 0, 'False allocator postcondition accepted')
-        names = set(EXPECTED)
-        found = {p.relative_to(root).as_posix() for p in root.rglob('proof.json')}
-        creusot.require(found == names, 'Incomplete allocator control reports')
-        for name, main in EXPECTED.items():
-            report = creusot_report.parse_report((root / name).read_text())
-            target = 'block_bytes_proof/proof.json' if control == 'semantic' else 'coalesce/release_metadata_proof/proof.json'
-            if name == target:
-                creusot_report.validate_expected_rejection(report, main, inventory.goals[name])
-            else:
-                creusot_report.validate_report(report, main, inventory.goals[name])
+    elif control in ('semantic', 'frame-semantic', 'coverage-semantic'):
+        target = 'block_bytes_proof/proof.json' if control == 'semantic' else 'coalesce/release_metadata_proof/proof.json'
+        require_logical_rejection((output / 'run.log').read_text(), result.returncode, EXPECTED[target])
+        creusot_report.validate_negative_directory(root, inventory, EXPECTED, target)
         print('EXPECTED_SEMANTIC_REJECTION', flush=True)
     else:
         creusot.require(result.returncode == 0, 'Allocator proof failed: ' + str(output / 'run.log'))
@@ -219,13 +236,13 @@ def run(control, translate_only=False):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('action', choices=('positive', 'erasure', 'coalesce-erasure', 'semantic', 'frame-semantic', 'numeric-model', 'all'), default='all', nargs='?')
+    parser.add_argument('action', choices=('positive', 'erasure', 'coalesce-erasure', 'semantic', 'frame-semantic', 'coverage-semantic', 'numeric-model', 'all'), default='all', nargs='?')
     parser.add_argument('--translate-only', action='store_true')
     args = parser.parse_args()
     try:
         with (creusot.TEMP / '.creusot-runner.lock').open('w') as lock:
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-            for control in (None, 'erasure', 'coalesce-erasure', 'semantic', 'frame-semantic', 'numeric-model') if args.action == 'all' else (None if args.action == 'positive' else args.action,): run(control, args.translate_only)
+            for control in (None, 'erasure', 'coalesce-erasure', 'semantic', 'frame-semantic', 'coverage-semantic', 'numeric-model') if args.action == 'all' else (None if args.action == 'positive' else args.action,): run(control, args.translate_only)
     except (RuntimeError, subprocess.CalledProcessError, BlockingIOError) as error:
         print('Allocator proof refused: ' + str(error), file=sys.stderr)
         sys.exit(1)
