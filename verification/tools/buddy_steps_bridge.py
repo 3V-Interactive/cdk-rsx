@@ -42,9 +42,7 @@ def qualify(output, extra, bitmap_ticket, bitmap_paths):
             return bitmap_ticket['producers'][suite]
         with (kani.TEMP / '.buddy-induction.lock').open('w') as lock:
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-            path = buddy_induction.run(suite, 90)
-        return {'output': str(path), 'exit_code': int(suite.endswith('-negative')),
-                'result_sha256': kani.sha(path / 'result.json'), 'log_sha256': kani.sha(path / 'run.log')}
+            return buddy_induction.run(suite, 90)
     return buddy_numeric.qualify(output, extra, inputs=INPUTS, suites=SUITES,
         auditor=audit, filename='footprint-bridge.json', producer=producer)
 

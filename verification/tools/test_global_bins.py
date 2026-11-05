@@ -124,14 +124,15 @@ class NativeProducerProvenance(unittest.TestCase):
             sources={str(p.relative_to(global_bins.ROOT)):kani.sha(p) for p in global_bins.producer_paths(suite)}
             meta={'factory':self.factory,'sdk':self.sdk,'sdkStatus':'','sources':sources,'toolIdentity':self.tool}
             if suite in global_bins.NATIVE_SUITES:
-                meta.update(stagedSourceSha256=digests['transient.rs'],exactProductionPrefixBytes=prefix)
+                meta.update(staged=digests,exactProductionPrefixBytes=prefix)
             else:meta.update(staged=digests,sourceFragment=fragment)
             (output/'inputs.json').write_text(json.dumps(meta))
             (output/'result.json').write_text(json.dumps(native_report(suite)))
             (output/'run.log').write_text('')
-            self.records[suite]=global_bins.seal_producer({'output':str(output),
+            self.records[suite]={'output':str(output),
                 'exit_code':int(suite.endswith('-negative')),'result_sha256':kani.sha(output/'result.json'),
-                'log_sha256':kani.sha(output/'run.log')})
+                'log_sha256':kani.sha(output/'run.log'),
+                'inputs_sha256':kani.sha(output/'inputs.json'),'staged_sha256':digests}
 
     def verify(self,records=None):
         global_bins.verify_producers(self.records if records is None else records,self.before,

@@ -382,28 +382,43 @@ def run(suite, timeout):
                   'sdk': git(ROOT / 'cdk-rsx', 'rev-parse', 'HEAD'),
                   'sdkStatus': git(ROOT / 'cdk-rsx', 'status', '--porcelain'),
                   'sources': before, 'toolIdentity': tool_identity}
+    require(not identities['sdkStatus'], 'SDK must be clean')
+    staged_hashes = {}
     if suite != 'page-pool':
-        identities['stagedSourceSha256'] = sha(staged)
+        staged_hashes = {path.name: sha(path) for path in (main, staged)}
+        identities['staged'] = staged_hashes
         identities['exactProductionPrefixBytes'] = len(original)
         if suite in ('buddy-split', 'buddy-split-negative', 'buddy-coalesce-research',
                      'buddy-coalesce-witness', 'buddy-coalesce-negative'):
             identities['sourceFragments'] = fragments
     (output / 'inputs.json').write_text(json.dumps(identities, indent=2) + '\n')
+    metadata_sha = sha(output / 'inputs.json')
     print('Running ' + suite + '; local output: ' + str(output), flush=True)
     with (output / 'run.log').open('w') as log:
         proc = subprocess.run([str(x) for x in argv], cwd=ROOT, env=env,
                               stdout=log, stderr=subprocess.STDOUT)
     require(before == {str(p.relative_to(ROOT)): sha(p) for p in sources},
             'Source changed while verification was running')
+    require(all((output / name).is_file() and not (output / name).is_symlink()
+                for name in ('inputs.json', *staged_hashes)),
+            'Missing or symlinked producer metadata/staged file')
+    require(sha(output / 'inputs.json') == metadata_sha, 'Producer metadata changed during verification')
+    require(staged_hashes == {name: sha(output / name) for name in staged_hashes},
+            'Staged compilation files changed during verification')
     if suite != 'page-pool':
         require(staged.read_bytes() == original + tail, 'Staged source changed during verification')
+    require(identities['factory'] == git(ROOT, 'rev-parse', 'HEAD')
+            and identities['sdk'] == git(ROOT / 'cdk-rsx', 'rev-parse', 'HEAD')
+            and not git(ROOT / 'cdk-rsx', 'status', '--porcelain'),
+            'Producer checkout identity changed during verification')
     require(result_path.is_file(), 'Verifier produced no result; inspect run.log')
     kani_install.verify(tool_identity, TEMP)
     summary = validate_run(output, suite, proc.returncode)
     print(json.dumps({'suite': suite, 'status': result_status(suite),
                       'summary': summary, 'output': str(output)}, indent=2))
     return {'output': str(output), 'exit_code': proc.returncode,
-            'result_sha256': sha(result_path), 'log_sha256': sha(output / 'run.log')}
+            'result_sha256': sha(result_path), 'log_sha256': sha(output / 'run.log'),
+            'inputs_sha256': metadata_sha, 'staged_sha256': staged_hashes}
 
 
 def main():
