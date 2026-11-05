@@ -37,7 +37,15 @@ positive context and rejects exactly four designated cases. The new E0502
 control attempts a capability reborrow while safely split neighbor loans remain
 live; the previous escape/shared/overlap controls remain exact.
 
-The repaired source inventory declares:
+At frozen factory `6594b158a9c26e2cc87a7ae2654f6122b2348fc1`, SDK
+`16bbcc1f2f4a312631cad3ce74c6b2f044d09cd3`, the complete default
+`native_callbacks.py all` run passes with the corrected ordinary backend. The
+three positive Kani harnesses discharge **21 required semantic assertions and
+seven reachable covers**, with all emitted normal safety checks. Both independent
+controls fail only their designated false assertion. The native positive context
+and all four exact compiler rejection controls also pass again at this source.
+
+The checked source inventory is:
 
 | Selected source obligations | Assertions | Reachable-cover requirements |
 | --- | ---: | ---: |
@@ -46,10 +54,19 @@ The repaired source inventory declares:
 | False neighbor-frame control | 1 designated failure | 0 |
 | False window-origin control | 1 designated failure | 0 |
 
-These are **declared obligations, not fresh proof results**. No solver qualification
-was performed with the old installed backend for this repair. Corrected-default-
-backend requalification is owned by root integration and remains pending. Native
-compiler checks are complementary evidence; they are not an alias-model theorem.
+The corrected pinned CBMC SHA-256 is
+`19577c12fe9b233a2288519b42b780b2974fd03566e9fd27a1dd98043ca69f85`, with patch
+`fe28fc4c0addca30ebd2fd2cbe4080bbdf7fd869cde183e8bbbdc4ad4e80546f`. The ordinary
+solver, options, checks and 90-second harness budgets remain unchanged. No solver
+qualification was performed with the old installed backend for this repair.
+Native compiler checks are complementary evidence, not an alias-model theorem.
+
+Fresh sealed outputs are retained for independent review only in the ignored
+`verification/tmp/` of
+`playground/verification-20261105-07/callback-repair`; the log is
+`callback-corrected-qualification.log` and names all five result directories.
+Those receipts identify the frozen factory/SDK above; this documentation follow-up
+does not supply a new proof identity or qualify the historical sparse research.
 
 The runner parses a source-sealed local manifest and uses the common explicit
 `manifest` keyword API. Production registration no longer changes the global
@@ -133,11 +150,11 @@ live resources, actual zeroing, and explicit raw/Perm/std trust. This work does
 not close native growing allocation or Wasm admission, change the single physical
 stable domain shared by Hylix/Minima, or supply Minima's Nyxus metadata ownership.
 
-After root provisions the reviewed corrected profile in a clean isolated checkout:
+Replay the default checkpoint in a clean isolated checkout provisioned with the
+pinned corrected profile:
 
 ```sh
 python3 verification/tools/native_callbacks.py all
-python3 verification/tools/native_callback_frontend.py
 python3 -m unittest discover -s verification/tools -p test_native_callbacks.py
 ```
 
