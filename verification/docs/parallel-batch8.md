@@ -10,13 +10,13 @@ qualified result. Earlier proof identities and limits remain in
 
 | Workstream | Status | First scoped result |
 | --- | --- | --- |
-| B8-1 Runner alignment | Active in isolated worktree | Target-config and standalone Verus use existing receipt/artifact helpers |
+| B8-1 Runner alignment | Merged scoped qualification | [Receipt/target/model controls](workstreams/runner-alignment-batch8.md); qualified source `4cc47c0f`, SDK16 |
 | B8-2 Chainable committed claim | Active in isolated worktree | One Runtime success/validity/run/free-frame contract and actual repeated caller |
 | B8-3 VecBounds/sparse callback | Active in isolated worktree | Query-only actual bounds admission, then byte callback feasibility |
 | B8-4 Owned buddy acquisition | Active in isolated worktree | Same-page header/payload token through actual existing-bin path |
 | B8-5 Slab embedding | Queued | Actual free-word/cell and populated-list resource frames |
 | B8-6 Direct resize | Queued | Full ordinary/hinted entry and initialized/uninitialized byte state |
-| B8-7 Stable authority | Queued | One supplied physical owner through sharing/virtual lease lifetime |
+| B8-7 Stable authority | Active in isolated worktree | One supplied physical owner through sharing/virtual lease lifetime |
 | B8-8 Hylix coherence | Queued | Actual dirty-index/resident transition invariant |
 | B8-9 Minima generations/partition | Queued | Owner-table/physical-slot transitions, then claim-pages composition |
 | B8-10 Store bindings | Queued | Actual resolution/epoch checks and owning metadata caller |
@@ -54,3 +54,16 @@ translation. Output `creusot-20261105T231226Z-b1969d55` contains 215 complete
 printed Why3 theories and retains the original 20 derived files/25 unproved
 goals. This is a translation and producer baseline for comparing later merged
 changes, not a new full-core SMT run. Historical proof identities stay intact.
+
+## Reviewed integration checkpoints
+
+B8-1 merged at `60af8ef03cf2800437a8e0ec594410bce93237ce`. Root reviewed the
+current-only receipt/staging/tool protocol, consumed-artifact checks, shared
+Minima environment compatibility and explicit short-lived session paths.
+Qualification at worker `4cc47c0f`/SDK16 includes three Kani positives/eight
+covers and the exact negative, both mathematical Verus suites (32/12), seven
+compiler controls, native64 and actual PocketIC wasm32 headers. Both existing
+Minima target variants complete all work with the prior matched body counters;
+66 focused tests pass. These are separate model/host/target checks, not a whole
+provider or native-to-Wasm theorem. SDK/runtime code and counter remain unchanged.
+The final ignored worker outputs stay available for integration review.
