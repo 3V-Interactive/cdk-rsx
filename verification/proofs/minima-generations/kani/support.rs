@@ -51,7 +51,7 @@ fn reserve_existing<'a>(root: &Root, free: FreePage<'a>) -> ReservedPage<'a> {
 fn supplied_physical_image() -> &'static mut [u8] {
     // Authenticated Kani generator supplies a fresh real initialized object.
     // Its ordinal-page embedding in this Root is a supplied fixture premise.
-    let image = kani::any_slice_mut_unbounded::<u8>();
+    let image = kani::arbitrary::any_slice_mut_unbounded::<u8>();
     kani::assume(image.len() == 3 * BLOCK_BYTES as usize);
     image
 }
