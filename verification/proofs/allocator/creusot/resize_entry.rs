@@ -13,6 +13,12 @@ fn layout_size(_: Layout) -> usize { dead }
 fn layout_align(_: Layout) -> usize { dead }
 
 extern_spec! {
+    // The fixed-direct classifier returns before this std operation. This weak
+    // contract admits its ordinary valid domain and assumes no result law.
+    impl usize {
+        #[requires(rhs != 0usize && self@ + rhs@ - 1 <= usize::MAX@)]
+        const fn next_multiple_of(self, rhs: usize) -> usize;
+    }
     impl Layout {
         #[ensures(result == layout_size(*self))]
         const fn size(&self) -> usize;
