@@ -40,3 +40,41 @@ fn owning_children() {
     proof_assert!(target.bytes@[26] == 11u8);
     proof_assert!(target.bytes@[18] == 1u8 && target.count == 1usize);
 }
+
+fn owning_merge() {
+    let mut left = EncodedNode { bytes: std::vec![0u8; 42], count: 1, leaf: false };
+    left.bytes[0] = 1;
+    left.bytes[4] = 0xa5;
+    left.bytes[8] = 10;
+    left.bytes[9] = 11;
+    left.bytes[10] = 5;
+    left.bytes[18] = 1;
+    left.bytes[26] = 6;
+    left.bytes[34] = 1;
+    let mut right = EncodedNode { bytes: std::vec![0u8; 42], count: 1, leaf: false };
+    right.bytes[0] = 1;
+    right.bytes[8] = 30;
+    right.bytes[9] = 31;
+    right.bytes[10] = 7;
+    right.bytes[18] = 1;
+    right.bytes[26] = 8;
+    right.bytes[34] = 1;
+    let mut parent = EncodedNode { bytes: std::vec![0u8; 42], count: 1, leaf: false };
+    parent.bytes[0] = 1;
+    parent.bytes[8] = 20;
+    parent.bytes[9] = 21;
+    parent.bytes[10] = 13;
+    parent.bytes[18] = 1;
+    parent.bytes[26] = 14;
+    parent.bytes[34] = 1;
+    Native::merge_encoded_checked(&mut left, &parent, 0, &right);
+    proof_assert!(left.count == 3usize && left.bytes@.len() == 78);
+    proof_assert!(key(left,0) == 10u8 && key(left,1) == 20u8 && key(left,2) == 30u8);
+    proof_assert!(value(left,0) == 11u8 && value(left,1) == 21u8 && value(left,2) == 31u8);
+    proof_assert!(forall<b:Int> 0<=b && b<16 ==> child(left,0,b)@ == if b==0{5}else if b==8{1}else{0});
+    proof_assert!(forall<b:Int> 0<=b && b<16 ==> child(left,1,b)@ == if b==0{6}else if b==8{1}else{0});
+    proof_assert!(forall<b:Int> 0<=b && b<16 ==> child(left,2,b)@ == if b==0{7}else if b==8{1}else{0});
+    proof_assert!(forall<b:Int> 0<=b && b<16 ==> child(left,3,b)@ == if b==0{8}else if b==8{1}else{0});
+    proof_assert!(forall<i:Int> 2<=i && i<8 ==> left.bytes@[i] == if i==4{0xa5u8}else{0u8});
+    proof_assert!(right.bytes@[8] == 30u8 && parent.bytes@[8] == 20u8);
+}

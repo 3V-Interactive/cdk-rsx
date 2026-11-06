@@ -32,11 +32,13 @@ METHODS = ('children_at', 'encoded_size', 'key_offset', 'value_offset',
            'open_entry', 'close_entry', 'truncate_encoded', 'copy_entry', 'copy_child', 'merge_encoded')
 EXPECTED = {**{'impl_Native/' + name + '_checked/proof.json': 'vc_' + name + '_checked' for name in METHODS},
             'owning_planes/proof.json': 'vc_owning_planes', 'owning_children/proof.json': 'vc_owning_children',
+            'owning_merge/proof.json': 'vc_owning_merge',
             'copied_slice_points/proof.json': 'vc_copied_slice_points'}
 CONTROLS = {
     'row-negative': ('node.bytes@[10] == 17u8', 'node.bytes@[10] == 29u8', 'owning_planes/proof.json'),
     'value-negative': ('target.bytes@[9] == 29u8', 'target.bytes@[9] == 17u8', 'owning_planes/proof.json'),
     'child-negative': ('target.bytes@[10] == 7u8', 'target.bytes@[10] == 3u8', 'owning_children/proof.json'),
+    'merge-negative': ('key(left,1) == 20u8', 'key(left,1) == 10u8', 'owning_merge/proof.json'),
 }
 ENV_KEYS = ('PATH', 'CARGO_HOME', 'CARGO_TARGET_DIR', 'XDG_CACHE_HOME', 'XDG_CONFIG_HOME',
             'RUSTUP_AUTO_INSTALL', 'RUSTC', 'RUSTFLAGS', 'CARGO_ENCODED_RUSTFLAGS',
@@ -45,7 +47,7 @@ SCOPE = ('native64; selected Map<u8,u8> methods and exact EncodedNode Vec repres
     'explicit specialization K::SIZE=1,V::SIZE=1,Block::SIZE=16 and a static-only Native context; '
     'actual source capacity/degree/node constants, capacity31 and transient32; quantified initialized '
     'key/value/child sequence and header/exterior frames; no reserved-capacity premise; '
-    'pinned standard Vec resize/truncate, slice copy_within, u16 endian laws plus Creusot std laws '
+    'pinned byte-only standard Vec resize/truncate and slice copy_within (private marker with sole u8 implementation), u16 endian laws plus Creusot std laws '
     'are TCB, not proofs of std internals or allocator/reallocation; no arbitrary codec widths, '
     'physical owner origin/nested lifetime/general tree/order, overflow split storage publication, '
     'engine/Store or Wasm/IC/compiler theorem')
@@ -67,6 +69,11 @@ def audit_stdlib():
     pin = tomllib.loads(MANIFEST.read_text())
     creusot.require(set(pin) == {'stdlib'} and set(pin['stdlib']) == {'sha256'}
                     and creusot.sha(STDLIB) == pin['stdlib']['sha256'], 'Unreviewed packed-node standard-library laws')
+    source = re.sub(r'//[^\n]*', '', STDLIB.read_text())
+    creusot.require(re.findall(r'\bimpl\s+Byte\s+for\s+(\w+)\s*\{', source) == ['u8']
+        and source.count('trait Byte: Copy {}') == 1 and 'pub trait Byte' not in source
+        and 'impl<T:Byte,A:Allocator>' in source and 'impl<T:Byte> [T]' in source,
+        'Packed-node byte laws must have the sole private u8 implementation')
 
 
 def normalize(source):

@@ -81,8 +81,8 @@ class PackedNodeAdmission(unittest.TestCase):
 
     def test_finite_expected_function_and_control_populations(self):
         self.assertEqual(len(subject.METHODS), 10)
-        self.assertEqual(len(subject.EXPECTED), 13)
-        self.assertEqual(set(subject.CONTROLS), {'row-negative', 'value-negative', 'child-negative'})
+        self.assertEqual(len(subject.EXPECTED), 14)
+        self.assertEqual(set(subject.CONTROLS), {'row-negative', 'value-negative', 'child-negative', 'merge-negative'})
         positive = subject.checked_source()
         for control, (old, new, _) in subject.CONTROLS.items():
             changed = subject.checked_source(control)
