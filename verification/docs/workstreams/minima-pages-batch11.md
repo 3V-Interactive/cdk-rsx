@@ -56,3 +56,9 @@ declares unwind5: three initialized slots, one-entry directories and one-byte
 reads require at most three iterations. Every ordinary unwinding assertion
 remains enabled and must prove the bound; no legal execution is cut off or
 assumed away. The production methods and90-second cap are unchanged.
+
+The unwind5 combined prefix at `1aef0901` also reached90s:154701 symex
+steps and5544 remaining VCs. It is unqualified, with no failed runtime
+assertion admitted. The next source splits actual transfer from retirement and
+public-view callers; their initial resource states and composition limits stay
+explicit rather than assuming a successful combined history.
