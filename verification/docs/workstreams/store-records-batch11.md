@@ -1,7 +1,8 @@
 # Store decoded-record ownership — batch 11
 
 Work starts at factory `c95e4ec5`, SDK
-`16bbcc1f2f4a312631cad3ce74c6b2f044d09cd3`. Qualification is pending.
+`16bbcc1f2f4a312631cad3ce74c6b2f044d09cd3`. The reviewed cohort is frozen at
+factory `f66760dc82bdce10e2472bd8840a8117e7ae5db5` with that unchanged SDK.
 These are native64 conditional source results, not a full Store/Hylix theorem.
 
 ## Checked boundaries
@@ -89,3 +90,54 @@ immutable tools, independently inventoried assertions/covers, actual process
 exits/reports and sealed original artifacts. Audit reconsumes those originals
 and rechecks source, command, environment, scope, tool and obligation bindings.
 Translations, binaries, logs, reports, receipts and maps remain ignored.
+
+
+## Reviewed qualification
+
+The original `all` driver exits0. Seven positive harnesses pass all28 authored
+assertions and eight mandatory covers. Each semantic negative exits1 only at
+its designated false assertion; all13 shared helper assertions and three
+negative covers remain admitted. The separate exact omitted-flush body control
+rejects the canonical source change without a proof search. Default safety and
+unwinding checks, the normal90-second caps and the4/5/16 domains above remain
+unchanged.
+
+These are original ignored outputs under `verification/tmp/store-records-`:
+
+| Check | Original suffix | Child exit; authored assertions/covers |
+| --- | --- | --- |
+| Omitted flush body | `flush-body-17f0903b` | Exact source rejection |
+| Publication/cached-hit prefix | `pilot-aebae4a7` | 0; 4/1 |
+| Complete take | `take-a1c4cfee` | 0; 4/1 |
+| Post-flush cleanup suffix | `cleanup-eec5dfae` | 0; 2/1 |
+| Exclusive-storage flush projection | `flush-f64f9432` | 0; 4/2 |
+| Context/cache transfer projection | `transfer-45d12cfb` | 0; 6/1 |
+| Cached nested retirement projection | `retire-db68161d` | 0; 3/1 |
+| Actual Any ownership | `any-5c229d1a` | 0; 5/1 |
+| False moving-address claim | `move-negative-78e6a9cd` | 1; 4/1 |
+| False dirty-after-flush claim | `dirty-negative-9d249e27` | 1; 5/1 |
+| False old-block-survival claim | `reuse-negative-d306127b` | 1; 7/1 |
+
+Original `store-records-final-map.json` binds all11 exact directories and
+completion seals, SHA256
+`15c65d297f9fc255838f6abbbed5dfa291ff4187917669aac3cb389ba834aed5`.
+`store-records-final-driver.log` retains the original driver output. Each run
+retains its source/tool/input record, canonical stage, complete report, actual
+process exit and completion seal. Integration independently rebuilt the exact
+selected bodies/mutation and readmitted all11 originals, checking their source,
+fragment, scope, manifest, command, environment, tool and report bindings. This
+was an audit of original results, without a new compiler/solver run. Historical
+producer identities remain authoritative after this notes-only closure; output
+retention is not promised.
+
+All11 lane admission tests, documentation/index checks and whitespace checks
+pass. Factory and SDK were clean at qualification; the final process/lease audit
+found no owned proof jobs and a free lane lease. The worktree and ignored
+original artifacts remain for integration cleanup. No runtime defect or SDK
+change was required; the runtime-defect counter remains2.
+
+These conditional results consume the supplied decoded-value/liveness, codec
+and four-slot Storage contracts. They cover the exact cache suffixes and
+exclusive provider-callback projections specified above, excluding complete
+provider TLS, public guards,
+nonempty frame finalization, pending retirement or natural Context destruction.
