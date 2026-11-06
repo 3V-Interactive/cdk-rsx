@@ -19,6 +19,7 @@ STORE = lower.STORE
 PROOFS = ROOT / 'verification/proofs/store-records'
 MANIFEST = Path(__file__).with_suffix('.toml')
 SUITES = {'pilot': ('positive.rs', 'actual_boxed_cache_survives_growth_and_loan_refusal'),
+    'any': ('positive.rs', 'actual_buffered_any_roundtrip_preserves_row'),
     'move-negative': ('negative.rs', 'negative_table_growth_moves_cached_pointee')}
 NEGATIVES = {'move-negative': 'NEGATIVE_CONTROL_STORE_RECORD_MOVE'}
 SCOPE = ('native64 actual FrameRecords/FrameEntry/BufferedValue/Buffered get/take/finish and Record constructor; '
