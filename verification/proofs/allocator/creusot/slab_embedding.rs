@@ -364,8 +364,8 @@ fn populated_list_witness(mut first: Slab, mut middle: Slab, mut last: Slab, cla
 fn embedded_cells_witness(mut first: SlabImage, mut middle: SlabImage, mut last: SlabImage,
     class: usize, bump: u16) {
     let width = super::stride(class);
-    let request = if class == 0 { 1 } else { 121 };
-    let span = if class == 0 { 256 } else { 512 };
+    let request: usize = if class == 0 { 1 } else { 121 };
+    let span: usize = if class == 0 { 256 } else { 512 };
     first.header.previous = ptr::null_mut(); first.header.next = ptr::null_mut();
     first.header.free = 2; first.header.bump = bump; first.header.live = bump - 2; first.header.domain = 0;
     middle.header.previous = ptr::null_mut(); middle.header.next = ptr::null_mut();
@@ -405,6 +405,7 @@ fn embedded_cells_witness(mut first: SlabImage, mut middle: SlabImage, mut last:
     }
     let b_bytes_before = snapshot!(bb.inner.val_unsized()@);
     let c_bytes_before = snapshot!(cb.inner.val_unsized()@);
+    let payload_key = snapshot!(ab.inner.ward().thin());
     let span_cut = snapshot!(span@ - 32);
     let (mut inside, outside) = ghost! { ab.inner.split_at_mut(span_cut.into_ghost().into_inner()) }.split();
     let outside_before = snapshot!(outside.inner.val_unsized()@);
@@ -416,7 +417,7 @@ fn embedded_cells_witness(mut first: SlabImage, mut middle: SlabImage, mut last:
     let rest_before = snapshot!(rest.inner.val_unsized()@);
     let _ = snapshot!((a as *const MaybeUninit<u8>).offset_logic_assoc(32, width@));
     let _ = snapshot!((a as *const MaybeUninit<u8>).offset_logic_assoc(32, 2 * width@));
-    let _ = snapshot!(ab.inner.ward().thin().offset_logic_assoc(width@, width@));
+    let _ = snapshot!((*payload_key).offset_logic_assoc(width@, width@));
     let neighbor = unsafe { slab_add(a.cast(), 32 + width, ghost!(&*cell1.inner)) };
     let (mut request1, padding1) = ghost! { cell1.inner.split_at_mut(request_cut.into_ghost().into_inner()) }.split();
     let padding1_before = snapshot!(padding1.inner.val_unsized()@);
