@@ -152,6 +152,7 @@ def native():
  metadata=[str(cargo),'metadata','--manifest-path',str(out/'Cargo.toml'),'--offline','--format-version=1']
  with (out/'metadata.stdout').open('w') as stdout,(out/'metadata.stderr').open('w') as stderr:
   meta=subprocess.run(metadata,cwd=ROOT,env=env,stdout=stdout,stderr=stderr,timeout=90)
+ (out/'metadata-process.json').write_text(json.dumps({'command':metadata,'returncode':meta.returncode})+'\n')
  kani.require(meta.returncode==0,'Native offline metadata failed')
  files['Cargo.lock']=kani.sha(out/'Cargo.lock')
  build=[str(cargo),'test','--manifest-path',str(out/'Cargo.toml'),'--locked','--offline','--no-run','--message-format=json','--jobs','1']
@@ -159,6 +160,7 @@ def native():
  print('Migration native',out,flush=True)
  with (out/'build.stdout').open('w') as stdout,(out/'build.stderr').open('w') as stderr:
   built=subprocess.run(build,cwd=ROOT,env=env,stdout=stdout,stderr=stderr,timeout=300)
+ (out/'build-process.json').write_text(json.dumps({'command':build,'returncode':built.returncode})+'\n')
  receipt.verify();kani.require(snapshot(paths)==before and native_witness.compiler_identity()==compiler,'Native source/compiler changed')
  kani.require(built.returncode==0,'Native SDK build failed')
  artifacts=[json.loads(line) for line in (out/'build.stdout').read_text().splitlines() if line.startswith('{')]
@@ -174,6 +176,7 @@ def native():
   with (out/f'test-{i}.stdout').open('w') as stdout,(out/f'test-{i}.stderr').open('w') as stderr:
    child=subprocess.run(command,cwd=ROOT,env=env,stdout=stdout,stderr=stderr,timeout=90)
   records.append({'name':name,'command':command,'returncode':child.returncode})
+  (out/f'test-{i}.process.json').write_text(json.dumps(records[-1])+'\n')
   kani.require(child.returncode==0 and '1 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out' in (out/f'test-{i}.stdout').read_text(),'Actual SDK native test failed: '+name)
  receipt.verify();kani.require(snapshot(paths)==before and native_witness.compiler_identity()==compiler and kani.sha(binary)==binary_hash,'Native final source/artifact changed')
  (out/'process.json').write_text(json.dumps({'metadata_exit':meta.returncode,'build_exit':built.returncode,'list_exit':listing.returncode,'binary':str(binary),'binary_sha256':binary_hash,'tests':records},indent=2)+'\n')
