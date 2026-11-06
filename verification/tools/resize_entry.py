@@ -24,7 +24,7 @@ FIXTURE = ROOT / 'verification/proofs/allocator/shared/resize_entry_source.rs'
 NATIVE = ROOT / 'verification/proofs/allocator/native/resize_entry.rs'
 EXPECTED = {name + '/proof.json': 'vc_' + name for name in (
     'run_geometry_proof', 'small_class_proof', 'guard_selection_proof',
-    'owning_images', 'ordinary_owning_images', 'hinted_owning_images')}
+    'owning_images', 'ordinary_owning_images', 'hinted_owning_images', 'page_alignment')}
 EXPECTED.update({
     **{'impl_ResizeSource/' + name + '_proof/proof.json': 'vc_' + name + '_proof'
        for name in ('allocate_pages', 'release_pages')},
