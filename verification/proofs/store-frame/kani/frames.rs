@@ -33,4 +33,7 @@ fn actual_public_frames_exclude_every_other_store_and_restore_loans() {
         assert!(root.read(scope, &KEY).err() == Some(Error::WrongNamespace), "wrong Context refuses another Store binding");
         Ok(())
     }).is_ok(), "neighbor frame enters after owning frame completes");
+    // Allocations remain live; eventual Core/descriptor-map Drop is outside this frame theorem.
+    std::mem::forget(store);
+    std::mem::forget(other);
 }

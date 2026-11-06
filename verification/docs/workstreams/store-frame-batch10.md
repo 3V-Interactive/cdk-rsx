@@ -61,3 +61,11 @@ std BTreeMap symex. Its report has no failing authored assertion and does not
 qualify. The authored frontier callers remain under `proofs/store-frame/frontier`.
 The narrower formal cohort retains the complete actual bodies/types and states
 its supplied ownership/registration boundary. No runtime code changed.
+
+A second narrowing attempt still reached the normal cap in eventual Core Drop's
+std BTreeMap iterator, even with an empty fixture destructor map. The formal
+frame theorem therefore retains Store allocations at its end; all actual
+Context/Active/frame finalization and typed guard drops still execute. Eventual
+Core destruction remains outside that theorem and executes in the full-SDK
+native complement. This changes proof scope, not production implementation or
+its destructor body.

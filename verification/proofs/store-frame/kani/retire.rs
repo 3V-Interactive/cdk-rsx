@@ -25,4 +25,6 @@ fn actual_returned_error_finishes_orphans_and_preserves_neighbor() {
         Ok(())
     }).unwrap();
     scope::assert_quiescent();
+    // Allocations remain live; eventual Core/descriptor-map Drop is outside this frame theorem.
+    std::mem::forget(store);
 }

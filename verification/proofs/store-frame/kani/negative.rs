@@ -13,6 +13,8 @@ fn negative_other_store_can_enter_during_shared_read() {
         assert!(nested.is_ok(), "NEGATIVE_CONTROL_STORE_FRAME_CONTEXT");
         Ok(())
     }).unwrap();
+    std::mem::forget(store);
+    std::mem::forget(other);
 }
 #[kani::proof]
 #[kani::unwind(12)]
@@ -23,6 +25,7 @@ fn negative_forgotten_loan_passes_fence() {
     kani::cover!(result == Err(Error::Borrowed), "forgotten loan refusal is reachable");
     assert!(result.is_ok(), "NEGATIVE_CONTROL_STORE_FRAME_LOAN");
     scope::assert_quiescent();
+    std::mem::forget(store);
 }
 #[kani::proof]
 #[kani::unwind(12)]
@@ -39,4 +42,5 @@ fn negative_stale_binding_reads_after_epoch_change() {
         assert!(stale.is_ok(), "NEGATIVE_CONTROL_STORE_FRAME_EPOCH");
         Ok(())
     }).unwrap();
+    std::mem::forget(store);
 }
