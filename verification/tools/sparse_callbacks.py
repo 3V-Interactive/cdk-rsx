@@ -109,6 +109,7 @@ ROOT_CONTROLS={
     'nonroot':('#[requires(bytes.end <= page_pool::ROOT_BYTES)]',
         '#[requires(self.pages == 2usize && bytes.start == page_pool::PAGE_BYTES && bytes.end == page_pool::PAGE_BYTES + 1usize)]'),
 }
+ROOT_ERASURE_TARGET='memory::sparse_root::<impl memory::VecMemory>::check_range_root'
 ROOT_SCOPE=('native64 little-endian normal-return actual root/extent guard and direct byte callback source; '
     'Vec length between one page and MAX_PAGES pages; requests end inside ROOT_BYTES or fail extent/arithmetic; '
     'no provider metadata reads, Store-page admission, saved-format constructor, physical origin from as_ptr, '
@@ -207,7 +208,7 @@ def root_run(control=None,frontend_only=False):
         result=subprocess.run(list(map(str,command)),cwd=out,env=creusot.environment(out),stdout=log,stderr=subprocess.STDOUT)
     unchanged();log=(out/'run.log').read_text()
     if control=='erasure':
-        creusot.require_erasure_rejection(log,result.returncode,'memory::VecMemory::check_range')
+        creusot.require_erasure_rejection(log,result.returncode,ROOT_ERASURE_TARGET)
         print('EXPECTED_ROOT_ERASURE_REJECTION',out,flush=True);return out
     kani.require(result.returncode==0,'Root callback translation boundary: '+str(out/'run.log'))
     creusot.require_no_fatal_diagnostics(log,())
