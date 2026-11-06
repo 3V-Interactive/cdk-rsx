@@ -21,19 +21,16 @@ MANIFEST = Path(__file__).with_suffix('.toml')
 STORE = lower.STORE
 SDK = lower.SDK
 SUITES = {
-    'converted-leaf': ('converted_leaf.rs', 'actual_nonunit_child_conversion_replaces_pending_destructor'),
-    'converted-leaf-negative': ('converted_leaf_negative.rs', 'negative_nonunit_child_keeps_old_pending_destructor'),
-    'adoption-negative': ('adoption_negative.rs', 'negative_nonunit_parent_omission_is_not_pending'),
-    'adoption': ('adoption.rs', 'actual_nonunit_parent_conversion_adopts_and_omits'),
     'step': ('positive.rs', 'actual_parent_retirement_step_enqueues_owned_descendant'),
     'drain': ('drain.rs', 'actual_leaf_pending_drain_preserves_other_typed_owners'),
-    'drain-negative': ('drain_negative.rs', 'negative_leaf_pending_drain_uses_no_destructor'),
     'step-negative': ('negative.rs', 'negative_parent_retirement_loses_descendant'),
+    'drain-negative': ('drain_negative.rs', 'negative_leaf_pending_drain_uses_no_destructor'),
+    'adoption-research': ('adoption.rs', 'actual_nonunit_parent_conversion_adopts_and_omits'),
+    'converted-leaf-research': ('converted_leaf.rs', 'actual_nonunit_child_conversion_replaces_pending_destructor'),
 }
 NEGATIVES = {'step-negative': 'NEGATIVE_CONTROL_STORE_RECURSIVE_RETIREMENT',
-    'drain-negative': 'NEGATIVE_CONTROL_STORE_DESCENDANT_DRAIN',
-    'adoption-negative': 'NEGATIVE_CONTROL_STORE_NONUNIT_OMISSION',
-    'converted-leaf-negative': 'NEGATIVE_CONTROL_STORE_TARGET_DESTRUCTOR'}
+    'drain-negative': 'NEGATIVE_CONTROL_STORE_DESCENDANT_DRAIN'}
+
 # Leaf drain has exactly one owner then empty pop; default safety checks stay on.
 LOOP_BOUNDS = lower.LOOP_BOUNDS.replace(':6', ':2').replace(':7', ':2') + ',_RNvMsb_NtCs92CoSSnyEbs_4main5scopeNtB5_7Context23selected_retire_pending.0:2'
 SCOPE = ('native64 bounded actual Store pending-iteration decomposition, release, typed PhysicalCell '
@@ -42,13 +39,12 @@ SCOPE = ('native64 bounded actual Store pending-iteration decomposition, release
     'separate actual one-owner pending-loop drain supplies a different three-cell initialized root/orphan/sibling '
     'forest and checks exact orphan destruction and old-binding refusal, not a shared trace or arbitrary '
     'identity-renaming theorem; real Global-backed allocation, reviewed six-entry live-extent observer, '
-    'original typed pointers supply independent ownership, borrowed actual Context in ManuallyDrop, '
-    'native TLS Active and empty actual FrameRecords; surviving root/sibling retained; no supplied-tree '
-    'constructor/clear history, full two-generation finish loop, Context Drop/record finalization, '
-    'arbitrary trees, Nyxus refinement, Wasm ABI or IC theorem; separate supplied three-cell actual '
-    'nonunit parent conversion adopts one child and omits one, stops before pending drain, no combined '
-    'nested child conversion history; separate actual create/nonunit-empty-children to unit-target detached '
-    'conversion checks pending-destructor replacement and target drain, with one native Box neighbor')
+    'original typed pointers supply independent ownership, concrete NodeData counters/payload and generated '
+    'closed child group, borrowed actual Context in ManuallyDrop, native TLS Active and empty actual '
+    'FrameRecords; surviving root/sibling retained; no supplied-tree constructor/clear history, complete '
+    'two-generation finish loop, Context Drop/record finalization, arbitrary trees, Nyxus refinement, '
+    'Wasm ABI or IC theorem; adoption-research and converted-leaf-research are explicitly unqualified '
+    'actual-source conversion feasibility callers, excluded from all')
 
 
 def require(ok, message):
@@ -196,7 +192,7 @@ def run(suite):
     files, fragments = stage(output, suite)
     env = selected_environment()
     command = expected_command(output, suite)
-    receipt = run_receipt.write(ROOT, output, {'sources': before, 'staged': files, 'toolIdentity': tools,
+    receipt = run_receipt.write(ROOT, output, {**checkout, 'sources': before, 'staged': files, 'toolIdentity': tools,
         'sourceFragments': [hashlib.sha256(item.encode()).hexdigest() for item in fragments], 'scope': SCOPE,
         'suite': suite, 'command': command, 'manifest_sha256': kani.sha(MANIFEST),
         'environment': recorded_environment(), 'cwd': str(ROOT)})
@@ -227,7 +223,7 @@ def body_control():
     for name, contents in files.items(): (output / name).write_bytes(contents)
     files = {name: kani.sha(output / name) for name in files}
     require(run_receipt.checkout(ROOT) == checkout, 'checkout changed before body admission')
-    receipt = run_receipt.write(ROOT, output, {'sources': before, 'staged': files, 'control': 'resealed actual typed destruction'})
+    receipt = run_receipt.write(ROOT, output, {**checkout, 'sources': before, 'staged': files, 'control': 'resealed actual typed destruction'})
     try:
         verify_stage(output, 'step')
     except RuntimeError as error:

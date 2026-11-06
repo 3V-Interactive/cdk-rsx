@@ -1,50 +1,62 @@
-# Store recursive retirement and nonunit conversion — batch 11
+# Store deferred-retirement connections — batch 11
 
-Work starts at factory `af8769d82`, SDK
-`16bbcc1f2f4a312631cad3ce74c6b2f044d09cd3`. This source is an unqualified
-pilot until clean-source execution and independent review are recorded.
-Product implementation is unchanged.
+B11-H starts at factory `af8769d82`, SDK
+`16bbcc1f2f4a312631cad3ce74c6b2f044d09cd3`. Product implementation is
+unchanged. Qualification of the final frozen cohort and independent review are
+pending; earlier pilots are not substituted for that producer.
 
-The first checkpoint reuses the [reviewed ChildSlot embedding](store-children-batch11.md)
-and its actual borrowed Context, retained directory, generated ownership group,
-real initialized typed cells and six-entry live-allocation observer. A supplied
-four-cell root/parent/descendant/sibling forest additionally starts after valid
-parent detachment, with the root's child field empty and exactly one actual
-parent pending entry. This is an explicit initialized ownership/history seam;
-constructor/clear history is not checked by this caller. Numeric directory and
-containment answers do not create ownership or observation permissions.
+## Checked contracts and boundary
 
-The first caller executes one exact source-selected production pending iteration:
-only its loop wrapper and break are adapted into a boolean step return. Parent
-release removes its actual directory slot, real typed PhysicalCell drop runs
-ChildSlot drop, and actual retiring/detach enqueues the still-owned descendant.
-The checked boundary is the resulting live detached descendant, not its later
-destruction. Root/sibling ownership edges and values remain unchanged.
+This component reuses the [reviewed ChildSlot embedding](store-children-batch11.md):
+actual borrowed Context, retained directory, generated closed ownership group,
+genuine initialized typed cells and a six-entry live-allocation observer.
+Numeric directory/containment answers grant no ownership or observation permission;
+original real allocations and independent original typed pointers supply those.
 
-The second caller independently supplies a three-cell root/orphan/sibling forest
-with genuine typed allocations and actual directory insertion. The actual
-pending prefix drains that one leaf, refuses its old binding and preserves the
-other owners, even when the user callback returned an ordinary error. Its loop
-bound is exactly two (owner then empty pop). It is a separate state contract:
-no complete shared trace or arbitrary identity-renaming result is inferred.
-Inherited comparison, observer and ancestor bounds remain unchanged, with every
-default safety/unwinding check and the normal 90-second cap.
+The first caller supplies a valid four-cell root/parent/descendant/sibling forest
+already after parent detachment, root child field empty and one actual pending
+parent entry. One exact source-selected production pending iteration changes
+only its loop wrapper/break into a boolean step return. Actual parent release
+removes its directory entry, actual PhysicalCell destruction runs ChildSlot drop,
+and actual retiring/detach enqueues the still-owned descendant exactly once.
+The old parent binding refuses; descendant value/identity and root/sibling fields,
+directory edges and values survive. The caller stops before descendant drain.
 
-Native64 TLS, compiler/std/Global allocation semantics and the explicit retained-
-directory specialization are lower premises. The original typed allocations
-and independent original raw pointers supply genuine provenance. The actual
-Context remains in ManuallyDrop, actual FrameRecords are empty, and root/sibling
-and directory allocations remain held. This is neither full Context destruction,
-record finalization, full public construction history, arbitrary-tree induction,
-Nyxus/Wasm refinement nor IC rollback. Nonunit child conversion is a subsequent
-separate checkpoint, not implied by retirement.
+The second caller independently supplies a valid three-cell root/orphan/sibling
+forest with genuine typed allocations and actual directory insertion. Actual
+write-frame control and the complete one-owner pending prefix drain the leaf,
+refuse its old binding and preserve other owners despite an ordinary returned
+error. Its loop bound is two: owner then empty pop. This is a separate state
+contract, not a checked shared trace or an arbitrary identity-renaming theorem.
+The complete two-generation pending loop remains open.
 
-The reader reconstructs exact selected source, binds all imported tool/proof
-sources, canonical argv/cwd and a fixed complete environment population, inventories
-all authored assertions/covers before execution and retains actual exits and
-original report seals. False lost-enqueue and omitted-destructor claims must each fail at exactly
-their designated assertion; an independent resealed actual-destructor mutation
-must be rejected as source drift. Generated output stays ignored for root audit.
+Native64 TLS, compiler/std/Global allocation semantics and the retained-directory
+specialization are lower premises. Concrete NodeData counters/payload and the
+actual generated slot group define this finite interpretation. The actual
+Context stays in ManuallyDrop; actual FrameRecords are empty; surviving root,
+sibling and directory allocations remain held. Constructor/clear history,
+full Context destruction/record finalization, arbitrary trees, Nyxus/Wasm
+refinement and IC rollback remain outside these contracts.
+
+Source-fixed pending scans and the root-only ancestor walk use checked bound2;
+the observer remains6, global comparison unwind36 and the normal90-second cap.
+Every default pointer, bounds, overflow, allocation and unwinding check remains.
+No supplied callback, ownership boolean or complete directory replaces the actual
+release/ChildSlot/retiring path.
+
+## Admission and controls
+
+The reader reconstructs exact selected source, binds the complete imported
+proof/tool source closure, canonical argv/cwd and a fixed full environment-key
+population, including absence. Original captured factory/SDK identities pass
+through receipt creation to reject staging-time HEAD drift. All authored
+assertions/covers are independently inventoried before execution; actual process
+exits, complete reports, source/tool checks and artifact seals remain required.
+
+False lost-enqueue and omitted-leaf-destructor claims each must fail at exactly
+their designated assertion, with all other checks admitted and covers reached.
+A separate resealed actual-destructor mutation must fail canonical source
+admission. Generated output remains ignored for independent root review.
 
 ```sh
 RUSTUP_AUTO_INSTALL=0 python3 -B verification/tools/store_retirement.py all
@@ -53,42 +65,30 @@ python3 -B verification/tools/store_retirement.py audit \
   --output /original/run --seal-sha256 ORIGINAL_SEAL
 ```
 
-The first frozen full two-generation pending-loop composition at `565e5cc5`
-reached the normal90-second cap (90.198s, 24.7million variables). No result was
-admitted. The next source-preserving checkpoint selects exactly one production
-loop iteration, changing its break to a false return and returning true after
-the unchanged dispatch. It checks parent removal and actual descendant enqueue
-without unrolling the second destruction. A separately supplied owned leaf drain
-is a distinct successor contract; it is not a combined history theorem.
+## Explicit research frontier
 
-The one-step pilot at `bd9e777b` passed all checks in57.464s. Its inherited
-metadata scope string was still broader than the executed step; it is an
-unqualified feasibility pilot only. The next frozen source corrects the scope
-and records the distinct leaf-drain contract explicitly.
+`adoption-research` retains an active reproduction of actual nonunit parent
+conversion over three supplied cells: adopt one child and intentionally omit
+one, stopping before pending drain. `converted-leaf-research` retains actual
+create/convert/pending-drain with Node's nonunit empty child group, a unit-child
+target, distinct target destructor and an ordinary native Box neighbor. Both are
+excluded from `all` and remain EXPERIMENTAL_UNQUALIFIED even if a later isolated
+run passes. The combined adopt/convert/omit history is not claimed. Unrun
+research negatives and the superseded combined caller are removed from source.
 
-The whole supplied four-cell adopt/convert/omit conversion at `3529419c` also
-capped at90seconds and is removed from active proof source. It is not admitted.
-A smaller actual nonunit parent-conversion checkpoint supplies a three-cell
-parent/retained/removed tree, adopts one child and intentionally omits one,
-then stops before pending drain. Separate child conversion is the next checkpoint;
-no combined recursive converter theorem is inferred. The reviewed six-entry
-allocation observer still bounds the actual populations without enlargement.
+Normal-cap findings retain their producer identities:
 
-Initial conversion preparation had a Python authoring syntax error and its
-subsequent unregistered command stopped at argparse. Neither ran a verifier.
+- `565e5cc5`: complete two-generation loop capped90.198s,24.7million variables.
+- `bd9e777b`: one-step feasibility passed57.464s; its inherited metadata scope
+  was overbroad, so it is only an unqualified preparation result.
+- `000b67f4`: independent leaf drain feasibility passed39.824s.
+- `3529419c`: whole four-cell adopt/convert/omit conversion capped90s.
+- `fbccb9ef`: smaller parent adoption/omission capped with inherited6/7 bounds.
+- `08a119c4`: detached converted-child caller capped with actual pending find
+  still at global36. `06144cea` corrected its exact find2 and adoption2 bounds;
+  both corrected pilots still capped at90s. No check was disabled or cap raised.
 
-The smaller adoption/omission history at `fbccb9ef` also capped with inherited
-list/ancestor bounds6/7. The next source tightens them to2 for the actual
-at-most-one pending entry and root-only ancestor walk; unwinding assertions
-remain checked, observer6/globalcomparison36/90s cap are unchanged. A separate
-actual create/convert/pending-drain caller uses Node's real nonunit empty child
-group and a unit-child target, checking target metadata, old binding refusal,
-ordinary-error drain and distinct source/target destructor counters. It has one
-ordinary native Box neighbor, not a persistent module-sibling proof. Neither
-checkpoint implies the complete parent+converted-child combined history.
-
-The first detached child caller at `08a119c4` capped because its actual
-pending-destructor `IterMut::find` retained global unwind36 despite its sole
-pending entry. Its exact positive/negative source-fixed find bounds are now2,
-with unwinding assertions retained. This is another finite population bound,
-not an assumed lookup/destructor contract or safety-check suppression.
+Initial conversion preparation had a Python authoring syntax error and an
+unregistered command stopped at argparse; neither ran a verifier. No SDK/runtime
+bug is confirmed; runtime-defect counter remains2. Formal conversion composition
+and complete Store frame destruction remain future work.
