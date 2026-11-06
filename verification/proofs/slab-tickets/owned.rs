@@ -288,12 +288,13 @@ impl Heap {
     #[ensures(forall<i> 2 <= i && i < 8 ==> (^*live).cell.inner.val_unsized()@[i] == (**live).cell.inner.val_unsized()@[i])]
     unsafe fn release_step_checked<'a>(&mut self,pointer:*mut u8,slab:*mut Slab,class:usize,
         mut live:Ghost<&mut LiveTicket<'a>>,mut own:Ghost<&mut Perm<*const Slab>>) {
+        ghost_let!(mut cell_token = &mut *live.cell.inner);
         unsafe {
             let was_full = (*Perm::as_mut(slab,ghost!(&mut **own))).live as usize == super::slots(class);
             (*Perm::as_mut(slab,ghost!(&mut **own))).live -= 1;
             let index = (pointer.addr() - slab.addr() - SLAB_HEADER) / super::stride(class);
             ghost! { word_alignment(pointer); };
-            write_link(pointer.cast::<u16>(),(*Perm::as_mut(slab,ghost!(&mut **own))).free,ghost!(&mut *live.cell.inner));
+            write_link(pointer.cast::<u16>(),(*Perm::as_mut(slab,ghost!(&mut **own))).free,ghost!(&mut **cell_token));
             (*Perm::as_mut(slab,ghost!(&mut **own))).free = index as u16;
             if was_full { self.link_import(slab,class,ghost!(&mut **own)); }
         }
@@ -331,6 +332,7 @@ fn owning_tickets_witness(mut image: TicketImage) {
     image.payload[8] = MaybeUninit::new(0xa5);
     let (slab,payload,parts) = ticket_parts_proof(&mut image);
     let (mut header,mut bytes) = ghost! {let TicketParts {header,bytes}=parts.into_inner();(header,bytes)}.split();
+    ghost_let!(mut header_token = &mut *header.inner);
     let before = snapshot!(bytes.inner.val_unsized()@);
     let cell_cut=snapshot!(8); let user_cut=snapshot!(1);
     let (c0,mut a0)=ghost!{bytes.inner.split_at_mut(cell_cut.into_ghost().into_inner())}.split();
@@ -346,6 +348,13 @@ fn owning_tickets_witness(mut image: TicketImage) {
     let _=snapshot!((payload as *const MaybeUninit<u8>).offset_logic_assoc(8,8));
     let _=snapshot!((payload as *const MaybeUninit<u8>).offset_logic_assoc(16,8));
     let _=snapshot!((payload as *const MaybeUninit<u8>).offset_logic_assoc(24,8));
+    proof_assert!(c0.guard().thin() == (slab as *const MaybeUninit<u8>).offset_logic(32));
+    proof_assert!(c1.guard().thin() == (slab as *const MaybeUninit<u8>).offset_logic(40));
+    proof_assert!(c2.guard().thin() == (slab as *const MaybeUninit<u8>).offset_logic(48));
+    proof_assert!(c3.guard().thin() == (slab as *const MaybeUninit<u8>).offset_logic(56));
+    proof_assert!(c4.guard().thin() == (slab as *const MaybeUninit<u8>).offset_logic(64));
+    proof_assert!(encoded(c0.inner.val_unsized()@,3u16) && encoded(c2.inner.val_unsized()@,0u16));
+    proof_assert!(encoded(c3.inner.val_unsized()@,NO_SLOT));
     let neighbor_pointer=unsafe{cell_add(slab.cast(),40,ghost!(&*c1.inner))};
     let mut neighbor=ghost!{LiveTicket{pointer:neighbor_pointer,index:1,cell:c1.into_inner()}};
     let mut owner=ghost!{SlabOwner{cells:[Some(c0.into_inner()),None,Some(c2.into_inner()),Some(c3.into_inner()),Some(c4.into_inner())]}};
@@ -357,12 +366,12 @@ fn owning_tickets_witness(mut image: TicketImage) {
     let neighbor_before=snapshot!(neighbor_view@);
     let mut heap=Heap{partial_heads:[[ptr::null_mut();77];2],pages:[[ptr::null_mut();8];1]};
     unsafe {
-        heap.link_import(slab,0,ghost!(&mut *header.inner));
-        heap.unlink_checked(slab,0,ghost!(&mut *header.inner));
-        heap.link_import(slab,0,ghost!(&mut *header.inner));
+        heap.link_import(slab,0,ghost!(&mut **header_token));
+        heap.unlink_checked(slab,0,ghost!(&mut **header_token));
+        heap.link_import(slab,0,ghost!(&mut **header_token));
     }
     let heap_before=snapshot!(heap);
-    let p2=unsafe{heap.pop_checked(slab,0,0,ghost!(2usize),ghost!(0u16),ghost!(&mut *header.inner),
+    let p2=unsafe{heap.pop_checked(slab,0,0,ghost!(2usize),ghost!(0u16),ghost!(&mut **header_token),
         ghost!(&*owner.cells[2].as_ref().unwrap().inner))};
     let mut ticket2=ghost!{take_cell(&mut *owner,2,p2)};
     proof_assert!(key(owner.cells[2]) == None);
@@ -370,7 +379,7 @@ fn owning_tickets_witness(mut image: TicketImage) {
     ghost_let!(mut token2=&mut *r2.inner);
     let user2=unsafe{bytes_view(p2,1,ghost!(&mut **token2))};
     user2[0]=MaybeUninit::new(0x5a);
-    let p0=unsafe{heap.pop_checked(slab,0,0,ghost!(0usize),ghost!(3u16),ghost!(&mut *header.inner),
+    let p0=unsafe{heap.pop_checked(slab,0,0,ghost!(0usize),ghost!(3u16),ghost!(&mut **header_token),
         ghost!(&*owner.cells[0].as_ref().unwrap().inner))};
     let mut ticket0=ghost!{take_cell(&mut *owner,0,p0)};
     let (mut r0,pad0)=ghost!{ticket0.cell.inner.split_at_mut(user_cut.into_ghost().into_inner())}.split();
@@ -380,29 +389,29 @@ fn owning_tickets_witness(mut image: TicketImage) {
     let user0_before=snapshot!(user0@);
     proof_assert!(p0 != p2 && neighbor_pointer != p2 && neighbor_pointer != p0);
     drop(user2);drop(token2);drop(r2);drop(pad2);
-    unsafe{heap.release_checked(p2,slab,0,ticket2,ghost!(&mut *header.inner),owner.borrow_mut())};
+    unsafe{heap.release_checked(p2,slab,0,ticket2,ghost!(&mut **header_token),owner.borrow_mut())};
     proof_assert!(header.inner.val().free == 2u16 && header.inner.val().live == 2u16);
     proof_assert!(encoded(contents(owner.cells[2]),3u16));
     proof_assert!(encoded(contents(owner.cells[3]),NO_SLOT));
     proof_assert!(user0@ == *user0_before && neighbor_view@ == *neighbor_before);
-    let reused=unsafe{heap.pop_checked(slab,0,0,ghost!(2usize),ghost!(3u16),ghost!(&mut *header.inner),
+    let reused=unsafe{heap.pop_checked(slab,0,0,ghost!(2usize),ghost!(3u16),ghost!(&mut **header_token),
         ghost!(&*owner.cells[2].as_ref().unwrap().inner))};
     let ticket2_again=ghost!{take_cell(&mut *owner,2,reused)};
     proof_assert!(reused == p2 && key(owner.cells[2]) == None);
-    let p3=unsafe{heap.pop_checked(slab,0,0,ghost!(3usize),ghost!(NO_SLOT),ghost!(&mut *header.inner),
+    let p3=unsafe{heap.pop_checked(slab,0,0,ghost!(3usize),ghost!(NO_SLOT),ghost!(&mut **header_token),
         ghost!(&*owner.cells[3].as_ref().unwrap().inner))};
     let ticket3=ghost!{take_cell(&mut *owner,3,p3)};
     proof_assert!(header.inner.val().free == NO_SLOT && header.inner.val().live == 4u16);
-    let p4=unsafe{heap.bump_checked(slab,0,0,ghost!(&mut *header.inner),
+    let p4=unsafe{heap.bump_checked(slab,0,0,ghost!(&mut **header_token),
         ghost!(&*owner.cells[4].as_ref().unwrap().inner))};
     let ticket4=ghost!{take_cell(&mut *owner,4,p4)};
     proof_assert!(header.inner.val().bump == 5u16 && header.inner.val().live == 5u16);
     proof_assert!(user0@ == *user0_before && neighbor_view@ == *neighbor_before);
-    unsafe{heap.release_checked(p4,slab,0,ticket4,ghost!(&mut *header.inner),owner.borrow_mut())};
-    unsafe{heap.release_checked(p3,slab,0,ticket3,ghost!(&mut *header.inner),owner.borrow_mut())};
+    unsafe{heap.release_checked(p4,slab,0,ticket4,ghost!(&mut **header_token),owner.borrow_mut())};
+    unsafe{heap.release_checked(p3,slab,0,ticket3,ghost!(&mut **header_token),owner.borrow_mut())};
     drop(user0);drop(token0);drop(r0);drop(pad0);
-    unsafe{heap.release_checked(p0,slab,0,ticket0,ghost!(&mut *header.inner),owner.borrow_mut())};
-    unsafe{heap.release_checked(reused,slab,0,ticket2_again,ghost!(&mut *header.inner),owner.borrow_mut())};
+    unsafe{heap.release_checked(p0,slab,0,ticket0,ghost!(&mut **header_token),owner.borrow_mut())};
+    unsafe{heap.release_checked(reused,slab,0,ticket2_again,ghost!(&mut **header_token),owner.borrow_mut())};
     proof_assert!(header.inner.val().free == 2u16 && header.inner.val().bump == 5u16 && header.inner.val().live == 1u16);
     proof_assert!(encoded(contents(owner.cells[2]),0u16) && encoded(contents(owner.cells[0]),3u16));
     proof_assert!(encoded(contents(owner.cells[3]),4u16) && encoded(contents(owner.cells[4]),NO_SLOT));
@@ -411,7 +420,7 @@ fn owning_tickets_witness(mut image: TicketImage) {
     proof_assert!(frame(*heap_before,heap,slab));
     drop(neighbor_view);drop(neighbor_token);drop(nr);drop(np);
     drop(neighbor);drop(owner);
-    drop(rest);drop(a3);drop(a2);drop(a1);drop(a0);drop(bytes);drop(header);
+    drop(rest);drop(a3);drop(a2);drop(a1);drop(a0);drop(bytes);drop(header_token);drop(header);
     proof_assert!(image.payload[8]@ == Some(0xa5u8));
     proof_assert!(image.header.bump == 5u16 && image.header.live == 1u16 && image.header.free == 2u16);
     proof_assert!(image.payload@.subsequence(40,224) == before.subsequence(40,224));
