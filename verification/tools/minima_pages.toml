@@ -1,6 +1,23 @@
 [files]
+"minima-pages/kani/drop.rs" = "af8e28ed994f7f08ac19b89a70db856de211e95b78095f3453918b42c5edfb45"
 "minima-pages/kani/history.rs" = "b818bb499dc2e81ec926911a0732eff71ae147829c30d1b46b6db848b712bf14"
-"minima-pages/kani/resources.rs" = "35a2d1b316650fea9bfdd17fad1bc6aeed9ca965578fed4183a63ea7ccf7ee0a"
+"minima-pages/kani/negative.rs" = "9753fc4d838edfff67fc0bc5f726b265bc655c557f4d7b149709b7010196a43b"
+"minima-pages/kani/resources.rs" = "69d0140d670e01db9e1de871ff593e443a629f7d3c58ca97ead85f051ddc19c1"
 
 [suites.minima-pages-history]
 "storage::proofs::projected_directory_retirement_reuses_same_real_page_resource" = ["minima-pages/kani/history.rs::projected_directory_retirement_reuses_same_real_page_resource", "minima-pages/kani/resources.rs::reserve"]
+
+[suites.minima-pages-drop]
+"storage::proofs::projected_nonempty_collection_drop_releases_only_its_owned_page" = ["minima-pages/kani/drop.rs::projected_nonempty_collection_drop_releases_only_its_owned_page", "minima-pages/kani/resources.rs::reserve"]
+
+[suites.minima-pages-transfer-negative]
+"storage::proofs::negative_disarmed_transfer_releases_its_page" = ["minima-pages/kani/negative.rs::negative_disarmed_transfer_releases_its_page"]
+
+[suites.minima-pages-owner-negative]
+"storage::proofs::negative_retired_directory_owner_remains_live" = ["minima-pages/kani/negative.rs::negative_retired_directory_owner_remains_live"]
+
+[suites.minima-pages-generation-negative]
+"storage::proofs::negative_directory_reuse_accepts_old_generation" = ["minima-pages/kani/negative.rs::negative_directory_reuse_accepts_old_generation", "minima-pages/kani/resources.rs::reserve"]
+
+[suites.minima-pages-neighbor-negative]
+"storage::proofs::negative_directory_retirement_releases_linear_neighbor" = ["minima-pages/kani/negative.rs::negative_directory_retirement_releases_linear_neighbor"]

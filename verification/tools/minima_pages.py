@@ -29,8 +29,18 @@ MANIFEST = Path(__file__).with_suffix('.toml')
 BYTE_WRITER = ROOT / 'verification/proofs/minima-bytes/creusot/memory.rs'
 MEMORY = [kani.PLATFORM / 'memory.rs', *[kani.PLATFORM / ('memory/' + name + '.rs')
            for name in ('error', 'region', 'page_pool')]]
-SUITES = {'history': ('history.rs', {'storage::proofs::projected_directory_retirement_reuses_same_real_page_resource'})}
-NEGATIVES = {}
+SUITES = {
+    'history': ('history.rs', {'storage::proofs::projected_directory_retirement_reuses_same_real_page_resource'}),
+    'drop': ('drop.rs', {'storage::proofs::projected_nonempty_collection_drop_releases_only_its_owned_page'}),
+}
+NEGATIVES = {
+    'transfer-negative': ('negative_disarmed_transfer_releases_its_page', 'NEGATIVE_CONTROL_MINIMA_TRANSFER_RELEASE'),
+    'owner-negative': ('negative_retired_directory_owner_remains_live', 'NEGATIVE_CONTROL_MINIMA_DIRECTORY_OWNER'),
+    'generation-negative': ('negative_directory_reuse_accepts_old_generation', 'NEGATIVE_CONTROL_MINIMA_DIRECTORY_GENERATION'),
+    'neighbor-negative': ('negative_directory_retirement_releases_linear_neighbor', 'NEGATIVE_CONTROL_MINIMA_DIRECTORY_NEIGHBOR'),
+}
+for name,(function,_) in NEGATIVES.items():
+    SUITES[name] = ('negative.rs', {'storage::proofs::' + function})
 NATIVE_TESTS = (
     'borrowed_allocation_preserves_root_counts_and_returns_abandoned_pages',
     'dense_directory_keeps_one_root_reference_and_releases_every_owned_page',
@@ -104,8 +114,8 @@ def selected_storage():
     source, library = PRODUCT.read_text(), LIB.read_text()
     constants = [line for text in (source, library) for line in text.splitlines()
                  if any(line.startswith(prefix + name + ':') for prefix in ('const ', 'pub const ')
-                        for name in ('LIVE', 'INLINE_PAGES', 'BLOCK_BYTES', 'NODES_PER_BLOCK'))]
-    kani.require(len(constants) == 4, 'Minima projection geometry changed')
+                        for name in ('LIVE', 'INLINE_PAGES', 'NODE_BYTES', 'BLOCK_BYTES', 'NODES_PER_BLOCK'))]
+    kani.require(len(constants) == 5, 'Minima projection geometry changed')
     declarations = [minima_owner.declaration(source, marker) for marker in (
         'pub struct CollectionId {', 'struct Owner {', 'struct Slot {', 'struct Page {')]
     declarations += [complete_item(source, marker) for marker in (
