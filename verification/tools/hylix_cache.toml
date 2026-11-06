@@ -1,8 +1,8 @@
 [files]
-"hylix-cache/kani/negative.rs" = "bd67cc8905c504df326d5f13c8e8862a3505212dc81fb36176fa22372329f483"
-"hylix-cache/kani/positive.rs" = "28b75c5ba3d934b851ba31954baa126b5bfbf2c76106a6125717048b357e0587"
+"hylix-cache/kani/negative.rs" = "6587af7a26c46eaa7642204df2982962e5edfc537dce8b8c8cb903ea897a1553"
+"hylix-cache/kani/positive.rs" = "17c216e5a6b1f3687118648331ab9ce9e10fd16d88d9dc6a2c6122f819355963"
 "hylix-cache/kani/provider.rs" = "623789eab4b930013ea2c7f14e1da9801882c6a2aa82060b3d878e38b2cb465a"
-"hylix-cache/kani/support.rs" = "d9352170481ade24b03c2115f67c0b8fdd3f7fa1d6d11d1dbc95e996a089b3b7"
+"hylix-cache/kani/support.rs" = "6e34edd216f9a9da6ad8d081db16a752295550626368fd2d321a9d9dae795c36"
 
 [suites.hylix-cache-slab_codec_round_trip]
 "arena::proofs::actual_slab_codec_round_trip" = ["hylix-cache/kani/positive.rs::actual_slab_codec_round_trip"]
@@ -21,6 +21,9 @@
 
 [suites.hylix-cache-header_publication_and_generation_reuse]
 "arena::proofs::actual_header_publication_and_generation_reuse" = ["hylix-cache/kani/positive.rs::actual_header_publication_and_generation_reuse"]
+
+[suites.hylix-cache-header_hash_geometry_for_all_words]
+"arena::proofs::actual_header_hash_geometry_for_all_words" = ["hylix-cache/kani/positive.rs::actual_header_hash_geometry_for_all_words"]
 
 [suites.hylix-cache-discard_clears_pending_caches_without_publication]
 "arena::proofs::actual_discard_clears_pending_caches_without_publication" = ["hylix-cache/kani/positive.rs::actual_discard_clears_pending_caches_without_publication"]

@@ -66,3 +66,9 @@ fn cached(arena: &Arena<Image>, at: u64) -> (u64, Slab) {
 fn writes(arena: &Arena<Image>) -> usize { arena.working.memory.borrow().writes.len() }
 fn reads(arena: &Arena<Image>) -> usize { arena.working.memory.borrow().reads.get() }
 fn block(offset: u64, generation: u64) -> Block { Block { offset, generation } }
+fn header_generation_in_slot_one() -> u64 {
+    // This named bounded history fixes exactly the16 hash-input bits. All
+    // other48 bits, including the top bit, remain symbolic. Hash geometry is
+    // checked separately over every u64 rather than inferred from this seed.
+    (kani::any::<u64>() & !(0xffu64 | (0xffu64 << 26))) | 1
+}

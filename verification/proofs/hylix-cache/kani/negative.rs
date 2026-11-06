@@ -2,7 +2,7 @@
 #[kani::unwind(66)]
 fn negative_header_slot_is_enough_for_identity() {
     let arena = fixture(true, true);
-    let a = block(6144, kani::any::<u64>() | 1);
+    let a = block(6144, header_generation_in_slot_one());
     let collision = block(a.offset + 32, a.generation);
     arena.cache_header(a, Header { generation: a.generation, len: 17, class: 1 });
     assert!(arena.cached_header(a).is_some(), "retained positive exact key is present");
@@ -13,7 +13,7 @@ fn negative_header_slot_is_enough_for_identity() {
 #[kani::unwind(66)]
 fn negative_retired_header_remains_cached() {
     let mut arena = fixture(true, true);
-    let a = block(6144, kani::any::<u64>() | 1);
+    let a = block(6144, header_generation_in_slot_one());
     arena.cache_header(a, Header { generation: a.generation, len: 17, class: 1 });
     arena.invalidate_header(a);
     assert!(arena.cached_header(a).is_none(), "actual retirement removes its exact key");

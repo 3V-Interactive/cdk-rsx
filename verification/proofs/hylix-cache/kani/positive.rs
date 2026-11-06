@@ -78,11 +78,12 @@ fn actual_invalid_descriptor_reads_reject_before_io() {
 #[kani::proof]
 #[kani::unwind(66)]
 fn actual_header_exact_keys_and_invalidation() {
+    let generation: u64 = kani::any();
+    if Arena::<Image>::header_cache_slot(block(6144, generation)) != 1 { return; }
     let mut arena = fixture(true, true);
-    let generation: u64 = kani::any::<u64>() | 1;
     let a = block(6144, generation);
     let collision = block(6208, generation ^ (1 << 12));
-    let neighbor = block(6272, generation ^ 1);
+    let neighbor = block(6272, generation ^ 4);
     let header = Header { generation, len: kani::any::<u64>() & LENGTH_MASK, class: 3 };
     let beside = Header { generation: neighbor.generation, len: kani::any::<u32>() as u64, class: 1 };
     arena.cache_header(a, header);
@@ -102,8 +103,9 @@ fn actual_header_exact_keys_and_invalidation() {
 #[kani::proof]
 #[kani::unwind(66)]
 fn actual_header_publication_and_generation_reuse() {
+    let generation: u64 = kani::any();
+    if Arena::<Image>::header_cache_slot(block(6144, generation)) != 1 { return; }
     let mut arena = fixture(true, true);
-    let generation: u64 = kani::any::<u64>() | 1;
     let a = block(6144, generation);
     let old = Header { generation, len: kani::any::<u64>() & LENGTH_MASK, class: 3 };
     arena.cache_header(a, old);
@@ -118,6 +120,19 @@ fn actual_header_publication_and_generation_reuse() {
     assert!(u64::from_le_bytes(image.bytes[at+8..at+16].try_into().unwrap()) == LIVE | (next.class as u64) << 56 | next.len, "header length and class are published before cache observation");
     assert!(image.writes.len() == 1 && image.writes[0] == (replacement.offset - HEADER_BYTES, 16), "save header issues one complete exact write");
     kani::cover!(next.len != old.len, "old generation invalidated and different header installed");
+}
+
+#[kani::proof]
+#[kani::unwind(66)]
+fn actual_header_hash_geometry_for_all_words() {
+    let generation: u64 = kani::any();
+    let token = block(kani::any(), generation);
+    let slot = Arena::<Image>::header_cache_slot(token);
+    assert!(slot < HEADER_CACHE_ENTRIES, "every full-width generation selects an actual cache slot");
+    assert!(slot == Arena::<Image>::header_cache_slot(block(kani::any(), generation)), "offsets cannot substitute for the exact-key comparison");
+    assert!(slot == Arena::<Image>::header_cache_slot(block(token.offset, generation ^ (1 << 12))), "the declared generation change collides for every input word");
+    assert!(slot != Arena::<Image>::header_cache_slot(block(token.offset, generation ^ 4)), "the neighbor perturbation selects a distinct slot for every input word");
+    kani::cover!(generation > u64::MAX / 2 && slot == 15, "full-width high generations reach the last actual slot");
 }
 
 #[kani::proof]

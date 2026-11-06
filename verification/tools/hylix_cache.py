@@ -48,6 +48,7 @@ POSITIVES = (
     'actual_invalid_descriptor_reads_reject_before_io',
     'actual_header_exact_keys_and_invalidation',
     'actual_header_publication_and_generation_reuse',
+    'actual_header_hash_geometry_for_all_words',
     'actual_discard_clears_pending_caches_without_publication',
 )
 SUITES = {name.removeprefix('actual_'): ('positive.rs', {'arena::proofs::' + name})
