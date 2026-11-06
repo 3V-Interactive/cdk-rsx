@@ -5,16 +5,6 @@ use creusot_std::invariant::Guarded;
 use core::mem::MaybeUninit;
 
 #[logic(open(self))]
-fn small_class_scope(class: usize) -> bool { class == 0usize || class == 15usize }
-#[logic(open(self))]
-fn cell_width(class: usize) -> usize { if class == 0usize { 8usize } else { 128usize } }
-#[logic(open(self))]
-fn capacity(class: usize) -> usize { if class == 0usize { 28usize } else { 3usize } }
-#[logic(open(self))]
-fn extent(class: usize) -> usize { if class == 0usize { 256usize } else { 256usize } }
-#[logic(open(self))]
-fn requested(class: usize) -> usize { if class == 0usize { 1usize } else { 121usize } }
-#[logic(open(self))]
 fn encoded(bytes: creusot_std::logic::Seq<MaybeUninit<u8>>, word: u16) -> bool {
     pearlite! { 2 <= bytes.len() && bytes[0]@ == Some(word as u8)
         && bytes[1]@ == Some((word >> 8usize) as u8) }
