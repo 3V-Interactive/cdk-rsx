@@ -5,6 +5,7 @@
 #[requires(count@ + 1 <= fanout@ * (max_child@ + 1))]
 #[requires(if root { max_child@ < count@ } else { fanout@ / 2 * (min_child@ + 1) <= count@ + 1 })]
 #[ensures(2 <= result@.len() && result@.len() <= fanout@)]
+#[ensures(result@.len() - 1 <= count@)]
 #[ensures(forall<i> 0 <= i && i < result@.len() ==> min_child@ <= result@[i]@ && result@[i]@ <= max_child@)]
 #[ensures(forall<i> 0 <= i && i < result@.len() ==> result@[i]@ ==
     (count@ - (result@.len() - 1)) / result@.len() +
