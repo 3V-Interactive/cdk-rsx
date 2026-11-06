@@ -185,6 +185,16 @@ Direct callback translation and finite native execution retain their separate
 unqualified/frontend and native-only status. General callback ownership remains
 open. Store's seven root integration tests also pass.
 
+After independent review reconciliation, root removed the completed buddy,
+Store, Hylix, VecBounds, resize, admission-repair and two review worktrees and
+their generated output. Exact independent factory/SDK roots were clean, every
+tip was integrated, all 2,742 inspected locks were available, and no own-user
+process command, working directory, executable or descriptor referenced those
+paths. Authored notes and original source identities remain committed. Active
+slab and review-repair lanes, installed tools and the initial comparison
+baseline were preserved. A separate current-process audit found no hung,
+stopped, blocked or zombie own-user process; no process was terminated.
+
 B8-6's named fallback merged after root source review, exact independent
 inventory/report reconsumption (12 reports/96 goals/96 closed leaves), all three
 logical controls, strict generic-copy erasure rejection and native compiler/
