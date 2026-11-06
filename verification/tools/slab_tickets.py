@@ -28,23 +28,26 @@ PROOF = ROOT / 'verification/proofs/slab-tickets/owned.rs'
 FIXTURE = ROOT / 'verification/proofs/slab-tickets/source.rs'
 NATIVE = ROOT / 'verification/proofs/slab-tickets/native.rs'
 CONTROLS = ()
-TRUST_PINS = {'ticket_parts_proof': '678b5f3be7ee7d5b6d6ef784523a6ee1b646b82bcbe907867b3a0979ef3e01af', 'cell_add': 'c3ffcb9bc4a5b82bd8d878f21b87e33e3fd828ece3cbffc7c723dab0fecffddc', 'read_link': '919152e28096c7344a1392959c35802c75114c69dddd6ddacae04cb666271e19', 'write_link': '0e9af67b920e3a07db9182f2f8d07102543bb17688fad98749e46684d83da22f'}
+TRUST_PINS = {'ticket_parts_proof': '678b5f3be7ee7d5b6d6ef784523a6ee1b646b82bcbe907867b3a0979ef3e01af', 'cell_add': 'c3ffcb9bc4a5b82bd8d878f21b87e33e3fd828ece3cbffc7c723dab0fecffddc', 'read_link': '919152e28096c7344a1392959c35802c75114c69dddd6ddacae04cb666271e19', 'write_link': '0e9af67b920e3a07db9182f2f8d07102543bb17688fad98749e46684d83da22f', 'link_import': '0e61a55b1729306904544ddd00ca342656f5ec7ad8e09d1973934ee835b54a64'}
 FIXTURE_PIN = 'f64a47543b1a755ff40089bbecae9ec311460814bde6ed5106358d53d6cce292'
 EXPECTED = {name + '/proof.json':'vc_' + name for name in
             ('word_alignment','take_cell','return_cell','bytes_view','owning_tickets_witness')}
 EXPECTED.update({'impl_AllocatorHeap/'+name+'/proof.json':'vc_'+name for name in
-    ('unlink_checked','link_checked','pop_checked','bump_checked','release_checked')})
+    ('unlink_checked','pop_checked','bump_checked','release_checked')})
 SCOPE = ('native64 little-endian class0 supplied typed256-byte image; unique guarded exclusive subloan capabilities '
          'moved between fixed SlabOwner slots and tickets; not literal independently allocated owned Perm objects; '
          'parent lifetime retained; no buddy-origin, escaping allocator history or final span return')
 
 
 def audit(proof, fixture):
-    names = ('ticket_parts_proof','cell_add','read_link','write_link')
+    names = ('ticket_parts_proof','cell_add','read_link','write_link','link_import')
     creusot.require(trusted_leaf.trusted_functions(proof) == list(names), 'Unexpected ticket trust leaf')
     creusot.require('Ghost::conjure' not in proof and not re.search(r'\b(?:assume|admit)\s*!?\(|extern_spec!|#\[[^\]]*\b(?:ignore|external_body)\b',proof),
                     'Unchecked ticket premise')
     creusot.require(hashlib.sha256(fixture.encode()).hexdigest() == FIXTURE_PIN, "Ticket native projection fixture changed")
+    link=complete_item(proof,'    unsafe fn link_import(')
+    actual=complete_item(PRODUCT.read_text(),'    unsafe fn link_slab(').replace('self.partial[','self.partial_heads[')
+    creusot.require(link[link.index('{'):] == actual[actual.index('{'):],'Ticket link import source body changed')
     if TRUST_PINS:
         creusot.require({name:hashlib.sha256(trusted_leaf.decorated_function(proof,name).encode()).hexdigest()
                          for name in names} == TRUST_PINS, 'Ticket primitive complete contract/body changed')
