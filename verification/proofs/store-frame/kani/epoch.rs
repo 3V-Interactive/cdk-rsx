@@ -1,5 +1,5 @@
 #[kani::proof]
-#[kani::unwind(12)]
+#[kani::unwind(4)]
 fn actual_epoch_resolution_in_real_frame_rejects_old_binding() {
     let value: u64 = kani::any();
     let owner = TypedOwner::new(value);

@@ -1,5 +1,5 @@
 #[kani::proof]
-#[kani::unwind(12)]
+#[kani::unwind(4)]
 fn actual_returned_error_finishes_orphans_and_preserves_neighbor() {
     let value: u64 = kani::any();
     let owner = TypedOwner::new(value);

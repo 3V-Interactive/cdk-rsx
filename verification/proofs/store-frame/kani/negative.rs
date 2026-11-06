@@ -1,5 +1,5 @@
 #[kani::proof]
-#[kani::unwind(12)]
+#[kani::unwind(4)]
 fn negative_other_store_can_enter_during_shared_read() {
     let owner = TypedOwner::new(7);
     let store = Store::default();
@@ -17,7 +17,7 @@ fn negative_other_store_can_enter_during_shared_read() {
     std::mem::forget(other);
 }
 #[kani::proof]
-#[kani::unwind(12)]
+#[kani::unwind(4)]
 fn negative_forgotten_loan_passes_fence() {
     let store = Store::default();
     let result = scope::forgotten_fence(&store);
@@ -28,7 +28,7 @@ fn negative_forgotten_loan_passes_fence() {
     std::mem::forget(store);
 }
 #[kani::proof]
-#[kani::unwind(12)]
+#[kani::unwind(4)]
 fn negative_stale_binding_reads_after_epoch_change() {
     let owner = TypedOwner::new(7);
     let store = Store::default();

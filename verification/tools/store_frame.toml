@@ -1,13 +1,15 @@
 [files]
-"store-frame/kani/epoch.rs" = "c36c73d21e4712999d0b14d93d8aafae1d3689dde717102f373a360b391137e9"
-"store-frame/kani/frames.rs" = "53ffcba5524965cd7f9fa9beb183048aa2073f2441602d864f836657beb6db37"
-"store-frame/kani/negative.rs" = "0ce3f9a0e651524dbdd3455a435695f5afd9bbb41020e0dfb836dd7a79e5ee9a"
+"store-frame/kani/epoch.rs" = "6f296455e53db6b858f6e7049dc52519c170d055b2413afe53a3513d5564d22d"
+"store-frame/kani/frames.rs" = "edfd9420cd2b02dcfc5ef1dd0fef06a6b141eb5618276c5694700b3f6722b22c"
+"store-frame/kani/negative.rs" = "07a9f11fb4209190fab66cb2998f2c5b38a6fdde55f6de840b95deae9a620d54"
 "store-frame/kani/observations.rs" = "5b2488d7fc5a3f4c8c2552fa083890c2f71a654b17d1d8ba6540f1c838f8985b"
-"store-frame/kani/retire.rs" = "5bdda8eeafa87b2a25e67315824ee7c7fa07fb247d6ca77399f2dc0e42ac7995"
+"store-frame/kani/retire.rs" = "ed44ba25d15160476b72ce907628f4fb907e4990d355325b9072bb0e9e546c1a"
 "store-frame/kani/support.rs" = "4c82a417d05ec92aa1c69ad8934c7f3b4b585e4d3cb99fdf2f85ef08829f32fa"
 
 [suites.store-frame-frames]
-"proofs::cases::actual_public_frames_exclude_every_other_store_and_restore_loans" = ["store-frame/kani/frames.rs::actual_public_frames_exclude_every_other_store_and_restore_loans"]
+"proofs::cases::actual_read_frame_derives_global_exclusion_for_typed_aliases" = ["store-frame/kani/frames.rs::actual_read_frame_derives_global_exclusion_for_typed_aliases"]
+"proofs::cases::actual_write_frame_preserves_dynamic_counter_on_failed_alias" = ["store-frame/kani/frames.rs::actual_write_frame_preserves_dynamic_counter_on_failed_alias"]
+"proofs::cases::actual_error_completion_releases_active_for_neighbor_context" = ["store-frame/kani/frames.rs::actual_error_completion_releases_active_for_neighbor_context"]
 
 [suites.store-frame-retire]
 "proofs::cases::actual_returned_error_finishes_orphans_and_preserves_neighbor" = ["store-frame/kani/retire.rs::actual_returned_error_finishes_orphans_and_preserves_neighbor"]
