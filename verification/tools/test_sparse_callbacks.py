@@ -97,6 +97,15 @@ class RootAdmission(unittest.TestCase):
             with self.assertRaises(RuntimeError):
                 callbacks.verify_root_stage(out)
 
+    def test_erasure_diagnostic_names_the_checked_shadow_exactly(self):
+        expected = 'error: failed #[erasure] check for ' + callbacks.ROOT_ERASURE_TARGET
+        log = expected + '\nerror: could not compile `fixture` (lib) due to 1 previous error\nError: Compilation failed\n'
+        callbacks.creusot.require_erasure_rejection(log, 1, callbacks.ROOT_ERASURE_TARGET)
+        for changed in (log.replace(callbacks.ROOT_ERASURE_TARGET, 'memory::VecMemory::check_range'),
+                        log + 'error: unrelated failure\n'):
+            with self.subTest(changed=changed), self.assertRaises(RuntimeError):
+                callbacks.creusot.require_erasure_rejection(changed, 1, callbacks.ROOT_ERASURE_TARGET)
+
     def test_equal_content_staged_file_symlink_is_refused(self):
         with tempfile.TemporaryDirectory() as directory:
             out = Path(directory); callbacks.root_stage(out)
