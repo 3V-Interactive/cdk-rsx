@@ -30,7 +30,8 @@ typed old/new cells. Rust Global supplies Box ownership and Vec buffers in place
 of Nyxus. This is native64 executing selected retained code, not a Nyxus allocator
 refinement or Wasm ABI theorem. Symbolic contract tags do not certify admission.
 Concrete old/new records move the same Box payload. Unit child groups, one root
-or detached owner, and one unrelated root in another Store bound the fixture.
+or detached owner, and an unrelated native Box value bound the fixture.
+Unrelated module preservation is checked by the complete SDK native witness.
 The root is constructed and converted in one borrowed Context; cross-frame
 public conversion and completion are covered only by the native witnesses.
 Native TLS supplies the frame-control carrier. Actual Hylix `FrameRecords`,
@@ -103,3 +104,9 @@ The initial root symbolic caller at `0089617a` timed out at the unchanged
 one Context, preserving the data, epoch, ownership, typed destruction and
 unrelated-owner assertions while avoiding repeated frame construction. This
 changes the finite caller scope, not the production conversion body or checks.
+
+A two-Store version of that compact caller at `45efd0b1` also capped at
+90 seconds without a checkset. The final formal root caller supplies an
+unrelated initialized native Box value rather than constructing a second Store
+root. Its guarantee is physical neighbor preservation under the supplied
+allocator; the native owning client carries unrelated module preservation.
