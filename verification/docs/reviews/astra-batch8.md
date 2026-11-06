@@ -86,3 +86,33 @@ run or historical relabeling. An unused compiler downloaded into that worker's
 private product cache was not consumed by the isolated Kani runs; root verified
 their compiler identities and removed the unused cache after a process/lease
 audit. The explicit proof-only environment rule now prevents that setup path.
+
+## Slab source and admission delta
+
+A separate actual Astra MAX review inspected frozen slab proof source
+`05ac3313f7941c9d280e439de365972df6e35821` and the admission/native delta
+`44fa6fb41a50e4d1f2774304d9556f8a605dd445`, with SDK16. It found no substantive
+ownership or source-correspondence blocker within the stated ordinary-policy,
+classes-0/15, supplied-span scope. The review checked construction of the
+nonmonotone free chain and three-header list, distinct real cell permissions,
+requested/padding loans, and release consuming the whole-stride ticket only
+after its subloans end. The selected pop/release statements match the SDK;
+the prebound index is overwritten before use.
+
+The native word checks exercise an eight-byte cell. General tail framing for
+the larger stride and same-owner raw operations remain explicit standard-memory
+premises; the finite witness does not prove those general laws. A one-byte
+request's release writes the first two bytes, including one padding byte, while
+preserving the rest of that stride. Other live cells and the class-0 outer
+backing remain separate frames. No buddy/PageSource origin, external capability
+history, final span return or universal Rust aliasing theorem is inferred.
+
+A further source-only delta review inspected
+`3879d6eee85e9739cfe192c7169e71058717831d` versus `44fa6fb4` and closed all
+three assigned admission points: retained and sealed parsed manifest bytes,
+full authored failure-Obligation identities, and an `all` action that includes
+native execution while reconsuming one complete in-memory producer family.
+No source blocker remained. Neither review ran compilers, provers, tests or
+installations, or audited qualification artifacts. The later control replay and
+any proof-side selector changes require their own recorded qualification;
+these source reviews do not qualify an unfinished cohort.
