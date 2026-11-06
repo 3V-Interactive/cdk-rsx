@@ -77,6 +77,16 @@ class LifetimeTests(unittest.TestCase):
         moved = (lane.PROOFS/'double_release.rs').read_text()
         self.assertEqual(moved.count('allocation.release();'), 2)
 
+    def test_symbolic_queries_cover_every_field_and_neighbor_byte(self):
+        values = range(256)
+        for bands, page_bands in ((2, 1), (3, 2)):
+            self.assertEqual({((v//77)%bands, v%77) for v in values},
+                             {(b, c) for b in range(bands) for c in range(77)})
+            self.assertEqual({((v//8)%page_bands, v%8) for v in values},
+                             {(b, c) for b in range(page_bands) for c in range(8)})
+        self.assertEqual({40+v%216 for v in values}, set(range(40,256)))
+        self.assertEqual(set(values), set(range(256)))
+
     def test_native_complement_calls_full_real_allocate_and_release(self):
         source = (lane.PROOFS/'native.rs').read_text()
         self.assertIn('heap.allocate(&mut source, layout, WritePriority(priority))', source)

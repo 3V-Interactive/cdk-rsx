@@ -115,9 +115,9 @@ fn lifecycle<const B: usize, const P: usize>(priority: u8, frame: u8, offset: u8
     // Query every untouched partial head and every page bin without a scan.
     let other_class = offset as usize % CLASSES;
     assert!(heap.partial[domain][other_class].is_null(), "all selected-domain heads are empty");
-    let other_band = offset as usize % B;
+    let other_band = (offset as usize / CLASSES) % B;
     assert!(heap.partial[other_band][other_class].is_null(), "other partial heads retain null frames");
-    assert!(heap.pages[offset as usize % P][offset as usize % ORDERS].is_null(), "page-bin frame");
+    assert!(heap.pages[(offset as usize / ORDERS) % P][offset as usize % ORDERS].is_null(), "page-bin frame");
     let returns = heap.returns;
     let returned = heap.finish();
     let returned_base = returned.as_mut_ptr().cast::<u8>();
