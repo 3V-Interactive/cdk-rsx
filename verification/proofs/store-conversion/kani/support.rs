@@ -8,8 +8,8 @@ struct OldToken;
 impl Drop for OldToken { fn drop(&mut self) { OLD_DROPS.set(OLD_DROPS.get() + 1); } }
 struct NewToken;
 impl Drop for NewToken { fn drop(&mut self) { NEW_DROPS.set(NEW_DROPS.get() + 1); } }
-struct OldData { value: u8, payload: Box<u8>, token: OldToken }
-struct NewData { value: u16, payload: Box<u8>, _token: NewToken }
+struct OldData { scalar: u8, payload: Box<u8>, token: OldToken }
+struct NewData { scalar: u16, payload: Box<u8>, _token: NewToken }
 struct M;
 struct N;
 unsafe impl NyxusData for OldData { const __NYXUS_POLICY: [u8;32] = [1;32]; }
@@ -28,19 +28,15 @@ const NEW: MemoryKey<N> = unsafe { MemoryKey::new() };
 // Actual retained Store projection. Its directory is a pinned owned native
 // PhysicalDirectory. The absent provider and empty FrameRecords are structural.
 fn fixture_store() -> (Box<PhysicalDirectory>, Store) {
-    let mut owner = Box::new(PhysicalDirectory::empty(31));
-    owner.slots.reserve_exact(1);
-    let store = Store { directory: std::ptr::NonNull::from(&mut *owner),
-        hylix: std::rc::Rc::new(std::cell::OnceCell::new()) };
-    (owner, store)
+    backend::fixture_store()
 }
 fn create<'s>(scope: &Scope<'s>, value: u8) -> Detached<'s, M> {
-    scope.create(&OLD, OldData { value, payload: Box::new(value), token: OldToken }).unwrap()
+    scope.create(&OLD, OldData { scalar: value, payload: Box::new(value), token: OldToken }).unwrap()
 }
 fn convert_data(_: &Upgrade<'_>, old: OldData) -> Result<NewData> {
-    let OldData { value, payload, token } = old;
+    let OldData { scalar, payload, token } = old;
     drop(token);
-    Ok(NewData { value: u16::from(value) + 1, payload, _token: NewToken })
+    Ok(NewData { scalar: u16::from(scalar) + 1, payload, _token: NewToken })
 }
 fn no_children(_: &Upgrade<'_>, _: &(), _: &()) -> Result<()> { Ok(()) }
 

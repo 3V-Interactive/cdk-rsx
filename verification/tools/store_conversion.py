@@ -135,7 +135,8 @@ def context():
     backend_items += [guard, select(backend, 'pub(crate) unsafe fn destroy<M:')]
     backend_source = ('mod backend { use super::*; use std::{boxed::Box as NativeBox, cell::{OnceCell,RefCell as HylixCell}, rc::Rc as HylixRc, ptr::NonNull};\n'
         + 'type HylixStorage = OnceCell<HylixCell<NativeBox<dyn cdk_rsx_engine_hylix::Storage>>>;\n'
-        + '\n'.join(backend_items) + '\n}\nuse backend::{Store,PhysicalDirectory};\n')
+        + '\n'.join(backend_items) + '\ninclude!(' + json.dumps(str(PROOFS / 'kani/backend_carrier.rs'))
+        + ');\n}\nuse backend::{Store,PhysicalDirectory};\n')
 
     # Native TLS is an explicit target embedding. All Context, conversion,
     # tickets, frame completion and release bodies remain byte-for-byte actual.
@@ -231,6 +232,7 @@ def validate_report(report, suite, code, manifest):
 
 
 def seal(output, metadata):
+    require(not (output / 'completed.json').exists(), 'completion seal already exists')
     artifacts = {str(path.relative_to(output)): kani.sha(path) for path in output.iterdir() if path.is_file()}
     record = {**metadata, 'artifacts': artifacts}
     (output / 'completed.json').write_text(json.dumps(record, indent=2) + '\n')
@@ -255,9 +257,26 @@ def reconsume(output, expected_seal):
         register()
         verify_stage(output, inputs['suite'])
         kani.kani_install.verify(inputs['toolIdentity'], kani.TEMP)
-        return kani.validate_run(output, 'store-conversion-' + inputs['suite'], record['child_exit_code'],
-            manifest=tomllib.loads(MANIFEST.read_text()))
+        kani.validate_diagnostics((output / 'run.log').read_text())
+        return validate_report(json.loads((output / 'result.json').read_text()), inputs['suite'],
+            record['child_exit_code'], tomllib.loads(MANIFEST.read_text()))
     require(record['kind'] in ('native', 'body'), 'unknown completion kind')
+    if record['kind'] == 'native':
+        require(native_witness.compiler_identity() == inputs['compiler'] == record['compiler'], 'native compiler changed')
+        native_witness.executable_hash(Path(inputs['cargo']['path']), inputs['cargo']['sha256'])
+        require(all(run_receipt.regular(Path(name)) and kani.sha(Path(name)) == digest
+            for name, digest in inputs['environmentSources'].items()), 'native environment changed')
+        graph = json.loads((output / 'metadata.stdout').read_text())
+        require(stable_authority.dependency_snapshot(graph, output / 'project') == record['dependencies']
+            == json.loads((output / 'dependencies.json').read_text()), 'native dependencies changed')
+        require(len(record['commands']) == 2 + len(NATIVE_MODES)
+            and all(type(row['child_exit_code']) is int and row['child_exit_code'] == 0 for row in record['commands']),
+            'native child exits changed')
+        for name, digest in record['binary'].items():
+            native_witness.executable_hash(output / name, digest)
+        for mode, sentinel in NATIVE_MODES.items():
+            require((output / (mode + '.stdout')).read_text() == sentinel + '\n'
+                and not (output / (mode + '.stderr')).read_text(), 'native observable changed')
     return record
 
 
@@ -283,6 +302,8 @@ def run(suite):
     print('Store conversion', suite, output, flush=True)
     with (output / 'run.log').open('w') as log:
         result = subprocess.run(list(map(str, command)), cwd=ROOT, env=env, stdout=log, stderr=subprocess.STDOUT)
+    (output / 'process.json').write_text(json.dumps({'command': list(map(str, command)),
+        'child_exit_code': result.returncode}, indent=2) + '\n')
     receipt.verify()
     require(snapshot(paths) == before, 'input changed')
     verify_stage(output, suite)
