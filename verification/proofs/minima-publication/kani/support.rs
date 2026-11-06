@@ -1,46 +1,33 @@
-// One exclusive initialized native image, supplied independently of metadata.
-// Only counters are shared; they cannot mutate or alias the image.
-struct Image<'a> {
-    bytes: &'a mut [u8],
+// Explicit call-protocol model for the imported Memory effects. It owns no
+// physical bytes and does not establish a Memory implementation theorem.
+struct MemoryCalls {
     writes: Rc<Cell<usize>>,
-    grows: Rc<Cell<usize>>,
+    grows: usize,
     offsets: [u64; 32],
+    sizes: [usize; 32],
 }
-impl<'a> Image<'a> {
-    fn new(bytes: &'a mut [u8]) -> Self {
-        Self { bytes, writes: Rc::new(Cell::new(0)), grows: Rc::new(Cell::new(0)), offsets: [0; 32] }
-    }
+impl MemoryCalls {
+    fn new() -> Self { Self { writes: Rc::new(Cell::new(0)), grows: 0, offsets: [0; 32], sizes: [0; 32] } }
 }
-// Proof-only restricted writer: one mutable image loan; checked uniform-input
-// refinement plus full real native fill; no aliases or growth. Not a production
-// implementation or a general theorem for arbitrary nonuniform Memory writes.
-unsafe impl Memory for Image<'_> {
-    fn len(&self) -> u64 { self.bytes.len() as u64 }
+// Verification-only adapter: byte effects/physical authority are imported laws.
+unsafe impl Memory for MemoryCalls {
+    fn len(&self) -> u64 { 3 * BLOCK_BYTES }
     fn grow_to(&mut self, len: u64) -> Result<()> {
-        self.grows.set(self.grows.get() + 1);
+        self.grows += 1;
         if len <= self.len() { Ok(()) } else { Err(Error::Capacity) }
     }
-    fn read(&self, offset: u64, out: &mut [u8]) -> Result<()> {
-        let start = usize::try_from(offset).map_err(|_| Error::Bounds)?;
-        let end = start.checked_add(out.len()).ok_or(Error::Bounds)?;
-        let input = self.bytes.get(start..end).ok_or(Error::Bounds)?;
-        out.copy_from_slice(input);
-        Ok(())
-    }
+    fn read(&self, _: u64, _: &mut [u8]) -> Result<()> { Err(Error::InvalidInput("byte effects not modeled")) }
     fn write(&mut self, offset: u64, input: &[u8]) -> Result<()> {
-        let start = usize::try_from(offset).map_err(|_| Error::Bounds)?;
-        let end = start.checked_add(input.len()).ok_or(Error::Bounds)?;
-        if end > self.bytes.len() { return Err(Error::Bounds); }
-        // A checked specialization of this consumer's uniform source writes.
-        // Arbitrary input position is universally checked, not assumed zero.
+        let end = offset.checked_add(input.len() as u64).ok_or(Error::Bounds)?;
+        if end > self.len() { return Err(Error::Bounds); }
         if !input.is_empty() {
             let index: usize = kani::any();
             kani::assume(index < input.len());
-            assert!(input[index] == input[0], "complete clear write input is uniform at every selected position");
-            unsafe { core::ptr::write_bytes(self.bytes.as_mut_ptr().add(start), input[0], input.len()); }
+            assert!(input[index] == 0, "actual complete clear supplies zero at every arbitrary source position");
         }
         let count = self.writes.get();
         self.offsets[count] = offset;
+        self.sizes[count] = input.len();
         self.writes.set(count + 1);
         Ok(())
     }
@@ -67,11 +54,6 @@ impl<S: PageSink> PageSink for Observed<S> {
         self.pushes += 1;
         self.sink.push_page(page);
     }
-}
-fn image() -> &'static mut [u8] {
-    let bytes = kani::arbitrary::any_slice_mut_unbounded::<u8>();
-    kani::assume(bytes.len() == 3 * BLOCK_BYTES as usize);
-    bytes
 }
 fn slots(generation: u64, next: u64, neighbor_generation: u64) -> RetainedVec<Slot> {
     let mut slots = RetainedVec::with_capacity_in(4, Nyxus);

@@ -8,23 +8,24 @@ ROOT = kani.ROOT
 PROOFS = ROOT / 'verification/proofs/minima-publication'
 MANIFEST = Path(__file__).with_suffix('.toml')
 SUITES = {
-    'clear': ('clear.rs', {'proofs::clear::actual_complete_clear_zeroes_one_page_and_frames_its_neighbors'}),
-    'collection': ('collection.rs', {'proofs::collection::actual_claim_pages_clears_before_collection_directory_publication'}),
-    'linear': ('linear.rs', {'proofs::linear::actual_claim_pages_clears_before_hylix_linear_publication'}),
+    'clear': ('clear.rs', {'proofs::clear::actual_complete_clear_calls_cover_one_page_with_zero_sources'}),
+    'collection': ('collection.rs', {'proofs::collection::actual_claim_pages_calls_clear_before_collection_publication'}),
+    'linear': ('linear.rs', {'proofs::linear::actual_claim_pages_calls_clear_before_hylix_publication'}),
     'rejected': ('rejected.rs', {'proofs::rejected::actual_prefix_preflight_refuses_before_any_reserve_clear_or_publication'}),
 }
 NEGATIVES = {
-    'uncleared': ('negative_complete_clear_leaves_a_dirty_byte', 'NEGATIVE_CONTROL_MINIMA_UNCLEARED_BYTE'),
-    'neighbor': ('negative_complete_clear_changes_neighbor', 'NEGATIVE_CONTROL_MINIMA_PUBLICATION_NEIGHBOR'),
+    'omission': ('negative_complete_clear_skips_the_last_node', 'NEGATIVE_CONTROL_MINIMA_CLEAR_NODE_OMISSION'),
+    'neighbor': ('negative_claim_changes_neighbor_generation', 'NEGATIVE_CONTROL_MINIMA_PUBLICATION_NEIGHBOR'),
     'ordering': ('negative_collection_publication_precedes_clear', 'NEGATIVE_CONTROL_MINIMA_PREMATURE_PUBLICATION'),
 }
 for name, (function, _) in NEGATIVES.items():
     SUITES[name] = ('negative.rs', {'proofs::' + name + '::' + function})
+CORE = tuple(SUITES)
 SCOPE = ('native64; complete unchanged actual Shared::clear and Shared::claim_pages; '
          'actual Slot/Page/PageDirectory/PageSink and both destination implementations; '
-         'Global represents Nyxus allocator; exclusive slices of one supplied initialized three-page native object; '
-         'checked per-call uniform-input refinement and full real native fill, byte-independent publication observer; one reused page, two-row preflight; '
-         'no actual Root Rc/RefCell adapter, fresh growth, Block ownership, arbitrary histories, IC stable-world or Wasm theorem')
+         'Global represents Nyxus allocator; explicit Memory call-protocol model, no physical bytes; '
+         'universally checked zero source values, exact write ranges and publication observer; one reused page, two-row preflight; '
+         'byte effects and physical authority remain imported Memory laws; no actual Root Rc/RefCell adapter, fresh growth, Block ownership, arbitrary histories, IC stable-world or Wasm theorem')
 
 
 def register():
