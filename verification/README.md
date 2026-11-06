@@ -10,8 +10,9 @@ selects ten small ownership/runtime contracts and ready reserves. Its
 [research packet](research/experiments/2026-11-06-after-batch8/README.md)
 records the source audits and peer-review corrections. The
 [previous proposal](docs/next-batch8.md) retains the batch-8 assignments.
-The [ninth batch](docs/parallel-batch9.md) tracks the authorized proof work,
-qualification, review and integration; queued work is not a completed result.
+The [ninth batch](docs/parallel-batch9.md) records ten reviewed component
+contracts, their qualification and integration, and remaining ownership/target
+boundaries. Each result retains its actual source identity and conditional scope.
 The [current proof scope](docs/page-authority.md)
 covers 25 actual page-pool
 methods, their checked guarantees and remaining physical/target boundaries.

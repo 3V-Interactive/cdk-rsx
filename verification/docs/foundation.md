@@ -1,6 +1,6 @@
 # Foundation proof map
 
-Reassessed 6 November 2026; the seventh and eighth batches use SDK
+Reassessed 6 November 2026; the seventh through ninth batches use SDK
 `16bbcc1f2f4a312631cad3ce74c6b2f044d09cd3`. Earlier proof runs retain their
 `409a7176096c06c2dd9b7e491e8dc630951e83b4` SDK identity. This map separates checked source
 contracts, conditional imports, runtime tests and unproved dependencies. A proof
@@ -156,6 +156,24 @@ startup admission, exact Ashroot index deltas, Tripwire windows and executor
 identities. These are researched tasks, not new proof results. Full allocation
 entry, owning containers, moving growth, Wasm-world authority, workflow and
 cryptographic contracts retain explicit reserve/design status.
+
+The [ninth batch](parallel-batch9.md) implements and independently reviews those
+ten scoped contracts. It adds root/extent callback ownership, supplied-page
+small-order buddy spans, five-cell slab capability transfer, actual Hylix pool
+clients, Minima call publication, conditional Store typed-cell loans, generated
+startup admission, exact index deltas, concrete Tripwire publication and bounded
+executor identities. Startup also has separately scoped emitted-wrapper and
+finite canonical wasm64 upgrade checks. No SDK/runtime implementation changed.
+
+These results preserve the larger boundaries: sparse metadata-to-payload
+authority, typed initialization of the buddy span, whole allocation/final-return
+histories, general stable-engine byte ownership, global Store/frame ownership,
+real table/backend projections and arbitrary protocol histories remain open.
+Native witnesses, imported primitive/library laws and actual IC executions are
+identified separately from deductive contracts. The slab consumer reuses one
+exact independently approved original producer family with unchanged source
+closure and separate producer/consumer identities; it does not relabel an old
+consumer or make relocated evidence fresh.
 
 ## Dependency order
 
