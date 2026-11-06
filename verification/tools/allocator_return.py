@@ -41,10 +41,10 @@ ORIGINALS = {f'impl_PageSource_for_ReturnSource/{name}__refines.coma': frozenset
              for name in ('allocate_pages', 'release_pages')}
 ERASURE_TARGET = 'proof::release::owned::<impl AllocatorHeap<2, 1>>::release_final_proof'
 SEMANTICS = {
-    'wrong-origin': 'proof_assert!(source.returned_base != page as *mut u8);',
-    'duplicate': 'proof_assert!(source.releases == 2u8);',
-    'padding': 'proof_assert!(image.padding@ != *initial_padding);',
-    'neighbor': 'proof_assert!(neighbor@ != *initial_neighbor);',
+    'wrong-origin': 'proof_assert!(!low || source.returned_base != page as *mut u8);',
+    'duplicate': 'proof_assert!(!low || source.releases == 2u8);',
+    'padding': 'proof_assert!(!low || image.padding@ != *initial_padding);',
+    'neighbor': 'proof_assert!(!low || neighbor@ != *initial_neighbor);',
 }
 ERASURES = ('erasure-count', 'erasure-unlink', 'erasure-return')
 SCOPE = ('native64 little-endian ordinary Heap<2,1>; one supplied aligned PageImage and one sole '
@@ -382,11 +382,18 @@ def load_inventory(output):
 def compile_negative(log, code):
     plain = creusot.diagnostic_text(log)
     require(code == 1 and re.findall(r'error\[([A-Z][0-9]+)\]', plain) == ['E0382']
-            and 'use of moved value: `ticket`' in plain, 'Duplicate owner must fail only its Rust move')
+            and 'use of moved value: `ticket.caps`' in plain, 'Duplicate owner must fail only its Rust move')
     errors = re.findall(r'^(?:error(?:\[[^]]+\])?:|Error:).*$', plain, re.M)
-    require(len(errors) == 3 and errors[0] == 'error[E0382]: use of moved value: `ticket`'
+    require(len(errors) == 3 and errors[0] == 'error[E0382]: use of moved value: `ticket.caps`'
             and creusot.one_error_compiler_summary(errors[1]) and errors[2] == 'Error: Compilation failed',
             'Unrelated duplicate-owner diagnostic')
+    source = proof_files('double-owner')['src/return.rs'].decode()
+    marker = source.index('let SoleSpan { block, mut caps } = ticket;')
+    field = source.index('mut caps', marker)
+    line, column = source.count('\n', 0, field)+1, field-source.rfind('\n', 0, field)
+    require(re.search(r'error\[E0382\]: use of moved value: `ticket\.caps`\n\s*--> src/return\.rs:'
+                      +str(line)+':'+str(column)+r'\n', plain) is not None,
+            'Move rejection is not at the designated linear capability field')
     creusot.require_no_fatal_diagnostics(plain, errors)
 
 

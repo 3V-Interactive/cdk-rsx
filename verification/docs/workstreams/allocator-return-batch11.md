@@ -91,9 +91,12 @@ Creusot keeps the existing 5-second/depth6 proof settings; Rust's local macro
 recursion limit512 only permits expansion of the explicit contract attributes.
 
 Semantic controls independently assert a wrong returned origin, duplicate
-return, changed reserved padding and changed neighboring data. Three strict
+return, changed reserved padding and changed neighboring data. Each false claim
+is guarded to the lower geometry so the unchanged exact-one-open-leaf gate
+classifies one designated failure; both geometries remain in the true theorem.
+Three strict
 body controls change decrement/unlink/return, and a move-control must reject a
-second use of the actual SoleSpan with E0382. All other reports/imported goals
+second use of the actual SoleSpan capability field with E0382. All other reports/imported goals
 must close; a body rejection is not a semantic proof. All invocations retain
 canonical argv/cwd and a fixed full environment-key population, clean source,
 complete imported tool/source closure, original actual exits and artifact seals.
@@ -104,6 +107,13 @@ The printed artifact map supplies the original output and reviewed seal for:
 python3 -B verification/tools/allocator_return.py audit \
   --output /absolute/original/output --seal-sha256 ORIGINAL_SEAL_SHA256
 ```
+
+The initial frozen cohort at `a13d6490` admitted the origin pair, native24 and
+five-report/60-goal positive, then correctly stopped when its first unguarded
+false claim produced two open leaves, one per valid geometry. A separate
+isolated-cache compiler diagnostic named `ticket.caps` as the exact E0382
+target. The control guard and exact diagnostic reader are repaired before the
+next frozen cohort; no earlier receipt is relabeled as that later execution.
 
 Unqualified preparation found four normal-cap whole-page Kani attempts: full
 fresh acquisition with broad/narrow byte queries, and supplied-state mutable
