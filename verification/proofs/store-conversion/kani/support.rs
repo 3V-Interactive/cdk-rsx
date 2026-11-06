@@ -30,14 +30,17 @@ const NEW: MemoryKey<N> = unsafe { MemoryKey::new() };
 fn fixture_store(namespace: u64) -> (Box<PhysicalDirectory>, Store) {
     backend::fixture_store(namespace)
 }
-// The formal export excludes Context's implicit destructor. This actual owner
-// remains retained after the exact borrowed completion statements finish.
+// The formal export excludes record finalization and Context's implicit
+// destructor. This actual owner is retained after pending retirement completes.
 // No loan/reference escapes; native witnesses execute the complete public frame.
 fn fixture_write<R>(store: &Store, f: impl for<'s> FnOnce(&Scope<'s>) -> Result<R>) -> Result<R> {
     let cx = std::mem::ManuallyDrop::new(scope::Context::fixture_new(store));
     let result = scope::selected_execute_write(&cx, f);
-    assert!(cx.fixture_completed(), "completed Context has zero loans pending owners and record capacity");
+    check_retirement_complete(&cx);
     result
+}
+fn check_retirement_complete(cx: &scope::Context<'_>) {
+    assert!(cx.fixture_retirement_completed(), "retirement prefix leaves zero loans pending owners and record capacity");
 }
 fn create<'s>(scope: &Scope<'s>, value: u8) -> Detached<'s, M> {
     scope.create(&OLD, OldData { scalar: value, payload: Box::new(value), token: OldToken }).unwrap()
