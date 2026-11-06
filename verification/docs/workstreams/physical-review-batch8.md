@@ -143,15 +143,15 @@ the reconstructed snapshots, `comparison.json` path/hash inventories,
 in the buddy/query notes remain historical; their removed worktrees were not
 recreated as proof runs.
 
-Reproduce from a clean checkout with the preprovisioned pinned tools and private
-caches; the default helper prints the new comparison directory:
-
-```sh
-python3 verification/tools/physical_theory_comparison.py
-python3 verification/tools/physical_theory_comparison.py \
-  --comparison verification/tmp/<new-comparison-directory> \
-  --core-checkpoint /absolute/path/to/core-proof/verification/tmp/creusot-20261106T020426Z-48876649
-```
+These comparisons retain their original physical-lane source identities. The
+later fb claim-caller change creates one checked theory difference from af6;
+the old zero-delta result does not qualify that combination. The
+[final composition admission](composition-review-batch8.md) records the exact
+af6/fb map, complete component checks, owner-pinned artifact seals and current
+reproduction commands. It requires a fresh merged-source query positive;
+historical f9 proof reports are not reconstructed after their cleanup. Trusted
+Rust bodies may be absent from printed theories, so source/contract pins and
+native/control qualification remain separate from byte comparisons.
 
 All 62 focused buddy, VecBounds, report and raw-comparison tests pass, including
 changes in imported contracts, byte-significant whitespace, added/removed
