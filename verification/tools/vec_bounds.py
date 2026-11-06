@@ -118,6 +118,10 @@ def stage(output, control=None):
         old = 'if bytes.end <= page_pool::ROOT_BYTES {\n            return true;'
         creusot.require(query.count(old) == 1, 'Erasure control changed')
         query = query.replace(old, old.replace('return true;', 'return false;'))
+    elif control == 'derive':
+        old = 'bounds.contains_query(bytes, metadata)'
+        creusot.require(query.count(old) == 1, 'Clone control changed')
+        query = query.replace(old, 'bounds.clone().contains_query(bytes, metadata)')
     elif control == 'boundary':
         old = 'assert!(view.contains_query(0..ROOT_BYTES, metadata));'
         creusot.require(witness.count(old) == 1, 'Boundary control changed')
@@ -267,11 +271,24 @@ def run(control=None, translate=False, frontend=False):
         return output
     root = output / 'verif/page_pool_creusot_rlib/page_pool/proof'
     all_expected = {**creusot_report.EXPECTED, **NEW}
-    inventory = creusot_report.goal_inventory(root, all_expected, creusot.TOOL / 'bin/why3',
-        load_paths=[creusot.TOOL / 'share/why3find/packages/creusot'], config=creusot.TOOL / 'creusot_why3.conf',
-        cwd=output, env=env, output_dir=output / 'goal-inventory', translation_root=root.parent.parent,
-        original_source_goals=ORIGINAL)
+    try:
+        inventory = creusot_report.goal_inventory(root, all_expected, creusot.TOOL / 'bin/why3',
+            load_paths=[creusot.TOOL / 'share/why3find/packages/creusot'], config=creusot.TOOL / 'creusot_why3.conf',
+            cwd=output, env=env, output_dir=output / 'goal-inventory', translation_root=root.parent.parent,
+            original_source_goals=ORIGINAL)
+    except RuntimeError as error:
+        if control != 'derive':
+            raise
+        expected = ('Unchecked original-derived helper in checked Coma at '
+            + str(root / 'queries/vec_bounds_query/admitted_client.coma') + ": ['clone_VecBounds']")
+        creusot.require(str(error) == expected, 'Clone control failed for an unrelated reason: ' + str(error))
+        verify()
+        print('EXPECTED_UNPROVED_VECBOUNDS_CLONE_REJECTION', output)
+        return output
+    creusot.require(control != 'derive', 'Unproved VecBounds Clone reached the checked inventory')
     verify()
+    print('UNPROVED_ORIGINAL_SOURCE:', json.dumps({'files': len(inventory.original_source_goals),
+        'goals': sum(map(len, inventory.original_source_goals.values()))}), flush=True)
     if translate:
         print('TRANSLATED_ONLY', len(inventory.goals), output)
         return output
@@ -301,7 +318,7 @@ def run(control=None, translate=False, frontend=False):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('action', choices=('positive', 'origin', 'boundary', 'frame', 'erasure', 'byte-frontend', 'native', 'validator', 'all'), nargs='?', default='positive')
+    parser.add_argument('action', choices=('positive', 'origin', 'boundary', 'frame', 'erasure', 'derive', 'byte-frontend', 'native', 'validator', 'all'), nargs='?', default='positive')
     parser.add_argument('--translate-only', action='store_true')
     parser.add_argument('--frontend-only', action='store_true', help='type/erasure feasibility only; no producer or proof admission')
     args = parser.parse_args()
@@ -318,7 +335,7 @@ if __name__ == '__main__':
             if args.action in ('byte-frontend', 'native'):
                 complement(args.action == 'byte-frontend')
                 sys.exit(0)
-            for control in (None, 'origin', 'boundary', 'frame', 'erasure') if args.action == 'all' else (None if args.action == 'positive' else args.action,):
+            for control in (None, 'origin', 'boundary', 'frame', 'erasure', 'derive') if args.action == 'all' else (None if args.action == 'positive' else args.action,):
                 run(control, args.translate_only, args.frontend_only)
     except (RuntimeError, subprocess.CalledProcessError, BlockingIOError) as error:
         print('VecBounds refused: ' + str(error), file=sys.stderr)

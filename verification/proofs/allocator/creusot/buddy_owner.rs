@@ -10,7 +10,9 @@ struct PageParts<'a> {
 }
 
 // Narrow native repr(C)/field-origin leaf. Both permissions are obtained from
-// disjoint safe fields of ONE actual PageImage, never from header metadata.
+// disjoint fields projected through ONE PageImage parent raw pointer. No later
+// safe reborrow from image may invalidate that parent-derived origin. This
+// remains an explicit projection/aliasing leaf, not a Rust alias-model proof.
 // The runner binds the complete body and the real compile-time layout asserts.
 #[trusted]
 #[ensures(result.2.header.guard() == result.0 as *const PageHeader)]
@@ -29,8 +31,8 @@ fn page_parts_proof(image: &mut super::super::super::PageImage)
     let parent = image as *mut super::super::super::PageImage;
     let header = parent.cast::<PageHeader>();
     let payload = unsafe { core::ptr::addr_of_mut!((*parent).payload).cast::<MaybeUninit<u8>>() };
-    let (_, header_permission) = Perm::from_mut(&mut image.header);
-    let (_, payload_permission) = Perm::from_mut(&mut image.payload[..]);
+    let (_, header_permission) = Perm::from_mut(unsafe { &mut *header });
+    let (_, payload_permission) = Perm::from_mut(unsafe { &mut (&mut (*parent).payload)[..] });
     (header, payload, ghost! { PageParts {
         header: header_permission.into_inner(), payload: payload_permission.into_inner(),
     } })
