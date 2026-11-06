@@ -74,7 +74,30 @@ printed Why3 theories and retains the original 20 derived files/25 unproved
 goals. This is a translation and producer baseline for comparing later merged
 changes, not a new full-core SMT run. Historical proof identities stay intact.
 
-## Reviewed integration checkpoints
+## Full-core positive checkpoint
+
+At frozen factory `af6f967362a299ec973c89d5b7cfaec813c1a678`/SDK16,
+`creusot-20261106T020426Z-48876649` closes **197 reports, 779 independently
+inventoried main/imported goals and 3,168 prover leaves**, with zero open goals.
+All seven native producer/control bridges, strict translation and complete
+217-theory inventory pass. The original 20 derived files/25 goals remain
+explicitly unproved and isolated. Root independently reconsumed every report,
+printed goal set, source/staging identity, tool/configuration identity and
+native producer bridge.
+
+The exhaustive byte comparison with the retained initial `36f36a66` translation
+finds 209 identical theories, six changed, two new and none removed. The changed
+theories are committed-claim wrapper/completeness, fresh-Store admission,
+owning repeated-claim caller, owning initialize/install caller and validation.
+The new theories are the chain alignment-one and singleton-run lemmas. The full
+run covers all of them and their checked transitive producers, closing Opus's
+producer-link concern without assuming the scoped runs covered every callee.
+
+The default exact fault controls are still replaying at that same frozen source.
+This positive checkpoint does not claim their completion, relabel historical
+controls or qualify later source changes without their own comparison/replay.
+
+## Component integration checkpoints
 
 B8-1 merged at `60af8ef03cf2800437a8e0ec594410bce93237ce`. Root reviewed the
 current-only receipt/staging/tool protocol, consumed-artifact checks, shared

@@ -1,6 +1,6 @@
 # Foundation proof map
 
-Reassessed 6 November 2026; the seventh batch integrates SDK
+Reassessed 6 November 2026; the seventh and eighth batches use SDK
 `16bbcc1f2f4a312631cad3ce74c6b2f044d09cd3`. Earlier proof runs retain their
 `409a7176096c06c2dd9b7e491e8dc630951e83b4` SDK identity. This map separates checked source
 contracts, conditional imports, runtime tests and unproved dependencies. A proof
@@ -12,11 +12,20 @@ The fifth batch replaces its whole-control-page word surrogate with actual
 metadata byte permissions, constructs a [fixed native resource](workstreams/resources.md)
 while a separate shared root loan stays live, and exports the actual
 [Store initialization handoff](workstreams/initialization-handoff.md).
-The latest full core positive at `f4c23a0a` closes 180 reports, 657 freshly
-inventoried goals and 2,615 leaves. The earlier `29d92b04` run closed the same
+The latest full core positive at `af6f9673`/SDK16 closes **197 reports,
+779 freshly inventoried goals and 3,168 leaves**. Root independently reconsumed
+its source/staging/tool identities, seven native producer bridges, complete
+217-theory inventory and all reports. An exhaustive comparison to the initial
+batch-8 translation finds six changed and two new theories, all covered by this
+full run. Its fault-control replay is still active; see the
+[batch-8 checkpoint](parallel-batch8.md#full-core-positive-checkpoint).
+The historical `f4c23a0a` positive on SDK409 closes 180 reports, 657 goals and
+2,615 leaves. The earlier `29d92b04` run closed those same historical
 reports/goals with 2,613 leaves. All eleven common, seven resource and two
 native-zero controls pass at their recorded `29d92b04`/`a7bcc7d6` identities.
-Twenty original-derived files/twenty-five goals remain explicitly unproved.
+Twenty original-derived files/twenty-five goals remain explicitly unproved,
+including in the new full-core run. The separate VecBounds query crate has
+one additional unproved Clone file/goal; checked callers cannot use it.
 Fresh formatting follow-up `c9e82b9d` reproduces all 200 complete printed theory
 files byte-for-byte, preserving the original prover identity. Earlier 148-report results retain their original
 source identities and resource assumptions.
