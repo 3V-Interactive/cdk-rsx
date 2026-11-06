@@ -69,20 +69,23 @@ another process's server, viewer or live state.
 
 ## Reviewed integration
 
-All eight distinct workers have started in two waves. The table records reviewed
-results, not the initial assignments; remaining lanes are still active. No SDK
+All eight distinct workers completed in two waves. The table records independently
+reviewed component results. No SDK
 implementation changed. Root independently reconsumed each listed original
 cohort before its notes-only closure and merge.
 
 | Lane | Qualified factory | Reviewed result and remaining boundary |
 | --- | --- | --- |
+| B10-1 [Sparse payload](workstreams/sparse-payload-batch10.md) | `f4bce4af`; frame control `4d26e721` | Same initialized five-page owner through actual query, ended metadata loans, safe payload mutation and complete Vec frame; actual callback/as_ptr and general constructor history remain open |
 | B10-2 [Slab lifetime](workstreams/slab-lifetime-batch10.md) | `3ac3658c` | Actual typed class-0 initialization, first allocation and selected last release from a fresh exclusive span; explicit checked local return seam; full buddy/provider path has finite native evidence |
 | B10-3 [Store frames](workstreams/store-frame-batch10.md) | `35c698df` | Actual Core/Context construction, global Active exclusion and Loan counters/fence; finalization/public owning integration remains finite native evidence |
 | B10-4 [Hylix flush](workstreams/hylix-flush-batch10.md) | `4a558fff` | Exact selected finish consumes real byte owners with a supplied resident lookup and sparse initial image; actual nested-owner conversion, record reuse and reopen have finite full-SDK evidence |
 | B10-5 [Minima bytes](workstreams/minima-bytes-batch10.md) | `23366436` | One full byte owner through sixteen clear writes and selected reused-page publication; explicit source specialization and metadata premises; retained origin and generic whole-engine ownership remain open |
+| B10-6 [Store conversion](workstreams/store-conversion-batch10.md) | `ef34a70e` | Actual typed conversion and pending-retirement prefix; supplied root or actual detached creation; record finalization and implicit Context destruction remain unresolved, with separate finite native evidence |
+| B10-7 [Migration values](workstreams/migration-values-batch10.md) | `2605cc3c`; native `d5bc9a97` | Actual Drain/build/selected owner methods preserve five-row key/field/move relation under explicit finite codec/storage/vector contracts; real SDK tests cover 2,048 rows, filtering and collisions |
 | B10-8 [Installed migration](workstreams/migration-commit-batch10.md) | `ab7ae3f2` | Actual emitted publication sequencing with controlled callees; three canonical Wasm64 companions demonstrate mixed-engine field conversion, two late failures restoring every old stable byte, successful V2 publication, downgrade refusal and writable KEEP |
 
 The SDK remains `16bbcc1f2f4a312631cad3ce74c6b2f044d09cd3` and the confirmed
 runtime-fix counter remains **2**. Component bounds and native/IC distinctions
 are preserved in each linked scope; these counts do not measure application
-coverage. Integrated suite and final cleanup follow the remaining reviews.
+coverage. Integrated checks and cleanup are recorded below when complete.
