@@ -136,12 +136,15 @@ class ExecutorRegistryAdmission(unittest.TestCase):
     def test_kani_environment_is_isolated_and_never_sources_product_env(self):
         with tempfile.TemporaryDirectory() as directory:
             output = Path(directory)
+            (output / 'product-cargo-home').mkdir()
             with patch.object(subject.kani, 'environment', return_value={'PROOF': 'yes'}), \
+                 patch.object(subject.kani, 'TEMP', output), \
                  patch.object(subject.native_witness, 'environment') as native:
                 env = subject.environment(output)
             native.assert_not_called()
             self.assertEqual(env['PROOF'], 'yes')
             self.assertEqual(env['CARGO_NET_OFFLINE'], 'true')
+            self.assertEqual(env['CARGO_HOME'], str(output / 'product-cargo-home'))
             self.assertEqual(env['CARGO_TARGET_DIR'], str(output / 'target'))
 
     def test_default_all_runs_native_both_body_controls_and_complete_cohort(self):
