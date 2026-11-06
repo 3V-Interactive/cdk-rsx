@@ -100,6 +100,13 @@ unsafe fn write_link(pointer: *mut u16, word: u16,
 #[ensures((pointer as *const u16).is_aligned_logic())]
 fn word_alignment(pointer: *mut u8) {}
 
+#[check(ghost)]
+#[bitwise_proof]
+#[requires(word == 0u16 || word == 3u16 || word == NO_SLOT)]
+#[ensures(word as u8 == if word == NO_SLOT {255u8} else {if word == 3u16 {3u8} else {0u8}})]
+#[ensures((word >> 8usize) as u8 == if word == NO_SLOT {255u8} else {0u8})]
+fn seed_word_bytes(word:u16) {}
+
 // The complete Guarded exclusive capability is moved, not reborrowed from a
 // caller-retained per-cell guard. The ultimate typed image remains supplied.
 type Cell<'a> = Guarded<&'a mut Perm<*const [MaybeUninit<u8>]>, *const [MaybeUninit<u8>]>;
@@ -353,6 +360,7 @@ fn owning_tickets_witness(mut image: TicketImage) {
     proof_assert!(c2.guard().thin() == (slab as *const MaybeUninit<u8>).offset_logic(48));
     proof_assert!(c3.guard().thin() == (slab as *const MaybeUninit<u8>).offset_logic(56));
     proof_assert!(c4.guard().thin() == (slab as *const MaybeUninit<u8>).offset_logic(64));
+    ghost!{seed_word_bytes(0u16);seed_word_bytes(3u16);seed_word_bytes(NO_SLOT);};
     proof_assert!(encoded(c0.inner.val_unsized()@,3u16) && encoded(c2.inner.val_unsized()@,0u16));
     proof_assert!(encoded(c3.inner.val_unsized()@,NO_SLOT));
     let neighbor_pointer=unsafe{cell_add(slab.cast(),40,ghost!(&*c1.inner))};
