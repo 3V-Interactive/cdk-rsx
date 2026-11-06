@@ -1,10 +1,18 @@
 [files]
+"store-retirement/kani/drain.rs" = "3c339021f7df3a1e1651643aeb52f8dc48a9c8a74a92a32d61fa2298a4100a37"
+"store-retirement/kani/drain_negative.rs" = "ac3ff23f2dda0981b5ac02cad83439b0768c64bae79c00afca55e54af32002b5"
 "store-retirement/kani/negative.rs" = "1f85264a8406586ae0aedcf0b2beb2d805f976586ba33f1e5b5280f768390556"
 "store-retirement/kani/positive.rs" = "f897133727b0116b09af5b3c80e2304a8770c32dbd99ad66269ac4bc7f82b626"
 "store-retirement/kani/step.rs" = "4533cbf56ac9f6aa32848c11a70cfac31155b8f90cee0536767870c5dbb77f9f"
 
 [suites.store-retirement-step]
 "proofs::actual_parent_retirement_step_enqueues_owned_descendant" = ["store-retirement/kani/positive.rs::actual_parent_retirement_step_enqueues_owned_descendant"]
+
+[suites.store-retirement-drain]
+"proofs::actual_leaf_pending_drain_preserves_other_typed_owners" = ["store-retirement/kani/drain.rs::actual_leaf_pending_drain_preserves_other_typed_owners"]
+
+[suites.store-retirement-drain-negative]
+"proofs::negative_leaf_pending_drain_uses_no_destructor" = ["store-retirement/kani/drain_negative.rs::negative_leaf_pending_drain_uses_no_destructor"]
 
 [suites.store-retirement-step-negative]
 "proofs::negative_parent_retirement_loses_descendant" = ["store-retirement/kani/negative.rs::negative_parent_retirement_loses_descendant"]

@@ -14,16 +14,21 @@ parent pending entry. This is an explicit initialized ownership/history seam;
 constructor/clear history is not checked by this caller. Numeric directory and
 containment answers do not create ownership or observation permissions.
 
-The caller executes the actual selected write-frame control and pending prefix:
-parent release removes its actual directory slot, real typed PhysicalCell drop
-runs ChildSlot drop, actual retiring/detach enqueues the still-owned descendant,
-and the same pending loop releases it. It checks both old bindings are refused,
-each typed data destructor runs once, the list ends empty, and the surviving
-root/sibling ownership fields, directory edges and values remain unchanged.
-A normal returned error still executes this prefix. The source-fixed pending
-loop bound is exactly three (parent, descendant, empty pop); inherited comparison,
-observer and ancestor bounds remain unchanged, with every default safety and
-unwinding check retained and the normal 90-second cap.
+The first caller executes one exact source-selected production pending iteration:
+only its loop wrapper and break are adapted into a boolean step return. Parent
+release removes its actual directory slot, real typed PhysicalCell drop runs
+ChildSlot drop, and actual retiring/detach enqueues the still-owned descendant.
+The checked boundary is the resulting live detached descendant, not its later
+destruction. Root/sibling ownership edges and values remain unchanged.
+
+The second caller independently supplies a three-cell root/orphan/sibling forest
+with genuine typed allocations and actual directory insertion. The actual
+pending prefix drains that one leaf, refuses its old binding and preserves the
+other owners, even when the user callback returned an ordinary error. Its loop
+bound is exactly two (owner then empty pop). It is a separate state contract:
+no complete shared trace or arbitrary identity-renaming result is inferred.
+Inherited comparison, observer and ancestor bounds remain unchanged, with every
+default safety/unwinding check and the normal 90-second cap.
 
 Native64 TLS, compiler/std/Global allocation semantics and the explicit retained-
 directory specialization are lower premises. The original typed allocations
@@ -37,8 +42,8 @@ separate checkpoint, not implied by retirement.
 The reader reconstructs exact selected source, binds all imported tool/proof
 sources, canonical argv/cwd and a fixed complete environment population, inventories
 all authored assertions/covers before execution and retains actual exits and
-original report seals. A false descendant-survival claim must fail at exactly
-its designated assertion; an independent resealed actual-destructor mutation
+original report seals. False lost-enqueue and omitted-destructor claims must each fail at exactly
+their designated assertion; an independent resealed actual-destructor mutation
 must be rejected as source drift. Generated output stays ignored for root audit.
 
 ```sh
@@ -55,3 +60,8 @@ loop iteration, changing its break to a false return and returning true after
 the unchanged dispatch. It checks parent removal and actual descendant enqueue
 without unrolling the second destruction. A separately supplied owned leaf drain
 is a distinct successor contract; it is not a combined history theorem.
+
+The one-step pilot at `bd9e777b` passed all checks in57.464s. Its inherited
+metadata scope string was still broader than the executed step; it is an
+unqualified feasibility pilot only. The next frozen source corrects the scope
+and records the distinct leaf-drain contract explicitly.
