@@ -86,6 +86,7 @@ class ReturnTests(unittest.TestCase):
             self.assertIn('proof_assert!(image.payload@ == *initial_payload);', code)
             self.assertIn('proof_assert!(image.padding@ == *initial_padding);', code)
             self.assertEqual(code.count(false), 1)
+            self.assertTrue(false.startswith('proof_assert!(!low || '))
         code = lane.checked_source('double-owner')
         self.assertLess(code.index('let duplicate = ticket;'), code.index('let SoleSpan { block, mut caps } = ticket;'))
 
@@ -159,6 +160,20 @@ class ReturnTests(unittest.TestCase):
             self.assertEqual(command[command.index('--harness')+1], 'transient::proofs::'+expected)
             self.assertEqual(command[command.index('--harness-timeout')+1], '90s')
             self.assertIn('--exact', command)
+
+    def test_duplicate_owner_error_must_name_the_actual_linear_field(self):
+        source = lane.proof_files('double-owner')['src/return.rs'].decode()
+        marker = source.index('let SoleSpan { block, mut caps } = ticket;')
+        field = source.index('mut caps', marker)
+        line, column = source.count('\n', 0, field)+1, field-source.rfind('\n', 0, field)
+        log = ('error[E0382]: use of moved value: `ticket.caps`\n'
+               f'   --> src/return.rs:{line}:{column}\n'
+               'error: could not compile `page-pool-creusot` (lib) due to 1 previous error; 3 warnings emitted\n'
+               'Error: Compilation failed\n')
+        lane.compile_negative(log, 1)
+        for changed in (log.replace('ticket.caps', 'ticket.block'),
+                        log.replace(f':{line}:{column}', f':{line+1}:{column}')):
+            with self.assertRaises(RuntimeError): lane.compile_negative(changed, 1)
 
 
 if __name__ == '__main__': unittest.main()
