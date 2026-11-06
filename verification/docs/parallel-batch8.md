@@ -12,12 +12,12 @@ qualified result. Earlier proof identities and limits remain in
 | --- | --- | --- |
 | B8-1 Runner alignment | Merged scoped qualification | [Receipt/target/model controls](workstreams/runner-alignment-batch8.md); qualified source `4cc47c0f`, SDK16 |
 | B8-2 Chainable committed claim | Merged scoped qualification | [Runtime success/effects contract and actual repeated caller](workstreams/claim-chain-batch8.md) |
-| B8-3 VecBounds/sparse callback | Active in isolated worktree | Query-only actual bounds admission, then byte callback feasibility |
+| B8-3 VecBounds/sparse callback | Merged scoped qualification | [Actual sparse query admission](workstreams/vec-bounds-batch8.md); callback resource bridge remains open |
 | B8-4 Owned buddy acquisition | Merged scoped qualification | [Supplied-owner existing-bin transition](workstreams/buddy-owner-batch8.md) |
 | B8-5 Slab embedding | Active in isolated worktree | Actual free-word/cell and populated-list resource frames |
 | B8-6 Direct resize | Active in isolated worktree | Full ordinary/hinted entry and initialized/uninitialized byte state |
 | B8-7 Stable authority | Merged scoped qualification | [Actual lease clients](workstreams/stable-authority-batch8.md), under a supplied native byte authority |
-| B8-8 Hylix coherence | Active in isolated worktree | Actual dirty-index/resident transition invariant |
+| B8-8 Hylix coherence | Merged scoped qualification | [Local dirty-index coherence](workstreams/hylix-coherence-batch8.md); map embedding and formal finish remain open |
 | B8-9 Minima generations/partition | Merged scoped qualification | [Separate generation components](workstreams/minima-generations-batch8.md); page partition remains open |
 | B8-10 Store bindings | Merged scoped qualification | [Conditional directory closures and epoch/reuse clients](workstreams/store-bindings-batch8.md) |
 
@@ -149,3 +149,21 @@ and stronger parsed-manifest binding. Root freshly replayed the complete final
 cohort and reconsumed its staged/source/tool/report identities. Its selected
 directory/epoch metadata result does not prove the outer Store health/borrow,
 actual bind, module-cell/physical ownership or complete conversion lifecycle.
+
+B8-8 merged at `047d809c`. Root reviewed the complete source-selected adapter
+substitutions, two-owner predicate, detached phase, real pinned payload and
+native failure handling, then independently reconsumed both positives, all
+three exact logical controls, native artifact/compiler inputs and both current
+source-binding controls. At `b0e692c3`/SDK16, two local positives pass 21 authored
+assertions/four covers. The later `5c12efa3` controls independently mutate the
+original prefix and only the consumed selected adapter; canonical programs and
+import scope remain byte-identical to the accepted positive/native source.
+
+B8-3 merged at `a4cfc590`. Root reconsumed the full 31-report/200-obligation
+positive (1,093 leaves), all three one-open-leaf semantic controls, exact erasure
+diagnostic and standalone validator (1/33/171). The new query-only Copy adapter
+binds a separate real metadata permission; no payload authority is fabricated.
+The only shared proof edit is a checked, erased validator prefix assertion.
+Direct callback translation and finite native execution retain their separate
+unqualified/frontend and native-only status. General callback ownership remains
+open. Store's seven root integration tests also pass.

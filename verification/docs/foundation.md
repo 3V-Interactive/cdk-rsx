@@ -104,6 +104,12 @@ supplied page owner to the selected existing-bin transition and a locally
 consumed MaybeUninit span. The [Store metadata component](workstreams/store-bindings-batch8.md)
 checks selected directory and epoch operations, with outer access, physical-cell
 and conversion ownership still separate.
+The [sparse query component](workstreams/vec-bounds-batch8.md) admits actual
+read-only VecBounds against a real metadata permission and constructed saved
+image; actual VecMemory callback authority still needs its physical bridge.
+[Local Hylix dirty metadata](workstreams/hylix-coherence-batch8.md) now checks
+selected mark/remove steps and a pinned detached-victim caller, with map/FIFO
+embedding and formal finish still open.
 Active and queued lanes remain
 unqualified until their separately recorded acceptance checks finish.
 
