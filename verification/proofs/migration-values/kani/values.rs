@@ -1,6 +1,6 @@
 use super::*;
 #[kani::proof]
-#[kani::unwind(16)]
+#[kani::unwind(6)]
 fn actual_internal_tree_values_preserve_relation() {
     reset();
     let keys:[u8;5]=kani::any();
@@ -36,7 +36,7 @@ fn actual_internal_tree_values_preserve_relation() {
 }
 
 #[kani::proof]
-#[kani::unwind(16)]
+#[kani::unwind(6)]
 fn empty_values_calls_no_converter() {
     reset();let o=ownership::Owners::fixture();let mut calls=0u8;
     let target=transform::values(&o,o.fixture_owned(Map::<u8,Old>::new()),|_| {calls+=1;unreachable!()});

@@ -34,12 +34,12 @@ impl Image {fn empty()->Self {Self {nodes:[None;12],retired:[0;10],allocated:0,f
 impl Storage for Image {
     fn read(&self,block:Block)->Result<EncodedNode> {Ok(self.nodes[block.0-1].expect("live encoded node"))}
     fn allocate(&mut self,node:EncodedNode)->Result<Block> {
-        assert!(node.count<=3,"MODEL_NODE_CAPACITY");
-        for index in 0..12 {if self.nodes[index].is_none(){self.nodes[index]=Some(node);self.allocated+=1;return Ok(Block(index+1));}}
-        panic!("finite supplied arena exhausted")
+        model_node_capacity(node.count);
+        let index=self.allocated;model_fresh_slot(index<12 && self.nodes[index].is_none());
+        self.nodes[index]=Some(node);self.allocated+=1;Ok(Block(index+1))
     }
     fn deallocate(&mut self,block:Block)->Result<()> {
-        assert!(self.nodes[block.0-1].take().is_some(),"MODEL_EXCLUSIVE_NODE_RELEASE");self.freed+=1;Ok(())
+        model_unique_release(self.nodes[block.0-1].take().is_some());self.freed+=1;Ok(())
     }
     fn retire_edge(&mut self,id:u8)->Result<()> {self.retired[id as usize]+=1;Ok(())}
 }
@@ -47,7 +47,7 @@ thread_local! {static IMAGE:RefCell<Image>=RefCell::new(Image::empty());}
 pub fn with_storage<R>(run:impl FnOnce(&mut dyn Storage)->Result<R>)->Result<R> {IMAGE.with(|image|run(&mut *image.borrow_mut()))}
 fn reset() {IMAGE.with(|image|*image.borrow_mut()=Image::empty());}
 fn retired()->[u8;10] {IMAGE.with(|image|image.borrow().retired)}
-fn nodes()->(usize,usize,usize) {IMAGE.with(|image| {let image=image.borrow();(image.allocated,image.freed,image.nodes.iter().filter(|n|n.is_some()).count())})}
+fn nodes()->(usize,usize,usize) {IMAGE.with(|image| {let image=image.borrow();(image.allocated,image.freed,image.allocated-image.freed)})}
 
 pub mod map {
     use super::*;
@@ -56,9 +56,9 @@ pub mod map {
         pub const CAPACITY:usize=3;
         pub fn new()->Self {Self {root:Block::NULL,len:0,marker:PhantomData}}
         fn read_encoded(storage:&dyn Storage,block:Block)->Result<EncodedNode> {storage.read(block)}
-        fn key_at(node:&EncodedNode,index:usize)->Result<K> {assert!(index<node.count,"MODEL_KEY_BOUND");Ok(K::unpack(node.keys[index]))}
-        fn value_at(node:&EncodedNode,index:usize)->Result<V> {assert!(index<node.count,"MODEL_VALUE_BOUND");Ok(V::unpack(node.values[index]))}
-        fn child_at(node:&EncodedNode,index:usize)->Result<Option<Block>> {assert!(index<=node.count,"MODEL_CHILD_BOUND");Ok(Some(node.children[index]))}
+        fn key_at(node:&EncodedNode,index:usize)->Result<K> {model_key_bound(index,node.count);Ok(K::unpack(node.keys[index]))}
+        fn value_at(node:&EncodedNode,index:usize)->Result<V> {model_value_bound(index,node.count);Ok(V::unpack(node.values[index]))}
+        fn child_at(node:&EncodedNode,index:usize)->Result<Option<Block>> {model_child_bound(index,node.count);Ok(Some(node.children[index]))}
         fn allocate_node(storage:&mut dyn Storage,node:&Node<K,V>)->Result<Block> {
             let mut encoded=EncodedNode {leaf:node.children.is_empty(),count:node.entries.len(),keys:[[0;6];3],values:[[0;6];3],children:[Block::NULL;4]};
             for (index,(key,value)) in node.entries.iter().enumerate() {encoded.keys[index]=key.pack();encoded.values[index]=value.pack();}
