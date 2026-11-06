@@ -12,9 +12,13 @@ unsafe impl NyxusData for Token { const __NYXUS_POLICY: [u8;32] = [1;32]; }
 struct BeforeData { value: u64, values: std::vec::Vec<u64, Nyxus>, token: Token }
 struct AfterData { value: u64, values: std::vec::Vec<u64, Nyxus>, _token: Token }
 struct LeafData { value: u64, _token: Token }
+struct LeafNextData { value: u64, _token: Token, stamp: [u64; 2] }
+impl Drop for AfterData { fn drop(&mut self) { DROPS[10].fetch_add(1, Ordering::SeqCst); } }
+impl Drop for LeafNextData { fn drop(&mut self) { DROPS[11].fetch_add(1, Ordering::SeqCst); } }
 unsafe impl NyxusData for BeforeData { const __NYXUS_POLICY: [u8;32] = [2;32]; }
 unsafe impl NyxusData for AfterData { const __NYXUS_POLICY: [u8;32] = [3;32]; }
 unsafe impl NyxusData for LeafData { const __NYXUS_POLICY: [u8;32] = [4;32]; }
+unsafe impl NyxusData for LeafNextData { const __NYXUS_POLICY: [u8;32] = [5;32]; }
 struct Before; struct After; struct Leaf; struct LeafNext; struct Branch;
 module_children! { struct BeforeKids {
     keep: ChildSlot<Leaf>, converted: ChildSlot<Leaf>,
@@ -34,7 +38,7 @@ macro_rules! memory {
 memory!(Before, BeforeData, BeforeKids, 1);
 memory!(After, AfterData, AfterKids, 2);
 memory!(Leaf, LeafData, (), 3);
-memory!(LeafNext, LeafData, (), 4);
+memory!(LeafNext, LeafNextData, (), 4);
 memory!(Branch, LeafData, BranchKids, 5);
 const BEFORE: MemoryKey<Before> = unsafe { MemoryKey::new() };
 const AFTER: MemoryKey<After> = unsafe { MemoryKey::new() };
@@ -73,14 +77,14 @@ fn children(upgrade: &Upgrade<'_>, old: &BeforeKids, new: &AfterKids) -> Result<
     assert!(old.keep.take(scope)?.is_none());
     let changed = upgrade.convert(old.converted.take(scope)?.unwrap(), &LEAF, &LEAF_NEXT,
         |_, old| { let LeafData { value, _token } = old; drop(_token);
-            Ok(LeafData { value: value + 100, _token: Token(8) }) }, |_, _, _| Ok(()))?;
+            Ok(LeafNextData { value: value + 100, _token: Token(8), stamp: [19, 23] }) }, |_, _, _| Ok(()))?;
     new.converted.attach(scope, changed)?;
     std::mem::forget(old.forgotten.take(scope)?.unwrap());
     assert!(old.forgotten.take(scope)?.is_none());
     // old.discard remains attached: dropping the old closed group enqueues it.
     Ok(())
 }
-fn positive() {
+fn positive(negative: bool) {
     let (store, actor) = install();
     let old_root = actor.root();
     let (keep, changed, retired, forgotten, pointer) = actor.read(|scope, root| {
@@ -107,14 +111,20 @@ fn positive() {
         let converted = kids.converted.reference(scope)?.unwrap();
         assert_eq!(converted.identity(), changed.identity());
         assert_eq!(converted.read(scope, &LEAF_NEXT)?.value, 117);
+        assert_eq!(converted.read(scope, &LEAF_NEXT)?.stamp, [19, 23]);
         Ok(())
     }).unwrap();
     for id in [0, 3, 4, 5, 6, 7] { assert_eq!(count(id), 1); }
-    for id in [1, 2, 8] { assert_eq!(count(id), 0); }
+    for id in [1, 2, 8, 10, 11] { assert_eq!(count(id), 0); }
     // Full native Core::drop dispatches the newly registered target destructors.
     drop(next);
     drop(store);
     for id in 0..=8 { assert_eq!(count(id), 1, "exact final native destruction of token {id}"); }
+    assert_eq!(count(10), 1, "root target-specific destructor dispatch");
+    assert_eq!(count(11), 1, "child target-specific destructor dispatch");
+    if negative {
+        assert!(count(10) == 0, "NEGATIVE_CONTROL_NATIVE_TARGET_DESTRUCTOR");
+    }
     assert_quiescent();
     println!("STORE_CONVERSION_NATIVE_POSITIVE");
 }
@@ -169,7 +179,8 @@ fn fatal_failure(late: bool) {
 }
 fn main() {
     match std::env::args().nth(1).as_deref() {
-        Some("positive") => positive(),
+        Some("positive") => positive(false),
+        Some("destructor-negative") => positive(true),
         Some("ordinary-error") => ordinary_error(),
         Some("fatal-data") => fatal_failure(false),
         Some("fatal-child") => fatal_failure(true),
