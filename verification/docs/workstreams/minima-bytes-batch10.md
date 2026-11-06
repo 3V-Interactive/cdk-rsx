@@ -5,6 +5,12 @@ SDK `16bbcc1f2f4a312631cad3ce74c6b2f044d09cd3`. No SDK source changes.
 Running application data preservation is the priority; synchronous upgrades,
 IC rollback and retained Nyxus metadata remain separate dependencies.
 
+The final complete cohort passed at factory
+`23366436434204d9793b195ff944cedf4988e5b6`. Root independently reconsumed the
+original formal, protocol, body-control and native artifacts before this
+notes-only closure. These are conditional component results with the explicit
+source normalizations below, not a whole-engine or IC semantics proof.
+
 ## Owning byte theorem
 
 The Creusot component supplies one exclusive initialized native slice. Its
@@ -90,3 +96,41 @@ RUSTUP_AUTO_INSTALL=0 python3 verification/tools/minima_bytes.py all
 Normal prover budgets and Kani safety/unwind checks remain enabled. Generated
 translations, reports, receipts and binaries stay ignored for independent root
 review. No production layout, registry, scan, journal or runtime check is added.
+
+## Reviewed qualification
+
+The final `all` driver exited 0. Its original artifact map is
+`verification/tmp/minima-bytes-final-all.log`, SHA256
+`1a4e19be900e7a333aa8012f4245ecf25277ffde80737c65fc5cc3ee31da9149`.
+
+| Component | Original output | Result |
+| --- | --- | --- |
+| Byte theorem | `minima-bytes-20261106T180932Z-positive-968e50dd` | Seven reports; all 37 complete goals close, including eleven authored assertions |
+| Neighbor control | `minima-bytes-20261106T180941Z-neighbor-b0603a0c` | Same complete goal identities; exactly one designated open leaf |
+| Copy-origin control | `minima-bytes-20261106T181037Z-origin-dfd28130` | Same complete goal identities; exactly one designated open leaf |
+| Erasure control | `minima-bytes-20261106T181128Z-erasure-644f0379` | Exact designated changed-writer rejection |
+| Canonical body control | `minima-bytes-20261106T180847Z-body-control-00675cfb` | Resealed altered clear destination refused |
+| Collection protocol | `minima-publication-20261106T180850Z-collection-5a873f4c` | Actual generic source passes |
+| Hylix protocol | `minima-publication-20261106T180903Z-linear-37207234` | Actual generic source passes |
+| Capacity refusal | `minima-publication-20261106T180916Z-rejected-934ed726` | Actual generic source passes |
+| Ordering control | `minima-publication-20261106T180925Z-ordering-39f4a638` | Only the designated false assertion fails |
+| Complete-SDK native | `stable-authority-20261106T180839Z-native-d4ca1158` | Accepted compile/run, exact duplicate-view panic and E0382 move refusal |
+
+Root checked every original source/stage/tool/library/fragment binding, actual
+formal process exits and logs, complete generated goal inventories and original
+reports. A temporary exact copy of the original Coma files allowed independent
+goal enumeration without changing the already completed producer or rerunning
+proof search. All seventeen explicitly unproved goals in five original-derived
+files remain classified separately. Native review covered 397 source bindings,
+1,217 dependency files and thirteen sealed artifacts, compiler/Cargo/environment,
+exact output and the helper's required process outcomes. The audit ran no
+compiler, verifier search or native witness.
+
+The 27 focused new/shared tool tests and documentation/index checks passed.
+Earlier translation-only StaticRef/Repeat/UpvarRef failures led to the declared
+specialization. Initial frozen `e95fec44` stopped at the independently complete
+original-goal inventory gate; no logical result from that stopped attempt was
+admitted or substituted for this final cohort. Jobs ended and the lane lease
+was released. Evidence remains ignored until root cleanup; these historical
+identities do not require permanent generated-output retention. The confirmed
+runtime-fix counter remains **2**.
