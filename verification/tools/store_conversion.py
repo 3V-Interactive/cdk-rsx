@@ -34,12 +34,12 @@ NEGATIVES = {
     'error-negative': 'NEGATIVE_CONTROL_CONVERSION_ERR_ORPHAN',
 }
 SCOPE = ('finite native64 source-preserving execution of actual retained Store directory branch, '
-         'actual Context/Active/convert/finish/release and typed old/new PhysicalCell ownership, '
-         'exact execute_write completion statements under a borrowed actual Context retained after completion; '
+         'actual Context/Active/convert/release and finish pending-retirement prefix with typed old/new PhysicalCell ownership, '
+         'execute_write control statements under a borrowed actual Context retained after pending retirement; '
          'Global-as-Nyxus supplies native allocation and pointer semantics; native TLS Active and empty actual '
          'Hylix FrameRecords/check_no_loans; concrete u8 to u16 data with the same owned Box payload; '
          'root or detached owner, no children, one unrelated Store root; no Nyxus allocator, Wasm ABI, '
-         'implicit Context Drop/full execute_write, native Core/destructor registry, general child graph, '
+         'record finalization/implicit Context Drop/full execute_write, native Core/destructor registry, general child graph, '
          'Hylix storage, IC rollback or all-system theorem. '
          'Complete SDK native witness separately checks nested child adoption/retirement, native destructor '
          'rebinding and fatal conversion quarantine; native quarantine is not rollback.')
@@ -149,7 +149,12 @@ def context():
     selected_write = replace_once(original_write, 'pub(crate) fn execute_write<R>', 'pub(crate) fn selected_execute_write<R>')
     selected_write = replace_once(selected_write, '    store: &Store,', "    cx: &Context<'_>,")
     selected_write = replace_once(selected_write, '    let cx = Context::new(store, false);\n', '')
-    selected_scope += '\n' + selected_write + '\ninclude!(' + json.dumps(str(PROOFS / 'kani/carrier.rs')) + ');\n'
+    selected_write = replace_once(selected_write, '    cx.finish();', '    cx.selected_retire_pending();')
+    finish_retirement = select(select(scope, "impl<'i> Context<'i>"), '    fn finish(&self)')
+    finish_retirement = replace_once(finish_retirement, '    fn finish(&self)', '    fn selected_retire_pending(&self)')
+    finish_retirement = replace_once(finish_retirement, '        self.records.finish().unwrap_or_else(|e| fatal(e));\n', '')
+    selected_scope += "\nimpl<'i> Context<'i> {\n" + finish_retirement + '\n}\n' + selected_write
+    selected_scope += '\ninclude!(' + json.dumps(str(PROOFS / 'kani/carrier.rs')) + ');\n'
     scope_source = 'mod scope {\n' + selected_scope + '\n}\nuse scope::{Access,Scope,Upgrade,Detached};\n'
 
     # Preserve the actual empty-record representation and finalizer. No concrete
@@ -340,7 +345,7 @@ def body_control(kind):
     old, new = {
         'epoch': ('s.binding_epoch = binding_epoch;', 's.binding_epoch = binding_epoch - 1;'),
         'destructor': ('p.destroy = release::<N>;', 'p.destroy = release::<M>;'),
-        'finish': ('    cx.finish();', '    // mutated: completion omitted'),
+        'finish': ('    cx.selected_retire_pending();', '    // mutated: pending retirement omitted'),
     }[kind]
     selected = complete_item(original, 'pub(crate) fn selected_execute_write<R>') if kind == 'finish' else original
     path.write_text(original.replace(selected, replace_once(selected, old, new)))

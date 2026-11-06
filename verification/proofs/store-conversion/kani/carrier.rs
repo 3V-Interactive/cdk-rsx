@@ -2,7 +2,7 @@
 // complete production methods; no frame, cell, ticket, or registry is modeled.
 impl<'i> Context<'i> {
     pub(crate) fn fixture_new(store: &'i Store) -> Self { Self::new(store, false) }
-    pub(crate) fn fixture_completed(&self) -> bool {
+    pub(crate) fn fixture_retirement_completed(&self) -> bool {
         self.loans.get() == 0 && self.pending.borrow().is_empty() && self.records.fixture_empty_shape()
     }
     pub(crate) fn fixture_convert<'s, M: ModuleMemory, N: ModuleMemory>(

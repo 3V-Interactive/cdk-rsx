@@ -71,8 +71,8 @@ fn detached_conversion_rebinds_pending_destructor_before_error_finish() {
         std::mem::forget(next);
         Err(Error::Conversion)
     });
-    assert!(result == Err(Error::Conversion), "ordinary callback error is returned after finish");
-    assert!(matches!(store.slot(identity.get()), Err(Error::Stale)), "forgotten target ticket is retired by finish");
+    assert!(result == Err(Error::Conversion), "ordinary callback error is retained after pending retirement");
+    assert!(matches!(store.slot(identity.get()), Err(Error::Stale)), "forgotten target ticket is retired by the actual pending loop");
     assert!(OLD_DROPS.get() == 1 && NEW_DROPS.get() == 1, "pending destructor uses the target physical type exactly once");
     kani::cover!(result == Err(Error::Conversion) && value == 0, "reachable error still finalizes converted orphan");
     scope::assert_quiescent();
