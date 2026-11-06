@@ -269,3 +269,27 @@ and read-only replay diagnostic remain available for review. Qualification ended
 with no owned jobs running and both slab/Kani locks released. No SDK defect or
 runtime change was found in this lane. The two previously recorded runtime
 findings remain separate from this proof/admission work; this lane adds none.
+
+## Per-case caller follow-up
+
+At clean factory `4663f3fcabc45cad504be22cb73739b2a5b97b64` with the unchanged
+SDK `16bbcc1f2f4a312631cad3ce74c6b2f044d09cd3`, the complete slab `all` command
+freshly qualifies the unchanged positive Rust source and all prior controls,
+then adds three guarded cell-context probes and two guarded populated-list
+probes. Each retains all eight reports and 102 independently printed goals.
+The positive closes 102 leaves; the three new cell probes each close 558 leaves
+with exactly one designated open, and each list probe closes 355 with exactly
+one designated open. All supporting goals close.
+
+The cell probes follow release, reuse and every original frame; the list probes
+follow all actual list steps, field/bin frames and ownership returns. Read-only
+replays identify their sole open tasks at the injected guarded assertions and
+preserve the original report bytes. They probe each declared case bucket,
+not universal satisfiability of every input. Concrete valid cases remain the
+separate complete-SDK native witness. The same retained six-suite family is
+reconsumed throughout; erasure and final native
+`slab-embedding-native-20261106T040612Z-1f3720c9` pass. Exact commands, case
+populations and output identities are in the
+[per-case control report](case-controls-batch8.md). Historical qualifications
+above retain their original source identities; no positive premise, frame,
+trusted leaf or product code changed.
