@@ -1,6 +1,8 @@
 from pathlib import Path
 from unittest.mock import patch
 import copy
+import contextlib
+import io
 import hashlib
 import json
 import tempfile
@@ -100,7 +102,7 @@ class StoreRetirementAdmission(unittest.TestCase):
             self.assertEqual(environment['CARGO_NET_OFFLINE'], 'true')
 
     def test_find_bound_is_exactly_the_actual_single_pending_source_instance(self):
-        for suite in ('converted-leaf', 'converted-leaf-negative'):
+        for suite in ('converted-leaf-research',):
             name = subject.SUITES[suite][1]
             command = subject.expected_command(Path('/original'), suite)
             self.assertIn('proofs' + str(len(name)) + name + '00Es6_0EBX_.0:2', command[-1])
@@ -116,6 +118,29 @@ class StoreRetirementAdmission(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, 'checkout changed during authentication'):
                 subject.run('step')
             directory.assert_not_called()
+
+    def test_original_checkout_is_bound_across_staging_and_receipt_capture(self):
+        original = {'factory': 'a', 'sdk': 's', 'factory_status': '', 'sdk_status': ''}
+        for action in ('run', 'body'):
+            with tempfile.TemporaryDirectory() as name, patch.object(subject.kani, 'TEMP', Path(name)), \
+                 patch.object(subject.run_receipt, 'checkout', side_effect=[original, original, {**original, 'factory': 'b'}]), \
+                 patch.object(subject.kani.kani_install, 'capture', return_value={}), \
+                 patch.object(subject, 'selected_environment', return_value={}), \
+                 patch.object(subject, 'recorded_environment', return_value={}), \
+                 patch.object(subject.subprocess, 'run') as child:
+                with self.assertRaisesRegex(RuntimeError, 'Recorded checkout identity/status differs'):
+                    subject.run('step') if action == 'run' else subject.body_control()
+                child.assert_not_called()
+
+    def test_default_cohort_excludes_every_unqualified_conversion(self):
+        with tempfile.TemporaryDirectory() as name, patch.object(subject.kani, 'TEMP', Path(name)), \
+             patch.object(subject.sys, 'argv', ['store_retirement.py', 'all']), \
+             patch.object(subject, 'body_control', return_value=(Path(name), 'seal')), \
+             patch.object(subject, 'run', return_value=(Path(name), 'seal')) as run, \
+             contextlib.redirect_stdout(io.StringIO()):
+            subject.main()
+            self.assertEqual([call.args[0] for call in run.call_args_list],
+                ['step', 'drain', 'step-negative', 'drain-negative'])
 
     def test_audit_rejects_resealed_command_environment_scope_and_summary(self):
         suite = 'step'; report, manifest = self.report(suite)
