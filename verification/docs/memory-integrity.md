@@ -18,6 +18,8 @@ cache/codec histories, typed child transitions, decoded-record handoffs,
 packed-node byte movement and migration shape. Each retains its supplied
 resources, source projections and explicit lower laws; these are components of
 the guarantees below, not complete allocator, engine, Store or upgrade proofs.
+It also checks parent destruction/descendant enqueue and a separate leaf drain;
+the combined recursive converter remains open.
 
 ## Required public guarantees
 
@@ -115,7 +117,11 @@ After those foundations, verify Ashroot's primary/index correspondence,
 uniqueness, relationship policies, cascading/restricted deletion and migration
 rebuilds against the actual backends. Table conversion must establish its
 data relation before rebuilt indexes/relationships are validated and published.
-Existing conditional index-delta laws are inputs, not a complete database proof.
+The batch-11 scalar mutation/default-edit proof connects actual unique/FK
+preparation, primary installation and index commit for three logical IDs under
+explicit lawful backend effects. Physical backend and public Store refinement,
+owning rows, general cardinality, cascades and rebuilds remain open. These and
+the earlier conditional index-delta laws are not a complete database proof.
 
 All work keeps source correspondence, reachable positive cases, independent
 negative controls and explicit trusted leaves. Proof annotations remain outside

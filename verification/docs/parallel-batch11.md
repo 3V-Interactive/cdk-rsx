@@ -68,9 +68,11 @@ change is added solely for proof convenience.
 
 ## Reviewed integration
 
-The batch remains in progress. Integration independently reconsumed the original
-artifacts below at their frozen code identities before notes-only closure and
-merge. No SDK implementation changed; the runtime-fix counter remains two.
+All ten workstreams are reviewed and merged. Integration independently
+reconsumed the original artifacts below at their frozen code identities before
+notes-only closure and merge. No SDK or Ashroot implementation changed; the
+runtime-fix counter remains two. Combined integration checks are recorded below
+after the final gate completes.
 
 | Lane | Qualified factory | Accepted export and retained boundary |
 | --- | --- | --- |
@@ -81,16 +83,24 @@ merge. No SDK implementation changed; the runtime-fix counter remains two.
 | B11-E [Engine byte copy](workstreams/engine-copy-batch11.md) | `04288e5d` | Actual copy scheduler specialized to a checked one-image adapter proves arbitrary admitted memmove and exterior frames, with scalar bounds correspondence and constructive multi-chunk callers. Raw workspace initialization and stdlib contracts remain leaves; complete cache/Arena/provider/resize and IC behavior remain open. |
 | B11-F [Minima page resources](workstreams/minima-pages-batch11.md) | `615dcb06` | Source-selected transfer, inline directory retirement and dirty-page reservation carry disjoint real slice resources through one supplied Authority. Separate actual read-only wrappers and native full-SDK history pass. Directory lengths are 0/1 and authority identity is a fixed caller premise; mutating Rc/RefCell/automatic Drop refinement, clearing and publication remain open. |
 | B11-G [Store decoded records](workstreams/store-records-batch11.md) | `f66760dc` | Actual Any ownership, cache publication suffix/cached-hit prefix, complete take, post-flush cleanup and selected flush/transfer/retirement callbacks. Supplied decoded values and four-slot storage plus explicit exclusive provider-entry projections remain conditional; public frames, provider TLS and natural Context destruction remain open. |
+| B11-H [Store retirement](workstreams/store-retirement-batch11.md) | `e18140ba` | Actual parent release/destructor/ChildSlot drop enqueues the live descendant; a separate supplied leaf drain retires exactly once and preserves root/sibling owners. These are separate finite state contracts. Combined recursive drain and nonunit conversion callers hit normal caps and remain unqualified research, with full Context destruction open. |
 | B11-I [Migration shape](workstreams/migration-shape-batch11.md) | `0ac32a53` | Actual height/bounds for all fifteen production fanouts and arbitrary u64 counts; separate strict-erasure complete Vec distribution, occupancy, nonroot arity and sum under compatible supplied child bounds. Actual bounds-to-distribution and recursive build/ownership composition remain open. |
+| B11-J [Ashroot scalar integrity](workstreams/ashroot-integrity-batch11.md) | `19d812fd` | Actual scalar mutation/default edit, unique/FK prepare and index commit preserve a coherent three-ID logical state, with both preparation paths, self-FK and refusal/fatal controls. Pure projections and lawful finite backend effects are supplied; actual engine ownership/publication, arbitrary cardinality, owning rows, cascades and migrations remain open. |
 
 Focused admission and Git-hygiene checks pass after each merge. These are tests
 of the verification machinery, not a fresh combined solver result or a
 runtime-correctness percentage. Complete batch checks will be recorded after
-the remaining reviews finish.
+the final integration gate.
 
 After review and merge, root checked clean factory/SDK identities, merged branch
 ancestry, same-owner process arguments/environment/working directories and free
-component leases, then removed the completed A/B/C/D/E/F/G/I worktrees, SDK clones,
+component leases, then removed all ten completed worktrees, SDK clones,
 private caches, generated evidence and local branches. Their committed notes and
-producer identities remain. Active H/J worktrees and immutable shared tools
-were preserved.
+producer identities remain. Immutable shared tools were preserved.
+
+The main remaining connections are actual physical-provider construction and
+general allocation histories; mutable engine wrappers and full flush/reopen;
+natural Store frame destruction and combined recursive conversion/retirement;
+and production backend refinement for Ashroot. Container byte laws and migration
+shape do not yet prove general tree ownership or recursive build preservation.
+No completed component here establishes those end-to-end guarantees.

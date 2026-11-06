@@ -51,7 +51,7 @@ transitions and decoded-record ownership/flush/retirement handoffs, with supplie
 trees, storage and provider-entry projections retained. Packed-node byte
 movement and migration shape now have source-linked contracts; neither implies
 complete tree ownership or recursive migration composition. The batch report
-separates reviewed results from work still running.
+records all ten reviewed scopes and their original qualified sources.
 
 The actual engine copy scheduler now preserves the complete admitted image
 through overlapping multi-chunk transfers against a checked byte adapter, with
@@ -60,6 +60,14 @@ history moves genuine disjoint page slices through transfer, inline retirement
 and dirty reservation. Its fixed caller supplies the same Authority; mutating
 Rc/RefCell and automatic Drop refinement remain open. Separate actual read-only
 wrappers and finite complete-SDK native histories do not close that gap.
+
+Actual parent destruction now checks descendant enqueue, with a separate actual
+leaf drain; full recursive retirement and nonunit conversion composition still
+exceed the current method's normal budgets. Ashroot's actual scalar mutation and
+unique/FK protocol now preserve a coherent three-ID logical state against
+explicit finite backend contracts. Its forced lower install/publication aborts
+are supplied laws; the separate-path write-open panic is actual selected code.
+No physical engine, full database or installed rollback theorem follows.
 
 ## Dependency order
 
@@ -73,9 +81,9 @@ wrappers and finite complete-SDK native histories do not close that gap.
 | 5. Allocation facade | Layout/alignment, zeroed allocation, failure preservation, resize prefix, ownership token consumption | Ordinary `<2,1>`/hinted `<3,2>` selected-direct resize at the fixed 37→65537-byte, 64-KiB-aligned layout pair composes over supplied MaybeUninit image loans with tail/retirement/refusal frames; arms specialize `&mut ResizeSource` and the caller supplies MIXED priority; full Heap entry, general provider refinement and actual Nyxus grow_zeroed remain open | Runtime heap and Nyxus |
 | 6. Stable storage | Exclusive lease, rounded growth, byte-range bounds, allocation ownership, codecs and flush discipline | Full-domain capacity/I/O bounds and scalar sequencing checked; actual adapter writes on native objects through 4 GiB minus one and reads through 255 bytes; actual lease lifetime checked under a supplied 16-byte native authority; selected Hylix sparse-image flush and Minima whole-page clear/reused publication checked with explicit lookup/source-specialization seams. Actual Hylix cache/codec histories use a supplied coherent byte provider and bounded header-key slots; full-u64 hash geometry is separate. Actual WorkingSet, IC-world resource, general lifecycle/VM, arenas/codecs/full flush remain open | Hylix and Minima |
 | 7. Owning containers | Element initialization/drop, unique ownership, iterator/borrow lifetime and structural invariants | Retained-region arithmetic, 32-byte projections and finite Drain/build value relations checked under explicit lower contracts. Actual u8/u8 packed-node geometry and selected byte movement preserve quantified byte/header frames under pinned byte-only stdlib laws; constructive owning clients and separate migration height/bounds/distribution contracts add nonvacuity. General codecs, tree invariants, nested ownership, complete split publication and recursive builder composition remain open | Engine collections and module values |
-| 8. Store ownership | One root, private module identity, generation/epoch safety, attachment retirement and scoped access | Actual root/group and four-cell child transitions, selected pending retirement and decoded-record Any/take/cache/flush/transfer/retirement handoffs are checked. Supplied typed trees, six-extent allocation observation, four-slot storage and exclusive provider-entry projections remain explicit; public owning frame/tree composition, provider TLS, nonempty finish and natural Context destruction remain open | Application memories and upgrades |
+| 8. Store ownership | One root, private module identity, generation/epoch safety, attachment retirement and scoped access | Actual root/group and four-cell child transitions, parent destruction/descendant enqueue, separate leaf drain and decoded-record Any/take/cache/flush/transfer/retirement handoffs are checked. Supplied typed trees, six-extent allocation observation, four-slot storage and exclusive provider-entry projections remain explicit; combined recursive conversion/retirement, public owning frame/tree composition, provider TLS, nonempty finish and natural Context destruction remain open | Application memories and upgrades |
 | 9. Admission and upgrades | Signature checked before interpretation; converters preserve ownership and retire old data exactly once | Actual emitted decision checked with fixed catalog values; controlled emitted wrappers and finite canonical wasm64 Nyxus and mixed-engine field-migration/late-rollback witnesses pass; general converter/engine/data-preservation and installed composition proofs remain open | Restored modules and services |
-| 10. Ashroot and protocols | Primary/index/FK correspondence, bounded encoding, exact retry bytes and durable workflow identities | Actual planner admit/charge has a conditional modular proof; full planner closure, table/index/FK and workflow invariants remain open | Application integrity and orchestration |
+| 10. Ashroot and protocols | Primary/index/FK correspondence, bounded encoding, exact retry bytes and durable workflow identities | Actual planner admit/charge and a complete selected scalar mutation/default edit/unique/FK protocol have conditional proofs; the latter uses three logical IDs, pure projections and supplied lawful backend effects. Physical backend/Store refinement, general cardinality/owning rows, full planner/cascade/delete, migration rebuilds and workflow invariants remain open | Application integrity and orchestration |
 
 ```mermaid
 flowchart TD
