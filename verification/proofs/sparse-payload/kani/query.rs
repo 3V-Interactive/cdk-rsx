@@ -1,6 +1,6 @@
-//! Query-only compact metadata prefix. This is not a five-page payload owner.
-//! Complete original VecBounds/Pool methods execute against actual initialized
-//! native metadata words; no payload reference is made from this descriptor.
+// Query-only compact metadata prefix. This is not a five-page payload owner.
+// Complete original VecBounds/Pool methods execute against actual initialized
+// native metadata words; no payload reference is made from this descriptor.
 use super::*;
 #[kani::proof]
 #[kani::unwind(4)]
