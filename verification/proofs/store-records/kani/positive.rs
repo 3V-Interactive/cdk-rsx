@@ -26,3 +26,12 @@ fn actual_buffered_any_roundtrip_preserves_row() {
     assert!(value.scalar == scalar && value.edge == 0, "typed value moves out without alteration");
     kani::cover!(scalar == 255, "maximum-value Any ownership roundtrip is reachable");
 }
+
+#[kani::proof]
+#[kani::unwind(16)]
+fn actual_seeded_cache_growth_take_and_finish() {
+    let value: u8 = kani::any();
+    let (before, after) = seeded_cache_growth(value);
+    assert!(before == after, "actual cached address stays stable across publication growth");
+    kani::cover!(value == 255 && before == after, "maximum-value seeded cache lifecycle is reachable");
+}

@@ -18,7 +18,8 @@ SDK = lower.SDK
 STORE = lower.STORE
 PROOFS = ROOT / 'verification/proofs/store-records'
 MANIFEST = Path(__file__).with_suffix('.toml')
-SUITES = {'pilot': ('positive.rs', 'actual_boxed_cache_survives_growth_and_loan_refusal'),
+SUITES = {'pipeline-research': ('positive.rs', 'actual_boxed_cache_survives_growth_and_loan_refusal'),
+    'pilot': ('positive.rs', 'actual_seeded_cache_growth_take_and_finish'),
     'any': ('positive.rs', 'actual_buffered_any_roundtrip_preserves_row'),
     'move-negative': ('negative.rs', 'negative_table_growth_moves_cached_pointee')}
 NEGATIVES = {'move-negative': 'NEGATIVE_CONTROL_STORE_RECORD_MOVE'}
@@ -61,8 +62,14 @@ def context():
         'impl FrameRecords {', 'fn take_buffered<T:', '#[repr(C)]\npub struct Record<T:',
         'impl<T: HylixValue> Record<T>', 'impl<T: HylixValue> Drop for Record<T>', 'fn load<T: Codec>')]
     fragments += records
+    get = complete_item(complete_item(original_records, 'impl FrameRecords {'), 'fn get<T: HylixValue>')
+    decoded = '        let value = with_storage_read(|storage| load(storage, block)).map_err(failure)?;\n'
+    require(get.count(decoded) == 1, 'actual decoded publication seam changed')
+    tail = get[get.index(decoded) + len(decoded):get.rfind('}')]
+    publication = 'fn selected_publish_decoded<T:HylixValue>(&self,block:Block,value:T)->Result<&Buffered<T>> {\n' + tail + '}'
+    fragments += [get, tail]
     module = 'mod hylix { use super::*; use cdk_rsx_engine_hylix::{Block,Codec,HylixValue,Storage,with_storage,with_storage_read}; use std::{any::{Any,TypeId},mem::ManuallyDrop};\n'
-    module += '\n'.join(records) + '\ninclude!(' + json.dumps(str(PROOFS/'kani/cache.rs')) + ');\n}\n'
+    module += '\n'.join(records) + '\nimpl FrameRecords {\n' + publication + '\n}\ninclude!(' + json.dumps(str(PROOFS/'kani/cache.rs')) + ');\n}\n'
     source = replace_once(source, complete_item(source, 'mod hylix {'), module)
     anchor = 'include!(' + json.dumps(str(lower.PROOFS/'kani/carrier.rs')) + ');'
     source = replace_once(source, anchor, 'include!(' + json.dumps(str(PROOFS/'kani/scope.rs')) + ');')

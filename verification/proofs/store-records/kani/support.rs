@@ -34,3 +34,33 @@ fn cache_growth(value: u8) -> (usize, usize) {
     scope::assert_quiescent();
     addresses
 }
+
+// Decode/record liveness are supplied at this smaller handoff. The cache table,
+// Box allocations, publication tail, lookup, take and cleanup are actual code.
+fn seeded_cache_growth(value: u8) -> (usize, usize) {
+    let first = cdk_rsx_engine_hylix::fixture_block(1, 1);
+    let neighbor = cdk_rsx_engine_hylix::fixture_block(2, 1);
+    let records = FrameRecords::default();
+    records.fixture_reserve_one();
+    let first_buffer = records.selected_publish_decoded(first, Row { scalar: value, edge: 0 }).unwrap();
+    let before = (first_buffer as *const Buffered<Row>).addr();
+    let held = first_buffer.value.borrow();
+    records.selected_publish_decoded(neighbor, Row { scalar: 73, edge: 0 }).unwrap();
+    let current = records.get::<Row>(first).unwrap();
+    let after = (current as *const Buffered<Row>).addr();
+    assert!(held.scalar == value && current.value.borrow().scalar == value,
+        "real cached row survives publication and actual lookup");
+    assert!(records.fixture_shape().0 == 2 && records.fixture_shape().1 > 1,
+        "actual publication tail grows the real entry Vec");
+    assert!(matches!(records.take::<Row>(first), Err(Error::Borrowed)) && records.fixture_shape().0 == 2,
+        "actual take refuses a borrowed value without removing entries");
+    drop(held);
+    let moved = records.take::<Row>(first).unwrap().unwrap();
+    assert!(moved.scalar == value && moved.edge == 0 && records.fixture_shape().0 == 1,
+        "actual take moves the exact row and removes one entry");
+    assert!(records.get::<Row>(neighbor).unwrap().value.borrow().scalar == 73,
+        "actual take preserves the unrelated neighbor");
+    records.finish().unwrap();
+    assert!(records.fixture_shape() == (0, 0), "actual clean finish releases all decoded entries");
+    (before, after)
+}
