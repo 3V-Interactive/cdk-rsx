@@ -77,7 +77,7 @@ fn actual_invalid_descriptor_reads_reject_before_io() {
 
 #[kani::proof]
 #[kani::unwind(66)]
-fn actual_header_exact_keys_invalidation_reuse_and_save() {
+fn actual_header_exact_keys_and_invalidation() {
     let mut arena = fixture(true, true);
     let generation: u64 = kani::any::<u64>() | 1;
     let a = block(6144, generation);
@@ -94,17 +94,30 @@ fn actual_header_exact_keys_invalidation_reuse_and_save() {
     assert!(same_header(arena.cached_header(a).unwrap(), header), "invalidation of a colliding token preserves the live exact key");
     arena.invalidate_header(a);
     assert!(arena.cached_header(a).is_none(), "retirement invalidates the exact cached token");
+    assert!(same_header(arena.cached_header(neighbor).unwrap(), beside), "exact invalidation preserves another live cache slot");
+    assert!(writes(&arena) == 0, "header metadata transitions never publish bytes");
+    kani::cover!(arena.cached_header(a).is_none(), "exact header collision and invalidation completed");
+}
+
+#[kani::proof]
+#[kani::unwind(66)]
+fn actual_header_publication_and_generation_reuse() {
+    let mut arena = fixture(true, true);
+    let generation: u64 = kani::any::<u64>() | 1;
+    let a = block(6144, generation);
+    let old = Header { generation, len: kani::any::<u64>() & LENGTH_MASK, class: 3 };
+    arena.cache_header(a, old);
+    let collision = block(6208, generation ^ (1 << 12));
     let replacement = block(a.offset, collision.generation);
     let next = Header { generation: replacement.generation, len: kani::any::<u64>() & LENGTH_MASK, class: 4 };
     arena.save_header(replacement, next);
     assert!(arena.cached_header(a).is_none() && same_header(arena.cached_header(replacement).unwrap(), next), "reused offset exposes only the new generation");
-    assert!(same_header(arena.cached_header(neighbor).unwrap(), beside), "header replacement preserves a different cache slot");
     let image = arena.working.memory.borrow();
     let at = replacement.offset as usize - HEADER_BYTES as usize;
     assert!(u64::from_le_bytes(image.bytes[at..at+8].try_into().unwrap()) == next.generation, "header generation is published at its exact byte origin");
     assert!(u64::from_le_bytes(image.bytes[at+8..at+16].try_into().unwrap()) == LIVE | (next.class as u64) << 56 | next.len, "header length and class are published before cache observation");
     assert!(image.writes.len() == 1 && image.writes[0] == (replacement.offset - HEADER_BYTES, 16), "save header issues one complete exact write");
-    kani::cover!(next.len != header.len, "old generation invalidated and different header installed");
+    kani::cover!(next.len != old.len, "old generation invalidated and different header installed");
 }
 
 #[kani::proof]

@@ -46,7 +46,8 @@ POSITIVES = (
     'actual_descriptor_collision_preserves_pending_and_publishes_before_reuse',
     'actual_unscoped_save_hits_clean_cache',
     'actual_invalid_descriptor_reads_reject_before_io',
-    'actual_header_exact_keys_invalidation_reuse_and_save',
+    'actual_header_exact_keys_and_invalidation',
+    'actual_header_publication_and_generation_reuse',
     'actual_discard_clears_pending_caches_without_publication',
 )
 SUITES = {name.removeprefix('actual_'): ('positive.rs', {'arena::proofs::' + name})
@@ -250,7 +251,7 @@ def body_control():
     run_receipt.checkout(ROOT)
     paths, output = inputs(), directory('body-control')
     before = snapshot(paths)
-    files, _ = stage(output, 'header_exact_keys_invalidation_reuse_and_save')
+    files, _ = stage(output, 'header_exact_keys_and_invalidation')
     path = output / 'arena.rs'
     source = path.read_text()
     anchor = 'if *cached == block {'
@@ -260,7 +261,7 @@ def body_control():
     receipt = run_receipt.write(ROOT, output, {'sources': before, 'staged': files, 'binaries': {},
         'control': 'resealed omitted allocation offset from cached header comparison'})
     try:
-        verify_stage(output, 'header_exact_keys_invalidation_reuse_and_save')
+        verify_stage(output, 'header_exact_keys_and_invalidation')
     except RuntimeError as error:
         kani.require(str(error) == 'Hylix cache canonical source changed', 'Unrelated cache body rejection')
         receipt.verify()
@@ -452,7 +453,7 @@ def audit(output, seal):
         kani.validate_run(output, 'hylix-cache-' + suite, code, manifest=inventory)
         validate_report(json.loads((output / 'result.json').read_text()), suite, code, inventory)
     else:
-        files, _ = staged('header_exact_keys_invalidation_reuse_and_save')
+        files, _ = staged('header_exact_keys_and_invalidation')
         files['arena.rs'] = files['arena.rs'].replace(b'if *cached == block {', b'if cached.generation == block.generation {')
         kani.require(all(run_receipt.regular(output / name) and (output / name).read_bytes() == data
                          for name, data in files.items()), 'Body-control exact mutation changed')
