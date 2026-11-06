@@ -11,7 +11,7 @@ SUITES = {
     'clear': ('clear.rs', {'proofs::clear::actual_complete_clear_calls_cover_one_page_with_zero_sources'}),
     'collection': ('collection.rs', {'proofs::collection::actual_claim_pages_calls_clear_before_collection_publication'}),
     'linear': ('linear.rs', {'proofs::linear::actual_claim_pages_calls_clear_before_hylix_publication'}),
-    'rejected': ('rejected.rs', {'proofs::rejected::actual_prefix_preflight_refuses_before_any_reserve_clear_or_publication'}),
+    'rejected': ('rejected.rs', {'proofs::rejected::actual_capacity_preflight_refuses_before_any_reserve_clear_or_publication'}),
 }
 NEGATIVES = {
     'omission': ('negative_complete_clear_skips_the_last_node', 'NEGATIVE_CONTROL_MINIMA_CLEAR_NODE_OMISSION'),
