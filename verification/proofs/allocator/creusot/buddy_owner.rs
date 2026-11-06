@@ -195,7 +195,6 @@ impl super::super::super::Heap {
 
 struct Span<'a> { bytes: &'a mut [MaybeUninit<u8>] }
 
-#[bitwise_proof]
 #[requires(order == 6usize || order == 7usize)]
 fn owning_transition(mut image: super::super::super::PageImage, order: usize) {
     // A real owned page value supplies arbitrary initialized/uninitialized bytes.
@@ -232,8 +231,13 @@ fn owning_transition(mut image: super::super::super::PageImage, order: usize) {
     proof_assert!(selected_bytes.inner.val_unsized()@.len() == span_bytes@);
     let pointer = core::ptr::slice_from_raw_parts_mut(result.cast::<MaybeUninit<u8>>(), span_bytes);
     ghost_let!(mut selected_token = &mut *selected_bytes.inner);
+    proof_assert!((**selected_token).ward().thin() == result as *const MaybeUninit<u8>);
+    proof_assert!((**selected_token).ward().len_logic() == span_bytes);
+    proof_assert!((pointer as *const [MaybeUninit<u8>]).len_logic() == span_bytes);
+    let _ = snapshot!((pointer as *const [MaybeUninit<u8>]).slice_ptr_ext(*(**selected_token).ward()));
+    proof_assert!(pointer as *const [MaybeUninit<u8>] == *(**selected_token).ward());
     let span = Span { bytes: unsafe { Perm::as_mut(pointer, ghost!(&mut **selected_token)) } };
-    assert!(span.bytes.len() == span_bytes);
+    proof_assert!(span.bytes@.len() == span_bytes@);
     span.bytes[0] = MaybeUninit::new(0x5au8);
     assert!(unsafe { span.bytes[0].assume_init() } == 0x5au8);
     proof_assert!(old.inner.val_unsized()@[0]@ == Some(0xa5u8));
