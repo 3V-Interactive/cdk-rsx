@@ -46,8 +46,11 @@ pilot or increasing its budget is a poor first next task.
 The actual [Minima storage](https://github.com/Neutrinomic/cdk-rsx/blob/16bbcc1f2f4a312631cad3ce74c6b2f044d09cd3/ver1/crates/cdk-rsx-engine-minima/src/storage.rs)
 separates owner generations, physical-slot generations and the Hylix linear
 directory. `Shared::claim_pages` first preflights the consumed free-list prefix,
-reserves metadata, grows once, then clears each reused page before
-`destination.push_page`. `Shared::claim` follows the same reused-page ordering.
+reserves metadata, calls `grow_to` at most once for fresh pages, then clears each
+reused page before `destination.push_page`. `Shared::claim` follows the same
+reused-page ordering.
+Reused-only claims skip growth; a `grow_to` call may already have sufficient
+capacity and therefore need no physical memory increase.
 The B8-9 `ReservedPage` deliberately retains potentially dirty bytes. It is not
 yet the zeroed block promised by `Storage::allocate`. `Root::validate_block`
 also relies on the private owning Block/borrow lifetime for physical identity;
