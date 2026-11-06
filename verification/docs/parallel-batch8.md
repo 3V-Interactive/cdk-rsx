@@ -14,6 +14,10 @@ reports/779 goals/3,168 leaves and all 18 exact controls at `af6f9673`/SDK16.
 The later internal caller and physical audit repairs retain separate source
 identities. This is component qualification, not a whole-allocator or engine
 theorem. Final integration checks and independent review are recorded below.
+The [final Opus review](reviews/opus-final-batch8.md) identified additional
+admission/composition repairs. Those follow-ups and their final merged-source
+qualification are in progress; the earlier accepted checkpoints below keep
+their original scopes and identities.
 
 | Workstream | Status | First scoped result |
 | --- | --- | --- |
@@ -245,13 +249,14 @@ frames and old-token retirement/refusal through real supplied image loans.
 Unsupported full-entry frontend syntax and the actual Nyxus backend/grow_zeroed
 bridge remain explicitly open. All nine root new/N7 integration tests pass.
 
-## Final integration checks
+## Integration candidate `d3d2b528`
 
 The frozen source candidate for independent review is factory
 `d3d2b528f2a57b86239f3dbf032895c902f93904`, SDK16. It integrates the internal
 claim repair, physical projection/derive guards and comparison helper, and the
-final `a8575dcd` slab source. Main received those same qualified source changes;
-later qualification-note updates do not change their proof/runner/test inputs.
+final `a8575dcd` slab source. Main checkpoint `b7d46674` had the same non-Markdown
+tracked content. Later review repairs have their own source and qualification;
+the results in this section belong to this initial complete candidate.
 
 All **635 verification-tool tests pass** on that candidate. The first suite
 attempt found a missing existing Node dependency link in the fresh worktree;
@@ -289,6 +294,7 @@ entrypoint description. Root fixed the prose, and the manifest/exact-site
 repairs were qualified, independently reviewed and merged at `af6f9673`.
 The actual Opus 5.5 MAX prefix review at that historical snapshot is complete;
 its findings and closures are in the [review note](reviews/opus-batch8.md).
-The final Opus review now examines the frozen `d3d2b528` source candidate through
-read-only tools. Source reviews remain separate from proof runs and add no
-runtime finding.
+The final Opus review of frozen `d3d2b528` is complete. Its
+[additional findings](reviews/opus-final-batch8.md) prompted complete contract
+pins, guarded case/owning-caller checks and sealed combined-source composition.
+Source reviews remain separate from proof runs and add no runtime finding.
