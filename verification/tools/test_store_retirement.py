@@ -99,6 +99,15 @@ class StoreRetirementAdmission(unittest.TestCase):
             self.assertIsNone(subject.recorded_environment()['RUSTC_WRAPPER'])
             self.assertEqual(environment['CARGO_NET_OFFLINE'], 'true')
 
+    def test_find_bound_is_exactly_the_actual_single_pending_source_instance(self):
+        for suite in ('converted-leaf', 'converted-leaf-negative'):
+            name = subject.SUITES[suite][1]
+            command = subject.expected_command(Path('/original'), suite)
+            self.assertIn('proofs' + str(len(name)) + name + '00Es6_0EBX_.0:2', command[-1])
+            self.assertIn('--harness-timeout', command)
+            self.assertEqual(command[command.index('--harness-timeout') + 1], '90s')
+            self.assertNotIn('--no-unwinding-assertions', command)
+
     def test_checkout_change_during_tool_authentication_refuses_before_stage(self):
         first = {'factory': 'a', 'sdk': 's', 'factory_status': '', 'sdk_status': ''}
         with patch.object(subject.run_receipt, 'checkout', side_effect=[first, {**first, 'factory': 'b'}]), \

@@ -124,7 +124,13 @@ def expected_command(output, suite):
     command = list(map(str, [kani.LAUNCHER / 'kani', output / 'main.rs', '--target-dir', output / 'target',
         '-Z', 'unstable-options', '--harness-timeout', '90s', '--exact', '--export-json', output / 'result.json',
         '--harness', 'proofs::' + SUITES[suite][1]]))
-    return command + ['--cbmc-args', '--unwindset', LOOP_BOUNDS]
+    bounds = LOOP_BOUNDS
+    if suite.startswith('converted-leaf'):
+        name = SUITES[suite][1]
+        find = ('_RINvXs2Q_NtNtCs8xvirJzNMvV_4core5slice4iterINtB7_7IterMutNtNtCs92CoSSnyEbs_4main5scope7PendingENtNtNtNtBb_4iter6traits8iterator8Iterator4findNCINvMs0_BV_NtBV_7Context7convertNtBX_4NodeNtBX_7NewLeafNvBX_12convert_nodeNCNCNvNtBX_6proofs'
+            + str(len(name)) + name + '00Es6_0EBX_.0:2')
+        bounds += ',' + find
+    return command + ['--cbmc-args', '--unwindset', bounds]
 
 
 ENV_KEYS = ('CARGO_HOME', 'CARGO_TARGET_DIR', 'CARGO_NET_OFFLINE', 'CARGO_BUILD_JOBS',
