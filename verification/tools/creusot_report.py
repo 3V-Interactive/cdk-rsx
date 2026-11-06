@@ -3,6 +3,7 @@ from pathlib import Path
 from dataclasses import dataclass, field
 from concurrent.futures import ThreadPoolExecutor
 import hashlib
+import inspect
 import json
 import math
 import re
@@ -395,8 +396,11 @@ class GoalInventory:
                 'Translation, imports or Why3 changed after goal enumeration')
 
 
+_DEFAULT_CHECKED_AUDITOR = object()
+
+
 def goal_inventory(proof_root, expected, why3_binary, *, load_paths, config, cwd, env, output_dir,
-                   translation_root, original_source_goals=None):
+                   translation_root, original_source_goals=None, checked_auditor=_DEFAULT_CHECKED_AUDITOR):
     """Print every crate Coma before proof search; never learn scope from proof.json.
 
     Call after translation-only and before prove-only. `load_paths` must contain
@@ -411,6 +415,19 @@ def goal_inventory(proof_root, expected, why3_binary, *, load_paths, config, cwd
     proof_root, output_dir = Path(proof_root), Path(output_dir)
     translation_root = Path(translation_root)
     original_source_goals = {} if original_source_goals is None else original_source_goals
+    auditor_files = ()
+    if checked_auditor is _DEFAULT_CHECKED_AUDITOR:
+        checked_auditor = audit_checked_coma
+    else:
+        require(callable(checked_auditor), 'Checked translation auditor must be callable')
+        try:
+            auditor_source = inspect.getsourcefile(checked_auditor)
+        except TypeError:
+            auditor_source = None
+        require(auditor_source is not None, 'Checked translation auditor lacks captured source')
+        auditor_path = Path(auditor_source)
+        require(auditor_path.is_file() and not auditor_path.is_symlink(), 'Invalid checked auditor source')
+        auditor_files = (auditor_path.resolve(),)
     require(proof_root.is_dir(), 'Missing fresh Coma translation directory')
     require(proof_root.is_relative_to(translation_root) and translation_root.is_dir(),
             'Proof scope escapes crate translation root')
@@ -419,7 +436,7 @@ def goal_inventory(proof_root, expected, why3_binary, *, load_paths, config, cwd
     require(sources and all(not path.is_symlink() for path in sources),
             'Missing or symlinked Coma translation')
     roots = tuple(dict.fromkeys((translation_root, *(Path(path) for path in load_paths))))
-    files = (Path(why3_binary), Path(config))
+    files = (Path(why3_binary), Path(config), *auditor_files)
     before = input_hashes(roots, files)
     output_dir.mkdir(parents=True, exist_ok=False)
 
@@ -427,7 +444,8 @@ def goal_inventory(proof_root, expected, why3_binary, *, load_paths, config, cwd
         checked = source.is_relative_to(proof_root)
         relative = source.relative_to(translation_root)
         if checked:
-            audit_checked_coma(source.read_text(), source_path=source)
+            require(checked_auditor(source.read_text(), source_path=source) is None,
+                    'Checked translation auditor returned an invalid result')
         printed = output_dir / relative.with_suffix('.why')
         printed.parent.mkdir(parents=True, exist_ok=True)
         args = [str(why3_binary), 'prove', '--print-theory', '--config=' + str(config),
