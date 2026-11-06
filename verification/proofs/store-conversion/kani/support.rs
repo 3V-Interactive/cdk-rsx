@@ -27,8 +27,8 @@ const NEW: MemoryKey<N> = unsafe { MemoryKey::new() };
 
 // Actual retained Store projection. Its directory is a pinned owned native
 // PhysicalDirectory. The absent provider and empty FrameRecords are structural.
-fn fixture_store() -> (Box<PhysicalDirectory>, Store) {
-    backend::fixture_store()
+fn fixture_store(namespace: u64) -> (Box<PhysicalDirectory>, Store) {
+    backend::fixture_store(namespace)
 }
 fn create<'s>(scope: &Scope<'s>, value: u8) -> Detached<'s, M> {
     scope.create(&OLD, OldData { scalar: value, payload: Box::new(value), token: OldToken }).unwrap()
