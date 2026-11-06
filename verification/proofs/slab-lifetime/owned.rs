@@ -48,6 +48,7 @@ impl<'a, const B: usize, const P: usize> SpanHeap<'a, B, P> {
     fn issue(&mut self, priority: WritePriority) -> Live<'_, 'a, B, P> {
         let domain = if B == 2 { 0 } else { priority.band() };
         assert!(domain < B && self.returns == 0 && self.owned.is_some());
+        assert!(self.partial[domain][0].is_null(), "actual new-span branch has no partial slab");
         let pointer = unsafe { self.proof_new_span(self.origin.cast(), 0, domain) };
         Live { heap: self, pointer }
     }
@@ -91,9 +92,10 @@ fn lifecycle<const B: usize, const P: usize>(priority: u8, frame: u8, offset: u8
     let mut heap = SpanHeap::<B, P>::new(&mut storage);
     let origin = heap.origin;
     assert!(origin.addr().is_multiple_of(256));
-    // All offsets in [40,256) frame the entire unused-cell complement. The
-    // first cell's payload and two-byte free link never overlap this witness.
-    let tail = 40 + (offset as usize % 216);
+    // All offsets in [33,256) frame every payload byte outside the one-byte
+    // request, including its seven padding bytes. Last-live release never
+    // prepends a free-cell link.
+    let tail = 33 + (offset as usize % 223);
     unsafe { origin.add(tail).write(frame) };
     let live = heap.issue(WritePriority(priority));
     assert!(live.pointer == unsafe { origin.add(32) }, "issued allocation has same fresh span origin");
