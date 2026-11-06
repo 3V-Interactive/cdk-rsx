@@ -79,6 +79,20 @@ class MigrationAdmission(unittest.TestCase):
     if mutation=='added':(out/'extra').write_text('unlisted')
     if mutation=='changed':(out/'process.json').write_text('{"returncode":1}')
     with self.assertRaises(RuntimeError):subject.audit(out,seal_hash)
+ def test_audit_formal_consumer_rechecks_child_exit_independently(self):
+  # Synthetic validator input only; never generated verifier evidence.
+  import json
+  report,manifest=self.report('values')
+  identities={'factory':'f'*40,'sdk':'d'*40,'factory_status':'','sdk_status':''}
+  with tempfile.TemporaryDirectory() as d,patch.object(subject.run_receipt,'checkout',return_value=identities),patch.object(subject,'snapshot',return_value={'synthetic':'only'}),patch.object(subject.kani.kani_install,'verify'):
+   out=Path(d);files,_=subject.stage(out,'values');argv=subject.command(out,'values')
+   inventory=subject.kani.kani_obligations.required('migration-values-values',subject.SUITES['values'][1],manifest=manifest)
+   subject.run_receipt.write(subject.ROOT,out,{'sources':{'synthetic':'only'},'staged':files,'toolIdentity':{},'sourceFragments':subject.ownership_source()[1],'command':argv,'inventory':{h:[o.check() for o in rows] for h,rows in inventory.items()}})
+   (out/'run.log').write_text('Synthetic admission fixture, not evidence.\n');(out/'result.json').write_text(json.dumps(report));(out/'process.json').write_text(json.dumps({'command':argv,'returncode':0}))
+   metadata={'suite':'values','child_exit':0,'summary':subject.validate_report(report,'values',0,manifest),'status':subject.kani.result_status('migration-values-values')}
+   subject.seal(out,metadata);subject.audit(out,subject.kani.sha(out/'result-seal.json'))
+   (out/'process.json').write_text(json.dumps({'command':argv,'returncode':1}));subject.seal(out,metadata)
+   with self.assertRaisesRegex(RuntimeError,'actual child exit/command'):subject.audit(out,subject.kani.sha(out/'result-seal.json'))
  def test_solver_command_is_exact_and_checks_are_not_weakened(self):
   args=subject.command(Path('/tmp/model'),'values')
   self.assertIn('90s',args);self.assertIn('--exact',args)

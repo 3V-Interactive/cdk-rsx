@@ -234,9 +234,9 @@ def audit(out,expected_seal):
   kani.require(all((out/n).read_bytes()==b for n,b in expected.items() if n!='Cargo.lock'),'Native staged source changed')
   process=json.loads((out/'process.json').read_text());binary=Path(process['binary'])
   kani.require(out/'target' in binary.parents and run_receipt.regular(binary) and all(not parent.is_symlink() for parent in binary.parents if parent==out or out in parent.parents) and kani.sha(binary)==process['binary_sha256']==sealed['binary_sha256'] and str(binary)==sealed['binary'],'Native audited binary changed')
-  for label,command in (('metadata',data['metadataCommand']),('build',data['buildCommand'])):
+  for label,expected_command in (('metadata',data['metadataCommand']),('build',data['buildCommand'])):
    child=json.loads((out/(label+'-process.json')).read_text())
-   kani.require(type(child['returncode']) is int and child['returncode']==0 and child['command']==command and process[label+'_exit']==0,'Native actual build child changed')
+   kani.require(type(child['returncode']) is int and child['returncode']==0 and child['command']==expected_command and process[label+'_exit']==0,'Native actual build child changed')
   kani.require(process['tests']==sealed['child_exits'] and process['list_exit']==0 and [c['name'] for c in process['tests']]==list(NATIVE_TESTS),'Native actual test children changed')
   listed={line.removesuffix(': test') for line in (out/'test-list.stdout').read_text().splitlines() if line.endswith(': test')}
   kani.require(listed==set(NATIVE_TESTS),'Native listed test inventory changed')
