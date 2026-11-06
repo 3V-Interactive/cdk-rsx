@@ -10,8 +10,8 @@ This is a priority and acceptance map, not a new proof result. The
 the exact qualified sources, bounds, imported laws and remaining gaps. Measure
 progress against the guarantees below; proof-file and tool-test counts do not
 measure application correctness.
-The [tenth batch](parallel-batch10.md) executes eight focused memory and
-migration assignments against this map.
+The [tenth batch](parallel-batch10.md) records eight reviewed memory and
+migration components against this map, with their remaining composition gaps.
 
 ## Required public guarantees
 
@@ -92,9 +92,9 @@ or allocator-format converter is outside the current product contract.
 Complement source proofs with actual installed tests for Nyxus, Hylix and
 Minima: populated reopen, specified conversion, late failure, repeated
 failure/success, deferred retirement/flush and resource exhaustion. Include the
-whole upgrade's temporary-space and execution requirements. The batch-9
-installed Nyxus witness is finite evidence, not an all-engine or arbitrary
-converter theorem. IC rollback remains an explicit execution assumption.
+whole upgrade's temporary-space and execution requirements. The batch-9 Nyxus and batch-10 mixed-engine
+installed witnesses are finite evidence, not arbitrary-converter or complete
+engine theorems. IC rollback remains an explicit execution assumption.
 
 ## Data structures and Ashroot
 

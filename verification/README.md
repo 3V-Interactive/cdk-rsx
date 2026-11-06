@@ -8,8 +8,8 @@ The current [verification priority](docs/memory-integrity.md) is running-memory
 integrity and data-preserving synchronous migrations. Advance those tracks in
 parallel; full data-structure functionality and Ashroot follow their memory
 ownership foundations.
-The [tenth batch](docs/parallel-batch10.md) assigns eight focused workstreams
-against those guarantees, with independent review before integration.
+The [tenth batch](docs/parallel-batch10.md) records eight independently reviewed
+memory and migration workstreams, their source identities and remaining gaps.
 
 Start with the [bottom-up foundation map](docs/foundation.md) for the complete
 dependency order and next proof producers. The [post-batch-8 proposal](docs/next-batch9.md)

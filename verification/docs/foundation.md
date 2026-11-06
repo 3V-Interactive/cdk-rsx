@@ -1,6 +1,6 @@
 # Foundation proof map
 
-Reassessed 6 November 2026; the seventh through ninth batches use SDK
+Reassessed 6 November 2026; the seventh through tenth batches use SDK
 `16bbcc1f2f4a312631cad3ce74c6b2f044d09cd3`. Earlier proof runs retain their
 `409a7176096c06c2dd9b7e491e8dc630951e83b4` SDK identity. This map separates checked source
 contracts, conditional imports, runtime tests and unproved dependencies. A proof
@@ -175,20 +175,39 @@ exact independently approved original producer family with unchanged source
 closure and separate producer/consumer identities; it does not relabel an old
 consumer or make relocated evidence fresh.
 
+The [tenth batch](parallel-batch10.md) advances eight memory/migration handoffs
+without changing the SDK. Its same-image sparse query caller rejoins the complete
+owner after safe payload mutation; fresh class-0 slab initialization now checks
+the actual reserved-byte initializer. Hylix has an owning selected flush consumer;
+Minima has full-page clearing and selected publication under one supplied image.
+Actual Context/Active/Loan controls and typed conversion/pending retirement also
+have scoped results. These retain their supplied resources, source specializations
+and finite bounds; they are not complete provider, allocator or engine proofs.
+
+Migration value relations now check actual Drain/build and selected owner methods
+under a finite codec/storage/vector contract, with separate real-SDK large-tree
+witnesses. Actual emitted publication sequencing has controlled-callee proofs;
+a mixed-engine installed witness preserves all 256 rows and nested identities,
+restores every old stable byte after two late failures, then accepts successful
+V2 conversion, KEEP and fresh writes. IC atomic rollback remains an execution
+assumption. Store record finalization/implicit Context destruction is still an
+unresolved formal composition boundary, not a confirmed runtime defect or a
+verified full frame. Each linked batch scope records exact producer identities.
+
 ## Dependency order
 
 | Brick | Required guarantee | Current frontier | Downstream consumers |
 | --- | --- | --- | --- |
 | 0. Execution semantics | Rust/compiler memory semantics, target widths, IC memory/grow/rollback behavior | Explicit trust; native/wasm32/wasm64 config compilation and a specific actual wasm32 header witness do not prove general target refinement | Every later brick |
-| 1. Physical bytes and capabilities | Live disjoint ranges, correct observations, byte/word correspondence, zeroing and byte preservation, resource construction/transport | Selected raw bodies checked on native 24-byte objects; metadata-only byte permissions and fixed native owner/root/payload composition checked by components; generic physical primitives, built-in Vec/Wasm admission, growth and live payload transport remain conditional | Main/stable providers and typed access |
+| 1. Physical bytes and capabilities | Live disjoint ranges, correct observations, byte/word correspondence, zeroing and byte preservation, resource construction/transport | Selected raw bodies checked on native 24-byte objects; metadata-only byte permissions and fixed native owner/root/payload composition checked by components; a fixed five-page same-owner query/payload/rejoin is checked; generic physical primitives, actual VecMemory callbacks, built-in Vec/Wasm admission and growth remain conditional | Main/stable providers and typed access |
 | 2. Address geometry and page authority | Checked arithmetic, exact runs, nonoverlap, Control protection, validation, reclamation and counts | 25 source-linked Pool methods checked conditionally; committed Runtime success, validity, exact runs and metadata frames compose for one actual call and an owning repeated caller; general provider/payload transport and some whole-function termination remain open | PageSource adapters and allocation engine |
-| 3. Buddy spans and bins | Valid free forest, reserved/live/free partition, exact split/coalesce and local/global membership | Actual split/coalescing and nonfinal release ingredients checked; supplied-owner existing-bin and order-0/1 multi-split transitions connect to locally owned MaybeUninit spans; general provisioning, typed header initialization, external live-span embedding and acquire/release histories remain open | Slab span ownership and direct allocations |
-| 4. Slab slots | Disjoint live/free/bump slots, valid free chains, live counts, list membership and exact release | Conditional chain model, source-selected ordinary class-0/15 clients and five-cell class-0 capability transfer/rejoin with live neighbors; supplied typed span and explicit raw/link premises remain; fresh origin, all classes/full capacity, final return and arbitrary capability histories open | Allocator/GlobalAlloc, owning values |
+| 3. Buddy spans and bins | Valid free forest, reserved/live/free partition, exact split/coalesce and local/global membership | Actual split/coalescing and nonfinal release ingredients checked; supplied-owner existing-bin and order-0/1 multi-split transitions connect to locally owned MaybeUninit spans; general provisioning, PageHeader initialization, external live-span embedding and acquire/release histories remain open | Slab span ownership and direct allocations |
+| 4. Slab slots | Disjoint live/free/bump slots, valid free chains, live counts, list membership and exact release | Conditional chain model, source-selected ordinary class-0/15 clients and five-cell class-0 capability transfer/rejoin with live neighbors; supplied typed span and explicit raw/link premises remain; actual fresh class-0 Slab initialization/first allocation/selected last release now checked under a supplied span and local consuming return seam; provider origin, all classes/full capacity, actual final return and arbitrary histories open | Allocator/GlobalAlloc, owning values |
 | 5. Allocation facade | Layout/alignment, zeroed allocation, failure preservation, resize prefix, ownership token consumption | Ordinary `<2,1>`/hinted `<3,2>` selected-direct resize at the fixed 37→65537-byte, 64-KiB-aligned layout pair composes over supplied MaybeUninit image loans with tail/retirement/refusal frames; arms specialize `&mut ResizeSource` and the caller supplies MIXED priority; full Heap entry, general provider refinement and actual Nyxus grow_zeroed remain open | Runtime heap and Nyxus |
-| 6. Stable storage | Exclusive lease, rounded growth, byte-range bounds, allocation ownership, codecs and flush discipline | Full-domain capacity/I/O bounds and scalar sequencing checked; actual adapter writes on native objects through 4 GiB minus one and reads through 255 bytes; actual lease lifetime checked under a supplied 16-byte native authority; IC-world resource, general lifecycle/VM byte refinement, arenas/codecs/flush open | Hylix and Minima |
-| 7. Owning containers | Element initialization/drop, unique ownership, iterator/borrow lifetime and structural invariants | Retained-region arithmetic and 32-byte projections checked with exact native loan rejection tests; general element/drop/structural and lifetime proofs remain open | Engine collections and module values |
-| 8. Store ownership | One root, private module identity, generation/epoch safety, attachment retirement and scoped access | Directory/epoch components plus selected actual binding/guard/drop under a supplied typed cell and global loan premises; actual Core/Active/frame/tree ownership, derived loan premises and full conversion refinement remain open | Application memories and upgrades |
-| 9. Admission and upgrades | Signature checked before interpretation; converters preserve ownership and retire old data exactly once | Actual emitted decision checked with fixed catalog values; controlled emitted wrappers and finite canonical wasm64 Nyxus upgrade/rollback witness pass; general converter/engine/data-preservation and installed composition proofs remain open | Restored modules and services |
+| 6. Stable storage | Exclusive lease, rounded growth, byte-range bounds, allocation ownership, codecs and flush discipline | Full-domain capacity/I/O bounds and scalar sequencing checked; actual adapter writes on native objects through 4 GiB minus one and reads through 255 bytes; actual lease lifetime checked under a supplied 16-byte native authority; selected Hylix sparse-image flush and Minima whole-page clear/reused publication checked with explicit lookup/source-specialization seams; IC-world resource, general lifecycle/VM, arenas/codecs/full flush remain open | Hylix and Minima |
+| 7. Owning containers | Element initialization/drop, unique ownership, iterator/borrow lifetime and structural invariants | Retained-region arithmetic and 32-byte projections checked with exact native loan rejection tests; finite sequence move/drop and five-row actual Drain/build value relations checked under explicit lower contracts; general production codec/tree/element/drop/lifetime proofs remain open | Engine collections and module values |
+| 8. Store ownership | One root, private module identity, generation/epoch safety, attachment retirement and scoped access | Directory/epoch components plus selected actual binding/guard/drop under a supplied typed cell and global loan premises; actual Core/Context construction, global Active/Loan controls and typed conversion/pending-retirement prefix checked in scoped clients; public owning frame/tree composition and record finalization/Context destruction remain open | Application memories and upgrades |
+| 9. Admission and upgrades | Signature checked before interpretation; converters preserve ownership and retire old data exactly once | Actual emitted decision checked with fixed catalog values; controlled emitted wrappers and finite canonical wasm64 Nyxus and mixed-engine field-migration/late-rollback witnesses pass; general converter/engine/data-preservation and installed composition proofs remain open | Restored modules and services |
 | 10. Ashroot and protocols | Primary/index/FK correspondence, bounded encoding, exact retry bytes and durable workflow identities | Actual planner admit/charge has a conditional modular proof; full planner closure, table/index/FK and workflow invariants remain open | Application integrity and orchestration |
 
 ```mermaid
@@ -329,9 +348,10 @@ memory work.
    empty provisioning, pinned Wasm growth and native relocation separately; the
    fixed borrowed-image constructor does not cover them.
 2. Transport the native resource/initialization contracts through actual PageSource
-   and Store callbacks with live application payload loans. The current native
-   witness owns one quiescent payload slice. Preserve current and ultimate borrow
-   frames, and forget clean facts before arbitrary writes. Generic raw operations,
+   and Store callbacks with live application payload loans. The fixed five-page query/payload composition now preserves its ultimate
+   owner, but actual VecMemory callback/as_ptr and general construction remain
+   open. Preserve current and ultimate borrow frames, and forget clean facts
+   before arbitrary writes. Generic raw operations,
    fresh-growth zeroing and the named std Copy-fill contract remain trust leaves.
 3. Connect complete buddy acquire/release to the checked coalescing fragment,
    global representation, live counts and physical run/release permissions.
@@ -346,7 +366,8 @@ memory work.
    generations, codecs and flush discipline. Minima also consumes Nyxus metadata
    ownership; independent assumed allocators cannot own the same stable bytes.
 6. Lift those contracts into actual Store privacy, attachment/drop and frame
-   lifetimes. In parallel, connect signature-before-interpretation to owner-local
+   lifetimes. Resolve record finalization/Context destruction composition before
+   promoting the checked conversion/retirement prefix to a full frame theorem. In parallel, connect signature-before-interpretation to owner-local
    conversion, engine completion, transient rebinding and final catalog
    publication. Prove specified data preservation and the installed-upgrade
    abort boundary. Full collection behavior and Ashroot integrity follow;
