@@ -33,7 +33,7 @@ FIXTURE_PIN = 'f64a47543b1a755ff40089bbecae9ec311460814bde6ed5106358d53d6cce292'
 EXPECTED = {name + '/proof.json':'vc_' + name for name in
             ('word_alignment','take_cell','return_cell','bytes_view','owning_tickets_witness')}
 EXPECTED.update({'impl_AllocatorHeap/'+name+'/proof.json':'vc_'+name for name in
-    ('unlink_checked','pop_checked','bump_checked','release_checked')})
+    ('unlink_checked','pop_checked','bump_checked','release_step_checked','release_checked')})
 SCOPE = ('native64 little-endian class0 supplied typed256-byte image; unique guarded exclusive subloan capabilities '
          'moved between fixed SlabOwner slots and tickets; not literal independently allocated owned Perm objects; '
          'parent lifetime retained; no buddy-origin, escaping allocator history or final span return')
