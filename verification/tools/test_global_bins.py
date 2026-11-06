@@ -142,6 +142,41 @@ class NativeProducerProvenance(unittest.TestCase):
         self.verify()
         self.auth.assert_called_once_with(self.tool,kani.TEMP)
 
+    def test_fixed_bin_family_reuses_complete_record_admission_and_keeps_full_gate_strict(self):
+        bins={suite:self.records[suite] for suite in global_bins.NATIVE_SUITES}
+        global_bins.verify_bins(bins,self.before,self.paths,self.tool,self.sdk,self.factory)
+        self.auth.assert_called_once_with(self.tool,kani.TEMP)
+        with self.assertRaisesRegex(RuntimeError,'Missing source'):
+            self.verify(bins)
+
+    def test_bin_family_rejects_missing_extra_and_duplicate_suite_collections(self):
+        bins={suite:self.records[suite] for suite in global_bins.NATIVE_SUITES}
+        missing=dict(bins);missing.pop(global_bins.NATIVE_SUITES[-1])
+        duplicate=list(bins.items())+[next(iter(bins.items()))]
+        class DuplicatingDict(dict):
+            def items(self): return [*super().items(),next(iter(super().items()))]
+        for records in (missing,self.records,duplicate,DuplicatingDict(bins)):
+            with self.subTest(kind=type(records).__name__),self.assertRaisesRegex(RuntimeError,'source bin producer'):
+                global_bins.verify_bins(records,self.before,self.paths,self.tool,self.sdk,self.factory)
+        self.auth.assert_not_called()
+
+    def test_bin_only_family_retains_required_hash_source_stage_and_obligation_checks(self):
+        bins={suite:self.records[suite] for suite in global_bins.NATIVE_SUITES}
+        for suite in global_bins.NATIVE_SUITES:
+            changed=copy.deepcopy(bins);changed[suite]['result_sha256']=None
+            with self.subTest(suite=suite),self.assertRaises(RuntimeError):
+                global_bins.verify_bins(changed,self.before,self.paths,self.tool,self.sdk,self.factory)
+        positive=Path(bins['buddy-bins']['output'])
+        data=json.loads((positive/'result.json').read_text())
+        # A complete green-looking report with one omitted independent check
+        # must fail the same native validator through the new fixed-family gate.
+        harness=data['verification_results']['results'][0]
+        harness['checks']=harness['checks'][1:]
+        (positive/'result.json').write_text(json.dumps(data))
+        bins['buddy-bins']['result_sha256']=kani.sha(positive/'result.json')
+        with self.assertRaises(RuntimeError):
+            global_bins.verify_bins(bins,self.before,self.paths,self.tool,self.sdk,self.factory)
+
     def test_every_expected_digest_is_a_required_typed_64_hex_value(self):
         for suite in self.records:
             for field in ('result_sha256','log_sha256','inputs_sha256',*global_bins.STAGED_FILES):

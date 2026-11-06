@@ -12,10 +12,8 @@ import sys
 import uuid
 
 import allocator_refinement as allocator
-import buddy_acquire
 import buddy_clear_bridge
 import buddy_numeric
-import buddy_steps_bridge
 import creusot
 import creusot_report
 import global_bins
@@ -28,10 +26,16 @@ PROOF = ROOT / 'verification/proofs/allocator/creusot/buddy_owner.rs'
 FIXTURE = ROOT / 'verification/proofs/allocator/shared/buddy_owner_source.rs'
 NATIVE = ROOT / 'verification/proofs/allocator/native/buddy_owner.rs'
 NAMES = ('owning_transition', 'owning_split_witness', 'owning_exhaust_witness')
-EXPECTED = {**buddy_acquire.EXPECTED,
+BASE_HELPERS = ('tree_start', 'block_bytes', 'tree_index', 'order_word_mask',
+                'order_bit_mask', 'set_free', 'largest_order')
+BASE_CLIENTS = ('set_free_resource_client', 'clear_free_resource_client')
+NUMERIC_SUITES = ('buddy-ceil64', 'buddy-ceil64-negative')
+EXPECTED = {name + '_proof/proof.json': 'vc_' + name + '_proof' for name in BASE_HELPERS}
+EXPECTED.update({name + '/proof.json': 'vc_' + name for name in BASE_CLIENTS})
+EXPECTED.update({
     **{'acquire/owned/' + name + '/proof.json': 'vc_' + name for name in NAMES},
     **{'acquire/owned/impl_AllocatorHeap/' + name + '/proof.json': 'vc_' + name for name in
-       ('unlink_page_proof', 'rebin_page_proof', 'existing_acquire_proof')}}
+       ('unlink_page_proof', 'rebin_page_proof', 'existing_acquire_proof')}})
 LINK_IMPORT_SHA = '5c1515bdbedabc9345966a900819cc3a4599bd880aca97ff50cbec52db11c472'
 CONTROLS = ('wrong-origin', 'wrong-complement', 'erasure')
 SCOPE = ('Native64 singleton existing-bin source-selected acquisition; ordinary Heap; orders6/7; '
@@ -113,15 +117,37 @@ def mutate(proof, control):
     return proof.replace(old, new)
 
 
+def decorated_item(source, name):
+    """Retain one complete authored item and every contiguous source attribute."""
+    marker = ('unsafe fn ' if name == 'set_free_proof' else 'fn ') + name + '('
+    item = complete_item(source, marker)
+    index = source.index(item)
+    start = source.rfind('\n\n', 0, index) + 2
+    attributes = source[start:index]
+    creusot.require(attributes.lstrip().startswith('#['), 'Checked helper attributes changed: ' + name)
+    return attributes + item
+
+
 def stage(output, control=None):
     source, proof, fixture = allocator.PRODUCT.read_text(), PROOF.read_text(), FIXTURE.read_text()
     audit(proof, fixture)
-    buddy_acquire.stage(output, None)
+    base = allocator.PROOF.read_text()
+    allocator.audit_checked_source(base)
+    checked = ('use super::*;\nuse creusot_std::ghost::Perm;\n'
+        '#[path="numeric.rs"] mod numeric;\n#[path="clear.rs"] mod clear;\n'
+        + '\n\n'.join(decorated_item(base, name) for name in
+            ('start', 'width', 'packed_bit', *(n + '_proof' for n in BASE_HELPERS), *BASE_CLIENTS))
+        + '\n#[path="acquire.rs"] mod acquire;\n')
     constants = []
-    for name in ('CLASSES', 'SLAB_RESERVED'):
-        found = re.findall(r'(?m)^const ' + name + r':[^;]+;', source)
-        creusot.require(len(found) == 1, 'Slab context constant changed')
+    for name in ('PAGE', 'MIN_BLOCK', 'ORDERS', 'CELLS', 'TREE_BITS', 'TREE_WORDS', 'CLASSES', 'SLAB_RESERVED'):
+        found = re.findall(r'(?m)^(?:pub )?const ' + name + r':[^;]+;', source)
+        creusot.require(len(found) == 1, 'Allocator context constant changed: ' + name)
         constants.append('#[trusted]\n#[constant(eval)]\n' + found[0])
+    targets = []
+    for name in BASE_HELPERS:
+        marker = ('unsafe fn ' if name == 'set_free' else 'fn ' if name == 'largest_order' else 'const fn ') + name + '('
+        targets.append('#[trusted]\n' + complete_item(source, marker))
+    targets.append('#[trusted]\n' + complete_item(source, 'unsafe fn clear_free('))
     slab = complete_item(source, '#[repr(C, align(16))]\nstruct Slab')
     heap = complete_item(source, 'pub struct AllocatorHeap<')
     creusot.require(heap.count('    partial:') == 1 and 'partial_heads' not in heap, 'Heap field alpha anchor changed')
@@ -130,13 +156,29 @@ def stage(output, control=None):
     methods = [existing_arm(source)]
     for name in ('rebin_page', 'link_page', 'unlink_page'):
         methods.append('    #[trusted]\n' + complete_item(source, '    unsafe fn ' + name + '('))
-    fixture = fixture.replace('fn page_parts(', '#[trusted]\nfn page_parts(')
-    main = output / 'src/lib.rs'
-    main.write_text(main.read_text() + '\nuse core::ptr;\n' + '\n'.join(constants) + '\n' + slab + '\n' + renamed
-        + '\ntype Heap=AllocatorHeap<2,1>;\nimpl Heap {\n' + '\n'.join(methods) + '\n}\n' + fixture)
-    acquire = output / 'src/acquire.rs'
-    acquire.write_text(acquire.read_text() + '\n#[path="buddy_owner.rs"] mod owned;\n')
+    # The native projection helper has no checked caller in this crate. Its
+    # original complete body stays source-audited and is compiled by native().
+    fixture = fixture.replace(complete_item(fixture, 'fn page_parts('), '')
+    (output / 'src').mkdir()
+    (output / 'src/lib.rs').write_text('#![allow(dead_code)]\n#![recursion_limit="256"]\n'
+        '#[cfg(not(all(target_pointer_width="64", target_endian="little")))]\n'
+        'compile_error!("allocator ownership is native64 little-endian");\n'
+        'use creusot_std::prelude::*;\nuse core::ptr;\n' + '\n'.join(constants)
+        + '\n#[repr(C)]\n' + complete_item(source, 'struct PageHeader {')
+        + '\n' + '\n'.join(targets) + '\n' + slab + '\n' + renamed
+        + '\ntype Heap=AllocatorHeap<2,1>;\nimpl Heap {\n' + '\n'.join(methods) + '\n}\n'
+        + fixture + '\n#[path="buddy.rs"] mod proof;\n')
+    (output / 'src/buddy.rs').write_text(checked)
+    numeric = buddy_numeric.SPEC.read_text()
+    # Only denominator64 is called here; minimum and footprint/iteration
+    # declarations and clients remain in their independent workstreams.
+    (output / 'src/numeric.rs').write_text('use creusot_std::prelude::*;\n'
+        + complete_item(numeric, 'extern_spec! {') + '\n')
+    (output / 'src/clear.rs').write_bytes(buddy_clear_bridge.IMPORT.read_bytes())
+    (output / 'src/acquire.rs').write_text('use super::*;\n#[path="buddy_owner.rs"] mod owned;\n')
     (output / 'src/buddy_owner.rs').write_text(mutate(proof, control))
+    for name in ('Cargo.toml', 'Cargo.lock', 'why3find.json'):
+        (output / name).write_bytes((creusot.PROOF_DIR / name).read_bytes())
     return {str(path.relative_to(output)): creusot.sha(path) for path in output.rglob('*') if path.is_file()}
 
 
@@ -144,9 +186,8 @@ def run(control=None, translate_only=False):
     creusot.validate_source()
     binaries = creusot.validate_binaries()
     paths = list(dict.fromkeys([PROOF, FIXTURE, NATIVE, allocator.PRODUCT, Path(__file__),
-        Path(buddy_acquire.__file__), Path(allocator.__file__), Path(run_receipt.__file__),
-        *allocator.PROOF.parent.glob('*.rs'), *buddy_numeric.INPUTS, *buddy_clear_bridge.INPUTS,
-        *buddy_steps_bridge.INPUTS, *global_bins.producer_inputs(), Path(global_bins.__file__), Path(creusot.__file__), Path(creusot.__file__).with_suffix('.toml'),
+        Path(allocator.__file__), allocator.PROOF, Path(run_receipt.__file__),
+        *buddy_numeric.INPUTS, *buddy_clear_bridge.INPUTS, *global_bins.producer_inputs(), Path(global_bins.__file__), Path(creusot.__file__), Path(creusot.__file__).with_suffix('.toml'),
         Path(creusot_report.__file__), ROOT / 'verification/tools/provider_resource.py',
         ROOT / 'verification/tools/buddy_fragments.py', ROOT / 'verification/tools/bin_live_count.py',
         ROOT / 'verification/tools/kani_obligations.py', ROOT / 'verification/tools/creusot_frontend.py',
@@ -185,22 +226,18 @@ def run(control=None, translate_only=False):
         print('TRANSLATION_ONLY', output, flush=True); return
     with (creusot.TEMP / '.kani-runner.lock').open('w') as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        numeric, numeric_paths = buddy_numeric.qualify(output, paths)
+        numeric, numeric_paths = buddy_numeric.qualify(output, paths, suites=NUMERIC_SUITES)
         bitmap, bitmap_paths = buddy_clear_bridge.qualify(output, paths)
-        footprint, footprint_paths = buddy_steps_bridge.qualify(output, paths, bitmap, bitmap_paths)
         tool = global_bins.kani.kani_install.capture(creusot.TEMP)
         bin_sources = global_bins.producer_inputs()
         bin_before = {str(p.relative_to(ROOT)): creusot.sha(p) for p in bin_sources}
         bins = {suite: global_bins.kani.run(suite, 90) for suite in global_bins.NATIVE_SUITES}
-        bins['buddy-live-count'] = global_bins.bin_live_count.run(False)
-        bins['buddy-live-count-negative'] = global_bins.bin_live_count.run(True)
         checkout = run_receipt.checkout(ROOT)
     def qualified():
         verify(); inventory.verify()
-        buddy_numeric.verify(numeric, output, numeric_paths)
+        buddy_numeric.verify(numeric, output, numeric_paths, suites=NUMERIC_SUITES)
         buddy_clear_bridge.verify(bitmap, output, bitmap_paths)
-        buddy_steps_bridge.verify(footprint, output, footprint_paths)
-        global_bins.verify_producers(bins, bin_before, bin_sources, tool, checkout['sdk'], checkout['factory'])
+        global_bins.verify_bins(bins, bin_before, bin_sources, tool, checkout['sdk'], checkout['factory'])
     qualified()
     with (output / 'run.log').open('a') as log:
         result = subprocess.run([str(creusot.TOOL / 'bin/cargo-creusot'), 'creusot', '--only=prove', '-j', '4',
