@@ -1,0 +1,21 @@
+[files]
+"store-conversion/kani/backend_carrier.rs" = "66f1287be2d119a4e6e3e82dd1bb58d19b8b6ab833feb4ce45990ed4d09ae68d"
+"store-conversion/kani/positive.rs" = "e3c8e7cf2fce855d8a7d5f3f4b70433736c67c5401fb79d97fa8dee22ad0ff4c"
+"store-conversion/kani/negative.rs" = "9d475b7201d7073524dd15e3174b13a5fa340ee359d0b7a4a99b44e4aa41f900"
+"store-conversion/kani/support.rs" = "a6aad90ff04df28a7f7565d0b8bff9fd408305c8c7191f9ecd01abd5042e1f44"
+"store-conversion/kani/carrier.rs" = "9b45d5c628134bde5bc44a545488f76e18368888bd74383bf89a430ff0255102"
+
+[suites.store-conversion-root]
+"proofs::root_conversion_moves_same_payload_and_invalidates_source" = ["store-conversion/kani/positive.rs::root_conversion_moves_same_payload_and_invalidates_source", "store-conversion/kani/support.rs::supplied_root", "store-conversion/kani/support.rs::check_retirement_complete"]
+
+[suites.store-conversion-detached]
+"proofs::detached_conversion_rebinds_pending_destructor_before_error_finish" = ["store-conversion/kani/positive.rs::detached_conversion_rebinds_pending_destructor_before_error_finish", "store-conversion/kani/support.rs::check_retirement_complete"]
+
+[suites.store-conversion-refusal]
+"proofs::preconversion_refusals_preserve_owned_source" = ["store-conversion/kani/positive.rs::preconversion_refusals_preserve_owned_source", "store-conversion/kani/support.rs::check_retirement_complete"]
+
+[suites.store-conversion-epoch-negative]
+"proofs::negative_source_binding_survives_conversion" = ["store-conversion/kani/negative.rs::negative_source_binding_survives_conversion", "store-conversion/kani/support.rs::check_retirement_complete"]
+
+[suites.store-conversion-error-negative]
+"proofs::negative_error_skips_target_retirement" = ["store-conversion/kani/negative.rs::negative_error_skips_target_retirement", "store-conversion/kani/support.rs::check_retirement_complete"]
