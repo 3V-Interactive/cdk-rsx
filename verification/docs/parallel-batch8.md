@@ -59,11 +59,13 @@ The page-authority scope note is corrected.
 
 Three additional isolated lanes address Opus's producer-link audit, internal
 claim-caller control, and buddy-projection/VecBounds-derived-goal precision.
-The full-core lane freezes `af6f9673`/SDK16 and compares every printed theory
-with the retained `36f36a66` translation baseline; it must close its complete
-independent positive inventory before qualification. Later caller/projection
-changes retain their own exact source identities and affected-scope checks.
-These lanes are active, not qualified, until their results are recorded below.
+The full-core positive closes at `af6f9673`/SDK16, with an exhaustive comparison
+to the retained `36f36a66` translation baseline; its controls remain active.
+The internal caller repair is merged and separately qualified at `fb091872`.
+Root reconsumed all three new positive/negative/erasure cohorts and their native
+bridges. Its complete printed-theory comparison changes only the owning caller,
+which belongs to the freshly proved 23-report scope. The physical precision
+lane is still active. These source identities remain distinct.
 
 ## Initial integration baseline
 
