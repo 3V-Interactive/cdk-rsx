@@ -15,8 +15,8 @@ mod frames {
             Self { pending:RefCell::new(vec![Entry { identity:1,destroy:destroy }]),records:Records,marker:PhantomData }
         }
         fn no_loans(&self)->Result<()> { super::event(3); Ok(()) }
-        include!("finish.rs");
     }
+    include!("finish.rs");
     fn destroy(cx:&Context<'_>,id:u8)->Result<()> {
         super::event(5);
         if id==1 { cx.pending.borrow_mut().push(Entry { identity:2,destroy }); }

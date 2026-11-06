@@ -21,3 +21,8 @@ and one modified emitted-body control; native and installed scopes remain separa
 The installed test is a finite supported same-kernel/compiler wasm64 case.
 Resource exhaustion, arbitrary converters, full engine ownership and total
 installation/DTS budgets remain unproved. No new runtime finding is asserted.
+
+An initial native staging attempt at `62f41787` stopped at a Rust syntax error:
+`include!` cannot expand an impl item. The repaired stage wraps the exact selected
+finish method in an external impl block. No canonical artifact or IC result was
+produced by that failed attempt.
