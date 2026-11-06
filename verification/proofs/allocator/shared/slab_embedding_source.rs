@@ -19,5 +19,8 @@ fn slab_image_parts(image: &mut SlabImage) -> (*mut Slab, *mut core::mem::MaybeU
     let parent = image as *mut SlabImage;
     let header = parent.cast::<Slab>();
     let payload = unsafe { core::ptr::addr_of_mut!((*parent).payload).cast() };
+    let _header_loan = unsafe { &mut *header } as *mut Slab;
+    let _payload_loan = unsafe { &mut (&mut (*parent).payload)[..] }
+        as *mut [core::mem::MaybeUninit<u8>];
     (header, payload)
 }

@@ -22,7 +22,7 @@ PROOF = ROOT / 'verification/proofs/allocator/creusot/slab_embedding.rs'
 FIXTURE = ROOT / 'verification/proofs/allocator/shared/slab_embedding_source.rs'
 EXPECTED = {'impl_AllocatorHeap/' + name + '/proof.json': 'vc_' + name
             for name in ('unlink_slab_proof', 'pop_allocate_proof', 'nonfinal_release_proof')}
-EXPECTED.update({name + '/proof.json':'vc_' + name for name in ('populated_list_witness','embedded_cells_witness','bytes_view')})
+EXPECTED.update({name + '/proof.json':'vc_' + name for name in ('populated_list_witness','embedded_cells_witness','bytes_view','word_alignment','word_extremes')})
 SCOPE = ('Native64 ordinary Heap, classes0/15, supplied live slab headers; '
          'exact actual local list bodies; no fresh span or final return')
 

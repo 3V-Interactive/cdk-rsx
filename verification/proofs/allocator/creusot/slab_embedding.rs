@@ -45,8 +45,8 @@ fn slab_parts_proof(image: &mut SlabImage)
     let parent = image as *mut SlabImage;
     let header = parent.cast::<Slab>();
     let payload = unsafe { core::ptr::addr_of_mut!((*parent).payload).cast::<MaybeUninit<u8>>() };
-    let (_, header_permission) = Perm::from_mut(&mut image.header);
-    let (_, payload_permission) = Perm::from_mut(&mut image.payload[..]);
+    let (_, header_permission) = Perm::from_mut(unsafe { &mut *header });
+    let (_, payload_permission) = Perm::from_mut(unsafe { &mut (&mut (*parent).payload)[..] });
     (header, payload, ghost! { SlabParts {
         header: header_permission.into_inner(), bytes: payload_permission.into_inner(),
     } })
@@ -93,6 +93,19 @@ unsafe fn write_link(pointer: *mut u16, word: u16,
     mut cell: Ghost<&mut Perm<*const [MaybeUninit<u8>]>>) {
     unsafe { pointer.write(word) }
 }
+
+#[check(ghost)]
+#[bitwise_proof]
+#[requires((pointer as *const u8).is_aligned_to_logic(8usize))]
+#[ensures((pointer as *const u16).is_aligned_logic())]
+fn word_alignment(pointer: *mut u8) {}
+
+#[check(ghost)]
+#[bitwise_proof]
+#[requires(word == 0u16 || word == NO_SLOT)]
+#[ensures(word as u8 == if word == 0u16 { 0u8 } else { 255u8 })]
+#[ensures((word >> 8usize) as u8 == if word == 0u16 { 0u8 } else { 255u8 })]
+fn word_extremes(word: u16) {}
 
 // A linear whole-stride resource. A requested-byte loan may borrow this
 // permission, and must end before this ticket is consumed by release.
@@ -239,6 +252,7 @@ impl Heap {
         unsafe {
             index = (*Perm::as_mut(slab, ghost!(&mut **own))).free;
             let cell_pointer = slab_add(slab.cast::<u8>(), SLAB_HEADER + index as usize * stride, cell);
+            ghost! { word_alignment(cell_pointer); };
             (*Perm::as_mut(slab, ghost!(&mut **own))).free = read_link(cell_pointer.cast::<u16>(), cell, successor);
             (*Perm::as_mut(slab, ghost!(&mut **own))).live += 1;
             if (*Perm::as_mut(slab, ghost!(&mut **own))).live as usize == super::slots(class) {
@@ -286,6 +300,7 @@ impl Heap {
             let was_full = (*Perm::as_mut(slab, ghost!(&mut **own))).live as usize == super::slots(class);
             (*Perm::as_mut(slab, ghost!(&mut **own))).live -= 1;
             let index = (pointer.addr() - slab.addr() - SLAB_HEADER) / super::stride(class);
+            ghost! { word_alignment(pointer); };
             write_link(pointer.cast::<u16>(), (*Perm::as_mut(slab, ghost!(&mut **own))).free, ghost!(&mut *live.bytes));
             (*Perm::as_mut(slab, ghost!(&mut **own))).free = index as u16;
             if was_full {
@@ -406,6 +421,9 @@ fn embedded_cells_witness(mut first: SlabImage, mut middle: SlabImage, mut last:
     let b_bytes_before = snapshot!(bb.inner.val_unsized()@);
     let c_bytes_before = snapshot!(cb.inner.val_unsized()@);
     let payload_key = snapshot!(ab.inner.ward().thin());
+    let initial_payload = snapshot!(ab.inner.val_unsized()@);
+    proof_assert!(initial_payload[0]@ == Some(255u8) && initial_payload[1]@ == Some(255u8));
+    proof_assert!(initial_payload[2 * width@]@ == Some(0u8) && initial_payload[2 * width@ + 1]@ == Some(0u8));
     let span_cut = snapshot!(span@ - 32);
     let (mut inside, outside) = ghost! { ab.inner.split_at_mut(span_cut.into_ghost().into_inner()) }.split();
     let outside_before = snapshot!(outside.inner.val_unsized()@);
@@ -427,6 +445,9 @@ fn embedded_cells_witness(mut first: SlabImage, mut middle: SlabImage, mut last:
     let mut heap = Heap { partial_heads: [[ptr::null_mut(); 77]; 2], pages: [[ptr::null_mut(); 8]; 1] };
     heap.partial_heads[0][class] = a;
     let before_heap = snapshot!(heap);
+    proof_assert!(cell0.inner.val_unsized()@[0]@ == Some(255u8) && cell0.inner.val_unsized()@[1]@ == Some(255u8));
+    proof_assert!(cell2.inner.val_unsized()@[0]@ == Some(0u8) && cell2.inner.val_unsized()@[1]@ == Some(0u8));
+    ghost! { word_extremes(0u16); word_extremes(NO_SLOT); };
     proof_assert!(encoded(cell2.inner.val_unsized()@, 0u16));
     proof_assert!(encoded(cell0.inner.val_unsized()@, NO_SLOT));
     let first_pointer = unsafe { heap.pop_allocate_proof(a, class, 0, ghost!(2usize), ghost!(0u16), ghost!(b),
