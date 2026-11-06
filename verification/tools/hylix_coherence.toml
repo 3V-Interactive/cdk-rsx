@@ -1,0 +1,23 @@
+[files]
+"hylix-coherence/kani/finish.rs" = "386af8ac3d725f9d0140ac3d3f2ceb3b9c028a8f8cbb9c95c2a7981a43e19b46"
+"hylix-coherence/kani/mark.rs" = "0ecc590e64c870e048d02c89b95e2cafdac9467db40cf3b51fb0467f952212d6"
+"hylix-coherence/kani/negative.rs" = "e6793a34d57cda4a045242622262cd0748361370abfeb4c9ca2dc8ae6298e070"
+"hylix-coherence/kani/remove.rs" = "f988cf8ee13e94e5ad6a9e613b131d59e04961ddf2ad3648c8fac1af970b070b"
+
+[suites.hylix-coherence-mark]
+"working_set::proofs::actual_repeated_mark_preserves_unique_resident_dirty_index" = ["hylix-coherence/kani/mark.rs::actual_repeated_mark_preserves_unique_resident_dirty_index"]
+
+[suites.hylix-coherence-remove]
+"working_set::proofs::actual_detached_nonlast_remove_frames_pinned_neighbor" = ["hylix-coherence/kani/remove.rs::actual_detached_nonlast_remove_frames_pinned_neighbor"]
+
+[suites.hylix-coherence-finish]
+"working_set::proofs::actual_finish_writes_each_admitted_interval_once_and_clears_dirty" = ["hylix-coherence/kani/finish.rs::actual_finish_writes_each_admitted_interval_once_and_clears_dirty"]
+
+[suites.hylix-coherence-identity-negative]
+"working_set::proofs::negative_repeated_mark_loses_dirty_identity" = ["hylix-coherence/kani/negative.rs::negative_repeated_mark_loses_dirty_identity"]
+
+[suites.hylix-coherence-position-negative]
+"working_set::proofs::negative_nonlast_remove_keeps_old_moved_position" = ["hylix-coherence/kani/negative.rs::negative_nonlast_remove_keeps_old_moved_position"]
+
+[suites.hylix-coherence-neighbor-negative]
+"working_set::proofs::negative_nonlast_remove_changes_pinned_neighbor" = ["hylix-coherence/kani/negative.rs::negative_nonlast_remove_changes_pinned_neighbor"]
