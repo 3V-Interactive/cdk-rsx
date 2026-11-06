@@ -222,19 +222,83 @@ def import_reference(output, role, factory, seal_path, audit=None, external_evid
     return digest, summary
 
 
+def checked_reference(role, reference):
+    require(set(reference) == {'path', 'factory', 'seal', 'seal_sha256'}, 'Unreviewed reference-map fields')
+    record = checkpoint_seal.verify(reference['path'], reference['seal_sha256'], factory=reference['factory'],
+        sdk=SDK, tools=creusot.validate_binaries(), seal_path=reference['seal'])
+    require(record['qualification']['role'] == role, 'Seal role differs from reviewed map')
+    require(record['external'], 'Checkpoint lacks external evidence bindings')
+    summary, _ = reconsume(reference['path'], role, reference['factory'])
+    require(summary == record['qualification']['summary'], 'Sealed proof summary differs')
+    return record
+
+
+def upstream(path, digest):
+    """The only downstream core reuse: exactly the reviewed af6+fb roles."""
+    path = Path(path).resolve()
+    require(checkpoint_seal.sha(path) == digest, 'Unreviewed upstream-map digest')
+    data = json.loads(path.read_text())
+    require(set(data) == {'core', 'claim'}, 'Exact core/claim upstream map required')
+    bindings = {str(path): digest}
+    for role, reference in data.items():
+        record = checked_reference(role, reference)
+        groups = ({reference['seal']: reference['seal_sha256']}, record['external'],
+                  {str(Path(reference['path']) / name): value for name, value in record['files'].items()})
+        for group in groups:
+            for name, value in group.items():
+                require(name not in bindings or bindings[name] == value, 'Conflicting upstream artifact digests')
+                bindings[name] = value
+    core_source_match(*(json.loads((Path(data[role]['path']) / 'inputs.json').read_text())
+                        for role in ('core', 'claim')))
+    return data, bindings
+
+
+def query_core_context(theories, data):
+    """Check the complete 233-theory query context, including all 217 core theories."""
+    import vec_bounds
+    theories = Path(theories)
+    core = Path(data['core']['path']) / 'goal-inventory'
+    claim = Path(data['claim']['path']) / 'goal-inventory'
+    checked = {'page_pool/proof/' + str(Path(name).parent) + '.why' for name in creusot_report.EXPECTED}
+    originals = {str(Path(name).with_suffix('.why')) for name in creusot.ORIGINAL_SOURCE_GOALS}
+    additions = {'page_pool/proof/' + str(Path(name).parent) + '.why' for name in vec_bounds.NEW}
+    additions.add('page_pool/impl_Clone_for_VecBounds/clone.why')
+    paths = list(theories.rglob('*.why'))
+    require(all(not path.is_symlink() for path in paths) and
+            {path.relative_to(theories).as_posix() for path in paths} == checked | originals | additions,
+            'Complete query theory context differs')
+    for name in checked | originals:
+        before, proved, current = (root / name for root in (core, claim, theories))
+        if name == DELTA:
+            require(checkpoint_seal.sha(before) == DELTA_BEFORE and checkpoint_seal.sha(proved) == DELTA_AFTER,
+                    'Unreviewed upstream caller override')
+        else:
+            require(before.read_bytes() == proved.read_bytes(), 'Unreviewed upstream core delta: ' + name)
+        require(current.read_bytes() == proved.read_bytes(), 'Query differs from qualified core theory: ' + name)
+    return {str(path.resolve()): checkpoint_seal.sha(path) for path in paths}
+
+
+def query_upstream(theories, path, digest):
+    data, bindings = upstream(path, digest)
+    bindings.update(query_core_context(theories, data))
+    return data, bindings
+
+
 def references(path, digest):
     path = Path(path)
     require(checkpoint_seal.sha(path) == digest, 'Unreviewed reference-map digest')
     data = json.loads(path.read_text())
     require(set(data) == set(MODULES), 'Exact core/claim/buddy/slab/resize/query reference map required')
     for role, reference in data.items():
-        require(set(reference) == {'path', 'factory', 'seal', 'seal_sha256'}, 'Unreviewed reference-map fields')
-        record = checkpoint_seal.verify(reference['path'], reference['seal_sha256'], factory=reference['factory'],
-            sdk=SDK, tools=creusot.validate_binaries(), seal_path=reference['seal'])
-        require(record['qualification']['role'] == role, 'Seal role differs from reviewed map')
-        require(record['external'], 'Checkpoint lacks external evidence bindings')
-        summary, _ = reconsume(reference['path'], role, reference['factory'])
-        require(summary == record['qualification']['summary'], 'Sealed proof summary differs')
+        record = checked_reference(role, reference)
+        if role == 'query':
+            qualification = record['qualification']
+            require(qualification['scope'] == 'query-local-15-with-checked-core', 'Query lacks fixed upstream reuse qualification')
+            parent = qualification['upstream']
+            parents, bindings = query_upstream(Path(reference['path']) / 'goal-inventory', parent['path'], parent['sha256'])
+            require(parents == {name: data[name] for name in ('core', 'claim')}, 'Query upstream differs from composition map')
+            require(all(record['external'].get(name) == value for name, value in bindings.items()),
+                    'Query seal omits upstream evidence')
     return data
 
 

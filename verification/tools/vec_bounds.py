@@ -18,6 +18,7 @@ import native_witness
 import provider_resource
 import run_receipt
 import checkpoint_seal
+import composition_checkpoint
 
 ROOT = creusot.ROOT
 MEMORY = provider_resource.MEMORY
@@ -46,7 +47,8 @@ SUPPORT = ('lifecycle/initialized_is_saved_valid', 'owner_region_frame', 'querie
     'impl_Pool_B/install_store_proof', 'recovery/impl_Pool_B/into_backing_proof',
     'provider/borrow_control', 'provider/impl_PhysicalState/control',
     'provider/impl_PhysicalState/control_mut')
-EXPECTED = {**NEW, **{name + '/proof.json': creusot_report.EXPECTED[name + '/proof.json'] for name in SUPPORT}}
+EXPECTED = dict(NEW)
+PROVE_PATHS = ('queries/vec_bounds_query', 'claim/vec_bounds_witness', 'provider/vec_bounds_binding')
 ORIGINAL = {**creusot.ORIGINAL_SOURCE_GOALS,
     'page_pool/impl_Clone_for_VecBounds/clone.coma': frozenset(('vc_clone_VecBounds',))}
 SCOPE = ('actual Copy VecBounds read-only metadata binding and exact native64 sparse byte query; '
@@ -230,12 +232,19 @@ def complement(frontend):
     return output
 
 
-def run(control=None, translate=False, frontend=False):
+def run(control=None, translate=False, frontend=False, upstream=None, upstream_sha256=None):
     run_receipt.checkout(ROOT)
+    proves = not translate and not frontend and control not in ('erasure', 'derive')
+    creusot.require(bool(upstream) == bool(upstream_sha256), 'Both upstream map pins are required')
+    creusot.require(not proves or upstream is not None, 'Local query proof requires the exact core/claim upstream map')
+    upstream_record = None if upstream is None else {'path': str(Path(upstream).resolve()), 'sha256': upstream_sha256}
+    if proves:
+        composition_checkpoint.upstream(upstream_record['path'], upstream_sha256)
     creusot.validate_source()
     binaries = creusot.validate_binaries()
     inputs = tuple(dict.fromkeys([QUERY, WITNESS, BINDING, MEMORY, REGION, Path(__file__),
-        Path(provider_resource.__file__), *creusot.proof_inputs(), *equality_bridge.input_paths()]))
+        Path(provider_resource.__file__), Path(composition_checkpoint.__file__),
+        *creusot.proof_inputs(), *equality_bridge.input_paths()]))
     before = {str(p.relative_to(ROOT)): creusot.sha(p) for p in inputs}
     output = creusot.TEMP / ('vec-bounds-' + datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%SZ')
                             + '-' + (control or 'positive') + '-' + uuid.uuid4().hex[:8])
@@ -243,7 +252,8 @@ def run(control=None, translate=False, frontend=False):
     bridge, bridge_paths = (None, ()) if frontend else equality_bridge.qualify(output, creusot.TOOL / 'bin/rustc', inputs)
     staged = stage(output, control)
     receipt = run_receipt.write(ROOT, output, {'sources': before, 'staged': staged, 'binaries': binaries,
-        'scope': SCOPE, 'control': control, 'selected_support': SUPPORT, 'frontend_only': frontend})
+        'scope': SCOPE, 'control': control, 'reused_support': SUPPORT, 'upstream': upstream_record,
+        'local_reports': sorted(EXPECTED), 'frontend_only': frontend})
 
     def verify():
         receipt.verify()
@@ -293,14 +303,21 @@ def run(control=None, translate=False, frontend=False):
     if translate:
         print('TRANSLATED_ONLY', len(inventory.goals), output)
         return output
-    paths = ('queries/vec_bounds_query', 'claim/vec_bounds_witness',
-             'provider/vec_bounds_binding', *SUPPORT)
+    creusot.require(sum(len(inventory.goals[name]) for name in EXPECTED) == 86,
+                    'Local query obligation scope differs from the reviewed 15-report scope')
+    parents, upstream_bindings = composition_checkpoint.query_upstream(output / 'goal-inventory',
+        upstream_record['path'], upstream_sha256)
+    verify(); inventory.verify()
     command = [creusot.TOOL / 'bin/cargo-creusot', 'creusot', '--only=prove', '-j', '8',
-               *['page_pool/proof/' + p for p in paths], '--', '--locked', '--offline']
+               *['page_pool/proof/' + p for p in PROVE_PATHS], '--', '--locked', '--offline']
     with (output / 'run.log').open('a') as log:
         result = subprocess.run(list(map(str, command)), cwd=output, env=env, stdout=log, stderr=subprocess.STDOUT)
     verify()
     inventory.verify()
+    after_parents, after_bindings = composition_checkpoint.query_upstream(output / 'goal-inventory',
+        upstream_record['path'], upstream_sha256)
+    creusot.require(parents == after_parents and upstream_bindings == after_bindings,
+                    'Qualified upstream/query context changed during local SMT')
     log = (output / 'run.log').read_text()
     goals = {name: inventory.goals[name] for name in EXPECTED}
     if control:
@@ -313,8 +330,9 @@ def run(control=None, translate=False, frontend=False):
         creusot.require(result.returncode == 0, 'VecBounds proof failed: ' + str(output / 'run.log'))
         summary = creusot_report.validate_directory(root, goals, EXPECTED)
         digest = checkpoint_seal.capture(output, kind='ordinary-positive',
-            qualification={'role': 'query', 'scope': 'query-selected-31', 'summary': summary},
-            external={**inventory.hashes, **checkpoint_seal.bridge_artifacts(bridge)})
+            qualification={'role': 'query', 'scope': 'query-local-15-with-checked-core', 'summary': summary,
+                           'upstream': upstream_record},
+            external={**inventory.hashes, **checkpoint_seal.bridge_artifacts(bridge), **upstream_bindings})
         print('CHECKPOINT_SEAL_SHA256 ' + digest, flush=True)
         status = 'PASS'
     print(json.dumps({'status': status, 'summary': summary, 'output': str(output)}), flush=True)
@@ -326,6 +344,8 @@ if __name__ == '__main__':
     parser.add_argument('action', choices=('positive', 'origin', 'boundary', 'frame', 'erasure', 'derive', 'byte-frontend', 'native', 'validator', 'all'), nargs='?', default='positive')
     parser.add_argument('--translate-only', action='store_true')
     parser.add_argument('--frontend-only', action='store_true', help='type/erasure feasibility only; no producer or proof admission')
+    parser.add_argument('--upstream', type=Path, help='owner-pinned exact core/claim proof map')
+    parser.add_argument('--upstream-sha256')
     args = parser.parse_args()
     try:
         creusot.require(not (args.translate_only or args.frontend_only) or args.action == 'positive', 'Translation requires positive')
@@ -341,7 +361,7 @@ if __name__ == '__main__':
                 complement(args.action == 'byte-frontend')
                 sys.exit(0)
             for control in (None, 'origin', 'boundary', 'frame', 'erasure', 'derive') if args.action == 'all' else (None if args.action == 'positive' else args.action,):
-                run(control, args.translate_only, args.frontend_only)
+                run(control, args.translate_only, args.frontend_only, args.upstream, args.upstream_sha256)
     except (RuntimeError, subprocess.CalledProcessError, BlockingIOError) as error:
         print('VecBounds refused: ' + str(error), file=sys.stderr)
         sys.exit(1)
