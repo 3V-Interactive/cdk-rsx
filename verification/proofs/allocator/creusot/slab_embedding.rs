@@ -102,6 +102,18 @@ struct LiveTicket<'a> {
     requested: usize,
     bytes: &'a mut Perm<*const [MaybeUninit<u8>]>,
 }
+
+#[requires((**own).ward().thin() == pointer as *const MaybeUninit<u8>
+    && (**own).val_unsized()@.len() == length@)]
+#[ensures((*result)@ == (**own).val_unsized()@)]
+#[ensures((^*own).ward() == (**own).ward() && (^*own).val_unsized()@ == (^result)@)]
+unsafe fn bytes_view<'a>(pointer: *mut u8, length: usize,
+    mut own: Ghost<&'a mut Perm<*const [MaybeUninit<u8>]>>) -> &'a mut [MaybeUninit<u8>] {
+    let wide = core::ptr::slice_from_raw_parts_mut(pointer.cast::<MaybeUninit<u8>>(), length);
+    proof_assert!((**own).ward().len_logic() == length);
+    let _ = snapshot!((wide as *const [MaybeUninit<u8>]).slice_ptr_ext(*(**own).ward()));
+    unsafe { Perm::as_mut(wide, own) }
+}
 #[logic(open(self))]
 fn payload_fields(before: Slab, after: Slab) -> bool {
     pearlite! { after.free == before.free && after.bump == before.bump
@@ -346,4 +358,118 @@ fn populated_list_witness(mut first: Slab, mut middle: Slab, mut last: Slab, cla
     proof_assert!(payload_fields(*b_before, b_own.val()));
     proof_assert!(payload_fields(*c_before, c_own.val()));
     unsafe { Perm::to_box(a, a_own); Perm::to_box(b, b_own); Perm::to_box(c, c_own); }
+}
+
+#[requires(small_class_scope(class) && 3 <= bump@ && bump@ <= capacity(class)@)]
+fn embedded_cells_witness(mut first: SlabImage, mut middle: SlabImage, mut last: SlabImage,
+    class: usize, bump: u16) {
+    let width = super::stride(class);
+    let request = if class == 0 { 1 } else { 121 };
+    let span = if class == 0 { 256 } else { 512 };
+    first.header.previous = ptr::null_mut(); first.header.next = ptr::null_mut();
+    first.header.free = 2; first.header.bump = bump; first.header.live = bump - 2; first.header.domain = 0;
+    middle.header.previous = ptr::null_mut(); middle.header.next = ptr::null_mut();
+    middle.header.free = NO_SLOT; middle.header.bump = 1; middle.header.live = 1; middle.header.domain = 0;
+    last.header.previous = ptr::null_mut(); last.header.next = ptr::null_mut();
+    last.header.free = NO_SLOT; last.header.bump = 1; last.header.live = 1; last.header.domain = 0;
+    first.payload[0] = MaybeUninit::new(255);
+    first.payload[1] = MaybeUninit::new(255);
+    first.payload[2 * width] = MaybeUninit::new(0);
+    first.payload[2 * width + 1] = MaybeUninit::new(0);
+    first.payload[width] = MaybeUninit::new(0xa5);
+    first.payload[2 * width - 1] = MaybeUninit::new(0xe1);
+    first.payload[width - 1] = MaybeUninit::new(0xd0);
+    first.payload[3 * width - 1] = MaybeUninit::new(0xd2);
+    middle.payload[0] = MaybeUninit::new(0xb1);
+    last.payload[0] = MaybeUninit::new(0xc1);
+    let (a, _, a_parts) = slab_parts_proof(&mut first);
+    let (b, _, b_parts) = slab_parts_proof(&mut middle);
+    let (c, _, c_parts) = slab_parts_proof(&mut last);
+    let (mut ah, mut ab) = ghost! { let SlabParts { header, bytes } = a_parts.into_inner(); (header, bytes) }.split();
+    let (mut bh, bb) = ghost! { let SlabParts { header, bytes } = b_parts.into_inner(); (header, bytes) }.split();
+    let (mut ch, cb) = ghost! { let SlabParts { header, bytes } = c_parts.into_inner(); (header, bytes) }.split();
+    ghost_let!(mut a_header = &mut *ah.inner);
+    ghost_let!(mut b_header = &mut *bh.inner);
+    ghost_let!(mut c_header = &mut *ch.inner);
+    ghost! {
+        a_header.disjoint_lemma(&**b_header);
+        a_header.disjoint_lemma(&**c_header);
+        b_header.disjoint_lemma(&**c_header);
+    };
+    proof_assert!(a != b && a != c && b != c);
+    unsafe {
+        (*Perm::as_mut(a, ghost!(&mut **a_header))).next = b;
+        (*Perm::as_mut(b, ghost!(&mut **b_header))).previous = a;
+        (*Perm::as_mut(b, ghost!(&mut **b_header))).next = c;
+        (*Perm::as_mut(c, ghost!(&mut **c_header))).previous = b;
+    }
+    let b_bytes_before = snapshot!(bb.inner.val_unsized()@);
+    let c_bytes_before = snapshot!(cb.inner.val_unsized()@);
+    let span_cut = snapshot!(span@ - 32);
+    let (mut inside, outside) = ghost! { ab.inner.split_at_mut(span_cut.into_ghost().into_inner()) }.split();
+    let outside_before = snapshot!(outside.inner.val_unsized()@);
+    let width_cut = snapshot!(width@);
+    let request_cut = snapshot!(request@);
+    let (mut cell0, mut after0) = ghost! { inside.inner.split_at_mut(width_cut.into_ghost().into_inner()) }.split();
+    let (mut cell1, mut after1) = ghost! { after0.inner.split_at_mut(width_cut.into_ghost().into_inner()) }.split();
+    let (mut cell2, rest) = ghost! { after1.inner.split_at_mut(width_cut.into_ghost().into_inner()) }.split();
+    let rest_before = snapshot!(rest.inner.val_unsized()@);
+    let _ = snapshot!((a as *const MaybeUninit<u8>).offset_logic_assoc(32, width@));
+    let _ = snapshot!((a as *const MaybeUninit<u8>).offset_logic_assoc(32, 2 * width@));
+    let _ = snapshot!(ab.inner.ward().thin().offset_logic_assoc(width@, width@));
+    let neighbor = unsafe { slab_add(a.cast(), 32 + width, ghost!(&*cell1.inner)) };
+    let (mut request1, padding1) = ghost! { cell1.inner.split_at_mut(request_cut.into_ghost().into_inner()) }.split();
+    let padding1_before = snapshot!(padding1.inner.val_unsized()@);
+    ghost_let!(mut neighbor_token = &mut *request1.inner);
+    let neighbor_view = unsafe { bytes_view(neighbor, request, ghost!(&mut **neighbor_token)) };
+    let neighbor_before = snapshot!(neighbor_view@);
+    let mut heap = Heap { partial_heads: [[ptr::null_mut(); 77]; 2], pages: [[ptr::null_mut(); 8]; 1] };
+    heap.partial_heads[0][class] = a;
+    let before_heap = snapshot!(heap);
+    proof_assert!(encoded(cell2.inner.val_unsized()@, 0u16));
+    proof_assert!(encoded(cell0.inner.val_unsized()@, NO_SLOT));
+    let first_pointer = unsafe { heap.pop_allocate_proof(a, class, 0, ghost!(2usize), ghost!(0u16), ghost!(b),
+        ghost!(&mut **a_header), ghost!(&*cell2.inner), ghost!(&mut **c_header), ghost!(&mut **b_header)) };
+    ghost_let!(mut ticket2 = LiveTicket { pointer: first_pointer, index: 2, requested: request, bytes: &mut *cell2.inner });
+    let (mut request2, padding2) = ghost! { ticket2.bytes.split_at_mut(request_cut.into_ghost().into_inner()) }.split();
+    let padding2_before = snapshot!(padding2.inner.val_unsized()@);
+    ghost_let!(mut user2_token = &mut *request2.inner);
+    let user2 = unsafe { bytes_view(first_pointer, request, ghost!(&mut **user2_token)) };
+    user2[0] = MaybeUninit::new(0x5a);
+    let second_pointer = unsafe { heap.pop_allocate_proof(a, class, 0, ghost!(0usize), ghost!(NO_SLOT), ghost!(b),
+        ghost!(&mut **a_header), ghost!(&*cell0.inner), ghost!(&mut **c_header), ghost!(&mut **b_header)) };
+    proof_assert!(first_pointer != second_pointer);
+    ghost_let!(mut ticket0 = LiveTicket { pointer: second_pointer, index: 0, requested: request, bytes: &mut *cell0.inner });
+    let (mut request0, padding0) = ghost! { ticket0.bytes.split_at_mut(request_cut.into_ghost().into_inner()) }.split();
+    let padding0_before = snapshot!(padding0.inner.val_unsized()@);
+    ghost_let!(mut user0_token = &mut *request0.inner);
+    let user0 = unsafe { bytes_view(second_pointer, request, ghost!(&mut **user0_token)) };
+    user0[0] = MaybeUninit::new(0xc0);
+    let user0_before = snapshot!(user0@);
+    proof_assert!(user2[0]@ == Some(0x5au8));
+    proof_assert!(padding2.inner.val_unsized()@ == *padding2_before);
+    drop(user2); drop(user2_token); drop(request2); drop(padding2);
+    let before_release = snapshot!(ticket2.bytes.val_unsized()@);
+    unsafe { heap.nonfinal_release_proof(first_pointer, a, class, ticket2, ghost!(b),
+        ghost!(&mut **a_header), ghost!(&mut **b_header)); }
+    proof_assert!(encoded(cell2.inner.val_unsized()@, NO_SLOT));
+    proof_assert!(forall<i> 2 <= i && i < cell2.inner.val_unsized()@.len() ==>
+        cell2.inner.val_unsized()@[i] == before_release[i]);
+    let reused = unsafe { heap.pop_allocate_proof(a, class, 0, ghost!(2usize), ghost!(NO_SLOT), ghost!(b),
+        ghost!(&mut **a_header), ghost!(&*cell2.inner), ghost!(&mut **c_header), ghost!(&mut **b_header)) };
+    proof_assert!(reused == first_pointer && reused != second_pointer);
+    ghost_let!(mut ticket2_again = LiveTicket { pointer: reused, index: 2, requested: request, bytes: &mut *cell2.inner });
+    proof_assert!(user0@ == *user0_before && neighbor_view@ == *neighbor_before);
+    proof_assert!(user0[0]@ == Some(0xc0u8) && neighbor_view[0]@ == Some(0xa5u8));
+    proof_assert!(padding0.inner.val_unsized()@ == *padding0_before);
+    proof_assert!(padding1.inner.val_unsized()@ == *padding1_before);
+    proof_assert!(bb.inner.val_unsized()@ == *b_bytes_before && cb.inner.val_unsized()@ == *c_bytes_before);
+    proof_assert!(rest.inner.val_unsized()@ == *rest_before && outside.inner.val_unsized()@ == *outside_before);
+    proof_assert!((**a_header).val().bump == bump && (**a_header).val().live == bump && (**a_header).val().free == NO_SLOT);
+    proof_assert!(heap_frame(*before_heap, heap, class, if bump@ == capacity(class)@ { b } else { a }));
+    drop(user0); drop(user0_token); drop(request0); drop(padding0); drop(ticket0);
+    drop(neighbor_view); drop(neighbor_token); drop(request1); drop(padding1);
+    drop(ticket2_again);
+    drop(cell0); drop(cell1); drop(cell2); drop(rest); drop(after1); drop(after0); drop(inside); drop(outside);
+    drop(ab); drop(a_header); drop(b_header); drop(c_header); drop(ah); drop(bh); drop(ch); drop(bb); drop(cb);
 }
