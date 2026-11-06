@@ -73,7 +73,7 @@ class HylixPoolAdmission(unittest.TestCase):
                     subject.validate_report(changed, suite, int(suite in subject.NEGATIVES), manifest)
 
     def test_cover_and_assertion_unreachability_is_refused(self):
-        for suite in ('new', 'reuse', 'full'):
+        for suite in ('new', 'reuse', 'lifetime', 'full-research'):
             report, manifest = self.report(suite)
             for index, check in enumerate(report['verification_results']['results'][0]['checks']):
                 changed = copy.deepcopy(report)

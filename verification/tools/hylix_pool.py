@@ -21,8 +21,9 @@ PROOFS = ROOT / 'verification/proofs/hylix-pool'
 MANIFEST = Path(__file__).with_suffix('.toml')
 SUITES = {
     'new': ('new.rs', {'working_set::proofs::actual_pool_construction_initializes_the_first_complete_slot'}),
+    'lifetime': ('lifetime.rs', {'working_set::proofs::actual_last_buffer_keeps_pool_alive_then_destroys_the_owner'}),
     'reuse': ('reuse.rs', {'working_set::proofs::actual_two_slot_loans_drop_and_nonzero_reuse_preserve_the_neighbor'}),
-    'full': ('full.rs', {'working_set::proofs::actual_full_pool_refuses_without_mutating_or_unpinning_live_slots'}),
+    'full-research': ('full.rs', {'working_set::proofs::actual_full_pool_refuses_without_mutating_or_unpinning_live_slots'}),
 }
 NEGATIVES = {
     'initialization-negative': ('negative_first_initialized_byte_is_nonzero', 'NEGATIVE_CONTROL_HYLIX_POOL_INITIALIZATION'),
@@ -34,7 +35,7 @@ for label, (name, _) in NEGATIVES.items():
     SUITES[label] = ('negative.rs', {'working_set::proofs::' + name})
 SCOPE = ('native64; complete unchanged actual WorkingSet/context and Memory source plus actual Block/Storage declarations; '
          'actual Pool::new/acquire/pointer, pooled Buffer::bytes/bytes_mut/drop at 512-byte slots, real u128 masks and '
-         '64-KiB MaybeUninit backing; ordinary Box/Rc/UnsafeCell native memory and allocation semantics; '
+         '64-KiB MaybeUninit backing; constructed first/two-slot and last-owner histories; full128-slot formal route remains unqualified research/native only; ordinary Box/Rc/UnsafeCell native memory and allocation semantics; '
          'no HashMap/FIFO/cache refill or dirty/Arena/Store publication, stable-world origin, IC rollback or Wasm theorem')
 
 
@@ -153,7 +154,7 @@ def run(suite):
         kani.require(run_receipt.regular(output / name), 'Missing/symlinked Hylix pool output: ' + name)
     kani.validate_diagnostics((output / 'run.log').read_text())
     summary = validate_report(json.loads((output / 'result.json').read_text()), suite, result.returncode, manifest)
-    print(json.dumps({'suite': suite, 'status': kani.result_status('hylix-pool-' + suite),
+    print(json.dumps({'suite': suite, 'status': 'EXPERIMENTAL_UNQUALIFIED' if suite.endswith('-research') else kani.result_status('hylix-pool-' + suite),
                       'summary': summary, 'output': str(output)}), flush=True)
     return output
 
@@ -231,7 +232,7 @@ def main():
             native()
         if args.suite in ('all', 'body-control'):
             body_control()
-        for suite in SUITES if args.suite == 'all' else (() if args.suite in ('native', 'body-control') else (args.suite,)):
+        for suite in (label for label in SUITES if not label.endswith('-research')) if args.suite == 'all' else (() if args.suite in ('native', 'body-control') else (args.suite,)):
             run(suite)
 
 

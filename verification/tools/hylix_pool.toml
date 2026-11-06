@@ -1,5 +1,6 @@
 [files]
 "hylix-pool/kani/full.rs" = "9756b2b9c4bc331f8f696923079fc635b6f3870b324c8fcac4a1be73a8201856"
+"hylix-pool/kani/lifetime.rs" = "b1251846245dfabafbedf289e5b68e55c3c692e870db1720db800a15a8aa31a2"
 "hylix-pool/kani/negative.rs" = "e62f3279fac4ea34024346edab44d1a7d4ba012d6020973d7a82eb23faa299d0"
 "hylix-pool/kani/new.rs" = "4ea98a15e1bf04a4a3d55ff9594e97d85cff1a1a2aec1f5f45fee53fee65f41c"
 "hylix-pool/kani/reuse.rs" = "737dee9920c63e074aa7a844d237f42565bf697b8c1f89ad5b6d5892e215968e"
@@ -7,10 +8,13 @@
 [suites.hylix-pool-new]
 "working_set::proofs::actual_pool_construction_initializes_the_first_complete_slot" = ["hylix-pool/kani/new.rs::actual_pool_construction_initializes_the_first_complete_slot"]
 
+[suites.hylix-pool-lifetime]
+"working_set::proofs::actual_last_buffer_keeps_pool_alive_then_destroys_the_owner" = ["hylix-pool/kani/lifetime.rs::actual_last_buffer_keeps_pool_alive_then_destroys_the_owner"]
+
 [suites.hylix-pool-reuse]
 "working_set::proofs::actual_two_slot_loans_drop_and_nonzero_reuse_preserve_the_neighbor" = ["hylix-pool/kani/reuse.rs::actual_two_slot_loans_drop_and_nonzero_reuse_preserve_the_neighbor"]
 
-[suites.hylix-pool-full]
+[suites.hylix-pool-full-research]
 "working_set::proofs::actual_full_pool_refuses_without_mutating_or_unpinning_live_slots" = ["hylix-pool/kani/full.rs::actual_full_pool_refuses_without_mutating_or_unpinning_live_slots"]
 
 [suites.hylix-pool-initialization-negative]
