@@ -7,8 +7,8 @@ ROOT=kani.ROOT
 PROOFS=ROOT/'verification/proofs/hylix-coherence'
 MANIFEST=Path(__file__).with_suffix('.toml')
 SUITES={
- 'mark':('mark.rs',{'working_set::proofs::actual_repeated_mark_preserves_unique_resident_dirty_index'}),
- 'remove':('remove.rs',{'working_set::proofs::actual_detached_nonlast_remove_frames_pinned_neighbor'}),
+ 'mark':('mark.rs',{'working_set::proofs::selected_repeated_mark_preserves_unique_resident_dirty_index'}),
+ 'remove':('remove.rs',{'working_set::proofs::selected_detached_nonlast_remove_frames_pinned_neighbor'}),
  'finish':('finish.rs',{'working_set::proofs::actual_finish_writes_each_admitted_interval_once_and_clears_dirty'}),
 }
 NEGATIVES={
@@ -17,9 +17,11 @@ NEGATIVES={
  'neighbor-negative':('negative_nonlast_remove_changes_pinned_neighbor','NEGATIVE_CONTROL_HYLIX_PINNED_NEIGHBOR_CHANGED'),
 }
 for suite,(name,_) in NEGATIVES.items():SUITES[suite]=('negative.rs',{'working_set::proofs::'+name})
-SCOPE=('native64; complete unchanged actual WorkingSet module; two supplied initialized Scoped resident owners; '
- 'bounded dirty identity/position/range relation includes one detached eviction victim; '
- 'actual std HashMap/Rc/Vec and ordinary allocation models; no pool construction, cold-cache history, '
+SCOPE=('native64; complete unchanged actual WorkingSet module plus selected mark/remove metadata statements; '
+ 'initial mutable resident and moved-resident map lookups are explicit supplied embeddings; '
+ 'two initialized Scoped owners, actual Rc and Vec; bounded dirty identity/position/range relation includes '
+ 'a detached victim; actual HashMap embedding is native-only except an actually qualified finish suite; '
+ 'ordinary allocation models; no pool construction, cold-cache history, '
  'physical stable origin, complete load/refill, Arena/Store publication, IC rollback or Wasm refinement theorem')
 
 def register():
@@ -33,9 +35,26 @@ def snapshot(paths):return {str(p.relative_to(ROOT)):kani.sha(p) for p in paths}
 
 def staged(suite):
  support='include!('+json.dumps(str(PROOFS/'support.rs'))+'); '
- if suite=='native':tail='\nmod coherence_native { use super::*; '+support+' include!('+json.dumps(str(PROOFS/'native/client.rs'))+'); }\n'
+ if suite=='native':tail='\npub mod coherence_native { use super::*; '+support+' include!('+json.dumps(str(PROOFS/'native/client.rs'))+'); }\n'
  else:tail='\n#[cfg(kani)] mod proofs { use super::*; '+support+' include!('+json.dumps(str(PROOFS/'kani'/SUITES[suite][0]))+'); }\n'
+ working=publication.WORKING.read_text()
+ state=publication.complete_item(working,'impl State {')
+ mark=publication.complete_item(state,'fn mark_dirty(')
+ binding='        let segment = Rc::get_mut(\n            self.segments\n                .get_mut(&offset)\n                .expect("resident writable segment"),\n        )\n        .expect("exclusive writable segment");'
+ kani.require(mark.count(binding)==1,'Hylix mark lookup seam changed')
+ body=mark[mark.index('{')+1:mark.rfind('}')].replace(binding,'        let segment = Rc::get_mut(resident).expect("exclusive writable segment");').replace('self.','index.')
+ selected="\nfn selected_mark_dirty<'a>(index:&mut DirtyIndex,resident:&'a mut Rc<Segment>,offset:u64,start:usize,end:usize)->&'a mut Segment {"+body+'}\n'
+ remove=publication.complete_item(state,'fn remove_dirty(')
+ binding='self.segments\n                .get(&self.dirty[position])\n                .expect("moved dirty segment")'
+ kani.require(remove.count(binding)==1,'Hylix moved lookup seam changed')
+ body=remove[remove.index('{')+1:remove.rfind('}')].replace(binding,'moved(index.dirty[position])').replace('self.','index.')
+ selected+="fn selected_remove_dirty<'a>(index:&mut DirtyIndex,offset:u64,segment:&Segment,moved:impl FnOnce(u64)->&'a Segment) {"+body+'}\n'
+ kani.require('index.segments' not in selected,'Unbound selected map operation')
+ # These wrappers exist only inside the authored proof/native child, after its
+ # explicit DirtyIndex declaration; complete SDK source remains unchanged.
+ tail=tail.replace(' include!('+json.dumps(str(PROOFS/'kani'/SUITES[suite][0]))+');',selected+' include!('+json.dumps(str(PROOFS/'kani'/SUITES[suite][0]))+');') if suite!='native' else tail
  storage,fragments=publication.storage_source()
+ fragments.update({'State::mark_dirty':hashlib.sha256(mark.encode()).hexdigest(),'State::remove_dirty':hashlib.sha256(remove.encode()).hexdigest()})
  entry='working_set::coherence_native::run();' if suite=='native' else ''
  files={'main.rs':('#![allow(dead_code,unexpected_cfgs)]\nextern crate self as cdk_rsx_platform;\n'
   'pub mod memory;pub use memory::{MemoryError as Error,MemoryResult as Result};\n'
@@ -93,8 +112,9 @@ def run(suite):
 def body_control():
  run_receipt.checkout(ROOT);paths=inputs();before=snapshot(paths);out=directory('body-control');files,_=stage(out,'remove')
  p=out/'working_set.rs';source=p.read_text();anchor='                .set(position);'
- kani.require(source.count(anchor)==1,'Hylix moved-position body anchor changed')
- p.write_text(source.replace(anchor,anchor.replace('.set(position)','.set(position + 1)')));files['working_set.rs']=kani.sha(p)
+ original=publication.WORKING.read_text()
+ kani.require(source.startswith(original) and original.count(anchor)==1,'Hylix moved-position body anchor changed')
+ p.write_text(original.replace(anchor,anchor.replace('.set(position)','.set(position + 1)'))+source[len(original):]);files['working_set.rs']=kani.sha(p)
  receipt=run_receipt.write(ROOT,out,{'sources':before,'staged':files,'control':'resealed changed actual moved dirty_position assignment'})
  try:verify_stage(out,'remove')
  except RuntimeError as e:

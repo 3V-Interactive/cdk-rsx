@@ -3,29 +3,34 @@
 Base factory `6c14ca71`, SDK
 `16bbcc1f2f4a312631cad3ce74c6b2f044d09cd3`. No SDK implementation changes.
 
-The component uses complete unchanged actual WorkingSet/context source and
+The component retains complete unchanged actual WorkingSet/context source and
 platform Memory modules. Only Arena's exact Block/Storage declarations are
 selected for module compilation, as in the historical publication component;
 no Arena allocator contract is supplied. Two real Rc-owned initialized 512-byte
-Scoped buffers are inserted into an actual std HashMap. This is a supplied
-owning resident seed, not a proof of cold loading, pool allocation, or cache
-population. FIFO state and pools are outside the dirty-index predicate.
+Scoped buffers supply the method-local state. Selected mark/remove bodies retain
+all dirty-vector/Segment statements and Rc::get_mut, replacing only the resident
+map lookup and moved-resident map lookup with supplied bindings. DirtyIndex is
+explicit Vec/stats metadata, not a replacement cache. Actual HashMap embedding
+and map detachment remain separate native checks. FIFO and pools are excluded.
 
 The bounded predicate admits at most two resident identities, 0 and 512, plus
 one explicit detached victim. Dirty identities are unique, each has a nonempty
 valid interval, and its dirty_position points back to that identity. Every dirty
 resident/detached owner has one list entry. Clean positions may be stale. During
 actual eviction the victim is removed from the map before remove_dirty; the
-proof fixture performs that same std map transition and checks the detached
-phase explicitly. It does not claim the complete load/eviction/refill algorithm.
+formal fixture moves the supplied Rc into the detached phase explicitly; the
+native fixture performs the actual map transition. No complete eviction/refill
+algorithm is claimed.
 
-Actual State::mark_dirty checks empty and repeated marks, interval union and two
-distinct dirty residents. Actual non-last remove_dirty checks the swapped
+The selected State::mark_dirty body checks empty and repeated marks, interval union and two
+distinct dirty residents. The selected non-last remove_dirty body checks the swapped
 identity's new position while an independent Rc pins its immutable byte slice,
 then checks last removal. Pointer, payload and pin counts are framed.
 
-The actual finish consumer starts from two admitted dirty residents with fixed
+The actual finish experiment starts from two admitted dirty residents with fixed
 eight-byte intervals and an exclusive initialized 1KiB native Memory fixture.
+Payload words outside those intervals are zero, matching the admitted provider;
+the two dirty words are arbitrary.
 On normal return it must write each interval once, empty the dirty vector,
 clear ranges and frame all other provider bytes. The fixture uses retained clean
 buffers. Provider mutation Err must abort; a native finite client checks that
@@ -38,6 +43,12 @@ std containers/compiler models and raw word-to-byte transport remain trusted.
 No pool origin, arbitrary cache history, physical stable-world construction,
 Arena/Store publication, IC rollback or general Wasm refinement is proved.
 The older cold-cache timeout is not rerun or relabeled here.
+
+The actual-map repeated-mark attempt at factory `072f863b`/SDK16,
+`20261106T004704Z-mark-9567ae89`, reaches the unchanged 90-second cap in
+HashMap/SIMD symbolic execution with no completed checks. It remains unqualified
+and is not repeated unchanged. The method-local lookup seams above are the
+explicit fallback; they do not establish an actual State/cache theorem.
 
 The runner seals complete source, canonical staging, tool identities and fresh
 independent assertion/cover inventories before verification. Three controls
