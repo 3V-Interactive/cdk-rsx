@@ -1,0 +1,18 @@
+# Reviewed original source assertions/covers; never learned from verifier output.
+[files]
+"allocator/kani/slab_embedding_words.rs" = "614ef3e2ce7b68875ae68176bd49c8b1df1d10443c77dab42c6820a01638fb65"
+"allocator/kani/slab_embedding_word_read_negative.rs" = "525f20d383e1314f380099ff42235d42b484f249159250d76727cdd32f31a8cc"
+"allocator/kani/slab_embedding_word_write_negative.rs" = "8dd053e858d1652886732589d70cc8fe91dc8d0f768c6f9c37f3e5ef260dc396"
+"allocator/kani/slab_word_support.rs" = "032a4ebda8595144f15abcc7b8078fd4c8797d9beb93e8d5eb35569a6d524fb6"
+
+[suites."slab-embedding-words"]
+"word::link_word_read_bytes" = ["allocator/kani/slab_embedding_words.rs::link_word_read_bytes", "allocator/kani/slab_word_support.rs::read_cell"]
+
+
+"word::link_word_write_uninitialized_bytes" = ["allocator/kani/slab_embedding_words.rs::link_word_write_uninitialized_bytes", "allocator/kani/slab_word_support.rs::write_cell"]
+
+[suites."slab-embedding-word-read-negative"]
+"word::negative_word_read_swaps_bytes" = ["allocator/kani/slab_embedding_word_read_negative.rs::negative_word_read_swaps_bytes", "allocator/kani/slab_word_support.rs::read_cell"]
+
+[suites."slab-embedding-word-write-negative"]
+"word::negative_word_write_changes_tail" = ["allocator/kani/slab_embedding_word_write_negative.rs::negative_word_write_changes_tail", "allocator/kani/slab_word_support.rs::write_cell"]
