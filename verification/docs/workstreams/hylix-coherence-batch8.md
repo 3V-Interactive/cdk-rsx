@@ -121,3 +121,32 @@ The next proof connection is the actual map/Rc lookup and detached-victim
 embedding into these checked metadata steps, then actual finish consuming that
 relation. Pool-slot ownership, cache/provider byte coherence, arbitrary histories,
 Arena/Store publication and physical/target refinement remain open.
+
+## Selected-adapter body control follow-up
+
+At frozen factory `5c12efa3ff86f7516d38c416c670401311fdac07`/SDK16, two independent
+resealed controls pass canonical rejection:
+
+| Mutation target | Output ID |
+| --- | --- |
+| Original SDK remove_dirty prefix only | `20261106T010843Z-body-control-34607919` |
+| Consumed selected_remove_dirty adapter only | `20261106T010843Z-selected-body-control-e662195e` |
+
+The second changes only the selected adapter's moved-position assignment; its
+entire original SDK prefix remains identical. The new regression first admits
+the deliberately resealed staged digest, then requires canonical source
+correspondence to refuse that changed tail. Default `all` now includes both
+controls; `selected-body-control` also runs the new case independently.
+
+All **19 focused tests** pass. The preservation audit compares every staged file
+and imported fragment for the two positive, three logical-negative and one native
+`b0e692c3` results against current canonical staging: all are byte-identical.
+Proof fixtures, manifests, scope, SDK/imported source and immutable tool contents
+are unchanged. Only the control/CLI implementation and focused test source hashes
+change; the runner's remaining syntax tree, including staging, logical admission
+and native execution, is identical. Both new original receipts and exact
+prefix/tail mutation boundaries are freshly rechecked at `5c12efa3`.
+
+No SMT or native execution is repeated. The six preserved logical/native results
+retain their original `b0e692c3` identity and scope; the two new admission controls
+retain `5c12efa3`. This adds no runtime code, new logical theorem or target claim.
