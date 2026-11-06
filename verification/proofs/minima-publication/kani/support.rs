@@ -11,7 +11,9 @@ impl<'a> Image<'a> {
         Self { bytes, writes: Rc::new(Cell::new(0)), grows: Rc::new(Cell::new(0)), offsets: [0; 32] }
     }
 }
-// SAFETY: one mutable image loan; exact-range copying; no aliases or growth.
+// Proof-only restricted writer: one mutable image loan; checked uniform-input
+// refinement plus full real native fill; no aliases or growth. Not a production
+// implementation or a general theorem for arbitrary nonuniform Memory writes.
 unsafe impl Memory for Image<'_> {
     fn len(&self) -> u64 { self.bytes.len() as u64 }
     fn grow_to(&mut self, len: u64) -> Result<()> {
@@ -29,12 +31,13 @@ unsafe impl Memory for Image<'_> {
         let start = usize::try_from(offset).map_err(|_| Error::Bounds)?;
         let end = start.checked_add(input.len()).ok_or(Error::Bounds)?;
         if end > self.bytes.len() { return Err(Error::Bounds); }
-        // Lawful zero fast path: compare every source byte before using memset.
-        // Other writes retain exact ordinary copying semantics.
-        if input == &[0u8; NODE_BYTES] {
-            unsafe { core::ptr::write_bytes(self.bytes.as_mut_ptr().add(start), 0, input.len()); }
-        } else {
-            unsafe { core::ptr::copy_nonoverlapping(input.as_ptr(), self.bytes.as_mut_ptr().add(start), input.len()); }
+        // A checked specialization of this consumer's uniform source writes.
+        // Arbitrary input position is universally checked, not assumed zero.
+        if !input.is_empty() {
+            let index: usize = kani::any();
+            kani::assume(index < input.len());
+            assert!(input[index] == input[0], "complete clear write input is uniform at every selected position");
+            unsafe { core::ptr::write_bytes(self.bytes.as_mut_ptr().add(start), input[0], input.len()); }
         }
         let count = self.writes.get();
         self.offsets[count] = offset;
