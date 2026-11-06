@@ -1,7 +1,6 @@
 from pathlib import Path
 from unittest.mock import patch
-import copy
-import json
+import hashlib
 import tempfile
 import tomllib
 import unittest
@@ -10,175 +9,124 @@ import packed_nodes as subject
 
 
 class PackedNodeAdmission(unittest.TestCase):
-    def setUp(self):
-        self.enterContext(patch.dict(subject.kani.EXPECTED_HARNESSES))
-        self.enterContext(patch.dict(subject.kani.NEGATIVE_CONTROLS))
-        subject.register()
-
-    def report(self, suite):
-        manifest = tomllib.loads(subject.MANIFEST.read_text())
-        harness = 'proofs::' + subject.SUITES[suite][1]
-        required = subject.kani.kani_obligations.required('packed-nodes-' + suite, {harness}, manifest=manifest)
-        checks = [item.check() for item in required[harness]]
-        negative = suite in subject.NEGATIVES
-        if negative:
-            next(check for check in checks if subject.NEGATIVES[suite] in check['description'])['status'] = 'Failure'
-        return {'tools': {'kani': subject.kani.PIN['version'], 'rustc': subject.kani.PIN['rustc_version'],
-                         'cbmc': subject.kani.PIN['cbmc_version'] + ' pinned'},
-                'metadata': {'target': subject.kani.PIN['target']},
-                'verification_results': {
-                    'summary': {'status': 'completed', 'executed': 1, 'total_harnesses': 1,
-                                'successful': 0 if negative else 1, 'failed': 1 if negative else 0},
-                    'results': [{'harness_id': harness, 'status': 'Failure' if negative else 'Success', 'checks': checks}]}}, manifest
-
-    def test_selected_methods_and_geometry_are_exact_production(self):
-        source, fragments = subject.selected_source()
-        implementation = subject.MAP.read_text()
+    def test_exact_selected_bodies_and_normalization(self):
+        native, bodies, fragments = subject.source_parts()
+        original = subject.MAP.read_text()
+        self.assertIn(subject.complete_item(original, 'struct EncodedNode {'), native)
         for name in subject.METHODS:
-            self.assertIn(subject.complete_item(implementation, 'fn ' + name + '('), source)
-            self.assertIn('Map::' + name, fragments)
-        self.assertIn('const CAPACITY: usize = {', source)
-        self.assertIn('std::vec::Vec<u8>', source)
-        self.assertIn(subject.complete_item(subject.CODEC.read_text(), 'impl Codec for u8 {'), source)
-        self.assertIn(subject.complete_item(subject.ARENA.read_text(), 'impl Codec for Block {'), source)
-        self.assertIn('scalars!(u64);', source)
+            expected = subject.normalize(subject.complete_item(original, 'fn ' + name + '('))
+            self.assertEqual(bodies[name], expected)
+            self.assertIn(expected, native)
+            self.assertIn('fn ' + name + '(', fragments)
+        self.assertIn('const CAPACITY: usize = {', native)
+        self.assertIn('std::vec::Vec<u8>', native)
+        self.assertNotIn('K::SIZE', native)
+        self.assertNotIn('Block::SIZE', native)
 
-    def test_all_staging_is_canonical_and_resealed_mutation_rejected(self):
-        for suite in subject.SUITES:
-            with self.subTest(suite=suite), tempfile.TemporaryDirectory() as name:
+    def test_every_variant_is_canonical(self):
+        for control in (None, *subject.CONTROLS, 'erasure'):
+            with self.subTest(control=control), tempfile.TemporaryDirectory() as name:
                 output = Path(name)
-                files, _ = subject.stage(output, suite)
-                subject.verify_stage(output, suite)
-                path = output / 'main.rs'
-                path.write_bytes(path.read_bytes().replace(b'Self::key_offset(index + 1),', b'Self::key_offset(index),'))
-                files['main.rs'] = subject.kani.sha(path)
-                subject.run_receipt.verify_staged(output, files)
-                with self.assertRaisesRegex(RuntimeError, 'exact source changed'):
-                    subject.verify_stage(output, suite)
+                files, _ = subject.stage(output, control)
+                subject.verify_stage(output, control)
+                self.assertEqual(files, {path: subject.creusot.sha(output / path) for path in files})
+                self.assertEqual((output / 'src/laws.rs').read_bytes(), subject.STDLIB.read_bytes())
+                self.assertEqual((output / 'src/lib.rs').read_bytes(), subject.staged()[0]['src/lib.rs'])
 
-    def test_same_byte_staged_symlink_rejected(self):
+    def test_resealed_body_mutation_cannot_replace_canonical_source(self):
         with tempfile.TemporaryDirectory() as name:
             output = Path(name)
-            subject.stage(output, 'open')
-            path = output / 'main.rs'
-            path.rename(output / 'original.rs')
-            path.symlink_to(output / 'original.rs')
+            files, _ = subject.stage(output)
+            path = output / 'src/lib.rs'
+            path.write_bytes(path.read_bytes().replace(b'Self::key_offset(index + 1),', b'Self::key_offset(index),'))
+            files['src/lib.rs'] = subject.creusot.sha(path)
+            subject.run_receipt.verify_staged(output, files)
             with self.assertRaisesRegex(RuntimeError, 'exact source changed'):
-                subject.verify_stage(output, 'open')
+                subject.verify_stage(output)
 
-    def test_every_authored_assertion_and_cover_is_mandatory(self):
-        for suite in subject.SUITES:
-            report, manifest = self.report(suite)
-            code = int(suite in subject.NEGATIVES)
-            subject.validate_report(report, suite, code, manifest)
-            checks = report['verification_results']['results'][0]['checks']
-            for index in range(len(checks)):
-                changed = copy.deepcopy(report)
-                changed['verification_results']['results'][0]['checks'].pop(index)
-                with self.subTest(suite=suite, index=index), self.assertRaises(RuntimeError):
-                    subject.validate_report(changed, suite, code, manifest)
-
-    def test_unreachable_authored_obligation_is_rejected(self):
-        for suite in subject.SUITES:
-            report, manifest = self.report(suite)
-            for index, check in enumerate(report['verification_results']['results'][0]['checks']):
-                changed = copy.deepcopy(report)
-                changed['verification_results']['results'][0]['checks'][index]['status'] = 'Unsatisfiable' if check['category'] == 'cover' else 'Unreachable'
-                with self.subTest(suite=suite, index=index), self.assertRaises(RuntimeError):
-                    subject.validate_report(changed, suite, int(suite in subject.NEGATIVES), manifest)
-
-    def test_negative_location_and_unrelated_failure_rejected(self):
-        for suite in subject.NEGATIVES:
-            report, manifest = self.report(suite)
-            failed = next(check for check in report['verification_results']['results'][0]['checks'] if check['status'] == 'Failure')
-            failed['location']['line'] = '1'
-            with self.assertRaises(RuntimeError):
-                subject.validate_report(report, suite, 1, manifest)
-            report, manifest = self.report(suite)
-            report['verification_results']['results'][0]['checks'].append({'category': 'pointer', 'status': 'Failure', 'description': 'unrelated'})
-            with self.assertRaises(RuntimeError):
-                subject.validate_report(report, suite, 1, manifest)
-
-    def test_source_inventory_captures_checked_storage_preconditions(self):
-        report, _ = self.report('split')
-        descriptions = [check['description'] for check in report['verification_results']['results'][0]['checks']]
-        for marker in ('CAPTURE_ONE_RIGHT_ALLOCATION', 'CAPTURE_VALID_WRITE_IDENTITY', 'CAPTURE_WRITE_FITS_REAL_NODE',
-                       'CAPTURE_LEFT_WRITE_ONCE', 'CAPTURE_RIGHT_WRITE_ONCE', 'REAL_PRODUCTION_GEOMETRY',
-                       'SPLIT_PARTITION_CHILD_SEQUENCE', 'REJOIN_SURVIVING_CHILD_SEQUENCE'):
-            self.assertTrue(any(marker in text for text in descriptions), marker)
-        for path in (Path(subject.__file__), subject.MANIFEST, subject.MAP, subject.ARENA, subject.CODEC,
-                     subject.PROOFS / 'support.rs', subject.PROOFS / 'kani/split.rs'):
-            self.assertIn(path, subject.inputs())
-
-    def test_dirty_checkout_rejected_before_tool_execution(self):
-        with patch.object(subject.run_receipt, 'checkout', side_effect=RuntimeError('dirty checkout')), \
-                patch.object(subject.kani.kani_install, 'capture') as capture:
-            with self.assertRaisesRegex(RuntimeError, 'dirty checkout'):
-                subject.run('open')
-            capture.assert_not_called()
-
-    def test_audit_rejects_artifact_or_seal_drift(self):
-        for mutation in ('seal', 'missing', 'added', 'changed'):
-            with self.subTest(mutation=mutation), tempfile.TemporaryDirectory() as name, \
-                    patch.object(subject.run_receipt, 'checkout', return_value={
-                        'factory': 'f' * 40, 'sdk': 'd' * 40, 'factory_status': '', 'sdk_status': ''}):
-                output = Path(name)
-                (output / 'process.json').write_text('{}')
-                subject.run_receipt.write(subject.ROOT, output,
-                    {'staged': {'process.json': subject.kani.sha(output / 'process.json')}, 'binaries': {}})
-                subject.seal(output, {'suite': 'open'})
-                digest = subject.kani.sha(output / subject.checkpoint_seal.NAME)
-                if mutation == 'seal': (output / subject.checkpoint_seal.NAME).write_text('{}')
-                if mutation == 'missing': (output / 'process.json').unlink()
-                if mutation == 'added': (output / 'extra').write_text('unlisted')
-                if mutation == 'changed': (output / 'process.json').write_text('{"returncode": 1}')
-                with self.assertRaises(RuntimeError):
-                    subject.audit(output, digest)
-
-    def test_default_all_schedules_every_control(self):
-        calls = []
-        with tempfile.TemporaryDirectory() as name, \
-                patch.object(subject.kani, 'TEMP', Path(name)), \
-                patch.object(subject.sys, 'argv', ['packed_nodes.py', 'all']), \
-                patch.object(subject, 'body_control', side_effect=lambda: calls.append('body-control')), \
-                patch.object(subject, 'run', side_effect=lambda suite: calls.append(suite)), \
-                patch.object(subject, 'directory', side_effect=RuntimeError('stop before cohort')):
-            with self.assertRaisesRegex(RuntimeError, 'stop before cohort'):
-                subject.main()
-        self.assertEqual(calls, ['body-control', *subject.SUITES])
-
-    def test_audit_rechecks_actual_child_exit_after_resealing(self):
-        identities = {'factory': 'f' * 40, 'sdk': 'd' * 40, 'factory_status': '', 'sdk_status': ''}
-        with tempfile.TemporaryDirectory() as name, \
-                patch.object(subject.run_receipt, 'checkout', return_value=identities), \
-                patch.object(subject, 'snapshot', return_value={'synthetic-admission-fixture': 'only'}), \
-                patch.object(subject.kani.kani_install, 'verify'):
+    def test_staged_same_bytes_symlink_is_rejected(self):
+        with tempfile.TemporaryDirectory() as name:
             output = Path(name)
-            suite = 'copy-entry'
-            report, manifest = self.report(suite)
-            staged, fragments = subject.stage(output, suite)
-            command = subject.command(output, suite)
-            required = subject.kani.kani_obligations.required('packed-nodes-' + suite,
-                {'proofs::' + subject.SUITES[suite][1]}, manifest=manifest)
+            subject.stage(output)
+            path = output / 'src/proof.rs'
+            path.rename(output / 'src/actual.rs')
+            path.symlink_to(output / 'src/actual.rs')
+            with self.assertRaisesRegex(RuntimeError, 'exact source changed'):
+                subject.verify_stage(output)
+
+    def test_stdlib_law_change_is_refused_before_translation(self):
+        with tempfile.TemporaryDirectory() as name:
+            changed = Path(name) / 'stdlib.rs'
+            changed.write_text(subject.STDLIB.read_text() + '\n#[trusted] fn false_library_fact() {}\n')
+            with patch.object(subject, 'STDLIB', changed), self.assertRaisesRegex(RuntimeError, 'Unreviewed'):
+                subject.staged()
+
+    def test_checked_algorithm_cannot_add_an_assumption(self):
+        with tempfile.TemporaryDirectory() as name:
+            copied = Path(name)
+            for path in subject.PROOFS.iterdir():
+                if path.is_file(): (copied / path.name).write_bytes(path.read_bytes())
+            (copied / 'client.rs').write_text('#[trusted] fn fake_owner() {}')
+            with patch.object(subject, 'PROOFS', copied), self.assertRaisesRegex(RuntimeError, 'Unchecked packed-node proof assumption'):
+                subject.checked_source()
+
+    def test_checked_algorithm_cannot_call_an_unchecked_target(self):
+        with tempfile.TemporaryDirectory() as name:
+            copied = Path(name)
+            for path in subject.PROOFS.iterdir():
+                if path.is_file(): (copied / path.name).write_bytes(path.read_bytes())
+            (copied / 'client.rs').write_text('fn bad(node:&mut EncodedNode) { Native::open_entry(node,0); }')
+            with patch.object(subject, 'PROOFS', copied), self.assertRaisesRegex(RuntimeError, 'Unchecked packed-node erasure target'):
+                subject.checked_source()
+
+    def test_finite_expected_function_and_control_populations(self):
+        self.assertEqual(len(subject.METHODS), 10)
+        self.assertEqual(len(subject.EXPECTED), 13)
+        self.assertEqual(set(subject.CONTROLS), {'row-negative', 'value-negative', 'child-negative'})
+        positive = subject.checked_source()
+        for control, (old, new, _) in subject.CONTROLS.items():
+            changed = subject.checked_source(control)
+            self.assertEqual(changed, positive.replace(old, new))
+        erasure = subject.checked_source('erasure')
+        self.assertEqual(erasure, positive.replace('Self::key_offset_checked(index + 1),', 'Self::key_offset_checked(index),'))
+
+    def test_environment_key_set_is_source_known(self):
+        with tempfile.TemporaryDirectory() as name:
+            output = Path(name)
             env = subject.environment(output)
-            subject.run_receipt.write(subject.ROOT, output, {
-                'sources': {'synthetic-admission-fixture': 'only'}, 'staged': staged, 'binaries': {},
-                'sourceFragments': fragments, 'command': command, 'suite': suite, 'scope': subject.SCOPE,
-                'inventory': {h: [o.check() for o in rows] for h, rows in required.items()},
-                'environment': {key: env[key] for key in ('CARGO_HOME', 'RUSTFLAGS', 'RUSTUP_HOME', 'RUSTUP_TOOLCHAIN')}})
-            (output / 'run.log').write_text('Synthetic validator fixture; never verification evidence.\n')
-            (output / 'result.json').write_text(json.dumps(report))
-            (output / 'process.json').write_text(json.dumps({'command': command, 'returncode': 0}))
-            qualification = {'suite': suite, 'child_exit': 0,
-                'summary': subject.validate_report(report, suite, 0, manifest), 'status': 'PASS'}
-            digest = subject.seal(output, qualification)
-            subject.audit(output, digest)
-            (output / 'process.json').write_text(json.dumps({'command': command, 'returncode': 1}))
-            (output / subject.checkpoint_seal.NAME).unlink()
-            digest = subject.seal(output, qualification)
-            with self.assertRaisesRegex(RuntimeError, 'actual child exit/command'):
-                subject.audit(output, digest)
+            captured = {key: env.get(key) for key in subject.ENV_KEYS}
+            self.assertIn('CARGO_TARGET_DIR', captured)
+            self.assertIn('LD_PRELOAD', captured)
+            self.assertEqual(captured['RUSTUP_AUTO_INSTALL'], '0')
+            self.assertIsNone(captured['LD_PRELOAD'])
+            self.assertEqual(env['XDG_CACHE_HOME'], str(output / 'cache'))
+            source = Path(subject.__file__).read_text()
+            self.assertIn("data['environment'] == {key: env.get(key) for key in ENV_KEYS}", source)
+
+    def test_dirty_checkout_stops_before_tool_admission(self):
+        with patch.object(subject.run_receipt, 'checkout', side_effect=RuntimeError('dirty checkout')), \
+                patch.object(subject.creusot, 'validate_source') as tool:
+            with self.assertRaisesRegex(RuntimeError, 'dirty checkout'): subject.run()
+            tool.assert_not_called()
+
+    def test_inputs_bind_all_specs_imports_and_tool_helpers(self):
+        paths = subject.inputs()
+        for path in (Path(subject.__file__), subject.MANIFEST, subject.MAP, subject.CODEC, subject.ARENA,
+                     subject.STDLIB, subject.PROOFS / 'logic.rs', subject.PROOFS / 'contracts.toml', subject.PROOFS / 'client.rs',
+                     Path(subject.creusot_report.__file__), Path(subject.checkpoint_seal.__file__)):
+            self.assertIn(path, paths)
+        pin = tomllib.loads(subject.MANIFEST.read_text())
+        self.assertEqual(pin['stdlib']['sha256'], hashlib.sha256(subject.STDLIB.read_bytes()).hexdigest())
+
+    def test_all_dispatches_every_declared_control(self):
+        calls = []
+        with tempfile.TemporaryDirectory() as name, patch.object(subject.creusot, 'TEMP', Path(name)), \
+                patch.object(subject.sys, 'argv', ['packed_nodes.py', 'all']), \
+                patch.object(subject, 'run', side_effect=lambda action: calls.append(action)), \
+                patch.object(subject, 'source_body', side_effect=lambda: calls.append('source-body')), \
+                patch.object(subject, 'directory', side_effect=RuntimeError('stop before map')):
+            with self.assertRaisesRegex(RuntimeError, 'stop before map'): subject.main()
+        self.assertEqual(calls, [None, *subject.CONTROLS, 'erasure', 'source-body'])
 
 
-if __name__ == '__main__':
-    unittest.main()
+if __name__ == '__main__': unittest.main()
