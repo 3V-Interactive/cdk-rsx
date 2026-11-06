@@ -1,6 +1,13 @@
-# Committed-memory claim completeness (batch 7 N4)
+# Historical committed-memory claim completeness (batch 7 N4)
 
-The complete actual `Pool::claim` body now has a second checked view: for a
+This note records the frozen N4 source and qualification below. Its generic
+non-Control success contract and its missing chainability describe that
+historical checkpoint. The current specialized view is Runtime-only and adds
+same-execution metadata effects plus an owning two-claim/release consumer; see
+[batch 8 B8-2](claim-chain-batch8.md). N4's Store/native examples and counts are
+not relabeled as fresh qualification of the current source.
+
+At N4, the complete actual `Pool::claim` body gained a second checked view: for a
 non-Control owner, an admissible free interval wholly inside committed pages
 implies `Ok`, the requested count and unchanged page count. An admissible interval
 is nonempty, starts after the reserved prefix, is entirely free, and has a
@@ -28,7 +35,7 @@ postconditions are not automatically attached to the original general view.
   crosses a candidate. Jumping to the first occupied page plus one cannot skip a
   fitting interval. Any remaining committed witness bounds the cursor/end and
   makes the actual growth branch unreachable.
-- [Generic consumer](../../proofs/page-pool/creusot/claim.rs#L701)
+- Historical [generic consumer](../../proofs/page-pool/creusot/claim.rs#L701)
   exports success, count/page bounds, physical readiness and permission identity
   frames. The [owned witness](../../proofs/page-pool/creusot/resource_admission.rs#L275)
   constructs a real mutable byte image, splits root/metadata/payload permissions,
@@ -84,7 +91,7 @@ refreshes the seven native comparison/control producers. Final rechecks authenti
 all six source/staged/compiler-tool identities, complete selected reports and
 expected diagnostics; original derived exclusions remain separate.
 
-Reproduce with `python3 verification/tools/creusot.py run --scope
+At that frozen source, reproduce with `python3 verification/tools/creusot.py run --scope
 claim-completeness-support`, `python3 verification/tools/claim_completeness_native.py`
 and `python3 -m unittest discover -s verification/tools -p 'test_*.py'`.
 Each listed control is available through `creusot.py run --control NAME`.
@@ -115,15 +122,15 @@ compiler erasure diagnostic. Unrelated errors and unexpected success are refused
 
 ## Limits and failed approaches
 
-The specialized exported contract does **not** include the general view's
+At the frozen N4 checkpoint, the specialized exported contract did **not** include the general view's
 `saved_valid(post)`, `exact_run`, exact owner/head/end-mark effects, Store zeroing,
 clean-page updates or ordered zero-request/payload handoff guarantees. Its identity,
-physical-readiness and page-count frames do not imply those omitted properties.
-In particular, a second claim needs saved-valid input, so this view alone does
+physical-readiness and page-count frames did not imply those omitted properties.
+In particular, a second claim needed saved-valid input, so that view alone did
 not provide a chainable repeated-claim API. Independently proving the two
 same-body views does not mechanically conjoin their postconditions for one
 execution. A checked combined contract or explicit same-execution composition
-bridge is still required before a consumer uses completeness together with all
+bridge was still required before a consumer used completeness together with all
 allocation effects. This clarification follows the
 [Opus frozen batch-7 review](../reviews/opus-batch7.md); no contract is changed.
 
