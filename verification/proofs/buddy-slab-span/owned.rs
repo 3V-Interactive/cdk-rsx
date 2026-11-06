@@ -227,7 +227,12 @@ impl super::super::super::Heap {
 #[requires(order == 0usize || order == 1usize)]
 #[ensures(base.addr_logic()@ + 65535 <= usize::MAX@)]
 #[ensures(base.offset_logic(32768).is_aligned_to_logic(width(order)))]
-fn small_span_alignment(base: *const u8, order: usize) {}
+fn small_span_alignment(base: *const u8, order: usize) {
+    proof_assert!(base.addr_logic()@ + 65535 <= usize::MAX@);
+    proof_assert!(base.offset_logic(32768).addr_logic()@ == base.addr_logic()@ + 32768);
+    proof_assert!(base.offset_logic(32768).addr_logic() == base.addr_logic() + 32768usize);
+    proof_assert!((base.addr_logic() + 32768usize) & 511usize == 0usize);
+}
 
 struct Span<'a> { bytes: &'a mut [MaybeUninit<u8>] }
 
