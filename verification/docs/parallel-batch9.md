@@ -11,7 +11,7 @@ a qualified result; historical checkpoints retain their original identities.
 | --- | --- |
 | B9-1 Sparse byte callbacks | Merged: root/extent and dense callback fallback; sparse Store payload handoff remains open |
 | B9-2 Buddy-to-slab span | Merged: small-order owned spans and alignment; typed header remains open |
-| B9-3 Slab-owned tickets | Active under supplied span; exact parent-lifetime capability transfer |
+| B9-3 Slab-owned tickets | Merged: five issued cell capabilities under a supplied typed span; final return remains open |
 | B9-4 Hylix pooled buffers | Merged: three actual owning clients; full-128 formal history remains open |
 | B9-5 Minima page publication | Merged: bounded actual call protocol; physical byte theorem remains open |
 | B9-6 Store physical binding | Merged: supplied typed cell, guard counts and selected binding; outer Store ownership remains open |
@@ -164,3 +164,27 @@ executor and Tripwire merges. The earlier interrupted dirty-checkout attempt
 qualified nothing; it exercised the clean-source gate while a progress note
 was uncommitted. No merged-main SMT or core replay is implied by tool tests or
 historical component artifact review.
+
+[Slab-owned tickets](workstreams/slab-tickets-batch9.md) qualify at
+`3089b4c16a8ae09b1b88b464821aad1e5e0c35aa`, SDK16: eleven reports/113 goals,
+all closed; four complete-scope semantic controls each close 558 leaves and
+leave exactly one designated leaf open. Three strict-erasure controls, the
+consumed-ticket rejection and three complete allocator-source native cases
+also pass. Root independently reconsumed every current source/stage/tool/raw
+theory/report/control and the sealed native compiler/artifacts before merging.
+Independent peer source review found no blocker. Unique exclusive cell
+capabilities move between a fixed owner and consuming tickets while the parent
+lifetime remains live, then rejoin the same supplied typed 256-byte image.
+The actual capacity is 28 cells; this client uses a five-cell prefix. Fresh
+origin, typed header initialization, full-capacity/list histories and final
+span return remain open.
+
+This consumer explicitly reuses the complete six-suite native producer family
+at its original `f7cfa807` identity. Root reconsumed that family at the actual
+historical checkout and verified all 32 producer inputs are unchanged. The
+component-local adapter pins its exact original raw ticket, source closure,
+manifests, tool, canonical stages, complete reports and negative identities;
+the current consumer is independently sealed. Shared defaults remain unchanged.
+The old consumer's open suffix goal and subsequent native timeouts remain
+unqualified histories. This reuse changes neither tool caps nor the identity
+of any old result.
