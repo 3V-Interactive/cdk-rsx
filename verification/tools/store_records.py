@@ -64,7 +64,7 @@ def context():
     module += '\n'.join(records) + '\ninclude!(' + json.dumps(str(PROOFS/'kani/cache.rs')) + ');\n}\n'
     source = replace_once(source, complete_item(source, 'mod hylix {'), module)
     anchor = 'include!(' + json.dumps(str(lower.PROOFS/'kani/carrier.rs')) + ');'
-    source = replace_once(source, anchor, anchor + '\ninclude!(' + json.dumps(str(PROOFS/'kani/scope.rs')) + ');')
+    source = replace_once(source, anchor, 'include!(' + json.dumps(str(PROOFS/'kani/scope.rs')) + ');')
     return source, fragments
 
 
