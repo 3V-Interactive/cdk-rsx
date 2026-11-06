@@ -357,3 +357,13 @@ Earlier complete suites passed 658 tests at `79aa7b08` and 662 at `8f8924cb`;
 those are separate runs. No SDK/runtime code changed in these repairs, and
 no new instruction, latency or Wasm-size measurement is claimed. The confirmed
 runtime-fix counter remains **2**.
+
+Final cleanup is complete after the independent reconsumption and committed
+scope notes. All ten remaining batch-8 worktrees and their merged branches,
+including both review snapshots, were removed with their ignored output; 28
+root output entries were also removed. Before removal, exact factory/SDK roots
+were clean, every tip was integrated, all 5,898 inspected locks were available,
+and no own-user process command, working directory, executable or descriptor
+referenced the selected paths. Installed tools and reusable caches were
+preserved. Authored source, notes and historical identities remain in Git;
+no generated evidence was committed and no push was performed.
