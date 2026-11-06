@@ -116,15 +116,15 @@ def context():
     return prefix + '\n'.join(declarations) + '\nmod backend { pub(crate) use super::CONVERTING; }\n' + '\n'.join(adapters) + '\n', fragments
 
 
-def stage(output):
-    source, fragments = context()
+def stage(output, suite=None):
+    source, fragments = context() if suite is None else staged_main(suite)
     output.mkdir(parents=True, exist_ok=True)
     (output / 'context.rs').write_text(source)
     return {'context.rs': kani.sha(output / 'context.rs')}, fragments
 
 
-def verify_stage(output):
-    source, _ = context()
+def verify_stage(output, suite=None):
+    source, _ = context() if suite is None else staged_main(suite)
     require((output / 'context.rs').is_file() and not (output / 'context.rs').is_symlink()
             and (output / 'context.rs').read_text() == source,
             'canonical selected directory source changed')
@@ -156,17 +156,14 @@ def run(suite):
     tool = kani.kani_install.capture(kani.TEMP)
     output = kani.TEMP / ('store-bindings-' + suite + '-' + uuid.uuid4().hex[:8])
     output.mkdir()
-    stage(output)
-    main, fragments = staged_main(suite)
-    (output / 'main.rs').write_text(main)
-    staged = {name: kani.sha(output / name) for name in ('context.rs', 'main.rs')}
+    staged, fragments = stage(output, suite)
     receipt = run_receipt.write(ROOT, output, {'sources': before, 'staged': staged,
         'toolIdentity': tool, 'sourceFragments': [hashlib.sha256(x.encode()).hexdigest() for x in fragments],
         'scope': COMPONENT_SCOPE, 'suite': key(suite)})
     env = kani.environment()
     env.update(CARGO_HOME=str(kani.TEMP / 'store-bindings-cargo-home'),
         RUSTFLAGS='--edition=2024 -A dead_code --check-cfg=cfg(test)')
-    command = [kani.LAUNCHER / 'kani', output / 'main.rs', '--target-dir', output / 'target',
+    command = [kani.LAUNCHER / 'kani', output / 'context.rs', '--target-dir', output / 'target',
         '-Z', 'unstable-options', '--harness-timeout', '90s', '--exact', '--export-json', output / 'result.json']
     for harness in sorted(kani.EXPECTED_HARNESSES[key(suite)]): command += ['--harness', harness]
     print('Store metadata', suite, output, flush=True)
@@ -175,8 +172,7 @@ def run(suite):
     receipt.verify()
     require(before == {str(p.relative_to(ROOT)): kani.sha(p) for p in sources()}, 'source changed')
     kani.kani_install.verify(tool, kani.TEMP)
-    verify_stage(output)
-    require((output / 'main.rs').read_text() == staged_main(suite)[0], 'canonical harness context changed')
+    verify_stage(output, suite)
     summary = kani.validate_run(output, key(suite), result.returncode, manifest=manifest)
     print(json.dumps({'scope': COMPONENT_SCOPE, 'status': kani.result_status(key(suite)),
         'summary': summary, 'output': str(output)}), flush=True)
@@ -188,7 +184,7 @@ def body_control():
     before = {str(p.relative_to(ROOT)): kani.sha(p) for p in sources()}
     output = kani.TEMP / ('store-bindings-body-' + uuid.uuid4().hex[:8])
     output.mkdir()
-    staged, _ = stage(output)
+    staged, _ = stage(output, 'positive')
     path = output / 'context.rs'
     old = 'slot.binding_epoch != binding_epoch'
     require(path.read_text().count(old) == 1, 'body mutation anchor changed')
@@ -196,7 +192,7 @@ def body_control():
     staged['context.rs'] = kani.sha(path)
     receipt = run_receipt.write(ROOT, output, {'sources': before, 'staged': staged,
         'control': 'reversed actual epoch check; canonical source must refuse even a resealed mutation'})
-    try: verify_stage(output)
+    try: verify_stage(output, 'positive')
     except RuntimeError as error:
         require(str(error) == 'Store metadata: canonical selected directory source changed', 'unrelated body rejection')
         receipt.verify()

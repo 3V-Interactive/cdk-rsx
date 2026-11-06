@@ -7,6 +7,7 @@ fn actual_resolution_matches_admitted_metadata() {
     let generation: u64 = kani::any();
     kani::assume(namespace != 0 && generation <= u64::MAX - 2);
     let mut d = PhysicalDirectory::empty(namespace);
+    d.slots.reserve_exact(2);
     d.next_generation = generation;
     let first = metadata_insert(&mut d, kani::any(), [11; 32]).unwrap();
     let second = metadata_insert(&mut d, kani::any(), [13; 32]).unwrap();
@@ -19,7 +20,7 @@ fn actual_resolution_matches_admitted_metadata() {
     let pointer: usize = kani::any();
     let epoch: u64 = kani::any();
     let id = Identity { namespace: query_namespace, slot: query_slot as u64, generation: query_generation };
-    let before = d.slots.clone();
+    let before = [d.slots[0], d.slots[1]];
     let result = metadata_resolve(&mut d, id, pointer, epoch);
     let selected = if query_slot < 2 { Some(before[query_slot as usize]) } else { None };
     let live = selected.is_some_and(|s| s.generation == query_generation && s.state != VACANT);
@@ -56,6 +57,7 @@ fn actual_epoch_transition_rejects_the_old_binding() {
     let mut bytes = Box::new([0xa5u8; 16]);
     let pointer = bytes.as_mut_ptr();
     let mut d = PhysicalDirectory::empty(17);
+    d.slots.reserve_exact(2);
     let id = metadata_insert(&mut d, pointer.addr(), [11; 32]).unwrap();
     let neighbor = metadata_insert(&mut d, 0x2000, [13; 32]).unwrap();
     let old = metadata_slot(&mut d, id).unwrap();
@@ -84,6 +86,7 @@ fn actual_remove_reuse_changes_generation_and_frames_neighbor() {
     let generation: u64 = kani::any();
     kani::assume(generation <= u64::MAX - 3);
     let mut d = PhysicalDirectory::empty(23);
+    d.slots.reserve_exact(2);
     d.next_generation = generation;
     let old = metadata_insert(&mut d, 0x1000, [11; 32]).unwrap();
     let neighbor = metadata_insert(&mut d, 0x2000, [13; 32]).unwrap();
@@ -107,6 +110,7 @@ fn actual_remove_reuse_changes_generation_and_frames_neighbor() {
 #[kani::unwind(36)]
 fn actual_exhaustion_preserves_the_live_binding() {
     let mut d = PhysicalDirectory::empty(29);
+    d.slots.reserve_exact(1);
     d.next_generation = u64::MAX - 1;
     let id = metadata_insert(&mut d, 0x1000, [11; 32]).unwrap();
     d.slots[0].binding_epoch = u64::MAX;

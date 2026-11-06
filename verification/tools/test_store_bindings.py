@@ -61,5 +61,17 @@ class StoreBindings(unittest.TestCase):
             self.assertIn('Global as Nyxus', source)
             self.assertIn('native64', subject.COMPONENT_SCOPE)
 
+    def test_body_control_targets_the_compiler_input(self):
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory)
+            staged, _ = subject.stage(output, 'positive')
+            self.assertEqual(set(staged), {'context.rs'})
+            subject.verify_stage(output, 'positive')
+            path = output / 'context.rs'
+            self.assertEqual(path.read_text(), subject.staged_main('positive')[0])
+            path.write_text(path.read_text().replace('slot.binding_epoch != binding_epoch', 'slot.binding_epoch == binding_epoch'))
+            with self.assertRaisesRegex(RuntimeError, 'canonical selected directory source changed'):
+                subject.verify_stage(output, 'positive')
+
 
 if __name__ == '__main__': unittest.main()
