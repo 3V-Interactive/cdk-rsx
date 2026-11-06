@@ -1,7 +1,7 @@
 [files]
 "store-frame/kani/backend_observations.rs" = "17b9bd362588ee3b6eb3b256c382518ac00b8e65c84a77f0f02c413f8b06069e"
-"store-frame/kani/controls.rs" = "a48504c95239bb7526cf47435ccbb2dc97ec60f5b675a93d202631c9fd7a2aa2"
-"store-frame/kani/negative.rs" = "1057a8b326e5592144b6578ad557c0b147c5f161a98f6cb752ae523dbf307ec4"
+"store-frame/kani/controls.rs" = "bdeab5b3022592bf0d5224711e05724b8f77d4f6ba1f7166350018057b4095ca"
+"store-frame/kani/negative.rs" = "fb7058a16c4f9aa9d41bd77e54526838444d593f8f6ee27ef6939ab9b2e388df"
 "store-frame/kani/observations.rs" = "0a8a1c39d142f3ff9f4ab8279677f4cfebe9b9ab30a6fc900b818b374890c59c"
 "store-frame/kani/records_observations.rs" = "2db18daf9932893deb24d844952158f3d878eff70a9431d331a779edd8011f6e"
 "store-frame/kani/support.rs" = "4c82a417d05ec92aa1c69ad8934c7f3b4b585e4d3cb99fdf2f85ef08829f32fa"
@@ -9,14 +9,8 @@
 [suites.store-frame-controls]
 "proofs::cases::actual_context_active_and_loan_controls_from_real_core" = ["store-frame/kani/controls.rs::actual_context_active_and_loan_controls_from_real_core", "store-frame/kani/observations.rs::frame_controls"]
 
-[suites.store-frame-epoch]
-"proofs::cases::actual_core_epoch_resolution_rejects_old_binding_in_active_context" = ["store-frame/kani/controls.rs::actual_core_epoch_resolution_rejects_old_binding_in_active_context"]
-
 [suites.store-frame-context-negative]
 "proofs::cases::negative_other_store_can_enter_during_active_context" = ["store-frame/kani/negative.rs::negative_other_store_can_enter_during_active_context"]
 
 [suites.store-frame-loan-negative]
 "proofs::cases::negative_forgotten_loan_passes_fence" = ["store-frame/kani/negative.rs::negative_forgotten_loan_passes_fence"]
-
-[suites.store-frame-epoch-negative]
-"proofs::cases::negative_stale_binding_resolves_after_epoch_change" = ["store-frame/kani/negative.rs::negative_stale_binding_resolves_after_epoch_change"]

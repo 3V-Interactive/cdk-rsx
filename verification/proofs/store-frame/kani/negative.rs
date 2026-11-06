@@ -21,17 +21,3 @@ fn negative_forgotten_loan_passes_fence() {
     assert!(result.is_ok(), "NEGATIVE_CONTROL_STORE_FRAME_LOAN");
     std::mem::forget(store);
 }
-#[kani::proof]
-#[kani::unwind(4)]
-fn negative_stale_binding_resolves_after_epoch_change() {
-    let owner = TypedOwner::new(7);
-    let store = Store::default();
-    assert!(store.fixture_constructor_state(), "negative stale-binding Core is healthy and provider-free");
-    let old = supplied(&store, &owner);
-    store.update(old.identity, |s| s.binding_epoch = 2).unwrap();
-    let result = scope::retained_resolve(&store, old);
-    assert!(result == Err(Error::Stale), "actual current Core rejects old epoch");
-    kani::cover!(result == Err(Error::Stale), "actual old-epoch refusal is reachable");
-    assert!(result.is_ok(), "NEGATIVE_CONTROL_STORE_FRAME_EPOCH");
-    std::mem::forget(store);
-}

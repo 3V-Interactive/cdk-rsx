@@ -109,6 +109,13 @@ fn main() {
         Ok(())
     }).unwrap();
     neighbor.read(|scope, root| { assert_eq!(*root.read(scope, &ROOT)?, 101); Ok(()) }).unwrap();
+    if std::env::args().nth(1).as_deref() == Some("stale-binding") {
+        successor.read(|scope, _| {
+            assert!(old.read(scope, &ROOT).is_ok(), "NEGATIVE_CONTROL_STORE_FRAME_STALE_BINDING");
+            Ok(())
+        }).unwrap();
+        unreachable!("stale binding false claim must fail");
+    }
     assert_quiescent();
     println!("STORE_FRAME_NATIVE_OK");
 }
