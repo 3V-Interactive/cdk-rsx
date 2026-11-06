@@ -4,6 +4,7 @@ Authored assessments and feasibility studies live under dated `experiments/`
 directories. They retain source identities, method and limits. They are separate
 from executed proof qualifications and generated run output.
 
+- [Runtime-correctness priorities after batch 10, 6 November 2026](experiments/2026-11-06-after-batch10/README.md).
 - [Research after batch 8, 6 November 2026](experiments/2026-11-06-after-batch8/README.md).
 - [Research after batch 7, 5 November 2026](experiments/2026-11-05-after-batch7/README.md).
 - [Board-wide next-batch research, 5 November 2026](experiments/2026-11-05-next-batch/README.md).
