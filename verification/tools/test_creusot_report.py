@@ -442,5 +442,63 @@ class OriginalDerivedHelpers(unittest.TestCase):
         self.assertEqual(sum(map(len, creusot.ORIGINAL_SOURCE_GOALS.values())), 25)
 
 
+
+class ExplicitRefinementReports(unittest.TestCase):
+    def value(self):
+        return {'profile': [], 'proofs': {'Coma': {'refines': leaf(), 'vc_imported': leaf()}}}
+
+    def test_direct_default_still_refuses_refines_even_as_requested_main(self):
+        with self.assertRaisesRegex(RuntimeError, 'Unexpected verification goal'):
+            checker.validate_report(self.value(), 'refines', {'refines', 'vc_imported'})
+
+    def test_refinement_flag_cannot_admit_a_different_main(self):
+        with self.assertRaisesRegex(RuntimeError, 'exact declared main'):
+            checker.validate_report(self.value(), 'vc_imported', {'refines', 'vc_imported'}, allow_refines=True)
+
+    def test_only_exact_named_directory_main_admits_refines(self):
+        with tempfile.TemporaryDirectory() as name:
+            root = Path(name); file = root/'impl'/'insert__refines'/'proof.json';file.parent.mkdir(parents=True)
+            file.write_text(json.dumps(self.value()))
+            path = 'impl/insert__refines/proof.json'
+            self.assertEqual(checker.validate_directory(root, {path: {'refines','vc_imported'}}, {path:'refines'}),
+                             {'files':1,'goal_count':2,'prover_leaves':2})
+            for expected in ({path:'vc_imported'}, {'wrong/proof.json':'refines'}):
+                with self.assertRaises(RuntimeError):checker.validate_directory(root,{path:{'refines','vc_imported'}},expected)
+
+    def test_refinement_missing_replaced_or_open_imports_are_refused(self):
+        for mutation in ('missing','replaced','open','unknown'):
+            with self.subTest(mutation=mutation),self.assertRaises(RuntimeError):
+                value=self.value();goals=value['proofs']['Coma']
+                if mutation=='missing':del goals['vc_imported']
+                elif mutation=='replaced':goals['vc_other']=goals.pop('vc_imported')
+                elif mutation=='open':goals['vc_imported']=None
+                else:goals['not_refines']=leaf()
+                checker.validate_report(value,'refines',{'refines','vc_imported'},allow_refines=True)
+
+
+class ExplicitRefinementInventory(WholeCrateGoalInventory):
+    def enumerate_refinement(self,expected):
+        creusot.validate_binaries()
+        return checker.goal_inventory(self.proof,expected,creusot.TOOL/'bin/why3',translation_root=self.crate,
+            original_source_goals=self.original_goals,load_paths=[creusot.TOOL/'share/why3find/packages/creusot'],
+            config=creusot.TOOL/'creusot_why3.conf',cwd=self.root,env=creusot.environment(self.root),output_dir=self.root/'printed')
+
+    def test_checked_refines_requires_exact_registered_path_and_main(self):
+        self.source.write_text('goal refines: true\ngoal vc_imported: true\n')
+        inventory=self.enumerate_refinement({'example/proof.json':'refines'})
+        self.assertEqual(inventory.goals,{'example/proof.json':frozenset(('refines','vc_imported'))})
+        self.assertEqual(inventory.original_source_goals,self.original_goals)
+
+    def test_refines_on_unregistered_or_ordinary_checked_path_is_rejected(self):
+        self.source.write_text('goal refines: true\ngoal vc_imported: true\n')
+        for expected in ({'example/proof.json':'vc_imported'},{'wrong/proof.json':'refines'}):
+            with self.subTest(expected=expected):
+                try:
+                    with self.assertRaisesRegex(RuntimeError,'Unrecognized generated goal identity'):
+                        self.enumerate_refinement(expected)
+                finally:
+                    __import__('shutil').rmtree(self.root/'printed',ignore_errors=True)
+
+
 if __name__ == '__main__':
     unittest.main()
