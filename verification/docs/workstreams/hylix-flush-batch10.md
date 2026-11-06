@@ -2,8 +2,11 @@
 
 The B10-4 source is based on factory `3ff940dde800ead055103b39dca945593dc9432e`,
 SDK `16bbcc1f2f4a312631cad3ce74c6b2f044d09cd3`. No product source changes.
-Qualification and independent review are pending; this note states the implemented
-contract, including its supplied-resource and map-embedding boundaries.
+The complete cohort passed at frozen factory
+`4a558fffb090abaec5d7217e7e6b255e8b557e79`. Root independently reconsumed its
+original source, stage, tool, obligation, report, native dependency and artifact
+inventories before this notes-only closure. The supplied-resource and
+map-embedding boundaries below remain unchanged.
 
 The [runner](../../tools/hylix_flush.py) retains complete unchanged SDK
 WorkingSet/context/Memory source and actual Block/Storage declarations. Its one
@@ -64,6 +67,32 @@ Native source/dependency inventories cover the complete SDK Rust/manifests/lock,
 private offline registry, exact staged fixture, source environment, pinned
 production compiler, Cargo and final executable/output/exit records. Each run
 uses its own target and temp directory. Generated evidence stays ignored.
+
+## Reviewed qualification
+
+The default `all` driver exited 0. Original outputs under `verification/tmp/`:
+
+| Component | Output | Result |
+| --- | --- | --- |
+| Owned-byte finish | `hylix-flush-20261106T175752Z-flush-f45e4441` | Exit 0; nine authored assertions and three reachable covers; ordinary safety/unwind properties pass |
+| Dirty-byte control | `hylix-flush-20261106T175814Z-effect-negative-f25ec534` | Exit 1; only the designated false assertion fails |
+| Clean-byte control | `hylix-flush-20261106T175830Z-neighbor-negative-dd9c30af` | Exit 1; only the designated false assertion fails |
+| Original body control | `hylix-flush-20261106T175748Z-body-control-aaf1b33b` | Exact resealed changed body refused |
+| Selected body control | `hylix-flush-20261106T175749Z-selected-body-control-f0670f62` | Exact resealed changed body refused |
+| Complete-SDK native | `hylix-flush-20261106T175735Z-native-43dfdcab` | Compile/run 0/0; exact sentinel and empty runtime stderr |
+
+Root reconstructed both body changes and the unchanged selected stage, checked
+the independently authored assertion/cover inventory, and reconsumed the original
+positive and negative reports. Native review included 537 source bindings,
+1,385 dependency entries, all thirteen sealed artifacts, compiler/Cargo and
+environment identities. This audit ran no verifier or native executable.
+All twelve focused tool tests and documentation/index checks passed at the
+qualified source. No SDK implementation or performance claim changed.
+
+The worker's earlier native feasibility build also passed; the table identifies
+the final same-source cohort. The lane ended with no active jobs and a released
+lease. Evidence remains ignored until integration-owner cleanup; the historical
+output identities above do not promise its retention afterward.
 
 Neither native discard nor caught unwind establishes rollback. A mutation/converter
 failure must reach the fatal/IC rollback boundary; ordinary returned Err may
