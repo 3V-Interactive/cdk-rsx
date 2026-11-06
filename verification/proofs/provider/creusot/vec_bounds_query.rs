@@ -167,3 +167,26 @@ impl Pool<VecBounds> {
 fn admitted_client(bounds: VecBounds, bytes: Range<usize>, metadata: Ghost<&Perm<*const [u8]>>) -> bool {
     bounds.contains_query(bytes, metadata)
 }
+
+// Isolate packed-word geometry from the owning byte/permission context.
+#[check(ghost)]
+#[bitwise_proof]
+#[requires(well_sized(*before) && well_sized(*after))]
+#[requires(forall<i> 0 <= i && i < before.len()
+    && i != (HEADER_OFFSET + 16usize)@ / 8 && i != (HEADER_OFFSET + 24usize)@ / 8
+    ==> after[i] == before[i])]
+#[ensures(forall<q: usize> q < MAX_PAGES ==> owner_bits(*after, q) == owner_bits(*before, q))]
+pub(in crate::page_pool) fn installation_owner_frame(before: Snapshot<Seq<u64>>, after: Snapshot<Seq<u64>>) {
+    proof_assert!(forall<n: usize> n < div32(MAX_PAGES) ==>
+        word_at(*after, OWNER_OFFSET, n) == word_at(*before, OWNER_OFFSET, n));
+    super::super::owner_region_frame(before, after);
+}
+
+#[check(ghost)]
+#[requires(bytes.end > ROOT_BYTES && PAGE_BYTES <= bytes.start)]
+#[requires(bytes.start@ / PAGE_BYTES@ <= page@)]
+#[requires(page@ < (bytes.end@ + PAGE_BYTES@ - 1) / PAGE_BYTES@)]
+#[requires(owner_bits(*words, page) != 2u64)]
+#[ensures(!byte_window(bounds, *words, bytes))]
+pub(in crate::page_pool) fn rejecting_page(bounds: VecBounds, words: Snapshot<Seq<u64>>,
+    bytes: Range<usize>, page: usize) {}

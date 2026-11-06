@@ -29,11 +29,11 @@ fn owned_queries() -> Result<(), PoolError> {
         let payload_pointer = core::ptr::slice_from_raw_parts_mut(payload_start, PAGE_BYTES * 3);
         let payload = unsafe { Perm::as_mut(payload_pointer, ghost!(&mut **payload_token)) };
         let backing = BorrowedBacking { base: base as *mut u8, pages, payload };
-        ghost! { super::super::provider::vec_bounds_binding::expose(&backing); };
         ghost_let!(mut metadata_token = &mut *metadata_permission.inner);
         let mut state = borrow_control(ghost!(&mut **metadata_token), pages);
         let _ = snapshot!((base as *const u8).offset_logic_assoc(ROOT_BYTES@, -ROOT_BYTES@));
         let _ = snapshot!((base as *const u8).offset_logic_zero());
+        ghost! { super::super::provider::vec_bounds_binding::expose(&backing, state.borrow()); };
         proof_assert!(physical_bound(backing, *state) && physical_ready(*state));
         let config = Config { reserved_pages: 1, max_pages: MAX_PAGES, alignment_origin: 0, protected: None };
         let mut pool = unsafe { Pool::initialize_proof(backing, config, state.borrow_mut())? };
@@ -53,7 +53,8 @@ fn owned_queries() -> Result<(), PoolError> {
         assert!(match pool.validate_proof(state.borrow()) { Ok(()) => true, _ => false });
         let before_install = snapshot!(physical_words(*state));
         pool.install_store_proof(ghost! { state.control_mut() })?;
-        ghost! { super::super::owner_region_frame(before_install, snapshot!(physical_words(*state))); };
+        ghost! { super::super::queries::vec_bounds_query::installation_owner_frame(
+            before_install, snapshot!(physical_words(*state))); };
         proof_assert!(owner_bits(physical_words(*state), 1usize) == 2u64);
         proof_assert!(owner_bits(physical_words(*state), 2usize) == 1u64);
         proof_assert!(owner_bits(physical_words(*state), 3usize) == 0u64);
@@ -63,6 +64,9 @@ fn owned_queries() -> Result<(), PoolError> {
         proof_assert!(admitted(view, **metadata));
         assert!(view.contains_query(0..ROOT_BYTES, metadata));
         assert!(view.contains_query(PAGE_BYTES..PAGE_BYTES * 2, metadata));
+        proof_assert!(owner_bits(control_words(**metadata), 2usize) == 1u64);
+        ghost! { super::super::queries::vec_bounds_query::rejecting_page(view,
+            snapshot!(control_words(**metadata)), PAGE_BYTES * 2..PAGE_BYTES * 3, 2usize); };
         assert!(!view.contains_query(PAGE_BYTES * 2..PAGE_BYTES * 3, metadata));
         assert!(!view.contains_query(PAGE_BYTES * 3..PAGE_BYTES * 4, metadata));
         assert!(!view.contains_query(ROOT_BYTES..PAGE_BYTES, metadata));
