@@ -3,6 +3,14 @@ import copy,tempfile,tomllib,unittest
 import startup_admission as s
 
 class StartupAdmission(unittest.TestCase):
+    def test_ic_cannot_reuse_an_ambient_server_or_other_state(self):
+        with tempfile.TemporaryDirectory() as name:
+            out=Path(name);env={'RRT_PIC_SERVER_URL':'http://other-user-server','RRT_PIC_STATE_DIR':'/other/state'}
+            self.assertEqual(s.isolate_pic_state(env,out),{'RRT_PIC_SERVER_URL':None,'RRT_PIC_STATE_DIR':str(out/'pocketic-state')})
+            self.assertNotIn('RRT_PIC_SERVER_URL',env);self.assertEqual(env['RRT_PIC_STATE_DIR'],str(out/'pocketic-state'))
+            (out/'pocketic-state').mkdir()
+            with self.assertRaisesRegex(RuntimeError,'Fresh owned'):s.isolate_pic_state(env,out)
+
     def test_selected_pic_runtime_library_changes_are_refused(self):
         with tempfile.TemporaryDirectory() as name:
             file=Path(name)/'libunwind.so.8';file.write_bytes(b'authored library identity fixture')
