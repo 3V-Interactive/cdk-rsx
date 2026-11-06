@@ -5,7 +5,7 @@
 "minima-publication/kani/collection.rs" = "6e0dd9bf211bc631e076e08f0b66aa2f25a2cd66bcbd97c927fb3a8b869d5b83"
 "minima-publication/kani/linear.rs" = "3ee21f678cf780e38253bf268c2dd346d1234c58d33e3f4240159c4ae0761f10"
 "minima-publication/kani/negative.rs" = "4b6535cd3db598fdde6b7edd79698bd5d1eb691de661642f1dd0f48f3f938d2b"
-"minima-publication/kani/rejected.rs" = "959faf96a139a31c8c7148a4009876b3fec831faf036150433d9ebc30b3d9298"
+"minima-publication/kani/rejected.rs" = "7e1ff5afceba5c18874384f8a5ea4873d1f4eb70671330d46c898105778c0823"
 "minima-publication/kani/support.rs" = "5f1f9336dffc85edcfa2cfb5e51a66417414d66cb294f2d10a60d964d6d96f16"
 
 [suites.minima-publication-clear]
@@ -18,7 +18,7 @@
 "proofs::linear::actual_claim_pages_calls_clear_before_hylix_publication" = ["minima-publication/kani/linear.rs::actual_claim_pages_calls_clear_before_hylix_publication", "minima-publication/kani/support.rs::write"]
 
 [suites.minima-publication-rejected]
-"proofs::rejected::actual_prefix_preflight_refuses_before_any_reserve_clear_or_publication" = ["minima-publication/kani/rejected.rs::actual_prefix_preflight_refuses_before_any_reserve_clear_or_publication", "minima-publication/kani/support.rs::write"]
+"proofs::rejected::actual_capacity_preflight_refuses_before_any_reserve_clear_or_publication" = ["minima-publication/kani/rejected.rs::actual_capacity_preflight_refuses_before_any_reserve_clear_or_publication"]
 
 [suites.minima-publication-omission]
 "proofs::omission::negative_complete_clear_skips_the_last_node" = ["minima-publication/kani/negative.rs::negative_complete_clear_skips_the_last_node", "minima-publication/kani/support.rs::write"]

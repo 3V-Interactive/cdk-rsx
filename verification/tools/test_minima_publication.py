@@ -73,7 +73,10 @@ class PublicationSourceAndReports(unittest.TestCase):
                     subject.kani.kani_obligations.validate(checks, items, name)
                     with self.subTest(suite=suite), self.assertRaises(RuntimeError):
                         subject.kani.kani_obligations.validate(checks[:-1], items, name)
-                    self.assertTrue(any('source position' in str(item.description) or 'selected position' in str(item.description) for item in items))
+                    if suite == 'rejected':
+                        self.assertFalse(any(item.file.endswith('/support.rs') for item in items))
+                    else:
+                        self.assertTrue(any('source position' in str(item.description) or 'selected position' in str(item.description) for item in items))
 
     def test_negative_failure_is_exact_authored_location(self):
         with ExitStack() as stack:
