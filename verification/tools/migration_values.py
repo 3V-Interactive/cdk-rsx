@@ -2,7 +2,7 @@
 """Exact Hylix Drain/build/value conversion over an explicit finite node contract."""
 from pathlib import Path
 import argparse,datetime,fcntl,hashlib,json,os,subprocess,sys,tomllib,uuid
-import kani,native_witness,run_receipt
+import kani,native_witness,run_receipt,stable_authority
 from provider_resource import complete_item
 ROOT=kani.ROOT
 PROOFS=ROOT/'verification/proofs/migration-values'
@@ -153,49 +153,86 @@ def native_stage(out):
  for name,data in files.items():p=out/name;p.parent.mkdir(parents=True,exist_ok=True);p.write_bytes(data)
  return {name:kani.sha(out/name) for name in files}
 
+NATIVE_ENV_SETTINGS=('CARGO_HOME','CARGO_TARGET_DIR','TMPDIR','RUSTUP_HOME','RUSTC','RUSTFLAGS',
+ 'RUSTUP_AUTO_INSTALL','CARGO_NET_OFFLINE','CARGO_BUILD_TARGET','CARGO_UNSTABLE_CHECKSUM_FRESHNESS',
+ 'CARGO_BUILD_FINGERPRINT','LD_LIBRARY_PATH')
+def native_provenance(out,compiler,cargo,environment_sources,environment,graph,dependencies,env):
+ kani.require(native_witness.compiler_identity()==compiler,'Native compiler changed')
+ native_witness.executable_hash(Path(cargo['path']),cargo['sha256'])
+ kani.require(environment_sources and all(run_receipt.regular(Path(p)) and kani.sha(Path(p))==h for p,h in environment_sources.items()),'Native environment source changed')
+ kani.require({k:env.get(k) for k in NATIVE_ENV_SETTINGS}==environment,'Native invocation environment changed')
+ kani.require(stable_authority.dependency_snapshot(graph,out)==dependencies,'Native dependency source changed')
+
 def native():
  run_receipt.checkout(ROOT);paths=inputs();before=snapshot(paths);compiler=native_witness.compiler_identity();out=directory('native');files=native_stage(out)
- env=native_witness.environment(Path(compiler['path']))
- env.update(CARGO_HOME=str(kani.TEMP/'product-cargo-home'),CARGO_TARGET_DIR=str(out/'target'),TMPDIR=str(out/'temp'),RUSTUP_AUTO_INSTALL='0')
- # Actual product builds alone source the pinned compiler/content environment.
- (out/'temp').mkdir()
- loaded=subprocess.run(['bash','-c','source tools/env.sh\nenv -0'],cwd=ROOT,env=env,capture_output=True,check=True)
- env=dict(part.decode().split('=',1) for part in loaded.stdout.split(b'\0') if part)
- cargo=Path(compiler['path']).with_name('cargo');kani.require(run_receipt.regular(cargo),'Missing pinned Cargo')
+ env,environment_sources=stable_authority.native_environment(out,Path(compiler['path']))
+ environment={k:env.get(k) for k in NATIVE_ENV_SETTINGS}
+ cargo=Path(compiler['path']).with_name('cargo').resolve();cargo_sha=native_witness.executable_hash(cargo)
  cargo_version=subprocess.run([str(cargo),'--version'],env=env,capture_output=True,text=True,timeout=30)
  kani.require(cargo_version.returncode==0,'Pinned Cargo version failed')
- cargo_identity={'path':str(cargo),'sha256':kani.sha(cargo),'version':cargo_version.stdout.strip()}
- metadata=[str(cargo),'metadata','--manifest-path',str(out/'Cargo.toml'),'--offline','--format-version=1']
+ cargo_identity={'path':str(cargo),'sha256':cargo_sha,'version':cargo_version.stdout.strip()}
+ # Resolve only the standalone package's addition to the copied SDK lock, then
+ # seal the resulting closure before qualified locked metadata/build/test.
+ resolve=[str(cargo),'metadata','--manifest-path',str(out/'Cargo.toml'),'--offline','--format-version=1']
+ def bootstrap_unchanged(lock=True):
+  run_receipt.checkout(ROOT);kani.require(snapshot(paths)==before,'Native bootstrap source changed')
+  kani.require(native_witness.compiler_identity()==compiler,'Native bootstrap compiler changed')
+  native_witness.executable_hash(cargo,cargo_sha)
+  kani.require(all(run_receipt.regular(Path(p)) and kani.sha(Path(p))==h for p,h in environment_sources.items()),'Native environment source changed')
+  kani.require({k:env.get(k) for k in NATIVE_ENV_SETTINGS}==environment,'Native invocation environment changed')
+  run_receipt.verify_staged(out,{n:h for n,h in files.items() if lock or n!='Cargo.lock'})
+ bootstrap_unchanged()
+ with (out/'resolve.stdout').open('w') as stdout,(out/'resolve.stderr').open('w') as stderr:
+  resolved=subprocess.run(resolve,cwd=ROOT,env=env,stdout=stdout,stderr=stderr,timeout=90)
+ (out/'resolve-process.json').write_text(json.dumps({'command':resolve,'returncode':resolved.returncode})+'\n')
+ bootstrap_unchanged(False);kani.require(resolved.returncode==0,'Native offline lock resolution failed')
+ graph=json.loads((out/'resolve.stdout').read_text());dependencies=stable_authority.dependency_snapshot(graph,out)
+ (out/'dependencies.json').write_text(json.dumps(dependencies,indent=2)+'\n')
+ files['Cargo.lock']=kani.sha(out/'Cargo.lock')
+ metadata=[str(cargo),'metadata','--manifest-path',str(out/'Cargo.toml'),'--locked','--offline','--format-version=1']
+ build=[str(cargo),'test','--manifest-path',str(out/'Cargo.toml'),'--locked','--offline','--no-run','--message-format=json','--jobs','1']
+ receipt=run_receipt.write(ROOT,out,{'sources':before,'staged':files,'compiler':compiler,'cargo':cargo_identity,
+  'environmentSources':environment_sources,'environment':environment,'dependencies':dependencies,
+  'scope':'actual complete SDK native finite witnesses; '+SCOPE,'nativeTests':NATIVE_TESTS,
+  'resolveCommand':resolve,'metadataCommand':metadata,'buildCommand':build})
+ sealed={n:kani.sha(out/n) for n in ('resolve.stdout','resolve.stderr','resolve-process.json','dependencies.json')}
+ def unchanged():
+  receipt.verify();kani.require(snapshot(paths)==before,'Native source changed')
+  native_provenance(out,compiler,cargo_identity,environment_sources,environment,graph,dependencies,env)
+  run_receipt.verify_staged(out,sealed)
+ unchanged();print('Migration native',out,flush=True)
  with (out/'metadata.stdout').open('w') as stdout,(out/'metadata.stderr').open('w') as stderr:
   meta=subprocess.run(metadata,cwd=ROOT,env=env,stdout=stdout,stderr=stderr,timeout=90)
  (out/'metadata-process.json').write_text(json.dumps({'command':metadata,'returncode':meta.returncode})+'\n')
- kani.require(meta.returncode==0,'Native offline metadata failed')
- files['Cargo.lock']=kani.sha(out/'Cargo.lock')
- build=[str(cargo),'test','--manifest-path',str(out/'Cargo.toml'),'--locked','--offline','--no-run','--message-format=json','--jobs','1']
- receipt=run_receipt.write(ROOT,out,{'sources':before,'staged':files,'compiler':compiler,'cargo':cargo_identity,'environment':{k:env[k] for k in ('CARGO_HOME','CARGO_TARGET_DIR','TMPDIR','RUSTUP_HOME','RUSTC','CARGO_UNSTABLE_CHECKSUM_FRESHNESS','CARGO_BUILD_FINGERPRINT')},'scope':'actual complete SDK native finite witnesses; '+SCOPE,'nativeTests':NATIVE_TESTS,'metadataCommand':metadata,'buildCommand':build})
- print('Migration native',out,flush=True)
+ unchanged();kani.require(meta.returncode==0 and json.loads((out/'metadata.stdout').read_text())==graph,'Native locked metadata closure changed')
+ sealed.update({n:kani.sha(out/n) for n in ('metadata.stdout','metadata.stderr','metadata-process.json')})
+ unchanged()
  with (out/'build.stdout').open('w') as stdout,(out/'build.stderr').open('w') as stderr:
   built=subprocess.run(build,cwd=ROOT,env=env,stdout=stdout,stderr=stderr,timeout=300)
  (out/'build-process.json').write_text(json.dumps({'command':build,'returncode':built.returncode})+'\n')
- receipt.verify();kani.require(snapshot(paths)==before and native_witness.compiler_identity()==compiler and kani.sha(cargo)==cargo_identity['sha256'],'Native source/compiler changed')
- kani.require(built.returncode==0,'Native SDK build failed')
+ unchanged();kani.require(built.returncode==0,'Native SDK build failed')
+ sealed.update({n:kani.sha(out/n) for n in ('build.stdout','build.stderr','build-process.json')})
  artifacts=[json.loads(line) for line in (out/'build.stdout').read_text().splitlines() if line.startswith('{')]
  binaries=[Path(a['executable']) for a in artifacts if a.get('reason')=='compiler-artifact' and a.get('executable') and a.get('target',{}).get('name')=='migration_values_native']
  kani.require(len(binaries)==1 and run_receipt.regular(binaries[0]),'Missing native test executable')
- binary=binaries[0];binary_hash=kani.sha(binary)
- listing=subprocess.run([str(binary),'--list','--format=terse'],env=env,capture_output=True,text=True,timeout=30)
- listed={line.removesuffix(': test') for line in listing.stdout.splitlines() if line.endswith(': test')}
+ binary=binaries[0];binary_hash=native_witness.executable_hash(binary);sealed[str(binary.relative_to(out))]=binary_hash
+ unchanged();list_command=[str(binary),'--list','--format=terse']
+ listing=subprocess.run(list_command,env=env,capture_output=True,text=True,timeout=30)
+ (out/'test-list.stdout').write_text(listing.stdout);(out/'test-list.stderr').write_text(listing.stderr)
+ (out/'test-list-process.json').write_text(json.dumps({'command':list_command,'returncode':listing.returncode})+'\n')
+ unchanged();listed={line.removesuffix(': test') for line in listing.stdout.splitlines() if line.endswith(': test')}
  kani.require(listing.returncode==0 and listed==set(NATIVE_TESTS),'Native test inventory changed')
- (out/'test-list.stdout').write_text(listing.stdout);records=[]
+ sealed.update({n:kani.sha(out/n) for n in ('test-list.stdout','test-list.stderr','test-list-process.json')});records=[]
  for i,name in enumerate(NATIVE_TESTS):
-  command=[str(binary),'--exact',name,'--test-threads=1','--format=terse']
+  command=[str(binary),'--exact',name,'--test-threads=1','--format=terse'];unchanged()
   with (out/f'test-{i}.stdout').open('w') as stdout,(out/f'test-{i}.stderr').open('w') as stderr:
    child=subprocess.run(command,cwd=ROOT,env=env,stdout=stdout,stderr=stderr,timeout=90)
   records.append({'name':name,'command':command,'returncode':child.returncode})
-  (out/f'test-{i}.process.json').write_text(json.dumps(records[-1])+'\n')
+  (out/f'test-{i}.process.json').write_text(json.dumps(records[-1])+'\n');unchanged()
   kani.require(child.returncode==0 and '1 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out' in (out/f'test-{i}.stdout').read_text(),'Actual SDK native test failed: '+name)
- receipt.verify();kani.require(snapshot(paths)==before and native_witness.compiler_identity()==compiler and kani.sha(cargo)==cargo_identity['sha256'] and kani.sha(binary)==binary_hash,'Native final source/artifact changed')
- (out/'process.json').write_text(json.dumps({'metadata_exit':meta.returncode,'build_exit':built.returncode,'list_exit':listing.returncode,'binary':str(binary),'binary_sha256':binary_hash,'tests':records},indent=2)+'\n')
+  sealed.update({f'test-{i}'+suffix:kani.sha(out/(f'test-{i}'+suffix)) for suffix in ('.stdout','.stderr','.process.json')})
+ unchanged()
+ (out/'process.json').write_text(json.dumps({'resolve_exit':resolved.returncode,'metadata_exit':meta.returncode,'build_exit':built.returncode,'list_exit':listing.returncode,'binary':str(binary),'binary_sha256':binary_hash,'tests':records},indent=2)+'\n')
  seal(out,{'suite':'native','status':'FINITE_NATIVE_PASS','compiler':compiler,'cargo':cargo_identity,'binary':str(binary),'binary_sha256':binary_hash,'child_exits':records})
  print('MIGRATION_VALUES_NATIVE_PASS',out,flush=True);return out
 
@@ -230,19 +267,26 @@ def audit(out,expected_seal):
  elif suite=='native':
   kani.require(data['compiler']==native_witness.compiler_identity() and data['nativeTests']==list(NATIVE_TESTS),'Native audited compiler/test inventory changed')
   cargo=Path(data['cargo']['path']);kani.require(data['cargo']==sealed['cargo'] and run_receipt.regular(cargo) and kani.sha(cargo)==data['cargo']['sha256'],'Native audited Cargo changed')
+  env,environment_sources=stable_authority.native_environment(out,Path(data['compiler']['path']))
+  kani.require(data['environmentSources']==environment_sources,'Native audited environment source closure changed')
+  graph=json.loads((out/'metadata.stdout').read_text());dependencies=json.loads((out/'dependencies.json').read_text())
+  kani.require(graph==json.loads((out/'resolve.stdout').read_text()) and dependencies==data['dependencies'],'Native audited resolved dependency inventory changed')
+  native_provenance(out,data['compiler'],data['cargo'],environment_sources,data['environment'],graph,dependencies,env)
   expected=native_staged()
   kani.require(all((out/n).read_bytes()==b for n,b in expected.items() if n!='Cargo.lock'),'Native staged source changed')
   process=json.loads((out/'process.json').read_text());binary=Path(process['binary'])
   kani.require(out/'target' in binary.parents and run_receipt.regular(binary) and all(not parent.is_symlink() for parent in binary.parents if parent==out or out in parent.parents) and kani.sha(binary)==process['binary_sha256']==sealed['binary_sha256'] and str(binary)==sealed['binary'],'Native audited binary changed')
-  for label,expected_command in (('metadata',data['metadataCommand']),('build',data['buildCommand'])):
+  for label,expected_command in (('resolve',data['resolveCommand']),('metadata',data['metadataCommand']),('build',data['buildCommand'])):
    child=json.loads((out/(label+'-process.json')).read_text())
    kani.require(type(child['returncode']) is int and child['returncode']==0 and child['command']==expected_command and process[label+'_exit']==0,'Native actual build child changed')
   kani.require(process['tests']==sealed['child_exits'] and process['list_exit']==0 and [c['name'] for c in process['tests']]==list(NATIVE_TESTS),'Native actual test children changed')
+  listing=json.loads((out/'test-list-process.json').read_text());kani.require(type(listing['returncode']) is int and listing['returncode']==0 and listing['command']==[str(binary),'--list','--format=terse'],'Native actual list child changed')
   listed={line.removesuffix(': test') for line in (out/'test-list.stdout').read_text().splitlines() if line.endswith(': test')}
   kani.require(listed==set(NATIVE_TESTS),'Native listed test inventory changed')
   for i,child in enumerate(process['tests']):
    kani.require(json.loads((out/f'test-{i}.process.json').read_text())==child and type(child['returncode']) is int and child['returncode']==0 and child['command']==[str(binary),'--exact',NATIVE_TESTS[i],'--test-threads=1','--format=terse'] and '1 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out' in (out/f'test-{i}.stdout').read_text(),'Native actual test exit or assertion cohort changed')
   kani.require(sealed['status']=='FINITE_NATIVE_PASS','Native audited status changed')
+  native_provenance(out,data['compiler'],data['cargo'],environment_sources,data['environment'],graph,dependencies,env)
  else:raise RuntimeError('Unknown migration sealed suite')
  receipt.verify();kani.require(kani.sha(record)==expected_seal,'Migration seal changed during audit')
  print('MIGRATION_VALUES_AUDIT_PASS',suite,out,flush=True);return sealed
