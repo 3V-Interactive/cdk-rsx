@@ -91,6 +91,8 @@ def source_parts():
     original_impl = take('impl<K: HylixValue, V: HylixValue> Map<K, V> {\n    const CAPACITY:')
     geometry = normalize(original_impl[original_impl.index('    const CAPACITY:'):original_impl.index('    pub const fn new()')])
     creusot.require(geometry.count('const ') == 3, 'Packed-node associated geometry changed')
+    geometry = re.sub(r'(?m)^(    )(const (?:CAPACITY|DEGREE|NODE_SIZE):)',
+        r'\1#[trusted]\n\1#[creusot_std::prelude::constant(eval)]\n\1\2', geometry)
     bodies = {name: normalize(take('fn ' + name + '(')) for name in METHODS}
     native = ('use creusot_std::prelude::*;\n' + '\n'.join(constants) + '\n' + take('struct EncodedNode {')
               + '\nstruct Native;\nimpl Native {\n' + geometry + '\n'
