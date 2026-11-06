@@ -51,6 +51,19 @@ class StoreConversionAdmission(unittest.TestCase):
         self.assertIn('physical containment outside supplied conversion seam', source)
         self.assertNotIn('fn contains(_: std::ops::Range<usize>) -> bool { true }', source)
 
+    def test_borrowed_completion_has_exact_statement_correspondence(self):
+        source, _ = subject.context()
+        actual = subject.complete_item((subject.STORE / 'scope.rs').read_text(), 'pub(crate) fn execute_write<R>')
+        selected = subject.complete_item(source, 'pub(crate) fn selected_execute_write<R>')
+        restored = selected.replace('pub(crate) fn selected_execute_write<R>', 'pub(crate) fn execute_write<R>')
+        restored = restored.replace("    cx: &Context<'_>,", '    store: &Store,')
+        restored = restored.replace('    let active = Active::enter(&cx)?;',
+            '    let cx = Context::new(store, false);\n    let active = Active::enter(&cx)?;')
+        self.assertEqual(restored, actual)
+        support = (subject.PROOFS / 'kani/support.rs').read_text()
+        self.assertIn('ManuallyDrop::new(scope::Context::fixture_new(store))', support)
+        self.assertIn('scope::selected_execute_write(&cx, f)', support)
+
     def test_resealed_actual_body_changes_are_rejected(self):
         for old, new in (('s.binding_epoch = binding_epoch;', 's.binding_epoch = 1;'),
                          ('p.destroy = release::<N>;', 'p.destroy = release::<M>;'),
@@ -59,7 +72,9 @@ class StoreConversionAdmission(unittest.TestCase):
                 output = Path(name)
                 files, _ = subject.stage(output, 'detached')
                 path = output / 'main.rs'
-                path.write_text(subject.replace_once(path.read_text(), old, new))
+                original = path.read_text()
+                selected = subject.complete_item(original, 'pub(crate) fn selected_execute_write<R>') if 'cx.finish' in old else original
+                path.write_text(original.replace(selected, subject.replace_once(selected, old, new)))
                 files['main.rs'] = subject.kani.sha(path)
                 subject.run_receipt.verify_staged(output, files)
                 with self.assertRaisesRegex(RuntimeError, 'exact selected source changed'):

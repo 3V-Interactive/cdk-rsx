@@ -33,11 +33,13 @@ NEGATIVES = {
     'error-negative': 'NEGATIVE_CONTROL_CONVERSION_ERR_ORPHAN',
 }
 SCOPE = ('finite native64 source-preserving execution of actual retained Store directory branch, '
-         'actual Context/Active/execute_write/convert/finish/release and typed old/new PhysicalCell ownership; '
+         'actual Context/Active/convert/finish/release and typed old/new PhysicalCell ownership, '
+         'exact execute_write completion statements under a borrowed actual Context retained after completion; '
          'Global-as-Nyxus supplies native allocation and pointer semantics; native TLS Active and empty actual '
          'Hylix FrameRecords/check_no_loans; concrete u8 to u16 data with the same owned Box payload; '
          'root or detached owner, no children, one unrelated Store root; no Nyxus allocator, Wasm ABI, '
-         'native Core/destructor registry, general child graph, Hylix storage, IC rollback or all-system theorem. '
+         'implicit Context Drop/full execute_write, native Core/destructor registry, general child graph, '
+         'Hylix storage, IC rollback or all-system theorem. '
          'Complete SDK native witness separately checks nested child adoption/retirement, native destructor '
          'rebinding and fatal conversion quarantine; native quarantine is not rollback.')
 NATIVE_MODES = {
@@ -142,7 +144,11 @@ def context():
     # tickets, frame completion and release bodies remain byte-for-byte actual.
     selected_scope = scope[:scope.index('// The typed values stay owned')] + scope[scope.index('pub(crate) struct Disposing'):]
     fragments.append(selected_scope)
-    selected_scope += '\ninclude!(' + json.dumps(str(PROOFS / 'kani/carrier.rs')) + ');\n'
+    original_write = select(scope, 'pub(crate) fn execute_write<R>')
+    selected_write = replace_once(original_write, 'pub(crate) fn execute_write<R>', 'pub(crate) fn selected_execute_write<R>')
+    selected_write = replace_once(selected_write, '    store: &Store,', "    cx: &Context<'_>,")
+    selected_write = replace_once(selected_write, '    let cx = Context::new(store, false);\n', '')
+    selected_scope += '\n' + selected_write + '\ninclude!(' + json.dumps(str(PROOFS / 'kani/carrier.rs')) + ');\n'
     scope_source = 'mod scope {\n' + selected_scope + '\n}\nuse scope::{Access,Scope,Upgrade,Detached};\n'
 
     # Preserve the actual empty-record representation and finalizer. No concrete
@@ -329,7 +335,8 @@ def body_control(kind):
         'destructor': ('p.destroy = release::<N>;', 'p.destroy = release::<M>;'),
         'finish': ('    cx.finish();', '    // mutated: completion omitted'),
     }[kind]
-    path.write_text(replace_once(original, old, new))
+    selected = complete_item(original, 'pub(crate) fn selected_execute_write<R>') if kind == 'finish' else original
+    path.write_text(original.replace(selected, replace_once(selected, old, new)))
     files['main.rs'] = kani.sha(path)
     receipt = run_receipt.write(ROOT, output, {'sources': before, 'staged': files,
         'control': 'resealed actual ' + kind + ' body mutation'})

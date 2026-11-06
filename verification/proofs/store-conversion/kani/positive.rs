@@ -4,13 +4,13 @@ fn root_conversion_moves_same_payload_and_invalidates_source() {
     let value: u8 = kani::any();
     let (_directory, store) = fixture_store(31);
     let (_other_directory, other) = fixture_store(37);
-    let original = scope::execute_write(&store, |scope| {
+    let original = fixture_write(&store, |scope| {
         let ticket = create(scope, value);
         let reference = ticket.reference();
         scope.cx.make_root(ticket)?;
         Ok(reference)
     }).unwrap();
-    let neighbor = scope::execute_write(&other, |scope| {
+    let neighbor = fixture_write(&other, |scope| {
         let ticket = create(scope, 73);
         let reference = ticket.reference();
         scope.cx.make_root(ticket)?;
@@ -22,7 +22,7 @@ fn root_conversion_moves_same_payload_and_invalidates_source() {
     }).unwrap();
     let data_calls = Cell::new(0);
     let child_calls = Cell::new(0);
-    let next = scope::execute_write(&store, |scope| scope.cx.convert_root(original, &OLD, &NEW,
+    let next = fixture_write(&store, |scope| scope.cx.convert_root(original, &OLD, &NEW,
         |upgrade, old| { data_calls.set(data_calls.get() + 1); convert_data(upgrade, old) },
         |_, _, _| { child_calls.set(child_calls.get() + 1); Ok(()) })).unwrap();
     let after = store.slot(next.identity).unwrap();
@@ -57,7 +57,7 @@ fn detached_conversion_rebinds_pending_destructor_before_error_finish() {
     let value: u8 = kani::any();
     let (_directory, store) = fixture_store(31);
     let identity = Cell::new(Identity::NONE);
-    let result: Result<()> = scope::execute_write(&store, |scope| {
+    let result: Result<()> = fixture_write(&store, |scope| {
         let ticket = create(scope, value);
         let old = ticket.reference();
         identity.set(old.identity);
@@ -82,7 +82,7 @@ fn detached_conversion_rebinds_pending_destructor_before_error_finish() {
 #[kani::unwind(36)]
 fn preconversion_refusals_preserve_owned_source() {
     let (_directory, store) = fixture_store(31);
-    scope::execute_write(&store, |scope| {
+    fixture_write(&store, |scope| {
         let ticket = create(scope, 19);
         let old = ticket.reference();
         let held = old.read(scope, &OLD)?;
