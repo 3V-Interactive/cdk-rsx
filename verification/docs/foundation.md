@@ -93,7 +93,13 @@ artifacts. Its [stable lease component](workstreams/stable-authority-batch8.md)
 checks actual provider-return, view-drop/reacquisition and last-owner behavior
 under one supplied native byte authority, with a complete-SDK native complement.
 This bounded lifetime result does not construct IC stable-world authority or
-complete the Minima/Hylix page partition. Active and queued lanes remain
+complete the Minima/Hylix page partition. The merged
+[Runtime claim chain](workstreams/claim-chain-batch8.md) combines committed-fit
+success and metadata effects for the same actual call, supporting a real second
+claim and release. Separate [Minima generation components](workstreams/minima-generations-batch8.md)
+check actual validation and selected owner/physical-slot transitions while
+retaining their exclusive-Authority borrow and physical-origin seams.
+Active and queued lanes remain
 unqualified until their separately recorded acceptance checks finish.
 
 ## Dependency order
@@ -102,7 +108,7 @@ unqualified until their separately recorded acceptance checks finish.
 | --- | --- | --- | --- |
 | 0. Execution semantics | Rust/compiler memory semantics, target widths, IC memory/grow/rollback behavior | Explicit trust; native/wasm32/wasm64 config compilation and a specific actual wasm32 header witness do not prove general target refinement | Every later brick |
 | 1. Physical bytes and capabilities | Live disjoint ranges, correct observations, byte/word correspondence, zeroing and byte preservation, resource construction/transport | Selected raw bodies checked on native 24-byte objects; metadata-only byte permissions and fixed native owner/root/payload composition checked by components; generic physical primitives, built-in Vec/Wasm admission, growth and live payload transport remain conditional | Main/stable providers and typed access |
-| 2. Address geometry and page authority | Checked arithmetic, exact runs, nonoverlap, Control protection, validation, reclamation and counts | 25 source-linked Pool methods checked conditionally; actual committed-search completeness has a specialized success/count/frame contract; complete post-state and some whole-function termination remain open | PageSource adapters and allocation engine |
+| 2. Address geometry and page authority | Checked arithmetic, exact runs, nonoverlap, Control protection, validation, reclamation and counts | 25 source-linked Pool methods checked conditionally; committed Runtime success, validity, exact runs and metadata frames compose for one actual call and an owning repeated caller; general provider/payload transport and some whole-function termination remain open | PageSource adapters and allocation engine |
 | 3. Buddy spans and bins | Valid free forest, reserved/live/free partition, exact split/coalesce and local/global membership | Actual split and coalescing/insertion fragments have same-execution universal conservation; actual nonfinal release counter composition and owning clients checked; both policies' bin effects and separate conditional history models checked; complete acquire/release/resource embedding remains open | Slab span ownership and direct allocations |
 | 4. Slab slots | Disjoint live/free/bump slots, valid free chains, live counts, list membership and exact release | General chain partition has a separate conditional model; actual native transitions cover empty/singleton lists, not arbitrary physical chains; final dispatch remains conditional and whole ownership open | Allocator/GlobalAlloc, owning values |
 | 5. Allocation facade | Layout/alignment, zeroed allocation, failure preservation, resize prefix, ownership token consumption | Selected direct resize arms and copy/release suffix compose with initialized owned runs; full Heap entry, general provider refinement, uninitialized destinations and grow_zeroed remain open | Runtime heap and Nyxus |

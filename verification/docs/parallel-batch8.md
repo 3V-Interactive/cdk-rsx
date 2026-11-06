@@ -123,3 +123,10 @@ the explicit exclusive-Authority borrow seam and supplied physical-page mapping;
 clearing, publication and page partition remain open. The complete SDK native
 interleaving and source-bound move rejection pass separately. B8-8 starts in a
 fresh private worktree from this integration.
+
+Root's 34 focused claim/Minima/stable integration tests pass at `a3740dff`.
+Completed claim and Minima worktrees/generated outputs were removed after
+source/result reconsumption, merged/clean-root, available-lock and own-process
+command/cwd/executable/descriptor audits. Their original qualified commits remain
+in main. The existing offline dependency cache was copied into Hylix's private
+cache before cleanup; installed verification tools remain unchanged.
