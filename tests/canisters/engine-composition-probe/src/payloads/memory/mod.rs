@@ -1,5 +1,10 @@
 pub mod v1;
+#[cfg(feature = "v2")]
+pub mod v2;
+#[cfg(not(feature = "v2"))]
 pub use v1 as current;
+#[cfg(feature = "v2")]
+pub use v2 as current;
 pub(crate) fn new<'s>(
     scope: &cdk_rsx_store::Scope<'s>,
     arena: &mut dyn cdk_rsx_engine_minima::Storage,
@@ -23,6 +28,8 @@ pub(crate) fn new<'s>(
             initialized: false,
             has_previous: false,
             revision: 0,
+            #[cfg(feature = "v2")]
+            migration: 2,
         },
     )
 }

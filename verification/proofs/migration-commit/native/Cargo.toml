@@ -1,0 +1,12 @@
+[package]
+name = "migration-commit-native"
+version = "0.1.0"
+edition = "2024"
+[workspace]
+[dependencies]
+proc-macro2 = "1.0.106"
+quote = "1"
+syn = { version = "2", features = ["full", "extra-traits"] }
+[[bin]]
+name = "migration-generate"
+path = "generate.rs"

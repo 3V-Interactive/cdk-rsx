@@ -1,2 +1,7 @@
 pub mod v1;
+#[cfg(feature = "v2")]
+pub mod v2;
+#[cfg(not(feature = "v2"))]
 pub use v1 as current;
+#[cfg(feature = "v2")]
+pub use v2 as current;
