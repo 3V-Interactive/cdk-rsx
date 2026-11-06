@@ -168,6 +168,22 @@ class StoreConversionAdmission(unittest.TestCase):
             if 'assert!(' in line:
                 self.assertIn(line, source)
 
+    def test_native_negative_requires_designated_source_panic(self):
+        line = next(index for index, row in enumerate((subject.PROOFS / 'native/main.rs').read_text().splitlines(), 1)
+            if 'assert!(count(10) == 0,' in row)
+        marker = subject.NATIVE_MODES['destructor-negative']
+        with tempfile.TemporaryDirectory() as name:
+            output = Path(name)
+            (output / 'destructor-negative.stdout').write_text('')
+            stderr = output / 'destructor-negative.stderr'
+            stderr.write_text('thread main panicked at main.rs:' + str(line) + ':9:\n' + marker)
+            subject.validate_native_observable(output, 'destructor-negative', marker)
+            for changed in ('thread main panicked at main.rs:1:9:\n' + marker,
+                            'thread main panicked at main.rs:' + str(line) + ':9:\nwrong cause'):
+                stderr.write_text(changed)
+                with self.assertRaises(RuntimeError):
+                    subject.validate_native_observable(output, 'destructor-negative', marker)
+
     def test_dirty_checkout_precedes_tool_and_compiler_calls(self):
         for action in (subject.native, subject.embedding, lambda: subject.run('root'), lambda: subject.body_control('epoch')):
             with patch.object(subject.run_receipt, 'checkout', side_effect=RuntimeError('dirty checkout')), \

@@ -58,6 +58,9 @@ is poisoned and discarded. Quarantine does not restore prior state. IC rollback,
 installed publication, arbitrary child graphs, stable engines and general
 application migration relations remain outside this component. No frame, view,
 guard or loan crosses await.
+Target-specific root/child Drop effects and the child's different target layout
+distinguish native destructor rebinding. A native false claim that the target
+destructor did not run must exit 101 only at its designated assertion.
 
 Run receipts bind clean factory/SDK identities, source and staged files, tools,
 commands, actual child exits, reports and diagnostic logs. Completion seals

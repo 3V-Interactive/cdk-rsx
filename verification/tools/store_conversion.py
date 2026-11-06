@@ -48,6 +48,7 @@ NATIVE_MODES = {
     'ordinary-error': 'STORE_CONVERSION_NATIVE_ORDINARY_ERROR',
     'fatal-data': 'STORE_CONVERSION_NATIVE_FATAL_DATA',
     'fatal-child': 'STORE_CONVERSION_NATIVE_FATAL_CHILD',
+    'destructor-negative': 'NEGATIVE_CONTROL_NATIVE_TARGET_DESTRUCTOR',
 }
 
 
@@ -287,14 +288,15 @@ def reconsume(output, expected_seal):
         graph = json.loads((output / 'metadata.stdout').read_text())
         require(stable_authority.dependency_snapshot(graph, output / 'project') == record['dependencies']
             == json.loads((output / 'dependencies.json').read_text()), 'native dependencies changed')
-        require(len(record['commands']) == 2 + len(NATIVE_MODES)
-            and all(type(row['child_exit_code']) is int and row['child_exit_code'] == 0 for row in record['commands']),
+        expected_exits = [0, 0] + [101 if mode == 'destructor-negative' else 0 for mode in NATIVE_MODES]
+        require(len(record['commands']) == len(expected_exits)
+            and all(type(row['child_exit_code']) is int and row['child_exit_code'] == expected
+                for row, expected in zip(record['commands'], expected_exits)),
             'native child exits changed')
         for name, digest in record['binary'].items():
             native_witness.executable_hash(output / name, digest)
         for mode, sentinel in NATIVE_MODES.items():
-            require((output / (mode + '.stdout')).read_text() == sentinel + '\n'
-                and not (output / (mode + '.stderr')).read_text(), 'native observable changed')
+            validate_native_observable(output, mode, sentinel)
     return record
 
 
@@ -426,12 +428,24 @@ def native():
             ran = subprocess.run(command, cwd=project, env=env, stdout=stdout, stderr=stderr, timeout=30)
         commands.append({'command': command, 'child_exit_code': ran.returncode})
         verify()
-        require(ran.returncode == 0 and (output / (mode + '.stdout')).read_text() == sentinel + '\n'
-            and not (output / (mode + '.stderr')).read_text(), 'native mode failed: ' + mode)
+        require(ran.returncode == (101 if mode == 'destructor-negative' else 0), 'native mode exit failed: ' + mode)
+        validate_native_observable(output, mode, sentinel)
     seal(output, {'kind': 'native', 'commands': commands, 'binary': {artifact_name: sealed[artifact_name]},
         'compiler': compiler, 'dependencies': dependencies})
     print('STORE_CONVERSION_NATIVE_PASS', output, kani.sha(output / 'completed.json'), flush=True)
     return output
+
+
+def validate_native_observable(output, mode, sentinel):
+    stdout = (output / (mode + '.stdout')).read_text()
+    stderr = (output / (mode + '.stderr')).read_text()
+    if mode == 'destructor-negative':
+        line = next(index for index, row in enumerate((PROOFS / 'native/main.rs').read_text().splitlines(), 1)
+            if 'assert!(count(10) == 0,' in row)
+        require(not stdout and stderr.count('panicked at') == 1 and stderr.count(sentinel) == 1
+            and 'main.rs:' + str(line) + ':' in stderr, 'native negative failed away from target destructor assertion')
+    else:
+        require(stdout == sentinel + '\n' and not stderr, 'native observable failed: ' + mode)
 
 
 def embedding_source():
