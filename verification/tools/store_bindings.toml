@@ -1,0 +1,21 @@
+# Independent authored assertion and cover inventory.
+[files]
+"store-bindings/kani/negative.rs" = "163642c8f7e6ceb6f29dcce726b3f98936cf077c6b2d26dc6719a0daa66e15c2"
+"store-bindings/kani/positive.rs" = "944421d54016a7e94328fde6921a843347dac4a977bae38880032fc1e1430300"
+
+[suites.store-bindings-positive]
+"proofs::actual_resolution_matches_admitted_metadata" = ["store-bindings/kani/positive.rs::actual_resolution_matches_admitted_metadata"]
+"proofs::actual_epoch_transition_rejects_the_old_binding" = ["store-bindings/kani/positive.rs::actual_epoch_transition_rejects_the_old_binding"]
+"proofs::actual_remove_reuse_changes_generation_and_frames_neighbor" = ["store-bindings/kani/positive.rs::actual_remove_reuse_changes_generation_and_frames_neighbor"]
+"proofs::actual_high_generation_retirement_and_reuse" = ["store-bindings/kani/positive.rs::actual_high_generation_retirement_and_reuse"]
+"proofs::actual_epoch_increment_matches_wider_arithmetic" = ["store-bindings/kani/positive.rs::actual_epoch_increment_matches_wider_arithmetic"]
+"proofs::actual_exhaustion_preserves_the_live_binding" = ["store-bindings/kani/positive.rs::actual_exhaustion_preserves_the_live_binding"]
+
+[suites.store-bindings-epoch-negative]
+"proofs::negative_old_epoch_remains_valid" = ["store-bindings/kani/negative.rs::negative_old_epoch_remains_valid"]
+
+[suites.store-bindings-generation-negative]
+"proofs::negative_old_generation_remains_valid" = ["store-bindings/kani/negative.rs::negative_old_generation_remains_valid"]
+
+[suites.store-bindings-neighbor-negative]
+"proofs::negative_conversion_changes_the_neighbor" = ["store-bindings/kani/negative.rs::negative_conversion_changes_the_neighbor"]
