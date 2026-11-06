@@ -1,29 +1,22 @@
 [files]
 "store-frame/kani/backend_observations.rs" = "17b9bd362588ee3b6eb3b256c382518ac00b8e65c84a77f0f02c413f8b06069e"
-"store-frame/kani/epoch.rs" = "0115e89a7930eb548c7e0bf02290e954682be621b24d3e018e68ca5e56e9a281"
-"store-frame/kani/frames.rs" = "1160e0cd220f298a17149bc05837ba2dab8adaaeda09c6f55fd3e60b64e4cc84"
-"store-frame/kani/negative.rs" = "81758eb6789feaec3e2bb81e3c8d8a5c3402a160d6d221a5c9b7de043d4955b6"
-"store-frame/kani/observations.rs" = "77758bad45492f0bcd1fcbe66f606b93d2b4a56c41484769efa75a541e923f4d"
+"store-frame/kani/controls.rs" = "a48504c95239bb7526cf47435ccbb2dc97ec60f5b675a93d202631c9fd7a2aa2"
+"store-frame/kani/negative.rs" = "1057a8b326e5592144b6578ad557c0b147c5f161a98f6cb752ae523dbf307ec4"
+"store-frame/kani/observations.rs" = "0a8a1c39d142f3ff9f4ab8279677f4cfebe9b9ab30a6fc900b818b374890c59c"
 "store-frame/kani/records_observations.rs" = "2db18daf9932893deb24d844952158f3d878eff70a9431d331a779edd8011f6e"
-"store-frame/kani/retire.rs" = "e972c19232a047d34b07a561a0d4f6bb7d16b0db418f58cb5ee71e27475d3f9c"
 "store-frame/kani/support.rs" = "4c82a417d05ec92aa1c69ad8934c7f3b4b585e4d3cb99fdf2f85ef08829f32fa"
 
-[suites.store-frame-frames]
-"proofs::cases::actual_read_frame_derives_global_exclusion_for_typed_aliases" = ["store-frame/kani/frames.rs::actual_read_frame_derives_global_exclusion_for_typed_aliases"]
-"proofs::cases::actual_write_frame_preserves_dynamic_counter_on_failed_alias" = ["store-frame/kani/frames.rs::actual_write_frame_preserves_dynamic_counter_on_failed_alias"]
-"proofs::cases::actual_error_completion_releases_active_for_neighbor_context" = ["store-frame/kani/frames.rs::actual_error_completion_releases_active_for_neighbor_context"]
-
-[suites.store-frame-retire]
-"proofs::cases::actual_returned_error_finishes_orphans_and_preserves_neighbor" = ["store-frame/kani/retire.rs::actual_returned_error_finishes_orphans_and_preserves_neighbor"]
+[suites.store-frame-controls]
+"proofs::cases::actual_context_active_and_loan_controls_from_real_core" = ["store-frame/kani/controls.rs::actual_context_active_and_loan_controls_from_real_core", "store-frame/kani/observations.rs::frame_controls"]
 
 [suites.store-frame-epoch]
-"proofs::cases::actual_epoch_resolution_in_real_frame_rejects_old_binding" = ["store-frame/kani/epoch.rs::actual_epoch_resolution_in_real_frame_rejects_old_binding"]
+"proofs::cases::actual_core_epoch_resolution_rejects_old_binding_in_active_context" = ["store-frame/kani/controls.rs::actual_core_epoch_resolution_rejects_old_binding_in_active_context"]
 
 [suites.store-frame-context-negative]
-"proofs::cases::negative_other_store_can_enter_during_shared_read" = ["store-frame/kani/negative.rs::negative_other_store_can_enter_during_shared_read"]
+"proofs::cases::negative_other_store_can_enter_during_active_context" = ["store-frame/kani/negative.rs::negative_other_store_can_enter_during_active_context"]
 
 [suites.store-frame-loan-negative]
 "proofs::cases::negative_forgotten_loan_passes_fence" = ["store-frame/kani/negative.rs::negative_forgotten_loan_passes_fence"]
 
 [suites.store-frame-epoch-negative]
-"proofs::cases::negative_stale_binding_reads_after_epoch_change" = ["store-frame/kani/negative.rs::negative_stale_binding_reads_after_epoch_change"]
+"proofs::cases::negative_stale_binding_resolves_after_epoch_change" = ["store-frame/kani/negative.rs::negative_stale_binding_resolves_after_epoch_change"]

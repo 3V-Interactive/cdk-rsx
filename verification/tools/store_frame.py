@@ -25,20 +25,20 @@ MANIFEST = Path(__file__).with_suffix('.toml')
 DATA = ROOT / 'cdk-rsx/ver1/crates/cdk-rsx-engine-nyxus/src/data.rs'
 CHILDREN = metadata.LIB.with_name('children.rs')
 SUITES = {
-    'frames': ('frames.rs', ('actual_read_frame_derives_global_exclusion_for_typed_aliases', 'actual_write_frame_preserves_dynamic_counter_on_failed_alias', 'actual_error_completion_releases_active_for_neighbor_context')),
-    'retire': ('retire.rs', ('actual_returned_error_finishes_orphans_and_preserves_neighbor',)),
-    'epoch': ('epoch.rs', ('actual_epoch_resolution_in_real_frame_rejects_old_binding',)),
+    'controls': ('controls.rs', ('actual_context_active_and_loan_controls_from_real_core',)),
+    'epoch': ('controls.rs', ('actual_core_epoch_resolution_rejects_old_binding_in_active_context',)),
 }
 NEGATIVES = {
-    'context-negative': ('negative_other_store_can_enter_during_shared_read', 'NEGATIVE_CONTROL_STORE_FRAME_CONTEXT'),
+    'context-negative': ('negative_other_store_can_enter_during_active_context', 'NEGATIVE_CONTROL_STORE_FRAME_CONTEXT'),
     'loan-negative': ('negative_forgotten_loan_passes_fence', 'NEGATIVE_CONTROL_STORE_FRAME_LOAN'),
-    'epoch-negative': ('negative_stale_binding_reads_after_epoch_change', 'NEGATIVE_CONTROL_STORE_FRAME_EPOCH'),
+    'epoch-negative': ('negative_stale_binding_resolves_after_epoch_change', 'NEGATIVE_CONTROL_STORE_FRAME_EPOCH'),
 }
 for label, (name, _) in NEGATIVES.items(): SUITES[label] = ('negative.rs', (name,))
-SCOPE = ('native64 bounded actual native Core/Store/Context/Active frame controls via complete actual execute_read/write; public install/read/with retained as canonical source but not formal integration; '
-         'bodies; explicit typed Boxes and actual insertion-closure/Core-directory embedding supply binding; one pending Box transfers to actual release; Global substitutes Nyxus allocation; u64/unit module contracts supplied; '
-         'actual Hylix resource declarations and TLS, only absent provider and empty actual FrameRecords reachable; '
-         'Store allocations remain live at theorem end; no formal eventual Core Drop/Scope::create/destructor-registration/complete conversion theorem; no complete allocator, containment/bind, nonempty Hylix, nonunit child tree, Wasm, ABI or IC theorem')
+SCOPE = ('native64 bounded exact Context construction/Active enter+drop/Loan counter+drop/no_loans and actual Core epoch resolution; '
+         'actual Core/Store constructors and real FrameRecords types; checked constructor facts; Context/Core resources retained at theorem end; '
+         'typed Box and actual directory insertion-closure embedding supply epoch resource, never numeric authority; Global substitutes Nyxus allocation; '
+         'no formal execute_read/write completion, finish/retire, public entry, typed guard integration, Scope::create/destructor registration, '
+         'complete conversion, nonempty Hylix, allocator/containment, nonunit tree, Wasm, ABI or IC theorem; complete source bodies retained for audit')
 
 
 def register():
@@ -348,7 +348,7 @@ def body_control(kind):
     paths = sources()
     before = snapshot(paths)
     output = directory(kind + '-body-control')
-    files, _ = stage(output, 'frames')
+    files, _ = stage(output, 'controls')
     path = output / 'main.rs'
     source = path.read_text()
     anchor, old, new = {
@@ -362,7 +362,7 @@ def body_control(kind):
     receipt = run_receipt.write(ROOT, output, {'sources': before, 'staged': files,
         'scope': 'strict canonical source control, not a semantic proof', 'control': kind})
     try:
-        verify_stage(output, 'frames')
+        verify_stage(output, 'controls')
     except RuntimeError as error:
         require(str(error) == 'Store frame: exact selected source changed', 'unrelated body rejection')
         unchanged(paths, before, receipt, output)
