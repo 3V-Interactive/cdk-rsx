@@ -146,8 +146,8 @@ from the current head/successor harness alone.
 
 ### A4 — Successful resize/zeroing and the Nyxus Allocator contract
 
-First check one actual fixed-layout direct→direct successful replacement through
-[H]:259–292, with disjoint pre-owned runs and an actual observed release callback.
+First check one actual fixed-layout direct→direct successful replacement
+through [H]:259–292, with disjoint pre-owned runs and an actual observed release callback.
 Prove the selected-byte prefix `min(old.size,new.size)`, replacement liveness,
 exact old-run retirement and frames. Then connect [N]:88–161: zero-sized dangling
 results, ordinary grow/shrink and failure preservation; the separate

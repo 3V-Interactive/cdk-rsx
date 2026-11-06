@@ -15,11 +15,12 @@ python3 verification/tools/provider_zero.py all
 python3 -m unittest discover -s verification/tools -p 'test_*.py'
 ```
 
-The integration owner installs tools once with `kani.py setup` and
-`creusot.py setup`. Component checkouts reuse immutable installations read-only
-and own their mutable caches. For verifier options use `kani.py tool-help`;
-the raw Kani launcher can install default tools even for help commands.
-Production compiler selection stays separate.
+Follow the shared [tool provisioning boundary](../../../README.md#organization).
+The integration owner provisions immutable installations; component checkouts
+reuse them read-only and own their mutable caches. The Kani runner provides no
+setup command. For verifier options use `kani.py tool-help`; the raw Kani
+launcher can install default tools even for help commands. Production compiler
+selection stays separate.
 
 `resource_admission.py all` proves the complete registered scope, then checks
 all seven resource controls. `creusot.py controls` requires four erased-body

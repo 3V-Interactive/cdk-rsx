@@ -1,179 +1,27 @@
 # Foundation proof map
 
-Reassessed 6 November 2026; the seventh through tenth batches use SDK
-`16bbcc1f2f4a312631cad3ce74c6b2f044d09cd3`. Earlier proof runs retain their
-`409a7176096c06c2dd9b7e491e8dc630951e83b4` SDK identity. This map separates checked source
-contracts, conditional imports, runtime tests and unproved dependencies. A proof
-count is not a percentage of CDK correctness. The [parallel report](parallel.md)
-records exact component and integration identities.
+Current SDK: `16bbcc1f2f4a312631cad3ce74c6b2f044d09cd3`.
+This map separates checked source contracts, supplied/imported laws, finite
+execution witnesses and unproved dependencies. Counts do not measure a
+percentage of CDK correctness. The [memory-integrity map](memory-integrity.md)
+defines the public guarantees; [batch 10](parallel-batch10.md) records the latest
+reviewed components, their exact identities and integrated checks.
 
-The [page-authority scope](page-authority.md) covers 25 actual Pool methods.
-The fifth batch replaces its whole-control-page word surrogate with actual
-metadata byte permissions, constructs a [fixed native resource](workstreams/resources.md)
-while a separate shared root loan stays live, and exports the actual
-[Store initialization handoff](workstreams/initialization-handoff.md).
-The latest full core positive at `af6f9673`/SDK16 closes **197 reports,
-779 freshly inventoried goals and 3,168 leaves**. Root independently reconsumed
-its source/staging/tool identities, seven native producer bridges, complete
-217-theory inventory and all reports. An exhaustive comparison to the initial
-batch-8 translation finds six changed and two new theories, all covered by this
-full run. All 18 fault controls in that frozen runner also pass; the later
-internal caller control keeps its separate qualification. See the
-[batch-8 checkpoint](parallel-batch8.md#full-core-positive-checkpoint).
-The historical `f4c23a0a` positive on SDK409 closes 180 reports, 657 goals and
-2,615 leaves. The earlier `29d92b04` run closed those same historical
-reports/goals with 2,613 leaves. All eleven common, seven resource and two
-native-zero controls pass at their recorded `29d92b04`/`a7bcc7d6` identities.
-Twenty original-derived files/twenty-five goals remain explicitly unproved,
-including in the new full-core run. The separate VecBounds query crate has
-one additional unproved Clone file/goal; checked callers cannot use it.
-Fresh formatting follow-up `c9e82b9d` reproduces all 200 complete printed theory
-files byte-for-byte, preserving the original prover identity. Earlier 148-report results retain their original
-source identities and resource assumptions.
+The current full page-authority checkpoint at `af6f9673`/SDK16 closes 197 reports,
+779 independently inventoried goals and 3,168 leaves. Original-derived files
+remain explicitly unproved. Its full source/tool/theory inventory, controls,
+native bridges and historical comparisons are recorded in the
+[batch-8 checkpoint](parallel-batch8.md#full-core-positive-checkpoint) and
+[page-authority scope](page-authority.md). These numbers do not extend its
+resource or target assumptions.
 
-The same batch checks the [actual coalescing loop](workstreams/allocator-refinement.md)
-with owning clients, [both heap policies' global bins](workstreams/global-bins.md)
-with a separate conditional history model, [stable byte access](workstreams/stable-bytes.md),
-and [configuration/target checks](workstreams/targets-config.md). The high-word
-native/wasm32 acceptance difference has an actual PocketIC witness; general
-Wasm saved-format refinement remains open.
-
-The repaired-tool [component replay](workstreams/component-replay-batch5.md)
-passes all 24 scoped phases and the separate native zero-body suite at
-`6020b7b6`. Its failed core attempt remains historical; the subsequent complete
-positive and controls have their separate identities above.
-
-The [report inventory gate](report-inventory.md), [Kani authentication](workstreams/kani-provenance.md)
-and [diagnostic repairs](workstreams/gate-hygiene.md) bind complete reports to
-source and tools. Final source reviews exposed and repaired indexed-read,
-nested-bounds and permission-callee correspondence bugs. The repaired
-[index](workstreams/index-frontend.md) and
-[permission-place](workstreams/perm-place-frontend.md) fragments retain strict
-erasure and freshly executed native witnesses. Independent maximum-effort
-[Astra](reviews/astra-foundation-repairs-batch5-20261105.md) and
-[Claude Fable 5.1](reviews/claude-foundation-repairs-batch5-20261105.md) repair
-reviews preserve the findings, fixes and remaining scope. They are source
-reviews; complete core proof/control acceptance remains separate.
-
-The [sixth batch](parallel-batch6.md) extends ten areas without changing the SDK.
-Actual split/coalesce fragments now establish conservation for every cell of the
-same execution, with the actual nonfinal release counter prefix. Slab allocation
-and nonfinal release cover both policies and representative classes; final
-release remains an explicitly conditional pre-call observation model. Selected
-actual resize/failure, stable adapter I/O and retained-region paths also have
-scoped checks. These do not complete whole-allocator ownership or physical
-provider/VM contracts. Each contribution's note retains its own frozen identity.
-
-A [Kani LINK representation discrepancy](workstreams/slab-release-batch6.md)
-was quarantined rather than imported downstream. The seventh batch's
-[backend correction](workstreams/kani-representation-batch7.md) and
-[authenticated installation](workstreams/kani-provenance.md) keep the historical
-failure separate from fresh corrected-profile qualification. Nine independent
-[UNLINK true/false pairs](workstreams/unlink-correspondence-batch6.md) pass for
-admitted allocation fixtures. Supported fixtures do not prove general Rust
-provenance or verifier correctness.
-
-The sixth-batch [shared-gate replay](workstreams/gate-repairs-batch6.md) freshly
-closes the same 180-report/657-goal core at `f4c23a0a`, with 2,615 closed leaves
-and all eleven core/seven resource controls. All 32 staged files and all 200
-complete printed theory files match the prior translation byte-for-byte.
-Solver splitting changes the leaf count, not logical coverage. Later host-only
-diagnostic replays and combined tool tests retain separate identities; no new
-physical-memory or target guarantee follows from admission hardening.
-
-The [post-batch-7 research and proposal](next-batch8.md) records that checkpoint's
-source audit: selected target-config/Verus runner alignment, chainable
-resource contracts, actual allocator/engine ownership and conditional Store
-consumers. It adds no executed theorem and keeps all qualified identities above
-intact. The [earlier plan](next-batch.md) retains the batch-7 assignments.
-
-The [seventh batch status](parallel-batch7.md) adds actual claim-search
-completeness, conditional slab partition and selected owning resize contracts,
-dense callback checks, Hylix publication checks and an Ashroot admission seed.
-In that batch, owned buddy acquisition was native-only. Minima's checkpoint was a
-target witness and tested implementation correction, not an engine ownership
-proof. These checkpoints do not complete any whole-engine theorem. Integrated
-SDK changes touch Minima storage outside the other lanes' checked source
-closures; worker proofs are not relabeled as runs against the new pin.
-
-The [eighth batch](parallel-batch8.md) merges all ten scoped workstreams. Its
-[runner alignment](workstreams/runner-alignment-batch8.md) binds the selected
-target and standalone model paths to immutable original receipts and consumed
-artifacts. Its [stable lease component](workstreams/stable-authority-batch8.md)
-checks actual provider-return, view-drop/reacquisition and last-owner behavior
-under one supplied native byte authority, with a complete-SDK native complement.
-This bounded lifetime result does not construct IC stable-world authority or
-complete the Minima/Hylix page partition. The merged
-[Runtime claim chain](workstreams/claim-chain-batch8.md) combines committed-fit
-success and metadata effects for the same actual call, supporting a real second
-claim and release. Separate [Minima generation components](workstreams/minima-generations-batch8.md)
-check actual validation and selected owner/physical-slot transitions while
-retaining their exclusive-Authority borrow and physical-origin seams.
-The merged [owned buddy seed](workstreams/buddy-owner-batch8.md) connects one
-supplied page owner to the selected existing-bin transition and a locally
-consumed MaybeUninit span. The [Store metadata component](workstreams/store-bindings-batch8.md)
-checks selected directory and epoch operations, with outer access, physical-cell
-and conversion ownership still separate.
-The [sparse query component](workstreams/vec-bounds-batch8.md) admits actual
-read-only VecBounds against a real metadata permission and constructed saved
-image; actual VecMemory callback authority still needs its physical bridge.
-[Local Hylix dirty metadata](workstreams/hylix-coherence-batch8.md) now checks
-selected mark/remove steps and a pinned detached-victim caller, with map/FIFO
-embedding and formal finish still open.
-The [resize fallback](workstreams/resize-entry-batch8.md) adds selected-direct
-ordinary/hinted composition over initialized or uninitialized byte states with
-real image loans. Full entry correspondence and the actual Nyxus grow_zeroed
-consumer remain separate missing connections.
-The [slab embedding](workstreams/slab-embedding-batch8.md) now checks real
-supplied-span cell loans and a nonmonotone free chain through two pops,
-nonfinal release and reuse, while other requested loans remain live. Its
-ordinary classes 0/15 and three-header list fixture do not establish fresh-span
-origin, external capability histories, final return or all-class allocation.
-The [physical follow-up](workstreams/physical-review-batch8.md) tightens the
-trusted projection premise, denies the unproved VecBounds Clone in checked
-clients, and connects every unchanged query producer to its qualified theory.
-Independent source reviews and final integration checks retain their own
-identities in the batch report.
-
-The final repaired batch-8 consumer at `1b9d5607`/SDK16 passes the complete
-six-role source/theory/report composition check. A fresh query proof at
-`8f8924cb` closes 15 new reports/86 goals/437 leaves while mandatorily
-reconsuming the qualified af6 core and fb owning caller before and after its
-local proof. All 73 captured query inputs and 233 raw theories match at the
-final consumer; its producer identity is preserved. Current buddy/slab/resize
-source stages and full theory inventories also match their qualified
-references, with complete sealed native/control evidence. Complete contract
-pins, manifest admission and per-case/owning-caller controls address the final
-Opus findings and pass independent Astra source review. All 664 verification
-tool tests pass. These [integration results](parallel-batch8.md#final-repaired-integration)
-close admission/reuse gaps, without extending the ownership scopes below.
-
-The [post-batch-8 research](../research/experiments/2026-11-06-after-batch8/README.md)
-rechecks the current implementation and proposes [ten next contracts](next-batch9.md):
-same-image byte callbacks, buddy-to-slab ownership, issued slab tickets, Hylix
-pooled buffers, Minima cleared-page publication, physical Store loans, emitted
-startup admission, exact Ashroot index deltas, Tripwire windows and executor
-identities. These are researched tasks, not new proof results. Full allocation
-entry, owning containers, moving growth, Wasm-world authority, workflow and
-cryptographic contracts retain explicit reserve/design status.
-
-The [ninth batch](parallel-batch9.md) implements and independently reviews those
-ten scoped contracts. It adds root/extent callback ownership, supplied-page
-small-order buddy spans, five-cell slab capability transfer, actual Hylix pool
-clients, Minima call publication, conditional Store typed-cell loans, generated
-startup admission, exact index deltas, concrete Tripwire publication and bounded
-executor identities. Startup also has separately scoped emitted-wrapper and
-finite canonical wasm64 upgrade checks. No SDK/runtime implementation changed.
-
-These results preserve the larger boundaries: sparse metadata-to-payload
-authority, typed initialization of the buddy span, whole allocation/final-return
-histories, general stable-engine byte ownership, global Store/frame ownership,
-real table/backend projections and arbitrary protocol histories remain open.
-Native witnesses, imported primitive/library laws and actual IC executions are
-identified separately from deductive contracts. The slab consumer reuses one
-exact independently approved original producer family with unchanged source
-closure and separate producer/consumer identities; it does not relabel an old
-consumer or make relocated evidence fresh.
+Earlier development history belongs to the [original report](parallel.md) and
+[batches 6](parallel-batch6.md), [7](parallel-batch7.md),
+[8](parallel-batch8.md) and [9](parallel-batch9.md). They preserve original SDK,
+factory, tool and producer identities, including SDK409 runs and superseded
+experiments. [Dated research](../research/README.md) and
+[independent reviews](reviews/) explain the decisions. The current map below
+combines those ingredients with the scoped batch-10 additions.
 
 The [tenth batch](parallel-batch10.md) advances eight memory/migration handoffs
 without changing the SDK. Its same-image sparse query caller rejoins the complete
