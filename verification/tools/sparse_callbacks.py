@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """Actual native sparse direct-byte callback bodies and owning clients."""
 from pathlib import Path
-import argparse, datetime, fcntl, hashlib, json, re, subprocess, sys, tomllib, uuid
+import argparse, datetime, fcntl, hashlib, json, os, re, subprocess, sys, tomllib, uuid
 import kani, native_callbacks, native_witness, run_receipt, creusot, creusot_report, native_callback_frontend as frontend, trusted_items
 
 ROOT = kani.ROOT
 PROOFS = ROOT / 'verification/proofs/sparse-callbacks'
 MANIFEST = Path(__file__).with_suffix('.toml')
+DIRECT_NATIVE = ROOT / 'verification/proofs/provider/native/direct_bytes.rs'
 STDLIB_SHA256 = 'e637d43aaf9f86babfdfece49b30f78e7ee0bafe545025103d490514a2b505b7'
 SUITES = {'constructed-read': ('direct.rs', {'memory::proofs::actual_sparse_direct_read_owner'}),
           'supplied-read': ('direct.rs', {'memory::proofs::supplied_sparse_direct_read_owner'}),
@@ -31,7 +32,7 @@ def register():
     for name,message in NEGATIVES.items():kani.NEGATIVE_CONTROLS['sparse-callbacks-'+name]=message
 
 def inputs():
-    return list(dict.fromkeys([*native_callbacks.sources(), Path(__file__), MANIFEST,
+    return list(dict.fromkeys([*native_callbacks.sources(), Path(__file__), MANIFEST, DIRECT_NATIVE,
         *[p for p in PROOFS.rglob('*') if p.is_file()]]))
 
 def snapshot(paths):
@@ -238,15 +239,57 @@ def root_run(control=None,frontend_only=False):
     return out
 
 
+def native_stage(out):
+    native_callbacks.stage(out)
+    (out/'main.rs').write_bytes(DIRECT_NATIVE.read_bytes())
+    return {str(p.relative_to(out)):kani.sha(p) for p in out.rglob('*') if p.is_file()}
+
+def verify_native_artifacts(out,sealed):
+    kani.require(all(run_receipt.regular(out/name) and kani.sha(out/name)==digest for name,digest in sealed.items()),
+        'Native direct callback artifact changed')
+    if 'witness' in sealed:
+        kani.require(os.access(out/'witness',os.X_OK),'Native direct callback witness is not executable')
+
+def native_run():
+    checkout=run_receipt.checkout(ROOT);paths=inputs();before=snapshot(paths);compiler=native_witness.compiler_identity()
+    out=kani.TEMP/('sparse-callbacks-native-'+uuid.uuid4().hex[:8]);out.mkdir();files=native_stage(out)
+    command=[compiler['path'],'--edition=2024','--target',kani.PIN['target'],'-Cpanic=unwind',out/'main.rs','-o',out/'witness']
+    receipt=run_receipt.write(ROOT,out,{'sources':before,'staged':files,'compiler':compiler,
+        'scope':'complete actual native constructor/claims/direct-byte callbacks/reopen; finite execution only; no formal sparse ownership theorem',
+        'command':list(map(str,command))})
+    sealed={**files,'inputs.json':kani.sha(out/'inputs.json')}
+    def unchanged():
+        receipt.verify();kani.require(snapshot(paths)==before,'Native callback source changed')
+        kani.require(native_witness.compiler_identity()==compiler,'Native callback compiler changed')
+        verify_native_artifacts(out,sealed)
+    env=native_witness.environment(Path(compiler['path']))
+    with(out/'compile.log').open('w') as log:
+        built=subprocess.run(list(map(str,command)),cwd=out,env=env,stdout=log,stderr=subprocess.STDOUT,timeout=120)
+    unchanged();kani.require(built.returncode==0,'Native direct callback compilation failed')
+    creusot.require_no_fatal_diagnostics((out/'compile.log').read_text(),())
+    sealed.update({'witness':native_witness.executable_hash(out/'witness'),'compile.log':kani.sha(out/'compile.log')})
+    unchanged()
+    with(out/'run.stdout').open('w') as stdout,(out/'run.stderr').open('w') as stderr:
+        ran=subprocess.run([str(out/'witness')],cwd=out,env=env,stdout=stdout,stderr=stderr,timeout=30)
+    unchanged();kani.require(ran.returncode==0 and (out/'run.stdout').read_text()=='actual_direct_byte_callbacks_ok\n',
+        'Native direct callback execution failed')
+    sealed.update({name:kani.sha(out/name) for name in ('run.stdout','run.stderr')})
+    unchanged()
+    record={'checkout':checkout,'compiler':compiler,'sources':before,'artifacts':sealed,
+        'compile_exit':built.returncode,'run_exit':ran.returncode,'sentinel':'actual_direct_byte_callbacks_ok',
+        'scope':'finite complete actual native construction/claim/direct callback/reopen complement; not formal sparse resource admission'}
+    (out/'native.json').write_text(json.dumps(record,indent=2)+'\n');unchanged()
+    print('NATIVE_DIRECT_CALLBACK_PASS',json.dumps({'output':str(out),'record_sha256':kani.sha(out/'native.json')}),flush=True)
+    return out
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('suite', choices=(*SUITES,'root-frontend','root-positive','root-semantic','root-success-semantic','root-erasure','root-nonroot','native','all'), nargs='?', default='all')
     args = parser.parse_args()
     with (kani.TEMP / '.sparse-callbacks.lock').open('w') as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        if args.suite in ('all','native'):
-            import vec_bounds
-            vec_bounds.complement(False)
+        if args.suite in ('all','native'):native_run()
         if args.suite=='root-frontend':root_run(frontend_only=True)
         elif args.suite in ('all','root-positive','root-semantic','root-success-semantic','root-erasure','root-nonroot'):
             for control in (None,'semantic','success-semantic','erasure','nonroot') if args.suite=='all' else (None if args.suite=='root-positive' else args.suite.removeprefix('root-'),):root_run(control)
