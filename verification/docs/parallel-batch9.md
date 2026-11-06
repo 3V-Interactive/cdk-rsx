@@ -9,16 +9,16 @@ a qualified result; historical checkpoints retain their original identities.
 
 | Workstream | Initial assignment |
 | --- | --- |
-| B9-1 Sparse byte callbacks | First wave: same-image origin and loan handoff |
+| B9-1 Sparse byte callbacks | Merged: root/extent and dense callback fallback; sparse Store payload handoff remains open |
 | B9-2 Buddy-to-slab span | Merged: small-order owned spans and alignment; typed header remains open |
 | B9-3 Slab-owned tickets | Active under supplied span; exact parent-lifetime capability transfer |
 | B9-4 Hylix pooled buffers | Merged: three actual owning clients; full-128 formal history remains open |
 | B9-5 Minima page publication | Merged: bounded actual call protocol; physical byte theorem remains open |
-| B9-6 Store physical binding | Active: supplied typed cell and actual loans |
-| B9-7 Startup admission | Queued: generated/emitted ordering |
-| B9-8 Ashroot index delta | Active: exact changes and equal-key call exclusion |
-| B9-9 Tripwire windows | Queued: checked ranges and initialized publication |
-| B9-10 Executor identities | Queued: stale IDs and generation retirement |
+| B9-6 Store physical binding | Merged: supplied typed cell, guard counts and selected binding; outer Store ownership remains open |
+| B9-7 Startup admission | Active: generated/emitted ordering |
+| B9-8 Ashroot index delta | Merged: exact changes, zero maintenance calls for equal keys and concrete storage refinements |
+| B9-9 Tripwire windows | Active: checked ranges and initialized publication |
+| B9-10 Executor identities | Active: stale IDs and generation retirement |
 
 At most four workers run alongside integration, without nested workers. Each
 has an isolated factory/SDK checkout and owns mutable caches, targets and
@@ -89,3 +89,44 @@ timeouts and the prior `9bc33583` cohort keep their separate identities.
 
 No SDK/runtime code changed in these components. No new performance measurement
 or runtime correction follows; the confirmed counter remains **2**.
+
+## Further merged components
+
+[Root byte callbacks](workstreams/sparse-callbacks-batch9.md) qualify the named
+root/extent fallback at `ba0a0094bc1b725dbdafe15c81332d622dec2b27`, SDK16:
+11 reports/64 inventoried goals/64 closed leaves, independent ordinary Err and
+Ok effect controls after ultimate-owner rejoin, an unavailable-metadata control
+and exact erasure rejection. Three actual dense/scalar Kani clients add 18
+authored assertions/seven covers and three exact negatives. The separate native
+witness uses complete actual sparse construction, claims and reopening.
+Root independently reconsumed all source/stage/tool identities, the complete
+39-theory classification, every report/control and native record/artifact at the
+original code freeze, then restored the notes branch. Independent peer source
+review found no blocker for this limited export. No new SMT ran during review.
+Sparse metadata-to-Store-payload authority and general VecMemory ownership
+remain open; the root fallback does not create permission from a pointer.
+
+[Store typed-cell loans](workstreams/store-loans-batch9.md) qualify at
+`a7f1026e0622b4c77afb9f342052d0ce775f4c0c`, SDK16: five actual selected
+clients, 28 authored assertions/11 covers, four exact negatives, two body
+controls and the exact full-SDK frontend boundary. The native complement builds
+the complete SDK and checks ordinary clients plus forgotten-guard/query-write
+refusals. Root independently reconsumed the full logical cohort and sealed
+native compiler/Cargo/environment/artifact/dependency bindings; independent
+peer source review found no blocker. Eleven focused tests pass after merging.
+The component receives an actual separately owned typed cell; numeric address
+containment alone supplies no permission. Read-only use requires the supplied
+global absence of competing write contexts. Complete Core/frame/conversion/
+physical-containment ownership remains open.
+
+[Ashroot index deltas](workstreams/index-delta-batch9.md) qualify at
+`7a8041651b4f3e218e1a2aec687b0dbca5571a3a`, SDK16: nine reports/35 goals,
+all closed, four exact logical negatives and two strict-erasure controls.
+Root independently reconsumed every source/stage/tool binding, all eleven raw
+theories, both checked concrete trait refinements and the complete reports and
+controls. Equal keys make zero insert/remove calls, proved using erased ghost
+counters. The generic result imports explicit lawful-key/storage contracts;
+the constructed BTreeSet client additionally imports pinned stdlib effects.
+The shared report checker admits a literal refinement only for its exact
+declared checked path/main; default inventories and helper exclusions remain
+strict. No Btree/backend/projection or whole-table-integrity theorem follows.
