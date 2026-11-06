@@ -37,6 +37,7 @@ fn trap_after_change() {
 fn snapshot() -> api::Snapshot {
     root::read(|app| {
         Ok(api::Snapshot {
+            migration: if cfg!(feature = "v2") { 2 } else { 1 },
             minima: app.payloads().snapshot()?,
             hylix: app.records().snapshot()?,
         })
@@ -47,4 +48,11 @@ fn snapshot() -> api::Snapshot {
 fn trap_restoration() -> ! {
     change_both(1001);
     cdk_rsx::trap("intentional composed restoration rollback");
+}
+
+#[cfg(feature = "fail-migration")]
+fn fail_after_migration() -> cdk_rsx_store::Result<()> {
+    // A completed frame flushes real dirty engine bytes after app installation.
+    change_both(1001);
+    Err(cdk_rsx_store::Error::WrongOwner)
 }

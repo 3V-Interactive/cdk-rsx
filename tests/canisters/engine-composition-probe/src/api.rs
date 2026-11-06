@@ -1,6 +1,7 @@
 #[derive(cdk_rsx::serde::Serialize, cdk_rsx::serde::Deserialize, cdk_rsx::WireType)]
 #[serde(crate = "cdk_rsx::serde")]
 pub struct Snapshot {
+    pub migration: u64,
     pub minima: MinimaSnapshot,
     pub hylix: HylixSnapshot,
 }
@@ -27,5 +28,8 @@ pub struct HylixSnapshot {
     pub values: Vec<u64>,
     pub blob: Vec<u8>,
     pub carriers: Vec<u8>,
+    pub nested: Vec<Vec<u8>>,
+    pub nested_carriers: Vec<Vec<u8>>,
+    pub added: Vec<u64>,
     pub revision: u64,
 }

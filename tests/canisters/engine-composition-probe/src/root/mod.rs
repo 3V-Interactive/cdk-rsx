@@ -1,5 +1,7 @@
 //! Attachments, sole-provider construction and transient service wiring only.
-#[cdk_rsx::root(state = App, init = install, restore = reopen)]
+#[cfg_attr(feature = "v2", cdk_rsx::root(state = App, init = install, restore = reopen,
+    previous = [memory::v1::Memory]))]
+#[cfg_attr(not(feature = "v2"), cdk_rsx::root(state = App, init = install, restore = reopen))]
 pub mod memory;
 use crate::{
     payloads::{self, Payloads},
@@ -72,7 +74,29 @@ impl App {
     }
     #[cfg(target_family = "wasm")]
     fn open(store: Store) -> Result<Self> {
+        // Before owner conversion, only the admitted source owner opens the descriptor.
+        #[cfg(feature = "v2")]
+        let descriptor = {
+            use cdk_rsx_store::ModuleMemory;
+            if store.root_contract()? == memory::v1::Memory::CONTRACT {
+                let preliminary = store.open(&memory::v1::KEY)?;
+                preliminary.read(|scope, root| {
+                    let child = root.children(scope, &memory::v1::KEY)?.payloads.reference(scope)?
+                        .ok_or(Error::NotInstalled)?;
+                    payloads::descriptor_v1(scope, child)
+                })?
+            } else {
+                let preliminary = store.open(&Mem::KEY)?;
+                preliminary.read(|scope, root| {
+                    let child = root.children(scope, &Mem::KEY)?.payloads.reference(scope)?
+                        .ok_or(Error::NotInstalled)?;
+                    payloads::descriptor(scope, child)
+                })?
+            }
+        };
+        #[cfg(not(feature = "v2"))]
         let preliminary = store.open(&Mem::KEY)?;
+        #[cfg(not(feature = "v2"))]
         let descriptor = preliminary.read(|scope, root| {
             let child = root
                 .children(scope, &Mem::KEY)?
@@ -90,7 +114,16 @@ impl App {
             cdk_rsx_engine_hylix::Arena::open(arena.hylix_memory(), HYLIX_CONTRACT)
                 .map_err(|_| Error::Hylix)?,
         )?;
-        Self::bind(store.open(&Mem::KEY)?, Rc::new(RefCell::new(arena)))
+        #[cfg(feature = "v2")]
+        let actor = {
+            use cdk_rsx_store::ModuleMemory;
+            if store.root_contract()? == memory::v1::Memory::CONTRACT {
+                memory::v2::upgrade(store.open(&memory::v1::KEY)?)?
+            } else { store.open(&Mem::KEY)? }
+        };
+        #[cfg(not(feature = "v2"))]
+        let actor = store.open(&Mem::KEY)?;
+        Self::bind(actor, Rc::new(RefCell::new(arena)))
     }
 }
 fn install((): ()) -> Result<()> {
@@ -114,7 +147,9 @@ fn reopen() -> Result<()> {
         save(App::open(store)?);
         #[cfg(feature = "trap-upgrade")]
         crate::trap_restoration();
-        #[cfg(not(feature = "trap-upgrade"))]
+        #[cfg(feature = "fail-migration")]
+        return crate::fail_after_migration();
+        #[cfg(not(any(feature = "trap-upgrade", feature = "fail-migration")))]
         Ok(())
     }
     #[cfg(not(target_family = "wasm"))]

@@ -125,3 +125,9 @@ impl View<'_, Scope<'_>> {
         Ok(())
     }
 }
+
+#[cfg(feature = "v2")]
+pub(crate) fn descriptor_v1(access: &impl Access, child: ModuleRef<memory::v1::Memory>)
+    -> Result<cdk_rsx_engine_minima::Root> {
+    Ok(child.read(access, &memory::v1::KEY)?.arena.clone())
+}

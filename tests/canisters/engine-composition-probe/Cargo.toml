@@ -12,6 +12,8 @@ crate-type = ["cdylib", "rlib"]
 [features]
 reject-contract = []
 trap-upgrade = []
+v2 = []
+fail-migration = ["v2"]
 
 [dependencies]
 cdk-rsx = { path = "../../../cdk-rsx/ver1/crates/cdk-rsx" }

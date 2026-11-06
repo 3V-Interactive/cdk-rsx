@@ -1,0 +1,23 @@
+# B10-8 installed migration commit and rollback
+
+Prepared against Newstack `3ff940dde800ead055103b39dca945593dc9432e` and SDK
+`16bbcc1f2f4a312631cad3ce74c6b2f044d09cd3`; fresh qualification is pending.
+The [proof scope](../../proofs/migration-commit/README.md) separates actual emitted
+lifecycle sequencing with controlled callees, native actual Store frame bodies,
+source-bound conversion/flush handoffs and the finite installed witness.
+
+The mixed-engine fixture converts one Nyxus root and two owner-local children
+under one physical stable-memory capability. Minima retained carriers move
+unchanged. Hylix keys, scalar values and nested Blob owners/bytes survive; an
+obsolete Blob is intentionally retired and a derived field is added. Failure
+occurs after app installation and a completed dirty engine frame. No SDK code,
+rollback journal, multi-message migration or compatibility system is added.
+
+Reproduce with `python3 verification/tools/migration_commit.py all --pocket-ic
+/home/devbox/.local/bin/pocket-ic`. The runner seals clean source/tool/stage identities,
+checks exact inventories and actual exits, and owns its server and short private
+state path. Its Kani inventory has one positive harness, one false semantic claim
+and one modified emitted-body control; native and installed scopes remain separate.
+The installed test is a finite supported same-kernel/compiler wasm64 case.
+Resource exhaustion, arbitrary converters, full engine ownership and total
+installation/DTS budgets remain unproved. No new runtime finding is asserted.
