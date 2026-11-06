@@ -2,9 +2,9 @@
 // with checked increments, not product tracing or an assumed no-call oracle.
 use std::collections::BTreeSet;
 pub struct Fixture {
-    data: BTreeSet<(u64,u64)>,
-    additions: Ghost<Int>,
-    removals: Ghost<Int>,
+    pub data: BTreeSet<(u64,u64)>,
+    pub additions: Ghost<Int>,
+    pub removals: Ghost<Int>,
 }
 impl OrderedStorage<u64,u64> for Fixture {
     #[logic(open)]
