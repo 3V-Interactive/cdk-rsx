@@ -5,6 +5,7 @@ import argparse
 import fcntl
 import hashlib
 import json
+import re
 import subprocess
 import sys
 import tomllib
@@ -157,7 +158,8 @@ def context():
         select(hylix, 'struct FrameEntry {'), select(hylix, 'trait BufferedValue {')]
     finish = select(select(hylix, 'impl FrameRecords {'), 'pub(crate) fn finish(&self)')
     record_source = ('mod hylix { use super::*; use std::any::{Any,TypeId}; use cdk_rsx_engine_hylix::Block;\n'
-        + '\n'.join(records) + '\nimpl FrameRecords {\n' + finish + '\n}\n}\n')
+        + '\n'.join(records) + '\nimpl FrameRecords {\n' + finish
+        + '\npub(crate) fn fixture_empty_shape(&self) -> bool { let entries = self.entries.borrow(); entries.is_empty() && entries.capacity() == 0 }\n}\n}\n')
     engine_context = (SDK / 'cdk-rsx-engine-hylix/src/context.rs').read_text()
     engine_arena = (SDK / 'cdk-rsx-engine-hylix/src/arena.rs').read_text()
     engine_error = (SDK / 'cdk-rsx-platform/src/memory/error.rs').read_text()
@@ -266,7 +268,12 @@ def reconsume(output, expected_seal):
         kani.validate_diagnostics((output / 'run.log').read_text())
         return validate_report(json.loads((output / 'result.json').read_text()), inputs['suite'],
             record['child_exit_code'], tomllib.loads(MANIFEST.read_text()))
-    require(record['kind'] in ('native', 'body'), 'unknown completion kind')
+    require(record['kind'] in ('native', 'embedding', 'body'), 'unknown completion kind')
+    if record['kind'] == 'embedding':
+        require(native_witness.compiler_identity() == record['compiler'], 'native compiler changed')
+        native_witness.executable_hash(output / 'witness', record['binary_sha256'])
+        require(record['compile_exit_code'] == 0 and len(record['cases']) == 9
+            and all(row['child_exit_code'] == 0 for row in record['cases']), 'embedding child exits changed')
     if record['kind'] == 'native':
         require(native_witness.compiler_identity() == inputs['compiler'] == record['compiler'], 'native compiler changed')
         native_witness.executable_hash(Path(inputs['cargo']['path']), inputs['cargo']['sha256'])
@@ -422,14 +429,85 @@ def native():
     return output
 
 
+def embedding_source():
+    source, fragments = context()
+    source += '\ninclude!(' + json.dumps(str(PROOFS / 'kani/support.rs')) + ');\n'
+    authored = (PROOFS / 'kani/positive.rs').read_text()
+    require(authored.count('#[kani::proof]\n#[kani::unwind(36)]\n') == 3,
+        'native embedding proof attribute anchors changed')
+    selected = authored.replace('#[kani::proof]\n#[kani::unwind(36)]\n', '')
+    require(selected.count('let value: u8 = kani::any();') == 2, 'native embedding arbitrary-value anchors changed')
+    selected = selected.replace('let value: u8 = kani::any();',
+        'let value: u8 = std::env::args().nth(2).unwrap().parse().unwrap();')
+    # Restore the complete production execute_write caller, including implicit
+    # Context Drop. The formal borrowed decomposition is not used in this probe.
+    selected = selected.replace('fixture_write(', 'scope::execute_write(')
+    selected, count = re.subn(r'(?m)^(\s*)kani::cover!\((.*), "[^"]*"\);$', r'\1let _ = \2;', selected)
+    require(count == 3 and 'kani::' not in selected, 'native embedding cover/attribute transformation changed')
+    source += '\nmod proofs { use super::*;\n' + selected
+    source += '\npub fn run(mode: &str) { match mode {\n'
+    for mode in ('root', 'detached', 'refusal'):
+        source += json.dumps(mode) + ' => ' + SUITES[mode][1] + '(),\n'
+    source += '_ => panic!("unknown embedding case"), } }\n}\n'
+    source += 'fn main() { proofs::run(&std::env::args().nth(1).unwrap()); println!("STORE_CONVERSION_EMBEDDING_OK"); }\n'
+    return source, fragments
+
+
+def embedding():
+    run_receipt.checkout(ROOT)
+    paths, before = sources(), snapshot(sources())
+    output = directory('native-embedding')
+    source, fragments = embedding_source()
+    (output / 'main.rs').write_text(source)
+    compiler = native_witness.compiler_identity()
+    env = native_witness.environment(Path(compiler['path']))
+    compile_command = [compiler['path'], '--edition=2024', '--target', kani.PIN['target'], '-Cpanic=unwind',
+        str(output / 'main.rs'), '-o', str(output / 'witness')]
+    receipt = run_receipt.write(ROOT, output, {'sources': before, 'staged': {'main.rs': kani.sha(output / 'main.rs')},
+        'compiler': compiler, 'command': compile_command,
+        'scope': 'finite production-compiler native execution of exact selected retained-directory/Global caller with full execute_write/Context Drop; values0,1,255; no formal or ABI/IC theorem'})
+
+    def verify():
+        receipt.verify()
+        require(snapshot(paths) == before, 'native embedding source changed')
+        require(native_witness.compiler_identity() == compiler, 'native embedding compiler changed')
+        require((output / 'main.rs').read_text() == embedding_source()[0], 'native embedding stage changed')
+
+    print('Store conversion native embedding', output, flush=True)
+    with (output / 'compile.stdout').open('w') as stdout, (output / 'compile.stderr').open('w') as stderr:
+        built = subprocess.run(compile_command, cwd=ROOT, env=env, stdout=stdout, stderr=stderr, timeout=120)
+    verify()
+    require(built.returncode == 0, 'native exact embedding compile failed')
+    kani.validate_diagnostics((output / 'compile.stderr').read_text())
+    artifact_sha = native_witness.executable_hash(output / 'witness')
+    cases = []
+    for mode in ('root', 'detached', 'refusal'):
+        for value in (0, 1, 255):
+            command = [str(output / 'witness'), mode, str(value)]
+            name = mode + '-' + str(value)
+            with (output / (name + '.stdout')).open('w') as stdout, (output / (name + '.stderr')).open('w') as stderr:
+                ran = subprocess.run(command, cwd=ROOT, env=env, stdout=stdout, stderr=stderr, timeout=30)
+            verify()
+            native_witness.executable_hash(output / 'witness', artifact_sha)
+            cases.append({'command': command, 'child_exit_code': ran.returncode})
+            require(ran.returncode == 0 and (output / (name + '.stdout')).read_text() == 'STORE_CONVERSION_EMBEDDING_OK\n'
+                and not (output / (name + '.stderr')).read_text(), 'native exact embedding case failed: ' + name)
+    seal(output, {'kind': 'embedding', 'compiler': compiler, 'compile_command': compile_command,
+        'compile_exit_code': built.returncode, 'binary_sha256': artifact_sha, 'cases': cases})
+    print('STORE_CONVERSION_NATIVE_EMBEDDING_PASS', output, kani.sha(output / 'completed.json'), flush=True)
+    return output
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('suite', choices=('all', 'native', 'epoch-body', 'destructor-body', 'finish-body', *SUITES), nargs='?', default='all')
+    parser.add_argument('suite', choices=('all', 'native', 'embedding', 'epoch-body', 'destructor-body', 'finish-body', *SUITES), nargs='?', default='all')
     args = parser.parse_args()
     with (kani.TEMP / '.store-conversion.lock').open('w') as lease:
         fcntl.flock(lease, fcntl.LOCK_EX | fcntl.LOCK_NB)
         if args.suite in ('all', 'native'):
             native()
+        if args.suite in ('all', 'embedding'):
+            embedding()
         for kind in ('epoch', 'destructor', 'finish'):
             if args.suite in ('all', kind + '-body'):
                 body_control(kind)

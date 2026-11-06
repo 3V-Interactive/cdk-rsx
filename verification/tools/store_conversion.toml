@@ -2,20 +2,20 @@
 "store-conversion/kani/backend_carrier.rs" = "66f1287be2d119a4e6e3e82dd1bb58d19b8b6ab833feb4ce45990ed4d09ae68d"
 "store-conversion/kani/positive.rs" = "ee5aa2105d2a592533411f7c75939a446bc10cda15c6f9ed555f3998154a5ccf"
 "store-conversion/kani/negative.rs" = "a70540744ec4f35936f133e811158d2b6c1d9cb37d96920bde15b1521bb01315"
-"store-conversion/kani/support.rs" = "5a2ff33051db4f6dd92433a179c582554c387fe979c18fd170684a9febcf715c"
-"store-conversion/kani/carrier.rs" = "949b25e6a5c1736ddc9de87c4aca15346650f0d88993c7baf24da95a0851f7f2"
+"store-conversion/kani/support.rs" = "589509d9708d31875e9e02204a1fdf31ef9af01f5d01d0711b40c89a11e71393"
+"store-conversion/kani/carrier.rs" = "d08bb36261b00675b74322c833801896a37a77c54e1b7ee74f77f7fb563926c2"
 
 [suites.store-conversion-root]
-"proofs::root_conversion_moves_same_payload_and_invalidates_source" = ["store-conversion/kani/positive.rs::root_conversion_moves_same_payload_and_invalidates_source"]
+"proofs::root_conversion_moves_same_payload_and_invalidates_source" = ["store-conversion/kani/positive.rs::root_conversion_moves_same_payload_and_invalidates_source", "store-conversion/kani/support.rs::fixture_write"]
 
 [suites.store-conversion-detached]
-"proofs::detached_conversion_rebinds_pending_destructor_before_error_finish" = ["store-conversion/kani/positive.rs::detached_conversion_rebinds_pending_destructor_before_error_finish"]
+"proofs::detached_conversion_rebinds_pending_destructor_before_error_finish" = ["store-conversion/kani/positive.rs::detached_conversion_rebinds_pending_destructor_before_error_finish", "store-conversion/kani/support.rs::fixture_write"]
 
 [suites.store-conversion-refusal]
-"proofs::preconversion_refusals_preserve_owned_source" = ["store-conversion/kani/positive.rs::preconversion_refusals_preserve_owned_source"]
+"proofs::preconversion_refusals_preserve_owned_source" = ["store-conversion/kani/positive.rs::preconversion_refusals_preserve_owned_source", "store-conversion/kani/support.rs::fixture_write"]
 
 [suites.store-conversion-epoch-negative]
-"proofs::negative_source_binding_survives_conversion" = ["store-conversion/kani/negative.rs::negative_source_binding_survives_conversion"]
+"proofs::negative_source_binding_survives_conversion" = ["store-conversion/kani/negative.rs::negative_source_binding_survives_conversion", "store-conversion/kani/support.rs::fixture_write"]
 
 [suites.store-conversion-error-negative]
-"proofs::negative_error_skips_target_retirement" = ["store-conversion/kani/negative.rs::negative_error_skips_target_retirement"]
+"proofs::negative_error_skips_target_retirement" = ["store-conversion/kani/negative.rs::negative_error_skips_target_retirement", "store-conversion/kani/support.rs::fixture_write"]
