@@ -135,6 +135,19 @@ clients, and connects every unchanged query producer to its qualified theory.
 Independent source reviews and final integration checks retain their own
 identities in the batch report.
 
+The final repaired batch-8 consumer at `1b9d5607`/SDK16 passes the complete
+six-role source/theory/report composition check. A fresh query proof at
+`8f8924cb` closes 15 new reports/86 goals/437 leaves while mandatorily
+reconsuming the qualified af6 core and fb owning caller before and after its
+local proof. All 73 captured query inputs and 233 raw theories match at the
+final consumer; its producer identity is preserved. Current buddy/slab/resize
+source stages and full theory inventories also match their qualified
+references, with complete sealed native/control evidence. Complete contract
+pins, manifest admission and per-case/owning-caller controls address the final
+Opus findings and pass independent Astra source review. All 664 verification
+tool tests pass. These [integration results](parallel-batch8.md#final-repaired-integration)
+close admission/reuse gaps, without extending the ownership scopes below.
+
 ## Dependency order
 
 | Brick | Required guarantee | Current frontier | Downstream consumers |

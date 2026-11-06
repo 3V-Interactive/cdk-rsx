@@ -188,7 +188,7 @@ The full six-role comparison passes in
 SHA256 is
 `b93df2617db48eaeb1f39077cd6a744ac92a7f6830339d76faaedd7b2cc6f337`.
 Root independently reconsumed the complete result and every reference seal,
-source/stage/tool/report/native/external binding. All **664** integration tests
+source/stage/tool/report/native/external binding. All **664** verification-tool tests
 pass at that consumer source. Counts below describe complete raw theory trees:
 
 | Comparison | Accepted result |
