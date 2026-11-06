@@ -33,7 +33,7 @@ SCOPE = ('native64 little-endian supplied fixed five-page initialized Vec; actua
          'proof-side composition, not full VecMemory callback/as_ptr/constructor/history or Wasm theorem')
 CONTROLS = {
     'origin': ('let view = VecBounds { pointer: base as *mut u8, pages };',
-               'let view = VecBounds { pointer: (base as *mut u8).wrapping_add(page_pool::PAGE_BYTES), pages };'),
+               'let view = VecBounds { pointer: payload_start as *mut u8, pages };'),
     'error': ('assert!(bytes[PAGE_BYTES + 7] == value);',
               'assert!(bytes[PAGE_BYTES + 7] == value);\n    assert!(!fail || bytes[PAGE_BYTES + 7] != value);'),
     'success': ('assert!(bytes[PAGE_BYTES + 7] == value);',
@@ -75,7 +75,7 @@ def audit_owner(source):
         and not re.search(r'\b(?:assume|admit)\s*!?\(', source), 'Unreviewed owning proof trust')
     creusot.require('#[requires' not in annotated_item(source, 'owned_payload'),
                     'Owning valid client must be unconditional')
-    creusot.require('Perm::from_mut(&mut image[..])' in source
+    creusot.require('Perm::from_ref(&image[..])' in source
         and 'let pages = image.len() / PAGE_BYTES;' in source, 'Owner/source must supply permissions and extent')
     creusot.require('drop(metadata);' in source and source.index('drop(metadata);') < source.index('image.split_at_mut(PAGE_BYTES)'),
                     'Metadata loan must end before payload access')
