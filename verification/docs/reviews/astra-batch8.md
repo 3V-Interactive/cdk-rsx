@@ -51,3 +51,17 @@ remain unchanged until any explicitly recorded fresh qualification.
 The review supports each component's stated conditional boundaries. It does
 not complete the compiler/Rust memory model, IC-world origin, whole allocator,
 engine, Store, upgrade, Ashroot or workflow proof.
+
+## Resize delta
+
+A second read-only review inspected B8-6 at clean tip
+`6a6b9cec4a1896d880fffcb6d0a519d224c21a46`, whose qualified implementation is
+`b87f2acabf21a12953fd6a8f8f4ae398d1425997`/SDK16; their difference is prose only.
+No blocker was found for the named selected-direct fallback. The review checked
+actual source cuts, receiver dimensions, real MaybeUninit slice permissions and
+loan rejoin, same-call copy/refusal/retirement and explicit raw primitive TCB.
+Aligned native construction supplies finite reachability; it does not prove a
+universal PageSource constructor. Full entry/priority/dispatch correspondence
+and the actual Nyxus backend/grow_zeroed remain open. The 12-report/96-goal/96-leaf
+qualification and twelve native cases keep their original run identities; no
+new compiler, prover, test or native run was performed by this review.

@@ -110,6 +110,10 @@ image; actual VecMemory callback authority still needs its physical bridge.
 [Local Hylix dirty metadata](workstreams/hylix-coherence-batch8.md) now checks
 selected mark/remove steps and a pinned detached-victim caller, with map/FIFO
 embedding and formal finish still open.
+The [resize fallback](workstreams/resize-entry-batch8.md) adds selected-direct
+ordinary/hinted composition over initialized or uninitialized byte states with
+real image loans. Full entry correspondence and the actual Nyxus grow_zeroed
+consumer remain separate missing connections.
 Active and queued lanes remain
 unqualified until their separately recorded acceptance checks finish.
 
@@ -122,7 +126,7 @@ unqualified until their separately recorded acceptance checks finish.
 | 2. Address geometry and page authority | Checked arithmetic, exact runs, nonoverlap, Control protection, validation, reclamation and counts | 25 source-linked Pool methods checked conditionally; committed Runtime success, validity, exact runs and metadata frames compose for one actual call and an owning repeated caller; general provider/payload transport and some whole-function termination remain open | PageSource adapters and allocation engine |
 | 3. Buddy spans and bins | Valid free forest, reserved/live/free partition, exact split/coalesce and local/global membership | Actual split/coalescing and nonfinal release ingredients checked; supplied-owner existing-bin order-six/seven transition connects to a local MaybeUninit span; general provisioning, external live-span embedding and acquire/release histories remain open | Slab span ownership and direct allocations |
 | 4. Slab slots | Disjoint live/free/bump slots, valid free chains, live counts, list membership and exact release | General chain partition has a separate conditional model; actual native transitions cover empty/singleton lists, not arbitrary physical chains; final dispatch remains conditional and whole ownership open | Allocator/GlobalAlloc, owning values |
-| 5. Allocation facade | Layout/alignment, zeroed allocation, failure preservation, resize prefix, ownership token consumption | Selected direct resize arms and copy/release suffix compose with initialized owned runs; full Heap entry, general provider refinement, uninitialized destinations and grow_zeroed remain open | Runtime heap and Nyxus |
+| 5. Allocation facade | Layout/alignment, zeroed allocation, failure preservation, resize prefix, ownership token consumption | Ordinary/hinted selected-direct resize composes over MaybeUninit image loans with tail/retirement/refusal frames; full Heap entry, general provider refinement and actual Nyxus grow_zeroed remain open | Runtime heap and Nyxus |
 | 6. Stable storage | Exclusive lease, rounded growth, byte-range bounds, allocation ownership, codecs and flush discipline | Full-domain capacity/I/O bounds and scalar sequencing checked; actual adapter writes on native objects through 4 GiB minus one and reads through 255 bytes; actual lease lifetime checked under a supplied 16-byte native authority; IC-world resource, general lifecycle/VM byte refinement, arenas/codecs/flush open | Hylix and Minima |
 | 7. Owning containers | Element initialization/drop, unique ownership, iterator/borrow lifetime and structural invariants | Retained-region arithmetic and 32-byte projections checked with exact native loan rejection tests; general element/drop/structural and lifetime proofs remain open | Engine collections and module values |
 | 8. Store ownership | One root, private module identity, generation/epoch safety, attachment retirement and scoped access | Selected directory/epoch metadata components and finite reuse clients checked; outer health/borrow, actual bind, physical-cell/tree ownership, guards/drop and full conversion refinement remain open | Application memories and upgrades |
