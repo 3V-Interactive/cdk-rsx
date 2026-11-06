@@ -16,7 +16,7 @@ class MigrationAdmission(unittest.TestCase):
   n=len(results)
   return {'tools':{'kani':subject.kani.PIN['version'],'rustc':subject.kani.PIN['rustc_version'],'cbmc':subject.kani.PIN['cbmc_version']+' pinned'},'metadata':{'target':subject.kani.PIN['target']},'verification_results':{'summary':{'status':'completed','executed':n,'total_harnesses':n,'successful':0 if negative else n,'failed':n if negative else 0},'results':results}},manifest
  def test_exact_sdk_bodies_and_explicit_mutant(self):
-  original=subject.BUILD.read_bytes()
+  original=subject.BUILD.read_bytes().replace(b'use super::{EncodedNode, Key, Map, Node, must};',b'use crate::std;\nuse super::{EncodedNode, Key, Map, Node, must};')
   for suite in subject.SUITES:
    with tempfile.TemporaryDirectory() as d:
     out=Path(d);files,_=subject.stage(out,suite);subject.verify_stage(out,suite)
