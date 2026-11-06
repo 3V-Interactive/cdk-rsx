@@ -2,14 +2,15 @@
 #[kani::unwind(36)]
 fn negative_source_binding_survives_conversion() {
     let (_directory, store) = fixture_store(31);
-    fixture_write(&store, |scope| {
+    let old_valid = fixture_write(&store, |scope| {
         let ticket = create(scope, 7);
         let old = ticket.reference();
         let next = scope.cx.fixture_convert(ticket, &OLD, &NEW, convert_data, no_children)?;
-        assert!(scope.cx.resolve(old).is_ok(), "NEGATIVE_CONTROL_CONVERSION_OLD_BINDING");
+        let old_valid = scope.cx.resolve(old).is_ok();
         std::mem::forget(next);
-        Ok(())
+        Ok(old_valid)
     }).unwrap();
+    assert!(old_valid, "NEGATIVE_CONTROL_CONVERSION_OLD_BINDING");
 }
 
 #[kani::proof]

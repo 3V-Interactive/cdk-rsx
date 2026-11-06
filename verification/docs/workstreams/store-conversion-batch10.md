@@ -121,3 +121,10 @@ The one-Store constructor+conversion caller at `a93b18a1` also capped at
 root as an explicit lower ownership precondition, using actual directory
 operations rather than importing a broad initializer. Root-construction and
 full-frame composition remain outside its formal claim; no tool or cap changes.
+
+The first complete cohort at `60857afe` passed all three positive components,
+native witnesses and body controls, then correctly rejected an unreachable
+post-prefix assertion in the deliberate epoch negative. The final negative
+captures conversion-time resolution, completes retirement and shape checks,
+then makes its false claim on that captured result. This is a proof-control
+repair; it does not change the source transition or weaken an obligation.
