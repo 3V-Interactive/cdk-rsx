@@ -40,7 +40,7 @@ LOOP_BOUNDS = ','.join((*(RETAIN_LOOP + '.' + str(index) + ':6' for index in (0,
 SCOPE = ('native64 bounded actual retained-directory Store, Context/Active and ChildSlot ownership; '
     'actual Scope create/make_root/attach/detach/bind; actual module_children expansion; '
     'lane-local Allocator forwards Global allocation/deallocation and checks live numeric extents '
-    'in eight fixed observer slots; real typed cells supply ownership independently; '
+    'in six fixed observer slots; real typed cells supply ownership independently; '
     'borrowed actual Context and actual pending-retirement prefix, empty actual FrameRecords, '
     'native TLS and fixed concrete Node data; no Nyxus allocator/containment refinement, '
     'full Context Drop/frame completion, arbitrary trees/history, Hylix bytes, Wasm/IC or ABI theorem')
