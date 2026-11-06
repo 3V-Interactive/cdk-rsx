@@ -58,7 +58,11 @@ comes from that Vec's `as_ptr`, count from its initialized length, and sparse
 mode implies the already-established saved-image/page invariants. Carry a real
 read permission to that image's metadata into the existing query proof. A
 numerically equal pointer and independently chosen metadata sequence are not
-sufficient origin evidence. Then prove the complete unchanged `check_range`:
+sufficient origin evidence. Obtain the sparse receiver through actual
+initialization/reopen under their established contracts, or explicitly derive
+its complete invariant from checked same-image initialization/mark/validation.
+Neither a Copy descriptor nor setting the private mode flag establishes a valid
+saved image. Then prove the complete unchanged `check_range`:
 
 - `Ok(start..end)` gives the exact converted offset, checked `start + len`,
   `end <= bytes.len()` and, in sparse mode, the checked root-or-Store predicate.
@@ -80,11 +84,22 @@ checking final image bytes.
 Use the existing Creusot pin and query upstream admission. Start from a real
 four- or five-page owner with checked initialization/mark/validation, one Store
 window and separate Runtime/free holes; private checked marking is a constructed
-seed, not a public allocation-history theorem. Start with a concrete read
+seed, not a public allocation-history theorem. The first same-image client
+explicitly excludes growth, release and reentry for the entire callback loan.
+Start with a concrete read
 closure, then one concrete mutable closure that changes an arbitrary selected
 byte and can return either result. Keep the existing native/compiler checks as
 complements. Do not manufacture raw shared neighbors before a whole-Vec mutable
 admission; derive any safe neighbor loans inside the admitted capability.
+
+Construct reachable rejection cases for provider controls, Runtime/free holes,
+straddling windows, checked-add overflow and out-of-image endpoints; each must
+leave the image unchanged and never invoke its callback. Include accepted root
+end, Store-page boundary and image-end empty windows, plus a rejected empty
+window inside a Runtime page. An accepted empty callback receives an empty
+slice and must never index or dereference it; its origin may be the valid
+one-past endpoint. Keep nonempty mutation cases separate so a vacuous empty
+slice cannot satisfy their byte-effect or frame controls.
 
 Independent controls should falsely identify the slice origin, change an
 excluded neighbor after full rejoin, claim no writes after ordinary `Err`, and
