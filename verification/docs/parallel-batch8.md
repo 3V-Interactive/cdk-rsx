@@ -8,13 +8,20 @@ formal qualification, review and merging of the
 qualified result. Earlier proof identities and limits remain in
 [batch 7](parallel-batch7.md).
 
+All ten workstreams are merged within the scopes below. The fresh
+[complete core replay](workstreams/core-composition-batch8.md) closes 197
+reports/779 goals/3,168 leaves and all 18 exact controls at `af6f9673`/SDK16.
+The later internal caller and physical audit repairs retain separate source
+identities. This is component qualification, not a whole-allocator or engine
+theorem. Final integration checks and independent review are recorded below.
+
 | Workstream | Status | First scoped result |
 | --- | --- | --- |
 | B8-1 Runner alignment | Merged scoped qualification | [Receipt/target/model controls](workstreams/runner-alignment-batch8.md); qualified source `4cc47c0f`, SDK16 |
 | B8-2 Chainable committed claim | Merged scoped qualification | [Runtime success/effects contract and actual repeated caller](workstreams/claim-chain-batch8.md) |
 | B8-3 VecBounds/sparse callback | Merged scoped qualification | [Actual sparse query admission](workstreams/vec-bounds-batch8.md); callback resource bridge remains open |
 | B8-4 Owned buddy acquisition | Merged scoped qualification | [Supplied-owner existing-bin transition](workstreams/buddy-owner-batch8.md) |
-| B8-5 Slab embedding | Active in isolated worktree | Actual free-word/cell and populated-list resource frames |
+| B8-5 Slab embedding | Merged scoped qualification | [Owned cells and populated lists](workstreams/slab-embedding-batch8.md); ordinary classes 0/15, supplied span, explicit primitive/link imports |
 | B8-6 Direct resize | Merged named fallback | [Ordinary/hinted selected-direct MaybeUninit composition](workstreams/resize-entry-batch8.md); full entry and grow_zeroed remain open |
 | B8-7 Stable authority | Merged scoped qualification | [Actual lease clients](workstreams/stable-authority-batch8.md), under a supplied native byte authority |
 | B8-8 Hylix coherence | Merged scoped qualification | [Local dirty-index coherence](workstreams/hylix-coherence-batch8.md); map embedding and formal finish remain open |
@@ -59,13 +66,16 @@ The page-authority scope note is corrected.
 
 Three additional isolated lanes address Opus's producer-link audit, internal
 claim-caller control, and buddy-projection/VecBounds-derived-goal precision.
-The full-core positive closes at `af6f9673`/SDK16, with an exhaustive comparison
-to the retained `36f36a66` translation baseline; its controls remain active.
+The full-core positive and all 18 controls close at `af6f9673`/SDK16, with an
+exhaustive comparison to the retained `36f36a66` translation baseline.
 The internal caller repair is merged and separately qualified at `fb091872`.
 Root reconsumed all three new positive/negative/erasure cohorts and their native
 bridges. Its complete printed-theory comparison changes only the owning caller,
-which belongs to the freshly proved 23-report scope. The physical precision
-lane is still active. These source identities remain distinct.
+which belongs to the freshly proved 23-report scope. The
+[physical precision lane](workstreams/physical-review-batch8.md) is also merged:
+fresh buddy/native controls, explicit VecBounds derive isolation and exhaustive
+query/core theory comparisons close its two findings. These source identities
+remain distinct.
 
 ## Initial integration baseline
 
@@ -95,9 +105,14 @@ The new theories are the chain alignment-one and singleton-run lemmas. The full
 run covers all of them and their checked transitive producers, closing Opus's
 producer-link concern without assuming the scoped runs covered every callee.
 
-The default exact fault controls are still replaying at that same frozen source.
-This positive checkpoint does not claim their completion, relabel historical
-controls or qualify later source changes without their own comparison/replay.
+All 18 default exact controls pass at that same frozen source. A recovered
+supervisor and a separate read-only auditor reconsumed all 19 actions and their
+133 actual native producer/control suite records, with complete source/staging,
+tool, diagnostic, cover, property and report checks. The lost outer tool session
+does not provide the driver's Unix exit status; each child gate and terminal
+acceptance is recorded separately. The
+[complete replay note](workstreams/core-composition-batch8.md) preserves that
+distinction. Later changes keep their own comparison and qualification.
 
 ## Component integration checkpoints
 
@@ -229,6 +244,44 @@ and hinted receivers preserve initialization/value states, replacement-tail
 frames and old-token retirement/refusal through real supplied image loans.
 Unsupported full-entry frontend syntax and the actual Nyxus backend/grow_zeroed
 bridge remain explicitly open. All nine root new/N7 integration tests pass.
+
+## Final integration checks
+
+The independently reviewed source candidate is factory
+`d3d2b528f2a57b86239f3dbf032895c902f93904`, SDK16. It integrates the internal
+claim repair, physical projection/derive guards and comparison helper, and the
+final `a8575dcd` slab source. Main received those same qualified source changes;
+later qualification-note updates do not change their proof/runner/test inputs.
+
+All **635 verification-tool tests pass** on that candidate. The first suite
+attempt found a missing existing Node dependency link in the fresh worktree;
+linking the preinstalled read-only test dependency and replaying the complete
+suite passes without a package installation or source change.
+
+Fresh strict integration translation
+`creusot-20261106T030847Z-126f8213` refreshes all seven native producer/control
+bridges and the complete goal inventory. All **217 raw printed theories** match
+the separately qualified `fb091872` caller checkpoint byte-for-byte. Thus the
+196 unchanged checked producers retain the full `af6f9673` proof and the sole
+changed owning caller retains its fresh 23-report qualification. This is an
+integration translation/comparison, not a new full SMT run or summed coverage.
+The current checked-helper guard passes over the complete translated core.
+
+Root independently reconsumed the final slab cohort: eight reports/102 goals,
+all three exact one-open-leaf controls, strict body rejection, the complete
+six-suite native family and full SDK native source/compiler/artifact/sentinel
+bindings. Its retained `3879d6ee` attempt correctly refused a duplicated
+two-class false path; checked proof-only selector arithmetic at `a8575dcd`
+preserves both classes, premises and frames and qualifies the repaired cohort.
+No SDK/runtime code changed. The confirmed runtime-fix counter remains **2**.
+
+Root also reconsumed the physical follow-up's owning reports/controls, all 35
+native producer/control reports and their exact source/staging identities,
+saved numeric/bitmap bridge artifact/compiler hashes, native witness and every
+complete raw theory comparison. A separate auditor reconsumed all 19 core
+actions and their 133 native suite records against immutable source identities.
+Generated artifacts remain ignored until independent final source review and
+cleanup finish; they are not committed.
 
 Independent Astra MAX review at `b7a223f3` found no theorem-soundness blocker in
 the eight-component snapshot, plus two narrow admission repairs and one stale

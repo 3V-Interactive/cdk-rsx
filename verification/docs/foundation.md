@@ -17,7 +17,8 @@ The latest full core positive at `af6f9673`/SDK16 closes **197 reports,
 its source/staging/tool identities, seven native producer bridges, complete
 217-theory inventory and all reports. An exhaustive comparison to the initial
 batch-8 translation finds six changed and two new theories, all covered by this
-full run. Its fault-control replay is still active; see the
+full run. All 18 fault controls in that frozen runner also pass; the later
+internal caller control keeps its separate qualification. See the
 [batch-8 checkpoint](parallel-batch8.md#full-core-positive-checkpoint).
 The historical `f4c23a0a` positive on SDK409 closes 180 reports, 657 goals and
 2,615 leaves. The earlier `29d92b04` run closed those same historical
@@ -95,7 +96,7 @@ proof. These checkpoints do not complete any whole-engine theorem. Integrated
 SDK changes touch Minima storage outside the other lanes' checked source
 closures; worker proofs are not relabeled as runs against the new pin.
 
-The [eighth batch](parallel-batch8.md) is in progress. Its merged
+The [eighth batch](parallel-batch8.md) merges all ten scoped workstreams. Its
 [runner alignment](workstreams/runner-alignment-batch8.md) binds the selected
 target and standalone model paths to immutable original receipts and consumed
 artifacts. Its [stable lease component](workstreams/stable-authority-batch8.md)
@@ -123,8 +124,16 @@ The [resize fallback](workstreams/resize-entry-batch8.md) adds selected-direct
 ordinary/hinted composition over initialized or uninitialized byte states with
 real image loans. Full entry correspondence and the actual Nyxus grow_zeroed
 consumer remain separate missing connections.
-Active and queued lanes remain
-unqualified until their separately recorded acceptance checks finish.
+The [slab embedding](workstreams/slab-embedding-batch8.md) now checks real
+supplied-span cell loans and a nonmonotone free chain through two pops,
+nonfinal release and reuse, while other requested loans remain live. Its
+ordinary classes 0/15 and three-header list fixture do not establish fresh-span
+origin, external capability histories, final return or all-class allocation.
+The [physical follow-up](workstreams/physical-review-batch8.md) tightens the
+trusted projection premise, denies the unproved VecBounds Clone in checked
+clients, and connects every unchanged query producer to its qualified theory.
+Independent source reviews and final integration checks retain their own
+identities in the batch report.
 
 ## Dependency order
 
@@ -134,7 +143,7 @@ unqualified until their separately recorded acceptance checks finish.
 | 1. Physical bytes and capabilities | Live disjoint ranges, correct observations, byte/word correspondence, zeroing and byte preservation, resource construction/transport | Selected raw bodies checked on native 24-byte objects; metadata-only byte permissions and fixed native owner/root/payload composition checked by components; generic physical primitives, built-in Vec/Wasm admission, growth and live payload transport remain conditional | Main/stable providers and typed access |
 | 2. Address geometry and page authority | Checked arithmetic, exact runs, nonoverlap, Control protection, validation, reclamation and counts | 25 source-linked Pool methods checked conditionally; committed Runtime success, validity, exact runs and metadata frames compose for one actual call and an owning repeated caller; general provider/payload transport and some whole-function termination remain open | PageSource adapters and allocation engine |
 | 3. Buddy spans and bins | Valid free forest, reserved/live/free partition, exact split/coalesce and local/global membership | Actual split/coalescing and nonfinal release ingredients checked; supplied-owner existing-bin order-six/seven transition connects to a local MaybeUninit span; general provisioning, external live-span embedding and acquire/release histories remain open | Slab span ownership and direct allocations |
-| 4. Slab slots | Disjoint live/free/bump slots, valid free chains, live counts, list membership and exact release | General chain partition has a separate conditional model; actual native transitions cover empty/singleton lists, not arbitrary physical chains; final dispatch remains conditional and whole ownership open | Allocator/GlobalAlloc, owning values |
+| 4. Slab slots | Disjoint live/free/bump slots, valid free chains, live counts, list membership and exact release | Conditional chain model plus source-selected owning ordinary class-0/15 pop/release/reuse with live neighboring loans and three-header list frames; supplied span and explicit raw/link premises remain; fresh origin, all classes, final return and arbitrary capability histories open | Allocator/GlobalAlloc, owning values |
 | 5. Allocation facade | Layout/alignment, zeroed allocation, failure preservation, resize prefix, ownership token consumption | Ordinary/hinted selected-direct resize composes over MaybeUninit image loans with tail/retirement/refusal frames; full Heap entry, general provider refinement and actual Nyxus grow_zeroed remain open | Runtime heap and Nyxus |
 | 6. Stable storage | Exclusive lease, rounded growth, byte-range bounds, allocation ownership, codecs and flush discipline | Full-domain capacity/I/O bounds and scalar sequencing checked; actual adapter writes on native objects through 4 GiB minus one and reads through 255 bytes; actual lease lifetime checked under a supplied 16-byte native authority; IC-world resource, general lifecycle/VM byte refinement, arenas/codecs/flush open | Hylix and Minima |
 | 7. Owning containers | Element initialization/drop, unique ownership, iterator/borrow lifetime and structural invariants | Retained-region arithmetic and 32-byte projections checked with exact native loan rejection tests; general element/drop/structural and lifetime proofs remain open | Engine collections and module values |
