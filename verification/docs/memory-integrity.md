@@ -6,7 +6,7 @@ in parallel. Full data-structure functionality follows, then Ashroot integrity.
 Unrelated protocol, workflow and cryptographic breadth remains deferred.
 
 This is a priority and acceptance map, not a new proof result. The
-[foundation map](foundation.md) and [batch-9 report](parallel-batch9.md) retain
+[foundation map](foundation.md) and [current batch report](parallel-batch11.md) retain
 the exact qualified sources, bounds, imported laws and remaining gaps. Measure
 progress against the guarantees below; proof-file and tool-test counts do not
 measure application correctness.
@@ -51,9 +51,9 @@ interpretation inputs; SDK admission cannot infer arbitrary business intent.
 | --- | --- | --- |
 | Actual byte owner → Pool → Runtime and retained/Nyxus PageSource adapters | Checked page authority, native byte resources and committed Runtime claim chain | Built-in provider authority, sparse payload transport, distinct owner-domain handoffs, live-byte frames and exclusive release capability |
 | Growth preserves live objects | Capacity arithmetic, selected stable I/O and resize clients | Actual Wasm offset stability and Vec relocation/quiescence, with permissions transported or reconstructed correctly |
-| Fresh allocation → use → final release | Buddy owned spans, slab tickets, split/coalesce and selected facade contracts | Typed same-span header initialization, complete live/free invariants, last-owner return and actual owning Vec/Box caller |
-| Engine storage → durable record bytes | Hylix pool/dirty components, stable lease and Minima publication components | One physical stable domain, exact payload clear/copy/codec effects, cache/deallocation coherence and complete flush/reopen laws |
-| Store ownership → scoped typed access | Directory/epoch and supplied typed-cell guard/binding components | Derive actual Core/Active/frame/tree ownership and global loan premises; preserve them through finish, retirement and conversion |
+| Fresh allocation → use → final release | Buddy owned spans, slab tickets, split/coalesce, fresh class-0 initialization and selected same-image singleton final return | General span/provider construction, complete live/free invariants, all-class allocation/release composition and actual owning Vec/Box caller; the selected final-return contract retains supplied ownership and native projection |
+| Engine storage → durable record bytes | Hylix pool/dirty/cache/codec components and checked one-image copy scheduler; stable lease, Minima byte publication and projected inline page-resource histories | One actual physical stable domain, provider/cache/payload refinement, general codec/reopen laws and complete flush; Minima mutable Rc/RefCell and automatic Drop refinement remain open |
+| Store ownership → scoped typed access | Directory/epoch, actual bounded child transitions and decoded-record Any/take/flush/transfer/retirement components | Derive public Core/frame/tree ownership and global loan premises; close provider TLS, complete decode/miss paths, nonempty finish and natural Context destruction, then compose retirement and conversion |
 
 Prove initialization and invariant preservation for arbitrary admitted operation
 histories where feasible. Fixed layouts, supplied owners and bounded histories
