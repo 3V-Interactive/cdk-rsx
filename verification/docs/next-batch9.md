@@ -8,6 +8,8 @@ integrating assurance review cover the foundation and upper consumers. The
 contains source anchors, contracts, controls, assumptions and feasibility limits.
 This is researched work ready for a subsequent implementation batch, not new
 formal qualification. Historical results remain in [batch 8](parallel-batch8.md).
+Its subsequent authorized implementation and actual qualifications are recorded
+separately in [batch 9](parallel-batch9.md).
 
 ## Current status
 
