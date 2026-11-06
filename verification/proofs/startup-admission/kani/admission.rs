@@ -8,13 +8,13 @@ fn actual_generated_admission_replaces_the_gate() {
     assert!(__cdk_rsx_admit_digest(0,[0;32]));
     let accepted=__cdk_rsx_admit_digest(mode,saved);
     let expected=mode==0 || mode==1 && (saved==[0x11;32] || saved==[0x22;32]);
-    assert!(accepted==expected,"GENERATED_ADMISSION_EXACT_DECISION");
-    assert!(__CDK_RSX_ADMITTED.get()==expected,"GENERATED_ADMISSION_GATE_EQUALS_DECISION");
     kani::cover!(mode==0 && accepted,"install admission is reachable");
     kani::cover!(mode==1 && saved==[0x11;32] && accepted,"current admission is reachable");
     kani::cover!(mode==1 && saved==[0x22;32] && accepted,"predecessor admission is reachable");
     kani::cover!(mode==1 && !accepted,"digest rejection is reachable");
     kani::cover!(mode!=0 && mode!=1 && !accepted,"mode rejection is reachable");
+    assert!(accepted==expected,"GENERATED_ADMISSION_EXACT_DECISION");
+    assert!(__CDK_RSX_ADMITTED.get()==expected,"GENERATED_ADMISSION_GATE_EQUALS_DECISION");
 }
 
 #[kani::proof]
