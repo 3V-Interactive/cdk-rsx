@@ -1,7 +1,10 @@
 # Store child ownership — batch 11
 
 Work begins at factory `c95e4ec5`, SDK
-`16bbcc1f2f4a312631cad3ce74c6b2f044d09cd3`. Qualification is pending.
+`16bbcc1f2f4a312631cad3ce74c6b2f044d09cd3`. Final qualified factory:
+`30f509939754a561ae9f2aed85031b71ab352022`, same SDK. Root independently
+reconsumed all ten original artifacts before this notes-only closure. No SDK
+implementation changed; the runtime-fix counter remains **2**.
 
 The component reuses the [typed conversion embedding](store-conversion-batch10.md)
 and selects complete actual ChildSlot, owner helpers and module_children! macro
@@ -63,3 +66,59 @@ PYTHONPATH=verification/tools python3 -B -m unittest test_store_children
 # Independently consume an original result before changing its producer HEAD:
 python3 verification/tools/store_children.py audit --output /original/run --seal-sha256 ORIGINAL_SEAL
 ```
+
+## Reviewed qualification
+
+The original `all` driver exits **0**. Its seven positive harnesses pass all
+42 authored assertions and seven mandatory covers, with default pointer,
+overflow, allocation and unwinding checks retained. Each of the two semantic
+negatives exits1 at exactly its designated authored assertion, with its cover
+reached and all other checks admitted. The parent-body control is an exact
+resealed source rejection; it executes no proof search.
+
+All outputs below are original ignored directories under `verification/tmp/`:
+
+| Check | Original output suffix | Child exit; authored assertions/covers |
+| --- | --- | --- |
+| Parent publication body | `parent-body-31bc4a21` | Exact source rejection |
+| Actual root/group construction | `ownership-3a25b653` | 0; 6/1 |
+| Live extent observation | `observer-b2dc1af0` | 0; 4/1 |
+| Actual created-orphan retirement | `retirement-ed2faec4` | 0; 6/1 |
+| Actual child attachment | `attach-aaf7dda4` | 0; 7/1 |
+| Actual child take | `take-51eb8418` | 0; 7/1 |
+| Actual child clear | `clear-d9ed4d70` | 0; 4/1 |
+| Wrong-owner/cycle/Context refusals | `refusal-b55c62ae` | 0; 8/1 |
+| False pending-owner claim | `pending-negative-90fd5e17` | 1; 2/1 |
+| False retained-field claim | `take-negative-4ea711b1` | 1; 2/1 |
+
+The exact paths, completion seals, actual exits and inventories are in original
+`store-children-final-map.json`, SHA256
+`7f14bc0d2dfba64ba08f8bb62235e7b5f605a189d50246060b199d6ffb184fa1`.
+`store-children-final-driver.json` records the actual outer0 exit;
+`store-children-final-all.log` retains the original driver output. Each output
+has its original source/tool/input record, canonical stage, complete report,
+actual process record and completion seal. Root rebuilt the canonical selected
+bodies and exact mutation, rechecked source/fragment/command/environment/tool
+bindings and readmitted every report before checking the same identities again.
+That independent audit ran no new compiler or solver. Historical identities
+remain authoritative after this closure; output retention is not promised.
+
+Earlier attempts remain unqualified: the complete pair construction/cleanup
+and transition-only pair histories at `24d60cde`, `e4992a20`, `d620ff5c`,
+`8d53df9c` and `9e6dd6cf` reached the normal90-second cap. Supplied-tree
+replacement at `19568c66`/`replace-62fe43c9` and
+`d3b4411c`/`replace-e43afcfa` also capped, as did the earlier global-unwind36
+orphan caller at `d3b4411c`/`retirement-98d25fdd`. The final orphan
+has its explicitly checked two-iteration population instead. Initial
+`a2a98e58` observer preparation had a guard/field-name type collision; later
+`71298dbf` attachment preparation had a fixture lifetime-brand error. Neither
+compiled into a qualified proof. Earlier successful scoped probes retain their
+`19568c66`, `d3b4411c` and `f2c419f6` producer identities; they are not relabelled
+as final-cohort runs.
+
+All ten admission tests, documentation/index checks and whitespace checks pass.
+The final process audit found no owned proof jobs; the component lease was
+free. Factory and SDK were clean at qualification. Original outputs and the
+worktree remain for integration cleanup. Full-frame/Context completion,
+recursive subtree destruction, replacement and general Nyxus/Wasm ownership
+remain outside the formal export.
