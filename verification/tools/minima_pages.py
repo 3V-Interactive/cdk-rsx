@@ -29,7 +29,7 @@ MANIFEST = Path(__file__).with_suffix('.toml')
 BYTE_WRITER = ROOT / 'verification/proofs/minima-bytes/creusot/memory.rs'
 MEMORY = [kani.PLATFORM / 'memory.rs', *[kani.PLATFORM / ('memory/' + name + '.rs')
            for name in ('error', 'region', 'page_pool')]]
-SUITES = {'raw_transfer': ('prefix.rs', {'storage::proofs::actual_retained_world_raw_block_transfer_and_directory_retirement'})}
+SUITES = {'raw_transfer': ('prefix.rs', {'storage::proofs::actual_retained_world_raw_block_transfer'})}
 NEGATIVES = {}
 NATIVE_TESTS = (
     'borrowed_allocation_preserves_root_counts_and_returns_abandoned_pages',
