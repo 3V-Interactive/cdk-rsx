@@ -69,14 +69,16 @@ class SlabEmbeddingSource(unittest.TestCase):
     def test_closed_exact_import_family_and_independent_word_inventory(self):
         self.assertEqual(set(native.SUITES),{'slab-links','slab-links-negative','slab-chain-geometry',
             'slab-embedding-words','slab-embedding-word-read-negative','slab-embedding-word-write-negative'})
+        sources={str(p.relative_to(native.ROOT)):native.kani.sha(p) for p in native.inputs()}
+        captured=native.capture_manifest(sources)
         for suite,(_,harnesses) in native.WORDS.items():
-            inventory=native.kani.kani_obligations.required(suite,harnesses,manifest=native.manifest())
+            inventory=native.kani.kani_obligations.required(suite,harnesses,manifest=captured.data)
             self.assertEqual(set(inventory),harnesses)
             self.assertTrue(all(any(o.category=='cover' for o in items) for items in inventory.values()))
         with self.assertRaisesRegex(RuntimeError,'family'):
-            native.verify({}, {}, {}, {})
+            native.verify({}, {}, {}, {}, captured)
         with self.assertRaisesRegex(RuntimeError,'family'):
-            native.verify({s:{} for s in (*native.SUITES,'extra')}, {}, {}, {})
+            native.verify({s:{} for s in (*native.SUITES,'extra')}, {}, {}, {}, captured)
 
     def test_actual_producer_staging_and_metadata_protocols_stay_distinct(self):
         for suite in native.SUITES:
