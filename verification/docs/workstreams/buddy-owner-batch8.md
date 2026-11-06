@@ -21,6 +21,9 @@ PageHeader size 88, payload offset 512, and whole-object size/alignment 65536.
 The algorithm's raw base originates at the whole object before field
 projections. It is never derived through a header-only mutable reborrow. No
 whole-object mutable reborrow occurs while the disjoint field loans are live.
+The current projection creates its temporary header/payload references only
+through the parent-derived raw fields; it does not reborrow `image.header` or
+`image.payload` after creating the parent raw pointer.
 
 The checked caller takes this page by value with arbitrary initialized or
 uninitialized payload bytes and constructs only its small fixed seed header.
@@ -37,7 +40,8 @@ This is an admitted concrete initial state, not a reconstruction of the six
 allocations' history. The old spans are represented by one owned byte prefix,
 not six separately issued external capabilities. Allocation while independent
 old mutable borrows remain outside this caller is not covered. Header permissions do not manufacture payload authority:
-safe disjoint fields of that same owned object supply the two permissions.
+disjoint references projected through that same parent raw pointer supply the
+two permissions.
 
 The actual checked transition selects offset 32768, removes its free node,
 executes zero or one split, increments the live count from six to seven and
@@ -59,9 +63,15 @@ arbitrary callers.
 Three local trusted declarations remain visible:
 
 1. `page_parts_proof` is a source-audited native field-layout/origin leaf. Its
-   full body is pinned to parent-raw projections followed by safe disjoint field
-   permissions. The paired native helper and all representation assertions are
-   separately source-bound. This is not a formal Rust provenance/ABI theorem.
+   full body is pinned to parent-raw projections followed by temporary references
+   through those raw fields. The native helper mirrors both reference-to-pointer
+   erasures, and its complete body/layout assertions are source-bound. The
+   original parent-derived pointers remain the allocator base; the narrower
+   permission-constructor return pointers are discarded. This assumes those
+   pointers remain valid for the listed disjoint accesses while the owner stays
+   live and unmoved. It is not a formal Rust provenance/ABI, Stacked Borrows or
+   Tree Borrows theorem, and no Miri result is claimed. See the
+   [physical review follow-up](physical-review-batch8.md).
 2. `page_add` is the narrow standard raw-add leaf for a supplied same-page
    payload origin and in-range byte offset. Its postconditions state both byte
    and MaybeUninit-relative pointer identities. Cross-type pointer arithmetic
