@@ -147,6 +147,38 @@ class PackedNodeAdmission(unittest.TestCase):
                 subject.main()
         self.assertEqual(calls, ['body-control', *subject.SUITES])
 
+    def test_audit_rechecks_actual_child_exit_after_resealing(self):
+        identities = {'factory': 'f' * 40, 'sdk': 'd' * 40, 'factory_status': '', 'sdk_status': ''}
+        with tempfile.TemporaryDirectory() as name, \
+                patch.object(subject.run_receipt, 'checkout', return_value=identities), \
+                patch.object(subject, 'snapshot', return_value={'synthetic-admission-fixture': 'only'}), \
+                patch.object(subject.kani.kani_install, 'verify'):
+            output = Path(name)
+            suite = 'copy-entry'
+            report, manifest = self.report(suite)
+            staged, fragments = subject.stage(output, suite)
+            command = subject.command(output, suite)
+            required = subject.kani.kani_obligations.required('packed-nodes-' + suite,
+                {'proofs::' + subject.SUITES[suite][1]}, manifest=manifest)
+            env = subject.environment(output)
+            subject.run_receipt.write(subject.ROOT, output, {
+                'sources': {'synthetic-admission-fixture': 'only'}, 'staged': staged, 'binaries': {},
+                'sourceFragments': fragments, 'command': command, 'suite': suite, 'scope': subject.SCOPE,
+                'inventory': {h: [o.check() for o in rows] for h, rows in required.items()},
+                'environment': {key: env[key] for key in ('CARGO_HOME', 'RUSTFLAGS', 'RUSTUP_HOME', 'RUSTUP_TOOLCHAIN')}})
+            (output / 'run.log').write_text('Synthetic validator fixture; never verification evidence.\n')
+            (output / 'result.json').write_text(json.dumps(report))
+            (output / 'process.json').write_text(json.dumps({'command': command, 'returncode': 0}))
+            qualification = {'suite': suite, 'child_exit': 0,
+                'summary': subject.validate_report(report, suite, 0, manifest), 'status': 'PASS'}
+            digest = subject.seal(output, qualification)
+            subject.audit(output, digest)
+            (output / 'process.json').write_text(json.dumps({'command': command, 'returncode': 1}))
+            (output / subject.checkpoint_seal.NAME).unlink()
+            digest = subject.seal(output, qualification)
+            with self.assertRaisesRegex(RuntimeError, 'actual child exit/command'):
+                subject.audit(output, digest)
+
 
 if __name__ == '__main__':
     unittest.main()

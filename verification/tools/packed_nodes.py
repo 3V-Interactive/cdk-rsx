@@ -284,6 +284,8 @@ def audit(output, expected_seal):
         expected['main.rs'] = expected['main.rs'].replace(b'Self::key_offset(index + 1),', b'Self::key_offset(index),')
         kani.require(all((output / name).read_bytes() == content for name, content in expected.items()),
                      'Packed-node body control changed')
+        kani.require(data['control'] == 'resealed changed actual open_entry key destination' and data['binaries'] == {},
+                     'Packed-node body-control scope changed')
         try:
             verify_stage(output, 'open')
         except RuntimeError as error:

@@ -153,7 +153,7 @@ fn merge_preserves_concatenated_planes() {
     let parent_raw: [u8; MAX_BYTES] = kani::any();
     let mut left = supplied_node(a, leaf, &left_raw);
     let right = supplied_node(b, leaf, &right_raw);
-    let parent = supplied_node(1, true, &parent_raw);
+    let parent = supplied_node(1, false, &parent_raw);
     M::merge_encoded(&mut left, &parent, 0, &right);
     let query = kani::any::<u8>() as usize;
     kani::assume(query < a + 1 + b);

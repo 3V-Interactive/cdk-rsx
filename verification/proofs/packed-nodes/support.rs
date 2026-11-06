@@ -25,7 +25,7 @@ impl Storage for Captured {
         assert!(bytes.len() <= 582, "CAPTURE_WRITE_FITS_REAL_NODE");
         match block.offset {
             1 => {
-                assert!(self.left.is_none(), "CAPTURE_LEFT_WRITE_ONCE");
+                assert!(self.left.is_none() && self.right.is_some(), "CAPTURE_LEFT_WRITE_ONCE");
                 self.left = Some(bytes.to_vec());
             }
             2 => {
