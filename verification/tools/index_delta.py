@@ -82,7 +82,7 @@ def stage(output, control=None):
     client = (PROOFS / 'client.rs').read_text()
     if control == 'zero-call': client = client.replace('pub fn unchanged_key<', '#[ensures((^storage).additions() == (*storage).additions() + 1)]\npub fn unchanged_key<')
     proof = 'use super::*;\nuse creusot_std::prelude::*;\nuse creusot_std::logic::FSet;\n#[path="stdlib.rs"] mod stdlib;\n' + implementation + attrs + checked + '\n' + client + '\n' + (PROOFS / 'fixture.rs').read_text()
-    creusot.require(not re.search(r'\b(?:trusted|assume|conjure|external_body)\b', proof), 'Unchecked index proof assumption')
+    creusot.require(not re.search(r'\b(?:trusted|ignore|assume|conjure|external_body)\b', proof), 'Unchecked index proof assumption')
     (output / 'src/proof.rs').write_text(proof)
     (output / 'src/stdlib.rs').write_bytes((PROOFS / 'stdlib.rs').read_bytes())
     for name in ('Cargo.toml','Cargo.lock','why3find.json'):(output/name).write_bytes((creusot.PROOF_DIR/name).read_bytes())
