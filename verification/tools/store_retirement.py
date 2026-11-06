@@ -21,6 +21,9 @@ MANIFEST = Path(__file__).with_suffix('.toml')
 STORE = lower.STORE
 SDK = lower.SDK
 SUITES = {
+    'converted-leaf': ('converted_leaf.rs', 'actual_nonunit_child_conversion_replaces_pending_destructor'),
+    'converted-leaf-negative': ('converted_leaf_negative.rs', 'negative_nonunit_child_keeps_old_pending_destructor'),
+    'adoption-negative': ('adoption_negative.rs', 'negative_nonunit_parent_omission_is_not_pending'),
     'adoption': ('adoption.rs', 'actual_nonunit_parent_conversion_adopts_and_omits'),
     'step': ('positive.rs', 'actual_parent_retirement_step_enqueues_owned_descendant'),
     'drain': ('drain.rs', 'actual_leaf_pending_drain_preserves_other_typed_owners'),
@@ -28,9 +31,11 @@ SUITES = {
     'step-negative': ('negative.rs', 'negative_parent_retirement_loses_descendant'),
 }
 NEGATIVES = {'step-negative': 'NEGATIVE_CONTROL_STORE_RECURSIVE_RETIREMENT',
-    'drain-negative': 'NEGATIVE_CONTROL_STORE_DESCENDANT_DRAIN'}
+    'drain-negative': 'NEGATIVE_CONTROL_STORE_DESCENDANT_DRAIN',
+    'adoption-negative': 'NEGATIVE_CONTROL_STORE_NONUNIT_OMISSION',
+    'converted-leaf-negative': 'NEGATIVE_CONTROL_STORE_TARGET_DESTRUCTOR'}
 # Leaf drain has exactly one owner then empty pop; default safety checks stay on.
-LOOP_BOUNDS = lower.LOOP_BOUNDS + ',_RNvMsb_NtCs92CoSSnyEbs_4main5scopeNtB5_7Context23selected_retire_pending.0:2'
+LOOP_BOUNDS = lower.LOOP_BOUNDS.replace(':6', ':2').replace(':7', ':2') + ',_RNvMsb_NtCs92CoSSnyEbs_4main5scopeNtB5_7Context23selected_retire_pending.0:2'
 SCOPE = ('native64 bounded actual Store pending-iteration decomposition, release, typed PhysicalCell '
     'destruction, ChildSlot drop and retiring over supplied four-cell root/parent/descendant/sibling ownership; '
     'step checks parent destruction and exact live descendant enqueue, does not drain descendant; '
@@ -42,7 +47,8 @@ SCOPE = ('native64 bounded actual Store pending-iteration decomposition, release
     'constructor/clear history, full two-generation finish loop, Context Drop/record finalization, '
     'arbitrary trees, Nyxus refinement, Wasm ABI or IC theorem; separate supplied three-cell actual '
     'nonunit parent conversion adopts one child and omits one, stops before pending drain, no combined '
-    'nested child conversion history')
+    'nested child conversion history; separate actual create/nonunit-empty-children to unit-target detached '
+    'conversion checks pending-destructor replacement and target drain, with one native Box neighbor')
 
 
 def require(ok, message):
