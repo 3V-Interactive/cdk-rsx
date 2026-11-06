@@ -19,7 +19,7 @@ class MigrationCommit(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError,'body anchor'):m.kani_source(output,'body')
     def test_formal_source_inventory_is_complete_and_nonvacuous(self):
         manifest=tomllib.loads(m.MANIFEST.read_text())
-        for suite,harness,assertions,covers in [('positive',m.HARNESS,4,2),('semantic',m.NEGATIVE,2,0),('body',m.BODY,2,0)]:
+        for suite,harness,assertions,covers in [('positive',m.HARNESS,5,2),('semantic',m.NEGATIVE,2,0),('body',m.BODY,3,0)]:
             obligations=m.kani.kani_obligations.required('migration-commit-'+suite,{harness},manifest=manifest)[harness]
             self.assertEqual(sum(o.category=='assertion' for o in obligations),assertions)
             self.assertEqual(sum(o.category=='cover' for o in obligations),covers)

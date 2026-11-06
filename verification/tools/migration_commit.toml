@@ -13,13 +13,15 @@
 "root-checked-fatal" = "07384a8a52fe0e9885bae7827ff5c6aa188239efeb30eac7338ec8004a6fc116"
 
 [files]
-"migration-commit/kani/commit.rs" = "4350b7c696309b7771b3e55676fe4eb6e4ab1c45a76fd48b8c90f8712cb69084"
+"migration-commit/kani/commit.rs" = "571122789c4b6c7d0ac690f72d4e2ef22ce9c2c0336f44e2e66c75b5651ffd8e"
+
+"migration-commit/kani/context.rs" = "880eba85b60665f62c3a1b1634ad9ce8dea8fb6f0511334299aab6122f618c65"
 
 [suites.migration-commit-positive]
-"actual_emitted_restore_publishes_only_after_callback_success" = ["migration-commit/kani/commit.rs::actual_emitted_restore_publishes_only_after_callback_success"]
+"actual_emitted_restore_publishes_only_after_callback_success" = ["migration-commit/kani/commit.rs::actual_emitted_restore_publishes_only_after_callback_success", "migration-commit/kani/context.rs::write_saved_digest"]
 
 [suites.migration-commit-semantic]
 "negative_callback_error_publishes_target" = ["migration-commit/kani/commit.rs::negative_callback_error_publishes_target"]
 
 [suites.migration-commit-body]
-"negative_emitted_restore_discards_callback_error" = ["migration-commit/kani/commit.rs::negative_emitted_restore_discards_callback_error"]
+"negative_emitted_restore_discards_callback_error" = ["migration-commit/kani/commit.rs::negative_emitted_restore_discards_callback_error", "migration-commit/kani/context.rs::write_saved_digest"]

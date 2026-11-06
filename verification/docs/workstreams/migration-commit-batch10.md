@@ -32,3 +32,8 @@ but stopped at controlled-context name/lifetime typing errors. The corrected
 context supplies crate aliases, an explicit static LocalKey loan and the typed
 Hylix error constant. These are harness repairs; no SDK change or IC result came
 from either failed preparation attempt.
+
+The first formal attempt at `dca65467` rejected an insufficient unwind bound
+(4) in the controlled 32-byte catalog equality leaf's builtin comparison. The
+harness now declares 40, with all unwinding and safety checks retained. Native
+execution already passed; no canonical IC artifact was built in that attempt.
