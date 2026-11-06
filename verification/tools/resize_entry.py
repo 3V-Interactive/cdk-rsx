@@ -105,19 +105,20 @@ def stage(output, control=None):
     types = [provider_resource.complete_item(source, sig) for sig in (
         '#[repr(C)]\nstruct PageHeader', '#[repr(C, align(16))]\nstruct Slab', 'pub struct AllocatorHeap<')]
     methods = provider_resource.complete_item(source, 'impl<const BANDS: usize, const PAGE_BANDS: usize> AllocatorHeap<')
-    helpers = source[source.index('fn small_class('):source.index('#[cfg(test)]')]
+    helpers = source[source.index('const fn tree_start('):source.index('#[cfg(test)]')]
     page_band = provider_resource.complete_item(source, 'const fn page_band<')
     # These are original bodies without usable success contracts; checked clients
     # prove their slab paths unreachable and call checked direct producers.
     originals = page_band + '\n' + methods + '\n' + helpers
     originals = re.sub(r'(?m)^([ \t]*)((?:pub(?:\([^)]*\))? )?(?:unsafe )?(?:const )?fn )',
         lambda m: m[1] + '#[trusted]\n' + m[1] + m[2], originals)
+    originals = re.sub(r'(?m)^(const (?!fn\b))', '#[trusted]\n#[constant(eval)]\n\\1', originals)
     types_and_originals = '\n'.join(types) + '\n' + originals
     creusot.require('partial_heads' not in types_and_originals, 'Alpha target already present')
     renamed = re.sub(r'\bpartial\b','partial_heads',types_and_originals)
     creusot.require(re.sub(r'\bpartial_heads\b','partial',renamed)==types_and_originals,'Receiver alpha audit')
     priority = provider_resource.complete_item(ALLOCATION.read_text(), '#[repr(transparent)]\npub struct WritePriority')
-    priority = '#[derive(Clone, Copy)]\n' + priority
+    priority = '#[derive(core::clone::Clone, Copy)]\n' + priority
     impl_priority = provider_resource.complete_item(ALLOCATION.read_text(), 'impl WritePriority {')
     impl_priority = re.sub(r'(?m)^(    )((?:pub(?:\([^)]*\))? )?const (?:fn )?)',
         lambda m: m[1] + '#[trusted]\n' + m[1] + ('#[constant(eval)]\n'+m[1] if not m[0].rstrip().endswith('fn') else '') + m[2], impl_priority)
