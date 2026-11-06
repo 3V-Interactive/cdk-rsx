@@ -49,12 +49,12 @@ class StoreRecordsAdmission(unittest.TestCase):
         get = subject.complete_item(subject.complete_item(original, 'impl FrameRecords {'), 'fn get<T: HylixValue>')
         decoded = '        let value = with_storage_read(|storage| load(storage, block)).map_err(failure)?;\n'
         publication = subject.complete_item(source, 'fn selected_publish_decoded<')
-        self.assertEqual(publication[publication.index('{') + 1:publication.rfind('}')].lstrip('\n'),
-            get[get.index(decoded) + len(decoded):get.rfind('}')])
+        self.assertEqual(publication[publication.index('{') + 1:publication.rfind('}')],
+            '\n' + get[get.index(decoded) + len(decoded):get.rfind('}')])
         cached = subject.complete_item(source, 'fn selected_cached<')
         prefix = get[get.index('{') + 1:get.index(decoded)]
         prefix = prefix.replace('return Ok(unsafe { &*pointer });', 'return Ok(Some(unsafe { &*pointer }));')
-        self.assertEqual(cached[cached.index('{') + 1:cached.rfind('}')].lstrip('\n'), prefix + '        Ok(None)\n')
+        self.assertEqual(cached[cached.index('{') + 1:cached.rfind('}')], '\n' + prefix + '        Ok(None)\n')
         flush = subject.complete_item(subject.complete_item(original, 'impl<T: HylixValue> BufferedValue for Buffered<T>'), 'fn flush(')
         projected = subject.complete_item(source, 'fn selected_flush_in(')
         self.assertEqual(projected.replace('fn selected_flush_in(&self, block: Block, storage: &mut dyn Storage)', 'fn flush(&self, block: Block)')
