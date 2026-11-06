@@ -5,8 +5,10 @@ use super::*;
 use super::super::queries::vec_bounds_query::{admitted, query_bound};
 use crate::page_pool::VecBounds;
 
+enum PayloadError { Rejected }
+
 #[ensures(match result { Ok(()) => true, _ => false })]
-fn owned_payload(value: u8, fail: bool) -> Result<(), PoolError> {
+fn owned_payload(value: u8, fail: bool) -> Result<(), PayloadError> {
     let mut image = supplied_image();
     let original = snapshot!(image@);
     {
@@ -51,7 +53,7 @@ fn owned_payload(value: u8, fail: bool) -> Result<(), PoolError> {
         // Checked additions and query effects are not supplied as premises.
         let offset = PAGE_BYTES + 7usize;
         let length = 1usize;
-        let end = offset.checked_add(length).ok_or(PoolError::Invalid)?;
+        let end = offset.checked_add(length).ok_or(PayloadError::Rejected)?;
         let accepted = view.contains_query(offset..end, metadata);
         assert!(accepted);
         // End every metadata loan before obtaining a mutable payload slice.
@@ -71,11 +73,11 @@ fn owned_payload(value: u8, fail: bool) -> Result<(), PoolError> {
         let result = if accepted {
             write_window(selected_page, 7..8, |window| {
                 window[0] = value;
-                if fail { Err(PoolError::Invalid) } else { Ok(23usize) }
+                if fail { Err(PayloadError::Rejected) } else { Ok(23usize) }
             })
-        } else { Err(PoolError::Invalid) };
+        } else { Err(PayloadError::Rejected) };
         assert!(match result { Ok(number) => !fail && number == 23,
-            Err(PoolError::Invalid) => fail, _ => false });
+            Err(PayloadError::Rejected) => fail, _ => false });
         assert!(selected_page[7] == value);
         assert!(root[0] == 0x5au8 && neighbors[7] == 0x77u8);
         proof_assert!(forall<i> 0 <= i && i < selected_page@.len() && i != 7
@@ -112,7 +114,7 @@ fn owned_payload(value: u8, fail: bool) -> Result<(), PoolError> {
     && (^bytes)@ == (^payload)@.subsequence(range.start@, range.end@)
     && f.postcondition_once((bytes,), result))]
 fn write_window<T>(payload: &mut [u8], range: Range<usize>,
-    f: impl FnOnce(&mut [u8]) -> Result<T, PoolError>) -> Result<T, PoolError> {
+    f: impl FnOnce(&mut [u8]) -> Result<T, PayloadError>) -> Result<T, PayloadError> {
     f(&mut payload[range])
 }
 
