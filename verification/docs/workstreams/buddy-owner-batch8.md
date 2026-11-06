@@ -110,6 +110,14 @@ source/staging/tool/obligation validator as the existing full-family gate.
 | Incorrect free complement | `67a75a12` | Retains exact complement length, adds false length one; all 15 reports/97 goals, 351 closed leaves and exactly one open byte-client main leaf. |
 | Changed actual count body | `ffacb1a9` | Changing `live_spans += 1` to `+= 2` fails exactly the acquisition shadow's strict-erasure check before solver qualification. |
 
+| Phase | Ignored output ID |
+| --- | --- |
+| Qualified positive | `buddy-owner-20261106T003317Z-positive-6ce2fa78` |
+| Actual offset control | `buddy-owner-20261106T004550Z-wrong-origin-c673078f` |
+| Complement control | `buddy-owner-20261106T004008Z-wrong-complement-40845546` |
+| Final body erasure | `buddy-owner-20261106T004548Z-erasure-40a828f0` |
+| Complete SDK native witness | `buddy-owner-native-20261106T004549Z-d73c5924` |
+
 The original `67a75a12` run historically called `wrong-origin` added a false
 `None` postcondition. It checks successful return shape, not pointer-origin
 distinguishability, and is not counted as origin coverage. Source `ffacb1a9`
