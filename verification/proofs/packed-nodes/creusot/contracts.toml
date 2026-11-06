@@ -1,0 +1,75 @@
+[methods]
+children_at = '''
+#[requires(count@<=32)]
+#[ensures(result@==8+2*count@)]
+'''
+
+encoded_size = '''
+#[requires(count@<=32)]
+#[ensures(result@==size(count,leaf))]
+'''
+
+key_offset = '''
+#[requires(index@<=33)]
+#[ensures(result@==8+index@)]
+'''
+
+value_offset = '''
+#[requires(count@<=32 && index@<=32)]
+#[ensures(result@==8+count@+index@)]
+'''
+
+open_entry = '''
+#[requires(shape(*node) && node.count@<=31 && index<=node.count)]
+#[ensures(shape(^node) && (^node).count@==node.count@+1 && (^node).leaf==node.leaf)]
+#[ensures(forall<q:Int> 0<=q && q<node.count@+1 && q!=index@ ==> key(^node,q)==key(*node,if q<index@{q}else{q-1}) && value(^node,q)==value(*node,if q<index@{q}else{q-1}))]
+#[ensures(!node.leaf ==> forall<q:Int,b:Int> 0<=q && q<node.count@+2 && q!=index@+1 && 0<=b && b<16 ==> child(^node,q,b)==child(*node,if q<index@+1{q}else{q-1},b))]
+#[ensures(forall<i:Int> 2<=i && i<8 ==> (^node).bytes@[i]==node.bytes@[i])]
+#[ensures((^node).bytes@[0]@==node.count@+1 && (^node).bytes@[1]==0u8)]
+'''
+
+close_entry = '''
+#[requires(shape(*node) && 1<=node.count@ && index<node.count && (node.leaf || child<=node.count))]
+#[ensures(shape(^node) && (^node).count@==node.count@-1 && (^node).leaf==node.leaf)]
+#[ensures(forall<q:Int> 0<=q && q<node.count@-1 ==> key(^node,q)==key(*node,if q<index@{q}else{q+1}) && value(^node,q)==value(*node,if q<index@{q}else{q+1}))]
+#[ensures(!node.leaf ==> forall<q:Int,b:Int> 0<=q && q<node.count@ && 0<=b && b<16 ==> self::child(^node,q,b)==self::child(*node,if q<child@{q}else{q+1},b))]
+#[ensures(forall<i:Int> 2<=i && i<8 ==> (^node).bytes@[i]==node.bytes@[i])]
+#[ensures((^node).bytes@[0]@==node.count@-1 && (^node).bytes@[1]==0u8)]
+'''
+
+truncate_encoded = '''
+#[requires(shape(*node) && count<=node.count)]
+#[ensures(shape(^node) && (^node).count==count && (^node).leaf==node.leaf)]
+#[ensures(forall<q:Int> 0<=q && q<count@ ==> key(^node,q)==key(*node,q) && value(^node,q)==value(*node,q))]
+#[ensures(!node.leaf ==> forall<q:Int,b:Int> 0<=q && q<count@+1 && 0<=b && b<16 ==> child(^node,q,b)==child(*node,q,b))]
+#[ensures(forall<i:Int> 2<=i && i<8 ==> (^node).bytes@[i]==node.bytes@[i])]
+#[ensures((^node).bytes@[0]@==count@ && (^node).bytes@[1]==0u8)]
+'''
+
+copy_entry = '''
+#[requires(shape(*source) && shape(*target) && from<source.count && to<target.count)]
+#[ensures(shape(^target) && (^target).count==target.count && (^target).leaf==target.leaf)]
+#[ensures(forall<i:Int> 0<=i && i<target.bytes@.len() ==> (^target).bytes@[i]==if i==8+to@{key(*source,from@)}else if i==8+target.count@+to@{value(*source,from@)}else{target.bytes@[i]})]
+'''
+
+copy_child = '''
+#[requires(shape(*source) && shape(*target) && !source.leaf && !target.leaf && from<=source.count && to<=target.count)]
+#[ensures(shape(^target) && (^target).count==target.count && (^target).leaf==target.leaf)]
+#[ensures(forall<i:Int> 0<=i && i<target.bytes@.len() ==> (^target).bytes@[i]==if 8+target.count@*2+to@*16<=i && i<8+target.count@*2+(to@+1)*16{source.bytes@[8+source.count@*2+from@*16+i-(8+target.count@*2+to@*16)]}else{target.bytes@[i]})]
+'''
+
+merge_encoded = '''
+#[requires(shape(*left) && shape(*parent) && shape(*right) && index<parent.count)]
+#[requires(left.count@+1+right.count@<=31 && left.leaf==right.leaf)]
+#[ensures(shape(^left) && (^left).count@==left.count@+1+right.count@ && (^left).leaf==left.leaf)]
+#[ensures(forall<q:Int> 0<=q && q<left.count@+1+right.count@ ==> key(^left,q)==if q<left.count@{key(*left,q)}else if q==left.count@{key(*parent,index@)}else{key(*right,q-left.count@-1)})]
+#[ensures(forall<q:Int> 0<=q && q<left.count@+1+right.count@ ==> value(^left,q)==if q<left.count@{value(*left,q)}else if q==left.count@{value(*parent,index@)}else{value(*right,q-left.count@-1)})]
+#[ensures(!left.leaf ==> forall<q:Int,b:Int> 0<=q && q<left.count@+right.count@+2 && 0<=b && b<16 ==> child(^left,q,b)==if q<=left.count@{child(*left,q,b)}else{child(*right,q-left.count@-1,b)})]
+#[ensures(forall<i:Int> 2<=i && i<8 ==> (^left).bytes@[i]==left.bytes@[i])]
+#[ensures((^left).bytes@[0]@==left.count@+1+right.count@ && (^left).bytes@[1]==0u8)]
+'''
+
+[ghost]
+right_children = 'ghost! { copied_slice_points(snapshot!(left.bytes@), snapshot!(right.bytes@), to, from, (right.count+1)*16usize); };'
+right_values = 'ghost! { copied_slice_points(snapshot!(left.bytes@), snapshot!(right.bytes@), to, from, right.count); };'
+right_keys = 'ghost! { copied_slice_points(snapshot!(left.bytes@), snapshot!(right.bytes@), to, NODE_HEADER, right.count); };'
