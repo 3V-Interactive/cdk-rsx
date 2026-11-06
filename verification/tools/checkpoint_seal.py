@@ -24,6 +24,21 @@ def files(output):
     return result
 
 
+def bridge_artifacts(ticket):
+    """Bind the current, already-validated equality/numeric producer ticket files."""
+    result = {}
+    for record in ticket['producers'].values():
+        run_receipt.require(set(record) == {'output', 'exit_code', 'result_sha256', 'log_sha256',
+                                           'inputs_sha256', 'staged_sha256'}, 'Unexpected producer ticket fields')
+        output = Path(record['output'])
+        for name, key in (('result.json', 'result_sha256'), ('run.log', 'log_sha256'), ('inputs.json', 'inputs_sha256')):
+            result[str(output / name)] = record[key]
+        result.update({str(output / name): digest for name, digest in record['staged_sha256'].items()})
+    for compiler in ticket['compilers'].values():
+        result[compiler['path']] = compiler['rustc_sha256']
+    return result
+
+
 def capture(output, *, kind, qualification, external=None, seal_path=None):
     """Call only after the owner's complete qualification/reconsumption gates."""
     output = Path(output)

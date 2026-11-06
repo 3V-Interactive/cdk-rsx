@@ -2,6 +2,7 @@
 from pathlib import Path
 import hashlib
 import json
+import re
 import subprocess
 
 import checkpoint_seal
@@ -94,30 +95,113 @@ def check_audit(path):
     audit = json.loads(path.read_text())
     require(audit['status'] == 'PASS' and audit['qualification_factory'] == BASE and audit['sdk'] == SDK,
             'Historical core audit identity differs')
+    external = {str(path.resolve()): AUDIT_SHA}
     for action in audit['actions']:
         output = path.parent / action['output']
         for name, digest in action['artifact_hashes'].items():
             require(checkpoint_seal.sha(output / name) == digest, 'Historical audited artifact changed: ' + name)
+            external[str(output / name)] = digest
         metadata = json.loads((output / 'inputs.json').read_text())
         run_receipt.verify_staged(output, metadata['staged'])
         for native in action['native']:
             root = Path(native['output'])
             for filename, key in (('result.json', 'result_sha256'), ('run.log', 'log_sha256'), ('inputs.json', 'inputs_sha256')):
                 require(checkpoint_seal.sha(root / filename) == native[key], 'Audited native artifact changed')
+                external[str(root / filename)] = native[key]
             run_receipt.verify_staged(root, native['staged_sha256'])
-    return {'path': str(path.resolve()), 'sha256': AUDIT_SHA, 'actions': len(audit['actions'])}
+            external.update({str(root / name): digest for name, digest in native['staged_sha256'].items()})
+        for compiler in action['compilers'].values():
+            external[compiler['path']] = compiler['rustc_sha256']
+    return {'path': str(path.resolve()), 'sha256': AUDIT_SHA, 'actions': len(audit['actions'])}, external
 
 
-def import_reference(output, role, factory, seal_path, audit=None):
+def extra_artifacts(role, extras, factory):
+    """Bind the exact owner-declared missing records; existing validators establish semantics."""
+    required = {'bins', 'native'} if role == 'buddy' else {'native'} if role in ('slab', 'resize') else set()
+    require(type(extras) is dict and set(extras) - {'cohorts'} == required, 'Incomplete declared external extras')
+    result = {}
+    if 'bins' in extras:
+        require(set(extras['bins']) == {'buddy-bins', 'buddy-bins-negative', 'buddy-bins-heap-negative'},
+                'Complete three-suite buddy bin family required')
+        for root in extras['bins'].values():
+            root = Path(root)
+            metadata = json.loads((root / 'inputs.json').read_text())
+            require(metadata['factory'] == factory and metadata['sdk'] == SDK, 'Buddy bin source differs')
+            run_receipt.verify_staged(root, metadata['staged'])
+            names = {'inputs.json', 'result.json', 'run.log'} | set(metadata['staged'])
+            result.update({str(root / name): checkpoint_seal.sha(root / name) for name in names})
+    if 'native' in extras:
+        declared = extras['native']
+        require(set(declared) == {'record', 'factory'}, 'Exact native record/source required')
+        path = Path(declared['record'])
+        data = json.loads(path.read_text())
+        require(data['checkout'] == {'factory': declared['factory'], 'sdk': SDK}, 'Native witness source differs')
+        result[str(path)] = checkpoint_seal.sha(path)
+        result[data['compiler']['path']] = data['compiler']['sha256']
+        sentinel = {'buddy': 'BUDDY_OWNER_NATIVE_OK', 'slab': 'SLAB_EMBEDDING_NATIVE_OK', 'resize': 'RESIZE_ENTRY_NATIVE_OK'}[role]
+        require(len(data['witnesses']) == 1, 'Complete fixed native witness required')
+        for source, record in data['witnesses'].items():
+            require(set(record['files']) == {'witness.rs', 'witness', 'compile.stdout', 'compile.stderr', 'run.stdout', 'run.stderr'}
+                and record['compile_exit_code'] == record['run_exit_code'] == 0 and record['sentinel'] == sentinel,
+                'Native witness artifact record differs')
+            directory = path.parent / Path(source).stem
+            result.update({str(directory / name): digest for name, digest in record['files'].items()})
+    for root in extras.get('cohorts', []):
+        root = Path(root)
+        result.update({str(root / name): digest for name, digest in checkpoint_seal.files(root).items()})
+    return result
+
+
+def recorded_artifacts(output, role):
+    known = {}
+    bridge_names = {'core': ('equality-bridge.json',), 'claim': ('equality-bridge.json',), 'query': ('equality-bridge.json',),
+                    'buddy': ('numeric-bridge.json', 'bitmap-bridge.json')}.get(role, ())
+    for name in bridge_names:
+        known.update(checkpoint_seal.bridge_artifacts(json.loads((Path(output) / name).read_text())))
+    if role == 'slab':
+        import slab_embedding_native
+        records = json.loads((Path(output) / 'native-imports.json').read_text())['records']
+        require(set(records) == set(slab_embedding_native.SUITES), 'Complete fixed six-suite slab family required')
+        for record in records.values():
+            known.update({str(Path(record['output']) / name): digest for name, digest in record['hashes'].items()})
+    return known
+
+
+def import_reference(output, role, factory, seal_path, audit=None, external_evidence=None, external_sha=None):
     summary, metadata = reconsume(output, role, factory)
     qualification = {'role': role, 'summary': summary, 'review': 'pending owner digest approval; no new SMT'}
+    external = {}
     if role == 'core':
         if Path(output).name == FIXED['core'][1]:
             require(audit is not None, 'Original core historical import requires its independently reviewed audit')
         if audit is not None:
-            qualification['audit'] = check_audit(audit)
+            qualification['audit'], external = check_audit(audit)
+    if external_evidence is not None:
+        path = Path(external_evidence).resolve()
+        require(checkpoint_seal.sha(path) == external_sha, 'Unreviewed external evidence map')
+        evidence = json.loads(path.read_text())
+        require(type(evidence) is dict and set(evidence) == {'files', 'extras'}, 'Invalid external evidence map fields')
+        provided = evidence['files']
+        require(type(provided) is dict and provided and all(Path(name).is_absolute() and '..' not in Path(name).parts
+            and isinstance(digest, str) and re.fullmatch('[0-9a-f]{64}', digest)
+            for name, digest in provided.items()), 'Invalid external evidence digest map')
+        require(all(name not in external or external[name] == digest for name, digest in provided.items()),
+                'External map changes an independently audited digest')
+        required_extras = extra_artifacts(role, evidence['extras'], factory)
+        require(all(provided.get(name) == digest for name, digest in required_extras.items()),
+                'External map omits or changes declared cohort/native extras')
+        external.update(provided)
+        external[str(path)] = external_sha
+        qualification['external_evidence'] = {'path': str(path), 'sha256': external_sha}
+    else:
+        require(role == 'core' and audit is not None, 'Owner-pinned external evidence map required')
+    known = recorded_artifacts(output, role)
+    require(all(external.get(name) == digest for name, digest in known.items()),
+            'External evidence map omits or changes a recorded native producer artifact')
+    external.update(creusot_report.input_hashes([creusot.TOOL / 'share/why3find/packages/creusot'],
+        [creusot.TOOL / 'bin/why3', creusot.TOOL / 'creusot_why3.conf']))
     digest = checkpoint_seal.capture(output, kind='historical-reconsumption', qualification=qualification,
-        seal_path=seal_path)
+        seal_path=seal_path, external=external)
     return digest, summary
 
 
@@ -131,6 +215,7 @@ def references(path, digest):
         record = checkpoint_seal.verify(reference['path'], reference['seal_sha256'], factory=reference['factory'],
             sdk=SDK, tools=creusot.validate_binaries(), seal_path=reference['seal'])
         require(record['qualification']['role'] == role, 'Seal role differs from reviewed map')
+        require(record['external'], 'Checkpoint lacks external evidence bindings')
         summary, _ = reconsume(reference['path'], role, reference['factory'])
         require(summary == record['qualification']['summary'], 'Sealed proof summary differs')
     return data

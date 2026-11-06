@@ -96,6 +96,47 @@ class CheckpointArtifactBinding(unittest.TestCase):
         import creusot
         self.assertIn(Path(seal.__file__), creusot.proof_inputs())
 
+    def test_external_native_artifact_change_or_removal_invalidates_a_seal(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            output = root / 'run'; output.mkdir()
+            native = root / 'native-result.json'; native.write_bytes(b'accepted producer fixture')
+            self.checkpoint(output)
+            (output / seal.NAME).unlink()
+            digest = seal.capture(output, kind='test-only', qualification={}, external={str(native): seal.sha(native)})
+            self.verify(output, digest)
+            native.write_bytes(b'changed producer')
+            with self.assertRaisesRegex(RuntimeError, 'External checkpoint input changed'):
+                self.verify(output, digest)
+            native.unlink()
+            with self.assertRaisesRegex(RuntimeError, 'External checkpoint input changed'):
+                self.verify(output, digest)
+
+    def test_declared_missing_bin_family_or_native_extras_fail_closed(self):
+        for role in ('buddy', 'slab', 'resize'):
+            with self.subTest(role=role), self.assertRaisesRegex(RuntimeError, 'Incomplete declared external extras'):
+                composition.extra_artifacts(role, {}, 'a' * 40)
+        with self.assertRaisesRegex(RuntimeError, 'Complete three-suite buddy bin family'):
+            composition.extra_artifacts('buddy', {'bins': {'buddy-bins': '/missing'}, 'native': {}}, 'a' * 40)
+
+    def test_producer_hashes_are_retained_instead_of_relearned_at_seal_time(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            output = root / 'run'; output.mkdir()
+            self.checkpoint(output); (output / seal.NAME).unlink()
+            producer = root / 'producer'; producer.mkdir()
+            for name in ('inputs.json', 'result.json', 'run.log', 'main.rs'):
+                (producer / name).write_bytes(b'validated producer fixture')
+            record = {'output': str(producer), 'exit_code': 0,
+                      'result_sha256': seal.sha(producer / 'result.json'),
+                      'log_sha256': seal.sha(producer / 'run.log'),
+                      'inputs_sha256': seal.sha(producer / 'inputs.json'),
+                      'staged_sha256': {'main.rs': seal.sha(producer / 'main.rs')}}
+            retained = seal.bridge_artifacts({'producers': {'fixture': record}, 'compilers': {}})
+            (producer / 'result.json').write_bytes(b'replacement result')
+            with self.assertRaisesRegex(RuntimeError, 'External checkpoint input changed'):
+                seal.capture(output, kind='test-only', qualification={}, external=retained)
+
 
 if __name__ == '__main__':
     unittest.main()
