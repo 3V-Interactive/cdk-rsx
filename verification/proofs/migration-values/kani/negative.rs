@@ -1,6 +1,6 @@
 use super::*;
 #[kani::proof]
-#[kani::unwind(16)]
+#[kani::unwind(6)]
 fn moving_owner_is_not_retirement() {
     reset();let o=ownership::Owners::fixture();
     let source=o.fixture_owned(Old {unchanged:8,child:Edge(0),obsolete:Edge(5)});

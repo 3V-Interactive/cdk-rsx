@@ -63,7 +63,7 @@ def staged(suite):
  support=(PROOFS/'support.rs').read_text()
  # A pair contract is needed to typecheck the excluded general-map function.
  support+='\nimpl<A:HylixValue,B:HylixValue> HylixValue for (A,B) {fn pack(&self)->[u8;6]{unimplemented!()}fn unpack(_:[u8;6])->Self{unimplemented!()}fn retire(self,s:&mut dyn Storage)->Result<()>{self.0.retire(s)?;self.1.retire(s)}}\n'
- files={'main.rs':('#![allow(dead_code,unexpected_cfgs,unused_imports)]\nextern crate self as cdk_rsx_engine_hylix;\n'+support+'\nmod ownership;mod transform;\n#[cfg(kani)] mod proofs {include!('+json.dumps(str(PROOFS/'kani'/filename))+');}\nfn main(){}\n').encode(),
+ files={'main.rs':('#![allow(dead_code,unexpected_cfgs,unused_imports)]\nextern crate self as cdk_rsx_engine_hylix;\n'+ 'include!('+json.dumps(str(PROOFS/'contracts.rs'))+');\n'+support+'\nmod ownership;mod transform;\n#[cfg(kani)] mod proofs {include!('+json.dumps(str(PROOFS/'kani'/filename))+');}\nfn main(){}\n').encode(),
   'ownership.rs':owner.encode(),'transform.rs':transform,'map/build.rs':build}
  return files,fragments
 

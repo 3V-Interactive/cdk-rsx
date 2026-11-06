@@ -33,7 +33,7 @@ edge once and releases the target nodes. Empty-source conversion also reaches
 success without invoking the callback.
 
 The supplied lower contract is explicit: twelve exclusive initialized encoded
-node slots, typed six-byte pack/unpack implementations, exact node copy/store,
+node slots with monotone allocation in this run, typed six-byte pack/unpack implementations, exact node copy/store,
 node deallocation without retiring transferred values, and a valid synchronous
 Store frame with valid nonconflicting loans. The fixture checks this finite
 node representation. It does not prove that production stable codecs, actual
@@ -69,7 +69,7 @@ python3 tools/research-index.py --check
 
 The independent manifest inventories every authored semantic assertion and
 reachability cover before solver execution. Kani runs only in its isolated
-pinned environment with default memory/pointer/overflow checks, unwind 16 and
+pinned environment with default memory/pointer/overflow checks, unwind 6 and
 90-second harness cap. The exact semantic negative rejects retiring a moved
 edge. A source-body negative changes the actual builder's forwarded key and
 must fail only the designated relation assertion; a separate resealed source

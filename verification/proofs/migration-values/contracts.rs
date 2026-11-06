@@ -1,0 +1,8 @@
+// Independently inventoried finite embedding obligations. These establish only
+// the supplied node representation; they do not assert a production allocator.
+fn model_node_capacity(count:usize) {assert!(count<=3,"MODEL_NODE_CAPACITY");}
+fn model_fresh_slot(valid:bool) {assert!(valid,"MODEL_FRESH_NODE_SLOT");}
+fn model_unique_release(live:bool) {assert!(live,"MODEL_EXCLUSIVE_NODE_RELEASE");}
+fn model_key_bound(index:usize,count:usize) {assert!(index<count,"MODEL_KEY_BOUND");}
+fn model_value_bound(index:usize,count:usize) {assert!(index<count,"MODEL_VALUE_BOUND");}
+fn model_child_bound(index:usize,count:usize) {assert!(index<=count,"MODEL_CHILD_BOUND");}

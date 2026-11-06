@@ -1,13 +1,14 @@
 [files]
-"migration-values/kani/values.rs" = "2f66f6b7be6c0b87c71ed35eb01fed64998424f91acc7d1e1b23c0f9a723e8a4"
-"migration-values/kani/negative.rs" = "9e8eb255cd8cf24bcc0f633a483792e250a382b4a3ad300193c5640a7873748c"
+"migration-values/kani/values.rs" = "5cc887bd5f49bc64f2581d27e95445b38e3f23111fb8fbc424503d8391cc0243"
+"migration-values/kani/negative.rs" = "6cb593745896c5f6db325b285b3fac14c173a3b416e31698d8f77b1c5e7e9094"
+"migration-values/contracts.rs" = "59ce3c688ad17438cf01d1118187333e24d8b1d6afaf5bb1c1b31f127a15084f"
 
 [suites.migration-values-values]
-"proofs::actual_internal_tree_values_preserve_relation" = ["migration-values/kani/values.rs::actual_internal_tree_values_preserve_relation"]
+"proofs::actual_internal_tree_values_preserve_relation" = ["migration-values/kani/values.rs::actual_internal_tree_values_preserve_relation","migration-values/contracts.rs::model_node_capacity","migration-values/contracts.rs::model_fresh_slot","migration-values/contracts.rs::model_unique_release","migration-values/contracts.rs::model_key_bound","migration-values/contracts.rs::model_value_bound","migration-values/contracts.rs::model_child_bound"]
 "proofs::empty_values_calls_no_converter" = ["migration-values/kani/values.rs::empty_values_calls_no_converter"]
 
 [suites.migration-values-owner-negative]
 "proofs::moving_owner_is_not_retirement" = ["migration-values/kani/negative.rs::moving_owner_is_not_retirement"]
 
 [suites.migration-values-key-body-negative]
-"proofs::actual_internal_tree_values_preserve_relation" = ["migration-values/kani/values.rs::actual_internal_tree_values_preserve_relation"]
+"proofs::actual_internal_tree_values_preserve_relation" = ["migration-values/kani/values.rs::actual_internal_tree_values_preserve_relation","migration-values/contracts.rs::model_node_capacity","migration-values/contracts.rs::model_fresh_slot","migration-values/contracts.rs::model_unique_release","migration-values/contracts.rs::model_key_bound","migration-values/contracts.rs::model_value_bound","migration-values/contracts.rs::model_child_bound"]
