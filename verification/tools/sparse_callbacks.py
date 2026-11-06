@@ -99,8 +99,8 @@ def run(suite):
 ROOT_EXPECTED={
     'impl_VecBounds/contains_root/proof.json':'vc_contains_root',
     **{'impl_VecMemory/'+name+'/proof.json':'vc_'+name+suffix for name,suffix in
-       (('bounds_root',''),('check_range_root',''),('read_root','_T'),('write_root','_T'))},
-    **{name+'/proof.json':'vc_'+name for name in ('root_range_cases','root_read_client','root_write_client')},
+       (('from_bytes_root',''),('into_bytes_root',''),('bounds_root',''),('check_range_root',''),('read_root','_T'),('write_root','_T'))},
+    **{name+'/proof.json':'vc_'+name for name in ('root_range_cases','root_read_client','root_write_client','constructed_root_owner')},
 }
 ROOT_CONTROLS={
     'semantic':('assert!(image.bytes[7] == value);','assert!(image.bytes[7] == value);\n    assert!(!fail || image.bytes[7] != value);'),
@@ -152,7 +152,7 @@ def root_stage(out,control=None):
     names=('with_retained_bytes','with_retained_bytes_mut')
     narrowed_trait='pub unsafe trait Memory {\n'+'\n'.join(item(trait,'fn '+n+'<T>') for n in names)+'\n}'
     narrowed_impl='unsafe impl Memory for VecMemory {\n'+'\n'.join(item(implementation,'fn '+n+'<T>') for n in names)+'\n}'
-    helpers='impl VecMemory {\n'+item(memory,'fn bounds(&self)')+'\n'+item(memory,'fn check_range(&self,')+'\n}'
+    helpers='impl VecMemory {\n'+'\n'.join(item(memory,anchor) for anchor in ('pub fn from_bytes(bytes:','pub fn into_bytes(self)','fn bounds(&self)','fn check_range(&self,'))+'\n}'
     declarations=item(memory,'pub struct VecMemory')+'\n#[derive(Clone, Copy)]\n'+item(memory,'struct VecBounds')
     bounds='\n'.join(item(memory,anchor) for anchor in ('unsafe impl page_pool::Backing for VecBounds','impl VecBounds {','unsafe impl RetainedBounds for VecBounds','fn native_pool_config()'))
     retained=item((native_callbacks.MEMORY.parent/'memory/region.rs').read_text(),'pub unsafe trait RetainedBounds')
