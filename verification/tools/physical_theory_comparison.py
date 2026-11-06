@@ -206,6 +206,7 @@ def compare_core(comparison, references_path, references_sha):
     require(data['invocation'] == checkout, 'Query comparison must use this exact combined source freeze')
     core_original = (checkpoint / 'inputs.json').read_bytes()
     core = json.loads(core_original)
+    checkpoints.core_source_match(core, json.loads((claim_checkpoint / 'inputs.json').read_text()))
     creusot.validate_source()
     binaries = creusot.validate_binaries()
     require(data['tools'] == core['binaries'] == binaries, 'Core/query tools differ')
