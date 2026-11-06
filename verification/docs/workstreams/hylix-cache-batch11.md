@@ -105,3 +105,9 @@ methods, caps and safety checks remain unchanged. Integration also requested
 canonical command and fixed environment-key/value reconsumption, including
 exact native Cargo commands. Synthetic resealed command/settings drift must
 fail that independent admission gate.
+
+The separated empty-cache arbitrary-address caller at `99d764a7` also capped
+90 seconds. Its literal error-string pattern introduced memcmp obligations;
+the next diagnostic checks the corruption variant and exact zero-I/O guarantee
+without requiring error-text equality. This does not alter the selected
+production method or claim a result from either capped run.
