@@ -20,6 +20,7 @@ EXPECTED.update({name + '/proof.json': 'vc_' + name.split('/')[-1] for name in (
     'bit_queries/chunk_matches', 'bit_queries/first_set_bit',
     'claim/owner/owned_payload', 'claim/owner/write_window',
     'claim/owner/supplied_image', 'claim/owner/source_words')})
+EXPECTED['claim/owner/write_window/proof.json'] = 'vc_write_window_T'
 ORIGINAL = vec_bounds.ORIGINAL
 SCOPE = ('native64 little-endian supplied fixed five-page initialized Vec; actual non-root Store query '
          'with same-image metadata permission, loan termination, existing payload permission, '
