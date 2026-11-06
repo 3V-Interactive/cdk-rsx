@@ -56,7 +56,7 @@ fn slab_parts_proof(image: &mut SlabImage)
 // permission alone never authorizes these cell accesses.
 #[trusted]
 #[erasure(<*mut u8>::add)]
-#[requires(32usize <= count && count < 512usize && count % 8usize == 0usize)]
+#[requires(32usize <= count && count < 512usize && count@ % 8 == 0)]
 #[requires((base as *const u8).is_aligned_to_logic(512usize))]
 #[requires((base as *const u8).addr_logic()@ + 511 <= usize::MAX@)]
 #[requires(2 <= cell.val_unsized()@.len() && count@ + cell.val_unsized()@.len() <= 512)]
