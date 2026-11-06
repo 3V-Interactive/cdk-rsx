@@ -88,4 +88,38 @@ cohort before its notes-only closure and merge.
 The SDK remains `16bbcc1f2f4a312631cad3ce74c6b2f044d09cd3` and the confirmed
 runtime-fix counter remains **2**. Component bounds and native/IC distinctions
 are preserved in each linked scope; these counts do not measure application
-coverage. Integrated checks and cleanup are recorded below when complete.
+coverage.
+
+## Integration and cleanup
+
+The complete verification-tool suite passed at factory
+`d59f1148`/SDK `16bbcc1f2f4a312631cad3ce74c6b2f044d09cd3`:
+**870 tests, exit 0**, in 402.408 seconds. Documentation checked 1,865 local
+links across 303 Markdown files; research indexes and whitespace checks pass.
+The command was:
+
+```sh
+PYTHONPATH=verification/tools python3 -B -m unittest discover -f -v -s verification/tools -p 'test_*.py'
+```
+
+Each component retains its independently reviewed original producer identity.
+No fresh combined SMT, compiler, Wasm or IC execution is inferred from this
+integration suite. The sparse frame-control repair and migration native
+provenance repair have separate reviewed producers; unchanged proof stages
+were compared explicitly and their original results were preserved.
+
+All eight experiment branches were merged and their worktrees/SDK clones were
+clean before removal. Root audited process cwd/exe/arguments/environment,
+file descriptors and mappings, checked all component leases were free, then
+removed the eight worktrees and branches, private caches, generated evidence
+and provisioning template. Both owned short PocketIC state roots were removed.
+The integration log was summarized here and removed. Shared pinned verifier,
+compiler and host-tool installations remain available. Authored proof source,
+fixtures and scope notes remain committed; historical raw-output paths in those
+notes are no longer available as fresh proof producers.
+
+The SDK implementation remains unchanged and the confirmed runtime-fix counter
+remains **2**. The next memory/migration work should close built-in provider
+authority and actual callbacks, general allocator/engine ownership, Store record
+finalization/Context destruction, and production codec/tree correspondence.
+Full data-structure and Ashroot proofs follow those explicit contracts.
