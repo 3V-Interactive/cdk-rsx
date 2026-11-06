@@ -23,7 +23,7 @@ for name, (function, _) in NEGATIVES.items():
 SCOPE = ('native64; complete unchanged actual Shared::clear and Shared::claim_pages; '
          'actual Slot/Page/PageDirectory/PageSink and both destination implementations; '
          'Global represents Nyxus allocator; exclusive slices of one supplied initialized three-page native object; '
-         'exact copying Memory fixture and byte-independent publication observer; one reused page, two-row preflight; '
+         'checked per-call uniform-input refinement and full real native fill, byte-independent publication observer; one reused page, two-row preflight; '
          'no actual Root Rc/RefCell adapter, fresh growth, Block ownership, arbitrary histories, IC stable-world or Wasm theorem')
 
 
