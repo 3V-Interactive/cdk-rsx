@@ -122,10 +122,20 @@ def decorated_item(source, name):
     marker = ('unsafe fn ' if name == 'set_free_proof' else 'fn ') + name + '('
     item = complete_item(source, marker)
     index = source.index(item)
-    start = source.rfind('\n\n', 0, index) + 2
-    attributes = source[start:index]
-    creusot.require(attributes.lstrip().startswith('#['), 'Checked helper attributes changed: ' + name)
-    return attributes + item
+    tokens = allocator.kani_obligations.tokens(source)
+    ends, cursor = {}, 0
+    while cursor < len(tokens) and tokens[cursor].offset < index:
+        if tokens[cursor].text == '#' and tokens[cursor + 1].text == '[':
+            end = allocator.kani_obligations.closing(tokens, cursor + 1) + 1
+            ends[end] = cursor
+            cursor = end
+        else:
+            cursor += 1
+    first = cursor
+    while first in ends:
+        first = ends[first]
+    creusot.require(first < cursor, 'Checked helper attributes changed: ' + name)
+    return source[tokens[first].offset:index] + item
 
 
 def stage(output, control=None):
