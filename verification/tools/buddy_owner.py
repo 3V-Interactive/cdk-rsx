@@ -106,7 +106,7 @@ def mutate(proof, control):
     if control is None: return proof
     if control == 'wrong-origin':
         old = '#[ensures(match result { Some(pointer) => pointer as *const u8 == (page_key as *const u8).offset_logic(32768), None => false })]'
-        new = old + '\n    #[ensures(result == None)]'
+        new = old + '\n    #[ensures(match result { Some(pointer) => pointer as *const u8 == (page_key as *const u8).offset_logic(32769), None => false })]'
     elif control == 'wrong-complement':
         old = 'proof_assert!(free_complement.inner.val_unsized()@.len() == if order == 6usize { 16384 } else { 0 });'
         new = old + '\n    proof_assert!(free_complement.inner.val_unsized()@.len() == 1);'

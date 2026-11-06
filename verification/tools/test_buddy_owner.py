@@ -50,7 +50,8 @@ class OwnedAcquireSource(unittest.TestCase):
             self.assertNotEqual(changed, proof)
         changed = owner.mutate(proof, 'wrong-origin')
         self.assertIn('offset_logic(32768), None => false', changed)
-        self.assertIn('#[ensures(result == None)]', changed)
+        self.assertIn('offset_logic(32769), None => false', changed)
+        self.assertNotIn('#[ensures(result == None)]', changed)
 
     def test_adjacent_source_items_retain_only_their_own_complete_attributes(self):
         base=owner.allocator.PROOF.read_text()
