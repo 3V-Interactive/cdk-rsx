@@ -54,8 +54,7 @@ def verify_stage(output, suite):
     import tempfile
     with tempfile.TemporaryDirectory() as directory:
         expected = stage(Path(directory), suite)
-        kani.require(all(run_receipt.regular(output / name) and kani.sha(output / name) == digest
-                         for name, digest in expected.items()), 'Sparse callback exact source changed')
+        run_receipt.verify_staged(output,expected)
 
 def run(suite):
     register(); run_receipt.checkout(ROOT)
@@ -104,7 +103,8 @@ ROOT_EXPECTED={
     **{name+'/proof.json':'vc_'+name for name in ('root_range_cases','root_read_client','root_write_client')},
 }
 ROOT_CONTROLS={
-    'semantic':('assert!(image.bytes[7] == value);','assert!(image.bytes[7] != value);'),
+    'semantic':('assert!(image.bytes[7] == value);','assert!(image.bytes[7] == value);\n    assert!(!fail || image.bytes[7] != value);'),
+    'success-semantic':('assert!(image.bytes[7] == value);','assert!(image.bytes[7] == value);\n    assert!(fail || image.bytes[7] != value);'),
     'erasure':('start.checked_add(len)','start.checked_add(0)'),
     'nonroot':('#[requires(bytes.end <= page_pool::ROOT_BYTES)]',
         '#[requires(self.pages == 2usize && bytes.start == page_pool::PAGE_BYTES && bytes.end == page_pool::PAGE_BYTES + 1usize)]'),
@@ -134,11 +134,15 @@ def audit_root_coma(source,*,source_path=None):
     kani.require(not leaked,'Unchecked MemoryError-derived helper in root Coma: '+str(sorted(leaked)))
 
 
+def audit_stdlib(source):
+    kani.require(hashlib.sha256(source).hexdigest()==STDLIB_SHA256,'Unreviewed root standard-library declarations')
+
+
 def root_stage(out,control=None):
     (out/'src/memory').mkdir(parents=True)
     (out/'src/lib.rs').write_text('#![feature(const_destruct,allocator_api)]\n#![allow(dead_code,unexpected_cfgs)]\n#[cfg(not(all(target_pointer_width="64",target_endian="little")))]\ncompile_error!("root callback proof requires native64 little-endian");\nmod stdlib;mod memory;\n')
     stdlib=(PROOFS/'creusot/stdlib.rs').read_bytes()
-    kani.require(hashlib.sha256(stdlib).hexdigest()==STDLIB_SHA256,'Unreviewed root standard-library declarations')
+    audit_stdlib(stdlib)
     (out/'src/stdlib.rs').write_bytes(stdlib)
     import provider_resource
     item=provider_resource.complete_item; memory=native_callbacks.MEMORY.read_text()
@@ -169,8 +173,7 @@ def verify_root_stage(out,control=None):
     import tempfile
     with tempfile.TemporaryDirectory() as directory:
         expected=root_stage(Path(directory),control)
-        kani.require(all(run_receipt.regular(out/name) and kani.sha(out/name)==digest for name,digest in expected.items()),
-            'Root callback exact source changed')
+        run_receipt.verify_staged(out,expected)
     audit_root_target(out)
 
 def root_originals():
@@ -236,7 +239,7 @@ def root_run(control=None,frontend_only=False):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('suite', choices=(*SUITES,'root-frontend','root-positive','root-semantic','root-erasure','root-nonroot','native','all'), nargs='?', default='all')
+    parser.add_argument('suite', choices=(*SUITES,'root-frontend','root-positive','root-semantic','root-success-semantic','root-erasure','root-nonroot','native','all'), nargs='?', default='all')
     args = parser.parse_args()
     with (kani.TEMP / '.sparse-callbacks.lock').open('w') as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
@@ -244,8 +247,8 @@ def main():
             import vec_bounds
             vec_bounds.complement(False)
         if args.suite=='root-frontend':root_run(frontend_only=True)
-        elif args.suite in ('all','root-positive','root-semantic','root-erasure','root-nonroot'):
-            for control in (None,'semantic','erasure','nonroot') if args.suite=='all' else (None if args.suite=='root-positive' else args.suite.removeprefix('root-'),):root_run(control)
+        elif args.suite in ('all','root-positive','root-semantic','root-success-semantic','root-erasure','root-nonroot'):
+            for control in (None,'semantic','success-semantic','erasure','nonroot') if args.suite=='all' else (None if args.suite=='root-positive' else args.suite.removeprefix('root-'),):root_run(control)
         if args.suite=='all':
             for suite in ('leaves',*NEGATIVES):run(suite)
         elif args.suite in SUITES:run(args.suite)
