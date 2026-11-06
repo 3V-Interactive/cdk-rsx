@@ -77,8 +77,10 @@ cohort before its notes-only closure and merge.
 | Lane | Qualified factory | Reviewed result and remaining boundary |
 | --- | --- | --- |
 | B10-2 [Slab lifetime](workstreams/slab-lifetime-batch10.md) | `3ac3658c` | Actual typed class-0 initialization, first allocation and selected last release from a fresh exclusive span; explicit checked local return seam; full buddy/provider path has finite native evidence |
+| B10-3 [Store frames](workstreams/store-frame-batch10.md) | `35c698df` | Actual Core/Context construction, global Active exclusion and Loan counters/fence; finalization/public owning integration remains finite native evidence |
 | B10-4 [Hylix flush](workstreams/hylix-flush-batch10.md) | `4a558fff` | Exact selected finish consumes real byte owners with a supplied resident lookup and sparse initial image; actual nested-owner conversion, record reuse and reopen have finite full-SDK evidence |
 | B10-5 [Minima bytes](workstreams/minima-bytes-batch10.md) | `23366436` | One full byte owner through sixteen clear writes and selected reused-page publication; explicit source specialization and metadata premises; retained origin and generic whole-engine ownership remain open |
+| B10-8 [Installed migration](workstreams/migration-commit-batch10.md) | `ab7ae3f2` | Actual emitted publication sequencing with controlled callees; three canonical Wasm64 companions demonstrate mixed-engine field conversion, two late failures restoring every old stable byte, successful V2 publication, downgrade refusal and writable KEEP |
 
 The SDK remains `16bbcc1f2f4a312631cad3ce74c6b2f044d09cd3` and the confirmed
 runtime-fix counter remains **2**. Component bounds and native/IC distinctions
