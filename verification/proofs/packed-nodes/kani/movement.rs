@@ -146,19 +146,21 @@ fn copy_child_changes_only_selected_identity_bytes() {
 fn merge_preserves_concatenated_planes() {
     let a = kani::any::<u8>() as usize;
     let b = kani::any::<u8>() as usize;
+    let parent_count = kani::any::<u8>() as usize;
+    let parent_index = kani::any::<u8>() as usize;
     let leaf = kani::any::<bool>();
-    kani::assume(a + 1 + b <= 31);
+    kani::assume(a + 1 + b <= 31 && parent_count >= 1 && parent_count <= 31 && parent_index < parent_count);
     let left_raw: [u8; MAX_BYTES] = kani::any();
     let right_raw: [u8; MAX_BYTES] = kani::any();
     let parent_raw: [u8; MAX_BYTES] = kani::any();
     let mut left = supplied_node(a, leaf, &left_raw);
     let right = supplied_node(b, leaf, &right_raw);
-    let parent = supplied_node(1, false, &parent_raw);
-    M::merge_encoded(&mut left, &parent, 0, &right);
+    let parent = supplied_node(parent_count, false, &parent_raw);
+    M::merge_encoded(&mut left, &parent, parent_index, &right);
     let query = kani::any::<u8>() as usize;
     kani::assume(query < a + 1 + b);
     let expected = if query < a { old_row(&left_raw, a, query) }
-        else if query == a { old_row(&parent_raw, 1, 0) }
+        else if query == a { old_row(&parent_raw, parent_count, parent_index) }
         else { old_row(&right_raw, b, query - a - 1) };
     assert!(row(&left, query) == expected, "MERGE_ROW_CONCATENATION");
     if !leaf {
