@@ -17,6 +17,7 @@ import native_callbacks
 import native_witness
 import provider_resource
 import run_receipt
+import checkpoint_seal
 
 ROOT = creusot.ROOT
 MEMORY = provider_resource.MEMORY
@@ -311,6 +312,10 @@ def run(control=None, translate=False, frontend=False):
         creusot.require_no_fatal_diagnostics(log, ())
         creusot.require(result.returncode == 0, 'VecBounds proof failed: ' + str(output / 'run.log'))
         summary = creusot_report.validate_directory(root, goals, EXPECTED)
+        digest = checkpoint_seal.capture(output, kind='ordinary-positive',
+            qualification={'role': 'query', 'scope': 'query-selected-31', 'summary': summary},
+            external={**inventory.hashes, **checkpoint_seal.bridge_artifacts(bridge)})
+        print('CHECKPOINT_SEAL_SHA256 ' + digest, flush=True)
         status = 'PASS'
     print(json.dumps({'status': status, 'summary': summary, 'output': str(output)}), flush=True)
     return output
