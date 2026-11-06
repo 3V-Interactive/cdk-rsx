@@ -6,24 +6,28 @@ and physical-slot table separate. No SDK implementation is changed.
 
 ## Exact component boundary
 
-The native64 Kani context selects complete actual Root methods, Block/BlockRef
-methods and declarations, PageDirectory methods, and Collection declaration/Drop
-from `cdk-rsx-engine-minima/src/storage.rs`. Only the Nyxus allocator parameter
-is represented by Global; actual std Rc, RefCell, Cell and Vec remain. Exact
-import and original-body checks reject a different source binding or resealed
-staged mutation. Compiler/std and allocation semantics remain trusted.
+The native64 Kani validation suite selects complete actual Root methods and
+uses actual Rc/RefCell/Vec. Mutation suites select the entire owner, validate,
+retire_owner and release bodies except each exact initial Rc/RefCell borrow
+binding. Exclusive Authority references replace those bindings, and the one
+domain expression in owner/validate becomes an explicit supplied parameter.
+All remaining method statements and actual Vec row operations are preserved.
+Only the Nyxus allocator parameter is represented by Global. Exact import and
+body checks reject a different source binding or resealed staged mutation.
+The borrow/lifetime connection to whole Root/Collection/Block execution remains
+an explicit composition seam; compiler/std and allocation semantics are trusted.
 
 Owner checks cover full-width identity validation, an initially empty owner
-table, actual empty Collection retirement, owner reuse, stale rejection,
-exhaustion exclusion and an unchanged neighboring owner. The empty Collection
-constructor is a fixture using the actual `Root::owner`, with an empty actual
-PageDirectory. It is not the complete public Collection constructor. Two-row
+table, selected owner retirement/reuse, stale rejection, exhaustion exclusion
+and an unchanged neighboring owner. A move-only OwnerPermit carries the identity
+returned by the selected owner body into the selected retire_owner body. It is
+not an actual Collection or a proof of its complete constructor/Drop. Two-row
 seeds are admitted well-formed metadata; high-generation seeds do not establish
 a history of 2^64 allocations from a fresh Arena.
 
-Physical checks pair an actual move-only Block with a supplied move-only mutable
-permission to a complete 64KiB native page. Actual Block Drop calls actual
-`Root::release`. Safe split slices from one fresh initialized three-page Kani
+Physical checks pair a private Page ticket with a supplied move-only mutable
+permission to a complete 64KiB native page. Consuming the pair executes the
+source-selected Root::release body. Safe split slices from one fresh initialized three-page Kani
 object frame the header, selected page and neighboring page. The ordinal
 physical-to-native-page mapping and initial valid metadata are supplied fixture
 premises. A metadata ticket alone does not supply the mutable permission.
@@ -69,6 +73,14 @@ PYTHONPATH=verification/tools python3 -m unittest test_minima_generations test_s
 python3 verification/tools/minima_generations.py all
 ```
 
-Qualification is pending. Final source identities, outcomes and remaining
+The initial actual-Root cohort at factory `2fc26392`/SDK16 is not qualified:
+`minima-generations-20261106T002323Z-owners-d3629670` has two mutation harnesses
+reach the unchanged 90-second cap with no completed checks, while actual
+Root::validate passes its 690 report checks. That cohort is not relabeled as a
+pass and is not repeated unchanged. It motivates the explicit method-local
+borrow seam above. An earlier attempt at `721cb1a2` stopped at a harness namespace
+compile error before verification and adds no proof result.
+
+Final qualification is pending. Final source identities, outcomes and remaining
 frontier will be recorded after a clean source freeze. Generated results remain
 ignored under `verification/tmp/`.

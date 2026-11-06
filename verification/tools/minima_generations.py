@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Actual Minima owner/slot retirement and source-selected metadata reservation."""
+"""Actual Minima validation and source-selected generation transitions."""
 from pathlib import Path
 import argparse, datetime, fcntl, hashlib, json, subprocess, sys, tomllib, uuid
 import kani, minima_owner, native_witness, run_receipt, stable_authority
@@ -8,8 +8,9 @@ ROOT=kani.ROOT
 PROOFS=ROOT/'verification/proofs/minima-generations'
 MANIFEST=Path(__file__).with_suffix('.toml')
 SUITES={
- 'owners':('owners.rs',{'proofs::owners::'+n for n in ('actual_full_width_owner_validation_frames_tables','actual_empty_owner_allocation_and_retirement','actual_owner_reuse_and_exhaustion_preserve_neighbor')}),
- 'slots':('slots.rs',{'proofs::slots::'+n for n in ('actual_block_retirement_preserves_owned_page_and_neighbor','selected_reuse_reserves_metadata_without_publishing_zeroed_bytes','actual_exhausted_slot_release_selects_fresh_prefix')}),
+ 'validation':('validation.rs',{'proofs::validation::actual_full_width_owner_validation_frames_tables'}),
+ 'owners':('owners.rs',{'proofs::owners::'+n for n in ('selected_empty_owner_allocation_and_retirement','selected_owner_reuse_and_exhaustion_preserve_neighbor')}),
+ 'slots':('slots.rs',{'proofs::slots::'+n for n in ('selected_block_retirement_preserves_owned_page_and_neighbor','selected_reuse_reserves_metadata_without_publishing_zeroed_bytes','selected_exhausted_slot_release_selects_fresh_prefix')}),
 }
 NEGATIVES={
  'owner-stale':('negative_retired_owner_remains_valid','NEGATIVE_CONTROL_MINIMA_STALE_OWNER'),
@@ -19,7 +20,8 @@ NEGATIVES={
  'neighbor':('negative_reservation_changes_neighbor','NEGATIVE_CONTROL_MINIMA_GENERATION_NEIGHBOR'),
 }
 for name,(function,_) in NEGATIVES.items():SUITES[name]=('negative.rs',{'proofs::'+name.replace('-','_')+'::'+function})
-SCOPE=('native64; complete selected actual Root owner/validate/release/retire, empty Collection Drop and Block Drop; '
+SCOPE=('native64; complete actual Root::validate in validation suite; source-selected Root owner/validate/release/retire bodies '
+ 'over exclusive Authority in other suites; initial Rc/RefCell borrow erased and domain explicitly supplied; '
  'supplied valid two-row tables and whole-page native mutable permissions; Nyxus parameter modeled by Global; '
  'Shared::claim prefix/reused metadata only, NOT clear/growth/Block publication/claim_pages or a physical-world theorem')
 
@@ -51,6 +53,24 @@ def context():
  kani.require('Self::clear' not in update and 'memory' not in planning+update,'Reservation source boundary changed')
  prefix+='fn selected_claim_prefix(authority: &Authority) -> Result<(bool,u64,u64)> {\n'+planning+'\nOk((reused, physical, generation))\n}\n'
  prefix+='fn selected_reuse_metadata(authority: &mut Authority, physical:u64, generation:u64) {\n'+update+'\n}\n'
+ # Method-local binding: retain every body statement except the initial Rc/RefCell
+ # adapter; replace only the source domain expression with a supplied parameter.
+ root_impl=complete_item(source,'impl Root {')
+ for method,signature,mutable in (
+  ('owner','fn selected_owner(authority: &mut Authority, domain:u64) -> Result<CollectionId>',True),
+  ('validate','fn selected_validate(authority: &Authority, domain:u64, id:CollectionId) -> Result<()>',False),
+  ('release','fn selected_release(authority: &mut Authority, page:Page)',True),
+  ('retire_owner','fn selected_retire_owner(authority: &mut Authority, id:CollectionId)',True)):
+  original=complete_item(root_impl,'fn '+method+'(')
+  body=original[original.index('{')+1:original.rfind('}')]
+  binding='        let '+('mut ' if mutable else '')+'authority = self.inner.authority.borrow'+('_mut' if mutable else '')+'();\n'
+  kani.require(body.count(binding)==1,'Minima method borrow seam changed: '+method)
+  body=body.replace(binding,'')
+  count=1 if method in ('owner','validate') else 0
+  kani.require(body.count('self.inner.domain')==count,'Minima method domain seam changed: '+method)
+  body=body.replace('self.inner.domain','domain')
+  kani.require('self.' not in body,'Unbound method receiver: '+method)
+  prefix+='\n'+signature+' {'+body+'}\n';fragments.append(original)
  return prefix,fragments+[planning,update]
 
 def staged(suite):
@@ -70,20 +90,36 @@ def verify_stage(output,suite):
 def directory(label):
  p=kani.TEMP/('minima-generations-'+datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%SZ')+'-'+label+'-'+uuid.uuid4().hex[:8]);p.mkdir();return p
 
+def validate_report(report,suite,code,manifest):
+ key='minima-generations-'+suite
+ summary=kani.validate_report(report,key,code,manifest=manifest)
+ if suite in NEGATIVES:
+  required=kani.kani_obligations.required(key,SUITES[suite][1],manifest=manifest)
+  marker=kani.kani_obligations.normalized(json.dumps(NEGATIVES[suite][1]))
+  designated=[item for items in required.values() for item in items if item.category=='assertion' and item.description==marker]
+  failures=[check for result in report['verification_results']['results'] for check in result['checks'] if check['status']=='Failure']
+  kani.require(len(designated)==1 and kani.kani_obligations.check_identity(failures[0])==designated[0],
+   'Generation negative failed away from its designated source assertion')
+ return summary
+
 def run(suite):
  register();manifest=tomllib.loads(MANIFEST.read_text());key='minima-generations-'+suite
  kani.kani_obligations.required(key,SUITES[suite][1],manifest=manifest)
  run_receipt.checkout(ROOT);paths=inputs();before=stable_authority.snapshot(paths);tools=kani.kani_install.capture(kani.TEMP)
  output=directory(suite);files,fragments=stage(output,suite)
- receipt=run_receipt.write(ROOT,output,{'sources':before,'staged':files,'toolIdentity':tools,'suite':key,
-  'sourceFragments':[hashlib.sha256(part.encode()).hexdigest() for part in fragments],'scope':SCOPE})
  env=kani.environment();env['CARGO_HOME']=str(kani.TEMP/'minima-generations-kani-cargo-home');env['RUSTFLAGS']='--edition=2024 -A dead_code --check-cfg=cfg(test)'
  command=[kani.LAUNCHER/'kani',output/'main.rs','--target-dir',output/'target','-Z','unstable-options','--harness-timeout','90s','--exact','--export-json',output/'result.json']
  for name in sorted(SUITES[suite][1]):command+=['--harness',name]
+ receipt=run_receipt.write(ROOT,output,{'sources':before,'staged':files,'toolIdentity':tools,'suite':key,
+  'sourceFragments':[hashlib.sha256(part.encode()).hexdigest() for part in fragments],'scope':SCOPE,
+  'command':list(map(str,command)),
+  'environment':{name:env[name] for name in ('CARGO_HOME','RUSTFLAGS','RUSTUP_HOME','RUSTUP_TOOLCHAIN')}})
  print('Minima generations',suite,output,flush=True)
  with (output/'run.log').open('w') as log:result=subprocess.run(list(map(str,command)),cwd=ROOT,env=env,stdout=log,stderr=subprocess.STDOUT)
  receipt.verify();kani.require(stable_authority.snapshot(paths)==before,'Generation source changed');kani.kani_install.verify(tools,kani.TEMP);verify_stage(output,suite)
- summary=kani.validate_run(output,key,result.returncode,manifest=manifest)
+ for name in ('result.json','run.log'):kani.require(run_receipt.regular(output/name),'Missing or symlinked generation output: '+name)
+ kani.validate_diagnostics((output/'run.log').read_text())
+ summary=validate_report(json.loads((output/'result.json').read_text()),suite,result.returncode,manifest)
  print(json.dumps({'suite':key,'summary':summary,'output':str(output)}),flush=True)
  return output
 
