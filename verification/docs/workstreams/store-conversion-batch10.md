@@ -8,7 +8,13 @@ commit separately. No product source changes are proposed.
 
 The [runner](../../tools/store_conversion.py) stages the complete actual
 `Context::convert`, `execute_write`, `finish`, `release`, `Upgrade::convert`
-and native TLS `Active` bodies from Store. It retains the actual
+and native TLS `Active` bodies from Store. The formal caller borrows a real
+Context and executes the exact `execute_write` statements after construction,
+then retains that Context. Its implicit Drop and the full public frame are
+outside the formal export; the complete SDK native witness executes both.
+The decomposition changes only the function header and removes its already
+supplied Context constructor, with exact reversible source checks.
+It retains the actual
 `PhysicalCell`, `ModuleRef`, guards, `PhysicalDirectory` and retained-directory
 Store branch. Target selection removes only inactive native Core branches and
 Wasm control adapters; it does not rewrite conversion or frame algorithms.
@@ -68,3 +74,13 @@ reported an insufficient unwind bound of 5 in the actual 32-byte contract
 comparison. Neither attempt is a qualified proof or a runtime defect. The
 corrected inventory uses the existing Store suites’ bound of 36, with unwinding
 assertions retained and the same 90-second per-harness time limit.
+
+The next intact-source detached run reached its authored assertions and cover
+but failed four deallocation checks after conversion and completion, with no
+qualified result. Trace diagnostics place these checks in frame-record buffer
+destruction. Separate unchanged-source empty-record and no-op full-write probes
+pass; the conversion/completion/implicit-Context-Drop composition boundary
+remains unresolved. This is not a confirmed product defect or a declared verifier
+bug. The borrowed-Context component keeps actual conversion and `finish`, while
+excluding that destructor boundary. No check is suppressed, allocator primitive
+stubbed, or Context/FrameRecords representation replaced.
