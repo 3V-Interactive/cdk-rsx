@@ -48,6 +48,23 @@ results remain ignored and are removed after review and process/lease audits.
 The integrating agent reviews and merges ready work, then starts the next
 independent queued area. No push or external deployment is part of this batch.
 
+## Independent review follow-ups
+
+[Astra MAX](reviews/astra-batch8.md) and authenticated actual
+[Opus 5.5 MAX](reviews/opus-batch8.md) independently reviewed the integrated
+eight-area prefix at `b7a223f3`/SDK16. Astra separately reviewed the resize
+fallback and admission repair. Their source reviews do not replace proof runs.
+Both admission findings are fixed, freshly qualified and merged at `af6f9673`.
+The page-authority scope note is corrected.
+
+Three additional isolated lanes address Opus's producer-link audit, internal
+claim-caller control, and buddy-projection/VecBounds-derived-goal precision.
+The full-core lane freezes `af6f9673`/SDK16 and compares every printed theory
+with the retained `36f36a66` translation baseline; it must close its complete
+independent positive inventory before qualification. Later caller/projection
+changes retain their own exact source identities and affected-scope checks.
+These lanes are active, not qualified, until their results are recorded below.
+
 ## Initial integration baseline
 
 At clean factory `36f36a66e1b7a45c6f80247db8817564de91e173`, SDK16, root

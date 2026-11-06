@@ -65,3 +65,24 @@ universal PageSource constructor. Full entry/priority/dispatch correspondence
 and the actual Nyxus backend/grow_zeroed remain open. The 12-report/96-goal/96-leaf
 qualification and twelve native cases keep their original run identities; no
 new compiler, prover, test or native run was performed by this review.
+
+## Admission repair closure
+
+A third independent read-only review inspected clean repair tip
+`3ecae56066575f4b8f55b5de0acec073cb4d4260`, with implementation freeze
+`cef74504878fb83d879a69d9f10f220b001fa033` and SDK16. Both P2 findings are
+closed. Stable/Minima parse retained manifest bytes and bind their digest before
+tool authentication or launch. Stable early-return and target-width negatives
+require the complete authored Obligation identity after ordinary report
+validation. Existing cover, diagnostic, failure-count and duplicate-SDK-site
+checks remain in force. No regression or remaining blocker was found in the
+reviewed repair.
+
+The [repair qualification](../workstreams/admission-repair-batch8.md) records
+79 tests, thirteen fresh Kani reports and two body controls at the implementation
+freeze. Root independently reconsumed those reports, staged receipts and pinned
+tool identities before merging at `af6f9673`. This source review adds no proof
+run or historical relabeling. An unused compiler downloaded into that worker's
+private product cache was not consumed by the isolated Kani runs; root verified
+their compiler identities and removed the unused cache after a process/lease
+audit. The explicit proof-only environment rule now prevents that setup path.
