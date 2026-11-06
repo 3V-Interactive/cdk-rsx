@@ -31,6 +31,12 @@ impl<'a> DirectoryResource<'a> {
     fn retire(self, authority: &mut Authority) {
         selected_collection_drop(&mut { self.blocks }, authority, self.owner);
     }
+    fn retire_owned(self, authority: &mut Authority) -> FreeResource<'a> {
+        let DirectoryResource { owner, mut blocks, mut bytes, .. } = self;
+        let page = blocks[0];
+        selected_collection_drop(&mut blocks, authority, owner);
+        FreeResource { page, bytes: bytes.take().unwrap() }
+    }
 }
 impl<'a> FreeResource<'a> {
     fn reserve(self, authority: &mut Authority) -> ReservedResource<'a> {

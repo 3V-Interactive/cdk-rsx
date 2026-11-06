@@ -36,7 +36,7 @@ class MinimaPagesAdmission(unittest.TestCase):
         self.assertIn('selected_retire_owner(authority, owner)', source)
         self.assertIn('core::mem::replace(page, Page::EMPTY)', source)
         self.assertNotIn('Rc<', source)
-        self.assertEqual(len(fragments), 33)
+        self.assertEqual(len(fragments), 34)
         value = 'let domain = x.domain; source.domain'
         self.assertEqual(subject.replace_exact(value, 'source.domain', 'domain'),
                          'let domain = x.domain; domain')

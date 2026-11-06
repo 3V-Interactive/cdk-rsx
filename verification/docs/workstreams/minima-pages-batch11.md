@@ -26,7 +26,9 @@ selected Drop-body dispatch; actual directory push/truncate and selected release
 then retire the first collection. Reused owner6 and physical reservation8 remain
 independent, with stale owner refusal and the same dirty, unpublished payload.
 The second directory/linear metadata and physical-byte observations survive.
-All page loans rejoin the original image. Clear and publication are not claimed
+All page loans rejoin the original image. A second caller exercises nonempty Collection Drop directly, returning its real
+page capability for reservation while framing the second owner/linear pages.
+Clear and publication are not claimed
 by this reservation component.
 
 Native64/compiler/std/verifier semantics, initialization and lower physical
@@ -56,3 +58,7 @@ The current method exposes the receiver seam explicitly rather than repeating
 whole-object SAT. A finite complete-SDK owning history is separate evidence and
 cannot promote this conditional component to a whole-engine theorem. Confirmed
 runtime fixes remain2; no new runtime finding has been made.
+
+The first projected source `836002d9` stopped before verification at a missing
+NODE_BYTES constant dependency in staging; the canonical geometry inventory now
+includes it. This was a harness compile repair, not a runtime defect.
