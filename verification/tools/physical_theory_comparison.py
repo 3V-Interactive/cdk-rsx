@@ -16,6 +16,7 @@ import uuid
 import creusot
 import creusot_report
 import run_receipt
+import composition_checkpoint as checkpoints
 
 ROOT = creusot.ROOT
 SDK = '16bbcc1f2f4a312631cad3ce74c6b2f044d09cd3'
@@ -92,8 +93,8 @@ sys.path.insert(0, sys.argv[1])
 module = importlib.import_module(sys.argv[2])
 output = pathlib.Path(sys.argv[3])
 module.stage(output)
-expected = module.EXPECTED if sys.argv[2] == 'buddy_owner' else {**module.creusot_report.EXPECTED, **module.NEW}
-data = {'expected': expected, 'original': {name: sorted(goals) for name, goals in getattr(module, 'ORIGINAL', {}).items()},
+expected = {**module.creusot_report.EXPECTED, **module.NEW} if sys.argv[2] == 'vec_bounds' else module.EXPECTED
+data = {'expected': expected, 'original': {name: sorted(goals) for name, goals in getattr(module, 'ORIGINAL', getattr(module, 'ORIGINAL_GOALS', {})).items()},
         'selected': sorted(module.EXPECTED)}
 (output / 'stage-manifest.json').write_text(json.dumps(data, indent=2) + '\\n')
 '''
@@ -118,7 +119,8 @@ def translate_and_print(output, module, metadata, verify):
     creusot.require_no_fatal_diagnostics((output / 'translation.log').read_text(), ())
     require(result.returncode == 0, 'Strict translation failed: ' + str(output / 'translation.log'))
     translation = output / 'verif/page_pool_creusot_rlib'
-    proof = translation / ('proof' if module == 'buddy_owner' else 'page_pool/proof')
+    prefix = {'vec_bounds': 'page_pool/proof', 'resize_entry': 'resize'}.get(module, 'proof')
+    proof = translation / prefix
     inventory = creusot_report.goal_inventory(proof, metadata['expected'], creusot.TOOL / 'bin/why3',
         load_paths=[creusot.TOOL / 'share/why3find/packages/creusot'], config=creusot.TOOL / 'creusot_why3.conf',
         cwd=output, env=env, output_dir=output / 'theories', translation_root=translation,
@@ -186,21 +188,25 @@ def run():
     receipt['comparisons'] = comparisons
     (output / 'comparison.json').write_text(json.dumps(receipt, indent=2) + '\n')
     require(not differences(comparisons['buddy-historical-current']), 'Buddy printed theories changed')
-    require(not differences(comparisons['query-baseline-current']), 'Baseline/current query printed theories changed')
-    if comparisons['query-historical-current']['selected_differences']:
-        print('AFFECTED_QUERY_SMT_REPLAY_REQUIRED', comparisons['query-historical-current']['selected_differences'], flush=True)
+    checkpoints.candidate_delta(comparisons['query-baseline-current'])
+    checkpoints.require_selected_unchanged(comparisons['query-historical-current']['selected_differences'])
     print('COMPARISON_ONLY_COMPLETE', output, flush=True)
 
 
-def compare_core(comparison, checkpoint):
+def compare_core(comparison, references_path, references_sha):
     """Reconsume a completed comparison and the independently qualified core."""
     import vec_bounds
     checkout = run_receipt.checkout(ROOT)
-    comparison, checkpoint = comparison.resolve(), checkpoint.resolve()
+    comparison = comparison.resolve()
+    references = checkpoints.references(references_path, references_sha)
+    checkpoint = Path(references['core']['path'])
+    claim_checkpoint = Path(references['claim']['path'])
     original = (comparison / 'comparison.json').read_bytes()
     data = json.loads(original)
+    require(data['invocation'] == checkout, 'Query comparison must use this exact combined source freeze')
     core_original = (checkpoint / 'inputs.json').read_bytes()
     core = json.loads(core_original)
+    checkpoints.core_source_match(core, json.loads((claim_checkpoint / 'inputs.json').read_text()))
     creusot.validate_source()
     binaries = creusot.validate_binaries()
     require(data['tools'] == core['binaries'] == binaries, 'Core/query tools differ')
@@ -209,13 +215,17 @@ def compare_core(comparison, checkpoint):
             'Wrong full-core checkpoint identity/scope')
     case = data['cases']['query-current']
     query = comparison / 'query-current'
+    query_reference = references['query']
+    require(query_reference['factory'] == checkout['factory'], 'Query proof must qualify this exact combined source freeze')
+    query_delta = compare(Path(query_reference['path']) / 'goal-inventory', query / 'theories')
+    require(not differences(query_delta), 'Fresh query proof context differs from combined translation')
+    staged_source_match(case['staged'], json.loads((Path(query_reference['path']) / 'inputs.json').read_text())['staged'])
     run_receipt.verify_staged(query, case['staged'])
     require(manifest(query / 'theories', '.why') == case['printed'], 'Query printed inventory changed')
     require(all(creusot.sha(Path(path)) == digest for path, digest in case['inventory_inputs'].items()),
             'Query translation/import/tool input changed')
-    require(not differences(data['comparisons']['query-baseline-current'])
-            and not data['comparisons']['query-historical-current']['selected_differences'],
-            'Query has pending affected-scope qualification')
+    checkpoints.candidate_delta(data['comparisons']['query-baseline-current'])
+    checkpoints.require_selected_unchanged(data['comparisons']['query-historical-current']['selected_differences'])
     core_theories = checkpoint / 'goal-inventory'
     before = manifest(core_theories, '.why')
     expected_paths = {'page_pool/proof/' + str(Path(name).parent) + '.why': name
@@ -246,24 +256,86 @@ def compare_core(comparison, checkpoint):
             and report_hashes == {str(path.relative_to(reports)): creusot.sha(path) for path in reports.rglob('proof.json')},
             'Comparison inputs changed')
     (output / 'comparison.json').write_text(json.dumps(record, indent=2) + '\n')
-    require(not result['changed'] and not result['removed'] and set(result['added']) == additions,
+    require(set(result['changed']) == {checkpoints.DELTA}
+            and result['changed'][checkpoints.DELTA] == {'before_sha256': checkpoints.DELTA_BEFORE,
+                                                       'after_sha256': checkpoints.DELTA_AFTER}
+            and not result['removed'] and set(result['added']) == additions,
             'Core/query theory delta requires affected-scope replay: ' + str(output))
+    require((query / 'theories' / checkpoints.DELTA).read_bytes()
+            == (claim_checkpoint / 'goal-inventory' / checkpoints.DELTA).read_bytes(),
+            'Query owning caller differs from the qualified fb theory')
+    record['claim_reference'] = references['claim']
+    record['query_reference'] = query_reference
+    record['query_comparison'] = query_delta
+    record['references_sha256'] = references_sha
+    # All checked and original theories in the claim context must match the
+    # current query context, not just the one overridden caller.
+    claim_comparison = compare(claim_checkpoint / 'goal-inventory', query / 'theories')
+    require(not claim_comparison['changed'] and not claim_comparison['removed']
+            and set(claim_comparison['added']) == additions, 'Claim/query complete context differs')
+    record['claim_comparison'] = claim_comparison
+    record['components'] = {}
+    component_inventories = []
+    for role in ('buddy', 'slab', 'resize'):
+        checkpoints.native_source_match(references[role])
+        component = output / role
+        metadata = stage(ROOT, component, checkpoints.MODULES[role])
+        component_case, inventory = translate_and_print(component, checkpoints.MODULES[role], metadata,
+            lambda: require(run_receipt.checkout(ROOT) == checkout, 'Combined source changed'))
+        reference = Path(references[role]['path'])
+        delta = compare(reference / 'goal-inventory', component / 'theories')
+        require(not differences(delta), role + ' complete printed theory tree differs')
+        previous = json.loads((reference / 'inputs.json').read_text())['staged']
+        staged_source_match(component_case['staged'], previous)
+        inventory.verify()
+        component_inventories.append(inventory)
+        record['components'][role] = {'reference': references[role], 'case': component_case, 'comparison': delta}
+    checkpoints.references(references_path, references_sha)
+    for inventory in component_inventories:
+        inventory.verify()
+    for role, component in record['components'].items():
+        run_receipt.verify_staged(output / role, component['case']['staged'])
+        require(manifest(output / role / 'theories', '.why') == component['case']['printed'], 'Component theories changed')
+    require(run_receipt.checkout(ROOT) == checkout and binaries == creusot.validate_binaries(), 'Combined inputs changed')
+    (output / 'comparison.json').write_text(json.dumps(record, indent=2) + '\n')
     print('CORE_COMPARISON_ONLY_PASS', summary, output, flush=True)
+
+
+def staged_source_match(current, previous):
+    selected = {name: digest for name, digest in current.items()
+                if name.startswith('src/') or name in ('Cargo.toml', 'Cargo.lock', 'why3find.json')}
+    require(selected == previous, 'Component staged source/contract bytes differ')
 
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--comparison', type=Path)
-    parser.add_argument('--core-checkpoint', type=Path)
+    parser.add_argument('--references', type=Path)
+    parser.add_argument('--references-sha256')
+    parser.add_argument('--import-reference', choices=tuple(checkpoints.MODULES))
+    parser.add_argument('--checkpoint', type=Path)
+    parser.add_argument('--factory')
+    parser.add_argument('--historical-core-audit', type=Path)
+    parser.add_argument('--external-evidence', type=Path)
+    parser.add_argument('--external-evidence-sha256')
     args = parser.parse_args()
     try:
-        require(bool(args.comparison) == bool(args.core_checkpoint), 'Both comparison paths are required')
+        require(bool(args.comparison) == bool(args.references) == bool(args.references_sha256), 'Reviewed comparison map required')
+        require(bool(args.external_evidence) == bool(args.external_evidence_sha256), 'Both external evidence pins are required')
         with ExitStack() as stack:
             for name in ('.physical-theory-comparison.lock', '.creusot-runner.lock', '.buddy-owner.lock', '.vec-bounds.lock'):
                 lease = stack.enter_context((creusot.TEMP / name).open('w'))
                 fcntl.flock(lease, fcntl.LOCK_EX | fcntl.LOCK_NB)
-            if args.comparison:
-                compare_core(args.comparison, args.core_checkpoint)
+            if args.import_reference:
+                require(args.checkpoint and args.factory and not args.comparison, 'Historical checkpoint identity required')
+                output = creusot.TEMP / ('composition-reference-' + args.import_reference + '-' + uuid.uuid4().hex[:8])
+                output.mkdir()
+                digest, summary = checkpoints.import_reference(args.checkpoint, args.import_reference, args.factory,
+                    output / 'checkpoint-seal.json', args.historical_core_audit,
+                    args.external_evidence, args.external_evidence_sha256)
+                print('HISTORICAL_RECONSUMPTION_PENDING_OWNER_APPROVAL', digest, summary, output, flush=True)
+            elif args.comparison:
+                compare_core(args.comparison, args.references, args.references_sha256)
             else:
                 run()
     except (RuntimeError, subprocess.CalledProcessError, BlockingIOError) as error:

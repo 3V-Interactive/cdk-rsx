@@ -14,6 +14,7 @@ import tomllib
 import uuid
 import creusot_report
 import run_receipt
+import checkpoint_seal
 import equality_bridge
 import standard_contracts
 
@@ -452,7 +453,7 @@ def stage(output):
 
 def proof_inputs(extra=()):
     return [PRODUCT, *PROOF_FILES, *ERASURE_TARGETS, *FRONTEND_PATCHES, NIX_EXPRESSION,
-            Path(__file__), Path(__file__).with_suffix('.toml'), Path(run_receipt.__file__),
+            Path(__file__), Path(__file__).with_suffix('.toml'), Path(run_receipt.__file__), Path(checkpoint_seal.__file__),
             Path(creusot_report.__file__), Path(standard_contracts.__file__), *[PROOF_DIR / name for name in
                ('Cargo.toml', 'Cargo.lock', 'why3find.json')], *extra]
 
@@ -610,6 +611,10 @@ def run(translate_only, control=None, *, extra_inputs=(), scope='all'):
             {name: inventory.goals[name] for name in expected}, expected=expected)
     else:
         summary = creusot_report.validate_directory(proof_root, inventory)
+    seal = checkpoint_seal.capture(output, kind='ordinary-positive',
+        qualification={'scope': scope, 'summary': summary},
+        external={**inventory.hashes, **checkpoint_seal.bridge_artifacts(bridge)})
+    print('CHECKPOINT_SEAL_SHA256 ' + seal, flush=True)
     print(json.dumps({'status': 'PASS', 'scope': scope, 'summary': summary, 'output': str(output)}, indent=2))
 
 
