@@ -26,6 +26,10 @@ SUITES = {
     'pending-negative': ('negative.rs', 'negative_attached_child_remains_pending'),
 }
 NEGATIVES = {'pending-negative': 'NEGATIVE_CONTROL_STORE_CHILD_PENDING'}
+# Source-fixed loop identities under the pinned proof compiler. A smaller bound
+# retains CBMC's unwinding assertions: any longer admitted path must fail.
+RETAIN_LOOP = '_RINvMs_NtCs6xMQmN1AWUs_5alloc3vecINtB5_3VecNtNtCs92CoSSnyEbs_4main5scope7PendingE10retain_mutNCINvB2_6retainNCINvMs0_BH_NtBH_7Context6attachNtBJ_4NodeEs0_0E0EBJ_'
+LOOP_BOUNDS = ','.join(RETAIN_LOOP + '.' + str(index) + ':4' for index in (0, 1))
 SCOPE = ('native64 bounded actual retained-directory Store, Context/Active and ChildSlot ownership; '
     'actual Scope create/make_root/attach/detach/bind; actual module_children expansion; '
     'lane-local Allocator forwards Global allocation/deallocation and checks live numeric extents '
@@ -138,13 +142,14 @@ def seal(output, record):
 
 def run(suite):
     register()
-    run_receipt.checkout(ROOT)
+    checkout = run_receipt.checkout(ROOT)
     paths = sources()
     before = snapshot(paths)
     manifest = tomllib.loads(MANIFEST.read_text())
     key = 'store-children-' + suite
     kani.kani_obligations.required(key, kani.EXPECTED_HARNESSES[key], manifest=manifest)
     tools = kani.kani_install.capture(kani.TEMP)
+    require(run_receipt.checkout(ROOT) == checkout, 'checkout changed during authentication')
     output = directory(suite)
     files, fragments = stage(output, suite)
     env = kani.environment()
@@ -153,6 +158,7 @@ def run(suite):
     command = list(map(str, [kani.LAUNCHER / 'kani', output / 'main.rs', '--target-dir', output / 'target',
         '-Z', 'unstable-options', '--harness-timeout', '90s', '--exact', '--export-json', output / 'result.json',
         '--harness', 'proofs::' + SUITES[suite][1]]))
+    command += ['--cbmc-args', '--unwindset', LOOP_BOUNDS]
     receipt = run_receipt.write(ROOT, output, {'sources': before, 'staged': files, 'toolIdentity': tools,
         'sourceFragments': [hashlib.sha256(item.encode()).hexdigest() for item in fragments], 'scope': SCOPE,
         'suite': suite, 'command': command, 'manifest_sha256': kani.sha(MANIFEST),
@@ -176,7 +182,7 @@ def run(suite):
 
 
 def body_control():
-    run_receipt.checkout(ROOT)
+    checkout = run_receipt.checkout(ROOT)
     paths = sources()
     before = snapshot(paths)
     output = directory('parent-body')
@@ -185,6 +191,7 @@ def body_control():
     original = path.read_text()
     path.write_text(replace_once(original, '            s.parent = owner;', '            s.parent = Identity::NONE;'))
     files['main.rs'] = kani.sha(path)
+    require(run_receipt.checkout(ROOT) == checkout, 'checkout changed before body admission')
     receipt = run_receipt.write(ROOT, output, {'sources': before, 'staged': files, 'control': 'resealed actual parent update'})
     try:
         verify_stage(output, 'ownership')
