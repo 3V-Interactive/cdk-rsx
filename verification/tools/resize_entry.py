@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Qualify full fixed-direct Heap entries; no general slab/provider theorem."""
+"""Check direct classifier/guard facts and selected ordinary/hinted resize bodies."""
 from pathlib import Path
 import argparse
 import datetime
