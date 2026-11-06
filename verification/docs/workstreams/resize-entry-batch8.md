@@ -20,6 +20,9 @@ contains `allocate` at 150, `release` at 208, `resize_layout` at 259,
 `small_class` at 513 and `run_geometry` at 572. The
 [checked proof](../../proofs/allocator/creusot/resize_entry.rs) uses native64
 fixed layouts `(size=37,align=65536)` to `(size=65537,align=65536)`.
+The staged selected allocation/release arms are specialized to
+`&mut ResizeSource`; the staged resize suffix takes `priority` as a parameter.
+The owning caller supplies `WritePriority(128)`, the SDK's `MIXED` value.
 
 - The complete actual classifier proves `None` for page-aligned layouts; the
   complete actual geometry proves one/two pages and alignment one.
@@ -50,6 +53,10 @@ movement or `Some(false)` after refusal, with the image-state theorem above.
 No huge concrete array is unfolded. Native witnesses below construct aligned
 images matching this admission; the deductive caller does not claim a universal
 native-allocation or page-provisioning constructor.
+
+The [owning-caller review follow-up](resize-owning-review-batch8.md) adds separate
+post-rejoin refusal/move controls. The original qualification below retains its
+historical source and output identities.
 
 ## Qualification
 
