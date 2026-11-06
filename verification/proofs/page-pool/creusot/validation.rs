@@ -215,6 +215,7 @@ impl<B: Backing + provider::ResourceBacking> Pool<B> {
                     checked
                 }
             };
+            proof_assert!(boundary_prefix(*image, table, summary, BOUNDARY_WORDS@));
             proof_assert!(boundary_consistent(*image, table, summary));
             checked
         }
