@@ -12,13 +12,16 @@ import uuid
 import creusot
 import creusot_report
 import run_receipt
+import slab_allocation_fragment
+import slab_release_fragment
 from provider_resource import complete_item
 
 ROOT = creusot.ROOT
 PRODUCT = ROOT / 'cdk-rsx/ver1/crates/cdk-rsx-platform/src/transient.rs'
 PROOF = ROOT / 'verification/proofs/allocator/creusot/slab_embedding.rs'
+FIXTURE = ROOT / 'verification/proofs/allocator/shared/slab_embedding_source.rs'
 EXPECTED = {'impl_AllocatorHeap/' + name + '/proof.json': 'vc_' + name
-            for name in ('unlink_slab_proof',)}
+            for name in ('unlink_slab_proof', 'partial_allocate_proof', 'nonfinal_release_proof')}
 EXPECTED['populated_list_witness/proof.json'] = 'vc_populated_list_witness'
 SCOPE = ('Native64 ordinary Heap, classes0/15, supplied live slab headers; '
          'exact actual local list bodies; no fresh span or final return')
@@ -42,6 +45,23 @@ def stage(output, control=None):
     methods = [complete_item(source, '    unsafe fn ' + name + '(')
                for name in ('link_slab', 'unlink_slab')]
     methods = [item.replace('self.partial[', 'self.partial_heads[') for item in methods]
+    allocation, _ = slab_allocation_fragment.stage(source.encode())
+    partial = complete_item(allocation.decode(), '    unsafe fn proof_partial_allocate(')
+    methods.append(partial.replace('fn proof_partial_allocate(', 'fn partial_allocate('))
+    released, _ = slab_release_fragment.nonfinal(source.encode())
+    prefix = slab_release_fragment.between(released,
+        b'                let was_full =', b'            was_full\n').decode()
+    tail = slab_release_fragment.between(released,
+        b'                    let index =', b'        }\n    }\n}\n').decode()
+    methods.append('    unsafe fn nonfinal_release(&mut self, pointer: *mut u8, slab: *mut Slab, '
+        'class: usize) {\n        unsafe {\n' + prefix + tail + '        }\n    }')
+    geometry = []
+    for name, value in (('stride', 'if class == 0usize { 8usize } else { 128usize }'),
+                        ('slots', 'if class == 0usize { 28usize } else { 3usize }')):
+        geometry.append('#[trusted]\n#[requires(class == 0usize || class == 15usize)]\n'
+            + '#[ensures(result == ' + value + ')]\n' + complete_item(source, 'fn ' + name + '('))
+    geometry.append('#[trusted]\n' + complete_item(source, 'fn span_bytes('))
+    fixture = FIXTURE.read_text().replace(complete_item(FIXTURE.read_text(), 'fn slab_image_parts('), '')
     (output / 'src').mkdir()
     (output / 'src/lib.rs').write_text('#![allow(dead_code)]\n#![recursion_limit="256"]\n'
         '#[cfg(not(all(target_pointer_width="64", target_endian="little")))]\n'
@@ -49,7 +69,7 @@ def stage(output, control=None):
         'use creusot_std::prelude::*;\nuse core::ptr;\n' + '\n'.join(constants)
         + '\n#[repr(C)]\n' + complete_item(source, 'struct PageHeader {')
         + '\n' + complete_item(source, '#[repr(C, align(16))]\nstruct Slab')
-        + '\n' + renamed + '\ntype Heap=AllocatorHeap<2,1>;\nimpl Heap {\n'
+        + '\n' + renamed + '\ntype Heap=AllocatorHeap<2,1>;\n' + '\n'.join(geometry) + '\n' + fixture + '\nimpl Heap {\n'
         + '\n'.join('    #[trusted]\n' + item for item in methods) + '\n}\n'
         + '#[path="slab_embedding.rs"] mod proof;\n')
     (output / 'src/slab_embedding.rs').write_bytes(PROOF.read_bytes())
@@ -61,7 +81,8 @@ def stage(output, control=None):
 def run(control=None, translate_only=False):
     creusot.validate_source()
     binaries = creusot.validate_binaries()
-    paths = [PROOF, PRODUCT, Path(__file__), Path(creusot.__file__),
+    paths = [PROOF, FIXTURE, PRODUCT, Path(__file__), Path(creusot.__file__),
+        Path(slab_allocation_fragment.__file__), Path(slab_release_fragment.__file__),
         Path(creusot.__file__).with_suffix('.toml'), Path(creusot_report.__file__),
         Path(run_receipt.__file__), ROOT / 'verification/tools/provider_resource.py',
         ROOT / 'verification/tools/creusot_frontend.py', *creusot.FRONTEND_PATCHES,
