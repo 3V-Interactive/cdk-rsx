@@ -1,5 +1,7 @@
 #[kani::proof]
-#[kani::unwind(40)]
+// The supplied world has3 slots and at most1 directory entry. Every executed
+// loop is bounded by3; all ordinary unwinding assertions remain enabled.
+#[kani::unwind(5)]
 fn actual_retained_world_raw_block_transfer_and_directory_retirement() {
     let world = retained_world();
     let root = world.arena.root();
