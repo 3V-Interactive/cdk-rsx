@@ -19,4 +19,7 @@ impl<'i> Context<'i> {
     pub(crate) fn fixture_try_detach<M: ModuleMemory>(&self, owner: Identity, id: Identity) -> Result<Detached<'_, M>> {
         self.detach::<M>(owner, id)
     }
+    pub(crate) fn fixture_ticket<'s, M: ModuleMemory>(&'s self, reference: ModuleRef<M>) -> Detached<'s, M> {
+        Detached { reference, scope: (self as *const Context<'_>).cast(), marker: PhantomData }
+    }
 }

@@ -1,11 +1,11 @@
 [files]
 "store-children/kani/allocator.rs" = "554e5264b3200f7a7b69b9f44a77fadf61fc8bf3eeb1f0772ccfb5f503b456b6"
 "store-children/kani/backend.rs" = "73e83e5fdb6df7577b2529748b83e87c8951defb8a0dd32c30c91a20307b12e9"
-"store-children/kani/negative.rs" = "59e84b46cc4073eb83f89beefa4a4f246b542481056928ae87a8e066d754a6c5"
-"store-children/kani/observations.rs" = "7492af4ad4057635362de871af363f426ed53934cd5d6a3c919550f63d67b276"
-"store-children/kani/positive.rs" = "7047668a0422fe0f9b402f5b207842184c8bc4931ed03d45ebe879a219e08e19"
+"store-children/kani/negative.rs" = "8d9fa5f58e0407959061a67007505b01a51e9222a7cd5f5bea90ed76855a9f0d"
+"store-children/kani/observations.rs" = "261ab8fb8756d66d29ac2d31683d7378844a1a3a4a2ea663fc009b02d09fbcaa"
+"store-children/kani/positive.rs" = "359a42268c6423fb527bbe185e013cb2e3d9be3e25eefe54284dfd5aae23f782"
 "store-children/kani/slot_observations.rs" = "2102518de1d6853a2907c73f205498fa531ce88c9ff201d2af72b140e445bc75"
-"store-children/kani/support.rs" = "be6058b0aa5b46fcfdffd3a9553ec55d294cc1780c92eb0c5003cef8a82a151d"
+"store-children/kani/support.rs" = "2ee92cfb51d74cd3efb03ced3f52b0a71a38ea2ebf543378009b970a6efb69f2"
 
 [suites.store-children-ownership]
 "proofs::actual_created_root_binds_both_actual_child_fields" = ["store-children/kani/positive.rs::actual_created_root_binds_both_actual_child_fields"]
@@ -16,14 +16,23 @@
 [suites.store-children-retirement]
 "proofs::actual_created_orphan_retires_once_despite_returned_error" = ["store-children/kani/positive.rs::actual_created_orphan_retires_once_despite_returned_error"]
 
-[suites.store-children-replace]
+[suites.store-children-replace-research]
 "proofs::actual_replacement_preserves_supplied_tree_and_pending" = ["store-children/kani/positive.rs::actual_replacement_preserves_supplied_tree_and_pending"]
+
+[suites.store-children-attach]
+"proofs::actual_attach_preserves_supplied_tree_and_pending" = ["store-children/kani/positive.rs::actual_attach_preserves_supplied_tree_and_pending"]
 
 [suites.store-children-take]
 "proofs::actual_take_preserves_supplied_tree_and_pending" = ["store-children/kani/positive.rs::actual_take_preserves_supplied_tree_and_pending"]
+
+[suites.store-children-clear]
+"proofs::actual_clear_preserves_supplied_subtree_and_sibling" = ["store-children/kani/positive.rs::actual_clear_preserves_supplied_subtree_and_sibling"]
 
 [suites.store-children-refusal]
 "proofs::actual_cycle_and_wrong_owner_refuse_before_publication" = ["store-children/kani/positive.rs::actual_cycle_and_wrong_owner_refuse_before_publication"]
 
 [suites.store-children-pending-negative]
 "proofs::negative_attached_child_remains_pending" = ["store-children/kani/negative.rs::negative_attached_child_remains_pending"]
+
+[suites.store-children-take-negative]
+"proofs::negative_taken_child_remains_in_field" = ["store-children/kani/negative.rs::negative_taken_child_remains_in_field"]

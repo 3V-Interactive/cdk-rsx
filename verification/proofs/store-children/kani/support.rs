@@ -68,3 +68,11 @@ impl SuppliedTree {
         Self { root, child, grandchild, sibling }
     }
 }
+fn supplied_detached_child(cx: &scope::Context<'_>, tree: &SuppliedTree) {
+    cx.store.update(tree.child.identity(), |slot| {
+        slot.state = backend::DETACHED;
+        slot.parent = Identity::NONE;
+    }).unwrap();
+    tree.root.fields().child.fixture_seed(Identity::NONE);
+    cx.fixture_seed_pending(tree.child.reference);
+}

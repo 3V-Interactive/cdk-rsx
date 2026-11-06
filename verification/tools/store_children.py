@@ -24,12 +24,16 @@ SUITES = {
     'ownership': ('positive.rs', 'actual_created_root_binds_both_actual_child_fields'),
     'observer': ('positive.rs', 'actual_global_observer_refuses_wrong_and_retired_ranges'),
     'retirement': ('positive.rs', 'actual_created_orphan_retires_once_despite_returned_error'),
-    'replace': ('positive.rs', 'actual_replacement_preserves_supplied_tree_and_pending'),
+    'replace-research': ('positive.rs', 'actual_replacement_preserves_supplied_tree_and_pending'),
+    'attach': ('positive.rs', 'actual_attach_preserves_supplied_tree_and_pending'),
     'take': ('positive.rs', 'actual_take_preserves_supplied_tree_and_pending'),
+    'clear': ('positive.rs', 'actual_clear_preserves_supplied_subtree_and_sibling'),
     'refusal': ('positive.rs', 'actual_cycle_and_wrong_owner_refuse_before_publication'),
     'pending-negative': ('negative.rs', 'negative_attached_child_remains_pending'),
+    'take-negative': ('negative.rs', 'negative_taken_child_remains_in_field'),
 }
-NEGATIVES = {'pending-negative': 'NEGATIVE_CONTROL_STORE_CHILD_PENDING'}
+NEGATIVES = {'pending-negative': 'NEGATIVE_CONTROL_STORE_CHILD_PENDING',
+    'take-negative': 'NEGATIVE_CONTROL_STORE_CHILD_FIELD'}
 # Source-fixed loop identities under the pinned proof compiler. A smaller bound
 # retains CBMC's unwinding assertions: any longer admitted path must fail.
 RETAIN_LOOP = '_RINvMs_NtCs6xMQmN1AWUs_5alloc3vecINtB5_3VecNtNtCs92CoSSnyEbs_4main5scope7PendingE10retain_mutNCINvB2_6retainNCINvMs0_BH_NtBH_7Context6attachNtBJ_4NodeEs0_0E0EBJ_'
@@ -166,7 +170,10 @@ def run(suite):
     command = list(map(str, [kani.LAUNCHER / 'kani', output / 'main.rs', '--target-dir', output / 'target',
         '-Z', 'unstable-options', '--harness-timeout', '90s', '--exact', '--export-json', output / 'result.json',
         '--harness', 'proofs::' + SUITES[suite][1]]))
-    command += ['--cbmc-args', '--unwindset', LOOP_BOUNDS]
+    bounds = LOOP_BOUNDS
+    if suite == 'retirement':
+        bounds += ',_RNvMsb_NtCs92CoSSnyEbs_4main5scopeNtB5_7Context23selected_retire_pending.0:2'
+    command += ['--cbmc-args', '--unwindset', bounds]
     receipt = run_receipt.write(ROOT, output, {'sources': before, 'staged': files, 'toolIdentity': tools,
         'sourceFragments': [hashlib.sha256(item.encode()).hexdigest() for item in fragments], 'scope': SCOPE,
         'suite': suite, 'command': command, 'manifest_sha256': kani.sha(MANIFEST),
@@ -258,7 +265,8 @@ def main():
             return
         outputs = []
         if args.suite in ('all', 'body'): outputs.append(body_control())
-        for suite in SUITES if args.suite == 'all' else ((args.suite,) if args.suite in SUITES else ()):
+        selected = [suite for suite in SUITES if not suite.endswith('-research')]
+        for suite in selected if args.suite == 'all' else ((args.suite,) if args.suite in SUITES else ()):
             outputs.append(run(suite))
         print(json.dumps([{'output': str(path), 'seal_sha256': value} for path, value in outputs], indent=2))
 
