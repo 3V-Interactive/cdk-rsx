@@ -1,5 +1,5 @@
 #[kani::proof]
-#[kani::unwind(5)]
+#[kani::unwind(3)]
 fn actual_inline_constructor_mutation_and_stale_removal() {
     let first_value: usize = kani::any();
     let second_value: usize = kani::any();

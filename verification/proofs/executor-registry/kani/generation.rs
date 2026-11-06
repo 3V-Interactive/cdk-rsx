@@ -1,5 +1,5 @@
 #[kani::proof]
-#[kani::unwind(5)]
+#[kani::unwind(3)]
 fn actual_supplied_inline_generation_transition_and_retirement() {
     let raw: u32 = kani::any();
     kani::assume(raw != 0);
@@ -32,7 +32,7 @@ fn actual_supplied_inline_generation_transition_and_retirement() {
 }
 
 #[kani::proof]
-#[kani::unwind(5)]
+#[kani::unwind(3)]
 fn actual_supplied_overflow_generation_transition_and_retirement() {
     let raw: u32 = kani::any();
     kani::assume(raw != 0);

@@ -1,8 +1,8 @@
 [files]
-"executor-registry/kani/generation.rs" = "0ba6cea564535b88a2edb44a87fa757062a7b9657d2e91180a41ff370aac3199"
-"executor-registry/kani/inline.rs" = "6d19c706055a2b9377458f7145179de63ced60338fc5aa5d5e1ca00894f8bedb"
-"executor-registry/kani/negative.rs" = "a0ddbee62ce1c3a17caa5b4080cd5a549d28d1982e89e7a978bca9184e3202f0"
-"executor-registry/kani/overflow.rs" = "7512449d42456d2abf132f75c4a1db1c7b21c95ffdbb9d431eeff1ecb71e8491"
+"executor-registry/kani/generation.rs" = "46bf324aecff5d4d470431fd41eb8cdca2b9875534f5f081efeb4241e60cc1e8"
+"executor-registry/kani/inline.rs" = "6c0b7b4191d2411e00711d2750c87a2d15a2dccb118511d450bf93fe9e71d171"
+"executor-registry/kani/negative.rs" = "068aae1e7d70b33b33fdb23c359a0e12f12d06a458c19e682327487113c1344a"
+"executor-registry/kani/overflow.rs" = "0d21e604e1ed2b5a8529e1ebfd5b3c2058d84e53ed5a0917f4ae0745aa6daed3"
 "executor-registry/kani/support.rs" = "1650469da0676cf6902cfd86283ac075ed3ce7e53031f0a99d0042562ed689c1"
 
 [suites.executor-registry-inline]
@@ -11,6 +11,7 @@
 [suites.executor-registry-overflow]
 "method_registry::proofs::actual_inline_preference_with_live_overflow_neighbor" = ["executor-registry/kani/overflow.rs::actual_inline_preference_with_live_overflow_neighbor"]
 "method_registry::proofs::actual_overflow_free_chain_and_neighbor_contexts" = ["executor-registry/kani/overflow.rs::actual_overflow_free_chain_and_neighbor_contexts"]
+"method_registry::proofs::actual_two_overflow_frees_form_exact_lifo_chain" = ["executor-registry/kani/overflow.rs::actual_two_overflow_frees_form_exact_lifo_chain"]
 
 [suites.executor-registry-generation]
 "method_registry::proofs::actual_supplied_inline_generation_transition_and_retirement" = ["executor-registry/kani/generation.rs::actual_supplied_inline_generation_transition_and_retirement"]

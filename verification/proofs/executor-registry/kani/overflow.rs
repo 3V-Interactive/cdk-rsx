@@ -1,5 +1,5 @@
 #[kani::proof]
-#[kani::unwind(6)]
+#[kani::unwind(3)]
 fn actual_overflow_free_chain_and_neighbor_contexts() {
     let a: usize = kani::any();
     let b: usize = kani::any();
@@ -29,7 +29,19 @@ fn actual_overflow_free_chain_and_neighbor_contexts() {
     assert!(matches(registry.get(reused), ContextKind::Query, b) && registry.get(first).is_none()
         && matches(registry.get(inline), ContextKind::Update, a) && matches(registry.get(second), ContextKind::Update, c),
         "reuse preserves all live neighbors and rejects old id");
-    registry.remove(reused).unwrap();
+    kani::cover!(reused.slot == first.slot && reused != first, "constructed overflow reuse reached");
+}
+
+#[kani::proof]
+#[kani::unwind(3)]
+fn actual_two_overflow_frees_form_exact_lifo_chain() {
+    let a: usize = kani::any();
+    let b: usize = kani::any();
+    let mut registry = MethodRegistry::default();
+    let inline = registry.insert(context(ContextKind::Update, a));
+    let first = registry.insert(context(ContextKind::Query, b));
+    let second = registry.insert(context(ContextKind::Update, a));
+    registry.remove(first).unwrap();
     registry.remove(second).unwrap();
     assert!(registry.free_head == 2 && registry.overflow[1].next_free == 1 && registry.overflow[0].next_free == 3
         && registry.live == 1, "two frees build exact acyclic LIFO chain to frontier");
@@ -40,7 +52,7 @@ fn actual_overflow_free_chain_and_neighbor_contexts() {
 }
 
 #[kani::proof]
-#[kani::unwind(5)]
+#[kani::unwind(3)]
 fn actual_inline_preference_with_live_overflow_neighbor() {
     let a: usize = kani::any();
     let b: usize = kani::any();

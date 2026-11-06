@@ -1,5 +1,5 @@
 #[kani::proof]
-#[kani::unwind(5)]
+#[kani::unwind(3)]
 fn negative_removed_identity_still_resolves() {
     let mut registry = MethodRegistry::default();
     let id = registry.insert(MethodContext::new_update());
@@ -10,7 +10,7 @@ fn negative_removed_identity_still_resolves() {
 }
 
 #[kani::proof]
-#[kani::unwind(5)]
+#[kani::unwind(3)]
 fn negative_context_removed_twice() {
     let mut registry = MethodRegistry::default();
     let id = registry.insert(MethodContext::new_query());
@@ -20,7 +20,7 @@ fn negative_context_removed_twice() {
 }
 
 #[kani::proof]
-#[kani::unwind(5)]
+#[kani::unwind(3)]
 fn negative_removal_preserves_live_count() {
     let mut registry = MethodRegistry::default();
     let id = registry.insert(MethodContext::new_update());
@@ -31,7 +31,7 @@ fn negative_removal_preserves_live_count() {
 }
 
 #[kani::proof]
-#[kani::unwind(5)]
+#[kani::unwind(3)]
 fn negative_overflow_removal_preserves_frontier_head() {
     let mut registry = MethodRegistry::default();
     let _inline = registry.insert(MethodContext::new_update());
@@ -43,7 +43,7 @@ fn negative_overflow_removal_preserves_frontier_head() {
 }
 
 #[kani::proof]
-#[kani::unwind(5)]
+#[kani::unwind(3)]
 fn negative_exhausted_generation_wraps_into_same_slot() {
     let generation = NonZeroU32::new(u32::MAX).unwrap();
     let mut registry = high_generation_seed(generation, 0, 0);

@@ -32,7 +32,8 @@ CONTEXT_ITEMS = (
 SUITES = {
     'inline': ('inline.rs', {'method_registry::proofs::actual_inline_constructor_mutation_and_stale_removal'}),
     'overflow': ('overflow.rs', {'method_registry::proofs::actual_overflow_free_chain_and_neighbor_contexts',
-                                 'method_registry::proofs::actual_inline_preference_with_live_overflow_neighbor'}),
+                                 'method_registry::proofs::actual_inline_preference_with_live_overflow_neighbor',
+                                 'method_registry::proofs::actual_two_overflow_frees_form_exact_lifo_chain'}),
     'generation': ('generation.rs', {'method_registry::proofs::actual_supplied_inline_generation_transition_and_retirement',
                                      'method_registry::proofs::actual_supplied_overflow_generation_transition_and_retirement'}),
 }
