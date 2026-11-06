@@ -86,3 +86,9 @@ group and a unit-child target, checking target metadata, old binding refusal,
 ordinary-error drain and distinct source/target destructor counters. It has one
 ordinary native Box neighbor, not a persistent module-sibling proof. Neither
 checkpoint implies the complete parent+converted-child combined history.
+
+The first detached child caller at `08a119c4` capped because its actual
+pending-destructor `IterMut::find` retained global unwind36 despite its sole
+pending entry. Its exact positive/negative source-fixed find bounds are now2,
+with unwinding assertions retained. This is another finite population bound,
+not an assumed lookup/destructor contract or safety-check suppression.
