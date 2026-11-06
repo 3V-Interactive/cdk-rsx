@@ -2,9 +2,9 @@
 
 B11-A starts at factory `c95e4ec5b0d82eb84187b0a608593aecadd28ad6`, SDK
 `16bbcc1f2f4a312631cad3ce74c6b2f044d09cd3`. Product code is unchanged.
-Qualification of the frozen implementation and independent integration review
-are pending. Precommit translation/proof/native diagnostics are not substituted
-for a qualified producer.
+Qualified code factory: `130d79279cbb7a89810b04ff4f72ca77d5d58ea8`, same SDK.
+Root independently reconsumed all twelve original artifacts before this
+notes-only closure. Precommit diagnostics remain distinct from this producer.
 
 ## Checked implementation and owning caller
 
@@ -124,3 +124,52 @@ resource resolution close them without assumptions. Earlier Rust syntax,
 macro-expansion and snapshot preparation failures remain harness-only findings.
 Generated logs/results stay ignored for root review and later cleanup. No SDK
 runtime change or new confirmed runtime defect; the runtime-fix counter stays 2.
+
+
+## Independently reviewed result
+
+The original complete driver exits **0**. Actual origin Kani positive/negative
+exits are0/1, retaining both reachable offsets and exactly the designated false
+origin. Native compilation/execution exits0/0 for all24 finite cases. Positive
+Creusot translation/search exits0/0: five complete reports,60 independently
+inventoried goals and60 closed prover leaves. Each of the four semantic controls
+translates0/searches1, with exactly one designated open leaf and all other
+imported/support leaves closed. The three strict erasure controls and the exact
+`ticket.caps` E0382 move control each exit1 as designated. These latter controls
+are correspondence/ownership rejection evidence, not additional semantic proofs.
+
+Original ignored paths below share the prefix `verification/tmp/allocator-return-`.
+The complete map `allocator-return-final2-map.json` has SHA256
+`77cc03bbf26ca8c404fd97feabca1db126213acf63b894feb1a7993be1090ce0`.
+The original log `allocator-return-final2.log` has SHA256
+`6cbed0273a11731f026e02b63d7299e57d7d40ab46b6e04be4c339b195fa80b7`;
+`allocator-return-final2-driver.json` records actual exits and summary inventories.
+
+| Check | Original output suffix | Checkpoint seal SHA256 |
+| --- | --- | --- |
+| Origin positive | `20261106T223606Z-kani-9a9faeca` | `cc5e807403fdcf97b466a6ff8d2bda5aeb1db5cd0eac444c17bbbaf04fe511af` |
+| Origin negative | `20261106T223628Z-negative-3a9575ea` | `cd4224cae73369ff83a42b000aa9ccc9a81886e2396d8afb6adc586777be6195` |
+| Native24 | `20261106T223651Z-native-b34acf6f` | `7b5ae06ebcdb8712415e6b7f549344b8e696f29d45b8a0420efa80e93fe113ca` |
+| Owning return | `20261106T223716Z-creusot-7e12538e` | `bcb47ca6a0025f37a6b76b4a4bde6544d0ebc124910dfbea10a519cf705e634a` |
+| Wrong origin | `20261106T223941Z-wrong-origin-d3f61ffc` | `eb8c46502483aef0ed8ac26593bd422bc8aa1997adecd3cf9369f87dd6ac53b2` |
+| Duplicate return | `20261106T224304Z-duplicate-6fc3c160` | `03355e7b32c07352bd39e893292337aaed95a12c5e55c969fc8ba44decd02920` |
+| Padding frame | `20261106T224627Z-padding-53ea10d5` | `47c6813f3a0ea54b0e40280d1d75a1139411eec080e6cdf277e66ea8a630bb35` |
+| Neighbor frame | `20261106T224950Z-neighbor-92df971f` | `606d0bd97486831b95c052c3d9e9572ac8411777b36c317f3e74dad56150653b` |
+| Count erasure | `20261106T225310Z-erasure-count-50284382` | `6a5e02264231ceb213cc58fa2d2d7f9cde963c415f6aac7b2a838552430bb86c` |
+| Unlink erasure | `20261106T225429Z-erasure-unlink-9a8c38cd` | `15c700b22d369853b9b9e4dc4f8e714dcf12ee434c89e9f40dd46d5919e62cc6` |
+| Return erasure | `20261106T225550Z-erasure-return-fc5b992e` | `6bc7e7aa960bb49bd86731697871cdca343c03bd04b85fe26320966c7070e375` |
+| Non-Copy owner | `20261106T225710Z-double-owner-fc46b624` | `f6d6700de54f06a6866a4495540ae92a6f4cb2e6a397702bf14ca9d53ddf419d` |
+
+Root re-enumerated exact fresh raw-Coma copies, canonical reconstruction, complete
+source/import/tool closure, argv/cwd/environment bindings and original actual
+exit/report/control classification. This audit ran no new solver or compiler.
+The projection/native target and conditional supplied forest remain the precise
+scope described above; no arbitrary provider construction, full Slab history,
+Rust memory-model or compiled-Wasm/IC theorem is inferred.
+
+All15 focused admission/trusted-item tests passed at the qualified code identity.
+Documentation/index/whitespace checks pass for this closure. Factory and SDK were
+clean during qualification; no owned A proof jobs or held allocator-return lease
+remain. Evidence is preserved for integration cleanup; no generated evidence is
+committed. The SDK and runtime-defect counter2 remain unchanged. Historical code
+and artifact identities remain authoritative after this Markdown-only closure.
