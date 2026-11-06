@@ -48,7 +48,7 @@ SCOPE = (
     'native64; exact selected production Map<u8,u8> packed-node methods, actual Vec<u8>, '
     'capacity31/degree16/582-byte allocation/600-byte transient overflow and 16-byte Block; '
     'source-selected Codec/HylixValue traits, u8 and u64 scalar codecs, Block declaration/codec; '
-    'arbitrary initialized native byte images with explicitly constructed header/count/leaf; '
+    'arbitrary initialized native byte images with explicitly constructed header/count/leaf and real reserved600-byte input Vec workspaces; '
     'symbolic valid row/child/byte observers for bounded local sequence transitions; '
     'successful supplied two-allocation Storage recorder for owning split/remove/merge; '
     'no general B-tree history/order, nested-value lifetime/drop/allocator origin, actual stable '

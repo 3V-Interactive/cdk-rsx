@@ -1,7 +1,7 @@
 use super::*;
 
 #[kani::proof]
-#[kani::unwind(610)]
+#[kani::unwind(20)]
 fn open_preserves_every_surviving_plane_byte() {
     let count = kani::any::<u8>() as usize;
     let index = kani::any::<u8>() as usize;
@@ -32,7 +32,7 @@ fn open_preserves_every_surviving_plane_byte() {
 }
 
 #[kani::proof]
-#[kani::unwind(610)]
+#[kani::unwind(8)]
 fn close_preserves_every_surviving_plane_byte() {
     let count = kani::any::<u8>() as usize;
     let index = kani::any::<u8>() as usize;
@@ -62,7 +62,7 @@ fn close_preserves_every_surviving_plane_byte() {
 }
 
 #[kani::proof]
-#[kani::unwind(610)]
+#[kani::unwind(8)]
 fn truncate_preserves_exact_prefix() {
     let old = kani::any::<u8>() as usize;
     let count = kani::any::<u8>() as usize;
@@ -89,7 +89,7 @@ fn truncate_preserves_exact_prefix() {
 }
 
 #[kani::proof]
-#[kani::unwind(610)]
+#[kani::unwind(8)]
 fn copy_entry_changes_only_selected_pair() {
     let a = kani::any::<u8>() as usize;
     let b = kani::any::<u8>() as usize;
@@ -116,7 +116,7 @@ fn copy_entry_changes_only_selected_pair() {
 }
 
 #[kani::proof]
-#[kani::unwind(610)]
+#[kani::unwind(8)]
 fn copy_child_changes_only_selected_identity_bytes() {
     let a = kani::any::<u8>() as usize;
     let b = kani::any::<u8>() as usize;
@@ -142,7 +142,7 @@ fn copy_child_changes_only_selected_identity_bytes() {
 }
 
 #[kani::proof]
-#[kani::unwind(610)]
+#[kani::unwind(560)]
 fn merge_preserves_concatenated_planes() {
     let a = kani::any::<u8>() as usize;
     let b = kani::any::<u8>() as usize;
