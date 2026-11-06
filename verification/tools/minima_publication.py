@@ -21,6 +21,10 @@ NEGATIVES = {
 for name, (function, _) in NEGATIVES.items():
     SUITES[name] = ('negative.rs', {'proofs::' + name + '::' + function})
 CORE = tuple(SUITES)
+RESEARCH = {
+    'byte-clear-research': ('byte-clear.rs', {'proofs::byte_clear_research::actual_complete_clear_zeroes_one_page_and_frames_its_neighbors'}),
+}
+SUITES.update(RESEARCH)
 SCOPE = ('native64; complete unchanged actual Shared::clear and Shared::claim_pages; '
          'actual Slot/Page/PageDirectory/PageSink and both destination implementations; '
          'Global represents Nyxus allocator; explicit Memory call-protocol model, no physical bytes; '
@@ -77,8 +81,9 @@ def context():
 def staged(suite):
     source, fragments = context()
     file, _ = SUITES[suite]
-    tail = ('\n#[cfg(kani)] mod proofs { use super::*; include!(' + json.dumps(str(PROOFS / 'kani/support.rs')) + ');\n'
-            'mod ' + suite + ' { include!(' + json.dumps(str(PROOFS / 'kani' / file)) + '); }}\nfn main() {}\n')
+    support = 'byte-support.rs' if suite in RESEARCH else 'support.rs'
+    tail = ('\n#[cfg(kani)] mod proofs { use super::*; include!(' + json.dumps(str(PROOFS / 'kani' / support)) + ');\n'
+            'mod ' + suite.replace('-', '_') + ' { include!(' + json.dumps(str(PROOFS / 'kani' / file)) + '); }}\nfn main() {}\n')
     return {'main.rs': (source + tail).encode(), 'error.rs': (kani.PLATFORM / 'memory/error.rs').read_bytes()}, fragments
 
 
@@ -124,7 +129,7 @@ def run(suite):
     for harness in sorted(SUITES[suite][1]): command += ['--harness', harness]
     receipt = run_receipt.write(ROOT, output, {'sources': before, 'staged': files, 'toolIdentity': tools,
         'suite': 'minima-publication-' + suite, 'sourceFragments': [hashlib.sha256(s.encode()).hexdigest() for s in fragments],
-        'scope': SCOPE, 'command': list(map(str, command)),
+        'scope': ('UNQUALIFIED full real image byte-effect research; ' if suite in RESEARCH else '') + SCOPE, 'command': list(map(str, command)),
         'environment': {name: env[name] for name in ('CARGO_HOME', 'RUSTFLAGS', 'RUSTUP_HOME', 'RUSTUP_TOOLCHAIN')}})
     print('Minima publication', suite, output, flush=True)
     with (output / 'run.log').open('w') as log:
@@ -134,7 +139,7 @@ def run(suite):
     for name in ('result.json', 'run.log'): kani.require(run_receipt.regular(output / name), 'Missing publication result: ' + name)
     kani.validate_diagnostics((output / 'run.log').read_text())
     summary = validate_report(json.loads((output / 'result.json').read_text()), suite, result.returncode, manifest)
-    print(json.dumps({'suite': 'minima-publication-' + suite, 'summary': summary, 'output': str(output)}), flush=True)
+    print(json.dumps({'suite': 'minima-publication-' + suite, 'qualified': suite not in RESEARCH, 'summary': summary, 'output': str(output)}), flush=True)
     return output
 
 
@@ -154,13 +159,19 @@ def body_control():
     raise RuntimeError('Changed Minima publication body admitted')
 
 
+def native():
+    return stable_authority.native(PROOFS / 'native', extra_inputs=inputs(),
+        scope='complete actual SDK finite Collection and Hylix same-page dirty-reuse clients; every byte read after full-copy clearing, all16 write ranges, exact neighbor/header frames; separate from formal call-protocol/Memory-laws result')
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('suite', choices=('all', 'body-control', *SUITES), nargs='?', default='all'); args = parser.parse_args()
+    parser.add_argument('suite', choices=('all', 'native', 'body-control', *SUITES), nargs='?', default='all'); args = parser.parse_args()
     with (kani.TEMP / '.minima-publication.lock').open('w') as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        if args.suite in ('all', 'native'): native()
         if args.suite in ('all', 'body-control'): body_control()
-        for suite in SUITES if args.suite == 'all' else (() if args.suite == 'body-control' else (args.suite,)): run(suite)
+        for suite in CORE if args.suite == 'all' else (() if args.suite in ('body-control', 'native') else (args.suite,)): run(suite)
 
 
 if __name__ == '__main__':
