@@ -249,3 +249,13 @@ def core_source_match(core, claim):
             expected = claim['sources'][name] if name == override else digest
             require(checkpoint_seal.sha(creusot.ROOT / name) == expected,
                     'Combined core source/contract bytes differ: ' + name)
+
+
+def native_source_match(reference):
+    record = json.loads(Path(reference['seal']).read_text())
+    evidence = json.loads(Path(record['qualification']['external_evidence']['path']).read_text())
+    native = json.loads(Path(evidence['extras']['native']['record']).read_text())
+    for name, digest in native['sources'].items():
+        if name.startswith(('verification/proofs/', 'cdk-rsx/')):
+            require(checkpoint_seal.sha(creusot.ROOT / name) == digest,
+                    'Combined native Rust/SDK source differs: ' + name)
