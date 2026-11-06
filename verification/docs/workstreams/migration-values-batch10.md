@@ -58,7 +58,9 @@ edge ledger is a lower resource model, not a proof of runtime Shared/Blob
 ownership. Exact selected owner methods run against the supplied frame contract;
 actual ContextLoan creation, epoch/global loan validity, derived OwnedRecord
 expansion, allocator/provider ownership and Store completion remain consumer
-premises. No unbounded count/shape/fanout, arbitrary converter, stable-memory
+premises. The model has no unwind-restoration guard; it covers successful nonreentrant
+callbacks and ordinary returns, while actual panic/quarantine witnesses remain
+separate native tests. No unbounded count/shape/fanout, arbitrary converter, stable-memory
 physical ownership, Wasm or IC rollback theorem is claimed. General map pop/insert
 stubs are unreachable in these formal harnesses and explicitly excluded.
 
@@ -103,3 +105,17 @@ resolved lockfile; no installation or tool/cache retargeting is performed.
 Generated outputs stay ignored under `verification/tmp/` for independent root
 review. Cross-engine Store conversion and installed-upgrade publication remain
 separate B10-6/B10-8 consumers.
+
+Independent artifact reconsumption uses the original output path and seal hash
+from the printed cohort map, before any notes-only closure changes the checkout:
+
+```sh
+python3 verification/tools/migration_values.py audit \
+  --output /absolute/original/run --seal-sha256 ORIGINAL_SEAL_SHA256
+```
+
+The consumer reconstructs the staged source and obligation inventory, checks
+complete artifact/source/tool identities, and revalidates the report against the
+separately recorded actual child exit. Native consumption additionally checks
+the compiler/Cargo/binary identities and every inventoried test child and log.
+The cohort map itself has a separately printed SHA-256 identity.

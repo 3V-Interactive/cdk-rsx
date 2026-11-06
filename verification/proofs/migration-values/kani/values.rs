@@ -24,8 +24,9 @@ fn actual_internal_tree_values_preserve_relation() {
     let output=map::rows(&target);
     let drops=retired();
     assert!(target.len==5 && output.len()==5,"MIGRATION_VALUE_COUNT");
+    let mut relation=true;
     for i in 0..5 {
-        assert!(output[i].0==keys[i] && output[i].1.unchanged==fields[i] && output[i].1.child.0==i as u8 && output[i].1.added==added,"MIGRATION_VALUE_RELATION");
+        relation=relation && output[i].0==keys[i] && output[i].1.unchanged==fields[i] && output[i].1.child.0==i as u8 && output[i].1.added==added;
         assert!(visits[i]==1 && drops[i]==0 && drops[i+5]==1,"MIGRATION_OWNER_MOVE_NO_RETIRE");
     }
     assert!(nodes()==(6,3,3),"MIGRATION_SOURCE_NODES_RELEASED");
@@ -33,6 +34,7 @@ fn actual_internal_tree_values_preserve_relation() {
     drop(target);
     assert!(retired_prefix(10) && nodes()==(6,6,0),"MIGRATION_EXACT_FINAL_RETIREMENT");
     kani::cover!(retired_prefix(10),"all moved and removed fields retire exactly once after final target retirement");
+    assert!(relation,"MIGRATION_VALUE_RELATION");
 }
 
 #[kani::proof]

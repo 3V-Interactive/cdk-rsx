@@ -27,7 +27,7 @@ class MigrationAdmission(unittest.TestCase):
   staged,fragments=subject.ownership_source();original=subject.OWNERSHIP.read_text()
   for marker in ('pub(super) fn transfer<','pub unsafe fn __transfer<',"impl<T: HylixValue> Drop for Owned<'_, T> {",'pub(super) fn produce<','fn pending<'):
    self.assertIn(subject.complete_item(original,marker),staged)
-   self.assertIn(marker,fragments)
+   self.assertTrue(marker in fragments or "Owned::"+marker in fragments or "Owners::"+marker in fragments)
  def test_resealed_body_and_same_byte_symlink_refused(self):
   for symlink in (False,True):
    with tempfile.TemporaryDirectory() as d:
@@ -68,4 +68,20 @@ class MigrationAdmission(unittest.TestCase):
   self.assertNotIn('kani::assume',support);self.assertIn('native-only general map',support)
   self.assertIn('root.children.push(l);root.children.push(r)',support);self.assertIn('kani::cover!',proof)
   self.assertIn('source.next().is_none() && source.remaining == 0',subject.BUILD.read_text())
+ def test_audit_rejects_changed_seal_missing_or_added_artifacts(self):
+  import json
+  for mutation in ('seal','missing','added','changed'):
+   with self.subTest(mutation=mutation),tempfile.TemporaryDirectory() as d:
+    out=Path(d);(out/'process.json').write_text('{"returncode":0}');subject.seal(out,{'suite':'values'})
+    seal_hash=subject.kani.sha(out/'result-seal.json')
+    if mutation=='seal':(out/'result-seal.json').write_text('{}')
+    if mutation=='missing':(out/'process.json').unlink()
+    if mutation=='added':(out/'extra').write_text('unlisted')
+    if mutation=='changed':(out/'process.json').write_text('{"returncode":1}')
+    with self.assertRaises(RuntimeError):subject.audit(out,seal_hash)
+ def test_solver_command_is_exact_and_checks_are_not_weakened(self):
+  args=subject.command(Path('/tmp/model'),'values')
+  self.assertIn('90s',args);self.assertIn('--exact',args)
+  self.assertEqual(args.count('--harness'),2)
+  self.assertFalse(any('no-pointer' in a or 'no-unwind' in a or 'no-overflow' in a for a in args))
 if __name__=='__main__':unittest.main()
