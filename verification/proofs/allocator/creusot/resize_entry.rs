@@ -3,7 +3,7 @@
 //! Layout observations, raw copy and provider poison are explicit std TCB.
 use super::*;
 use core::{alloc::Layout, mem::MaybeUninit};
-use creusot_std::{ghost::{Perm, perm::PermTarget}, prelude::*};
+use creusot_std::{ghost::{Perm, perm::PermTarget}, logic::Seq, prelude::*};
 
 #[logic(opaque)]
 #[trusted]
