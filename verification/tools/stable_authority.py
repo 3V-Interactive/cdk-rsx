@@ -201,8 +201,9 @@ def body_control():
     raise RuntimeError('Modified actual lease gate was admitted')
 
 
-def native_sources():
-    files = {path.name: path.read_bytes() for path in NATIVE.iterdir() if path.is_file()}
+def native_sources(fixture=None):
+    selected = NATIVE if fixture is None else Path(fixture)
+    files = {path.name: path.read_bytes() for path in selected.iterdir() if path.is_file()}
     manifest = files['Cargo.toml'].decode()
     old = '../../../../cdk-rsx/'
     kani.require(manifest.count(old) == 2, 'Native SDK dependency anchors changed')
@@ -278,14 +279,24 @@ def validate_duplicate_compile(stdout, stderr, code, project):
         'Native physical-owner duplication did not reject at its designated move')
 
 
-def native():
+def native_inputs(fixture=None, extra_inputs=()):
+    selected = NATIVE if fixture is None else Path(fixture)
+    paths = inputs(native=False) + [path for path in selected.iterdir() if path.is_file()]
+    paths += [ROOT / 'tools/env.sh', ROOT / 'cdk-rsx/ver1/tools/env.sh', *extra_inputs]
+    names = subprocess.check_output(['git', '-C', str(ROOT / 'cdk-rsx'), 'ls-files', 'ver1'], text=True).splitlines()
+    paths += [ROOT / 'cdk-rsx' / name for name in names if name.endswith(('.rs', '.toml', '.lock'))]
+    return list(dict.fromkeys(paths))
+
+
+def native(fixture=None, *, extra_inputs=(), scope=None):
     run_receipt.checkout(ROOT)
-    paths = inputs(native=True)
+    selected = NATIVE if fixture is None else Path(fixture)
+    paths = native_inputs(selected, extra_inputs)
     before = snapshot(paths)
     output = output_dir('native')
     project = output / 'project'
     project.mkdir()
-    files = native_sources()
+    files = native_sources(selected)
     for name, data in files.items(): (project / name).write_bytes(data)
     staged = {'project/' + name: kani.sha(project / name) for name in files}
     compiler = native_witness.compiler_identity()
@@ -298,7 +309,8 @@ def native():
     receipt = run_receipt.write(ROOT, output, {'sources': before, 'staged': staged, 'compiler': compiler,
         'cargo': {'path': str(cargo), 'sha256': cargo_sha, 'version': cargo_version.stdout.strip()},
         'environmentSources': environment_sources,
-        'scope': 'finite native owning client of complete actual SDK Arena format/open and lease operations; '
+        'scope': scope if scope is not None else
+                 'finite native owning client of complete actual SDK Arena format/open and lease operations; '
                  'exclusive VecMemory provider, no IC/target/whole-engine theorem'})
     argv = [str(cargo), 'metadata', '--manifest-path', str(project / 'Cargo.toml'),
             '--locked', '--offline', '--format-version', '1']
@@ -357,7 +369,8 @@ def native():
     artifacts = {str(path.relative_to(output)): kani.sha(path) for path in output.iterdir() if path.is_file()}
     artifacts[str(artifact.relative_to(output))] = artifact_sha
     (output / 'native.json').write_text(json.dumps({'compiler': compiler, 'sources': before,
-        'artifacts': artifacts, 'scope': 'complete actual SDK finite native ownership client'}, indent=2) + '\n')
+        'artifacts': artifacts, 'scope': scope if scope is not None else
+        'complete actual SDK finite native ownership client'}, indent=2) + '\n')
     kani.require(all(run_receipt.regular(output / name) and kani.sha(output / name) == digest
                      for name, digest in artifacts.items()), 'Native authority final artifacts changed')
     print('STABLE_AUTHORITY_NATIVE_PASS', output, flush=True)
