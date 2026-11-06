@@ -76,12 +76,40 @@ def run(suite):
     print(json.dumps({'suite': key, 'summary': summary, 'output': str(output)}), flush=True)
     return output
 
+def root_frontend():
+    import creusot, native_callback_frontend as frontend
+    run_receipt.checkout(ROOT); creusot.validate_source(); tools=creusot.validate_binaries()
+    paths=list(dict.fromkeys([*inputs(),Path(frontend.__file__),*creusot.proof_inputs()]))
+    before=snapshot(paths)
+    out=kani.TEMP/('sparse-root-frontend-'+uuid.uuid4().hex[:8]);out.mkdir()
+    (out/'src/memory').mkdir(parents=True)
+    (out/'src/lib.rs').write_text('#![feature(const_destruct)]\n#![allow(dead_code,unexpected_cfgs)]\nmod memory;\n')
+    (out/'src/memory.rs').write_text(frontend.annotate(native_callbacks.MEMORY.read_text())+'\n#[path="root.rs"] mod sparse_root;\n')
+    (out/'src/root.rs').write_bytes((PROOFS/'creusot/root.rs').read_bytes())
+    for source in native_callbacks.COMPONENTS[1:]:
+        (out/'src/memory'/source.name).write_text(frontend.annotate(source.read_text()))
+    for name in ('Cargo.toml','Cargo.lock','why3find.json'):(out/name).write_bytes((creusot.PROOF_DIR/name).read_bytes())
+    staged={str(p.relative_to(out)):kani.sha(p) for p in out.rglob('*') if p.is_file()}
+    receipt=run_receipt.write(ROOT,out,{'sources':before,'staged':staged,'binaries':tools,'scope':'root/extent source-contract frontend only; no physical callback theorem'})
+    command=[creusot.TOOL/'bin/cargo-creusot','creusot','--erasure-check=error','--only=coma','memory/sparse_root','--','--locked','--offline']
+    print('ROOT_FRONTEND',out,flush=True)
+    with(out/'run.log').open('w') as log:
+        result=subprocess.run(list(map(str,command)),cwd=out,env=creusot.environment(out),stdout=log,stderr=subprocess.STDOUT)
+    receipt.verify();kani.require(snapshot(paths)==before,'Root frontend inputs changed')
+    kani.require(creusot.validate_binaries()==tools,'Root frontend tools changed')
+    kani.require(result.returncode==0,'Root frontend boundary: '+str(out/'run.log'))
+    print('ROOT_FRONTEND_ONLY_PASS',out,flush=True)
+    return out
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('suite', choices=tuple(SUITES), nargs='?', default='constructed-read')
+    parser.add_argument('suite', choices=(*SUITES,'root-frontend'), nargs='?', default='constructed-read')
     args = parser.parse_args()
     with (kani.TEMP / '.sparse-callbacks.lock').open('w') as lock:
-        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB); run(args.suite)
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        if args.suite=='root-frontend':root_frontend()
+        else:run(args.suite)
 
 if __name__ == '__main__':
     try: main()
