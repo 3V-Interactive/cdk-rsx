@@ -1,0 +1,13 @@
+[files]
+"hylix-flush/kani/flush.rs" = "ecfab40e31dde1a538fcb5336d83afb40190098f7ece73fd40471ff49f77e9dc"
+"hylix-flush/kani/negative.rs" = "5f5b6f5afa70cf54deba47c7197403977693b12afe0bb29e906743452a9ff863"
+"hylix-flush/kani/support.rs" = "977c92185b7ed33d984d05473f50bc97b510bebd68b8ba6f872d5943925bbb4f"
+
+[suites.hylix-flush-flush]
+"working_set::proofs::selected_finish_publishes_exact_owned_bytes" = ["hylix-flush/kani/flush.rs::selected_finish_publishes_exact_owned_bytes"]
+
+[suites.hylix-flush-effect-negative]
+"working_set::proofs::negative_flush_loses_dirty_byte" = ["hylix-flush/kani/negative.rs::negative_flush_loses_dirty_byte"]
+
+[suites.hylix-flush-neighbor-negative]
+"working_set::proofs::negative_flush_changes_clean_neighbor" = ["hylix-flush/kani/negative.rs::negative_flush_changes_clean_neighbor"]
