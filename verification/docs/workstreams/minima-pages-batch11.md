@@ -69,3 +69,10 @@ selected running-memory operations neither read nor write the arena header.
 All physical bytes start arbitrary and owned; correspondence to an on-disk
 formatted header is excluded with startup/admission. This removes16 fixture
 array writes without changing any selected runtime operation or check.
+
+The arbitrary-image actual mutation pilot `c8ecb6c8` capped too (59652 steps,
+1679 remaining VCs). It is not a checked result. Those superseded feasibility
+callers remain in Git history. Current direct-source work switches method to
+actual owning read views and lease return over the same supplied resource
+partition. Mutating Rc/RefCell publication/retirement remains open; no complete
+selected-Authority model is substituted for it.
