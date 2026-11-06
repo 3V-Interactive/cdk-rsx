@@ -7,9 +7,10 @@ import kani, native_callbacks, native_witness, run_receipt
 ROOT = kani.ROOT
 PROOFS = ROOT / 'verification/proofs/sparse-callbacks'
 MANIFEST = Path(__file__).with_suffix('.toml')
-SUITES = {'constructed-read': ('direct.rs', {'memory::proofs::actual_sparse_direct_read_owner'})}
+SUITES = {'constructed-read': ('direct.rs', {'memory::proofs::actual_sparse_direct_read_owner'}),
+          'supplied-read': ('direct.rs', {'memory::proofs::supplied_sparse_direct_read_owner'})}
 SCOPE = ('native64 little-endian; complete actual VecMemory/VecBounds/Pool source; '
-         'five real preallocated pages; actual construction plus Store/Runtime/Store claims; '
+         'five real preallocated pages; supplied reviewed saved-image format unless constructed-read; '
          'fixed-image direct-byte callbacks; no growth/release/reentry, Wasm, arbitrary histories '
          'or general Rust provenance theorem')
 
@@ -61,7 +62,7 @@ def run(suite):
     command = [kani.LAUNCHER / 'kani', output / 'main.rs', '--target-dir', output / 'target',
         '-Z', 'unstable-options', '--exact', '--harness-timeout', '90s', '--export-json', output / 'result.json']
     for harness in sorted(SUITES[suite][1]): command += ['--harness', harness]
-    command += ['--cbmc-args', '--unwindset', native_callbacks.INITIALIZE_LOOP + ':50']
+    command += ['--cbmc-args', '--unwindset', native_callbacks.INITIALIZE_LOOP + ':50,' + native_callbacks.FIXTURE_LOOP + ':50']
     receipt = run_receipt.write(ROOT, output, {'sources': before, 'staged': files,
         'toolIdentity': tools, 'scope': SCOPE, 'suite': key, 'command': list(map(str, command))})
     print('Sparse callbacks', suite, output, flush=True)
