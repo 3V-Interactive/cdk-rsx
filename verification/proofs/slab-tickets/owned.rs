@@ -338,6 +338,7 @@ fn owning_tickets_witness(mut image: TicketImage) {
     let (c3,mut a3)=ghost!{a2.inner.split_at_mut(cell_cut.into_ghost().into_inner())}.split();
     let (c4,rest)=ghost!{a3.inner.split_at_mut(cell_cut.into_ghost().into_inner())}.split();
     let rest_before=snapshot!(rest.inner.val_unsized()@);
+    proof_assert!(*rest_before == before.subsequence(40,224));
     let _=snapshot!((slab as *const MaybeUninit<u8>).offset_logic_assoc(32,8));
     let _=snapshot!((slab as *const MaybeUninit<u8>).offset_logic_assoc(32,16));
     let _=snapshot!((slab as *const MaybeUninit<u8>).offset_logic_assoc(32,24));
@@ -418,7 +419,17 @@ fn owning_tickets_witness(mut image: TicketImage) {
     proof_assert!(frame(*heap_before,heap,slab));
     drop(neighbor_view);drop(neighbor_token);drop(nr);drop(np);
     drop(neighbor);drop(owner);
-    drop(rest);drop(a3);drop(a2);drop(a1);drop(a0);drop(bytes);drop(header_token);drop(header);
+    drop(rest);
+    proof_assert!(a3.inner.val_unsized()@.subsequence(8,192) == *rest_before);
+    drop(a3);
+    proof_assert!(a2.inner.val_unsized()@.subsequence(16,200) == *rest_before);
+    drop(a2);
+    proof_assert!(a1.inner.val_unsized()@.subsequence(24,208) == *rest_before);
+    drop(a1);
+    proof_assert!(a0.inner.val_unsized()@.subsequence(32,216) == *rest_before);
+    drop(a0);
+    proof_assert!(bytes.inner.val_unsized()@.subsequence(40,224) == *rest_before);
+    drop(bytes);drop(header_token);drop(header);
     proof_assert!(image.payload[8]@ == Some(0xa5u8));
     proof_assert!(image.header.bump == 5u16 && image.header.live == 1u16 && image.header.free == 2u16);
     proof_assert!(image.payload@.subsequence(40,224) == before.subsequence(40,224));
