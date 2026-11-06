@@ -6,10 +6,13 @@ class StartupAdmission(unittest.TestCase):
     def test_ic_cannot_reuse_an_ambient_server_or_other_state(self):
         with tempfile.TemporaryDirectory() as name:
             out=Path(name);env={'RRT_PIC_SERVER_URL':'http://other-user-server','RRT_PIC_STATE_DIR':'/other/state'}
-            self.assertEqual(s.isolate_pic_state(env,out),{'RRT_PIC_SERVER_URL':None,'RRT_PIC_STATE_DIR':str(out/'pocketic-state')})
-            self.assertNotIn('RRT_PIC_SERVER_URL',env);self.assertEqual(env['RRT_PIC_STATE_DIR'],str(out/'pocketic-state'))
-            (out/'pocketic-state').mkdir()
-            with self.assertRaisesRegex(RuntimeError,'Fresh owned'):s.isolate_pic_state(env,out)
+            settings=s.isolate_pic_state(env,out);state=Path(settings['RRT_PIC_STATE_DIR'])
+            try:
+                self.assertIsNone(settings['RRT_PIC_SERVER_URL']);self.assertNotIn('RRT_PIC_SERVER_URL',env)
+                self.assertEqual(env['RRT_PIC_STATE_DIR'],str(state));self.assertTrue(str(state).startswith('/tmp/rsx-pic-'))
+                self.assertLess(len(str(state)),50);self.assertEqual(state.stat().st_mode & 0o777,0o700)
+                self.assertFalse(list(state.iterdir()));self.assertTrue((out/'pocketic-state.json').is_file())
+            finally:state.rmdir()
 
     def test_selected_pic_runtime_library_changes_are_refused(self):
         with tempfile.TemporaryDirectory() as name:
