@@ -3,7 +3,8 @@
 This lane selects the actual emitted root restore/publish/initialize functions,
 actual Store `execute_write` and `Context::finish` bodies. Its generated lifecycle
 Kani check imports controlled callback/app/catalog leaves. Native execution checks
-Store frame ordering with controlled loan, retirement and record-flush leaves.
+Store frame ordering and actual Hylix `using`/`WorkingFrame` bodies with controlled
+loan, retirement, record-flush and provider leaves.
 Neither proves those leaves, the allocator or IC rollback.
 
 The independent installed witness uses the canonical builder and the mixed-engine
@@ -15,7 +16,8 @@ must restore the complete old stable image and executable. Success rejects a
 downgrade, then accepts populated target KEEP and new writes.
 
 The source guard inventory additionally binds actual conversion, Actor handoff,
-record flushing and generated checked-fatal routing. Hash guards are source
+record flushing, provider completion and the actual static post-upgrade abort
+routing. Hash guards are source
 correspondence checks, not formal proofs of those bodies. Native quarantine and
 ordinary returned Store errors are distinct from IC installed-upgrade rollback.
 Resource exhaustion, memory32, arbitrary converters, complete temporary-space
@@ -32,3 +34,12 @@ Cargo sources, immutable Kani and PocketIC ELF closure; it performs no setup.
 Results, generated source, binaries and receipts stay in ignored `verification/tmp`
 and `tests/tmp`. The source manifest states the complete formal harness inventory;
 exact failure controls must fail only their designated semantic assertion.
+
+
+The original cohort qualified factory `ab7ae3f220f483b217d84ccb98b0df85a4fb3bfe`
+with SDK `16bbcc1f2f4a312631cad3ce74c6b2f044d09cd3`. Independent root audit
+reconsumed the original inputs/reports/artifacts without rerunning compilation,
+proofs or IC execution. The [workstream record](../../docs/workstreams/migration-commit-batch10.md)
+keeps the exact artifact map, source identities, counts, failed preparations and
+remaining boundaries. This later notes-only closure does not replace those
+original execution identities.
