@@ -9,8 +9,6 @@ fn supplied_image() -> &'static mut [u8] {
 type TestArena = Arena<Domain<'static>>;
 fn populated() -> (TestArena, Collection, Collection, Block) {
     let bytes = supplied_image();
-    bytes[..8].copy_from_slice(&FORMAT);
-    bytes[8..16].copy_from_slice(&7u64.to_le_bytes());
     let mut owners = RetainedVec::with_capacity_in(4, Nyxus);
     owners.push(Owner { generation: 5, next_free: LIVE });
     owners.push(Owner { generation: 17, next_free: LIVE });
