@@ -27,11 +27,12 @@ PRODUCT = ROOT / 'cdk-rsx/ver1/crates/cdk-rsx-platform/src/transient.rs'
 PROOF = ROOT / 'verification/proofs/slab-tickets/owned.rs'
 FIXTURE = ROOT / 'verification/proofs/slab-tickets/source.rs'
 NATIVE = ROOT / 'verification/proofs/slab-tickets/native.rs'
-CONTROLS = ()
+CONTROLS = ('issued-slot','chain-tail','neighbor','bump-count','pop-erasure','bump-erasure','prepend-erasure','consumed-ticket')
+ERASURE = {'pop-erasure':'pop_checked','bump-erasure':'bump_checked','prepend-erasure':'release_step_checked'}
 TRUST_PINS = {'ticket_parts_proof': '678b5f3be7ee7d5b6d6ef784523a6ee1b646b82bcbe907867b3a0979ef3e01af', 'cell_add': 'c3ffcb9bc4a5b82bd8d878f21b87e33e3fd828ece3cbffc7c723dab0fecffddc', 'read_link': '919152e28096c7344a1392959c35802c75114c69dddd6ddacae04cb666271e19', 'write_link': '0e9af67b920e3a07db9182f2f8d07102543bb17688fad98749e46684d83da22f', 'link_import': '0e61a55b1729306904544ddd00ca342656f5ec7ad8e09d1973934ee835b54a64'}
 FIXTURE_PIN = 'f64a47543b1a755ff40089bbecae9ec311460814bde6ed5106358d53d6cce292'
 EXPECTED = {name + '/proof.json':'vc_' + name for name in
-            ('word_alignment','take_cell','return_cell','bytes_view','owning_tickets_witness')}
+            ('word_alignment','seed_word_bytes','take_cell','return_cell','bytes_view','owning_tickets_witness')}
 EXPECTED.update({'impl_AllocatorHeap/'+name+'/proof.json':'vc_'+name for name in
     ('unlink_checked','pop_checked','bump_checked','release_step_checked','release_checked')})
 SCOPE = ('native64 little-endian class0 supplied typed256-byte image; unique guarded exclusive subloan capabilities '
@@ -44,6 +45,8 @@ def audit(proof, fixture):
     creusot.require(trusted_leaf.trusted_functions(proof) == list(names), 'Unexpected ticket trust leaf')
     creusot.require('Ghost::conjure' not in proof and not re.search(r'\b(?:assume|admit)\s*!?\(|extern_spec!|#\[[^\]]*\b(?:ignore|external_body)\b',proof),
                     'Unchecked ticket premise')
+    creusot.require(not re.search(r'\.\s*(?:pop_allocate|bump_allocate|nonfinal_release|link_slab|unlink_slab)\s*\(',proof),
+                    'Ticket proof calls an unchecked source target')
     creusot.require(hashlib.sha256(fixture.encode()).hexdigest() == FIXTURE_PIN, "Ticket native projection fixture changed")
     link=complete_item(proof,'    unsafe fn link_import(')
     actual=complete_item(PRODUCT.read_text(),'    unsafe fn link_slab(').replace('self.partial[','self.partial_heads[')
@@ -57,8 +60,49 @@ def audit(proof, fixture):
 
 
 def mutate(proof, control):
-    creusot.require(control is None, 'Unknown ticket control')
-    return proof
+    if control is None:return proof
+    creusot.require(control in CONTROLS,'Unknown ticket control')
+    anchors = {
+        'issued-slot': ('proof_assert!(key(owner.cells[2]) == None);',
+                        'proof_assert!(key(owner.cells[2]) != None);'),
+        'chain-tail': ('proof_assert!(encoded(contents(owner.cells[3]),NO_SLOT));',
+                       'proof_assert!(encoded(contents(owner.cells[3]),0u16));'),
+        'neighbor': ('proof_assert!(neighbor_view@ == *neighbor_before && neighbor_view[0]@ == Some(0xa5u8));',
+                     'proof_assert!(neighbor_view[0]@ == Some(0u8));'),
+        'bump-count': ('proof_assert!((**header_token).val().bump == 5u16 && (**header_token).val().live == 5u16);',
+                       'proof_assert!((**header_token).val().bump == 4u16);'),
+        'consumed-ticket': ('unsafe{heap.release_checked(p2,slab,0,ticket2,ghost!(&mut **header_token),owner.borrow_mut())};',
+                            'ghost!{drop(ticket2.into_inner());};'),
+    }
+    if control in anchors:
+        anchor,extra=anchors[control]
+        creusot.require(proof.count(anchor)==1,'Ticket semantic control anchor changed: '+control)
+        return proof.replace(anchor,anchor+'\n    '+extra)
+    name=ERASURE[control]
+    item=complete_item(proof,'    unsafe fn '+name)
+    old,new={
+        'pop-erasure': ('(*Perm::as_mut(slab,ghost!(&mut **own))).live += 1;',
+                        '(*Perm::as_mut(slab,ghost!(&mut **own))).live += 2;'),
+        'bump-erasure': ('(*Perm::as_mut(slab,ghost!(&mut **own))).bump += 1;',
+                         '(*Perm::as_mut(slab,ghost!(&mut **own))).bump += 2;'),
+        'prepend-erasure': ('write_link(pointer.cast::<u16>(),(*Perm::as_mut(slab,ghost!(&mut **own))).free,',
+                            'write_link(pointer.cast::<u16>(),NO_SLOT,'),
+    }[control]
+    creusot.require(item.count(old)==1,'Ticket executable control anchor changed: '+control)
+    return proof.replace(item,item.replace(old,new))
+
+
+def consumed_rejection(log, code):
+    text=creusot.diagnostic_text(log)
+    errors=[line.strip() for line in text.splitlines() if line.startswith(('error','Error:'))]
+    designated='error[E0382]: use of moved value: `ticket2`'
+    creusot.require(code==1 and errors and errors[0]==designated and errors.count(designated)==1,
+                    'Consumed ticket was not rejected at its designated move')
+    creusot.require(all(line==designated or line=='error: aborting due to 1 previous error'
+        or creusot.one_error_compiler_summary(line) or line=='Error: Compilation failed' for line in errors),
+        'Unrelated consumed-ticket compiler failure')
+    creusot.require('ghost!{drop(ticket2.into_inner());};' in text,'Missing designated consumed-ticket use')
+    creusot.require_no_fatal_diagnostics(text,errors)
 
 
 def control_target(control):
@@ -118,9 +162,12 @@ def run(control=None, translate_only=False, imports=None):
             'proof', '--only=coma', '-j', '4', '--', '--locked', '--offline'], cwd=output, env=env,
             stdout=log, stderr=subprocess.STDOUT)
     verify(); log = (output / 'run.log').read_text()
-    if control == 'erasure':
-        creusot.require_erasure_rejection(log,translated.returncode,'proof::<impl AllocatorHeap<2, 1>>::pop_allocate_proof')
-        print('EXPECTED_ERASURE_REJECTION',output,flush=True);return imports
+    if control in ERASURE:
+        creusot.require_erasure_rejection(log,translated.returncode,'proof::<impl AllocatorHeap<2, 1>>::'+ERASURE[control])
+        print('EXPECTED_'+control.upper().replace('-','_')+'_REJECTION',output,flush=True);return imports
+    if control == 'consumed-ticket':
+        consumed_rejection(log,translated.returncode)
+        print('EXPECTED_CONSUMED_TICKET_REJECTION',output,flush=True);return imports
     creusot.require_no_fatal_diagnostics(log, ())
     creusot.require(translated.returncode == 0, 'Slab embedding translation failed: ' + str(output / 'run.log'))
     reports = output / 'verif/page_pool_creusot_rlib/proof'
@@ -143,7 +190,7 @@ def run(control=None, translate_only=False, imports=None):
     qualified();log=(output/'run.log').read_text()
     if control:
         name = control_target(control)
-        designated = ('impl_AllocatorHeap/' if name == 'pop_allocate_proof' else '') + name + '/proof.json'
+        designated = name + '/proof.json'
         creusot.require_logical_rejection(log,result.returncode,'vc_'+name)
         summary=creusot_report.validate_negative_directory(reports,inventory,EXPECTED,designated)
         print('EXPECTED_'+control.upper().replace('-','_')+'_REJECTION',summary,output,flush=True)
