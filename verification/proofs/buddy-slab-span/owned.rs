@@ -219,6 +219,16 @@ impl super::super::super::Heap {
     }
 }
 
+// Absolute alignment follows from the real PageImage origin, not merely from
+// an offset divisible by the requested block size. No new physical leaf.
+#[check(ghost)]
+#[bitwise_proof]
+#[requires(base.is_aligned_to_logic(65536usize))]
+#[requires(order == 0usize || order == 1usize)]
+#[ensures(base.addr_logic()@ + 65535 <= usize::MAX@)]
+#[ensures(base.offset_logic(32768).is_aligned_to_logic(width(order)))]
+fn small_span_alignment(base: *const u8, order: usize) {}
+
 struct Span<'a> { bytes: &'a mut [MaybeUninit<u8>] }
 
 #[requires(order == 0usize || order == 1usize)]
@@ -254,6 +264,8 @@ fn owning_transition(mut image: super::super::super::PageImage, order: usize) {
     }.split();
     proof_assert!(selected_bytes.guard().thin() as *const u8 == result as *const u8);
     let span_bytes = block_bytes_proof(order);
+    ghost! { small_span_alignment(page as *const u8, order); };
+    proof_assert!((result as *const u8).is_aligned_to_logic(span_bytes));
     proof_assert!(selected_bytes.inner.val_unsized()@.len() == span_bytes@);
     let pointer = core::ptr::slice_from_raw_parts_mut(result.cast::<MaybeUninit<u8>>(), span_bytes);
     ghost_let!(mut selected_token = &mut *selected_bytes.inner);
