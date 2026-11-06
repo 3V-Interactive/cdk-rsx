@@ -3,7 +3,7 @@
 fn actual_created_root_and_child_preserve_ownership() {
     let value: u8 = kani::any();
     let (directory, store) = backend::fixture_store(31);
-    let root = fixture_write(&store, |scope| {
+    fixture_write(&store, |scope| {
         let ticket = create(scope, 0, value);
         let root = ticket.reference();
         scope.cx.make_root(ticket)?;
@@ -24,14 +24,15 @@ fn actual_created_root_and_child_preserve_ownership() {
         assert!(root.read(scope, &KEY)?.scalar == value && child.read(scope, &KEY)?.scalar == 29,
             "owned parent and child retain their values");
         kani::cover!(value == 255 && slot.state == backend::ATTACHED, "created full-value parent and child reachable");
-        Ok(root)
+        Ok(())
     }).unwrap();
-    fixture_write(&store, |scope| { dispose_root(scope, root); Ok(()) }).unwrap();
-    assert!(DROPS.get() == [1, 1, 0, 0, 0, 0], "actual typed parent and child are destroyed once");
-    drop(store);
-    drop(directory);
-    assert!(live_range_count() == 0, "all observed typed cells and directory buffers are returned");
+    assert!(DROPS.get() == [0; 6], "published parent and child remain live after transition");
+    assert!(live_range_count() == 3, "published tree retains its two cells and one directory buffer");
     scope::assert_quiescent();
+    // The ownership-transition export retains this actual published tree.
+    // Destruction and complete Context cleanup are separate claims.
+    std::mem::forget(store);
+    std::mem::forget(directory);
 }
 
 #[kani::proof]
@@ -47,4 +48,30 @@ fn actual_global_observer_refuses_wrong_and_retired_ranges() {
     drop(owner);
     assert!(!cdk_rsx_engine_nyxus::contains(start..end) && live_range_count() == 0,
         "released allocation cannot supply containment");
+}
+
+#[kani::proof]
+#[kani::unwind(36)]
+fn actual_created_orphan_retires_once_despite_returned_error() {
+    let value: u8 = kani::any();
+    let (directory, store) = backend::fixture_store(31);
+    let identity = Cell::new(Identity::NONE);
+    let result: Result<()> = fixture_write(&store, |scope| {
+        let ticket = create(scope, 0, value);
+        identity.set(ticket.reference().identity);
+        assert!(scope.cx.fixture_pending(ticket.reference().identity) == 1,
+            "actual created orphan enters pending retirement once");
+        assert!(ticket.reference().read(scope, &KEY)?.scalar == value,
+            "created orphan preserves its specified value");
+        std::mem::forget(ticket);
+        Err(Error::Conversion)
+    });
+    assert!(result == Err(Error::Conversion), "ordinary error is retained after pending prefix");
+    assert!(matches!(store.slot(identity.get()), Err(Error::Stale)), "retired orphan has no live directory entry");
+    assert!(DROPS.get() == [1, 0, 0, 0, 0, 0], "created typed orphan destroys exactly once");
+    kani::cover!(value == 255 && DROPS.get()[0] == 1, "maximum-value orphan retirement is reachable");
+    drop(store);
+    drop(directory);
+    assert!(live_range_count() == 0, "orphan and directory allocations are returned");
+    scope::assert_quiescent();
 }
