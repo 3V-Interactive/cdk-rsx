@@ -1,0 +1,30 @@
+[files]
+"minima-generations/kani/negative.rs" = "56131d242fb4bb9fe7af5322bdeb108da486fbd5d29882fb215fbf0fb3701acf"
+"minima-generations/kani/owners.rs" = "a806cc4d7c7e42072fc7db158c39ee4de02e3f1a26693882d2a89423e57a62fc"
+"minima-generations/kani/slots.rs" = "8c1bf8340e024fe26a3a1b773465f8b83dffbacad63f01d1954a70ca9c9ca795"
+"minima-generations/kani/support.rs" = "71c1f68e9a3e362229de814a2d2a8864220668090fd3ca595ebda842825a447f"
+
+[suites.minima-generations-owners]
+"proofs::owners::actual_full_width_owner_validation_frames_tables" = ["minima-generations/kani/owners.rs::actual_full_width_owner_validation_frames_tables"]
+"proofs::owners::actual_empty_owner_allocation_and_retirement" = ["minima-generations/kani/owners.rs::actual_empty_owner_allocation_and_retirement"]
+"proofs::owners::actual_owner_reuse_and_exhaustion_preserve_neighbor" = ["minima-generations/kani/owners.rs::actual_owner_reuse_and_exhaustion_preserve_neighbor"]
+
+[suites.minima-generations-slots]
+"proofs::slots::actual_block_retirement_preserves_owned_page_and_neighbor" = ["minima-generations/kani/slots.rs::actual_block_retirement_preserves_owned_page_and_neighbor"]
+"proofs::slots::selected_reuse_reserves_metadata_without_publishing_zeroed_bytes" = ["minima-generations/kani/slots.rs::selected_reuse_reserves_metadata_without_publishing_zeroed_bytes", "minima-generations/kani/support.rs::reserve_existing"]
+"proofs::slots::actual_exhausted_slot_release_selects_fresh_prefix" = ["minima-generations/kani/slots.rs::actual_exhausted_slot_release_selects_fresh_prefix"]
+
+[suites.minima-generations-owner-stale]
+"proofs::owner_stale::negative_retired_owner_remains_valid" = ["minima-generations/kani/negative.rs::negative_retired_owner_remains_valid"]
+
+[suites.minima-generations-owner-wrap]
+"proofs::owner_wrap::negative_exhausted_owner_is_reused" = ["minima-generations/kani/negative.rs::negative_exhausted_owner_is_reused"]
+
+[suites.minima-generations-slot-stale]
+"proofs::slot_stale::negative_old_slot_generation_matches_reservation" = ["minima-generations/kani/negative.rs::negative_old_slot_generation_matches_reservation", "minima-generations/kani/support.rs::reserve_existing"]
+
+[suites.minima-generations-slot-wrap]
+"proofs::slot_wrap::negative_exhausted_physical_slot_is_linked" = ["minima-generations/kani/negative.rs::negative_exhausted_physical_slot_is_linked"]
+
+[suites.minima-generations-neighbor]
+"proofs::neighbor::negative_reservation_changes_neighbor" = ["minima-generations/kani/negative.rs::negative_reservation_changes_neighbor", "minima-generations/kani/support.rs::reserve_existing"]
