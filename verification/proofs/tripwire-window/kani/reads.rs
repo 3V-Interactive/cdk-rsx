@@ -1,4 +1,5 @@
 use super::*;
+use crate::SliceSource;
 use std::cell::Cell;
 struct Observed<'a> { actual: SliceSource<'a>, copies: Cell<usize> }
 impl Source for Observed<'_> {

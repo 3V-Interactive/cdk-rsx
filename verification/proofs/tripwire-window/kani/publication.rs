@@ -1,4 +1,5 @@
 use super::*;
+use crate::SliceSource;
 use std::{alloc::Global, cell::Cell};
 
 struct PartialFailure { calls: Cell<usize>, changed: Cell<bool> }
