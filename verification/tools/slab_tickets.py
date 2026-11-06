@@ -3,6 +3,7 @@
 from pathlib import Path
 import argparse
 import datetime
+from dataclasses import dataclass
 import fcntl
 import hashlib
 import json
@@ -38,6 +39,86 @@ EXPECTED.update({'impl_AllocatorHeap/'+name+'/proof.json':'vc_'+name for name in
 SCOPE = ('native64 little-endian class0 supplied typed256-byte image; unique guarded exclusive subloan capabilities '
          'moved between fixed SlabOwner slots and tickets; not literal independently allocated owned Perm objects; '
          'parent lifetime retained; no buddy-origin, escaping allocator history or final span return')
+
+
+APPROVED_PATH = creusot.TEMP / 'slab-tickets-20261106T151109Z-positive-0a126e3f/native-imports.json'
+APPROVED_SHA = 'badc54421961800e0d183c0c927bfe5ecad36a0a5127e7339f6b2aaa12a9116b'
+APPROVED_PRODUCER = {'factory':'f7cfa807126294cc40e4ca2c0b306c948b4e1356',
+    'sdk':'16bbcc1f2f4a312631cad3ce74c6b2f044d09cd3','factory_status':'','sdk_status':''}
+APPROVED_SUITES = frozenset(('slab-links','slab-links-negative','slab-chain-geometry',
+    'slab-embedding-words','slab-embedding-word-read-negative','slab-embedding-word-write-negative'))
+
+
+@dataclass(frozen=True)
+class ApprovedImports:
+    path: Path
+    raw: bytes
+    ticket: dict
+    inventories: slab_embedding_native.NativeInventories
+    consumer: dict
+
+
+def verify_approved(imports):
+    n=slab_embedding_native
+    creusot.require(imports.path == APPROVED_PATH and run_receipt.regular(imports.path)
+        and imports.path.read_bytes() == imports.raw
+        and hashlib.sha256(imports.raw).hexdigest() == APPROVED_SHA,
+        'Approved original native ticket changed or replaced')
+    ticket=imports.ticket
+    creusot.require(creusot_report.parse_report(imports.raw.decode()) == ticket
+        and type(ticket) is dict and set(ticket)=={'records','sources','checkout','tool'}
+        and ticket['checkout']==APPROVED_PRODUCER,'Approved native producer identity changed')
+    creusot.require(run_receipt.checkout(ROOT)==imports.consumer
+        and imports.consumer['sdk']==APPROVED_PRODUCER['sdk']
+        and not imports.consumer['factory_status'] and not imports.consumer['sdk_status'],
+        'Approved native current consumer changed')
+    current={str(p.relative_to(ROOT)):creusot.sha(p) for p in n.inputs()}
+    creusot.require(len(current)==32 and current==ticket['sources'],'Approved native inputs changed')
+    creusot.require(type(ticket['records']) is dict and set(ticket['records'])==APPROVED_SUITES
+        and set(n.SUITES)==APPROVED_SUITES,'Approved native suite family changed')
+    imports.inventories.verify(ticket['sources']);n.kani.kani_install.verify(ticket['tool'],n.kani.TEMP)
+    for suite,entry in ticket['records'].items():
+        creusot.require(type(entry) is dict and set(entry)=={'output','exit_code','hashes'}
+            and type(entry['output']) is str and type(entry['exit_code']) is int
+            and entry['exit_code']==int(suite.endswith('-negative')),'Approved native exit identity changed')
+        output=Path(entry['output']);staged,_,_=n.staging(suite)
+        names={'inputs.json','result.json','run.log',*staged}
+        creusot.require(output.parent==n.kani.TEMP/'runs' and not output.parent.is_symlink()
+            and output.parent.is_dir() and type(entry['hashes']) is dict and set(entry['hashes'])==names,
+            'Approved native original file inventory/location changed')
+        creusot.require(all(type(v) is str and re.fullmatch('[0-9a-f]{64}',v)
+            for v in entry['hashes'].values()),'Approved native digest changed')
+        run_receipt.verify_staged(output,entry['hashes'])
+        creusot.require(all((output/name).read_bytes()==data for name,data in staged.items()),
+            'Approved native canonical stage changed')
+        sources={str(p.relative_to(ROOT)):creusot.sha(p) for p in n.producer_paths(suite)}
+        creusot.require(all(ticket['sources'].get(k)==v for k,v in sources.items()),
+            'Approved native producer source closure changed')
+        expected=n.expected_metadata(suite,ticket['checkout'],ticket['tool'],
+            {name:entry['hashes'][name] for name in staged},sources)
+        creusot.require(creusot_report.parse_report((output/'inputs.json').read_text())==expected,
+            'Approved native original receipt changed')
+        n.validate_native(output,suite,entry['exit_code'],imports.inventories,
+            expected_report_sha256=entry['hashes']['result.json'],expected_log_sha256=entry['hashes']['run.log'])
+    imports.inventories.verify(ticket['sources'])
+
+
+def approved_imports(path):
+    path=Path(path).absolute()
+    creusot.require(path==APPROVED_PATH and run_receipt.regular(path),
+                    'Only the approved original native ticket is accepted')
+    raw=path.read_bytes()
+    creusot.require(hashlib.sha256(raw).hexdigest()==APPROVED_SHA,'Unapproved native ticket bytes')
+    ticket=creusot_report.parse_report(raw.decode())
+    imports=ApprovedImports(path,raw,ticket,slab_embedding_native.capture_manifests(ticket['sources']),
+                            run_receipt.checkout(ROOT))
+    verify_approved(imports)
+    return imports
+
+
+def verify_imports(imports):
+    if isinstance(imports,ApprovedImports):verify_approved(imports)
+    else:slab_embedding_native.reconsume(imports)
 
 
 def audit(proof, fixture):
@@ -149,18 +230,28 @@ def run(control=None, translate_only=False, imports=None):
         Path(run_receipt.__file__), Path(trusted_leaf.__file__), ROOT / 'verification/tools/provider_resource.py',
         ROOT / 'verification/tools/creusot_frontend.py', *creusot.FRONTEND_PATCHES,
         *[creusot.PROOF_DIR / n for n in ('Cargo.toml', 'Cargo.lock', 'why3find.json')]]))
+    if isinstance(imports,ApprovedImports):
+        verify_approved(imports);paths.append(imports.path)
     before = {str(p.relative_to(ROOT)): creusot.sha(p) for p in paths}
     output = creusot.TEMP / ('slab-tickets-' + datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%SZ')
                              + '-' + (control or 'positive') + '-' + uuid.uuid4().hex[:8])
     output.mkdir()
     staged = stage(output, control)
+    imported={}
+    if isinstance(imports,ApprovedImports):
+        # Exact original bytes, never rewritten with the consumer's identity.
+        (output/'approved-native-family.json').write_bytes(imports.raw)
+        staged['approved-native-family.json']=APPROVED_SHA
+        imported={'approved_native_family':{'original_path':str(imports.path),'raw_sha256':APPROVED_SHA,
+            'producer_checkout':imports.ticket['checkout'],'consumer_checkout':imports.consumer}}
     receipt = run_receipt.write(ROOT, output, {'sources': before, 'staged': staged,
-        'binaries': binaries, 'control': control, 'scope': SCOPE})
+        'binaries': binaries, 'control': control, 'scope': SCOPE,**imported})
     def verify():
         receipt.verify(); creusot.validate_source()
         creusot.require(before == {str(p.relative_to(ROOT)): creusot.sha(p) for p in paths},
                         'Slab embedding source drift')
         creusot.require(binaries == creusot.validate_binaries(), 'Slab embedding tool drift')
+        if isinstance(imports,ApprovedImports):verify_approved(imports)
     env = creusot.environment(output)
     print('Slab tickets:', output, flush=True)
     with (output / 'run.log').open('w') as log:
@@ -185,10 +276,11 @@ def run(control=None, translate_only=False, imports=None):
         print('TRANSLATION_ONLY', output, flush=True); return
     if imports is None:imports = slab_embedding_native.qualify(output)
     else:
-        slab_embedding_native.reconsume(imports)
-        (output/'native-imports.json').write_text(json.dumps(imports[0],indent=2)+'\n')
+        verify_imports(imports)
+        if not isinstance(imports,ApprovedImports):
+            (output/'native-imports.json').write_text(json.dumps(imports[0],indent=2)+'\n')
     def qualified():
-        verify();inventory.verify();slab_embedding_native.reconsume(imports)
+        verify();inventory.verify();verify_imports(imports)
     qualified()
     with (output / 'run.log').open('a') as log:
         result = subprocess.run([str(creusot.TOOL / 'bin/cargo-creusot'), 'creusot', '--only=prove', '-j', '4',
@@ -229,13 +321,15 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('action',choices=('positive',*CONTROLS,'native','all'),nargs='?',default='positive')
     parser.add_argument('--translate-only', action='store_true')
+    parser.add_argument('--imports',type=Path,help='Explicit original family approved for this component only')
     args = parser.parse_args(argv)
     with (creusot.TEMP / '.slab-tickets.lock').open('w') as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         creusot.require(not args.translate_only or args.action == 'positive','Translation-only requires positive')
+        creusot.require(not args.imports or args.action!='native','Native witness is independent of imported proofs')
         if args.action == 'native':native()
         else:
-            imports=None
+            imports=approved_imports(args.imports) if args.imports else None
             for control in (None,*CONTROLS) if args.action == 'all' else (None if args.action == 'positive' else args.action,):
                 imports=run(control,translate_only=args.translate_only,imports=imports)
             if args.action == 'all':native()
