@@ -62,3 +62,10 @@ check passes 1,773 local links in 281 Markdown files; an explicit check passes
 79 local links in all seven new packet/proposal files. Research indexes and
 whitespace checks pass. Product, proof, runner and tool-pin source are unchanged;
 no new performance result or formal qualification is claimed.
+
+All four research worktrees and merged branches were removed after review and
+integration. Exact factory/SDK roots were clean, every tip was an ancestor of
+main, all 844 inspected locks were available, and no own-user process command,
+working directory, executable or descriptor referenced the selected paths.
+Only authored Markdown is retained; no generated evidence, tool installation,
+push or external deployment was part of this research.
