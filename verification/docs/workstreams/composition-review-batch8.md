@@ -58,7 +58,10 @@ the run, including the source receipt, staged inputs, translations, printed
 theories, reports, logs and native bridge records. Ordinary successful core and
 query runs seal their output only after the existing source/tool/native,
 inventory and complete report gates pass. The inventory's external import and
-tool digests are also sealed. The seal helper itself is a captured proof input.
+tool digests are also sealed, together with the already-validated native
+producer result/log/input/stage digests and compiler binary digests. These
+producer hashes are retained from their tickets, not learned again at seal
+time. The seal helper itself is a captured proof input.
 Seal creation uses an exclusive new file; consumers require an independently
 approved SHA256, exact source/SDK/tool identities and an unchanged complete
 artifact set. Changing or removing a report, adding an artifact, substituting a
@@ -72,12 +75,29 @@ whole map. A count or newly computed digest does not approve an unknown
 reference. This is owner-controlled artifact admission, not a proof kernel or
 host attestation. The native bridge/control qualification remains separate.
 
+Historical external evidence has an owner-pinned JSON with exactly `files`
+(absolute file paths to SHA256 digests) and `extras`. Buddy extras must declare
+all three named bin suites and one complete SDK native witness; slab and resize
+must declare one complete SDK native witness. A native declaration contains its
+`record`, `output` and original `factory`. Slab retains its entire fixed
+six-suite serialized import family. Optional explicit `cohorts` list complete
+control-output directories; such a map binds that declared bundle, rather than
+silently treating a positive reference as an ALL result. Every recorded
+producer and every declared extra file must occur unchanged in `files`. Empty
+or partial evidence maps fail admission. The map itself and every external
+artifact are retained in the seal and rechecked at each composition consumption.
+Native Rust/SDK source bytes must match the combined source. Native qualification
+factories are recorded separately from the logical positive factories; final
+merged-source witnesses avoid any source-reuse ambiguity.
+
 Older accepted runs receive explicitly labelled historical reconsumption seals
 after their original Git source/stage/tool bindings and complete reports are
 rechecked. The original af6 positive's import additionally verifies the exact
 owner-reviewed audit SHA256
 `dc1be6b466a029bd402b5d848b64272552f69e3cec2142e1c1946fb97dfc78c9`,
 including its 19 actions, 6,351 original artifact digests and 133 native records.
+The audit file and those external file digests remain in the new seal and are
+rechecked by consumers, not just during historical import.
 That audit covers af6's full positive and 18 controls. The fb internal false
 control and exact erasure control retain their separate fb qualification;
 neither is relabelled as an af6 control. Seal creation replays no SMT.
@@ -85,7 +105,9 @@ neither is relabelled as an af6 control. Seal creation replays no SMT.
 ## Authoring checks and final handoff
 
 Implementation was frozen at `99590850ec26fe4edf139292dad6c18e3c55b1d8`, with
-follow-ups `1ff25f72`, `6b63892a` and `fa305af6`. Source-only comparison
+follow-ups through `03639ca8`. The external-binding repair is `844af50a`, with
+complete native-output/schema/source follow-ups `cbed6ea3`, `9fcc9187` and
+`03639ca8`. Source-only comparison
 `physical-theories-20261106T034803Z-8f037b81` at `6b63892a` passes: all 15 buddy
 theories match their historical source; all 233 baseline/current query paths
 are accounted for, with exactly the one reviewed af6/fb change. The historical
@@ -93,18 +115,29 @@ query comparison has 226 identical theories, five changed and two added; all
 31 selected query/support theories are unchanged. Actual current core proof/SDK
 source pins also pass at `fa305af6`.
 
-The following new reconsumption seals were emitted under ignored
+The following fully bound candidate seals were emitted under ignored
 `composition-followup/verification/tmp/`, pending the integration owner's
-independent digest approval. The table preserves their original proof identities;
-it does not claim fresh SMT at the seal-creation source.
+independent digest approval. Earlier local-only preliminary seals are superseded
+and are not approved composition inputs. The table preserves original proof
+identities; it does not claim fresh SMT at the seal-creation source. Component
+native records will be replaced with fresh final merged-source witnesses before
+the owner approves the final map.
 
 | Role and original output | Reconsumption seal SHA256 |
 | --- | --- |
-| af6 core `creusot-20261106T020426Z-48876649` | `bd40574b416bbafb7c016e1d073f379906dea5aacaa8a8614fa62347c7a00d55` |
-| fb claim `creusot-20261106T021432Z-57888d70` | `d157ac0738e53978a2ffcf6b6ed8f2b8542d969ebe8cdad3e7955ae62d797d70` |
-| aeb buddy `buddy-owner-20261106T022317Z-positive-efc8a324` | `99bdb76c755cfc7a13ec4b02344252841292217022d50fab332a645d09bd6c60` |
-| Slab `4663f3fc`, `slab-embedding-20261106T034333Z-positive-edaf8037` | `01a3af4ba87b4de4f2a39626d07cc8dec1a0e5b4d9260505588968856bf32e28` |
-| Resize `90725afb`, `resize-entry-20261106T034150Z-positive-667c0421` | `6e869ca90b96405088fbb9dfcea5b607ff24ad374fbc49977c3086b0a12439e3` |
+| af6 core `creusot-20261106T020426Z-48876649` | `04f00a6b4ef35331962b5343e3c3e95a858800ecc7885ac12b1793484f810972` |
+| fb claim `creusot-20261106T021432Z-57888d70` | `f00b219135a74d76a7a3a6930ecf116da106e30dfc0439bff3c965dbf5ec582a` |
+| aeb buddy `buddy-owner-20261106T022317Z-positive-efc8a324` | `38da595524e665dea7ff86cb4f6fc44146a9825415dcb5bc01f28845d0346c6b` |
+| Slab `4663f3fc`, `slab-embedding-20261106T034333Z-positive-edaf8037` | `1e1c5ff9467560caa7c1f6c2e5641cc0b176ea8cdf9623534b01eebe91ef9f9f` |
+| Resize `90725afb`, `resize-entry-20261106T034150Z-positive-667c0421` | `17ceb71d16b96d602297ae8486098ff096183f0455d244b77d1e4d3ff9dff562` |
+
+Candidate external maps bind the original fb internal/erasure bundle separately
+from the newer `4663f3fc` per-start controls; the latter keep their own source
+and outputs. Buddy's candidate binds its positive producers, all three bin
+suites and complete SDK native witness, and makes no ALL-cohort claim. Slab's
+candidate additionally binds all nine accepted old/new logical/erasure outputs;
+resize's binds all six. Those candidate bundle identities remain subject to the
+owner's independent review and final-native replacement.
 
 The final combined result is still required after the other reviewed changes
 are merged: freeze the clean source, run the fresh query positive, approve its
@@ -118,11 +151,16 @@ exact qualified factory source:
 
 ```sh
 python3 verification/tools/physical_theory_comparison.py \
-  --import-reference "$REFERENCE_ROLE" --checkpoint "$QUALIFIED_OUTPUT" --factory "$QUALIFIED_FACTORY"
+  --import-reference "$REFERENCE_ROLE" --checkpoint "$QUALIFIED_OUTPUT" --factory "$QUALIFIED_FACTORY" \
+  --external-evidence "$EXTERNAL_EVIDENCE" --external-evidence-sha256 "$EXTERNAL_EVIDENCE_SHA256"
 ```
 
-When importing the original af6 output, also supply
-`--historical-core-audit "$CORE_AUDIT"`. At the clean combined source, run:
+When importing the original af6 output, its exact independently reviewed
+`--historical-core-audit "$CORE_AUDIT"` supplies the external evidence directly;
+no separate evidence map is required for that import. At the clean combined
+source, run fresh `buddy_owner.py native`, `slab_embedding.py native` and
+`resize_entry.py native`, approve their complete source/artifact records and
+replace the native declarations in the evidence maps. Then run:
 
 ```sh
 python3 verification/tools/vec_bounds.py positive

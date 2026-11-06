@@ -137,6 +137,35 @@ class CheckpointArtifactBinding(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, 'External checkpoint input changed'):
                 seal.capture(output, kind='test-only', qualification={}, external=retained)
 
+    def test_declared_cohorts_include_their_external_equality_producers(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            cohort = root / 'cohort'; cohort.mkdir()
+            self.checkpoint(cohort)
+            producer = root / 'native'; producer.mkdir()
+            for name in ('inputs.json', 'result.json', 'run.log', 'main.rs'):
+                (producer / name).write_bytes(b'previously validated fixture')
+            ticket = {'producers': {'fixture': {'output': str(producer), 'exit_code': 0,
+                'result_sha256': seal.sha(producer / 'result.json'), 'log_sha256': seal.sha(producer / 'run.log'),
+                'inputs_sha256': seal.sha(producer / 'inputs.json'),
+                'staged_sha256': {'main.rs': seal.sha(producer / 'main.rs')}}}, 'compilers': {}}
+            (cohort / 'equality-bridge.json').write_text(json.dumps(ticket))
+            required = composition.extra_artifacts('claim', {'cohorts': [str(cohort)]}, 'a' * 40)
+            self.assertEqual(required[str(producer / 'result.json')], ticket['producers']['fixture']['result_sha256'])
+            (cohort / 'equality-bridge.json').unlink()
+            with self.assertRaises(FileNotFoundError):
+                composition.extra_artifacts('claim', {'cohorts': [str(cohort)]}, 'a' * 40)
+
+    def test_only_component_erasure_can_omit_native_bridges(self):
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory)
+            for role in ('buddy', 'slab'):
+                (output / 'inputs.json').write_text(json.dumps({'control': 'erasure'}))
+                self.assertEqual(composition.recorded_artifacts(output, role), {})
+                (output / 'inputs.json').write_text(json.dumps({'control': 'wrong-cell'}))
+                with self.assertRaises(FileNotFoundError):
+                    composition.recorded_artifacts(output, role)
+
 
 if __name__ == '__main__':
     unittest.main()
