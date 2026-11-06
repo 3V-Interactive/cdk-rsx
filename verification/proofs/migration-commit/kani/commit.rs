@@ -1,5 +1,5 @@
 #[kani::proof]
-#[kani::unwind(4)]
+#[kani::unwind(40)]
 fn actual_emitted_restore_publishes_only_after_callback_success() {
     let fail:bool=kani::any();
     reset(fail,true);
@@ -12,14 +12,14 @@ fn actual_emitted_restore_publishes_only_after_callback_success() {
     assert!(TRACE.get()==if fail {12} else {1214},"ADMISSION_CALLBACK_RECHECK_PUBLICATION_ORDER");
 }
 #[kani::proof]
-#[kani::unwind(4)]
+#[kani::unwind(40)]
 fn negative_callback_error_publishes_target() {
     reset(true,true);
     assert!(__cdk_rsx_restore_root().is_err());
     assert!(PUBLISHED.get(),"NEGATIVE_CALLBACK_ERROR_PUBLISHED");
 }
 #[kani::proof]
-#[kani::unwind(4)]
+#[kani::unwind(40)]
 fn negative_emitted_restore_discards_callback_error() {
     reset(true,true);
     let result=__cdk_rsx_restore_root();

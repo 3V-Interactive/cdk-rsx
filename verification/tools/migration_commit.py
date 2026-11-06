@@ -110,7 +110,7 @@ def kani_source(generated,suite):
     if suite=='body':
         kani.require(lifecycle.count(anchor)==1,'Migration generated body anchor changed')
         lifecycle=lifecycle.replace(anchor,'let _ = reopen () ;')
-    return (PROOFS/'kani/context.rs').read_text()+'\n'+lifecycle+'\ninclude!('+json.dumps(str(PROOFS/'kani/commit.rs'))+');\nfn main(){}\n'
+    return 'include!('+json.dumps(str(PROOFS/'kani/context.rs'))+');\n'+lifecycle+'\ninclude!('+json.dumps(str(PROOFS/'kani/commit.rs'))+');\nfn main(){}\n'
 
 def formal(out,generated,verify,suite):
     out.mkdir();(out/'main.rs').write_text(kani_source(generated,suite));main_sha=kani.sha(out/'main.rs')
@@ -118,7 +118,14 @@ def formal(out,generated,verify,suite):
     kani.EXPECTED_HARNESSES[key]={harness}
     marker='NEGATIVE_CALLBACK_ERROR_PUBLISHED' if suite=='semantic' else 'NEGATIVE_EMITTED_RESTORE_LOST_CALLBACK_ERROR'
     if suite!='positive':kani.NEGATIVE_CONTROLS[key]=marker
-    manifest=tomllib.loads(MANIFEST.read_text());required=kani.kani_obligations.required(key,{harness},manifest=manifest)
+    manifest=tomllib.loads(MANIFEST.read_text())
+    if suite!='semantic':
+        # Explicit independent helper inventory: the actual emitted app guard
+        # plus the controlled digest leaf must both remain reachable assertions.
+        emitted=str(generated/'lifecycle.rs')
+        manifest['files'][emitted]=kani.sha(generated/'lifecycle.rs')
+        manifest['suites'][key][harness].append(emitted+'::__cdk_rsx_publish_root')
+    required=kani.kani_obligations.required(key,{harness},manifest=manifest)
     tool=kani.kani_install.capture(kani.TEMP);env=kani.environment();env['CARGO_HOME']=str(kani.TEMP/'migration-kani-cargo-home');env['RUSTFLAGS']='--edition=2024 -A dead_code'
     cmd=[kani.LAUNCHER/'kani',out/'main.rs','--target-dir',out/'kani-target','-Z','unstable-options','--exact','--harness',harness,'--harness-timeout','90s','--export-json',out/'result.json']
     with(out/'kani.log').open('w') as log:ran=subprocess.run(list(map(str,cmd)),cwd=ROOT,env=env,stdout=log,stderr=subprocess.STDOUT)
