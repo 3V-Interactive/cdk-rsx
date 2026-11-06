@@ -35,7 +35,7 @@ def role_scope(role):
         expected = creusot_report.EXPECTED if role == 'core' else creusot.scope_reports('claim-chain')
         return module, expected, creusot_report.EXPECTED, creusot.ORIGINAL_SOURCE_GOALS, 'page_pool/proof'
     originals = getattr(module, 'ORIGINAL_GOALS', {})
-    return module, module.EXPECTED, module.EXPECTED, originals, 'proof'
+    return module, module.EXPECTED, module.EXPECTED, originals, ('resize' if role == 'resize' else 'proof')
 
 
 def source_hashes(metadata):

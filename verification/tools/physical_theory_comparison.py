@@ -119,7 +119,8 @@ def translate_and_print(output, module, metadata, verify):
     creusot.require_no_fatal_diagnostics((output / 'translation.log').read_text(), ())
     require(result.returncode == 0, 'Strict translation failed: ' + str(output / 'translation.log'))
     translation = output / 'verif/page_pool_creusot_rlib'
-    proof = translation / ('page_pool/proof' if module == 'vec_bounds' else 'proof')
+    prefix = {'vec_bounds': 'page_pool/proof', 'resize_entry': 'resize'}.get(module, 'proof')
+    proof = translation / prefix
     inventory = creusot_report.goal_inventory(proof, metadata['expected'], creusot.TOOL / 'bin/why3',
         load_paths=[creusot.TOOL / 'share/why3find/packages/creusot'], config=creusot.TOOL / 'creusot_why3.conf',
         cwd=output, env=env, output_dir=output / 'theories', translation_root=translation,

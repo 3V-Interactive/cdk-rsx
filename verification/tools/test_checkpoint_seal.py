@@ -77,6 +77,14 @@ class CheckpointArtifactBinding(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, 'Exact core/claim/buddy/slab/resize'):
                 composition.references(path, seal.sha(path))
 
+    def test_resize_complete_scope_keeps_both_original_refinement_theories(self):
+        _, selected, complete, originals, prefix = composition.role_scope('resize')
+        self.assertEqual(prefix, 'resize')
+        self.assertEqual(len(selected), 12)
+        self.assertEqual(set(selected), set(complete))
+        self.assertEqual(set(originals), {'impl_PageSource_for_ResizeSource/allocate_pages__refines.coma',
+                                         'impl_PageSource_for_ResizeSource/release_pages__refines.coma'})
+
 
 if __name__ == '__main__':
     unittest.main()
