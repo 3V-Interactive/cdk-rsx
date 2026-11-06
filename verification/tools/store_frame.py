@@ -90,7 +90,7 @@ def context():
     arena = (engine / 'arena.rs').read_text()
     copy = take((engine / 'working_set.rs').read_text(), 'pub(crate) fn copy_chunks(')
     working = 'mod working_set { use super::cdk_rsx_engine_hylix::{Error,Result};\n' + copy + '}\n'
-    engine_code = 'mod cdk_rsx_engine_hylix {\n' + error + '\nuse MemoryError as Error; type Result<T> = MemoryResult<T>;\n'
+    engine_code = 'mod cdk_rsx_engine_hylix {\n' + error + '\npub use MemoryError as Error; pub type Result<T> = MemoryResult<T>;\n'
     engine_code += take(arena, '#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]\npub struct Block')
     engine_code += take(arena, 'pub trait Storage {')
     engine_context = (engine / 'context.rs').read_text()
