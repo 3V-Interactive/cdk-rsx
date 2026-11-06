@@ -21,9 +21,12 @@ MANIFEST = Path(__file__).with_suffix('.toml')
 STORE = lower.STORE
 SDK = lower.SDK
 SUITES = {
-    'ownership': ('positive.rs', 'actual_created_root_and_child_preserve_ownership'),
+    'ownership': ('positive.rs', 'actual_created_root_binds_both_actual_child_fields'),
     'observer': ('positive.rs', 'actual_global_observer_refuses_wrong_and_retired_ranges'),
     'retirement': ('positive.rs', 'actual_created_orphan_retires_once_despite_returned_error'),
+    'replace': ('positive.rs', 'actual_replacement_preserves_supplied_tree_and_pending'),
+    'take': ('positive.rs', 'actual_take_preserves_supplied_tree_and_pending'),
+    'refusal': ('positive.rs', 'actual_cycle_and_wrong_owner_refuse_before_publication'),
     'pending-negative': ('negative.rs', 'negative_attached_child_remains_pending'),
 }
 NEGATIVES = {'pending-negative': 'NEGATIVE_CONTROL_STORE_CHILD_PENDING'}
@@ -77,7 +80,8 @@ def context():
         'impl<M: ModuleMemory> ChildSlot<M>', 'impl<M: ModuleMemory> Drop for ChildSlot<M>'):
         selected.append(complete_item(children, signature))
     fragments += selected
-    source += '\nmod child_slots { use super::*;\n' + '\n'.join(selected) + '\n}\nuse child_slots::ChildSlot;\n'
+    source += '\nmod child_slots { use super::*;\n' + '\n'.join(selected)
+    source += '\ninclude!(' + json.dumps(str(PROOFS / 'kani/slot_observations.rs')) + ');\n}\nuse child_slots::ChildSlot;\n'
     rooted = (SDK / 'cdk-rsx-memory-abi/src/rooted.rs').read_text()
     slot = complete_item(rooted, "pub unsafe trait CatalogSlot: 'static")
     group = complete_item(rooted, "pub unsafe trait CatalogGroup: 'static")
