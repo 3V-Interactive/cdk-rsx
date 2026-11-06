@@ -30,6 +30,7 @@ PREFIX = 'queries/vec_bounds_query/'
 NEW = {PREFIX + 'config_query/proof.json': 'vc_config_query',
        PREFIX + 'installation_owner_frame/proof.json': 'vc_installation_owner_frame',
        PREFIX + 'rejecting_page/proof.json': 'vc_rejecting_page',
+       PREFIX + 'single_store_page/proof.json': 'vc_single_store_page',
        PREFIX + 'admitted_client/proof.json': 'vc_admitted_client',
        'claim/vec_bounds_witness/owned_queries/proof.json': 'vc_owned_queries',
        'provider/vec_bounds_binding/expose/proof.json': 'vc_expose'}

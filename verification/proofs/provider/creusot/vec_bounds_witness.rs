@@ -63,6 +63,9 @@ fn owned_queries() -> Result<(), PoolError> {
         proof_assert!(query_bound(view, **metadata));
         proof_assert!(admitted(view, **metadata));
         assert!(view.contains_query(0..ROOT_BYTES, metadata));
+        proof_assert!(owner_bits(control_words(**metadata), 1usize) == 2u64);
+        ghost! { super::super::queries::vec_bounds_query::single_store_page(view,
+            snapshot!(control_words(**metadata)), PAGE_BYTES..PAGE_BYTES * 2, 1usize); };
         assert!(view.contains_query(PAGE_BYTES..PAGE_BYTES * 2, metadata));
         proof_assert!(owner_bits(control_words(**metadata), 2usize) == 1u64);
         ghost! { super::super::queries::vec_bounds_query::rejecting_page(view,
