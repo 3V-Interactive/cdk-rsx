@@ -158,11 +158,18 @@ def extra_artifacts(role, extras, factory):
     for root in extras.get('cohorts', []):
         root = Path(root)
         result.update({str(root / name): digest for name, digest in checkpoint_seal.files(root).items()})
+        result.update(recorded_artifacts(root, role))
     return result
 
 
 def recorded_artifacts(output, role):
     known = {}
+    if role in ('buddy', 'slab'):
+        metadata = json.loads((Path(output) / 'inputs.json').read_text())
+        # These two runners reject erasure before importing native evidence.
+        # Logical/positive cohorts must still have every recorded bridge.
+        if metadata['control'] == 'erasure':
+            return known
     bridge_names = {'core': ('equality-bridge.json',), 'claim': ('equality-bridge.json',), 'query': ('equality-bridge.json',),
                     'buddy': ('numeric-bridge.json', 'bitmap-bridge.json')}.get(role, ())
     for name in bridge_names:
