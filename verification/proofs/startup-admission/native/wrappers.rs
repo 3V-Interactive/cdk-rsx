@@ -30,11 +30,11 @@ pub fn emit(out:&Path) {
         let p=if width==32 {MemoryProfile::Wasm32}else{MemoryProfile::Wasm64};
         let pages=profile::INITIAL_MEMORY/profile::WASM_PAGE;
         let maximum=p.address_limit()/profile::WASM_PAGE as u64;
-        let mem=if width==32 {"memory"}else{"memory i64"};
+        let mem=if width==32 {"memory (export \"memory\")"}else{"memory (export \"memory\") i64"};
         let data=profile::STATIC_DATA_BASE;
         let trace=profile::CONTROL_BASE+profile::WASM_PAGE;
         let wat=format!(r#"(module
-          ({mem} (export "memory") {pages} {maximum})
+          ({mem} {pages} {maximum})
           (global (export "__stack_pointer") (mut i{width}) (i{width}.const {stack}))
           (global (export "__heap_base") i{width} (i{width}.const {end}))
           (global (export "__data_end") i{width} (i{width}.const {end}))
