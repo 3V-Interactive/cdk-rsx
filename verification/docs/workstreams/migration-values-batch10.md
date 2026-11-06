@@ -33,9 +33,13 @@ edge once and releases the target nodes. Empty-source conversion also reaches
 success without invoking the callback.
 
 The source-specialization boundary is explicit: the staged algorithm resolves
-`std::vec::Vec` to an authored six-slot Option vector, whose push/pop/last and
+`std::vec::Vec` to an authored six-slot Option vector by inserting exactly one
+`use crate::std;` beside the builder imports, whose push/pop/last and
 borrowed/consuming iteration/collect bodies execute in the proof. Its array
-capacity and live-index assertions are independently inventoried. The unchanged
+capacity and live-index assertions are independently inventoried. A separate symbolic six-token carrier harness checks empty and full capacity,
+push/pop/last mutation, borrowed and consuming order, collect movement without
+retirement, and exact destruction of a partially consumed iterator. A seventh
+push must fail only the capacity assertion. The unchanged
 source algorithm's frame stack, node entries, child sizes and observer rows use
 that finite sequence implementation. This is not a production standard-library
 representation theorem or strict production erasure. Native tests use actual std.
@@ -76,7 +80,7 @@ python3 tools/research-index.py --check
 
 The independent manifest inventories every authored semantic assertion and
 reachability cover before solver execution. Kani runs only in its isolated
-pinned environment with default memory/pointer/overflow checks, unwind 6 and
+pinned environment with default memory/pointer/overflow checks, unwind 6 (carrier harnesses 7) and
 90-second harness cap. The exact semantic negative rejects retiring a moved
 edge. A source-body negative changes the actual builder's forwarded key and
 must fail only the designated relation assertion; a separate resealed source

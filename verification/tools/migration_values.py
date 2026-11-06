@@ -12,11 +12,13 @@ TRANSFORM=BASE/'src/hylix/transform.rs'
 OWNERSHIP=BASE/'src/hylix/ownership.rs'
 MANIFEST=Path(__file__).with_suffix('.toml')
 SUITES={
+ 'vector':('vector.rs',{'proofs::finite_sequence_order_length_and_exact_moves'}),
+ 'vector-capacity-negative':('vector.rs',{'proofs::finite_sequence_refuses_seventh_slot'}),
  'values':('values.rs',{'proofs::actual_internal_tree_values_preserve_relation','proofs::empty_values_calls_no_converter'}),
  'owner-negative':('negative.rs',{'proofs::moving_owner_is_not_retirement'}),
  'key-body-negative':('values.rs',{'proofs::actual_internal_tree_values_preserve_relation'}),
 }
-NEGATIVES={'owner-negative':'NEGATIVE_MIGRATION_MOVED_EDGE_RETIRED','key-body-negative':'MIGRATION_VALUE_RELATION'}
+NEGATIVES={'vector-capacity-negative':'MODEL_VECTOR_CAPACITY_AND_EMPTY_SLOT','owner-negative':'NEGATIVE_MIGRATION_MOVED_EDGE_RETIRED','key-body-negative':'MIGRATION_VALUE_RELATION'}
 SCOPE=('native64; exact complete SDK map_build.rs and transform.rs with selected unchanged Owned/Owners transfer/produce/drop methods; '
  'six-slot Option vector embedding replaces std Vec resolution only; finite five-row sorted unique-key internal tree, source/target capacity3 and twelve supplied encoded-node slots, symbolic u8 keys/fields/addition; '
  'explicit typed pack/unpack/node storage and valid successful-frame/loan contracts, custom fieldwise converter and logical edge ledger; '
@@ -56,6 +58,9 @@ def ownership_source():
 def staged(suite):
  owner,fragments=ownership_source()
  build=BUILD.read_bytes();transform=TRANSFORM.read_bytes()
+ anchor=b'use super::{EncodedNode, Key, Map, Node, must};'
+ kani.require(build.count(anchor)==1,'Builder import binding changed')
+ build=build.replace(anchor,b'use crate::std;\n'+anchor)
  if suite=='key-body-negative':
   anchor='(key, convert(value))';kani.require(build.count(anchor.encode())==1,'Key mutation anchor changed')
   build=build.replace(anchor.encode(),b'(K::unpack([0;6]), convert(value))')
