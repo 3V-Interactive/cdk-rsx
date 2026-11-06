@@ -31,6 +31,7 @@ GUARDS={
  'provider-using':('cdk-rsx-engine-hylix/src/context.rs','pub fn using<R>('),
  'provider-working':('cdk-rsx-engine-hylix/src/context.rs','struct WorkingFrame'),
  'provider-discard':('cdk-rsx-engine-hylix/src/context.rs','impl Drop for WorkingFrame'),
+ 'root-post-upgrade':('cdk-rsx/src/lib.rs','        pub extern "C" fn __cdk_rsx_post_upgrade()'),
  'root-checked-fatal':('cdk-rsx-macros/src/root.rs','            fn __cdk_rsx_checked<R>('),
 }
 def digest(text):return hashlib.sha256(text.encode()).hexdigest()

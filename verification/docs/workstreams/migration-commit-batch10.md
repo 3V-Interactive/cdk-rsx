@@ -43,3 +43,17 @@ correctly refused the added emitted-guard inventory: the generated function had
 been compiled in staged `main.rs`, while its expected assertion location named
 `generated/lifecycle.rs`. The inventory now binds the exact staged source and
 hash. This failed admission produced no canonical canister artifacts.
+
+Source review of `c1c7190a` found the host's expected error prefix named the
+application-update wrapper (`root memory`) instead of the actual static lifecycle
+restore trap (`root rebind`). Its first canonical native package build was
+intentionally interrupted (build exit 130; enclosing builder exit 1) before any
+prepared canister artifact. The corrected host matches `root rebind: WrongOwner`,
+and the actual `static_canister` post-upgrade body joins the source guard inventory.
+Native execution, all three formal lanes and owned server preflight had passed.
+
+The guard inventory connects Actor root upgrade to Store's write/convert/finish,
+then Hylix record publication and provider `using`/frame completion. Generated
+restore propagates errors before target publication; the static post-upgrade
+macro converts that error into an IC trap. The source guards check exact bodies;
+only the selected emitted lifecycle sequencing has the separate formal result.
