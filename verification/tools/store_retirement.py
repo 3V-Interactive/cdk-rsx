@@ -22,19 +22,24 @@ STORE = lower.STORE
 SDK = lower.SDK
 SUITES = {
     'step': ('positive.rs', 'actual_parent_retirement_step_enqueues_owned_descendant'),
+    'drain': ('drain.rs', 'actual_leaf_pending_drain_preserves_other_typed_owners'),
+    'drain-negative': ('drain_negative.rs', 'negative_leaf_pending_drain_uses_no_destructor'),
     'step-negative': ('negative.rs', 'negative_parent_retirement_loses_descendant'),
 }
-NEGATIVES = {'step-negative': 'NEGATIVE_CONTROL_STORE_RECURSIVE_RETIREMENT'}
-# Exactly parent, descendant, then empty pop; every unwinding assertion stays on.
-LOOP_BOUNDS = lower.LOOP_BOUNDS + ',_RNvMsb_NtCs92CoSSnyEbs_4main5scopeNtB5_7Context23selected_retire_pending.0:3'
-SCOPE = ('native64 bounded actual Store pending prefix, release, typed PhysicalCell destruction, '
-    'ChildSlot drop, retiring and dynamically enqueued descendant drain over four supplied real cells; '
-    'root/parent/descendant/sibling ownership fields and retained directory match supplied initial forest, '
-    'detached parent has one actual pending entry; real Global-backed allocation with reviewed six-entry '
-    'numeric extent observer, original typed pointers supply separate ownership; borrowed actual Context '
-    'in ManuallyDrop, native TLS Active enter/drop, empty actual FrameRecords; root/sibling retained, '
-    'no constructor/clear history, full Context Drop/record finalization, arbitrary trees, Nyxus refinement, '
-    'Wasm ABI or IC theorem')
+NEGATIVES = {'step-negative': 'NEGATIVE_CONTROL_STORE_RECURSIVE_RETIREMENT',
+    'drain-negative': 'NEGATIVE_CONTROL_STORE_DESCENDANT_DRAIN'}
+# Leaf drain has exactly one owner then empty pop; default safety checks stay on.
+LOOP_BOUNDS = lower.LOOP_BOUNDS + ',_RNvMsb_NtCs92CoSSnyEbs_4main5scopeNtB5_7Context23selected_retire_pending.0:2'
+SCOPE = ('native64 bounded actual Store pending-iteration decomposition, release, typed PhysicalCell '
+    'destruction, ChildSlot drop and retiring over supplied four-cell root/parent/descendant/sibling ownership; '
+    'step checks parent destruction and exact live descendant enqueue, does not drain descendant; '
+    'separate actual one-owner pending-loop drain supplies a different three-cell initialized root/orphan/sibling '
+    'forest and checks exact orphan destruction and old-binding refusal, not a shared trace or arbitrary '
+    'identity-renaming theorem; real Global-backed allocation, reviewed six-entry live-extent observer, '
+    'original typed pointers supply independent ownership, borrowed actual Context in ManuallyDrop, '
+    'native TLS Active and empty actual FrameRecords; surviving root/sibling retained; no supplied-tree '
+    'constructor/clear history, full two-generation finish loop, Context Drop/record finalization, '
+    'arbitrary trees, Nyxus refinement, Wasm ABI or IC theorem')
 
 
 def require(ok, message):
