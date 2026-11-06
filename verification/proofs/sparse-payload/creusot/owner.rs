@@ -146,7 +146,7 @@ fn source_byte(index: Int) -> u8 {
 fn supplied_image() -> Vec<u8> {
     let mut image = creusot_std::vec![0u8; PAGE_BYTES * 5];
     let mut i = 0usize;
-    #[invariant(i <= image.len())]
+    #[invariant(i@ <= image@.len())]
     #[invariant(image@.len() == PAGE_BYTES@ * 5)]
     #[invariant(forall<j> 0 <= j && j < i@ ==> image@[j] == source_byte(j))]
     while i < image.len() {
