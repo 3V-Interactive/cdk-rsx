@@ -15,9 +15,10 @@ The later internal caller and physical audit repairs retain separate source
 identities. This is component qualification, not a whole-allocator or engine
 theorem. Final integration checks and independent review are recorded below.
 The [final Opus review](reviews/opus-final-batch8.md) identified additional
-admission/composition repairs. Those follow-ups and their final merged-source
-qualification are in progress; the earlier accepted checkpoints below keep
-their original scopes and identities.
+admission/composition repairs. All four repair lanes are merged. The final
+six-role composition check passes at `1b9d5607`/SDK16, and all 664 verification
+tool tests pass. Earlier accepted checkpoints below keep their original scopes
+and identities; source comparison and reconsumption do not become fresh SMT.
 
 | Workstream | Status | First scoped result |
 | --- | --- | --- |
@@ -298,3 +299,61 @@ The final Opus review of frozen `d3d2b528` is complete. Its
 [additional findings](reviews/opus-final-batch8.md) prompted complete contract
 pins, guarded case/owning-caller checks and sealed combined-source composition.
 Source reviews remain separate from proof runs and add no runtime finding.
+
+## Final repaired integration
+
+The clean final consumer is factory
+`1b9d5607bb8e15966e4110824d6dde08cfc71cb0`, SDK16. All four repair lanes are
+merged: complete trusted-item/manifest pins, per-case slab/claim controls,
+resize owning-caller controls, and sealed source-linked composition. Actual
+Opus 5.5 MAX reviewed the initial complete candidate; separate Astra MAX
+source reviews checked the repairs through this final checker. Neither review
+is a proof run or a new runtime finding.
+
+Fresh local query proof `vec-bounds-20261106T045528Z-positive-24f089c5` at
+`8f8924cb2f8ad628faa5c4d6d7bd212331195db9` closes **15 reports/86 goals/437
+leaves**, with no open leaf. It mandatorily consumes the separately qualified
+af6 core and fb claim, including all their reports and the complete 217-theory
+context, before and after proving the 15 new reports. Its full query context
+has 233 raw theories; the 21 original-derived files/26 goals remain excluded.
+This reduces duplicate prover search without introducing an assumed producer
+or discarding its evidence. The historical query's 31 selected reports are not
+the count for this new runner.
+
+The final consumer reuses that query proof only after checking all **73
+captured proof inputs**, SDK/tools, its 36 staged source/Cargo/configuration
+inputs and all 233 raw theories. The seven other staged bridge/expansion
+artifacts remain fully checked by the receipt and owner-approved seal.
+Producer `8f8924cb` and consumer `1b9d5607` stay distinct; the only changes
+between them are the comparison checker and its tests, outside the query's
+captured inputs.
+
+Current-source five-case translation/printing
+`physical-theories-20261106T051221Z-6b7d3071` completes at the final freeze.
+The full six-role consumer
+`physical-core-comparison-20261106T051712Z-af8202b0` then reports
+`CORE_COMPARISON_ONLY_PASS`. It reconsumes all owner-approved core, claim,
+query, buddy, slab and resize seals, complete reports, external producer/control
+artifacts and source/stage/tool identities. Current buddy/slab/resize source
+stages and complete printed theories match their qualified references. Their
+complete SDK native witnesses were freshly executed at `79aa7b08`, and their
+captured Rust/SDK bytes match the final source. This is comparison and report
+reconsumption, not additional SMT or a summed whole-system theorem.
+
+The approved six-role map SHA256 is
+`f4ae232176cb8925a115dc48268e37d98d6ee7b2a39e3f57e183684936cf0f9f`;
+the final comparison record SHA256 is
+`b93df2617db48eaeb1f39077cd6a744ac92a7f6830339d76faaedd7b2cc6f337`.
+The [composition note](workstreams/composition-review-batch8.md) records
+component identities, approval and reproduction, including the failed attempts
+that remain unqualified. These hashes identify reviewed historical artifacts;
+the generated maps, seals and reports are not committed.
+Root independently reconsumed all six references, every sealed local/external
+artifact, current staged/theory/input inventories and exact producer/consumer
+identities, and verified the final record against that approved digest.
+
+All **664 verification-tool tests pass** on `1b9d5607` (353.845 seconds).
+Earlier complete suites passed 658 tests at `79aa7b08` and 662 at `8f8924cb`;
+those are separate runs. No SDK/runtime code changed in these repairs, and
+no new instruction, latency or Wasm-size measurement is claimed. The confirmed
+runtime-fix counter remains **2**.
