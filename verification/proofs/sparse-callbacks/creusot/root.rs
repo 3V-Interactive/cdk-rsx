@@ -61,7 +61,7 @@ impl VecMemory {
     #[requires(page_pool::PAGE_BYTES@ <= self.bytes@.len())]
     #[requires(self.bytes@.len() <= page_pool::MAX_PAGES@ * page_pool::PAGE_BYTES@)]
     #[requires(offset@ + len@ > self.bytes@.len() || offset@ + len@ <= page_pool::ROOT_BYTES@)]
-    #[requires(forall<bytes: &[u8]> f.precondition((bytes,)))]
+    #[requires(forall<bytes: &[u8]> bytes@.len() == len@ ==> f.precondition((bytes,)))]
     #[ensures(offset@ + len@ <= page_pool::ROOT_BYTES@ ==>
         exists<bytes: &[u8]> bytes@ == self.bytes@.subsequence(offset@, offset@ + len@)
             && f.postcondition_once((bytes,), result))]
@@ -73,7 +73,7 @@ impl VecMemory {
     #[requires(page_pool::PAGE_BYTES@ <= self.bytes@.len())]
     #[requires(self.bytes@.len() <= page_pool::MAX_PAGES@ * page_pool::PAGE_BYTES@)]
     #[requires(offset@ + len@ > self.bytes@.len() || offset@ + len@ <= page_pool::ROOT_BYTES@)]
-    #[requires(forall<bytes: &mut [u8]> f.precondition((bytes,)))]
+    #[requires(forall<bytes: &mut [u8]> bytes@.len() == len@ ==> f.precondition((bytes,)))]
     #[ensures((^self).bytes@.len() == self.bytes@.len())]
     #[ensures((^self).sparse == self.sparse)]
     #[ensures(forall<i> 0 <= i && i < self.bytes@.len()
