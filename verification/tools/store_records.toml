@@ -1,10 +1,10 @@
 [files]
 "store-records/kani/cache.rs" = "a04f57fb350014a557ca28fd19c9328fb67a4d4ceea72d2527cd039ab90464b9"
-"store-records/kani/negative.rs" = "e3dab7a11efe213c4f061688414104781879337c2fd4b4e6c28944bc04cdcdc7"
-"store-records/kani/positive.rs" = "602b120891acdfeb6da9e170a7547ae2248841cdd3238c4af37312fd8c4282aa"
+"store-records/kani/negative.rs" = "808aeb2488d69dbfdab56fe0ac5ea99091d1c19eedd4c01fd72789fc150fed13"
+"store-records/kani/positive.rs" = "bda97d443c45d562c596bd9ff66eeda974dbc36030a04fb09a3a304ac18b0ee4"
 "store-records/kani/scope.rs" = "63fcc7739ade9a0b259de5075353c737e8a9c2fbc9a143a0c21a5a8c919ca9d7"
 "store-records/kani/storage.rs" = "f852d4f51c5fa31f3501c20bca644b76ac983358be083f212efaf8ef0ede020a"
-"store-records/kani/support.rs" = "b5a40c10862acd78b225463eed66e56180b0b8fc15c1d0ddf6b13e74b6610df3"
+"store-records/kani/support.rs" = "29384c9b2506d1532a4a6dd87d78503aa1919b2f6a965f3aa6edceffc1d19044"
 
 [suites.store-records-pipeline-research]
 "hylix::proofs::actual_boxed_cache_survives_growth_and_loan_refusal" = ["store-records/kani/positive.rs::actual_boxed_cache_survives_growth_and_loan_refusal", "store-records/kani/support.rs::cache_growth"]
@@ -25,10 +25,10 @@
 "hylix::proofs::actual_post_flush_cleanup_releases_owned_snapshots" = ["store-records/kani/positive.rs::actual_post_flush_cleanup_releases_owned_snapshots"]
 
 [suites.store-records-flush]
-"hylix::proofs::actual_buffered_flush_publishes_exact_row" = ["store-records/kani/positive.rs::actual_buffered_flush_publishes_exact_row"]
+"hylix::proofs::actual_buffered_flush_publishes_exact_row" = ["store-records/kani/positive.rs::actual_buffered_flush_publishes_exact_row", "store-records/kani/support.rs::flush_row"]
 
 [suites.store-records-transfer]
-"hylix::proofs::actual_record_transfer_removes_old_cache_before_reuse" = ["store-records/kani/positive.rs::actual_record_transfer_removes_old_cache_before_reuse"]
+"hylix::proofs::actual_record_transfer_removes_old_cache_before_reuse" = ["store-records/kani/positive.rs::actual_record_transfer_removes_old_cache_before_reuse", "store-records/kani/support.rs::transfer_row"]
 
 [suites.store-records-retire]
 "hylix::proofs::actual_record_retirement_releases_nested_owner_once" = ["store-records/kani/positive.rs::actual_record_retirement_releases_nested_owner_once"]
@@ -38,3 +38,9 @@
 
 [suites.store-records-move-negative]
 "hylix::proofs::negative_table_growth_moves_cached_pointee" = ["store-records/kani/negative.rs::negative_table_growth_moves_cached_pointee", "store-records/kani/support.rs::publication_growth"]
+
+[suites.store-records-dirty-negative]
+"hylix::proofs::negative_successful_flush_keeps_dirty_snapshot" = ["store-records/kani/negative.rs::negative_successful_flush_keeps_dirty_snapshot", "store-records/kani/support.rs::flush_row"]
+
+[suites.store-records-reuse-negative]
+"hylix::proofs::negative_transferred_record_allocation_survives_reuse" = ["store-records/kani/negative.rs::negative_transferred_record_allocation_survives_reuse", "store-records/kani/support.rs::transfer_row"]

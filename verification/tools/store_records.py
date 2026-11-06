@@ -28,16 +28,48 @@ SUITES = {'pipeline-research': ('positive.rs', 'actual_boxed_cache_survives_grow
     'transfer': ('positive.rs', 'actual_record_transfer_removes_old_cache_before_reuse'),
     'retire': ('positive.rs', 'actual_record_retirement_releases_nested_owner_once'),
     'any': ('positive.rs', 'actual_buffered_any_roundtrip_preserves_row'),
-    'move-negative': ('negative.rs', 'negative_table_growth_moves_cached_pointee')}
-NEGATIVES = {'move-negative': 'NEGATIVE_CONTROL_STORE_RECORD_MOVE'}
-SCOPE = ('native64 actual FrameRecords/FrameEntry/BufferedValue/Buffered get/take/finish and Record constructor; '
-    'actual Any/TypeId/RefCell/Box/Vec bodies, capacity1 initial cache and two concrete2-byte records, '
-    'supplied single exclusive initialized four-slot Storage with checked ranges/generations, '
-    'actual selected Codec/with_encoded/read_value and real Hylix provider context; '
-    'actual borrowed retained-directory Store Context, Active/native loan fence and finish; '
-    'actual unique descriptors and module-loan premise pin cached values; ordinary Global/std/allocator '
-    'and compiler/verifier models are leaves; Context natural Drop/full public Store/engine/IC and '
-    'general type/codec/ownership histories remain outside this component')
+    'move-negative': ('negative.rs', 'negative_table_growth_moves_cached_pointee'),
+    'dirty-negative': ('negative.rs', 'negative_successful_flush_keeps_dirty_snapshot'),
+    'reuse-negative': ('negative.rs', 'negative_transferred_record_allocation_survives_reuse')}
+NEGATIVES = {'move-negative': 'NEGATIVE_CONTROL_STORE_RECORD_MOVE',
+    'dirty-negative': 'NEGATIVE_CONTROL_STORE_RECORD_DIRTY',
+    'reuse-negative': 'NEGATIVE_CONTROL_STORE_RECORD_REUSE'}
+SCOPE = ('native64 actual selected Store decoded-record source with ordinary Global/std/Any/TypeId/RefCell/Box/Vec '
+    'and compiler/verifier models as leaves; one concrete inert-Drop two-byte Row, unique valid Block identities '
+    'and lawful pure codec/nested ownership are supplied; no general codec/type/history, Nyxus/Wasm/IC authority, '
+    'public module admission/guards, native Core, Context natural Drop or complete Context finish theorem. ')
+SCOPES = {
+    'any': 'Actual BufferedValue borrowed/owning Any downcasts preserve one Box and its scalar Row; unwind16.',
+    'pilot': 'Actual get decoded-publication suffix and cached-hit prefix, supplied decoded values/record liveness; '
+        'two distinct keys, reserve capacity1 then actual Vec growth; miss/decode continuation excluded; unwind4.',
+    'take': 'Actual complete FrameRecords.take with actual boxed prestate from decoded-publication suffix; '
+        'two distinct keys and native-record pin/liveness supplied; borrow refusal, exact removal/move and neighbor; unwind4.',
+    'cleanup': 'Actual post-flush FrameRecords.finish cleanup suffix only; prior successful flush loop supplied; '
+        'one actual boxed snapshot, no provider/public finish composition; unwind4.',
+    'flush': 'Actual Buffered.flush except its with_storage write callback receives caller-owned exclusive Storage directly; '
+        'actual with_encoded/Row codec, four checked initialized two-byte slots, symbolic dirty flag, one neighbor; '
+        'provider TLS excluded; unwind5.',
+    'transfer': 'Actual take_buffered/with_current under borrowed actual retained-directory Context/Active; '
+        'actual Record.into_value except exclusive Storage callback is directly supplied; supplied unique descriptor '
+        'owns initialized codec bytes, dirty decoded-publication suffix supplies current snapshot; '
+        'one nested block, one neighbor, four checked initialized slots; actual empty FrameRecords.finish after take '
+        'then same-offset fresh-generation reuse; natural Context Drop/pending drain and provider TLS excluded; unwind5.',
+    'retire': 'Actual take_buffered/with_current under borrowed actual retained-directory Context/Active; '
+        'actual Record.Drop body except exclusive Storage callback is directly supplied; caller retains descriptor '
+        'in ManuallyDrop and never reuses it after retirement; supplied unique initialized record/nested ownership, '
+        'decoded-publication suffix supplies cached Row; four checked slots, one neighbor; cached path only; '
+        'natural Context Drop/pending drain/provider TLS excluded; unwind5.',
+    'pipeline-research': 'Unqualified whole get/provider/Record.new/Context.finish pilot; two records/four slots, unwind16.',
+    'lifecycle-research': 'Unqualified publication/full get/take/finish lifecycle; two records, unwind16.',
+    'finish-research': 'Unqualified complete clean one-entry FrameRecords.finish/provider path, unwind4.',
+}
+SCOPES['move-negative'] = SCOPES['pilot'] + ' Exact false moving-address assertion; shared positive helper.'
+SCOPES['dirty-negative'] = SCOPES['flush'] + ' Exact false dirty-after-flush assertion; shared positive helper.'
+SCOPES['reuse-negative'] = SCOPES['transfer'] + ' Exact false old-block-survival assertion; shared positive helper.'
+
+
+def scope_for(suite):
+    return SCOPE + SCOPES[suite]
 
 
 
@@ -233,7 +265,7 @@ def run(suite):
     env.update(recorded_environment())
     command = expected_command(output, suite)
     receipt = run_receipt.write(ROOT, output, {'sources': before, 'staged': files, 'toolIdentity': tools,
-        'sourceFragments': [hashlib.sha256(item.encode()).hexdigest() for item in fragments], 'scope': SCOPE,
+        'sourceFragments': [hashlib.sha256(item.encode()).hexdigest() for item in fragments], 'scope': scope_for(suite),
         'suite': suite, 'command': command, 'manifest_sha256': kani.sha(MANIFEST),
         'environment': {name: env[name] for name in recorded_environment()}})
     print('Store records', suite, output, flush=True)
@@ -284,7 +316,7 @@ def reconsume(output, expected_seal):
     key = 'store-records-' + inputs['suite']
     require(record['status'] == kani.result_status(key), 'result scope/status changed')
     _, fragments = staged(inputs['suite'])
-    require(inputs['scope'] == SCOPE and inputs['manifest_sha256'] == kani.sha(MANIFEST)
+    require(inputs['scope'] == scope_for(inputs['suite']) and inputs['manifest_sha256'] == kani.sha(MANIFEST)
         and inputs['sourceFragments'] == [hashlib.sha256(item.encode()).hexdigest() for item in fragments],
         'scope/fragment/manifest binding changed')
     require(inputs['command'] == expected_command(output, inputs['suite']), 'recorded command/profile changed')

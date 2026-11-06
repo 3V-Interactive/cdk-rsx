@@ -118,3 +118,52 @@ fn clean_finish(value: u8) {
     assert!(records.selected_cached::<Row>(first).unwrap().is_none(),
         "actual clean finish leaves no cached snapshot");
 }
+
+fn flush_row(scalar:u8,dirty:bool)->bool {
+    let mut image = Image::new();
+    let block = image.allocate(2).unwrap();
+    let neighbor = image.allocate(2).unwrap();
+    image.write(block, 0, &[17, 0]).unwrap();
+    image.write(neighbor, 0, &[73, 0]).unwrap();
+    let buffered = Buffered { value: RefCell::new(Row { scalar, edge: 0 }), dirty: Cell::new(dirty) };
+    buffered.selected_flush_in(block, &mut image).unwrap();
+    assert!(!buffered.dirty.get(), "actual successful flush clears the dirty flag");
+    assert!(image.bytes[0] == [if dirty { scalar } else { 17 }, 0], "actual flush publishes precisely the dirty row");
+    assert!(image.bytes[1] == [73, 0] && image.writes == if dirty { 3 } else { 2 }, "actual flush preserves neighbor and clean rows cause no write");
+    buffered.selected_flush_in(block, &mut image).unwrap();
+    assert!(image.writes == if dirty { 3 } else { 2 }, "actual completed flush does not write back twice");
+    buffered.dirty.get()
+}
+
+fn transfer_row(scalar:u8)->u8 {
+    let (directory, store) = backend::fixture_store(31);
+    let cx = ManuallyDrop::new(scope::Context::fixture_new(&store));
+    let mut image = Image::new();
+    let edge = image.allocate(2).unwrap();
+    let block = image.allocate(2).unwrap();
+    let neighbor = image.allocate(2).unwrap();
+    image.write(edge, 0, &[29, 0]).unwrap();
+    image.write(block, 0, &[17, 1]).unwrap();
+    image.write(neighbor, 0, &[73, 0]).unwrap();
+    // One typed descriptor owns the initialized codec bytes; no other Record
+    // exists for this Block. Its decoded snapshot has the current dirty edit.
+    let record = Record::<Row> { block, marker: PhantomData };
+    let value = cx.fixture_active(|| {
+        let buffered = cx.records.selected_publish_decoded(block, Row { scalar, edge: 1 })?;
+        buffered.dirty.set(true);
+        let value = record.selected_into_value_in(&mut image)?;
+        assert!(cx.records.selected_cached::<Row>(block)?.is_none(), "actual transfer removes old snapshot before deallocation reuse");
+        Ok(value)
+    }).unwrap();
+    assert!(value.scalar == scalar && value.edge == 1, "actual into-value callback moves the edited row with its nested owner");
+    assert!(image.live == [true, false, true, false] && image.retired == [0, 1, 0, 0], "transfer frees only its record allocation and keeps nested owner live");
+    let reused = image.allocate(2).unwrap();
+    image.write(reused, 0, &[91, 0]).unwrap();
+    cx.records.finish().unwrap();
+    assert!(reused.offset() == block.offset() && reused.generation() != block.generation(), "record address reuse has a fresh checked generation");
+    assert!(image.bytes[1] == [91, 0] && image.bytes[2] == [73, 0], "removed dirty snapshot cannot overwrite reused record or neighbor");
+    value.retire(&mut image).unwrap();
+    assert!(image.retired == [1, 1, 0, 0], "moved nested owner remains available for one explicit retirement");
+    drop(store); drop(directory); scope::assert_quiescent();
+    image.retired[1]
+}
