@@ -1,0 +1,49 @@
+[proofs]
+"checked/impl_Image/write_checked/proof.json" = "vc_write_checked"
+"checked/impl_Shared_Image/clear_checked/proof.json" = "vc_clear_checked"
+"publication/impl_Shared_Image/reused_linear_checked/proof.json" = "vc_reused_linear_checked"
+"publication/dirty_owner_rejoin/proof.json" = "vc_dirty_owner_rejoin"
+"publication/rejected_write_rejoins_unchanged/proof.json" = "vc_rejected_write_rejoins_unchanged"
+"publication/nonuniform_copy_origin/proof.json" = "vc_nonuniform_copy_origin"
+"zero/zero_node/proof.json" = "vc_zero_node"
+
+[originals]
+"impl_Clone_for_Slot/clone.coma" = ["vc_clone_Slot"]
+"impl_Clone_for_Page/clone.coma" = ["vc_clone_Page"]
+"impl_Memory_for_Image/write.coma" = ["vc_copy_from_slice_u8", "vc_index_mut_slice_u8", "vc_len_u8", "vc_write_Image"]
+"impl_Shared_Image/clear.coma" = ["vc_clear", "vc_elim_Some", "vc_into_iter_Range_u64", "vc_next_Range_u64", "vc_unwrap_unit", "vc_write_Image", "vc_zero_node"]
+"impl_Shared_Image/reused_linear_source.coma" = ["vc_clear", "vc_index_mut_Vec_Slot_Global", "vc_push_Page", "vc_reused_linear_source"]
+
+[authored]
+"checked.rs::write_checked" = []
+"checked.rs::clear_checked" = []
+"publication.rs::reused_linear_checked" = []
+"zero.rs::zero_node" = []
+"publication.rs::dirty_owner_rejoin" = [
+ "bytes[index] == 0xa5u8",
+ "bytes[BLOCK_BYTES as usize + index] == 0u8",
+ "bytes[2 * BLOCK_BYTES as usize + index] == 0xa5u8",
+ "destination.len() == 2 && destination[1].physical == 1u64 && destination[1].generation == 8",
+ "destination[0].physical == 2 && destination[0].generation == 9",
+]
+"publication.rs::rejected_write_rejoins_unchanged" = ["result.is_err()", "bytes[index] == 0x71u8"]
+"publication.rs::nonuniform_copy_origin" = [
+ "result.is_ok()", "bytes[2] == 13u8 && bytes[3] == 29u8", "bytes[4] == 71u8", "bytes[1] == 0x71u8 && bytes[5] == 0x71u8",
+]
+
+[library]
+slice_sha256 = "60ff8a13c10b53a899239bece379b48b0e6251d13ca17616302b224a4fa38fc1"
+
+[files]
+"creusot/Cargo.lock" = "2f6203571d4ebc36d2b90044d1dfe4bd9e091b59c0970bee443035bc82b31cb1"
+"creusot/Cargo.toml" = "e7a590faa4310bdc964273e2fc5c8c1e68c940438ad46277552bef9504a44ea0"
+"creusot/checked.rs" = "e7e93183761b8019358853fd4bbf210759a10d9fae1efce01d5d37bd9ea8f8a2"
+"creusot/memory.rs" = "208a05a8ce1b4581d7e852d69765cb9bd86f99bb1a57633c9205c9230f872cd9"
+"creusot/publication.rs" = "b35b33fceb526593e6f8b833f8f2a4fd8120d30da5e49d40da75f77248a80fe9"
+"creusot/why3find.json" = "d5184983b3e33b20fb6cc2a3767f504121f879f9397a1a31396e255186f083eb"
+"creusot/zero.rs" = "e9362623ed0c9e95f1dfa0a3019ed40ebc5626907741c7bb37d701c11ca8ade4"
+"native/Cargo.lock" = "4debf16794f4095b8ab085610090d94db84feff7b5d42e9df602533cba482a7a"
+"native/Cargo.toml" = "c79b15396e498a77930ee9ee4c884b0a565a7ebb8304e280854ee626d1451791"
+"native/domain.rs" = "372beaeacf3934593727ad922377a117a4602ff821e5a16c2f1480b8bc39fb87"
+"native/duplicate.rs" = "aff77d66cfc256fb0203191d7c69b6a8aa4329820132f2f77f2eafe2da2e6e1d"
+"native/main.rs" = "74839405b1ea62583c84f62cba1db827458d81044a906d5f190d5fd0c2ced0f3"
