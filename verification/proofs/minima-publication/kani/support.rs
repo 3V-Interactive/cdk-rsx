@@ -28,8 +28,9 @@ unsafe impl Memory for Image<'_> {
     fn write(&mut self, offset: u64, input: &[u8]) -> Result<()> {
         let start = usize::try_from(offset).map_err(|_| Error::Bounds)?;
         let end = start.checked_add(input.len()).ok_or(Error::Bounds)?;
-        let output = self.bytes.get_mut(start..end).ok_or(Error::Bounds)?;
-        output.copy_from_slice(input);
+        if end > self.bytes.len() { return Err(Error::Bounds); }
+        // Same disjoint native-copy primitive as the qualified stable-I/O fixture.
+        unsafe { core::ptr::copy_nonoverlapping(input.as_ptr(), self.bytes.as_mut_ptr().add(start), input.len()); }
         let count = self.writes.get();
         self.offsets[count] = offset;
         self.writes.set(count + 1);
