@@ -6,7 +6,6 @@ import datetime
 import fcntl
 import hashlib
 import json
-import os
 import re
 import subprocess
 import sys
@@ -45,7 +44,8 @@ METHODS = (
 POSITIVES = (
     'actual_slab_codec_round_trip',
     'actual_descriptor_collision_preserves_pending_and_publishes_before_reuse',
-    'actual_unscoped_save_and_invalid_descriptor_reads',
+    'actual_unscoped_save_hits_clean_cache',
+    'actual_invalid_descriptor_reads_reject_before_io',
     'actual_header_exact_keys_invalidation_reuse_and_save',
     'actual_discard_clears_pending_caches_without_publication',
 )
@@ -73,6 +73,12 @@ SCOPE = ('native64 exact selected Arena/Block/Header/Slab/Allocator declarations
          'Memory plus provider frame/I/O behavior; concrete collision histories with symbolic descriptor '
          'fields/header generations and actual byte writes; no actual WorkingSet/hash-map/allocator '
          'construction, whole-engine invariant, IC authority, compiler or Wasm/IC refinement theorem')
+PROOF_ENVIRONMENT_KEYS = ('CARGO_HOME', 'RUSTFLAGS', 'RUSTUP_HOME', 'RUSTUP_TOOLCHAIN',
+                          'RUSTUP_AUTO_INSTALL', 'RUSTC', 'CARGO', 'KANI_HOME', 'PATH',
+                          'PYTHONDONTWRITEBYTECODE')
+NATIVE_ENVIRONMENT_KEYS = ('CARGO_HOME', 'CARGO_TARGET_DIR', 'TMPDIR', 'RUSTFLAGS', 'RUSTUP_HOME',
+                           'RUSTUP_AUTO_INSTALL', 'CARGO_BUILD_TARGET', 'CARGO_UNSTABLE_CHECKSUM_FRESHNESS',
+                           'CARGO_BUILD_FINGERPRINT', 'RUSTC', 'RUSTDOC', 'CARGO_NET_OFFLINE', 'PATH')
 
 
 def register():
@@ -168,6 +174,28 @@ def directory(label):
     return output
 
 
+def proof_environment():
+    env = kani.environment()
+    env['CARGO_HOME'] = str(kani.TEMP / 'hylix-cache-kani-cargo-home')
+    env['RUSTFLAGS'] = '--edition=2024 -A dead_code --check-cfg=cfg(test)'
+    return env, {name: env[name] for name in PROOF_ENVIRONMENT_KEYS}
+
+
+def proof_command(output, suite):
+    argv = [kani.LAUNCHER / 'kani', output / 'main.rs', '--target-dir', output / 'target',
+            '-Z', 'unstable-options', '--harness-timeout', '90s', '--exact', '--export-json', output / 'result.json']
+    for name in sorted(SUITES[suite][1]): argv += ['--harness', name]
+    return list(map(str, argv))
+
+
+def validate_proof_declaration(metadata, output, suite):
+    _, settings = proof_environment()
+    kani.require(metadata['command'] == proof_command(output, suite)
+                 and metadata['environment'] == settings
+                 and metadata['manifest_sha256'] == kani.sha(MANIFEST),
+                 'Hylix cache proof command/settings differ from canonical declaration')
+
+
 def validate_report(report, suite, code, manifest):
     key = 'hylix-cache-' + suite
     result = kani.validate_report(report, key, code, manifest=manifest)
@@ -201,19 +229,14 @@ def run(suite):
     tools = kani.kani_install.capture(kani.TEMP)
     output = directory(suite)
     files, fragments = stage(output, suite)
-    env = kani.environment()
-    env['CARGO_HOME'] = str(kani.TEMP / 'hylix-cache-kani-cargo-home')
-    env['RUSTFLAGS'] = '--edition=2024 -A dead_code --check-cfg=cfg(test)'
-    argv = [kani.LAUNCHER / 'kani', output / 'main.rs', '--target-dir', output / 'target',
-            '-Z', 'unstable-options', '--harness-timeout', '90s', '--exact', '--export-json', output / 'result.json']
-    for name in sorted(SUITES[suite][1]): argv += ['--harness', name]
+    env, settings = proof_environment()
+    argv = proof_command(output, suite)
     receipt = run_receipt.write(ROOT, output, {'sources': before, 'staged': files, 'binaries': tools,
         'scope': SCOPE, 'sourceFragments': fragments, 'suite': suite, 'command': list(map(str, argv)),
-        'manifest_sha256': kani.sha(MANIFEST), 'environment': {name: env[name] for name in
-        ('CARGO_HOME', 'RUSTFLAGS', 'RUSTUP_HOME', 'RUSTUP_TOOLCHAIN')}})
+        'manifest_sha256': kani.sha(MANIFEST), 'environment': settings})
     print('HYLIX_CACHE_RUN', suite, output, flush=True)
     with (output / 'run.log').open('w') as log:
-        result = subprocess.run(list(map(str, argv)), cwd=ROOT, env=env, stdout=log, stderr=subprocess.STDOUT)
+        result = subprocess.run(argv, cwd=ROOT, env=env, stdout=log, stderr=subprocess.STDOUT)
     (output / 'run.exit').write_text(str(result.returncode) + '\n')
     check_sources(paths, before, receipt, suite, output, tools)
     summary = kani.validate_run(output, 'hylix-cache-' + suite, result.returncode, manifest=inventory)
@@ -275,6 +298,23 @@ def native_artifact(output, rows):
     return artifact
 
 
+def native_commands(cargo):
+    metadata = [str(cargo), 'metadata', '--manifest-path', str(SDK / 'Cargo.toml'),
+                '--locked', '--offline', '--format-version', '1']
+    build = [str(cargo), 'test', '--manifest-path', str(SDK / 'Cargo.toml'), '--locked', '--offline',
+             '--target', kani.PIN['target'], '-p', 'cdk-rsx-engine-hylix', '--lib',
+             '--no-run', '--message-format=json']
+    return metadata, build
+
+
+def validate_native_declaration(metadata, data, cargo, env, sources):
+    metadata_command, build_command = native_commands(cargo)
+    kani.require(data['metadata_command'] == metadata_command and data['build_command'] == build_command
+                 and metadata['environment'] == {name: env[name] for name in NATIVE_ENVIRONMENT_KEYS}
+                 and metadata['environmentSources'] == sources,
+                 'Hylix cache native command/settings differ from canonical declaration')
+
+
 def native():
     run_receipt.checkout(ROOT)
     paths, output = inputs(native=True), directory('native')
@@ -284,10 +324,7 @@ def native():
     binaries = {'compiler': compiler, 'cargo': {'path': str(cargo),
                  'sha256': native_witness.executable_hash(cargo)}}
     env, env_sources = stable_authority.native_environment(output, Path(compiler['path']))
-    env_names = ('CARGO_HOME', 'CARGO_TARGET_DIR', 'TMPDIR', 'RUSTFLAGS', 'RUSTUP_HOME',
-                 'RUSTUP_AUTO_INSTALL', 'CARGO_BUILD_TARGET', 'CARGO_UNSTABLE_CHECKSUM_FRESHNESS',
-                 'CARGO_BUILD_FINGERPRINT')
-    environment = {name: env[name] for name in env_names}
+    environment = {name: env[name] for name in NATIVE_ENVIRONMENT_KEYS}
     declared = output / 'native-tests.json'
     declared.write_text(json.dumps(NATIVE_TESTS, indent=2) + '\n')
     receipt = run_receipt.write(ROOT, output, {'sources': before,
@@ -296,8 +333,7 @@ def native():
                  'test-host snapshot restoration is not IC rollback or a formal cache ownership theorem',
         'tests': list(NATIVE_TESTS), 'environment': environment, 'environmentSources': env_sources})
     print('HYLIX_CACHE_NATIVE', output, flush=True)
-    metadata_command = [str(cargo), 'metadata', '--manifest-path', str(SDK / 'Cargo.toml'),
-                        '--locked', '--offline', '--format-version', '1']
+    metadata_command, build_command = native_commands(cargo)
     metadata = subprocess.run(metadata_command, env=env, cwd=SDK, capture_output=True, text=True, timeout=120)
     (output / 'metadata.stdout').write_text(metadata.stdout)
     (output / 'metadata.stderr').write_text(metadata.stderr)
@@ -320,9 +356,6 @@ def native():
                          for name, digest in sealed.items()), 'Earlier native cache artifact changed')
 
     unchanged()
-    build_command = [str(cargo), 'test', '--manifest-path', str(SDK / 'Cargo.toml'), '--locked', '--offline',
-                     '--target', kani.PIN['target'], '-p', 'cdk-rsx-engine-hylix', '--lib',
-                     '--no-run', '--message-format=json']
     with (output / 'build.stdout').open('w') as stdout, (output / 'build.stderr').open('w') as stderr:
         built = subprocess.run(build_command, env=env, cwd=SDK, stdout=stdout, stderr=stderr, timeout=180)
     (output / 'build.exit').write_text(str(built.returncode) + '\n')
@@ -367,9 +400,8 @@ def audit_native(output, metadata, seal):
     kani.require(metadata['binaries'] == {'compiler': compiler, 'cargo': {'path': str(cargo),
                  'sha256': native_witness.executable_hash(cargo)}}, 'Native cache tool identity changed')
     env, sources = stable_authority.native_environment(output, Path(compiler['path']))
-    kani.require(sources == metadata['environmentSources'] and metadata['environment'] ==
-                 {name: env[name] for name in metadata['environment']}, 'Native cache environment changed')
     data = json.loads((output / 'native.json').read_text())
+    validate_native_declaration(metadata, data, cargo, env, sources)
     graph = json.loads((output / 'metadata.stdout').read_text())
     deps = stable_authority.dependency_snapshot(graph, SDK)
     kani.require(data['dependencies'] == deps and record['external'] == {**deps, **sources,
@@ -409,6 +441,7 @@ def audit(output, seal):
     kani.require(metadata['sources'] == snapshot(paths), 'Hylix cache audit input closure changed')
     if kind == 'hylix-cache-kani':
         suite = metadata['suite']
+        validate_proof_declaration(metadata, output, suite)
         verify_stage(output, suite)
         _, fragments = staged(suite)
         kani.require(metadata['sourceFragments'] == fragments and metadata['scope'] == SCOPE,
