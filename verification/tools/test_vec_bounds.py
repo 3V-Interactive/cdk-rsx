@@ -6,6 +6,15 @@ import vec_bounds as bounds
 
 
 class BoundsStaging(unittest.TestCase):
+    def test_extra_original_derive_is_explicit_and_cannot_supply_a_checked_helper(self):
+        extra = set(bounds.ORIGINAL) - set(bounds.creusot.ORIGINAL_SOURCE_GOALS)
+        self.assertEqual(extra, {'page_pool/impl_Clone_for_VecBounds/clone.coma'})
+        self.assertEqual(bounds.ORIGINAL[next(iter(extra))], frozenset(('vc_clone_VecBounds',)))
+        self.assertEqual(len(bounds.ORIGINAL), 21)
+        self.assertEqual(sum(map(len, bounds.ORIGINAL.values())), 26)
+        with self.assertRaisesRegex(RuntimeError, 'Unchecked original-derived.*clone_VecBounds'):
+            bounds.creusot_report.audit_checked_coma('let clone_VecBounds = any')
+
     def test_context_preserves_the_actual_query_receiver_and_targets(self):
         with tempfile.TemporaryDirectory() as directory:
             output = Path(directory)
@@ -40,6 +49,15 @@ class BoundsStaging(unittest.TestCase):
             staged = (output / 'src/vec_bounds_query.rs').read_text()
             self.assertIn('if bytes.end <= page_pool::ROOT_BYTES {\n            return false;', staged)
             self.assertEqual((output / 'src/vec_bounds_witness.rs').read_text(), bounds.WITNESS.read_text())
+
+    def test_derive_control_calls_the_actual_unproved_clone_from_checked_code(self):
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory)
+            bounds.stage(output, 'derive')
+            self.assertIn('bounds.clone().contains_query(bytes, metadata)',
+                          (output / 'src/vec_bounds_query.rs').read_text())
+            self.assertEqual((output / 'src/vec_bounds_witness.rs').read_text(), bounds.WITNESS.read_text())
+            self.assertIn('page_pool/impl_Clone_for_VecBounds/clone.coma', bounds.ORIGINAL)
 
     def test_boundary_control_changes_only_the_owning_assertion(self):
         with tempfile.TemporaryDirectory() as directory:
