@@ -1,6 +1,10 @@
 from pathlib import Path
 from unittest.mock import patch
 import copy
+import contextlib
+import hashlib
+import io
+import json
 import tempfile
 import tomllib
 import unittest
@@ -104,6 +108,68 @@ class StoreChildrenAdmission(unittest.TestCase):
         check = next(row for row in report['verification_results']['results'][0]['checks'] if row['status'] == 'Failure')
         check['location']['line'] = str(int(check['location']['line']) + 1)
         with self.assertRaises(RuntimeError): subject.validate_report(report, suite, 1, manifest)
+
+    def test_clean_checkout_identity_is_held_through_tool_authentication(self):
+        first = {'factory': 'a', 'sdk': 's', 'factory_status': '', 'sdk_status': ''}
+        changed = {**first, 'factory': 'b'}
+        with patch.object(subject.run_receipt, 'checkout', side_effect=[first, changed]), \
+             patch.object(subject.kani.kani_install, 'capture', return_value={}), \
+             patch.object(subject, 'directory') as directory:
+            with self.assertRaisesRegex(RuntimeError, 'checkout changed during authentication'):
+                subject.run('observer')
+            directory.assert_not_called()
+
+    def test_body_control_reconstructs_only_designated_parent_mutation(self):
+        original = subject.staged('ownership')[0]['main.rs'].decode()
+        changed = subject.body_files()['main.rs'].decode()
+        self.assertEqual(changed, subject.replace_once(original,
+            '            s.parent = owner;', '            s.parent = Identity::NONE;'))
+
+    def test_auditor_rejects_resealed_profile_scope_and_summary_drift(self):
+        suite = 'observer'
+        report, manifest = self.report(suite)
+        checkout = {'factory': 'a', 'sdk': 's', 'factory_status': '', 'sdk_status': ''}
+        with tempfile.TemporaryDirectory() as name:
+            output = Path(name)
+            staged, fragments = subject.stage(output, suite)
+            inputs = {**checkout, 'sources': subject.snapshot(subject.sources()), 'staged': staged,
+                'suite': suite, 'scope': subject.SCOPE, 'toolIdentity': {},
+                'sourceFragments': [hashlib.sha256(item.encode()).hexdigest() for item in fragments],
+                'manifest_sha256': subject.kani.sha(subject.MANIFEST),
+                'command': subject.expected_command(output, suite), 'environment': subject.recorded_environment()}
+            (output / 'run.log').write_text('')
+            (output / 'result.json').write_text(json.dumps(report))
+            (output / 'process.json').write_text(json.dumps({'command': inputs['command'], 'child_exit_code': 0}))
+            metadata = {'kind': 'kani', 'child_exit_code': 0, 'status': 'PASS',
+                'summary': report['verification_results']['summary']}
+
+            def reseal(data, record):
+                (output / 'inputs.json').write_text(json.dumps(data))
+                (output / 'completed.json').unlink(missing_ok=True)
+                return subject.seal(output, record)
+
+            with patch.object(subject.run_receipt, 'checkout', return_value=checkout), \
+                 patch.object(subject.kani.kani_install, 'verify'):
+                subject.reconsume(output, reseal(inputs, metadata))
+                for field, value in (('scope', 'broader scope'), ('sourceFragments', []),
+                        ('manifest_sha256', '0' * 64), ('command', []), ('environment', {})):
+                    with self.subTest(field=field):
+                        bad = {**inputs, field: value}
+                        with self.assertRaises(RuntimeError): subject.reconsume(output, reseal(bad, metadata))
+                bad_summary = {**metadata, 'summary': {**metadata['summary'], 'failed': 1}}
+                with self.assertRaisesRegex(RuntimeError, 'summary differs'):
+                    subject.reconsume(output, reseal(inputs, bad_summary))
+
+    def test_default_cohort_excludes_unqualified_replacement_research(self):
+        with tempfile.TemporaryDirectory() as name, patch.object(subject.kani, 'TEMP', Path(name)), \
+             patch.object(subject.sys, 'argv', ['store_children.py', 'all']), \
+             patch.object(subject, 'body_control', return_value=(Path(name), 'seal')) as body, \
+             patch.object(subject, 'run', return_value=(Path(name), 'seal')) as run, \
+             contextlib.redirect_stdout(io.StringIO()):
+            subject.main()
+            self.assertEqual([call.args[0] for call in run.call_args_list],
+                [suite for suite in subject.SUITES if not suite.endswith('-research')])
+            body.assert_called_once()
 
 
 if __name__ == '__main__': unittest.main()

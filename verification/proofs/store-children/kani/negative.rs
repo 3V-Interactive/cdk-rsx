@@ -1,7 +1,7 @@
 #[kani::proof]
 #[kani::unwind(36)]
 fn negative_attached_child_remains_pending() {
-    let (directory, store) = backend::fixture_store(31);
+    let (directory, store) = backend::fixture_store(31, 4);
     let tree = SuppliedTree::new(&store, 12);
     let cx = std::mem::ManuallyDrop::new(scope::Context::fixture_new(&store));
     supplied_detached_child(&cx, &tree);
@@ -21,7 +21,7 @@ fn negative_attached_child_remains_pending() {
 #[kani::proof]
 #[kani::unwind(36)]
 fn negative_taken_child_remains_in_field() {
-    let (directory, store) = backend::fixture_store(31);
+    let (directory, store) = backend::fixture_store(31, 4);
     let tree = SuppliedTree::new(&store, 12);
     let cx = std::mem::ManuallyDrop::new(scope::Context::fixture_new(&store));
     cx.fixture_transition(|scope| {

@@ -2,7 +2,7 @@
 #[kani::unwind(36)]
 fn actual_created_root_binds_both_actual_child_fields() {
     let value: u8 = kani::any();
-    let (directory, store) = backend::fixture_store(31);
+    let (directory, store) = backend::fixture_store(31, 4);
     let cx = std::mem::ManuallyDrop::new(scope::Context::fixture_new(&store));
     cx.fixture_transition(|scope| {
         let ticket = create(scope, 0, value);
@@ -45,7 +45,7 @@ fn actual_global_observer_refuses_wrong_and_retired_ranges() {
 #[kani::unwind(36)]
 fn actual_created_orphan_retires_once_despite_returned_error() {
     let value: u8 = kani::any();
-    let (directory, store) = backend::fixture_store(31);
+    let (directory, store) = backend::fixture_store(31, 4);
     let identity = Cell::new(Identity::NONE);
     let result: Result<()> = fixture_write(&store, |scope| {
         let ticket = create(scope, 0, value);
@@ -71,7 +71,7 @@ fn actual_created_orphan_retires_once_despite_returned_error() {
 #[kani::unwind(36)]
 fn actual_replacement_preserves_supplied_tree_and_pending() {
     let value: u8 = kani::any();
-    let (directory, store) = backend::fixture_store(31);
+    let (directory, store) = backend::fixture_store(31, 6);
     let tree = SuppliedTree::new(&store, value);
     let cx = std::mem::ManuallyDrop::new(scope::Context::fixture_new(&store));
     cx.fixture_transition(|scope| {
@@ -109,7 +109,7 @@ fn actual_replacement_preserves_supplied_tree_and_pending() {
 #[kani::unwind(36)]
 fn actual_take_preserves_supplied_tree_and_pending() {
     let value: u8 = kani::any();
-    let (directory, store) = backend::fixture_store(31);
+    let (directory, store) = backend::fixture_store(31, 4);
     let tree = SuppliedTree::new(&store, value);
     let cx = std::mem::ManuallyDrop::new(scope::Context::fixture_new(&store));
     cx.fixture_transition(|scope| {
@@ -138,7 +138,7 @@ fn actual_take_preserves_supplied_tree_and_pending() {
 #[kani::unwind(36)]
 fn actual_cycle_and_wrong_owner_refuse_before_publication() {
     let value: u8 = kani::any();
-    let (directory, store) = backend::fixture_store(31);
+    let (directory, store) = backend::fixture_store(31, 4);
     let tree = SuppliedTree::new(&store, value);
     let cx = std::mem::ManuallyDrop::new(scope::Context::fixture_new(&store));
     let other = std::mem::ManuallyDrop::new(scope::Context::fixture_new(&store));
@@ -176,7 +176,7 @@ fn actual_cycle_and_wrong_owner_refuse_before_publication() {
 #[kani::unwind(36)]
 fn actual_attach_preserves_supplied_tree_and_pending() {
     let value: u8 = kani::any();
-    let (directory, store) = backend::fixture_store(31);
+    let (directory, store) = backend::fixture_store(31, 4);
     let tree = SuppliedTree::new(&store, value);
     let cx = std::mem::ManuallyDrop::new(scope::Context::fixture_new(&store));
     supplied_detached_child(&cx, &tree);
@@ -206,7 +206,7 @@ fn actual_attach_preserves_supplied_tree_and_pending() {
 #[kani::unwind(36)]
 fn actual_clear_preserves_supplied_subtree_and_sibling() {
     let value: u8 = kani::any();
-    let (directory, store) = backend::fixture_store(31);
+    let (directory, store) = backend::fixture_store(31, 4);
     let tree = SuppliedTree::new(&store, value);
     let cx = std::mem::ManuallyDrop::new(scope::Context::fixture_new(&store));
     cx.fixture_transition(|scope| {
