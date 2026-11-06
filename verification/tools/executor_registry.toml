@@ -1,0 +1,32 @@
+[files]
+"executor-registry/kani/generation.rs" = "0ba6cea564535b88a2edb44a87fa757062a7b9657d2e91180a41ff370aac3199"
+"executor-registry/kani/inline.rs" = "6d19c706055a2b9377458f7145179de63ced60338fc5aa5d5e1ca00894f8bedb"
+"executor-registry/kani/negative.rs" = "a0ddbee62ce1c3a17caa5b4080cd5a549d28d1982e89e7a978bca9184e3202f0"
+"executor-registry/kani/overflow.rs" = "7512449d42456d2abf132f75c4a1db1c7b21c95ffdbb9d431eeff1ecb71e8491"
+"executor-registry/kani/support.rs" = "1650469da0676cf6902cfd86283ac075ed3ce7e53031f0a99d0042562ed689c1"
+
+[suites.executor-registry-inline]
+"method_registry::proofs::actual_inline_constructor_mutation_and_stale_removal" = ["executor-registry/kani/inline.rs::actual_inline_constructor_mutation_and_stale_removal"]
+
+[suites.executor-registry-overflow]
+"method_registry::proofs::actual_inline_preference_with_live_overflow_neighbor" = ["executor-registry/kani/overflow.rs::actual_inline_preference_with_live_overflow_neighbor"]
+"method_registry::proofs::actual_overflow_free_chain_and_neighbor_contexts" = ["executor-registry/kani/overflow.rs::actual_overflow_free_chain_and_neighbor_contexts"]
+
+[suites.executor-registry-generation]
+"method_registry::proofs::actual_supplied_inline_generation_transition_and_retirement" = ["executor-registry/kani/generation.rs::actual_supplied_inline_generation_transition_and_retirement"]
+"method_registry::proofs::actual_supplied_overflow_generation_transition_and_retirement" = ["executor-registry/kani/generation.rs::actual_supplied_overflow_generation_transition_and_retirement"]
+
+[suites.executor-registry-stale-negative]
+"method_registry::proofs::negative_removed_identity_still_resolves" = ["executor-registry/kani/negative.rs::negative_removed_identity_still_resolves"]
+
+[suites.executor-registry-double-negative]
+"method_registry::proofs::negative_context_removed_twice" = ["executor-registry/kani/negative.rs::negative_context_removed_twice"]
+
+[suites.executor-registry-live-negative]
+"method_registry::proofs::negative_removal_preserves_live_count" = ["executor-registry/kani/negative.rs::negative_removal_preserves_live_count"]
+
+[suites.executor-registry-free-negative]
+"method_registry::proofs::negative_overflow_removal_preserves_frontier_head" = ["executor-registry/kani/negative.rs::negative_overflow_removal_preserves_frontier_head"]
+
+[suites.executor-registry-generation-negative]
+"method_registry::proofs::negative_exhausted_generation_wraps_into_same_slot" = ["executor-registry/kani/negative.rs::negative_exhausted_generation_wraps_into_same_slot"]
