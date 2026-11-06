@@ -1,0 +1,2 @@
+#[erasure(Self::bounds_source)]
+#[ensures((result == Ok(())) == (offset@ + len@ <= self.bytes@.len()))]
