@@ -1,0 +1,30 @@
+# Reviewed authored inputs and complete native leaf contracts. Not solver output.
+product_sha256 = "ef8a693319b888f94a88c4d9fa24797a5bd367b06cec1e71bbd8a3ab50dfb291"
+
+[files]
+"creusot/projection.rs" = "053244b5969e5b7e06f3072d0dbbb2226ce6fa47e40920453c296c116935517d"
+"creusot/return.rs" = "862a15c75ae36361642de1a2eef3603af80d01939779fe9eabfd94f1805cf0d4"
+"kani/origin.rs" = "5935221962b85eb26527efee625d4713c13c055c9c42dbfe52e8a40eb48cbd57"
+"native.rs" = "bd03ba901e6fc0dcf7271fddbeba7e94a0fd89b71f9cf0653011fbed0bf274e6"
+"source.rs" = "97846761d9fbf8299075daf44fac180b943795a0d869c2aa503a5a81d50a79dc"
+
+[trusted]
+"page_parts_proof" = "4baac85345272ed75566c7b5fd49f98b8de406411e49bde0809bbd38a7d996a0"
+"page_base_import" = "c3e0ae877f50152244b09af900cb330311aee669d7a5ead17d37b313f32f513e"
+"page_add" = "3cca26b01ff5a96e36940afc4f0a67a2a8b5c46a110eede36c9b09c076d4589f"
+
+[authored]
+"projection.rs::page_parts_proof" = 0
+"return.rs::header_key" = 0
+"return.rs::payload_key" = 0
+"return.rs::payload_bytes" = 0
+"return.rs::header_value" = 0
+"return.rs::header_future" = 0
+"return.rs::payload_future" = 0
+"return.rs::bound" = 0
+"return.rs::singleton" = 0
+"return.rs::page_base_import" = 0
+"return.rs::release_pages_proof" = 2
+"return.rs::unlink_page_proof" = 0
+"return.rs::release_final_proof" = 0
+"return.rs::owning_return" = 11
