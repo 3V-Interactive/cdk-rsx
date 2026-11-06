@@ -25,6 +25,8 @@ class SparsePayloadStaging(unittest.TestCase):
                     (out/'src/bit_queries.rs').read_text())
             self.assertNotIn('mod initialize;',proof)
             self.assertNotIn('ResourceBacking',proof)
+            self.assertIn('Perm::from_ref(&image[..])',(out/'src/owner.rs').read_text())
+            self.assertNotIn('Perm::from_mut(', (out/'src/owner.rs').read_text())
 
     def test_only_reviewed_raw_query_leaf_is_trusted(self):
         with tempfile.TemporaryDirectory() as directory:

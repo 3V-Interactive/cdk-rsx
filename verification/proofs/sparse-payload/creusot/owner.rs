@@ -16,19 +16,21 @@ fn owned_payload(value: u8, fail: bool) -> Result<(), PayloadError> {
     let end = offset.checked_add(length).ok_or(PayloadError::Rejected)?;
     let accepted = {
         let pages = image.len() / PAGE_BYTES;
-        let (base, mut whole) = Perm::from_mut(&mut image[..]);
-        ghost! { let _live = whole.inner.live(); };
+        let (base, whole) = Perm::from_ref(&image[..]);
+        let live = ghost! { whole.into_inner().live() };
+        // Only an address observation for the wrong-origin control. It never
+        // supplies permission or a payload reference.
+        let payload_start = unsafe { (base as *const u8).add_live(PAGE_BYTES, live) };
         let root_cut = snapshot!(ROOT_BYTES@);
         let metadata_cut = snapshot!((PAGE_BYTES - ROOT_BYTES)@);
-        let (root_permission, mut rest_permission) = ghost! {
-            whole.inner.split_at_mut(root_cut.into_ghost().into_inner())
+        let (root_permission, rest_permission) = ghost! {
+            whole.into_inner().split_at(root_cut.into_ghost().into_inner())
         }.split();
-        let (metadata_permission, payload_permission) = ghost! {
-            rest_permission.inner.split_at_mut(metadata_cut.into_ghost().into_inner())
+        let (metadata, payload_permission) = ghost! {
+            rest_permission.into_inner().split_at(metadata_cut.into_ghost().into_inner())
         }.split();
         let _ = snapshot!((base as *const u8).offset_logic_assoc(ROOT_BYTES@, -ROOT_BYTES@));
         let _ = snapshot!((base as *const u8).offset_logic_zero());
-        let metadata = ghost! { &*metadata_permission.inner };
         let view = VecBounds { pointer: base as *mut u8, pages };
         proof_assert!(query_bound(view, **metadata));
         ghost! { source_words(metadata); };
@@ -58,11 +60,10 @@ fn owned_payload(value: u8, fail: bool) -> Result<(), PayloadError> {
         assert!(accepted);
         // End every metadata loan before obtaining a mutable payload slice.
         drop(metadata);
-        drop(metadata_permission);
         drop(payload_permission);
         drop(root_permission);
         drop(rest_permission);
-        // Full real permission rejoin ends the metadata access scope. The same
+        // The full shared permission loan ends before mutation. The same
         // Vec owner, without relocation/growth, supplies later safe byte loans.
         drop(whole);
         accepted
