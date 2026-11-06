@@ -141,7 +141,7 @@ def fatal_obligation(out,suite):
   path=out/'protocol.rs';text=path.read_text();anchor='panic!("Ashroot commit failed")'
   kani.require(text.count(anchor)==1,'Fatal source boundary changed');offset=text.index(anchor)
   return inventory.Obligation(str(path.resolve()),text.count('\n',0,offset)+1,offset-text.rfind('\n',0,offset),'assertion',inventory.normalized('Ashroot commit failed'))
- function='put' if 'install' in suite else 'write'
+ function='put' if 'install' in suite else 'publication'
  return next(o for o in inventory.source_obligations(PROOFS/'contracts.rs',function) if o.description==inventory.normalized(json.dumps(FATALS[suite])))
 def validate_fatal(report,suite,code,out):
  kani.require(report['tools']['kani']==kani.PIN['version'] and report['tools']['rustc']==kani.PIN['rustc_version'] and report['tools']['cbmc'].startswith(kani.PIN['cbmc_version']+' ') and report['metadata']['target']==kani.PIN['target'],'Fatal tool/target changed')

@@ -53,6 +53,9 @@ struct Context<'a> { fault: Fault, parent_reads: u8, marker: PhantomData<&'a ()>
 struct Permit;
 const PERMIT: Permit = Permit;
 struct Backend;
+fn publication(fault: Fault) {
+    assert!(fault != Fault::Publish, "LOWER_POSTCALLBACK_PUBLICATION_FATAL");
+}
 fn reference<'d, const WRITE: bool, const SELF: bool>(_: &Permit, db: &'d Database<WRITE, SELF>) -> &'d Handles { &db.handles }
 impl Backend {
     fn read<T>(_: &Permit, handles: &Handles, _: &Scope<'_>, read: impl FnOnce(&State)->Result<T>) -> Result<T> {
@@ -64,7 +67,7 @@ impl Backend {
         // Borrow lifetime is real: a mistaken self-parent read under this loan
         // would fail RefCell's dynamic safety check, not silently succeed.
         let output = write(&mut handles.state.borrow_mut())?;
-        assert!(handles.fault != Fault::Publish, "LOWER_POSTCALLBACK_PUBLICATION_FATAL");
+        publication(handles.fault);
         Ok(output)
     }
 }
