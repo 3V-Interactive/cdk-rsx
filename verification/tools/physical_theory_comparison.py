@@ -216,10 +216,11 @@ def compare_core(comparison, references_path, references_sha):
     case = data['cases']['query-current']
     query = comparison / 'query-current'
     query_reference = references['query']
-    require(query_reference['factory'] == checkout['factory'], 'Query proof must qualify this exact combined source freeze')
+    query_metadata = json.loads((Path(query_reference['path']) / 'inputs.json').read_text())
+    query_inputs_match(query_metadata, checkout['sdk'], binaries)
     query_delta = compare(Path(query_reference['path']) / 'goal-inventory', query / 'theories')
     require(not differences(query_delta), 'Fresh query proof context differs from combined translation')
-    staged_source_match(case['staged'], json.loads((Path(query_reference['path']) / 'inputs.json').read_text())['staged'])
+    staged_source_match(case['staged'], query_metadata['staged'])
     run_receipt.verify_staged(query, case['staged'])
     require(manifest(query / 'theories', '.why') == case['printed'], 'Query printed inventory changed')
     require(all(creusot.sha(Path(path)) == digest for path, digest in case['inventory_inputs'].items()),
@@ -266,6 +267,7 @@ def compare_core(comparison, references_path, references_sha):
             'Query owning caller differs from the qualified fb theory')
     record['claim_reference'] = references['claim']
     record['query_reference'] = query_reference
+    record['query_input_reuse'] = {'producer_factory': query_metadata['factory'], 'sources': query_metadata['sources']}
     record['query_comparison'] = query_delta
     record['references_sha256'] = references_sha
     # All checked and original theories in the claim context must match the
@@ -291,6 +293,7 @@ def compare_core(comparison, references_path, references_sha):
         component_inventories.append(inventory)
         record['components'][role] = {'reference': references[role], 'case': component_case, 'comparison': delta}
     checkpoints.references(references_path, references_sha)
+    query_inputs_match(query_metadata, checkout['sdk'], binaries)
     for inventory in component_inventories:
         inventory.verify()
     for role, component in record['components'].items():
@@ -302,9 +305,21 @@ def compare_core(comparison, references_path, references_sha):
 
 
 def staged_source_match(current, previous):
-    selected = {name: digest for name, digest in current.items()
+    def source(staged):
+        return {name: digest for name, digest in staged.items()
                 if name.startswith('src/') or name in ('Cargo.toml', 'Cargo.lock', 'why3find.json')}
-    require(selected == previous, 'Component staged source/contract bytes differ')
+    require(source(current) == source(previous), 'Component staged source/contract bytes differ')
+
+
+def query_inputs_match(metadata, sdk, tools):
+    """Reuse a producer identity only when every captured proof input still matches."""
+    require(metadata['sdk'] == sdk and metadata['binaries'] == tools and metadata['sources'],
+            'Qualified query SDK/tool/input identity differs')
+    for name, digest in metadata['sources'].items():
+        relative = Path(name)
+        require(not relative.is_absolute() and '..' not in relative.parts
+                and (ROOT / relative).is_file() and creusot.sha(ROOT / relative) == digest,
+                'Captured query proof input differs: ' + name)
 
 
 if __name__ == '__main__':
