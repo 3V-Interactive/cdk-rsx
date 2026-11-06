@@ -131,8 +131,8 @@ fn source_byte(index: Int) -> u8 {
         }
         else if index == HEADER_OFFSET@ + 34 { 1u8 }
         else if index == HEADER_OFFSET@ + 33 { 128u8 }
-        else if index == HEADER_OFFSET@ + 40 { (METADATA_END % 256usize) as u8 }
-        else if index == HEADER_OFFSET@ + 41 { (METADATA_END / 256usize) as u8 }
+        else if index == HEADER_OFFSET@ + 40 { (METADATA_END@ % 256) as u8 }
+        else if index == HEADER_OFFSET@ + 41 { (METADATA_END@ / 256) as u8 }
         else if index == HEADER_OFFSET@ + 48 { 1u8 }
         else if index == OWNER_OFFSET@ { 155u8 }
         else if index == HEAD_OFFSET@ || index == END_OFFSET@ { 15u8 }
