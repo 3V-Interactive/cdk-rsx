@@ -117,6 +117,16 @@ struct RunCaps<'a> {
     new_live: Option<&'a mut Perm<*const [MaybeUninit<u8>]>>,
     returned_old: Option<&'a mut Perm<*const [MaybeUninit<u8>]>>,
 }
+// Preserve the original mutable loan's eventual token when its role moves.
+// Current ward/view equality alone does not reconnect the original owner.
+#[logic(prophetic, open(self))]
+fn future(slot: Option<&mut Perm<*const [MaybeUninit<u8>]>>) -> Option<Perm<*const [MaybeUninit<u8>]>> {
+    pearlite! { match slot { None => None, Some(own) => Some(^own) } }
+}
+#[check(ghost)]
+#[bitwise_proof]
+#[ensures(PAGE != 0usize && PAGE & (PAGE - 1usize) == 0usize)]
+fn page_alignment() {}
 #[logic(open(self))]
 fn key(slot: Option<&mut Perm<*const [MaybeUninit<u8>]>>) -> Option<*const [MaybeUninit<u8>]> {
     match slot { None => None, Some(own) => Some(*own.ward()) }
@@ -175,6 +185,7 @@ unsafe fn owning_images<const BANDS: usize, const PAGE_BANDS: usize>(
     let new_before = snapshot!(states(new_image@));
     let (old_pointer, mut old_permission) = Perm::from_mut(old_image);
     let (new_pointer, mut new_permission) = Perm::from_mut(new_image);
+    ghost! { page_alignment(); };
     if !(old_pointer as *mut MaybeUninit<u8>).is_aligned_to(PAGE)
         || !(new_pointer as *mut MaybeUninit<u8>).is_aligned_to(PAGE) {
         return None;
@@ -285,6 +296,9 @@ impl ResizeSource {
     #[ensures(key((^*caps).returned_old) == None)]
     #[ensures((^self).old_base == self.old_base && (^self).new_base == self.new_base)]
     #[ensures(match result { None => self.refuse, Some(pointer) => !self.refuse && pointer@ == self.new_base })]
+    #[ensures(future((^*caps).old_live) == future((**caps).old_live))]
+    #[ensures(future((^*caps).new_live) == if self.refuse { None } else { future((**caps).new_available) })]
+    #[ensures(future((^*caps).new_available) == if self.refuse { future((**caps).new_available) } else { None })]
     unsafe fn allocate_pages_proof(&mut self, count: usize, alignment_pages: usize,
         mut caps: Ghost<&mut RunCaps>) -> Option<NonNull<u8>> {
         self.calls += 1;
@@ -320,6 +334,8 @@ impl ResizeSource {
     #[ensures((^self).calls == self.calls && (^self).refuse == self.refuse)]
     #[ensures(bytes((^*caps).returned_old).len() == PAGE@)]
     #[ensures(forall<i> 0 <= i && i < PAGE@ ==> bytes((^*caps).returned_old)[i] == Some(0xd9u8))]
+    #[ensures(future((^*caps).returned_old) == future((**caps).old_live))]
+    #[ensures(future((^*caps).new_live) == future((**caps).new_live))]
     unsafe fn release_pages_proof(&mut self, base: NonNull<u8>, count: usize,
         mut caps: Ghost<&mut RunCaps>) {
         assert!(self.old_live && self.new_live && self.releases == 0);
@@ -352,6 +368,9 @@ impl<const BANDS: usize, const PAGE_BANDS: usize> AllocatorHeap<BANDS, PAGE_BAND
     #[ensures(bytes((^*caps).new_available) == if source.refuse { bytes((**caps).new_available) } else { Seq::empty() })]
     #[ensures(key((^*caps).new_available) == if source.refuse { key((**caps).new_available) } else { None })]
     #[ensures(key((^*caps).returned_old) == None)]
+    #[ensures(future((^*caps).old_live) == future((**caps).old_live))]
+    #[ensures(future((^*caps).new_live) == if source.refuse { None } else { future((**caps).new_available) })]
+    #[ensures(future((^*caps).new_available) == if source.refuse { future((**caps).new_available) } else { None })]
     unsafe fn allocate_proof(&mut self, source: &mut ResizeSource, layout: Layout, priority: WritePriority,
         mut caps: Ghost<&mut RunCaps>) -> *mut u8 {
         let Some((count, alignment)) = run_geometry_proof(layout) else {
@@ -378,6 +397,8 @@ impl<const BANDS: usize, const PAGE_BANDS: usize> AllocatorHeap<BANDS, PAGE_BAND
     #[ensures((^source).calls == source.calls && (^source).refuse == source.refuse)]
     #[ensures(bytes((^*caps).returned_old).len() == PAGE@)]
     #[ensures(forall<i> 0 <= i && i < PAGE@ ==> bytes((^*caps).returned_old)[i] == Some(0xd9u8))]
+    #[ensures(future((^*caps).returned_old) == future((**caps).old_live))]
+    #[ensures(future((^*caps).new_live) == future((**caps).new_live))]
     unsafe fn release_proof(&mut self, source: &mut ResizeSource, pointer: *mut u8, layout: Layout,
         caps: Ghost<&mut RunCaps>) {
         let (count, _) = run_geometry_proof(layout).expect("live allocation has valid geometry");
@@ -408,6 +429,10 @@ impl<const BANDS: usize, const PAGE_BANDS: usize> AllocatorHeap<BANDS, PAGE_BAND
         if i < 37 { bytes((**caps).old_live)[i] } else { bytes((**caps).new_available)[i] })]
     #[ensures(!source.refuse ==> bytes((^*caps).returned_old).len() == PAGE@
         && forall<i> 0 <= i && i < PAGE@ ==> bytes((^*caps).returned_old)[i] == Some(0xd9u8))]
+    #[ensures(source.refuse ==> future((^*caps).old_live) == future((**caps).old_live)
+        && future((^*caps).new_available) == future((**caps).new_available))]
+    #[ensures(!source.refuse ==> future((^*caps).returned_old) == future((**caps).old_live)
+        && future((^*caps).new_live) == future((**caps).new_available))]
     unsafe fn resize_proof(&mut self, source: &mut ResizeSource, pointer: *mut u8,
         old: Layout, new: Layout, priority: WritePriority, mut caps: Ghost<&mut RunCaps>) -> *mut u8 {
         let result = unsafe { self.allocate_proof(source, new, priority, ghost!(&mut **caps)) };
