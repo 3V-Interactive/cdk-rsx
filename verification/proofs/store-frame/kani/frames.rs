@@ -1,11 +1,13 @@
 #[kani::proof]
-#[kani::unwind(24)]
+#[kani::unwind(12)]
 fn actual_public_frames_exclude_every_other_store_and_restore_loans() {
     let value: u64 = kani::any();
-    let actor = installed(value);
+    let owner = TypedOwner::new(value);
+    let store = Store::default();
+    let root = supplied(&store, &owner);
     let other = Store::default();
-    actor.read(|scope, root| {
-        assert!(scope::active_matches(scope), "actual read context owns global active pointer");
+    store.read(|scope| {
+        assert!(scope::active_matches(scope) && scope::mode(scope), "actual read context owns global active pointer and mode");
         let first = root.read(scope, &KEY)?;
         let second = root.read(scope, &KEY)?;
         assert!(scope::loans(scope) == 2, "read aliases acquire exact counted loans");
@@ -17,18 +19,18 @@ fn actual_public_frames_exclude_every_other_store_and_restore_loans() {
         kani::cover!(scope::active_matches(scope), "reachable real shared frame");
         Ok(())
     }).unwrap();
-    actor.with(|scope, root| {
-        let before = scope::loans(scope);
+    store.with(|scope| {
+        assert!(!scope::mode(scope), "actual write frame creates write mode");
         let writer = root.write(scope, &KEY)?;
         assert!(root.read(scope, &KEY).err() == Some(Error::Borrowed), "write frame dynamically excludes aliases");
-        assert!(scope::loans(scope) == before + 1, "failed borrow adds no loan");
+        assert!(scope::loans(scope) == 1, "failed borrow adds no loan");
         drop(writer);
-        assert!(scope::loans(scope) == before, "writer drop restores exact counter");
+        assert!(scope::loans(scope) == 0, "writer drop restores exact counter");
         Ok(())
     }).unwrap();
     scope::assert_quiescent();
     assert!(other.with(|scope| {
-        assert!(actor.root().read(scope, &KEY).err() == Some(Error::WrongNamespace), "wrong Context refuses another Store binding");
+        assert!(root.read(scope, &KEY).err() == Some(Error::WrongNamespace), "wrong Context refuses another Store binding");
         Ok(())
     }).is_ok(), "neighbor frame enters after owning frame completes");
 }

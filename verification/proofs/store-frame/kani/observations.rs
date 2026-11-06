@@ -13,3 +13,12 @@ pub(super) fn forgotten_fence(store: &Store) -> Result<()> {
     std::mem::forget(loan(&scope));
     cx.no_loans()
 }
+pub(super) fn mode(access: &impl Access) -> bool { context(access).read_only() }
+pub(super) fn admit_pending(scope: &Scope<'_>, pointer: *mut PhysicalModule<M>) -> ModuleRef<M> {
+    // Caller supplies a uniquely owned initialized Box and transfers its exact
+    // destructor permission. This is not a proof of Scope::create registration.
+    let pointer = pointer.expose_provenance();
+    let identity = scope.cx.store.directory(|d| fixture_insert(d, pointer, M::physical_contract())).unwrap();
+    scope.cx.pending.borrow_mut().push(Pending { identity, destroy: release::<M> });
+    ModuleRef { identity, pointer, binding_epoch: 1, marker: PhantomData }
+}

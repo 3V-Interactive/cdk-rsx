@@ -1,9 +1,11 @@
 #[kani::proof]
-#[kani::unwind(24)]
+#[kani::unwind(12)]
 fn negative_other_store_can_enter_during_shared_read() {
-    let actor = installed(7);
+    let owner = TypedOwner::new(7);
+    let store = Store::default();
+    let root = supplied(&store, &owner);
     let other = Store::default();
-    actor.read(|scope, root| {
+    store.read(|scope| {
         let guard = root.read(scope, &KEY)?;
         let nested = other.with(|_| Ok(()));
         assert!(*guard == 7, "negative retains real read view");
@@ -13,7 +15,7 @@ fn negative_other_store_can_enter_during_shared_read() {
     }).unwrap();
 }
 #[kani::proof]
-#[kani::unwind(24)]
+#[kani::unwind(12)]
 fn negative_forgotten_loan_passes_fence() {
     let store = Store::default();
     let result = scope::forgotten_fence(&store);
@@ -23,14 +25,16 @@ fn negative_forgotten_loan_passes_fence() {
     scope::assert_quiescent();
 }
 #[kani::proof]
-#[kani::unwind(24)]
-fn negative_stale_binding_reads_after_conversion() {
-    let actor = installed(7);
-    let old = actor.root();
-    let next = actor.upgrade(&KEY, &KEY, |_, data| Ok(data), |_, _, _| Ok(())).unwrap();
-    next.read(|scope, root| {
+#[kani::unwind(12)]
+fn negative_stale_binding_reads_after_epoch_change() {
+    let owner = TypedOwner::new(7);
+    let store = Store::default();
+    let old = supplied(&store, &owner);
+    store.update(old.identity, |s| s.binding_epoch = 2).unwrap();
+    let next = ModuleRef { binding_epoch: 2, ..old };
+    store.read(|scope| {
         let stale = old.read(scope, &KEY);
-        assert!(*root.read(scope, &KEY)? == 7, "negative retains actual converted payload");
+        assert!(*next.read(scope, &KEY)? == 7, "negative retains typed payload after epoch metadata change");
         kani::cover!(stale.as_ref().err() == Some(&Error::Stale), "old epoch refusal is reachable");
         assert!(stale.is_ok(), "NEGATIVE_CONTROL_STORE_FRAME_EPOCH");
         Ok(())

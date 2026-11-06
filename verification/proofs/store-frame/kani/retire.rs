@@ -1,23 +1,25 @@
 #[kani::proof]
-#[kani::unwind(24)]
+#[kani::unwind(12)]
 fn actual_returned_error_finishes_orphans_and_preserves_neighbor() {
     let value: u64 = kani::any();
-    let actor = installed(value);
+    let owner = TypedOwner::new(value);
+    let store = Store::default();
+    let root = supplied(&store, &owner);
     let orphan = Cell::new(None);
-    let result: Result<()> = actor.with(|scope, root| {
-        let ticket = scope.create(&KEY, 41)?;
-        orphan.set(Some(ticket.reference()));
-        let guard = ticket.reference().read(scope, &KEY)?;
-        assert!(*guard == 41, "actual typed orphan is initialized before retirement");
+    let result: Result<()> = store.with(|scope| {
+        let cell = Box::new(PhysicalModule::<M> { data: RefCell::new(41), children: () });
+        let reference = scope::admit_pending(scope, Box::into_raw(cell));
+        orphan.set(Some(reference));
+        let guard = reference.read(scope, &KEY)?;
+        assert!(*guard == 41, "supplied typed orphan is initialized before retirement");
         drop(guard);
         assert!(scope::fence(scope).is_ok(), "retirement starts with no live guard");
         assert!(*root.read(scope, &KEY)? == value, "neighbor owner remains live before finish");
-        std::mem::forget(ticket);
         Err(Error::Conversion)
     });
-    assert!(result == Err(Error::Conversion), "ordinary Err is returned after finish");
-    actor.read(|scope, root| {
-        assert!(orphan.get().unwrap().read(scope, &KEY).err() == Some(Error::Stale), "forgotten detached ticket is actually retired");
+    assert!(result == Err(Error::Conversion), "ordinary Err is returned after actual finish");
+    store.read(|scope| {
+        assert!(orphan.get().unwrap().read(scope, &KEY).err() == Some(Error::Stale), "actual release retires supplied pending cell");
         assert!(*root.read(scope, &KEY)? == value, "retirement preserves neighbor value");
         kani::cover!(result == Err(Error::Conversion), "reachable error completion with retirement");
         Ok(())

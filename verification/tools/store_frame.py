@@ -27,18 +27,18 @@ CHILDREN = metadata.LIB.with_name('children.rs')
 SUITES = {
     'frames': ('frames.rs', ('actual_public_frames_exclude_every_other_store_and_restore_loans',)),
     'retire': ('retire.rs', ('actual_returned_error_finishes_orphans_and_preserves_neighbor',)),
-    'epoch': ('epoch.rs', ('actual_conversion_invalidates_binding_and_preserves_neighbor',)),
+    'epoch': ('epoch.rs', ('actual_epoch_resolution_in_real_frame_rejects_old_binding',)),
 }
 NEGATIVES = {
     'context-negative': ('negative_other_store_can_enter_during_shared_read', 'NEGATIVE_CONTROL_STORE_FRAME_CONTEXT'),
     'loan-negative': ('negative_forgotten_loan_passes_fence', 'NEGATIVE_CONTROL_STORE_FRAME_LOAN'),
-    'epoch-negative': ('negative_stale_binding_reads_after_conversion', 'NEGATIVE_CONTROL_STORE_FRAME_EPOCH'),
+    'epoch-negative': ('negative_stale_binding_reads_after_epoch_change', 'NEGATIVE_CONTROL_STORE_FRAME_EPOCH'),
 }
 for label, (name, _) in NEGATIVES.items(): SUITES[label] = ('negative.rs', (name,))
 SCOPE = ('native64 bounded actual native Core/Store/Context/Active owning frames and complete selected public install/read/with '
-         'and conversion/retirement bodies; Global substitutes Nyxus allocation; u64/unit module contracts supplied; '
+         'bodies; explicit typed Boxes and actual insertion-closure/Core-directory embedding supply binding; one pending Box transfers to actual release; Global substitutes Nyxus allocation; u64/unit module contracts supplied; '
          'actual Hylix resource declarations and TLS, only absent provider and empty actual FrameRecords reachable; '
-         'no complete allocator, containment/bind, nonempty Hylix, nonunit child tree, Wasm, ABI or IC theorem')
+         'no formal Scope::create/destructor-registration/complete conversion theorem; no complete allocator, containment/bind, nonempty Hylix, nonunit child tree, Wasm, ABI or IC theorem')
 
 
 def register():
@@ -119,7 +119,7 @@ def context():
     backend_code += '}\n'
     for anchor in ("pub(crate) struct ConversionGuard<'a>", "impl Drop for ConversionGuard<'_>", 'pub(crate) unsafe fn destroy<M:'):
         backend_code += take(backend, anchor) + '\n'
-    backend_code += '}\nuse backend::{Store,PhysicalDirectory};\n'
+    backend_code += '}\nuse backend::{Store,PhysicalDirectory,Slot,VACANT,DETACHED};\n'
     scope_code = 'mod scope { use super::*; use crate::backend;\n'
     scope_code += take(scope, 'thread_local! {') + '\n'
     for anchor in ('pub(crate) struct Disposing(bool);',):
@@ -150,7 +150,11 @@ def context():
     scope_code += 'include!(' + json.dumps(str(PROOFS / 'kani/observations.rs')) + ');\n}\nuse scope::{Access,ReadScope,Scope,Detached,Upgrade};\n'
     prefix = '#![feature(allocator_api)]\n#![allow(dead_code)]\nuse std::alloc::Global as Nyxus; use std::{cell::{Cell,Ref,RefMut,RefCell},marker::PhantomData,ops::{Deref,DerefMut}}; type Result<T> = std::result::Result<T,Error>;\n'
     fixture = 'struct M; unsafe impl NyxusData for u64 {const __NYXUS_POLICY:[u8;32]=[0;32];} unsafe impl ModuleMemory for M {type Data=u64;type Children=();const CONTRACT:[u8;32]=[1;32];fn physical_contract()->[u8;32]{[2;32]}}\n'
-    return prefix + '\n'.join(declarations) + fixture + engine_code + working + frames + backend_code + scope_code, fragments
+    adapter_source, _ = metadata.context()
+    adapter = complete_item(adapter_source, 'fn metadata_insert(').replace('fn metadata_insert(', 'fn fixture_insert(')
+    epoch = complete_item(adapter_source, 'fn metadata_next_epoch(')
+    fragments += [adapter, epoch]
+    return prefix + '\n'.join(declarations) + fixture + engine_code + working + frames + backend_code + scope_code + adapter + epoch, fragments
 
 
 def sources():
@@ -239,6 +243,7 @@ def run(suite):
     print('Store frame', suite, output, flush=True)
     with (output / 'run.log').open('w') as log:
         result = subprocess.run(list(map(str, command)), cwd=ROOT, env=env, stdout=log, stderr=subprocess.STDOUT)
+    (output / 'child-exit.json').write_text(json.dumps({'child_exit_code': result.returncode}) + '\n')
     unchanged(paths, before, receipt, output, suite, tools)
     require(run_receipt.regular(output / 'result.json') and run_receipt.regular(output / 'run.log'), 'missing or linked formal output')
     kani.validate_diagnostics((output / 'run.log').read_text())
