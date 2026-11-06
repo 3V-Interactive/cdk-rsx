@@ -1,0 +1,6 @@
+[files]
+"tripwire-window/kani/windows.rs" = "668049fee10fd138eb67a01633f7d1d9c7b44fd38a79f81f0293b162c222f816"
+
+[suites.tripwire-window-windows]
+"window::proofs::actual_nested_windows_keep_original_source_and_checked_extents" = ["tripwire-window/kani/windows.rs::actual_nested_windows_keep_original_source_and_checked_extents"]
+"window::proofs::actual_checked_arithmetic_rejects_overflow_even_for_unadmitted_internal_seed" = ["tripwire-window/kani/windows.rs::actual_checked_arithmetic_rejects_overflow_even_for_unadmitted_internal_seed"]
