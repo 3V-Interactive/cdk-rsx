@@ -12,7 +12,7 @@ FrameRecords are present; record finalization and natural Context destruction
 remain explicitly outside the formal export.
 
 A lane-local Allocator forwards real native Global allocation/deallocation.
-A fixed sixteen-entry nonallocating observer records only those actual live
+A fixed eight-entry nonallocating observer records only those actual live
 allocation extents and removes each before its Global deallocation. The actual
 bind body consumes that numeric containment observation; typed ownership and
 provenance come independently from actual allocated cells. This is not the
