@@ -10,16 +10,16 @@ from unittest.mock import patch
 import slab_embedding_native as native
 
 
-def synthetic_report(suite,word_inventory):
+def synthetic_report(suite,inventories):
     kani=native.kani
     if suite in native.WORDS:
-        names=native.WORDS[suite][1];manifest=word_inventory.data
+        names=native.WORDS[suite][1];manifest=inventories.words.data
         kani.EXPECTED_HARNESSES[suite]=names
         if suite in native.NEGATIVES:kani.NEGATIVE_CONTROLS[suite]=native.NEGATIVES[suite]
     elif suite==native.GEOMETRY:
-        names=native.slab_chain.SUITES[suite][1];manifest=native.slab_chain.manifest()
+        names=native.slab_chain.SUITES[suite][1];manifest=inventories.geometry.data
         kani.EXPECTED_HARNESSES[suite]=names
-    else:names=kani.EXPECTED_HARNESSES[suite];manifest=None
+    else:names=kani.EXPECTED_HARNESSES[suite];manifest=inventories.links.data
     required=kani.kani_obligations.required(suite,names,manifest=manifest)
     negative=suite.endswith('-negative')
     results=[]
@@ -47,7 +47,7 @@ class SlabImportAdmission(unittest.TestCase):
         self.tool={'synthetic':'installed tool authentication is mocked'}
         self.auth=self.stack.enter_context(patch.object(native.kani.kani_install,'verify'))
         self.before={str(p.relative_to(native.ROOT)):native.kani.sha(p) for p in native.inputs()}
-        self.inventory=native.capture_manifest(self.before)
+        self.inventory=native.capture_manifests(self.before)
         self.records={}
         for suite in native.SUITES:
             output=temp/'runs'/suite;output.mkdir(parents=True)
@@ -126,36 +126,46 @@ class SlabImportAdmission(unittest.TestCase):
 
 
     def test_copied_negative_marker_at_wrong_site_cannot_replace_the_true_failure(self):
-        suite='slab-embedding-word-read-negative';p=Path(self.records[suite]['output'])/'result.json'
-        data=json.loads(p.read_text());checks=data['verification_results']['results'][0]['checks']
-        designated=next(c for c in checks if c['status']=='Failure')
-        designated['status']='Success'
-        copied=copy.deepcopy(designated);copied['status']='Failure';copied['location']['line']=str(int(copied['location']['line'])+1)
-        checks.append(copied);p.write_text(json.dumps(data));self.reseal(suite,'result.json')
-        with self.assertRaisesRegex(RuntimeError,'unique authored source marker'):self.verify()
+        for suite in native.NEGATIVES:
+            with self.subTest(suite=suite):
+                p=Path(self.records[suite]['output'])/'result.json'
+                original=p.read_bytes();data=json.loads(original)
+                checks=data['verification_results']['results'][0]['checks']
+                designated=next(c for c in checks if c['status']=='Failure')
+                designated['status']='Success'
+                copied=copy.deepcopy(designated);copied['status']='Failure'
+                copied['location']['line']=str(int(copied['location']['line'])+1)
+                checks.append(copied);p.write_text(json.dumps(data));self.reseal(suite,'result.json')
+                with self.assertRaisesRegex(RuntimeError,'unique authored source marker'):self.verify()
+                p.write_bytes(original);self.reseal(suite,'result.json')
 
-    def test_retained_manifest_is_parsed_once_and_bound_before_authentication(self):
+    def test_all_retained_manifests_are_parsed_once_and_bound_before_authentication(self):
+        retained=(self.inventory.words,self.inventory.geometry,self.inventory.links)
         parse=native.tomllib.loads
-        def no_word_reparse(text):
-            if text==self.inventory.raw.decode('utf-8'):raise AssertionError('must reuse retained word parse')
+        def no_reparse(text):
+            if text in {entry.raw.decode('utf-8') for entry in retained}:
+                raise AssertionError('must reuse retained native manifest parse')
             return parse(text)
-        with patch.object(native.tomllib,'loads',side_effect=no_word_reparse):
+        with patch.object(native.tomllib,'loads',side_effect=no_reparse):
             self.verify();self.verify()
-        temp=Path(next(iter(self.records.values()))['output'])/'word-manifest.toml'
-        raw=native.MANIFEST.read_bytes();temp.write_bytes(raw)
-        expected={str(temp.relative_to(native.ROOT)):native.hashlib.sha256(raw).hexdigest()}
-        parse=native.tomllib.loads
-        def race(text):
-            temp.write_bytes(raw+b'\n# concurrent modification\n')
-            return parse(text)
-        with patch.object(native,'MANIFEST',temp),patch.object(native.tomllib,'loads',side_effect=race):
-            with self.assertRaisesRegex(RuntimeError,'retained-byte/source binding'):native.capture_manifest(expected)
-        self.auth.reset_mock()
-        with patch.object(native,'MANIFEST',temp):
-            with self.assertRaisesRegex(RuntimeError,'captured source bytes'):native.capture_manifest(expected)
-        self.auth.assert_not_called()
-        self.inventory.data['files']['invented']='0'*64
-        with self.assertRaisesRegex(RuntimeError,'Retained parsed'):self.verify()
+        for number,entry in enumerate(retained):
+            with self.subTest(manifest=entry.path.name):
+                temp=Path(next(iter(self.records.values()))['output'])/('manifest-'+str(number)+'.toml')
+                raw=entry.raw;temp.write_bytes(raw)
+                expected={str(temp.relative_to(native.ROOT)):native.hashlib.sha256(raw).hexdigest()}
+                def race(text):
+                    temp.write_bytes(raw+b'\n# concurrent modification\n')
+                    return parse(text)
+                self.auth.reset_mock()
+                with patch.object(native.tomllib,'loads',side_effect=race):
+                    with self.assertRaisesRegex(RuntimeError,'retained-byte/source binding'):
+                        native.capture_manifest(temp,expected)
+                with self.assertRaisesRegex(RuntimeError,'captured source bytes'):
+                    native.capture_manifest(temp,expected)
+                self.auth.assert_not_called()
+                entry.data['files']['invented']='0'*64
+                with self.assertRaisesRegex(RuntimeError,'Retained parsed'):self.verify()
+                del entry.data['files']['invented']
 
 
 if __name__=='__main__':unittest.main()
