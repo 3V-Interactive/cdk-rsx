@@ -35,3 +35,28 @@ fn actual_seeded_cache_growth_take_and_finish() {
     assert!(before == after, "actual cached address stays stable across publication growth");
     kani::cover!(value == 255 && before == after, "maximum-value seeded cache lifecycle is reachable");
 }
+
+#[kani::proof]
+#[kani::unwind(4)]
+fn actual_publication_and_cached_lookup_survive_growth() {
+    let scalar: u8 = kani::any();
+    let (before, after) = publication_growth(scalar);
+    assert!(before == after, "actual published Box address survives entry Vec growth");
+    kani::cover!(scalar == 255 && before == after, "publication and hit reach the maximum row");
+}
+
+#[kani::proof]
+#[kani::unwind(4)]
+fn actual_take_moves_exact_owner_and_preserves_neighbor() {
+    let scalar: u8 = kani::any();
+    take_row(scalar);
+    kani::cover!(scalar == 255, "take moves the maximum-valued row");
+}
+
+#[kani::proof]
+#[kani::unwind(4)]
+fn actual_clean_finish_drops_snapshots_without_writeback() {
+    let scalar: u8 = kani::any();
+    clean_finish(scalar);
+    kani::cover!(scalar == 255, "clean finish handles the maximum-valued row");
+}
