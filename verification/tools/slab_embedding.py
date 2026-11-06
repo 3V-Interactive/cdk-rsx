@@ -50,7 +50,7 @@ def trusted_items(proof):
 
 
 def audit(proof, fixture):
-    creusot.require(proof.count('#[trusted]') == 5 and 'Ghost::conjure' not in proof
+    creusot.require(len(re.findall(r'#\[\s*trusted\s*\]',proof)) == 5 and 'Ghost::conjure' not in proof
         and not re.search(r'\b(?:assume|admit)\s*!?\(|extern_spec!', proof), 'Unchecked slab proof premise')
     creusot.require({n:hashlib.sha256(s.encode()).hexdigest() for n,s in trusted_items(proof).items()}
         == TRUST_PINS, 'Slab primitive/import contract or complete body changed')
@@ -153,7 +153,7 @@ def stage(output, control=None):
     return {str(p.relative_to(output)): creusot.sha(p) for p in output.rglob('*') if p.is_file()}
 
 
-def run(control=None, translate_only=False):
+def run(control=None, translate_only=False, imports=None):
     creusot.validate_source()
     binaries = creusot.validate_binaries()
     paths = list(dict.fromkeys([PROOF, FIXTURE, NATIVE, PRODUCT, Path(__file__), *slab_embedding_native.inputs(), *native_witness.INPUTS, Path(creusot.__file__),
@@ -182,8 +182,8 @@ def run(control=None, translate_only=False):
             stdout=log, stderr=subprocess.STDOUT)
     verify(); log = (output / 'run.log').read_text()
     if control == 'erasure':
-        creusot.require_erasure_rejection(log,translated.returncode,'page_pool_creusot::proof::pop_allocate_proof')
-        print('EXPECTED_ERASURE_REJECTION',output,flush=True);return
+        creusot.require_erasure_rejection(log,translated.returncode,'proof::<impl AllocatorHeap<2, 1>>::pop_allocate_proof')
+        print('EXPECTED_ERASURE_REJECTION',output,flush=True);return imports
     creusot.require_no_fatal_diagnostics(log, ())
     creusot.require(translated.returncode == 0, 'Slab embedding translation failed: ' + str(output / 'run.log'))
     reports = output / 'verif/page_pool_creusot_rlib/proof'
@@ -193,7 +193,10 @@ def run(control=None, translate_only=False):
     verify()
     if translate_only:
         print('TRANSLATION_ONLY', output, flush=True); return
-    imports = slab_embedding_native.qualify(output)
+    if imports is None:imports = slab_embedding_native.qualify(output)
+    else:
+        slab_embedding_native.reconsume(imports)
+        (output/'native-imports.json').write_text(json.dumps(imports[0],indent=2)+'\n')
     def qualified():
         verify();inventory.verify();slab_embedding_native.reconsume(imports)
     qualified()
@@ -211,6 +214,7 @@ def run(control=None, translate_only=False):
         creusot.require_no_fatal_diagnostics(log,())
         creusot.require(result.returncode == 0, 'Slab embedding proof failed: ' + str(output / 'run.log'))
         print('PASS', creusot_report.validate_directory(reports, inventory, expected=EXPECTED), output, flush=True)
+    return imports
 
 
 def native():
@@ -242,7 +246,9 @@ if __name__ == '__main__':
             creusot.require(not args.translate_only or args.action == 'positive','Translation-only requires positive')
             if args.action == 'native':native()
             else:
+                imports=None
                 for control in (None,*CONTROLS) if args.action == 'all' else (None if args.action == 'positive' else args.action,):
-                    run(control,translate_only=args.translate_only)
+                    imports=run(control,translate_only=args.translate_only,imports=imports)
+                if args.action == 'all':native()
     except (RuntimeError, subprocess.CalledProcessError, BlockingIOError) as error:
         print('Slab embedding refused:', error, file=sys.stderr); sys.exit(1)
