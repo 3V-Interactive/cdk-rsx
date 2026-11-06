@@ -148,7 +148,7 @@ fn actual_cycle_and_wrong_owner_refuse_before_publication() {
         assert!(matches!(refused, Err(Error::WrongOwner)), "wrong owner refuses before detachment");
         assert!(store.slot(tree.sibling.identity())?.parent == tree.root.identity(),
             "wrong-owner refusal preserves sibling directory edge");
-        let ancestor = cx.fixture_ticket(tree.child.reference);
+        let ancestor = scope.cx.fixture_ticket(tree.child.reference);
         let refused = tree.grandchild.fields().child.attach(scope, ancestor);
         assert!(matches!(refused, Err(Error::Cycle)), "actual ancestor walk rejects a descendant cycle");
         assert!(tree.grandchild.fields().child.fixture_identity().is_none()
@@ -157,7 +157,7 @@ fn actual_cycle_and_wrong_owner_refuse_before_publication() {
         assert!(cx.fixture_pending(tree.child.identity()) == 1
             && store.slot(tree.grandchild.identity())?.parent == tree.child.identity(),
             "cycle refusal preserves the preexisting detached subtree");
-        let candidate = cx.fixture_ticket(tree.child.reference);
+        let candidate = scope.cx.fixture_ticket(tree.child.reference);
         let refused = other.fixture_try_attach(tree.root.identity(), candidate);
         assert!(refused == Err(Error::WrongOwner), "different actual Context refuses a foreign ticket first");
         assert!(cx.fixture_pending_len() == 1 && other.fixture_pending_len() == 0,
@@ -181,7 +181,7 @@ fn actual_attach_preserves_supplied_tree_and_pending() {
     let cx = std::mem::ManuallyDrop::new(scope::Context::fixture_new(&store));
     supplied_detached_child(&cx, &tree);
     cx.fixture_transition(|scope| {
-        let ticket = cx.fixture_ticket(tree.child.reference);
+        let ticket = scope.cx.fixture_ticket(tree.child.reference);
         assert!(tree.root.fields().child.attach(scope, ticket)?.is_none(), "empty field accepts one detached owner");
         assert!(tree.root.fields().child.fixture_identity() == tree.child.identity(), "attached field names exact child");
         let slot = store.slot(tree.child.identity())?;

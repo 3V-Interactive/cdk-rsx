@@ -6,7 +6,7 @@ fn negative_attached_child_remains_pending() {
     let cx = std::mem::ManuallyDrop::new(scope::Context::fixture_new(&store));
     supplied_detached_child(&cx, &tree);
     cx.fixture_transition(|scope| {
-        let ticket = cx.fixture_ticket(tree.child.reference);
+        let ticket = scope.cx.fixture_ticket(tree.child.reference);
         let child = ticket.reference();
         tree.root.fields().child.attach(scope, ticket)?;
         assert!(store.slot(child.identity)?.parent == tree.root.identity(), "negative caller reaches actual attached parent");

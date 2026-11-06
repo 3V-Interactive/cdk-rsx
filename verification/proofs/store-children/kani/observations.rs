@@ -3,7 +3,7 @@ impl<'i> Context<'i> {
         self.pending.borrow().iter().filter(|entry| entry.identity == id).count()
     }
     pub(crate) fn fixture_pending_len(&self) -> usize { self.pending.borrow().len() }
-    pub(crate) fn fixture_transition<R>(&self, f: impl FnOnce(&Scope<'_>) -> Result<R>) -> Result<R> {
+    pub(crate) fn fixture_transition<'s, R>(&'s self, f: impl FnOnce(&Scope<'s>) -> Result<R>) -> Result<R> {
         let active = Active::enter(self)?;
         let result = f(&Scope { cx: self, marker: PhantomData });
         self.no_loans()?;
