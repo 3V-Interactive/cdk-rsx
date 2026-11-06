@@ -165,10 +165,13 @@ def validate_report(report, suite, code, manifest):
 
 def run(suite):
     register()
-    manifest = tomllib.loads(MANIFEST.read_text())
+    manifest_bytes = MANIFEST.read_bytes()
+    manifest = tomllib.loads(manifest_bytes.decode())
     kani.kani_obligations.required(key(suite), kani.EXPECTED_HARNESSES[key(suite)], manifest=manifest)
     run_receipt.checkout(ROOT)
     before = {str(p.relative_to(ROOT)): kani.sha(p) for p in sources()}
+    require(hashlib.sha256(manifest_bytes).hexdigest() == before[str(MANIFEST.relative_to(ROOT))],
+        'parsed manifest differs from captured source')
     tool = kani.kani_install.capture(kani.TEMP)
     output = kani.TEMP / ('store-bindings-' + suite + '-' + uuid.uuid4().hex[:8])
     output.mkdir()

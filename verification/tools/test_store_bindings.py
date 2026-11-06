@@ -1,13 +1,21 @@
 """Actual-source selection and independent obligation checks for Store metadata."""
+from contextlib import ExitStack
 from pathlib import Path
 import copy
 import tempfile
 import unittest
+from unittest.mock import patch
 
 import store_bindings as subject
 
 
 class StoreBindings(unittest.TestCase):
+    def setUp(self):
+        stack = ExitStack()
+        self.addCleanup(stack.close)
+        stack.enter_context(patch.dict(subject.kani.EXPECTED_HARNESSES))
+        stack.enter_context(patch.dict(subject.kani.NEGATIVE_CONTROLS))
+
     def test_complete_actual_directory_closures_survive_staging(self):
         source, fragments = subject.context()
         backend = subject.BACKEND.read_text()
