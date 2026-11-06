@@ -93,6 +93,58 @@ class MigrationAdmission(unittest.TestCase):
    subject.seal(out,metadata);subject.audit(out,subject.kani.sha(out/'result-seal.json'))
    (out/'process.json').write_text(json.dumps({'command':argv,'returncode':1}));subject.seal(out,metadata)
    with self.assertRaisesRegex(RuntimeError,'actual child exit/command'):subject.audit(out,subject.kani.sha(out/'result-seal.json'))
+ def test_native_provenance_rejects_registry_environment_and_invocation_changes(self):
+  with tempfile.TemporaryDirectory() as d,patch.object(subject.kani,'TEMP',Path(d)):
+   root=Path(d);package=root/'product-cargo-home/registry/src/pinned/package';package.mkdir(parents=True)
+   (package/'Cargo.toml').write_text('package');payload=package/'data.txt';payload.write_text('compile-time source')
+   graph={'packages':[{'manifest_path':str(package/'Cargo.toml')}]};out=root/'project';out.mkdir()
+   dependencies=subject.stable_authority.dependency_snapshot(graph,out)
+   source=root/'env.sh';source.write_text('pinned environment');environment_sources={str(source):subject.kani.sha(source)}
+   cargo=root/'cargo';cargo.write_text('pinned cargo');cargo.chmod(0o700)
+   compiler={'path':'/supplied/rustc'};cargo_identity={'path':str(cargo),'sha256':subject.kani.sha(cargo)}
+   env={'CARGO_HOME':str(root/'product-cargo-home'),'CARGO_TARGET_DIR':str(out/'target')}
+   environment={k:env.get(k) for k in subject.NATIVE_ENV_SETTINGS}
+   with patch.object(subject.native_witness,'compiler_identity',return_value=compiler):
+    def verify():subject.native_provenance(out,compiler,cargo_identity,environment_sources,environment,graph,dependencies,env)
+    verify();payload.write_text('changed')
+    with self.assertRaisesRegex(RuntimeError,'dependency source changed'):verify()
+    payload.write_text('compile-time source');source.write_text('changed')
+    with self.assertRaisesRegex(RuntimeError,'environment source changed'):verify()
+    source.write_text('pinned environment');env['CARGO_TARGET_DIR']='wrong-target'
+    with self.assertRaisesRegex(RuntimeError,'invocation environment changed'):verify()
+ def test_native_audit_rechecks_resolved_registry_and_environment_sources(self):
+  # Complete synthetic reader input only; no compiler/test run is claimed.
+  import json
+  identities={'factory':'f'*40,'sdk':'d'*40,'factory_status':'','sdk_status':''}
+  with tempfile.TemporaryDirectory() as d,patch.object(subject.kani,'TEMP',Path(d)),patch.object(subject.run_receipt,'checkout',return_value=identities),patch.object(subject,'snapshot',return_value={'synthetic':'only'}):
+   root=Path(d);out=root/'run';out.mkdir();files=subject.native_stage(out)
+   package=root/'product-cargo-home/registry/src/pinned/package';package.mkdir(parents=True)
+   (package/'Cargo.toml').write_text('package');payload=package/'data.txt';payload.write_text('source')
+   graph={'packages':[{'manifest_path':str(package/'Cargo.toml')}]};dependencies=subject.stable_authority.dependency_snapshot(graph,out)
+   source=root/'env.sh';source.write_text('environment');environment_sources={str(source):subject.kani.sha(source)}
+   env={'CARGO_HOME':str(root/'product-cargo-home'),'CARGO_TARGET_DIR':str(out/'target')};environment={k:env.get(k) for k in subject.NATIVE_ENV_SETTINGS}
+   compiler={'path':'/supplied/rustc'};cargo=root/'cargo';cargo.write_text('cargo');cargo.chmod(0o700)
+   cargo_identity={'path':str(cargo),'sha256':subject.kani.sha(cargo)}
+   binary=out/'target/debug/tests';binary.parent.mkdir(parents=True);binary.write_text('binary');binary.chmod(0o700);binary_sha=subject.kani.sha(binary)
+   commands={label:[str(cargo),label] for label in ('resolve','metadata','build')}
+   subject.run_receipt.write(subject.ROOT,out,{'sources':{'synthetic':'only'},'staged':files,'compiler':compiler,'cargo':cargo_identity,'environmentSources':environment_sources,'environment':environment,'dependencies':dependencies,'nativeTests':subject.NATIVE_TESTS,**{label+'Command':cmd for label,cmd in commands.items()}})
+   for label,cmd in commands.items():(out/(label+'-process.json')).write_text(json.dumps({'command':cmd,'returncode':0}))
+   for name in ('resolve.stdout','metadata.stdout'):(out/name).write_text(json.dumps(graph))
+   (out/'dependencies.json').write_text(json.dumps(dependencies));(out/'test-list.stdout').write_text(''.join(n+': test\n' for n in subject.NATIVE_TESTS))
+   (out/'test-list-process.json').write_text(json.dumps({'command':[str(binary),'--list','--format=terse'],'returncode':0}))
+   records=[]
+   for i,name in enumerate(subject.NATIVE_TESTS):
+    record={'name':name,'command':[str(binary),'--exact',name,'--test-threads=1','--format=terse'],'returncode':0};records.append(record)
+    (out/f'test-{i}.process.json').write_text(json.dumps(record));(out/f'test-{i}.stdout').write_text('1 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out')
+   (out/'process.json').write_text(json.dumps({'resolve_exit':0,'metadata_exit':0,'build_exit':0,'list_exit':0,'binary':str(binary),'binary_sha256':binary_sha,'tests':records}))
+   subject.seal(out,{'suite':'native','status':'FINITE_NATIVE_PASS','compiler':compiler,'cargo':cargo_identity,'binary':str(binary),'binary_sha256':binary_sha,'child_exits':records})
+   sha=subject.kani.sha(out/'result-seal.json')
+   with patch.object(subject.native_witness,'compiler_identity',return_value=compiler),patch.object(subject.stable_authority,'native_environment',return_value=(env,environment_sources)) as environment_helper:
+    subject.audit(out,sha);environment_helper.assert_called_with(out,Path(compiler['path']))
+    payload.write_text('changed')
+    with self.assertRaisesRegex(RuntimeError,'dependency source changed'):subject.audit(out,sha)
+    payload.write_text('source');source.write_text('changed')
+    with self.assertRaisesRegex(RuntimeError,'environment source changed'):subject.audit(out,sha)
  def test_solver_command_is_exact_and_checks_are_not_weakened(self):
   args=subject.command(Path('/tmp/model'),'values')
   self.assertIn('90s',args);self.assertIn('--exact',args)
