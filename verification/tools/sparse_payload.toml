@@ -1,0 +1,9 @@
+[files]
+"sparse-payload/kani/query.rs" = "b199b1ada22edccc0d285d0e514d8e470a74e67c99bcfc38339dbdbab5adf07b"
+
+[suites.sparse-payload-query]
+"memory::sparse_payload_kani::actual_query_prefix_policy" = ["sparse-payload/kani/query.rs::actual_query_prefix_policy"]
+
+[suites.sparse-payload-query-negative]
+"memory::sparse_payload_kani::negative_query_admits_runtime" = ["sparse-payload/kani/query.rs::negative_query_admits_runtime"]
+

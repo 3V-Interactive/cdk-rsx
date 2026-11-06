@@ -1,13 +1,18 @@
 #!/usr/bin/env python3
 """Same-image native sparse query → existing payload permission → owner rejoin."""
 from pathlib import Path
-import argparse, fcntl, json, os, re, subprocess, sys, tempfile, uuid
-import kani_obligations, native_callbacks, native_witness
+import argparse, fcntl, json, os, re, subprocess, sys, tempfile, tomllib, uuid
+import kani, kani_obligations, native_callbacks, native_witness
 import creusot, creusot_report, native_callback_frontend as frontend, provider_resource, run_receipt, trusted_items, vec_bounds
 
 ROOT = creusot.ROOT
 PROOFS = ROOT / 'verification/proofs/sparse-payload'
 OWNER = PROOFS / 'creusot/owner.rs'
+MANIFEST = Path(__file__).with_suffix('.toml')
+KANI_PROOF = PROOFS/'kani/query.rs'
+KANI_SUITES = {'query':{'memory::sparse_payload_kani::actual_query_prefix_policy'},
+    'query-negative':{'memory::sparse_payload_kani::negative_query_admits_runtime'}}
+KANI_NEGATIVE = 'NEGATIVE_SPARSE_PAYLOAD_RUNTIME_QUERY_ADMITTED'
 CORE = creusot.PROOF_DIR
 QUERY = vec_bounds.QUERY
 MEMORY = provider_resource.MEMORY
@@ -72,14 +77,14 @@ def audit_owner(source):
                     'Owning valid client must be unconditional')
     creusot.require('Perm::from_mut(&mut image[..])' in source
         and 'let pages = image.len() / PAGE_BYTES;' in source, 'Owner/source must supply permissions and extent')
-    creusot.require(source.index('drop(metadata);') < source.index('Perm::as_mut(payload_pointer'),
+    creusot.require('drop(metadata);' in source and source.index('drop(metadata);') < source.index('Perm::as_mut(payload_pointer'),
                     'Metadata loan must end before payload access')
     creusot.require('Vec::as_ptr' not in source and 'ResourceBacking' not in source,
                     'No pointer-origin or provider authority may be invented')
 
 
 def inputs():
-    return list(dict.fromkeys([OWNER, QUERY, MEMORY, MEMORY.parent / 'memory/region.rs', POOL,
+    return list(dict.fromkeys([OWNER, QUERY, MANIFEST, KANI_PROOF, MEMORY, MEMORY.parent / 'memory/region.rs', POOL,
         Path(__file__), *[CORE / name for name in ('control.rs','queries.rs','bit_queries.rs')],
         Path(vec_bounds.__file__), Path(frontend.__file__), Path(provider_resource.__file__),
         Path(trusted_items.__file__), *native_callbacks.sources(), *native_witness.INPUTS,
@@ -155,6 +160,8 @@ def run(control=None, frontend_only=False, translate_only=False):
     print('SPARSE_PAYLOAD',control or 'positive',out,flush=True)
     with(out/'run.log').open('w') as log:
         result=subprocess.run(list(map(str,cmd)),cwd=out,env=creusot.environment(out),stdout=log,stderr=subprocess.STDOUT)
+    translated_exit=result.returncode
+    (out/'process.json').write_text(json.dumps({'translation':{'command':list(map(str,cmd)),'actual_exit':translated_exit}},indent=2)+'\n')
     unchanged(); log=(out/'run.log').read_text()
     if control=='erasure':
         creusot.require_erasure_rejection(log,result.returncode,ERASURE_TARGET)
@@ -180,7 +187,7 @@ def run(control=None, frontend_only=False, translate_only=False):
         creusot.require(result.returncode==0,'Sparse payload proof failed: '+str(out/'run.log'))
         creusot.require_no_fatal_diagnostics(log,())
         summary=creusot_report.validate_directory(root,inventory.goals,EXPECTED)
-    record={'checkout':checkout,'summary':summary,'actualExit':result.returncode,'scope':SCOPE,
+    record={'checkout':checkout,'summary':summary,'actualExit':result.returncode,'translationExit':translated_exit,'proveCommand':list(map(str,cmd)),'scope':SCOPE,
         'unprovedOriginalFiles':len(inventory.original_source_goals),
         'unprovedOriginalGoals':sum(map(len,inventory.original_source_goals.values()))}
     (out/'qualification.json').write_text(json.dumps(record,indent=2)+'\n')
@@ -245,12 +252,59 @@ def native_run():
     return out
 
 
+def kani_stage(out):
+    for source in native_callbacks.COMPONENTS[1:]:
+        path=out/'memory'/source.name;path.parent.mkdir(parents=True,exist_ok=True);path.write_bytes(source.read_bytes())
+    (out/'main.rs').write_text('#![allow(dead_code,unexpected_cfgs)]\n#[cfg(not(all(target_pointer_width="64",target_endian="little")))]\ncompile_error!("query requires native64 little-endian");\nmod memory;fn main(){}\n')
+    (out/'memory.rs').write_text(MEMORY.read_text()+'\n#[cfg(kani)] mod sparse_payload_kani { include!('
+        +json.dumps(str(KANI_PROOF))+'); }\n')
+    return {str(p.relative_to(out)):creusot.sha(p) for p in out.rglob('*') if p.is_file()}
+
+
+def kani_run(suite):
+    key='sparse-payload-'+suite;harnesses=KANI_SUITES[suite]
+    kani.EXPECTED_HARNESSES[key]=harnesses
+    if suite=='query-negative':kani.NEGATIVE_CONTROLS[key]=KANI_NEGATIVE
+    checkout=run_receipt.checkout(ROOT);manifest=tomllib.loads(MANIFEST.read_text())
+    required=kani_obligations.required(key,harnesses,manifest=manifest)
+    before=snapshot();tools=kani.kani_install.capture(kani.TEMP)
+    out=creusot.TEMP/('sparse-payload-'+suite+'-'+uuid.uuid4().hex[:8]);out.mkdir();staged=kani_stage(out)
+    env=kani.environment();env['CARGO_HOME']=str(kani.TEMP/'sparse-payload-cargo-home')
+    env['RUSTFLAGS']='--edition=2024 -A dead_code --check-cfg=cfg(test)'
+    cmd=[kani.LAUNCHER/'kani',out/'main.rs','--target-dir',out/'target','-Z','unstable-options','--exact',
+         '--harness-timeout','90s','--export-json',out/'result.json']
+    for harness in sorted(harnesses):cmd+=['--harness',harness]
+    receipt=run_receipt.write(ROOT,out,{'sources':before,'staged':staged,'toolIdentity':tools,'suite':key,
+        'scope':'actual query over initialized compact metadata prefix only; no five-page payload owner/callback claim',
+        'command':list(map(str,cmd))})
+    print('SPARSE_PAYLOAD_KANI',suite,out,flush=True)
+    with(out/'run.log').open('w') as log:
+        result=subprocess.run(list(map(str,cmd)),cwd=ROOT,env=env,stdout=log,stderr=subprocess.STDOUT)
+    receipt.verify();creusot.require(snapshot()==before,'Kani source changed');kani.kani_install.verify(tools,kani.TEMP)
+    with tempfile.TemporaryDirectory() as directory:run_receipt.verify_staged(out,kani_stage(Path(directory)))
+    creusot.require(all(run_receipt.regular(out/name) for name in ('run.log','result.json')),'Missing Kani reports')
+    kani.validate_diagnostics((out/'run.log').read_text())
+    report=json.loads((out/'result.json').read_text());summary=kani.validate_report(report,key,result.returncode,manifest=manifest)
+    if suite=='query-negative':
+        marker=kani_obligations.normalized(json.dumps(KANI_NEGATIVE))
+        designated=[o for group in required.values() for o in group if o.category=='assertion' and o.description==marker]
+        failed=[c for r in report['verification_results']['results'] for c in r['checks'] if c['status']=='Failure']
+        creusot.require(len(designated)==1 and len(failed)==1 and kani_obligations.check_identity(failed[0])==designated[0],
+            'Kani negative failed away from its designated assertion')
+    (out/'qualification.json').write_text(json.dumps({'checkout':checkout,'summary':summary,'actualExit':result.returncode,
+        'authored':{name:[o.__dict__ for o in obligations] for name,obligations in required.items()}},indent=2)+'\n')
+    print('SPARSE_PAYLOAD_KANI_PASS',json.dumps(summary),out,flush=True);return out
+
+
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('action',choices=('positive','origin','error','success','frame','erasure','frontend','translate','native','all'),default='positive',nargs='?')
+    parser.add_argument('action',choices=('positive','origin','error','success','frame','erasure','frontend','translate','native','query','query-negative','all'),default='positive',nargs='?')
     args=parser.parse_args()
     with(creusot.TEMP/'.sparse-payload.lock').open('w') as lease:
         fcntl.flock(lease,fcntl.LOCK_EX|fcntl.LOCK_NB)
+        if args.action in (*KANI_SUITES,'all'):
+            for suite in KANI_SUITES if args.action=='all' else (args.action,):kani_run(suite)
+        if args.action in KANI_SUITES:return
         if args.action in ('native','all'):native_run()
         if args.action=='native':return
         for control in (None,'origin','error','success','frame','erasure') if args.action=='all' else (None if args.action in ('positive','frontend','translate') else args.action,):
