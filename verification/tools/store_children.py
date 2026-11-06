@@ -30,7 +30,10 @@ NEGATIVES = {'pending-negative': 'NEGATIVE_CONTROL_STORE_CHILD_PENDING'}
 # Source-fixed loop identities under the pinned proof compiler. A smaller bound
 # retains CBMC's unwinding assertions: any longer admitted path must fail.
 RETAIN_LOOP = '_RINvMs_NtCs6xMQmN1AWUs_5alloc3vecINtB5_3VecNtNtCs92CoSSnyEbs_4main5scope7PendingE10retain_mutNCINvB2_6retainNCINvMs0_BH_NtBH_7Context6attachNtBJ_4NodeEs0_0E0EBJ_'
-LOOP_BOUNDS = ','.join(RETAIN_LOOP + '.' + str(index) + ':4' for index in (0, 1))
+LOOP_BOUNDS = ','.join((*(RETAIN_LOOP + '.' + str(index) + ':6' for index in (0, 1)),
+    '_RINvMs0_NtCs92CoSSnyEbs_4main5scopeNtB6_7Context6attachNtB8_4NodeEB8_.0:7',
+    '_RINvXs2J_NtNtCs8xvirJzNMvV_4core5slice4iterINtB7_4IterNtNtCs92CoSSnyEbs_4main5scope7PendingENtNtNtNtBb_4iter6traits8iterator8Iterator3anyNCINvMs0_BS_NtBS_7Context6attachNtBU_4NodeE0EBU_.0:6',
+    '_RINvXs2J_NtNtCs8xvirJzNMvV_4core5slice4iterINtB7_4IterNtNtCs92CoSSnyEbs_4main5scope7PendingENtNtNtNtBb_4iter6traits8iterator8Iterator4foldjNCINvNtNtB1y_8adapters3map8map_foldRBQ_jjNCINvNvXs1_NtB2k_6filterINtB33_6FilterppEB1s_5count8to_usizeB2M_NCNvMsd_BS_NtBS_7Context15fixture_pending0E0NCINvXsK_NtB1w_5accumjNtB4L_3Sum3sumINtB2i_3MapBF_B2S_EE0E0EBU_.0:6'))
 SCOPE = ('native64 bounded actual retained-directory Store, Context/Active and ChildSlot ownership; '
     'actual Scope create/make_root/attach/detach/bind; actual module_children expansion; '
     'lane-local Allocator forwards Global allocation/deallocation and checks live numeric extents '
