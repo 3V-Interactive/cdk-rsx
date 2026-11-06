@@ -52,6 +52,17 @@ class OwnedAcquireSource(unittest.TestCase):
         self.assertIn('offset_logic(32768), None => false', changed)
         self.assertIn('#[ensures(result == None)]', changed)
 
+    def test_adjacent_source_items_retain_only_their_own_complete_attributes(self):
+        base=owner.allocator.PROOF.read_text()
+        width=owner.decorated_item(base,'width')
+        self.assertTrue(width.startswith('#[logic(open(self))]'))
+        self.assertIn('fn width(',width)
+        self.assertNotIn('fn start(',width)
+        set_free=owner.decorated_item(base,'set_free_proof')
+        self.assertIn('#[erasure(super::set_free)]',set_free)
+        self.assertIn('#[requires(order < 8usize && offset < PAGE)]',set_free)
+        self.assertIn('unsafe fn set_free_proof(',set_free)
+
     def test_real_staging_retains_native_object_and_source_types(self):
         with tempfile.TemporaryDirectory() as directory:
             output = Path(directory)
