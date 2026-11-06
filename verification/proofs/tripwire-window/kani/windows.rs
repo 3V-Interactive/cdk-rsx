@@ -28,6 +28,8 @@ fn actual_nested_windows_keep_original_source_and_checked_extents() {
         assert!(parent.start == a && parent.length as u128 == b as u128 - a as u128
             && core::ptr::addr_eq(parent.source, &source as &dyn Source), "parent retains exact original source and extent");
         let child = parent.slice(c..d);
+        kani::cover!(c > d && child.is_err(), "reversed nested slice is rejected");
+        kani::cover!(c <= d && d > parent.length && child.is_err(), "out of parent nested slice is rejected");
         let child_valid = c <= d && d as u128 <= b as u128 - a as u128;
         assert!(child.is_ok() == child_valid, "nested slice accepts exactly ordered contained relative ranges");
         if let Ok(child) = child {
@@ -46,6 +48,7 @@ fn actual_nested_windows_keep_original_source_and_checked_extents() {
         }
     }
     assert!(source.copies.get() == 0, "constructing slicing and arithmetic never fetch source bytes");
+    kani::cover!(a == usize::MAX && b == usize::MAX && source.length == usize::MAX && parent.is_ok(), "maximum empty source boundary is reachable");
     kani::cover!(a > b && parent.is_err(), "reversed parent is rejected");
     kani::cover!(a <= b && b > source.length && parent.is_err(), "out of source parent is rejected");
 }

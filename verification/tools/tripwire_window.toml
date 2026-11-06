@@ -1,7 +1,11 @@
+# Source-authored obligations; independent of verifier output.
 [files]
-"tripwire-window/kani/publication.rs" = "ad0b837c8c5cac9c9fd2a9a954a841905deba01f9aa0dc39e9bda9318cd22d06"
+"tripwire-window/kani/negative_publication.rs" = "d6082d88641cb751fd803774de326fde5c04700889e9fa717118276bf06a86d9"
+"tripwire-window/kani/negative_windows.rs" = "e23ddc28f87571ffce2081402b1bf283b4dd713e2cceb41662631d1542931228"
+"tripwire-window/kani/publication.rs" = "706478690726a894b46fca9719a469e9bb18e084af660ff51f1145e3617b56e6"
+"tripwire-window/kani/publication_support.rs" = "ee6b1d957a72ae122dc0e8d5a20bee04e8770399e83079f2873f76078b7ba5b1"
 "tripwire-window/kani/reads.rs" = "58b7f0e6cd471a9ed69c773f6ed2af0aa9a140e904195a0b4f2f48d68677495c"
-"tripwire-window/kani/windows.rs" = "668049fee10fd138eb67a01633f7d1d9c7b44fd38a79f81f0293b162c222f816"
+"tripwire-window/kani/windows.rs" = "c59e39b326ff07d206e9b1b25e2dc8f93b71a87dabc1e03be53206f232f414eb"
 
 [suites.tripwire-window-windows]
 "window::proofs::actual_nested_windows_keep_original_source_and_checked_extents" = ["tripwire-window/kani/windows.rs::actual_nested_windows_keep_original_source_and_checked_extents"]
@@ -16,3 +20,18 @@
 "view::proofs::actual_read_in_rejects_partial_error_without_publishing_an_owner" = ["tripwire-window/kani/publication.rs::actual_read_in_rejects_partial_error_without_publishing_an_owner"]
 "view::proofs::actual_read_in_rejects_equal_length_foreign_origin" = ["tripwire-window/kani/publication.rs::actual_read_in_rejects_equal_length_foreign_origin"]
 "view::proofs::actual_read_in_rejects_same_start_short_initialized_span" = ["tripwire-window/kani/publication.rs::actual_read_in_rejects_same_start_short_initialized_span"]
+
+[suites.tripwire-window-origin-negative]
+"window::proofs::negative_nested_absolute_loses_the_original_source_origin" = ["tripwire-window/kani/negative_windows.rs::negative_nested_absolute_loses_the_original_source_origin"]
+
+[suites.tripwire-window-overflow-negative]
+"window::proofs::negative_absolute_wraps_the_relative_end" = ["tripwire-window/kani/negative_windows.rs::negative_absolute_wraps_the_relative_end"]
+
+[suites.tripwire-window-partial-negative]
+"view::proofs::negative_partial_source_error_publishes_the_owner" = ["tripwire-window/kani/negative_publication.rs::negative_partial_source_error_publishes_the_owner"]
+
+[suites.tripwire-window-foreign-negative]
+"view::proofs::negative_foreign_equal_length_span_publishes_the_destination" = ["tripwire-window/kani/negative_publication.rs::negative_foreign_equal_length_span_publishes_the_destination"]
+
+[suites.tripwire-window-short-negative]
+"view::proofs::negative_same_start_short_span_publishes_the_full_destination" = ["tripwire-window/kani/negative_publication.rs::negative_same_start_short_span_publishes_the_full_destination"]
