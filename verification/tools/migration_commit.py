@@ -92,7 +92,7 @@ def native(out,unchanged):
     (generated/'context.rs').write_bytes((PROOFS/'kani/context.rs').read_bytes())
     (generated/'main.rs').write_bytes((PROOFS/'native/main.rs').read_bytes())
     fragments=source_fragments();validate_guards(fragments)
-    for name,text in {'finish':fragments['store-finish'],'write':fragments['store-write'],
+    for name,text in {'finish':"impl Context<'_> {\n"+fragments['store-finish']+'\n}','write':fragments['store-write'],
         'working':fragments['provider-working']+'\n'+fragments['provider-discard'],'using':fragments['provider-using']}.items():
         (generated/(name+'.rs')).write_text(text+'\n')
     for p in generated.iterdir():sealed[str(p.relative_to(out))]=kani.sha(p)
