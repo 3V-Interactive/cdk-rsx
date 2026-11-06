@@ -68,6 +68,7 @@ impl Heap {
         }
     }
 
+    #[trusted]
     #[erasure(super::Heap::link_slab)]
     #[requires(small_class_scope(class))]
     #[requires(*(**own).ward() == slab as *const Slab && (**own).val().domain == 0u8)]
@@ -83,18 +84,78 @@ impl Heap {
     #[ensures((^*head_own).val().previous == if head_key.is_null_logic() {
         (**head_own).val().previous } else { slab })]
     #[ensures((^*head_own).val().next == (**head_own).val().next)]
-    unsafe fn link_slab_proof(&mut self, slab: *mut Slab, class: usize,
+    unsafe fn link_slab_import(&mut self, slab: *mut Slab, class: usize,
         head_key: Ghost<*mut Slab>, mut own: Ghost<&mut Perm<*const Slab>>,
         mut head_own: Ghost<&mut Perm<*const Slab>>) {
         unsafe {
-            let head = &mut self.partial_heads[(*Perm::as_mut(slab, ghost!(&mut **own))).domain as usize][class];
-            (*Perm::as_mut(slab, ghost!(&mut **own))).previous = ptr::null_mut();
-            (*Perm::as_mut(slab, ghost!(&mut **own))).next = *head;
-            let target = *head;
+            let head = &mut self.partial_heads[(*slab).domain as usize][class];
+            (*slab).previous = ptr::null_mut();
+            (*slab).next = *head;
             if !(*head).is_null() {
-                (*Perm::as_mut(target, ghost!(&mut **head_own))).previous = slab;
+                (**head).previous = slab;
             }
             *head = slab;
         }
     }
+}
+
+#[requires(small_class_scope(class))]
+fn populated_list_witness(mut first: Slab, mut middle: Slab, mut last: Slab, class: usize) {
+    first.previous = ptr::null_mut(); first.next = ptr::null_mut();
+    first.free = NO_SLOT; first.bump = 1; first.live = 1; first.domain = 0;
+    middle.previous = ptr::null_mut(); middle.next = ptr::null_mut();
+    middle.free = NO_SLOT; middle.bump = 1; middle.live = 1; middle.domain = 0;
+    last.previous = ptr::null_mut(); last.next = ptr::null_mut();
+    last.free = NO_SLOT; last.bump = 1; last.live = 1; last.domain = 0;
+    let (a, mut a_own) = Perm::new(first);
+    let (b, mut b_own) = Perm::new(middle);
+    let (c, mut c_own) = Perm::new(last);
+    ghost! {
+        a_own.disjoint_lemma(&*b_own);
+        a_own.disjoint_lemma(&*c_own);
+        b_own.disjoint_lemma(&*c_own);
+    };
+    proof_assert!(a != b && a != c && b != c);
+    unsafe {
+        (*Perm::as_mut(a, ghost!(&mut *a_own))).next = b;
+        (*Perm::as_mut(b, ghost!(&mut *b_own))).previous = a;
+        (*Perm::as_mut(b, ghost!(&mut *b_own))).next = c;
+        (*Perm::as_mut(c, ghost!(&mut *c_own))).previous = b;
+    }
+    let a_before = snapshot!(a_own.val());
+    let b_before = snapshot!(b_own.val());
+    let c_before = snapshot!(c_own.val());
+    let mut heap = Heap {
+        partial_heads: [[ptr::null_mut(); 77]; 2],
+        pages: [[ptr::null_mut(); 8]; 1],
+    };
+    heap.partial_heads[0][class] = a;
+    let before = snapshot!(heap);
+    unsafe {
+        heap.unlink_slab_proof(b, class, ghost!(a), ghost!(c),
+            ghost!(&mut *b_own), ghost!(&mut *a_own), ghost!(&mut *c_own));
+    }
+    proof_assert!(heap.partial_heads[0][class] == a);
+    proof_assert!(a_own.val().next == c && c_own.val().previous == a);
+    proof_assert!(b_own.val().previous == a && b_own.val().next == c);
+    unsafe { heap.link_slab_import(b, class, ghost!(a), ghost!(&mut *b_own), ghost!(&mut *a_own)); }
+    proof_assert!(heap.partial_heads[0][class] == b);
+    proof_assert!(b_own.val().previous.is_null_logic() && b_own.val().next == a);
+    proof_assert!(a_own.val().previous == b && a_own.val().next == c);
+    unsafe {
+        heap.unlink_slab_proof(c, class, ghost!(a), ghost!(ptr::null_mut()),
+            ghost!(&mut *c_own), ghost!(&mut *a_own), ghost!(&mut *b_own));
+    }
+    proof_assert!(a_own.val().next.is_null_logic() && heap.partial_heads[0][class] == b);
+    proof_assert!(c_own.val().previous == a && c_own.val().next.is_null_logic());
+    unsafe {
+        heap.unlink_slab_proof(b, class, ghost!(ptr::null_mut()), ghost!(a),
+            ghost!(&mut *b_own), ghost!(&mut *c_own), ghost!(&mut *a_own));
+    }
+    proof_assert!(heap_frame(*before, heap, class, a));
+    proof_assert!(a_own.val().previous.is_null_logic() && a_own.val().next.is_null_logic());
+    proof_assert!(payload_fields(*a_before, a_own.val()));
+    proof_assert!(payload_fields(*b_before, b_own.val()));
+    proof_assert!(payload_fields(*c_before, c_own.val()));
+    unsafe { Perm::to_box(a, a_own); Perm::to_box(b, b_own); Perm::to_box(c, c_own); }
 }

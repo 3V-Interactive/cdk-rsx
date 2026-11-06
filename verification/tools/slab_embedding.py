@@ -18,7 +18,8 @@ ROOT = creusot.ROOT
 PRODUCT = ROOT / 'cdk-rsx/ver1/crates/cdk-rsx-platform/src/transient.rs'
 PROOF = ROOT / 'verification/proofs/allocator/creusot/slab_embedding.rs'
 EXPECTED = {'impl_AllocatorHeap/' + name + '/proof.json': 'vc_' + name
-            for name in ('link_slab_proof', 'unlink_slab_proof')}
+            for name in ('unlink_slab_proof',)}
+EXPECTED['populated_list_witness/proof.json'] = 'vc_populated_list_witness'
 SCOPE = ('Native64 ordinary Heap, classes0/15, supplied live slab headers; '
          'exact actual local list bodies; no fresh span or final return')
 
@@ -28,7 +29,7 @@ def stage(output, control=None):
     source = PRODUCT.read_text()
     constants = []
     for name in ('PAGE', 'MIN_BLOCK', 'ORDERS', 'CLASSES', 'CELLS', 'TREE_BITS', 'TREE_WORDS',
-                 'SLAB_RESERVED', 'SLAB_HEADER'):
+                 'SLAB_RESERVED', 'SLAB_HEADER', 'NO_SLOT'):
         found = re.findall(r'(?m)^(?:pub )?const ' + name + r':[^;]+;', source)
         creusot.require(len(found) == 1, 'Slab source constant drift: ' + name)
         constants.append('#[trusted]\n#[constant(eval)]\n' + found[0])
