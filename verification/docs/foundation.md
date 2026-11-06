@@ -81,8 +81,8 @@ Solver splitting changes the leaf count, not logical coverage. Later host-only
 diagnostic replays and combined tool tests retain separate identities; no new
 physical-memory or target guarantee follows from admission hardening.
 
-The [post-batch-7 research and next-batch proposal](next-batch8.md) records the
-latest source audit: selected target-config/Verus runner alignment, chainable
+The [post-batch-7 research and proposal](next-batch8.md) records that checkpoint's
+source audit: selected target-config/Verus runner alignment, chainable
 resource contracts, actual allocator/engine ownership and conditional Store
 consumers. It adds no executed theorem and keeps all qualified identities above
 intact. The [earlier plan](next-batch.md) retains the batch-7 assignments.
@@ -147,6 +147,15 @@ pins, manifest admission and per-case/owning-caller controls address the final
 Opus findings and pass independent Astra source review. All 664 verification
 tool tests pass. These [integration results](parallel-batch8.md#final-repaired-integration)
 close admission/reuse gaps, without extending the ownership scopes below.
+
+The [post-batch-8 research](../research/experiments/2026-11-06-after-batch8/README.md)
+rechecks the current implementation and proposes [ten next contracts](next-batch9.md):
+same-image byte callbacks, buddy-to-slab ownership, issued slab tickets, Hylix
+pooled buffers, Minima cleared-page publication, physical Store loans, emitted
+startup admission, exact Ashroot index deltas, Tripwire windows and executor
+identities. These are researched tasks, not new proof results. Full allocation
+entry, owning containers, moving growth, Wasm-world authority, workflow and
+cryptographic contracts retain explicit reserve/design status.
 
 ## Dependency order
 

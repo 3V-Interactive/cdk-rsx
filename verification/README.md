@@ -5,10 +5,12 @@ runners live here. Product implementation stays in the SDK. Verification should
 preserve production algorithms, layouts and instruction costs.
 
 Start with the [bottom-up foundation map](docs/foundation.md) for the complete
-dependency order and next proof producers. The [post-batch-7 research and next-batch
-proposal](docs/next-batch8.md) selects ten scoped follow-ups and ready reserves.
-The [research packet](research/experiments/2026-11-05-after-batch7/README.md)
-records the source audits and peer-review corrections. The [current proof scope](docs/page-authority.md)
+dependency order and next proof producers. The [post-batch-8 proposal](docs/next-batch9.md)
+selects ten small ownership/runtime contracts and ready reserves. Its
+[research packet](research/experiments/2026-11-06-after-batch8/README.md)
+records the source audits and peer-review corrections. The
+[previous proposal](docs/next-batch8.md) retains the batch-8 assignments.
+The [current proof scope](docs/page-authority.md)
 covers 25 actual page-pool
 methods, their checked guarantees and remaining physical/target boundaries.
 The [parallel report](docs/parallel.md) records source identities and integration.
