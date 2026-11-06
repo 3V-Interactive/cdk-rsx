@@ -21,10 +21,10 @@ MANIFEST = Path(__file__).with_suffix('.toml')
 STORE = lower.STORE
 SDK = lower.SDK
 SUITES = {
-    'subtree': ('positive.rs', 'actual_pending_drain_retires_parent_then_descendant'),
-    'subtree-negative': ('negative.rs', 'negative_pending_drain_keeps_descendant_live'),
+    'step': ('positive.rs', 'actual_parent_retirement_step_enqueues_owned_descendant'),
+    'step-negative': ('negative.rs', 'negative_parent_retirement_loses_descendant'),
 }
-NEGATIVES = {'subtree-negative': 'NEGATIVE_CONTROL_STORE_RECURSIVE_RETIREMENT'}
+NEGATIVES = {'step-negative': 'NEGATIVE_CONTROL_STORE_RECURSIVE_RETIREMENT'}
 # Exactly parent, descendant, then empty pop; every unwinding assertion stays on.
 LOOP_BOUNDS = lower.LOOP_BOUNDS + ',_RNvMsb_NtCs92CoSSnyEbs_4main5scopeNtB5_7Context23selected_retire_pending.0:3'
 SCOPE = ('native64 bounded actual Store pending prefix, release, typed PhysicalCell destruction, '
@@ -54,7 +54,18 @@ def replace_once(source, old, new):
 
 
 def context():
-    return lower.context()
+    source, fragments = lower.context()
+    scope = (STORE / 'scope.rs').read_text()
+    finish = complete_item(complete_item(scope, "impl<'i> Context<'i>"), '    fn finish(&self)')
+    loop = complete_item(finish, '        loop {')
+    fragments.append(loop)
+    step = replace_once(loop, '        loop {', '    fn selected_pending_step(&self) -> bool {')
+    step = replace_once(step, 'let Some(entry) = entry else { break };',
+        'let Some(entry) = entry else { return false };')
+    step = step[:-1] + '    true\n    }'
+    anchor = 'include!(' + json.dumps(str(lower.lower.PROOFS / 'kani/carrier.rs')) + ');'
+    adapter = "\nimpl<'i> Context<'i> {\n" + step + "\n}\ninclude!(" + json.dumps(str(PROOFS / 'kani/step.rs')) + ');'
+    return replace_once(source, anchor, anchor + adapter), fragments
 
 
 def sources():
@@ -88,7 +99,7 @@ def verify_stage(output, suite):
 
 
 def body_files():
-    files, _ = staged('subtree')
+    files, _ = staged('step')
     files['main.rs'] = replace_once(files['main.rs'].decode(),
         '    unsafe { backend::destroy::<M>(old.pointer) };', '    // mutated: subtree destruction omitted').encode()
     return files
@@ -197,12 +208,12 @@ def body_control():
     require(run_receipt.checkout(ROOT) == checkout, 'checkout changed before body admission')
     receipt = run_receipt.write(ROOT, output, {'sources': before, 'staged': files, 'control': 'resealed actual typed destruction'})
     try:
-        verify_stage(output, 'subtree')
+        verify_stage(output, 'step')
     except RuntimeError as error:
         require(str(error) == 'Store retirement: exact selected source changed', 'unrelated body rejection')
         receipt.verify()
         require(snapshot(paths) == before, 'body input changed')
-        digest = seal(output, {'kind': 'body', 'suite': 'subtree', 'status': 'EXPECTED_SOURCE_REJECTION'})
+        digest = seal(output, {'kind': 'body', 'suite': 'step', 'status': 'EXPECTED_SOURCE_REJECTION'})
         print('STORE_RETIREMENT_BODY_REJECTION', output, digest, flush=True)
         return output, digest
     raise RuntimeError('changed destruction body admitted')
@@ -224,7 +235,7 @@ def reconsume(output, expected_seal):
     require(snapshot(sources()) == inputs['sources'], 'source changed')
     run_receipt.verify_staged(output, inputs['staged'])
     if record['kind'] == 'body':
-        require(record['suite'] == 'subtree' and record['status'] == 'EXPECTED_SOURCE_REJECTION'
+        require(record['suite'] == 'step' and record['status'] == 'EXPECTED_SOURCE_REJECTION'
             and inputs['control'] == 'resealed actual typed destruction', 'body metadata changed')
         require(all(run_receipt.regular(output / name) and (output / name).read_bytes() == contents
             for name, contents in body_files().items()), 'body is not exact designated destruction mutation')

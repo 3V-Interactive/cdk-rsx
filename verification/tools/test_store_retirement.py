@@ -58,17 +58,17 @@ class StoreRetirementAdmission(unittest.TestCase):
     def test_canonical_source_refuses_resealed_mutation_extra_file_and_symlink(self):
         with tempfile.TemporaryDirectory() as name:
             output = Path(name)
-            subject.stage(output, 'subtree')
+            subject.stage(output, 'step')
             original = (output / 'main.rs').read_bytes()
             (output / 'main.rs').write_bytes(subject.body_files()['main.rs'])
-            with self.assertRaises(RuntimeError): subject.verify_stage(output, 'subtree')
+            with self.assertRaises(RuntimeError): subject.verify_stage(output, 'step')
             (output / 'main.rs').write_bytes(original)
             extra = output / 'extra.rs'; extra.write_text('// unreviewed source')
-            with self.assertRaises(RuntimeError): subject.verify_stage(output, 'subtree')
+            with self.assertRaises(RuntimeError): subject.verify_stage(output, 'step')
             extra.unlink()
             actual = output / 'actual'; (output / 'main.rs').rename(actual)
             (output / 'main.rs').symlink_to(actual)
-            with self.assertRaises(RuntimeError): subject.verify_stage(output, 'subtree')
+            with self.assertRaises(RuntimeError): subject.verify_stage(output, 'step')
 
     def test_every_authored_assertion_and_cover_is_required(self):
         for suite in subject.SUITES:
@@ -85,11 +85,11 @@ class StoreRetirementAdmission(unittest.TestCase):
                     with self.assertRaises(RuntimeError): subject.validate_report(changed, suite, code, manifest)
 
     def test_semantic_negative_fails_only_at_exact_designated_assertion(self):
-        report, manifest = self.report('subtree-negative')
+        report, manifest = self.report('step-negative')
         rows = report['verification_results']['results'][0]['checks']
         failed = next(row for row in rows if row['status'] == 'Failure')
         failed['location']['line'] = str(int(failed['location']['line']) + 1)
-        with self.assertRaises(RuntimeError): subject.validate_report(report, 'subtree-negative', 1, manifest)
+        with self.assertRaises(RuntimeError): subject.validate_report(report, 'step-negative', 1, manifest)
 
     def test_environment_has_fixed_complete_keys_and_strips_ambient_options(self):
         with patch.object(subject.kani, 'environment', return_value={'PATH': 'p', 'KANI_HOME': 'k', 'UNREVIEWED': 'x'}):
@@ -105,11 +105,11 @@ class StoreRetirementAdmission(unittest.TestCase):
              patch.object(subject.kani.kani_install, 'capture', return_value={}), \
              patch.object(subject, 'directory') as directory:
             with self.assertRaisesRegex(RuntimeError, 'checkout changed during authentication'):
-                subject.run('subtree')
+                subject.run('step')
             directory.assert_not_called()
 
     def test_audit_rejects_resealed_command_environment_scope_and_summary(self):
-        suite = 'subtree'; report, manifest = self.report(suite)
+        suite = 'step'; report, manifest = self.report(suite)
         checkout = {'factory': 'a', 'sdk': 's', 'factory_status': '', 'sdk_status': ''}
         with tempfile.TemporaryDirectory() as name:
             output = Path(name); files, fragments = subject.stage(output, suite)
