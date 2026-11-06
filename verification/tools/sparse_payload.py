@@ -23,7 +23,7 @@ EXPECTED = {key: value for key, value in vec_bounds.NEW.items()
 EXPECTED.update({name + '/proof.json': 'vc_' + name.split('/')[-1] for name in (
     'owner_step_geometry', 'queries/query_geometry', 'queries/range_match_correspondence',
     'bit_queries/chunk_matches', 'bit_queries/first_set_bit',
-    'claim/owner/owned_payload', 'claim/owner/write_window',
+    'claim/owner/owned_payload', 'claim/owner/write_window', 'claim/owner/join_frame',
     'claim/owner/supplied_image', 'claim/owner/source_words')})
 EXPECTED['claim/owner/write_window/proof.json'] = 'vc_write_window_T'
 ORIGINAL = vec_bounds.ORIGINAL
@@ -178,7 +178,7 @@ def run(control=None, frontend_only=False, translate_only=False):
         cwd=out,env=creusot.environment(out),output_dir=out/'goal-inventory',translation_root=root.parent.parent,
         original_source_goals=ORIGINAL)
     if translate_only: print('SPARSE_PAYLOAD_TRANSLATED',len(inventory.goals),out,flush=True);return out
-    cmd=[creusot.TOOL/'bin/cargo-creusot','creusot','--only=prove','-j','1','page_pool/proof','--','--locked','--offline']
+    cmd=[creusot.TOOL/'bin/cargo-creusot','creusot','--only=prove','-j','4','page_pool/proof','--','--locked','--offline']
     with(out/'run.log').open('a') as handle:
         result=subprocess.run(list(map(str,cmd)),cwd=out,env=creusot.environment(out),stdout=handle,stderr=subprocess.STDOUT)
     unchanged();inventory.verify();log=(out/'run.log').read_text()

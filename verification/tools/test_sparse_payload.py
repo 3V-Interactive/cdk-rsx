@@ -6,7 +6,7 @@ import sparse_payload as payload
 
 class SparsePayloadStaging(unittest.TestCase):
     def test_independent_complete_report_scope(self):
-        self.assertEqual(len(payload.EXPECTED),21)
+        self.assertEqual(len(payload.EXPECTED),22)
         self.assertEqual(len(payload.ORIGINAL),21)
         self.assertEqual(sum(map(len,payload.ORIGINAL.values())),26)
         self.assertEqual(payload.EXPECTED['claim/owner/write_window/proof.json'],'vc_write_window_T')

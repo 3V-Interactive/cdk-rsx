@@ -69,14 +69,17 @@ fn owned_payload(value: u8, fail: bool) -> Result<(), PayloadError> {
         accepted
     };
     proof_assert!(image@ == *original);
-    {
+    let (head_before, payload_before, head_after, payload_after) = {
         let (head, payload) = image.split_at_mut(PAGE_BYTES);
         let original_head = snapshot!(head@);
+        let original_payload = snapshot!(payload@);
         proof_assert!(head@ == original.subsequence(0, PAGE_BYTES@));
         proof_assert!(payload@ == original.subsequence(PAGE_BYTES@, original.len()));
         let root = &mut head[..ROOT_BYTES];
-        let original_payload = snapshot!(payload@);
+        let original_root = snapshot!(root@);
         let (selected_page, neighbors) = payload.split_at_mut(PAGE_BYTES);
+        let original_selected = snapshot!(selected_page@);
+        let original_neighbors = snapshot!(neighbors@);
         root[0] = 0x5au8;
         neighbors[7] = 0x77u8;
         // These independent live Rust references remain usable across callback.
@@ -90,18 +93,31 @@ fn owned_payload(value: u8, fail: bool) -> Result<(), PayloadError> {
             Err(PayloadError::Rejected) => fail, _ => false });
         assert!(selected_page[7] == value);
         assert!(root[0] == 0x5au8 && neighbors[7] == 0x77u8);
+        proof_assert!(forall<i> 0 <= i && i < root@.len() && i != 0
+            ==> root@[i] == original_root[i]);
         proof_assert!(forall<i> 0 <= i && i < selected_page@.len() && i != 7
-            ==> selected_page@[i] == original_payload[i]);
+            ==> selected_page@[i] == original_selected[i]);
         proof_assert!(forall<i> 0 <= i && i < neighbors@.len() && i != 7
-            ==> neighbors@[i] == original_payload[PAGE_BYTES@ + i]);
+            ==> neighbors@[i] == original_neighbors[i]);
+        let root_after = snapshot!(root@);
+        let selected_after = snapshot!(selected_page@);
+        let neighbors_after = snapshot!(neighbors@);
         drop(root);
-        proof_assert!(forall<i> 0 <= i && i < head@.len() && i != 0
+        proof_assert!(forall<i> ROOT_BYTES@ <= i && i < head@.len()
             ==> head@[i] == original_head[i]);
+        let head_after = snapshot!(head@);
+        ghost! { join_frame(original_head, head_after, original_root, root_after,
+            snapshot!(original_head.subsequence(ROOT_BYTES@, original_head.len())),
+            snapshot!(head_after.subsequence(ROOT_BYTES@, head_after.len())), ROOT_BYTES@, 0, 0, 0); };
         drop(selected_page);
         drop(neighbors);
-        proof_assert!(forall<i> 0 <= i && i < payload@.len()
-            && i != 7 && i != PAGE_BYTES@ + 7 ==> payload@[i] == original_payload[i]);
-    }
+        let payload_after = snapshot!(payload@);
+        ghost! { join_frame(original_payload, payload_after, original_selected, selected_after,
+            original_neighbors, neighbors_after, PAGE_BYTES@, 7, PAGE_BYTES@ + 7, 7); };
+        (original_head, original_payload, head_after, payload_after)
+    };
+    ghost! { join_frame(original, snapshot!(image@), head_before, head_after, payload_before,
+        payload_after, PAGE_BYTES@, 0, PAGE_BYTES@ + 7, PAGE_BYTES@ * 2 + 7); };
     assert!(image[0] == 0x5au8);
     assert!(image[PAGE_BYTES + 7] == value);
     assert!(image[PAGE_BYTES * 2 + 7] == 0x77u8);
@@ -198,3 +214,32 @@ fn supplied_image() -> Vec<u8> {
 #[ensures(owner_bits(control_words(**metadata), 3usize) == 2u64)]
 #[ensures(owner_bits(control_words(**metadata), 4usize) == 0u64)]
 fn source_words(metadata: Ghost<&Perm<*const [u8]>>) {}
+
+// Pure transport of the actual before/after split postconditions. This checks
+// arithmetic and sequence indexing only, and supplies no physical authority.
+#[logic(open(super))]
+fn framed(before: Seq<u8>, after: Seq<u8>, a: Int, b: Int, c: Int) -> bool {
+    pearlite! { before.len() == after.len() && forall<i> 0 <= i && i < after.len()
+        && i != a && i != b && i != c ==> after[i] == before[i] }
+}
+
+#[check(ghost)]
+#[requires(0 <= cut && cut <= before.len() && before.len() == after.len())]
+#[requires(before.subsequence(0, cut) == *left_before)]
+#[requires(before.subsequence(cut, before.len()) == *right_before)]
+#[requires(after.subsequence(0, cut) == *left_after)]
+#[requires(after.subsequence(cut, after.len()) == *right_after)]
+#[requires(framed(*left_before, *left_after, a, b, c))]
+#[requires(framed(*right_before, *right_after, a - cut, b - cut, c - cut))]
+#[ensures(framed(*before, *after, a, b, c))]
+fn join_frame(before: Snapshot<Seq<u8>>, after: Snapshot<Seq<u8>>,
+    left_before: Snapshot<Seq<u8>>, left_after: Snapshot<Seq<u8>>,
+    right_before: Snapshot<Seq<u8>>, right_after: Snapshot<Seq<u8>>,
+    cut: Int, a: Int, b: Int, c: Int) {
+    proof_assert!(forall<j> 0 <= j && j < right_after.len() ==> after[cut + j] == right_after[j]);
+    proof_assert!(forall<j> 0 <= j && j < right_before.len() ==> before[cut + j] == right_before[j]);
+    proof_assert!(forall<i> 0 <= i && i < cut && i != a && i != b && i != c
+        ==> after[i] == before[i]);
+    proof_assert!(forall<i> cut <= i && i < after.len() && i != a && i != b && i != c
+        ==> after[i] == before[i]);
+}
