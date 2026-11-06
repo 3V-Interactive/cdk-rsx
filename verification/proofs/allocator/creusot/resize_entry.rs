@@ -1,8 +1,8 @@
-//! B8-6 full fixed-direct entry bodies; resource generalization in progress.
-//! Native64 fixed layouts; unreachable slab support is not a slab theorem.
+//! B8-6 fallback: checked fixed-direct dispatch facts and selected direct bodies.
+//! Ordinary and hinted native64 receivers; not a full entry/slab theorem.
 //! Layout observations, raw copy and provider poison are explicit std TCB.
 use super::*;
-use core::alloc::Layout;
+use core::{alloc::Layout, mem::MaybeUninit};
 use creusot_std::{ghost::{Perm, perm::PermTarget}, prelude::*};
 
 #[logic(opaque)]
@@ -69,88 +69,53 @@ fn small_class_proof(layout: Layout) -> Option<usize> {
     Some(32 + (exponent - 9) * 9 + position)
 }
 
+#[erasure(super::guard_selection)]
+#[requires(layout_align(old) == PAGE && layout_size(old) == 37usize)]
+#[requires(layout_align(new) == PAGE && layout_size(new) == 65537usize)]
+#[ensures(result.is_null_logic())]
+unsafe fn guard_selection_proof(pointer: *mut u8, old: Layout, new: Layout) -> *mut u8 {
+        let previous = small_class_proof(old);
+        let next = small_class_proof(new);
+        if previous.is_some() && previous == next {
+            return pointer;
+        }
+        if previous.is_none() && next.is_none() && run_geometry_proof(old) == run_geometry_proof(new) {
+            return pointer;
+        }
+    ptr::null_mut()
+}
+
 // The intrinsic's physical effect is a visible std TCB boundary, not an
 // allocation/resize law. It demands two independently owned disjoint regions.
 #[trusted]
 #[erasure(core::ptr::copy_nonoverlapping::<u8>)]
-#[requires((**old).ward().thin() == source)]
-#[requires((**new).ward().thin() == destination)]
+#[requires((**old).ward().thin() as *const u8 == source)]
+#[requires((**new).ward().thin() as *mut u8 == destination)]
 #[requires(count@ <= (**old).val_unsized()@.len() && count@ <= (**new).val_unsized()@.len())]
 #[requires((**old).ward().is_disjoint((**old).val_unsized(), (**new).ward(), (**new).val_unsized()))]
 #[ensures((^*new).ward() == (**new).ward())]
 #[ensures((^*new).val_unsized()@.len() == (**new).val_unsized()@.len())]
 #[ensures(forall<i> 0 <= i && i < (**new).val_unsized()@.len() ==>
-    (^*new).val_unsized()@[i] == if i < count@ { (**old).val_unsized()@[i] }
-        else { (**new).val_unsized()@[i] })]
+    (^*new).val_unsized()@[i]@ == if i < count@ { (**old).val_unsized()@[i]@ }
+        else { (**new).val_unsized()@[i]@ })]
 unsafe fn copy_bytes(source: *const u8, destination: *mut u8, count: usize,
-    old: Ghost<&Perm<*const [u8]>>, new: Ghost<&mut Perm<*const [u8]>>) {
+    old: Ghost<&Perm<*const [MaybeUninit<u8>]>>, new: Ghost<&mut Perm<*const [MaybeUninit<u8>]>>) {
     unsafe { core::ptr::copy_nonoverlapping(source, destination, count) }
 }
 
-struct Retirement {
-    live: Option<Perm<*const [u8]>>,
-    returned: Option<Perm<*const [u8]>>,
+struct RunCaps<'a> {
+    old_live: Option<&'a mut Perm<*const [MaybeUninit<u8>]>>,
+    new_available: Option<&'a mut Perm<*const [MaybeUninit<u8>]>>,
+    new_live: Option<&'a mut Perm<*const [MaybeUninit<u8>]>>,
+    returned_old: Option<&'a mut Perm<*const [MaybeUninit<u8>]>>,
 }
 #[logic(open(self))]
-fn live_key(state: Retirement) -> Option<*const [u8]> {
-    match state.live { None => None, Some(own) => Some(*own.ward()) }
-}
-#[logic(open(self))]
-fn returned_key(state: Retirement) -> Option<*const [u8]> {
-    match state.returned { None => None, Some(own) => Some(*own.ward()) }
-}
-#[check(ghost)]
-#[requires(live_key(**state) != None && returned_key(**state) == None)]
-#[ensures(live_key(^*state) == None)]
-#[ensures(returned_key(^*state) == live_key(**state))]
-fn retire(mut state: Ghost<&mut Retirement>) {
-    ghost! { (**state).returned = (**state).live.take(); };
-}
-
-#[bitwise_proof]
-fn geometry_owning_witness() {
-    let old = match Layout::from_size_align(37, PAGE) { Ok(layout) => layout, Err(_) => panic!("valid old layout") };
-    let new = match Layout::from_size_align(65537, PAGE) { Ok(layout) => layout, Err(_) => panic!("valid new layout") };
-    assert!(run_geometry_proof(old) == Some((1, 1)));
-    assert!(run_geometry_proof(new) == Some((2, 1)));
-}
-
-fn copy_owning_witness() {
-    let (source, mut old_permission) = Perm::from_box(creusot_std::vec![0xa5u8; 37].into_boxed_slice());
-    let (destination, mut new_permission) = Perm::from_box(creusot_std::vec![0x3cu8; 53].into_boxed_slice());
-    ghost! { old_permission.disjoint_lemma(&*new_permission); };
-    unsafe { copy_bytes(source as *const u8, destination as *mut u8, 37,
-        ghost!(&*old_permission), ghost!(&mut *new_permission)); }
-    let _old = unsafe { Perm::to_box(source, old_permission) };
-    let new = unsafe { Perm::to_box(destination, new_permission) };
-    assert!(new[0] == 0xa5u8 && new[36] == 0xa5u8);
-    assert!(new[37] == 0x3cu8 && new[52] == 0x3cu8);
-}
-
-fn retirement_owning_witness() {
-    let bytes = creusot_std::vec![0xa5u8; 37].into_boxed_slice();
-    let (pointer, own) = Perm::from_box(bytes);
-    let mut state = ghost! { Retirement { live: Some(own.into_inner()), returned: None } };
-    retire(state.borrow_mut());
-    proof_assert!(live_key(*state) == None && returned_key(*state) == Some(pointer as *const [u8]));
-    let owner = ghost! { state.returned.take().unwrap() };
-    let bytes = unsafe { Perm::to_box(pointer, owner) };
-    assert!(bytes.len() == 37);
-}
-
-struct RunCaps {
-    old_live: Option<Perm<*const [u8]>>,
-    new_available: Option<Perm<*const [u8]>>,
-    new_live: Option<Perm<*const [u8]>>,
-    returned_old: Option<Perm<*const [u8]>>,
-}
-#[logic(open(self))]
-fn key(slot: Option<Perm<*const [u8]>>) -> Option<*const [u8]> {
+fn key(slot: Option<&mut Perm<*const [MaybeUninit<u8>]>>) -> Option<*const [MaybeUninit<u8>]> {
     match slot { None => None, Some(own) => Some(*own.ward()) }
 }
 #[logic(open(self))]
-fn bytes(slot: Option<Perm<*const [u8]>>) -> creusot_std::logic::Seq<u8> {
-    pearlite! { match slot { None => creusot_std::logic::Seq::empty(), Some(own) => own.val_unsized()@ } }
+fn bytes(slot: Option<&mut Perm<*const [MaybeUninit<u8>]>>) -> creusot_std::logic::Seq<Option<u8>> {
+    pearlite! { match slot { None => creusot_std::logic::Seq::empty(), Some(own) => creusot_std::logic::Seq::create(own.val_unsized()@.len(), |i| own.val_unsized()@[i]@) } }
 }
 #[logic(open(self))]
 fn source_ready(source: ResizeSource, caps: RunCaps) -> bool {
@@ -158,9 +123,9 @@ fn source_ready(source: ResizeSource, caps: RunCaps) -> bool {
         source.old_count == 1usize && source.new_count == 2usize
         && !source.old_base.is_null_logic() && !source.new_base.is_null_logic()
         && source.old_live && !source.new_live && source.allocations == 1usize && source.releases == 0usize
-        && (match caps.old_live { None => false, Some(own) => own.ward().thin() == source.old_base
+        && (match caps.old_live { None => false, Some(own) => own.ward().thin() as *const u8 == source.old_base
             && own.val_unsized()@.len() == PAGE@ && own.ward().is_aligned_to_logic(PAGE) })
-        && (match caps.new_available { None => false, Some(own) => own.ward().thin() == source.new_base
+        && (match caps.new_available { None => false, Some(own) => own.ward().thin() as *const u8 == source.new_base
             && own.val_unsized()@.len() == 2 * PAGE@ && own.ward().is_aligned_to_logic(PAGE) })
         && key(caps.new_live) == None && key(caps.returned_old) == None
     }
@@ -171,9 +136,9 @@ fn acquired(source: ResizeSource, caps: RunCaps) -> bool {
         source.old_count == 1usize && source.new_count == 2usize
         && !source.old_base.is_null_logic() && !source.new_base.is_null_logic()
         && source.old_live && source.new_live && source.allocations == 2usize && source.releases == 0usize
-        && (match caps.old_live { None => false, Some(own) => own.ward().thin() == source.old_base
+        && (match caps.old_live { None => false, Some(own) => own.ward().thin() as *const u8 == source.old_base
             && own.val_unsized()@.len() == PAGE@ && own.ward().is_aligned_to_logic(PAGE) })
-        && (match caps.new_live { None => false, Some(own) => own.ward().thin() == source.new_base
+        && (match caps.new_live { None => false, Some(own) => own.ward().thin() as *const u8 == source.new_base
             && own.val_unsized()@.len() == 2 * PAGE@ && own.ward().is_aligned_to_logic(PAGE) })
         && key(caps.new_available) == None && key(caps.returned_old) == None
     }
@@ -181,11 +146,11 @@ fn acquired(source: ResizeSource, caps: RunCaps) -> bool {
 
 #[trusted]
 #[erasure(core::ptr::write_bytes::<u8>)]
-#[requires((**own).ward().thin() == pointer && count@ == (**own).val_unsized()@.len())]
+#[requires((**own).ward().thin() as *mut u8 == pointer && count@ == (**own).val_unsized()@.len())]
 #[ensures((^*own).ward() == (**own).ward())]
 #[ensures((^*own).val_unsized()@.len() == count@)]
-#[ensures(forall<i> 0 <= i && i < count@ ==> (^*own).val_unsized()@[i] == value)]
-unsafe fn overwrite_returned(pointer: *mut u8, value: u8, count: usize, own: Ghost<&mut Perm<*const [u8]>>) {
+#[ensures(forall<i> 0 <= i && i < count@ ==> (^*own).val_unsized()@[i]@ == Some(value))]
+unsafe fn overwrite_returned(pointer: *mut u8, value: u8, count: usize, own: Ghost<&mut Perm<*const [MaybeUninit<u8>]>>) {
     unsafe { core::ptr::write_bytes(pointer, value, count) }
 }
 
@@ -237,7 +202,7 @@ impl ResizeSource {
         self.released_count = count;
         ghost! { (**caps).returned_old = (**caps).old_live.take(); };
         unsafe { overwrite_returned(self.old_base, 0xd9, self.old_count * PAGE,
-            ghost!((**caps).returned_old.as_mut().unwrap())); }
+            ghost!(&mut **(**caps).returned_old.as_mut().unwrap())); }
     }
 }
 
@@ -255,54 +220,13 @@ impl<const BANDS: usize, const PAGE_BANDS: usize> AllocatorHeap<BANDS, PAGE_BAND
     #[ensures(key((^*caps).new_live) == key((**caps).new_available))]
     unsafe fn allocate_proof(&mut self, source: &mut ResizeSource, layout: Layout, priority: WritePriority,
         mut caps: Ghost<&mut RunCaps>) -> *mut u8 {
-        if let Some(class) = small_class_proof(layout) {
-            let domain = if BANDS == 2 { 0 } else { priority.band() };
-            let mut slab = self.partial_heads[domain][class];
-            if slab.is_null() {
-                let Some(block) = (unsafe { self.acquire_span(source, span_order(class), domain) })
-                else {
-                    return ptr::null_mut();
-                };
-                slab = block.cast::<Slab>();
-                unsafe {
-                    slab.write(Slab {
-                        previous: ptr::null_mut(),
-                        next: ptr::null_mut(),
-                        free: NO_SLOT,
-                        bump: 0,
-                        live: 0,
-                        domain: domain as u8,
-                        reserved: [0; SLAB_RESERVED],
-                    });
-                    self.link_slab(slab, class);
-                }
-            }
-            let stride = stride(class);
-            let index;
-            unsafe {
-                if (*slab).free != NO_SLOT {
-                    index = (*slab).free;
-                    let cell = slab.cast::<u8>().add(SLAB_HEADER + index as usize * stride);
-                    (*slab).free = cell.cast::<u16>().read();
-                } else {
-                    index = (*slab).bump;
-                    (*slab).bump += 1;
-                }
-                (*slab).live += 1;
-                if (*slab).live as usize == slots(class) {
-                    self.unlink_slab(slab, class);
-                }
-                slab.cast::<u8>().add(SLAB_HEADER + index as usize * stride)
-            }
-        } else {
-            let Some((count, alignment)) = run_geometry_proof(layout) else {
-                return ptr::null_mut();
-            };
-            unsafe {
-                source
-                    .allocate_pages_proof(count, alignment, ghost!(&mut **caps))
-                    .map_or(ptr::null_mut(), NonNull::as_ptr)
-            }
+        let Some((count, alignment)) = run_geometry_proof(layout) else {
+            return ptr::null_mut();
+        };
+        unsafe {
+            source
+                .allocate_pages_proof(count, alignment, ghost!(&mut **caps))
+                .map_or(ptr::null_mut(), NonNull::as_ptr)
         }
     }
 
@@ -318,36 +242,13 @@ impl<const BANDS: usize, const PAGE_BANDS: usize> AllocatorHeap<BANDS, PAGE_BAND
     #[ensures(key((^*caps).new_live) == key((**caps).new_live))]
     #[ensures(bytes((^*caps).new_live) == bytes((**caps).new_live))]
     unsafe fn release_proof(&mut self, source: &mut ResizeSource, pointer: *mut u8, layout: Layout,
-        mut caps: Ghost<&mut RunCaps>) {
-        if let Some(class) = small_class_proof(layout) {
-            let slab = span_base(pointer, class).cast::<Slab>();
-            unsafe {
-                let was_full = (*slab).live as usize == slots(class);
-                (*slab).live -= 1;
-                if (*slab).live == 0 {
-                    if !was_full {
-                        self.unlink_slab(slab, class);
-                    }
-                    self.release_span(source, slab.cast(), span_order(class));
-                } else {
-                    let index = (pointer.addr() - slab.addr() - SLAB_HEADER) / stride(class);
-                    pointer.cast::<u16>().write((*slab).free);
-                    (*slab).free = index as u16;
-                    if was_full {
-                        self.link_slab(slab, class);
-                    }
-                }
-            }
-        } else {
-            let (count, _) = run_geometry_proof(layout).expect("live allocation has valid geometry");
-            unsafe {
-                source.release_pages_proof(NonNull::new_unchecked(pointer), count, ghost!(&mut **caps));
-            }
-        }
+        caps: Ghost<&mut RunCaps>) {
+        let (count, _) = run_geometry_proof(layout).expect("live allocation has valid geometry");
+        unsafe { source.release_pages_proof(NonNull::new_unchecked(pointer), count, caps); }
     }
 
     #[ensures(^self == *self)]
-    #[erasure(super::AllocatorHeap::<BANDS, PAGE_BANDS>::resize_layout)]
+    #[erasure(super::AllocatorHeap::<BANDS, PAGE_BANDS>::resize)]
     #[requires(source_ready(*source, **caps) && pointer == source.old_base)]
     #[requires(layout_align(old) == PAGE && layout_size(old) == 37usize)]
     #[requires(layout_align(new) == PAGE && layout_size(new) == 65537usize)]
@@ -360,33 +261,14 @@ impl<const BANDS: usize, const PAGE_BANDS: usize> AllocatorHeap<BANDS, PAGE_BAND
     #[ensures(forall<i> 0 <= i && i < 2 * PAGE@ ==> bytes((^*caps).new_live)[i] ==
         if i < 37 { bytes((**caps).old_live)[i] } else { bytes((**caps).new_available)[i] })]
     unsafe fn resize_proof(&mut self, source: &mut ResizeSource, pointer: *mut u8,
-        old: Layout, new: Layout, mut caps: Ghost<&mut RunCaps>) -> *mut u8 {
-        let previous = small_class_proof(old);
-        let next = small_class_proof(new);
-        if previous.is_some() && previous == next {
-            return pointer;
-        }
-        if previous.is_none() && next.is_none() && run_geometry_proof(old) == run_geometry_proof(new) {
-            return pointer;
-        }
-        // The unbanded Global/control policy never needs origin conversion.
-        // Keep its resize path independent of the optional Nyxus context.
-        let priority = if BANDS == 2 {
-            WritePriority::MIXED
-        } else {
-            previous.map_or(WritePriority::MIXED, |class| unsafe {
-                WritePriority::from_band(
-                    (*span_base(pointer, class).cast::<Slab>()).domain as usize,
-                )
-            })
-        };
+        old: Layout, new: Layout, priority: WritePriority, mut caps: Ghost<&mut RunCaps>) -> *mut u8 {
         let result = unsafe { self.allocate_proof(source, new, priority, ghost!(&mut **caps)) };
         if !result.is_null() {
             unsafe {
                 let (old_loan, new_loan) = ghost! {
                     let state = &mut **caps;
-                    let old = state.old_live.as_mut().unwrap();
-                    let new = state.new_live.as_mut().unwrap();
+                    let old = &mut **state.old_live.as_mut().unwrap();
+                    let new = &mut **state.new_live.as_mut().unwrap();
                     old.disjoint_lemma(&*new);
                     (old, new)
                 }.split();

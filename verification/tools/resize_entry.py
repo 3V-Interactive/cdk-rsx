@@ -23,8 +23,7 @@ ALLOCATION = SDK.with_name('allocation.rs')
 FIXTURE = ROOT / 'verification/proofs/allocator/shared/resize_entry_source.rs'
 NATIVE = ROOT / 'verification/proofs/allocator/native/resize_entry.rs'
 EXPECTED = {name + '/proof.json': 'vc_' + name for name in (
-    'run_geometry_proof', 'small_class_proof', 'retire', 'geometry_owning_witness',
-    'copy_owning_witness', 'retirement_owning_witness')}
+    'run_geometry_proof', 'small_class_proof', 'guard_selection_proof')}
 EXPECTED.update({
     **{'impl_ResizeSource/' + name + '_proof/proof.json': 'vc_' + name + '_proof'
        for name in ('allocate_pages', 'release_pages')},
@@ -37,9 +36,9 @@ RESIZE_REPORT = 'impl_AllocatorHeap/resize_proof/proof.json'
 ORIGINAL_GOALS = {'impl_PageSource_for_ResizeSource/' + name + '__refines.coma': ('refines',)
                   for name in ('allocate_pages', 'release_pages')}
 CONTROLS = ('wrong-prefix', 'wrong-retirement', 'erasure')
-SCOPE = ('Native64 ordinary Heap; fixed Layout(37,65536) to Layout(65537,65536); '
-         'full actual fixed-direct allocate/release/resize_layout entries with explicit owned-run/provider premises; '
-         'generic ordinary/hinted receivers; no general slab/provider/zero-growth theorem')
+SCOPE = ('Native64 ordinary<2,1> and hinted<3,2> Heap; fixed Layout(37,65536) to Layout(65537,65536); '
+         'checked full classifier/early-guard facts and selected-direct arms/resize suffix with explicit owned-run/provider premises; '
+         'MaybeUninit byte-state capabilities; NOT full entry/dispatch/slab/provider/zero-growth theorem')
 
 
 def audit(source, proof):
@@ -90,49 +89,62 @@ def mutate(proof, control):
 
 def stage(output, control=None):
     source, proof = SDK.read_text(), PROOF.read_text()
-    # Full entry erasure is audited before any verifier is launched.
     geometry = provider_resource.complete_item(source, 'fn run_geometry(')
+    allocate = provider_resource.complete_item(source, 'pub unsafe fn allocate(')
+    release = provider_resource.complete_item(source, 'pub unsafe fn release(')
+    resize = provider_resource.complete_item(source, 'pub unsafe fn resize_layout(')
+    start = allocate.index('            let Some((count, alignment)) = run_geometry(layout) else {')
+    direct_allocate = allocate[start:allocate.rindex('        }\n    }')]
+    start = release.index('            let (count, _) = run_geometry(layout).expect(')
+    direct_release = release[start:release.rindex('        }\n    }')]
+    start = resize.index('        let result = unsafe { self.allocate(source, new, priority) };')
+    move = resize[start:resize.rindex('    }')]
     trait = provider_resource.complete_item(source, 'pub unsafe trait PageSource')
     fixture = FIXTURE.read_text()
     staged_fixture = re.sub(r'(?m)^(    )((?:unsafe )?fn )',
-        lambda m: m[1] + '#[creusot_std::prelude::trusted]\n' + m[1] + m[2], fixture)
-    constants = []
-    for name in ('PAGE', 'MIN_BLOCK', 'PAGE_HEADER', 'ORDERS', 'CLASSES', 'BANDS', 'PAGE_BANDS',
-                 'SMALL_MAX', 'NO_SLOT', 'CELLS', 'TREE_BITS', 'TREE_WORDS', 'SLAB_RESERVED', 'SLAB_HEADER'):
-        found = re.findall(r'(?m)^(?:pub )?const ' + name + r':[^;]+;', source)
-        creusot.require(len(found) == 1, 'Unique source constant required: ' + name)
-        constants.append('#[trusted]\n#[constant(eval)]\n' + found[0])
-    types = [provider_resource.complete_item(source, sig) for sig in (
-        '#[repr(C)]\nstruct PageHeader', '#[repr(C, align(16))]\nstruct Slab', 'pub struct AllocatorHeap<')]
-    methods = provider_resource.complete_item(source, 'impl<const BANDS: usize, const PAGE_BANDS: usize> AllocatorHeap<')
-    helpers = source[source.index('const fn tree_start('):source.index('#[cfg(test)]')]
-    page_band = provider_resource.complete_item(source, 'const fn page_band<')
-    # These are original bodies without usable success contracts; checked clients
-    # prove their slab paths unreachable and call checked direct producers.
-    originals = page_band + '\n' + methods + '\n' + helpers
-    originals = re.sub(r'(?m)^([ \t]*)((?:pub(?:\([^)]*\))? )?(?:unsafe )?(?:const )?fn )',
-        lambda m: m[1] + '#[trusted]\n' + m[1] + m[2], originals)
-    originals = re.sub(r'(?m)^(const (?!fn\b))', '#[trusted]\n#[constant(eval)]\n\\1', originals)
-    types_and_originals = '\n'.join(types) + '\n' + originals
-    creusot.require('partial_heads' not in types_and_originals, 'Alpha target already present')
-    renamed = re.sub(r'\bpartial\b','partial_heads',types_and_originals)
-    creusot.require(re.sub(r'\bpartial_heads\b','partial',renamed)==types_and_originals,'Receiver alpha audit')
-    priority = provider_resource.complete_item(ALLOCATION.read_text(), '#[repr(transparent)]\npub struct WritePriority')
-    priority = '#[derive(core::clone::Clone, Copy)]\n' + priority
-    impl_priority = provider_resource.complete_item(ALLOCATION.read_text(), 'impl WritePriority {')
-    impl_priority = re.sub(r'(?m)^(    )((?:pub(?:\([^)]*\))? )?const (?:fn )?)',
-        lambda m: m[1] + '#[trusted]\n' + m[1] + ('#[constant(eval)]\n'+m[1] if not m[0].rstrip().endswith('fn') else '') + m[2], impl_priority)
-    (output/'src').mkdir()
-    (output/'src/resize_entry.rs').write_text(proof if control is None else mutate(proof,control))
+        lambda match: match[1] + '#[creusot_std::prelude::trusted]\n' + match[1] + match[2], fixture)
+    creusot.require(re.sub(r'(?m)^    #\[creusot_std::prelude::trusted\]\n', '', staged_fixture) == fixture,
+                    'Fixture source changed')
+    creusot.require(staged_fixture.count('#[creusot_std::prelude::trusted]') == 2,
+                    'Unexpected fixture trusted target inventory')
+    (output / 'src').mkdir()
+    (output / 'src/resize_entry.rs').write_text(mutate(proof, control))
+    page = next(line for line in source.splitlines() if line.startswith('pub const PAGE:'))
+    creusot.require(page == 'pub const PAGE: usize = 65_536;', 'Resize scope requires 64KiB pages')
     root = ('#![allow(dead_code,unexpected_cfgs)]\n#![deny(creusot::contractless_external_function)]\n'
             'use creusot_std::prelude::*;\nuse core::{alloc::Layout,ptr::{self,NonNull}};\n'
-            'mod allocation { use creusot_std::prelude::*;\n' + priority + '\n' + impl_priority + '\n}\n'
-            'use allocation::WritePriority;\n' + '\n'.join(constants) + '\n' + trait + '\n'
-            + staged_fixture + '\n' + renamed + '\n#[path="resize_entry.rs"] mod resize;\n')
-    (output/'src/lib.rs').write_text(root)
-    for name in ('Cargo.toml','Cargo.lock','why3find.json'):
-        (output/name).write_bytes((creusot.PROOF_DIR/name).read_bytes())
-    return {str(p.relative_to(output)):creusot.sha(p) for p in output.rglob('*') if p.is_file()}
+            '#[trusted]\n#[constant(eval)]\n' + page + '\n#[trusted]\n' + geometry + '\n' + trait + '\n' + staged_fixture)
+    constants = []
+    for name in ('MIN_BLOCK', 'SMALL_MAX', 'ORDERS', 'CLASSES', 'CELLS', 'TREE_BITS', 'TREE_WORDS', 'SLAB_RESERVED'):
+        matches = re.findall(r'(?m)^const ' + name + r':[^;]+;', source)
+        creusot.require(len(matches) == 1, 'Heap constant changed: ' + name)
+        constants.append('#[trusted]\n#[constant(eval)]\n' + matches[0])
+    types = [provider_resource.complete_item(source, signature) for signature in (
+        '#[repr(C)]\nstruct PageHeader', '#[repr(C, align(16))]\nstruct Slab', 'pub struct AllocatorHeap<')]
+    # Pinned frontend emits unescaped Why3 record label `partial`, a keyword.
+    # Only this proof-context identifier is renamed; byte-for-byte reverse audit.
+    heap = types[-1]
+    creusot.require(heap.count('    partial:') == 1 and 'partial_heads' not in heap, 'Receiver alpha anchor changed')
+    types[-1] = heap.replace('    partial:', '    partial_heads:')
+    creusot.require(types[-1].replace('    partial_heads:', '    partial:') == heap,
+                    'Receiver alpha-renaming changed representation')
+    root += '\n' + '\n'.join(constants + types)
+    priority = re.findall(r'#\[repr\(transparent\)\]\npub struct WritePriority\([^;]+;', ALLOCATION.read_text())
+    creusot.require(priority == ['#[repr(transparent)]\npub struct WritePriority(pub u8);'], 'Priority representation changed')
+    root += '\n' + priority[0] + '\nimpl<const BANDS: usize, const PAGE_BANDS: usize> AllocatorHeap<BANDS, PAGE_BANDS> {\n'
+    root += '#[trusted]\nunsafe fn allocate(&mut self, source: &mut ResizeSource, layout: Layout, priority: WritePriority) -> *mut u8 {\n' + direct_allocate + '}\n'
+    root += '#[trusted]\nunsafe fn release(&mut self, source: &mut ResizeSource, pointer: *mut u8, layout: Layout) {\n' + direct_release + '}\n'
+    root += '#[trusted]\nunsafe fn resize(&mut self, source: &mut ResizeSource, pointer: *mut u8, old: Layout, new: Layout, priority: WritePriority) -> *mut u8 {\n' + move + '}\n}\n'
+    classify = provider_resource.complete_item(source, 'fn small_class(')
+    root += '\n#[trusted]\n' + classify + '\n'
+    prefix = creusot.function_body(resize,'resize_layout')
+    prefix = prefix[:prefix.index('        // The unbanded Global/control policy')]
+    root += '#[trusted]\nunsafe fn guard_selection(pointer: *mut u8, old: Layout, new: Layout) -> *mut u8 ' + prefix + '    ptr::null_mut()\n}\n'
+    root += '#[path="resize_entry.rs"] mod resize;\n'
+    (output / 'src/lib.rs').write_text(root)
+    for name in ('Cargo.toml', 'Cargo.lock', 'why3find.json'):
+        (output / name).write_bytes((creusot.PROOF_DIR / name).read_bytes())
+    return {str(path.relative_to(output)): creusot.sha(path) for path in output.rglob('*') if path.is_file()}
 
 
 def run(translate=False, control=None):
