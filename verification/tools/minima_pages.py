@@ -26,7 +26,6 @@ PRODUCT = SDK / 'crates/cdk-rsx-engine-minima/src/storage.rs'
 LIB = PRODUCT.with_name('lib.rs')
 PROOFS = ROOT / 'verification/proofs/minima-pages'
 MANIFEST = Path(__file__).with_suffix('.toml')
-BYTE_WRITER = ROOT / 'verification/proofs/minima-bytes/creusot/memory.rs'
 MEMORY = [kani.PLATFORM / 'memory.rs', *[kani.PLATFORM / ('memory/' + name + '.rs')
            for name in ('error', 'region', 'page_pool')]]
 SUITES = {
@@ -54,6 +53,19 @@ SCOPE = ('native64 source-selected ownership algorithms with explicit exclusive-
          'no actual Block/Collection representation, mutating Rc/RefCell refinement, clear/publication, startup/fresh growth, '
          'Nyxus origin, arbitrary histories, final provider teardown or Wasm/IC rollback theorem')
 
+BORROW_SCOPE = ('native64 unchanged actual Root/Block/BlockRef with Rc/RefCell/Vec, Global for Nyxus; '
+                'one supplied genuine initialized4-page sole byte image and admitted2-owner/3-live-slot/linear embedding; '
+                'one actual retained addressable Root/Block/byte owner, concrete generations with live-or-retired owner state; '
+                'actual Block::borrow/private geometry and complete Root::validate_block read-only behavior; '
+                'no Arena/Shared mutation, constructor/retirement execution, mutating Rc/RefCell refinement, '
+                'Nyxus origin, arbitrary histories, provider teardown, physical stable-world construction or Wasm/IC theorem')
+NATIVE_SCOPE = ('finite complete-SDK actual2-owner/directory/raw Block/linear ownership and provider lifetime history; '
+                'native host witness, no IC rollback or formal whole-engine ownership theorem')
+
+
+def scope(suite):
+    return BORROW_SCOPE if suite == 'borrow' else SCOPE
+
 PROOF_ENVIRONMENT_KEYS = ('CARGO_HOME', 'RUSTFLAGS', 'RUSTUP_HOME', 'RUSTUP_TOOLCHAIN',
                           'RUSTUP_AUTO_INSTALL', 'RUSTC', 'CARGO', 'KANI_HOME', 'PATH',
                           'PYTHONDONTWRITEBYTECODE')
@@ -63,7 +75,7 @@ NATIVE_ENVIRONMENT_KEYS = ('CARGO_HOME', 'CARGO_TARGET_DIR', 'TMPDIR', 'RUSTFLAG
 
 
 def inputs(native=False):
-    paths = [PRODUCT, LIB, BYTE_WRITER, *MEMORY, SDK / 'rust-toolchain.toml', MANIFEST,
+    paths = [PRODUCT, LIB, *MEMORY, SDK / 'rust-toolchain.toml', MANIFEST,
              *[p for p in (ROOT / 'verification/tools').iterdir()
                if p.is_file() and p.suffix in ('.py', '.toml', '.nix', '.patch')],
              *[p for p in PROOFS.rglob('*') if p.is_file()]]
@@ -288,7 +300,7 @@ def run(suite):
     env, settings = proof_environment()
     argv = proof_command(output, suite)
     receipt = run_receipt.write(ROOT, output, {'sources': before, 'staged': files, 'binaries': tools,
-        'scope': SCOPE, 'sourceFragments': fragments, 'suite': suite, 'command': list(map(str, argv)),
+        'scope': scope(suite), 'sourceFragments': fragments, 'suite': suite, 'command': list(map(str, argv)),
         'manifest_sha256': kani.sha(MANIFEST), 'environment': settings})
     print('MINIMA_PAGES_RUN', suite, output, flush=True)
     with (output / 'run.log').open('w') as log:
@@ -373,8 +385,7 @@ def native():
     declared.write_text(json.dumps(NATIVE_TESTS, indent=2) + '\n')
     receipt = run_receipt.write(ROOT, output, {'sources': before,
         'staged': {**staged, 'native-tests.json': kani.sha(declared)}, 'binaries': binaries,
-        'scope': 'finite complete-SDK actual2-owner/directory/raw Block/linear ownership and provider lifetime history; '
-                 'test-host snapshot restoration is not IC rollback or a formal whole-engine ownership theorem',
+        'scope': NATIVE_SCOPE,
         'tests': list(NATIVE_TESTS), 'environment': environment, 'environmentSources': env_sources})
     print('MINIMA_PAGES_NATIVE', output, flush=True)
     metadata_command, build_command = native_commands(cargo, output)
@@ -437,7 +448,8 @@ def native():
 def audit_native(output, metadata, seal):
     current = run_receipt.checkout(ROOT)
     record = checkpoint_seal.verify(output, seal, factory=current['factory'], sdk=current['sdk'], tools=metadata['binaries'])
-    kani.require(record['kind'] == 'minima-pages-native' and metadata['sources'] == snapshot(inputs(native=True)),
+    kani.require(record['kind'] == 'minima-pages-native' and metadata['scope'] == NATIVE_SCOPE
+                 and metadata['sources'] == snapshot(inputs(native=True)),
                  'Native ownership source closure changed')
     compiler = native_witness.compiler_identity()
     cargo = (Path(compiler['path']).parent / 'cargo').resolve()
@@ -488,7 +500,7 @@ def audit(output, seal):
         validate_proof_declaration(metadata, output, suite)
         verify_stage(output, suite)
         _, fragments = staged(suite)
-        kani.require(metadata['sourceFragments'] == fragments and metadata['scope'] == SCOPE,
+        kani.require(metadata['sourceFragments'] == fragments and metadata['scope'] == scope(suite),
                      'Minima pages source fragments/scope changed')
         kani.kani_install.verify(metadata['binaries'], kani.TEMP)
         code = int((output / 'run.exit').read_text())

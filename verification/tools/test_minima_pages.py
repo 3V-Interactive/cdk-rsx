@@ -141,6 +141,27 @@ class MinimaPagesAdmission(unittest.TestCase):
             path=output/'project/main.rs';path.write_text(path.read_text()+'\n// altered\n')
             with self.assertRaises(RuntimeError):subject.verify_native_stage(output)
 
+    def test_negatives_fail_only_at_exact_designated_source_identity(self):
+        for suite in subject.NEGATIVES:
+            report, inventory = self.report(suite)
+            row = report['verification_results']['results'][0]
+            marker = subject.kani.kani_obligations.normalized(__import__('json').dumps(subject.NEGATIVES[suite][1]))
+            designated = [item for item in row['checks'] if item['category'] == 'assertion' and subject.kani.kani_obligations.normalized(item['description']) == marker]
+            self.assertEqual(len(designated), 1)
+            designated[0]['status'] = 'Failure';row['status'] = 'Failure'
+            report['verification_results']['summary'].update(successful=0,failed=1)
+            subject.validate_report(report,suite,1,inventory)
+            for mutation in ('location','second-failure','missing-cover'):
+                changed=copy.deepcopy(report);checks=changed['verification_results']['results'][0]['checks']
+                if mutation == 'location':
+                    failed=next(item for item in checks if item['status']=='Failure');failed['location']['line']=str(int(failed['location']['line'])+1)
+                elif mutation == 'second-failure':
+                    checks.append(copy.deepcopy(next(item for item in checks if item['status']=='Failure')))
+                else:
+                    next(item for item in checks if item['category']=='cover')['status']='Unsatisfiable'
+                with self.subTest(suite=suite,mutation=mutation),self.assertRaises(RuntimeError):
+                    subject.validate_report(changed,suite,1,inventory)
+
     def test_dirty_source_refuses_before_authenticating_or_launching_tools(self):
         with patch.object(subject.run_receipt, 'checkout', side_effect=RuntimeError('dirty checkout')), \
              patch.object(subject.kani.kani_install, 'capture') as capture:
