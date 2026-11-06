@@ -45,8 +45,13 @@ SCOPE = ('native64 bounded actual retained-directory Store, Context/Active and C
     'actual Scope create/make_root/attach/detach/bind; actual module_children expansion; '
     'lane-local Allocator forwards Global allocation/deallocation and checks live numeric extents '
     'in six fixed observer slots; real typed cells supply ownership independently; '
-    'borrowed actual Context and actual pending-retirement prefix, empty actual FrameRecords, '
-    'native TLS and fixed concrete Node data; no Nyxus allocator/containment refinement, '
+    'actual one-root construction and separate modular transitions over supplied initialized four-cell '
+    'root/child/grandchild/sibling forest, four-slot directory buffer, supplied initial field/parent/pending '
+    'state and a fixture-issued move-only ticket branded to that actual Context; original typed pointers '
+    'supply observation permissions independently of directory numbers; actual borrowed Context, '
+    'actual Active enter/drop and no-loans fence; transitions stop before pending drain; '
+    'one empty-group orphan retirement separately uses the actual pending prefix with loop bound2; '
+    'empty actual FrameRecords, native TLS and fixed concrete Node data; no Nyxus allocator/containment refinement, '
     'full Context Drop/frame completion, arbitrary trees/history, Hylix bytes, Wasm/IC or ABI theorem')
 
 
@@ -124,6 +129,30 @@ def verify_stage(output, suite):
         for name, contents in files.items()), 'exact selected source changed')
 
 
+def body_files():
+    files, _ = staged('ownership')
+    files['main.rs'] = replace_once(files['main.rs'].decode(),
+        '            s.parent = owner;', '            s.parent = Identity::NONE;').encode()
+    return files
+
+
+def expected_command(output, suite):
+    command = list(map(str, [kani.LAUNCHER / 'kani', output / 'main.rs', '--target-dir', output / 'target',
+        '-Z', 'unstable-options', '--harness-timeout', '90s', '--exact', '--export-json', output / 'result.json',
+        '--harness', 'proofs::' + SUITES[suite][1]]))
+    bounds = LOOP_BOUNDS
+    if suite == 'retirement':
+        bounds += ',_RNvMsb_NtCs92CoSSnyEbs_4main5scopeNtB5_7Context23selected_retire_pending.0:2'
+    return command + ['--cbmc-args', '--unwindset', bounds]
+
+
+def recorded_environment():
+    return {'CARGO_HOME': str(kani.TEMP / 'store-children-kani-cargo-home'),
+        'RUSTFLAGS': '--edition=2024 -A dead_code --check-cfg=cfg(test)',
+        'RUSTUP_HOME': str(kani.TEMP / 'rustup'), 'RUSTUP_TOOLCHAIN': kani.PIN['rust_toolchain'],
+        'RUSTUP_AUTO_INSTALL': '0', 'CARGO_BUILD_JOBS': '1'}
+
+
 def validate_report(report, suite, code, manifest):
     key = 'store-children-' + suite
     summary = kani.validate_report(report, key, code, manifest=manifest)
@@ -165,20 +194,12 @@ def run(suite):
     output = directory(suite)
     files, fragments = stage(output, suite)
     env = kani.environment()
-    env.update(CARGO_HOME=str(kani.TEMP / 'store-children-kani-cargo-home'),
-        RUSTFLAGS='--edition=2024 -A dead_code --check-cfg=cfg(test)', CARGO_BUILD_JOBS='1')
-    command = list(map(str, [kani.LAUNCHER / 'kani', output / 'main.rs', '--target-dir', output / 'target',
-        '-Z', 'unstable-options', '--harness-timeout', '90s', '--exact', '--export-json', output / 'result.json',
-        '--harness', 'proofs::' + SUITES[suite][1]]))
-    bounds = LOOP_BOUNDS
-    if suite == 'retirement':
-        bounds += ',_RNvMsb_NtCs92CoSSnyEbs_4main5scopeNtB5_7Context23selected_retire_pending.0:2'
-    command += ['--cbmc-args', '--unwindset', bounds]
+    env.update(recorded_environment())
+    command = expected_command(output, suite)
     receipt = run_receipt.write(ROOT, output, {'sources': before, 'staged': files, 'toolIdentity': tools,
         'sourceFragments': [hashlib.sha256(item.encode()).hexdigest() for item in fragments], 'scope': SCOPE,
         'suite': suite, 'command': command, 'manifest_sha256': kani.sha(MANIFEST),
-        'environment': {name: env[name] for name in ('CARGO_HOME', 'RUSTFLAGS', 'RUSTUP_HOME', 'RUSTUP_TOOLCHAIN',
-            'RUSTUP_AUTO_INSTALL', 'CARGO_BUILD_JOBS')}})
+        'environment': {name: env[name] for name in recorded_environment()}})
     print('Store children', suite, output, flush=True)
     with (output / 'run.log').open('w') as log:
         result = subprocess.run(command, cwd=ROOT, env=env, stdout=log, stderr=subprocess.STDOUT)
@@ -190,9 +211,10 @@ def run(suite):
     require(all(run_receipt.regular(output / name) for name in ('result.json', 'run.log')), 'missing formal output')
     kani.validate_diagnostics((output / 'run.log').read_text())
     summary = validate_report(json.loads((output / 'result.json').read_text()), suite, result.returncode, manifest)
-    digest = seal(output, {'kind': 'kani', 'child_exit_code': result.returncode, 'summary': summary})
+    digest = seal(output, {'kind': 'kani', 'child_exit_code': result.returncode, 'summary': summary,
+        'status': kani.result_status(key)})
     print(json.dumps({'suite': suite, 'output': str(output), 'completion_sha256': digest,
-        'child_exit_code': result.returncode, 'summary': summary}), flush=True)
+        'child_exit_code': result.returncode, 'summary': summary, 'status': kani.result_status(key)}), flush=True)
     return output, digest
 
 
@@ -201,11 +223,9 @@ def body_control():
     paths = sources()
     before = snapshot(paths)
     output = directory('parent-body')
-    files, _ = stage(output, 'ownership')
-    path = output / 'main.rs'
-    original = path.read_text()
-    path.write_text(replace_once(original, '            s.parent = owner;', '            s.parent = Identity::NONE;'))
-    files['main.rs'] = kani.sha(path)
+    files = body_files()
+    for name, contents in files.items(): (output / name).write_bytes(contents)
+    files = {name: kani.sha(output / name) for name in files}
     require(run_receipt.checkout(ROOT) == checkout, 'checkout changed before body admission')
     receipt = run_receipt.write(ROOT, output, {'sources': before, 'staged': files, 'control': 'resealed actual parent update'})
     try:
@@ -225,6 +245,9 @@ def reconsume(output, expected_seal):
     require(run_receipt.regular(output / 'completed.json') and kani.sha(output / 'completed.json') == expected_seal,
         'completion seal changed')
     record = json.loads((output / 'completed.json').read_text())
+    expected_artifacts = {'main.rs', 'inputs.json'} if record['kind'] == 'body' else {
+        'main.rs', 'inputs.json', 'run.log', 'result.json', 'process.json'}
+    require(set(record['artifacts']) == expected_artifacts, 'artifact inventory changed')
     require(all(run_receipt.regular(output / name) and kani.sha(output / name) == value
         for name, value in record['artifacts'].items()), 'sealed artifact changed')
     inputs = json.loads((output / 'inputs.json').read_text())
@@ -233,6 +256,10 @@ def reconsume(output, expected_seal):
     require(snapshot(sources()) == inputs['sources'], 'source changed')
     run_receipt.verify_staged(output, inputs['staged'])
     if record['kind'] == 'body':
+        require(record['suite'] == 'ownership' and record['status'] == 'EXPECTED_SOURCE_REJECTION'
+            and inputs['control'] == 'resealed actual parent update', 'body metadata changed')
+        require(all(run_receipt.regular(output / name) and (output / name).read_bytes() == contents
+            for name, contents in body_files().items()), 'body is not exact designated parent mutation')
         try:
             verify_stage(output, record['suite'])
         except RuntimeError as error:
@@ -241,14 +268,24 @@ def reconsume(output, expected_seal):
         raise RuntimeError('body control was admitted')
     require(record['kind'] == 'kani', 'unknown completion kind')
     register()
+    key = 'store-children-' + inputs['suite']
+    require(record['status'] == kani.result_status(key), 'result scope/status changed')
+    _, fragments = staged(inputs['suite'])
+    require(inputs['scope'] == SCOPE and inputs['manifest_sha256'] == kani.sha(MANIFEST)
+        and inputs['sourceFragments'] == [hashlib.sha256(item.encode()).hexdigest() for item in fragments],
+        'scope/fragment/manifest binding changed')
+    require(inputs['command'] == expected_command(output, inputs['suite']), 'recorded command/profile changed')
+    require(inputs['environment'] == recorded_environment(), 'recorded environment/profile changed')
     verify_stage(output, inputs['suite'])
     kani.kani_install.verify(inputs['toolIdentity'], kani.TEMP)
     kani.validate_diagnostics((output / 'run.log').read_text())
     process = json.loads((output / 'process.json').read_text())
     require(process['command'] == inputs['command'] and process['child_exit_code'] == record['child_exit_code'],
         'actual process differs')
-    return validate_report(json.loads((output / 'result.json').read_text()), inputs['suite'],
+    summary = validate_report(json.loads((output / 'result.json').read_text()), inputs['suite'],
         record['child_exit_code'], tomllib.loads(MANIFEST.read_text()))
+    require(summary == record['summary'], 'recorded summary differs from original report')
+    return summary
 
 
 def main():
