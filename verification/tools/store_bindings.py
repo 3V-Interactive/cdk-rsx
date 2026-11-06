@@ -30,6 +30,8 @@ SUITES = {
         'actual_resolution_matches_admitted_metadata',
         'actual_epoch_transition_rejects_the_old_binding',
         'actual_remove_reuse_changes_generation_and_frames_neighbor',
+        'actual_high_generation_retirement_and_reuse',
+        'actual_epoch_increment_matches_wider_arithmetic',
         'actual_exhaustion_preserves_the_live_binding')),
     'epoch-negative': ('negative.rs', ('negative_old_epoch_remains_valid',)),
     'generation-negative': ('negative.rs', ('negative_old_generation_remains_valid',)),
@@ -40,7 +42,7 @@ NEGATIVES = {'epoch-negative': 'NEGATIVE_CONTROL_STORE_OLD_EPOCH',
     'neighbor-negative': 'NEGATIVE_CONTROL_STORE_NEIGHBOR'}
 COMPONENT_SCOPE = ('native64 actual selected Store directory closures and conversion metadata updates; '
     'Global replaces Nyxus for the concrete metadata fixture; two-slot admitted metadata; '
-    'full-width canonical slot/generation/epoch checks; no Store health/borrow/destructor, '
+    'full-width canonical slot/generation/epoch component checks and finite owning metadata caller; no Store health/borrow/destructor, '
     'actual bind/physical containment, module-cell ownership, converter or whole Store theorem')
 
 
@@ -147,6 +149,20 @@ def staged_main(suite):
     return main + '\n#[cfg(kani)] mod proofs { use super::*; include!(' + json.dumps(str(PROOFS / filename)) + '); }\nfn main(){}\n', fragments
 
 
+def validate_report(report, suite, code, manifest):
+    summary = kani.validate_report(report, key(suite), code, manifest=manifest)
+    if suite in NEGATIVES:
+        required = kani.kani_obligations.required(key(suite), kani.EXPECTED_HARNESSES[key(suite)], manifest=manifest)
+        marker = kani.kani_obligations.normalized(json.dumps(NEGATIVES[suite]))
+        designated = [item for items in required.values() for item in items
+            if item.category == 'assertion' and item.description == marker]
+        failures = [check for result in report['verification_results']['results']
+            for check in result['checks'] if check['status'] == 'Failure']
+        require(len(designated) == 1 and kani.kani_obligations.check_identity(failures[0]) == designated[0],
+            'negative failed away from its designated source assertion')
+    return summary
+
+
 def run(suite):
     register()
     manifest = tomllib.loads(MANIFEST.read_text())
@@ -173,7 +189,10 @@ def run(suite):
     require(before == {str(p.relative_to(ROOT)): kani.sha(p) for p in sources()}, 'source changed')
     kani.kani_install.verify(tool, kani.TEMP)
     verify_stage(output, suite)
-    summary = kani.validate_run(output, key(suite), result.returncode, manifest=manifest)
+    for name in ('result.json', 'run.log'):
+        require(run_receipt.regular(output / name), 'missing or symlinked output: ' + name)
+    kani.validate_diagnostics((output / 'run.log').read_text())
+    summary = validate_report(json.loads((output / 'result.json').read_text()), suite, result.returncode, manifest)
     print(json.dumps({'scope': COMPONENT_SCOPE, 'status': kani.result_status(key(suite)),
         'summary': summary, 'output': str(output)}), flush=True)
     return output

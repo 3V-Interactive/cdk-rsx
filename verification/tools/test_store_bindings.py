@@ -1,5 +1,6 @@
 """Actual-source selection and independent obligation checks for Store metadata."""
 from pathlib import Path
+import copy
 import tempfile
 import unittest
 
@@ -51,7 +52,7 @@ class StoreBindings(unittest.TestCase):
                 subject.kani.EXPECTED_HARNESSES[subject.key(suite)], manifest=manifest)
             self.assertTrue(obligations)
             self.assertTrue(all(len(items) >= 2 for items in obligations.values()))
-        self.assertEqual(len(subject.kani.EXPECTED_HARNESSES[subject.key('positive')]), 4)
+        self.assertEqual(len(subject.kani.EXPECTED_HARNESSES[subject.key('positive')]), 6)
 
     def test_harness_context_includes_only_the_selected_authored_file(self):
         for suite, (file, _) in subject.SUITES.items():
@@ -72,6 +73,34 @@ class StoreBindings(unittest.TestCase):
             path.write_text(path.read_text().replace('slot.binding_epoch != binding_epoch', 'slot.binding_epoch == binding_epoch'))
             with self.assertRaisesRegex(RuntimeError, 'canonical selected directory source changed'):
                 subject.verify_stage(output, 'positive')
+
+    def test_negative_marker_copied_to_another_location_is_refused(self):
+        subject.register()
+        manifest = subject.tomllib.loads(subject.MANIFEST.read_text())
+        for suite, marker in subject.NEGATIVES.items():
+            inventory = subject.kani.kani_obligations.required(subject.key(suite),
+                subject.kani.EXPECTED_HARNESSES[subject.key(suite)], manifest=manifest)
+            results = []
+            for harness, obligations in inventory.items():
+                checks = [item.check() for item in obligations]
+                next(check for check in checks if marker in check['description'])['status'] = 'Failure'
+                results.append({'harness_id': harness, 'status': 'Failure', 'checks': checks})
+            report = {'tools': {'kani': subject.kani.PIN['version'], 'rustc': subject.kani.PIN['rustc_version'],
+                'cbmc': subject.kani.PIN['cbmc_version'] + ' pinned'},
+                'metadata': {'target': subject.kani.PIN['target']},
+                'verification_results': {'summary': {'status': 'completed', 'executed': 1,
+                    'total_harnesses': 1, 'successful': 0, 'failed': 1}, 'results': results}}
+            subject.validate_report(report, suite, 1, manifest)
+            changed = copy.deepcopy(report)
+            checks = changed['verification_results']['results'][0]['checks']
+            target = next(check for check in checks if marker in check['description'])
+            target['status'] = 'Success'
+            false = copy.deepcopy(target)
+            false['status'] = 'Failure'
+            false['location']['line'] = '1'
+            checks.append(false)
+            with self.subTest(suite=suite), self.assertRaisesRegex(RuntimeError, 'designated source assertion'):
+                subject.validate_report(changed, suite, 1, manifest)
 
 
 if __name__ == '__main__': unittest.main()

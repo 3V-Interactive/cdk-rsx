@@ -83,8 +83,7 @@ fn actual_epoch_transition_rejects_the_old_binding() {
 #[kani::proof]
 #[kani::unwind(36)]
 fn actual_remove_reuse_changes_generation_and_frames_neighbor() {
-    let generation: u64 = kani::any();
-    kani::assume(generation <= u64::MAX - 3);
+    let generation = 0u64;
     let mut d = PhysicalDirectory::empty(23);
     d.slots.reserve_exact(2);
     d.next_generation = generation;
@@ -103,7 +102,53 @@ fn actual_remove_reuse_changes_generation_and_frames_neighbor() {
     assert!(after.generation == adjacent.generation && after.pointer == adjacent.pointer
         && after.binding_epoch == adjacent.binding_epoch && after.state == adjacent.state);
     assert!(after.semantic == adjacent.semantic && after.physical == adjacent.physical && after.parent == adjacent.parent);
-    kani::cover!(reused.generation == u64::MAX, "the final nonwrapping generation can be used");
+    kani::cover!(reused.generation == 3, "actual insertion and removal construct a reusable canonical slot");
+}
+
+#[kani::proof]
+#[kani::unwind(36)]
+fn actual_high_generation_retirement_and_reuse() {
+    let generation: u64 = kani::any();
+    kani::assume(3 <= generation && generation < u64::MAX);
+    let mut d = PhysicalDirectory::empty(23);
+    d.slots.reserve_exact(2);
+    let mut old = metadata_insert(&mut d, 0x1000, [11; 32]).unwrap();
+    let neighbor = metadata_insert(&mut d, 0x2000, [13; 32]).unwrap();
+    // Admit an existing directory whose selected slot has been reused before.
+    // This does not claim a history of generation allocations from an empty Store.
+    d.slots[0].generation = generation;
+    d.next_generation = generation;
+    old.generation = generation;
+    let adjacent = metadata_slot(&mut d, neighbor).unwrap();
+    metadata_remove(&mut d, old).unwrap();
+    let reused = metadata_insert(&mut d, 0x1000, [17; 32]).unwrap();
+    assert!(reused.slot == old.slot && reused.generation == generation + 1);
+    assert!(metadata_resolve(&mut d, old, 0x1000, 1) == Err(Error::Stale));
+    assert!(metadata_resolve(&mut d, reused, 0x1000, 1) == Ok(0x1000));
+    assert!(d.slots.len() == 2 && d.free_head == 0 && d.next_generation == generation + 1);
+    let after = metadata_slot(&mut d, neighbor).unwrap();
+    assert!(after.generation == adjacent.generation && after.pointer == adjacent.pointer
+        && after.binding_epoch == adjacent.binding_epoch && after.state == adjacent.state);
+    assert!(after.semantic == adjacent.semantic && after.physical == adjacent.physical && after.parent == adjacent.parent);
+    kani::cover!(reused.generation == u64::MAX, "the final nonwrapping directory generation can be reused");
+}
+
+#[kani::proof]
+#[kani::unwind(36)]
+fn actual_epoch_increment_matches_wider_arithmetic() {
+    let epoch: u64 = kani::any();
+    kani::assume(epoch > 0);
+    let mut d = PhysicalDirectory::empty(29);
+    d.slots.reserve_exact(1);
+    let id = metadata_insert(&mut d, 0x1000, [11; 32]).unwrap();
+    d.slots[0].binding_epoch = epoch;
+    let before = metadata_slot(&mut d, id).unwrap();
+    let result = metadata_next_epoch(before);
+    let wide = epoch as u128 + 1;
+    assert!(result == if wide > u64::MAX as u128 { Err(Error::GenerationExhausted) } else { Ok(wide as u64) });
+    assert!(d.slots[0].binding_epoch == epoch && d.slots[0].pointer == before.pointer);
+    kani::cover!(epoch == u64::MAX - 1 && result == Ok(u64::MAX), "the final epoch is representable");
+    kani::cover!(epoch == u64::MAX && result == Err(Error::GenerationExhausted), "epoch exhaustion refuses before mutation");
 }
 
 #[kani::proof]
