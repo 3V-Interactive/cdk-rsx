@@ -60,14 +60,14 @@ class HylixCacheAdmission(unittest.TestCase):
         ):
             with self.subTest(old=old), tempfile.TemporaryDirectory() as name:
                 out = Path(name)
-                files, _ = subject.stage(out, 'header_exact_keys_and_invalidation')
+                files, _ = subject.stage(out, 'header_slot_one_exact_keys_and_invalidation')
                 path = out / 'arena.rs'
                 self.assertEqual(path.read_text().count(old), 1)
                 path.write_text(path.read_text().replace(old, new))
                 files['arena.rs'] = subject.kani.sha(path)
                 subject.run_receipt.verify_staged(out, files)
                 with self.assertRaisesRegex(RuntimeError, 'canonical source changed'):
-                    subject.verify_stage(out, 'header_exact_keys_and_invalidation')
+                    subject.verify_stage(out, 'header_slot_one_exact_keys_and_invalidation')
 
     def test_same_byte_staged_symlink_refused(self):
         with tempfile.TemporaryDirectory() as name:

@@ -77,9 +77,8 @@ fn actual_invalid_descriptor_reads_reject_before_io() {
 
 #[kani::proof]
 #[kani::unwind(66)]
-fn actual_header_exact_keys_and_invalidation() {
-    let generation: u64 = kani::any();
-    if Arena::<Image>::header_cache_slot(block(6144, generation)) != 1 { return; }
+fn actual_header_slot_one_exact_keys_and_invalidation() {
+    let generation = header_generation_in_slot_one();
     let mut arena = fixture(true, true);
     let a = block(6144, generation);
     let collision = block(6208, generation ^ (1 << 12));
@@ -102,9 +101,8 @@ fn actual_header_exact_keys_and_invalidation() {
 
 #[kani::proof]
 #[kani::unwind(66)]
-fn actual_header_publication_and_generation_reuse() {
-    let generation: u64 = kani::any();
-    if Arena::<Image>::header_cache_slot(block(6144, generation)) != 1 { return; }
+fn actual_header_slot_one_publication_and_generation_reuse() {
+    let generation = header_generation_in_slot_one();
     let mut arena = fixture(true, true);
     let a = block(6144, generation);
     let old = Header { generation, len: kani::any::<u64>() & LENGTH_MASK, class: 3 };
