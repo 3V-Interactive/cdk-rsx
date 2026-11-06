@@ -94,6 +94,7 @@ def run(control=None, translate_only=False):
     verify()
     if translate_only:
         print('TRANSLATION_ONLY', output, flush=True); return
+    creusot.require(False, 'Native link import admission is not implemented; translation only')
     with (output / 'run.log').open('a') as log:
         result = subprocess.run([str(creusot.TOOL / 'bin/cargo-creusot'), 'creusot', '--only=prove', '-j', '4',
             'proof', '--', '--locked', '--offline'], cwd=output, env=env, stdout=log, stderr=subprocess.STDOUT)
