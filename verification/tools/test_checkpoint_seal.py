@@ -85,6 +85,17 @@ class CheckpointArtifactBinding(unittest.TestCase):
         self.assertEqual(set(originals), {'impl_PageSource_for_ResizeSource/allocate_pages__refines.coma',
                                          'impl_PageSource_for_ResizeSource/release_pages__refines.coma'})
 
+    def test_core_trusted_source_change_cannot_hide_in_identical_theories(self):
+        name = 'verification/proofs/page-pool/creusot/provider.rs'
+        core = {'sources': {name: seal.sha(comparison.ROOT / name)}}
+        composition.core_source_match(core, {'sources': {}})
+        with self.assertRaisesRegex(RuntimeError, 'source/contract bytes differ'):
+            composition.core_source_match({'sources': {name: '0' * 64}}, {'sources': {}})
+
+    def test_new_ordinary_sealer_is_captured_by_query_and_core_inputs(self):
+        import creusot
+        self.assertIn(Path(seal.__file__), creusot.proof_inputs())
+
 
 if __name__ == '__main__':
     unittest.main()

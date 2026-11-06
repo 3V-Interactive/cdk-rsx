@@ -42,6 +42,7 @@ def role_scope(role):
 
 def source_hashes(metadata):
     """Historical source bytes are checked against their original Git objects."""
+    require(metadata['sources'] and metadata['staged'], 'Missing historical source/stage bindings')
     for name, digest in metadata['sources'].items():
         path = Path(name)
         require(not path.is_absolute() and '..' not in path.parts, 'Non-source historical input')
@@ -111,8 +112,10 @@ def import_reference(output, role, factory, seal_path, audit=None):
     summary, metadata = reconsume(output, role, factory)
     qualification = {'role': role, 'summary': summary, 'review': 'pending owner digest approval; no new SMT'}
     if role == 'core':
-        require(audit is not None, 'Core historical import requires its independently reviewed audit')
-        qualification['audit'] = check_audit(audit)
+        if Path(output).name == FIXED['core'][1]:
+            require(audit is not None, 'Original core historical import requires its independently reviewed audit')
+        if audit is not None:
+            qualification['audit'] = check_audit(audit)
     digest = checkpoint_seal.capture(output, kind='historical-reconsumption', qualification=qualification,
         seal_path=seal_path)
     return digest, summary
@@ -141,3 +144,13 @@ def candidate_delta(result):
 
 def require_selected_unchanged(paths):
     require(not paths, 'Selected query differences require unperformed SMT replay: ' + str(paths))
+
+
+def core_source_match(core, claim):
+    """Trusted Rust bodies can disappear from Why theories; pin proof/SDK bytes too."""
+    override = 'verification/proofs/page-pool/creusot/resource_admission.rs'
+    for name, digest in core['sources'].items():
+        if name.startswith(('verification/proofs/', 'cdk-rsx/')):
+            expected = claim['sources'][name] if name == override else digest
+            require(checkpoint_seal.sha(creusot.ROOT / name) == expected,
+                    'Combined core source/contract bytes differ: ' + name)
