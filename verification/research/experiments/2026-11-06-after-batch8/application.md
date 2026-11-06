@@ -68,7 +68,10 @@ ghost entry set. First caller uses a real concrete small row/id domain and
 actual selected storage-method calls: insert, delete, old→new replacement,
 sparse None and unchanged keys, with a neighboring row retained. A set-only
 oracle cannot prove no maintenance: remove/reinsert preserves the same set.
-Use an erased operation trace or exact source-body control for that property.
+Prove the checked equal-key branch excludes both maintenance calls, or retain
+an erased call trace with no maintenance events. Exact source-body mutation
+rejection independently binds the checked program; it does not by itself prove
+that execution makes zero calls.
 Independent false controls retain a stale pair and remove the neighbor; an
 unchanged-key control must distinguish zero calls from an equivalent final set.
 
@@ -121,14 +124,18 @@ Source: [`MethodRegistry::{insert,get,get_mut,remove}`][registry] (77–137).
 retires a slot instead of wrapping. Crate-local tests at 148–204 already target
 inline reuse, overflow reuse and exhaustion; those tests are not formal proofs.
 
-**Export.** Starting from a valid constructed registry, removing a live identity
+**Export.** Starting from a valid registry, removing a live identity
 returns that context once, decrements the live count once, preserves all other
 contexts and makes its old id unresolvable. A reused slot receives a different
 generation; exhaustion leaves it unusable. Invalid/stale removal leaves the
 registry unchanged. State the free-chain/inline/frontier invariant explicitly;
 arbitrary manufactured registries or forged public ids are not constructor
 premises. Reach inline and an overflow slot, ordinary reuse, stale ids and
-maximum-generation retirement independently.
+maximum-generation retirement independently. Ordinary small-history callers
+start from the actual default constructor and execute insert/remove/reuse.
+Exhaustion instead needs a separately admitted well-formed high-generation seed;
+its conditional transition result does not prove constructor reachability after
+billions of operations or an arbitrary-history generation invariant.
 
 **Readiness.** A small ordinary-Kani actual-source bounded registry is an
 independent first gate; bound live slots/history, retain generation width and
