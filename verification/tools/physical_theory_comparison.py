@@ -277,6 +277,7 @@ def compare_core(comparison, references_path, references_sha):
     record['components'] = {}
     component_inventories = []
     for role in ('buddy', 'slab', 'resize'):
+        checkpoints.native_source_match(references[role])
         component = output / role
         metadata = stage(ROOT, component, checkpoints.MODULES[role])
         component_case, inventory = translate_and_print(component, checkpoints.MODULES[role], metadata,
