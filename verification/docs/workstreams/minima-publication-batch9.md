@@ -162,3 +162,33 @@ that environment or invoke setup/install/update. No runtime representation,
 extra owner registry, journal, continuation migration or performance result is
 introduced. Raw results remain ignored for integration review; authored source,
 controls and these scope notes are committed.
+
+## Final source-separated replay and integration
+
+The later clean factory `4be1c832124ba72efca68e62ac44f0c3379c4319` separates
+unqualified physical-image research metadata from the byte-free recorder scope.
+Its fresh complete `all` invocation exits zero; each positive Kani child exits
+zero and each designated logical-negative child exits one:
+
+| Action | Final output ID |
+| --- | --- |
+| Clear protocol | `minima-publication-20261106T140758Z-clear-58f23bd3` |
+| Collection publication | `minima-publication-20261106T140807Z-collection-b314613e` |
+| Hylix publication | `minima-publication-20261106T140820Z-linear-859410d4` |
+| Valid capacity refusal | `minima-publication-20261106T140833Z-rejected-9477d834` |
+| Omission negative | `minima-publication-20261106T140842Z-omission-9b84ee16` |
+| Neighbor negative | `minima-publication-20261106T140850Z-neighbor-e4416a73` |
+| Publication-order negative | `minima-publication-20261106T140900Z-ordering-57adf78b` |
+| Exact body rejection | `minima-publication-20261106T140755Z-body-control-c58b9cbc` |
+| Complete-SDK native complement | `stable-authority-20261106T140747Z-native-2f2a7cfb` |
+
+The native record SHA256 is
+`c0e72ca762d33a50ee288e317c3e122546c06046b9a75fff9543499a073641a2`.
+Its positive child exits zero, duplicate-view child exits 101 at the exact lease
+refusal, and the ownership compile control has Cargo exit 101 with the exact
+E0382 diagnostic. Root independently reconsumed all original source/stage/tool/
+manifest/report bindings, the body mutation, native compiler/Cargo/environment,
+1,217 dependency files and every recorded artifact/negative identity. All ten
+focused tests pass after merge. The earlier cohort is not relabelled, and this
+replay does not extend the conditional recorder scope into a generic Memory,
+physical-byte, real Rc/RefCell or complete engine theorem.
