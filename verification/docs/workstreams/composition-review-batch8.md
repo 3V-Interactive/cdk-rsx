@@ -86,6 +86,10 @@ silently treating a positive reference as an ALL result. Every recorded
 producer and every declared extra file must occur unchanged in `files`. Empty
 or partial evidence maps fail admission. The map itself and every external
 artifact are retained in the seal and rechecked at each composition consumption.
+Declared cohorts also require their own serialized producer files; binding only
+their local bridge JSON is insufficient. Only the explicit buddy/slab erasure
+controls, which return before native import qualification, can omit those
+bridges. Core/claim erasure controls still require their equality producers.
 Native Rust/SDK source bytes must match the combined source. Native qualification
 factories are recorded separately from the logical positive factories; final
 merged-source witnesses avoid any source-reuse ambiguity.
@@ -105,9 +109,9 @@ neither is relabelled as an af6 control. Seal creation replays no SMT.
 ## Authoring checks and final handoff
 
 Implementation was frozen at `99590850ec26fe4edf139292dad6c18e3c55b1d8`, with
-follow-ups through `03639ca8`. The external-binding repair is `844af50a`, with
+follow-ups through `0694fa9d`. The external-binding repair is `844af50a`, with
 complete native-output/schema/source follow-ups `cbed6ea3`, `9fcc9187` and
-`03639ca8`. Source-only comparison
+`03639ca8`, and complete declared-cohort dependencies in `0694fa9d`. Source-only comparison
 `physical-theories-20261106T034803Z-8f037b81` at `6b63892a` passes: all 15 buddy
 theories match their historical source; all 233 baseline/current query paths
 are accounted for, with exactly the one reviewed af6/fb change. The historical
