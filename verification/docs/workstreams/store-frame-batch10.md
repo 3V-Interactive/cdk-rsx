@@ -15,9 +15,14 @@ flag supplies global exclusion. Global substitutes Nyxus allocation in this
 native64 bounded component; symbolic u64/unit module contracts remain supplied.
 Only an absent Hylix provider and empty actual FrameRecords are reachable.
 
-Owning public callers construct typed cells through actual Scope::create and
-install their actual root identity before borrowing. These references derive
-from construction. General bind/physical containment, the allocator contract,
+The formal callers construct actual Core/Store with Store::default, then supply
+initialized typed Boxes and directory entries through the actual insertion
+closure under Core's actual directory loan. These owners stay live independently
+of their metadata numbers. The public Store::read/with callers derive global
+frame exclusion and exact guard/fence behavior for that embedding. A separate
+supplied pending Box transfers its unique destructor permission to the actual
+pending list; actual finish/release/remove retire it on ordinary returned Err.
+General Scope::create/destructor registration is not formally qualified. General bind/physical containment, the allocator contract,
 nonunit child trees and nonempty Hylix records remain explicit boundaries.
 The complete-SDK native complement additionally executes actual open/bind,
 child attachment, cross-Store nesting refusal, wrong-Context refusal,
@@ -28,8 +33,8 @@ The intended exported contract is scoped: healthy public Store entry constructs
 one Context; actual thread-global Active excludes all nested root frames,
 including frames of another Store; dynamic guards and immutable aliases have
 exact loan/drop accounting; no-loans precedes release and completion; normal
-returned Err still finishes; successful actual conversion increments the binding
-epoch and refuses the old reference before dereference. This is a bounded
+returned Err still finishes; selected epoch metadata changes refuse the old reference before dereference.
+Complete conversion is exercised only by the native complement. This is a bounded
 native64 source-selected component, not a whole-Store, general ownership-history,
 Wasm/ABI or installed IC theorem. Native execution is separate from formal proof.
 
@@ -49,3 +54,10 @@ unsupported full-product route or silently remove the product feature.
 RUSTUP_AUTO_INSTALL=0 python3 verification/tools/store_frame.py all
 PYTHONPATH=verification/tools python3 -m unittest test_store_frame
 ```
+
+The first complete owning Kani caller at `f117ef86` translated the actual
+Core and installed public caller but reached the unchanged 90-second cap in
+std BTreeMap symex. Its report has no failing authored assertion and does not
+qualify. The authored frontier callers remain under `proofs/store-frame/frontier`.
+The narrower formal cohort retains the complete actual bodies/types and states
+its supplied ownership/registration boundary. No runtime code changed.

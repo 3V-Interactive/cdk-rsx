@@ -1,10 +1,10 @@
 [files]
-"store-frame/kani/epoch.rs" = "0fb94701b7b49df7aeada89611e323e8f242496cf022cbb704c3b395a5d9ef8c"
-"store-frame/kani/frames.rs" = "115f04b6a995a936b57267cc38f413f2dfb97334eec42123db297016085a272f"
-"store-frame/kani/negative.rs" = "9cfab5ca024ffbccf58f6ff3ed03f7ad9d8b7b31bc16e14506afe2f859fda616"
-"store-frame/kani/observations.rs" = "2bdc9b2b73d1de9b3ebfefa512e50667d7969acac015acc2ae8bb548129c543b"
-"store-frame/kani/retire.rs" = "2ece3c5d57e97f4eeb8e586625c7f853bc8597768c39d9a31397e8fdaedd717c"
-"store-frame/kani/support.rs" = "1fa4f48eb71dd0dabc2e8e92d734cbf80db673f102382b9156696cbecd0d1664"
+"store-frame/kani/epoch.rs" = "04794d3b57bb4ba39b55bda3728b9c4d092226ed78d8c191db6c33b2a55943ea"
+"store-frame/kani/frames.rs" = "fd82a1ea0bf6e7cde259355028b042246694ea0d9bdfbbbf2d674a815dc47b65"
+"store-frame/kani/negative.rs" = "64667d30691a69db27962bd05715abc89bbc8c4367776cc1a183bb5ee776bdfe"
+"store-frame/kani/observations.rs" = "5b2488d7fc5a3f4c8c2552fa083890c2f71a654b17d1d8ba6540f1c838f8985b"
+"store-frame/kani/retire.rs" = "138019f834ed3dde68543ef6768d408c38726c33c380658e222da1513bb70621"
+"store-frame/kani/support.rs" = "4c82a417d05ec92aa1c69ad8934c7f3b4b585e4d3cb99fdf2f85ef08829f32fa"
 
 [suites.store-frame-frames]
 "proofs::cases::actual_public_frames_exclude_every_other_store_and_restore_loans" = ["store-frame/kani/frames.rs::actual_public_frames_exclude_every_other_store_and_restore_loans"]
@@ -13,7 +13,7 @@
 "proofs::cases::actual_returned_error_finishes_orphans_and_preserves_neighbor" = ["store-frame/kani/retire.rs::actual_returned_error_finishes_orphans_and_preserves_neighbor"]
 
 [suites.store-frame-epoch]
-"proofs::cases::actual_conversion_invalidates_binding_and_preserves_neighbor" = ["store-frame/kani/epoch.rs::actual_conversion_invalidates_binding_and_preserves_neighbor"]
+"proofs::cases::actual_epoch_resolution_in_real_frame_rejects_old_binding" = ["store-frame/kani/epoch.rs::actual_epoch_resolution_in_real_frame_rejects_old_binding"]
 
 [suites.store-frame-context-negative]
 "proofs::cases::negative_other_store_can_enter_during_shared_read" = ["store-frame/kani/negative.rs::negative_other_store_can_enter_during_shared_read"]
@@ -22,4 +22,4 @@
 "proofs::cases::negative_forgotten_loan_passes_fence" = ["store-frame/kani/negative.rs::negative_forgotten_loan_passes_fence"]
 
 [suites.store-frame-epoch-negative]
-"proofs::cases::negative_stale_binding_reads_after_conversion" = ["store-frame/kani/negative.rs::negative_stale_binding_reads_after_conversion"]
+"proofs::cases::negative_stale_binding_reads_after_epoch_change" = ["store-frame/kani/negative.rs::negative_stale_binding_reads_after_epoch_change"]
