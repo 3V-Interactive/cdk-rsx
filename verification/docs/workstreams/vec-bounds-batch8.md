@@ -123,6 +123,16 @@ intended rejected claims; they are not additional positive producer tickets.
 These paths describe the frozen historical builds above, not a fresh build at
 any later merge or source relocation.
 
+The query crate has **21 unproved original/derive files and 26 goals**: the
+core's 20 files/25 goals plus `VecBounds`' one generated `Clone` file/goal.
+That extra derive is classified, not proved or silently dropped. The checked
+Coma guard also rejects `VecBounds` derived program helpers and dynamic trait
+constructors. A real Rust mutation calling `bounds.clone()` from the checked
+client must fail that admission guard before any proof search; the ordinary
+client uses Copy and does not call this unproved Clone. The
+[physical review follow-up](physical-review-batch8.md) records the fresh guard
+translation and its narrower qualification.
+
 The runner captures the whole staged crate's fresh goal inventory, classifies
 original/derive obligations explicitly, and verifies every selected main and
 imported obligation rather than counting only main goals. Positive selection is

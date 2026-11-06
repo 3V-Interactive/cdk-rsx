@@ -21,10 +21,25 @@ class OwnedAcquireSource(unittest.TestCase):
         proof, fixture = owner.PROOF.read_text(), owner.FIXTURE.read_text()
         owner.audit(proof, fixture)
         with self.assertRaisesRegex(RuntimeError, 'constructor'):
-            owner.audit(proof.replace('Perm::from_mut(&mut image.payload[..])',
+            owner.audit(proof.replace('Perm::from_mut(unsafe { &mut (&mut (*parent).payload)[..] })',
                                       'Perm::from_mut(&mut unrelated[..])'), fixture)
         with self.assertRaisesRegex(RuntimeError, 'representation guard'):
             owner.audit(proof, fixture.replace('== 512);', '== 256);'))
+
+    def test_safe_image_reborrows_cannot_replace_parent_raw_field_loans(self):
+        proof, fixture = owner.PROOF.read_text(), owner.FIXTURE.read_text()
+        for old, new in (
+            ('Perm::from_mut(unsafe { &mut *header })', 'Perm::from_mut(&mut image.header)'),
+            ('Perm::from_mut(unsafe { &mut (&mut (*parent).payload)[..] })',
+             'Perm::from_mut(&mut image.payload[..])'),
+        ):
+            self.assertIn(old, proof)
+            with self.subTest(field=old), self.assertRaisesRegex(RuntimeError, 'constructor'):
+                owner.audit(proof.replace(old, new), fixture)
+        with self.assertRaisesRegex(RuntimeError, 'parent raw projection'):
+            owner.audit(proof, fixture.replace(
+                'unsafe { &mut *header } as *mut PageHeader',
+                '&mut image.header as *mut PageHeader'))
 
     def test_parent_raw_origin_and_bin_import_remain_source_bound(self):
         proof, fixture = owner.PROOF.read_text(), owner.FIXTURE.read_text()

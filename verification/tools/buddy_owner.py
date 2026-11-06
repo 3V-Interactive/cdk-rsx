@@ -75,14 +75,18 @@ def audit(proof, fixture):
     native_body = ('{\n    let parent = image as *mut PageImage;\n'
         '    let header = parent.cast::<PageHeader>();\n'
         '    let payload = unsafe { core::ptr::addr_of_mut!((*parent).payload).cast::<MaybeUninit<u8>>() };\n'
+        '    // Runtime erasures of the two permission-field loans in page_parts_proof.\n'
+        '    // They originate from parent raw, never by reborrowing image afterward.\n'
+        '    let _header_loan = unsafe { &mut *header } as *mut PageHeader;\n'
+        '    let _payload_loan = unsafe { &mut (&mut (*parent).payload)[..] } as *mut [MaybeUninit<u8>];\n'
         '    (header, payload)\n}')
     creusot.require(native_parts[native_parts.index('{'):] == native_body, 'Native parent raw projection changed')
     layout_body = complete_item(proof, 'fn page_parts_proof(')
     expected = ('{\n    let parent = image as *mut super::super::super::PageImage;\n'
         '    let header = parent.cast::<PageHeader>();\n'
         '    let payload = unsafe { core::ptr::addr_of_mut!((*parent).payload).cast::<MaybeUninit<u8>>() };\n'
-        '    let (_, header_permission) = Perm::from_mut(&mut image.header);\n'
-        '    let (_, payload_permission) = Perm::from_mut(&mut image.payload[..]);\n'
+        '    let (_, header_permission) = Perm::from_mut(unsafe { &mut *header });\n'
+        '    let (_, payload_permission) = Perm::from_mut(unsafe { &mut (&mut (*parent).payload)[..] });\n'
         '    (header, payload, ghost! { PageParts {\n'
         '        header: header_permission.into_inner(), payload: payload_permission.into_inner(),\n'
         '    } })\n}')
