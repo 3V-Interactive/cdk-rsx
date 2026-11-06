@@ -29,6 +29,7 @@ FIXTURE = ROOT / 'verification/proofs/slab-tickets/source.rs'
 NATIVE = ROOT / 'verification/proofs/slab-tickets/native.rs'
 CONTROLS = ()
 TRUST_PINS = {'ticket_parts_proof': '678b5f3be7ee7d5b6d6ef784523a6ee1b646b82bcbe907867b3a0979ef3e01af', 'cell_add': 'c3ffcb9bc4a5b82bd8d878f21b87e33e3fd828ece3cbffc7c723dab0fecffddc', 'read_link': '919152e28096c7344a1392959c35802c75114c69dddd6ddacae04cb666271e19', 'write_link': '0e9af67b920e3a07db9182f2f8d07102543bb17688fad98749e46684d83da22f'}
+FIXTURE_PIN = 'f64a47543b1a755ff40089bbecae9ec311460814bde6ed5106358d53d6cce292'
 EXPECTED = {name + '/proof.json':'vc_' + name for name in
             ('word_alignment','take_cell','return_cell','bytes_view','owning_tickets_witness')}
 EXPECTED.update({'impl_AllocatorHeap/'+name+'/proof.json':'vc_'+name for name in
@@ -43,6 +44,7 @@ def audit(proof, fixture):
     creusot.require(trusted_leaf.trusted_functions(proof) == list(names), 'Unexpected ticket trust leaf')
     creusot.require('Ghost::conjure' not in proof and not re.search(r'\b(?:assume|admit)\s*!?\(|extern_spec!|#\[[^\]]*\b(?:ignore|external_body)\b',proof),
                     'Unchecked ticket premise')
+    creusot.require(hashlib.sha256(fixture.encode()).hexdigest() == FIXTURE_PIN, "Ticket native projection fixture changed")
     if TRUST_PINS:
         creusot.require({name:hashlib.sha256(trusted_leaf.decorated_function(proof,name).encode()).hexdigest()
                          for name in names} == TRUST_PINS, 'Ticket primitive complete contract/body changed')
