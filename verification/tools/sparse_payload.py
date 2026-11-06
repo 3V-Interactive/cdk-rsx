@@ -10,8 +10,8 @@ PROOFS = ROOT / 'verification/proofs/sparse-payload'
 OWNER = PROOFS / 'creusot/owner.rs'
 MANIFEST = Path(__file__).with_suffix('.toml')
 KANI_PROOF = PROOFS/'kani/query.rs'
-KANI_SUITES = {'query':{'memory::sparse_payload_kani::actual_query_prefix_policy'},
-    'query-negative':{'memory::sparse_payload_kani::negative_query_admits_runtime'}}
+KANI_SUITES = {'metadata-prefix-experiment':{'memory::sparse_payload_kani::actual_query_prefix_policy'},
+    'metadata-prefix-negative-experiment':{'memory::sparse_payload_kani::negative_query_admits_runtime'}}
 KANI_NEGATIVE = 'NEGATIVE_SPARSE_PAYLOAD_RUNTIME_QUERY_ADMITTED'
 CORE = creusot.PROOF_DIR
 QUERY = vec_bounds.QUERY
@@ -33,7 +33,7 @@ SCOPE = ('native64 little-endian supplied fixed five-page initialized Vec; actua
          'proof-side composition, not full VecMemory callback/as_ptr/constructor/history or Wasm theorem')
 CONTROLS = {
     'origin': ('let view = VecBounds { pointer: base as *mut u8, pages };',
-               'let view = VecBounds { pointer: payload_start, pages };'),
+               'let view = VecBounds { pointer: (base as *mut u8).wrapping_add(page_pool::PAGE_BYTES), pages };'),
     'error': ('assert!(bytes[PAGE_BYTES + 7] == value);',
               'assert!(bytes[PAGE_BYTES + 7] == value);\n    assert!(!fail || bytes[PAGE_BYTES + 7] != value);'),
     'success': ('assert!(bytes[PAGE_BYTES + 7] == value);',
@@ -77,8 +77,11 @@ def audit_owner(source):
                     'Owning valid client must be unconditional')
     creusot.require('Perm::from_mut(&mut image[..])' in source
         and 'let pages = image.len() / PAGE_BYTES;' in source, 'Owner/source must supply permissions and extent')
-    creusot.require('drop(metadata);' in source and source.index('drop(metadata);') < source.index('Perm::as_mut(payload_pointer'),
+    creusot.require('drop(metadata);' in source and source.index('drop(metadata);') < source.index('image.split_at_mut(PAGE_BYTES)'),
                     'Metadata loan must end before payload access')
+    creusot.require(source.index('drop(whole);') < source.index('image.split_at_mut(PAGE_BYTES)'),
+                    'Full physical permission rejoin must precede the safe payload borrow')
+    creusot.require('Perm::as_mut(' not in source,'Payload access must descend from the rejoined safe Vec owner')
     creusot.require('Vec::as_ptr' not in source and 'ResourceBacking' not in source,
                     'No pointer-origin or provider authority may be invented')
 
@@ -264,7 +267,7 @@ def kani_stage(out):
 def kani_run(suite):
     key='sparse-payload-'+suite;harnesses=KANI_SUITES[suite]
     kani.EXPECTED_HARNESSES[key]=harnesses
-    if suite=='query-negative':kani.NEGATIVE_CONTROLS[key]=KANI_NEGATIVE
+    if suite=='metadata-prefix-negative-experiment':kani.NEGATIVE_CONTROLS[key]=KANI_NEGATIVE
     checkout=run_receipt.checkout(ROOT);manifest=tomllib.loads(MANIFEST.read_text())
     required=kani_obligations.required(key,harnesses,manifest=manifest)
     before=snapshot();tools=kani.kani_install.capture(kani.TEMP)
@@ -285,7 +288,7 @@ def kani_run(suite):
     creusot.require(all(run_receipt.regular(out/name) for name in ('run.log','result.json')),'Missing Kani reports')
     kani.validate_diagnostics((out/'run.log').read_text())
     report=json.loads((out/'result.json').read_text());summary=kani.validate_report(report,key,result.returncode,manifest=manifest)
-    if suite=='query-negative':
+    if suite=='metadata-prefix-negative-experiment':
         marker=kani_obligations.normalized(json.dumps(KANI_NEGATIVE))
         designated=[o for group in required.values() for o in group if o.category=='assertion' and o.description==marker]
         failed=[c for r in report['verification_results']['results'] for c in r['checks'] if c['status']=='Failure']
@@ -293,18 +296,16 @@ def kani_run(suite):
             'Kani negative failed away from its designated assertion')
     (out/'qualification.json').write_text(json.dumps({'checkout':checkout,'summary':summary,'actualExit':result.returncode,
         'authored':{name:[o.__dict__ for o in obligations] for name,obligations in required.items()}},indent=2)+'\n')
-    print('SPARSE_PAYLOAD_KANI_PASS',json.dumps(summary),out,flush=True);return out
+    print('UNQUALIFIED_METADATA_PREFIX_EXPERIMENT_CHECKED',json.dumps(summary),out,flush=True);return out
 
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('action',choices=('positive','origin','error','success','frame','erasure','frontend','translate','native','query','query-negative','all'),default='positive',nargs='?')
+    parser.add_argument('action',choices=('positive','origin','error','success','frame','erasure','frontend','translate','native','metadata-prefix-experiment','metadata-prefix-negative-experiment','all'),default='positive',nargs='?')
     args=parser.parse_args()
     with(creusot.TEMP/'.sparse-payload.lock').open('w') as lease:
         fcntl.flock(lease,fcntl.LOCK_EX|fcntl.LOCK_NB)
-        if args.action in (*KANI_SUITES,'all'):
-            for suite in KANI_SUITES if args.action=='all' else (args.action,):kani_run(suite)
-        if args.action in KANI_SUITES:return
+        if args.action in KANI_SUITES:kani_run(args.action);return
         if args.action in ('native','all'):native_run()
         if args.action=='native':return
         for control in (None,'origin','error','success','frame','erasure') if args.action=='all' else (None if args.action in ('positive','frontend','translate') else args.action,):
