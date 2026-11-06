@@ -1,0 +1,13 @@
+#[erasure(super::sizes)]
+#[requires(4usize <= fanout && fanout <= 32usize && fanout@ % 2 == 0)]
+#[requires(min_child <= max_child && max_child <= 18446744073709551615u128)]
+#[requires(2 * (min_child@ + 1) <= max_child@ + 1)]
+#[requires(count@ + 1 <= fanout@ * (max_child@ + 1))]
+#[requires(if root { max_child@ < count@ } else { fanout@ / 2 * (min_child@ + 1) <= count@ + 1 })]
+#[ensures(2 <= result@.len() && result@.len() <= fanout@)]
+#[ensures(!root ==> fanout@ / 2 <= result@.len())]
+#[ensures(result@.len() - 1 <= count@)]
+#[ensures(forall<i> 0 <= i && i < result@.len() ==> min_child@ <= result@[i]@ && result@[i]@ <= max_child@)]
+#[ensures(forall<i> 0 <= i && i < result@.len() ==> result@[i]@ ==
+    (count@ - (result@.len() - 1)) / result@.len() +
+    (if i < (count@ - (result@.len() - 1)) % result@.len() { 1 } else { 0 }))]
