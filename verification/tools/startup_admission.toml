@@ -1,0 +1,5 @@
+[files]
+"startup-admission/kani/admission.rs" = "30892cf8b3af21fcde699fb31f05445014ac506655457224e22a0a385a4c64de"
+
+[suites.startup-admission-decision]
+"actual_generated_admission_replaces_the_gate" = ["startup-admission/kani/admission.rs::actual_generated_admission_replaces_the_gate"]
