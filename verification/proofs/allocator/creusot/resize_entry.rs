@@ -194,9 +194,11 @@ unsafe fn owning_images<const BANDS: usize, const PAGE_BANDS: usize>(
         let _old_live = old_permission.inner.live();
         let _new_live = new_permission.inner.live();
     };
+    ghost_let!(mut old_token = &mut *old_permission.inner);
+    ghost_let!(mut new_token = &mut *new_permission.inner);
     let mut caps = ghost! { RunCaps {
-        old_live: Some(&mut *old_permission.inner),
-        new_available: Some(&mut *new_permission.inner),
+        old_live: Some(&mut **old_token),
+        new_available: Some(&mut **new_token),
         new_live: None, returned_old: None,
     } };
     let mut source = ResizeSource {
@@ -221,6 +223,8 @@ unsafe fn owning_images<const BANDS: usize, const PAGE_BANDS: usize>(
             && key(caps.returned_old) == Some(old_pointer as *const [MaybeUninit<u8>]));
     }
     drop(caps);
+    drop(old_token);
+    drop(new_token);
     drop(old_permission);
     drop(new_permission);
     proof_assert!(image_outcome(refuse, *old_before, *new_before,
