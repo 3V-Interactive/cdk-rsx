@@ -119,7 +119,10 @@ def context():
     backend_code += '}\n'
     for anchor in ("pub(crate) struct ConversionGuard<'a>", "impl Drop for ConversionGuard<'_>", 'pub(crate) unsafe fn destroy<M:'):
         backend_code += take(backend, anchor) + '\n'
-    backend_code += '}\nuse backend::{Store,PhysicalDirectory,Slot,VACANT,DETACHED};\n'
+    adapter_source, _ = metadata.context()
+    adapter = complete_item(adapter_source, 'fn metadata_insert(').replace('fn metadata_insert(', 'pub(crate) fn fixture_insert(')
+    backend_code += adapter
+    backend_code += '}\nuse backend::{Store,PhysicalDirectory,Slot,fixture_insert};\n'
     scope_code = 'mod scope { use super::*; use crate::backend;\n'
     scope_code += take(scope, 'thread_local! {') + '\n'
     for anchor in ('pub(crate) struct Disposing(bool);',):
@@ -150,11 +153,9 @@ def context():
     scope_code += 'include!(' + json.dumps(str(PROOFS / 'kani/observations.rs')) + ');\n}\nuse scope::{Access,ReadScope,Scope,Detached,Upgrade};\n'
     prefix = '#![feature(allocator_api)]\n#![allow(dead_code)]\nuse std::alloc::Global as Nyxus; use std::{cell::{Cell,Ref,RefMut,RefCell},marker::PhantomData,ops::{Deref,DerefMut}}; type Result<T> = std::result::Result<T,Error>;\n'
     fixture = 'struct M; unsafe impl NyxusData for u64 {const __NYXUS_POLICY:[u8;32]=[0;32];} unsafe impl ModuleMemory for M {type Data=u64;type Children=();const CONTRACT:[u8;32]=[1;32];fn physical_contract()->[u8;32]{[2;32]}}\n'
-    adapter_source, _ = metadata.context()
-    adapter = complete_item(adapter_source, 'fn metadata_insert(').replace('fn metadata_insert(', 'fn fixture_insert(')
     epoch = complete_item(adapter_source, 'fn metadata_next_epoch(')
     fragments += [adapter, epoch]
-    return prefix + '\n'.join(declarations) + fixture + engine_code + working + frames + backend_code + scope_code + adapter + epoch, fragments
+    return prefix + '\n'.join(declarations) + fixture + engine_code + working + frames + backend_code + scope_code + epoch, fragments
 
 
 def sources():
