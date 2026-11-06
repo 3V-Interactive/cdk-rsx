@@ -236,11 +236,148 @@ def body_control():
     raise RuntimeError('Altered Hylix exact-key comparison admitted')
 
 
+def native_case(stdout, stderr, code, name):
+    expected = 'arena::tests::' + name
+    kani.require(type(code) is int and code == 0 and not stderr
+                 and '\nrunning 1 test\n' in stdout
+                 and ('test ' + expected + ' ... ok\n') in stdout
+                 and re.search(r'^test result: ok\. 1 passed; 0 failed; 0 ignored; 0 measured; '
+                               r'\d+ filtered out; finished in [0-9.]+s$', stdout, re.M),
+                 'Full-SDK native cache test did not execute exactly its declared case: ' + expected)
+
+
+def native():
+    run_receipt.checkout(ROOT)
+    paths, output = inputs(native=True), directory('native')
+    before = snapshot(paths)
+    compiler = native_witness.compiler_identity()
+    cargo = (Path(compiler['path']).parent / 'cargo').resolve()
+    binaries = {'compiler': compiler, 'cargo': {'path': str(cargo),
+                 'sha256': native_witness.executable_hash(cargo)}}
+    env, env_sources = stable_authority.native_environment(output, Path(compiler['path']))
+    env_names = ('CARGO_HOME', 'CARGO_TARGET_DIR', 'TMPDIR', 'RUSTFLAGS', 'RUSTUP_HOME',
+                 'RUSTUP_AUTO_INSTALL', 'CARGO_BUILD_TARGET', 'CARGO_UNSTABLE_CHECKSUM_FRESHNESS',
+                 'CARGO_BUILD_FINGERPRINT')
+    environment = {name: env[name] for name in env_names}
+    declared = output / 'native-tests.json'
+    declared.write_text(json.dumps(NATIVE_TESTS, indent=2) + '\n')
+    receipt = run_receipt.write(ROOT, output, {'sources': before,
+        'staged': {'native-tests.json': kani.sha(declared)}, 'binaries': binaries,
+        'scope': 'finite complete-SDK actual Arena cache/allocation/frame native tests; '
+                 'test-host snapshot restoration is not IC rollback or a formal cache ownership theorem',
+        'tests': list(NATIVE_TESTS), 'environment': environment, 'environmentSources': env_sources})
+    print('HYLIX_CACHE_NATIVE', output, flush=True)
+    metadata_command = [str(cargo), 'metadata', '--manifest-path', str(SDK / 'Cargo.toml'),
+                        '--locked', '--offline', '--format-version', '1']
+    metadata = subprocess.run(metadata_command, env=env, cwd=SDK, capture_output=True, text=True, timeout=120)
+    (output / 'metadata.stdout').write_text(metadata.stdout)
+    (output / 'metadata.stderr').write_text(metadata.stderr)
+    (output / 'metadata.exit').write_text(str(metadata.returncode) + '\n')
+    kani.require(metadata.returncode == 0, 'Native SDK locked metadata failed: ' + metadata.stderr)
+    graph = json.loads(metadata.stdout)
+    dependencies = stable_authority.dependency_snapshot(graph, SDK)
+    sealed = {name: kani.sha(output / name) for name in ('metadata.stdout', 'metadata.stderr', 'metadata.exit')}
+
+    def unchanged():
+        receipt.verify()
+        kani.require(snapshot(paths) == before, 'Native cache SDK/source changed')
+        kani.require(native_witness.compiler_identity() == compiler, 'Native cache compiler changed')
+        native_witness.executable_hash(cargo, binaries['cargo']['sha256'])
+        kani.require(all(run_receipt.regular(Path(path)) and kani.sha(Path(path)) == digest
+                         for path, digest in env_sources.items()), 'Native cache environment source changed')
+        kani.require(stable_authority.dependency_snapshot(graph, SDK) == dependencies,
+                     'Native cache registry dependency changed')
+        kani.require(all(run_receipt.regular(output / name) and kani.sha(output / name) == digest
+                         for name, digest in sealed.items()), 'Earlier native cache artifact changed')
+
+    unchanged()
+    build_command = [str(cargo), 'test', '--manifest-path', str(SDK / 'Cargo.toml'), '--locked', '--offline',
+                     '--target', kani.PIN['target'], '-p', 'cdk-rsx-engine-hylix', '--lib',
+                     '--no-run', '--message-format=json']
+    with (output / 'build.stdout').open('w') as stdout, (output / 'build.stderr').open('w') as stderr:
+        built = subprocess.run(build_command, env=env, cwd=SDK, stdout=stdout, stderr=stderr, timeout=180)
+    (output / 'build.exit').write_text(str(built.returncode) + '\n')
+    unchanged()
+    kani.require(built.returncode == 0, 'Native full-SDK Hylix test compilation failed: ' + str(output))
+    rows = [json.loads(line) for line in (output / 'build.stdout').read_text().splitlines()]
+    artifacts = [row for row in rows if row.get('reason') == 'compiler-artifact'
+                 and row.get('executable') and row['target']['name'] == 'cdk_rsx_engine_hylix'
+                 and row['target']['kind'] == ['lib'] and row['profile']['test'] is True]
+    kani.require(len(artifacts) == 1, 'Native cache build lacks one exact Hylix lib-test binary')
+    artifact = Path(artifacts[0]['executable'])
+    kani.require(artifact.parent == output / 'target' / kani.PIN['target'] / 'debug/deps'
+                 and artifact.name.startswith('cdk_rsx_engine_hylix-'), 'Native Hylix test binary leaves owned target')
+    sealed.update({name: kani.sha(output / name) for name in ('build.stdout', 'build.stderr', 'build.exit')})
+    sealed[str(artifact.relative_to(output))] = native_witness.executable_hash(artifact)
+    tests = {}
+    for index, name in enumerate(NATIVE_TESTS):
+        unchanged()
+        command = [str(artifact), '--exact', 'arena::tests::' + name]
+        case = subprocess.run(command, env=env, cwd=SDK, capture_output=True, text=True, timeout=30)
+        prefix = 'case-' + str(index)
+        for suffix, content in (('stdout', case.stdout), ('stderr', case.stderr), ('exit', str(case.returncode) + '\n')):
+            (output / (prefix + '.' + suffix)).write_text(content)
+        native_case(case.stdout, case.stderr, case.returncode, name)
+        sealed.update({prefix + '.' + suffix: kani.sha(output / (prefix + '.' + suffix))
+                       for suffix in ('stdout', 'stderr', 'exit')})
+        tests[name] = {'command': command, 'prefix': prefix, 'exit': case.returncode}
+    unchanged()
+    record = {'metadata_command': metadata_command, 'metadata_exit': metadata.returncode,
+              'build_command': build_command, 'build_exit': built.returncode, 'tests': tests,
+              'artifact': str(artifact.relative_to(output)), 'dependencies': dependencies}
+    (output / 'native.json').write_text(json.dumps(record, indent=2) + '\n')
+    external = {**dependencies, **env_sources, compiler['path']: compiler['sha256'],
+                str(cargo): binaries['cargo']['sha256']}
+    seal = checkpoint_seal.capture(output, kind='hylix-cache-native', qualification={'cases': len(tests)},
+                                   external=external)
+    print('HYLIX_CACHE_NATIVE_PASS', output, seal, flush=True)
+    return output, seal
+
+
+def audit_native(output, metadata, seal):
+    current = run_receipt.checkout(ROOT)
+    record = checkpoint_seal.verify(output, seal, factory=current['factory'], sdk=current['sdk'], tools=metadata['binaries'])
+    kani.require(record['kind'] == 'hylix-cache-native' and metadata['sources'] == snapshot(inputs(native=True)),
+                 'Native cache source closure changed')
+    compiler = native_witness.compiler_identity()
+    cargo = (Path(compiler['path']).parent / 'cargo').resolve()
+    kani.require(metadata['binaries'] == {'compiler': compiler, 'cargo': {'path': str(cargo),
+                 'sha256': native_witness.executable_hash(cargo)}}, 'Native cache tool identity changed')
+    env, sources = stable_authority.native_environment(output, Path(compiler['path']))
+    kani.require(sources == metadata['environmentSources'] and metadata['environment'] ==
+                 {name: env[name] for name in metadata['environment']}, 'Native cache environment changed')
+    data = json.loads((output / 'native.json').read_text())
+    graph = json.loads((output / 'metadata.stdout').read_text())
+    deps = stable_authority.dependency_snapshot(graph, SDK)
+    kani.require(data['dependencies'] == deps and record['external'] == {**deps, **sources,
+                 compiler['path']: compiler['sha256'], str(cargo): metadata['binaries']['cargo']['sha256']},
+                 'Native cache external input closure differs')
+    kani.require(data['metadata_exit'] == data['build_exit'] == 0
+                 and (output / 'metadata.exit').read_text() == (output / 'build.exit').read_text() == '0\n'
+                 and set(data['tests']) == set(NATIVE_TESTS) and metadata['tests'] == list(NATIVE_TESTS)
+                 and json.loads((output / 'native-tests.json').read_text()) == list(NATIVE_TESTS),
+                 'Native cache execution inventory changed')
+    artifact = output / data['artifact']
+    native_witness.executable_hash(artifact)
+    for index, name in enumerate(NATIVE_TESTS):
+        case = data['tests'][name]
+        prefix = 'case-' + str(index)
+        kani.require(case == {'command': [str(artifact), '--exact', 'arena::tests::' + name],
+                             'prefix': prefix, 'exit': 0}, 'Native cache test command changed')
+        code = int((output / (prefix + '.exit')).read_text())
+        native_case((output / (prefix + '.stdout')).read_text(),
+                    (output / (prefix + '.stderr')).read_text(), code, name)
+
+
 def audit(output, seal):
     register()
     output = Path(output).resolve()
     metadata = json.loads((output / 'inputs.json').read_text())
     current = run_receipt.checkout(ROOT)
+    if 'tests' in metadata:
+        audit_native(output, metadata, seal)
+        print('HYLIX_CACHE_AUDIT_PASS', output, seal, flush=True)
+        return
     kind = 'hylix-cache-kani' if 'suite' in metadata else 'hylix-cache-body-control'
     record = checkpoint_seal.verify(output, seal, factory=current['factory'], sdk=current['sdk'], tools=metadata['binaries'])
     kani.require(record['kind'] == kind, 'Wrong cache artifact kind')
@@ -266,7 +403,7 @@ def audit(output, seal):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('suite', choices=('all', 'body-control', 'audit', *SUITES), nargs='?', default='all')
+    parser.add_argument('suite', choices=('all', 'native', 'body-control', 'audit', *SUITES), nargs='?', default='all')
     parser.add_argument('--output', type=Path)
     parser.add_argument('--seal-sha256')
     args = parser.parse_args()
@@ -277,8 +414,9 @@ def main():
             audit(args.output, args.seal_sha256)
             return
         artifacts = []
+        if args.suite in ('all', 'native'): artifacts.append(native())
         if args.suite in ('all', 'body-control'): artifacts.append(body_control())
-        for suite in SUITES if args.suite == 'all' else (() if args.suite == 'body-control' else (args.suite,)):
+        for suite in SUITES if args.suite == 'all' else (() if args.suite in ('native', 'body-control') else (args.suite,)):
             artifacts.append(run(suite))
         for output, seal in artifacts: audit(output, seal)
         print('HYLIX_CACHE_COHORT', json.dumps({str(output): seal for output, seal in artifacts}), flush=True)

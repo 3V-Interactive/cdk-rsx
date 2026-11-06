@@ -136,5 +136,31 @@ class HylixCacheAdmission(unittest.TestCase):
                 subject.run('slab_codec_round_trip')
             capture.assert_not_called()
 
+    def test_native_cases_require_the_exact_nonempty_test_population(self):
+        name = subject.NATIVE_TESTS[0]
+        stdout = '\nrunning 1 test\ntest arena::tests::' + name + ' ... ok\n\n'
+        stdout += 'test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 50 filtered out; finished in 0.01s\n'
+        subject.native_case(stdout, '', 0, name)
+        for altered in (stdout.replace('running 1 test', 'running 0 tests'),
+                        stdout.replace(name, 'another_test'),
+                        stdout.replace('1 passed', '0 passed'),
+                        stdout.replace('0 failed', '1 failed')):
+            with self.subTest(altered=altered), self.assertRaises(RuntimeError):
+                subject.native_case(altered, '', 0, name)
+        with self.assertRaises(RuntimeError): subject.native_case(stdout, 'error', 0, name)
+        with self.assertRaises(RuntimeError): subject.native_case(stdout, '', 101, name)
+
+    def test_default_driver_runs_all_formal_native_and_body_lanes(self):
+        called = []
+        with tempfile.TemporaryDirectory() as name, patch.object(subject.kani, 'TEMP', Path(name)), \
+             patch.object(subject.sys, 'argv', ['hylix_cache.py', 'all']), \
+             patch.object(subject, 'native', side_effect=lambda: (called.append('native') or ('native', 'seal'))), \
+             patch.object(subject, 'body_control', side_effect=lambda: (called.append('body') or ('body', 'seal'))), \
+             patch.object(subject, 'run', side_effect=lambda suite: (called.append(suite) or (suite, 'seal'))), \
+             patch.object(subject, 'audit') as audit:
+            subject.main()
+        self.assertEqual(called, ['native', 'body', *subject.SUITES])
+        self.assertEqual(audit.call_count, len(called))
+
 
 if __name__ == '__main__': unittest.main()
