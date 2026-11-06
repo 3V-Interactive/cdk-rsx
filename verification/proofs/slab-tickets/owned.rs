@@ -309,11 +309,12 @@ fn owning_tickets_witness(mut image: TicketImage) {
     let (slab,payload,parts) = ticket_parts_proof(&mut image);
     let (mut header,mut bytes) = ghost! {let TicketParts {header,bytes}=parts.into_inner();(header,bytes)}.split();
     let before = snapshot!(bytes.inner.val_unsized()@);
-    let (c0,mut a0)=ghost!{bytes.inner.split_at_mut(8)}.split();
-    let (c1,mut a1)=ghost!{a0.inner.split_at_mut(8)}.split();
-    let (c2,mut a2)=ghost!{a1.inner.split_at_mut(8)}.split();
-    let (c3,mut a3)=ghost!{a2.inner.split_at_mut(8)}.split();
-    let (c4,rest)=ghost!{a3.inner.split_at_mut(8)}.split();
+    let cell_cut=snapshot!(8); let user_cut=snapshot!(1);
+    let (c0,mut a0)=ghost!{bytes.inner.split_at_mut(cell_cut.into_ghost().into_inner())}.split();
+    let (c1,mut a1)=ghost!{a0.inner.split_at_mut(cell_cut.into_ghost().into_inner())}.split();
+    let (c2,mut a2)=ghost!{a1.inner.split_at_mut(cell_cut.into_ghost().into_inner())}.split();
+    let (c3,mut a3)=ghost!{a2.inner.split_at_mut(cell_cut.into_ghost().into_inner())}.split();
+    let (c4,rest)=ghost!{a3.inner.split_at_mut(cell_cut.into_ghost().into_inner())}.split();
     let rest_before=snapshot!(rest.inner.val_unsized()@);
     let _=snapshot!((slab as *const MaybeUninit<u8>).offset_logic_assoc(32,8));
     let _=snapshot!((slab as *const MaybeUninit<u8>).offset_logic_assoc(32,16));
@@ -327,25 +328,29 @@ fn owning_tickets_witness(mut image: TicketImage) {
     let mut owner=ghost!{SlabOwner{cells:[Some(c0.into_inner()),None,Some(c2.into_inner()),Some(c3.into_inner()),Some(c4.into_inner())]}};
     // The caller no longer owns independent c0/c2/c3/c4 guards: their unique
     // capabilities have moved completely into SlabOwner slots.
-    let (mut nr,np)=ghost!{neighbor.cell.inner.split_at_mut(1)}.split();
+    let (mut nr,np)=ghost!{neighbor.cell.inner.split_at_mut(user_cut.into_ghost().into_inner())}.split();
     ghost_let!(mut neighbor_token=&mut *nr.inner);
     let neighbor_view=unsafe{bytes_view(neighbor_pointer,1,ghost!(&mut **neighbor_token))};
     let neighbor_before=snapshot!(neighbor_view@);
     let mut heap=Heap{partial_heads:[[ptr::null_mut();77];2],pages:[[ptr::null_mut();8];1]};
-    heap.partial_heads[0][0]=slab;
+    unsafe {
+        heap.link_checked(slab,0,ghost!(&mut *header.inner));
+        heap.unlink_checked(slab,0,ghost!(&mut *header.inner));
+        heap.link_checked(slab,0,ghost!(&mut *header.inner));
+    }
     let heap_before=snapshot!(heap);
     let p2=unsafe{heap.pop_checked(slab,0,0,ghost!(2usize),ghost!(0u16),ghost!(&mut *header.inner),
         ghost!(&*owner.cells[2].as_ref().unwrap().inner))};
     let mut ticket2=ghost!{take_cell(&mut *owner,2,p2)};
     proof_assert!(key(owner.cells[2]) == None);
-    let (mut r2,pad2)=ghost!{ticket2.cell.inner.split_at_mut(1)}.split();
+    let (mut r2,pad2)=ghost!{ticket2.cell.inner.split_at_mut(user_cut.into_ghost().into_inner())}.split();
     ghost_let!(mut token2=&mut *r2.inner);
     let user2=unsafe{bytes_view(p2,1,ghost!(&mut **token2))};
     user2[0]=MaybeUninit::new(0x5a);
     let p0=unsafe{heap.pop_checked(slab,0,0,ghost!(0usize),ghost!(3u16),ghost!(&mut *header.inner),
         ghost!(&*owner.cells[0].as_ref().unwrap().inner))};
     let mut ticket0=ghost!{take_cell(&mut *owner,0,p0)};
-    let (mut r0,pad0)=ghost!{ticket0.cell.inner.split_at_mut(1)}.split();
+    let (mut r0,pad0)=ghost!{ticket0.cell.inner.split_at_mut(user_cut.into_ghost().into_inner())}.split();
     ghost_let!(mut token0=&mut *r0.inner);
     let user0=unsafe{bytes_view(p0,1,ghost!(&mut **token0))};
     user0[0]=MaybeUninit::new(0xc0);
