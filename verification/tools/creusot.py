@@ -81,6 +81,14 @@ ORIGINAL_SOURCE_GOALS = {
        for ty in ('Config', 'Owner', 'PoolError', 'Run')},
 }
 MODEL_CONTROLS = {
+    'claim-chain-first-one-model': ('resource_admission.rs',
+        'drop(whole);\n    Ok(second)',
+        'drop(whole);\n    proof_assert!(first.start != 1usize || first.start == second.start);\n    Ok(second)',
+        'provider/resource_admission/committed_claim_borrowed_image'),
+    'claim-chain-first-two-model': ('resource_admission.rs',
+        'drop(whole);\n    Ok(second)',
+        'drop(whole);\n    proof_assert!(first.start != 2usize || first.start == second.start);\n    Ok(second)',
+        'provider/resource_admission/committed_claim_borrowed_image'),
     'claim-chain-internal-model': ('resource_admission.rs',
         'drop(whole);\n    Ok(second)',
         'drop(whole);\n    proof_assert!(first.start == second.start);\n    Ok(second)',
