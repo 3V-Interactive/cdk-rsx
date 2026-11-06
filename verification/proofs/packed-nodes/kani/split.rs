@@ -1,7 +1,7 @@
 use super::*;
 
 #[kani::proof]
-#[kani::unwind(610)]
+#[kani::unwind(300)]
 fn overflow_split_and_rejoin_preserve_source_order() {
     let leaf = kani::any::<bool>();
     let raw: [u8; MAX_BYTES] = kani::any();

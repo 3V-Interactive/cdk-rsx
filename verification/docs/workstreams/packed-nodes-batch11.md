@@ -16,7 +16,9 @@ and write identities. The unused CODEC_POLICY hash is supplied zero.
 
 The callers construct arbitrary initialized images with valid header/count/leaf
 geometry, then check independent row/child/byte sequence relations through open,
-close, truncate, copy and merge. Symbolic observers range over every permitted
+close, truncate, copy and merge. Inputs use real reserved600-byte Vec workspaces;
+only the exact live prefix is initialized. Source allocator growth is not proved.
+Symbolic observers range over every permitted
 position; headers and the initialized-prefix length are checked separately.
 Opened entry/right-child gaps are not live owners and their contents remain
 unspecified until filled. Removed/truncated bytes are no longer interpreted.
@@ -51,7 +53,9 @@ python3 verification/tools/packed_nodes.py audit --output ORIGINAL_OUTPUT --seal
 ```
 
 Run from clean committed source using existing isolated pinned Kani. Normal
-90-second caps and all default safety checks remain enabled; unwind610 bounds
-the largest initialized byte prefix and library byte comparisons. Generated
+90-second caps and all default safety/unwind checks remain enabled. Bounds are
+8 for non-growing operations,20 for opening at most18 bytes,560 for a general
+merge growing at most558 bytes,300 for the fixed split/rejoin and40 for its
+small child-negative merge. Generated
 source/reports/logs/receipts remain ignored for integration review and cleanup.
 The runtime-fix counter remains2; proof and admission repairs are separate.

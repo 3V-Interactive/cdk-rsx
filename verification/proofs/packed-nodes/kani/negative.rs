@@ -1,7 +1,7 @@
 use super::*;
 
 #[kani::proof]
-#[kani::unwind(610)]
+#[kani::unwind(20)]
 fn negative_open_does_not_shift_rows() {
     let raw: [u8; MAX_BYTES] = kani::any();
     let mut node = supplied_node(2, false, &raw);
@@ -12,7 +12,7 @@ fn negative_open_does_not_shift_rows() {
 }
 
 #[kani::proof]
-#[kani::unwind(610)]
+#[kani::unwind(8)]
 fn negative_copy_uses_adjacent_value() {
     let raw: [u8; MAX_BYTES] = kani::any();
     let source = supplied_node(2, true, &raw);
@@ -25,7 +25,7 @@ fn negative_copy_uses_adjacent_value() {
 }
 
 #[kani::proof]
-#[kani::unwind(610)]
+#[kani::unwind(40)]
 fn negative_merge_duplicates_first_right_child() {
     let a: [u8; MAX_BYTES] = kani::any();
     let b: [u8; MAX_BYTES] = kani::any();

@@ -43,7 +43,10 @@ type M = Map<u8, u8>;
 const MAX_BYTES: usize = NODE_HEADER + (M::CAPACITY + 1) * 2 + (M::CAPACITY + 2) * Block::SIZE;
 
 fn supplied_node(count: usize, leaf: bool, raw: &[u8; MAX_BYTES]) -> EncodedNode {
-    let mut bytes = raw[..M::encoded_size(count, leaf)].to_vec();
+    // A real reserved workspace; only the exact encoded prefix is initialized.
+    // This avoids reopening allocator growth while checking plane movement.
+    let mut bytes = std::vec::Vec::with_capacity(MAX_BYTES);
+    bytes.extend_from_slice(&raw[..M::encoded_size(count, leaf)]);
     bytes[..2].copy_from_slice(&(count as u16).to_le_bytes());
     bytes[2] = u8::from(leaf);
     EncodedNode { bytes, count, leaf }
