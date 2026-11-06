@@ -182,13 +182,13 @@ consumer or make relocated evidence fresh.
 | 0. Execution semantics | Rust/compiler memory semantics, target widths, IC memory/grow/rollback behavior | Explicit trust; native/wasm32/wasm64 config compilation and a specific actual wasm32 header witness do not prove general target refinement | Every later brick |
 | 1. Physical bytes and capabilities | Live disjoint ranges, correct observations, byte/word correspondence, zeroing and byte preservation, resource construction/transport | Selected raw bodies checked on native 24-byte objects; metadata-only byte permissions and fixed native owner/root/payload composition checked by components; generic physical primitives, built-in Vec/Wasm admission, growth and live payload transport remain conditional | Main/stable providers and typed access |
 | 2. Address geometry and page authority | Checked arithmetic, exact runs, nonoverlap, Control protection, validation, reclamation and counts | 25 source-linked Pool methods checked conditionally; committed Runtime success, validity, exact runs and metadata frames compose for one actual call and an owning repeated caller; general provider/payload transport and some whole-function termination remain open | PageSource adapters and allocation engine |
-| 3. Buddy spans and bins | Valid free forest, reserved/live/free partition, exact split/coalesce and local/global membership | Actual split/coalescing and nonfinal release ingredients checked; supplied-owner existing-bin order-six/seven transition connects to a local MaybeUninit span; general provisioning, external live-span embedding and acquire/release histories remain open | Slab span ownership and direct allocations |
-| 4. Slab slots | Disjoint live/free/bump slots, valid free chains, live counts, list membership and exact release | Conditional chain model plus source-selected owning ordinary class-0/15 pop/release/reuse with live neighboring loans and three-header list frames; supplied span and explicit raw/link premises remain; fresh origin, all classes, final return and arbitrary capability histories open | Allocator/GlobalAlloc, owning values |
+| 3. Buddy spans and bins | Valid free forest, reserved/live/free partition, exact split/coalesce and local/global membership | Actual split/coalescing and nonfinal release ingredients checked; supplied-owner existing-bin and order-0/1 multi-split transitions connect to locally owned MaybeUninit spans; general provisioning, typed header initialization, external live-span embedding and acquire/release histories remain open | Slab span ownership and direct allocations |
+| 4. Slab slots | Disjoint live/free/bump slots, valid free chains, live counts, list membership and exact release | Conditional chain model, source-selected ordinary class-0/15 clients and five-cell class-0 capability transfer/rejoin with live neighbors; supplied typed span and explicit raw/link premises remain; fresh origin, all classes/full capacity, final return and arbitrary capability histories open | Allocator/GlobalAlloc, owning values |
 | 5. Allocation facade | Layout/alignment, zeroed allocation, failure preservation, resize prefix, ownership token consumption | Ordinary `<2,1>`/hinted `<3,2>` selected-direct resize at the fixed 37→65537-byte, 64-KiB-aligned layout pair composes over supplied MaybeUninit image loans with tail/retirement/refusal frames; arms specialize `&mut ResizeSource` and the caller supplies MIXED priority; full Heap entry, general provider refinement and actual Nyxus grow_zeroed remain open | Runtime heap and Nyxus |
 | 6. Stable storage | Exclusive lease, rounded growth, byte-range bounds, allocation ownership, codecs and flush discipline | Full-domain capacity/I/O bounds and scalar sequencing checked; actual adapter writes on native objects through 4 GiB minus one and reads through 255 bytes; actual lease lifetime checked under a supplied 16-byte native authority; IC-world resource, general lifecycle/VM byte refinement, arenas/codecs/flush open | Hylix and Minima |
 | 7. Owning containers | Element initialization/drop, unique ownership, iterator/borrow lifetime and structural invariants | Retained-region arithmetic and 32-byte projections checked with exact native loan rejection tests; general element/drop/structural and lifetime proofs remain open | Engine collections and module values |
-| 8. Store ownership | One root, private module identity, generation/epoch safety, attachment retirement and scoped access | Selected directory/epoch metadata components and finite reuse clients checked; outer health/borrow, actual bind, physical-cell/tree ownership, guards/drop and full conversion refinement remain open | Application memories and upgrades |
-| 9. Admission and upgrades | Signature checked before interpretation; converters preserve ownership and retire old data exactly once | Checked runtime lifecycle rules; application/domain proof open | Restored modules and services |
+| 8. Store ownership | One root, private module identity, generation/epoch safety, attachment retirement and scoped access | Directory/epoch components plus selected actual binding/guard/drop under a supplied typed cell and global loan premises; actual Core/Active/frame/tree ownership, derived loan premises and full conversion refinement remain open | Application memories and upgrades |
+| 9. Admission and upgrades | Signature checked before interpretation; converters preserve ownership and retire old data exactly once | Actual emitted decision checked with fixed catalog values; controlled emitted wrappers and finite canonical wasm64 Nyxus upgrade/rollback witness pass; general converter/engine/data-preservation and installed composition proofs remain open | Restored modules and services |
 | 10. Ashroot and protocols | Primary/index/FK correspondence, bounded encoding, exact retry bytes and durable workflow identities | Actual planner admit/charge has a conditional modular proof; full planner closure, table/index/FK and workflow invariants remain open | Application integrity and orchestration |
 
 ```mermaid
@@ -315,6 +315,14 @@ compiler, wasm32/wasm64 layout or IC binary.
 
 ## Priority after these checkpoints
 
+The [memory-integrity priority](memory-integrity.md) defines the public target:
+running operations preserve live data, and a supported installed migration
+produces either the specified valid successor or the prior state. Memory and
+upgrade-preservation proofs advance in parallel. Full data-structure behavior
+then precedes Ashroot integrity; unrelated protocol/workflow/crypto breadth is
+deferred. Essential container lifetime and bounds contracts remain part of the
+memory work.
+
 1. Admit actual built-in providers. WasmBacking is a unit type: changing VM pages
    need a nonduplicable world resource or erased carrier tied to System API
    observations. A pure receiver-only page function cannot supply it. Prove
@@ -337,12 +345,18 @@ compiler, wasm32/wasm64 layout or IC binary.
    Extend bounded adapter byte effects to their arenas, working sets, mappings,
    generations, codecs and flush discipline. Minima also consumes Nyxus metadata
    ownership; independent assumed allocators cannot own the same stable bytes.
-6. Lift those contracts into Store privacy, attachment/drop and frame lifetimes,
-   then signature-before-interpretation, synchronous upgrades and Ashroot integrity.
-   Wire parsing and executor/task lifecycles retain their own obligations.
+6. Lift those contracts into actual Store privacy, attachment/drop and frame
+   lifetimes. In parallel, connect signature-before-interpretation to owner-local
+   conversion, engine completion, transient rebinding and final catalog
+   publication. Prove specified data preservation and the installed-upgrade
+   abort boundary. Full collection behavior and Ashroot integrity follow;
+   no memory loan, guard, view or active Store frame crosses await. Upgrades
+   require the admitted quiescent state; owned allocations may stay live across
+   calls and await under their allocator contract.
 
-This is a dependency order. Independent arithmetic and codec lemmas may proceed
-in parallel, while their ownership and execution assumptions remain explicit.
+This is a dependency order, not a requirement to finish every lower proof before
+starting an upgrade consumer. Independent proofs may proceed in parallel while
+their ownership, data relations and execution assumptions remain explicit.
 
 ## Recommended follow-up split
 
@@ -355,6 +369,12 @@ in parallel, while their ownership and execution assumptions remain explicit.
    initialization, release, resize prefixes and failure preservation.
 4. **Stable lease and engine ownership:** one actual stable domain, Hylix/Minima
    byte ownership and coherent capacity, then engine/container/Store handoffs.
+5. **Store conversion and retirement:** actual global frames and loan absence,
+   exact old/new binding and destructor transition, adopted children and deferred
+   orphan retirement; derive the premises currently supplied by typed-cell clients.
+6. **Migration preservation and publication:** specified old-to-new values/keys/
+   child graph, engine flush and transient rebinding before target publication,
+   fatal failure to IC rollback; real installed witnesses for each engine.
 
 Each checkpoint needs source linkage, complete fresh reports, reachable cases,
 exact negatives and concise reproducible notes. No raw reports, binaries,

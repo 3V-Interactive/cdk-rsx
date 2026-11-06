@@ -4,6 +4,11 @@ Formal verification plans, specifications, proof harnesses and verification tool
 runners live here. Product implementation stays in the SDK. Verification should
 preserve production algorithms, layouts and instruction costs.
 
+The current [verification priority](docs/memory-integrity.md) is running-memory
+integrity and data-preserving synchronous migrations. Advance those tracks in
+parallel; full data-structure functionality and Ashroot follow their memory
+ownership foundations.
+
 Start with the [bottom-up foundation map](docs/foundation.md) for the complete
 dependency order and next proof producers. The [post-batch-8 proposal](docs/next-batch9.md)
 selects ten small ownership/runtime contracts and ready reserves. Its
