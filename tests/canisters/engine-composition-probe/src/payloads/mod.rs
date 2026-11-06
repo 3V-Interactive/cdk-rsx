@@ -48,6 +48,12 @@ impl<A: Access> View<'_, A> {
             false
         };
         Ok(MinimaSnapshot {
+            schema: {
+                #[cfg(feature = "v2")]
+                { data.migration }
+                #[cfg(not(feature = "v2"))]
+                { 1 }
+            },
             values,
             owner: fixed(&data.slots.identity()),
             current_slot: if data.initialized {
@@ -124,4 +130,10 @@ impl View<'_, Scope<'_>> {
         data.revision = salt;
         Ok(())
     }
+}
+
+#[cfg(feature = "v2")]
+pub(crate) fn descriptor_v1(access: &impl Access, child: ModuleRef<memory::v1::Memory>)
+    -> Result<cdk_rsx_engine_minima::Root> {
+    Ok(child.read(access, &memory::v1::KEY)?.arena.clone())
 }
