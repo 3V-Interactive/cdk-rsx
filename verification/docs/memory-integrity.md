@@ -12,6 +12,12 @@ progress against the guarantees below; proof-file and tool-test counts do not
 measure application correctness.
 The [tenth batch](parallel-batch10.md) records eight reviewed memory and
 migration components against this map, with their remaining composition gaps.
+The [eleventh batch](parallel-batch11.md) is extending the actual ownership
+connections. Its reviewed components cover selected same-image final return,
+cache/codec histories, typed child transitions, decoded-record handoffs,
+packed-node byte movement and migration shape. Each retains its supplied
+resources, source projections and explicit lower laws; these are components of
+the guarantees below, not complete allocator, engine, Store or upgrade proofs.
 
 ## Required public guarantees
 
