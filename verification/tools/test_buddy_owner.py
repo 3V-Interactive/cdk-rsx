@@ -63,6 +63,17 @@ class OwnedAcquireSource(unittest.TestCase):
             self.assertIn('type Heap=AllocatorHeap<2,1>;', text)
             self.assertIn('let page = self.pages[band][previous_bin];', text)
             self.assertNotIn('    partial:', text)
+            self.assertNotIn('proof_release_', text)
+            self.assertNotIn('mod coverage', text)
+            base=(output/'src/buddy.rs').read_text()
+            self.assertNotIn('free_count_checked',base)
+            self.assertNotIn('coalesce',base)
+            self.assertNotIn('mod steps',base)
+            self.assertNotIn('minimum', (output/'src/numeric.rs').read_text())
+            self.assertEqual(len(owner.EXPECTED),15)
+            for name in owner.BASE_HELPERS:
+                self.assertIn('fn '+name+'_proof(',base)
+
 
 
 if __name__ == '__main__':

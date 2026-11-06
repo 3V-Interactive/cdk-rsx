@@ -147,8 +147,19 @@ def is_digest(value):
 
 
 def verify_producers(producers, source_before, paths, tool, sdk, factory):
-    kani.require(set(producers) == set((*NATIVE_SUITES,*COUNTER_SUITES)),
+    kani.require(type(producers) is dict and set(producers) == set((*NATIVE_SUITES,*COUNTER_SUITES)),
                  'Missing source bin/counter producer')
+    _verify_records(producers, source_before, paths, tool, sdk, factory)
+
+
+def verify_bins(producers, source_before, paths, tool, sdk, factory):
+    """Consume only the fixed complete native link/unlink/rebin family."""
+    kani.require(type(producers) is dict and set(producers) == set(NATIVE_SUITES),
+                 'Missing or extra source bin producer; duplicate suite collections are refused')
+    _verify_records(producers, source_before, paths, tool, sdk, factory)
+
+
+def _verify_records(producers, source_before, paths, tool, sdk, factory):
     kani.require(source_before == {str(p.relative_to(ROOT)):kani.sha(p) for p in paths},
                  'Global/native inputs changed')
     kani.require(sdk==kani.git(ROOT/'cdk-rsx','rev-parse','HEAD')
