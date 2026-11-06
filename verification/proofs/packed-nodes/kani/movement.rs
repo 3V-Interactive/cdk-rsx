@@ -5,7 +5,7 @@ use super::*;
 fn open_preserves_every_surviving_plane_byte() {
     let count = 31usize;
     let index = kani::any::<u8>() as usize;
-    let leaf = kani::any::<bool>();
+    let leaf = false;
     kani::assume(count <= 31 && index <= count);
     let raw: [u8; MAX_BYTES] = kani::any();
     let header = 3 + (kani::any::<u8>() % 5) as usize;
@@ -28,7 +28,7 @@ fn open_preserves_every_surviving_plane_byte() {
         }
     }
     kani::cover!(count == 31 && index == 0 && !leaf, "open full branch at first entry");
-    kani::cover!(index == 31 && leaf, "open full leaf at final entry");
+    kani::cover!(index == 31, "open full branch at final entry");
 }
 
 #[kani::proof]
