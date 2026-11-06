@@ -12,4 +12,4 @@ small_release = "5d028e9870ecf6f3417ff39ca3c70c14560ec5b7b7f7bfed45bcde8a3e5d7b6
 "slab-lifetime/harnesses.rs" = "564309e385421981301092369b6da1aa9b89dcb3bc5c536603e408a7b1cab11e"
 "slab-lifetime/native.rs" = "20399d979b32e775f00b336ecaa6ced12ed22fd3bb99f8aac8a60626296322e9"
 "slab-lifetime/negative.rs" = "5302fb2269cfa9a9b51d173e48039a2f57adee2738466e844f2ed976bc302699"
-"slab-lifetime/owned.rs" = "12f9353b52bd3efaa63932853052060b89b0971305d4a2f78289e7bc3c646d24"
+"slab-lifetime/owned.rs" = "f5a148b61934db94107bcd1b193eb14792ab52c184452e5a0ecae3f5212d0482"
