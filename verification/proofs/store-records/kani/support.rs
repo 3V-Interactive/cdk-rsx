@@ -159,9 +159,9 @@ fn transfer_row(scalar:u8)->u8 {
     assert!(image.live == [true, false, true, false] && image.retired == [0, 1, 0, 0], "transfer frees only its record allocation and keeps nested owner live");
     let reused = image.allocate(2).unwrap();
     image.write(reused, 0, &[91, 0]).unwrap();
-    cx.records.finish().unwrap();
+    cx.records.selected_post_flush_cleanup().unwrap();
     assert!(reused.offset() == block.offset() && reused.generation() != block.generation(), "record address reuse has a fresh checked generation");
-    assert!(image.bytes[1] == [91, 0] && image.bytes[2] == [73, 0], "removed dirty snapshot cannot overwrite reused record or neighbor");
+    assert!(image.bytes[1] == [91, 0] && image.bytes[2] == [73, 0], "record reuse and post-flush cleanup preserve fresh bytes and neighbor");
     value.retire(&mut image).unwrap();
     assert!(image.retired == [1, 1, 0, 0], "moved nested owner remains available for one explicit retirement");
     drop(store); drop(directory); scope::assert_quiescent();

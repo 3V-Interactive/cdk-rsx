@@ -4,7 +4,7 @@
 "store-records/kani/positive.rs" = "bda97d443c45d562c596bd9ff66eeda974dbc36030a04fb09a3a304ac18b0ee4"
 "store-records/kani/scope.rs" = "63fcc7739ade9a0b259de5075353c737e8a9c2fbc9a143a0c21a5a8c919ca9d7"
 "store-records/kani/storage.rs" = "f852d4f51c5fa31f3501c20bca644b76ac983358be083f212efaf8ef0ede020a"
-"store-records/kani/support.rs" = "29384c9b2506d1532a4a6dd87d78503aa1919b2f6a965f3aa6edceffc1d19044"
+"store-records/kani/support.rs" = "be8ea7d835c10f3852b5375a73bb05897871525c980af97917df997cbda0701d"
 
 [suites.store-records-pipeline-research]
 "hylix::proofs::actual_boxed_cache_survives_growth_and_loan_refusal" = ["store-records/kani/positive.rs::actual_boxed_cache_survives_growth_and_loan_refusal", "store-records/kani/support.rs::cache_growth"]

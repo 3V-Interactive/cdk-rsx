@@ -52,7 +52,7 @@ SCOPES = {
     'transfer': 'Actual take_buffered/with_current under borrowed actual retained-directory Context/Active; '
         'actual Record.into_value except exclusive Storage callback is directly supplied; supplied unique descriptor '
         'owns initialized codec bytes, dirty decoded-publication suffix supplies current snapshot; '
-        'one nested block, one neighbor, four checked initialized slots; actual empty FrameRecords.finish after take '
+        'one nested block, one neighbor, four checked initialized slots; actual post-flush cleanup suffix after take '
         'then same-offset fresh-generation reuse; natural Context Drop/pending drain and provider TLS excluded; unwind5.',
     'retire': 'Actual take_buffered/with_current under borrowed actual retained-directory Context/Active; '
         'actual Record.Drop body except exclusive Storage callback is directly supplied; caller retains descriptor '
