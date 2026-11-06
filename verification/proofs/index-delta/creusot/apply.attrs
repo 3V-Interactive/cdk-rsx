@@ -1,0 +1,5 @@
+#[erasure(super::apply)]
+#[requires(stdlib::injective::<K>() && stdlib::injective::<I>())]
+#[ensures((^storage).contents() == updated((*storage).contents(), id.deep_model(), delta.old.deep_model(), delta.new.deep_model()))]
+#[ensures((^storage).additions() == (*storage).additions() + if delta.old.deep_model() != delta.new.deep_model() && delta.new.deep_model() != None { 1 } else { 0 })]
+#[ensures((^storage).removals() == (*storage).removals() + if delta.old.deep_model() != delta.new.deep_model() && delta.old.deep_model() != None { 1 } else { 0 })]
