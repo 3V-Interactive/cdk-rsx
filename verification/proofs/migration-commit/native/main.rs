@@ -4,6 +4,8 @@ include!("lifecycle.rs");
 mod frames {
     use std::{cell::RefCell,marker::PhantomData};
     type Result<T> = std::result::Result<T,()>;
+    struct Error;
+    impl Error { #[allow(non_upper_case_globals)] const Hylix:()=(); }
     #[derive(Default)] pub struct Store;
     pub struct Scope<'s> { cx:&'s Context<'s>, marker:PhantomData<&'s ()> }
     struct Entry { identity:u8, destroy:fn(&Context<'_>,u8)->Result<()> }

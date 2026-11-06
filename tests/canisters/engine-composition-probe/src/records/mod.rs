@@ -50,6 +50,12 @@ impl<A: Access> View<'_, A> {
         let mut carriers = cdk_rsx_engine_hylix::encode(&data.entries);
         carriers.extend_from_slice(&cdk_rsx_engine_hylix::encode(&data.blob));
         Ok(HylixSnapshot {
+            schema: {
+                #[cfg(feature = "v2")]
+                { data.migration }
+                #[cfg(not(feature = "v2"))]
+                { 1 }
+            },
             keys,
             values,
             blob: data.blob.to_transient(),

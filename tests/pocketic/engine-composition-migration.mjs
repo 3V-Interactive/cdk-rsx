@@ -49,6 +49,7 @@ async function artifact(name) {
 }
 function assertValues(state, salt, count = 256) {
   salt = BigInt(salt);
+  assert.equal(state.minima.schema,state.migration);assert.equal(state.hylix.schema,state.migration);
   assert.deepEqual(state.minima.values, Array.from({length: count}, (_, index) => BigInt(index) * 17n + salt * 1009n + 3n));
   assert.deepEqual(state.hylix.keys, Array.from({length: count}, (_, index) => BigInt(index)));
   assert.deepEqual(state.hylix.values, Array.from({length: count}, (_, index) => BigInt(index) * 31n + salt * 1013n + 7n));
@@ -91,7 +92,7 @@ try {
   for (const name of ['v1', 'v2', 'fail-migration']) artifacts[name] = await artifact(name);
   assert.deepEqual(artifacts.v1.manifest.features, []);
   assert.deepEqual(artifacts.v2.manifest.features, ['v2']);
-  assert.deepEqual(artifacts['fail-migration'].manifest.features, ['fail-migration']);
+  assert.deepEqual(artifacts['fail-migration'].manifest.features, ['fail-migration', 'v2']);
   for (const entry of Object.values(artifacts)) {
     assert.equal(entry.manifest.commit, artifacts.v1.manifest.commit);
     assert.equal(entry.manifest.canonicalBuild.target, artifacts.v1.manifest.canonicalBuild.target);
@@ -125,7 +126,7 @@ try {
 
   await upgrade(id, artifacts.v2); app=actor(id,artifacts.v2);
   let target=await app.snapshot(); assertValues(target,1); assert.equal(target.migration,2n);
-  const payloadState=({allocated_blocks,physical_bytes,...value})=>value;
+  const payloadState=({allocated_blocks,physical_bytes,schema,...value})=>value;
   assert.deepEqual(payloadState(target.minima),payloadState(old.minima),'all unchanged Minima carriers, slots and payloads survive owner conversion');
   assert.deepEqual(target.hylix.keys,old.hylix.keys);assert.deepEqual(target.hylix.values,old.hylix.values);
   assert.deepEqual(target.hylix.blob,old.hylix.blob);

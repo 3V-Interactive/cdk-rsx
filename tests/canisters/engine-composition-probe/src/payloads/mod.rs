@@ -48,6 +48,12 @@ impl<A: Access> View<'_, A> {
             false
         };
         Ok(MinimaSnapshot {
+            schema: {
+                #[cfg(feature = "v2")]
+                { data.migration }
+                #[cfg(not(feature = "v2"))]
+                { 1 }
+            },
             values,
             owner: fixed(&data.slots.identity()),
             current_slot: if data.initialized {
