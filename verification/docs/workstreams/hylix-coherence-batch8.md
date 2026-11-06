@@ -31,9 +31,10 @@ The actual finish experiment starts from two admitted dirty residents with fixed
 eight-byte intervals and an exclusive initialized 1KiB native Memory fixture.
 Payload words outside those intervals are zero, matching the admitted provider;
 the two dirty words are arbitrary.
-On normal return it must write each interval once, empty the dirty vector,
+Its proposed normal-return contract is to write each interval once, empty the dirty vector,
 clear ranges and frame all other provider bytes. The fixture uses retained clean
-buffers. Provider mutation Err must abort; a native finite client checks that
+buffers; this actual-map experiment remains unqualified. Provider mutation Err
+must abort; a native finite client checks that
 an earlier successful write and the failed write's partial prefix remain
 visible before the entire failed image is abandoned. This is not rollback.
 
@@ -49,6 +50,19 @@ The actual-map repeated-mark attempt at factory `072f863b`/SDK16,
 HashMap/SIMD symbolic execution with no completed checks. It remains unqualified
 and is not repeated unchanged. The method-local lookup seams above are the
 explicit fallback; they do not establish an actual State/cache theorem.
+
+The local predicate's first form at `292d73d7`,
+`20261106T005307Z-mark-d6932e2b`, also reaches the unchanged 90-second cap with
+no completed checks because length-dependent scans expand under unwind66. An
+exact two-position predicate removes those impossible scan iterations without
+changing the admitted states or lowering the checked word-owner bound. Local
+mark/remove then pass at `9d39f32c`; those preliminary receipts retain that source.
+
+Actual finish at `9d39f32c`, `20261106T005627Z-finish-54cd1da5`, reaches the normal
+90-second cap in std HashMap symbolic execution, with no completed checks. It is
+retained as explicit `finish-research` and excluded from default `all` acceptance.
+Finish, actual map lookup/removal, cache/provider origin and the complete cache
+history remain formal seams. Native success does not close them.
 
 The runner seals complete source, canonical staging, tool identities and fresh
 independent assertion/cover inventories before verification. Three controls

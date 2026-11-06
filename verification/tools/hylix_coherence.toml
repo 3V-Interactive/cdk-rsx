@@ -10,7 +10,7 @@
 [suites.hylix-coherence-remove]
 "working_set::proofs::selected_detached_nonlast_remove_frames_pinned_neighbor" = ["hylix-coherence/kani/remove.rs::selected_detached_nonlast_remove_frames_pinned_neighbor"]
 
-[suites.hylix-coherence-finish]
+[suites.hylix-coherence-finish-research]
 "working_set::proofs::actual_finish_writes_each_admitted_interval_once_and_clears_dirty" = ["hylix-coherence/kani/finish.rs::actual_finish_writes_each_admitted_interval_once_and_clears_dirty"]
 
 [suites.hylix-coherence-identity-negative]
