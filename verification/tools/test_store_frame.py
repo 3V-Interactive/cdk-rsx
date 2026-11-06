@@ -80,7 +80,7 @@ class StoreFrameAdmission(unittest.TestCase):
                         subject.validate_report(changed, suite, int(suite in subject.NEGATIVES), manifest)
 
     def test_unreachable_required_obligations_are_refused(self):
-        for suite in ('controls', 'epoch'):
+        for suite in ('controls',):
             report, manifest = self.report(suite)
             for i, row in enumerate(report['verification_results']['results']):
                 for j, check in enumerate(row['checks']):

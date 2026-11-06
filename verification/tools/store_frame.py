@@ -26,19 +26,17 @@ DATA = ROOT / 'cdk-rsx/ver1/crates/cdk-rsx-engine-nyxus/src/data.rs'
 CHILDREN = metadata.LIB.with_name('children.rs')
 SUITES = {
     'controls': ('controls.rs', ('actual_context_active_and_loan_controls_from_real_core',)),
-    'epoch': ('controls.rs', ('actual_core_epoch_resolution_rejects_old_binding_in_active_context',)),
 }
 NEGATIVES = {
     'context-negative': ('negative_other_store_can_enter_during_active_context', 'NEGATIVE_CONTROL_STORE_FRAME_CONTEXT'),
     'loan-negative': ('negative_forgotten_loan_passes_fence', 'NEGATIVE_CONTROL_STORE_FRAME_LOAN'),
-    'epoch-negative': ('negative_stale_binding_resolves_after_epoch_change', 'NEGATIVE_CONTROL_STORE_FRAME_EPOCH'),
 }
 for label, (name, _) in NEGATIVES.items(): SUITES[label] = ('negative.rs', (name,))
-SCOPE = ('native64 bounded exact Context construction/Active enter+drop/Loan counter+drop/no_loans and actual Core epoch resolution; '
+SCOPE = ('native64 bounded exact Context construction/Active enter+drop/Loan counter+drop/no_loans; '
          'actual Core/Store constructors and real FrameRecords types; checked constructor facts; Context/Core resources retained at theorem end; '
-         'typed Box and actual directory insertion-closure embedding supply epoch resource, never numeric authority; Global substitutes Nyxus allocation; '
-         'no formal execute_read/write completion, finish/retire, public entry, typed guard integration, Scope::create/destructor registration, '
-         'complete conversion, nonempty Hylix, allocator/containment, nonunit tree, Wasm, ABI or IC theorem; complete source bodies retained for audit')
+         'Global substitutes Nyxus allocation; no formal epoch resolution, execute_read/write completion, finish/retire, public entry, typed guard '
+         'integration, Scope::create/destructor registration, complete conversion, nonempty Hylix, allocator/containment, nonunit tree, Wasm, ABI '
+         'or IC theorem; complete source bodies retained for audit; separate finite full-SDK native complement')
 
 
 def register():
@@ -306,7 +304,7 @@ def native():
     artifact_sha = native_witness.executable_hash(artifact)
     sealed[str(artifact.relative_to(output))] = artifact_sha
     exits = {'metadata': meta.returncode, 'build': built.returncode}
-    for mode in ('positive', 'forgotten-guard'):
+    for mode in ('positive', 'forgotten-guard', 'stale-binding'):
         with (output / (mode + '.stdout')).open('w') as stdout, (output / (mode + '.stderr')).open('w') as stderr:
             ran = subprocess.run([str(artifact)] + ([] if mode == 'positive' else [mode]), cwd=project, env=env,
                                  stdout=stdout, stderr=stderr, timeout=30)
@@ -314,10 +312,17 @@ def native():
         text, errors = (output / (mode + '.stdout')).read_text(), (output / (mode + '.stderr')).read_text()
         if mode == 'positive':
             require(ran.returncode == 0 and text == 'STORE_FRAME_NATIVE_OK\n' and not errors, 'native Store typed-loan witness failed')
-        else:
+        elif mode == 'forgotten-guard':
             require(ran.returncode == 101 and not text and errors.count('panicked at') == 1
                     and errors.count('Store invariant: Borrowed') == 1 and 'unreachable' not in errors,
                     'forgotten guard failed away from actual completion loan fence')
+        else:
+            expected_line = next(i for i, row in enumerate((project / 'main.rs').read_text().splitlines(), 1)
+                                 if 'assert!(old.read(scope, &ROOT).is_ok()' in row)
+            require(ran.returncode == 101 and not text and errors.count('panicked at') == 1
+                    and errors.count('NEGATIVE_CONTROL_STORE_FRAME_STALE_BINDING') == 1
+                    and 'unreachable' not in errors and ('main.rs:' + str(expected_line) + ':') in errors,
+                    'stale binding negative failed away from its exact authored assertion')
         exits[mode] = ran.returncode
     command = command[:-2] + ['--bin', 'store-frame-query-write', '--message-format=json']
     query = subprocess.run(command, cwd=project, env=env, capture_output=True, text=True, timeout=120)
