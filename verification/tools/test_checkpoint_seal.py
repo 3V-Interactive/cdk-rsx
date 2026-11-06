@@ -74,7 +74,7 @@ class CheckpointArtifactBinding(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / 'references.json'
             path.write_text(json.dumps({'core': {'summary': {'files': 197}}}))
-            with self.assertRaisesRegex(RuntimeError, 'Exact core/claim/buddy/slab/resize'):
+            with self.assertRaisesRegex(RuntimeError, 'Exact core/claim/buddy/slab/resize/query'):
                 composition.references(path, seal.sha(path))
 
     def test_resize_complete_scope_keeps_both_original_refinement_theories(self):

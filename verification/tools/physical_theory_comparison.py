@@ -214,6 +214,11 @@ def compare_core(comparison, references_path, references_sha):
             'Wrong full-core checkpoint identity/scope')
     case = data['cases']['query-current']
     query = comparison / 'query-current'
+    query_reference = references['query']
+    require(query_reference['factory'] == checkout['factory'], 'Query proof must qualify this exact combined source freeze')
+    query_delta = compare(Path(query_reference['path']) / 'goal-inventory', query / 'theories')
+    require(not differences(query_delta), 'Fresh query proof context differs from combined translation')
+    staged_source_match(case['staged'], json.loads((Path(query_reference['path']) / 'inputs.json').read_text())['staged'])
     run_receipt.verify_staged(query, case['staged'])
     require(manifest(query / 'theories', '.why') == case['printed'], 'Query printed inventory changed')
     require(all(creusot.sha(Path(path)) == digest for path, digest in case['inventory_inputs'].items()),
@@ -259,6 +264,8 @@ def compare_core(comparison, references_path, references_sha):
             == (claim_checkpoint / 'goal-inventory' / checkpoints.DELTA).read_bytes(),
             'Query owning caller differs from the qualified fb theory')
     record['claim_reference'] = references['claim']
+    record['query_reference'] = query_reference
+    record['query_comparison'] = query_delta
     record['references_sha256'] = references_sha
     # All checked and original theories in the claim context must match the
     # current query context, not just the one overridden caller.

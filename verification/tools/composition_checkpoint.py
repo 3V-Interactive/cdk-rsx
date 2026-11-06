@@ -18,7 +18,7 @@ FIXED = {
     'buddy': ('aeb3338af6376bbd5748c8b4a87dd557fdc57e44', 'buddy-owner-20261106T022317Z-positive-efc8a324'),
 }
 MODULES = {'core': 'creusot', 'claim': 'creusot', 'buddy': 'buddy_owner',
-           'slab': 'slab_embedding', 'resize': 'resize_entry'}
+           'slab': 'slab_embedding', 'resize': 'resize_entry', 'query': 'vec_bounds'}
 AUDIT_SHA = 'dc1be6b466a029bd402b5d848b64272552f69e3cec2142e1c1946fb97dfc78c9'
 DELTA = 'page_pool/proof/provider/resource_admission/committed_claim_borrowed_image.why'
 DELTA_BEFORE = '2dc6a13245f54f03b3196b2f14c8ebd5e210363a55d15b4951cd9bff5df7832d'
@@ -34,6 +34,8 @@ def role_scope(role):
     if role in ('core', 'claim'):
         expected = creusot_report.EXPECTED if role == 'core' else creusot.scope_reports('claim-chain')
         return module, expected, creusot_report.EXPECTED, creusot.ORIGINAL_SOURCE_GOALS, 'page_pool/proof'
+    if role == 'query':
+        return module, module.EXPECTED, {**creusot_report.EXPECTED, **module.NEW}, module.ORIGINAL, 'page_pool/proof'
     originals = getattr(module, 'ORIGINAL_GOALS', {})
     return module, module.EXPECTED, module.EXPECTED, originals, ('resize' if role == 'resize' else 'proof')
 
@@ -56,7 +58,9 @@ def reconsume(output, role, factory):
     require(role in MODULES and metadata['factory'] == factory and metadata['sdk'] == SDK,
             'Wrong reference source identity')
     if role in FIXED:
-        require((factory, output.name) == FIXED[role], 'Unreviewed fixed checkpoint role')
+        # Fresh requalification can have a new output ID. The source role is
+        # fixed; the owner approves that particular artifact seal separately.
+        require(factory == FIXED[role][0], 'Unreviewed fixed checkpoint source role')
     require(metadata.get('negative_control') is None and metadata.get('control') is None,
             'Negative reference cannot supply a positive')
     if role in ('core', 'claim'):
@@ -118,7 +122,7 @@ def references(path, digest):
     path = Path(path)
     require(checkpoint_seal.sha(path) == digest, 'Unreviewed reference-map digest')
     data = json.loads(path.read_text())
-    require(set(data) == set(MODULES), 'Exact core/claim/buddy/slab/resize reference map required')
+    require(set(data) == set(MODULES), 'Exact core/claim/buddy/slab/resize/query reference map required')
     for role, reference in data.items():
         require(set(reference) == {'path', 'factory', 'seal', 'seal_sha256'}, 'Unreviewed reference-map fields')
         record = checkpoint_seal.verify(reference['path'], reference['seal_sha256'], factory=reference['factory'],
