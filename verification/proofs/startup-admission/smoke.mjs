@@ -7,7 +7,7 @@ import {resolve,join} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {createRequire} from 'node:module';
 import {setTimeout as delay} from 'node:timers/promises';
-const [source,launcher,output]=process.argv.slice(2).map(resolve);
+const [source,launcher,output]=process.argv.slice(2).map(value=>resolve(value));
 const require=createRequire(join(source,'tests/pocketic/package.json'));
 const {PocketIc}=await import(pathToFileURL(require.resolve('@dfinity/pic')));
 const {instanceOptions}=await import(pathToFileURL(join(source,'tests/pocketic/session.mjs')));
