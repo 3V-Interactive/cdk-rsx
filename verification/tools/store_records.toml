@@ -1,16 +1,19 @@
 [files]
 "store-records/kani/cache.rs" = "a04f57fb350014a557ca28fd19c9328fb67a4d4ceea72d2527cd039ab90464b9"
-"store-records/kani/negative.rs" = "802e9db4a6fd967a91b199647ed76107799c88b7799a63bf044be198528248ac"
-"store-records/kani/positive.rs" = "5b9f38542024631178b381f3aa2b39111ef1bcefe1ded36361167fd8ca475104"
+"store-records/kani/negative.rs" = "d4fab67bbaa5fb72574e579ab37f49e37f5b91cabbd334bd7427ae0eb97730b7"
+"store-records/kani/positive.rs" = "b24c10000d945385ca9b8d2269869d2a3f684e65638138e9c8ce436445c2bdcf"
 "store-records/kani/scope.rs" = "3603554611397dcf0c87267ecb224f4347475419bb5499879b845ed436168983"
 "store-records/kani/storage.rs" = "f852d4f51c5fa31f3501c20bca644b76ac983358be083f212efaf8ef0ede020a"
-"store-records/kani/support.rs" = "73339139b0d0b3945984e4faebf1e20eeaffe814b50956ffb81a80c4c5dbd4d6"
+"store-records/kani/support.rs" = "b7750c484daeeff03cd7ec385688e326a31ef8e60e54d9c5ce7d5d0d6fd867af"
+
+[suites.store-records-pipeline-research]
+"hylix::proofs::actual_boxed_cache_survives_growth_and_loan_refusal" = ["store-records/kani/positive.rs::actual_boxed_cache_survives_growth_and_loan_refusal", "store-records/kani/support.rs::cache_growth"]
 
 [suites.store-records-pilot]
-"hylix::proofs::actual_boxed_cache_survives_growth_and_loan_refusal" = ["store-records/kani/positive.rs::actual_boxed_cache_survives_growth_and_loan_refusal", "store-records/kani/support.rs::cache_growth"]
+"hylix::proofs::actual_seeded_cache_growth_take_and_finish" = ["store-records/kani/positive.rs::actual_seeded_cache_growth_take_and_finish", "store-records/kani/support.rs::seeded_cache_growth"]
 
 [suites.store-records-any]
 "hylix::proofs::actual_buffered_any_roundtrip_preserves_row" = ["store-records/kani/positive.rs::actual_buffered_any_roundtrip_preserves_row"]
 
 [suites.store-records-move-negative]
-"hylix::proofs::negative_table_growth_moves_cached_pointee" = ["store-records/kani/negative.rs::negative_table_growth_moves_cached_pointee", "store-records/kani/support.rs::cache_growth"]
+"hylix::proofs::negative_table_growth_moves_cached_pointee" = ["store-records/kani/negative.rs::negative_table_growth_moves_cached_pointee", "store-records/kani/support.rs::seeded_cache_growth"]
