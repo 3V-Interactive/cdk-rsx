@@ -1,7 +1,7 @@
 use super::*;
 
 #[kani::proof]
-#[kani::unwind(18)]
+#[kani::unwind(36)]
 fn negative_live_view_allows_early_provider_return() {
     let drops = Rc::new(Cell::new(0));
     let (arena, root) = supplied([0xa5; 16], drops.clone());
@@ -15,7 +15,7 @@ fn negative_live_view_allows_early_provider_return() {
 }
 
 #[kani::proof]
-#[kani::unwind(18)]
+#[kani::unwind(36)]
 fn negative_actual_second_virtual_lease_is_rejected() {
     let drops = Rc::new(Cell::new(0));
     let (arena, root) = supplied([0xa5; 16], drops.clone());
