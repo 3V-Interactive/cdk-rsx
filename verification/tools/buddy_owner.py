@@ -19,6 +19,7 @@ import creusot_report
 import global_bins
 import native_witness
 import run_receipt
+import trusted_items
 from provider_resource import complete_item
 
 ROOT = creusot.ROOT
@@ -36,7 +37,11 @@ EXPECTED.update({
     **{'acquire/owned/' + name + '/proof.json': 'vc_' + name for name in NAMES},
     **{'acquire/owned/impl_AllocatorHeap/' + name + '/proof.json': 'vc_' + name for name in
        ('unlink_page_proof', 'rebin_page_proof', 'existing_acquire_proof')}})
-LINK_IMPORT_SHA = '5c1515bdbedabc9345966a900819cc3a4599bd880aca97ff50cbec52db11c472'
+TRUST_PINS = {
+    'page_parts_proof': '5c6fc843d19aca6ada6d482292473555cde0a7ead3b1b6a880d21921bce536b7',
+    'page_add': '3cca26b01ff5a96e36940afc4f0a67a2a8b5c46a110eede36c9b09c076d4589f',
+    'link_page_import': '5af84e2c0cc73468999b6710f6019d9086a39185fd3f02dbb335ceb78b618c82',
+}
 CONTROLS = ('wrong-origin', 'wrong-complement', 'erasure')
 SCOPE = ('Native64 singleton existing-bin source-selected acquisition; ordinary Heap; orders6/7; '
          'one actual page object supplies header and MaybeUninit payload permissions; '
@@ -58,7 +63,7 @@ def existing_arm(source):
 
 
 def audit(proof, fixture):
-    creusot.require(re.findall(r'#\[trusted\]', proof) == ['#[trusted]', '#[trusted]', '#[trusted]'], 'Unreviewed owned-acquire trust leaf')
+    creusot.require(trusted_items.trusted_functions(proof) == list(TRUST_PINS), 'Unreviewed owned-acquire trust leaf')
     creusot.require('Ghost::conjure' not in proof and not re.search(r'\b(?:assume|admit)\s*!?\(', proof), 'Owned acquire manufactured a premise')
     creusot.require(re.findall(r'#\[erasure\(([^\n]+)\)\]', proof) == [
         '<*mut u8>::add',
@@ -95,9 +100,11 @@ def audit(proof, fixture):
         item = complete_item(proof, 'unsafe fn ' + name + '(')
         creusot.require(item[item.index('{'):] == body, 'Raw offset primitive body changed')
     link = complete_item(proof, '    unsafe fn link_page_import(')
-    start = proof.rfind('    #[trusted]', 0, proof.index('    unsafe fn link_page_import('))
-    full = proof[start:proof.index(link) + len(link)]
-    creusot.require(hashlib.sha256(full.encode()).hexdigest() == LINK_IMPORT_SHA, 'Unreviewed link import contract')
+    for name, digest in TRUST_PINS.items():
+        full = trusted_items.decorated_function(proof, name)
+        creusot.require(hashlib.sha256(full.encode()).hexdigest() == digest,
+            'Unreviewed link import contract' if name == 'link_page_import'
+            else 'Unreviewed owned-acquire complete contract/body: ' + name)
     product = complete_item(allocator.PRODUCT.read_text(), '    unsafe fn link_page(')
     creusot.require(link[link.index('{'):] == product[product.index('{'):], 'Link import source body changed')
     global_bins.audit(global_bins.PROOF.read_text())
@@ -200,7 +207,7 @@ def run(control=None, translate_only=False):
     creusot.validate_source()
     binaries = creusot.validate_binaries()
     paths = list(dict.fromkeys([PROOF, FIXTURE, NATIVE, allocator.PRODUCT, Path(__file__),
-        Path(allocator.__file__), allocator.PROOF, Path(run_receipt.__file__),
+        Path(allocator.__file__), allocator.PROOF, Path(run_receipt.__file__), Path(trusted_items.__file__),
         *buddy_numeric.INPUTS, *buddy_clear_bridge.INPUTS, *global_bins.producer_inputs(), Path(global_bins.__file__), Path(creusot.__file__), Path(creusot.__file__).with_suffix('.toml'),
         Path(creusot_report.__file__), ROOT / 'verification/tools/provider_resource.py',
         ROOT / 'verification/tools/buddy_fragments.py', ROOT / 'verification/tools/bin_live_count.py',

@@ -34,7 +34,9 @@ avoiding the existing frontend's array-Repeat boundary. Each object supplies a
 512-byte, 512-aligned backing allocation: actual header32 plus MaybeUninit
 payload480. Class0 uses an extent256, stride8, capacity28 and request1; class15
 uses extent512, stride128, capacity3 and request121. These requests really map to
-the selected classes. The unused upper256 bytes in class0 are an explicit frame.
+the selected classes. Class0 deliberately supplies 512-byte alignment, stronger
+than the real class0 256-byte span alignment. The unused upper256 bytes in
+class0 are an explicit frame.
 
 For either class, `bump` is arbitrary in `3..=capacity`. Free cells form the
 nonmonotone chain `2 -> 0 -> NO_SLOT`; `live + free_length == bump`. Cell1 is an
@@ -45,9 +47,13 @@ span bytes are also framed as their supplied MaybeUninit values.
 
 The actual selected free-head statements pop2, then0. Their returned pointers
 are bound to those exact disjoint cell permissions, so ownership is distinct.
-The requested view and padding borrow a noncopy whole-stride `LiveTicket`.
-Before release, cell2's requested view and padding loans end. Passing the ticket
-by value consumes its live authority before the actual u16 link-word write.
+The caller retains each split cell `Perm` and lends its mutable permission to
+a noncopy whole-stride `LiveTicket`; pop itself only borrows `&Perm`. The
+requested view and padding borrow that ticket. Before release, cell2's
+requested view and padding loans end. Passing the ticket by value consumes
+this borrowed live authority before the actual u16 link-word write. It does
+not transfer ownership of the slab: free cells stay with the caller's retained
+permissions and are not moved into a ghost slab invariant.
 After nonfinal release, a third actual pop returns cell2 again while cell0's
 requested view and cell1's requested view remain live. The still-live cell0/cell1 initialized sentinel bytes, entire requested
 MaybeUninit views and padding survive, as do other-live/residual bytes, other
@@ -75,10 +81,14 @@ proves the nonempty free head. Bump selection/full `allocate` are excluded from
 the source-erasure theorem. The complete-SDK native witness exercises the full
 public allocate/release methods as a finite complement, not a replacement.
 
-The nonfinal release specialization preserves the actual `was_full`/decrement
-prefix and index/write/relink tail. Its checked counter premises establish that
-live remains nonzero. Layout classification, `span_base`, fresh slab creation
-and final span return are not part of this source theorem.
+The nonfinal release specialization requires `free == NO_SLOT` and
+`live == bump`; it writes `NO_SLOT` into the returned cell. Pushing onto an
+already nonempty free chain remains open. It preserves the actual
+`was_full`/decrement prefix and index/write/relink tail, and its checked counter
+premises establish that live remains nonzero. Class15 admits only bump3, so
+its release exercises the full-slab/relink case; the nonfull case is class0.
+Layout classification, `span_base`, fresh slab creation and final span return
+are not part of this source theorem.
 
 Five complete contract/body pins delimit the trusted leaves:
 
@@ -116,10 +126,11 @@ The fixed import gate requires exactly six suites: slab-links, its designated
 negative, all77 geometry, two word positive harnesses, and the two word-negative
 suites. Producer checkout/source/tool identities, original metadata and exact
 staging, diagnostics, complete independent authored obligations and nonvacuity
-covers are reconsumed. Word-manifest bytes are retained and source-digest bound
-before authentication; the same parsed inventory is used throughout. Each word
-negative's unique failed check must equal its authored full source Obligation,
-including file/line/column/category/description. Resealed metadata/staging,
+covers are reconsumed. Word, slab-geometry and generic Kani manifest bytes are
+retained, sealed and source-digest bound before authentication; their same parsed inventories are
+used for every strict postvalidation and reconsumption. Each native negative,
+including the slab-link predecessor control, must fail its authored full source
+Obligation, including file/line/column/category/description. Resealed metadata/staging,
 missing obligations/covers, copied markers and manifest races have regressions.
 
 ## Controls and downstream boundary
@@ -258,3 +269,27 @@ and read-only replay diagnostic remain available for review. Qualification ended
 with no owned jobs running and both slab/Kani locks released. No SDK defect or
 runtime change was found in this lane. The two previously recorded runtime
 findings remain separate from this proof/admission work; this lane adds none.
+
+## Per-case caller follow-up
+
+At clean factory `4663f3fcabc45cad504be22cb73739b2a5b97b64` with the unchanged
+SDK `16bbcc1f2f4a312631cad3ce74c6b2f044d09cd3`, the complete slab `all` command
+freshly qualifies the unchanged positive Rust source and all prior controls,
+then adds three guarded cell-context probes and two guarded populated-list
+probes. Each retains all eight reports and 102 independently printed goals.
+The positive closes 102 leaves; the three new cell probes each close 558 leaves
+with exactly one designated open, and each list probe closes 355 with exactly
+one designated open. All supporting goals close.
+
+The cell probes follow release, reuse and every original frame; the list probes
+follow all actual list steps, field/bin frames and ownership returns. Read-only
+replays identify their sole open tasks at the injected guarded assertions and
+preserve the original report bytes. They probe each declared case bucket,
+not universal satisfiability of every input. Concrete valid cases remain the
+separate complete-SDK native witness. The same retained six-suite family is
+reconsumed throughout; erasure and final native
+`slab-embedding-native-20261106T040612Z-1f3720c9` pass. Exact commands, case
+populations and output identities are in the
+[per-case control report](case-controls-batch8.md). Historical qualifications
+above retain their original source identities; no positive premise, frame,
+trusted leaf or product code changed.

@@ -14,6 +14,7 @@ import uuid
 import creusot
 import creusot_report
 import run_receipt
+import trusted_items as trusted_leaf
 import slab_allocation_fragment
 import slab_release_fragment
 import slab_embedding_native
@@ -25,7 +26,13 @@ PRODUCT = ROOT / 'cdk-rsx/ver1/crates/cdk-rsx-platform/src/transient.rs'
 PROOF = ROOT / 'verification/proofs/allocator/creusot/slab_embedding.rs'
 FIXTURE = ROOT / 'verification/proofs/allocator/shared/slab_embedding_source.rs'
 NATIVE = ROOT / 'verification/proofs/allocator/native/slab_embedding.rs'
-CONTROLS = ('wrong-cell', 'chain-loss', 'neighbor', 'erasure')
+CELL_CASES = {
+    'neighbor-class0-partial': 'class == 0usize && bump@ < 28',
+    'neighbor-class0-full': 'class == 0usize && bump@ == 28',
+    'neighbor-class15-full': 'class == 15usize && bump@ == 3',
+}
+LIST_CASES = {'list-class0': 'class == 0usize', 'list-class15': 'class == 15usize'}
+CONTROLS = ('wrong-cell', 'chain-loss', 'neighbor', *CELL_CASES, *LIST_CASES, 'erasure')
 TRUST_PINS = {'slab_parts_proof': 'd87be9741d374cd9c930356cce453171bb8516d62ade20132291e0191884898d', 'slab_add': 'b08e067c3e75f66791c2875fe9f1d7e897bdfe2d3145cd748c969b3fd1b4a9f1', 'read_link': '919152e28096c7344a1392959c35802c75114c69dddd6ddacae04cb666271e19', 'write_link': '0e9af67b920e3a07db9182f2f8d07102543bb17688fad98749e46684d83da22f', 'link_slab_import': 'e36175499f6e742475105a32fb065cb10f984c701b44f2864f6123055f647743'}
 FIXTURE_PIN = '32068de144e27332d4693858cb027832aae2a3f0555cc27914cc895f19be57f8'
 EXPECTED = {'impl_AllocatorHeap/' + name + '/proof.json': 'vc_' + name
@@ -38,19 +45,11 @@ SCOPE = ('Native64 little-endian ordinary Heap, classes0/15, supplied owned512-b
 
 
 def trusted_items(proof):
-    result = {}
-    for name in ('slab_parts_proof', 'slab_add', 'read_link', 'write_link', 'link_slab_import'):
-        marker = ('fn ' if name == 'slab_parts_proof' else 'unsafe fn ') + name + '('
-        item = complete_item(proof, marker)
-        pos = proof.index(item)
-        start = proof.rfind('#[trusted]', 0, pos)
-        creusot.require(start >= 0, 'Missing explicit slab trust leaf')
-        result[name] = proof[start:pos + len(item)]
-    return result
+    return {name: trusted_leaf.decorated_function(proof, name) for name in TRUST_PINS}
 
 
 def audit(proof, fixture):
-    creusot.require(len(re.findall(r'#\[\s*trusted\s*\]',proof)) == 5 and 'Ghost::conjure' not in proof
+    creusot.require(trusted_leaf.trusted_functions(proof) == list(TRUST_PINS) and 'Ghost::conjure' not in proof
         and not re.search(r'\b(?:assume|admit)\s*!?\(|extern_spec!', proof), 'Unchecked slab proof premise')
     creusot.require({n:hashlib.sha256(s.encode()).hexdigest() for n,s in trusted_items(proof).items()}
         == TRUST_PINS, 'Slab primitive/import contract or complete body changed')
@@ -82,10 +81,24 @@ def mutate(proof, control):
     elif control == 'neighbor':
         old = '    proof_assert!(user0[0]@ == Some(0xc0u8) && neighbor_view[0]@ == Some(0xa5u8));'
         new = old + '\n    proof_assert!(neighbor_view[0]@ == Some(0u8));'
+    elif control in CELL_CASES:
+        old = '    proof_assert!(heap_frame(*before_heap, heap, class, if bump@ == capacity(class)@ { b } else { a }));'
+        new = old + '\n    proof_assert!(!(' + CELL_CASES[control] + ') || neighbor_view[0]@ == Some(0u8));'
+    elif control in LIST_CASES:
+        old = '    unsafe { Perm::to_box(a, a_own); Perm::to_box(b, b_own); Perm::to_box(c, c_own); }'
+        # Only compare retained raw pointer values after returning ownership;
+        # this assertion never dereferences a deallocated header.
+        new = old + '\n    proof_assert!(!(' + LIST_CASES[control] + ') || heap.partial_heads[0][class] == b);'
     else:
         old,new = ').live += 1;', ').live += 2;'
     creusot.require(proof.count(old) == 1,'Slab control anchor changed')
     return proof.replace(old,new)
+
+
+def control_target(control):
+    creusot.require(control in CONTROLS and control != 'erasure', 'Unknown slab logical control')
+    return ('pop_allocate_proof' if control == 'wrong-cell' else
+            'populated_list_witness' if control in LIST_CASES else 'embedded_cells_witness')
 
 
 def stage(output, control=None):
@@ -159,7 +172,7 @@ def run(control=None, translate_only=False, imports=None):
     paths = list(dict.fromkeys([PROOF, FIXTURE, NATIVE, PRODUCT, Path(__file__), *slab_embedding_native.inputs(), *native_witness.INPUTS, Path(creusot.__file__),
         Path(slab_allocation_fragment.__file__), Path(slab_release_fragment.__file__),
         Path(creusot.__file__).with_suffix('.toml'), Path(creusot_report.__file__),
-        Path(run_receipt.__file__), ROOT / 'verification/tools/provider_resource.py',
+        Path(run_receipt.__file__), Path(trusted_leaf.__file__), ROOT / 'verification/tools/provider_resource.py',
         ROOT / 'verification/tools/creusot_frontend.py', *creusot.FRONTEND_PATCHES,
         *[creusot.PROOF_DIR / n for n in ('Cargo.toml', 'Cargo.lock', 'why3find.json')]]))
     before = {str(p.relative_to(ROOT)): creusot.sha(p) for p in paths}
@@ -205,7 +218,7 @@ def run(control=None, translate_only=False, imports=None):
             'proof', '--', '--locked', '--offline'], cwd=output, env=env, stdout=log, stderr=subprocess.STDOUT)
     qualified();log=(output/'run.log').read_text()
     if control:
-        name = 'pop_allocate_proof' if control == 'wrong-cell' else 'embedded_cells_witness'
+        name = control_target(control)
         designated = ('impl_AllocatorHeap/' if name == 'pop_allocate_proof' else '') + name + '/proof.json'
         creusot.require_logical_rejection(log,result.returncode,'vc_'+name)
         summary=creusot_report.validate_negative_directory(reports,inventory,EXPECTED,designated)
@@ -235,20 +248,24 @@ def native():
     print('NATIVE_PASS',output,flush=True)
 
 
-if __name__ == '__main__':
+def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('action',choices=('positive',*CONTROLS,'native','all'),nargs='?',default='positive')
     parser.add_argument('--translate-only', action='store_true')
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
+    with (creusot.TEMP / '.slab-embedding.lock').open('w') as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        creusot.require(not args.translate_only or args.action == 'positive','Translation-only requires positive')
+        if args.action == 'native':native()
+        else:
+            imports=None
+            for control in (None,*CONTROLS) if args.action == 'all' else (None if args.action == 'positive' else args.action,):
+                imports=run(control,translate_only=args.translate_only,imports=imports)
+            if args.action == 'all':native()
+
+
+if __name__ == '__main__':
     try:
-        with (creusot.TEMP / '.slab-embedding.lock').open('w') as lock:
-            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-            creusot.require(not args.translate_only or args.action == 'positive','Translation-only requires positive')
-            if args.action == 'native':native()
-            else:
-                imports=None
-                for control in (None,*CONTROLS) if args.action == 'all' else (None if args.action == 'positive' else args.action,):
-                    imports=run(control,translate_only=args.translate_only,imports=imports)
-                if args.action == 'all':native()
+        main()
     except (RuntimeError, subprocess.CalledProcessError, BlockingIOError) as error:
         print('Slab embedding refused:', error, file=sys.stderr); sys.exit(1)
