@@ -390,7 +390,7 @@ fn owning_tickets_witness(mut image: TicketImage) {
     proof_assert!(p0 != p2 && neighbor_pointer != p2 && neighbor_pointer != p0);
     drop(user2);drop(token2);drop(r2);drop(pad2);
     unsafe{heap.release_checked(p2,slab,0,ticket2,ghost!(&mut **header_token),owner.borrow_mut())};
-    proof_assert!(header.inner.val().free == 2u16 && header.inner.val().live == 2u16);
+    proof_assert!((**header_token).val().free == 2u16 && (**header_token).val().live == 2u16);
     proof_assert!(encoded(contents(owner.cells[2]),3u16));
     proof_assert!(encoded(contents(owner.cells[3]),NO_SLOT));
     proof_assert!(user0@ == *user0_before && neighbor_view@ == *neighbor_before);
@@ -401,18 +401,18 @@ fn owning_tickets_witness(mut image: TicketImage) {
     let p3=unsafe{heap.pop_checked(slab,0,0,ghost!(3usize),ghost!(NO_SLOT),ghost!(&mut **header_token),
         ghost!(&*owner.cells[3].as_ref().unwrap().inner))};
     let ticket3=ghost!{take_cell(&mut *owner,3,p3)};
-    proof_assert!(header.inner.val().free == NO_SLOT && header.inner.val().live == 4u16);
+    proof_assert!((**header_token).val().free == NO_SLOT && (**header_token).val().live == 4u16);
     let p4=unsafe{heap.bump_checked(slab,0,0,ghost!(&mut **header_token),
         ghost!(&*owner.cells[4].as_ref().unwrap().inner))};
     let ticket4=ghost!{take_cell(&mut *owner,4,p4)};
-    proof_assert!(header.inner.val().bump == 5u16 && header.inner.val().live == 5u16);
+    proof_assert!((**header_token).val().bump == 5u16 && (**header_token).val().live == 5u16);
     proof_assert!(user0@ == *user0_before && neighbor_view@ == *neighbor_before);
     unsafe{heap.release_checked(p4,slab,0,ticket4,ghost!(&mut **header_token),owner.borrow_mut())};
     unsafe{heap.release_checked(p3,slab,0,ticket3,ghost!(&mut **header_token),owner.borrow_mut())};
     drop(user0);drop(token0);drop(r0);drop(pad0);
     unsafe{heap.release_checked(p0,slab,0,ticket0,ghost!(&mut **header_token),owner.borrow_mut())};
     unsafe{heap.release_checked(reused,slab,0,ticket2_again,ghost!(&mut **header_token),owner.borrow_mut())};
-    proof_assert!(header.inner.val().free == 2u16 && header.inner.val().bump == 5u16 && header.inner.val().live == 1u16);
+    proof_assert!((**header_token).val().free == 2u16 && (**header_token).val().bump == 5u16 && (**header_token).val().live == 1u16);
     proof_assert!(encoded(contents(owner.cells[2]),0u16) && encoded(contents(owner.cells[0]),3u16));
     proof_assert!(encoded(contents(owner.cells[3]),4u16) && encoded(contents(owner.cells[4]),NO_SLOT));
     proof_assert!(neighbor_view@ == *neighbor_before && neighbor_view[0]@ == Some(0xa5u8));
