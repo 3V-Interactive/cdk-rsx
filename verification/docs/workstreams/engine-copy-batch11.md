@@ -5,7 +5,9 @@ baseline `c95e4ec5b0d82eb84187b0a608593aecadd28ad6`. It follows the
 [batch assignment](../parallel-batch11.md) and
 [memory integrity priorities](../memory-integrity.md). Product source is unchanged.
 This lane is independent of the migration-shape lane; it imports no claim from it.
-Qualification and independent review are pending until explicitly recorded below.
+Root independently approved the final producer
+`04288e5dca64f40259c1d33a5fc6acad2de3cf61`; this notes-only closure does not
+refresh those original artifacts.
 
 ## Checked scope
 
@@ -133,3 +135,27 @@ the child after terminating its owned group, tolerates an already-exited group,
 and tests both cases. This is a verification-runner repair; no runtime defect or
 theorem change occurred. That cohort is retained as historical evidence and a
 fresh clean-source cohort is required for the repaired runner.
+
+The repaired clean-source cohort at
+`04288e5dca64f40259c1d33a5fc6acad2de3cf61` completed all ten artifacts and
+local reconsumption with driver exits zero. The positive scalar producer closed
+41 non-cover safety/semantic checks and all three named covers. The positive
+deductive component closed all eight files, 51 complete generated goals and 51
+prover leaves. Exterior-frame, source-origin and overflow-admission negatives
+each left exactly the designated single main leaf open, with all other goals
+closed. The two scalar negatives and strict-erasure control exited one at their
+intended rejection; the resealed raw-body control refused canonical source
+before launching a verifier. Native compilation/execution exited zero and
+passed all 113 complete-image cases, failure checks and 4,081 prefix counts.
+No cap was reached or increased. All 13 admission tests and documentation,
+index and diff checks passed. The SDK remained unchanged; no runtime defect was
+found.
+
+Root independently reconsumed all ten original artifacts, including source,
+tool/command/environment/actual-exit identities, exact canonical stages,
+producer references, fresh raw-Coma goal inventories, reports and seals. The
+original ignored cohort-map SHA-256 is
+`f5866533fb9a5f91538dc07d9229a48391b4df1de379884e89987e2dfaec0ac3`.
+It names each original end seal; the source freeze and scope above remain its
+authority after integration or evidence cleanup. No complete cache, Arena,
+resize, raw-provenance or IC theorem is inferred from this approval.
