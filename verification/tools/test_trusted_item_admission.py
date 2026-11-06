@@ -36,7 +36,9 @@ class TrustedItemAdmission(unittest.TestCase):
         for module,audit in self.cases():
             proof=module.PROOF.read_text()
             for attribute in ('#[creusot_std::prelude::trusted]',
-                              '# [ creusot_std /* path */ :: prelude :: trusted ]'):
+                              '# [ creusot_std /* path */ :: prelude :: trusted ]',
+                              '#[::creusot_std::prelude::trusted]',
+                              '#[cfg_attr(all(), creusot_std::prelude::trusted)]'):
                 with self.subTest(component=module.__name__,attribute=attribute),self.assertRaises(RuntimeError):
                     audit(proof+'\n'+attribute+'\nunsafe fn unreviewed_leaf() {}\n')
             changed=proof.replace('#[trusted]','#[creusot_std::prelude::trusted]',1)

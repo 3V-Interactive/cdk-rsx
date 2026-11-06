@@ -53,7 +53,10 @@ def trusted_functions(source):
             continue
         end = kani_obligations.closing(items, cursor + 1) + 1
         attribute = ''.join(t.text for t in items[cursor:end])
-        if TRUSTED_ATTRIBUTE.fullmatch(attribute):
+        matched = TRUSTED_ATTRIBUTE.fullmatch(attribute)
+        kani_obligations.require(matched or not any(t.text == 'trusted' for t in items[cursor:end]),
+                                'unsupported trusted attribute form')
+        if matched:
             following = end
             while following < len(items) and items[following].text == '#':
                 kani_obligations.require(items[following + 1].text == '[', 'unsupported trusted item attribute')

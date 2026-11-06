@@ -46,3 +46,43 @@ qualified components without replaying unrelated SMT. A fresh six-suite slab
 native family and complete-SDK native witness are required; generated outputs
 stay ignored under `verification/tmp/`. Historical qualified sources and their
 receipts retain their original identities.
+
+## Frozen qualification
+
+At clean factory `4df03c6fdc080adf02b6aa346ac00de44788c0f5`, the unchanged
+SDK pin above and immutable installed tools, the fresh six-suite family passes
+strict retained-inventory admission and repeated reconsumption before and after
+the complete-SDK native witness. Nine positive harnesses pass; each of three
+negative suites fails exactly its unique authored source obligation. All 32
+authored covers are reached. The complete source inventory remains 96 authored
+assertions and 32 covers; backend-generated checks are not counted as new
+authored obligations.
+
+| Suite | Ignored output basename | Backend duration |
+| --- | --- | ---: |
+| slab-links | `20261106T034520Z-slab-links-813098d8` | 291.353s |
+| slab-links-negative | `20261106T035021Z-slab-links-negative-adf15cdf` | 0.195s |
+| slab-chain-geometry | `20261106T035028Z-slab-chain-geometry-82e8f390` | 3.535s |
+| word positives | `20261106T035039Z-slab-embedding-words-879c3632` | 0.682s |
+| word read negative | `20261106T035043Z-slab-embedding-word-read-negative-597f8421` | 0.211s |
+| word write negative | `20261106T035047Z-slab-embedding-word-write-negative-1d08ed22` | 0.253s |
+
+The complete-SDK native witness passes with its exact sentinel in
+`slab-embedding-native-20261106T035059Z-57d0cf6c`. Fresh actual body controls
+also fail exactly their designated strict-erasure checks:
+`buddy-owner-20261106T034654Z-erasure-58b89e04`,
+`slab-embedding-20261106T034731Z-erasure-7c3d2763`, and
+`resize-entry-20261106T034733Z-erasure-bafbf4ce`. No solver failure is used as
+body-control evidence. The 31 focused source/admission tests pass; documentation
+validation checks 1,752 links in 276 Markdown files, and research indexes and
+`git diff --check` pass.
+
+The later follow-up also refuses unsupported trusted-attribute token trees,
+such as conditional trust or a leading global namespace qualifier, with
+regressions. This changes only admission of unsupported source forms; the
+checked program and all trusted contract/body bytes remain unchanged. The
+`4df03c6f` native and erasure receipts retain that historical source identity.
+Full final-candidate strict staging and raw theory comparison are recorded by
+the integration's physical comparison lane, rather than relabeling these
+receipts as final-candidate executions. No new SMT, allocator-history, aliasing,
+Wasm or performance result is inferred.
