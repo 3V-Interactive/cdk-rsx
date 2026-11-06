@@ -20,7 +20,7 @@ SUITES={
 }
 NEGATIVES={'vector-capacity-negative':'MODEL_VECTOR_CAPACITY_AND_EMPTY_SLOT','owner-negative':'NEGATIVE_MIGRATION_MOVED_EDGE_RETIRED','key-body-negative':'MIGRATION_VALUE_RELATION'}
 SCOPE=('native64; exact complete SDK map_build.rs and transform.rs with selected unchanged Owned/Owners transfer/produce/drop methods; '
- 'six-slot Option vector embedding replaces std Vec resolution only; finite five-row sorted unique-key internal tree, source/target capacity3 and twelve supplied encoded-node slots, symbolic u8 keys/fields/addition; '
+ 'six-slot Option vector embedding replaces std Vec resolution only; finite five-row sorted unique-key internal tree, source/target capacity3 and six supplied encoded-node slots, symbolic u8 keys/fields/addition; '
  'explicit typed pack/unpack/node storage and valid successful-frame/loan contracts, custom fieldwise converter and logical edge ledger; '
  'no general tree, arbitrary count/shape/fanout, std Vec representation equivalence, production codecs/OwnedRecord expansion, allocator/provider ownership, ContextLoan validity, Store finish, IC rollback or Wasm theorem; '
  'general map pop/insert is excluded from formal scope and exercised by actual SDK native tests')
