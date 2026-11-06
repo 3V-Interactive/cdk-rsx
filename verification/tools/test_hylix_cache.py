@@ -129,6 +129,24 @@ class HylixCacheAdmission(unittest.TestCase):
         for path in subject.PROOFS.rglob('*'):
             if path.is_file(): self.assertIn(path, paths)
 
+    def test_support_and_provider_pins_are_admitted_independently(self):
+        subject.manifest()
+        original = subject.kani.sha
+        for target in ('support.rs', 'provider.rs', 'positive.rs', 'negative.rs'):
+            def changed(path):
+                return '0' * 64 if Path(path) == subject.PROOFS / 'kani' / target else original(path)
+            with self.subTest(target=target), patch.object(subject.kani, 'sha', side_effect=changed):
+                with self.assertRaisesRegex(RuntimeError, 'proof/support pin changed'): subject.manifest()
+
+    def test_unchecked_proof_seams_are_refused_before_tool_work(self):
+        original = Path.read_text
+        provider = subject.PROOFS / 'kani/provider.rs'
+        for text in ('kani::assume(true);', '#[kani::stub(foo, bar)]', '#[kani::requires(true)]'):
+            def changed(path, *args, **kwargs):
+                return original(path, *args, **kwargs) + ('\n' + text if path == provider else '')
+            with self.subTest(text=text), patch.object(Path, 'read_text', changed):
+                with self.assertRaisesRegex(RuntimeError, 'unchecked assumption/stub'): subject.manifest()
+
     def test_dirty_checkout_refuses_before_tool_execution(self):
         with patch.object(subject.run_receipt, 'checkout', side_effect=RuntimeError('dirty checkout')), \
              patch.object(subject.kani.kani_install, 'capture') as capture:
@@ -138,7 +156,7 @@ class HylixCacheAdmission(unittest.TestCase):
 
     def test_native_cases_require_the_exact_nonempty_test_population(self):
         name = subject.NATIVE_TESTS[0]
-        stdout = '\nrunning 1 test\ntest arena::tests::' + name + ' ... ok\n\n'
+        stdout = '\nrunning 1 test\ntest arena::allocator_tests::' + name + ' ... ok\n\n'
         stdout += 'test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 50 filtered out; finished in 0.01s\n'
         subject.native_case(stdout, '', 0, name)
         for altered in (stdout.replace('running 1 test', 'running 0 tests'),

@@ -91,3 +91,8 @@ Cargo's deps directory instead of the pinned content-Cargo per-package build
 layout. Admission now requires that exact package/hash/out layout and the
 Hylix manifest/source identity. This was a harness repair; that stopped attempt
 is not a native or formal qualification cohort.
+
+At `8e641eca`, the first declared test filter selected zero tests because the
+SDK module is allocator_tests. The nonempty-population check correctly refused
+it. The repaired prefix names that actual module; no zero-test run contributes
+evidence. Both repairs leave the proof algorithms and SDK unchanged.

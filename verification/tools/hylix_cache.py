@@ -98,6 +98,18 @@ def snapshot(paths):
     return {str(path.relative_to(ROOT)): kani.sha(path) for path in paths}
 
 
+def manifest():
+    data = tomllib.loads(MANIFEST.read_text())
+    files = {str(path.relative_to(ROOT / 'verification/proofs')): path
+             for path in (PROOFS / 'kani').glob('*.rs')}
+    kani.require(set(data['files']) == set(files), 'Hylix cache proof input inventory changed')
+    for name, path in files.items():
+        kani.require(kani.sha(path) == data['files'][name], 'Hylix cache proof/support pin changed: ' + name)
+        kani.require(re.search(r'\bkani\s*::\s*(?:assume|stub|stub_verified|requires|ensures|modifies)\b',
+                              path.read_text()) is None, 'Hylix cache unchecked assumption/stub or contract instrumentation')
+    return data
+
+
 def selected_arena():
     source = ARENA.read_text()
     fragments = {marker: complete_item(source, marker) for marker in DECLARATIONS + METHODS}
@@ -184,8 +196,8 @@ def run(suite):
     run_receipt.checkout(ROOT)
     paths = inputs()
     before = snapshot(paths)
-    manifest = tomllib.loads(MANIFEST.read_text())
-    kani.kani_obligations.required('hylix-cache-' + suite, SUITES[suite][1], manifest=manifest)
+    inventory = manifest()
+    kani.kani_obligations.required('hylix-cache-' + suite, SUITES[suite][1], manifest=inventory)
     tools = kani.kani_install.capture(kani.TEMP)
     output = directory(suite)
     files, fragments = stage(output, suite)
@@ -204,8 +216,8 @@ def run(suite):
         result = subprocess.run(list(map(str, argv)), cwd=ROOT, env=env, stdout=log, stderr=subprocess.STDOUT)
     (output / 'run.exit').write_text(str(result.returncode) + '\n')
     check_sources(paths, before, receipt, suite, output, tools)
-    summary = kani.validate_run(output, 'hylix-cache-' + suite, result.returncode, manifest=manifest)
-    validate_report(json.loads((output / 'result.json').read_text()), suite, result.returncode, manifest)
+    summary = kani.validate_run(output, 'hylix-cache-' + suite, result.returncode, manifest=inventory)
+    validate_report(json.loads((output / 'result.json').read_text()), suite, result.returncode, inventory)
     seal = checkpoint_seal.capture(output, kind='hylix-cache-kani', qualification={'suite': suite, 'summary': summary})
     print('HYLIX_CACHE_PASS', suite, output, seal, flush=True)
     return output, seal
@@ -237,7 +249,7 @@ def body_control():
 
 
 def native_case(stdout, stderr, code, name):
-    expected = 'arena::tests::' + name
+    expected = 'arena::allocator_tests::' + name
     kani.require(type(code) is int and code == 0 and not stderr
                  and '\nrunning 1 test\n' in stdout
                  and ('test ' + expected + ' ... ok\n') in stdout
@@ -323,7 +335,7 @@ def native():
     tests = {}
     for index, name in enumerate(NATIVE_TESTS):
         unchanged()
-        command = [str(artifact), '--exact', 'arena::tests::' + name]
+        command = [str(artifact), '--exact', 'arena::allocator_tests::' + name]
         case = subprocess.run(command, env=env, cwd=SDK, capture_output=True, text=True, timeout=30)
         prefix = 'case-' + str(index)
         for suffix, content in (('stdout', case.stdout), ('stderr', case.stderr), ('exit', str(case.returncode) + '\n')):
@@ -374,7 +386,7 @@ def audit_native(output, metadata, seal):
     for index, name in enumerate(NATIVE_TESTS):
         case = data['tests'][name]
         prefix = 'case-' + str(index)
-        kani.require(case == {'command': [str(artifact), '--exact', 'arena::tests::' + name],
+        kani.require(case == {'command': [str(artifact), '--exact', 'arena::allocator_tests::' + name],
                              'prefix': prefix, 'exit': 0}, 'Native cache test command changed')
         code = int((output / (prefix + '.exit')).read_text())
         native_case((output / (prefix + '.stdout')).read_text(),
@@ -403,8 +415,9 @@ def audit(output, seal):
                      'Hylix cache source fragments/scope changed')
         kani.kani_install.verify(metadata['binaries'], kani.TEMP)
         code = int((output / 'run.exit').read_text())
-        kani.validate_run(output, 'hylix-cache-' + suite, code, manifest=tomllib.loads(MANIFEST.read_text()))
-        validate_report(json.loads((output / 'result.json').read_text()), suite, code, tomllib.loads(MANIFEST.read_text()))
+        inventory = manifest()
+        kani.validate_run(output, 'hylix-cache-' + suite, code, manifest=inventory)
+        validate_report(json.loads((output / 'result.json').read_text()), suite, code, inventory)
     else:
         files, _ = staged('header_exact_keys_invalidation_reuse_and_save')
         files['arena.rs'] = files['arena.rs'].replace(b'if *cached == block {', b'if cached.generation == block.generation {')
