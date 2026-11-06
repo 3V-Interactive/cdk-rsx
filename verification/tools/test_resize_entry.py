@@ -45,6 +45,9 @@ class ResizeEntry(unittest.TestCase):
                                   '#[ensures(result == 0usize)] const fn div_ceil(self, rhs: usize)')),
             (source, proof + '\nfn leak() { source.allocate_pages(2, 1); }'),
             (source, proof + '\n#[trusted] fn bypass() {}'),
+            (source, proof + '\n#[creusot_std::prelude::trusted] fn qualified_bypass() {}'),
+            (source, proof + '\nfn opaque_owner() { let token = Ghost::<()>::conjure(); }'),
+            (source, proof + '\n#[creusot_std::prelude::requires(false)] fn qualified_empty_domain() {}'),
             (source, proof + '\n#[requires(false)] fn empty_domain() {}'),
         ):
             with self.subTest(source_changed=changed_source != source), self.assertRaises(RuntimeError):

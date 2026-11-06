@@ -41,18 +41,43 @@ NEGATIVE_REPORTS = {'wrong-guard': 'guard_selection_proof/proof.json',
     'wrong-prefix': RESIZE_REPORT, 'wrong-retirement': RESIZE_REPORT}
 SCOPE = ('Native64 ordinary<2,1> and hinted<3,2> Heap; fixed Layout(37,65536) to Layout(65537,65536); '
          'checked full classifier/early-guard facts and selected-direct arms/resize suffix with explicit owned-run/provider premises; '
-         'MaybeUninit byte-state capabilities; NOT full entry/dispatch/slab/provider/zero-growth theorem')
+         'MaybeUninit byte-state capabilities; NOT full entry/dispatch/slab/provider/Nyxus grow_zeroed theorem')
 
 
-STD_CONTRACTS = 'extern_spec! {\n    // The fixed-direct classifier returns before this std operation. This weak\n    // contract admits its ordinary valid domain and assumes no result law.\n    impl usize {\n        #[requires(rhs != 0usize && self@ + rhs@ - 1 <= usize::MAX@)]\n        const fn next_multiple_of(self, rhs: usize) -> usize;\n        #[requires(rhs != 0usize)]\n        const fn div_ceil(self, rhs: usize) -> usize;\n    }\n    impl Layout {\n        #[ensures(result == layout_size(*self))]\n        const fn size(&self) -> usize;\n        #[ensures(result == layout_align(*self))]\n        const fn align(&self) -> usize;\n        #[ensures(match result {\n            Ok(layout) => layout_size(layout) == size && layout_align(layout) == align,\n            Err(_) => align == 0usize || align & (align - 1usize) != 0usize\n                || isize::MAX@ < size@ + align@ - 1,\n        })]\n        const fn from_size_align(size: usize, align: usize) -> Result<Layout, core::alloc::LayoutError>;\n    }\n}'
+STD_CONTRACTS = """extern_spec! {
+    // The fixed-direct classifier returns before this std operation. This weak
+    // contract admits its ordinary valid domain and assumes no result law.
+    impl usize {
+        #[requires(rhs != 0usize && self@ + rhs@ - 1 <= usize::MAX@)]
+        const fn next_multiple_of(self, rhs: usize) -> usize;
+        #[requires(rhs != 0usize)]
+        const fn div_ceil(self, rhs: usize) -> usize;
+    }
+    impl Layout {
+        #[ensures(result == layout_size(*self))]
+        const fn size(&self) -> usize;
+        #[ensures(result == layout_align(*self))]
+        const fn align(&self) -> usize;
+        #[ensures(match result {
+            Ok(layout) => layout_size(layout) == size && layout_align(layout) == align,
+            Err(_) => align == 0usize || align & (align - 1usize) != 0usize
+                || isize::MAX@ < size@ + align@ - 1,
+        })]
+        const fn from_size_align(size: usize, align: usize) -> Result<Layout, core::alloc::LayoutError>;
+    }
+}"""
 
 
 def audit(source, proof):
-    creusot.require(re.findall(r'#[\[]trusted[\]]\s*fn (\w+)', proof) == ['layout_size', 'layout_align'],
-                    'Unexpected trusted model')
-    creusot.require(proof.count('#[trusted]') == 4 and 'Ghost::conjure' not in proof
-                    and not re.search(r'\b(?:assume|admit)\s*!?\(', proof)
-                    and not re.search(r'#\[requires\(\s*false\s*\)\]', proof), 'Unexpected assumption')
+    code = re.sub(r'//[^\n]*', '', proof)
+    attribute = r'#\[\s*(?:[A-Za-z_]\w*\s*::\s*)*'
+    trusted = [re.search(r'\bfn\s+(\w+)\b', code[match.end():]).group(1)
+               for match in re.finditer(attribute + r'trusted\s*\]', code)]
+    creusot.require(trusted == ['layout_size', 'layout_align', 'copy_bytes', 'overwrite_returned'],
+                    'Unexpected trusted function inventory')
+    creusot.require(not re.search(r'\b(?:assume|admit|conjure)\s*!?\s*\(', code)
+                    and not re.search(attribute + r'requires\(\s*false\s*\)\s*\]', code),
+                    'Unexpected unchecked assumption or empty proof domain')
     geometry = provider_resource.complete_item(source, 'fn run_geometry(')
     classify = provider_resource.complete_item(source, 'fn small_class(')
     for original, checked in ((geometry, 'run_geometry_proof'), (classify, 'small_class_proof')):
