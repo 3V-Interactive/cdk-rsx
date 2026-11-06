@@ -1,0 +1,31 @@
+[files]
+"store-loans/kani/bind.rs" = "ec533b927ef760d767d67a04d71d9b2b9e8719e7011e372ab61da3a253bcd8c6"
+"store-loans/kani/carrier.rs" = "d651c2ec24495e9e27d709a1dc45fd6e1af258dade010d521b23cdca00e6d776"
+"store-loans/kani/epoch.rs" = "7fce441d322382ef2c805a8e857e163a5c9464f73b8dc540774571d71bc9cd5b"
+"store-loans/kani/full_sdk_gate.rs" = "448fe4707fdb4ac16f2022a32b1c94660cbcec3fcbea13d3cf75feaf139aaeca"
+"store-loans/kani/guards.rs" = "2fe26c882d397b7658546fba45ec5f78a2653949fc8b88ce9d64cb8559fb35c9"
+"store-loans/kani/negative.rs" = "b2c191c9ac7340bc82cca49d371c1cb6e88362c05fe341948cb0d04c72807b3f"
+"store-loans/kani/support.rs" = "299292c6cc7f663d0801493cc33a452ed6200a65582488b6efb090cbb8491f93"
+
+[suites.store-loans-bind]
+"proofs::cases::actual_bind_checks_preserve_order_without_granting_physical_permission" = ["store-loans/kani/bind.rs::actual_bind_checks_preserve_order_without_granting_physical_permission"]
+"proofs::cases::actual_bind_propagates_failed_lookup_before_containment" = ["store-loans/kani/bind.rs::actual_bind_propagates_failed_lookup_before_containment"]
+
+[suites.store-loans-guards]
+"proofs::cases::actual_guard_bodies_resolve_owned_cells_and_restore_dynamic_loans" = ["store-loans/kani/guards.rs::actual_guard_bodies_resolve_owned_cells_and_restore_dynamic_loans", "store-loans/kani/carrier.rs::fixture_scope"]
+"proofs::cases::actual_read_only_guards_and_preexisting_writer_refusal" = ["store-loans/kani/guards.rs::actual_read_only_guards_and_preexisting_writer_refusal", "store-loans/kani/carrier.rs::fixture_read_scope"]
+
+[suites.store-loans-epoch]
+"proofs::cases::actual_epoch_resolution_rejects_old_binding_before_cell_borrow" = ["store-loans/kani/epoch.rs::actual_epoch_resolution_rejects_old_binding_before_cell_borrow", "store-loans/kani/carrier.rs::fixture_scope"]
+
+[suites.store-loans-neighbor-negative]
+"proofs::cases::negative_typed_guard_modifies_the_neighbor" = ["store-loans/kani/negative.rs::negative_typed_guard_modifies_the_neighbor", "store-loans/kani/carrier.rs::fixture_scope"]
+
+[suites.store-loans-drop-negative]
+"proofs::cases::negative_dropped_guard_keeps_a_live_loan" = ["store-loans/kani/negative.rs::negative_dropped_guard_keeps_a_live_loan", "store-loans/kani/carrier.rs::fixture_scope"]
+
+[suites.store-loans-epoch-negative]
+"proofs::cases::negative_old_epoch_can_obtain_a_typed_guard" = ["store-loans/kani/negative.rs::negative_old_epoch_can_obtain_a_typed_guard", "store-loans/kani/carrier.rs::fixture_scope"]
+
+[suites.store-loans-fence-negative]
+"proofs::cases::negative_live_guard_passes_completion_fence" = ["store-loans/kani/negative.rs::negative_live_guard_passes_completion_fence", "store-loans/kani/carrier.rs::fixture_scope"]
