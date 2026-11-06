@@ -1,0 +1,25 @@
+[source_guards]
+"store-convert" = "998170384fda8ef49b221b09464a0d18715f4ac67246f340604745dc6a41e920"
+"store-write" = "dc011802fb2229b74c8affe43ee4fd60a2f3be345508e26f275e24f4aba15e70"
+"store-finish" = "3dd60d0d94afdc7c2abaf3d6757d684bb44cb0c27478b1d6aef58feb7014e409"
+"actor-upgrade" = "770632d357e9ceaa6b49aa46bae52807c753d619c55affec63175b5707ff0c81"
+"store-root-upgrade" = "1700d2074bfed06bbe49d8a88e76637e3d77090981355f1bc00b60ae7f9817f0"
+"store-hylix-write" = "5b30c223d80c45e8aa94985e7f53e8f2cca1c4b49f9e47c2ed3b39c37cfdbb20"
+"native-quarantine" = "e4c822fbe74a361339cb9580b8be92935d8ff528d752aa56bf594f9c0deabb73"
+"records-finish" = "35db0aa8b982e35db137f59f6faee60ea622863f0444e72d6ce301209fef8fe1"
+"provider-using" = "2c2b640c9c9b63ef4c948afcb96aa98b7af5171d8b1cb9a3341fba27134ea04c"
+"provider-working" = "5065bcb5d37af8a8c6a20ca6997fc2b99dd83f7e30523d99ac134462c1c04987"
+"provider-discard" = "ee6c30a1089597fd2ce3c0dcd7af3ca062b7fc9250160a3792906fc98ddffdc2"
+"root-checked-fatal" = "07384a8a52fe0e9885bae7827ff5c6aa188239efeb30eac7338ec8004a6fc116"
+
+[files]
+"migration-commit/kani/commit.rs" = "4350b7c696309b7771b3e55676fe4eb6e4ab1c45a76fd48b8c90f8712cb69084"
+
+[suites.migration-commit-positive]
+"actual_emitted_restore_publishes_only_after_callback_success" = ["migration-commit/kani/commit.rs::actual_emitted_restore_publishes_only_after_callback_success"]
+
+[suites.migration-commit-semantic]
+"negative_callback_error_publishes_target" = ["migration-commit/kani/commit.rs::negative_callback_error_publishes_target"]
+
+[suites.migration-commit-body]
+"negative_emitted_restore_discards_callback_error" = ["migration-commit/kani/commit.rs::negative_emitted_restore_discards_callback_error"]
