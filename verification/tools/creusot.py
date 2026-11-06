@@ -81,6 +81,10 @@ ORIGINAL_SOURCE_GOALS = {
        for ty in ('Config', 'Owner', 'PoolError', 'Run')},
 }
 MODEL_CONTROLS = {
+    'claim-chain-internal-model': ('resource_admission.rs',
+        'drop(whole);\n    Ok(second)',
+        'drop(whole);\n    proof_assert!(first.start == second.start);\n    Ok(second)',
+        'provider/resource_admission/committed_claim_borrowed_image'),
     'claim-chain-run-model': ('resource_admission.rs',
         'Ok(run) => run.count == 1usize && run.start + run.count <= 3usize,',
         'Ok(run) => run.count == 2usize && run.start + run.count <= 3usize,',
