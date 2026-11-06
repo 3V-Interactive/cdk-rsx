@@ -1,0 +1,89 @@
+# Hylix migration value relations, batch 10
+
+B10-7 targets SDK `16bbcc1f2f4a312631cad3ce74c6b2f044d09cd3` from
+factory baseline `3ff940dde800ead055103b39dca945593dc9432e`. Qualification
+results are pending. Product source remains unchanged. This work follows the
+[memory-integrity priority](../memory-integrity.md) and [batch assignment](../parallel-batch10.md).
+
+The source research selected the complete `hylix/map_build.rs` and
+`hylix/transform.rs`, with exact selected `Owned`/`Owners` transfer, production,
+and drop bodies. The map declares the builder by `#[path = "map_build.rs"]`.
+The public value wrapper holds source and pending target loans across callbacks;
+the builder takes the saved count, drains source nodes in order, consumes exactly
+that count through a balanced target build, and checks source exhaustion.
+General `map` instead pops ascending source keys, accepts `None` deletion and
+inserts changed keys. A later colliding output replaces and retires its prior
+value. Preservation of every row therefore requires total emission and an
+injective key relation. This behavior is intentional.
+
+## Contract and scope
+
+The formal contract is a finite conditional value-preservation theorem. Its
+reachable source has five distinct ascending symbolic `u8` keys, five arbitrary
+`u8` unchanged fields, five distinct logical nested edges and five distinct
+removed edges. The source is an internal node with two two-row leaves. Both
+source and target have capacity three. The target converter preserves the key,
+unchanged field and nested-edge identity, adds a specified arbitrary `u8` field,
+and explicitly drops each removed edge. The complete source Drain/build loops,
+counted shape algorithm and public values wrapper execute. The target must have
+five rows in exactly the original order, invoke conversion once per row, retain
+all moved edges without retirement, retire removed edges once, and release the
+three exhausted source nodes. Dropping the completed target retires each moved
+edge once and releases the target nodes. Empty-source conversion also reaches
+success without invoking the callback.
+
+The supplied lower contract is explicit: twelve exclusive initialized encoded
+node slots, typed six-byte pack/unpack implementations, exact node copy/store,
+node deallocation without retiring transferred values, and a valid synchronous
+Store frame with valid nonconflicting loans. The fixture checks this finite
+node representation. It does not prove that production stable codecs, actual
+allocator bytes or a general tree implement that representation. Its logical
+edge ledger is a lower resource model, not a proof of runtime Shared/Blob
+ownership. Exact selected owner methods run against the supplied frame contract;
+actual ContextLoan creation, epoch/global loan validity, derived OwnedRecord
+expansion, allocator/provider ownership and Store completion remain consumer
+premises. No unbounded count/shape/fanout, arbitrary converter, stable-memory
+physical ownership, Wasm or IC rollback theorem is claimed. General map pop/insert
+stubs are unreachable in these formal harnesses and explicitly excluded.
+
+The actual full-SDK native artifact separately executes all three existing
+`hylix_named.rs` tests, plus authored 2,048-row field conversion with every nested
+Shared identity checked, 65-row filtering/collision last-writer behavior, and
+65-row injective key conversion. It uses production derives, codecs, Map,
+Owned/Owners, Arena and VecMemory. The supplied counting Storage checks exact
+allocation retirement. Existing named tests include callback panic and forgotten
+field-owner rejection; native whole-image restore is a test-host operation and
+does not establish IC rollback. These are finite witnesses, not formal theorem
+extensions. No runtime or performance change is made.
+
+## Qualification protocol
+
+Freeze clean committed source before running:
+
+```sh
+python3 -m unittest discover -s verification/tools -p test_migration_values.py
+python3 verification/tools/migration_values.py all
+python3 tools/check-docs.py
+python3 tools/research-index.py --check
+```
+
+The independent manifest inventories every authored semantic assertion and
+reachability cover before solver execution. Kani runs only in its isolated
+pinned environment with default memory/pointer/overflow checks, unwind 16 and
+90-second harness cap. The exact semantic negative rejects retiring a moved
+edge. A source-body negative changes the actual builder's forwarded key and
+must fail only the designated relation assertion; a separate resealed source
+mutation must fail stage reconstruction. Admission tests remove or make
+unreachable every inventoried assertion/cover and reject relocated negative
+failures, extra failures and same-byte symlink substitutions.
+
+Each run captures factory/SDK identities, complete source closure, staged bytes,
+selected source-fragment hashes, tool identity, independent obligation inventory,
+command and actual child exit. It rechecks source/stage/tool identities after
+execution and seals original reports/logs/process records. Native compilation
+loads `tools/env.sh`, uses the already provisioned pinned compiler, locked offline
+dependencies and a fresh private target. Native metadata precedes sealing the
+resolved lockfile; no installation or tool/cache retargeting is performed.
+Generated outputs stay ignored under `verification/tmp/` for independent root
+review. Cross-engine Store conversion and installed-upgrade publication remain
+separate B10-6/B10-8 consumers.
