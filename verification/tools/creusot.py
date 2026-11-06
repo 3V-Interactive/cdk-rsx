@@ -82,14 +82,13 @@ ORIGINAL_SOURCE_GOALS = {
 }
 MODEL_CONTROLS = {
     'claim-chain-run-model': ('resource_admission.rs',
-        'assert!(second.count == 1usize);',
-        'assert!(second.count == 1usize);\n    proof_assert!(second.count == 2usize);',
-        'provider/resource_admission/committed_claim_borrowed_image'),
-    'claim-chain-free-model': ('resource_admission.rs',
-        'proof_assert!(super::super::queries::all_owned(physical_words(*state), remaining, remaining + 1usize, 0u64));',
-        'proof_assert!(super::super::queries::all_owned(physical_words(*state), remaining, remaining + 1usize, 0u64));\n    '
-        'proof_assert!(super::super::owner_bits(physical_words(*state), remaining) == 1u64);',
-        'provider/resource_admission/committed_claim_borrowed_image'),
+        'Ok(run) => run.count == 1usize && run.start + run.count <= 3usize,',
+        'Ok(run) => run.count == 2usize && run.start + run.count <= 3usize,',
+        'provider/resource_admission/actual_committed_owner_witness'),
+    'claim-chain-free-model': ('claim.rs',
+        'owner_bits(physical_words(^*state), q) == 0u64, _ => false })]',
+        'owner_bits(physical_words(^*state), q) == 1u64, _ => false })]',
+        'claim/claim_committed_without_growth'),
     'claim-chain-success-model': ('resource_admission.rs',
         'Ok(run) => run.count == 1usize && run.start + run.count <= 3usize,',
         'Err(PoolError::Exhausted) => true,',

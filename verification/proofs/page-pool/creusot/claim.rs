@@ -736,6 +736,11 @@ pub(super) fn claim_without_growth<B: Backing + provider::ResourceBacking>(pool:
     owner_bits(physical_words(^*state), q) ==
         if run.start <= q && q < run.start + count { 1u64 }
         else { owner_bits(physical_words(**state), q) }, _ => false })]
+// A free cell outside the returned run remains available to the next claim.
+#[ensures(match result { Ok(run) => forall<q: usize> q < MAX_PAGES
+    && (q < run.start || run.start + count <= q)
+    && owner_bits(physical_words(**state), q) == 0u64 ==>
+    owner_bits(physical_words(^*state), q) == 0u64, _ => false })]
 #[ensures(match result { Ok(run) => forall<q: usize> q < MAX_PAGES ==>
     table_bit(physical_words(^*state), HEAD_OFFSET, q) ==
         if q == run.start { true } else { table_bit(physical_words(**state), HEAD_OFFSET, q) }, _ => false })]
