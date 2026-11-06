@@ -150,6 +150,22 @@ class HylixCacheAdmission(unittest.TestCase):
         with self.assertRaises(RuntimeError): subject.native_case(stdout, 'error', 0, name)
         with self.assertRaises(RuntimeError): subject.native_case(stdout, '', 101, name)
 
+    def test_native_artifact_uses_the_pinned_content_cargo_layout(self):
+        output = Path('/an/owned/output')
+        artifact = output / 'target' / subject.kani.PIN['target'] / 'debug/build/cdk-rsx-engine-hylix/a408381a2977904a/out/cdk_rsx_engine_hylix-a408381a2977904a'
+        row = {'reason': 'compiler-artifact', 'executable': str(artifact),
+               'manifest_path': str(subject.SDK / 'crates/cdk-rsx-engine-hylix/Cargo.toml'),
+               'target': {'name': 'cdk_rsx_engine_hylix', 'src_path': str(subject.LIB), 'kind': ['lib']},
+               'profile': {'test': True}}
+        self.assertEqual(subject.native_artifact(output, [row]), artifact)
+        for label in ('source', 'outside', 'hash', 'duplicate'):
+            changed = copy.deepcopy(row)
+            if label == 'source': changed['target']['src_path'] = '/another/lib.rs'
+            if label == 'outside': changed['executable'] = '/outside/cdk_rsx_engine_hylix-a408381a2977904a'
+            if label == 'hash': changed['executable'] = str(artifact).replace('/out/cdk_', '/out/other_')
+            rows = [row, row] if label == 'duplicate' else [changed]
+            with self.subTest(label=label), self.assertRaises(RuntimeError): subject.native_artifact(output, rows)
+
     def test_default_driver_runs_all_formal_native_and_body_lanes(self):
         called = []
         with tempfile.TemporaryDirectory() as name, patch.object(subject.kani, 'TEMP', Path(name)), \
