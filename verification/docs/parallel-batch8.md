@@ -247,7 +247,7 @@ bridge remain explicitly open. All nine root new/N7 integration tests pass.
 
 ## Final integration checks
 
-The independently reviewed source candidate is factory
+The frozen source candidate for independent review is factory
 `d3d2b528f2a57b86239f3dbf032895c902f93904`, SDK16. It integrates the internal
 claim repair, physical projection/derive guards and comparison helper, and the
 final `a8575dcd` slab source. Main received those same qualified source changes;
@@ -285,7 +285,10 @@ cleanup finish; they are not committed.
 
 Independent Astra MAX review at `b7a223f3` found no theorem-soundness blocker in
 the eight-component snapshot, plus two narrow admission repairs and one stale
-entrypoint description. Root fixed the prose; an isolated assurance worker is
-qualifying parsed-manifest and exact negative-site binding repairs. Actual
-Opus 5.5 MAX is reviewing the same immutable snapshot through read-only tools.
-Neither review is a proof run or a new runtime finding.
+entrypoint description. Root fixed the prose, and the manifest/exact-site
+repairs were qualified, independently reviewed and merged at `af6f9673`.
+The actual Opus 5.5 MAX prefix review at that historical snapshot is complete;
+its findings and closures are in the [review note](reviews/opus-batch8.md).
+The final Opus review now examines the frozen `d3d2b528` source candidate through
+read-only tools. Source reviews remain separate from proof runs and add no
+runtime finding.
