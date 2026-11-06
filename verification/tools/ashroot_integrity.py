@@ -59,6 +59,15 @@ def declaration(text,signature):
  start=text.index(signature);attribute=text.rfind('#[derive(',0,start)
  kani.require(attribute>=0 and text[attribute:start].count('\n')==1,'Original derive changed: '+signature)
  return text[attribute:start]+complete_item(text,signature)
+def unique_macro(index):
+ tokens=[t.text for t in inventory.tokens(index)]
+ calls=[tokens[i:i+8] for i in range(len(tokens)-3) if tokens[i:i+4]==['ordered','!','(','Unique']]
+ kani.require(calls==[['ordered','!','(','Unique',',','true',')',';']],'Unique concrete macro invocation changed')
+ return complete_item(index,'macro_rules! ordered {')
+def mode_declaration(back):
+ mode=declaration(back,'pub enum WriteMode {')
+ kani.require(inventory.normalized(mode[mode.index('{'):])==inventory.normalized('{Insert,Replace,Upsert,}'),'Concrete write-mode population changed')
+ return mode
 def canonical():
  source={n:p.read_text() for n,p in SOURCES.items()};fragments={}
  def selected(name,text,marker):
@@ -67,7 +76,7 @@ def canonical():
  context=('mod cdk_rsx_store { #[derive(Clone,Copy,Debug,PartialEq,Eq)] pub enum Error {} }\n'
   +'pub type Result<T> = core::result::Result<T, Error>;\n'
   +'\n'.join(declaration(lib,m) for m in ('pub enum Error {','pub enum PutOutcome {','pub struct RowId<K> {','pub enum DeleteRule {'))+'\n'
-  +declaration(back,'pub enum WriteMode {')+'\n'
+  +mode_declaration(back)+'\n'
   +'impl WriteMode {'+selected('WriteMode::check',back,'pub fn check(self, present: bool)')+'}\n'
   +'impl kani::Arbitrary for WriteMode {fn any()->Self {match kani::any::<u8>() % 3 {0=>Self::Insert,1=>Self::Replace,_=>Self::Upsert}}}\n'
   +selected('RootData',db,'pub struct RootData {')+'\nimpl RootData {'
@@ -92,7 +101,7 @@ def canonical():
   +'mod schema {use super::*;'+selected('schema::has_target',source['schema.rs'],'pub(crate) const fn has_target(')+'}\n'
   +'impl<const SELF:bool> Pair<SELF> {const METADATA:&\'static[IndexMeta]=&[IndexMeta {position:0,target:None},IndexMeta {position:1,target:Foreign::<SELF>::TARGET}];}\n'
   +change+'\n'+project+'\n'+apply+'\n')
- ordered=selected('ordered macro',index,'macro_rules! ordered {')
+ ordered=unique_macro(index);fragments['ordered macro']=digest(ordered)
  unique=selected('Unique::prepare',ordered,'fn prepare(')
  unique=replace(unique,[('Self::Storage','Ordered'),('S::Key','u8'),('S::Row','Row'),('Self::Delta','Change<u8>'),('project::<S, P>','project::<Score>'),('$unique','true'),('P::Position::INDEX','ScorePosition::INDEX')])
  unique_commit=selected('Unique::commit',ordered,'fn commit(').replace('Self::Storage','Ordered').replace('S::Key','u8').replace('Self::Delta','Change<u8>')
@@ -102,7 +111,7 @@ def canonical():
  prep=replace(prep,[('Self::Storage','Ordered'),('S::Key','u8'),('S::Row','Row'),('Self::Delta','Change<u8>'),('project::<S, P>','project::<Parent>'),('T::Position::INDEX','TargetPosition::<SELF>::INDEX')])
  commit=selected('Foreign::commit',foreign,'fn commit(').replace('Self::Storage','Ordered').replace('S::Key','u8').replace('Self::Delta','Change<u8>')
  target=foreign[foreign.index('const TARGET:'):foreign.index('    fn new()')].strip()
- target=replace(target,[('TypeId::of::<T>()','TypeId::of::<Row>()'),('T::Position::INDEX','TargetPosition::<SELF>::INDEX'),('R::RULE','DeleteRule::Restrict')])
+ target=replace(target,[('TypeId::of::<T>()','TargetPosition::<SELF>::TYPE_ID'),('T::Position::INDEX','TargetPosition::<SELF>::INDEX'),('R::RULE','DeleteRule::Restrict')])
  fragments['Foreign::TARGET']=digest(target)
  generated+='impl<const SELF:bool> Foreign<SELF> {'+target+prep+commit+'}\n'
  cons=selected('Cons impl',index,'impl<S, H, T> IndexChain<S> for Cons<H, T>')
@@ -169,7 +178,7 @@ def validate_report(report,suite,code,out=None):
 def run(suite):
  register();identities=run_receipt.checkout(ROOT);before=snapshot();required=obligations(suite)
  tool=kani.kani_install.capture(kani.TEMP);out=directory(suite);staged,fragments=stage(out);env=environment(out);argv=command(out,suite)
- receipt=run_receipt.write(ROOT,out,{'sources':before,'staged':staged,'binaries':tool,'sourceFragments':fragments,'scope':SCOPE,'suite':suite,'command':argv,'environment':{k:env.get(k) for k in ENV_KEYS},'inventory':{h:[o.check() for o in rows] for h,rows in required.items()}})
+ receipt=run_receipt.write(ROOT,out,{**identities,'sources':before,'staged':staged,'binaries':tool,'sourceFragments':fragments,'scope':SCOPE,'suite':suite,'command':argv,'environment':{k:env.get(k) for k in ENV_KEYS},'inventory':{h:[o.check() for o in rows] for h,rows in required.items()}})
  def unchanged():
   receipt.verify();kani.require(snapshot()==before,'Ashroot source changed');verify_stage(out);kani.kani_install.verify(tool,kani.TEMP)
  unchanged();print('ASHROOT_INTEGRITY_RUN',suite,out,flush=True)
@@ -179,9 +188,9 @@ def run(suite):
  seal=checkpoint_seal.capture(out,kind='ashroot-integrity',qualification={'suite':suite,'child_exit':child.returncode,'summary':summary})
  print('ASHROOT_INTEGRITY_PASS',suite,out,seal,flush=True);return out
 def body_control():
- run_receipt.checkout(ROOT);before=snapshot();out=directory('body-control');files,fragments=stage(out)
+ identities=run_receipt.checkout(ROOT);before=snapshot();out=directory('body-control');files,fragments=stage(out)
  path=out/'protocol.rs';text=path.read_text();old='Row::put(&mut state.rows, id, input, context);';kani.require(text.count(old)==1,'Source mutation anchor changed');path.write_text(text.replace(old,'let _ = (&mut state.rows, id, input, context);'));files['protocol.rs']=kani.sha(path)
- receipt=run_receipt.write(ROOT,out,{'sources':before,'staged':files,'binaries':{},'sourceFragments':fragments,'scope':SCOPE,'suite':'body-control'})
+ receipt=run_receipt.write(ROOT,out,{**identities,'sources':before,'staged':files,'binaries':{},'sourceFragments':fragments,'scope':SCOPE,'suite':'body-control'})
  try:verify_stage(out)
  except RuntimeError as error:
   kani.require(str(error)=='Ashroot exact specialization changed','Unrelated source-control rejection');receipt.verify();kani.require(snapshot()==before,'Body control source changed')
@@ -193,20 +202,23 @@ def audit(out,expected_seal):
  sealed=checkpoint_seal.verify(out,expected_seal,factory=identities['factory'],sdk=identities['sdk'],tools=metadata['binaries'])
  raw=(out/'inputs.json').read_bytes();receipt=run_receipt.Receipt(ROOT,out,raw,tuple(identities.items()),tuple(metadata['staged'].items()))
  receipt.verify();kani.require(metadata['sources']==snapshot() and metadata['sourceFragments']==canonical()[1],'Ashroot audited sources/fragments changed')
+ kani.require(metadata['scope']==SCOPE,'Ashroot audited scope changed')
  suite=metadata['suite'];kani.require(sealed['kind']=='ashroot-integrity' and sealed['qualification']['suite']==suite,'Ashroot audited suite changed')
  if suite=='body-control':
   expected,_=canonical();old=b'Row::put(&mut state.rows, id, input, context);';expected['protocol.rs']=expected['protocol.rs'].replace(old,b'let _ = (&mut state.rows, id, input, context);')
   kani.require(metadata['binaries']=={} and all((out/n).read_bytes()==v for n,v in expected.items()) and sealed['qualification']=={'suite':'body-control','status':'EXPECTED_CANONICAL_BODY_REJECTION'},'Ashroot body-control artifact changed')
+  kani.require(metadata['staged']=={n:digest(v) for n,v in expected.items()},'Ashroot body-control stage inventory changed')
   try:verify_stage(out)
   except RuntimeError as error:kani.require(str(error)=='Ashroot exact specialization changed','Wrong audited body refusal')
   else:raise RuntimeError('Audited changed primary installation admitted')
  else:
   verify_stage(out);kani.kani_install.verify(metadata['binaries'],kani.TEMP)
+  kani.require(metadata['staged']=={n:digest(v) for n,v in canonical()[0].items()},'Ashroot audited stage inventory changed')
   kani.require(metadata['environment']=={k:environment(out).get(k) for k in ENV_KEYS} and metadata['command']==command(out,suite),'Ashroot audited canonical command/environment changed')
   kani.require(metadata['inventory']=={h:[o.check() for o in rows] for h,rows in obligations(suite).items()},'Ashroot audited obligation population changed')
   process=json.loads((out/'process.json').read_text());kani.require(type(process['returncode']) is int and process['command']==command(out,suite) and process['returncode']==sealed['qualification']['child_exit'],'Ashroot actual child command/exit changed')
   kani.validate_diagnostics((out/'run.log').read_text());summary=validate_report(json.loads((out/'result.json').read_text()),suite,process['returncode'],out)
-  kani.require(summary==sealed['qualification']['summary'],'Ashroot audited result changed')
+  kani.require(sealed['qualification']=={'suite':suite,'child_exit':process['returncode'],'summary':summary},'Ashroot audited result changed')
  receipt.verify();checkpoint_seal.verify(out,expected_seal,factory=identities['factory'],sdk=identities['sdk'],tools=metadata['binaries'])
  print('ASHROOT_INTEGRITY_AUDIT_PASS',suite,out,flush=True);return sealed
 def main():

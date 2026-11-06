@@ -33,8 +33,14 @@ impl Projection for Score { fn project(row: &Row) -> Result<Option<u8>> { Ok(row
 impl Projection for Parent { fn project(row: &Row) -> Result<Option<u8>> { Ok(row.parent) } }
 struct ScorePosition;
 impl ScorePosition { const INDEX: usize = 0; }
+struct ChildTable;
+struct ParentTable;
 struct TargetPosition<const SELF: bool>;
-impl<const SELF: bool> TargetPosition<SELF> { const INDEX: usize = if SELF { TABLE } else { PARENT }; }
+impl<const SELF: bool> TargetPosition<SELF> {
+    const INDEX: usize = if SELF { TABLE } else { PARENT };
+    const TYPE_ID: core::any::TypeId = if SELF { core::any::TypeId::of::<ChildTable>() }
+        else { core::any::TypeId::of::<ParentTable>() };
+}
 struct Unique;
 struct Foreign<const SELF: bool>;
 struct ForeignTail<const SELF: bool>;

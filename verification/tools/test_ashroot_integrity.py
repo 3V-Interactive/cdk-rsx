@@ -37,6 +37,12 @@ class Admission(unittest.TestCase):
     if kind=='changed':p.write_bytes(p.read_bytes().replace(b'gate.begin();',b'gate.finish();',1))
     else:q=out/'other.rs';p.rename(q);p.symlink_to(q)
     with self.assertRaisesRegex(RuntimeError,'exact specialization changed'):subject.verify_stage(out)
+ def test_concrete_macro_and_mode_population_are_checked(self):
+  original=subject.SOURCES['index.rs'].read_text();subject.unique_macro(original)
+  with self.assertRaisesRegex(RuntimeError,'macro invocation changed'):subject.unique_macro(original.replace('ordered!(Unique, true);','ordered!(Unique, false);'))
+  with self.assertRaisesRegex(RuntimeError,'macro invocation changed'):subject.unique_macro(original+'\nordered!(Unique, false);\n')
+  original=subject.SOURCES['backend/mod.rs'].read_text();subject.mode_declaration(original)
+  with self.assertRaisesRegex(RuntimeError,'mode population changed'):subject.mode_declaration(original.replace('    Upsert,','    Upsert,\n    NewMode,',1))
  def test_every_declared_obligation_is_required_and_reachable(self):
   for suite in subject.SUITES:
    with self.subTest(suite=suite),tempfile.TemporaryDirectory() as d:
@@ -66,6 +72,12 @@ class Admission(unittest.TestCase):
   with patch.object(subject.run_receipt,'checkout',side_effect=RuntimeError('dirty')),patch.object(subject.kani.kani_install,'capture') as capture:
    with self.assertRaises(RuntimeError):subject.run('write')
    capture.assert_not_called()
+ def test_tool_authentication_cannot_change_producer_identity(self):
+  original={'factory':'f'*40,'sdk':'d'*40,'factory_status':'','sdk_status':''};current=dict(original)
+  def authenticate(_):current['factory']='a'*40;return {}
+  with tempfile.TemporaryDirectory() as d,patch.object(subject,'directory',return_value=Path(d)),patch.object(subject,'snapshot',return_value={}),patch.object(subject.run_receipt,'checkout',side_effect=lambda _:dict(current)),patch.object(subject.kani.kani_install,'capture',side_effect=authenticate),patch.object(subject.subprocess,'run') as process:
+   with self.assertRaisesRegex(RuntimeError,'Recorded checkout identity/status differs'):subject.run('write')
+   process.assert_not_called()
  def test_fixed_environment_and_unmodified_safety_command(self):
   with tempfile.TemporaryDirectory() as d:
    out=Path(d);env=subject.environment(out);argv=subject.command(out,'write')
@@ -81,7 +93,7 @@ class Admission(unittest.TestCase):
   return subject.checkpoint_seal.capture(out,kind='ashroot-integrity',qualification={'suite':suite,'child_exit':code,'summary':subject.validate_report(report,suite,code,out)})
  def test_audit_reconstructs_environment_command_exit_and_inventory(self):
   identities={'factory':'f'*40,'sdk':'d'*40,'factory_status':'','sdk_status':''}
-  for kind in ('environment-subset','environment-value','command','exit','inventory'):
+  for kind in ('environment-subset','environment-value','command','exit','inventory','scope','stage-inventory'):
    with self.subTest(kind=kind),tempfile.TemporaryDirectory() as d,patch.object(subject.run_receipt,'checkout',return_value=identities),patch.object(subject.kani.kani_install,'verify'):
     out=Path(d);seal=self.fixture(out,'write');subject.audit(out,seal)
     meta=json.loads((out/'inputs.json').read_text());process=json.loads((out/'process.json').read_text())
@@ -89,6 +101,8 @@ class Admission(unittest.TestCase):
     elif kind=='environment-value':meta['environment']['RUSTFLAGS']='changed'
     elif kind=='command':meta['command'].append('--no-pointer-checks')
     elif kind=='inventory':meta['inventory']={}
+    elif kind=='scope':meta['scope']='Unconditional actual SDK backend theorem'
+    elif kind=='stage-inventory':meta['staged'].pop('protocol.rs')
     else:process['returncode']=1
     (out/'inputs.json').write_text(json.dumps(meta));(out/'process.json').write_text(json.dumps(process));(out/subject.checkpoint_seal.NAME).unlink()
     qualification={'suite':'write','child_exit':0,'summary':self.report('write')['verification_results']['summary']}
@@ -103,5 +117,15 @@ class Admission(unittest.TestCase):
     elif kind=='changed':(out/'run.log').write_text('different')
     else:(out/'result.json').unlink()
     with self.assertRaises(RuntimeError):subject.audit(out,seal)
+ def test_body_control_scope_is_reconstructed_too(self):
+  identities={'factory':'f'*40,'sdk':'d'*40,'factory_status':'','sdk_status':''}
+  with tempfile.TemporaryDirectory() as d,patch.object(subject.run_receipt,'checkout',return_value=identities):
+   out=Path(d);files,fragments=subject.stage(out);path=out/'protocol.rs';path.write_bytes(path.read_bytes().replace(b'Row::put(&mut state.rows, id, input, context);',b'let _ = (&mut state.rows, id, input, context);'));files['protocol.rs']=subject.kani.sha(path)
+   subject.run_receipt.write(subject.ROOT,out,{'sources':subject.snapshot(),'staged':files,'binaries':{},'sourceFragments':fragments,'scope':subject.SCOPE,'suite':'body-control'})
+   qualification={'suite':'body-control','status':'EXPECTED_CANONICAL_BODY_REJECTION'}
+   seal=subject.checkpoint_seal.capture(out,kind='ashroot-integrity',qualification=qualification);subject.audit(out,seal)
+   meta=json.loads((out/'inputs.json').read_text());meta['scope']='No assumptions';(out/'inputs.json').write_text(json.dumps(meta));(out/subject.checkpoint_seal.NAME).unlink()
+   seal=subject.checkpoint_seal.capture(out,kind='ashroot-integrity',qualification=qualification)
+   with self.assertRaisesRegex(RuntimeError,'scope changed'):subject.audit(out,seal)
 
 if __name__=='__main__':unittest.main()
