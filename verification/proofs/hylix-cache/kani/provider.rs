@@ -7,12 +7,11 @@ pub struct WorkingSet<M: Memory> {
     pub(crate) memory: RefCell<M>,
     active: Cell<bool>,
     writable: Cell<bool>,
-    discards: Cell<usize>,
 }
 impl<M: Memory> WorkingSet<M> {
     pub(crate) fn new(memory: M, active: bool, writable: bool) -> Self {
         Self { memory: RefCell::new(memory), active: Cell::new(active),
-            writable: Cell::new(writable), discards: Cell::new(0) }
+            writable: Cell::new(writable) }
     }
     pub(crate) fn active(&self) -> bool { self.active.get() }
     pub(crate) fn writable(&self) -> bool { self.writable.get() }
@@ -30,7 +29,6 @@ impl<M: Memory> WorkingSet<M> {
     pub(crate) fn discard(&self) {
         self.active.set(false);
         self.writable.set(false);
-        self.discards.set(self.discards.get() + 1);
     }
     pub(crate) fn abort(&self, error: Error) -> ! { std::panic::panic_any(error) }
 }
