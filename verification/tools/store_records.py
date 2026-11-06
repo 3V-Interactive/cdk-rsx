@@ -19,7 +19,10 @@ STORE = lower.STORE
 PROOFS = ROOT / 'verification/proofs/store-records'
 MANIFEST = Path(__file__).with_suffix('.toml')
 SUITES = {'pipeline-research': ('positive.rs', 'actual_boxed_cache_survives_growth_and_loan_refusal'),
-    'pilot': ('positive.rs', 'actual_seeded_cache_growth_take_and_finish'),
+    'lifecycle-research': ('positive.rs', 'actual_seeded_cache_growth_take_and_finish'),
+    'pilot': ('positive.rs', 'actual_publication_and_cached_lookup_survive_growth'),
+    'take': ('positive.rs', 'actual_take_moves_exact_owner_and_preserves_neighbor'),
+    'finish': ('positive.rs', 'actual_clean_finish_drops_snapshots_without_writeback'),
     'any': ('positive.rs', 'actual_buffered_any_roundtrip_preserves_row'),
     'move-negative': ('negative.rs', 'negative_table_growth_moves_cached_pointee')}
 NEGATIVES = {'move-negative': 'NEGATIVE_CONTROL_STORE_RECORD_MOVE'}
@@ -67,9 +70,11 @@ def context():
     require(get.count(decoded) == 1, 'actual decoded publication seam changed')
     tail = get[get.index(decoded) + len(decoded):get.rfind('}')]
     publication = 'fn selected_publish_decoded<T:HylixValue>(&self,block:Block,value:T)->Result<&Buffered<T>> {\n' + tail + '}'
-    fragments += [get, tail]
+    cached = get[get.index('{') + 1:get.index(decoded)]
+    hit = 'fn selected_cached<T:HylixValue>(&self,block:Block)->Result<Option<&Buffered<T>>> {\n' + cached.replace('return Ok(unsafe { &*pointer });','return Ok(Some(unsafe { &*pointer }));') + '        Ok(None)\n}'
+    fragments += [get, tail, cached]
     module = 'mod hylix { use super::*; use cdk_rsx_engine_hylix::{Block,Codec,HylixValue,Storage,with_storage,with_storage_read}; use std::{any::{Any,TypeId},mem::ManuallyDrop};\n'
-    module += '\n'.join(records) + '\nimpl FrameRecords {\n' + publication + '\n}\ninclude!(' + json.dumps(str(PROOFS/'kani/cache.rs')) + ');\n}\n'
+    module += '\n'.join(records) + '\nimpl FrameRecords {\n' + publication + '\n' + hit + '\n}\ninclude!(' + json.dumps(str(PROOFS/'kani/cache.rs')) + ');\n}\n'
     source = replace_once(source, complete_item(source, 'mod hylix {'), module)
     anchor = 'include!(' + json.dumps(str(lower.PROOFS/'kani/carrier.rs')) + ');'
     source = replace_once(source, anchor, 'include!(' + json.dumps(str(PROOFS/'kani/scope.rs')) + ');')

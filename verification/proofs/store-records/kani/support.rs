@@ -64,3 +64,57 @@ fn seeded_cache_growth(value: u8) -> (usize, usize) {
     assert!(records.fixture_shape() == (0, 0), "actual clean finish releases all decoded entries");
     (before, after)
 }
+
+
+// Actual get's cache-hit prefix; only its miss continuation is omitted. Rows
+// are decoded, keys distinct and their real unique record owners are pinned.
+fn publication_growth(value: u8) -> (usize, usize) {
+    let first = cdk_rsx_engine_hylix::fixture_block(1, 1);
+    let neighbor = cdk_rsx_engine_hylix::fixture_block(2, 1);
+    let records = FrameRecords::default();
+    records.fixture_reserve_one();
+    let first_buffer = records.selected_publish_decoded(first, Row { scalar: value, edge: 0 }).unwrap();
+    let before = (first_buffer as *const Buffered<Row>).addr();
+    let held = first_buffer.value.borrow();
+    records.selected_publish_decoded(neighbor, Row { scalar: 73, edge: 0 }).unwrap();
+    let current = records.selected_cached::<Row>(first).unwrap().unwrap();
+    let after = (current as *const Buffered<Row>).addr();
+    assert!(held.scalar == value && current.value.borrow().scalar == value,
+        "actual hit prefix preserves the pinned decoded row");
+    assert!(records.fixture_shape().0 == 2 && records.fixture_shape().1 > 1,
+        "actual publication tail grows the owning entry Vec");
+    assert!(records.selected_cached::<Row>(neighbor).unwrap().unwrap().value.borrow().scalar == 73,
+        "actual hit prefix preserves the unrelated neighbor");
+    drop(held);
+    (before, after)
+}
+
+fn take_row(value: u8) {
+    let first = cdk_rsx_engine_hylix::fixture_block(1, 1);
+    let neighbor = cdk_rsx_engine_hylix::fixture_block(2, 1);
+    let records = FrameRecords::default();
+    records.selected_publish_decoded(first, Row { scalar: value, edge: 0 }).unwrap();
+    records.selected_publish_decoded(neighbor, Row { scalar: 73, edge: 0 }).unwrap();
+    let held = records.selected_cached::<Row>(first).unwrap().unwrap().value.borrow();
+    assert!(matches!(records.take::<Row>(first), Err(Error::Borrowed)) && records.fixture_shape().0 == 2,
+        "actual take refuses a borrowed row before entry removal");
+    drop(held);
+    let moved = records.take::<Row>(first).unwrap().unwrap();
+    assert!(moved.scalar == value && moved.edge == 0 && records.fixture_shape().0 == 1,
+        "actual take moves the exact owned row and removes one entry");
+    assert!(records.selected_cached::<Row>(first).unwrap().is_none(),
+        "actual taken row is absent before its allocation may be reused");
+    assert!(records.selected_cached::<Row>(neighbor).unwrap().unwrap().value.borrow().scalar == 73,
+        "actual removal preserves the neighbor entry");
+}
+
+fn clean_finish(value: u8) {
+    let first = cdk_rsx_engine_hylix::fixture_block(1, 1);
+    let records = FrameRecords::default();
+    records.selected_publish_decoded(first, Row { scalar: value, edge: 0 }).unwrap();
+    records.finish().unwrap();
+    assert!(records.fixture_shape() == (0, 0),
+        "actual clean finish drops the owning entry Vec outside its loan");
+    assert!(records.selected_cached::<Row>(first).unwrap().is_none(),
+        "actual clean finish leaves no cached snapshot");
+}
