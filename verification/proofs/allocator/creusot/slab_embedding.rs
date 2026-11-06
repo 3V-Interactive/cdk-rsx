@@ -1,5 +1,6 @@
 //! Existing owned slab span; no fresh acquisition or final return theorem.
 use super::*;
+use creusot_std::ghost::Perm;
 use core::mem::MaybeUninit;
 
 #[logic(open(self))]
