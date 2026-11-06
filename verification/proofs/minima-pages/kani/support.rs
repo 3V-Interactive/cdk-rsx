@@ -38,3 +38,15 @@ fn slot(root: &Root, index: usize) -> (u64, u64) {
     (authority.slots[index].generation, authority.slots[index].next_free)
 }
 fn bytes(arena: &TestArena, at: usize) -> u8 { arena.shared.memory.borrow().image.bytes[at] }
+struct World {
+    arena: TestArena,
+    first: Option<Collection>,
+    second: Collection,
+    block: Option<Block>,
+}
+fn retained_world() -> &'static mut World {
+    let (arena, first, second, block) = populated();
+    // This ultimate owner stays addressable. Only its final teardown is outside
+    // the running-memory prefix; consumed Block/Collection Drop still execute.
+    Box::leak(Box::new(World { arena, first: Some(first), second, block: Some(block) }))
+}

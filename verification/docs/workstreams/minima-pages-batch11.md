@@ -23,8 +23,10 @@ this is not a proof of Arena::format, fresh growth or IC-world admission.
 
 The first owning caller consumes/disarms the actual raw Block into the first
 directory, executes actual truncation and owner retirement, preserves the
-second directory and linear mapping, and rejoins the original byte image after
-actual provider consumption. Point observations range over arbitrary original
+second directory and linear mapping, and observes the still-addressable sole byte owner after
+subsequent actual Collection and Hylix reads. The ultimate World is retained
+through a real Box::leak; only final provider/Root teardown is excluded, while
+consumed Block/Collection destruction executes normally. Point observations range over arbitrary original
 bytes; no full65KiB payload loop or sparse no-byte observer replaces the owner.
 
 The provider's writer includes the exact B10 Image declaration/write body and
@@ -40,3 +42,9 @@ All authored assertions/covers, original source fragments, canonical staged
 bytes, fixed command/environment settings, actual child exits and reports are
 bound before and after execution. Raw outputs stay ignored. Confirmed runtime
 fixes remain2; harness/tool repairs are separate.
+
+At `01b6d521`, the complete owning-fixture caller compiled but reached the
+ordinary90-second cap with no admitted checks (266k symex steps and8885 VCs
+after simplification). That final-teardown attempt is unqualified. The next
+cut retains an actual addressable World and proves the running-memory prefix;
+it does not claim final Root/provider reclamation or a full frame.

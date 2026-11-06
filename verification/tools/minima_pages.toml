@@ -1,7 +1,7 @@
 [files]
-"minima-pages/kani/prefix.rs" = "f428653b2782fb67e49346cce297ea8f5d58467e4e032ba75d636d6212dc777b"
+"minima-pages/kani/prefix.rs" = "b1d6de46f59ba8e73ad1c8ba4f192142dc1d587df16c441df5f956db5c969e4c"
 "minima-pages/kani/provider.rs" = "cd085b94b2a4a9a84fe77cc96843ac844d504d6598b0e9db5ab5c25af3d137d1"
-"minima-pages/kani/support.rs" = "a43ac6b1592d53305ef766abee73b7bce0e35ba3cd8e5224553ff2a0c93c8164"
+"minima-pages/kani/support.rs" = "46e57a045b2285ca1aa86c69a6f5377eaeb2858a882df861b4d50cd78d561b95"
 
 [suites.minima-pages-raw_transfer]
-"storage::proofs::actual_raw_block_transfer_and_directory_retirement" = ["minima-pages/kani/prefix.rs::actual_raw_block_transfer_and_directory_retirement"]
+"storage::proofs::actual_retained_world_raw_block_transfer_and_directory_retirement" = ["minima-pages/kani/prefix.rs::actual_retained_world_raw_block_transfer_and_directory_retirement"]
