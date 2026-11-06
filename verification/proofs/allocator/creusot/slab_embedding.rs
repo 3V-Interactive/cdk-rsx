@@ -189,7 +189,7 @@ impl Heap {
         }
     }
 
-    #[erasure(super::Heap::partial_allocate)]
+    #[erasure(super::Heap::pop_allocate)]
     #[requires((small_class_scope(class) && (*selected == 0usize || *selected == 2usize))
         && (*successor == 0u16 || *successor == NO_SLOT)
         && (*successor != 0u16 || *selected == 2usize)
@@ -219,21 +219,15 @@ impl Heap {
         (**own).val().previous } else { (**next_own).val().previous })
         && ((^*next_own).val().next == (**next_own).val().next)
         && ((^*dummy).ward() == (**dummy).ward() && (^*dummy).val() == (**dummy).val()))]
-    unsafe fn partial_allocate_proof(&mut self, slab: *mut Slab, class: usize,
+    unsafe fn pop_allocate_proof(&mut self, slab: *mut Slab, class: usize, mut index: u16,
         selected: Ghost<usize>, successor: Ghost<u16>, next_key: Ghost<*mut Slab>,
         mut own: Ghost<&mut Perm<*const Slab>>, cell: Ghost<&Perm<*const [MaybeUninit<u8>]>>,
         mut dummy: Ghost<&mut Perm<*const Slab>>, mut next_own: Ghost<&mut Perm<*const Slab>>) -> *mut u8 {
         let stride = super::stride(class);
-        let index;
         unsafe {
-            if (*Perm::as_mut(slab, ghost!(&mut **own))).free != NO_SLOT {
-                index = (*Perm::as_mut(slab, ghost!(&mut **own))).free;
-                let cell_pointer = slab_add(slab.cast::<u8>(), SLAB_HEADER + index as usize * stride, cell);
-                (*Perm::as_mut(slab, ghost!(&mut **own))).free = read_link(cell_pointer.cast::<u16>(), cell, successor);
-            } else {
-                index = (*Perm::as_mut(slab, ghost!(&mut **own))).bump;
-                (*Perm::as_mut(slab, ghost!(&mut **own))).bump += 1;
-            }
+            index = (*Perm::as_mut(slab, ghost!(&mut **own))).free;
+            let cell_pointer = slab_add(slab.cast::<u8>(), SLAB_HEADER + index as usize * stride, cell);
+            (*Perm::as_mut(slab, ghost!(&mut **own))).free = read_link(cell_pointer.cast::<u16>(), cell, successor);
             (*Perm::as_mut(slab, ghost!(&mut **own))).live += 1;
             if (*Perm::as_mut(slab, ghost!(&mut **own))).live as usize == super::slots(class) {
                 let previous = snapshot!((**own).val().previous);
