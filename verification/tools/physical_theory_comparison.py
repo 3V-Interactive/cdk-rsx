@@ -315,9 +315,12 @@ if __name__ == '__main__':
     parser.add_argument('--checkpoint', type=Path)
     parser.add_argument('--factory')
     parser.add_argument('--historical-core-audit', type=Path)
+    parser.add_argument('--external-evidence', type=Path)
+    parser.add_argument('--external-evidence-sha256')
     args = parser.parse_args()
     try:
         require(bool(args.comparison) == bool(args.references) == bool(args.references_sha256), 'Reviewed comparison map required')
+        require(bool(args.external_evidence) == bool(args.external_evidence_sha256), 'Both external evidence pins are required')
         with ExitStack() as stack:
             for name in ('.physical-theory-comparison.lock', '.creusot-runner.lock', '.buddy-owner.lock', '.vec-bounds.lock'):
                 lease = stack.enter_context((creusot.TEMP / name).open('w'))
@@ -327,7 +330,8 @@ if __name__ == '__main__':
                 output = creusot.TEMP / ('composition-reference-' + args.import_reference + '-' + uuid.uuid4().hex[:8])
                 output.mkdir()
                 digest, summary = checkpoints.import_reference(args.checkpoint, args.import_reference, args.factory,
-                    output / 'checkpoint-seal.json', args.historical_core_audit)
+                    output / 'checkpoint-seal.json', args.historical_core_audit,
+                    args.external_evidence, args.external_evidence_sha256)
                 print('HISTORICAL_RECONSUMPTION_PENDING_OWNER_APPROVAL', digest, summary, output, flush=True)
             elif args.comparison:
                 compare_core(args.comparison, args.references, args.references_sha256)

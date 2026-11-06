@@ -612,7 +612,8 @@ def run(translate_only, control=None, *, extra_inputs=(), scope='all'):
     else:
         summary = creusot_report.validate_directory(proof_root, inventory)
     seal = checkpoint_seal.capture(output, kind='ordinary-positive',
-        qualification={'scope': scope, 'summary': summary}, external=inventory.hashes)
+        qualification={'scope': scope, 'summary': summary},
+        external={**inventory.hashes, **checkpoint_seal.bridge_artifacts(bridge)})
     print('CHECKPOINT_SEAL_SHA256 ' + seal, flush=True)
     print(json.dumps({'status': 'PASS', 'scope': scope, 'summary': summary, 'output': str(output)}, indent=2))
 
