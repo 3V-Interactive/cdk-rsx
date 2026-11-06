@@ -53,6 +53,14 @@ movement and migration shape now have source-linked contracts; neither implies
 complete tree ownership or recursive migration composition. The batch report
 separates reviewed results from work still running.
 
+The actual engine copy scheduler now preserves the complete admitted image
+through overlapping multi-chunk transfers against a checked byte adapter, with
+explicit raw workspace and stdlib leaves. Minima's source-selected ownership
+history moves genuine disjoint page slices through transfer, inline retirement
+and dirty reservation. Its fixed caller supplies the same Authority; mutating
+Rc/RefCell and automatic Drop refinement remain open. Separate actual read-only
+wrappers and finite complete-SDK native histories do not close that gap.
+
 ## Dependency order
 
 | Brick | Required guarantee | Current frontier | Downstream consumers |

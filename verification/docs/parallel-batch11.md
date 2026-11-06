@@ -78,6 +78,8 @@ merge. No SDK implementation changed; the runtime-fix counter remains two.
 | B11-B [Hylix caches](workstreams/hylix-cache-batch11.md) | `c8a81a21` | Actual sixteen-entry cache/codec methods, owned supplied byte-provider effects and exact publication/refusal/discard histories; header state callers fix slot 1/neighbor 5 and retain 48 symbolic generation bits. Full-u64 hash geometry is separate; actual WorkingSet and general engine histories remain outside. |
 | B11-C [Store children](workstreams/store-children-batch11.md) | `30f50993` | Actual root/group construction, four-cell attach/take/clear and refusal transitions, and one created empty-group orphan's retirement. Genuine Global cells, a six-extent observer and supplied tree state remain explicit; recursive retirement, replacement, full Context/frame completion and general Nyxus ownership are not inferred. |
 | B11-D [Packed-node bytes](workstreams/packed-nodes-batch11.md) | `f229ce06` | Exact u8/u8 production geometry and selected open/close/truncate/copy/merge bodies preserve quantified encoded bytes and headers, with constructive owning clients. Pinned byte-only stdlib laws remain trusted; other codecs, tree invariants, nested ownership and full split publication remain open. |
+| B11-E [Engine byte copy](workstreams/engine-copy-batch11.md) | `04288e5d` | Actual copy scheduler specialized to a checked one-image adapter proves arbitrary admitted memmove and exterior frames, with scalar bounds correspondence and constructive multi-chunk callers. Raw workspace initialization and stdlib contracts remain leaves; complete cache/Arena/provider/resize and IC behavior remain open. |
+| B11-F [Minima page resources](workstreams/minima-pages-batch11.md) | `615dcb06` | Source-selected transfer, inline directory retirement and dirty-page reservation carry disjoint real slice resources through one supplied Authority. Separate actual read-only wrappers and native full-SDK history pass. Directory lengths are 0/1 and authority identity is a fixed caller premise; mutating Rc/RefCell/automatic Drop refinement, clearing and publication remain open. |
 | B11-G [Store decoded records](workstreams/store-records-batch11.md) | `f66760dc` | Actual Any ownership, cache publication/hit suffixes, complete take, post-flush cleanup and selected flush/transfer/retirement callbacks. Supplied decoded values and four-slot storage plus explicit exclusive provider-entry projections remain conditional; public frames, provider TLS and natural Context destruction remain open. |
 | B11-I [Migration shape](workstreams/migration-shape-batch11.md) | `0ac32a53` | Actual height/bounds for all fifteen production fanouts and arbitrary u64 counts; separate strict-erasure complete Vec distribution, occupancy, nonroot arity and sum under compatible supplied child bounds. Actual bounds-to-distribution and recursive build/ownership composition remain open. |
 
@@ -88,7 +90,7 @@ the remaining reviews finish.
 
 After review and merge, root checked clean factory/SDK identities, merged branch
 ancestry, same-owner process arguments/environment/working directories and free
-component leases, then removed the completed A/B/C/D/G/I worktrees, SDK clones,
+component leases, then removed the completed A/B/C/D/E/F/G/I worktrees, SDK clones,
 private caches, generated evidence and local branches. Their committed notes and
-producer identities remain. Active E/F/H/J worktrees and immutable shared tools
+producer identities remain. Active H/J worktrees and immutable shared tools
 were preserved.
