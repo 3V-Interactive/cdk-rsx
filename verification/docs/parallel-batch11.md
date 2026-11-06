@@ -1,0 +1,67 @@
+# Eleventh verification batch: runtime ownership connections
+
+Authorized on 6 November 2026 from factory `ffc8f7cf`, SDK
+`16bbcc1f2f4a312631cad3ce74c6b2f044d09cd3`. The
+[post-batch-10 review](../research/experiments/2026-11-06-after-batch10/README.md)
+defines these contracts and their explicit limitations. Preserve running data
+and supported synchronous migrations first; Ashroot consumes stated backend
+contracts afterward. These assignments are not qualified results.
+
+| Lane | Contract | Initial execution order |
+| --- | --- | --- |
+| B11-A | Actual allocator final page return, exact resource consumption and neighbor frames | First wave |
+| B11-B | Hylix descriptor/header-cache collision, publication and invalidation | First wave |
+| B11-C | Actual Store ChildSlot/directory/pending ownership transitions | First wave |
+| B11-D | Actual production packed-node key/value/child byte movement | First wave; explicit lower copy contract |
+| B11-E | Overlapping engine byte copy and exterior frames | Next available worker; supports D |
+| B11-F | Actual Minima page ownership through claim, transfer, release and reuse | Next available worker |
+| B11-G | Store decoded-record take/reuse/flush and nested-owner lifetime | Next available worker |
+| B11-H | Nonunit child conversion and recursive deferred retirement | After C |
+| B11-I | Counted migration-builder arithmetic and shape | Next available worker |
+| B11-J | Complete Ashroot scalar primary/index/unique/FK update | After memory/migration work, explicit backend contracts |
+
+Actual VecMemory pointer/callback ownership and natural complete Context
+destruction are separate feasibility pilots. Stop at unsupported source/loan
+operations or unresolved safety failures; do not substitute an assumed callback,
+forgotten owner or fake finalizer and label the original route verified.
+
+Each worker uses an isolated factory worktree/SDK clone, private mutable Cargo/
+target/cache directories and ignored run output. Use at most five active
+subagents across the team, without nested workers; keep independent review with
+integration. Immutable existing tools may be shared read-only. Root provisions
+access; workers do not install/update/repair tools or trigger Rustup downloads.
+Kani retains its isolated environment, corrected pinned backend, safety checks
+and normal caps. Do not source the production environment for Kani.
+
+Prefer exact selected production bodies, canonical reconstruction and narrow
+source-preserving decomposition. Every result binds clean factory/SDK source,
+staged bytes, tools, independently inventoried obligations, actual exits and
+original reports. Reachable valid cases and exact semantic negatives are
+required; source-body controls do not replace them. State supplied ownership,
+codec/storage laws, source specialization, target/bounds and trusted leaves.
+Cross-tool imports need their checked producer/consumer connection.
+
+Do not repeat full-Core/std-map or whole-arena timeouts without a new method.
+A bounded composition is useful but remains bounded. Hylix/Minima share one
+physical stable authority; Minima also requires Nyxus metadata ownership.
+No formal completion is inferred from a native or installed witness alone.
+
+No loan, guard, view or active frame crosses await. Migrations remain one
+synchronous upgrade using DTS, without continuation messages, dual live schemas,
+call-denial state or local rollback journals. Ordinary returned Store errors
+may finish mutation; fatal failures must reach the IC abort boundary. Compiler,
+VM/System API and IC rollback assumptions remain explicit.
+
+Workers commit only useful authored proofs, controls, fixtures, runners/tests
+and concise scope notes. Keep generated source copies, reports, receipts,
+traces and binaries ignored. Integration independently reviews original results
+before notes-only closure and merge, runs relevant integrated checks, audits
+jobs/leases, then removes completed evidence, worktrees and local branches.
+Preserve historical producer identities; do not relabel an old run after a
+merge or runner edit. No push or external deployment belongs to this batch.
+
+Confirmed runtime defects are fixed in the SDK through integration with
+appropriate native/IC and matched instructions/work/latency/memory qualification.
+Report runtime findings to the user only through the counter, initially **2**;
+runner/specification repairs are separate. No runtime registry, scan or layout
+change is added solely for proof convenience.
