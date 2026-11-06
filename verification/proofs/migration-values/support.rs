@@ -28,13 +28,13 @@ pub trait Storage {
     fn deallocate(&mut self,block:Block)->Result<()>;
     fn retire_edge(&mut self,id:u8)->Result<()>;
 }
-pub struct Image {nodes:[Option<EncodedNode>;12],retired:[u8;10],allocated:usize,freed:usize}
-impl Image {fn empty()->Self {Self {nodes:[None;12],retired:[0;10],allocated:0,freed:0}}}
+pub struct Image {nodes:[Option<EncodedNode>;6],retired:[u8;10],allocated:usize,freed:usize}
+impl Image {fn empty()->Self {Self {nodes:[None;6],retired:[0;10],allocated:0,freed:0}}}
 impl Storage for Image {
-    fn read(&self,block:Block)->Result<EncodedNode> {Ok(self.nodes[block.0-1].expect("live encoded node"))}
+    fn read(&self,block:Block)->Result<EncodedNode> {let node=self.nodes[block.0-1].expect("live encoded node");model_node_capacity(node.count);Ok(node)}
     fn allocate(&mut self,node:EncodedNode)->Result<Block> {
         model_node_capacity(node.count);
-        let index=self.allocated;model_fresh_slot(index<12 && self.nodes[index].is_none());
+        let index=self.allocated;model_fresh_slot(index<6 && self.nodes[index].is_none());
         self.nodes[index]=Some(node);self.allocated+=1;Ok(Block(index+1))
     }
     fn deallocate(&mut self,block:Block)->Result<()> {
@@ -45,7 +45,7 @@ impl Storage for Image {
 // One initialized owner for this single-threaded finite source specialization.
 // The asserted flag forbids creating a second reference while a callback holds
 // the first. No reference into this fixture can escape with_storage's callback.
-static mut IMAGE:Image=Image{nodes:[None;12],retired:[0;10],allocated:0,freed:0};
+static mut IMAGE:Image=Image{nodes:[None;6],retired:[0;10],allocated:0,freed:0};
 static mut BORROWED:bool=false;
 pub fn with_storage<R>(run:impl FnOnce(&mut dyn Storage)->Result<R>)->Result<R> {
     unsafe {
@@ -90,15 +90,15 @@ pub mod map {
         fn unpack(_:[u8;6])->Self {unimplemented!("not decoded as a nested map")}
         fn retire(self,storage:&mut dyn Storage)->Result<()> {
             fn entries<K:HylixValue,V:HylixValue>(s:&mut dyn Storage,node:EncodedNode)->Result<()> {
-                for index in 0..node.count {K::unpack(node.keys[index]).retire(s)?;V::unpack(node.values[index]).retire(s)?;}Ok(())
+                for index in 0..3 {if index<node.count {K::unpack(node.keys[index]).retire(s)?;V::unpack(node.values[index]).retire(s)?;}}Ok(())
             }
             if self.root.is_null(){return Ok(())}
             let root=storage.read(self.root)?;
             if !root.leaf {
-                for index in 0..=root.count {
+                for index in 0..4 {if index<=root.count {
                     let block=root.children[index];let child=storage.read(block)?;
                     model_leaf_embedding(child.leaf);entries::<K,V>(storage,child)?;storage.deallocate(block)?;
-                }
+                }}
             }
             entries::<K,V>(storage,root)?;storage.deallocate(self.root)
         }
@@ -115,15 +115,15 @@ pub mod map {
     }
     pub fn rows<V:HylixValue>(map:&Map<u8,V>)->std::vec::Vec<(u8,V)> {
         fn entries<V:HylixValue>(n:EncodedNode,out:&mut std::vec::Vec<(u8,V)>) {
-            for i in 0..n.count {out.push((u8::unpack(n.keys[i]),V::unpack(n.values[i])));}
+            for i in 0..3 {if i<n.count {out.push((u8::unpack(n.keys[i]),V::unpack(n.values[i])));}}
         }
         let mut out=std::vec::Vec::new();if map.root.is_null(){return out}
         let n=must(with_storage(|s|s.read(map.root)));
         if n.leaf {entries(n,&mut out)} else {
-            for i in 0..=n.count {
+            for i in 0..4 {if i<=n.count {
                 let child=must(with_storage(|s|s.read(n.children[i])));model_leaf_embedding(child.leaf);entries(child,&mut out);
                 if i<n.count {out.push((u8::unpack(n.keys[i]),V::unpack(n.values[i])));}
-            }
+            }}
         }
         out
     }

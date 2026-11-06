@@ -45,13 +45,15 @@ push must fail only the capacity assertion. The unchanged
 source algorithm's frame stack, node entries, child sizes and observer rows use
 that finite sequence implementation. This is not a production standard-library
 representation theorem or strict production erasure. Native tests use actual std.
-The supplied lower contract is explicit: twelve exclusive initialized encoded
+The supplied lower contract is explicit: six exclusive initialized encoded
 node slots with monotone allocation in this run, typed six-byte pack/unpack implementations, exact node copy/store,
 node deallocation without retiring transferred values, an asserted exclusive nonreentrant access flag around the single initialized
 model Image, and a valid synchronous
 Store frame with valid nonconflicting loans. The fixture checks this finite
-node representation. Its observer and final retirement support height at most
-one and assert that every internal child is a leaf; they do not recursively
+node representation, checks capacity three again on each read, and uses exactly
+six monotone allocation slots for three source and three target nodes. Its observer and final retirement support height at most
+one, bound their loops by the checked node capacity, and assert that every
+internal child is a leaf; they do not recursively
 pretend to cover arbitrary trees. It does not prove that production stable codecs, actual
 allocator bytes or a general tree implement that representation. Its logical
 edge ledger is a lower resource model, not a proof of runtime Shared/Blob
