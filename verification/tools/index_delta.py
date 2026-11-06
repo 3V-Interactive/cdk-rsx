@@ -23,6 +23,7 @@ ORIGINAL = {
     'impl_Clone_for_Change_K/clone.coma': ('vc_clone_K','vc_clone_Option_K','vc_clone_Change_K'),
     'impl_Clone_for_Change_K/clone__refines.coma': ('refines',),
 }
+TRUST_PINS = {'storage.rs': '5b9321b6cdce241a8e6a1e7dce65f0cecee235f9620579df0e20f3a586e5f07c', 'stdlib.rs': '3a802d7e63f874d1a4f6977e092a8f9c28f92ce8d6a488d4970c1cbb355f3e0e'}
 SCOPE = ('native64; exact complete Change::changed/apply executable bodies under projected lawful key/OrderedStorage context; '
          'explicit exact set insert/remove and erased invocation-counter laws; '
          'no Btree/backend/engine ownership, arbitrary key codec/projection, uniqueness/batch/FK theorem')
@@ -34,6 +35,17 @@ def inputs():
             ROOT / 'verification/tools/provider_resource.py', ROOT / 'verification/tools/platform_providers.py',
             Path(creusot.__file__).with_suffix('.toml'), *creusot.FRONTEND_PATCHES,
             *sorted(PROOFS.glob('*')), *[creusot.PROOF_DIR / name for name in ('Cargo.toml','Cargo.lock','why3find.json')]]
+
+
+def audit_imports():
+    for name, digest in TRUST_PINS.items():
+        creusot.require(creusot.sha(PROOFS / name) == digest, 'Unreviewed index storage/library laws: ' + name)
+
+
+def audit_helpers(source):
+    programs = re.findall(r"(?m)^let\s+([A-Za-z_][A-Za-z0-9_']*)", source)
+    creusot.require(not any(re.search(r'(?:^|_)Change(?:_|$)', name) or re.match(r'changed_(?!checked)', name) for name in programs)
+        and not re.search(r'\bdyn_Clone_[A-Za-z0-9_]*Change', source), 'Unchecked Change helper imported')
 
 
 def source_items():
@@ -49,6 +61,7 @@ def source_items():
 
 def stage(output, control=None):
     (output / 'src').mkdir()
+    audit_imports()
     change, changed, apply = source_items()
     targets = changed.replace('    fn changed(', '    #[trusted]\n    fn changed(') + '\n#[trusted]\n' + apply
     creusot.require(targets.replace('    #[trusted]\n','').replace('#[trusted]\n','') == changed + '\n' + apply,
@@ -95,11 +108,7 @@ def run(control=None, translate_only=False):
     if translate_only:
         print('FRONTEND_ONLY_NOT_QUALIFIED',output,flush=True);return output
     translation = output/'verif/page_pool_creusot_rlib'; root = translation/'proof'
-    for path in root.rglob('*.coma'):
-        text = path.read_text()
-        programs = re.findall(r'(?m)^let\s+([A-Za-z_][A-Za-z0-9_']*)', text)
-        creusot.require(not any(re.search(r'(?:^|_)Change(?:_|$)', name) or re.match(r'changed_(?!checked)', name) for name in programs)
-            and not re.search(r'\bdyn_Clone_[A-Za-z0-9_]*Change', text), 'Unchecked Change helper imported')
+    for path in root.rglob('*.coma'):audit_helpers(path.read_text())
     inventory = creusot_report.goal_inventory(root,EXPECTED,creusot.TOOL/'bin/why3',load_paths=[creusot.TOOL/'share/why3find/packages/creusot'],config=creusot.TOOL/'creusot_why3.conf',cwd=output,env=env,output_dir=output/'goal-inventory',translation_root=translation,original_source_goals=ORIGINAL)
     unchanged()
     with (output/'run.log').open('a') as log:
