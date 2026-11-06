@@ -1,9 +1,12 @@
-//! Expose checked concrete observations inside their declared transparency scope.
+//! Admit a real split image inside the provider's existing transparency scope.
 use super::*;
 use super::super::super::borrowed_backing::BorrowedBacking;
 
 #[check(ghost)]
-#[ensures(backing_key(*backing) == backing.base)]
-#[ensures(backing_pages(*backing) == backing.pages)]
-#[ensures(backing_payload(*backing) == backing.payload@)]
-pub(in crate::page_pool) fn expose(backing: &BorrowedBacking) {}
+#[requires(1usize <= backing.pages)]
+#[requires(physical_bytes(**state).len() == (PAGE_BYTES - ROOT_BYTES)@)]
+#[requires(physical_key(**state) == backing.base && page_count(**state) == backing.pages)]
+#[requires(backing.payload@.len() == (backing.pages@ - 1) * PAGE_BYTES@)]
+#[requires(clean_pages(**state) == Seq::create(backing.pages@, |_| false))]
+#[ensures(physical_bound(*backing, **state))]
+pub(in crate::page_pool) fn expose(backing: &BorrowedBacking, state: Ghost<&PhysicalState>) {}

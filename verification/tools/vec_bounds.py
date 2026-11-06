@@ -28,6 +28,8 @@ BINDING = QUERY.with_name('vec_bounds_binding.rs')
 NATIVE = ROOT / 'verification/proofs/provider/native/direct_bytes.rs'
 PREFIX = 'queries/vec_bounds_query/'
 NEW = {PREFIX + 'config_query/proof.json': 'vc_config_query',
+       PREFIX + 'installation_owner_frame/proof.json': 'vc_installation_owner_frame',
+       PREFIX + 'rejecting_page/proof.json': 'vc_rejecting_page',
        PREFIX + 'admitted_client/proof.json': 'vc_admitted_client',
        'claim/vec_bounds_witness/owned_queries/proof.json': 'vc_owned_queries',
        'provider/vec_bounds_binding/expose/proof.json': 'vc_expose'}
@@ -130,9 +132,9 @@ def stage(output, control=None):
     (output / 'src/vec_bounds_query.rs').write_text(query)
     (output / 'src/vec_bounds_witness.rs').write_text(witness)
     binding = BINDING.read_text()
-    creusot.require(not re.search(r'#\[[^\]\n]*\b(?:requires|trusted|ignore|external_body)\b', binding)
+    creusot.require(not re.search(r'#\[[^\]\n]*\b(?:trusted|ignore|external_body)\b', binding)
         and 'Ghost::conjure' not in binding and not re.search(r'\b(?:assume|admit)\s*!?\(', binding),
-        'Backing projections must be unconditional and checked')
+        'Image admission must be checked, without permission fabrication')
     (output / 'src/vec_bounds_binding.rs').write_text(binding)
     for name, module in (('queries.rs', 'vec_bounds_query'), ('claim.rs', 'vec_bounds_witness'),
                          ('provider.rs', 'vec_bounds_binding')):
