@@ -1,0 +1,16 @@
+# Actual source-linked stable-authority lease assertions and witnesses.
+[files]
+"stable-authority/kani/leases.rs" = "48eb7a611b2fb41fe6c277cbb3a90a88c782d826d647f589f1a45702316e0ec8"
+"stable-authority/kani/negative.rs" = "8abd99bf5018714a5128c83b74b674819f8fc5099fa18e6507fc4308e500e914"
+"stable-authority/kani/support.rs" = "72f15e6a007843b50bd10dac3a5c4330869cdfb839a05730d98391f03889b0dd"
+
+[suites.stable-authority-leases]
+"proofs::leases::actual_view_drop_reacquire_returns_same_owned_provider" = ["stable-authority/kani/leases.rs::actual_view_drop_reacquire_returns_same_owned_provider"]
+"proofs::leases::actual_live_view_refuses_return_and_pins_provider" = ["stable-authority/kani/leases.rs::actual_live_view_refuses_return_and_pins_provider"]
+"proofs::leases::actual_arena_drop_leaves_view_as_sole_provider_owner" = ["stable-authority/kani/leases.rs::actual_arena_drop_leaves_view_as_sole_provider_owner"]
+
+[suites.stable-authority-early-negative]
+"proofs::early_negative::negative_live_view_allows_early_provider_return" = ["stable-authority/kani/negative.rs::negative_live_view_allows_early_provider_return"]
+
+[suites.stable-authority-duplicate-negative]
+"proofs::duplicate_negative::negative_actual_second_virtual_lease_is_rejected" = ["stable-authority/kani/negative.rs::negative_actual_second_virtual_lease_is_rejected"]
