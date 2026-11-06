@@ -109,16 +109,25 @@ def run(suite):
  summary=validate_report(json.loads((out/'result.json').read_text()),suite,result.returncode,manifest)
  print(json.dumps({'suite':suite,'status':'EXPERIMENTAL_UNQUALIFIED' if suite.endswith('-research') else kani.result_status('hylix-coherence-'+suite),'summary':summary,'output':str(out)}),flush=True);return out
 
-def body_control():
- run_receipt.checkout(ROOT);paths=inputs();before=snapshot(paths);out=directory('body-control');files,_=stage(out,'remove')
+def body_control(selected=False):
+ label='selected-body-control' if selected else 'body-control'
+ run_receipt.checkout(ROOT);paths=inputs();before=snapshot(paths);out=directory(label);files,_=stage(out,'remove')
  p=out/'working_set.rs';source=p.read_text();anchor='                .set(position);'
  original=publication.WORKING.read_text()
  kani.require(source.startswith(original) and original.count(anchor)==1,'Hylix moved-position body anchor changed')
- p.write_text(original.replace(anchor,anchor.replace('.set(position)','.set(position + 1)'))+source[len(original):]);files['working_set.rs']=kani.sha(p)
- receipt=run_receipt.write(ROOT,out,{'sources':before,'staged':files,'control':'resealed changed actual moved dirty_position assignment'})
+ tail=source[len(original):]
+ if selected:
+  method=publication.complete_item(tail,'fn selected_remove_dirty')
+  kani.require(tail.count(method)==1 and method.count(anchor)==1,'Selected moved-position body anchor changed')
+  changed=original+tail.replace(method,method.replace(anchor,anchor.replace('.set(position)','.set(position + 1)')))
+  kani.require(changed[:len(original)]==original and changed[len(original):]!=tail,'Selected control changed the original prefix')
+ else:changed=original.replace(anchor,anchor.replace('.set(position)','.set(position + 1)'))+tail
+ p.write_text(changed);files['working_set.rs']=kani.sha(p)
+ receipt=run_receipt.write(ROOT,out,{'sources':before,'staged':files,
+  'control':'resealed changed '+('selected adapter' if selected else 'original SDK')+' moved dirty_position assignment'})
  try:verify_stage(out,'remove')
  except RuntimeError as e:
-  kani.require(str(e)=='Hylix coherence exact source changed','Unrelated body rejection');receipt.verify();kani.require(snapshot(paths)==before,'Body source changed');print('EXPECTED_HYLIX_BODY_REJECTION',out,flush=True);return out
+  kani.require(str(e)=='Hylix coherence exact source changed','Unrelated body rejection');receipt.verify();kani.require(snapshot(paths)==before,'Body source changed');print('EXPECTED_HYLIX_SELECTED_BODY_REJECTION' if selected else 'EXPECTED_HYLIX_BODY_REJECTION',out,flush=True);return out
  raise RuntimeError('Changed Hylix body admitted')
 
 def native():
@@ -142,12 +151,13 @@ def native():
  print('HYLIX_COHERENCE_NATIVE_PASS',out,flush=True);return out
 
 def main():
- parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('suite',choices=('all','native','body-control',*SUITES),nargs='?',default='all');args=parser.parse_args()
+ parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('suite',choices=('all','native','body-control','selected-body-control',*SUITES),nargs='?',default='all');args=parser.parse_args()
  with (kani.TEMP/'.hylix-coherence.lock').open('w') as lock:
   fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
   if args.suite in ('all','native'):native()
   if args.suite in ('all','body-control'):body_control()
-  for suite in (s for s in SUITES if not s.endswith('-research')) if args.suite=='all' else (() if args.suite in ('native','body-control') else (args.suite,)):run(suite)
+  if args.suite in ('all','selected-body-control'):body_control(True)
+  for suite in (s for s in SUITES if not s.endswith('-research')) if args.suite=='all' else (() if args.suite in ('native','body-control','selected-body-control') else (args.suite,)):run(suite)
 if __name__=='__main__':
  try:main()
  except (RuntimeError,subprocess.CalledProcessError,BlockingIOError,ValueError,KeyError) as e:print('Hylix coherence refused:',e,file=sys.stderr);sys.exit(1)

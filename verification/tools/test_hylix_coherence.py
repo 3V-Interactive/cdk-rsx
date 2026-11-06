@@ -28,6 +28,18 @@ class HylixCoherenceAdmission(unittest.TestCase):
   with tempfile.TemporaryDirectory() as name:
    out=Path(name);subject.stage(out,'remove');p=out/'working_set.rs';p.write_text(p.read_text().replace('.set(position);','.set(position + 1);'))
    with self.assertRaisesRegex(RuntimeError,'exact source changed'):subject.verify_stage(out,'remove')
+ def test_resealed_selected_adapter_mutation_keeps_original_prefix_and_is_refused(self):
+  with tempfile.TemporaryDirectory() as name:
+   out=Path(name);files,_=subject.stage(out,'remove');p=out/'working_set.rs';source=p.read_text()
+   original=subject.publication.WORKING.read_text();tail=source[len(original):]
+   method=subject.publication.complete_item(tail,'fn selected_remove_dirty')
+   changed=method.replace('.set(position);','.set(position + 1);')
+   self.assertNotEqual(method,changed)
+   p.write_text(original+tail.replace(method,changed))
+   self.assertEqual(p.read_bytes()[:len(original.encode())],original.encode())
+   files['working_set.rs']=subject.kani.sha(p)
+   subject.run_receipt.verify_staged(out,files)
+   with self.assertRaisesRegex(RuntimeError,'exact source changed'):subject.verify_stage(out,'remove')
  def test_same_byte_staged_symlink_is_refused(self):
   with tempfile.TemporaryDirectory() as name:
    out=Path(name);subject.stage(out,'mark');p=out/'working_set.rs';real=out/'real.rs';p.rename(real);p.symlink_to(real)
