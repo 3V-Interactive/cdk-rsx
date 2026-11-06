@@ -80,7 +80,7 @@ intact. The [earlier plan](next-batch.md) retains the batch-7 assignments.
 The [seventh batch status](parallel-batch7.md) adds actual claim-search
 completeness, conditional slab partition and selected owning resize contracts,
 dense callback checks, Hylix publication checks and an Ashroot admission seed.
-Owned buddy acquisition is still native-only. Minima's current checkpoint is a
+In that batch, owned buddy acquisition was native-only. Minima's checkpoint was a
 target witness and tested implementation correction, not an engine ownership
 proof. These checkpoints do not complete any whole-engine theorem. Integrated
 SDK changes touch Minima storage outside the other lanes' checked source
@@ -99,6 +99,11 @@ success and metadata effects for the same actual call, supporting a real second
 claim and release. Separate [Minima generation components](workstreams/minima-generations-batch8.md)
 check actual validation and selected owner/physical-slot transitions while
 retaining their exclusive-Authority borrow and physical-origin seams.
+The merged [owned buddy seed](workstreams/buddy-owner-batch8.md) connects one
+supplied page owner to the selected existing-bin transition and a locally
+consumed MaybeUninit span. The [Store metadata component](workstreams/store-bindings-batch8.md)
+checks selected directory and epoch operations, with outer access, physical-cell
+and conversion ownership still separate.
 Active and queued lanes remain
 unqualified until their separately recorded acceptance checks finish.
 
@@ -109,12 +114,12 @@ unqualified until their separately recorded acceptance checks finish.
 | 0. Execution semantics | Rust/compiler memory semantics, target widths, IC memory/grow/rollback behavior | Explicit trust; native/wasm32/wasm64 config compilation and a specific actual wasm32 header witness do not prove general target refinement | Every later brick |
 | 1. Physical bytes and capabilities | Live disjoint ranges, correct observations, byte/word correspondence, zeroing and byte preservation, resource construction/transport | Selected raw bodies checked on native 24-byte objects; metadata-only byte permissions and fixed native owner/root/payload composition checked by components; generic physical primitives, built-in Vec/Wasm admission, growth and live payload transport remain conditional | Main/stable providers and typed access |
 | 2. Address geometry and page authority | Checked arithmetic, exact runs, nonoverlap, Control protection, validation, reclamation and counts | 25 source-linked Pool methods checked conditionally; committed Runtime success, validity, exact runs and metadata frames compose for one actual call and an owning repeated caller; general provider/payload transport and some whole-function termination remain open | PageSource adapters and allocation engine |
-| 3. Buddy spans and bins | Valid free forest, reserved/live/free partition, exact split/coalesce and local/global membership | Actual split and coalescing/insertion fragments have same-execution universal conservation; actual nonfinal release counter composition and owning clients checked; both policies' bin effects and separate conditional history models checked; complete acquire/release/resource embedding remains open | Slab span ownership and direct allocations |
+| 3. Buddy spans and bins | Valid free forest, reserved/live/free partition, exact split/coalesce and local/global membership | Actual split/coalescing and nonfinal release ingredients checked; supplied-owner existing-bin order-six/seven transition connects to a local MaybeUninit span; general provisioning, external live-span embedding and acquire/release histories remain open | Slab span ownership and direct allocations |
 | 4. Slab slots | Disjoint live/free/bump slots, valid free chains, live counts, list membership and exact release | General chain partition has a separate conditional model; actual native transitions cover empty/singleton lists, not arbitrary physical chains; final dispatch remains conditional and whole ownership open | Allocator/GlobalAlloc, owning values |
 | 5. Allocation facade | Layout/alignment, zeroed allocation, failure preservation, resize prefix, ownership token consumption | Selected direct resize arms and copy/release suffix compose with initialized owned runs; full Heap entry, general provider refinement, uninitialized destinations and grow_zeroed remain open | Runtime heap and Nyxus |
 | 6. Stable storage | Exclusive lease, rounded growth, byte-range bounds, allocation ownership, codecs and flush discipline | Full-domain capacity/I/O bounds and scalar sequencing checked; actual adapter writes on native objects through 4 GiB minus one and reads through 255 bytes; actual lease lifetime checked under a supplied 16-byte native authority; IC-world resource, general lifecycle/VM byte refinement, arenas/codecs/flush open | Hylix and Minima |
 | 7. Owning containers | Element initialization/drop, unique ownership, iterator/borrow lifetime and structural invariants | Retained-region arithmetic and 32-byte projections checked with exact native loan rejection tests; general element/drop/structural and lifetime proofs remain open | Engine collections and module values |
-| 8. Store ownership | One root, private module identity, generation/epoch safety, attachment retirement and scoped access | Compiler/runtime protections; formal refinement open | Application memories and upgrades |
+| 8. Store ownership | One root, private module identity, generation/epoch safety, attachment retirement and scoped access | Selected directory/epoch metadata components and finite reuse clients checked; outer health/borrow, actual bind, physical-cell/tree ownership, guards/drop and full conversion refinement remain open | Application memories and upgrades |
 | 9. Admission and upgrades | Signature checked before interpretation; converters preserve ownership and retire old data exactly once | Checked runtime lifecycle rules; application/domain proof open | Restored modules and services |
 | 10. Ashroot and protocols | Primary/index/FK correspondence, bounded encoding, exact retry bytes and durable workflow identities | Actual planner admit/charge has a conditional modular proof; full planner closure, table/index/FK and workflow invariants remain open | Application integrity and orchestration |
 
