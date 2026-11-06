@@ -15,11 +15,11 @@ impl OrderedStorage<u64,u64> for Fixture {
     fn removals(self) -> Int { *self.removals }
     fn insert(&mut self, key: u64, id: u64) {
         self.data.insert((key,id));
-        ghost!(*self.additions += 1);
+        ghost!(*self.additions += 1int);
     }
     fn remove(&mut self, key: u64, id: u64) {
         self.data.remove(&(key,id));
-        ghost!(*self.removals += 1);
+        ghost!(*self.removals += 1int);
     }
 }
 #[ensures(result.contents() == FSet::singleton((99,42)))]
