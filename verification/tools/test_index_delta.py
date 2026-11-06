@@ -51,6 +51,19 @@ class IndexDeltaAdmission(unittest.TestCase):
         with self.assertRaises(RuntimeError):subject.audit_helpers('function dyn_Clone_of_ref_Change_u64 = any')
         subject.audit_helpers('let changed_checked_K = any\nlet apply_checked_u64 = any')
 
+    def test_ignored_helpers_are_rejected_in_every_checked_proof_input(self):
+        for filename in ('fixture.rs', 'client.rs', 'changed.attrs', 'apply.attrs'):
+            for attribute in ('#[ignore]', '#[creusot_std::prelude::ignore]'):
+                with self.subTest(file=filename, attribute=attribute), tempfile.TemporaryDirectory() as name:
+                    folder=Path(name)/'proofs';folder.mkdir()
+                    for source in subject.PROOFS.iterdir():
+                        if source.is_file():(folder/source.name).write_bytes(source.read_bytes())
+                    file=folder/filename
+                    file.write_text(file.read_text()+'\n'+attribute+'\nfn extra() {}\n')
+                    out=Path(name)/'stage';out.mkdir()
+                    with patch.object(subject,'PROOFS',folder),self.assertRaisesRegex(RuntimeError,'Unchecked index proof assumption'):
+                        subject.stage(out)
+
     def test_each_erasure_control_mutates_only_its_selected_executable_body(self):
         with tempfile.TemporaryDirectory() as name:
             base=Path(name)
