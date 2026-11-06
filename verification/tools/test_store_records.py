@@ -43,6 +43,30 @@ class StoreRecordsAdmission(unittest.TestCase):
         self.assertIn('.downcast::<Buffered<T>>()',source)
         self.assertNotIn('struct Core {',source)
 
+    def test_selected_handoffs_have_exact_production_tails(self):
+        source, _ = subject.context()
+        original = (subject.STORE / 'hylix.rs').read_text()
+        get = subject.complete_item(subject.complete_item(original, 'impl FrameRecords {'), 'fn get<T: HylixValue>')
+        decoded = '        let value = with_storage_read(|storage| load(storage, block)).map_err(failure)?;\n'
+        publication = subject.complete_item(source, 'fn selected_publish_decoded<')
+        self.assertEqual(publication[publication.index('{') + 1:publication.rfind('}')].lstrip('\n'),
+            get[get.index(decoded) + len(decoded):get.rfind('}')])
+        cached = subject.complete_item(source, 'fn selected_cached<')
+        prefix = get[get.index('{') + 1:get.index(decoded)]
+        prefix = prefix.replace('return Ok(unsafe { &*pointer });', 'return Ok(Some(unsafe { &*pointer }));')
+        self.assertEqual(cached[cached.index('{') + 1:cached.rfind('}')].lstrip('\n'), prefix + '        Ok(None)\n')
+        flush = subject.complete_item(subject.complete_item(original, 'impl<T: HylixValue> BufferedValue for Buffered<T>'), 'fn flush(')
+        projected = subject.complete_item(source, 'fn selected_flush_in(')
+        self.assertEqual(projected.replace('fn selected_flush_in(&self, block: Block, storage: &mut dyn Storage)', 'fn flush(&self, block: Block)')
+            .replace('storage.write(block, 0, bytes)', 'with_storage(|storage| storage.write(block, 0, bytes))'), flush)
+        for anchor, origin, signature, projected_name in (
+            ('impl<T: HylixValue> Record<T>', 'pub fn into_value(', 'pub fn into_value(self)', 'fn selected_into_value_in(self, storage: &mut dyn Storage)'),
+            ('impl<T: HylixValue> Drop for Record<T>', 'fn drop(', 'fn drop(&mut self)', 'fn selected_retire_in(&mut self, storage: &mut dyn Storage)')):
+            body = subject.complete_item(subject.complete_item(original, anchor), origin)
+            projected = subject.complete_item(source, projected_name)
+            restored = projected.replace(projected_name, signature).replace('(|storage: &mut dyn Storage| {', 'with_storage(|storage| {').replace('})(storage)', '})')
+            self.assertEqual(restored, body)
+
     def test_source_snapshot_captures_helpers_and_codec(self):
         paths=set(subject.sources())
         self.assertIn(Path(subject.lower.__file__),paths)
@@ -121,7 +145,7 @@ class StoreRecordsAdmission(unittest.TestCase):
             output = Path(name)
             staged, fragments = subject.stage(output, suite)
             inputs = {**checkout, 'sources': subject.snapshot(subject.sources()), 'staged': staged,
-                'suite': suite, 'scope': subject.SCOPE, 'toolIdentity': {},
+                'suite': suite, 'scope': subject.scope_for(suite), 'toolIdentity': {},
                 'sourceFragments': [hashlib.sha256(item.encode()).hexdigest() for item in fragments],
                 'manifest_sha256': subject.kani.sha(subject.MANIFEST),
                 'command': subject.expected_command(output, suite), 'environment': subject.recorded_environment()}
