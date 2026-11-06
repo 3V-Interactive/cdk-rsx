@@ -1,7 +1,7 @@
 use super::*;
 
 #[kani::proof]
-#[kani::unwind(18)]
+#[kani::unwind(36)]
 fn actual_view_drop_reacquire_returns_same_owned_provider() {
     let original: [u8; 16] = kani::any();
     let query: u8 = kani::any();
@@ -31,7 +31,7 @@ fn actual_view_drop_reacquire_returns_same_owned_provider() {
 }
 
 #[kani::proof]
-#[kani::unwind(18)]
+#[kani::unwind(36)]
 fn actual_live_view_refuses_return_and_pins_provider() {
     let original: [u8; 16] = kani::any();
     let query: u8 = kani::any();
@@ -51,7 +51,7 @@ fn actual_live_view_refuses_return_and_pins_provider() {
 }
 
 #[kani::proof]
-#[kani::unwind(18)]
+#[kani::unwind(36)]
 fn actual_arena_drop_leaves_view_as_sole_provider_owner() {
     let original: [u8; 16] = kani::any();
     let drops = Rc::new(Cell::new(0));

@@ -177,16 +177,25 @@ def run(suite, timeout=90):
 
 def body_control():
     run_receipt.checkout(ROOT)
+    paths = inputs()
+    before = snapshot(paths)
     output = output_dir('body-control')
-    stage(output, 'leases')
+    staged, _ = stage(output, 'leases')
     path = output / 'main.rs'
     source = path.read_text()
     kani.require(source.count(LEASE_ASSERTION) == 1, 'Missing body-control source assertion')
     path.write_text(source.replace(LEASE_ASSERTION, LEASE_ASSERTION.replace('!self.shared', 'self.shared')))
+    # Even a correctly sealed receipt for the intentionally altered context
+    # cannot replace canonical correspondence to the independently held SDK.
+    staged['main.rs'] = kani.sha(path)
+    receipt = run_receipt.write(ROOT, output, {'sources': before, 'staged': staged,
+        'control': 'reversed actual virtual-lease assertion; source binding must refuse'})
     try:
         verify_stage(output, 'leases')
     except RuntimeError as error:
         kani.require(str(error) == 'Stable authority exact selected source changed', 'Unrelated body-control rejection')
+        receipt.verify()
+        kani.require(snapshot(paths) == before, 'Body-control source changed')
         print('EXPECTED_BODY_BINDING_REJECTION', output, flush=True)
         return output
     raise RuntimeError('Modified actual lease gate was admitted')
