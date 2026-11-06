@@ -354,14 +354,16 @@ def theory_goals(text, *, extra_names=()):
 
 
 def audit_checked_coma(source, *, source_path=None):
-    """Admit this finite reviewed source/translation's owned-type program helpers.
+    """Admit this finite reviewed translation's crate-local type program helpers.
 
     Source/stage and whole-crate hashes bind the exact helper manifest. Pinned
     helper naming can omit later generic arguments: this is not a general
     instantiation or call-graph proof. Logical DeepModel definitions are separate.
     The authenticated owner_eq/run_eq/option_run_eq wrappers have distinct names.
     """
-    owned = re.compile(r"(?:^|_)(?:Config|Owner|PoolError|Run)(?:_|'|$)")
+    # VecBounds has an extra unproved query-crate Clone derive; none of its
+    # derived program/trait helpers may enter a checked client.
+    owned = re.compile(r"(?:^|_)(?:Config|Owner|PoolError|Run|VecBounds)(?:_|'|$)")
     programs = re.findall(r"^[ \t]*let[ \t]+([A-Za-z_][A-Za-z0-9_']*)", source, re.M)
     leaked = {name for name in programs if owned.search(name) and name not in OWNED_PROGRAM_HELPERS}
     constructors = re.findall(r"\bdyn_(?:Debug|PartialEq|Eq|Clone)_[A-Za-z0-9_']+", source)
