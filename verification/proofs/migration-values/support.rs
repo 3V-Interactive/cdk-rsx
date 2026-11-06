@@ -86,11 +86,11 @@ pub mod map {
     }
     pub fn seed<V:HylixValue>(keys:[u8;5],values:[V;5])->Map<u8,V> {
         let [a,b,c,d,e]=values;
-        let left=Node {entries:std::vec![(keys[0],a),(keys[1],b)],children:std::vec![]};
-        let right=Node {entries:std::vec![(keys[3],d),(keys[4],e)],children:std::vec![]};
+        let mut left=Node::leaf();left.entries.push((keys[0],a));left.entries.push((keys[1],b));
+        let mut right=Node::leaf();right.entries.push((keys[3],d));right.entries.push((keys[4],e));
         let l=must(with_storage(|s|Map::allocate_node(s,&left)));
         let r=must(with_storage(|s|Map::allocate_node(s,&right)));
-        let root=Node {entries:std::vec![(keys[2],c)],children:std::vec![l,r]};
+        let mut root=Node::leaf();root.entries.push((keys[2],c));root.children.push(l);root.children.push(r);
         Map {root:must(with_storage(|s|Map::allocate_node(s,&root))),len:5,marker:PhantomData}
     }
     pub fn rows<V:HylixValue>(map:&Map<u8,V>)->std::vec::Vec<(u8,V)> {

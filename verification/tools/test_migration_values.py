@@ -66,6 +66,6 @@ class MigrationAdmission(unittest.TestCase):
  def test_model_limits_and_no_vacuous_seed(self):
   support=(subject.PROOFS/'support.rs').read_text();proof=(subject.PROOFS/'kani/values.rs').read_text()
   self.assertNotIn('kani::assume',support);self.assertIn('native-only general map',support)
-  self.assertIn('children:std::vec![l,r]',support);self.assertIn('kani::cover!',proof)
+  self.assertIn('root.children.push(l);root.children.push(r)',support);self.assertIn('kani::cover!',proof)
   self.assertIn('source.next().is_none() && source.remaining == 0',subject.BUILD.read_text())
 if __name__=='__main__':unittest.main()

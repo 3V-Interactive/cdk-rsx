@@ -18,9 +18,9 @@ SUITES={
 }
 NEGATIVES={'owner-negative':'NEGATIVE_MIGRATION_MOVED_EDGE_RETIRED','key-body-negative':'MIGRATION_VALUE_RELATION'}
 SCOPE=('native64; exact complete SDK map_build.rs and transform.rs with selected unchanged Owned/Owners transfer/produce/drop methods; '
- 'finite five-row sorted unique-key internal tree, source/target capacity3 and twelve supplied encoded-node slots, symbolic u8 keys/fields/addition; '
+ 'six-slot Option vector embedding replaces std Vec resolution only; finite five-row sorted unique-key internal tree, source/target capacity3 and twelve supplied encoded-node slots, symbolic u8 keys/fields/addition; '
  'explicit typed pack/unpack/node storage and valid successful-frame/loan contracts, custom fieldwise converter and logical edge ledger; '
- 'no general tree, arbitrary count/shape/fanout, production codecs/OwnedRecord expansion, allocator/provider ownership, ContextLoan validity, Store finish, IC rollback or Wasm theorem; '
+ 'no general tree, arbitrary count/shape/fanout, std Vec representation equivalence, production codecs/OwnedRecord expansion, allocator/provider ownership, ContextLoan validity, Store finish, IC rollback or Wasm theorem; '
  'general map pop/insert is excluded from formal scope and exercised by actual SDK native tests')
 
 def register():
@@ -63,7 +63,7 @@ def staged(suite):
  support=(PROOFS/'support.rs').read_text()
  # A pair contract is needed to typecheck the excluded general-map function.
  support+='\nimpl<A:HylixValue,B:HylixValue> HylixValue for (A,B) {fn pack(&self)->[u8;6]{unimplemented!()}fn unpack(_:[u8;6])->Self{unimplemented!()}fn retire(self,s:&mut dyn Storage)->Result<()>{self.0.retire(s)?;self.1.retire(s)}}\n'
- files={'main.rs':('#![allow(dead_code,unexpected_cfgs,unused_imports)]\nextern crate self as cdk_rsx_engine_hylix;\n'+ 'include!('+json.dumps(str(PROOFS/'contracts.rs'))+');\n'+support+'\nmod ownership;mod transform;\n#[cfg(kani)] mod proofs {include!('+json.dumps(str(PROOFS/'kani'/filename))+');}\nfn main(){}\n').encode(),
+ files={'main.rs':('#![allow(dead_code,unexpected_cfgs,unused_imports)]\nextern crate self as cdk_rsx_engine_hylix;\nextern crate std as real_std;\nmod tiny {include!('+json.dumps(str(PROOFS/'tiny_vec.rs'))+');}\nmod std {pub use crate::real_std::cell;pub mod vec {pub use crate::tiny::Vec;}}\n'+ 'include!('+json.dumps(str(PROOFS/'contracts.rs'))+');\n'+support+'\nmod ownership;mod transform;\n#[cfg(kani)] mod proofs {include!('+json.dumps(str(PROOFS/'kani'/filename))+');}\nfn main(){}\n').encode(),
   'ownership.rs':owner.encode(),'transform.rs':transform,'map/build.rs':build}
  return files,fragments
 
