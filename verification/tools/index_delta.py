@@ -70,12 +70,15 @@ def stage(output, control=None):
         'mod storage; use storage::*;\n' + change + '\n' + targets + '\nmod proof;\n')
     (output / 'src/storage.rs').write_bytes((PROOFS / 'storage.rs').read_bytes())
     method = complete_item(changed, 'fn changed(').replace('fn changed(', 'fn changed_checked(', 1)
+    if control == 'changed-erasure': method = method.replace('self.old != self.new', 'self.old == self.new')
     method = (PROOFS / 'changed.attrs').read_text() + method
     implementation = 'impl<K: Key> Change<K> {\n' + method + '\n}\n'
     checked = apply.replace('#[inline(always)]\n','').replace('fn apply<','fn apply_checked<',1).replace('delta.changed()', 'delta.changed_checked()')
     if control == 'erasure': checked = checked.replace('storage.remove(key, id);','storage.remove(key, id); storage.remove(key, id);')
     attrs = (PROOFS / 'apply.attrs').read_text()
-    if control == 'semantic': attrs += '#[ensures((^storage).contents() == (*storage).contents())]\n'
+    if control == 'semantic': attrs += '#[ensures(delta.old.deep_model() == None && delta.new.deep_model() != None ==> (^storage).contents() == (*storage).contents())]\n'
+    if control == 'remove-semantic': attrs += '#[ensures(delta.old.deep_model() != None && delta.new.deep_model() == None ==> (^storage).contents() == (*storage).contents())]\n'
+    if control == 'replace-semantic': attrs += '#[ensures(delta.old.deep_model() != None && delta.new.deep_model() != None && delta.old.deep_model() != delta.new.deep_model() ==> (^storage).contents() == (*storage).contents())]\n'
     client = (PROOFS / 'client.rs').read_text()
     if control == 'zero-call': client = client.replace('pub fn unchanged_key<', '#[ensures((^storage).additions() == (*storage).additions() + 1)]\npub fn unchanged_key<')
     proof = 'use super::*;\nuse creusot_std::prelude::*;\nuse creusot_std::logic::FSet;\n#[path="stdlib.rs"] mod stdlib;\n' + implementation + attrs + checked + '\n' + client + '\n' + (PROOFS / 'fixture.rs').read_text()
@@ -101,8 +104,9 @@ def run(control=None, translate_only=False):
     with (output/'run.log').open('w') as log:
         result = subprocess.run([str(creusot.TOOL/'bin/cargo-creusot'),'creusot','--erasure-check=error','proof','--only=coma','--','--locked','--offline'],cwd=output,env=env,stdout=log,stderr=subprocess.STDOUT)
     unchanged(); log = (output/'run.log').read_text()
-    if control == 'erasure':
-        creusot.require_erasure_rejection(log,result.returncode,'proof::apply_checked'); print('EXPECTED_INDEX_ERASURE_REJECTION',output,flush=True);return output
+    if control in ('erasure','changed-erasure'):
+        target = 'proof::apply_checked' if control == 'erasure' else 'proof::<impl Change<K>>::changed_checked'
+        creusot.require_erasure_rejection(log,result.returncode,target); print('EXPECTED_INDEX_ERASURE_REJECTION',output,flush=True);return output
     creusot.require(result.returncode == 0,'Index translation failed: ' + str(output/'run.log'))
     creusot.require_no_fatal_diagnostics(log,[])
     if translate_only:
@@ -115,7 +119,7 @@ def run(control=None, translate_only=False):
         result = subprocess.run([str(creusot.TOOL/'bin/cargo-creusot'),'creusot','--only=prove','-j','4','proof','--','--locked','--offline'],cwd=output,env=env,stdout=log,stderr=subprocess.STDOUT)
     unchanged();inventory.verify();log=(output/'run.log').read_text()
     if control:
-        name='apply_checked/proof.json' if control=='semantic' else 'unchanged_key/proof.json'
+        name='unchanged_key/proof.json' if control=='zero-call' else 'apply_checked/proof.json'
         creusot.require_logical_rejection(log,result.returncode,EXPECTED[name]); summary=creusot_report.validate_negative_directory(root,inventory,EXPECTED,name)
     else:
         creusot.require(result.returncode==0,'Index proof failed: '+str(output/'run.log'));creusot.require_no_fatal_diagnostics(log,[])
@@ -124,9 +128,9 @@ def run(control=None, translate_only=False):
 
 
 if __name__=='__main__':
-    parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('action',choices=('positive','semantic','zero-call','erasure','all'),nargs='?',default='positive');parser.add_argument('--translate-only',action='store_true');args=parser.parse_args()
+    parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('action',choices=('positive','semantic','remove-semantic','replace-semantic','zero-call','erasure','changed-erasure','all'),nargs='?',default='positive');parser.add_argument('--translate-only',action='store_true');args=parser.parse_args()
     try:
         with (creusot.TEMP/'.index-delta.lock').open('w') as lease:
             fcntl.flock(lease,fcntl.LOCK_EX|fcntl.LOCK_NB)
-            for control in (None,'semantic','zero-call','erasure') if args.action=='all' else (None if args.action=='positive' else args.action,):run(control,args.translate_only)
+            for control in (None,'semantic','remove-semantic','replace-semantic','zero-call','erasure','changed-erasure') if args.action=='all' else (None if args.action=='positive' else args.action,):run(control,args.translate_only)
     except (RuntimeError,subprocess.CalledProcessError,BlockingIOError,ValueError,KeyError) as error:print('Index delta refused:',error,file=sys.stderr);sys.exit(1)
