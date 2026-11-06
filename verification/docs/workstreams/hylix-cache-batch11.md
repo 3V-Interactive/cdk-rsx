@@ -49,8 +49,11 @@ the WorkingSet HashMap, dirty buffers, allocator initialization, descriptor
 allocation validity, whole-engine histories or physical IC authority.
 
 Descriptors use fixed colliding addresses 4096/5120 and independent slot 4160.
-Their fields are symbolic; they are opaque cache payloads rather than a proof
-that every chosen Slab is a valid complete allocator state. Header state callers use slot1/neighbor5, fixing16 hash-input bits and leaving
+The collision callers expand independent u64 seeds into descriptor payloads,
+then force the named changed fields; this is not an independently arbitrary
+Slab-field population. Only the codec caller quantifies all12 fields independently.
+They are opaque cache payloads rather than a proof that every chosen Slab is a
+valid complete allocator state. Header state callers use slot1/neighbor5, fixing16 hash-input bits and leaving
 48 generation bits symbolic, including bit63. A separate actual hash-geometry
 caller checks all u64 words; it does not lift the bounded state callers. Length
 fields retain explicit codec-width bounds.

@@ -85,6 +85,7 @@ fn actual_header_slot_one_exact_keys_and_invalidation() {
     let neighbor = block(6272, generation ^ 4);
     let header = Header { generation, len: kani::any::<u64>() & LENGTH_MASK, class: 3 };
     let beside = Header { generation: neighbor.generation, len: kani::any::<u32>() as u64, class: 1 };
+    assert!(Arena::<Image>::header_cache_slot(a) == 1 && Arena::<Image>::header_cache_slot(neighbor) == 5, "the bounded constructor reaches the declared actual slots");
     arena.cache_header(a, header);
     arena.cache_header(neighbor, beside);
     assert!(Arena::<Image>::header_cache_slot(a) == Arena::<Image>::header_cache_slot(collision), "declared different tokens collide in the actual slot function");
@@ -110,6 +111,7 @@ fn actual_header_slot_one_publication_and_generation_reuse() {
     let collision = block(6208, generation ^ (1 << 12));
     let replacement = block(a.offset, collision.generation);
     let next = Header { generation: replacement.generation, len: kani::any::<u64>() & LENGTH_MASK, class: 4 };
+    assert!(Arena::<Image>::header_cache_slot(a) == 1 && Arena::<Image>::header_cache_slot(replacement) == 1, "publication reuses the declared actual slot");
     arena.save_header(replacement, next);
     assert!(arena.cached_header(a).is_none() && same_header(arena.cached_header(replacement).unwrap(), next), "reused offset exposes only the new generation");
     let image = arena.working.memory.borrow();

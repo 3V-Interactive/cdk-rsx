@@ -72,8 +72,9 @@ NATIVE_TESTS = (
 )
 SCOPE = ('native64 exact selected Arena/Block/Header/Slab/Allocator declarations, production16-slot arrays, '
          'complete actual descriptor/header-cache methods and Slab codec, supplied owning8192-byte '
-         'Memory plus provider frame/I/O behavior; concrete collision histories with symbolic descriptor '
-         'fields/header generations and actual byte writes; no actual WorkingSet/hash-map/allocator '
+         'Memory plus provider frame/I/O behavior; descriptor histories with independentu64 expanded '
+         'payload seeds, slot1/neighbor5 header states with48 free generation bits, all-u64 scalar hash '
+         'geometry and actual writes into the supplied coherent provider; no actual WorkingSet/hash-map/allocator '
          'construction, whole-engine invariant, IC authority, compiler or Wasm/IC refinement theorem')
 PROOF_ENVIRONMENT_KEYS = ('CARGO_HOME', 'RUSTFLAGS', 'RUSTUP_HOME', 'RUSTUP_TOOLCHAIN',
                           'RUSTUP_AUTO_INSTALL', 'RUSTC', 'CARGO', 'KANI_HOME', 'PATH',
