@@ -66,19 +66,34 @@ Keep the same admitted PageImage and existing-bin seed. Its physical owner is
 still supplied; this lane does not construct a production PageSource or replace
 the provider/callback workstream. Extend the checked
 selection/split result to one requested order0/1, returning exactly 256/512
-owned bytes at the real selected pointer. Preserve old spans and the entire
-free complement. Then check the actual slab-header write and a borrowed-span
-projection for that same allocation; transfer its remaining byte permission
-into the slab caller. Do not copy/repackage the bytes into a new fixture.
-For class0 use the real 256-byte alignment requirement; the old supplied
-512-byte alignment remains a stronger historical premise.
+owned bytes at the real selected pointer. This needs new multi-split loop,
+intermediate bitmap-state and final rebin support: the existing order6/7
+physical proof handles at most one split and its order6 rebin. It does not
+already establish the smaller orders. Preserve old spans and the entire free
+complement.
+
+Class0 owns exactly 256 bytes: header32 plus payload224, at the real 256-byte
+alignment. Its old `SlabImage`/`slab_add` projection assumes 512 bytes and
+payload480, so it cannot be reused as authority for the smaller object. Bytes
+`[base+256,base+512)` remain in the buddy complement. Class15 owns 512 bytes:
+header32, three stride128 cells and trailing96 bytes. These exact partitions
+must be carried through the new interface; the old stronger class0 alignment
+and extra frame remain historical fixture premises.
+
+Then check the actual slab-header write before constructing any initialized
+typed `Slab` reference. Split/move the exact same span byte authority into its
+initialized header and residual cell/tail permissions without duplicating it
+or reborrowing the parent PageImage while its subloans remain live. A new
+borrowed-span projection must retain that origin. Do not copy/repackage the
+bytes into a new fixture.
 
 Proposed export: `owned span → initialized Slab header + disjoint uninitialized
 cell/tail bytes`, with exact class geometry, initial `free=NO_SLOT`,
 `bump=live=0`, and untouched page/header/old-payload frames. The valid client
 must allocate then initialize the selected header on that same PageImage.
-Controls should retain the true claims while adding a wrong selected offset,
-wrong typed origin or changed complement byte; a header-write/body mutation
+Controls should retain the true claims and valid references while adding a
+false selected-offset/origin or complement claim; never construct an invalid
+typed reference merely to exercise a negative. A header-write/body mutation
 must fail strict erasure. Each admitted order needs its own reachable control.
 
 Use the existing Creusot permission discipline and numeric/bitmap producers.
@@ -108,12 +123,17 @@ contract can take the actual bump arm from an unissued cell, keeping bump/live
 counts and partial-list membership coherent. Neither requires a fabricated
 allocation history.
 
-A valid client should pop two cells, release one while another free node
-remains, reallocate the returned head, then rejoin its owner. Separate controls
-must detect losing the old chain tail, returning the wrong cell, retaining a
-consumed ticket or changing the live neighbor; an edited link-word or bump
-body must fail erasure. Retain request1/stride8 distinction: a two-byte free
-word may overwrite padding after the user loan ends.
+A valid client should start with at least three free cells plus a live
+neighbor, pop two cells, release one while another free node remains,
+reallocate the returned head, then rejoin its owner. A concrete class0 seed is
+`bump=4`, free chain `2 -> 0 -> 3 -> NO_SLOT`, and live cell1. The existing
+two-free-cell fixture cannot witness a nonempty prepend after two pops.
+The enlarged chain and its link-word/cell-ownership support need their own
+qualification. Separate controls must retain valid references and add false
+claims about the old chain tail, returned cell, consumed ticket or live
+neighbor; an edited link-word or bump body must fail erasure. Retain
+request1/stride8 distinction: a two-byte free word may overwrite padding after
+the user loan ends.
 
 Use Creusot for actual source and ownership; the existing Verus partition is
 a design/reference theorem until correspondence is proved in this execution.
