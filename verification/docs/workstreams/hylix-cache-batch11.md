@@ -50,8 +50,10 @@ allocation validity, whole-engine histories or physical IC authority.
 
 Descriptors use fixed colliding addresses 4096/5120 and independent slot 4160.
 Their fields are symbolic; they are opaque cache payloads rather than a proof
-that every chosen Slab is a valid complete allocator state. Headers use symbolic
-full-width generations and length fields with explicit codec-width bounds.
+that every chosen Slab is a valid complete allocator state. Header state callers use slot1/neighbor5, fixing16 hash-input bits and leaving
+48 generation bits symbolic, including bit63. A separate actual hash-geometry
+caller checks all u64 words; it does not lift the bounded state callers. Length
+fields retain explicit codec-width bounds.
 Cache insertion has a supplied canonical-admission premise; deallocate's full
 allocator transition remains outside the formal scope. Tests preserve native64,
 normal pointer/memory/overflow/unwind checks and the ordinary 90-second caps.
@@ -126,3 +128,9 @@ u64 generation and branches on actual slot==1 before constructing the owning
 fixture. This is a declared slot-one case, not a full cache-history theorem.
 A separate actual hash-geometry caller ranges over all u64 words; it does not
 automatically lift a bounded cache caller.
+
+The actual-slot guard pilot at `4c1544e2` also capped90 seconds. The bounded
+constructor fallback fixes the actual hash-input bits for slot1 (neighbor5),
+with48 unconstrained generation bits. These source-named slot-one callers are
+not an all-key-domain cache theorem; the separately checked all-word hash
+geometry supplies no implicit symmetry or representation bridge.
