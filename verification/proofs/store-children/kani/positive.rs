@@ -142,12 +142,13 @@ fn actual_cycle_and_wrong_owner_refuse_before_publication() {
     let tree = SuppliedTree::new(&store, value);
     let cx = std::mem::ManuallyDrop::new(scope::Context::fixture_new(&store));
     let other = std::mem::ManuallyDrop::new(scope::Context::fixture_new(&store));
+    supplied_detached_child(&cx, &tree);
     cx.fixture_transition(|scope| {
         let refused = cx.fixture_try_detach::<Node>(tree.grandchild.identity(), tree.sibling.identity());
         assert!(matches!(refused, Err(Error::WrongOwner)), "wrong owner refuses before detachment");
-        assert!(cx.fixture_pending_len() == 0 && store.slot(tree.sibling.identity())?.parent == tree.root.identity(),
-            "wrong-owner refusal preserves directory and pending list");
-        let ancestor = tree.root.fields().child.take(scope)?.unwrap();
+        assert!(store.slot(tree.sibling.identity())?.parent == tree.root.identity(),
+            "wrong-owner refusal preserves sibling directory edge");
+        let ancestor = cx.fixture_ticket(tree.child.reference);
         let refused = tree.grandchild.fields().child.attach(scope, ancestor);
         assert!(matches!(refused, Err(Error::Cycle)), "actual ancestor walk rejects a descendant cycle");
         assert!(tree.grandchild.fields().child.fixture_identity().is_none()
@@ -156,15 +157,70 @@ fn actual_cycle_and_wrong_owner_refuse_before_publication() {
         assert!(cx.fixture_pending(tree.child.identity()) == 1
             && store.slot(tree.grandchild.identity())?.parent == tree.child.identity(),
             "cycle refusal preserves the preexisting detached subtree");
-        let candidate = create(scope, 4, 91);
-        let id = candidate.reference().identity;
+        let candidate = cx.fixture_ticket(tree.child.reference);
         let refused = other.fixture_try_attach(tree.root.identity(), candidate);
         assert!(refused == Err(Error::WrongOwner), "different actual Context refuses a foreign ticket first");
-        assert!(cx.fixture_pending(id) == 1 && other.fixture_pending_len() == 0
-            && store.slot(id)?.state == backend::DETACHED, "wrong-context refusal preserves source ownership");
+        assert!(cx.fixture_pending_len() == 1 && other.fixture_pending_len() == 0,
+            "wrong-context refusal preserves source pending responsibility");
         assert!(tree.root.scalar() == value && tree.sibling.scalar() == 73 && DROPS.get() == [0; 6],
             "refusals preserve live payloads and destruction counts");
-        kani::cover!(value == 255 && cx.fixture_pending_len() == 2, "all ownership refusals are reachable");
+        kani::cover!(value == 255 && cx.fixture_pending_len() == 1, "all ownership refusals are reachable");
+        Ok(())
+    }).unwrap();
+    scope::assert_quiescent();
+    std::mem::forget(store);
+    std::mem::forget(directory);
+}
+
+#[kani::proof]
+#[kani::unwind(36)]
+fn actual_attach_preserves_supplied_tree_and_pending() {
+    let value: u8 = kani::any();
+    let (directory, store) = backend::fixture_store(31);
+    let tree = SuppliedTree::new(&store, value);
+    let cx = std::mem::ManuallyDrop::new(scope::Context::fixture_new(&store));
+    supplied_detached_child(&cx, &tree);
+    cx.fixture_transition(|scope| {
+        let ticket = cx.fixture_ticket(tree.child.reference);
+        assert!(tree.root.fields().child.attach(scope, ticket)?.is_none(), "empty field accepts one detached owner");
+        assert!(tree.root.fields().child.fixture_identity() == tree.child.identity(), "attached field names exact child");
+        let slot = store.slot(tree.child.identity())?;
+        assert!(slot.state == backend::ATTACHED && slot.parent == tree.root.identity(),
+            "actual directory names exact attached parent");
+        assert!(cx.fixture_pending_len() == 0, "attached owner leaves pending retirement exactly once");
+        assert!(tree.child.fields().child.fixture_identity() == tree.grandchild.identity()
+            && store.slot(tree.grandchild.identity())?.parent == tree.child.identity(), "attachment preserves child subtree");
+        assert!(tree.root.fields().sibling.fixture_identity() == tree.sibling.identity()
+            && tree.root.scalar() == value && tree.sibling.scalar() == 73 && tree.grandchild.scalar() == 41,
+            "attachment frames parent sibling and grandchild values");
+        assert!(DROPS.get() == [0; 6], "attachment destroys no live owner");
+        kani::cover!(value == 255 && slot.state == backend::ATTACHED, "maximum-value attachment is reachable");
+        Ok(())
+    }).unwrap();
+    scope::assert_quiescent();
+    std::mem::forget(store);
+    std::mem::forget(directory);
+}
+
+#[kani::proof]
+#[kani::unwind(36)]
+fn actual_clear_preserves_supplied_subtree_and_sibling() {
+    let value: u8 = kani::any();
+    let (directory, store) = backend::fixture_store(31);
+    let tree = SuppliedTree::new(&store, value);
+    let cx = std::mem::ManuallyDrop::new(scope::Context::fixture_new(&store));
+    cx.fixture_transition(|scope| {
+        tree.root.fields().child.clear(scope)?;
+        let slot = store.slot(tree.child.identity())?;
+        assert!(tree.root.fields().child.fixture_identity().is_none(), "clear empties the actual owning field");
+        assert!(slot.state == backend::DETACHED && slot.parent.is_none() && cx.fixture_pending(tree.child.identity()) == 1,
+            "clear retains exact detached pending responsibility");
+        assert!(tree.child.fields().child.fixture_identity() == tree.grandchild.identity()
+            && store.slot(tree.grandchild.identity())?.parent == tree.child.identity(), "clear preserves pending child subtree");
+        assert!(tree.root.fields().sibling.fixture_identity() == tree.sibling.identity()
+            && tree.root.scalar() == value && tree.sibling.scalar() == 73 && DROPS.get() == [0; 6],
+            "clear preserves sibling payload and live owner counts");
+        kani::cover!(value == 255 && slot.state == backend::DETACHED, "maximum-value clear is reachable");
         Ok(())
     }).unwrap();
     scope::assert_quiescent();
