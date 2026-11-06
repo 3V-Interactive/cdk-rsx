@@ -166,7 +166,8 @@ def recorded_artifacts(output, role):
     bridge_names = {'core': ('equality-bridge.json',), 'claim': ('equality-bridge.json',), 'query': ('equality-bridge.json',),
                     'buddy': ('numeric-bridge.json', 'bitmap-bridge.json')}.get(role, ())
     for name in bridge_names:
-        known.update(checkpoint_seal.bridge_artifacts(json.loads((Path(output) / name).read_text())))
+        known.update(checkpoint_seal.bridge_artifacts(json.loads((Path(output) / name).read_text()),
+            compiler_digest='sha256' if role == 'buddy' else 'rustc_sha256'))
     if role == 'slab':
         import slab_embedding_native
         records = json.loads((Path(output) / 'native-imports.json').read_text())['records']

@@ -24,7 +24,7 @@ def files(output):
     return result
 
 
-def bridge_artifacts(ticket):
+def bridge_artifacts(ticket, *, compiler_digest='rustc_sha256'):
     """Bind the current, already-validated equality/numeric producer ticket files."""
     result = {}
     for record in ticket['producers'].values():
@@ -35,7 +35,7 @@ def bridge_artifacts(ticket):
             result[str(output / name)] = record[key]
         result.update({str(output / name): digest for name, digest in record['staged_sha256'].items()})
     for compiler in ticket['compilers'].values():
-        result[compiler['path']] = compiler['rustc_sha256']
+        result[compiler['path']] = compiler[compiler_digest]
     return result
 
 
