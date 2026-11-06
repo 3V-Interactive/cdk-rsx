@@ -29,7 +29,7 @@ MANIFEST = Path(__file__).with_suffix('.toml')
 BYTE_WRITER = ROOT / 'verification/proofs/minima-bytes/creusot/memory.rs'
 MEMORY = [kani.PLATFORM / 'memory.rs', *[kani.PLATFORM / ('memory/' + name + '.rs')
            for name in ('error', 'region', 'page_pool')]]
-SUITES = {'raw_transfer': ('prefix.rs', {'storage::proofs::actual_retained_world_raw_block_transfer'})}
+SUITES = {'read_views': ('views.rs', {'storage::proofs::actual_owning_collection_and_linear_views_rejoin_same_provider'})}
 NEGATIVES = {}
 NATIVE_TESTS = (
     'borrowed_allocation_preserves_root_counts_and_returns_abandoned_pages',
@@ -44,8 +44,8 @@ NATIVE_TESTS = (
 SCOPE = ('native64 actual Root/Rc/RefCell/Vec/Block/Collection/PageDirectory/Shared/Arena/HylixMemory '
          'owning source with Nyxus allocator parameter represented by Global; one supplied fresh real '
          'initialized4-page mutable-slice authority and admitted2-owner/3-live-page ordinal embedding; '
-         'concrete distinct owner/physical generations, raw Block transfer/disarm, directory retirement '
-         'and neighbor/linear point frames under an addressable retained World; final provider/Root teardown, actual format/fresh growth/Nyxus origin/general histories, '
+         'concrete distinct owner/physical generations, actual owning collection/linear reads '
+         'and disjoint live point observations under an addressable retained World; final provider/Root teardown, actual format/fresh growth/Nyxus origin/general histories, '
          'IC-world construction and Wasm/IC rollback remain outside; no reused-clear theorem imported yet')
 PROOF_ENVIRONMENT_KEYS = ('CARGO_HOME', 'RUSTFLAGS', 'RUSTUP_HOME', 'RUSTUP_TOOLCHAIN',
                           'RUSTUP_AUTO_INSTALL', 'RUSTC', 'CARGO', 'KANI_HOME', 'PATH',
@@ -251,7 +251,7 @@ def native_case(stdout, stderr, code, name):
                  and ('test ' + expected + ' ... ok\n') in stdout
                  and re.search(r'^test result: ok\. 1 passed; 0 failed; 0 ignored; 0 measured; '
                                r'\d+ filtered out; finished in [0-9.]+s$', stdout, re.M),
-                 'Full-SDK native cache test did not execute exactly its declared case: ' + expected)
+                 'Full-SDK native ownership test did not execute exactly its declared case: ' + expected)
 
 def native_artifact(output, rows):
     manifest = SDK / 'crates/cdk-rsx-engine-minima/Cargo.toml'
@@ -260,13 +260,13 @@ def native_artifact(output, rows):
                  and row['target']['name'] == 'cdk_rsx_engine_minima'
                  and row['target']['src_path'] == str(LIB)
                  and row['target']['kind'] == ['lib'] and row['profile']['test'] is True]
-    kani.require(len(artifacts) == 1, 'Native cache build lacks one exact Hylix lib-test binary')
+    kani.require(len(artifacts) == 1, 'Native ownership build lacks one exact Hylix lib-test binary')
     artifact = Path(artifacts[0]['executable'])
     prefix = output / 'target' / kani.PIN['target'] / 'debug/build/cdk-rsx-engine-minima'
-    kani.require(artifact.is_relative_to(prefix), 'Native Hylix test binary leaves owned target')
+    kani.require(artifact.is_relative_to(prefix), 'Native Minima test binary leaves owned target')
     relative = artifact.relative_to(prefix).as_posix()
     kani.require(re.fullmatch(r'([0-9a-f]{16})/out/cdk_rsx_engine_minima-\1', relative) is not None,
-                 'Native Hylix binary differs from pinned content-Cargo artifact layout')
+                 'Native Minima binary differs from pinned content-Cargo artifact layout')
     return artifact
 
 def native_commands(cargo):
@@ -298,8 +298,8 @@ def native():
     declared.write_text(json.dumps(NATIVE_TESTS, indent=2) + '\n')
     receipt = run_receipt.write(ROOT, output, {'sources': before,
         'staged': {'native-tests.json': kani.sha(declared)}, 'binaries': binaries,
-        'scope': 'finite complete-SDK actual Arena cache/allocation/frame native tests; '
-                 'test-host snapshot restoration is not IC rollback or a formal cache ownership theorem',
+        'scope': 'finite complete-SDK actual Arena ownership/allocation/frame native tests; '
+                 'test-host snapshot restoration is not IC rollback or a formal whole-engine ownership theorem',
         'tests': list(NATIVE_TESTS), 'environment': environment, 'environmentSources': env_sources})
     print('MINIMA_PAGES_NATIVE', output, flush=True)
     metadata_command, build_command = native_commands(cargo)
@@ -314,13 +314,13 @@ def native():
 
     def unchanged():
         receipt.verify()
-        kani.require(snapshot(paths) == before, 'Native cache SDK/source changed')
-        kani.require(native_witness.compiler_identity() == compiler, 'Native cache compiler changed')
+        kani.require(snapshot(paths) == before, 'Native ownership SDK/source changed')
+        kani.require(native_witness.compiler_identity() == compiler, 'Native ownership compiler changed')
         native_witness.executable_hash(cargo, binaries['cargo']['sha256'])
         kani.require(all(run_receipt.regular(Path(path)) and kani.sha(Path(path)) == digest
-                         for path, digest in env_sources.items()), 'Native cache environment source changed')
+                         for path, digest in env_sources.items()), 'Native ownership environment source changed')
         kani.require(stable_authority.dependency_snapshot(graph, SDK) == dependencies,
-                     'Native cache registry dependency changed')
+                     'Native ownership registry dependency changed')
         kani.require(all(run_receipt.regular(output / name) and kani.sha(output / name) == digest
                          for name, digest in sealed.items()), 'Earlier native pages artifact changed')
 
@@ -329,7 +329,7 @@ def native():
         built = subprocess.run(build_command, env=env, cwd=SDK, stdout=stdout, stderr=stderr, timeout=180)
     (output / 'build.exit').write_text(str(built.returncode) + '\n')
     unchanged()
-    kani.require(built.returncode == 0, 'Native full-SDK Hylix test compilation failed: ' + str(output))
+    kani.require(built.returncode == 0, 'Native full-SDK Minima test compilation failed: ' + str(output))
     rows = [json.loads(line) for line in (output / 'build.stdout').read_text().splitlines()]
     artifact = native_artifact(output, rows)
     sealed.update({name: kani.sha(output / name) for name in ('build.stdout', 'build.stderr', 'build.exit')})
@@ -362,11 +362,11 @@ def audit_native(output, metadata, seal):
     current = run_receipt.checkout(ROOT)
     record = checkpoint_seal.verify(output, seal, factory=current['factory'], sdk=current['sdk'], tools=metadata['binaries'])
     kani.require(record['kind'] == 'minima-pages-native' and metadata['sources'] == snapshot(inputs(native=True)),
-                 'Native cache source closure changed')
+                 'Native ownership source closure changed')
     compiler = native_witness.compiler_identity()
     cargo = (Path(compiler['path']).parent / 'cargo').resolve()
     kani.require(metadata['binaries'] == {'compiler': compiler, 'cargo': {'path': str(cargo),
-                 'sha256': native_witness.executable_hash(cargo)}}, 'Native cache tool identity changed')
+                 'sha256': native_witness.executable_hash(cargo)}}, 'Native ownership tool identity changed')
     env, sources = stable_authority.native_environment(output, Path(compiler['path']))
     data = json.loads((output / 'native.json').read_text())
     validate_native_declaration(metadata, data, cargo, env, sources)
@@ -374,20 +374,20 @@ def audit_native(output, metadata, seal):
     deps = stable_authority.dependency_snapshot(graph, SDK)
     kani.require(data['dependencies'] == deps and record['external'] == {**deps, **sources,
                  compiler['path']: compiler['sha256'], str(cargo): metadata['binaries']['cargo']['sha256']},
-                 'Native cache external input closure differs')
+                 'Native ownership external input closure differs')
     kani.require(data['metadata_exit'] == data['build_exit'] == 0
                  and (output / 'metadata.exit').read_text() == (output / 'build.exit').read_text() == '0\n'
                  and set(data['tests']) == set(NATIVE_TESTS) and metadata['tests'] == list(NATIVE_TESTS)
                  and json.loads((output / 'native-tests.json').read_text()) == list(NATIVE_TESTS),
-                 'Native cache execution inventory changed')
+                 'Native ownership execution inventory changed')
     artifact = native_artifact(output, [json.loads(line) for line in (output / 'build.stdout').read_text().splitlines()])
-    kani.require(artifact == output / data['artifact'], 'Native cache selected binary changed')
+    kani.require(artifact == output / data['artifact'], 'Native ownership selected binary changed')
     native_witness.executable_hash(artifact)
     for index, name in enumerate(NATIVE_TESTS):
         case = data['tests'][name]
         prefix = 'case-' + str(index)
         kani.require(case == {'command': [str(artifact), '--exact', 'storage::tests::' + name],
-                             'prefix': prefix, 'exit': 0}, 'Native cache test command changed')
+                             'prefix': prefix, 'exit': 0}, 'Native ownership test command changed')
         code = int((output / (prefix + '.exit')).read_text())
         native_case((output / (prefix + '.stdout')).read_text(),
                     (output / (prefix + '.stderr')).read_text(), code, name)
@@ -419,7 +419,7 @@ def audit(output, seal):
         kani.validate_run(output, 'minima-pages-' + suite, code, manifest=inventory)
         validate_report(json.loads((output / 'result.json').read_text()), suite, code, inventory)
     else:
-        files, _ = staged('raw_transfer')
+        files, _ = staged('read_views')
         files['storage.rs'] = files['storage.rs'].replace(b'Ok(core::mem::replace(&mut self.page, Page::EMPTY))', b'Ok(self.page)', 1)
         kani.require(all(run_receipt.regular(output / name) and (output / name).read_bytes() == data
                          for name, data in files.items()), 'Body-control exact mutation changed')
@@ -450,7 +450,7 @@ def body_control():
     run_receipt.checkout(ROOT)
     paths, output = inputs(), directory('body-control')
     before = snapshot(paths)
-    files, _ = stage(output, 'raw_transfer')
+    files, _ = stage(output, 'read_views')
     path = output / 'storage.rs'
     source = path.read_text()
     anchor = 'Ok(core::mem::replace(&mut self.page, Page::EMPTY))'
@@ -460,7 +460,7 @@ def body_control():
     receipt = run_receipt.write(ROOT, output, {'sources': before, 'staged': files, 'binaries': {},
         'control': 'resealed omitted raw Block disarm'})
     try:
-        verify_stage(output, 'raw_transfer')
+        verify_stage(output, 'read_views')
     except RuntimeError as error:
         kani.require(str(error) == 'Minima pages canonical source changed', 'Unrelated pages body rejection')
         receipt.verify()
