@@ -22,7 +22,7 @@ theorem. Final integration checks and independent review are recorded below.
 | B8-3 VecBounds/sparse callback | Merged scoped qualification | [Actual sparse query admission](workstreams/vec-bounds-batch8.md); callback resource bridge remains open |
 | B8-4 Owned buddy acquisition | Merged scoped qualification | [Supplied-owner existing-bin transition](workstreams/buddy-owner-batch8.md) |
 | B8-5 Slab embedding | Merged scoped qualification | [Owned cells and populated lists](workstreams/slab-embedding-batch8.md); ordinary classes 0/15, supplied span, explicit primitive/link imports |
-| B8-6 Direct resize | Merged named fallback | [Ordinary/hinted selected-direct MaybeUninit composition](workstreams/resize-entry-batch8.md); full entry and grow_zeroed remain open |
+| B8-6 Direct resize | Merged named fallback | [Ordinary `<2,1>`/hinted `<3,2>` selected-direct MaybeUninit composition](workstreams/resize-entry-batch8.md) for the fixed 37→65537-byte, 64-KiB-aligned pair, specialized `&mut ResizeSource` arms and MIXED owning-caller priority; full entry and grow_zeroed remain open |
 | B8-7 Stable authority | Merged scoped qualification | [Actual lease clients](workstreams/stable-authority-batch8.md), under a supplied native byte authority |
 | B8-8 Hylix coherence | Merged scoped qualification | [Local dirty-index coherence](workstreams/hylix-coherence-batch8.md); map embedding and formal finish remain open |
 | B8-9 Minima generations/partition | Merged scoped qualification | [Separate generation components](workstreams/minima-generations-batch8.md); page partition remains open |
