@@ -90,8 +90,9 @@ impl Heap {
             let head = &mut self.partial_heads[(*Perm::as_mut(slab, ghost!(&mut **own))).domain as usize][class];
             (*Perm::as_mut(slab, ghost!(&mut **own))).previous = ptr::null_mut();
             (*Perm::as_mut(slab, ghost!(&mut **own))).next = *head;
+            let target = *head;
             if !(*head).is_null() {
-                (*Perm::as_mut(*head, ghost!(&mut **head_own))).previous = slab;
+                (*Perm::as_mut(target, ghost!(&mut **head_own))).previous = slab;
             }
             *head = slab;
         }
