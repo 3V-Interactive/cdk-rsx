@@ -142,14 +142,16 @@ fn populated_list_witness(mut first: Slab, mut middle: Slab, mut last: Slab, cla
     proof_assert!(heap.partial_heads[0][class] == b);
     proof_assert!(b_own.val().previous.is_null_logic() && b_own.val().next == a);
     proof_assert!(a_own.val().previous == b && a_own.val().next == c);
+    let tail_next = unsafe { (*Perm::as_mut(c, ghost!(&mut *c_own))).next };
     unsafe {
-        heap.unlink_slab_proof(c, class, ghost!(a), ghost!(ptr::null_mut()),
+        heap.unlink_slab_proof(c, class, ghost!(a), ghost!(tail_next),
             ghost!(&mut *c_own), ghost!(&mut *a_own), ghost!(&mut *b_own));
     }
     proof_assert!(a_own.val().next.is_null_logic() && heap.partial_heads[0][class] == b);
     proof_assert!(c_own.val().previous == a && c_own.val().next.is_null_logic());
+    let head_previous = unsafe { (*Perm::as_mut(b, ghost!(&mut *b_own))).previous };
     unsafe {
-        heap.unlink_slab_proof(b, class, ghost!(ptr::null_mut()), ghost!(a),
+        heap.unlink_slab_proof(b, class, ghost!(head_previous), ghost!(a),
             ghost!(&mut *b_own), ghost!(&mut *c_own), ghost!(&mut *a_own));
     }
     proof_assert!(heap_frame(*before, heap, class, a));
