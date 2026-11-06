@@ -1,0 +1,55 @@
+[files]
+"ashroot-integrity/contracts.rs"="893b30230479dbd04c6a8630312c1de117ff3f825e69e17aeb5a0c4331fdc090"
+"ashroot-integrity/controls.rs"="bc33b40b529564859775243f180427224f828b1d507a96552586fd577247fe5f"
+"ashroot-integrity/scalar.rs"="eb4251beebbbceac83a26b559dc4cdd966ae78ee8454bc03f714b50400155ca4"
+
+[suites.ashroot-integrity-write]
+"proofs::prepare_in_write"=["ashroot-integrity/scalar.rs::prepare_in_write", "ashroot-integrity/scalar.rs::transition", "ashroot-integrity/contracts.rs::insert", "ashroot-integrity/contracts.rs::remove", "ashroot-integrity/contracts.rs::put", "ashroot-integrity/contracts.rs::publication"]
+
+[suites.ashroot-integrity-read]
+"proofs::prepare_before_write"=["ashroot-integrity/scalar.rs::prepare_before_write", "ashroot-integrity/scalar.rs::transition", "ashroot-integrity/contracts.rs::insert", "ashroot-integrity/contracts.rs::remove", "ashroot-integrity/contracts.rs::put", "ashroot-integrity/contracts.rs::publication"]
+
+[suites.ashroot-integrity-self-write]
+"proofs::self_foreign_preflight"=["ashroot-integrity/scalar.rs::self_foreign_preflight", "ashroot-integrity/scalar.rs::transition", "ashroot-integrity/contracts.rs::insert", "ashroot-integrity/contracts.rs::remove", "ashroot-integrity/contracts.rs::put", "ashroot-integrity/contracts.rs::publication"]
+
+[suites.ashroot-integrity-self-read]
+"proofs::self_foreign_read_backend"=["ashroot-integrity/scalar.rs::self_foreign_read_backend", "ashroot-integrity/scalar.rs::transition", "ashroot-integrity/contracts.rs::insert", "ashroot-integrity/contracts.rs::remove", "ashroot-integrity/contracts.rs::put", "ashroot-integrity/contracts.rs::publication"]
+
+[suites.ashroot-integrity-self-insert]
+"proofs::self_insert_skips_missing_old_parent"=["ashroot-integrity/scalar.rs::self_insert_skips_missing_old_parent", "ashroot-integrity/contracts.rs::insert", "ashroot-integrity/contracts.rs::put", "ashroot-integrity/contracts.rs::publication"]
+
+[suites.ashroot-integrity-refusal-write]
+"proofs::lower_refusal_write"=["ashroot-integrity/scalar.rs::lower_refusal_write", "ashroot-integrity/scalar.rs::rejection", "ashroot-integrity/contracts.rs::insert", "ashroot-integrity/contracts.rs::remove", "ashroot-integrity/contracts.rs::put", "ashroot-integrity/contracts.rs::publication"]
+
+[suites.ashroot-integrity-refusal-read]
+"proofs::lower_refusal_read"=["ashroot-integrity/scalar.rs::lower_refusal_read", "ashroot-integrity/scalar.rs::rejection", "ashroot-integrity/contracts.rs::insert", "ashroot-integrity/contracts.rs::remove", "ashroot-integrity/contracts.rs::put", "ashroot-integrity/contracts.rs::publication"]
+
+[suites.ashroot-integrity-refusal-self]
+"proofs::lower_refusal_self"=["ashroot-integrity/scalar.rs::lower_refusal_self", "ashroot-integrity/scalar.rs::rejection", "ashroot-integrity/contracts.rs::insert", "ashroot-integrity/contracts.rs::remove", "ashroot-integrity/contracts.rs::put", "ashroot-integrity/contracts.rs::publication"]
+
+[suites.ashroot-integrity-unique-negative]
+"proofs::unique_negative"=["ashroot-integrity/controls.rs::unique_negative"]
+
+[suites.ashroot-integrity-foreign-negative]
+"proofs::foreign_negative"=["ashroot-integrity/controls.rs::foreign_negative"]
+
+[suites.ashroot-integrity-installed-negative]
+"proofs::installed_negative"=["ashroot-integrity/controls.rs::installed_negative", "ashroot-integrity/contracts.rs::insert", "ashroot-integrity/contracts.rs::put", "ashroot-integrity/contracts.rs::publication"]
+
+[suites.ashroot-integrity-self-negative]
+"proofs::self_lookup_negative"=["ashroot-integrity/controls.rs::self_lookup_negative", "ashroot-integrity/contracts.rs::insert", "ashroot-integrity/contracts.rs::put", "ashroot-integrity/contracts.rs::publication"]
+
+[suites.ashroot-integrity-fatal-install-write]
+"proofs::fatal_install_write"=["ashroot-integrity/controls.rs::fatal_install_write", "ashroot-integrity/controls.rs::fatal", "ashroot-integrity/contracts.rs::insert", "ashroot-integrity/contracts.rs::put"]
+
+[suites.ashroot-integrity-fatal-install-read]
+"proofs::fatal_install_read"=["ashroot-integrity/controls.rs::fatal_install_read", "ashroot-integrity/controls.rs::fatal", "ashroot-integrity/contracts.rs::insert", "ashroot-integrity/contracts.rs::put"]
+
+[suites.ashroot-integrity-fatal-publish-write]
+"proofs::fatal_publish_write"=["ashroot-integrity/controls.rs::fatal_publish_write", "ashroot-integrity/controls.rs::fatal", "ashroot-integrity/contracts.rs::insert", "ashroot-integrity/contracts.rs::put", "ashroot-integrity/contracts.rs::publication"]
+
+[suites.ashroot-integrity-fatal-publish-read]
+"proofs::fatal_publish_read"=["ashroot-integrity/controls.rs::fatal_publish_read", "ashroot-integrity/controls.rs::fatal", "ashroot-integrity/contracts.rs::insert", "ashroot-integrity/contracts.rs::put", "ashroot-integrity/contracts.rs::publication"]
+
+[suites.ashroot-integrity-fatal-open-read]
+"proofs::fatal_open_read_path"=["ashroot-integrity/controls.rs::fatal_open_read_path", "ashroot-integrity/controls.rs::fatal"]
