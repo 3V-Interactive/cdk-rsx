@@ -1,0 +1,134 @@
+# Verification architecture and maintenance
+
+The verification system binds an explicit claim to actual source, a target,
+tools and supplied contracts. A solver success is admitted only after the
+source and complete obligation inventory agree with the recorded run. The
+[foundation map](foundation.md) owns current coverage and gaps; component scope
+notes own exact qualification identities. This guide explains the machinery.
+
+## One component, end to end
+
+```mermaid
+flowchart TD
+    S[SDK source and authored specifications] --> P[Reconstructed staged program]
+    P --> C[Source correspondence and erasure checks]
+    I[Independent source obligation inventory] --> V[Verification and report admission]
+    C --> V
+    T[Pinned tools, target and isolated environment] --> V
+    V --> R[Original receipts, reports and actual exits]
+    N[Designated negative controls] --> R
+    R --> A[Independent artifact review]
+    A --> D[Committed scope and producer identity]
+    A --> X[Remove local generated evidence]
+```
+
+1. The component selects SDK bodies and supplies its specifications, initial
+   resource and any explicit lower contracts. Staging is reconstructed exactly;
+   copied code or a matching function name alone does not establish correspondence.
+2. Kani inventories authored assertions/covers before execution. Creusot prints
+   complete generated goals before proof search and separately classifies any
+   unproved original-derived goals. Expected scope is not learned from success
+   reports. Verus has separate declared mathematical-model suites and function
+   inventories. Tool-specific admission rules and model/source boundaries remain
+   separate.
+3. Runners capture clean factory and SDK identities, source/stage/tool hashes,
+   commands and actual process outcomes, then recheck relevant inputs afterward.
+   Negative controls must fail at their designated claim or correspondence check.
+4. A reviewer consumes the original artifacts before a notes-only closure.
+   Qualification belongs to that producer identity. A later relocation, runner
+   change or successful unit suite does not turn an old receipt into a fresh run.
+
+Native and installed IC fixtures supply separate finite execution evidence.
+They can expose a bad assumption or connect practical lifecycle behavior, but
+do not silently generalize a bounded theorem or prove IC/compiler semantics.
+A Python import is an implementation dependency; importing a theorem also
+requires the checked producer/consumer connection described in
+[composition](composition.md).
+
+## Where to find a component
+
+Keep existing proof paths while their source correspondence is maintained.
+Use these families to navigate the current flat runner directory:
+
+| Area | Main runner examples | Contract and limitations |
+| --- | --- | --- |
+| Page authority and physical resources | [creusot](../tools/creusot.py), [provider_resource](../tools/provider_resource.py), [sparse_payload](../tools/sparse_payload.py) | [Page authority](page-authority.md), [sparse payload](workstreams/sparse-payload-batch10.md) |
+| Buddy, slab and allocation lifetime | [buddy_slab_span](../tools/buddy_slab_span.py), [slab_tickets](../tools/slab_tickets.py), [slab_lifetime](../tools/slab_lifetime.py) | [Slab lifetime](workstreams/slab-lifetime-batch10.md), [dependency map](foundation.md#dependency-order) |
+| Stable leases and engine bytes | [stable_authority](../tools/stable_authority.py), [hylix_flush](../tools/hylix_flush.py), [minima_bytes](../tools/minima_bytes.py) | [Hylix](workstreams/hylix-flush-batch10.md), [Minima](workstreams/minima-bytes-batch10.md) |
+| Store access and conversion | [store_frame](../tools/store_frame.py), [store_conversion](../tools/store_conversion.py) | [Frame controls](workstreams/store-frame-batch10.md), [conversion prefix](workstreams/store-conversion-batch10.md) |
+| Migration relations and installation | [migration_values](../tools/migration_values.py), [migration_commit](../tools/migration_commit.py) | [Value relations](workstreams/migration-values-batch10.md), [installed boundary](workstreams/migration-commit-batch10.md) |
+| Other conditional consumers | [ashroot_admit](../tools/ashroot_admit.py), [tripwire_window](../tools/tripwire_window.py), [executor_registry](../tools/executor_registry.py) | Their source-specific scope notes are indexed by [batch 9](parallel-batch9.md) |
+
+The usual mapping is `tools/<name>.py`, an optional adjacent `<name>.toml`,
+`tools/test_<name>.py`, and `proofs/<component>/`. Some older families share
+fixtures or use several test modules; inspect the runner's source/staging
+functions and inventory before deciding a file is unused. Native Cargo locks,
+negative compile fixtures and authored `why3find.json` files are active inputs.
+Standalone canister fixtures and PocketIC host support belong under factory
+`tests/`, even when a verification runner consumes them.
+
+## Infrastructure boundaries
+
+| Responsibility | Current owner |
+| --- | --- |
+| Tool execution and profile configuration | [kani](../tools/kani.py), [creusot](../tools/creusot.py), [verus](../tools/verus.py) |
+| Checkout identity and staged-file receipt | [run_receipt](../tools/run_receipt.py) |
+| Authenticated Kani installation and source-authored obligations | [kani_install](../tools/kani_install.py), [kani_obligations](../tools/kani_obligations.py) |
+| Creusot goal enumeration and complete report admission | [creusot_report](../tools/creusot_report.py) |
+| Cross-stage artifact seals | [checkpoint_seal](../tools/checkpoint_seal.py) |
+| General SDK native environment/dependency support | Currently inside [stable_authority](../tools/stable_authority.py) |
+| General source-item selection | Currently inside [provider_resource](../tools/provider_resource.py) |
+| Proof meaning, assumptions, controls and expected results | Each component runner, proof and scope note |
+
+Component-specific semantic decisions should remain visible: supplied ownership,
+source specializations, actual target, designated failures and report populations.
+Share file/process mechanics only where their contracts really agree.
+
+## Maintenance order
+
+The review at factory `fbd6e25c` found 90 non-test Python runner/support modules.
+The useful next cleanup is selective extraction, rather than a universal verifier
+framework or wholesale path migration:
+
+1. **Make mutable cache ownership explicit.** `creusot.environment(output)`
+   currently chooses one Cargo home, target and cache within its installation;
+   component locks differ. Run one Creusot producer per checkout today, with
+   private mutable installations/caches in parallel worktrees. A follow-up should
+   give the shared cache one enforced lease or use independently owned namespaces.
+   This is a coordination inconsistency; artifact corruption was not established.
+2. **Extract neutral source and native helpers.** Move exact source selection out
+   of `provider_resource`, and generic native environment/dependency support out
+   of `stable_authority`. Update every consumer's captured source inventory;
+   moving a helper without capturing its new file weakens provenance.
+3. **Consolidate small repeated mechanics.** Store runners repeat staged-file
+   writing/verification and native Cargo execution. Extract narrow helpers while
+   preserving each lane's sentinels, error locations, targets and safety checks.
+4. **Pass suite descriptions explicitly.** Kani components currently mutate
+   process-wide harness/control dictionaries. Explicit descriptions would make
+   validation ownership clearer; no current collision was demonstrated.
+
+For each code refactor, compare staged bytes, selected fragments, independent
+inventories, target/options and controls before and after. Run relevant tool
+tests and fresh qualification where execution or admission behavior changes.
+Keep original result identities; a cleanup test does not requalify a theorem.
+
+## Git and evidence lifecycle
+
+Commit authored proofs, controls, fixtures, tool pins, locks and concise scope
+notes. Store translations, solver sessions, receipts, binaries and copied source
+under ignored `tmp/`; remove them after review. Keep superseded experiments in
+Git history when they have no current reproduction path. Record useful findings
+and historical identities before removing their working files.
+
+The [Git hygiene tests](../tools/test_repository_hygiene.py) reject tracked
+verification output that matches ignores and check generated-output exclusions
+without banning legitimate JSON configurations or Cargo locks:
+
+```sh
+PYTHONPATH=verification/tools python3 -B -m unittest test_repository_hygiene
+git ls-files -ci --exclude-standard -- verification
+```
+
+The second command should print nothing. This detects generated-output mistakes;
+whether an authored experiment is still useful requires reviewing its actual
+runner, manifest, includes and documentation consumers.

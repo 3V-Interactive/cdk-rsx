@@ -4,7 +4,6 @@ These harnesses use the production SDK allocation functions. Run them through
 [the pinned runner](../../../tools/kani.py) from the repository root:
 
 ```sh
-python3 verification/tools/kani.py setup
 python3 verification/tools/kani.py run geometry
 python3 verification/tools/kani.py run pointer-fit
 python3 verification/tools/kani.py run negative
@@ -15,9 +14,10 @@ python3 verification/tools/kani.py run buddy-bins-negative
 python3 verification/tools/kani.py tool-help
 ```
 
-Setup installs Kani and its compiler under ignored `verification/tmp/`, using
-[the tool pin](../../../tools/kani.toml). Bootstrap requires Rustup with Rust
-1.99.1 available. The production retention compiler is not selected or modified.
+Use the integration owner's separately provisioned, read-only Kani installation
+under the shared [tool provisioning boundary](../../../README.md#organization)
+and [tool pin](../../../tools/kani.toml). The runner provides no setup command.
+The production retention compiler is selected separately.
 Each run writes fresh, ignored logs and JSON, records source hashes and source
 revisions, and checks the source again after verification.
 Use the runner's `tool-help` command for verifier options. Calling the raw Kani

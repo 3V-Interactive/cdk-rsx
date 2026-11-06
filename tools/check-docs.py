@@ -45,6 +45,7 @@ def current_paths():
     paths.extend(ROOT / "verification" / name for name in ("README.md", "AGENTS.md"))
     paths.extend((ROOT / "verification/docs").rglob("*.md"))
     paths.extend((ROOT / "verification/proofs").rglob("*.md"))
+    paths.extend((ROOT / "verification/research").rglob("*.md"))
     paths.extend(ROOT / "ashroot" / name for name in ("README.md", "AGENTS.md"))
     paths.extend((ROOT / "ashroot/docs").rglob("*.md"))
     paths.extend((ROOT / "bench").glob("*/README.md"))
@@ -85,6 +86,7 @@ def check_sdk_boundary(paths, engine):
         historical = (path.is_relative_to(ROOT / 'verification/docs/reviews')
             or path.is_relative_to(ROOT / 'verification/docs/workstreams')
             or path == ROOT / 'verification/docs/allocator.md'
+            or path.is_relative_to(ROOT / 'verification/research/experiments')
             or (path.is_relative_to(ROOT / 'research') and path.name != 'README.md'))
         for offset, target, undefined in engine.links(text):
             if undefined is not None:

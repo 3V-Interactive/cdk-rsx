@@ -47,9 +47,11 @@ owner caller also capped in eventual Core destruction. Retaining Store resources
 and decomposing public callers still produced multi-GB formulas and normal caps;
 checked constructor facts did not close them. The direct complete execute
 attempt was superseded with the same resource frontier. Remaining superseded
-children were terminated with reasons/exits retained in ignored output. Authored
-frontier callers remain under `proofs/store-frame/frontier`; none is qualified.
-No cap, safety check, tool pin or product body changed.
+children were terminated with reasons/exits retained in ignored output. The
+historical callers and their source identities remain in Git at `35c698df`;
+the superseded `proofs/store-frame/frontier` files have been removed. None was
+qualified, and this source cleanup supplies no new qualification. No cap,
+safety check, tool pin or product body changed.
 
 The full-SDK Kani allocator_ext admission blocker remains recorded by
 [batch 9](store-loans-batch9.md); this lane does not repeat that unsupported route.

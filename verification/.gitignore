@@ -3,3 +3,6 @@
 /_creusot_erasure/
 **/target/
 **/_creusot_erasure/
+**/verif/
+*.coma
+why3session.xml

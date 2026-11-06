@@ -4,9 +4,14 @@ Authored assessments and feasibility studies live under dated `experiments/`
 directories. They retain source identities, method and limits. They are separate
 from executed proof qualifications and generated run output.
 
+- [Research after batch 8, 6 November 2026](experiments/2026-11-06-after-batch8/README.md).
+- [Research after batch 7, 5 November 2026](experiments/2026-11-05-after-batch7/README.md).
 - [Board-wide next-batch research, 5 November 2026](experiments/2026-11-05-next-batch/README.md).
 
-Use the [current next-batch plan](../docs/next-batch.md) and
-[foundation map](../docs/foundation.md) for the maintained dependency frontier.
+Use the [memory-integrity priority](../docs/memory-integrity.md),
+[foundation map](../docs/foundation.md) and
+[batch-10 report](../docs/parallel-batch10.md) for current priorities, the
+maintained dependency frontier and reviewed results. The dated packets and their
+batch proposals retain their original source identities and historical scope.
 Keep generated results, copied snapshots, traces and archives out of this tree;
 use ignored verification scratch and preserve useful findings in authored notes.

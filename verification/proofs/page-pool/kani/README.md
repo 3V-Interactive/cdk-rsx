@@ -2,7 +2,9 @@
 
 ## Checked equality contracts
 
-From the repository root:
+Use the separately provisioned tools under the shared
+[tool provisioning boundary](../../../README.md#organization). From the
+repository root:
 
 ```sh
 python3 verification/tools/kani.py run equality
@@ -56,7 +58,6 @@ ignored output directories. From the repository root, the exploratory commands
 for the six default harnesses are:
 
 ```sh
-python3 verification/tools/kani.py setup
 python3 verification/tools/kani.py run page-pool --timeout 120
 ```
 
