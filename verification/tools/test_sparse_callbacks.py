@@ -41,6 +41,20 @@ class RootAdmission(unittest.TestCase):
         self.assertIn('vc_clone_ref_str', originals['memory/error/impl_Clone_for_MemoryError/clone.coma'])
         self.assertIn('vc_elim_Corrupt', originals['memory/error/impl_Debug_for_MemoryError/fmt.coma'])
 
+    def test_constructed_owner_targets_keep_the_actual_public_constructor_and_consumer(self):
+        import provider_resource
+        with tempfile.TemporaryDirectory() as directory:
+            out = Path(directory); callbacks.root_stage(out)
+            source = (out / 'src/memory.rs').read_text()
+            recovered = callbacks.re.sub(r'(?m)^\s*#\[creusot_std::prelude::trusted\]\n', '', source)
+            original = callbacks.native_callbacks.MEMORY.read_text()
+            for signature in ('pub fn from_bytes(bytes:', 'pub fn into_bytes(self)'):
+                self.assertIn(provider_resource.complete_item(original, signature), recovered)
+            proof = (out / 'src/root.rs').read_text()
+            self.assertIn('fn constructed_root_owner(value: u8, fail: bool)', proof)
+            self.assertIn('let bytes = image.into_bytes_root();', proof)
+            self.assertIn('current.write_root(7, 1,', proof)
+
     def test_original_metadata_method_keeps_complete_unconditional_precondition(self):
         with tempfile.TemporaryDirectory() as directory:
             out = Path(directory)
@@ -77,8 +91,8 @@ class RootAdmission(unittest.TestCase):
             proof = (out / 'src/root.rs').read_text()
             original = (callbacks.PROOFS / 'creusot/root.rs').read_text()
             self.assertIn('assert!(image.bytes[7] == value);', proof)
-            self.assertIn('assert!(!fail || image.bytes[7] != value);', proof)
-            self.assertEqual(proof.replace('\n    assert!(!fail || image.bytes[7] != value);', ''), original)
+            self.assertIn('assert!(!fail || bytes[7] != value);', proof)
+            self.assertEqual(proof.replace('\n    assert!(!fail || bytes[7] != value);', ''), original)
 
     def test_forced_nonroot_control_changes_only_the_admitted_request(self):
         with tempfile.TemporaryDirectory() as directory:
