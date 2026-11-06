@@ -30,6 +30,18 @@ impl VecBounds {
 }
 
 impl VecMemory {
+    #[erasure(VecMemory::from_bytes)]
+    #[ensures(result.bytes@ == bytes@ && !result.sparse)]
+    fn from_bytes_root(bytes: Vec<u8>) -> Self {
+        Self { bytes, sparse: false }
+    }
+
+    #[erasure(VecMemory::into_bytes)]
+    #[ensures(result@ == self.bytes@)]
+    fn into_bytes_root(self) -> Vec<u8> {
+        self.bytes
+    }
+
     #[erasure(VecMemory::bounds)]
     #[ensures(result.pages@ == self.bytes@.len() / page_pool::PAGE_BYTES@)]
     fn bounds_root(&self) -> VecBounds {
@@ -114,4 +126,25 @@ fn root_write_client(image: &mut VecMemory, value: u8, fail: bool) {
     assert!(match result { Ok(number) => !fail && number == 23, Err(Error::Capacity) => fail, _ => false });
     assert!(image.bytes[7] == value);
     proof_assert!(forall<i> 0 <= i && i < original.len() && i != 7 ==> image.bytes@[i] == original[i]);
+}
+
+// Construct a valid public plain owner satisfying the one-page precondition,
+// end the current borrow, then consume it back into the ultimate Vec owner.
+// This establishes reachability without claiming a formatted sparse provider.
+fn constructed_root_owner(value: u8, fail: bool) {
+    let mut image = VecMemory::from_bytes_root(creusot_std::vec![0xa5u8; page_pool::PAGE_BYTES]);
+    let original = snapshot!(image.bytes@);
+    {
+        let current = &mut image;
+        let result = current.write_root(7, 1, |window| {
+            window[0] = value;
+            if fail { Err(Error::Capacity) } else { Ok(23usize) }
+        });
+        assert!(match result { Ok(number) => !fail && number == 23, Err(Error::Capacity) => fail, _ => false });
+        assert!(current.bytes[7] == value);
+    }
+    let bytes = image.into_bytes_root();
+    assert!(bytes.len() == page_pool::PAGE_BYTES);
+    assert!(bytes[7] == value);
+    proof_assert!(forall<i> 0 <= i && i < bytes@.len() && i != 7 ==> bytes@[i] == original[i]);
 }

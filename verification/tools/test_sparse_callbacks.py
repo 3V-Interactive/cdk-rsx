@@ -33,7 +33,7 @@ class RootAdmission(unittest.TestCase):
                 callbacks.audit_root_coma(source)
 
     def test_root_inventory_declares_checked_and_unproved_context(self):
-        self.assertEqual(len(callbacks.ROOT_EXPECTED), 8)
+        self.assertEqual(len(callbacks.ROOT_EXPECTED), 11)
         originals = callbacks.root_originals()
         self.assertEqual(len(originals), 28)
         self.assertIn('memory/impl_Clone_for_VecBounds/clone.coma', originals)
