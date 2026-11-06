@@ -4,12 +4,10 @@ fn root_conversion_moves_same_payload_and_invalidates_source() {
     let value: u8 = kani::any();
     let (_directory, store) = fixture_store(31);
     let neighbor = Box::new(73u64);
-    // Same initialized old/new root cells, in one actual Context. Complete
-    // cross-frame/public completion remains in the native owning witnesses.
+    let original = supplied_root(&store, value);
+    // The concrete typed root owner is supplied independently of Context.
+    // Actual conversion consumes this exact old cell and allocates the new one.
     let next = fixture_write(&store, |scope| {
-        let ticket = create(scope, value);
-        let original = ticket.reference();
-        scope.cx.make_root(ticket)?;
         let before = store.slot(original.identity)?;
         let address = (&*original.read(scope, &OLD)?.payload as *const u8).expose_provenance();
         let data_calls = Cell::new(0);

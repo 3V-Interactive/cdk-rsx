@@ -32,8 +32,13 @@ refinement or Wasm ABI theorem. Symbolic contract tags do not certify admission.
 Concrete old/new records move the same Box payload. Unit child groups, one root
 or detached owner, and an unrelated native Box value bound the fixture.
 Unrelated module preservation is checked by the complete SDK native witness.
-The root is constructed and converted in one borrowed Context; cross-frame
-public conversion and completion are covered only by the native witnesses.
+The root seam supplies a genuinely allocated and initialized typed old cell,
+uses actual directory insertion/update/root publication for its exact identity,
+and converts that same cell in a borrowed Context. The supplied root is the
+unique owner of the Box payload; there are no outstanding loans or aliases.
+Public Scope::create/make_root construction and cross-frame completion are
+covered only by the native witnesses. The detached case still uses actual
+Scope::create and Upgrade::convert before pending retirement.
 Native TLS supplies the frame-control carrier. Actual Hylix `FrameRecords`,
 `FrameEntry`, `BufferedValue`, complete `finish`, and the engine's initialized
 zero-loan check remain staged; no records or provider populate this domain.
@@ -110,3 +115,9 @@ A two-Store version of that compact caller at `45efd0b1` also capped at
 unrelated initialized native Box value rather than constructing a second Store
 root. Its guarantee is physical neighbor preservation under the supplied
 allocator; the native owning client carries unrelated module preservation.
+
+The one-Store constructor+conversion caller at `a93b18a1` also capped at
+90 seconds. The final root feasibility attempt supplies the concrete typed old
+root as an explicit lower ownership precondition, using actual directory
+operations rather than importing a broad initializer. Root-construction and
+full-frame composition remain outside its formal claim; no tool or cap changes.
