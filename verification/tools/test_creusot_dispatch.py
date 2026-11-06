@@ -69,6 +69,8 @@ class ControlDispatch(unittest.TestCase):
         self.assertIn('claim/completeness/impl_Pool_B/claim_committed_proof/proof.json', selected)
         self.assertIn('claim/claim_committed_without_growth/proof.json', selected)
         self.assertIn('claim/marked_valid/proof.json', selected)
+        self.assertIn('claim/chain_alignment_one/proof.json', selected)
+        self.assertIn('claim/chain_singleton_run/proof.json', selected)
         self.assertIn('provider/resource_admission/committed_claim_borrowed_image/proof.json', selected)
         self.assertIn('provider/resource_admission/actual_committed_owner_witness/proof.json', selected)
         self.assertIn('release/impl_Pool_B/release_proof/proof.json', selected)
