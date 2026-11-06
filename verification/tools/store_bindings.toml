@@ -1,7 +1,7 @@
 # Independent authored assertion and cover inventory.
 [files]
 "store-bindings/kani/negative.rs" = "163642c8f7e6ceb6f29dcce726b3f98936cf077c6b2d26dc6719a0daa66e15c2"
-"store-bindings/kani/positive.rs" = "67ef4ba57e1705cb9161632abc7ae57510a8f1145a3fd16ad453469dc3378e61"
+"store-bindings/kani/positive.rs" = "fb4f2abf267d324e2a783ad07ed9ab6eb9ccc08415870ef3c7788155d93f2aa5"
 
 [suites.store-bindings-positive]
 "proofs::actual_resolution_matches_admitted_metadata" = ["store-bindings/kani/positive.rs::actual_resolution_matches_admitted_metadata"]

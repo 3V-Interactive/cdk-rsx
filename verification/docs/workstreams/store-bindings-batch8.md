@@ -35,6 +35,14 @@ changed actual epoch check must fail canonical source admission even when the
 changed staged digest is resealed. The normal corrected Kani profile retains
 all safety/unwinding checks and its 90-second per-harness cap.
 
-No formal result is claimed by this initial implementation note. Exact frozen
+At initial frozen `88101ccf`, two of four positive clients complete; the query
+and repeated reuse clients reach the normal 90-second cap. That cohort is
+unqualified. The revised fixture reserves its small metadata capacity before
+actual insertion and snapshots two Slot values instead of cloning a Vec; no
+selected production body or time limit changes. Its body control also targets
+the single source file actually consumed by the compiler, removing an unused
+duplicate context from the initial staging design.
+
+No formal result is claimed by this implementation note. Exact frozen
 source identities, complete proof/control populations, failures and limits will
 be recorded after qualification. No SDK/runtime change is proposed.
