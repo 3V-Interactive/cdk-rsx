@@ -10,6 +10,8 @@ This is a priority and acceptance map, not a new proof result. The
 the exact qualified sources, bounds, imported laws and remaining gaps. Measure
 progress against the guarantees below; proof-file and tool-test counts do not
 measure application correctness.
+The [tenth batch](parallel-batch10.md) executes eight focused memory and
+migration assignments against this map.
 
 ## Required public guarantees
 

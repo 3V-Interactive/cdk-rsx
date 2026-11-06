@@ -1,0 +1,68 @@
+# Tenth verification batch: memory and migration integrity
+
+Authorized on 6 November 2026 from factory `120bd9aa`, SDK
+`16bbcc1f2f4a312631cad3ce74c6b2f044d09cd3`. Eight isolated workstreams follow
+the [memory-integrity priority](memory-integrity.md). At most five subagents
+are active, without nested workers; the other three assignments start as slots
+become free. Integration and independent artifact review remain with root.
+
+The public targets are preservation of live application objects during valid
+memory operations, and a supported synchronous upgrade producing the specified
+valid successor or restoring the prior application state through IC rollback.
+These are work assignments, not qualified results. Full data-structure
+functionality and Ashroot work remain deferred except for contracts required
+by these memory/migration consumers.
+
+| Lane | Assignment and acceptance target | Initial status |
+| --- | --- | --- |
+| B10-1 Sparse payload ownership | Connect actual non-root Store-window admission to the same initialized physical owner; end metadata loans before payload mutation and preserve neighboring owners and ordinary Err writes | First wave |
+| B10-2 Slab allocation lifetime | Advance fresh owned span → actual typed header initialization → issued allocation → last release; check actual source without assuming the missing initialization/final-return contract | First wave |
+| B10-3 Store frame ownership | Derive typed-cell guard/binding premises from actual Core/Active/frame construction and completion; global loan exclusion, stale binding refusal and exact retirement | First wave |
+| B10-4 Hylix durable byte ownership | Actual record/working-set retirement, cache removal and flush ordering preserve live nested owners; successful finish/reopen publishes required bytes, abandoned state does not flush | First wave |
+| B10-5 Minima physical publication | Connect actual clear/copy byte effects and live-neighbor frames to generation/mapping publication under one supplied stable authority; retain the Nyxus metadata dependency | First wave |
+| B10-6 Store owner conversion | Actual typed old/new conversion, epoch/destructor transition, child adoption and orphan retirement preserve one owner and unrelated modules; fatal partial conversion cannot continue | Second wave |
+| B10-7 Migration value relations | Actual key-preserving field transformations preserve keys/counts/unchanged values and moved nested owners; filtering/key-changing paths have explicit deletion/collision semantics | Second wave |
+| B10-8 Installed migration boundary | Connect conversion/engine completion/rebinding to catalog publication and upgrade abort; extend actual installed data-preservation/failure cases across supported engines | Second wave |
+
+Each worker owns a separate factory worktree, SDK clone, mutable cache/target
+and ignored output. Root provisions existing immutable Creusot/Kani/Verus and
+production compiler access. Workers do not install, update, repair or retarget
+tools, invoke implicit Rustup setup, or source the product environment for Kani.
+Missing dependencies are reported to integration for offline provisioning.
+
+Prefer actual source and connected owning callers. Freeze clean source before
+qualification, independently enumerate complete obligations, check reachable
+valid cases and exact semantic/body negatives, and bind source, target, tool,
+stage, report and actual process identities. A source-linked mathematical model,
+supplied resource, bounded history, native witness and IC execution retain their
+distinct scopes. No new broad trusted stub or vacuous premise may close a gap.
+Unqualified experiments are reported honestly rather than merged as theorems.
+
+Keep normal verifier caps. Avoid repeating known timed-out arena unrolls; use
+source-preserving decomposition/induction or a smaller explicitly named contract.
+Cross-verifier reuse needs an exact independently reviewed producer/consumer
+connection. Batch-9 raw evidence was removed after review; historical ticket
+paths and hashes are not available as fresh inputs or implicitly approved reuse.
+Generate only the producers actually needed by a new consumer and retain their
+real identities. Coordinate shared runner/frontend changes before editing them.
+
+No runtime representation, registry, scan, journal or check is added for proof
+convenience. Confirmed SDK defects are fixed through integration, with relevant
+native/IC and matched performance qualification. User-facing runtime-defect
+reporting uses only the running counter, initially **2**; proof/runner and host
+environment repairs do not increment it. No push or external deployment is part
+of this batch.
+
+Migrations remain one synchronous upgrade with DTS across rounds. No application
+continuations, dual live schema or partially migrated call-denial protocol is
+introduced. Ordinary returned errors are not rollback; the fatal conversion
+boundary and actual IC restoration must be distinguished from native quarantine.
+No loan, guard, view or active Store frame crosses await; live owned allocations
+may persist under their allocator contract.
+
+Workers commit proof/runner/test source and concise closure notes beneath
+`verification/`, preserving qualified code identities through later notes-only
+commits. Generated evidence stays ignored for independent review. Root merges
+approved contributions, runs integrated checks, then audits processes/leases and
+removes completed worktrees, branches and generated evidence. Never remove
+another process's server, viewer or live state.
