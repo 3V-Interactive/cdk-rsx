@@ -84,6 +84,7 @@ fn small_class_proof(layout: Layout) -> Option<usize> {
 unsafe fn guard_selection_proof(pointer: *mut u8, old: Layout, new: Layout) -> *mut u8 {
         let previous = small_class_proof(old);
         let next = small_class_proof(new);
+        proof_assert!(previous == None && next == None);
         if previous.is_some() && previous == next {
             return pointer;
         }
@@ -439,6 +440,8 @@ impl<const BANDS: usize, const PAGE_BANDS: usize> AllocatorHeap<BANDS, PAGE_BAND
         && future((^*caps).new_live) == future((**caps).new_available))]
     unsafe fn resize_proof(&mut self, source: &mut ResizeSource, pointer: *mut u8,
         old: Layout, new: Layout, priority: WritePriority, mut caps: Ghost<&mut RunCaps>) -> *mut u8 {
+        let old_prefix = snapshot!(bytes((**caps).old_live));
+        let replacement_before = snapshot!(bytes((**caps).new_available));
         let result = unsafe { self.allocate_proof(source, new, priority, ghost!(&mut **caps)) };
         if !result.is_null() {
             unsafe {
@@ -452,6 +455,9 @@ impl<const BANDS: usize, const PAGE_BANDS: usize> AllocatorHeap<BANDS, PAGE_BAND
                 copy_bytes(pointer, result, old.size().min(new.size()), ghost!(&**old_loan), new_loan);
                 ghost! { drop(old_loan.into_inner()); };
                 self.release_proof(source, pointer, old, ghost!(&mut **caps));
+                proof_assert!(bytes((**caps).new_live)[36] == old_prefix[36]);
+                proof_assert!(bytes((**caps).new_live)[37] == replacement_before[37]);
+                proof_assert!(key((**caps).old_live) == None);
             }
         }
         result
