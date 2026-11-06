@@ -5,7 +5,7 @@ This map separates checked source contracts, supplied/imported laws, finite
 execution witnesses and unproved dependencies. Counts do not measure a
 percentage of CDK correctness. The [memory-integrity map](memory-integrity.md)
 defines the public guarantees; [batch 11](parallel-batch11.md) records the current
-reviewed components and remaining work, with exact identities and integration
+reviewed components and remaining proof gaps, with exact identities and integration
 checks. [Batch 10](parallel-batch10.md) is the previous completed checkpoint.
 
 The current full page-authority checkpoint at `af6f9673`/SDK16 closes 197 reports,
