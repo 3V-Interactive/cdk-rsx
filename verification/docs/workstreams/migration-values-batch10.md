@@ -22,7 +22,9 @@ The formal contract is a finite conditional value-preservation theorem. Its
 reachable source has five distinct ascending symbolic `u8` keys, five arbitrary
 `u8` unchanged fields, five distinct logical nested edges and five distinct
 removed edges. The source is an internal node with two two-row leaves. Both
-source and target have capacity three. The target converter preserves the key,
+source and target have capacity three. That fixed capacity is a conditional
+algorithm instance; production Map capacity is derived from concrete codec sizes,
+so this is not the production representation of `Map<u8, Old/New>`. The target converter preserves the key,
 unchanged field and nested-edge identity, adds a specified arbitrary `u8` field,
 and explicitly drops each removed edge. The complete source Drain/build loops with the finite vector binding below,
 counted shape algorithm and public values wrapper execute. The target must have
@@ -48,7 +50,9 @@ node slots with monotone allocation in this run, typed six-byte pack/unpack impl
 node deallocation without retiring transferred values, an asserted exclusive nonreentrant access flag around the single initialized
 model Image, and a valid synchronous
 Store frame with valid nonconflicting loans. The fixture checks this finite
-node representation. It does not prove that production stable codecs, actual
+node representation. Its observer and final retirement support height at most
+one and assert that every internal child is a leaf; they do not recursively
+pretend to cover arbitrary trees. It does not prove that production stable codecs, actual
 allocator bytes or a general tree implement that representation. Its logical
 edge ledger is a lower resource model, not a proof of runtime Shared/Blob
 ownership. Exact selected owner methods run against the supplied frame contract;
