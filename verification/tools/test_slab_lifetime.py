@@ -84,7 +84,7 @@ class LifetimeTests(unittest.TestCase):
                              {(b, c) for b in range(bands) for c in range(77)})
             self.assertEqual({((v//8)%page_bands, v%8) for v in values},
                              {(b, c) for b in range(page_bands) for c in range(8)})
-        self.assertEqual({40+v%216 for v in values}, set(range(40,256)))
+        self.assertEqual({33+v%223 for v in values}, set(range(33,256)))
         self.assertEqual(set(values), set(range(256)))
 
     def test_native_complement_calls_full_real_allocate_and_release(self):

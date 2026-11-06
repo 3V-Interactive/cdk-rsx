@@ -83,7 +83,8 @@ def inputs():
         Path(__file__), PIN_PATH, Path(__file__).with_name('test_slab_lifetime.py'),
         Path(slab_allocation_fragment.__file__), Path(slab_release_fragment.__file__),
         Path(kani.__file__), Path(kani.__file__).with_suffix('.toml'), *kani_obligations.INPUTS,
-        *kani.kani_install.INPUTS, Path(run_receipt.__file__), *native_witness.INPUTS]))
+        *kani.kani_install.INPUTS, Path(run_receipt.__file__), *native_witness.INPUTS,
+        Path(native_witness.creusot.__file__), Path(native_witness.creusot.__file__).with_suffix('.toml')]))
 
 
 def snapshot():
