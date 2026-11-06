@@ -161,14 +161,41 @@ class ActualKaniSource(unittest.TestCase):
 
     def test_default_all_excludes_large_unqualified_experiments(self):
         with patch.object(callbacks.sys, 'argv', ['sparse_callbacks.py', 'all']), \
-             patch('vec_bounds.complement') as native, patch.object(callbacks, 'root_run') as root, \
+             patch.object(callbacks,'native_run') as native, patch.object(callbacks, 'root_run') as root, \
              patch.object(callbacks, 'run') as kani:
             callbacks.main()
-        native.assert_called_once_with(False)
+        native.assert_called_once_with()
         self.assertEqual([call.args for call in root.call_args_list],
             [(None,), ('semantic',), ('success-semantic',), ('erasure',), ('nonroot',)])
         self.assertEqual([call.args for call in kani.call_args_list],
             [('leaves',), ('origin-negative',), ('error-negative',), ('invocation-negative',)])
+
+
+class NativeArtifacts(unittest.TestCase):
+    def test_execution_consumes_original_sealed_bytes(self):
+        with tempfile.TemporaryDirectory() as directory:
+            out = Path(directory)
+            artifact = out / 'witness'; artifact.write_bytes(b'authored native identity fixture'); artifact.chmod(0o755)
+            log = out / 'compile.log'; log.write_text('authored diagnostic fixture\n')
+            sealed = {name: callbacks.kani.sha(out / name) for name in ('witness', 'compile.log')}
+            callbacks.verify_native_artifacts(out, sealed)
+            for file in (artifact, log):
+                original = file.read_bytes(); file.write_bytes(original + b'changed')
+                with self.assertRaisesRegex(RuntimeError, 'artifact changed'):
+                    callbacks.verify_native_artifacts(out, sealed)
+                file.write_bytes(original)
+            artifact.chmod(0o644)
+            with self.assertRaisesRegex(RuntimeError, 'not executable'):
+                callbacks.verify_native_artifacts(out, sealed)
+
+    def test_equal_content_native_artifact_symlink_is_refused(self):
+        with tempfile.TemporaryDirectory() as directory:
+            out = Path(directory)
+            artifact = out / 'witness'; artifact.write_bytes(b'authored native identity fixture'); artifact.chmod(0o755)
+            sealed = {'witness': callbacks.kani.sha(artifact)}
+            saved = out / 'saved'; artifact.rename(saved); artifact.symlink_to(saved)
+            with self.assertRaisesRegex(RuntimeError, 'artifact changed'):
+                callbacks.verify_native_artifacts(out, sealed)
 
 
 if __name__ == '__main__':
