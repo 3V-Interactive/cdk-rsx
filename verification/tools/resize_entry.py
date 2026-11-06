@@ -36,61 +36,80 @@ RESIZE_REPORT = 'impl_AllocatorHeap/resize_proof/proof.json'
 # Checked clients call the checked inherent shadows, never these trait targets.
 ORIGINAL_GOALS = {'impl_PageSource_for_ResizeSource/' + name + '__refines.coma': ('refines',)
                   for name in ('allocate_pages', 'release_pages')}
-CONTROLS = ('wrong-prefix', 'wrong-retirement', 'erasure')
+CONTROLS = ('wrong-guard', 'wrong-prefix', 'wrong-retirement', 'erasure')
+NEGATIVE_REPORTS = {'wrong-guard': 'guard_selection_proof/proof.json',
+    'wrong-prefix': RESIZE_REPORT, 'wrong-retirement': RESIZE_REPORT}
 SCOPE = ('Native64 ordinary<2,1> and hinted<3,2> Heap; fixed Layout(37,65536) to Layout(65537,65536); '
          'checked full classifier/early-guard facts and selected-direct arms/resize suffix with explicit owned-run/provider premises; '
          'MaybeUninit byte-state capabilities; NOT full entry/dispatch/slab/provider/zero-growth theorem')
 
 
+STD_CONTRACTS = 'extern_spec! {\n    // The fixed-direct classifier returns before this std operation. This weak\n    // contract admits its ordinary valid domain and assumes no result law.\n    impl usize {\n        #[requires(rhs != 0usize && self@ + rhs@ - 1 <= usize::MAX@)]\n        const fn next_multiple_of(self, rhs: usize) -> usize;\n        #[requires(rhs != 0usize)]\n        const fn div_ceil(self, rhs: usize) -> usize;\n    }\n    impl Layout {\n        #[ensures(result == layout_size(*self))]\n        const fn size(&self) -> usize;\n        #[ensures(result == layout_align(*self))]\n        const fn align(&self) -> usize;\n        #[ensures(match result {\n            Ok(layout) => layout_size(layout) == size && layout_align(layout) == align,\n            Err(_) => align == 0usize || align & (align - 1usize) != 0usize\n                || isize::MAX@ < size@ + align@ - 1,\n        })]\n        const fn from_size_align(size: usize, align: usize) -> Result<Layout, core::alloc::LayoutError>;\n    }\n}'
+
+
 def audit(source, proof):
-    creusot.require(re.findall(r'#\[trusted\]\s*fn (\w+)', proof) == ['layout_size', 'layout_align'],
+    creusot.require(re.findall(r'#[\[]trusted[\]]\s*fn (\w+)', proof) == ['layout_size', 'layout_align'],
                     'Unexpected trusted model')
     creusot.require(proof.count('#[trusted]') == 4 and 'Ghost::conjure' not in proof
-                    and not re.search(r'\b(?:assume|admit)\s*!?\(', proof), 'Unexpected assumption')
-    original = provider_resource.complete_item(source, 'fn run_geometry(')
-    creusot.require(creusot.function_body(original, 'run_geometry')
-                    == creusot.function_body(proof, 'run_geometry_proof'), 'Geometry source mismatch')
-    for name, body in (
-        ('copy_bytes', '{\n    unsafe { core::ptr::copy_nonoverlapping(source, destination, count) }\n}'),
-        ('overwrite_returned', '{\n    unsafe { core::ptr::write_bytes(pointer, value, count) }\n}'),
-    ):
-        creusot.require(creusot.function_body(proof, name) == body, 'Raw primitive body changed: ' + name)
-    # Pin source-level path selection. This audit is not a proof of full-method
-    # correspondence: the checked entry explicitly starts at these direct arms.
+                    and not re.search(r'\b(?:assume|admit)\s*!?\(', proof)
+                    and not re.search(r'#\[requires\(\s*false\s*\)\]', proof), 'Unexpected assumption')
+    geometry = provider_resource.complete_item(source, 'fn run_geometry(')
     classify = provider_resource.complete_item(source, 'fn small_class(')
-    creusot.require(classify.startswith('fn small_class(layout: Layout) -> Option<usize> {\n'
-        '    let size = layout.size().max(1);\n'
-        '    if size > SMALL_MAX || layout.align() > 32 {\n        return None;\n    }'),
-        'Direct-path class guard changed')
-    creusot.require('pub type Heap = AllocatorHeap<2, 1>;' in source, 'Ordinary Heap specialization changed')
+    for original, checked in ((geometry, 'run_geometry_proof'), (classify, 'small_class_proof')):
+        name = checked.removesuffix('_proof')
+        creusot.require(creusot.function_body(original, name) == creusot.function_body(proof, checked),
+                        'Actual classifier/geometry body changed: ' + name)
+    for name in ('copy_bytes', 'overwrite_returned'):
+        body = ('{\n    unsafe { core::ptr::copy_nonoverlapping(source, destination, count) }\n}'
+                if name == 'copy_bytes' else '{\n    unsafe { core::ptr::write_bytes(pointer, value, count) }\n}')
+        creusot.require(creusot.function_body(proof, name) == body, 'Raw primitive body changed: ' + name)
+    # This adapter is exactly the actual two early-return guards plus a null
+    # fallthrough sentinel. It is explicitly not the complete production entry.
+    prefix = creusot.function_body(provider_resource.complete_item(source, 'pub unsafe fn resize_layout('), 'resize_layout')
+    prefix = prefix[:prefix.index('        // The unbanded Global/control policy')]
+    checked = creusot.function_body(proof, 'guard_selection_proof')
+    checked = checked.replace('small_class_proof(', 'small_class(').replace('run_geometry_proof(', 'run_geometry(')
+    checked = checked.replace('        proof_assert!(previous == None && next == None);\n', '')
+    creusot.require(checked == prefix + '    ptr::null_mut()\n}', 'Actual early-guard prefix changed')
+    creusot.require('pub type Heap = AllocatorHeap<2, 1>;' in source
+                    and 'pub type HintedHeap = AllocatorHeap<BANDS, PAGE_BANDS>;' in source
+                    and 'const BANDS: usize = 3;' in source and 'const PAGE_BANDS: usize = 2;' in source,
+                    'Ordinary/Nyxus receiver dimensions changed')
     ordinary = re.sub(r'#\[erasure\([^\n]+\)\]', '', proof)
-    creusot.require(not re.search(r'\b(?:run_geometry|allocate|release|resize|allocate_pages|release_pages)\s*\(', ordinary),
+    creusot.require(not re.search(r'\b(?:run_geometry|small_class|guard_selection|allocate|release|resize|allocate_pages|release_pages)\s*\(', ordinary),
                     'Checked code called an unchecked target')
-    return original
+    creusot.require(proof.count('extern_spec!') == 1, 'Unexpected external contract declaration')
+    block = provider_resource.complete_item(proof, 'extern_spec! {')
+    # Only Layout interpretation and two no-result std primitive declarations.
+    # Their nonempty valid preconditions are never used on the fixed-direct path.
+    expected = STD_CONTRACTS
+    strip = lambda text: re.sub(r'\s+', '', re.sub(r'//[^\n]*', '', text))
+    creusot.require(strip(block) == strip(expected), 'Unreviewed standard-library contract')
+    return geometry
 
 
 def mutate(proof, control):
     if control is None:
         return proof
     creusot.require(control in CONTROLS, 'Unknown resize control')
-    start = proof.index('    #[erasure(super::AllocatorHeap::<BANDS, PAGE_BANDS>::resize_layout)]')
-    before, main = proof[:start], proof[start:]
     anchors = {
-        'wrong-prefix': ('if i < 37 { bytes((**caps).old_live)[i] }',
-                         'if i < 36 { bytes((**caps).old_live)[i] }'),
-        'wrong-retirement': ('#[ensures(key((^*caps).returned_old) == key((**caps).old_live))]',
-                             '#[ensures(key((^*caps).returned_old) == None)]'),
+        'wrong-guard': ('proof_assert!(previous == None && next == None);',
+                        'proof_assert!(previous != None || next != None);'),
+        'wrong-prefix': ('proof_assert!(bytes((**caps).new_live)[36] == old_prefix[36]);',
+                         'proof_assert!(bytes((**caps).new_live)[36] == replacement_before[36]);'),
+        'wrong-retirement': ('proof_assert!(key((**caps).old_live) == None);',
+                             'proof_assert!(key((**caps).old_live) != None);'),
         'erasure': ('copy_bytes(pointer, result, old.size().min(new.size()),',
                     'copy_bytes(pointer, result, old.size().min(new.size()) - 1,'),
     }
     old, new = anchors[control]
-    creusot.require(main.count(old) == 1, 'Resize control anchor changed: ' + control)
-    return before + main.replace(old, new)
+    creusot.require(proof.count(old) == 1, 'Resize control anchor changed: ' + control)
+    return proof.replace(old, new)
 
 
 def stage(output, control=None):
     source, proof = SDK.read_text(), PROOF.read_text()
-    geometry = provider_resource.complete_item(source, 'fn run_geometry(')
+    geometry = audit(source, proof)
     allocate = provider_resource.complete_item(source, 'pub unsafe fn allocate(')
     release = provider_resource.complete_item(source, 'pub unsafe fn release(')
     resize = provider_resource.complete_item(source, 'pub unsafe fn resize_layout(')
@@ -199,8 +218,9 @@ def run(translate=False, control=None):
     inventory.verify()
     log = (output / 'run.log').read_text()
     if control:
-        creusot.require_logical_rejection(log, result.returncode, 'vc_resize_proof')
-        creusot_report.validate_negative_directory(root, inventory, EXPECTED, RESIZE_REPORT)
+        designated = NEGATIVE_REPORTS[control]
+        creusot.require_logical_rejection(log, result.returncode, EXPECTED[designated])
+        creusot_report.validate_negative_directory(root, inventory, EXPECTED, designated)
         print('EXPECTED_' + control.upper().replace('-', '_') + '_REJECTION', output, flush=True)
     else:
         creusot.require_no_fatal_diagnostics(log, ())
@@ -215,9 +235,9 @@ def native():
     before = native_witness.snapshot(paths)
     output = creusot.TEMP / ('resize-entry-native-' + datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%SZ')
                             + '-' + uuid.uuid4().hex[:8])
-    ticket = native_witness.qualify(output, ((NATIVE, 'RESIZE_SUCCESS_NATIVE_OK'),), paths, before)
+    ticket = native_witness.qualify(output, ((NATIVE, 'RESIZE_ENTRY_NATIVE_OK'),), paths, before)
     creusot.require(checkout == run_receipt.checkout(ROOT), 'Native checkout changed')
-    native_witness.verify(ticket, ((NATIVE, 'RESIZE_SUCCESS_NATIVE_OK'),), paths, before)
+    native_witness.verify(ticket, ((NATIVE, 'RESIZE_ENTRY_NATIVE_OK'),), paths, before)
     print('NATIVE_PASS', output)
 
 
