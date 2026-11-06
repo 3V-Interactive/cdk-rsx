@@ -1,0 +1,28 @@
+[files]
+"minima-publication/kani/clear.rs" = "d1b05224b37b9abdf21782d8d60443ea98fd72ee7db4d822d44cdd9bdd097a28"
+"minima-publication/kani/collection.rs" = "3f866a6061b94a632f2b5ec319f5aad1abc546ac9c85b6945c2c5aecc2930f01"
+"minima-publication/kani/linear.rs" = "262907fa5864c373336026944b3c33c5b31f70e040e262f4739da7a141350a30"
+"minima-publication/kani/negative.rs" = "8bb5e0e6e639fc6ddd4da03510f9edad55463aa8c6f84d471d7a040f8138ee01"
+"minima-publication/kani/rejected.rs" = "9cb1d7e99767f8b75ef8047ad1734b4c490be46ec761bb05d2d482b1ea6f73ea"
+"minima-publication/kani/support.rs" = "fcfb9016a4bc82fc1344915e4278201974ca4629ce102a33f489842bc8f9b500"
+
+[suites.minima-publication-clear]
+"proofs::clear::actual_complete_clear_zeroes_one_page_and_frames_its_neighbors" = ["minima-publication/kani/clear.rs::actual_complete_clear_zeroes_one_page_and_frames_its_neighbors"]
+
+[suites.minima-publication-collection]
+"proofs::collection::actual_claim_pages_clears_before_collection_directory_publication" = ["minima-publication/kani/collection.rs::actual_claim_pages_clears_before_collection_directory_publication"]
+
+[suites.minima-publication-linear]
+"proofs::linear::actual_claim_pages_clears_before_hylix_linear_publication" = ["minima-publication/kani/linear.rs::actual_claim_pages_clears_before_hylix_linear_publication"]
+
+[suites.minima-publication-rejected]
+"proofs::rejected::actual_prefix_preflight_refuses_before_any_reserve_clear_or_publication" = ["minima-publication/kani/rejected.rs::actual_prefix_preflight_refuses_before_any_reserve_clear_or_publication"]
+
+[suites.minima-publication-uncleared]
+"proofs::uncleared::negative_complete_clear_leaves_a_dirty_byte" = ["minima-publication/kani/negative.rs::negative_complete_clear_leaves_a_dirty_byte"]
+
+[suites.minima-publication-neighbor]
+"proofs::neighbor::negative_complete_clear_changes_neighbor" = ["minima-publication/kani/negative.rs::negative_complete_clear_changes_neighbor"]
+
+[suites.minima-publication-ordering]
+"proofs::ordering::negative_collection_publication_precedes_clear" = ["minima-publication/kani/negative.rs::negative_collection_publication_precedes_clear"]
