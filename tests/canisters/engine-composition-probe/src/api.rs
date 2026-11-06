@@ -9,6 +9,7 @@ pub struct Snapshot {
 #[derive(cdk_rsx::serde::Serialize, cdk_rsx::serde::Deserialize, cdk_rsx::WireType)]
 #[serde(crate = "cdk_rsx::serde")]
 pub struct MinimaSnapshot {
+    pub schema: u64,
     pub values: Vec<u64>,
     pub owner: Vec<u8>,
     pub current_slot: Vec<u8>,
@@ -24,6 +25,7 @@ pub struct MinimaSnapshot {
 #[derive(cdk_rsx::serde::Serialize, cdk_rsx::serde::Deserialize, cdk_rsx::WireType)]
 #[serde(crate = "cdk_rsx::serde")]
 pub struct HylixSnapshot {
+    pub schema: u64,
     pub keys: Vec<u64>,
     pub values: Vec<u64>,
     pub blob: Vec<u8>,

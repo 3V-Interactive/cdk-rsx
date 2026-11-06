@@ -26,3 +26,9 @@ An initial native staging attempt at `62f41787` stopped at a Rust syntax error:
 `include!` cannot expand an impl item. The repaired stage wraps the exact selected
 finish method in an external impl block. No canonical artifact or IC result was
 produced by that failed attempt.
+
+A second preparation attempt at `0f42e0ea` reached the selected native methods
+but stopped at controlled-context name/lifetime typing errors. The corrected
+context supplies crate aliases, an explicit static LocalKey loan and the typed
+Hylix error constant. These are harness repairs; no SDK change or IC result came
+from either failed preparation attempt.

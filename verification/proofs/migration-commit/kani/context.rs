@@ -12,15 +12,17 @@ thread_local! {
 fn event(value:u64) { TRACE.set(TRACE.get()*10+value); }
 fn __cdk_rsx_require_admission() { event(1); }
 fn __cdk_rsx_catalog_digest()->[u8;32] { [0x21;32] }
-mod cdk_rsx { pub mod transient {
+extern crate self as cdk_rsx;
+extern crate self as cdk_rsx_store;
+pub mod transient {
     pub struct RootKey;
-    impl RootKey { pub fn is_empty(app:&std::thread::LocalKey<std::cell::Cell<bool>>)->bool { !app.get() } }
-} }
-mod cdk_rsx_store { pub mod __private {
+    impl RootKey { pub fn is_empty(app:&'static std::thread::LocalKey<std::cell::Cell<bool>>)->bool { !app.get() } }
+}
+pub mod __private {
     pub unsafe fn write_saved_digest(value:[u8;32]) {
         assert_eq!(value,[0x21;32]); crate::event(4); crate::PUBLISHED.set(true);
     }
-} }
+}
 fn reopen()->Result<(),Error> {
     event(2);
     if INSTALL_APP.get() { APP.set(true); }
