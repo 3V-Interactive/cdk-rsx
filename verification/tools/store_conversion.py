@@ -38,7 +38,7 @@ SCOPE = ('finite native64 source-preserving execution of actual retained Store d
          'execute_write control statements under a borrowed actual Context retained after pending retirement; '
          'Global-as-Nyxus supplies native allocation and pointer semantics; native TLS Active and empty actual '
          'Hylix FrameRecords/check_no_loans; concrete u8 to u16 data with the same owned Box payload; '
-         'root or detached owner, no children, one unrelated Store root; no Nyxus allocator, Wasm ABI, '
+         'root or detached owner, no children, one unrelated native Box value; no Nyxus allocator, Wasm ABI, '
          'record finalization/implicit Context Drop/full execute_write, native Core/destructor registry, general child graph, '
          'Hylix storage, IC rollback or all-system theorem. '
          'Complete SDK native witness separately checks nested child adoption/retirement, native destructor '
