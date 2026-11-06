@@ -38,7 +38,7 @@ for label, (name, _) in NEGATIVES.items(): SUITES[label] = ('negative.rs', (name
 SCOPE = ('native64 bounded actual native Core/Store/Context/Active owning frames and complete selected public install/read/with '
          'bodies; explicit typed Boxes and actual insertion-closure/Core-directory embedding supply binding; one pending Box transfers to actual release; Global substitutes Nyxus allocation; u64/unit module contracts supplied; '
          'actual Hylix resource declarations and TLS, only absent provider and empty actual FrameRecords reachable; '
-         'no formal Scope::create/destructor-registration/complete conversion theorem; no complete allocator, containment/bind, nonempty Hylix, nonunit child tree, Wasm, ABI or IC theorem')
+         'Store allocations remain live at theorem end; no formal eventual Core Drop/Scope::create/destructor-registration/complete conversion theorem; no complete allocator, containment/bind, nonempty Hylix, nonunit child tree, Wasm, ABI or IC theorem')
 
 
 def register():

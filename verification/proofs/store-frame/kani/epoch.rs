@@ -16,4 +16,6 @@ fn actual_epoch_resolution_in_real_frame_rejects_old_binding() {
         Ok(())
     }).unwrap();
     scope::assert_quiescent();
+    // Allocations remain live; eventual Core/descriptor-map Drop is outside this frame theorem.
+    std::mem::forget(store);
 }
