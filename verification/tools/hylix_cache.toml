@@ -1,6 +1,6 @@
 [files]
 "hylix-cache/kani/negative.rs" = "bd67cc8905c504df326d5f13c8e8862a3505212dc81fb36176fa22372329f483"
-"hylix-cache/kani/positive.rs" = "f76a4095892751b4e59aaddec8071804d492c4b7a30fe75b45b902f53d867306"
+"hylix-cache/kani/positive.rs" = "92a21ff92936c175a09cb1428311865625553e799d1ec7e46c58e7afbd99776c"
 "hylix-cache/kani/provider.rs" = "623789eab4b930013ea2c7f14e1da9801882c6a2aa82060b3d878e38b2cb465a"
 "hylix-cache/kani/support.rs" = "d9352170481ade24b03c2115f67c0b8fdd3f7fa1d6d11d1dbc95e996a089b3b7"
 
@@ -10,8 +10,11 @@
 [suites.hylix-cache-descriptor_collision_preserves_pending_and_publishes_before_reuse]
 "arena::proofs::actual_descriptor_collision_preserves_pending_and_publishes_before_reuse" = ["hylix-cache/kani/positive.rs::actual_descriptor_collision_preserves_pending_and_publishes_before_reuse"]
 
-[suites.hylix-cache-unscoped_save_and_invalid_descriptor_reads]
-"arena::proofs::actual_unscoped_save_and_invalid_descriptor_reads" = ["hylix-cache/kani/positive.rs::actual_unscoped_save_and_invalid_descriptor_reads"]
+[suites.hylix-cache-unscoped_save_hits_clean_cache]
+"arena::proofs::actual_unscoped_save_hits_clean_cache" = ["hylix-cache/kani/positive.rs::actual_unscoped_save_hits_clean_cache"]
+
+[suites.hylix-cache-invalid_descriptor_reads_reject_before_io]
+"arena::proofs::actual_invalid_descriptor_reads_reject_before_io" = ["hylix-cache/kani/positive.rs::actual_invalid_descriptor_reads_reject_before_io"]
 
 [suites.hylix-cache-header_exact_keys_invalidation_reuse_and_save]
 "arena::proofs::actual_header_exact_keys_invalidation_reuse_and_save" = ["hylix-cache/kani/positive.rs::actual_header_exact_keys_invalidation_reuse_and_save"]

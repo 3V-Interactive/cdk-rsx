@@ -147,6 +147,58 @@ class HylixCacheAdmission(unittest.TestCase):
             with self.subTest(text=text), patch.object(Path, 'read_text', changed):
                 with self.assertRaisesRegex(RuntimeError, 'unchecked assumption/stub'): subject.manifest()
 
+    def resealed(self, output, metadata):
+        # Synthetic owner-controlled seal: hashing alone must not admit settings.
+        identity = {'factory': 'a' * 40, 'sdk': 'b' * 40, 'factory_status': '', 'sdk_status': ''}
+        path = output / 'fixture.txt'
+        path.write_text('authored admission fixture\n')
+        with patch.object(subject.run_receipt, 'checkout', return_value=identity):
+            subject.run_receipt.write(subject.ROOT, output, {**metadata, 'binaries': {},
+                'staged': {'fixture.txt': subject.kani.sha(path)}})
+            seal = subject.checkpoint_seal.capture(output, kind='synthetic-command-admission', qualification={})
+            subject.checkpoint_seal.verify(output, seal, factory=identity['factory'], sdk=identity['sdk'], tools={})
+        return __import__('json').loads((output / 'inputs.json').read_text())
+
+    def test_resealed_proof_command_and_fixed_environment_drift_are_refused(self):
+        for label in ('valid', 'disabled-checks', 'cap', 'missing-key', 'install', 'wrapper', 'manifest'):
+            with self.subTest(label=label), tempfile.TemporaryDirectory() as name:
+                output = Path(name)
+                _, settings = subject.proof_environment()
+                metadata = {'command': subject.proof_command(output, 'slab_codec_round_trip'),
+                            'environment': settings, 'manifest_sha256': subject.kani.sha(subject.MANIFEST)}
+                if label == 'disabled-checks': metadata['command'].append('--no-default-checks')
+                if label == 'cap': metadata['command'][metadata['command'].index('90s')] = '190s'
+                if label == 'missing-key': del metadata['environment']['RUSTFLAGS']
+                if label == 'install': metadata['environment']['RUSTUP_AUTO_INSTALL'] = '1'
+                if label == 'wrapper': metadata['environment']['RUSTC_WRAPPER'] = '/foreign/wrapper'
+                if label == 'manifest': metadata['manifest_sha256'] = '0' * 64
+                metadata = self.resealed(output, metadata)
+                if label == 'valid': subject.validate_proof_declaration(metadata, output, 'slab_codec_round_trip')
+                else:
+                    with self.assertRaisesRegex(RuntimeError, 'proof command/settings'):
+                        subject.validate_proof_declaration(metadata, output, 'slab_codec_round_trip')
+
+    def test_resealed_native_commands_and_environment_subsets_are_refused(self):
+        cargo = Path('/pinned/compiler/bin/cargo')
+        env = {name: 'expected:' + name for name in subject.NATIVE_ENVIRONMENT_KEYS}
+        sources = {'/pinned/env.sh': 'c' * 64}
+        for label in ('valid', 'metadata-online', 'build-feature', 'missing-key', 'extra-key', 'source'):
+            with self.subTest(label=label), tempfile.TemporaryDirectory() as name:
+                output = Path(name)
+                meta_command, build_command = subject.native_commands(cargo)
+                data = {'metadata_command': meta_command, 'build_command': build_command}
+                metadata = {'environment': dict(env), 'environmentSources': dict(sources), 'native': data}
+                if label == 'metadata-online': data['metadata_command'].remove('--offline')
+                if label == 'build-feature': data['build_command'] += ['--features', 'working-set-profile']
+                if label == 'missing-key': del metadata['environment']['CARGO_BUILD_FINGERPRINT']
+                if label == 'extra-key': metadata['environment']['RUSTC_WRAPPER'] = 'foreign'
+                if label == 'source': metadata['environmentSources']['/pinned/env.sh'] = 'd' * 64
+                metadata = self.resealed(output, metadata)
+                if label == 'valid': subject.validate_native_declaration(metadata, metadata['native'], cargo, env, sources)
+                else:
+                    with self.assertRaisesRegex(RuntimeError, 'native command/settings'):
+                        subject.validate_native_declaration(metadata, metadata['native'], cargo, env, sources)
+
     def test_dirty_checkout_refuses_before_tool_execution(self):
         with patch.object(subject.run_receipt, 'checkout', side_effect=RuntimeError('dirty checkout')), \
              patch.object(subject.kani.kani_install, 'capture') as capture:

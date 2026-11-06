@@ -17,15 +17,15 @@ selected inherent implementation. Unused imports and unrelated Arena methods
 are omitted. Neither cache array, slot computation, field nor conditional is
 replaced. No proof annotation or runtime bookkeeping enters product code.
 
-Five positive Kani harnesses check:
+Six positive Kani harnesses check:
 
 - Full symbolic Slab encode/decode round trip, covering every persisted field.
 - Exact misses and a real immutable collision with a pending dirty descriptor;
   a subsequent mutable collision writes the old descriptor before replacement,
   then actual publish_slabs completes the replacement. Another actual cache
   slot and its descriptor remain unchanged; exact write origin/order is checked.
-- Unscoped immediate save, exact clean-hit exclusion of I/O and arbitrary invalid
-  descriptor-address rejection before reading, including overflow.
+- Unscoped immediate save and exact clean-hit exclusion of I/O, separately from
+  invalid descriptor-address rejection before reading, including overflow.
 - Exact header identity including offset/generation, collision-preserving
   invalidation, offset reuse with a different generation, exact sixteen-byte
   publication and a preserved neighbor cache entry.
@@ -96,3 +96,12 @@ At `8e641eca`, the first declared test filter selected zero tests because the
 SDK module is allocator_tests. The nonempty-population check correctly refused
 it. The repaired prefix names that actual module; no zero-test run contributes
 evidence. Both repairs leave the proof algorithms and SDK unchanged.
+
+At `9767baf8`, native, codec and descriptor collision passed, then the combined
+raw-save/arbitrary-u64 invalid-address caller reached the ordinary 90-second
+cap. It supplies no arbitrary-address theorem. The next source separates that
+address-only caller with an empty cache from raw save/hit; the actual cache
+methods, caps and safety checks remain unchanged. Integration also requested
+canonical command and fixed environment-key/value reconsumption, including
+exact native Cargo commands. Synthetic resealed command/settings drift must
+fail that independent admission gate.

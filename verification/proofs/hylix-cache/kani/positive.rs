@@ -49,23 +49,30 @@ fn actual_descriptor_collision_preserves_pending_and_publishes_before_reuse() {
 
 #[kani::proof]
 #[kani::unwind(66)]
-fn actual_unscoped_save_and_invalid_descriptor_reads() {
+fn actual_unscoped_save_hits_clean_cache() {
     let mut arena = fixture(false, false);
     let value = slab(kani::any());
     arena.save_slab(FIRST, value);
     assert!(writes(&arena) == 1 && arena.dirty_slabs.get() == 0 && same_slab(disk(&arena, FIRST), value), "unscoped save publishes immediately and leaves a clean cache");
     let before = reads(&arena);
+    let result = arena.slab(FIRST).unwrap();
+    assert!(same_slab(result, value) && reads(&arena) == before, "exact clean hit needs no backing read");
+    kani::cover!(writes(&arena) == 1, "raw descriptor save and clean hit completed");
+}
+
+#[kani::proof]
+#[kani::unwind(66)]
+fn actual_invalid_descriptor_reads_reject_before_io() {
+    let arena = fixture(false, false);
     let bad: u64 = kani::any();
     let invalid = bad < ANCHOR_BYTES || !bad.is_multiple_of(DESCRIPTOR_BYTES)
         || bad.checked_add(DESCRIPTOR_BYTES).is_none_or(|end| end > 8192);
     if invalid {
         let result = arena.slab(bad);
         assert!(matches!(result, Err(Error::Corrupt("Hylix slab descriptor"))), "invalid descriptor misses refuse before byte access");
-        assert!(reads(&arena) == before && writes(&arena) == 1, "invalid descriptor miss preserves provider operations");
+        assert!(reads(&arena) == 0 && writes(&arena) == 0, "invalid descriptor miss preserves provider operations");
         kani::cover!(bad == u64::MAX, "overflowing descriptor rejected");
     }
-    let result = arena.slab(FIRST).unwrap();
-    assert!(same_slab(result, value) && reads(&arena) == before, "exact clean hit needs no backing read");
 }
 
 #[kani::proof]
