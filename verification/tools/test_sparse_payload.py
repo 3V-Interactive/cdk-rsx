@@ -40,7 +40,7 @@ class SparsePayloadStaging(unittest.TestCase):
         for mutation in ('#[trusted]\n'+source,source.replace('fn owned_payload(', '#[requires(false)]\nfn owned_payload('),
                          source+'\nfn invented(){ Ghost::conjure(); }',source+'\nfn assumed(){ assume!(true); }'):
             with self.subTest(mutation=mutation[-60:]),self.assertRaises(RuntimeError):payload.audit_owner(mutation)
-        with self.assertRaises((RuntimeError,ValueError)):
+        with self.assertRaises(RuntimeError):
             payload.audit_owner(source.replace('drop(metadata);','let late = metadata;'))
 
     def test_all_semantic_controls_keep_actual_query_and_target_owner(self):

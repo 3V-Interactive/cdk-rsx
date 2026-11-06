@@ -11,18 +11,19 @@ enum PayloadError { Rejected }
 fn owned_payload(value: u8, fail: bool) -> Result<(), PayloadError> {
     let mut image = supplied_image();
     let original = snapshot!(image@);
-    {
+    let offset = PAGE_BYTES + 7usize;
+    let length = 1usize;
+    let end = offset.checked_add(length).ok_or(PayloadError::Rejected)?;
+    let accepted = {
         let pages = image.len() / PAGE_BYTES;
         let (base, mut whole) = Perm::from_mut(&mut image[..]);
         ghost! { let _live = whole.inner.live(); };
-        let live = ghost! { Perm::live_mut(&whole.inner) };
-        let payload_start = unsafe { (base as *mut u8).add_live(PAGE_BYTES, live) };
         let root_cut = snapshot!(ROOT_BYTES@);
         let metadata_cut = snapshot!((PAGE_BYTES - ROOT_BYTES)@);
-        let (mut root_permission, mut rest_permission) = ghost! {
+        let (root_permission, mut rest_permission) = ghost! {
             whole.inner.split_at_mut(root_cut.into_ghost().into_inner())
         }.split();
-        let (metadata_permission, mut payload_permission) = ghost! {
+        let (metadata_permission, payload_permission) = ghost! {
             rest_permission.inner.split_at_mut(metadata_cut.into_ghost().into_inner())
         }.split();
         let _ = snapshot!((base as *const u8).offset_logic_assoc(ROOT_BYTES@, -ROOT_BYTES@));
@@ -53,24 +54,24 @@ fn owned_payload(value: u8, fail: bool) -> Result<(), PayloadError> {
         assert!(usize::MAX.checked_add(1).is_none());
         // Keep the admitted query result as the actual control-flow decision.
         // Checked additions and query effects are not supplied as premises.
-        let offset = PAGE_BYTES + 7usize;
-        let length = 1usize;
-        let end = offset.checked_add(length).ok_or(PayloadError::Rejected)?;
         let accepted = view.contains_query(offset..end, metadata);
         assert!(accepted);
         // End every metadata loan before obtaining a mutable payload slice.
         drop(metadata);
         drop(metadata_permission);
-        // Only the existing exclusive payload permission can create this slice.
-        // The Copy descriptor and the accepted query grant no permission.
-        let payload_pointer = core::ptr::slice_from_raw_parts_mut(payload_start, PAGE_BYTES * 4);
-        ghost_let!(mut payload_token = &mut *payload_permission.inner);
-        let payload = unsafe { Perm::as_mut(payload_pointer, ghost!(&mut **payload_token)) };
+        drop(payload_permission);
+        drop(root_permission);
+        drop(rest_permission);
+        // Full real permission rejoin ends the metadata access scope. The same
+        // Vec owner, without relocation/growth, supplies later safe byte loans.
+        drop(whole);
+        accepted
+    };
+    {
+        let (head, payload) = image.split_at_mut(PAGE_BYTES);
+        let root = &mut head[..ROOT_BYTES];
         let original_payload = snapshot!(payload@);
         let (selected_page, neighbors) = payload.split_at_mut(PAGE_BYTES);
-        let root_pointer = core::ptr::slice_from_raw_parts_mut(base as *mut u8, ROOT_BYTES);
-        ghost_let!(mut root_token = &mut *root_permission.inner);
-        let root = unsafe { Perm::as_mut(root_pointer, ghost!(&mut **root_token)) };
         root[0] = 0x5au8;
         neighbors[7] = 0x77u8;
         // These independent live Rust references remain usable across callback.
@@ -88,15 +89,6 @@ fn owned_payload(value: u8, fail: bool) -> Result<(), PayloadError> {
             ==> selected_page@[i] == original_payload[i]);
         proof_assert!(forall<i> 0 <= i && i < neighbors@.len() && i != 7
             ==> neighbors@[i] == original_payload[PAGE_BYTES@ + i]);
-        drop(root);
-        drop(selected_page);
-        drop(neighbors);
-        drop(payload_token);
-        drop(payload_permission);
-        drop(root_token);
-        proof_assert!(root_permission.inner.val_unsized()@[0] == 0x5au8);
-        drop(root_permission);
-        drop(rest_permission);
     }
     assert!(image[0] == 0x5au8);
     assert!(image[PAGE_BYTES + 7] == value);
