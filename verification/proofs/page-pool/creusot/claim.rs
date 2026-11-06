@@ -656,14 +656,32 @@ impl<B: Backing + provider::ResourceBacking> Pool<B> {
 }
 
 #[check(ghost)]
+#[bitwise_proof]
+#[ensures((start & 0usize) == 0usize)]
+pub(super) fn chain_alignment_one(start: usize) {}
+
+#[check(ghost)]
+#[requires(run.count == 1usize && run.start < MAX_PAGES)]
+#[requires(owner_bits(*image, run.start) == owner)]
+#[requires(table_bit(*image, HEAD_OFFSET, run.start))]
+#[requires(table_bit(*image, END_OFFSET, run.start))]
+#[ensures(exact_run(*image, owner, run))]
+pub(super) fn chain_singleton_run(image: Snapshot<Seq<u64>>, owner: u64, run: Run) {
+    proof_assert!(all_owned(*image, run.start, run.start + run.count, owner));
+    proof_assert!(super::lookup::clear_pages(*image, HEAD_OFFSET, run.start + 1usize, run.start + run.count));
+    proof_assert!(super::lookup::clear_pages(*image, END_OFFSET, run.start, run.start + run.count - 1usize));
+}
+
+#[check(ghost)]
 #[requires(super::initialize::initialized(*words, config, pages))]
 #[requires(config.reserved_pages == 1usize && config.alignment_origin == 0usize)]
 #[requires(config.protected == None && 2usize <= pages)]
 #[ensures(config_well_formed(config) && saved_valid(*words, config, pages))]
 #[ensures(immediate(*words, config, Owner::Store, 1usize, 1usize))]
+#[ensures(all_owned(*words, 1usize, pages, 0u64))]
 pub(super) fn fresh_store_admitted(words: Snapshot<Seq<u64>>, config: Config, pages: usize) {
     super::lifecycle::initialized_is_saved_valid(words, config, pages);
-    proof_assert!(all_owned(*words, 1usize, 2usize, 0u64));
+    proof_assert!(all_owned(*words, 1usize, pages, 0u64));
 }
 
 // A caller consumes the just-returned initialization guarantee, then hands the
@@ -710,6 +728,21 @@ pub(super) fn claim_without_growth<B: Backing + provider::ResourceBacking>(pool:
 #[ensures(end_control(^*state) == end_control(**state))]
 #[ensures(backing_end((^pool).backing) == backing_end(pool.backing))]
 #[ensures(page_count(^*state) == page_count(**state))]
+#[ensures(saved_valid(physical_words(^*state), pool.config, page_count(^*state)))]
+#[ensures(match result { Ok(run) => pool.config.reserved_pages <= run.start
+    && 0usize < run.count && exact_run(physical_words(^*state), 1u64, run)
+    && all_owned(physical_words(**state), run.start, run.start + run.count, 0u64), _ => false })]
+#[ensures(match result { Ok(run) => forall<q: usize> q < MAX_PAGES ==>
+    owner_bits(physical_words(^*state), q) ==
+        if run.start <= q && q < run.start + count { 1u64 }
+        else { owner_bits(physical_words(**state), q) }, _ => false })]
+#[ensures(match result { Ok(run) => forall<q: usize> q < MAX_PAGES ==>
+    table_bit(physical_words(^*state), HEAD_OFFSET, q) ==
+        if q == run.start { true } else { table_bit(physical_words(**state), HEAD_OFFSET, q) }, _ => false })]
+#[ensures(match result { Ok(run) => forall<q: usize> q < MAX_PAGES ==>
+    table_bit(physical_words(^*state), END_OFFSET, q) ==
+        if q == run.start + count - 1usize { true }
+        else { table_bit(physical_words(**state), END_OFFSET, q) }, _ => false })]
 pub(super) fn claim_committed_without_growth<B: Backing + provider::ResourceBacking>(
     pool: &mut Pool<B>, count: usize, alignment: usize,
     state: Ghost<&mut PhysicalState>) -> Result<Run, PoolError> {
