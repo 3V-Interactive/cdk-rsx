@@ -4,9 +4,9 @@
 use creusot_std::prelude::*;
 
 extern_spec! {
-    impl Vec<u8> {
+    impl<T, A: std::alloc::Allocator> Vec<T, A> {
         #[check(ghost)]
-        fn as_ptr(&self) -> *const u8;
+        fn as_ptr(&self) -> *const T;
     }
 
     impl core::convert::TryFrom<u64> for usize {
