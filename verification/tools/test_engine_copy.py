@@ -2,6 +2,7 @@ from pathlib import Path
 from unittest.mock import patch
 import copy
 import json
+import subprocess
 import tempfile
 import unittest
 
@@ -172,6 +173,26 @@ class EngineCopyAdmission(unittest.TestCase):
                 (out / 'native.stderr').write_text('unexpected' if mutation == 'stderr' else '')
                 with self.assertRaises(RuntimeError):
                     e.validate_native(out, int(mutation == 'exit'))
+
+    def test_timeout_reaps_own_group_and_records_real_exit(self):
+        for raced in (False, True):
+            with self.subTest(raced=raced), tempfile.TemporaryDirectory() as d, patch.object(e.subprocess, 'Popen') as spawn, patch.object(e.os, 'killpg') as kill:
+                child = spawn.return_value
+                child.pid = 123456789
+                child.wait.side_effect = ([subprocess.TimeoutExpired(['synthetic'], 1), -15, -15] if raced else
+                    [subprocess.TimeoutExpired(['synthetic'], 1), subprocess.TimeoutExpired(['synthetic'], 5), -9])
+                if raced:
+                    kill.side_effect = [ProcessLookupError(), ProcessLookupError()]
+                out = Path(d)
+                with self.assertRaisesRegex(RuntimeError, 'exceeded its cap'):
+                    e.process(out, 'run', ['synthetic'], {}, 1)
+                record = json.loads((out / 'run-process.json').read_text())
+                self.assertEqual(record, {'command': ['synthetic'], 'returncode': -15 if raced else -9,
+                                         'capped': True, 'timeout_seconds': 1})
+                self.assertEqual(kill.call_args_list, [unittest.mock.call(child.pid, e.signal.SIGTERM),
+                                                      unittest.mock.call(child.pid, e.signal.SIGKILL)])
+                self.assertTrue(spawn.call_args.kwargs['start_new_session'])
+                self.assertEqual(child.wait.call_args_list[-1], unittest.mock.call())
 
     def test_all_generated_goals_are_explicit(self):
         self.assertEqual(len(e.EXPECTED), 8)
