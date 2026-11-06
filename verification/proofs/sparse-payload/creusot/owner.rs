@@ -11,6 +11,12 @@ enum PayloadError { Rejected }
 fn owned_payload(value: u8, fail: bool) -> Result<(), PayloadError> {
     let mut image = supplied_image();
     let original = snapshot!(image@);
+    let zero = snapshot!(0usize@);
+    let seven = snapshot!(7usize@);
+    let page_size = snapshot!(PAGE_BYTES@);
+    let root_size = snapshot!(ROOT_BYTES@);
+    let page_seven = snapshot!(PAGE_BYTES@ + 7);
+    let two_page_seven = snapshot!(PAGE_BYTES@ * 2 + 7);
     let offset = PAGE_BYTES + 7usize;
     let length = 1usize;
     let end = offset.checked_add(length).ok_or(PayloadError::Rejected)?;
@@ -108,16 +114,19 @@ fn owned_payload(value: u8, fail: bool) -> Result<(), PayloadError> {
         let head_after = snapshot!(head@);
         ghost! { join_frame(original_head, head_after, original_root, root_after,
             snapshot!(original_head.subsequence(ROOT_BYTES@, original_head.len())),
-            snapshot!(head_after.subsequence(ROOT_BYTES@, head_after.len())), ROOT_BYTES@, 0, 0, 0); };
+            snapshot!(head_after.subsequence(ROOT_BYTES@, head_after.len())), root_size.into_ghost().into_inner(),
+            zero.into_ghost().into_inner(), zero.into_ghost().into_inner(), zero.into_ghost().into_inner()); };
         drop(selected_page);
         drop(neighbors);
         let payload_after = snapshot!(payload@);
         ghost! { join_frame(original_payload, payload_after, original_selected, selected_after,
-            original_neighbors, neighbors_after, PAGE_BYTES@, 7, PAGE_BYTES@ + 7, 7); };
+            original_neighbors, neighbors_after, page_size.into_ghost().into_inner(),
+            seven.into_ghost().into_inner(), page_seven.into_ghost().into_inner(), seven.into_ghost().into_inner()); };
         (original_head, original_payload, head_after, payload_after)
     };
     ghost! { join_frame(original, snapshot!(image@), head_before, head_after, payload_before,
-        payload_after, PAGE_BYTES@, 0, PAGE_BYTES@ + 7, PAGE_BYTES@ * 2 + 7); };
+        payload_after, page_size.into_ghost().into_inner(), zero.into_ghost().into_inner(),
+        page_seven.into_ghost().into_inner(), two_page_seven.into_ghost().into_inner()); };
     assert!(image[0] == 0x5au8);
     assert!(image[PAGE_BYTES + 7] == value);
     assert!(image[PAGE_BYTES * 2 + 7] == 0x77u8);
