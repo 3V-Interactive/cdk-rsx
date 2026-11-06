@@ -124,6 +124,21 @@ def output_dir(label):
     return kani.TEMP / 'runs' / (stamp + '-targets-' + label + '-' + uuid.uuid4().hex[:8])
 
 
+def validate_kani_run(output, suite, code):
+    summary = kani.validate_run(output, suite, code)
+    if suite == 'target-width-negative':
+        report = json.loads((output / 'result.json').read_text())
+        required = kani.kani_obligations.required(suite, EXPECTED[suite])
+        marker = kani.kani_obligations.normalized(json.dumps(kani.NEGATIVE_CONTROLS[suite]))
+        designated = [item for items in required.values() for item in items
+            if item.category == 'assertion' and item.description == marker]
+        failed = [check for result in report['verification_results']['results']
+            for check in result['checks'] if check['status'] == 'Failure']
+        kani.require(len(designated) == 1 and kani.kani_obligations.check_identity(failed[0]) == designated[0],
+            'Target-width negative failed away from its designated source assertion')
+    return summary
+
+
 def run_kani(negative=False, timeout=90):
     checkout = run_receipt.checkout(ROOT)
     suite = 'target-width-negative' if negative else 'target-width'
@@ -162,7 +177,7 @@ def run_kani(negative=False, timeout=90):
     verify()
     kani.require(all(run_receipt.regular(output / name) for name in ('result.json', 'run.log')),
                  'Missing or symlinked target-width report/log')
-    summary = kani.validate_run(output, suite, process.returncode)
+    summary = validate_kani_run(output, suite, process.returncode)
     print(json.dumps({'status': kani.result_status(suite), 'suite': suite, 'summary': summary,
                       'output': str(output)}))
     return output
