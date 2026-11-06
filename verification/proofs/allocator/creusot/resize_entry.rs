@@ -122,8 +122,12 @@ fn key(slot: Option<&mut Perm<*const [MaybeUninit<u8>]>>) -> Option<*const [Mayb
     match slot { None => None, Some(own) => Some(*own.ward()) }
 }
 #[logic(open(self))]
+fn states(image: Seq<MaybeUninit<u8>>) -> Seq<Option<u8>> {
+    Seq::create(image.len(), |i: Int| image[i]@)
+}
+#[logic(open(self))]
 fn bytes(slot: Option<&mut Perm<*const [MaybeUninit<u8>]>>) -> creusot_std::logic::Seq<Option<u8>> {
-    pearlite! { match slot { None => creusot_std::logic::Seq::empty(), Some(own) => creusot_std::logic::Seq::<Option<u8>>::create(own.val_unsized()@.len(), |i: Int| own.val_unsized()@[i]@) } }
+    pearlite! { match slot { None => Seq::empty(), Some(own) => states(own.val_unsized()@) } }
 }
 #[logic(open(self))]
 fn source_ready(source: ResizeSource, caps: RunCaps) -> bool {
@@ -137,6 +141,104 @@ fn source_ready(source: ResizeSource, caps: RunCaps) -> bool {
             && own.val_unsized()@.len() == 2 * PAGE@ && own.ward().is_aligned_to_logic(PAGE) })
         && key(caps.new_live) == None && key(caps.returned_old) == None
     }
+}
+
+#[logic(open(self))]
+fn image_outcome(refuse: bool, old_before: Seq<Option<u8>>, new_before: Seq<Option<u8>>,
+    old_after: Seq<Option<u8>>, new_after: Seq<Option<u8>>) -> bool {
+    pearlite! {
+        old_after.len() == PAGE@ && new_after.len() == 2 * PAGE@
+        && if refuse { old_after == old_before && new_after == new_before }
+        else {
+            (forall<i> 0 <= i && i < PAGE@ ==> old_after[i] == Some(0xd9u8))
+            && (forall<i> 0 <= i && i < 2 * PAGE@ ==>
+                new_after[i] == if i < 37 { old_before[i] } else { new_before[i] })
+        }
+    }
+}
+
+/// Own actual caller-supplied images; neither capacity needs initialized u8s.
+/// Alignment is the explicit physical producer premise, constructed natively.
+#[requires(old_image@.len() == PAGE@ && new_image@.len() == 2 * PAGE@)]
+#[requires((old_image as *const [MaybeUninit<u8>]).is_aligned_to_logic(PAGE))]
+#[requires((new_image as *const [MaybeUninit<u8>]).is_aligned_to_logic(PAGE))]
+#[requires(layout_align(old) == PAGE && layout_size(old) == 37usize)]
+#[requires(layout_align(new) == PAGE && layout_size(new) == 65537usize)]
+#[ensures(^heap == *heap)]
+#[ensures(result == !refuse)]
+#[ensures(image_outcome(refuse, states(old_image@), states(new_image@),
+    states((^old_image)@), states((^new_image)@)))]
+unsafe fn owning_images<const BANDS: usize, const PAGE_BANDS: usize>(
+    heap: &mut AllocatorHeap<BANDS, PAGE_BANDS>, old_image: &mut [MaybeUninit<u8>],
+    new_image: &mut [MaybeUninit<u8>], old: Layout, new: Layout, refuse: bool) -> bool {
+    let old_before = snapshot!(states(old_image@));
+    let new_before = snapshot!(states(new_image@));
+    let (old_pointer, mut old_permission) = Perm::from_mut(old_image);
+    let (new_pointer, mut new_permission) = Perm::from_mut(new_image);
+    ghost! {
+        let _old_live = old_permission.inner.live();
+        let _new_live = new_permission.inner.live();
+    };
+    let mut caps = ghost! { RunCaps {
+        old_live: Some(&mut *old_permission.inner),
+        new_available: Some(&mut *new_permission.inner),
+        new_live: None, returned_old: None,
+    } };
+    let mut source = ResizeSource {
+        old_base: old_pointer as *mut u8, new_base: new_pointer as *mut u8,
+        old_count: 1, new_count: 2, old_live: true, new_live: false,
+        allocations: 1, calls: 1, refuse, releases: 0,
+        released_base: ptr::null_mut(), released_count: 0,
+    };
+    proof_assert!(source_ready(source, *caps));
+    let selection = unsafe { guard_selection_proof(source.old_base, old, new) };
+    assert!(selection.is_null());
+    let result = unsafe { heap.resize_proof(&mut source, old_pointer as *mut u8,
+        old, new, WritePriority(128), caps.borrow_mut()) };
+    assert!(result.is_null() == refuse && source.calls == 2usize);
+    if refuse {
+        assert!(source.old_live && !source.new_live && source.allocations == 1usize && source.releases == 0usize);
+        proof_assert!(key(caps.old_live) == Some(old_pointer as *const [MaybeUninit<u8>])
+            && key(caps.returned_old) == None);
+    } else {
+        assert!(!source.old_live && source.new_live && source.releases == 1usize);
+        proof_assert!(key(caps.old_live) == None
+            && key(caps.returned_old) == Some(old_pointer as *const [MaybeUninit<u8>]));
+    }
+    drop(caps);
+    drop(old_permission);
+    drop(new_permission);
+    proof_assert!(image_outcome(refuse, *old_before, *new_before,
+        states(old_image@), states(new_image@)));
+    !result.is_null()
+}
+
+#[requires(old_image@.len() == PAGE@ && new_image@.len() == 2 * PAGE@)]
+#[requires((old_image as *const [MaybeUninit<u8>]).is_aligned_to_logic(PAGE))]
+#[requires((new_image as *const [MaybeUninit<u8>]).is_aligned_to_logic(PAGE))]
+#[requires(layout_align(old) == PAGE && layout_size(old) == 37usize)]
+#[requires(layout_align(new) == PAGE && layout_size(new) == 65537usize)]
+#[ensures(^heap == *heap && result == !refuse)]
+#[ensures(image_outcome(refuse, states(old_image@), states(new_image@),
+    states((^old_image)@), states((^new_image)@)))]
+unsafe fn ordinary_owning_images(heap: &mut AllocatorHeap<2, 1>,
+    old_image: &mut [MaybeUninit<u8>], new_image: &mut [MaybeUninit<u8>],
+    old: Layout, new: Layout, refuse: bool) -> bool {
+    unsafe { owning_images(heap, old_image, new_image, old, new, refuse) }
+}
+
+#[requires(old_image@.len() == PAGE@ && new_image@.len() == 2 * PAGE@)]
+#[requires((old_image as *const [MaybeUninit<u8>]).is_aligned_to_logic(PAGE))]
+#[requires((new_image as *const [MaybeUninit<u8>]).is_aligned_to_logic(PAGE))]
+#[requires(layout_align(old) == PAGE && layout_size(old) == 37usize)]
+#[requires(layout_align(new) == PAGE && layout_size(new) == 65537usize)]
+#[ensures(^heap == *heap && result == !refuse)]
+#[ensures(image_outcome(refuse, states(old_image@), states(new_image@),
+    states((^old_image)@), states((^new_image)@)))]
+unsafe fn hinted_owning_images(heap: &mut AllocatorHeap<3, 2>,
+    old_image: &mut [MaybeUninit<u8>], new_image: &mut [MaybeUninit<u8>],
+    old: Layout, new: Layout, refuse: bool) -> bool {
+    unsafe { owning_images(heap, old_image, new_image, old, new, refuse) }
 }
 #[logic(open(self))]
 fn acquired(source: ResizeSource, caps: RunCaps) -> bool {
