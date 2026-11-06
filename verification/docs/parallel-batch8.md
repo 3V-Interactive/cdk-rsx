@@ -11,14 +11,14 @@ qualified result. Earlier proof identities and limits remain in
 | Workstream | Status | First scoped result |
 | --- | --- | --- |
 | B8-1 Runner alignment | Merged scoped qualification | [Receipt/target/model controls](workstreams/runner-alignment-batch8.md); qualified source `4cc47c0f`, SDK16 |
-| B8-2 Chainable committed claim | Active in isolated worktree | One Runtime success/validity/run/free-frame contract and actual repeated caller |
+| B8-2 Chainable committed claim | Merged scoped qualification | [Runtime success/effects contract and actual repeated caller](workstreams/claim-chain-batch8.md) |
 | B8-3 VecBounds/sparse callback | Active in isolated worktree | Query-only actual bounds admission, then byte callback feasibility |
 | B8-4 Owned buddy acquisition | Active in isolated worktree | Same-page header/payload token through actual existing-bin path |
 | B8-5 Slab embedding | Queued | Actual free-word/cell and populated-list resource frames |
-| B8-6 Direct resize | Queued | Full ordinary/hinted entry and initialized/uninitialized byte state |
+| B8-6 Direct resize | Active in isolated worktree | Full ordinary/hinted entry and initialized/uninitialized byte state |
 | B8-7 Stable authority | Merged scoped qualification | [Actual lease clients](workstreams/stable-authority-batch8.md), under a supplied native byte authority |
-| B8-8 Hylix coherence | Queued | Actual dirty-index/resident transition invariant |
-| B8-9 Minima generations/partition | Active in isolated worktree | Owner-table/physical-slot transitions, then claim-pages composition |
+| B8-8 Hylix coherence | Active in isolated worktree | Actual dirty-index/resident transition invariant |
+| B8-9 Minima generations/partition | Merged scoped qualification | [Separate generation components](workstreams/minima-generations-batch8.md); page partition remains open |
 | B8-10 Store bindings | Active in integration owner's isolated worktree | Conditional actual directory closures, epoch/reuse checks and owning metadata caller |
 
 At most four workers run alongside the integrating agent, including external
@@ -68,7 +68,7 @@ compiler controls, native64 and actual PocketIC wasm32 headers. Both existing
 Minima target variants complete all work with the prior matched body counters;
 66 focused tests pass. These are separate model/host/target checks, not a whole
 provider or native-to-Wasm theorem. SDK/runtime code and counter remain unchanged.
-The final ignored worker outputs stay available for integration review.
+The final ignored worker outputs stayed available through integration review.
 
 Root independently reran the 66 focused runner tests at `4d1bdfba`; all pass.
 The current documentation and research-index checks also pass.
@@ -102,3 +102,24 @@ Kani reports, four Verus reports/designated diagnostics and paired Minima
 work/instruction records. The completed runner worktree/output was removed after
 clean-root, merged-ancestry, available-lock and accessible-process-reference
 checks. Installed tools and caches were preserved.
+
+B8-2 merged at `c85d71be`. Root reconsumed the frozen positive's independently
+printed inventories and all selected reports: 23 reports/144 goals/665 closed
+leaves at `e310472d`/SDK16. The three logical controls each retain exactly one
+designated open leaf with all support closed; the strict erasure diagnostic also
+passes. Final source `ae3ad000` reproduces the positive's 33 staged files;
+its sole positive-input delta is the control registry. This preserves the exact
+positive identity rather than claiming a new SMT run. The actual owning image
+derives a second fit, claims twice, releases once and rejoins its loans. Store
+zeroing, application payload loans and general providers remain separate.
+B8-6 starts from this integration in a fresh private worktree.
+
+B8-9 merged at `6c14ca71` after root source review and independent reconsumption
+of all ten final receipts, staged/source inputs, Kani results and native
+artifacts. At `83b6002d`/SDK16 six positives pass 31 authored assertions and ten
+covers; all five exact negatives and the body control pass. Actual Root
+validation is complete within the stated fixture. Mutation components retain
+the explicit exclusive-Authority borrow seam and supplied physical-page mapping;
+clearing, publication and page partition remain open. The complete SDK native
+interleaving and source-bound move rejection pass separately. B8-8 starts in a
+fresh private worktree from this integration.
