@@ -12,10 +12,32 @@ HARNESS='actual_generated_admission_replaces_the_gate'
 NEGATIVE='negative_generated_admission_accepts_unknown_digest'
 NODE_SETTINGS=('NODE_OPTIONS','NODE_PATH','NODE_COMPILE_CACHE','NODE_V8_COVERAGE')
 ENV_SETTINGS=('CARGO_BUILD_JOBS','CARGO_HOME','CARGO_TARGET_DIR','TMPDIR','RUSTUP_AUTO_INSTALL','RUSTUP_HOME','RUSTC','RUSTFLAGS','CARGO_BUILD_FINGERPRINT','CARGO_UNSTABLE_CHECKSUM_FRESHNESS')
+WRAPPER_CASES=(('install',124,False),('install-reject',1,True),('current',134,False),('reject',1,True),('restore-failure',13,True),('bad-bootstrap',0,True),('bad-clean',0,True))
+IC_CHECKS=(
+    'private root descriptor carries constructor limits; valid oversized integer tuple rejects before decoding',
+    'generated defaults admit populated exact-artifact KEEP',
+    'changed custom policy and undeclared source reject before app restoration; old values remain live',
+    'callback error after converted app save restores old root layout and child mutation',
+    'declared owner conversion publishes V2 catalog; downgrade rejects at admission and V2 KEEP remains writable',
+)
+IC_REFUSALS=('constructor byte budget','bad-policy','undeclared-source','late callback error','published target rejects downgrade')
 
 def clear_node_options(env):
     for name in NODE_SETTINGS:env.pop(name,None)
     return {name:env.get(name) for name in NODE_SETTINGS}
+
+def validate_wrapper_result(record):
+    expected=[{'width':width,'name':name,'trace':trace,'trapped':trapped} for width in (32,64) for name,trace,trapped in WRAPPER_CASES]
+    kani.require(type(record) is dict and set(record)=={'cases'} and record['cases']==expected,'Emitted wrapper exact execution inventory changed')
+    kani.require(all(type(case['width']) is int and type(case['trace']) is int and type(case['trapped']) is bool for case in record['cases']),'Emitted wrapper outcome types changed')
+
+def validate_ic_result(record):
+    kani.require(type(record) is dict and set(record)=={'status','checks','failures','server','ownedInstance','artifacts','runner_sha256'}
+        and record['status']=='PASS' and record['checks']==list(IC_CHECKS),'Matching-target exact check inventory changed')
+    failures=record['failures']
+    kani.require(type(failures) is list and len(failures)==len(IC_REFUSALS)
+        and all(type(f) is dict and set(f)=={'name','message'} and f['name']==name and type(f['message']) is str and f['message'] for f,name in zip(failures,IC_REFUSALS)),
+        'Matching-target exact refusal inventory changed')
 
 def output_dir(label):
     p=kani.TEMP/('startup-admission-'+datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%SZ')+'-'+label+'-'+uuid.uuid4().hex[:8])
@@ -145,8 +167,7 @@ def wrappers(out,generated,unchanged):
         stdout=(out/(label+'.stdout')).read_text();stderr=(out/(label+'.stderr')).read_text()
         if kind=='positive':
             kani.require(ran.returncode==0 and stdout=='STARTUP_WRAPPERS_OK\n' and not stderr,'Actual emitted wrapper execution failed: '+stderr)
-            cases=json.loads((generated/'wrapper-execution.json').read_text())['cases']
-            kani.require(len(cases)==14 and {c['width'] for c in cases}=={32,64},'Emitted wrapper execution cases changed')
+            validate_wrapper_result(json.loads((generated/'wrapper-execution.json').read_text()))
         else:
             marker='NEGATIVE_EMITTED_ACCEPTANCE_GUARD' if kind=='guard' else 'NEGATIVE_EMITTED_RESTORE_BEFORE_ADMISSION'
             kani.require(ran.returncode==1 and not stdout and stderr.count(marker)==1 and stderr.count('AssertionError')==1,'Emitted body control failed away from designated semantic assertion')
@@ -179,7 +200,8 @@ def ic(out,unchanged,pocket_ic):
     unchanged();minima_targets.verify_dependencies(ROOT/'tests/pocketic/node_modules',dependencies,dep_sha)
     native_witness.executable_hash(node,node_sha)
     kani.require(ran.returncode==0,'Matching-target root lifecycle failed: '+str(out/'ic.stderr'))
-    record=json.loads((result/'result.json').read_text());kani.require(record['status']=='PASS' and len(record['checks'])==5 and len(record['failures'])==5,'Matching-target case inventory changed')
+    record=json.loads((result/'result.json').read_text());validate_ic_result(record)
+    kani.require(record['runner_sha256']==kani.sha(ROOT/'tests/pocketic/root-authoring-lifecycle.mjs') and record['server']=={'path':str(binary),'sha256':kani.sha(binary)},'Matching-target runner/server identity changed')
     return {'builds':exits,'run_exit':ran.returncode,'command':cmd,'output':str(result),'result_sha256':kani.sha(result/'result.json'),'node':{'path':str(node),'sha256':node_sha},'nodeSettings':node_settings,'nodeModules':{'path':str(dependencies),'sha256':dep_sha},'pocketIc':{'path':str(binary),'sha256':kani.sha(binary)},'environmentSources':environment_sources,'invocationEnvironment':invocation_environment,'canonicalRustupHome':str(ROOT/'cdk-rsx/ver1/.rustup')}
 
 def run(action,pocket_ic=None):
