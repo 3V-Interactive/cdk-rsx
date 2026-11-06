@@ -1,0 +1,24 @@
+[files]
+"provider/kani/native_callbacks_support.rs" = "3ed0add228f294d212eee100f91232763338ea7c34fffc0726ff86d44948ee01"
+"sparse-callbacks/kani/direct.rs" = "595cd16aad1923fdf8a8107c6d4d3a78f0b6e9b97848441ad3c266003b91b19e"
+"sparse-callbacks/kani/leaves.rs" = "da7052a9d652a206f7f62056dfbe6ae595fef4b479b90b9e13bc17b732de0abc"
+
+[suites.sparse-callbacks-constructed-read]
+"memory::proofs::actual_sparse_direct_read_owner" = ["sparse-callbacks/kani/direct.rs::actual_sparse_direct_read_owner", "provider/kani/native_callbacks_support.rs::actual_fixture"]
+
+[suites.sparse-callbacks-supplied-read]
+"memory::proofs::supplied_sparse_direct_read_owner" = ["sparse-callbacks/kani/direct.rs::supplied_sparse_direct_read_owner"]
+
+[suites.sparse-callbacks-leaves]
+"memory::proofs::actual_direct_dense_mutation_returns_error_and_rejoins_owner" = ["sparse-callbacks/kani/leaves.rs::actual_direct_dense_mutation_returns_error_and_rejoins_owner"]
+"memory::proofs::actual_direct_dense_reads_full_native_range_arithmetic" = ["sparse-callbacks/kani/leaves.rs::actual_direct_dense_reads_full_native_range_arithmetic"]
+"memory::proofs::actual_native64_conversion_and_map_error" = ["sparse-callbacks/kani/leaves.rs::actual_native64_conversion_and_map_error"]
+
+[suites.sparse-callbacks-origin-negative]
+"memory::proofs::negative_direct_callback_uses_wrong_origin" = ["sparse-callbacks/kani/leaves.rs::negative_direct_callback_uses_wrong_origin"]
+
+[suites.sparse-callbacks-error-negative]
+"memory::proofs::negative_direct_error_discards_callback_write" = ["sparse-callbacks/kani/leaves.rs::negative_direct_error_discards_callback_write"]
+
+[suites.sparse-callbacks-invocation-negative]
+"memory::proofs::negative_rejected_direct_callback_was_invoked" = ["sparse-callbacks/kani/leaves.rs::negative_rejected_direct_callback_was_invoked"]
