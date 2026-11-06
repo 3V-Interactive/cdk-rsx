@@ -20,9 +20,9 @@ EXPECTED = {
 ORIGINALS = {
     'impl_Clone_for_Slot/clone.coma': frozenset(('vc_clone_Slot',)),
     'impl_Clone_for_Page/clone.coma': frozenset(('vc_clone_Page',)),
-    'impl_Memory_for_Image/write.coma': frozenset(('vc_write',)),
-    'impl_Shared_Image/clear.coma': frozenset(('vc_clear',)),
-    'impl_Shared_Image/reused_linear_source.coma': frozenset(('vc_reused_linear_source',)),
+    'impl_Memory_for_Image/write.coma': frozenset(('vc_copy_from_slice_u8', 'vc_index_mut_slice_u8', 'vc_len_u8', 'vc_write_Image')),
+    'impl_Shared_Image/clear.coma': frozenset(('vc_clear', 'vc_elim_Some', 'vc_into_iter_Range_u64', 'vc_next_Range_u64', 'vc_unwrap_unit', 'vc_write_Image', 'vc_zero_node')),
+    'impl_Shared_Image/reused_linear_source.coma': frozenset(('vc_clear', 'vc_index_mut_Vec_Slot_Global', 'vc_push_Page', 'vc_reused_linear_source')),
 }
 CONTROLS = {
     'neighbor': ('publication.rs', 'assert!(bytes[index] == 0xa5u8);',
