@@ -115,7 +115,7 @@ def stage(output, control=None):
             'use creusot_std::prelude::*;\nuse core::{alloc::Layout,ptr::{self,NonNull}};\n'
             '#[trusted]\n#[constant(eval)]\n' + page + '\n#[trusted]\n' + geometry + '\n' + trait + '\n' + staged_fixture)
     constants = []
-    for name in ('MIN_BLOCK', 'SMALL_MAX', 'ORDERS', 'CLASSES', 'CELLS', 'TREE_BITS', 'TREE_WORDS', 'SLAB_RESERVED'):
+    for name in ('MIN_BLOCK', 'SMALL_MAX', 'ORDERS', 'CLASSES', 'CELLS', 'TREE_BITS', 'TREE_WORDS', 'SLAB_RESERVED', 'SLAB_HEADER'):
         matches = re.findall(r'(?m)^const ' + name + r':[^;]+;', source)
         creusot.require(len(matches) == 1, 'Heap constant changed: ' + name)
         constants.append('#[trusted]\n#[constant(eval)]\n' + matches[0])
