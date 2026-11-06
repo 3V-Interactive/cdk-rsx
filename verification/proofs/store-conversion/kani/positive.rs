@@ -4,47 +4,46 @@ fn root_conversion_moves_same_payload_and_invalidates_source() {
     let value: u8 = kani::any();
     let (_directory, store) = fixture_store(31);
     let (_other_directory, other) = fixture_store(37);
-    let original = fixture_write(&store, |scope| {
-        let ticket = create(scope, value);
-        let reference = ticket.reference();
-        scope.cx.make_root(ticket)?;
-        Ok(reference)
-    }).unwrap();
     let neighbor = fixture_write(&other, |scope| {
         let ticket = create(scope, 73);
         let reference = ticket.reference();
         scope.cx.make_root(ticket)?;
         Ok(reference)
     }).unwrap();
-    let before = store.slot(original.identity).unwrap();
-    let address = scope::execute_read(&store, |scope| {
-        Ok((&*original.read(scope, &OLD)?.payload as *const u8).expose_provenance())
-    }).unwrap();
-    let data_calls = Cell::new(0);
-    let child_calls = Cell::new(0);
-    let next = fixture_write(&store, |scope| scope.cx.convert_root(original, &OLD, &NEW,
-        |upgrade, old| { data_calls.set(data_calls.get() + 1); convert_data(upgrade, old) },
-        |_, _, _| { child_calls.set(child_calls.get() + 1); Ok(()) })).unwrap();
-    let after = store.slot(next.identity).unwrap();
-    assert!(next.identity == original.identity, "root identity is preserved");
-    assert!(store.root() == original.identity, "root publication keeps the same owner");
-    assert!(after.state == backend::ROOT && after.parent == before.parent, "root ownership is preserved");
-    assert!(after.binding_epoch == before.binding_epoch + 1, "conversion advances the epoch once");
-    assert!(after.semantic == N::CONTRACT && after.physical == N::physical_contract(), "target contracts are installed");
-    assert!(data_calls.get() == 1 && child_calls.get() == 1, "typed callbacks consume each source once");
-    assert!(OLD_DROPS.get() == 1 && NEW_DROPS.get() == 0, "only converted source token retires");
-    scope::execute_read(&store, |scope| {
+    // Same initialized old/new root cells, in one actual Context. Complete
+    // cross-frame/public completion remains in the native owning witnesses.
+    let next = fixture_write(&store, |scope| {
+        let ticket = create(scope, value);
+        let original = ticket.reference();
+        scope.cx.make_root(ticket)?;
+        let before = store.slot(original.identity)?;
+        let address = (&*original.read(scope, &OLD)?.payload as *const u8).expose_provenance();
+        let data_calls = Cell::new(0);
+        let child_calls = Cell::new(0);
+        let next = scope.cx.convert_root(original, &OLD, &NEW,
+            |upgrade, old| { data_calls.set(data_calls.get() + 1); convert_data(upgrade, old) },
+            |_, _, _| { child_calls.set(child_calls.get() + 1); Ok(()) })?;
+        let after = store.slot(next.identity)?;
+        assert!(next.identity == original.identity, "root identity is preserved");
+        assert!(store.root() == original.identity, "root publication keeps the same owner");
+        assert!(after.state == backend::ROOT && after.parent == before.parent, "root ownership is preserved");
+        assert!(after.binding_epoch == before.binding_epoch + 1, "conversion advances the epoch once");
+        assert!(after.semantic == N::CONTRACT && after.physical == N::physical_contract(), "target contracts are installed");
+        assert!(data_calls.get() == 1 && child_calls.get() == 1, "typed callbacks consume each source once");
+        assert!(OLD_DROPS.get() == 1 && NEW_DROPS.get() == 0, "only converted source token retires");
         assert!(matches!(original.read(scope, &OLD), Err(Error::Stale)), "source binding is stale before typed access");
-        let data = next.read(scope, &NEW)?;
-        assert!(data.scalar == u16::from(value) + 1 && *data.payload == value, "specified data relation holds");
-        assert!((&*data.payload as *const u8).expose_provenance() == address, "same owned allocation moves to target");
-        Ok(())
+        {
+            let data = next.read(scope, &NEW)?;
+            assert!(data.scalar == u16::from(value) + 1 && *data.payload == value, "specified data relation holds");
+            assert!((&*data.payload as *const u8).expose_provenance() == address, "same owned allocation moves to target");
+        }
+        kani::cover!(after.state == backend::ROOT && value == 255, "reachable root conversion at full u8 value");
+        Ok(next)
     }).unwrap();
     scope::execute_read(&other, |scope| {
         assert!(neighbor.read(scope, &OLD)?.scalar == 73, "unrelated Store owner is preserved");
         Ok(())
     }).unwrap();
-    kani::cover!(after.state == backend::ROOT && value == 255, "reachable root conversion at full u8 value");
     dispose(&store, next);
     dispose(&other, neighbor);
     assert!(OLD_DROPS.get() == 2 && NEW_DROPS.get() == 1, "each final typed owner is destroyed once");
