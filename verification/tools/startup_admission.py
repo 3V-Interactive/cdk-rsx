@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Actual macro emission, canonical startup bytecode and scoped executions."""
 from pathlib import Path
-import argparse,datetime,fcntl,json,os,shlex,shutil,subprocess,sys,tomllib,uuid
+import argparse,datetime,fcntl,json,os,shlex,shutil,subprocess,sys,tempfile,tomllib,uuid
 import kani,native_witness,run_receipt,stable_authority
 import minima_targets
 
@@ -28,8 +28,11 @@ def clear_node_options(env):
     return {name:env.get(name) for name in NODE_SETTINGS}
 
 def isolate_pic_state(env,out):
-    state=out/'pocketic-state'
-    kani.require(not state.exists() and not state.is_symlink(),'Fresh owned PocketIC state directory required')
+    # PocketIC uses Unix sockets beneath TMPDIR; deep worktree paths exceed
+    # SUN_LEN. mkdtemp creates one private, fresh short parent owned by this run.
+    state=Path(tempfile.mkdtemp(prefix='rsx-pic-',dir='/tmp'))
+    (out/'pocketic-state.json').write_text(json.dumps({'path':str(state),'uid':state.stat().st_uid,
+        'mode':oct(state.stat().st_mode & 0o777),'created_by':'tempfile.mkdtemp','cleanup':'retain until owned-process audit'},indent=2)+'\n')
     env.pop('RRT_PIC_SERVER_URL',None);env['RRT_PIC_STATE_DIR']=str(state)
     return {'RRT_PIC_SERVER_URL':None,'RRT_PIC_STATE_DIR':str(state)}
 
@@ -231,6 +234,15 @@ def ic(out,unchanged,pocket_ic):
     verify_runtime();verify_host_environment()
     kani.require(preflight.returncode==0 and (out/'pic-version.stdout').read_text()=='pocket-ic-server 16.1.0\n'
         and not (out/'pic-version.stderr').read_text(),'Pinned PocketIC isolated launcher preflight failed')
+    smoke_command=[str(Path(shutil.which('node')).resolve()),str(PROOFS/'smoke.mjs'),str(ROOT),str(launcher),str(out/'server-smoke'),str(Path(pic_settings['RRT_PIC_STATE_DIR'])/'smoke')]
+    with(out/'server-smoke.stdout').open('w') as stdout,(out/'server-smoke.stderr').open('w') as stderr:
+        smoke=subprocess.run(smoke_command,cwd=ROOT,env=env,stdout=stdout,stderr=stderr,timeout=300)
+    verify_runtime();verify_host_environment()
+    shutil.copyfile(server_stderr,out/'smoke-server.stderr')
+    kani.require(smoke.returncode==0,'Owned PocketIC create/tearDown preflight failed')
+    smoke_result=json.loads((out/'server-smoke/diagnostic.json').read_text())
+    kani.require(smoke_result['created'] is True and smoke_result['deleted'] is True and smoke_result['error'] is None,
+        'Owned PocketIC preflight did not create and tear down its instance')
     artifacts=out/'artifacts';artifacts.mkdir();exits=[]
     for name,features in [('v1',None),('v2','v2'),('bad-policy','bad-policy'),('undeclared-source','undeclared-source'),('trap-after-save','trap-after-save')]:
         cmd=[sys.executable,str(ROOT/'cdk-rsx/ver1/tools/build-app.py'),'--manifest-path',str(ROOT/'tests/Cargo.toml'),'--package','root-authoring-probe-canister','--out-dir',str(artifacts),'--name',name,'--wasm-target','wasm64-unknown-unknown','--offline','--locked']
@@ -270,7 +282,8 @@ def ic(out,unchanged,pocket_ic):
     kani.require(record['runner_sha256']==kani.sha(ROOT/'tests/pocketic/root-authoring-lifecycle.mjs') and record['server']=={'path':str(launcher),'sha256':launcher_sha},'Matching-target runner/server identity changed')
     return {'builds':exits,'run_exit':ran.returncode,'command':cmd,'output':str(result),'result_sha256':kani.sha(result/'result.json'),'node':{'path':str(node),'sha256':node_sha},'nodeSettings':node_settings,'nodeModules':{'path':str(dependencies),'sha256':dep_sha},'pocketIc':{'path':str(binary),'sha256':kani.sha(binary)},'environmentSources':environment_sources,'invocationEnvironment':invocation_environment,'canonicalRustupHome':str(ROOT/'cdk-rsx/ver1/.rustup'),
         'wireRuntime':{'generator':{'path':str(helper),'sha256':helper_sha},'tool':{'path':str(tool),'sha256':tool_sha},'node':producer['node'],'directory':str(generated_host),'files':host_files,'command':generation,'child_exit':prepared.returncode},
-        'runtime':{'packet':str(packet),'files':runtime_files,'selection':runtime_record,'launcher':{'path':str(launcher),'body':launcher_body,'sha256':launcher_sha},'serverStderr':{'path':str(server_stderr),'sha256':kani.sha(server_stderr)},'shell':str(shell),'preflight':{'command':version_command,'child_exit':preflight.returncode}},'pocketIcSettings':pic_settings}
+        'runtime':{'packet':str(packet),'files':runtime_files,'selection':runtime_record,'launcher':{'path':str(launcher),'body':launcher_body,'sha256':launcher_sha},'serverStderr':{'path':str(server_stderr),'sha256':kani.sha(server_stderr)},'shell':str(shell),'preflight':{'command':version_command,'child_exit':preflight.returncode},'serverSmoke':{'command':smoke_command,'child_exit':smoke.returncode,'result':smoke_result}},'pocketIcSettings':pic_settings,
+        'stateOwnership':json.loads((out/'pocketic-state.json').read_text())}
 
 def run(action,pocket_ic=None):
     run_receipt.checkout(ROOT);out=output_dir(action);paths=sources();before=snapshot(paths)
