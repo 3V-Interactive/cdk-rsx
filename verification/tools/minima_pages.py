@@ -29,7 +29,7 @@ MANIFEST = Path(__file__).with_suffix('.toml')
 BYTE_WRITER = ROOT / 'verification/proofs/minima-bytes/creusot/memory.rs'
 MEMORY = [kani.PLATFORM / 'memory.rs', *[kani.PLATFORM / ('memory/' + name + '.rs')
            for name in ('error', 'region', 'page_pool')]]
-SUITES = {'read_views': ('views.rs', {'storage::proofs::actual_owning_collection_and_linear_views_rejoin_same_provider'})}
+SUITES = {'history': ('history.rs', {'storage::proofs::projected_directory_retirement_reuses_same_real_page_resource'})}
 NEGATIVES = {}
 NATIVE_TESTS = (
     'borrowed_allocation_preserves_root_counts_and_returns_abandoned_pages',
@@ -41,12 +41,15 @@ NATIVE_TESTS = (
     'owner_validation_checks_the_complete_identity',
     'linear_bulk_growth_preserves_reuse_generations_and_excludes_exhausted_slots',
 )
-SCOPE = ('native64 actual Root/Rc/RefCell/Vec/Block/Collection/PageDirectory/Shared/Arena/HylixMemory '
-         'owning source with Nyxus allocator parameter represented by Global; one supplied fresh real '
-         'initialized4-page mutable-slice authority and admitted2-owner/3-live-page ordinal embedding; '
-         'concrete distinct owner/physical generations, actual owning collection/linear reads '
-         'and disjoint live point observations under an addressable retained World; final provider/Root teardown, actual format/fresh growth/Nyxus origin/general histories, '
-         'IC-world construction and Wasm/IC rollback remain outside; no reused-clear theorem imported yet')
+SCOPE = ('native64 source-selected ownership algorithms with explicit exclusive-Authority receiver/resource projection; '
+         'actual Authority/CollectionId/Owner/Slot/Page/PageDirectory/Vec types, Global for Nyxus; '
+         'one fresh real initialized4-page exclusive slice split into header/raw/directory/linear resources; '
+         'supplied2-owner/3-live-page embedding and concrete independent generations; consumed raw transfer/disarm, '
+         'actual directory mutation, selected truncation/retirement and dirty unpublished physical reservation; '
+         'address identity stands for supplied same Root, proof-only resource wrappers/threaded Authority and explicit Drop-body calls; '
+         'no actual Block/Collection representation, mutating Rc/RefCell refinement, clear/publication, startup/fresh growth, '
+         'Nyxus origin, arbitrary histories, final provider teardown or Wasm/IC rollback theorem')
+
 PROOF_ENVIRONMENT_KEYS = ('CARGO_HOME', 'RUSTFLAGS', 'RUSTUP_HOME', 'RUSTUP_TOOLCHAIN',
                           'RUSTUP_AUTO_INSTALL', 'RUSTC', 'CARGO', 'KANI_HOME', 'PATH',
                           'PYTHONDONTWRITEBYTECODE')
@@ -75,7 +78,7 @@ def manifest():
     for name, path in files.items():
         kani.require(kani.sha(path) == data['files'][name], 'Minima pages proof/support pin changed: ' + name)
         text = path.read_text()
-        if path.name == 'support.rs':
+        if path.name == 'resources.rs':
             assumption = 'kani::assume(bytes.len() == 4 * BLOCK_BYTES as usize);'
             kani.require(text.count(assumption) == 1, 'Minima supplied byte-resource shape changed')
             text = text.replace(assumption, '')
@@ -84,67 +87,103 @@ def manifest():
     return data
 
 
+def replace_exact(text, old, new, count=1):
+    kani.require(count > 0 and text.count(old) == count, 'Minima receiver projection anchor changed: ' + old)
+    positions = [match.start() for match in re.finditer(re.escape(old), text)]
+    mapped = text.replace(old, new)
+    restored = mapped
+    for index in reversed(range(len(positions))):
+        at = positions[index] + index * (len(new) - len(old))
+        kani.require(restored[at:at + len(new)] == new, 'Minima projected edit moved')
+        restored = restored[:at] + old + restored[at + len(new):]
+    kani.require(restored == text, 'Minima projection is not reversible')
+    return mapped
+
+
 def selected_storage():
     source, library = PRODUCT.read_text(), LIB.read_text()
-    pieces = minima_owner.fragments(source)
-    signatures = (
-        "#[derive(Clone, Copy)]\npub struct CollectionBlockRef<'a>",
-        "impl CollectionBlockRef<'_>", "#[must_use]\npub struct CollectionAllocation<'a>",
-        "impl CollectionAllocation<'_>", "impl Drop for CollectionAllocation<'_>",
-        'pub trait Storage {', '#[repr(C)]\nstruct PageDirectory', 'impl PageDirectory {',
-        'impl core::ops::Index<usize> for PageDirectory', 'trait PageSink {',
-        'impl PageSink for PageDirectory', 'impl PageSink for RetainedVec<Page>',
-        'pub struct Collection {', 'impl Drop for Collection {', 'struct Shared<M: Memory>',
-        'impl Drop for ProviderLease {', 'pub struct Arena<M: Memory>', 'impl<M: Memory> Shared<M>',
-        'impl<M: Memory> Storage for Arena<M>', 'fn block_range(', 'pub struct HylixMemory<M: Memory>',
-        'impl<M: Memory> Drop for HylixMemory<M>', 'unsafe impl<M: Memory> Memory for HylixMemory<M>',
+    constants = [line for text in (source, library) for line in text.splitlines()
+                 if any(line.startswith(prefix + name + ':') for prefix in ('const ', 'pub const ')
+                        for name in ('LIVE', 'INLINE_PAGES', 'BLOCK_BYTES', 'NODES_PER_BLOCK'))]
+    kani.require(len(constants) == 4, 'Minima projection geometry changed')
+    declarations = [minima_owner.declaration(source, marker) for marker in (
+        'pub struct CollectionId {', 'struct Owner {', 'struct Slot {', 'struct Page {')]
+    declarations += [complete_item(source, marker) for marker in (
+        'impl Page {', 'struct Authority {', '#[repr(C)]\nstruct PageDirectory',
+        'impl PageDirectory {', 'impl core::ops::Index<usize> for PageDirectory')]
+    original, projected = {}, {}
+    root = complete_item(source, 'impl Root {')
+    for name, signature, mutable in (
+        ('owner', 'fn selected_owner(authority: &mut Authority, domain:u64) -> Result<CollectionId>', True),
+        ('validate', 'fn selected_validate(authority: &Authority, domain:u64, id:CollectionId) -> Result<()>', False),
+        ('release', 'fn selected_release(authority: &mut Authority, page:Page)', True),
+        ('retire_owner', 'fn selected_retire_owner(authority: &mut Authority, id:CollectionId)', True)):
+        item = complete_item(root, 'fn ' + name + '(')
+        body = item[item.index('{')+1:item.rfind('}')]
+        binding = '        let ' + ('mut ' if mutable else '') + 'authority = self.inner.authority.borrow' + ('_mut' if mutable else '') + '();\n'
+        kani.require(body.count(binding) == 1, 'Minima exclusive borrow boundary changed')
+        mapped = body.replace(binding, '')
+        if name in ('owner', 'validate'):
+            mapped = replace_exact(mapped, 'self.inner.domain', 'domain')
+        kani.require('self.' not in mapped, 'Unbound projected Root receiver')
+        original[name], projected[name] = item, signature + ' {' + mapped + '}\n'
+    operations = (
+        ('into_page', complete_item(complete_item(source, 'impl Block {'), 'fn into_page('),
+         'fn selected_into_page(page:&mut Page, supplied_root:*const Authority, supplied_owner:CollectionId, root:*const Authority, owner:CollectionId) -> Result<Page>',
+         [('root.same(&self.authority.root)', 'core::ptr::eq(root, supplied_root)'),
+          ('self.authority.owner', 'supplied_owner'), ('&mut self.page', 'page')]),
+        ('block_drop', complete_item(source, 'impl Drop for Block {'),
+         'fn selected_block_drop(authority:&mut Authority, page:Page)',
+         [('self.page', 'page'), ('self.authority.root.release(page)', 'selected_release(authority, page)')]),
+        ('collection_drop', complete_item(source, 'impl Drop for Collection {'),
+         'fn selected_collection_drop(blocks:&mut PageDirectory, authority:&mut Authority, owner:CollectionId)',
+         [('self.blocks', 'blocks'), ('self.authority.root.release(blocks[index])', 'selected_release(authority, blocks[index])'),
+          ('self.authority.root.retire_owner(self.authority.owner)', 'selected_retire_owner(authority, owner)')]),
+        ('truncate', complete_item(complete_item(source, 'impl Collection {'), 'pub fn truncate_nodes('),
+         'fn selected_truncate(directory:&mut PageDirectory, authority:&mut Authority, nodes:u64) -> Result<()>',
+         [('        self.validate(storage)?;\n', ''), ('self.blocks', 'directory'),
+          ('self.authority.root.release(directory[index])', 'selected_release(authority, directory[index])')]),
     )
-    pieces += [complete_item(source, marker) for marker in signatures]
-    tuple_decl = 'struct ProviderLease(Root);'
-    kani.require(source.splitlines().count(tuple_decl) == 1, 'Minima provider-lease representation changed')
-    pieces.append(tuple_decl)
-    constants = []
-    for text, names in ((source, ('FORMAT', 'HEADER_BYTES', 'LIVE', 'INLINE_PAGES')),
-                        (library, ('NODE_BYTES', 'BLOCK_BYTES', 'NODES_PER_BLOCK'))):
-        for name in names:
-            rows = [line for line in text.splitlines() if line.startswith(('const ' + name + ':', 'pub const ' + name + ':'))]
-            kani.require(len(rows) == 1, 'Minima source geometry changed: ' + name)
-            constants.append(rows[0])
-    collection = complete_item(source, 'impl Collection {')
-    collection_methods = [complete_item(collection, marker) for marker in (
-        'pub fn new(', 'pub const fn identity(', 'pub fn block_count(', 'pub fn node_capacity(',
-        'pub fn validate(', 'pub fn ensure_nodes(', 'pub fn truncate_nodes(', 'fn check_range(',
-        'pub fn read_at(', 'fn read_across_blocks(', 'pub fn write_at(', 'fn write_across_blocks(', 'pub fn retire(',
-    )]
-    arena = complete_item(source, 'impl<M: Memory> Arena<M>')
-    arena_methods = [complete_item(arena, marker) for marker in (
-        'pub fn root(', 'pub fn hylix_memory(', 'pub fn with_memory<T>', 'pub fn into_memory(',
-    )]
-    pieces += ['impl Collection {\n' + '\n'.join(collection_methods) + '\n}',
-               'impl<M: Memory> Arena<M> {\n' + '\n'.join(arena_methods) + '\n}']
-    prefix = ('use crate::{Error,Result};\nuse crate::memory::Memory;\n'
-              'use std::alloc::Global as Nyxus;\nuse std::rc::Rc;\nuse core::cell::{Cell,RefCell};\n'
+    for name, item, signature, changes in operations:
+        method = complete_item(item, 'fn drop(') if name.endswith('_drop') else item
+        body = method[method.index('{')+1:method.rfind('}')]
+        for old, new in changes:
+            if new:
+                body = replace_exact(body, old, new, body.count(old))
+            else:
+                kani.require(body.count(old) == 1, 'Minima projected same-authority validation boundary changed')
+                body = body.replace(old, '')
+        kani.require('self.' not in body and 'storage' not in body, 'Unbound projected ownership receiver')
+        original[name], projected[name] = item, signature + ' {' + body + '}\n'
+    shared = complete_item(source, 'impl<M: Memory> Shared<M>')
+    claim = complete_item(shared, 'fn claim(&self)')
+    a = claim.index('        let reused = authority.free != 0;')
+    b = claim.index('        let mut memory = self.memory.borrow_mut();')
+    planning = claim[a:b]
+    a = claim.index('            authority.free = authority.slots[(physical - 1) as usize].next_free;')
+    b = claim.index('            Self::clear(&mut *memory, physical);')
+    update = claim[a:b]
+    original['claim_prefix'], original['reuse_metadata'] = planning, update
+    projected['claim_prefix'] = 'fn selected_claim_prefix(authority:&Authority)->Result<(bool,u64,u64)> {\n' + planning + '\nOk((reused,physical,generation))\n}'
+    projected['reuse_metadata'] = 'fn selected_reuse_metadata(authority:&mut Authority,physical:u64,generation:u64) {\n' + update + '\n}'
+    prefix = ('use crate::{Error,Result};\nuse std::alloc::Global as Nyxus;\n'
               'type RetainedVec<T> = std::vec::Vec<T, Nyxus>;\n')
-    body = prefix + '\n'.join(constants + pieces) + '\n'
-    fragments = {'item' + str(index): hashlib.sha256(item.encode()).hexdigest()
-                 for index, item in enumerate(constants + pieces)}
-    fragments['byte_writer'] = kani.sha(BYTE_WRITER)
+    body = prefix + '\n'.join(constants + declarations + list(projected.values())) + '\n'
+    fragments = {'original_' + key: hashlib.sha256(value.encode()).hexdigest() for key,value in original.items()}
+    fragments.update({'projected_' + key: hashlib.sha256(value.encode()).hexdigest() for key,value in projected.items()})
+    fragments.update({'declaration' + str(i):hashlib.sha256(value.encode()).hexdigest() for i,value in enumerate(constants + declarations)})
     return body, fragments
 
 
 def staged(suite):
     source, fragments = selected_storage()
     tail = '\n#[cfg(kani)] mod proofs { use super::*;\n'
-    tail += 'mod writer { pub(crate) unsafe trait Memory { fn write(&mut self, offset:u64, input:&[u8])->Result<(),()>; }\n'
-    tail += 'include!(' + json.dumps(str(BYTE_WRITER)) + '); }\n'
-    for name in ('provider.rs', 'support.rs', SUITES[suite][0]):
+    for name in ('resources.rs', SUITES[suite][0]):
         tail += 'include!(' + json.dumps(str(PROOFS / 'kani' / name)) + ');\n'
     tail += '}\n'
     files = {'main.rs': ('#![feature(allocator_api)]\n#![allow(dead_code,unexpected_cfgs)]\n'
-             'extern crate self as cdk_rsx_platform;\npub mod memory;\n'
-             'pub use memory::{MemoryError as Error,MemoryResult as Result};\nmod storage;\nfn main() {}\n').encode(),
-             'storage.rs': (source + tail).encode(), 'memory.rs': MEMORY[0].read_bytes()}
-    for path in MEMORY[1:]: files['memory/' + path.name] = path.read_bytes()
+             'mod error; pub use error::{MemoryError as Error,MemoryResult as Result};\nmod storage;\nfn main() {}\n').encode(),
+             'storage.rs': (source + tail).encode(), 'error.rs': MEMORY[1].read_bytes()}
     return files, fragments
 
 
@@ -419,8 +458,8 @@ def audit(output, seal):
         kani.validate_run(output, 'minima-pages-' + suite, code, manifest=inventory)
         validate_report(json.loads((output / 'result.json').read_text()), suite, code, inventory)
     else:
-        files, _ = staged('read_views')
-        files['storage.rs'] = files['storage.rs'].replace(b'Ok(core::mem::replace(&mut self.page, Page::EMPTY))', b'Ok(self.page)', 1)
+        files, _ = staged('history')
+        files['storage.rs'] = files['storage.rs'].replace(b'Ok(core::mem::replace(page, Page::EMPTY))', b'Ok(*page)', 1)
         kani.require(all(run_receipt.regular(output / name) and (output / name).read_bytes() == data
                          for name, data in files.items()), 'Body-control exact mutation changed')
     print('MINIMA_PAGES_AUDIT_PASS', output, seal, flush=True)
@@ -450,17 +489,17 @@ def body_control():
     run_receipt.checkout(ROOT)
     paths, output = inputs(), directory('body-control')
     before = snapshot(paths)
-    files, _ = stage(output, 'read_views')
+    files, _ = stage(output, 'history')
     path = output / 'storage.rs'
     source = path.read_text()
-    anchor = 'Ok(core::mem::replace(&mut self.page, Page::EMPTY))'
-    kani.require(source.count(anchor) == 2, 'Minima move/disarm source anchors changed')
-    path.write_text(source.replace(anchor, 'Ok(self.page)', 1))
+    anchor = 'Ok(core::mem::replace(page, Page::EMPTY))'
+    kani.require(source.count(anchor) == 1, 'Minima move/disarm source anchors changed')
+    path.write_text(source.replace(anchor, 'Ok(*page)', 1))
     files['storage.rs'] = kani.sha(path)
     receipt = run_receipt.write(ROOT, output, {'sources': before, 'staged': files, 'binaries': {},
         'control': 'resealed omitted raw Block disarm'})
     try:
-        verify_stage(output, 'read_views')
+        verify_stage(output, 'history')
     except RuntimeError as error:
         kani.require(str(error) == 'Minima pages canonical source changed', 'Unrelated pages body rejection')
         receipt.verify()
