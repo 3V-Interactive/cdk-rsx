@@ -39,7 +39,7 @@ CONTROLS = {
     'success': ('assert!(bytes[PAGE_BYTES + 7] == value);',
                 'assert!(bytes[PAGE_BYTES + 7] == value);\n    assert!(fail || bytes[PAGE_BYTES + 7] != value);'),
     'frame': ('assert!(bytes[0] == 0x5au8 && bytes[PAGE_BYTES * 2 + 7] == 0x77u8);',
-              'assert!(bytes[0] != 0x5au8 || bytes[PAGE_BYTES * 2 + 7] != 0x77u8);'),
+              'assert!(!fail || bytes[0] != 0x5au8 || bytes[PAGE_BYTES * 2 + 7] != 0x77u8);'),
 }
 ERASURE_TARGET = 'page_pool::proof::queries::vec_bounds_query::<impl page_pool::VecBounds>::contains_query'
 
