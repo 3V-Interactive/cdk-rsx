@@ -111,3 +111,53 @@ shared Kani test process. The local test now restores both registries on teardow
 Shared staging tests correctly refused the still-uncommitted draft; the complete
 command must run after the clean freeze. Neither event is a product defect or
 formal pass.
+
+## Final frozen cohort
+
+Qualified factory **`f02318bbc05bd07f110b50e35acc66c529318549`**, same SDK16.
+`python3 -B verification/tools/tripwire_window.py all` completed with outer exit
+0. The three positive suites close **8 harnesses, 31 reachable authored
+assertions and 21 satisfied covers**; aggregate solver time is 25,160 ms.
+Their complete reports also retain 2,404 successful authored/automatic checks
+and 32 unreachable compiler-inserted safety sites. Those unreachable sites are
+not counted as proved authored claims; no required assertion is unreachable.
+
+All output names below are beneath ignored `verification/tmp/`:
+
+| Suite | Exact output ID (prefix `tripwire-window-`) | Child exit |
+| --- | --- | --- |
+| Windows | `20261106T152131Z-windows-0a805b28` | 0 |
+| SliceSource reads | `20261106T152147Z-reads-18cabec9` | 0 |
+| Owned publication | `20261106T152206Z-publication-27dd207c` | 0 |
+| Wrong nested origin | `20261106T152241Z-origin-negative-d2142aa7` | 1, exact assertion |
+| Missing overflow refusal | `20261106T152252Z-overflow-negative-a823e335` | 1, exact assertion |
+| Publish partial error | `20261106T152300Z-partial-negative-7c56d735` | 1, exact assertion |
+| Publish foreign bytes | `20261106T152313Z-foreign-negative-ed277f0e` | 1, exact assertion |
+| Publish short prefix | `20261106T152330Z-short-negative-3ce75750` | 1, exact assertion |
+
+Six body controls rejected the resealed altered program before proving:
+`20261106T152121Z-new-body-control-50a59f74`,
+`20261106T152122Z-slice-body-control-68674cab`,
+`20261106T152123Z-absolute-body-control-b9128593`,
+`20261106T152124Z-pointer-body-control-91f02b54`,
+`20261106T152125Z-length-body-control-3edb4a62`, and
+`20261106T152126Z-source-body-control-f28e9643` (same prefix).
+
+Production-native output `20261106T152119Z-native-94ede408` compiled and ran
+with exits 0/0 and exact `TRIPWIRE_WINDOW_NATIVE_OK` stdout. Original native
+record SHA-256:
+`f26cbb141ee9bb83a586ccef298eee23ff5a67f15feea014001dd36ce7e91547`.
+
+The clean-freeze combined unit command passed **58 tests** in 26.667 s.
+Documentation checked 1,779 links across 283 Markdown files; research indexes
+and `git diff --check` passed. No runtime/compiler flag, representation or SDK
+implementation changed; there is no product instruction/Wasm-size change.
+
+A post-run **local author reconsumption**, not independent integration approval,
+rechecked all source/SDK/tool identities, exact staged modules, complete raw
+report inventories, every negative failure and original native hashes. Its
+ignored `tripwire-local-reconsumption.json` records all original report, log and
+input-receipt hashes, SHA-256
+`58818e6321f9f721ffbb89baa7f1d4d4a32b9a048cb9e444f33c03d59998ee09`.
+The following commit changes only this result note; it does not relabel the
+proof's factory identity.
