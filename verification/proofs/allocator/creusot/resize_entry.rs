@@ -18,6 +18,8 @@ extern_spec! {
     impl usize {
         #[requires(rhs != 0usize && self@ + rhs@ - 1 <= usize::MAX@)]
         const fn next_multiple_of(self, rhs: usize) -> usize;
+        #[requires(rhs != 0usize)]
+        const fn div_ceil(self, rhs: usize) -> usize;
     }
     impl Layout {
         #[ensures(result == layout_size(*self))]
