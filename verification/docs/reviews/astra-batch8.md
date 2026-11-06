@@ -116,3 +116,18 @@ No source blocker remained. Neither review ran compilers, provers, tests or
 installations, or audited qualification artifacts. The later control replay and
 any proof-side selector changes require their own recorded qualification;
 these source reviews do not qualify an unfinished cohort.
+
+## Final composition repair closure
+
+Follow-up source review identified missing external native/cohort bindings in
+the first seal design; the final implementation retains those original digests,
+requires complete declared extras and distinguishes strict-erasure early returns.
+The [final composition record](../workstreams/composition-review-batch8.md)
+records actual independent owner reconsumption: query producer `8f8924cb`
+closes all 15 local reports/86 goals/437 leaves against the sealed complete
+af6/fb upstreams; consumer `1b9d5607` passes all six roles, complete raw theory
+trees and staged sources. All 73 captured query inputs remain identical despite
+the unrelated consumer-only source-stage fix; producer identities are preserved.
+Root's 664 tests and final artifact audit are execution evidence separate from
+these read-only reviews. No universal Rust aliasing, whole allocator or runtime
+result is inferred, and the runtime-fix counter remains 2.

@@ -19,7 +19,7 @@ The [checkpoint roles](../../tools/composition_checkpoint.py) and
 | Buddy | Factory `aeb3338af6376bbd5748c8b4a87dd557fdc57e44`, all 15 reports/97 goals/248 leaves and all 15 theories |
 | Slab | Owner-declared exact qualified source and seal, all eight reports and complete printed context |
 | Resize | Owner-declared exact qualified source and seal, all 12 reports plus both explicitly unproved original trait-refinement theories |
-| Query | Fresh positive at the **exact combined source freeze**, all 31 selected reports and all 233 printed theories; historical `f9c97ac7` reports are not reconstructed or treated as available artifacts |
+| Query | Qualified producer `8f8924cb2f8ad628faa5c4d6d7bd212331195db9`: all 15 local reports/86 goals/437 closed leaves, with mandatory sealed core/claim upstreams and all 233 printed theories |
 
 Relative to the af6 core, the only changed theory must be
 `page_pool/proof/provider/resource_admission/committed_claim_borrowed_image.why`.
@@ -37,9 +37,42 @@ The runner reconsumes complete expected report sets and their independently
 printed goal sets. Missing reports, unexpected originals or unchecked derived
 helpers fail admission. A selected query difference requiring unperformed SMT
 replay now raises an error and exits nonzero before the completion marker.
-The fresh current query proof is required even when its 31 theories match the
-historically qualified `f9c97ac7d2a50e378b1b660585dbee1ce98162da` inputs; those
-historical raw proof reports were cleaned after their earlier owner review.
+The historical 31-report result at
+`f9c97ac7d2a50e378b1b660585dbee1ce98162da` retains its original qualification;
+its raw reports were cleaned after owner review and are not reconstructed.
+The current query proves its 15 new reports. Its 16 support producers belong to
+the already qualified complete core and are consumed through the fixed upstream
+map below, rather than being reproved or copied from a partial run.
+
+## Checked upstream reuse
+
+An ordinary query proof requires an explicit owner-pinned map with exactly
+`core` and `claim`, using the same four reference fields as the six-role map.
+Before and after local SMT, the runner reconsumes their complete 197/23 report
+sets and seals, checks the current core Rust/SDK source pins, and compares every
+one of the query's 217 core theories with the af6/fb map. It translates and
+independently inventories the entire 233-theory crate: 212 checked files/865
+goals and 21 explicitly unproved original files/26 goals. The VecBounds-derived
+program-helper denial is unchanged. Only the fixed 15 local report paths are
+sent to SMT, and every one of their 86 main/imported goals must close. No
+arbitrary subset option or changed solver budget is introduced.
+
+The accepted query seal binds the upstream map, both seals and every upstream
+local/external artifact digest, as well as its own complete translation,
+reports and seven fresh native bridges. Final composition requires those exact
+same core/claim references. The checked page-pool population is 197 core plus
+15 query reports; the 16 support reports and overlapping 23-report claim scope
+must not be added again.
+
+A later consumer can reuse the query producer only when **all 73 captured
+query proof inputs** still match current file bytes, with the same SDK/tool
+identities, all 233 raw theories and complete staged source. The consumer-only
+comparison helper is not a query proof input. Its source-stage check compares
+the same 36 Rust/Cargo/configuration entries on both sides; all 43 qualified
+staged artifacts, including seven bridge/expansion files, remain fully checked
+by the receipt and seal. Added, removed or changed actual source fails. The
+consumer records the original producer factory rather than relabelling it as
+fresh SMT. Its own source snapshot must still name its exact current factory.
 
 For buddy, slab and resize, the combined run stages the actual current module,
 strict-translates and prints the complete crate, and compares its entire theory
@@ -108,46 +141,77 @@ neither is relabelled as an af6 control. Seal creation replays no SMT.
 
 ## Authoring checks and final handoff
 
-Implementation was frozen at `99590850ec26fe4edf139292dad6c18e3c55b1d8`, with
-follow-ups through `0694fa9d`. The external-binding repair is `844af50a`, with
-complete native-output/schema/source follow-ups `cbed6ea3`, `9fcc9187` and
-`03639ca8`, and complete declared-cohort dependencies in `0694fa9d`. Source-only comparison
-`physical-theories-20261106T034803Z-8f037b81` at `6b63892a` passes: all 15 buddy
-theories match their historical source; all 233 baseline/current query paths
-are accounted for, with exactly the one reviewed af6/fb change. The historical
-query comparison has 226 identical theories, five changed and two added; all
-31 selected query/support theories are unchanged. Actual current core proof/SDK
-source pins also pass at `fa305af6`.
+Earlier physical/authoring comparisons retain their recorded identities and
+comparison-only scope. The final qualification below supersedes their pending
+integration status without relabelling historical proofs.
 
-The following fully bound candidate seals were emitted under ignored
-`composition-followup/verification/tmp/`, pending the integration owner's
-independent digest approval. Earlier local-only preliminary seals are superseded
-and are not approved composition inputs. The table preserves original proof
-identities; it does not claim fresh SMT at the seal-creation source. Component
-native records will be replaced with fresh final merged-source witnesses before
-the owner approves the final map.
+The following fully bound seals were independently approved by the integration
+owner. Earlier local-only and pre-final-native candidates are superseded.
+Original proof identities are preserved; reconsumption seal creation is not
+fresh SMT. The component seals bind the fresh SDK native witnesses at
+`79aa7b08dbbe76c2012ff8e68d1539d46da383ab`, independently of their older logical
+positive factories.
 
 | Role and original output | Reconsumption seal SHA256 |
 | --- | --- |
 | af6 core `creusot-20261106T020426Z-48876649` | `04f00a6b4ef35331962b5343e3c3e95a858800ecc7885ac12b1793484f810972` |
 | fb claim `creusot-20261106T021432Z-57888d70` | `f00b219135a74d76a7a3a6930ecf116da106e30dfc0439bff3c965dbf5ec582a` |
-| aeb buddy `buddy-owner-20261106T022317Z-positive-efc8a324` | `38da595524e665dea7ff86cb4f6fc44146a9825415dcb5bc01f28845d0346c6b` |
-| Slab `4663f3fc`, `slab-embedding-20261106T034333Z-positive-edaf8037` | `1e1c5ff9467560caa7c1f6c2e5641cc0b176ea8cdf9623534b01eebe91ef9f9f` |
-| Resize `90725afb`, `resize-entry-20261106T034150Z-positive-667c0421` | `17ceb71d16b96d602297ae8486098ff096183f0455d244b77d1e4d3ff9dff562` |
+| aeb buddy `buddy-owner-20261106T022317Z-positive-efc8a324` | `b430dc8813165b7a27a0c6da5feea974f0d848320c3433ad7e21185d6b2113e9` |
+| Slab `4663f3fc`, `slab-embedding-20261106T034333Z-positive-edaf8037` | `27afb745c922c5473c8e81ecc112c4a34aec0e9a617d548d44d39b5c5b558f60` |
+| Resize `90725afb`, `resize-entry-20261106T034150Z-positive-667c0421` | `212da08e4ea73d597c574e3a2250b10f4bd90eb28b950ce44fe0f942869ddc53` |
+| Query `8f8924cb`, `vec-bounds-20261106T045528Z-positive-24f089c5` | `58f840b7fb4167fc2fff646132efc49059a25425a0357a140a3a2f56f309978a` |
 
-Candidate external maps bind the original fb internal/erasure bundle separately
+External maps bind the original fb internal/erasure bundle separately
 from the newer `4663f3fc` per-start controls; the latter keep their own source
-and outputs. Buddy's candidate binds its positive producers, all three bin
+and outputs. Buddy's map binds its positive producers, all three bin
 suites and complete SDK native witness, and makes no ALL-cohort claim. Slab's
-candidate additionally binds all nine accepted old/new logical/erasure outputs;
-resize's binds all six. Those candidate bundle identities remain subject to the
-owner's independent review and final-native replacement.
+map additionally binds all nine accepted old/new logical/erasure outputs;
+resize's binds all six. Final native outputs are
+`buddy-owner-native-20261106T042548Z-d757576e`,
+`slab-embedding-native-20261106T042549Z-1d8bc628` and
+`resize-entry-native-20261106T042550Z-d83a750e` under root `verification/tmp/`.
 
-The final combined result is still required after the other reviewed changes
-are merged: freeze the clean source, run the fresh query positive, approve its
-seal and the reference map, then run the complete combined comparison. This
-authoring record does not substitute its earlier source-only result for that
-final merged-source admission.
+## Final accepted combination
+
+The query producer at `8f8924cb` passes **15 reports/86 goals/437 closed leaves,
+zero open**. All seven native bridge suites and the full 233-theory inventory
+pass; its seal contains 1,301 local and 15,811 external file digests. The
+owner-approved two-role upstream map SHA256 is
+`f9a763b371d1c6f124966d123636783db41114b7b20d715cf60a7ce63418e2c9`.
+The approved six-role map SHA256 is
+`f4ae232176cb8925a115dc48268e37d98d6ee7b2a39e3f57e183684936cf0f9f`.
+
+At clean consumer `1b9d5607bb8e15966e4110824d6dde08cfc71cb0`/SDK16, fresh strict
+five-case printing passes in `physical-theories-20261106T051221Z-6b7d3071`.
+The full six-role comparison passes in
+`physical-core-comparison-20261106T051712Z-af8202b0`; its final `comparison.json`
+SHA256 is
+`b93df2617db48eaeb1f39077cd6a744ac92a7f6830339d76faaedd7b2cc6f337`.
+Root independently reconsumed the complete result and every reference seal,
+source/stage/tool/report/native/external binding. All **664** integration tests
+pass at that consumer source. Counts below describe complete raw theory trees:
+
+| Comparison | Accepted result |
+| --- | --- |
+| Query producer to current query | 233/233 byte-identical; all 73 captured proof inputs and all 36 source-stage entries match |
+| af6 core to current query | 216 unchanged, exactly one fb override, 16 query additions |
+| fb context to current query | All 217 byte-identical, with the same 16 additions |
+| Buddy | All 15 theories and complete staged source match the qualified aeb reference |
+| Slab | All eight theories and complete staged source match the qualified 466 reference |
+| Resize | All 14 theories, including both unproved trait-refinement files, and complete staged source match the qualified 907 reference |
+
+The two failed attempts remain unqualified. Root's
+`vec-bounds-20261106T042551Z-positive-ca67294d` at `79aa7b08` attempted the old
+31-report selection; the initializer main closed 365/367 leaves and left two
+open. Its initializer theory SHA256
+`dcb39dc760ef3b9dceeb69ab442efbe33e0859d5421bc11d6465f414028ddcc3`
+is identical to the fully qualified af6 producer. No successful subset was
+copied from that attempt. The later combined attempt at `8f8924cb` failed
+because its source-stage comparator compared 36 source entries against all 43
+query artifacts. Consumer-only repair `1b9d5607` fixes that classification and
+checks exact proof-input reuse; it does not change any captured query input,
+rerun or relabel the accepted `8f8924cb` SMT proof, or turn the failed combined
+attempt into a pass. Normal tool pins, budgets and rejection gates are unchanged.
 
 Reproduce with preprovisioned tools and one private cache/target owner. For a
 reference without an ordinary end-of-run seal, first reconsume it using its
@@ -167,7 +231,8 @@ source, run fresh `buddy_owner.py native`, `slab_embedding.py native` and
 replace the native declarations in the evidence maps. Then run:
 
 ```sh
-python3 verification/tools/vec_bounds.py positive
+python3 verification/tools/vec_bounds.py positive \
+  --upstream "$OWNER_REVIEWED_CORE_CLAIM_MAP" --upstream-sha256 "$UPSTREAM_MAP_SHA256"
 python3 verification/tools/physical_theory_comparison.py
 python3 verification/tools/physical_theory_comparison.py \
   --comparison "$CURRENT_COMPARISON" \

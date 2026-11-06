@@ -26,10 +26,16 @@ the completed earlier runs retain their own source identities.
 | P3 | Some wording exceeds the supplied fixture's guarantee. | State the fixed resize layouts/specialized receiver/priority, free-empty slab release, stronger supplied alignment, and borrowed-ticket ownership boundary precisely. |
 | P3 | Comparison-only output must fail closed on an unperformed replay; checkpoint evidence needs a stable digest boundary. | Return failure for unqualified deltas and seal complete accepted artifacts. A seal is owner-controlled admission, not host attestation or a proof kernel. |
 
-Four isolated repair lanes cover composition/seals, contract pins/native
-admission, slab/claim case controls, and resize caller controls. Their actual
-qualification and final merged-source checks must complete before the final
-record. A second source-only review checks those repairs independently.
+The four repair lanes completed their source-bound qualification; their
+contract, case-control and resize-caller details are recorded in the linked
+workstream notes. The [final composition admission](../workstreams/composition-review-batch8.md)
+closes P1 and the remaining P3 evidence boundary: query producer `8f8924cb`
+proves 15 local reports/86 goals/437 leaves with mandatory owner-pinned af6/fb
+upstreams, and consumer `1b9d5607` passes all six complete source/stage/theory,
+seal, native and external-evidence checks. Root independently reconsumed the
+result and passed 664 tests. The failed `79aa7b08` 31-report query and failed
+`8f8924cb` combined attempt remain unqualified. This is subsequent execution
+evidence, not a prover run or artifact audit performed by the Opus reviewer.
 
 The frozen candidate still contained a pending physical-note paragraph; that
 prose had already been superseded by the qualified physical-lane note on main.
