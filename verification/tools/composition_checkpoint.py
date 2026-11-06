@@ -132,8 +132,10 @@ def extra_artifacts(role, extras, factory):
             result.update({str(root / name): checkpoint_seal.sha(root / name) for name in names})
     if 'native' in extras:
         declared = extras['native']
-        require(set(declared) == {'record', 'factory'}, 'Exact native record/source required')
+        require(set(declared) == {'record', 'factory', 'output'}, 'Exact native record/source/output required')
         path = Path(declared['record'])
+        native_output = Path(declared['output'])
+        require(path.is_relative_to(native_output), 'Native record escapes its declared output')
         data = json.loads(path.read_text())
         require(data['checkout'] == {'factory': declared['factory'], 'sdk': SDK}, 'Native witness source differs')
         result[str(path)] = checkpoint_seal.sha(path)
@@ -146,6 +148,13 @@ def extra_artifacts(role, extras, factory):
                 'Native witness artifact record differs')
             directory = path.parent / Path(source).stem
             result.update({str(directory / name): digest for name, digest in record['files'].items()})
+        for artifact in native_output.rglob('*'):
+            require(not artifact.is_symlink(), 'Symlinked native witness artifact')
+            if artifact.is_file():
+                digest = checkpoint_seal.sha(artifact)
+                require(str(artifact) not in result or result[str(artifact)] == digest,
+                        'Recorded native witness artifact changed')
+                result[str(artifact)] = digest
     for root in extras.get('cohorts', []):
         root = Path(root)
         result.update({str(root / name): digest for name, digest in checkpoint_seal.files(root).items()})
