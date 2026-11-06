@@ -71,8 +71,7 @@ change is added solely for proof convenience.
 All ten workstreams are reviewed and merged. Integration independently
 reconsumed the original artifacts below at their frozen code identities before
 notes-only closure and merge. No SDK or Ashroot implementation changed; the
-runtime-fix counter remains two. Combined integration checks are recorded below
-after the final gate completes.
+runtime-fix counter remains two.
 
 | Lane | Qualified factory | Accepted export and retained boundary |
 | --- | --- | --- |
@@ -87,16 +86,23 @@ after the final gate completes.
 | B11-I [Migration shape](workstreams/migration-shape-batch11.md) | `0ac32a53` | Actual height/bounds for all fifteen production fanouts and arbitrary u64 counts; separate strict-erasure complete Vec distribution, occupancy, nonroot arity and sum under compatible supplied child bounds. Actual bounds-to-distribution and recursive build/ownership composition remain open. |
 | B11-J [Ashroot scalar integrity](workstreams/ashroot-integrity-batch11.md) | `19d812fd` | Actual scalar mutation/default edit, unique/FK prepare and index commit preserve a coherent three-ID logical state, with both preparation paths, self-FK and refusal/fatal controls. Pure projections and lawful finite backend effects are supplied; actual engine ownership/publication, arbitrary cardinality, owning rows, cascades and migrations remain open. |
 
-Focused admission and Git-hygiene checks pass after each merge. These are tests
-of the verification machinery, not a fresh combined solver result or a
-runtime-correctness percentage. Complete batch checks will be recorded after
-the final integration gate.
+Focused admission and Git-hygiene checks pass after each merge. At factory
+`fc1e69ba5fbcf0eddf505a5c0b11feacd7708b6a`, unchanged SDK16, the complete
+verification-tool suite passes **996 tests**, actual exit 0. Documentation checks
+pass for 2,071 local links across 335 Markdown files; research indexes and
+whitespace checks pass. These test the verification machinery, not a fresh
+combined solver result or a runtime-correctness percentage. Original qualified
+source identities above remain authoritative after this notes-only record.
 
 After review and merge, root checked clean factory/SDK identities, merged branch
 ancestry, same-owner process arguments/environment/working directories and free
 component leases, then removed all ten completed worktrees, SDK clones,
 private caches, generated evidence and local branches. Their committed notes and
-producer identities remain. Immutable shared tools were preserved.
+producer identities remain. The final shared provisioning template and combined
+test log were removed after recording their findings and checking no process
+still used the batch directory. Immutable shared tools were preserved. All ten
+qualified producer commits are ancestors of the integrated source; no run output
+is tracked, and the SDK remains clean. No push or external deployment occurred.
 
 The main remaining connections are actual physical-provider construction and
 general allocation histories; mutable engine wrappers and full flush/reopen;

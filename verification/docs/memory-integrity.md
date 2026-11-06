@@ -12,7 +12,7 @@ progress against the guarantees below; proof-file and tool-test counts do not
 measure application correctness.
 The [tenth batch](parallel-batch10.md) records eight reviewed memory and
 migration components against this map, with their remaining composition gaps.
-The [eleventh batch](parallel-batch11.md) is extending the actual ownership
+The [eleventh batch](parallel-batch11.md) extends the actual ownership
 connections. Its reviewed components cover selected same-image final return,
 cache/codec histories, typed child transitions, decoded-record handoffs,
 packed-node byte movement and migration shape. Each retains its supplied
