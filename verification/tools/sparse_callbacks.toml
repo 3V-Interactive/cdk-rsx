@@ -1,0 +1,6 @@
+[files]
+"provider/kani/native_callbacks_support.rs" = "3ed0add228f294d212eee100f91232763338ea7c34fffc0726ff86d44948ee01"
+"sparse-callbacks/kani/direct.rs" = "a3d9d2364463a2ea47b21e57dc9ebdf9d4f52c4731455c3a594bbd819bcf8008"
+
+[suites.sparse-callbacks-constructed-read]
+"memory::proofs::actual_sparse_direct_read_owner" = ["sparse-callbacks/kani/direct.rs::actual_sparse_direct_read_owner", "provider/kani/native_callbacks_support.rs::actual_fixture"]
