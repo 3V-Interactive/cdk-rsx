@@ -115,7 +115,7 @@ fn key(slot: Option<&mut Perm<*const [MaybeUninit<u8>]>>) -> Option<*const [Mayb
 }
 #[logic(open(self))]
 fn bytes(slot: Option<&mut Perm<*const [MaybeUninit<u8>]>>) -> creusot_std::logic::Seq<Option<u8>> {
-    pearlite! { match slot { None => creusot_std::logic::Seq::empty(), Some(own) => creusot_std::logic::Seq::create(own.val_unsized()@.len(), |i| own.val_unsized()@[i]@) } }
+    pearlite! { match slot { None => creusot_std::logic::Seq::empty(), Some(own) => creusot_std::logic::Seq::<Option<u8>>::create(own.val_unsized()@.len(), |i: Int| own.val_unsized()@[i]@) } }
 }
 #[logic(open(self))]
 fn source_ready(source: ResizeSource, caps: RunCaps) -> bool {
