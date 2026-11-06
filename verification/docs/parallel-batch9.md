@@ -17,8 +17,8 @@ a qualified result; historical checkpoints retain their original identities.
 | B9-6 Store physical binding | Merged: supplied typed cell, guard counts and selected binding; outer Store ownership remains open |
 | B9-7 Startup admission | Active: generated/emitted ordering |
 | B9-8 Ashroot index delta | Merged: exact changes, zero maintenance calls for equal keys and concrete storage refinements |
-| B9-9 Tripwire windows | Active: checked ranges and initialized publication |
-| B9-10 Executor identities | Active: stale IDs and generation retirement |
+| B9-9 Tripwire windows | Merged: exact nested arithmetic, concrete SliceSource reads and bounded owned publication |
+| B9-10 Executor identities | Merged: bounded actual registry histories and supplied full-width generation transitions |
 
 At most four workers run alongside integration, without nested workers. Each
 has an isolated factory/SDK checkout and owns mutable caches, targets and
@@ -130,3 +130,37 @@ the constructed BTreeSet client additionally imports pinned stdlib effects.
 The shared report checker admits a literal refinement only for its exact
 declared checked path/main; default inventories and helper exclusions remain
 strict. No Btree/backend/projection or whole-table-integrity theorem follows.
+
+[Executor identities](workstreams/executor-registry-batch9.md) qualify at
+`4ddd6c55e4de79da2b41b9cba436d7ef9ba427f0`, SDK16: six positive harnesses,
+36 authored assertions/eight covers, five exact logical negatives and two
+canonical-source admission controls. Actual registry bodies use the real
+MethodContext, SmallVec, VecDeque and slotmap types with empty queues. Ordinary
+constructor histories reach two overflow slots; full-width generation checks
+start from a separately supplied well-formed seed. Root independently
+reconsumed every source/type/stage/tool/command/environment/report binding and
+the production-native record, 54 dependency files and 112 artifacts. Native
+128-by-17 histories remain finite evidence. Twelve focused tests pass on main
+after fixing one test's dependence on a pre-existing local registry cache;
+only the host test changed, and the qualified factory remains historical.
+Task polling, TLS, callbacks and arbitrary registry histories remain open.
+
+[Tripwire windows](workstreams/tripwire-window-batch9.md) qualify at
+`f02318bbc05bd07f110b50e35acc66c529318549`, SDK16: eight positive harnesses,
+31 reachable authored assertions/21 covers, five exact logical negatives and
+six canonical-source admission controls. Root independently reconsumed all
+original source/stage/tool/command/environment/manifest/report bindings,
+observed child-exit logs and the sealed production-native ticket, compiler,
+artifacts and output. Independent peer source review found no material blocker.
+Full native64 arithmetic and source identity are separate from bounded actual
+SliceSource reads and owned publication. A virtual length supplies no physical
+authority; private BytesView fixtures do not prove generated field admission.
+Generic custom-Source content/initialization laws, allocator failure and a whole
+generated-message/IC/Wasm theorem remain open.
+
+At integration checkpoint `9b15e94c`/SDK16, all **741 verification-tool tests**
+passed in 400.160 seconds. That was the six-component checkpoint, before the
+executor and Tripwire merges. The earlier interrupted dirty-checkout attempt
+qualified nothing; it exercised the clean-source gate while a progress note
+was uncommitted. No merged-main SMT or core replay is implied by tool tests or
+historical component artifact review.
