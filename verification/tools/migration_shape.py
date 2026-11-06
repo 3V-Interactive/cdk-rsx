@@ -79,18 +79,16 @@ def specialized_source():
 
 
 def inputs():
-    helpers = [Path(__file__), PIN, Path(__file__).with_name('test_migration_shape.py'),
-               Path(creusot.__file__), Path(creusot.__file__).with_suffix('.toml'),
-               Path(creusot.__file__).with_suffix('.nix'), Path(creusot_report.__file__),
-               ROOT / 'verification/tools/provider_resource.py', Path(checkpoint_seal.__file__),
-               Path(run_receipt.__file__), Path(kani.__file__), Path(kani.__file__).with_suffix('.toml'),
-               *kani_obligations.INPUTS, *kani.kani_install.INPUTS, *creusot.FRONTEND_PATCHES]
+    helpers = [path for path in (ROOT / 'verification/tools').iterdir()
+               if path.is_file() and path.suffix in ('.py', '.toml', '.nix', '.patch')]
     return list(dict.fromkeys([PRODUCT, CAPACITY, *helpers, *sorted(PROOFS.iterdir()),
                               *[creusot.PROOF_DIR / n for n in ('Cargo.toml', 'Cargo.lock', 'why3find.json')]]))
 
 
 def snapshot():
-    return {str(path.relative_to(ROOT)): kani.sha(path) for path in inputs() if path.is_file()}
+    paths = inputs()
+    kani.require(all(run_receipt.regular(path) for path in paths), 'Migration shape source must be regular files')
+    return {str(path.relative_to(ROOT)): kani.sha(path) for path in paths}
 
 
 def audit_proofs():
@@ -195,11 +193,28 @@ def kani_command(output, suite):
 
 
 def inventory(output, *, scratch=None):
-    root = output / 'verif/page_pool_creusot_rlib'
+    original = output / 'verif/page_pool_creusot_rlib'
+    root = original
+    printed = output / 'goal-inventory'
+    if scratch is not None:
+        # The shared printer deliberately requires a report-free translation.
+        # Copy the sealed original raw inputs byte-for-byte; never touch its
+        # reports, translations or its original pre-search inventory.
+        root = Path(scratch) / 'translation'
+        printed = Path(scratch) / 'printed'
+        originals = {path.relative_to(original): path for path in original.rglob('*')
+                     if path.is_file() and path.suffix in ('.coma', '.why', '.mlw')}
+        kani.require(originals and all(run_receipt.regular(path) for path in originals.values()),
+                     'Migration audit raw translation missing or symlinked')
+        for relative, source in originals.items():
+            target = root / relative
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(source.read_bytes())
+        kani.require(all((root / relative).read_bytes() == source.read_bytes()
+                         for relative, source in originals.items()), 'Migration raw translation copy changed')
     return creusot_report.goal_inventory(root / 'proof', EXPECTED, creusot.TOOL / 'bin/why3',
         load_paths=[creusot.TOOL / 'share/why3find/packages/creusot'], config=creusot.TOOL / 'creusot_why3.conf',
-        cwd=output, env=creusot.environment(output), output_dir=output / 'goal-inventory' if scratch is None else scratch,
-        translation_root=root)
+        cwd=output, env=creusot.environment(output), output_dir=printed, translation_root=root)
 
 
 def process(output, label, argv, env):
@@ -371,7 +386,7 @@ def audit(output, seal):
                 final = json.loads((output / 'prove-process.json').read_text())
                 kani.require(final['command'] == list(map(str, prove)), 'Proof command changed')
                 with tempfile.TemporaryDirectory(dir=kani.TEMP) as scratch:
-                    obligations = inventory(output, scratch=Path(scratch) / 'goals')
+                    obligations = inventory(output, scratch=Path(scratch))
                     summary = validate_creusot(output, suite, final['returncode'], obligations)
                     obligations.verify()
                 code = final['returncode']

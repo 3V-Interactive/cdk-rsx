@@ -135,6 +135,42 @@ class MigrationShapeAdmission(unittest.TestCase):
                     with self.assertRaises(RuntimeError):
                         subject.kani.validate_report(changed, key, 1, manifest=subject.manifest('wrong-height'))
 
+    def test_entire_imported_tool_support_closure_is_captured(self):
+        captured = set(subject.inputs())
+        tools = subject.ROOT / 'verification/tools'
+        for name in ('buddy_fragments.py', 'equality_bridge.py', 'standard_contracts.py',
+                     'kani_install.toml', 'creusot.nix'):
+            self.assertIn(tools / name, captured)
+        self.assertTrue(all(path.suffix in ('.py', '.toml', '.nix', '.patch') for path in
+                            captured if path.parent == tools))
+
+    def test_audit_prints_exact_raw_copy_without_original_reports(self):
+        with tempfile.TemporaryDirectory() as name:
+            directory = Path(name)
+            out = directory / 'producer'
+            original = out / 'verif/page_pool_creusot_rlib'
+            for function in subject.EXPECTED:
+                target = original / 'proof' / function.replace('/proof.json', '.coma')
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_text('raw checked ' + function)
+                report = original / 'proof' / function
+                report.parent.mkdir(parents=True, exist_ok=True)
+                report.write_text('{"original":true}')
+            before = {p.relative_to(out): p.read_bytes() for p in out.rglob('*') if p.is_file()}
+            scratch = directory / 'fresh'
+            def consume(proof_root, expected, tool, **kwargs):
+                self.assertEqual(proof_root, scratch / 'translation/proof')
+                self.assertEqual(expected, subject.EXPECTED)
+                self.assertFalse(any(kwargs['translation_root'].rglob('proof.json')))
+                for relative, content in before.items():
+                    if relative.suffix == '.coma':
+                        raw = relative.relative_to('verif/page_pool_creusot_rlib')
+                        self.assertEqual((scratch / 'translation' / raw).read_bytes(), content)
+                return 'fresh-independent-inventory'
+            with patch.object(subject.creusot_report, 'goal_inventory', side_effect=consume):
+                self.assertEqual(subject.inventory(out, scratch=scratch), 'fresh-independent-inventory')
+            self.assertEqual(before, {p.relative_to(out): p.read_bytes() for p in out.rglob('*') if p.is_file()})
+
     def test_kani_commands_keep_cap_safety_and_exact_populations(self):
         for suite in subject.KANI_SUITES:
             command = subject.kani_command(Path('/tmp/shape-fixture'), suite)
