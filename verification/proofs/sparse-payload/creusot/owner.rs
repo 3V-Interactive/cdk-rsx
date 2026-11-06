@@ -68,8 +68,12 @@ fn owned_payload(value: u8, fail: bool) -> Result<(), PayloadError> {
         drop(whole);
         accepted
     };
+    proof_assert!(image@ == *original);
     {
         let (head, payload) = image.split_at_mut(PAGE_BYTES);
+        let original_head = snapshot!(head@);
+        proof_assert!(head@ == original.subsequence(0, PAGE_BYTES@));
+        proof_assert!(payload@ == original.subsequence(PAGE_BYTES@, original.len()));
         let root = &mut head[..ROOT_BYTES];
         let original_payload = snapshot!(payload@);
         let (selected_page, neighbors) = payload.split_at_mut(PAGE_BYTES);
@@ -90,6 +94,13 @@ fn owned_payload(value: u8, fail: bool) -> Result<(), PayloadError> {
             ==> selected_page@[i] == original_payload[i]);
         proof_assert!(forall<i> 0 <= i && i < neighbors@.len() && i != 7
             ==> neighbors@[i] == original_payload[PAGE_BYTES@ + i]);
+        drop(root);
+        proof_assert!(forall<i> 0 <= i && i < head@.len() && i != 0
+            ==> head@[i] == original_head[i]);
+        drop(selected_page);
+        drop(neighbors);
+        proof_assert!(forall<i> 0 <= i && i < payload@.len()
+            && i != 7 && i != PAGE_BYTES@ + 7 ==> payload@[i] == original_payload[i]);
     }
     assert!(image[0] == 0x5au8);
     assert!(image[PAGE_BYTES + 7] == value);
