@@ -379,8 +379,11 @@ fn populated_list_witness(mut first: Slab, mut middle: Slab, mut last: Slab, cla
 fn embedded_cells_witness(mut first: SlabImage, mut middle: SlabImage, mut last: SlabImage,
     class: usize, bump: u16) {
     let width = super::stride(class);
-    let request: usize = if class == 0 { 1 } else { 121 };
-    let span: usize = if class == 0 { 256 } else { 512 };
+    // Keep both supported geometries in one caller path, including fault
+    // controls; the checked equalities retain their exact request/extent.
+    let request = width - 7;
+    let span = 256 * (1 + class / 15);
+    proof_assert!(request@ == requested(class)@ && span@ == extent(class)@);
     first.header.previous = ptr::null_mut(); first.header.next = ptr::null_mut();
     first.header.free = 2; first.header.bump = bump; first.header.live = bump - 2; first.header.domain = 0;
     middle.header.previous = ptr::null_mut(); middle.header.next = ptr::null_mut();
