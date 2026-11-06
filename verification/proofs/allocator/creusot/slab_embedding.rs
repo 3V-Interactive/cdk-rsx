@@ -190,35 +190,35 @@ impl Heap {
     }
 
     #[erasure(super::Heap::partial_allocate)]
-    #[requires(small_class_scope(class) && (*selected == 0usize || *selected == 2usize))]
-    #[requires(*successor == 0u16 || *successor == NO_SLOT)]
-    #[requires(*successor != 0u16 || *selected == 2usize)]
-    #[requires(*(**own).ward() == slab as *const Slab && (**own).val().domain == 0u8)]
-    #[requires((**own).val().previous.is_null_logic() && (**own).val().next == *next_key)]
-    #[requires((**own).val().free as usize == *selected)]
-    #[requires(3 <= (**own).val().bump@ && (**own).val().bump@ <= capacity(class)@)]
-    #[requires((**own).val().live@ + (if *successor == 0u16 { 2 } else { 1 }) == (**own).val().bump@)]
-    #[requires(self.partial_heads[0][class] == slab)]
-    #[requires(!next_key.is_null_logic() && *next_key != slab)]
-    #[requires(*(**next_own).ward() == *next_key as *const Slab && (**next_own).val().previous == slab)]
-    #[requires(cell.val_unsized()@.len() == cell_width(class)@ && encoded(cell.val_unsized()@, *successor))]
-    #[requires(cell.ward().thin() == (slab as *const MaybeUninit<u8>).offset_logic(32 + selected@ * cell_width(class)@))]
-    #[requires((slab as *const u8).is_aligned_to_logic(512usize) && (slab as *const u8).addr_logic()@ + 511 <= usize::MAX@)]
-    #[ensures(result as *const MaybeUninit<u8> == cell.ward().thin())]
-    #[ensures((result as *const u8).addr_logic()@ == (slab as *const u8).addr_logic()@ + 32 + selected@ * cell_width(class)@)]
-    #[ensures((result as *const u8).is_aligned_to_logic(8usize))]
-    #[ensures((^*own).ward() == (**own).ward() && (^*own).val().free == *successor)]
-    #[ensures((^*own).val().live@ == (**own).val().live@ + 1)]
-    #[ensures((^*own).val().bump == (**own).val().bump && (^*own).val().domain == 0u8)]
-    #[ensures((^*own).val().reserved@ == (**own).val().reserved@)]
-    #[ensures((^*own).val().previous == (**own).val().previous && (^*own).val().next == *next_key)]
-    #[ensures(heap_frame(*self, ^self, class,
-        if (**own).val().live@ + 1 == capacity(class)@ { *next_key } else { slab }))]
-    #[ensures((^*next_own).ward() == (**next_own).ward() && payload_fields((**next_own).val(), (^*next_own).val()))]
-    #[ensures((^*next_own).val().previous == if (**own).val().live@ + 1 == capacity(class)@ {
-        (**own).val().previous } else { (**next_own).val().previous })]
-    #[ensures((^*next_own).val().next == (**next_own).val().next)]
-    #[ensures((^*dummy).ward() == (**dummy).ward() && (^*dummy).val() == (**dummy).val())]
+    #[requires((small_class_scope(class) && (*selected == 0usize || *selected == 2usize))
+        && (*successor == 0u16 || *successor == NO_SLOT)
+        && (*successor != 0u16 || *selected == 2usize)
+        && (*(**own).ward() == slab as *const Slab && (**own).val().domain == 0u8)
+        && ((**own).val().previous.is_null_logic() && (**own).val().next == *next_key)
+        && ((**own).val().free as usize == *selected)
+        && (3 <= (**own).val().bump@ && (**own).val().bump@ <= capacity(class)@)
+        && ((**own).val().live@ + (if *successor == 0u16 { 2 } else { 1 }) == (**own).val().bump@)
+        && (self.partial_heads[0][class] == slab)
+        && (!next_key.is_null_logic() && *next_key != slab)
+        && (*(**next_own).ward() == *next_key as *const Slab && (**next_own).val().previous == slab)
+        && (cell.val_unsized()@.len() == cell_width(class)@ && encoded(cell.val_unsized()@, *successor))
+        && (cell.ward().thin() == (slab as *const MaybeUninit<u8>).offset_logic(32 + selected@ * cell_width(class)@))
+        && ((slab as *const u8).is_aligned_to_logic(512usize) && (slab as *const u8).addr_logic()@ + 511 <= usize::MAX@))]
+    #[ensures((result as *const MaybeUninit<u8> == cell.ward().thin())
+        && ((result as *const u8).addr_logic()@ == (slab as *const u8).addr_logic()@ + 32 + selected@ * cell_width(class)@)
+        && ((result as *const u8).is_aligned_to_logic(8usize))
+        && ((^*own).ward() == (**own).ward() && (^*own).val().free == *successor)
+        && ((^*own).val().live@ == (**own).val().live@ + 1)
+        && ((^*own).val().bump == (**own).val().bump && (^*own).val().domain == 0u8)
+        && ((^*own).val().reserved@ == (**own).val().reserved@)
+        && ((^*own).val().previous == (**own).val().previous && (^*own).val().next == *next_key)
+        && (heap_frame(*self, ^self, class,
+        if (**own).val().live@ + 1 == capacity(class)@ { *next_key } else { slab }))
+        && ((^*next_own).ward() == (**next_own).ward() && payload_fields((**next_own).val(), (^*next_own).val()))
+        && ((^*next_own).val().previous == if (**own).val().live@ + 1 == capacity(class)@ {
+        (**own).val().previous } else { (**next_own).val().previous })
+        && ((^*next_own).val().next == (**next_own).val().next)
+        && ((^*dummy).ward() == (**dummy).ward() && (^*dummy).val() == (**dummy).val()))]
     unsafe fn partial_allocate_proof(&mut self, slab: *mut Slab, class: usize,
         selected: Ghost<usize>, successor: Ghost<u16>, next_key: Ghost<*mut Slab>,
         mut own: Ghost<&mut Perm<*const Slab>>, cell: Ghost<&Perm<*const [MaybeUninit<u8>]>>,
@@ -247,32 +247,32 @@ impl Heap {
     }
 
     #[erasure(super::Heap::nonfinal_release)]
-    #[requires(small_class_scope(class))]
-    #[requires(live.pointer == pointer && (live.index == 0usize || live.index == 2usize))]
-    #[requires(live.requested == requested(class) && live.bytes.val_unsized()@.len() == cell_width(class)@)]
-    #[requires(live.bytes.ward().thin() as *const u8 == pointer as *const u8)]
-    #[requires((pointer as *const u8).addr_logic()@ == (slab as *const u8).addr_logic()@ + 32 + live.index@ * cell_width(class)@)]
-    #[requires((pointer as *const u8).is_aligned_to_logic(8usize) && (slab as *const u8).addr_logic()@ + 511 <= usize::MAX@)]
-    #[requires(*(**own).ward() == slab as *const Slab && (**own).val().domain == 0u8)]
-    #[requires((**own).val().previous.is_null_logic() && (**own).val().next == *next_key)]
-    #[requires((**own).val().free == NO_SLOT && (**own).val().live == (**own).val().bump)]
-    #[requires(3 <= (**own).val().bump@ && (**own).val().bump@ <= capacity(class)@)]
-    #[requires(!next_key.is_null_logic() && *next_key != slab && *(**next_own).ward() == *next_key as *const Slab)]
-    #[requires(if (**own).val().live@ == capacity(class)@ {
+    #[requires((small_class_scope(class))
+        && (live.pointer == pointer && (live.index == 0usize || live.index == 2usize))
+        && (live.requested == requested(class) && live.bytes.val_unsized()@.len() == cell_width(class)@)
+        && (live.bytes.ward().thin() as *const u8 == pointer as *const u8)
+        && ((pointer as *const u8).addr_logic()@ == (slab as *const u8).addr_logic()@ + 32 + live.index@ * cell_width(class)@)
+        && ((pointer as *const u8).is_aligned_to_logic(8usize) && (slab as *const u8).addr_logic()@ + 511 <= usize::MAX@)
+        && (*(**own).ward() == slab as *const Slab && (**own).val().domain == 0u8)
+        && ((**own).val().previous.is_null_logic() && (**own).val().next == *next_key)
+        && ((**own).val().free == NO_SLOT && (**own).val().live == (**own).val().bump)
+        && (3 <= (**own).val().bump@ && (**own).val().bump@ <= capacity(class)@)
+        && (!next_key.is_null_logic() && *next_key != slab && *(**next_own).ward() == *next_key as *const Slab)
+        && (if (**own).val().live@ == capacity(class)@ {
         self.partial_heads[0][class] == *next_key && (**next_own).val().previous.is_null_logic()
-    } else { self.partial_heads[0][class] == slab && (**next_own).val().previous == slab })]
-    #[ensures((^*own).ward() == (**own).ward() && (^*own).val().free as usize == live.index)]
-    #[ensures((^*own).val().live@ + 1 == (**own).val().live@ && (^*own).val().bump == (**own).val().bump)]
-    #[ensures((^*own).val().domain == 0u8 && (^*own).val().reserved@ == (**own).val().reserved@)]
-    #[ensures((^*own).val().previous.is_null_logic() && (^*own).val().next == *next_key)]
-    #[ensures(heap_frame(*self, ^self, class, slab))]
-    #[ensures((^*next_own).ward() == (**next_own).ward() && payload_fields((**next_own).val(), (^*next_own).val()))]
-    #[ensures((^*next_own).val().previous == slab && (^*next_own).val().next == (**next_own).val().next)]
-    #[ensures((^live.bytes).ward() == live.bytes.ward())]
-    #[ensures((^live.bytes).val_unsized()@.len() == live.bytes.val_unsized()@.len())]
-    #[ensures(encoded((^live.bytes).val_unsized()@, NO_SLOT))]
-    #[ensures(forall<i> 2 <= i && i < live.bytes.val_unsized()@.len() ==>
-        (^live.bytes).val_unsized()@[i] == live.bytes.val_unsized()@[i])]
+    } else { self.partial_heads[0][class] == slab && (**next_own).val().previous == slab }))]
+    #[ensures(((^*own).ward() == (**own).ward() && (^*own).val().free as usize == live.index)
+        && ((^*own).val().live@ + 1 == (**own).val().live@ && (^*own).val().bump == (**own).val().bump)
+        && ((^*own).val().domain == 0u8 && (^*own).val().reserved@ == (**own).val().reserved@)
+        && ((^*own).val().previous.is_null_logic() && (^*own).val().next == *next_key)
+        && (heap_frame(*self, ^self, class, slab))
+        && ((^*next_own).ward() == (**next_own).ward() && payload_fields((**next_own).val(), (^*next_own).val()))
+        && ((^*next_own).val().previous == slab && (^*next_own).val().next == (**next_own).val().next)
+        && ((^live.bytes).ward() == live.bytes.ward())
+        && ((^live.bytes).val_unsized()@.len() == live.bytes.val_unsized()@.len())
+        && (encoded((^live.bytes).val_unsized()@, NO_SLOT))
+        && (forall<i> 2 <= i && i < live.bytes.val_unsized()@.len() ==>
+        (^live.bytes).val_unsized()@[i] == live.bytes.val_unsized()@[i]))]
     unsafe fn nonfinal_release_proof<'a>(&mut self, pointer: *mut u8, slab: *mut Slab, class: usize,
         mut live: Ghost<LiveTicket<'a>>, next_key: Ghost<*mut Slab>,
         mut own: Ghost<&mut Perm<*const Slab>>, mut next_own: Ghost<&mut Perm<*const Slab>>) {
