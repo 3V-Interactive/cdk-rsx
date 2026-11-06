@@ -16,9 +16,9 @@ qualified result. Earlier proof identities and limits remain in
 | B8-4 Owned buddy acquisition | Active in isolated worktree | Same-page header/payload token through actual existing-bin path |
 | B8-5 Slab embedding | Queued | Actual free-word/cell and populated-list resource frames |
 | B8-6 Direct resize | Queued | Full ordinary/hinted entry and initialized/uninitialized byte state |
-| B8-7 Stable authority | Active in isolated worktree | One supplied physical owner through sharing/virtual lease lifetime |
+| B8-7 Stable authority | Merged scoped qualification | [Actual lease clients](workstreams/stable-authority-batch8.md), under a supplied native byte authority |
 | B8-8 Hylix coherence | Queued | Actual dirty-index/resident transition invariant |
-| B8-9 Minima generations/partition | Queued | Owner-table/physical-slot transitions, then claim-pages composition |
+| B8-9 Minima generations/partition | Active in isolated worktree | Owner-table/physical-slot transitions, then claim-pages composition |
 | B8-10 Store bindings | Queued | Actual resolution/epoch checks and owning metadata caller |
 
 At most four workers run alongside the integrating agent, including external
@@ -79,3 +79,18 @@ positives, 17 covers and the exact negative, then consumes the sealed bridge.
 Root independently reran 21 numeric/fragment tests after integration; all pass.
 This is verification admission glue, not a completed owned-acquisition proof
 or a runtime change.
+
+B8-7 merged at `5f31f79b` after root reviewed the exact selected lease methods,
+supplied move-only image, canonical staging/body control, designated rejection
+locations and native dependency/executable binding. At frozen `ba828868`/SDK16,
+three actual-source Kani clients pass 20 assertions and four reachable covers;
+both exact negatives and the body-binding control pass. The complete SDK native
+client and its duplicate-view/ownership-move controls also pass, as do 20 focused
+tests. This is a native64 supplied-authority component, not an IC-world or full
+engine theorem. B8-9 starts from this integration in a fresh private worktree.
+
+Root independently reconsumed B8-1's six final staged-input inventories, both
+Kani reports, four Verus reports/designated diagnostics and paired Minima
+work/instruction records. The completed runner worktree/output was removed after
+clean-root, merged-ancestry, available-lock and accessible-process-reference
+checks. Installed tools and caches were preserved.
