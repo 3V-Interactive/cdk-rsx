@@ -28,7 +28,43 @@ fn fixture_write<R>(store: &Store, f: impl for<'s> FnOnce(&Scope<'s>) -> Result<
     let cx = std::mem::ManuallyDrop::new(scope::Context::fixture_new(store));
     scope::selected_execute_write(&cx, f)
 }
-fn dispose_root(scope: &Scope<'_>, reference: ModuleRef<Node>) {
-    let slot = scope.cx.store.remove(reference.identity).unwrap();
-    unsafe { backend::destroy::<Node>(slot.pointer); }
+// Supplied native typed-cell ownership for modular transition callers. The
+// source constructor is checked separately. Original typed raw pointers remain
+// available for observations; numeric directory answers never create owners.
+struct SuppliedCell {
+    pointer: *mut PhysicalModule<Node>,
+    reference: ModuleRef<Node>,
+}
+impl SuppliedCell {
+    fn new(store: &Store, tag: usize, scalar: u8) -> Self {
+        let mut cell = Box::new_in(PhysicalModule::<Node> {
+            data: RefCell::new(NodeData { tag, scalar }), children: Links::default(),
+        }, Nyxus);
+        let address = (&mut *cell as *mut PhysicalModule<Node>).expose_provenance();
+        let identity = store.insert::<Node>(address).unwrap();
+        let (pointer, _) = Box::into_raw_with_allocator(cell);
+        unsafe { (*pointer).children.bind_owner(identity).unwrap(); }
+        Self { pointer, reference: ModuleRef { identity, pointer: address, binding_epoch: 1, marker: PhantomData } }
+    }
+    fn fields(&self) -> &Links { unsafe { &(*self.pointer).children } }
+    fn scalar(&self) -> u8 { unsafe { (*self.pointer).data.borrow().scalar } }
+    fn identity(&self) -> Identity { self.reference.identity }
+}
+struct SuppliedTree { root: SuppliedCell, child: SuppliedCell, grandchild: SuppliedCell, sibling: SuppliedCell }
+impl SuppliedTree {
+    fn new(store: &Store, value: u8) -> Self {
+        let root = SuppliedCell::new(store, 0, value);
+        let child = SuppliedCell::new(store, 1, 29);
+        let grandchild = SuppliedCell::new(store, 2, 41);
+        let sibling = SuppliedCell::new(store, 3, 73);
+        store.update(root.identity(), |slot| slot.state = backend::ROOT).unwrap();
+        store.set_root(root.identity());
+        for (entry, parent) in [(&child, root.identity()), (&grandchild, child.identity()), (&sibling, root.identity())] {
+            store.update(entry.identity(), |slot| { slot.state = backend::ATTACHED; slot.parent = parent; }).unwrap();
+        }
+        root.fields().child.fixture_seed(child.identity());
+        root.fields().sibling.fixture_seed(sibling.identity());
+        child.fields().child.fixture_seed(grandchild.identity());
+        Self { root, child, grandchild, sibling }
+    }
 }
