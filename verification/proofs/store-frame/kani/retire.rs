@@ -7,7 +7,7 @@ fn actual_returned_error_finishes_orphans_and_preserves_neighbor() {
     assert!(store.fixture_constructor_state(), "actual default Core is healthy with absent provider and empty destructor map");
     let root = supplied(&store, &owner);
     let orphan = Cell::new(None);
-    let result: Result<()> = store.with(|scope| {
+    let result: Result<()> = scope::execute_write(&store, |scope| {
         assert!(scope::records_empty(scope), "actual new Context owns empty FrameRecords");
         let cell = Box::new(PhysicalModule::<M> { data: RefCell::new(41), children: () });
         let reference = scope::admit_pending(scope, Box::into_raw(cell));
@@ -20,7 +20,7 @@ fn actual_returned_error_finishes_orphans_and_preserves_neighbor() {
         Err(Error::Conversion)
     });
     assert!(result == Err(Error::Conversion), "ordinary Err is returned after actual finish");
-    store.read(|scope| {
+    scope::execute_read(&store, |scope| {
         assert!(scope::records_empty(scope), "actual new Context owns empty FrameRecords");
         assert!(orphan.get().unwrap().read(scope, &KEY).err() == Some(Error::Stale), "actual release retires supplied pending cell");
         assert!(*root.read(scope, &KEY)? == value, "retirement preserves neighbor value");

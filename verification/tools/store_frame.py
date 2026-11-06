@@ -35,7 +35,7 @@ NEGATIVES = {
     'epoch-negative': ('negative_stale_binding_reads_after_epoch_change', 'NEGATIVE_CONTROL_STORE_FRAME_EPOCH'),
 }
 for label, (name, _) in NEGATIVES.items(): SUITES[label] = ('negative.rs', (name,))
-SCOPE = ('native64 bounded actual native Core/Store/Context/Active owning frames and complete selected public install/read/with '
+SCOPE = ('native64 bounded actual native Core/Store/Context/Active frame controls via complete actual execute_read/write; public install/read/with retained as canonical source but not formal integration; '
          'bodies; explicit typed Boxes and actual insertion-closure/Core-directory embedding supply binding; one pending Box transfers to actual release; Global substitutes Nyxus allocation; u64/unit module contracts supplied; '
          'actual Hylix resource declarations and TLS, only absent provider and empty actual FrameRecords reachable; '
          'Store allocations remain live at theorem end; no formal eventual Core Drop/Scope::create/destructor-registration/complete conversion theorem; no complete allocator, containment/bind, nonempty Hylix, nonunit child tree, Wasm, ABI or IC theorem')

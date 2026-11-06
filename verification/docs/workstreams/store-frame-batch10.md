@@ -18,8 +18,10 @@ Only an absent Hylix provider and empty actual FrameRecords are reachable.
 The formal callers construct actual Core/Store with Store::default, then supply
 initialized typed Boxes and directory entries through the actual insertion
 closure under Core's actual directory loan. These owners stay live independently
-of their metadata numbers. The public Store::read/with callers derive global
-frame exclusion and exact guard/fence behavior for that embedding. A separate
+of their metadata numbers. Direct callers of the complete actual scope::execute_read/execute_write bodies
+derive global frame exclusion and exact guard/fence behavior for that embedding.
+Formal public Store::read/with integration is excluded; those complete public
+bodies remain canonically selected and the native complement executes them. A separate
 supplied pending Box transfers its unique destructor permission to the actual
 pending list; actual finish/release/remove retire it on ordinary returned Err.
 General Scope::create/destructor registration is not formally qualified. General bind/physical containment, the allocator contract,
@@ -29,13 +31,13 @@ child attachment, cross-Store nesting refusal, wrong-Context refusal,
 returned-error orphan retirement, stale binding after conversion, neighbor
 preservation and fatal completion with a deliberately forgotten guard.
 
-The intended exported contract is scoped: healthy public Store entry constructs
+The intended exported contract is scoped: healthy supplied Core plus actual execution-frame construction creates
 one Context; actual thread-global Active excludes all nested root frames,
 including frames of another Store; dynamic guards and immutable aliases have
 exact loan/drop accounting; no-loans precedes release and completion; normal
 returned Err still finishes; selected epoch metadata changes refuse the old reference before dereference.
 Complete conversion is exercised only by the native complement. This is a bounded
-native64 source-selected component, not a whole-Store, general ownership-history,
+native64 source-selected frame-control component, not a whole-Store, general ownership-history,
 Wasm/ABI or installed IC theorem. Native execution is separate from formal proof.
 
 A forgotten-loan formal negative constructs real Context/Active and checks the
@@ -75,3 +77,13 @@ postconditions (healthy, absent provider, empty destructor map) and each actual
 new Context's empty FrameRecords before consuming them. These are executable,
 fully inventoried assertions about real fields, with no assume or unchecked
 operation. They admit no global ownership flag or replacement carrier.
+
+The decomposed public entry cohort and its constructor-fact follow-up also
+reached the normal 90-second cap. The remaining superseded children were
+terminated, with actual exits and reasons retained in ignored run output.
+No public formal result is claimed. The final formal scope invokes the complete
+actual execute_read/execute_write bodies directly, avoiding the outer provider
+adapter. Exact native Core and Context/Active construction, guard counters,
+no-loan completion, actual retirement and actual FrameRecords stay present.
+Public entry, full create/registration and typed owning integration remain a
+separate finite native complement.

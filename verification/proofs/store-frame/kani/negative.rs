@@ -7,10 +7,10 @@ fn negative_other_store_can_enter_during_shared_read() {
     let root = supplied(&store, &owner);
     let other = Store::default();
     assert!(other.fixture_constructor_state(), "actual neighbor Core is healthy with absent provider and empty destructor map");
-    store.read(|scope| {
+    scope::execute_read(&store, |scope| {
         assert!(scope::records_empty(scope), "actual new Context owns empty FrameRecords");
         let guard = root.read(scope, &KEY)?;
-        let nested = other.with(|_| Ok(()));
+        let nested = scope::execute_write(&other, |_| Ok(()));
         assert!(*guard == 7, "negative retains real read view");
         kani::cover!(nested == Err(Error::ActiveScope), "nested denial is reachable");
         assert!(nested.is_ok(), "NEGATIVE_CONTROL_STORE_FRAME_CONTEXT");
@@ -40,7 +40,7 @@ fn negative_stale_binding_reads_after_epoch_change() {
     let old = supplied(&store, &owner);
     store.update(old.identity, |s| s.binding_epoch = 2).unwrap();
     let next = ModuleRef { binding_epoch: 2, ..old };
-    store.read(|scope| {
+    scope::execute_read(&store, |scope| {
         assert!(scope::records_empty(scope), "actual new Context owns empty FrameRecords");
         let stale = old.read(scope, &KEY);
         assert!(*next.read(scope, &KEY)? == 7, "negative retains typed payload after epoch metadata change");
