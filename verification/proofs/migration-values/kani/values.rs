@@ -31,8 +31,8 @@ fn actual_internal_tree_values_preserve_relation() {
     assert!(nodes()==(6,3,3),"MIGRATION_SOURCE_NODES_RELEASED");
     kani::cover!(fields[4]==255 && added==7 && nodes()==(6,3,3),"nontrivial internal source and target preserve a full scalar value and five distinct moved owners");
     drop(target);
-    assert!(retired()==[1;10] && nodes()==(6,6,0),"MIGRATION_EXACT_FINAL_RETIREMENT");
-    kani::cover!(retired()==[1;10],"all moved and removed fields retire exactly once after final target retirement");
+    assert!(retired_prefix(10) && nodes()==(6,6,0),"MIGRATION_EXACT_FINAL_RETIREMENT");
+    kani::cover!(retired_prefix(10),"all moved and removed fields retire exactly once after final target retirement");
 }
 
 #[kani::proof]
@@ -43,6 +43,6 @@ fn empty_values_calls_no_converter() {
     let _: &ownership::Owned<'_,Map<u8,New>>=&target;
     assert!(calls==0 && target.len==0 && target.root.is_null() && nodes()==(0,0,0),"MIGRATION_EMPTY_RELATION");
     drop(target);
-    assert!(retired()==[0;10],"MIGRATION_EMPTY_NO_RETIREMENT");
+    assert!(retired_prefix(0),"MIGRATION_EMPTY_NO_RETIREMENT");
     kani::cover!(calls==0,"empty source reaches successful target without invoking a converter");
 }

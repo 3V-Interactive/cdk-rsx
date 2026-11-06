@@ -16,15 +16,15 @@ fn finite_sequence_order_length_and_exact_moves() {
     for token in v.iter() {
         assert!(token.id==position as u8 && token.value==if position==4 {changed} else {fields[position]},"MIGRATION_VECTOR_BORROWED_ORDER");position+=1;
     }
-    assert!(position==6 && retired()==[0;10],"MIGRATION_VECTOR_BORROW_NO_RETIREMENT");
+    assert!(position==6 && retired_prefix(0),"MIGRATION_VECTOR_BORROW_NO_RETIREMENT");
     kani::cover!(fields[5]==255 && changed==7,"finite vector fills all six slots and preserves a maximum scalar");
     let collected:tiny::Vec<_>=v.into_iter().collect();
-    assert!(collected.len()==6 && retired()==[0;10],"MIGRATION_VECTOR_COLLECT_MOVES_WITHOUT_RETIREMENT");
+    assert!(collected.len()==6 && retired_prefix(0),"MIGRATION_VECTOR_COLLECT_MOVES_WITHOUT_RETIREMENT");
     for i in 0..6 {assert!(collected[i].id==i as u8 && collected[i].value==if i==4 {changed} else {fields[i]},"MIGRATION_VECTOR_CONSUMING_ORDER");}
     let mut iter=collected.into_iter();drop(iter.next().unwrap());
-    assert!(retired()==[1,0,0,0,0,0,0,0,0,0],"MIGRATION_VECTOR_CONSUMED_TOKEN_RETIRES_ONCE");
+    assert!(retired_prefix(1),"MIGRATION_VECTOR_CONSUMED_TOKEN_RETIRES_ONCE");
     drop(iter);
-    assert!(retired()==[1,1,1,1,1,1,0,0,0,0],"MIGRATION_VECTOR_REMAINING_TOKENS_RETIRE_ONCE");
+    assert!(retired_prefix(6),"MIGRATION_VECTOR_REMAINING_TOKENS_RETIRE_ONCE");
     kani::cover!(retired()[5]==1,"partially consumed iterator drops every remaining token exactly once");
 }
 #[kani::proof]

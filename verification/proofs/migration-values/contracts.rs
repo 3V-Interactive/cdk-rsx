@@ -8,3 +8,4 @@ fn model_value_bound(index:usize,count:usize) {assert!(index<count,"MODEL_VALUE_
 fn model_child_bound(index:usize,count:usize) {assert!(index<=count,"MODEL_CHILD_BOUND");}
 fn model_vector_room(valid:bool) {assert!(valid,"MODEL_VECTOR_CAPACITY_AND_EMPTY_SLOT");}
 fn model_vector_index(index:usize,len:usize) {assert!(index<len,"MODEL_VECTOR_LIVE_INDEX");}
+fn model_exclusive_access(available:bool) {assert!(available,"MODEL_EXCLUSIVE_SYNCHRONOUS_ACCESS");}
