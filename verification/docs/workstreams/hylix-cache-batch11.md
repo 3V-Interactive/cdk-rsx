@@ -17,7 +17,7 @@ selected inherent implementation. Unused imports and unrelated Arena methods
 are omitted. Neither cache array, slot computation, field nor conditional is
 replaced. No proof annotation or runtime bookkeeping enters product code.
 
-Seven positive Kani harnesses check:
+Eight positive Kani harnesses check:
 
 - Full symbolic Slab encode/decode round trip, covering every persisted field.
 - Exact misses and a real immutable collision with a pending dirty descriptor;
@@ -119,3 +119,10 @@ header metadata/publication caller reached its ordinary90-second cap. The next
 source separates metadata transitions from byte publication/reuse while keeping
 full-width symbolic generations and the unchanged selected methods. No result
 from the capped combined caller is exported.
+
+The separated metadata caller at `9cc4f578` also capped90 seconds with an
+unconstrained dynamic cache index. The next pilot keeps an arbitrary original
+u64 generation and branches on actual slot==1 before constructing the owning
+fixture. This is a declared slot-one case, not a full cache-history theorem.
+A separate actual hash-geometry caller ranges over all u64 words; it does not
+automatically lift a bounded cache caller.
