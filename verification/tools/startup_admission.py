@@ -207,7 +207,8 @@ def ic(out,unchanged,pocket_ic):
     runtime_files.update(runtime_record['libraries']);runtime_files[runtime_record['copiedFrom']['path']]=runtime_record['copiedFrom']['sha256']
     shell=Path('/bin/sh').resolve(strict=True);runtime_files[str(shell)]=native_witness.executable_hash(shell)
     launcher=out/'pocketic-launcher'
-    launcher_body='#!/bin/sh\nexport LD_LIBRARY_PATH='+shlex.quote(str(library_path))+'\nexec '+shlex.quote(str(binary))+' "$@"\n'
+    server_stderr=out/'pocketic-server.stderr'
+    launcher_body='#!/bin/sh\nexport LD_LIBRARY_PATH='+shlex.quote(str(library_path))+'\nexec '+shlex.quote(str(binary))+' "$@" 2>'+shlex.quote(str(server_stderr))+'\n'
     launcher.write_text(launcher_body);launcher.chmod(0o755);launcher_sha=native_witness.executable_hash(launcher)
     def verify_runtime():
         verify_runtime_files(runtime_files);native_witness.executable_hash(binary,runtime_record['binary']['sha256'])
@@ -269,7 +270,7 @@ def ic(out,unchanged,pocket_ic):
     kani.require(record['runner_sha256']==kani.sha(ROOT/'tests/pocketic/root-authoring-lifecycle.mjs') and record['server']=={'path':str(launcher),'sha256':launcher_sha},'Matching-target runner/server identity changed')
     return {'builds':exits,'run_exit':ran.returncode,'command':cmd,'output':str(result),'result_sha256':kani.sha(result/'result.json'),'node':{'path':str(node),'sha256':node_sha},'nodeSettings':node_settings,'nodeModules':{'path':str(dependencies),'sha256':dep_sha},'pocketIc':{'path':str(binary),'sha256':kani.sha(binary)},'environmentSources':environment_sources,'invocationEnvironment':invocation_environment,'canonicalRustupHome':str(ROOT/'cdk-rsx/ver1/.rustup'),
         'wireRuntime':{'generator':{'path':str(helper),'sha256':helper_sha},'tool':{'path':str(tool),'sha256':tool_sha},'node':producer['node'],'directory':str(generated_host),'files':host_files,'command':generation,'child_exit':prepared.returncode},
-        'runtime':{'packet':str(packet),'files':runtime_files,'selection':runtime_record,'launcher':{'path':str(launcher),'body':launcher_body,'sha256':launcher_sha},'shell':str(shell),'preflight':{'command':version_command,'child_exit':preflight.returncode}},'pocketIcSettings':pic_settings}
+        'runtime':{'packet':str(packet),'files':runtime_files,'selection':runtime_record,'launcher':{'path':str(launcher),'body':launcher_body,'sha256':launcher_sha},'serverStderr':{'path':str(server_stderr),'sha256':kani.sha(server_stderr)},'shell':str(shell),'preflight':{'command':version_command,'child_exit':preflight.returncode}},'pocketIcSettings':pic_settings}
 
 def run(action,pocket_ic=None):
     run_receipt.checkout(ROOT);out=output_dir(action);paths=sources();before=snapshot(paths)
