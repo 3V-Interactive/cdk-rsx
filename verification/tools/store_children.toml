@@ -1,9 +1,9 @@
 [files]
 "store-children/kani/allocator.rs" = "16c04cd79ec8ba7b191b41ce32db0ec77c1e87a4a3c4e6adc0aa7bb4c62b88ed"
 "store-children/kani/backend.rs" = "73e83e5fdb6df7577b2529748b83e87c8951defb8a0dd32c30c91a20307b12e9"
-"store-children/kani/negative.rs" = "59a4a651256013eb9712ec93c76727222eb73f155c86e89c344fb4e974359992"
+"store-children/kani/negative.rs" = "a80b5ff91d1f86e7f9360036907cafbe81198fb4241c539eb1a1c06a65d4e8a3"
 "store-children/kani/observations.rs" = "c45ef3f325287846ad8e76f7e515752b6c9c54c2b121fab8badd22c062203dac"
-"store-children/kani/positive.rs" = "0482b2de03e8ef21ab3ff95621a96309157c35c90c634ac43cabe1b5ebdd3757"
+"store-children/kani/positive.rs" = "f8737ae22aaf1833eb76df1348e3df3f6555243aa6c3d100aead5458ac883075"
 "store-children/kani/support.rs" = "f06e9ed35705b1b553fae28f36d62958b6fab069362ebdd6ea3d9e2f91156751"
 
 [suites.store-children-ownership]
@@ -11,6 +11,9 @@
 
 [suites.store-children-observer]
 "proofs::actual_global_observer_refuses_wrong_and_retired_ranges" = ["store-children/kani/positive.rs::actual_global_observer_refuses_wrong_and_retired_ranges"]
+
+[suites.store-children-retirement]
+"proofs::actual_created_orphan_retires_once_despite_returned_error" = ["store-children/kani/positive.rs::actual_created_orphan_retires_once_despite_returned_error"]
 
 [suites.store-children-pending-negative]
 "proofs::negative_attached_child_remains_pending" = ["store-children/kani/negative.rs::negative_attached_child_remains_pending"]

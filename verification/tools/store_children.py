@@ -23,6 +23,7 @@ SDK = lower.SDK
 SUITES = {
     'ownership': ('positive.rs', 'actual_created_root_and_child_preserve_ownership'),
     'observer': ('positive.rs', 'actual_global_observer_refuses_wrong_and_retired_ranges'),
+    'retirement': ('positive.rs', 'actual_created_orphan_retires_once_despite_returned_error'),
     'pending-negative': ('negative.rs', 'negative_attached_child_remains_pending'),
 }
 NEGATIVES = {'pending-negative': 'NEGATIVE_CONTROL_STORE_CHILD_PENDING'}
