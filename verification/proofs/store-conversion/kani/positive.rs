@@ -36,12 +36,12 @@ fn root_conversion_moves_same_payload_and_invalidates_source() {
     scope::execute_read(&store, |scope| {
         assert!(matches!(original.read(scope, &OLD), Err(Error::Stale)), "source binding is stale before typed access");
         let data = next.read(scope, &NEW)?;
-        assert!(data.value == u16::from(value) + 1 && *data.payload == value, "specified data relation holds");
+        assert!(data.scalar == u16::from(value) + 1 && *data.payload == value, "specified data relation holds");
         assert!((&*data.payload as *const u8).expose_provenance() == address, "same owned allocation moves to target");
         Ok(())
     }).unwrap();
     scope::execute_read(&other, |scope| {
-        assert!(neighbor.read(scope, &OLD)?.value == 73, "unrelated Store owner is preserved");
+        assert!(neighbor.read(scope, &OLD)?.scalar == 73, "unrelated Store owner is preserved");
         Ok(())
     }).unwrap();
     kani::cover!(after.state == backend::ROOT && value == 255, "reachable root conversion at full u8 value");
@@ -88,7 +88,7 @@ fn preconversion_refusals_preserve_owned_source() {
         let held = old.read(scope, &OLD)?;
         let failed = scope.cx.convert_root(old, &OLD, &NEW, convert_data, no_children);
         assert!(matches!(failed, Err(Error::Borrowed)), "global loan fence precedes conversion");
-        assert!(held.value == 19 && OLD_DROPS.get() == 0, "loan refusal preserves old typed data");
+        assert!(held.scalar == 19 && OLD_DROPS.get() == 0, "loan refusal preserves old typed data");
         drop(held);
         let failed = scope.cx.convert_root(old, &OLD, &NEW, convert_data, no_children);
         assert!(matches!(failed, Err(Error::NotDetached)), "root conversion rejects detached state before consuming data");
