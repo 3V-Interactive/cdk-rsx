@@ -47,7 +47,7 @@ class StoreFrameAdmission(unittest.TestCase):
                                  ('pub(crate) fn resolve_bound(', 'slot.binding_epoch != binding_epoch', 'slot.binding_epoch == binding_epoch')):
             with self.subTest(anchor=anchor), tempfile.TemporaryDirectory() as name:
                 output = Path(name)
-                files, _ = subject.stage(output, 'frames')
+                files, _ = subject.stage(output, 'controls')
                 path = output / 'main.rs'
                 source = path.read_text()
                 item = subject.complete_item(source, anchor)
@@ -55,18 +55,18 @@ class StoreFrameAdmission(unittest.TestCase):
                 files['main.rs'] = subject.kani.sha(path)
                 subject.run_receipt.verify_staged(output, files)
                 with self.assertRaisesRegex(RuntimeError, 'exact selected source changed'):
-                    subject.verify_stage(output, 'frames')
+                    subject.verify_stage(output, 'controls')
 
     def test_equal_byte_staged_symlink_is_refused(self):
         with tempfile.TemporaryDirectory() as name:
             output = Path(name)
-            subject.stage(output, 'frames')
+            subject.stage(output, 'controls')
             path = output / 'main.rs'
             actual = output / 'actual.rs'
             path.rename(actual)
             path.symlink_to(actual)
             with self.assertRaises(RuntimeError):
-                subject.verify_stage(output, 'frames')
+                subject.verify_stage(output, 'controls')
 
     def test_every_authored_assertion_and_cover_is_mandatory(self):
         for suite in subject.SUITES:
@@ -80,7 +80,7 @@ class StoreFrameAdmission(unittest.TestCase):
                         subject.validate_report(changed, suite, int(suite in subject.NEGATIVES), manifest)
 
     def test_unreachable_required_obligations_are_refused(self):
-        for suite in ('frames', 'retire', 'epoch'):
+        for suite in ('controls', 'epoch'):
             report, manifest = self.report(suite)
             for i, row in enumerate(report['verification_results']['results']):
                 for j, check in enumerate(row['checks']):
@@ -126,7 +126,7 @@ class StoreFrameAdmission(unittest.TestCase):
         self.assertEqual(calls, ['native', 'active', 'finish', *subject.SUITES])
 
     def test_dirty_checkout_rejects_before_any_tool_or_native_action(self):
-        for action in (lambda: subject.run('frames'), subject.native):
+        for action in (lambda: subject.run('controls'), subject.native):
             with patch.object(subject.run_receipt, 'checkout', side_effect=RuntimeError('dirty checkout')), \
                  patch.object(subject.kani.kani_install, 'capture') as tools, patch.object(subject.native_witness, 'compiler_identity') as compiler:
                 with self.assertRaisesRegex(RuntimeError, 'dirty checkout'):
