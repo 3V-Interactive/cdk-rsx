@@ -29,8 +29,13 @@ unsafe impl Memory for Image<'_> {
         let start = usize::try_from(offset).map_err(|_| Error::Bounds)?;
         let end = start.checked_add(input.len()).ok_or(Error::Bounds)?;
         if end > self.bytes.len() { return Err(Error::Bounds); }
-        // Same disjoint native-copy primitive as the qualified stable-I/O fixture.
-        unsafe { core::ptr::copy_nonoverlapping(input.as_ptr(), self.bytes.as_mut_ptr().add(start), input.len()); }
+        // Lawful zero fast path: compare every source byte before using memset.
+        // Other writes retain exact ordinary copying semantics.
+        if input == &[0u8; NODE_BYTES] {
+            unsafe { core::ptr::write_bytes(self.bytes.as_mut_ptr().add(start), 0, input.len()); }
+        } else {
+            unsafe { core::ptr::copy_nonoverlapping(input.as_ptr(), self.bytes.as_mut_ptr().add(start), input.len()); }
+        }
         let count = self.writes.get();
         self.offsets[count] = offset;
         self.writes.set(count + 1);
