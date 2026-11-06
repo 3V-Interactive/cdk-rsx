@@ -1,4 +1,4 @@
-//! Actual bounds/height consumers. Every production fanout is instantiated.
+// Actual bounds/height consumers. Every production fanout is instantiated.
 use super::*;
 
 fn check_height(fanout: usize, maximum_height: usize) {
