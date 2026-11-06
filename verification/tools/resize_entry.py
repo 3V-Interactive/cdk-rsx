@@ -36,11 +36,14 @@ RESIZE_REPORT = 'impl_AllocatorHeap/resize_proof/proof.json'
 # Checked clients call the checked inherent shadows, never these trait targets.
 ORIGINAL_GOALS = {'impl_PageSource_for_ResizeSource/' + name + '__refines.coma': ('refines',)
                   for name in ('allocate_pages', 'release_pages')}
-CONTROLS = ('wrong-guard', 'wrong-prefix', 'wrong-retirement', 'erasure')
+OWNER_CONTROLS = ('owner-refusal', 'owner-move')
+CONTROLS = ('wrong-guard', 'wrong-prefix', 'wrong-retirement', *OWNER_CONTROLS, 'erasure')
 NEGATIVE_REPORTS = {'wrong-guard': 'guard_selection_proof/proof.json',
-    'wrong-prefix': RESIZE_REPORT, 'wrong-retirement': RESIZE_REPORT}
+    'wrong-prefix': RESIZE_REPORT, 'wrong-retirement': RESIZE_REPORT,
+    **{control: 'owning_images/proof.json' for control in OWNER_CONTROLS}}
 SCOPE = ('Native64 ordinary<2,1> and hinted<3,2> Heap; fixed Layout(37,65536) to Layout(65537,65536); '
-         'checked full classifier/early-guard facts and selected-direct arms/resize suffix with explicit owned-run/provider premises; '
+         'checked full classifier/early-guard facts and selected-direct arms/resize suffix specialized to &mut ResizeSource; '
+         'resize takes priority as a parameter, owning caller supplies WritePriority(128)=MIXED; explicit owned-run/provider premises; '
          'MaybeUninit byte-state capabilities; NOT full entry/dispatch/slab/provider/Nyxus grow_zeroed theorem')
 
 
@@ -117,6 +120,19 @@ def mutate(proof, control):
     if control is None:
         return proof
     creusot.require(control in CONTROLS, 'Unknown resize control')
+    if control in OWNER_CONTROLS:
+        # Keep the actual aligned owner context, every original success/refusal
+        # frame and the real loan rejoin. Each outcome needs its own control.
+        old = ('    proof_assert!(image_outcome(refuse, *old_before, *new_before,\n'
+               '        states(old_image@), states(new_image@)));\n'
+               '    Some(!result.is_null())')
+        guard = 'refuse' if control == 'owner-refusal' else '!refuse'
+        assertion = '    proof_assert!(' + guard + ' ==> states(old_image@).len() != PAGE@);\n'
+        new = old.replace('    Some(!result.is_null())', assertion + '    Some(!result.is_null())')
+        body = creusot.function_body(proof, 'owning_images')
+        creusot.require(body.count(old) == 1 and proof.count(old) == 1,
+                        'Resize owner control anchor changed: ' + control)
+        return proof.replace(old, new)
     anchors = {
         'wrong-guard': ('proof_assert!(previous == None && next == None);',
                         'proof_assert!(previous != None || next != None);'),
