@@ -23,6 +23,11 @@ version commands. Its raw launcher can install default tools even for `--help`.
 Use `python3 verification/tools/kani.py tool-help` to inspect verifier options.
 Do not run setup/update/install from a component worktree or through a shared
 tool installation; the integration owner manages immutable tool changes.
+Kani-only runs must not source the SDK product compiler environment or call
+`rustup which` against a missing product toolchain. For an actual product build,
+the integration owner provisions the existing compiler first; set
+`RUSTUP_AUTO_INSTALL=0` before loading its environment. An absent compiler is a
+setup boundary, not permission for an implicit download.
 
 Commit concise explanations, specifications, harnesses and tool pins. Write
 generated solver output, translations, logs and counterexamples to ignored
