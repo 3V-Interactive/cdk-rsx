@@ -18,6 +18,12 @@ class MigrationShapeAdmission(unittest.TestCase):
         self.assertIn('.collect()', selected)
         self.assertIn('stable sorted-builder shape', selected)
 
+    def test_nonroot_node_minimum_and_distinct_nonroot_constructor_are_explicit(self):
+        self.assertIn('#[ensures(!root ==> fanout@ / 2 <= result@.len())]',
+                      (subject.PROOFS / 'vector.attrs').read_text())
+        self.assertIn('sum_with_separators(32, 255, false, 15, 31)',
+                      (subject.PROOFS / 'clients.rs').read_text())
+
     def test_all_production_fanouts_have_exact_positive_harnesses(self):
         subject.audit_proofs()
         self.assertEqual(subject.FANOUTS, tuple(range(4, 33, 2)))
