@@ -1,0 +1,15 @@
+product_sha256 = "ef8a693319b888f94a88c4d9fa24797a5bd367b06cec1e71bbd8a3ab50dfb291"
+reachable = ["base", "new", "release_span", "finish", "issue", "release", "lifecycle"]
+
+[fragments]
+initializer = "7f06877ad0ecfab275d652a686511dac96f934bab621db7663e97ab50530c93c"
+allocation_tail = "a968d01ddba11ebc274c7f68bb33afd32c643b9e17bdc790051fd05c98584a06"
+slab_lists = "29fbd071a1d82b6bfe3d24828039f44a16857dc6855850db7144722b0b72b345"
+small_release = "5d028e9870ecf6f3417ff39ca3c70c14560ec5b7b7f7bfed45bcde8a3e5d7b6c"
+
+[files]
+"slab-lifetime/double_release.rs" = "9ca1809004bacb33644b6e31cb111036fb1c3c22191514cc8c4b9aaa5e86a3a7"
+"slab-lifetime/harnesses.rs" = "564309e385421981301092369b6da1aa9b89dcb3bc5c536603e408a7b1cab11e"
+"slab-lifetime/native.rs" = "20399d979b32e775f00b336ecaa6ced12ed22fd3bb99f8aac8a60626296322e9"
+"slab-lifetime/negative.rs" = "5302fb2269cfa9a9b51d173e48039a2f57adee2738466e844f2ed976bc302699"
+"slab-lifetime/owned.rs" = "e07addc730087e5d091577fcbefe3757b41754b9e79177f3fbcb8e2aa985316d"
