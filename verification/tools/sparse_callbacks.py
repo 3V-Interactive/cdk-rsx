@@ -83,7 +83,8 @@ def root_frontend():
     before=snapshot(paths)
     out=kani.TEMP/('sparse-root-frontend-'+uuid.uuid4().hex[:8]);out.mkdir()
     (out/'src/memory').mkdir(parents=True)
-    (out/'src/lib.rs').write_text('#![feature(const_destruct)]\n#![allow(dead_code,unexpected_cfgs)]\nmod memory;\n')
+    (out/'src/lib.rs').write_text('#![feature(const_destruct)]\n#![allow(dead_code,unexpected_cfgs)]\n#[cfg(not(all(target_pointer_width="64",target_endian="little")))]\ncompile_error!("root callback proof requires native64 little-endian");\nmod stdlib;mod memory;\n')
+    (out/'src/stdlib.rs').write_bytes((PROOFS/'creusot/stdlib.rs').read_bytes())
     import provider_resource
     item=provider_resource.complete_item; memory=native_callbacks.MEMORY.read_text()
     trait=item(memory,'pub unsafe trait Memory')
