@@ -76,3 +76,13 @@ allocation observer still bounds the actual populations without enlargement.
 
 Initial conversion preparation had a Python authoring syntax error and its
 subsequent unregistered command stopped at argparse. Neither ran a verifier.
+
+The smaller adoption/omission history at `fbccb9ef` also capped with inherited
+list/ancestor bounds6/7. The next source tightens them to2 for the actual
+at-most-one pending entry and root-only ancestor walk; unwinding assertions
+remain checked, observer6/globalcomparison36/90s cap are unchanged. A separate
+actual create/convert/pending-drain caller uses Node's real nonunit empty child
+group and a unit-child target, checking target metadata, old binding refusal,
+ordinary-error drain and distinct source/target destructor counters. It has one
+ordinary native Box neighbor, not a persistent module-sibling proof. Neither
+checkpoint implies the complete parent+converted-child combined history.
