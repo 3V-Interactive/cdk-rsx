@@ -89,15 +89,21 @@ pub mod map {
         fn pack(&self)->[u8;6] {unimplemented!("not encoded as a nested map")}
         fn unpack(_:[u8;6])->Self {unimplemented!("not decoded as a nested map")}
         fn retire(self,storage:&mut dyn Storage)->Result<()> {
-            fn tree<K:HylixValue,V:HylixValue>(storage:&mut dyn Storage,block:Block)->Result<()> {
-                if block.is_null(){return Ok(())} let node=storage.read(block)?;
-                for index in 0..node.count {K::unpack(node.keys[index]).retire(storage)?;V::unpack(node.values[index]).retire(storage)?;}
-                if !node.leaf {for index in 0..=node.count {tree::<K,V>(storage,node.children[index])?;}}
-                storage.deallocate(block)
+            fn entries<K:HylixValue,V:HylixValue>(s:&mut dyn Storage,node:EncodedNode)->Result<()> {
+                for index in 0..node.count {K::unpack(node.keys[index]).retire(s)?;V::unpack(node.values[index]).retire(s)?;}Ok(())
             }
-            tree::<K,V>(storage,self.root)
+            if self.root.is_null(){return Ok(())}
+            let root=storage.read(self.root)?;
+            if !root.leaf {
+                for index in 0..=root.count {
+                    let block=root.children[index];let child=storage.read(block)?;
+                    model_leaf_embedding(child.leaf);entries::<K,V>(storage,child)?;storage.deallocate(block)?;
+                }
+            }
+            entries::<K,V>(storage,root)?;storage.deallocate(self.root)
         }
     }
+
     pub fn seed<V:HylixValue>(keys:[u8;5],values:[V;5])->Map<u8,V> {
         let [a,b,c,d,e]=values;
         let mut left=Node::leaf();left.entries.push((keys[0],a));left.entries.push((keys[1],b));
@@ -108,12 +114,18 @@ pub mod map {
         Map {root:must(with_storage(|s|Map::allocate_node(s,&root))),len:5,marker:PhantomData}
     }
     pub fn rows<V:HylixValue>(map:&Map<u8,V>)->std::vec::Vec<(u8,V)> {
-        fn walk<V:HylixValue>(block:Block,out:&mut std::vec::Vec<(u8,V)>) {
-            if block.is_null(){return} let n=must(with_storage(|s|s.read(block)));
-            for index in 0..n.count {if !n.leaf{walk(n.children[index],out)}out.push((u8::unpack(n.keys[index]),V::unpack(n.values[index])));}
-            if !n.leaf{walk(n.children[n.count],out)}
+        fn entries<V:HylixValue>(n:EncodedNode,out:&mut std::vec::Vec<(u8,V)>) {
+            for i in 0..n.count {out.push((u8::unpack(n.keys[i]),V::unpack(n.values[i])));}
         }
-        let mut out=std::vec::Vec::new();walk(map.root,&mut out);out
+        let mut out=std::vec::Vec::new();if map.root.is_null(){return out}
+        let n=must(with_storage(|s|s.read(map.root)));
+        if n.leaf {entries(n,&mut out)} else {
+            for i in 0..=n.count {
+                let child=must(with_storage(|s|s.read(n.children[i])));model_leaf_embedding(child.leaf);entries(child,&mut out);
+                if i<n.count {out.push((u8::unpack(n.keys[i]),V::unpack(n.values[i])));}
+            }
+        }
+        out
     }
     // Complete exact SDK map_build.rs is staged here by the runner.
     pub(super) mod build;

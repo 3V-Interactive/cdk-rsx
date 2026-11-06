@@ -2,17 +2,17 @@
 "migration-values/kani/values.rs" = "d6edda0ae3a71c467cee7827310f1c370c123dffcdae472fb217f3aed04ed933"
 "migration-values/kani/negative.rs" = "6cb593745896c5f6db325b285b3fac14c173a3b416e31698d8f77b1c5e7e9094"
 "migration-values/kani/vector.rs" = "12104e8b4daa9168059f50d3202eb0228ae3da9402ef20b3012fdf4a2349d791"
-"migration-values/contracts.rs" = "b10e95dbd71f03c68f5b46552b0531f3fdadbe1fe019b01fc5c1e81dd5edc267"
+"migration-values/contracts.rs" = "5319382345b167aab0a3255827d41c0b85d510c062e7bc467e39baef0dcc2cbc"
 
 [suites.migration-values-values]
-"proofs::actual_internal_tree_values_preserve_relation" = ["migration-values/kani/values.rs::actual_internal_tree_values_preserve_relation","migration-values/contracts.rs::model_node_capacity","migration-values/contracts.rs::model_fresh_slot","migration-values/contracts.rs::model_unique_release","migration-values/contracts.rs::model_key_bound","migration-values/contracts.rs::model_value_bound","migration-values/contracts.rs::model_child_bound","migration-values/contracts.rs::model_vector_room","migration-values/contracts.rs::model_vector_index","migration-values/contracts.rs::model_exclusive_access"]
+"proofs::actual_internal_tree_values_preserve_relation" = ["migration-values/kani/values.rs::actual_internal_tree_values_preserve_relation","migration-values/contracts.rs::model_node_capacity","migration-values/contracts.rs::model_fresh_slot","migration-values/contracts.rs::model_unique_release","migration-values/contracts.rs::model_key_bound","migration-values/contracts.rs::model_value_bound","migration-values/contracts.rs::model_child_bound","migration-values/contracts.rs::model_vector_room","migration-values/contracts.rs::model_vector_index","migration-values/contracts.rs::model_exclusive_access","migration-values/contracts.rs::model_leaf_embedding"]
 "proofs::empty_values_calls_no_converter" = ["migration-values/kani/values.rs::empty_values_calls_no_converter","migration-values/contracts.rs::model_exclusive_access"]
 
 [suites.migration-values-owner-negative]
 "proofs::moving_owner_is_not_retirement" = ["migration-values/kani/negative.rs::moving_owner_is_not_retirement","migration-values/contracts.rs::model_exclusive_access"]
 
 [suites.migration-values-key-body-negative]
-"proofs::actual_internal_tree_values_preserve_relation" = ["migration-values/kani/values.rs::actual_internal_tree_values_preserve_relation","migration-values/contracts.rs::model_node_capacity","migration-values/contracts.rs::model_fresh_slot","migration-values/contracts.rs::model_unique_release","migration-values/contracts.rs::model_key_bound","migration-values/contracts.rs::model_value_bound","migration-values/contracts.rs::model_child_bound","migration-values/contracts.rs::model_vector_room","migration-values/contracts.rs::model_vector_index","migration-values/contracts.rs::model_exclusive_access"]
+"proofs::actual_internal_tree_values_preserve_relation" = ["migration-values/kani/values.rs::actual_internal_tree_values_preserve_relation","migration-values/contracts.rs::model_node_capacity","migration-values/contracts.rs::model_fresh_slot","migration-values/contracts.rs::model_unique_release","migration-values/contracts.rs::model_key_bound","migration-values/contracts.rs::model_value_bound","migration-values/contracts.rs::model_child_bound","migration-values/contracts.rs::model_vector_room","migration-values/contracts.rs::model_vector_index","migration-values/contracts.rs::model_exclusive_access","migration-values/contracts.rs::model_leaf_embedding"]
 
 [suites.migration-values-vector]
 "proofs::finite_sequence_order_length_and_exact_moves" = ["migration-values/kani/vector.rs::finite_sequence_order_length_and_exact_moves","migration-values/contracts.rs::model_vector_room","migration-values/contracts.rs::model_vector_index","migration-values/contracts.rs::model_exclusive_access"]
