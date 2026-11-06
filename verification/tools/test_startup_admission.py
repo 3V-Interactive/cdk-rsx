@@ -3,6 +3,16 @@ import copy,tempfile,tomllib,unittest
 import startup_admission as s
 
 class StartupAdmission(unittest.TestCase):
+    def test_generated_host_inventory_rejects_missing_or_modified_inputs(self):
+        with tempfile.TemporaryDirectory() as name:
+            folder=Path(name)
+            for file in s.HOST_FILES:(folder/file).write_text('authored fixture '+file)
+            expected=s.host_runtime_snapshot(folder);s.verify_host_runtime(folder,expected)
+            file=folder/'wire-runtime.mjs';original=file.read_bytes();file.unlink()
+            with self.assertRaisesRegex(RuntimeError,'file inventory'):s.verify_host_runtime(folder,expected)
+            file.write_bytes(original+b'changed')
+            with self.assertRaisesRegex(RuntimeError,'host bytes'):s.verify_host_runtime(folder,expected)
+
     def test_node_hooks_are_removed_and_their_effective_absence_is_recorded(self):
         env={key:'unapproved hook' for key in s.NODE_SETTINGS};env['CARGO_BUILD_JOBS']='2'
         self.assertEqual(s.clear_node_options(env),{key:None for key in s.NODE_SETTINGS})

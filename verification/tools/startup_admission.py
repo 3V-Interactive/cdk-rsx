@@ -21,6 +21,7 @@ IC_CHECKS=(
     'declared owner conversion publishes V2 catalog; downgrade rejects at admission and V2 KEEP remains writable',
 )
 IC_REFUSALS=('constructor byte budget','bad-policy','undeclared-source','late callback error','published target rejects downgrade')
+HOST_FILES=frozenset(('wire-runtime.mts','wire-codec.mts','wire-runtime.mjs','wire-codec.mjs'))
 
 def clear_node_options(env):
     for name in NODE_SETTINGS:env.pop(name,None)
@@ -38,6 +39,14 @@ def validate_ic_result(record):
     kani.require(type(failures) is list and len(failures)==len(IC_REFUSALS)
         and all(type(f) is dict and set(f)=={'name','message'} and f['name']==name and type(f['message']) is str and f['message'] for f,name in zip(failures,IC_REFUSALS)),
         'Matching-target exact refusal inventory changed')
+
+def host_runtime_snapshot(directory):
+    kani.require(directory.is_dir() and not directory.is_symlink() and {p.name for p in directory.iterdir()}==HOST_FILES
+        and all(run_receipt.regular(directory/name) for name in HOST_FILES),'Generated IC host file inventory changed')
+    return {name:kani.sha(directory/name) for name in sorted(HOST_FILES)}
+
+def verify_host_runtime(directory,expected):
+    kani.require(host_runtime_snapshot(directory)==expected,'Generated IC host bytes changed')
 
 def output_dir(label):
     p=kani.TEMP/('startup-admission-'+datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%SZ')+'-'+label+'-'+uuid.uuid4().hex[:8])
@@ -192,17 +201,34 @@ def ic(out,unchanged,pocket_ic):
         exits.append({'name':name,'child_exit':built.returncode,'command':cmd})
     result=ROOT/'tests/tmp'/('startup-admission-'+uuid.uuid4().hex[:8]);result.parent.mkdir(exist_ok=True)
     node=Path(shutil.which('node')).resolve();node_sha=native_witness.executable_hash(node)
+    helper=ROOT/'cdk-rsx/ver1/tools/wire_runtime.py';helper_sha=kani.sha(helper)
+    tool=artifacts/'v1.wasm-tool';tool_sha=native_witness.executable_hash(tool)
+    generated_host=ROOT/'tests/pocketic/.generated'
+    generation=[sys.executable,str(helper),'--wasm-tool',str(tool),'--out-dir',str(generated_host),'--node',str(node)]
+    with(out/'host-runtime.stdout').open('w') as stdout,(out/'host-runtime.stderr').open('w') as stderr:
+        prepared=subprocess.run(generation,cwd=ROOT,env=env,stdout=stdout,stderr=stderr,timeout=30)
+    unchanged();kani.require(prepared.returncode==0,'Generic IC host runtime generation failed')
+    producer=json.loads((out/'host-runtime.stdout').read_text())
+    kani.require(producer['node']['path']==str(node) and producer['node']['sha256']==node_sha
+        and producer['outputs']==[str(generated_host/'wire-runtime.mjs'),str(generated_host/'wire-codec.mjs')],
+        'Generic IC host producer identity changed')
+    host_files=host_runtime_snapshot(generated_host)
+    def verify_host():
+        verify_host_runtime(generated_host,host_files);native_witness.executable_hash(tool,tool_sha)
+        native_witness.executable_hash(node,node_sha);kani.require(kani.sha(helper)==helper_sha,'IC host generator source changed')
+    verify_host()
     cmd=[str(node),str(ROOT/'tests/pocketic/root-authoring-lifecycle.mjs'),'--source-root='+str(ROOT),'--output='+str(result),'--pocket-ic='+str(binary)]
     for name in ('v1','v2','bad-policy','undeclared-source','trap-after-save'):cmd+=['--'+name+'='+str(artifacts/name)]
     print('STARTUP_POCKETIC',result,flush=True)
     with(out/'ic.stdout').open('w') as stdout,(out/'ic.stderr').open('w') as stderr:
         ran=subprocess.run(cmd,cwd=ROOT,env=env,stdout=stdout,stderr=stderr,timeout=300)
-    unchanged();minima_targets.verify_dependencies(ROOT/'tests/pocketic/node_modules',dependencies,dep_sha)
+    unchanged();verify_host();minima_targets.verify_dependencies(ROOT/'tests/pocketic/node_modules',dependencies,dep_sha)
     native_witness.executable_hash(node,node_sha)
     kani.require(ran.returncode==0,'Matching-target root lifecycle failed: '+str(out/'ic.stderr'))
     record=json.loads((result/'result.json').read_text());validate_ic_result(record)
     kani.require(record['runner_sha256']==kani.sha(ROOT/'tests/pocketic/root-authoring-lifecycle.mjs') and record['server']=={'path':str(binary),'sha256':kani.sha(binary)},'Matching-target runner/server identity changed')
-    return {'builds':exits,'run_exit':ran.returncode,'command':cmd,'output':str(result),'result_sha256':kani.sha(result/'result.json'),'node':{'path':str(node),'sha256':node_sha},'nodeSettings':node_settings,'nodeModules':{'path':str(dependencies),'sha256':dep_sha},'pocketIc':{'path':str(binary),'sha256':kani.sha(binary)},'environmentSources':environment_sources,'invocationEnvironment':invocation_environment,'canonicalRustupHome':str(ROOT/'cdk-rsx/ver1/.rustup')}
+    return {'builds':exits,'run_exit':ran.returncode,'command':cmd,'output':str(result),'result_sha256':kani.sha(result/'result.json'),'node':{'path':str(node),'sha256':node_sha},'nodeSettings':node_settings,'nodeModules':{'path':str(dependencies),'sha256':dep_sha},'pocketIc':{'path':str(binary),'sha256':kani.sha(binary)},'environmentSources':environment_sources,'invocationEnvironment':invocation_environment,'canonicalRustupHome':str(ROOT/'cdk-rsx/ver1/.rustup'),
+        'wireRuntime':{'generator':{'path':str(helper),'sha256':helper_sha},'tool':{'path':str(tool),'sha256':tool_sha},'node':producer['node'],'directory':str(generated_host),'files':host_files,'command':generation,'child_exit':prepared.returncode}}
 
 def run(action,pocket_ic=None):
     run_receipt.checkout(ROOT);out=output_dir(action);paths=sources();before=snapshot(paths)
