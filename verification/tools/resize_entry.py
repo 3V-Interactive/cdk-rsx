@@ -5,6 +5,7 @@ import argparse
 import datetime
 import fcntl
 import json
+import hashlib
 import re
 import subprocess
 import sys
@@ -15,6 +16,7 @@ import creusot_report
 import native_witness
 import provider_resource
 import run_receipt
+import trusted_items
 
 ROOT = creusot.ROOT
 PROOF = ROOT / 'verification/proofs/allocator/creusot/resize_entry.rs'
@@ -31,6 +33,12 @@ EXPECTED.update({
     **{'impl_AllocatorHeap/' + name + '_proof/proof.json': 'vc_' + name + '_proof'
        for name in ('allocate', 'release', 'resize')},
 })
+TRUST_PINS = {
+    'layout_size': 'bed7f1229d35357ba0bf09eded7ae2d5fe7774300269276f5915d880bc5a0201',
+    'layout_align': 'ee189d43f7db76b5434962b365eee82af3d4364d769c2b8f65c003a2ce47ff81',
+    'copy_bytes': 'd9f003b57603f65367bf5f1e52c893e969fb9325eb6aa13005daa744738d873a',
+    'overwrite_returned': '0a0685070e55338bbba7cacd554f9f98940aff0ad2e9ab9380302bd04bf4c504',
+}
 RESIZE_REPORT = 'impl_AllocatorHeap/resize_proof/proof.json'
 # These two original impl-generated trait invariants are classified, not proved.
 # Checked clients call the checked inherent shadows, never these trait targets.
@@ -71,9 +79,7 @@ STD_CONTRACTS = """extern_spec! {
 def audit(source, proof):
     code = re.sub(r'//[^\n]*', '', proof)
     attribute = r'#\[\s*(?:[A-Za-z_]\w*\s*::\s*)*'
-    trusted = [re.search(r'\bfn\s+(\w+)\b', code[match.end():]).group(1)
-               for match in re.finditer(attribute + r'trusted\s*\]', code)]
-    creusot.require(trusted == ['layout_size', 'layout_align', 'copy_bytes', 'overwrite_returned'],
+    creusot.require(trusted_items.trusted_functions(proof) == list(TRUST_PINS),
                     'Unexpected trusted function inventory')
     creusot.require(not re.search(r'\b(?:assume|admit|conjure)\s*!?\s*\(', code)
                     and not re.search(attribute + r'requires\(\s*false\s*\)\s*\]', code),
@@ -88,6 +94,10 @@ def audit(source, proof):
         body = ('{\n    unsafe { core::ptr::copy_nonoverlapping(source, destination, count) }\n}'
                 if name == 'copy_bytes' else '{\n    unsafe { core::ptr::write_bytes(pointer, value, count) }\n}')
         creusot.require(creusot.function_body(proof, name) == body, 'Raw primitive body changed: ' + name)
+    for name, digest in TRUST_PINS.items():
+        full = trusted_items.decorated_function(proof, name)
+        creusot.require(hashlib.sha256(full.encode()).hexdigest() == digest,
+                        'Unreviewed resize complete contract/body: ' + name)
     # This adapter is exactly the actual two early-return guards plus a null
     # fallthrough sentinel. It is explicitly not the complete production entry.
     prefix = creusot.function_body(provider_resource.complete_item(source, 'pub unsafe fn resize_layout('), 'resize_layout')
@@ -198,6 +208,7 @@ def run(translate=False, control=None):
     paths = list(dict.fromkeys([PROOF, SDK, ALLOCATION, FIXTURE, Path(__file__), Path(creusot.__file__),
         Path(creusot.__file__).with_suffix('.toml'), Path(creusot.__file__).with_suffix('.nix'),
         Path(creusot_report.__file__), Path(run_receipt.__file__), Path(provider_resource.__file__),
+        Path(trusted_items.__file__), Path(trusted_items.kani_obligations.__file__),
         *creusot.FRONTEND_PATCHES, *[creusot.PROOF_DIR / name for name in ('Cargo.toml', 'Cargo.lock', 'why3find.json')]]))
     before = {str(path.relative_to(ROOT)): creusot.sha(path) for path in paths}
     output = creusot.TEMP / ('resize-entry-' + datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%SZ')

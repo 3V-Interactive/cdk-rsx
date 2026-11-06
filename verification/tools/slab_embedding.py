@@ -14,6 +14,7 @@ import uuid
 import creusot
 import creusot_report
 import run_receipt
+import trusted_items as trusted_leaf
 import slab_allocation_fragment
 import slab_release_fragment
 import slab_embedding_native
@@ -38,19 +39,11 @@ SCOPE = ('Native64 little-endian ordinary Heap, classes0/15, supplied owned512-b
 
 
 def trusted_items(proof):
-    result = {}
-    for name in ('slab_parts_proof', 'slab_add', 'read_link', 'write_link', 'link_slab_import'):
-        marker = ('fn ' if name == 'slab_parts_proof' else 'unsafe fn ') + name + '('
-        item = complete_item(proof, marker)
-        pos = proof.index(item)
-        start = proof.rfind('#[trusted]', 0, pos)
-        creusot.require(start >= 0, 'Missing explicit slab trust leaf')
-        result[name] = proof[start:pos + len(item)]
-    return result
+    return {name: trusted_leaf.decorated_function(proof, name) for name in TRUST_PINS}
 
 
 def audit(proof, fixture):
-    creusot.require(len(re.findall(r'#\[\s*trusted\s*\]',proof)) == 5 and 'Ghost::conjure' not in proof
+    creusot.require(trusted_leaf.trusted_functions(proof) == list(TRUST_PINS) and 'Ghost::conjure' not in proof
         and not re.search(r'\b(?:assume|admit)\s*!?\(|extern_spec!', proof), 'Unchecked slab proof premise')
     creusot.require({n:hashlib.sha256(s.encode()).hexdigest() for n,s in trusted_items(proof).items()}
         == TRUST_PINS, 'Slab primitive/import contract or complete body changed')
@@ -159,7 +152,7 @@ def run(control=None, translate_only=False, imports=None):
     paths = list(dict.fromkeys([PROOF, FIXTURE, NATIVE, PRODUCT, Path(__file__), *slab_embedding_native.inputs(), *native_witness.INPUTS, Path(creusot.__file__),
         Path(slab_allocation_fragment.__file__), Path(slab_release_fragment.__file__),
         Path(creusot.__file__).with_suffix('.toml'), Path(creusot_report.__file__),
-        Path(run_receipt.__file__), ROOT / 'verification/tools/provider_resource.py',
+        Path(run_receipt.__file__), Path(trusted_leaf.__file__), ROOT / 'verification/tools/provider_resource.py',
         ROOT / 'verification/tools/creusot_frontend.py', *creusot.FRONTEND_PATCHES,
         *[creusot.PROOF_DIR / n for n in ('Cargo.toml', 'Cargo.lock', 'why3find.json')]]))
     before = {str(p.relative_to(ROOT)): creusot.sha(p) for p in paths}
