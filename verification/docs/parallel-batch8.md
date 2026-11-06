@@ -15,7 +15,7 @@ qualified result. Earlier proof identities and limits remain in
 | B8-3 VecBounds/sparse callback | Merged scoped qualification | [Actual sparse query admission](workstreams/vec-bounds-batch8.md); callback resource bridge remains open |
 | B8-4 Owned buddy acquisition | Merged scoped qualification | [Supplied-owner existing-bin transition](workstreams/buddy-owner-batch8.md) |
 | B8-5 Slab embedding | Active in isolated worktree | Actual free-word/cell and populated-list resource frames |
-| B8-6 Direct resize | Active in isolated worktree | Full ordinary/hinted entry and initialized/uninitialized byte state |
+| B8-6 Direct resize | Merged named fallback | [Ordinary/hinted selected-direct MaybeUninit composition](workstreams/resize-entry-batch8.md); full entry and grow_zeroed remain open |
 | B8-7 Stable authority | Merged scoped qualification | [Actual lease clients](workstreams/stable-authority-batch8.md), under a supplied native byte authority |
 | B8-8 Hylix coherence | Merged scoped qualification | [Local dirty-index coherence](workstreams/hylix-coherence-batch8.md); map embedding and formal finish remain open |
 | B8-9 Minima generations/partition | Merged scoped qualification | [Separate generation components](workstreams/minima-generations-batch8.md); page partition remains open |
@@ -167,3 +167,20 @@ The only shared proof edit is a checked, erased validator prefix assertion.
 Direct callback translation and finite native execution retain their separate
 unqualified/frontend and native-only status. General callback ownership remains
 open. Store's seven root integration tests also pass.
+
+B8-6's named fallback merged after root source review, exact independent
+inventory/report reconsumption (12 reports/96 goals/96 closed leaves), all three
+logical controls, strict generic-copy erasure rejection and native compiler/
+source/artifact checks for twelve full-SDK cases. Astra's separate read-only
+delta review found no blocker for that selected-direct scope. Both ordinary
+and hinted receivers preserve initialization/value states, replacement-tail
+frames and old-token retirement/refusal through real supplied image loans.
+Unsupported full-entry frontend syntax and the actual Nyxus backend/grow_zeroed
+bridge remain explicitly open. All nine root new/N7 integration tests pass.
+
+Independent Astra MAX review at `b7a223f3` found no theorem-soundness blocker in
+the eight-component snapshot, plus two narrow admission repairs and one stale
+entrypoint description. Root fixed the prose; an isolated assurance worker is
+qualifying parsed-manifest and exact negative-site binding repairs. Actual
+Opus 5.5 MAX is reviewing the same immutable snapshot through read-only tools.
+Neither review is a proof run or a new runtime finding.
