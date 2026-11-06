@@ -49,6 +49,8 @@ fn owned_payload(value: u8, fail: bool) -> Result<(), PayloadError> {
         assert!(view.contains_query(PAGE_BYTES * 2..PAGE_BYTES * 2, metadata));
         assert!(view.contains_query(PAGE_BYTES * 5..PAGE_BYTES * 5, metadata));
         assert!(!view.contains_query(PAGE_BYTES * 2 + 1..PAGE_BYTES * 2 + 1, metadata));
+        assert!(!view.contains_query(usize::MAX..0, metadata));
+        assert!(usize::MAX.checked_add(1).is_none());
         // Keep the admitted query result as the actual control-flow decision.
         // Checked additions and query effects are not supplied as premises.
         let offset = PAGE_BYTES + 7usize;
@@ -62,16 +64,18 @@ fn owned_payload(value: u8, fail: bool) -> Result<(), PayloadError> {
         // Only the existing exclusive payload permission can create this slice.
         // The Copy descriptor and the accepted query grant no permission.
         let payload_pointer = core::ptr::slice_from_raw_parts_mut(payload_start, PAGE_BYTES * 4);
-        let payload = unsafe { Perm::as_mut(payload_pointer, ghost!(&mut *payload_permission.inner)) };
+        ghost_let!(mut payload_token = &mut *payload_permission.inner);
+        let payload = unsafe { Perm::as_mut(payload_pointer, ghost!(&mut **payload_token)) };
         let original_payload = snapshot!(payload@);
         let (selected_page, neighbors) = payload.split_at_mut(PAGE_BYTES);
         let root_pointer = core::ptr::slice_from_raw_parts_mut(base as *mut u8, ROOT_BYTES);
-        let root = unsafe { Perm::as_mut(root_pointer, ghost!(&mut *root_permission.inner)) };
+        ghost_let!(mut root_token = &mut *root_permission.inner);
+        let root = unsafe { Perm::as_mut(root_pointer, ghost!(&mut **root_token)) };
         root[0] = 0x5au8;
         neighbors[7] = 0x77u8;
         // These independent live Rust references remain usable across callback.
         let result = if accepted {
-            write_window(selected_page, 7..8, |window| {
+            write_window(selected_page, offset - PAGE_BYTES..end - PAGE_BYTES, |window| {
                 window[0] = value;
                 if fail { Err(PayloadError::Rejected) } else { Ok(23usize) }
             })
@@ -87,7 +91,9 @@ fn owned_payload(value: u8, fail: bool) -> Result<(), PayloadError> {
         drop(root);
         drop(selected_page);
         drop(neighbors);
+        drop(payload_token);
         drop(payload_permission);
+        drop(root_token);
         proof_assert!(root_permission.inner.val_unsized()@[0] == 0x5au8);
         drop(root_permission);
         drop(rest_permission);
@@ -99,6 +105,8 @@ fn owned_payload(value: u8, fail: bool) -> Result<(), PayloadError> {
     let bytes = image;
     assert!(bytes[PAGE_BYTES + 7] == value);
     assert!(bytes[0] == 0x5au8 && bytes[PAGE_BYTES * 2 + 7] == 0x77u8);
+    proof_assert!(forall<i> 0 <= i && i < bytes@.len() && i != 0
+        && i != PAGE_BYTES@ + 7 && i != PAGE_BYTES@ * 2 + 7 ==> bytes@[i] == original[i]);
     Ok(())
 }
 
