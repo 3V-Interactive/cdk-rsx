@@ -8,8 +8,21 @@ ROOT = creusot.ROOT
 PROOFS = ROOT / 'verification/proofs/index-delta/creusot'
 PRODUCT = ROOT / 'ashroot/src/index.rs'
 BACKEND = ROOT / 'ashroot/src/backend/mod.rs'
-EXPECTED = {}
-ORIGINAL = {}
+EXPECTED = {
+    'impl_Change_K/changed_checked/proof.json': 'vc_changed_checked_K',
+    'apply_checked/proof.json': 'vc_apply_checked_K',
+    'owning_lifecycle/proof.json': 'vc_owning_lifecycle_S',
+    'unchanged_key/proof.json': 'vc_unchanged_key_S',
+    'constructed_lifecycle/proof.json': 'vc_constructed_lifecycle',
+    'impl_OrderedStorage_for_Fixture/insert/proof.json': 'vc_insert_Fixture',
+    'impl_OrderedStorage_for_Fixture/remove/proof.json': 'vc_remove_Fixture',
+    'impl_OrderedStorage_for_Fixture/insert__refines/proof.json': 'refines',
+    'impl_OrderedStorage_for_Fixture/remove__refines/proof.json': 'refines',
+}
+ORIGINAL = {
+    'impl_Clone_for_Change_K/clone.coma': ('vc_clone_K','vc_clone_Option_K','vc_clone_Change_K'),
+    'impl_Clone_for_Change_K/clone__refines.coma': ('refines',),
+}
 SCOPE = ('native64; exact complete Change::changed/apply executable bodies under projected lawful key/OrderedStorage context; '
          'explicit exact set insert/remove and erased invocation-counter laws; '
          'no Btree/backend/engine ownership, arbitrary key codec/projection, uniqueness/batch/FK theorem')
@@ -82,6 +95,11 @@ def run(control=None, translate_only=False):
     if translate_only:
         print('FRONTEND_ONLY_NOT_QUALIFIED',output,flush=True);return output
     translation = output/'verif/page_pool_creusot_rlib'; root = translation/'proof'
+    for path in root.rglob('*.coma'):
+        text = path.read_text()
+        programs = re.findall(r'(?m)^let\s+([A-Za-z_][A-Za-z0-9_']*)', text)
+        creusot.require(not any(re.search(r'(?:^|_)Change(?:_|$)', name) or re.match(r'changed_(?!checked)', name) for name in programs)
+            and not re.search(r'\bdyn_Clone_[A-Za-z0-9_]*Change', text), 'Unchecked Change helper imported')
     inventory = creusot_report.goal_inventory(root,EXPECTED,creusot.TOOL/'bin/why3',load_paths=[creusot.TOOL/'share/why3find/packages/creusot'],config=creusot.TOOL/'creusot_why3.conf',cwd=output,env=env,output_dir=output/'goal-inventory',translation_root=translation,original_source_goals=ORIGINAL)
     unchanged()
     with (output/'run.log').open('a') as log:
