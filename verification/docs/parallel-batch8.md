@@ -88,6 +88,12 @@ both exact negatives and the body-binding control pass. The complete SDK native
 client and its duplicate-view/ownership-move controls also pass, as do 20 focused
 tests. This is a native64 supplied-authority component, not an IC-world or full
 engine theorem. B8-9 starts from this integration in a fresh private worktree.
+Root's 20 focused integration tests also pass. Root reconsumed all five final
+lease/native/control source and staged inventories, emitted Kani checks,
+designated diagnostics and native artifact hashes. After merged/clean,
+available-lock and accessible-process audits, the completed stable worktree and
+generated output were removed; its existing offline dependency cache was copied
+to B8-9's private cache before cleanup.
 
 Root independently reconsumed B8-1's six final staged-input inventories, both
 Kani reports, four Verus reports/designated diagnostics and paired Minima
