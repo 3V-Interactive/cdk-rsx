@@ -69,3 +69,9 @@ Context/Active/frame finalization and typed guard drops still execute. Eventual
 Core destruction remains outside that theorem and executes in the full-SDK
 native complement. This changes proof scope, not production implementation or
 its destructor body.
+
+Checked fixture assertions independently require the actual Core::default
+postconditions (healthy, absent provider, empty destructor map) and each actual
+new Context's empty FrameRecords before consuming them. These are executable,
+fully inventoried assertions about real fields, with no assume or unchecked
+operation. They admit no global ownership flag or replacement carrier.

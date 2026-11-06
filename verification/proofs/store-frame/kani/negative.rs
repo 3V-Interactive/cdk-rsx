@@ -3,9 +3,12 @@
 fn negative_other_store_can_enter_during_shared_read() {
     let owner = TypedOwner::new(7);
     let store = Store::default();
+    assert!(store.fixture_constructor_state(), "actual default Core is healthy with absent provider and empty destructor map");
     let root = supplied(&store, &owner);
     let other = Store::default();
+    assert!(other.fixture_constructor_state(), "actual neighbor Core is healthy with absent provider and empty destructor map");
     store.read(|scope| {
+        assert!(scope::records_empty(scope), "actual new Context owns empty FrameRecords");
         let guard = root.read(scope, &KEY)?;
         let nested = other.with(|_| Ok(()));
         assert!(*guard == 7, "negative retains real read view");
@@ -20,6 +23,7 @@ fn negative_other_store_can_enter_during_shared_read() {
 #[kani::unwind(4)]
 fn negative_forgotten_loan_passes_fence() {
     let store = Store::default();
+    assert!(store.fixture_constructor_state(), "actual default Core is healthy with absent provider and empty destructor map");
     let result = scope::forgotten_fence(&store);
     assert!(result == Err(Error::Borrowed), "actual forgotten loan refuses completion");
     kani::cover!(result == Err(Error::Borrowed), "forgotten loan refusal is reachable");
@@ -32,10 +36,12 @@ fn negative_forgotten_loan_passes_fence() {
 fn negative_stale_binding_reads_after_epoch_change() {
     let owner = TypedOwner::new(7);
     let store = Store::default();
+    assert!(store.fixture_constructor_state(), "actual default Core is healthy with absent provider and empty destructor map");
     let old = supplied(&store, &owner);
     store.update(old.identity, |s| s.binding_epoch = 2).unwrap();
     let next = ModuleRef { binding_epoch: 2, ..old };
     store.read(|scope| {
+        assert!(scope::records_empty(scope), "actual new Context owns empty FrameRecords");
         let stale = old.read(scope, &KEY);
         assert!(*next.read(scope, &KEY)? == 7, "negative retains typed payload after epoch metadata change");
         kani::cover!(stale.as_ref().err() == Some(&Error::Stale), "old epoch refusal is reachable");

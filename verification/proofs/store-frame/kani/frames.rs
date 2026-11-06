@@ -4,9 +4,12 @@ fn actual_read_frame_derives_global_exclusion_for_typed_aliases() {
     let value: u64 = kani::any();
     let owner = TypedOwner::new(value);
     let store = Store::default();
+    assert!(store.fixture_constructor_state(), "actual default Core is healthy with absent provider and empty destructor map");
     let root = supplied(&store, &owner);
     let other = Store::default();
+    assert!(other.fixture_constructor_state(), "actual neighbor Core is healthy with absent provider and empty destructor map");
     store.read(|scope| {
+        assert!(scope::records_empty(scope), "actual new Context owns empty FrameRecords");
         assert!(scope::active_matches(scope) && scope::mode(scope), "actual read context owns global active pointer and mode");
         let first = root.read(scope, &KEY)?;
         let second = root.read(scope, &KEY)?;
@@ -27,8 +30,10 @@ fn actual_read_frame_derives_global_exclusion_for_typed_aliases() {
 fn actual_write_frame_preserves_dynamic_counter_on_failed_alias() {
     let owner = TypedOwner::new(kani::any());
     let store = Store::default();
+    assert!(store.fixture_constructor_state(), "actual default Core is healthy with absent provider and empty destructor map");
     let root = supplied(&store, &owner);
     store.with(|scope| {
+        assert!(scope::records_empty(scope), "actual new Context owns empty FrameRecords");
         assert!(!scope::mode(scope) && scope::active_matches(scope), "actual write frame creates active write mode");
         let writer = root.write(scope, &KEY)?;
         assert!(root.read(scope, &KEY).err() == Some(Error::Borrowed), "write frame dynamically excludes aliases");
@@ -46,9 +51,12 @@ fn actual_write_frame_preserves_dynamic_counter_on_failed_alias() {
 fn actual_error_completion_releases_active_for_neighbor_context() {
     let owner = TypedOwner::new(7);
     let store = Store::default();
+    assert!(store.fixture_constructor_state(), "actual default Core is healthy with absent provider and empty destructor map");
     let root = supplied(&store, &owner);
     let other = Store::default();
+    assert!(other.fixture_constructor_state(), "actual neighbor Core is healthy with absent provider and empty destructor map");
     let result: Result<()> = store.with(|scope| {
+        assert!(scope::records_empty(scope), "actual new Context owns empty FrameRecords");
         assert!(scope::fence(scope).is_ok(), "empty write frame has no outstanding loan");
         Err(Error::Conversion)
     });

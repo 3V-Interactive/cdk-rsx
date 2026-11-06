@@ -22,3 +22,6 @@ pub(super) fn admit_pending(scope: &Scope<'_>, pointer: *mut PhysicalModule<M>) 
     scope.cx.pending.borrow_mut().push(Pending { identity, destroy: release::<M> });
     ModuleRef { identity, pointer, binding_epoch: 1, marker: PhantomData }
 }
+pub(super) fn records_empty(access: &impl Access) -> bool {
+    context(access).records.fixture_empty()
+}
