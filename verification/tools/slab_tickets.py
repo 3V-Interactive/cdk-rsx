@@ -45,7 +45,13 @@ def audit(proof, fixture):
     creusot.require(trusted_leaf.trusted_functions(proof) == list(names), 'Unexpected ticket trust leaf')
     creusot.require('Ghost::conjure' not in proof and not re.search(r'\b(?:assume|admit)\s*!?\(|extern_spec!|#\[[^\]]*\b(?:ignore|external_body)\b',proof),
                     'Unchecked ticket premise')
-    creusot.require(not re.search(r'\.\s*(?:pop_allocate|bump_allocate|nonfinal_release|link_slab|unlink_slab)\s*\(',proof),
+    erasures=['<*mut u8>::add','<*mut u16>::read','<*mut u16>::write',
+              'super::Heap::unlink_slab','super::Heap::link_slab','super::Heap::pop_allocate',
+              'super::Heap::bump_allocate','super::Heap::nonfinal_release']
+    creusot.require(re.findall(r'#\[erasure\(([^\n]+)\)\]',proof)==erasures,
+                    'Ticket source correspondence set changed')
+    ordinary=re.sub(r'#\[erasure\([^\n]+\)\]','',proof)
+    creusot.require(not re.search(r'\b(?:pop_allocate|bump_allocate|nonfinal_release|link_slab|unlink_slab)\s*\(',ordinary),
                     'Ticket proof calls an unchecked source target')
     creusot.require(hashlib.sha256(fixture.encode()).hexdigest() == FIXTURE_PIN, "Ticket native projection fixture changed")
     link=complete_item(proof,'    unsafe fn link_import(')
