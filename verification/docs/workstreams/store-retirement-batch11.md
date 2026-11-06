@@ -47,3 +47,11 @@ PYTHONPATH=verification/tools python3 -B -m unittest test_store_retirement
 python3 -B verification/tools/store_retirement.py audit \
   --output /original/run --seal-sha256 ORIGINAL_SEAL
 ```
+
+The first frozen full two-generation pending-loop composition at `565e5cc5`
+reached the normal90-second cap (90.198s, 24.7million variables). No result was
+admitted. The next source-preserving checkpoint selects exactly one production
+loop iteration, changing its break to a false return and returning true after
+the unchanged dispatch. It checks parent removal and actual descendant enqueue
+without unrolling the second destruction. A separately supplied owned leaf drain
+is a distinct successor contract; it is not a combined history theorem.

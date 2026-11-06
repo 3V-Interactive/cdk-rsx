@@ -1,9 +1,10 @@
 [files]
-"store-retirement/kani/negative.rs" = "1f86d541b0a38256467a0d4bc1cbca1b8a7b90062fea087fe2d154916dc971de"
-"store-retirement/kani/positive.rs" = "c4c38ee3a4d7ee82bc41c88c33b43c816c27b017034891a697308cf12ca2ea15"
+"store-retirement/kani/negative.rs" = "1f85264a8406586ae0aedcf0b2beb2d805f976586ba33f1e5b5280f768390556"
+"store-retirement/kani/positive.rs" = "f897133727b0116b09af5b3c80e2304a8770c32dbd99ad66269ac4bc7f82b626"
+"store-retirement/kani/step.rs" = "4533cbf56ac9f6aa32848c11a70cfac31155b8f90cee0536767870c5dbb77f9f"
 
-[suites.store-retirement-subtree]
-"proofs::actual_pending_drain_retires_parent_then_descendant" = ["store-retirement/kani/positive.rs::actual_pending_drain_retires_parent_then_descendant"]
+[suites.store-retirement-step]
+"proofs::actual_parent_retirement_step_enqueues_owned_descendant" = ["store-retirement/kani/positive.rs::actual_parent_retirement_step_enqueues_owned_descendant"]
 
-[suites.store-retirement-subtree-negative]
-"proofs::negative_pending_drain_keeps_descendant_live" = ["store-retirement/kani/negative.rs::negative_pending_drain_keeps_descendant_live"]
+[suites.store-retirement-step-negative]
+"proofs::negative_parent_retirement_loses_descendant" = ["store-retirement/kani/negative.rs::negative_parent_retirement_loses_descendant"]
