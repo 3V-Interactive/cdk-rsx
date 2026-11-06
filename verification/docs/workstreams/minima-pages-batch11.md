@@ -1,0 +1,42 @@
+# Actual Minima owning-page connections — batch 11
+
+This lane starts at factory `c95e4ec5`, SDK
+`16bbcc1f2f4a312631cad3ce74c6b2f044d09cd3`. No SDK implementation changes.
+This initial source is a feasibility checkpoint, not a qualified result.
+
+The [runner](../../tools/minima_pages.py) retains complete actual Root, Block,
+PageDirectory, Collection, Shared, Arena and HylixMemory declarations and
+selected complete source methods. Rc/RefCell adapters are not erased. Nyxus's
+allocator parameter uses Global; its allocation-origin theorem remains open.
+Storage declarations/default methods and actual PageSink implementations stay
+present. Unused Fixed/NyxusData interpretation implementations and formatting/
+startup paths are projected away; no selected algorithm body is rewritten.
+
+The supplied initial state has two actual Collection owner rows and three live
+pages: one raw Block for the first owner, a directory page for the second and
+one retained Hylix linear page. Owner generations5/17 and physical generations
+7/13/19 remain distinct. A genuine fresh initialized four-page mutable native
+slice supplies the sole byte authority. Its exact length is an explicit,
+satisfiable Kani input-resource condition. The ordinal physical-page embedding,
+populated constructor state and canonical domain marker are fixture premises;
+this is not a proof of Arena::format, fresh growth or IC-world admission.
+
+The first owning caller consumes/disarms the actual raw Block into the first
+directory, executes actual truncation and owner retirement, preserves the
+second directory and linear mapping, and rejoins the original byte image after
+actual provider consumption. Point observations range over arbitrary original
+bytes; no full65KiB payload loop or sparse no-byte observer replaces the owner.
+
+The provider's writer includes the exact B10 Image declaration/write body and
+adds only a unit-error adapter and nonowning I/O counters. This source inclusion
+alone imports no historical theorem. Actual reused clear/publication and any
+fresh B10 producer connection remain subsequent work until separately checked.
+Protocol metadata does not grant physical payload permission. Compiler/std/
+verifier semantics, native64 target and the stated lower resource remain TCB.
+
+Use the already provisioned immutable tools and private caches; no installation,
+source-tree toolchain retargeting, cap increase or disabled check is permitted.
+All authored assertions/covers, original source fragments, canonical staged
+bytes, fixed command/environment settings, actual child exits and reports are
+bound before and after execution. Raw outputs stay ignored. Confirmed runtime
+fixes remain2; harness/tool repairs are separate.
