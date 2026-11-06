@@ -10,8 +10,8 @@ a qualified result; historical checkpoints retain their original identities.
 | Workstream | Initial assignment |
 | --- | --- |
 | B9-1 Sparse byte callbacks | First wave: same-image origin and loan handoff |
-| B9-2 Buddy-to-slab span | First wave: small-order span, then typed header |
-| B9-3 Slab-owned tickets | Queued under supplied span; agree B9-2 interface |
+| B9-2 Buddy-to-slab span | Merged: small-order owned spans and alignment; typed header remains open |
+| B9-3 Slab-owned tickets | Active under supplied span; exact parent-lifetime capability transfer |
 | B9-4 Hylix pooled buffers | Merged: three actual owning clients; full-128 formal history remains open |
 | B9-5 Minima page publication | Merged: bounded actual call protocol; physical byte theorem remains open |
 | B9-6 Store physical binding | Active: supplied typed cell and actual loans |
@@ -49,6 +49,19 @@ is removed after process/lease audits with completed worktrees. No push or
 external deployment is part of this batch.
 
 ## First merged components
+
+[Small-order buddy spans](workstreams/buddy-slab-span-batch9.md) qualify at
+`2d7fa9a7079a9d8b2b84508e42a54e2ae8e904ec`, SDK16: 16 reports/100 inventoried
+goals/253 closed leaves, independent order-0/order-1 origin and complement
+controls, exact erasure rejection and four native allocator-source cases.
+Root reconsumed the complete raw inventories/reports and every numeric/bitmap/
+bin producer, source/configuration/compiler ticket at that original code freeze,
+then verified native artifacts and the same-source header frontend rejection.
+This historical reconsumption performed no new proof run or receipt relabelling;
+the notes branch was restored afterward. Sixteen focused tests pass on main.
+All intermediate split summaries, relative origin, exact extent, absolute
+alignment and owner rejoin are covered in the supplied singleton-page scope.
+The actual header initializer still hits `Repeat`; typed slab handoff is open.
 
 [Hylix pooled buffers](workstreams/hylix-pool-batch9.md) qualify at factory
 `dc72eb983df777263c20c135148586de92741658`, SDK16: three actual owning clients,
