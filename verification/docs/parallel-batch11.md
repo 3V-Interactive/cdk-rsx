@@ -75,9 +75,17 @@ merge. No SDK implementation changed; the runtime-fix counter remains two.
 | Lane | Qualified factory | Accepted export and retained boundary |
 | --- | --- | --- |
 | B11-B [Hylix caches](workstreams/hylix-cache-batch11.md) | `c8a81a21` | Actual sixteen-entry cache/codec methods, owned supplied byte-provider effects and exact publication/refusal/discard histories; header state callers fix slot 1/neighbor 5 and retain 48 symbolic generation bits. Full-u64 hash geometry is separate; actual WorkingSet and general engine histories remain outside. |
+| B11-C [Store children](workstreams/store-children-batch11.md) | `30f50993` | Actual root/group construction, four-cell attach/take/clear and refusal transitions, and one created empty-group orphan's retirement. Genuine Global cells, a six-extent observer and supplied tree state remain explicit; recursive retirement, replacement, full Context/frame completion and general Nyxus ownership are not inferred. |
 | B11-I [Migration shape](workstreams/migration-shape-batch11.md) | `0ac32a53` | Actual height/bounds for all fifteen production fanouts and arbitrary u64 counts; separate strict-erasure complete Vec distribution, occupancy, nonroot arity and sum under compatible supplied child bounds. Actual bounds-to-distribution and recursive build/ownership composition remain open. |
 
-The initial merged pair passes 34 focused admission/hygiene tests. This is
+The first three merged components pass 44 focused admission/hygiene tests. This is
 integration testing of the verification machinery, not a fresh combined solver
 result or a runtime-correctness percentage. Later components and complete batch
 checks will be recorded here as their reviews finish.
+
+After review and merge, root checked clean factory/SDK identities, merged branch
+ancestry, same-owner process arguments/environment/working directories and free
+component leases, then removed the completed B/C/I worktrees, SDK clones,
+private caches, generated evidence and local branches. Their committed notes and
+producer identities remain. Active E/F/G worktrees and immutable shared tools
+were preserved.
