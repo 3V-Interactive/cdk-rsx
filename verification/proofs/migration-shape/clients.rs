@@ -26,10 +26,10 @@ pub fn sum_with_separators(fanout:usize, count:u64, root:bool, min_child:u128, m
 
 /// Construct real outputs on both sides of the root/nonroot distinction,
 /// including a maximum-width count. No caller premise is assumed here.
-#[ensures(result == (4u128, 18446744073709551615u128, 7u128))]
+#[ensures(result == (4u128, 18446744073709551615u128, 255u128))]
 pub fn reachable_cases() -> (u128,u128,u128) {
     let uneven = sum_with_separators(4, 4, true, 1, 3);
     let full_width = sum_with_separators(4, u64::MAX, true, 2147483647, 4611686018427387903);
-    let nonroot = sum_with_separators(4, 7, false, 1, 3);
+    let nonroot = sum_with_separators(32, 255, false, 15, 31);
     (uneven, full_width, nonroot)
 }
