@@ -2,8 +2,9 @@
 
 B11-H starts at factory `af8769d82`, SDK
 `16bbcc1f2f4a312631cad3ce74c6b2f044d09cd3`. Product implementation is
-unchanged. Qualification of the final frozen cohort and independent review are
-pending; earlier pilots are not substituted for that producer.
+unchanged. Qualified factory: `e18140ba3265c81932a64f307bb62907df2d61a1`,
+same SDK. Root independently reconsumed all five original artifacts before
+this notes-only closure. Earlier pilots retain their original identities.
 
 ## Checked contracts and boundary
 
@@ -92,3 +93,48 @@ Initial conversion preparation had a Python authoring syntax error and an
 unregistered command stopped at argparse; neither ran a verifier. No SDK/runtime
 bug is confirmed; runtime-defect counter remains2. Formal conversion composition
 and complete Store frame destruction remain future work.
+
+
+## Independently reviewed qualification
+
+The original `all` driver exits **0**. Both positives pass all14 authored
+assertions and two mandatory covers: parent step8/1 and independent leaf drain6/1.
+Actual child exits are0/0 (68.885s/46.833s). Each semantic negative exits1 at
+exactly its designated authored failure, with the other checks admitted and its
+cover reached:9/1 and7/1 authored assertions/covers (81.821s/56.589s).
+The actual-destructor body control rejects canonical source; it runs no solver.
+Default pointer, bounds, allocation, overflow and unwinding checks remain active.
+These are the two separate finite contracts above, not the capped combined trace.
+
+All original ignored outputs share prefix `verification/tmp/store-retirement-`.
+Map `store-retirement-final-map.json` has SHA256
+`d5cc28571a691b6df004284eda897dc7542821671d882b08150c7c200750ff37`.
+The original `store-retirement-final-all.log` has SHA256
+`46b7c2f5c6fe400da636cc854108e7d53c4c62ef195c3af63fe44689ca2730a5`.
+`store-retirement-final-driver.json` records actual outer/child exits and
+independent authored inventories. All five originals were locally reconsumed,
+then independently reconsumed by root at the qualified code identity.
+
+| Check | Original output suffix | Completion seal SHA256 |
+| --- | --- | --- |
+| Actual destructor body | `destruction-body-b6db6be4` | `a0e1ed66f9ecf4c748fbfd69508537df076b4920701396ab98a8903a1991461a` |
+| Parent destruction/enqueue step | `step-59cb696a` | `f0c60c8610c5bbbeea0a379e05f4b496f4e77175a2cd161ba6f97b87cc6d4f5b` |
+| Independent owned leaf drain | `drain-392c5708` | `5cead9c1812fc0fc709d9720d9eef520a5131c8e208f7fc06ba18a84d40d5dcc` |
+| False lost enqueue | `step-negative-237f6718` | `44dac9800ca28eee23f18c0383681aced2c37470cc0978421e8e6caa05fcd24e` |
+| False omitted destructor | `drain-negative-374e6a2c` | `62a6dfce8665e82d41fe4e66ce9571f8d75f77525ed18c3cc86f7c7bcdd16142` |
+
+Root checked canonical reconstruction, complete input/tool/source closure,
+fixed argv/cwd/environment, complete report inventories, actual exits and exact
+control classification, then rechecked source/checkout/seals after readmission.
+This audit ran no new solver or compiler. The prior read-only peer review found
+no ownership/source/inventory blocker within the two separate declared contracts;
+its original-checkout receipt hardening was applied before final freeze.
+
+All11 focused admission tests, documentation/index checks and whitespace checks
+pass. Factory and SDK were clean through qualification. No owned proof processes
+or held component lease remain. Original evidence is preserved for integration
+cleanup; no generated evidence is committed. Conversion callers remain research
+and excluded from `all`; the complete combined pending/upgrade history, natural
+Context completion and IC boundary remain open. SDK and runtime-defect counter2
+are unchanged; historical qualification identities remain authoritative after
+this Markdown-only closure.
