@@ -64,8 +64,9 @@ fn owning(class: usize, bump: u16) {
     user0[0].write(0xc0);
     assert_eq!(unsafe { user2[0].assume_init() }, 0x5a);
     assert_eq!(unsafe { padding2[width - request - 1].assume_init() }, 0xd2);
-    // End both requested and padding reborrows before releasing this stride.
-    let _ = user2; let _ = padding2;
+    // The checks above are the last uses of user2 and padding2. Their native
+    // reference lifetimes end here by non-lexical lifetime analysis; this
+    // finite witness does not establish a universal Rust alias-model law.
     unsafe { heap.release(&mut NoPages, pointer2, layout); }
     header_frame(a, bump, bump - 1, 2);
     assert_eq!(unsafe { pointer2.cast::<u16>().read() }, NO_SLOT);

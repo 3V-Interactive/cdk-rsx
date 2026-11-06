@@ -30,6 +30,7 @@ WORDS = {
     'slab-embedding-word-write-negative': ('slab_embedding_word_write_negative.rs', {'word::negative_word_write_changes_tail'}),
 }
 NEGATIVES = {
+    'slab-links-negative': 'NEGATIVE_CONTROL_SLAB_PREDECESSOR',
     'slab-embedding-word-read-negative': 'NEGATIVE_CONTROL_SLAB_WORD_READ_ORDER',
     'slab-embedding-word-write-negative': 'NEGATIVE_CONTROL_SLAB_WORD_WRITE_TAIL',
 }
@@ -42,36 +43,63 @@ GEOMETRY_SCOPE = ('native64 all77 scalar geometry; conditional exact scalar/owne
 
 
 @dataclass(frozen=True)
-class WordInventory:
+class ManifestInventory:
+    path: Path
     raw: bytes
     data: dict
     parsed_sha: str
 
     def verify(self, sources):
-        key = str(MANIFEST.relative_to(ROOT))
+        key = str(self.path.relative_to(ROOT))
         kani.require(hashlib.sha256(self.raw).hexdigest() == sources.get(key)
-            and MANIFEST.read_bytes() == self.raw, 'Word manifest retained-byte/source binding changed')
+            and self.path.read_bytes() == self.raw, 'Native manifest retained-byte/source binding changed')
         kani.require(hashlib.sha256(json.dumps(self.data,sort_keys=True).encode()).hexdigest() == self.parsed_sha,
-            'Retained parsed word inventory changed')
+            'Retained parsed native inventory changed')
 
 
-def capture_manifest(sources):
-    raw = MANIFEST.read_bytes()
-    kani.require(hashlib.sha256(raw).hexdigest() == sources.get(str(MANIFEST.relative_to(ROOT))),
-        'Word manifest does not match captured source bytes')
+@dataclass(frozen=True)
+class NativeInventories:
+    words: ManifestInventory
+    geometry: ManifestInventory
+    links: ManifestInventory
+
+    def verify(self, sources):
+        for inventory in (self.words, self.geometry, self.links):
+            inventory.verify(sources)
+
+    def for_suite(self, suite):
+        kani.require(suite in SUITES, 'Unknown slab native suite')
+        return self.words if suite in WORDS else self.geometry if suite == GEOMETRY else self.links
+
+
+def capture_manifest(path, sources):
+    raw = path.read_bytes()
+    kani.require(hashlib.sha256(raw).hexdigest() == sources.get(str(path.relative_to(ROOT))),
+        'Native manifest does not match captured source bytes')
     data = tomllib.loads(raw.decode('utf-8'))
-    captured = WordInventory(raw,data,hashlib.sha256(json.dumps(data,sort_keys=True).encode()).hexdigest())
+    captured = ManifestInventory(path,raw,data,hashlib.sha256(json.dumps(data,sort_keys=True).encode()).hexdigest())
     captured.verify(sources)
     return captured
 
 
-def validate_words(output, suite, code, inventory, **hashes):
-    kani.require(suite in WORDS, 'Unknown word primitive suite')
-    kani.EXPECTED_HARNESSES[suite] = WORDS[suite][1]
+def capture_manifests(sources):
+    captured = NativeInventories(*(capture_manifest(path,sources)
+        for path in (MANIFEST,slab_chain.MANIFEST,kani.kani_obligations.MANIFEST)))
+    captured.verify(sources)
+    return captured
+
+
+def validate_native(output, suite, code, inventories, **hashes):
+    kani.require(suite in SUITES, 'Unknown slab native suite')
+    if suite in WORDS:
+        kani.EXPECTED_HARNESSES[suite] = WORDS[suite][1]
+    elif suite == GEOMETRY:
+        kani.EXPECTED_HARNESSES[suite] = slab_chain.SUITES[suite][1]
     if suite in NEGATIVES:kani.NEGATIVE_CONTROLS[suite] = NEGATIVES[suite]
-    summary=kani.validate_run(output,suite,code,manifest=inventory.data,**hashes)
+    manifest = inventories.for_suite(suite).data
+    summary=kani.validate_run(output,suite,code,manifest=manifest,**hashes)
     if suite in NEGATIVES:
-        obligations=kani.kani_obligations.required(suite,WORDS[suite][1],manifest=inventory.data)
+        obligations=kani.kani_obligations.required(suite,kani.EXPECTED_HARNESSES[suite],manifest=manifest)
         marker=(json.dumps(NEGATIVES[suite]),)
         designated=[o for items in obligations.values() for o in items
             if o.category=='assertion' and o.description==marker]
@@ -80,7 +108,7 @@ def validate_words(output, suite, code, inventory, **hashes):
             if c['status']=='Failure']
         kani.require(len(designated)==1 and len(failed)==1
             and kani.kani_obligations.check_identity(failed[0])==designated[0],
-            'Word negative did not fail at its unique authored source marker')
+            'Native negative did not fail at its unique authored source marker')
     return summary
 
 
@@ -141,13 +169,13 @@ def record(output, suite, code):
         'hashes':{name:kani.sha(output/name) for name in ('inputs.json','result.json','run.log',*staged)}}
 
 
-def verify(records, before, checkout, tool, word_inventory):
+def verify(records, before, checkout, tool, inventories):
     kani.require(type(records) is dict and set(records) == set(SUITES),
         'Missing, extra or duplicate slab import family')
     kani.require(before == {str(p.relative_to(ROOT)):kani.sha(p) for p in inputs()},
         'Slab import source changed')
     kani.require(checkout == run_receipt.checkout(ROOT), 'Slab import checkout changed')
-    word_inventory.verify(before)
+    inventories.verify(before)
     kani.kani_install.verify(tool, kani.TEMP)
     for suite, entry in records.items():
         kani.require(type(entry) is dict and set(entry) == {'output','exit_code','hashes'}
@@ -174,22 +202,15 @@ def verify(records, before, checkout, tool, word_inventory):
             == expected_metadata(suite, checkout, tool, hashes, sources), 'Slab producer original metadata mismatch')
         hashes={'expected_report_sha256':entry['hashes']['result.json'],
             'expected_log_sha256':entry['hashes']['run.log']}
-        if suite in WORDS:
-            validate_words(output,suite,entry['exit_code'],word_inventory,**hashes)
-        else:
-            if suite == GEOMETRY:
-                kani.EXPECTED_HARNESSES[suite] = slab_chain.SUITES[suite][1]
-                inventory = slab_chain.manifest()
-            else:inventory = None
-            kani.validate_run(output,suite,entry['exit_code'],manifest=inventory,**hashes)
-    word_inventory.verify(before)
+        validate_native(output,suite,entry['exit_code'],inventories,**hashes)
+    inventories.verify(before)
 
 
-def run_word(suite, checkout, tool, word_inventory):
+def run_word(suite, checkout, tool, inventories):
     proof, harnesses = WORDS[suite]
     sources = {str(p.relative_to(ROOT)):kani.sha(p) for p in producer_paths(suite)}
-    word_inventory.verify(sources)
-    kani.kani_obligations.required(suite, harnesses, manifest=word_inventory.data)
+    inventories.words.verify(sources)
+    kani.kani_obligations.required(suite, harnesses, manifest=inventories.words.data)
     output = kani.TEMP/'runs'/(datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%SZ')
         + '-' + suite + '-' + uuid.uuid4().hex[:8])
     output.mkdir(parents=True)
@@ -207,15 +228,15 @@ def run_word(suite, checkout, tool, word_inventory):
         code = subprocess.run([str(x) for x in argv],cwd=ROOT,env=env,stdout=log,stderr=subprocess.STDOUT).returncode
     receipt.verify(); kani.kani_install.verify(tool,kani.TEMP)
     kani.require(sources == {str(p.relative_to(ROOT)):kani.sha(p) for p in producer_paths(suite)}, 'Word source changed')
-    word_inventory.verify(sources)
-    validate_words(output,suite,code,word_inventory)
+    inventories.words.verify(sources)
+    validate_native(output,suite,code,inventories)
     return record(output,suite,code)
 
 
 def qualify(parent):
     checkout = run_receipt.checkout(ROOT)
     before = {str(p.relative_to(ROOT)):kani.sha(p) for p in inputs()}
-    word_inventory = capture_manifest(before)
+    inventories = capture_manifests(before)
     tool = kani.kani_install.capture(kani.TEMP)
     records = {}
     with (kani.TEMP/'.kani-runner.lock').open('w') as lock:
@@ -230,14 +251,14 @@ def qualify(parent):
                 'Changed just-produced native link output')
         out = slab_chain.run_source(GEOMETRY,90)
         records[GEOMETRY] = record(out,GEOMETRY,0)
-        for suite in WORDS: records[suite] = run_word(suite,checkout,tool,word_inventory)
-    verify(records,before,checkout,tool,word_inventory)
+        for suite in WORDS: records[suite] = run_word(suite,checkout,tool,inventories)
+    verify(records,before,checkout,tool,inventories)
     ticket = {'records':records,'sources':before,'checkout':checkout,'tool':tool}
     (parent/'native-imports.json').write_text(json.dumps(ticket,indent=2)+'\n')
-    return ticket,word_inventory
+    return ticket,inventories
 
 
 def reconsume(imports):
-    ticket,word_inventory=imports
+    ticket,inventories=imports
     kani.require(type(ticket) is dict and set(ticket) == {'records','sources','checkout','tool'}, 'Malformed slab imports ticket')
-    verify(ticket['records'],ticket['sources'],ticket['checkout'],ticket['tool'],word_inventory)
+    verify(ticket['records'],ticket['sources'],ticket['checkout'],ticket['tool'],inventories)
