@@ -31,6 +31,8 @@ of Nyxus. This is native64 executing selected retained code, not a Nyxus allocat
 refinement or Wasm ABI theorem. Symbolic contract tags do not certify admission.
 Concrete old/new records move the same Box payload. Unit child groups, one root
 or detached owner, and one unrelated root in another Store bound the fixture.
+The root is constructed and converted in one borrowed Context; cross-frame
+public conversion and completion are covered only by the native witnesses.
 Native TLS supplies the frame-control carrier. Actual Hylix `FrameRecords`,
 `FrameEntry`, `BufferedValue`, complete `finish`, and the engine's initialized
 zero-loan check remain staged; no records or provider populate this domain.
@@ -95,3 +97,9 @@ source review found no allocator/type mismatch. The composition boundary remains
 unresolved; this is neither a confirmed runtime defect nor a declared verifier
 bug. The final component deliberately ends before record finalization, retains
 its pre-boundary shape checks, and exports no guarantee about the excluded step.
+
+The initial root symbolic caller at `0089617a` timed out at the unchanged
+90-second cap. The final root caller constructs and converts the same root in
+one Context, preserving the data, epoch, ownership, typed destruction and
+unrelated-owner assertions while avoiding repeated frame construction. This
+changes the finite caller scope, not the production conversion body or checks.
