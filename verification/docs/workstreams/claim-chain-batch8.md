@@ -168,3 +168,29 @@ policy changed. Migration remains one synchronous upgrade, potentially spanning
 many DTS rounds; no continuation messages or migration-denial machinery is added.
 No new performance measurement is claimed. Generated outputs stay ignored for
 integration review and cleanup; no evidence is committed.
+
+## Per-start context follow-up
+
+At clean factory `4663f3fcabc45cad504be22cb73739b2a5b97b64`, SDK
+`16bbcc1f2f4a312631cad3ce74c6b2f044d09cd3`, two additional staged guards follow
+`drop(whole)` inside the unchanged `committed_claim_borrowed_image` source.
+They falsely identify the already-proved distinct first/second starts, guarded
+separately by first start one and two. Both claims, release, every original
+metadata/root frame and the full permission rejoin remain before the guard.
+The earlier internal union control is preserved.
+
+The fresh affected positive `creusot-20261106T040942Z-7f46aa98` closes 23 reports,
+144 goals and 671 leaves. Each new negative has its complete 46-goal caller
+report, all 45 imports closed, 281 closed leaves and exactly one designated
+open leaf. Read-only replay locates each open at its injected post-rejoin
+assertion. All 217 raw positive theories are byte-identical to the historical
+`fb091872` positive above, with identical SDK/tool/configuration identities.
+Each negative changes only the owning caller theory; 216 other theories match.
+
+These guards probe cases admitted by the modular producer contract, which does
+not export minimum-start/first-fit selection. The start-two probe does not
+claim that the deterministic fresh native seed executes start two. Neither
+probe proves satisfiability for every input in its bucket. Full commands,
+placement checks, output IDs and the comparison boundary are recorded in the
+[per-case control report](case-controls-batch8.md). No proof Rust, premise,
+trusted contract, SDK code or solver cap changed.
