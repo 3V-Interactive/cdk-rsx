@@ -45,6 +45,22 @@ fn check_retirement_complete(cx: &scope::Context<'_>) {
 fn create<'s>(scope: &Scope<'s>, value: u8) -> Detached<'s, M> {
     scope.create(&OLD, OldData { scalar: value, payload: Box::new(value), token: OldToken }).unwrap()
 }
+// Explicit lower precondition for the root seam: one genuinely allocated,
+// initialized, uniquely owned typed cell, with actual directory identity/state.
+// Public Scope::create/make_root construction is outside this root component.
+fn supplied_root(store: &Store, scalar: u8) -> ModuleRef<M> {
+    let cell = Box::new_in(PhysicalModule::<M> {
+        data: RefCell::new(OldData { scalar, payload: Box::new(scalar), token: OldToken }), children: (),
+    }, Nyxus);
+    let (pointer, _) = Box::into_raw_with_allocator(cell);
+    let id = store.insert::<M>(pointer.expose_provenance()).unwrap();
+    store.update(id, |slot| slot.state = backend::ROOT).unwrap();
+    store.set_root(id);
+    let reference = ModuleRef { identity: id, pointer: pointer.expose_provenance(), binding_epoch: 1, marker: PhantomData };
+    assert!(store.root() == id && store.slot(id).unwrap().state == backend::ROOT,
+        "supplied typed root is installed in the actual directory");
+    reference
+}
 fn convert_data(_: &Upgrade<'_>, old: OldData) -> Result<NewData> {
     let OldData { scalar, payload, token } = old;
     drop(token);
