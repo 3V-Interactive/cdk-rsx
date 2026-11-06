@@ -211,3 +211,30 @@ found no material blocker. The later host guards change no SDK, fixture or
 formal decision body; earlier failed setup attempts remain unqualified.
 This is a finite IC witness, not whole-runtime, arbitrary-migration or loader
 verification. Its owned-process/state audit remains part of final cleanup.
+
+## Final integration and cleanup
+
+All ten reviewed workstreams are merged. At clean factory
+`56efdb73` / SDK `16bbcc1f2f4a312631cad3ce74c6b2f044d09cd3`, the complete
+verification-tool suite passes **790 tests** in 362.068 seconds. Current
+documentation checks pass: 1,830 local links in 292 Markdown files; research
+indexes and whitespace checks also pass. The earlier interrupted/dirty-checkout
+test attempts qualify nothing. One executor environment test was made hermetic;
+no runtime or proof body changed for that integration repair.
+
+Before cleanup, root verified all ten factory/SDK worktrees were clean, SDK16
+was selected and every branch tip was merged. A fresh process audit covered
+arguments, working directories, executables, selected environment, open files
+and memory mappings; no process referenced an experiment or owned short state.
+All inspected lease/lock files were unheld. Root then removed the ten completed
+worktrees and merged branches, their generated evidence/private caches and both
+owned short `/tmp` state parents. Main's generated test logs were also removed.
+Installed shared verification tools and authored proof/test/report source remain.
+Component notes describe custody at their historical closure; this paragraph
+records the later cleanup. Original IDs and hashes remain historical identities,
+not surviving evidence files or fresh results at a relocated path.
+
+SDK and application runtime implementation are unchanged. The confirmed runtime
+fix counter remains **2**, with no new runtime correction in this batch. No new
+instruction/Wasm-size benchmark or whole-allocator/engine theorem is claimed.
+No push or external application deployment was performed.
