@@ -1,0 +1,29 @@
+[files]
+"hylix-cache/kani/negative.rs" = "bd67cc8905c504df326d5f13c8e8862a3505212dc81fb36176fa22372329f483"
+"hylix-cache/kani/positive.rs" = "f76a4095892751b4e59aaddec8071804d492c4b7a30fe75b45b902f53d867306"
+"hylix-cache/kani/provider.rs" = "623789eab4b930013ea2c7f14e1da9801882c6a2aa82060b3d878e38b2cb465a"
+"hylix-cache/kani/support.rs" = "d9352170481ade24b03c2115f67c0b8fdd3f7fa1d6d11d1dbc95e996a089b3b7"
+
+[suites.hylix-cache-slab_codec_round_trip]
+"arena::proofs::actual_slab_codec_round_trip" = ["hylix-cache/kani/positive.rs::actual_slab_codec_round_trip"]
+
+[suites.hylix-cache-descriptor_collision_preserves_pending_and_publishes_before_reuse]
+"arena::proofs::actual_descriptor_collision_preserves_pending_and_publishes_before_reuse" = ["hylix-cache/kani/positive.rs::actual_descriptor_collision_preserves_pending_and_publishes_before_reuse"]
+
+[suites.hylix-cache-unscoped_save_and_invalid_descriptor_reads]
+"arena::proofs::actual_unscoped_save_and_invalid_descriptor_reads" = ["hylix-cache/kani/positive.rs::actual_unscoped_save_and_invalid_descriptor_reads"]
+
+[suites.hylix-cache-header_exact_keys_invalidation_reuse_and_save]
+"arena::proofs::actual_header_exact_keys_invalidation_reuse_and_save" = ["hylix-cache/kani/positive.rs::actual_header_exact_keys_invalidation_reuse_and_save"]
+
+[suites.hylix-cache-discard_clears_pending_caches_without_publication]
+"arena::proofs::actual_discard_clears_pending_caches_without_publication" = ["hylix-cache/kani/positive.rs::actual_discard_clears_pending_caches_without_publication"]
+
+[suites.hylix-cache-key-negative]
+"arena::proofs::negative_header_slot_is_enough_for_identity" = ["hylix-cache/kani/negative.rs::negative_header_slot_is_enough_for_identity"]
+
+[suites.hylix-cache-invalidation-negative]
+"arena::proofs::negative_retired_header_remains_cached" = ["hylix-cache/kani/negative.rs::negative_retired_header_remains_cached"]
+
+[suites.hylix-cache-eviction-negative]
+"arena::proofs::negative_dirty_victim_was_not_published" = ["hylix-cache/kani/negative.rs::negative_dirty_victim_was_not_published"]
