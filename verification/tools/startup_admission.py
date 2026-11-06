@@ -10,6 +10,12 @@ PROOFS=ROOT/'verification/proofs/startup-admission'
 MANIFEST=Path(__file__).with_suffix('.toml')
 HARNESS='actual_generated_admission_replaces_the_gate'
 NEGATIVE='negative_generated_admission_accepts_unknown_digest'
+NODE_SETTINGS=('NODE_OPTIONS','NODE_PATH','NODE_COMPILE_CACHE','NODE_V8_COVERAGE')
+ENV_SETTINGS=('CARGO_BUILD_JOBS','CARGO_HOME','CARGO_TARGET_DIR','TMPDIR','RUSTUP_AUTO_INSTALL','RUSTUP_HOME','RUSTC','RUSTFLAGS','CARGO_BUILD_FINGERPRINT','CARGO_UNSTABLE_CHECKSUM_FRESHNESS')
+
+def clear_node_options(env):
+    for name in NODE_SETTINGS:env.pop(name,None)
+    return {name:env.get(name) for name in NODE_SETTINGS}
 
 def output_dir(label):
     p=kani.TEMP/('startup-admission-'+datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%SZ')+'-'+label+'-'+uuid.uuid4().hex[:8])
@@ -45,7 +51,8 @@ def native_build(out,before,paths):
     env,environment_sources=stable_authority.native_environment(out,Path(compiler['path']))
     project=native_stage(out)
     staged={'project/'+p.name:kani.sha(p) for p in project.iterdir() if p.is_file()}
-    receipt=run_receipt.write(ROOT,out,{'sources':before,'staged':staged,'compiler':compiler,'cargo':{'path':str(cargo),'sha256':cargo_sha},'environmentSources':environment_sources,'scope':'native actual SDK root generator and generated lifecycle; not a Wasm/IC theorem'})
+    invocation_environment={name:env.get(name) for name in ENV_SETTINGS}
+    receipt=run_receipt.write(ROOT,out,{'sources':before,'staged':staged,'compiler':compiler,'cargo':{'path':str(cargo),'sha256':cargo_sha},'environmentSources':environment_sources,'invocationEnvironment':invocation_environment,'scope':'native actual SDK root generator and generated lifecycle; fresh Store callback, not retained reopen/conversion or a Wasm/IC theorem'})
     meta=subprocess.run([str(cargo),'metadata','--manifest-path',str(project/'Cargo.toml'),'--locked','--offline','--format-version','1'],cwd=project,env=env,text=True,capture_output=True,timeout=120)
     (out/'metadata.json').write_text(meta.stdout);(out/'metadata.stderr').write_text(meta.stderr)
     kani.require(meta.returncode==0,'Startup native metadata boundary: '+meta.stderr)
@@ -58,6 +65,7 @@ def native_build(out,before,paths):
         native_witness.executable_hash(cargo,cargo_sha)
         kani.require(stable_authority.dependency_snapshot(graph,project)==deps,'Startup dependency source changed')
         kani.require(all(run_receipt.regular(Path(p)) and kani.sha(Path(p))==h for p,h in environment_sources.items()),'Startup environment changed')
+        kani.require({name:env.get(name) for name in ENV_SETTINGS}==invocation_environment,'Startup invocation environment changed')
         kani.require(all(run_receipt.regular(out/p) and kani.sha(out/p)==h for p,h in sealed.items()),'Startup artifact changed')
     def command(name,args,expected=0):
         unchanged()
@@ -127,7 +135,7 @@ def kani_run(out,generated,unchanged,suite,frontend_only=False):
 def wrappers(out,generated,unchanged):
     node=Path(shutil.which('node')).resolve();node_sha=native_witness.executable_hash(node)
     env=native_witness.environment(Path(native_witness.compiler_identity()['path']))
-    for name in ('NODE_OPTIONS','NODE_PATH','NODE_COMPILE_CACHE','NODE_V8_COVERAGE'):env.pop(name,None)
+    node_settings=clear_node_options(env)
     host=PROOFS/'wrappers.mjs';results=[]
     for kind,width in [('positive',None),('guard',32),('reorder',32),('guard',64),('reorder',64)]:
         label='wrapper-'+kind+('' if width is None else str(width));cmd=[str(node),str(host),str(generated),kind]+([] if width is None else [str(width)])
@@ -143,13 +151,15 @@ def wrappers(out,generated,unchanged):
             marker='NEGATIVE_EMITTED_ACCEPTANCE_GUARD' if kind=='guard' else 'NEGATIVE_EMITTED_RESTORE_BEFORE_ADMISSION'
             kani.require(ran.returncode==1 and not stdout and stderr.count(marker)==1 and stderr.count('AssertionError')==1,'Emitted body control failed away from designated semantic assertion')
         results.append({'mode':kind,'width':width,'child_exit':ran.returncode,'command':cmd})
-    return {'node':{'path':str(node),'sha256':node_sha},'runs':results}
+    return {'node':{'path':str(node),'sha256':node_sha},'nodeSettings':node_settings,'runs':results}
 
 def ic(out,unchanged,pocket_ic):
     binary=pocket_ic.resolve(strict=True)
     kani.require(kani.sha(binary)=='9930ca48c613a019fb8d9bda9ffb39c204907e9244ca960508a84eee9e9af1f4','Unexpected provisioned PocketIC binary')
     dependencies=(ROOT/'tests/pocketic/node_modules').resolve(strict=True);dep_sha=minima_targets.tree_hash(dependencies)
     compiler=Path(native_witness.compiler_identity()['path']);env,environment_sources=stable_authority.native_environment(out,compiler)
+    node_settings=clear_node_options(env)
+    invocation_environment={name:env.get(name) for name in ENV_SETTINGS}
     artifacts=out/'artifacts';artifacts.mkdir();exits=[]
     for name,features in [('v1',None),('v2','v2'),('bad-policy','bad-policy'),('undeclared-source','undeclared-source'),('trap-after-save','trap-after-save')]:
         cmd=[sys.executable,str(ROOT/'cdk-rsx/ver1/tools/build-app.py'),'--manifest-path',str(ROOT/'tests/Cargo.toml'),'--package','root-authoring-probe-canister','--out-dir',str(artifacts),'--name',name,'--wasm-target','wasm64-unknown-unknown','--offline','--locked']
@@ -170,7 +180,7 @@ def ic(out,unchanged,pocket_ic):
     native_witness.executable_hash(node,node_sha)
     kani.require(ran.returncode==0,'Matching-target root lifecycle failed: '+str(out/'ic.stderr'))
     record=json.loads((result/'result.json').read_text());kani.require(record['status']=='PASS' and len(record['checks'])==5 and len(record['failures'])==5,'Matching-target case inventory changed')
-    return {'builds':exits,'run_exit':ran.returncode,'command':cmd,'output':str(result),'result_sha256':kani.sha(result/'result.json'),'node':{'path':str(node),'sha256':node_sha},'nodeModules':{'path':str(dependencies),'sha256':dep_sha},'pocketIc':{'path':str(binary),'sha256':kani.sha(binary)},'environmentSources':environment_sources}
+    return {'builds':exits,'run_exit':ran.returncode,'command':cmd,'output':str(result),'result_sha256':kani.sha(result/'result.json'),'node':{'path':str(node),'sha256':node_sha},'nodeSettings':node_settings,'nodeModules':{'path':str(dependencies),'sha256':dep_sha},'pocketIc':{'path':str(binary),'sha256':kani.sha(binary)},'environmentSources':environment_sources,'invocationEnvironment':invocation_environment,'canonicalRustupHome':str(ROOT/'cdk-rsx/ver1/.rustup')}
 
 def run(action,pocket_ic=None):
     run_receipt.checkout(ROOT);out=output_dir(action);paths=sources();before=snapshot(paths)

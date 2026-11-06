@@ -3,6 +3,11 @@ import tempfile,tomllib,unittest
 import startup_admission as s
 
 class StartupAdmission(unittest.TestCase):
+    def test_node_hooks_are_removed_and_their_effective_absence_is_recorded(self):
+        env={key:'unapproved hook' for key in s.NODE_SETTINGS};env['CARGO_BUILD_JOBS']='2'
+        self.assertEqual(s.clear_node_options(env),{key:None for key in s.NODE_SETTINGS})
+        self.assertEqual(env,{'CARGO_BUILD_JOBS':'2'})
+
     def test_native_stage_preserves_every_source_except_exact_sdk_relocation(self):
         with tempfile.TemporaryDirectory() as name:
             out=Path(name);project=s.native_stage(out)
