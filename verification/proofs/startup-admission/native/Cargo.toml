@@ -1,0 +1,28 @@
+[package]
+name = "startup-admission-native"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.99"
+
+[workspace]
+
+[dependencies]
+cdk-rsx = { path = "../../../../cdk-rsx/ver1/crates/cdk-rsx" }
+cdk-rsx-store = { path = "../../../../cdk-rsx/ver1/crates/cdk-rsx-store" }
+cdk-rsx-wasm = { path = "../../../../cdk-rsx/ver1/crates/cdk-rsx-wasm" }
+cdk-rsx-platform = { path = "../../../../cdk-rsx/ver1/crates/cdk-rsx-platform" }
+proc-macro2 = "1.0.106"
+quote = "1"
+syn = { version = "2", features = ["full", "extra-traits"] }
+serde_json = "1"
+wat = "=1.262.0"
+wasmparser = "=0.262.0"
+wasm-encoder = { version = "=0.262.0", features = ["wasmparser"] }
+
+[[bin]]
+name = "startup-generate"
+path = "generate.rs"
+
+[[bin]]
+name = "startup-native"
+path = "native.rs"

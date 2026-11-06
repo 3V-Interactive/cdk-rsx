@@ -1,0 +1,11 @@
+[files]
+"startup-admission/kani/admission.rs" = "de0d88695c1a799793687f01c4ac6561cff085dbe3bdcaadc8eca99f734f1965"
+
+[suites.startup-admission-decision]
+"actual_generated_admission_replaces_the_gate" = ["startup-admission/kani/admission.rs::actual_generated_admission_replaces_the_gate"]
+
+[suites.startup-admission-body]
+"actual_generated_admission_replaces_the_gate" = ["startup-admission/kani/admission.rs::actual_generated_admission_replaces_the_gate"]
+
+[suites.startup-admission-semantic]
+"negative_generated_admission_accepts_unknown_digest" = ["startup-admission/kani/admission.rs::negative_generated_admission_accepts_unknown_digest"]
