@@ -15,11 +15,17 @@ class SmallOrderSpanAdmission(unittest.TestCase):
             span.audit(proof.replace('#[trusted]\n#[erasure(<*mut u8>::add)]',
                                     '#[ensures(false)]\n#[trusted]\n#[erasure(<*mut u8>::add)]'))
 
+    def test_ignored_or_external_checked_code_is_refused(self):
+        proof = span.PROOF.read_text()
+        for annotation in ('#[ignore]', '#[external_body]'):
+            with self.subTest(annotation=annotation), self.assertRaisesRegex(RuntimeError,'Unchecked'):
+                span.audit(proof + '\n' + annotation + '\nfn unchecked() {}')
+
     def test_both_orders_have_actual_constructed_callers(self):
         proof = span.PROOF.read_text()
         self.assertIn('owning_transition(image, 0)', proof)
         self.assertIn('owning_transition(image, 1)', proof)
-        self.assertEqual(len(span.EXPECTED), 15)
+        self.assertEqual(len(span.EXPECTED), 16)
         with self.assertRaisesRegex(RuntimeError, 'Both small-order'):
             span.audit(proof.replace('owning_minimum_witness', 'renamed'))
 

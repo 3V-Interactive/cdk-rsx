@@ -39,6 +39,7 @@ EXPECTED.update({
     **{'acquire/owned/' + name + '/proof.json': 'vc_' + name for name in NAMES},
     **{'acquire/owned/impl_AllocatorHeap/' + name + '/proof.json': 'vc_' + name for name in
        ('unlink_page_proof', 'rebin_page_proof', 'existing_acquire_proof')}})
+EXPECTED['acquire/owned/small_span_alignment/proof.json'] = 'vc_small_span_alignment'
 CONTROLS = ('order0-origin', 'order1-origin', 'wrong-complement', 'erasure')
 SCOPE = ('Native64 singleton existing-bin source-selected acquisition; ordinary Heap; orders0/1; '
          'one actual page object supplies header and MaybeUninit payload permissions; '
@@ -50,6 +51,8 @@ def audit(proof):
     # Same three complete native projection/offset/order6-link imports, including
     # their exact decorated contracts. No new allocator or slab assumption.
     buddy_owner.audit(proof, FIXTURE.read_text())
+    creusot.require(not re.search(r'#\[[^\]]*\b(?:ignore|external_body|assume)\b|extern_spec!', proof),
+                    'Unchecked small-span annotation or external specification')
     creusot.require('#[requires(order == 0usize || order == 1usize)]' in proof,
                     'Small-order owning caller scope changed')
     creusot.require('owning_minimum_witness' in proof and 'owning_double_witness' in proof,
@@ -135,8 +138,14 @@ def run(control=None, translate_only=False):
         bin_before = {str(p.relative_to(ROOT)): creusot.sha(p) for p in bin_sources}
         bins = {suite: global_bins.kani.run(suite, 90) for suite in global_bins.NATIVE_SUITES}
         checkout = run_receipt.checkout(ROOT)
+    bin_path = output / 'bin-imports.json'
+    bin_bytes = json.dumps({'records':bins,'sources':bin_before,'tools':tool,'checkout':checkout}, indent=2) + '\n'
+    with bin_path.open('x') as handle:
+        handle.write(bin_bytes)
     def qualified():
         verify(); inventory.verify()
+        creusot.require(run_receipt.regular(bin_path) and bin_path.read_text() == bin_bytes,
+                        'Serialized bin producer ticket changed')
         buddy_numeric.verify(numeric, output, numeric_paths, suites=NUMERIC_SUITES)
         buddy_clear_bridge.verify(bitmap, output, bitmap_paths)
         global_bins.verify_bins(bins, bin_before, bin_sources, tool, checkout['sdk'], checkout['factory'])
@@ -240,5 +249,7 @@ if __name__ == '__main__':
             else:
                 for control in (None, *CONTROLS) if args.action == 'all' else (None if args.action == 'positive' else args.action,):
                     run(control, args.translate_only)
+                if args.action == 'all':
+                    native()
     except (RuntimeError, subprocess.CalledProcessError, BlockingIOError) as error:
         print('Small-order span refused:', error, file=sys.stderr); sys.exit(1)
