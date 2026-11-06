@@ -1,14 +1,14 @@
 [files]
-"hylix-coherence/kani/finish.rs" = "386af8ac3d725f9d0140ac3d3f2ceb3b9c028a8f8cbb9c95c2a7981a43e19b46"
-"hylix-coherence/kani/mark.rs" = "0ecc590e64c870e048d02c89b95e2cafdac9467db40cf3b51fb0467f952212d6"
-"hylix-coherence/kani/negative.rs" = "e6793a34d57cda4a045242622262cd0748361370abfeb4c9ca2dc8ae6298e070"
-"hylix-coherence/kani/remove.rs" = "f988cf8ee13e94e5ad6a9e613b131d59e04961ddf2ad3648c8fac1af970b070b"
+"hylix-coherence/kani/finish.rs" = "ea92166335e27423f6e85a9f128b4f84a82b3db8f339bd0c6646c1e78f1d3717"
+"hylix-coherence/kani/mark.rs" = "6c5c1199d1e1db40253a2d88072d4266ec2e710fe07cb42c9689f7f7b64b2d45"
+"hylix-coherence/kani/negative.rs" = "bef2bc5cbb3dbd14aefd4d60bfd49d554dbd3fcbb89f9a4b2413f079c09adf39"
+"hylix-coherence/kani/remove.rs" = "e9a383a96b99942a3d7472b1d60746f135c3d977b831d4f42689a8748b64fc5e"
 
 [suites.hylix-coherence-mark]
-"working_set::proofs::actual_repeated_mark_preserves_unique_resident_dirty_index" = ["hylix-coherence/kani/mark.rs::actual_repeated_mark_preserves_unique_resident_dirty_index"]
+"working_set::proofs::selected_repeated_mark_preserves_unique_resident_dirty_index" = ["hylix-coherence/kani/mark.rs::selected_repeated_mark_preserves_unique_resident_dirty_index"]
 
 [suites.hylix-coherence-remove]
-"working_set::proofs::actual_detached_nonlast_remove_frames_pinned_neighbor" = ["hylix-coherence/kani/remove.rs::actual_detached_nonlast_remove_frames_pinned_neighbor"]
+"working_set::proofs::selected_detached_nonlast_remove_frames_pinned_neighbor" = ["hylix-coherence/kani/remove.rs::selected_detached_nonlast_remove_frames_pinned_neighbor"]
 
 [suites.hylix-coherence-finish]
 "working_set::proofs::actual_finish_writes_each_admitted_interval_once_and_clears_dirty" = ["hylix-coherence/kani/finish.rs::actual_finish_writes_each_admitted_interval_once_and_clears_dirty"]

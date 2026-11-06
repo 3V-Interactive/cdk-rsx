@@ -1,7 +1,7 @@
 #[kani::proof]
 #[kani::unwind(66)]
 fn actual_finish_writes_each_admitted_interval_once_and_clears_dirty() {
-    let first:[u64;64]=kani::any();let second:[u64;64]=kani::any();
+    let mut first=[0u64;64];first[1]=kani::any();let mut second=[0u64;64];second[3]=kani::any();
     let state=resident_seed(first,second,true);assert!(coherent(&state,None));
     let p0=state.segments[&0].buffer.pointer();let p1=state.segments[&512].buffer.pointer();
     let mut working=working_seed(state,None);

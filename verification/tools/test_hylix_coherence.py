@@ -54,10 +54,22 @@ class HylixCoherenceAdmission(unittest.TestCase):
    with self.assertRaises(RuntimeError):subject.validate_report(changed,suite,1,manifest)
  def test_detached_phase_and_pin_are_explicit_and_no_pool_seed_is_used(self):
   source=(subject.PROOFS/'kani/remove.rs').read_text();support=(subject.PROOFS/'support.rs').read_text()
-  self.assertIn('!coherent(&state,None) && coherent(&state,Some((0,&victim)))',source)
-  self.assertLess(source.index('state.segments.remove(&0)'),source.index('state.remove_dirty(0,&victim)'))
+  self.assertIn('!coherent_core(&index,None,Some(&right),None) && coherent_core(&index,None,Some(&right),Some((0,&victim)))',source)
+  native=(subject.PROOFS/'native/client.rs').read_text()
+  self.assertLess(native.index('state.segments.remove(&0)'),native.index('state.remove_dirty(0,&victim)'))
+  self.assertLess(source.index('let victim=left'),source.index('selected_remove_dirty(&mut index,0,&victim'))
   self.assertIn('let bytes=pin.bytes()',source);self.assertIn('Buffer::Scoped(words.to_vec())',support)
   self.assertNotIn('Pool::new',support);self.assertNotIn('kani::assume',support)
+ def test_only_declared_resident_lookup_seams_are_replaced(self):
+  files,_=subject.staged('remove');source=files['working_set.rs'].decode()
+  selected=subject.publication.complete_item(source,'fn selected_mark_dirty')
+  self.assertIn('Rc::get_mut(resident).expect("exclusive writable segment")',selected)
+  self.assertIn('index.dirty.push(offset)',selected)
+  self.assertIn('segment.mark(start, end)',selected)
+  removed=subject.publication.complete_item(source,'fn selected_remove_dirty')
+  self.assertIn('index.dirty.swap_remove(position)',removed)
+  self.assertIn('moved(index.dirty[position])',removed)
+  self.assertIn('.set(position)',removed);self.assertIn('segment.clear_dirty()',removed)
  def test_dirty_checkout_refused_before_tools_or_compile(self):
   with patch.object(subject.run_receipt,'checkout',side_effect=RuntimeError('dirty checkout')),patch.object(subject.kani.kani_install,'capture') as capture:
    with self.assertRaisesRegex(RuntimeError,'dirty checkout'):subject.run('mark')

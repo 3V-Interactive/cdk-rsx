@@ -40,6 +40,40 @@ fn coherent(state: &State, detached: Option<(u64,&Segment)>) -> bool {
     if detached.is_some_and(|(key,_)|key!=0 && key!=512) { return false; }
     state.dirty.iter().all(|key|*key==0 || *key==512)
 }
+// Bounded representation predicate. A detached eviction victim remains an owner
+// and dirty-list member until remove_dirty; clean positions are intentionally stale.
+fn coherent_core(index: &DirtyIndex, first: Option<&Segment>, second: Option<&Segment>, detached: Option<(u64,&Segment)>) -> bool {
+    if index.dirty.len()>2 { return false; }
+    if index.dirty.len()==2 && index.dirty[0]==index.dirty[1] { return false; }
+    for key in [0,512] {
+        let resident=if key==0 {first} else {second};
+        let extra=detached.filter(|(id,_)|*id==key).map(|(_,s)|s);
+        if resident.is_some() && extra.is_some() { return false; }
+        if let Some(segment)=resident.or(extra) {
+            let mut count=0;
+            for position in 0..index.dirty.len() {
+                if index.dirty[position]==key {
+                    count+=1;
+                    if segment.dirty_position.get()!=position { return false; }
+                }
+            }
+            match segment.range() {
+                Some((start,end)) => if start>=end || end>segment.buffer.len() || count!=1 { return false; },
+                None => if count!=0 { return false; },
+            }
+        } else if index.dirty.contains(&key) { return false; }
+    }
+    if detached.is_some_and(|(key,_)|key!=0 && key!=512) { return false; }
+    index.dirty.iter().all(|key|*key==0 || *key==512)
+}
+struct DirtyIndex { dirty: Vec<u64>, stats: WorkingSetStats }
+fn local_seed(first:[u64;64],second:[u64;64],dirty:bool)->(DirtyIndex,Rc<Segment>,Rc<Segment>) {
+    let segment=|words:[u64;64],position,start| Rc::new(Segment { buffer:Buffer::Scoped(words.to_vec()),
+        dirty_start:Cell::new(if dirty {start} else {usize::MAX}),dirty_end:Cell::new(if dirty {start+8} else {0}),dirty_position:Cell::new(position) });
+    let mut index=DirtyIndex {dirty:Vec::with_capacity(2),stats:WorkingSetStats::default()};
+    if dirty {index.dirty.extend_from_slice(&[0,512]);}
+    (index,segment(first,0,8),segment(second,1,24))
+}
 struct Image {
     bytes: [u8;1024], writes: [(u64,usize);2], count: usize, fail_on: Option<usize>,
 }
