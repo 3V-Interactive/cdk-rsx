@@ -238,7 +238,7 @@ def ic(out,unchanged,pocket_ic):
     def verify_host():
         verify_host_runtime(generated_host,host_files);native_witness.executable_hash(tool,tool_sha)
         native_witness.executable_hash(node,node_sha);kani.require(kani.sha(helper)==helper_sha,'IC host generator source changed')
-    verify_host()
+    verify_host();verify_runtime()
     cmd=[str(node),str(ROOT/'tests/pocketic/root-authoring-lifecycle.mjs'),'--source-root='+str(ROOT),'--output='+str(result),'--pocket-ic='+str(launcher)]
     for name in ('v1','v2','bad-policy','undeclared-source','trap-after-save'):cmd+=['--'+name+'='+str(artifacts/name)]
     print('STARTUP_POCKETIC',result,flush=True)
