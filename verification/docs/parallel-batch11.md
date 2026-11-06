@@ -74,18 +74,21 @@ merge. No SDK implementation changed; the runtime-fix counter remains two.
 
 | Lane | Qualified factory | Accepted export and retained boundary |
 | --- | --- | --- |
+| B11-A [Allocator final return](workstreams/allocator-return-batch11.md) | `130d7927` | Selected ordinary singleton final release consumes the exact supplied same-image header, padding and payload permissions through checked unlink and a concrete collector. Native complete acquire/release witnesses are separate; native-layout projection, raw origin and supplied forest remain explicit, with general provisioning and histories open. |
 | B11-B [Hylix caches](workstreams/hylix-cache-batch11.md) | `c8a81a21` | Actual sixteen-entry cache/codec methods, owned supplied byte-provider effects and exact publication/refusal/discard histories; header state callers fix slot 1/neighbor 5 and retain 48 symbolic generation bits. Full-u64 hash geometry is separate; actual WorkingSet and general engine histories remain outside. |
 | B11-C [Store children](workstreams/store-children-batch11.md) | `30f50993` | Actual root/group construction, four-cell attach/take/clear and refusal transitions, and one created empty-group orphan's retirement. Genuine Global cells, a six-extent observer and supplied tree state remain explicit; recursive retirement, replacement, full Context/frame completion and general Nyxus ownership are not inferred. |
+| B11-D [Packed-node bytes](workstreams/packed-nodes-batch11.md) | `f229ce06` | Exact u8/u8 production geometry and selected open/close/truncate/copy/merge bodies preserve quantified encoded bytes and headers, with constructive owning clients. Pinned byte-only stdlib laws remain trusted; other codecs, tree invariants, nested ownership and full split publication remain open. |
+| B11-G [Store decoded records](workstreams/store-records-batch11.md) | `f66760dc` | Actual Any ownership, cache publication/hit suffixes, complete take, post-flush cleanup and selected flush/transfer/retirement callbacks. Supplied decoded values and four-slot storage plus explicit exclusive provider-entry projections remain conditional; public frames, provider TLS and natural Context destruction remain open. |
 | B11-I [Migration shape](workstreams/migration-shape-batch11.md) | `0ac32a53` | Actual height/bounds for all fifteen production fanouts and arbitrary u64 counts; separate strict-erasure complete Vec distribution, occupancy, nonroot arity and sum under compatible supplied child bounds. Actual bounds-to-distribution and recursive build/ownership composition remain open. |
 
-The first three merged components pass 44 focused admission/hygiene tests. This is
-integration testing of the verification machinery, not a fresh combined solver
-result or a runtime-correctness percentage. Later components and complete batch
-checks will be recorded here as their reviews finish.
+Focused admission and Git-hygiene checks pass after each merge. These are tests
+of the verification machinery, not a fresh combined solver result or a
+runtime-correctness percentage. Complete batch checks will be recorded after
+the remaining reviews finish.
 
 After review and merge, root checked clean factory/SDK identities, merged branch
 ancestry, same-owner process arguments/environment/working directories and free
-component leases, then removed the completed B/C/I worktrees, SDK clones,
+component leases, then removed the completed A/B/C/D/G/I worktrees, SDK clones,
 private caches, generated evidence and local branches. Their committed notes and
-producer identities remain. Active E/F/G worktrees and immutable shared tools
+producer identities remain. Active E/F/H/J worktrees and immutable shared tools
 were preserved.
