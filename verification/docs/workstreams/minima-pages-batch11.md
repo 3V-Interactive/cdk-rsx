@@ -48,3 +48,11 @@ ordinary90-second cap with no admitted checks (266k symex steps and8885 VCs
 after simplification). That final-teardown attempt is unqualified. The next
 cut retains an actual addressable World and proves the running-memory prefix;
 it does not claim final Root/provider reclamation or a full frame.
+
+The retained-World source at `ed263303` also reached the cap. Its diagnostics
+showed39 symbolic iterations each in actual truncation, Drop and slice.fill
+despite this supplied state having one directory page. The bounded prefix now
+declares unwind5: three initialized slots, one-entry directories and one-byte
+reads require at most three iterations. Every ordinary unwinding assertion
+remains enabled and must prove the bound; no legal execution is cut off or
+assumed away. The production methods and90-second cap are unchanged.
