@@ -7,7 +7,7 @@ formal verification, hardening, runtime fixes if confirmed, review and merging
 across the [ten researched contracts](next-batch9.md). Work in progress is not
 a qualified result; historical checkpoints retain their original identities.
 
-| Workstream | Initial assignment |
+| Workstream | Reviewed result |
 | --- | --- |
 | B9-1 Sparse byte callbacks | Merged: root/extent and dense callback fallback; sparse Store payload handoff remains open |
 | B9-2 Buddy-to-slab span | Merged: small-order owned spans and alignment; typed header remains open |
@@ -15,7 +15,7 @@ a qualified result; historical checkpoints retain their original identities.
 | B9-4 Hylix pooled buffers | Merged: three actual owning clients; full-128 formal history remains open |
 | B9-5 Minima page publication | Merged: bounded actual call protocol; physical byte theorem remains open |
 | B9-6 Store physical binding | Merged: supplied typed cell, guard counts and selected binding; outer Store ownership remains open |
-| B9-7 Startup admission | Active: generated/emitted ordering |
+| B9-7 Startup admission | Merged: generated decision, emitted wrappers and finite canonical upgrade checks |
 | B9-8 Ashroot index delta | Merged: exact changes, zero maintenance calls for equal keys and concrete storage refinements |
 | B9-9 Tripwire windows | Merged: exact nested arithmetic, concrete SliceSource reads and bounded owned publication |
 | B9-10 Executor identities | Merged: bounded actual registry histories and supplied full-width generation transitions |
@@ -188,3 +188,26 @@ the current consumer is independently sealed. Shared defaults remain unchanged.
 The old consumer's open suffix goal and subsequent native timeouts remain
 unqualified histories. This reuse changes neither tool caps nor the identity
 of any old result.
+
+[Startup admission](workstreams/startup-admission-batch9.md) separates three
+exports. At `0f51b0d41dc85ebed61f0c580d06371ba5f26a47`, the actual emitted
+decision/TLS body closes one Kani harness with three authored assertions/five
+covers and two exact negatives, under two explicit catalog digest values.
+The actual macro-generated native caller checks callback gating and publication
+control with a fresh Store. Actual transformed wasm32/wasm64 wrappers pass
+fourteen execution cases and four exact altered-bytecode controls using
+controlled operational callees. None proves arbitrary catalog hashing, retained
+reopen or a general Wasm semantics theorem.
+
+The separate actual wasm64 upgrade witness qualifies at
+`827398e0606b5e54435cf910426374ed77bc19e0`, SDK16: five fresh canonical builds,
+five named checks and five named refusals, including populated KEEP, owner
+conversion, publication and late-error rollback. Root independently reconsumed
+all 166 final artifacts, each canonical manifest's 622 distinct file bindings,
+source/command/compiler/dependency identities, the generated Wire host, pinned
+actual PocketIC binary and separate launcher/ELF closure, isolated environment,
+short owned state and diagnostic preflight. Independent peer source review
+found no material blocker. The later host guards change no SDK, fixture or
+formal decision body; earlier failed setup attempts remain unqualified.
+This is a finite IC witness, not whole-runtime, arbitrary-migration or loader
+verification. Its owned-process/state audit remains part of final cleanup.
