@@ -17,7 +17,7 @@ selected inherent implementation. Unused imports and unrelated Arena methods
 are omitted. Neither cache array, slot computation, field nor conditional is
 replaced. No proof annotation or runtime bookkeeping enters product code.
 
-Six positive Kani harnesses check:
+Seven positive Kani harnesses check:
 
 - Full symbolic Slab encode/decode round trip, covering every persisted field.
 - Exact misses and a real immutable collision with a pending dirty descriptor;
@@ -111,3 +111,11 @@ The separated empty-cache arbitrary-address caller at `99d764a7` also capped
 the next diagnostic checks the corruption variant and exact zero-I/O guarantee
 without requiring error-text equality. This does not alter the selected
 production method or claim a result from either capped run.
+
+At `8d92fbe6`, the separated arbitrary-u64 refusal theorem passes with all safety
+checks and the complete selected cache method. The fresh driver then passed
+native, codec, descriptor collision, raw save and refusal before the combined
+header metadata/publication caller reached its ordinary90-second cap. The next
+source separates metadata transitions from byte publication/reuse while keeping
+full-width symbolic generations and the unchanged selected methods. No result
+from the capped combined caller is exported.
