@@ -91,6 +91,29 @@ class ModelControlSupport(unittest.TestCase):
         self.assertIn('proof_assert!(first.start != second.start);', changed)
         self.assertIn('let remaining = 3usize - first.start;', body)
 
+    def test_each_first_start_case_follows_the_complete_original_chain_and_rejoin(self):
+        for name, start in (('claim-chain-first-one-model', 1), ('claim-chain-first-two-model', 2)):
+            with self.subTest(control=name):
+                file, old, new, target = creusot.MODEL_CONTROLS[name]
+                self.assertEqual(file, 'resource_admission.rs')
+                self.assertEqual(target, 'provider/resource_admission/committed_claim_borrowed_image')
+                self.assertEqual(creusot.model_control_paths(name), ('page_pool/proof/' + target,))
+                body = creusot.function_body((creusot.PROOF_DIR / file).read_text(),
+                                            'committed_claim_borrowed_image')
+                self.assertEqual(body.count(old), 1)
+                changed = body.replace(old, new)
+                assertion = '    proof_assert!(first.start != ' + str(start) + 'usize || first.start == second.start);\n'
+                self.assertEqual(changed.count(assertion), 1)
+                self.assertEqual(changed.replace(assertion, ''), body)
+                at = changed.index(assertion.strip())
+                for step in ('let second = ', 'let released = ',
+                             'proof_assert!(root@ == *root_before);', 'drop(pool);',
+                             'drop(metadata_permission);', 'drop(payload_permission);',
+                             'proof_assert!(whole.inner.val_unsized()@[0] == root_before[0]);',
+                             'drop(whole);'):
+                    self.assertLess(changed.index(step), at)
+                self.assertIn('proof_assert!(first.start != second.start);', changed)
+
     def test_open_only_anchor_and_closed_support_imports_are_admitted(self):
         self.assertEqual(self.validate(), {'files': 2, 'goal_count': 3, 'prover_leaves': 2, 'open_goals': 1})
         with self.assertRaisesRegex(RuntimeError, 'designated subgoal unproved'):
