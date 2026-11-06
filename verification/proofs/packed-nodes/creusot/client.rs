@@ -1,9 +1,9 @@
 // Constructive owning callers. No assumed node constructor or forgotten owner.
 fn owning_planes() {
     proof_assert!(Native::CAPACITY == 31usize && Native::DEGREE == 16usize && Native::NODE_SIZE == 582usize);
-    let neighbor = vec![0xa5u8; 7];
+    let neighbor = std::vec![0xa5u8; 7];
     let observed = &neighbor;
-    let mut node = EncodedNode { bytes: vec![0u8; 8], count: 0, leaf: true };
+    let mut node = EncodedNode { bytes: std::vec![0u8; 8], count: 0, leaf: true };
     node.bytes[2] = 1;
     Native::open_entry_checked(&mut node, 0);
     node.bytes[8] = 11;
@@ -13,7 +13,7 @@ fn owning_planes() {
     node.bytes[9] = 23;
     node.bytes[11] = 29;
     Native::close_entry_checked(&mut node, 0, 0);
-    let mut target = EncodedNode { bytes: vec![0u8; 10], count: 1, leaf: true };
+    let mut target = EncodedNode { bytes: std::vec![0u8; 10], count: 1, leaf: true };
     target.bytes[0] = 1;
     target.bytes[2] = 1;
     Native::copy_entry_checked(&node, 0, &mut target, 0);
@@ -25,13 +25,13 @@ fn owning_planes() {
 }
 
 fn owning_children() {
-    let mut source = EncodedNode { bytes: vec![0u8; 42], count: 1, leaf: false };
+    let mut source = EncodedNode { bytes: std::vec![0u8; 42], count: 1, leaf: false };
     source.bytes[0] = 1;
     source.bytes[10] = 3;
     source.bytes[18] = 1;
     source.bytes[26] = 7;
     source.bytes[34] = 1;
-    let mut target = EncodedNode { bytes: vec![0u8; 42], count: 1, leaf: false };
+    let mut target = EncodedNode { bytes: std::vec![0u8; 42], count: 1, leaf: false };
     target.bytes[0] = 1;
     target.bytes[26] = 11;
     target.bytes[34] = 1;
