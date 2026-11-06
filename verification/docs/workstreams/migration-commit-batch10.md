@@ -37,3 +37,9 @@ The first formal attempt at `dca65467` rejected an insufficient unwind bound
 (4) in the controlled 32-byte catalog equality leaf's builtin comparison. The
 harness now declares 40, with all unwinding and safety checks retained. Native
 execution already passed; no canonical IC artifact was built in that attempt.
+
+At `cc818036`, the formal positive succeeded with both covers, but its runner
+correctly refused the added emitted-guard inventory: the generated function had
+been compiled in staged `main.rs`, while its expected assertion location named
+`generated/lifecycle.rs`. The inventory now binds the exact staged source and
+hash. This failed admission produced no canonical canister artifacts.
