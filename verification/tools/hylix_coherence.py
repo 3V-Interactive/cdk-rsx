@@ -9,7 +9,7 @@ MANIFEST=Path(__file__).with_suffix('.toml')
 SUITES={
  'mark':('mark.rs',{'working_set::proofs::selected_repeated_mark_preserves_unique_resident_dirty_index'}),
  'remove':('remove.rs',{'working_set::proofs::selected_detached_nonlast_remove_frames_pinned_neighbor'}),
- 'finish':('finish.rs',{'working_set::proofs::actual_finish_writes_each_admitted_interval_once_and_clears_dirty'}),
+ 'finish-research':('finish.rs',{'working_set::proofs::actual_finish_writes_each_admitted_interval_once_and_clears_dirty'}),
 }
 NEGATIVES={
  'identity-negative':('negative_repeated_mark_loses_dirty_identity','NEGATIVE_CONTROL_HYLIX_DIRTY_IDENTITY_LOST'),
@@ -20,7 +20,7 @@ for suite,(name,_) in NEGATIVES.items():SUITES[suite]=('negative.rs',{'working_s
 SCOPE=('native64; complete unchanged actual WorkingSet module plus selected mark/remove metadata statements; '
  'initial mutable resident and moved-resident map lookups are explicit supplied embeddings; '
  'two initialized Scoped owners, actual Rc and Vec; bounded dirty identity/position/range relation includes '
- 'a detached victim; actual HashMap embedding is native-only except an actually qualified finish suite; '
+ 'a detached victim; actual HashMap embedding and finish are native-only/open; finish-research is unqualified; '
  'ordinary allocation models; no pool construction, cold-cache history, '
  'physical stable origin, complete load/refill, Arena/Store publication, IC rollback or Wasm refinement theorem')
 
@@ -107,7 +107,7 @@ def run(suite):
  for name in ('result.json','run.log'):kani.require(run_receipt.regular(out/name),'Missing/symlinked Hylix output: '+name)
  kani.validate_diagnostics((out/'run.log').read_text())
  summary=validate_report(json.loads((out/'result.json').read_text()),suite,result.returncode,manifest)
- print(json.dumps({'suite':suite,'summary':summary,'output':str(out)}),flush=True);return out
+ print(json.dumps({'suite':suite,'status':'EXPERIMENTAL_UNQUALIFIED' if suite.endswith('-research') else kani.result_status('hylix-coherence-'+suite),'summary':summary,'output':str(out)}),flush=True);return out
 
 def body_control():
  run_receipt.checkout(ROOT);paths=inputs();before=snapshot(paths);out=directory('body-control');files,_=stage(out,'remove')
@@ -147,7 +147,7 @@ def main():
   fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
   if args.suite in ('all','native'):native()
   if args.suite in ('all','body-control'):body_control()
-  for suite in SUITES if args.suite=='all' else (() if args.suite in ('native','body-control') else (args.suite,)):run(suite)
+  for suite in (s for s in SUITES if not s.endswith('-research')) if args.suite=='all' else (() if args.suite in ('native','body-control') else (args.suite,)):run(suite)
 if __name__=='__main__':
  try:main()
  except (RuntimeError,subprocess.CalledProcessError,BlockingIOError,ValueError,KeyError) as e:print('Hylix coherence refused:',e,file=sys.stderr);sys.exit(1)

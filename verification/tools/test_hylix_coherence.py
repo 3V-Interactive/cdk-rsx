@@ -40,7 +40,7 @@ class HylixCoherenceAdmission(unittest.TestCase):
      changed=copy.deepcopy(report);changed['verification_results']['results'][i]['checks'].pop(j)
      with self.subTest(suite=suite,check=j),self.assertRaises(RuntimeError):subject.validate_report(changed,suite,int(suite in subject.NEGATIVES),manifest)
  def test_required_assertion_and_cover_must_be_reached(self):
-  for suite in ('mark','remove','finish'):
+  for suite in ('mark','remove','finish-research'):
    report,manifest=self.report(suite)
    for i,c in enumerate(report['verification_results']['results'][0]['checks']):
     changed=copy.deepcopy(report);changed['verification_results']['results'][0]['checks'][i]['status']='Unsatisfiable' if c['category']=='cover' else 'Unreachable'
@@ -62,14 +62,17 @@ class HylixCoherenceAdmission(unittest.TestCase):
   self.assertNotIn('Pool::new',support);self.assertNotIn('kani::assume',support)
  def test_only_declared_resident_lookup_seams_are_replaced(self):
   files,_=subject.staged('remove');source=files['working_set.rs'].decode()
+  actual=subject.publication.complete_item(subject.publication.WORKING.read_text(),'impl State {')
   selected=subject.publication.complete_item(source,'fn selected_mark_dirty')
-  self.assertIn('Rc::get_mut(resident).expect("exclusive writable segment")',selected)
-  self.assertIn('index.dirty.push(offset)',selected)
-  self.assertIn('segment.mark(start, end)',selected)
+  original=subject.publication.complete_item(actual,'fn mark_dirty(')
+  binding='        let segment = Rc::get_mut(\n            self.segments\n                .get_mut(&offset)\n                .expect("resident writable segment"),\n        )\n        .expect("exclusive writable segment");'
+  expected=original[original.index('{')+1:original.rfind('}')].replace(binding,'        let segment = Rc::get_mut(resident).expect("exclusive writable segment");').replace('self.','index.')
+  self.assertEqual(selected[selected.index('{')+1:selected.rfind('}')],expected)
   removed=subject.publication.complete_item(source,'fn selected_remove_dirty')
-  self.assertIn('index.dirty.swap_remove(position)',removed)
-  self.assertIn('moved(index.dirty[position])',removed)
-  self.assertIn('.set(position)',removed);self.assertIn('segment.clear_dirty()',removed)
+  original=subject.publication.complete_item(actual,'fn remove_dirty(')
+  binding='self.segments\n                .get(&self.dirty[position])\n                .expect("moved dirty segment")'
+  expected=original[original.index('{')+1:original.rfind('}')].replace(binding,'moved(index.dirty[position])').replace('self.','index.')
+  self.assertEqual(removed[removed.index('{')+1:removed.rfind('}')],expected)
  def test_dirty_checkout_refused_before_tools_or_compile(self):
   with patch.object(subject.run_receipt,'checkout',side_effect=RuntimeError('dirty checkout')),patch.object(subject.kani.kani_install,'capture') as capture:
    with self.assertRaisesRegex(RuntimeError,'dirty checkout'):subject.run('mark')
