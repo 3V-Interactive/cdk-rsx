@@ -1,9 +1,9 @@
 #[kani::proof]
-#[kani::unwind(5)]
+#[kani::unwind(36)]
 fn root_conversion_moves_same_payload_and_invalidates_source() {
     let value: u8 = kani::any();
-    let (_directory, store) = fixture_store();
-    let (_other_directory, other) = fixture_store();
+    let (_directory, store) = fixture_store(31);
+    let (_other_directory, other) = fixture_store(37);
     let original = scope::execute_write(&store, |scope| {
         let ticket = create(scope, value);
         let reference = ticket.reference();
@@ -52,10 +52,10 @@ fn root_conversion_moves_same_payload_and_invalidates_source() {
 }
 
 #[kani::proof]
-#[kani::unwind(5)]
+#[kani::unwind(36)]
 fn detached_conversion_rebinds_pending_destructor_before_error_finish() {
     let value: u8 = kani::any();
-    let (_directory, store) = fixture_store();
+    let (_directory, store) = fixture_store(31);
     let identity = Cell::new(Identity::NONE);
     let result: Result<()> = scope::execute_write(&store, |scope| {
         let ticket = create(scope, value);
@@ -79,9 +79,9 @@ fn detached_conversion_rebinds_pending_destructor_before_error_finish() {
 }
 
 #[kani::proof]
-#[kani::unwind(5)]
+#[kani::unwind(36)]
 fn preconversion_refusals_preserve_owned_source() {
-    let (_directory, store) = fixture_store();
+    let (_directory, store) = fixture_store(31);
     scope::execute_write(&store, |scope| {
         let ticket = create(scope, 19);
         let old = ticket.reference();

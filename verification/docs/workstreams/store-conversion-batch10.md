@@ -58,7 +58,13 @@ python3 tools/check-docs.py
 python3 tools/research-index.py --check
 ```
 
-Each solver harness retains the normal 90-second limit and unwind bound 5;
+Each solver harness retains the normal 90-second limit and unwind bound 36 (including fixed 32-byte contract comparisons);
 native builds use one job and a fresh target, locked offline metadata and the
 pinned product compiler. Failed attempts and final outputs will be reported to
 integration without promoting native or bounded evidence into a general theorem.
+
+Initial proof-only attempts rejected fixture visibility/field-name errors, then
+reported an insufficient unwind bound of 5 in the actual 32-byte contract
+comparison. Neither attempt is a qualified proof or a runtime defect. The
+corrected inventory uses the existing Store suites’ bound of 36, with unwinding
+assertions retained and the same 90-second per-harness time limit.

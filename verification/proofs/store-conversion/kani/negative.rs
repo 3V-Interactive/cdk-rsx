@@ -1,7 +1,7 @@
 #[kani::proof]
-#[kani::unwind(5)]
+#[kani::unwind(36)]
 fn negative_source_binding_survives_conversion() {
-    let (_directory, store) = fixture_store();
+    let (_directory, store) = fixture_store(31);
     scope::execute_write(&store, |scope| {
         let ticket = create(scope, 7);
         let old = ticket.reference();
@@ -13,9 +13,9 @@ fn negative_source_binding_survives_conversion() {
 }
 
 #[kani::proof]
-#[kani::unwind(5)]
+#[kani::unwind(36)]
 fn negative_error_skips_target_retirement() {
-    let (_directory, store) = fixture_store();
+    let (_directory, store) = fixture_store(31);
     let result: Result<()> = scope::execute_write(&store, |scope| {
         let ticket = create(scope, 7);
         let next = scope.cx.fixture_convert(ticket, &OLD, &NEW, convert_data, no_children)?;
