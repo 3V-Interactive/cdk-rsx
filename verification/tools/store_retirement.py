@@ -21,7 +21,7 @@ MANIFEST = Path(__file__).with_suffix('.toml')
 STORE = lower.STORE
 SDK = lower.SDK
 SUITES = {
-    'conversion-research': ('conversion.rs', 'actual_nonunit_conversion_adopts_converts_and_omits'),
+    'adoption': ('adoption.rs', 'actual_nonunit_parent_conversion_adopts_and_omits'),
     'step': ('positive.rs', 'actual_parent_retirement_step_enqueues_owned_descendant'),
     'drain': ('drain.rs', 'actual_leaf_pending_drain_preserves_other_typed_owners'),
     'drain-negative': ('drain_negative.rs', 'negative_leaf_pending_drain_uses_no_destructor'),
@@ -40,8 +40,9 @@ SCOPE = ('native64 bounded actual Store pending-iteration decomposition, release
     'original typed pointers supply independent ownership, borrowed actual Context in ManuallyDrop, '
     'native TLS Active and empty actual FrameRecords; surviving root/sibling retained; no supplied-tree '
     'constructor/clear history, full two-generation finish loop, Context Drop/record finalization, '
-    'arbitrary trees, Nyxus refinement, Wasm ABI or IC theorem; conversion-research is an explicitly '
-    'unqualified supplied four-cell nonunit adopt/convert/omit history stopping before pending drain')
+    'arbitrary trees, Nyxus refinement, Wasm ABI or IC theorem; separate supplied three-cell actual '
+    'nonunit parent conversion adopts one child and omits one, stops before pending drain, no combined '
+    'nested child conversion history')
 
 
 def require(ok, message):
@@ -87,8 +88,7 @@ def snapshot(paths):
 def staged(suite):
     source, fragments = context()
     source += '\ninclude!(' + json.dumps(str(lower.PROOFS / 'kani/support.rs')) + ');\n'
-    if suite.startswith('conversion'):
-        source += '\ninclude!(' + json.dumps(str(PROOFS / 'kani/conversion_support.rs')) + ');\n'
+    source += '\ninclude!(' + json.dumps(str(PROOFS / 'kani/conversion_support.rs')) + ');\n'
     source += '#[cfg(kani)] mod proofs { use super::*; include!(' + json.dumps(str(PROOFS / 'kani' / SUITES[suite][0])) + '); }\nfn main() {}\n'
     return {'main.rs': source.encode()}, fragments
 
