@@ -112,11 +112,11 @@ fn key(cell: Option<Cell>) -> Option<*const [MaybeUninit<u8>]> {
 }
 #[logic(open(self))]
 fn contents(cell: Option<Cell>) -> creusot_std::logic::Seq<MaybeUninit<u8>> {
-    match cell { None => creusot_std::logic::Seq::empty(), Some(cap) => cap.inner.val_unsized()@ }
+    pearlite! { match cell { None => creusot_std::logic::Seq::empty(), Some(cap) => cap.inner.val_unsized()@ } }
 }
 #[logic(prophetic, open(self))]
 fn future(cell: Option<Cell>) -> Option<Perm<*const [MaybeUninit<u8>]>> {
-    match cell { None => None, Some(cap) => Some(^cap.inner) }
+    pearlite! { match cell { None => None, Some(cap) => Some(^cap.inner) } }
 }
 #[check(ghost)]
 #[requires(index < 5usize && key(owner.cells[index@]) != None)]
@@ -151,4 +151,149 @@ unsafe fn bytes_view<'a>(pointer: *mut u8, length: usize,
     proof_assert!((**own).ward().len_logic() == length);
     let _ = snapshot!((wide as *const [MaybeUninit<u8>]).slice_ptr_ext(*(**own).ward()));
     unsafe { Perm::as_mut(wide, own) }
+}
+
+#[logic(open(self))]
+fn frame(before: Heap, after: Heap, head: *mut Slab) -> bool {
+    pearlite! { before.pages == after.pages && forall<d,c> 0 <= d && d < 2 && 0 <= c && c < 77 ==>
+        after.partial_heads[d][c] == if d == 0 && c == 0 { head } else { before.partial_heads[d][c] } }
+}
+#[logic(open(self))]
+fn header_frame(before: Slab, after: Slab) -> bool {
+    pearlite! { before.previous == after.previous && before.next == after.next
+        && before.domain == after.domain && before.reserved@ == after.reserved@ }
+}
+
+impl Heap {
+    #[erasure(super::Heap::unlink_slab)]
+    #[requires(class == 0usize && self.partial_heads[0][0] == slab)]
+    #[requires(*(**own).ward() == slab as *const Slab && (**own).val().domain == 0u8)]
+    #[requires((**own).val().previous.is_null_logic() && (**own).val().next.is_null_logic())]
+    #[ensures(frame(*self,^self,core::ptr::null_mut()))]
+    #[ensures((^*own).ward() == (**own).ward() && (^*own).val() == (**own).val())]
+    unsafe fn unlink_checked(&mut self, slab: *mut Slab, class: usize, mut own: Ghost<&mut Perm<*const Slab>>) {
+        unsafe {
+            let previous = (*Perm::as_mut(slab,ghost!(&mut **own))).previous;
+            let next = (*Perm::as_mut(slab,ghost!(&mut **own))).next;
+            if previous.is_null() {
+                self.partial_heads[(*Perm::as_mut(slab,ghost!(&mut **own))).domain as usize][class] = next;
+            } else {
+                (*Perm::as_mut(previous,ghost!(&mut **own))).next = next;
+            }
+            if !next.is_null() {
+                (*Perm::as_mut(next,ghost!(&mut **own))).previous = previous;
+            }
+        }
+    }
+    #[erasure(super::Heap::link_slab)]
+    #[requires(class == 0usize && self.partial_heads[0][0].is_null_logic())]
+    #[requires(*(**own).ward() == slab as *const Slab && (**own).val().domain == 0u8)]
+    #[ensures(frame(*self,^self,slab))]
+    #[ensures((^*own).ward() == (**own).ward() && (^*own).val().previous.is_null_logic() && (^*own).val().next.is_null_logic())]
+    #[ensures((^*own).val().free == (**own).val().free && (^*own).val().bump == (**own).val().bump
+        && (^*own).val().live == (**own).val().live && (^*own).val().domain == (**own).val().domain
+        && (^*own).val().reserved@ == (**own).val().reserved@)]
+    unsafe fn link_checked(&mut self, slab: *mut Slab, class: usize, mut own: Ghost<&mut Perm<*const Slab>>) {
+        unsafe {
+            let head = &mut self.partial_heads[(*Perm::as_mut(slab,ghost!(&mut **own))).domain as usize][class];
+            (*Perm::as_mut(slab,ghost!(&mut **own))).previous = ptr::null_mut();
+            (*Perm::as_mut(slab,ghost!(&mut **own))).next = *head;
+            if !(*head).is_null() {
+                (*Perm::as_mut(*head,ghost!(&mut **own))).previous = slab;
+            }
+            *head = slab;
+        }
+    }
+
+    #[erasure(super::Heap::pop_allocate)]
+    #[requires(class == 0usize && *selected < 5usize && self.partial_heads[0][0] == slab)]
+    #[requires(*(**own).ward() == slab as *const Slab && (**own).val().domain == 0u8)]
+    #[requires((**own).val().previous.is_null_logic() && (**own).val().next.is_null_logic())]
+    #[requires((**own).val().free as usize == *selected && 1 <= (**own).val().live@
+        && (**own).val().live@ < (**own).val().bump@ && (**own).val().bump@ <= 5)]
+    #[requires(cell.val_unsized()@.len() == 8 && encoded(cell.val_unsized()@,*successor))]
+    #[requires(cell.ward().thin() == (slab as *const MaybeUninit<u8>).offset_logic(32 + selected@ * 8))]
+    #[requires((slab as *const u8).is_aligned_to_logic(256usize) && (slab as *const u8).addr_logic()@ + 255 <= usize::MAX@)]
+    #[ensures(result as *const MaybeUninit<u8> == cell.ward().thin())]
+    #[ensures((result as *const u8).addr_logic()@ == (slab as *const u8).addr_logic()@ + 32 + selected@ * 8)]
+    #[ensures((result as *const u8).is_aligned_to_logic(8usize))]
+    #[ensures((^*own).ward() == (**own).ward() && header_frame((**own).val(),(^*own).val()))]
+    #[ensures((^*own).val().free == *successor && (^*own).val().live@ == (**own).val().live@ + 1
+        && (^*own).val().bump == (**own).val().bump)]
+    #[ensures(frame(*self,^self,slab))]
+    unsafe fn pop_checked(&mut self, slab: *mut Slab, class: usize, mut index: u16,
+        selected: Ghost<usize>, successor: Ghost<u16>, mut own: Ghost<&mut Perm<*const Slab>>,
+        cell: Ghost<&Perm<*const [MaybeUninit<u8>]>>) -> *mut u8 {
+        let stride = super::stride(class);
+        unsafe {
+            index = (*Perm::as_mut(slab,ghost!(&mut **own))).free;
+            let cell_pointer = cell_add(slab.cast::<u8>(),SLAB_HEADER + index as usize * stride,cell);
+            ghost! { word_alignment(cell_pointer); };
+            (*Perm::as_mut(slab,ghost!(&mut **own))).free = read_link(cell_pointer.cast::<u16>(),cell,successor);
+            (*Perm::as_mut(slab,ghost!(&mut **own))).live += 1;
+            if (*Perm::as_mut(slab,ghost!(&mut **own))).live as usize == super::slots(class) {
+                self.unlink_checked(slab,class,ghost!(&mut **own));
+            }
+            cell_add(slab.cast::<u8>(),SLAB_HEADER + index as usize * stride,cell)
+        }
+    }
+
+    #[erasure(super::Heap::bump_allocate)]
+    #[requires(class == 0usize && self.partial_heads[0][0] == slab)]
+    #[requires(*(**own).ward() == slab as *const Slab && (**own).val().domain == 0u8)]
+    #[requires((**own).val().previous.is_null_logic() && (**own).val().next.is_null_logic())]
+    #[requires((**own).val().free == NO_SLOT && (**own).val().live == 4u16 && (**own).val().bump == 4u16)]
+    #[requires(cell.val_unsized()@.len() == 8
+        && cell.ward().thin() == (slab as *const MaybeUninit<u8>).offset_logic(64))]
+    #[requires((slab as *const u8).is_aligned_to_logic(256usize) && (slab as *const u8).addr_logic()@ + 255 <= usize::MAX@)]
+    #[ensures(result as *const MaybeUninit<u8> == cell.ward().thin())]
+    #[ensures((result as *const u8).addr_logic()@ == (slab as *const u8).addr_logic()@ + 64)]
+    #[ensures((result as *const u8).is_aligned_to_logic(8usize))]
+    #[ensures((^*own).ward() == (**own).ward() && header_frame((**own).val(),(^*own).val()))]
+    #[ensures((^*own).val().free == NO_SLOT && (^*own).val().live == 5u16 && (^*own).val().bump == 5u16)]
+    #[ensures(frame(*self,^self,slab))]
+    unsafe fn bump_checked(&mut self, slab: *mut Slab, class: usize, mut index: u16,
+        mut own: Ghost<&mut Perm<*const Slab>>,cell:Ghost<&Perm<*const [MaybeUninit<u8>]>>) -> *mut u8 {
+        let stride = super::stride(class);
+        unsafe {
+            index = (*Perm::as_mut(slab,ghost!(&mut **own))).bump;
+            (*Perm::as_mut(slab,ghost!(&mut **own))).bump += 1;
+            (*Perm::as_mut(slab,ghost!(&mut **own))).live += 1;
+            if (*Perm::as_mut(slab,ghost!(&mut **own))).live as usize == super::slots(class) {
+                self.unlink_checked(slab,class,ghost!(&mut **own));
+            }
+            cell_add(slab.cast::<u8>(),SLAB_HEADER + index as usize * stride,cell)
+        }
+    }
+
+    #[erasure(super::Heap::nonfinal_release)]
+    #[requires(class == 0usize && self.partial_heads[0][0] == slab)]
+    #[requires(*(**own).ward() == slab as *const Slab && (**own).val().domain == 0u8)]
+    #[requires((**own).val().previous.is_null_logic() && (**own).val().next.is_null_logic())]
+    #[requires(2 <= (**own).val().live@ && (**own).val().live@ <= 5 && (**own).val().bump@ <= 5)]
+    #[requires(live.pointer == pointer && live.index < 5usize && key(cells.cells[live.index@]) == None)]
+    #[requires(live.cell.inner.val_unsized()@.len() == 8 && live.cell.guard().thin() as *const u8 == pointer as *const u8)]
+    #[requires((pointer as *const u8).addr_logic()@ == (slab as *const u8).addr_logic()@ + 32 + live.index@ * 8)]
+    #[requires((pointer as *const u8).is_aligned_to_logic(8usize) && (slab as *const u8).addr_logic()@ + 255 <= usize::MAX@)]
+    #[ensures((^*own).ward() == (**own).ward() && header_frame((**own).val(),(^*own).val()))]
+    #[ensures((^*own).val().free as usize == live.index && (^*own).val().live@ + 1 == (**own).val().live@
+        && (^*own).val().bump == (**own).val().bump)]
+    #[ensures(frame(*self,^self,slab))]
+    #[ensures(key((^*cells).cells[live.index@]) == Some(live.cell.guard()))]
+    #[ensures(encoded(contents((^*cells).cells[live.index@]),(**own).val().free))]
+    #[ensures(forall<i> 2 <= i && i < 8 ==> contents((^*cells).cells[live.index@])[i] == live.cell.inner.val_unsized()@[i])]
+    #[ensures(forall<i> 0 <= i && i < 5 && i != live.index@ ==> (^*cells).cells[i] == (**cells).cells[i])]
+    unsafe fn release_checked<'a>(&mut self, pointer:*mut u8,slab:*mut Slab,class:usize,
+        mut live:Ghost<LiveTicket<'a>>,mut own:Ghost<&mut Perm<*const Slab>>,mut cells:Ghost<&mut SlabOwner<'a>>) {
+        unsafe {
+            let was_full = (*Perm::as_mut(slab,ghost!(&mut **own))).live as usize == super::slots(class);
+            (*Perm::as_mut(slab,ghost!(&mut **own))).live -= 1;
+            let index = (pointer.addr() - slab.addr() - SLAB_HEADER) / super::stride(class);
+            ghost! { word_alignment(pointer); };
+            write_link(pointer.cast::<u16>(),(*Perm::as_mut(slab,ghost!(&mut **own))).free,ghost!(&mut *live.cell.inner));
+            (*Perm::as_mut(slab,ghost!(&mut **own))).free = index as u16;
+            if was_full { self.link_checked(slab,class,ghost!(&mut **own)); }
+        }
+        ghost! { return_cell(&mut **cells,live.into_inner()); };
+    }
 }

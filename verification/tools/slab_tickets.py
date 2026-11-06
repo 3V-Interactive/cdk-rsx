@@ -31,6 +31,8 @@ CONTROLS = ()
 TRUST_PINS = {'ticket_parts_proof': '678b5f3be7ee7d5b6d6ef784523a6ee1b646b82bcbe907867b3a0979ef3e01af', 'cell_add': 'c3ffcb9bc4a5b82bd8d878f21b87e33e3fd828ece3cbffc7c723dab0fecffddc', 'read_link': '919152e28096c7344a1392959c35802c75114c69dddd6ddacae04cb666271e19', 'write_link': '0e9af67b920e3a07db9182f2f8d07102543bb17688fad98749e46684d83da22f'}
 EXPECTED = {name + '/proof.json':'vc_' + name for name in
             ('word_alignment','take_cell','return_cell','bytes_view')}
+EXPECTED.update({'impl_AllocatorHeap/'+name+'/proof.json':'vc_'+name for name in
+    ('unlink_checked','link_checked','pop_checked','bump_checked','release_checked')})
 SCOPE = ('native64 little-endian class0 supplied typed256-byte image; unique guarded exclusive subloan capabilities '
          'moved between fixed SlabOwner slots and tickets; not literal independently allocated owned Perm objects; '
          'parent lifetime retained; no buddy-origin, escaping allocator history or final span return')
@@ -68,7 +70,17 @@ def stage(output, control=None):
     lib=output/'src/lib.rs'
     text=lib.read_text()
     creusot.require(text.count(old_fixture)==1,'Canonical supplied span fixture changed')
-    lib.write_text(text.replace(old_fixture,new_fixture))
+    text=text.replace(old_fixture,new_fixture)
+    source=PRODUCT.read_text()
+    fragment,_=slab_allocation_fragment.stage(source.encode())
+    partial=complete_item(fragment.decode(),'    unsafe fn proof_partial_allocate(').encode()
+    bump=slab_allocation_fragment.between(partial,b'                    index = (*slab).bump;',b'                (*slab).live += 1;')
+    # Remove only the selected else-closing brace, exactly as the existing pop specialization.
+    creusot.require(bump.endswith(b'                }\n'),'Bump arm boundary changed')
+    bump=bump[:-len(b'                }\n')]
+    suffix=slab_allocation_fragment.between(partial,b'                (*slab).live += 1;',b'            }\n    }')
+    target='\nimpl Heap { #[trusted] unsafe fn bump_allocate(&mut self,slab:*mut Slab,class:usize,mut index:u16)->*mut u8 {\n            let stride = stride(class);\n        unsafe {\n'+bump.decode()+suffix.decode()+'        }\n    }\n}\n'
+    lib.write_text(text+target)
     (output/'src/slab_embedding.rs').write_text(mutate(proof,control))
     return {str(p.relative_to(output)):creusot.sha(p) for p in output.rglob('*') if p.is_file()}
 
