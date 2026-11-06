@@ -43,6 +43,14 @@ selected production body or time limit changes. Its body control also targets
 the single source file actually consumed by the compiler, removing an unused
 duplicate context from the initial staging design.
 
+At `13519e56`, the query, epoch-transition and exhaustion clients close, but the
+repeated symbolic-generation history still reaches the 90-second cap. That
+cohort remains unqualified. The next decomposition checks a concrete owning
+insert/remove/reuse history separately from one arbitrary full-width generation
+retire/reuse step in admitted existing metadata. A high-generation seed assumes
+that compatible directory state, not a history of 2^64 allocations. The epoch
+increment also has a separate full-width client against a u128 oracle.
+
 No formal result is claimed by this implementation note. Exact frozen
 source identities, complete proof/control populations, failures and limits will
 be recorded after qualification. No SDK/runtime change is proposed.
