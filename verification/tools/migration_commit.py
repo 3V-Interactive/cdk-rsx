@@ -122,8 +122,8 @@ def formal(out,generated,verify,suite):
     if suite!='semantic':
         # Explicit independent helper inventory: the actual emitted app guard
         # plus the controlled digest leaf must both remain reachable assertions.
-        emitted=str(generated/'lifecycle.rs')
-        manifest['files'][emitted]=kani.sha(generated/'lifecycle.rs')
+        emitted=str(out/'main.rs')
+        manifest['files'][emitted]=main_sha
         manifest['suites'][key][harness].append(emitted+'::__cdk_rsx_publish_root')
     required=kani.kani_obligations.required(key,{harness},manifest=manifest)
     tool=kani.kani_install.capture(kani.TEMP);env=kani.environment();env['CARGO_HOME']=str(kani.TEMP/'migration-kani-cargo-home');env['RUSTFLAGS']='--edition=2024 -A dead_code'
