@@ -1,0 +1,50 @@
+from pathlib import Path
+import tempfile,tomllib,unittest
+import startup_admission as s
+
+class StartupAdmission(unittest.TestCase):
+    def test_native_stage_preserves_every_source_except_exact_sdk_relocation(self):
+        with tempfile.TemporaryDirectory() as name:
+            out=Path(name);project=s.native_stage(out)
+            for source in (s.PROOFS/'native').iterdir():
+                if source.is_file():
+                    actual=(project/source.name).read_text()
+                    if source.name in ('Cargo.toml','generate.rs'):actual=actual.replace(str(s.ROOT/'cdk-rsx')+'/','../../../../cdk-rsx/')
+                    self.assertEqual(actual,source.read_text())
+
+    def test_generated_decision_body_control_changes_only_gate_assignment(self):
+        with tempfile.TemporaryDirectory() as name:
+            folder=Path(name);source='fn generated() { __CDK_RSX_ADMITTED . set (accepted) ; }'
+            (folder/'admission.rs').write_text(source)
+            positive=s.kani_source(folder,'positive');body=s.kani_source(folder,'body')
+            self.assertEqual(body.replace('set (true)','set (accepted)'),positive)
+            self.assertEqual(s.kani_source(folder,'semantic'),positive)
+            (folder/'admission.rs').write_text('fn changed() {}')
+            with self.assertRaisesRegex(RuntimeError,'body-control anchor'):s.kani_source(folder,'body')
+
+    def test_source_declared_assertion_and_cover_inventories_are_complete(self):
+        manifest=tomllib.loads(s.MANIFEST.read_text())
+        for suite,harness in [('decision',s.HARNESS),('body',s.HARNESS),('semantic',s.NEGATIVE)]:
+            required=s.kani.kani_obligations.required('startup-admission-'+suite,{harness},manifest=manifest)
+            obligations=required[harness]
+            self.assertEqual(sum(o.category=='assertion' for o in obligations),3)
+            self.assertEqual(sum(o.category=='cover' for o in obligations),0 if suite=='semantic' else 5)
+
+    def test_generator_calls_actual_root_expander_and_actual_transform(self):
+        source=(s.PROOFS/'native/generate.rs').read_text()
+        self.assertIn('crates/cdk-rsx-macros/src/root.rs',source)
+        self.assertIn('root::expand(',source)
+        wrapper=(s.PROOFS/'native/wrappers.rs').read_text()
+        self.assertIn('cdk_rsx_wasm::transform(&raw,None)',wrapper)
+        self.assertIn('parse_core_module',wrapper)
+        self.assertIn('validate_all(&bytes)',wrapper)
+
+    def test_no_formal_assumptions_or_safety_options_are_added(self):
+        proof=(s.PROOFS/'kani/admission.rs').read_text()
+        self.assertNotIn('kani::assume',proof)
+        source=Path(s.__file__).read_text()
+        self.assertIn("'--harness-timeout','90s'",source)
+        for flag in ('--no-pointer-checks','--no-unwinding-checks','--no-overflow-checks'):
+            self.assertNotIn(flag,source)
+
+if __name__=='__main__':unittest.main()

@@ -3,6 +3,7 @@ use quote::{quote,ToTokens};
 use std::{env,fs,path::Path};
 #[path = "../../../../cdk-rsx/ver1/crates/cdk-rsx-macros/src/root.rs"]
 mod root;
+mod wrappers;
 fn main() {
     let out=env::args().nth(1).expect("output directory");let out=Path::new(&out);
     fs::create_dir_all(out).unwrap();
@@ -19,5 +20,6 @@ fn main() {
         }
     }
     fs::write(out.join("admission.rs"),selected).unwrap();
+    wrappers::emit(out);
     println!("STARTUP_GENERATED_OK");
 }

@@ -3,11 +3,13 @@
 from pathlib import Path
 import argparse,datetime,fcntl,json,os,shutil,subprocess,sys,tomllib,uuid
 import kani,native_witness,run_receipt,stable_authority
+import minima_targets
 
 ROOT=kani.ROOT
 PROOFS=ROOT/'verification/proofs/startup-admission'
 MANIFEST=Path(__file__).with_suffix('.toml')
 HARNESS='actual_generated_admission_replaces_the_gate'
+NEGATIVE='negative_generated_admission_accepts_unknown_digest'
 
 def output_dir(label):
     p=kani.TEMP/('startup-admission-'+datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%SZ')+'-'+label+'-'+uuid.uuid4().hex[:8])
@@ -17,6 +19,9 @@ def sources():
     paths=[p for p in PROOFS.rglob('*') if p.is_file()]
     paths += [p for p in (ROOT/'verification/tools').iterdir() if p.is_file() and p.suffix in ('.py','.toml','.patch','.nix')]
     paths += [ROOT/'tools/env.sh']
+    paths += [ROOT/'tests/Cargo.toml',ROOT/'tests/Cargo.lock']
+    paths += [p for p in (ROOT/'tests/canisters/root-authoring-probe').rglob('*') if p.is_file()]
+    paths += [p for p in (ROOT/'tests/pocketic').iterdir() if p.is_file() and p.suffix in ('.mjs','.json')]
     names=subprocess.check_output(['git','-C',str(ROOT/'cdk-rsx'),'ls-files','ver1'],text=True).splitlines()
     paths += [ROOT/'cdk-rsx'/name for name in names if name.endswith(('.rs','.toml','.lock','.py','.json'))]
     return list(dict.fromkeys(paths))
@@ -75,31 +80,117 @@ def native_build(out,before,paths):
     command('native',[witness]);kani.require((out/'native.stdout').read_text()=='STARTUP_NATIVE_OK\n' and not (out/'native.stderr').read_text(),'Startup native caller failed')
     unchanged()
     (out/'native.json').write_text(json.dumps({'factory':kani.git(ROOT,'rev-parse','HEAD'),'compiler':compiler,'sources':before,'artifacts':sealed,'compile_exit':0,'run_exit':0},indent=2)+'\n')
+    sealed['native.json']=kani.sha(out/'native.json')
     return generated,unchanged
 
-def frontend():
-    run_receipt.checkout(ROOT);out=output_dir('frontend');paths=sources();before=snapshot(paths)
-    generated,unchanged=native_build(out,before,paths)
+def kani_source(generated,suite):
     context='''struct Catalog;
 impl Catalog { fn digest(&self, _: &[[u8;32]]) -> [u8;32] { [0x22;32] } }
 const __CDK_RSX_SOURCE_CATALOG_0:Catalog=Catalog;
 const __CDK_RSX_POLICIES:&[[u8;32]]=&[];
 fn __cdk_rsx_catalog_digest()->[u8;32] { [0x11;32] }
 '''
-    (out/'main.rs').write_text(context+(generated/'admission.rs').read_text()+'\ninclude!('+json.dumps(str(PROOFS/'kani/admission.rs'))+');\nfn main(){}\n')
+    emitted=(generated/'admission.rs').read_text()
+    if suite=='body':
+        anchor='__CDK_RSX_ADMITTED . set (accepted)'
+        kani.require(emitted.count(anchor)==1,'Generated gate body-control anchor changed')
+        emitted=emitted.replace(anchor,'__CDK_RSX_ADMITTED . set (true)')
+    return context+emitted+'\ninclude!('+json.dumps(str(PROOFS/'kani/admission.rs'))+');\nfn main(){}\n'
+
+def kani_run(out,generated,unchanged,suite,frontend_only=False):
+    out.mkdir();(out/'main.rs').write_text(kani_source(generated,suite))
+    key='startup-admission-'+('semantic' if suite=='semantic' else 'decision' if suite=='positive' else 'body')
+    harness=NEGATIVE if suite=='semantic' else HARNESS
+    kani.EXPECTED_HARNESSES[key]={harness}
+    marker='NEGATIVE_GENERATED_UNKNOWN_DIGEST_ACCEPTED' if suite=='semantic' else 'GENERATED_ADMISSION_GATE_EQUALS_DECISION'
+    if suite!='positive':kani.NEGATIVE_CONTROLS[key]=marker
+    manifest=tomllib.loads(MANIFEST.read_text())
+    required=kani.kani_obligations.required(key,{harness},manifest=manifest)
     tools=kani.kani_install.capture(kani.TEMP)
     env=kani.environment();env['CARGO_HOME']=str(kani.TEMP/'startup-kani-cargo-home');env['RUSTFLAGS']='--edition=2024 -A dead_code'
-    cmd=[kani.LAUNCHER/'kani',out/'main.rs','--target-dir',out/'kani-target','-Z','unstable-options','--exact','--harness',HARNESS,'--harness-timeout','90s','--export-json',out/'result.json']
-    print('STARTUP_FRONTEND',out,flush=True)
+    cmd=[kani.LAUNCHER/'kani',out/'main.rs','--target-dir',out/'kani-target','-Z','unstable-options','--exact','--harness',harness,'--harness-timeout','90s','--export-json',out/'result.json']
+    emitted_sha=kani.sha(generated/'admission.rs');main_sha=kani.sha(out/'main.rs')
+    print('STARTUP_KANI',suite,out,flush=True)
     with(out/'kani.log').open('w') as log:r=subprocess.run(list(map(str,cmd)),cwd=ROOT,env=env,stdout=log,stderr=subprocess.STDOUT)
     unchanged();kani.kani_install.verify(tools,kani.TEMP)
-    (out/'frontend.json').write_text(json.dumps({'child_exit':r.returncode,'toolIdentity':tools,'command':list(map(str,cmd)),'main_sha256':kani.sha(out/'main.rs'),'scope':'actual emitted admission/TLS with explicit fixed catalog-value context; frontend only until independently inventoried report admitted'},indent=2)+'\n')
-    print('STARTUP_FRONTEND_RESULT',r.returncode,out,flush=True)
+    kani.require(kani.sha(out/'main.rs')==main_sha and kani.sha(generated/'admission.rs')==emitted_sha,'Generated admission input changed')
+    kani.validate_diagnostics((out/'kani.log').read_text())
+    report=json.loads((out/'result.json').read_text());summary=kani.validate_report(report,key,r.returncode,manifest=manifest)
+    if suite!='positive':
+        designated=[o for group in required.values() for o in group if o.category=='assertion' and o.description==kani.kani_obligations.normalized(json.dumps(marker))]
+        failures=[c for result in report['verification_results']['results'] for c in result['checks'] if c['status']=='Failure']
+        kani.require(len(designated)==len(failures)==1 and kani.kani_obligations.check_identity(failures[0])==designated[0],'Generated decision negative failed away from designated obligation')
+    result={'child_exit':r.returncode,'toolIdentity':tools,'command':list(map(str,cmd)),'main_sha256':main_sha,'generated_sha256':emitted_sha,'summary':summary,'frontend_only':frontend_only,'scope':'actual emitted admission/TLS with explicit fixed catalog-value context; no generic catalog hash or complete lifecycle theorem'}
+    (out/'qualification.json').write_text(json.dumps(result,indent=2)+'\n')
+    print('STARTUP_KANI_PASS',suite,json.dumps(summary),out,flush=True);return result
+
+def wrappers(out,generated,unchanged):
+    node=Path(shutil.which('node')).resolve();node_sha=native_witness.executable_hash(node)
+    env=native_witness.environment(Path(native_witness.compiler_identity()['path']))
+    for name in ('NODE_OPTIONS','NODE_PATH','NODE_COMPILE_CACHE','NODE_V8_COVERAGE'):env.pop(name,None)
+    host=PROOFS/'wrappers.mjs';results=[]
+    for kind,width in [('positive',None),('guard',32),('reorder',32),('guard',64),('reorder',64)]:
+        label='wrapper-'+kind+('' if width is None else str(width));cmd=[str(node),str(host),str(generated),kind]+([] if width is None else [str(width)])
+        with(out/(label+'.stdout')).open('w') as stdout,(out/(label+'.stderr')).open('w') as stderr:
+            ran=subprocess.run(cmd,cwd=ROOT,env=env,stdout=stdout,stderr=stderr,timeout=30)
+        unchanged();native_witness.executable_hash(node,node_sha)
+        stdout=(out/(label+'.stdout')).read_text();stderr=(out/(label+'.stderr')).read_text()
+        if kind=='positive':
+            kani.require(ran.returncode==0 and stdout=='STARTUP_WRAPPERS_OK\n' and not stderr,'Actual emitted wrapper execution failed: '+stderr)
+            cases=json.loads((generated/'wrapper-execution.json').read_text())['cases']
+            kani.require(len(cases)==14 and {c['width'] for c in cases}=={32,64},'Emitted wrapper execution cases changed')
+        else:
+            marker='NEGATIVE_EMITTED_ACCEPTANCE_GUARD' if kind=='guard' else 'NEGATIVE_EMITTED_RESTORE_BEFORE_ADMISSION'
+            kani.require(ran.returncode==1 and not stdout and stderr.count(marker)==1 and stderr.count('AssertionError')==1,'Emitted body control failed away from designated semantic assertion')
+        results.append({'mode':kind,'width':width,'child_exit':ran.returncode,'command':cmd})
+    return {'node':{'path':str(node),'sha256':node_sha},'runs':results}
+
+def ic(out,unchanged,pocket_ic):
+    binary=pocket_ic.resolve(strict=True)
+    kani.require(kani.sha(binary)=='9930ca48c613a019fb8d9bda9ffb39c204907e9244ca960508a84eee9e9af1f4','Unexpected provisioned PocketIC binary')
+    dependencies=(ROOT/'tests/pocketic/node_modules').resolve(strict=True);dep_sha=minima_targets.tree_hash(dependencies)
+    compiler=Path(native_witness.compiler_identity()['path']);env,environment_sources=stable_authority.native_environment(out,compiler)
+    artifacts=out/'artifacts';artifacts.mkdir();exits=[]
+    for name,features in [('v1',None),('v2','v2'),('bad-policy','bad-policy'),('undeclared-source','undeclared-source'),('trap-after-save','trap-after-save')]:
+        cmd=[sys.executable,str(ROOT/'cdk-rsx/ver1/tools/build-app.py'),'--manifest-path',str(ROOT/'tests/Cargo.toml'),'--package','root-authoring-probe-canister','--out-dir',str(artifacts),'--name',name,'--wasm-target','wasm64-unknown-unknown','--offline','--locked']
+        if features:cmd+=['--features',features]
+        print('STARTUP_IC_BUILD',name,flush=True)
+        with(out/('ic-build-'+name+'.stdout')).open('w') as stdout,(out/('ic-build-'+name+'.stderr')).open('w') as stderr:
+            built=subprocess.run(cmd,cwd=ROOT,env=env,stdout=stdout,stderr=stderr,timeout=600)
+        unchanged();kani.require(built.returncode==0,'Canonical IC build boundary: '+str(out/('ic-build-'+name+'.stderr')))
+        exits.append({'name':name,'child_exit':built.returncode,'command':cmd})
+    result=ROOT/'tests/tmp'/('startup-admission-'+uuid.uuid4().hex[:8]);result.parent.mkdir(exist_ok=True)
+    node=Path(shutil.which('node')).resolve();node_sha=native_witness.executable_hash(node)
+    cmd=[str(node),str(ROOT/'tests/pocketic/root-authoring-lifecycle.mjs'),'--source-root='+str(ROOT),'--output='+str(result),'--pocket-ic='+str(binary)]
+    for name in ('v1','v2','bad-policy','undeclared-source','trap-after-save'):cmd+=['--'+name+'='+str(artifacts/name)]
+    print('STARTUP_POCKETIC',result,flush=True)
+    with(out/'ic.stdout').open('w') as stdout,(out/'ic.stderr').open('w') as stderr:
+        ran=subprocess.run(cmd,cwd=ROOT,env=env,stdout=stdout,stderr=stderr,timeout=300)
+    unchanged();minima_targets.verify_dependencies(ROOT/'tests/pocketic/node_modules',dependencies,dep_sha)
+    native_witness.executable_hash(node,node_sha)
+    kani.require(ran.returncode==0,'Matching-target root lifecycle failed: '+str(out/'ic.stderr'))
+    record=json.loads((result/'result.json').read_text());kani.require(record['status']=='PASS' and len(record['checks'])==5 and len(record['failures'])==5,'Matching-target case inventory changed')
+    return {'builds':exits,'run_exit':ran.returncode,'command':cmd,'output':str(result),'result_sha256':kani.sha(result/'result.json'),'node':{'path':str(node),'sha256':node_sha},'nodeModules':{'path':str(dependencies),'sha256':dep_sha},'pocketIc':{'path':str(binary),'sha256':kani.sha(binary)},'environmentSources':environment_sources}
+
+def run(action,pocket_ic=None):
+    run_receipt.checkout(ROOT);out=output_dir(action);paths=sources();before=snapshot(paths)
+    generated,unchanged=native_build(out,before,paths)
+    result={'factory':kani.git(ROOT,'rev-parse','HEAD'),'sdk':kani.git(ROOT/'cdk-rsx','rev-parse','HEAD'),'sources':before,'native_record_sha256':kani.sha(out/'native.json')}
+    if action in ('frontend','all'):
+        result['kani']={suite:kani_run(out/('kani-'+suite),generated,unchanged,suite,action=='frontend') for suite in (('positive',) if action=='frontend' else ('positive','semantic','body'))}
+    if action in ('all','wrappers'):result['wrappers']=wrappers(out,generated,unchanged)
+    if action in ('all','ic'):
+        kani.require(pocket_ic is not None,'Explicit existing --pocket-ic is required')
+        result['ic']=ic(out,unchanged,pocket_ic)
+    unchanged()
+    result['artifacts']={str(p.relative_to(out)):kani.sha(p) for p in out.rglob('*') if p.is_file() and not p.is_relative_to(out/'target') and 'kani-target' not in p.parts}
+    (out/'qualification.json').write_text(json.dumps(result,indent=2)+'\n')
+    print('STARTUP_QUALIFIED',action,out,'record_sha256='+kani.sha(out/'qualification.json'),flush=True)
 
 if __name__=='__main__':
-    parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('action',choices=('frontend',),default='frontend',nargs='?');args=parser.parse_args()
+    parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('action',choices=('frontend','native','wrappers','ic','all'),default='all',nargs='?');parser.add_argument('--pocket-ic',type=Path);args=parser.parse_args()
     try:
         with(kani.TEMP/'.startup-admission.lock').open('w') as lock:
-            fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB);frontend()
+            fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB);run(args.action,args.pocket_ic)
     except (RuntimeError,subprocess.CalledProcessError,BlockingIOError,ValueError,KeyError) as e:
         print('Startup refused:',e,file=sys.stderr);sys.exit(1)
