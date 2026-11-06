@@ -65,7 +65,7 @@ open leaves, without summing overlapping components:
 | Guarded order 1 origin | `buddy-slab-span-20261106T140601Z-order1-origin-1ad53cda` | 16 / 100 / 361 / 1, only designated main leaf open |
 | Complement | `buddy-slab-span-20261106T140953Z-wrong-complement-d74680f0` | 16 / 100 / 361 / 1, only designated main leaf open |
 | Live-count body mutation | `buddy-slab-span-20261106T141345Z-erasure-b239dab1` | Child exit 1, exact strict-erasure rejection |
-| Complete SDK native | `buddy-slab-span-native-20261106T141347Z-0bc798e4` | Four cases pass with exact native compiler/source/artifact/sentinel bindings |
+| Complete allocator-source native | `buddy-slab-span-native-20261106T141347Z-0bc798e4` | Four cases pass with exact native compiler/source/artifact/sentinel bindings |
 | Exact header frontend | `buddy-slab-header-frontend-20261106T141457Z-8256be35` | Separate child exit 1, unsupported Repeat; not a qualified handoff |
 
 All four positive/semantic runs retain 61 source inputs, nine staged inputs and
