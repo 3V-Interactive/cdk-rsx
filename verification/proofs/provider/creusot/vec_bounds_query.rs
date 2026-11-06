@@ -190,3 +190,15 @@ pub(in crate::page_pool) fn installation_owner_frame(before: Snapshot<Seq<u64>>,
 #[ensures(!byte_window(bounds, *words, bytes))]
 pub(in crate::page_pool) fn rejecting_page(bounds: VecBounds, words: Snapshot<Seq<u64>>,
     bytes: Range<usize>, page: usize) {}
+
+#[check(ghost)]
+#[requires(bytes.start <= bytes.end && bytes.end@ <= bounds.pages@ * PAGE_BYTES@)]
+#[requires(PAGE_BYTES <= bytes.start)]
+#[requires(bytes.start@ / PAGE_BYTES@ == page@)]
+#[requires((bytes.end@ + PAGE_BYTES@ - 1) / PAGE_BYTES@ == page@ + 1)]
+#[requires(owner_bits(*words, page) == 2u64)]
+#[ensures(byte_window(bounds, *words, bytes))]
+pub(in crate::page_pool) fn single_store_page(bounds: VecBounds, words: Snapshot<Seq<u64>>,
+    bytes: Range<usize>, page: usize) {
+    proof_assert!(forall<q: usize> page@ <= q@ && q@ < page@ + 1 ==> q == page);
+}
