@@ -34,9 +34,12 @@ fn overflow_split_and_rejoin_preserve_source_order() {
     // Return row0/child0, then rejoin the other31 through the actual helpers.
     let returned = row(&left, 0);
     M::close_entry(&mut left, 0, 0);
-    let mut parent = M::empty_encoded(true);
+    let mut parent = M::empty_encoded(false);
     M::open_entry(&mut parent, 0);
     M::encode_entry(&mut parent, 0, &promotion.entry[0], &promotion.entry[1]);
+    let at = M::children_at(parent.count);
+    Block { offset: 1, generation: 1 }.encode(&mut parent.bytes[at..at + 16]);
+    promotion.right.encode(&mut parent.bytes[at + 16..at + 32]);
     M::merge_encoded(&mut left, &parent, 0, &right);
     assert!(returned == old_row(&raw, 32, 0), "REJOIN_RETURNED_ROW");
     let query = kani::any::<u8>() as usize;
