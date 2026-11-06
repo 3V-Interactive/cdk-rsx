@@ -21,7 +21,7 @@ PRODUCT = ROOT / 'cdk-rsx/ver1/crates/cdk-rsx-platform/src/transient.rs'
 PROOF = ROOT / 'verification/proofs/allocator/creusot/slab_embedding.rs'
 FIXTURE = ROOT / 'verification/proofs/allocator/shared/slab_embedding_source.rs'
 EXPECTED = {'impl_AllocatorHeap/' + name + '/proof.json': 'vc_' + name
-            for name in ('unlink_slab_proof', 'partial_allocate_proof', 'nonfinal_release_proof')}
+            for name in ('unlink_slab_proof', 'pop_allocate_proof', 'nonfinal_release_proof')}
 EXPECTED['populated_list_witness/proof.json'] = 'vc_populated_list_witness'
 SCOPE = ('Native64 ordinary Heap, classes0/15, supplied live slab headers; '
          'exact actual local list bodies; no fresh span or final return')
@@ -46,8 +46,21 @@ def stage(output, control=None):
                for name in ('link_slab', 'unlink_slab')]
     methods = [item.replace('self.partial[', 'self.partial_heads[') for item in methods]
     allocation, _ = slab_allocation_fragment.stage(source.encode())
-    partial = complete_item(allocation.decode(), '    unsafe fn proof_partial_allocate(')
-    methods.append(partial.replace('fn proof_partial_allocate(', 'fn partial_allocate('))
+    partial = complete_item(allocation.decode(), '    unsafe fn proof_partial_allocate(').encode()
+    stride_line = b'            let stride = stride(class);\n'
+    creusot.require(partial.count(stride_line) == 1, 'Pop stride context drift')
+    pop = slab_allocation_fragment.between(partial, b'                    index = (*slab).free;',
+        b'                } else {')
+    suffix = slab_allocation_fragment.between(partial, b'                (*slab).live += 1;',
+        b'            }\n    }')
+    # The selected first assignment dominates every index read. A prebound
+    # mutable u16 supplies the omitted lexical declaration without changing any
+    # selected statement; bump selection is explicitly outside this path.
+    creusot.require(pop.startswith(b'                    index = (*slab).free;\n'),
+        'Prebound pop index is read before its actual overwrite')
+    methods.append('    unsafe fn pop_allocate(&mut self, slab: *mut Slab, class: usize, '
+        'mut index: u16) -> *mut u8 {\n' + stride_line.decode() + '        unsafe {\n'
+        + pop.decode() + suffix.decode() + '            }\n    }')
     released, _ = slab_release_fragment.nonfinal(source.encode())
     prefix = slab_release_fragment.between(released,
         b'                let was_full =', b'            was_full\n').decode()
