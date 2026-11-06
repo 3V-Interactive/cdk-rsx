@@ -84,10 +84,22 @@ def root_frontend():
     out=kani.TEMP/('sparse-root-frontend-'+uuid.uuid4().hex[:8]);out.mkdir()
     (out/'src/memory').mkdir(parents=True)
     (out/'src/lib.rs').write_text('#![feature(const_destruct)]\n#![allow(dead_code,unexpected_cfgs)]\nmod memory;\n')
-    (out/'src/memory.rs').write_text(frontend.annotate(native_callbacks.MEMORY.read_text())+'\n#[path="root.rs"] mod sparse_root;\n')
+    import provider_resource
+    item=provider_resource.complete_item; memory=native_callbacks.MEMORY.read_text()
+    trait=item(memory,'pub unsafe trait Memory')
+    implementation=item(memory,'unsafe impl Memory for VecMemory')
+    names=('with_retained_bytes','with_retained_bytes_mut')
+    narrowed_trait='pub unsafe trait Memory {\n'+'\n'.join(item(trait,'fn '+n+'<T>') for n in names)+'\n}'
+    narrowed_impl='unsafe impl Memory for VecMemory {\n'+'\n'.join(item(implementation,'fn '+n+'<T>') for n in names)+'\n}'
+    helpers='impl VecMemory {\n'+item(memory,'fn bounds(&self)')+'\n'+item(memory,'fn check_range(&self,')+'\n}'
+    declarations=item(memory,'pub struct VecMemory')+'\n#[derive(Clone, Copy)]\n'+item(memory,'struct VecBounds')
+    bounds='\n'.join(item(memory,anchor) for anchor in ('unsafe impl page_pool::Backing for VecBounds','impl VecBounds {','unsafe impl RetainedBounds for VecBounds','fn native_pool_config()'))
+    retained=item((native_callbacks.MEMORY.parent/'memory/region.rs').read_text(),'pub unsafe trait RetainedBounds')
+    prefix='mod error;pub mod page_pool;use error::{MemoryError as Error,MemoryResult as Result};use core::ops::Range;\n'
+    (out/'src/memory.rs').write_text(prefix+declarations+'\n'+frontend.annotate(retained+'\n'+narrowed_trait+'\n'+narrowed_impl+'\n'+helpers+'\n'+bounds)+'\n#[path="root.rs"] mod sparse_root;\n')
     (out/'src/root.rs').write_bytes((PROOFS/'creusot/root.rs').read_bytes())
     for source in native_callbacks.COMPONENTS[1:]:
-        (out/'src/memory'/source.name).write_text(frontend.annotate(source.read_text()))
+        if source.name!='region.rs':(out/'src/memory'/source.name).write_text(frontend.annotate(source.read_text()))
     for name in ('Cargo.toml','Cargo.lock','why3find.json'):(out/name).write_bytes((creusot.PROOF_DIR/name).read_bytes())
     staged={str(p.relative_to(out)):kani.sha(p) for p in out.rglob('*') if p.is_file()}
     receipt=run_receipt.write(ROOT,out,{'sources':before,'staged':staged,'binaries':tools,'scope':'root/extent source-contract frontend only; no physical callback theorem'})
