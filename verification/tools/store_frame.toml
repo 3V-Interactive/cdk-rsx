@@ -1,0 +1,25 @@
+[files]
+"store-frame/kani/epoch.rs" = "0fb94701b7b49df7aeada89611e323e8f242496cf022cbb704c3b395a5d9ef8c"
+"store-frame/kani/frames.rs" = "115f04b6a995a936b57267cc38f413f2dfb97334eec42123db297016085a272f"
+"store-frame/kani/negative.rs" = "9cfab5ca024ffbccf58f6ff3ed03f7ad9d8b7b31bc16e14506afe2f859fda616"
+"store-frame/kani/observations.rs" = "2bdc9b2b73d1de9b3ebfefa512e50667d7969acac015acc2ae8bb548129c543b"
+"store-frame/kani/retire.rs" = "2ece3c5d57e97f4eeb8e586625c7f853bc8597768c39d9a31397e8fdaedd717c"
+"store-frame/kani/support.rs" = "1fa4f48eb71dd0dabc2e8e92d734cbf80db673f102382b9156696cbecd0d1664"
+
+[suites.store-frame-frames]
+"proofs::cases::actual_public_frames_exclude_every_other_store_and_restore_loans" = ["store-frame/kani/frames.rs::actual_public_frames_exclude_every_other_store_and_restore_loans"]
+
+[suites.store-frame-retire]
+"proofs::cases::actual_returned_error_finishes_orphans_and_preserves_neighbor" = ["store-frame/kani/retire.rs::actual_returned_error_finishes_orphans_and_preserves_neighbor"]
+
+[suites.store-frame-epoch]
+"proofs::cases::actual_conversion_invalidates_binding_and_preserves_neighbor" = ["store-frame/kani/epoch.rs::actual_conversion_invalidates_binding_and_preserves_neighbor"]
+
+[suites.store-frame-context-negative]
+"proofs::cases::negative_other_store_can_enter_during_shared_read" = ["store-frame/kani/negative.rs::negative_other_store_can_enter_during_shared_read"]
+
+[suites.store-frame-loan-negative]
+"proofs::cases::negative_forgotten_loan_passes_fence" = ["store-frame/kani/negative.rs::negative_forgotten_loan_passes_fence"]
+
+[suites.store-frame-epoch-negative]
+"proofs::cases::negative_stale_binding_reads_after_conversion" = ["store-frame/kani/negative.rs::negative_stale_binding_reads_after_conversion"]
