@@ -1,6 +1,6 @@
 # Foundation proof map
 
-Reassessed 5 November 2026; the seventh batch integrates SDK
+Reassessed 6 November 2026; the seventh batch integrates SDK
 `16bbcc1f2f4a312631cad3ce74c6b2f044d09cd3`. Earlier proof runs retain their
 `409a7176096c06c2dd9b7e491e8dc630951e83b4` SDK identity. This map separates checked source
 contracts, conditional imports, runtime tests and unproved dependencies. A proof
@@ -86,6 +86,16 @@ proof. These checkpoints do not complete any whole-engine theorem. Integrated
 SDK changes touch Minima storage outside the other lanes' checked source
 closures; worker proofs are not relabeled as runs against the new pin.
 
+The [eighth batch](parallel-batch8.md) is in progress. Its merged
+[runner alignment](workstreams/runner-alignment-batch8.md) binds the selected
+target and standalone model paths to immutable original receipts and consumed
+artifacts. Its [stable lease component](workstreams/stable-authority-batch8.md)
+checks actual provider-return, view-drop/reacquisition and last-owner behavior
+under one supplied native byte authority, with a complete-SDK native complement.
+This bounded lifetime result does not construct IC stable-world authority or
+complete the Minima/Hylix page partition. Active and queued lanes remain
+unqualified until their separately recorded acceptance checks finish.
+
 ## Dependency order
 
 | Brick | Required guarantee | Current frontier | Downstream consumers |
@@ -96,7 +106,7 @@ closures; worker proofs are not relabeled as runs against the new pin.
 | 3. Buddy spans and bins | Valid free forest, reserved/live/free partition, exact split/coalesce and local/global membership | Actual split and coalescing/insertion fragments have same-execution universal conservation; actual nonfinal release counter composition and owning clients checked; both policies' bin effects and separate conditional history models checked; complete acquire/release/resource embedding remains open | Slab span ownership and direct allocations |
 | 4. Slab slots | Disjoint live/free/bump slots, valid free chains, live counts, list membership and exact release | General chain partition has a separate conditional model; actual native transitions cover empty/singleton lists, not arbitrary physical chains; final dispatch remains conditional and whole ownership open | Allocator/GlobalAlloc, owning values |
 | 5. Allocation facade | Layout/alignment, zeroed allocation, failure preservation, resize prefix, ownership token consumption | Selected direct resize arms and copy/release suffix compose with initialized owned runs; full Heap entry, general provider refinement, uninitialized destinations and grow_zeroed remain open | Runtime heap and Nyxus |
-| 6. Stable storage | Exclusive lease, rounded growth, byte-range bounds, allocation ownership, codecs and flush discipline | Full-domain capacity/I/O bounds and scalar sequencing checked; actual adapter writes on native objects through 4 GiB minus one and reads through 255 bytes; exclusive resource, general VM byte refinement, arenas/codecs/flush open | Hylix and Minima |
+| 6. Stable storage | Exclusive lease, rounded growth, byte-range bounds, allocation ownership, codecs and flush discipline | Full-domain capacity/I/O bounds and scalar sequencing checked; actual adapter writes on native objects through 4 GiB minus one and reads through 255 bytes; actual lease lifetime checked under a supplied 16-byte native authority; IC-world resource, general lifecycle/VM byte refinement, arenas/codecs/flush open | Hylix and Minima |
 | 7. Owning containers | Element initialization/drop, unique ownership, iterator/borrow lifetime and structural invariants | Retained-region arithmetic and 32-byte projections checked with exact native loan rejection tests; general element/drop/structural and lifetime proofs remain open | Engine collections and module values |
 | 8. Store ownership | One root, private module identity, generation/epoch safety, attachment retirement and scoped access | Compiler/runtime protections; formal refinement open | Application memories and upgrades |
 | 9. Admission and upgrades | Signature checked before interpretation; converters preserve ownership and retire old data exactly once | Checked runtime lifecycle rules; application/domain proof open | Restored modules and services |
