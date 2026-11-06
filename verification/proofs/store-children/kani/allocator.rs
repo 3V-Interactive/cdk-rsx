@@ -3,7 +3,7 @@
 use std::alloc::{Allocator, AllocError, Global, Layout};
 use std::ptr::NonNull;
 thread_local! {
-    static LIVE_RANGES: Cell<[(usize, usize); 8]> = const { Cell::new([(0, 0); 8]) };
+    static LIVE_RANGES: Cell<[(usize, usize); 6]> = const { Cell::new([(0, 0); 6]) };
 }
 #[derive(Clone, Copy)]
 struct Nyxus;
