@@ -1,5 +1,5 @@
 from pathlib import Path
-import tempfile,tomllib,unittest
+import copy,tempfile,tomllib,unittest
 import startup_admission as s
 
 class StartupAdmission(unittest.TestCase):
@@ -7,6 +7,30 @@ class StartupAdmission(unittest.TestCase):
         env={key:'unapproved hook' for key in s.NODE_SETTINGS};env['CARGO_BUILD_JOBS']='2'
         self.assertEqual(s.clear_node_options(env),{key:None for key in s.NODE_SETTINGS})
         self.assertEqual(env,{'CARGO_BUILD_JOBS':'2'})
+
+    def test_wrapper_inventory_rejects_missing_replaced_or_wrong_outcome_cases(self):
+        cases=[{'width':width,'name':name,'trace':trace,'trapped':trap} for width in (32,64) for name,trace,trap in s.WRAPPER_CASES]
+        s.validate_wrapper_result({'cases':cases})
+        for mode in ('missing','replaced','outcome','type'):
+            changed=copy.deepcopy(cases)
+            if mode=='missing':changed.pop()
+            if mode=='replaced':changed[-1]=changed[0]
+            if mode=='outcome':changed[-1]['trace']=134
+            if mode=='type':changed[-1]['trapped']=1
+            with self.subTest(mode=mode),self.assertRaises(RuntimeError):s.validate_wrapper_result({'cases':changed})
+
+    def test_ic_inventory_rejects_missing_replaced_or_empty_refusal_cases(self):
+        record={'status':'PASS','checks':list(s.IC_CHECKS),'failures':[{'name':name,'message':'recorded rejection'} for name in s.IC_REFUSALS],
+            'server':{},'ownedInstance':'recorded instance','artifacts':{},'runner_sha256':'recorded digest'}
+        s.validate_ic_result(record)
+        for mode in ('missing-check','replaced-check','missing-refusal','replaced-refusal','empty-refusal'):
+            changed=copy.deepcopy(record)
+            if mode=='missing-check':changed['checks'].pop()
+            if mode=='replaced-check':changed['checks'][-1]=changed['checks'][0]
+            if mode=='missing-refusal':changed['failures'].pop()
+            if mode=='replaced-refusal':changed['failures'][-1]=changed['failures'][0]
+            if mode=='empty-refusal':changed['failures'][-1]['message']=''
+            with self.subTest(mode=mode),self.assertRaises(RuntimeError):s.validate_ic_result(changed)
 
     def test_native_stage_preserves_every_source_except_exact_sdk_relocation(self):
         with tempfile.TemporaryDirectory() as name:
