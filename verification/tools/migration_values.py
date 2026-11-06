@@ -38,17 +38,17 @@ def snapshot(paths):return {str(p.relative_to(ROOT)):kani.sha(p) for p in paths}
 def digest(value):return hashlib.sha256(value.encode()).hexdigest()
 def ownership_source():
  source=OWNERSHIP.read_text();fragments={}
- def take(text,marker):
-  value=complete_item(text,marker);fragments[marker]=digest(value);return value
+ def take(text,marker,label=None):
+  value=complete_item(text,marker);fragments[label or marker]=digest(value);return value
  owned=take(source,"impl<'s, T: HylixValue> Owned<'s, T> {")
  owners=take(source,'impl Owners {')
  pieces=[take(source,'pub struct Owners {'),take(source,"pub struct Owned<'s, T: HylixValue> {"),
   "struct Disposal<'a>(&'a mut Option<ContextLoan>);",take(source,"impl Drop for Disposal<'_> {"),
   take(source,"impl<T: HylixValue> Deref for Owned<'_, T> {"),
-  "impl<'s,T:HylixValue> Owned<'s,T> {"+''.join(take(owned,m) for m in ('fn check(','pub(super) fn transfer<','pub unsafe fn __transfer<'))+
+  "impl<'s,T:HylixValue> Owned<'s,T> {"+''.join(take(owned,m,"Owned::"+m) for m in ('fn check(','pub(super) fn transfer<','pub unsafe fn __transfer<'))+
   'pub fn fixture_transfer(self)->T { self.transfer(core::convert::identity) } }',
   take(source,"impl<T: HylixValue> Drop for Owned<'_, T> {"),
-  'impl Owners {'+''.join(take(owners,m) for m in ('fn check(','pub(super) fn owned<','pub(super) fn produce<','fn pending<'))+
+  'impl Owners {'+''.join(take(owners,m,"Owners::"+m) for m in ('fn check(','pub(super) fn owned<','pub(super) fn produce<','fn pending<'))+
   'pub fn fixture()->Self {Self {epoch:7,loan:Some(ContextLoan)}} pub fn fixture_owned<T:HylixValue>(&self,t:T)->Owned<\'_ ,T>{self.owned(t)} pub fn fixture_produce<T:HylixValue>(&self,f:impl FnOnce()->T)->Owned<\'_,T>{self.produce(f)} pub fn map<K:HylixValue,V:HylixValue>(&self)->Owned<\'_,Map<K,V>>{self.owned(Map::new())} }',
   "impl<'s,K:Key,V:HylixValue> Owned<'s,Map<K,V>>{pub fn pop_first(&mut self)->Option<Owned<'s,(K,V)>>{unimplemented!()}pub fn insert(&mut self,_:Owned<'s,K>,_:Owned<'s,V>)->Option<Owned<'s,V>>{unimplemented!()}}",
   "impl<'s,A:HylixValue,B:HylixValue> Owned<'s,(A,B)>{pub fn split(self)->(Owned<'s,A>,Owned<'s,B>){unimplemented!()}}",
@@ -102,13 +102,17 @@ def seal(out,metadata):
  (out/'result-seal.json').write_text(json.dumps({**metadata,'artifacts':files},indent=2)+'\n')
  return out
 
+def command(out,suite):
+ argv=[kani.LAUNCHER/'kani',out/'main.rs','--target-dir',out/'target','-Z','unstable-options','--harness-timeout','90s','--exact','--export-json',out/'result.json']
+ for name in sorted(SUITES[suite][1]):argv+=['--harness',name]
+ return list(map(str,argv))
+
 def run(suite):
  register();run_receipt.checkout(ROOT);paths=inputs();before=snapshot(paths);manifest=tomllib.loads(MANIFEST.read_text())
  inventory=kani.kani_obligations.required('migration-values-'+suite,SUITES[suite][1],manifest=manifest)
  tool=kani.kani_install.capture(kani.TEMP);out=directory(suite);files,fragments=stage(out,suite)
  env=kani.environment();env['CARGO_HOME']=str(out/'cargo-home');env['RUSTFLAGS']='--edition=2024 -A dead_code --check-cfg=cfg(test)'
- argv=[kani.LAUNCHER/'kani',out/'main.rs','--target-dir',out/'target','-Z','unstable-options','--harness-timeout','90s','--exact','--export-json',out/'result.json']
- for name in sorted(SUITES[suite][1]):argv+=['--harness',name]
+ argv=command(out,suite)
  receipt=run_receipt.write(ROOT,out,{'sources':before,'staged':files,'toolIdentity':tool,'scope':SCOPE,'sourceFragments':fragments,'suite':suite,'command':list(map(str,argv)),'inventory':{h:[o.check() for o in rows] for h,rows in inventory.items()},'environment':{k:env[k] for k in ('CARGO_HOME','RUSTFLAGS','RUSTUP_HOME','RUSTUP_TOOLCHAIN')}})
  print('Migration',suite,out,flush=True)
  with (out/'run.log').open('w') as log:child=subprocess.run(list(map(str,argv)),cwd=ROOT,env=env,stdout=log,stderr=subprocess.STDOUT)
@@ -121,11 +125,11 @@ def run(suite):
  print(json.dumps({'suite':suite,'summary':summary,'output':str(out)}),flush=True);return out
 
 def body_control():
- run_receipt.checkout(ROOT);out=directory('body-control');files,_=stage(out,'values');p=out/'map/build.rs';p.write_bytes(p.read_bytes().replace(b'(key, convert(value))',b'(K::unpack([0;6]), convert(value))'));files['map/build.rs']=kani.sha(p)
- receipt=run_receipt.write(ROOT,out,{'staged':files,'control':'resealed changed production key forwarding body'})
+ run_receipt.checkout(ROOT);paths=inputs();before=snapshot(paths);out=directory('body-control');files,_=stage(out,'values');p=out/'map/build.rs';p.write_bytes(p.read_bytes().replace(b'(key, convert(value))',b'(K::unpack([0;6]), convert(value))'));files['map/build.rs']=kani.sha(p)
+ receipt=run_receipt.write(ROOT,out,{'sources':before,'staged':files,'control':'resealed changed production key forwarding body'})
  try:verify_stage(out,'values')
  except RuntimeError as e:
-  kani.require(str(e)=='Migration exact source changed','Unrelated body rejection');receipt.verify();seal(out,{'status':'EXPECTED_MIGRATION_BODY_REJECTION'});print('EXPECTED_MIGRATION_BODY_REJECTION',out,flush=True);return out
+  kani.require(str(e)=='Migration exact source changed','Unrelated body rejection');receipt.verify();kani.require(snapshot(paths)==before,'Body control sources changed');seal(out,{'suite':'body-control','status':'EXPECTED_MIGRATION_BODY_REJECTION'});print('EXPECTED_MIGRATION_BODY_REJECTION',out,flush=True);return out
  raise RuntimeError('Changed migration body admitted')
 
 NATIVE_TESTS=(
@@ -136,12 +140,16 @@ NATIVE_TESTS=(
  'migration_general_map_filters_and_last_collision_wins',
  'migration_general_map_injective_keys_preserve_all_rows',
 )
-def native_stage(out):
+def native_staged():
  manifest='[package]\nname="migration-values-native"\nversion="0.0.0"\nedition="2024"\n[workspace]\n[dependencies]\n'
  for name in ('cdk-rsx-collections','cdk-rsx-engine-hylix','cdk-rsx-platform','cdk-rsx-source-policy'):
   manifest+=name+'={path='+json.dumps(str(BASE.parent/name))+'}\n'
  files={'Cargo.toml':manifest.encode(),'Cargo.lock':(ROOT/'cdk-rsx/ver1/Cargo.lock').read_bytes(),
   'src/lib.rs':('include!('+json.dumps(str(BASE/'tests/hylix_named.rs'))+');\n'+(PROOFS/'native/client.rs').read_text()).encode()}
+ return files
+
+def native_stage(out):
+ files=native_staged()
  for name,data in files.items():p=out/name;p.parent.mkdir(parents=True,exist_ok=True);p.write_bytes(data)
  return {name:kani.sha(out/name) for name in files}
 
@@ -153,7 +161,10 @@ def native():
  (out/'temp').mkdir()
  loaded=subprocess.run(['bash','-c','source tools/env.sh\nenv -0'],cwd=ROOT,env=env,capture_output=True,check=True)
  env=dict(part.decode().split('=',1) for part in loaded.stdout.split(b'\0') if part)
- cargo=Path(compiler['path']).with_name('cargo')
+ cargo=Path(compiler['path']).with_name('cargo');kani.require(run_receipt.regular(cargo),'Missing pinned Cargo')
+ cargo_version=subprocess.run([str(cargo),'--version'],env=env,capture_output=True,text=True,timeout=30)
+ kani.require(cargo_version.returncode==0,'Pinned Cargo version failed')
+ cargo_identity={'path':str(cargo),'sha256':kani.sha(cargo),'version':cargo_version.stdout.strip()}
  metadata=[str(cargo),'metadata','--manifest-path',str(out/'Cargo.toml'),'--offline','--format-version=1']
  with (out/'metadata.stdout').open('w') as stdout,(out/'metadata.stderr').open('w') as stderr:
   meta=subprocess.run(metadata,cwd=ROOT,env=env,stdout=stdout,stderr=stderr,timeout=90)
@@ -161,12 +172,12 @@ def native():
  kani.require(meta.returncode==0,'Native offline metadata failed')
  files['Cargo.lock']=kani.sha(out/'Cargo.lock')
  build=[str(cargo),'test','--manifest-path',str(out/'Cargo.toml'),'--locked','--offline','--no-run','--message-format=json','--jobs','1']
- receipt=run_receipt.write(ROOT,out,{'sources':before,'staged':files,'compiler':compiler,'scope':'actual complete SDK native finite witnesses; '+SCOPE,'nativeTests':NATIVE_TESTS,'metadataCommand':metadata,'buildCommand':build})
+ receipt=run_receipt.write(ROOT,out,{'sources':before,'staged':files,'compiler':compiler,'cargo':cargo_identity,'environment':{k:env[k] for k in ('CARGO_HOME','CARGO_TARGET_DIR','TMPDIR','RUSTUP_HOME','RUSTC','CARGO_UNSTABLE_CHECKSUM_FRESHNESS','CARGO_BUILD_FINGERPRINT')},'scope':'actual complete SDK native finite witnesses; '+SCOPE,'nativeTests':NATIVE_TESTS,'metadataCommand':metadata,'buildCommand':build})
  print('Migration native',out,flush=True)
  with (out/'build.stdout').open('w') as stdout,(out/'build.stderr').open('w') as stderr:
   built=subprocess.run(build,cwd=ROOT,env=env,stdout=stdout,stderr=stderr,timeout=300)
  (out/'build-process.json').write_text(json.dumps({'command':build,'returncode':built.returncode})+'\n')
- receipt.verify();kani.require(snapshot(paths)==before and native_witness.compiler_identity()==compiler,'Native source/compiler changed')
+ receipt.verify();kani.require(snapshot(paths)==before and native_witness.compiler_identity()==compiler and kani.sha(cargo)==cargo_identity['sha256'],'Native source/compiler changed')
  kani.require(built.returncode==0,'Native SDK build failed')
  artifacts=[json.loads(line) for line in (out/'build.stdout').read_text().splitlines() if line.startswith('{')]
  binaries=[Path(a['executable']) for a in artifacts if a.get('reason')=='compiler-artifact' and a.get('executable') and a.get('target',{}).get('name')=='migration_values_native']
@@ -183,18 +194,73 @@ def native():
   records.append({'name':name,'command':command,'returncode':child.returncode})
   (out/f'test-{i}.process.json').write_text(json.dumps(records[-1])+'\n')
   kani.require(child.returncode==0 and '1 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out' in (out/f'test-{i}.stdout').read_text(),'Actual SDK native test failed: '+name)
- receipt.verify();kani.require(snapshot(paths)==before and native_witness.compiler_identity()==compiler and kani.sha(binary)==binary_hash,'Native final source/artifact changed')
+ receipt.verify();kani.require(snapshot(paths)==before and native_witness.compiler_identity()==compiler and kani.sha(cargo)==cargo_identity['sha256'] and kani.sha(binary)==binary_hash,'Native final source/artifact changed')
  (out/'process.json').write_text(json.dumps({'metadata_exit':meta.returncode,'build_exit':built.returncode,'list_exit':listing.returncode,'binary':str(binary),'binary_sha256':binary_hash,'tests':records},indent=2)+'\n')
- seal(out,{'suite':'native','status':'FINITE_NATIVE_PASS','compiler':compiler,'binary':str(binary),'binary_sha256':binary_hash,'child_exits':records})
+ seal(out,{'suite':'native','status':'FINITE_NATIVE_PASS','compiler':compiler,'cargo':cargo_identity,'binary':str(binary),'binary_sha256':binary_hash,'child_exits':records})
  print('MIGRATION_VALUES_NATIVE_PASS',out,flush=True);return out
 
+def audit(out,expected_seal):
+ """Reconsume an original artifact with an independently supplied seal hash."""
+ out=Path(out);record=out/'result-seal.json'
+ kani.require(run_receipt.regular(record) and kani.sha(record)==expected_seal,'Migration result seal changed')
+ sealed=json.loads(record.read_text());artifacts=sealed['artifacts']
+ run_receipt.verify_staged(out,artifacts)
+ actual={str(p.relative_to(out)) for p in out.rglob('*') if p.is_file() and 'target' not in p.relative_to(out).parts and p.name!='result-seal.json'}
+ kani.require(actual==set(artifacts),'Migration result artifact inventory changed')
+ raw=(out/'inputs.json').read_bytes();data=json.loads(raw)
+ receipt=run_receipt.Receipt(ROOT,out,raw,tuple((n,data[n]) for n in ('factory','sdk','factory_status','sdk_status')),tuple(data['staged'].items()))
+ receipt.verify();kani.require(data['sources']==snapshot(inputs()),'Migration audited source closure changed')
+ suite=sealed['suite']
+ if suite in SUITES:
+  register();verify_stage(out,suite);kani.kani_install.verify(data['toolIdentity'],kani.TEMP)
+  kani.require(data['sourceFragments']==ownership_source()[1] and data['command']==command(out,suite),'Migration audited source fragments/command changed')
+  inventory=kani.kani_obligations.required('migration-values-'+suite,SUITES[suite][1],manifest=tomllib.loads(MANIFEST.read_text()))
+  kani.require(data['inventory']=={h:[o.check() for o in rows] for h,rows in inventory.items()},'Migration audited obligation inventory changed')
+  process=json.loads((out/'process.json').read_text())
+  kani.require(type(process['returncode']) is int and process['returncode']==sealed['child_exit'] and process['command']==data['command'],'Migration actual child exit/command changed')
+  kani.validate_diagnostics((out/'run.log').read_text())
+  summary=validate_report(json.loads((out/'result.json').read_text()),suite,process['returncode'],tomllib.loads(MANIFEST.read_text()))
+  kani.require(summary==sealed['summary'] and sealed['status']==kani.result_status('migration-values-'+suite),'Migration audited summary/status changed')
+ elif suite=='body-control':
+  expected,_=staged('values');expected['map/build.rs']=expected['map/build.rs'].replace(b'(key, convert(value))',b'(K::unpack([0;6]), convert(value))')
+  kani.require(all((out/n).read_bytes()==b for n,b in expected.items()),'Migration body control changed')
+  try:verify_stage(out,'values')
+  except RuntimeError as e:kani.require(str(e)=='Migration exact source changed' and sealed['status']=='EXPECTED_MIGRATION_BODY_REJECTION','Wrong audited body rejection')
+  else:raise RuntimeError('Audited body mutation admitted')
+ elif suite=='native':
+  kani.require(data['compiler']==native_witness.compiler_identity() and data['nativeTests']==list(NATIVE_TESTS),'Native audited compiler/test inventory changed')
+  cargo=Path(data['cargo']['path']);kani.require(data['cargo']==sealed['cargo'] and run_receipt.regular(cargo) and kani.sha(cargo)==data['cargo']['sha256'],'Native audited Cargo changed')
+  expected=native_staged()
+  kani.require(all((out/n).read_bytes()==b for n,b in expected.items() if n!='Cargo.lock'),'Native staged source changed')
+  process=json.loads((out/'process.json').read_text());binary=Path(process['binary'])
+  kani.require(out/'target' in binary.parents and run_receipt.regular(binary) and all(not parent.is_symlink() for parent in binary.parents if parent==out or out in parent.parents) and kani.sha(binary)==process['binary_sha256']==sealed['binary_sha256'] and str(binary)==sealed['binary'],'Native audited binary changed')
+  for label,command in (('metadata',data['metadataCommand']),('build',data['buildCommand'])):
+   child=json.loads((out/(label+'-process.json')).read_text())
+   kani.require(type(child['returncode']) is int and child['returncode']==0 and child['command']==command and process[label+'_exit']==0,'Native actual build child changed')
+  kani.require(process['tests']==sealed['child_exits'] and process['list_exit']==0 and [c['name'] for c in process['tests']]==list(NATIVE_TESTS),'Native actual test children changed')
+  listed={line.removesuffix(': test') for line in (out/'test-list.stdout').read_text().splitlines() if line.endswith(': test')}
+  kani.require(listed==set(NATIVE_TESTS),'Native listed test inventory changed')
+  for i,child in enumerate(process['tests']):
+   kani.require(json.loads((out/f'test-{i}.process.json').read_text())==child and type(child['returncode']) is int and child['returncode']==0 and child['command']==[str(binary),'--exact',NATIVE_TESTS[i],'--test-threads=1','--format=terse'] and '1 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out' in (out/f'test-{i}.stdout').read_text(),'Native actual test exit or assertion cohort changed')
+  kani.require(sealed['status']=='FINITE_NATIVE_PASS','Native audited status changed')
+ else:raise RuntimeError('Unknown migration sealed suite')
+ receipt.verify();kani.require(kani.sha(record)==expected_seal,'Migration seal changed during audit')
+ print('MIGRATION_VALUES_AUDIT_PASS',suite,out,flush=True);return sealed
+
 def main():
- p=argparse.ArgumentParser(description=__doc__);p.add_argument('suite',choices=('all','native','body-control',*SUITES),nargs='?',default='all');a=p.parse_args()
+ p=argparse.ArgumentParser(description=__doc__);p.add_argument('suite',choices=('all','audit','native','body-control',*SUITES),nargs='?',default='all');p.add_argument('--output',type=Path);p.add_argument('--seal-sha256');a=p.parse_args()
  with (kani.TEMP/'.migration-values.lock').open('w') as lock:
   fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
-  if a.suite in ('all','native'):native()
-  if a.suite in ('all','body-control'):body_control()
-  for suite in SUITES if a.suite=='all' else (() if a.suite in ('native','body-control') else (a.suite,)):run(suite)
+  if a.suite=='audit':
+   kani.require(a.output is not None and a.seal_sha256 is not None,'Audit requires original output and independently captured seal hash');audit(a.output,a.seal_sha256);return
+  outputs=[]
+  if a.suite in ('all','native'):outputs.append(native())
+  if a.suite in ('all','body-control'):outputs.append(body_control())
+  for suite in SUITES if a.suite=='all' else (() if a.suite in ('native','body-control') else (a.suite,)):outputs.append(run(suite))
+  if a.suite=='all':
+   artifacts=[{'output':str(out),'seal_sha256':kani.sha(out/'result-seal.json'),'suite':json.loads((out/'result-seal.json').read_text())['suite']} for out in outputs]
+   cohort=directory('cohort');(cohort/'cohort.json').write_text(json.dumps({'checkout':run_receipt.checkout(ROOT),'artifacts':artifacts},indent=2)+'\n')
+   print('MIGRATION_VALUES_COHORT',cohort/'cohort.json',kani.sha(cohort/'cohort.json'),flush=True)
 if __name__=='__main__':
  try:main()
  except (RuntimeError,subprocess.CalledProcessError,BlockingIOError,ValueError,KeyError) as e:print('Migration refused:',e,file=sys.stderr);sys.exit(1)

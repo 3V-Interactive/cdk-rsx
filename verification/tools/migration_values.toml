@@ -1,6 +1,6 @@
 [files]
-"migration-values/kani/values.rs" = "d6edda0ae3a71c467cee7827310f1c370c123dffcdae472fb217f3aed04ed933"
-"migration-values/kani/negative.rs" = "6cb593745896c5f6db325b285b3fac14c173a3b416e31698d8f77b1c5e7e9094"
+"migration-values/kani/values.rs" = "166536711c58b61ac60a90187fec9043d18250c39a57e4bb67454661dffec171"
+"migration-values/kani/negative.rs" = "1296852b3a5ab83c2728cbf2606947e6ebebbd9dbf39e6a6c36ec09df253b75d"
 "migration-values/kani/vector.rs" = "12104e8b4daa9168059f50d3202eb0228ae3da9402ef20b3012fdf4a2349d791"
 "migration-values/contracts.rs" = "5319382345b167aab0a3255827d41c0b85d510c062e7bc467e39baef0dcc2cbc"
 

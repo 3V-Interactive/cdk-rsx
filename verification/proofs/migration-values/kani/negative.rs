@@ -9,7 +9,8 @@ fn moving_owner_is_not_retirement() {
         o.fixture_produce(||New{unchanged:old.unchanged,child:old.child,added:1})
     })};
     assert!(retired()[5]==1 && target.child.0==0,"MIGRATION_REMOVED_FIELD_RETIRES");
-    assert!(retired()[0]==1,"NEGATIVE_MIGRATION_MOVED_EDGE_RETIRED");
+    let moved_was_retired=retired()[0]==1;
     drop(target);
     assert!(retired()[0]==1 && retired()[5]==1,"MIGRATION_OWNER_FINAL_RETIREMENT");
+    assert!(moved_was_retired,"NEGATIVE_MIGRATION_MOVED_EDGE_RETIRED");
 }
