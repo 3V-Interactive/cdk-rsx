@@ -2,7 +2,7 @@
 
 This lane starts at factory `c95e4ec5`, SDK
 `16bbcc1f2f4a312631cad3ce74c6b2f044d09cd3`. No SDK implementation changes.
-This initial source is a feasibility checkpoint, not a qualified result.
+This source remains a feasibility checkpoint until a result is qualified.
 
 The [runner](../../tools/minima_pages.py) retains complete actual Root, Block,
 PageDirectory, Collection, Shared, Arena and HylixMemory declarations and
@@ -18,7 +18,7 @@ one retained Hylix linear page. Owner generations5/17 and physical generations
 7/13/19 remain distinct. A genuine fresh initialized four-page mutable native
 slice supplies the sole byte authority. Its exact length is an explicit,
 satisfiable Kani input-resource condition. The ordinal physical-page embedding,
-populated constructor state and canonical domain marker are fixture premises;
+populated constructor state and its domain identity are fixture premises;
 this is not a proof of Arena::format, fresh growth or IC-world admission.
 
 The first owning caller consumes/disarms the actual raw Block into the first
@@ -62,3 +62,10 @@ steps and5544 remaining VCs. It is unqualified, with no failed runtime
 assertion admitted. The next source splits actual transfer from retirement and
 public-view callers; their initial resource states and composition limits stay
 explicit rather than assuming a successful combined history.
+
+Transfer-only source `c3c09231` capped at90s (62397 steps,1690 remaining
+VCs). The next resource fixture omits irrelevant header initialization: these
+selected running-memory operations neither read nor write the arena header.
+All physical bytes start arbitrary and owned; correspondence to an on-disk
+formatted header is excluded with startup/admission. This removes16 fixture
+array writes without changing any selected runtime operation or check.
