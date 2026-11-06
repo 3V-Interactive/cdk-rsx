@@ -288,6 +288,10 @@ def native_inputs(fixture=None, extra_inputs=()):
     return list(dict.fromkeys(paths))
 
 
+def verify_native_inputs(paths, before):
+    kani.require(snapshot(paths) == before, 'Native authority source changed')
+
+
 def native(fixture=None, *, extra_inputs=(), scope=None):
     run_receipt.checkout(ROOT)
     selected = NATIVE if fixture is None else Path(fixture)
@@ -325,7 +329,7 @@ def native(fixture=None, *, extra_inputs=(), scope=None):
 
     def unchanged():
         receipt.verify()
-        kani.require(snapshot(paths) == before, 'Native authority source changed')
+        verify_native_inputs(paths, before)
         kani.require(native_witness.compiler_identity() == compiler, 'Native authority compiler changed')
         native_witness.executable_hash(cargo, cargo_sha)
         kani.require(all(run_receipt.regular(Path(name)) and kani.sha(Path(name)) == digest
