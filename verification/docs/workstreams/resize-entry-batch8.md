@@ -53,7 +53,7 @@ native-allocation or page-provisioning constructor.
 
 ## Qualification
 
-Frozen factory: `7d6eec909effdb01f8aab7e3784ffc13e15e76ef`; unchanged SDK:
+Frozen factory: `b87f2acabf21a12953fd6a8f8f4ae398d1425997`; unchanged SDK:
 `16bbcc1f2f4a312631cad3ce74c6b2f044d09cd3`. Creusot revision
 `65349025c67e69fcd7479f1f420fa5904f69bc27` and immutable wrapper
 `6jsb7a72jzazhdgzpil4sh0w75lk8a70-creusot-wrapped` remain unchanged. Normal
@@ -62,12 +62,17 @@ the existing core's macro recursion limit of 512; this changes no solver budget.
 
 | Check | Ignored output ID | Result |
 | --- | --- | --- |
-| Positive | `resize-entry-20261106T011435Z-positive-816aa893` | 12 complete reports /96 main-and-imported goals /96 closed leaves |
-| Wrong direct-guard fact | `resize-entry-20261106T011454Z-wrong-guard-e7078c3c` | Same 12/96; 95 closed leaves, exactly 1 designated open |
-| Wrong copied-prefix state | `resize-entry-20261106T011533Z-wrong-prefix-dce29b4e` | Same 12/96; 155 closed leaves, exactly 1 designated open |
-| False old-live role after retirement | `resize-entry-20261106T011634Z-wrong-retirement-14413b67` | Same 12/96; 155 closed leaves, exactly 1 designated open |
-| One-byte-short executable copy | `resize-entry-20261106T011736Z-erasure-2d7bb7f6` | Exact generic resize strict-erasure rejection; no SMT claim |
-| Complete SDK native witnesses | `resize-entry-native-20261106T011737Z-e1d3285a` | All 12 ordinary/hinted × move/refusal × priority cases pass |
+| Positive | `resize-entry-20261106T012523Z-positive-d867d9ae` | 12 complete reports /96 main-and-imported goals /96 closed leaves |
+| Wrong direct-guard fact | `resize-entry-20261106T012543Z-wrong-guard-0244de30` | Same 12/96; 95 closed leaves, exactly 1 designated open |
+| Wrong copied-prefix state | `resize-entry-20261106T012621Z-wrong-prefix-7821acfa` | Same 12/96; 155 closed leaves, exactly 1 designated open |
+| False old-live role after retirement | `resize-entry-20261106T012722Z-wrong-retirement-6ef74280` | Same 12/96; 155 closed leaves, exactly 1 designated open |
+| One-byte-short executable copy | `resize-entry-20261106T012824Z-erasure-84e3fc52` | Exact generic resize strict-erasure rejection; no SMT claim |
+| Complete SDK native witnesses | `resize-entry-native-20261106T012826Z-3c9a9231` | All 12 ordinary/hinted × move/refusal × priority cases pass |
+
+The earlier `7d6eec909effdb01f8aab7e3784ffc13e15e76ef` cohort closed the same
+population (`resize-entry-20261106T011435Z-positive-816aa893`). The final table
+freshly reruns the whole cohort after qualified trust-attribute admission was
+hardened; no earlier receipt is relabeled as a fresh result.
 
 Each deductive run independently prints the whole fresh translation's goal
 inventory before proving it, rechecks source/staged/checkouts/tool identities,
