@@ -1,0 +1,82 @@
+from pathlib import Path
+import json
+import tempfile
+import unittest
+
+import checkpoint_seal as seal
+import composition_checkpoint as composition
+import physical_theory_comparison as comparison
+
+
+class CheckpointArtifactBinding(unittest.TestCase):
+    def checkpoint(self, output):
+        (output / 'source.rs').write_bytes(b'checked source')
+        (output / 'proof.json').write_bytes(b'qualified report fixture; not a proof')
+        metadata = {'factory': 'a' * 40, 'sdk': composition.SDK, 'binaries': {},
+                    'staged': {'source.rs': seal.sha(output / 'source.rs')}}
+        (output / 'inputs.json').write_text(json.dumps(metadata))
+        return seal.capture(output, kind='test-only', qualification={'scope': 'fixture'})
+
+    def verify(self, output, digest):
+        return seal.verify(output, digest, factory='a' * 40, sdk=composition.SDK, tools={})
+
+    def test_changed_missing_added_report_and_symlink_rejected(self):
+        for mutation in ('changed', 'missing', 'added', 'symlink'):
+            with self.subTest(mutation=mutation), tempfile.TemporaryDirectory() as directory:
+                output = Path(directory)
+                digest = self.checkpoint(output)
+                self.verify(output, digest)
+                report = output / 'proof.json'
+                if mutation == 'changed': report.write_bytes(b'changed')
+                elif mutation == 'missing': report.unlink()
+                elif mutation == 'added': (output / 'extra-proof.json').write_bytes(b'new')
+                else:
+                    report.rename(output / 'moved')
+                    report.symlink_to('moved')
+                with self.assertRaisesRegex(RuntimeError, 'artifact|Symlink'):
+                    self.verify(output, digest)
+
+    def test_resealed_unknown_artifacts_cannot_replace_owner_pin(self):
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory)
+            approved = self.checkpoint(output)
+            (output / seal.NAME).unlink()
+            (output / 'proof.json').write_bytes(b'unknown copied report')
+            replacement = seal.capture(output, kind='test-only', qualification={'scope': 'fixture'})
+            self.assertNotEqual(approved, replacement)
+            with self.assertRaisesRegex(RuntimeError, 'unreviewed checkpoint seal'):
+                self.verify(output, approved)
+            with self.assertRaisesRegex(RuntimeError, 'source/tool identity'):
+                seal.verify(output, replacement, factory='b' * 40, sdk=composition.SDK, tools={})
+
+    def test_exact_core_delta_and_unperformed_selected_replay_fail_closed(self):
+        accepted = {'changed': {composition.DELTA: {'before_sha256': composition.DELTA_BEFORE,
+                                                  'after_sha256': composition.DELTA_AFTER}},
+                    'added': {}, 'removed': {}}
+        composition.candidate_delta(accepted)
+        for mutation in ('other-theory', 'wrong-imported-contract', 'removed'):
+            changed = json.loads(json.dumps(accepted))
+            if mutation == 'other-theory': changed['changed']['other.why'] = changed['changed'][composition.DELTA]
+            elif mutation == 'wrong-imported-contract': changed['changed'][composition.DELTA]['after_sha256'] = '0' * 64
+            else: changed['removed']['missing.why'] = '0' * 64
+            with self.subTest(mutation=mutation), self.assertRaisesRegex(RuntimeError, 'exact reviewed'):
+                composition.candidate_delta(changed)
+        with self.assertRaisesRegex(RuntimeError, 'unperformed SMT replay'):
+            composition.require_selected_unchanged(['checked-query.why'])
+
+    def test_trusted_contract_stage_changes_cannot_hide_behind_identical_theories(self):
+        reference = {'src/body.rs': 'trusted-contract-before', 'Cargo.lock': 'locked'}
+        comparison.staged_source_match({**reference, 'stage-manifest.json': 'metadata'}, reference)
+        with self.assertRaisesRegex(RuntimeError, 'source/contract bytes'):
+            comparison.staged_source_match({**reference, 'src/body.rs': 'stronger-contract'}, reference)
+
+    def test_missing_or_unknown_reference_roles_not_admitted(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / 'references.json'
+            path.write_text(json.dumps({'core': {'summary': {'files': 197}}}))
+            with self.assertRaisesRegex(RuntimeError, 'Exact core/claim/buddy/slab/resize'):
+                composition.references(path, seal.sha(path))
+
+
+if __name__ == '__main__':
+    unittest.main()
