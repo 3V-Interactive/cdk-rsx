@@ -1,0 +1,21 @@
+schema = 1
+sdk_revision = "16bbcc1f2f4a312631cad3ce74c6b2f044d09cd3"
+[product_files]
+"cdk-rsx/ver1/crates/cdk-rsx-engine-hylix/src/working_set.rs" = "ef4d384b46c98beb9ad02749d4f426adb8a4b75e499e195d39475abcb71a29e3"
+"cdk-rsx/ver1/crates/cdk-rsx-platform/src/memory.rs" = "b5498396c6c4a70ebf96abd51918c89c1b0134f667d9421b3afca7c5194a05b6"
+"cdk-rsx/ver1/crates/cdk-rsx-platform/src/memory/error.rs" = "5fbb78a91479ccbad073788fd9f41ac1877eefb30d74003c0cac5498888022c9"
+[fragments]
+"scheduler" = "a64e815c6727021612f4b4e8b4fc5e2b41a8ef37abc3630089ac91acf5812e17"
+"bounds" = "b3ac4ada15000085320ab0208a15f275c7ea9dc6deafb29e9b63407c039c3037"
+"workspace" = "a4e4009e8a878632811d95599d27de08a172e03d41abb828ebdaa9081ecf41ce"
+"abort" = "8eb55b5dd756cabe2d3423e461ce553628aedbf96ee875e7ba3689b429f8c38f"
+"memory_interface" = "1b2f881d05ff7efbed473bff4d0076937b2213a4a40ea49a7ffe9299ec37be35"
+[proof_files]
+"bounds.attrs" = "77d6d1880651591829b163d7e77ad89adcc369f9edc628986e9012d9b203bf61"
+"clients.rs" = "a37b66178452afc50e6c4fad1a7669209f43cdb69b83dc04dada3dd1e86a07cd"
+"image.rs" = "6cff179c964b74eb02d7ad1daab93d03299c2a5bb80b70a1bb936d0ac547a2c1"
+"loop.attrs" = "68121ae975c314e2e98a56d7d8633d84ca7cf74cac2709e369b2c3067ecd41db"
+"native.rs" = "0cfeebb4a620e0c5edada43542a6fe94cef79c50fa1781ff12ccacdd4117e314"
+"range.rs" = "ef05a62947b5e5806fc180105e2399f1857e57e4006a388dda595615c16ff05d"
+"scheduler.attrs" = "f52461878857652d0793113f1b2e6068ced8c1f5e15f56e4b023a2f0fe1c1b05"
+"workspace.attrs" = "ed20c1acc38603c121117d3a909f2c2bb0841c1b5b90da91d766bc1b6ae3f192"
