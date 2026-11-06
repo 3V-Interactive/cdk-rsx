@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Actual macro emission, canonical startup bytecode and scoped executions."""
 from pathlib import Path
-import argparse,datetime,fcntl,json,os,shutil,subprocess,sys,tomllib,uuid
+import argparse,datetime,fcntl,json,os,shlex,shutil,subprocess,sys,tomllib,uuid
 import kani,native_witness,run_receipt,stable_authority
 import minima_targets
 
@@ -11,7 +11,7 @@ MANIFEST=Path(__file__).with_suffix('.toml')
 HARNESS='actual_generated_admission_replaces_the_gate'
 NEGATIVE='negative_generated_admission_accepts_unknown_digest'
 NODE_SETTINGS=('NODE_OPTIONS','NODE_PATH','NODE_COMPILE_CACHE','NODE_V8_COVERAGE')
-ENV_SETTINGS=('CARGO_BUILD_JOBS','CARGO_HOME','CARGO_TARGET_DIR','TMPDIR','RUSTUP_AUTO_INSTALL','RUSTUP_HOME','RUSTC','RUSTFLAGS','CARGO_BUILD_FINGERPRINT','CARGO_UNSTABLE_CHECKSUM_FRESHNESS')
+ENV_SETTINGS=('CARGO_BUILD_JOBS','CARGO_HOME','CARGO_TARGET_DIR','TMPDIR','RUSTUP_AUTO_INSTALL','RUSTUP_HOME','RUSTC','RUSTFLAGS','CARGO_BUILD_FINGERPRINT','CARGO_UNSTABLE_CHECKSUM_FRESHNESS','LD_LIBRARY_PATH')
 WRAPPER_CASES=(('install',124,False),('install-reject',1,True),('current',134,False),('reject',1,True),('restore-failure',13,True),('bad-bootstrap',0,True),('bad-clean',0,True))
 IC_CHECKS=(
     'private root descriptor carries constructor limits; valid oversized integer tuple rejects before decoding',
@@ -47,6 +47,9 @@ def host_runtime_snapshot(directory):
 
 def verify_host_runtime(directory,expected):
     kani.require(host_runtime_snapshot(directory)==expected,'Generated IC host bytes changed')
+
+def verify_runtime_files(files):
+    kani.require(all(run_receipt.regular(Path(p)) and kani.sha(Path(p))==h for p,h in files.items()),'PocketIC runtime files changed')
 
 def output_dir(label):
     p=kani.TEMP/('startup-admission-'+datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%SZ')+'-'+label+'-'+uuid.uuid4().hex[:8])
@@ -186,6 +189,25 @@ def wrappers(out,generated,unchanged):
 def ic(out,unchanged,pocket_ic):
     binary=pocket_ic.resolve(strict=True)
     kani.require(kani.sha(binary)=='9930ca48c613a019fb8d9bda9ffb39c204907e9244ca960508a84eee9e9af1f4','Unexpected provisioned PocketIC binary')
+    runtime=kani.TEMP/'pocketic-runtime';packet=runtime/'runtime.json'
+    kani.require(run_receipt.regular(packet),'Root-provisioned PocketIC runtime packet required')
+    runtime_record=json.loads(packet.read_text());library_path=runtime/'lib'
+    kani.require(runtime_record['binary']=={'path':str(binary),'sha256':kani.sha(binary)}
+        and runtime_record['libraryPath']==str(library_path) and not library_path.is_symlink()
+        and {p.name for p in library_path.iterdir()}=={'libunwind.so.8'}
+        and kani.sha(library_path/'libunwind.so.8')==runtime_record['copiedFrom']['sha256'],
+        'PocketIC runtime selection changed')
+    runtime_files={str(p):kani.sha(p) for p in runtime.rglob('*') if p.is_file()}
+    runtime_files.update(runtime_record['libraries']);runtime_files[runtime_record['copiedFrom']['path']]=runtime_record['copiedFrom']['sha256']
+    shell=Path('/bin/sh').resolve(strict=True);runtime_files[str(shell)]=native_witness.executable_hash(shell)
+    launcher=out/'pocketic-launcher'
+    launcher_body='#!/bin/sh\nexport LD_LIBRARY_PATH='+shlex.quote(str(library_path))+'\nexec '+shlex.quote(str(binary))+' "$@"\n'
+    launcher.write_text(launcher_body);launcher.chmod(0o755);launcher_sha=native_witness.executable_hash(launcher)
+    def verify_runtime():
+        verify_runtime_files(runtime_files);native_witness.executable_hash(binary,runtime_record['binary']['sha256'])
+        native_witness.executable_hash(launcher,launcher_sha)
+        kani.require(launcher.read_text()==launcher_body,'PocketIC child-only launcher changed')
+    verify_runtime()
     dependencies=(ROOT/'tests/pocketic/node_modules').resolve(strict=True);dep_sha=minima_targets.tree_hash(dependencies)
     compiler=Path(native_witness.compiler_identity()['path']);env,environment_sources=stable_authority.native_environment(out,compiler)
     node_settings=clear_node_options(env)
@@ -217,18 +239,19 @@ def ic(out,unchanged,pocket_ic):
         verify_host_runtime(generated_host,host_files);native_witness.executable_hash(tool,tool_sha)
         native_witness.executable_hash(node,node_sha);kani.require(kani.sha(helper)==helper_sha,'IC host generator source changed')
     verify_host()
-    cmd=[str(node),str(ROOT/'tests/pocketic/root-authoring-lifecycle.mjs'),'--source-root='+str(ROOT),'--output='+str(result),'--pocket-ic='+str(binary)]
+    cmd=[str(node),str(ROOT/'tests/pocketic/root-authoring-lifecycle.mjs'),'--source-root='+str(ROOT),'--output='+str(result),'--pocket-ic='+str(launcher)]
     for name in ('v1','v2','bad-policy','undeclared-source','trap-after-save'):cmd+=['--'+name+'='+str(artifacts/name)]
     print('STARTUP_POCKETIC',result,flush=True)
     with(out/'ic.stdout').open('w') as stdout,(out/'ic.stderr').open('w') as stderr:
         ran=subprocess.run(cmd,cwd=ROOT,env=env,stdout=stdout,stderr=stderr,timeout=300)
-    unchanged();verify_host();minima_targets.verify_dependencies(ROOT/'tests/pocketic/node_modules',dependencies,dep_sha)
+    unchanged();verify_host();verify_runtime();minima_targets.verify_dependencies(ROOT/'tests/pocketic/node_modules',dependencies,dep_sha)
     native_witness.executable_hash(node,node_sha)
     kani.require(ran.returncode==0,'Matching-target root lifecycle failed: '+str(out/'ic.stderr'))
     record=json.loads((result/'result.json').read_text());validate_ic_result(record)
-    kani.require(record['runner_sha256']==kani.sha(ROOT/'tests/pocketic/root-authoring-lifecycle.mjs') and record['server']=={'path':str(binary),'sha256':kani.sha(binary)},'Matching-target runner/server identity changed')
+    kani.require(record['runner_sha256']==kani.sha(ROOT/'tests/pocketic/root-authoring-lifecycle.mjs') and record['server']=={'path':str(launcher),'sha256':launcher_sha},'Matching-target runner/server identity changed')
     return {'builds':exits,'run_exit':ran.returncode,'command':cmd,'output':str(result),'result_sha256':kani.sha(result/'result.json'),'node':{'path':str(node),'sha256':node_sha},'nodeSettings':node_settings,'nodeModules':{'path':str(dependencies),'sha256':dep_sha},'pocketIc':{'path':str(binary),'sha256':kani.sha(binary)},'environmentSources':environment_sources,'invocationEnvironment':invocation_environment,'canonicalRustupHome':str(ROOT/'cdk-rsx/ver1/.rustup'),
-        'wireRuntime':{'generator':{'path':str(helper),'sha256':helper_sha},'tool':{'path':str(tool),'sha256':tool_sha},'node':producer['node'],'directory':str(generated_host),'files':host_files,'command':generation,'child_exit':prepared.returncode}}
+        'wireRuntime':{'generator':{'path':str(helper),'sha256':helper_sha},'tool':{'path':str(tool),'sha256':tool_sha},'node':producer['node'],'directory':str(generated_host),'files':host_files,'command':generation,'child_exit':prepared.returncode},
+        'runtime':{'packet':str(packet),'files':runtime_files,'selection':runtime_record,'launcher':{'path':str(launcher),'body':launcher_body,'sha256':launcher_sha},'shell':str(shell)}}
 
 def run(action,pocket_ic=None):
     run_receipt.checkout(ROOT);out=output_dir(action);paths=sources();before=snapshot(paths)

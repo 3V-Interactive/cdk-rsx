@@ -3,6 +3,15 @@ import copy,tempfile,tomllib,unittest
 import startup_admission as s
 
 class StartupAdmission(unittest.TestCase):
+    def test_selected_pic_runtime_library_changes_are_refused(self):
+        with tempfile.TemporaryDirectory() as name:
+            file=Path(name)/'libunwind.so.8';file.write_bytes(b'authored library identity fixture')
+            files={str(file):s.kani.sha(file)};s.verify_runtime_files(files)
+            file.write_bytes(b'changed')
+            with self.assertRaisesRegex(RuntimeError,'runtime files'):s.verify_runtime_files(files)
+            file.unlink()
+            with self.assertRaisesRegex(RuntimeError,'runtime files'):s.verify_runtime_files(files)
+
     def test_generated_host_inventory_rejects_missing_or_modified_inputs(self):
         with tempfile.TemporaryDirectory() as name:
             folder=Path(name)
