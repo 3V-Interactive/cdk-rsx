@@ -1,22 +1,44 @@
 // The runner prepends an include of the complete production hylix_named.rs.
 // Its three existing tests execute under the same fresh native artifact.
+#[derive(cdk_rsx_engine_hylix::Codec,cdk_rsx_engine_hylix::HylixValue,OwnedRecord)]
+struct MigrationOld {count:u64,child:Shared<Blob>,obsolete:Blob}
+#[derive(cdk_rsx_engine_hylix::Codec,cdk_rsx_engine_hylix::HylixValue,OwnedRecord)]
+struct MigrationNew {count:u64,child:Shared<Blob>,added:bool}
+fn migration_populated(storage:&mut Counted,rows:u64)->(Map<u64,MigrationOld>,Queue<Shared<Blob>>) {
+    let mut source=Map::new();let mut pending=Queue::new();
+    using(storage,|| {
+        ownership::scope(|o| {
+            for key in 0..rows {
+                let child=o.blob(&key.to_le_bytes()).shared();
+                o.push_back(&mut pending,o.share(&child));
+                let row=MigrationOld::from_owned_fields(o,MigrationOldFields {count:o.plain(key),child,obsolete:o.blob(b"obsolete field")});
+                drop(o.insert(&mut source,o.plain(key),row));
+            }
+        });Ok(())
+    }).unwrap();(source,pending)
+}
+fn migration_convert<'s>(o:&'s ownership::Owners,row:ownership::Owned<'s,MigrationOld>)->ownership::Owned<'s,MigrationNew> {
+    let MigrationOldFields {count,child,obsolete}=MigrationOld::split_owned(row);
+    drop(obsolete);
+    MigrationNew::from_owned_fields(o,MigrationNewFields{count,child,added:o.plain(true)})
+}
 #[test]
 fn migration_large_field_relation_and_every_nested_identity() {
     const ROWS:u64=2048;
     let mut storage=Counted::fresh();
-    let (mut source,mut pending)=owner::populated(&mut storage,ROWS);
+    let (mut source,mut pending)=migration_populated(&mut storage,ROWS);
     let identities=using_read(&storage,||Ok(source.iter().map(|(_,r)|encode(&r.child)).collect::<std::vec::Vec<_>>())).unwrap();
     let mut target=Map::new();let mut visited=0;
     using(&mut storage,|| {
         ownership::scope(|o| {
-            transform::values(o,o.take(&mut source),|row| {visited+=1;owner::convert(o,row)}).replace(&mut target);
+            transform::values(o,o.take(&mut source),|row| {visited+=1;migration_convert(o,row)}).replace(&mut target);
         });Ok(())
     }).unwrap();
     assert_eq!(visited,ROWS);assert!(source.is_empty());
     using_read(&storage,|| {
         assert_eq!(target.len(),ROWS as usize);
         for (i,(key,row)) in target.iter().enumerate() {
-            assert_eq!(*key,i as u64);assert_eq!(row.count,*key+1);assert!(row.added);
+            assert_eq!(*key,i as u64);assert_eq!(row.count,*key);assert!(row.added);
             assert_eq!(row.child.strong_count(),2);assert_eq!(encode(&row.child),identities[i]);
             assert_eq!(row.child.read().to_transient(),key.to_le_bytes());
         } Ok(())
