@@ -124,6 +124,8 @@ def staged(suite):
     source, fragments = selected_source()
     filename = SUITES[suite][0]
     return {'main.rs': ('#![allow(dead_code,unexpected_cfgs)]\nextern crate core;\n'
+        + 'extern crate self as cdk_rsx_source_policy;\n'
+          '#[macro_export] macro_rules! source_policy {($($token:tt)*) => {[0u8;32]};}\n'
         + source + '\ninclude!(' + json.dumps(str(PROOFS / 'support.rs')) + ');\n'
         + '#[cfg(kani)] mod proofs { include!(' + json.dumps(str(PROOFS / 'kani' / filename)) + '); }\n'
         + 'fn main() {}\n').encode()}, fragments
@@ -207,7 +209,7 @@ def run(suite):
     kani.require(snapshot(paths) == before, 'Packed-node source changed')
     verify_stage(output, suite)
     kani.kani_install.verify(tools, kani.TEMP)
-    summary = kani.consume_report(output, 'packed-nodes-' + suite, child.returncode, manifest=manifest)
+    summary = kani.validate_run(output, 'packed-nodes-' + suite, child.returncode, manifest=manifest)
     validate_report(json.loads((output / 'result.json').read_text()), suite, child.returncode, manifest)
     seal_hash = seal(output, {'suite': suite, 'child_exit': child.returncode,
         'summary': summary, 'status': kani.result_status('packed-nodes-' + suite)})
