@@ -36,6 +36,9 @@ node of physical page1, covering exactly `[65536,131072)`. The complete
 - A valid free-list seed plus a huge real-geometry request fails capacity
   arithmetic before any destination reservation, write, growth or publication.
 
+This recorder/forwarder instantiation is not a generic theorem for arbitrary
+Memory implementations. Physical reuse needs an established correspondence to
+the exact write-effect law and a nonreturning abort on write failure.
 The imported unsafe Memory law still has to connect each successful write to
 exact physical byte effects on one exclusive initialized image. Thus the call
 ranges/zero inputs identify the missing byte-effect interface, but this result

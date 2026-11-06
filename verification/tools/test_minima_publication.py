@@ -42,6 +42,8 @@ class PublicationSourceAndReports(unittest.TestCase):
     def test_full_byte_experiment_is_named_research_and_not_default(self):
         self.assertNotIn('byte-clear-research', subject.CORE)
         self.assertIn('byte-clear-research', subject.RESEARCH)
+        self.assertIn('full three-page-image', subject.RESEARCH_SCOPE)
+        self.assertNotIn('no physical bytes', subject.RESEARCH_SCOPE)
         files, _ = subject.staged('byte-clear-research')
         self.assertIn(b'byte-support.rs', files['main.rs'])
         files, _ = subject.staged('clear')
