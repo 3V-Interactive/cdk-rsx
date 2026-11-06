@@ -231,7 +231,7 @@ def proved_leaves(node, depth=0):
     return proof_counts(node, depth)[0]
 
 
-def report_goals(report, main_goal):
+def report_goals(report, main_goal, *, allow_refines=False):
     require(isinstance(report, dict) and set(report) == {'profile', 'proofs'},
             'Unexpected Why3find report format')
     require(report['profile'] == [], 'Unexpected prover profile format')
@@ -240,13 +240,15 @@ def report_goals(report, main_goal):
             'Missing or unexpected verification module')
     goals = proofs['Coma']
     require(isinstance(goals, dict) and main_goal in goals, 'Missing required main goal')
-    require(all(isinstance(name, str) and name.startswith('vc_') for name in goals),
+    require(not allow_refines or main_goal == 'refines', 'Refinement admission requires its exact declared main')
+    require(all(isinstance(name, str) and (name.startswith('vc_')
+                or (allow_refines and name == 'refines')) for name in goals),
             'Unexpected verification goal')
     return goals
 
 
-def validate_report(report, main_goal, expected_goals):
-    goals = report_goals(report, main_goal)
+def validate_report(report, main_goal, expected_goals, *, allow_refines=False):
+    goals = report_goals(report, main_goal, allow_refines=allow_refines)
     require(main_goal in expected_goals and set(goals) == set(expected_goals),
             'Missing or unexpected verification goals: missing='
             + str(sorted(set(expected_goals) - set(goals))) + ', unexpected='
@@ -256,8 +258,8 @@ def validate_report(report, main_goal, expected_goals):
     return {'goal_count': len(goals), 'prover_leaves': leaves}
 
 
-def validate_expected_rejection(report, main_goal, expected_goals):
-    goals = report_goals(report, main_goal)
+def validate_expected_rejection(report, main_goal, expected_goals, *, allow_refines=False):
+    goals = report_goals(report, main_goal, allow_refines=allow_refines)
     require(main_goal in expected_goals and set(goals) == set(expected_goals),
             'Unexpected negative-control goals')
     leaves, open_goals = proof_counts(goals[main_goal], allow_open=True)
@@ -283,7 +285,8 @@ def validate_directory(proof_root, inventory, expected=EXPECTED):
     for name, main_goal in expected.items():
         path = found[name]
         require(not path.is_symlink(), 'Proof-report symlink refused')
-        result = validate_report(parse_report(path.read_text()), main_goal, inventory[name])
+        result = validate_report(parse_report(path.read_text()), main_goal, inventory[name],
+                                 allow_refines=main_goal == 'refines')
         summary['goal_count'] += result['goal_count']
         summary['prover_leaves'] += result['prover_leaves']
     return summary
@@ -302,7 +305,8 @@ def validate_negative_directory(proof_root, inventory, expected, negative_file):
     result = {'files': len(found), 'goal_count': 0, 'prover_leaves': 0, 'open_goals': 0}
     for relative, path in found.items():
         require(not path.is_symlink(), 'Proof-report symlink refused')
-        goals = report_goals(parse_report(path.read_text()), expected[relative])
+        goals = report_goals(parse_report(path.read_text()), expected[relative],
+                             allow_refines=expected[relative] == 'refines')
         require(set(goals) == set(inventory[relative]), 'Missing or unexpected negative verification goals')
         result['goal_count'] += len(goals)
         for name, node in goals.items():
@@ -438,9 +442,12 @@ def goal_inventory(proof_root, expected, why3_binary, *, load_paths, config, cwd
         with printed.open('w') as out, printed.with_suffix('.log').open('w') as err:
             process = subprocess.run(args, cwd=cwd, env=env, stdout=out, stderr=err)
         require(process.returncode == 0, 'Why3 goal enumeration failed: ' + str(printed.with_suffix('.log')))
-        goals = theory_goals(printed.read_text(), extra_names=() if checked else ('refines',))
         name = ((source.relative_to(proof_root).with_suffix('') / 'proof.json').as_posix()
                 if checked else relative.as_posix())
+        # Only an exact source-known checked path/main can admit a refinement.
+        # Original-derived classification remains explicit and separate below.
+        extra = ('refines',) if not checked or expected.get(name) == 'refines' else ()
+        goals = theory_goals(printed.read_text(), extra_names=extra)
         return checked, name, goals
 
     with ThreadPoolExecutor(max_workers=4) as workers:
