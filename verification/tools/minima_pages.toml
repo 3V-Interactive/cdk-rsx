@@ -1,7 +1,6 @@
 [files]
-"minima-pages/kani/provider.rs" = "cd085b94b2a4a9a84fe77cc96843ac844d504d6598b0e9db5ab5c25af3d137d1"
-"minima-pages/kani/support.rs" = "5795bd21692b81f1071cae2b30f29ce792ff2e19673d1e3cfffc134ccae4492d"
-"minima-pages/kani/views.rs" = "4d7547306b8bb85cec528da95ffa2fd129659502e113dc482192eda72b147e41"
+"minima-pages/kani/history.rs" = "b818bb499dc2e81ec926911a0732eff71ae147829c30d1b46b6db848b712bf14"
+"minima-pages/kani/resources.rs" = "35a2d1b316650fea9bfdd17fad1bc6aeed9ca965578fed4183a63ea7ccf7ee0a"
 
-[suites.minima-pages-read_views]
-"storage::proofs::actual_owning_collection_and_linear_views_rejoin_same_provider" = ["minima-pages/kani/views.rs::actual_owning_collection_and_linear_views_rejoin_same_provider"]
+[suites.minima-pages-history]
+"storage::proofs::projected_directory_retirement_reuses_same_real_page_resource" = ["minima-pages/kani/history.rs::projected_directory_retirement_reuses_same_real_page_resource", "minima-pages/kani/resources.rs::reserve"]
