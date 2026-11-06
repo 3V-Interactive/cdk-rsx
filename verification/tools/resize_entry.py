@@ -112,7 +112,7 @@ def stage(output, control=None):
     (output / 'src/resize_entry.rs').write_text(mutate(proof, control))
     page = next(line for line in source.splitlines() if line.startswith('pub const PAGE:'))
     creusot.require(page == 'pub const PAGE: usize = 65_536;', 'Resize scope requires 64KiB pages')
-    root = ('#![allow(dead_code,unexpected_cfgs)]\n#![recursion_limit="512"]\n#![deny(creusot::contractless_external_function)]\n'
+    root = ('#![allow(dead_code,unexpected_cfgs)]\n#![recursion_limit="512"]\n#![feature(pointer_is_aligned_to)]\n#![deny(creusot::contractless_external_function)]\n'
             'use creusot_std::prelude::*;\nuse core::{alloc::Layout,ptr::{self,NonNull}};\n'
             '#[trusted]\n#[constant(eval)]\n' + page + '\n#[trusted]\n' + geometry + '\n' + trait + '\n' + staged_fixture)
     constants = []
