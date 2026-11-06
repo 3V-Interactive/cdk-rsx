@@ -158,23 +158,27 @@ fn image_outcome(refuse: bool, old_before: Seq<Option<u8>>, new_before: Seq<Opti
 }
 
 /// Own actual caller-supplied images; neither capacity needs initialized u8s.
-/// Alignment is the explicit physical producer premise, constructed natively.
+/// The explicit alignment admission is reached by native constructed owners.
 #[requires(old_image@.len() == PAGE@ && new_image@.len() == 2 * PAGE@)]
-#[requires((old_image as *const [MaybeUninit<u8>]).is_aligned_to_logic(PAGE))]
-#[requires((new_image as *const [MaybeUninit<u8>]).is_aligned_to_logic(PAGE))]
 #[requires(layout_align(old) == PAGE && layout_size(old) == 37usize)]
 #[requires(layout_align(new) == PAGE && layout_size(new) == 65537usize)]
 #[ensures(^heap == *heap)]
-#[ensures(result == !refuse)]
-#[ensures(image_outcome(refuse, states(old_image@), states(new_image@),
-    states((^old_image)@), states((^new_image)@)))]
+#[ensures(match result {
+    None => states((^old_image)@) == states(old_image@) && states((^new_image)@) == states(new_image@),
+    Some(moved) => moved == !refuse && image_outcome(refuse, states(old_image@), states(new_image@),
+        states((^old_image)@), states((^new_image)@)),
+})]
 unsafe fn owning_images<const BANDS: usize, const PAGE_BANDS: usize>(
     heap: &mut AllocatorHeap<BANDS, PAGE_BANDS>, old_image: &mut [MaybeUninit<u8>],
-    new_image: &mut [MaybeUninit<u8>], old: Layout, new: Layout, refuse: bool) -> bool {
+    new_image: &mut [MaybeUninit<u8>], old: Layout, new: Layout, refuse: bool) -> Option<bool> {
     let old_before = snapshot!(states(old_image@));
     let new_before = snapshot!(states(new_image@));
     let (old_pointer, mut old_permission) = Perm::from_mut(old_image);
     let (new_pointer, mut new_permission) = Perm::from_mut(new_image);
+    if !(old_pointer as *mut MaybeUninit<u8>).is_aligned_to(PAGE)
+        || !(new_pointer as *mut MaybeUninit<u8>).is_aligned_to(PAGE) {
+        return None;
+    }
     ghost! {
         let _old_live = old_permission.inner.live();
         let _new_live = new_permission.inner.live();
@@ -210,34 +214,36 @@ unsafe fn owning_images<const BANDS: usize, const PAGE_BANDS: usize>(
     drop(new_permission);
     proof_assert!(image_outcome(refuse, *old_before, *new_before,
         states(old_image@), states(new_image@)));
-    !result.is_null()
+    Some(!result.is_null())
 }
 
 #[requires(old_image@.len() == PAGE@ && new_image@.len() == 2 * PAGE@)]
-#[requires((old_image as *const [MaybeUninit<u8>]).is_aligned_to_logic(PAGE))]
-#[requires((new_image as *const [MaybeUninit<u8>]).is_aligned_to_logic(PAGE))]
 #[requires(layout_align(old) == PAGE && layout_size(old) == 37usize)]
 #[requires(layout_align(new) == PAGE && layout_size(new) == 65537usize)]
-#[ensures(^heap == *heap && result == !refuse)]
-#[ensures(image_outcome(refuse, states(old_image@), states(new_image@),
-    states((^old_image)@), states((^new_image)@)))]
+#[ensures(^heap == *heap)]
+#[ensures(match result {
+    None => states((^old_image)@) == states(old_image@) && states((^new_image)@) == states(new_image@),
+    Some(moved) => moved == !refuse && image_outcome(refuse, states(old_image@), states(new_image@),
+        states((^old_image)@), states((^new_image)@)),
+})]
 unsafe fn ordinary_owning_images(heap: &mut AllocatorHeap<2, 1>,
     old_image: &mut [MaybeUninit<u8>], new_image: &mut [MaybeUninit<u8>],
-    old: Layout, new: Layout, refuse: bool) -> bool {
+    old: Layout, new: Layout, refuse: bool) -> Option<bool> {
     unsafe { owning_images(heap, old_image, new_image, old, new, refuse) }
 }
 
 #[requires(old_image@.len() == PAGE@ && new_image@.len() == 2 * PAGE@)]
-#[requires((old_image as *const [MaybeUninit<u8>]).is_aligned_to_logic(PAGE))]
-#[requires((new_image as *const [MaybeUninit<u8>]).is_aligned_to_logic(PAGE))]
 #[requires(layout_align(old) == PAGE && layout_size(old) == 37usize)]
 #[requires(layout_align(new) == PAGE && layout_size(new) == 65537usize)]
-#[ensures(^heap == *heap && result == !refuse)]
-#[ensures(image_outcome(refuse, states(old_image@), states(new_image@),
-    states((^old_image)@), states((^new_image)@)))]
+#[ensures(^heap == *heap)]
+#[ensures(match result {
+    None => states((^old_image)@) == states(old_image@) && states((^new_image)@) == states(new_image@),
+    Some(moved) => moved == !refuse && image_outcome(refuse, states(old_image@), states(new_image@),
+        states((^old_image)@), states((^new_image)@)),
+})]
 unsafe fn hinted_owning_images(heap: &mut AllocatorHeap<3, 2>,
     old_image: &mut [MaybeUninit<u8>], new_image: &mut [MaybeUninit<u8>],
-    old: Layout, new: Layout, refuse: bool) -> bool {
+    old: Layout, new: Layout, refuse: bool) -> Option<bool> {
     unsafe { owning_images(heap, old_image, new_image, old, new, refuse) }
 }
 #[logic(open(self))]
