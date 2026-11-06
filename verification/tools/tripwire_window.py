@@ -20,7 +20,13 @@ SDK = ROOT / 'cdk-rsx/ver1/crates/cdk-rsx-tripwire/src'
 MANIFEST = Path(__file__).with_suffix('.toml')
 SUITES = {'windows': ('window', 'windows.rs', (
     'actual_nested_windows_keep_original_source_and_checked_extents',
-    'actual_checked_arithmetic_rejects_overflow_even_for_unadmitted_internal_seed'))}
+    'actual_checked_arithmetic_rejects_overflow_even_for_unadmitted_internal_seed')),
+    'reads': ('window', 'reads.rs', ('actual_slice_source_window_reads_have_exact_bytes_origin_and_frames',
+        'actual_slice_source_initializes_exact_uninitialized_destination_and_rejoins_owner')),
+    'publication': ('view', 'publication.rs', ('actual_read_in_publishes_exact_slice_source_bytes',
+        'actual_read_in_rejects_partial_error_without_publishing_an_owner',
+        'actual_read_in_rejects_equal_length_foreign_origin',
+        'actual_read_in_rejects_same_start_short_initialized_span'))}
 NEGATIVES = {}
 SCOPE = ('actual complete Tripwire SourceWindow and Source/SliceSource modules; native64 full-domain '
          'checked window arithmetic and source object identity; stable LengthSource arithmetic fixture, '
@@ -43,10 +49,11 @@ def files(suite):
     module, proof, _ = SUITES[suite]
     values = {'error.rs': (SDK / 'error/mod.rs').read_bytes(),
         'source.rs': (SDK / 'source/mod.rs').read_bytes(),
-        'window.rs': (SDK / 'window/mod.rs').read_bytes()}
+        'window.rs': (SDK / 'window/mod.rs').read_bytes(),
+        'view.rs': (SDK / 'view/mod.rs').read_bytes()}
     values[module + '.rs'] += ('\n#[cfg(kani)] mod proofs { use super::*; include!('
         + json.dumps(str(PROOFS / 'kani' / proof)) + '); }\n').encode()
-    values['main.rs'] = b'#![feature(allocator_api)]\n#![allow(dead_code)]\nextern crate alloc;\nmod error; pub use error::Error;\nmod source; pub use source::{Source,SliceSource};\nmod window; pub use window::SourceWindow;\nfn main(){}\n'
+    values['main.rs'] = b'#![feature(allocator_api)]\n#![allow(dead_code)]\nextern crate alloc;\nmod error; pub use error::Error;\nmod source; pub use source::{Source,SliceSource};\nmod window; pub use window::SourceWindow;\nmod view; pub use view::BytesView;\nfn main(){}\n'
     return values
 
 
