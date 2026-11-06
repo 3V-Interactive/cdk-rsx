@@ -246,6 +246,23 @@ def native_case(stdout, stderr, code, name):
                  'Full-SDK native cache test did not execute exactly its declared case: ' + expected)
 
 
+def native_artifact(output, rows):
+    manifest = SDK / 'crates/cdk-rsx-engine-hylix/Cargo.toml'
+    artifacts = [row for row in rows if row.get('reason') == 'compiler-artifact'
+                 and row.get('executable') and row.get('manifest_path') == str(manifest)
+                 and row['target']['name'] == 'cdk_rsx_engine_hylix'
+                 and row['target']['src_path'] == str(LIB)
+                 and row['target']['kind'] == ['lib'] and row['profile']['test'] is True]
+    kani.require(len(artifacts) == 1, 'Native cache build lacks one exact Hylix lib-test binary')
+    artifact = Path(artifacts[0]['executable'])
+    prefix = output / 'target' / kani.PIN['target'] / 'debug/build/cdk-rsx-engine-hylix'
+    kani.require(artifact.is_relative_to(prefix), 'Native Hylix test binary leaves owned target')
+    relative = artifact.relative_to(prefix).as_posix()
+    kani.require(re.fullmatch(r'([0-9a-f]{16})/out/cdk_rsx_engine_hylix-\1', relative) is not None,
+                 'Native Hylix binary differs from pinned content-Cargo artifact layout')
+    return artifact
+
+
 def native():
     run_receipt.checkout(ROOT)
     paths, output = inputs(native=True), directory('native')
@@ -300,13 +317,7 @@ def native():
     unchanged()
     kani.require(built.returncode == 0, 'Native full-SDK Hylix test compilation failed: ' + str(output))
     rows = [json.loads(line) for line in (output / 'build.stdout').read_text().splitlines()]
-    artifacts = [row for row in rows if row.get('reason') == 'compiler-artifact'
-                 and row.get('executable') and row['target']['name'] == 'cdk_rsx_engine_hylix'
-                 and row['target']['kind'] == ['lib'] and row['profile']['test'] is True]
-    kani.require(len(artifacts) == 1, 'Native cache build lacks one exact Hylix lib-test binary')
-    artifact = Path(artifacts[0]['executable'])
-    kani.require(artifact.parent == output / 'target' / kani.PIN['target'] / 'debug/deps'
-                 and artifact.name.startswith('cdk_rsx_engine_hylix-'), 'Native Hylix test binary leaves owned target')
+    artifact = native_artifact(output, rows)
     sealed.update({name: kani.sha(output / name) for name in ('build.stdout', 'build.stderr', 'build.exit')})
     sealed[str(artifact.relative_to(output))] = native_witness.executable_hash(artifact)
     tests = {}
@@ -357,7 +368,8 @@ def audit_native(output, metadata, seal):
                  and set(data['tests']) == set(NATIVE_TESTS) and metadata['tests'] == list(NATIVE_TESTS)
                  and json.loads((output / 'native-tests.json').read_text()) == list(NATIVE_TESTS),
                  'Native cache execution inventory changed')
-    artifact = output / data['artifact']
+    artifact = native_artifact(output, [json.loads(line) for line in (output / 'build.stdout').read_text().splitlines()])
+    kani.require(artifact == output / data['artifact'], 'Native cache selected binary changed')
     native_witness.executable_hash(artifact)
     for index, name in enumerate(NATIVE_TESTS):
         case = data['tests'][name]

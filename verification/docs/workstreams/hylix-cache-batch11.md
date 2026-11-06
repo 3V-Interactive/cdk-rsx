@@ -84,3 +84,10 @@ all original inputs after execution. Integration consumes the original seal
 before notes-only closure. Generated translations, receipts, raw reports,
 compiled tests and logs remain ignored; only useful authored source and this
 scope note belong in Git. The runtime-fix counter remains **2**.
+
+Initial preparation at `22139dad` built the complete SDK unit-test binary but
+refused its location before running any case: the runner expected ordinary
+Cargo's deps directory instead of the pinned content-Cargo per-package build
+layout. Admission now requires that exact package/hash/out layout and the
+Hylix manifest/source identity. This was a harness repair; that stopped attempt
+is not a native or formal qualification cohort.
