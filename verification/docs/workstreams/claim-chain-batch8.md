@@ -43,7 +43,7 @@ remains historical at its recorded source. It is not fresh Store completeness
 coverage. The ordinary general claim view retains its separate Store/effect
 contract; this lane adds no Store zeroing or payload-handoff theorem.
 
-## Qualification and staging audit
+## Initial qualification and staging audit
 
 Positive proof source: `e310472d928bee6407e08fac8a508526a7f6d5db`.
 Final control-registry source: `ae3ad0009fb2bfd688640a0aa0cbb4e392346a61`.
@@ -61,18 +61,18 @@ remain unchanged.
 | False exhaustion/success observation | `creusot-20261106T002826Z-6932fe70` | 2 reports /7 goals /12 closed leaves /1 designated open |
 | Actual claim-body mutation | `creusot-20261106T003042Z-0b42af59` | Exact designated strict-erasure compiler rejection; no SMT claim |
 
-All four controls pass the final registry's source/staged/tool/receipt,
+All four initial controls passed that registry's source/staged/tool/receipt,
 independent complete-inventory and diagnostic gates. Logical controls require
 exactly one designated open leaf; every support/imported goal closes. Each run
 refreshes the existing seven comparison/count producer/control suites.
 
-The final source restores every positive Rust input byte to `e310472d`.
-An independent canonical default-staging audit at `ae3ad000` reproduces all
+At that initial checkpoint, the final source restored every positive Rust input byte to `e310472d`.
+An independent canonical default-staging audit at `ae3ad000` reproduced all
 33 recorded staged files byte-for-byte and verifies 45 unchanged other proof,
 pin and runner inputs plus authenticated binaries/configuration. The sole input
 delta is `creusot.py`'s control registry: removing that assignment makes the
 entire runner AST identical. The 197 independently printed checked goal sets
-also match the current wrong-count control translation; the selected scope
+also matched its wrong-count control translation; the selected scope
 remains 23 reports/144 goals. Audit ID:
 `claim-chain-default-stage-bj7la3es`. This is a staging/inventory audit, **not a
 new positive SMT run at `ae3ad000`**.
@@ -81,6 +81,50 @@ The unchanged 20 original-derived theories/25 unproved goals remain explicitly
 isolated. This lane does not replay the whole historical core or add overlapping
 counts to it. All 540 verification-tool tests passed at the positive source;
 61 focused report/control/dispatch/audit tests pass at the final registry source.
+
+## Owning-chain nonvacuity follow-up
+
+At frozen source `fb091872053c822f7ac74cd674c33e61c294c76d`, unchanged SDK16,
+`claim-chain-internal-model` inserts a false `first.start == second.start`
+assertion **inside the constructed owning caller, after `drop(whole)`**. Both
+actual claims, exact release, root/metadata checks and every original loan
+rejoin precede the false assertion. No original fact, premise or exported
+contract is replaced. The real three-page construction therefore receives its
+own internal nonvacuity check, in addition to the historical outer controls.
+
+The proof-side other-page expression is now `3usize - first.start`, checked
+under the retained fact that the first start is one or two. It selects the same
+other committed page without duplicating the entire continuation across a
+program branch. The second fit still follows from the first call's free frame;
+no independent fit premise or new trusted leaf is added.
+
+| Fresh check | Output ID | Result |
+| --- | --- | --- |
+| Affected positive scope | `creusot-20261106T021432Z-57888d70` | 23 reports /144 independently inventoried main-and-imported goals /671 closed leaves |
+| Internal owning-chain negative | `creusot-20261106T020858Z-9ab717cb` | 1 complete owning-caller report /46 goals /280 closed leaves /exactly 1 designated open leaf; all 45 imports close |
+| Actual claim-body mutation | `creusot-20261106T021855Z-0ebee398` | Exact designated strict-erasure compiler rejection; no SMT claim |
+
+The unchanged normal solver limits, source/staged/tool/receipt gates and complete
+fresh inventories apply. Each run refreshes its seven imported comparison/count
+producer/control suites. All 62 focused report/control/dispatch/audit tests pass.
+The new placement regression requires the false assertion to follow the second
+claim, release and full loan rejoin, and preserves every original statement.
+The earlier `e310472d`/`ae3ad000` qualifications above retain their identities;
+they are not relabeled as this replay.
+
+An exhaustive **byte-for-byte** comparison of all 217 freshly printed theories
+with the read-only `af6f967362a299ec973c89d5b7cfaec813c1a678` translation
+`creusot-20261106T020426Z-48876649` finds exactly one changed checked theory:
+
+- `page_pool/proof/provider/resource_admission/committed_claim_borrowed_image.why`
+
+All 196 other checked theories and all 20 original-derived theories are
+identical, without normalization. No theory is new or removed; all 197 complete
+checked goal sets match, as do SDK and pinned binary/configuration identities.
+The sole changed theory belongs to the freshly closed 23-report scope. Audit
+`claim-chain-theory-comparison.json` remains ignored in the positive output.
+This comparison does not claim a fresh full-core SMT run; the independent
+core checkpoint has its own qualification.
 
 ## Boundaries and development findings
 
@@ -103,8 +147,9 @@ Early literal-discriminant/Snapshot syntax attempts were rejected by the pinned
 frontend and corrected locally. At `01758b6a`, the producer closed 208 leaves
 but the owning caller left six open; checked scalar/singleton cutpoints and the
 existing metadata frame closed them without a new assumption. Branch-heavy
-negative drafts left two open leaves and were refused, so the final controls
-target existing modular consumer/frame contracts. A discarded redundant
+negative drafts left two open leaves and were refused, so the initial controls
+targeted modular consumer/frame contracts. The follow-up above closes the
+constructed caller itself after removing its proof-side selector branch. A discarded redundant
 free-cell postcondition experiment at `a655f14e` left one old rounding leaf and
 one caller leaf open (`creusot-20261106T001128Z-d4c2e70e`); it is unqualified and
 the final Rust sources were restored exactly to the accepted positive source.
@@ -112,9 +157,10 @@ No validator, solver limit or diagnostic policy was weakened.
 
 Reproduce the positive at its frozen source with
 `python3 verification/tools/creusot.py run --scope claim-chain`; run each final
-control with `creusot.py run --control NAME`. The three logical names are
+control with `creusot.py run --control NAME`. The initial three logical names are
 `claim-chain-run-model`, `claim-chain-free-model` and
-`claim-chain-success-model`; the existing body control is
+`claim-chain-success-model`; the new internal name is
+`claim-chain-internal-model`. The existing body control remains
 `claim-completeness-erasure`.
 
 No SDK implementation, layout, instruction path, proof-tool pin or upgrade
