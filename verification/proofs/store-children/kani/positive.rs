@@ -21,7 +21,7 @@ fn actual_created_root_and_child_preserve_ownership() {
         assert!(fields.child.reference(scope)?.unwrap().identity == child.identity,
             "actual slot and directory child agree");
         assert!(scope.cx.fixture_pending_len() == 0, "attached identities leave pending retirement");
-        assert!(root.read(scope, &KEY)?.value == value && child.read(scope, &KEY)?.value == 29,
+        assert!(root.read(scope, &KEY)?.scalar == value && child.read(scope, &KEY)?.scalar == 29,
             "owned parent and child retain their values");
         kani::cover!(value == 255 && slot.state == backend::ATTACHED, "created full-value parent and child reachable");
         Ok(root)
