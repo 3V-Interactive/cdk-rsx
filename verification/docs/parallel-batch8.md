@@ -67,3 +67,15 @@ Minima target variants complete all work with the prior matched body counters;
 66 focused tests pass. These are separate model/host/target checks, not a whole
 provider or native-to-Wasm theorem. SDK/runtime code and counter remain unchanged.
 The final ignored worker outputs stay available for integration review.
+
+Root independently reran the 66 focused runner tests at `4d1bdfba`; all pass.
+The current documentation and research-index checks also pass.
+
+A separately reviewed B8-4 helper repair merged at `a42a03b3`. The numeric
+consumer now requires the iteration producer's current shared receipt fields
+and binds the receipt helper as an input; obsolete receipt fields are refused.
+Actual qualification at worker `8d5fa22e`/SDK16 refreshes all five iteration
+positives, 17 covers and the exact negative, then consumes the sealed bridge.
+Root independently reran 21 numeric/fragment tests after integration; all pass.
+This is verification admission glue, not a completed owned-acquisition proof
+or a runtime change.
