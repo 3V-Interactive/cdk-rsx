@@ -1,6 +1,5 @@
 // Explicit finite encoded-node/codec contract, not a stable allocator proof.
 use core::marker::PhantomData;
-use std::cell::RefCell;
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Block(usize);
 impl Block { pub const NULL:Self=Self(0); pub fn is_null(self)->bool {self.0==0} }
@@ -43,11 +42,26 @@ impl Storage for Image {
     }
     fn retire_edge(&mut self,id:u8)->Result<()> {self.retired[id as usize]+=1;Ok(())}
 }
-thread_local! {static IMAGE:RefCell<Image>=RefCell::new(Image::empty());}
-pub fn with_storage<R>(run:impl FnOnce(&mut dyn Storage)->Result<R>)->Result<R> {IMAGE.with(|image|run(&mut *image.borrow_mut()))}
-fn reset() {IMAGE.with(|image|*image.borrow_mut()=Image::empty());}
-fn retired()->[u8;10] {IMAGE.with(|image|image.borrow().retired)}
-fn nodes()->(usize,usize,usize) {IMAGE.with(|image| {let image=image.borrow();(image.allocated,image.freed,image.allocated-image.freed)})}
+// One initialized owner for this single-threaded finite source specialization.
+// The asserted flag forbids creating a second reference while a callback holds
+// the first. No reference into this fixture can escape with_storage's callback.
+static mut IMAGE:Image=Image{nodes:[None;12],retired:[0;10],allocated:0,freed:0};
+static mut BORROWED:bool=false;
+pub fn with_storage<R>(run:impl FnOnce(&mut dyn Storage)->Result<R>)->Result<R> {
+    unsafe {
+        model_exclusive_access(!BORROWED);BORROWED=true;
+        let result=run(&mut *core::ptr::addr_of_mut!(IMAGE));
+        BORROWED=false;result
+    }
+}
+fn reset() {unsafe {model_exclusive_access(!BORROWED);IMAGE=Image::empty();}}
+fn retired()->[u8;10] {unsafe {model_exclusive_access(!BORROWED);IMAGE.retired}}
+fn retired_prefix(count:usize)->bool {
+    let drops=retired();let mut relation=true;
+    for i in 0..5 {relation=relation && drops[i]==u8::from(i<count) && drops[i+5]==u8::from(i+5<count);}
+    relation
+}
+fn nodes()->(usize,usize,usize) {unsafe {model_exclusive_access(!BORROWED);(IMAGE.allocated,IMAGE.freed,IMAGE.allocated-IMAGE.freed)}}
 
 pub mod map {
     use super::*;

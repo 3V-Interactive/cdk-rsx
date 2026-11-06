@@ -45,7 +45,8 @@ that finite sequence implementation. This is not a production standard-library
 representation theorem or strict production erasure. Native tests use actual std.
 The supplied lower contract is explicit: twelve exclusive initialized encoded
 node slots with monotone allocation in this run, typed six-byte pack/unpack implementations, exact node copy/store,
-node deallocation without retiring transferred values, and a valid synchronous
+node deallocation without retiring transferred values, an asserted exclusive nonreentrant access flag around the single initialized
+model Image, and a valid synchronous
 Store frame with valid nonconflicting loans. The fixture checks this finite
 node representation. It does not prove that production stable codecs, actual
 allocator bytes or a general tree implement that representation. Its logical
