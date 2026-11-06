@@ -1,6 +1,18 @@
 [files]
+"tripwire-window/kani/publication.rs" = "00ea94f704fe2b96754bd4bbf4354affe4a8cce5ae01bb342431ad1109da08dd"
+"tripwire-window/kani/reads.rs" = "65c837accdffc90f5e8413359d99f8ce836424999f8935d74669c03eb5bf6695"
 "tripwire-window/kani/windows.rs" = "668049fee10fd138eb67a01633f7d1d9c7b44fd38a79f81f0293b162c222f816"
 
 [suites.tripwire-window-windows]
 "window::proofs::actual_nested_windows_keep_original_source_and_checked_extents" = ["tripwire-window/kani/windows.rs::actual_nested_windows_keep_original_source_and_checked_extents"]
 "window::proofs::actual_checked_arithmetic_rejects_overflow_even_for_unadmitted_internal_seed" = ["tripwire-window/kani/windows.rs::actual_checked_arithmetic_rejects_overflow_even_for_unadmitted_internal_seed"]
+
+[suites.tripwire-window-reads]
+"window::proofs::actual_slice_source_window_reads_have_exact_bytes_origin_and_frames" = ["tripwire-window/kani/reads.rs::actual_slice_source_window_reads_have_exact_bytes_origin_and_frames"]
+"window::proofs::actual_slice_source_initializes_exact_uninitialized_destination_and_rejoins_owner" = ["tripwire-window/kani/reads.rs::actual_slice_source_initializes_exact_uninitialized_destination_and_rejoins_owner"]
+
+[suites.tripwire-window-publication]
+"view::proofs::actual_read_in_publishes_exact_slice_source_bytes" = ["tripwire-window/kani/publication.rs::actual_read_in_publishes_exact_slice_source_bytes"]
+"view::proofs::actual_read_in_rejects_partial_error_without_publishing_an_owner" = ["tripwire-window/kani/publication.rs::actual_read_in_rejects_partial_error_without_publishing_an_owner"]
+"view::proofs::actual_read_in_rejects_equal_length_foreign_origin" = ["tripwire-window/kani/publication.rs::actual_read_in_rejects_equal_length_foreign_origin"]
+"view::proofs::actual_read_in_rejects_same_start_short_initialized_span" = ["tripwire-window/kani/publication.rs::actual_read_in_rejects_same_start_short_initialized_span"]
