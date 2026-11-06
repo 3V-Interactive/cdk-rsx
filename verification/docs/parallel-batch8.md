@@ -19,13 +19,15 @@ qualified result. Earlier proof identities and limits remain in
 | B8-7 Stable authority | Merged scoped qualification | [Actual lease clients](workstreams/stable-authority-batch8.md), under a supplied native byte authority |
 | B8-8 Hylix coherence | Queued | Actual dirty-index/resident transition invariant |
 | B8-9 Minima generations/partition | Active in isolated worktree | Owner-table/physical-slot transitions, then claim-pages composition |
-| B8-10 Store bindings | Queued | Actual resolution/epoch checks and owning metadata caller |
+| B8-10 Store bindings | Active in integration owner's isolated worktree | Conditional actual directory closures, epoch/reuse checks and owning metadata caller |
 
 At most four workers run alongside the integrating agent, including external
 reviews. Each owns an isolated worktree, SDK checkout and private mutable
 cache/target/output paths. The integration owner provisions links to immutable
 installed tools; workers do not install, update or retarget tools, even for help.
 Kani is invoked only through the isolated ordinary runners.
+The integration owner also uses a separate worktree for B8-10; this adds no
+worker or shared mutable build target.
 
 Freeze source before qualification. Require actual implementation linkage,
 strict erasure where applicable, constructed valid callers, complete fresh
