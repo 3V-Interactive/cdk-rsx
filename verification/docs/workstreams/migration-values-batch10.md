@@ -24,7 +24,7 @@ reachable source has five distinct ascending symbolic `u8` keys, five arbitrary
 removed edges. The source is an internal node with two two-row leaves. Both
 source and target have capacity three. The target converter preserves the key,
 unchanged field and nested-edge identity, adds a specified arbitrary `u8` field,
-and explicitly drops each removed edge. The complete source Drain/build loops,
+and explicitly drops each removed edge. The complete source Drain/build loops with the finite vector binding below,
 counted shape algorithm and public values wrapper execute. The target must have
 five rows in exactly the original order, invoke conversion once per row, retain
 all moved edges without retirement, retire removed edges once, and release the
@@ -32,6 +32,13 @@ three exhausted source nodes. Dropping the completed target retires each moved
 edge once and releases the target nodes. Empty-source conversion also reaches
 success without invoking the callback.
 
+The source-specialization boundary is explicit: the staged algorithm resolves
+`std::vec::Vec` to an authored six-slot Option vector, whose push/pop/last and
+borrowed/consuming iteration/collect bodies execute in the proof. Its array
+capacity and live-index assertions are independently inventoried. The unchanged
+source algorithm's frame stack, node entries, child sizes and observer rows use
+that finite sequence implementation. This is not a production standard-library
+representation theorem or strict production erasure. Native tests use actual std.
 The supplied lower contract is explicit: twelve exclusive initialized encoded
 node slots with monotone allocation in this run, typed six-byte pack/unpack implementations, exact node copy/store,
 node deallocation without retiring transferred values, and a valid synchronous
