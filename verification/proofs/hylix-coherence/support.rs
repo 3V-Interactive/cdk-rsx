@@ -11,60 +11,37 @@ fn resident_seed(first: [u64;64], second: [u64;64], dirty: bool) -> State {
     if dirty { state.dirty.extend_from_slice(&[0,512]); }
     state
 }
-// Bounded representation predicate. A detached eviction victim remains an owner
-// and dirty-list member until remove_dirty; clean positions are intentionally stale.
-fn coherent(state: &State, detached: Option<(u64,&Segment)>) -> bool {
-    if state.dirty.len()>2 || state.segments.len()>2 { return false; }
-    if state.dirty.len()==2 && state.dirty[0]==state.dirty[1] { return false; }
-    let mut residents=0;
-    for key in [0,512] {
-        let resident=state.segments.get(&key).map(|s|s.as_ref());
-        if resident.is_some() { residents+=1; }
+// Exact two-position representation predicate. Fixed cases avoid expanding
+// impossible Vec-length iterations under the word-owner unwind66 bound.
+fn coherent_pair(dirty:&[u64],first:Option<&Segment>,second:Option<&Segment>,detached:Option<(u64,&Segment)>)->bool {
+    if dirty.len()>2 || (dirty.len()==2 && dirty[0]==dirty[1]) {return false;}
+    if (dirty.len()>0 && dirty[0]!=0 && dirty[0]!=512)
+        || (dirty.len()>1 && dirty[1]!=0 && dirty[1]!=512)
+        || detached.is_some_and(|(key,_)|key!=0 && key!=512) {return false;}
+    let valid=|key,resident:Option<&Segment>| {
         let extra=detached.filter(|(id,_)|*id==key).map(|(_,s)|s);
-        if resident.is_some() && extra.is_some() { return false; }
-        if let Some(segment)=resident.or(extra) {
-            let mut count=0;
-            for position in 0..state.dirty.len() {
-                if state.dirty[position]==key {
-                    count+=1;
-                    if segment.dirty_position.get()!=position { return false; }
-                }
-            }
-            match segment.range() {
-                Some((start,end)) => if start>=end || end>segment.buffer.len() || count!=1 { return false; },
-                None => if count!=0 { return false; },
-            }
-        } else if state.dirty.contains(&key) { return false; }
-    }
-    if residents!=state.segments.len() { return false; }
-    if detached.is_some_and(|(key,_)|key!=0 && key!=512) { return false; }
-    state.dirty.iter().all(|key|*key==0 || *key==512)
+        if resident.is_some() && extra.is_some() {return false;}
+        let at_zero=dirty.len()>0 && dirty[0]==key;
+        let at_one=dirty.len()>1 && dirty[1]==key;
+        match resident.or(extra) {
+            Some(segment)=>match segment.range() {
+                Some((start,end))=>start<end && end<=segment.buffer.len() && (at_zero||at_one)
+                    && segment.dirty_position.get()==if at_zero {0} else {1},
+                None=>!at_zero && !at_one,
+            },
+            None=>!at_zero && !at_one,
+        }
+    };
+    valid(0,first) && valid(512,second)
 }
-// Bounded representation predicate. A detached eviction victim remains an owner
-// and dirty-list member until remove_dirty; clean positions are intentionally stale.
-fn coherent_core(index: &DirtyIndex, first: Option<&Segment>, second: Option<&Segment>, detached: Option<(u64,&Segment)>) -> bool {
-    if index.dirty.len()>2 { return false; }
-    if index.dirty.len()==2 && index.dirty[0]==index.dirty[1] { return false; }
-    for key in [0,512] {
-        let resident=if key==0 {first} else {second};
-        let extra=detached.filter(|(id,_)|*id==key).map(|(_,s)|s);
-        if resident.is_some() && extra.is_some() { return false; }
-        if let Some(segment)=resident.or(extra) {
-            let mut count=0;
-            for position in 0..index.dirty.len() {
-                if index.dirty[position]==key {
-                    count+=1;
-                    if segment.dirty_position.get()!=position { return false; }
-                }
-            }
-            match segment.range() {
-                Some((start,end)) => if start>=end || end>segment.buffer.len() || count!=1 { return false; },
-                None => if count!=0 { return false; },
-            }
-        } else if index.dirty.contains(&key) { return false; }
-    }
-    if detached.is_some_and(|(key,_)|key!=0 && key!=512) { return false; }
-    index.dirty.iter().all(|key|*key==0 || *key==512)
+fn coherent(state:&State,detached:Option<(u64,&Segment)>)->bool {
+    let first=state.segments.get(&0).map(|s|s.as_ref());
+    let second=state.segments.get(&512).map(|s|s.as_ref());
+    state.segments.len()==usize::from(first.is_some())+usize::from(second.is_some())
+        && coherent_pair(&state.dirty,first,second,detached)
+}
+fn coherent_core(index:&DirtyIndex,first:Option<&Segment>,second:Option<&Segment>,detached:Option<(u64,&Segment)>)->bool {
+    coherent_pair(&index.dirty,first,second,detached)
 }
 struct DirtyIndex { dirty: Vec<u64>, stats: WorkingSetStats }
 fn local_seed(first:[u64;64],second:[u64;64],dirty:bool)->(DirtyIndex,Rc<Segment>,Rc<Segment>) {
