@@ -4,7 +4,7 @@ use std::cell::RefCell;
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Block(usize);
 impl Block { pub const NULL:Self=Self(0); pub fn is_null(self)->bool {self.0==0} }
-#[derive(Debug)] pub enum Error { Corrupt(&'static str) }
+#[derive(Debug)] pub enum Error { Corrupt(&'static str), InvalidInput(&'static str) }
 pub type Result<T> = core::result::Result<T,Error>;
 pub fn must<T>(value:Result<T>)->T {value.unwrap()}
 pub trait HylixValue:Sized {
