@@ -88,7 +88,7 @@ client leaf open while every other inventoried goal closes.
 | Bump body | `463f7320` | strict erasure | designated rejection | 1 |
 | Prepend body | `e2a32c8c` | strict erasure | designated rejection | 1 |
 | Consumed ticket | `21f3842a` | E0382 | designated moved ticket | 1 |
-| Full-SDK native | `09e36d76` | 3 initial-byte cases | pass | compile 0/run 0 |
+| Complete allocator-source native | `09e36d76` | 3 initial-byte cases | pass | compile 0/run 0 |
 
 These are overlapping source scopes, not summed coverage. Final CLI exit:
 **0**. Thirteen runner/source and provenance tests pass.
@@ -129,7 +129,8 @@ their actual exits are 0, 1, 0, 0, 1, 1. The final native record
 `09e36d76/native/native.json` has SHA256
 `c4908fba56816d8e860e3029687a78fdb30473e3086fcd3e2d42cb22de89339a`.
 
-The exact-span whole-SDK native witness independently exercises the lifecycle
+The exact-span native witness compiles the complete actual SDK allocator source
+modules and independently exercises the lifecycle
 with three
 initial-byte patterns, never allocates or returns a page, and checks the final
 chain and parent rejoin. Its finite execution does not establish a universal
