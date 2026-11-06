@@ -13,8 +13,8 @@ map lookup and moved-resident map lookup with supplied bindings. DirtyIndex is
 explicit Vec/stats metadata, not a replacement cache. Actual HashMap embedding
 and map detachment remain separate native checks. FIFO and pools are excluded.
 
-The bounded predicate admits at most two resident identities, 0 and 512, plus
-one explicit detached victim. Dirty identities are unique, each has a nonempty
+The bounded predicate covers two identities, 0 and 512. Each owner is resident
+or the one explicit detached victim. Dirty identities are unique, each has a nonempty
 valid interval, and its dirty_position points back to that identity. Every dirty
 resident/detached owner has one list entry. Clean positions may be stale. During
 actual eviction the victim is removed from the map before remove_dirty; the
@@ -22,8 +22,8 @@ formal fixture moves the supplied Rc into the detached phase explicitly; the
 native fixture performs the actual map transition. No complete eviction/refill
 algorithm is claimed.
 
-The selected State::mark_dirty body checks empty and repeated marks, interval union and two
-distinct dirty residents. The selected non-last remove_dirty body checks the swapped
+The selected State::mark_dirty body checks empty and repeated marks, interval
+union and two distinct dirty residents. The selected non-last remove_dirty body checks the swapped
 identity's new position while an independent Rc pins its immutable byte slice,
 then checks last removal. Pointer, payload and pin counts are framed.
 
@@ -76,5 +76,48 @@ PYTHONPATH=verification/tools python3 -m unittest test_hylix_coherence test_hyli
 python3 verification/tools/hylix_coherence.py all
 ```
 
-Qualification pending a clean source freeze. Generated outputs remain ignored
-under verification/tmp for integration review.
+## Qualified default
+
+Final frozen source is factory
+`b0e692c3b8e7fb550c53166c637c21ad72ff4dcc`, SDK
+`16bbcc1f2f4a312631cad3ce74c6b2f044d09cd3`. All default phases pass at this
+source; later documentation commits do not relabel it. `working-set-profile`
+is disabled. There are **two positive harnesses, 21 authored assertions and four
+reached covers**, in addition to every emitted normal safety/unwind property.
+
+| Checked component | Assertions / covers | Output ID |
+| --- | ---: | --- |
+| Selected mark body and resident-present premise | 10 / 2 | `20261106T005956Z-mark-54d93716` |
+| Selected non-last/last removal, detached victim and pinned neighbor | 11 / 2 | `20261106T010021Z-remove-3470af7c` |
+
+All three false controls reach their cover and fail only their designated
+assertion at the exact authored file, line and column:
+
+| Control | Output ID |
+| --- | --- |
+| Lost dirty identity | `20261106T010038Z-identity-negative-dae724a2` |
+| Stale moved position | `20261106T010046Z-position-negative-cb4d85bd` |
+| Changed pinned neighbor | `20261106T010056Z-neighbor-negative-5e61058a` |
+
+Resealed actual-body control `20261106T005953Z-body-control-90705c55` fails
+canonical source admission; it is not a solver theorem. Native client
+`20261106T005952Z-native-8c9d7b65` checks actual map lookup, detached removal,
+pinned payload, concrete caller-side publication before dirty removal, normal
+finish and the mutation-error abort. Its earlier and partial writes are observed
+before the failed fixture is abandoned. This finite client does not establish
+the open map/cache/finish formal contracts. The preliminary native witness at
+`292d73d7` retains its own source and is not relabeled as this final client.
+
+All **18 focused tests** pass, including complete method-body adapter comparison,
+canonical source/symlink refusal, full independent inventory, required assertion/
+cover reachability and exact negative-failure locations. Final reconsumption at
+the frozen source passes all seven original receipts, source/staging/tool
+inventories, complete Kani reports, native compiler/executable/output hashes and
+exact control admission. No SDK/runtime code changed and no new runtime finding
+was made. Generated outputs remain ignored under `verification/tmp/` for
+integration review.
+
+The next proof connection is the actual map/Rc lookup and detached-victim
+embedding into these checked metadata steps, then actual finish consuming that
+relation. Pool-slot ownership, cache/provider byte coherence, arbitrary histories,
+Arena/Store publication and physical/target refinement remain open.
