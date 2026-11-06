@@ -326,7 +326,9 @@ fn committed_claim_borrowed_image(image: &mut [u8]) -> Result<Run, PoolError> {
     proof_assert!(page_count(*state) == 3usize);
     proof_assert!(1usize <= first.start && first.start@ + first.count@ <= 3);
     assert!(first.count == 1usize && (first.start == 1usize || first.start == 2usize));
-    let remaining = if first.start == 1usize { 2usize } else { 1usize };
+    // In the admitted two-page suffix, subtraction names the other page
+    // without splitting every later owner/rejoin obligation into two paths.
+    let remaining = 3usize - first.start;
     proof_assert!(remaining != first.start && 1usize <= remaining && remaining < 3usize);
     proof_assert!(super::super::queries::all_owned(*initialized_words, remaining, remaining + 1usize, 0u64));
     // The first call's exact owner frame preserves the other committed page.

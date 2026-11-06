@@ -72,6 +72,25 @@ class ModelControlSupport(unittest.TestCase):
                 self.assertNotEqual(old, new)
                 self.assertIn(target + '/proof.json', reports.EXPECTED)
 
+    def test_internal_claim_control_follows_the_constructed_chain_and_loan_rejoin(self):
+        file, old, new, target = creusot.MODEL_CONTROLS['claim-chain-internal-model']
+        self.assertEqual(file, 'resource_admission.rs')
+        self.assertEqual(target, 'provider/resource_admission/committed_claim_borrowed_image')
+        self.assertEqual(creusot.model_control_paths('claim-chain-internal-model'),
+                         ('page_pool/proof/' + target,))
+        source = (creusot.PROOF_DIR / file).read_text()
+        body = creusot.function_body(source, 'committed_claim_borrowed_image')
+        self.assertEqual(body.count(old), 1)
+        changed = body.replace(old, new)
+        control = changed.index('proof_assert!(first.start == second.start);')
+        for step in ('let second = ', 'let released = ', 'drop(pool);',
+                     'drop(metadata_permission);', 'drop(payload_permission);', 'drop(whole);'):
+            self.assertLess(changed.index(step), control)
+        # Keep every original success/effect/release fact and every owning step.
+        self.assertEqual(changed.replace('    proof_assert!(first.start == second.start);\n', ''), body)
+        self.assertIn('proof_assert!(first.start != second.start);', changed)
+        self.assertIn('let remaining = 3usize - first.start;', body)
+
     def test_open_only_anchor_and_closed_support_imports_are_admitted(self):
         self.assertEqual(self.validate(), {'files': 2, 'goal_count': 3, 'prover_leaves': 2, 'open_goals': 1})
         with self.assertRaisesRegex(RuntimeError, 'designated subgoal unproved'):
