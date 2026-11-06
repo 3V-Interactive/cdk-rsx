@@ -13,13 +13,13 @@ qualified result. Earlier proof identities and limits remain in
 | B8-1 Runner alignment | Merged scoped qualification | [Receipt/target/model controls](workstreams/runner-alignment-batch8.md); qualified source `4cc47c0f`, SDK16 |
 | B8-2 Chainable committed claim | Merged scoped qualification | [Runtime success/effects contract and actual repeated caller](workstreams/claim-chain-batch8.md) |
 | B8-3 VecBounds/sparse callback | Active in isolated worktree | Query-only actual bounds admission, then byte callback feasibility |
-| B8-4 Owned buddy acquisition | Active in isolated worktree | Same-page header/payload token through actual existing-bin path |
-| B8-5 Slab embedding | Queued | Actual free-word/cell and populated-list resource frames |
+| B8-4 Owned buddy acquisition | Merged scoped qualification | [Supplied-owner existing-bin transition](workstreams/buddy-owner-batch8.md) |
+| B8-5 Slab embedding | Active in isolated worktree | Actual free-word/cell and populated-list resource frames |
 | B8-6 Direct resize | Active in isolated worktree | Full ordinary/hinted entry and initialized/uninitialized byte state |
 | B8-7 Stable authority | Merged scoped qualification | [Actual lease clients](workstreams/stable-authority-batch8.md), under a supplied native byte authority |
 | B8-8 Hylix coherence | Active in isolated worktree | Actual dirty-index/resident transition invariant |
 | B8-9 Minima generations/partition | Merged scoped qualification | [Separate generation components](workstreams/minima-generations-batch8.md); page partition remains open |
-| B8-10 Store bindings | Active in integration owner's isolated worktree | Conditional actual directory closures, epoch/reuse checks and owning metadata caller |
+| B8-10 Store bindings | Merged scoped qualification | [Conditional directory closures and epoch/reuse clients](workstreams/store-bindings-batch8.md) |
 
 At most four workers run alongside the integrating agent, including external
 reviews. Each owns an isolated worktree, SDK checkout and private mutable
@@ -130,3 +130,22 @@ source/result reconsumption, merged/clean-root, available-lock and own-process
 command/cwd/executable/descriptor audits. Their original qualified commits remain
 in main. The existing offline dependency cache was copied into Hylix's private
 cache before cleanup; installed verification tools remain unchanged.
+
+B8-4 merged at `cf842f56` after root reviewed the same-page permission origin,
+minimal checked dependency closure and fixed-family producer admission. Root
+reconsumed all selected printed inventories/reports, actual offset/complement
+controls, exact erasure diagnostic and native compiler/source/artifact/sentinel
+records. Positive `67a75a12` closes 15 reports/97 goals/248 leaves. The final
+`ffacb1a9` offset control distinguishes true +32768 from false +32769; the earlier
+false-None control is accurately retained as return-shape coverage only.
+All 28 root owning/bin integration tests pass. B8-5 starts from this integration
+with an explicit supplied-slab-span premise; no general buddy handoff is assumed.
+
+B8-10's final source `f6cc0a92`/SDK16 closes six bounded native64 clients,
+35 authored assertions and eleven covers; all three exact source-bound negatives
+and the consumed-source body control pass. A separate agent's source review
+found no blocker and prompted conditional-clock/endpoint claim clarifications
+and stronger parsed-manifest binding. Root freshly replayed the complete final
+cohort and reconsumed its staged/source/tool/report identities. Its selected
+directory/epoch metadata result does not prove the outer Store health/borrow,
+actual bind, module-cell/physical ownership or complete conversion lifecycle.
