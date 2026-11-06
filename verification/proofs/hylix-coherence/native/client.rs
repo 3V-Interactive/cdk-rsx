@@ -1,0 +1,30 @@
+pub fn run() {
+    let mut state=resident_seed([0x3131313131313131;64],[0x4747474747474747;64],false);
+    state.mark_dirty(0,8,16);state.mark_dirty(0,24,32);state.mark_dirty(512,24,32);
+    assert!(coherent(&state,None) && state.dirty==[0,512]);
+    let pin=Rc::clone(&state.segments[&512]);let bytes=pin.bytes();let pointer=bytes.as_ptr();
+    let victim=state.segments.remove(&0).unwrap();
+    assert!(!coherent(&state,None) && coherent(&state,Some((0,&victim))));
+    state.remove_dirty(0,&victim);
+    assert!(state.dirty==[512] && pin.dirty_position.get()==0 && victim.range().is_none());
+    assert!(bytes.as_ptr()==pointer && bytes==[0x47;512] && Rc::strong_count(&pin)==2);
+    drop(pin);drop(victim);
+    let mut working=working_seed(state,None);working.finish().unwrap();
+    assert!(working.state.borrow().dirty.is_empty() && working.memory.borrow().count==1);
+    assert_eq!(&working.memory.borrow().bytes[536..544],&[0x47;8]);
+    let mut working=working_seed(resident_seed([0x31;64],[0x47;64],true),None);
+    working.finish().unwrap();
+    assert_eq!(working.memory.borrow().writes,[(536,8),(8,8)]);
+    assert!(coherent(&working.state.borrow(),None) && working.state.borrow().dirty.is_empty());
+    assert!(!working.active() && !working.writable());
+    // The first write completes, the second partially writes then returns Err.
+    // Actual finish must abort. The entire failed image is then abandoned.
+    let mut failed=working_seed(resident_seed([0x3131313131313131;64],[0x4747474747474747;64],true),Some(2));
+    let outcome=std::panic::catch_unwind(std::panic::AssertUnwindSafe(||failed.finish()));
+    let payload=outcome.expect_err("provider mutation Err must abort finish");
+    assert!(matches!(payload.downcast_ref::<Error>(),Some(Error::Bounds)));
+    assert_eq!(&failed.memory.borrow().bytes[536..544],&[0x47;8]);
+    assert_eq!(&failed.memory.borrow().bytes[8..16],&[0x31,0,0,0,0,0,0,0]);
+    assert_eq!(failed.memory.borrow().count,2);drop(failed);
+    println!("HYLIX_COHERENCE_NATIVE_OK");
+}
