@@ -25,7 +25,7 @@ MANIFEST = Path(__file__).with_suffix('.toml')
 DATA = ROOT / 'cdk-rsx/ver1/crates/cdk-rsx-engine-nyxus/src/data.rs'
 CHILDREN = metadata.LIB.with_name('children.rs')
 SUITES = {
-    'frames': ('frames.rs', ('actual_public_frames_exclude_every_other_store_and_restore_loans',)),
+    'frames': ('frames.rs', ('actual_read_frame_derives_global_exclusion_for_typed_aliases', 'actual_write_frame_preserves_dynamic_counter_on_failed_alias', 'actual_error_completion_releases_active_for_neighbor_context')),
     'retire': ('retire.rs', ('actual_returned_error_finishes_orphans_and_preserves_neighbor',)),
     'epoch': ('epoch.rs', ('actual_epoch_resolution_in_real_frame_rejects_old_binding',)),
 }
