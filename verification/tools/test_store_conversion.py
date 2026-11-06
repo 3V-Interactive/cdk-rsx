@@ -146,13 +146,24 @@ class StoreConversionAdmission(unittest.TestCase):
         with tempfile.TemporaryDirectory() as name, patch.object(subject.kani, 'TEMP', Path(name)), \
              patch.object(subject.sys, 'argv', ['store_conversion.py', 'all']), \
              patch.object(subject, 'native', side_effect=lambda: calls.append('native')), \
+             patch.object(subject, 'embedding', side_effect=lambda: calls.append('embedding')), \
              patch.object(subject, 'body_control', side_effect=lambda kind: calls.append(kind)), \
              patch.object(subject, 'run', side_effect=lambda suite: calls.append(suite)):
             subject.main()
-        self.assertEqual(calls, ['native', 'epoch', 'destructor', 'finish', *subject.SUITES])
+        self.assertEqual(calls, ['native', 'embedding', 'epoch', 'destructor', 'finish', *subject.SUITES])
+
+    def test_native_embedding_restores_complete_frame_and_keeps_authored_assertions(self):
+        source, _ = subject.embedding_source()
+        authored = (subject.PROOFS / 'kani/positive.rs').read_text()
+        self.assertEqual(source.count('let value: u8 = std::env::args().nth(2).unwrap().parse().unwrap();'), 2)
+        self.assertEqual(source.count('scope::execute_write('), authored.count('fixture_write('))
+        self.assertNotIn('kani::', source)
+        for line in authored.splitlines():
+            if 'assert!(' in line:
+                self.assertIn(line, source)
 
     def test_dirty_checkout_precedes_tool_and_compiler_calls(self):
-        for action in (subject.native, lambda: subject.run('root'), lambda: subject.body_control('epoch')):
+        for action in (subject.native, subject.embedding, lambda: subject.run('root'), lambda: subject.body_control('epoch')):
             with patch.object(subject.run_receipt, 'checkout', side_effect=RuntimeError('dirty checkout')), \
                  patch.object(subject.kani.kani_install, 'capture') as tool, \
                  patch.object(subject.native_witness, 'compiler_identity') as compiler:
