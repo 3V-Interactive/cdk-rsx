@@ -1,0 +1,6 @@
+// Narrow raw initialization/slice projection leaf. The complete body is the
+// exact SDK unsafe prefix block, reconstructed and pinned by the runner.
+#[trusted]
+#[requires(count <= COPY_BYTES)]
+#[ensures(result@.len() == count@)]
+#[ensures(forall<i> 0 <= i && i < count@ ==> result@[i] == 0u8)]

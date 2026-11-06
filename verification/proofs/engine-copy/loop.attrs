@@ -1,0 +1,9 @@
+    #[invariant(remaining <= len)]
+    #[invariant(bytes@.len() == len@.min(4080))]
+    #[invariant(memory.bytes@.len() == old@.len())]
+    #[invariant(^memory.bytes == ^*old)]
+    #[invariant(forall<i> 0 <= i && i < memory.bytes@.len() ==> memory.bytes@[i] ==
+      if (backward && target@ + remaining@ <= i && i < target@ + len@)
+          || (!backward && target@ <= i && i < target@ + len@ - remaining@)
+      {old@[source@ + i - target@]} else {old@[i]})]
+    #[variant(remaining@)]

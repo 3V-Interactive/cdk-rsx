@@ -1,0 +1,8 @@
+#[erasure(super::copy_source)]
+#[requires(source@ + len@ <= memory.bytes@.len() && target@ + len@ <= memory.bytes@.len())]
+#[requires(if backward {source@ <= target@ || target@ + len@ <= source@} else {target@ <= source@ || source@ + len@ <= target@})]
+#[ensures(result == Ok(()))]
+#[ensures(^(^memory).bytes == ^memory.bytes)]
+#[ensures((^memory).bytes@.len() == memory.bytes@.len())]
+#[ensures(forall<i> 0 <= i && i < memory.bytes@.len() ==> (^memory).bytes@[i] ==
+ if target@ <= i && i < target@ + len@ {memory.bytes@[source@ + i - target@]} else {memory.bytes@[i]})]
