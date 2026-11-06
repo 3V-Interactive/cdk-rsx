@@ -112,6 +112,35 @@ class MinimaPagesAdmission(unittest.TestCase):
                 with self.subTest(mutation=mutation), self.assertRaises(RuntimeError):
                     subject.validate_proof_declaration(changed, output, 'history')
 
+    def test_actual_borrow_component_is_not_the_projection(self):
+        files, fragments = subject.staged('borrow')
+        source = files['storage.rs'].decode()
+        self.assertIn('Rc<RootInner, Nyxus>', source)
+        self.assertIn('self.inner.authority.borrow()', source)
+        self.assertIn(subject.complete_item(subject.PRODUCT.read_text(), 'impl Block {'), source)
+        self.assertNotIn('selected_release', source)
+        self.assertTrue(all(name.startswith('actual_borrow_') for name in fragments))
+
+    def test_native_commands_environment_and_stages_are_canonical(self):
+        with tempfile.TemporaryDirectory() as name:
+            output=Path(name)
+            subject.native_stage(output)
+            subject.verify_native_stage(output)
+            metadata_command,build_command=subject.native_commands('/existing/cargo', output)
+            env={name:'fixed-'+name for name in subject.NATIVE_ENVIRONMENT_KEYS}
+            metadata={'environment':env,'environmentSources':{'source':'digest'}}
+            data={'metadata_command':metadata_command,'build_command':build_command}
+            subject.validate_native_declaration(metadata,data,'/existing/cargo',env,{'source':'digest'},output)
+            for key in ('metadata_command','build_command'):
+                changed=copy.deepcopy(data);changed[key].append('--release')
+                with self.assertRaises(RuntimeError):
+                    subject.validate_native_declaration(metadata,changed,'/existing/cargo',env,{'source':'digest'},output)
+            changed=copy.deepcopy(metadata);changed['environment'].pop('RUSTFLAGS')
+            with self.assertRaises(RuntimeError):
+                subject.validate_native_declaration(changed,data,'/existing/cargo',env,{'source':'digest'},output)
+            path=output/'project/main.rs';path.write_text(path.read_text()+'\n// altered\n')
+            with self.assertRaises(RuntimeError):subject.verify_native_stage(output)
+
     def test_dirty_source_refuses_before_authenticating_or_launching_tools(self):
         with patch.object(subject.run_receipt, 'checkout', side_effect=RuntimeError('dirty checkout')), \
              patch.object(subject.kani.kani_install, 'capture') as capture:

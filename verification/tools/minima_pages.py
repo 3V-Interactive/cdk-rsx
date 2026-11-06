@@ -32,6 +32,7 @@ MEMORY = [kani.PLATFORM / 'memory.rs', *[kani.PLATFORM / ('memory/' + name + '.r
 SUITES = {
     'history': ('history.rs', {'storage::proofs::projected_directory_retirement_reuses_same_real_page_resource'}),
     'drop': ('drop.rs', {'storage::proofs::projected_nonempty_collection_drop_releases_only_its_owned_page'}),
+    'borrow': ('borrow.rs', {'storage::proofs::actual_raw_block_borrow_validates_live_or_retired_owner'}),
 }
 NEGATIVES = {
     'transfer-negative': ('negative_disarmed_transfer_releases_its_page', 'NEGATIVE_CONTROL_MINIMA_TRANSFER_RELEASE'),
@@ -41,16 +42,9 @@ NEGATIVES = {
 }
 for name,(function,_) in NEGATIVES.items():
     SUITES[name] = ('negative.rs', {'storage::proofs::' + function})
-NATIVE_TESTS = (
-    'borrowed_allocation_preserves_root_counts_and_returns_abandoned_pages',
-    'dense_directory_keeps_one_root_reference_and_releases_every_owned_page',
-    'collection_borrow_needs_no_authority_lookup_but_raw_block_still_does',
-    'collection_capability_provider_rechecks_root_and_local_block_bounds',
-    'inline_directory_crosses_capacities_moves_and_reuses_only_released_pages',
-    'allocation_from_another_owner_is_released_without_directory_admission',
-    'owner_validation_checks_the_complete_identity',
-    'linear_bulk_growth_preserves_reuse_generations_and_excludes_exhausted_slots',
-)
+NATIVE_TESTS = ('positive', 'duplicate-view')
+NATIVE = PROOFS / 'native'
+
 SCOPE = ('native64 source-selected ownership algorithms with explicit exclusive-Authority receiver/resource projection; '
          'actual Authority/CollectionId/Owner/Slot/Page/PageDirectory/Vec types, Global for Nyxus; '
          'one fresh real initialized4-page exclusive slice split into header/raw/directory/linear resources; '
@@ -88,7 +82,7 @@ def manifest():
     for name, path in files.items():
         kani.require(kani.sha(path) == data['files'][name], 'Minima pages proof/support pin changed: ' + name)
         text = path.read_text()
-        if path.name == 'resources.rs':
+        if path.name in ('resources.rs', 'borrow.rs'):
             assumption = 'kani::assume(bytes.len() == 4 * BLOCK_BYTES as usize);'
             kani.require(text.count(assumption) == 1, 'Minima supplied byte-resource shape changed')
             text = text.replace(assumption, '')
@@ -185,10 +179,24 @@ def selected_storage():
     return body, fragments
 
 
+def actual_borrow_storage():
+    source, library = PRODUCT.read_text(), LIB.read_text()
+    declarations = minima_owner.fragments(source)
+    constants = [line for text in (source,library) for line in text.splitlines()
+                 if line.startswith(('const LIVE:', 'pub const BLOCK_BYTES:'))]
+    kani.require(len(constants) == 2, 'Actual raw borrow geometry changed')
+    prefix = ('use crate::{Error,Result};\nuse std::alloc::Global as Nyxus;\n'
+              'use std::rc::Rc; use core::cell::{Cell,RefCell};\n'
+              'type RetainedVec<T> = std::vec::Vec<T, Nyxus>;\n')
+    fragments = {'actual_borrow_' + str(i):hashlib.sha256(value.encode()).hexdigest()
+                 for i,value in enumerate(constants + declarations)}
+    return prefix + '\n'.join(constants + declarations), fragments
+
+
 def staged(suite):
-    source, fragments = selected_storage()
+    source, fragments = actual_borrow_storage() if suite == 'borrow' else selected_storage()
     tail = '\n#[cfg(kani)] mod proofs { use super::*;\n'
-    for name in ('resources.rs', SUITES[suite][0]):
+    for name in ((SUITES[suite][0],) if suite == 'borrow' else ('resources.rs', SUITES[suite][0])):
         tail += 'include!(' + json.dumps(str(PROOFS / 'kani' / name)) + ');\n'
     tail += '}\n'
     files = {'main.rs': ('#![feature(allocator_api)]\n#![allow(dead_code,unexpected_cfgs)]\n'
@@ -294,40 +302,57 @@ def run(suite):
     return output, seal
 
 def native_case(stdout, stderr, code, name):
-    expected = 'storage::tests::' + name
-    kani.require(type(code) is int and code == 0 and not stderr
-                 and '\nrunning 1 test\n' in stdout
-                 and ('test ' + expected + ' ... ok\n') in stdout
-                 and re.search(r'^test result: ok\. 1 passed; 0 failed; 0 ignored; 0 measured; '
-                               r'\d+ filtered out; finished in [0-9.]+s$', stdout, re.M),
-                 'Full-SDK native ownership test did not execute exactly its declared case: ' + expected)
+    if name == 'positive':
+        kani.require(type(code) is int and code == 0 and not stderr
+                     and stdout == 'STABLE_AUTHORITY_NATIVE_OK\n', 'Native complete owning history failed')
+    else:
+        kani.require(name == 'duplicate-view' and type(code) is int and code == 101 and not stdout
+                     and stderr.count('panicked at') == 1 and stderr.count('Hylix virtual memory already leased') == 1
+                     and 'unreachable' not in stderr, 'Native virtual-lease rejection moved')
+
 
 def native_artifact(output, rows):
-    manifest = SDK / 'crates/cdk-rsx-engine-minima/Cargo.toml'
+    project = output / 'project'
     artifacts = [row for row in rows if row.get('reason') == 'compiler-artifact'
-                 and row.get('executable') and row.get('manifest_path') == str(manifest)
-                 and row['target']['name'] == 'cdk_rsx_engine_minima'
-                 and row['target']['src_path'] == str(LIB)
-                 and row['target']['kind'] == ['lib'] and row['profile']['test'] is True]
-    kani.require(len(artifacts) == 1, 'Native ownership build lacks one exact Hylix lib-test binary')
+                 and row.get('executable') and row.get('manifest_path') == str(project / 'Cargo.toml')
+                 and row['target']['name'] == 'stable-authority-witness'
+                 and row['target']['src_path'] == str(project / 'main.rs')
+                 and row['target']['kind'] == ['bin'] and row['profile']['test'] is False]
+    kani.require(len(artifacts) == 1, 'Native history lacks one exact full-SDK owning binary')
     artifact = Path(artifacts[0]['executable'])
-    prefix = output / 'target' / kani.PIN['target'] / 'debug/build/cdk-rsx-engine-minima'
-    kani.require(artifact.is_relative_to(prefix), 'Native Minima test binary leaves owned target')
-    relative = artifact.relative_to(prefix).as_posix()
-    kani.require(re.fullmatch(r'([0-9a-f]{16})/out/cdk_rsx_engine_minima-\1', relative) is not None,
-                 'Native Minima binary differs from pinned content-Cargo artifact layout')
+    prefix = output / 'target' / kani.PIN['target'] / 'debug'
+    kani.require(artifact.is_relative_to(prefix), 'Native owning binary leaves its private target')
+    kani.require(artifact.name == 'stable-authority-witness', 'Native owning executable identity changed')
     return artifact
 
-def native_commands(cargo):
-    metadata = [str(cargo), 'metadata', '--manifest-path', str(SDK / 'Cargo.toml'),
+
+def native_commands(cargo, output):
+    project = output / 'project'
+    metadata = [str(cargo), 'metadata', '--manifest-path', str(project / 'Cargo.toml'),
                 '--locked', '--offline', '--format-version', '1']
-    build = [str(cargo), 'test', '--manifest-path', str(SDK / 'Cargo.toml'), '--locked', '--offline',
-             '--target', kani.PIN['target'], '-p', 'cdk-rsx-engine-minima', '--lib',
-             '--no-run', '--message-format=json']
+    build = [str(cargo), 'build', '--manifest-path', str(project / 'Cargo.toml'), '--locked', '--offline',
+             '--target', kani.PIN['target'], '--bin', 'stable-authority-witness', '--message-format=json']
     return metadata, build
 
-def validate_native_declaration(metadata, data, cargo, env, sources):
-    metadata_command, build_command = native_commands(cargo)
+
+def native_stage(output):
+    files = stable_authority.native_sources(NATIVE)
+    for name,data in files.items():
+        path = output / 'project' / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(data)
+    return {'project/' + name:kani.sha(output / 'project' / name) for name in files}
+
+
+def verify_native_stage(output):
+    files = stable_authority.native_sources(NATIVE)
+    kani.require(all(run_receipt.regular(output / 'project' / name)
+                 and (output / 'project' / name).read_bytes() == data for name,data in files.items()),
+                 'Native owning canonical source relocation changed')
+
+
+def validate_native_declaration(metadata, data, cargo, env, sources, output):
+    metadata_command, build_command = native_commands(cargo, output)
     kani.require(data['metadata_command'] == metadata_command and data['build_command'] == build_command
                  and metadata['environment'] == {name: env[name] for name in NATIVE_ENVIRONMENT_KEYS}
                  and metadata['environmentSources'] == sources,
@@ -343,39 +368,41 @@ def native():
                  'sha256': native_witness.executable_hash(cargo)}}
     env, env_sources = stable_authority.native_environment(output, Path(compiler['path']))
     environment = {name: env[name] for name in NATIVE_ENVIRONMENT_KEYS}
+    staged = native_stage(output)
     declared = output / 'native-tests.json'
     declared.write_text(json.dumps(NATIVE_TESTS, indent=2) + '\n')
     receipt = run_receipt.write(ROOT, output, {'sources': before,
-        'staged': {'native-tests.json': kani.sha(declared)}, 'binaries': binaries,
-        'scope': 'finite complete-SDK actual Arena ownership/allocation/frame native tests; '
+        'staged': {**staged, 'native-tests.json': kani.sha(declared)}, 'binaries': binaries,
+        'scope': 'finite complete-SDK actual2-owner/directory/raw Block/linear ownership and provider lifetime history; '
                  'test-host snapshot restoration is not IC rollback or a formal whole-engine ownership theorem',
         'tests': list(NATIVE_TESTS), 'environment': environment, 'environmentSources': env_sources})
     print('MINIMA_PAGES_NATIVE', output, flush=True)
-    metadata_command, build_command = native_commands(cargo)
-    metadata = subprocess.run(metadata_command, env=env, cwd=SDK, capture_output=True, text=True, timeout=120)
+    metadata_command, build_command = native_commands(cargo, output)
+    metadata = subprocess.run(metadata_command, env=env, cwd=output / 'project', capture_output=True, text=True, timeout=120)
     (output / 'metadata.stdout').write_text(metadata.stdout)
     (output / 'metadata.stderr').write_text(metadata.stderr)
     (output / 'metadata.exit').write_text(str(metadata.returncode) + '\n')
     kani.require(metadata.returncode == 0, 'Native SDK locked metadata failed: ' + metadata.stderr)
     graph = json.loads(metadata.stdout)
-    dependencies = stable_authority.dependency_snapshot(graph, SDK)
+    dependencies = stable_authority.dependency_snapshot(graph, output / 'project')
     sealed = {name: kani.sha(output / name) for name in ('metadata.stdout', 'metadata.stderr', 'metadata.exit')}
 
     def unchanged():
         receipt.verify()
+        verify_native_stage(output)
         kani.require(snapshot(paths) == before, 'Native ownership SDK/source changed')
         kani.require(native_witness.compiler_identity() == compiler, 'Native ownership compiler changed')
         native_witness.executable_hash(cargo, binaries['cargo']['sha256'])
         kani.require(all(run_receipt.regular(Path(path)) and kani.sha(Path(path)) == digest
                          for path, digest in env_sources.items()), 'Native ownership environment source changed')
-        kani.require(stable_authority.dependency_snapshot(graph, SDK) == dependencies,
+        kani.require(stable_authority.dependency_snapshot(graph, output / 'project') == dependencies,
                      'Native ownership registry dependency changed')
         kani.require(all(run_receipt.regular(output / name) and kani.sha(output / name) == digest
                          for name, digest in sealed.items()), 'Earlier native pages artifact changed')
 
     unchanged()
     with (output / 'build.stdout').open('w') as stdout, (output / 'build.stderr').open('w') as stderr:
-        built = subprocess.run(build_command, env=env, cwd=SDK, stdout=stdout, stderr=stderr, timeout=180)
+        built = subprocess.run(build_command, env=env, cwd=output / 'project', stdout=stdout, stderr=stderr, timeout=180)
     (output / 'build.exit').write_text(str(built.returncode) + '\n')
     unchanged()
     kani.require(built.returncode == 0, 'Native full-SDK Minima test compilation failed: ' + str(output))
@@ -386,8 +413,8 @@ def native():
     tests = {}
     for index, name in enumerate(NATIVE_TESTS):
         unchanged()
-        command = [str(artifact), '--exact', 'storage::tests::' + name]
-        case = subprocess.run(command, env=env, cwd=SDK, capture_output=True, text=True, timeout=30)
+        command = [str(artifact)] + ([] if name == 'positive' else [name])
+        case = subprocess.run(command, env=env, cwd=output / 'project', capture_output=True, text=True, timeout=30)
         prefix = 'case-' + str(index)
         for suffix, content in (('stdout', case.stdout), ('stderr', case.stderr), ('exit', str(case.returncode) + '\n')):
             (output / (prefix + '.' + suffix)).write_text(content)
@@ -418,9 +445,10 @@ def audit_native(output, metadata, seal):
                  'sha256': native_witness.executable_hash(cargo)}}, 'Native ownership tool identity changed')
     env, sources = stable_authority.native_environment(output, Path(compiler['path']))
     data = json.loads((output / 'native.json').read_text())
-    validate_native_declaration(metadata, data, cargo, env, sources)
+    validate_native_declaration(metadata, data, cargo, env, sources, output)
+    verify_native_stage(output)
     graph = json.loads((output / 'metadata.stdout').read_text())
-    deps = stable_authority.dependency_snapshot(graph, SDK)
+    deps = stable_authority.dependency_snapshot(graph, output / 'project')
     kani.require(data['dependencies'] == deps and record['external'] == {**deps, **sources,
                  compiler['path']: compiler['sha256'], str(cargo): metadata['binaries']['cargo']['sha256']},
                  'Native ownership external input closure differs')
@@ -435,8 +463,8 @@ def audit_native(output, metadata, seal):
     for index, name in enumerate(NATIVE_TESTS):
         case = data['tests'][name]
         prefix = 'case-' + str(index)
-        kani.require(case == {'command': [str(artifact), '--exact', 'storage::tests::' + name],
-                             'prefix': prefix, 'exit': 0}, 'Native ownership test command changed')
+        kani.require(case == {'command': [str(artifact)] + ([] if name == 'positive' else [name]),
+                             'prefix': prefix, 'exit': 0 if name == 'positive' else 101}, 'Native ownership test command changed')
         code = int((output / (prefix + '.exit')).read_text())
         native_case((output / (prefix + '.stdout')).read_text(),
                     (output / (prefix + '.stderr')).read_text(), code, name)

@@ -1,6 +1,7 @@
 [files]
-"minima-pages/kani/drop.rs" = "af8e28ed994f7f08ac19b89a70db856de211e95b78095f3453918b42c5edfb45"
-"minima-pages/kani/history.rs" = "b818bb499dc2e81ec926911a0732eff71ae147829c30d1b46b6db848b712bf14"
+"minima-pages/kani/borrow.rs" = "12ee829e89c07ae00c66ffebaf8dda9a3829baff01733ccac5a55c7b8c970b87"
+"minima-pages/kani/drop.rs" = "69591d4ed302c2c92ddb2ed07183f4d38a3db64defe82d2f1bbc72cf0127574e"
+"minima-pages/kani/history.rs" = "f44f27151bb2809017074a8d95fb9f665070b875f6cad8f79fa9c0569d653708"
 "minima-pages/kani/negative.rs" = "9753fc4d838edfff67fc0bc5f726b265bc655c557f4d7b149709b7010196a43b"
 "minima-pages/kani/resources.rs" = "69d0140d670e01db9e1de871ff593e443a629f7d3c58ca97ead85f051ddc19c1"
 
@@ -21,3 +22,6 @@
 
 [suites.minima-pages-neighbor-negative]
 "storage::proofs::negative_directory_retirement_releases_linear_neighbor" = ["minima-pages/kani/negative.rs::negative_directory_retirement_releases_linear_neighbor"]
+
+[suites.minima-pages-borrow]
+"storage::proofs::actual_raw_block_borrow_validates_live_or_retired_owner" = ["minima-pages/kani/borrow.rs::actual_raw_block_borrow_validates_live_or_retired_owner"]
