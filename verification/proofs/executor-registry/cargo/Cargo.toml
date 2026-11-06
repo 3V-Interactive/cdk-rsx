@@ -1,0 +1,18 @@
+[package]
+name = "executor-registry-verification"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[workspace]
+
+[[bin]]
+name = "executor-registry-verification"
+path = "main.rs"
+
+[dependencies]
+slotmap = "=1.1.1"
+smallvec = "=1.15.1"
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(kani)'] }

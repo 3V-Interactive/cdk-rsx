@@ -1,0 +1,33 @@
+[files]
+"executor-registry/kani/generation.rs" = "46bf324aecff5d4d470431fd41eb8cdca2b9875534f5f081efeb4241e60cc1e8"
+"executor-registry/kani/inline.rs" = "6c0b7b4191d2411e00711d2750c87a2d15a2dccb118511d450bf93fe9e71d171"
+"executor-registry/kani/negative.rs" = "068aae1e7d70b33b33fdb23c359a0e12f12d06a458c19e682327487113c1344a"
+"executor-registry/kani/overflow.rs" = "0d21e604e1ed2b5a8529e1ebfd5b3c2058d84e53ed5a0917f4ae0745aa6daed3"
+"executor-registry/kani/support.rs" = "1650469da0676cf6902cfd86283ac075ed3ce7e53031f0a99d0042562ed689c1"
+
+[suites.executor-registry-inline]
+"method_registry::proofs::actual_inline_constructor_mutation_and_stale_removal" = ["executor-registry/kani/inline.rs::actual_inline_constructor_mutation_and_stale_removal"]
+
+[suites.executor-registry-overflow]
+"method_registry::proofs::actual_inline_preference_with_live_overflow_neighbor" = ["executor-registry/kani/overflow.rs::actual_inline_preference_with_live_overflow_neighbor"]
+"method_registry::proofs::actual_overflow_free_chain_and_neighbor_contexts" = ["executor-registry/kani/overflow.rs::actual_overflow_free_chain_and_neighbor_contexts"]
+"method_registry::proofs::actual_two_overflow_frees_form_exact_lifo_chain" = ["executor-registry/kani/overflow.rs::actual_two_overflow_frees_form_exact_lifo_chain"]
+
+[suites.executor-registry-generation]
+"method_registry::proofs::actual_supplied_inline_generation_transition_and_retirement" = ["executor-registry/kani/generation.rs::actual_supplied_inline_generation_transition_and_retirement"]
+"method_registry::proofs::actual_supplied_overflow_generation_transition_and_retirement" = ["executor-registry/kani/generation.rs::actual_supplied_overflow_generation_transition_and_retirement"]
+
+[suites.executor-registry-stale-negative]
+"method_registry::proofs::negative_removed_identity_still_resolves" = ["executor-registry/kani/negative.rs::negative_removed_identity_still_resolves"]
+
+[suites.executor-registry-double-negative]
+"method_registry::proofs::negative_context_removed_twice" = ["executor-registry/kani/negative.rs::negative_context_removed_twice"]
+
+[suites.executor-registry-live-negative]
+"method_registry::proofs::negative_removal_preserves_live_count" = ["executor-registry/kani/negative.rs::negative_removal_preserves_live_count"]
+
+[suites.executor-registry-free-negative]
+"method_registry::proofs::negative_overflow_removal_preserves_frontier_head" = ["executor-registry/kani/negative.rs::negative_overflow_removal_preserves_frontier_head"]
+
+[suites.executor-registry-generation-negative]
+"method_registry::proofs::negative_exhausted_generation_wraps_into_same_slot" = ["executor-registry/kani/negative.rs::negative_exhausted_generation_wraps_into_same_slot"]
