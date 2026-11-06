@@ -123,7 +123,7 @@ fn key(slot: Option<&mut Perm<*const [MaybeUninit<u8>]>>) -> Option<*const [Mayb
 }
 #[logic(open(self))]
 fn states(image: Seq<MaybeUninit<u8>>) -> Seq<Option<u8>> {
-    Seq::create(image.len(), |i: Int| image[i]@)
+    pearlite! { Seq::create(image.len(), |i: Int| image[i]@) }
 }
 #[logic(open(self))]
 fn bytes(slot: Option<&mut Perm<*const [MaybeUninit<u8>]>>) -> creusot_std::logic::Seq<Option<u8>> {
