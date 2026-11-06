@@ -1,7 +1,7 @@
 thread_local! {
     static DROPS: Cell<[u8; 6]> = const { Cell::new([0; 6]) };
 }
-struct NodeData { tag: usize, value: u8 }
+struct NodeData { tag: usize, scalar: u8 }
 impl Drop for NodeData {
     fn drop(&mut self) {
         let mut drops = DROPS.get();
@@ -20,7 +20,7 @@ unsafe impl ModuleMemory for Node {
 }
 const KEY: MemoryKey<Node> = unsafe { MemoryKey::new() };
 fn create<'s>(scope: &Scope<'s>, tag: usize, value: u8) -> Detached<'s, Node> {
-    scope.create(&KEY, NodeData { tag, value }).unwrap()
+    scope.create(&KEY, NodeData { tag, scalar: value }).unwrap()
 }
 fn fixture_write<R>(store: &Store, f: impl for<'s> FnOnce(&Scope<'s>) -> Result<R>) -> Result<R> {
     // This theorem exports the real pending-retirement prefix, not Context Drop
