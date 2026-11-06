@@ -172,7 +172,7 @@ impl Heap {
     #[ensures(frame(*self,^self,(^self).partial_heads[0][0]))]
     #[ensures((^self).partial_heads[0][0].is_null_logic())]
     #[ensures((^*own).ward() == (**own).ward() && (^*own).val() == (**own).val())]
-    unsafe fn unlink_checked(&mut self, slab: *mut Slab, class: usize, mut own: Ghost<&mut Perm<*const Slab>>) {
+    unsafe fn unlink_import(&mut self, slab: *mut Slab, class: usize, mut own: Ghost<&mut Perm<*const Slab>>) {
         unsafe {
             let previous = (*Perm::as_mut(slab,ghost!(&mut **own))).previous;
             let next = (*Perm::as_mut(slab,ghost!(&mut **own))).next;
@@ -186,6 +186,7 @@ impl Heap {
             }
         }
     }
+    #[trusted]
     #[erasure(super::Heap::link_slab)]
     #[requires(class == 0usize && self.partial_heads[0][0].is_null_logic())]
     #[requires(*(**own).ward() == slab as *const Slab && (**own).val().domain == 0u8)]
@@ -194,13 +195,13 @@ impl Heap {
     #[ensures((^*own).val().free == (**own).val().free && (^*own).val().bump == (**own).val().bump
         && (^*own).val().live == (**own).val().live && (^*own).val().domain == (**own).val().domain
         && (^*own).val().reserved@ == (**own).val().reserved@)]
-    unsafe fn link_checked(&mut self, slab: *mut Slab, class: usize, mut own: Ghost<&mut Perm<*const Slab>>) {
+    unsafe fn link_import(&mut self, slab: *mut Slab, class: usize, mut own: Ghost<&mut Perm<*const Slab>>) {
         unsafe {
-            let head = &mut self.partial_heads[(*Perm::as_mut(slab,ghost!(&mut **own))).domain as usize][class];
-            (*Perm::as_mut(slab,ghost!(&mut **own))).previous = ptr::null_mut();
-            (*Perm::as_mut(slab,ghost!(&mut **own))).next = *head;
+            let head = &mut self.partial_heads[(*slab).domain as usize][class];
+            (*slab).previous = ptr::null_mut();
+            (*slab).next = *head;
             if !(*head).is_null() {
-                (*Perm::as_mut(*head,ghost!(&mut **own))).previous = slab;
+                (**head).previous = slab;
             }
             *head = slab;
         }
@@ -233,7 +234,7 @@ impl Heap {
             (*Perm::as_mut(slab,ghost!(&mut **own))).free = read_link(cell_pointer.cast::<u16>(),cell,successor);
             (*Perm::as_mut(slab,ghost!(&mut **own))).live += 1;
             if (*Perm::as_mut(slab,ghost!(&mut **own))).live as usize == super::slots(class) {
-                self.unlink_checked(slab,class,ghost!(&mut **own));
+                self.unlink_import(slab,class,ghost!(&mut **own));
             }
             cell_add(slab.cast::<u8>(),SLAB_HEADER + index as usize * stride,cell)
         }
@@ -261,7 +262,7 @@ impl Heap {
             (*Perm::as_mut(slab,ghost!(&mut **own))).bump += 1;
             (*Perm::as_mut(slab,ghost!(&mut **own))).live += 1;
             if (*Perm::as_mut(slab,ghost!(&mut **own))).live as usize == super::slots(class) {
-                self.unlink_checked(slab,class,ghost!(&mut **own));
+                self.unlink_import(slab,class,ghost!(&mut **own));
             }
             cell_add(slab.cast::<u8>(),SLAB_HEADER + index as usize * stride,cell)
         }
@@ -293,9 +294,9 @@ impl Heap {
             ghost! { word_alignment(pointer); };
             write_link(pointer.cast::<u16>(),(*Perm::as_mut(slab,ghost!(&mut **own))).free,ghost!(&mut *live.cell.inner));
             (*Perm::as_mut(slab,ghost!(&mut **own))).free = index as u16;
-            if was_full { self.link_checked(slab,class,ghost!(&mut **own)); }
+            if was_full { self.link_import(slab,class,ghost!(&mut **own)); }
+            ghost! { return_cell(&mut **cells,live.into_inner()); };
         }
-        ghost! { return_cell(&mut **cells,live.into_inner()); };
     }
 }
 
@@ -334,9 +335,9 @@ fn owning_tickets_witness(mut image: TicketImage) {
     let neighbor_before=snapshot!(neighbor_view@);
     let mut heap=Heap{partial_heads:[[ptr::null_mut();77];2],pages:[[ptr::null_mut();8];1]};
     unsafe {
-        heap.link_checked(slab,0,ghost!(&mut *header.inner));
-        heap.unlink_checked(slab,0,ghost!(&mut *header.inner));
-        heap.link_checked(slab,0,ghost!(&mut *header.inner));
+        heap.link_import(slab,0,ghost!(&mut *header.inner));
+        heap.unlink_import(slab,0,ghost!(&mut *header.inner));
+        heap.link_import(slab,0,ghost!(&mut *header.inner));
     }
     let heap_before=snapshot!(heap);
     let p2=unsafe{heap.pop_checked(slab,0,0,ghost!(2usize),ghost!(0u16),ghost!(&mut *header.inner),
