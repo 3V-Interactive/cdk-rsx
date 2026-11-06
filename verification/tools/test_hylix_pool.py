@@ -123,6 +123,18 @@ class HylixPoolAdmission(unittest.TestCase):
         for path in (subject.PROOFS / 'kani').glob('*.rs'):
             self.assertIn(path, paths)
 
+    def test_default_all_runs_native_body_and_every_qualified_cohort(self):
+        calls = []
+        with tempfile.TemporaryDirectory() as name, patch.object(subject.kani, 'TEMP', Path(name)), \
+             patch.object(subject.sys, 'argv', ['hylix_pool.py', 'all']), \
+             patch.object(subject, 'native', side_effect=lambda: calls.append('native')), \
+             patch.object(subject, 'body_control', side_effect=lambda: calls.append('body-control')), \
+             patch.object(subject, 'run', side_effect=lambda suite: calls.append(suite)):
+            subject.main()
+        self.assertEqual(calls, ['native', 'body-control', 'new', 'lifetime', 'reuse',
+                                 'initialization-negative', 'reuse-negative', 'release-negative', 'neighbor-negative'])
+        self.assertNotIn('full-research', calls)
+
     def test_dirty_checkout_refused_before_tool_or_native_execution(self):
         with patch.object(subject.run_receipt, 'checkout', side_effect=RuntimeError('dirty checkout')), patch.object(subject.kani.kani_install, 'capture') as capture:
             with self.assertRaisesRegex(RuntimeError, 'dirty checkout'):
