@@ -2,7 +2,7 @@
 
 This lane starts at factory `c95e4ec5`, SDK
 `16bbcc1f2f4a312631cad3ce74c6b2f044d09cd3`. No SDK implementation changes.
-Current source is a feasibility checkpoint until separately qualified.
+The final qualified component and its original source identity are recorded below.
 
 The [runner](../../tools/minima_pages.py) keeps actual Authority, CollectionId,
 Owner, Slot, Page, PageDirectory and Vec declarations/operations. Nyxus's allocator
@@ -29,7 +29,7 @@ The second directory/linear metadata and physical-byte observations survive at
 an arbitrary u16 position, covering every byte position of each64KiB page.
 All page loans rejoin the original image. A second caller exercises nonempty Collection Drop directly, returning its real
 page capability for reservation while framing the second owner/linear pages.
-Clear and publication are not claimed
+Reused-payload clearing and post-clear Block/linear publication are not claimed
 by this reservation component.
 
 Native64/compiler/std/verifier semantics, initialization and lower physical
@@ -74,3 +74,56 @@ including stale refusal, zero-on-reuse, neighbor bytes and final provider lease
 return. Its duplicate-view control is a finite runtime rejection, separate from
 formal proof. Native build/dependencies/source relocation/commands/environment/
 actual exit identities are sealed independently.
+
+## Qualified component
+
+Qualification source is factory
+`615dcb0655135fbe8e0b8b2a83490d16a24db221`, SDK
+`16bbcc1f2f4a312631cad3ce74c6b2f044d09cd3`. The integration owner independently
+readmitted all nine original artifacts; a separate read-only source/runner/
+provenance review found no blocker within this conditional scope. Later notes
+or merge commits do not relabel that original source.
+
+The three positive harnesses establish **20 authored assertions and four reached
+covers**: two source-projected owning histories and one unchanged actual
+read-only Block/Root caller. All normal checks, unwind5 and90-second caps remain.
+The actual positive verifier exits are0; the four semantic controls exit1 only
+at their exact designated source assertions. Native metadata/build/owning-history
+exits are0, and the duplicate-view control exits101 at its expected assertion.
+Canonical body admission rejects omitted raw disarm before any verifier runs.
+
+The formal directory histories have **len0/1 and stay inline**. Spill storage,
+multi-page release and arbitrary histories are not established. Each fixed
+caller supplies the exact one Authority whose address occurs in its resource
+wrappers. The helper signatures do not generally enforce that relationship;
+these private proof adapters are **not a generic checked resource API**.
+Mutable Rc/RefCell dispatch, automatic owning-wrapper Drop refinement and physical
+startup/metadata origin remain open. The actual borrow result and finite full-SDK
+native history do not close those gaps. The reservation component retains dirty
+bytes and exports no reused-payload zeroing/publication theorem; no historical
+B10 result is silently imported.
+
+The original cohort-map log SHA256 is
+`4f4e1cd547dcd64c5adb7fb10c8101cd3e19cc670fe430d3e58de5b2663e7b72`.
+Output identities below are the suffixes after `minima-pages-` in the original
+ignored output directories; seals bind the original source, stages, tools,
+commands, fixed environment, inventories, actual exits and reports.
+
+| Artifact | Original output identity | Original seal SHA256 |
+| --- | --- | --- |
+| native | `20261106T231807Z-native-ed3b6b1c` | `0749211913111f31ec61cbf075f4c88e21dd48c6ce2f50bab9c05033e4ee84e1` |
+| body-control | `20261106T231851Z-body-control-28724a24` | `accfa53fdb7c5515179d4d29bf650c6fbbf3bbfb1ca9cd343bf7d53d80c03e5e` |
+| history | `20261106T231854Z-history-afb47c88` | `c00aee285e92c5856ac97d34e0d36f490e95450021753515387565cff6a923bc` |
+| drop | `20261106T231912Z-drop-b966ab2c` | `f019123f6dbbb8afce5a79f6e58c169a051fe4c6119af935d26a7d208a98909f` |
+| borrow | `20261106T231926Z-borrow-cfe55840` | `6f71668b89d0df9d73bd1e1a9aa5ca1170b6ebacf40c1f653567fc20b4e665e1` |
+| transfer-negative | `20261106T231937Z-transfer-negative-82175475` | `01a47bdf3d922fc065693c822b59cf9bb3c0509ac03c070f4719bfa069f7cea6` |
+| owner-negative | `20261106T231947Z-owner-negative-69186327` | `af41849ae32c97377c849a59e41074f9e7506c9a1eb31aa4fdad2e0eba0f8160` |
+| generation-negative | `20261106T231958Z-generation-negative-6aac8320` | `ff404a98442350cfc082662674e584d56f03bc31733bec0b72812bf8a4e07c02` |
+| neighbor-negative | `20261106T232011Z-neighbor-negative-c7044b8b` | `2eed31b1946ac824841a664d08e17b8fdd55ce081549b1eff39f89defdf95db5` |
+
+Reproduce fresh evidence with `python3 -B verification/tools/minima_pages.py all`;
+the runner's `audit --output ... --seal-sha256 ...` reconsumes an original artifact
+at its frozen source. Historical absolute paths are not fresh-build receipts.
+All18 focused/admission and stable-authority tests passed, along with complete
+documentation links, research-index and diff checks. No SDK/runtime source changed
+and no new runtime defect was found; the confirmed-fix counter remains2.
