@@ -118,7 +118,7 @@ try {
   pass('populated V1 KEEP preserves all mixed-engine rows and the exact shared stable image');
 
   for (let attempt=1; attempt<=2; attempt++) {
-    await rejected('late migration failure '+attempt, /root memory: WrongOwner/, () => upgrade(id, artifacts['fail-migration']));
+    await rejected('late migration failure '+attempt, /root rebind: WrongOwner/, () => upgrade(id, artifacts['fail-migration']));
     assert.deepEqual(await app.snapshot(), old, 'old executable/schema must still serve every value');
     assert.deepEqual(await image(id), oldImage, 'IC rollback must restore every stable byte');
   }
