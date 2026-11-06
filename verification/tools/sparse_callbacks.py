@@ -103,8 +103,8 @@ ROOT_EXPECTED={
     **{name+'/proof.json':'vc_'+name for name in ('root_range_cases','root_read_client','root_write_client','constructed_root_owner')},
 }
 ROOT_CONTROLS={
-    'semantic':('assert!(image.bytes[7] == value);','assert!(image.bytes[7] == value);\n    assert!(!fail || image.bytes[7] != value);'),
-    'success-semantic':('assert!(image.bytes[7] == value);','assert!(image.bytes[7] == value);\n    assert!(fail || image.bytes[7] != value);'),
+    'semantic':('assert!(bytes[7] == value);','assert!(bytes[7] == value);\n    assert!(!fail || bytes[7] != value);'),
+    'success-semantic':('assert!(bytes[7] == value);','assert!(bytes[7] == value);\n    assert!(fail || bytes[7] != value);'),
     'erasure':('start.checked_add(len)','start.checked_add(0)'),
     'nonroot':('#[requires(bytes.end <= page_pool::ROOT_BYTES)]',
         '#[requires(self.pages == 2usize && bytes.start == page_pool::PAGE_BYTES && bytes.end == page_pool::PAGE_BYTES + 1usize)]'),
@@ -225,7 +225,7 @@ def root_run(control=None,frontend_only=False):
         result=subprocess.run(list(map(str,command)),cwd=out,env=creusot.environment(out),stdout=handle,stderr=subprocess.STDOUT)
     unchanged();inventory.verify();log=(out/'run.log').read_text()
     if control:
-        designated='impl_VecBounds/contains_root/proof.json' if control=='nonroot' else 'root_write_client/proof.json'
+        designated='impl_VecBounds/contains_root/proof.json' if control=='nonroot' else 'constructed_root_owner/proof.json'
         expected={designated:ROOT_EXPECTED[designated]} if control=='nonroot' else ROOT_EXPECTED
         goals={name:inventory.goals[name] for name in expected}
         creusot.require_logical_rejection(log,result.returncode,expected[designated])
