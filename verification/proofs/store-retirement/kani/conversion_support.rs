@@ -26,11 +26,11 @@ unsafe impl ModuleMemory for NewLeaf {
 const PKEY: MemoryKey<OldParent> = unsafe { MemoryKey::new() };
 const QKEY: MemoryKey<NewParent> = unsafe { MemoryKey::new() };
 const NKEY: MemoryKey<NewLeaf> = unsafe { MemoryKey::new() };
-struct ConversionTree {
+struct AdoptionTree {
     parent: ModuleRef<OldParent>, pointer: *mut PhysicalModule<OldParent>,
-    retained: SuppliedCell, changed: SuppliedCell, removed: SuppliedCell,
+    retained: SuppliedCell, removed: SuppliedCell,
 }
-impl ConversionTree {
+impl AdoptionTree {
     fn new(store: &Store, value: u8) -> Self {
         let mut cell = Box::new_in(PhysicalModule::<OldParent> {
             data: RefCell::new(NodeData { tag: 0, scalar: value }), children: OldFields::default(),
@@ -41,28 +41,23 @@ impl ConversionTree {
         unsafe { (*pointer).children.bind_owner(identity).unwrap(); }
         let parent = ModuleRef { identity, pointer: address, binding_epoch: 1, marker: PhantomData };
         let retained = SuppliedCell::new(store, 1, 29);
-        let changed = SuppliedCell::new(store, 2, 41);
         let removed = SuppliedCell::new(store, 3, 73);
         store.update(identity, |slot| slot.state = backend::ROOT).unwrap(); store.set_root(identity);
-        for cell in [&retained, &changed, &removed] {
+        for cell in [&retained, &removed] {
             store.update(cell.identity(), |slot| { slot.state = backend::ATTACHED; slot.parent = identity; }).unwrap();
         }
         let fields = unsafe { &(*pointer).children };
         fields.retained.fixture_seed(retained.identity());
-        fields.changed.fixture_seed(changed.identity());
         fields.removed.fixture_seed(removed.identity());
-        Self { parent, pointer, retained, changed, removed }
+        Self { parent, pointer, retained, removed }
     }
 }
 fn convert_node(_: &Upgrade<'_>, old: NodeData) -> Result<TargetData> {
     Ok(TargetData { tag: old.tag, scalar: u16::from(old.scalar) + 1 })
 }
-fn convert_child_fields(upgrade: &Upgrade<'_>, old: &OldFields, new: &NewFields) -> Result<()> {
+fn adopt_and_omit(upgrade: &Upgrade<'_>, old: &OldFields, new: &NewFields) -> Result<()> {
     let kept = old.retained.take(upgrade.scope())?.unwrap();
     new.retained.attach(upgrade.scope(), kept)?;
-    let changed = old.changed.take(upgrade.scope())?.unwrap();
-    let changed = upgrade.convert(changed, &KEY, &NKEY, convert_node, |_, _, _| Ok(()))?;
-    new.changed.attach(upgrade.scope(), changed)?;
-    // Intentionally omit old.removed; the actual old group drop must enqueue it.
+    // Intentionally omit old.removed; actual old group drop enqueues it.
     Ok(())
 }

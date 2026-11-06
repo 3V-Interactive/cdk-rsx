@@ -1,6 +1,6 @@
 [files]
-"store-retirement/kani/conversion.rs" = "20eb8e2d512d74daed05b3a183d84490ad7a71f3bccc552dd993d660460cb143"
-"store-retirement/kani/conversion_support.rs" = "ef5c52b165037bfb7f09313f2fb58e0a037a6decd93ecec369e62ea058770002"
+"store-retirement/kani/adoption.rs" = "34fb7d59e35a7c2f8a51920a27772a423ed1db859ff09f8fe3067b08526e6074"
+"store-retirement/kani/conversion_support.rs" = "014018a276f544a96bd5b4ede698c8fb619194e20e9fe9e403258d59d1c902e4"
 "store-retirement/kani/drain.rs" = "3c339021f7df3a1e1651643aeb52f8dc48a9c8a74a92a32d61fa2298a4100a37"
 "store-retirement/kani/drain_negative.rs" = "ac3ff23f2dda0981b5ac02cad83439b0768c64bae79c00afca55e54af32002b5"
 "store-retirement/kani/negative.rs" = "1f85264a8406586ae0aedcf0b2beb2d805f976586ba33f1e5b5280f768390556"
@@ -19,5 +19,5 @@
 [suites.store-retirement-step-negative]
 "proofs::negative_parent_retirement_loses_descendant" = ["store-retirement/kani/negative.rs::negative_parent_retirement_loses_descendant"]
 
-[suites.store-retirement-conversion-research]
-"proofs::actual_nonunit_conversion_adopts_converts_and_omits" = ["store-retirement/kani/conversion.rs::actual_nonunit_conversion_adopts_converts_and_omits"]
+[suites.store-retirement-adoption]
+"proofs::actual_nonunit_parent_conversion_adopts_and_omits" = ["store-retirement/kani/adoption.rs::actual_nonunit_parent_conversion_adopts_and_omits"]

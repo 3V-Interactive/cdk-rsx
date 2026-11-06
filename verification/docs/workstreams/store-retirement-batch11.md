@@ -66,13 +66,13 @@ metadata scope string was still broader than the executed step; it is an
 unqualified feasibility pilot only. The next frozen source corrects the scope
 and records the distinct leaf-drain contract explicitly.
 
-`conversion-research` now pilots the actual whole nonunit conversion over a
-supplied four-cell parent/three-child tree: adopt one, convert one, intentionally
-omit one. It stops before pending drain and is excluded from the accepted
-cohort while feasibility is unknown. The six-entry allocation observer still
-contains at most five live extents (directory plus four cells); each old cell
-is deallocated before allocating its target. No new lower ownership callback
-or complete directory assumption is introduced.
+The whole supplied four-cell adopt/convert/omit conversion at `3529419c` also
+capped at90seconds and is removed from active proof source. It is not admitted.
+A smaller actual nonunit parent-conversion checkpoint supplies a three-cell
+parent/retained/removed tree, adopts one child and intentionally omits one,
+then stops before pending drain. Separate child conversion is the next checkpoint;
+no combined recursive converter theorem is inferred. The reviewed six-entry
+allocation observer still bounds the actual populations without enlargement.
 
 Initial conversion preparation had a Python authoring syntax error and its
 subsequent unregistered command stopped at argparse. Neither ran a verifier.
