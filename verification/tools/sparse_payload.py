@@ -2,6 +2,7 @@
 """Same-image native sparse query → existing payload permission → owner rejoin."""
 from pathlib import Path
 import argparse, fcntl, json, re, subprocess, sys, tempfile, uuid
+import kani_obligations
 import creusot, creusot_report, native_callback_frontend as frontend, provider_resource, run_receipt, trusted_items, vec_bounds
 
 ROOT = creusot.ROOT
@@ -41,7 +42,17 @@ def annotated_item(source, name):
     """Copy a complete existing proof item including its contiguous attributes."""
     match = re.search(r'(?m)^(?:pub(?:\([^\n]*\))? )?fn ' + re.escape(name) + r'\b', source)
     creusot.require(match is not None, 'Missing support item ' + name)
-    start = source.rfind('\n\n', 0, match.start()) + 2
+    start = match.start()
+    tokens = kani_obligations.tokens(source)
+    ends = {}
+    for i, token in enumerate(tokens[:-1]):
+        if token.text == '#' and tokens[i+1].text == '[':
+            end = kani_obligations.closing(tokens, i+1)
+            ends[tokens[end].offset+1] = token.offset
+    while True:
+        previous = [end for end in ends if end <= start and not source[end:start].strip()]
+        if not previous: break
+        start = ends[max(previous)]
     item = provider_resource.complete_item(source[match.start():], match.group(0))
     return source[start:match.start()] + item
 
@@ -105,7 +116,7 @@ def stage(out, control=None):
     selected = ('committed_model','all_owned','query_geometry','range_match_correspondence')
     (out/'src/queries.rs').write_text('use super::*;\nuse super::bit_queries::{chunk_matches,pair_field};\n'
         + '\n'.join(annotated_item(queries,name) for name in selected)
-        + '\n#[path="vec_bounds_query.rs"] mod vec_bounds_query;\n')
+        + '\n#[path="vec_bounds_query.rs"] pub(super) mod vec_bounds_query;\n')
     bits = (CORE/'bit_queries.rs').read_text()
     (out/'src/bit_queries.rs').write_text('use super::*;\n' + '\n'.join(annotated_item(bits,name)
         for name in ('chunk_mask','pair_field','chunk_matches','first_set_bit')))
