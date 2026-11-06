@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Actual complete Minima page clearing and conditional claim_pages publication."""
+"""Actual Minima clear-call/publication protocol with separate byte-effect research."""
 from pathlib import Path
 import argparse, datetime, fcntl, hashlib, json, subprocess, sys, tomllib, uuid
 import kani, minima_owner, native_witness, run_receipt, stable_authority
@@ -25,6 +25,10 @@ RESEARCH = {
     'byte-clear-research': ('byte-clear.rs', {'proofs::byte_clear_research::actual_complete_clear_zeroes_one_page_and_frames_its_neighbors'}),
 }
 SUITES.update(RESEARCH)
+RESEARCH_SCOPE = ('UNQUALIFIED native64 full three-page-image byte-effect experiment; complete actual clear body; '
+                  'each uniform input is checked at an arbitrary position before full native write_bytes; '
+                  'arbitrary u16 payload/header/neighbor observations, source bound geometry; '
+                  'not an imported producer or general Memory/backend/IC/Wasm theorem')
 SCOPE = ('native64; complete unchanged actual Shared::clear and Shared::claim_pages; '
          'actual Slot/Page/PageDirectory/PageSink and both destination implementations; '
          'Global represents Nyxus allocator; explicit Memory call-protocol model, no physical bytes; '
@@ -129,7 +133,7 @@ def run(suite):
     for harness in sorted(SUITES[suite][1]): command += ['--harness', harness]
     receipt = run_receipt.write(ROOT, output, {'sources': before, 'staged': files, 'toolIdentity': tools,
         'suite': 'minima-publication-' + suite, 'sourceFragments': [hashlib.sha256(s.encode()).hexdigest() for s in fragments],
-        'scope': ('UNQUALIFIED full real image byte-effect research; ' if suite in RESEARCH else '') + SCOPE, 'command': list(map(str, command)),
+        'scope': RESEARCH_SCOPE if suite in RESEARCH else SCOPE, 'command': list(map(str, command)),
         'environment': {name: env[name] for name in ('CARGO_HOME', 'RUSTFLAGS', 'RUSTUP_HOME', 'RUSTUP_TOOLCHAIN')}})
     print('Minima publication', suite, output, flush=True)
     with (output / 'run.log').open('w') as log:
