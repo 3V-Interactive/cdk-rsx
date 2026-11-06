@@ -280,9 +280,12 @@ def process(output, label, argv, env, timeout):
             code = child.wait(timeout=timeout)
         except subprocess.TimeoutExpired:
             capped = True
-            os.killpg(child.pid, signal.SIGTERM)
             try:
-                code = child.wait(timeout=5)
+                os.killpg(child.pid, signal.SIGTERM)
+            except ProcessLookupError:
+                pass
+            try:
+                child.wait(timeout=5)
             except subprocess.TimeoutExpired:
                 pass
             # The group can survive even when Cargo itself exits on TERM.
@@ -290,8 +293,7 @@ def process(output, label, argv, env, timeout):
                 os.killpg(child.pid, signal.SIGKILL)
             except ProcessLookupError:
                 pass
-            if child.poll() is None:
-                code = child.wait()
+            code = child.wait()
     record = {'command': argv, 'returncode': code, 'capped': capped, 'timeout_seconds': timeout}
     (output / (label + '-process.json')).write_text(json.dumps(record, indent=2) + '\n')
     (output / (label + '.log')).write_bytes((output / (label + '.stdout')).read_bytes() + (output / (label + '.stderr')).read_bytes())

@@ -124,3 +124,12 @@ scalar correspondence and native witnesses. An initial function-local constant
 erasure mismatch and captured-self closure erasure limitation caused the explicit
 specializations above; those pilots are unqualified. The committed cohort and
 independent audit, not the pilots, determine completion.
+
+The first committed cohort at `7b01b45940529d4dd19e467394ef61a5f53376fc`
+completed all ten positive/control artifacts without a cap. Before independent
+review, source inspection found a timeout-recording race in the new runner when
+a child exits between timeout handling and polling. The runner now always reaps
+the child after terminating its owned group, tolerates an already-exited group,
+and tests both cases. This is a verification-runner repair; no runtime defect or
+theorem change occurred. That cohort is retained as historical evidence and a
+fresh clean-source cohort is required for the repaired runner.
