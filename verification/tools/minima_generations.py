@@ -103,9 +103,11 @@ def validate_report(report,suite,code,manifest):
  return summary
 
 def run(suite):
- register();manifest=tomllib.loads(MANIFEST.read_text());key='minima-generations-'+suite
+ register();manifest_bytes=MANIFEST.read_bytes();manifest=tomllib.loads(manifest_bytes.decode());key='minima-generations-'+suite
  kani.kani_obligations.required(key,SUITES[suite][1],manifest=manifest)
- run_receipt.checkout(ROOT);paths=inputs();before=stable_authority.snapshot(paths);tools=kani.kani_install.capture(kani.TEMP)
+ run_receipt.checkout(ROOT);paths=inputs();before=stable_authority.snapshot(paths)
+ kani.require(hashlib.sha256(manifest_bytes).hexdigest()==before[str(MANIFEST.relative_to(ROOT))],'Generation parsed manifest differs from captured source')
+ tools=kani.kani_install.capture(kani.TEMP)
  output=directory(suite);files,fragments=stage(output,suite)
  env=kani.environment();env['CARGO_HOME']=str(kani.TEMP/'minima-generations-kani-cargo-home');env['RUSTFLAGS']='--edition=2024 -A dead_code --check-cfg=cfg(test)'
  command=[kani.LAUNCHER/'kani',output/'main.rs','--target-dir',output/'target','-Z','unstable-options','--harness-timeout','90s','--exact','--export-json',output/'result.json']

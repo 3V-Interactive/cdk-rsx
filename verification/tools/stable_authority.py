@@ -139,16 +139,29 @@ def validate(output, suite, code, manifest):
             and str(location.get('line')) == str(source.count('\n', 0, start) + 1)
             and str(location.get('column')) == '9',
             'Duplicate lease control did not fail at the actual admission assertion')
+    elif suite == 'early-negative':
+        report = json.loads((output / 'result.json').read_text())
+        required = kani.kani_obligations.required(key(suite), SUITES[suite][1], manifest=manifest)
+        marker = kani.kani_obligations.normalized(json.dumps(NEGATIVES[suite]))
+        designated = [item for items in required.values() for item in items
+            if item.category == 'assertion' and item.description == marker]
+        failed = [check for result in report['verification_results']['results']
+            for check in result['checks'] if check['status'] == 'Failure']
+        kani.require(len(designated) == 1 and kani.kani_obligations.check_identity(failed[0]) == designated[0],
+            'Early-return negative failed away from its designated source assertion')
     return summary
 
 
 def run(suite, timeout=90):
     register()
-    manifest = tomllib.loads(MANIFEST.read_text())
+    manifest_bytes = MANIFEST.read_bytes()
+    manifest = tomllib.loads(manifest_bytes.decode())
     kani.kani_obligations.required(key(suite), SUITES[suite][1], manifest=manifest)
     run_receipt.checkout(ROOT)
     paths = inputs()
     before = snapshot(paths)
+    kani.require(hashlib.sha256(manifest_bytes).hexdigest() == before[str(MANIFEST.relative_to(ROOT))],
+                 'Stable authority parsed manifest differs from captured source')
     tool = kani.kani_install.capture(kani.TEMP)
     output = output_dir(suite)
     staged, fragments = stage(output, suite)
