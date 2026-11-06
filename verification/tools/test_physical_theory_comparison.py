@@ -1,11 +1,50 @@
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
 
 import physical_theory_comparison as comparison
 
 
 class CompleteRawTheoryComparison(unittest.TestCase):
+    def test_source_stage_classification_is_symmetric_and_bridge_receipt_stays_complete(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            names = ('src/lib.rs', 'Cargo.toml', 'Cargo.lock', 'why3find.json',
+                     'creusot-expand.log', 'creusot-expanded.rs', 'equality-bridge.json',
+                     'kani-expand.log', 'kani-expanded.rs', 'production-expand.log', 'production-expanded.rs')
+            for name in names:
+                path = root / name; path.parent.mkdir(parents=True, exist_ok=True); path.write_text(name)
+            previous = {name: comparison.creusot.sha(root / name) for name in names}
+            current = {name: digest for name, digest in previous.items()
+                       if name.startswith('src/') or name in ('Cargo.toml', 'Cargo.lock', 'why3find.json')}
+            comparison.staged_source_match(current, previous)
+            comparison.run_receipt.verify_staged(root, previous)
+            for changed in ({**current, 'src/lib.rs': 'changed'}, {**current, 'src/new.rs': 'new'},
+                            {name: value for name, value in current.items() if name != 'Cargo.lock'}):
+                with self.assertRaisesRegex(RuntimeError, 'source/contract bytes'):
+                    comparison.staged_source_match(changed, previous)
+            (root / 'equality-bridge.json').write_text('changed native evidence')
+            with self.assertRaisesRegex(RuntimeError, 'Staged input changed'):
+                comparison.run_receipt.verify_staged(root, previous)
+
+    def test_reused_query_rejects_any_changed_captured_rust_runner_or_config_input(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            names = ('proof.rs', 'runner.py', 'why3find.json')
+            for name in names:(root / name).write_text(name)
+            metadata = {'sdk': 'qualified-sdk', 'binaries': {'tool': 'qualified'},
+                        'sources': {name: comparison.creusot.sha(root / name) for name in names}}
+            with patch.object(comparison, 'ROOT', root):
+                comparison.query_inputs_match(metadata, 'qualified-sdk', {'tool': 'qualified'})
+                for name in names:
+                    original = (root / name).read_bytes(); (root / name).write_bytes(original + b'changed')
+                    with self.assertRaisesRegex(RuntimeError, 'Captured query proof input differs'):
+                        comparison.query_inputs_match(metadata, 'qualified-sdk', {'tool': 'qualified'})
+                    (root / name).write_bytes(original)
+                with self.assertRaisesRegex(RuntimeError, 'SDK/tool/input identity'):
+                    comparison.query_inputs_match(metadata, 'other-sdk', {'tool': 'qualified'})
+
     def test_imported_contract_and_whitespace_changes_are_not_normalized(self):
         with tempfile.TemporaryDirectory() as directory:
             left, right = Path(directory) / 'old', Path(directory) / 'new'
