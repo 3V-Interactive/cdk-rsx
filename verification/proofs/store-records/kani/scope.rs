@@ -10,3 +10,14 @@ impl<'i> Context<'i> {
         result
     }
 }
+
+impl<'i> Context<'i> {
+    // Pin the actual Context only for the ownership-transfer prefix. No pending
+    // drain, record finalization or implicit Context destructor is substituted.
+    pub(crate) fn fixture_active<R>(&self, f: impl FnOnce() -> Result<R>) -> Result<R> {
+        let active = Active::enter(self)?;
+        let result = f();
+        drop(active);
+        result
+    }
+}

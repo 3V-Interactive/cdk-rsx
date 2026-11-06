@@ -22,7 +22,11 @@ SUITES = {'pipeline-research': ('positive.rs', 'actual_boxed_cache_survives_grow
     'lifecycle-research': ('positive.rs', 'actual_seeded_cache_growth_take_and_finish'),
     'pilot': ('positive.rs', 'actual_publication_and_cached_lookup_survive_growth'),
     'take': ('positive.rs', 'actual_take_moves_exact_owner_and_preserves_neighbor'),
-    'finish': ('positive.rs', 'actual_clean_finish_drops_snapshots_without_writeback'),
+    'finish-research': ('positive.rs', 'actual_clean_finish_drops_snapshots_without_writeback'),
+    'cleanup': ('positive.rs', 'actual_post_flush_cleanup_releases_owned_snapshots'),
+    'flush': ('positive.rs', 'actual_buffered_flush_publishes_exact_row'),
+    'transfer': ('positive.rs', 'actual_record_transfer_removes_old_cache_before_reuse'),
+    'retire': ('positive.rs', 'actual_record_retirement_releases_nested_owner_once'),
     'any': ('positive.rs', 'actual_buffered_any_roundtrip_preserves_row'),
     'move-negative': ('negative.rs', 'negative_table_growth_moves_cached_pointee')}
 NEGATIVES = {'move-negative': 'NEGATIVE_CONTROL_STORE_RECORD_MOVE'}
@@ -72,9 +76,30 @@ def context():
     publication = 'fn selected_publish_decoded<T:HylixValue>(&self,block:Block,value:T)->Result<&Buffered<T>> {\n' + tail + '}'
     cached = get[get.index('{') + 1:get.index(decoded)]
     hit = 'fn selected_cached<T:HylixValue>(&self,block:Block)->Result<Option<&Buffered<T>>> {\n' + cached.replace('return Ok(unsafe { &*pointer });','return Ok(Some(unsafe { &*pointer }));') + '        Ok(None)\n}'
-    fragments += [get, tail, cached]
+    finish = complete_item(complete_item(original_records, 'impl FrameRecords {'), 'pub(crate) fn finish(')
+    cleanup = finish[finish.index('        // Drop transient snapshots'):finish.rfind('}')]
+    cleanup = 'fn selected_post_flush_cleanup(&self)->Result<()> {\n' + cleanup + '}'
+    buffered = complete_item(original_records, 'impl<T: HylixValue> BufferedValue for Buffered<T>')
+    flush = complete_item(buffered, 'fn flush(')
+    flush_in = replace_once(flush, 'fn flush(&self, block: Block)',
+        'fn selected_flush_in(&self, block: Block, storage: &mut dyn Storage)')
+    flush_in = replace_once(flush_in, 'with_storage(|storage| storage.write(block, 0, bytes))',
+        'storage.write(block, 0, bytes)')
+    record_impl = complete_item(original_records, 'impl<T: HylixValue> Record<T>')
+    into_value = complete_item(record_impl, 'pub fn into_value(')
+    into_in = replace_once(into_value, 'pub fn into_value(self)',
+        'fn selected_into_value_in(self, storage: &mut dyn Storage)')
+    into_in = replace_once(into_in, 'with_storage(|storage| {', '(|storage: &mut dyn Storage| {')
+    into_in = replace_once(into_in, '        })\n        .map_err(failure)', '        })(storage)\n        .map_err(failure)')
+    drop_impl = complete_item(original_records, 'impl<T: HylixValue> Drop for Record<T>')
+    retire = complete_item(drop_impl, 'fn drop(')
+    retire_in = replace_once(retire, 'fn drop(&mut self)',
+        'fn selected_retire_in(&mut self, storage: &mut dyn Storage)')
+    retire_in = replace_once(retire_in, 'with_storage(|storage| {', '(|storage: &mut dyn Storage| {')
+    retire_in = replace_once(retire_in, '        })\n        .unwrap_or_else', '        })(storage)\n        .unwrap_or_else')
+    fragments += [get, tail, cached, finish, cleanup, flush, into_value, retire]
     module = 'mod hylix { use super::*; use cdk_rsx_engine_hylix::{Block,Codec,HylixValue,Storage,with_storage,with_storage_read}; use std::{any::{Any,TypeId},mem::ManuallyDrop};\n'
-    module += '\n'.join(records) + '\nimpl FrameRecords {\n' + publication + '\n' + hit + '\n}\ninclude!(' + json.dumps(str(PROOFS/'kani/cache.rs')) + ');\n}\n'
+    module += '\n'.join(records) + '\nimpl FrameRecords {\n' + publication + '\n' + hit + '\n' + cleanup + '\n}\nimpl<T:HylixValue> Buffered<T> {\n' + flush_in + '\n}\nimpl<T:HylixValue> Record<T> {\n' + into_in + '\n' + retire_in + '\n}\ninclude!(' + json.dumps(str(PROOFS/'kani/cache.rs')) + ');\n}\n'
     source = replace_once(source, complete_item(source, 'mod hylix {'), module)
     anchor = 'include!(' + json.dumps(str(lower.PROOFS/'kani/carrier.rs')) + ');'
     source = replace_once(source, anchor, 'include!(' + json.dumps(str(PROOFS/'kani/scope.rs')) + ');')
