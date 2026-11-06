@@ -1,0 +1,38 @@
+[files]
+"store-children/kani/allocator.rs" = "554e5264b3200f7a7b69b9f44a77fadf61fc8bf3eeb1f0772ccfb5f503b456b6"
+"store-children/kani/backend.rs" = "34e1ca56e32727b6c57b32683f1cea633d5677614d9aa6f2c7b7bb23ed2986cb"
+"store-children/kani/negative.rs" = "65e99a0276aaf3d8aae00b28560821c34338b0aee91b52854c7450b6ed6b1d92"
+"store-children/kani/observations.rs" = "a105d10207270a7860383ff7a64932955b27c668b825db67f1208506071b15c2"
+"store-children/kani/positive.rs" = "3d69f611ed2976a12b1b9cd8416b0320046a23654b0126a3658023732fd2fe92"
+"store-children/kani/slot_observations.rs" = "2102518de1d6853a2907c73f205498fa531ce88c9ff201d2af72b140e445bc75"
+"store-children/kani/support.rs" = "2ee92cfb51d74cd3efb03ced3f52b0a71a38ea2ebf543378009b970a6efb69f2"
+
+[suites.store-children-ownership]
+"proofs::actual_created_root_binds_both_actual_child_fields" = ["store-children/kani/positive.rs::actual_created_root_binds_both_actual_child_fields"]
+
+[suites.store-children-observer]
+"proofs::actual_global_observer_refuses_wrong_and_retired_ranges" = ["store-children/kani/positive.rs::actual_global_observer_refuses_wrong_and_retired_ranges"]
+
+[suites.store-children-retirement]
+"proofs::actual_created_orphan_retires_once_despite_returned_error" = ["store-children/kani/positive.rs::actual_created_orphan_retires_once_despite_returned_error"]
+
+[suites.store-children-replace-research]
+"proofs::actual_replacement_preserves_supplied_tree_and_pending" = ["store-children/kani/positive.rs::actual_replacement_preserves_supplied_tree_and_pending"]
+
+[suites.store-children-attach]
+"proofs::actual_attach_preserves_supplied_tree_and_pending" = ["store-children/kani/positive.rs::actual_attach_preserves_supplied_tree_and_pending"]
+
+[suites.store-children-take]
+"proofs::actual_take_preserves_supplied_tree_and_pending" = ["store-children/kani/positive.rs::actual_take_preserves_supplied_tree_and_pending"]
+
+[suites.store-children-clear]
+"proofs::actual_clear_preserves_supplied_subtree_and_sibling" = ["store-children/kani/positive.rs::actual_clear_preserves_supplied_subtree_and_sibling"]
+
+[suites.store-children-refusal]
+"proofs::actual_cycle_and_wrong_owner_refuse_before_publication" = ["store-children/kani/positive.rs::actual_cycle_and_wrong_owner_refuse_before_publication"]
+
+[suites.store-children-pending-negative]
+"proofs::negative_attached_child_remains_pending" = ["store-children/kani/negative.rs::negative_attached_child_remains_pending"]
+
+[suites.store-children-take-negative]
+"proofs::negative_taken_child_remains_in_field" = ["store-children/kani/negative.rs::negative_taken_child_remains_in_field"]
