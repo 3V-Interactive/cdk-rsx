@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Same-image native sparse query → existing payload permission → owner rejoin."""
 from pathlib import Path
-import argparse, fcntl, json, re, subprocess, sys, tempfile, uuid
-import kani_obligations
+import argparse, fcntl, json, os, re, subprocess, sys, tempfile, uuid
+import kani_obligations, native_callbacks, native_witness
 import creusot, creusot_report, native_callback_frontend as frontend, provider_resource, run_receipt, trusted_items, vec_bounds
 
 ROOT = creusot.ROOT
@@ -81,7 +81,8 @@ def inputs():
     return list(dict.fromkeys([OWNER, QUERY, MEMORY, MEMORY.parent / 'memory/region.rs', POOL,
         Path(__file__), *[CORE / name for name in ('control.rs','queries.rs','bit_queries.rs')],
         Path(vec_bounds.__file__), Path(frontend.__file__), Path(provider_resource.__file__),
-        Path(trusted_items.__file__), *creusot.proof_inputs()]))
+        Path(trusted_items.__file__), *native_callbacks.sources(), *native_witness.INPUTS,
+        PROOFS/'native/main.rs', *creusot.proof_inputs()]))
 
 
 def snapshot():
@@ -186,12 +187,71 @@ def run(control=None, frontend_only=False, translate_only=False):
     return out
 
 
+def native_fixture():
+    """Erase only proof attributes and the specified Creusot Vec macro spelling."""
+    source=annotated_item(OWNER.read_text(),'supplied_image')
+    tokens=kani_obligations.tokens(source)
+    spans=[]
+    for i,token in enumerate(tokens[:-1]):
+        if token.text=='#' and tokens[i+1].text=='[':
+            end=kani_obligations.closing(tokens,i+1)
+            attribute=''.join(t.text for t in tokens[i:end+1])
+            creusot.require(attribute.startswith(('#[ensures(', '#[invariant(')), 'Unreviewed fixture attribute')
+            spans.append((token.offset,tokens[end].offset+1))
+    for start,end in reversed(spans): source=source[:start]+source[end:]
+    return source.replace('fn supplied_image()', 'pub fn sparse_payload_supplied_image()').replace('creusot_std::vec!', 'vec!')
+
+
+def native_stage(out):
+    native_callbacks.stage(out)
+    path=out/'memory/page_pool.rs'
+    path.write_text(path.read_text()+'\n'+native_fixture()+'\n')
+    (out/'main.rs').write_bytes((PROOFS/'native/main.rs').read_bytes())
+    return {str(p.relative_to(out)):creusot.sha(p) for p in out.rglob('*') if p.is_file()}
+
+
+def native_run():
+    checkout=run_receipt.checkout(ROOT);before=snapshot();compiler=native_witness.compiler_identity()
+    out=creusot.TEMP/('sparse-payload-native-'+uuid.uuid4().hex[:8]);out.mkdir();staged=native_stage(out)
+    cmd=[compiler['path'],'--edition=2024','--target','x86_64-unknown-linux-gnu','-Cpanic=unwind',out/'main.rs','-o',out/'witness']
+    receipt=run_receipt.write(ROOT,out,{'sources':before,'staged':staged,'compiler':compiler,
+        'scope':'finite exact formal fixed-source/full actual construction equivalence, direct callback and reopen; no formal constructor theorem',
+        'command':list(map(str,cmd))})
+    sealed={**staged,'inputs.json':creusot.sha(out/'inputs.json')}
+    def unchanged():
+        receipt.verify();creusot.require(before==snapshot(),'Native source changed')
+        creusot.require(compiler==native_witness.compiler_identity(),'Native compiler changed')
+        creusot.require(all(run_receipt.regular(out/name) and creusot.sha(out/name)==digest
+            for name,digest in sealed.items()),'Native artifact changed')
+        if 'witness' in sealed:creusot.require(os.access(out/'witness',os.X_OK),'Native executable permission changed')
+        with tempfile.TemporaryDirectory() as directory:
+            run_receipt.verify_staged(out,native_stage(Path(directory)))
+    env=native_witness.environment(Path(compiler['path']))
+    with(out/'compile.log').open('w') as log:
+        built=subprocess.run(list(map(str,cmd)),cwd=out,env=env,stdout=log,stderr=subprocess.STDOUT,timeout=120)
+    unchanged();creusot.require(built.returncode==0,'Native compilation failed: '+str(out/'compile.log'))
+    creusot.require_no_fatal_diagnostics((out/'compile.log').read_text(),())
+    sealed.update({'witness':native_witness.executable_hash(out/'witness'),'compile.log':creusot.sha(out/'compile.log')})
+    with(out/'run.stdout').open('w') as stdout,(out/'run.stderr').open('w') as stderr:
+        ran=subprocess.run([str(out/'witness')],cwd=out,env=env,stdout=stdout,stderr=stderr,timeout=30)
+    unchanged();creusot.require(ran.returncode==0 and (out/'run.stdout').read_text()=='sparse_payload_same_image_native_ok\n',
+        'Native execution failed: '+str(out/'run.stderr'))
+    sealed.update({name:creusot.sha(out/name) for name in ('run.stdout','run.stderr')});unchanged()
+    record={'checkout':checkout,'compiler':compiler,'sources':before,'artifacts':sealed,
+        'compile_exit':built.returncode,'run_exit':ran.returncode,'sentinel':'sparse_payload_same_image_native_ok'}
+    (out/'native.json').write_text(json.dumps(record,indent=2)+'\n');unchanged()
+    print('SPARSE_PAYLOAD_NATIVE_PASS',out,'record_sha256',creusot.sha(out/'native.json'),flush=True)
+    return out
+
+
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('action',choices=('positive','origin','error','success','frame','erasure','frontend','translate','all'),default='positive',nargs='?')
+    parser.add_argument('action',choices=('positive','origin','error','success','frame','erasure','frontend','translate','native','all'),default='positive',nargs='?')
     args=parser.parse_args()
     with(creusot.TEMP/'.sparse-payload.lock').open('w') as lease:
         fcntl.flock(lease,fcntl.LOCK_EX|fcntl.LOCK_NB)
+        if args.action in ('native','all'):native_run()
+        if args.action=='native':return
         for control in (None,'origin','error','success','frame','erasure') if args.action=='all' else (None if args.action in ('positive','frontend','translate') else args.action,):
             run(control,frontend_only=args.action=='frontend',translate_only=args.action=='translate')
 
