@@ -1,0 +1,2 @@
+#[erasure(super::Change::changed)]
+#[ensures(result == (self.old.deep_model() != self.new.deep_model()))]

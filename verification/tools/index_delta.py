@@ -1,0 +1,104 @@
+#!/usr/bin/env python3
+"""Strict-erasure actual index delta, under explicit key/storage laws."""
+from pathlib import Path
+import argparse, datetime, fcntl, hashlib, json, re, subprocess, sys, tomllib, uuid
+import creusot, creusot_report, run_receipt
+from provider_resource import complete_item
+ROOT = creusot.ROOT
+PROOFS = ROOT / 'verification/proofs/index-delta/creusot'
+PRODUCT = ROOT / 'ashroot/src/index.rs'
+BACKEND = ROOT / 'ashroot/src/backend/mod.rs'
+EXPECTED = {}
+ORIGINAL = {}
+SCOPE = ('native64; exact complete Change::changed/apply executable bodies under projected lawful key/OrderedStorage context; '
+         'explicit exact set insert/remove and erased invocation-counter laws; '
+         'no Btree/backend/engine ownership, arbitrary key codec/projection, uniqueness/batch/FK theorem')
+
+
+def inputs():
+    return [PRODUCT, BACKEND, ROOT / 'ashroot/src/key.rs', Path(__file__),
+            Path(creusot.__file__), Path(creusot_report.__file__), Path(run_receipt.__file__),
+            ROOT / 'verification/tools/provider_resource.py', ROOT / 'verification/tools/platform_providers.py',
+            Path(creusot.__file__).with_suffix('.toml'), *creusot.FRONTEND_PATCHES,
+            *sorted(PROOFS.glob('*')), *[creusot.PROOF_DIR / name for name in ('Cargo.toml','Cargo.lock','why3find.json')]]
+
+
+def source_items():
+    source = PRODUCT.read_text()
+    change = complete_item(source, '#[derive(Clone, Copy)]\npub struct Change<K>')
+    changed = complete_item(source, 'impl<K: Copy + Eq> Change<K>')
+    apply = complete_item(source, '#[inline(always)]\nfn apply<')
+    storage = complete_item(BACKEND.read_text(), 'pub trait OrderedStorage<')
+    for signature in ('fn insert(&mut self, key: K, id: I);', 'fn remove(&mut self, key: K, id: I);'):
+        creusot.require(storage.count(signature) == 1, 'OrderedStorage operation signature changed')
+    return change, changed, apply
+
+
+def stage(output, control=None):
+    (output / 'src').mkdir()
+    change, changed, apply = source_items()
+    targets = changed.replace('    fn changed(', '    #[trusted]\n    fn changed(') + '\n#[trusted]\n' + apply
+    creusot.require(targets.replace('    #[trusted]\n','').replace('#[trusted]\n','') == changed + '\n' + apply,
+                    'Index erasure target differs from complete source')
+    (output / 'src/lib.rs').write_text('#![allow(dead_code, unused_imports)]\nuse creusot_std::prelude::*;\n'
+        'mod storage; use storage::*;\n' + change + '\n' + targets + '\nmod proof;\n')
+    (output / 'src/storage.rs').write_bytes((PROOFS / 'storage.rs').read_bytes())
+    method = complete_item(changed, 'fn changed(').replace('fn changed(', 'fn changed_checked(', 1)
+    method = (PROOFS / 'changed.attrs').read_text() + method
+    implementation = 'impl<K: Key> Change<K> {\n' + method + '\n}\n'
+    checked = apply.replace('#[inline(always)]\n','').replace('fn apply<','fn apply_checked<',1).replace('delta.changed()', 'delta.changed_checked()')
+    if control == 'erasure': checked = checked.replace('storage.remove(key, id);','storage.remove(key, id); storage.remove(key, id);')
+    attrs = (PROOFS / 'apply.attrs').read_text()
+    if control == 'semantic': attrs += '#[ensures((^storage).contents() == (*storage).contents())]\n'
+    client = (PROOFS / 'client.rs').read_text()
+    if control == 'zero-call': client = client.replace('pub fn unchanged_key<', '#[ensures((^storage).additions() == (*storage).additions() + 1)]\npub fn unchanged_key<')
+    proof = 'use super::*;\nuse creusot_std::logic::FSet;\n' + implementation + attrs + checked + '\n' + client
+    creusot.require(not re.search(r'\b(?:trusted|assume|conjure|external_body)\b', proof), 'Unchecked index proof assumption')
+    (output / 'src/proof.rs').write_text(proof)
+    for name in ('Cargo.toml','Cargo.lock','why3find.json'):(output/name).write_bytes((creusot.PROOF_DIR/name).read_bytes())
+    return {str(p.relative_to(output)):creusot.sha(p) for p in output.rglob('*') if p.is_file()}
+
+
+def run(control=None, translate_only=False):
+    run_receipt.checkout(ROOT); creusot.validate_source(); binaries = creusot.validate_binaries()
+    paths = inputs(); before = {str(p.relative_to(ROOT)):creusot.sha(p) for p in paths}
+    output = creusot.TEMP / ('index-delta-' + datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%SZ') + '-' + (control or 'positive') + '-' + uuid.uuid4().hex[:8]); output.mkdir()
+    staged = stage(output,control)
+    receipt = run_receipt.write(ROOT,output,{'sources':before,'staged':staged,'binaries':binaries,'control':control,'scope':SCOPE})
+    env = creusot.environment(output); env['CARGO_TARGET_DIR'] = str(creusot.INSTALL / 'targets/index-delta'); env['XDG_CACHE_HOME'] = str(output / 'cache')
+    print('Index delta',control or 'positive',output,flush=True)
+    def unchanged():
+        receipt.verify(); creusot.validate_source()
+        creusot.require(before == {str(p.relative_to(ROOT)):creusot.sha(p) for p in paths},'Index proof source changed')
+        creusot.require(creusot.validate_binaries() == binaries,'Index proof tools changed')
+    with (output/'run.log').open('w') as log:
+        result = subprocess.run([str(creusot.TOOL/'bin/cargo-creusot'),'creusot','--erasure-check=error','proof','--only=coma','--','--locked','--offline'],cwd=output,env=env,stdout=log,stderr=subprocess.STDOUT)
+    unchanged(); log = (output/'run.log').read_text()
+    if control == 'erasure':
+        creusot.require_erasure_rejection(log,result.returncode,'proof::apply_checked'); print('EXPECTED_INDEX_ERASURE_REJECTION',output,flush=True);return output
+    creusot.require(result.returncode == 0,'Index translation failed: ' + str(output/'run.log'))
+    creusot.require_no_fatal_diagnostics(log,[])
+    if translate_only:
+        print('FRONTEND_ONLY_NOT_QUALIFIED',output,flush=True);return output
+    translation = output/'verif/page_pool_creusot_rlib'; root = translation/'proof'
+    inventory = creusot_report.goal_inventory(root,EXPECTED,creusot.TOOL/'bin/why3',load_paths=[creusot.TOOL/'share/why3find/packages/creusot'],config=creusot.TOOL/'creusot_why3.conf',cwd=output,env=env,output_dir=output/'goal-inventory',translation_root=translation,original_source_goals=ORIGINAL)
+    unchanged()
+    with (output/'run.log').open('a') as log:
+        result = subprocess.run([str(creusot.TOOL/'bin/cargo-creusot'),'creusot','--only=prove','-j','4','proof','--','--locked','--offline'],cwd=output,env=env,stdout=log,stderr=subprocess.STDOUT)
+    unchanged();inventory.verify();log=(output/'run.log').read_text()
+    if control:
+        name='apply_checked/proof.json' if control=='semantic' else 'unchanged_key/proof.json'
+        creusot.require_logical_rejection(log,result.returncode,EXPECTED[name]); summary=creusot_report.validate_negative_directory(root,inventory,EXPECTED,name)
+    else:
+        creusot.require(result.returncode==0,'Index proof failed: '+str(output/'run.log'));creusot.require_no_fatal_diagnostics(log,[])
+        summary=creusot_report.validate_directory(root,inventory,EXPECTED)
+    print(json.dumps({'summary':summary,'output':str(output),'control':control}),flush=True);return output
+
+
+if __name__=='__main__':
+    parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('action',choices=('positive','semantic','zero-call','erasure','all'),nargs='?',default='positive');parser.add_argument('--translate-only',action='store_true');args=parser.parse_args()
+    try:
+        with (creusot.TEMP/'.index-delta.lock').open('w') as lease:
+            fcntl.flock(lease,fcntl.LOCK_EX|fcntl.LOCK_NB)
+            for control in (None,'semantic','zero-call','erasure') if args.action=='all' else (None if args.action=='positive' else args.action,):run(control,args.translate_only)
+    except (RuntimeError,subprocess.CalledProcessError,BlockingIOError,ValueError,KeyError) as error:print('Index delta refused:',error,file=sys.stderr);sys.exit(1)
