@@ -1,0 +1,53 @@
+# Astra source review of batch 8
+
+Reviewer: Astra, explicitly selected at maximum effort. Frozen factory
+`b7a223f3cf7f9e1cb6b0d03e1f72a733d84f2402`, SDK
+`16bbcc1f2f4a312631cad3ce74c6b2f044d09cd3`. This is a read-only source review
+of the eight integrated components and their foundation. Slab embedding and
+the new resize fallback were not integrated in that snapshot and require
+separate delta review. No compiler, prover, test, benchmark, installation or
+source modification was performed by the reviewer. Both checkouts stayed clean.
+
+The reviewer found no theorem-soundness blocker, contradictory/vacuous seed,
+fabricated physical permission, unsupported conjunction of executions or hidden
+promotion of these components to a whole-engine theorem. This is source-review
+evidence, not a fresh proof or independent replay of historical generated output.
+
+## Narrow findings
+
+- **P2, authored negative-site binding:** shared marker validation alone does
+  not require the designated authored assertion itself to be the rejected
+  property. Stable early-return and target-width negatives need the same exact
+  source-Obligation identity check already used by Minima, Hylix and Store.
+  Stable's duplicate-view control has its separate staged SDK-location check.
+  Repair and mutation regressions are assigned to the isolated assurance lane.
+- **P2, parsed manifest identity:** stable-authority and Minima-generation
+  runners parse before capturing the manifest digest. Bind the exact parsed
+  bytes to that digest before launching tools, as Store already does. This
+  strengthens rejection of freeze-discipline violations; it is not evidence
+  that a recorded frozen run experienced drift or admitted an incorrect result.
+- **P3, stale entrypoint prose:** the page-authority guide still described the
+  historical success-only committed claim frontier. Root updated it to the
+  current Runtime-only combined contract and owning repeated caller, preserving
+  the separate Store, payload-transport and general-provider boundaries.
+
+No runtime defect was reported; the confirmed runtime-fix counter remains **2**.
+Admission repairs do not increment that counter. The original proof identities
+remain unchanged until any explicitly recorded fresh qualification.
+
+## Next proof connections
+
+1. Bind actual `VecMemory::bounds`/`check_range` and callbacks to owner tokens,
+   end metadata loans before payload access, and preserve writes on ordinary Err.
+2. Carry one actual Pool run through RuntimePages/PageSource to an exported
+   buddy span; then generalize the supplied forest and external live spans.
+3. Connect actual Rc/RefCell borrowing to Minima Authority transitions, followed
+   by one claim/clear/publication execution and collection/linear page partition.
+4. Connect Hylix map/detached-victim embedding to the local dirty relation, then
+   prove actual finish and cache/provider byte frames.
+5. Connect Store directory access and actual bind to physical module ownership,
+   then conversion, drop and child-adoption composition.
+
+The review supports each component's stated conditional boundaries. It does
+not complete the compiler/Rust memory model, IC-world origin, whole allocator,
+engine, Store, upgrade, Ashroot or workflow proof.
