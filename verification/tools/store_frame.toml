@@ -1,9 +1,11 @@
 [files]
-"store-frame/kani/epoch.rs" = "6f296455e53db6b858f6e7049dc52519c170d055b2413afe53a3513d5564d22d"
-"store-frame/kani/frames.rs" = "edfd9420cd2b02dcfc5ef1dd0fef06a6b141eb5618276c5694700b3f6722b22c"
-"store-frame/kani/negative.rs" = "07a9f11fb4209190fab66cb2998f2c5b38a6fdde55f6de840b95deae9a620d54"
-"store-frame/kani/observations.rs" = "5b2488d7fc5a3f4c8c2552fa083890c2f71a654b17d1d8ba6540f1c838f8985b"
-"store-frame/kani/retire.rs" = "ed44ba25d15160476b72ce907628f4fb907e4990d355325b9072bb0e9e546c1a"
+"store-frame/kani/backend_observations.rs" = "17b9bd362588ee3b6eb3b256c382518ac00b8e65c84a77f0f02c413f8b06069e"
+"store-frame/kani/epoch.rs" = "c9038138b23822b7732c32ed36746bc239210c328db959783cec26530382f8b5"
+"store-frame/kani/frames.rs" = "b71a3bcbef6fa41cd4e10d542b09e28debf5a56b00b567614793f5b977d9ce3e"
+"store-frame/kani/negative.rs" = "adbfb581e595865c636192d1378bc68fcb9e00dce76ed932e4e1832ab7f21996"
+"store-frame/kani/observations.rs" = "77758bad45492f0bcd1fcbe66f606b93d2b4a56c41484769efa75a541e923f4d"
+"store-frame/kani/records_observations.rs" = "2db18daf9932893deb24d844952158f3d878eff70a9431d331a779edd8011f6e"
+"store-frame/kani/retire.rs" = "98c973d9e0ee9d826a1063654e97d52da9ca9aa41cafbed6dd1a80d548ded9b8"
 "store-frame/kani/support.rs" = "4c82a417d05ec92aa1c69ad8934c7f3b4b585e4d3cb99fdf2f85ef08829f32fa"
 
 [suites.store-frame-frames]

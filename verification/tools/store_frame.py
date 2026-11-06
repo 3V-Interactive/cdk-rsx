@@ -99,7 +99,7 @@ def context():
     frames = 'mod hylix { use super::*; use std::any::{Any,TypeId}; use cdk_rsx_engine_hylix::Block;\n'
     for anchor in ('#[derive(Default)]\npub(crate) struct FrameRecords', 'struct FrameEntry {', 'trait BufferedValue {'):
         frames += take(hylix, anchor) + '\n'
-    frames += 'impl FrameRecords {\n' + take(complete_item(hylix, 'impl FrameRecords {'), 'pub(crate) fn finish(') + '}\n}\n'
+    frames += 'impl FrameRecords {\n' + take(complete_item(hylix, 'impl FrameRecords {'), 'pub(crate) fn finish(') + '}\ninclude!(' + json.dumps(str(PROOFS / 'kani/records_observations.rs')) + ');\n}\n'
     backend_code = 'mod backend { use super::*; use std::boxed::Box as NativeBox; use std::cell::{OnceCell,RefCell as HylixCell}; use std::{cell::{Cell,RefCell},collections::BTreeMap,rc::Rc};\n'
     backend_code += line(backend, 'type HylixStorage = OnceCell<HylixCell<NativeBox<dyn cdk_rsx_engine_hylix::Storage>>>;') + '\n'
     for name in ('VACANT','DETACHED','ATTACHED','ROOT','CONVERTING'):
@@ -122,6 +122,7 @@ def context():
     adapter_source, _ = metadata.context()
     adapter = complete_item(adapter_source, 'fn metadata_insert(').replace('fn metadata_insert(', 'pub(crate) fn fixture_insert(')
     backend_code += adapter
+    backend_code += 'include!(' + json.dumps(str(PROOFS / 'kani/backend_observations.rs')) + ');\n'
     backend_code += '}\nuse backend::{Store,PhysicalDirectory,Slot,fixture_insert};\n'
     scope_code = 'mod scope { use super::*; use crate::backend;\n'
     scope_code += take(scope, 'thread_local! {') + '\n'
