@@ -8,13 +8,19 @@ struct ResizeSource {
     old_live: bool,
     new_live: bool,
     allocations: usize,
+    calls: usize,
+    refuse: bool,
     releases: usize,
     released_base: *mut u8,
     released_count: usize,
 }
 unsafe impl PageSource for ResizeSource {
     unsafe fn allocate_pages(&mut self, count: usize, alignment_pages: usize) -> Option<NonNull<u8>> {
+        self.calls += 1;
         assert!(alignment_pages == 1);
+        if self.allocations != 0 && self.refuse {
+            return None;
+        }
         let pointer = if self.allocations == 0 {
             assert!(count == self.old_count && !self.old_live);
             self.old_live = true;
