@@ -76,11 +76,12 @@ def annotated_build():
     source=specialized_build()
     body=source[source.index('{')+1:source.rindex('}')]
     body=body.replace('child_sizes_source(','checked_sizes(').replace('build_source(','checked_build(')
-    body='\n    let input=snapshot!(next.contents());\n    let before_storage=snapshot!(*storage);\n    proof_assert!(input.subsequence(0,input.len()).ext_eq(*input));\n    proof_assert!({power_geometry(fanout@,height@+1);true});\n'+body
+    body='\n    let input=snapshot!(next.contents());\n    let before_storage=snapshot!(*storage);\n    proof_assert!(input.subsequence(0,input.len()).ext_eq(*input));\n    proof_assert!({power_geometry(fanout@,height@+1);true});\n    proof_assert!(height==0usize ==> count@<fanout@);\n'+body
     body=body.replace('        for _ in 0..count {','''        #[invariant(inv(iter) && inv(*iter_old) && inv(*next) && inv(*storage) && inv(node))]
         #[invariant(next.valid() && storage.valid())]
         #[invariant(*storage==*before_storage)]
         #[invariant(node.children@.len()==0 && node.entries@.len()==produced.len())]
+        #[invariant(produced.len()<=count@)]
         #[invariant(node.entries@.len()<fanout@)]
         #[invariant(node.entries@==input.subsequence(0,produced.len()))]
         #[invariant(next.contents()==input.subsequence(produced.len(),input.len()))]
@@ -89,6 +90,7 @@ def annotated_build():
             node.entries.push(next.take());
             proof_assert!({sequence_join(*input,*done,1);node.entries@.ext_eq(input.subsequence(0,*done+1))});''',1)
     body=body.replace('        for (index, size) in sizes.into_iter().enumerate() {','''        let all=snapshot!(sizes@);
+        proof_assert!(all.subsequence(0,all.len()).ext_eq(*all));
         proof_assert!({distribution_sum(*all,count@);sum(*all)+all.len()-1==count@});
         #[invariant(inv(iter) && inv(*iter_old) && inv(*next) && inv(*storage) && inv(node))]
         #[invariant(next.valid() && storage.valid() && valid_node(node,*storage))]
@@ -135,6 +137,7 @@ def annotated_build():
             let entries_before_child=snapshot!(node.entries@);
             node.children
 ''',1)
+    body=body.replace('            proof_assert!(node.children@.len()==index@+1 && valid_node(node,*storage));\n        }', '            proof_assert!(node.children@.len()==index@+1 && valid_node(node,*storage));\n        }\n        proof_assert!(node.children@.len()==all.len());\n        proof_assert!(sum(all.subsequence(0,node.children@.len()))==sum(*all));\n        proof_assert!(next.contents()==input.subsequence(count@,input.len()));')
     body=body.replace('    storage.allocate_node(&node,fanout)','    proof_assert!(next.contents()==input.subsequence(count@,input.len()));\n    proof_assert!(inv(*storage) && inv(*next) && inv(node) && 4usize<=fanout && fanout<=32usize && fanout@%2==0);\n    proof_assert!(storage.valid() && storage.fuel()>0 && valid_node(node,*storage) && node.entries@.len()<fanout@);\n    storage.allocate_node(&node,fanout)')
     return (PROOFS/'build.rs').read_text().replace('BUILD_ATTRS',(PROOFS/'build.attrs').read_text()).replace('BUILD_BODY',body)
 
