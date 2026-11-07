@@ -21,9 +21,9 @@ fn source_release_and_effectful_reuse(fields: [u8; 5], added: u8, outside_bytes:
     let first_child = must(with_storage(|s| Map::allocate_node(s, &first_child)));
     let count = input.len;
     let mut source = Drain::new(input);
-    source.frames[0].next = 1;
+    source.frames.last_mut().unwrap().next = 1;
     source.push(Block(1));
-    source.frames[1].next = 2;
+    source.frames.last_mut().unwrap().next = 2;
     source.remaining = 3;
     inspect(|image| { image.consumed[0] = 3; image.retired[5] = 1; image.retired[6] = 1; });
     let height = height(Map::<u8, New<1000>>::CAPACITY + 1, count);
