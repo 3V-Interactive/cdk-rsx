@@ -59,6 +59,12 @@ class HistoriesProbeTests(unittest.TestCase):
         declaration = lane.provider_resource.complete_item(raw, 'pub struct AllocatorHeap<')
         self.assertEqual(lane.heap_projection(raw).replace('    partial_heads:', '    partial:'), declaration)
 
+    def test_counter_observer_covers_each_word_without_a_memcmp_loop(self):
+        source = (lane.PROOFS / 'kani.rs').read_text()
+        self.assertNotIn('header.free == free', source)
+        for word in range(8): self.assertIn('a[' + str(word) + '] == b[' + str(word) + ']', source)
+        self.assertIn('#[kani::unwind(4)]', source)
+
     def test_bounded_process_records_actual_invocation_and_timeout(self):
         with tempfile.TemporaryDirectory() as directory:
             output = Path(directory)
