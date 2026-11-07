@@ -24,10 +24,12 @@ fn guard_miss(value:u8)->(bool,usize){
         let mut write=selected_write_in(reference,access,&KEY,&image)?;
         assert!(write.scalar==17 && write.edge==edge.offset() as u8 && image.reads.get()==1,"public write decodes the actual stable miss before editing");
         assert!(unsafe{(*original).data.try_borrow().is_err()},"public Write retains the actual original typed Record mutable loan");
-        assert!(cx.fixture_loan_count()==1 && !cx.records.fixture_with::<Row,_>(|row|row.unborrowed()),"public Write retains both actual Context loan and decoded mutable borrow");
+        let decoded_borrowed=cx.records.fixture_with::<Row,_>(|row|!row.unborrowed());
+        assert!(cx.fixture_loan_count()==1 && decoded_borrowed,"public Write retains both actual Context loan and decoded mutable borrow");
         write.scalar=value;drop(write);
         assert!(unsafe{(*original).data.try_borrow_mut().is_ok()} && cx.fixture_loan_count()==0,"natural Write drop releases its original native borrow and Context loan");
-        assert!(cx.records.fixture_with::<Row,_>(|row|row.dirty.get() && row.value.borrow().scalar==value && row.value.borrow().edge==edge.offset() as u8),"actual miss snapshot keeps the guarded scalar edit dirty and its nested owner unchanged");
+        let edited=cx.records.fixture_with::<Row,_>(|row|row.dirty.get() && row.value.borrow().scalar==value && row.value.borrow().edge==edge.offset() as u8);
+        assert!(edited,"actual miss snapshot keeps the guarded scalar edit dirty and its nested owner unchanged");
         assert!(image.bytes[0]==[29,0] && image.bytes[1]==[17,edge.offset() as u8] && image.bytes[2]==[73,0] && image.live==[true,true,true,false] && image.retired==[0;4],"buffered guard mutation preserves stable bytes nested ownership and exterior neighbor");
         Ok(())
     }).unwrap();
