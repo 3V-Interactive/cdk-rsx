@@ -3,7 +3,7 @@ prefix_sha256 = "bb561d9e9ab437cdf82ebc6a7c6d3782ef15478a0f4dc3041462a412f9ac956
 
 [files]
 "creusot/slab_projection.rs" = "edb73c7f3daec71098cee87fcc839bf1e34948b9d895c1e36c0a7cfc265e1ac3"
-"creusot/slab_return.rs" = "fc0d025c883095bfe690a9db96a5650a0e29c64633682b714f9df6e4fd230de5"
+"creusot/slab_return.rs" = "bc96534721919ed9853ec4c86f75b877663c5b702256dfee2175f564c0a2648a"
 "native.rs" = "5f3c3372aed48bb9368862a348c5aa5b6e6eaef7483d22947e53eee5727121f4"
 "origin.rs" = "c853022ce90818d7047db3f6ac5e6cab4edb94343a00e7d8fc11cdea04c1b2cf"
 "slab_layout.rs" = "8a4ceaa4c3cbc7b8408716f17e4a634b69e32fe2e7a42360666386aa42cb4112"

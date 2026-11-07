@@ -104,7 +104,7 @@ fn owning_slab_return(mut image: SlabPageImage, neighbor: &mut [u8], value: u8) 
         returned_padding: None, returned_payload: None,
     } };
     let order = span_order_import(0);
-    unsafe { heap.release_final_proof(&mut source, slab.cast(), order, caps.borrow_mut(), ghost!(true)); }
+    unsafe { heap.release_final_proof(&mut source, payload_origin.cast(), order, caps.borrow_mut(), ghost!(true)); }
     proof_assert!(source.releases == 1u8 && !source.live);
     proof_assert!(source.returned_base == page as *mut u8 && source.returned_count == 1usize);
     proof_assert!(payload_bytes(caps.returned_payload) == *page_payload);
