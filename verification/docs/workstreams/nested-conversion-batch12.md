@@ -134,3 +134,39 @@ python3 verification/tools/nested_conversion.py audit --output /original/run --s
 The final original map and completion seals are supplied to integration before
 independent audit. Source identities, reports, actual exits and seals remain
 authoritative after merge; a relocated receipt is never a fresh build.
+
+## Independently reviewed cohort
+
+Root independently reconsumed all ten accepted original artifacts at factory
+`6682ab9fc1b4c650c75432a4cfc399548599889e`, unchanged SDK, and rechecked source,
+checkout and input hashes after every admission before this notes-only closure.
+The original all driver exits0. Three separate positive contracts pass18
+source-authored assertions and three covers: index7/1, phase5/1, retirement6/1.
+Each of the three negatives exits1 only at its designated claim; the other13
+assertions and three covers pass. Three canonical source/specialization controls
+reject their exact mutations. All12 native process cases and14 admission tests
+pass. No proof of compiler erasure or general indirect-call refinement is added.
+
+Original `verification/tmp/nested-conversion-final-map.json`, SHA256
+`f81e3d79d47be9cf4814252ed190a8759e5a2b4ac51e5496892c7d2534c078e3`,
+binds every exact path, completion seal, scope, source/import/tool identity,
+full fixed environment, target/budget/stage/argv/cwd, independent inventory and
+actual child exit. Its historical entries preserve the unqualified preparations
+and capped joins without promoting them to this cohort. The guarded combined
+pilot remains only in Git history; selectable research is limited to original
+whole adoption and original dynamic phase/retirement composition.
+
+The reviewed scope is exactly the separate index-tail, commit-phase and typed
+retirement contracts above. Phase/retirement ChildMaps are **empty**; the index
+child Identity supplies no physical permission. Owner/directory/construction
+prefixes, a shared phase-to-retirement trace, original indirect-call refinement,
+natural Context/provider/full-frame completion and populated recursion remain
+open. The deliberate bad-callback negative establishes guard refusal only.
+The native12 comparison retains the original full converter and original
+dynamic pending statement at its stated partial ownership boundaries.
+
+The final producer audit found no owned jobs and a free component lease. Source
+and SDK were clean at qualification; original evidence remains ignored and
+intact for integration cleanup. SDK/runtime behavior and counter2 are unchanged.
+Historical producer identities remain authoritative after this Markdown-only
+closure.
