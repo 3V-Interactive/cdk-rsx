@@ -20,7 +20,7 @@ PROOFS = ROOT / 'verification/proofs/nested-conversion'
 MANIFEST = Path(__file__).with_suffix('.toml')
 STORE = lower.STORE
 SDK = lower.SDK
-SUITES = {'adopt-research': ('positive.rs','actual_child_map_adopts_the_exact_owning_index'), 'index': ('index.rs','actual_post_owner_checks_move_exact_key_allocation'), 'commit': ('commit.rs','checked_target_dispatch_consumes_committed_owner'), 'commit-dynamic-research': ('dynamic.rs','actual_dynamic_target_dispatch_research')}
+SUITES = {'adopt-research': ('positive.rs','actual_child_map_adopts_the_exact_owning_index'), 'index': ('index.rs','actual_post_owner_checks_move_exact_key_allocation'), 'commit-join-research': ('commit.rs','checked_target_dispatch_consumes_committed_owner'), 'phase': ('phase.rs','actual_child_commit_preserves_target_and_rewrites_pending'), 'retire': ('retire.rs','checked_pending_target_retires_real_nonunit_owner'), 'commit-dynamic-research': ('dynamic.rs','actual_dynamic_target_dispatch_research')}
 NEGATIVES = {}
 BASE_SCOPE = ('Conditional native64 retained-directory Store and actual ChildMap whole-index transfer over a supplied '
     'mid-conversion prestate with real typed Global-as-Nyxus allocations, original typed observation pointers, '
@@ -44,7 +44,21 @@ SCOPES={
     'supply ownership, not directory numbers; constructor/converter prefix, populated child recursion, '
     'whole conversion/frame/provider, native Core registry, Nyxus/Wasm/IC remain outside; global unwind4 with checked memcmp32-byte contract bound36.')}
 
+SCOPES['commit-join-research']=SCOPES['commit']+' Combined join remains EXPERIMENTAL_UNQUALIFIED.'
 SCOPES['commit-dynamic-research']=SCOPES['commit'].replace('via an explicit checked fn_addr_eq Pending dispatch specialization; native comparison retains original dynamic dispatch;', 'via original dynamic Pending dispatch (EXPERIMENTAL_UNQUALIFIED);')
+SCOPES['phase']=('Conditional native64 exact Context.convert suffix from old-children Drop through target state '
+ 'publication and Pending.destroy rewrite; supplied typed post-data-construction target owns a real Box payload, '
+ 'distinct old/new Data types, empty nonunit ChildMaps and one source pending entry; real original typed payload '
+ 'pointer observes retained ownership; Global/std/native TLS/retained-directory leaves; borrowed Context retained '
+ 'only through boundary assertions, no full constructor/converter prefix, pending dispatch/drain, populated recursion, '
+ 'natural Context/provider completion, native Core/Nyxus/Wasm/IC theorem; unwind4.')
+SCOPES['retire']=('Separate conditional native64 one-owner pending-step consumer over supplied initialized NewParent '
+ 'cell, original typed Box payload and empty nonunit ChildMap; exact source pending pop and release with explicitly '
+ 'checked fn_addr_eq static-dispatch specialization; native uses original dynamic callback; actual target and payload '
+ 'Drop/Global deallocation and stale-binding refusal, neighbor preservation; Context retained through assertions; '
+ 'no proof of a shared trace with phase, converter history, populated recursion, complete Context/provider, native '
+ 'Core/Nyxus/Wasm/IC theorem; global4 and checked 32-byte memcmp bound36.')
+
 
 def scope_for(suite):return SCOPES[suite]
 
@@ -155,7 +169,7 @@ def expected_command(output,suite):
     command=list(map(str,[kani.LAUNCHER/'kani',output/'main.rs','--target-dir',output/'target',
         '-Z','unstable-options','--harness-timeout','90s','--exact','--export-json',output/'result.json',
         '--harness','proofs::'+SUITES[suite][1]]))
-    if suite.startswith('commit'):command+=['--cbmc-args','--unwindset','memcmp.0:36']
+    if suite.startswith(('commit','retire')):command+=['--cbmc-args','--unwindset','memcmp.0:36']
     return command
 
 
