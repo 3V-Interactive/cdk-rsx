@@ -19,7 +19,7 @@ class HistoriesProbeTests(unittest.TestCase):
         for bad in ('const A: usize = { 1 };', 'const A: usize =\n 1;'):
             with self.assertRaises(RuntimeError): lane.constant(bad, 'const A:')
 
-    def test_original_statements_are_exact_and_targets_untrusted(self):
+    def test_original_statements_are_exact_and_targets_erasure_only(self):
         source = lane.PRODUCT.read_text()
         root = lane.sources()['src/lib.rs'].decode()
         for statement in ('(*page).live_spans += 1;', '(*page).live_spans -= 1;'):
@@ -35,6 +35,14 @@ class HistoriesProbeTests(unittest.TestCase):
         self.assertIn('(**pool).free.insert_ghost(ticket.key, ticket.cell)', proof)
         for forbidden in ('Ghost::conjure', '#[trusted]', 'requires(false)', 'kani::assume'):
             self.assertNotIn(forbidden, proof)
+
+    def test_frame_is_exported_and_a_returned_capability_is_reissued(self):
+        proof = lane.sources()['src/ledger.rs'].decode()
+        self.assertIn('#[ensures((^image)@ == image@)]\nfn owning_ledger', proof)
+        self.assertIn('let reused_ticket = unsafe { issue_counter_checked', proof)
+        self.assertIn('ghost!(&mut *pool), reused_ticket)', proof)
+        self.assertNotIn('#[derive(Clone', proof)
+        self.assertNotIn('#[derive(Copy', proof)
 
     def test_unlisted_cargo_and_source_inputs_are_not_allowed(self):
         for name in ('build.rs', 'src/extra.rs', '.cargo/config.toml'):
