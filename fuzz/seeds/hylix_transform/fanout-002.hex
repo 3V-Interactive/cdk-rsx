@@ -1,0 +1,9 @@
+# 2 rows across compact/wide build occupancy and later deletion.
+02 02 02
+00 00 00 07
+04 00 00 00
+02 bf 07 13
+00 00 00 03
+01 00 01 03
+00 00 00 0b
+06 00 00 00
