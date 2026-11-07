@@ -1,0 +1,6 @@
+#[erasure(Self::clear_source)]
+#[requires(valid(*self,*scope))]
+#[ensures(valid(^self,^scope))]
+#[ensures((^self).owner==self.owner)]
+#[ensures(match result {Ok(n)=> n@==if limit@<self.entries.rows@.len() {limit@} else {self.entries.rows@.len()}
+    && effect(self.entries.rows@,scope.cx.parents@,scope.cx.pending@,^self,^scope,n@),Err(_)=>false})]
