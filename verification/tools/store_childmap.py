@@ -111,7 +111,10 @@ def expected_command(output, suite):
     command = list(map(str, [kani.LAUNCHER / 'kani', output / 'main.rs', '--target-dir', output / 'target',
         '-Z', 'unstable-options', '--harness-timeout', '90s', '--exact', '--export-json', output / 'result.json',
         '--harness', 'proofs::' + SUITES[suite][1]]))
-    return command
+    return command+['--cbmc-args','--unwindset', ','.join((
+        '_RNvCs92CoSSnyEbs_4main16observe_allocate.0:7',
+        '_RNvCs92CoSSnyEbs_4main18observe_deallocate.0:7',
+        '_RNvNtCs92CoSSnyEbs_4main20cdk_rsx_engine_nyxus8contains.0:7'))]
 
 
 

@@ -1,5 +1,5 @@
 #[kani::proof]
-#[kani::unwind(36)]
+#[kani::unwind(4)]
 fn actual_take_first_moves_owning_key_and_detaches_exact_child() {
     let value:u8=kani::any();let key=take(value);
     assert!(KEY_DROPS.get()==[0;2],"popped key owner remains live after Context loan ends");
@@ -7,7 +7,7 @@ fn actual_take_first_moves_owning_key_and_detaches_exact_child() {
     kani::cover!(value==255,"maximum payload take_first history is reachable");
 }
 #[kani::proof]
-#[kani::unwind(36)]
+#[kani::unwind(4)]
 fn actual_bounded_clear_detaches_exact_prefix_and_frames_sibling() {
     let value:u8=kani::any();let raw:u8=kani::any();let limit=(raw%4) as usize;let count=clear(value,limit);
     kani::cover!(limit==0 && count==0,"zero-limit populated clear is reachable");
@@ -15,7 +15,7 @@ fn actual_bounded_clear_detaches_exact_prefix_and_frames_sibling() {
     kani::cover!(limit==3 && count==2,"clear stops at empty map below limit");
 }
 #[kani::proof]
-#[kani::unwind(36)]
+#[kani::unwind(4)]
 fn actual_borrow_refusal_preserves_populated_child_map() {
     let (directory,store)=backend::fixture_store(31,4);let scene=Scene::new(&store,91);
     let cx=std::mem::ManuallyDrop::new(scope::Context::fixture_new(&store));

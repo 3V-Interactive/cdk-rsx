@@ -1,20 +1,20 @@
 [files]
 "store-childmap/kani/map.rs" = "a39992dfd8953c6aa2cf895ce10a1896a4183f0c28314d4a4387caf43c0c6c13"
-"store-childmap/kani/negative.rs" = "45ee39b185c347405d52059b103e8580ba0dbe7e407fb02a0ed51d7f64a6ee2d"
-"store-childmap/kani/positive.rs" = "62d885fb4e765cc7cb82349850dfd7f404ad1e39f5e744161e7dad12380790ca"
+"store-childmap/kani/negative.rs" = "f2a789acdf5dbdd412b59d9e45dfe76000f8cccdfa089f259ae10c1951616748"
+"store-childmap/kani/positive.rs" = "71476ca4dfc4d5472a9a203ed387e30a43df3b1ef6a086a3e5936553df9fa145"
 "store-childmap/kani/support.rs" = "ef4d189b882ee98bfc04e86e4b4211db82db23a98db672320f3d8eda03235d3f"
 
 [suites.store-childmap-take]
-"proofs::actual_take_first_moves_owning_key_and_detaches_exact_child" = ["store-childmap/kani/positive.rs::actual_take_first_moves_owning_key_and_detaches_exact_child"]
+"proofs::actual_take_first_moves_owning_key_and_detaches_exact_child" = ["store-childmap/kani/positive.rs::actual_take_first_moves_owning_key_and_detaches_exact_child", "store-childmap/kani/support.rs::take", "store-childmap/kani/support.rs::check_payloads", "store-childmap/kani/map.rs::fixture_seed"]
 
 [suites.store-childmap-clear]
-"proofs::actual_bounded_clear_detaches_exact_prefix_and_frames_sibling" = ["store-childmap/kani/positive.rs::actual_bounded_clear_detaches_exact_prefix_and_frames_sibling"]
+"proofs::actual_bounded_clear_detaches_exact_prefix_and_frames_sibling" = ["store-childmap/kani/positive.rs::actual_bounded_clear_detaches_exact_prefix_and_frames_sibling", "store-childmap/kani/support.rs::clear", "store-childmap/kani/support.rs::check_payloads", "store-childmap/kani/map.rs::fixture_seed"]
 
 [suites.store-childmap-borrow]
-"proofs::actual_borrow_refusal_preserves_populated_child_map" = ["store-childmap/kani/positive.rs::actual_borrow_refusal_preserves_populated_child_map"]
+"proofs::actual_borrow_refusal_preserves_populated_child_map" = ["store-childmap/kani/positive.rs::actual_borrow_refusal_preserves_populated_child_map", "store-childmap/kani/support.rs::check_payloads", "store-childmap/kani/map.rs::fixture_seed"]
 
 [suites.store-childmap-pending-negative]
-"proofs::negative_cleared_child_remains_attached" = ["store-childmap/kani/negative.rs::negative_cleared_child_remains_attached"]
+"proofs::negative_cleared_child_remains_attached" = ["store-childmap/kani/negative.rs::negative_cleared_child_remains_attached", "store-childmap/kani/support.rs::clear", "store-childmap/kani/support.rs::check_payloads", "store-childmap/kani/map.rs::fixture_seed"]
 
 [suites.store-childmap-key-negative]
-"proofs::negative_returned_key_is_retired_before_caller_drop" = ["store-childmap/kani/negative.rs::negative_returned_key_is_retired_before_caller_drop"]
+"proofs::negative_returned_key_is_retired_before_caller_drop" = ["store-childmap/kani/negative.rs::negative_returned_key_is_retired_before_caller_drop", "store-childmap/kani/support.rs::take", "store-childmap/kani/support.rs::check_payloads", "store-childmap/kani/map.rs::fixture_seed"]
