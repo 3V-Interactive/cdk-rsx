@@ -130,10 +130,10 @@ fn diagnostic_pending_owner_dirty_complete_store() {
     let mut exterior = None;
     let mut orphan = None;
     let result = scope::execute_write_in(&store, &mut image, |s| {
-        let root = s.create(&NATIVE_KEY, NativeData { payload: Box::new(73), retired: false })?;
+        let root = s.create(&EXTERIOR_KEY, ExteriorData { payload: Box::new(73) })?;
         exterior = Some(root.reference());
         s.cx.fixture_make_root(root)?;
-        let forgotten = s.create(&NATIVE_KEY, NativeData { payload: Box::new(scalar), retired: true })?;
+        let forgotten = s.create(&NATIVE_KEY, NativeData { payload: Box::new(scalar) })?;
         orphan = Some(forgotten.reference());
         drop(forgotten);
         s.cx.records.reserve_one();
@@ -148,11 +148,11 @@ fn diagnostic_pending_owner_dirty_complete_store() {
     assert!(SNAPSHOT_DROPS.get() == 1 && DROP_IN_STORE.get(), "actual complete record finalizer naturally drops one snapshot before Active ends");
     let exterior = exterior.unwrap();
     assert!(store.root() == exterior.identity && store.slot(exterior.identity).unwrap().state == backend::ROOT && EXTERIOR_DROPS.get() == 0, "complete pending finalization preserves its unrelated installed owner");
-    let cell = unsafe { &*std::ptr::with_exposed_provenance::<PhysicalModule<NativeModule>>(exterior.pointer) };
+    let cell = unsafe { &*std::ptr::with_exposed_provenance::<PhysicalModule<ExteriorModule>>(exterior.pointer) };
     assert!(*cell.data.borrow().payload == 73 && image.bytes[1] == [0x45,0x67], "unrelated native owner and stable bytes retain their actual values");
     scope::assert_quiescent();
     let old = store.remove(exterior.identity).unwrap();
-    unsafe { backend::destroy::<NativeModule>(old.pointer) };
+    unsafe { backend::destroy::<ExteriorModule>(old.pointer) };
     assert!(EXTERIOR_DROPS.get() == 1 && NATIVE_DROPS.get() == 1, "fixture teardown naturally consumes its remaining native owner exactly once");
     drop(store); drop(directory); drop(image);
     kani::cover!(scalar == 255 && ordinary_error, "pending retirement plus dirty finish with ordinary Err is reachable");
