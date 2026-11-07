@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Probe a source-exact, permission-carrying Nyxus history component."""
 from pathlib import Path
+import argparse
 import datetime
 import fcntl
 import hashlib
@@ -16,10 +17,13 @@ import uuid
 
 import creusot
 import creusot_report
+import checkpoint_seal
 import kani
 import kani_obligations
+import native_witness
 import provider_resource
 import run_receipt
+import stable_authority
 import trusted_items
 
 ROOT = creusot.ROOT
@@ -33,23 +37,37 @@ EXPECTED.update({'lists/' + name + '/proof.json': 'vc_' + name for name in
 EXPECTED['lists/impl_AllocatorHeap/link_page_checked/proof.json'] = 'vc_link_page_checked'
 ORIGINAL = {}
 SCOPE = ('UNQUALIFIED feasibility probe: actual isolated live_spans increment/decrement statements, '
-    'generic noncopy supplied byte-capability map and issued ledger; checked owning two-cell caller; '
+    'generic noncopy supplied byte-capability map and issued-identity metadata ledger; '
+    'caller count==metadata.len premise, no authoritative all-outstanding-ticket invariant; checked owning two-cell caller; '
     'one actual page-bin prepend with supplied distinct new/header permissions and opaque tail; '
     'NOT complete acquire/release, free forest, populated bins, PageSource/origin, '
     'whole page ownership/final-return or Rust alias/provenance theorem; original raw-target '
     'frontend rejection stays OPEN, uncalled no-contract bodies suppressed for erasure comparison only')
+BASE_PATH = '/run/current-system/sw/bin:/usr/bin:/bin'
+KANI_SCOPE = ('native64 isolated actual counter statements and actual PageHeader, all valid u16 increments '
+    'then decrement, arbitrary bitmap/summaries/band and null links framed; actual stack header origin; '
+    'default Kani bounds/safety/unwind checks, not Rust alias validity, physical page/forest or history theorem')
+NATIVE_SCOPE = ('finite actual complete SDK transient Heap<2,1> and HintedHeap<3,2>, two byte patterns and '
+    'all three hinted priorities; 16 histories of page-list middle/tail unlink/rebin/final return and '
+    'full/partial/reused slab slots, exact observed live/free/reserved and slab live/free/bump partitions '
+    'and exactly-once active memberships; real noncopy Global page provider, only requested prefixes '
+    'initialized/read, no initialization-state oracle; native/compiler/std/allocator/OS TCB, no universal proof')
+KANI_SUITES = {'counter': 'counter_native', 'counter-negative': 'counter_negative'}
+NEGATIVE = 'NEGATIVE_CONTROL_NYXUS_HISTORY_COUNTER'
 
 
 def pinned(): return tomllib.loads(PIN.read_text())
 
 
-def inputs():
-    return [PRODUCT, *sorted(p for p in PROOFS.rglob('*') if p.is_file()),
+def inputs(native=False):
+    paths = [PRODUCT, PRODUCT.with_name('allocation.rs'), *sorted(p for p in PROOFS.rglob('*') if p.is_file()),
         *sorted(p for p in (ROOT / 'verification/tools').rglob('*') if p.is_file()
                 and p.suffix in ('.py', '.toml', '.patch', '.nix'))]
+    if native: paths += [ROOT / 'tools/env.sh', ROOT / 'cdk-rsx/ver1/tools/env.sh']
+    return paths
 
 
-def snapshot(): return {str(p.relative_to(ROOT)): kani.sha(p) for p in inputs()}
+def snapshot(native=False): return {str(p.relative_to(ROOT)): kani.sha(p) for p in inputs(native)}
 
 
 def constant(raw, signature):
@@ -212,11 +230,164 @@ def probe():
     print('UNQUALIFIED_COMPONENT_ONLY', creusot_report.validate_directory(root / 'ledger', inventory, expected=EXPECTED), flush=True)
 
 
+def counter_sources():
+    raw = PRODUCT.read_text()
+    kani.require(kani.sha(PRODUCT) == pinned()['product_sha256'], 'Counter source changed')
+    constants = '\n'.join(constant(raw, signature) for signature in
+        ('pub const PAGE:', 'const MIN_BLOCK:', 'const CELLS:', 'const TREE_BITS:', 'const TREE_WORDS:'))
+    header = '#[repr(C)]\n' + provider_resource.complete_item(raw, 'struct PageHeader {')
+    targets = ''
+    for name, statement in (('issue_counter', '(*page).live_spans += 1;'), ('return_counter', '(*page).live_spans -= 1;')):
+        kani.require(raw.count(statement) == 1, 'Changed counter body')
+        targets += 'unsafe fn ' + name + '(page:*mut PageHeader){unsafe{' + statement + '}}\n'
+    root = ('#![allow(dead_code,unexpected_cfgs)]\nuse core::ptr;\n' + constants + '\n' + header + '\n'
+        + targets + 'mod witness { include!(' + json.dumps(str(PROOFS / 'kani.rs')) + '); }\nfn main(){}\n')
+    return {'main.rs': root.encode()}
+
+
+def counter_declaration(action, output):
+    toolchain = kani.KANI / 'toolchain/bin'
+    env = {'PATH': str(toolchain) + ':' + BASE_PATH, 'LC_ALL': 'C', 'LANG': 'C', 'TZ': 'UTC',
+        'RUSTUP_AUTO_INSTALL': '0', 'PYTHONDONTWRITEBYTECODE': '1', 'CARGO_NET_OFFLINE': 'true',
+        'KANI_HOME': str(kani.TEMP / kani.PIN['home_dir']), 'RUSTUP_HOME': str(kani.TEMP / 'rustup'),
+        'RUSTUP_TOOLCHAIN': kani.PIN['rust_toolchain'], 'RUSTC': str(toolchain / 'rustc'), 'CARGO': str(toolchain / 'cargo'),
+        'CARGO_HOME': str(kani.TEMP / 'nyxus-histories-cargo-home'), 'CARGO_INCREMENTAL': '0',
+        'RUSTFLAGS': '--edition=2024 -A dead_code --check-cfg=cfg(test)', 'TMPDIR': str(output / 'temp')}
+    command = [str(kani.LAUNCHER / 'kani'), str(output / 'main.rs'), '--target-dir', str(output / 'target'),
+        '-Z', 'unstable-options', '--harness-timeout', '90s', '--export-json', str(output / 'result.json'),
+        '--jobs', '1', '--output-format', 'terse', '--exact', '--harness', 'witness::' + KANI_SUITES[action]]
+    return {'scope': KANI_SCOPE, 'commands': [command], 'cwd': str(ROOT), 'environment': env, 'target': kani.PIN['target'],
+        'execution_profile': {'harness_seconds': 90, 'process_seconds': [90], 'unwind': 4, 'jobs': 1,
+            'default_safety_checks': True, 'unwinding_assertions': True, 'process_group': 'private session; kill group on deadline'}}
+
+
+def counter_manifest(action):
+    name = KANI_SUITES[action]
+    return {'files': pinned()['kani_files'], 'suites': {'nyxus-histories-' + action: {
+        'witness::' + name: ['nyxus-histories/kani.rs::counter_pair', 'nyxus-histories/kani.rs::' + name]}}}
+
+
+def native_sources():
+    body = PRODUCT.read_bytes()
+    kani.require(kani.sha(PRODUCT) == pinned()['product_sha256'], 'Native actual source changed')
+    appended = b'\npub mod native_cases { include!("native_fixture.rs"); }\n'
+    main = ('#![feature(allocator_ext)]\n#![allow(dead_code)]\nextern crate core;\n'
+        'mod allocation;\nmod transient;\nfn main(){transient::native_cases::native_all();}\n')
+    return {'main.rs': main.encode(), 'transient.rs': body + appended,
+        'allocation.rs': PRODUCT.with_name('allocation.rs').read_bytes(), 'native_fixture.rs': (PROOFS / 'native.rs').read_bytes()}
+
+
+def native_compiler():
+    compiler = native_witness.compiler_identity()
+    inventory = kani.kani_install.rust_inventory(Path(compiler['path']).parent.parent, kani.PIN['target'])
+    return {**compiler, 'native_sysroot_sha256': kani.kani_install.digest(inventory), 'native_sysroot_entries': len(inventory)}
+
+
+def native_declaration(output):
+    compiler = native_witness.equality_bridge.production_compiler().resolve()
+    env = {'PATH': str(compiler.parent) + ':' + BASE_PATH, 'LC_ALL': 'C', 'LANG': 'C', 'TZ': 'UTC',
+        'RUSTUP_AUTO_INSTALL': '0', 'PYTHONDONTWRITEBYTECODE': '1', 'RUSTC': str(compiler),
+        'RUSTDOC': str(compiler.parent / 'rustdoc'), 'RUSTUP_HOME': str(compiler.parents[3]),
+        'CARGO_HOME': str(kani.TEMP / 'product-cargo-home'), 'CARGO_TARGET_DIR': str(output / 'target'),
+        'CARGO_NET_OFFLINE': 'true', 'CARGO_UNSTABLE_CHECKSUM_FRESHNESS': 'true', 'CARGO_BUILD_FINGERPRINT': 'content',
+        'RUSTFLAGS': '-Cpanic=unwind', 'TMPDIR': str(output / 'temp')}
+    commands = [[str(compiler), '--edition=2024', '--target', kani.PIN['target'], '-Cpanic=unwind',
+        str(output / 'main.rs'), '-o', str(output / 'witness')], [str(output / 'witness')]]
+    return {'scope': NATIVE_SCOPE, 'commands': commands, 'cwd': str(output), 'environment': env, 'target': kani.PIN['target'],
+        'execution_profile': {'kind': 'finite-native-source-complement', 'process_seconds': [180, 30],
+            'histories': 16, 'process_group': 'private session; kill group on deadline'}}
+
+
+def write_sources(output, files):
+    for name, data in files.items():
+        path = output / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(data)
+
+
+def validate_simple(output, metadata, action):
+    profile = counter_declaration(action, output) if action in KANI_SUITES else native_declaration(output)
+    files = counter_sources() if action in KANI_SUITES else native_sources()
+    kani.require(all(metadata[k] == v for k,v in profile.items()) and 'command' not in metadata, 'Canonical complement profile differs')
+    kani.require(metadata['staged'] == {k: hashlib.sha256(v).hexdigest() for k,v in files.items()}
+        and all(run_receipt.regular(output / k) and (output / k).read_bytes() == v for k,v in files.items()),
+        'Canonical complete complement stage differs')
+    kani.require({p.name for p in output.glob('*.rs')} == set(files), 'Unlisted standalone Rust input')
+
+
+def counter_probe(action):
+    original, before = run_receipt.checkout(ROOT), snapshot()
+    tool = kani.kani_install.capture(kani.TEMP)
+    kani.require(original == run_receipt.checkout(ROOT), 'Counter source identity changed during authentication')
+    output = kani.TEMP / ('nyxus-histories-' + datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%SZ')
+        + '-' + action + '-' + uuid.uuid4().hex[:8])
+    output.mkdir(); (output / 'temp').mkdir()
+    files, profile, manifest = counter_sources(), counter_declaration(action, output), counter_manifest(action)
+    write_sources(output, files)
+    receipt = run_receipt.write(ROOT, output, {**original, 'sources': before, 'suite': action,
+        'staged': {name: kani.sha(output / name) for name in files}, 'binaries': tool, 'authored_inventory': manifest, **profile})
+    def unchanged():
+        receipt.verify()
+        kani.require(before == snapshot(), 'Counter sources/imports changed')
+        validate_simple(output, json.loads(receipt.original), action)
+    unchanged(); kani.environment()
+    print('UNQUALIFIED_COUNTER_PROBE', output, flush=True)
+    result = execute(profile['commands'][0], profile['cwd'], profile['environment'], 90, output / 'run.log')
+    (output / 'execution.json').write_text(json.dumps(result) + '\n')
+    unchanged(); kani.kani_install.verify(tool, kani.TEMP)
+    kani.require(not result['timed_out'], 'Counter process timed out')
+    suite, harness = 'nyxus-histories-' + action, 'witness::' + KANI_SUITES[action]
+    kani.EXPECTED_HARNESSES[suite] = {harness}
+    if action == 'counter-negative': kani.NEGATIVE_CONTROLS[suite] = NEGATIVE
+    summary = kani.validate_run(output, suite, result['actual_exit'], manifest=manifest)
+    print('UNQUALIFIED_COUNTER_ONLY', summary, flush=True)
+
+
+def native_probe():
+    original, before = run_receipt.checkout(ROOT), snapshot(native=True)
+    compiler = native_compiler()
+    kani.require(original == run_receipt.checkout(ROOT), 'Native identity changed during compiler authentication')
+    output = kani.TEMP / ('nyxus-histories-' + datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%SZ')
+        + '-native-' + uuid.uuid4().hex[:8])
+    output.mkdir()
+    files, profile = native_sources(), native_declaration(output)
+    write_sources(output, files)
+    supplied, external = stable_authority.native_environment(output, Path(compiler['path']))
+    for key in ('RUSTC', 'RUSTDOC', 'RUSTUP_HOME', 'CARGO_HOME', 'CARGO_TARGET_DIR', 'TMPDIR',
+            'CARGO_UNSTABLE_CHECKSUM_FRESHNESS', 'CARGO_BUILD_FINGERPRINT', 'RUSTFLAGS'):
+        kani.require(supplied[key] == profile['environment'][key], 'Supplied native environment differs')
+    binaries = {'compiler': compiler, 'environment_sources': external}
+    receipt = run_receipt.write(ROOT, output, {**original, 'sources': before, 'suite': 'native',
+        'staged': {name: kani.sha(output / name) for name in files}, 'binaries': binaries, **profile})
+    def unchanged():
+        receipt.verify()
+        kani.require(before == snapshot(native=True) and compiler == native_compiler(), 'Native source/tool closure changed')
+        validate_simple(output, json.loads(receipt.original), 'native')
+    unchanged()
+    print('UNQUALIFIED_NATIVE_PROBE', output, flush=True)
+    results = []
+    for index, (command, seconds) in enumerate(zip(profile['commands'], [180, 30])):
+        result = execute(command, profile['cwd'], profile['environment'], seconds, output / ('compile.log' if index == 0 else 'run.log'))
+        results.append(result)
+        (output / 'execution.json').write_text(json.dumps(results, indent=2) + '\n')
+        unchanged()
+        kani.require(result['actual_exit'] == 0 and not result['timed_out'], 'Actual native phase failed')
+        if index == 0: artifact = native_witness.executable_hash(output / 'witness')
+    kani.require((output / 'run.log').read_text() == 'NYXUS_HISTORY_ACTUAL_NATIVE_OK\n', 'Wrong actual native witness')
+    native_witness.executable_hash(output / 'witness', artifact)
+    print('UNQUALIFIED_NATIVE_ONLY', {'exits': [r['actual_exit'] for r in results], 'artifact_sha256': artifact}, flush=True)
+
+
 if __name__ == '__main__':
     try:
+        parser = argparse.ArgumentParser(description=__doc__)
+        parser.add_argument('action', choices=('kernel', 'counter', 'counter-negative', 'native'), nargs='?', default='kernel')
+        args = parser.parse_args()
         with (creusot.TEMP / '.nyxus-histories.lock').open('w') as lease:
             fcntl.flock(lease, fcntl.LOCK_EX | fcntl.LOCK_NB)
-            probe()
+            if args.action in KANI_SUITES: counter_probe(args.action)
+            elif args.action == 'native': native_probe()
+            else: probe()
     except (RuntimeError, subprocess.SubprocessError, BlockingIOError) as error:
         print('Nyxus histories probe refused:', error, file=sys.stderr)
         sys.exit(1)

@@ -9,13 +9,21 @@ sole-owner premise for [final return](allocator-return-batch11.md). Numeric
 
 The first feasibility component uses exact isolated production counter
 statements, a generic ghost finite map of noncopy guarded byte permissions,
-and an issued-capability ledger. Issue removes an actual permission from the
+and an issued-identity metadata ledger. Issue removes an actual permission from the
 free map and creates a noncopy ticket; return consumes that ticket and moves
 the permission back. Count changes are erased against the original selected
 statements. A real supplied byte image constructs two 256-byte capabilities
 and rejoins their ultimate loan after nonmonotone return. No permission or
 allocator-result contract is trusted by this component. Standard finite-map,
 permission, slice and compiler models remain TCB.
+The generic counter-equals-ledger-cardinality relation is an explicit caller
+premise preserved by these transfers. The ledger is not an authoritative count
+of all actual outstanding tickets, and generic key/length validity supplies no
+pool brand, complete page partition, cross-pool or physical-header origin.
+Count one followed by return establishes metadata emptiness, not sole-page or
+provider authority. The closed owning caller constructs its empty ledger and
+two real disjoint loans, reuses a returned key while the neighbor remains live,
+then returns and rejoins those exact supplied image loans.
 
 This preparation does not yet prove a full acquire/release call, the bitmap
 forest, populated bins, PageSource construction, original page-pointer recovery

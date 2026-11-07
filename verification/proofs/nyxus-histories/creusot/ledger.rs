@@ -1,5 +1,7 @@
-//! Resource-coupled counter component. Full forest/bin/history composition is
-//! separate: no numeric count creates a payload permission.
+//! Resource-coupled counter component with an issued-identity metadata ledger.
+//! The field/ledger cardinality relation is a caller premise, not an invariant
+//! counting every outstanding ticket. Full forest/bin/history composition and
+//! physical/header/issuer embedding are separate; no count creates permission.
 use super::*;
 use core::mem::MaybeUninit;
 use creusot_std::{ghost::Perm, invariant::Guarded, logic::{FMap, Seq}, prelude::*};
