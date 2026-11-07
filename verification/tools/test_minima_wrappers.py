@@ -114,7 +114,7 @@ class MinimaWrappersAdmission(unittest.TestCase):
     def test_command_cwd_and_full_fixed_environment_are_canonical(self):
         with tempfile.TemporaryDirectory() as name:
             output=Path(name)
-            _,environment=subject.proof_environment()
+            _,environment=subject.proof_environment(output)
             original={'command':subject.proof_command(output,'release'),'environment':environment,
                       'manifest_sha256':subject.kani.sha(subject.MANIFEST),'cwd':str(subject.ROOT)}
             subject.validate_proof_declaration(original,output,'release')

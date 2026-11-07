@@ -27,7 +27,7 @@ unsafe impl Memory for Image<'_> {
     }
 }
 
-fn supplied<'a>(drops: &'a Cell<u8>) -> (Arena<Image<'a>>, Root) {
+fn supplied<'a>(drops: &'a Cell<u8>) -> (Arena<Image<'a>>, &'static Root) {
     let bytes = kani::arbitrary::any_slice_mut_unbounded::<u8>();
     kani::assume(bytes.len() == 2 * BLOCK_BYTES as usize);
     bytes[..16].copy_from_slice(&[77,73,78,73,77,65,48,49,7,0,0,0,0,0,0,0]);
@@ -35,10 +35,11 @@ fn supplied<'a>(drops: &'a Cell<u8>) -> (Arena<Image<'a>>, Root) {
     slots.push(Slot { generation: 11, next_free: LIVE });
     let mut linear = RetainedVec::new_in(Nyxus);
     linear.push(Page { physical: 1, generation: 11 });
-    let root = Root { inner: Rc::new_in(RootInner { domain: 7,
+    // The retained root outlives this provider phase. Its final destruction is excluded.
+    let root = Box::leak(Box::new(Root { inner: Rc::new_in(RootInner { domain: 7,
         provider_live: Cell::new(true), authority: RefCell::new(Authority {
             slots, free: 0, owners: RetainedVec::new_in(Nyxus), free_owners: 0, linear,
-        }) }, Nyxus) };
+        }) }, Nyxus) }));
     let shared = Rc::new(Shared { memory: RefCell::new(Image {bytes,drops}),
         root: root.clone(), linear_leased: Cell::new(false), _lease: ProviderLease(root.clone()) });
     (Arena {shared}, root)
