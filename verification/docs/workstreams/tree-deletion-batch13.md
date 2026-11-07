@@ -2,10 +2,11 @@
 
 Work starts from factory `a2f73e0b`, SDK
 `16bbcc1f2f4a312631cad3ce74c6b2f044d09cd3`. This lane targets the
-[deletion risk](../../research/experiments/2026-11-07-after-batch12-risk-priorities/collections-ashroot.md)+and the complete opening/closing transport left open by
+[deletion risk](../../research/experiments/2026-11-07-after-batch12-risk-priorities/collections-ashroot.md)
+and the complete opening/closing transport left open by
 [batch 12](tree-publication-batch12.md). Product source is unchanged and the
-runtime-fix counter remains **2**. Final original qualification is pending
-independent review; assignments and source tests alone are not proof results.
+runtime-fix counter remains **2**. The original qualification and independent
+review below apply only to the declared phase scope.
 
 The [runner](../../tools/tree_deletion.py) selects complete original
 `open_entry`, `close_entry` and offset/geometry helpers from the pinned SDK
@@ -96,3 +97,30 @@ stop-on-fail protocol. This supplies no runtime counterexample. Native varied
 byte/probe diagnosis passed separately. The phase cut at `c66726b64` then passed
 all seven callers in 159.203 seconds, before the final neighbor/admission additions;
 that early result is not the final qualification or a complete deletion theorem.
+
+## Reviewed original cohort
+
+Qualified producer `d513d77506546c52c997bccf447f4a3560831946`, SDK at the
+unchanged pin above. Root independently reconsumed all four original artifacts,
+including exact source/staging/tool/environment/process declarations, complete
+source-authored obligations, report checks and native compiler/executable
+identities. All four authored file pins were also independently compared with
+the current source. This audit did not rerun proofs or native execution.
+
+| Original suite | Outcome | Seal SHA-256 |
+| --- | --- | --- |
+| `body-control-68d45594` | Resealed omitted opening key shift rejected | `efb435822e94d44e7552d58b3a8d10068468b14f0ef1ff447d01f32ba283f788` |
+| `native-959f9a4a` | Pinned compilation and full-helper finite scenarios exit 0 | `a48c3fde10562386bc50d4316927fc55eb25db0d340f673bcd48a3ddd84c21ad` |
+| `proof-6caa61ed` | Seven callers: 46 assertions and one reached cover; 3,944 total checks admitted | `081b093d762ab34c10e7d4eaa0111b99c9649d034bab088c4c76ee6e387f61f3` |
+| `negative-ec5655ef` | Exactly one designated assertion fails; other checks admitted | `5044bd0f9a53b1fb39a9c3af6b16c6de1492d5cd84499071bd50769731e5bb36` |
+
+Original directories begin `verification/tmp/tree-deletion-20261107T1235`
+(positive: `123553`, negative: `123937`) in
+`playground/verification-20261107-13/b-deletion/`. Cohort map
+`verification/tmp/tree-deletion-20261107T123954Z-cohort-98041cea/map.json` has
+SHA-256 `9d3bb6177cc15dca4662f4e0585a173e1dbb26c4488abff5fcbde21251c9211e`.
+Positive solver time was 202.445 seconds across seven separate callers; the
+negative took 10.970 seconds. These are original-cohort timings, not a full
+verification duration or runtime performance measurement. Eight focused
+admission tests passed. Full deletion, physical owners and arbitrary layouts/
+counts remain open; generated evidence stays ignored and is removed after review.
