@@ -167,15 +167,33 @@ fn check(
     assert_eq!(a.v.len(), m.v.len());
     assert_eq!(a.q.len(), m.q.len());
     assert_eq!(a.l.len(), m.l.len());
-    for (v, key) in a.v.iter().zip(&m.v) {
+    let mut actual = a.v.iter();
+    for key in &m.v {
+        let v = actual.next().expect("sequence iterator ended before model");
         inspect(&v, *key);
     }
-    for (v, key) in a.q.iter().zip(&m.q) {
+    assert!(
+        actual.next().is_none(),
+        "sequence iterator has unmodeled edges"
+    );
+    let mut actual = a.q.iter();
+    for key in &m.q {
+        let v = actual.next().expect("sequence iterator ended before model");
         inspect(&v, *key);
     }
-    for (v, key) in a.l.iter().zip(&m.l) {
+    assert!(
+        actual.next().is_none(),
+        "sequence iterator has unmodeled edges"
+    );
+    let mut actual = a.l.iter();
+    for key in &m.l {
+        let v = actual.next().expect("sequence iterator ended before model");
         inspect(v, *key);
     }
+    assert!(
+        actual.next().is_none(),
+        "sequence iterator has unmodeled edges"
+    );
     for (owner, key) in anchors {
         assert_eq!(identity(owner), *key);
         blobs[key].check(owner, br[key]);
