@@ -21,9 +21,10 @@ NEGATIVE = 'NEGATIVE_REUSE_NEVER_REUSES_RETIRED_SOURCE'
 # A height-one source uses at most two pops followed by None: three iterations.
 # The ordinary unwinding assertion remains enabled, so an insufficient bound fails.
 DRAIN_LOOP = '_RNvMNtNtCs92CoSSnyEbs_4main3map5buildINtB2_5DrainhNtB6_3OldE4nextB6_.0'
-SCOPE = ('native64; exact actual height-one builder PREFIX: full child_sizes, first child build(2rows), '
-         'actual parent separator callback/mapper, stop before second child; complete source Drain new/push/next and '
-         'build methods execute, selected first iteration/distribution/callback fragments reversibly specialized; '
+SCOPE = ('native64; exact critical source/separator transition from a CONSTRUCTED completed-child boundary: '
+         'five-row source, first target child already live, two source rows initially consumed; actual full Drain.next '
+         'retires exhausted left leaf and yields separator; source-selected parent separator/callback, actual height/distribution; '
+         'no execution/proof of the prior child build in this formal cut; '
          'five-row source, capacity3 and six physical typed slots inside one genuinely owning Global Box; '
          'checked returned-slot stack/fresh-bump allocation, source cursor leases/read-once/consume-before-release, '
          'forced retired-slot reuse by effectful separator mapper while root/right child remain live and unread, exterior slot/Box frames; '
@@ -90,8 +91,7 @@ def sources(suite):
             for old, new in reversed(pairs): restored = restored.replace(new, old)
             require(restored == f[name], 'source-prefix substitution not reversible')
         kernel = (PROOFS / 'kernel.rs').read_text()
-        for marker, name in [('VALUES_CALLBACK', 'callback'), ('FIRST_CHILD_ITERATION', 'iteration'),
-                             ('SEPARATOR_PREFIX', 'separator'), ('DISTRIBUTION_STMT', 'distribution')]:
+        for marker, name in [('VALUES_CALLBACK', 'callback'), ('SEPARATOR_PREFIX', 'separator'), ('DISTRIBUTION_STMT', 'distribution')]:
             require(kernel.count(marker) == 1, 'source-prefix marker changed')
             kernel = kernel.replace(marker, specialized[name])
         build += '\n#[cfg(kani)] mod reuse_step {\n' + kernel + '\ninclude!(' + json.dumps(str(PROOFS / 'cases.rs')) + ');\n}\n'

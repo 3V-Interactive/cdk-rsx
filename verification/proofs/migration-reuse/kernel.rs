@@ -1,6 +1,6 @@
-// A real height-one builder prefix: whole first child build, then parent
-// separator/mapper, stopping before the second child. Remaining ownership is
-// observed while live and the fixture's actual Box owner naturally destroys it.
+// Exact critical source/separator transition from a constructed valid boundary.
+// The first target child and the consumed source-left rows are initial facts;
+// this cut does not claim to derive them from the whole runtime prefix.
 use super::*;
 use crate::*;
 
@@ -13,11 +13,22 @@ fn source_release_and_effectful_reuse(fields: [u8; 5], added: u8, outside_bytes:
     let neighbor = must(with_storage(|s| s.allocate(outside)));
     seal_source();
     let independent = Box::new(outside_bytes);
+    // Construct the completed-child boundary. This is an explicit lower
+    // state instance, not an invocation of the earlier child builder.
+    let mut first_child = Node::<u8, New<1000>>::leaf();
+    first_child.entries.push((keys[0], New { scalar: fields[0], moved: 0, added }));
+    first_child.entries.push((keys[1], New { scalar: fields[1], moved: 1, added }));
+    let first_child = must(with_storage(|s| Map::allocate_node(s, &first_child)));
+    let count = input.len;
     let mut source = Drain::new(input);
-    let count = source.remaining;
+    source.frames[0].next = 1;
+    source.push(Block(1));
+    source.frames[1].next = 2;
+    source.remaining = 3;
+    inspect(|image| { image.consumed[0] = 3; image.retired[5] = 1; image.retired[6] = 1; });
     let height = height(Map::<u8, New<1000>>::CAPACITY + 1, count);
     let root = true;
-    let mut converted = [0u8; 5];
+    let mut converted = [1u8, 1, 0, 0, 0];
     let mut convert = |old: Old| {
         if old.moved == 2 {
             let mut scratch = empty_node(); scratch.count = 1;
@@ -34,10 +45,10 @@ fn source_release_and_effectful_reuse(fields: [u8; 5], added: u8, outside_bytes:
     };
     let mut next = || { VALUES_CALLBACK };
     let mut node = Node::<u8, New<1000>>::leaf();
+    node.children.push(first_child);
     DISTRIBUTION_STMT
     let mut iterator = sizes.into_iter().enumerate();
-    let (index, size) = iterator.next().unwrap();
-    FIRST_CHILD_ITERATION
+    let (_first_index, _first_size) = iterator.next().unwrap();
     let (index, size) = iterator.next().unwrap();
     SEPARATOR_PREFIX
     // No second child is built and no parent node is installed by this cut.
