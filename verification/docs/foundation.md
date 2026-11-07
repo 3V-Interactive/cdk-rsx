@@ -96,6 +96,11 @@ Arena, allocator and full database/Store refinement remain separate gaps. The
 batch report and scope notes preserve original producers, native complements,
 source specializations, imported laws and unsupported or capped diagnostics.
 
+Generic tree split and the local root-publication tail now preserve actual
+stored byte planes and a supplied existing-edge partition in one logical
+namespace. New node/parent-edge physical authority, full insertion shifts,
+ordering, rotations/merges and arbitrary tree histories remain open.
+
 ## Dependency order
 
 | Brick | Required guarantee | Current frontier | Downstream consumers |

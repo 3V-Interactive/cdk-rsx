@@ -83,20 +83,21 @@ ranked target. The previous completed checkpoint is [batch 11](parallel-batch11.
 | F | [Owning adapters and public callbacks](workstreams/ashroot-adapters-batch12.md): ten originals independently reconsumed at producer `87a9fea3044250203e935ef7c17374c219963b81`; merged as `8f1325380`. Five positive formal callers, two exact negatives, two source controls and six native application cases have separate outcomes. | Actual fused bodies/SDK Box under Global and a safe one-key Entry-law seam; actual callback guard graph with supplied decoded-read/provider identity. General Map/retained allocator, SlotArena, Hylix carriers and full database/Store/backend refinement remain open. |
 | G | [Generated owning fields](workstreams/generated-owners-batch12.md): ten originals independently reconsumed at producer `d7c812a14fd0bed15aaf91c92cbc663c4d53f95e`; merged as `96b6871c8`. Authenticated emitted Pair/Empty methods, actual loan control and natural cleanup pass 49 assertions and five covers; exact raw-Drop/source controls and six native cases remain separate. | Formal arities zero/two, two Box-backed Storage slots and explicit unsafe ownership/Codec leaves. The marker certifies fieldwise retirement; actual derived retirement performs it. Arbitrary arity/recursion, physical Arena refinement, full Store/provider and IC rollback remain open. |
 | H | [Minima directories](workstreams/minima-wrappers-batch12.md): five originals independently reconsumed at producer `495216378cbe90d54c972dc29af6bffe104488be`; merged as `f2b5174cf`. Complete new/get/push/truncate preserve the arbitrary inline/spill sequence and unused inline entries: seven files, 29 goals and 36 leaves. | Explicit Copy-repeat normalization, four private Page/std laws and Global allocator seam. Physical page ownership and actual mutable Rc/RefCell/shared-provider refinement remain open; complete-SDK native cases and three capped graph pilots retain separate scopes. |
+| I | [Generic tree split and publication](workstreams/tree-publication-batch12.md): eight originals independently reconsumed at producer `60aef1f2ddd710b1036a8d05c60520038f7d8626`; merged as `7a2529e80`. Actual generic-width split/root-tail callers conserve supplied existing-edge fragments and exterior byte/logical frames: 58 reports, 248 goals and 547 leaves. | Source specialization, successful byte Storage and complete same-origin codec/owner interpretation. Fresh node/parent-edge physical authority, arbitrary `open_entry` shift, complete tree ordering/history, rotations/merge/collapse and allocator/Arena refinement remain open. |
 | K | [Hylix descriptor replacement](workstreams/hylix-histories-batch12.md): five originals independently reconsumed at producer `c4abdaa662798fb2bf6f27cce52fd4bed60ea40f`; merged as `433e5ce15`. Exact relinking plus a checked replacement client preserves reciprocal links, domain/exterior metadata and protected-island geometry: 43 goals and 51 leaves. | Exclusive descriptor-map/read-write-success projection and three private std laws. Numeric namespace conveys no physical capability; actual cache/provider, allocator construction, full claim/retire/publish and arbitrary physical histories remain open. |
 | L | [Allocator entry and resize tail](workstreams/allocator-entry-batch12.md): twelve originals and their aggregate independently reconsumed at producer `eec2e979835fff9375876cc869dcf89c8217ef05`; merged as `8ce1b6ac4`. Zero-size entry checks all 64×64 alignment pairs; the generic supplied-allocation tail closes 47 goals. | The tail consumes a supplied image loan and next allocation. Nonempty backend dispatch, prefix preservation, owner transfer and alignment remain open; five original raw targets are unproved. Native full-SDK cases and the capped nonempty pilot retain separate scopes. |
 
-Tree publication, Nyxus allocation histories and relationship deletion are in
-progress. All thirteen lanes have started.
+Nyxus allocation histories remain in progress. Relationship-deletion originals
+passed root audit and await notes closure. All thirteen lanes have started.
 Shared-slice admission reconstructs
 complete canonical declarations and stages. Store and WorkingSet environment
 hardening was independently reviewed and replayed at
 `6cc06ace6a792184fefbd55a715281bba09c7e11`: eight Store and nine WorkingSet
 artifacts retain the same scopes, with complete deterministic subprocess
 environments. That follow-up merged as `145b7d9a8`; the initial identities above
-remain historical. All 173 focused integration tests pass. The Hylix and
+remain historical. All 198 focused integration tests pass. The Hylix, tree and
 generated-owner synthetic native fixtures use private provisioned SDK boundaries;
 integration setup fixes leave qualified proof/runner algorithms unchanged.
-The ten merged
+The eleven merged
 lanes' worktrees and generated evidence are removed after audit. No SDK
 implementation changed. Runtime-fix counter: **2**.
