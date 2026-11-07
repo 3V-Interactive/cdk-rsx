@@ -49,8 +49,8 @@ class MinimaWrappersAdmission(unittest.TestCase):
         for mutation in ('body', 'symlink'):
             with self.subTest(mutation=mutation), tempfile.TemporaryDirectory() as name:
                 output = Path(name)
-                files, _ = subject.stage(output, 'release')
-                subject.verify_stage(output, 'release')
+                files, _ = subject.stage(output, 'phase')
+                subject.verify_stage(output, 'phase')
                 path = output / 'storage.rs'
                 if mutation == 'body':
                     path.write_text(path.read_text().replace('self.0.inner.provider_live.set(false);',
@@ -62,7 +62,7 @@ class MinimaWrappersAdmission(unittest.TestCase):
                     path.rename(original)
                     path.symlink_to(original)
                 with self.assertRaisesRegex(RuntimeError, 'canonical source changed'):
-                    subject.verify_stage(output, 'release')
+                    subject.verify_stage(output, 'phase')
 
     def test_complete_source_obligations_are_required(self):
         for suite in subject.SUITES:
@@ -115,9 +115,9 @@ class MinimaWrappersAdmission(unittest.TestCase):
         with tempfile.TemporaryDirectory() as name:
             output=Path(name)
             _,environment=subject.proof_environment(output)
-            original={'command':subject.proof_command(output,'release'),'environment':environment,
+            original={'command':subject.proof_command(output,'phase'),'environment':environment,
                       'manifest_sha256':subject.kani.sha(subject.MANIFEST),'cwd':str(subject.ROOT)}
-            subject.validate_proof_declaration(original,output,'release')
+            subject.validate_proof_declaration(original,output,'phase')
             for mutation in ('cap','checks','cwd','wrapper','install'):
                 metadata=copy.deepcopy(original)
                 if mutation=='cap':metadata['command'][metadata['command'].index('90s')]='180s'
@@ -126,12 +126,12 @@ class MinimaWrappersAdmission(unittest.TestCase):
                 if mutation=='wrapper':metadata['environment']['RUSTC_WRAPPER']='foreign'
                 if mutation=='install':metadata['environment']['RUSTUP_AUTO_INSTALL']='1'
                 with self.subTest(mutation=mutation),self.assertRaises(RuntimeError):
-                    subject.validate_proof_declaration(metadata,output,'release')
+                    subject.validate_proof_declaration(metadata,output,'phase')
 
     def test_dirty_checkout_refuses_before_tool_authentication(self):
         with patch.object(subject.run_receipt,'checkout',side_effect=RuntimeError('dirty checkout')), \
              patch.object(subject.kani.kani_install,'capture') as capture:
-            with self.assertRaisesRegex(RuntimeError,'dirty checkout'):subject.run('release')
+            with self.assertRaisesRegex(RuntimeError,'dirty checkout'):subject.run('phase')
             capture.assert_not_called()
 
 

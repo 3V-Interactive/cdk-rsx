@@ -27,15 +27,18 @@ MANIFEST = Path(__file__).with_suffix('.toml')
 MEMORY = [kani.PLATFORM / 'memory.rs', *[kani.PLATFORM / ('memory/' + name + '.rs')
            for name in ('error', 'region', 'page_pool')]]
 SUITES = {
-    'phase': ('positive.rs', {'storage::proofs::actual_no_growth_wrapper_rejoins_backend_after_live_mutable_loan'}),
-    'release': ('positive.rs', {'storage::proofs::actual_last_shared_wrapper_drops_provider_exactly_once'}),
-    'release-negative': ('negative.rs', {'storage::proofs::negative_hylix_pin_destroys_provider_early'}),
+    'phase-owner-research': ('positive.rs', {'storage::proofs::actual_no_growth_wrapper_rejoins_backend_after_live_mutable_loan'}),
+    'release-research': ('positive.rs', {'storage::proofs::actual_last_shared_wrapper_drops_provider_exactly_once'}),
+    'release-owner-negative': ('negative.rs', {'storage::proofs::negative_hylix_pin_destroys_provider_early'}),
 }
-NEGATIVES = {'release-negative': ('negative_hylix_pin_destroys_provider_early', 'NEGATIVE_CONTROL_MINIMA_WRAPPER_EARLY_RELEASE')}
+NEGATIVES = {'release-owner-negative': ('negative_hylix_pin_destroys_provider_early', 'NEGATIVE_CONTROL_MINIMA_WRAPPER_EARLY_RELEASE')}
+SUITES.update({'phase':('phase.rs',{'storage::proofs::actual_live_provider_mutable_loan_and_natural_view_drop'}),
+               'release-negative':('phase.rs',{'storage::proofs::negative_live_view_drop_releases_provider'})})
+NEGATIVES['release-negative']=('negative_live_view_drop_releases_provider','NEGATIVE_CONTROL_MINIMA_VIEW_DROP_RELEASES_PROVIDER')
 SCOPE = ('native64 source-selected unchanged Shared/Arena/HylixMemory/ProviderLease methods and actual Rc/RefCell/Cell/natural Drop; '
          'Global represents Nyxus allocator origin only; one actual initialized two-page exclusive slice, exact supplied header/domain7, '
          'one LIVE physical-slot11/linear mapping, empty owner table and longer-lived retained Root fixture; relating provider teardown to surviving Root, not final Root destruction; no-growth public wrapper under a real mutable backend loan, '
-         'backend return and last-wrapper provider destruction; supplied installed-state/resource origin, '
+         'live borrowed Arena phase with natural Hylix view Drop; no final Shared/provider/Root destruction theorem; supplied installed-state/resource origin, '
          'no arbitrary directory/physical allocation history, retained Nyxus origin, Wasm/IC or complete Minima theorem')
 
 
@@ -223,7 +226,7 @@ def body_control():
     original=run_receipt.checkout(ROOT)
     paths,output=inputs(),directory('body-control')
     before=snapshot(paths)
-    files,_=stage(output,'release')
+    files,_=stage(output,'phase')
     path=output/'storage.rs'
     anchor='self.0.inner.provider_live.set(false);'
     source=path.read_text()
@@ -232,7 +235,7 @@ def body_control():
     files['storage.rs']=kani.sha(path)
     receipt=run_receipt.write(ROOT,output,{**original,'sources':before,'staged':files,'binaries':{},
         'control':'resealed wrong final provider-live state'})
-    try:verify_stage(output,'release')
+    try:verify_stage(output,'phase')
     except RuntimeError as error:
         kani.require(str(error)=='Minima wrappers canonical source changed','Unrelated body rejection')
         receipt.verify()
@@ -266,7 +269,7 @@ def audit(output, seal):
         kani.validate_run(output, 'minima-wrappers-' + suite, code, manifest=inventory)
         validate_report(json.loads((output / 'result.json').read_text()), suite, code, inventory)
     else:
-        files,_=staged('release')
+        files,_=staged('phase')
         files['storage.rs']=files['storage.rs'].replace(b'self.0.inner.provider_live.set(false);',b'self.0.inner.provider_live.set(true);')
         kani.require(all(run_receipt.regular(output / name) and (output / name).read_bytes() == data
                          for name, data in files.items()), 'Body-control exact mutation changed')
@@ -287,7 +290,7 @@ def main():
             return
         artifacts = []
         if args.suite in ('all', 'body-control'): artifacts.append(body_control())
-        for suite in SUITES if args.suite == 'all' else (() if args.suite=='body-control' else (args.suite,)):
+        for suite in ('phase','release-negative') if args.suite == 'all' else (() if args.suite=='body-control' else (args.suite,)):
             artifacts.append(run(suite))
         for output, seal in artifacts: audit(output, seal)
         print('MINIMA_WRAPPERS_COHORT', json.dumps({str(output): seal for output, seal in artifacts}), flush=True)
