@@ -9,18 +9,21 @@ from rust_source import complete_item
 ROOT = kani.ROOT
 PROOFS = ROOT / 'verification/proofs/hylix-cache-coalescing'
 PIN = Path(__file__).with_suffix('.toml')
-METHODS = (*prior.METHODS, 'fn release_slab(', 'fn remove_list(', 'fn insert_list(', 'fn free_bin(')
+METHODS = (*prior.METHODS, 'fn release_slab(', 'fn remove_list(', 'fn insert_list(', 'fn free_bin(',
+    'fn address(', 'fn descriptor(', 'fn admitted_class(')
 OWNER = prior.PROOFS / 'kani/support.rs'
 OWNER_ITEMS = ('struct Image {', 'unsafe impl Memory for Image', 'fn same(', 'fn disk(')
 SUITES = {
     'tail': ('positive.rs', {'arena::proofs::actual_collision_coalescing_tail_publication_and_token_boundary'}),
     'negative': ('negative.rs', {'arena::proofs::colliding_coalescing_does_not_preserve_old_descriptor_counter'}),
+    'byte-frame': ('frame.rs', {'arena::proofs::supplied_owning_image_write_frames_every_exterior_byte'}),
 }
 NEGATIVE = 'NEGATIVE_COLLIDING_COALESCING_KEEPS_OLDER_BACKING_COUNTER'
 SCOPE = ('native64 actual Arena/Slab/Allocator/Block, cache16 and complete slab/save_slab/flush_slab/publish_slabs '
     'with release_slab/list/retirement kernels; one supplied coherent 8KiB initialized owner and writable IO frame, '
     'colliding descriptor IDs4096/5120, dirty canonical overlay, one free-left/tail-retreat graph; '
-    'counter cases7/11 or24-bit exhaustion, one arbitrary byte position/value and separately owned foreign frame; '
+    'counter cases7/11 or24-bit exhaustion, selected arbitrary payload byte6200 and separately owned foreign frame; '
+    'independent actual supplied Image::write arbitrary-byte exterior-frame kernel; '
     'exact retirement/publication/token validation only, not arbitrary histories/graphs, production WorkingSet, '
     'full deallocate/header invalidation, allocation origin, compiler/VM/IC authority or rollback')
 NATIVE_SENTINEL = b'HYLIX_CACHE_COALESCING_NATIVE_32768\n'
@@ -48,7 +51,7 @@ def manifest():
 def selected():
     source = prior.ARENA.read_text()
     parts = {m:complete_item(source,m) for m in (*prior.DECLARATIONS,*METHODS)}
-    constants = prior.selected_arena()[0] # Also checks actual cache geometry.
+    prior.selected_arena() # Also checks actual cache geometry.
     start = source.index('const MAGIC:'); end = source.index('#[derive(Clone, Copy)]\nstruct Header')
     parts['constants'] = source[start:end]
     parts.update({'owner:'+m:complete_item(OWNER.read_text(),m) for m in OWNER_ITEMS})
@@ -67,7 +70,7 @@ def sources(suite):
         + '\nimpl<M:Memory> Arena<M> {\n' + '\n'.join(parts[m] for m in METHODS) + '\n}\n'
         + '\nmod proofs {use super::*;\n' + '\n'.join(parts['owner:'+m] for m in OWNER_ITEMS)
         + '\ninclude!(' + json.dumps(str(PROOFS/'support.rs')) + ');\n')
-    if suite != 'negative': arena += 'include!('+json.dumps(str(PROOFS/'checked.rs'))+');\n'
+    if suite in ('tail','native'): arena += 'include!('+json.dumps(str(PROOFS/'checked.rs'))+');\n'
     arena += 'include!('+json.dumps(str(PROOFS/('native.rs' if suite=='native' else SUITES[suite][0])))+');\n}\n'
     if suite=='native': arena+='pub fn run(){proofs::run()}\n'
     constant = next(l for l in prior.LIB.read_text().splitlines() if l.startswith('pub const HYLIX_FORMAT:'))

@@ -30,6 +30,9 @@ product_sha256 = "4b63654dc1d5baaeba927ba3ac7b4ec0bc5422ba0f591b614e849c552c2699
 "fn remove_list(" = "e397275e4c00cc03c87685502954200104114092c6b75fcfafb2549159e17de3"
 "fn insert_list(" = "bfbe36dadd0d1ed6c4e777ef787b4bd203730003cb4a46ebe97612291a1d2a3d"
 "fn free_bin(" = "ea8f7b959d54b2fe01e0c2ab9c307cd62a9d0d803859315344e69b28c15395f1"
+"fn address(" = "98c63a427abd57ce2939d96cda5acb41f7dede73b7b96290df48b38e027ce8dc"
+"fn descriptor(" = "eef8235876aa552bb06b98bfa328e14d486ca6ce7a814f23ab3cf4545aa84af1"
+"fn admitted_class(" = "140f06f9b0796f55f3c601103bd1a32d22b4d52f2aaaf86b54773d6c1b572049"
 "constants" = "84c872f55d0c106ecb976318d82aa214165f8e0bc6c32c76b1b94a52ee6bbe4f"
 "owner:struct Image {" = "c72deff3d7ea58ca0be0bab3d085cc92b59171a54e27ea948c540119cc3ad877"
 "owner:unsafe impl Memory for Image" = "621e4a405becf64c91ab47c0c1dd9507b286e2ea3a68f0405315b841500f5928"
@@ -37,10 +40,11 @@ product_sha256 = "4b63654dc1d5baaeba927ba3ac7b4ec0bc5422ba0f591b614e849c552c2699
 "owner:fn disk(" = "6bd6951a8019e901b5f12a4724e5dad39c69e23a115c5bbd4dda7aa66af5ddb2"
 
 [files]
-"hylix-cache-coalescing/checked.rs" = "8a636f2fd8d8bfcf4e63490ef14a6a3a01374f1db62393f6d6b3f8a228aa336a"
+"hylix-cache-coalescing/checked.rs" = "9cfd193efa4fa9cf72c0647172cd71bf9221900553fd25591aad2a2cdd277e08"
+"hylix-cache-coalescing/frame.rs" = "b870a8bf3194f526a9326b97106d181ba275c3c36971abff5903f58d644b03e1"
 "hylix-cache-coalescing/native.rs" = "5c18e20b03358d6a6c0a091fe26664c207e1b87e89745997767fd9e9982ce9a6"
 "hylix-cache-coalescing/negative.rs" = "5a27660a7e7292d61b19e6842f60b0d0bfef8ad8df7becf3db0f550763bdb70b"
-"hylix-cache-coalescing/positive.rs" = "d52260b23e59c02f353cf85959a1fc77ad49fdd7b7546f5533bd1f041e6d8fd4"
+"hylix-cache-coalescing/positive.rs" = "6cbbfcb580bc6c881f6424becf75f2391eb21d7856400c0f77819c7ef9209d70"
 "hylix-cache-coalescing/support.rs" = "1a9b5abc2da7281a1a215dbe6efc3c7ae01779166ef0341f064f9c7603046831"
 "hylix-histories/kani/support.rs" = "0a2866377b1777545ddca4ac13df498e7c8c1b520790427511c96e23c515f328"
 "hylix-histories/kani/provider.rs" = "a13a7fa2f39c2f14b08a3b82b029c0a10d91b57e6bc35bc9fd9ad76876d19c32"
@@ -50,3 +54,6 @@ product_sha256 = "4b63654dc1d5baaeba927ba3ac7b4ec0bc5422ba0f591b614e849c552c2699
 
 [suites."hylix-cache-coalescing-negative"]
 "arena::proofs::colliding_coalescing_does_not_preserve_old_descriptor_counter" = ["hylix-cache-coalescing/negative.rs::colliding_coalescing_does_not_preserve_old_descriptor_counter"]
+
+[suites."hylix-cache-coalescing-byte-frame"]
+"arena::proofs::supplied_owning_image_write_frames_every_exterior_byte" = ["hylix-cache-coalescing/frame.rs::supplied_owning_image_write_frames_every_exterior_byte"]

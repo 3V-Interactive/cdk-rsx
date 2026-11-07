@@ -33,9 +33,15 @@ four cases `(7 or COUNTER_MAX, 11 or COUNTER_MAX)`; the earlier direct-row
 proof supplies broader 24-bit arithmetic coverage, not an implicit lifting
 of this physical cache caller.
 
-One arbitrary initialized byte at any of the image's 8192 positions checks
-the exact final descriptor bytes or exterior frame, including the live
-payload. A separate owning allocation checks foreign identity and bytes.
+The complete cache/coalescing caller observes an arbitrary byte value at
+the fixed live-payload position 6200. A separate lower kernel checks the
+unchanged actual owning image's 64-byte write with arbitrary input bytes,
+an arbitrary observation at any of 8192 positions and one of the three
+exact descriptor destinations. It checks exact selected byte effects or
+the exterior frame. The complete caller checks the exact sequence of those
+writes, but this is not a deductive contract import that lifts the whole
+caller to arbitrary initial byte positions. A separate owning allocation
+checks foreign identity and bytes.
 These are actual safe Rust owners in the native64 verifier model. Initial
 provider ownership, valid image layout and coherent supplied metadata remain
 premises; this is not a proof of production WorkingSet, arbitrary graphs or
@@ -59,3 +65,11 @@ python3 -B verification/tools/hylix_cache_coalescing.py audit --output /original
 
 Generated output stays under ignored `verification/tmp/`. Original producer
 artifacts and seals remain available for independent integration review.
+
+The initial whole-image caller at `ccfc17b6b` reached the unchanged 90-second
+Kani harness cap (90012ms, exit 1, no checks qualified). Its original run is
+`hylix-cache-coalescing-20261107T194811Z-tail-fb084157`; no theorem or seal is
+exported from it. The full selected-method native complement did pass all
+32768 scenarios at that source. The revised caller separates the exact
+scalar cache/coalescing trace and fixed payload frame from the arbitrary-byte
+lower write kernel. No budget, production method or safety check changed.
