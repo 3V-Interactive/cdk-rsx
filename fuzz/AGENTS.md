@@ -12,8 +12,10 @@ bytes, exact live layouts/identities and expected refusal semantics. Do not read
 uninitialized payload or poison allocator metadata. A native caught panic is
 not rollback: discard any failed state and start a fresh input.
 
-No PocketIC. Root owns builds and private caches; workers author their assigned
-files without launching concurrent Cargo builds or installing tools. Keep the
-pinned SDK compiler, offline/reproducible dependency controls and fixed seeds.
+No PocketIC. One process owns each build target/cache. Assigned worktrees may
+build with their own fuzz/tmp/ caches; never share writable caches across them.
+Workers may adjust local wiring to validate assigned targets, but root owns the
+committed manifests, lockfile, target registration and runner integration.
+Keep the pinned SDK compiler, offline dependency controls and fixed seeds.
 Commit harnesses, Cargo.lock, authored hex seeds and reduced regression cases;
 ignore generated corpus, crash artifacts, logs, binaries and caches in tmp/.
