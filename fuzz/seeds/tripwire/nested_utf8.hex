@@ -1,0 +1,6 @@
+# sequence, child fields, two list entries and trailing bytes
+ff ff 01 00 01 03 00 01 02 03 00 7f ff
+02
+02 00 00 02 01 02 02 80 ff
+03 00 01 01 02 01 41
+03 00 7f ff

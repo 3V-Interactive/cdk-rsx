@@ -1,0 +1,5 @@
+# Long text/body; incomplete operands become zero. Flags/bounds also get mutated.
+80 00 00 00 00 00 00 00 01 00 20
+02 01 00 03 02 01 00 03 02 01 00 03 02 01 00 03
+02 01 00 03 02 01 00 03 02 01 00 03 02 01 00 03
+60 ff 80 01

@@ -11,7 +11,8 @@ import tomllib
 
 ROOT = Path(__file__).resolve().parent
 TMP = ROOT / "tmp"
-TARGETS = ("page_pool", "heap", "vec_memory", "hylix")
+TARGETS = tuple(target["name"] for target in tomllib.loads((ROOT / "Cargo.toml").read_text())["bin"]
+                if target["name"] != "smoke")
 CARGO_FUZZ_VERSION = "0.13.2"
 
 
@@ -74,7 +75,11 @@ def build_smoke(env):
     selected = {**env, "CARGO_TARGET_DIR": str(TMP / "smoke-target")}
     call([cargo(env), "build", "--release", "--locked", "--offline", "--bin", "smoke",
           "--manifest-path", ROOT / "Cargo.toml"], selected)
-    return TMP / "smoke-target" / selected["CARGO_BUILD_TARGET"] / "release/smoke", selected
+    binary = TMP / "smoke-target" / selected["CARGO_BUILD_TARGET"] / "release/smoke"
+    registered = subprocess.check_output([str(binary), "--list"], env=selected, text=True).splitlines()
+    if set(registered) != set(TARGETS):
+        raise RuntimeError("Cargo fuzz targets and native smoke registration differ")
+    return binary, selected
 
 
 def decode_hex(path):
