@@ -1,7 +1,7 @@
 [files]
-"ashroot-schema-integrity/contracts.rs"="77c61d964eb52871d55a4230272fba482970d26a273966430d8e24d819614ce9"
+"ashroot-schema-integrity/contracts.rs"="725f2129e64d0cceb892635e1a5a7b85f69a0b9cbc770a3d27c1617c2f2a7a1f"
 "ashroot-schema-integrity/negative.rs"="dd2edd346d4810e04630067ae5f3ee2b8d2320fcd482e0fa3071f652bca630f8"
-"ashroot-schema-integrity/proofs.rs"="fe09240e675e5630cb8f7a47fd9e937be71f8c1a11c5e8df06f6720034c5898a"
+"ashroot-schema-integrity/proofs.rs"="f7566889870f08d96492c69fedc27d7bad2533e4455495339f60aa029299b30d"
 
 [suites.ashroot-schema-integrity-rebuild]
 "proofs::actual_rebuild_exact_traversal"=["ashroot-schema-integrity/proofs.rs::actual_rebuild_exact_traversal","ashroot-schema-integrity/contracts.rs::insert"]

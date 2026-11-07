@@ -56,7 +56,7 @@ struct Permit;const PERMIT:Permit=Permit;
 trait Access{}struct Read;impl Access for Read{}
 type Reference<'a>=&'a State;
 struct Backend;
-impl Backend {fn read<T>(_:&Permit,state:Reference<'_>,_:&impl Access,read:impl FnOnce(&State)->Result<T>)->Result<T>{read(state)}}
+impl Backend {fn read<S,T>(_:&Permit,state:&S,_:&impl Access,read:impl FnOnce(&S)->Result<T>)->Result<T>{read(state)}}
 #[derive(Clone,Copy,Debug,PartialEq,Eq)]
 struct Handles { tables:[[bool;N];3] }
 struct All;
@@ -90,3 +90,11 @@ impl Edges {
   assert!(self.count<N,"REVERSE_OUTPUT_CAPACITY");self.entries[self.count]=Some(edge);self.count+=1;Ok(())
  }
 }
+
+// The parent schemas have no incoming indexes; the complete compiled group
+// still visits both table heads and reaches the middle indexed child.
+struct EmptyState{indexes:()}
+struct EmptyHead<const P:usize>;struct NoIndexes;struct End;struct Last;struct Middle;struct Children;
+type LastHandles<'a>=(&'a EmptyState,());
+type MiddleHandles<'a>=(&'a State,LastHandles<'a>);
+type ChildHandles<'a>=(&'a EmptyState,MiddleHandles<'a>);

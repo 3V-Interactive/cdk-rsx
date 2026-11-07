@@ -66,7 +66,8 @@ fn actual_compiled_reverse_dispatch() {
  let rows:Rows=kani::any();let mut ctx=context();let built=rebuild(rows,&mut ctx,Limits{rows:3,edges:6,bytes:0});
  if let Ok(state)=built {
   let table:usize=kani::any();let key:u8=kani::any();let mut edges=Edges::new();
-  let result=Head::incoming(&state,&Read,RowId{table,key},&mut|edge|edges.push(edge));
+  let parent=EmptyState{indexes:()};let handles=(&parent,(&state,(&parent,())));
+  let result=Children::incoming(&handles,&Read,RowId{table,key},&mut|edge|edges.push(edge));
   assert!(result==Ok(()),"COMPILED_REVERSE_DISPATCH_COMPLETES");
   let mut position=0;
   for id in 0..N {
@@ -78,7 +79,7 @@ fn actual_compiled_reverse_dispatch() {
   }
   assert!(edges.count==position,"COMPILED_REVERSE_COMPLETE_NO_EXTRA_OR_MISSING_EDGES");
   for slot in position..N{assert!(edges.entries[slot].is_none(),"COMPILED_REVERSE_EXTERIOR_FRAME");}
-  let mut called=0;let refused=Head::incoming(&state,&Read,RowId{table,key},&mut|_|{called+=1;Err(Error::Limit)});
+  let mut called=0;let refused=Children::incoming(&handles,&Read,RowId{table,key},&mut|_|{called+=1;Err(Error::Limit)});
   assert!(refused==if position==0{Ok(())}else{Err(Error::Limit)},"COMPILED_REVERSE_VISITOR_REFUSAL_PROPAGATES");
   assert!(called==if position==0{0}else{1},"COMPILED_REVERSE_STOPS_AT_FIRST_VISITOR_REFUSAL");
   kani::cover!(table==2&&position==N,"NONHEAD_CASCADE_ALL_DEPENDENTS_REACHABLE");
