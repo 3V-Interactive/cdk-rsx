@@ -1,1 +1,4 @@
 product_sha256 = "ef8a693319b888f94a88c4d9fa24797a5bd367b06cec1e71bbd8a3ab50dfb291"
+
+[kani_files]
+"nyxus-histories/kani.rs" = "2db3e0d16dc2744648450f26e78796c9e6d510145f7b827e80310e821e6d2a4a"
