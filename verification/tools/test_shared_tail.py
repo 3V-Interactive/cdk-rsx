@@ -59,7 +59,7 @@ class SharedTailTests(unittest.TestCase):
                     output = Path(directory)
                     lane.stage(output, suite)
                     product = lane.product_obligations(output, suite)
-                    self.assertEqual(len(product), 1 if suite == 'origin' else 2)
+                    self.assertEqual(len(product), 2 if suite == 'origin' else 3)
 
     def test_no_assumption_stub_or_safe_origin_replacement(self):
         source = '\n'.join((lane.PROOFS / name).read_text() for name in ('support.rs', 'callers.rs', 'harnesses.rs', 'negative.rs'))
