@@ -1,0 +1,31 @@
+# Fill multiple capacity-three128-byte spans, free non-LIFO and reuse.
+# Header selects provider pages; six-byte commands follow.
+00
+# allocate128 #0 in mixed band
+00 00 17 03 20 80
+# allocate128 #1 in mixed band
+00 00 17 03 21 80
+# allocate128 #2 in mixed band
+00 00 17 03 22 80
+# allocate128 #3 in mixed band
+00 00 17 03 23 80
+# allocate128 #4 in mixed band
+00 00 17 03 24 80
+# allocate128 #5 in mixed band
+00 00 17 03 25 80
+# allocate128 #6 in mixed band
+00 00 17 03 26 80
+# release interior allocation
+03 02 00 03 51 80
+# release first allocation
+03 00 00 03 51 80
+# reuse a freed128-byte slot
+00 00 17 03 81 80
+# resize a surviving128-byte allocation to129
+02 01 18 03 63 80
+# clear all spans and return final page
+06 00 00 03 51 80
+# reuse after complete final-page return
+00 00 17 03 19 80
+# release reused allocation
+03 00 00 03 51 80

@@ -1,0 +1,29 @@
+# Eight direct pages exhaust the provider; resize refusal preserves old bytes.
+# Header selects provider pages; six-byte commands follow.
+00
+# allocate direct page #0
+00 00 41 0b 31 00
+# allocate direct page #1
+00 00 41 0b 32 1f
+# allocate direct page #2
+00 00 41 0b 33 3e
+# allocate direct page #3
+00 00 41 0b 34 5d
+# allocate direct page #4
+00 00 41 0b 35 7c
+# allocate direct page #5
+00 00 41 0b 36 9b
+# allocate direct page #6
+00 00 41 0b 37 ba
+# allocate direct page #7
+00 00 41 0b 38 d9
+# ninth direct allocation must be refused
+00 00 41 0b e1 80
+# moving resize to two pages has no free run
+02 03 44 0b b7 80
+# release one direct page
+03 01 00 03 51 80
+# reuse the exact free capacity
+00 00 41 0b 94 80
+# drain every direct run
+06 00 00 03 51 80
