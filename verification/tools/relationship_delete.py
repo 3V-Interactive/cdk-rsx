@@ -199,6 +199,7 @@ def creusot_staged(control=None):
  context=ashroot_planner.context((ROOT/'ashroot/src/lib.rs').read_text()).replace('pub enum Error {}','pub struct Error;')
  context=context.replace('#[derive(','#[derive(creusot_std::prelude::DeepModel)]\n#[derive(')
  context=context.replace('#[derive(creusot_std::prelude::DeepModel)]\n#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]\npub struct RowId<K>','#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]\npub struct RowId<K>')
+ context=context.replace('#[derive(creusot_std::prelude::DeepModel)]\n#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]\npub enum DeleteRule','#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]\npub enum DeleteRule')
  context=context.replace('pub struct RowId<K>','pub struct RowId<K: DeepModel<DeepModelTy: OrdLogic>>')
  declarations='\n'.join(ashroot_planner.declaration(source,m).replace('<K>','<K: DeepModel<DeepModelTy: OrdLogic>>',1) for m in ('pub struct Nullify<K> {','pub struct Dependent<K> {'))
  charge=complete_item(source,'fn charge(')
@@ -210,7 +211,7 @@ def creusot_staged(control=None):
  if control=='semantic':checked=checked.replace('fn null_step_checked<','#[ensures(result == Ok(()) ==> (^state).bytes == (*state).bytes)]\nfn null_step_checked<',1)
  proof='use super::*;use creusot_std::prelude::*;\n#[path="stdlib.rs"] mod stdlib;\n'+(PROOFS/'creusot/spec.rs').read_text()+'\n'+(B9/'charge.attrs').read_text()+charge.replace('fn charge(','fn charge_checked(',1)+'\n'+checked
  require(not re.search(r'\b(?:assume|conjure|external_body)\b',proof),'unchecked proof assumption')
- main='#![allow(dead_code,unused_imports)]\n#![recursion_limit="256"]\n#![feature(allocator_api)]\nuse creusot_std::prelude::{trusted,DeepModel,OrdLogic,Int,logic};\nuse std::collections::BTreeSet;\n'+context+'\n'+declarations+'\n'+(PROOFS/'creusot/models.rs').read_text()+'\n#[trusted]\n'+charge+'\n#[trusted]\n'+target+'\nmod proof;\n'
+ main='#![allow(dead_code,unused_imports)]\n#![recursion_limit="256"]\n#![feature(allocator_api)]\nuse creusot_std::prelude::{trusted,DeepModel,OrdLogic,Int,logic,pearlite};\nuse std::collections::BTreeSet;\n'+context+'\n'+declarations+'\n'+(PROOFS/'creusot/models.rs').read_text()+'\n#[trusted]\n'+charge+'\n#[trusted]\n'+target+'\nmod proof;\n'
  files={'src/lib.rs':main.encode(),'src/proof.rs':proof.encode(),'src/stdlib.rs':(B9/'stdlib.rs').read_bytes()}
  for name in ('Cargo.toml','Cargo.lock','why3find.json'):files[name]=(CARGO_BASE/name).read_bytes()
  return files,[arm,charge]
