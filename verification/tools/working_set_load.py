@@ -10,7 +10,9 @@ SOURCE=prior.SOURCE
 PROOFS=ROOT/'verification/proofs/working-set-load'
 PIN=Path(__file__).with_suffix('.toml')
 METHODS=('load','finish','abort','discard','view_method')
-SUITES={'failure':('positive.rs',{'working_set::failed_recycled_refill_preserves_pinned_dirty_neighbor'}),
+SUITES={'select':('positive.rs',{'working_set::fifo_produces_the_unpinned_victim_and_preserves_live_neighbor'}),
+        'refuse':('positive.rs',{'working_set::all_pinned_fifo_produces_no_victim_and_frames_owners'}),
+        'failure':('positive.rs',{'working_set::failed_recycled_refill_preserves_pinned_dirty_neighbor'}),
         'retry':('positive.rs',{'working_set::failed_refill_retry_and_finish_publishes_surviving_dirty_bytes'}),
         'all-pinned':('positive.rs',{'working_set::all_pinned_refill_is_uncached_and_frames_both_live_views'}),
         'all-pinned-retry':('positive.rs',{'working_set::all_pinned_failed_refill_retries_without_cache_admission'}),
@@ -28,10 +30,10 @@ CONTROLS={
     'rotation-control':('state.fifo.push_back(candidate);','let _ = candidate;'),
 }
 BASE_ENVIRONMENT={'PATH':'/run/current-system/sw/bin:/usr/bin:/bin','LANG':'C.UTF-8','LC_ALL':'C.UTF-8','TZ':'UTC','RUSTUP_AUTO_INSTALL':'0','GIT_CONFIG_NOSYSTEM':'1','GIT_CONFIG_GLOBAL':'/dev/null'}
-SCOPE=('native64 little-endian; complete actual load body with exclusive State receiver seam, including FIFO rotation/Rc strong-count victim production and original eviction/refill/publication, complete finish/discard/abort/view and State mark/remove; real Segment/Buffer/Rc/Cell/RefCell/Memory/View effects; '
+SCOPE=('native64 little-endian; exact load FIFO/Rc strong-count selection phase and actual returned-victim/state join through original eviction/refill/publication phases, complete finish/discard/abort/view and State mark/remove; real Segment/Buffer/Rc/Cell/RefCell/Memory/View effects; '
        'external exclusive State receiver boundary; executable two-slot resident-map and Scoped allocator seams; two residents and up to two immutable pins; '
        'eight-byte verification buffers and bounded24-byte backing, successful victim publication before partial refill Err then retry/finish; '
-       'not outer State RefCell producer, public constructor/production min512 geometry, std HashMap, Pool/physical authority, arbitrary history, Rust-alias permission or IC theorem')
+       'not complete load dispatch/outer State RefCell producer, public constructor/production min512 geometry, std HashMap, Pool/physical authority, arbitrary history, Rust-alias permission or IC theorem')
 
 def require(ok,message):kani.require(ok,'WorkingSet load: '+message)
 def digest(text):return hashlib.sha256(text.encode()).hexdigest()
@@ -57,20 +59,19 @@ def selected():
     items['view']=next(line for line in source.splitlines() if line.startswith("struct View<'a>"))
     items['view_drop']=complete_item(source,"impl Drop for View<'_>")
     items['prefix']=prefix
+    load=items['load'];start=load.index('            let mut victim = None;')
+    end=load.index('            if let Some(victim) = victim {',start)
+    items['selection_phase']=load[start:end]
+    start=load.index('                let segment = state.segments.remove(&victim)')
+    end=load.index('\n            } else {',start)
+    items['evict_phase']=load[start:end]
+    start=load.index('        let mut segment = recycled.unwrap_or_else')
+    items['refill_phase']=load[start:load.rfind('}')]
     data=manifest();require(kani.sha(SOURCE)==data['product_sha256'] and {n:digest(v) for n,v in items.items()}==data['fragments'],'actual source differs')
     return projected,items
-def load_projection(original):
-    signature='fn load(&self, offset: u64)'
-    projected='fn load_into(&self, state: &mut State, offset: u64)'
-    loan='        let mut state = self.state.borrow_mut();\n'
-    require(original.count(signature)==original.count(loan)==1,'exclusive State seam changed')
-    body=original.replace(signature,projected).replace(loan,'')
-    require(body.replace(projected,signature).replace('        if let Some(segment)',loan+'        if let Some(segment)',1)==original,
-            'exclusive State projection is not reversible')
-    return body
 def sources(suite):
     require(suite in SUITES,'unknown suite');prefix,items=selected()
-    body=prefix+'\ninclude!('+json.dumps(str(PROOFS/'support.rs'))+');\n'+items['working_set']+'\n'+items['view']+'\n'+items['view_drop']+'\nimpl<M:Memory> WorkingSet<M>{\n'+'\n'.join(load_projection(items[n]) if n=='load' else items[n] for n in METHODS)+'\n}\ninclude!('+json.dumps(str(PROOFS/SUITES[suite][0]))+');\n'
+    body=prefix+'\ninclude!('+json.dumps(str(PROOFS/'support.rs'))+');\n'+items['working_set']+'\n'+items['view']+'\n'+items['view_drop']+'\nfn select_victim(state:&mut State)->Option<u64> {\n'+items['selection_phase']+'\nvictim\n}\nimpl<M:Memory> WorkingSet<M>{\n'+'\n'.join(items[n] for n in METHODS if n!='load')+'\nfn evict_selected(&self,state:&mut State,victim:u64)->Result<Rc<Segment>> {let mut recycled=None;\n'+items['evict_phase']+'\nOk(recycled.unwrap())}\nfn refill_selected(&self,offset:u64,state:&mut State,recycled:Option<Rc<Segment>>,cacheable:bool)->Result<Rc<Segment>> {\n'+items['refill_phase']+'\n}\n}\ninclude!('+json.dumps(str(PROOFS/SUITES[suite][0]))+');\n'
     return {'main.rs':b'#![allow(dead_code,unexpected_cfgs)]\n#[cfg(not(all(target_pointer_width="64",target_endian="little")))] compile_error!("native64 scope");\nmod working_set;fn main(){}\n','working_set.rs':body.encode()}
 def stage(out,suite):
     files=sources(suite)

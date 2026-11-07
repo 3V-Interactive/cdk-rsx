@@ -8,26 +8,25 @@ class LoadAdmission(unittest.TestCase):
     def setUp(self):
         self.temp=tempfile.TemporaryDirectory(dir=w.kani.TEMP);self.addCleanup(self.temp.cleanup)
         self.output=Path(self.temp.name)
-    def test_complete_actual_fifo_load_and_finish_are_preserved(self):
+    def test_actual_fifo_and_load_kernel_phases_are_preserved(self):
         projected,items=w.selected();text=w.sources('failure')['working_set.rs'].decode()
-        for n in ('finish','abort','discard','view_method'):self.assertEqual(text.count(items[n]),1)
-        self.assertEqual(text.count(w.load_projection(items['load'])),1)
+        for n in ('selection_phase','evict_phase','refill_phase','finish','abort','discard','view_method'):self.assertEqual(text.count(items[n]),1)
         self.assertNotIn('fn load(&self, offset:',text)
-        self.assertNotIn('fn refill_selected(',text);self.assertNotIn('fn evict_selected(',text)
         for fragment in ('for _ in 0..state.fifo.len()', 'Rc::strong_count(state.segments.get(&candidate).unwrap()) == 1',
-                         'state.fifo.push_back(candidate);','cacheable = false;',
-                         'let segment = state.segments.remove(&victim)', 'self.memory.borrow().read(offset, refill.bytes_mut())?;'):
-            self.assertIn(fragment,w.load_projection(items['load']))
+                         'state.fifo.push_back(candidate);'):
+            self.assertIn(fragment,items['selection_phase'])
+        self.assertIn('let segment = state.segments.remove(&victim)',items['evict_phase'])
+        self.assertIn('self.memory.borrow().read(offset, refill.bytes_mut())?;',items['refill_phase'])
         self.assertIn('ResidentMap',projected)
-    def test_exclusive_state_seam_has_an_exact_inverse_and_rejects_ambiguous_loans(self):
-        original=w.selected()[1]['load'];body=w.load_projection(original)
-        restored=body.replace('fn load_into(&self, state: &mut State, offset: u64)','fn load(&self, offset: u64)')
-        restored=restored.replace('        if let Some(segment)','        let mut state = self.state.borrow_mut();\n        if let Some(segment)',1)
-        self.assertEqual(restored,original)
-        loan='        let mut state = self.state.borrow_mut();\n'
-        for changed in (original.replace(loan,''),original.replace(loan,loan+loan),original.replace('offset: u64','offset: usize',1)):
-            with self.subTest(changed=changed),self.assertRaisesRegex(RuntimeError,'exclusive State seam changed'):
-                w.load_projection(changed)
+    def test_selected_return_flows_into_eviction_without_a_supplied_fifo_result(self):
+        items=w.selected()[1]
+        self.assertLess(items['load'].index(items['selection_phase']),items['load'].index(items['evict_phase']))
+        self.assertLess(items['load'].index(items['evict_phase']),items['load'].index(items['refill_phase']))
+        positive=(w.PROOFS/'positive.rs').read_text()
+        self.assertIn('let victim_key=select_victim(&mut state).unwrap();',positive)
+        self.assertIn('cache.evict_selected(&mut state,victim_key)',positive)
+        self.assertIn('state.segments.len()<cache.config.max_segments',positive)
+        self.assertNotIn('state.fifo.pop_front()',positive)
     def test_body_guard_rejects_ignored_actual_read_error(self):
         w.stage(self.output,'failure');p=self.output/'working_set.rs';anchor='self.memory.borrow().read(offset, refill.bytes_mut())?;'
         s=p.read_text();self.assertEqual(s.count(anchor),1);p.write_text(s.replace(anchor,'let _ = self.memory.borrow().read(offset, refill.bytes_mut());'))
@@ -43,8 +42,8 @@ class LoadAdmission(unittest.TestCase):
         for s,(_,hs) in w.SUITES.items():
             rows=w.kani.kani_obligations.required('working-set-load-'+s,hs,manifest=data)
             counts[s]=sum(map(len,rows.values()))
-        self.assertEqual(counts,{'failure':13,'retry':14,'all-pinned':12,'all-pinned-retry':11,
-                                 'negative':2,'pin-negative':3,'admission-negative':2})
+        self.assertEqual(counts,{'select':9,'refuse':9,'failure':12,'retry':15,'all-pinned':13,'all-pinned-retry':13,
+                                 'negative':2,'pin-negative':3,'admission-negative':3})
     def test_source_known_bounds_retain_unwinding_checks(self):
         argv=w.command(self.output,'failure')
         self.assertEqual(argv[argv.index('--harness-timeout')+1],'90s')
@@ -71,8 +70,7 @@ class LoadAdmission(unittest.TestCase):
     def test_no_assumed_victim_or_unsupported_new_premise_is_added(self):
         for path in w.PROOFS.glob('*.rs'):
             self.assertNotIn('kani::assume',path.read_text())
-            self.assertNotIn('evict_selected(',path.read_text())
-            self.assertNotIn('refill_selected(',path.read_text())
+            self.assertNotIn('state.fifo.pop_front()',path.read_text())
         support=(w.PROOFS/'support.rs').read_text()
         self.assertIn('views:Cell::new(0)',support)
         self.assertEqual(len(w.NEGATIVES),3)

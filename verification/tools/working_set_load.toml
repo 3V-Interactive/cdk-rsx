@@ -10,11 +10,20 @@ product_sha256 = "ef4d384b46c98beb9ad02749d4f426adb8a4b75e499e195d39475abcb71a29
 "view" = "50bb4c9546d0104dedfcede8b29d95513905fa1dfa6257cb4d2877ae54ec862d"
 "view_drop" = "7acd720b39e286ca320d1b8b6cf2155ebfc8a1f517612e09219fb42adbd1021b"
 "prefix" = "f5d4c127edf98961b967a6fbbe78550f8c1bc8f1b1e4f58122be078d92ecb211"
+"selection_phase" = "ffe754f3352e5e76113663f3654e8fc9c3da91e51b5bf38aa8f8a22106e83f63"
+"evict_phase" = "d0eb68048a7340732eae73402beff89ce3d57dedbc78ed0a2ff3625189f235ae"
+"refill_phase" = "b2e4643563440fae4afb8c62944b6d6a5e464828659309c0958fbc8778716ff8"
 
 [files]
-"working-set-load/negative.rs" = "26108c877ae1bd4c1508a4ab167833336914dde3fe4f6da7c790ceef44cfa807"
-"working-set-load/positive.rs" = "c2a734aeec1d5de5d6d39e8602cdd14d87ace54770246f9d12fadca097040668"
+"working-set-load/negative.rs" = "5fd51d0ad4c6e00c8c81a771d348e38491ec0a9f60cc44d6a3b21b505b05d1b4"
+"working-set-load/positive.rs" = "807ccb3002c51123077bb28e8f664aa72b03690b32240e3b155de471eabab3b9"
 "working-set-load/support.rs" = "1e464f42716703c4d671b2966a320d0884cc14b4626578d6396acfa3f5f7ff12"
+
+[suites.working-set-load-select]
+"working_set::fifo_produces_the_unpinned_victim_and_preserves_live_neighbor" = ["working-set-load/positive.rs::fifo_produces_the_unpinned_victim_and_preserves_live_neighbor"]
+
+[suites.working-set-load-refuse]
+"working_set::all_pinned_fifo_produces_no_victim_and_frames_owners" = ["working-set-load/positive.rs::all_pinned_fifo_produces_no_victim_and_frames_owners"]
 
 [suites.working-set-load-failure]
 "working_set::failed_recycled_refill_preserves_pinned_dirty_neighbor" = ["working-set-load/positive.rs::failed_recycled_refill_preserves_pinned_dirty_neighbor"]
