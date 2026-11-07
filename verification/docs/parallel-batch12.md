@@ -86,18 +86,18 @@ ranked target. The previous completed checkpoint is [batch 11](parallel-batch11.
 | I | [Generic tree split and publication](workstreams/tree-publication-batch12.md): eight originals independently reconsumed at producer `60aef1f2ddd710b1036a8d05c60520038f7d8626`; merged as `7a2529e80`. Actual generic-width split/root-tail callers conserve supplied existing-edge fragments and exterior byte/logical frames: 58 reports, 248 goals and 547 leaves. | Source specialization, successful byte Storage and complete same-origin codec/owner interpretation. Fresh node/parent-edge physical authority, arbitrary `open_entry` shift, complete tree ordering/history, rotations/merge/collapse and allocator/Arena refinement remain open. |
 | K | [Hylix descriptor replacement](workstreams/hylix-histories-batch12.md): five originals independently reconsumed at producer `c4abdaa662798fb2bf6f27cce52fd4bed60ea40f`; merged as `433e5ce15`. Exact relinking plus a checked replacement client preserves reciprocal links, domain/exterior metadata and protected-island geometry: 43 goals and 51 leaves. | Exclusive descriptor-map/read-write-success projection and three private std laws. Numeric namespace conveys no physical capability; actual cache/provider, allocator construction, full claim/retire/publish and arbitrary physical histories remain open. |
 | L | [Allocator entry and resize tail](workstreams/allocator-entry-batch12.md): twelve originals and their aggregate independently reconsumed at producer `eec2e979835fff9375876cc869dcf89c8217ef05`; merged as `8ce1b6ac4`. Zero-size entry checks all 64×64 alignment pairs; the generic supplied-allocation tail closes 47 goals. | The tail consumes a supplied image loan and next allocation. Nonempty backend dispatch, prefix preservation, owner transfer and alignment remain open; five original raw targets are unproved. Native full-SDK cases and the capped nonempty pilot retain separate scopes. |
+| M | [SetNull and grouped deletion](workstreams/relationship-delete-batch12.md): eleven originals independently reconsumed at producer `22bcb4c54521ea63e35e920cfab1c0dd5603baf1`; merged as `41053c413`. The actual SetNull arm closes 35 goals/76 leaves; separate three-row grouped preparation/commit and refusals have actual source callers, with five native public DB/planner cases. | Lawful comparator/container models, representable geometry, pure hook and finite backend/index laws. Complete graph/frontier/termination induction, general Cascade/Restrict closure, owning physical rows/backend/Store refinement and postcommit failures remain open. |
 
-Nyxus allocation histories remain in progress. Relationship-deletion originals
-passed root audit and await notes closure. All thirteen lanes have started.
+Nyxus allocation histories remain in progress. All thirteen lanes have started.
 Shared-slice admission reconstructs
 complete canonical declarations and stages. Store and WorkingSet environment
 hardening was independently reviewed and replayed at
 `6cc06ace6a792184fefbd55a715281bba09c7e11`: eight Store and nine WorkingSet
 artifacts retain the same scopes, with complete deterministic subprocess
 environments. That follow-up merged as `145b7d9a8`; the initial identities above
-remain historical. All 198 focused integration tests pass. The Hylix, tree and
+remain historical. All 230 focused integration tests pass. The Hylix, tree and
 generated-owner synthetic native fixtures use private provisioned SDK boundaries;
 integration setup fixes leave qualified proof/runner algorithms unchanged.
-The eleven merged
+The twelve merged
 lanes' worktrees and generated evidence are removed after audit. No SDK
 implementation changed. Runtime-fix counter: **2**.
