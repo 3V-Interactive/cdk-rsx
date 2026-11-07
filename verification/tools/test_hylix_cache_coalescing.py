@@ -101,8 +101,15 @@ class CacheCoalescingAdmission(unittest.TestCase):
 
     def test_experimental_frontiers_are_separate_from_default_qualification(self):
         self.assertEqual(set(h.QUALIFICATION_SUITES),{'prefix','negative'})
-        self.assertEqual(set(h.FRONTIERS),{'wide-prefix','byte-frame'})
+        self.assertEqual(set(h.FRONTIERS),{'wide-prefix-research','byte-frame-research'})
         self.assertFalse(set(h.QUALIFICATION_SUITES)&set(h.FRONTIERS))
+
+    def test_successful_frontier_reports_retain_shared_unqualified_status(self):
+        for suite in h.FRONTIERS:
+            report=self.report(suite);summary=h.validate_report(report,suite,0)
+            self.assertEqual(summary['status'],'completed')
+            self.assertEqual(h.proof_qualification(suite,summary),{
+                'suite':suite,'status':'EXPERIMENTAL_UNQUALIFIED','summary':summary})
 
 
 if __name__=='__main__':unittest.main()

@@ -58,8 +58,8 @@ product_sha256 = "4b63654dc1d5baaeba927ba3ac7b4ec0bc5422ba0f591b614e849c552c2699
 [suites."hylix-cache-coalescing-negative"]
 "arena::proofs::unpublished_release_invalidation_cannot_admit_old_token" = ["hylix-cache-coalescing/negative.rs::unpublished_release_invalidation_cannot_admit_old_token"]
 
-[suites."hylix-cache-coalescing-wide-prefix"]
+[suites."hylix-cache-coalescing-wide-prefix-research"]
 "arena::proofs::actual_release_invalidation_prefix_collision_publication_and_token_boundary" = ["hylix-cache-coalescing/frontier_prefix.rs::actual_release_invalidation_prefix_collision_publication_and_token_boundary", "hylix-cache-coalescing/prefix.rs::release_prefix_client"]
 
-[suites."hylix-cache-coalescing-byte-frame"]
+[suites."hylix-cache-coalescing-byte-frame-research"]
 "arena::proofs::supplied_owning_image_write_frames_every_exterior_byte" = ["hylix-cache-coalescing/frame.rs::supplied_owning_image_write_frames_every_exterior_byte"]
