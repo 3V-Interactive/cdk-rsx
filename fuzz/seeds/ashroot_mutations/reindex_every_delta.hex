@@ -1,0 +1,5 @@
+# Replacement changes all projections including sparse membership; query/cleanup.
+02 00 00 00 00 01 00 00 02 01 c8 01 01 01 00 00
+02 02 4b 01 02 01 00 00 02 00 64 03 03 00 00 00
+04 01 0a 00 00 01 00 00 03 02 c7 02 04 01 00 00
+07 00 0a 00 00 01 ff 13 08 00 0a 00 00 01 00 00
