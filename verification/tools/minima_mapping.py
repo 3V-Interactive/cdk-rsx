@@ -2,7 +2,7 @@
 """Source-specialized Minima virtual-to-physical byte mapping contracts."""
 from pathlib import Path
 import argparse, datetime, fcntl, hashlib, json, re, subprocess, sys, tempfile, tomllib, uuid
-import creusot, creusot_report, checkpoint_seal, kani, kani_obligations, minima_owner, minima_wrappers, run_receipt
+import creusot, creusot_report, checkpoint_seal, kani, kani_obligations, minima_owner, minima_wrappers, run_receipt, stable_authority, native_witness
 from provider_resource import complete_item
 
 ROOT=kani.ROOT
@@ -22,7 +22,7 @@ EXPECTED={
     'impl_HylixMemory/read/proof.json':"vc_read'0",
     'impl_HylixMemory/write/proof.json':"vc_write'0",
     **{'image/impl_Image/'+name+'/proof.json':'vc_'+name for name in ('read','write')},
-    **{'model/'+name+'/proof.json':'vc_'+name for name in ('chunk_geometry','write_step','whole_sequence','read_step')},
+    **{'model/'+name+'/proof.json':'vc_'+name for name in ('chunk_geometry','write_step','whole_sequence','read_step','outside_chunk')},
     'clients/noncontiguous_owner_rejoin/proof.json':'vc_noncontiguous_owner_rejoin',
     'impl_Clone_for_Page/clone/proof.json':'vc_clone_Page',
     'impl_Debug_for_Error/fmt/proof.json':'vc_fmt_Error',
@@ -100,7 +100,7 @@ def guard_run(suite):
     print('MINIMA_MAPPING_GUARD_RUN',suite,output,flush=True)
     code=minima_wrappers.process(output,'run',command,env,120)
     receipt.verify();verify_guard_stage(output);kani.require(minima_wrappers.snapshot(paths)==before,'mapping guard source drift')
-    report=json.loads((output/'result.json').read_text());summary=kani.validate_report(report,'minima-mapping-'+suite,code,manifest=data)
+    report=json.loads((output/'result.json').read_text());summary=kani.validate_run(output,'minima-mapping-'+suite,code,manifest=data)
     if suite=='guard-negative':
         expected=kani_obligations.required('minima-mapping-'+suite,GUARD_SUITES[suite],manifest=data)
         target=[ob for rows in expected.values() for ob in rows if ob.category=='assertion']
@@ -120,7 +120,7 @@ def audit_guard(output,seal):
         and metadata['helper_environment']==minima_wrappers.BASE_ENVIRONMENT,'mapping guard declaration drift')
     verify_guard_stage(output)
     code=minima_wrappers.process_record(output,'run',guard_command(output,suite),120,guard_environment(output))
-    summary=kani.validate_report(json.loads((output/'result.json').read_text()),'minima-mapping-'+suite,code,manifest=data)
+    summary=kani.validate_run(output,'minima-mapping-'+suite,code,manifest=data)
     kani.require(record['qualification']=={'suite':suite,'summary':summary,'actual_exit':code},'mapping guard qualification drift')
     return {'output':str(output),'seal':seal,'suite':suite,'summary':summary}
 
@@ -197,7 +197,11 @@ def write_body(text):
     kani.require(text.count(anchor)==1,'mapping write step changed')
     text=text.replace(anchor,'''proof_assert!({model::chunk_geometry(authority.linear@,memory.bytes@.len(),at@,len@);true});
             let middle = snapshot!(memory.bytes@);
+            proof_assert!(forall<i> 0 <= i && i < len@ ==> bytes@[i] == (*payload)[at@-*start+i]);
             '''+anchor+'''
+            proof_assert!(forall<p> 0 <= p && p < before.len() ==> memory.bytes@[p] ==
+                if model::origin(authority.linear@,at@) <= p && p < model::origin(authority.linear@,at@)+len@
+                {(*payload)[at@-*start+p-model::origin(authority.linear@,at@)]} else {(*middle)[p]});
             proof_assert!({model::write_step(*before,*middle,memory.bytes@,authority.linear@,*start,*payload,at@-*start,len@);
                 model::written(*before,memory.bytes@,authority.linear@,*start,*payload,at@-*start+len@)});''')
     return text
@@ -237,10 +241,14 @@ def directory(suite):
     path=kani.TEMP/('minima-mapping-'+datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%SZ')+'-'+suite+'-'+uuid.uuid4().hex[:8])
     path.mkdir();return path
 
-def inputs():
+def inputs(native=False):
     paths=[SOURCE,LIB,Path(__file__),MANIFEST,Path(minima_wrappers.__file__),Path(minima_owner.__file__),
         *[p for p in (ROOT/'verification/tools').iterdir() if p.is_file() and p.suffix in ('.py','.toml','.nix','.patch')],
         *[p for p in PROOFS.rglob('*') if p.is_file()]]
+    if native:
+        paths += [ROOT/'tools/env.sh',ROOT/'cdk-rsx/ver1/tools/env.sh',ROOT/'cdk-rsx/ver1/.cargo/config.toml']
+        names=subprocess.check_output(['git','-C',str(ROOT/'cdk-rsx'),'ls-files','ver1'],text=True,env=dict(minima_wrappers.BASE_ENVIRONMENT)).splitlines()
+        paths += [ROOT/'cdk-rsx'/name for name in names if name.endswith(('.rs','.toml','.lock'))]
     return list(dict.fromkeys(paths))
 
 def environment(output):return minima_wrappers.directory_environment(output)
@@ -264,6 +272,10 @@ def validate(output,suite,code,goals):
         return creusot_report.validate_negative_directory(root,goals,EXPECTED,'clients/noncontiguous_owner_rejoin/proof.json')
     creusot.require_no_fatal_diagnostics(log,());kani.require(code==0,'mapping proof failed')
     return creusot_report.validate_directory(root,goals,EXPECTED)
+
+def bridge_files(producer):
+    path=Path(producer['output']);record=json.loads((path/checkpoint_seal.NAME).read_text())
+    return {str(path/checkpoint_seal.NAME):producer['seal'],**{str(path/name):digest for name,digest in record['files'].items()}}
 
 @minima_wrappers.controlled_helpers
 def run(suite,bridge=None):
@@ -291,11 +303,149 @@ def run(suite,bridge=None):
         summary=validate(output,suite,code,goals)
     kani.require(creusot.validate_binaries()==tools,'mapping tool drift')
     kani.require(audit_guard(*bridge)==producer,'mapping guard producer drift')
-    seal=checkpoint_seal.capture(output,kind='minima-mapping',qualification={'suite':suite,'summary':summary,'actual_exit':code})
+    seal=checkpoint_seal.capture(output,kind='minima-mapping',qualification={'suite':suite,'summary':summary,'actual_exit':code},external=bridge_files(producer))
     print('MINIMA_MAPPING_PASS',output,seal,json.dumps(summary),flush=True);return output,seal
 
+@minima_wrappers.controlled_helpers
+def body_control():
+    original=run_receipt.checkout(ROOT);manifest();paths=inputs();before=minima_wrappers.snapshot(paths);output=directory('body-control')
+    files=staged('positive')
+    for name,data in files.items():
+        path=output/name;path.parent.mkdir(parents=True,exist_ok=True);path.write_bytes(data)
+    target=output/'src/lib.rs';text=target.read_text();anchor='page.physical * BLOCK_BYTES + offset'
+    kani.require(text.count(anchor)==4,'mapping source-origin body control anchor changed')
+    target.write_text(text.replace(anchor,'offset',1))
+    receipt=run_receipt.write(ROOT,output,{**original,'sources':before,'staged':{name:kani.sha(output/name) for name in files},
+        'binaries':{},'control':'resealed omitted source physical-page origin','helper_environment':minima_wrappers.BASE_ENVIRONMENT,'cwd':str(ROOT)})
+    try:verify_stage(output,'positive')
+    except RuntimeError as error:
+        kani.require(str(error)=='Minima mapping canonical source changed','unrelated mapping source-control rejection')
+        receipt.verify();kani.require(minima_wrappers.snapshot(paths)==before,'mapping source-control input drift')
+        seal=checkpoint_seal.capture(output,kind='minima-mapping-body-control',qualification={'status':'EXPECTED_SOURCE_REJECTION'})
+        print('MINIMA_MAPPING_BODY_REJECTED',output,seal,flush=True);return output,seal
+    raise RuntimeError('altered physical-page source origin admitted')
+
+NATIVE=PROOFS/'native'
+NATIVE_CASES={'success':'MINIMA_MAPPING_NATIVE_SUCCESS_OK\n','read-error':'MINIMA_MAPPING_NATIVE_READ_PREFIX_OK\n',
+              'write-fatal':'MINIMA_MAPPING_NATIVE_WRITE_FATAL_OK\n'}
+NATIVE_SCOPE=('finite complete-SDK native noncontiguous Hylix mappings [1,3,4,6], mixed reused/fresh growth and reopen, '
+    'independent complete physical copy comparison, bounds-before-provider, readErr copied prefix, '
+    'write abort then independent-copy inspection and failed-arena discard; no rollback/arbitrary fallible provider theorem')
+
+def native_staged():return stable_authority.native_sources(NATIVE)
+
+def native_commands(output,cargo):
+    return [[str(cargo),'metadata','--manifest-path',str(output/'project/Cargo.toml'),'--locked','--offline','--format-version','1'],
+        [str(cargo),'build','--manifest-path',str(output/'project/Cargo.toml'),'--locked','--offline','--target',kani.PIN['target'],
+            '--bin','minima-mapping-witness','--message-format=json']]
+
+def native_binary(output):
+    rows=[json.loads(line) for line in (output/'build.stdout').read_text().splitlines()]
+    found=[r for r in rows if r.get('reason')=='compiler-artifact' and r.get('executable') and
+        r['target']['name']=='minima-mapping-witness' and r['target']['kind']==['bin']
+        and r['target']['src_path']==str(output/'project/main.rs') and r['profile']['test'] is False
+        and r['manifest_path']==str(output/'project/Cargo.toml')]
+    kani.require(len(found)==1,'mapping native artifact population drift')
+    path=Path(found[0]['executable'])
+    kani.require(path==output/'target'/kani.PIN['target']/'debug/minima-mapping-witness','mapping native artifact leaves owned target')
+    native_witness.executable_hash(path);return path
+
+def verify_native_stage(output):
+    kani.require(all(run_receipt.regular(output/'project'/name) and (output/'project'/name).read_bytes()==data
+        for name,data in native_staged().items()),'mapping native source relocation changed')
+
+def validate_native_case(output,mode,code):
+    kani.require(code==0 and (output/(mode+'.stdout')).read_text()==NATIVE_CASES[mode]
+        and not (output/(mode+'.stderr')).read_bytes(),'mapping native case failed: '+mode)
+
+@minima_wrappers.controlled_helpers
+def native():
+    original=run_receipt.checkout(ROOT);manifest();paths=inputs(native=True);before=minima_wrappers.snapshot(paths)
+    compiler=native_witness.compiler_identity();cargo=(Path(compiler['path']).parent/'cargo').resolve()
+    tools={'compiler':compiler,'cargo':{'path':str(cargo),'sha256':native_witness.executable_hash(cargo)}}
+    output=directory('native')
+    for name,data in native_staged().items():
+        path=output/'project'/name;path.parent.mkdir(parents=True,exist_ok=True);path.write_bytes(data)
+    env,env_sources=stable_authority.native_environment(output,Path(compiler['path']));(output/'temp').mkdir()
+    cmds=native_commands(output,cargo)
+    receipt=run_receipt.write(ROOT,output,{**original,'sources':before,'staged':{'project/'+name:kani.sha(output/'project'/name) for name in native_staged()},
+        'binaries':tools,'native':True,'commands':cmds,'environment':env,'environmentSources':env_sources,
+        'helper_environment':minima_wrappers.BASE_ENVIRONMENT,'cwd':str(output),'scope':NATIVE_SCOPE,'cases':list(NATIVE_CASES),'target':kani.PIN['target']})
+    print('MINIMA_MAPPING_NATIVE_RUN',output,flush=True)
+    for label,command in zip(('metadata','build'),cmds):
+        code=minima_wrappers.process(output,label,command,env,180)
+        receipt.verify();verify_native_stage(output);kani.require(minima_wrappers.snapshot(paths)==before,'mapping native source drift')
+        kani.require(code==0,'mapping native '+label+' failed')
+    metadata=json.loads((output/'metadata.stdout').read_text());dependencies=stable_authority.dependency_snapshot(metadata,output/'project')
+    binary=native_binary(output)
+    for mode in NATIVE_CASES:
+        code=minima_wrappers.process(output,mode,[str(binary),mode],env,30)
+        receipt.verify();verify_native_stage(output);validate_native_case(output,mode,code)
+        kani.require(minima_wrappers.snapshot(paths)==before,'mapping native execution source drift')
+    kani.require(native_witness.compiler_identity()==compiler,'mapping native compiler drift')
+    kani.require(stable_authority.dependency_snapshot(metadata,output/'project')==dependencies,'mapping native dependency drift')
+    (output/'dependencies.json').write_text(json.dumps(dependencies,indent=2)+'\n')
+    external={**dependencies,**env_sources,compiler['path']:compiler['sha256'],str(cargo):tools['cargo']['sha256']}
+    seal=checkpoint_seal.capture(output,kind='minima-mapping-native',qualification={'cases':list(NATIVE_CASES),'case_exits':[0,0,0]},external=external)
+    print('MINIMA_MAPPING_NATIVE_PASS',output,seal,flush=True);return output,seal
+
+@minima_wrappers.controlled_helpers
+def audit(output,seal):
+    original=run_receipt.checkout(ROOT);manifest();output=Path(output).resolve();metadata=json.loads((output/'inputs.json').read_text())
+    if 'guard' in metadata:
+        result=audit_guard(output,seal);print('MINIMA_MAPPING_GUARD_AUDIT_PASS',result,flush=True);return
+    if metadata.get('native'):
+        compiler=native_witness.compiler_identity();cargo=(Path(compiler['path']).parent/'cargo').resolve()
+        tools={'compiler':compiler,'cargo':{'path':str(cargo),'sha256':native_witness.executable_hash(cargo)}}
+        record=checkpoint_seal.verify(output,seal,factory=original['factory'],sdk=original['sdk'],tools=tools)
+        env,env_sources=stable_authority.native_environment(output,Path(compiler['path']))
+        kani.require(record['kind']=='minima-mapping-native' and metadata['sources']==minima_wrappers.snapshot(inputs(native=True)), 'mapping native input drift')
+        kani.require(metadata['commands']==native_commands(output,cargo) and metadata['environment']==env and metadata['environmentSources']==env_sources
+            and metadata['helper_environment']==minima_wrappers.BASE_ENVIRONMENT and metadata['cwd']==str(output)
+            and metadata['scope']==NATIVE_SCOPE and metadata['cases']==list(NATIVE_CASES) and metadata['target']==kani.PIN['target'],'mapping native declaration drift')
+        verify_native_stage(output)
+        for label,command in zip(('metadata','build'),native_commands(output,cargo)):
+            kani.require(minima_wrappers.process_record(output,label,command,180,env)==0,'mapping native build exit drift')
+        graph=json.loads((output/'metadata.stdout').read_text());deps=stable_authority.dependency_snapshot(graph,output/'project')
+        kani.require(json.loads((output/'dependencies.json').read_text())==deps and record['external']=={**deps,**env_sources,
+            compiler['path']:compiler['sha256'],str(cargo):tools['cargo']['sha256']},'mapping native closure drift')
+        binary=native_binary(output)
+        for mode in NATIVE_CASES:
+            code=minima_wrappers.process_record(output,mode,[str(binary),mode],30,env);validate_native_case(output,mode,code)
+        kani.require(record['qualification']=={'cases':list(NATIVE_CASES),'case_exits':[0,0,0]},'mapping native qualification drift')
+    elif 'control' in metadata:
+        record=checkpoint_seal.verify(output,seal,factory=original['factory'],sdk=original['sdk'],tools={})
+        expected=staged('positive');text=expected['src/lib.rs'].decode();expected['src/lib.rs']=text.replace('page.physical * BLOCK_BYTES + offset','offset',1).encode()
+        kani.require(metadata['sources']==minima_wrappers.snapshot(inputs()) and record['kind']=='minima-mapping-body-control'
+            and metadata['control']=='resealed omitted source physical-page origin' and metadata['helper_environment']==minima_wrappers.BASE_ENVIRONMENT
+            and metadata['cwd']==str(ROOT) and record['qualification']=={'status':'EXPECTED_SOURCE_REJECTION'},'mapping body-control declaration drift')
+        kani.require(all((output/name).read_bytes()==data for name,data in expected.items()),'mapping body-control mutation drift')
+        try:verify_stage(output,'positive')
+        except RuntimeError as error:kani.require(str(error)=='Minima mapping canonical source changed','wrong mapping body rejection')
+        else:raise RuntimeError('mapping body control admitted')
+    else:
+        tools=creusot.validate_binaries();record=checkpoint_seal.verify(output,seal,factory=original['factory'],sdk=original['sdk'],tools=tools)
+        suite=metadata['suite'];kani.require(record['kind']=='minima-mapping' and metadata['sources']==minima_wrappers.snapshot(inputs()),'mapping proof input drift')
+        producer=metadata['guardProducer'];kani.require(producer==audit_guard(producer['output'],producer['seal']) and producer['suite']=='guard','mapping guard producer drift')
+        kani.require(metadata['commands']==commands() and metadata['environment']==environment(output) and metadata['helper_environment']==minima_wrappers.BASE_ENVIRONMENT
+            and metadata['scope']==SCOPE and metadata['target']==kani.PIN['target'] and metadata['cwd']==str(output)
+            and metadata['sourceFragments']=={name:hashlib.sha256(text.encode()).hexdigest() for name,text in parts()[3].items()}
+            and record['external']==bridge_files(producer),'mapping proof declaration drift')
+        verify_stage(output,suite);cmds=commands();code=minima_wrappers.process_record(output,'translate',cmds[0],180,environment(output))
+        if suite=='erasure':
+            creusot.require_erasure_rejection((output/'translate.log').read_text(),code,'HylixMemory::write')
+            summary={'status':'EXPECTED_ERASURE_REJECTION','actual_exit':code}
+        else:
+            kani.require(code==0,'mapping translation exit drift');creusot.require_no_fatal_diagnostics((output/'translate.log').read_text(),())
+            code=minima_wrappers.process_record(output,'prove',cmds[1],240,environment(output))
+            with tempfile.TemporaryDirectory(prefix='mapping-audit-',dir=kani.TEMP) as temp:
+                goals=inventory(output,Path(temp));summary=validate(output,suite,code,goals)
+        kani.require(record['qualification']=={'suite':suite,'summary':summary,'actual_exit':code},'mapping proof qualification drift')
+    print('MINIMA_MAPPING_AUDIT_PASS',output,seal,flush=True)
+
 def main(argv=None):
-    parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('action',choices=('positive','origin','frame','erasure','stage','guard','guard-negative','all'))
+    parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('action',choices=('positive','origin','frame','erasure','stage','guard','guard-negative','body-control','native','audit','all'))
+    parser.add_argument('--output',type=Path);parser.add_argument('--seal-sha256')
     options=parser.parse_args(argv)
     if options.action=='stage':
         output=directory('stage')
@@ -307,7 +457,13 @@ def main(argv=None):
         fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
         if options.action=='all':
             bridge=guard_run('guard');guard_run('guard-negative')
+            body_control();native()
             for suite in ('positive','origin','frame','erasure'):run(suite,bridge)
+        elif options.action=='audit':
+            kani.require(options.output is not None and options.seal_sha256 is not None,'audit requires original output and reviewed seal')
+            audit(options.output,options.seal_sha256)
+        elif options.action=='body-control':body_control()
+        elif options.action=='native':native()
         elif options.action in GUARD_SUITES:guard_run(options.action)
         else:run(options.action)
 

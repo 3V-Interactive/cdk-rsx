@@ -60,7 +60,7 @@ class MappingAdmission(unittest.TestCase):
     def test_authored_inventory_and_claim_manifest_are_complete(self):
         manifest=m.manifest()
         self.assertEqual(manifest['proofs'],m.EXPECTED)
-        self.assertEqual(len(m.EXPECTED),12)
+        self.assertEqual(len(m.EXPECTED),13)
         m.register()
         for suite,names in m.GUARD_SUITES.items():
             rows=m.kani_obligations.required('minima-mapping-'+suite,names,manifest=manifest)

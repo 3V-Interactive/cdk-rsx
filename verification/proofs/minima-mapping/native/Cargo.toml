@@ -1,0 +1,14 @@
+[package]
+name = "minima-mapping-native"
+version = "0.0.0"
+edition = "2024"
+
+[dependencies]
+cdk-rsx-engine-minima = { path = "../../../../cdk-rsx/ver1/crates/cdk-rsx-engine-minima" }
+cdk-rsx-platform = { path = "../../../../cdk-rsx/ver1/crates/cdk-rsx-platform" }
+
+[[bin]]
+name = "minima-mapping-witness"
+path = "main.rs"
+
+[workspace]
