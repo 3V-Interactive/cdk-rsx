@@ -4,11 +4,10 @@ fn witness() {
  let left=Slab{base:4608,span:512,after:4160,counter:1,..blank};
  let old=Slab{base:5120,span:512,before:4096,after:4224,counter:COUNTER_MAX,..blank};
  let right=Slab{base:5632,span:512,before:4160,counter:1,..blank};
- let mut graph=Graph{origin:73,rows:HashMap::new()};
+ let mut graph=Graph{origin:73,rows:map_new()};
  graph.save_slab(4096,left);graph.save_slab(4160,old);
  graph.save_slab(4224,right);graph.save_slab(4288,blank);
  let islands=ghost!(Seq::singleton((4096u64,4608u64)));
- let initial=snapshot!(graph.rows@);
  proof_assert!(links(graph.rows@) && geometry(graph.rows@,*islands,6144u64));
  let pending=Slab{counter:0,..old};
  publish_replacement(&mut graph,4160,4288,pending,6144,ghost!(73),islands);

@@ -1,13 +1,12 @@
-// Narrow standard-library TCB. No Arena/State outcome is an axiom.
-use creusot_std::std::option::OptionExt;
-extern_spec! {
- impl<V> HashMap<u64,V> {
-  #[ensures(forall<k:Int> !result@.contains(k))]
-  fn new()->Self;
-  #[ensures(match result {Some(v)=>self@.get(key@)==Some(*v),None=>self@.get(key@)==None})]
-  fn get<'a>(&'a self,key:&u64)->Option<&'a V>;
-  #[ensures((^self)@==self@.insert(key@,value))]
-  #[ensures(result==self@.get(key@))]
-  fn insert(&mut self,key:u64,value:V)->Option<V>;
- }
-}
+// Three private sole-Slab standard-library TCB leaves. These describe ordinary
+// exclusive u64 HashMap value operations, never Arena/WorkingSet outcomes.
+#[trusted]
+#[ensures(forall<k:Int> !result@.contains(k))]
+fn map_new()->HashMap<u64,Slab> {HashMap::new()}
+#[trusted]
+#[ensures(match result {Some(v)=>map@.get(key@)==Some(*v),None=>map@.get(key@)==None})]
+fn map_get<'a>(map:&'a HashMap<u64,Slab>,key:&u64)->Option<&'a Slab> {map.get(key)}
+#[trusted]
+#[ensures((^map)@==map@.insert(key@,value))]
+#[ensures(result==map@.get(key@))]
+fn map_insert(map:&mut HashMap<u64,Slab>,key:u64,value:Slab)->Option<Slab> {map.insert(key,value)}
