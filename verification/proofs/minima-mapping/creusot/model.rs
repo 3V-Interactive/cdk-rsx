@@ -1,6 +1,6 @@
 use super::*;
 
-#[logic(open)]
+#[logic(open(super))]
 pub fn valid(map: Seq<Page>, size: Int) -> bool {
     pearlite! {
         map.len() * BLOCK_BYTES@ <= u64::MAX@
@@ -11,12 +11,12 @@ pub fn valid(map: Seq<Page>, size: Int) -> bool {
     }
 }
 
-#[logic(open)]
+#[logic(open(super))]
 pub fn origin(map: Seq<Page>, logical: Int) -> Int {
     pearlite! { map[logical / BLOCK_BYTES@].physical@ * BLOCK_BYTES@ + logical % BLOCK_BYTES@ }
 }
 
-#[logic(open)]
+#[logic(open(super))]
 pub fn written(before: Seq<u8>, after: Seq<u8>, map: Seq<Page>, start: Int,
                input: Seq<u8>, count: Int) -> bool {
     pearlite! {
