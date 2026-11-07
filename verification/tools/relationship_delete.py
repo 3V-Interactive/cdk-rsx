@@ -403,10 +403,143 @@ def creusot_run(only_translate=False,control=None):
  print('DEDUCTIVE_PILOT_PASS',summary,out,flush=True)
  return out,None
 
+import native_witness
+import stable_authority
+import os
+NATIVE_TESTS=('actual_database_group_clears_both_fields_and_reuses_deleted_unique_key','actual_unaffected_unique_owner_refuses_before_primary_or_index_mutation','actual_two_new_null_candidates_collide_only_in_global_batch_validation','actual_planner_later_cascade_removes_intents_but_retains_logical_work','actual_planner_restrict_refuses_even_an_already_visited_identity')
+NATIVE_SCOPE=('Actual complete public Ashroot Nyxus Database remove_with_effects plus actual planner/native Store/SDK; five finite tests for simultaneous two-field clear/deleted unique reuse, unaffected-owner refusal, cross-candidate duplicate refusal, later Cascade filtering with logical charge, and immediate visited Restrict. Pure resource-free Copy rows; no arbitrary graph/history/IC rollback or formal physical-backend refinement theorem.')
+
+
+def native_sources():
+ paths=sources()+[ROOT/'tools/env.sh',ROOT/'cdk-rsx/ver1/tools/env.sh']
+ for base,prefix in ((ROOT,''),(ROOT/'cdk-rsx','')):
+  names=kani.git(base,'ls-files',*(['ashroot'] if base==ROOT else ['ver1'])).splitlines()
+  paths += [base/name for name in names if (base/name).is_file()]
+ for p in paths:strict_file(p)
+ return list(dict.fromkeys(paths))
+
+
+def native_staged():
+ manifest='[package]\nname="relationship-delete-native"\nversion="0.0.0"\nedition="2024"\n[workspace]\n[dependencies]\nashroot={path='+json.dumps(str(ROOT/'ashroot'))+'}\n'
+ for name in ('cdk-rsx-store','cdk-rsx-engine-nyxus','cdk-rsx-memory-abi','cdk-rsx-source-policy','cdk-rsx-platform'):
+  manifest+=name+'={path='+json.dumps(str(ROOT/'cdk-rsx/ver1/crates'/name))+'}\n'
+ return {'Cargo.toml':manifest.encode(),'Cargo.lock':(ROOT/'ashroot/Cargo.lock').read_bytes(),'src/lib.rs':(PROOFS/'native/client.rs').read_bytes()}
+
+
+def native_configuration(output):
+ paths=[p/rel for p in (output,*output.parents) for rel in ('.cargo/config','.cargo/config.toml')]
+ paths += [kani.TEMP/'product-cargo-home'/n for n in ('config','config.toml')]
+ result={}
+ for path in paths:
+  require(all(not p.is_symlink() for p in path.parents),'symlink native configuration parent')
+  require(not path.exists() and not path.is_symlink(),'unlisted native Cargo configuration');result[str(path)]=None
+ return result
+
+
+def native_physical(output,lock_hash=None):
+ expected={'Cargo.toml','Cargo.lock','src/lib.rs'};actual=set();canonical=native_staged()
+ require(all(not p.is_symlink() for p in (output,*output.parents)),'symlink native project parent')
+ for path in output.iterdir():
+  require(not path.is_symlink(),'symlink native project input')
+  if path.name in ('target','temp'):continue
+  if path.is_dir():
+   require(path.name=='src','unlisted native source directory')
+   for p in path.rglob('*'):
+    require(not p.is_symlink(),'symlink native source')
+    if p.is_file():strict_file(p);actual.add(str(p.relative_to(output)))
+  elif path.name in expected:strict_file(path);actual.add(path.name)
+  else:require(not path.name.endswith(('.rs','.toml','.lock')) and path.name!='rust-toolchain','unlisted native source input')
+ require(actual==expected and all((output/n).read_bytes()==v for n,v in canonical.items() if n!='Cargo.lock'),'native authored population changed')
+ if lock_hash is not None:require(kani.sha(output/'Cargo.lock')==lock_hash,'native lock changed')
+ native_configuration(output)
+ # Reconstruct physical authored path-dependency populations, rejecting ignored
+ # Cargo-discoverable inputs rather than trusting the receipt's listed hashes.
+ for directory,repo,prefix in ((ROOT/'ashroot',ROOT,'ashroot'),(ROOT/'cdk-rsx/ver1/crates',ROOT/'cdk-rsx','ver1/crates')):
+  tracked=set(kani.git(repo,'ls-files',prefix).splitlines())
+  for current,dirs,files in os.walk(directory,followlinks=False):
+   for name in dirs:require(not (Path(current)/name).is_symlink(),'symlink native path-dependency directory')
+   for name in files:
+    p=Path(current)/name;strict_file(p);require(str(p.relative_to(repo)) in tracked,'unlisted native path-dependency input')
+ return {n:kani.sha(output/n) for n in sorted(expected)}
+
+
+def native_environment(output,compiler):
+ _,imports=stable_authority.native_environment(output,compiler) # supplied readonly readiness/import gate
+ home=ROOT/'cdk-rsx/ver1/.rustup';require(home.is_dir(),'missing provisioned SDK Rustup home')
+ rustup={'path':str(home),'is_symlink':home.is_symlink(),'link':os.readlink(home) if home.is_symlink() else None,'resolved':str(home.resolve())}
+ env={'PATH':str(compiler.parent)+':'+BASE_PATH,'LANG':'C','LC_ALL':'C','TZ':'UTC','RUSTUP_AUTO_INSTALL':'0','PYTHONDONTWRITEBYTECODE':'1',
+  'RUSTUP_HOME':str(home.resolve()),'RUSTC':str(compiler),'CARGO_HOME':str(kani.TEMP/'product-cargo-home'),'CARGO_TARGET_DIR':str(output/'target'),'TMPDIR':str(output/'temp'),
+  'CARGO_NET_OFFLINE':'true','CARGO_BUILD_JOBS':'1','RUSTFLAGS':'-Cpanic=unwind','CARGO_BUILD_TARGET':'x86_64-unknown-linux-gnu','CARGO_UNSTABLE_CHECKSUM_FRESHNESS':'true','CARGO_BUILD_FINGERPRINT':'content'}
+ sysroot={str(p):kani.sha(p) for p in sorted((compiler.parent.parent/'lib').rglob('*')) if p.is_file()}
+ return env,imports,sysroot,rustup
+
+
+def native_commands(output,cargo):
+ manifest=['--manifest-path',str(output/'Cargo.toml')]
+ return {'version':[str(cargo),'--version'],'resolve':[str(cargo),'metadata',*manifest,'--offline','--format-version=1'],
+  'metadata':[str(cargo),'metadata',*manifest,'--locked','--offline','--format-version=1'],
+  'build':[str(cargo),'test',*manifest,'--locked','--offline','--no-run','--message-format=json','--jobs','1']}
+
+
+def native_budget(label):return 30 if label=='version' else 300 if label=='build' else 90
+
+
+def native_child(output,label,command,env):
+ budget=native_budget(label)
+ with (output/(label+'.stdout')).open('w') as stdout,(output/(label+'.stderr')).open('w') as stderr:child=subprocess.run(command,cwd=output,env=env,stdout=stdout,stderr=stderr,timeout=budget)
+ row={'command':command,'cwd':str(output),'environment':env,'timeout_seconds':budget,'child_exit_code':child.returncode}
+ (output/(label+'.process.json')).write_text(json.dumps(row,indent=2)+'\n');require(child.returncode==0,'native '+label+' failed')
+ return row
+
+
+def native_dependencies(graph,output):
+ leaves={};registry=(kani.TEMP/'product-cargo-home/registry/src').resolve()
+ for package in graph['packages']:
+  manifest=Path(package['manifest_path']);strict_file(manifest);directory=manifest.parent
+  if directory==output or directory.is_relative_to(ROOT/'cdk-rsx') or directory.is_relative_to(ROOT/'ashroot'):continue
+  require(directory.is_relative_to(registry),'native dependency outside private source roots')
+  for path in sorted(directory.rglob('*')):
+   require(not path.is_symlink(),'symlink native registry input')
+   if path.is_file():strict_file(path);leaves[str(path)]=kani.sha(path)
+ require(leaves,'missing native registry population')
+ return leaves
+
+
+def native_run():
+ checkout=run_receipt.checkout(ROOT);paths=native_sources();before=snapshot(paths);compiler=native_witness.compiler_identity();out=directory('native');(out/'temp').mkdir()
+ for n,data in native_staged().items():p=out/n;p.parent.mkdir(parents=True,exist_ok=True);p.write_bytes(data)
+ env,imports,sysroot,rustup=native_environment(out,Path(compiler['path']));cargo=Path(compiler['path']).with_name('cargo');cargo_hash=native_witness.executable_hash(cargo);commands=native_commands(out,cargo)
+ def unchanged(lock=None):
+  require(run_receipt.checkout(ROOT)==checkout and snapshot(paths)==before,'native source/checkout changed');native_physical(out,lock)
+  require(native_witness.compiler_identity()==compiler,'native compiler changed');native_witness.executable_hash(cargo,cargo_hash)
+  require(all(run_receipt.regular(Path(p)) and kani.sha(Path(p))==h for p,h in (imports|sysroot).items()),'native tool imports changed')
+ unchanged(kani.sha(out/'Cargo.lock'));print('Relationship native',out,flush=True)
+ native_child(out,'version',commands['version'],env);unchanged(kani.sha(out/'Cargo.lock'))
+ native_child(out,'resolve',commands['resolve'],env);unchanged()
+ graph=json.loads((out/'resolve.stdout').read_text());dependencies=native_dependencies(graph,out);files=native_physical(out);lock=files['Cargo.lock']
+ receipt=run_receipt.write(ROOT,out,{**checkout,'sources':before,'staged':files,'scope':NATIVE_SCOPE,'compiler':compiler,'cargo':{'path':str(cargo),'sha256':cargo_hash},'imports':imports,'sysroot':sysroot,'rustup_link':rustup,
+  'environment':env,'configuration':native_configuration(out),'dependencies':dependencies,'commands':commands,'cwd':str(out),'tests':NATIVE_TESTS,
+  'execution_profile':{'target':'x86_64-unknown-linux-gnu','edition':2024,'panic':'unwind','fingerprint':'content','offline':True,'budgets':{k:native_budget(k) for k in ('version','resolve','metadata','build','list',*('test-'+str(i) for i in range(len(NATIVE_TESTS))))}}})
+ def checked():
+  receipt.verify();unchanged(lock);require(native_dependencies(graph,out)==dependencies,'native dependencies changed')
+ for label in ('metadata','build'):checked();native_child(out,label,commands[label],env);checked()
+ require(json.loads((out/'metadata.stdout').read_text())==graph,'native locked metadata changed')
+ rows=[json.loads(line) for line in (out/'build.stdout').read_text().splitlines() if line.startswith('{')]
+ binaries=[Path(r['executable']) for r in rows if r.get('reason')=='compiler-artifact' and r.get('executable') and r.get('target',{}).get('name')=='relationship_delete_native']
+ require(len(binaries)==1,'native binary population changed');binary=binaries[0];strict_file(binary)
+ native_child(out,'list',[str(binary),'--list','--format=terse'],env);checked()
+ require({line.removesuffix(': test') for line in (out/'list.stdout').read_text().splitlines() if line.endswith(': test')}==set(NATIVE_TESTS),'native listed test population changed')
+ for i,name in enumerate(NATIVE_TESTS):
+  checked();native_child(out,'test-'+str(i),[str(binary),'--exact',name,'--test-threads=1','--format=terse'],env);checked()
+  require('1 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out' in (out/('test-'+str(i)+'.stdout')).read_text(),'native did not execute exact test')
+ checked();digest=seal(out,{'kind':'native','status':'FINITE_NATIVE_PASS','binary':str(binary),'binary_sha256':kani.sha(binary)})
+ print('NATIVE_PASS',out,digest,flush=True);return out,digest
+
 def main():
- p=argparse.ArgumentParser(description=__doc__);p.add_argument('suite',choices=('all','audit','nullable-translate','nullable',*SUITES),nargs='?',default='all');p.add_argument('--output',type=Path);p.add_argument('--seal-sha256');a=p.parse_args()
+ p=argparse.ArgumentParser(description=__doc__);p.add_argument('suite',choices=('all','audit','nullable-translate','nullable','native',*SUITES),nargs='?',default='all');p.add_argument('--output',type=Path);p.add_argument('--seal-sha256');a=p.parse_args()
  with (kani.TEMP/'.relationship-delete.lock').open('w') as lease:
   fcntl.flock(lease,fcntl.LOCK_EX|fcntl.LOCK_NB)
+  if a.suite=='native':native_run();return
   if a.suite in ('nullable','nullable-translate'):creusot_run(a.suite=='nullable-translate');return
   if a.suite=='audit':require(a.output is not None and a.seal_sha256 is not None,'audit requires output+seal');print(audit(a.output,a.seal_sha256));return
   results=[run(s) for s in SUITES] if a.suite=='all' else [run(a.suite)]
