@@ -1,0 +1,41 @@
+fn complete_dirty_frame(scalar: u8, ordinary_error: bool) -> u8 {
+    SNAPSHOT_DROPS.set(0);
+    DROP_IN_STORE.set(false);
+    DROP_IN_PROVIDER.set(false);
+    let (directory, store) = backend::fixture_store(31);
+    let mut image = Image::new();
+    let block = image.allocate(2).unwrap();
+    image.write(block, 0, &[0, 0]).unwrap();
+    let neighbor = image.allocate(2).unwrap();
+    image.write(neighbor, 0, &[0x45, 0x67]).unwrap();
+    let events = image.events.clone();
+    let result = cdk_rsx_engine_hylix::using(&mut image, || {
+        scope::execute_write(&store, |s| {
+            let row = s.cx.records.publish_row(block, Row { scalar, edge: 0 })?;
+            row.dirty.set(true);
+            if ordinary_error { Err(Error::WrongOwner) } else { Ok(()) }
+        }).map_err(|_| EngineError::InvalidInput("ordinary callback result"))
+    });
+    assert!(result == if ordinary_error { Err(EngineError::InvalidInput("ordinary callback result")) } else { Ok(()) }, "ordinary callback result survives complete Store and provider finalization");
+    assert!(image.bytes[0] == [scalar, 0] && image.bytes[1] == [0x45, 0x67], "complete actual flush publishes the dirty row and frames its neighbor");
+    assert!(image.writes == 3 && image.finishes == 1, "one dirty row is written exactly once before one provider finish");
+    assert!(SNAPSHOT_DROPS.get() == 1 && image.snapshots_before_finish == 1, "one owned snapshot naturally drops before provider publication completes");
+    assert!(DROP_IN_STORE.get() && DROP_IN_PROVIDER.get(), "snapshot cleanup occurs inside both actual active frames");
+    assert!(image.store_gone_at_finish && image.provider_gone_at_finish, "both active frames end before provider completion");
+    assert!(events.begins.get() == 1 && events.discards.get() == 0, "successful finalization disarms actual WorkingFrame discard even on ordinary Err");
+    scope::assert_quiescent();
+    drop(store);
+    drop(directory);
+    drop(image);
+    assert!(events.provider_drops.get() == 1, "the sole provider naturally drops once after complete finalization");
+    scalar
+}
+#[kani::proof]
+#[kani::unwind(4)]
+fn actual_homogeneous_dirty_frame_naturally_completes() {
+    let scalar: u8 = kani::any();
+    let ordinary_error: bool = kani::any();
+    complete_dirty_frame(scalar, ordinary_error);
+    kani::cover!(scalar == 255 && ordinary_error, "ordinary Err finishes a maximum dirty row through actual TLS and natural cleanup");
+    kani::cover!(scalar == 0 && !ordinary_error, "successful complete frame publishes its minimum row");
+}
