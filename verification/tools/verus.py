@@ -234,7 +234,7 @@ def run(timeout):
     require(timeout > 0, 'Timeout must be positive')
     checkout = run_receipt.checkout(ROOT)
     paths = [PRODUCT, PROOFS / 'word_lemmas.rs', PROOFS / 'authority.rs',
-             Path(__file__), Path(__file__).with_suffix('.toml'), Path(run_receipt.__file__)]
+             Path(__file__), Path(__file__).with_suffix('.toml'), *run_receipt.INPUTS]
     before = {str(p.relative_to(ROOT)): sha(p) for p in paths}
     validate_install()
     require(checkout == run_receipt.checkout(ROOT), 'Checkout changed during tool authentication')

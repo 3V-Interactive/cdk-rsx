@@ -25,7 +25,7 @@ def run(suite):
     kani.kani_obligations.required(suite, EXPECTED[suite], manifest=manifest)
     tool = kani.kani_install.capture(kani.TEMP)
     inputs = tuple(dict.fromkeys([PROOF, MANIFEST, Path(__file__), Path(kani.__file__),
-        Path(kani.__file__).with_suffix('.toml'), Path(run_receipt.__file__),
+        Path(kani.__file__).with_suffix('.toml'), *run_receipt.INPUTS,
         *kani.kani_obligations.INPUTS, *kani.kani_install.INPUTS]))
     before = {str(p.relative_to(kani.ROOT)): kani.sha(p) for p in inputs}
     output = kani.TEMP / ('resize-copy-' + datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%SZ')

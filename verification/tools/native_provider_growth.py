@@ -107,7 +107,7 @@ def run(control):
                              + '-' + (control or 'positive') + '-' + uuid.uuid4().hex[:8])
     output.mkdir()
     inputs = [PROOF, provider_resource.MEMORY, provider_resource.POOL,
-              Path(__file__), Path(run_receipt.__file__), Path(provider_resource.__file__), Path(creusot.__file__),
+              Path(__file__), *run_receipt.INPUTS, Path(provider_resource.__file__), Path(creusot.__file__),
               Path(creusot.__file__).with_suffix('.toml'), Path(creusot.__file__).with_suffix('.nix'),
               Path(creusot_report.__file__),
               *creusot.FRONTEND_PATCHES,

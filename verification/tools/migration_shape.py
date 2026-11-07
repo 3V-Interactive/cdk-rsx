@@ -19,7 +19,7 @@ import creusot_report
 import kani
 import kani_obligations
 import run_receipt
-from provider_resource import complete_item
+from rust_source import complete_item
 
 ROOT = kani.ROOT
 PROOFS = ROOT / 'verification/proofs/migration-shape'
@@ -164,9 +164,13 @@ def verify_stage(output, suite):
 
 def manifest(suite):
     cfg = pin()
-    selectors = ['migration-shape/height.rs::' + ('check_height' if suite == 'height' else KANI_SUITES[suite][0])]
+    kani.require(suite in KANI_SUITES, 'Unknown migration-shape semantic population')
+    declarations = {}
+    for action, names in KANI_SUITES.items():
+        selectors = ['migration-shape/height.rs::' + ('check_height' if action == 'height' else names[0])]
+        declarations['migration-shape-' + action] = {'proofs::' + n: selectors for n in names}
     return {'files': {'migration-shape/height.rs': cfg['proof_files']['height.rs']},
-            'suites': {'migration-shape-' + suite: {'proofs::' + n: selectors for n in KANI_SUITES[suite]}}}
+            'suites': declarations}
 
 
 def register(suite):
