@@ -61,6 +61,14 @@ def context():
         methods.append(specialize(original,name));fragments.append(original)
     for name in ('edit_with','remove_with'):
         original=complete_item(defaults,'    fn '+name);methods.append(specialize(original,name));fragments.append(original)
+    map_source=(SDK/'cdk-rsx-collections/src/hylix/map.rs').read_text()
+    imp_insert=complete_item(map_source,'impl<K: Key<K>, V: HylixValue> Map<K, V>')
+    insert=complete_item(imp_insert,'    pub fn insert(')
+    checked_insert=replace_once(insert,'pub fn insert(&mut self, key: K, value: V) -> Option<V>','fn insert(&mut self, key: Encoded<u8>, value: Row) -> Option<Row>')
+    remove=complete_item(map_source,'    pub fn remove<Q: ?Sized>')
+    checked_remove='fn remove(&mut self,key:&Encoded<u8>)->Option<Row> '+remove[remove.index('{'):]
+    source+='\nimpl OwnerMap {\n'+checked_insert+'\n'+checked_remove+'\n}\n'
+    fragments += [insert,remove]
     source+='\nimpl Row {\n'+'\n'.join(methods)+'\n}\n'
     return source,fragments
 
