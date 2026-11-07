@@ -64,3 +64,12 @@ pub fn two_rows_and_exterior_witness() {
     let Ok(Some(pair))=map.take_first(&mut scope) else {panic!("remaining valid row must be returned")};assert!(pair.0==20 && pair.1.id==2);
     assert!(scope.cx.parents[3]==73 && scope.cx.pending.len()==2);
 }
+// Sole private success-path std Result::map_err leaf. The borrow adapter above
+// proves Ok, so the stateless error-conversion closure is never invoked.
+extern_spec! {
+    impl<'a> std::result::Result<&'a mut Entries,Error> {
+        #[requires(exists<loan:&mut Entries> self==Ok(loan))]
+        #[ensures(forall<loan:&mut Entries> self==Ok(loan) ==> result==Ok(loan))]
+        fn map_err<F,O:FnOnce(Error)->F>(self,op:O)->std::result::Result<&'a mut Entries,F>;
+    }
+}
