@@ -60,13 +60,47 @@ def _end(items, start):
     raise RuntimeError('Proof premise admission: incomplete unchecked item')
 
 
+def _attribute_kinds(attribute):
+    """Recognize privileged attributes, including nested cfg_attr branches."""
+    if not attribute:
+        return []
+    if attribute[0].text == 'cfg_attr':
+        require(len(attribute) > 2 and attribute[1].text == '(' and
+                rust_source.closing(attribute, 1) == len(attribute) - 1,
+                'unsupported conditional attribute')
+        parts, start, index = [], 2, 2
+        while index < len(attribute) - 1:
+            value = attribute[index].text
+            if value in ('(', '[', '{'):
+                index = rust_source.closing(attribute, index) + 1
+            elif value == ',':
+                parts.append(attribute[start:index]);start = index = index + 1
+            else:
+                index += 1
+        if start < len(attribute) - 1:
+            parts.append(attribute[start:-1])
+        require(len(parts) >= 2, 'conditional attribute needs a predicate and attribute')
+        return [kind for part in parts[1:] for kind in _attribute_kinds(part)]
+    names = [t.text for t in attribute]
+    names = names[:names.index('(')] if '(' in names else names
+    if names[-1] in ('trusted', 'extern_spec'):
+        return [names[-1]]
+    if names[:3] == ['kani', ':', ':'] and names[-1] in (
+            'requires', 'ensures', 'modifies', 'stub', 'stub_verified'):
+        return ['kani-contract']
+    if names[-1] in ('external_body', 'external_fn_specification', 'external_trait_specification'):
+        return ['verifier-external']
+    return []
+
+
 @lru_cache(maxsize=256)
 def constructs(source):
     """Return immutable (kind, function, digest) entries, retaining duplicates."""
     items = rust_source.item_tokens(source)
     words = {t.text for t in items}
     if not (words & {'trusted', 'extern_spec', 'assume', 'admit', 'conjure',
-                     'stub', 'stub_verified'} or
+                     'stub', 'stub_verified', 'external_body', 'external_fn_specification',
+                     'external_trait_specification'} or
             ('kani' in words and words & {'requires', 'ensures', 'modifies'})):
         return ()
     functions = []
@@ -86,13 +120,8 @@ def constructs(source):
         value = items[i].text
         if value == '#' and i + 1 < len(items) and items[i + 1].text == '[':
             last = rust_source.closing(items, i + 1)
-            attr = [t.text for t in items[i + 2:last]]
-            name = attr[:attr.index('(')] if '(' in attr else attr
-            kind = ('trusted' if name and name[-1] == 'trusted' else
-                    'extern_spec' if name and name[-1] == 'extern_spec' else
-                    'kani-contract' if name[:3] == ['kani', ':', ':'] and
-                    name[-1] in ('requires', 'ensures', 'modifies', 'stub', 'stub_verified') else None)
-            if kind:
+            kinds = _attribute_kinds(items[i + 2:last])
+            if kinds:
                 finish = _end(items, last + 1) if functions else len(items) - 1
                 following = [r for r in functions if last < r[0] <= finish]
                 if following:
@@ -111,7 +140,8 @@ def constructs(source):
                     if not prior:
                         break
                     begin = prior[-1]
-                append(kind, begin, finish, owner)
+                for kind in kinds:
+                    append(kind, begin, finish, owner)
             i = last + 1
             continue
         if value in ('assume', 'admit', 'conjure', 'extern_spec'):
@@ -120,7 +150,9 @@ def constructs(source):
             if macro:
                 marker += 1
             if marker < len(items) and items[marker].text in ('(', '[', '{') and (
-                    not i or items[i - 1].text != 'fn') and (value != 'admit' or macro):
+                    not i or items[i - 1].text != 'fn') and (
+                    value != 'admit' or macro or marker + 1 < len(items) and
+                    items[marker].text == '(' and items[marker + 1].text == ')'):
                 begin = i
                 while begin >= 3 and [t.text for t in items[begin - 2:begin]] == [':', ':']:
                     begin -= 3
