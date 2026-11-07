@@ -49,9 +49,9 @@ fn exercise(q:usize, byte:u8, b:u32, c:u32) {
     assert!(arena.working.memory.borrow().writes==[(LEFT,64),(RELEASED,64),(LEFT,64),(RELEASED,64),(GUARD,64)]
         && arena.dirty_slabs.get()==0,
         "COMPLETE_COLLISION_AND_PUBLICATION_TRACE_WRITES_ONLY_OWNED_METADATA");
-    assert!(Arena::<Image>::validate_slab(stale,&arena.slab(RELEASED).unwrap(),512,8192).is_err(),
+    assert!(arena.admitted_class(stale).is_err(),
         "RETIRED_CANONICAL_DESCRIPTOR_REFUSES_OLD_TOKEN_AFTER_PUBLICATION");
-    assert!(matches!(Arena::<Image>::validate_slab(live,&arena.slab(GUARD).unwrap(),512,6656),Ok(4)),
+    assert!(matches!(arena.admitted_class(live),Ok(4)),
         "EXTERIOR_LIVE_ALLOCATION_REMAINS_ADMITTED_AFTER_TAIL_RETREAT");
     let image=arena.working.memory.borrow();
     let expected=if (LEFT as usize..LEFT as usize+64).contains(&q) {final_left.encode()[q-LEFT as usize]}
