@@ -190,7 +190,8 @@ class DeductiveAdmission(unittest.TestCase):
                 self.assertEqual(subject.deductive_environment(out),env)
 
     def test_native_full_declaration_and_actual_processes_are_required(self):
-        with tempfile.TemporaryDirectory() as name:
+        with tempfile.TemporaryDirectory() as name, patch.object(subject,'physical_sdk',
+                return_value={'product_rustup':{'path':'/prepared/sdk/.rustup','target':'/pinned/rustup'}}):
             output=Path(name);cargo=Path('/tool/cargo');env={'PATH':'/tool'};sources={'/source':'c'*64}
             commands=subject.native_commands(cargo);(output/'native-tests.json').write_text(subject.json.dumps(subject.NATIVE_CASES))
             data={'metadata_command':commands[0],'build_command':commands[1]}
@@ -199,9 +200,35 @@ class DeductiveAdmission(unittest.TestCase):
                 'helper_environment':dict(subject.BASE_ENVIRONMENT),'tests':[list(c) for c in subject.NATIVE_CASES],
                 'staged':{'native-tests.json':subject.kani.sha(output/'native-tests.json')},'provisioned':subject.physical_sdk()}
             subject.validate_native_declaration(original,data,cargo,env,sources,output)
-            for field in ('cwd','scope','target','budgets','helper_environment','environment','tests'):
+            for field in ('cwd','scope','target','budgets','helper_environment','environment','tests','provisioned'):
                 changed=copy.deepcopy(original);changed[field]='foreign'
                 with self.subTest(field=field),self.assertRaises(RuntimeError):subject.validate_native_declaration(changed,data,cargo,env,sources,output)
+
+    def test_physical_sdk_checks_prepared_link_and_unlisted_authored_inputs(self):
+        with tempfile.TemporaryDirectory() as name:
+            base=Path(name);root=base/'work';sdk=root/'cdk-rsx/ver1'
+            sdk.mkdir(parents=True);(sdk/'Cargo.toml').write_text('[workspace]\n')
+            factory=base/'factory';destination=factory/'cdk-rsx/ver1/.rustup'
+            destination.mkdir(parents=True);bridge=sdk/'.rustup'
+            bridge.symlink_to(destination,target_is_directory=True)
+            with patch.object(subject,'ROOT',root),patch.object(subject,'SDK',sdk), \
+                    patch.object(subject.kani,'git',return_value=str(factory/'.git')), \
+                    patch.object(subject.subprocess,'check_output',return_value='ver1/Cargo.toml\n'), \
+                    patch.object(subject,'cargo_configuration') as configuration:
+                self.assertEqual(subject.physical_sdk(),{'product_rustup':{
+                    'path':str(bridge),'target':str(destination)}})
+                configuration.assert_called_once()
+                extra=sdk/'build.rs';extra.write_text('fn main() {}\n')
+                with self.assertRaisesRegex(RuntimeError,'authored-input population'):
+                    subject.physical_sdk()
+                extra.unlink()
+                source=sdk/'Cargo.toml';source.unlink()
+                held=base/'Cargo.toml';held.write_text('[workspace]\n');source.symlink_to(held)
+                with self.assertRaises(RuntimeError):subject.physical_sdk()
+                source.unlink();source.write_text('[workspace]\n')
+                wrong=base/'foreign-rustup';wrong.mkdir();bridge.unlink()
+                bridge.symlink_to(wrong,target_is_directory=True)
+                with self.assertRaisesRegex(RuntimeError,'Rustup link'):subject.physical_sdk()
 
     def test_dirty_checkout_stops_deductive_and_native_before_tool_auth(self):
         with patch.object(subject.run_receipt,'checkout',side_effect=RuntimeError('dirty checkout')),patch.object(subject,'deductive_identity') as tools,patch.object(subject.native_witness,'compiler_identity') as compiler:

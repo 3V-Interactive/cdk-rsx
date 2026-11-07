@@ -63,6 +63,13 @@ Rustup link. All 18 focused tests pass, including correctly resealed declaration
 and unlisted-input controls. Kani retains its normal 90-second cap and default
 safety/unwinding checks; Why3 remains at 5 seconds and depth 6.
 
+Native reproduction requires a prepared isolated worktree with its own clean
+SDK clone and the exact compiler link above. The main SDK may retain its real
+compiler directory and caches; its physical tree is not a native qualification
+input. Integration declaration tests use synthetic provisioned identities and
+temporary SDK fixtures, so they do not depend on the caller's tool installation.
+This test/setup clarification does not refresh the original proof qualification.
+
 The initial actual-source descriptor issuance, relink, exhausted retirement and
 publication pilot uses one sole initialized 8 KiB image, a protected descriptor
 island and three existing payload intervals, through an explicit direct-I/O
