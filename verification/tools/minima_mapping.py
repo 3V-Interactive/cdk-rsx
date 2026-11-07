@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Source-specialized Minima virtual-to-physical byte mapping contracts."""
+import native_sdk
 from pathlib import Path
 import argparse, datetime, fcntl, hashlib, json, re, subprocess, sys, tempfile, tomllib, uuid
 import creusot, creusot_report, checkpoint_seal, kani, kani_obligations, minima_owner, minima_wrappers, run_receipt, stable_authority, native_witness, minima_bytes
-from provider_resource import complete_item
+from rust_source import complete_item
 
 ROOT=kani.ROOT
 SOURCE=ROOT/'cdk-rsx/ver1/crates/cdk-rsx-engine-minima/src/storage.rs'
@@ -369,7 +370,7 @@ def native():
     output=directory('native')
     for name,data in native_staged().items():
         path=output/'project'/name;path.parent.mkdir(parents=True,exist_ok=True);path.write_bytes(data)
-    env,env_sources=stable_authority.native_environment(output,Path(compiler['path']));(output/'temp').mkdir(exist_ok=True)
+    env,env_sources=native_sdk.native_environment(output,Path(compiler['path']));(output/'temp').mkdir(exist_ok=True)
     cmds=native_commands(output,cargo)
     receipt=run_receipt.write(ROOT,output,{**original,'sources':before,'staged':{'project/'+name:kani.sha(output/'project'/name) for name in native_staged()},
         'binaries':tools,'native':True,'commands':cmds,'environment':env,'environmentSources':env_sources,
@@ -379,14 +380,14 @@ def native():
         code=minima_wrappers.process(output,label,command,env,180)
         receipt.verify();verify_native_stage(output);kani.require(minima_wrappers.snapshot(paths)==before,'mapping native source drift')
         kani.require(code==0,'mapping native '+label+' failed')
-    metadata=json.loads((output/'metadata.stdout').read_text());dependencies=stable_authority.dependency_snapshot(metadata,output/'project')
+    metadata=json.loads((output/'metadata.stdout').read_text());dependencies=native_sdk.dependency_snapshot(metadata,output/'project')
     binary=native_binary(output)
     for mode in NATIVE_CASES:
         code=minima_wrappers.process(output,mode,[str(binary),mode],env,30)
         receipt.verify();verify_native_stage(output);validate_native_case(output,mode,code)
         kani.require(minima_wrappers.snapshot(paths)==before,'mapping native execution source drift')
     kani.require(native_witness.compiler_identity()==compiler,'mapping native compiler drift')
-    kani.require(stable_authority.dependency_snapshot(metadata,output/'project')==dependencies,'mapping native dependency drift')
+    kani.require(native_sdk.dependency_snapshot(metadata,output/'project')==dependencies,'mapping native dependency drift')
     (output/'dependencies.json').write_text(json.dumps(dependencies,indent=2)+'\n')
     external={**dependencies,**env_sources,compiler['path']:compiler['sha256'],str(cargo):tools['cargo']['sha256']}
     seal=checkpoint_seal.capture(output,kind='minima-mapping-native',qualification={'cases':list(NATIVE_CASES),'case_exits':[0,0,0]},external=external)
@@ -401,7 +402,7 @@ def audit(output,seal):
         compiler=native_witness.compiler_identity();cargo=(Path(compiler['path']).parent/'cargo').resolve()
         tools={'compiler':compiler,'cargo':{'path':str(cargo),'sha256':native_witness.executable_hash(cargo)}}
         record=checkpoint_seal.verify(output,seal,factory=original['factory'],sdk=original['sdk'],tools=tools)
-        env,env_sources=stable_authority.native_environment(output,Path(compiler['path']))
+        env,env_sources=native_sdk.native_environment(output,Path(compiler['path']))
         kani.require(record['kind']=='minima-mapping-native' and metadata['sources']==minima_wrappers.snapshot(inputs(native=True)), 'mapping native input drift')
         kani.require(metadata['commands']==native_commands(output,cargo) and metadata['environment']==env and metadata['environmentSources']==env_sources
             and metadata['helper_environment']==minima_wrappers.BASE_ENVIRONMENT and metadata['cwd']==str(output)
@@ -409,7 +410,7 @@ def audit(output,seal):
         verify_native_stage(output)
         for label,command in zip(('metadata','build'),native_commands(output,cargo)):
             kani.require(minima_wrappers.process_record(output,label,command,180,env)==0,'mapping native build exit drift')
-        graph=json.loads((output/'metadata.stdout').read_text());deps=stable_authority.dependency_snapshot(graph,output/'project')
+        graph=json.loads((output/'metadata.stdout').read_text());deps=native_sdk.dependency_snapshot(graph,output/'project')
         kani.require(json.loads((output/'dependencies.json').read_text())==deps and record['external']=={**deps,**env_sources,
             compiler['path']:compiler['sha256'],str(cargo):tools['cargo']['sha256']},'mapping native closure drift')
         binary=native_binary(output)
@@ -473,5 +474,7 @@ def main(argv=None):
         else:run(options.action)
 
 if __name__=='__main__':
-    try:main()
+    try:
+        with creusot.cache_lease():
+            main()
     except (RuntimeError,OSError,subprocess.CalledProcessError) as error:print(error,file=sys.stderr);sys.exit(1)

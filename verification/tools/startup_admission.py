@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Actual macro emission, canonical startup bytecode and scoped executions."""
+import native_sdk
 from pathlib import Path
 import argparse,datetime,fcntl,json,os,shlex,shutil,subprocess,sys,tempfile,tomllib,uuid
 import kani,native_witness,run_receipt,stable_authority
@@ -91,7 +92,7 @@ def native_stage(out):
 def native_build(out,before,paths):
     compiler=native_witness.compiler_identity();cargo=Path(compiler['path']).parent/'cargo'
     cargo_sha=native_witness.executable_hash(cargo)
-    env,environment_sources=stable_authority.native_environment(out,Path(compiler['path']))
+    env,environment_sources=native_sdk.native_environment(out,Path(compiler['path']))
     project=native_stage(out)
     staged={'project/'+p.name:kani.sha(p) for p in project.iterdir() if p.is_file()}
     invocation_environment={name:env.get(name) for name in ENV_SETTINGS}
@@ -99,14 +100,14 @@ def native_build(out,before,paths):
     meta=subprocess.run([str(cargo),'metadata','--manifest-path',str(project/'Cargo.toml'),'--locked','--offline','--format-version','1'],cwd=project,env=env,text=True,capture_output=True,timeout=120)
     (out/'metadata.json').write_text(meta.stdout);(out/'metadata.stderr').write_text(meta.stderr)
     kani.require(meta.returncode==0,'Startup native metadata boundary: '+meta.stderr)
-    graph=json.loads(meta.stdout);deps=stable_authority.dependency_snapshot(graph,project)
+    graph=json.loads(meta.stdout);deps=native_sdk.dependency_snapshot(graph,project)
     (out/'dependencies.json').write_text(json.dumps(deps,indent=2)+'\n')
     sealed={p.name:kani.sha(p) for p in (out/'metadata.json',out/'metadata.stderr',out/'dependencies.json')}
     def unchanged():
         receipt.verify();kani.require(snapshot(paths)==before,'Startup source changed')
         kani.require(native_witness.compiler_identity()==compiler,'Startup compiler changed')
         native_witness.executable_hash(cargo,cargo_sha)
-        kani.require(stable_authority.dependency_snapshot(graph,project)==deps,'Startup dependency source changed')
+        kani.require(native_sdk.dependency_snapshot(graph,project)==deps,'Startup dependency source changed')
         kani.require(all(run_receipt.regular(Path(p)) and kani.sha(Path(p))==h for p,h in environment_sources.items()),'Startup environment changed')
         kani.require({name:env.get(name) for name in ENV_SETTINGS}==invocation_environment,'Startup invocation environment changed')
         kani.require(all(run_receipt.regular(out/p) and kani.sha(out/p)==h for p,h in sealed.items()),'Startup artifact changed')
@@ -219,7 +220,7 @@ def ic(out,unchanged,pocket_ic):
         kani.require(launcher.read_text()==launcher_body,'PocketIC child-only launcher changed')
     verify_runtime()
     dependencies=(ROOT/'tests/pocketic/node_modules').resolve(strict=True);dep_sha=minima_targets.tree_hash(dependencies)
-    compiler=Path(native_witness.compiler_identity()['path']);env,environment_sources=stable_authority.native_environment(out,compiler)
+    compiler=Path(native_witness.compiler_identity()['path']);env,environment_sources=native_sdk.native_environment(out,compiler)
     node_settings=clear_node_options(env)
     pic_settings=isolate_pic_state(env,out)
     def verify_host_environment():

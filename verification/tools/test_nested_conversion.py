@@ -94,7 +94,7 @@ class NestedConversionAdmission(unittest.TestCase):
         self.assertTrue(set(baseline)<=subject.EXECUTION_ENV_KEYS)
         self.assertNotIn('HOME',baseline)
         with self.assertRaises(RuntimeError):subject.environment_identity({'UNRECORDED_PROOF_FLAG':'yes'})
-        with patch.object(subject.lower.stable_authority,'native_environment',side_effect=[(altered,{'import':'hash'}),({'PATH':'/other','RUSTUP_TOOLCHAIN':'other','CARGO_HOME':'/other'},{'import':'hash'})]):
+        with patch.object(subject.lower.native_sdk,'native_environment',side_effect=[(altered,{'import':'hash'}),({'PATH':'/other','RUSTUP_TOOLCHAIN':'other','CARGO_HOME':'/other'},{'import':'hash'})]):
             native,_=subject.native_profile(output,{'path':'/compiler/bin/rustc'})
             second,_=subject.native_profile(output,{'path':'/compiler/bin/rustc'})
         self.assertEqual(native,second)

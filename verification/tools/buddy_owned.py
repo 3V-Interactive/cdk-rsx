@@ -27,7 +27,7 @@ NEGATIVE = 'NEGATIVE_CONTROL_OWNED_BUDDY_LOST_FREE_BIN'
 def inputs():
     return list(dict.fromkeys([kani.PLATFORM / 'allocation.rs', kani.PLATFORM / 'transient.rs',
         *[PROOFS / ('buddy_owned' + suffix + '.rs') for suffix in ('', '_negative', '_support', '_native')],
-        Path(__file__), Path(run_receipt.__file__), Path(creusot.__file__), Path(kani.__file__), Path(kani.__file__).with_suffix('.toml'),
+        Path(__file__), *run_receipt.INPUTS, Path(creusot.__file__), Path(kani.__file__), Path(kani.__file__).with_suffix('.toml'),
         *kani.kani_obligations.INPUTS, *kani.kani_install.INPUTS, *native_witness.INPUTS]))
 
 
@@ -174,7 +174,8 @@ def main():
 
 if __name__ == '__main__':
     try:
-        main()
+        with creusot.cache_lease():
+            main()
     except (RuntimeError, subprocess.CalledProcessError, BlockingIOError) as error:
         print('Owned buddy verification refused: ' + str(error), file=sys.stderr)
         sys.exit(1)

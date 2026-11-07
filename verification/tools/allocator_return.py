@@ -24,7 +24,7 @@ import kani_obligations
 import native_witness
 import run_receipt
 import trusted_items
-from provider_resource import complete_item
+from rust_source import complete_item
 
 ROOT = creusot.ROOT
 PROOFS = ROOT / 'verification/proofs/allocator-return'
@@ -560,6 +560,8 @@ def main():
 
 
 if __name__ == '__main__':
-    try: main()
+    try:
+        with creusot.cache_lease():
+            main()
     except (RuntimeError, subprocess.CalledProcessError, BlockingIOError, OSError, ValueError, KeyError) as error:
         print('Allocator return refused:', error, file=sys.stderr); sys.exit(1)

@@ -94,7 +94,7 @@ def validate_negative(stderr, source, negative):
 
 
 def producer_inputs():
-    return [PROOF,Path(__file__),Path(run_receipt.__file__),Path(bin_live_count.__file__),Path(verus.__file__),
+    return [PROOF,Path(__file__),*run_receipt.INPUTS,Path(bin_live_count.__file__),Path(verus.__file__),
         Path(verus.__file__).with_suffix('.toml'),Path(kani.__file__),Path(kani.__file__).with_suffix('.toml'),
         Path(__file__).with_name('buddy_fragments.py'),kani.PLATFORM/'transient.rs',kani.PLATFORM/'allocation.rs',
         *[ROOT/'verification/proofs/allocator/kani'/n for n in ('buddy_bins.rs','buddy_bins_negative.rs','buddy_bins_heap_negative.rs','buddy_bins_negative_support.rs',

@@ -18,7 +18,7 @@ import checkpoint_seal
 import creusot
 import creusot_report
 import run_receipt
-from provider_resource import complete_item
+from rust_source import complete_item
 
 ROOT = creusot.ROOT
 PROOFS = ROOT / 'verification/proofs/packed-nodes/creusot'
@@ -388,7 +388,9 @@ def main():
 
 
 if __name__ == '__main__':
-    try: main()
+    try:
+        with creusot.cache_lease():
+            main()
     except (RuntimeError, subprocess.CalledProcessError, BlockingIOError, ValueError, KeyError) as error:
         print('Packed nodes refused:', error, file=sys.stderr)
         sys.exit(1)
