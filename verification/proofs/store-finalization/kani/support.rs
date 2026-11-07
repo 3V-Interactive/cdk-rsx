@@ -37,7 +37,7 @@ fn dirty_completion(scalar:u8, ordinary_error:bool) -> Facts {
     image.frame_finish().unwrap();
     assert!(result == if ordinary_error { Err(Error::WrongOwner) } else { Ok(()) }, "ordinary Store callback result survives complete dirty finish");
     assert!(image.bytes[0] == [scalar,0] && image.bytes[1] == [0x45,0x67], "complete dirty finish writes its row and frames its neighbor");
-    assert!(SNAPSHOT_DROPS.get() == 1 && image.finishes == 1 && image.writes == 3, "complete dirty Store finish drops and flushes once before provider completion");
+    assert!(SNAPSHOT_DROPS.get() == 1 && image.snapshots_before_finish == 1 && image.store_gone_at_finish && image.provider_gone_at_finish && image.finishes == 1 && image.writes == 3, "complete dirty Store finish drops and flushes once before provider completion");
     assert!(DROP_IN_STORE.get() && !DROP_IN_PROVIDER.get(), "actual Store TLS covers destruction under the supplied exclusive provider seam");
     let facts = Facts { retirement_before_flush:image.retirement_before_flush, writes:image.writes };
     scope::assert_quiescent();
