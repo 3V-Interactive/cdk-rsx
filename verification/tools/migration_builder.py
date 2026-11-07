@@ -139,7 +139,7 @@ def sources(suite):
     checked_sizes=checked_sizes.replace('    assert!(', '    proof_assert!(children@==selected_children(count@,max_child@,minimum_children@));\n    proof_assert!(children@*(min_child@+1)<=count@+1 && children@<=fanout@);\n    assert!(',1)
     checked_sizes=checked_sizes.replace('    let payload =', '    ghost!{quotient_values(snapshot!(count@).into_ghost().into_inner(),snapshot!(children@).into_ghost().into_inner(),snapshot!(min_child@).into_ghost().into_inner(),snapshot!(max_child@).into_ghost().into_inner());};\n    let payload =',1)
     checked_sizes=checked_sizes.replace('    assert!(', '    ghost!{widen_counts(count,children);};\n    assert!(',1)
-    checked_sizes=checked_sizes.replace('.map(|index|', '.map(#[ensures(result@==base@+(if index@<extra@{1}else{0}))] |index|',1)
+    checked_sizes=checked_sizes.replace('.map(|index|', '.map(#[requires(base<u64::MAX)] #[ensures(result@==base@+(if index@<extra@{1}else{0}))] |index|',1)
     proof=(PROOFS/'geometry.rs').read_text().replace('BOUNDS_ITEM',checked_bounds).replace('SIZES_ITEM',checked_sizes)+annotated_build()+'\n#[path="witness.rs"]mod witness;\n'
     if suite=='erasure':proof=proof.replace('if index != 0 {','if index == 0 {',1)
     return {'src/lib.rs':root.encode(),'src/proof.rs':proof.encode(),

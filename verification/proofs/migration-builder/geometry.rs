@@ -57,7 +57,9 @@ pub fn child_count(f:Int,n:Int,minimum:Int,maximum:Int,least:Int) {
 }
 #[check(ghost)]
 #[requires(0<=minimum && minimum<=maximum && 2<=c)]
+#[requires(n<=u64::MAX@)]
 #[requires(c*(minimum+1)<=n+1 && n+1<=c*(maximum+1))]
+#[ensures((n-(c-1))/c<u64::MAX@)]
 #[ensures(forall<i:Int> 0<=i && i<c ==> minimum <=
     (n-(c-1))/c+(if i<(n-(c-1))%c{1}else{0}) &&
     (n-(c-1))/c+(if i<(n-(c-1))%c{1}else{0}) <= maximum)]
@@ -67,6 +69,7 @@ pub fn quotient_values(n:Int,c:Int,minimum:Int,maximum:Int) {
         proof_assert!(c*minimum<=p && p<=c*maximum);
         proof_assert!(minimum<=base && base<=maximum && 0<=extra && extra<c);
         proof_assert!(base==maximum ==> extra==0);
+        proof_assert!(0<=p && base<=p && p<u64::MAX@);
     
         true
     });
