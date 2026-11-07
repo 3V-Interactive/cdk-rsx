@@ -83,6 +83,20 @@ class FinalSlabAdmission(unittest.TestCase):
                 with self.subTest(suite=suite,index=index),self.assertRaises(RuntimeError):
                     lane.kani_obligations.validate(checks[:index]+checks[index+1:],required,name)
 
+    def test_staged_layout_assertions_have_explicit_const_dispositions(self):
+        key,manifest=lane.origin_manifest('origin')
+        filename='final-slab-return/slab_layout.rs'
+        self.assertEqual(manifest['files'][filename],lane.pin()['files']['slab_layout.rs'])
+        policy=lane.kani_obligations.proof_admission.parse_policy(
+            lane.kani_obligations.proof_admission.POLICY.read_text())
+        found=lane.kani_obligations.source_obligations(lane.PROOFS/'slab_layout.rs')
+        permits=policy['assertion_exclusions'][filename]
+        self.assertEqual(len(found),8)
+        self.assertEqual({lane.kani_obligations._descriptor(item) for item in found},
+            {row[2] for row in permits})
+        self.assertTrue(all(row[0]=='compile-time' and not row[1] for row in permits))
+        lane.kani_obligations.required(key,set(manifest['suites'][key]),manifest=manifest)
+
     def test_controls_retain_the_positive_parent_rejoin_and_lower_body(self):
         positive=lane.proof_files()['src/return.rs']
         lower=lane.lower.proof_files()['src/return.rs']

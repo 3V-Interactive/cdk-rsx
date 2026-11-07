@@ -757,6 +757,16 @@ files."final-slab-return/creusot/slab_projection.rs" = [
 
 # Exact authored assertions checked by const evaluation or guarding an unselected call.
 [assertion_exclusions]
+"final-slab-return/slab_layout.rs" = [
+  ["compile-time", "", "4bd5c1b56f93a843bc24d173f2bf4b7b1bb8b453c017040e2aa1e5741b9b09f0", "Exact native parent/field geometry is checked by Rust anonymous-const evaluation in the staged origin producer; it must not move into a runtime helper."],
+  ["compile-time", "", "9c60dd4f97a1f3ad01fd05645b0913e1ef63b8f1eede56a2e2c01ef14ea93deb", "Exact native parent/field geometry is checked by Rust anonymous-const evaluation in the staged origin producer; it must not move into a runtime helper."],
+  ["compile-time", "", "5f90c7b809521920783d4a3a0ec55d06473a18664519c0152a762ea5e706451b", "Exact native parent/field geometry is checked by Rust anonymous-const evaluation in the staged origin producer; it must not move into a runtime helper."],
+  ["compile-time", "", "12c81c4a0e1411f449f2876d6b5f315fa3422a5c346e6aab6f4fc4e489e105a8", "Exact native parent/field geometry is checked by Rust anonymous-const evaluation in the staged origin producer; it must not move into a runtime helper."],
+  ["compile-time", "", "d8baf10bcd2b068a43aa059aad7ccb1320289251dd944bf9958bd6352408fe7e", "Exact native parent/field geometry is checked by Rust anonymous-const evaluation in the staged origin producer; it must not move into a runtime helper."],
+  ["compile-time", "", "1b1fecf3cda87bbc410f8fc4754961a741b2b8d8e016fbfc8cc38cf5bc5d5f50", "Exact native parent/field geometry is checked by Rust anonymous-const evaluation in the staged origin producer; it must not move into a runtime helper."],
+  ["compile-time", "", "d511bd70a77789154f70c997927cf3f6eb3f9c3e357225c5752f519992573ac8", "Exact native parent/field geometry is checked by Rust anonymous-const evaluation in the staged origin producer; it must not move into a runtime helper."],
+  ["compile-time", "", "3bc146bff891a6eba15de682d1689a0e4c59854f352de02630e2b7a28743dbc5", "Exact native parent/field geometry is checked by Rust anonymous-const evaluation in the staged origin producer; it must not move into a runtime helper."],
+]
 "allocator/kani/buddy_support.rs" = [
   ["compile-time", "", "fb5eb55a70bff006022f14e850d15eb5d480f6c1f26886e6dd0a17bad34fbf9c", "Anonymous const geometry assertions are checked by Rust const evaluation, not runtime Kani reachability."],
   ["compile-time", "", "56ad21509ed939d7fd5fc79c9225bdc2c4990df37c78a7117389daa0ce2a45ca", "Anonymous const geometry assertions are checked by Rust const evaluation, not runtime Kani reachability."],
