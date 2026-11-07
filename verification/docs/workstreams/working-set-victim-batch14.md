@@ -81,8 +81,7 @@ imported native companion. Receipts capture the complete changed formal/native
 input closure, stages, exact obligations, tool/source identities, commands and
 actual outcomes. `audit --output PATH --seal-sha256 HASH` independently consumes
 the original artifact. Generated outputs remain ignored pending owner review.
-Final clean-source qualification is recorded after execution; this design note
-alone exports no new proof.
+Only the producer identity below qualifies these bounded claims.
 
 The first complete-load pilot, factory `d0a4825df`, reaches the unchanged
 90-second harness cap (90,242ms, zero reported property checks). It exports no
@@ -90,3 +89,34 @@ formal result and is not retried with a larger budget. Its full-module native
 history and independent native audit pass; all 1373 tooling tests pass on that
 clean source in 356.851 seconds. These are development identities, not a final
 qualification of the smaller producer/phase join above.
+
+## Reviewed qualification
+
+Qualified producer `d9d3091428dc20e5fe74a68daaa40bb37938108a`, unchanged SDK
+`16bbcc1f2f4a312631cad3ce74c6b2f044d09cd3`. All six positive callers pass:
+8,496 total property checks, including all 63 authored assertions and eight
+required reached covers. The FIFO producers cover both orders; the joined load
+histories use the fixed rotated order stated above. Solver times range from
+9.081 to 20.330 seconds under the unchanged 90-second cap. These are bounded
+proof timings, not application instruction or latency measurements.
+
+Each of the three negatives fails only its designated source assertion. All
+three exact source controls reject their respective mutations. The fresh native
+companion passes its four dirty-order cases and both complete histories, including
+the new all-pinned bypass, released-pin FIFO rotation and retry/finish at actual
+512-byte production geometry. Its finite scope remains separate.
+
+All 26 focused WorkingSet tool tests pass on this source in 1.268 seconds.
+Documentation, research-index and whitespace checks pass. The worker and root
+independently reconsume all 13 original artifacts by CLI, checking exact source,
+staging, tools, environments, commands, inventories, exits and seals while the
+producer stays frozen. Root's source/caller review finds no blocker in the
+explicit phase boundaries. Only this authored qualification note follows.
+
+Original cohort map:
+`verification/tmp/working-set-load-20261107T200204Z-cohort-d898fae4/map.json`,
+SHA-256 `b9444bacd86abc19a9982c5b96688424099677448041b9f559b9ea48b2e5fccc`,
+under `playground/verification-20261107-14/g-victim/`. Original outputs remain
+ignored until integration cleanup; no generated evidence is tracked. The lower
+map/Pool/physical and full-dispatch boundaries remain open. Runtime fix counter:
+**2**, unchanged.
