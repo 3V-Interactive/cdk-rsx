@@ -12,7 +12,7 @@ Start with these guides:
 | How verification runs and how the code is organized | [Architecture and maintenance](docs/architecture.md) |
 | Required guarantees and migration policy | [Memory integrity](docs/memory-integrity.md) |
 | Current dependencies, checked contracts and remaining gaps | [Foundation map](docs/foundation.md) |
-| Current batch, plan and reviewed source identities | [Batch 12](docs/parallel-batch12.md) |
+| Current batch, plan and reviewed source identities | [Batch 13](docs/parallel-batch13.md) |
 | Cross-tool and downstream contract reuse | [Composition](docs/composition.md) |
 | Confirmed implementation fixes | [Runtime-fix ledger](docs/runtime-fixes.md) |
 
@@ -64,6 +64,7 @@ their original model and source identities.
 Historical checkpoints remain in the [original parallel report](docs/parallel.md),
 [batches 6](docs/parallel-batch6.md), [7](docs/parallel-batch7.md),
 [8](docs/parallel-batch8.md), [9](docs/parallel-batch9.md),
-[10](docs/parallel-batch10.md) and [11](docs/parallel-batch11.md). [Review notes](docs/reviews/) and
+[10](docs/parallel-batch10.md), [11](docs/parallel-batch11.md) and
+[12](docs/parallel-batch12.md). [Review notes](docs/reviews/) and
 [dated research](research/README.md) retain their recorded identities; deleted
 raw-output paths do not qualify a new run.
