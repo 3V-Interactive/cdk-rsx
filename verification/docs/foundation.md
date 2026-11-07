@@ -123,6 +123,12 @@ field proofs preserve independently owned Box-backed slots; reversible read-only
 observations check pending/source protection. General arity, nested recursion,
 physical Arena refinement and complete Store/provider composition remain open.
 
+Ashroot's fused owning adapter bodies preserve real Box owners through a safe
+one-key Entry-law client; this does not refine the actual Map. Its public row
+callback releases the actual retained scratch-buffer guard before nested use of
+shared Resources, under a supplied decoded-read/provider seam. Native complete
+applications keep physical slots, indexes and database gates separate evidence.
+
 ## Dependency order
 
 | Brick | Required guarantee | Current frontier | Downstream consumers |
