@@ -87,7 +87,7 @@ def annotated_build():
                 proof_assert!({sequence_join(*input,*prefix,1);next.contents()==input.subsequence(*prefix+1,input.len())});''')
     body=body.replace('                .push(checked_build(fanout,height - 1,size,false,next,storage));','''                .push(checked_build(fanout,height - 1,size,false,next,storage));
             proof_assert!({node_frame(*old_node,*current_storage,*storage);node_sequence(*old_node,*storage)==node_sequence(*old_node,*current_storage)});
-            proof_assert!({if index>0usize {append_branch(old_node.entries@,old_node.children@,node.entries@[index@-1],node.children@[index@],*storage);}});
+            proof_assert!({if index>0usize {append_branch(old_node.entries@,old_node.children@,node.entries@[index@-1],node.children@[index@],*storage);} true});
             proof_assert!({sequence_join(*input,*prefix+(if index==0usize{0}else{1}),size@); true});
             proof_assert!(valid_node(node,*storage));''')
     return (PROOFS/'build.rs').read_text().replace('BUILD_ATTRS',(PROOFS/'build.attrs').read_text()).replace('BUILD_BODY',body)
@@ -105,7 +105,7 @@ def sources(suite):
     if suite=='negative':proof=proof.replace('#[ensures(sum(result@)+result@.len()-1==count@)]','#[ensures(sum(result@)+result@.len()-1==count@+1)]',1)
     if suite=='erasure':proof=proof.replace('if index != 0 {','if index == 0 {',1)
     return {'src/lib.rs':root.encode(),'src/proof.rs':proof.encode(),
-        'src/model.rs':(PROOFS/'model.rs').read_text().replace('LEAF_ITEM',items['leaf']).encode(),
+        'src/model.rs':(PROOFS/'model.rs').read_text().replace('LEAF_ITEM',items['leaf'].replace('fn leaf(','pub fn leaf(',1)).encode(),
         'src/stdlib.rs':(PROOFS/'stdlib.rs').read_bytes(),
         **{n:(creusot.PROOF_DIR/n).read_bytes() for n in ('Cargo.toml','Cargo.lock','why3find.json')}}
 
