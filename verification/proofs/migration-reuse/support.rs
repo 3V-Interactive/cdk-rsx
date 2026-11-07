@@ -47,13 +47,14 @@ pub struct Image {
     protected: [bool; 3], source_reads: [u8; 3], source_releases: [u8; 3],
     consumed: [[bool; 7]; 3], kinds: [bool; 6], retired: [u8; 10],
     allocated: usize, freed: usize, reused_source: usize, mapper_allocations: usize,
+    probe: [u8; 5],
 }
 impl Image {
     fn empty() -> Self {
         Self { nodes: [None; 6], source: [None; 3], protected: [false; 3],
             source_reads: [0; 3], source_releases: [0; 3], consumed: [[false; 7]; 3],
             kinds: [false; 6], retired: [0; 10], allocated: 0, freed: 0,
-            reused_source: 0, mapper_allocations: 0 }
+            reused_source: 0, mapper_allocations: 0, probe: kani::any() }
     }
 }
 fn empty_node() -> EncodedNode {
@@ -138,17 +139,21 @@ fn take_row(node: &EncodedNode, row: usize) {
     }
 }
 fn source_frame(image: &Image) {
-    for index in 0..3 { if image.protected[index] {
+    // One arbitrary, fixed-initial-state query observes the complete byte and
+    // child frame. The algorithm never branches on these proof observations.
+    let index = image.probe[0] as usize % 3;
+    let row = image.probe[1] as usize % 7;
+    let byte = image.probe[2] as usize % 6;
+    let child = image.probe[3] as usize % 8;
+    if image.protected[index] {
         let now = image.nodes[index].expect("pending source is allocated");
         let before = image.source[index].unwrap();
-        let mut same = now.leaf == before.leaf && now.count == before.count && image.kinds[index];
-        for row in 0..7 { for byte in 0..6 {
-            same &= now.keys[row][byte] == before.keys[row][byte]
-                && now.values[row][byte] == before.values[row][byte];
-        } }
-        for child in 0..8 { same &= now.children[child].0 == before.children[child].0; }
+        let same = now.leaf == before.leaf && now.count == before.count && image.kinds[index]
+            && now.keys[row][byte] == before.keys[row][byte]
+            && now.values[row][byte] == before.values[row][byte]
+            && now.children[child].0 == before.children[child].0;
         model_source_frame(same);
-    } }
+    }
 }
 
 pub mod map {

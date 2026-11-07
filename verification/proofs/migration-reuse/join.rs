@@ -51,13 +51,13 @@ fn joined<const WIDTH: usize>(keys: [u8; 5], fields: [u8; 5], added: u8, outside
     let changed_shape = new_capacity != old_capacity;
     assert!(old_capacity == 3 && new_capacity == if WIDTH == 500 { 7 } else { 3 }, "REUSE_PRODUCTION_CAPACITY_EXPRESSION");
     let after = must(with_storage(|s| s.read(neighbor)));
-    let mut neighbor_same = after.count == outside.count && after.leaf == outside.leaf;
-    for row in 0..7 { for byte in 0..6 {
-        neighbor_same &= after.keys[row][byte] == outside.keys[row][byte]
-            && after.values[row][byte] == outside.values[row][byte];
-    } }
-    for child in 0..8 { neighbor_same &= after.children[child].0 == outside.children[child].0; }
-    let probe = kani::any::<u8>() as usize % 16;
+    let p = inspect(|image| image.probe);
+    let row = p[1] as usize % 7; let byte = p[2] as usize % 6; let child = p[3] as usize % 8;
+    let neighbor_same = after.count == outside.count && after.leaf == outside.leaf
+        && after.keys[row][byte] == outside.keys[row][byte]
+        && after.values[row][byte] == outside.values[row][byte]
+        && after.children[child].0 == outside.children[child].0;
+    let probe = p[4] as usize % 16;
     assert!(neighbor_same && independent[probe] == outside_bytes[probe],
         "REUSE_EXTERIOR_SLOT_AND_INDEPENDENT_OWNER_FRAMED");
     map::retire(target);

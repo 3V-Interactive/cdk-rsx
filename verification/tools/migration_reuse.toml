@@ -8,9 +8,9 @@ map_sha256 = "2df5dfee95d8ab406b762f5feeda7ef1ca10a9d0499bb93f056dfe1fc2173d94"
 "constants" = "fee82d5dbf54b04bec917e65d39711ef76d052cbcf5cc272fa408cd14a21835b"
 
 [files]
-"migration-reuse/join.rs" = "37e8669e02a0fd8f05b4b07a7ed73173f33840039ec3b50ed0f1ac03d5cb38ed"
+"migration-reuse/join.rs" = "9fbaf6c3ac1e15a06af16824064b39770963a940927c47a76f3631a74453de89"
 "migration-reuse/negative.rs" = "40a018521b8dcb64ef750ff87d5067740973fadfbfdb1ab9d6c79094f763bc83"
-"migration-reuse/support.rs" = "805ffcc34133073ff124680d15f4c489cf066c7614faf4b6285188e0402aa544"
+"migration-reuse/support.rs" = "95807a238e3179244b0c761f5b63cca51e26e677e7b74858e0aae664abed2bf9"
 "migration-values/tiny_vec.rs" = "5a2fbcc379fe2e04c341b8456ca5db083d259134ce8f23b1f288aee41c639af5"
 
 [suites.migration-reuse-positive]
