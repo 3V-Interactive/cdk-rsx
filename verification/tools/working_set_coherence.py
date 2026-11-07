@@ -328,9 +328,8 @@ def deductive_staged(suite):
     }
     checked = methods['remove'].replace('fn remove_source(', 'pub fn remove_checked(')
     if suite == 'erasure': checked = checked.replace('.dirty_position = position;', '.dirty_position = position + 1;')
-    if suite == 'inverse-negative': checked = checked.replace('.dirty_position = position;', '.dirty_position = position;')
     remove_attrs = (base / 'remove.attrs').read_text()
-    if suite == 'inverse-negative': remove_attrs += '#[ensures((^self).dirty@.len() == self.dirty@.len())]\n'
+    if suite == 'inverse-negative': remove_attrs += '#[ensures(segment.dirty_position@ == self.dirty@.len()-1 ==> (^self).dirty@.len() == self.dirty@.len())]\n'
     register = methods['register'].replace('fn mark_source(', 'pub fn mark_checked(')
     register_attrs = (base / 'mark.attrs').read_text()
     wrapper = '''
@@ -415,14 +414,14 @@ def deductive(suite):
     receipt = run_receipt.write(ROOT, output, {**original,'sources':before,
         'staged':{name:kani.sha(output/name) for name in files},'binaries':tools,'deductive':suite,
         'commands':commands,'environment':settings,
-        'scope':'arbitrary finite Seq/FMap inverse-position preservation by reversible exclusive metadata projection of production remove_dirty; '
+        'scope':'arbitrary finite Seq/FMap dirty membership/inverse-position preservation by reversible exclusive metadata projection of production mark_dirty/remove_dirty, exact mark range union and returned metadata-loan frame; '
                 'explicit standard HashMap get_mut and Vec swap_remove TCB; no shared Cell/Rc/Buffer or Pool refinement theorem'})
     print('WORKING_SET_DEDUCTIVE', suite, output, flush=True)
     code = engine_copy.process(output,'translate',commands[0],env,180)
     receipt.verify()
     kani.require(snapshot(paths)==before,'deductive inputs changed')
     if suite == 'erasure':
-        creusot.require_erasure_rejection((output/'translate.log').read_text(),code,'<impl State>::remove_checked')
+        creusot.require_erasure_rejection((output/'translate.log').read_text(),code,'<impl metadata::State>::remove_checked')
         summary = {'status':'EXPECTED_STRICT_ERASURE_REJECTION','actual_exit':code}
     else:
         creusot.require_no_fatal_diagnostics((output/'translate.log').read_text(),())
@@ -437,6 +436,49 @@ def deductive(suite):
     seal = checkpoint_seal.capture(output,kind='working-set-coherence-deductive',
         qualification={'suite':suite,'actual_exit':code,'summary':summary})
     print('WORKING_SET_DEDUCTIVE_PASS',output,seal,json.dumps(summary),flush=True)
+    return output,seal
+
+
+def cell_staged():
+    source = SOURCE.read_text()
+    declaration = complete_item(source,'struct Segment {')
+    body = complete_item(source,'fn clear_dirty(&self)')
+    root = ('#![allow(dead_code,unused_imports)]\n#![deny(creusot::contractless_external_function)]\n'
+            'use creusot_std::prelude::*;use std::cell::Cell;type Buffer = ();\n'
+            + declaration + '\nimpl Segment {#[ensures(true)]\n' + body + '\n}\n')
+    return {'src/lib.rs': root.encode(), **{name:(creusot.PROOF_DIR/name).read_bytes()
+            for name in ('Cargo.toml','Cargo.lock','why3find.json')}}
+
+
+def cell_feasibility():
+    original = run_receipt.checkout(ROOT)
+    paths,output = inputs(),directory('cell-feasibility')
+    before=snapshot(paths)
+    creusot.validate_source()
+    tools=creusot.validate_binaries()
+    files=cell_staged()
+    for name,data in files.items():
+        path=output/name
+        path.parent.mkdir(parents=True,exist_ok=True)
+        path.write_bytes(data)
+    env=creusot.environment(output)
+    env['RUSTUP_AUTO_INSTALL']='0'
+    command=[str(creusot.TOOL/'bin/cargo-creusot'),'creusot','--erasure-check=error','--only=coma','--','--locked','--offline']
+    receipt=run_receipt.write(ROOT,output,{**original,'sources':before,
+        'staged':{name:kani.sha(output/name) for name in files},'binaries':tools,
+        'cell_feasibility':True,'command':command,
+        'environment':{key:env.get(key) for key in engine_copy.ENVIRONMENT_KEYS},
+        'scope':'exact Segment declaration and clear_dirty body; actual std Cell, excluded unused Buffer represented by unit; '
+                'diagnostic for missing Cell set permission/value specification, not an impossibility theorem'})
+    code=engine_copy.process(output,'translate',command,env,180)
+    receipt.verify()
+    kani.require(snapshot(paths)==before,'Cell diagnostic input drift')
+    kani.require(creusot.validate_binaries()==tools,'Cell diagnostic tool drift')
+    log=(output/'translate.log').read_text()
+    kani.require(code==1 and 'Cell' in log and 'set' in log,'Cell feasibility diagnostic changed')
+    seal=checkpoint_seal.capture(output,kind='working-set-coherence-cell-diagnostic',
+        qualification={'actual_exit':code,'status':'UNQUALIFIED_CURRENT_CELL_SPECIFICATION_BOUNDARY'})
+    print('WORKING_SET_CELL_DIAGNOSTIC',output,seal,flush=True)
     return output,seal
 
 
@@ -533,7 +575,7 @@ def audit(output, seal):
                      'deductive commands/environment changed')
         code = json.loads((output/'translate-process.json').read_text())['returncode']
         if suite=='erasure':
-            creusot.require_erasure_rejection((output/'translate.log').read_text(),code,'<impl State>::remove_checked')
+            creusot.require_erasure_rejection((output/'translate.log').read_text(),code,'<impl metadata::State>::remove_checked')
         else:
             kani.require(code==0,'deductive translation exit changed')
             with tempfile.TemporaryDirectory(dir=kani.TEMP,prefix='working-set-audit-') as name:
@@ -585,7 +627,7 @@ def audit(output, seal):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('suite', choices=('all', 'native', 'inductive', 'inverse-negative', 'erasure', 'body-control', 'audit', *SUITES), nargs='?', default='all')
+    parser.add_argument('suite', choices=('all', 'native', 'inductive', 'inverse-negative', 'erasure', 'cell-feasibility', 'body-control', 'audit', *SUITES), nargs='?', default='all')
     parser.add_argument('--output', type=Path)
     parser.add_argument('--seal-sha256')
     args = parser.parse_args()
@@ -596,7 +638,11 @@ def main():
             audit(args.output, args.seal_sha256)
             return
         if args.suite in ('inductive', 'inverse-negative', 'erasure'):
-            deductive(args.suite)
+            output,seal=deductive(args.suite)
+            audit(output,seal)
+            return
+        if args.suite == 'cell-feasibility':
+            cell_feasibility()
             return
         artifacts = []
         if args.suite in ('all', 'native'): artifacts.append(native())
