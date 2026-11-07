@@ -293,7 +293,8 @@ class AdmissionTests(unittest.TestCase):
         hashes = lane.creusot_report.input_hashes((root, tool / 'share/why3find/packages/creusot'), (tool / 'bin/why3', tool / 'creusot_why3.conf'))
         dump(output / 'goal-inventory.json', {'checked': checked, 'unproved_originals': originals, 'inputs': hashes})
         summary = lane.creusot_report.validate_directory(root / 'proof', checked, lane.creusot_expected())
-        record = {'kind': 'creusot', 'status': 'PASS', 'summary': summary}
+        write(output / '.why3find/version', CACHE_VERSION)
+        record = {'kind': 'creusot', 'status': 'PASS', 'summary': summary, 'generated_cache': lane.creusot_cache_population(output)}
         self.refresh_creusot(output, data, record)
         return output, data, record
 
@@ -420,6 +421,59 @@ class AdmissionTests(unittest.TestCase):
             dump(path, process)
             self.refresh_creusot(output, data, record)
             with self.subTest(mode=mode), self.assertRaisesRegex(RuntimeError, 'actual prover process'): self.creusot_audit(output, record, data)
+
+    def test_generated_memo_cache_has_closed_schema_and_exact_population(self):
+        output = self.project(lane.creusot_staged()[0])
+        write(output / '.why3find/version', CACHE_VERSION)
+        memo = output / '.why3find/alt-ergo@/ab' / ('ab' + '1' * 30)
+        dump(memo, {'status': 'Valid', 'time': 0.001})
+        population = lane.creusot_cache_population(output)
+        self.assertEqual(set(population), {'.why3find/version', str(memo.relative_to(output))})
+        lane.creusot_physical(output)
+        for row in ({'status': 'Valid', 'time': False}, {'status': 'Valid', 'time': -1},
+                    {'status': 'Valid', 'time': float('nan')}, {'status': 'Unknown', 'time': float('inf')},
+                    {'status': 'Source', 'time': 0.1}, {'status': 'Valid', 'time': 0.1, 'source': 'ignored'}):
+            dump(memo, row)
+            with self.subTest(row=row), self.assertRaises(RuntimeError): lane.creusot_cache_population(output)
+        write(memo, '{"status":"Valid","time":0.1,"time":0.2}')
+        with self.assertRaisesRegex(RuntimeError, 'duplicate'): lane.creusot_cache_population(output)
+
+    def test_generated_memo_cache_rejects_source_paths_and_symlink_parents(self):
+        output = self.project(lane.creusot_staged()[0])
+        write(output / '.why3find/version', CACHE_VERSION)
+        for name in ('intruder.rs', 'config.toml', 'theory.why'):
+            path = output / '.why3find' / name
+            write(path, 'unlisted')
+            with self.subTest(name=name), self.assertRaises(RuntimeError): lane.creusot_cache_population(output)
+            path.unlink()
+        (output / '.why3find/alt-ergo@').symlink_to(self.temp, target_is_directory=True)
+        with self.assertRaisesRegex(RuntimeError, 'symlink'): lane.creusot_cache_population(output)
+
+    def test_resealed_generated_memo_population_is_independent_of_source_stage(self):
+        output, data, record = self.creusot_fixture()
+        self.creusot_audit(output, record, data)
+        memo = output / '.why3find/z3@/ab' / ('ab' + '2' * 30)
+        dump(memo, {'status': 'Timeout', 'time': 5.0})
+        self.refresh_creusot(output, data, record)
+        with self.assertRaisesRegex(RuntimeError, 'cache population changed'): self.creusot_audit(output, record, data)
+
+    def test_process_exit_timeout_and_capped_fields_have_exact_types(self):
+        base = {'command': ['tool'], 'cwd': '/fixture', 'environment': {}, 'timeout_seconds': 90,
+                'child_exit_code': 0, 'capped': False}
+        self.assertTrue(lane.actual_process(base, base))
+        for key, value in (('child_exit_code', False), ('child_exit_code', 0.0),
+                           ('timeout_seconds', 90.0), ('capped', 0)):
+            changed = {**base, key: value}
+            with self.subTest(key=key, value=value): self.assertFalse(lane.actual_process(changed, base))
+
+    def test_checked_proof_cannot_call_or_alias_unchecked_targets(self):
+        files, _ = lane.creusot_staged()
+        source = files['src/proof.rs'].decode()
+        lane.audit_checked_source(source)
+        for suffix in ('fn bad(){super::null_step();}', 'use super::charge as bypass;',
+                       '#[trusted] fn bad(){}', 'fn bad(){assume(false);} '):
+            with self.subTest(suffix=suffix), self.assertRaises(RuntimeError):
+                lane.audit_checked_source(source + suffix)
 
     def native_fixture(self):
         canonical = lane.native_staged()
