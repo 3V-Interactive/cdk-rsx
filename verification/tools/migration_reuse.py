@@ -100,6 +100,7 @@ def sources(suite):
     code += 'mod tiny {include!(' + json.dumps(str(VECTOR)) + ');}\n'
     code += 'mod std {pub mod vec {pub use crate::tiny::Vec;}}\n' + f['constants'] + '\n'
     code += 'include!(' + json.dumps(str(PROOFS / 'support.rs')) + ');\n'
+    code += 'pub mod map {include!(' + json.dumps(str(PROOFS / 'map.rs')) + ');pub(super) mod build;}\n'
     code += 'impl<K,V> Node<K,V> {\n' + f['leaf'] + '\n}\n'
     code += 'impl<K:HylixValue,V:HylixValue> Map<K,V> {\n' + f['geometry'] + '\n}\n'
     code += 'mod claims {include!(' + json.dumps(str(PROOFS / 'claims.rs')) + ');}\n'
