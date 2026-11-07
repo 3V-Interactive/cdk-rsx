@@ -11,6 +11,9 @@
 [suites.generated-owners-loan]
 "proofs::actual_pending_owner_loan_survives_transfer_callback" = ["generated-owners/kani/loan.rs::actual_pending_owner_loan_survives_transfer_callback"]
 
+[suites.generated-owners-emitted-original]
+"proofs::actual_emitted_split_rebuild_retires_each_fresh_edge" = ["generated-owners/kani/emitted.rs::actual_emitted_split_rebuild_retires_each_fresh_edge"]
+
 [suites.generated-owners-emitted]
 "proofs::actual_emitted_split_rebuild_retires_each_fresh_edge" = ["generated-owners/kani/emitted.rs::actual_emitted_split_rebuild_retires_each_fresh_edge", "generated-owners/kani/observations.rs::observe_split_source", "generated-owners/kani/observations.rs::observe_split_first", "generated-owners/kani/observations.rs::observe_split_second", "generated-owners/kani/observations.rs::observe_rebuild_pending", "generated-owners/kani/observations.rs::observe_rebuild_first", "generated-owners/kani/observations.rs::observe_rebuild_second"]
 
