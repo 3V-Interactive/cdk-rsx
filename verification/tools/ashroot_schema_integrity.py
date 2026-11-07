@@ -2,7 +2,7 @@
 """Exact Ashroot rebuild/validation and compiled reverse-index producer cuts."""
 from pathlib import Path
 import argparse,datetime,fcntl,hashlib,json,os,re,subprocess,sys,tomllib,uuid
-import kani,checkpoint_seal,run_receipt,ashroot_integrity as shared,hylix_histories
+import kani,checkpoint_seal,run_receipt,ashroot_integrity as shared,hylix_histories,ashroot_adapters as native_helpers,native_witness,stable_authority
 from provider_resource import complete_item
 ROOT=kani.ROOT
 PROOFS=ROOT/'verification/proofs/ashroot-schema-integrity'
@@ -15,12 +15,12 @@ SUITES={n:'proofs::'+h for n,h in (
 SUITES['negative']='controls::negative_nonhead_dispatch_is_empty'
 NEGATIVE='NEGATIVE_NONHEAD_REVERSE_EDGE_OMITTED'
 SCOPE=('native64 actual rebuild and validate_table, actual Unique/Foreign project/prepare/commit/reference/incoming, '
- 'Cons/Nil structural folds and META, flatten_indexes/List metadata/new/forwarders, Head::incoming; '
+ 'Cons/Nil structural folds and META, flatten_indexes/List metadata/new/forwarders, Head::incoming and complete three-table ChildList incoming fold; '
  'reversible concrete specialization to resource-free scalar Row, complete three-ID primary and three ordered indexes, '
- 'sparse arbitrary u8 projection keys, two foreign targets reordered at positions2/0, child position1; '
+ 'sparse arbitrary u8 projection keys, two foreign targets reordered at positions2/0, child position1, source-checked inert Target.type_id erasure; '
  'explicit executable exact traversal/immutable backend/read/parent lookup/ordered pair laws; '
  'no physical engine/RowStorage implementation/owning transform/Store construction or publication theorem, '
- 'no arbitrary cardinality/custom Definition/policy capture/complete database ChildList or planner/IC rollback/Wasm theorem; unwind4')
+ 'no arbitrary cardinality/custom Definition/policy capture/full ChildList lifecycle or planner/IC rollback/Wasm theorem; unwind4')
 PREFIX='ashroot-schema-integrity-'
 def require(ok,msg):kani.require(ok,'Ashroot schema integrity: '+msg)
 def digest(b):return hashlib.sha256(b.encode() if isinstance(b,str) else b).hexdigest()
@@ -55,7 +55,7 @@ def canonical():
  context='mod cdk_rsx_store {#[derive(Clone,Copy,Debug,PartialEq,Eq)] pub enum Error{}}\npub type Result<T>=core::result::Result<T,Error>;\n'
  for marker in ('pub enum Error {','pub enum DeleteRule {','pub struct RowId<K> {','pub struct Limits {'):context+=shared.declaration(lib,marker)+'\n'
  context+=shared.declaration(source['planner.rs'],'pub struct Dependent<K> {')+'\n'
- context+='use core::any::TypeId;\n'+shared.declaration(index,'pub struct Target {')+'\n'+shared.declaration(index,'pub struct IndexMeta {')+'\n'
+ context+=spec('Target type-identity erasure',shared.declaration(index,'pub struct Target {'),[('    pub type_id: TypeId,\n','')])+'\n'+shared.declaration(index,'pub struct IndexMeta {')+'\n'
  context+=select('MetaNode',schema,"pub enum MetaNode<T: 'static>")+'\n'
  context+=select('ValidationBudget',mig,'pub struct ValidationBudget {')+'\n'
  generated=shared.declaration(index,'pub struct Change<K> {')+'\n'+select('Change::changed',index,'impl<K: Copy + Eq> Change<K> {')+'\n'
@@ -70,7 +70,7 @@ def canonical():
    target_const='const TARGET: Option<Target> = None;';require(target_const in definition,'default target changed');generated+=target_const+'\n'
   else:
    target_const=foreign[foreign.index('const TARGET:'):foreign.index('    fn new()')].strip();fragments[name+'::TARGET']=digest(target_const)
-   generated+=spec(name+'::TARGET',target_const,[('TypeId::of::<T>()','TypeId::of::<'+target+'>()'),('T::Position::INDEX','2' if target=='CountryTable' else '0'),('R::RULE','DeleteRule::'+rule)])+'\n'
+   generated+=spec(name+'::TARGET',target_const,[('        type_id: TypeId::of::<T>(),\n',''),('T::Position::INDEX','2' if target=='CountryTable' else '0'),('R::RULE','DeleteRule::'+rule)])+'\n'
   for method in ('new','prepare','commit','incoming','reference'):
    origin=definition if target is None and method in ('incoming','reference') else impl
    marker='fn '+method+'('
@@ -112,7 +112,21 @@ def canonical():
  validation=spec('validate_table',validation,[(old,header),('S::Backend::','Backend::'),('S::Row::','Row::'),('S::Indexes::','Indexes::'),('W::exists','All::exists')])
  head=select('Head impl',db,'impl<S: TableSpec> Head<S> {');incoming=select('Head::incoming',head,'fn incoming<A: Access>(')
  incoming=spec('Head::incoming',incoming,[('TableReference<S>',"Reference<'_>"),('S::Key','u8'),('S::Indexes::','Indexes::'),('S::Backend::','Backend::'),('S::Position::INDEX','TABLE')])
+ require('.type_id' not in validation+incoming,'erased type identity read by selected runtime consumer')
  protocol=rebuild+'\n'+validation+'\nimpl Head {\n'+incoming+'\n}\n'
+ # Complete actual ChildList fold for a compiled three-table group: the two
+ # parent tables declare no indexes, and the middle table declares all three.
+ empty=spec('EmptyHead::incoming',select('EmptyHead::incoming',head,'fn incoming<A: Access>('),[('TableReference<S>',"&EmptyState"),('S::Key','u8'),('S::Indexes::','NoIndexes::'),('S::Backend::','Backend::'),('S::Position::INDEX','P')])
+ protocol+='impl<const P:usize> EmptyHead<P> {\n'+empty+'\n}\n'
+ end=select('End impl',db,'impl<D: DatabaseSpec> ChildList<D> for End {')
+ protocol+='impl End {\n'+spec('End::incoming',select('End::incoming',end,'fn incoming<A: Access>('),[('D::Key','u8')])+'\n}\n'
+ child=select('ChildFields impl',db,'impl<D, M, T> ChildList<D> for ChildFields<M, T>')
+ for name,headname,tail,handles in [('Last','EmptyHead::<2>','End',"LastHandles<'_>"),('Middle','Head','Last',"MiddleHandles<'_>"),('Children','EmptyHead::<0>','Middle',"ChildHandles<'_>")]:
+  code=select(name+'::incoming',child,'fn incoming<A: Access>(')
+  protocol+='impl '+name+' {\n'+spec(name+'::incoming',code,[('Self::Handles',handles),('D::Key','u8'),('Head::<M::Schema>',headname),('T::',tail+'::')])+'\n}\n'
+ generated+='impl NoIndexes {\n'+spec('Empty List::METADATA',metadata,[('L::META','Nil::META'),('::<N>','::<0>')])+'\n'
+ text=select('Empty List::incoming',listing,'fn incoming(')
+ generated+=spec('Empty List::incoming',text,[('Self::State','()'),('S::Key','u8'),('L::','Nil::')])+'\n}\n'
  main='#![allow(dead_code,unexpected_cfgs,unused_imports)]\ninclude!("context.rs");\ninclude!('+json.dumps(str(PROOFS/'contracts.rs'))+');\ninclude!("index.rs");\ninclude!("protocol.rs");\n#[cfg(kani)] mod proofs {include!('+json.dumps(str(PROOFS/'proofs.rs'))+');}\n#[cfg(kani)] mod negative {include!('+json.dumps(str(PROOFS/'negative.rs'))+');}\nfn main(){}\n'
  # Both source files are included in distinct modules; keep public harness IDs stable.
  main=main.replace('mod negative {','mod controls {')
@@ -126,14 +140,14 @@ def stage(out):
  return {n:digest(b) for n,b in files.items()},fragments
 
 def verify_stage(out):
- files,_=canonical();require(all(run_receipt.regular(out/n) and all(not p.is_symlink() for p in (out/n).parents) and (out/n).read_bytes()==b for n,b in files.items()),'canonical exact-source specialization differs')
+ files,_=canonical();native_helpers.physical_stage(out,files);native_helpers.configuration(out,kani.TEMP/'ashroot-schema-integrity-cargo-home');native_helpers.configuration(ROOT,kani.TEMP/'ashroot-schema-integrity-cargo-home');require(all(run_receipt.regular(out/n) and all(not p.is_symlink() for p in (out/n).parents) and (out/n).read_bytes()==b for n,b in files.items()),'canonical exact-source specialization differs')
 def register():
  for suite,name in SUITES.items():kani.EXPECTED_HARNESSES[PREFIX+suite]={name}
  kani.NEGATIVE_CONTROLS[PREFIX+'negative']=NEGATIVE
 
 def obligations(suite):return kani.kani_obligations.required(PREFIX+suite,{SUITES[suite]},manifest=manifest())
 def environment(out):
- env,settings=hylix_histories.proof_environment(out);env['CARGO_HOME']=str(kani.TEMP/'ashroot-schema-integrity-cargo-home');return env
+ env,settings=hylix_histories.proof_environment(out);env['CARGO_HOME']=str(kani.TEMP/'ashroot-schema-integrity-cargo-home');env['CARGO_NET_OFFLINE']='true';return env
 
 def command(out,suite):return list(map(str,[kani.LAUNCHER/'kani',out/'main.rs','--target-dir',out/'target','-Z','unstable-options','--harness-timeout','90s','--exact','--export-json',out/'result.json','--harness',SUITES[suite]]))
 def directory(label):
@@ -150,14 +164,13 @@ def validate(report,suite,code):
 def run(suite):
  register();identity=run_receipt.checkout(ROOT);before=snapshot();required=obligations(suite);tools=kani.kani_install.capture(kani.TEMP)
  out=directory(suite);(out/'temp').mkdir();staged,fragments=stage(out);env=environment(out);argv=command(out,suite)
- receipt=run_receipt.write(ROOT,out,{**identity,'sources':before,'staged':staged,'binaries':tools,'sourceFragments':fragments,'scope':SCOPE,'suite':suite,'cwd':str(ROOT),'target':kani.PIN['target'],'manifest_sha256':kani.sha(MANIFEST),'command':argv,'environment':env,'inventory':{h:[o.check() for o in rows] for h,rows in required.items()}})
+ receipt=run_receipt.write(ROOT,out,{**identity,'sources':before,'staged':staged,'binaries':tools,'sourceFragments':fragments,'scope':SCOPE,'suite':suite,'cwd':str(ROOT),'target':kani.PIN['target'],'harness_timeout_seconds':90,'outer_timeout_seconds':180,'manifest_sha256':kani.sha(MANIFEST),'command':argv,'environment':env,'inventory':{h:[o.check() for o in rows] for h,rows in required.items()}})
  def unchanged():
   receipt.verify();manifest();require(snapshot()==before,'authored source changed');verify_stage(out);kani.kani_install.verify(tools,kani.TEMP)
  unchanged();print('SCHEMA_RUN',suite,out,flush=True)
- with (out/'run.log').open('w') as log:child=subprocess.run(argv,cwd=ROOT,env=env,stdout=log,stderr=subprocess.STDOUT)
- (out/'process.json').write_text(json.dumps({'command':argv,'cwd':str(ROOT),'returncode':child.returncode})+'\n');unchanged()
- kani.validate_diagnostics((out/'run.log').read_text());summary=validate(json.loads((out/'result.json').read_text()),suite,child.returncode)
- seal=checkpoint_seal.capture(out,kind=PREFIX+'kani',qualification={'suite':suite,'exit':child.returncode,'summary':summary})
+ code,capped=native_helpers.execute(out,'run',argv,env,180,ROOT);unchanged();native_helpers.process_record(out,'run',argv,env,180,ROOT,code=code)
+ kani.validate_diagnostics((out/'run.log').read_text());summary=validate(json.loads((out/'result.json').read_text()),suite,code)
+ seal=checkpoint_seal.capture(out,kind=PREFIX+'kani',qualification={'suite':suite,'exit':code,'summary':summary})
  print('SCHEMA_PASS',suite,out,seal,flush=True);return out,seal
 
 def body_control():
@@ -173,6 +186,10 @@ def body_control():
 def audit(out,seal):
  register();out=Path(out).resolve();data=json.loads((out/'inputs.json').read_text());identity=run_receipt.checkout(ROOT)
  record=checkpoint_seal.verify(out,seal,factory=identity['factory'],sdk=identity['sdk'],tools=data['binaries'])
+ if record['kind']==PREFIX+'native':
+  require(data['sources']==native_snapshot() and record['qualification']=={'cases':len(NATIVE_CASES)},'native source/result changed')
+  require(record['external']==validate_native(data,out),'native sealed external closure differs')
+  checkpoint_seal.verify(out,seal,factory=identity['factory'],sdk=identity['sdk'],tools=data['binaries']);print('SCHEMA_AUDIT_PASS native',out,flush=True);return record
  receipt=run_receipt.Receipt(ROOT,out,(out/'inputs.json').read_bytes(),tuple(identity.items()),tuple(data['staged'].items()));receipt.verify();manifest()
  require(data['sources']==snapshot() and data['scope']==SCOPE and data['sourceFragments']==canonical()[1] and data['cwd']==str(ROOT),'audited source/scope changed')
  suite=data['suite'];files,_=canonical()
@@ -185,21 +202,83 @@ def audit(out,seal):
   else:raise RuntimeError('audited changed recursive dispatch admitted')
  else:
   verify_stage(out);kani.kani_install.verify(data['binaries'],kani.TEMP)
-  require(data['environment']==environment(out) and data['command']==command(out,suite) and data['target']==kani.PIN['target'] and data['manifest_sha256']==kani.sha(MANIFEST),'audited command/settings changed')
+  require(data['environment']==environment(out) and data['command']==command(out,suite) and data['target']==kani.PIN['target'] and data['manifest_sha256']==kani.sha(MANIFEST) and data['harness_timeout_seconds']==90 and data['outer_timeout_seconds']==180,'audited command/settings changed')
   require(data['inventory']=={h:[o.check() for o in rows] for h,rows in obligations(suite).items()},'audited obligations changed')
-  process=json.loads((out/'process.json').read_text());require(process=={'command':command(out,suite),'cwd':str(ROOT),'returncode':record['qualification']['exit']},'actual child command/exit differs')
-  kani.validate_diagnostics((out/'run.log').read_text());summary=validate(json.loads((out/'result.json').read_text()),suite,process['returncode'])
-  require(record['kind']==PREFIX+'kani' and record['qualification']=={'suite':suite,'exit':process['returncode'],'summary':summary},'audited result differs')
+  code=record['qualification']['exit'];native_helpers.process_record(out,'run',command(out,suite),environment(out),180,ROOT,code=code)
+  kani.validate_diagnostics((out/'run.log').read_text());summary=validate(json.loads((out/'result.json').read_text()),suite,code)
+  require(record['kind']==PREFIX+'kani' and record['qualification']=={'suite':suite,'exit':code,'summary':summary},'audited result differs')
  require(data['staged']=={n:digest(b) for n,b in files.items()},'audited complete stage population differs');receipt.verify();checkpoint_seal.verify(out,seal,factory=identity['factory'],sdk=identity['sdk'],tools=data['binaries'])
  print('SCHEMA_AUDIT_PASS',suite,out,flush=True);return record
 
+
+# Reuse admitted process/environment/physical-source and dependency helpers;
+# this component owns the exact migration test population and audit declaration.
+NATIVE_CASES=(
+ 'reindex_moves_noncloneable_primary_allocations_and_rebuilds_all_reverse_indexes',
+ 'changed_present_and_sparse_foreign_facts_validate_against_complete_target',
+ 'zero_or_double_sink_write_and_late_unique_conflict_are_traps_not_partial_success',
+ 'reorder_add_seed_change_relations_and_move_native_fields_in_one_upgrade',
+ 'added_nonnullable_relationship_requires_seeded_target_before_publication',
+ 'dropped_tables_retire_and_removed_relationships_do_not_validate_old_targets')
+NATIVE_SCOPE=('Six actual full native Nyxus Ashroot migration cases, including retained noncloneable payloads, '
+ 'all rebuilt reverse indexes, changed/sparse/missing foreign parents, zero/double sink and late unique traps, '
+ 'reordered/added/seeded/removed tables and relationships followed by actual Restrict/removal. '
+ 'Finite executable complement, not a formal physical backend/IC rollback theorem.')
+ASH=ROOT/'ashroot'
+def native_snapshot():
+ paths=inputs()+[ROOT/'tools/env.sh',ROOT/'cdk-rsx/ver1/tools/env.sh']
+ for repo,prefix in ((ROOT,'ashroot'),(ROOT/'cdk-rsx','ver1')):paths += [repo/n for n in kani.git(repo,'ls-files',prefix).splitlines()]
+ return {str(p.relative_to(ROOT)):kani.sha(p) for p in dict.fromkeys(paths)}
+def native_commands(cargo):
+ base=['--manifest-path',str(ASH/'Cargo.toml'),'--locked','--offline']
+ return {'version':[str(cargo),'--version'],'metadata':[str(cargo),'metadata',*base,'--format-version','1'],
+  'build':[str(cargo),'test',*base,'--target',kani.PIN['target'],'--all-features','--no-run','--message-format=json','--test','migrations']}
+def native_artifact(out):
+ rows=[json.loads(line) for line in (out/'build.stdout').read_text().splitlines()]
+ found=[r for r in rows if r.get('reason')=='compiler-artifact' and r.get('executable') and r.get('manifest_path')==str(ASH/'Cargo.toml') and r['target']['name']=='migrations' and r['target']['src_path']==str(ASH/'tests/migrations.rs') and r['target']['kind']==['test'] and r['profile']['test'] is True]
+ require(len(found)==1,'native exact migrations artifact missing');p=Path(found[0]['executable']);base=out/'target'/kani.PIN['target']/'debug/build/ashroot'
+ require(p.is_relative_to(base),'native artifact leaves owned target');parts=p.relative_to(base).parts
+ require(len(parts)==3 and re.fullmatch('[0-9a-f]{16}',parts[0]) and parts[1]=='out' and parts[2]=='migrations-'+parts[0],'native content-fingerprint layout differs');return p
+@native_helpers.controlled
+def validate_native(data,out):
+ manifest();compiler=native_witness.compiler_identity();cargo=Path(compiler['path']).with_name('cargo');env,imports,sysroot=native_helpers.native_environment(out,Path(compiler['path']));commands=native_commands(cargo)
+ require(data['binaries']=={'compiler':compiler,'cargo':{'path':str(cargo),'sha256':native_witness.executable_hash(cargo)}} and data['scope']==NATIVE_SCOPE and data['cwd']==str(ASH) and data['target']==kani.PIN['target'] and data['environment']==env and data['helper_environment']==native_helpers.BASE and data['commands']==commands and data['imports']==imports and data['sysroot']==sysroot and data['provisioned']==native_helpers.physical_native() and data['budgets']=={'version':30,'metadata':120,'build':180,'case':30} and data['tests']==list(NATIVE_CASES),'native canonical declaration differs')
+ require(data['staged']=={'native-tests.json':kani.sha(out/'native-tests.json')} and json.loads((out/'native-tests.json').read_text())==list(NATIVE_CASES),'native test stage differs');native_helpers.physical_stage(out,{'native-tests.json':b''},True)
+ for label,cap in (('version',30),('metadata',120),('build',180)):native_helpers.process_record(out,label,commands[label],env,cap,ASH)
+ artifact=native_artifact(out);deps=stable_authority.dependency_snapshot(json.loads((out/'metadata.stdout').read_text()),ASH)
+ expected={'artifact':{'path':str(artifact.relative_to(out)),'sha256':native_witness.executable_hash(artifact)},'dependencies':deps}
+ require(json.loads((out/'native.json').read_text())==expected,'native exact artifact/dependency closure differs')
+ for i,name in enumerate(NATIVE_CASES):native_helpers.process_record(out,'case-'+str(i),[str(artifact),'--exact',name],env,30,ASH);native_helpers.native_case(out,i,name)
+ return {**deps,**imports,**sysroot,compiler['path']:compiler['sha256'],str(cargo):data['binaries']['cargo']['sha256']}
+@native_helpers.controlled
+def native():
+ identity=run_receipt.checkout(ROOT);manifest();before=native_snapshot();provision=native_helpers.physical_native();compiler=native_witness.compiler_identity();cargo=Path(compiler['path']).with_name('cargo');out=directory('native');(out/'temp').mkdir()
+ (out/'native-tests.json').write_text(json.dumps(NATIVE_CASES,indent=2)+'\n');env,imports,sysroot=native_helpers.native_environment(out,Path(compiler['path']));commands=native_commands(cargo);tools={'compiler':compiler,'cargo':{'path':str(cargo),'sha256':native_witness.executable_hash(cargo)}}
+ data={**identity,'sources':before,'staged':{'native-tests.json':kani.sha(out/'native-tests.json')},'binaries':tools,'scope':NATIVE_SCOPE,'cwd':str(ASH),'target':kani.PIN['target'],'environment':env,'helper_environment':dict(native_helpers.BASE),'commands':commands,'imports':imports,'sysroot':sysroot,'provisioned':provision,'budgets':{'version':30,'metadata':120,'build':180,'case':30},'tests':list(NATIVE_CASES)}
+ receipt=run_receipt.write(ROOT,out,data);external={**imports,**sysroot,compiler['path']:compiler['sha256'],str(cargo):tools['cargo']['sha256']}
+ def unchanged():
+  receipt.verify();manifest();require(native_snapshot()==before and native_helpers.physical_native()==provision,'native authored/provisioned inputs changed');native_helpers.physical_stage(out,{'native-tests.json':b''},True)
+  require(all(run_receipt.regular(Path(p)) and kani.sha(Path(p))==v for p,v in external.items()),'native external input changed')
+ print('SCHEMA_NATIVE',out,flush=True);unchanged()
+ for label,cap in (('version',30),('metadata',120),('build',180)):
+  native_helpers.execute(out,label,commands[label],env,cap,ASH);unchanged();native_helpers.process_record(out,label,commands[label],env,cap,ASH)
+  if label=='metadata':external.update(stable_authority.dependency_snapshot(json.loads((out/'metadata.stdout').read_text()),ASH))
+ artifact=native_artifact(out)
+ for i,name in enumerate(NATIVE_CASES):
+  argv=[str(artifact),'--exact',name];native_helpers.execute(out,'case-'+str(i),argv,env,30,ASH);unchanged();native_helpers.process_record(out,'case-'+str(i),argv,env,30,ASH);native_helpers.native_case(out,i,name)
+ (out/'native.json').write_text(json.dumps({'artifact':{'path':str(artifact.relative_to(out)),'sha256':native_witness.executable_hash(artifact)},'dependencies':stable_authority.dependency_snapshot(json.loads((out/'metadata.stdout').read_text()),ASH)},indent=2)+'\n')
+ require(validate_native(data,out)==external,'native reconstructed external closure differs');unchanged()
+ seal=checkpoint_seal.capture(out,kind=PREFIX+'native',qualification={'cases':len(NATIVE_CASES)},external=external);print('SCHEMA_NATIVE_PASS',out,seal,flush=True);return out,seal
+
 def main():
- p=argparse.ArgumentParser(description=__doc__);p.add_argument('suite',choices=('all','audit','body-control',*SUITES),nargs='?',default='all');p.add_argument('--output',type=Path);p.add_argument('--seal-sha256');a=p.parse_args()
+ p=argparse.ArgumentParser(description=__doc__);p.add_argument('suite',choices=('all','audit','native','body-control',*SUITES),nargs='?',default='all');p.add_argument('--output',type=Path);p.add_argument('--seal-sha256');a=p.parse_args()
  with (kani.TEMP/'.ashroot-schema-integrity.lock').open('w') as lease:
   fcntl.flock(lease,fcntl.LOCK_EX|fcntl.LOCK_NB)
   if a.suite=='audit':require(a.output is not None and a.seal_sha256 is not None,'audit needs original output and reviewed seal');audit(a.output,a.seal_sha256);return
+  if a.suite=='native':native();return
   outputs=[run(s) for s in (SUITES if a.suite=='all' else (() if a.suite=='body-control' else (a.suite,)))]
   if a.suite in ('all','body-control'):outputs.append(body_control())
+  if a.suite=='all':outputs.append(native())
   if a.suite=='all':
    out=directory('cohort');path=out/'map.json';path.write_text(json.dumps({'checkout':run_receipt.checkout(ROOT),'runs':[{'output':str(o),'seal_sha256':s} for o,s in outputs]},indent=2)+'\n');print('SCHEMA_MAP',path,kani.sha(path),flush=True)
 if __name__=='__main__':
