@@ -35,6 +35,10 @@ field and its two type-ID initializers. It retains actual Cons metadata,
 flattening, target positions and delete rules. A source guard refuses the
 translation if either selected runtime consumer reads that erased field.
 
-Final qualification is pending. Generated evidence stays ignored beneath
+The intermediate `1284d7acb` cohort passed all five positive suites, the
+semantic negative and source-body control, plus six exact original native
+migration tests. Self-review then strengthened the negative fixture: it now
+constructs its parent and passes actual deferred validation before asserting the
+deliberately false reverse-edge omission. Final qualification is pending. Generated evidence stays ignored beneath
 `verification/tmp`; the final original map and seals will be independently
 reviewed before integration.
