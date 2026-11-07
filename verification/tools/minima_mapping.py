@@ -60,12 +60,12 @@ def read_body(text):
     text=text.replace('let memory = &self.memory;', '''let memory = &self.memory;
         let start = snapshot!(at@);
         let total = snapshot!(out@.len());
-        let final_out = snapshot!((^out)@);''')
+        let initial_out = snapshot!(out);''')
     text=text.replace('while !out.is_empty() {','''#[invariant(out@.len() <= *total)]
         #[invariant(at@ + out@.len() == *start + *total)]
         #[invariant(at@ <= authority.linear@.len()*BLOCK_BYTES@)]
-        #[invariant(forall<i> 0 <= i && i < at@-*start ==> (*final_out)[i] == memory.bytes@[model::origin(authority.linear@,*start+i)])]
-        #[invariant((*final_out).subsequence(at@-*start,*total) == (^out)@)]
+        #[invariant(forall<i> 0 <= i && i < at@-*start ==> (^*initial_out)@[i] == memory.bytes@[model::origin(authority.linear@,*start+i)])]
+        #[invariant((^*initial_out)@.subsequence(at@-*start,*total) == (^out)@)]
         #[variant(out@.len())]
         while !out.is_empty() {''')
     anchor='memory.read(page.physical * BLOCK_BYTES + offset, &mut out[..len])?;'
