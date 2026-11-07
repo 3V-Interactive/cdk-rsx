@@ -21,10 +21,12 @@ ROOT=kani.ROOT
 PROOFS=ROOT/'verification/proofs/relationship-delete'
 MANIFEST=Path(__file__).with_suffix('.toml')
 PLANNER=ROOT/'ashroot/src/planner.rs'
-SUITES={'null-step':('transition.rs','actual_second_null_intent_preserves_frontier_union'),
- 'cascade-step':('transition.rs','actual_later_cascade_filters_nulls_without_refunding_work'),
- 'grouped':('grouped.rs','actual_grouped_delete_preserves_simultaneous_final_state')}
-NEGATIVES={}
+SUITES={'null-step-research':('transition.rs','actual_second_null_intent_preserves_frontier_union'),
+ 'grouped':('grouped.rs','actual_grouped_delete_preserves_simultaneous_final_state'),
+ 'grouped-negative':('grouped_negative.rs','negative_intent_count_equals_nullified_rows'),
+ 'grouped-unaffected':('grouped_refusal.rs','actual_unaffected_unique_refuses_before_group_commit'),
+ 'grouped-collision':('grouped_refusal.rs','actual_cross_candidate_unique_refuses_before_group_commit')}
+NEGATIVES={'grouped-negative':'NEGATIVE_GROUPED_INTENTS_COUNT_AS_NULLIFIED_ROWS'}
 BASE_PATH='/run/current-system/sw/bin:/usr/bin:/bin'
 SCOPES={suite:('Native64 exact plan incoming callback body with reversible explicit state binding, '
  'unchanged actual admit/charge bodies and exact final intent filter; supplied coherent frontier, '
@@ -34,6 +36,10 @@ SCOPES={suite:('Native64 exact plan incoming callback body with reversible expli
  'enumeration bridge, arbitrary-history/graph induction, grouped commit, owning backend, IC or rollback theorem; unwind4.') for suite in SUITES}
 
 SCOPES['grouped']=('Native64 exact Head prepare_nulls/erase/remove_null_old/apply_nulls and nullable delete suffix; concrete three-row static source specialization, actual Cons preview/clear and Unique prepare_batch/validate/removeold/new. Supplied unique sorted plan identifies one deleted row and two intents on one survivor. Complete pure resource-free nullable hooks and explicit finite backend/ordered/set/map laws (real RefCell borrowing), no actual Store/backend/stdtree/allocator refinement. Source BTreeSet deletion observations projected to unique slice and finite affected membership; validation temporary map has exact four-key law. Reversible read-only phase observations establish prepare before native gate.begin and erase then remove-old then apply-new; no arbitrary graph/history, physical owner, IC/rollback or full public deletion theorem; unwind4.')
+SCOPES['grouped-negative']=SCOPES['grouped']+' Deliberate final false claim counts two intents as two nullified rows; exactly that assertion fails.'
+for _suite in ('grouped-unaffected','grouped-collision'):
+ SCOPES[_suite]=SCOPES['grouped']+' Preflight-refusal scope only: primary/index/gate frame for '+_suite+'; successful phase observers and commit paths are not reached or claimed; local planning budget need not be unchanged.'
+
 
 def require(ok,message):kani.require(ok,'Relationship deletion: '+message)
 
@@ -158,9 +164,9 @@ def selected():
 
 
 def staged(suite):
- if suite=='grouped':
+ if suite.startswith('grouped'):
   source,fragments=grouped_source()
-  source+='#[cfg(kani)] mod proofs {use super::*;include!('+json.dumps(str(PROOFS/'kani/grouped.rs'))+');}\nfn main(){}\n'
+  source+='#[cfg(kani)] mod proofs {use super::*;include!('+json.dumps(str(PROOFS/'kani'/SUITES[suite][0]))+');}\nfn main(){}\n'
   return {'main.rs':source.encode()},fragments
  source,fragments=selected()
  source+='\ninclude!('+json.dumps(str(PROOFS/'kani/support.rs'))+');\n'
@@ -286,8 +292,10 @@ def creusot_staged(control=None):
  attrs=(PROOFS/'creusot/null_step.attrs').read_text()
  checked=attrs+target.replace('fn null_step<','fn null_step_checked<',1).replace('charge(','charge_checked(')
  if control=='erasure':checked=checked.replace('state.nullifies.insert(edit);','state.nullifies.insert(edit); state.affected += 1;')
- if control=='semantic':checked=checked.replace('fn null_step_checked<','#[ensures(result == Ok(()) ==> (^state).bytes == (*state).bytes)]\nfn null_step_checked<',1)
- proof='use super::*;use creusot_std::prelude::*;\n#[path="stdlib.rs"] mod stdlib;\n'+(PROOFS/'creusot/spec.rs').read_text()+'\n'+(B9/'charge.attrs').read_text()+charge.replace('fn charge(','fn charge_checked(',1)+'\n'+checked+'\n'+(PROOFS/'creusot/client.rs').read_text()
+ if control=='semantic':checked=checked.replace('fn null_step_checked<','#[ensures(result == Ok(()) && stdlib::contents((*state).null_rows).contains(dependent.row.deep_model()) && !stdlib::contents((*state).nullifies).contains(intent(dependent)) ==> (^state).bytes == (*state).bytes)]\nfn null_step_checked<',1)
+ client=(PROOFS/'creusot/client.rs').read_text()
+ if control=='client-negative':client=client.replace('pub fn construct_two_fields(', '#[ensures(result.0.affected == 1usize)]\npub fn construct_two_fields(',1)
+ proof='use super::*;use creusot_std::prelude::*;\n#[path="stdlib.rs"] mod stdlib;\n'+(PROOFS/'creusot/spec.rs').read_text()+'\n'+(B9/'charge.attrs').read_text()+charge.replace('fn charge(','fn charge_checked(',1)+'\n'+checked+'\n'+client
  require(not re.search(r'\b(?:assume|conjure|external_body)\b',proof),'unchecked proof assumption')
  main='#![allow(dead_code,unused_imports)]\n#![recursion_limit="256"]\n#![feature(allocator_api)]\nuse creusot_std::prelude::{trusted,DeepModel,OrdLogic,Int,logic,pearlite};\nuse std::collections::BTreeSet;\n'+context+'\n'+declarations+'\n'+(PROOFS/'creusot/models.rs').read_text()+'\n#[trusted]\n'+charge+'\n#[trusted]\n'+target+'\nmod proof;\n'
  files={'src/lib.rs':main.encode(),'src/proof.rs':proof.encode(),'src/stdlib.rs':(B9/'stdlib.rs').read_bytes()}
@@ -385,7 +393,7 @@ def creusot_run(only_translate=False,control=None):
  require(child.returncode==0,'deductive translation failed')
  creusot.require_no_fatal_diagnostics((out/'translation.log').read_text(),[])
  translation_root=out/'verif/page_pool_creusot_rlib';root=translation_root/'proof'
- expected={'charge_checked/proof.json':'vc_charge_checked','null_step_checked/proof.json':'vc_null_step_checked_K','construct_two_fields/proof.json':'vc_construct_two_fields'}
+ expected={'charge_checked/proof.json':'vc_charge_checked','null_step_checked/proof.json':'vc_null_step_checked_K','construct_two_fields/proof.json':'vc_construct_two_fields','concrete_u8_model_injection/proof.json':'vc_concrete_u8_model_injection'}
  originals=tomllib.loads((PROOFS/'creusot/original_goals.toml').read_text())['original_source_goals']
  for path in root.rglob('*.coma'):
   helpers=re.findall(r'^let\s+([A-Za-z_][A-Za-z0-9_\x27]*)',path.read_text(),re.M)
@@ -465,7 +473,7 @@ def native_physical(output,lock_hash=None):
 
 def native_environment(output,compiler):
  _,imports=stable_authority.native_environment(output,compiler) # supplied readonly readiness/import gate
- home=ROOT/'cdk-rsx/ver1/.rustup';require(home.is_dir(),'missing provisioned SDK Rustup home')
+ home=ROOT/'cdk-rsx/ver1/.rustup';require(home.is_dir() and home.resolve()==compiler.parents[3],'missing or moved provisioned SDK Rustup home')
  rustup={'path':str(home),'is_symlink':home.is_symlink(),'link':os.readlink(home) if home.is_symlink() else None,'resolved':str(home.resolve())}
  env={'PATH':str(compiler.parent)+':'+BASE_PATH,'LANG':'C','LC_ALL':'C','TZ':'UTC','RUSTUP_AUTO_INSTALL':'0','PYTHONDONTWRITEBYTECODE':'1',
   'RUSTUP_HOME':str(home.resolve()),'RUSTC':str(compiler),'CARGO_HOME':str(kani.TEMP/'product-cargo-home'),'CARGO_TARGET_DIR':str(output/'target'),'TMPDIR':str(output/'temp'),
@@ -512,6 +520,7 @@ def native_run():
  def unchanged(lock=None):
   require(run_receipt.checkout(ROOT)==checkout and snapshot(paths)==before,'native source/checkout changed');native_physical(out,lock)
   require(native_witness.compiler_identity()==compiler,'native compiler changed');native_witness.executable_hash(cargo,cargo_hash)
+  home=ROOT/'cdk-rsx/ver1/.rustup';require({'path':str(home),'is_symlink':home.is_symlink(),'link':os.readlink(home) if home.is_symlink() else None,'resolved':str(home.resolve())}==rustup,'native Rustup link changed')
   require(all(run_receipt.regular(Path(p)) and kani.sha(Path(p))==h for p,h in (imports|sysroot).items()),'native tool imports changed')
  unchanged(kani.sha(out/'Cargo.lock'));print('Relationship native',out,flush=True)
  native_child(out,'version',commands['version'],env);unchanged(kani.sha(out/'Cargo.lock'))
