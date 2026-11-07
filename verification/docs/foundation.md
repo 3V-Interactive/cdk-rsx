@@ -85,6 +85,12 @@ element destruction now also have bounded actual raw-origin Kani callers with a
 Global allocation seam and separate actual-Nyxus native tests. Both attempted
 Creusot pointer-origin bridges stop before producing permission goals; this does
 not establish allocation-backed alias permissions or actual Heap refinement.
+The consuming cursor now checks complete source-preserving new/push/next bodies
+with an arbitrary Vec stack, exact ordered key/value prefix and remaining count
+under explicit typed Decoder laws. This is partial correctness: its decoder
+preserves a supplied immutable source interpretation and supplies no linear
+allocation or finite-forest rank. Target rebuilding, real codec/Arena reuse and
+termination remain separate gaps.
 
 ## Dependency order
 
