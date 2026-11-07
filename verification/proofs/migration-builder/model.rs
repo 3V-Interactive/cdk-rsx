@@ -139,6 +139,10 @@ pub fn sequence_join<T>(values:Seq<T>,start:Int,length:Int) {
         proof_assert!(values.subsequence(start,values.len()).subsequence(length,values.len()-start).ext_eq(values.subsequence(start+length,values.len())));
     }
 }
+#[logic]
+#[requires(0<=at && at<values.len())]
+#[ensures(values.subsequence(at,values.len())[0]==values[at])]
+pub fn suffix_first<T>(values:Seq<T>,at:Int) {}
 
 #[logic]
 #[requires(2<=base && 0<=exponent && exponent<=32)]
