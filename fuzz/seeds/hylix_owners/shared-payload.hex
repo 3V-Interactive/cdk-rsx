@@ -1,0 +1,12 @@
+# Distinct cells share a nested Blob; edit replaces exactly one physical child edge.
+1c 01
+06 02 00 00
+06 00 00 01
+07 02 00 00
+01 00 00 02
+05 00 00 1f
+03 02 00 00
+03 01 00 00
+09 02 00 03
+08 00 00 00
+0b 00 00 00
