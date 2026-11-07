@@ -89,10 +89,10 @@ fn owning_prepend(mut page_value: PageHeader, mut head_value: PageHeader,
     proof_assert!(heap_frame(*initial_heap, heap, page, 3usize));
     drop(prior);
     proof_assert!((**head_token).val().next == tail);
-    proof_assert!((**head_token).val().previous == if populated { page } else { core::ptr::null_mut() });
+    proof_assert!(if populated { (**head_token).val().previous == page } else { (**head_token).val().previous.is_null_logic() });
     proof_assert!(metadata(*initial_head, (**head_token).val()));
     proof_assert!((**page_token).val().previous.is_null_logic());
-    proof_assert!((**page_token).val().next == if populated { head } else { core::ptr::null_mut() });
+    proof_assert!(if populated { (**page_token).val().next == head } else { (**page_token).val().next.is_null_logic() });
     proof_assert!(metadata(*initial_page, (**page_token).val()));
     drop(head_token); drop(page_token);
     drop(head_own); drop(page_own);
