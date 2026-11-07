@@ -44,7 +44,7 @@ TAIL_SCOPE = ('native64 exact selected Nyxus resize suffix after a caller-suppli
     'NO backend resize-result assumption, dispatch or backend prefix preservation/old-owner consumption theorem')
 TAIL_EXPECTED = {name + '/proof.json': 'vc_' + name for name in ('resize_result_proof', 'owning_result',
     'new_tail_witness', 'no_zero_witness', 'shrinking_witness', 'empty_witness')}
-TAIL_ORIGINAL = {'slice.coma': ('vc_slice',), 'resize_result.coma': ('vc_resize_result',)}
+TAIL_ORIGINAL = {'slice.coma': ['vc_slice'], 'resize_result.coma': ['vc_resize_result']}
 
 
 def pin(): return tomllib.loads(PIN_PATH.read_text())
