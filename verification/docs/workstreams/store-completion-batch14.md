@@ -2,9 +2,9 @@
 
 Work begins at factory `4776fd2a4`, SDK
 `16bbcc1f2f4a312631cad3ce74c6b2f044d09cd3`. Product code is unchanged and the
-runtime-fix counter remains **2**. This note defines the new scoped consumer;
-final qualification is pending the common admission/tool changes and independent
-review. Development passes below are diagnostics, not exported results.
+runtime-fix counter remains **2**. The qualified original producer is recorded
+below, after the common admission/tool merge and independent review. Development
+passes retain their earlier identities and are not exported as current results.
 
 ## Source and lower boundaries
 
@@ -132,7 +132,7 @@ from these proof-only sources.
 
 ## Reproduction and final status
 
-After the common tool merge and a clean source freeze:
+At a clean source freeze:
 
 ```sh
 python3 -B verification/tools/store_finalization.py all
@@ -143,6 +143,57 @@ python3 -B verification/tools/store_finalization.py audit \
 
 The `all` command has four positive suites, two semantic negatives, two canonical
 body controls and the separate three-tag native run: nine original artifacts.
-Complete qualification and independent original-artifact audit remain pending.
-Generated diagnostics/results stay ignored until reviewed, then are removed;
-only authored source/configuration/tests/findings enter Git.
+
+## Qualified original cohort
+
+Factory producer `05e5bdff2634b8230659d965d30f985a552879b7`, SDK at the
+unchanged pin above, qualified all nine originals. Separate CLI invocations
+reconsumed every original; the integration owner then independently audited all
+nine, including canonical source/declarations, full source and tool closures,
+fresh obligation identities, actual commands/environments/exits, original seals
+and the separate native dependency/executable closure. Both source trees stayed
+clean. A read-only source/caller review found no blocker within the homogeneous
+carrier, supplied Storage and valid decoded cache-key boundaries. This qualifies
+complete **selected** cleanup under those substitutions; actual provider
+lifecycle closure remains open.
+
+| Original suite | Authored assertions / reached covers | All reported checks | Verifier time |
+| --- | ---: | ---: | ---: |
+| `clean` | 3 / 1 | 1,398 | 2.667s |
+| `dirty` | 4 / 1 | 1,624 | 8.300s |
+| `pending` | 6 / 1 | 2,108 | 20.577s |
+| `reuse` | 5 / 1 | 1,935 | 11.257s |
+| `order-negative` | 7 / 1 | 2,109 | 21.302s |
+| `flush-negative` | 5 / 1 | 1,625 | 8.768s |
+
+Positive exits are zero. Each negative exits one, failing only its exact
+designated opposite-observation assertion; all helper obligations and mandatory
+covers remain valid. The two changed-body controls are canonical-source
+rejections before execution, **not** semantic executions of mutated code. Native
+metadata/build and all three cases (`0`, `1`, `255`) exit zero. That native
+fixture remains finite public SDK/Arena evidence and does not close the
+specialization/provider refinement.
+
+Original artifact directories are under
+`playground/verification-20261107-14/b-store/verification/tmp/`. The map
+`store-finalization-20261107T194344Z-cohort-c053e145/map.json` has SHA-256
+`0b1c6c868b2d58a3637d4fdef940f75c6e215513aecefcf1b9b3b27c579fa2c0`.
+
+| Original output suffix | Seal SHA-256 |
+| --- | --- |
+| `194103Z-clean-d6b1f87f` | `8bbd1172ca8abc65f0d1ef40177cae15dbf0c6f57d4ecb2f2dcb882044394df4` |
+| `194116Z-dirty-e4dd2d22` | `a4c9769dd330fd50cd3dc929f24e16e410839c89b98df751179595bc493deada` |
+| `194136Z-pending-eb35fd9e` | `5df007baec29f8a6b141851529983f575366cadd7a1d4afaece44081912c7f53` |
+| `194209Z-reuse-aae6bb1d` | `fdb283606cd88e48f573f0b48650622c660a2b2b0e957f4489b3e07a3d504098` |
+| `194232Z-order-negative-849a422e` | `d2acb9d96479294112c3881203bca98c0ebde3b7bb1d9ac88d9af2b1082bce92` |
+| `194306Z-flush-negative-5613147e` | `ef122d3442a3596e29007d31649d183fa30a25ea11bc278dfdb0cb8232cbfe0c` |
+| `194326Z-order-body-2ca2c7c9` | `b1f0a59be14abaa8b21471fe08bac72c2f27bc974961da7a4f760e44ad4285ed` |
+| `194329Z-flush-body-2cf4f45c` | `ab777fe22a766761c9ca9079ec1a9bf132fc1ce1daa0329936c33d80eb63cb9a` |
+| `store-dirty-native-b205ac93` | `5d733d6f3a83e8687681ac7920d867732b680b7f7b069150e72985983b6cf3be` |
+
+The first eight suffixes follow `store-finalization-20261107T`. All 41 focused
+component/shared tests passed, with documentation/index/diff checks. No SDK
+source changed and no runtime defect was confirmed. Original generated output
+is retained only until integration cleanup; authored source, configuration,
+tests and these findings are the Git record. Later notes or merge commits do
+not replace the original producer identity.
