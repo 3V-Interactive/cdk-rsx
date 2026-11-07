@@ -34,14 +34,9 @@ SUITES = {
 NEGATIVES = {'release-negative': ('negative_hylix_pin_destroys_provider_early', 'NEGATIVE_CONTROL_MINIMA_WRAPPER_EARLY_RELEASE')}
 SCOPE = ('native64 source-selected unchanged Shared/Arena/HylixMemory/ProviderLease methods and actual Rc/RefCell/Cell/natural Drop; '
          'Global represents Nyxus allocator origin only; one actual initialized two-page exclusive slice, exact supplied header/domain7, '
-         'one LIVE physical-slot11/linear mapping, empty owner table; no-growth public wrapper under a real mutable backend loan, '
+         'one LIVE physical-slot11/linear mapping, empty owner table and longer-lived retained Root fixture; relating provider teardown to surviving Root, not final Root destruction; no-growth public wrapper under a real mutable backend loan, '
          'backend return and last-wrapper provider destruction; supplied installed-state/resource origin, '
          'no arbitrary directory/physical allocation history, retained Nyxus origin, Wasm/IC or complete Minima theorem')
-PROOF_ENVIRONMENT_KEYS = ('CARGO_HOME', 'RUSTFLAGS', 'RUSTUP_HOME', 'RUSTUP_TOOLCHAIN',
-                          'RUSTUP_AUTO_INSTALL', 'RUSTC', 'CARGO', 'KANI_HOME', 'PATH',
-                          'PYTHONDONTWRITEBYTECODE')
-PROOF_ENVIRONMENT_KEYS += ('RUSTC_WRAPPER','RUSTC_WORKSPACE_WRAPPER','CARGO_ENCODED_RUSTFLAGS',
-    'CARGO_BUILD_TARGET','LD_LIBRARY_PATH','LD_PRELOAD','LD_AUDIT')
 
 
 def register():
@@ -147,11 +142,15 @@ def directory(label):
     return output
 
 
-def proof_environment():
-    env = kani.environment()
-    env['CARGO_HOME'] = str(kani.TEMP / 'minima-wrappers-kani-cargo-home')
-    env['RUSTFLAGS'] = '--edition=2024 -A dead_code --check-cfg=cfg(test)'
-    return env, {name: env.get(name) for name in PROOF_ENVIRONMENT_KEYS}
+def proof_environment(output):
+    base=kani.environment() # Read-only provision check; inherited values are not passed on.
+    env={name:base[name] for name in ('KANI_HOME','RUSTUP_HOME','RUSTUP_AUTO_INSTALL',
+        'RUSTC','CARGO','RUSTUP_TOOLCHAIN','PYTHONDONTWRITEBYTECODE')}
+    env.update(PATH=str(kani.KANI/'toolchain/bin')+':/run/current-system/sw/bin:/usr/bin:/bin',
+        CARGO_HOME=str(kani.TEMP/'minima-wrappers-kani-cargo-home'),
+        RUSTFLAGS='--edition=2024 -A dead_code --check-cfg=cfg(test)',
+        TMPDIR=str(output/'temp'),LANG='C.UTF-8',LC_ALL='C.UTF-8',TZ='UTC')
+    return env,dict(env)
 
 
 def proof_command(output, suite):
@@ -162,7 +161,7 @@ def proof_command(output, suite):
 
 
 def validate_proof_declaration(metadata, output, suite):
-    _, settings = proof_environment()
+    _, settings = proof_environment(output)
     kani.require(metadata['command'] == proof_command(output,suite) and metadata['cwd']==str(ROOT)
                  and metadata['environment'] == settings
                  and metadata['manifest_sha256'] == kani.sha(MANIFEST),
@@ -201,8 +200,9 @@ def run(suite):
     kani.kani_obligations.required('minima-wrappers-' + suite, SUITES[suite][1], manifest=inventory)
     tools = kani.kani_install.capture(kani.TEMP)
     output = directory(suite)
-    files, fragments = stage(output, suite)
-    env, settings = proof_environment()
+    files, fragments = stage(output,suite)
+    (output/'temp').mkdir()
+    env, settings = proof_environment(output)
     argv = proof_command(output, suite)
     receipt = run_receipt.write(ROOT, output, {**original,'sources':before,'staged':files,'binaries':tools,'cwd':str(ROOT),
         'scope': SCOPE, 'sourceFragments': fragments, 'suite': suite, 'command': list(map(str, argv)),
