@@ -26,7 +26,8 @@ PRODUCT=ROOT/'cdk-rsx/ver1/crates/cdk-rsx-collections/src/hylix/map_build.rs'
 MAP=PRODUCT.with_name('map.rs')
 SCOPE=('native64; actual recursive target build under reversible explicit successful Storage/Next/fanout/u64-row specialization; '
        'source-linked actual child_sizes including bounds via explicit std pow/div_ceil laws; '
-       'conditional exact typed stream consumption and target sequence under allocation/frame/fuel laws; '
+       'conditional partial correctness: exact typed stream consumption and target sequence under allocation/frame/fuel laws; '
+       'Next callback cannot interfere with the exclusively threaded Storage; pinned std iteration termination is not proved; '
        'no physical owner, actual codec/Arena/Drain interleaved-reuse, Wasm or IC theorem')
 EXPECTED={name+'/proof.json':'vc_'+goal for name,goal in (
     ('model/impl_Node/leaf','leaf'),('model/interleave','interleave_S'),('model/sum','sum'),
