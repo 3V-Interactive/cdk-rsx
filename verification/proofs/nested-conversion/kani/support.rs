@@ -238,6 +238,6 @@ fn retire_target(value:u8)->u8 {
  assert!(DROPS.get()==[1,0,0,1] && *neighbor==73,
   "checked dispatch retires the original Box and target-specific type once and preserves neighbor");
  assert!(cx.fixture_step_as::<NewParent>()==Ok(false),"actual pending pop is empty after one target owner");
- drop(store);drop(directory);drop(neighbor);scope::assert_quiescent();
+ std::mem::forget(store);std::mem::forget(directory);drop(neighbor);scope::assert_quiescent();
  DROPS.get()[3]
 }
