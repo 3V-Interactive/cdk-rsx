@@ -15,6 +15,7 @@ import os
 import contextlib
 import functools
 import tempfile
+import signal
 
 import checkpoint_seal
 import creusot
@@ -316,8 +317,8 @@ def directory_environment(output):
 
 
 def directory_commands():
-    return [[str(creusot.TOOL/'bin/cargo-creusot'),'creusot','--erasure-check=error','--only=coma','--','--locked','--offline'],
-            [str(creusot.TOOL/'bin/cargo-creusot'),'creusot','--only=prove','-j','4','--','--locked','--offline']]
+    return [[str(creusot.TOOL/'bin/cargo-creusot'),'creusot','--erasure-check=error','--only=coma','--','--locked','--offline','--target',kani.PIN['target']],
+            [str(creusot.TOOL/'bin/cargo-creusot'),'creusot','--only=prove','-j','4','--','--locked','--offline','--target',kani.PIN['target']]]
 
 
 DIRECTORY_SCOPE=('native64 arbitrary inline/spilled PageDirectory metadata sequence and vacant-inline representation invariant; '
@@ -353,11 +354,40 @@ def verify_directory_stage(output,suite):
         for name,data in directory_staged(suite).items()),'Minima directory canonical source changed')
 
 
-def process_record(output,label,command,cap):
+def process(output,label,command,environment,cap):
+    with (output/(label+'.stdout')).open('wb') as stdout,(output/(label+'.stderr')).open('wb') as stderr:
+        child=subprocess.Popen(command,cwd=output,env=dict(environment),stdout=stdout,stderr=stderr,start_new_session=True)
+        capped=False
+        try:code=child.wait(timeout=cap)
+        except subprocess.TimeoutExpired:
+            capped=True
+            for sig in (signal.SIGTERM,signal.SIGKILL):
+                try:os.killpg(child.pid,sig)
+                except ProcessLookupError:pass
+                if sig==signal.SIGTERM:
+                    try:child.wait(timeout=5)
+                    except subprocess.TimeoutExpired:pass
+            code=child.wait()
+    record={'command':command,'cwd':str(output),'environment':dict(environment),'returncode':code,
+            'capped':capped,'timeout_seconds':cap}
+    (output/(label+'-process.json')).write_text(json.dumps(record,indent=2)+'\n')
+    (output/(label+'.log')).write_bytes((output/(label+'.stdout')).read_bytes()+(output/(label+'.stderr')).read_bytes())
+    kani.require(not capped,'Minima '+label+' exceeded its cap; unqualified output retained')
+    return code
+
+
+def process_record(output,label,command,cap,environment):
     record=json.loads((output/(label+'-process.json')).read_text())
     kani.require(type(record.get('returncode')) is int and record=={'command':command,'returncode':record['returncode'],
-        'capped':False,'timeout_seconds':cap},'Minima process command/exit/settings changed')
+        'capped':False,'timeout_seconds':cap,'cwd':str(output),'environment':environment},'Minima process command/exit/settings changed')
     return record['returncode']
+
+
+def validate_directory_declaration(metadata,output):
+    kani.require(metadata['scope']==DIRECTORY_SCOPE and metadata['target']==kani.PIN['target']
+        and metadata['helper_environment']==BASE_ENVIRONMENT and metadata['cwd']==str(output)
+        and metadata['commands']==directory_commands() and metadata['environment']==directory_environment(output),
+        'Minima directory full declaration drift')
 
 
 @controlled_helpers
@@ -375,10 +405,10 @@ def directory_run(suite):
         'cwd':str(output),'target':kani.PIN['target'],
         'scope':DIRECTORY_SCOPE})
     print('MINIMA_DIRECTORY_RUN',suite,output,flush=True)
-    code=engine_copy.process(output,'translate',commands[0],env,180)
+    code=process(output,'translate',commands[0],env,180)
     receipt.verify();kani.require(snapshot(paths)==before,'directory input drift')
     verify_directory_stage(output,suite)
-    kani.require(process_record(output,'translate',commands[0],180)==code,'translation exit changed')
+    kani.require(process_record(output,'translate',commands[0],180,env)==code,'translation exit changed')
     if suite=='erasure':
         creusot.require_erasure_rejection((output/'translate.log').read_text(),code,'PageDirectory::push')
         summary={'status':'EXPECTED_STRICT_ERASURE_REJECTION','actual_exit':code}
@@ -386,10 +416,10 @@ def directory_run(suite):
         creusot.require_no_fatal_diagnostics((output/'translate.log').read_text(),())
         kani.require(code==0,'directory translation failed')
         inventory=directory_inventory(output)
-        code=engine_copy.process(output,'prove',commands[1],env,240)
+        code=process(output,'prove',commands[1],env,240)
         receipt.verify();kani.require(snapshot(paths)==before,'directory input drift')
         verify_directory_stage(output,suite);inventory.verify()
-        kani.require(process_record(output,'prove',commands[1],240)==code,'proof exit changed')
+        kani.require(process_record(output,'prove',commands[1],240,env)==code,'proof exit changed')
         summary=directory_validate(output,suite,code,inventory)
     kani.require(creusot.validate_binaries()==tools,'directory tools changed')
     seal=checkpoint_seal.capture(output,kind='minima-wrappers-directory',qualification={'suite':suite,'actual_exit':code,'summary':summary})
@@ -480,6 +510,13 @@ def verify_native_stage(output):
         for name,data in native_staged().items()),'native Minima source relocation changed')
 
 
+def validate_native_declaration(metadata,output,cargo,environment,sources):
+    kani.require(metadata['commands']==native_commands(output,cargo) and metadata['environment']==environment
+        and metadata['helper_environment']==BASE_ENVIRONMENT and metadata['environmentSources']==sources
+        and metadata['cwd']==str(output) and metadata['target']==kani.PIN['target']
+        and metadata['scope']==NATIVE_SCOPE and metadata['cases']==list(NATIVE_CASES),'native full declaration drift')
+
+
 @controlled_helpers
 def native():
     original=run_receipt.checkout(ROOT);paths=inputs(native=True);before=snapshot(paths);manifest()
@@ -492,11 +529,11 @@ def native():
     commands=native_commands(output,cargo)
     receipt=run_receipt.write(ROOT,output,{**original,'sources':before,'staged':{'project/'+name:kani.sha(output/'project'/name) for name in files},
         'binaries':tools,'native':True,'commands':commands,'environment':dict(env),'helper_environment':dict(BASE_ENVIRONMENT),
-        'environmentSources':env_sources,'scope':NATIVE_SCOPE,'cwd':str(output/'project'),'target':kani.PIN['target'],'cases':list(NATIVE_CASES)})
+        'environmentSources':env_sources,'scope':NATIVE_SCOPE,'cwd':str(output),'target':kani.PIN['target'],'cases':list(NATIVE_CASES)})
     print('MINIMA_WRAPPERS_NATIVE_RUN',output,flush=True)
     dependencies=None;graph=None
     for label,command in zip(('metadata','build','sdk-build'),commands):
-        code=engine_copy.process(output,label,command,env,180)
+        code=process(output,label,command,env,180)
         receipt.verify();kani.require(snapshot(paths)==before,'native source drift');verify_native_stage(output)
         kani.require(code==0,'native '+label+' failed: '+str(output))
         if label=='metadata':
@@ -504,7 +541,7 @@ def native():
     witness,binary=native_artifacts(output)
     for index,name in enumerate(NATIVE_CASES):
         command=native_case_command(name,witness,binary)
-        code=engine_copy.process(output,'case-'+str(index),command,env,30)
+        code=process(output,'case-'+str(index),command,env,30)
         receipt.verify();kani.require(snapshot(paths)==before,'native source drift')
         native_case(output,index,name,code)
     kani.require(native_witness.compiler_identity()==compiler,'native compiler drift')
@@ -527,38 +564,32 @@ def audit(output,seal):
         tools={'compiler':compiler,'cargo':{'path':str(cargo),'sha256':native_witness.executable_hash(cargo)}}
         record=checkpoint_seal.verify(output,seal,factory=current['factory'],sdk=current['sdk'],tools=tools)
         env,sources=stable_authority.native_environment(output,Path(compiler['path']))
-        kani.require(record['kind']=='minima-wrappers-native' and metadata['sources']==snapshot(inputs(native=True))
-            and metadata['commands']==native_commands(output,cargo) and metadata['environment']==env
-            and metadata['helper_environment']==BASE_ENVIRONMENT and metadata['environmentSources']==sources
-            and metadata['cwd']==str(output/'project') and metadata['target']==kani.PIN['target']
-            and metadata['scope']==NATIVE_SCOPE and metadata['cases']==list(NATIVE_CASES),'native full declaration drift')
+        kani.require(record['kind']=='minima-wrappers-native' and metadata['sources']==snapshot(inputs(native=True)), 'native source drift')
+        validate_native_declaration(metadata,output,cargo,env,sources)
         verify_native_stage(output)
         for label,command in zip(('metadata','build','sdk-build'),native_commands(output,cargo)):
-            kani.require(process_record(output,label,command,180)==0,'native build exit drift')
+            kani.require(process_record(output,label,command,180,env)==0,'native build exit drift')
         graph=json.loads((output/'metadata.stdout').read_text());deps=stable_authority.dependency_snapshot(graph,output/'project')
         kani.require(json.loads((output/'dependencies.json').read_text())==deps
             and record['external']=={**deps,**sources,compiler['path']:compiler['sha256'],str(cargo):tools['cargo']['sha256']},'native dependency closure drift')
         witness,binary=native_artifacts(output)
         for index,name in enumerate(NATIVE_CASES):
-            command=native_case_command(name,witness,binary);code=process_record(output,'case-'+str(index),command,30)
+            command=native_case_command(name,witness,binary);code=process_record(output,'case-'+str(index),command,30,env)
             native_case(output,index,name,code)
         print('MINIMA_WRAPPERS_AUDIT_PASS',output,seal,flush=True);return
     if 'directory' in metadata:
         suite=metadata['directory'];tools=creusot.validate_binaries()
         record=checkpoint_seal.verify(output,seal,factory=current['factory'],sdk=current['sdk'],tools=tools)
-        kani.require(record['kind']=='minima-wrappers-directory' and metadata['sources']==snapshot(inputs())
-            and metadata['scope']==DIRECTORY_SCOPE and metadata['target']==kani.PIN['target']
-            and metadata['helper_environment']==BASE_ENVIRONMENT and metadata['cwd']==str(output)
-            and metadata['commands']==directory_commands() and metadata['environment']==directory_environment(output),
-            'Minima directory full declaration drift')
+        kani.require(record['kind']=='minima-wrappers-directory' and metadata['sources']==snapshot(inputs()),'directory source drift')
+        validate_directory_declaration(metadata,output)
         verify_directory_stage(output,suite)
-        code=process_record(output,'translate',directory_commands()[0],180)
+        code=process_record(output,'translate',directory_commands()[0],180,directory_environment(output))
         if suite=='erasure':creusot.require_erasure_rejection((output/'translate.log').read_text(),code,'PageDirectory::push')
         else:
             kani.require(code==0,'directory translation exit drift')
             with tempfile.TemporaryDirectory(dir=kani.TEMP,prefix='minima-directory-audit-') as name:
                 inventory=directory_inventory(output,Path(name))
-                code=process_record(output,'prove',directory_commands()[1],240)
+                code=process_record(output,'prove',directory_commands()[1],240,directory_environment(output))
                 directory_validate(output,suite,code,inventory)
         print('MINIMA_WRAPPERS_AUDIT_PASS',output,seal,flush=True)
         return
@@ -602,7 +633,8 @@ def main():
             audit(args.output, args.seal_sha256)
             return
         if args.suite in ('directory','sequence-negative','erasure'):
-            directory_run(args.suite)
+            output,seal=directory_run(args.suite)
+            audit(output,seal)
             return
         artifacts=[]
         if args.suite in ('all','native'):artifacts.append(native())

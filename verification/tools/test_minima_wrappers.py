@@ -134,5 +134,122 @@ class MinimaWrappersAdmission(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError,'dirty checkout'):subject.run('phase')
             capture.assert_not_called()
 
+    def test_deterministic_environments_ignore_ambient_injections(self):
+        with tempfile.TemporaryDirectory() as name:
+            output=Path(name)
+            expected,_=subject.proof_environment(output)
+            directory=subject.directory_environment(output)
+            with patch.dict(subject.os.environ,{'PATH':'/foreign','RUSTFLAGS':'--foreign',
+                    'GIT_DIR':'/foreign/git','LD_PRELOAD':'foreign','CREUSOT_DATA_HOME':'foreign'}):
+                self.assertEqual(subject.proof_environment(output),(expected,expected))
+                self.assertEqual(subject.directory_environment(output),directory)
+                @subject.controlled_helpers
+                def observe():return dict(subject.os.environ)
+                self.assertEqual(observe(),subject.BASE_ENVIRONMENT)
+                self.assertEqual(subject.os.environ['GIT_DIR'],'/foreign/git')
+            self.assertNotIn('HOME',expected)
+            self.assertNotIn('LD_PRELOAD',expected)
+
+    def test_private_directory_tcb_has_only_four_standard_leaves(self):
+        source=(subject.PROOFS/'creusot/stdlib.rs').read_text()
+        self.assertEqual(subject.re.findall(r'\bfn\s+(\w+)',source),['new_in','truncate','fill','index_mut'])
+        self.assertEqual(subject.re.findall(r'impl Descriptor for (\w+)',source),['Page'])
+        code=subject.re.sub(r'//[^\n]*','',source)
+        for forbidden in ('Root','Authority','Cell','RefCell','Rc','valid','assume'):
+            self.assertNotIn(forbidden,code)
+
+    def test_array_initializer_is_checked_and_matches_complete_source_expression(self):
+        source=(subject.PROOFS/'creusot/initializer.rs').read_text()
+        self.assertEqual(source.count('[Page::EMPTY; INLINE_PAGES]'),1)
+        self.assertNotIn('#[trusted]',source)
+        files=subject.directory_staged('directory')
+        root=files['src/lib.rs'].decode()
+        self.assertEqual(root.count('inline: empty_inline()'),2)
+        self.assertIn('self.inline[len.min(INLINE_PAGES)..self.len.min(INLINE_PAGES)].fill(Page::EMPTY);',root)
+        self.assertIn('#[erasure(Self::truncate_source)]',root)
+        self.assertIn('pub fn inline_and_spill_witness()',files['src/clients.rs'].decode())
+
+    def test_directory_stage_rejects_resealed_actual_algorithm_drift(self):
+        with tempfile.TemporaryDirectory() as name:
+            output=Path(name)
+            for path,data in subject.directory_staged('directory').items():
+                target=output/path;target.parent.mkdir(parents=True,exist_ok=True);target.write_bytes(data)
+            subject.verify_directory_stage(output,'directory')
+            path=output/'src/lib.rs'
+            path.write_text(path.read_text().replace('self.rest.push(page);','let _ = page;',1))
+            with self.assertRaisesRegex(RuntimeError,'canonical source changed'):
+                subject.verify_directory_stage(output,'directory')
+
+    def resealed(self,output,metadata):
+        identity={'factory':'a'*40,'sdk':'b'*40,'factory_status':'','sdk_status':''}
+        path=output/'fixture.txt';path.write_text('authored admission fixture\n')
+        with patch.object(subject.run_receipt,'checkout',return_value=identity):
+            subject.run_receipt.write(subject.ROOT,output,{**metadata,'binaries':{},'staged':{'fixture.txt':subject.kani.sha(path)}})
+            seal=subject.checkpoint_seal.capture(output,kind='synthetic-invocation',qualification={})
+            subject.checkpoint_seal.verify(output,seal,factory=identity['factory'],sdk=identity['sdk'],tools={})
+        return subject.json.loads((output/'inputs.json').read_text())
+
+    def test_resealed_directory_full_invocation_drift_is_rejected(self):
+        for mutation in ('valid','scope','target','cwd','cap','environment','helper','omitted-key'):
+            with self.subTest(mutation=mutation),tempfile.TemporaryDirectory() as name:
+                output=Path(name)
+                metadata={'scope':subject.DIRECTORY_SCOPE,'target':subject.kani.PIN['target'],
+                    'helper_environment':dict(subject.BASE_ENVIRONMENT),'cwd':str(output),
+                    'commands':subject.directory_commands(),'environment':subject.directory_environment(output)}
+                if mutation=='scope':metadata['scope']='larger theorem'
+                if mutation=='target':metadata['target']='aarch64-unknown-linux-gnu'
+                if mutation=='cwd':metadata['cwd']=str(output/'project')
+                if mutation=='cap':metadata['commands'][0].remove('--erasure-check=error')
+                if mutation=='environment':metadata['environment']['LD_PRELOAD']='foreign'
+                if mutation=='helper':metadata['helper_environment']['GIT_DIR']='foreign'
+                if mutation=='omitted-key':del metadata['environment']['PATH']
+                metadata=self.resealed(output,metadata)
+                if mutation=='valid':subject.validate_directory_declaration(metadata,output)
+                else:
+                    with self.assertRaisesRegex(RuntimeError,'full declaration drift'):
+                        subject.validate_directory_declaration(metadata,output)
+
+    def test_actual_process_record_binds_cwd_entire_environment_budget_and_exit(self):
+        with tempfile.TemporaryDirectory() as name:
+            output=Path(name);command=['/pinned/tool'];environment={'PATH':'/pinned','LANG':'C'}
+            original={'command':command,'cwd':str(output),'environment':environment,
+                      'returncode':0,'capped':False,'timeout_seconds':180}
+            path=output/'translate-process.json'
+            for mutation in ('valid','cwd','extra-env','missing-env','budget','cap','exit-type','command'):
+                record=copy.deepcopy(original)
+                if mutation=='cwd':record['cwd']=str(output/'project')
+                if mutation=='extra-env':record['environment']['RUSTC_WRAPPER']='foreign'
+                if mutation=='missing-env':del record['environment']['LANG']
+                if mutation=='budget':record['timeout_seconds']=360
+                if mutation=='cap':record['capped']=True
+                if mutation=='exit-type':record['returncode']=False
+                if mutation=='command':record['command'].append('--no-checks')
+                path.write_text(subject.json.dumps(record))
+                if mutation=='valid':self.assertEqual(subject.process_record(output,'translate',command,180,environment),0)
+                else:
+                    with self.subTest(mutation=mutation),self.assertRaises(RuntimeError):
+                        subject.process_record(output,'translate',command,180,environment)
+
+    def test_resealed_native_scope_population_and_full_environment_drift_is_rejected(self):
+        for mutation in ('valid','scope','target','cwd','offline','extra-env','omitted-env','cases','source'):
+            with self.subTest(mutation=mutation),tempfile.TemporaryDirectory() as name:
+                output=Path(name);cargo=Path('/pinned/cargo');environment={'PATH':'/pinned','RUSTUP_AUTO_INSTALL':'0'};sources={'/pinned/env.sh':'c'*64}
+                metadata={'commands':subject.native_commands(output,cargo),'environment':dict(environment),
+                    'helper_environment':dict(subject.BASE_ENVIRONMENT),'environmentSources':dict(sources),
+                    'cwd':str(output),'target':subject.kani.PIN['target'],'scope':subject.NATIVE_SCOPE,'cases':list(subject.NATIVE_CASES)}
+                if mutation=='scope':metadata['scope']='formal provider theorem'
+                if mutation=='target':metadata['target']='other'
+                if mutation=='cwd':metadata['cwd']=str(output/'project')
+                if mutation=='offline':metadata['commands'][0].remove('--offline')
+                if mutation=='extra-env':metadata['environment']['FOREIGN']='value'
+                if mutation=='omitted-env':del metadata['environment']['PATH']
+                if mutation=='cases':metadata['cases'].pop()
+                if mutation=='source':metadata['environmentSources']['/pinned/env.sh']='d'*64
+                metadata=self.resealed(output,metadata)
+                if mutation=='valid':subject.validate_native_declaration(metadata,output,cargo,environment,sources)
+                else:
+                    with self.assertRaisesRegex(RuntimeError,'native full declaration drift'):
+                        subject.validate_native_declaration(metadata,output,cargo,environment,sources)
+
 
 if __name__=='__main__':unittest.main()
