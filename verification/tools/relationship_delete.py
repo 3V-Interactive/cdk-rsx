@@ -209,7 +209,7 @@ def creusot_staged(control=None):
  checked=attrs+target.replace('fn null_step<','fn null_step_checked<',1).replace('charge(','charge_checked(')
  if control=='erasure':checked=checked.replace('state.nullifies.insert(edit);','state.nullifies.insert(edit); state.affected += 1;')
  if control=='semantic':checked=checked.replace('fn null_step_checked<','#[ensures(result == Ok(()) ==> (^state).bytes == (*state).bytes)]\nfn null_step_checked<',1)
- proof='use super::*;use creusot_std::prelude::*;\n#[path="stdlib.rs"] mod stdlib;\n'+(PROOFS/'creusot/spec.rs').read_text()+'\n'+(B9/'charge.attrs').read_text()+charge.replace('fn charge(','fn charge_checked(',1)+'\n'+checked
+ proof='use super::*;use creusot_std::prelude::*;\n#[path="stdlib.rs"] mod stdlib;\n'+(PROOFS/'creusot/spec.rs').read_text()+'\n'+(B9/'charge.attrs').read_text()+charge.replace('fn charge(','fn charge_checked(',1)+'\n'+checked+'\n'+(PROOFS/'creusot/client.rs').read_text()
  require(not re.search(r'\b(?:assume|conjure|external_body)\b',proof),'unchecked proof assumption')
  main='#![allow(dead_code,unused_imports)]\n#![recursion_limit="256"]\n#![feature(allocator_api)]\nuse creusot_std::prelude::{trusted,DeepModel,OrdLogic,Int,logic,pearlite};\nuse std::collections::BTreeSet;\n'+context+'\n'+declarations+'\n'+(PROOFS/'creusot/models.rs').read_text()+'\n#[trusted]\n'+charge+'\n#[trusted]\n'+target+'\nmod proof;\n'
  files={'src/lib.rs':main.encode(),'src/proof.rs':proof.encode(),'src/stdlib.rs':(B9/'stdlib.rs').read_bytes()}
@@ -280,6 +280,7 @@ def creusot_run(only_translate=False,control=None):
  env=creusot_environment(out);staged_inputs=creusot_physical(out,control);configuration=creusot_configuration(out)
  metadata=[str(creusot.TOOL/'bin/cargo'),'metadata','--locked','--offline','--format-version=1']
  translation=[str(creusot.TOOL/'bin/cargo-creusot'),'creusot','--erasure-check=error','proof','--only=coma','--','--locked','--offline']
+ proving=[str(creusot.TOOL/'bin/cargo-creusot'),'creusot','--only=prove','-j','4','proof','--','--locked','--offline']
  def unchanged():
   require(run_receipt.checkout(ROOT)==checkout and snapshot(sources())==before,'proof producer source changed')
   require(creusot_physical(out,control)==staged_inputs and creusot_configuration(out)==configuration,'proof physical/configuration inputs changed')
@@ -292,7 +293,7 @@ def creusot_run(only_translate=False,control=None):
  graph=json.loads((out/'metadata.stdout').read_text());dependencies=creusot_dependencies(graph,out)
  receipt=run_receipt.write(ROOT,out,{**checkout,'sources':before,'staged':staged_inputs,'tools':tools,'scope':'Actual SetNull branch partial-correctness under explicit std/order/deep-model laws; no whole graph, std internals or grouped commit theorem.',
   'control':control,'only_translate':only_translate,'fragments':[hashlib.sha256(f.encode()).hexdigest() for f in fragments],
-  'environment':env,'configuration':configuration,'dependencies':dependencies,'commands':{'metadata':metadata,'translation':translation},'cwd':str(out),
+  'environment':env,'configuration':configuration,'dependencies':dependencies,'commands':{'metadata':metadata,'translation':translation,'proving':proving},'cwd':str(out),
   'execution_profile':{'target':creusot.PIN['target'],'why3_time_seconds':5,'why3_depth':6,'translation_timeout_seconds':300}})
  unchanged()
  with (out/'translation.log').open('w') as log:child=subprocess.run(translation,cwd=out,env=env,stdout=log,stderr=subprocess.STDOUT,timeout=300)
@@ -300,13 +301,32 @@ def creusot_run(only_translate=False,control=None):
  receipt.verify();unchanged();require(creusot_dependencies(graph,out)==dependencies,'proof dependency source changed')
  print('TRANSLATION_EXIT',child.returncode,out,flush=True)
  if only_translate:return out,None
- raise RuntimeError('deductive goal admission not yet enabled; translation remains unqualified')
+ require(child.returncode==0,'deductive translation failed')
+ creusot.require_no_fatal_diagnostics((out/'translation.log').read_text(),[])
+ translation_root=out/'verif/page_pool_creusot_rlib';root=translation_root/'proof'
+ expected={'charge_checked/proof.json':'vc_charge_checked','null_step_checked/proof.json':'vc_null_step_checked_K','construct_two_fields/proof.json':'vc_construct_two_fields'}
+ originals=tomllib.loads((PROOFS/'creusot/original_goals.toml').read_text())['original_source_goals']
+ for path in root.rglob('*.coma'):
+  helpers=re.findall(r'^let\s+([A-Za-z_][A-Za-z0-9_\x27]*)',path.read_text(),re.M)
+  require(not any(re.match(r'(?:clone|eq|cmp|partial_cmp|fmt)_(?:RowId|Nullify|Dependent|DeleteRule|Error|Limits)',name) for name in helpers),'unchecked derived helper imported')
+ inventory=creusot_report.goal_inventory(root,expected,creusot.TOOL/'bin/why3',load_paths=[creusot.TOOL/'share/why3find/packages/creusot'],config=creusot.TOOL/'creusot_why3.conf',cwd=out,env=env,output_dir=out/'goal-inventory',translation_root=translation_root,original_source_goals=originals)
+ (out/'goal-inventory.json').write_text(json.dumps({'checked':{k:sorted(v) for k,v in inventory.goals.items()},'unproved_originals':originals,'inputs':inventory.hashes},indent=2)+'\n')
+ unchanged();receipt.verify()
+ with (out/'prove.log').open('w') as log:child=subprocess.run(proving,cwd=out,env=env,stdout=log,stderr=subprocess.STDOUT,timeout=300)
+ (out/'prove.process.json').write_text(json.dumps({'command':proving,'cwd':str(out),'environment':env,'timeout_seconds':300,'child_exit_code':child.returncode})+'\n')
+ receipt.verify();unchanged();inventory.verify()
+ print('PROVER_EXIT',child.returncode,out,flush=True)
+ if child.returncode!=0:
+  print((out/'prove.log').read_text()[-12000:],flush=True);return out,None
+ summary=creusot_report.validate_directory(root,inventory,expected)
+ print('DEDUCTIVE_PILOT_PASS',summary,out,flush=True)
+ return out,None
 
 def main():
- p=argparse.ArgumentParser(description=__doc__);p.add_argument('suite',choices=('all','audit','nullable-translate',*SUITES),nargs='?',default='all');p.add_argument('--output',type=Path);p.add_argument('--seal-sha256');a=p.parse_args()
+ p=argparse.ArgumentParser(description=__doc__);p.add_argument('suite',choices=('all','audit','nullable-translate','nullable',*SUITES),nargs='?',default='all');p.add_argument('--output',type=Path);p.add_argument('--seal-sha256');a=p.parse_args()
  with (kani.TEMP/'.relationship-delete.lock').open('w') as lease:
   fcntl.flock(lease,fcntl.LOCK_EX|fcntl.LOCK_NB)
-  if a.suite=='nullable-translate':creusot_run(True);return
+  if a.suite in ('nullable','nullable-translate'):creusot_run(a.suite=='nullable-translate');return
   if a.suite=='audit':require(a.output is not None and a.seal_sha256 is not None,'audit requires output+seal');print(audit(a.output,a.seal_sha256));return
   results=[run(s) for s in SUITES] if a.suite=='all' else [run(a.suite)]
   print(json.dumps([{'output':str(o),'seal_sha256':h} for o,h in results],indent=2))
