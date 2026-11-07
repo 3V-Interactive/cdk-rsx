@@ -59,7 +59,12 @@ def selected():
  # Only lexical bindings move to explicit state fields. The inverse must
  # recover the complete original callback bytes, including all error paths.
  names=('rows','visited','null_rows','nullifies','affected','bytes','edges','refusal')
- projected=re.sub(r'\b('+ '|'.join(names)+r')\b',lambda m:'state.'+m[0],original).replace('<K>','<u8>')
+ tokens=kani.kani_obligations.tokens(original)
+ edits=[(t.offset,t.offset+len(t.text),'state.'+t.text) for i,t in enumerate(tokens)
+  if t.text in names and (i==0 or tokens[i-1].text!='.')]
+ projected=original
+ for begin,end,replacement in reversed(edits):projected=projected[:begin]+replacement+projected[end:]
+ projected=projected.replace('<K>','<u8>')
  restored=projected.replace('<u8>','<K>')
  for name in names:restored=restored.replace('state.'+name,name)
  require(restored==original,'callback state projection changed original bytes')
