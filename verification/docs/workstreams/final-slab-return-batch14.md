@@ -2,8 +2,8 @@
 
 Starts at factory `4776fd2a4` and SDK
 `16bbcc1f2f4a312631cad3ce74c6b2f044d09cd3`. Product source is unchanged.
-This note currently records development, not a final qualification. Shared
-admission/cache changes must be merged before the frozen cohort.
+The combined admission/mechanics source is now qualified and independently
+audited below; earlier development identities remain historical.
 
 ## New contract and checked dependency
 
@@ -117,20 +117,6 @@ relabeled as such. Its original map is
 `verification/tmp/final-slab-return-20261107T191713Z-cohort-5bebefa9/map.json`,
 SHA256 `4f7eec9bf6e509d692c73d0a79ce9aeb5f108240ea8693cab23ae0f7ea8ac8b5`.
 
-| Artifact | Original seal |
-| --- | --- |
-| Lower origin positive | `77a09674625b6a7aa3b902a1b6ba4c64e7cab0de6ff9c38a6988fc2f0f91846c` |
-| Lower origin negative | `02febfb402f6608da70a411de873b2555b260696ba4c45e63939332078589365` |
-| Slab origin positive | `7e63c374bfa0e084039b8c4b0f3a9204b9600444311da394dee422d30feaacb9` |
-| Slab origin negative | `51d5c5a2de6482b5f6c986b80fce3c2ab342c078f705c0e33410b3fab1d32d45` |
-| Public native/projection complement | `74f787f1b12a30b46c4f8b8af272c5f5d06f13fb593e13b6c29e770abb9a2b0a` |
-| Positive logical union | `06e829e87d72e27bfe5701a7f6c328d16c260c4726f42bfa81ac2fd38b2c0a1e` |
-| Wrong returned origin | `119ca886450dec8c648c01e7caa58c3d03614a260329c8ab5902db2fc3980f47` |
-| Wrong neighbor frame | `0b48a4d783ab865ebcafcebc06129461f9e5ff7432966d0effa19b2391b36c89` |
-| Changed live decrement | `1ff695bfac8f124a40517f3fc632b30b8442f3d87861b258f2539645bf18b69c` |
-| Omitted slab unlink | `0da79b948acd7f1ee9282e30e74b1c19789194940731e6c6da8ed20dd467f141` |
-| Duplicated parent owner | `13b2f22813c0c3c87cb638b216b32ff124e8f96656fa1177cc29ce9fd751e47b` |
-| Resealed changed raw prefix | `674302c835763ab2e669040b2a57f33266097c3b501cde58e235cde6ad24af95` |
 
 Shared mechanics source `9e004468b` was then merged without a conflict, keeping
 the lower inventory union parameter. Public CLI lease/help handling and the
@@ -138,8 +124,48 @@ twenty-six focused new/old/cache/process tests pass. A final guard additionally
 rejects checked callers bypassing the native/checked imports to call original
 unchecked allocator targets. Nine new admission tests plus twelve original
 return tests pass; all such counts are tooling regressions, separate from the
-proof/finite-native evidence. Integration owns the remaining central policy
-rows and a completely fresh combined A/I cohort before exporting this result.
+proof/finite-native evidence. The final common-source port and its fresh cohort are recorded below.
+
+## Final common-source qualification
+
+Clean producer `31524e8c42d451675b6c575230fa079ae2fa0a74`/SDK16 passes all twelve original artifacts after the
+shared A/I merge: eight proof files, **118 independently enumerated goals and
+118 closed leaves**, both semantic controls with exactly their designated one
+open goal, both strict erasure controls, exact E0382 owner-move rejection,
+canonical raw-body rejection, two refreshed Kani origin pairs and native
+16/two-projection cases. The fixed solver settings and ordinary safety checks
+are unchanged. This is the scoped supplied-owner composition described above,
+not a complete allocator or provider theorem.
+
+Integration separately reconsumed all twelve original outputs through their
+public audit CLI at that frozen source. A second source reviewer found no
+broader premise or missing dependency in the common port: two exact same-parent
+representation permits retain conditional byte rejoin; three fixed-class
+arithmetic imports grant no ownership. All ten staged populations are
+byte-identical across the neutral-selector/premise-policy port. The focused
+45-test tooling suite passes in 6.882 seconds; those tests are not proof goals.
+
+Original cohort map SHA256:
+`d1a8d8b4ac920762e806aa0a3a89a8929f331b9b5fed703309ce9f0a65be1db4`.
+
+| Original artifact | Seal SHA256 |
+| --- | --- |
+| lower-positive | `ba3bab663cc967e7f7cbf8d7c8fe7ab57536389b3562dc6a8ec4f7cb8218ca5b` |
+| lower-negative | `a3d34560f8e9c1ce83f15e8f5e18030140d926aa1d863e43fe0960a89c87e574` |
+| slab-positive | `eb08e632c904e37f5ab2250a13d1cb10b54c7a1d08567e14ceec875932467933` |
+| slab-negative | `479d9ad5942692593026b511bc8e13b8b08fba1ef49c902cd386c65410e622e1` |
+| native | `2793bade8552af051e231f33e0d6d2870bac76a32e217432bf87bf9afac4d215` |
+| positive | `40b898484f89eb55e0ea371e6ac13ca7be519a68ebb91a8482e1f7f1fbe48373` |
+| wrong-return | `8c0a90a611245f53fef5edb22429686b487a48e06f19950736241ff77154910c` |
+| neighbor | `b5601fa78dfb5a463d5a722296185ad8cee23036b531b298c8db1216802e92b5` |
+| erasure-decrement | `42ebbdc6e6bc96d76b1e2680a9d5b0d1cc8e7c5657dd2be4ae89266b524abefb` |
+| erasure-unlink | `be40f7c885989262ad26023a0d3ea592c265afe071befa3761b1ae0c78481f01` |
+| double-owner | `55528f7bac58ff056edb89124f5bac4b90752764bd63ce14735dc18e26aade62` |
+| body-control | `13e10ba5ca1501f4e4a9c50735c1485f36ff1f993ba6a0cdc0e81d9a315fe399` |
+
+Generated artifacts are removed after review; these source identities, authored
+proofs/controls and reproduction commands are the durable record. Product
+source and the runtime-fix counter **2** are unchanged.
 
 ## Reproduction after source freeze
 
