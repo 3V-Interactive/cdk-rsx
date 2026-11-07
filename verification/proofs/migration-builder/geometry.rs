@@ -31,6 +31,9 @@ pub fn selected_children(n:Int,maximum:Int,minimum:Int)->Int {
     pearlite! { let q=(n+maximum+1)/(maximum+1);if minimum>=q{minimum}else{q} }
 }
 #[check(ghost)]
+#[ensures(u128::from(count)@==count@ && (children as u128)@==children@)]
+pub fn widen_counts(count:u64,children:usize) {}
+#[check(ghost)]
 #[requires(4<=f && f<=32 && 0<=n && n<=u64::MAX@)]
 #[requires(0<=minimum && minimum<=maximum && maximum<=u64::MAX@)]
 #[requires(2*(minimum+1)<=maximum+1 && n+1<=f*(maximum+1))]
