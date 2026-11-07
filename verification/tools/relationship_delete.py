@@ -4,6 +4,7 @@ from pathlib import Path
 import argparse
 import fcntl
 import hashlib
+import math
 import json
 import re
 import stat
@@ -336,14 +337,38 @@ def creusot_configuration(output):
  return result
 
 
+def creusot_cache_population(output):
+ cache=output/'.why3find'
+ if not cache.exists():return {}
+ require(cache.is_dir() and all(not p.is_symlink() for p in (cache,*cache.parents)),'symlink generated proof cache')
+ result={};provers={'alt-ergo@','z3@','cvc5@','cvc4@'}
+ def object_pairs(pairs):
+  require(len({k for k,v in pairs})==len(pairs),'duplicate cache field');return dict(pairs)
+ def invalid_constant(value):raise RuntimeError('Relationship deletion: nonfinite cache constant')
+ for path in sorted(cache.rglob('*')):
+  require(not path.is_symlink(),'symlink generated cache member');parts=path.relative_to(cache).parts
+  if path.is_dir():
+   require((len(parts)==1 and parts[0] in provers) or (len(parts)==2 and parts[0] in provers and re.fullmatch('[0-9a-f]{2}',parts[1])),'unexpected generated cache directory')
+   continue
+  strict_file(path)
+  if parts==('version',):require(kani.sha(path)=='580526beb5e81e6ab04dfe926e79d13ababb97d8fa9e5eea680a1cfdfc01bb7b','unexpected Why3find cache version')
+  else:
+   require(len(parts)==3 and parts[0] in provers and re.fullmatch('[0-9a-f]{2}',parts[1]) and re.fullmatch('[0-9a-f]{32}',parts[2]) and parts[2].startswith(parts[1]),'unexpected generated cache path')
+   row=json.loads(path.read_text(),object_pairs_hook=object_pairs,parse_constant=invalid_constant)
+   require(type(row) is dict and set(row)=={'status','time'} and row['status'] in {'Valid','Timeout','Unknown','Invalid','Failure'} and type(row['time']) in (int,float) and math.isfinite(row['time']) and row['time']>=0,'unexpected generated cache result schema')
+  result[str(path.relative_to(output))]=kani.sha(path)
+ require('.why3find/version' in result,'missing cache format identity')
+ for path in cache.rglob('*'):
+  if path.is_dir():require(any((cache/name).is_relative_to(path) for name in [str(Path(k).relative_to('.why3find')) for k in result]),'empty unlisted cache directory')
+ return result
+
+
 def creusot_physical(output,control=None):
  expected=creusot_staged(control)[0];actual=set()
  require(output.is_dir() and all(not p.is_symlink() for p in (output,*output.parents)),'symlink proof project')
  for path in output.iterdir():
   require(not path.is_symlink(),'symlink proof project member')
-  if path.name=='.why3find':
-   require(path.is_dir() and {p.name for p in path.iterdir()}=={'version'},'unexpected Why3find cache population')
-   strict_file(path/'version');require(kani.sha(path/'version')=='580526beb5e81e6ab04dfe926e79d13ababb97d8fa9e5eea680a1cfdfc01bb7b','unexpected Why3find cache version');continue
+  if path.name=='.why3find':creusot_cache_population(output);continue
   if path.name in ('target','temp','cache','verif','goal-inventory'):continue
   if path.is_dir():
    require(path.name=='src','unlisted Cargo-discoverable source directory')
@@ -379,6 +404,7 @@ def creusot_run(only_translate=False,control=None):
  out=directory('nullable-'+('translate' if only_translate else control or 'positive'));files,fragments=creusot_staged(control)
  for name,data in files.items():p=out/name;p.parent.mkdir(parents=True,exist_ok=True);p.write_bytes(data)
  for name in ('temp','cache'):(out/name).mkdir()
+ require(not (out/'.why3find').exists(),'proof cache must be absent before first stage')
  env=creusot_environment(out);staged_inputs=creusot_physical(out,control);configuration=creusot_configuration(out)
  metadata=[str(creusot.TOOL/'bin/cargo'),'metadata','--locked','--offline','--format-version=1']
  translation=[str(creusot.TOOL/'bin/cargo-creusot'),'creusot','--erasure-check=error','proof','--only=coma','--','--locked','--offline']
@@ -416,7 +442,7 @@ def creusot_run(only_translate=False,control=None):
   require(not any(re.match(r'(?:clone|eq|cmp|partial_cmp|fmt)_(?:RowId|Nullify|Dependent|DeleteRule|Error|Limits)',name) for name in helpers),'unchecked derived helper imported')
  inventory=creusot_report.goal_inventory(root,expected,creusot.TOOL/'bin/why3',load_paths=[creusot.TOOL/'share/why3find/packages/creusot'],config=creusot.TOOL/'creusot_why3.conf',cwd=out,env=env,output_dir=out/'goal-inventory',translation_root=translation_root,original_source_goals=originals)
  (out/'goal-inventory.json').write_text(json.dumps({'checked':{k:sorted(v) for k,v in inventory.goals.items()},'unproved_originals':originals,'inputs':inventory.hashes},indent=2)+'\n')
- unchanged();receipt.verify()
+ unchanged();receipt.verify();require(not (out/'.why3find').exists(),'proof cache must be absent before proof search')
  with (out/'prove.log').open('w') as log:child=subprocess.run(proving,cwd=out,env=env,stdout=log,stderr=subprocess.STDOUT,timeout=300)
  (out/'prove.process.json').write_text(json.dumps({'command':proving,'cwd':str(out),'environment':env,'timeout_seconds':300,'child_exit_code':child.returncode})+'\n')
  receipt.verify();unchanged();inventory.verify()
@@ -426,7 +452,7 @@ def creusot_run(only_translate=False,control=None):
   creusot.require_logical_rejection((out/'prove.log').read_text(),child.returncode,expected[designated]);summary=creusot_report.validate_negative_directory(root,inventory,expected,designated);status='EXPECTED_SEMANTIC_REJECTION'
  else:
   require(child.returncode==0,'deductive prover failed');creusot.require_no_fatal_diagnostics((out/'prove.log').read_text(),[]);summary=creusot_report.validate_directory(root,inventory,expected);status='PASS'
- digest=creusot_seal(out,{'kind':'creusot','status':status,'summary':summary})
+ digest=creusot_seal(out,{'kind':'creusot','status':status,'summary':summary,'generated_cache':creusot_cache_population(out)})
  print('DEDUCTIVE_PASS',summary,out,digest,flush=True)
  return out,digest
 
@@ -652,6 +678,7 @@ def audit_creusot(output,record,data):
   process=json.loads((output/(label+'.process.json')).read_text());code=1 if label=='translation' and control=='erasure' else 0
   require(type(process['child_exit_code']) is int and process=={'command':command,'cwd':str(output),'environment':env,'timeout_seconds':budget,'child_exit_code':code},'deductive actual translation process changed')
  require(evidence_files(output)==record['artifacts'],'deductive complete evidence population changed')
+ if control!='erasure':require(record['generated_cache']==creusot_cache_population(output),'complete generated cache population changed')
  if control=='erasure':
   creusot.require_erasure_rejection((output/'translation.log').read_text(),1,'proof::null_step_checked');require(record['status']=='EXPECTED_ERASURE_REJECTION','erasure status changed');return {'status':record['status']}
  process=json.loads((output/'prove.process.json').read_text());code=1 if control in ('semantic','client-negative') else 0
