@@ -1,0 +1,6 @@
+[files]
+"generated-owners/kani/loan.rs" = "e8feb4444a99ec3d1d0ad48ecde3e01ccc5d2068d3f4ddeb6a82233114d36238"
+"generated-owners/kani/support.rs" = "2911d4ec7f224d76fa312409a9374ee295990a95bf46c2112d3e3708aa60e937"
+
+[suites.generated-owners-loan]
+"proofs::actual_pending_owner_loan_survives_transfer_callback" = ["generated-owners/kani/loan.rs::actual_pending_owner_loan_survives_transfer_callback"]
