@@ -167,7 +167,11 @@ denial mode or compatibility machinery was introduced.
 
 ### Cleanup
 
-All findings, source identities, controls and reproducible authored inputs are
-recorded before removing generated output. Worktree/evidence cleanup is pending
-the final integration-owner process/lease checks. Only authored source,
-configuration, fixtures, locks and scoped Markdown reports belong in Git.
+Findings and source identities were committed before cleanup. All nine owned
+batch-14 worktrees and their branches are removed; only the main checkout
+remains. Both source trees were clean, every branch was merged, no live owned
+process used those paths and all private component/cache leases were free.
+Generated worker outputs and 21 main temporary run/review/draft entries were
+removed. Authenticated installed verification tools and their caches remain.
+No generated evidence is tracked. The final closure changes documentation only;
+proof and tooling qualifications retain the source identities recorded above.

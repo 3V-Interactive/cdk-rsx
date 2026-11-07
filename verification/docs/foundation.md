@@ -378,8 +378,10 @@ memory work.
    generations, codecs and flush discipline. Minima also consumes Nyxus metadata
    ownership; independent assumed allocators cannot own the same stable bytes.
 6. Lift those contracts into actual Store privacy, attachment/drop and frame
-   lifetimes. Resolve record finalization/Context destruction composition before
-   promoting the checked conversion/retirement prefix to a full frame theorem. In parallel, connect signature-before-interpretation to owner-local
+   lifetimes. Reuse the selected homogeneous finalizer/Context result while
+   deriving actual provider-entry, erased-cache and heterogeneous/public owning
+   frame premises; then compose recursive conversion/retirement. In parallel,
+   connect signature-before-interpretation to owner-local
    conversion, engine completion, transient rebinding and final catalog
    publication. Prove specified data preservation and the installed-upgrade
    abort boundary. Full collection behavior and Ashroot integrity follow;
