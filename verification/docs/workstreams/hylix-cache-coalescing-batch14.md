@@ -28,10 +28,11 @@ admission path must accept the source token before invalidation. The caller
 then supplies its final-slot live-zero descriptor: the preceding slot release
 and physical owner derivation are not proved here.
 
-The source-exact prefix writes back the dirty neighbor and installs the
-canonical invalidation. The positive checks that exactly one64-byte write
-occurred, the released backing descriptor still describes a live allocation,
-and actual token admission nevertheless refuses the old token immediately.
+After the source-exact prefix, the positive checks the backing descriptor's
+`first == 11` and the dirty bitmap's `dirty_slabs == 1`, then checks that actual
+token admission refuses the old token. Initial token admission is also checked.
+The exact write trace and complete backing-descriptor equality are assertions
+of the native/wider experimental caller, outside these small twins.
 Its exact negative twin falsely claims that same token remains admissible;
 the reachability cover precedes the false assertion. This is one concrete
 bounded dispatch state, with all ordinary native64 safety/unwind checks. It
@@ -43,7 +44,7 @@ scenarios), plus four wider invalidation-prefix scenarios. It checks final
 metadata, the exact five-write trace, payload/image/foreign-owner frames and
 stale/live token boundaries. Six existing complete-SDK histories/coalescing/
 reopen/failure tests run separately. Neither native population lifts the
-formal one-write scope or proves IC rollback.
+formal pending-invalidation scope or proves IC rollback.
 
 The default qualification contains the small positive/negative twins,
 canonical collision-writeback control and both native complements:
@@ -74,8 +75,11 @@ No theorem or successful seal is exported from these unchanged-cap attempts:
 | `e08544f53` | Actual supplied Image64-byte write, arbitrary observed position | `200005Z-byte-frame-58d7031f` |91021|
 
 All four exit1 with zero qualified checks; no budget or safety check was
-changed. The current `wide-prefix` and `byte-frame` commands retain the latter
-two authored experimental targets and are excluded from default qualification.
+changed. The `wide-prefix-research` and `byte-frame-research` commands retain
+the latter two authored experimental targets and are excluded from default
+qualification. The shared `kani.result_status()` classifies them as
+`EXPERIMENTAL_UNQUALIFIED` even if a future complete report succeeds; the
+producer seal and independent audit both consume that classification.
 The byte-write target has arbitrary input64 bytes and one arbitrary observed
 position/value in an otherwise zero initialized8KiB image; it is neither a
 whole-image arbitrary-state law nor a production Memory refinement. No
@@ -88,3 +92,18 @@ The first fixed-counter negative at `e08544f53`, in
 in15807ms but was correctly refused because its cover followed that failure
 and became unreachable. The corrected twins place the cover before their
 final assertion. This was a proof-harness error; no runtime defect was found.
+
+## Historical fixed-state qualification
+
+At factory `062ce85876df17cb91ec09d9ce19635eb6d258a0`, all five components
+passed and root independently audited every original artifact. The positive
+checks three authored assertions and one reachable cover:908 emitted checks,
+897 success,10 unreachable implicit checks and one satisfied cover,20.607s.
+The exact negative has the designated one failure and no other failure in
+21.296s. Both native complements and the canonical flush-removal refusal pass.
+These historical results do not qualify later runner/policy changes.
+
+The original map is
+`verification/tmp/hylix-cache-coalescing-20261107T200615Z-cohort-19ae785f/map.json`,
+SHA256 `9efbeeb5a3085e1ebb26c38504c4b6e65994b1b2f5790fd3316e34b647ede578`.
+Only ignored output holds raw reports, sealed artifacts and binaries.

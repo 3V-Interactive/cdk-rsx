@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Actual Hylix descriptor-cache collision composed with tail coalescing."""
+"""Source-exact Hylix cache invalidation with separate coalescing research."""
 from pathlib import Path
 import argparse, datetime, fcntl, hashlib, json, subprocess, sys, tomllib, uuid
 import checkpoint_seal, kani, native_sdk, native_witness, run_receipt
@@ -16,25 +16,26 @@ OWNER_ITEMS = ('struct Image {', 'unsafe impl Memory for Image', 'fn same(', 'fn
 SUITES = {
     'prefix': ('positive.rs', {'arena::proofs::actual_one_write_invalidation_refuses_old_token_while_backing_is_live'}),
     'negative': ('negative.rs', {'arena::proofs::unpublished_release_invalidation_cannot_admit_old_token'}),
-    'wide-prefix': ('frontier_prefix.rs', {'arena::proofs::actual_release_invalidation_prefix_collision_publication_and_token_boundary'}),
-    'byte-frame': ('frame.rs', {'arena::proofs::supplied_owning_image_write_frames_every_exterior_byte'}),
+    'wide-prefix-research': ('frontier_prefix.rs', {'arena::proofs::actual_release_invalidation_prefix_collision_publication_and_token_boundary'}),
+    'byte-frame-research': ('frame.rs', {'arena::proofs::supplied_owning_image_write_frames_every_exterior_byte'}),
 }
 QUALIFICATION_SUITES = ('prefix','negative')
-FRONTIERS = ('wide-prefix','byte-frame')
+FRONTIERS = ('wide-prefix-research','byte-frame-research')
 NEGATIVE = 'NEGATIVE_UNPUBLISHED_INVALIDATION_ADMITS_OLD_TOKEN'
 SCOPE = ('native64 actual Arena/cache16 and source-exact release_slab invalidation prefix before first neighbor branch, '
     'method name specialized only; actual save_slab/flush_slab/slab/admitted_class/address/descriptor/validate_slab; '
     'fixed counters7/11, supplied coherent initialized8KiB owner and writable IO frame, dirty canonical left key4096 '
-    'colliding with released key5120; exact one-write pending invalidation, old backing still live and canonical old-token '
-    'refusal only; no publication, full counters, arbitrary-byte frame, coalescing, production WorkingSet, allocation origin '
+    'colliding with released key5120; pre-effect token admission, backing descriptor first==11 and dirty_slabs==1 '
+    'after the prefix, then canonical old-token refusal only; no exact write-trace/full-descriptor equality, publication, '
+    'full counters, arbitrary-byte frame, coalescing, production WorkingSet, allocation origin '
     'or compiler/VM/IC/rollback theorem')
 NATIVE_SCOPE = ('32768 finite source-selected complete actual Arena release/coalescing/cache/list/retirement scenarios '
     'over8192 byte positions and four counter cases, plus4 distinct prefix scenarios; supplied owning initialized8KiB '
     'image and IO seam; exact graph/write-trace/live-byte/foreign-owner/token checks, not production WorkingSet or '
     'universal formal physical/coalescing/history/IC/rollback theorem')
 SCOPES = {'prefix':SCOPE,'negative':SCOPE,
-    'wide-prefix':'UNQUALIFIED EXPERIMENT: actual invalidation prefix plus publication and full24-bit counters; supplied owning8KiB image; no formal export',
-    'byte-frame':'UNQUALIFIED EXPERIMENT: actual supplied Image::write with arbitrary64-byte input and observed position/value in otherwise zero8KiB image; no formal export'}
+    'wide-prefix-research':'UNQUALIFIED EXPERIMENT: actual invalidation prefix plus publication and full24-bit counters; supplied owning8KiB image; no formal export',
+    'byte-frame-research':'UNQUALIFIED EXPERIMENT: actual supplied Image::write with arbitrary64-byte input and observed position/value in otherwise zero8KiB image; no formal export'}
 NATIVE_SENTINEL = b'HYLIX_CACHE_COALESCING_NATIVE_32772\n'
 
 
@@ -85,7 +86,7 @@ def sources(suite):
         + '\nmod proofs {use super::*;\n' + '\n'.join(parts['owner:'+m] for m in OWNER_ITEMS)
         + '\ninclude!(' + json.dumps(str(PROOFS/'support.rs')) + ');\n')
     if suite=='native': arena += 'include!('+json.dumps(str(PROOFS/'native_checks.rs'))+');\n'
-    if suite in ('wide-prefix','native'):arena += 'include!('+json.dumps(str(PROOFS/'prefix.rs'))+');\n'
+    if suite in ('wide-prefix-research','native'):arena += 'include!('+json.dumps(str(PROOFS/'prefix.rs'))+');\n'
     arena += 'include!('+json.dumps(str(PROOFS/('native.rs' if suite=='native' else SUITES[suite][0])))+');\n}\n'
     if suite=='native': arena+='pub fn run(){proofs::run()}\n'
     constant = next(l for l in prior.LIB.read_text().splitlines() if l.startswith('pub const HYLIX_FORMAT:'))
@@ -153,6 +154,10 @@ def validate_declaration(metadata,out,suite):
         'proof command/environment/scope/budget differs')
 
 
+def proof_qualification(suite,summary):
+    return {'suite':suite,'status':kani.result_status('hylix-cache-coalescing-'+suite),'summary':summary}
+
+
 @prior.controlled_helpers
 def run(suite):
     register();original=run_receipt.checkout(ROOT);before=snapshot();data=manifest()
@@ -166,8 +171,9 @@ def run(suite):
     code,capped=prior.process(out,'run',argv,env,180)
     require(not capped,'outer Kani process capped');receipt.verify();require(snapshot()==before,'source changed');verify_stage(out,suite);kani.kani_install.verify(tools,kani.TEMP)
     summary=validate_report(json.loads((out/'result.json').read_text()),suite,code)
-    seal=checkpoint_seal.capture(out,kind='hylix-cache-coalescing-kani',qualification={'suite':suite,'summary':summary})
-    print('HYLIX_CACHE_COALESCING_PASS',suite,out,seal,flush=True);return out,seal
+    status=kani.result_status('hylix-cache-coalescing-'+suite)
+    seal=checkpoint_seal.capture(out,kind='hylix-cache-coalescing-kani',qualification=proof_qualification(suite,summary))
+    print('HYLIX_CACHE_COALESCING_RESULT',suite,status,out,seal,flush=True);return out,seal
 
 
 @prior.controlled_helpers
@@ -231,7 +237,7 @@ def audit(out,seal):
         verify_stage(out,suite);validate_declaration(metadata,out,suite)
         code=int((out/'run.exit').read_text());prior.process_record(out,'run',command(out,suite),prior.proof_environment(out)[0],180,expected=code)
         summary=validate_report(json.loads((out/'result.json').read_text()),suite,code)
-        require(record['kind']=='hylix-cache-coalescing-kani' and record['qualification']=={'suite':suite,'summary':summary},'Kani qualification differs')
+        require(record['kind']=='hylix-cache-coalescing-kani' and record['qualification']==proof_qualification(suite,summary),'Kani qualification differs')
     require(snapshot()==metadata['sources'] and run_receipt.checkout(ROOT)==original,'audit inputs changed')
     print('HYLIX_CACHE_COALESCING_AUDIT_PASS',out,seal,flush=True)
 
