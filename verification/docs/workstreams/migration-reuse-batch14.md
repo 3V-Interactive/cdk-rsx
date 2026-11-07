@@ -33,9 +33,9 @@ One actual Global `Box<Image>` owns six typed node slots. Its explicit checked
 returned-slot stack/fresh-bump allocator writes only empty returned/fresh slots;
 source release requires all local rows consumed once and children already
 released. Pending-source protection and source-byte preservation are checked,
-not assumed. An arbitrary fixed initial node/row/byte/child query observes every
-admitted pending location; no algorithm branch depends on it. A separate proof
-checks equivalence of reducing the byte query before/after the native-width cast.
+not assumed. Every finite pending node/row/byte/child position is enumerated directly.
+A separate proof checks equivalence of reducing an exterior byte query
+before/after the native-width cast.
 The completed target child, exterior typed slot and an arbitrary byte of an
 independent actual Box are framed. Checked exclusive reentry precedes each
 reference reconstructed from the enclosing image pointer.
@@ -84,15 +84,18 @@ Drain loop at 3, and 90 seconds per harness. Insufficient bounds fail checks.
 
 Whole five-row joined SAT attempts and the earlier three-row actual prefix hit
 the unchanged 90-second harness cap. They establish no positive theorem; they
-were not relabeled as a weaker success. A first constructed-boundary attempt
-also capped. The subsequent local representation constructs only the admitted
-boundary and avoids replaying unrelated construction. Source order was not
+were not relabeled as a weaker success. Constructed-boundary attempts also capped, including direct boundary
+initialization and complete finite pending-frame enumeration. The latter
+finished its core SAT/UNSAT decisions but exceeded the unchanged total harness
+cap during remaining verifier processing. None exports a checked join. Source order was not
 changed: an actual height-one build runs child(2), separator, child(2), never
 separate leaf builds for the separator. The complete caller is retained only as
 the native witness above. No proof check was disabled and no budget was raised.
 
 ```sh
 python3 -B verification/tools/migration_reuse.py all
+# The attempt/negative suites explicitly retain UNQUALIFIED_HARNESS_CAP.
+# Neither is a downstream proof producer until its full admission succeeds.
 python3 -B verification/tools/migration_reuse.py audit --output ORIGINAL --seal-sha256 SHA
 PYTHONPATH=verification/tools python3 -B -m unittest test_migration_reuse
 ```
