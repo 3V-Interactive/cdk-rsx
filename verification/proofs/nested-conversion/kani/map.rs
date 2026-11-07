@@ -10,3 +10,12 @@ impl ChildMap<Key,Leaf> {
             (key as *const Key as usize,&*key.payload as *const Resource,key.order,*id))
     }
 }
+
+impl<K:NyxusData+Ord,M:ModuleMemory> ChildMap<K,M> {
+    pub(crate) fn fixture_index_transition(&self,source:&Self)->Result<()> {
+        self.selected_after_owner_checks(source)
+    }
+    pub(crate) fn fixture_with_shared_entries<R>(&self,f:impl FnOnce()->R)->R {
+        let entries=self.entries.borrow();let result=f();drop(entries);result
+    }
+}

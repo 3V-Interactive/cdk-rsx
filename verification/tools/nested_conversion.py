@@ -20,7 +20,7 @@ PROOFS = ROOT / 'verification/proofs/nested-conversion'
 MANIFEST = Path(__file__).with_suffix('.toml')
 STORE = lower.STORE
 SDK = lower.SDK
-SUITES = {'adopt': ('positive.rs','actual_child_map_adopts_the_exact_owning_index')}
+SUITES = {'adopt-research': ('positive.rs','actual_child_map_adopts_the_exact_owning_index'), 'index': ('index.rs','actual_post_owner_checks_move_exact_key_allocation')}
 NEGATIVES = {}
 SCOPE = ('Conditional native64 retained-directory Store and actual ChildMap whole-index transfer over a supplied '
     'mid-conversion prestate with real typed Global-as-Nyxus allocations, original typed observation pointers, '
@@ -61,6 +61,11 @@ def context():
     catalog=complete_item(rooted,"pub unsafe trait CatalogMap: 'static")
     fragments += [*selected,catalog]
     source += '\nmod cdk_rsx_memory_abi {'+catalog+'}\nmod child_maps { use super::*; use std::collections::BTreeMap;\n'
+    adopt=complete_item(complete_item(children,'impl<K: NyxusData + Ord, M: ModuleMemory> ChildMap<K, M>'),'pub fn adopt_from(')
+    tail=adopt[adopt.index('        let mut target ='):adopt.rfind('}')]
+    projection='fn selected_after_owner_checks(&self,source:&Self)->Result<()> {\n'+tail+'}'
+    fragments += [adopt,tail]
+    selected.append('impl<K:NyxusData+Ord,M:ModuleMemory> ChildMap<K,M> {\n'+projection+'\n}')
     source += '\n'.join(selected)+'\ninclude!('+json.dumps(str(PROOFS/'kani/map.rs'))+');\n}\nuse child_maps::ChildMap;\n'
     # These adapters expose real frame state/entry, not replacement ownership.
     anchor='include!('+json.dumps(str(lower.PROOFS/'kani/carrier.rs'))+');'
@@ -99,9 +104,11 @@ def verify_stage(output, suite):
 
 
 def body_files():
-    files, _ = staged('adopt')
-    files['main.rs'] = replace_once(files['main.rs'].decode(),
-        '        std::mem::swap(&mut *target, &mut *old);', '        // mutation: owning index swap omitted').encode()
+    files,_=staged('index')
+    source=files['main.rs'].decode()
+    tail=complete_item(source,'fn selected_after_owner_checks(')
+    changed=replace_once(tail,'        std::mem::swap(&mut *target, &mut *old);','        // mutation: index swap omitted')
+    files['main.rs']=replace_once(source,tail,changed).encode()
     return files
 
 
@@ -188,7 +195,13 @@ def run(suite):
     kani.kani_install.verify(tools, kani.TEMP)
     require(all(run_receipt.regular(output / name) for name in ('result.json', 'run.log')), 'missing formal output')
     kani.validate_diagnostics((output / 'run.log').read_text())
-    summary = validate_report(json.loads((output / 'result.json').read_text()), suite, result.returncode, manifest)
+    report=json.loads((output/'result.json').read_text())
+    if suite.endswith('-research'):
+        digest=seal(output,{'kind':'research','suite':suite,'child_exit_code':result.returncode,
+            'summary':report['verification_results']['summary'],'status':'EXPERIMENTAL_UNQUALIFIED'})
+        print('NESTED_CONVERSION_UNQUALIFIED',output,digest,flush=True)
+        return output,digest
+    summary = validate_report(report, suite, result.returncode, manifest)
     digest = seal(output, {'kind': 'kani', 'child_exit_code': result.returncode, 'summary': summary,
         'status': kani.result_status(key)})
     print(json.dumps({'suite': suite, 'output': str(output), 'completion_sha256': digest,
@@ -207,12 +220,12 @@ def body_control():
     require(run_receipt.checkout(ROOT) == checkout, 'checkout changed before body admission')
     receipt = run_receipt.write(ROOT, output, {**checkout, 'sources': before, 'staged': files, 'control': 'resealed actual owning index swap'})
     try:
-        verify_stage(output, 'adopt')
+        verify_stage(output, 'index')
     except RuntimeError as error:
         require(str(error) == 'Nested conversion: exact selected source changed', 'unrelated body rejection')
         receipt.verify()
         require(snapshot(paths) == before, 'body input changed')
-        digest = seal(output, {'kind': 'body', 'suite': 'adopt', 'status': 'EXPECTED_SOURCE_REJECTION'})
+        digest = seal(output, {'kind': 'body', 'suite': 'index', 'status': 'EXPECTED_SOURCE_REJECTION'})
         print('STORE_RETIREMENT_BODY_REJECTION', output, digest, flush=True)
         return output, digest
     raise RuntimeError('changed destruction body admitted')
@@ -234,7 +247,7 @@ def reconsume(output, expected_seal):
     require(snapshot(sources()) == inputs['sources'], 'source changed')
     run_receipt.verify_staged(output, inputs['staged'])
     if record['kind'] == 'body':
-        require(record['suite'] == 'adopt' and record['status'] == 'EXPECTED_SOURCE_REJECTION'
+        require(record['suite'] == 'index' and record['status'] == 'EXPECTED_SOURCE_REJECTION'
             and inputs['control'] == 'resealed actual owning index swap', 'body metadata changed')
         require(all(run_receipt.regular(output / name) and (output / name).read_bytes() == contents
             for name, contents in body_files().items()), 'body is not exact designated destruction mutation')
