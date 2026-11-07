@@ -141,6 +141,20 @@ class NyxusEntryTests(unittest.TestCase):
         for wrong in (text.replace('src/lib.rs', 'src/tail.rs'), text.replace('`add`', '`unchecked_resize`')):
             with self.assertRaises(RuntimeError): lane.validate_tail_diagnostics(wrong)
 
+    def test_resealed_unlisted_physical_inputs_are_rejected(self):
+        for action, name in (('tail', 'build.rs'), ('tail', 'src/unlisted.rs'), ('tail', '.cargo/config.toml'),
+                ('tail-spare-negative', 'tests/unlisted.rs'), ('tail-erasure-end', 'examples/unlisted.rs'),
+                ('native', 'project/build.rs'), ('native', 'project/.cargo/config.toml'),
+                ('native', 'project/unlisted.rs'), ('zero', 'unlisted.rs'), ('empty-move', 'unlisted.rs')):
+            with self.subTest(action=action, name=name), tempfile.TemporaryDirectory() as directory:
+                output = Path(directory)
+                metadata = self.fixture(output, action)
+                path = output / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text('fn main(){}\n')
+                with self.assertRaisesRegex(RuntimeError, 'Unlisted .* input'):
+                    self.reseal(output, action, metadata)
+
     def test_native_reads_only_initialized_values_and_invokes_actual_sdk(self):
         source = (lane.PROOFS / 'native/main.rs').read_text()
         self.assertIn('use cdk_rsx_engine_nyxus::{Nyxus, contains}', source)

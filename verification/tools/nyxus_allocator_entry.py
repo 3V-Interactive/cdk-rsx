@@ -288,6 +288,7 @@ def validate_stage(output, metadata, suite):
     kani.require(metadata['staged'] == {name: hashlib.sha256(data).hexdigest() for name, data in files.items()}
         and all(run_receipt.regular(output / name) and (output / name).read_bytes() == data for name, data in files.items()),
         'Canonical complete Nyxus entry stage changed')
+    validate_physical_inputs(output, files, suite)
 
 
 def run(suite):
@@ -422,6 +423,28 @@ def validate_component(output, metadata, action):
     kani.require(metadata['staged'] == {name: hashlib.sha256(data).hexdigest() for name, data in files.items()}
         and all(run_receipt.regular(output / name) and (output / name).read_bytes() == data for name, data in files.items()),
         'Canonical complete allocator component stage differs')
+    validate_physical_inputs(output, files, action)
+
+
+def validate_physical_inputs(output, files, action):
+    """Cargo discovers some inputs without their appearing in an include graph."""
+    if action == 'cohort': return
+    if action == 'native':
+        base = output / 'project'
+        actual = {path.relative_to(output).as_posix() for path in base.rglob('*') if path.is_file()}
+        kani.require(not base.is_symlink() and not any(path.is_symlink() for path in base.rglob('*'))
+            and actual == set(files), 'Unlisted native project input')
+    elif action == 'tail' or action in TAIL_CONTROLS:
+        base = output / 'src'
+        actual = {path.relative_to(output).as_posix() for path in base.rglob('*') if path.is_file()}
+        expected = {name for name in files if name.startswith('src/')}
+        kani.require(not base.is_symlink() and not any(path.is_symlink() for path in base.rglob('*'))
+            and actual == expected and not any((output / name).exists() or (output / name).is_symlink()
+                for name in ('.cargo', 'build.rs', 'tests', 'examples', 'benches')),
+            'Unlisted tail Cargo/source input')
+    else:
+        actual = {path.name for path in output.glob('*.rs')}
+        kani.require(actual == {name for name in files if name.endswith('.rs')}, 'Unlisted standalone Rust input')
 
 
 def auxiliary(action):

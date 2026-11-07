@@ -74,7 +74,10 @@ identity, original factory/SDK identity, whole authored/import closure, actual
 exits, assertion/cover manifests, complete freshly printed Why3 goals, reports
 and aggregate child seals are bound into the original receipts. Resealed drift
 tests exercise command, scope, environment, directory, target, budget and full
-stage admission. Audit reprints original Coma goals into a fresh ignored
+stage admission. Physical source trees are also reconstructed, rejecting
+unlisted native project files, tail source files, Cargo build scripts, local
+configuration and automatically discovered targets, even when omitted from
+the staged metadata. Audit reprints original Coma goals into a fresh ignored
 directory and does not mutate the sealed original outputs.
 
 An earlier exact-source nonempty caller obtains genuine Global-owned runs
@@ -89,6 +92,12 @@ closed 47 checked tail goals with strict erasure; those historical results do
 not qualify later source. No cap increase or removed check was used. Full
 backend ownership, old-prefix preservation and Rust alias/provenance refinement
 remain open; Kani pointer/bounds success alone cannot close them.
+
+The complete cohort at `10ace12b3fc087e3ce930ac2973137e3e05c93b2`
+returned all intended outcomes, including native exits 0/0/0, but is historical:
+a subsequent probe admitted an unlisted Cargo build script. Physical input-set
+reconstruction and resealed unlisted-input controls were added before final
+source qualification. That cohort is not relabeled under the repaired runner.
 
 Reproduce from a clean producer checkout with
 `python3 -B verification/tools/nyxus_allocator_entry.py all`. The default cohort
