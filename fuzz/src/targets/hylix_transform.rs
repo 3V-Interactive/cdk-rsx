@@ -162,36 +162,48 @@ fn check(
         0 => {
             assert_eq!(t.old.len(), m.len());
             assert!(t.compact.is_empty() && t.wide.is_empty());
-            for ((k, row), (mk, mr)) in t.old.iter().zip(m) {
+            let mut actual = t.old.iter();
+            for (mk, mr) in m {
+                let (k, row) = actual.next().expect("old iterator ended before model");
                 assert_eq!(*k, *mk);
                 assert_eq!(leading_block(&row.0), obsolete[&mr.object].token);
                 assert_eq!(row.0.to_transient(), obsolete[&mr.object].bytes);
                 inspect(&row.1, mr, objects);
             }
+            assert!(actual.next().is_none(), "iterator has unmodeled rows");
         }
         1 => {
             assert_eq!(t.compact.len(), m.len());
             assert!(t.old.is_empty() && t.wide.is_empty());
-            for ((k, row), (mk, mr)) in t.compact.iter().zip(m) {
+            let mut actual = t.compact.iter();
+            for (mk, mr) in m {
+                let (k, row) = actual.next().expect("compact iterator ended before model");
                 assert_eq!(*k, *mk);
                 inspect(&row, mr, objects);
             }
+            assert!(actual.next().is_none(), "iterator has unmodeled rows");
         }
         _ => {
             assert_eq!(t.wide.len(), m.len());
             assert!(t.old.is_empty() && t.compact.is_empty());
-            for ((k, row), (mk, mr)) in t.wide.iter().zip(m) {
+            let mut actual = t.wide.iter();
+            for (mk, mr) in m {
+                let (k, row) = actual.next().expect("wide iterator ended before model");
                 assert_eq!(*k, *mk);
                 assert_eq!(row.0, [t.pad; 1024]);
                 inspect(&row.1, mr, objects);
             }
+            assert!(actual.next().is_none(), "iterator has unmodeled rows");
         }
     }
     assert_eq!(t.sink.len(), sink.len());
-    for ((k, row), (mk, mr)) in t.sink.iter().zip(sink) {
+    let mut actual = t.sink.iter();
+    for (mk, mr) in sink {
+        let (k, row) = actual.next().expect("sink iterator ended before model");
         assert_eq!(*k, *mk);
         inspect(&row, mr, objects);
     }
+    assert!(actual.next().is_none(), "sink iterator has unmodeled rows");
 }
 fn unread(
     order: &[Model],

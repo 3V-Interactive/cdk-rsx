@@ -62,7 +62,10 @@ fn check(
     });
     assert_eq!(map.len(), model.len());
     assert_eq!(map.is_empty(), model.is_empty());
-    for ((k, v), (text, m)) in map.iter().zip(model) {
+    // Stored length alone does not prove that traversal reaches every row.
+    let mut actual = map.iter();
+    for (text, m) in model {
+        let (k, v) = actual.next().expect("map iterator ended before model");
         assert_eq!(k.to_transient(), *text);
         assert_eq!(v.0, m.scalar);
         assert_eq!(v.2, [m.pad; 512]);
@@ -71,6 +74,7 @@ fn check(
         let found = map.get(text.as_str()).unwrap();
         assert_eq!(found.0, m.scalar);
     }
+    assert!(actual.next().is_none(), "map iterator has unmodeled rows");
     for (v, key) in anchors {
         assert_eq!(identity(v), *key);
         objects[key].check(v, refs[key]);
