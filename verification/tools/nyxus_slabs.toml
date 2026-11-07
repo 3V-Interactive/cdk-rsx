@@ -1,0 +1,35 @@
+schema = 1
+
+[files]
+"nyxus-slabs/headers.rs" = "eefc555a713166d73dac524b0e34444b745944a223a686ba9ee014d92fc877cd"
+"nyxus-slabs/kani.rs" = "7426ff6ef020e1fc5bfece8a5038f4a210c37eb76743869eb31db82db9148930"
+"nyxus-slabs/move.rs" = "d19a945f965feda3ef5f9b946ef9a5d98a68fd13e88fc17d5053577537956ffa"
+"nyxus-slabs/native.rs" = "7e24bab325f68cf16af8fe6dce829cecbc2b564e91bcad1228041c4105e74e0e"
+"nyxus-slabs/owned.rs" = "61354de4d24eb26830e6e61c9c3cbfcb86bfe53aa5405dd0730ae665df78a9f2"
+
+[suites.nyxus-slabs-link-heap]
+"transient::proofs::heap_prepend_actual_populated_header" = ["nyxus-slabs/headers.rs::prepend", "nyxus-slabs/kani.rs::heap_prepend_actual_populated_header"]
+
+[suites.nyxus-slabs-link-hinted]
+"transient::proofs::hinted_prepend_actual_populated_header" = ["nyxus-slabs/headers.rs::prepend", "nyxus-slabs/kani.rs::hinted_prepend_actual_populated_header"]
+
+[suites.nyxus-slabs-unlink-heap]
+"transient::proofs::heap_unlink_actual_head_middle_tail" = ["nyxus-slabs/headers.rs::unlink", "nyxus-slabs/kani.rs::heap_unlink_actual_head_middle_tail"]
+
+[suites.nyxus-slabs-unlink-hinted]
+"transient::proofs::hinted_unlink_actual_head_middle_tail" = ["nyxus-slabs/headers.rs::unlink", "nyxus-slabs/kani.rs::hinted_unlink_actual_head_middle_tail"]
+
+[suites.nyxus-slabs-head-negative]
+"transient::proofs::negative_prepend_forgets_existing_head" = ["nyxus-slabs/headers.rs::prepend", "nyxus-slabs/kani.rs::negative_prepend_forgets_existing_head"]
+
+[suites.nyxus-slabs-middle-negative]
+"transient::proofs::negative_unlink_retains_middle_edge" = ["nyxus-slabs/headers.rs::unlink", "nyxus-slabs/kani.rs::negative_unlink_retains_middle_edge"]
+
+[suites.nyxus-slabs-owned-heap]
+"transient::proofs::heap_full_partial_reuse_actual_owned_slot" = ["nyxus-slabs/owned.rs::owned_cycle", "nyxus-slabs/owned.rs::release", "nyxus-slabs/owned.rs::issue", "nyxus-slabs/kani.rs::heap_full_partial_reuse_actual_owned_slot"]
+
+[suites.nyxus-slabs-owned-hinted]
+"transient::proofs::hinted_full_partial_reuse_actual_owned_slot" = ["nyxus-slabs/owned.rs::owned_cycle", "nyxus-slabs/owned.rs::release", "nyxus-slabs/owned.rs::issue", "nyxus-slabs/kani.rs::hinted_full_partial_reuse_actual_owned_slot"]
+
+[suites.nyxus-slabs-owned-negative]
+"transient::proofs::negative_full_partial_keeps_prior_head" = ["nyxus-slabs/owned.rs::owned_cycle", "nyxus-slabs/owned.rs::release", "nyxus-slabs/owned.rs::issue", "nyxus-slabs/kani.rs::negative_full_partial_keeps_prior_head"]
