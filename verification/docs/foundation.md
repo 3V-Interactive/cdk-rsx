@@ -71,63 +71,30 @@ explicit finite backend contracts. Its forced lower install/publication aborts
 are supplied laws; the separate-path write-open panic is actual selected code.
 No physical engine, full database or installed rollback theorem follows.
 
-The first reviewed batch-12 components add actual natural Context/cache cleanup,
-erased-provider teardown and a complete read-frame/Active caller with a supplied
-clean decoded row and opaque cache key. They do not close public Record/provider
-composition or write finish. WorkingSet now has arbitrary dirty-metadata
-induction through a reversible exclusive projection, finite actual pinned
-Cell/Rc transitions with a lookup seam, and a separate complete native failure
-history. Shared mutable representation, Pool/FIFO and general backing-image
-coherence remain unproved. The batch-12 scope notes retain all original producer
-identities, explicit lower contracts and open verifier diagnostics.
+Reviewed [batch-12 components](parallel-batch12.md#integration-status) add actual
+natural Context/cache/provider-object cleanup and one complete read-frame caller
+with supplied decoded data. The specialized consuming cursor preserves arbitrary
+ordered rows under Decoder laws; physical owners and termination remain open.
+ChildMap transfer, conversion publication
+and typed retirement have separate bounded contracts. Public owning-frame/provider
+composition, recursive conversion/retirement and nonempty write finish remain open.
 
-Shared-slice construction, live-prefix append, unpublished cleanup and initialized
-element destruction now also have bounded actual raw-origin Kani callers with a
-Global allocation seam and separate actual-Nyxus native tests. Both attempted
-Creusot pointer-origin bridges stop before producing permission goals; this does
-not establish allocation-backed alias permissions or actual Heap refinement.
+Stable-memory results now include arbitrary WorkingSet dirty-metadata induction
+through an exclusive projection, Minima inline/spill directory sequences and Hylix
+descriptor relinking/replacement with protected metadata frames. Finite actual
+Cell/Rc, shared-slice raw-origin and complete-SDK native witnesses retain their
+separate scopes. These do not establish general shared mutation, physical page
+permissions, allocation-backed aliasing or complete cache/provider coherence.
 
-The consuming cursor now checks complete source-preserving new/push/next bodies
-with an arbitrary Vec stack, exact ordered key/value prefix and remaining count
-under explicit typed Decoder laws. This is partial correctness: its decoder
-preserves a supplied immutable source interpretation and supplies no linear
-allocation or finite-forest rank. Target rebuilding, real codec/Arena reuse and
-termination remain separate gaps.
-
-Minima's directory now has source-linked new/get/push/truncate contracts for
-arbitrary inline and spilled metadata sequences, including exact vacant inline
-entries and checked initialization. This uses explicit scalar Page/std leaves;
-the three actual mutable-owner graph attempts remain unqualified. Separate
-complete-SDK native spill/reopen/provider cases do not close physical permissions
-or the shared Rc/RefCell representation bridge.
-
-ChildMap index transfer, conversion publication/destructor replacement and typed
-pending retirement have separate bounded source contracts. Their supplied
-prefixes, empty phase/retirement child maps and guarded static-call projection
-remain explicit; a common conversion trace and complete frame remain open.
-
-Hylix descriptor replacement now has an exact relinking contract and a checked
-finite-map client preserving reciprocal links and the same nonoverlapping
-extents outside protected islands. This is metadata refinement through a supplied
-exclusive map, with cache/provider and complete physical publication still open.
-
-Allocator zero-size entry checks actual methods across all admitted alignment
-pairs. The source-selected generic resize tail preserves a supplied image's
-prefix and spare bytes while clearing the required tail and returning exact
-slice metadata. The next allocation and image loan are supplied; nonempty backend
-ownership, allocation-prefix preservation and alignment remain open.
-
-Generated owning-field checks now import authenticated actual Pair/Empty
-expansions with the real Hylix loan control and natural cleanup. Finite zero/two
-field proofs preserve independently owned Box-backed slots; reversible read-only
-observations check pending/source protection. General arity, nested recursion,
-physical Arena refinement and complete Store/provider composition remain open.
-
-Ashroot's fused owning adapter bodies preserve real Box owners through a safe
-one-key Entry-law client; this does not refine the actual Map. Its public row
-callback releases the actual retained scratch-buffer guard before nested use of
-shared Resources, under a supplied decoded-read/provider seam. Native complete
-applications keep physical slots, indexes and database gates separate evidence.
+Allocator zero-size entry and the generic resize tail have source-linked checks;
+the latter starts from a supplied next allocation and image loan. Authenticated
+Pair/Empty expansions check actual pending/source loans and natural cleanup.
+Ashroot's fused Box-row adapter has a conditional one-key Entry-law client, and
+its public row callback releases the actual scratch-buffer guard before nested
+shared-resource use under a supplied decoded-read/provider seam. Actual Map,
+Arena, allocator and full database/Store refinement remain separate gaps. The
+batch report and scope notes preserve original producers, native complements,
+source specializations, imported laws and unsupported or capped diagnostics.
 
 ## Dependency order
 
