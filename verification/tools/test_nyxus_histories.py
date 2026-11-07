@@ -1,0 +1,54 @@
+"""Source-selection and initial physical-input controls for the history probe."""
+from pathlib import Path
+import hashlib
+import tempfile
+import unittest
+
+import nyxus_histories as lane
+
+
+class HistoriesProbeTests(unittest.TestCase):
+    def test_scalar_constants_do_not_swallow_following_items(self):
+        files = lane.sources()
+        root = files['src/lib.rs'].decode()
+        for name in ('PAGE:', 'MIN_BLOCK:', 'CELLS:', 'TREE_BITS:', 'TREE_WORDS:'):
+            self.assertEqual(root.count('const ' + name), 1)
+        self.assertNotIn('PageSource', root)
+        self.assertNotIn('RECIPE_SOURCE', root)
+        self.assertIn('struct PageHeader {', root)
+        for bad in ('const A: usize = { 1 };', 'const A: usize =\n 1;'):
+            with self.assertRaises(RuntimeError): lane.constant(bad, 'const A:')
+
+    def test_original_statements_are_exact_and_targets_untrusted(self):
+        source = lane.PRODUCT.read_text()
+        root = lane.sources()['src/lib.rs'].decode()
+        for statement in ('(*page).live_spans += 1;', '(*page).live_spans -= 1;'):
+            self.assertEqual(source.count(statement), 1)
+            self.assertEqual(root.count(statement), 1)
+        self.assertNotIn('#[trusted]', root)
+        proof = lane.sources()['src/ledger.rs'].decode()
+        self.assertIn('Perm::from_mut(image)', proof)
+        self.assertIn('pool.free.remove_ghost(&key)', proof)
+        self.assertIn('Ticket { key, cell }', proof)
+        self.assertIn('pool.free.insert_ghost(ticket.key, ticket.cell)', proof)
+        for forbidden in ('Ghost::conjure', '#[trusted]', 'requires(false)', 'kani::assume'):
+            self.assertNotIn(forbidden, proof)
+
+    def test_unlisted_cargo_and_source_inputs_are_not_allowed(self):
+        for name in ('build.rs', 'src/extra.rs', '.cargo/config.toml'):
+            with self.subTest(name=name), tempfile.TemporaryDirectory() as directory:
+                output = Path(directory)
+                files = lane.sources()
+                for key, data in files.items():
+                    path = output / key
+                    path.parent.mkdir(parents=True, exist_ok=True)
+                    path.write_bytes(data)
+                metadata = {**lane.declaration(output), 'staged': {key:hashlib.sha256(data).hexdigest() for key,data in files.items()}}
+                lane.validate(output, metadata)
+                extra = output / name
+                extra.parent.mkdir(parents=True, exist_ok=True)
+                extra.write_text('unlisted\n')
+                with self.assertRaises(RuntimeError): lane.validate(output, metadata)
+
+
+if __name__ == '__main__': unittest.main()
