@@ -20,7 +20,7 @@ PROOFS = ROOT / 'verification/proofs/nested-conversion'
 MANIFEST = Path(__file__).with_suffix('.toml')
 STORE = lower.STORE
 SDK = lower.SDK
-SUITES = {'adopt-research': ('positive.rs','actual_child_map_adopts_the_exact_owning_index'), 'index': ('index.rs','actual_post_owner_checks_move_exact_key_allocation'), 'commit': ('commit.rs','actual_child_commit_rewrites_target_pending_destructor')}
+SUITES = {'adopt-research': ('positive.rs','actual_child_map_adopts_the_exact_owning_index'), 'index': ('index.rs','actual_post_owner_checks_move_exact_key_allocation'), 'commit': ('commit.rs','checked_target_dispatch_consumes_committed_owner'), 'commit-dynamic-research': ('dynamic.rs','actual_dynamic_target_dispatch_research')}
 NEGATIVES = {}
 BASE_SCOPE = ('Conditional native64 retained-directory Store and actual ChildMap whole-index transfer over a supplied '
     'mid-conversion prestate with real typed Global-as-Nyxus allocations, original typed observation pointers, '
@@ -40,10 +40,11 @@ SCOPES={
  'commit':('Conditional native64 exact Context.convert child-commit suffix and one actual finish pending iteration; '
     'supplied post-data-construction target owns original real typed Box payload, distinct old/new parent layouts '
     'and nonunit empty ChildMaps; actual old empty group Drop, state publication, Pending.destroy rewrite and '
-    'typed target retirement; lower Global/std/native TLS, retained directory and unique initialized target cell '
+    'typed target retirement via an explicit checked fn_addr_eq Pending dispatch specialization; native comparison retains original dynamic dispatch; lower Global/std/native TLS, retained directory and unique initialized target cell '
     'supply ownership, not directory numbers; constructor/converter prefix, populated child recursion, '
     'whole conversion/frame/provider, native Core registry, Nyxus/Wasm/IC remain outside; global unwind4 with checked memcmp32-byte contract bound36.')}
 
+SCOPES['commit-dynamic-research']=SCOPES['commit'].replace('via an explicit checked fn_addr_eq Pending dispatch specialization; native comparison retains original dynamic dispatch;', 'via original dynamic Pending dispatch (EXPERIMENTAL_UNQUALIFIED);')
 
 def scope_for(suite):return SCOPES[suite]
 
@@ -102,8 +103,11 @@ def context():
     step=replace_once(loop,'        loop {','    fn selected_pending_step(&self)->bool {')
     step=replace_once(step,'let Some(entry) = entry else { break };','let Some(entry) = entry else { return false };')
     step=step[:-1]+'    true\n    }'
+    checked_step=replace_once(step,'fn selected_pending_step(&self)->bool','fn selected_pending_step_as<M:ModuleMemory>(&self)->bool')
+    checked_step=replace_once(checked_step,'(entry.destroy)(self, entry.identity).unwrap_or_else(|e| fatal(e));',
+        'checked_release::<M>(self,entry);')
     fragments += [convert,tail,loop]
-    adapter="\nimpl<'i> Context<'i> {\n"+projection+'\n'+step+'\n}\n'
+    adapter="\nimpl<'i> Context<'i> {\n"+projection+'\n'+step+'\n'+checked_step+'\n}\n'
     source=replace_once(source,anchor,anchor+adapter)
     return source,fragments
 

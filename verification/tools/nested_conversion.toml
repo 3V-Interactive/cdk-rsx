@@ -1,10 +1,11 @@
 [files]
-"nested-conversion/kani/commit.rs" = "61cf99eafc4e02664a20419c7efe1a3ba5ca02423761d24561917f1689636d65"
+"nested-conversion/kani/commit.rs" = "d6cfc6edf8a205a45adf45dc59beb801fd32a712102b283a73889071dc5ad955"
+"nested-conversion/kani/dynamic.rs" = "9e294cdfb252f4697f0d73100f4c790e9ce55300dd11da5ba8464b1e692a4bad"
 "nested-conversion/kani/index.rs" = "6d8ee4c65935b634ce5ca59ad280cd2e7e05bd21e83118443dd2262dde7cd841"
 "nested-conversion/kani/map.rs" = "b9cb93d90818a48bca9a011377510ef11c687087282e8e53258d7ab48dd58342"
 "nested-conversion/kani/positive.rs" = "f7b9a3bb111ce1ba2c00db3e8597f6fc6ad956a662d525ff8989ad3190b2155f"
-"nested-conversion/kani/scope.rs" = "53185342493560742ccf167642f29866c970c2602e02f407efa2d76ef613fbd8"
-"nested-conversion/kani/support.rs" = "43a0d5033c6e3cb2f7202e24ce5ad2864835c6ff836cdc6b9e22ce2ea1dc682a"
+"nested-conversion/kani/scope.rs" = "6ac255476ff264944e162df7b60304c1922ee09a464d06c249089d87dab5b36b"
+"nested-conversion/kani/support.rs" = "67d104a3cb0a038034934e95079fbd5059d542da1f5a9d4c32fd4cdafad38673"
 
 [suites.nested-conversion-adopt-research]
 "proofs::actual_child_map_adopts_the_exact_owning_index" = ["nested-conversion/kani/positive.rs::actual_child_map_adopts_the_exact_owning_index", "nested-conversion/kani/support.rs::adopt_index", "nested-conversion/kani/map.rs::fixture_seed"]
@@ -13,4 +14,7 @@
 "proofs::actual_post_owner_checks_move_exact_key_allocation" = ["nested-conversion/kani/index.rs::actual_post_owner_checks_move_exact_key_allocation", "nested-conversion/kani/support.rs::move_index_only", "nested-conversion/kani/map.rs::fixture_seed"]
 
 [suites.nested-conversion-commit]
-"proofs::actual_child_commit_rewrites_target_pending_destructor" = ["nested-conversion/kani/commit.rs::actual_child_commit_rewrites_target_pending_destructor", "nested-conversion/kani/support.rs::commit_target"]
+"proofs::checked_target_dispatch_consumes_committed_owner" = ["nested-conversion/kani/commit.rs::checked_target_dispatch_consumes_committed_owner", "nested-conversion/kani/support.rs::commit_target", "nested-conversion/kani/scope.rs::checked_release"]
+
+[suites.nested-conversion-commit-dynamic-research]
+"proofs::actual_dynamic_target_dispatch_research" = ["nested-conversion/kani/dynamic.rs::actual_dynamic_target_dispatch_research", "nested-conversion/kani/support.rs::commit_target"]

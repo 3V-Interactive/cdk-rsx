@@ -28,3 +28,21 @@ impl<'i> Context<'i> {
         Ok(advanced)
     }
 }
+
+// Checked source specialization: the real popped function must be exactly the
+// typed release body invoked below. No callback, memory or successful result is
+// supplied in its place. The unspecialized pending step remains staged.
+fn checked_release<M:ModuleMemory>(cx:&Context<'_>,entry:Pending) {
+    assert!(std::ptr::fn_addr_eq(entry.destroy,release::<M> as fn(&Context<'_>,Identity)->Result<()>),
+        "popped pending callback equals the exact typed dispatch specialization");
+    release::<M>(cx,entry.identity).unwrap_or_else(|e|fatal(e));
+}
+impl<'i> Context<'i> {
+    pub(crate) fn fixture_step_as<M:ModuleMemory>(&self)->Result<bool> {
+        let active=Active::enter(self)?;self.no_loans()?;
+        cdk_rsx_engine_hylix::check_no_loans().map_err(|_|Error::Hylix)?;
+        #[cfg(kani)] let advanced=self.selected_pending_step_as::<M>();
+        #[cfg(not(kani))] let advanced=self.selected_pending_step();
+        self.no_loans()?;drop(active);Ok(advanced)
+    }
+}
