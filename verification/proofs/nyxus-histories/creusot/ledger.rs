@@ -30,35 +30,6 @@ fn counter_frame(before: PageHeader, after: PageHeader) -> bool {
         && before.nonempty_words == after.nonempty_words && before.band == after.band }
 }
 
-#[check(ghost)]
-#[requires(valid(*pool) && pool.free.contains(*key) && !pool.issued.contains(*key))]
-#[ensures(valid(^pool))]
-#[ensures(issued_matches(^pool, result))]
-#[ensures(result.key == *key && result.cell == pool.free[*key])]
-#[ensures(256 <= result.cell.inner.val_unsized()@.len())]
-#[ensures((^pool).free == pool.free.remove(*key))]
-#[ensures((^pool).issued == pool.issued.insert(*key, identity(result.cell)))]
-#[ensures((^pool).issued.len() == pool.issued.len() + 1)]
-fn issue<'a>(pool: &mut Pool<'a>, key: Ghost<usize>) -> Ticket<'a> {
-    let key = key.into_inner();
-    let cell = pool.free.remove_ghost(&key).unwrap();
-    let ward = snapshot!(identity(cell));
-    pool.issued.insert_ghost(key, ward.into_ghost().into_inner());
-    Ticket { key, cell }
-}
-
-#[check(ghost)]
-#[requires(valid(*pool) && issued_matches(*pool, ticket) && 256 <= ticket.cell.inner.val_unsized()@.len())]
-#[ensures(valid(^pool))]
-#[ensures((^pool).free == pool.free.insert(ticket.key, ticket.cell))]
-#[ensures((^pool).issued == pool.issued.remove(ticket.key))]
-#[ensures((^pool).issued.len() + 1 == pool.issued.len())]
-#[ensures(pool.issued.len() == 1 ==> (^pool).issued.is_empty())]
-fn give_back<'a>(pool: &mut Pool<'a>, ticket: Ticket<'a>) {
-    pool.issued.remove_ghost(&ticket.key).unwrap();
-    pool.free.insert_ghost(ticket.key, ticket.cell);
-}
-
 #[erasure(super::issue_counter)]
 #[requires(*(**header).ward() == page as *const PageHeader)]
 #[requires((**header).val().live_spans@ == (**pool).issued.len())]
@@ -75,7 +46,13 @@ fn give_back<'a>(pool: &mut Pool<'a>, ticket: Ticket<'a>) {
 #[ensures((^*pool).issued == (**pool).issued.insert(*key, identity(result.cell)))]
 unsafe fn issue_counter_checked<'a>(page: *mut PageHeader,
     mut header: Ghost<&mut Perm<*const PageHeader>>, mut pool: Ghost<&mut Pool<'a>>, key: Ghost<usize>) -> Ghost<Ticket<'a>> {
-    let ticket = ghost! { issue(&mut **pool, key) };
+    let ticket = ghost! {
+        let key = key.into_inner();
+        let cell = (**pool).free.remove_ghost(&key).unwrap();
+        let ward = snapshot!(identity(cell));
+        (**pool).issued.insert_ghost(key, ward.into_ghost().into_inner());
+        Ticket { key, cell }
+    };
     unsafe { (*Perm::as_mut(page, ghost!(&mut **header))).live_spans += 1; }
     ticket
 }
@@ -95,7 +72,11 @@ unsafe fn issue_counter_checked<'a>(page: *mut PageHeader,
 unsafe fn return_counter_checked<'a>(page: *mut PageHeader,
     mut header: Ghost<&mut Perm<*const PageHeader>>, mut pool: Ghost<&mut Pool<'a>>, ticket: Ghost<Ticket<'a>>) {
     unsafe { (*Perm::as_mut(page, ghost!(&mut **header))).live_spans -= 1; }
-    ghost! { give_back(&mut **pool, ticket.into_inner()); };
+    ghost! {
+        let ticket = ticket.into_inner();
+        (**pool).issued.remove_ghost(&ticket.key).unwrap();
+        (**pool).free.insert_ghost(ticket.key, ticket.cell);
+    };
 }
 
 // A real owning image supplies the capabilities. Counter-only source selection

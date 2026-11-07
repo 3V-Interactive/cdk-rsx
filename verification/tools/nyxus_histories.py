@@ -22,7 +22,7 @@ PROOFS = ROOT / 'verification/proofs/nyxus-histories'
 PRODUCT = kani.PLATFORM / 'transient.rs'
 PIN = Path(__file__).with_suffix('.toml')
 EXPECTED = {name + '/proof.json': 'vc_' + name for name in
-    ('issue', 'give_back', 'issue_counter_checked', 'return_counter_checked', 'owning_ledger', 'owning_witness')}
+    ('issue_counter_checked', 'return_counter_checked', 'owning_ledger', 'owning_witness')}
 ORIGINAL = {'issue_counter.coma': ['vc_issue_counter'], 'return_counter.coma': ['vc_return_counter']}
 SCOPE = ('UNQUALIFIED feasibility probe: actual isolated live_spans increment/decrement statements, '
     'generic noncopy supplied byte-capability map and issued ledger; checked owning two-cell caller; '
