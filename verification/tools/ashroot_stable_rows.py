@@ -171,8 +171,8 @@ def seal(output, record):
     (output / 'completed.json').write_text(json.dumps({**record, 'artifacts': artifacts}, indent=2) + '\n')
     return kani.sha(output / 'completed.json')
 
-def recorded_environment():
-    return lower.selected_environment(kani.TEMP/'stable-rows-execution') | {'CARGO_HOME':str(kani.TEMP/'stable-rows-kani-cargo-home')}
+def recorded_environment(output):
+    return lower.selected_environment(output) | {'CARGO_HOME':str(kani.TEMP/'stable-rows-kani-cargo-home')}
 
 def run(suite):
     register()
@@ -186,7 +186,8 @@ def run(suite):
     require(run_receipt.checkout(ROOT) == checkout, 'checkout changed during authentication')
     output = directory(suite)
     files, fragments = stage(output, suite)
-    env=recorded_environment()
+    (output/'temp').mkdir()
+    env=recorded_environment(output)
     command = expected_command(output, suite)
     receipt = run_receipt.write(ROOT, output, {'sources': before, 'staged': files, 'toolIdentity': tools,
         'sourceFragments': [hashlib.sha256(item.encode()).hexdigest() for item in fragments], 'scope': scope_for(suite),
@@ -244,7 +245,7 @@ def reconsume(output, expected_seal):
         and inputs['sourceFragments'] == [hashlib.sha256(item.encode()).hexdigest() for item in fragments],
         'scope/fragment/manifest binding changed')
     require(inputs['command'] == expected_command(output, inputs['suite']), 'recorded command/profile changed')
-    require(inputs['environment'] == recorded_environment(), 'recorded environment/profile changed')
+    require(inputs['environment'] == recorded_environment(output), 'recorded environment/profile changed')
     verify_stage(output, inputs['suite'])
     kani.kani_install.verify(inputs['toolIdentity'], kani.TEMP)
     kani.validate_diagnostics((output / 'run.log').read_text())
