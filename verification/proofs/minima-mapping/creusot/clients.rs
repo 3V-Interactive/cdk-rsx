@@ -1,6 +1,6 @@
 use super::*;
 
-#[requires(probe < 5*BLOCK_BYTES as usize)]
+#[requires(probe@ < 5*BLOCK_BYTES@)]
 pub fn noncontiguous_owner_rejoin(probe: usize) {
     let mut physical=creusot_std::vec![0xa5u8;5*BLOCK_BYTES as usize];
     let input=[11u8,12u8,13u8,14u8,15u8,16u8];
@@ -10,9 +10,9 @@ pub fn noncontiguous_owner_rejoin(probe: usize) {
             Page {physical:2,generation:17},Page {physical:1,generation:29}] };
         let mut memory=HylixMemory {authority,memory:Image {bytes:&mut physical}};
         let write=memory.write(BLOCK_BYTES-3,&input);
-        assert!(write == Ok(()));
+        assert!(matches!(write,Ok(())));
         let read=memory.read(BLOCK_BYTES-3,&mut out);
-        assert!(read == Ok(()));
+        assert!(matches!(read,Ok(())));
     }
     assert!(physical[2*BLOCK_BYTES as usize-1] == 0xa5u8);
     assert!(physical[3*BLOCK_BYTES as usize-3] == 11u8);

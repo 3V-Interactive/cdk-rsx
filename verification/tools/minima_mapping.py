@@ -100,7 +100,7 @@ def staged(suite):
     source=('#![allow(dead_code,unused_imports)]\n#![deny(creusot::contractless_external_function)]\n'
         '#[cfg(not(all(target_pointer_width="64",target_endian="little")))] compile_error!("native64 little-endian scope");\n'
         'use creusot_std::{prelude::*,logic::Seq};\n#[trusted] #[constant(eval)]\n'+constant+'\n'+page+
-        '\n#[derive(PartialEq,Eq)] enum Error {Bounds}\ntype Result<T>=core::result::Result<T,Error>;\n'
+        '\n#[derive(Debug)] enum Error {Bounds}\ntype Result<T>=core::result::Result<T,Error>;\n'
         'struct Authority {linear:Vec<Page>}\nstruct HylixMemory<\'a>{authority:Authority,memory:Image<\'a>}\n'
         'mod model;mod image;mod clients;use image::Image;\nimpl HylixMemory<\'_>{\n')
     for name,text in methods.items():
