@@ -58,8 +58,11 @@ Actual proof commands and admitted actions belong to each component's scope
 note. Freeze clean source before qualification, independently review original
 artifacts, then remove generated output. See the [execution workflow](docs/parallel.md)
 and [architecture guide](docs/architecture.md) before adding a runner.
-External Claude reviews use **Opus 5.5 at maximum effort**; older reviews retain
-their original model and source identities.
+External Claude reviews default to **Opus 5.5 at maximum effort** unless the
+user selects another model; older reviews retain their original identities.
+The latest [Fable 5.1 source review](docs/reviews/claude-foundation-20261107.md)
+records the user's selected model, its assessment and owner qualifications of
+the recommendations. It is separate from proof execution.
 
 Historical checkpoints remain in the [original parallel report](docs/parallel.md),
 [batches 6](docs/parallel-batch6.md), [7](docs/parallel-batch7.md),
