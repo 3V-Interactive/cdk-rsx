@@ -44,7 +44,8 @@ TAIL_SCOPE = ('native64 exact selected Nyxus resize suffix after a caller-suppli
     'NO backend resize-result assumption, dispatch or backend prefix preservation/old-owner consumption theorem')
 TAIL_EXPECTED = {name + '/proof.json': 'vc_' + name for name in ('resize_result_proof', 'owning_result',
     'new_tail_witness', 'no_zero_witness', 'shrinking_witness', 'empty_witness')}
-TAIL_ORIGINAL = {'slice.coma': ['vc_slice'], 'resize_result.coma': ['vc_resize_result']}
+TAIL_ORIGINAL = {'slice.coma': ['vc_slice'],
+    'resize_result.coma': ['vc_size', 'vc_as_ptr_u8', 'vc_slice', 'vc_resize_result']}
 
 
 def pin(): return tomllib.loads(PIN_PATH.read_text())
@@ -94,6 +95,9 @@ def tail_sources(output):
     for name, digest in pin()['trusted'].items():
         kani.require(hashlib.sha256(trusted_items.decorated_function(proof, name).encode()).hexdigest() == digest,
                      'Changed complete lower std contract/body: ' + name)
+    block = provider_resource.complete_item(proof, 'extern_spec! {')
+    kani.require(hashlib.sha256(block.encode()).hexdigest() == pin()['std']['extern_spec_sha256'],
+                 'Changed complete Layout standard contract')
     for forbidden in ('Ghost::conjure', 'kani::assume', 'requires(false)', '#[trusted]\nunsafe fn resize_result_proof'):
         kani.require(forbidden not in proof, 'Unchecked suffix/permission assumption')
     root = ('#![feature(allocator_api)]\n#![allow(dead_code)]\nuse core::{alloc::Layout,ptr::NonNull};\n'
