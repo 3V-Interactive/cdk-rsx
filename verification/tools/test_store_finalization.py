@@ -96,7 +96,7 @@ class FinalizationAdmission(unittest.TestCase):
 
     def test_input_closure_retains_builder_and_native_runner_chain(self):
         files={str(p.relative_to(s.ROOT)) for p in s.inputs()}
-        for name in ('store_records.py','store_conversion.py','store_completion.py','store_dirty.py','kani_obligations.py','checkpoint_seal.py'):
+        for name in ('store_records.py','store_conversion.py','store_completion.py','store_dirty.py','kani_obligations.py','checkpoint_seal.py','rust_source.py','proof_admission.py','proof_admission.toml','native_sdk.py','recorded_process.py'):
             self.assertIn('verification/tools/'+name,files)
         self.assertNotIn('provider-research',s.SUITES)
         self.assertEqual(set(s.SUITES),{'clean','dirty','pending','reuse','order-negative','flush-negative'})
@@ -108,5 +108,18 @@ class FinalizationAdmission(unittest.TestCase):
                 patch.object(s.native_lower,'native_run',side_effect=lambda:seen.update(s.os.environ)):
             s.main()
         self.assertEqual(seen,s.native_lower.BASE_ENVIRONMENT)
+
+    def test_shared_admission_registers_every_helper_assertion_without_new_permits(self):
+        data=s.manifest()
+        helper='store-finalization/kani/support.rs::clean_completion'
+        for harnesses in data['suites'].values():
+            for selectors in harnesses.values():
+                if helper in selectors:selectors.remove(helper)
+        with self.assertRaisesRegex(RuntimeError,'lack explicit helper registration'):
+            s.kani.kani_obligations.manifest_obligations(data)
+        policy=s.kani.kani_obligations.proof_admission.parse_policy(s.kani.kani_obligations.proof_admission.POLICY.read_text())
+        for path in s.PROOFS.rglob('*.rs'):
+            self.assertNotIn(str(path.relative_to(s.ROOT/'verification/proofs')),policy.get('files',{}))
+            s.kani.kani_obligations.proof_admission.audit_file(path)
 
 if __name__=='__main__':unittest.main()

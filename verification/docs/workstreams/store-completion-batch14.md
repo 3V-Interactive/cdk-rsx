@@ -86,6 +86,15 @@ separate public SDK/Arena native complement reuses
 three process tags. It has no thin carrier or direct-Storage substitution and
 remains finite native evidence, not a refinement proof.
 
+The final source consumes batch 14's shared token-aware item selector, premise
+audit and complete authored-obligation registration. These six proof files need
+no unchecked-premise permits. The neutral process helper records and rechecks
+the actual child command, complete environment, budget, exit and streams; the
+separate native fixture consumes the shared product-environment/dependency
+helper through its lower runner. All six staged programs remained byte-identical
+across the common A/I helper merge; only the separately committed temporal
+assertion strengthening changes proof semantics.
+
 ## Development findings and remaining frontier
 
 The new homogeneous clean complete Store-only caller passed at `adf90f92c`
