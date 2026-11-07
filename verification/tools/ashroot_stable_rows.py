@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Actual Store decoded-record cache over one explicit lawful byte owner."""
+"""Actual stable row ownership adapters over an explicit affine Map contract."""
 from pathlib import Path
 import argparse
 import fcntl
@@ -9,6 +9,11 @@ import subprocess
 import sys
 import tomllib
 import uuid
+import re
+import ashroot_adapters as native_tools
+import checkpoint_seal
+import native_witness
+import stable_authority
 import kani
 import run_receipt
 import generated_owners as lower
@@ -62,9 +67,11 @@ def context():
     defaults=complete_item(backend,'pub trait RowStorage<E: Engine>')
     methods=[]
     for name,original in ((n,complete_item(imp,'    fn '+n)) for n in ('get','put','remove')):
-        methods.append(specialize(original,name));fragments.append(original)
+        checked=specialize(original,name);verify_projection(checked,original,name)
+        methods.append(checked);fragments.append(original)
     for name in ('edit_with','remove_with'):
-        original=complete_item(defaults,'    fn '+name);methods.append(specialize(original,name));fragments.append(original)
+        original=complete_item(defaults,'    fn '+name);checked=specialize(original,name);verify_projection(checked,original,name)
+        methods.append(checked);fragments.append(original)
     map_source=(SDK/'cdk-rsx-collections/src/hylix/map.rs').read_text()
     imp_insert=complete_item(map_source,'impl<K: Key<K>, V: HylixValue> Map<K, V>')
     insert=complete_item(imp_insert,'    pub fn insert(')
@@ -86,9 +93,30 @@ def specialize(original,name):
     return source
 
 
+
+def verify_projection(selected, original, name):
+    restored=selected.replace('AppResult<','Result<').replace('AppError','crate::Error')
+    restored=restored.replace('StableRows','Self::Rows<I>').replace("ownership::Owned<'a,Self>","Self::Input<'a>").replace('key: u8','key: I')
+    generics={'get':('<T>','<I: PrimaryKey, T>'),'put':("<'a>","<'a, I: PrimaryKey>"),
+        'remove':('(','<I: PrimaryKey>('),'edit_with':("<'a,T>","<'a, I: PrimaryKey, T>"),'remove_with':('<T>','<I: PrimaryKey, T>')}
+    old,new=generics[name]
+    restored=replace_once(restored,'fn '+name+old,'fn '+name+new)
+    require(restored==original,'stable row signature specialization inverse differs')
+
+
 def sources():
     return list(dict.fromkeys([*lower.sources(),STABLE,BACKEND,Path(__file__),MANIFEST,
         *sorted(p for p in PROOFS.rglob('*') if p.is_file())]))
+
+
+def manifest():
+    value=tomllib.loads(MANIFEST.read_text())
+    paths={str(path.relative_to(ROOT/'verification/proofs')):path for path in PROOFS.rglob('*') if path.is_file() or path.is_symlink()}
+    require(set(value['files'])==set(paths),'physical proof input inventory differs')
+    for name,path in paths.items():
+        require(run_receipt.regular(path) and all(not parent.is_symlink() for parent in path.parents) and kani.sha(path)==value['files'][name],'proof source pin/nonregular input differs')
+        require(re.search(r'\bkani\s*::\s*(assume|stub|stub_verified|requires|ensures|modifies)\b',path.read_text()) is None,'unchecked proof assumption or stub')
+    return value
 
 
 def staged(suite):
@@ -98,10 +126,19 @@ def staged(suite):
     return {'main.rs':source.encode()},fragments
 
 
-def body_files():
-    files,_=staged('replace')
-    files['main.rs']=replace_once(files['main.rs'].decode(),'cdk_rsx_collections::hylix::retire(old);','drop(old);').encode()
-    return files
+def body_files(kind='body'):
+    files,_=staged('replace');source=files['main.rs'].decode()
+    if kind=='body':source=replace_once(source,'cdk_rsx_collections::hylix::retire(old);','drop(old);')
+    else:
+        original=complete_item(source,'    fn get<T>')
+        source=replace_once(source,original,replace_once(original,'key: u8','key: u16'))
+    files['main.rs']=source.encode();return files
+
+def check_control(output,kind):
+    if kind=='body':verify_stage(output,'replace')
+    else:
+        imp=complete_item(STABLE.read_text(),'impl<R: HylixValue> RowStorage<Hylix> for R {')
+        verify_projection(complete_item((output/'main.rs').read_text(),'    fn get<T>'),complete_item(imp,'    fn get'), 'get')
 
 
 def expected_command(output, suite):
@@ -110,26 +147,26 @@ def expected_command(output, suite):
         '--harness','proofs::'+SUITES[suite][1]]))
 
 
-def body_control():
+def body_control(kind="body"):
     checkout = run_receipt.checkout(ROOT)
     paths = sources()
     before = snapshot(paths)
-    output = directory('flush-body')
-    files = body_files()
+    output = directory(kind)
+    files = body_files(kind)
     for name, contents in files.items(): (output/name).write_bytes(contents)
     files = {name:kani.sha(output/name) for name in files}
     require(run_receipt.checkout(ROOT)==checkout,'checkout changed before body admission')
-    receipt=run_receipt.write(ROOT,output,{'sources':before,'staged':files,'control':'resealed actual displaced-owner retirement'})
+    receipt=run_receipt.write(ROOT,output,{'sources':before,'staged':files,'control':kind})
     try:
-        verify_stage(output,'replace')
+        check_control(output,kind)
     except RuntimeError as error:
-        require(str(error)=='Ashroot stable rows: exact selected source changed','unrelated body rejection')
+        require(str(error)=='Ashroot stable rows: '+('exact selected source changed' if kind=='body' else 'stable row signature specialization inverse differs'),'unrelated source/projection rejection')
         receipt.verify()
         require(snapshot(paths)==before,'body input changed')
-        digest=seal(output,{'kind':'body','suite':'replace','status':'EXPECTED_SOURCE_REJECTION'})
+        digest=seal(output,{'kind':'body','control':kind,'suite':'replace','status':'EXPECTED_SOURCE_REJECTION'})
         print('ASHROOT_STABLE_ROWS_BODY_REJECTION',output,digest,flush=True)
         return output,digest
-    raise RuntimeError('changed cache flush body admitted')
+    raise RuntimeError('changed actual displaced-owner retirement admitted')
 
 
 def require(ok, message):
@@ -192,9 +229,9 @@ def run(suite):
     checkout = run_receipt.checkout(ROOT)
     paths = sources()
     before = snapshot(paths)
-    manifest = tomllib.loads(MANIFEST.read_text())
+    data = manifest()
     key = 'ashroot-stable-rows-' + suite
-    kani.kani_obligations.required(key, kani.EXPECTED_HARNESSES[key], manifest=manifest)
+    kani.kani_obligations.required(key, kani.EXPECTED_HARNESSES[key], manifest=data)
     tools = kani.kani_install.capture(kani.TEMP)
     require(run_receipt.checkout(ROOT) == checkout, 'checkout changed during authentication')
     output = directory(suite)
@@ -216,7 +253,7 @@ def run(suite):
     kani.kani_install.verify(tools, kani.TEMP)
     require(all(run_receipt.regular(output / name) for name in ('result.json', 'run.log')), 'missing formal output')
     kani.validate_diagnostics((output / 'run.log').read_text())
-    summary = validate_report(json.loads((output / 'result.json').read_text()), suite, result.returncode, manifest)
+    summary = validate_report(json.loads((output / 'result.json').read_text()), suite, result.returncode, data)
     digest = seal(output, {'kind': 'kani', 'child_exit_code': result.returncode, 'summary': summary,
         'status': kani.result_status(key)})
     print(json.dumps({'suite': suite, 'output': str(output), 'completion_sha256': digest,
@@ -225,6 +262,7 @@ def run(suite):
 
 def reconsume(output, expected_seal):
     output = Path(output)
+    if (output/checkpoint_seal.NAME).exists():return reconsume_native(output,expected_seal)
     require(run_receipt.regular(output / 'completed.json') and kani.sha(output / 'completed.json') == expected_seal,
         'completion seal changed')
     record = json.loads((output / 'completed.json').read_text())
@@ -240,13 +278,13 @@ def reconsume(output, expected_seal):
     run_receipt.verify_staged(output, inputs['staged'])
     if record['kind'] == 'body':
         require(record['suite'] == 'replace' and record['status'] == 'EXPECTED_SOURCE_REJECTION'
-            and inputs['control'] == 'resealed actual displaced-owner retirement', 'body metadata changed')
+            and record['control']==inputs['control'] and inputs['control'] in ('body','erasure'), 'body metadata changed')
         require(all(run_receipt.regular(output / name) and (output / name).read_bytes() == contents
-            for name, contents in body_files().items()), 'body is not exact designated retirement mutation')
+            for name, contents in body_files(inputs['control']).items()), 'body is not exact designated retirement mutation')
         try:
-            verify_stage(output, record['suite'])
+            check_control(output,inputs['control'])
         except RuntimeError as error:
-            require(str(error) == 'Ashroot stable rows: exact selected source changed', 'wrong body rejection')
+            require(str(error) == 'Ashroot stable rows: '+('exact selected source changed' if inputs['control']=='body' else 'stable row signature specialization inverse differs'), 'wrong source/projection rejection')
             return record
         raise RuntimeError('body control was admitted')
     require(record['kind'] == 'kani', 'unknown completion kind')
@@ -266,13 +304,95 @@ def reconsume(output, expected_seal):
     require(process['command'] == inputs['command'] and process['child_exit_code'] == record['child_exit_code'],
         'actual process differs')
     summary = validate_report(json.loads((output / 'result.json').read_text()), inputs['suite'],
-        record['child_exit_code'], tomllib.loads(MANIFEST.read_text()))
+        record['child_exit_code'], manifest())
     require(summary == record['summary'], 'recorded summary differs from original report')
     return summary
 
+
+NATIVE_CASES=(('engines','stable::nested_noncloneable_rows_transfer_reject_and_retire_exactly_once'),
+ ('engines','stable::stable_primary_key_ranges_preserve_owners_at_extrema'),
+ ('core_bulk','stable::stable_table_clear_retires_each_owned_payload_and_accepts_reuse'))
+NATIVE_SCOPE=('Three finite actual full Ashroot Hylix Map/Store/Arena integration tests: nested owning rows read/refuse/replace/remove, primary-key extrema/neighbors and clear/reuse; plus five deterministic selected-adapter Map-law ownership histories and a post-approval lower insert failure through the actual fatal Map::insert/must and real token quarantine. Native64 only; no packed Map formal refinement, full arbitrary DB/index histories or rollback theorem.')
+NATIVE_SENTINEL='ASHROOT_STABLE_ROWS_NATIVE_PASS 5 finite ownership histories; post-approval failure fatal and quarantined\n'
+
+def native_sources():
+    return list(dict.fromkeys([*sources(),*[ROOT/name for name in kani.git(ROOT,'ls-files','ashroot').splitlines()]]))
+
+def native_files():
+    source,_=context()
+    source+='\ninclude!('+json.dumps(str(PROOFS/'kani/protocols.rs'))+');\ninclude!('+json.dumps(str(PROOFS/'native/main.rs'))+');\n'
+    return {'main.rs':source.encode(),'native-tests.json':(json.dumps(NATIVE_CASES,indent=2)+'\n').encode()}
+
+def native_commands(output,cargo,compiler):
+    base=['--manifest-path',str(ASH/'Cargo.toml'),'--locked','--offline']
+    return {'version':[str(cargo),'--version'],'metadata':[str(cargo),'metadata',*base,'--format-version','1'],
+        'build':[str(cargo),'test',*base,'--target',kani.PIN['target'],'--features','hylix','--no-run','--message-format=json','--test','engines','--test','core_bulk'],
+        'projection-build':[str(compiler),'--edition=2024','-Cpanic=unwind',str(output/'main.rs'),'-o',str(output/'target/row-adapter-native')]}
+
+def native_artifacts(output):
+    rows=[json.loads(line) for line in (output/'build.stdout').read_text().splitlines()];artifacts={}
+    for name in sorted({target for target,_ in NATIVE_CASES}):
+        found=[r for r in rows if r.get('reason')=='compiler-artifact' and r.get('executable') and r.get('manifest_path')==str(ASH/'Cargo.toml') and r['target']['name']==name and r['target']['src_path']==str(ASH/'tests'/(name+'.rs')) and r['target']['kind']==['test'] and r['profile']['test'] is True]
+        require(len(found)==1,'exact native test artifact missing');path=Path(found[0]['executable'])
+        require(path.is_relative_to(output/'target'/kani.PIN['target']/'debug/build/ashroot'),'native artifact leaves owned content target')
+        native_witness.executable_hash(path);artifacts[name]=path
+    artifacts['projection']=output/'target/row-adapter-native';native_witness.executable_hash(artifacts['projection'])
+    return artifacts
+
+def validate_native(data,output):
+    compiler=native_witness.compiler_identity();cargo=Path(compiler['path']).with_name('cargo');env,imports,sysroot=native_tools.native_environment(output,Path(compiler['path']));commands=native_commands(output,cargo,Path(compiler['path']))
+    require(data['sources']==snapshot(native_sources()) and data['scope']==NATIVE_SCOPE and data['binaries']=={'compiler':compiler,'cargo':{'path':str(cargo),'sha256':native_witness.executable_hash(cargo)}} and data['commands']==commands and data['environment']==env and data['imports']==imports and data['sysroot']==sysroot and data['provisioned']==native_tools.physical_native() and data['tests']==[list(c) for c in NATIVE_CASES] and data['helper_environment']==native_tools.BASE,'native source/tool/command/environment declaration changed')
+    files=native_files();require(data['staged']=={name:hashlib.sha256(value).hexdigest() for name,value in files.items()},'native staged inventory differs')
+    require(all(run_receipt.regular(output/name) and (output/name).read_bytes()==value for name,value in files.items()),'native exact source projection changed')
+    native_tools.configuration(ASH,kani.TEMP/'product-cargo-home')
+    for label,cap in (('version',30),('metadata',120),('build',180),('projection-build',30)):
+        native_tools.process_record(output,label,commands[label],env,cap,ASH)
+    artifacts=native_artifacts(output);deps=stable_authority.dependency_snapshot(json.loads((output/'metadata.stdout').read_text()),ASH)
+    record=json.loads((output/'native.json').read_text())
+    require(record=={'artifacts':{name:{'path':str(path.relative_to(output)),'sha256':native_witness.executable_hash(path)} for name,path in artifacts.items()},'dependencies':deps},'native exact artifact/dependencies changed')
+    for i,(target,name) in enumerate(NATIVE_CASES):
+        native_tools.process_record(output,'case-'+str(i),[str(artifacts[target]),'--exact',name],env,30,ASH);native_tools.native_case(output,i,name)
+    native_tools.process_record(output,'case-3',[str(artifacts['projection'])],env,30,ASH)
+    require((output/'case-3.stdout').read_text()==NATIVE_SENTINEL and not (output/'case-3.stderr').read_text(),'selected ownership/fatal native histories did not complete')
+    allowed=set(files)|{'inputs.json','native.json',checkpoint_seal.NAME}
+    for label in ('version','metadata','build','projection-build','case-0','case-1','case-2','case-3'):
+        allowed.update(label+'.'+suffix for suffix in ('stdout','stderr','log','exit','process.json'))
+    require({path.name for path in output.iterdir() if path.is_file() or path.is_symlink()}==allowed-{checkpoint_seal.NAME} | ({checkpoint_seal.NAME} if (output/checkpoint_seal.NAME).exists() else set()),'native artifact root population changed')
+    return {**deps,**imports,**sysroot,compiler['path']:compiler['sha256'],str(cargo):data['binaries']['cargo']['sha256']}
+
+@native_tools.controlled
+def native():
+    checkout=run_receipt.checkout(ROOT);manifest();before=snapshot(native_sources());provision=native_tools.physical_native();compiler=native_witness.compiler_identity();cargo=Path(compiler['path']).with_name('cargo');output=directory('native');(output/'temp').mkdir()
+    files=native_files()
+    for name,value in files.items():(output/name).write_bytes(value)
+    env,imports,sysroot=native_tools.native_environment(output,Path(compiler['path']));commands=native_commands(output,cargo,Path(compiler['path']))
+    data={**checkout,'sources':before,'scope':NATIVE_SCOPE,'staged':{name:kani.sha(output/name) for name in files},'binaries':{'compiler':compiler,'cargo':{'path':str(cargo),'sha256':native_witness.executable_hash(cargo)}},'commands':commands,'environment':env,'imports':imports,'sysroot':sysroot,'provisioned':provision,'tests':[list(c) for c in NATIVE_CASES],'helper_environment':dict(native_tools.BASE)}
+    receipt=run_receipt.write(ROOT,output,data)
+    def unchanged():
+        receipt.verify();require(snapshot(native_sources())==before and native_tools.physical_native()==provision,'native source changed')
+    print('ASHROOT_STABLE_ROWS_NATIVE',output,flush=True)
+    for label,cap in (('version',30),('metadata',120),('build',180),('projection-build',30)):
+        native_tools.execute(output,label,commands[label],env,cap,ASH);unchanged();native_tools.process_record(output,label,commands[label],env,cap,ASH)
+    artifacts=native_artifacts(output)
+    for i,(target,name) in enumerate(NATIVE_CASES):
+        native_tools.execute(output,'case-'+str(i),[str(artifacts[target]),'--exact',name],env,30,ASH);unchanged()
+    native_tools.execute(output,'case-3',[str(artifacts['projection'])],env,30,ASH);unchanged()
+    (output/'native.json').write_text(json.dumps({'artifacts':{name:{'path':str(path.relative_to(output)),'sha256':native_witness.executable_hash(path)} for name,path in artifacts.items()},'dependencies':stable_authority.dependency_snapshot(json.loads((output/'metadata.stdout').read_text()),ASH)},indent=2)+'\n')
+    external=validate_native(data,output);value=checkpoint_seal.capture(output,kind='ashroot-stable-rows-native',qualification={'integration_cases':3,'projected_histories':5,'fatal':True},external=external)
+    print('ASHROOT_STABLE_ROWS_NATIVE_PASS',output,value,flush=True);return output,value
+
+@native_tools.controlled
+def reconsume_native(output,seal):
+    data=json.loads((output/'inputs.json').read_text());checkout=run_receipt.checkout(ROOT)
+    require(checkout=={key:data[key] for key in ('factory','sdk','factory_status','sdk_status')},'native checkout changed')
+    record=checkpoint_seal.verify(output,seal,factory=checkout['factory'],sdk=checkout['sdk'],tools=data['binaries'])
+    require(record['kind']=='ashroot-stable-rows-native' and record['qualification']=={'integration_cases':3,'projected_histories':5,'fatal':True} and record['external']==validate_native(data,output),'native reconstructed original qualification differs')
+    return record['qualification']
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('suite', choices=('all', 'body', 'audit', *SUITES), nargs='?', default='all')
+    parser.add_argument('suite', choices=('all', 'body', 'erasure', 'native', 'audit', *SUITES), nargs='?', default='all')
     parser.add_argument('--output', type=Path)
     parser.add_argument('--seal-sha256')
     args = parser.parse_args()
@@ -283,7 +403,9 @@ def main():
             print('ASHROOT_STABLE_ROWS_AUDIT_PASS', reconsume(args.output, args.seal_sha256))
             return
         outputs = []
-        if args.suite in ('all', 'body'): outputs.append(body_control())
+        if args.suite in ('all', 'body'): outputs.append(body_control('body'))
+        if args.suite in ('all', 'erasure'): outputs.append(body_control('erasure'))
+        if args.suite in ('all','native'): outputs.append(native())
         selected = [suite for suite in SUITES if not suite.endswith('-research')]
         for suite in selected if args.suite == 'all' else ((args.suite,) if args.suite in SUITES else ()):
             outputs.append(run(suite))

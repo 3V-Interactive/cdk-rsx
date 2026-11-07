@@ -4,6 +4,7 @@
 "ashroot-stable-rows/kani/positive.rs" = "3747b9d61b0262b5a2e6a496a0698d3fbccf504947f41d47e9ee9eba985b880a"
 "ashroot-stable-rows/kani/protocols.rs" = "f8c3837d8e75cc4a3f3b2db69586ddf3716ea3525aa654d4a5570d92bed5f7f0"
 "ashroot-stable-rows/kani/resources.rs" = "be55705908c672bcbbcfc109266c17f6791ab42bc371acf4441c90a71456a735"
+"ashroot-stable-rows/native/main.rs" = "75a7b1df399d69de9fce01d3c0e8ed048602c841b38dc9a62ad7aa6c520c3fbe"
 
 [suites.ashroot-stable-rows-replace]
 "proofs::actual_stable_put_moves_input_and_retires_displaced_owner" = ["ashroot-stable-rows/kani/positive.rs::actual_stable_put_moves_input_and_retires_displaced_owner", "ashroot-stable-rows/kani/protocols.rs::replacement", "ashroot-stable-rows/kani/map_law.rs::insert_in"]
