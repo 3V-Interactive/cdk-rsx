@@ -54,7 +54,7 @@ def canonical():
  methods=[]
  for name in ('candidate','new','len','visit_rows','retire_rows'):
   original=complete_item(imp,'    fn '+name)
-  pairs=[(a,b) for a,b in [('Self::Rows<I>','StableRows'),("Self::Input<'s>","ownership::Owned<'s,Self>"),('<I: PrimaryKey>',''),('Map::new()','OwnerMap::new()')] if a in original]
+  pairs=[(a,b) for a,b in [('Self::Rows<I>','StableRows'),("Self::Input<'s>","ownership::Owned<'s,Self>"),('<I: PrimaryKey>',''),('Bound<I>','Bound<u8>'),('Option<I>','Option<u8>'),('FnMut(I,','FnMut(u8,'),('Map::new()','OwnerMap::new()')] if a in original]
   methods.append(app_names(rewrite('stable::'+name,original,pairs)))
  source+='\nimpl Row{\n'+'\n'.join(methods)+'\n}\n'
  for name in ('empty_bounds','key_bounds'):
