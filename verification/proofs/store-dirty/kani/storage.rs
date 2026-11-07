@@ -6,13 +6,14 @@ struct Image {
     generations: [u64; 4],
     retired: [u8; 4],
     reads: Cell<usize>,
+    read_fail:Cell<bool>,
     writes: usize,
     finishes: usize,
 }
 impl Image {
     fn new() -> Self {
         Self { bytes: Box::new([[0; 2]; 4]), live: [false; 4], generations: [0; 4],
-            retired: [0; 4], reads: Cell::new(0), writes: 0, finishes: 0 }
+            retired: [0; 4], reads: Cell::new(0), read_fail:Cell::new(false), writes: 0, finishes: 0 }
     }
     fn index(&self, block: Block) -> EngineResult<usize> {
         let offset = block.offset();
@@ -48,6 +49,7 @@ impl Storage for Image {
     fn len(&self, block: Block) -> EngineResult<u64> { self.index(block)?; Ok(2) }
     fn read(&self, block: Block, at: u64, out: &mut [u8]) -> EngineResult<()> {
         let index = self.index(block)?;
+        if self.read_fail.get() {return Err(EngineError::Bounds);}
         let start = usize::try_from(at).map_err(|_| EngineError::Bounds)?;
         let end = start.checked_add(out.len()).ok_or(EngineError::Bounds)?;
         out.copy_from_slice(self.bytes[index].get(start..end).ok_or(EngineError::Bounds)?);
@@ -57,6 +59,7 @@ impl Storage for Image {
     fn read_with(&self, block: Block, at: u64, len: usize,
         visit: &mut dyn FnMut(&[u8]) -> EngineResult<()>) -> EngineResult<()> {
         let index = self.index(block)?;
+        if self.read_fail.get() {return Err(EngineError::Bounds);}
         let start = usize::try_from(at).map_err(|_| EngineError::Bounds)?;
         let end = start.checked_add(len).ok_or(EngineError::Bounds)?;
         let bytes = self.bytes[index].get(start..end).ok_or(EngineError::Bounds)?;
