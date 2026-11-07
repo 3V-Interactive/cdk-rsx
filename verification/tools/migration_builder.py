@@ -128,9 +128,9 @@ def sources(suite):
     proof_assert!(if root {max_child@<count@} else {fanout@/2*(min_child@+1)<=count@+1});
 '''
     checked_sizes=checked_sizes.replace(anchor,geometry+anchor,1)
-    checked_sizes=checked_sizes.replace('    let children =', '    ghost!{child_count(snapshot!(fanout@).inner(),snapshot!(count@).inner(),snapshot!(min_child@).inner(),snapshot!(max_child@).inner(),snapshot!(minimum_children@).inner());};\n    let children =',1)
+    checked_sizes=checked_sizes.replace('    let children =', '    ghost!{child_count(snapshot!(fanout@).into_ghost().into_inner(),snapshot!(count@).into_ghost().into_inner(),snapshot!(min_child@).into_ghost().into_inner(),snapshot!(max_child@).into_ghost().into_inner(),snapshot!(minimum_children@).into_ghost().into_inner());};\n    let children =',1)
     checked_sizes=checked_sizes.replace('    assert!(', '    proof_assert!(children@==selected_children(count@,max_child@,minimum_children@));\n    proof_assert!(children@*(min_child@+1)<=count@+1 && children@<=fanout@);\n    assert!(',1)
-    checked_sizes=checked_sizes.replace('    let payload =', '    ghost!{quotient_values(snapshot!(count@).inner(),snapshot!(children@).inner(),snapshot!(min_child@).inner(),snapshot!(max_child@).inner());};\n    let payload =',1)
+    checked_sizes=checked_sizes.replace('    let payload =', '    ghost!{quotient_values(snapshot!(count@).into_ghost().into_inner(),snapshot!(children@).into_ghost().into_inner(),snapshot!(min_child@).into_ghost().into_inner(),snapshot!(max_child@).into_ghost().into_inner());};\n    let payload =',1)
     proof=(PROOFS/'geometry.rs').read_text().replace('BOUNDS_ITEM',checked_bounds).replace('SIZES_ITEM',checked_sizes)+annotated_build()+'\n#[path="witness.rs"]mod witness;\n'
     if suite=='erasure':proof=proof.replace('if index != 0 {','if index == 0 {',1)
     return {'src/lib.rs':root.encode(),'src/proof.rs':proof.encode(),
