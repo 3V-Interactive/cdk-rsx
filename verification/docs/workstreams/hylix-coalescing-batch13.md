@@ -5,7 +5,7 @@ Lane H starts from factory `a2f73e0b`, SDK
 [batch-12 relink frontier](hylix-histories-batch12.md) and
 [coalescing risk](../../research/experiments/2026-11-07-after-batch12-risk-priorities/stable-engines.md).
 No product implementation changed; runtime-fix counter **2** is unchanged.
-Final qualification is pending independent review at this initial scope commit.
+The reviewed original qualification below retains its precise bounded scope.
 
 The [runner](../../tools/hylix_coalescing.py) selects complete unchanged actual
 release_slab, remove_list, insert_list, retire_descriptor, link_extent, free_bin,
@@ -51,6 +51,8 @@ take_descriptor replacement, future reuse/header admission, whole deallocate or
 header-cache invalidation theorem follows. The old token is a nonowning value;
 the caller supplies consumption of the final allocation before passing its
 pending live-zero Slab. The source release itself derives all new metadata.
+The complete deallocate caller's prior header-cache invalidation and final-owner
+consumption are supplied boundaries; this lane does not re-establish them.
 
 The descriptor table is not the real cached byte provider. Numeric origins and
 IDs grant no physical permissions. Actual WorkingSet/cache coherence, physical
@@ -89,3 +91,33 @@ global reciprocal/interval/head assertions require the final fresh cohort.
 Those pilot identities do not qualify later source. Ignored original evidence
 is preserved for root review and removed afterward; generated evidence is never
 committed.
+
+## Reviewed original cohort
+
+Qualified producer `a396f847a2a9b04d2ffd3b12989cc2568cef24a8`, SDK at the
+unchanged pin above. Root independently reconsumed all five original artifacts,
+including canonical source/receiver reconstruction, source-authored obligations,
+complete tool/stage/profile/environment/command/process records and delegated
+native compiler/executable/dependency identities. A second read-only reviewer
+checked source and valid fixture histories with no material correction. This
+review did not rerun proofs or native cases.
+
+| Original suite | Outcome | Seal SHA-256 |
+| --- | --- | --- |
+| `133909Z-body-control-1ba994d5` | Resealed changed tail repair rejected | `1177151682d629888628fde7062c96b632d5ed0942b0edb25049892054c0f50c` |
+| `133910Z-native-1fa2558f` | Six full-SDK native histories pass | `b4b76aa3f9526946b586747cdd3021fffbe06a69ff2ec48b923a0fb0af1329d3` |
+| `133928Z-rebin-5462b4e9` | Complete two-sided kernel and exterior coherence pass | `cecf5563aa6592d9f43226ba389223d1804b408d3ba024682639bb7853c5c84c` |
+| `133941Z-tail-95f286c8` | Valid tail-retreat kernel and exterior coherence pass | `c171c0a303d86bc738c0b5ddf04aed8761fd33c841a165dffe061f7a1e61ede9` |
+| `133951Z-negative-b17321f0` | Only false old-bin-head assertion fails | `5631357d8adb7e2be77166a4f68688e93efe428b7f67ff38d2dc0ccb43784a31` |
+
+Original directories begin `verification/tmp/hylix-coalescing-20261107T`
+under `playground/verification-20261107-13/h-extents/`; native uses
+`hylix-histories-20261107T`. Original cohort map
+`verification/tmp/hylix-coalescing-20261107T133955Z-cohort-433dfce4/map.json`
+has SHA-256 `743c1c02a57b7af23324566e8d3f82432ee098e7bd003cef27f83ce470fb874c`.
+The positives admit 1,740 checks including 52 assertions/four reached covers.
+Original proof times were 5.083 and 3.525 seconds; the negative took 0.569 seconds.
+Twenty-six combined admission tests passed. These timings are bounded proof
+execution, not runtime measurements. General geometry/history, public cache
+admission, future issuance and physical authority remain open. Reviewed generated
+output is removed after preserving these authored findings.
