@@ -5,9 +5,12 @@ import datetime
 import fcntl
 import hashlib
 import json
+import os
 import re
+import signal
 import subprocess
 import sys
+import time
 import tomllib
 import uuid
 
@@ -94,6 +97,7 @@ def declaration(output):
         'execution_profile': {'kind': 'unqualified-component-probe', 'why3_seconds': 5.0, 'why3_depth': 6,
             'jobs': 1, 'strict_erasure': True, 'cargo_configuration': 'absent in CARGO_HOME and cwd ancestors',
             'raw_source_bridge': 'OPEN frontend rejection; original no-contract targets uncalled/erasure-only',
+            'process_seconds': [180, 240], 'process_group': 'private session; kill group on deadline',
             'expected': EXPECTED, 'originals': ORIGINAL}}
 
 
@@ -113,6 +117,24 @@ def validate(output, metadata):
     candidates = [Path(profile['environment']['CARGO_HOME']) / name for name in ('config', 'config.toml')]
     candidates += [base / '.cargo' / name for base in (output, *output.parents) for name in ('config', 'config.toml')]
     kani.require(not any(p.exists() or p.is_symlink() for p in candidates), 'Unlisted effective Cargo configuration')
+
+
+def execute(argv, cwd, environment, seconds, log_path):
+    record = {'argv': list(argv), 'cwd': str(Path(cwd).resolve()), 'environment': dict(environment),
+        'seconds_limit': seconds, 'timed_out': False}
+    started = time.monotonic()
+    with log_path.open('w') as log:
+        process = subprocess.Popen(argv, cwd=cwd, env=environment, stdin=subprocess.DEVNULL,
+            stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
+        try:
+            process.wait(timeout=seconds)
+        except subprocess.TimeoutExpired:
+            record['timed_out'] = True
+            try: os.killpg(process.pid, signal.SIGKILL)
+            except ProcessLookupError: pass
+            process.wait()
+    record.update(actual_exit=process.returncode, elapsed_seconds=time.monotonic() - started)
+    return record
 
 
 def probe():
@@ -137,11 +159,11 @@ def probe():
         validate(output, json.loads(receipt.original))
     unchanged()
     print('UNQUALIFIED_HISTORY_PROBE', output, flush=True)
-    with (output / 'translate.log').open('w') as log:
-        translation = subprocess.run(profile['commands'][0], cwd=output, env=profile['environment'], stdout=log, stderr=subprocess.STDOUT)
-    (output / 'execution.json').write_text(json.dumps({'translation_exit': translation.returncode}) + '\n')
+    translation = execute(profile['commands'][0], profile['cwd'], profile['environment'],
+        profile['execution_profile']['process_seconds'][0], output / 'translate.log')
+    (output / 'execution.json').write_text(json.dumps({'translation': translation}) + '\n')
     unchanged()
-    kani.require(translation.returncode == 0, 'History strict translation failed')
+    kani.require(translation['actual_exit'] == 0 and not translation['timed_out'], 'History strict translation failed')
     creusot.require_no_fatal_diagnostics((output / 'translate.log').read_text(), ())
     root = output / 'verif/nyxus_histories_rlib'
     inventory = creusot_report.goal_inventory(root / 'ledger', EXPECTED, creusot.TOOL / 'bin/why3',
@@ -150,11 +172,11 @@ def probe():
         cwd=output, env=profile['environment'], output_dir=output / 'goal-inventory')
     (output / 'goal-inventory.json').write_text(json.dumps({'goals': {k: sorted(v) for k,v in inventory.goals.items()},
         'inputs': inventory.hashes, 'originals': {k: sorted(v) for k,v in inventory.original_source_goals.items()}}, indent=2) + '\n')
-    with (output / 'prove.log').open('w') as log:
-        proof = subprocess.run(profile['commands'][1], cwd=output, env=profile['environment'], stdout=log, stderr=subprocess.STDOUT)
-    (output / 'execution.json').write_text(json.dumps({'translation_exit': translation.returncode, 'proof_exit': proof.returncode}) + '\n')
+    proof = execute(profile['commands'][1], profile['cwd'], profile['environment'],
+        profile['execution_profile']['process_seconds'][1], output / 'prove.log')
+    (output / 'execution.json').write_text(json.dumps({'translation': translation, 'proof': proof}) + '\n')
     unchanged(); inventory.verify()
-    kani.require(proof.returncode == 0, 'History component proof remained open')
+    kani.require(proof['actual_exit'] == 0 and not proof['timed_out'], 'History component proof remained open')
     print('UNQUALIFIED_COMPONENT_ONLY', creusot_report.validate_directory(root / 'ledger', inventory, expected=EXPECTED), flush=True)
 
 

@@ -1,6 +1,9 @@
 """Source-selection and initial physical-input controls for the history probe."""
 from pathlib import Path
 import hashlib
+import os
+import signal
+import sys
 import tempfile
 import unittest
 
@@ -43,6 +46,23 @@ class HistoriesProbeTests(unittest.TestCase):
         self.assertIn('ghost!(&mut *pool), reused_ticket)', proof)
         self.assertNotIn('#[derive(Clone', proof)
         self.assertNotIn('#[derive(Copy', proof)
+
+    def test_bounded_process_records_actual_invocation_and_timeout(self):
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory)
+            argv = [sys.executable, '-B', '-c', 'raise SystemExit(7)']
+            env = {'PATH': '/usr/bin:/bin', 'LC_ALL': 'C'}
+            record = lane.execute(argv, output, env, 2, output / 'exit.log')
+            self.assertEqual(record['argv'], argv)
+            self.assertEqual(record['cwd'], str(output))
+            self.assertEqual(record['environment'], env)
+            self.assertEqual(record['actual_exit'], 7)
+            self.assertFalse(record['timed_out'])
+            timed = lane.execute([sys.executable, '-B', '-c', 'import time;time.sleep(60)'],
+                output, env, 0.1, output / 'timeout.log')
+            self.assertTrue(timed['timed_out'])
+            self.assertEqual(timed['actual_exit'], -signal.SIGKILL)
+            self.assertLess(timed['elapsed_seconds'], 2)
 
     def test_unlisted_cargo_and_source_inputs_are_not_allowed(self):
         for name in ('build.rs', 'src/extra.rs', '.cargo/config.toml'):
