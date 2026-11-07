@@ -97,3 +97,34 @@ Eight focused admission tests pass. Original results, producer identity and
 reviewed seals are recorded after the clean final cohort and independent audit.
 Generated source copies, logs, reports and binaries stay ignored in
 `verification/tmp/` and are removed after integration review.
+
+
+## Reviewed original cohort
+
+Clean producer `56ccd13bcf850830cefb5d22799130a16f763747`, SDK unchanged at
+the pin above. All five original CLI audits pass. Root independently reconsumed all five
+originals: source/tool/environment/process declarations, complete authored
+obligations, actual exits, exact staged source and native dependencies/binaries.
+Root source/caller/lower-law review found no blocker. Audits were read-only and
+performed no new proof/native execution.
+
+| Original suffix | Result | Seal SHA-256 |
+| --- | --- | --- |
+| `201005Z-join-f6842d09` | 2,627 checks: no failure, 10 valid implicit unreachable, reached cover; 46.871 s | `e8c05bc1b12837354bef3593296f557884fb44dd921444204e267663442e7bb5` |
+| `201105Z-negative-7d8ab2cb` | 2,624 checks: only the designated displaced-retirement claim fails; 18.910 s | `62f3606b0186f32414727c550fe807bf250c01d6ef2f347170b6f675b2f22089` |
+| `201134Z-body-control-315ece48` | Resealed actual displaced-retirement mutation rejected | `c3fc88a4106aeda423d7a185495d115c96728ff6e41ad528a1bfc63e38433bb8` |
+| `201135Z-native-48883610` | Six scenarios/twelve source-selected client executions pass | `f61284368f783e370a3573166989985bc17871ec56ae5b27299231bb5c3686e9` |
+| `ashroot-stable-rows-native-5834701a` | Three full-SDK Hylix integrations, five selected ownership histories and existing fatal-boundary witness pass | `7518c81694546cdfe6192f5958e3cc55e4acbf3fb5d2d82f1bd3a78ae82ba228` |
+
+The first four names have prefix `verification/tmp/ashroot-rebuild-owner-20261107T`
+in `playground/verification-20261107-14/h-rebuild/`; the final one is directly
+under that producer's `verification/tmp/`. The five-original map
+`verification/tmp/ashroot-rebuild-owner-originals.json` has SHA-256
+`58fdba9db99687cb85fd96b56b0fa0d366da808f1418cd14b15c691fe420d54e`.
+The positive source inventory has 15 obligations including one reached cover;
+the negative has 14, with exactly its designated failure. Eight admission tests,
+2,235 documentation links and current research indexes pass. Earlier complete
+Recode formal attempts remain unqualified and export no contract; the source
+history is not relabeled by the successful smaller handoff proof. Reviewed
+generated output is removed during cleanup; authored source and these original
+identities remain.
