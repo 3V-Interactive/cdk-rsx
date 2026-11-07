@@ -126,6 +126,12 @@ class AuthoredInventory(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, 'lack explicit helper registration'):
             inventory.required('fixture', {'proofs::a'}, manifest=data, proof_root=self.root)
 
+    def test_authored_debug_assertion_cannot_silently_escape_the_macro_inventory(self):
+        data = self.manifest('fn a() { assert!(true); debug_assert!(false); }',
+                             {'proofs::a': ['case.rs::a']})
+        with self.assertRaisesRegex(RuntimeError, 'debug assertions need explicit'):
+            inventory.required('fixture', {'proofs::a'}, manifest=data, proof_root=self.root)
+
     def test_other_explicit_entrypoint_is_not_a_helper_but_cannot_leak_into_this_report(self):
         data = self.manifest('#[kani::proof] fn a() { assert!(true); } '
                              '#[kani::proof] fn negative() { assert!(false); }',

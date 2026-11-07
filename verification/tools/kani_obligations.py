@@ -88,6 +88,9 @@ def source_obligations(path, name=None):
     result = []
     for index, token in enumerate(items):
         require(token.text != 'macro_rules', 'expand proof macros explicitly before registration')
+        require(not (token.text in ('debug_assert', 'debug_assert_eq', 'debug_assert_ne') and
+                     index + 1 < len(items) and items[index + 1].text == '!'),
+                'authored debug assertions need explicit unconditional semantic registration')
         if token.text not in ('assert', 'assert_eq', 'assert_ne', 'cover'):
             continue
         if index + 2 >= len(items) or items[index + 1].text != '!':
