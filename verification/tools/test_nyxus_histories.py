@@ -25,7 +25,9 @@ class HistoriesProbeTests(unittest.TestCase):
         for statement in ('(*page).live_spans += 1;', '(*page).live_spans -= 1;'):
             self.assertEqual(source.count(statement), 1)
             self.assertEqual(root.count(statement), 1)
-        self.assertNotIn('#[trusted]', root)
+        self.assertEqual(lane.trusted_items.trusted_functions(root), ['issue_counter', 'return_counter'])
+        self.assertNotIn('#[ensures', root)
+        self.assertNotIn('#[requires', root)
         proof = lane.sources()['src/ledger.rs'].decode()
         self.assertIn('Perm::from_mut(image)', proof)
         self.assertIn('(**pool).free.remove_ghost(&key)', proof)
