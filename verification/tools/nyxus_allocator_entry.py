@@ -23,7 +23,7 @@ PIN_PATH = Path(__file__).with_suffix('.toml')
 ENTRY = ROOT / 'cdk-rsx/ver1/crates/cdk-rsx-engine-nyxus/src/allocator.rs'
 TRANSIENT = kani.PLATFORM / 'transient.rs'
 ALLOCATION = kani.PLATFORM / 'allocation.rs'
-SUITES = {'zero': ('zero_size_valid_alignments', ('zero_layouts',), ('install', 'leave')),
+SUITES = {'zero': ('zero_size_valid_alignments', ('zero_layouts', 'construct_empty', 'resize_empty'), ()),
           'same-run': ('owning_direct_same_run', ('direct_same_run',), ('install', 'leave', 'with', 'release_pages', 'retire_run'))}
 SCOPE = ('native64 little-endian, exact Nyxus Allocator allocate/deallocate/grow/grow_zeroed/shrink and resize; '
          'exact native backend allocate/deallocate/resize item bodies and complete actual HintedHeap/WritePriority; '

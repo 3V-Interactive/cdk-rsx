@@ -1,22 +1,42 @@
 use core::cell::UnsafeCell;
 
+// Empty allocations naturally own no physical run and require no installed
+// Heap context. This noncopy owner keeps the actual returned slice metadata.
+struct Empty { bytes: NonNull<[u8]>, layout: Layout }
+impl Empty {
+    fn construct_empty(layout: Layout, zeroed: bool) -> Self {
+        assert!(layout.size() == 0);
+        let bytes = if zeroed { Nyxus.allocate_zeroed(layout) } else { Nyxus.allocate(layout) }.unwrap();
+        Self { bytes, layout }
+    }
+    fn resize_empty(mut self, new: Layout, zeroed: bool) -> Self {
+        assert!(new.size() == 0);
+        self.bytes = unsafe {
+            if zeroed { Nyxus.grow_zeroed(self.bytes.cast(), self.layout, new) }
+            else { Nyxus.grow(self.bytes.cast(), self.layout, new) }
+        }.unwrap();
+        self.layout = new;
+        self
+    }
+}
+impl Drop for Empty {
+    fn drop(&mut self) { unsafe { Nyxus.deallocate(self.bytes.cast(), self.layout) }; }
+}
+
 fn zero_layouts(power: u8) {
     let alignment = 1usize << (power % 64);
     let layout = Layout::from_size_align(0, alignment).unwrap();
-    let mut state = UnsafeCell::new(backend::State::new(0));
-    let scope = backend::Scope::install(&mut state);
-    let plain = scope.allocate(layout, false);
-    let zeroed = scope.allocate(layout, true);
-    assert!((plain.pointer.addr().get() & (alignment - 1)) == 0);
-    assert!((zeroed.pointer.addr().get() & (alignment - 1)) == 0);
-    assert!(scope.counts() == (0, 0), "zero-sized entry never acquires physical storage");
+    let plain = Empty::construct_empty(layout, false);
+    let zeroed = Empty::construct_empty(layout, true);
+    assert!((plain.bytes.cast::<u8>().addr().get() & (alignment - 1)) == 0);
+    assert!((zeroed.bytes.cast::<u8>().addr().get() & (alignment - 1)) == 0);
+    assert!(plain.bytes.len() == 0 && zeroed.bytes.len() == 0);
     let next = Layout::from_size_align(0, 1).unwrap();
-    let plain = plain.resize(next, false).ok().unwrap();
-    let zeroed = zeroed.resize(next, true).ok().unwrap();
+    let plain = plain.resize_empty(next, false);
+    let zeroed = zeroed.resize_empty(next, true);
     assert!(plain.layout.size() == 0 && zeroed.layout.size() == 0);
     drop(plain); drop(zeroed);
-    assert!(scope.counts() == (0, 0));
-    drop(scope);
+    assert!(backend::inactive(), "zero-sized entry needs no physical context or storage");
 }
 
 fn direct_same_run(old_size: u8, next_size: u8, values: [u8; 16], mask: u16) {
