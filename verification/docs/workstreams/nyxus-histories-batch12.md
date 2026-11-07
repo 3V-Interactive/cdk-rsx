@@ -177,7 +177,7 @@ The native executable SHA-256 is
 `0158aca8f47be48fa719b8f24d8a42446b866a73e9ef3b2da25578aec0bb2c65`.
 Why3 remains at five seconds, depth six and one job; translation/proof process
 limits remain 180/240 seconds. Kani remains at ninety seconds, unwind four,
-with all default safety and unwinding checks. No timeout is admitted. The
+with all default safety and unwinding checks. No process timeout is admitted. The
 32 independent lane unit methods and 163 focused shared validation tests pass;
 documentation links, research index and diff checks pass. At handoff there are
 zero owned tool jobs and the lane lease is free.

@@ -6,7 +6,7 @@ in parallel. Full data-structure functionality follows, then Ashroot integrity.
 Unrelated protocol, workflow and cryptographic breadth remains deferred.
 
 This is a priority and acceptance map, not a new proof result. The
-[foundation map](foundation.md) and [current batch report](parallel-batch11.md) retain
+[foundation map](foundation.md) and [current batch report](parallel-batch12.md) retain
 the exact qualified sources, bounds, imported laws and remaining gaps. Measure
 progress against the guarantees below; proof-file and tool-test counts do not
 measure application correctness.
@@ -20,6 +20,14 @@ resources, source projections and explicit lower laws; these are components of
 the guarantees below, not complete allocator, engine, Store or upgrade proofs.
 It also checks parent destruction/descendant enqueue and a separate leaf drain;
 the combined recursive converter remains open.
+
+The [twelfth batch](parallel-batch12.md) adds scoped natural cleanup, metadata and
+directory induction, consuming-cursor and generic split/publication contracts,
+emitted ownership, allocator entry/tail and local ticket/header transitions,
+and Ashroot owning/callback/grouped-deletion components. It preserves the supplied
+resource, codec, comparator and backend premises. Physical provider construction,
+full allocator histories and complete owning-frame/migration composition remain
+priorities; the local ticket ledger alone grants no whole-page authority.
 
 ## Required public guarantees
 
@@ -55,7 +63,7 @@ interpretation inputs; SDK admission cannot infer arbitrary business intent.
 | Growth preserves live objects | Capacity arithmetic, selected stable I/O and resize clients | Actual Wasm offset stability and Vec relocation/quiescence, with permissions transported or reconstructed correctly |
 | Fresh allocation → use → final release | Buddy owned spans, slab tickets, split/coalesce, fresh class-0 initialization and selected same-image singleton final return | General span/provider construction, complete live/free invariants, all-class allocation/release composition and actual owning Vec/Box caller; the selected final-return contract retains supplied ownership and native projection |
 | Engine storage → durable record bytes | Hylix pool/dirty/cache/codec components and checked one-image copy scheduler; stable lease, Minima byte publication and projected inline page-resource histories | One actual physical stable domain, provider/cache/payload refinement, general codec/reopen laws and complete flush; Minima mutable Rc/RefCell and automatic Drop refinement remain open |
-| Store ownership → scoped typed access | Directory/epoch, actual bounded child transitions and decoded-record Any/take/flush/transfer/retirement components | Derive public Core/frame/tree ownership and global loan premises; close provider TLS, complete decode/miss paths, nonempty finish and natural Context destruction, then compose retirement and conversion |
+| Store ownership → scoped typed access | Directory/epoch, actual bounded child transitions, decoded-record handoffs, selected natural cleanup and one supplied clean read frame | Derive public owning Core/frame/tree and global loan premises; close provider completion, complete decode/miss paths and nonempty owning finish, then compose retirement and conversion |
 
 Prove initialization and invariant preservation for arbitrary admitted operation
 histories where feasible. Fixed layouts, supplied owners and bounded histories
@@ -122,6 +130,10 @@ preparation, primary installation and index commit for three logical IDs under
 explicit lawful backend effects. Physical backend and public Store refinement,
 owning rows, general cardinality, cascades and rebuilds remain open. These and
 the earlier conditional index-delta laws are not a complete database proof.
+Batch 12 adds the actual SetNull metadata arm, finite grouped nullable preparation
+and commit/refusal cases, an owning Entry-law client and public callback buffer
+release. The supplied models and plans do not close physical backend ownership,
+arbitrary graph planning or complete migration rebuilds.
 
 All work keeps source correspondence, reachable positive cases, independent
 negative controls and explicit trusted leaves. Proof annotations remain outside

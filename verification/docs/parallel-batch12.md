@@ -69,7 +69,7 @@ servers, state and leases.
 
 All thirteen isolated worktrees and SDK clones were provisioned from plan commit
 `42653b2b4e98e3f829b4f657b4fdf6cf7b487635`, with separate mutable proof/native
-caches and the same admitted immutable tools. Four workers advance the lanes in
+caches and the same admitted immutable tools. Four workers advanced the lanes in
 turn; completion below refers to a reviewed result set, not closure of its whole
 ranked target. The previous completed checkpoint is [batch 11](parallel-batch11.md).
 
@@ -84,20 +84,23 @@ ranked target. The previous completed checkpoint is [batch 11](parallel-batch11.
 | G | [Generated owning fields](workstreams/generated-owners-batch12.md): ten originals independently reconsumed at producer `d7c812a14fd0bed15aaf91c92cbc663c4d53f95e`; merged as `96b6871c8`. Authenticated emitted Pair/Empty methods, actual loan control and natural cleanup pass 49 assertions and five covers; exact raw-Drop/source controls and six native cases remain separate. | Formal arities zero/two, two Box-backed Storage slots and explicit unsafe ownership/Codec leaves. The marker certifies fieldwise retirement; actual derived retirement performs it. Arbitrary arity/recursion, physical Arena refinement, full Store/provider and IC rollback remain open. |
 | H | [Minima directories](workstreams/minima-wrappers-batch12.md): five originals independently reconsumed at producer `495216378cbe90d54c972dc29af6bffe104488be`; merged as `f2b5174cf`. Complete new/get/push/truncate preserve the arbitrary inline/spill sequence and unused inline entries: seven files, 29 goals and 36 leaves. | Explicit Copy-repeat normalization, four private Page/std laws and Global allocator seam. Physical page ownership and actual mutable Rc/RefCell/shared-provider refinement remain open; complete-SDK native cases and three capped graph pilots retain separate scopes. |
 | I | [Generic tree split and publication](workstreams/tree-publication-batch12.md): eight originals independently reconsumed at producer `60aef1f2ddd710b1036a8d05c60520038f7d8626`; merged as `7a2529e80`. Actual generic-width split/root-tail callers conserve supplied existing-edge fragments and exterior byte/logical frames: 58 reports, 248 goals and 547 leaves. | Source specialization, successful byte Storage and complete same-origin codec/owner interpretation. Fresh node/parent-edge physical authority, arbitrary `open_entry` shift, complete tree ordering/history, rotations/merge/collapse and allocator/Arena refinement remain open. |
+| J | [Nyxus local resource histories](workstreams/nyxus-histories-batch12.md): seventeen originals and their aggregate independently reconsumed at producer `51524ce81cb2f40a3feba9dc4efe9a0772a3ea7a`; merged as `4ab14f7c4`. Real supplied byte capabilities move through tickets and a metadata ledger; local band-0 prepend preserves header/bin frames: eight reports, 89 goals and 283 leaves. | Counter/issued-identity-ledger correspondence is a caller premise. Header/image embedding, authoritative all-ticket/pool branding, PageSource, global forest/list membership, sole-page authority and raw/Rust-alias/Wasm bridges remain open. Six semantic negatives, erasures, move/source controls, two OPEN diagnostics, Kani counters and sixteen native histories retain distinct outcomes. |
 | K | [Hylix descriptor replacement](workstreams/hylix-histories-batch12.md): five originals independently reconsumed at producer `c4abdaa662798fb2bf6f27cce52fd4bed60ea40f`; merged as `433e5ce15`. Exact relinking plus a checked replacement client preserves reciprocal links, domain/exterior metadata and protected-island geometry: 43 goals and 51 leaves. | Exclusive descriptor-map/read-write-success projection and three private std laws. Numeric namespace conveys no physical capability; actual cache/provider, allocator construction, full claim/retire/publish and arbitrary physical histories remain open. |
 | L | [Allocator entry and resize tail](workstreams/allocator-entry-batch12.md): twelve originals and their aggregate independently reconsumed at producer `eec2e979835fff9375876cc869dcf89c8217ef05`; merged as `8ce1b6ac4`. Zero-size entry checks all 64×64 alignment pairs; the generic supplied-allocation tail closes 47 goals. | The tail consumes a supplied image loan and next allocation. Nonempty backend dispatch, prefix preservation, owner transfer and alignment remain open; five original raw targets are unproved. Native full-SDK cases and the capped nonempty pilot retain separate scopes. |
 | M | [SetNull and grouped deletion](workstreams/relationship-delete-batch12.md): eleven originals independently reconsumed at producer `22bcb4c54521ea63e35e920cfab1c0dd5603baf1`; merged as `41053c413`. The actual SetNull arm closes 35 goals/76 leaves; separate three-row grouped preparation/commit and refusals have actual source callers, with five native public DB/planner cases. | Lawful comparator/container models, representable geometry, pure hook and finite backend/index laws. Complete graph/frontier/termination induction, general Cascade/Restrict closure, owning physical rows/backend/Store refinement and postcommit failures remain open. |
 
-Nyxus allocation histories remain in progress. All thirteen lanes have started.
+All thirteen reviewed result sets are merged. Each retains the boundaries above;
+this completes the batch rather than a whole-runtime correctness theorem.
 Shared-slice admission reconstructs
 complete canonical declarations and stages. Store and WorkingSet environment
 hardening was independently reviewed and replayed at
 `6cc06ace6a792184fefbd55a715281bba09c7e11`: eight Store and nine WorkingSet
 artifacts retain the same scopes, with complete deterministic subprocess
 environments. That follow-up merged as `145b7d9a8`; the initial identities above
-remain historical. All 230 focused integration tests pass. The Hylix, tree and
+remain historical. All 262 focused integration tests pass. The Hylix, tree and
 generated-owner synthetic native fixtures use private provisioned SDK boundaries;
 integration setup fixes leave qualified proof/runner algorithms unchanged.
-The twelve merged
-lanes' worktrees and generated evidence are removed after audit. No SDK
-implementation changed. Runtime-fix counter: **2**.
+All producer and unit-only worktrees, SDK clones, branches and generated evidence
+were removed after review. The complete verification-tool suite and final
+repository checks are the remaining integration checks. No product implementation
+changed. Runtime-fix counter: **2**.
