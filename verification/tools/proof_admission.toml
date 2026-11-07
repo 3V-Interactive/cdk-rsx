@@ -743,6 +743,10 @@ files."final-slab-return/creusot/slab_projection.rs" = [
 ]
 
 # Explicit non-Kani populations captured by mixed-tool source manifests.
+files."minima-bulk/kani/resources.rs" = [
+  ["assume", "supplied_image", "9eaf55232f9e3b412295aa699d99985ad3d5a887929f5fde7d6396e20709346c", "Only the independently supplied exclusive initialized five-page image shape; no byte content, metadata or desired transition result is assumed."],
+]
+
 [non_kani]
 "ashroot-stable-rows/native/main.rs" = "Complete-SDK native owning-carrier witness, not a Kani assertion population."
 "minima-mapping/creusot/clients.rs" = "Raw erasure-target algorithm and checked Creusot clients; not a Kani harness population."
