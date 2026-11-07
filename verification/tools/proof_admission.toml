@@ -747,6 +747,8 @@ files."page-pool/shared/count_model.rs" = [
 "migration-reuse/join.rs" = "Native-only complete five-row source caller; no formal whole-migration export."
 "migration-reuse/native.rs" = "Finite native complete-caller scenarios, not Kani assertions or a formal proof."
 
+"ashroot-rebuild-owner/native.rs" = "Finite native source-selected borrowed recode/rebuild ownership scenarios, not a Kani assertion population."
+
 # Exact authored assertions checked by const evaluation or guarding an unselected call.
 [assertion_exclusions]
 "allocator/kani/buddy_support.rs" = [
