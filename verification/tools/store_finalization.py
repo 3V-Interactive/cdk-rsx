@@ -4,7 +4,6 @@ from pathlib import Path
 import json
 import hashlib
 import os
-import re
 import argparse
 import datetime
 import fcntl
@@ -18,7 +17,8 @@ import store_completion as completion
 import store_dirty as native_lower
 import store_records as lower
 import kani
-from provider_resource import complete_item
+import recorded_process
+from rust_source import complete_item
 ROOT=kani.ROOT
 PROOFS=ROOT/'verification/proofs/store-finalization'
 STORE=lower.STORE
@@ -131,8 +131,8 @@ def manifest():
     require(set(data['files'])==set(physical),'authored proof population differs')
     for name,path in physical.items():
         require(run_receipt.regular(path) and kani.sha(path)==data['files'][name],'authored proof pins differ')
-        require(re.search(r'\b(?:kani\s*::\s*(?:assume|stub|stub_verified|requires|ensures|modifies)|trusted|extern_spec)\b',path.read_text()) is None,'unchecked premise in authored proof')
     for name,digest in data['products'].items():require(run_receipt.regular(ROOT/name) and kani.sha(ROOT/name)==digest,'production source pin differs')
+    kani.kani_obligations.manifest_obligations(data)
     return data
 
 def inputs():
@@ -187,7 +187,7 @@ def run(suite):
     for name,data in staged.items():(out/name).write_bytes(data)
     data=declaration(out,suite,identity,tools,staged);receipt=run_receipt.write(ROOT,out,data)
     print('STORE_FINALIZATION_RUN',suite,out,flush=True)
-    code=native_lower.process(out,'run',data['command'],data['environment'],180)
+    code=recorded_process.run(out,'run',data['command'],data['environment'],180,description='Store finalization')
     receipt.verify();require(snapshot()==before,'source changed during producer');verify_stage(out,suite);kani.kani_install.verify(tools,kani.TEMP)
     kani.validate_diagnostics((out/'run.log').read_text());summary=validate(out,suite,code)
     qualification={'suite':suite,'exit':code,'summary':summary}
@@ -232,7 +232,7 @@ def audit(output,seal):
         except RuntimeError as error:require(str(error)=='Store finalization: canonical stage differs','wrong audited body rejection')
         else:raise RuntimeError('audited changed finalizer was admitted')
     else:
-        verify_stage(out,suite);code=native_lower.process_record(out,'run',command(out,suite),180,environment())
+        verify_stage(out,suite);code=recorded_process.verify(out,'run',command(out,suite),180,environment(),description='Store finalization')
         kani.validate_diagnostics((out/'run.log').read_text());summary=validate(out,suite,code)
         require(record['kind']==PREFIX+'kani' and record['qualification']=={'suite':suite,'exit':code,'summary':summary},'audited formal qualification differs')
     require(run_receipt.checkout(ROOT)==identity,'audited checkout changed');checkpoint_seal.verify(out,seal,factory=identity['factory'],sdk=identity['sdk'],tools=tools)
