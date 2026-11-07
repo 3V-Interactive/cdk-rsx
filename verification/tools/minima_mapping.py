@@ -22,7 +22,7 @@ EXPECTED={
     'impl_HylixMemory/read/proof.json':"vc_read'0",
     'impl_HylixMemory/write/proof.json':"vc_write'0",
     **{'image/impl_Image/'+name+'/proof.json':'vc_'+name for name in ('read','write')},
-    **{'model/'+name+'/proof.json':'vc_'+name for name in ('chunk_geometry','write_step')},
+    **{'model/'+name+'/proof.json':'vc_'+name for name in ('chunk_geometry','write_step','whole_sequence','read_step')},
     'clients/noncontiguous_owner_rejoin/proof.json':'vc_noncontiguous_owner_rejoin',
     'impl_Clone_for_Page/clone/proof.json':'vc_clone_Page',
     'impl_Debug_for_Error/fmt/proof.json':'vc_fmt_Error',
@@ -160,13 +160,23 @@ def read_body(text):
     text=text.replace('while !out.is_empty() {','''#[invariant(out@.len() <= *total)]
         #[invariant(at@ + out@.len() == *start + *total)]
         #[invariant(at@ <= authority.linear@.len()*BLOCK_BYTES@)]
+        #[invariant(*start <= at@ && at@-*start <= (^*initial_out)@.len())]
         #[invariant(forall<i> 0 <= i && i < at@-*start ==> (^*initial_out)@[i] == memory.bytes@[model::origin(authority.linear@,*start+i)])]
-        #[invariant((^*initial_out)@.subsequence(at@-*start,*total) == (^out)@)]
+        #[invariant((^*initial_out)@.subsequence(at@-*start,(^*initial_out)@.len()) == (^out)@)]
         #[variant(out@.len())]
         while !out.is_empty() {''')
     anchor='memory.read(page.physical * BLOCK_BYTES + offset, &mut out[..len])?;'
+    text=text.replace('        #[invariant(out@.len() <= *total)]','''        proof_assert!({model::whole_sequence((^*initial_out)@);(^*initial_out)@.subsequence(0,(^*initial_out)@.len()) == (^*initial_out)@});
+        #[invariant(out@.len() <= *total)]''')
     text=text.replace(anchor,'''proof_assert!({model::chunk_geometry(authority.linear@,memory.bytes@.len(),at@,len@);true});
+            let previous = snapshot!(out);
             '''+anchor)
+    text=text.replace('out = &mut out[len..];','''out = &mut out[len..];
+            proof_assert!(forall<i> 0 <= i && i < len@ ==> (^*previous)@[i] == memory.bytes@[model::origin(authority.linear@,at@+i)]);
+            proof_assert!({model::read_step((^*initial_out)@,(^*previous)@,(^out)@,at@-*start,len@,memory.bytes@,authority.linear@,*start);
+                at@-*start+len@ <= (^*initial_out)@.len()
+                && (forall<i> 0 <= i && i < at@-*start+len@ ==> (^*initial_out)@[i] == memory.bytes@[model::origin(authority.linear@,*start+i)])
+                && (^*initial_out)@.subsequence(at@-*start+len@,(^*initial_out)@.len()) == (^out)@});''')
     return text
 
 def write_body(text):
@@ -188,7 +198,8 @@ def write_body(text):
     text=text.replace(anchor,'''proof_assert!({model::chunk_geometry(authority.linear@,memory.bytes@.len(),at@,len@);true});
             let middle = snapshot!(memory.bytes@);
             '''+anchor+'''
-            proof_assert!({model::write_step(*before,*middle,memory.bytes@,authority.linear@,*start,*payload,at@-*start,len@);true});''')
+            proof_assert!({model::write_step(*before,*middle,memory.bytes@,authority.linear@,*start,*payload,at@-*start,len@);
+                model::written(*before,memory.bytes@,authority.linear@,*start,*payload,at@-*start+len@)});''')
     return text
 
 def staged(suite):
