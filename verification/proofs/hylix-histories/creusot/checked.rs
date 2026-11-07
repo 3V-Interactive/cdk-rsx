@@ -4,10 +4,10 @@ impl Graph {
  // Checked lower map seam. It is not the production cache/WorkingSet.
  #[requires(self.rows@.contains(at@))]
  #[ensures(result==self.rows@[at@])]
- pub(super) fn slab(&self,at:u64)->Slab {*self.rows.get(&at).unwrap()}
+ pub(super) fn slab(&self,at:u64)->Slab {*map_get(&self.rows,&at).unwrap()}
  #[ensures((^self).rows@==self.rows@.insert(at@,slab))]
  #[ensures((^self).origin==self.origin)]
- pub(super) fn save_slab(&mut self,at:u64,slab:Slab) {self.rows.insert(at,slab);}
+ pub(super) fn save_slab(&mut self,at:u64,slab:Slab) {map_insert(&mut self.rows,at,slab);}
  #[ensures(result==value)]
  pub(super) fn must(&self,value:Slab)->Slab {value}
  #[erasure(Graph::link_extent)]
