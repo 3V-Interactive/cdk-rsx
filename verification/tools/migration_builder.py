@@ -34,7 +34,7 @@ EXPECTED={name+'/proof.json':'vc_'+goal for name,goal in (
     ('model/sum_step','sum_step'),('model/sum_nonnegative','sum_nonnegative'),
     ('model/sum_append','sum_append'),('model/sum_prefix','sum_prefix'),('model/node_frame','node_frame_S'),
     ('model/interleave_frame','interleave_frame_S'),('model/append_branch','append_branch_S'),('model/sequence_join','sequence_join_T'),
-    ('proof/checked_bounds','checked_bounds'),('proof/power_geometry','power_geometry'),('proof/checked_sizes','checked_sizes'),
+    ('proof/checked_bounds','checked_bounds'),('proof/power_geometry','power_geometry'),('proof/child_shapes','child_shapes'),('proof/checked_sizes','checked_sizes'),
     ('proof/joined_distribution','joined_distribution'),('proof/uniform_sum','uniform_sum'),('proof/distribution_sum','distribution_sum'),
     ('proof/checked_build',"checked_build_S'0"),
     ('proof/witness/reachable_different_shapes','reachable_different_shapes'),
@@ -71,7 +71,7 @@ def annotated_build():
     source=specialized_build()
     body=source[source.index('{')+1:source.rindex('}')]
     body=body.replace('child_sizes_source(','checked_sizes(').replace('build_source(','checked_build(')
-    body='\n    let input=snapshot!(next.contents());\n    let before_storage=snapshot!(*storage);\n'+body
+    body='\n    let input=snapshot!(next.contents());\n    let before_storage=snapshot!(*storage);\n    proof_assert!(input.subsequence(0,input.len()).ext_eq(*input));\n'+body
     body=body.replace('        for _ in 0..count {','''        #[invariant(next.valid() && storage.valid())]
         #[invariant(*storage==*before_storage)]
         #[invariant(node.children@.len()==0 && node.entries@.len()==produced.len())]
@@ -95,14 +95,19 @@ def annotated_build():
             let old_node=snapshot!(node);
             let current_storage=snapshot!(*storage);
             let prefix=snapshot!(sum(all.subsequence(0,index@))+(if index==0usize{0}else{index@-1}));
+            proof_assert!(index@==node.children@.len() && index@<all.len() && size==all[index@]);
             proof_assert!({sum_step(*all,index@);sum_prefix(*all,index@+1);sum(all.subsequence(0,index@+1))<=sum(*all)});
+            proof_assert!(*prefix+(if index==0usize{0}else{1})+size@<=count@);
 ''')
     body=body.replace('                node.entries.push(next.take());','''                node.entries.push(next.take());
                 proof_assert!({sequence_join(*input,*prefix,1);next.contents()==input.subsequence(*prefix+1,input.len())});''')
     body=body.replace('                .push(checked_build(fanout,height - 1,size,false,next,storage));','''                .push(checked_build(fanout,height - 1,size,false,next,storage));
             proof_assert!({node_frame(*old_node,*current_storage,*storage);node_sequence(*old_node,*storage)==node_sequence(*old_node,*current_storage)});
+            proof_assert!(storage.sequence(node.children@[index@])==input.subsequence(*prefix+(if index==0usize{0}else{1}),*prefix+(if index==0usize{0}else{1})+size@));
+            proof_assert!(index>0usize ==> node.entries@[index@-1]==input[*prefix]);
             proof_assert!({if index>0usize {append_branch(old_node.entries@,old_node.children@,node.entries@[index@-1],node.children@[index@],*storage);} true});
             proof_assert!({sequence_join(*input,*prefix+(if index==0usize{0}else{1}),size@); true});
+            proof_assert!(node_sequence(node,*storage).ext_eq(input.subsequence(0,sum(all.subsequence(0,index@+1))+index@)));
             proof_assert!(valid_node(node,*storage));''')
     return (PROOFS/'build.rs').read_text().replace('BUILD_ATTRS',(PROOFS/'build.attrs').read_text()).replace('BUILD_BODY',body)
 
@@ -114,7 +119,13 @@ def sources(suite):
     checked_bounds=items['bounds'].replace('fn bounds(','pub fn checked_bounds(',1)
     checked_bounds=checked_bounds.replace('    (\n','    proof_assert!({power_geometry(fanout@/2,height@+1);true});\n    (\n',1)
     checked_sizes=items['child_sizes'].replace('fn child_sizes(','pub fn checked_sizes(',1).replace('bounds(fanout, height - 1)','checked_bounds(fanout, height - 1)')
-    checked_sizes=checked_sizes.replace('    let (min_child, max_child)', '    proof_assert!({power_geometry(fanout@/2,height@+1);power_geometry(fanout@/2,height@);power_geometry(fanout@,height@+1);true});\n    let (min_child, max_child)',1)
+    checked_sizes=checked_sizes.replace('    let (min_child, max_child)', '    proof_assert!({power_geometry(fanout@/2,height@+1);power_geometry(fanout@/2,height@);power_geometry(fanout@,height@+1);child_shapes(fanout,height,count,root);true});\n    let (min_child, max_child)',1)
+    anchor='    let minimum_children ='
+    geometry='''    proof_assert!(2*(min_child@+1)<=max_child@+1 && max_child@<=u64::MAX@);
+    proof_assert!(count@+1<=fanout@*(max_child@+1));
+    proof_assert!(if root {max_child@<count@} else {fanout@/2*(min_child@+1)<=count@+1});
+'''
+    checked_sizes=checked_sizes.replace(anchor,geometry+anchor,1)
     proof=(PROOFS/'geometry.rs').read_text().replace('BOUNDS_ITEM',checked_bounds).replace('SIZES_ITEM',checked_sizes)+annotated_build()+'\n#[path="witness.rs"]mod witness;\n'
     if suite=='erasure':proof=proof.replace('if index != 0 {','if index == 0 {',1)
     return {'src/lib.rs':root.encode(),'src/proof.rs':proof.encode(),
