@@ -13,8 +13,11 @@ from executed proof qualifications and generated run output.
 
 Use the [memory-integrity priority](../docs/memory-integrity.md),
 [foundation map](../docs/foundation.md) and
-[batch-12 report](../docs/parallel-batch12.md) for current priorities, the
-maintained dependency frontier and reviewed results. The dated packets and their
+[batch-13 report](../docs/parallel-batch13.md) for current priorities, the
+maintained dependency frontier and all ten reviewed/merged components. Final
+combined integration qualification is pending; the
+[batch-12 report](../docs/parallel-batch12.md) preserves the preceding completed
+checkpoint. The dated packets and their
 batch proposals retain their original source identities and historical scope.
 Keep generated results, copied snapshots, traces and archives out of this tree;
 use ignored verification scratch and preserve useful findings in authored notes.

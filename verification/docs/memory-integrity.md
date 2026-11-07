@@ -6,7 +6,7 @@ in parallel. Full data-structure functionality follows, then Ashroot integrity.
 Unrelated protocol, workflow and cryptographic breadth remains deferred.
 
 This is a priority and acceptance map, not a new proof result. The
-[foundation map](foundation.md) and [current batch report](parallel-batch12.md) retain
+[foundation map](foundation.md) and [current batch report](parallel-batch13.md) retain
 the exact qualified sources, bounds, imported laws and remaining gaps. Measure
 progress against the guarantees below; proof-file and tool-test counts do not
 measure application correctness.
@@ -28,6 +28,16 @@ and Ashroot owning/callback/grouped-deletion components. It preserves the suppli
 resource, codec, comparator and backend premises. Physical provider construction,
 full allocator histories and complete owning-frame/migration composition remain
 priorities; the local ticket ledger alone grants no whole-page authority.
+
+All ten [batch-13 lanes](parallel-batch13.md#integration-status) are independently
+reviewed and merged; final combined integration qualification is pending. They
+add exact ChildMap prefix removal, populated Nyxus slab hooks/selected owning
+reuse, complete projected Minima byte loops, Hylix cache-failure/coalescing joins,
+actual dirty Store guards and recursive logical target construction. Ashroot
+adds stable owning-adapter clients and actual bounded rebuild/validation/reverse
+dispatch. These retain their supplied resources, exclusive projections and lower
+laws; none supplies a complete physical allocator, engine, Store or upgrade proof.
+No product implementation changed and the runtime-fix counter remains **2**.
 
 ## Required public guarantees
 
@@ -61,9 +71,9 @@ interpretation inputs; SDK admission cannot infer arbitrary business intent.
 | --- | --- | --- |
 | Actual byte owner → Pool → Runtime and retained/Nyxus PageSource adapters | Checked page authority, native byte resources and committed Runtime claim chain | Built-in provider authority, sparse payload transport, distinct owner-domain handoffs, live-byte frames and exclusive release capability |
 | Growth preserves live objects | Capacity arithmetic, selected stable I/O and resize clients | Actual Wasm offset stability and Vec relocation/quiescence, with permissions transported or reconstructed correctly |
-| Fresh allocation → use → final release | Buddy owned spans, slab tickets, split/coalesce, fresh class-0 initialization and selected same-image singleton final return | General span/provider construction, complete live/free invariants, all-class allocation/release composition and actual owning Vec/Box caller; the selected final-return contract retains supplied ownership and native projection |
-| Engine storage → durable record bytes | Hylix pool/dirty/cache/codec components and checked one-image copy scheduler; stable lease, Minima byte publication and projected inline page-resource histories | One actual physical stable domain, provider/cache/payload refinement, general codec/reopen laws and complete flush; Minima mutable Rc/RefCell and automatic Drop refinement remain open |
-| Store ownership → scoped typed access | Directory/epoch, actual bounded child transitions, decoded-record handoffs, selected natural cleanup and one supplied clean read frame | Derive public owning Core/frame/tree and global loan premises; close provider completion, complete decode/miss paths and nonempty owning finish, then compose retirement and conversion |
+| Fresh allocation → use → final release | Buddy/span/ticket components, supplied-image initialization/final return, actual populated slab hooks and selected owning class-0 release/reuse | General issued-span/provider construction and authoritative live/free census, global membership, all-class public allocation/release composition and owning Vec/Box refinement; counts and IDs supply no page permission |
+| Engine storage → durable record bytes | Hylix cache/codec plus selected eviction/failure/retry/finish and complete seven-row coalescing kernels; Minima whole-page/publication/resource histories and arbitrary-map byte loops | One actual physical stable domain, cache/metadata/payload and issuance refinement, general codec/reopen/failure/flush laws; prior header invalidation/final-owner input, mutable Rc/RefCell and automatic Drop remain explicit boundaries |
+| Store ownership → scoped typed access | Directory/epoch and typed child/record/cleanup components; exact finite ChildMap projection and actual bounded dirty miss/guard/flush/refusal callers | Actual ChildMap representation and public owning Core/frame/tree/global loans, general codec/provider entry, retained Context/heterogeneous owning finish, then recursive retirement and conversion |
 
 Prove initialization and invariant preservation for arbitrary admitted operation
 histories where feasible. Fixed layouts, supplied owners and bounded histories
@@ -85,6 +95,13 @@ admission, conversion ordering or the successful-or-old boundary.
 | Converted records → engine finish | No stale decoded owner survives record reuse; moved nested values remain singly owned; dirty payload/allocator publication and retirement complete in the correct order |
 | Finish/rebind → target catalog publication | Publish the target only after successful conversion, required validation, provider completion and app installation; any fatal intermediate failure reaches the installed-upgrade abort boundary |
 | Old data → specified successor data | Check preserved fields, keys, counts, nested values and child identities for field/table/relationship changes; make intentional deletion, filtering and key-collision behavior explicit |
+
+The batch-13 recursive builder derives a target's logical in-order sequence and
+stream suffix under checked shape and explicit successful Storage/Next laws.
+Its source height producer, mapper allocation in that storage, unread-source
+ownership/reuse and total termination remain open. The bounded Ashroot rebuild
+and deferred validation producers likewise do not establish complete owning
+conversion, Store completion or target publication.
 
 Ordinary returned `Err` is not an undo mechanism: Store's `execute_write`
 finishes its frame before returning the callback result. Conversion failures
@@ -134,6 +151,13 @@ Batch 12 adds the actual SetNull metadata arm, finite grouped nullable preparati
 and commit/refusal cases, an owning Entry-law client and public callback buffer
 release. The supplied models and plans do not close physical backend ownership,
 arbitrary graph planning or complete migration rebuilds.
+
+Batch 13 adds actual stable row ownership clients under a two-key affine Map
+law, plus actual rebuild, deferred FK validation and complete three-table
+incoming dispatch under exact three-ID traversal/ordered/backend laws. Fresh
+Box resources establish the owning fixture; metadata IDs do not grant physical
+permissions. Actual packed Map/Arena/Store, arbitrary owning cardinality,
+type admission, graph planning and migration publication remain open.
 
 All work keeps source correspondence, reachable positive cases, independent
 negative controls and explicit trusted leaves. Proof annotations remain outside

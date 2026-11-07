@@ -114,6 +114,24 @@ Keep original result identities; a cleanup test does not requalify a theorem.
 
 ## Git and evidence lifecycle
 
+### Clean native integration checkout
+
+Use a fresh clean factory checkout and SDK clone at the same gitlink for
+combined native qualification. The source-only guards in
+[`hylix_histories.physical_sdk`](../tools/hylix_histories.py) and
+[`ashroot_adapters.physical_native`](../tools/ashroot_adapters.py) require an
+SDK `ver1` source tree with `ver1/.rustup` supplied as a symlink to the existing
+pinned product compiler. Main intentionally keeps that compiler in a real
+directory. Provision an explicit read-only compiler link in the integration
+clone; do not move main's tools or weaken the source-only gate. Keep generated
+targets, caches and evidence in their owned ignored locations.
+
+Freeze and record the integration checkout's factory/SDK identities separately
+from the original producer identities. A fresh native build and its dependency
+closure qualify that checkout; old absolute-path receipts remain historical.
+Artifact reconsumption is review of the original execution, not a new build or
+proof run.
+
 Commit authored proofs, controls, fixtures, tool pins, locks and concise scope
 notes. Store translations, solver sessions, receipts, binaries and copied source
 under ignored `tmp/`; remove them after review. Keep superseded experiments in

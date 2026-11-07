@@ -4,8 +4,11 @@ Authorized on 7 November 2026 from factory
 `55819fcee8d77fe517dd467609c28f9182ad9b1a`, SDK
 `16bbcc1f2f4a312631cad3ce74c6b2f044d09cd3`. The
 [risk research](../research/experiments/2026-11-07-after-batch12-risk-priorities/README.md)
-defines the missing guarantees. Assignments below are work targets, not results.
-The runtime-fix counter starts at **2**.
+defines the missing guarantees. The original assignments below are work targets;
+the reviewed results and remaining frontiers are recorded under
+[integration status](#integration-status). All ten lanes are merged; final
+combined integration qualification is pending. The runtime-fix counter remains
+**2**, with no SDK/product change in this batch.
 
 | Lane | Target and first new source contract |
 | --- | --- |
@@ -63,26 +66,43 @@ branches and generated output after checking root/SDK state, jobs and leases.
 
 ## Integration status
 
-The following original cohorts were independently reviewed before merge. Their
-qualifications retain the original producer identities; integration checks are
-reported separately. These results do not establish whole-runtime correctness.
+All ten original cohorts were independently reviewed and merged through source
+checkpoint `328327938`. Their qualifications retain the original producer
+identities below. **Fresh combined integration qualification is pending**;
+merging, documentation updates and artifact review do not re-execute the proofs
+or qualify a relocated native build. These results do not establish
+whole-runtime correctness.
 
 | Lane | Reviewed producer and merge | New checked scope | Remaining frontier |
 | --- | --- | --- | --- |
 | A | Producer `395a1be4468498492729ed39e4764e32571f00fb`; merge `ff97e54c4` | [ChildMap prefix removal](workstreams/store-childmap-batch13.md): arbitrary finite exclusive scalar projection, 60 goals, exact prefix/directory/pending/exterior effects; separate three-case public owning-key native cohort | Actual BTreeMap/RefCell/Context, physical ownership, populated conversion/recursive retirement and complete provider join |
 | B | Producer `d513d77506546c52c997bccf447f4a3560831946`; merge `4dda0b48b` | [Packed opening/closing](workstreams/tree-deletion-batch13.md): seven actual native64 phase callers, 46 assertions and one reached cover under two concrete source layouts; separate finite strengthen/merge/collapse native cohort | Arbitrary layout/count/position, decoded owners, actual Arena and complete deletion composition |
 | C | Producer `87cc0b663aec7625c78ca99536ab8791b3035cf9`; merge `fb1e508d1` | [Minima byte mapping](workstreams/minima-mapping-batch13.md): exact guard bridge plus complete projected read/write loops, 48 goals and exterior byte frames over arbitrary injective maps; separate three-case full-SDK native cohort | Actual mutable wrappers, physical map issuance/authority, fallible-provider and allocation/retirement refinement |
+| D | Producer `a8b23ee16b3bf79aa8ae10e35f632640ff9bbb4e`; merge `328327938` | [Recursive counted builder](workstreams/migration-builder-batch13.md): actual bounds/child distribution/build under typed stream, successful allocation/frame/fuel laws; 83 goals and constructive lower-law witnesses | Source height admission, real codecs/physical owners, callback allocation and unread-source/reuse composition; total termination |
 | E | Producer `cd9139e662f3f02f39e30b633f3c8bd7217847e1`; merge `943be4b7c` | [Dirty Store guards](workstreams/store-dirty-batch13.md): real miss/decode/native guard/dirty publication and flush/refusal joins, 21 assertions/three covers; separate three-case full public Store/Arena native cohort | Provider-entry seam, retained Context/heterogeneous finish, physical allocator/codec and general histories |
 | F | Producer `5f1f6226e0129e71997740b6eee48d0b99b8b146`; merge `4fcb90e11` | [Cache eviction/refill joins](workstreams/working-set-load-batch13.md): selected actual eviction through failed refill, retry and finish, 25 assertions/two covers; separate fresh production-geometry native cohort | Outer State/FIFO producer, std HashMap/Pool, production geometry and arbitrary physical histories |
+| G | Producer `02dad968eaff784a7c480ebf949f7d161666996d`; merge `ecdc7fa14` | [Populated slab hooks and slot reuse](workstreams/nyxus-slabs-batch13.md): actual local link/unlink across all classes/domains and supplied aligned class-0 owning release/reuse cuts, 90 assertion instances/17 covers; separate public native comparisons | Supplied full-slot census, complete public formal dispatch, global list/issued-span/page authority and raw alias/Wasm bridges |
+| H | Producer `a396f847a2a9b04d2ffd3b12989cc2568cef24a8`; merge `51d371d20` | [Complete coalescing kernels](workstreams/hylix-coalescing-batch13.md): two-sided merge/rebin and valid tail retreat over seven exclusive metadata rows, 52 assertions/four covers and canonical token refusal; separate six-case full-SDK native cohort | Prior header invalidation/final-owner consumption, actual metadata cache/provider, future issuance, arbitrary geometry/history and physical authority |
+| I | Producer `9161141b770a3b2354a368abb88d326be4998cda`; merge `aeb695e26` | [Stable row ownership](workstreams/ashroot-stable-rows-batch13.md): actual adapters/Owners/Owned/ContextLoan over three fresh Box resources and an explicit two-key affine Map law, 25 assertions/five covers; separate packed-Map integrations and fatal-boundary native witness | Actual packed-Map/Arena/Store and whole database/index refinement, arbitrary owning codecs/cardinality, Wasm/IC rollback |
+| J | Producer `f88a50008ef5a63313b8d3fa098385f1ae91334e`; merge `a13d811dd` | [Schema integrity producers](workstreams/ashroot-schema-integrity-batch13.md): actual rebuild, deferred FK validation, metadata flattening and complete three-table incoming fold under three-ID lower laws, 26 assertions/11 covers; separate six-case migration native cohort | Physical traversal/ordered/backend refinement, owning conversion, unused-TypeId projection/type admission, full planner/database and publication |
 
-Semantic negatives and all declared source/erasure controls were admitted
-only with their designated outcome. Integration replayed the 40 focused runner
-tests and added enforcement of every authored tree-transport file pin; the
-original B cohort already bound those contents through complete source receipts.
-The integration cache negative now uses initial bytes coherent with its declared
-dirty ranges; its original scope/result remains historical and the changed
-control will receive fresh qualification in the main checkout. No generated
-evidence is tracked and no product implementation changed. D continues its
-builder proofs; G/H/I run in separate worktrees; J remains queued. Reviewed
-A/B/C/F worktrees, branches and generated evidence were removed after
-root/SDK/job/lease checks.
+Each lane's semantic negatives and declared source/erasure controls were
+admitted only with their designated outcome. The linked closure notes preserve
+complete original maps/seals, native scope, failed development attempts and
+lower-law boundaries. No aggregate correctness percentage follows from the
+different proof inventories.
+
+Early integration replayed 40 focused runner tests and added enforcement of
+every authored tree-transport file pin; the original B cohort already bound
+those contents through complete source receipts. The integration cache negative
+now starts from bytes coherent with its declared dirty ranges. Its original
+scope/result remains historical; the changed control requires fresh integrated
+qualification. Combined tool tests, relevant native execution, changed controls
+and documentation checks will be recorded separately after the final source
+freeze. Native source-only guards use the clean checkout described in
+[architecture](architecture.md#clean-native-integration-checkout).
+
+No generated evidence is tracked and no product implementation changed; the
+runtime-fix counter remains **2**. Early reviewed A/B/C/F worktrees, branches and
+output were removed after root/SDK/job/lease checks. Later cleanup and final
+integration status remain pending integration-owner closure.
