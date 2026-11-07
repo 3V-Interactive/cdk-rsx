@@ -47,7 +47,7 @@ fn geometry(m:FMap<Int,Slab>,islands:Seq<(u64,u64)>,end:u64)->bool {
 #[logic(open(self))]
 fn replacement(m:FMap<Int,Slab>,old:u64,at:u64,s:Slab)->bool {
     pearlite! {active(m,old@) && m.contains(at@) && !active(m,at@) && old!=at
-        && m[old@].counter==COUNTER_MAX && extent_same(m[old@],s)
+        && old!=0u64 && at!=0u64 && m[old@].counter==COUNTER_MAX && extent_same(m[old@],s)
         && (s.before!=0u64 ==> active(m,s.before@) && s.before!=old && s.before!=at)
         && (s.after!=0u64 ==> active(m,s.after@) && s.after!=old && s.after!=at)
         && (s.before==0u64 || s.after==0u64 || s.before!=s.after)}
@@ -59,4 +59,14 @@ fn replacement(m:FMap<Int,Slab>,old:u64,at:u64,s:Slab)->bool {
 #[ensures(forall<k:Int> published(*m,old,at,s).contains(k)==m.contains(k))]
 #[ensures(forall<k:Int> k!=old@ && k!=at@ && k!=s.before@ && k!=s.after@ ==>
     published(*m,old,at,s).get(k)==m.get(k))]
-fn replacement_law(m:Snapshot<FMap<Int,Slab>>,islands:Snapshot<Seq<(u64,u64)>>,old:u64,at:u64,s:Slab,end:u64) {}
+fn replacement_law(m:Snapshot<FMap<Int,Slab>>,islands:Snapshot<Seq<(u64,u64)>>,old:u64,at:u64,s:Slab,end:u64) {
+ let final_map=snapshot!(published(*m,old,at,s));
+ proof_assert!(forall<k:Int> active(*m,k) && m[k].after==old ==> k==s.before@);
+ proof_assert!(forall<k:Int> active(*m,k) && m[k].before==old ==> k==s.after@);
+ proof_assert!(forall<k:Int> active(*m,k) ==> m[k].before!=at && m[k].after!=at);
+ proof_assert!(forall<k:Int> active(*final_map,k) == (k==at@ || (k!=old@ && active(*m,k))));
+ proof_assert!(forall<k:Int> active(*final_map,k) ==> (if k==at@ {
+    final_map[k].base==m[old@].base && final_map[k].span==m[old@].span
+ } else {final_map[k].base==m[k].base && final_map[k].span==m[k].span}));
+ proof_assert!(forall<k:Int> active(*m,k) && k!=old@ ==> m[k].base!=m[old@].base);
+}

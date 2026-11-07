@@ -46,5 +46,6 @@ pub(super) fn publish_replacement(graph:&mut Graph,old:u64,at:u64,pending:Slab,e
     graph.link_extent_proof(at,pending);
     graph.save_slab(old,Slab{counter:old_row.counter,..Slab::default()});
     graph.save_slab(at,pending);
+    proof_assert!(graph.rows@==published(*initial,old,at,pending));
     replacement_law(initial,islands,old,at,pending,end);
 }
