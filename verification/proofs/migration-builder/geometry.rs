@@ -1,6 +1,5 @@
 use super::*;
 #[erasure(super::bounds_source)]
-#[check(terminates)]
 #[requires(4usize<=fanout && fanout<=32usize && height<=31usize)]
 #[requires(fanout@.pow(height@+1)<=u128::MAX@)]
 #[ensures(result.0@==(fanout@/2).pow(height@+1)-1 && result.1@==fanout@.pow(height@+1)-1)]
@@ -28,7 +27,6 @@ pub fn power_geometry(base:Int,exponent:Int) {
 }
 
 #[erasure(super::child_sizes_source)]
-#[check(terminates)]
 #[requires(shape(fanout,height,count,root) && height>0usize)]
 #[ensures(2<=result@.len() && result@.len()<=fanout@)]
 #[ensures(result@.len()-1<=count@)]

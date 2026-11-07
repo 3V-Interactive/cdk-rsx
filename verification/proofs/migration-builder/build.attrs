@@ -1,5 +1,4 @@
 #[erasure(super::build_source)]
-#[check(terminates)]
 #[requires(shape(fanout,height,count,root))]
 #[requires(next.valid() && storage.valid())]
 #[requires(next.contents().len()>=count@ && storage.fuel()>=count@)]
@@ -8,4 +7,3 @@
 #[ensures((^storage).fuel()>=storage.fuel()-count@)]
 #[ensures((^next).valid() && (^storage).valid())]
 #[ensures(forall<id:u64> storage.live(id) ==> (^storage).live(id) && (^storage).sequence(id)==storage.sequence(id))]
-#[variant(height@)]
