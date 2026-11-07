@@ -1,6 +1,7 @@
 from pathlib import Path
 from unittest.mock import patch
 import copy
+import io
 import tempfile
 import unittest
 import minima_wrappers as subject
@@ -250,6 +251,36 @@ class MinimaWrappersAdmission(unittest.TestCase):
                 else:
                     with self.assertRaisesRegex(RuntimeError,'native full declaration drift'):
                         subject.validate_native_declaration(metadata,output,cargo,environment,sources)
+
+    def test_native_sdk_cases_and_provider_sentinel_are_exact_and_nonempty(self):
+        with tempfile.TemporaryDirectory() as name:
+            output=Path(name);case=subject.SDK_CASES[0]
+            stdout='\nrunning 1 test\ntest storage::tests::'+case+' ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 100 filtered out; finished in 0.01s\n'
+            (output/'case-0.stdout').write_text(stdout);(output/'case-0.stderr').write_text('')
+            subject.native_case(output,0,case,0)
+            for changed in (stdout.replace('running 1 test','running 0 tests'),stdout.replace(case,'other'),stdout.replace('1 passed','0 passed')):
+                (output/'case-0.stdout').write_text(changed)
+                with self.assertRaises(RuntimeError):subject.native_case(output,0,case,0)
+            (output/'case-0.stdout').write_text('MINIMA_WRAPPERS_NATIVE_PROVIDER_OK\n')
+            subject.native_case(output,0,'positive',0)
+            with self.assertRaises(RuntimeError):subject.native_case(output,0,'positive',101)
+            (output/'case-0.stdout').write_text('')
+            (output/'case-0.stderr').write_text("thread 'main' panicked at storage.rs:860: Hylix virtual memory already leased\n")
+            subject.native_case(output,0,'duplicate-view',101)
+            with self.assertRaises(RuntimeError):subject.native_case(output,0,'duplicate-view',0)
+
+    def test_default_cohort_excludes_capped_actual_graph_pilots(self):
+        called=[]
+        with tempfile.TemporaryDirectory() as name,patch.object(subject.kani,'TEMP',Path(name)), \
+             patch.object(subject.sys,'argv',['minima_wrappers.py','all']),patch.object(subject.sys,'stdout',io.StringIO()), \
+             patch.object(subject,'native',side_effect=lambda:(called.append('native') or ('native','seal'))), \
+             patch.object(subject,'body_control',side_effect=lambda:(called.append('body') or ('body','seal'))), \
+             patch.object(subject,'directory_run',side_effect=lambda suite:(called.append(suite) or (suite,'seal'))), \
+             patch.object(subject,'run') as run,patch.object(subject,'audit') as audit:
+            subject.main()
+        self.assertEqual(called,['native','body','directory','sequence-negative','erasure'])
+        run.assert_not_called()
+        self.assertEqual(audit.call_count,5)
 
 
 if __name__=='__main__':unittest.main()
