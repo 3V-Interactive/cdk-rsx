@@ -79,16 +79,42 @@ generated term or solver result from these rejected programs. The small authored
 reproducers and exact original staged Header/elements are retained for that
 follow-up. They do not replace the missing origin with safe field splits.
 
-Candidate execution has passed four owning Kani components, all seven positive
-covers, three exact semantic negatives, the staged-body refusal, the consuming
-Building compiler control and the actual product native fixture. Final producer
-qualification and independent artifact review are pending. The final cohort map
-and individual seals remain ignored until review; no historical receipt is
-reinterpreted under a new source identity.
-The `06ed1007c90ba52cace64a520584375b0481b0a5` candidate remains historical:
-root review required canonical profile and complete permission-stage admission
-before merge. The repaired runner requires a fresh complete producer cohort;
-matching old seals alone cannot establish the new admission checks.
+Qualified producer: factory `b31b412d8b1333fcf2ece2b1c44b4078b7186d8f`,
+unchanged SDK above. Root independently reconsumed the aggregate and all twelve
+original components, including canonical declarations, complete staged bytes,
+source/import closure, actual exits and original seals. Four bounded owning Kani
+components pass, with all seven positive covers satisfied. Three semantic
+negatives each fail only their source-designated assertion. The body-change
+child and consuming-Building compiler control return their exact exit-1
+rejections. Actual complete-SDK native metadata, build and execution each exit 0.
+Both Creusot bridges retain their exact exit-1 OPEN diagnostics and generate no
+goals. The complete driver exits 0 for this declared mixed population; this is
+not permission-theorem completion.
+
+The original cohort is
+`shared-tail-20261107T014109Z-cohort-a28e0573`. Its `cohort-map.json` SHA-256 is
+`b2d7092d498c5f8e274de9630058c6295d44b7d7de8cefe651c87f0ade4586f4`;
+its aggregate checkpoint seal is
+`ee1c0f91a2b69f3a61aa2c81bebef331a8d2ea25f2edb16ff9d95af8363f43ce`.
+That map binds every original component directory and individual seal. These
+identities belong to the producer above; later notes or relocation do not
+relabel the receipts. All originals remain ignored for root-controlled cleanup.
+
+All 120 focused/shared admission tests pass, including fourteen lane tests and
+54 correctly resealed profile/stage drift cases. Documentation checks pass
+2,086 local links across 338 Markdown files; research indexes, whitespace and
+tracked-ignore checks pass. The scope remains the real Global-backed bounded
+source components plus the distinct finite actual-Nyxus native execution. The
+main allocation-backed alias-permission theorem, arbitrary histories and actual
+Nyxus Heap/provider formal refinement stay open. No product defect or runtime
+change is claimed; the runtime-fix counter remains 2.
+
+The `06ed1007c90ba52cace64a520584375b0481b0a5` candidate is superseded for
+admission. It recorded profiles and hashed staged files without independently
+reconstructing the complete canonical profile and permission-stage inventory.
+Root required the repaired gate and the fresh full cohort above before merge.
+Its original checks remain historical; matching those old seals does not
+establish the new admission checks.
 
 Bounds remain Kani 90 seconds per harness, unwind 10, one job and default safety
 checks. Creusot retains the ordinary 5-second/depth-6 configuration; neither
