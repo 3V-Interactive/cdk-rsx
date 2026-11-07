@@ -18,7 +18,7 @@ SDK = lower.SDK
 STORE = lower.STORE
 PROOFS = ROOT / 'verification/proofs/store-completion'
 MANIFEST = Path(__file__).with_suffix('.toml')
-SUITES = {'natural-research': ('positive.rs', 'actual_single_snapshot_natural_context_cleanup'), 'destructor': ('drop.rs', 'actual_nonempty_context_destructor'), 'query-research': ('query.rs', 'actual_public_query_natural_cleanup'), 'dual': ('dual.rs', 'actual_dual_erased_owner_cleanup'), 'single-query': ('single.rs', 'actual_single_public_query_cleanup')}
+SUITES = {'natural-research': ('positive.rs', 'actual_single_snapshot_natural_context_cleanup'), 'destructor': ('drop.rs', 'actual_nonempty_context_destructor'), 'query-research': ('query.rs', 'actual_public_query_natural_cleanup'), 'dual': ('dual.rs', 'actual_dual_erased_owner_cleanup'), 'single-query-research': ('single.rs', 'actual_single_public_query_cleanup'), 'borrowed-query': ('borrowed.rs', 'actual_borrowed_provider_query_cleanup')}
 NEGATIVES = {}
 SCOPE = ('native64 exact retained-directory Store projection, Global allocator, native Store and provider TLS, '
     'actual Context finish, Active exit and natural Context/Store/directory destruction; concrete inert-Drop Row; '
@@ -29,7 +29,8 @@ SCOPES = {'natural-research': 'One supplied decoded clean Row and valid distinct
 SCOPES['destructor'] = 'One actual nonempty Context natural destructor without calling finish; supplied decoded clean Row, actual owning Box/Vec/RefCell and retained directory destruction, no Active entry or provider; unwind4.'
 SCOPES['query-research'] = 'Actual public Store.read, retained Hylix provider dispatch, complete using_read/enter/Reset/WorkingFrame, complete execute_read/Active and natural nonempty Context destruction; one supplied initialized decoded clean Row, successful and ordinary Err query then empty second frame, provider destruction; unwind4.'
 SCOPES['dual'] = 'Actual attached Box<dyn Storage> and nonempty Context Box<dyn BufferedValue> natural cleanup without entering Store/provider TLS or finish; unwind4.'
-SCOPES['single-query'] = 'One complete actual public query with attached provider and one supplied decoded clean snapshot; ordinary result, Store/provider TLS exit and natural owning cleanup; unwind4.'
+SCOPES['single-query-research'] = 'One complete actual public query with attached provider and one supplied decoded clean snapshot; ordinary result, Store/provider TLS exit and natural owning cleanup; unwind4.'
+SCOPES['borrowed-query'] = 'Complete actual engine using_read and Store execute_read with caller-owned Image provider, one supplied decoded clean snapshot, ordinary result, actual TLS exit and natural owning cleanup; Store.hylix_read provider owner bridge excluded; unwind4.'
 
 def scope_for(suite):
     return SCOPE + SCOPES[suite]
