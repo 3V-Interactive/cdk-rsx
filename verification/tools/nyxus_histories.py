@@ -73,7 +73,7 @@ def sources():
         bodies[name] = ('#[creusot_std::prelude::trusted]\nunsafe fn ' + name
             + '(page: *mut PageHeader) { unsafe { ' + statement + ' } }\n')
     link = provider_resource.complete_item(raw, '    unsafe fn link_page(')
-    root = ('#![allow(dead_code,unused_imports)]\n' + constants + '\n' + header + '\n'
+    root = ('#![allow(dead_code,unused_imports)]\nuse core::ptr;\n' + constants + '\n' + header + '\n'
         + '#[repr(C, align(16))]\n' + provider_resource.complete_item(raw, 'struct Slab {') + '\n'
         + provider_resource.complete_item(raw, 'pub struct AllocatorHeap<') + '\n'
         + constant(raw, 'pub type Heap =') + '\n' + ''.join(bodies.values())

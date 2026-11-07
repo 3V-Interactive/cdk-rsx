@@ -32,12 +32,20 @@ inputs and fixed configuration/environment. It retains actual source identities,
 authentication, process exits and fresh complete goal inventories. It admits
 no final history result or sealed cohort yet. Why3 stays at five seconds,
 depth six and one job; no verifier installation or budget increase is used.
+Translation and proof processes now have fixed 180/240-second wall limits,
+private process groups and exact invocation/exit/timeout records.
+
+A second component probes the complete actual `link_page` body under supplied
+new-page and optional existing-head permissions. It frames the existing head's
+next link and other metadata as an opaque remainder. Empty/populated callers
+provide real distinct typed headers; no permission is created from a raw pointer.
+This is one local prepend, not a whole populated-list or forest invariant.
 
 The original raw source target at producer
 `367f7da2fbb465b3a75137992b70ae296da7e1d7` is rejected by the frontend at
 the actual `(*page).live_spans += 1` dereference. Its exact diagnostic is retained
 under ignored `nyxus-histories-20261107T033421Z-ledger-probe-1b97f9b3/`.
-This raw-source bridge remains OPEN. The two uncalled original bodies are now
+This raw-source bridge remains OPEN. The three uncalled original bodies are now
 suppressed only for exact-erasure comparison, with no pre/post contracts or
 exported guarantees; source audits forbid calling them. The checked code uses
 actual `Perm::as_mut` with a supplied matching header permission. Its guarantees
