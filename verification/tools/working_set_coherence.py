@@ -28,12 +28,18 @@ MARKERS = ('struct Pool {', 'impl Pool {', 'enum Buffer {', 'impl Buffer {',
            'impl Drop for Buffer {', 'struct Segment {', 'impl Segment {',
            '#[derive(Default)]\nstruct State {', 'impl State {')
 SUITES = {
-    'mark': ('positive.rs', {'working_set::proofs::actual_mark_dirty_preserves_two_resident_relation'}),
-    'remove': ('positive.rs', {'working_set::proofs::actual_remove_dirty_repairs_pinned_moved_neighbor'}),
-    'position-negative': ('negative.rs', {'working_set::proofs::negative_moved_pinned_neighbor_keeps_old_position'}),
+    'mark-actual-research': ('positive.rs', {'working_set::proofs::actual_mark_dirty_preserves_two_resident_relation'}),
+    'remove-actual-research': ('positive.rs', {'working_set::proofs::actual_remove_dirty_repairs_pinned_moved_neighbor'}),
+    'position-actual-negative': ('negative.rs', {'working_set::proofs::negative_moved_pinned_neighbor_keeps_old_position'}),
 }
-NEGATIVES = {'position-negative': ('negative_moved_pinned_neighbor_keeps_old_position',
+NEGATIVES = {'position-actual-negative': ('negative_moved_pinned_neighbor_keeps_old_position',
                                   'NEGATIVE_CONTROL_WORKING_SET_PINNED_POSITION')}
+SUITES.update({
+    'mark': ('embedded.rs', {'working_set::proofs::selected_mark_tracks_resident_and_preserves_pin'}),
+    'remove': ('embedded.rs', {'working_set::proofs::selected_remove_repairs_live_pinned_cell'}),
+    'position-negative': ('embedded.rs', {'working_set::proofs::negative_selected_pin_keeps_old_position'}),
+})
+NEGATIVES['position-negative'] = ('negative_selected_pin_keeps_old_position', 'NEGATIVE_CONTROL_WORKING_SET_SELECTED_PIN_POSITION')
 SCOPE = ('native64 exact production source prefix through State, real std HashMap/VecDeque/Vec/Rc/Cell; '
          'two fixed distinct resident keys, arbitrary u64 initialized Scoped payload words and bounded '
          'dirty spans/orders; complete actual mark_dirty/remove_dirty and pinned moved neighbor; '
@@ -42,6 +48,14 @@ SCOPE = ('native64 exact production source prefix through State, real std HashMa
 PROOF_ENVIRONMENT_KEYS = ('CARGO_HOME', 'RUSTFLAGS', 'RUSTUP_HOME', 'RUSTUP_TOOLCHAIN',
                           'RUSTUP_AUTO_INSTALL', 'RUSTC', 'CARGO', 'KANI_HOME', 'PATH',
                           'PYTHONDONTWRITEBYTECODE')
+
+
+def scope_for(suite):
+    if SUITES[suite][0] != 'embedded.rs': return SCOPE
+    return ('native64 exact mark_dirty/remove_dirty control flow, reversible explicit resident '
+            'argument/lookup seam; actual std Rc/Cell/Vec and initialized eight-byte Scoped buffers; '
+            'two dirty identities and one immutable pinned neighbor; no actual HashMap producer, '
+            'arbitrary-history induction, Pool physical/alias, load/backing-memory/finish theorem')
 
 
 def register():
@@ -84,11 +98,37 @@ def selected_source():
     return body, fragments
 
 
+def selected_methods():
+    source = SOURCE.read_text()
+    mark = complete_item(source, 'fn mark_dirty(')
+    lookup = ('self.segments\n                .get_mut(&offset)\n'
+              '                .expect("resident writable segment")')
+    selected = mark.replace('fn mark_dirty(&mut self, offset: u64, start: usize, end: usize)',
+        "fn selected_mark_dirty<'a>(&'a mut self, offset: u64, start: usize, end: usize, resident: &'a mut Rc<Segment>)")
+    kani.require(selected.count(lookup) == 1, 'mark resident seam changed')
+    selected = selected.replace(lookup, 'resident')
+    restored = selected.replace("fn selected_mark_dirty<'a>(&'a mut self, offset: u64, start: usize, end: usize, resident: &'a mut Rc<Segment>)",
+        'fn mark_dirty(&mut self, offset: u64, start: usize, end: usize)').replace('resident,', lookup + ',', 1)
+    kani.require(restored == mark, 'mark specialization is not reversible')
+    remove = complete_item(source, 'fn remove_dirty(')
+    signature = 'fn remove_dirty(&mut self, offset: u64, segment: &Segment)'
+    lowered = "fn selected_remove_dirty<'a>(&mut self, offset: u64, segment: &Segment, lookup: impl FnOnce(&u64) -> Option<&'a Rc<Segment>>)"
+    old = 'self.segments\n                .get(&self.dirty[position])'
+    new = 'lookup(&self.dirty[position])'
+    kani.require(remove.count(old) == 1, 'remove resident seam changed')
+    modified = remove.replace(signature, lowered).replace(old, new)
+    kani.require(modified.replace(lowered, signature).replace(new, old) == remove,
+                 'remove specialization is not reversible')
+    return selected + '\n' + modified
+
+
 def staged(suite):
     body, fragments = selected_source()
     tail = ('\n#[cfg(kani)] mod proofs { use super::*; include!('
             + json.dumps(str(PROOFS / 'kani/support.rs')) + ');\ninclude!('
             + json.dumps(str(PROOFS / 'kani' / SUITES[suite][0])) + '); }\n')
+    if SUITES[suite][0] == 'embedded.rs':
+        tail = tail.replace('mod proofs { use super::*;', 'mod proofs { use super::*; impl State {\n' + selected_methods() + '\n}')
     files = {
         'main.rs': ( '#![allow(dead_code,unexpected_cfgs)]\nextern crate self as cdk_rsx_platform;\n'
                      'pub mod memory;pub use memory::{MemoryError as Error,MemoryResult as Result};\n'
@@ -180,7 +220,7 @@ def run(suite):
     env, settings = proof_environment()
     argv = proof_command(output, suite)
     receipt = run_receipt.write(ROOT, output, {**original, 'sources': before, 'staged': files, 'binaries': tools,
-        'scope': SCOPE, 'sourceFragments': fragments, 'suite': suite, 'command': list(map(str, argv)),
+        'scope': scope_for(suite), 'sourceFragments': fragments, 'suite': suite, 'command': list(map(str, argv)),
         'manifest_sha256': kani.sha(MANIFEST), 'environment': settings})
     print('WORKING_SET_COHERENCE_RUN', suite, output, flush=True)
     with (output / 'run.log').open('w') as log:
@@ -198,7 +238,7 @@ def body_control():
     original = run_receipt.checkout(ROOT)
     paths, output = inputs(), directory('body-control')
     before = snapshot(paths)
-    files, _ = stage(output, 'remove')
+    files, _ = stage(output, 'remove-actual-research')
     path = output / 'working_set.rs'
     anchor = '.dirty_position\n                .set(position);'
     source = path.read_text()
@@ -208,7 +248,7 @@ def body_control():
     receipt = run_receipt.write(ROOT, output, {**original, 'sources': before, 'staged': files,
         'binaries': {}, 'control': 'resealed wrong moved dirty-position update'})
     try:
-        verify_stage(output, 'remove')
+        verify_stage(output, 'remove-actual-research')
     except RuntimeError as error:
         kani.require(str(error) == 'WorkingSet coherence canonical source changed', 'Unrelated body rejection')
         receipt.verify()
@@ -235,7 +275,7 @@ def audit(output, seal):
         validate_proof_declaration(metadata, output, suite)
         verify_stage(output, suite)
         _, fragments = staged(suite)
-        kani.require(metadata['sourceFragments'] == fragments and metadata['scope'] == SCOPE,
+        kani.require(metadata['sourceFragments'] == fragments and metadata['scope'] == scope_for(suite),
                      'WorkingSet coherence source fragments/scope changed')
         kani.kani_install.verify(metadata['binaries'], kani.TEMP)
         code = int((output / 'run.exit').read_text())
@@ -243,7 +283,7 @@ def audit(output, seal):
         kani.validate_run(output, 'working-set-coherence-' + suite, code, manifest=inventory)
         validate_report(json.loads((output / 'result.json').read_text()), suite, code, inventory)
     else:
-        files, _ = staged('remove')
+        files, _ = staged('remove-actual-research')
         files['working_set.rs'] = files['working_set.rs'].replace(
             b'.dirty_position\n                .set(position);',
             b'.dirty_position\n                .set(position + 1);')
