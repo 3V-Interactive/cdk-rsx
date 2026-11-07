@@ -17,7 +17,7 @@ import uuid
 import kani
 import run_receipt
 import native_witness
-from provider_resource import complete_item
+from rust_source import complete_item
 
 ROOT = kani.ROOT
 PROOFS = ROOT / 'verification/proofs/generated-owners'

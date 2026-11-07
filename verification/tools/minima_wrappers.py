@@ -26,7 +26,7 @@ import native_witness
 import stable_authority
 from functools import partial
 import recorded_process
-from provider_resource import complete_item
+from rust_source import complete_item
 
 
 process = partial(recorded_process.run, description='Minima')

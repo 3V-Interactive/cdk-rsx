@@ -61,7 +61,7 @@ def run(suite, timeout):
     identity = kani.kani_install.capture(kani.TEMP)
     sources = [kani.PLATFORM / name for name in ('stable_capacity.rs', 'wasm.rs', 'profile.rs', 'memory/error.rs')]
     sources += [PROOFS / name for name in ('byte_support.rs', SUITES[suite][0])]
-    sources += [Path(__file__), Path(run_receipt.__file__), Path(kani.__file__), Path(kani.__file__).with_suffix('.toml'),
+    sources += [Path(__file__), *run_receipt.INPUTS, Path(kani.__file__), Path(kani.__file__).with_suffix('.toml'),
                 Path(__file__).with_name('platform_providers.py'),
                 *kani.kani_obligations.INPUTS, *kani.kani_install.INPUTS]
     before = {str(path.relative_to(ROOT)): kani.sha(path) for path in sources}

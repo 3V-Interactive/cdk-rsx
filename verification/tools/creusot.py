@@ -488,7 +488,7 @@ def stage(output):
 
 def proof_inputs(extra=()):
     return [PRODUCT, *PROOF_FILES, *ERASURE_TARGETS, *FRONTEND_PATCHES, NIX_EXPRESSION,
-            Path(__file__), Path(__file__).with_suffix('.toml'), Path(run_receipt.__file__), Path(checkpoint_seal.__file__),
+            Path(__file__), Path(__file__).with_suffix('.toml'), *run_receipt.INPUTS, Path(checkpoint_seal.__file__),
             Path(creusot_report.__file__), Path(standard_contracts.__file__), *[PROOF_DIR / name for name in
                ('Cargo.toml', 'Cargo.lock', 'why3find.json')], *extra]
 

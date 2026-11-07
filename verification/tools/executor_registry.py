@@ -14,7 +14,7 @@ import uuid
 
 import kani
 import native_witness
-from provider_resource import complete_item
+from rust_source import complete_item
 import run_receipt
 
 ROOT = kani.ROOT

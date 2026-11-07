@@ -14,7 +14,7 @@ import uuid
 import kani
 import run_receipt
 import store_conversion as lower
-from provider_resource import complete_item
+from rust_source import complete_item
 ROOT = kani.ROOT
 SDK = lower.SDK
 STORE = lower.STORE
