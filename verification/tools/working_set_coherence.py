@@ -10,6 +10,7 @@ import re
 import subprocess
 import sys
 import tomllib
+import tempfile
 import uuid
 
 import checkpoint_seal
@@ -335,6 +336,43 @@ def deductive_staged(suite):
     return files
 
 
+DEDUCTIVE_EXPECTED = {
+    **{'impl_Segment/'+name+'/proof.json': 'vc_'+name for name in ('range','mark','clear_dirty')},
+    'impl_State/remove_checked/proof.json': 'vc_remove_checked',
+    **{'metadata/'+name+'/proof.json': 'vc_'+name for name in
+       ('empty_relation_witness','inverse_is_injective','nonempty_relation_witness')},
+}
+
+
+def deductive_inventory(output, scratch=None):
+    root = output / 'verif/page_pool_creusot_rlib'
+    printed = output / 'goal-inventory'
+    if scratch is not None:
+        original = root
+        root, printed = Path(scratch) / 'translation', Path(scratch) / 'printed'
+        for source in original.rglob('*'):
+            if source.is_file() and source.suffix in ('.coma','.why','.mlw'):
+                kani.require(run_receipt.regular(source), 'nonregular translation')
+                target = root / source.relative_to(original)
+                target.parent.mkdir(parents=True,exist_ok=True)
+                target.write_bytes(source.read_bytes())
+    return creusot_report.goal_inventory(root, DEDUCTIVE_EXPECTED, creusot.TOOL / 'bin/why3',
+        load_paths=[creusot.TOOL / 'share/why3find/packages/creusot'], config=creusot.TOOL / 'creusot_why3.conf',
+        cwd=output,env=creusot.environment(output),output_dir=printed,translation_root=root)
+
+
+def validate_deductive(output,suite,code,inventory):
+    root = output / 'verif/page_pool_creusot_rlib'
+    log = (output / 'prove.log').read_text()
+    if suite == 'inductive':
+        creusot.require_no_fatal_diagnostics(log,())
+        kani.require(code == 0,'dirty inverse proof failed')
+        return creusot_report.validate_directory(root,inventory,DEDUCTIVE_EXPECTED)
+    creusot.require_logical_rejection(log,code,'vc_remove_checked')
+    return creusot_report.validate_negative_directory(root,inventory,DEDUCTIVE_EXPECTED,
+                                                       'impl_State/remove_checked/proof.json')
+
+
 def deductive(suite):
     manifest()
     original = run_receipt.checkout(ROOT)
@@ -361,12 +399,23 @@ def deductive(suite):
     code = engine_copy.process(output,'translate',commands[0],env,180)
     receipt.verify()
     kani.require(snapshot(paths)==before,'deductive inputs changed')
-    if code != 0 or suite == 'erasure':
-        seal = checkpoint_seal.capture(output,kind='working-set-coherence-deductive-diagnostic',
-            qualification={'actual_exit':code,'status':'UNQUALIFIED_DIAGNOSTIC'})
-        print('WORKING_SET_DEDUCTIVE_DIAGNOSTIC',output,seal,flush=True)
-        return output,seal
-    raise RuntimeError('Translation complete; obligation inventory must be declared before proof search: ' + str(output))
+    if suite == 'erasure':
+        creusot.require_erasure_rejection((output/'translate.log').read_text(),code,'<impl State>::remove_checked')
+        summary = {'status':'EXPECTED_STRICT_ERASURE_REJECTION','actual_exit':code}
+    else:
+        creusot.require_no_fatal_diagnostics((output/'translate.log').read_text(),())
+        kani.require(code == 0,'dirty inverse translation failed')
+        inventory = deductive_inventory(output)
+        code = engine_copy.process(output,'prove',commands[1],env,240)
+        receipt.verify()
+        kani.require(snapshot(paths)==before,'deductive inputs changed')
+        inventory.verify()
+        summary = validate_deductive(output,suite,code,inventory)
+    kani.require(creusot.validate_binaries()==tools,'deductive tools changed')
+    seal = checkpoint_seal.capture(output,kind='working-set-coherence-deductive',
+        qualification={'suite':suite,'actual_exit':code,'summary':summary})
+    print('WORKING_SET_DEDUCTIVE_PASS',output,seal,json.dumps(summary),flush=True)
+    return output,seal
 
 
 NATIVE_SENTINEL = b'WORKING_SET_NATIVE_DIRTY_PIN_REFILL_FINISH_OK\n'
@@ -445,6 +494,32 @@ def audit(output, seal):
     output = Path(output).resolve()
     metadata = json.loads((output / 'inputs.json').read_text())
     current = run_receipt.checkout(ROOT)
+    if 'deductive' in metadata:
+        suite = metadata['deductive']
+        tools = creusot.validate_binaries()
+        record = checkpoint_seal.verify(output,seal,factory=current['factory'],sdk=current['sdk'],tools=tools)
+        kani.require(record['kind']=='working-set-coherence-deductive'
+                     and metadata['sources']==snapshot(inputs()),'deductive source changed')
+        for name,data in deductive_staged(suite).items():
+            kani.require(run_receipt.regular(output/name) and (output/name).read_bytes()==data,'deductive stage changed')
+        env = creusot.environment(output)
+        env['RUSTUP_AUTO_INSTALL']='0'
+        expected_commands = [[str(creusot.TOOL/'bin/cargo-creusot'),'creusot','--erasure-check=error','--only=coma','--','--locked','--offline'],
+                             [str(creusot.TOOL/'bin/cargo-creusot'),'creusot','--only=prove','-j','4','--','--locked','--offline']]
+        kani.require(metadata['commands']==expected_commands
+                     and metadata['environment']=={key:env.get(key) for key in engine_copy.ENVIRONMENT_KEYS},
+                     'deductive commands/environment changed')
+        code = json.loads((output/'translate-process.json').read_text())['returncode']
+        if suite=='erasure':
+            creusot.require_erasure_rejection((output/'translate.log').read_text(),code,'<impl State>::remove_checked')
+        else:
+            kani.require(code==0,'deductive translation exit changed')
+            with tempfile.TemporaryDirectory(dir=kani.TEMP,prefix='working-set-audit-') as name:
+                inventory=deductive_inventory(output,Path(name))
+                code=json.loads((output/'prove-process.json').read_text())['returncode']
+                validate_deductive(output,suite,code,inventory)
+        print('WORKING_SET_COHERENCE_AUDIT_PASS',output,seal,flush=True)
+        return
     if metadata.get('native'):
         compiler = native_witness.compiler_identity()
         _, settings = native_environment(compiler)
