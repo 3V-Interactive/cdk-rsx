@@ -1,0 +1,29 @@
+[files]
+"relationship-delete/creusot/client.rs" = "4898bcf2439f0707f884d28d7433c73cfef489aaad94dbe09713c427473cf3ba"
+"relationship-delete/creusot/models.rs" = "36eabe2616065f6c26b3289ae77ddf0a536a768b1feb32bd700bc9b5e5ef3816"
+"relationship-delete/creusot/spec.rs" = "1a3d4dcb74d14a068f5b4dd4d69d98e404bfad31f955c5cc1339a527e3ad9b81"
+"relationship-delete/kani/grouped.rs" = "6d77b649552dc049771a0d3a16a484cac923b15c347e327850abb5e364abe222"
+"relationship-delete/kani/grouped_contracts.rs" = "ff0f7ea44bc39f90bf20e1867f3ff249dc90431f50ec152e7e20fd47d508b71a"
+"relationship-delete/kani/grouped_negative.rs" = "af13f0628e1bc57357f1c772ad0d59421589e5240ed57219ddd358ddfeddae82"
+"relationship-delete/kani/grouped_observations.rs" = "a2826aff75efb1b2371e55f5e15c620a0689a738cc83c2f7778147d9a9af764e"
+"relationship-delete/kani/grouped_ordered.rs" = "75143bdf7a837236b4f7ae74bcb863f4d82f7aa72520fa8c49995573a7332681"
+"relationship-delete/kani/grouped_refusal.rs" = "54e4ea6f16ffc08beb58232ecbe8601a2f1a7b78505b5e00181d68a69d2a8bea"
+"relationship-delete/kani/grouped_rows.rs" = "ae08a5b1a6beb71cdbbf31f9db8eff9dddb63c970d250a0ee42914a2de663fec"
+"relationship-delete/kani/support.rs" = "b189a1c9d47a24129400d3311f9eb619af258761bcb5d3ccabd0f72d78312d95"
+"relationship-delete/kani/transition.rs" = "436c4d6f64a6fc5c47848377c4155f318d4035a466f4cd3d63f554d91856628f"
+"relationship-delete/native/client.rs" = "f192fa61536384b44a03f6c9a5dd739093d4ef4a58308e815d2017a0a280650c"
+
+[suites.relationship-delete-null-step-research]
+"proofs::actual_second_null_intent_preserves_frontier_union" = ["relationship-delete/kani/transition.rs::actual_second_null_intent_preserves_frontier_union"]
+
+[suites.relationship-delete-grouped]
+"proofs::actual_grouped_delete_preserves_simultaneous_final_state" = ["relationship-delete/kani/grouped.rs::actual_grouped_delete_preserves_simultaneous_final_state", "relationship-delete/kani/grouped_observations.rs::observe_prepared", "relationship-delete/kani/grouped_observations.rs::observe_erased", "relationship-delete/kani/grouped_observations.rs::observe_old_removed", "relationship-delete/kani/grouped_ordered.rs::insert", "relationship-delete/kani/grouped_ordered.rs::remove", "relationship-delete/kani/grouped_rows.rs::remove"]
+
+[suites.relationship-delete-grouped-negative]
+"proofs::negative_intent_count_equals_nullified_rows" = ["relationship-delete/kani/grouped_negative.rs::negative_intent_count_equals_nullified_rows", "relationship-delete/kani/grouped_observations.rs::observe_prepared", "relationship-delete/kani/grouped_observations.rs::observe_erased", "relationship-delete/kani/grouped_observations.rs::observe_old_removed", "relationship-delete/kani/grouped_ordered.rs::insert", "relationship-delete/kani/grouped_ordered.rs::remove", "relationship-delete/kani/grouped_rows.rs::remove"]
+
+[suites.relationship-delete-grouped-unaffected]
+"proofs::actual_unaffected_unique_refuses_before_group_commit" = ["relationship-delete/kani/grouped_refusal.rs::actual_unaffected_unique_refuses_before_group_commit"]
+
+[suites.relationship-delete-grouped-collision]
+"proofs::actual_cross_candidate_unique_refuses_before_group_commit" = ["relationship-delete/kani/grouped_refusal.rs::actual_cross_candidate_unique_refuses_before_group_commit"]
