@@ -37,6 +37,7 @@ fn source_release_and_effectful_reuse(fields: [u8; 5], added: u8, outside_bytes:
     let count = 5;
     let mut source = Drain::<u8, Old> { frames: std::vec::Vec::new(), remaining: 3, types: PhantomData };
     source.frames.push(root_frame); source.frames.push(left_frame);
+    model_node_fit(2 <= Map::<u8, New<1000>>::CAPACITY);
     let height = height(Map::<u8, New<1000>>::CAPACITY + 1, count);
     let root = true;
     let mut converted = [1u8, 1, 0, 0, 0];

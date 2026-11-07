@@ -157,20 +157,20 @@ fn take_row(node: &EncodedNode, row: usize) {
     }
 }
 fn source_frame(image: &Image) {
-    // One arbitrary, fixed-initial-state query observes the complete byte and
-    // child frame. The algorithm never branches on these proof observations.
-    let index = (image.probe[0] % 3) as usize;
-    let row = (image.probe[1] % 5) as usize;
-    let byte = (image.probe[2] % 3) as usize;
-    let child = (image.probe[3] % 4) as usize;
-    if image.protected[index] {
-        let now = image.nodes[index].expect("pending source is allocated");
-        let before = image.source[index].unwrap();
-        let same = now.leaf == before.leaf && now.count == before.count && image.kinds[index]
-            && now.keys[row][byte] == before.keys[row][byte]
-            && now.values[row][byte] == before.values[row][byte]
-            && now.children[child].0 == before.children[child].0;
-        model_source_frame(same);
+    // Enumerate the complete finite frame. Constant loop positions avoid a
+    // symbolic byte-selection circuit without weakening the checked frame.
+    for index in 0..3 {
+        if image.protected[index] {
+            let now = image.nodes[index].expect("pending source is allocated");
+            let before = image.source[index].unwrap();
+            model_source_frame(now.leaf == before.leaf && now.count == before.count && image.kinds[index]);
+            for row in 0..5 {
+                model_source_frame(now.keys[row] == before.keys[row] && now.values[row] == before.values[row]);
+            }
+            for child in 0..4 {
+                model_source_frame(now.children[child].0 == before.children[child].0);
+            }
+        }
     }
 }
 
