@@ -537,6 +537,9 @@ def cell_feasibility():
 
 
 NATIVE_SENTINEL = b'WORKING_SET_NATIVE_DIRTY_PIN_REFILL_FINISH_OK\n'
+NATIVE_QUALIFICATION = {'actual_compile_exit': 0, 'actual_run_exit': 0, 'dirty_orders': 4,
+                       'complete_failure_retry_finish_history': 1,
+                       'all_pinned_bypass_rotated_victim_retry_finish_history': 1}
 
 
 def native_staged():
@@ -585,7 +588,7 @@ def native():
         'commands': commands, 'environment': settings, 'native': True,
         'scope': 'finite native exact complete WorkingSet/Pool/Buffer plus actual dirty containers; '
                  'four dirty-removal orders and dirty-victim publication before failed refill with '
-                 'pinned moved neighbor, pool release, retry, finish and reopen; no formal Pool/Memory '
+                 'pinned moved neighbor, pool release, retry, finish and reopen; all-pinned uncached admission followed by pin release, FIFO rotation and failure/retry/finish; no formal Pool/Memory '
                  'or IC rollback theorem'})
     print('WORKING_SET_COHERENCE_NATIVE', output, flush=True)
     for label, command in zip(('compile', 'native'), commands):
@@ -601,8 +604,7 @@ def native():
     kani.require((output / 'native.stdout').read_bytes() == NATIVE_SENTINEL
                  and not (output / 'native.stderr').read_bytes(), 'Native WorkingSet sentinel changed')
     seal = checkpoint_seal.capture(output, kind='working-set-coherence-native',
-        qualification={'actual_compile_exit': 0, 'actual_run_exit': 0, 'dirty_orders': 4,
-                       'complete_failure_retry_finish_history': 1})
+        qualification=NATIVE_QUALIFICATION)
     print('WORKING_SET_COHERENCE_NATIVE_PASS', output, seal, flush=True)
     return output, seal
 
@@ -650,6 +652,7 @@ def audit(output, seal):
         _, settings = native_environment(compiler)
         record = checkpoint_seal.verify(output, seal, factory=current['factory'], sdk=current['sdk'], tools=compiler)
         kani.require(record['kind'] == 'working-set-coherence-native'
+                     and record['qualification'] == NATIVE_QUALIFICATION
                      and metadata['sources'] == snapshot(inputs())
                      and metadata['commands'] == native_commands(output, compiler)
                      and metadata['environment'] == settings, 'Native WorkingSet declaration changed')
