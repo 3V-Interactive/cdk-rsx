@@ -36,7 +36,7 @@ def context():
     publication='fn publish_row(&self,block:Block,value:Row)->Result<&Buffered<Row>> {\n'+typed+'}'
     module='mod hylix { use super::*; use cdk_rsx_engine_hylix::{Block,Codec,HylixValue,Storage,with_storage,with_storage_read}; use std::any::{Any,TypeId};\n'
     module+='include!('+json.dumps(str(PROOFS/'kani/value.rs'))+');\n'+'\n'.join(definitions)
-    module+='\nimpl FrameRecords {\n'+finish+'\n'+publication+'\n}\n'
+    module+='\nimpl FrameRecords {\n'+finish+'\n'+publication+'\nfn reserve_one(&self){self.entries.borrow_mut().reserve_exact(1); }\n}\n'
     module+='\n#[cfg(kani)] mod proofs { use super::*; use cdk_rsx_engine_hylix::{Error as EngineError,Result as EngineResult};\n'
     for name in ('storage.rs','proofs.rs'):module+='include!('+json.dumps(str(PROOFS/'kani'/name))+');\n'
     module+='}\n}\n'
