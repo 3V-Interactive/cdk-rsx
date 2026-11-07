@@ -1,6 +1,19 @@
 [files]
+"generated-owners/kani/emitted.rs" = "90743314d058b933a2309adda6ce22cf915334b1341c50e63701d0a6e4bc44e5"
 "generated-owners/kani/loan.rs" = "e8feb4444a99ec3d1d0ad48ecde3e01ccc5d2068d3f4ddeb6a82233114d36238"
+"generated-owners/kani/negative.rs" = "a69fdba03fe279a0d3c2814cd7b856584e963d9df4556c68592a152bbea71a37"
+"generated-owners/kani/partial.rs" = "42583602a8eff28a5914ea83d1c0ba475c94be681c57aa6bf6a344d7a002a3e1"
+"generated-owners/kani/resources.rs" = "16a1d93ff16c1e09145018cc06d5fb880f056921988f87b75778d72c999fbf21"
 "generated-owners/kani/support.rs" = "2911d4ec7f224d76fa312409a9374ee295990a95bf46c2112d3e3708aa60e937"
 
 [suites.generated-owners-loan]
 "proofs::actual_pending_owner_loan_survives_transfer_callback" = ["generated-owners/kani/loan.rs::actual_pending_owner_loan_survives_transfer_callback"]
+
+[suites.generated-owners-emitted]
+"proofs::actual_emitted_split_rebuild_retires_each_fresh_edge" = ["generated-owners/kani/emitted.rs::actual_emitted_split_rebuild_retires_each_fresh_edge"]
+
+[suites.generated-owners-partial]
+"proofs::actual_emitted_partial_drop_retains_neighbor" = ["generated-owners/kani/partial.rs::actual_emitted_partial_drop_retains_neighbor"]
+
+[suites.generated-owners-raw-negative]
+"proofs::negative_ordinary_raw_drop_retires_neighbor" = ["generated-owners/kani/negative.rs::negative_ordinary_raw_drop_retires_neighbor"]

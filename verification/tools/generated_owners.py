@@ -24,14 +24,25 @@ MANIFEST = Path(__file__).with_suffix('.toml')
 SDK=ROOT/'cdk-rsx/ver1/crates'
 OWNERSHIP=SDK/'cdk-rsx-collections/src/hylix/ownership.rs'
 DERIVE=SDK/'cdk-rsx-collections-derive/src/lib.rs'
-SUITES={'loan':('loan.rs','actual_pending_owner_loan_survives_transfer_callback')}
-NEGATIVES={}
+SUITES={'loan':('loan.rs','actual_pending_owner_loan_survives_transfer_callback'),
+    'emitted':('emitted.rs','actual_emitted_split_rebuild_retires_each_fresh_edge'),
+    'partial':('partial.rs','actual_emitted_partial_drop_retains_neighbor'),
+    'raw-negative':('negative.rs','negative_ordinary_raw_drop_retires_neighbor')}
+NEGATIVES={'raw-negative':'NEGATIVE_CONTROL_RAW_CARRIER_DROP_RETIRES_RESOURCE'}
 SCOPES={'loan':('Native64 exact Hylix using/enter/Reset/WorkingFrame and ContextLoan plus selected unchanged '
     'Owners scope/pending/produce/__produce and Owned transfer/__transfer/Drop over one resource-free Plain byte; '
     'actual native TLS and caller-owned lawful zero-capacity Storage, no fabricated loan; actual count accessor '
     'observes control only and grants no resource permission; Global/std/compiler/verifier leaves; '
     'no emitted owning-record expansion, arbitrary fold, FieldwiseValue/physical storage refinement, Store '
     'frame/provider composition, panic/quarantine or IC rollback theorem; unwind4.')}
+for _suite in ('emitted','partial','raw-negative'):
+    SCOPES[_suite]=('Native64 exact authenticated product-compiler emitted PairFields, Pair split/rebuild, '
+        'derived HylixValue retirement and FieldwiseValue certificate; unchanged actual Owners/Owned '
+        'and full Hylix using/ContextLoan/TLS/Reset; two fresh unique owning Edge descriptors constructed '
+        'only by allocation inside actual pending __produce, lawful caller-owned two independent Box-byte '
+        'Storage; actual natural field/record/brand/frame cleanup; '+_suite+' endpoint. '
+        'Block/scalar Codec policy constants supplied only as unreachable lower identity leaves; no '
+        'arbitrary-arity/physical Arena refinement/Store/provider/IC rollback theorem; unwind4.')
 
 
 def scope_for(suite):return SCOPES[suite]
@@ -85,7 +96,7 @@ def context():
     imp=complete_item(owned,'impl Owners {')
     pieces += ['impl Owners {'+''.join(take(imp,a) for a in ('fn check(','pub(super) fn owned<','pub(super) fn produce<','pub unsafe fn __produce<','fn pending<'))+'}']
     must=take((SDK/'cdk-rsx-collections/src/hylix/mod.rs').read_text(),'fn must<T>')
-    declarations += [must,'mod ownership {use super::*;use core::ops::Deref;use std::thread::panicking as unwinding;'+ '\n'.join(pieces)+'}']
+    declarations += [must,'pub(crate) mod ownership {use super::*;use core::ops::Deref;use std::thread::panicking as unwinding;'+ '\n'.join(pieces)+'}']
     return '#![allow(dead_code,unexpected_cfgs)]\n'+ '\n'.join(declarations),fragments
 
 
@@ -102,22 +113,51 @@ def snapshot(paths):
     return {str(path.relative_to(ROOT)): kani.sha(path) for path in paths}
 
 
-def staged(suite):
+def emitted_items(ticket):
+    require(ticket is not None,'emitted suite needs an authenticated native expansion')
+    reconsume(Path(ticket['output']),ticket['seal_sha256'])
+    text=(Path(ticket['output'])/'expand.stdout').read_text()
+    anchors=('struct Edge {','impl ::cdk_rsx_engine_hylix::Codec for Edge where',
+        'unsafe impl HylixValue for Edge {','fn fresh<','fn byte(',
+        'struct Pair {','impl ::cdk_rsx_engine_hylix::Codec for Pair where',
+        'unsafe impl ::cdk_rsx_engine_hylix::HylixValue for Pair where',
+        'unsafe impl ::cdk_rsx_engine_hylix::FieldwiseValue for Pair where',
+        "struct PairFields<'__cdk_rsx_owned>",
+        'impl Pair where Edge: ::cdk_rsx_engine_hylix::HylixValue,')
+    items=[complete_item(text,anchor) for anchor in anchors]
+    # The native expansion is authenticated, but is not allowed to enlarge the
+    # target: these exact inventory anchors exclude Field projection/layout and
+    # all unrelated expanded code. No selected ownership body is rewritten.
+    return items
+
+
+def staged(suite,ticket=None):
     source,fragments=context()
+    if suite!='loan':
+        items=emitted_items(ticket);fragments+=items
+        codec=(SDK/'cdk-rsx-engine-hylix/src/codec.rs').read_text()
+        scalar=complete_item(codec,'macro_rules! scalars {')
+        block=complete_item((SDK/'cdk-rsx-engine-hylix/src/arena.rs').read_text(),'impl Codec for Block {')
+        block=replace_once(block,'cdk_rsx_source_policy::source_policy!("arena.rs")','[0;32]')
+        fragments+=[scalar,block]
+        source=source.replace('#![allow(dead_code,unexpected_cfgs)]','#![allow(dead_code,unexpected_cfgs,internal_features)]\n#![feature(panic_internals)]')
+        source+='\nextern crate self as cdk_rsx_collections;extern crate self as cdk_rsx_engine_hylix;\nmod hylix {pub(crate) use crate::ownership;}\nconst CODEC_POLICY:[u8;32]=[0;32];\n'
+        source+=scalar+'\nscalars!(u64);\n'+block+'\n'+'\n'.join(items)+'\n'
+        source+='include!('+json.dumps(str(PROOFS/'kani/resources.rs'))+');\n'
     source+='\ninclude!('+json.dumps(str(PROOFS/'kani/support.rs'))+');\n'
     source+='#[cfg(kani)] mod proofs {use super::*;include!('+json.dumps(str(PROOFS/'kani'/SUITES[suite][0]))+');}\nfn main(){}\n'
     return {'main.rs':source.encode()},fragments
 
 
-def stage(output, suite):
-    files, fragments = staged(suite)
+def stage(output, suite,ticket=None):
+    files, fragments = staged(suite,ticket)
     for name, contents in files.items():
         (output / name).write_bytes(contents)
     return {name: kani.sha(output / name) for name in files}, fragments
 
 
-def verify_stage(output, suite):
-    files, _ = staged(suite)
+def verify_stage(output, suite,ticket=None):
+    files, _ = staged(suite,ticket)
     require({path.name for path in output.glob('*.rs')} == set(files)
         and all(run_receipt.regular(output / name) and (output / name).read_bytes() == contents
         for name, contents in files.items()), 'exact selected source changed')
@@ -182,7 +222,7 @@ def seal(output, record):
     return kani.sha(output / 'completed.json')
 
 
-def run(suite):
+def run(suite,ticket=None):
     register()
     checkout = run_receipt.checkout(ROOT)
     paths = sources()
@@ -193,13 +233,13 @@ def run(suite):
     tools = kani.kani_install.capture(kani.TEMP)
     require(run_receipt.checkout(ROOT) == checkout, 'checkout changed during authentication')
     output = directory(suite)
-    files, fragments = stage(output, suite)
+    files, fragments = stage(output, suite,ticket)
     (output/'temp').mkdir()
     env = selected_environment(output)
     command = expected_command(output, suite)
     receipt = run_receipt.write(ROOT, output, {**checkout, 'sources': before, 'staged': files, 'toolIdentity': tools,
         'sourceFragments': [hashlib.sha256(item.encode()).hexdigest() for item in fragments], 'scope': scope_for(suite),
-        'suite':suite,'command':command,'manifest_sha256': kani.sha(MANIFEST),
+        'suite':suite,'native_expansion':ticket,'command':command,'manifest_sha256': kani.sha(MANIFEST),
         'environment':env.copy(),'execution_profile':execution_profile(suite),'cwd':str(ROOT)})
     print('Generated owners', suite, output, flush=True)
     with (output / 'run.log').open('w') as log:
@@ -207,7 +247,7 @@ def run(suite):
     (output / 'process.json').write_text(json.dumps({'command':command,'cwd':str(ROOT),'child_exit_code':result.returncode}, indent=2) + '\n')
     receipt.verify()
     require(snapshot(paths) == before, 'input changed')
-    verify_stage(output, suite)
+    verify_stage(output, suite,ticket)
     kani.kani_install.verify(tools, kani.TEMP)
     require(all(run_receipt.regular(output / name) for name in ('result.json', 'run.log')), 'missing formal output')
     kani.validate_diagnostics((output / 'run.log').read_text())
@@ -461,7 +501,9 @@ def reconsume(output, expected_seal):
     register()
     key = 'generated-owners-' + inputs['suite']
     require(record['status'] == kani.result_status(key), 'result scope/status changed')
-    _, fragments = staged(inputs['suite'])
+    ticket=inputs['native_expansion']
+    require((ticket is None)==(inputs['suite']=='loan'),'native import cohort changed')
+    _, fragments = staged(inputs['suite'],ticket)
     require(inputs['scope'] == scope_for(inputs['suite']) and inputs['manifest_sha256'] == kani.sha(MANIFEST)
         and inputs['sourceFragments'] == [hashlib.sha256(item.encode()).hexdigest() for item in fragments],
         'scope/fragment/manifest binding changed')
@@ -469,7 +511,7 @@ def reconsume(output, expected_seal):
         and inputs['execution_profile']==execution_profile(inputs['suite']),
         'recorded command/profile changed')
     require(inputs['environment'] == selected_environment(output), 'recorded environment/profile changed')
-    verify_stage(output, inputs['suite'])
+    verify_stage(output, inputs['suite'],ticket)
     kani.kani_install.verify(inputs['toolIdentity'], kani.TEMP)
     kani.validate_diagnostics((output / 'run.log').read_text())
     process = json.loads((output / 'process.json').read_text())
@@ -486,6 +528,8 @@ def main():
     parser.add_argument('suite', choices=('all', 'body', 'audit','native', *SUITES), nargs='?', default='all')
     parser.add_argument('--output', type=Path)
     parser.add_argument('--seal-sha256')
+    parser.add_argument('--native-output',type=Path)
+    parser.add_argument('--native-seal')
     args = parser.parse_args()
     with (kani.TEMP / '.generated-owners.lock').open('w') as lease:
         fcntl.flock(lease, fcntl.LOCK_EX | fcntl.LOCK_NB)
@@ -494,11 +538,16 @@ def main():
             print('GENERATED_OWNERS_AUDIT_PASS', reconsume(args.output, args.seal_sha256))
             return
         outputs = []
-        if args.suite in ('all','native'): outputs.append(native())
+        ticket=None
+        if args.native_output is not None:
+            require(args.native_seal is not None,'native seal required')
+            ticket={'output':str(args.native_output),'seal_sha256':args.native_seal}
+        elif args.suite in ('all','native',*tuple(s for s in SUITES if s!='loan')):
+            item=native();outputs.append(item);ticket={'output':str(item[0]),'seal_sha256':item[1]}
         if args.suite in ('all', 'body'): outputs.append(body_control())
         selected = [suite for suite in SUITES if not suite.endswith('-research')]
         for suite in selected if args.suite == 'all' else ((args.suite,) if args.suite in SUITES else ()):
-            outputs.append(run(suite))
+            outputs.append(run(suite,ticket if suite!='loan' else None))
         print(json.dumps([{'output': str(path), 'seal_sha256': value} for path, value in outputs], indent=2))
 
 
