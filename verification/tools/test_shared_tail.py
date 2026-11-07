@@ -68,7 +68,7 @@ class SharedTailTests(unittest.TestCase):
         self.assertIn('Global.allocate(layout)?', source)
         self.assertIn('Global.deallocate(pointer, layout)', source)
         self.assertIn('let prefix = first_owner.as_slice();', source)
-        self.assertIn('let second_owner = builder.append_from_reader', source)
+        self.assertIn('let (second_owner, next_calls) = append_checked', source)
         self.assertIn('MaybeUninit::uninit()', source)
 
     def test_changed_proof_pin_refused(self):

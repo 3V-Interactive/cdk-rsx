@@ -16,11 +16,22 @@ fn raw_origin() {
 }
 
 struct AppendOutcome { prefix: [u8; 2], second: [u8; 2], count: usize }
+fn append_checked(builder: &mut SharedBytesBuilder, len: usize, bytes: &[u8]) -> (Option<SharedBytes>, usize) {
+    let mut calls = 0;
+    let result = builder.append_from_reader(len, |destination| {
+        calls += 1;
+        destination.write_copy_of_slice(bytes)
+    });
+    (result, calls)
+}
 fn append_live(first: [u8; 2], next: [u8; 2]) -> AppendOutcome {
     let mut builder = SharedBytesBuilder::new(4);
-    let first_owner = builder.append_from_reader(2, |destination| destination.write_copy_of_slice(&first)).unwrap();
+    let (first_owner, first_calls) = append_checked(&mut builder, 2, &first);
+    let first_owner = first_owner.unwrap();
     let prefix = first_owner.as_slice();
-    let second_owner = builder.append_from_reader(2, |destination| destination.write_copy_of_slice(&next)).unwrap();
+    let (second_owner, next_calls) = append_checked(&mut builder, 2, &next);
+    let second_owner = second_owner.unwrap();
+    assert!(first_calls == 1 && next_calls == 1);
     // This original immutable loan stays live across the actual raw-tail write,
     // clone and count update. No safe split or replacement tail is supplied.
     assert!(prefix == first, "live published prefix survives later append");
@@ -28,10 +39,10 @@ fn append_live(first: [u8; 2], next: [u8; 2]) -> AppendOutcome {
     assert!(first_owner.owner.header == second_owner.owner.header);
     assert!(first_owner.start == 0 && second_owner.start == 2);
     assert!(SharedSlice::strong_count(&first_owner.owner) == 3);
-    let mut calls = 0;
-    let rejected = builder.append_from_reader(1, |destination| { calls += 1; destination.write_copy_of_slice(&[9]) });
+    let (rejected, calls) = append_checked(&mut builder, 1, &[9]);
     assert!(rejected.is_none() && calls == 0 && builder.len() == 4);
-    let empty = builder.append_from_reader(0, |destination| { calls += 1; destination.write_copy_of_slice(&[]) }).unwrap();
+    let (empty, calls) = append_checked(&mut builder, 0, &[]);
+    let empty = empty.unwrap();
     assert!(calls == 0 && empty.as_slice().is_empty() && empty.start == 4);
     let count = SharedSlice::strong_count(&first_owner.owner);
     assert!(count == 4);
@@ -49,7 +60,7 @@ fn append_live(first: [u8; 2], next: [u8; 2]) -> AppendOutcome {
 
 fn cleanup_destination(value: u8) -> u8 {
     let mut builder = SharedBytesBuilder::new(4);
-    let owner = builder.append_from_reader(2, |destination| destination.write_copy_of_slice(&[7, 8])).unwrap();
+    let owner = append_checked(&mut builder, 2, &[7, 8]).0.unwrap();
     let prefix = owner.as_slice();
     let pointer = unsafe { builder.tail.add(builder.used) };
     let guard = UnpublishedBytes { pointer, len: 2, reset: true };
@@ -65,7 +76,7 @@ fn cleanup_destination(value: u8) -> u8 {
     let reset = unsafe { pointer.as_ptr().read() };
     assert!(reset == 0 && unsafe { pointer.as_ptr().add(1).read() } == 0,
         "cleanup reinitializes exactly the unpublished destination");
-    let next = builder.append_from_reader(2, |destination| destination.write_copy_of_slice(&[3, 4])).unwrap();
+    let next = append_checked(&mut builder, 2, &[3, 4]).0.unwrap();
     assert!(prefix == [7, 8] && next.as_slice() == [3, 4]);
     drop(builder);
     assert!(prefix == [7, 8]);
