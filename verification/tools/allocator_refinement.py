@@ -19,7 +19,7 @@ import buddy_steps_bridge
 import buddy_fragments
 import bin_live_count
 import kani_obligations
-from provider_resource import complete_item
+from rust_source import complete_item
 
 ROOT = creusot.ROOT
 PRODUCT = ROOT / 'cdk-rsx/ver1/crates/cdk-rsx-platform/src/transient.rs'

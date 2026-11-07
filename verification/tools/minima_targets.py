@@ -111,7 +111,7 @@ def run(mode, revision, pocket_ic):
     dependencies = (ROOT / 'tests/pocketic/node_modules').resolve(strict=True)
     dependency_hash = tree_hash(dependencies)
     sources = [PROOF, HOST, owner.PROOFS / 'support.rs', Path(__file__), Path(owner.__file__),
-        Path(run_receipt.__file__), Path(equality_bridge.__file__), Path(target_configs.__file__),
+        *run_receipt.INPUTS, Path(equality_bridge.__file__), Path(target_configs.__file__),
         Path(kani.__file__), Path(kani.__file__).with_suffix('.toml'),
         Path(__file__).with_name('platform_providers.py'),
         Path(native_witness.creusot.__file__), *native_witness.INPUTS,

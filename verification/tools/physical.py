@@ -11,6 +11,7 @@ import uuid
 
 import kani
 import run_receipt
+from rust_source import complete_item
 
 ROOT = kani.ROOT
 PROOFS = ROOT / 'verification/proofs/physical'
@@ -25,17 +26,9 @@ EXPECTED = {
 
 
 def source_item(text, anchor):
-    """Keep the complete item bytes; reject missing, duplicate or truncated items."""
-    kani.require(text.count(anchor) == 1, 'Raw-access item anchor is not unique: ' + anchor)
-    start = text.index(anchor)
-    opening = start + len(anchor) - 1
     kani.require(anchor.endswith('{'), 'Raw-access item anchor must end at opening brace')
-    depth, end = 1, opening + 1
-    while depth:
-        kani.require(end < len(text), 'Unterminated raw-access source item')
-        depth += (text[end] == '{') - (text[end] == '}')
-        end += 1
-    return text[start:end]
+    kani.require(text.count(anchor) == 1, 'Raw-access item anchor is not unique: ' + anchor)
+    return complete_item(text, anchor)
 
 
 def raw_methods(text):
@@ -60,7 +53,7 @@ def run(suite, timeout):
     output.mkdir(parents=True)
     inputs = [PRODUCT, PROOFS / 'kani/window_fixture.rs', PROOFS / 'kani/windows.rs',
               PROOFS / 'kani/negative.rs', PROOFS / 'shared/byte_word.rs',
-              Path(__file__), Path(run_receipt.__file__), Path(kani.__file__), Path(kani.__file__).with_suffix('.toml'),
+              Path(__file__), *run_receipt.INPUTS, Path(kani.__file__), Path(kani.__file__).with_suffix('.toml'),
               *kani.kani_obligations.INPUTS, *kani.kani_install.INPUTS]
     before = {str(path.relative_to(ROOT)): kani.sha(path) for path in inputs}
     # The receiver context changes deliberately: no page count, unsafe Backing

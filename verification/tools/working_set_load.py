@@ -3,7 +3,7 @@
 from pathlib import Path
 import argparse,datetime,fcntl,hashlib,json,subprocess,sys,tomllib,uuid
 import checkpoint_seal,kani,run_receipt,working_set_coherence as prior
-from provider_resource import complete_item
+from rust_source import complete_item
 ROOT=kani.ROOT
 SOURCE=prior.SOURCE
 PROOFS=ROOT/'verification/proofs/working-set-load'
