@@ -116,3 +116,34 @@ were therefore rejected as evidence of the open leaf locations. Copy-only
 `why3find prove -r -X -s` diagnostics authenticated the actual remaining tasks;
 subsequent local annotations address those exact sequence/capacity facts. This
 was a diagnostic mapping correction, not an admitted proof result.
+
+## Reviewed original cohort
+
+Qualified producer `a8b23ee16b3bf79aa8ae10e35f632640ff9bbb4e`, SDK unchanged
+at the pin above. Root independently reconsumed all four original artifacts:
+complete source/specialization/stage/tool/profile/environment/command/exit
+declarations, fresh translated-goal inventories, every proof tree and both
+source controls. A second read-only reviewer checked actual source selections,
+constructive capacity/freshness laws and the declared boundaries with no blocker.
+Review performed no new proof search or native execution.
+
+| Original suite | Outcome | Seal SHA-256 |
+| --- | --- | --- |
+| `142653Z-proof-6b733a67` | Thirty-two files, 83 goals, 270 discharged leaves | `8f576ffdd1a02b6b9cda9ffef0b0e9d5255901898e713bb7e0eb0bf9bfa9e15d` |
+| `142804Z-negative-ac7a7a65` | Same complete 83-goal inventory; exactly one false first-key leaf remains open | `e54c71ace415b336515b4ae96d7603ccebbbe55de5eeb0dd1a6ea4730ba9ad26` |
+| `142945Z-erasure-2acf324a` | Designated separator-predicate erasure rejection | `1eb2a5e3ddf42e13247efa7ef31a5c590971b210c3f322ab2e10ceff2d0e73c6` |
+| `142947Z-body-dae02546` | Resealed changed original encoder target rejected | `e1edba321896ab03dcb5f3562b8585760d504072ded40a2e45e5b9b379395a9b` |
+
+Original directories begin `verification/tmp/migration-builder-20261107T`
+under `playground/verification-20261107-13/d-builder/`. Original cohort map
+`verification/tmp/migration-builder-cohort-8d84230c.json` has SHA-256
+`ece5a4f321d669e6daa5cb39b3cb93581b6640e5cb01e140b23668aeabfa5b5f`.
+Eight component admission tests passed. A separate development native invocation
+at factory `41ce783eb`/the same SDK pin ran all four existing `hylix_transform`
+tests with the pinned October product compiler. Its ordinary invocation record
+is separate from these four formal/source seals; it is not an additional formal
+export. The earlier August proof-compiler native attempt failed at unsupported
+SDK syntax and supplied no runtime result. Integration reruns native tests under
+the pinned product environment. All physical/totality/callback/root-height
+frontiers above remain explicit. Reviewed generated output is removed after
+preserving these authored findings.
