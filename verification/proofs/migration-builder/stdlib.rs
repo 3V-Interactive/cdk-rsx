@@ -2,8 +2,8 @@
 use creusot_std::prelude::*;
 extern_spec! {
     impl u128 {
-        #[requires(0 <= self@.pow(exp@) && self@.pow(exp@) <= u128::MAX@)]
-        #[ensures(result@ == self@.pow(exp@))]
+        #[requires(0 <= super::model::power(self@,exp@) && super::model::power(self@,exp@) <= u128::MAX@)]
+        #[ensures(result@ == super::model::power(self@,exp@))]
         const fn pow(self, exp: u32) -> u128;
         #[requires(0u128 < rhs)]
         #[ensures(result@ == (self@ + rhs@ - 1) / rhs@)]
