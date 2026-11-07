@@ -13,7 +13,7 @@ fn prior_value(prior: Option<&mut Perm<*const PageHeader>>) -> Option<PageHeader
 }
 #[logic(prophetic, open(self))]
 fn prior_future(prior: Option<&mut Perm<*const PageHeader>>) -> Option<Perm<*const PageHeader>> {
-    match prior { None => None, Some(own) => Some(^own) }
+    pearlite! { match prior { None => None, Some(own) => Some(^own) } }
 }
 #[logic(open(self))]
 fn metadata(before: PageHeader, after: PageHeader) -> bool {
