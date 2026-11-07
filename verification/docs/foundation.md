@@ -4,19 +4,18 @@ Current SDK: `16bbcc1f2f4a312631cad3ce74c6b2f044d09cd3`.
 This map separates checked source contracts, supplied/imported laws, finite
 execution witnesses and unproved dependencies. Counts do not measure a
 percentage of CDK correctness. The [memory-integrity map](memory-integrity.md)
-defines the public guarantees; [batch 13](parallel-batch13.md#integration-status)
-records all ten newly reviewed and merged components, with original identities
-and open boundaries. Fresh combined qualification passes at factory
-`035cbd839`/SDK16; its 65 artifact audits and separate native/tool checks are
-recorded in that report.
-The [ongoing batch 14](parallel-batch14.md#integration-status) records the reviewed
-authoring/tooling hardening and each new proof lane's independent status. The
-selected homogeneous Store completion is merged; the shared migration reuse
-join remains explicitly unqualified. Historical checkpoint counts are not
-silently extended by those tooling tests or native witnesses.
-[Batch 12](parallel-batch12.md) is the preceding completed checkpoint;
+defines the public guarantees. The [batch-14 report](parallel-batch14.md#integration-status)
+records all reviewed lanes, 66 original worker records (including two
+unqualified C caps), and 64 fresh artifact audits at `22fa4b1af` / SDK16.
+Corrected tooling qualification at `8a1959c83` passes 1,438 tests plus a fresh
+actual SDK-source negative. These identities remain separate; no result is
+relabeled. No product implementation changed; the runtime-fix counter is **2**.
+
+[Batch 13](parallel-batch13.md#integration-status) is the preceding checkpoint:
+ten reviewed components, with 65 fresh artifact audits and separate native/tool
+checks at `035cbd839` / SDK16. [Batch 12](parallel-batch12.md),
 [batch 11](parallel-batch11.md) and [batch 10](parallel-batch10.md) preserve
-their earlier results.
+their earlier source identities and limits.
 
 The current full page-authority checkpoint at `af6f9673`/SDK16 closes 197 reports,
 779 independently inventoried goals and 3,168 leaves. Original-derived files
@@ -166,6 +165,40 @@ remain open. Every original producer and separate finite native complement is
 recorded in its linked closure; fresh merged-source qualification passes without
 closing the stated physical, ownership or composition frontiers.
 
+Reviewed batch-14 additions connect selected ownership and dispatch boundaries:
+
+
+- Store checks complete selected pending/records cleanup and natural Context
+  destruction, including dirty publication and same-slot/new-generation cache
+  reuse. Its reversible homogeneous carrier and supplied Storage remain;
+  actual provider entry and heterogeneous/public owning-frame refinement are open.
+- Class-0 last-slot release derives the live-zero guard and unlinks the slab,
+  then an owning client transports the same parent's header/padding/payload
+  resources into the existing checked final-return kernel. The sole span comes
+  from an initial physical owner partition, not a numeric count. Native
+  representation/provenance leaves and general construction/history remain.
+- Hylix adds only a fixed 7/11-counter cached-invalidation predicate: initial
+  token admission, then backing `first == 11` / `dirty_slabs == 1`, followed by
+  canonical token refusal. Full publication, coalescing, arbitrary counters and
+  physical byte-frame lifting remain open. Exact traces and full descriptor
+  equality are native/wider-experiment assertions.
+- Minima derives a finite mixed reused/fresh mapping `[1,3,4]` and generations
+  through actual claim/clear/sink code under a point-query write/growth law.
+  Fresh lower guard/48-goal producer artifacts support manual contract reuse;
+  they do not mechanize point-carrier refinement. Same-owner safe range loans
+  are separately witnessed, not constructed from numeric page IDs.
+- WorkingSet's real bounded FIFO/pin selector supplies the victim/State used
+  by source-phase eviction, failed refill, retry/finish and all-pinned bypass
+  callers. Full load dispatch, outer State-loan construction, actual map/Pool
+  and arbitrary physical histories remain separate.
+- Ashroot connects actual owning-carrier publication/replacement to rebuild,
+  deferred FK validation and retirement under finite backend laws. Complete
+  borrowed Recode is native-only; the capped consuming migration join supplies
+  no contract, and owning migration/publication remain open.
+
+These results retain their linked lower laws and source specializations. The
+consuming migration join remains unqualified; native coverage does not prove it.
+
 ## Dependency order
 
 | Brick | Required guarantee | Current frontier | Downstream consumers |
@@ -173,14 +206,14 @@ closing the stated physical, ownership or composition frontiers.
 | 0. Execution semantics | Rust/compiler memory semantics, target widths, IC memory/grow/rollback behavior | Explicit trust; native/wasm32/wasm64 config compilation and a specific actual wasm32 header witness do not prove general target refinement | Every later brick |
 | 1. Physical bytes and capabilities | Live disjoint ranges, correct observations, byte/word correspondence, zeroing and byte preservation, resource construction/transport | Selected raw bodies checked on native 24-byte objects; metadata-only byte permissions and fixed native owner/root/payload composition checked by components; a fixed five-page same-owner query/payload/rejoin is checked; generic physical primitives, actual VecMemory callbacks, built-in Vec/Wasm admission and growth remain conditional | Main/stable providers and typed access |
 | 2. Address geometry and page authority | Checked arithmetic, exact runs, nonoverlap, Control protection, validation, reclamation and counts | 25 source-linked Pool methods checked conditionally; committed Runtime success, validity, exact runs and metadata frames compose for one actual call and an owning repeated caller; general provider/payload transport and some whole-function termination remain open | PageSource adapters and allocation engine |
-| 3. Buddy spans and bins | Valid free forest, reserved/live/free partition, exact split/coalesce and local/global membership | Actual split/coalescing and nonfinal release ingredients checked; supplied-owner existing-bin and order-0/1 multi-split transitions connect to locally owned MaybeUninit spans. Local counter/ticket and band-0 prepend contracts retain supplied header/image and ledger premises; general provisioning, authoritative issued-resource counts, global membership and acquire/release histories remain open | Slab span ownership and direct allocations |
-| 4. Slab slots | Disjoint live/free/bump slots, valid free chains, live counts, list membership and exact release | Conditional chain model, supplied-span initialization/final return and capability joins; actual local populated link/unlink covers all 77 classes in ordinary domain 0 and all three hinted domains, and class-0 full→partial→full cuts rejoin an actual supplied owner. Initial census, global membership, complete public dispatch, arbitrary class ownership/history and provider/final-page authority remain open | Allocator/GlobalAlloc, owning values |
+| 3. Buddy spans and bins | Valid free forest, reserved/live/free partition, exact split/coalesce and local/global membership | Existing split/coalesce and local resource ingredients now feed a supplied sole-slab/sole-span final-page client at class 0. Initial physical owner partition, native representation/provenance bridges, general provisioning, global membership and arbitrary acquire/release histories remain open. | Slab span ownership and direct allocations |
+| 4. Slab slots | Disjoint live/free/bump slots, valid free chains, live counts, list membership and exact release | Actual local populated list hooks and selected class-0 owning release/reuse now include a final-slot prefix/resource join into checked final return. General live/free census, all-class public dispatch, global membership and provider construction remain open. | Allocator/GlobalAlloc, owning values |
 | 5. Allocation facade | Layout/alignment, zeroed allocation, failure preservation, resize prefix, ownership token consumption | Selected-direct 37→65537-byte, 64-KiB-aligned resize composes over supplied image loans. Actual zero-size entry covers all admitted alignment pairs; the generic resize suffix preserves supplied prefix/spare initialization and zeroes the required tail. Full nonempty Heap dispatch, allocation-prefix/owner transport, new alignment and provider refinement remain open | Runtime heap and Nyxus |
-| 6. Stable storage | Exclusive lease, rounded growth, byte-range bounds, allocation ownership, codecs and flush discipline | Capacity/I/O/lease and selected flush/publication contracts remain conditional. New Minima arbitrary-map loops frame every exterior byte under a successful checked adapter; Hylix selected eviction/failure/retry/finish joins and seven-row coalescing derive their outputs. Actual shared wrappers, physical lease/map issuance/cache authority, arbitrary geometry/history, failure generalization and full provider flush remain open | Hylix and Minima |
+| 6. Stable storage | Exclusive lease, rounded growth, byte-range bounds, allocation ownership, codecs and flush discipline | Minima arbitrary-map byte loops now have a finite mixed bulk-issuance caller under point-write/growth laws and separate same-owner range witnesses. Actual FIFO selector outputs feed bounded Hylix eviction/refill phase joins; fixed 7/11 canonical invalidation is checked. Physical lease/provider construction, cache/map refinement, full dispatch/coalescing, arbitrary histories and general failure effects remain open. | Hylix and Minima |
 | 7. Owning containers | Element initialization/drop, unique ownership, iterator/borrow lifetime and structural invariants | Retained-region, source-linked split/publication, consuming-cursor, emitted-owner and finite raw-origin components retain lower laws. Actual packed opening/closing is checked for two fixed layouts; recursive target build derives a stream prefix under shape and noninterfering Next/successful Storage laws. Actual height admission, physical codec/new-node/reuse authority, callback allocation, totality, complete ordering/balance/deletion and arbitrary owning histories remain open | Engine collections and module values |
-| 8. Store ownership | One root, private module identity, generation/epoch safety, attachment retirement and scoped access | Existing typed child/record/cleanup components now include arbitrary finite ChildMap removal through an exclusive scalar projection and bounded actual dirty miss/guard/flush/refusal joins. Typed trees, allocation observation and provider-entry/storage premises remain explicit. Actual ChildMap representation, retained Context/heterogeneous finish, recursive conversion/retirement and general public owning-frame/provider composition remain open | Application memories and upgrades |
-| 9. Admission and upgrades | Signature checked before interpretation; converters preserve ownership and retire old data exactly once | Actual emitted decision checked with fixed catalog values; controlled emitted wrappers and finite canonical wasm64 Nyxus and mixed-engine field-migration/late-rollback witnesses pass; general converter/engine/data-preservation and installed composition proofs remain open | Restored modules and services |
-| 10. Ashroot and protocols | Primary/index/FK correspondence, bounded encoding, exact retry bytes and durable workflow identities | Actual admit/charge/SetNull and scalar protocols retain lower laws. Three-ID source rebuild/deferred validation/compiled reverse dispatch and actual stable adapters over two-key affine Map/Box resources add conditional results. General physical backend/Store/packed-Map and type-admission refinement, owning migration/publication, arbitrary graph/cardinality and workflow invariants remain open | Application integrity and orchestration |
+| 8. Store ownership | One root, private module identity, generation/epoch safety, attachment retirement and scoped access | Complete selected pending/records finalization and natural Context destruction preserve bounded native/stable neighbors and stale generation behavior under a homogeneous carrier and supplied Storage. Actual erased cache/provider entry, global ownership, heterogeneous/public frames and recursive retirement/conversion remain open. | Application memories and upgrades |
+| 9. Admission and upgrades | Signature checked before interpretation; converters preserve ownership and retire old data exactly once | Existing signature/order/installed witnesses remain conditional. The shared source/target migration reuse join and its control remain unqualified at the cap; separate observer/native results do not prove reuse. General data relation, engine finish, target publication and installed abort/rollback composition remain open. | Restored modules and services |
+| 10. Ashroot and protocols | Primary/index/FK correspondence, bounded encoding, exact retry bytes and durable workflow identities | Actual owning-carrier handoff feeds complete rebuild/deferred validation under finite Map/index/parent laws, with real Box owner cleanup. Complete borrowed Recode is native-only; consuming migration, packed backend/Store refinement, arbitrary owning cardinality/graph and final publication remain open. | Application integrity and orchestration |
 
 ```mermaid
 flowchart TD
@@ -215,6 +248,13 @@ retain the existing one synchronous upgrade/DTS policy; no continuation protocol
 or migration-denial flags are introduced.
 
 ## What a downstream proof may consume
+
+Authored negative labels bind their exact inventoried source assertion. A
+control deliberately failing an actual selected SDK assertion must retain its
+component's exact canonical source-site validation. Missing authored labels do
+not authorize arbitrary SDK failures. The shared gate and each source-specific
+consumer keep separate qualification identities.
+
 
 A brick exports a versioned contract tied to actual source, target, preconditions,
 postconditions and trust leaves. Its consumer proves the preconditions, preserves

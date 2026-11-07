@@ -32,6 +32,11 @@ and strict erasure remain independent requirements.
 
 ## Premise and authored-assertion gates
 
+The census numbers in this section and Validation below describe reviewed
+checkpoint `268371453a3e8453e21bb451224fc2233970b28b` / SDK16. Later D/E/F/H
+inputs add reviewed permits/dispositions; these counts are historical, not a
+live integration census.
+
 The [premise checker](../../tools/proof_admission.py) runs before receipt creation,
 again during receipt verification, and before Kani semantic inventories. Its
 [authored policy](../../tools/proof_admission.toml) enumerates 382 existing
@@ -89,7 +94,7 @@ forgotten helpers, per-harness isolation, legitimate implicit unreachability,
 const-to-runtime changes, conditional attributes, component namespaces,
 specialized branches, debug assertions and native/Kani classification.
 
-All 44 current Kani/mixed-tool manifests pass complete authored population
+All 44 then-current Kani/mixed-tool manifests pass complete authored population
 admission, with complete helper catalogs also retained by dynamic per-action
 manifests. Auditing every authored Rust/attribute input finds no missing or stale
 premise permits. All 60 discovered producer input inventories include the checker,
@@ -113,3 +118,16 @@ Historical receipts retain their original source IDs. Documentation/index
 and whitespace checks pass. No generated evidence is tracked.
 No production layout, instruction-cost or Wasm-size change is claimed. The
 runtime-fix counter remains **2**.
+
+## Later integration hardening
+
+The shared authored-negative check binds the designated failure to its exact
+inventoried source assertion. Deliberate failures inside selected actual SDK
+code retain their component's exact canonical source-site validation; an absent
+authored marker is not a blanket SDK-failure exception. The initial overbroad
+check and stale rejection-message expectations were corrected at `8a1959c83`,
+which passes all 1,438 tool tests and a fresh actual SDK control plus independent
+reconsumption. The [batch report](../parallel-batch14.md#tooling-follow-up-and-qualification-identities)
+keeps that qualification separate from the 64 fresh artifacts at `22fa4b1af`.
+The staged layout's eight anonymous-const assertions also have exact CTFE
+dispositions; moving one into a runtime helper is refused.

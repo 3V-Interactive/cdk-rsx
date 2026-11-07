@@ -40,16 +40,21 @@ dispatch. These retain their supplied resources, exclusive projections and lower
 laws; none supplies a complete physical allocator, engine, Store or upgrade proof.
 No product implementation changed and the runtime-fix counter remains **2**.
 
-The ongoing [fourteenth batch](parallel-batch14.md) hardens source/premise and
-semantic-obligation admission and enforces shared cache ownership. Its reviewed
-[Store finalization](workstreams/store-completion-batch14.md) now checks complete
-selected pending/records cleanup and natural Context destruction, including
-dirty publication and same-slot/new-generation cache reuse. That bounded result
-uses a reversible homogeneous row carrier and supplied exclusive Storage;
-actual provider entry and heterogeneous/public owning-frame refinement remain
-open. The [shared migration-image join](workstreams/migration-reuse-batch14.md)
-remains explicitly unqualified at the solver cap. Separate native cases and a
-byte-query lemma do not discharge it.
+The [fourteenth batch](parallel-batch14.md#integration-status) adds reviewed
+scoped ownership/dispatch joins and stronger authoring gates. Its 64 fresh
+artifacts/audits at `22fa4b1af` / SDK16 remain separate from 1,438 corrected
+tooling tests and a fresh SDK-source control at `8a1959c83`. No product source
+changed; the runtime-fix counter remains **2**.
+
+Selected Store finalization checks complete pending/records cleanup and natural
+Context destruction under a homogeneous carrier and supplied Storage. Class-0
+final-slab return transports one initial owner partition into checked final
+return. Actual FIFO selection feeds bounded load phases. Minima bulk issuance
+uses point-write/growth laws with separate safe same-owner range witnesses.
+Hylix cached invalidation fixes counters 7/11 and checks only its declared
+predicates. Ashroot owning handoff feeds rebuild/validation under finite backend
+laws. These are components, not complete allocator, engine, Store or upgrade
+proofs. The consuming migration join remains explicitly unqualified.
 
 ## Required public guarantees
 
@@ -83,9 +88,9 @@ interpretation inputs; SDK admission cannot infer arbitrary business intent.
 | --- | --- | --- |
 | Actual byte owner → Pool → Runtime and retained/Nyxus PageSource adapters | Checked page authority, native byte resources and committed Runtime claim chain | Built-in provider authority, sparse payload transport, distinct owner-domain handoffs, live-byte frames and exclusive release capability |
 | Growth preserves live objects | Capacity arithmetic, selected stable I/O and resize clients | Actual Wasm offset stability and Vec relocation/quiescence, with permissions transported or reconstructed correctly |
-| Fresh allocation → use → final release | Buddy/span/ticket components, supplied-image initialization/final return, actual populated slab hooks and selected owning class-0 release/reuse | General issued-span/provider construction and authoritative live/free census, global membership, all-class public allocation/release composition and owning Vec/Box refinement; counts and IDs supply no page permission |
-| Engine storage → durable record bytes | Hylix cache/codec plus selected eviction/failure/retry/finish and complete seven-row coalescing kernels; Minima whole-page/publication/resource histories and arbitrary-map byte loops | One actual physical stable domain, cache/metadata/payload and issuance refinement, general codec/reopen/failure/flush laws; prior header invalidation/final-owner input, mutable Rc/RefCell and automatic Drop remain explicit boundaries |
-| Store ownership → scoped typed access | Directory/epoch and typed child/record/cleanup components; exact finite ChildMap projection and actual bounded dirty miss/guard/flush/refusal callers | Actual ChildMap representation and public owning Core/frame/tree/global loans, general codec/provider entry, retained Context/heterogeneous owning finish, then recursive retirement and conversion |
+| Fresh allocation → use → final release | Existing buddy/span/ticket and populated slab ingredients plus the class-0 same-parent final-slot/final-return join | General authoritative census, all-class/public dispatch, provider/initial owner construction, global membership and owning Vec/Box refinement. The checked local sole-span client consumes an initial owner partition; counts/IDs create no permission. |
+| Engine storage → durable record bytes | Seven-row Hylix coalescing kernels; actual FIFO/pin-selected phase joins through failure/retry/finish; fixed 7/11 canonical invalidation; Minima arbitrary-map byte loops and finite mixed bulk issuance under point-write/growth laws | One actual stable lease and provider refinement, cache/metadata/payload coherence, full dispatch/coalescing and arbitrary issuance histories. Minima's safe slice partition witness does not prove physical-provider byte effects or growth; Minima mutable Root/Rc/RefCell and automatic Drop refinement remain open. |
+| Store ownership → scoped typed access | Typed child/record/cleanup, finite ChildMap and dirty guard callers, now complete selected pending/records finalization and natural Context destruction | Actual ChildMap/erased cache representation, provider entry, global/public and heterogeneous owning frames, then recursive retirement/conversion. Homogeneous supplied-Storage results do not establish those general premises. |
 
 Prove initialization and invariant preservation for arbitrary admitted operation
 histories where feasible. Fixed layouts, supplied owners and bounded histories
@@ -114,6 +119,13 @@ Its source height producer, mapper allocation in that storage, unread-source
 ownership/reuse and total termination remain open. The bounded Ashroot rebuild
 and deferred validation producers likewise do not establish complete owning
 conversion, Store completion or target publication.
+
+Batch 14's constructed source/target reuse attempt and semantic control capped;
+only its separate observer, source control and six native cases are admitted.
+Do not consume unread-source/reuse obligations as proved. The Ashroot formal
+caller starts from actual owning-carrier handoff before rebuild/validation;
+complete borrowed Recode stays native-only. Its later fatal migration/publication
+wrapper and application old-to-new relation remain open.
 
 Ordinary returned `Err` is not an undo mechanism: Store's `execute_write`
 finishes its frame before returning the callback result. Conversion failures
@@ -176,3 +188,8 @@ negative controls and explicit trusted leaves. Proof annotations remain outside
 production builds. Fix confirmed runtime defects in the SDK and qualify relevant
 instructions, completed work, latency and memory; add no runtime registry, scan,
 journal or representation change solely to make a proof easier.
+
+Authored negative controls must fail at their registered source assertion;
+actual selected-SDK assertion controls also need their component's canonical
+source-site check. Matching a label alone establishes neither boundary. See
+the [batch-14 source qualifications](parallel-batch14.md#tooling-follow-up-and-qualification-identities).

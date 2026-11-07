@@ -60,26 +60,114 @@ generated output. No push or deployment is requested.
 
 ## Integration status
 
-The shared foundation is reviewed and merged. SDK16 is unchanged; the runtime-fix
-counter remains **2**. Proof lanes below are still being qualified and reviewed.
+All A–J implementation, research and documentation lanes have been reviewed
+and merged through factory `22fa4b1af2b750d8c0b353f32d7793801d38f711`.
+SDK remains `16bbcc1f2f4a312631cad3ce74c6b2f044d09cd3`; no product source
+changed and the runtime-fix counter remains **2**. Integration independently
+reviewed **66 original worker records**. This includes the two C cap records,
+which remain unqualified and export no joined contract. Reviewed records,
+admitted source contracts, native witnesses and tooling tests are distinct.
 
-| Lane | Reviewed status |
-| --- | --- |
-| A | [Source/premise admission](workstreams/admission-batch14.md), qualified at `268371453`, notes `670244297`, merged through `2528dd704`. All nine original ChildMap/Tree artifacts independently reconsumed by integration. |
-| B | [Complete selected Store finalization](workstreams/store-completion-batch14.md): all nine artifacts pass at `05e5bdff2`, notes `bd600c46f`, merged `9a670104d`, including independent integration audit. Homogeneous carrier and supplied Storage/provider seams remain explicit. |
-| C | [Shared migration-image join](workstreams/migration-reuse-batch14.md), source `3790edb6d`, notes `c52c5801c`, merged `68f2bca22`: both join and semantic control remain unqualified at the 90-second cap. All five originals independently audited; only the observer lemma, source control and six native cases are admitted separately. No joined downstream theorem is exported. |
-| D | Source-exact last-slab/final-page resource composition closes 118 goals at `31524e8c4`; final controls and independent audit pending. |
-| E–H | Actual cache coalescing, bulk issuance, victim selection and owning rebuild work is in progress in isolated worktrees. |
-| I | [Shared mechanics](workstreams/tool-mechanics-batch14.md), source `9e004468b`, notes `802d43404`, merged. Full standalone tooling suite: 1,342 tests; independent source review finds no blocker. |
-| J | Trust/dependency corrections at `e9f496ca6`, current helper/cache authoring guidance at `22ecb3abb`. No new runtime theorem. |
+| Lane | Original reviewed source / merge | Checked result and remaining boundary |
+| --- | --- | --- |
+| A | [Admission](workstreams/admission-batch14.md): `268371453`; notes `670244297`; merged through `2528dd704` | Neutral token-aware selection, precise premise permits and complete authored obligations. All nine original ChildMap/Tree artifacts reviewed. A's 382/116/44/60 census belongs to this checkpoint. |
+| B | [Store finalization](workstreams/store-completion-batch14.md): `05e5bdff2`; notes `bd600c46f`; merge `9a670104d` | Nine originals reviewed. Complete selected pending/records cleanup and natural Context destruction for a homogeneous carrier with supplied Storage. Actual provider entry and heterogeneous/public owning-frame refinement remain open. |
+| C | [Migration reuse](workstreams/migration-reuse-batch14.md): `3790edb6d`; notes `c52c5801c`; merge `68f2bca22` | Five original records reviewed; the consuming join and its semantic control capped at 90 seconds and remain unqualified. Only the separate observer lemma, source control and six native scenarios are admitted independently. |
+| D | [Slab to final page](workstreams/final-slab-return-batch14.md): `31524e8c4`; notes `da38af648`; merge `7536396ec` | Twelve originals reviewed; 118 goals close for the source-exact class-0 prefix and same-parent resource join into the existing checked final-return kernel. Physical construction, native representation/provenance leaves and arbitrary allocator histories remain explicit. |
+| E | [Cached invalidation](workstreams/hylix-cache-coalescing-batch14.md): corrected producer `01418a975`; notes `3588b071a`; merge `22fa4b1af` | Five corrected originals reviewed. Fixed 7/11 counters: initial admission, then backing `first == 11` / `dirty_slabs == 1`, then canonical token refusal. Exact traces and full descriptor equality are native/wider-experiment assertions; formal publication, full counters, byte frames and coalescing remain open. Historical `062ce8587` stays separate. |
+| F | [Minima bulk issuance](workstreams/minima-bulk-batch14.md): `9ba705462`; notes `ed62c51c7`; merge `209452601` | Eight originals reviewed. Complete actual claim/clear and sinks derive finite `[1,3,4]` mapping/generations under an explicit point-write/growth law; safe same-owner range loans are a separate compatibility witness. Fresh guard and 48-goal lower proof are bound; cross-verifier contract application is manual. |
+| G | [FIFO victim joins](workstreams/working-set-victim-batch14.md): `d9d309142`; notes `5d451bd43`; merge `3b625ff71` | Thirteen originals reviewed. Actual selector produces the victim/State consumed by source-phase eviction, failed refill, retry/finish and all-pinned uncached paths. Bounded geometry, map/Pool laws and exclusive State remain; complete load dispatch and outer RefCell-loan production are open. |
+| H | [Owning rebuild](workstreams/ashroot-rebuild-owner-batch14.md): `56ccd13bc`; notes `ddf099a4e`; merge `33a7120bb` | Five originals reviewed, including the separate SDK complement. Actual owning-carrier handoff feeds rebuild/validation and retirement under finite backend laws. Complete borrowed Recode remains native-only; no consuming migration, packed backend or publication theorem is imported. |
+| I | [Shared mechanics](workstreams/tool-mechanics-batch14.md): `9e004468b`; notes `802d43404`; merge `463109954` | Component-owned records use shared process/native mechanics and explicit mutable cache leases. Its original 1,342-test and combined A/I 1,369-test checkpoints are historical tooling results, not runtime proofs or final combined qualification. |
+| J | Trust/dependency documentation `e9f496ca6`; helper/cache guidance `22ecb3abb` | Frontend patches, CBMC correction and Store builder dependencies are visible. Documentation/authoring guidance adds no runtime theorem. |
 
-The combined A/I source at factory
-`2528dd704f0debcf3674504109933a7996174434`/SDK16 passes all **1,369**
-verification-tool tests: 345.854 seconds test time, 346.735 seconds wall time.
-Factory/SDK remain clean and unchanged throughout that run. Before integration,
-187 focused combined tests also pass. These counts measure tooling regression
-checks, separate from actual source proofs and finite native witnesses.
+### Negative controls and source binding
 
-Original producer identities are retained above. Later documentation commits,
-new lanes and old absolute output paths do not requalify changed source.
-Generated artifacts remain ignored pending review and cleanup.
+Authored semantic negatives must fail at their registered exact source assertion,
+not merely at a matching label. The shared gate retains full helper obligations,
+reachable covers and ordinary safety checks. Deliberately failing assertions in
+selected actual SDK source have a different boundary: their owning component
+must validate the exact canonical SDK source site. An absent authored marker is
+not permission to admit an arbitrary SDK failure. Preserve both source checks.
+
+### Fresh combined qualification
+
+Factory `22fa4b1af2b750d8c0b353f32d7793801d38f711` / SDK16 passes
+**64 fresh sealed artifacts**, each independently reconsumed from its original
+output. No source changed during these runs. This includes proof positives,
+designated counterexamples, source/erasure/owner controls and native complements;
+it is not a count of 64 theorems. C's capped join/control were not rerun.
+
+| Component | Fresh originals / audits |
+| --- | ---: |
+| Final slab/page resource join | 12 / 12 |
+| FIFO selection/load joins | 13 / 13 |
+| Minima bulk and checked lower law | 8 / 8 |
+| Hylix invalidation and native complements | 5 / 5 |
+| Ashroot owning rebuild, including SDK companion | 5 / 5 |
+| Complete selected Store finalization | 9 / 9 |
+| Migration observer/native/source complements | 3 / 3 |
+| ChildMap and Tree deletion regressions | 9 / 9 |
+
+The allocator producer takes 897.199 seconds and closes its 118-goal inventory;
+a separate reviewer reconsumes its twelve originals in 267.432 seconds. The
+other eleven actions produce and separately audit 52 originals in 1340.415
+seconds (22m20s). These queues use independent private caches and overlap.
+They retain the existing solver budgets and all ordinary safety checks.
+
+The aggregate source/role maps were reviewed before cleanup. Their SHA256s are
+`7762182e7c2e057ea6a8c0cb3671ed2d5bc51360710d6dd0d9a51ce7bd521933`
+(allocator cohort),
+`bd8241e1d1e6dc6a9203b198435653e1ed9f0a8816eb25bf87df4755e291f64d`
+(independent allocator audits), and
+`91ef45e612c714ea8358599dc638dda645fe8559ab4c7395cc40931c2cf40559`
+(other 52 originals and audits). Historical absolute output paths are not new
+qualifications. Reproduce from the recorded source using each linked runner.
+
+### Tooling follow-up and qualification identities
+
+The first full-tool run at `22fa4b1af` did not pass: 1,438 tests in 355.910
+seconds exposed three stale diagnostic expectations and two legitimate
+SDK-source negative-control cases rejected by the new authored-marker gate.
+The narrow correction at
+`8a1959c83b1e59581abddb976c5de7c50b18c23e` preserves exact authored-marker
+checks and the SDK component's existing canonical file/line/column check.
+All 22 compared Rust stage populations and the parsed H manifest are identical;
+the only manifest edit removes a redundant EOF blank line. No product source,
+proof predicate, verifier option or source-body specialization changes.
+
+At clean `8a1959c83` / SDK16, **1,438 full tooling tests pass** in 354.788
+seconds (355.799 wall), following 82 focused passes in 13.697 seconds. A fresh
+actual selected-SDK duplicate-lease negative has 468 checks and exactly its
+expected assertion failure at staged `main.rs:274:9` in 0.587 seconds. The
+normal CLI admits that expected verifier exit 1 and exits zero in 8.528 seconds.
+A separate process rechecks the original source, stages, tools, complete
+obligations, exact SDK site and unchanged artifact hashes in 3.389 seconds.
+Its qualification SHA256 is
+`61a234512fd492fd4ddd9cd7642f8ffd5850d45ef2300aa2bbc7e23b27221edc`.
+This legacy runner has no audit CLI; the existing validators were reconsumed
+without adding an API or alternate admission protocol.
+
+The 64-artifact source qualification remains attached to `22fa4b1af`; the
+corrected tooling suite and supplementary SDK control belong to `8a1959c83`.
+Neither is relabeled as the other, and no worker receipt is promoted to either
+checkpoint. Authored marker/source binding is unchanged for those admitted
+controls; the supplementary run qualifies the SDK-source branch of the fix.
+Verification-tool counts and timing are not app correctness or performance
+measurements. The SDK and Ashroot product source are unchanged.
+
+### Remaining foundation work
+
+The actual provider/physical-world authority, general allocator histories,
+heterogeneous/public owning Store frame, consuming builder/drain reuse join,
+broader cache/coalescing/publication and complete owning recode remain open.
+Finite supplied-owner/backend contracts and native witnesses do not discharge
+those dependencies. Keep one synchronous DTS upgrade; no journal, continuation,
+denial mode or compatibility machinery was introduced.
+
+### Cleanup
+
+All findings, source identities, controls and reproducible authored inputs are
+recorded before removing generated output. Worktree/evidence cleanup is pending
+the final integration-owner process/lease checks. Only authored source,
+configuration, fixtures, locks and scoped Markdown reports belong in Git.
