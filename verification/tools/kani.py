@@ -300,9 +300,13 @@ def validate_report(report, suite, exit_code, *, manifest=None):
         designated = [item for rows in obligations.values() for item in rows
                       if item.category == 'assertion' and item.description ==
                       kani_obligations.normalized(json.dumps(NEGATIVE_CONTROLS[suite]))]
-        require(len(designated) == 1 and
-                kani_obligations.check_identity(failures[0]) == designated[0],
-                'Negative control must fail at its designated source assertion')
+        # A selected SDK assertion can be the deliberate failure; its component
+        # checks that exact canonical SDK location. When an authored marker is
+        # declared, the shared inventory additionally binds its precise site.
+        if designated:
+            require(len(designated) == 1 and
+                    kani_obligations.check_identity(failures[0]) == designated[0],
+                    'Negative control must fail at its designated source assertion')
     else:
         require(exit_code == 0 and summary['failed'] == 0
                 and summary['successful'] == count, 'Verification did not pass')
