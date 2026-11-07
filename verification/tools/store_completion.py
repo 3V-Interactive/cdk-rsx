@@ -18,7 +18,7 @@ SDK = lower.SDK
 STORE = lower.STORE
 PROOFS = ROOT / 'verification/proofs/store-completion'
 MANIFEST = Path(__file__).with_suffix('.toml')
-SUITES = {'natural-research': ('positive.rs', 'actual_single_snapshot_natural_context_cleanup'), 'destructor': ('drop.rs', 'actual_nonempty_context_destructor')}
+SUITES = {'natural-research': ('positive.rs', 'actual_single_snapshot_natural_context_cleanup'), 'destructor': ('drop.rs', 'actual_nonempty_context_destructor'), 'query': ('query.rs', 'actual_public_query_natural_cleanup')}
 NEGATIVES = {}
 SCOPE = ('native64 exact retained-directory Store projection, Global allocator, native Store and provider TLS, '
     'actual Context finish, Active exit and natural Context/Store/directory destruction; concrete inert-Drop Row; '
@@ -27,6 +27,7 @@ SCOPES = {'natural-research': 'One supplied decoded clean Row and valid distinct
     'and FrameRecords.finish with natural owning cleanup; no provider required or entered, no miss decode/public guards; unwind4.'}
 
 SCOPES['destructor'] = 'One actual nonempty Context natural destructor without calling finish; supplied decoded clean Row, actual owning Box/Vec/RefCell and retained directory destruction, no Active entry or provider; unwind4.'
+SCOPES['query'] = 'Actual public Store.read, retained Hylix provider dispatch, complete using_read/enter/Reset/WorkingFrame, complete execute_read/Active and natural nonempty Context destruction; one supplied initialized decoded clean Row, successful and ordinary Err query then empty second frame, provider destruction; unwind4.'
 
 def scope_for(suite):
     return SCOPE + SCOPES[suite]
@@ -38,6 +39,17 @@ def context():
     source, fragments = store_records.context()
     source = replace_once(source, 'include!(' + json.dumps(str(store_records.PROOFS/'kani/scope.rs')) + ');',
         'include!(' + json.dumps(str(PROOFS/'kani/scope.rs')) + ');')
+    backend_source = (STORE/'backend.rs').read_text()
+    items = [complete_item(backend_source, anchor) for anchor in (
+        'pub fn with_hylix<S:', 'fn hylix(&self)', 'fn hylix_read<R>', 'pub fn read<R>')]
+    fragments += items
+    method = items[1]
+    method = replace_once(method, '        #[cfg(not(target_family = "wasm"))]\n        {\n            &self.core.hylix\n        }\n', '')
+    method = replace_once(method, '        #[cfg(target_family = "wasm")]\n', '')
+    backend_module = complete_item(source, 'mod backend {')
+    backend_module_new = backend_module[:-1] + '\nimpl Store {\n' + '\n'.join([items[0],method,*items[2:]]) + '\n}\n}'
+    source = replace_once(source, backend_module, backend_module_new)
+    source = replace_once(source, 'use scope::{Access,Scope,Upgrade,Detached};', 'use scope::{Access,Scope,ReadScope,Upgrade,Detached};')
     return source, fragments
 
 
@@ -50,7 +62,7 @@ def sources():
 def staged(suite):
     source, fragments = context()
     tail = '\n#[cfg(kani)] mod proofs {use super::*; use cdk_rsx_engine_hylix::{Error as EngineError,Result as EngineResult};\n'
-    for file in ('storage.rs',SUITES[suite][0]):
+    for file in ('storage.rs','support.rs',SUITES[suite][0]):
         tail += 'include!(' + json.dumps(str(PROOFS/'kani'/file)) + ');\n'
     tail += '}\n'
     old = complete_item(source, 'mod hylix {')

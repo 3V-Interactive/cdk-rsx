@@ -1,11 +1,16 @@
 [files]
 "store-completion/kani/drop.rs" = "115e6fabdcca4bc3f0b59b0ef58b63ccef6ccfde5696573dff600c95e8dd3aef"
 "store-completion/kani/positive.rs" = "4af6e7a5844bd18e1a51051e366d27887a9a4b59a2bd1c94b88facb2bf44a9bb"
+"store-completion/kani/query.rs" = "5fbb62e35ca1cf13713c7513340913624122a302d9bc16665e1ca9885b60ecbc"
 "store-completion/kani/scope.rs" = "b28d99d03547b073f44aa9941092ba199782a6e01807631470eedc6c7f30fde7"
-"store-completion/kani/storage.rs" = "f852d4f51c5fa31f3501c20bca644b76ac983358be083f212efaf8ef0ede020a"
+"store-completion/kani/storage.rs" = "11e690f56495f23720e1236c6bb68a6d780bb5670f7c5b6f0e955c5db7e2b61d"
+"store-completion/kani/support.rs" = "f3771d0ec2598ec56cc5ce579849411d53394d9d9eda7167955dc39c0c32e8d1"
 
 [suites.store-completion-natural-research]
 "hylix::proofs::actual_single_snapshot_natural_context_cleanup" = ["store-completion/kani/positive.rs::actual_single_snapshot_natural_context_cleanup"]
 
 [suites.store-completion-destructor]
 "hylix::proofs::actual_nonempty_context_destructor" = ["store-completion/kani/drop.rs::actual_nonempty_context_destructor"]
+
+[suites.store-completion-query]
+"hylix::proofs::actual_public_query_natural_cleanup" = ["store-completion/kani/query.rs::actual_public_query_natural_cleanup", "store-completion/kani/support.rs::query_completion"]
