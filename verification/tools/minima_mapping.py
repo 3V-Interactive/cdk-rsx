@@ -173,10 +173,10 @@ def read_body(text):
             '''+anchor)
     text=text.replace('out = &mut out[len..];','''out = &mut out[len..];
             proof_assert!(forall<i> 0 <= i && i < len@ ==> (^*previous)@[i] == memory.bytes@[model::origin(authority.linear@,at@+i)]);
-            proof_assert!({model::read_step((^*initial_out)@,(^*previous)@,(^out)@,at@-*start,len@,memory.bytes@,authority.linear@,*start);
-                at@-*start+len@ <= (^*initial_out)@.len()
+            proof_assert!(model::read_step((^*initial_out)@,(^*previous)@,(^out)@,at@-*start,len@,memory.bytes@,authority.linear@,*start)
+                && at@-*start+len@ <= (^*initial_out)@.len()
                 && (forall<i> 0 <= i && i < at@-*start+len@ ==> (^*initial_out)@[i] == memory.bytes@[model::origin(authority.linear@,*start+i)])
-                && (^*initial_out)@.subsequence(at@-*start+len@,(^*initial_out)@.len()) == (^out)@});''')
+                && (^*initial_out)@.subsequence(at@-*start+len@,(^*initial_out)@.len()) == (^out)@);''')
     return text
 
 def write_body(text):
@@ -202,8 +202,8 @@ def write_body(text):
             proof_assert!(forall<p> 0 <= p && p < before.len() ==> memory.bytes@[p] ==
                 if model::origin(authority.linear@,at@) <= p && p < model::origin(authority.linear@,at@)+len@
                 {(*payload)[at@-*start+p-model::origin(authority.linear@,at@)]} else {(*middle)[p]});
-            proof_assert!({model::write_step(*before,*middle,memory.bytes@,authority.linear@,*start,*payload,at@-*start,len@);
-                model::written(*before,memory.bytes@,authority.linear@,*start,*payload,at@-*start+len@)});''')
+            proof_assert!(model::write_step(*before,*middle,memory.bytes@,authority.linear@,*start,*payload,at@-*start,len@)
+                && model::written(*before,memory.bytes@,authority.linear@,*start,*payload,at@-*start+len@));''')
     return text
 
 def staged(suite):
