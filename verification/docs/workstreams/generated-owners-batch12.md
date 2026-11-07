@@ -126,6 +126,9 @@ never proof evidence. They reject omitted/unreachable/duplicated obligations,
 a misplaced or extra negative failure, changed authenticated source identity,
 resealed scope/environment/argv/cwd/budget/build-target/actual-exit drift,
 unlisted resealed source inputs and symlink/config inputs.
+The synthetic native tests use a private minimal SDK population, including
+unlisted-file and symlink rejection, so developer build/cache files cannot affect
+their outcome. Actual proof/native admission still checks the complete real SDK.
 
 The initial `522ce3d8` pilot had a local item-selection error: selecting a tuple
 `Disposal` declaration with a brace-only selector also swallowed its Drop impl,
