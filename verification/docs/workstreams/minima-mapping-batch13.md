@@ -3,8 +3,8 @@
 Work begins at factory `a2f73e0b`, SDK
 `16bbcc1f2f4a312631cad3ce74c6b2f044d09cd3`. This is a new conditional
 source component for Minima's actual HylixMemory byte loops. No SDK/product code
-changes; runtime-fix counter remains **2**. The final qualified producer and
-original artifacts are recorded after independent integration review.
+changes; runtime-fix counter remains **2**. The reviewed original producer and
+artifacts are recorded below; later integration does not replace that identity.
 
 ## Contract and source seam
 
@@ -78,3 +78,35 @@ general abort effects, stable/Wasm/IC interpretation and rollback remain open.
 Existing PageDirectory sequence and B10/B11 page-resource proofs retain their
 original scopes. No continuation messages, journals, runtime proof metadata or
 compatibility system is introduced.
+
+## Reviewed original cohort
+
+Qualified producer `87cc0b663aec7625c78ca99536ab8791b3035cf9`, SDK at the
+unchanged pin above. Root independently reconsumed all eight original artifacts:
+canonical sources/staging, exact profiles/environments/commands/exits, complete
+fresh goal inventories, all proof trees and the guard/native tool and executable
+closures. The audit performed no new proof search or native execution.
+
+| Original suite | Outcome | Seal SHA-256 |
+| --- | --- | --- |
+| `125713Z-guard-da891b34` | Two all-input guard assertions and four reached covers | `0c795b97957da0d63cefb35aa2199ff424b3f614a110f3d8f4e91f1c8dc733ec` |
+| `125720Z-guard-negative-81452cc2` | Exactly the false endpoint assertion fails | `5110b442a91a80a488a34d9d2d96f6db7ad012b256d607715b7fdf93e06a88ca` |
+| `125724Z-body-control-62e48c42` | Resealed changed raw body rejected | `9b3b127b390cd9985117c30fdfe3506bc315ed0664f18f6e8d8b19c7108275bd` |
+| `125725Z-native-355f4823` | Three complete-SDK cases pass | `cb7f1c3b4a9651929298ee6bdbf0c1e7eca99bdfeafff16e8002667c18b102d4` |
+| `125736Z-positive-8b5c3979` | Thirteen files, 48 goals, 119 discharged leaves | `6f5bd03b07b61b5f191ef5c25549a3397da1dda353b9390c82779f9d0444cc25` |
+| `125839Z-origin-5897e676` | Complete inventory; exactly one false origin leaf open | `62f5654c89a167e2fa1b0034e0cf04467d33969a3ceee8b5067cc72792d93ee6` |
+| `130010Z-frame-44c1309e` | Complete inventory; exactly one false frame leaf open | `78938a60b93e4991f89e807cd4ae7fea79c3dce2ae283f50f256de7e38619c23` |
+| `130140Z-erasure-d59a3a82` | Designated write-body erasure rejection | `9b885b019323f8b73ea5d60395ff4cc90a190589a0d654f2eb55d7b246887b47` |
+
+Original directories have prefix `verification/tmp/minima-mapping-20261107T`
+under `playground/verification-20261107-13/c-minima/`. Original map log
+`verification/tmp/minima-mapping-final-all.log` has SHA-256
+`2571db9f1192b2311c5693db4b075ddca08187db6dcc636945dc649be0a22211`.
+All 101 focused/shared admission tests passed. Earlier development runs left
+sequence/quantifier frame goals open; checked pointwise separation and explicit
+source-level triggers closed them under unchanged solver budgets. The final
+erasure admission uses the compiler's exact lifetime-qualified method label.
+These were proof/tooling repairs, not runtime findings. Only authored source,
+configuration, locks and notes are committed; original generated output is
+removed after review. All physical-authority/provider/representation frontiers
+above remain open.
