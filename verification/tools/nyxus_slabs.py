@@ -2,7 +2,7 @@
 """Actual Nyxus intrusive slab headers and supplied-span slot ownership joins."""
 from pathlib import Path
 import argparse,datetime,fcntl,hashlib,json,subprocess,sys,tomllib,uuid
-import kani,kani_obligations,checkpoint_seal,run_receipt,nyxus_histories,minima_wrappers,native_witness
+import kani,kani_obligations,checkpoint_seal,run_receipt,nyxus_histories,minima_wrappers,native_witness,slab_release_fragment,slab_allocation_fragment
 
 ROOT=kani.ROOT;SOURCE=kani.PLATFORM/'transient.rs';ALLOCATION=SOURCE.with_name('allocation.rs')
 PROOFS=ROOT/'verification/proofs/nyxus-slabs';MANIFEST=Path(__file__).with_suffix('.toml')
@@ -44,11 +44,12 @@ def inputs():
 def snapshot():return {str(p.relative_to(ROOT)):kani.sha(p) for p in inputs()}
 
 def sources():
+    original=SOURCE.read_bytes();released,_=slab_release_fragment.nonfinal(original);allocated,_=slab_allocation_fragment.stage(original)
     tail=('\npub mod proofs { use super::*;\ninclude!('+json.dumps(str(PROOFS/'headers.rs'))+');\n'
         'include!('+json.dumps(str(PROOFS/'owned.rs'))+');\n'
         '#[cfg(kani)] include!('+json.dumps(str(PROOFS/'kani.rs'))+');\n}\n')
     return {'main.rs':('extern crate core;mod allocation;mod transient;fn main(){}\n').encode(),
-        'allocation.rs':ALLOCATION.read_bytes(),'transient.rs':SOURCE.read_bytes()+tail.encode()}
+        'allocation.rs':ALLOCATION.read_bytes(),'transient.rs':original+released+allocated+tail.encode()}
 
 def verify_stage(output):
     kani.require(all(run_receipt.regular(output/name) and (output/name).read_bytes()==data for name,data in sources().items()),'Nyxus slab canonical complete source changed')
