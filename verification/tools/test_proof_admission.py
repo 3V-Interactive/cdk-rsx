@@ -54,6 +54,20 @@ class PremiseAdmission(unittest.TestCase):
                 self.file.write_text(changed)
                 self.check(policy)
 
+    def test_component_subroot_uses_the_same_canonical_policy_namespace(self):
+        component = self.proofs / 'component'
+        component.mkdir()
+        target = component / 'case.rs'
+        target.write_text('#[trusted] fn lower() {}')
+        policy = {'schema_version': 1, 'files': {'component/case.rs': [
+            [*item, 'Explicit component lower-law fixture; no runtime theorem.']
+            for item in admission.constructs(target.read_text())]}}
+        with patch.object(admission, 'PROOFS', self.proofs):
+            admission.audit_file(target, policy=policy, proof_root=component)
+            target.write_text('#[trusted] fn lower() { changed(); }')
+            with self.assertRaisesRegex(RuntimeError, 'component/case.rs'):
+                admission.audit_file(target, policy=policy, proof_root=component)
+
     def test_named_alias_requires_a_distinct_explicit_premise_import(self):
         policy = self.permit('fn proof() {}')
         self.file.write_text('use kani::{assume as hide}; fn proof() { hide(false); }')
@@ -172,6 +186,41 @@ class AuthoredInventory(unittest.TestCase):
                 inventory.validate([row[0].check(status)], row, 'proofs::a', unreachable=reason)
         with self.assertRaisesRegex(RuntimeError, 'no-return obligation'):
             inventory.validate([row[0].check('Unreachable')], row, 'proofs::a', unreachable={row[0]: ''})
+
+    def test_specialized_branch_needs_an_exact_harness_source_reason_and_unreachable_status(self):
+        data = self.manifest('fn a() { assert!(true); if false { assert!(false, "specialized"); } }',
+                             {'proofs::a': ['case.rs::a']})
+        data['excluded'] = {'proofs::a': ['"specialized"']}
+        with self.assertRaisesRegex(RuntimeError, 'precise authored reason'):
+            inventory.required('fixture', {'proofs::a'}, manifest=data, proof_root=self.root)
+        branch = inventory.source_obligations(self.file, 'a')[1]
+        reason = ['proofs::a', 'a', inventory._descriptor(branch),
+                  'This exact selected wrapper specializes the source branch to false.']
+        self.policy.write_text('schema_version = 1\n[branch_unreachable]\n"case.rs" = [' + json.dumps(reason) + ']\n')
+        rows = inventory.required('fixture', {'proofs::a'}, manifest=data, proof_root=self.root)['proofs::a']
+        self.assertEqual(len(rows), 1)
+        checks = [rows[0].check(), branch.check('Unreachable')]
+        inventory.validate(checks, rows, 'proofs::a')
+        for status in ('Success', 'Failure'):
+            with self.subTest(status=status), self.assertRaisesRegex(RuntimeError, 'not registered'):
+                inventory.validate([rows[0].check(), branch.check(status)], rows, 'proofs::a')
+        with self.assertRaisesRegex(RuntimeError, 'not registered'):
+            inventory.validate(checks, rows, 'proofs::different')
+        data['excluded']['proofs::a'] = ['assertion failed: true']
+        with self.assertRaisesRegex(RuntimeError, 'precise authored reason'):
+            inventory.required('fixture', {'proofs::a'}, manifest=data, proof_root=self.root)
+
+    def test_native_helper_disposition_never_authorizes_emitted_kani_checks(self):
+        data = self.manifest('fn a() { assert!(true); } fn native() { assert!(1 == 1); }',
+                             {'proofs::a': ['case.rs::a']})
+        helper = inventory.source_obligations(self.file, 'native')[0]
+        row = ['native-helper', 'native', inventory._descriptor(helper),
+               'Shared native test helper; excluded from every bounded Kani claim.']
+        self.policy.write_text('schema_version = 1\n[assertion_exclusions]\n"case.rs" = [' + json.dumps(row) + ']\n')
+        rows = inventory.required('fixture', {'proofs::a'}, manifest=data, proof_root=self.root)['proofs::a']
+        for status in ('Success', 'Unreachable'):
+            with self.subTest(status=status), self.assertRaisesRegex(RuntimeError, 'not registered'):
+                inventory.validate([rows[0].check(), helper.check(status)], rows, 'proofs::a')
 
     def test_const_exclusion_cannot_move_into_runtime_code(self):
         source = 'const _: () = { assert!(8 == 8); }; fn a() { assert!(true); }'

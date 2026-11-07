@@ -729,6 +729,11 @@ files."working-set-coherence/creusot/stdlib.rs" = [
 ]
 
 
+files."page-pool/shared/count_model.rs" = [
+  ["trusted", "bit_count", "65610dff28b3882342f6f8db08ad7dafa0bd870afbbbe45c7ce96434401a1571", "Uncalled ordinary oracle erasure target; checked consumers use the source-bound producer law and component controls reject unchecked oracle calls."],
+  ["trusted", "ceil32_model", "e2df8e7d8532b0150407c88a16a8751c532b7e36bc5ebac7379eb28b7405acc9", "Uncalled ordinary oracle erasure target; checked consumers use the source-bound producer law and component controls reject unchecked oracle calls."],
+]
+
 # Explicit non-Kani populations captured by mixed-tool source manifests.
 [non_kani]
 "ashroot-stable-rows/native/main.rs" = "Complete-SDK native owning-carrier witness, not a Kani assertion population."
@@ -754,4 +759,39 @@ files."working-set-coherence/creusot/stdlib.rs" = [
 ]
 "tree-deletion/support.rs" = [
   ["forbidden-call", "release_check", "ab9ac812d78dad00fc47d3d2c504ef1fdfd49264572e00ad5ce689ebd61fa4d7", "Selected byte-transport phases do not retire nodes; this separate owning-deletion helper remains unselected."],
+]
+
+"ashroot/kani/support.rs" = [
+  ["native-helper", "assert_unique", "3f0ffed6ab593b7380853b7065357670815cdeda40b14e81da0c5605bbf2e626", "Shared native planner uniqueness witness; this helper is outside the bounded Kani probe claim and may not emit Kani checks."],
+  ["native-helper", "assert_unique", "275e9805789b99382ac355d36942423c37e7bf32b04ff4e5c9a486cfbaf38488", "Shared native planner uniqueness witness; this helper is outside the bounded Kani probe claim and may not emit Kani checks."],
+  ["native-helper", "assert_unique", "8d31eeeee60fd8a5b900f7739635dc0b907d93b205d47085350ece000a787c06", "Shared native planner uniqueness witness; this helper is outside the bounded Kani probe claim and may not emit Kani checks."],
+]
+
+# Source-identified false branches for these exact reviewed harness instantiations.
+[branch_unreachable]
+"platform/kani/positive.rs" = [
+  ["proofs::wasm64_profile_ensure", "ensure_contract", "6c3a125757675bfa93a82dfa305dd5191e0ebfa9e7a2a9578764fbf42b1c4786", "The Wasm64 selected profile omits this Wasm32-only limit branch; an emitted check must be unreachable."],
+  ["proofs::wasm64_profile_ensure", "ensure_contract", "46d89ffa63ed2be1f641d37c8c69a4c7ada72faddaf2589aa0d03c0a342a455b", "The Wasm64 selected profile omits this Wasm32-only limit branch; an emitted check must be unreachable."],
+  ["proofs::wasm64_profile_backing", "backing_contract", "1f9e8d8dcc5303a8000e47f0b7a7423dfd6c7ea85f14f226486edde56d243a88", "The Wasm64 selected profile omits this Wasm32-only limit branch; an emitted check must be unreachable."],
+]
+"allocator/kani/slab_slot_support.rs" = [
+  ["transient::proofs::slab_bump_heap", "transition", "75082ec0f64784ed0898b8ae82544cdcdf1fbd6afbaa3c9947f4ac990ed631d7", "The selected bump wrapper calls transition(false), excluding the free-chain sentinel branch; an emitted check must be unreachable."],
+  ["transient::proofs::slab_bump_hinted", "transition", "75082ec0f64784ed0898b8ae82544cdcdf1fbd6afbaa3c9947f4ac990ed631d7", "The selected bump wrapper calls transition(false), excluding the free-chain sentinel branch; an emitted check must be unreachable."],
+]
+"tree-deletion/phases.rs" = [
+  ["open_leaf_end_zero", "opening", "d58c9bc5e5ab97e1016497e4752a10cbee99c059c7f58b9567402eb942d18107", "The selected leaf opening has no child transport branch; an emitted check must be unreachable."],
+  ["close_empty_parent_branch", "closing", "aff52f1cc77c4cbb085be9f8d2b3420cbf76a53846beda452ef63afa1eb4cdb1", "The selected one-key closing leaves no surviving key/value rows; an emitted check must be unreachable."],
+  ["close_empty_parent_branch", "closing", "f5c74471ef76097fd4299baddc616987d872ab68f19f1641ff1c5e2b45b327b0", "The selected one-key closing leaves no surviving key/value rows; an emitted check must be unreachable."],
+]
+"hylix-coalescing/positive.rs" = [
+  ["complete_two_sided_release_and_rebin", "coalesce", "e67ffc720e6c9336e5d88055ee54d95a38e85d687c0adbf509650bedddc53ab3", "The selected non-tail rebin case excludes tail-only descriptor assertions; an emitted check must be unreachable."],
+  ["complete_two_sided_release_and_rebin", "coalesce", "a538241e6516ebc6b60f7f94a652f1f6b7ff63d356ba32b2bca06d6828f5f426", "The selected non-tail rebin case excludes tail-only descriptor assertions; an emitted check must be unreachable."],
+  ["complete_two_sided_release_and_rebin", "coalesce", "2c43e727eecd5bae5d6d87e4da0959d3964112dfd7948edb7b67cb018fac92ad", "The selected non-tail rebin case excludes tail-only descriptor assertions; an emitted check must be unreachable."],
+  ["release_left_free_neighbor_and_tail_retreat", "coalesce", "26dd24d98e1d056479af13cda36eb8a2dd0eddbe4a1839608974b03c3ba4b52a", "The selected tail-retreat case excludes non-tail rebin assertions; an emitted check must be unreachable."],
+  ["release_left_free_neighbor_and_tail_retreat", "coalesce", "30d8eca78786ca31a85de36a439b67b21ff58243295b6541f21490bc8e6fcb63", "The selected tail-retreat case excludes non-tail rebin assertions; an emitted check must be unreachable."],
+  ["release_left_free_neighbor_and_tail_retreat", "coalesce", "aca163fa3c16a9f273820a2e6f7bff06d9031a7708e21d027f137b5c8dd26316", "The selected tail-retreat case excludes non-tail rebin assertions; an emitted check must be unreachable."],
+  ["release_left_free_neighbor_and_tail_retreat", "coalesce", "4d85213936a5bb7ec5da50e4b0b39369180d7f58c9dc6a88a1102d77857445b4", "The selected tail-retreat case excludes non-tail rebin assertions; an emitted check must be unreachable."],
+  ["release_left_free_neighbor_and_tail_retreat", "coalesce", "72c82cd7a88a352fc9f36a5c5f1ddc96d35784388ae86692925262cbbc8f7f09", "The selected tail-retreat case excludes non-tail rebin assertions; an emitted check must be unreachable."],
+  ["release_left_free_neighbor_and_tail_retreat", "coalesce", "fc0a4b0f3deee2cf6559c428214fb8946a0526474b0a7a30bfc9d3376066c4f3", "The selected tail-retreat case excludes non-tail rebin assertions; an emitted check must be unreachable."],
+  ["release_left_free_neighbor_and_tail_retreat", "coalesce", "326bcf76322be9857f9099106166a13f2d74455fa0f2a14d62673358a58e423d", "The selected tail-retreat case excludes non-tail rebin assertions; an emitted check must be unreachable."],
 ]

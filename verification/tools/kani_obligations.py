@@ -188,14 +188,19 @@ def manifest_obligations(manifest, proof_root=PROOFS):
         if path.suffix != '.rs':
             continue
         proof_admission.audit_file(path, policy=policy, proof_root=proof_root)
-        if filename in policy.get('non_kani', {}):
-            require(isinstance(policy['non_kani'][filename], str) and
-                    len(policy['non_kani'][filename].strip()) >= 12,
+        policy_name = proof_admission.source_name(path, proof_root)
+        if policy_name in policy.get('non_kani', {}):
+            require(isinstance(policy['non_kani'][policy_name], str) and
+                    len(policy['non_kani'][policy_name].strip()) >= 12,
                     'non-Kani population needs an explicit reason: ' + filename)
             require(filename not in declared,
                     'non-Kani source cannot also supply harness obligations: ' + filename)
             continue
         found = set(source_obligations(path))
+        for harness, function, descriptor, reason in policy.get('branch_unreachable', {}).get(policy_name, []):
+            require(isinstance(harness, str) and len(reason.strip()) >= 12 and
+                    sum(_descriptor(item) == descriptor for item in source_obligations(path, function)) == 1,
+                    'stale or ambiguous specialized branch exclusion: ' + filename)
         separate = set()
         for name in _separate_entrypoints(path.read_text()):
             separate.update(source_obligations(path, name))
@@ -204,10 +209,10 @@ def manifest_obligations(manifest, proof_root=PROOFS):
         # If their checks appear in this report, validate() still rejects them.
         found -= separate - declared.get(filename, set())
         extra = found - declared.get(filename, set())
-        permits = policy.get('assertion_exclusions', {}).get(filename, [])
+        permits = policy.get('assertion_exclusions', {}).get(policy_name, [])
         allowed = set()
         for mode, function, descriptor, reason in permits:
-            require(mode in ('compile-time', 'forbidden-call') and len(reason.strip()) >= 12,
+            require(mode in ('compile-time', 'forbidden-call', 'native-helper') and len(reason.strip()) >= 12,
                     'invalid authored assertion exclusion')
             candidates = (source_obligations(path, function) if function else source_obligations(path))
             matches = [x for x in candidates if _descriptor(x) == descriptor]
@@ -235,7 +240,6 @@ def manifest_obligations(manifest, proof_root=PROOFS):
 
 def required(suite, harnesses, *, manifest=None, proof_root=PROOFS):
     manifest = tomllib.loads(MANIFEST.read_text()) if manifest is None else manifest
-    manifest_obligations(manifest, proof_root)
     require(suite in manifest['suites'], 'no qualified source inventory for suite ' + suite)
     entries = manifest['suites'][suite]
     require(set(entries) == set(harnesses), 'harness/source inventory mismatch: ' + suite)
@@ -251,14 +255,23 @@ def required(suite, harnesses, *, manifest=None, proof_root=PROOFS):
                     'source obligations changed without manifest review: ' + filename)
             obligations += source_obligations(path, function)
         excluded = manifest.get('excluded', {}).get(harness, [])
+        policy = proof_admission.parse_policy(proof_admission.POLICY.read_text())
         for expression in excluded:
             matches = [item for item in obligations
                        if item.category == 'assertion' and item.description == normalized(expression)]
             require(len(matches) == 1, 'missing or ambiguous compile-time exclusion')
+            item = matches[0]
+            name = proof_admission.source_name(Path(item.file), proof_root)
+            permits = policy.get('branch_unreachable', {}).get(name, [])
+            require(sum(row[0] == harness and row[2] == _descriptor(item) and
+                        len(row[3].strip()) >= 12 and
+                        item in source_obligations(Path(item.file), row[1]) for row in permits) == 1,
+                    'specialized branch exclusion needs a precise authored reason: ' + harness)
             obligations.remove(matches[0])
         require(obligations, 'empty semantic inventory: ' + harness)
         require(len(obligations) == len(set(obligations)), 'overlapping helper inventories')
         result[harness] = obligations
+    manifest_obligations(manifest, proof_root)
     return result
 
 
@@ -323,8 +336,13 @@ def validate(checks, obligations, harness, *, negative=False, unreachable=None):
             continue
         allowed = [row for row in policy.get('assertion_exclusions', {}).get(name, [])
                    if row[2] == _descriptor(identity)]
-        require(len(allowed) == 1 and (
+        branches = [row for row in policy.get('branch_unreachable', {}).get(name, [])
+                    if row[0] == harness and row[2] == _descriptor(identity) and
+                    len(row[3].strip()) >= 12 and
+                    identity in source_obligations(path, row[1])]
+        require((len(branches) == 1 and check['status'] == 'Unreachable') or
+                (len(allowed) == 1 and (
                     allowed[0][0] == 'compile-time' or
-                    allowed[0][0] == 'forbidden-call' and check['status'] == 'Unreachable'),
+                    allowed[0][0] == 'forbidden-call' and check['status'] == 'Unreachable')),
                 'emitted authored assertion is not registered for harness ' + harness +
                 ' at ' + name + ':' + str(identity.line))
