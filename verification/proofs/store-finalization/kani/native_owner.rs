@@ -14,7 +14,7 @@ impl Drop for NativeData {
         NATIVE_IN_STORE.set(scope::with_current(|_| ()).is_some());
     }
 }
-struct ExteriorData { payload: Box<u8> }
+struct ExteriorData { scalar: u8 }
 impl Drop for ExteriorData {
     fn drop(&mut self) { EXTERIOR_DROPS.set(EXTERIOR_DROPS.get() + 1); }
 }
