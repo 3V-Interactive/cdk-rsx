@@ -72,7 +72,8 @@ fn owning_slab_return(mut image: SlabPageImage, neighbor: &mut [u8], value: u8) 
     let initial_padding = snapshot!(image.padding@);
     let initial_neighbor = snapshot!(neighbor@);
     let (parent, mut parent_part) = Perm::from_mut(&mut image);
-    let ticket = SoleSlab { parent, owner: ghost!(&mut *parent_part.inner) };
+    ghost_let!(mut page_token = &mut *parent_part.inner);
+    let ticket = SoleSlab { parent, owner: ghost!(&mut **page_token) };
     let SoleSlab { parent, mut owner } = ticket;
     let (slab, pointer, parts) = slab_part_proof(parent, ghost!(&mut **owner));
     let mut part = parts;
@@ -112,7 +113,7 @@ fn owning_slab_return(mut image: SlabPageImage, neighbor: &mut [u8], value: u8) 
     proof_assert!(owner.val().slab == *after_slab);
     proof_assert!(owner.val().cells@ == *initial_cells);
     proof_assert!(owner.val().free_suffix@ == *initial_free);
-    drop(owner); drop(parent_part);
+    drop(owner); drop(page_token); drop(parent_part);
     assert!(image.header.live_spans == 0u16 && image.slab.live == 0u16);
     assert!(unsafe { image.cells[0].assume_init() } == value);
     proof_assert!(image.cells@ == *initial_cells);

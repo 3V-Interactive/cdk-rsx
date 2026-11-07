@@ -334,11 +334,14 @@ def printed_inventory(output, inventory):
     (output/'inventory.json').write_text(json.dumps(record, indent=2)+'\n')
 
 
-def load_inventory(output):
+def load_inventory(output, *, expected=None):
+    # A composing caller can include the checked producer and additional goals.
+    # Default callers retain the original exact producer population.
+    expected = EXPECTED if expected is None else expected
     root = output/'verif/page_pool_creusot_rlib'
     recorded = json.loads((output/'inventory.json').read_text())
     raw = {path.relative_to(root).as_posix() for path in root.rglob('*.coma')}
-    require(raw == {'proof/'+name.removesuffix('/proof.json')+'.coma' for name in EXPECTED}.union(ORIGINALS),
+    require(raw == {'proof/'+name.removesuffix('/proof.json')+'.coma' for name in expected}.union(ORIGINALS),
             'Unexpected complete translation population')
     goals, originals = {}, {}
     for path in root.rglob('*.coma'):
@@ -352,7 +355,7 @@ def load_inventory(output):
             goals[(relative.relative_to('proof').with_suffix('')/'proof.json').as_posix()] = found
         else:
             originals[relative.as_posix()] = found
-    require(set(goals) == set(EXPECTED) and originals == ORIGINALS, 'Incomplete original/checked goal scope')
+    require(set(goals) == set(expected) and originals == ORIGINALS, 'Incomplete original/checked goal scope')
     require({k: sorted(v) for k,v in goals.items()} == recorded['goals']
             and {k: sorted(v) for k,v in originals.items()} == recorded['originals'], 'Goal record differs from independent original prints')
     inventory = creusot_report.GoalInventory(goals, (root, creusot.TOOL/'share/why3find/packages/creusot'),
@@ -367,7 +370,7 @@ def load_inventory(output):
             destination.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(source, destination)
             require(creusot.sha(destination) == creusot.sha(source), 'Raw Coma audit copy differs')
-        fresh = creusot_report.goal_inventory(copy/'proof', EXPECTED, creusot.TOOL/'bin/why3',
+        fresh = creusot_report.goal_inventory(copy/'proof', expected, creusot.TOOL/'bin/why3',
             translation_root=copy, original_source_goals=ORIGINALS,
             load_paths=[creusot.TOOL/'share/why3find/packages/creusot'],
             config=creusot.TOOL/'creusot_why3.conf', cwd=output, env=selected_environment('creusot', output),
