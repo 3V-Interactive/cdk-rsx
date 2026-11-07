@@ -30,7 +30,8 @@ def run():
 
 
 if __name__ == '__main__':
-    creusot.TEMP.mkdir(exist_ok=True)
-    with (creusot.TEMP / '.claim-native.lock').open('w') as lease:
-        fcntl.flock(lease, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        run()
+    with creusot.cache_lease():
+        creusot.TEMP.mkdir(exist_ok=True)
+        with (creusot.TEMP / '.claim-native.lock').open('w') as lease:
+            fcntl.flock(lease, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            run()

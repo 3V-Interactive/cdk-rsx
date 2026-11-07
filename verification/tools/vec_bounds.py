@@ -348,20 +348,21 @@ if __name__ == '__main__':
     parser.add_argument('--upstream-sha256')
     args = parser.parse_args()
     try:
-        creusot.require(not (args.translate_only or args.frontend_only) or args.action == 'positive', 'Translation requires positive')
-        with (creusot.TEMP / '.vec-bounds.lock').open('w') as lease:
-            fcntl.flock(lease, fcntl.LOCK_EX | fcntl.LOCK_NB)
-            if args.action == 'validator':
-                scope = 'vec-bounds-validator'
-                creusot.require(scope not in creusot.PROOF_SCOPES, 'Duplicate local validator scope')
-                creusot.PROOF_SCOPES[scope] = ('validation/impl_Pool_B/validate_proof/',)
-                creusot.run(False, scope=scope, extra_inputs=(Path(__file__),))
-                sys.exit(0)
-            if args.action in ('byte-frontend', 'native'):
-                complement(args.action == 'byte-frontend')
-                sys.exit(0)
-            for control in (None, 'origin', 'boundary', 'frame', 'erasure', 'derive') if args.action == 'all' else (None if args.action == 'positive' else args.action,):
-                run(control, args.translate_only, args.frontend_only, args.upstream, args.upstream_sha256)
+        with creusot.cache_lease():
+            creusot.require(not (args.translate_only or args.frontend_only) or args.action == 'positive', 'Translation requires positive')
+            with (creusot.TEMP / '.vec-bounds.lock').open('w') as lease:
+                fcntl.flock(lease, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                if args.action == 'validator':
+                    scope = 'vec-bounds-validator'
+                    creusot.require(scope not in creusot.PROOF_SCOPES, 'Duplicate local validator scope')
+                    creusot.PROOF_SCOPES[scope] = ('validation/impl_Pool_B/validate_proof/',)
+                    creusot.run(False, scope=scope, extra_inputs=(Path(__file__),))
+                    sys.exit(0)
+                if args.action in ('byte-frontend', 'native'):
+                    complement(args.action == 'byte-frontend')
+                    sys.exit(0)
+                for control in (None, 'origin', 'boundary', 'frame', 'erasure', 'derive') if args.action == 'all' else (None if args.action == 'positive' else args.action,):
+                    run(control, args.translate_only, args.frontend_only, args.upstream, args.upstream_sha256)
     except (RuntimeError, subprocess.CalledProcessError, BlockingIOError) as error:
         print('VecBounds refused: ' + str(error), file=sys.stderr)
         sys.exit(1)

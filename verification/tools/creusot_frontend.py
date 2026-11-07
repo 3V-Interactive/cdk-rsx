@@ -296,7 +296,8 @@ def run():
 
 if __name__ == '__main__':
     try:
-        run()
+        with creusot.cache_lease():
+            run()
     except (RuntimeError, OSError, subprocess.SubprocessError) as error:
         print('Frontend qualification refused: ' + str(error), file=sys.stderr)
         sys.exit(1)

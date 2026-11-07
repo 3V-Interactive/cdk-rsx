@@ -178,10 +178,11 @@ if __name__ == '__main__':
     parser.add_argument('--translate-only', action='store_true')
     args = parser.parse_args()
     try:
-        with (creusot.TEMP / '.ashroot-admit-runner.lock').open('w') as lock:
-            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-            for control in (None, 'erasure', 'semantic', 'client-semantic') if args.action == 'all' else (None if args.action == 'positive' else args.action,):
-                run(control, args.translate_only)
+        with creusot.cache_lease():
+            with (creusot.TEMP / '.ashroot-admit-runner.lock').open('w') as lock:
+                fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                for control in (None, 'erasure', 'semantic', 'client-semantic') if args.action == 'all' else (None if args.action == 'positive' else args.action,):
+                    run(control, args.translate_only)
     except (RuntimeError, subprocess.CalledProcessError, BlockingIOError) as error:
         print('Ashroot admit proof refused: ' + str(error), file=sys.stderr)
         sys.exit(1)

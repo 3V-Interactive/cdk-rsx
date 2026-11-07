@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Actual typed Store conversion seam and separate complete SDK native witnesses."""
+import native_sdk
 from pathlib import Path
 import argparse
 import fcntl
@@ -286,7 +287,7 @@ def reconsume(output, expected_seal):
         require(all(run_receipt.regular(Path(name)) and kani.sha(Path(name)) == digest
             for name, digest in inputs['environmentSources'].items()), 'native environment changed')
         graph = json.loads((output / 'metadata.stdout').read_text())
-        require(stable_authority.dependency_snapshot(graph, output / 'project') == record['dependencies']
+        require(native_sdk.dependency_snapshot(graph, output / 'project') == record['dependencies']
             == json.loads((output / 'dependencies.json').read_text()), 'native dependencies changed')
         expected_exits = [0, 0] + [101 if mode == 'destructor-negative' else 0 for mode in NATIVE_MODES]
         require(len(record['commands']) == len(expected_exits)
@@ -381,7 +382,7 @@ def native():
     compiler = native_witness.compiler_identity()
     cargo = (Path(compiler['path']).parent / 'cargo').resolve()
     cargo_sha = native_witness.executable_hash(cargo)
-    env, environment_sources = stable_authority.native_environment(output, Path(compiler['path']))
+    env, environment_sources = native_sdk.native_environment(output, Path(compiler['path']))
     env['CARGO_BUILD_JOBS'] = '1'
     commands = []
     receipt = run_receipt.write(ROOT, output, {'sources': before, 'staged': staged_files, 'compiler': compiler,
@@ -394,7 +395,7 @@ def native():
     (output / 'metadata.stderr').write_text(meta.stderr)
     require(meta.returncode == 0, 'native locked metadata failed: ' + meta.stderr)
     graph = json.loads(meta.stdout)
-    dependencies = stable_authority.dependency_snapshot(graph, project)
+    dependencies = native_sdk.dependency_snapshot(graph, project)
     (output / 'dependencies.json').write_text(json.dumps(dependencies, indent=2) + '\n')
     sealed = {name: kani.sha(output / name) for name in ('metadata.stdout', 'metadata.stderr', 'dependencies.json')}
 
@@ -403,7 +404,7 @@ def native():
         require(snapshot(paths) == before, 'native sources changed')
         require(native_witness.compiler_identity() == compiler, 'native compiler changed')
         native_witness.executable_hash(cargo, cargo_sha)
-        require(stable_authority.dependency_snapshot(graph, project) == dependencies, 'native dependencies changed')
+        require(native_sdk.dependency_snapshot(graph, project) == dependencies, 'native dependencies changed')
         require(all(run_receipt.regular(Path(name)) and kani.sha(Path(name)) == digest
             for name, digest in environment_sources.items()), 'native environment changed')
         require(all(run_receipt.regular(output / name) and kani.sha(output / name) == digest
