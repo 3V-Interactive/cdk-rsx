@@ -6,7 +6,6 @@ import datetime
 import fcntl
 import hashlib
 import json
-import os
 import subprocess
 import sys
 import tomllib
@@ -45,6 +44,12 @@ SCOPE = ('native64 little-endian; exact production Header/layout/elements/Buildi
          'capacity4 bytes and capacity3 non-Copy inline elements, fixed owning history; '
          'Kani memory checks do NOT establish Rust alias/provenance permissions; '
          'panic-unwind composition is native finite execution only; no IC/KEEP theorem')
+NATIVE_SCOPE = 'finite native actual product allocator/public append unwinding and generic constructor/final Drop; ' + SCOPE
+OPEN_SCOPE = ('OPEN attempted actual Header.elements pointer-origin permission bridge; '
+              'no supplied origin axiom, no permission export admitted')
+COHORT_SCOPE = SCOPE + '; two explicitly OPEN Creusot origin bridges, no permission export'
+BASE_PATH = '/run/current-system/sw/bin:/usr/bin:/bin'
+DECLARATION_KEYS = {'scope', 'commands', 'cwd', 'environment', 'target', 'execution_profile'}
 
 
 def pin(): return tomllib.loads(PIN_PATH.read_text())
@@ -174,18 +179,112 @@ def new_output(action):
     return output
 
 
-def fixed_environment(env):
-    # Use and record this complete allowlist; ambient wrappers, Cargo options,
-    # credentials and loader injection never reach verifier/native processes.
-    result = {key: value for key, value in env.items() if key in (
-        'PATH', 'RUSTUP_HOME', 'RUSTUP_TOOLCHAIN', 'RUSTUP_AUTO_INSTALL', 'RUSTC', 'CARGO',
-        'KANI_HOME', 'CARGO_HOME', 'CARGO_TARGET_DIR', 'CARGO_NET_OFFLINE', 'TMPDIR',
-        'RUSTFLAGS', 'CARGO_INCREMENTAL', 'CARGO_CACHE_RUSTC_INFO', 'CARGO_BUILD_DEP_INFO_BASEDIR',
-        'CARGO_BUILD_INCREMENTAL', 'PYTHONDONTWRITEBYTECODE', 'RUSTDOC', 'CARGO_BUILD_TARGET',
-        'CARGO_UNSTABLE_CHECKSUM_FRESHNESS', 'CARGO_BUILD_FINGERPRINT', 'XDG_CONFIG_HOME',
-        'XDG_CACHE_HOME', 'CARGO_TERM_COLOR')}
-    result.update(LC_ALL='C', LANG='C', TZ='UTC', RUSTUP_AUTO_INSTALL='0', PYTHONDONTWRITEBYTECODE='1')
-    return result
+def declaration(action, output):
+    """Independent canonical execution meaning; never recover this from receipts."""
+    output = Path(output)
+    env = {'PATH': BASE_PATH, 'LC_ALL': 'C', 'LANG': 'C', 'TZ': 'UTC',
+           'RUSTUP_AUTO_INSTALL': '0', 'PYTHONDONTWRITEBYTECODE': '1'}
+    scope, cwd = SCOPE, ROOT
+    if action in SUITES:
+        toolchain = kani.KANI / 'toolchain/bin'
+        env.update(PATH=str(toolchain) + ':' + BASE_PATH, KANI_HOME=str(kani.TEMP / kani.PIN['home_dir']),
+            RUSTUP_HOME=str(kani.TEMP / 'rustup'), RUSTUP_TOOLCHAIN=kani.PIN['rust_toolchain'],
+            RUSTC=str(toolchain / 'rustc'), CARGO=str(toolchain / 'cargo'),
+            CARGO_HOME=str(kani.TEMP / 'shared-tail-kani-cargo-home'), CARGO_NET_OFFLINE='true',
+            RUSTFLAGS='--edition=2024 -A dead_code --check-cfg=cfg(test)', CARGO_INCREMENTAL='0',
+            TMPDIR=str(output / 'temp'))
+        commands = [[str(kani.LAUNCHER / 'kani'), str(output / 'main.rs'), '--target-dir', str(output / 'target'),
+            '-Z', 'unstable-options', '--harness-timeout', '90s', '--export-json', str(output / 'result.json'),
+            '--jobs', '1', '--output-format', 'terse', '--exact', '--harness', 'selected::' + SUITES[action][1]]]
+        profile = {'kind': 'kani', 'harness_seconds': 90, 'unwind': 10, 'jobs': 1,
+                   'safety_checks': 'all defaults', 'unwinding_assertions': True}
+    elif action == 'body-control':
+        python = Path('/run/current-system/sw/bin/python3').resolve()
+        commands = [[str(python), str(Path(__file__)), '--probe-stage', str(output)]]
+        profile = {'kind': 'source-correspondence-child'}
+    elif action in ('moved', 'native'):
+        compiler = native_witness.equality_bridge.production_compiler().resolve()
+        env.update(PATH=str(compiler.parent) + ':' + BASE_PATH, RUSTC=str(compiler))
+        if action == 'moved':
+            commands = [[str(compiler), '--edition=2024', '--target', kani.PIN['target'],
+                         str(output / 'main.rs'), '-o', str(output / 'witness')]]
+            profile = {'kind': 'consuming-owner-compiler-control'}
+        else:
+            scope, cwd = NATIVE_SCOPE, output / 'project'
+            env.update(CARGO_HOME=str(kani.TEMP / 'product-cargo-home'), CARGO_TARGET_DIR=str(output / 'target'),
+                TMPDIR=str(output / 'temp'), CARGO_NET_OFFLINE='true', CARGO_BUILD_TARGET=kani.PIN['target'],
+                CARGO_UNSTABLE_CHECKSUM_FRESHNESS='true', CARGO_BUILD_FINGERPRINT='content',
+                RUSTUP_HOME=str(compiler.parents[3]), RUSTDOC=str(compiler.parent / 'rustdoc'), RUSTFLAGS='-Cpanic=unwind')
+            cargo, manifest = compiler.parent / 'cargo', cwd / 'Cargo.toml'
+            commands = [[str(cargo), 'metadata', '--manifest-path', str(manifest), '--locked', '--offline', '--format-version', '1'],
+                [str(cargo), 'build', '--manifest-path', str(manifest), '--locked', '--offline',
+                 '--target', kani.PIN['target'], '--bin', 'shared-tail-witness'],
+                [str(output / 'target' / kani.PIN['target'] / 'debug/shared-tail-witness')]]
+            profile = {'kind': 'native-finite-witness', 'panic': 'unwind',
+                       'process_seconds': {'metadata': 120, 'build': 180, 'run': 30}}
+    elif action in ('permission-direct', 'permission-frontier'):
+        scope, cwd = OPEN_SCOPE, output
+        identity = creusot.TOOL.resolve().name
+        env.update(PATH=str(creusot.TOOL / 'bin') + ':' + BASE_PATH,
+            CARGO_HOME=str(creusot.INSTALL / 'cargo-home'),
+            CARGO_TARGET_DIR=str(creusot.INSTALL / 'targets' / identity),
+            XDG_CACHE_HOME=str(creusot.INSTALL / 'cache' / identity),
+            XDG_CONFIG_HOME=str(creusot.INSTALL / 'config'), CARGO_NET_OFFLINE='true')
+        commands = [[str(creusot.TOOL / 'bin/cargo-creusot'), 'creusot', '--erasure-check=error',
+            '-j', '1', 'permission', '--only=coma', '--', '--locked', '--offline']]
+        profile = {'kind': 'open-frontend-diagnostic', 'jobs': 1, 'why3_seconds': 5.0,
+                   'why3_depth': 6, 'solver_stage_reached': False}
+    else:
+        kani.require(action == 'cohort', 'Unknown canonical declaration')
+        scope, commands, env = COHORT_SCOPE, [], {}
+        profile = {'kind': 'artifact-aggregation'}
+    return {'scope': scope, 'commands': commands, 'cwd': str(cwd), 'environment': env,
+            'target': kani.PIN['target'], 'execution_profile': profile}
+
+
+def permission_sources(direct):
+    selected = fragments()
+    source = ('use core::{cell::Cell, ptr::{self, NonNull}};\n' + selected['header']
+              + '\n#[creusot_std::prelude::trusted]\n' + selected['elements'] + '\nmod permission;\n')
+    return {'src/lib.rs': source.encode(),
+        'src/permission.rs': (PROOFS / 'creusot' / ('direct.rs' if direct else 'permission.rs')).read_bytes(),
+        **{name: (PROOFS / 'creusot' / name).read_bytes() for name in ('Cargo.toml', 'Cargo.lock', 'why3find.json')}}
+
+
+def canonical_stage(action, output):
+    if action in SUITES: return stage_sources(output, action)
+    if action == 'moved': return stage_sources(output, 'origin', moved=True)
+    if action == 'body-control':
+        files = stage_sources(output, 'append')
+        files['fragments/append.rs'] = files['fragments/append.rs'].replace(b'self.used = end;', b'self.used = 0;')
+        return files
+    if action == 'native':
+        return {'project/' + name: data for name, data in stable_authority.native_sources(PROOFS / 'native').items()}
+    if action in ('permission-direct', 'permission-frontier'):
+        return permission_sources(action == 'permission-direct')
+    kani.require(action == 'cohort', 'Unknown canonical staged inventory')
+    mapping = json.loads((output / 'cohort-map.json').read_text())
+    entries = []
+    for item in mapping['results']:
+        directory = Path(item['output'])
+        metadata = json.loads((directory / 'inputs.json').read_text())
+        record = checkpoint_seal.verify(directory, item['seal_sha256'], factory=mapping['factory'],
+            sdk=mapping['sdk'], tools=metadata['binaries'])
+        entries.append({**record['qualification'], 'output': str(directory), 'seal_sha256': item['seal_sha256']})
+    expected = {'factory': mapping['factory'], 'sdk': mapping['sdk'], 'factory_status': '', 'sdk_status': '', 'results': entries}
+    return {'cohort-map.json': (json.dumps(expected, indent=2) + '\n').encode()}
+
+
+def validate_declaration(metadata, action, output):
+    expected = declaration(action, output)
+    present = set(metadata) & (DECLARATION_KEYS | {'command'})
+    kani.require(present == DECLARATION_KEYS and all(metadata[key] == value for key, value in expected.items()),
+                 'Canonical execution declaration differs: ' + action)
+    files = canonical_stage(action, output)
+    expected_inventory = {name: hashlib.sha256(data).hexdigest() for name, data in files.items()}
+    kani.require(metadata['staged'] == expected_inventory and all(run_receipt.regular(output / name)
+        and (output / name).read_bytes() == data for name, data in files.items()),
+        'Canonical complete staged inventory differs: ' + action)
 
 
 def finish(output, record, external=None):
@@ -228,28 +327,23 @@ def qualify(suite):
     authored = manifest(suite)
     harness = 'selected::' + SUITES[suite][1]
     required = kani_obligations.required('shared-tail-' + suite, {harness}, manifest=authored)
-    env = kani.environment()
-    env.update(CARGO_HOME=str(kani.TEMP / 'shared-tail-kani-cargo-home'), CARGO_NET_OFFLINE='true',
-               RUSTFLAGS='--edition=2024 -A dead_code --check-cfg=cfg(test)', CARGO_INCREMENTAL='0')
+    kani.environment()  # Read-only readiness gate; execution uses the canonical declaration.
     (output / 'temp').mkdir()
-    env['TMPDIR'] = str(output / 'temp')
-    env = fixed_environment(env)
-    argv = [kani.LAUNCHER / 'kani', output / 'main.rs', '--target-dir', output / 'target',
-        '-Z', 'unstable-options', '--harness-timeout', '90s', '--export-json', output / 'result.json',
-        '--jobs', '1', '--output-format', 'terse', '--exact', '--harness', harness]
+    profile = declaration(suite, output)
+    env, argv = profile['environment'], profile['commands'][0]
     receipt = run_receipt.write(ROOT, output, {**original, 'sources': before, 'staged': staged,
-        'binaries': tool, 'scope': SCOPE, 'suite': suite, 'target': kani.PIN['target'],
-        'command': list(map(str, argv)), 'cwd': str(ROOT), 'environment': env,
+        'binaries': tool, 'suite': suite, **profile,
         'authored_inventory': authored, 'product_assertions': [clause.__dict__ for clause in clauses],
         'compile_time_assertions': ['layout: Header<T>.elements offset == Header<T> size']})
     def unchanged():
         receipt.verify()
         kani.require(before == snapshot(paths), 'Shared-tail source closure changed')
         verify_stage(output, suite)
+        validate_declaration(json.loads(receipt.original), suite, output)
     unchanged()
     print('Shared tail', suite, output, flush=True)
     with (output / 'run.log').open('w') as log:
-        proc = subprocess.run(list(map(str, argv)), cwd=ROOT, env=env, stdout=log, stderr=subprocess.STDOUT)
+        proc = subprocess.run(argv, cwd=profile['cwd'], env=env, stdout=log, stderr=subprocess.STDOUT)
     (output / 'execution.json').write_text(json.dumps({'actual_exit': proc.returncode}) + '\n')
     unchanged()
     kani.kani_install.verify(tool, kani.TEMP)
@@ -270,17 +364,18 @@ def body_control():
     kani.require(source.count(old) == 1, 'Body-control anchor changed')
     path.write_text(source.replace(old, 'self.used = 0;'))
     staged['fragments/append.rs'] = kani.sha(path)
-    env = fixed_environment(os.environ)
-    argv = [sys.executable, str(Path(__file__)), '--probe-stage', str(output)]
+    profile = declaration('body-control', output)
+    env, argv = profile['environment'], profile['commands'][0]
     receipt = run_receipt.write(ROOT, output, {**original, 'sources': before, 'staged': staged,
-        'binaries': {'python': {'path': sys.executable, 'sha256': kani.sha(Path(sys.executable))}},
-        'scope': SCOPE, 'control': 'changed actual used publication body', 'command': argv,
-        'cwd': str(ROOT), 'environment': env})
+        'binaries': {'python': {'path': argv[0], 'sha256': kani.sha(Path(argv[0]))}},
+        'control': 'changed actual used publication body', **profile})
+    validate_declaration(json.loads(receipt.original), 'body-control', output)
     with (output / 'run.log').open('w') as log:
-        proc = subprocess.run(argv, cwd=ROOT, env=env, stdout=log, stderr=subprocess.STDOUT)
+        proc = subprocess.run(argv, cwd=profile['cwd'], env=env, stdout=log, stderr=subprocess.STDOUT)
     reason = 'Shared tail refused: Strict staged body correspondence changed\n'
     kani.require(proc.returncode == 1 and (output / 'run.log').read_text() == reason, 'Wrong body-control refusal')
     receipt.verify()
+    validate_declaration(json.loads(receipt.original), 'body-control', output)
     kani.require(before == snapshot(inputs()), 'Body-control sources changed')
     return finish(output, {'suite': 'body-control', 'actual_exit': proc.returncode, 'expected_rejection': reason})
 
@@ -300,20 +395,20 @@ def moved():
     compiler = native_compiler()
     output = new_output('moved')
     staged = stage(output, 'origin', moved=True)
-    env = fixed_environment(native_witness.environment(Path(compiler['path'])))
-    argv = [compiler['path'], '--edition=2024', '--target', kani.PIN['target'],
-            str(output / 'main.rs'), '-o', str(output / 'witness')]
+    profile = declaration('moved', output)
+    env, argv = profile['environment'], profile['commands'][0]
     receipt = run_receipt.write(ROOT, output, {**original, 'sources': before, 'staged': staged,
-        'binaries': {'compiler': compiler}, 'scope': SCOPE, 'command': argv,
-        'cwd': str(ROOT), 'environment': env})
+        'binaries': {'compiler': compiler}, **profile})
+    validate_declaration(json.loads(receipt.original), 'moved', output)
     with (output / 'compile.log').open('w') as log:
-        proc = subprocess.run(argv, cwd=ROOT, env=env, stdout=log, stderr=subprocess.STDOUT)
+        proc = subprocess.run(argv, cwd=profile['cwd'], env=env, stdout=log, stderr=subprocess.STDOUT)
     text = (output / 'compile.log').read_text()
     kani.require(proc.returncode == 1 and text.count('error[E0382]: use of moved value: `building`') == 1
         and text.count('error[') == 1 and 'let duplicate = building.finish();' in text
         and str(PROOFS / 'moved.rs') + ':5:21' in text,
         'Building ownership move failed away from the designated use')
     receipt.verify()
+    validate_declaration(json.loads(receipt.original), 'moved', output)
     verify_stage(output, 'origin', moved=True)
     kani.require(before == snapshot(paths) and compiler == native_compiler(), 'Move-control inputs changed')
     return finish(output, {'suite': 'moved', 'actual_exit': proc.returncode, 'diagnostic': 'E0382 building.finish'})
@@ -330,28 +425,28 @@ def native():
     files = stable_authority.native_sources(PROOFS / 'native')
     for name, data in files.items(): (project / name).write_bytes(data)
     staged = {'project/' + name: kani.sha(project / name) for name in files}
-    env, external = stable_authority.native_environment(output, Path(compiler['path']))
-    env = fixed_environment(env)
+    supplied, external = stable_authority.native_environment(output, Path(compiler['path']))
+    profile = declaration('native', output)
+    env, commands = profile['environment'], profile['commands']
+    kani.require(all(supplied.get(key) == env[key] for key in ('RUSTC', 'RUSTDOC', 'RUSTUP_HOME',
+        'CARGO_HOME', 'CARGO_TARGET_DIR', 'CARGO_BUILD_TARGET', 'TMPDIR', 'CARGO_NET_OFFLINE',
+        'CARGO_UNSTABLE_CHECKSUM_FRESHNESS', 'CARGO_BUILD_FINGERPRINT', 'RUSTFLAGS')),
+        'Supplied SDK environment differs from canonical native declaration')
     cargo = Path(compiler['path']).parent / 'cargo'
     cargo_sha = kani.sha(cargo)
-    commands = [[str(cargo), 'metadata', '--manifest-path', str(project / 'Cargo.toml'),
-        '--locked', '--offline', '--format-version', '1'],
-        [str(cargo), 'build', '--manifest-path', str(project / 'Cargo.toml'), '--locked', '--offline',
-         '--target', kani.PIN['target'], '--bin', 'shared-tail-witness']]
     artifact = output / 'target' / kani.PIN['target'] / 'debug/shared-tail-witness'
-    commands += [[str(artifact)]]
     receipt = run_receipt.write(ROOT, output, {**original, 'sources': before, 'staged': staged,
         'binaries': {'compiler': compiler, 'cargo': {'path': str(cargo), 'sha256': cargo_sha}, 'environment': external},
-        'scope': 'finite native actual product allocator/public append unwinding and generic constructor/final Drop; ' + SCOPE,
-        'commands': commands, 'cwd': str(project), 'environment': env})
+        **profile})
     def unchanged():
         receipt.verify()
+        validate_declaration(json.loads(receipt.original), 'native', output)
         kani.require(before == snapshot(paths) and compiler == native_compiler()
             and cargo_sha == kani.sha(cargo), 'Native source/compiler changed')
         kani.require(all(kani.sha(Path(path)) == digest for path, digest in external.items()), 'Native environment changed')
     unchanged()
     with (output / 'metadata.json').open('w') as stdout, (output / 'metadata.stderr').open('w') as stderr:
-        meta = subprocess.run(commands[0], cwd=project, env=env, stdout=stdout, stderr=stderr, timeout=120)
+        meta = subprocess.run(commands[0], cwd=profile['cwd'], env=env, stdout=stdout, stderr=stderr, timeout=120)
     exits = {'metadata_exit': meta.returncode}
     (output / 'execution.json').write_text(json.dumps(exits) + '\n')
     kani.require(meta.returncode == 0, 'Native locked metadata failed')
@@ -359,7 +454,7 @@ def native():
     deps = stable_authority.dependency_snapshot(graph, project)
     (output / 'dependencies.json').write_text(json.dumps(deps, indent=2) + '\n')
     with (output / 'compile.stdout').open('w') as stdout, (output / 'compile.stderr').open('w') as stderr:
-        compiled = subprocess.run(commands[1], cwd=project, env=env, stdout=stdout, stderr=stderr, timeout=180)
+        compiled = subprocess.run(commands[1], cwd=profile['cwd'], env=env, stdout=stdout, stderr=stderr, timeout=180)
     exits['compile_exit'] = compiled.returncode
     (output / 'execution.json').write_text(json.dumps(exits) + '\n')
     unchanged()
@@ -367,7 +462,7 @@ def native():
     creusot.require_no_fatal_diagnostics((output / 'compile.stderr').read_text(), ())
     artifact_sha = native_witness.executable_hash(artifact)
     with (output / 'run.stdout').open('w') as stdout, (output / 'run.stderr').open('w') as stderr:
-        ran = subprocess.run(commands[2], cwd=project, env=env, stdout=stdout, stderr=stderr, timeout=30)
+        ran = subprocess.run(commands[2], cwd=profile['cwd'], env=env, stdout=stdout, stderr=stderr, timeout=30)
     exits['actual_exit'] = ran.returncode
     (output / 'execution.json').write_text(json.dumps(exits) + '\n')
     unchanged()
@@ -406,33 +501,27 @@ def permission_frontier(direct=False):
     kani.require(original == run_receipt.checkout(ROOT), 'Checkout changed during Creusot authentication')
     label = 'permission-direct' if direct else 'permission-frontier'
     output = new_output(label)
-    selected = fragments()
-    (output / 'src').mkdir()
-    source = ('use core::{cell::Cell, ptr::{self, NonNull}};\n' + selected['header']
-              + '\n#[creusot_std::prelude::trusted]\n' + selected['elements']
-              + '\nmod permission;\n')
     # The trusted original is solely an erasure target, never a callee. The
     # origin bridge itself retains its raw operation and is wholly untrusted.
-    (output / 'src/lib.rs').write_text(source)
-    (output / 'src/permission.rs').write_bytes((PROOFS / 'creusot' / ('direct.rs' if direct else 'permission.rs')).read_bytes())
-    for name in ('Cargo.toml', 'Cargo.lock', 'why3find.json'):
-        (output / name).write_bytes((PROOFS / 'creusot' / name).read_bytes())
-    staged = {str(path.relative_to(output)): kani.sha(path) for path in output.rglob('*') if path.is_file()}
-    env = fixed_environment(creusot.environment(output))
-    env['CARGO_NET_OFFLINE'] = 'true'
-    commands = [[str(creusot.TOOL / 'bin/cargo-creusot'), 'creusot', '--erasure-check=error',
-        '-j', '1', 'permission', '--only=coma', '--', '--locked', '--offline']]
+    files = permission_sources(direct)
+    for name, data in files.items():
+        path = output / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(data)
+    staged = {name: kani.sha(output / name) for name in files}
+    profile = declaration(label, output)
+    env, commands = profile['environment'], profile['commands']
     receipt = run_receipt.write(ROOT, output, {**original, 'sources': before, 'staged': staged,
-        'binaries': binaries, 'scope': 'OPEN attempted actual Header.elements pointer-origin permission bridge; '
-        'no supplied origin axiom, no permission export admitted', 'commands': commands, 'cwd': str(output),
-        'environment': env, 'intended_goal': 'vc_elements_origin', 'no_solver_stage_reached': True,
+        'binaries': binaries, **profile, 'intended_goal': 'vc_elements_origin', 'no_solver_stage_reached': True,
         'original_source_goals': {}, 'budgets': {'time': 5.0, 'depth': 6}})
     def unchanged():
         receipt.verify()
+        validate_declaration(json.loads(receipt.original), label, output)
         kani.require(before == snapshot(paths) and binaries == creusot.validate_binaries(), 'Permission-frontier inputs changed')
         creusot.validate_source()
+    unchanged()
     with (output / 'translate.log').open('w') as log:
-        translated = subprocess.run(commands[0], cwd=output, env=env, stdout=log, stderr=subprocess.STDOUT)
+        translated = subprocess.run(commands[0], cwd=profile['cwd'], env=env, stdout=log, stderr=subprocess.STDOUT)
     (output / 'translation-exit.json').write_text(json.dumps({'actual_exit': translated.returncode}) + '\n')
     unchanged()
     status = validate_permission_frontier(output, direct, translated.returncode)
@@ -457,8 +546,9 @@ def cohort(results):
     (output / 'cohort-map.json').write_text(json.dumps({**original, 'results': results}, indent=2) + '\n')
     receipt = run_receipt.write(ROOT, output, {**original, 'sources': snapshot(inputs(native=True)),
         'staged': {'cohort-map.json': kani.sha(output / 'cohort-map.json')}, 'binaries': tools,
-        'scope': SCOPE + '; two explicitly OPEN Creusot origin bridges, no permission export'})
+        **declaration('cohort', output)})
     receipt.verify()
+    validate_declaration(json.loads(receipt.original), 'cohort', output)
     return finish(output, {'suite': 'cohort', 'components': len(results), 'actual_driver_exit': 0,
         'permission_export': False}, external)
 
@@ -471,6 +561,7 @@ def audit(output, digest, *, factory, sdk):
     kani.require(metadata['sources'] == snapshot(inputs(native=record['qualification']['suite'] in ('native', 'cohort'))),
                  'Audit source/import closure differs from original producer')
     suite = record['qualification']['suite']
+    validate_declaration(metadata, suite, output)
     if suite == 'cohort':
         mapping = json.loads((output / 'cohort-map.json').read_text())
         kani.require(mapping['factory'] == factory and mapping['sdk'] == sdk, 'Different cohort source identity')
@@ -507,6 +598,8 @@ def audit(output, digest, *, factory, sdk):
             and str(PROOFS / 'moved.rs') + ':5:21' in text, 'Different owning move diagnostic')
     elif suite == 'native':
         kani.require(metadata['binaries']['compiler'] == native_compiler(), 'Different native compiler/sysroot')
+        kani.require(all(kani.sha(Path(path)) == digest for path, digest in metadata['binaries']['environment'].items()),
+                     'Different original SDK environment sources')
         project = output / 'project'
         kani.require(all((project / name).read_bytes() == data
                          for name, data in stable_authority.native_sources(PROOFS / 'native').items()),
