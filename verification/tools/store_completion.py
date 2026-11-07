@@ -375,7 +375,7 @@ def native_command(output, compiler):
 
 
 def native_fixed(env):
-    keys = ('RUSTC','RUSTFLAGS','RUSTUP_TOOLCHAIN','RUSTUP_HOME','RUSTUP_AUTO_INSTALL','CARGO_HOME',
+    keys = ('RUSTC','RUSTFLAGS','RUSTUP_HOME','RUSTUP_AUTO_INSTALL','CARGO_HOME',
         'CARGO_TARGET_DIR','TMPDIR','CARGO_NET_OFFLINE','PATH')
     return {**{name:env[name] for name in keys if name in env},
         'PATH': str(Path(env['RUSTC']).parent) + ':/run/current-system/sw/bin:/usr/bin:/bin',

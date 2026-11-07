@@ -26,6 +26,8 @@ class StoreCompletionAdmission(unittest.TestCase):
         with patch.dict(os.environ, injected):
             self.assertEqual(subject.recorded_environment(), expected)
         native = subject.native_fixed({'RUSTC': '/pinned/bin/rustc', **injected})
+        self.assertEqual(native, subject.native_fixed({'RUSTC': '/pinned/bin/rustc',
+            **injected, 'RUSTUP_TOOLCHAIN': 'unrecorded-unused-toolchain'}))
         self.assertEqual(native['PATH'], '/pinned/bin:/run/current-system/sw/bin:/usr/bin:/bin')
         for env in (expected, native):
             for key in injected.keys() - {'PATH'}:
