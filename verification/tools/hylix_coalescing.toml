@@ -1,0 +1,38 @@
+product_sha256 = "4b63654dc1d5baaeba927ba3ac7b4ec0bc5422ba0f591b614e849c552c2699a4"
+
+[fragments]
+"fn must<T>" = "b9965491f9d11e36137f885332c5b59a127e77fb2120767faa05bde7e5644da2"
+"fn release_slab(" = "edf1786daabd0502826772cb9adff43f51a94b1294c536c050fc8e4b1e08890e"
+"fn remove_list(" = "e397275e4c00cc03c87685502954200104114092c6b75fcfafb2549159e17de3"
+"fn insert_list(" = "bfbe36dadd0d1ed6c4e777ef787b4bd203730003cb4a46ebe97612291a1d2a3d"
+"fn retire_descriptor(" = "a9899e20bce94c659556ceb1d211409aaaab42740ce9bd757b3ebd283c658732"
+"fn free_bin(" = "ea8f7b959d54b2fe01e0c2ab9c307cd62a9d0d803859315344e69b28c15395f1"
+"fn link_extent(" = "b35a80bd377c6245fa39416fd08b2ef210e3a503a4e0f2451f2e64a9dab49b8c"
+"fn validate_slab(" = "bbff2a056f0fd27cf4d39a2b953c1ce1453df78c8041064f03dd27c13f5a0516"
+"#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]\npub struct Block" = "c9fcd7dd7fcf07adf5eda9226dae1d092155d5da32f9233661b4c41a1e7fcf52"
+"impl Block {" = "ad4bb36332d3432b55920d299bc806dfa628084b37b4293e069fdb32786f8908"
+"#[derive(Clone, Copy, Default)]\nstruct Slab" = "3a9c39783fe5978570e4ce882c6ec10fe9d3a60d9dc8bd64bf5c63823e01194f"
+"struct Allocator {" = "c532e88030586f5dcb2b9ac6be23437c5c10c8d211fc98559f807b320b38df8e"
+"const BINS" = "0023a1c361ab8352029fe33a9d99f877f87b7222bc62a3ed80dbe6680bf19c91"
+"const FREE_BINS" = "1db490f52b609cca6b645a2e75d48212e61dde27b4e725d9b96c5b380423ab39"
+"const HEADER_BYTES" = "58cd54b099bc8cdef33322bc1c937ad18666f639f426829dade41390ff91b1bc"
+"const COUNTER_BITS" = "78c689baa53e5c75bad973a5e18eaf84a2b10607f7aa48e730ff66e3e13dd3f1"
+"const COUNTER_MAX" = "74cef84af819d931e97063c45451d942ebdef2c039ef23debf70c073d771ea29"
+
+[files]
+"hylix-coalescing/support.rs" = "bd2467167aa5783dceccfdab756f4b45dbdfcaef12e4b2940c001a46d3dfae30"
+"hylix-coalescing/positive.rs" = "ed3caf4214f500ae60f7976f94d397a35bd31440315456413d9f954c682acea2"
+"hylix-coalescing/negative.rs" = "da9b6f8e2955e62f4619a9650c6133c95f0fb0a235dcc7916aa0e7ead52729ba"
+
+[suites.hylix-coalescing-rebin]
+"complete_two_sided_release_and_rebin" = ["hylix-coalescing/positive.rs::complete_two_sided_release_and_rebin", "hylix-coalescing/support.rs::descriptor_index", "hylix-coalescing/positive.rs::coalesce"]
+
+[suites.hylix-coalescing-tail]
+"release_left_free_neighbor_and_tail_retreat" = ["hylix-coalescing/positive.rs::release_left_free_neighbor_and_tail_retreat", "hylix-coalescing/support.rs::descriptor_index", "hylix-coalescing/positive.rs::coalesce"]
+
+[suites.hylix-coalescing-negative]
+"removed_free_bin_head_does_not_survive_coalescing" = ["hylix-coalescing/negative.rs::removed_free_bin_head_does_not_survive_coalescing", "hylix-coalescing/support.rs::descriptor_index"]
+
+[excluded]
+"complete_two_sided_release_and_rebin" = ["\"TAIL_DESCRIPTOR_RETIRES_WITH_EXACT_STACK\"", "\"TAIL_RETREATS_TO_PRESERVED_PREDECESSOR\"", "\"TAIL_REPAIRS_END_EDGE_AND_FRAMES_EXHAUSTED_EXTERIOR\""]
+"release_left_free_neighbor_and_tail_retreat" = ["\"AFTER_DESCRIPTOR_RETIRES_WITH_EXACT_COUNTER_AND_FREE_LINK\"", "\"BOTH_NEIGHBORS_FORM_EXACT_COALESCED_INTERVAL\"", "\"COALESCED_FREE_DESCRIPTOR_STATE\"", "\"NONTAIL_FRONTIER_AND_DESCRIPTOR_STACK\"", "\"EXTENT_CHAIN_RELINKS_BOTH_NEIGHBORS\"", "\"RIGHT_LIVE_TOKEN_REMAINS_ADMITTED\"", "\"RIGHT_LIVE_ALLOCATION_METADATA_FRAME\""]
