@@ -185,5 +185,6 @@ def main():
         print('MINIMA_BULK_COHORT',out,kani.sha(out),flush=True)
 
 if __name__=='__main__':
-    try:main()
+    try:
+        with creusot.cache_lease():main()
     except (RuntimeError,ValueError,KeyError,BlockingIOError,subprocess.CalledProcessError) as e:print('Minima bulk refused:',e,file=sys.stderr);sys.exit(1)
