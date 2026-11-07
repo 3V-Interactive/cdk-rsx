@@ -45,7 +45,7 @@ impl Storage for WitnessStorage {
     }
 }
 pub fn reachable_different_shapes() {
-    let mut rows=Vec::new();
+    let mut rows:Vec<Row>=Vec::new();
     #[invariant(rows@.len()==produced.len())]
     #[invariant(forall<i:Int> 0<=i && i<rows@.len() ==> rows@[i].0@==i && rows@[i].1@==i+1000)]
     for index in 0..19u64 {rows.push((index,index+1000));}
@@ -56,8 +56,8 @@ pub fn reachable_different_shapes() {
     let first=checked_build(4,2,17,true,&mut input,&mut storage);
     proof_assert!(storage.sequence(first)==original.subsequence(0,17));
     proof_assert!(input.contents()==original.subsequence(17,19));
-    proof_assert!(storage.sequence(99)==*neighbor);
-    let mut rows=Vec::new();
+    proof_assert!(storage.sequence(99u64)==*neighbor);
+    let mut rows:Vec<Row>=Vec::new();
     #[invariant(rows@.len()==produced.len())]
     #[invariant(forall<i:Int> 0<=i && i<rows@.len() ==> rows@[i].0@==i && rows@[i].1@==i+1000)]
     for index in 0..19u64 {rows.push((index,index+1000));}
@@ -65,6 +65,6 @@ pub fn reachable_different_shapes() {
     let mut input=Reader{rows,at:0};
     let second=checked_build(8,1,17,true,&mut input,&mut storage);
     proof_assert!(storage.sequence(second)==storage.sequence(first));
-    proof_assert!(storage.sequence(99)==*neighbor && input.contents()==original.subsequence(17,19));
+    proof_assert!(storage.sequence(99u64)==*neighbor && input.contents()==original.subsequence(17,19));
     EXPECT_FIRST_ROW
 }
