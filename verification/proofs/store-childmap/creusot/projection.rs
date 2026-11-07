@@ -77,3 +77,19 @@ extern_spec! {
         fn map_err<F,O:FnOnce(E)->F>(self,op:O)->std::result::Result<T,F>;
     }
 }
+// Corollary of the exact prefix relation: every newly detached owner appears
+// once in pending, even if unrelated pre-existing pending entries repeat.
+#[logic]
+#[requires(valid(before,old))]
+#[requires(effect(before.entries.rows@,old.cx.parents@,old.cx.pending@,after,now,n))]
+#[ensures(forall<i:Int,j:Int> 0<=i && i<n && 0<=j && j<now.cx.pending@.len()
+    && now.cx.pending@[j]==before.entries.rows@[i].1 ==> j==old.cx.pending@.len()+i)]
+fn newly_enrolled_once(before:ChildMap,old:Scope,after:ChildMap,now:Scope,n:Int) {
+    pearlite! {
+        proof_assert!(forall<i:Int,j:Int> 0<=i && i<before.entries.rows@.len()
+            && 0<=j && j<before.entries.rows@.len()
+            && before.entries.rows@[i].1==before.entries.rows@[j].1 ==> i==j);
+        proof_assert!(forall<i:Int,j:Int> 0<=i && i<n && 0<=j && j<old.cx.pending@.len()
+            ==> now.cx.pending@[j]!=before.entries.rows@[i].1);
+    }
+}
