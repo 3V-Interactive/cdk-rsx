@@ -24,8 +24,7 @@ fn source_release_and_effectful_reuse(fields: [u8; 5], added: u8, outside_bytes:
             scratch.keys[0] = old.scalar.pack(); scratch.values[0] = [added; 3];
             let reused = must(with_storage(|s| s.allocate(scratch)));
             let actual = must(with_storage(|s| s.read(reused)));
-            assert!(reused.0 == 1 && actual.keys[0][0] == old.scalar && actual.values[0][0] == added,
-                "REUSE_PREFIX_MAPPER_USES_THE_RETIRED_SOURCE_SLOT");
+            crate::claims::condition_0(reused.0 == 1 && actual.keys[0][0] == old.scalar && actual.values[0][0] == added);
             must(with_storage(|s| s.deallocate(reused)));
             inspect(|image| image.mapper_allocations += 1);
         }
@@ -43,31 +42,25 @@ fn source_release_and_effectful_reuse(fields: [u8; 5], added: u8, outside_bytes:
     SEPARATOR_PREFIX
     // No second child is built and no parent node is installed by this cut.
     drop(next); drop(convert);
-    assert!(height == 1 && count == 5 && index == 1 && size == 2 && source.remaining == 2
-        && source.frames.len() == 1 && node.children.len() == 1 && node.entries.len() == 1,
-        "REUSE_PREFIX_EXACT_BUILDER_AND_SOURCE_CURSOR_POSITION");
-    assert!(source.frames[0].block.0 == 3 && source.frames[0].next == 2,
-        "REUSE_PREFIX_ROOT_RETAINS_THE_UNREAD_RIGHT_CHILD");
+    crate::claims::condition_1(height == 1 && count == 5 && index == 1 && size == 2 && source.remaining == 2
+        && source.frames.len() == 1 && node.children.len() == 1 && node.entries.len() == 1);
+    crate::claims::condition_2(source.frames[0].block.0 == 3 && source.frames[0].next == 2);
     let separator = &node.entries[0];
-    assert!(separator.0 == keys[2] && separator.1.scalar == fields[2]
-        && separator.1.moved == 2 && separator.1.added == added,
-        "REUSE_PREFIX_PARENT_SEPARATOR_VALUE_AND_OWNER_ID");
+    crate::claims::condition_3(separator.0 == keys[2] && separator.1.scalar == fields[2]
+        && separator.1.moved == 2 && separator.1.added == added);
     let left: Map<u8, New<1000>> = Map { root: node.children[0], len: 2, marker: PhantomData };
     let rows = map::rows(&left);
-    assert!(rows.len() == 2 && rows[0].0 == keys[0] && rows[1].0 == keys[1]
+    crate::claims::condition_4(rows.len() == 2 && rows[0].0 == keys[0] && rows[1].0 == keys[1]
         && rows[0].1.scalar == fields[0] && rows[1].1.scalar == fields[1]
         && rows[0].1.moved == 0 && rows[1].1.moved == 1
-        && rows[0].1.added == added && rows[1].1.added == added,
-        "REUSE_PREFIX_FIRST_CHILD_SEQUENCE_AND_CONVERTED_FIELDS");
+        && rows[0].1.added == added && rows[1].1.added == added);
     let reused = inspect(|image| {
-        assert!(image.source_releases == [1, 0, 0] && image.source_reads == [1, 0, 1]
+        crate::claims::condition_5(image.source_releases == [1, 0, 0] && image.source_reads == [1, 0, 1]
             && !image.protected[0] && image.protected[1] && image.protected[2]
-            && image.mapper_allocations == 1,
-            "REUSE_PREFIX_ONLY_FINISHED_SOURCE_LEAF_RETIRES");
+            && image.mapper_allocations == 1);
         for i in 0..5 {
-            assert!(converted[i] == u8::from(i < 3) && image.retired[i] == 0
-                && image.retired[i + 5] == u8::from(i < 3),
-                "REUSE_PREFIX_EXACT_CONVERSION_AND_REMOVED_FIELD_PARTITION");
+            crate::claims::condition_6(converted[i] == u8::from(i < 3) && image.retired[i] == 0
+                && image.retired[i + 5] == u8::from(i < 3));
         }
         source_frame(image);
         image.reused_source != 0
@@ -75,28 +68,10 @@ fn source_release_and_effectful_reuse(fields: [u8; 5], added: u8, outside_bytes:
     let after = must(with_storage(|s| s.read(neighbor)));
     let p = inspect(|image| image.probe);
     let row = p[1] as usize % 5; let byte = p[2] as usize % 3; let child = p[3] as usize % 4;
-    assert!(after.count == outside.count && after.leaf == outside.leaf
+    crate::claims::condition_7(after.count == outside.count && after.leaf == outside.leaf
         && after.keys[row][byte] == outside.keys[row][byte]
         && after.values[row][byte] == outside.values[row][byte]
         && after.children[child].0 == outside.children[child].0
-        && independent[p[4] as usize % 16] == outside_bytes[p[4] as usize % 16],
-        "REUSE_PREFIX_PENDING_AND_EXTERIOR_RESOURCES_SURVIVE");
+        && independent[p[4] as usize % 16] == outside_bytes[p[4] as usize % 16]);
     reused
-}
-
-#[kani::proof]
-#[kani::unwind(9)]
-fn actual_child_separator_mapper_resource_join() {
-    let fields: [u8; 5] = kani::any(); let added: u8 = kani::any();
-    let reused = source_release_and_effectful_reuse(fields, added, kani::any());
-    assert!(reused, "REUSE_PREFIX_FINISHED_SOURCE_REUSED_WITH_UNREAD_SIBLING");
-    kani::cover!(fields[4] == 255 && added == 91,
-        "the unread right subtree retains an arbitrary scalar while the mapper reuses the finished left leaf");
-}
-
-#[kani::proof]
-#[kani::unwind(9)]
-fn negative_no_reuse_with_unread_sibling() {
-    let reused = source_release_and_effectful_reuse([1, 2, 3, 4, 255], 91, [79; 16]);
-    assert!(!reused, "NEGATIVE_REUSE_NEVER_REUSES_RETIRED_SOURCE");
 }

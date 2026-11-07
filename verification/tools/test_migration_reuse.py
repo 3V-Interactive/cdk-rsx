@@ -43,7 +43,7 @@ class MigrationReuseAdmission(unittest.TestCase):
         command = m.command(self.out, 'positive')
         self.assertEqual(command[command.index('--harness-timeout') + 1], '90s')
         self.assertFalse(any(v.startswith('--no-') for v in command))
-        self.assertIn('#[kani::unwind(9)]', (m.PROOFS / 'kernel.rs').read_text())
+        self.assertIn('#[kani::unwind(9)]', (m.PROOFS / 'cases.rs').read_text())
         self.assertEqual(command[-3:], ['--cbmc-args', '--unwindset', m.DRAIN_LOOP + ':3'])
     def test_unknown_suite_is_rejected(self):
         with self.assertRaisesRegex(RuntimeError, 'unknown suite'): m.sources('unreviewed')
