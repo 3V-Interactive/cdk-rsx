@@ -36,6 +36,7 @@ fn slab_part_proof<'a>(parent: *mut SlabPageImage, mut owner: Ghost<&'a mut Perm
 // arbitrary writes through this view may alter those fields.
 #[trusted]
 #[requires(*(**owner).ward() == parent as *const SlabPageImage)]
+#[requires((**owner).val().slab.previous.is_null_logic() && (**owner).val().slab.next.is_null_logic())]
 #[ensures(result.0 == parent as *mut PageHeader)]
 #[ensures(result.1 as *const u8 == (parent as *const u8).offset_logic(512))]
 #[ensures(result.2.header.guard() == result.0 as *const PageHeader)]
