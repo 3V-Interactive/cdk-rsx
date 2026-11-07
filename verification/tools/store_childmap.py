@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Source-bound ChildMap control flow over an explicit exclusive metadata projection."""
 from pathlib import Path
-import argparse,fcntl,hashlib,json,os,re,signal,subprocess,sys,uuid
+import argparse,fcntl,hashlib,json,os,re,signal,subprocess,sys,uuid,tempfile
 import creusot,creusot_report,kani,run_receipt,checkpoint_seal
 from provider_resource import complete_item
 ROOT=kani.ROOT
@@ -16,6 +16,7 @@ SCOPE=('arbitrary finite ordered ChildMap clear/take_first control-flow and exac
 # their unproved bodies are not imported by this component.
 EXPECTED={
     'owner/proof.json':'vc_owner',
+    'newly_enrolled_once/proof.json':'vc_newly_enrolled_once',
     'impl_Entries/try_borrow_mut/proof.json':'vc_try_borrow_mut',
     'impl_Entries/pop_first/proof.json':'vc_pop_first',
     'impl_Context/detach/proof.json':'vc_detach',
@@ -101,8 +102,14 @@ def process_record(output,label,command,cap,environment):
 
 
 
-def inventory(output):
-    return creusot_report.goal_inventory(output/'verif/page_pool_creusot_rlib',EXPECTED,creusot.TOOL/'bin/why3',load_paths=[creusot.TOOL/'share/why3find/packages/creusot'],config=creusot.TOOL/'creusot_why3.conf',cwd=output,env=env(output),output_dir=output/'goal-inventory',translation_root=output/'verif/page_pool_creusot_rlib')
+def inventory(output,scratch=None):
+    root=output/'verif/page_pool_creusot_rlib';printed=output/'goal-inventory'
+    if scratch is not None:
+        old=root;root=scratch/'translation';printed=scratch/'printed'
+        for p in old.rglob('*'):
+            if p.is_file() and p.suffix in ('.coma','.why','.mlw'):
+                require(run_receipt.regular(p),'nonregular translation input');q=root/p.relative_to(old);q.parent.mkdir(parents=True,exist_ok=True);q.write_bytes(p.read_bytes())
+    return creusot_report.goal_inventory(root,EXPECTED,creusot.TOOL/'bin/why3',load_paths=[creusot.TOOL/'share/why3find/packages/creusot'],config=creusot.TOOL/'creusot_why3.conf',cwd=output,env=env(output),output_dir=printed,translation_root=root)
 
 def run(suite):
     checkout=run_receipt.checkout(ROOT);paths=inputs();before=snapshot(paths);creusot.validate_source();tools=creusot.validate_binaries()
@@ -124,11 +131,65 @@ def run(suite):
     require(creusot.validate_binaries()==tools,'tool drift');seal=checkpoint_seal.capture(output,kind='store-childmap',qualification={'suite':suite,'actual_exit':code,'summary':summary});print('CHILDMAP_PASS',output,seal,json.dumps(summary),flush=True);return output,seal
 
 
+def source_files():
+    files=staged('positive');old=b'count += 1;';require(files['src/lib.rs'].count(old)==2,'source-control mutation changed')
+    files['src/lib.rs']=files['src/lib.rs'].replace(old,b'count += 2;');return files
+
+def source_control():
+    checkout=run_receipt.checkout(ROOT);paths=inputs();before=snapshot(paths)
+    output=kani.TEMP/('store-childmap-source-'+uuid.uuid4().hex[:8]);output.mkdir();files=source_files()
+    for n,data in files.items():p=output/n;p.parent.mkdir(parents=True,exist_ok=True);p.write_bytes(data)
+    run_receipt.write(ROOT,output,{**checkout,'sources':before,'staged':{n:kani.sha(output/n) for n in files},'binaries':{},'suite':'source','control':'resealed raw and checked count increment mutation'})
+    try:verify_stage(output,'positive')
+    except RuntimeError as error:require(str(error)=='ChildMap: canonical selected source differs','wrong source rejection')
+    else:raise RuntimeError('resealed noncanonical source admitted')
+    require(snapshot(paths)==before,'source-control input drift')
+    seal=checkpoint_seal.capture(output,kind='store-childmap-source',qualification={'status':'EXPECTED_CANONICAL_SOURCE_REJECTION'})
+    print('CHILDMAP_SOURCE_PASS',output,seal,flush=True);return output,seal
+
+def audit(output,seal):
+    output=Path(output).resolve();current=run_receipt.checkout(ROOT);metadata=json.loads((output/'inputs.json').read_text());suite=metadata['suite']
+    tools={} if suite=='source' else creusot.validate_binaries()
+    record=checkpoint_seal.verify(output,seal,factory=current['factory'],sdk=current['sdk'],tools=tools)
+    files=source_files() if suite=='source' else staged(suite)
+    expected={**current,'sources':snapshot(inputs()),'staged':{n:hashlib.sha256(data).hexdigest() for n,data in files.items()},'binaries':tools,'suite':suite}
+    if suite=='source':
+        expected['control']='resealed raw and checked count increment mutation';require(record['kind']=='store-childmap-source','wrong source kind')
+        require(all(run_receipt.regular(output/n) and (output/n).read_bytes()==data for n,data in files.items()),'source mutation drift')
+        try:verify_stage(output,'positive')
+        except RuntimeError as error:require(str(error)=='ChildMap: canonical selected source differs','wrong source rejection')
+        else:raise RuntimeError('source control admitted')
+        qualification={'status':'EXPECTED_CANONICAL_SOURCE_REJECTION'}
+    else:
+        require(suite in ('positive','negative','erasure') and record['kind']=='store-childmap','unknown proof suite/kind')
+        expected.update(commands=commands(),environment=env(output),cwd=str(output),target=kani.PIN['target'],scope=SCOPE)
+        verify_stage(output,suite);code=process_record(output,'translate',commands()[0],180,env(output))
+        if suite=='erasure':
+            creusot.require_erasure_rejection((output/'translate.log').read_text(),code,'ChildMap::clear');summary={'status':'EXPECTED_ERASURE_REJECTION','actual_exit':code}
+        else:
+            require(code==0,'translation exit drift');creusot.require_no_fatal_diagnostics((output/'translate.log').read_text(),())
+            with tempfile.TemporaryDirectory(dir=kani.TEMP,prefix='childmap-audit-') as name:
+                inv=inventory(output,Path(name));code=process_record(output,'prove',commands()[1],240,env(output))
+                if suite=='positive':
+                    require(code==0,'proof exit drift');creusot.require_no_fatal_diagnostics((output/'prove.log').read_text(),());summary=creusot_report.validate_directory(output/'verif/page_pool_creusot_rlib',inv,EXPECTED)
+                else:
+                    creusot.require_logical_rejection((output/'prove.log').read_text(),code,'vc_clear');summary=creusot_report.validate_negative_directory(output/'verif/page_pool_creusot_rlib',inv,EXPECTED,'impl_ChildMap/clear/proof.json')
+        qualification={'suite':suite,'actual_exit':code,'summary':summary}
+    require(metadata==expected,'complete source/profile declaration drift');require(record['qualification']==qualification,'summary/scope drift')
+    require(run_receipt.checkout(ROOT)==current and (suite=='source' or creusot.validate_binaries()==tools),'source/tools changed during audit')
+    checkpoint_seal.verify(output,seal,factory=current['factory'],sdk=current['sdk'],tools=tools)
+    print('CHILDMAP_AUDIT_PASS',output,seal,flush=True);return qualification
+
+
 def main():
-    parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('suite',choices=('all','positive','negative','erasure'),nargs='?',default='all');args=parser.parse_args()
+    parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('suite',choices=('all','positive','negative','erasure','source','audit'),nargs='?',default='all');parser.add_argument('--output',type=Path);parser.add_argument('--seal-sha256');args=parser.parse_args()
     with (kani.TEMP/'.store-childmap.lock').open('w') as lease:
         fcntl.flock(lease,fcntl.LOCK_EX|fcntl.LOCK_NB)
-        for suite in ('positive','negative','erasure') if args.suite=='all' else (args.suite,):run(suite)
+        if args.suite=='audit':
+            require(args.output is not None and args.seal_sha256 is not None,'audit needs output and original seal');audit(args.output,args.seal_sha256);return
+        outputs=[]
+        for suite in ('positive','negative','erasure','source') if args.suite=='all' else (args.suite,):outputs.append(source_control() if suite=='source' else run(suite))
+        print(json.dumps([{'output':str(p),'seal_sha256':v} for p,v in outputs],indent=2))
 if __name__=='__main__':
     try:main()
     except (RuntimeError,subprocess.CalledProcessError,subprocess.TimeoutExpired,BlockingIOError,ValueError,KeyError) as error:print('ChildMap refused:',error,file=sys.stderr);sys.exit(1)
