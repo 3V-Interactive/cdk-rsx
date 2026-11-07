@@ -24,15 +24,15 @@ scope = "explicit exclusive receiver projection; successful checked byte adapter
 
 [proofs]
 "impl_HylixMemory/len/proof.json" = "vc_len"
-"impl_HylixMemory/read/proof.json" = "vc_read"
-"impl_HylixMemory/write/proof.json" = "vc_write"
+"impl_HylixMemory/read/proof.json" = "vc_read'0"
+"impl_HylixMemory/write/proof.json" = "vc_write'0"
 "image/impl_Image/read/proof.json" = "vc_read"
 "image/impl_Image/write/proof.json" = "vc_write"
 "model/chunk_geometry/proof.json" = "vc_chunk_geometry"
 "model/write_step/proof.json" = "vc_write_step"
 "clients/noncontiguous_owner_rejoin/proof.json" = "vc_noncontiguous_owner_rejoin"
 "impl_Clone_for_Page/clone/proof.json" = "vc_clone_Page"
-"impl_Debug_for_Error/fmt/proof.json" = "vc_fmt"
+"impl_Debug_for_Error/fmt/proof.json" = "vc_fmt_Error"
 
 [suites.minima-mapping-guard]
 "actual_bounds_guard_matches_normalized_projection" = ["minima-mapping/kani/guards.rs::actual_bounds_guard_matches_normalized_projection"]
