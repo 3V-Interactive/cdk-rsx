@@ -45,7 +45,7 @@ def context():
     context_item=complete_item(engine,'mod context {')
     context_new=context_item[:-1]+'\ninclude!('+json.dumps(str(PROOFS/'kani/provider_entry.rs'))+');\n}'
     source=once(source,context_item,context_new)
-    source=once(source,'pub use context::{using,using_read,with_storage,with_storage_read,check_no_loans};','pub use context::{using,using_read,with_storage,with_storage_read,check_no_loans,context_id,supplied_entry};')
+    source=once(source,'pub use context::{using,using_read,with_storage,with_storage_read,check_no_loans};','pub use context::{using,using_read,with_storage,with_storage_read,check_no_loans,context_id}; pub(crate) use context::supplied_entry;')
     old='include!('+json.dumps(str(lower.PROOFS/'kani/scope.rs'))+');'
     source=once(source,old,'include!('+json.dumps(str(PROOFS/'kani/scope.rs'))+');')
     return {'main.rs':(source+'\nfn main() {}\n').encode()},fragments+definitions+[raw_entry,finish,get,tail]
