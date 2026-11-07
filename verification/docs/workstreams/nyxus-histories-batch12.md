@@ -25,7 +25,7 @@ provider authority. The closed owning caller constructs its empty ledger and
 two real disjoint loans, reuses a returned key while the neighbor remains live,
 then returns and rejoins those exact supplied image loans.
 
-This preparation does not yet prove a full acquire/release call, the bitmap
+This component does not prove a full acquire/release call, the bitmap
 forest, populated bins, PageSource construction, original page-pointer recovery
 or final return. Its typed header and byte image are independent supplied
 inputs; the owning witness does not establish their physical page embedding.
@@ -37,6 +37,14 @@ explicit future cuts.
 The [runner](../../tools/nyxus_histories.py) binds source identities before tool
 authentication, complete canonical staged inputs/configuration/environments,
 actual invocation/exit/timeout records and complete fresh goal inventories.
+Producer and consumer reconstruct the same complete declarations independently
+of recorded scope and commands. Physical guards reject changed or unlisted
+source, Cargo inputs, effective Cargo configuration, toolchain files and symlinked
+source/run directories. Per-mode stage inventories distinguish proof translation
+and proof, translation-only rejections, Kani, native compile/run, the source child
+and aggregation. Resealing metadata does not bypass those checks. Compiler
+rejections admit only the designated diagnostic and its exact error summary;
+all ordinary fatal-diagnostic checks remain enabled.
 The final cohort contains the conditional kernel, six semantic negatives,
 three erasure controls, a noncopy-ticket move control, the two explicitly OPEN
 frontend diagnostics, isolated actual raw-counter Kani checks/negative, an
@@ -51,6 +59,10 @@ new-page and optional existing-head permissions. It frames the existing head's
 next link and other metadata as an opaque remainder. Empty/populated callers
 provide real distinct typed headers; no permission is created from a raw pointer.
 This is one local prepend, not a whole populated-list or forest invariant.
+The checked generic method is restricted to ordinary `Heap` band zero and
+orders below eight. It frames every other page-bin head and the complete slab-bin
+array. The owning caller exercises both empty and populated heads using actual
+`Perm::from_mut` permissions and derives distinct addresses from their disjointness.
 
 The original raw source target at producer
 `367f7da2fbb465b3a75137992b70ae296da7e1d7` is rejected by the frontend at
@@ -74,3 +86,40 @@ membership, valid forest or full populated-list construction is inferred.
 The production field label `partial` is also reversibly spelled `partial_heads`
 because `partial` is a Why3 keyword. Both declarations and the exact inverse
 mapping are checked; algorithms and field layout are not replaced by a new heap.
+
+The conditional-kernel preparation at
+`eab24f37d03eea3e93a8b8be5cf8164297f014d7` closed eight reports, 89 independently
+enumerated goals and 283 prover leaves. The original three erasure-only targets
+have no generated goals and are excluded from those counts. The count and
+issued-identity negative preparations each retained exactly one designated open
+leaf while every other scoped goal closed. Other controls falsify reissued-key
+absence, one initialized image byte, the new page's next pointer and the old
+head's opaque tail. These are preparation results; final coherent qualification
+and independent readmission remain pending.
+
+The Kani complement executes both actual isolated raw counter statements on
+an owned stack `PageHeader`, for every valid initial increment count and arbitrary
+bitmap, summaries and band. Six frame/count assertions, one caller assertion
+and two reachable endpoint covers are inventoried for each harness. The false
+roundtrip observation must fail alone. The bound remains four with the default
+safety and unwinding checks. An initial array-equality observer reached a builtin
+`memcmp` unwinding limit; eight scalar word comparisons removed that observer
+loop without changing the source operations or increasing the bound. These
+pointer, bounds and counter checks do not prove Rust alias-model validity.
+
+The native complement compiles the complete original SDK `transient.rs` and
+`allocation.rs` with the supplied production compiler. Sixteen finite histories
+use two byte patterns, layouts `(16384,16)` and `(2,1)`, ordinary `Heap` and all
+three priorities of `HintedHeap`. A noncopy provider owns real Global page runs.
+Before writing any returned prefix, the fixture checks its live provider run,
+requested extent, span/slot geometry and disjointness from every live request.
+Observers check requested initialized prefixes, exact reserved/free/live span
+coverage, bitmap summaries, active page-bin and slab-bin membership, and the
+live/free/bump slot partition after reuse, middle/tail unlink, rebinning and
+final return. The two-byte requests initialize the intrusive free-link word;
+unused capacity is never read. Removed nodes' stale links need not be null.
+This is finite native evidence with compiler, standard library, Global allocator,
+target and OS assumptions; it proves neither universal histories nor Wasm/IC
+behavior. The permission proofs additionally rely on the pinned Creusot standard
+permission, finite-map, slice, `MaybeUninit` and compiler models. No new trusted
+resource-construction or allocator-outcome law is introduced.
