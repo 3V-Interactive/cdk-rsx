@@ -1,0 +1,27 @@
+result_tail_sha256 = "dbccba41eab36077c1bcc5aad7ed71254ed1b08e92fc9ab565dabd3c03d47be5"
+entry_sha256 = "a20ca4bc19810bffec800b48373376fbf4f3292203a3d9b3a6ffdb085544242f"
+
+[fragments]
+declaration = "a17bb0d3f0854d09229f075d0fb0bd7c97b056ba5e01f197eba00a2013a51bfb"
+slice = "728c88cdd47265438fd17e2fab5cf01d65938a3647699cc98538cb3e1cd545ae"
+allocator = "4ff9eb9f01839c45455fe4afa539a398012d6a4c29bf6e19141c705121f1033c"
+resize = "e4f6415d137d6ae7faa44119d5f8137ea7cb4833e17f07fa8fe443a1ebeb4a3c"
+backend_allocate = "144f5a1ab90f285a2fc689ac4fb7ef79e6c0428ec936ca359e64d17f7862bdfa"
+backend_deallocate = "3b6e9d3489ef7b9b5dd239b693e99a9bef63583a425df5f19537aafb2d4ac7c1"
+backend_resize = "2e25ec182f4aaf081a4cbb444cf07df9d5b6468279e2948f0fcb3639d994ed6c"
+
+[files]
+"nyxus-allocator-entry/callers.rs" = "318e3448559adb718f095d3ad0e57e06a19e88a3a607ae1c94a0a4350f3a8a9a"
+"nyxus-allocator-entry/context.rs" = "fe8a64b88ad9cf9b31c984a8725a08d187e9c13e38203dee1dea92509130ece2"
+"nyxus-allocator-entry/harnesses.rs" = "98d885979a686bbaa635c41f56c8cc0eacf6bf71f92ddca1beb68949a528df47"
+"nyxus-allocator-entry/moved.rs" = "2dc62c966e8836f3552ff90c467bc898306279da6bf06406aaf1fcde5d4ce948"
+"nyxus-allocator-entry/negative.rs" = "9ebf82f3693ed7b42c00bcfea37c11770a5cf0c5ed67d7f330a924a167a95ded"
+
+[trusted]
+layout_size = "bed7f1229d35357ba0bf09eded7ae2d5fe7774300269276f5915d880bc5a0201"
+add_bytes = "8cb017d0513a1df2857113128a18af9b7056ec38fea656fdbece25732aaf4c39"
+write_bytes = "72dfdf0f172df5cd1e7d1411a95b1397af45ad8a2fc88552ba0ed8ff4db1157a"
+slice_proof = "45d7c1c86186d1360146730c5a14c382dc3e9951536f50d5d3cb3b8f9b187ef4"
+
+[std]
+extern_spec_sha256 = "0d950f35b54a56bac7815236bfe5ce5a0bc6acdb925763befef7c2ab6b8bf2a6"
