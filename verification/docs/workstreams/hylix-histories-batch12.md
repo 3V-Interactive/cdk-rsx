@@ -50,7 +50,8 @@ The separate native complement passes six existing complete-SDK cases for
 exhausted generation identity, stale-token refusal, split/coalesce byte frames,
 protected metadata islands and descriptor reuse, mixed resize/reopen, and
 post-mutation I/O abort with independent host-snapshot restoration. Metadata,
-build and all six case processes exit 0 without an outer cap. Those are finite
+build and all six case processes exit 0 without reaching their configured outer
+caps. Those are finite
 executions; the host snapshot is not IC rollback.
 
 The runner records and independently reconstructs complete deterministic child
