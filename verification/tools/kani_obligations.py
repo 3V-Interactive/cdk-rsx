@@ -273,7 +273,14 @@ def check_identity(check):
         return None
 
 
-def validate(checks, obligations, harness, *, negative=False):
+def validate(checks, obligations, harness, *, negative=False, unreachable=None):
+    # Some dedicated fatal-boundary consumers prove a named no-return marker
+    # unreachable, then independently require its exact fatal panic/check.
+    # Such authored exceptions must stay in the full inventory with a reason.
+    unreachable = {} if unreachable is None else unreachable
+    require(isinstance(unreachable, dict) and set(unreachable) <= set(obligations) and
+            all(isinstance(reason, str) and len(reason.strip()) >= 12
+                for reason in unreachable.values()), 'invalid explicit no-return obligation')
     identities = [check_identity(check) for check in checks]
     for required_check in obligations:
         require(identities.count(required_check) == 1,
@@ -281,7 +288,9 @@ def validate(checks, obligations, harness, *, negative=False):
                 + harness + ' at ' + required_check.file + ':' + str(required_check.line))
         if required_check.category == 'assertion':
             status = checks[identities.index(required_check)]['status']
-            require(status in (('Success', 'Failure') if negative else ('Success',)),
+            allowed_status = (('Unreachable',) if required_check in unreachable else
+                              ('Success', 'Failure') if negative else ('Success',))
+            require(status in allowed_status,
                     'required semantic assertion is not reachable: ' + harness + ' at '
                     + required_check.file + ':' + str(required_check.line))
     # Covers establish specifically named witnesses, so an unregistered cover

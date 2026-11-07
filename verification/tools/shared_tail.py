@@ -305,8 +305,8 @@ def validate(output, suite, code):
     summary = kani.validate_run(output, key, code, manifest=authored)
     reports = json.loads((output / 'result.json').read_text())['verification_results']['results']
     clauses = product_obligations(output, suite)
-    kani_obligations.validate(reports[0]['checks'], clauses + [clause for clause in required[harness]
-        if clause.category == 'cover'], harness)
+    kani_obligations.validate(reports[0]['checks'], clauses + required[harness], harness,
+                             negative=suite in NEGATIVES)
     if suite in NEGATIVES:
         failed = [c for c in reports[0]['checks'] if c['status'] == 'Failure']
         designated = [c for c in required[harness] if c.description == (json.dumps(NEGATIVES[suite]),)]
