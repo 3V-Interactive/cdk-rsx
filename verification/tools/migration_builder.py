@@ -28,7 +28,14 @@ SCOPE=('native64; actual recursive target build under reversible explicit succes
        'source-linked actual child_sizes including bounds via explicit std pow/div_ceil laws; '
        'conditional exact typed stream consumption and target sequence under allocation/frame/fuel laws; '
        'no physical owner, actual codec/Arena/Drain interleaved-reuse, Wasm or IC theorem')
-EXPECTED={}
+EXPECTED={name+'/proof.json':'vc_'+goal for name,goal in (
+    ('model/impl_Node/leaf','leaf'),('model/interleave','interleave_S'),('model/sum','sum'),
+    ('model/sum_step','sum_step'),('model/sum_positive','sum_positive'),('model/sum_nonnegative','sum_nonnegative'),
+    ('model/sum_append','sum_append'),('model/sum_prefix','sum_prefix'),('model/node_frame','node_frame_S'),
+    ('model/interleave_frame','interleave_frame_S'),('model/append_branch','append_branch_S'),('model/sequence_join','sequence_join_T'),
+    ('proof/checked_bounds','checked_bounds'),('proof/power_geometry','power_geometry'),('proof/checked_sizes','checked_sizes'),
+    ('proof/joined_distribution','joined_distribution'),('proof/uniform_sum','uniform_sum'),('proof/distribution_sum','distribution_sum'),
+    ('proof/checked_build',"checked_build_S'0"))}
 
 def source_items():
     kani.require(kani.sha(PRODUCT)=='a3cab6b8dbc80581a178b05c2b583cef3e9374765490a1bc9de8344c73b81783'
