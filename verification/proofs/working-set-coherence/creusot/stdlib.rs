@@ -5,14 +5,14 @@ use std::{alloc::Allocator,borrow::Borrow,hash::{BuildHasher,Hash}};
 trait OffsetKey: Eq + Hash + DeepModel<DeepModelTy=Int> {}
 impl OffsetKey for u64 {}
 extern_spec! {
-    impl<V,S:BuildHasher,A:Allocator> HashMap<u64,V,S,A> {
+    impl<K:OffsetKey,V,S:BuildHasher,A:Allocator> HashMap<K,V,S,A> {
         #[ensures(result.is_some() == self@.contains(key.deep_model()))]
         #[ensures(match result {
             None => (^self)@ == self@,
             Some(value) => *value == self@[key.deep_model()]
                 && (^self)@ == self@.insert(key.deep_model(), ^value)
         })]
-        fn get_mut<'a,Q: ?Sized + OffsetKey>(&'a mut self, key: &Q) -> Option<&'a mut V> where u64: Borrow<Q>;
+        fn get_mut<'a,Q: ?Sized + OffsetKey>(&'a mut self, key: &Q) -> Option<&'a mut V> where K: Borrow<Q>;
     }
     impl<T,A:Allocator> Vec<T,A> {
         #[requires(index@ < self@.len())]
