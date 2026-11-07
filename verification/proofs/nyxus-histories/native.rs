@@ -53,8 +53,27 @@ fn allocate<const B: usize, const P: usize>(heap: &mut AllocatorHeap<B, P>, sour
     let pointer = unsafe { heap.allocate(source, layout, priority) };
     assert!(!pointer.is_null());
     assert_eq!(pointer.addr() % layout.align(), 0);
-    unsafe { pointer.write_bytes(pattern, layout.size()) };
     let run = source.run_of(pointer);
+    let start = pointer.addr();
+    let end = start.checked_add(layout.size()).unwrap();
+    let run_start = source.runs[run].pointer.addr().get();
+    let run_end = run_start.checked_add(source.runs[run].layout.size()).unwrap();
+    assert!(run_start <= start && end <= run_end);
+    let span_start = span_base(pointer, class).addr();
+    let span_end = span_start.checked_add(block_bytes(span_order(class))).unwrap();
+    assert!(run_start.checked_add(PAGE_HEADER).unwrap() <= span_start && span_end <= run_end);
+    let payload = span_start.checked_add(SLAB_HEADER).unwrap();
+    assert!(payload <= start);
+    let index = (start - payload) / stride(class);
+    assert!(index < slots(class));
+    assert_eq!(start, payload.checked_add(index.checked_mul(stride(class)).unwrap()).unwrap());
+    assert!(end <= span_end);
+    for old in records.iter().filter(|record| record.live) {
+        assert!(source.runs[old.run].live);
+        let old_end = old.pointer.addr().checked_add(old.layout.size()).unwrap();
+        assert!(end <= old.pointer.addr() || old_end <= start);
+    }
+    unsafe { pointer.write_bytes(pattern, layout.size()) };
     records.push(Record { pointer, layout, class, run, pattern, live: true });
     records.len() - 1
 }
