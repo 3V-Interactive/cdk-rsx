@@ -1,39 +1,99 @@
 # Nyxus allocator entry, batch 12
 
-Starts at factory `42653b2b4e98e3f829b4f657b4fdf6cf7b487635`, SDK
+Factory baseline `42653b2b4e98e3f829b4f657b4fdf6cf7b487635`, SDK
 `16bbcc1f2f4a312631cad3ce74c6b2f044d09cd3`. No product code changes.
-This extends the source boundary in the
-[fixed direct fallback](resize-entry-batch8.md) toward actual Nyxus
-Allocator initialization and resize dispatch.
+This extends the [fixed direct fallback](resize-entry-batch8.md) with separate
+zero-size entry, owned result-tail and finite actual SDK checks. Complete
+nonempty initialization/resize dispatch and its backend ownership composition
+remain open.
 
-The [runner](../../tools/nyxus_allocator_entry.py) retains complete exact Nyxus
-Allocator allocate/deallocate/grow/grow_zeroed/shrink and resize items, plus the
-complete native backend allocation/deallocation/resize function bodies. It
-stages the full actual platform Heap and priority source unchanged. It does not
-supply a resize-result stub or replace the copy/classifier/zeroing algorithm.
+The [runner](../../tools/nyxus_allocator_entry.py) selects complete exact Nyxus
+Allocator allocate/deallocate/grow/grow_zeroed/shrink and private resize items,
+plus complete native backend allocation/deallocation/resize function bodies.
+Its Kani stage retains the full actual platform Heap and priority source. It
+does not supply a resize-result stub or alter the copy/classifier/zeroing code.
+Staging an item does not qualify every path through that item.
 
-An explicit local authority fixture supplies the backend `with` operation,
-current placement priority and PageSource. Its unique context borrows a real
-UnsafeCell owner; noncopy application owners borrow that context and consume
-themselves through resize. The provider obtains actual Global allocations and
-checks exact issued pointer/layout return before releasing physical storage.
-The fixture replaces the production native global lock/TLS/BTreeMap topology;
-that representation and its Rust permission refinement remain open. Kani
-bounds/pointer checks do not prove the Rust alias model.
+The zero-size suite constructs two real, noncopy empty owners using actual
+allocate and allocate_zeroed, changes their zero-size layouts through grow and
+grow_zeroed, directly calls legal equal-size shrink, and drops them through
+actual deallocate. A symbolic power covers all 64 valid native zero-size
+alignment powers, including the highest bit. It checks returned alignment and
+raw slice metadata and completes with no installed physical context. Separate
+covers reach alignment one and the maximum valid alignment. The metadata
+negative observes the actual returned length before asserting the wrong value;
+the compiler control tries to reuse an owner consumed by resize.
 
-Initial feasibility checks cover zero-size entry at all native valid
-power-of-two alignments, then source-owned initial allocation and equal-run
-resize for symbolic old sizes 1–8/new sizes 1–16, changing alignment 64 to 128.
-An arbitrary byte mask initializes only selected old logical bytes. Tests read
-only those known initialized bytes and the newly zeroed extent; all remaining
-logical bytes and spare page capacity may be uninitialized. This supplies no
-initialization-state detector or proof that previously uninitialized bytes
-remain uninitialized.
+The deductive suite selects exactly the private resize suffix after
+`backend::resize(...)?`. Its input is a supplied real allocation, not an assumed
+backend result. A checked shadow takes its exact ultimate `Perm` from an actual
+`&mut [MaybeUninit<u8>]`, runs the source-selected conditional zeroing and slice
+construction, and rejoins the original owner. For arbitrary valid Layout sizes
+within that supplied image, it proves slice pointer/length metadata and an
+exact `Seq<Option<u8>>` frame: only `[old.size(), new.size())` becomes `Some(0)`
+when zeroing is requested and the new size is greater. The entire prefix and
+spare image retain their exact previous Some/None states. Old layout size need
+not fit the image in branches which perform no writes. Reachable owning
+witnesses cover sparse initialized bytes, overwriting a previously initialized
+tail byte, uninitialized spare storage, ordinary growth, shrink and empty input.
+This does not export a typed initialized slice over uninitialized bytes.
 
-The actual static backend connection, general Layout domain, same-class and
-moving/refusal composition, exact semantic/source/move controls, deductive
-byte-state export and separate actual product native complement are pending.
-The initial checks are feasibility work, not closure of the complete target.
-Kani retains 90 seconds per harness, default safety/unwinding checks, one job,
-and explicit unwind bounds 20 (zero) and 80 (physical-run caller). Toolchains
-and caches are separate from the product compiler; no tool installation occurs.
+Four complete, hash-pinned lower standard declarations are trusted: Layout size
+observation, byte-pointer add, write_bytes and raw slice metadata. The complete
+Layout extern-spec block, including the witnesses' alignment-one constructor,
+is pinned separately. The raw laws require the actual supplied permission,
+object-size/address bounds, an in-bounds or one-past offset and a bounded write
+interval. The standard pointer/provenance, permission and compiler models remain
+TCB; these laws do not grant an allocation or a resize outcome. Strict erasure
+checks the original suffix against the checked shadow. The original slice and
+suffix remain untrusted, uncalled erasure targets with five separately
+inventoried, unproved goals. The six checked functions and their independently
+enumerated goals constitute the export. No new-layout alignment, dispatch,
+backend-preserved prefix or old-owner consumption theorem is claimed.
+
+Four semantic negatives retain the target body and lower laws while claiming
+an incorrect start byte, end byte, spare state or prefix state. Two strict
+erasure controls change the checked tail start/end. A child process separately
+rejects a changed selected original body. Default Kani safety and unwind checks
+remain enabled, with 90 seconds and unwind 20 for zero entry. Creusot uses
+strict erasure and Why3's five seconds, depth six, one job. Tool/compiler caches
+are private and the provisioned verifiers are read only.
+
+The separate native fixture compiles against the complete actual SDK. It checks
+all empty alignment powers, sparse initialized prefixes, same-class and
+same-run growth, moving and alignment-changing growth, required new zero bytes,
+shrinking, release to zero, a live neighbor frame, ordinary growth and refusal
+retaining the old owner. It reads only known initialized bytes; uninitialized
+spare bytes are not read to infer their state. These finite native outcomes do
+not establish a universal resource theorem.
+
+Complete canonical commands, working directories, per-mode environments,
+scopes, targets and budgets are independently reconstructed during production
+and audit, together with every staged source/configuration. Authenticated tool
+identity, original factory/SDK identity, whole authored/import closure, actual
+exits, assertion/cover manifests, complete freshly printed Why3 goals, reports
+and aggregate child seals are bound into the original receipts. Resealed drift
+tests exercise command, scope, environment, directory, target, budget and full
+stage admission. Audit reprints original Coma goals into a fresh ignored
+directory and does not mutate the sealed original outputs.
+
+An earlier exact-source nonempty caller obtains genuine Global-owned runs
+through a sole local UnsafeCell context, then performs symbolic same-run resize
+with sparse initialized bytes. This preserves the full Heap implementation,
+but replaces native global lock/TLS/BTreeMap representation with a local
+authority seam. At producer `d53a8813a9dcce1fe805068ba19d837fc20fad4b`, the
+nonempty caller reached the ordinary 90-second cap without property results;
+it is unqualified and excluded from the default cohort. The separate zero
+caller succeeded there. Producer `682265ec5a1155bb8e380300c8314e6bebaf79c0`
+closed 47 checked tail goals with strict erasure; those historical results do
+not qualify later source. No cap increase or removed check was used. Full
+backend ownership, old-prefix preservation and Rust alias/provenance refinement
+remain open; Kani pointer/bounds success alone cannot close them.
+
+Reproduce from a clean producer checkout with
+`python3 -B verification/tools/nyxus_allocator_entry.py all`. The default cohort
+contains twelve components and excludes the capped same-run experiment. The
+runner prints the aggregate map directory and seal. Reconsume originals using
+`nyxus_allocator_entry.audit(output, seal_sha256, factory=producer, sdk=sdk)`
+with independently supplied identities and seal. Final source qualification and
+root independent readmission are pending.

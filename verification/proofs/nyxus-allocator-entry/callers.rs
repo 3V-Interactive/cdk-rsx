@@ -18,12 +18,18 @@ impl Empty {
         self.layout = new;
         self
     }
+    fn shrink_empty(mut self, new: Layout) -> Self {
+        assert!(new.size() == 0);
+        self.bytes = unsafe { Nyxus.shrink(self.bytes.cast(), self.layout, new) }.unwrap();
+        self.layout = new;
+        self
+    }
 }
 impl Drop for Empty {
     fn drop(&mut self) { unsafe { Nyxus.deallocate(self.bytes.cast(), self.layout) }; }
 }
 
-fn zero_layouts(power: u8) {
+fn zero_layouts(power: u8) -> usize {
     let alignment = 1usize << (power % 64);
     let layout = Layout::from_size_align(0, alignment).unwrap();
     let plain = Empty::construct_empty(layout, false);
@@ -32,11 +38,14 @@ fn zero_layouts(power: u8) {
     assert!((zeroed.bytes.cast::<u8>().addr().get() & (alignment - 1)) == 0);
     assert!(plain.bytes.len() == 0 && zeroed.bytes.len() == 0);
     let next = Layout::from_size_align(0, 1).unwrap();
-    let plain = plain.resize_empty(next, false);
-    let zeroed = zeroed.resize_empty(next, true);
+    let plain = plain.resize_empty(next, false).shrink_empty(layout);
+    let zeroed = zeroed.resize_empty(next, true).shrink_empty(layout);
     assert!(plain.layout.size() == 0 && zeroed.layout.size() == 0);
+    assert!((plain.bytes.cast::<u8>().addr().get() & (alignment - 1)) == 0);
+    let observed_length = zeroed.bytes.len();
     drop(plain); drop(zeroed);
     assert!(backend::inactive(), "zero-sized entry needs no physical context or storage");
+    observed_length
 }
 
 fn direct_same_run(old_size: u8, next_size: u8, values: [u8; 16], mask: u16) {
