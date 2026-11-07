@@ -54,7 +54,7 @@ def canonical(suite):
  def take(source,anchor):
   value=complete_item(source,anchor);fragments[anchor]=digest(value.encode());return value
  def project(value):return re.sub(r'\bNyxusData\b','GlobalData',re.sub(r'\bNyxus\b','Global',value))
- source='#![feature(allocator_api)]\n#![allow(dead_code,unexpected_cfgs)]\nuse core::ops::{Deref,DerefMut};\nuse std::{alloc::Global,collections::BTreeMap};\n'
+ source='#![feature(allocator_api,btreemap_alloc)]\n#![allow(dead_code,unexpected_cfgs)]\nuse core::ops::{Deref,DerefMut};\nuse std::{alloc::Global,collections::BTreeMap};\n'
  source+=project(take(DATA.read_text(),"pub unsafe trait NyxusData: 'static"))+'\nconst NATIVE_POLICY:[u8;32]=[0;32];\n'
  source+=project(take(collections,'#[repr(transparent)]\n#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]\npub struct Map'))+'\n'
  source+=project(take(collections,'macro_rules! container {'))+'\ncontainer!(Map<K,V>,BTreeMap<K,V,Global>);\n'
@@ -133,7 +133,7 @@ def run(suite):
   'command':argv,'cwd':str(ROOT),'environment':env,'helper_environment':dict(BASE),'profile':{'target':kani.PIN['target'],'harness_seconds':90,'outer_seconds':180,'unwind':16},'sourceFragments':fragments})
  print('ASHROOT_ADAPTERS_RUN',suite,output,flush=True);code,capped=child(output,argv,env)
  receipt.verify();require(snapshot()==before,'source changed');verify_stage(output,suite);kani.kani_install.verify(tools,kani.TEMP)
- require(not capped,'outer process capped');summary=validate(json.loads((output/'result.json').read_text()),suite,code)
+ require(not capped,'outer process capped');require((output/'result.json').is_file(),'no report; inspect '+str(output/'run.log'));summary=validate(json.loads((output/'result.json').read_text()),suite,code)
  seal=checkpoint_seal.capture(output,kind='ashroot-adapters-kani',qualification={'suite':suite,'summary':summary,'exit':code})
  print('ASHROOT_ADAPTERS_PASS',suite,output,seal,summary,flush=True);return output,seal
 
