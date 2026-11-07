@@ -19,11 +19,12 @@ struct Image {
     snapshots_before_finish: u8,
     store_gone_at_finish: bool,
     provider_gone_at_finish: bool,
+    retirement_before_flush: bool,
 }
 impl Image {
     fn new() -> Self {
         Self { events: std::rc::Rc::new(Events::default()), bytes: Box::new([[0; 2]; 4]), live: [false; 4], generations: [0; 4],
-            retired: [0; 4], reads: Cell::new(0), writes: 0, finishes: 0, snapshots_before_finish: 0, store_gone_at_finish: false, provider_gone_at_finish: false }
+            retired: [0; 4], reads: Cell::new(0), writes: 0, finishes: 0, snapshots_before_finish: 0, store_gone_at_finish: false, provider_gone_at_finish: false, retirement_before_flush: false }
     }
     fn index(&self, block: Block) -> EngineResult<usize> {
         let offset = block.offset();
@@ -89,6 +90,7 @@ impl Storage for Image {
         let start = usize::try_from(at).map_err(|_| EngineError::Bounds)?;
         let end = start.checked_add(input.len()).ok_or(EngineError::Bounds)?;
         self.bytes[index].get_mut(start..end).ok_or(EngineError::Bounds)?.copy_from_slice(input);
+        self.retirement_before_flush = NATIVE_DROPS.get() == 1;
         self.writes += 1;
         Ok(())
     }

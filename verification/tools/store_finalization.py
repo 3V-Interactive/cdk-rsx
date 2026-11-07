@@ -36,7 +36,7 @@ def context():
     require(recovered==tail,'publication specialization not reversible')
     publication='fn publish_row(&self,block:Block,value:Row)->Result<&Buffered<Row>> {\n'+typed+'}'
     module='mod hylix { use super::*; use cdk_rsx_engine_hylix::{Block,Codec,HylixValue,Storage,with_storage,with_storage_read}; use std::any::{Any,TypeId};\n'
-    module+='include!('+json.dumps(str(PROOFS/'kani/value.rs'))+');\n'+'\n'.join(definitions)
+    module+='include!('+json.dumps(str(PROOFS/'kani/value.rs'))+');\ninclude!('+json.dumps(str(PROOFS/'kani/native_owner.rs'))+');\n'+'\n'.join(definitions)
     finish_in=once(finish,'fn finish(&self)','fn finish_in(&self,storage:&mut dyn Storage)')
     finish_in=once(finish_in,'entry.value.flush(entry.block)?','entry.value.flush_in(entry.block,storage)?')
     recovered=finish_in.replace('fn finish_in(&self,storage:&mut dyn Storage)','fn finish(&self)').replace('entry.value.flush_in(entry.block,storage)?','entry.value.flush(entry.block)?')
