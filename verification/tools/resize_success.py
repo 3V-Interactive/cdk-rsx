@@ -222,14 +222,15 @@ if __name__ == '__main__':
     parser.add_argument('--translate-only', action='store_true')
     args = parser.parse_args()
     try:
-        creusot.require(not args.translate_only or args.action == 'positive', 'Translation-only requires positive')
-        with (creusot.TEMP / '.resize-success.lock').open('w') as lease:
-            fcntl.flock(lease, fcntl.LOCK_EX | fcntl.LOCK_NB)
-            if args.action == 'native':
-                native()
-            else:
-                for control in (None, *CONTROLS) if args.action == 'all' else (None if args.action == 'positive' else args.action,):
-                    run(args.translate_only, control)
+        with creusot.cache_lease():
+            creusot.require(not args.translate_only or args.action == 'positive', 'Translation-only requires positive')
+            with (creusot.TEMP / '.resize-success.lock').open('w') as lease:
+                fcntl.flock(lease, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                if args.action == 'native':
+                    native()
+                else:
+                    for control in (None, *CONTROLS) if args.action == 'all' else (None if args.action == 'positive' else args.action,):
+                        run(args.translate_only, control)
     except (RuntimeError, subprocess.CalledProcessError, BlockingIOError) as error:
         print('Resize scope refused: ' + str(error), file=sys.stderr)
         sys.exit(1)

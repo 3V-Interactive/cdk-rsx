@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Separate actual zero entry, selected owned tail and finite SDK qualification."""
+import native_sdk
 from pathlib import Path
 import argparse
 import datetime
@@ -476,7 +477,7 @@ def auxiliary(action):
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(data)
     if action == 'native':
-        supplied, external = stable_authority.native_environment(output, Path(binaries['compiler']['path']))
+        supplied, external = native_sdk.native_environment(output, Path(binaries['compiler']['path']))
         for name in ('RUSTC', 'RUSTDOC', 'RUSTUP_HOME', 'CARGO_HOME', 'CARGO_TARGET_DIR', 'TMPDIR',
                      'CARGO_UNSTABLE_CHECKSUM_FRESHNESS', 'CARGO_BUILD_FINGERPRINT', 'RUSTFLAGS'):
             kani.require(supplied[name] == profile['environment'][name], 'Supplied SDK environment drift')
@@ -503,7 +504,7 @@ def auxiliary(action):
             kani.require(process.returncode == 0, 'Actual SDK native phase failed: ' + prefix)
             if index == 0:
                 graph = json.loads((output / 'metadata.stdout').read_text())
-                deps = stable_authority.dependency_snapshot(graph, output / 'project')
+                deps = native_sdk.dependency_snapshot(graph, output / 'project')
                 (output / 'dependencies.json').write_text(json.dumps(deps, indent=2) + '\n')
             elif index == 1:
                 creusot.require_no_fatal_diagnostics((output / 'compile.stderr').read_text(), ())
@@ -511,7 +512,7 @@ def auxiliary(action):
                 artifact_sha = native_witness.executable_hash(artifact)
         kani.require((output / 'run.stdout').read_text() == 'NYXUS_ALLOCATOR_ENTRY_ACTUAL_NATIVE_OK\n'
             and not (output / 'run.stderr').read_text(), 'Wrong actual SDK native witness')
-        kani.require(deps == stable_authority.dependency_snapshot(graph, output / 'project'), 'Native dependency drift')
+        kani.require(deps == native_sdk.dependency_snapshot(graph, output / 'project'), 'Native dependency drift')
         native_witness.executable_hash(artifact, artifact_sha)
         return seal(output, {'suite': action, 'actual_exits': codes, 'artifact_sha256': artifact_sha})
     with (output / 'run.log').open('w') as log:
@@ -639,7 +640,7 @@ def audit(output, digest, *, factory, sdk):
             and (output / 'run.stdout').read_text() == 'NYXUS_ALLOCATOR_ENTRY_ACTUAL_NATIVE_OK\n'
             and not (output / 'run.stderr').read_text(), 'Different actual SDK native outcomes')
         graph = json.loads((output / 'metadata.stdout').read_text())
-        kani.require(json.loads((output / 'dependencies.json').read_text()) == stable_authority.dependency_snapshot(graph, output / 'project'), 'Different native dependencies')
+        kani.require(json.loads((output / 'dependencies.json').read_text()) == native_sdk.dependency_snapshot(graph, output / 'project'), 'Different native dependencies')
         artifact = output / 'target' / kani.PIN['target'] / 'debug/nyxus-allocator-entry-witness'
         native_witness.executable_hash(artifact, record['qualification']['artifact_sha256'])
         creusot.require_no_fatal_diagnostics((output / 'compile.stderr').read_text(), ())
@@ -681,7 +682,9 @@ def main():
 
 
 if __name__ == '__main__':
-    try: main()
+    try:
+        with creusot.cache_lease():
+            main()
     except (RuntimeError, subprocess.SubprocessError, BlockingIOError) as error:
         print('Nyxus entry refused:', error, file=sys.stderr)
         sys.exit(1)

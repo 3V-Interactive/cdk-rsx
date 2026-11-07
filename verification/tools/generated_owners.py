@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Actual Hylix loans and emitted named-owner field transfer witnesses."""
+import native_sdk
 from pathlib import Path
 import argparse
 import fcntl
@@ -16,7 +17,6 @@ import uuid
 import kani
 import run_receipt
 import native_witness
-import stable_authority
 from provider_resource import complete_item
 
 ROOT = kani.ROOT
@@ -454,7 +454,7 @@ def effective_configuration(output):
 def native_dependencies(graph,output):
     for package in graph['packages']:
         strict_file(Path(package['manifest_path']))
-    leaves=stable_authority.dependency_snapshot(graph,output)
+    leaves=native_sdk.dependency_snapshot(graph,output)
     for path in leaves:strict_file(Path(path))
     return leaves
 
@@ -468,7 +468,7 @@ def native_staged():
 
 
 def native_environment(output,compiler):
-    _,imports=stable_authority.native_environment(output,compiler) # supplied readiness/import check only
+    _,imports=native_sdk.native_environment(output,compiler) # supplied readiness/import check only
     root=compiler.parent.parent
     env={'PATH':str(compiler.parent)+':'+BASE_PATH,'LANG':'C','LC_ALL':'C','TZ':'UTC',
         'RUSTUP_AUTO_INSTALL':'0','PYTHONDONTWRITEBYTECODE':'1',

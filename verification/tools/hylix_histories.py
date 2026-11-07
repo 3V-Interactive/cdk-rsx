@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Source-linked Hylix descriptor-map relinking with explicit physical seams."""
+import native_sdk
 from pathlib import Path
 import argparse
 import datetime
@@ -24,7 +25,6 @@ import checkpoint_seal
 import kani
 import native_witness
 import run_receipt
-import stable_authority
 from provider_resource import complete_item
 
 ROOT = kani.ROOT
@@ -361,7 +361,7 @@ def native():
  compiler=native_witness.compiler_identity();cargo=(Path(compiler['path']).parent/'cargo').resolve()
  binaries={'compiler':compiler,'cargo':{'path':str(cargo),'sha256':native_witness.executable_hash(cargo)}}
  output=directory('native');(output/'temp').mkdir()
- env,sources=stable_authority.native_environment(output,Path(compiler['path']))
+ env,sources=native_sdk.native_environment(output,Path(compiler['path']))
  commands=native_commands(cargo);declared=output/'native-tests.json';declared.write_text(json.dumps(NATIVE_CASES,indent=2)+'\n')
  receipt=run_receipt.write(ROOT,output,{**original,'sources':before,'staged':{'native-tests.json':kani.sha(declared)},
   'binaries':binaries,'commands':list(commands),'environment':dict(env),'environmentSources':sources,'scope':NATIVE_SCOPE,
@@ -375,7 +375,7 @@ def native():
   kani.require(all(run_receipt.regular(Path(k)) and kani.sha(Path(k))==v for k,v in external.items()),'Native external input changed')
  code,capped=process(output,'metadata',commands[0],env,120,SDK);unchanged()
  kani.require(not capped and code==0,'Native metadata failed')
- graph=json.loads((output/'metadata.stdout').read_text());deps=stable_authority.dependency_snapshot(graph,SDK);external.update(deps)
+ graph=json.loads((output/'metadata.stdout').read_text());deps=native_sdk.dependency_snapshot(graph,SDK);external.update(deps)
  code,capped=process(output,'build',commands[1],env,180,SDK);unchanged()
  kani.require(not capped and code==0,'Native build failed: '+str(output))
  artifacts=native_artifacts(output,[json.loads(x) for x in (output/'build.stdout').read_text().splitlines()])
@@ -410,9 +410,9 @@ def audit_native(output,metadata,seal):
   and metadata['sources']==snapshot(inputs(native=True)), 'Native source closure changed')
  compiler=native_witness.compiler_identity();cargo=(Path(compiler['path']).parent/'cargo').resolve()
  kani.require(metadata['binaries']=={'compiler':compiler,'cargo':{'path':str(cargo),'sha256':native_witness.executable_hash(cargo)}},'Native tools changed')
- env,sources=stable_authority.native_environment(output,Path(compiler['path']));data=json.loads((output/'native.json').read_text())
+ env,sources=native_sdk.native_environment(output,Path(compiler['path']));data=json.loads((output/'native.json').read_text())
  validate_native_declaration(metadata,data,cargo,env,sources,output);validate_native_execution(output,data,env)
- deps=stable_authority.dependency_snapshot(json.loads((output/'metadata.stdout').read_text()),SDK)
+ deps=native_sdk.dependency_snapshot(json.loads((output/'metadata.stdout').read_text()),SDK)
  kani.require(data['dependencies']==deps and record['external']=={**deps,**sources,compiler['path']:compiler['sha256'],str(cargo):metadata['binaries']['cargo']['sha256']},'Native external closure changed')
 
 
@@ -725,7 +725,9 @@ def main():
 
 
 if __name__ == '__main__':
-    try: main()
+    try:
+        with creusot.cache_lease():
+            main()
     except (RuntimeError, subprocess.CalledProcessError, BlockingIOError, ValueError, KeyError) as error:
         print(str(error), file=sys.stderr)
         raise SystemExit(1)

@@ -298,6 +298,8 @@ def main():
         elif args.suite in SUITES:run(args.suite)
 
 if __name__ == '__main__':
-    try: main()
+    try:
+        with creusot.cache_lease():
+            main()
     except (RuntimeError, subprocess.CalledProcessError, BlockingIOError, ValueError, KeyError) as error:
         print('Sparse callbacks refused:', error, file=sys.stderr); sys.exit(1)

@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Actual Minima shared wrappers, mutable backend loans and natural provider teardown."""
+import native_sdk
 from pathlib import Path
 import argparse
 import datetime
@@ -14,7 +15,6 @@ import uuid
 import os
 import functools
 import tempfile
-import signal
 
 import checkpoint_seal
 import creusot
@@ -24,7 +24,13 @@ import run_receipt
 import minima_owner
 import native_witness
 import stable_authority
+from functools import partial
+import recorded_process
 from provider_resource import complete_item
+
+
+process = partial(recorded_process.run, description='Minima')
+process_record = partial(recorded_process.verify, description='Minima')
 
 ROOT = kani.ROOT
 SDK = ROOT / 'cdk-rsx/ver1'
@@ -352,33 +358,8 @@ def verify_directory_stage(output,suite):
         for name,data in directory_staged(suite).items()),'Minima directory canonical source changed')
 
 
-def process(output,label,command,environment,cap):
-    with (output/(label+'.stdout')).open('wb') as stdout,(output/(label+'.stderr')).open('wb') as stderr:
-        child=subprocess.Popen(command,cwd=output,env=dict(environment),stdout=stdout,stderr=stderr,start_new_session=True)
-        capped=False
-        try:code=child.wait(timeout=cap)
-        except subprocess.TimeoutExpired:
-            capped=True
-            for sig in (signal.SIGTERM,signal.SIGKILL):
-                try:os.killpg(child.pid,sig)
-                except ProcessLookupError:pass
-                if sig==signal.SIGTERM:
-                    try:child.wait(timeout=5)
-                    except subprocess.TimeoutExpired:pass
-            code=child.wait()
-    record={'command':command,'cwd':str(output),'environment':dict(environment),'returncode':code,
-            'capped':capped,'timeout_seconds':cap}
-    (output/(label+'-process.json')).write_text(json.dumps(record,indent=2)+'\n')
-    (output/(label+'.log')).write_bytes((output/(label+'.stdout')).read_bytes()+(output/(label+'.stderr')).read_bytes())
-    kani.require(not capped,'Minima '+label+' exceeded its cap; unqualified output retained')
-    return code
 
 
-def process_record(output,label,command,cap,environment):
-    record=json.loads((output/(label+'-process.json')).read_text())
-    kani.require(type(record.get('returncode')) is int and record=={'command':command,'returncode':record['returncode'],
-        'capped':False,'timeout_seconds':cap,'cwd':str(output),'environment':environment},'Minima process command/exit/settings changed')
-    return record['returncode']
 
 
 def validate_directory_declaration(metadata,output):
@@ -523,7 +504,7 @@ def native():
     output=directory('native');files=native_staged()
     for name,data in files.items():
         path=output/'project'/name;path.parent.mkdir(parents=True,exist_ok=True);path.write_bytes(data)
-    env,env_sources=stable_authority.native_environment(output,Path(compiler['path']))
+    env,env_sources=native_sdk.native_environment(output,Path(compiler['path']))
     commands=native_commands(output,cargo)
     receipt=run_receipt.write(ROOT,output,{**original,'sources':before,'staged':{'project/'+name:kani.sha(output/'project'/name) for name in files},
         'binaries':tools,'native':True,'commands':commands,'environment':dict(env),'helper_environment':dict(BASE_ENVIRONMENT),
@@ -535,7 +516,7 @@ def native():
         receipt.verify();kani.require(snapshot(paths)==before,'native source drift');verify_native_stage(output)
         kani.require(code==0,'native '+label+' failed: '+str(output))
         if label=='metadata':
-            graph=json.loads((output/'metadata.stdout').read_text());dependencies=stable_authority.dependency_snapshot(graph,output/'project')
+            graph=json.loads((output/'metadata.stdout').read_text());dependencies=native_sdk.dependency_snapshot(graph,output/'project')
     witness,binary=native_artifacts(output)
     for index,name in enumerate(NATIVE_CASES):
         command=native_case_command(name,witness,binary)
@@ -543,7 +524,7 @@ def native():
         receipt.verify();kani.require(snapshot(paths)==before,'native source drift')
         native_case(output,index,name,code)
     kani.require(native_witness.compiler_identity()==compiler,'native compiler drift')
-    kani.require(stable_authority.dependency_snapshot(graph,output/'project')==dependencies,'native dependency drift')
+    kani.require(native_sdk.dependency_snapshot(graph,output/'project')==dependencies,'native dependency drift')
     (output/'dependencies.json').write_text(json.dumps(dependencies,indent=2)+'\n')
     external={**dependencies,**env_sources,compiler['path']:compiler['sha256'],str(cargo):tools['cargo']['sha256']}
     seal=checkpoint_seal.capture(output,kind='minima-wrappers-native',qualification={'cases':list(NATIVE_CASES),'metadata_build_sdk_build_exits':[0,0,0],
@@ -561,13 +542,13 @@ def audit(output,seal):
         compiler=native_witness.compiler_identity();cargo=(Path(compiler['path']).parent/'cargo').resolve()
         tools={'compiler':compiler,'cargo':{'path':str(cargo),'sha256':native_witness.executable_hash(cargo)}}
         record=checkpoint_seal.verify(output,seal,factory=current['factory'],sdk=current['sdk'],tools=tools)
-        env,sources=stable_authority.native_environment(output,Path(compiler['path']))
+        env,sources=native_sdk.native_environment(output,Path(compiler['path']))
         kani.require(record['kind']=='minima-wrappers-native' and metadata['sources']==snapshot(inputs(native=True)), 'native source drift')
         validate_native_declaration(metadata,output,cargo,env,sources)
         verify_native_stage(output)
         for label,command in zip(('metadata','build','sdk-build'),native_commands(output,cargo)):
             kani.require(process_record(output,label,command,180,env)==0,'native build exit drift')
-        graph=json.loads((output/'metadata.stdout').read_text());deps=stable_authority.dependency_snapshot(graph,output/'project')
+        graph=json.loads((output/'metadata.stdout').read_text());deps=native_sdk.dependency_snapshot(graph,output/'project')
         kani.require(json.loads((output/'dependencies.json').read_text())==deps
             and record['external']=={**deps,**sources,compiler['path']:compiler['sha256'],str(cargo):tools['cargo']['sha256']},'native dependency closure drift')
         witness,binary=native_artifacts(output)
@@ -646,7 +627,9 @@ def main():
 
 
 if __name__ == '__main__':
-    try: main()
+    try:
+        with creusot.cache_lease():
+            main()
     except (RuntimeError, subprocess.CalledProcessError, BlockingIOError, ValueError, KeyError) as error:
         print(str(error), file=sys.stderr)
         raise SystemExit(1)

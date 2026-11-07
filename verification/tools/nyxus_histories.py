@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Probe a source-exact, permission-carrying Nyxus history component."""
+import native_sdk
 from pathlib import Path
 import argparse
 import datetime
@@ -24,7 +25,6 @@ import kani_obligations
 import native_witness
 import provider_resource
 import run_receipt
-import stable_authority
 import trusted_items
 
 ROOT = creusot.ROOT
@@ -448,7 +448,7 @@ def native_probe():
     output.mkdir()
     files, profile = native_sources(), native_declaration(output)
     write_sources(output, files)
-    supplied, external = stable_authority.native_environment(output, Path(compiler['path']))
+    supplied, external = native_sdk.native_environment(output, Path(compiler['path']))
     for key in ('RUSTC', 'RUSTDOC', 'RUSTUP_HOME', 'CARGO_HOME', 'CARGO_TARGET_DIR', 'TMPDIR',
             'CARGO_UNSTABLE_CHECKSUM_FRESHNESS', 'CARGO_BUILD_FINGERPRINT', 'RUSTFLAGS'):
         kani.require(supplied[key] == profile['environment'][key], 'Supplied native environment differs')
@@ -760,22 +760,23 @@ def audit(output, digest, *, factory, sdk):
 
 if __name__ == '__main__':
     try:
-        parser = argparse.ArgumentParser(description=__doc__)
-        parser.add_argument('action', choices=(*ACTIONS, 'all'), nargs='?', default='all')
-        parser.add_argument('--probe-source', type=Path, help=argparse.SUPPRESS)
-        args = parser.parse_args()
-        if args.probe_source:
-            kani.require(all(run_receipt.regular(args.probe_source / name) and (args.probe_source / name).read_bytes() == data
-                for name,data in sources().items()), 'Changed original source body')
-            raise RuntimeError('Changed original source was accepted')
-        with (creusot.TEMP / '.nyxus-histories.lock').open('w') as lease:
-            fcntl.flock(lease, fcntl.LOCK_EX | fcntl.LOCK_NB)
-            results = []
-            for action in ACTIONS if args.action == 'all' else (args.action,):
-                results.append(counter_probe(action) if action in KANI_SUITES else native_probe() if action == 'native'
-                    else source_control() if action == 'source-control' else probe(action))
-            aggregate = cohort(results) if args.action == 'all' else None
-            print(json.dumps({'actual_driver_exit': 0, 'cohort': aggregate}), flush=True)
+        with creusot.cache_lease():
+            parser = argparse.ArgumentParser(description=__doc__)
+            parser.add_argument('action', choices=(*ACTIONS, 'all'), nargs='?', default='all')
+            parser.add_argument('--probe-source', type=Path, help=argparse.SUPPRESS)
+            args = parser.parse_args()
+            if args.probe_source:
+                kani.require(all(run_receipt.regular(args.probe_source / name) and (args.probe_source / name).read_bytes() == data
+                    for name,data in sources().items()), 'Changed original source body')
+                raise RuntimeError('Changed original source was accepted')
+            with (creusot.TEMP / '.nyxus-histories.lock').open('w') as lease:
+                fcntl.flock(lease, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                results = []
+                for action in ACTIONS if args.action == 'all' else (args.action,):
+                    results.append(counter_probe(action) if action in KANI_SUITES else native_probe() if action == 'native'
+                        else source_control() if action == 'source-control' else probe(action))
+                aggregate = cohort(results) if args.action == 'all' else None
+                print(json.dumps({'actual_driver_exit': 0, 'cohort': aggregate}), flush=True)
     except (RuntimeError, subprocess.SubprocessError, BlockingIOError) as error:
         print('Nyxus histories refused:', error, file=sys.stderr)
         sys.exit(1)

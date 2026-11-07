@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Exact Hylix Drain/build/value conversion over an explicit finite node contract."""
+import native_sdk
 from pathlib import Path
 import argparse,datetime,fcntl,hashlib,json,os,subprocess,sys,tomllib,uuid
 import kani,native_witness,run_receipt,stable_authority
@@ -161,11 +162,11 @@ def native_provenance(out,compiler,cargo,environment_sources,environment,graph,d
  native_witness.executable_hash(Path(cargo['path']),cargo['sha256'])
  kani.require(environment_sources and all(run_receipt.regular(Path(p)) and kani.sha(Path(p))==h for p,h in environment_sources.items()),'Native environment source changed')
  kani.require({k:env.get(k) for k in NATIVE_ENV_SETTINGS}==environment,'Native invocation environment changed')
- kani.require(stable_authority.dependency_snapshot(graph,out)==dependencies,'Native dependency source changed')
+ kani.require(native_sdk.dependency_snapshot(graph,out)==dependencies,'Native dependency source changed')
 
 def native():
  run_receipt.checkout(ROOT);paths=inputs();before=snapshot(paths);compiler=native_witness.compiler_identity();out=directory('native');files=native_stage(out)
- env,environment_sources=stable_authority.native_environment(out,Path(compiler['path']))
+ env,environment_sources=native_sdk.native_environment(out,Path(compiler['path']))
  environment={k:env.get(k) for k in NATIVE_ENV_SETTINGS}
  cargo=Path(compiler['path']).with_name('cargo').resolve();cargo_sha=native_witness.executable_hash(cargo)
  cargo_version=subprocess.run([str(cargo),'--version'],env=env,capture_output=True,text=True,timeout=30)
@@ -186,7 +187,7 @@ def native():
   resolved=subprocess.run(resolve,cwd=ROOT,env=env,stdout=stdout,stderr=stderr,timeout=90)
  (out/'resolve-process.json').write_text(json.dumps({'command':resolve,'returncode':resolved.returncode})+'\n')
  bootstrap_unchanged(False);kani.require(resolved.returncode==0,'Native offline lock resolution failed')
- graph=json.loads((out/'resolve.stdout').read_text());dependencies=stable_authority.dependency_snapshot(graph,out)
+ graph=json.loads((out/'resolve.stdout').read_text());dependencies=native_sdk.dependency_snapshot(graph,out)
  (out/'dependencies.json').write_text(json.dumps(dependencies,indent=2)+'\n')
  files['Cargo.lock']=kani.sha(out/'Cargo.lock')
  metadata=[str(cargo),'metadata','--manifest-path',str(out/'Cargo.toml'),'--locked','--offline','--format-version=1']
@@ -267,7 +268,7 @@ def audit(out,expected_seal):
  elif suite=='native':
   kani.require(data['compiler']==native_witness.compiler_identity() and data['nativeTests']==list(NATIVE_TESTS),'Native audited compiler/test inventory changed')
   cargo=Path(data['cargo']['path']);kani.require(data['cargo']==sealed['cargo'] and run_receipt.regular(cargo) and kani.sha(cargo)==data['cargo']['sha256'],'Native audited Cargo changed')
-  env,environment_sources=stable_authority.native_environment(out,Path(data['compiler']['path']))
+  env,environment_sources=native_sdk.native_environment(out,Path(data['compiler']['path']))
   kani.require(data['environmentSources']==environment_sources,'Native audited environment source closure changed')
   graph=json.loads((out/'metadata.stdout').read_text());dependencies=json.loads((out/'dependencies.json').read_text())
   kani.require(graph==json.loads((out/'resolve.stdout').read_text()) and dependencies==data['dependencies'],'Native audited resolved dependency inventory changed')
