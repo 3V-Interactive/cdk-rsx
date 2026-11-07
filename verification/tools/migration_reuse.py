@@ -27,7 +27,7 @@ SCOPE = ('native64; complete unchanged production map_build.rs Drain new/push/ne
          'five-row source and six physical typed slots inside one genuinely owning Global Box; '
          'checked returned-slot stack/fresh-bump allocation, source cursor leases/read-once/consume-before-release, '
          'forced retired-slot reuse, effectful mapper allocations in the same image and exterior slot/Box frames; '
-         'explicit compact six-byte row codec and six-cell Vec embeddings, no production byte codec/Block generation, '
+         'explicit compact three-byte row codec and six-cell Vec embeddings, no production byte codec/Block generation, '
          'Arena/provider refinement, physical nested owner, arbitrary count/history, general B13 discharge, '
          'total termination, Wasm or IC rollback theorem; ordinary safety checks, globalunwind9/exactDrainloop4, harness90s')
 BASE = {'PATH': '/run/current-system/sw/bin:/usr/bin:/bin', 'LANG': 'C', 'LC_ALL': 'C',

@@ -1,4 +1,4 @@
-// One owning, reusable node image. The typed six-byte row codec and slot
+// One owning, reusable node image. The typed three-byte row codec and slot
 // allocator are explicit checked lower instances, not the production Arena.
 use core::marker::PhantomData;
 
@@ -14,15 +14,15 @@ pub type Result<T> = core::result::Result<T, Error>;
 pub fn must<T>(value: Result<T>) -> T { value.unwrap() }
 pub trait HylixValue: Sized {
     const SIZE: usize;
-    fn pack(&self) -> [u8; 6];
-    fn unpack(bytes: [u8; 6]) -> Self;
+    fn pack(&self) -> [u8; 3];
+    fn unpack(bytes: [u8; 3]) -> Self;
     fn retire(self, storage: &mut dyn Storage) -> Result<()>;
 }
 pub trait Key: HylixValue {}
 impl HylixValue for u8 {
     const SIZE: usize = 1;
-    fn pack(&self) -> [u8; 6] { [*self, 0, 0, 0, 0, 0] }
-    fn unpack(bytes: [u8; 6]) -> Self { bytes[0] }
+    fn pack(&self) -> [u8; 3] { [*self, 0, 0] }
+    fn unpack(bytes: [u8; 3]) -> Self { bytes[0] }
     fn retire(self, _: &mut dyn Storage) -> Result<()> { Ok(()) }
 }
 impl Key for u8 {}
@@ -30,7 +30,7 @@ impl Key for u8 {}
 #[derive(Clone, Copy)]
 pub struct EncodedNode {
     leaf: bool, count: usize,
-    keys: [[u8; 6]; 7], values: [[u8; 6]; 7], children: [Block; 8],
+    keys: [[u8; 3]; 5], values: [[u8; 3]; 5], children: [Block; 4],
     // Decoder-issued observations; these do not appear in production bytes.
     origin: usize, source: bool,
 }
@@ -45,7 +45,7 @@ pub trait Storage {
 pub struct Image {
     nodes: [Option<EncodedNode>; 6], source: [Option<EncodedNode>; 3],
     protected: [bool; 3], source_reads: [u8; 3], source_releases: [u8; 3],
-    consumed: [[bool; 7]; 3], kinds: [bool; 6], retired: [u8; 10],
+    consumed: [[bool; 5]; 3], kinds: [bool; 6], retired: [u8; 10],
     allocated: usize, freed: usize, reused_source: usize, mapper_allocations: usize,
     probe: [u8; 5],
     returned: [usize; 6], returned_len: usize, fresh: usize,
@@ -53,15 +53,15 @@ pub struct Image {
 impl Image {
     fn empty() -> Self {
         Self { nodes: [None; 6], source: [None; 3], protected: [false; 3],
-            source_reads: [0; 3], source_releases: [0; 3], consumed: [[false; 7]; 3],
+            source_reads: [0; 3], source_releases: [0; 3], consumed: [[false; 5]; 3],
             kinds: [false; 6], retired: [0; 10], allocated: 0, freed: 0,
             reused_source: 0, mapper_allocations: 0, probe: kani::any(),
             returned: [0; 6], returned_len: 0, fresh: 0 }
     }
 }
 fn empty_node() -> EncodedNode {
-    EncodedNode { leaf: true, count: 0, keys: [[0; 6]; 7], values: [[0; 6]; 7],
-        children: [Block::NULL; 8], origin: 0, source: false }
+    EncodedNode { leaf: true, count: 0, keys: [[0; 3]; 5], values: [[0; 3]; 5],
+        children: [Block::NULL; 4], origin: 0, source: false }
 }
 impl Storage for Image {
     fn read(&mut self, block: Block) -> Result<EncodedNode> {
@@ -89,9 +89,9 @@ impl Storage for Image {
         let node = self.nodes[index].take().expect("unique live node release");
         if self.kinds[index] {
             let mut complete = true;
-            for row in 0..7 { if row < node.count { complete &= self.consumed[index][row]; } }
+            for row in 0..5 { if row < node.count { complete &= self.consumed[index][row]; } }
             if !node.leaf {
-                for child in 0..8 { if child <= node.count {
+                for child in 0..4 { if child <= node.count {
                     complete &= self.source_releases[node.children[child].0 - 1] == 1;
                 } }
             }
@@ -147,9 +147,9 @@ fn source_frame(image: &Image) {
     // One arbitrary, fixed-initial-state query observes the complete byte and
     // child frame. The algorithm never branches on these proof observations.
     let index = image.probe[0] as usize % 3;
-    let row = image.probe[1] as usize % 7;
-    let byte = image.probe[2] as usize % 6;
-    let child = image.probe[3] as usize % 8;
+    let row = image.probe[1] as usize % 5;
+    let byte = image.probe[2] as usize % 3;
+    let child = image.probe[3] as usize % 4;
     if image.protected[index] {
         let now = image.nodes[index].expect("pending source is allocated");
         let before = image.source[index].unwrap();
@@ -192,11 +192,11 @@ pub mod map {
     pub fn rows<V: HylixValue>(map: &Map<u8, V>) -> std::vec::Vec<(u8, V)> {
         let mut out = std::vec::Vec::new(); let node = must(with_storage(|s| s.read(map.root)));
         if node.leaf {
-            for i in 0..7 { if i < node.count { out.push((node.keys[i][0], V::unpack(node.values[i]))); } }
+            for i in 0..5 { if i < node.count { out.push((node.keys[i][0], V::unpack(node.values[i]))); } }
         } else {
-            for i in 0..8 { if i <= node.count {
+            for i in 0..4 { if i <= node.count {
                 let child = must(with_storage(|s| s.read(node.children[i])));
-                for j in 0..7 { if j < child.count { out.push((child.keys[j][0], V::unpack(child.values[j]))); } }
+                for j in 0..5 { if j < child.count { out.push((child.keys[j][0], V::unpack(child.values[j]))); } }
                 if i < node.count { out.push((node.keys[i][0], V::unpack(node.values[i]))); }
             } }
         }
@@ -204,12 +204,12 @@ pub mod map {
     }
     pub fn retire<V: HylixValue>(map: Map<u8, V>) {
         let node = must(with_storage(|s| s.read(map.root)));
-        if !node.leaf { for i in 0..8 { if i <= node.count {
+        if !node.leaf { for i in 0..4 { if i <= node.count {
             let child = must(with_storage(|s| s.read(node.children[i])));
-            for j in 0..7 { if j < child.count { must(with_storage(|s| V::unpack(child.values[j]).retire(s))); } }
+            for j in 0..5 { if j < child.count { must(with_storage(|s| V::unpack(child.values[j]).retire(s))); } }
             must(with_storage(|s| s.deallocate(node.children[i])));
         } } }
-        for j in 0..7 { if j < node.count { must(with_storage(|s| V::unpack(node.values[j]).retire(s))); } }
+        for j in 0..5 { if j < node.count { must(with_storage(|s| V::unpack(node.values[j]).retire(s))); } }
         must(with_storage(|s| s.deallocate(map.root)));
     }
     pub(super) mod build;
@@ -220,14 +220,14 @@ struct Old { scalar: u8, moved: u8, retired: u8 }
 struct New<const WIDTH: usize> { scalar: u8, moved: u8, added: u8 }
 impl HylixValue for Old {
     const SIZE: usize = 1000;
-    fn pack(&self) -> [u8; 6] { [self.scalar, self.moved, self.retired, 0, 0, 0] }
-    fn unpack(b: [u8; 6]) -> Self { Self { scalar: b[0], moved: b[1], retired: b[2] } }
+    fn pack(&self) -> [u8; 3] { [self.scalar, self.moved, self.retired] }
+    fn unpack(b: [u8; 3]) -> Self { Self { scalar: b[0], moved: b[1], retired: b[2] } }
     fn retire(self, s: &mut dyn Storage) -> Result<()> { s.retire_edge(self.moved)?; s.retire_edge(self.retired) }
 }
 impl<const WIDTH: usize> HylixValue for New<WIDTH> {
     const SIZE: usize = WIDTH;
-    fn pack(&self) -> [u8; 6] { [self.scalar, self.moved, self.added, 0, 0, 0] }
-    fn unpack(b: [u8; 6]) -> Self { Self { scalar: b[0], moved: b[1], added: b[2] } }
+    fn pack(&self) -> [u8; 3] { [self.scalar, self.moved, self.added] }
+    fn unpack(b: [u8; 3]) -> Self { Self { scalar: b[0], moved: b[1], added: b[2] } }
     fn retire(self, s: &mut dyn Storage) -> Result<()> { s.retire_edge(self.moved) }
 }
 
