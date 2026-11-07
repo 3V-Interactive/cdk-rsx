@@ -22,6 +22,7 @@
 [other_files]
 "minima-wrappers/creusot/clients.rs" = "e981536c6efa5abce02f644cd969153b8d3d4be512c7939a083989ef06edb829"
 "minima-wrappers/creusot/get.attrs" = "8e5364a1c3ee1488da5efbf6818cfe6854e7880a84272e792f534bcf6fcf9b9c"
+"minima-wrappers/creusot/initializer.rs" = "57b7e634b65b6e653f92888ba922f08da7f44dfce7cd51a38fccd4489f932206"
 "minima-wrappers/creusot/model.rs" = "1330e3fec73e7965f92cfbbbbf4c9af14089ac497fa7b98e712db085d2f2e72f"
 "minima-wrappers/creusot/new.attrs" = "0e1c25e87b5bb0ca9b3163db41f67cdfe9f5734b7d9b348e0da5fa195c88d135"
 "minima-wrappers/creusot/push.attrs" = "15c47fa3ce170de57ff56da6cbc6164e3a0b373c829625fd8af9df89780084ed"

@@ -255,6 +255,7 @@ def run(suite):
 DIRECTORY_METHODS=('new','get','push','truncate')
 DIRECTORY_EXPECTED={'impl_PageDirectory/'+name+'/proof.json':'vc_'+name for name in DIRECTORY_METHODS}
 DIRECTORY_EXPECTED['clients/inline_and_spill_witness/proof.json']='vc_inline_and_spill_witness'
+DIRECTORY_EXPECTED['initializer/empty_inline/proof.json']='vc_empty_inline'
 
 
 def directory_staged(suite):
@@ -268,8 +269,16 @@ def directory_staged(suite):
     methods=[]
     for name in DIRECTORY_METHODS:
         original=complete_item(directory,'fn '+name+'(')
-        raw=original.replace('fn '+name+'(', 'fn '+name+'_source(',1)
-        checked=original
+        normalized=original
+        if name=='new':
+            repeat='[Page::EMPTY; INLINE_PAGES]'
+            kani.require(original.count(repeat)==1,'constructor array initializer changed')
+            normalized=original.replace(repeat,'empty_inline()')
+            kani.require(normalized.replace('empty_inline()',repeat)==original,'initializer normalization not reversible')
+            initializer=(PROOFS/'creusot/initializer.rs').read_text()
+            kani.require(initializer.count(repeat)==1,'initializer helper expression differs')
+        raw=normalized.replace('fn '+name+'(', 'fn '+name+'_source(',1)
+        checked=normalized
         if suite=='erasure' and name=='push':checked=checked.replace('self.len += 1;','self.len += 2;')
         attrs=(PROOFS/'creusot'/(name+'.attrs')).read_text()
         if suite=='sequence-negative' and name=='get':attrs+='#[ensures(index == 0usize && self.len == 1usize ==> result == None)]\n'
@@ -278,8 +287,8 @@ def directory_staged(suite):
           '#[cfg(not(all(target_pointer_width="64",target_endian="little")))] compile_error!("native64 little-endian scope");\n'
           'use creusot_std::{prelude::*,logic::Seq};use std::alloc::Global as Nyxus;\n'
           'type RetainedVec<T>=Vec<T,Nyxus>;\n'+page+'\n'+page_impl+'\n'+constants[0]+'\n'+declaration
-          +'\nmod model;mod stdlib;mod clients;\nimpl PageDirectory {\n'+'\n'.join(methods)+'\n}\n')
-    files={'src/lib.rs':body.encode(),**{'src/'+name:(PROOFS/'creusot'/name).read_bytes() for name in ('model.rs','stdlib.rs','clients.rs')}}
+          +'\nmod model;mod stdlib;mod clients;mod initializer;use initializer::empty_inline;\nimpl PageDirectory {\n'+'\n'.join(methods)+'\n}\n')
+    files={'src/lib.rs':body.encode(),**{'src/'+name:(PROOFS/'creusot'/name).read_bytes() for name in ('model.rs','stdlib.rs','clients.rs','initializer.rs')}}
     files.update({name:(creusot.PROOF_DIR/name).read_bytes() for name in ('Cargo.toml','Cargo.lock','why3find.json')})
     return files
 
