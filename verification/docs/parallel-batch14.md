@@ -60,5 +60,26 @@ generated output. No push or deployment is requested.
 
 ## Integration status
 
-Preparation only. Source, contracts, controls and qualification results will be
-recorded here after independent review; no result is yet exported by this batch.
+The shared foundation is reviewed and merged. SDK16 is unchanged; the runtime-fix
+counter remains **2**. Proof lanes below are still being qualified and reviewed.
+
+| Lane | Reviewed status |
+| --- | --- |
+| A | [Source/premise admission](workstreams/admission-batch14.md), qualified at `268371453`, notes `670244297`, merged through `2528dd704`. All nine original ChildMap/Tree artifacts independently reconsumed by integration. |
+| B | Complete selected Store finalization: all nine artifacts pass at `05e5bdff2`, including independent integration audit. Notes closure and merge pending; homogeneous carrier and supplied Storage/provider seams remain explicit. |
+| C | Shared migration-image join remains unqualified at the unchanged 90-second harness cap. Separate observer/native/source controls are being reviewed; no joined downstream theorem is exported. |
+| D | Source-exact last-slab/final-page resource composition closes 118 goals at `31524e8c4`; final controls and independent audit pending. |
+| E–H | Actual cache coalescing, bulk issuance, victim selection and owning rebuild work is in progress in isolated worktrees. |
+| I | [Shared mechanics](workstreams/tool-mechanics-batch14.md), source `9e004468b`, notes `802d43404`, merged. Full standalone tooling suite: 1,342 tests; independent source review finds no blocker. |
+| J | Trust/dependency corrections at `e9f496ca6`, current helper/cache authoring guidance at `22ecb3abb`. No new runtime theorem. |
+
+The combined A/I source at factory
+`2528dd704f0debcf3674504109933a7996174434`/SDK16 passes all **1,369**
+verification-tool tests: 345.854 seconds test time, 346.735 seconds wall time.
+Factory/SDK remain clean and unchanged throughout that run. Before integration,
+187 focused combined tests also pass. These counts measure tooling regression
+checks, separate from actual source proofs and finite native witnesses.
+
+Original producer identities are retained above. Later documentation commits,
+new lanes and old absolute output paths do not requalify changed source.
+Generated artifacts remain ignored pending review and cleanup.
