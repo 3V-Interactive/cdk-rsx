@@ -10,7 +10,7 @@ mod entry_law {
   pub fn new(target:V,neighbor:V)->Self{Self{target:Some(target),neighbor:Some(neighbor)}}
   // All admitted clients below select key zero. This seam does not model the
   // arbitrary ordered-key/tree contract of BTreeMap.
-  pub fn entry(&mut self,_key:u8)->Entry<'_,V>{if self.target.is_some(){Entry::Occupied(OccupiedEntry{slot:&mut self.target})}else{Entry::Vacant(VacantEntry{slot:&mut self.target})}}
+  pub fn entry(&mut self,key:u8)->Entry<'_,V>{assert!(key==0,"affine Entry law admits only primary key zero");if self.target.is_some(){Entry::Occupied(OccupiedEntry{slot:&mut self.target})}else{Entry::Vacant(VacantEntry{slot:&mut self.target})}}
   pub fn get(&self,key:&u8)->Option<&V>{match key{0=>self.target.as_ref(),1=>self.neighbor.as_ref(),_=>None}}
   pub fn contains_key(&self,key:&u8)->bool{self.get(key).is_some()}
   pub fn len(&self)->usize{usize::from(self.target.is_some())+usize::from(self.neighbor.is_some())}

@@ -14,10 +14,7 @@ DATA=SDK/'crates/cdk-rsx-engine-nyxus/src/data.rs'
 MINIMA=ASH/'src/backend/minima.rs';DATABASE=ASH/'src/database.rs'
 WORKSPACE=SDK/'crates/cdk-rsx-engine-minima/src/workspace.rs'
 SUITES={n:(file,'proofs::'+name) for n,file,name in (
- ('replace','replace.rs','actual_entry_replaces_owned_box_after_approval'),
- ('refusal','refusal.rs','actual_entry_refusal_preserves_rows_and_disposes_captured_input'),
- ('remove','remove.rs','actual_entry_remove_borrows_then_disposes_one_owner'),
- ('negative','negative.rs','negative_approved_replacement_keeps_displaced_owner_live'))}
+ ('replace','replace.rs','actual_entry_replaces_owned_box_after_approval'),)}
 SUITES.update({'callback':('callback.rs','proofs::actual_public_callback_releases_shared_buffer_after_primitive_reuse'),
  'callback-negative':('callback_negative.rs','proofs::negative_primitive_get_releases_the_cached_buffer_guard')})
 SUITES.update({
@@ -27,7 +24,7 @@ SUITES.update({
  'affine-remove':('affine_remove.rs','proofs::fused_affine_entry_remove_borrows_then_disposes_one_owner'),
  'affine-negative':('affine_negative.rs','proofs::negative_affine_approved_replacement_keeps_displaced_owner_live')})
 ACTIVE_SUITES=('affine-replace','affine-insert','affine-refusal','affine-remove','affine-negative','callback','callback-negative')
-NEGATIVES={'negative':'NEGATIVE_CONTROL_DISPLACED_OWNER_NOT_DISPOSED','callback-negative':'NEGATIVE_CONTROL_PRIMITIVE_RELEASES_CACHED_BUFFER','affine-negative':'NEGATIVE_CONTROL_DISPLACED_OWNER_NOT_DISPOSED'}
+NEGATIVES={'callback-negative':'NEGATIVE_CONTROL_PRIMITIVE_RELEASES_CACHED_BUFFER','affine-negative':'NEGATIVE_CONTROL_DISPLACED_OWNER_NOT_DISPOSED'}
 SCOPE=('native64; exact actual Nyxus RowStorage fused edit_with/remove_with Entry bodies with explicit associated-type '
  'specialization, actual SDK Map/Box wrapper bodies and actual std BTreeMap Entry; Nyxus allocator and admission '
  'marker reversibly specialized to Global/GlobalData, unused policy leaves zero; three complete fresh owned payload '
@@ -48,7 +45,7 @@ def controlled(fn):
 
 def inputs(native=False):
  paths=[NATIVE,BACKEND,COLLECTIONS,DATA,MINIMA,DATABASE,WORKSPACE,SDK/'crates/cdk-rsx-engine-minima/src/lib.rs',ASH/'src/lib.rs',SDK/'rust-toolchain.toml',MANIFEST,
-  *[p for p in (ROOT/'verification/tools').iterdir() if p.is_file() and p.suffix in ('.py','.toml','.patch','.nix')],
+  *[p for p in (ROOT/'verification/tools').rglob('*') if p.is_file() and p.suffix in ('.py','.toml','.patch','.nix')],
   *[p for p in PROOFS.rglob('*') if p.is_file()]]
  if native:
   paths+=[ROOT/'tools/env.sh',SDK/'tools/env.sh']
@@ -65,6 +62,10 @@ def regular(path,root):
  require(path.is_relative_to(root) and run_receipt.regular(path) and all(not p.is_symlink() and p.is_dir() for p in path.parents if p==root or root in p.parents),'nonregular authored input/parent: '+str(path))
 
 def manifest():
+ toolroot=ROOT/'verification/tools';suffixes=('.py','.toml','.nix','.patch')
+ tracked={ROOT/n for n in kani.git(ROOT,'ls-files','verification/tools').splitlines() if Path(n).suffix in suffixes}
+ physical={p for p in toolroot.rglob('*') if p.suffix in suffixes and (p.is_file() or p.is_symlink())}
+ require(physical==tracked,'physical authored tool input population changed')
  data=tomllib.loads(MANIFEST.read_text());files={str(p.relative_to(ROOT/'verification/proofs')):p for p in PROOFS.rglob('*') if p.is_file() or p.is_symlink()}
  require(set(data['files'])==set(files),'physical proof population changed')
  for name,path in files.items():
@@ -177,6 +178,7 @@ def physical_stage(output,files,native=False):
 def verify_stage(output,suite):
  files,_=canonical(suite);manifest();physical_stage(output,files)
  require(all((output/name).read_bytes()==value for name,value in files.items()),'canonical exact-source specialization changed')
+ if suite.startswith('callback'):public_projection(complete_item((output/'main.rs').read_text(),'pub fn with_row<R>('))
 
 
 def environment(output):
