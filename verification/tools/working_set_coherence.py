@@ -90,6 +90,9 @@ def manifest():
         kani.require(kani.sha(path) == data['files'][name], 'WorkingSet coherence proof/support pin changed: ' + name)
         kani.require(re.search(r'\bkani\s*::\s*(?:assume|stub|stub_verified|requires|ensures|modifies)\b',
                               path.read_text()) is None, 'WorkingSet coherence unchecked assumption/stub or contract instrumentation')
+    for name, digest in data.get('other_files', {}).items():
+        kani.require(kani.sha(ROOT / 'verification/proofs' / name) == digest,
+                     'WorkingSet coherence proof/support pin changed: ' + name)
     return data
 
 
@@ -333,6 +336,7 @@ def deductive_staged(suite):
 
 
 def deductive(suite):
+    manifest()
     original = run_receipt.checkout(ROOT)
     paths, output = inputs(), directory('deductive-' + suite)
     before = snapshot(paths)
@@ -397,6 +401,7 @@ def verify_native_stage(output):
 
 
 def native():
+    manifest()
     original = run_receipt.checkout(ROOT)
     paths, output = inputs(), directory('native')
     before = snapshot(paths)
