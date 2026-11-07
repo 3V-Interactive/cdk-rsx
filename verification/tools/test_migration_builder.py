@@ -15,7 +15,7 @@ class BuilderAdmission(unittest.TestCase):
         items=m.source_items();text=m.sources('proof')['src/proof.rs'].decode()
         self.assertIn('checked_bounds(fanout, height - 1)',text)
         self.assertIn('checked_build(fanout,height - 1,size,false,next,storage)',text)
-        self.assertIn('storage.allocate_node(&node)',text)
+        self.assertIn('storage.allocate_node(&node,fanout)',text)
         self.assertIn('fn build<K: HylixValue, V: HylixValue>',items['build'])
         self.assertIn('no physical owner',m.SCOPE)
         self.assertIn('cannot interfere',m.SCOPE)
@@ -31,7 +31,7 @@ class BuilderAdmission(unittest.TestCase):
     def test_resealed_source_mutation_refused(self):
         with tempfile.TemporaryDirectory() as folder:
             path=Path(folder);self.stage(path)
-            p=path/'src/lib.rs';p.write_bytes(p.read_bytes().replace(b'storage.allocate_node(&node)',b'0u64'))
+            p=path/'src/lib.rs';p.write_bytes(p.read_bytes().replace(b'storage.allocate_node(&node,fanout)',b'0u64'))
             with self.assertRaisesRegex(RuntimeError,'canonical stage changed'):m.verify_stage(path,'proof')
 
     def test_same_byte_symlink_refused(self):

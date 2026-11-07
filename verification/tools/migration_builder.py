@@ -34,7 +34,7 @@ EXPECTED={name+'/proof.json':'vc_'+goal for name,goal in (
     ('model/sum_step','sum_step'),('model/sum_nonnegative','sum_nonnegative'),
     ('model/sum_append','sum_append'),('model/sum_prefix','sum_prefix'),('model/node_frame','node_frame_S'),
     ('model/interleave_frame','interleave_frame_S'),('model/append_branch','append_branch_S'),('model/sequence_join','sequence_join_T'),
-    ('proof/checked_bounds','checked_bounds'),('model/power_geometry','power_geometry'),('proof/child_shapes','child_shapes'),('proof/checked_sizes','checked_sizes'),
+    ('proof/checked_bounds','checked_bounds'),('model/power_geometry','power_geometry'),('proof/child_shapes','child_shapes'),('proof/child_count','child_count'),('proof/quotient_values','quotient_values'),('proof/checked_sizes','checked_sizes'),
     ('proof/joined_distribution','joined_distribution'),('proof/uniform_sum','uniform_sum'),('proof/distribution_sum','distribution_sum'),
     ('proof/checked_build',"checked_build_S'0"),
     ('proof/witness/reachable_different_shapes','reachable_different_shapes'),
@@ -57,7 +57,7 @@ def specialized_build():
     selected='fn build_source<S:Storage,N:Next>(fanout:usize,height:usize,count:u64,root:bool,next:&mut N,storage:&mut S)->u64 '+original[original.index('{'):]
     substitutions=[('Block::NULL','0u64'),('child_sizes(Map::<K, V>::CAPACITY + 1, height, count, root)','child_sizes_source(fanout,height,count,root)'),
         ('next()','next.take()'),('build::<K, V>(height - 1, size, false, next)','build_source(fanout,height - 1,size,false,next,storage)'),
-        ('must(with_storage(|storage| {\n        Map::<K, V>::allocate_node(storage, &node)\n    }))','storage.allocate_node(&node)')]
+        ('must(with_storage(|storage| {\n        Map::<K, V>::allocate_node(storage, &node)\n    }))','storage.allocate_node(&node,fanout)')]
     for old,new in substitutions:
         kani.require(old in selected,'Builder specialization anchor changed')
         selected=selected.replace(old,new)
@@ -100,6 +100,7 @@ def annotated_build():
             proof_assert!(*prefix+(if index==0usize{0}else{1})+size@<=count@);
 ''')
     body=body.replace('                node.entries.push(next.take());','''                node.entries.push(next.take());
+                proof_assert!(node.entries@[index@-1]==input[*prefix]);
                 proof_assert!({sequence_join(*input,*prefix,1);next.contents()==input.subsequence(*prefix+1,input.len())});''')
     body=body.replace('                .push(checked_build(fanout,height - 1,size,false,next,storage));','''                .push(checked_build(fanout,height - 1,size,false,next,storage));
             proof_assert!({node_frame(*old_node,*current_storage,*storage);node_sequence(*old_node,*storage)==node_sequence(*old_node,*current_storage)});
@@ -108,7 +109,8 @@ def annotated_build():
             proof_assert!({if index>0usize {append_branch(old_node.entries@,old_node.children@,node.entries@[index@-1],node.children@[index@],*storage);} true});
             proof_assert!({sequence_join(*input,*prefix+(if index==0usize{0}else{1}),size@); true});
             proof_assert!(node_sequence(node,*storage).ext_eq(input.subsequence(0,sum(all.subsequence(0,index@+1))+index@)));
-            proof_assert!(valid_node(node,*storage));''')
+            proof_assert!(node.children@.len()==index@+1 && valid_node(node,*storage));''')
+    body=body.replace('    storage.allocate_node(&node,fanout)','    proof_assert!(storage.valid() && storage.fuel()>0 && valid_node(node,*storage) && node.entries@.len()<fanout@);\n    storage.allocate_node(&node,fanout)')
     return (PROOFS/'build.rs').read_text().replace('BUILD_ATTRS',(PROOFS/'build.attrs').read_text()).replace('BUILD_BODY',body)
 
 def sources(suite):
@@ -126,6 +128,9 @@ def sources(suite):
     proof_assert!(if root {max_child@<count@} else {fanout@/2*(min_child@+1)<=count@+1});
 '''
     checked_sizes=checked_sizes.replace(anchor,geometry+anchor,1)
+    checked_sizes=checked_sizes.replace('    let children =', '    proof_assert!({child_count(fanout@,count@,min_child@,max_child@,minimum_children@);true});\n    let children =',1)
+    checked_sizes=checked_sizes.replace('    assert!(', '    proof_assert!(children@==selected_children(count@,max_child@,minimum_children@));\n    proof_assert!(children@*(min_child@+1)<=count@+1 && children@<=fanout@);\n    assert!(',1)
+    checked_sizes=checked_sizes.replace('    let payload =', '    proof_assert!({quotient_values(count@,children@,min_child@,max_child@);true});\n    let payload =',1)
     proof=(PROOFS/'geometry.rs').read_text().replace('BOUNDS_ITEM',checked_bounds).replace('SIZES_ITEM',checked_sizes)+annotated_build()+'\n#[path="witness.rs"]mod witness;\n'
     if suite=='erasure':proof=proof.replace('if index != 0 {','if index == 0 {',1)
     return {'src/lib.rs':root.encode(),'src/proof.rs':proof.encode(),
@@ -141,6 +146,7 @@ def snapshot():
     paths=inputs();kani.require(all(run_receipt.regular(p) for p in paths),'Builder input is missing or symlinked')
     return {str(p.relative_to(ROOT)):kani.sha(p) for p in paths}
 def audit_source():
+    kani.require(kani.sha(PROOFS/'stdlib.rs')=='1368a9058fa856c5a4cf434a472b44bef55a5b7fe3e7c5d70ee0068543ea5442','Builder std arithmetic leaf changed')
     for p in PROOFS.iterdir():
         code='\n'.join(line for line in p.read_text().splitlines() if not line.lstrip().startswith('//'))
         if p.name!='stdlib.rs':
@@ -201,8 +207,8 @@ def verify_process(record,label,suite,output):
 def body_control():
     identity=run_receipt.checkout(ROOT);audit_source();before=snapshot()
     output=kani.TEMP/('migration-builder-'+datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%SZ')+'-body-'+uuid.uuid4().hex[:8]);output.mkdir()
-    files=sources('proof');kani.require(files['src/lib.rs'].count(b'storage.allocate_node(&node)')==1,'Builder body-control anchor changed')
-    files['src/lib.rs']=files['src/lib.rs'].replace(b'storage.allocate_node(&node)',b'0u64')
+    files=sources('proof');kani.require(files['src/lib.rs'].count(b'storage.allocate_node(&node,fanout)')==1,'Builder body-control anchor changed')
+    files['src/lib.rs']=files['src/lib.rs'].replace(b'storage.allocate_node(&node,fanout)',b'0u64')
     for name,data in files.items():p=output/name;p.parent.mkdir(parents=True,exist_ok=True);p.write_bytes(data)
     tool=creusot.validate_binaries();receipt=run_receipt.write(ROOT,output,{'sources':before,'staged':{n:kani.sha(output/n) for n in files},'binaries':tool,'suite':'body-binding','scope':SCOPE})
     try:verify_stage(output,'proof')
@@ -218,7 +224,7 @@ def audit(output,seal):
     creusot.validate_source();kani.require(data['binaries']==creusot.validate_binaries(),'Builder audit tools changed')
     record=checkpoint_seal.verify(output,seal,factory=identity['factory'],sdk=identity['sdk'],tools=data['binaries'])
     if suite=='body-binding':
-        expected=sources('proof');expected['src/lib.rs']=expected['src/lib.rs'].replace(b'storage.allocate_node(&node)',b'0u64')
+        expected=sources('proof');expected['src/lib.rs']=expected['src/lib.rs'].replace(b'storage.allocate_node(&node,fanout)',b'0u64')
         kani.require(all(run_receipt.regular(output/n) and (output/n).read_bytes()==b for n,b in expected.items()),'Builder body-control artifacts changed')
         qualification={'suite':suite,'status':'EXPECTED_CANONICAL_BODY_REJECTION'}
     else:

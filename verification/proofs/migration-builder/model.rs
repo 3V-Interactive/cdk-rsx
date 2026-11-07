@@ -31,12 +31,13 @@ pub trait StoreModel:Sized {
 pub trait Storage:StoreModel {
     #[requires(self.valid() && self.fuel()>0)]
     #[requires(valid_node(*node,*self))]
+    #[requires(4usize<=fanout && fanout<=32usize && fanout@%2==0 && node.entries@.len()<fanout@)]
     #[ensures(result!=0u64 && (^self).live(result) && !self.live(result))]
     #[ensures((^self).sequence(result)==node_sequence(*node,*self))]
     #[ensures((^self).fuel()==self.fuel()-1)]
     #[ensures((^self).valid())]
     #[ensures(forall<id:u64> self.live(id) ==> (^self).live(id) && (^self).sequence(id)==self.sequence(id))]
-        fn allocate_node(&mut self,node:&Node)->u64;
+    fn allocate_node(&mut self,node:&Node,fanout:usize)->u64;
 }
 #[logic(open)]
 pub fn valid_node<S:StoreModel>(node:Node,storage:S)->bool {

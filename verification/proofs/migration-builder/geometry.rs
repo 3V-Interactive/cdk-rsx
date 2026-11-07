@@ -24,6 +24,45 @@ pub fn child_shapes(fanout:usize,height:usize,count:u64,root:bool) {
     pearlite! {power_geometry(fanout@/2,height@);power_geometry(fanout@,height@);}
 }
 
+#[logic(open)]
+pub fn selected_children(n:Int,maximum:Int,minimum:Int)->Int {
+    pearlite! { let q=(n+maximum+1)/(maximum+1);if minimum>=q{minimum}else{q} }
+}
+#[logic]
+#[requires(4<=f && f<=32 && 0<=n && n<=u64::MAX@)]
+#[requires(0<=minimum && minimum<=maximum && maximum<=u64::MAX@)]
+#[requires(2*(minimum+1)<=maximum+1 && n+1<=f*(maximum+1))]
+#[requires(2<=least && least<=f && least*(minimum+1)<=n+1)]
+#[ensures((n+maximum+1)/(maximum+1)<=f)]
+#[ensures(2<=selected_children(n,maximum,least) && selected_children(n,maximum,least)<=f)]
+#[ensures(selected_children(n,maximum,least)*(minimum+1)<=n+1)]
+#[ensures(n+1<=selected_children(n,maximum,least)*(maximum+1))]
+pub fn child_count(f:Int,n:Int,minimum:Int,maximum:Int,least:Int) {
+    pearlite! {
+        let d=maximum+1;let q=(n+d)/d;
+        proof_assert!(0<d && 1<=q && (q-1)*d<n+1 && n+1<=q*d);
+        proof_assert!(q<=f);
+        if q>least {
+            proof_assert!(2<=q && q*(minimum+1)<=2*(q-1)*(minimum+1));
+            proof_assert!(2*(q-1)*(minimum+1)<n+1);
+        }
+    }
+}
+#[logic]
+#[requires(0<=minimum && minimum<=maximum && 2<=c)]
+#[requires(c*(minimum+1)<=n+1 && n+1<=c*(maximum+1))]
+#[ensures(forall<i:Int> 0<=i && i<c ==> minimum <=
+    (n-(c-1))/c+(if i<(n-(c-1))%c{1}else{0}) &&
+    (n-(c-1))/c+(if i<(n-(c-1))%c{1}else{0}) <= maximum)]
+pub fn quotient_values(n:Int,c:Int,minimum:Int,maximum:Int) {
+    pearlite! {
+        let p=n-(c-1);let base=p/c;let extra=p%c;
+        proof_assert!(c*minimum<=p && p<=c*maximum);
+        proof_assert!(minimum<=base && base<=maximum && 0<=extra && extra<c);
+        proof_assert!(base==maximum ==> extra==0);
+    }
+}
+
 #[erasure(super::child_sizes_source)]
 #[requires(shape(fanout,height,count,root) && height>0usize)]
 #[ensures(2<=result@.len() && result@.len()<=fanout@)]
