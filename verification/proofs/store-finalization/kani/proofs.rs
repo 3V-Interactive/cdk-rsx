@@ -40,3 +40,23 @@ fn actual_homogeneous_dirty_frame_naturally_completes() {
     kani::cover!(scalar == 255 && ordinary_error, "ordinary Err finishes a maximum dirty row through actual TLS and natural cleanup");
     kani::cover!(scalar == 0 && !ordinary_error, "successful complete frame publishes its minimum row");
 }
+
+#[kani::proof]
+#[kani::unwind(4)]
+fn diagnostic_homogeneous_clean_store_only() {
+    SNAPSHOT_DROPS.set(0);
+    let (directory, store) = backend::fixture_store(31);
+    let scalar: u8 = kani::any();
+    scope::execute_write(&store, |s| {
+        s.cx.records.reserve_one();
+        let block = cdk_rsx_engine_hylix::fixture_block(1, 1);
+        s.cx.records.publish_row(block, Row { scalar, edge: 0 })?;
+        Ok(())
+    }).unwrap();
+    assert!(SNAPSHOT_DROPS.get() == 1, "clean singleton Store finish naturally destroys one snapshot");
+    assert!(DROP_IN_STORE.get(), "Store Active covers clean snapshot destruction");
+    scope::assert_quiescent();
+    drop(store);
+    drop(directory);
+    kani::cover!(scalar == 255, "maximum clean singleton reaches complete actual Store finish");
+}
