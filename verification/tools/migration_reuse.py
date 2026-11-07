@@ -1,0 +1,180 @@
+#!/usr/bin/env python3
+"""Complete actual Drain/values/build with effectful mapper and forced node reuse."""
+from pathlib import Path
+import argparse, datetime, fcntl, hashlib, json, re, subprocess, sys, tomllib, uuid
+import checkpoint_seal, kani, run_receipt
+from provider_resource import complete_item
+
+ROOT = kani.ROOT
+PROOFS = ROOT / 'verification/proofs/migration-reuse'
+BUILD = ROOT / 'cdk-rsx/ver1/crates/cdk-rsx-collections/src/hylix/map_build.rs'
+MAP = BUILD.with_name('map.rs')
+VECTOR = ROOT / 'verification/proofs/migration-values/tiny_vec.rs'
+PIN = Path(__file__).with_suffix('.toml')
+SUITES = {
+    'positive': {'proofs::shared_image_same_shape_and_mapper_allocations',
+                 'proofs::shared_image_changed_shape_and_mapper_allocations'},
+    'negative': {'proofs::negative_no_source_slot_is_reused'},
+}
+NEGATIVE = 'NEGATIVE_REUSE_NEVER_REUSES_RETIRED_SOURCE'
+SCOPE = ('native64; complete unchanged production map_build.rs Drain new/push/next, '
+         'recursive counted build and values closure; exact production capacity expression '
+         'with scalar key SIZE1 and source/target value SIZE1000 or500 (capacity3/7); '
+         'five-row source and six physical typed slots inside one genuinely owning Global Box; '
+         'checked first-free allocation, source cursor leases/read-once/consume-before-release, '
+         'forced retired-slot reuse, effectful mapper allocations in the same image and exterior slot/Box frames; '
+         'explicit compact six-byte row codec and six-cell Vec embeddings, no production byte codec/Block generation, '
+         'Arena/provider refinement, physical nested owner, arbitrary count/history, general B13 discharge, '
+         'total termination, Wasm or IC rollback theorem; ordinary safety checks, unwind9, harness90s')
+BASE = {'PATH': '/run/current-system/sw/bin:/usr/bin:/bin', 'LANG': 'C', 'LC_ALL': 'C',
+        'TZ': 'UTC', 'RUSTUP_AUTO_INSTALL': '0', 'PYTHONDONTWRITEBYTECODE': '1',
+        'GIT_CONFIG_NOSYSTEM': '1', 'GIT_CONFIG_GLOBAL': '/dev/null'}
+
+def require(ok, message): kani.require(ok, 'Migration reuse: ' + message)
+def digest(data): return hashlib.sha256(data).hexdigest()
+def pin(): return tomllib.loads(PIN.read_text())
+
+def source_items():
+    cfg = pin()
+    require(kani.sha(BUILD) == cfg['build_sha256'] and kani.sha(MAP) == cfg['map_sha256'],
+            'production file changed')
+    text = MAP.read_text()
+    start = text.index('    const CAPACITY: usize =')
+    end = text.index('    const NODE_SIZE:', start)
+    parts = {'build': BUILD.read_text(), 'leaf': complete_item(text, 'fn leaf()'),
+             'geometry': text[start:end],
+             'constants': '\n'.join(line for line in text.splitlines()
+                 if line.startswith(('const NODE_HEADER:', 'const TARGET_NODE:')))}
+    require({name: digest(value.encode()) for name, value in parts.items()} == cfg['fragments'],
+            'complete production fragment changed')
+    files = {str(p.relative_to(ROOT / 'verification/proofs')): kani.sha(p)
+             for p in [*sorted(PROOFS.glob('*.rs')), VECTOR]}
+    require(files == cfg['files'], 'authored source/vector pins changed')
+    for p in PROOFS.glob('*.rs'):
+        code = p.read_text()
+        require(re.search(r'\bkani\s*::\s*(assume|stub|stub_verified|requires|ensures|modifies)\b', code) is None,
+                'unchecked proof premise')
+    return parts
+
+def sources(suite):
+    require(suite in SUITES, 'unknown suite')
+    f = source_items()
+    support = (PROOFS / 'support.rs').read_text().replace('LEAF_ITEM', f['leaf']).replace('GEOMETRY_ITEMS', f['geometry'])
+    build = f['build']
+    anchor = 'use super::{EncodedNode, Key, Map, Node, must};'
+    require(build.count(anchor) == 1, 'production import anchor changed')
+    build = build.replace(anchor, 'use crate::std;\n' + anchor)
+    require(build.replace('use crate::std;\n' + anchor, anchor) == f['build'], 'import binding not reversible')
+    code = '#![allow(dead_code,unused_imports,unexpected_cfgs)]\n'
+    code += '#[cfg(not(all(target_pointer_width="64",target_endian="little")))] compile_error!("native64 scope");\n'
+    code += 'extern crate self as cdk_rsx_engine_hylix;\nextern crate std as real_std;\n'
+    code += 'mod tiny {include!(' + json.dumps(str(VECTOR)) + ');}\n'
+    code += 'mod std {pub mod vec {pub use crate::tiny::Vec;}}\n' + f['constants'] + '\n' + support
+    code += '\n#[cfg(kani)] mod proofs {include!(' + json.dumps(str(PROOFS / 'join.rs')) + ');'
+    if suite == 'negative': code += 'include!(' + json.dumps(str(PROOFS / 'negative.rs')) + ');'
+    code += '}\nfn main(){}\n'
+    return {'main.rs': code.encode(), 'map/build.rs': build.encode()}
+
+def inputs():
+    helpers = [p for p in (ROOT / 'verification/tools').rglob('*')
+               if p.is_file() and p.suffix in ('.py', '.toml', '.patch', '.nix')]
+    return [BUILD, MAP, VECTOR, *helpers, *sorted(PROOFS.glob('*.rs'))]
+def snapshot(): return {str(p.relative_to(ROOT)): kani.sha(p) for p in inputs()}
+def directory(suite):
+    path = kani.TEMP / ('migration-reuse-' + datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%SZ') + '-' + suite + '-' + uuid.uuid4().hex[:8])
+    path.mkdir(); return path
+def stage(out, suite):
+    files = sources(suite)
+    for name, data in files.items():
+        p = out / name; p.parent.mkdir(parents=True, exist_ok=True); p.write_bytes(data)
+    return {name: kani.sha(out / name) for name in files}
+def verify_stage(out, suite):
+    require(all(run_receipt.regular(out / n) and (out / n).read_bytes() == value for n, value in sources(suite).items()),
+            'canonical complete stage differs')
+def register():
+    for suite, names in SUITES.items(): kani.EXPECTED_HARNESSES['migration-reuse-' + suite] = names
+    kani.NEGATIVE_CONTROLS['migration-reuse-negative'] = NEGATIVE
+def environment(out):
+    selected = kani.environment()
+    env = dict(BASE)
+    for key in ('KANI_HOME', 'RUSTUP_HOME', 'RUSTC', 'CARGO', 'RUSTUP_TOOLCHAIN'):
+        env[key] = selected[key]
+    env.update(PATH=str(kani.KANI / 'toolchain/bin') + ':' + BASE['PATH'],
+               CARGO_HOME=str(out / 'cargo-home'), CARGO_NET_OFFLINE='true',
+               RUSTFLAGS='--edition=2024 -A dead_code --check-cfg=cfg(test)')
+    return env
+def command(out, suite):
+    args = list(map(str, [kani.LAUNCHER / 'kani', out / 'main.rs', '--target-dir', out / 'target',
+                         '-Z', 'unstable-options', '--harness-timeout', '90s', '--exact', '--export-json', out / 'result.json']))
+    for name in sorted(SUITES[suite]): args += ['--harness', name]
+    return args
+def declaration(out, suite, identity, tool):
+    return {**identity, 'sources': snapshot(), 'staged': {n: digest(v) for n, v in sources(suite).items()},
+            'binaries': tool, 'suite': suite, 'scope': SCOPE, 'command': command(out, suite),
+            'environment': environment(out), 'cwd': str(ROOT), 'target': kani.PIN['target'],
+            'inventory': {h: [x.check() for x in rows] for h, rows in
+                kani.kani_obligations.required('migration-reuse-' + suite, SUITES[suite], manifest=pin()).items()}}
+def validate(out, suite, code):
+    kani.validate_diagnostics((out / 'run.log').read_text())
+    return kani.validate_report(json.loads((out / 'result.json').read_text()),
+                                'migration-reuse-' + suite, code, manifest=pin())
+def run(suite):
+    register(); identity = run_receipt.checkout(ROOT); before = snapshot()
+    source_items(); tool = kani.kani_install.capture(kani.TEMP); out = directory(suite); stage(out, suite)
+    receipt = run_receipt.write(ROOT, out, declaration(out, suite, identity, tool))
+    print('MIGRATION_REUSE_RUN', suite, out, flush=True)
+    with (out / 'run.log').open('w') as log:
+        child = subprocess.run(command(out, suite), cwd=ROOT, env=environment(out), stdout=log, stderr=subprocess.STDOUT)
+    process = {'command': command(out, suite), 'cwd': str(ROOT), 'environment': environment(out), 'returncode': child.returncode}
+    (out / 'process.json').write_text(json.dumps(process, indent=2) + '\n')
+    receipt.verify(); verify_stage(out, suite)
+    require(snapshot() == before and run_receipt.checkout(ROOT) == identity, 'source changed during execution')
+    kani.kani_install.verify(tool, kani.TEMP); summary = validate(out, suite, child.returncode)
+    seal = checkpoint_seal.capture(out, kind='migration-reuse',
+        qualification={'suite': suite, 'actual_exit': child.returncode, 'summary': summary})
+    print('MIGRATION_REUSE_PASS', suite, out, seal, flush=True); return out, seal
+def body_control():
+    identity = run_receipt.checkout(ROOT); before = snapshot(); out = directory('body-control'); files = stage(out, 'positive')
+    path = out / 'map/build.rs'; data = path.read_bytes(); old = b'storage.deallocate(finished.block)'
+    require(data.count(old) == 1, 'source pop/release anchor changed')
+    path.write_bytes(data.replace(old, b'storage.deallocate(Block::NULL)')); files['map/build.rs'] = kani.sha(path)
+    receipt = run_receipt.write(ROOT, out, {**identity, 'sources': before, 'staged': files,
+        'control': 'resealed omission of actual finished-source release', 'scope': SCOPE})
+    try: verify_stage(out, 'positive')
+    except RuntimeError as error: require(str(error) == 'Migration reuse: canonical complete stage differs', 'wrong control rejection')
+    else: raise RuntimeError('Changed source release admitted')
+    receipt.verify(); require(snapshot() == before, 'source control input changed')
+    seal = checkpoint_seal.capture(out, kind='migration-reuse-body-control', qualification={'status': 'EXPECTED_SOURCE_REJECTION'})
+    print('MIGRATION_REUSE_BODY_REJECTED', out, seal, flush=True); return out, seal
+def audit(out, seal):
+    identity = run_receipt.checkout(ROOT); data = json.loads((out / 'inputs.json').read_text()); register()
+    if 'control' in data:
+        record = checkpoint_seal.verify(out, seal, factory=identity['factory'], sdk=identity['sdk'], tools={})
+        expected = sources('positive'); expected['map/build.rs'] = expected['map/build.rs'].replace(b'storage.deallocate(finished.block)', b'storage.deallocate(Block::NULL)')
+        require(data == {**identity, 'sources': snapshot(), 'staged': {n: digest(v) for n, v in expected.items()},
+            'control': 'resealed omission of actual finished-source release', 'scope': SCOPE}, 'source control declaration changed')
+        require(all(run_receipt.regular(out / n) and (out / n).read_bytes() == b for n, b in expected.items()), 'source control mutation changed')
+        require(record['kind'] == 'migration-reuse-body-control' and record['qualification'] == {'status': 'EXPECTED_SOURCE_REJECTION'}, 'source control summary changed')
+    else:
+        suite = data['suite']; tool = kani.kani_install.capture(kani.TEMP)
+        record = checkpoint_seal.verify(out, seal, factory=identity['factory'], sdk=identity['sdk'], tools=tool)
+        require(data == declaration(out, suite, identity, tool), 'canonical declaration changed'); verify_stage(out, suite)
+        process = json.loads((out / 'process.json').read_text()); code = process['returncode']
+        require(process == {'command': command(out, suite), 'cwd': str(ROOT), 'environment': environment(out), 'returncode': code}, 'process changed')
+        require(record['kind'] == 'migration-reuse' and record['qualification'] == {'suite': suite, 'actual_exit': code, 'summary': validate(out, suite, code)}, 'qualification changed')
+    checkpoint_seal.verify(out, seal, factory=identity['factory'], sdk=identity['sdk'], tools={} if 'control' in data else tool)
+    print('MIGRATION_REUSE_AUDIT_PASS', out, flush=True)
+def main():
+    parser = argparse.ArgumentParser(description=__doc__); parser.add_argument('suite', choices=('all', 'audit', 'body-control', *SUITES))
+    parser.add_argument('--output', type=Path); parser.add_argument('--seal-sha256'); args = parser.parse_args()
+    with (kani.TEMP / '.migration-reuse.lock').open('a') as lease:
+        fcntl.flock(lease, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        if args.suite == 'audit':
+            require(args.output is not None and args.seal_sha256 is not None, 'audit requires original path/seal'); audit(args.output, args.seal_sha256); return
+        outputs = [run(s) for s in SUITES] if args.suite == 'all' else [] if args.suite == 'body-control' else [run(args.suite)]
+        if args.suite in ('all', 'body-control'): outputs.append(body_control())
+        print(json.dumps([{'output': str(p), 'seal_sha256': s} for p, s in outputs], indent=2))
+if __name__ == '__main__':
+    try: main()
+    except (RuntimeError, ValueError, KeyError, BlockingIOError, subprocess.CalledProcessError) as error:
+        print('Migration reuse refused:', error, file=sys.stderr); sys.exit(1)
