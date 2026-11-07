@@ -48,7 +48,7 @@ BASE_PATH = '/run/current-system/sw/bin:/usr/bin:/bin'
 KANI_SCOPE = ('native64 isolated actual counter statements and actual PageHeader, all valid u16 increments '
     'then decrement, arbitrary bitmap/summaries/band and null links framed; actual stack header origin; '
     'default Kani bounds/safety/unwind checks, not Rust alias validity, physical page/forest or history theorem')
-NATIVE_SCOPE = ('finite actual complete SDK transient Heap<2,1> and HintedHeap<3,2>, two byte patterns and '
+NATIVE_SCOPE = ('finite actual complete SDK transient AllocatorHeap<2,1> and AllocatorHeap<3,2> (Heap/HintedHeap), two byte patterns and '
     'all three hinted priorities; 16 histories of page-list middle/tail unlink/rebin/final return and '
     'full/partial/reused slab slots, exact observed live/free/reserved and slab live/free/bump partitions '
     'and exactly-once active memberships; real noncopy Global page provider, only requested prefixes '
