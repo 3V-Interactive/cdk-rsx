@@ -210,7 +210,7 @@ def creusot_staged(control=None):
  if control=='semantic':checked=checked.replace('fn null_step_checked<','#[ensures(result == Ok(()) ==> (^state).bytes == (*state).bytes)]\nfn null_step_checked<',1)
  proof='use super::*;use creusot_std::prelude::*;\n#[path="stdlib.rs"] mod stdlib;\n'+(PROOFS/'creusot/spec.rs').read_text()+'\n'+(B9/'charge.attrs').read_text()+charge.replace('fn charge(','fn charge_checked(',1)+'\n'+checked
  require(not re.search(r'\b(?:assume|conjure|external_body)\b',proof),'unchecked proof assumption')
- main='#![allow(dead_code,unused_imports)]\n#![recursion_limit="256"]\n#![feature(allocator_api)]\nuse creusot_std::prelude::*;\nuse std::collections::BTreeSet;\n'+context+'\n'+declarations+'\n'+(PROOFS/'creusot/models.rs').read_text()+'\n#[trusted]\n'+charge+'\n#[trusted]\n'+target+'\nmod proof;\n'
+ main='#![allow(dead_code,unused_imports)]\n#![recursion_limit="256"]\n#![feature(allocator_api)]\nuse creusot_std::prelude::{trusted,DeepModel,OrdLogic,Int,logic};\nuse std::collections::BTreeSet;\n'+context+'\n'+declarations+'\n'+(PROOFS/'creusot/models.rs').read_text()+'\n#[trusted]\n'+charge+'\n#[trusted]\n'+target+'\nmod proof;\n'
  files={'src/lib.rs':main.encode(),'src/proof.rs':proof.encode(),'src/stdlib.rs':(B9/'stdlib.rs').read_bytes()}
  for name in ('Cargo.toml','Cargo.lock','why3find.json'):files[name]=(CARGO_BASE/name).read_bytes()
  return files,[arm,charge]
@@ -264,6 +264,7 @@ def creusot_dependencies(graph,output):
   # authored/registry inputs must instead be regular through every parent.
   if directory.is_relative_to(registry):strict_file(manifest)
   for path in sorted(directory.rglob('*')):
+   if directory.is_relative_to(registry):require(not path.is_symlink(),'symlink private proof dependency')
    if path.is_file():
     resolved=path.resolve();require(resolved.is_file(),'missing tool source');result[str(path)]={'resolved':str(resolved),'sha256':kani.sha(resolved)}
  return result
