@@ -101,3 +101,32 @@ fn adopt_index(value:u8,key:u8)->(usize,usize) {
  std::mem::forget(store);std::mem::forget(directory);
  result
 }
+
+// The complete owner/source-identity validation prefix is a supplied handoff.
+// Actual RefCell loans, target-empty refusal and whole BTreeMap swap follow.
+fn move_index_only(key:u8)->(usize,usize,u8) {
+ let source=std::mem::ManuallyDrop::new(ChildMap::<Key,Leaf>::default());
+ let target=std::mem::ManuallyDrop::new(ChildMap::<Key,Leaf>::default());
+ let id=Identity{namespace:31,slot:0,generation:1};
+ unsafe{source.bind_owner(id).unwrap();target.bind_owner(id).unwrap();}
+ let child=Identity{namespace:31,slot:1,generation:2};
+ source.fixture_seed(Key{order:key,payload:Box::new_in(Resource{tag:2,value:41},Nyxus)},child);
+ let before=source.fixture_first().unwrap();
+ let refused=source.fixture_with_shared_entries(||target.fixture_index_transition(&source));
+ assert!(refused==Err(Error::Borrowed) && source.len()==1 && target.is_empty(),
+  "actual source borrow refusal preserves both owning indexes");
+ let refused=target.fixture_with_shared_entries(||target.fixture_index_transition(&source));
+ assert!(refused==Err(Error::Borrowed) && source.len()==1 && target.is_empty(),
+  "actual target borrow refusal preserves both owning indexes");
+ target.fixture_index_transition(&source).unwrap();
+ let after=target.fixture_first().unwrap();
+ assert!(source.is_empty() && target.len()==1 && after.2==key && after.3==child,
+  "actual post-owner index transfer empties only its source");
+ assert!(before.0==after.0 && before.1==after.1 && unsafe{(*before.1).value}==41,
+  "actual owning key node and Box payload move without reallocation");
+ drop(std::mem::ManuallyDrop::into_inner(source));
+ assert!(DROPS.get()[2]==0 && unsafe{(*before.1).value}==41,
+  "actual empty source destruction preserves the transferred owning key");
+ // The real target index remains retained; child identity is opaque here.
+ (before.0,after.0,DROPS.get()[2])
+}
