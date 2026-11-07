@@ -1,0 +1,6 @@
+#[erasure(super::push_source)]
+#[requires(valid(Frame {block,node,next:0usize}))]
+#[ensures((^frames)@.len() == frames@.len() + 1)]
+#[ensures(forall<i:Int> 0 <= i && i < frames@.len() ==> (^frames)@[i] == frames@[i])]
+#[ensures((^frames)@[frames@.len()] == Frame {block,node,next:0usize})]
+#[ensures(valid((^frames)@[frames@.len()]))]
