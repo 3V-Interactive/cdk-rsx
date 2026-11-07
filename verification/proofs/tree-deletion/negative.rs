@@ -6,6 +6,6 @@ fn old_first_child_does_not_stay_at_zero() {
     let before=right.clone();
     let mut image=Image::fresh(parent.clone(),left,right.clone(),node::<2,3>(1,true));
     let (_,after)=Map::<W<2>,W<3>>::strengthen_child(&mut image,Block::id(1),&mut parent,1,right).unwrap();
-    assert_eq!((child::<2,3>(&after,0)),(child::<2,3>(&before,0)),"NEGATIVE_ROTATION_FIRST_CHILD_STAYS_ZERO");
+    assert!(((child::<2,3>(&after,0))==(child::<2,3>(&before,0))),"NEGATIVE_ROTATION_FIRST_CHILD_STAYS_ZERO");
 }
 fn main() {}

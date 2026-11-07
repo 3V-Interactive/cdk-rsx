@@ -19,8 +19,8 @@ product_sha256 = "2df5dfee95d8ab406b762f5feeda7ef1ca10a9d0499bb93f056dfe1fc2173d
 
 [files]
 "tree-deletion/support.rs" = "408febb292bb4c6396efb901c593ff8608071112ee03440716d3d8a51627e78d"
-"tree-deletion/proofs.rs" = "e87f01d8c1970b7269f5b7be82cc75f8cdb785dc4a43a0160e6db8948a329c70"
-"tree-deletion/negative.rs" = "729d685af1c06fd1cc358aa1b27c8dad6452b09c39128ebd739e5523641f4f63"
+"tree-deletion/proofs.rs" = "006ab7a7155d1ecece94de0ec9b7af2d26296f7156068dc6d84f5cbd0dcdb259"
+"tree-deletion/negative.rs" = "1328f875a636624fbac4f677781bb388817e9c3e60c5b0ec30f8a7b50811ef11"
 
 [suites.tree-deletion-proof]
 "rotation_branch_wide" = ["tree-deletion/proofs.rs::rotation_branch_wide", "tree-deletion/proofs.rs::left_rotation"]
