@@ -50,7 +50,7 @@ def context():
     backend=BACKEND.read_text();stable=STABLE.read_text()
     selected=[complete_item(backend,a) for a in ('#[derive(Clone, Copy)]\npub enum WriteMode','impl WriteMode {',
         '#[derive(Clone, Default)]\npub struct Resources',"pub struct Context<'a>","impl<'a> Context<'a>")]
-    selected[1]=selected[1].replace('crate::Error','AppError')
+    selected[1]=selected[1].replace('crate::Error','AppError').replace('Result<','AppResult<')
     fragments += selected
     source+='\n#[derive(Clone,Copy,Debug,PartialEq,Eq)]enum AppError{DuplicatePrimary,MissingRow,Resource}\n'
     source+='\n'.join(selected)+'\ninclude!('+json.dumps(str(PROOFS/'kani/resources.rs'))+');\ninclude!('+json.dumps(str(PROOFS/'kani/map_law.rs'))+');\n'
@@ -124,7 +124,7 @@ def require(ok, message):
 
 def register():
     for suite, (_, name) in SUITES.items():
-        kani.EXPECTED_HARNESSES['ashroot-stable-rows-' + suite] = {'hylix::proofs::' + name}
+        kani.EXPECTED_HARNESSES['ashroot-stable-rows-' + suite] = {'proofs::' + name}
     for suite, marker in NEGATIVES.items():
         kani.NEGATIVE_CONTROLS['ashroot-stable-rows-' + suite] = marker
 
