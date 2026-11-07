@@ -30,6 +30,8 @@ def fragments():
     result['target']=next(line for line in source.splitlines() if line.startswith('const TARGET_NODE:'))
     cfg=tomllib.loads(PIN.read_text())
     require(kani.sha(PRODUCT)==cfg['product_sha256'] and {n:digest(v) for n,v in result.items()}==cfg['fragments'],'selected product bodies changed')
+    authored={p.relative_to(ROOT/'verification/proofs').as_posix():kani.sha(p) for p in PROOFS.rglob('*.rs')}
+    require(authored==cfg['files'],'authored proof/native file pins changed')
     return result
 
 def sources(suite):
