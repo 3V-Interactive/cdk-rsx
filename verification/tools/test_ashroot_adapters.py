@@ -166,7 +166,7 @@ class Admission(unittest.TestCase):
    'provisioned':{'mocked-provisioned-boundary':True},'budgets':{'version':30,'metadata':120,'build':180,'case':30},'tests':[list(c) for c in g.NATIVE_CASES]}
   self.enterContext(patch.object(g.run_receipt,'checkout',return_value=identity));self.enterContext(patch.object(g,'snapshot',return_value={}))
   self.enterContext(patch.object(g.native_witness,'compiler_identity',return_value=compiler));self.enterContext(patch.object(g,'native_environment',return_value=(env,{},{})))
-  self.enterContext(patch.object(g,'physical_native',return_value=data['provisioned']));self.enterContext(patch.object(g.stable_authority,'dependency_snapshot',return_value={}))
+  self.enterContext(patch.object(g,'physical_native',return_value=data['provisioned']));self.enterContext(patch.object(g.native_sdk,'dependency_snapshot',return_value={}))
   external={compiler['path']:compiler['sha256'],str(cargo):binaries['cargo']['sha256']}
   return data,external
  def test_native_fixture_mocks_setup_boundaries_but_reconstructs_admission(self):

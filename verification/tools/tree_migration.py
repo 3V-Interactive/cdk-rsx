@@ -18,7 +18,7 @@ import creusot
 import creusot_report
 import kani
 import run_receipt
-from provider_resource import complete_item
+from rust_source import complete_item
 
 ROOT = kani.ROOT
 PROOFS = ROOT / 'verification/proofs/tree-migration'
@@ -431,6 +431,8 @@ def main():
 
 
 if __name__=='__main__':
-    try: main()
+    try:
+        with creusot.cache_lease():
+            main()
     except (RuntimeError,ValueError,KeyError,OSError,subprocess.CalledProcessError,BlockingIOError) as error:
         print('Tree migration refused:',error,file=sys.stderr);sys.exit(1)

@@ -3,7 +3,7 @@
 from pathlib import Path
 import argparse, datetime, fcntl, hashlib, json, subprocess, sys, tomllib, uuid
 import kani, minima_owner, native_witness, run_receipt, stable_authority
-from provider_resource import complete_item
+from rust_source import complete_item
 ROOT=kani.ROOT
 PROOFS=ROOT/'verification/proofs/minima-generations'
 MANIFEST=Path(__file__).with_suffix('.toml')
@@ -33,7 +33,7 @@ def inputs():
  return list(dict.fromkeys([minima_owner.PRODUCT,minima_owner.LIB,kani.PLATFORM/'memory/error.rs',
   Path(__file__),MANIFEST,Path(minima_owner.__file__),Path(stable_authority.__file__),
   ROOT/'verification/tools/provider_resource.py',ROOT/'verification/tools/platform_providers.py',
-  Path(kani.__file__),Path(kani.__file__).with_suffix('.toml'),Path(run_receipt.__file__),
+  Path(kani.__file__),Path(kani.__file__).with_suffix('.toml'),*run_receipt.INPUTS,
   *kani.kani_install.INPUTS,*kani.kani_obligations.INPUTS,*sorted((PROOFS/'kani').glob('*.rs'))]))
 
 def context():

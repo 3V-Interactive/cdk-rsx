@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Actual stable row ownership adapters over an explicit affine Map contract."""
+import native_sdk
 from pathlib import Path
 import argparse
 import fcntl
@@ -13,11 +14,10 @@ import re
 import ashroot_adapters as native_tools
 import checkpoint_seal
 import native_witness
-import stable_authority
 import kani
 import run_receipt
 import generated_owners as lower
-from provider_resource import complete_item
+from rust_source import complete_item
 ROOT = kani.ROOT
 SDK = lower.SDK
 ASH = ROOT / 'ashroot'
@@ -347,7 +347,7 @@ def validate_native(data,output):
     native_tools.configuration(ASH,kani.TEMP/'product-cargo-home')
     for label,cap in (('version',30),('metadata',120),('build',180),('projection-build',30)):
         native_tools.process_record(output,label,commands[label],env,cap,ASH)
-    artifacts=native_artifacts(output);deps=stable_authority.dependency_snapshot(json.loads((output/'metadata.stdout').read_text()),ASH)
+    artifacts=native_artifacts(output);deps=native_sdk.dependency_snapshot(json.loads((output/'metadata.stdout').read_text()),ASH)
     record=json.loads((output/'native.json').read_text())
     require(record=={'artifacts':{name:{'path':str(path.relative_to(output)),'sha256':native_witness.executable_hash(path)} for name,path in artifacts.items()},'dependencies':deps},'native exact artifact/dependencies changed')
     for i,(target,name) in enumerate(NATIVE_CASES):
@@ -377,7 +377,7 @@ def native():
     for i,(target,name) in enumerate(NATIVE_CASES):
         native_tools.execute(output,'case-'+str(i),[str(artifacts[target]),'--exact',name],env,30,ASH);unchanged()
     native_tools.execute(output,'case-3',[str(artifacts['projection'])],env,30,ASH);unchanged()
-    (output/'native.json').write_text(json.dumps({'artifacts':{name:{'path':str(path.relative_to(output)),'sha256':native_witness.executable_hash(path)} for name,path in artifacts.items()},'dependencies':stable_authority.dependency_snapshot(json.loads((output/'metadata.stdout').read_text()),ASH)},indent=2)+'\n')
+    (output/'native.json').write_text(json.dumps({'artifacts':{name:{'path':str(path.relative_to(output)),'sha256':native_witness.executable_hash(path)} for name,path in artifacts.items()},'dependencies':native_sdk.dependency_snapshot(json.loads((output/'metadata.stdout').read_text()),ASH)},indent=2)+'\n')
     external=validate_native(data,output);value=checkpoint_seal.capture(output,kind='ashroot-stable-rows-native',qualification={'integration_cases':3,'projected_histories':5,'fatal':True},external=external)
     print('ASHROOT_STABLE_ROWS_NATIVE_PASS',output,value,flush=True);return output,value
 

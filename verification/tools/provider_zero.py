@@ -107,7 +107,7 @@ def run(control):
                              + '-' + (control or 'positive') + '-' + uuid.uuid4().hex[:8])
     output.mkdir()
     inputs = [PROOF, FILL, Path(standard_contracts.__file__), provider_resource.MEMORY, provider_resource.POOL,
-              Path(__file__), Path(run_receipt.__file__), Path(provider_resource.__file__), Path(creusot.__file__),
+              Path(__file__), *run_receipt.INPUTS, Path(provider_resource.__file__), Path(creusot.__file__),
               Path(creusot.__file__).with_suffix('.toml'), Path(creusot.__file__).with_suffix('.nix'),
               Path(creusot_report.__file__),
               *creusot.FRONTEND_PATCHES,
@@ -161,7 +161,8 @@ def main():
 
 if __name__ == '__main__':
     try:
-        main()
+        with creusot.cache_lease():
+            main()
     except (RuntimeError, subprocess.CalledProcessError, BlockingIOError) as error:
         print('Native zero verification refused: ' + str(error), file=sys.stderr)
         sys.exit(1)

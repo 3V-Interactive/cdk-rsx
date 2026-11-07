@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Actual Hylix exact dirty-byte flush consumer with a supplied resident embedding."""
+import native_sdk
 from pathlib import Path
 import argparse
 import datetime
@@ -15,7 +16,6 @@ import hylix_publication as publication
 import kani
 import native_witness
 import run_receipt
-import stable_authority
 
 ROOT = kani.ROOT
 PROOFS = ROOT / 'verification/proofs/hylix-flush'
@@ -222,7 +222,7 @@ def native_sdk():
     staged = {'project/' + name: kani.sha(project / name) for name in files}
     cargo = (Path(compiler['path']).parent / 'cargo').resolve()
     cargo_sha = native_witness.executable_hash(cargo)
-    env, env_sources = stable_authority.native_environment(output, Path(compiler['path']))
+    env, env_sources = native_sdk.native_environment(output, Path(compiler['path']))
     receipt = run_receipt.write(ROOT, output, {'sources': before, 'staged': staged, 'compiler': compiler,
         'cargo': {'path': str(cargo), 'sha256': cargo_sha}, 'environmentSources': env_sources,
         'scope': 'finite complete actual SDK Store/FrameRecords/Record/Vec/Arena/WorkingSet finish and reopen; '
@@ -235,7 +235,7 @@ def native_sdk():
     (output / 'metadata.stderr').write_text(metadata.stderr)
     kani.require(metadata.returncode == 0, 'Hylix native locked metadata failed: ' + metadata.stderr)
     graph = json.loads(metadata.stdout)
-    dependencies = stable_authority.dependency_snapshot(graph, project)
+    dependencies = native_sdk.dependency_snapshot(graph, project)
     (output / 'dependencies.json').write_text(json.dumps(dependencies, indent=2) + '\n')
     sealed = {name: kani.sha(output / name) for name in ('metadata.stdout', 'metadata.stderr', 'dependencies.json')}
 
@@ -246,7 +246,7 @@ def native_sdk():
         native_witness.executable_hash(cargo, cargo_sha)
         kani.require(all(run_receipt.regular(Path(name)) and kani.sha(Path(name)) == digest
                          for name, digest in env_sources.items()), 'Hylix native environment changed')
-        kani.require(stable_authority.dependency_snapshot(graph, project) == dependencies, 'Hylix dependency source changed')
+        kani.require(native_sdk.dependency_snapshot(graph, project) == dependencies, 'Hylix dependency source changed')
         kani.require(all(run_receipt.regular(output / name) and kani.sha(output / name) == digest
                          for name, digest in sealed.items()), 'Hylix native sealed artifact changed')
 

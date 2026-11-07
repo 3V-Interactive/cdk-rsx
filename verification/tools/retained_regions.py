@@ -14,7 +14,7 @@ import uuid
 import kani
 import run_receipt
 import native_witness
-from provider_resource import complete_item
+from rust_source import complete_item
 
 ROOT = kani.ROOT
 REGION = kani.PLATFORM / 'memory/region.rs'
@@ -63,7 +63,7 @@ def sources():
     return [REGION, MEMORY, kani.PLATFORM / 'memory/error.rs', NATIVE,
             *[PROOFS / name for name in ('retained_regions_support.rs', 'retained_regions.rs',
                                         'retained_regions_negative.rs')],
-            Path(__file__), Path(run_receipt.__file__), Path(kani.__file__), Path(kani.__file__).with_suffix('.toml'),
+            Path(__file__), *run_receipt.INPUTS, Path(kani.__file__), Path(kani.__file__).with_suffix('.toml'),
             Path(__file__).with_name('provider_resource.py'), Path(native_witness.creusot.__file__),
             *native_witness.INPUTS,
             *kani.kani_obligations.INPUTS, *kani.kani_install.INPUTS]

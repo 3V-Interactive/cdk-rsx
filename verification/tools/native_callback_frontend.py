@@ -59,7 +59,7 @@ def run():
     creusot.validate_source()
     binaries = creusot.validate_binaries()
     inputs = [PROOF, MEMORY, REGION, ERROR, POOL, Path(__file__), Path(creusot.__file__),
-        Path(provider_resource.__file__), Path(run_receipt.__file__),
+        Path(provider_resource.__file__), *run_receipt.INPUTS,
         Path(creusot.__file__).with_suffix('.toml'), Path(creusot.__file__).with_suffix('.nix'),
         *creusot.FRONTEND_PATCHES,
         *[creusot.PROOF_DIR / name for name in ('Cargo.toml', 'Cargo.lock', 'why3find.json')]]
@@ -90,6 +90,7 @@ def run():
 
 
 if __name__ == '__main__':
-    with (creusot.TEMP / '.creusot-runner.lock').open('w') as lock:
-        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        run()
+    with creusot.cache_lease():
+        with (creusot.TEMP / '.creusot-runner.lock').open('w') as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            run()
