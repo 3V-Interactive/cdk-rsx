@@ -34,7 +34,7 @@ EXPECTED={name+'/proof.json':'vc_'+goal for name,goal in (
     ('model/sum_step','sum_step'),('model/sum_nonnegative','sum_nonnegative'),
     ('model/sum_append','sum_append'),('model/sum_prefix','sum_prefix'),('model/node_frame','node_frame_S'),
     ('model/interleave_frame','interleave_frame_S'),('model/append_branch','append_branch_S'),('model/sequence_join','sequence_join_T'),
-    ('proof/checked_bounds','checked_bounds'),('proof/power_geometry','power_geometry'),('proof/child_shapes','child_shapes'),('proof/checked_sizes','checked_sizes'),
+    ('proof/checked_bounds','checked_bounds'),('model/power_geometry','power_geometry'),('proof/child_shapes','child_shapes'),('proof/checked_sizes','checked_sizes'),
     ('proof/joined_distribution','joined_distribution'),('proof/uniform_sum','uniform_sum'),('proof/distribution_sum','distribution_sum'),
     ('proof/checked_build',"checked_build_S'0"),
     ('proof/witness/reachable_different_shapes','reachable_different_shapes'),

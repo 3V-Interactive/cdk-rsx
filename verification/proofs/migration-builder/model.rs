@@ -3,7 +3,7 @@ use creusot_std::prelude::*;
 // Typed row/stream and successful target-storage contracts. No byte codec,
 // allocator, physical owner or source-node reuse theorem is asserted here.
 pub type Row = (u64,u64);
-#[logic(open)]
+#[logic]
 #[variant(exponent)]
 pub fn power(base:Int,exponent:Int)->Int {
     pearlite! {if exponent<=0 {1} else {base*power(base,exponent-1)}}
@@ -138,3 +138,24 @@ pub fn sequence_join<T>(values:Seq<T>,start:Int,length:Int) {
         proof_assert!(values.subsequence(start,values.len()).subsequence(length,values.len()-start).ext_eq(values.subsequence(start+length,values.len())));
     }
 }
+
+#[logic]
+#[requires(2<=base && 0<=exponent && exponent<=32)]
+#[ensures(power(base,0)==1)]
+#[ensures(0<exponent ==> power(base,exponent)==base*power(base,exponent-1))]
+#[ensures(1<=power(base,exponent))]
+#[ensures(power(base,exponent)<= power(base*2,exponent))]
+#[ensures(0<exponent ==> 2<=power(base,exponent) && 2*power(base,exponent)<=power(base*2,exponent))]
+#[ensures(0<exponent ==> power(base,exponent-1)<=power(base,exponent))]
+#[ensures(0<exponent ==> 2*power(base,exponent-1)<=power(base,exponent))]
+#[variant(exponent)]
+pub fn power_geometry(base:Int,exponent:Int) {
+    pearlite! {
+        if exponent>0 {
+            power_geometry(base,exponent-1);
+            proof_assert!(power(base,exponent)==base*power(base,exponent-1));
+            proof_assert!(power(base*2,exponent)==(base*2)*power(base*2,exponent-1));
+        }
+    }
+}
+
