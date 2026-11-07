@@ -28,9 +28,13 @@ PRODUCT = kani.PLATFORM / 'transient.rs'
 PIN = Path(__file__).with_suffix('.toml')
 EXPECTED = {name + '/proof.json': 'vc_' + name for name in
     ('issue_counter_checked', 'return_counter_checked', 'owning_ledger', 'owning_witness')}
+EXPECTED.update({'lists/' + name + '/proof.json': 'vc_' + name for name in
+    ('owning_prepend', 'populated_witness', 'empty_witness')})
+EXPECTED['lists/impl_AllocatorHeap/link_page_checked/proof.json'] = 'vc_link_page_checked'
 ORIGINAL = {}
 SCOPE = ('UNQUALIFIED feasibility probe: actual isolated live_spans increment/decrement statements, '
     'generic noncopy supplied byte-capability map and issued ledger; checked owning two-cell caller; '
+    'one actual page-bin prepend with supplied distinct new/header permissions and opaque tail; '
     'NOT complete acquire/release, free forest, populated bins, PageSource/origin, '
     'whole page ownership/final-return or Rust alias/provenance theorem; original raw-target '
     'frontend rejection stays OPEN, uncalled no-contract bodies suppressed for erasure comparison only')
@@ -61,23 +65,30 @@ def sources():
     kani.require(kani.sha(PRODUCT) == pinned()['product_sha256'], 'History source changed')
     header = '#[repr(C)]\n' + provider_resource.complete_item(raw, 'struct PageHeader {')
     constants = '\n'.join(constant(raw, signature) for signature in
-        ('pub const PAGE:', 'const MIN_BLOCK:', 'const CELLS:', 'const TREE_BITS:', 'const TREE_WORDS:'))
+        ('pub const PAGE:', 'const MIN_BLOCK:', 'const CELLS:', 'const TREE_BITS:', 'const TREE_WORDS:',
+         'const CLASSES:', 'const ORDERS:', 'const SLAB_RESERVED:'))
     bodies = {}
     for name, statement in (('issue_counter', '(*page).live_spans += 1;'), ('return_counter', '(*page).live_spans -= 1;')):
         kani.require(raw.count(statement) == 1, 'Counter statement changed or ambiguous')
         bodies[name] = ('#[creusot_std::prelude::trusted]\nunsafe fn ' + name
             + '(page: *mut PageHeader) { unsafe { ' + statement + ' } }\n')
-    root = '#![allow(dead_code,unused_imports)]\n' + constants + '\n' + header + '\n' + ''.join(bodies.values()) + 'mod ledger;\n'
-    proof = (PROOFS / 'creusot/ledger.rs').read_text()
+    link = provider_resource.complete_item(raw, '    unsafe fn link_page(')
+    root = ('#![allow(dead_code,unused_imports)]\n' + constants + '\n' + header + '\n'
+        + '#[repr(C, align(16))]\n' + provider_resource.complete_item(raw, 'struct Slab {') + '\n'
+        + provider_resource.complete_item(raw, 'pub struct AllocatorHeap<') + '\n'
+        + constant(raw, 'pub type Heap =') + '\n' + ''.join(bodies.values())
+        + 'impl Heap {\n#[creusot_std::prelude::trusted]\n' + link + '\n}\nmod ledger;\n')
+    proof = '\n'.join((PROOFS / 'creusot' / name).read_text() for name in ('ledger.rs', 'lists.rs'))
     kani.require(not trusted_items.trusted_functions(proof) and all(word not in proof for word in
         ('Ghost::conjure', '#[trusted]', '#[ignore]', 'extern_spec!', 'kani::assume', 'requires(false)')),
         'Unregistered history assumption')
     ordinary = re.sub(r'#\[erasure\([^\n]+\)\]', '', proof)
-    kani.require(not any(token.text in bodies for token in kani_obligations.tokens(ordinary)),
+    kani.require(not any(token.text in {*bodies, 'link_page'} for token in kani_obligations.tokens(ordinary)),
         'Checked history called an unproved original target')
-    kani.require(trusted_items.trusted_functions(root) == ['issue_counter', 'return_counter']
+    kani.require(trusted_items.trusted_functions(root) == ['issue_counter', 'return_counter', 'link_page']
         and all(word not in root for word in ('#[requires', '#[ensures')), 'Original erasure-only target contract changed')
-    result = {'src/lib.rs': root.encode(), 'src/ledger.rs': proof.encode()}
+    result = {'src/lib.rs': root.encode()}
+    result.update({'src/' + name: (PROOFS / 'creusot' / name).read_bytes() for name in ('ledger.rs', 'lists.rs')})
     result.update({name: (PROOFS / 'creusot' / name).read_bytes() for name in ('Cargo.toml', 'Cargo.lock', 'why3find.json')})
     return result
 

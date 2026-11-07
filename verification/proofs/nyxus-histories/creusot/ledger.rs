@@ -3,6 +3,7 @@
 use super::*;
 use core::mem::MaybeUninit;
 use creusot_std::{ghost::Perm, invariant::Guarded, logic::{FMap, Seq}, prelude::*};
+#[path="lists.rs"] mod lists;
 
 type Cell<'a> = Guarded<&'a mut Perm<*const [MaybeUninit<u8>]>, *const [MaybeUninit<u8>]>;
 type Identity = (*const MaybeUninit<u8>, usize);

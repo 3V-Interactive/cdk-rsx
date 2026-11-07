@@ -28,7 +28,7 @@ class HistoriesProbeTests(unittest.TestCase):
         for statement in ('(*page).live_spans += 1;', '(*page).live_spans -= 1;'):
             self.assertEqual(source.count(statement), 1)
             self.assertEqual(root.count(statement), 1)
-        self.assertEqual(lane.trusted_items.trusted_functions(root), ['issue_counter', 'return_counter'])
+        self.assertEqual(lane.trusted_items.trusted_functions(root), ['issue_counter', 'return_counter', 'link_page'])
         self.assertNotIn('#[ensures', root)
         self.assertNotIn('#[requires', root)
         proof = lane.sources()['src/ledger.rs'].decode()
