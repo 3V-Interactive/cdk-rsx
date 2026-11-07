@@ -11,6 +11,7 @@ fn complete_dirty_frame(scalar: u8, ordinary_error: bool) -> u8 {
     let events = image.events.clone();
     let result = cdk_rsx_engine_hylix::using(&mut image, || {
         scope::execute_write(&store, |s| {
+            s.cx.records.reserve_one();
             let row = s.cx.records.publish_row(block, Row { scalar, edge: 0 })?;
             row.dirty.set(true);
             if ordinary_error { Err(Error::WrongOwner) } else { Ok(()) }
