@@ -71,7 +71,7 @@ def annotated_build():
     source=specialized_build()
     body=source[source.index('{')+1:source.rindex('}')]
     body=body.replace('child_sizes_source(','checked_sizes(').replace('build_source(','checked_build(')
-    body='\n    let input=snapshot!(next.contents());\n    let before_storage=snapshot!(*storage);\n    proof_assert!(input.subsequence(0,input.len()).ext_eq(*input));\n'+body
+    body='\n    let input=snapshot!(next.contents());\n    let before_storage=snapshot!(*storage);\n    proof_assert!(input.subsequence(0,input.len()).ext_eq(*input));\n    proof_assert!({power_geometry(fanout@,height@+1);true});\n'+body
     body=body.replace('        for _ in 0..count {','''        #[invariant(inv(iter) && inv(*iter_old) && inv(*next) && inv(*storage) && inv(node))]
         #[invariant(next.valid() && storage.valid())]
         #[invariant(*storage==*before_storage)]
@@ -87,7 +87,7 @@ def annotated_build():
         proof_assert!({distribution_sum(*all,count@);sum(*all)+all.len()-1==count@});
         #[invariant(inv(iter) && inv(*iter_old) && inv(*next) && inv(*storage) && inv(node))]
         #[invariant(next.valid() && storage.valid() && valid_node(node,*storage))]
-        #[invariant(produced.len()<=all.len())]
+        #[invariant(produced.len()<=all.len())]\n        #[invariant(produced.len()+iter.iter()@.len()==all.len())]
         #[invariant(node.children@.len()==produced.len())]
         #[invariant(node.entries@.len()==if produced.len()==0 {0} else {produced.len()-1})]
         #[invariant(node.entries@.len()<fanout@)]
@@ -130,7 +130,7 @@ def annotated_build():
             let entries_before_child=snapshot!(node.entries@);
             node.children
 ''',1)
-    body=body.replace('    storage.allocate_node(&node,fanout)','    proof_assert!(inv(*storage) && inv(*next) && inv(node) && 4usize<=fanout && fanout<=32usize && fanout@%2==0);\n    proof_assert!(storage.valid() && storage.fuel()>0 && valid_node(node,*storage) && node.entries@.len()<fanout@);\n    storage.allocate_node(&node,fanout)')
+    body=body.replace('    storage.allocate_node(&node,fanout)','    proof_assert!(next.contents()==input.subsequence(count@,input.len()));\n    proof_assert!(inv(*storage) && inv(*next) && inv(node) && 4usize<=fanout && fanout<=32usize && fanout@%2==0);\n    proof_assert!(storage.valid() && storage.fuel()>0 && valid_node(node,*storage) && node.entries@.len()<fanout@);\n    storage.allocate_node(&node,fanout)')
     return (PROOFS/'build.rs').read_text().replace('BUILD_ATTRS',(PROOFS/'build.attrs').read_text()).replace('BUILD_BODY',body)
 
 def sources(suite):
