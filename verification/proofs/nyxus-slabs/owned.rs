@@ -16,14 +16,28 @@ unsafe impl PageSource for NoPages {
     }
 }
 impl<'a> LiveCell<'a> {
-    fn release<const B:usize,const P:usize>(self,heap:&mut AllocatorHeap<B,P>)->FreeCell<'a> {
+    fn release<const B:usize,const P:usize>(self,heap:&mut AllocatorHeap<B,P>,expected:*mut Slab)->FreeCell<'a> {
         let pointer=self.bytes.as_mut_ptr().cast::<u8>();
+        #[cfg(kani)] {
+            let selected=span_base(pointer,0).cast::<Slab>();
+            assert!(selected==expected,"the actual pointer mask recovers this same supplied span header");
+            let was_full=unsafe {heap.proof_release_prefix(selected,0)};
+            assert!(unsafe {(*selected).live!=0},"the actual decrement establishes the nonfinal branch guard");
+            unsafe {heap.proof_release_nonfinal_tail(pointer,selected,0,was_full)};
+        }
+        #[cfg(not(kani))]
         unsafe {heap.release(&mut NoPages,pointer,Layout::from_size_align(1,1).unwrap())};
         FreeCell {bytes:self.bytes}
     }
 }
 impl<'a> FreeCell<'a> {
     fn issue<const B:usize,const P:usize>(self,heap:&mut AllocatorHeap<B,P>,domain:usize)->LiveCell<'a> {
+        #[cfg(kani)] let pointer={
+            let selected=heap.partial[domain][0];
+            assert!(!selected.is_null(),"the supplied existing partial head remains present");
+            unsafe {heap.proof_partial_allocate(selected,0)}
+        };
+        #[cfg(not(kani))]
         let pointer=unsafe {heap.allocate(&mut NoPages,Layout::from_size_align(1,1).unwrap(),WritePriority::from_band(domain))};
         assert!(pointer==self.bytes.as_mut_ptr().cast::<u8>(),"reissued capability has exactly the consumed slot origin");
         LiveCell {bytes:self.bytes}
@@ -47,7 +61,7 @@ fn owned_cycle<const B:usize,const P:usize>(domain:usize,index:usize,query:usize
     {
         let (left,rest)=image.payload.split_at_mut(start);let (cell,right)=rest.split_at_mut(8);
         let live=LiveCell {bytes:cell};
-        let free=live.release(&mut heap);
+        let free=live.release(&mut heap,ap);
         published=heap.partial[domain][0]==ap;
         assert!(published && b.previous==ap && b.next==cp && c.previous==bp,"full-to-partial prepends before a populated suffix");
         assert!(unsafe {(*ap).live==27 && (*ap).bump==28 && (*ap).free==index as u16},"one free plus twenty-seven live slots partition the issued prefix");
