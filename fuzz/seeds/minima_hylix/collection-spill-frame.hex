@@ -1,0 +1,3 @@
+# A spilling retained directory remains independent of Hylix mapping and read-only frame visits.
+1f 00 01 00 00 0b 21 05 08 31 0b 02 00 00 01 05 08 41 01 00 00 0b 51 0a
+03 00 00 00 01 00 00 04 61 0a
