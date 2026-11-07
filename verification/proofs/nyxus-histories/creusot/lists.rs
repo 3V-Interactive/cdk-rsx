@@ -60,8 +60,9 @@ impl Heap {
             (*Perm::as_mut(page, ghost!(&mut **own))).previous = core::ptr::null_mut();
             (*Perm::as_mut(page, ghost!(&mut **own))).next = self.pages[band][order];
             if !self.pages[band][order].is_null() {
+                let existing_head = self.pages[band][order];
                 let mut token = ghost! { (**prior).as_mut().unwrap() };
-                (*Perm::as_mut(self.pages[band][order], ghost!(&mut ***token))).previous = page;
+                (*Perm::as_mut(existing_head, ghost!(&mut ***token))).previous = page;
             }
             self.pages[band][order] = page;
         }

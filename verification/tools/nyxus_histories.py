@@ -60,6 +60,17 @@ def constant(raw, signature):
     return item
 
 
+def link_projection(raw):
+    original = provider_resource.complete_item(raw, '    unsafe fn link_page(')
+    old = '                (*self.pages[band][order]).previous = page;'
+    new = '                let existing_head = self.pages[band][order];\n                (*existing_head).previous = page;'
+    kani.require(original.count(old) == 1 and 'existing_head' not in original, 'Page-link projection anchor changed')
+    projected = original.replace(old, new)
+    kani.require(projected.count(new) == 1 and projected.replace(new, old) == original,
+        'Page-link projection is not exactly reversible')
+    return projected
+
+
 def sources():
     raw = PRODUCT.read_text()
     kani.require(kani.sha(PRODUCT) == pinned()['product_sha256'], 'History source changed')
@@ -72,7 +83,7 @@ def sources():
         kani.require(raw.count(statement) == 1, 'Counter statement changed or ambiguous')
         bodies[name] = ('#[creusot_std::prelude::trusted]\nunsafe fn ' + name
             + '(page: *mut PageHeader) { unsafe { ' + statement + ' } }\n')
-    link = provider_resource.complete_item(raw, '    unsafe fn link_page(')
+    link = link_projection(raw)
     root = ('#![allow(dead_code,unused_imports)]\nuse core::ptr;\n' + constants + '\n' + header + '\n'
         + '#[repr(C, align(16))]\n' + provider_resource.complete_item(raw, 'struct Slab {') + '\n'
         + provider_resource.complete_item(raw, 'pub struct AllocatorHeap<') + '\n'
@@ -107,7 +118,8 @@ def declaration(output):
     return {'scope': SCOPE, 'commands': commands, 'cwd': str(output), 'environment': env, 'target': kani.PIN['target'],
         'execution_profile': {'kind': 'unqualified-component-probe', 'why3_seconds': 5.0, 'why3_depth': 6,
             'jobs': 1, 'strict_erasure': True, 'cargo_configuration': 'absent in CARGO_HOME and cwd ancestors',
-            'raw_source_bridge': 'OPEN frontend rejection; original no-contract targets uncalled/erasure-only',
+            'raw_source_bridge': 'OPEN raw frontend and direct indexed-place erasure; no-contract targets uncalled/erasure-only',
+            'source_projection': 'one link_page indexed LHS read materialized into raw local; exact reverse checked',
             'process_seconds': [180, 240], 'process_group': 'private session; kill group on deadline',
             'expected': EXPECTED, 'originals': ORIGINAL}}
 
