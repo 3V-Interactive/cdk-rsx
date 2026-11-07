@@ -256,6 +256,7 @@ DIRECTORY_METHODS=('new','get','push','truncate')
 DIRECTORY_EXPECTED={'impl_PageDirectory/'+name+'/proof.json':'vc_'+name for name in DIRECTORY_METHODS}
 DIRECTORY_EXPECTED['clients/inline_and_spill_witness/proof.json']='vc_inline_and_spill_witness'
 DIRECTORY_EXPECTED['initializer/empty_inline/proof.json']='vc_empty_inline'
+DIRECTORY_EXPECTED['impl_Clone_for_Page/clone/proof.json']='vc_clone_Page'
 
 
 def directory_staged(suite):
@@ -307,6 +308,46 @@ def directory_commands():
             [str(creusot.TOOL/'bin/cargo-creusot'),'creusot','--only=prove','-j','4','--','--locked','--offline']]
 
 
+DIRECTORY_SCOPE=('native64 arbitrary inline/spilled PageDirectory metadata sequence and vacant-inline representation invariant; '
+    'actual source new/get/push/truncate with exact Copy-repeat constructor helper and strict normalized-body erasure; '
+    'Global allocator origin and explicit private Page Copy/Vec/slice standard leaves; '
+    'no page ownership permission, Collection retirement, physical authority or Rc/RefCell refinement theorem')
+
+
+def directory_inventory(output,scratch=None):
+    root=output/'verif/page_pool_creusot_rlib';printed=output/'goal-inventory'
+    if scratch is not None:
+        original=root;root=Path(scratch)/'translation';printed=Path(scratch)/'printed'
+        for source in original.rglob('*'):
+            if source.is_file() and source.suffix in ('.coma','.why','.mlw'):
+                kani.require(run_receipt.regular(source),'nonregular directory translation')
+                target=root/source.relative_to(original);target.parent.mkdir(parents=True,exist_ok=True);target.write_bytes(source.read_bytes())
+    return creusot_report.goal_inventory(root,DIRECTORY_EXPECTED,creusot.TOOL/'bin/why3',
+        load_paths=[creusot.TOOL/'share/why3find/packages/creusot'],config=creusot.TOOL/'creusot_why3.conf',
+        cwd=output,env=directory_environment(output),output_dir=printed,translation_root=root)
+
+
+def directory_validate(output,suite,code,inventory):
+    root=output/'verif/page_pool_creusot_rlib';log=(output/'prove.log').read_text()
+    if suite=='directory':
+        creusot.require_no_fatal_diagnostics(log,());kani.require(code==0,'directory proof failed')
+        return creusot_report.validate_directory(root,inventory,DIRECTORY_EXPECTED)
+    creusot.require_logical_rejection(log,code,'vc_get')
+    return creusot_report.validate_negative_directory(root,inventory,DIRECTORY_EXPECTED,'impl_PageDirectory/get/proof.json')
+
+
+def verify_directory_stage(output,suite):
+    kani.require(all(run_receipt.regular(output/name) and (output/name).read_bytes()==data
+        for name,data in directory_staged(suite).items()),'Minima directory canonical source changed')
+
+
+def process_record(output,label,command,cap):
+    record=json.loads((output/(label+'-process.json')).read_text())
+    kani.require(type(record.get('returncode')) is int and record=={'command':command,'returncode':record['returncode'],
+        'capped':False,'timeout_seconds':cap},'Minima process command/exit/settings changed')
+    return record['returncode']
+
+
 @controlled_helpers
 def directory_run(suite):
     original=run_receipt.checkout(ROOT)
@@ -320,14 +361,28 @@ def directory_run(suite):
     receipt=run_receipt.write(ROOT,output,{**original,'sources':before,'staged':{name:kani.sha(output/name) for name in files},
         'binaries':tools,'directory':suite,'commands':commands,'environment':env,'helper_environment':dict(BASE_ENVIRONMENT),
         'cwd':str(output),'target':kani.PIN['target'],
-        'scope':'native64 arbitrary inline/spilled PageDirectory metadata sequence and vacant-inline representation invariant; actual source bodies and strict erasure; Global allocator origin and explicit Page Copy/Vec/slice standard leaves; no page ownership permission, Collection retirement, physical authority or Rc/RefCell refinement theorem'})
+        'scope':DIRECTORY_SCOPE})
     print('MINIMA_DIRECTORY_RUN',suite,output,flush=True)
     code=engine_copy.process(output,'translate',commands[0],env,180)
     receipt.verify();kani.require(snapshot(paths)==before,'directory input drift')
-    if code != 0:
-        print('MINIMA_DIRECTORY_TRANSLATION_BOUNDARY',code,output,flush=True)
-        return output,None
-    raise RuntimeError('Translation complete; declare independent inventory before proof search: '+str(output))
+    verify_directory_stage(output,suite)
+    kani.require(process_record(output,'translate',commands[0],180)==code,'translation exit changed')
+    if suite=='erasure':
+        creusot.require_erasure_rejection((output/'translate.log').read_text(),code,'PageDirectory::push')
+        summary={'status':'EXPECTED_STRICT_ERASURE_REJECTION','actual_exit':code}
+    else:
+        creusot.require_no_fatal_diagnostics((output/'translate.log').read_text(),())
+        kani.require(code==0,'directory translation failed')
+        inventory=directory_inventory(output)
+        code=engine_copy.process(output,'prove',commands[1],env,240)
+        receipt.verify();kani.require(snapshot(paths)==before,'directory input drift')
+        verify_directory_stage(output,suite);inventory.verify()
+        kani.require(process_record(output,'prove',commands[1],240)==code,'proof exit changed')
+        summary=directory_validate(output,suite,code,inventory)
+    kani.require(creusot.validate_binaries()==tools,'directory tools changed')
+    seal=checkpoint_seal.capture(output,kind='minima-wrappers-directory',qualification={'suite':suite,'actual_exit':code,'summary':summary})
+    print('MINIMA_DIRECTORY_PASS',output,seal,json.dumps(summary),flush=True)
+    return output,seal
 
 
 @controlled_helpers
@@ -361,6 +416,25 @@ def audit(output,seal):
     output = Path(output).resolve()
     metadata = json.loads((output / 'inputs.json').read_text())
     current = run_receipt.checkout(ROOT)
+    if 'directory' in metadata:
+        suite=metadata['directory'];tools=creusot.validate_binaries()
+        record=checkpoint_seal.verify(output,seal,factory=current['factory'],sdk=current['sdk'],tools=tools)
+        kani.require(record['kind']=='minima-wrappers-directory' and metadata['sources']==snapshot(inputs())
+            and metadata['scope']==DIRECTORY_SCOPE and metadata['target']==kani.PIN['target']
+            and metadata['helper_environment']==BASE_ENVIRONMENT and metadata['cwd']==str(output)
+            and metadata['commands']==directory_commands() and metadata['environment']==directory_environment(output),
+            'Minima directory full declaration drift')
+        verify_directory_stage(output,suite)
+        code=process_record(output,'translate',directory_commands()[0],180)
+        if suite=='erasure':creusot.require_erasure_rejection((output/'translate.log').read_text(),code,'PageDirectory::push')
+        else:
+            kani.require(code==0,'directory translation exit drift')
+            with tempfile.TemporaryDirectory(dir=kani.TEMP,prefix='minima-directory-audit-') as name:
+                inventory=directory_inventory(output,Path(name))
+                code=process_record(output,'prove',directory_commands()[1],240)
+                directory_validate(output,suite,code,inventory)
+        print('MINIMA_WRAPPERS_AUDIT_PASS',output,seal,flush=True)
+        return
     kind = 'minima-wrappers-kani' if 'suite' in metadata else 'minima-wrappers-body-control'
     record = checkpoint_seal.verify(output, seal, factory=current['factory'], sdk=current['sdk'], tools=metadata['binaries'])
     kani.require(record['kind'] == kind, 'Wrong cache artifact kind')
