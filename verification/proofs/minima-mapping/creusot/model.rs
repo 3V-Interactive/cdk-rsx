@@ -30,6 +30,30 @@ pub fn written(before: Seq<u8>, after: Seq<u8>, map: Seq<Page>, start: Int,
 }
 
 #[logic]
+#[ensures(values.subsequence(0,values.len()) == values)]
+pub fn whole_sequence(values: Seq<u8>) {
+    pearlite! {proof_assert!(values.subsequence(0,values.len()).ext_eq(values));}
+}
+
+#[logic]
+#[requires(0 <= done && done <= whole.len())]
+#[requires(whole.subsequence(done,whole.len()) == suffix)]
+#[requires(0 < count && count <= suffix.len())]
+#[requires(tail == suffix.subsequence(count,suffix.len()))]
+#[requires(forall<i> 0 <= i && i < done ==> whole[i] == image[origin(map,start+i)])]
+#[requires(forall<i> 0 <= i && i < count ==> suffix[i] == image[origin(map,start+done+i)])]
+#[ensures(done+count <= whole.len())]
+#[ensures(forall<i> 0 <= i && i < done+count ==> whole[i] == image[origin(map,start+i)])]
+#[ensures(whole.subsequence(done+count,whole.len()) == tail)]
+pub fn read_step(whole: Seq<u8>, suffix: Seq<u8>, tail: Seq<u8>, done: Int, count: Int,
+                 image: Seq<u8>, map: Seq<Page>, start: Int) {
+    pearlite! {
+        proof_assert!(forall<i> 0 <= i && i < suffix.len() ==> suffix[i] == whole[done+i]);
+        proof_assert!(whole.subsequence(done+count,whole.len()).ext_eq(tail));
+    }
+}
+
+#[logic]
 #[requires(valid(map,size))]
 #[requires(0 <= at && at < map.len()*BLOCK_BYTES@)]
 #[requires(0 < count && count <= BLOCK_BYTES@ - at % BLOCK_BYTES@)]
@@ -68,6 +92,10 @@ pub fn write_step(before: Seq<u8>, middle: Seq<u8>, after: Seq<u8>, map: Seq<Pag
             || origin(map,start+done)+count <= origin(map,start+i));
         proof_assert!(forall<i> done <= i && i < done+count ==>
             origin(map,start+i) == origin(map,start+done)+(i-done));
+        proof_assert!(forall<p> origin(map,start+done) <= p && p < origin(map,start+done)+count
+            ==> origin(map,start+done+(p-origin(map,start+done))) == p);
+        proof_assert!(forall<p> origin(map,start+done) <= p && p < origin(map,start+done)+count
+            ==> exists<i> 0 <= i && i < done+count && origin(map,start+i) == p);
         proof_assert!(forall<p> 0 <= p && p < before.len()
             && !(exists<i> 0 <= i && i < done+count && origin(map,start+i) == p)
             ==> p < origin(map,start+done) || origin(map,start+done)+count <= p);
