@@ -71,7 +71,8 @@ messages or denial mode. Native caught unwinds never prove IC rollback.
 
 ## Admission, controls and reproduction
 
-Every authored assertion/cover and called helper is independently inventoried,
+Every authored assertion/cover in assertion-bearing helpers is independently
+inventoried,
 with common precise admission of unchecked constructs. The semantic negative
 calls the same resource helper and falsely denies displaced-owner retirement;
 only that exact assertion may fail. A separately resealed mutation removes
