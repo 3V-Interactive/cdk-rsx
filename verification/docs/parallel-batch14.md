@@ -66,8 +66,8 @@ counter remains **2**. Proof lanes below are still being qualified and reviewed.
 | Lane | Reviewed status |
 | --- | --- |
 | A | [Source/premise admission](workstreams/admission-batch14.md), qualified at `268371453`, notes `670244297`, merged through `2528dd704`. All nine original ChildMap/Tree artifacts independently reconsumed by integration. |
-| B | Complete selected Store finalization: all nine artifacts pass at `05e5bdff2`, including independent integration audit. Notes closure and merge pending; homogeneous carrier and supplied Storage/provider seams remain explicit. |
-| C | Shared migration-image join remains unqualified at the unchanged 90-second harness cap. Separate observer/native/source controls are being reviewed; no joined downstream theorem is exported. |
+| B | [Complete selected Store finalization](workstreams/store-completion-batch14.md): all nine artifacts pass at `05e5bdff2`, notes `bd600c46f`, merged `9a670104d`, including independent integration audit. Homogeneous carrier and supplied Storage/provider seams remain explicit. |
+| C | [Shared migration-image join](workstreams/migration-reuse-batch14.md), source `3790edb6d`, notes `c52c5801c`, merged `68f2bca22`: both join and semantic control remain unqualified at the 90-second cap. All five originals independently audited; only the observer lemma, source control and six native cases are admitted separately. No joined downstream theorem is exported. |
 | D | Source-exact last-slab/final-page resource composition closes 118 goals at `31524e8c4`; final controls and independent audit pending. |
 | E–H | Actual cache coalescing, bulk issuance, victim selection and owning rebuild work is in progress in isolated worktrees. |
 | I | [Shared mechanics](workstreams/tool-mechanics-batch14.md), source `9e004468b`, notes `802d43404`, merged. Full standalone tooling suite: 1,342 tests; independent source review finds no blocker. |
