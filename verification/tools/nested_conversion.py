@@ -48,6 +48,7 @@ def replace_once(source, old, new):
 
 def context():
     source, fragments = lower.context()
+    source=replace_once(source, "#![feature(allocator_api)]", "#![feature(allocator_api,btreemap_alloc)]")
     children=(STORE/'children.rs').read_text()
     anchors=('fn bind(', 'fn owner(', '#[repr(C)]\npub struct ChildMap<K:',
         'impl<K: NyxusData + Ord, M: ModuleMemory> Default for ChildMap<K, M>',
