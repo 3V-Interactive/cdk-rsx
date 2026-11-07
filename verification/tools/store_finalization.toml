@@ -1,0 +1,34 @@
+[files]
+"store-finalization/kani/native_owner.rs" = "7feff201ce8be336f557720b1d3717ba1dbfa4fb90f76422299b2d91ab73718a"
+"store-finalization/kani/negative.rs" = "0c3f541d2a9926fd9f0b72018b1f425afb8130dcf02dcf3c02a2b2dcde6ac643"
+"store-finalization/kani/positive.rs" = "7557921437f24cf9a37ad8804a7429c3d23b7a13b5f564fa30302f72a05c8c90"
+"store-finalization/kani/storage.rs" = "98e1336ed82fc7b433f611c89d8836f7580d9005b5910e14d0a685d7329b4489"
+"store-finalization/kani/support.rs" = "548c6ea3df021b733e48cb21cc01bf655387bed3bb6e6ce4b05d0f0b915d55c1"
+"store-finalization/kani/value.rs" = "bf913930f95b0254842354ad9bb1bd2d6b9ab21f3e0e4ed32bb416dab2cb7143"
+
+[products]
+"cdk-rsx/ver1/crates/cdk-rsx-store/src/lib.rs" = "5ef1235641d333452fb065f44bf3bad42d19706f6330371d4c239189c1183a84"
+"cdk-rsx/ver1/crates/cdk-rsx-store/src/backend.rs" = "4a8791c9706dbfd7def2f02f515f25956d0d00a719e4379ffda078c4a35544a1"
+"cdk-rsx/ver1/crates/cdk-rsx-store/src/scope.rs" = "b731f30c4f9cc061798bf78692ceb7ee0ce23f3d40b99208bf929cbce4d07da9"
+"cdk-rsx/ver1/crates/cdk-rsx-store/src/hylix.rs" = "137279151f133cbe6c352b64b16955379e89f56e667e88e453d945ccd8516818"
+"cdk-rsx/ver1/crates/cdk-rsx-engine-hylix/src/context.rs" = "faa54270ccce14571b645656be02b6b52f03d12e799a1ac62ee60949371ad4f6"
+"cdk-rsx/ver1/crates/cdk-rsx-engine-hylix/src/codec.rs" = "66045fe9af7ec86b147373d2c4aaab014b4d44264cca218660c03e9ac4b7d2ab"
+"cdk-rsx/ver1/crates/cdk-rsx-engine-hylix/src/arena.rs" = "4b63654dc1d5baaeba927ba3ac7b4ec0bc5422ba0f591b614e849c552c2699a4"
+
+[suites.store-finalization-clean]
+"hylix::proofs::actual_clean_homogeneous_context_naturally_finishes" = ["store-finalization/kani/positive.rs::actual_clean_homogeneous_context_naturally_finishes", "store-finalization/kani/support.rs::clean_completion"]
+
+[suites.store-finalization-dirty]
+"hylix::proofs::actual_dirty_homogeneous_context_naturally_finishes" = ["store-finalization/kani/positive.rs::actual_dirty_homogeneous_context_naturally_finishes", "store-finalization/kani/support.rs::dirty_completion"]
+
+[suites.store-finalization-pending]
+"hylix::proofs::actual_pending_native_owner_precedes_dirty_finalization" = ["store-finalization/kani/positive.rs::actual_pending_native_owner_precedes_dirty_finalization", "store-finalization/kani/support.rs::pending_completion"]
+
+[suites.store-finalization-reuse]
+"hylix::proofs::actual_cache_take_precedes_reuse_and_complete_finish" = ["store-finalization/kani/positive.rs::actual_cache_take_precedes_reuse_and_complete_finish", "store-finalization/kani/support.rs::reuse_completion"]
+
+[suites.store-finalization-order-negative]
+"hylix::proofs::negative_native_pending_retirement_follows_flush" = ["store-finalization/kani/negative.rs::negative_native_pending_retirement_follows_flush", "store-finalization/kani/support.rs::pending_completion"]
+
+[suites.store-finalization-flush-negative]
+"hylix::proofs::negative_complete_finalization_omits_dirty_write" = ["store-finalization/kani/negative.rs::negative_complete_finalization_omits_dirty_write", "store-finalization/kani/support.rs::dirty_completion"]
