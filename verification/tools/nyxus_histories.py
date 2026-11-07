@@ -517,11 +517,27 @@ def component_sources(action, output):
     return {'cohort-map.json': (json.dumps(value, indent=2) + '\n').encode()}
 
 
+def cohort_binaries(results, *, factory, sdk):
+    kani.require([item['suite'] for item in results] == list(ACTIONS), 'Noncanonical complete cohort actions')
+    binaries = {}
+    for item in results:
+        directory = Path(item['output'])
+        metadata = json.loads((directory / 'inputs.json').read_text())
+        record = checkpoint_seal.verify(directory, item['seal_sha256'], factory=factory, sdk=sdk, tools=metadata['binaries'])
+        kani.require(record['qualification']['suite'] == metadata['suite'] == item['suite'], 'Cohort child action differs')
+        binaries[item['suite']] = metadata['binaries']
+    return binaries
+
+
 def validate_component(output, metadata, action):
     output = Path(output)
     kani.require(output.is_dir() and all(not parent.is_symlink() for parent in (output, *output.parents)),
         'Symlinked history component directory')
     profile = component_declaration(action, output)
+    kani.require(metadata.get('suite') == action, 'Recorded component action differs')
+    if action in KANI_SUITES:
+        kani.require(same_json(metadata.get('authored_inventory'), counter_manifest(action)),
+            'Recorded authored counter inventory differs')
     keys = set(profile)
     kani.require(set(metadata) & (keys | {'command'}) == keys and all(same_json(metadata[k], v) for k,v in profile.items()),
         'Canonical complete history component profile differs')
@@ -544,6 +560,10 @@ def validate_component(output, metadata, action):
         kani.require(not any(p.exists() or p.is_symlink() for p in candidates), 'Unlisted effective Cargo configuration')
     elif action != 'cohort':
         kani.require({p.name for p in output.glob('*.rs')} == set(files), 'Unlisted standalone Rust input')
+    else:
+        mapping = json.loads((output / 'cohort-map.json').read_text())
+        kani.require(same_json(metadata['binaries'], cohort_binaries(mapping['results'], factory=mapping['factory'], sdk=mapping['sdk'])),
+            'Recorded aggregate tool map differs')
 
 
 def verify_execution(record, profile, index):
@@ -611,15 +631,10 @@ def cohort(results):
     output = kani.TEMP / ('nyxus-histories-' + datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%SZ')
         + '-cohort-' + uuid.uuid4().hex[:8])
     output.mkdir()
-    tools, external = {}, {}
-    for result in results:
-        directory = Path(result['output'])
-        metadata = json.loads((directory / 'inputs.json').read_text())
-        kani.require(metadata['factory'] == original['factory'] and metadata['sdk'] == original['sdk'], 'Mixed history producer identities')
-        tools[result['suite']] = metadata['binaries']
-        external[str(directory / checkpoint_seal.NAME)] = result['seal_sha256']
+    tools = cohort_binaries(results, factory=original['factory'], sdk=original['sdk'])
+    external = {str(Path(result['output']) / checkpoint_seal.NAME): result['seal_sha256'] for result in results}
     (output / 'cohort-map.json').write_text(json.dumps({**original, 'results': results}, indent=2) + '\n')
-    receipt = run_receipt.write(ROOT, output, {**original, 'sources': snapshot(native=True),
+    receipt = run_receipt.write(ROOT, output, {**original, 'suite': 'cohort', 'sources': snapshot(native=True),
         'staged': {'cohort-map.json': kani.sha(output / 'cohort-map.json')}, 'binaries': tools,
         **component_declaration('cohort', output)})
     receipt.verify()
