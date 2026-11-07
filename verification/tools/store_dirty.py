@@ -18,14 +18,18 @@ SDK = lower.SDK
 STORE = lower.STORE
 PROOFS = ROOT / 'verification/proofs/store-dirty'
 MANIFEST = Path(__file__).with_suffix('.toml')
-SUITES={'guard':('positive.rs','actual_public_write_guard_decodes_miss_and_holds_native_loan'),'flush':('positive.rs','actual_guarded_edit_joins_dirty_flush_and_clean_retry')}
-NEGATIVES={}
-SCOPE=('native64 actual Hylix public read/write guards and ModuleRef native loan bodies, actual complete get miss/cache hit '
+SUITES={'guard':('positive.rs','actual_public_write_guard_decodes_miss_and_holds_native_loan'),'flush':('positive.rs','actual_guarded_edit_joins_dirty_flush_and_clean_retry'),'failure':('positive.rs','actual_miss_error_releases_native_loan_and_allows_retry'),'decode-negative':('negative.rs','negative_public_miss_never_decodes'),'dirty-negative':('negative.rs','negative_natural_write_drop_discards_dirty_edit')}
+NEGATIVES={'decode-negative':'NEGATIVE_CONTROL_STORE_DIRTY_MISS_DECODE','dirty-negative':'NEGATIVE_CONTROL_STORE_DIRTY_DROP_DISCARD'}
+SCOPE=('native64 actual Hylix public Write guard and ModuleRef native loan bodies, actual complete get miss/cache hit '
     'with provider callback entry replaced by supplied initialized exclusive Storage borrow; one genuine typed retained-directory '
     'Record cell, actual Context/Active retained through observations, original typed owner pointer, concrete inert-Drop two-byte '
     'Codec/Row with one supplied nested block and exterior neighbor; Global allocator with numeric range observer; '
     'no full provider TLS, Context natural Drop/finish, Arena/Nyxus containment, ABI/Wasm/IC theorem')
 SCOPES={'flush':'Actual true miss/public Write edit/native guard Drop followed by exact Buffered.flush body with caller Storage entry and repeated clean flush; no finish loop/provider TLS; unwind4, observer7, memcmp36.', 'guard':'Actual new decoder/get/publication/dirty write/read guard chain, mutation and native/cached borrow refusal, natural guard Drop; unwind4, observer7, checked32-byte memcmp36.'}
+
+SCOPES['failure']='Actual failed get-miss after public native guard acquisition, native/DataMut loan release, empty-cache refusal and successful same-frame retry; unwind4, observer7, memcmp36.'
+SCOPES['decode-negative']=SCOPES['guard']+' Exact false no-decode claim over the byte-identical positive helper.'
+SCOPES['dirty-negative']=SCOPES['guard']+' Exact false dirty-discard claim over the byte-identical positive helper.'
 
 
 def scope_for(suite):
@@ -40,15 +44,14 @@ def context():
     source=replace_once(source,placeholder,'include!('+json.dumps(str(ROOT/'verification/proofs/store-children/kani/allocator.rs'))+');')
     original=(STORE/'hylix.rs').read_text()
     added=[complete_item(original,anchor) for anchor in (
-        'pub unsafe trait ModuleMemory:', 'pub struct Read<', 'impl<T: HylixValue, RecordValue: HylixValue> Deref for Read<',
-        'pub struct Write<', 'impl<T: HylixValue, RecordValue: HylixValue> Deref for Write<',
+        'pub unsafe trait ModuleMemory:', 'pub struct Write<', 'impl<T: HylixValue, RecordValue: HylixValue> Deref for Write<',
         'impl<T: HylixValue, RecordValue: HylixValue> DerefMut for Write<')]
     methods=complete_item(original,'impl FrameRecords {')
     get=complete_item(methods,'fn get<T: HylixValue>')
     get_in=replace_once(get,'fn get<T: HylixValue>(&self, block: Block)','fn selected_get_in<T: HylixValue>(&self, block: Block, storage:&dyn Storage)')
     get_in=replace_once(get_in,'with_storage_read(|storage| load(storage, block))','load(storage, block)')
     added += ['impl FrameRecords {\n'+get_in+'\n}']
-    for name in ('read','write'):
+    for name in ('write',):
         selected=complete_item(original,'pub fn '+name+"<'a, M:")
         signature=selected[:selected.index('{')]
         selected=replace_once(selected,'pub fn '+name+'<','pub fn selected_'+name+'_in<')

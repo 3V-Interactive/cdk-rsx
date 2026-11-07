@@ -1,12 +1,22 @@
 [files]
+"store-dirty/kani/negative.rs" = "e56dcd38d7fd0be9b010b51795af039f94d1c6b85fbaa18b34e7167a2bce4f9e"
 "store-dirty/kani/observations.rs" = "6721fd5d99191b068e954422eda45ff56bd9549926b404f4e6195c6a20057207"
-"store-dirty/kani/positive.rs" = "a74a2fd503cee06728264ed6801ffe701172f9d36f0e4365f406e94277e09598"
+"store-dirty/kani/positive.rs" = "3e50b8580ba6986f82c34efb05fd8b71a6463f74338fae83b6f4bbef71eddc51"
 "store-dirty/kani/scope.rs" = "85fb84138b547330bfe16560d7e0f11fbcc225453dbaea6da4e8343da3ccc019"
 "store-dirty/kani/storage.rs" = "96f9367efa4fe0bb1df5c51170df56219b0769009e6bd45b9a13dc9aa03f48ca"
-"store-dirty/kani/support.rs" = "bcfdb05e6553600595e5c5adb35772db39413318b8706a3dde7aa46b87e1ac15"
+"store-dirty/kani/support.rs" = "b603708f2b90a2af41074c490f1f9086e7973ff547ab2a76db3723af33d5e924"
 
 [suites.store-dirty-guard]
 "hylix::proofs::actual_public_write_guard_decodes_miss_and_holds_native_loan" = ["store-dirty/kani/positive.rs::actual_public_write_guard_decodes_miss_and_holds_native_loan", "store-dirty/kani/support.rs::guard_miss"]
 
 [suites.store-dirty-flush]
-"hylix::proofs::actual_guarded_edit_joins_dirty_flush_and_clean_retry" = ["store-dirty/kani/positive.rs::actual_guarded_edit_joins_dirty_flush_and_clean_retry", "store-dirty/kani/support.rs::guard_miss"]
+"hylix::proofs::actual_guarded_edit_joins_dirty_flush_and_clean_retry" = ["store-dirty/kani/positive.rs::actual_guarded_edit_joins_dirty_flush_and_clean_retry", "store-dirty/kani/support.rs::guard_miss", "store-dirty/kani/support.rs::flush_after_guard"]
+
+[suites.store-dirty-failure]
+"hylix::proofs::actual_miss_error_releases_native_loan_and_allows_retry" = ["store-dirty/kani/positive.rs::actual_miss_error_releases_native_loan_and_allows_retry", "store-dirty/kani/support.rs::failing_miss_and_retry"]
+
+[suites.store-dirty-decode-negative]
+"hylix::proofs::negative_public_miss_never_decodes" = ["store-dirty/kani/negative.rs::negative_public_miss_never_decodes", "store-dirty/kani/support.rs::guard_miss"]
+
+[suites.store-dirty-dirty-negative]
+"hylix::proofs::negative_natural_write_drop_discards_dirty_edit" = ["store-dirty/kani/negative.rs::negative_natural_write_drop_discards_dirty_edit", "store-dirty/kani/support.rs::guard_miss"]
