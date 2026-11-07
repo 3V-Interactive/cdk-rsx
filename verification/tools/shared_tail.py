@@ -111,10 +111,10 @@ def stage(output, suite, moved=False):
     for name, source in selected.items(): (output / 'fragments' / (name + '.rs')).write_text(source + '\n')
     body = '#![feature(allocator_api)]\n#![allow(dead_code)]\n'
     body += '#[cfg(not(all(target_pointer_width="64",target_endian="little")))] compile_error!("native64 little-endian required");\n'
-    body += 'include!(' + json.dumps(str(PROOFS / 'support.rs')) + ');\n'
+    body += 'mod selected {\ninclude!(' + json.dumps(str(PROOFS / 'support.rs')) + ');\n'
     body += '\n'.join('include!(' + json.dumps(str(output / 'fragments' / (name + '.rs'))) + ');' for name in selected)
     body += '\ninclude!(' + json.dumps(str(PROOFS / 'callers.rs')) + ');\n'
-    body += 'include!(' + json.dumps(str(PROOFS / ('moved.rs' if moved else SUITES[suite][0]))) + ');\nfn main() {}\n'
+    body += 'include!(' + json.dumps(str(PROOFS / ('moved.rs' if moved else SUITES[suite][0]))) + ');\n}\nfn main() {}\n'
     (output / 'main.rs').write_text(body)
     return {str(path.relative_to(output)): kani.sha(path) for path in output.rglob('*.rs')}
 
@@ -130,7 +130,7 @@ def manifest(suite):
     selectors = ['shared-tail/callers.rs::' + name for name in helpers]
     if suite == 'partial': selectors += ['shared-tail/support.rs::drop']
     return {'files': pin()['files'], 'suites': {'shared-tail-' + suite: {
-        harness: [*selectors, 'shared-tail/' + filename + '::' + harness]}}}
+        'selected::' + harness: [*selectors, 'shared-tail/' + filename + '::' + harness]}}}
 
 
 def product_obligations(output, suite):
@@ -179,7 +179,7 @@ def qualify(suite):
     staged = stage(output, suite)
     clauses = product_obligations(output, suite)
     authored = manifest(suite)
-    harness = SUITES[suite][1]
+    harness = 'selected::' + SUITES[suite][1]
     required = kani_obligations.required('shared-tail-' + suite, {harness}, manifest=authored)
     env = kani.environment()
     env.update(CARGO_HOME=str(kani.TEMP / 'shared-tail-kani-cargo-home'), CARGO_NET_OFFLINE='true',

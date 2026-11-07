@@ -46,7 +46,8 @@ class SharedTailTests(unittest.TestCase):
     def test_independent_source_assertions_and_covers_are_complete(self):
         for suite, (_, name, _) in lane.SUITES.items():
             with self.subTest(suite=suite):
-                obligations = kani_obligations.required('shared-tail-' + suite, {name}, manifest=lane.manifest(suite))[name]
+                qualified = 'selected::' + name
+                obligations = kani_obligations.required('shared-tail-' + suite, {qualified}, manifest=lane.manifest(suite))[qualified]
                 self.assertTrue(any(clause.category == 'cover' for clause in obligations))
                 self.assertGreater(len(obligations), 5)
                 checks = [clause.check() for clause in obligations]
@@ -74,7 +75,7 @@ class SharedTailTests(unittest.TestCase):
         authored = lane.manifest('origin')
         authored['files']['shared-tail/callers.rs'] = '0' * 64
         with self.assertRaisesRegex(RuntimeError, 'source obligations changed'):
-            kani_obligations.required('shared-tail-origin', {'actual_raw_origin'}, manifest=authored)
+            kani_obligations.required('shared-tail-origin', {'selected::actual_raw_origin'}, manifest=authored)
 
     def test_native_uses_actual_product_public_apis_and_natural_drops(self):
         source = (lane.PROOFS / 'native/main.rs').read_text()
