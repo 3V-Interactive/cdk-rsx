@@ -102,6 +102,7 @@ def annotated_build():
         #[invariant(sum(all.subsequence(0,produced.len()))+(if produced.len()==0{0}else{produced.len()-1})<=count@)]
         #[invariant(node_sequence(node,*storage)==input.subsequence(0,sum(all.subsequence(0,produced.len()))+(if produced.len()==0{0}else{produced.len()-1})))]
         #[invariant(next.contents()==input.subsequence(sum(all.subsequence(0,produced.len()))+(if produced.len()==0{0}else{produced.len()-1}),input.len()))]
+        #[invariant(produced.len()==all.len() ==> next.contents()==input.subsequence(count@,input.len()))]
         #[invariant(storage.fuel()>=before_storage.fuel()-sum(all.subsequence(0,produced.len())))]
         #[invariant(forall<id:u64> before_storage.live(id) ==> storage.live(id) && storage.sequence(id)==before_storage.sequence(id))]
         for (index, size) in sizes.into_iter().enumerate() {
@@ -137,7 +138,6 @@ def annotated_build():
             let entries_before_child=snapshot!(node.entries@);
             node.children
 ''',1)
-    body=body.replace('            proof_assert!(node.children@.len()==index@+1 && valid_node(node,*storage));\n        }', '            proof_assert!(node.children@.len()==index@+1 && valid_node(node,*storage));\n        }\n        proof_assert!(node.children@.len()==all.len());\n        proof_assert!(sum(all.subsequence(0,node.children@.len()))==sum(*all));\n        proof_assert!(next.contents()==input.subsequence(count@,input.len()));')
     body=body.replace('    storage.allocate_node(&node,fanout)','    proof_assert!(next.contents()==input.subsequence(count@,input.len()));\n    proof_assert!(inv(*storage) && inv(*next) && inv(node) && 4usize<=fanout && fanout<=32usize && fanout@%2==0);\n    proof_assert!(storage.valid() && storage.fuel()>0 && valid_node(node,*storage) && node.entries@.len()<fanout@);\n    storage.allocate_node(&node,fanout)')
     return (PROOFS/'build.rs').read_text().replace('BUILD_ATTRS',(PROOFS/'build.attrs').read_text()).replace('BUILD_BODY',body)
 
