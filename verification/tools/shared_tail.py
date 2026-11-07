@@ -140,8 +140,21 @@ def product_obligations(output, suite):
     selectors = [('building_impl', 'finish')]
     if suite == 'partial': selectors += [('building_impl', 'push')]
     if suite not in ('origin', 'partial'): selectors += [('append', 'append_from_reader')]
-    return [clause for name, function in selectors for clause in kani_obligations.source_obligations(
+    clauses = [clause for name, function in selectors for clause in kani_obligations.source_obligations(
         output / 'fragments' / (name + '.rs'), function)]
+    layout = output / 'fragments/layout.rs'
+    source = layout.read_text()
+    items = kani_obligations.function_tokens(source, 'layout')
+    positions = [index for index, token in enumerate(items) if token.text == 'debug_assert_eq']
+    kani.require(len(positions) == 1, 'Layout debug assertion changed')
+    index = positions[0]
+    args = kani_obligations.arguments(items[index + 3:kani_obligations.closing(items, index + 2)])
+    description = (kani_obligations.normalized('assertion failed:') + tuple(t.text for t in args[0])
+                   + ('=', '=') + tuple(t.text for t in args[1]))
+    start = items[index].offset
+    clauses.append(kani_obligations.Obligation(str(layout), source.count('\n', 0, start) + 1,
+        start - source.rfind('\n', 0, start), 'assertion', description))
+    return clauses
 
 
 def new_output(action):
@@ -207,7 +220,8 @@ def qualify(suite):
     if suite in NEGATIVES: kani.NEGATIVE_CONTROLS[key] = NEGATIVES[suite]
     summary = kani.validate_run(output, key, proc.returncode, manifest=authored)
     reports = json.loads((output / 'result.json').read_text())['verification_results']['results']
-    kani_obligations.validate(reports[0]['checks'], clauses, harness)
+    kani_obligations.validate(reports[0]['checks'], clauses + [clause for clause in required[harness]
+        if clause.category == 'cover'], harness)
     # Pin designated negative identity as well as its description.
     if suite in NEGATIVES:
         failed = [c for c in reports[0]['checks'] if c['status'] == 'Failure']
