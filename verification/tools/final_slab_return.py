@@ -21,7 +21,7 @@ import kani_obligations
 import native_witness
 import run_receipt
 import trusted_items
-from provider_resource import complete_item
+from rust_source import complete_item
 
 ROOT = kani.ROOT
 PROOFS = ROOT / 'verification/proofs/final-slab-return'

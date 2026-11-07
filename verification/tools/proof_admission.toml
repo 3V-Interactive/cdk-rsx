@@ -734,6 +734,14 @@ files."page-pool/shared/count_model.rs" = [
   ["trusted", "ceil32_model", "e2df8e7d8532b0150407c88a16a8751c532b7e36bc5ebac7379eb28b7405acc9", "Uncalled ordinary oracle erasure target; checked consumers use the source-bound producer law and component controls reject unchecked oracle calls."],
 ]
 
+files."final-slab-return/creusot/slab_projection.rs" = [
+  ["trusted", "slab_part_proof", "7b4887395a7b97494d2b8a1ed46c68741407555ef8c92ec2245c79b7d502ac22", "Native repr(C) same-parent Slab field loan and future frame; supplied exclusive parent permission, aliasing and provenance remain explicit TCB; no allocator or release postcondition."],
+  ["trusted", "slab_page_bytes_proof", "9fee0279b741e42e8ee9ce0aa7d3dd48a8141db10cf79cbb2777cc38d9cacfdb", "Native sequential same-parent complete payload byte loan; typed rejoin requires the complete byte view unchanged and null Slab links; ABI, aliasing and provenance remain explicit TCB."],
+  ["trusted", "slots_import", "c8e6864fbe6ef6818062c23c710d8a88fbc1849abf1da1f0adf4a1b4a698d673", "Exact production class-zero arithmetic import; fresh actual-source Kani geometry and origin pair covers all 28 slots and its designated false control; no ownership law."],
+  ["trusted", "span_order_import", "1dedc397a606b44afdaafcea0e16134589c94900fc757bff6c2082556b331fed", "Exact production class-zero span-order arithmetic import; refreshed Kani geometry and false control, without creating page or span authority."],
+  ["trusted", "span_base_import", "ff702980b4ff3f55699a5ae70484f2c9180fc3c08267241e67a7091386a84073", "Exact production class-zero mask and same-parent origin import; refreshed actual-source Kani all-28-slot origin checks and false control; raw provenance remains explicit TCB."],
+]
+
 # Explicit non-Kani populations captured by mixed-tool source manifests.
 [non_kani]
 "ashroot-stable-rows/native/main.rs" = "Complete-SDK native owning-carrier witness, not a Kani assertion population."
