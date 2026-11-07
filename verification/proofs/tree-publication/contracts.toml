@@ -1,0 +1,90 @@
+[methods]
+children_at = '''
+#[requires(valid(*self) && count@<=self.capacity@+1)]
+#[ensures(result@==8+count@*(self.key_bytes@+self.value_bytes@))]
+'''
+encoded_size = '''
+#[requires(valid(*self) && count@<=self.capacity@+1)]
+#[ensures(result@==size(*self,count,leaf))]
+'''
+key_offset = '''
+#[requires(valid(*self) && index@<=self.capacity@+1)]
+#[ensures(result@==8+index@*self.key_bytes@)]
+'''
+value_offset = '''
+#[requires(valid(*self) && count@<=self.capacity@+1 && index<=count)]
+#[ensures(result@==8+count@*self.key_bytes@+index@*self.value_bytes@)]
+'''
+empty_encoded = '''
+#[requires(valid(*self))]
+#[ensures(shape(*self,result) && result.count==0usize && result.leaf==leaf)]
+'''
+copy_entry = '''
+#[requires(valid(*self) && shape(*self,*source) && shape(*self,*target) && from<source.count && to<target.count)]
+#[ensures(shape(*self,^target) && (^target).count==target.count && (^target).leaf==target.leaf)]
+#[ensures(forall<i:Int> 0<=i && i<target.bytes@.len() ==> (^target).bytes@[i]==
+    if 8+to@*self.key_bytes@<=i && i<8+(to@+1)*self.key_bytes@ {source.bytes@[8+from@*self.key_bytes@+i-(8+to@*self.key_bytes@)]}
+    else if 8+target.count@*self.key_bytes@+to@*self.value_bytes@<=i && i<8+target.count@*self.key_bytes@+(to@+1)*self.value_bytes@ {source.bytes@[8+source.count@*self.key_bytes@+from@*self.value_bytes@+i-(8+target.count@*self.key_bytes@+to@*self.value_bytes@)]}
+    else {target.bytes@[i]})]
+'''
+copy_child = '''
+#[requires(valid(*self) && shape(*self,*source) && shape(*self,*target) && !source.leaf && !target.leaf && from<=source.count && to<=target.count)]
+#[ensures(shape(*self,^target) && (^target).count==target.count && (^target).leaf==target.leaf)]
+#[ensures(forall<i:Int> 0<=i && i<target.bytes@.len() ==> (^target).bytes@[i]==
+    if 8+target.count@*(self.key_bytes@+self.value_bytes@)+to@*16<=i && i<8+target.count@*(self.key_bytes@+self.value_bytes@)+(to@+1)*16
+    {source.bytes@[8+source.count@*(self.key_bytes@+self.value_bytes@)+from@*16+i-(8+target.count@*(self.key_bytes@+self.value_bytes@)+to@*16)]}
+    else {target.bytes@[i]})]
+'''
+truncate_encoded = '''
+#[requires(valid(*self) && shape(*self,*node) && count<=node.count)]
+#[ensures(shape(*self,^node) && (^node).count==count && (^node).leaf==node.leaf)]
+#[ensures(forall<q:Int,b:Int> 0<=q && q<count@ && 0<=b && b<self.key_bytes@ ==> key(*self,^node,q,b)==key(*self,*node,q,b))]
+#[ensures(forall<q:Int,b:Int> 0<=q && q<count@ && 0<=b && b<self.value_bytes@ ==> value(*self,^node,q,b)==value(*self,*node,q,b))]
+#[ensures(!node.leaf ==> forall<q:Int,b:Int> 0<=q && q<count@+1 && 0<=b && b<16 ==> child(*self,^node,q,b)==child(*self,*node,q,b))]
+#[ensures(forall<i:Int> 2<=i && i<8 ==> (^node).bytes@[i]==node.bytes@[i])]
+'''
+open_entry = '''
+#[requires(valid(*self) && shape(*self,*node) && node.count<=self.capacity && index<=node.count)]
+#[ensures(shape(*self,^node) && (^node).count@==node.count@+1 && (^node).leaf==node.leaf)]
+#[ensures(!node.leaf && index==0usize ==> forall<b:Int> 0<=b && b<16 ==> child(*self,^node,0,b)==child(*self,*node,0,b))]
+#[ensures(forall<i:Int> 2<=i && i<8 ==> (^node).bytes@[i]==node.bytes@[i])]
+'''
+write_encoded = '''
+#[requires(valid(*self) && shape(*self,*node) && node.count<=self.capacity)]
+#[requires(storage.image().get(block)!=None && storage.image().get(block).unwrap_logic().len()==self.node_bytes@)]
+#[ensures(result==Ok(()) && (^storage).room()==storage.room())]
+#[ensures((^storage).image().get(block)!=None && (^storage).image().get(block).unwrap_logic().len()==self.node_bytes@)]
+#[ensures((^storage).image().get(block)==Some(node.bytes@.concat(storage.image().get(block).unwrap_logic().subsequence(node.bytes@.len(),self.node_bytes@))))]
+#[ensures(forall<b:Block> b!=block ==> (^storage).image().get(b)==storage.image().get(b))]
+'''
+allocate_encoded = '''
+#[requires(valid(*self) && shape(*self,*node) && node.count<=self.capacity && storage.room()>0)]
+#[ensures((^storage).room()==storage.room()-1)]
+#[ensures(match result {Ok(block)=>nonnull(block) && !storage.image().contains(block)
+    && (^storage).image().get(block)!=None && (^storage).image().get(block).unwrap_logic().len()==self.node_bytes@
+    && (^storage).image().get(block).unwrap_logic().subsequence(0,node.bytes@.len())==node.bytes@
+    && (forall<b:Block> b!=block ==> (^storage).image().get(b)==storage.image().get(b)),Err(_)=>false})]
+'''
+place_promotion = '''
+#[requires(valid(*self) && shape(*self,*node) && !node.leaf && index<node.count)]
+#[requires(promoted.entry@.len()==self.key_bytes@+self.value_bytes@)]
+#[ensures(shape(*self,^node) && (^node).count==node.count && (^node).leaf==node.leaf)]
+#[ensures(forall<q:Int,b:Int> 0<=q && q<node.count@ && 0<=b && b<self.key_bytes@ ==> key(*self,^node,q,b)==if q==index@{promoted.entry@[b]}else{key(*self,*node,q,b)})]
+#[ensures(forall<q:Int,b:Int> 0<=q && q<node.count@ && 0<=b && b<self.value_bytes@ ==> value(*self,^node,q,b)==if q==index@{promoted.entry@[self.key_bytes@+b]}else{value(*self,*node,q,b)})]
+#[ensures(forall<q:Int,b:Int> 0<=q && q<node.count@+1 && 0<=b && b<16 ==> child(*self,^node,q,b)==if q==index@+1{promoted.right@[b]}else{child(*self,*node,q,b)})]
+'''
+split_overflow = '''
+#[requires(valid(*self) && shape(*self,left) && left.count@==self.capacity@+1 && storage.room()>0)]
+#[requires(storage.image().get(block)!=None && storage.image().get(block).unwrap_logic().len()==self.node_bytes@)]
+#[ensures((^storage).room()==storage.room()-1)]
+#[ensures(match result {Ok(p)=>p.entry@.len()==self.key_bytes@+self.value_bytes@ && nonnull(p.right) && !storage.image().contains(p.right)
+    && (forall<b:Int> 0<=b && b<self.key_bytes@ ==> p.entry@[b]==key(*self,left,self.degree@,b))
+    && (forall<b:Int> 0<=b && b<self.value_bytes@ ==> p.entry@[self.key_bytes@+b]==value(*self,left,self.degree@,b))
+    && (^storage).image().get(p.right)!=None && (^storage).image().get(p.right).unwrap_logic().len()==self.node_bytes@
+    && (^storage).image().get(block)!=None
+    && saved_shape(*self,(^storage).image().get(block).unwrap_logic(),self.degree@,left.leaf)
+    && saved_shape(*self,(^storage).image().get(p.right).unwrap_logic(),self.capacity@-self.degree@,left.leaf)
+    && row_slice(*self,(^storage).image().get(block).unwrap_logic(),self.degree@,left,0)
+    && row_slice(*self,(^storage).image().get(p.right).unwrap_logic(),self.capacity@-self.degree@,left,self.degree@+1)
+    && (forall<b:Block> b!=block && b!=p.right ==> (^storage).image().get(b)==storage.image().get(b)),Err(_)=>false})]
+'''
