@@ -7,8 +7,8 @@ fn zero_layouts(power: u8) {
     let scope = backend::Scope::install(&mut state);
     let plain = scope.allocate(layout, false);
     let zeroed = scope.allocate(layout, true);
-    assert!(plain.pointer.addr().get().is_multiple_of(alignment));
-    assert!(zeroed.pointer.addr().get().is_multiple_of(alignment));
+    assert!((plain.pointer.addr().get() & (alignment - 1)) == 0);
+    assert!((zeroed.pointer.addr().get() & (alignment - 1)) == 0);
     assert!(scope.counts() == (0, 0), "zero-sized entry never acquires physical storage");
     let next = Layout::from_size_align(0, 1).unwrap();
     let plain = plain.resize(next, false).ok().unwrap();

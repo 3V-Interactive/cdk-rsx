@@ -10,6 +10,6 @@ backend_deallocate = "3b6e9d3489ef7b9b5dd239b693e99a9bef63583a425df5f19537aafb2d
 backend_resize = "2e25ec182f4aaf081a4cbb444cf07df9d5b6468279e2948f0fcb3639d994ed6c"
 
 [files]
-"nyxus-allocator-entry/callers.rs" = "2aa07620d06a76a766cb05f8139ca54a8df5ceb33f68f02375238fd1f0d9b2a7"
+"nyxus-allocator-entry/callers.rs" = "4ab4550fef14fcb0cc6512d3d7c68ece6556b4cb9d987e01ef823c5d9b1d67b1"
 "nyxus-allocator-entry/context.rs" = "5ef73a77a65563e69daaad65b8b050e5ef36a63b5883cf1f0a17bf2bc7b12f1c"
 "nyxus-allocator-entry/harnesses.rs" = "d18122e325828956a6d09f2df0ad9fa6c71fa6a58c74afe3081fd4c170772c15"
