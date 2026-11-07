@@ -82,3 +82,34 @@ fn diagnostic_homogeneous_clean_provider() {
     drop(store); drop(directory); drop(image);
     kani::cover!(scalar == 255, "maximum clean provider frame is reachable");
 }
+
+#[kani::proof]
+#[kani::unwind(4)]
+fn diagnostic_supplied_entry_dirty_store() {
+    SNAPSHOT_DROPS.set(0);
+    let (directory, store) = backend::fixture_store(31);
+    let scalar: u8 = kani::any();
+    let ordinary_error: bool = kani::any();
+    let mut image = Image::new();
+    let block = image.allocate(2).unwrap();
+    image.write(block, 0, &[0,0]).unwrap();
+    let neighbor = image.allocate(2).unwrap();
+    image.write(neighbor, 0, &[0x45,0x67]).unwrap();
+    image.frame_begin(true).unwrap();
+    let entry = cdk_rsx_engine_hylix::supplied_entry(&mut image);
+    let result = scope::execute_write(&store, |s| {
+        s.cx.records.reserve_one();
+        let row = s.cx.records.publish_row(block, Row { scalar, edge: 0 })?;
+        row.dirty.set(true);
+        if ordinary_error { Err(Error::WrongOwner) } else { Ok(()) }
+    });
+    drop(entry);
+    image.frame_finish().unwrap();
+    assert!(result == if ordinary_error { Err(Error::WrongOwner) } else { Ok(()) }, "ordinary Store callback result survives complete dirty finish");
+    assert!(image.bytes[0] == [scalar,0] && image.bytes[1] == [0x45,0x67], "complete dirty finish writes its row and frames its neighbor");
+    assert!(SNAPSHOT_DROPS.get() == 1 && image.finishes == 1 && image.writes == 3, "complete dirty Store finish drops and flushes once before provider completion");
+    assert!(DROP_IN_STORE.get() && DROP_IN_PROVIDER.get(), "actual TLS guards cover complete dirty snapshot destruction");
+    scope::assert_quiescent();
+    drop(store); drop(directory); drop(image);
+    kani::cover!(scalar == 255 && ordinary_error, "maximum dirty row reaches ordinary Err through complete Store finish");
+}
