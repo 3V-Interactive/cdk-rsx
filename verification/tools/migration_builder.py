@@ -33,7 +33,7 @@ EXPECTED={name+'/proof.json':'vc_'+goal for name,goal in (
     ('model/impl_Node/leaf','leaf'),('model/interleave','interleave_S'),('model/sum','sum'),('model/power','power'),
     ('model/sum_step','sum_step'),('model/sum_nonnegative','sum_nonnegative'),
     ('model/sum_append','sum_append'),('model/sum_prefix','sum_prefix'),('model/node_frame','node_frame_S'),
-    ('model/interleave_frame','interleave_frame_S'),('model/append_branch','append_branch_S'),('model/sequence_join','sequence_join_T'),('model/suffix_first','suffix_first_T'),
+    ('model/interleave_frame','interleave_frame_S'),('model/append_branch','append_branch_S'),('model/sequence_join','sequence_join_T'),('model/suffix_first','suffix_first_T'),('model/prefix_separator','prefix_separator'),('model/stream_suffix','stream_suffix'),
     ('proof/checked_bounds','checked_bounds'),('model/power_geometry','power_geometry'),('proof/child_shapes','child_shapes'),('proof/widen_counts','widen_counts'),('proof/child_count','child_count'),('proof/quotient_values','quotient_values'),('proof/checked_sizes','checked_sizes'),
     ('proof/joined_distribution','joined_distribution'),('proof/uniform_sum','uniform_sum'),('proof/distribution_sum','distribution_sum'),
     ('proof/checked_build',"checked_build_S'0"),
@@ -76,6 +76,7 @@ def annotated_build():
         #[invariant(next.valid() && storage.valid())]
         #[invariant(*storage==*before_storage)]
         #[invariant(node.children@.len()==0 && node.entries@.len()==produced.len())]
+        #[invariant(node.entries@.len()<fanout@)]
         #[invariant(node.entries@==input.subsequence(0,produced.len()))]
         #[invariant(next.contents()==input.subsequence(produced.len(),input.len()))]
         for _ in 0..count {''')
@@ -89,6 +90,7 @@ def annotated_build():
         #[invariant(produced.len()<=all.len())]
         #[invariant(node.children@.len()==produced.len())]
         #[invariant(node.entries@.len()==if produced.len()==0 {0} else {produced.len()-1})]
+        #[invariant(node.entries@.len()<fanout@)]
         #[invariant(0<=sum(all.subsequence(0,produced.len())))]
         #[invariant(sum(all.subsequence(0,produced.len()))+(if produced.len()==0{0}else{produced.len()-1})<=count@)]
         #[invariant(node_sequence(node,*storage)==input.subsequence(0,sum(all.subsequence(0,produced.len()))+(if produced.len()==0{0}else{produced.len()-1})))]
@@ -109,14 +111,22 @@ def annotated_build():
                 proof_assert!({sequence_join(*input,*prefix,1);next.contents()==input.subsequence(*prefix+1,input.len())});''')
     body=body.replace('                .push(checked_build(fanout,height - 1,size,false,next,storage));','''                .push(checked_build(fanout,height - 1,size,false,next,storage));
             proof_assert!(node.entries@==*entries_before_child);
+            proof_assert!(node.children@==old_node.children@.push_back(node.children@[index@]));
+            ghost!{stream_suffix(input.into_ghost().into_inner(),stream_before_child.into_ghost().into_inner(),snapshot!(next.contents()).into_ghost().into_inner(),snapshot!(*prefix+(if index==0usize{0}else{1})).into_ghost().into_inner(),snapshot!(size@).into_ghost().into_inner());};
+            proof_assert!(next.contents()==input.subsequence(sum(all.subsequence(0,index@+1))+index@,input.len()));
             proof_assert!({node_frame(*old_node,*current_storage,*storage);node_sequence(*old_node,*storage)==node_sequence(*old_node,*current_storage)});
             proof_assert!(storage.sequence(node.children@[index@])==input.subsequence(*prefix+(if index==0usize{0}else{1}),*prefix+(if index==0usize{0}else{1})+size@));
             proof_assert!(index>0usize ==> node.entries@[index@-1]==input[*prefix]);
             proof_assert!({if index>0usize {append_branch(old_node.entries@,old_node.children@,node.entries@[index@-1],node.children@[index@],*storage);} true});
             proof_assert!({sequence_join(*input,*prefix+(if index==0usize{0}else{1}),size@); true});
+            if index>0usize {ghost!{prefix_separator(input.into_ghost().into_inner(),prefix.into_ghost().into_inner(),snapshot!(size@).into_ghost().into_inner());};}
+            proof_assert!(node_sequence(node,*storage)==if index==0usize {storage.sequence(node.children@[index@])} else {node_sequence(*old_node,*storage).concat(Seq::singleton(input[*prefix])).concat(storage.sequence(node.children@[index@]))});
             proof_assert!(node_sequence(node,*storage).ext_eq(input.subsequence(0,sum(all.subsequence(0,index@+1))+index@)));
             proof_assert!(node.children@.len()==index@+1 && valid_node(node,*storage));''')
     body=body.replace('            node.children\n', '''            proof_assert!(index>0usize ==> node.entries@[index@-1]==input[*prefix]);
+            proof_assert!(node.entries@==if index==0usize {old_node.entries@} else {old_node.entries@.push_back(input[*prefix])});
+            proof_assert!(next.contents()==input.subsequence(*prefix+(if index==0usize{0}else{1}),input.len()));
+            let stream_before_child=snapshot!(next.contents());
             let entries_before_child=snapshot!(node.entries@);
             node.children
 ''',1)
