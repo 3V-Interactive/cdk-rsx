@@ -67,5 +67,9 @@ servers, state and leases.
 
 ## Integration status
 
-Planning/provisioning; no batch-12 result is qualified yet. The previous reviewed
-checkpoint is [batch 11](parallel-batch11.md).
+The first four workers are active. All thirteen isolated worktrees and SDK
+clones were provisioned from plan commit
+`42653b2b4e98e3f829b4f657b4fdf6cf7b487635`, with separate mutable proof/native
+caches and the same admitted immutable tools. The remaining nine lanes are
+queued behind independent review and worker availability. No batch-12 result
+is qualified yet. The previous reviewed checkpoint is [batch 11](parallel-batch11.md).
