@@ -101,6 +101,15 @@ remain historical. All 262 focused integration tests pass. The Hylix, tree and
 generated-owner synthetic native fixtures use private provisioned SDK boundaries;
 integration setup fixes leave qualified proof/runner algorithms unchanged.
 All producer and unit-only worktrees, SDK clones, branches and generated evidence
-were removed after review. The complete verification-tool suite and final
-repository checks are the remaining integration checks. No product implementation
-changed. Runtime-fix counter: **2**.
+were removed after review. The complete verification-tool suite passes **1,256
+tests** in 460.989 seconds at clean integration source
+`0467a2c0f29fd5df9bd36f020f6b72d198936c0e` and the unchanged SDK pin above.
+Documentation links, research indexes and whitespace checks pass. No product
+implementation changed. Runtime-fix counter: **2**.
+
+The first full-suite attempt exposed a shared test fixture iterating component
+registrations against the common Kani inventory. The test now selects its own
+manifest and explicitly exercises coexistence with a component registration;
+the combined 67-test reproduction passes. This test-only integration repair
+changes no proof admission or runtime behavior, and the complete clean replay
+above includes it. Original qualified producer identities remain authoritative.
