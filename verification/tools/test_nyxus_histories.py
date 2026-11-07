@@ -39,6 +39,8 @@ class PrivateTests(unittest.TestCase):
         self.temp = Path(self.folder.name)
         self.stack = ExitStack()
         self.addCleanup(self.stack.close)
+        self.stack.enter_context(patch.dict(lane.kani.EXPECTED_HARNESSES))
+        self.stack.enter_context(patch.dict(lane.kani.NEGATIVE_CONTROLS))
         self.mock(lane.subprocess, 'Popen', side_effect=AssertionError('no subprocesses in admission units'))
         self.mock(lane.subprocess, 'run', side_effect=AssertionError('no proof/compiler/native jobs in admission units'))
         self.mock(lane.creusot, 'INSTALL', new=self.temp / 'private-creusot')
@@ -259,7 +261,9 @@ class ComponentAdmissionTests(PrivateTests):
             if action == 'raw-place-open': log += '#[erasure] expression (read)\ntarget expression (Assign(Plain))\n'
             return log
         if action == 'raw-source-open':
-            return 'error: Dereference of a raw pointer is forbidden in creusot\n(*page).live_spans += 1;\nerror: could not compile `nyxus-histories` (lib) due to 1 previous error\nError: Compilation failed\n'
+            return ('error: Dereference of a raw pointer is forbidden in creusot: '
+                'use `creusot_std::ghost::perm::Perm<*const T>` instead\n'
+                '(*page).live_spans += 1;\nerror: could not compile `nyxus-histories` (lib) due to 1 previous error\nError: Compilation failed\n')
         text = lane.checked_texts(action)['ledger.rs']
         line = next(n for n, row in enumerate(text.splitlines(), 1) if 'let moved_twice = first_ticket;' in row)
         return 'error[E0382]: use of moved value: `first_ticket`\n --> src/ledger.rs:' + str(line) + ':1\nerror: could not compile `nyxus-histories` (lib) due to 1 previous error\nError: Compilation failed\n'
