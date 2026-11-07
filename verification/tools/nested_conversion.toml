@@ -1,0 +1,35 @@
+[files]
+"nested-conversion/kani/adopt.rs" = "f7b9a3bb111ce1ba2c00db3e8597f6fc6ad956a662d525ff8989ad3190b2155f"
+"nested-conversion/kani/dispatch_negative.rs" = "da044fefdd7f5292fd12908f25b9d014bfb209a3e4bf47ae8446af0098ad5631"
+"nested-conversion/kani/dynamic.rs" = "90d3fb16f3689726cf3f82d9367096fac974dfc76fbccf833fb242cf87297864"
+"nested-conversion/kani/index.rs" = "6d8ee4c65935b634ce5ca59ad280cd2e7e05bd21e83118443dd2262dde7cd841"
+"nested-conversion/kani/map.rs" = "b9cb93d90818a48bca9a011377510ef11c687087282e8e53258d7ab48dd58342"
+"nested-conversion/kani/negative.rs" = "02651246c8df3480e52946edc1fde575d6aa98a79a37e10cfa7a37d2f9b8df53"
+"nested-conversion/kani/phase.rs" = "a27bb519a874d1af46b7a79f608d5194ed20b1218550891aa914952fc3c18119"
+"nested-conversion/kani/retire.rs" = "89f8ad0cd599f9f34aa736bef8d00d55560244cab518d04e8382a2c09e865e9a"
+"nested-conversion/kani/scope.rs" = "6ac255476ff264944e162df7b60304c1922ee09a464d06c249089d87dab5b36b"
+"nested-conversion/kani/support.rs" = "3969552d81501b8b380422b8b28c234b0c201d0d5e3903d15144c7655d3abd95"
+
+[suites.nested-conversion-adopt-research]
+"proofs::actual_child_map_adopts_the_exact_owning_index" = ["nested-conversion/kani/adopt.rs::actual_child_map_adopts_the_exact_owning_index", "nested-conversion/kani/support.rs::adopt_index", "nested-conversion/kani/map.rs::fixture_seed"]
+
+[suites.nested-conversion-index]
+"proofs::actual_post_owner_checks_move_exact_key_allocation" = ["nested-conversion/kani/index.rs::actual_post_owner_checks_move_exact_key_allocation", "nested-conversion/kani/support.rs::move_index_only", "nested-conversion/kani/map.rs::fixture_seed"]
+
+[suites.nested-conversion-commit-dynamic-research]
+"proofs::actual_dynamic_target_dispatch_research" = ["nested-conversion/kani/dynamic.rs::actual_dynamic_target_dispatch_research", "nested-conversion/kani/support.rs::dynamic_join"]
+
+[suites.nested-conversion-phase]
+"proofs::actual_child_commit_preserves_target_and_rewrites_pending" = ["nested-conversion/kani/phase.rs::actual_child_commit_preserves_target_and_rewrites_pending", "nested-conversion/kani/support.rs::commit_phase"]
+
+[suites.nested-conversion-retire]
+"proofs::checked_pending_target_retires_real_nonunit_owner" = ["nested-conversion/kani/retire.rs::checked_pending_target_retires_real_nonunit_owner", "nested-conversion/kani/support.rs::retire_target", "nested-conversion/kani/scope.rs::checked_release"]
+
+[suites.nested-conversion-key-negative]
+"proofs::negative_moved_key_retires_with_old_source" = ["nested-conversion/kani/negative.rs::negative_moved_key_retires_with_old_source", "nested-conversion/kani/support.rs::move_index_only", "nested-conversion/kani/map.rs::fixture_seed"]
+
+[suites.nested-conversion-retire-negative]
+"proofs::negative_checked_target_drop_is_omitted" = ["nested-conversion/kani/negative.rs::negative_checked_target_drop_is_omitted", "nested-conversion/kani/support.rs::retire_target", "nested-conversion/kani/scope.rs::checked_release"]
+
+[suites.nested-conversion-dispatch-negative]
+"proofs::negative_precommit_callback_cannot_use_target_specialization" = ["nested-conversion/kani/dispatch_negative.rs::negative_precommit_callback_cannot_use_target_specialization", "nested-conversion/kani/scope.rs::checked_release"]
