@@ -1,33 +1,33 @@
 use super::*;
 #[erasure(super::bounds_source)]
 #[requires(4usize<=fanout && fanout<=32usize && fanout@%2==0 && height<=31usize)]
-#[requires(fanout@.pow(height@+1)<=u128::MAX@)]
-#[ensures(result.0@==(fanout@/2).pow(height@+1)-1 && result.1@==fanout@.pow(height@+1)-1)]
+#[requires(power(fanout@,height@+1)<=u128::MAX@)]
+#[ensures(result.0@==power(fanout@/2,height@+1)-1 && result.1@==power(fanout@,height@+1)-1)]
 #[ensures(0u128<result.0 && result.0<=result.1)]
 BOUNDS_ITEM
 
 #[logic(open)]
 pub fn shape(fanout:usize,height:usize,count:u64,root:bool)->bool {
     pearlite! {4<=fanout@ && fanout@<=32 && fanout@%2==0 && height@<=31
-        && fanout@.pow(height@+1)<=u128::MAX@
-        && count@<=fanout@.pow(height@+1)-1
-        && (if root { if height==0usize {true} else {fanout@.pow(height@)<=count@} }
-            else {(fanout@/2).pow(height@+1)-1<=count@})
-        && (height==0usize || fanout@.pow(height@)<=18446744073709551616) }
+        && power(fanout@,height@+1)<=u128::MAX@
+        && count@<=power(fanout@,height@+1)-1
+        && (if root { if height==0usize {true} else {power(fanout@,height@)<=count@} }
+            else {power(fanout@/2,height@+1)-1<=count@})
+        && (height==0usize || power(fanout@,height@)<=18446744073709551616) }
 }
 #[logic]
 #[requires(2<=base && 0<=exponent && exponent<=32)]
-#[ensures(1<=base.pow(exponent))]
-#[ensures(base.pow(exponent)<= (base*2).pow(exponent))]
-#[ensures(0<exponent ==> base.pow(exponent-1)<=base.pow(exponent))]
-#[ensures(0<exponent ==> 2*base.pow(exponent-1)<=base.pow(exponent))]
+#[ensures(1<=power(base,exponent))]
+#[ensures(power(base,exponent)<= power(base*2,exponent))]
+#[ensures(0<exponent ==> power(base,exponent-1)<=power(base,exponent))]
+#[ensures(0<exponent ==> 2*power(base,exponent-1)<=power(base,exponent))]
 #[variant(exponent)]
 pub fn power_geometry(base:Int,exponent:Int) {
     pearlite! {
         if exponent>0 {
             power_geometry(base,exponent-1);
-            proof_assert!(base.pow(exponent)==base*base.pow(exponent-1));
-            proof_assert!((base*2).pow(exponent)==(base*2)*(base*2).pow(exponent-1));
+            proof_assert!(power(base,exponent)==base*power(base,exponent-1));
+            proof_assert!(power(base*2,exponent)==(base*2)*power(base*2,exponent-1));
         }
     }
 }

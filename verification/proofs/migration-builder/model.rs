@@ -3,6 +3,11 @@ use creusot_std::prelude::*;
 // Typed row/stream and successful target-storage contracts. No byte codec,
 // allocator, physical owner or source-node reuse theorem is asserted here.
 pub type Row = (u64,u64);
+#[logic(open)]
+#[variant(exponent)]
+pub fn power(base:Int,exponent:Int)->Int {
+    pearlite! {if exponent<=0 {1} else {base*power(base,exponent-1)}}
+}
 pub struct Node { pub entries:Vec<Row>, pub children:Vec<u64> }
 impl Node {
         #[ensures(result.entries@.len()==0 && result.children@.len()==0)]
@@ -43,7 +48,8 @@ pub fn valid_node<S:StoreModel>(node:Node,storage:S)->bool {
 pub fn interleave<S:StoreModel>(entries:Seq<Row>,children:Seq<u64>,storage:S)->Seq<Row> {
     pearlite! { if children.len()==0 {entries}
         else if entries.len()==0 {storage.sequence(children[0])}
-        else { storage.sequence(children[0]).concat(Seq::singleton(entries[0])).concat(interleave(entries.tail(),children.tail(),storage)) } }
+        else { interleave(entries.subsequence(0,entries.len()-1),children.subsequence(0,children.len()-1),storage)
+            .concat(Seq::singleton(entries[entries.len()-1])).concat(storage.sequence(children[children.len()-1])) } }
 }
 #[logic(open)]
 pub fn node_sequence<S:StoreModel>(node:Node,storage:S)->Seq<Row> {
@@ -114,28 +120,17 @@ pub fn node_frame<S:StoreModel>(node:Node,before:S,after:S) {
 #[ensures(interleave(entries,children,before)==interleave(entries,children,after))]
 #[variant(children.len())]
 pub fn interleave_frame<S:StoreModel>(entries:Seq<Row>,children:Seq<u64>,before:S,after:S) {
-    pearlite! { if children.len()>0 && entries.len()>0 {interleave_frame(entries.tail(),children.tail(),before,after);} }
+    pearlite! { if children.len()>0 && entries.len()>0 {
+        interleave_frame(entries.subsequence(0,entries.len()-1),children.subsequence(0,children.len()-1),before,after);
+    } }
 }
 #[logic]
 #[requires(children.len()==entries.len()+1)]
 #[ensures(interleave(entries.push_back(entry),children.push_back(child),storage)==interleave(entries,children,storage).concat(Seq::singleton(entry)).concat(storage.sequence(child)))]
-#[variant(entries.len())]
 pub fn append_branch<S:StoreModel>(entries:Seq<Row>,children:Seq<u64>,entry:Row,child:u64,storage:S) {
     pearlite! {
-        if entries.len()>0 {
-            proof_assert!(entries.push_back(entry)[0]==entries[0] && children.push_back(child)[0]==children[0]);
-            proof_assert!(entries.push_back(entry).tail().ext_eq(entries.tail().push_back(entry)));
-            proof_assert!(children.push_back(child).tail().ext_eq(children.tail().push_back(child)));
-            append_branch(entries.tail(),children.tail(),entry,child,storage);
-            proof_assert!(interleave(entries.push_back(entry),children.push_back(child),storage)==
-                storage.sequence(children[0]).concat(Seq::singleton(entries[0])).concat(interleave(entries.tail().push_back(entry),children.tail().push_back(child),storage)));
-            proof_assert!(interleave(entries,children,storage)==
-                storage.sequence(children[0]).concat(Seq::singleton(entries[0])).concat(interleave(entries.tail(),children.tail(),storage)));
-            proof_assert!(interleave(entries.push_back(entry),children.push_back(child),storage).ext_eq(interleave(entries,children,storage).concat(Seq::singleton(entry)).concat(storage.sequence(child))));
-        } else {
-            proof_assert!(entries.push_back(entry).tail().len()==0);
-            proof_assert!(children.push_back(child).tail().len()==1 && children.push_back(child).tail()[0]==child);
-        }
+        proof_assert!(entries.push_back(entry).subsequence(0,entries.len()).ext_eq(entries));
+        proof_assert!(children.push_back(child).subsequence(0,children.len()).ext_eq(children));
     }
 }
 #[logic]
