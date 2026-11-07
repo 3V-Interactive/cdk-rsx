@@ -66,10 +66,14 @@ pub fn two_rows_and_exterior_witness() {
 }
 // Sole private success-path std Result::map_err leaf. The borrow adapter above
 // proves Ok, so the stateless error-conversion closure is never invoked.
+trait BorrowCarrier {}
+impl<'a> BorrowCarrier for &'a mut Entries {}
+trait BorrowError {}
+impl BorrowError for Error {}
 extern_spec! {
-    impl<'a> std::result::Result<&'a mut Entries,Error> {
-        #[requires(exists<loan:&mut Entries> self==Ok(loan))]
-        #[ensures(forall<loan:&mut Entries> self==Ok(loan) ==> result==Ok(loan))]
-        fn map_err<F,O:FnOnce(Error)->F>(self,op:O)->std::result::Result<&'a mut Entries,F>;
+    impl<T:BorrowCarrier,E:BorrowError> std::result::Result<T,E> {
+        #[requires(exists<loan:T> self==Ok(loan))]
+        #[ensures(forall<loan:T> self==Ok(loan) ==> result==Ok(loan))]
+        fn map_err<F,O:FnOnce(E)->F>(self,op:O)->std::result::Result<T,F>;
     }
 }
