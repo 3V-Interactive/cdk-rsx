@@ -59,8 +59,8 @@ def selected():
  # Only lexical bindings move to explicit state fields. The inverse must
  # recover the complete original callback bytes, including all error paths.
  names=('rows','visited','null_rows','nullifies','affected','bytes','edges','refusal')
- projected=re.sub(r'\b('+ '|'.join(names)+r')\b',lambda m:'state.'+m[0],original)
- restored=projected
+ projected=re.sub(r'\b('+ '|'.join(names)+r')\b',lambda m:'state.'+m[0],original).replace('<K>','<u8>')
+ restored=projected.replace('<u8>','<K>')
  for name in names:restored=restored.replace('state.'+name,name)
  require(restored==original,'callback state projection changed original bytes')
  start=plan.index('let nullifies = nullifies\n');end=plan.index(';\n    Ok(Plan',start)+1
