@@ -12,7 +12,7 @@ unsafe impl hylix::ModuleMemory for Module {type HylixData=u64;}
 const KEY:MemoryKey<Module>=unsafe{MemoryKey::new()};
 fn main(){
     let value:u64=std::env::args().nth(1).unwrap().parse().unwrap();
-    let arena=Arena::format(VecMemory::new()).unwrap();
+    let arena=Arena::format(VecMemory::new(),[41;32]).unwrap();
     let store=Store::default().with_hylix(arena).unwrap();
     let actor=store.install(&KEY,|scope|hylix::create(scope,&KEY,17)).unwrap();
     let error=actor.with(|scope,root|{
