@@ -18,14 +18,15 @@ SDK = lower.SDK
 STORE = lower.STORE
 PROOFS = ROOT / 'verification/proofs/store-completion'
 MANIFEST = Path(__file__).with_suffix('.toml')
-SUITES = {'natural': ('positive.rs', 'actual_single_snapshot_natural_context_cleanup')}
+SUITES = {'natural-research': ('positive.rs', 'actual_single_snapshot_natural_context_cleanup'), 'destructor': ('drop.rs', 'actual_nonempty_context_destructor')}
 NEGATIVES = {}
 SCOPE = ('native64 exact retained-directory Store projection, Global allocator, native Store and provider TLS, '
     'actual Context finish, Active exit and natural Context/Store/directory destruction; concrete inert-Drop Row; '
     'no native Core/BTreeMap, general module tree, Nyxus allocator, Wasm ABI or IC theorem. ')
-SCOPES = {'natural': 'One supplied decoded clean Row and valid distinct record identity; complete actual execute_write '
+SCOPES = {'natural-research': 'One supplied decoded clean Row and valid distinct record identity; complete actual execute_write '
     'and FrameRecords.finish with natural owning cleanup; no provider required or entered, no miss decode/public guards; unwind4.'}
 
+SCOPES['destructor'] = 'One actual nonempty Context natural destructor without calling finish; supplied decoded clean Row, actual owning Box/Vec/RefCell and retained directory destruction, no Active entry or provider; unwind4.'
 
 def scope_for(suite):
     return SCOPE + SCOPES[suite]
@@ -60,7 +61,7 @@ def staged(suite):
 
 
 def body_files():
-    files, _ = staged('natural')
+    files, _ = staged('destructor')
     files['main.rs'] = replace_once(files['main.rs'].decode(),
         '                entry.value.flush(entry.block)?;', '                // mutation: cache flush omitted').encode()
     return files
@@ -83,12 +84,12 @@ def body_control():
     require(run_receipt.checkout(ROOT)==checkout,'checkout changed before body admission')
     receipt=run_receipt.write(ROOT,output,{'sources':before,'staged':files,'control':'resealed actual cache flush'})
     try:
-        verify_stage(output,'natural')
+        verify_stage(output,'destructor')
     except RuntimeError as error:
         require(str(error)=='Store completion: exact selected source changed','unrelated body rejection')
         receipt.verify()
         require(snapshot(paths)==before,'body input changed')
-        digest=seal(output,{'kind':'body','suite':'natural','status':'EXPECTED_SOURCE_REJECTION'})
+        digest=seal(output,{'kind':'body','suite':'destructor','status':'EXPECTED_SOURCE_REJECTION'})
         print('STORE_RECORDS_BODY_REJECTION',output,digest,flush=True)
         return output,digest
     raise RuntimeError('changed cache flush body admitted')
@@ -204,7 +205,7 @@ def reconsume(output, expected_seal):
     require(snapshot(sources()) == inputs['sources'], 'source changed')
     run_receipt.verify_staged(output, inputs['staged'])
     if record['kind'] == 'body':
-        require(record['suite'] == 'natural' and record['status'] == 'EXPECTED_SOURCE_REJECTION'
+        require(record['suite'] == 'destructor' and record['status'] == 'EXPECTED_SOURCE_REJECTION'
             and inputs['control'] == 'resealed actual cache flush', 'body metadata changed')
         require(all(run_receipt.regular(output / name) and (output / name).read_bytes() == contents
             for name, contents in body_files().items()), 'body is not exact designated cache-flush mutation')
