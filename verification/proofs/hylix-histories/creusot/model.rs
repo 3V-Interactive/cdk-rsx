@@ -47,11 +47,24 @@ fn geometry(m:FMap<Int,Slab>,islands:Seq<(u64,u64)>,end:u64)->bool {
 #[logic(open(self))]
 fn replacement(m:FMap<Int,Slab>,old:u64,at:u64,s:Slab)->bool {
     pearlite! {active(m,old@) && m.contains(at@) && !active(m,at@) && old!=at
-        && old!=0u64 && at!=0u64 && m[old@].counter==COUNTER_MAX && extent_same(m[old@],s)
+        && old!=0u64 && at!=0u64 && extent_same(m[old@],s)
         && (s.before!=0u64 ==> active(m,s.before@) && s.before!=old && s.before!=at)
         && (s.after!=0u64 ==> active(m,s.after@) && s.after!=old && s.after!=at)
         && (s.before==0u64 || s.after==0u64 || s.before!=s.after)}
 }
+// Physical interval metadata follows the same extents through one key rename.
+// This law has no byte/provider authority and no cache premise.
+#[requires(geometry(*m,*islands,end))]
+#[requires(active(*m,old@) && !active(*m,at@) && old!=at)]
+#[requires(forall<k:Int> n.contains(k)==m.contains(k))]
+#[requires(forall<k:Int> active(*n,k)==(k==at@ || (k!=old@ && active(*m,k))))]
+#[requires(forall<k:Int> active(*n,k) ==> (if k==at@ {
+    n[k].base==m[old@].base && n[k].span==m[old@].span
+ } else {n[k].base==m[k].base && n[k].span==m[k].span}))]
+#[ensures(geometry(*n,*islands,end))]
+fn geometry_transport(m:Snapshot<FMap<Int,Slab>>,n:Snapshot<FMap<Int,Slab>>,
+    islands:Snapshot<Seq<(u64,u64)>>,old:u64,at:u64,end:u64) {}
+
 // The metadata shape law is independent of the read/write algorithm below.
 #[requires(links(*m) && geometry(*m,*islands,end) && replacement(*m,old,at,s))]
 #[ensures(links(published(*m,old,at,s)))]
@@ -69,4 +82,6 @@ fn replacement_law(m:Snapshot<FMap<Int,Slab>>,islands:Snapshot<Seq<(u64,u64)>>,o
     final_map[k].base==m[old@].base && final_map[k].span==m[old@].span
  } else {final_map[k].base==m[k].base && final_map[k].span==m[k].span}));
  proof_assert!(forall<k:Int> active(*m,k) && k!=old@ ==> m[k].base!=m[old@].base);
+ proof_assert!(forall<k:Int> final_map.contains(k)==m.contains(k));
+ geometry_transport(m,final_map,islands,old,at,end);
 }

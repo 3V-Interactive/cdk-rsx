@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Actual Hylix decoded-cache methods over an explicit exclusive byte-provider seam."""
+"""Source-linked Hylix descriptor-map relinking with explicit physical seams."""
 from pathlib import Path
 import argparse
 import datetime
@@ -91,7 +91,8 @@ def inputs(native=False):
     paths = [ARENA, LIB, *MEMORY, SDK / 'rust-toolchain.toml', MANIFEST,
              *[p for p in (ROOT / 'verification/tools').iterdir()
                if p.is_file() and p.suffix in ('.py', '.toml', '.nix', '.patch')],
-             *[p for p in PROOFS.rglob('*') if p.is_file()]]
+             *[p for p in PROOFS.rglob('*') if p.is_file()],
+             *[creusot.PROOF_DIR/n for n in ('Cargo.toml','Cargo.lock','why3find.json')]]
     if native:
         paths += [ROOT / 'tools/env.sh', SDK / 'tools/env.sh', SDK / '.cargo/config.toml']
         names = subprocess.check_output(['git', '-C', str(ROOT / 'cdk-rsx'), 'ls-files', 'ver1'], text=True).splitlines()
@@ -268,159 +269,132 @@ def body_control():
  raise RuntimeError('altered extent successor admitted')
 
 
-def native_case(stdout, stderr, code, name):
-    expected = 'arena::allocator_tests::' + name
-    kani.require(type(code) is int and code == 0 and not stderr
-                 and '\nrunning 1 test\n' in stdout
-                 and ('test ' + expected + ' ... ok\n') in stdout
-                 and re.search(r'^test result: ok\. 1 passed; 0 failed; 0 ignored; 0 measured; '
-                               r'\d+ filtered out; finished in [0-9.]+s$', stdout, re.M),
-                 'Full-SDK native cache test did not execute exactly its declared case: ' + expected)
+
+NATIVE_CASES=(
+ ('lib','arena::allocator_tests::counter_exhaustion_seals_live_slab_and_replaces_its_identity_on_reuse'),
+ ('lib','arena::allocator_tests::cached_tokens_cannot_resurrect_from_imitated_headers_after_empty_slab_coalescing'),
+ ('arena','mixed_reuse_resize_and_reopen_preserves_all_live_blocks'),
+ ('slab_reuse','coalesces_both_neighbors_then_splits_without_growing_or_touching_live_bytes'),
+ ('slab_reuse','metadata_islands_remain_protected_and_descriptor_slots_reuse_after_churn'),
+ ('slab_reuse','every_coalescing_io_failure_after_mutation_aborts_and_host_snapshot_restores'))
+NATIVE_SCOPE=('six finite complete-SDK actual Arena tests: exhausted generation identity, stale-token refusal, '
+ 'split/coalesce live-byte frames, protected metadata islands and descriptor reuse, resize/reopen, '
+ 'and post-mutation I/O abort with independent host-snapshot restoration; no universal physical history, '
+ 'map-to-cache refinement, allocation-origin authority or IC rollback theorem')
 
 
-def native_artifact(output, rows):
-    manifest = SDK / 'crates/cdk-rsx-engine-hylix/Cargo.toml'
-    artifacts = [row for row in rows if row.get('reason') == 'compiler-artifact'
-                 and row.get('executable') and row.get('manifest_path') == str(manifest)
-                 and row['target']['name'] == 'cdk_rsx_engine_hylix'
-                 and row['target']['src_path'] == str(LIB)
-                 and row['target']['kind'] == ['lib'] and row['profile']['test'] is True]
-    kani.require(len(artifacts) == 1, 'Native cache build lacks one exact Hylix lib-test binary')
-    artifact = Path(artifacts[0]['executable'])
-    prefix = output / 'target' / kani.PIN['target'] / 'debug/build/cdk-rsx-engine-hylix'
-    kani.require(artifact.is_relative_to(prefix), 'Native Hylix test binary leaves owned target')
-    relative = artifact.relative_to(prefix).as_posix()
-    kani.require(re.fullmatch(r'([0-9a-f]{16})/out/cdk_rsx_engine_hylix-\1', relative) is not None,
-                 'Native Hylix binary differs from pinned content-Cargo artifact layout')
-    return artifact
+def process_record(output,label,command,env,cap,cwd=None,expected=0):
+ cwd=output if cwd is None else cwd
+ data=json.loads((output/(label+'.process.json')).read_text())
+ kani.require(data=={'command':command,'cwd':str(cwd),'environment':dict(env),'returncode':expected,
+  'capped':False,'timeout_seconds':cap} and type(data['returncode']) is int
+  and type(data['timeout_seconds']) is int and type(data['capped']) is bool
+  and (output/(label+'.exit')).read_text()==str(expected)+'\n',
+  'Hylix histories actual process differs from canonical declaration: '+label)
+ kani.require((output/(label+'.log')).read_text()==(output/(label+'.stdout')).read_text()
+  +(output/(label+'.stderr')).read_text(),'Hylix histories process log differs: '+label)
+
+
+def native_case(stdout,stderr,code,name):
+ kani.require(type(code) is int and code==0 and not stderr and '\nrunning 1 test\n' in stdout
+  and ('test '+name+' ... ok\n') in stdout and re.search(r'^test result: ok\. 1 passed; 0 failed; 0 ignored; 0 measured; '
+  r'\d+ filtered out; finished in [0-9.]+s$',stdout,re.M),'Exact full-SDK case did not execute once: '+name)
+
+
+def native_artifacts(output,rows):
+ artifacts={}
+ manifest=SDK/'crates/cdk-rsx-engine-hylix/Cargo.toml'
+ for target,src,kind,name in (('lib',LIB,'lib','cdk_rsx_engine_hylix'),
+   ('arena',ARENA.parents[1]/'tests/arena.rs','test','arena'),
+   ('slab_reuse',ARENA.parents[1]/'tests/slab_reuse.rs','test','slab_reuse')):
+  found=[r for r in rows if r.get('reason')=='compiler-artifact' and r.get('executable')
+   and r.get('manifest_path')==str(manifest) and r['target']['name']==name and r['target']['src_path']==str(src)
+   and r['target']['kind']==[kind] and r['profile']['test'] is True]
+  kani.require(len(found)==1,'Missing exact full-SDK native artifact: '+target)
+  artifact=Path(found[0]['executable']);prefix=output/'target'/kani.PIN['target']/'debug/build/cdk-rsx-engine-hylix'
+  kani.require(artifact.is_relative_to(prefix),'Native artifact leaves owned content target')
+  relative=artifact.relative_to(prefix).as_posix()
+  kani.require(re.fullmatch(r'([0-9a-f]{16})/out/'+name+r'-\1',relative) is not None,
+   'Unexpected content-Cargo native artifact layout: '+relative)
+  artifacts[target]=artifact
+ return artifacts
 
 
 def native_commands(cargo):
-    metadata = [str(cargo), 'metadata', '--manifest-path', str(SDK / 'Cargo.toml'),
-                '--locked', '--offline', '--format-version', '1']
-    build = [str(cargo), 'test', '--manifest-path', str(SDK / 'Cargo.toml'), '--locked', '--offline',
-             '--target', kani.PIN['target'], '-p', 'cdk-rsx-engine-hylix', '--lib',
-             '--no-run', '--message-format=json']
-    return metadata, build
+ metadata=[str(cargo),'metadata','--manifest-path',str(SDK/'Cargo.toml'),'--locked','--offline','--format-version','1']
+ build=[str(cargo),'test','--manifest-path',str(SDK/'Cargo.toml'),'--locked','--offline','--target',kani.PIN['target'],
+  '-p','cdk-rsx-engine-hylix','--lib','--test','arena','--test','slab_reuse','--no-run','--message-format=json']
+ return metadata,build
 
 
-def validate_native_declaration(metadata, data, cargo, env, sources):
-    metadata_command, build_command = native_commands(cargo)
-    kani.require(data['metadata_command'] == metadata_command and data['build_command'] == build_command
-                 and metadata['environment']==env
-                 and metadata['environmentSources'] == sources,
-                 'Hylix histories native command/settings differ from canonical declaration')
+def validate_native_declaration(metadata,data,cargo,env,sources,output):
+ commands=native_commands(cargo)
+ kani.require(data['metadata_command']==commands[0] and data['build_command']==commands[1]
+  and metadata['commands']==list(commands) and metadata['environment']==env and metadata['environmentSources']==sources
+  and metadata['cwd']==str(SDK) and metadata['target']==kani.PIN['target'] and metadata['scope']==NATIVE_SCOPE
+  and metadata['budgets']=={'metadata':120,'build':180,'case':30} and metadata['helper_environment']==BASE_ENVIRONMENT
+  and metadata['tests']==[list(c) for c in NATIVE_CASES]
+  and json.loads((output/'native-tests.json').read_text())==[list(c) for c in NATIVE_CASES],
+  'Hylix histories native canonical declaration differs')
 
 
 @controlled_helpers
 def native():
-    run_receipt.checkout(ROOT)
-    paths, output = inputs(native=True), directory('native')
-    before = snapshot(paths)
-    compiler = native_witness.compiler_identity()
-    cargo = (Path(compiler['path']).parent / 'cargo').resolve()
-    binaries = {'compiler': compiler, 'cargo': {'path': str(cargo),
-                 'sha256': native_witness.executable_hash(cargo)}}
-    env, env_sources = stable_authority.native_environment(output, Path(compiler['path']))
-    environment=dict(env)
-    declared = output / 'native-tests.json'
-    declared.write_text(json.dumps(NATIVE_TESTS, indent=2) + '\n')
-    receipt = run_receipt.write(ROOT, output, {'sources': before,
-        'staged': {'native-tests.json': kani.sha(declared)}, 'binaries': binaries,
-        'scope': 'finite complete-SDK actual Arena cache/allocation/frame native tests; '
-                 'test-host snapshot restoration is not IC rollback or a formal cache ownership theorem',
-        'tests': list(NATIVE_TESTS), 'environment': environment, 'environmentSources': env_sources})
-    print('HYLIX_HISTORIES_NATIVE', output, flush=True)
-    metadata_command, build_command = native_commands(cargo)
-    metadata = subprocess.run(metadata_command, env=env, cwd=SDK, capture_output=True, text=True, timeout=120)
-    (output / 'metadata.stdout').write_text(metadata.stdout)
-    (output / 'metadata.stderr').write_text(metadata.stderr)
-    (output / 'metadata.exit').write_text(str(metadata.returncode) + '\n')
-    kani.require(metadata.returncode == 0, 'Native SDK locked metadata failed: ' + metadata.stderr)
-    graph = json.loads(metadata.stdout)
-    dependencies = stable_authority.dependency_snapshot(graph, SDK)
-    sealed = {name: kani.sha(output / name) for name in ('metadata.stdout', 'metadata.stderr', 'metadata.exit')}
-
-    def unchanged():
-        receipt.verify()
-        kani.require(snapshot(paths) == before, 'Native cache SDK/source changed')
-        kani.require(native_witness.compiler_identity() == compiler, 'Native cache compiler changed')
-        native_witness.executable_hash(cargo, binaries['cargo']['sha256'])
-        kani.require(all(run_receipt.regular(Path(path)) and kani.sha(Path(path)) == digest
-                         for path, digest in env_sources.items()), 'Native cache environment source changed')
-        kani.require(stable_authority.dependency_snapshot(graph, SDK) == dependencies,
-                     'Native cache registry dependency changed')
-        kani.require(all(run_receipt.regular(output / name) and kani.sha(output / name) == digest
-                         for name, digest in sealed.items()), 'Earlier native cache artifact changed')
-
-    unchanged()
-    with (output / 'build.stdout').open('w') as stdout, (output / 'build.stderr').open('w') as stderr:
-        built = subprocess.run(build_command, env=env, cwd=SDK, stdout=stdout, stderr=stderr, timeout=180)
-    (output / 'build.exit').write_text(str(built.returncode) + '\n')
-    unchanged()
-    kani.require(built.returncode == 0, 'Native full-SDK Hylix test compilation failed: ' + str(output))
-    rows = [json.loads(line) for line in (output / 'build.stdout').read_text().splitlines()]
-    artifact = native_artifact(output, rows)
-    sealed.update({name: kani.sha(output / name) for name in ('build.stdout', 'build.stderr', 'build.exit')})
-    sealed[str(artifact.relative_to(output))] = native_witness.executable_hash(artifact)
-    tests = {}
-    for index, name in enumerate(NATIVE_TESTS):
-        unchanged()
-        command = [str(artifact), '--exact', 'arena::allocator_tests::' + name]
-        case = subprocess.run(command, env=env, cwd=SDK, capture_output=True, text=True, timeout=30)
-        prefix = 'case-' + str(index)
-        for suffix, content in (('stdout', case.stdout), ('stderr', case.stderr), ('exit', str(case.returncode) + '\n')):
-            (output / (prefix + '.' + suffix)).write_text(content)
-        native_case(case.stdout, case.stderr, case.returncode, name)
-        sealed.update({prefix + '.' + suffix: kani.sha(output / (prefix + '.' + suffix))
-                       for suffix in ('stdout', 'stderr', 'exit')})
-        tests[name] = {'command': command, 'prefix': prefix, 'exit': case.returncode}
-    unchanged()
-    record = {'metadata_command': metadata_command, 'metadata_exit': metadata.returncode,
-              'build_command': build_command, 'build_exit': built.returncode, 'tests': tests,
-              'artifact': str(artifact.relative_to(output)), 'dependencies': dependencies}
-    (output / 'native.json').write_text(json.dumps(record, indent=2) + '\n')
-    external = {**dependencies, **env_sources, compiler['path']: compiler['sha256'],
-                str(cargo): binaries['cargo']['sha256']}
-    seal = checkpoint_seal.capture(output, kind='hylix-histories-native', qualification={'cases': len(tests)},
-                                   external=external)
-    print('HYLIX_HISTORIES_NATIVE_PASS', output, seal, flush=True)
-    return output, seal
+ original=run_receipt.checkout(ROOT);paths=inputs(native=True);before=snapshot(paths)
+ compiler=native_witness.compiler_identity();cargo=(Path(compiler['path']).parent/'cargo').resolve()
+ binaries={'compiler':compiler,'cargo':{'path':str(cargo),'sha256':native_witness.executable_hash(cargo)}}
+ output=directory('native');(output/'temp').mkdir()
+ env,sources=stable_authority.native_environment(output,Path(compiler['path']))
+ commands=native_commands(cargo);declared=output/'native-tests.json';declared.write_text(json.dumps(NATIVE_CASES,indent=2)+'\n')
+ receipt=run_receipt.write(ROOT,output,{**original,'sources':before,'staged':{'native-tests.json':kani.sha(declared)},
+  'binaries':binaries,'commands':list(commands),'environment':dict(env),'environmentSources':sources,'scope':NATIVE_SCOPE,
+  'cwd':str(SDK),'target':kani.PIN['target'],'helper_environment':dict(BASE_ENVIRONMENT),
+  'budgets':{'metadata':120,'build':180,'case':30},'tests':[list(c) for c in NATIVE_CASES]})
+ print('HYLIX_HISTORIES_NATIVE',output,flush=True)
+ external={**sources,compiler['path']:compiler['sha256'],str(cargo):binaries['cargo']['sha256']}
+ def unchanged():
+  receipt.verify();kani.require(snapshot(paths)==before,'Full native source changed')
+  kani.require(native_witness.compiler_identity()==compiler,'Native compiler changed')
+  kani.require(all(run_receipt.regular(Path(k)) and kani.sha(Path(k))==v for k,v in external.items()),'Native external input changed')
+ code,capped=process(output,'metadata',commands[0],env,120,SDK);unchanged()
+ kani.require(not capped and code==0,'Native metadata failed')
+ graph=json.loads((output/'metadata.stdout').read_text());deps=stable_authority.dependency_snapshot(graph,SDK);external.update(deps)
+ code,capped=process(output,'build',commands[1],env,180,SDK);unchanged()
+ kani.require(not capped and code==0,'Native build failed: '+str(output))
+ artifacts=native_artifacts(output,[json.loads(x) for x in (output/'build.stdout').read_text().splitlines()])
+ artifacts_record={k:{'path':str(v.relative_to(output)),'sha256':native_witness.executable_hash(v)} for k,v in artifacts.items()}
+ for index,(target,name) in enumerate(NATIVE_CASES):
+  label='case-'+str(index);command=[str(artifacts[target]),'--exact',name]
+  code,capped=process(output,label,command,env,30,SDK);unchanged();kani.require(not capped,'Native case capped')
+  native_case((output/(label+'.stdout')).read_text(),(output/(label+'.stderr')).read_text(),code,name)
+ data={'metadata_command':commands[0],'build_command':commands[1],'artifacts':artifacts_record,'dependencies':deps}
+ (output/'native.json').write_text(json.dumps(data,indent=2)+'\n')
+ validate_native_declaration(json.loads((output/'inputs.json').read_text()),data,cargo,env,sources,output)
+ validate_native_execution(output,data,env)
+ seal=checkpoint_seal.capture(output,kind='hylix-histories-native',qualification={'cases':len(NATIVE_CASES)},external=external)
+ print('HYLIX_HISTORIES_NATIVE_PASS',output,seal,flush=True);return output,seal
 
 
-def audit_native(output, metadata, seal):
-    current = run_receipt.checkout(ROOT)
-    record = checkpoint_seal.verify(output, seal, factory=current['factory'], sdk=current['sdk'], tools=metadata['binaries'])
-    kani.require(record['kind'] == 'hylix-histories-native' and metadata['sources'] == snapshot(inputs(native=True)),
-                 'Native cache source closure changed')
-    compiler = native_witness.compiler_identity()
-    cargo = (Path(compiler['path']).parent / 'cargo').resolve()
-    kani.require(metadata['binaries'] == {'compiler': compiler, 'cargo': {'path': str(cargo),
-                 'sha256': native_witness.executable_hash(cargo)}}, 'Native cache tool identity changed')
-    env, sources = stable_authority.native_environment(output, Path(compiler['path']))
-    data = json.loads((output / 'native.json').read_text())
-    validate_native_declaration(metadata, data, cargo, env, sources)
-    graph = json.loads((output / 'metadata.stdout').read_text())
-    deps = stable_authority.dependency_snapshot(graph, SDK)
-    kani.require(data['dependencies'] == deps and record['external'] == {**deps, **sources,
-                 compiler['path']: compiler['sha256'], str(cargo): metadata['binaries']['cargo']['sha256']},
-                 'Native cache external input closure differs')
-    kani.require(data['metadata_exit'] == data['build_exit'] == 0
-                 and (output / 'metadata.exit').read_text() == (output / 'build.exit').read_text() == '0\n'
-                 and set(data['tests']) == set(NATIVE_TESTS) and metadata['tests'] == list(NATIVE_TESTS)
-                 and json.loads((output / 'native-tests.json').read_text()) == list(NATIVE_TESTS),
-                 'Native cache execution inventory changed')
-    artifact = native_artifact(output, [json.loads(line) for line in (output / 'build.stdout').read_text().splitlines()])
-    kani.require(artifact == output / data['artifact'], 'Native cache selected binary changed')
-    native_witness.executable_hash(artifact)
-    for index, name in enumerate(NATIVE_TESTS):
-        case = data['tests'][name]
-        prefix = 'case-' + str(index)
-        kani.require(case == {'command': [str(artifact), '--exact', 'arena::allocator_tests::' + name],
-                             'prefix': prefix, 'exit': 0}, 'Native cache test command changed')
-        code = int((output / (prefix + '.exit')).read_text())
-        native_case((output / (prefix + '.stdout')).read_text(),
-                    (output / (prefix + '.stderr')).read_text(), code, name)
+def validate_native_execution(output,data,env):
+ for label,command,cap in (('metadata',data['metadata_command'],120),('build',data['build_command'],180)):
+  process_record(output,label,command,env,cap,SDK)
+ artifacts=native_artifacts(output,[json.loads(x) for x in (output/'build.stdout').read_text().splitlines()])
+ kani.require(data['artifacts']=={k:{'path':str(v.relative_to(output)),'sha256':native_witness.executable_hash(v)}
+  for k,v in artifacts.items()},'Native artifacts changed')
+ for index,(target,name) in enumerate(NATIVE_CASES):
+  label='case-'+str(index);process_record(output,label,[str(artifacts[target]),'--exact',name],env,30,SDK)
+  native_case((output/(label+'.stdout')).read_text(),(output/(label+'.stderr')).read_text(),0,name)
+
+
+def audit_native(output,metadata,seal):
+ current=run_receipt.checkout(ROOT);record=checkpoint_seal.verify(output,seal,factory=current['factory'],sdk=current['sdk'],tools=metadata['binaries'])
+ kani.require(record['kind']=='hylix-histories-native' and metadata['sources']==snapshot(inputs(native=True)), 'Native source closure changed')
+ compiler=native_witness.compiler_identity();cargo=(Path(compiler['path']).parent/'cargo').resolve()
+ kani.require(metadata['binaries']=={'compiler':compiler,'cargo':{'path':str(cargo),'sha256':native_witness.executable_hash(cargo)}},'Native tools changed')
+ env,sources=stable_authority.native_environment(output,Path(compiler['path']));data=json.loads((output/'native.json').read_text())
+ validate_native_declaration(metadata,data,cargo,env,sources,output);validate_native_execution(output,data,env)
+ deps=stable_authority.dependency_snapshot(json.loads((output/'metadata.stdout').read_text()),SDK)
+ kani.require(data['dependencies']==deps and record['external']=={**deps,**sources,compiler['path']:compiler['sha256'],str(cargo):metadata['binaries']['cargo']['sha256']},'Native external closure changed')
 
 
 @controlled_helpers
@@ -429,6 +403,9 @@ def audit(output,seal):
     output = Path(output).resolve()
     metadata = json.loads((output / 'inputs.json').read_text())
     current = run_receipt.checkout(ROOT)
+    if 'expected' in metadata:
+        audit_deductive(output,metadata,seal)
+        print('HYLIX_HISTORIES_AUDIT_PASS',output,seal,flush=True);return
     if 'tests' in metadata:
         audit_native(output, metadata, seal)
         print('HYLIX_HISTORIES_AUDIT_PASS', output, seal, flush=True)
@@ -478,7 +455,7 @@ def deductive_files(control=None):
  root=('#![feature(allocator_api)]\n#![allow(dead_code)]\n'
   '#[cfg(not(all(target_pointer_width="64",target_endian="little")))] compile_error!("native64 little endian only");\n'
   'use creusot_std::prelude::*;\nuse creusot_std::prelude::{Clone,Default};\nuse std::collections::HashMap;\n'
-  +slab+'\nconst COUNTER_MAX:u32=(1<<24)-1;\n'
+  +slab+'\n'
   +'struct Graph {rows:HashMap<u64,Slab>,origin:u64}\n'
   +'impl Graph {#[trusted]\n'+link+'\n}\n'
   +'include!("stdlib.rs");\ninclude!("model.rs");\n#[path="checked.rs"]mod checked;\n'
@@ -514,24 +491,129 @@ def process(output,label,command,env,cap,cwd=None):
  return code,capped
 
 
+DEDUCTIVE_EXPECTED={**{'checked/impl_Graph/'+n+'/proof.json':'vc_'+n for n in ('link_extent_proof','must','slab','save_slab')},
+ 'checked/publish_replacement/proof.json':'vc_publish_replacement','impl_Clone_for_Slab/clone/proof.json':'vc_clone_Slab',
+ 'impl_Default_for_Slab/default/proof.json':'vc_default_Slab','replacement_law/proof.json':'vc_replacement_law',
+ 'witness/witness/proof.json':'vc_witness','geometry_transport/proof.json':'vc_geometry_transport'}
+ERASURE_TARGET='checked::<impl Graph>::link_extent_proof'
+
+
+def deductive_commands(output,control):
+ base=list(map(str,[creusot.TOOL/'bin/cargo-creusot','creusot']))
+ tail=['--','--locked','--offline','--target',kani.PIN['target']]
+ result=[base+['--erasure-check=error','--only=coma']+tail]
+ if control!='erasure':result.append(base+['--only=prove','-j','4']+tail)
+ return result
+
+
+def verify_deductive_stage(output,control):
+ files=deductive_files(control)
+ kani.require({p.relative_to(output).as_posix() for p in (output/'src').rglob('*') if p.is_file()}=={n for n in files if n.startswith('src/')}
+  and all(run_receipt.regular(output/n) and (output/n).read_bytes()==v for n,v in files.items()),'Canonical deductive source changed')
+
+
+def deductive_identity():
+ creusot.validate_source()
+ return {'creusot':creusot.validate_binaries(),'imports':allocator_return.tool_source_closure()}
+
+
+def validate_deductive_declaration(metadata,output,control):
+ kani.require(metadata['control']==control and metadata['scope']==DEDUCTIVE_SCOPE and metadata['cwd']==str(output)
+  and metadata['target']==kani.PIN['target'] and metadata['environment']==deductive_environment(output)
+  and metadata['commands']==deductive_commands(output,control) and metadata['helper_environment']==BASE_ENVIRONMENT
+  and metadata['budgets']=={'translate':180,'prove':240,'why3_seconds':5,'why3_depth':6}
+  and metadata['expected']==DEDUCTIVE_EXPECTED and metadata['sourceFragments']==selected_arena()[1]
+  and metadata['staged']=={n:hashlib.sha256(v).hexdigest() for n,v in deductive_files(control).items()},
+  'Hylix histories deductive declaration differs from canonical scope/environment/commands/stage')
+
+
+def inventory_record(output,inventory):
+ (output/'inventory.json').write_text(json.dumps({'goals':{k:sorted(v) for k,v in inventory.goals.items()},'hashes':inventory.hashes},indent=2)+'\n')
+
+
+def enumerate_goals(output,root,printed):
+ return creusot_report.goal_inventory(root,DEDUCTIVE_EXPECTED,creusot.TOOL/'bin/why3',
+  load_paths=[creusot.TOOL/'share/why3find/packages/creusot'],config=creusot.TOOL/'creusot_why3.conf',
+  cwd=output,env=deductive_environment(output),output_dir=printed,translation_root=root)
+
+
+def validate_deductive_result(output,control,inventory):
+ env=deductive_environment(output);commands=deductive_commands(output,control)
+ if control=='erasure':
+  process_record(output,'translate',commands[0],env,180,expected=1)
+  creusot.require_erasure_rejection((output/'translate.log').read_text(),1,ERASURE_TARGET)
+  kani.require(not (output/'prove.process.json').exists() and not (output/'inventory.json').exists(),'Erasure failure exported proof evidence')
+  return {'status':'EXPECTED_ERASURE_REJECTION'}
+ process_record(output,'translate',commands[0],env,180)
+ creusot.require_no_fatal_diagnostics((output/'translate.log').read_text(),[])
+ process_record(output,'prove',commands[1],env,240,expected=1 if control=='semantic' else 0)
+ if control=='semantic':
+  creusot.require_logical_rejection((output/'prove.log').read_text(),1,'vc_witness')
+  return creusot_report.validate_negative_directory(output/'verif/page_pool_creusot_rlib',inventory,DEDUCTIVE_EXPECTED,'witness/witness/proof.json')
+ creusot.require_no_fatal_diagnostics((output/'prove.log').read_text(),[])
+ return creusot_report.validate_directory(output/'verif/page_pool_creusot_rlib',inventory,DEDUCTIVE_EXPECTED)
+
+
 @controlled_helpers
-def deductive_pilot(control=None):
- original=run_receipt.checkout(ROOT);before=snapshot(inputs());creusot.validate_source();creusot.validate_binaries()
+def deductive(control=None):
+ original=run_receipt.checkout(ROOT);paths=inputs();before=snapshot(paths);tools=deductive_identity()
  output=directory('deductive-'+str(control));(output/'temp').mkdir()
- for name,data in deductive_files(control).items():
+ files=deductive_files(control)
+ for name,data in files.items():
   path=output/name;path.parent.mkdir(parents=True,exist_ok=True);path.write_bytes(data)
- env=deductive_environment(output)
- cmd=list(map(str,[creusot.TOOL/'bin/cargo-creusot','creusot','--erasure-check=error','--only=coma','--','--locked','--offline','--target',kani.PIN['target']]))
- print('K_DEDUCTIVE_PILOT',output,flush=True)
- code,capped=process(output,'translate',cmd,env,180)
- kani.require(snapshot(inputs())==before and run_receipt.checkout(ROOT)==original,'pilot source changed')
- print('K_PILOT_EXIT',code,capped,output,flush=True)
- return output
+ metadata={**original,'sources':before,'staged':{n:kani.sha(output/n) for n in files},'binaries':tools,
+  'scope':DEDUCTIVE_SCOPE,'control':control,'cwd':str(output),'target':kani.PIN['target'],'environment':deductive_environment(output),
+  'helper_environment':dict(BASE_ENVIRONMENT),'commands':deductive_commands(output,control),
+  'budgets':{'translate':180,'prove':240,'why3_seconds':5,'why3_depth':6},'expected':DEDUCTIVE_EXPECTED,
+  'sourceFragments':selected_arena()[1]}
+ receipt=run_receipt.write(ROOT,output,metadata)
+ print('HYLIX_HISTORIES_DEDUCTIVE',control,output,flush=True)
+ def unchanged():
+  receipt.verify();kani.require(snapshot(paths)==before,'Deductive source closure changed')
+  verify_deductive_stage(output,control);kani.require(deductive_identity()==tools,'Deductive tool/import closure changed')
+ commands=metadata['commands'];env=metadata['environment'];process(output,'translate',commands[0],env,180);unchanged()
+ inventory=None
+ if control!='erasure':
+  process_record(output,'translate',commands[0],env,180)
+  inventory=enumerate_goals(output,output/'verif/page_pool_creusot_rlib',output/'goal-inventory');inventory_record(output,inventory)
+  print('HYLIX_HISTORIES_GOAL_INVENTORY',json.dumps({k:sorted(v) for k,v in inventory.goals.items()}),flush=True)
+  process(output,'prove',commands[1],env,240);unchanged();inventory.verify()
+ summary=validate_deductive_result(output,control,inventory);validate_deductive_declaration(metadata,output,control)
+ seal=checkpoint_seal.capture(output,kind='hylix-histories-deductive',qualification={'control':control,'summary':summary},
+  external={} if inventory is None else inventory.hashes)
+ print('HYLIX_HISTORIES_DEDUCTIVE_PASS',control,output,seal,summary,flush=True);return output,seal
+
+
+def fresh_inventory(output):
+ root=output/'verif/page_pool_creusot_rlib';record=json.loads((output/'inventory.json').read_text())
+ inventory=creusot_report.GoalInventory({k:frozenset(v) for k,v in record['goals'].items()},
+  (root,creusot.TOOL/'share/why3find/packages/creusot'),(creusot.TOOL/'bin/why3',creusot.TOOL/'creusot_why3.conf'),record['hashes'])
+ inventory.verify()
+ with tempfile.TemporaryDirectory(prefix='hylix-histories-audit-',dir=kani.TEMP) as temporary:
+  copy=Path(temporary)/'translation'
+  for source in root.rglob('*'):
+   if source.is_file() and source.suffix in ('.coma','.why','.mlw'):
+    kani.require(run_receipt.regular(source),'Symlinked raw translation')
+    dest=copy/source.relative_to(root);dest.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(source,dest)
+  fresh=enumerate_goals(output,copy,Path(temporary)/'inventory')
+  kani.require(fresh.goals==inventory.goals,'Fresh independent raw Coma scope differs');fresh.verify()
+ return inventory
+
+
+def audit_deductive(output,metadata,seal):
+ current=run_receipt.checkout(ROOT);record=checkpoint_seal.verify(output,seal,factory=current['factory'],sdk=current['sdk'],tools=metadata['binaries'])
+ kani.require(record['kind']=='hylix-histories-deductive' and metadata['sources']==snapshot(inputs())
+  and metadata['binaries']==deductive_identity(),'Deductive source/tool closure changed')
+ control=metadata['control'];validate_deductive_declaration(metadata,output,control);verify_deductive_stage(output,control)
+ inventory=None if control=='erasure' else fresh_inventory(output)
+ kani.require(record['external']==({} if inventory is None else inventory.hashes),'Deductive external inventory differs')
+ summary=validate_deductive_result(output,control,inventory)
+ kani.require(record['qualification']=={'control':control,'summary':summary},'Deductive result declaration changed')
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('suite', choices=('all', 'native', 'body-control', 'audit', 'deductive-pilot', *SUITES), nargs='?', default='all')
+    parser.add_argument('suite', choices=('all', 'native', 'body-control', 'audit', 'deductive', 'semantic', 'erasure', *SUITES), nargs='?', default='all')
     parser.add_argument('--output', type=Path)
     parser.add_argument('--seal-sha256')
     args = parser.parse_args()
@@ -541,11 +623,13 @@ def main():
             kani.require(args.output is not None and args.seal_sha256 is not None, 'Audit needs output and original seal SHA256')
             audit(args.output, args.seal_sha256)
             return
-        if args.suite=='deductive-pilot':deductive_pilot();return
         artifacts = []
+        if args.suite in ('all','deductive'):artifacts.append(deductive())
+        if args.suite in ('all','semantic'):artifacts.append(deductive('semantic'))
+        if args.suite in ('all','erasure'):artifacts.append(deductive('erasure'))
         if args.suite in ('all', 'native'): artifacts.append(native())
         if args.suite in ('all', 'body-control'): artifacts.append(body_control())
-        for suite in SUITES if args.suite == 'all' else (() if args.suite in ('native', 'body-control') else (args.suite,)):
+        for suite in ((args.suite,) if args.suite in SUITES else ()):
             artifacts.append(run(suite))
         for output, seal in artifacts: audit(output, seal)
         print('HYLIX_HISTORIES_COHORT', json.dumps({str(output): seal for output, seal in artifacts}), flush=True)
