@@ -21,7 +21,7 @@ SCOPE = ('native64; complete unchanged production map_build.rs Drain new/push/ne
          'recursive counted build and values closure; exact production capacity expression '
          'with scalar key SIZE1 and source/target value SIZE1000 or500 (capacity3/7); '
          'five-row source and six physical typed slots inside one genuinely owning Global Box; '
-         'checked first-free allocation, source cursor leases/read-once/consume-before-release, '
+         'checked returned-slot stack/fresh-bump allocation, source cursor leases/read-once/consume-before-release, '
          'forced retired-slot reuse, effectful mapper allocations in the same image and exterior slot/Box frames; '
          'explicit compact six-byte row codec and six-cell Vec embeddings, no production byte codec/Block generation, '
          'Arena/provider refinement, physical nested owner, arbitrary count/history, general B13 discharge, '
@@ -115,6 +115,7 @@ def declaration(out, suite, identity, tool):
             'inventory': {h: [x.check() for x in rows] for h, rows in
                 kani.kani_obligations.required('migration-reuse-' + suite, SUITES[suite], manifest=pin()).items()}}
 def validate(out, suite, code):
+    require(type(code) is int and code in (0, 1), 'noncanonical process exit')
     kani.validate_diagnostics((out / 'run.log').read_text())
     return kani.validate_report(json.loads((out / 'result.json').read_text()),
                                 'migration-reuse-' + suite, code, manifest=pin())
