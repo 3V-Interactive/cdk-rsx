@@ -79,7 +79,7 @@ def grouped_source():
  context=ashroot_planner.context(lib)+'\n'+decl(lib,'pub struct RemoveOutcome {')+'\n'+decl(PLANNER.read_text(),'pub struct Nullify<K> {')+'\n'
  context+=take(db,'pub struct RootData {')+'\nimpl RootData{'+''.join(take(db,m) for m in ('pub(crate) fn healthy(&self)','fn begin(&mut self)','fn finish(&mut self)'))+'}\n'
  plan=take(PLANNER.read_text(),'#[derive(Debug)]\npub struct Plan<K> {')+'\n'+take(PLANNER.read_text(),'impl<K> Plan<K> {')
- context+='mod planner{use super::*;'+plan+'\npub(crate) fn fixture(rows:Vec<RowId<u8>>,nullifies:Vec<Nullify<u8>>,bytes:usize)->Plan<u8>{Plan{rows,nullifies,bytes}}}\n'
+ context+='mod planner{use super::*;pub use super::Nullify;'+plan+'\npub(crate) fn fixture(rows:Vec<RowId<u8>>,nullifies:Vec<Nullify<u8>>,bytes:usize)->Plan<u8>{Plan{rows,nullifies,bytes}}}\n'
  context+='use core::any::TypeId;\n'+decl(index,'pub struct Target {')+'\n'+decl(index,'pub struct IndexMeta {')+'\n'
  context+='mod schema{use super::*;'+take(schema,'pub(crate) const fn has_null_target(')+'}\n'
  prepared=take(db,'pub struct PreparedChange<S: TableSpec> {')
