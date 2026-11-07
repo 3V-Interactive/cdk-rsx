@@ -248,7 +248,20 @@ def run(suite):
 
 def audit(output,digest):
  output=Path(output);require(run_receipt.regular(output/'completed.json') and kani.sha(output/'completed.json')==digest,'completion seal changed')
- record=json.loads((output/'completed.json').read_text());data=json.loads((output/'inputs.json').read_text());suite=data['suite'];register()
+ record=json.loads((output/'completed.json').read_text());data=json.loads((output/'inputs.json').read_text())
+ if record['kind']=='native':
+  require(all(run_receipt.regular(output/n) and kani.sha(output/n)==h for n,h in record['artifacts'].items()),'sealed native artifact changed');return audit_native(output,record,data)
+ if record['kind']=='creusot':return audit_creusot(output,record,data)
+ if record['kind']=='source':
+  require(record['status']=='EXPECTED_SOURCE_REJECTION' and record['mode']==data['mode'] and record['mode'] in ('group-body','phase-erasure'),'source control metadata changed')
+  require(run_receipt.checkout(ROOT)=={k:data[k] for k in ('factory','sdk','factory_status','sdk_status')} and snapshot(sources())==data['sources'],'source control identity changed')
+  canonical,_=staged('grouped');expected=source_mutation(canonical,record['mode'])
+  require(set(record['artifacts'])=={'main.rs','inputs.json'} and all(run_receipt.regular(output/n) and kani.sha(output/n)==h for n,h in record['artifacts'].items()),'source control artifact population changed')
+  require(data['scope']=='Canonical grouped source admission; no compiler-erasure theorem.' and all((output/n).read_bytes()==v for n,v in expected.items()) and data['staged']=={n:kani.sha(output/n) for n in expected},'source control mutation changed')
+  try:verify_stage(output,'grouped')
+  except RuntimeError as e:require(str(e)=='Relationship deletion: exact source specialization changed','wrong source rejection');return {'status':record['status']}
+  raise RuntimeError('changed source control admitted')
+ suite=data['suite'];register()
  require(set(record['artifacts'])=={'inputs.json','main.rs','run.log','result.json','process.json'} and all(run_receipt.regular(output/n) and kani.sha(output/n)==h for n,h in record['artifacts'].items()),'artifact population changed')
  require(run_receipt.checkout(ROOT)=={k:data[k] for k in ('factory','sdk','factory_status','sdk_status')} and snapshot(sources())==data['sources'],'source/checkout changed')
  _,fragments=staged(suite)
@@ -380,16 +393,19 @@ def creusot_run(only_translate=False,control=None):
  (out/'metadata.process.json').write_text(json.dumps({'command':metadata,'cwd':str(out),'environment':env,'timeout_seconds':90,'child_exit_code':child.returncode})+'\n')
  unchanged();require(child.returncode==0,'proof offline metadata failed')
  graph=json.loads((out/'metadata.stdout').read_text());dependencies=creusot_dependencies(graph,out)
- receipt=run_receipt.write(ROOT,out,{**checkout,'sources':before,'staged':staged_inputs,'tools':tools,'scope':'Actual SetNull branch partial-correctness under explicit std/order/deep-model laws; no whole graph, std internals or grouped commit theorem.',
+ receipt=run_receipt.write(ROOT,out,{**checkout,'sources':before,'staged':staged_inputs,'tools':tools,'scope':creusot_scope(control),
   'control':control,'only_translate':only_translate,'fragments':[hashlib.sha256(f.encode()).hexdigest() for f in fragments],
   'environment':env,'configuration':configuration,'dependencies':dependencies,'commands':{'metadata':metadata,'translation':translation,'proving':proving},'cwd':str(out),
-  'execution_profile':{'target':creusot.PIN['target'],'why3_time_seconds':5,'why3_depth':6,'translation_timeout_seconds':300}})
+  'execution_profile':{'target':creusot.PIN['target'],'why3_time_seconds':5,'why3_depth':6,'translation_timeout_seconds':300,'prove_timeout_seconds':300,'why3find_cache_version_sha256':'580526beb5e81e6ab04dfe926e79d13ababb97d8fa9e5eea680a1cfdfc01bb7b'}})
  unchanged()
  with (out/'translation.log').open('w') as log:child=subprocess.run(translation,cwd=out,env=env,stdout=log,stderr=subprocess.STDOUT,timeout=300)
  (out/'translation.process.json').write_text(json.dumps({'command':translation,'cwd':str(out),'environment':env,'timeout_seconds':300,'child_exit_code':child.returncode})+'\n')
  receipt.verify();unchanged();require(creusot_dependencies(graph,out)==dependencies,'proof dependency source changed')
  print('TRANSLATION_EXIT',child.returncode,out,flush=True)
- if only_translate:return out,None
+ if only_translate:require(child.returncode==0,'diagnostic translation failed');return out,None
+ if control=='erasure':
+  creusot.require_erasure_rejection((out/'translation.log').read_text(),child.returncode,'proof::null_step_checked')
+  digest=creusot_seal(out,{'kind':'creusot','status':'EXPECTED_ERASURE_REJECTION'});return out,digest
  require(child.returncode==0,'deductive translation failed')
  creusot.require_no_fatal_diagnostics((out/'translation.log').read_text(),[])
  translation_root=out/'verif/page_pool_creusot_rlib';root=translation_root/'proof'
@@ -405,11 +421,14 @@ def creusot_run(only_translate=False,control=None):
  (out/'prove.process.json').write_text(json.dumps({'command':proving,'cwd':str(out),'environment':env,'timeout_seconds':300,'child_exit_code':child.returncode})+'\n')
  receipt.verify();unchanged();inventory.verify()
  print('PROVER_EXIT',child.returncode,out,flush=True)
- if child.returncode!=0:
-  print((out/'prove.log').read_text()[-12000:],flush=True);return out,None
- summary=creusot_report.validate_directory(root,inventory,expected)
- print('DEDUCTIVE_PILOT_PASS',summary,out,flush=True)
- return out,None
+ if control in ('semantic','client-negative'):
+  designated='construct_two_fields/proof.json' if control=='client-negative' else 'null_step_checked/proof.json'
+  creusot.require_logical_rejection((out/'prove.log').read_text(),child.returncode,expected[designated]);summary=creusot_report.validate_negative_directory(root,inventory,expected,designated);status='EXPECTED_SEMANTIC_REJECTION'
+ else:
+  require(child.returncode==0,'deductive prover failed');creusot.require_no_fatal_diagnostics((out/'prove.log').read_text(),[]);summary=creusot_report.validate_directory(root,inventory,expected);status='PASS'
+ digest=creusot_seal(out,{'kind':'creusot','status':status,'summary':summary})
+ print('DEDUCTIVE_PASS',summary,out,digest,flush=True)
+ return out,digest
 
 import native_witness
 import stable_authority
@@ -544,14 +563,132 @@ def native_run():
  checked();digest=seal(out,{'kind':'native','status':'FINITE_NATIVE_PASS','binary':str(binary),'binary_sha256':kani.sha(binary)})
  print('NATIVE_PASS',out,digest,flush=True);return out,digest
 
+
+def source_mutation(files,mode):
+ source=files['main.rs'].decode()
+ old,new=('while selected.peek().is_some_and(|next| next.row.key == key)', 'while false && selected.peek().is_some_and(|next| next.row.key == key)') if mode=='group-body' else ('observe_old_removed(gate,&self.handles);','')
+ require(source.count(old)==1,'source control anchor changed')
+ return {'main.rs':source.replace(old,new).encode()}
+
+
+def source_control(mode):
+ checkout=run_receipt.checkout(ROOT);before=snapshot(sources());out=directory(mode);canonical,_=staged('grouped');files=source_mutation(canonical,mode)
+ for n,data in files.items():(out/n).write_bytes(data)
+ receipt=run_receipt.write(ROOT,out,{**checkout,'sources':before,'staged':{n:kani.sha(out/n) for n in files},'mode':mode,'scope':'Canonical grouped source admission; no compiler-erasure theorem.'})
+ try:verify_stage(out,'grouped')
+ except RuntimeError as error:
+  require(str(error)=='Relationship deletion: exact source specialization changed','unrelated source control failure')
+  receipt.verify();require(snapshot(sources())==before,'source-control inputs changed')
+  digest=seal(out,{'kind':'source','mode':mode,'status':'EXPECTED_SOURCE_REJECTION'});return out,digest
+ raise RuntimeError('changed grouped source admitted')
+
+
+def evidence_files(output):
+ result={}
+ for path in output.rglob('*'):
+  relative=path.relative_to(output)
+  if relative.parts[0] in ('target','temp','cache') or relative.as_posix()=='completed.json':continue
+  require(not path.is_symlink(),'symlinked proof evidence')
+  if path.is_file():strict_file(path);result[relative.as_posix()]=kani.sha(path)
+ return result
+
+
+def creusot_seal(output,record):
+ require(not (output/'completed.json').exists(),'completion already exists')
+ (output/'completed.json').write_text(json.dumps({**record,'artifacts':evidence_files(output)},indent=2)+'\n')
+ return kani.sha(output/'completed.json')
+
+
+def creusot_expected():return {'charge_checked/proof.json':'vc_charge_checked','null_step_checked/proof.json':'vc_null_step_checked_K','construct_two_fields/proof.json':'vc_construct_two_fields','concrete_u8_model_injection/proof.json':'vc_concrete_u8_model_injection'}
+
+
+def creusot_scope(control):
+ return ('Native64 exact source SetNull arm after successful prior liveness/deleted checks, reversible explicit-state projection and real strict compiler erasure; fresh checked source charge helper. Arbitrary admitted metadata cardinality under explicit B9 std FSet/order/deep-model behavioral laws and K/RowId/Nullify injectivity; exact affected=visited union nullable cardinality and wellformed intents, idempotent insertion, exact logical charging and this arm-only Limit frame. Conditional constructive u8 caller discharges concrete model injection with a checked lemma but retains representable-size geometry premise. No whole planner Err frame, Graph enumeration/cursor/termination/finalfilter proof, std internals, physical owners, DB commit or IC theorem. '+str(control or 'positive'))
+
+
+def audit_native(output,record,data):
+ require(record['status']=='FINITE_NATIVE_PASS' and data['scope']==NATIVE_SCOPE and data['tests']==list(NATIVE_TESTS),'native scope changed')
+ require(run_receipt.checkout(ROOT)=={k:data[k] for k in ('factory','sdk','factory_status','sdk_status')} and snapshot(native_sources())==data['sources'],'native source changed')
+ require(data['compiler']==native_witness.compiler_identity(),'native compiler changed');compiler=Path(data['compiler']['path']);cargo=compiler.with_name('cargo')
+ env,imports,sysroot,rustup=native_environment(output,compiler);commands=native_commands(output,cargo)
+ require(data['cargo']=={'path':str(cargo),'sha256':native_witness.executable_hash(cargo)} and data['imports']==imports and data['sysroot']==sysroot and data['rustup_link']==rustup,'native tool/import changed')
+ require(data['environment']==env and data['configuration']==native_configuration(output) and data['cwd']==str(output) and data['commands']==commands,'native invocation changed')
+ labels=('version','resolve','metadata','build','list',*('test-'+str(i) for i in range(len(NATIVE_TESTS))))
+ expected_profile={'target':'x86_64-unknown-linux-gnu','edition':2024,'panic':'unwind','fingerprint':'content','offline':True,'budgets':{k:native_budget(k) for k in labels}}
+ require(data['execution_profile']==expected_profile and native_physical(output,data['staged']['Cargo.lock'])==data['staged'],'native profile/physical inputs changed')
+ graph=json.loads((output/'resolve.stdout').read_text());require(native_dependencies(graph,output)==data['dependencies'] and json.loads((output/'metadata.stdout').read_text())==graph,'native dependency closure changed')
+ rows=[json.loads(line) for line in (output/'build.stdout').read_text().splitlines() if line.startswith('{')]
+ binaries=[Path(r['executable']) for r in rows if r.get('reason')=='compiler-artifact' and r.get('executable') and r.get('target',{}).get('name')=='relationship_delete_native']
+ binary=Path(record['binary']);strict_file(binary);base=output/'target/x86_64-unknown-linux-gnu/debug/build/relationship-delete-native'
+ require(binaries==[binary] and binary.is_relative_to(base),'native build executable changed');parts=binary.relative_to(base).parts
+ require(len(parts)==3 and re.fullmatch('[0-9a-f]{16}',parts[0]) and parts[1]=='out' and parts[2]=='relationship_delete_native-'+parts[0] and kani.sha(binary)==record['binary_sha256'],'native binary fingerprint/bytes changed')
+ required={'Cargo.toml','Cargo.lock','inputs.json'}|{label+suffix for label in labels for suffix in ('.stdout','.stderr','.process.json')}
+ require(set(record['artifacts'])==required,'native evidence population changed')
+ for label in labels:
+  command=commands.get(label)
+  if label=='list':command=[str(binary),'--list','--format=terse']
+  if label.startswith('test-'):command=[str(binary),'--exact',NATIVE_TESTS[int(label[5:])],'--test-threads=1','--format=terse']
+  process=json.loads((output/(label+'.process.json')).read_text())
+  require(type(process['child_exit_code']) is int and process=={'command':command,'cwd':str(output),'environment':env,'timeout_seconds':native_budget(label),'child_exit_code':0},'native actual process changed')
+ require({line.removesuffix(': test') for line in (output/'list.stdout').read_text().splitlines() if line.endswith(': test')}==set(NATIVE_TESTS),'native test inventory changed')
+ for i in range(len(NATIVE_TESTS)):require('1 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out' in (output/('test-'+str(i)+'.stdout')).read_text(),'native test did not execute')
+ return {'status':record['status'],'tests':len(NATIVE_TESTS)}
+
+
+def audit_creusot(output,record,data):
+ control=data['control'];require(control in (None,'semantic','client-negative','erasure'),'unknown deductive control')
+ require(data['scope']==creusot_scope(control) and data['only_translate'] is False,'deductive scope/status changed')
+ require(run_receipt.checkout(ROOT)=={k:data[k] for k in ('factory','sdk','factory_status','sdk_status')} and snapshot(sources())==data['sources'],'deductive source identity changed')
+ files,fragments=creusot_staged(control)
+ require(data['staged']==creusot_physical(output,control) and data['fragments']==[hashlib.sha256(f.encode()).hexdigest() for f in fragments],'deductive source correspondence changed')
+ creusot.validate_source();require(data['tools']==creusot.validate_binaries(),'deductive tools changed')
+ env=creusot_environment(output);require(data['environment']==env and data['configuration']==creusot_configuration(output) and data['cwd']==str(output),'deductive full environment/configuration changed')
+ metadata=[str(creusot.TOOL/'bin/cargo'),'metadata','--locked','--offline','--format-version=1']
+ translation=[str(creusot.TOOL/'bin/cargo-creusot'),'creusot','--erasure-check=error','proof','--only=coma','--','--locked','--offline']
+ proving=[str(creusot.TOOL/'bin/cargo-creusot'),'creusot','--only=prove','-j','4','proof','--','--locked','--offline']
+ require(data['commands']=={'metadata':metadata,'translation':translation,'proving':proving} and data['execution_profile']=={'target':creusot.PIN['target'],'why3_time_seconds':5,'why3_depth':6,'translation_timeout_seconds':300,'prove_timeout_seconds':300,'why3find_cache_version_sha256':'580526beb5e81e6ab04dfe926e79d13ababb97d8fa9e5eea680a1cfdfc01bb7b'},'deductive command/profile changed')
+ graph=json.loads((output/'metadata.stdout').read_text());require(creusot_dependencies(graph,output)==data['dependencies'],'deductive dependencies changed')
+ for label,command,budget in (('metadata',metadata,90),('translation',translation,300)):
+  process=json.loads((output/(label+'.process.json')).read_text());code=1 if label=='translation' and control=='erasure' else 0
+  require(type(process['child_exit_code']) is int and process=={'command':command,'cwd':str(output),'environment':env,'timeout_seconds':budget,'child_exit_code':code},'deductive actual translation process changed')
+ require(evidence_files(output)==record['artifacts'],'deductive complete evidence population changed')
+ if control=='erasure':
+  creusot.require_erasure_rejection((output/'translation.log').read_text(),1,'proof::null_step_checked');require(record['status']=='EXPECTED_ERASURE_REJECTION','erasure status changed');return {'status':record['status']}
+ process=json.loads((output/'prove.process.json').read_text());code=1 if control in ('semantic','client-negative') else 0
+ require(type(process['child_exit_code']) is int and process=={'command':proving,'cwd':str(output),'environment':env,'timeout_seconds':300,'child_exit_code':code},'deductive actual prover process changed')
+ expected=creusot_expected();originals=tomllib.loads((PROOFS/'creusot/original_goals.toml').read_text())['original_source_goals'];inventory=json.loads((output/'goal-inventory.json').read_text())
+ require(inventory['unproved_originals']==originals,'unproved derived-helper classification changed')
+ translation_root=output/'verif/page_pool_creusot_rlib';root=translation_root/'proof'
+ actual_checked={};actual_originals={};printed=output/'goal-inventory'
+ for path in printed.rglob('*.why'):
+  relative=path.relative_to(printed);goals=creusot_report.theory_goals(path.read_text(),extra_names=('refines',))
+  if relative.parts[0]=='proof':actual_checked[(Path(*relative.parts[1:]).with_suffix('')/'proof.json').as_posix()]=sorted(goals)
+  else:actual_originals[relative.with_suffix('.coma').as_posix()]=sorted(goals)
+ require(actual_checked==inventory['checked'] and actual_originals==originals and set(actual_checked)==set(expected),'independent raw goal census changed')
+ hashes=creusot_report.input_hashes((translation_root,creusot.TOOL/'share/why3find/packages/creusot'),(creusot.TOOL/'bin/why3',creusot.TOOL/'creusot_why3.conf'))
+ require(hashes==inventory['inputs'],'translation/import hashes changed')
+ for path in root.rglob('*.coma'):
+  helpers=re.findall(r'^let\s+([A-Za-z_][A-Za-z0-9_\x27]*)',path.read_text(),re.M)
+  require(not any(re.match(r'(?:clone|eq|cmp|partial_cmp|fmt)_(?:RowId|Nullify|Dependent|DeleteRule|Error|Limits)',name) for name in helpers),'unchecked original helper imported')
+ if control in ('semantic','client-negative'):
+  designated='construct_two_fields/proof.json' if control=='client-negative' else 'null_step_checked/proof.json';creusot.require_logical_rejection((output/'prove.log').read_text(),1,expected[designated]);summary=creusot_report.validate_negative_directory(root,inventory['checked'],expected,designated)
+ else:creusot.require_no_fatal_diagnostics((output/'prove.log').read_text(),[]);summary=creusot_report.validate_directory(root,inventory['checked'],expected)
+ require(summary==record['summary'] and record['status']==('EXPECTED_SEMANTIC_REJECTION' if control else 'PASS'),'deductive result metadata changed')
+ return summary
+
 def main():
- p=argparse.ArgumentParser(description=__doc__);p.add_argument('suite',choices=('all','audit','nullable-translate','nullable','native',*SUITES),nargs='?',default='all');p.add_argument('--output',type=Path);p.add_argument('--seal-sha256');a=p.parse_args()
+ p=argparse.ArgumentParser(description=__doc__);p.add_argument('suite',choices=('all','audit','nullable-translate','nullable','nullable-semantic','nullable-client-negative','nullable-erasure','group-body','phase-erasure','native',*SUITES),nargs='?',default='all');p.add_argument('--output',type=Path);p.add_argument('--seal-sha256');a=p.parse_args()
  with (kani.TEMP/'.relationship-delete.lock').open('w') as lease:
   fcntl.flock(lease,fcntl.LOCK_EX|fcntl.LOCK_NB)
   if a.suite=='native':native_run();return
-  if a.suite in ('nullable','nullable-translate'):creusot_run(a.suite=='nullable-translate');return
+  if a.suite in ('nullable','nullable-translate','nullable-semantic','nullable-client-negative','nullable-erasure'):
+   control={'nullable-semantic':'semantic','nullable-client-negative':'client-negative','nullable-erasure':'erasure'}.get(a.suite);print(creusot_run(a.suite=='nullable-translate',control));return
+  if a.suite in ('group-body','phase-erasure'):print(source_control(a.suite));return
   if a.suite=='audit':require(a.output is not None and a.seal_sha256 is not None,'audit requires output+seal');print(audit(a.output,a.seal_sha256));return
-  results=[run(s) for s in SUITES] if a.suite=='all' else [run(a.suite)]
+  if a.suite=='all':
+   results=[run('grouped'),native_run(),source_control('group-body'),source_control('phase-erasure'),creusot_run(),creusot_run(False,'semantic'),creusot_run(False,'client-negative'),creusot_run(False,'erasure')]
+   results += [run(s) for s in ('grouped-unaffected','grouped-collision','grouped-negative')]
+  else:results=[run(a.suite)]
   print(json.dumps([{'output':str(o),'seal_sha256':h} for o,h in results],indent=2))
 
 if __name__=='__main__':
