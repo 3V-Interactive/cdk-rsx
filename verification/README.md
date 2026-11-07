@@ -12,8 +12,8 @@ Start with these guides:
 | How verification runs and how the code is organized | [Architecture and maintenance](docs/architecture.md) |
 | Required guarantees and migration policy | [Memory integrity](docs/memory-integrity.md) |
 | Current dependencies, checked contracts and remaining gaps | [Foundation map](docs/foundation.md) |
-| Current batch and latest reviewed results | [Batch 11](docs/parallel-batch11.md) |
-| Previous completed batch and source identities | [Batch 10](docs/parallel-batch10.md) |
+| Current batch and execution plan | [Batch 12](docs/parallel-batch12.md) |
+| Latest completed batch and reviewed sources | [Batch 11](docs/parallel-batch11.md) |
 | Cross-tool and downstream contract reuse | [Composition](docs/composition.md) |
 | Confirmed implementation fixes | [Runtime-fix ledger](docs/runtime-fixes.md) |
 
