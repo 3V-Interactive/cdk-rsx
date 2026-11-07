@@ -119,7 +119,7 @@ def annotated_build():
             proof_assert!(index>0usize ==> node.entries@[index@-1]==input[*prefix]);
             proof_assert!({if index>0usize {append_branch(old_node.entries@,old_node.children@,node.entries@[index@-1],node.children@[index@],*storage);} true});
             proof_assert!({sequence_join(*input,*prefix+(if index==0usize{0}else{1}),size@); true});
-            if index>0usize {ghost!{prefix_separator(input.into_ghost().into_inner(),prefix.into_ghost().into_inner(),snapshot!(size@).into_ghost().into_inner());};}
+            ghost!{if index>0usize {prefix_separator(input.into_ghost().into_inner(),prefix.into_ghost().into_inner(),snapshot!(size@).into_ghost().into_inner());}};
             proof_assert!(node_sequence(node,*storage)==if index==0usize {storage.sequence(node.children@[index@])} else {node_sequence(*old_node,*storage).concat(Seq::singleton(input[*prefix])).concat(storage.sequence(node.children@[index@]))});
             proof_assert!(node_sequence(node,*storage).ext_eq(input.subsequence(0,sum(all.subsequence(0,index@+1))+index@)));
             proof_assert!(node.children@.len()==index@+1 && valid_node(node,*storage));''')
