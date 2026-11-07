@@ -101,6 +101,12 @@ stored byte planes and a supplied existing-edge partition in one logical
 namespace. New node/parent-edge physical authority, full insertion shifts,
 ordering, rotations/merges and arbitrary tree histories remain open.
 
+Ashroot's actual SetNull arm preserves arbitrary admitted metadata cardinality
+and logical charges under explicit standard-container/comparator laws. A separate
+supplied-plan, three-row caller checks simultaneous nullable preview, deletion,
+all old-index removal and new-index application, plus two preflight refusals.
+Full graph closure, owning backends and physical Store composition remain open.
+
 ## Dependency order
 
 | Brick | Required guarantee | Current frontier | Downstream consumers |
