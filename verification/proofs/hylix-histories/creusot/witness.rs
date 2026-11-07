@@ -7,7 +7,7 @@ fn witness() {
  let mut graph=Graph{origin:73,rows:map_new()};
  graph.save_slab(4096,left);graph.save_slab(4160,old);
  graph.save_slab(4224,right);graph.save_slab(4288,blank);
- let islands=ghost!(Seq::singleton((4096u64,4608u64)));
+ let islands=snapshot!(Seq::singleton((4096u64,4608u64)));
  proof_assert!(links(graph.rows@) && geometry(graph.rows@,*islands,6144u64));
  let pending=Slab{counter:0,..old};
  publish_replacement(&mut graph,4160,4288,pending,6144,ghost!(73),islands);

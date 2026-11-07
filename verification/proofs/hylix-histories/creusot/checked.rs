@@ -40,11 +40,11 @@ impl Graph {
 #[ensures(forall<k:Int> k!=old@ && k!=at@ && k!=pending.before@ && k!=pending.after@ ==>
     (^graph).rows@.get(k)==graph.rows@.get(k))]
 pub(super) fn publish_replacement(graph:&mut Graph,old:u64,at:u64,pending:Slab,end:u64,
-    origin:Ghost<u64>,islands:Ghost<Seq<(u64,u64)>>) {
+    origin:Ghost<u64>,islands:Snapshot<Seq<(u64,u64)>>) {
     let initial=snapshot!(graph.rows@);
     let old_row=graph.slab(old);
     graph.link_extent_proof(at,pending);
     graph.save_slab(old,Slab{counter:old_row.counter,..Slab::default()});
     graph.save_slab(at,pending);
-    replacement_law(ghost!(*initial),islands,old,at,pending,end);
+    replacement_law(initial,islands,old,at,pending,end);
 }
