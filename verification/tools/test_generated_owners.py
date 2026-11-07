@@ -101,7 +101,11 @@ class Admission(unittest.TestCase):
   stack.enter_context(patch.object(g.native_witness,'executable_hash',return_value='d'*64))
   stack.enter_context(patch.object(g,'native_environment',return_value=(env,{},{})))
   stack.enter_context(patch.object(g.stable_authority,'dependency_snapshot',return_value={}))
-  stack.enter_context(patch.object(g.subprocess,'run',return_value=g.subprocess.CompletedProcess([],0,'','')))
+  original_run=g.subprocess.run
+  def version_only(command,*args,**kwargs):
+   if command==[str(cargo),'--version']:return g.subprocess.CompletedProcess(command,0,'','')
+   return original_run(command,*args,**kwargs)
+  stack.enter_context(patch.object(g.subprocess,'run',side_effect=version_only))
   record={'kind':'native','status':'FINITE_NATIVE_PASS','binary':str(binary),'binary_sha256':g.kani.sha(binary)}
   return record
  def reseal(self,record):
