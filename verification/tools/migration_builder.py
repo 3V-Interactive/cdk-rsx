@@ -118,7 +118,7 @@ def annotated_build():
                 let before_separator=snapshot!(next.contents());
                 node.entries.push(next.take());
                 proof_assert!(node.entries@[index@-1]==input[*prefix]);
-                ghost!{stream_suffix(input.into_ghost().into_inner(),before_separator.into_ghost().into_inner(),snapshot!(next.contents()).into_ghost().into_inner(),prefix.into_ghost().into_inner(),snapshot!(1int).into_ghost().into_inner());};
+                ghost!{stream_suffix(input.into_ghost().into_inner(),before_separator.into_ghost().into_inner(),snapshot!(next.contents()).into_ghost().into_inner(),prefix.into_ghost().into_inner(),snapshot!(1usize@).into_ghost().into_inner());};
                 proof_assert!(next.contents()==input.subsequence(*prefix+1,input.len()));''')
     body=body.replace('                .push(checked_build(fanout,height - 1,size,false,next,storage));','''                .push(checked_build(fanout,height - 1,size,false,next,storage));
             proof_assert!(node.entries@==*entries_before_child);
