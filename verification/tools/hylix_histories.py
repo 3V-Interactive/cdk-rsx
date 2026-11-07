@@ -14,6 +14,11 @@ import uuid
 import os
 import functools
 import signal
+import shutil
+import tempfile
+import creusot
+import creusot_report
+import allocator_return
 
 import checkpoint_seal
 import kani
@@ -453,9 +458,80 @@ def audit(output,seal):
     print('HYLIX_HISTORIES_AUDIT_PASS', output, seal, flush=True)
 
 
+
+DEDUCTIVE_SCOPE=('arbitrary finite descriptor-map metadata replacement; exact source link_extent body with reversible '
+ 'receiver-type specialization to exclusive Graph and checked HashMap read/write/must seam; same origin field is framed '
+ 'and protected metadata-island sequence, bounded ordered nonoverlap and reciprocal-link premises are explicit; '
+ 'checked final metadata client retires exhausted old key and consumes caller-held pending metadata without '
+ 'creating a second physical allocation; no actual cache/WorkingSet correspondence, provider permission, '
+ 'allocator-bin/slot/header invariant, arbitrary physical history or I/O-error/IC rollback theorem')
+
+
+def deductive_files(control=None):
+ source=ARENA.read_text()
+ slab=complete_item(source,'#[derive(Clone, Copy, Default)]\nstruct Slab')
+ link=complete_item(source,'fn link_extent(')
+ body=(PROOFS/'creusot/checked.rs').read_text()
+ witness=(PROOFS/'creusot/witness.rs').read_text()
+ if control=='semantic':witness=witness.replace('// SEMANTIC_CONTROL','proof_assert!(graph.rows@[4224].before==4160u64);')
+ if control=='erasure':body=body.replace('after.before = at;','after.before = slab.before;')
+ root=('#![feature(allocator_api)]\n#![allow(dead_code)]\n'
+  '#[cfg(not(all(target_pointer_width="64",target_endian="little")))] compile_error!("native64 little endian only");\n'
+  'use creusot_std::prelude::*;\nuse std::collections::HashMap;\n'
+  +slab+'\nconst COUNTER_MAX:u32=(1<<24)-1;\n'
+  +'struct Graph {rows:HashMap<u64,Slab>,origin:u64}\n'
+  +'impl Graph {#[trusted]\n'+link+'\n}\n'
+  +'include!("stdlib.rs");\ninclude!("model.rs");\n#[path="checked.rs"]mod checked;\n'
+  +'use checked::*;\n#[path="witness.rs"]mod witness;\n')
+ result={'src/lib.rs':root.encode(),'src/checked.rs':body.encode(),'src/witness.rs':witness.encode()}
+ for name in ('model.rs','stdlib.rs'):result['src/'+name]=(PROOFS/'creusot'/name).read_bytes()
+ for name in ('Cargo.toml','Cargo.lock','why3find.json'):result[name]=(creusot.PROOF_DIR/name).read_bytes()
+ return result
+
+
+def deductive_environment(output):
+ env=dict(BASE_ENVIRONMENT);tool=creusot.TOOL.resolve().name
+ env.update(PATH=str(creusot.TOOL/'bin')+':'+BASE_ENVIRONMENT['PATH'],CARGO_HOME=str(creusot.INSTALL/'cargo-home'),
+  CARGO_TARGET_DIR=str(creusot.INSTALL/'targets'/tool),XDG_CACHE_HOME=str(creusot.INSTALL/'cache'/tool),
+  XDG_CONFIG_HOME=str(creusot.INSTALL/'config'),TMPDIR=str(output/'temp'))
+ return env
+
+
+def process(output,label,command,env,cap,cwd=None):
+ cwd=output if cwd is None else cwd
+ with (output/(label+'.stdout')).open('w') as out,(output/(label+'.stderr')).open('w') as err:
+  child=subprocess.Popen(command,cwd=cwd,env=dict(env),stdout=out,stderr=err,start_new_session=True)
+  capped=False
+  try:code=child.wait(cap)
+  except subprocess.TimeoutExpired:
+   capped=True;os.killpg(child.pid,signal.SIGTERM)
+   try:code=child.wait(5)
+   except subprocess.TimeoutExpired:os.killpg(child.pid,signal.SIGKILL);code=child.wait()
+ record={'command':command,'cwd':str(cwd),'environment':dict(env),'returncode':code,'capped':capped,'timeout_seconds':cap}
+ (output/(label+'.process.json')).write_text(json.dumps(record,indent=2)+'\n')
+ (output/(label+'.exit')).write_text(str(code)+'\n')
+ (output/(label+'.log')).write_text((output/(label+'.stdout')).read_text()+(output/(label+'.stderr')).read_text())
+ return code,capped
+
+
+@controlled_helpers
+def deductive_pilot(control=None):
+ original=run_receipt.checkout(ROOT);before=snapshot(inputs());creusot.validate_source();creusot.validate_binaries()
+ output=directory('deductive-'+str(control));(output/'temp').mkdir()
+ for name,data in deductive_files(control).items():
+  path=output/name;path.parent.mkdir(parents=True,exist_ok=True);path.write_bytes(data)
+ env=deductive_environment(output)
+ cmd=list(map(str,[creusot.TOOL/'bin/cargo-creusot','creusot','--erasure-check=error','--only=coma','--','--locked','--offline','--target',kani.PIN['target']]))
+ print('K_DEDUCTIVE_PILOT',output,flush=True)
+ code,capped=process(output,'translate',cmd,env,180)
+ kani.require(snapshot(inputs())==before and run_receipt.checkout(ROOT)==original,'pilot source changed')
+ print('K_PILOT_EXIT',code,capped,output,flush=True)
+ return output
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('suite', choices=('all', 'native', 'body-control', 'audit', *SUITES), nargs='?', default='all')
+    parser.add_argument('suite', choices=('all', 'native', 'body-control', 'audit', 'deductive-pilot', *SUITES), nargs='?', default='all')
     parser.add_argument('--output', type=Path)
     parser.add_argument('--seal-sha256')
     args = parser.parse_args()
@@ -465,6 +541,7 @@ def main():
             kani.require(args.output is not None and args.seal_sha256 is not None, 'Audit needs output and original seal SHA256')
             audit(args.output, args.seal_sha256)
             return
+        if args.suite=='deductive-pilot':deductive_pilot();return
         artifacts = []
         if args.suite in ('all', 'native'): artifacts.append(native())
         if args.suite in ('all', 'body-control'): artifacts.append(body_control())
