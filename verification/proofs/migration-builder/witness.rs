@@ -55,6 +55,7 @@ pub fn reachable_different_shapes() {
     let mut input=Reader{rows,at:0};
     let neighbor=snapshot!(Seq::singleton((777u64,888u64)));
     let mut storage=WitnessStorage{top:100,budget:40,rows:snapshot!(FMap::empty().insert(99u64,*neighbor))};
+    proof_assert!({power_geometry(4,1);power_geometry(4,2);power_geometry(4,3);true});
     let first=checked_build(4,2,17,true,&mut input,&mut storage);
     proof_assert!(storage.sequence(first)==original.subsequence(0,17));
     proof_assert!(input.contents()==original.subsequence(17,19));
@@ -65,6 +66,7 @@ pub fn reachable_different_shapes() {
     for index in 0..19u64 {rows.push((index,index+1000));}
     proof_assert!(rows@.ext_eq(*original));
     let mut input=Reader{rows,at:0};
+    proof_assert!({power_geometry(8,1);power_geometry(8,2);true});
     let second=checked_build(8,1,17,true,&mut input,&mut storage);
     proof_assert!(storage.sequence(second)==storage.sequence(first));
     proof_assert!(storage.sequence(99u64)==*neighbor && input.contents()==original.subsequence(17,19));

@@ -15,23 +15,6 @@ pub fn shape(fanout:usize,height:usize,count:u64,root:bool)->bool {
             else {power(fanout@/2,height@+1)-1<=count@})
         && (height==0usize || power(fanout@,height@)<=18446744073709551616) }
 }
-#[logic]
-#[requires(2<=base && 0<=exponent && exponent<=32)]
-#[ensures(1<=power(base,exponent))]
-#[ensures(power(base,exponent)<= power(base*2,exponent))]
-#[ensures(0<exponent ==> 2<=power(base,exponent) && 2*power(base,exponent)<=power(base*2,exponent))]
-#[ensures(0<exponent ==> power(base,exponent-1)<=power(base,exponent))]
-#[ensures(0<exponent ==> 2*power(base,exponent-1)<=power(base,exponent))]
-#[variant(exponent)]
-pub fn power_geometry(base:Int,exponent:Int) {
-    pearlite! {
-        if exponent>0 {
-            power_geometry(base,exponent-1);
-            proof_assert!(power(base,exponent)==base*power(base,exponent-1));
-            proof_assert!(power(base*2,exponent)==(base*2)*power(base*2,exponent-1));
-        }
-    }
-}
 
 #[logic]
 #[requires(shape(fanout,height,count,root) && 0<height@)]
