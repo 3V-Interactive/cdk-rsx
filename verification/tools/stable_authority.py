@@ -16,6 +16,7 @@ import uuid
 import kani
 import minima_owner
 import native_witness
+import native_sdk
 import run_receipt
 from rust_source import complete_item
 
@@ -59,7 +60,7 @@ def inputs(native=False):
         Path(kani.__file__), Path(kani.__file__).with_suffix('.toml'),
         *kani.kani_obligations.INPUTS, *kani.kani_install.INPUTS,
         ROOT / 'verification/tools/provider_resource.py', ROOT / 'verification/tools/platform_providers.py',
-        *native_witness.INPUTS, *sorted((PROOFS / 'kani').glob('*.rs'))]
+        *native_sdk.INPUTS, *native_witness.INPUTS, *sorted((PROOFS / 'kani').glob('*.rs'))]
     if native:
         paths += [path for path in NATIVE.iterdir() if path.is_file()]
         paths += [ROOT / 'tools/env.sh', ROOT / 'cdk-rsx/ver1/tools/env.sh']
@@ -227,52 +228,8 @@ def native_sources(fixture=None):
     return files
 
 
-def native_environment(output, compiler):
-    # Source the actual factory environment read-only; toolchains are never
-    # installed/retargeted. Each mutable Cargo/target/temp path is private.
-    common = Path(kani.git(ROOT, 'rev-parse', '--git-common-dir'))
-    if not common.is_absolute(): common = ROOT / common
-    factory = common.resolve().parent
-    for name in ('tools/env.sh', 'cdk-rsx/ver1/tools/env.sh'):
-        kani.require((factory / name).read_bytes() == (ROOT / name).read_bytes(),
-                     'Shared production environment differs from frozen source')
-    home = kani.TEMP / 'product-cargo-home'
-    kani.require(home.is_dir() and not home.is_symlink(), 'Prepopulated private product Cargo home required')
-    env = native_witness.environment(compiler)
-    for name in ('BASH_ENV', 'ENV'): env.pop(name, None)
-    env.update(CARGO_HOME=str(home), CARGO_TARGET_DIR=str(output / 'target'), TMPDIR=str(output / 'temp'),
-               CARGO_NET_OFFLINE='true', RUSTUP_AUTO_INSTALL='0')
-    shell = shutil.which('bash')
-    kani.require(shell is not None, 'Existing Bash is required for the pinned SDK environment')
-    shell = Path(shell).resolve()
-    shell_sha = native_witness.executable_hash(shell)
-    source = subprocess.run([str(shell), '--noprofile', '--norc', '-c', 'source "$1"; env -0',
-                             'stable-authority-env', str(factory / 'tools/env.sh')],
-                            cwd=ROOT, env=env, capture_output=True, timeout=30)
-    kani.require(source.returncode == 0 and not source.stderr, 'Pinned native environment failed')
-    env = dict(part.split('=', 1) for part in source.stdout.decode().split('\0') if part)
-    kani.require(Path(env['RUSTC']).resolve() == compiler.resolve()
-                 and Path(env['CARGO_HOME']).resolve() == home.resolve()
-                 and Path(env['CARGO_TARGET_DIR']).resolve() == (output / 'target').resolve(),
-                 'Native compiler/cache/target selection changed')
-    env['RUSTFLAGS'] = '-Cpanic=unwind'
-    return env, {str(factory / name): kani.sha(factory / name)
-                 for name in ('tools/env.sh', 'cdk-rsx/ver1/tools/env.sh')} | {str(shell): shell_sha}
 
 
-def dependency_snapshot(metadata, project):
-    result = {}
-    sdk = (ROOT / 'cdk-rsx').resolve()
-    registry = (kani.TEMP / 'product-cargo-home/registry/src').resolve()
-    for package in metadata['packages']:
-        directory = Path(package['manifest_path']).resolve().parent
-        if directory == project.resolve() or directory.is_relative_to(sdk): continue
-        kani.require(directory.is_relative_to(registry), 'Native dependency leaves the private recorded source tree')
-        for path in sorted(directory.rglob('*')):
-            kani.require(not path.is_symlink(), 'Symlinked native dependency input')
-            if path.is_file(): result[str(path)] = kani.sha(path)
-    kani.require(result, 'Missing native dependency source inventory')
-    return result
 
 
 def validate_duplicate_compile(stdout, stderr, code, project):
@@ -319,7 +276,7 @@ def native(fixture=None, *, extra_inputs=(), scope=None):
     compiler = native_witness.compiler_identity()
     cargo = (Path(compiler['path']).parent / 'cargo').resolve()
     cargo_sha = native_witness.executable_hash(cargo)
-    env, environment_sources = native_environment(output, Path(compiler['path']))
+    env, environment_sources = native_sdk.native_environment(output, Path(compiler['path']))
     cargo_version = subprocess.run([str(cargo), '--version'], env=env, capture_output=True, text=True, timeout=30)
     kani.require(cargo_version.returncode == 0 and cargo_version.stdout.startswith('cargo 1.101.0-nightly '),
                  'Wrong native Cargo version')
@@ -336,7 +293,7 @@ def native(fixture=None, *, extra_inputs=(), scope=None):
     (output / 'metadata.json').write_text(metadata.stdout)
     (output / 'metadata.stderr').write_text(metadata.stderr)
     graph = json.loads(metadata.stdout)
-    dependencies = dependency_snapshot(graph, project)
+    dependencies = native_sdk.dependency_snapshot(graph, project)
     (output / 'dependencies.json').write_text(json.dumps(dependencies, indent=2) + '\n')
     sealed = {name: kani.sha(output / name) for name in ('metadata.json', 'metadata.stderr', 'dependencies.json')}
 
@@ -347,7 +304,7 @@ def native(fixture=None, *, extra_inputs=(), scope=None):
         native_witness.executable_hash(cargo, cargo_sha)
         kani.require(all(run_receipt.regular(Path(name)) and kani.sha(Path(name)) == digest
                          for name, digest in environment_sources.items()), 'Native environment source changed')
-        kani.require(dependency_snapshot(graph, project) == dependencies, 'Native dependency source changed')
+        kani.require(native_sdk.dependency_snapshot(graph, project) == dependencies, 'Native dependency source changed')
         kani.require(all(run_receipt.regular(output / name) and kani.sha(output / name) == digest
                          for name, digest in sealed.items()), 'Native authority recorded artifact changed')
 

@@ -423,7 +423,8 @@ def main():
 
 if __name__ == '__main__':
     try:
-        main()
+        with creusot.cache_lease():
+            main()
     except (RuntimeError, ValueError, KeyError, OSError, subprocess.CalledProcessError, BlockingIOError) as error:
         print('Migration shape refused:', error, file=sys.stderr)
         sys.exit(1)

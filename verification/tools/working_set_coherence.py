@@ -719,7 +719,9 @@ def main():
 
 
 if __name__ == '__main__':
-    try: main()
+    try:
+        with creusot.cache_lease():
+            main()
     except (RuntimeError, subprocess.CalledProcessError, BlockingIOError, ValueError, KeyError) as error:
         print(str(error), file=sys.stderr)
         raise SystemExit(1)

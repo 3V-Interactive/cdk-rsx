@@ -90,6 +90,7 @@ def run():
 
 
 if __name__ == '__main__':
-    with (creusot.TEMP / '.creusot-runner.lock').open('w') as lock:
-        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        run()
+    with creusot.cache_lease():
+        with (creusot.TEMP / '.creusot-runner.lock').open('w') as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            run()

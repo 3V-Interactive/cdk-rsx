@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Source-bound installed migration publication/rollback qualification."""
+import native_sdk
 from pathlib import Path
 import argparse, datetime, fcntl, hashlib, json, os, shlex, shutil, subprocess, sys, tomllib, uuid
 import kani, native_witness, run_receipt, stable_authority, startup_admission as startup
@@ -63,7 +64,7 @@ def sources():
 
 def native(out,unchanged):
     compiler=native_witness.compiler_identity();cargo=Path(compiler['path']).parent/'cargo'
-    env,environment_sources=stable_authority.native_environment(out,Path(compiler['path']));env['CARGO_BUILD_JOBS']='2'
+    env,environment_sources=native_sdk.native_environment(out,Path(compiler['path']));env['CARGO_BUILD_JOBS']='2'
     cargo_sha=native_witness.executable_hash(cargo)
     project=out/'project';project.mkdir();staged={}
     for p in (PROOFS/'native').iterdir():
@@ -85,7 +86,7 @@ def native(out,unchanged):
         commands.append({'name':label,'command':list(map(str,args)),'exit':result.returncode})
         kani.require(result.returncode==expected,'Migration '+label+' failed: '+str(out/(label+'.stderr')))
     command('metadata',[cargo,'metadata','--manifest-path',project/'Cargo.toml','--locked','--offline','--format-version','1'])
-    graph=json.loads((out/'metadata.stdout').read_text());dependencies=stable_authority.dependency_snapshot(graph,project)
+    graph=json.loads((out/'metadata.stdout').read_text());dependencies=native_sdk.dependency_snapshot(graph,project)
     command('generator-build',[cargo,'build','--manifest-path',project/'Cargo.toml','--locked','--offline','--target',kani.PIN['target']])
     generator=out/'target'/kani.PIN['target']/'debug/migration-generate';sealed[str(generator.relative_to(out))]=native_witness.executable_hash(generator)
     generated=out/'generated';command('generate',[generator,generated])
@@ -101,7 +102,7 @@ def native(out,unchanged):
     sealed[str((generated/'native').relative_to(out))]=native_witness.executable_hash(generated/'native')
     command('native-run',[generated/'native'])
     kani.require((out/'native-run.stdout').read_text()=='MIGRATION_NATIVE_OK\n' and not (out/'native-run.stderr').read_text(),'Migration native sentinel/diagnostics changed')
-    kani.require(stable_authority.dependency_snapshot(graph,project)==dependencies,'Migration generator dependency source changed')
+    kani.require(native_sdk.dependency_snapshot(graph,project)==dependencies,'Migration generator dependency source changed')
     verify()
     return generated,verify,{'commands':commands,'compiler':compiler,'cargo_sha256':cargo_sha,'dependencies':dependencies,'environmentSources':environment_sources,'artifacts':sealed}
 
@@ -163,7 +164,7 @@ def ic(out,unchanged,pocket_ic):
         kani.require(launcher.read_text()==launcher_body,'PocketIC child-only launcher changed')
     verify_runtime()
     dependencies=(ROOT/'tests/pocketic/node_modules').resolve(strict=True);dep_sha=startup.minima_targets.tree_hash(dependencies)
-    compiler=Path(native_witness.compiler_identity()['path']);env,environment_sources=stable_authority.native_environment(out,compiler)
+    compiler=Path(native_witness.compiler_identity()['path']);env,environment_sources=native_sdk.native_environment(out,compiler)
     env['CARGO_BUILD_JOBS']='2'
     node_settings=startup.clear_node_options(env)
     pic_settings=startup.isolate_pic_state(env,out)

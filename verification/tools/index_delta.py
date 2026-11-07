@@ -130,7 +130,8 @@ def run(control=None, translate_only=False):
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('action',choices=('positive','semantic','remove-semantic','replace-semantic','zero-call','erasure','changed-erasure','all'),nargs='?',default='positive');parser.add_argument('--translate-only',action='store_true');args=parser.parse_args()
     try:
-        with (creusot.TEMP/'.index-delta.lock').open('w') as lease:
-            fcntl.flock(lease,fcntl.LOCK_EX|fcntl.LOCK_NB)
-            for control in (None,'semantic','remove-semantic','replace-semantic','zero-call','erasure','changed-erasure') if args.action=='all' else (None if args.action=='positive' else args.action,):run(control,args.translate_only)
+        with creusot.cache_lease():
+            with (creusot.TEMP/'.index-delta.lock').open('w') as lease:
+                fcntl.flock(lease,fcntl.LOCK_EX|fcntl.LOCK_NB)
+                for control in (None,'semantic','remove-semantic','replace-semantic','zero-call','erasure','changed-erasure') if args.action=='all' else (None if args.action=='positive' else args.action,):run(control,args.translate_only)
     except (RuntimeError,subprocess.CalledProcessError,BlockingIOError,ValueError,KeyError) as error:print('Index delta refused:',error,file=sys.stderr);sys.exit(1)

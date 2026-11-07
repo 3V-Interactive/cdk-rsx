@@ -337,6 +337,7 @@ def main(argv=None):
 
 if __name__ == '__main__':
     try:
-        main()
+        with creusot.cache_lease():
+            main()
     except (RuntimeError, subprocess.CalledProcessError, BlockingIOError) as error:
         print('Slab tickets refused:', error, file=sys.stderr); sys.exit(1)

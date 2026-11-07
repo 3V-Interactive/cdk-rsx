@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Actual Store decoded-record cache over one explicit lawful byte owner."""
+import native_sdk
 from pathlib import Path
 import argparse
 import fcntl
@@ -12,12 +13,17 @@ import uuid
 import os
 import checkpoint_seal
 import native_witness
-import stable_authority
 import hashlib
 import kani
 import run_receipt
 import store_records as lower
+from functools import partial
+import recorded_process
 from rust_source import complete_item
+
+process = partial(recorded_process.run, description='Store dirty')
+process_record = partial(recorded_process.verify, description='Store dirty')
+
 ROOT = kani.ROOT
 SDK = lower.SDK
 STORE = lower.STORE
@@ -274,33 +280,8 @@ def reconsume(output, expected_seal):
     require(summary == record['summary'], 'recorded summary differs from original report')
     return summary
 
-def process(output,label,command,environment,cap):
-    with (output/(label+'.stdout')).open('wb') as stdout,(output/(label+'.stderr')).open('wb') as stderr:
-        child=subprocess.Popen(command,cwd=output,env=dict(environment),stdout=stdout,stderr=stderr,start_new_session=True)
-        capped=False
-        try:code=child.wait(timeout=cap)
-        except subprocess.TimeoutExpired:
-            capped=True
-            for sig in (signal.SIGTERM,signal.SIGKILL):
-                try:os.killpg(child.pid,sig)
-                except ProcessLookupError:pass
-                if sig==signal.SIGTERM:
-                    try:child.wait(timeout=5)
-                    except subprocess.TimeoutExpired:pass
-            code=child.wait()
-    record={'command':command,'cwd':str(output),'environment':dict(environment),'returncode':code,
-            'capped':capped,'timeout_seconds':cap}
-    (output/(label+'-process.json')).write_text(json.dumps(record,indent=2)+'\n')
-    (output/(label+'.log')).write_bytes((output/(label+'.stdout')).read_bytes()+(output/(label+'.stderr')).read_bytes())
-    kani.require(not capped,'Store dirty '+label+' exceeded its cap; unqualified output retained')
-    return code
 
 
-def process_record(output,label,command,cap,environment):
-    record=json.loads((output/(label+'-process.json')).read_text())
-    kani.require(type(record.get('returncode')) is int and record=={'command':command,'returncode':record['returncode'],
-        'capped':False,'timeout_seconds':cap,'cwd':str(output),'environment':environment},'Store dirty process command/exit/settings changed')
-    return record['returncode']
 
 BASE_ENVIRONMENT={'PATH':'/run/current-system/sw/bin:/usr/bin:/bin','LANG':'C.UTF-8','LC_ALL':'C.UTF-8','TZ':'UTC','RUSTUP_AUTO_INSTALL':'0','GIT_CONFIG_NOSYSTEM':'1','GIT_CONFIG_GLOBAL':'/dev/null'}
 NATIVE=PROOFS/'native'
@@ -335,16 +316,16 @@ def native_run():
     require(run_receipt.checkout(ROOT)==current,'native checkout changed during tool authentication')
     output=kani.TEMP/('store-dirty-native-'+uuid.uuid4().hex[:8]);output.mkdir();(output/'temp').mkdir()
     for n,data in native_staged().items():p=output/'project'/n;p.parent.mkdir(parents=True,exist_ok=True);p.write_bytes(data)
-    environment,env_sources=stable_authority.native_environment(output,Path(tools['compiler']['path']))
+    environment,env_sources=native_sdk.native_environment(output,Path(tools['compiler']['path']))
     receipt=run_receipt.write(ROOT,output,native_declaration(output,current,tools,environment,env_sources));print('STORE_DIRTY_NATIVE_RUN',output,flush=True)
     deps=None
     for label,command in zip(('metadata','build'),native_commands(output,cargo)):
         code=process(output,label,command,environment,180);require(code==0,'native '+label+' failed');receipt.verify();require(snapshot(paths)==before,'native input drift');verify_native_stage(output)
-        if label=='metadata':deps=stable_authority.dependency_snapshot(json.loads((output/'metadata.stdout').read_text()),output/'project')
+        if label=='metadata':deps=native_sdk.dependency_snapshot(json.loads((output/'metadata.stdout').read_text()),output/'project')
     binary=native_artifact(output)
     for index,value in enumerate(NATIVE_CASES):process(output,'case-'+str(index),[str(binary),str(value)],environment,30);native_case(output,index,value,binary,environment)
     require(native_tools()==(cargo,tools),'native tool drift');require(snapshot(paths)==before,'native source drift');receipt.verify()
-    require(stable_authority.dependency_snapshot(json.loads((output/'metadata.stdout').read_text()),output/'project')==deps,'native dependency drift')
+    require(native_sdk.dependency_snapshot(json.loads((output/'metadata.stdout').read_text()),output/'project')==deps,'native dependency drift')
     (output/'dependencies.json').write_text(json.dumps(deps,indent=2)+'\n')
     external={**deps,**env_sources,tools['compiler']['path']:tools['compiler']['sha256'],str(cargo):tools['cargo']['sha256']}
     qualification={'cases':NATIVE_CASES,'build_exits':[0,0],'case_exits':[0,0,0]}
@@ -352,11 +333,11 @@ def native_run():
 
 def native_audit(output,seal):
     current=run_receipt.checkout(ROOT);cargo,tools=native_tools();record=checkpoint_seal.verify(output,seal,factory=current['factory'],sdk=current['sdk'],tools=tools)
-    environment,env_sources=stable_authority.native_environment(output,Path(tools['compiler']['path']))
+    environment,env_sources=native_sdk.native_environment(output,Path(tools['compiler']['path']))
     require(record['kind']=='store-dirty-native' and json.loads((output/'inputs.json').read_text())==native_declaration(output,current,tools,environment,env_sources),'native source/profile declaration drift')
     verify_native_stage(output)
     for label,command in zip(('metadata','build'),native_commands(output,cargo)):require(process_record(output,label,command,180,environment)==0,'native build exit drift')
-    deps=stable_authority.dependency_snapshot(json.loads((output/'metadata.stdout').read_text()),output/'project')
+    deps=native_sdk.dependency_snapshot(json.loads((output/'metadata.stdout').read_text()),output/'project')
     require(json.loads((output/'dependencies.json').read_text())==deps and record['external']=={**deps,**env_sources,tools['compiler']['path']:tools['compiler']['sha256'],str(cargo):tools['cargo']['sha256']},'native dependency closure drift')
     binary=native_artifact(output)
     for index,value in enumerate(NATIVE_CASES):native_case(output,index,value,binary,environment)

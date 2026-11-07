@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Actual executor registry transitions with real empty context/container types."""
+import native_sdk
 from pathlib import Path
 import argparse
 import datetime
@@ -15,7 +16,6 @@ import kani
 import native_witness
 from rust_source import complete_item
 import run_receipt
-import stable_authority
 
 ROOT = kani.ROOT
 PROOFS = ROOT / 'verification/proofs/executor-registry'
@@ -140,7 +140,7 @@ def metadata(output, env, cargo):
     packages = {(package['name'], package['version']) for package in graph['packages']}
     kani.require(packages == {('executor-registry-verification', '0.0.0'), ('slotmap', '1.1.1'),
                              ('smallvec', '1.15.1'), ('version_check', '0.9.5')}, 'Executor exact dependency closure changed')
-    return graph, stable_authority.dependency_snapshot(graph, output)
+    return graph, native_sdk.dependency_snapshot(graph, output)
 
 
 def validate_report(report, suite, code, manifest):
@@ -162,7 +162,7 @@ def unchanged(paths, before, receipt, suite, output, graph, dependencies, tools=
     receipt.verify()
     kani.require(snapshot(paths) == before, 'Executor registry source changed')
     verify_stage(output, suite)
-    kani.require(stable_authority.dependency_snapshot(graph, output) == dependencies, 'Executor dependency source changed')
+    kani.require(native_sdk.dependency_snapshot(graph, output) == dependencies, 'Executor dependency source changed')
     if tools is not None: kani.kani_install.verify(tools, kani.TEMP)
     if compiler is not None: kani.require(native_witness.compiler_identity() == compiler, 'Executor native compiler changed')
     if cargo is not None: kani.require(cargo_identity(compiler) == cargo, 'Executor Cargo changed')

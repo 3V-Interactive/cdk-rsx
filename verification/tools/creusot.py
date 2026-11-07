@@ -12,6 +12,8 @@ import subprocess
 import sys
 import tomllib
 import uuid
+from contextlib import contextmanager
+from threading import get_ident
 import creusot_report
 import run_receipt
 import checkpoint_seal
@@ -27,6 +29,31 @@ TOOL = INSTALL / 'nix-result'
 PIN = tomllib.loads(Path(__file__).with_suffix('.toml').read_text())
 FRONTEND_PATCHES = tuple(Path(__file__).parent / entry['path'] for entry in PIN['frontend_patches'])
 NIX_EXPRESSION = Path(__file__).with_suffix('.nix')
+
+_CACHE_OWNER = None
+
+
+@contextmanager
+def cache_lease():
+    """One process/thread owns this checkout's shared verifier cache at a time."""
+    global _CACHE_OWNER
+    owner = (os.getpid(), get_ident(), INSTALL.resolve())
+    if _CACHE_OWNER is not None:
+        require(_CACHE_OWNER == owner, 'Creusot cache has another owner in this process')
+        yield
+        return
+    INSTALL.mkdir(parents=True, exist_ok=True)
+    with (INSTALL / '.cache-owner.lock').open('a') as lock:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError as error:
+            raise RuntimeError('Creusot shared cache already has an owner') from error
+        _CACHE_OWNER = owner
+        try:
+            yield
+        finally:
+            _CACHE_OWNER = None
+            fcntl.flock(lock, fcntl.LOCK_UN)
 PRODUCT = ROOT / 'cdk-rsx/ver1/crates/cdk-rsx-platform/src/memory/page_pool.rs'
 PROOF = VERIFY / 'proofs/page-pool/creusot/control.rs'
 PROOF_DIR = PROOF.parent
@@ -657,7 +684,8 @@ def main(argv=None):
 
 if __name__ == '__main__':
     try:
-        main()
+        with cache_lease():
+            main()
     except (RuntimeError, subprocess.CalledProcessError, BlockingIOError) as error:
         print('Verification refused: ' + str(error), file=sys.stderr)
         sys.exit(1)
