@@ -1,10 +1,9 @@
-fn seed()->[Fields;4] {
-    let raw:[u16;12]=kani::any();let bytes:[[u8;SLAB_RESERVED];4]=kani::any();
-    [Fields{free:raw[0],bump:raw[1],live:raw[2],reserved:bytes[0]},
-     Fields{free:raw[3],bump:raw[4],live:raw[5],reserved:bytes[1]},
-     Fields{free:raw[6],bump:raw[7],live:raw[8],reserved:bytes[2]},
-     Fields{free:raw[9],bump:raw[10],live:raw[11],reserved:bytes[3]}]
+fn one_seed()->Fields {
+    Fields {free:kani::any(),bump:kani::any(),live:kani::any(),
+        reserved:[kani::any(),kani::any(),kani::any(),kani::any(),kani::any(),
+            kani::any(),kani::any(),kani::any(),kani::any()]}
 }
+fn seed()->[Fields;4] {[one_seed(),one_seed(),one_seed(),one_seed()]}
 fn query<const B:usize,const P:usize>()->Query {
     Query {band:kani::any::<u8>() as usize%B,class:kani::any::<u8>() as usize%CLASSES,
         page_band:kani::any::<u8>() as usize%P,order:kani::any::<u8>() as usize%ORDERS,
