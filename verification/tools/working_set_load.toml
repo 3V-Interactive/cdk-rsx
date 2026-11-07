@@ -10,10 +10,13 @@ product_sha256 = "ef4d384b46c98beb9ad02749d4f426adb8a4b75e499e195d39475abcb71a29
 "view_drop" = "7acd720b39e286ca320d1b8b6cf2155ebfc8a1f517612e09219fb42adbd1021b"
 "prefix" = "f5d4c127edf98961b967a6fbbe78550f8c1bc8f1b1e4f58122be078d92ecb211"
 
+"evict_phase" = "d0eb68048a7340732eae73402beff89ce3d57dedbc78ed0a2ff3625189f235ae"
+"refill_phase" = "b2e4643563440fae4afb8c62944b6d6a5e464828659309c0958fbc8778716ff8"
+
 [files]
 "working-set-load/support.rs" = "acdfd9672ff25046ebbe77d0145f7d61ac7509202472cea0a6333ecd6e79758c"
-"working-set-load/positive.rs" = "38f668f1b888c217b65955727fd9f233ee6a3b2a37815816c2222cf39fc2e946"
-"working-set-load/negative.rs" = "47620b6db18a31ddc8f43ecb94b9844233ba92c09b9a13cddba74094f1b5574a"
+"working-set-load/positive.rs" = "4b06bdf773646efb5abfb9638e490371e76d66ad437f6a401a30fa4aaa32a0a7"
+"working-set-load/negative.rs" = "0985c5cb7f43ef209be40bc673fd28791ca6e001ff97db33f16ddb0e52fc6fba"
 
 [suites.working-set-load-failure]
 "working_set::failed_recycled_refill_preserves_pinned_dirty_neighbor" = ["working-set-load/positive.rs::failed_recycled_refill_preserves_pinned_dirty_neighbor"]

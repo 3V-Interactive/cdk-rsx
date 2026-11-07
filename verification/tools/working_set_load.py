@@ -13,10 +13,10 @@ SUITES={'failure':('positive.rs',{'working_set::failed_recycled_refill_preserves
         'retry':('positive.rs',{'working_set::failed_refill_retry_and_finish_publishes_surviving_dirty_bytes'}),
         'negative':('negative.rs',{'working_set::returned_error_does_not_undo_victim_publication'})}
 NEGATIVE='NEGATIVE_LOAD_ERROR_UNDOES_VICTIM_WRITE'
-SCOPE=('native64 little-endian; full unchanged load/finish/discard/abort, State mark/remove and real Segment/Buffer/Rc/Cell/RefCell/VecDeque/View bodies; '
-       'executable two-slot resident-map and initialized Scoped-allocation seams; two resident identities and one pinned immutable neighbor; '
+SCOPE=('native64 little-endian; exact load eviction and refill/publication source phases plus complete finish/discard/abort and State mark/remove; real Segment/Buffer/Rc/Cell/Memory/View effects; '
+       'supplied selected-victim/FIFO and external exclusive State receiver boundary; executable two-slot resident-map and Scoped allocator seams; two residents and one immutable pin; '
        'eight-byte verification buffers and bounded24-byte backing, successful victim publication before partial refill Err then retry/finish; '
-       'not public constructor/production min512 geometry, std HashMap refinement, Pool/physical authority, arbitrary history, Rust-alias permission or IC theorem')
+       'not complete load/FIFO/outer RefCell producer, public constructor/production min512 geometry, std HashMap, Pool/physical authority, arbitrary history, Rust-alias permission or IC theorem')
 
 def require(ok,message):kani.require(ok,'WorkingSet load: '+message)
 def digest(text):return hashlib.sha256(text.encode()).hexdigest()
@@ -42,11 +42,16 @@ def selected():
     items['view']=next(line for line in source.splitlines() if line.startswith("struct View<'a>"))
     items['view_drop']=complete_item(source,"impl Drop for View<'_>")
     items['prefix']=prefix
+    load=items['load'];start=load.index('                let segment = state.segments.remove(&victim)')
+    end=load.index('\n            } else {',start)
+    items['evict_phase']=load[start:end]
+    start=load.index('        let mut segment = recycled.unwrap_or_else')
+    items['refill_phase']=load[start:load.rfind('}')]
     data=manifest();require(kani.sha(SOURCE)==data['product_sha256'] and {n:digest(v) for n,v in items.items()}==data['fragments'],'actual source differs')
     return projected,items
 def sources(suite):
     require(suite in SUITES,'unknown suite');prefix,items=selected()
-    body=prefix+'\ninclude!('+json.dumps(str(PROOFS/'support.rs'))+');\n'+items['working_set']+'\n'+items['view']+'\n'+items['view_drop']+'\nimpl<M:Memory> WorkingSet<M>{\n'+'\n'.join(items[n] for n in METHODS)+'\n}\ninclude!('+json.dumps(str(PROOFS/SUITES[suite][0]))+');\n'
+    body=prefix+'\ninclude!('+json.dumps(str(PROOFS/'support.rs'))+');\n'+items['working_set']+'\n'+items['view']+'\n'+items['view_drop']+'\nimpl<M:Memory> WorkingSet<M>{\n'+'\n'.join(items[n] for n in METHODS if n!='load')+'\nfn evict_selected(&self,state:&mut State,victim:u64)->Result<Rc<Segment>> {let mut recycled=None;\n'+items['evict_phase']+'\nOk(recycled.unwrap())}\nfn refill_selected(&self,offset:u64,state:&mut State,recycled:Option<Rc<Segment>>,cacheable:bool)->Result<Rc<Segment>> {\n'+items['refill_phase']+'\n}\n}\ninclude!('+json.dumps(str(PROOFS/SUITES[suite][0]))+');\n'
     return {'main.rs':b'#![allow(dead_code,unexpected_cfgs)]\n#[cfg(not(all(target_pointer_width="64",target_endian="little")))] compile_error!("native64 scope");\nmod working_set;fn main(){}\n','working_set.rs':body.encode()}
 def stage(out,suite):
     files=sources(suite)
