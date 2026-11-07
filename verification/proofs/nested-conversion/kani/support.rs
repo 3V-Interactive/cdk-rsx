@@ -9,6 +9,9 @@ impl Ord for Key {fn cmp(&self,other:&Self)->std::cmp::Ordering{self.order.cmp(&
 unsafe impl NyxusData for Key {const __NYXUS_POLICY:[u8;32]=[3;32];}
 struct OldData {payload:Box<Resource,Nyxus>}
 struct NewData {payload:Box<Resource,Nyxus>,extra:u64}
+impl Drop for NewData {
+ fn drop(&mut self){let mut d=DROPS.get();d[3]+=1;DROPS.set(d);}
+}
 struct LeafData {payload:Box<Resource,Nyxus>}
 unsafe impl NyxusData for OldData {const __NYXUS_POLICY:[u8;32]=[4;32];}
 unsafe impl NyxusData for NewData {const __NYXUS_POLICY:[u8;32]=[5;32];}
@@ -120,6 +123,9 @@ fn move_index_only(key:u8)->(usize,usize,u8) {
   "actual target borrow refusal preserves both owning indexes");
  target.fixture_index_transition(&source).unwrap();
  let after=target.fixture_first().unwrap();
+ let repeated=target.fixture_index_transition(&source);
+ assert!(repeated==Err(Error::WrongOwner) && source.is_empty() && target.len()==1,
+  "actual nonempty target refuses a second whole-index transfer");
  assert!(source.is_empty() && target.len()==1 && after.2==key && after.3==child,
   "actual post-owner index transfer empties only its source");
  assert!(before.0==after.0 && before.1==after.1 && unsafe{(*before.1).value}==41,
@@ -129,4 +135,44 @@ fn move_index_only(key:u8)->(usize,usize,u8) {
   "actual empty source destruction preserves the transferred owning key");
  // The real target index remains retained; child identity is opaque here.
  (before.0,after.0,DROPS.get()[2])
+}
+
+fn commit_target(value:u8)->u8 {
+ let (directory,store)=backend::fixture_store(31);
+ let neighbor=Box::new(73u8);
+ let payload=Box::new_in(Resource{tag:0,value},Nyxus);
+ let original=&*payload as *const Resource;
+ let cell=Box::new_in(PhysicalModule::<NewParent>{data:RefCell::new(NewData{
+  payload,extra:0x0102030405060708}),children:ChildMap::default()},Nyxus);
+ let (pointer,_)=Box::into_raw_with_allocator(cell);
+ let id=store.insert::<NewParent>(pointer.expose_provenance()).unwrap();
+ unsafe{(*pointer).children.bind_owner(id).unwrap();}
+ let old_children=ChildMap::<Key,Leaf>::default();
+ unsafe{old_children.bind_owner(id).unwrap();}
+ store.update(id,|s|{s.state=backend::CONVERTING;s.binding_epoch=2;}).unwrap();
+ // The preceding conversion phase has already consumed the old physical cell.
+ // This saved binding is supplied; no old allocation is reconstructed from it.
+ let old=ModuleRef::<OldParent>{identity:id,pointer:pointer.expose_provenance(),binding_epoch:1,marker:PhantomData};
+ let cx=std::mem::ManuallyDrop::new(scope::Context::fixture_new(&store));
+ cx.fixture_seed_pending(old);
+ let next=cx.fixture_transition(|scope|{
+  assert!(scope.cx.fixture_pending_is::<OldParent>(id),"supplied precommit pending entry names the source destructor");
+  let next=scope.cx.selected_children_commit::<OldParent,NewParent>(old,old_children,pointer,2,false)?;
+  assert!(cx.resolve(old)==Err(Error::Stale) && cx.resolve(next)==Ok(pointer.expose_provenance()),
+   "actual child-commit suffix refuses the old epoch and publishes its target binding");
+  assert!(store.slot(id)?.state==backend::DETACHED && cx.fixture_pending(id)==1
+   && cx.fixture_pending_is::<NewParent>(id),"actual child-commit suffix installs exactly one target pending destructor");
+  assert!(unsafe{(*original).value}==value && unsafe{(*pointer).data.borrow().payload.value}==value
+   && unsafe{(*pointer).data.borrow().extra}==0x0102030405060708 && DROPS.get()==[0;4],
+   "actual original target payload and distinct target layout survive child commit");
+  Ok(next)
+ }).unwrap();
+ assert!(cx.fixture_step()==Ok(true),"actual pending iteration dispatches the committed target owner");
+ assert!(cx.resolve(old)==Err(Error::Stale) && cx.resolve(next)==Err(Error::Stale)
+  && cx.fixture_pending(id)==0,"actual target retirement consumes its identity and pending responsibility");
+ assert!(DROPS.get()==[1,0,0,1] && *neighbor==73,
+  "actual target type and original payload retire exactly once while the neighbor survives");
+ assert!(cx.fixture_step()==Ok(false),"actual pending step is empty after target retirement");
+ drop(store);drop(directory);drop(neighbor);scope::assert_quiescent();
+ DROPS.get()[3]
 }
