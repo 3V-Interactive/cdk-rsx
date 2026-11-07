@@ -60,3 +60,6 @@ to the actual source and then compares erasure. This explicit source projection
 does not close either original raw/direct-comparison boundary. The preserved
 head next pointer may alias the new node; no global acyclicity, exactly-once
 membership, valid forest or full populated-list construction is inferred.
+The production field label `partial` is also reversibly spelled `partial_heads`
+because `partial` is a Why3 keyword. Both declarations and the exact inverse
+mapping are checked; algorithms and field layout are not replaced by a new heap.
