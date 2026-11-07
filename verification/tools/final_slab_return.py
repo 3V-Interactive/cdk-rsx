@@ -109,6 +109,15 @@ def audit_source():
     for name, expected in cfg['trusted'].items():
         require(digest(trusted_items.decorated_function(text, name).encode()) == expected,
                 'Complete trusted contract/body changed: '+name)
+    checked = text
+    for name in cfg['trusted']:
+        checked = checked.replace(trusted_items.decorated_function(text,name), '')
+    checked = re.sub(r'#\[erasure\([^\n]+\)\]', '', checked)
+    calls = kani_obligations.tokens(checked)
+    unchecked = {'release_span','release_final','release_pages','allocate_pages','unlink_slab',
+                 'slots','span_order','span_base','stride','span_bytes','page_base','largest_order'}
+    require(not any(t.text in unchecked and i+1<len(calls) and calls[i+1].text=='('
+                    for i,t in enumerate(calls)), 'Unchecked original allocator call')
     words = set(kani_obligations.normalized(text))
     require(not words & {'assume','admit','conjure','extern_spec','ignore','external_body'}, 'Unchecked premise/body exclusion')
     for original, imported in (('slots','slots_import'),('span_order','span_order_import'),('span_base','span_base_import')):

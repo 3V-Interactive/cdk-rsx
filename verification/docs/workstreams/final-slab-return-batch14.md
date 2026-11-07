@@ -101,10 +101,45 @@ export or a new runtime defect.
 At `7c05d9694` both new actual-source geometry/mask producers passed, the false
 origin failed exactly as designated, and the 16-case/two-projection native
 complement passed. Their original ignored records remain available for review.
-The subsequently narrowed null-link byte-view premise and complete final
-tooling still require a fresh frozen cohort. Eight new admission tests plus
-the twelve original return-runner tests pass; these are tooling regressions,
-separate from the proof/finite-native evidence.
+The narrowed null-link premise and fresh same-parent byte origin then passed
+another strict eight-file/118-goal/118-leaf diagnostic at `1419d75c3`.
+
+### Complete development cohort
+
+At clean factory `1419d75c30b55677fc8afba9a42749b2be191411`/SDK16, the complete
+development invocation passed all twelve artifacts, including both fresh
+origin pairs, native 16/two projection cases, the 118-goal positive, both
+one-open semantic controls, both strict erasure refusals, exact owner-move
+rejection and canonical body refusal. Every artifact self-audit passed.
+This used an explicit private development-owner lease before the shared
+cache-lease API landed; it is not the final A/I qualification and is never
+relabeled as such. Its original map is
+`verification/tmp/final-slab-return-20261107T191713Z-cohort-5bebefa9/map.json`,
+SHA256 `4f7eec9bf6e509d692c73d0a79ce9aeb5f108240ea8693cab23ae0f7ea8ac8b5`.
+
+| Artifact | Original seal |
+| --- | --- |
+| Lower origin positive | `77a09674625b6a7aa3b902a1b6ba4c64e7cab0de6ff9c38a6988fc2f0f91846c` |
+| Lower origin negative | `02febfb402f6608da70a411de873b2555b260696ba4c45e63939332078589365` |
+| Slab origin positive | `7e63c374bfa0e084039b8c4b0f3a9204b9600444311da394dee422d30feaacb9` |
+| Slab origin negative | `51d5c5a2de6482b5f6c986b80fce3c2ab342c078f705c0e33410b3fab1d32d45` |
+| Public native/projection complement | `74f787f1b12a30b46c4f8b8af272c5f5d06f13fb593e13b6c29e770abb9a2b0a` |
+| Positive logical union | `06e829e87d72e27bfe5701a7f6c328d16c260c4726f42bfa81ac2fd38b2c0a1e` |
+| Wrong returned origin | `119ca886450dec8c648c01e7caa58c3d03614a260329c8ab5902db2fc3980f47` |
+| Wrong neighbor frame | `0b48a4d783ab865ebcafcebc06129461f9e5ff7432966d0effa19b2391b36c89` |
+| Changed live decrement | `1ff695bfac8f124a40517f3fc632b30b8442f3d87861b258f2539645bf18b69c` |
+| Omitted slab unlink | `0da79b948acd7f1ee9282e30e74b1c19789194940731e6c6da8ed20dd467f141` |
+| Duplicated parent owner | `13b2f22813c0c3c87cb638b216b32ff124e8f96656fa1177cc29ce9fd751e47b` |
+| Resealed changed raw prefix | `674302c835763ab2e669040b2a57f33266097c3b501cde58e235cde6ad24af95` |
+
+Shared mechanics source `9e004468b` was then merged without a conflict, keeping
+the lower inventory union parameter. Public CLI lease/help handling and the
+twenty-six focused new/old/cache/process tests pass. A final guard additionally
+rejects checked callers bypassing the native/checked imports to call original
+unchecked allocator targets. Nine new admission tests plus twelve original
+return tests pass; all such counts are tooling regressions, separate from the
+proof/finite-native evidence. Integration owns the remaining central policy
+rows and a completely fresh combined A/I cohort before exporting this result.
 
 ## Reproduction after source freeze
 

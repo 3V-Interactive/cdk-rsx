@@ -1,7 +1,6 @@
 """Admission controls for the actual final-slab/page resource join; no solvers."""
 from pathlib import Path
 import copy
-import hashlib
 import shutil
 import tempfile
 import unittest
@@ -49,6 +48,18 @@ class FinalSlabAdmission(unittest.TestCase):
             cfg['files']['creusot/slab_projection.rs']=lane.creusot.sha(path)
             with patch.object(lane,'PROOFS',proofs),patch.object(lane,'pin',return_value=cfg):
                 with self.assertRaisesRegex(RuntimeError,'Complete trusted contract/body changed'):
+                    lane.audit_source()
+
+    def test_rehashed_call_to_unchecked_original_cannot_bypass_checked_import(self):
+        with tempfile.TemporaryDirectory() as directory:
+            proofs=Path(directory)/'proofs';shutil.copytree(lane.PROOFS,proofs)
+            cfg=copy.deepcopy(lane.pin());path=proofs/'creusot/slab_return.rs';source=path.read_text()
+            anchor='fn owning_slab_return(mut image: SlabPageImage, neighbor: &mut [u8], value: u8) {'
+            self.assertEqual(source.count(anchor),1)
+            path.write_text(source.replace(anchor,anchor+'\n    let bypass = slots(0);'))
+            cfg['files']['creusot/slab_return.rs']=lane.creusot.sha(path)
+            with patch.object(lane,'PROOFS',proofs),patch.object(lane,'pin',return_value=cfg):
+                with self.assertRaisesRegex(RuntimeError,'Unchecked original allocator call'):
                     lane.audit_source()
 
     def test_resealed_changed_body_same_content_symlink_and_extra_source_refuse(self):
