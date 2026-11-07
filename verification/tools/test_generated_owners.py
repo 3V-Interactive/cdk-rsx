@@ -78,13 +78,13 @@ class Admission(unittest.TestCase):
  def native_fixture(self):
   checkout={'factory':'frozen','sdk':'sdk','factory_status':'','sdk_status':''}
   compiler={'path':'/qualified/bin/rustc','sha256':'c'*64,'version':'qualified'};cargo=Path('/qualified/bin/cargo');env={'FIXED':'true'}
-  binary=self.out/'target/x86_64-unknown-linux-gnu/debug/deps/generated_owners_native-unit';binary.parent.mkdir(parents=True);binary.write_text('synthetic native binary')
+  binary=self.out/'target/x86_64-unknown-linux-gnu/debug/build/generated-owners-native/0123456789abcdef/out/generated_owners_native-0123456789abcdef';binary.parent.mkdir(parents=True);binary.write_text('synthetic native binary')
   commands=g.native_commands(self.out,cargo);graph={'packages':[]}
   data={**checkout,'sources':{},'staged':g.physical_inputs(self.out),'scope':g.NATIVE_SCOPE,'compiler':compiler,
    'cargo':{'path':str(cargo),'sha256':'d'*64},'imports':{},'sysroot':{},'environment':env,
    'commands':commands,'cwd':str(self.out),'tests':list(g.NATIVE_TESTS),'dependencies':{},'effective_configuration':g.effective_configuration(self.out)}
   (self.out/'inputs.json').write_text(json.dumps(data))
-  labels=('resolve','metadata','build','expand','list',*('test-'+str(i) for i in range(len(g.NATIVE_TESTS))))
+  labels=('version','resolve','metadata','build','expand','list',*('test-'+str(i) for i in range(len(g.NATIVE_TESTS))))
   for label in labels:
    command=commands.get(label);stdout=''
    if label in ('resolve','metadata'):stdout=json.dumps(graph)
@@ -101,6 +101,7 @@ class Admission(unittest.TestCase):
   stack.enter_context(patch.object(g.native_witness,'executable_hash',return_value='d'*64))
   stack.enter_context(patch.object(g,'native_environment',return_value=(env,{},{})))
   stack.enter_context(patch.object(g.stable_authority,'dependency_snapshot',return_value={}))
+  stack.enter_context(patch.object(g.subprocess,'run',return_value=g.subprocess.CompletedProcess([],0,'','')))
   record={'kind':'native','status':'FINITE_NATIVE_PASS','binary':str(binary),'binary_sha256':g.kani.sha(binary)}
   return record
  def reseal(self,record):
