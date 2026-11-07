@@ -1,7 +1,8 @@
 #[kani::proof]
 #[kani::unwind(16)]
 fn returned_error_does_not_undo_victim_publication() {
-    let cache=world(u64::MAX,17,[0;24],false);
+    // Bytes outside the declared dirty ranges already match the backing.
+    let cache=world(0x0000_0000_ffff_ff00,0,[0;24],false);
     let mut state=cache.state.replace(State::default());
     state.fifo.pop_front();
     let _pin=Rc::clone(state.segments.get(&8).unwrap());

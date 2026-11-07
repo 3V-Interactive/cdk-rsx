@@ -16,7 +16,7 @@ product_sha256 = "ef4d384b46c98beb9ad02749d4f426adb8a4b75e499e195d39475abcb71a29
 [files]
 "working-set-load/support.rs" = "acdfd9672ff25046ebbe77d0145f7d61ac7509202472cea0a6333ecd6e79758c"
 "working-set-load/positive.rs" = "2644c8cb074059d7c7b88e7a7e2f196495e9179c29588f6ea2f2ac3dc005ca99"
-"working-set-load/negative.rs" = "0985c5cb7f43ef209be40bc673fd28791ca6e001ff97db33f16ddb0e52fc6fba"
+"working-set-load/negative.rs" = "8e0bda464502d58c4bc91fedd13eb3ec9eb0e61c186c8a2f23d47d56d5e42ba1"
 
 [suites.working-set-load-failure]
 "working_set::failed_recycled_refill_preserves_pinned_dirty_neighbor" = ["working-set-load/positive.rs::failed_recycled_refill_preserves_pinned_dirty_neighbor"]
