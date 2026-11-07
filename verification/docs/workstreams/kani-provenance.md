@@ -26,6 +26,13 @@ no installation. Its `capture(temp)` validates four input groups:
   archive. Reverting to the archive's backend, an arbitrary replacement/path,
   an unreviewed patch or a missing pin fails. The identity records both base and
   installed release hashes plus old/new backend and source-patch identities.
+  The [representation investigation](kani-representation-batch7.md#current-correction-and-admission)
+  explains the triggering mixed byte-header/typed-heap nested-offset
+  discrepancy: the speculative simplification chose an incorrect inner-array
+  origin. The reviewed correction removes both constant-plus-variable
+  shortcuts and retains byte-extract fallback. Paired native/true/false controls
+  qualify that scoped repair; content pins alone do not establish backend or
+  Rust memory-model soundness.
 - The native Rust installation is checked against a small authored content pin:
   all `bin`/`libexec` files, top-level compiler/LLVM libraries and the complete
   native target's library/linker trees. This is **85** files in the reviewed

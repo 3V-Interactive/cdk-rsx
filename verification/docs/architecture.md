@@ -67,6 +67,20 @@ negative compile fixtures and authored `why3find.json` files are active inputs.
 Standalone canister fixtures and PocketIC host support belong under factory
 `tests/`, even when a verification runner consumes them.
 
+### Store source-builder dependencies
+
+The current staged Store chain is
+[`store_dirty`](../tools/store_dirty.py) →
+[`store_records`](../tools/store_records.py) →
+[`store_conversion`](../tools/store_conversion.py). These are source-builder
+imports, not imported proof theorems. Conversion supplies the common selected
+Context/backend skeleton; records adds its actual cache and engine context;
+dirty-record staging deliberately narrows selected provider-entry seams.
+Changing a lower builder can therefore change multiple consumers. Compare the
+complete resulting staged bytes and each consumer's input closure, then give
+changed consumers fresh qualification. Each lane still owns its declared
+specializations, lower contracts, controls and open completion boundary.
+
 ## Infrastructure boundaries
 
 | Responsibility | Current owner |
