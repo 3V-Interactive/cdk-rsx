@@ -52,7 +52,7 @@ release count, removed/adopted field retirement, pending-source and exterior-nod
 frames, an arbitrary byte of an independent actual Box, and complete image return.
 
 This is a bounded source-algorithm/storage-instance join. The lower row codec
-is a compact six-byte typed representation, **not** the production width-sized
+is a compact three-byte typed representation, **not** the production width-sized
 byte codec; its width constants serve the exact production geometry expression.
 The six-cell Option vector comes from the earlier explicit finite sequence
 embedding, not a refinement of standard Vec. Block values are slot identities,

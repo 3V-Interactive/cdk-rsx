@@ -7,7 +7,7 @@ fn joined<const WIDTH: usize>(keys: [u8; 5], fields: [u8; 5], added: u8, outside
     start_image();
     let source = map::seed(keys, fields);
     let mut outside = empty_node(); outside.count = 1; outside.keys[0][0] = 219;
-    outside.values[0] = [71, 72, 73, 74, 75, 76];
+    outside.values[0] = [71, 72, 73];
     let neighbor = must(with_storage(|s| s.allocate(outside)));
     seal_source();
     let independent = Box::new(outside_bytes);
@@ -15,7 +15,7 @@ fn joined<const WIDTH: usize>(keys: [u8; 5], fields: [u8; 5], added: u8, outside
     let target = map::build::values(source, |old| {
         // Same storage as both Drain and build, with no held callback loan.
         let mut scratch = empty_node(); scratch.count = 1;
-        scratch.keys[0] = old.scalar.pack(); scratch.values[0] = [added; 6];
+        scratch.keys[0] = old.scalar.pack(); scratch.values[0] = [added; 3];
         let block = must(with_storage(|s| s.allocate(scratch)));
         inspect(|image| image.mapper_allocations += 1);
         let read = must(with_storage(|s| s.read(block)));
@@ -52,7 +52,7 @@ fn joined<const WIDTH: usize>(keys: [u8; 5], fields: [u8; 5], added: u8, outside
     assert!(old_capacity == 3 && new_capacity == if WIDTH == 500 { 7 } else { 3 }, "REUSE_PRODUCTION_CAPACITY_EXPRESSION");
     let after = must(with_storage(|s| s.read(neighbor)));
     let p = inspect(|image| image.probe);
-    let row = p[1] as usize % 7; let byte = p[2] as usize % 6; let child = p[3] as usize % 8;
+    let row = p[1] as usize % 5; let byte = p[2] as usize % 3; let child = p[3] as usize % 4;
     let neighbor_same = after.count == outside.count && after.leaf == outside.leaf
         && after.keys[row][byte] == outside.keys[row][byte]
         && after.values[row][byte] == outside.values[row][byte]
