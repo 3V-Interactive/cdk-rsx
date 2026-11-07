@@ -236,7 +236,8 @@ def main():
 
 if __name__ == '__main__':
     try:
-        main()
+        with creusot.cache_lease():
+            main()
     except (RuntimeError, subprocess.CalledProcessError, BlockingIOError) as error:
         print('Provider verification refused: ' + str(error), file=sys.stderr)
         sys.exit(1)

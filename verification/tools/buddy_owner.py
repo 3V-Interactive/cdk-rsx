@@ -301,13 +301,14 @@ if __name__ == '__main__':
     parser.add_argument('--translate-only', action='store_true')
     args = parser.parse_args()
     try:
-        creusot.require(not args.translate_only or args.action == 'positive', 'Translation-only requires positive')
-        with (creusot.TEMP / '.buddy-owner.lock').open('w') as lock:
-            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-            if args.action == 'native':
-                native()
-            else:
-                for control in (None, *CONTROLS) if args.action == 'all' else (None if args.action == 'positive' else args.action,):
-                    run(control, args.translate_only)
+        with creusot.cache_lease():
+            creusot.require(not args.translate_only or args.action == 'positive', 'Translation-only requires positive')
+            with (creusot.TEMP / '.buddy-owner.lock').open('w') as lock:
+                fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                if args.action == 'native':
+                    native()
+                else:
+                    for control in (None, *CONTROLS) if args.action == 'all' else (None if args.action == 'positive' else args.action,):
+                        run(control, args.translate_only)
     except (RuntimeError, subprocess.CalledProcessError, BlockingIOError) as error:
         print('Owned acquisition refused:', error, file=sys.stderr); sys.exit(1)

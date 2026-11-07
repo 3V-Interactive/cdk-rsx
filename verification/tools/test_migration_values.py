@@ -99,7 +99,7 @@ class MigrationAdmission(unittest.TestCase):
    root=Path(d);package=root/'product-cargo-home/registry/src/pinned/package';package.mkdir(parents=True)
    (package/'Cargo.toml').write_text('package');payload=package/'data.txt';payload.write_text('compile-time source')
    graph={'packages':[{'manifest_path':str(package/'Cargo.toml')}]};out=root/'project';out.mkdir()
-   dependencies=subject.stable_authority.dependency_snapshot(graph,out)
+   dependencies=subject.native_sdk.dependency_snapshot(graph,out)
    source=root/'env.sh';source.write_text('pinned environment');environment_sources={str(source):subject.kani.sha(source)}
    cargo=root/'cargo';cargo.write_text('pinned cargo');cargo.chmod(0o700)
    compiler={'path':'/supplied/rustc'};cargo_identity={'path':str(cargo),'sha256':subject.kani.sha(cargo)}
@@ -121,7 +121,7 @@ class MigrationAdmission(unittest.TestCase):
    root=Path(d);out=root/'run';out.mkdir();files=subject.native_stage(out)
    package=root/'product-cargo-home/registry/src/pinned/package';package.mkdir(parents=True)
    (package/'Cargo.toml').write_text('package');payload=package/'data.txt';payload.write_text('source')
-   graph={'packages':[{'manifest_path':str(package/'Cargo.toml')}]};dependencies=subject.stable_authority.dependency_snapshot(graph,out)
+   graph={'packages':[{'manifest_path':str(package/'Cargo.toml')}]};dependencies=subject.native_sdk.dependency_snapshot(graph,out)
    source=root/'env.sh';source.write_text('environment');environment_sources={str(source):subject.kani.sha(source)}
    env={'CARGO_HOME':str(root/'product-cargo-home'),'CARGO_TARGET_DIR':str(out/'target')};environment={k:env.get(k) for k in subject.NATIVE_ENV_SETTINGS}
    compiler={'path':'/supplied/rustc'};cargo=root/'cargo';cargo.write_text('cargo');cargo.chmod(0o700)
@@ -140,7 +140,7 @@ class MigrationAdmission(unittest.TestCase):
    (out/'process.json').write_text(json.dumps({'resolve_exit':0,'metadata_exit':0,'build_exit':0,'list_exit':0,'binary':str(binary),'binary_sha256':binary_sha,'tests':records}))
    subject.seal(out,{'suite':'native','status':'FINITE_NATIVE_PASS','compiler':compiler,'cargo':cargo_identity,'binary':str(binary),'binary_sha256':binary_sha,'child_exits':records})
    sha=subject.kani.sha(out/'result-seal.json')
-   with patch.object(subject.native_witness,'compiler_identity',return_value=compiler),patch.object(subject.stable_authority,'native_environment',return_value=(env,environment_sources)) as environment_helper:
+   with patch.object(subject.native_witness,'compiler_identity',return_value=compiler),patch.object(subject.native_sdk,'native_environment',return_value=(env,environment_sources)) as environment_helper:
     subject.audit(out,sha);environment_helper.assert_called_with(out,Path(compiler['path']))
     payload.write_text('changed')
     with self.assertRaisesRegex(RuntimeError,'dependency source changed'):subject.audit(out,sha)

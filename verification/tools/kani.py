@@ -229,7 +229,7 @@ def validate_diagnostics(text):
 
 def result_status(suite):
     if (suite.endswith(('-research', '-experimental'))
-            or suite in ('contracts', 'page-pool', 'stable-bad-producer', 'stable-bad-consumer')):
+            or suite in PIN['experimental_suites']):
         return 'EXPERIMENTAL_UNQUALIFIED'
     return 'EXPECTED_COUNTEREXAMPLE' if suite in NEGATIVE_CONTROLS else 'PASS'
 
