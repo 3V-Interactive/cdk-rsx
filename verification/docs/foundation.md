@@ -80,23 +80,31 @@ Cell/Rc transitions with a lookup seam, and a separate complete native failure
 history. Shared mutable representation, Pool/FIFO and general backing-image
 coherence remain unproved. The batch-12 scope notes retain all original producer
 identities, explicit lower contracts and open verifier diagnostics.
+
 Shared-slice construction, live-prefix append, unpublished cleanup and initialized
 element destruction now also have bounded actual raw-origin Kani callers with a
 Global allocation seam and separate actual-Nyxus native tests. Both attempted
 Creusot pointer-origin bridges stop before producing permission goals; this does
 not establish allocation-backed alias permissions or actual Heap refinement.
+
 The consuming cursor now checks complete source-preserving new/push/next bodies
 with an arbitrary Vec stack, exact ordered key/value prefix and remaining count
 under explicit typed Decoder laws. This is partial correctness: its decoder
 preserves a supplied immutable source interpretation and supplies no linear
 allocation or finite-forest rank. Target rebuilding, real codec/Arena reuse and
 termination remain separate gaps.
+
 Minima's directory now has source-linked new/get/push/truncate contracts for
 arbitrary inline and spilled metadata sequences, including exact vacant inline
 entries and checked initialization. This uses explicit scalar Page/std leaves;
 the three actual mutable-owner graph attempts remain unqualified. Separate
 complete-SDK native spill/reopen/provider cases do not close physical permissions
 or the shared Rc/RefCell representation bridge.
+
+ChildMap index transfer, conversion publication/destructor replacement and typed
+pending retirement have separate bounded source contracts. Their supplied
+prefixes, empty phase/retirement child maps and guarded static-call projection
+remain explicit; a common conversion trace and complete frame remain open.
 
 ## Dependency order
 
