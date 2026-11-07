@@ -4,7 +4,7 @@
 "store-completion/kani/query.rs" = "5fbb62e35ca1cf13713c7513340913624122a302d9bc16665e1ca9885b60ecbc"
 "store-completion/kani/scope.rs" = "b28d99d03547b073f44aa9941092ba199782a6e01807631470eedc6c7f30fde7"
 "store-completion/kani/storage.rs" = "11e690f56495f23720e1236c6bb68a6d780bb5670f7c5b6f0e955c5db7e2b61d"
-"store-completion/kani/support.rs" = "f3771d0ec2598ec56cc5ce579849411d53394d9d9eda7167955dc39c0c32e8d1"
+"store-completion/kani/support.rs" = "2b89157d515b8ef80697258531fe4cd6f470998007ae2d14637dab9dc740d077"
 
 [suites.store-completion-natural-research]
 "hylix::proofs::actual_single_snapshot_natural_context_cleanup" = ["store-completion/kani/positive.rs::actual_single_snapshot_natural_context_cleanup"]

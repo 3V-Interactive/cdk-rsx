@@ -39,6 +39,7 @@ def context():
     source, fragments = store_records.context()
     source = replace_once(source, 'include!(' + json.dumps(str(store_records.PROOFS/'kani/scope.rs')) + ');',
         'include!(' + json.dumps(str(PROOFS/'kani/scope.rs')) + ');')
+    source = replace_once(source, 'pub use context::{using,using_read,with_storage,with_storage_read,check_no_loans};', 'pub use context::{using,using_read,with_storage,with_storage_read,check_no_loans,context_id};')
     backend_source = (STORE/'backend.rs').read_text()
     items = [complete_item(backend_source, anchor) for anchor in (
         'pub fn with_hylix<S:', 'fn hylix(&self)', 'fn hylix_read<R>', 'pub fn read<R>')]
