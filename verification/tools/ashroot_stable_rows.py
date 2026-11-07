@@ -45,7 +45,7 @@ def context():
     module=(SDK/'cdk-rsx-collections/src/hylix/mod.rs').read_text()
     retire=complete_item(module,'pub fn retire<T: HylixValue>')
     source+='\nextern crate self as cdk_rsx_collections;\nmod hylix {pub(crate) use crate::{ownership,retire};}\n'
-    source+='const CODEC_POLICY:[u8;32]=[0;32];\n'+scalar+'\nscalars!(u8);\n'+block+'\n'+retire+'\n'
+    source+='const CODEC_POLICY:[u8;32]=[0;32];\n'+scalar+'\nscalars!(u8,u64);\n'+block+'\n'+retire+'\n'
     fragments += [scalar,block,retire]
     backend=BACKEND.read_text();stable=STABLE.read_text()
     selected=[complete_item(backend,a) for a in ('#[derive(Clone, Copy)]\npub enum WriteMode','impl WriteMode {',
