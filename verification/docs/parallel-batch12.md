@@ -1,0 +1,71 @@
+# Twelfth verification batch: hidden ownership and lifecycle errors
+
+Authorized on 7 November 2026 from factory
+`89f1a728b057195af1d92fcc5603bec2f6b4321c`, SDK
+`16bbcc1f2f4a312631cad3ce74c6b2f044d09cd3`. The
+[risk review](../research/experiments/2026-11-07-risk-priorities/README.md)
+defines the targets and prior evidence. These assignments are not proof results.
+
+| Lane | Ranked target | Initial contract and execution order |
+| --- | --- | --- |
+| B12-A | 1. Complete Store frame | First wave: diagnose the smallest actual nonempty-cache natural teardown, then public frame/provider completion if tractable. No forgotten Context or fake finalizer closes this target. |
+| B12-B | 2. Hylix WorkingSet | First wave: actual dirty-vector/map/pinned-buffer relation, followed by load eviction/refill and finish composition. |
+| B12-C | 4. Consuming migration | First wave: source cursor/target construction value and resource partition for differing shapes and reuse; source-linked recursion rather than another larger finite model. |
+| B12-D | 5. Shared slices | First wave: actual allocation/pointer feasibility, immutable published prefix and unpublished byte tail, append failure and owning cleanup. |
+| B12-E | 3. Nested conversion | Following wave: nonunit adoption/conversion/omission and recursive retirement; ChildMap ownership is a separate source path. |
+| B12-F | 6. Ashroot adapters | Following wave: actual owning row adapters and public Minima workspace release/refinement of checked scalar laws. |
+| B12-G | 7. Generated owners | Following wave: emitted field-transfer fold and actual pending loan protection through partial construction/failure. |
+| B12-H | 8. Minima wrappers | Following wave: actual mutable Rc/RefCell and Drop refinement, directory spill and one provider lease. |
+| B12-I | 9. Tree publication | Following wave: generic plane geometry and owning promotion/rotation/merge/publication. |
+| B12-J | 10. Nyxus allocation histories | Following wave: inductive live/free/span/cardinality and populated-list invariant, consuming prior checked local transitions. |
+| B12-K | 10. Hylix allocation histories | Following wave: distinct descriptor/extent/generation graph and metadata-island exclusion. No Nyxus theorem is substituted. |
+| B12-L | 11. Allocator entry | Following wave: zero/in-place/moving resize and required zeroing, alignment, prefix and refusal relations. |
+| B12-M | 12. Relationship deletion | Following wave: grouped SetNull/cascade final-state and commit-phase invariants, with actual reverse-index premises explicit. |
+
+Use four active workers at most, plus integration/review. This satisfies the
+stricter Ashroot limit of five active team members including root. No nested
+agents. Every producer gets an isolated factory worktree, its own SDK clone and
+private mutable Rustup/Cargo/target/config/cache directories. Existing immutable
+tools may be shared read-only; workers never install/update them. Root provisions
+missing access. A missing tool is a setup boundary, not permission to download.
+
+Preserve qualified batch-11 exports and their exact assumptions. First qualify a
+new source-linked method where prior full-object SAT or pointer/Drop paths failed;
+do not increase normal caps or remove safety checks. Bounded and conditional
+advances are recorded precisely. A capped or unsupported original path remains
+open; matching source hashes, native tests or supplied safe replacements do not
+prove its missing semantics. Do not manufacture proof completion from a model.
+
+Prefer exact production bodies, checked erasure and narrow reversible
+specialization. Capture the original clean factory/SDK identity before tool
+authentication and retain it through receipt creation; reconstruct complete
+source/stage/tool/command/environment/exit and obligation inventories during
+audit. Require reachable positive cases, exact semantic controls and independent
+body/erasure controls. Original artifacts remain ignored until independent root
+review, then concise notes-only closure and merge. Historical identities remain
+authoritative after integration. Commit only useful authored source and notes.
+
+No loan, guard, view or active frame crosses await. Conversion remains one
+synchronous upgrade with DTS. Ordinary returned Store errors can finish writes;
+errors after consuming conversion ownership, retirement invariant failures and
+provider publication failures must reach the fatal boundary. IC rollback remains
+an explicit execution assumption. Add no local journal, migration continuation
+messages, denial modes or runtime bookkeeping for proof convenience.
+
+Fix confirmed runtime defects through integration. Workers report a concise
+engineering pointer to root first; root coordinates SDK changes, source review
+and appropriate native/IC plus matched instruction/work/latency/memory checks.
+Do not change production code just to accommodate a verifier. User-facing runtime
+findings use only the counter, initially **2**; no exploit descriptions. No push
+or external deployment belongs to this batch.
+
+Before removing a completed worktree, preserve findings and commits, verify its
+actual root/clean state/merged ancestry and audit its process paths and free
+leases. Remove only this batch's completed worktrees, local branches, private
+caches and generated evidence. Preserve immutable shared tools and all foreign
+servers, state and leases.
+
+## Integration status
+
+Planning/provisioning; no batch-12 result is qualified yet. The previous reviewed
+checkpoint is [batch 11](parallel-batch11.md).
