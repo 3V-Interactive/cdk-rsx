@@ -42,7 +42,7 @@ SCOPES={
     'and nonunit empty ChildMaps; actual old empty group Drop, state publication, Pending.destroy rewrite and '
     'typed target retirement; lower Global/std/native TLS, retained directory and unique initialized target cell '
     'supply ownership, not directory numbers; constructor/converter prefix, populated child recursion, '
-    'whole conversion/frame/provider, native Core registry, Nyxus/Wasm/IC remain outside; unwind4.')}
+    'whole conversion/frame/provider, native Core registry, Nyxus/Wasm/IC remain outside; global unwind4 with checked memcmp32-byte contract bound36.')}
 
 
 def scope_for(suite):return SCOPES[suite]
@@ -148,9 +148,11 @@ def body_files():
 
 
 def expected_command(output,suite):
-    return list(map(str,[kani.LAUNCHER/'kani',output/'main.rs','--target-dir',output/'target',
+    command=list(map(str,[kani.LAUNCHER/'kani',output/'main.rs','--target-dir',output/'target',
         '-Z','unstable-options','--harness-timeout','90s','--exact','--export-json',output/'result.json',
         '--harness','proofs::'+SUITES[suite][1]]))
+    if suite.startswith('commit'):command+=['--cbmc-args','--unwindset','memcmp.0:36']
+    return command
 
 
 ENV_KEYS = ('CARGO_HOME', 'CARGO_TARGET_DIR', 'CARGO_NET_OFFLINE', 'CARGO_BUILD_JOBS',
