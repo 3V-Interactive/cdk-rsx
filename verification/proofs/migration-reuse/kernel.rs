@@ -7,25 +7,36 @@ use crate::*;
 fn source_release_and_effectful_reuse(fields: [u8; 5], added: u8, outside_bytes: [u8; 16]) -> bool {
     let _image_owner = owning_image();
     let keys = [11, 29, 57, 113, 239];
-    let input = map::seed(keys, fields);
-    let mut outside = empty_node(); outside.count = 1; outside.keys[0][0] = 219;
-    outside.values[0] = [71, 72, 73];
-    let neighbor = must(with_storage(|s| s.allocate(outside)));
-    seal_source();
+    // The admitted boundary is constructed directly. No claim is made here
+    // that these initial completed-child facts were produced by a prior run.
+    let (first_child, neighbor, root_frame, left_frame) = inspect(|image| {
+        let mut left = empty_node(); left.count = 2;
+        left.keys[0] = keys[0].pack(); left.keys[1] = keys[1].pack();
+        left.values[0] = [fields[0], 0, 5]; left.values[1] = [fields[1], 1, 6];
+        let mut right = empty_node(); right.count = 2;
+        right.keys[0] = keys[3].pack(); right.keys[1] = keys[4].pack();
+        right.values[0] = [fields[3], 3, 8]; right.values[1] = [fields[4], 4, 9];
+        let mut root = empty_node(); root.leaf = false; root.count = 1;
+        root.keys[0] = keys[2].pack(); root.values[0] = [fields[2], 2, 7];
+        root.children[0] = Block(1); root.children[1] = Block(2);
+        let mut outside = empty_node(); outside.count = 1;
+        outside.keys[0][0] = 219; outside.values[0] = [71, 72, 73];
+        let mut target = empty_node(); target.count = 2;
+        target.keys[0] = keys[0].pack(); target.keys[1] = keys[1].pack();
+        target.values[0] = [fields[0], 0, added]; target.values[1] = [fields[1], 1, added];
+        image.nodes = [Some(left), Some(right), Some(root), Some(outside), Some(target), None];
+        image.source = [Some(left), Some(right), Some(root)];
+        image.protected = [true; 3]; image.kinds = [true, true, true, false, false, false];
+        image.source_reads = [1, 0, 1]; image.consumed = [3, 0, 0];
+        image.retired[5] = 1; image.retired[6] = 1; image.fresh = 5;
+        root.origin = 3; root.source = true; left.origin = 1; left.source = true;
+        (Block(5), Block(4), Frame {block: Block(3), node: root, next: 1},
+            Frame {block: Block(1), node: left, next: 2})
+    });
     let independent = Box::new(outside_bytes);
-    // Construct the completed-child boundary. This is an explicit lower
-    // state instance, not an invocation of the earlier child builder.
-    let mut first_child = Node::<u8, New<1000>>::leaf();
-    first_child.entries.push((keys[0], New { scalar: fields[0], moved: 0, added }));
-    first_child.entries.push((keys[1], New { scalar: fields[1], moved: 1, added }));
-    let first_child = must(with_storage(|s| Map::allocate_node(s, &first_child)));
-    let count = input.len;
-    let mut source = Drain::new(input);
-    source.frames.last_mut().unwrap().next = 1;
-    source.push(Block(1));
-    source.frames.last_mut().unwrap().next = 2;
-    source.remaining = 3;
-    inspect(|image| { image.consumed[0] = 3; image.retired[5] = 1; image.retired[6] = 1; });
+    let count = 5;
+    let mut source = Drain::<u8, Old> { frames: std::vec::Vec::new(), remaining: 3, types: PhantomData };
+    source.frames.push(root_frame); source.frames.push(left_frame);
     let height = height(Map::<u8, New<1000>>::CAPACITY + 1, count);
     let root = true;
     let mut converted = [1u8, 1, 0, 0, 0];
@@ -59,12 +70,9 @@ fn source_release_and_effectful_reuse(fields: [u8; 5], added: u8, outside_bytes:
     let separator = &node.entries[0];
     crate::claims::separator_is_exact(separator.0 == keys[2] && separator.1.scalar == fields[2]
         && separator.1.moved == 2 && separator.1.added == added);
-    let left: Map<u8, New<1000>> = Map { root: node.children[0], len: 2, marker: PhantomData };
-    let rows = map::rows(&left);
-    crate::claims::child_sequence_is_exact(rows.len() == 2 && rows[0].0 == keys[0] && rows[1].0 == keys[1]
-        && rows[0].1.scalar == fields[0] && rows[1].1.scalar == fields[1]
-        && rows[0].1.moved == 0 && rows[1].1.moved == 1
-        && rows[0].1.added == added && rows[1].1.added == added);
+    let left = must(with_storage(|s| s.read(node.children[0])));
+    crate::claims::child_sequence_is_exact(left.leaf && left.count == 2 && left.keys[0][0] == keys[0] && left.keys[1][0] == keys[1]
+        && left.values[0] == [fields[0], 0, added] && left.values[1] == [fields[1], 1, added]);
     let reused = inspect(|image| {
         crate::claims::source_partition_is_exact(image.source_releases == [1, 0, 0] && image.source_reads == [1, 0, 1]
             && !image.protected[0] && image.protected[1] && image.protected[2]
@@ -79,10 +87,10 @@ fn source_release_and_effectful_reuse(fields: [u8; 5], added: u8, outside_bytes:
     let after = must(with_storage(|s| s.read(neighbor)));
     let p = inspect(|image| image.probe);
     let row = (p[1] % 5) as usize; let byte = (p[2] % 3) as usize; let child = (p[3] % 4) as usize;
-    crate::claims::exterior_frame_preserved(after.count == outside.count && after.leaf == outside.leaf
-        && after.keys[row][byte] == outside.keys[row][byte]
-        && after.values[row][byte] == outside.values[row][byte]
-        && after.children[child].0 == outside.children[child].0
+    crate::claims::exterior_frame_preserved(after.count == 1 && after.leaf
+        && after.keys[row][byte] == if row == 0 && byte == 0 { 219 } else { 0 }
+        && after.values[row][byte] == if row == 0 { [71, 72, 73][byte] } else { 0 }
+        && after.children[child].is_null()
         && independent[(p[4] % 16) as usize] == outside_bytes[(p[4] % 16) as usize]);
     reused
 }
