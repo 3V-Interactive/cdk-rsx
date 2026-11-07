@@ -10,6 +10,7 @@ import re
 import subprocess
 import sys
 import tempfile
+import tomllib
 import uuid
 
 import checkpoint_seal
@@ -24,6 +25,8 @@ ROOT=kani.ROOT
 PROOFS=ROOT/'verification/proofs/migration-builder'
 PRODUCT=ROOT/'cdk-rsx/ver1/crates/cdk-rsx-collections/src/hylix/map_build.rs'
 MAP=PRODUCT.with_name('map.rs')
+PIN=Path(__file__).with_suffix('.toml')
+def pin():return tomllib.loads(PIN.read_text())
 SCOPE=('native64; actual recursive target build under reversible explicit successful Storage/Next/fanout/u64-row specialization; '
        'source-linked actual child_sizes including bounds via explicit std pow/div_ceil laws; '
        'conditional partial correctness: exact typed stream consumption and target sequence under allocation/frame/fuel laws; '
@@ -45,11 +48,13 @@ EXPECTED.update({name+'/proof.json':'refines' for name in (
     'proof/witness/impl_Storage_for_WitnessStorage/allocate_node__refines')})
 
 def source_items():
-    kani.require(kani.sha(PRODUCT)=='a3cab6b8dbc80581a178b05c2b583cef3e9374765490a1bc9de8344c73b81783'
-        and kani.sha(MAP)=='2df5dfee95d8ab406b762f5feeda7ef1ca10a9d0499bb93f056dfe1fc2173d94','Builder source changed')
+    cfg=pin();kani.require(cfg['schema_version']==1,'Builder pin schema changed')
+    kani.require(kani.sha(PRODUCT)==cfg['product_sha256'] and kani.sha(MAP)==cfg['node_sha256'],'Builder source changed')
     source=PRODUCT.read_text()
-    return {name:complete_item(source,'fn '+name+('(' if name!='build' else '<'))
+    items={name:complete_item(source,'fn '+name+('(' if name!='build' else '<'))
         for name in ('bounds','child_sizes','build')}|{'leaf':complete_item(MAP.read_text(),'fn leaf(')}
+    kani.require({name:hashlib.sha256(item.encode()).hexdigest() for name,item in items.items()}==cfg['fragments'],'Builder source fragment changed')
+    return items
 
 def specialized_build():
     original=source_items()['build']
@@ -168,7 +173,7 @@ def snapshot():
     paths=inputs();kani.require(all(run_receipt.regular(p) for p in paths),'Builder input is missing or symlinked')
     return {str(p.relative_to(ROOT)):kani.sha(p) for p in paths}
 def audit_source():
-    kani.require(kani.sha(PROOFS/'stdlib.rs')=='1368a9058fa856c5a4cf434a472b44bef55a5b7fe3e7c5d70ee0068543ea5442','Builder std arithmetic leaf changed')
+    kani.require(kani.sha(PROOFS/'stdlib.rs')==pin()['stdlib_sha256'],'Builder std arithmetic leaf changed')
     for p in PROOFS.iterdir():
         code='\n'.join(line for line in p.read_text().splitlines() if not line.lstrip().startswith('//'))
         if p.name!='stdlib.rs':
@@ -196,7 +201,7 @@ def validate(output,suite,code,obligations):
     kani.require(code==0,'Builder proof failed');creusot.require_no_fatal_diagnostics((output/'prove.log').read_text(),())
     return creusot_report.validate_directory(output/'verif/page_pool_creusot_rlib',obligations,EXPECTED)
 def run(suite):
-    identity=run_receipt.checkout(ROOT);audit_source();before=snapshot();output=kani.TEMP/('migration-builder-'+datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%SZ')+'-'+suite+'-'+uuid.uuid4().hex[:8]);output.mkdir()
+    identity=run_receipt.checkout(ROOT);kani.require(identity['sdk']==pin()['sdk_revision'],'Builder SDK identity changed');audit_source();before=snapshot();output=kani.TEMP/('migration-builder-'+datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%SZ')+'-'+suite+'-'+uuid.uuid4().hex[:8]);output.mkdir()
     files=sources(suite)
     for name,data in files.items():p=output/name;p.parent.mkdir(parents=True,exist_ok=True);p.write_bytes(data)
     staged={name:kani.sha(output/name) for name in files};creusot.validate_source();tool=creusot.validate_binaries();translate,prove=tree_migration.creusot_commands();env=tree_migration.environment(suite,output)
