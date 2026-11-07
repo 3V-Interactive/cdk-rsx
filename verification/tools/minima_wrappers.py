@@ -12,7 +12,6 @@ import sys
 import tomllib
 import uuid
 import os
-import contextlib
 import functools
 import tempfile
 import signal
@@ -20,7 +19,6 @@ import signal
 import checkpoint_seal
 import creusot
 import creusot_report
-import engine_copy
 import kani
 import run_receipt
 import minima_owner
