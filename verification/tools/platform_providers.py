@@ -11,6 +11,7 @@ import uuid
 
 import kani
 import run_receipt
+from rust_source import complete_item as item
 
 ROOT = kani.ROOT
 SOURCES = kani.PLATFORM
@@ -25,19 +26,6 @@ EXPECTED = {
 }
 
 
-def item(text, signature):
-    """Select one unique complete braced item, without rewriting its bytes."""
-    kani.require(text.count(signature) == 1, 'Item signature not unique: ' + signature)
-    start = text.index(signature)
-    opening = text.index('{', start)
-    depth = 1
-    end = opening + 1
-    while depth:
-        kani.require(end < len(text), 'Unterminated selected source item')
-        depth += (text[end] == '{') - (text[end] == '}')
-        end += 1
-    return text[start:end]
-
 
 def run(suite, timeout):
     checkout = run_receipt.checkout(ROOT)
@@ -51,7 +39,7 @@ def run(suite, timeout):
     inputs = [SOURCES / 'wasm.rs', SOURCES / 'profile.rs', SOURCES / 'memory.rs',
               SOURCES / 'memory/page_pool.rs', SOURCES / 'memory/error.rs',
               dependency / 'src/lib.rs', dependency / 'Cargo.toml',
-              ROOT / 'cdk-rsx/ver1/Cargo.toml', proof, PROOFS / 'primitive.rs', Path(__file__), Path(run_receipt.__file__), Path(kani.__file__), Path(kani.__file__).with_suffix('.toml'),
+              ROOT / 'cdk-rsx/ver1/Cargo.toml', proof, PROOFS / 'primitive.rs', Path(__file__), *run_receipt.INPUTS, Path(kani.__file__), Path(kani.__file__).with_suffix('.toml'),
               *kani.kani_obligations.INPUTS, *kani.kani_install.INPUTS]
     before = {str(p.relative_to(ROOT)): kani.sha(p) for p in inputs}
     wasm = inputs[0].read_bytes().decode()

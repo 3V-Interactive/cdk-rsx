@@ -17,7 +17,7 @@ import uuid
 import kani
 import run_receipt
 import provider_resource
-from provider_resource import complete_item
+from rust_source import complete_item
 
 ROOT = kani.ROOT
 BACKEND = ROOT / 'cdk-rsx/ver1/crates/cdk-rsx-store/src/backend.rs'
@@ -134,7 +134,7 @@ def verify_stage(output, suite=None):
 
 def sources():
     return tuple(dict.fromkeys([BACKEND, LIB, SCOPE, Path(__file__), MANIFEST,
-        Path(run_receipt.__file__), ROOT / 'verification/tools/provider_resource.py',
+        *run_receipt.INPUTS, ROOT / 'verification/tools/provider_resource.py',
         Path(provider_resource.creusot.__file__),
         ROOT / 'verification/tools/platform_providers.py', Path(kani.__file__),
         Path(kani.__file__).with_suffix('.toml'), *kani.kani_obligations.INPUTS,

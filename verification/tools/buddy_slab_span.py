@@ -21,7 +21,7 @@ import global_bins
 import native_witness
 import run_receipt
 import trusted_items
-from provider_resource import complete_item
+from rust_source import complete_item
 
 ROOT = creusot.ROOT
 PROOF = ROOT / 'verification/proofs/buddy-slab-span/owned.rs'
@@ -91,7 +91,7 @@ def run(control=None, translate_only=False):
     creusot.validate_source()
     binaries = creusot.validate_binaries()
     paths = list(dict.fromkeys([PROOF, FIXTURE, NATIVE, HEADER, buddy_owner.PROOF, Path(buddy_owner.__file__), allocator.PRODUCT, Path(__file__),
-        Path(allocator.__file__), allocator.PROOF, Path(run_receipt.__file__), Path(trusted_items.__file__),
+        Path(allocator.__file__), allocator.PROOF, *run_receipt.INPUTS, Path(trusted_items.__file__),
         *buddy_numeric.INPUTS, *buddy_clear_bridge.INPUTS, *global_bins.producer_inputs(), Path(global_bins.__file__), Path(creusot.__file__), Path(creusot.__file__).with_suffix('.toml'),
         Path(creusot_report.__file__), ROOT / 'verification/tools/provider_resource.py',
         ROOT / 'verification/tools/buddy_fragments.py', ROOT / 'verification/tools/bin_live_count.py',
@@ -216,7 +216,7 @@ def header_frontend():
     (output / 'src/header_frontend.rs').write_text(proof)
     paths = (allocator.PRODUCT, PROOF, HEADER, FIXTURE, Path(__file__), Path(buddy_owner.__file__),
              buddy_owner.PROOF, *creusot.PROOF_FILES, *creusot.FRONTEND_PATCHES,
-             Path(creusot.__file__), Path(creusot.__file__).with_suffix('.toml'), Path(run_receipt.__file__))
+             Path(creusot.__file__), Path(creusot.__file__).with_suffix('.toml'), *run_receipt.INPUTS)
     before = {str(p.relative_to(ROOT)): creusot.sha(p) for p in paths}
     staged = {str(p.relative_to(output)): creusot.sha(p) for p in output.rglob('*') if p.is_file()}
     receipt = run_receipt.write(ROOT, output, {'sources':before, 'staged':staged, 'binaries':binaries,
@@ -239,17 +239,18 @@ if __name__ == '__main__':
     parser.add_argument('--translate-only', action='store_true')
     args = parser.parse_args()
     try:
-        creusot.require(not args.translate_only or args.action == 'positive', 'Translation-only requires positive')
-        with (creusot.TEMP / '.buddy-slab-span.lock').open('w') as lock:
-            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-            if args.action == 'native':
-                native()
-            elif args.action == 'header-frontend':
-                sys.exit(header_frontend())
-            else:
-                for control in (None, *CONTROLS) if args.action == 'all' else (None if args.action == 'positive' else args.action,):
-                    run(control, args.translate_only)
-                if args.action == 'all':
+        with creusot.cache_lease():
+            creusot.require(not args.translate_only or args.action == 'positive', 'Translation-only requires positive')
+            with (creusot.TEMP / '.buddy-slab-span.lock').open('w') as lock:
+                fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                if args.action == 'native':
                     native()
+                elif args.action == 'header-frontend':
+                    sys.exit(header_frontend())
+                else:
+                    for control in (None, *CONTROLS) if args.action == 'all' else (None if args.action == 'positive' else args.action,):
+                        run(control, args.translate_only)
+                    if args.action == 'all':
+                        native()
     except (RuntimeError, subprocess.CalledProcessError, BlockingIOError) as error:
         print('Small-order span refused:', error, file=sys.stderr); sys.exit(1)

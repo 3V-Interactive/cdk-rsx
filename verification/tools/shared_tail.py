@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Exact raw-origin shared-slice components, with an explicit allocator seam."""
+import native_sdk
 from pathlib import Path
 import argparse
 import datetime
@@ -19,6 +20,7 @@ import native_witness
 import provider_resource
 import run_receipt
 import stable_authority
+from rust_source import complete_item
 
 ROOT = kani.ROOT
 PROOFS = ROOT / 'verification/proofs/shared-tail'
@@ -61,7 +63,7 @@ def fragments(sources=None):
     kani.require({name: hashlib.sha256(text.encode()).hexdigest() for name, text in sources.items()}
                  == cfg['products'], 'Strict source correspondence: complete production source changed')
     shared, span = sources['shared'], sources['span']
-    select = provider_resource.complete_item
+    select = complete_item
     result = {}
     for name, signature in (
         ('header', '#[repr(C)]\nstruct Header<T>'), ('layout', 'fn layout<T>'),
@@ -141,11 +143,14 @@ def verify_stage(output, suite=None, moved=False):
 
 
 def manifest(suite):
-    filename, harness, helpers = SUITES[suite]
-    selectors = ['shared-tail/callers.rs::' + name for name in helpers]
-    if suite == 'partial': selectors += ['shared-tail/support.rs::drop']
-    return {'files': pin()['files'], 'suites': {'shared-tail-' + suite: {
-        'selected::' + harness: [*selectors, 'shared-tail/' + filename + '::' + harness]}}}
+    kani.require(suite in SUITES, 'Unknown shared-tail semantic population')
+    declarations = {}
+    for name, (filename, harness, helpers) in SUITES.items():
+        selectors = ['shared-tail/callers.rs::' + helper for helper in helpers]
+        if name == 'partial': selectors += ['shared-tail/support.rs::drop']
+        declarations['shared-tail-' + name] = {
+            'selected::' + harness: [*selectors, 'shared-tail/' + filename + '::' + harness]}
+    return {'files': pin()['files'], 'suites': declarations}
 
 
 def product_obligations(output, suite):
@@ -305,8 +310,8 @@ def validate(output, suite, code):
     summary = kani.validate_run(output, key, code, manifest=authored)
     reports = json.loads((output / 'result.json').read_text())['verification_results']['results']
     clauses = product_obligations(output, suite)
-    kani_obligations.validate(reports[0]['checks'], clauses + [clause for clause in required[harness]
-        if clause.category == 'cover'], harness)
+    kani_obligations.validate(reports[0]['checks'], clauses + required[harness], harness,
+                             negative=suite in NEGATIVES)
     if suite in NEGATIVES:
         failed = [c for c in reports[0]['checks'] if c['status'] == 'Failure']
         designated = [c for c in required[harness] if c.description == (json.dumps(NEGATIVES[suite]),)]
@@ -425,7 +430,7 @@ def native():
     files = stable_authority.native_sources(PROOFS / 'native')
     for name, data in files.items(): (project / name).write_bytes(data)
     staged = {'project/' + name: kani.sha(project / name) for name in files}
-    supplied, external = stable_authority.native_environment(output, Path(compiler['path']))
+    supplied, external = native_sdk.native_environment(output, Path(compiler['path']))
     profile = declaration('native', output)
     env, commands = profile['environment'], profile['commands']
     kani.require(all(supplied.get(key) == env[key] for key in ('RUSTC', 'RUSTDOC', 'RUSTUP_HOME',
@@ -451,7 +456,7 @@ def native():
     (output / 'execution.json').write_text(json.dumps(exits) + '\n')
     kani.require(meta.returncode == 0, 'Native locked metadata failed')
     graph = json.loads((output / 'metadata.json').read_text())
-    deps = stable_authority.dependency_snapshot(graph, project)
+    deps = native_sdk.dependency_snapshot(graph, project)
     (output / 'dependencies.json').write_text(json.dumps(deps, indent=2) + '\n')
     with (output / 'compile.stdout').open('w') as stdout, (output / 'compile.stderr').open('w') as stderr:
         compiled = subprocess.run(commands[1], cwd=profile['cwd'], env=env, stdout=stdout, stderr=stderr, timeout=180)
@@ -468,7 +473,7 @@ def native():
     unchanged()
     kani.require(ran.returncode == 0 and (output / 'run.stdout').read_text() == 'SHARED_TAIL_ACTUAL_NATIVE_OK\n'
                  and not (output / 'run.stderr').read_text(), 'Actual product native witness failed')
-    kani.require(deps == stable_authority.dependency_snapshot(graph, project), 'Native dependencies changed')
+    kani.require(deps == native_sdk.dependency_snapshot(graph, project), 'Native dependencies changed')
     native_witness.executable_hash(artifact, artifact_sha)
     return finish(output, {'suite': 'native', 'metadata_exit': meta.returncode,
         'compile_exit': compiled.returncode, 'actual_exit': ran.returncode, 'artifact_sha256': artifact_sha})
@@ -605,7 +610,7 @@ def audit(output, digest, *, factory, sdk):
                          for name, data in stable_authority.native_sources(PROOFS / 'native').items()),
                      'Different complete SDK native client stage')
         deps = json.loads((output / 'dependencies.json').read_text())
-        kani.require(deps == stable_authority.dependency_snapshot(json.loads((output / 'metadata.json').read_text()), project),
+        kani.require(deps == native_sdk.dependency_snapshot(json.loads((output / 'metadata.json').read_text()), project),
                      'Different native dependency closure')
         kani.require(json.loads((output / 'execution.json').read_text()) ==
             {'metadata_exit': 0, 'compile_exit': 0, 'actual_exit': 0}
@@ -643,7 +648,9 @@ def main():
 
 
 if __name__ == '__main__':
-    try: main()
+    try:
+        with creusot.cache_lease():
+            main()
     except (RuntimeError, subprocess.SubprocessError, BlockingIOError) as error:
         print('Shared tail refused:', error, file=sys.stderr)
         sys.exit(1)

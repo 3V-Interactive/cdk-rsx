@@ -29,7 +29,7 @@ def run(rustc, target):
     source = kani.PLATFORM
     dependency = root / 'cdk-rsx/ver1/crates/cdk-rsx-page-profile/src/lib.rs'
     inputs = [source / 'wasm.rs', source / 'profile.rs', source / 'memory/page_pool.rs',
-              source / 'memory/error.rs', dependency, Path(__file__), Path(run_receipt.__file__),
+              source / 'memory/error.rs', dependency, Path(__file__), *run_receipt.INPUTS,
               Path(__file__).with_name('platform_providers.py'), Path(kani.__file__),
               Path(kani.__file__).with_suffix('.toml')]
     before = {str(p.relative_to(root)): kani.sha(p) for p in inputs}

@@ -140,7 +140,7 @@ def run(suite, timeout):
     checkout = run_receipt.checkout(ROOT)
     tool_identity = kani.kani_install.capture(kani.TEMP)
     sources = [PRODUCT, LIB, kani.PLATFORM / 'memory/error.rs', *sorted(PROOFS.glob('*')),
-        Path(__file__), Path(run_receipt.__file__), Path(kani.__file__),
+        Path(__file__), *run_receipt.INPUTS, Path(kani.__file__),
         Path(kani.__file__).with_suffix('.toml'), Path(__file__).with_name('platform_providers.py'),
         *inventory.INPUTS, *kani.kani_install.INPUTS]
     before = {str(path.relative_to(ROOT)): kani.sha(path) for path in dict.fromkeys(sources)}
