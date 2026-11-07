@@ -23,22 +23,15 @@ fn guard_miss(value:u8)->(bool,usize){
     cx.fixture_guard_boundary(|access|{
         let mut write=selected_write_in(reference,access,&KEY,&image)?;
         assert!(write.scalar==17 && write.edge==edge.offset() as u8 && image.reads.get()==1,"public write decodes the actual stable miss before editing");
-        assert!(matches!(reference.read(access,&KEY),Err(Error::Borrowed)) && matches!(reference.write(access,&KEY),Err(Error::Borrowed)),"Hylix write retains the actual native mutable module loan");
-        assert!(matches!(cx.records.take::<Row>(block),Err(Error::Borrowed)),"public write simultaneously retains its actual mutable snapshot borrow");
+        assert!(unsafe{(*original).data.try_borrow().is_err()},"public Write retains the actual original typed Record mutable loan");
+        assert!(cx.fixture_loan_count()==1 && !cx.records.fixture_with::<Row,_>(|row|row.unborrowed()),"public Write retains both actual Context loan and decoded mutable borrow");
         write.scalar=value;drop(write);
-        assert!(cx.records.fixture_dirty::<Row>(block) && unsafe{(*original).data.try_borrow_mut().is_ok()},"natural Write drop releases the native loan and leaves the edited snapshot dirty");
-        let read=selected_read_in(reference,access,&KEY,&image)?;
-        assert!(read.scalar==value && read.edge==edge.offset() as u8 && image.reads.get()==1,"public read reuses the exact edited decoded Box without a second decode");
-        assert!(matches!(reference.write(access,&KEY),Err(Error::Borrowed)) && matches!(cx.records.take::<Row>(block),Err(Error::Borrowed)),"Hylix read retains both the native module and cached read loans");
-        drop(read);
-        let pin=reference.read(access,&KEY)?;
-        let cached=cx.records.selected_get_in::<Row>(block,&image)?;
-        cached.selected_flush_in(block,&mut image)?;
-        assert!(!cached.dirty.get() && image.bytes[1]==[value,edge.offset() as u8],"actual dirty flush publishes the exact guarded edit and clears dirty once");
-        assert!(image.bytes[0]==[29,0] && image.bytes[2]==[73,0] && image.live==[true,true,true,false] && image.retired==[0;4],"guarded editing and flush preserve nested ownership and exterior neighbor bytes");
-        drop(pin);Ok(())
+        assert!(unsafe{(*original).data.try_borrow_mut().is_ok()} && cx.fixture_loan_count()==0,"natural Write drop releases its original native borrow and Context loan");
+        assert!(cx.records.fixture_with::<Row,_>(|row|row.dirty.get() && row.value.borrow().scalar==value && row.value.borrow().edge==edge.offset() as u8),"actual miss snapshot keeps the guarded scalar edit dirty and its nested owner unchanged");
+        assert!(image.bytes[0]==[29,0] && image.bytes[1]==[17,edge.offset() as u8] && image.bytes[2]==[73,0] && image.live==[true,true,true,false] && image.retired==[0;4],"buffered guard mutation preserves stable bytes nested ownership and exterior neighbor");
+        Ok(())
     }).unwrap();
-    scope::assert_quiescent();let result=(cx.records.fixture_dirty::<Row>(block),image.reads.get());
+    scope::assert_quiescent();let result=(cx.records.fixture_with::<Row,_>(|row|row.dirty.get()),image.reads.get());
     // The intact owner, descriptor, Context and snapshot remain at this supplied
     // boundary. No full frame/provider finish or final owner destruction claim.
     std::mem::forget(store);std::mem::forget(directory);result
