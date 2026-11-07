@@ -74,4 +74,10 @@ class MappingAdmission(unittest.TestCase):
             self.assertNotIn('WHY3CONFIG',env)
             self.assertNotIn('LD_PRELOAD',env)
 
+    def test_erasure_admission_requires_the_exact_lifetime_qualified_method(self):
+        log="error: failed #[erasure] check for HylixMemory::<'_>::write\nError: Compilation failed\n"
+        m.creusot.require_erasure_rejection(log,1,m.ERASURE_TARGET)
+        with self.assertRaisesRegex(RuntimeError,'designated erasure check'):
+            m.creusot.require_erasure_rejection(log.replace('::write','::read'),1,m.ERASURE_TARGET)
+
 if __name__=='__main__':unittest.main()

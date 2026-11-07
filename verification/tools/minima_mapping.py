@@ -30,6 +30,7 @@ EXPECTED={
 }
 CONTROLS={'origin':('assert!(out[1] == 12u8);','assert!(out[1] == 11u8);'),
           'frame':('assert!(physical[0] == 0xa5u8);','assert!(physical[0] == 0u8);')}
+ERASURE_TARGET="HylixMemory::<'_>::write"
 
 def norm(text): return kani_obligations.normalized(text)
 
@@ -295,7 +296,7 @@ def run(suite,bridge=None):
     code=minima_wrappers.process(output,'translate',cmds[0],env,180)
     receipt.verify();verify_stage(output,suite);kani.require(minima_wrappers.snapshot(paths)==before,'mapping source drift')
     if suite=='erasure':
-        creusot.require_erasure_rejection((output/'translate.log').read_text(),code,'HylixMemory::write')
+        creusot.require_erasure_rejection((output/'translate.log').read_text(),code,ERASURE_TARGET)
         summary={'status':'EXPECTED_ERASURE_REJECTION','actual_exit':code}
     else:
         creusot.require_no_fatal_diagnostics((output/'translate.log').read_text(),());kani.require(code==0,'mapping translation failed')
@@ -437,7 +438,7 @@ def audit(output,seal):
             and record['external']=={**bridge_files(producer),library['path']:library['sha256']},'mapping proof declaration drift')
         verify_stage(output,suite);cmds=commands();code=minima_wrappers.process_record(output,'translate',cmds[0],180,environment(output))
         if suite=='erasure':
-            creusot.require_erasure_rejection((output/'translate.log').read_text(),code,'HylixMemory::write')
+            creusot.require_erasure_rejection((output/'translate.log').read_text(),code,ERASURE_TARGET)
             summary={'status':'EXPECTED_ERASURE_REJECTION','actual_exit':code}
         else:
             kani.require(code==0,'mapping translation exit drift');creusot.require_no_fatal_diagnostics((output/'translate.log').read_text(),())
