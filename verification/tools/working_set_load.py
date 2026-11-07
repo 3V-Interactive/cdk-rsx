@@ -84,7 +84,7 @@ def run(suite):
     inventory=kani.kani_obligations.required('working-set-load-'+suite,SUITES[suite][1],manifest=data)
     tools=kani.kani_install.capture(kani.TEMP);out=directory(suite);files=stage(out,suite)
     env,settings=prior.proof_environment();argv=command(out,suite)
-    receipt=run_receipt.write(ROOT,out,{**original,'sources':before,'staged':files,'binaries':tools,'scope':SCOPE,'suite':suite,'command':argv,'environment':settings,'manifest_sha256':kani.sha(PIN),'inventory':{h:[o.check() for o in rows] for h,rows in inventory.items()}})
+    receipt=run_receipt.write(ROOT,out,{**original,'sources':before,'staged':files,'binaries':tools,'scope':SCOPE,'suite':suite,'command':argv,'cwd':str(ROOT),'environment':settings,'manifest_sha256':kani.sha(PIN),'inventory':{h:[o.check() for o in rows] for h,rows in inventory.items()}})
     print('WORKING_SET_LOAD_RUN',suite,out,flush=True)
     with (out/'run.log').open('w') as log:result=subprocess.run(argv,cwd=ROOT,env=env,stdout=log,stderr=subprocess.STDOUT)
     (out/'run.exit').write_text(str(result.returncode)+'\n')
@@ -115,9 +115,10 @@ def audit(out,seal):
     else:
         suite=metadata['suite'];tools=kani.kani_install.capture(kani.TEMP)
         record=checkpoint_seal.verify(out,seal,factory=original['factory'],sdk=original['sdk'],tools=tools)
-        require(metadata['command']==command(out,suite) and metadata['environment']==prior.proof_environment()[1] and metadata['manifest_sha256']==kani.sha(PIN),'audited declaration differs')
+        require(metadata['command']==command(out,suite) and metadata['cwd']==str(ROOT) and metadata['environment']==prior.proof_environment()[1] and metadata['manifest_sha256']==kani.sha(PIN),'audited declaration differs')
         verify_stage(out,suite);code=int((out/'run.exit').read_text());summary=validate(out,suite,code)
         require(record['kind']=='working-set-load-kani' and record['qualification']=={'suite':suite,'summary':summary},'audited qualification differs')
+    require(snapshot()==metadata['sources'] and run_receipt.checkout(ROOT)==original,'audit inputs changed')
     print('WORKING_SET_LOAD_AUDIT_PASS',out,seal,flush=True)
 def main():
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('suite',choices=('all','audit','native','body-control',*SUITES),nargs='?',default='all');p.add_argument('--output',type=Path);p.add_argument('--seal-sha256');a=p.parse_args()

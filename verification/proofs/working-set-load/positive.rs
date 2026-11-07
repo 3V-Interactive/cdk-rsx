@@ -17,6 +17,7 @@ fn failed_recycled_refill_preserves_pinned_dirty_neighbor() {
     assert!(pin.range()==Some((2,7)),"LOAD_ERROR_PRESERVES_NEIGHBOR_DIRTY_RANGE");
     assert!(lent.as_ptr()==address && lent[q]==byte,"LOAD_ERROR_PRESERVES_PINNED_PAYLOAD");
     assert!(Rc::strong_count(&pin)==2,"LOAD_ERROR_PRESERVES_NEIGHBOR_PIN_COUNT");
+    assert!(cache.views.get()==1,"LOAD_ERROR_PRESERVES_ACTIVE_VIEW");
     let memory=cache.memory.borrow();let v=victim.to_le_bytes();let at=(kani::any::<u8>()%24) as usize;
     assert!(memory.writes==1,"LOAD_ERROR_FOLLOWS_EXACT_VICTIM_WRITE");
     assert!(memory.bytes[at]==if (1..4).contains(&at){v[at]}else{backing[at]},"LOAD_ERROR_BACKING_FRAME_AND_PUBLICATION");
@@ -41,11 +42,14 @@ fn failed_refill_retry_and_finish_publishes_surviving_dirty_bytes() {
     assert!(loaded.range().is_none(),"RETRY_TARGET_IS_CLEAN");
     assert!(pin.bytes()[q]==neighbor.to_le_bytes()[q],"RETRY_PRESERVES_LIVE_NEIGHBOR_BYTES");
     assert!(state.segments.len()==2 && state.fifo.len()==2 && state.fifo[0]==8 && state.fifo[1]==16,"RETRY_REPUBLISHES_ONE_RESIDENT");
+    assert!(state.segments.get(&0).is_none() && Rc::ptr_eq(state.segments.get(&8).unwrap(),&pin) && Rc::ptr_eq(state.segments.get(&16).unwrap(),&loaded),"RETRY_MAP_NAMES_EXACT_SEGMENT_OWNERS");
+    assert!(state.dirty.len()==1 && state.dirty[0]==8 && pin.dirty_position.get()==0,"RETRY_PRESERVES_DIRTY_MEMBERSHIP_AND_INVERSE");
     drop(loaded);drop(pin);drop(view);
     *cache.state.get_mut()=state;
     assert!(cache.views.get()==0,"FINISH_FOLLOWS_NATURAL_VIEW_RELEASE");
     assert!(cache.finish()==Ok(()),"FINISH_COMPLETES_AFTER_RETRY");
     assert!(!cache.active.get() && !cache.writable.get() && cache.state.borrow().dirty.is_empty(),"FINISH_CLEARS_FRAME_AND_DIRTY_TRACKING");
+    assert!(cache.state.borrow().segments.get(&8).unwrap().range().is_none() && cache.state.borrow().segments.get(&16).unwrap().range().is_none(),"FINISH_LEAVES_BOTH_RESIDENTS_CLEAN");
     let v=victim.to_le_bytes();let n=neighbor.to_le_bytes();let at=(kani::any::<u8>()%24) as usize;
     let memory=cache.memory.borrow();
     assert!(memory.writes==2,"FINISH_WRITES_ONLY_VICTIM_AND_DIRTY_NEIGHBOR");
