@@ -33,3 +33,39 @@ fn query_completion(scalar: u8, ordinary_error: bool) -> (bool, bool) {
     drop(directory);
     (second_empty, provider_gone)
 }
+
+fn read_context(scalar:u8, ordinary_error:bool) -> bool {
+    let (directory, store) = backend::fixture_store(31);
+    let result: Result<()> = scope::execute_read(&store, |access| {
+        let cx = scope::context(access);
+        assert!(cx.read_only(), "actual execute_read constructor fixes query mode");
+        let block = cdk_rsx_engine_hylix::fixture_block(1, 1);
+        let entry = cx.records.selected_publish_decoded(block, Row { scalar, edge: 0 })?;
+        assert!(entry.value.borrow().scalar == scalar && cx.records.fixture_shape().0 == 1, "actual read Context owns its nonempty decoded snapshot");
+        assert!(scope::with_current(|current| std::ptr::eq(current,cx)) == Some(true), "actual read Active points at its own Context");
+        if ordinary_error { Err(Error::WrongOwner) } else { Ok(()) }
+    });
+    assert!(result == if ordinary_error { Err(Error::WrongOwner) } else { Ok(()) }, "actual read Context returns its ordinary result after natural cleanup");
+    let gone = scope::with_current(|_| ()).is_none();
+    assert!(gone, "actual read Active clears before natural Context destruction");
+    drop(store);
+    drop(directory);
+    gone
+}
+
+fn dual_cleanup(scalar:u8) -> u8 {
+    let (directory, store) = backend::fixture_store(31);
+    let image = Image::new();
+    let events = image.events.clone();
+    let store = store.with_hylix(image).unwrap();
+    {
+        let cx = scope::Context::fixture_new(&store);
+        let block = cdk_rsx_engine_hylix::fixture_block(1, 1);
+        cx.records.selected_publish_decoded(block, Row { scalar, edge: 0 }).unwrap();
+        assert!(cx.records.fixture_shape().0 == 1, "dual owner input has one actual boxed snapshot");
+    }
+    drop(store);
+    assert!(events.provider_drops.get() == 1, "dual owner cleanup destroys the concrete provider once");
+    drop(directory);
+    events.provider_drops.get()
+}
