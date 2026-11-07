@@ -1,0 +1,2 @@
+# Six distinct live SharedCells: simultaneous readers exceed inline loan slots.
+00 06 0c 00 00 00 09 02 01 03 0b 00 00 00
