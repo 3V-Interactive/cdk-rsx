@@ -1,0 +1,8 @@
+#[erasure(Self::remove_source)]
+#[requires(!self.segments@.contains(offset@))]
+#[requires(coherent(self.segments@.insert(offset@, *segment), self.dirty@))]
+#[requires(segment.dirty_start != usize::MAX)]
+#[ensures(coherent((^self).segments@, (^self).dirty@))]
+#[ensures((^self).dirty@.len() == self.dirty@.len() - 1)]
+#[ensures((^segment).dirty_start == usize::MAX && (^segment).dirty_end == 0)]
+#[ensures(forall<k> self.segments@.contains(k) == (^self).segments@.contains(k))]

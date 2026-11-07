@@ -13,7 +13,11 @@ import tomllib
 import uuid
 
 import checkpoint_seal
+import creusot
+import creusot_report
+import engine_copy
 import kani
+import native_witness
 import run_receipt
 from provider_resource import complete_item
 
@@ -67,6 +71,7 @@ def register():
 
 def inputs():
     return list(dict.fromkeys([SOURCE, *MEMORY, SDK / 'rust-toolchain.toml', MANIFEST,
+        *[creusot.PROOF_DIR / name for name in ('Cargo.toml', 'Cargo.lock', 'why3find.json')],
         *[p for p in (ROOT / 'verification/tools').iterdir()
           if p.is_file() and p.suffix in ('.py', '.toml', '.nix', '.patch')],
         *[p for p in PROOFS.rglob('*') if p.is_file()]]))
@@ -260,11 +265,195 @@ def body_control():
     raise RuntimeError('Altered WorkingSet position repair admitted')
 
 
+def projection_methods():
+    source = SOURCE.read_text()
+    originals = {name: complete_item(source, marker) for name, marker in (
+        ('range', 'fn range(&self)'), ('mark', 'fn mark(&self'),
+        ('clear_dirty', 'fn clear_dirty(&self)'), ('remove', 'fn remove_dirty('))}
+    bodies = {}
+    for name, original in originals.items():
+        selected = original
+        substitutions = []
+        def change(old, new):
+            nonlocal selected
+            kani.require(old in selected, 'metadata projection anchor changed: ' + old)
+            selected = selected.replace(old, new)
+            substitutions.append((old, new))
+        if name in ('mark', 'clear_dirty'): change('(&self', '(&mut self')
+        if name == 'remove':
+            change('fn remove_dirty(', 'fn remove_source(')
+            change('segment: &Segment', 'segment: &mut Segment')
+            change('.get(&self.dirty[position])', '.get_mut(&self.dirty[position])')
+            change('.dirty_position\n                .set(position);', '.dirty_position = position;')
+        if name == 'mark':
+            change('self.dirty_start.set(start.min(self.dirty_start.get()));',
+                   'self.dirty_start = start.min(self.dirty_start);')
+            change('self.dirty_end.set(end.max(self.dirty_end.get()));',
+                   'self.dirty_end = end.max(self.dirty_end);')
+        if name == 'clear_dirty':
+            change('self.dirty_start.set(usize::MAX);', 'self.dirty_start = usize::MAX;')
+            change('self.dirty_end.set(0);', 'self.dirty_end = 0;')
+        for field in ('dirty_start','dirty_end','dirty_position'):
+            if 'self.' + field + '.get()' in selected:
+                change('self.' + field + '.get()', 'self.' + field)
+            if 'segment.' + field + '.get()' in selected:
+                change('segment.' + field + '.get()', 'segment.' + field)
+        restored = selected
+        for old, new in reversed(substitutions): restored = restored.replace(new, old)
+        kani.require(restored == original, 'metadata projection is not reversible: ' + name)
+        bodies[name] = selected
+    return bodies
+
+
+def deductive_staged(suite):
+    base = PROOFS / 'creusot'
+    methods = projection_methods()
+    attrs = {
+        'range': '#[ensures(result == if self.dirty_start == usize::MAX {None} else {Some((self.dirty_start,self.dirty_end))})]\n',
+        'mark': ('#[ensures((^self).dirty_position == self.dirty_position)]\n'
+                 '#[ensures((^self).dirty_start == if start == end {self.dirty_start} else {if start < self.dirty_start {start} else {self.dirty_start}})]\n'
+                 '#[ensures((^self).dirty_end == if start == end {self.dirty_end} else {if end > self.dirty_end {end} else {self.dirty_end}})]\n'),
+        'clear_dirty': '#[ensures((^self).dirty_start == usize::MAX && (^self).dirty_end == 0)]\n',
+    }
+    checked = methods['remove'].replace('fn remove_source(', 'pub fn remove_checked(')
+    if suite == 'erasure': checked = checked.replace('.dirty_position = position;', '.dirty_position = position + 1;')
+    if suite == 'inverse-negative': checked = checked.replace('.dirty_position = position;', '.dirty_position = position;')
+    remove_attrs = (base / 'remove.attrs').read_text()
+    if suite == 'inverse-negative': remove_attrs += '#[ensures((^self).dirty@.len() == self.dirty@.len())]\n'
+    body = ('#![feature(allocator_api)]\n#![allow(dead_code,unused_imports)]\n'
+        '#![deny(creusot::contractless_external_function)]\nuse creusot_std::{prelude::*,logic::FMap};\n'
+        'use std::collections::HashMap;mod metadata;use metadata::*;mod stdlib;\nimpl Segment {\n'
+        + '\n'.join(attrs[name] + methods[name] for name in ('range','mark','clear_dirty'))
+        + '\n}\nimpl State { #[trusted]\n' + methods['remove'] + '\n' + remove_attrs + checked + '\n}\n')
+    files = {'src/lib.rs': body.encode(),
+             'src/metadata.rs': (base / 'metadata.rs').read_bytes(),
+             'src/stdlib.rs': (base / 'stdlib.rs').read_bytes()}
+    files.update({name: (creusot.PROOF_DIR / name).read_bytes() for name in ('Cargo.toml','Cargo.lock','why3find.json')})
+    return files
+
+
+def deductive(suite):
+    original = run_receipt.checkout(ROOT)
+    paths, output = inputs(), directory('deductive-' + suite)
+    before = snapshot(paths)
+    creusot.validate_source()
+    tools = creusot.validate_binaries()
+    files = deductive_staged(suite)
+    for name, data in files.items():
+        path = output / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(data)
+    env = creusot.environment(output)
+    env['RUSTUP_AUTO_INSTALL'] = '0'
+    commands = [[str(creusot.TOOL / 'bin/cargo-creusot'), 'creusot', '--erasure-check=error', '--only=coma', '--', '--locked', '--offline'],
+                [str(creusot.TOOL / 'bin/cargo-creusot'), 'creusot', '--only=prove', '-j', '4', '--', '--locked', '--offline']]
+    settings = {key: env.get(key) for key in engine_copy.ENVIRONMENT_KEYS}
+    receipt = run_receipt.write(ROOT, output, {**original,'sources':before,
+        'staged':{name:kani.sha(output/name) for name in files},'binaries':tools,'deductive':suite,
+        'commands':commands,'environment':settings,
+        'scope':'arbitrary finite Seq/FMap inverse-position preservation by reversible exclusive metadata projection of production remove_dirty; '
+                'explicit standard HashMap get_mut and Vec swap_remove TCB; no shared Cell/Rc/Buffer or Pool refinement theorem'})
+    print('WORKING_SET_DEDUCTIVE', suite, output, flush=True)
+    code = engine_copy.process(output,'translate',commands[0],env,180)
+    receipt.verify()
+    kani.require(snapshot(paths)==before,'deductive inputs changed')
+    if code != 0 or suite == 'erasure':
+        seal = checkpoint_seal.capture(output,kind='working-set-coherence-deductive-diagnostic',
+            qualification={'actual_exit':code,'status':'UNQUALIFIED_DIAGNOSTIC'})
+        print('WORKING_SET_DEDUCTIVE_DIAGNOSTIC',output,seal,flush=True)
+        return output,seal
+    raise RuntimeError('Translation complete; obligation inventory must be declared before proof search: ' + str(output))
+
+
+NATIVE_SENTINEL = b'WORKING_SET_NATIVE_DIRTY_PIN_REFILL_FINISH_OK\n'
+NATIVE_ENVIRONMENT_KEYS = ('RUSTC', 'RUSTUP_AUTO_INSTALL', 'PATH')
+
+
+def native_staged():
+    files, fragments = staged('remove-actual-research')
+    files['working_set.rs'] = (SOURCE.read_bytes() +
+        ('\npub mod native { use super::*; include!('
+         + json.dumps(str(PROOFS / 'native.rs')) + '); }\n').encode())
+    files['main.rs'] = ( '#![allow(dead_code,unexpected_cfgs)]\nextern crate self as cdk_rsx_platform;\n'
+        'pub mod memory;pub use memory::{MemoryError as Error,MemoryResult as Result};\n'
+        'mod working_set;fn main() {working_set::native::run();}\n').encode()
+    return files
+
+
+def native_environment(compiler):
+    env = native_witness.environment(Path(compiler['path']))
+    return env, {key: env[key] for key in NATIVE_ENVIRONMENT_KEYS}
+
+
+def native_commands(output, compiler):
+    return [[compiler['path'], '--edition=2024', '--target', kani.PIN['target'],
+             '-Cpanic=unwind', str(output / 'main.rs'), '-o', str(output / 'witness')],
+            [str(output / 'witness')]]
+
+
+def verify_native_stage(output):
+    kani.require(all(run_receipt.regular(output / name) and (output / name).read_bytes() == data
+                     for name, data in native_staged().items()), 'Native WorkingSet canonical source changed')
+
+
+def native():
+    original = run_receipt.checkout(ROOT)
+    paths, output = inputs(), directory('native')
+    before = snapshot(paths)
+    compiler = native_witness.compiler_identity()
+    files = native_staged()
+    for name, data in files.items():
+        path = output / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(data)
+    env, settings = native_environment(compiler)
+    commands = native_commands(output, compiler)
+    receipt = run_receipt.write(ROOT, output, {**original, 'sources': before,
+        'staged': {name: kani.sha(output / name) for name in files}, 'binaries': compiler,
+        'commands': commands, 'environment': settings, 'native': True,
+        'scope': 'finite native exact complete WorkingSet/Pool/Buffer plus actual dirty containers; '
+                 'four dirty-removal orders and dirty-victim publication before failed refill with '
+                 'pinned moved neighbor, pool release, retry, finish and reopen; no formal Pool/Memory '
+                 'or IC rollback theorem'})
+    print('WORKING_SET_COHERENCE_NATIVE', output, flush=True)
+    for label, command in zip(('compile', 'native'), commands):
+        process = subprocess.run(command, cwd=output, env=env, capture_output=True, timeout=120)
+        for suffix, content in (('stdout', process.stdout), ('stderr', process.stderr),
+                                ('exit', (str(process.returncode) + '\n').encode())):
+            (output / (label + '.' + suffix)).write_bytes(content)
+        receipt.verify()
+        kani.require(snapshot(paths) == before, 'Native WorkingSet input changed')
+        verify_native_stage(output)
+        kani.require(native_witness.compiler_identity() == compiler, 'Native compiler changed')
+        kani.require(process.returncode == 0, 'Native WorkingSet ' + label + ' failed: ' + str(output))
+    kani.require((output / 'native.stdout').read_bytes() == NATIVE_SENTINEL
+                 and not (output / 'native.stderr').read_bytes(), 'Native WorkingSet sentinel changed')
+    seal = checkpoint_seal.capture(output, kind='working-set-coherence-native',
+        qualification={'actual_compile_exit': 0, 'actual_run_exit': 0, 'dirty_orders': 4,
+                       'complete_failure_retry_finish_history': 1})
+    print('WORKING_SET_COHERENCE_NATIVE_PASS', output, seal, flush=True)
+    return output, seal
+
+
 def audit(output, seal):
     register()
     output = Path(output).resolve()
     metadata = json.loads((output / 'inputs.json').read_text())
     current = run_receipt.checkout(ROOT)
+    if metadata.get('native'):
+        compiler = native_witness.compiler_identity()
+        _, settings = native_environment(compiler)
+        record = checkpoint_seal.verify(output, seal, factory=current['factory'], sdk=current['sdk'], tools=compiler)
+        kani.require(record['kind'] == 'working-set-coherence-native'
+                     and metadata['sources'] == snapshot(inputs())
+                     and metadata['commands'] == native_commands(output, compiler)
+                     and metadata['environment'] == settings, 'Native WorkingSet declaration changed')
+        verify_native_stage(output)
+        kani.require((output / 'compile.exit').read_text() == (output / 'native.exit').read_text() == '0\n'
+                     and (output / 'native.stdout').read_bytes() == NATIVE_SENTINEL
+                     and not (output / 'native.stderr').read_bytes(), 'Native WorkingSet exits/sentinel changed')
+        print('WORKING_SET_COHERENCE_AUDIT_PASS', output, seal, flush=True)
+        return
     kind = 'working-set-coherence-kani' if 'suite' in metadata else 'working-set-coherence-body-control'
     record = checkpoint_seal.verify(output, seal, factory=current['factory'], sdk=current['sdk'], tools=metadata['binaries'])
     kani.require(record['kind'] == kind, 'Wrong WorkingSet artifact kind')
@@ -294,7 +483,7 @@ def audit(output, seal):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('suite', choices=('all', 'body-control', 'audit', *SUITES), nargs='?', default='all')
+    parser.add_argument('suite', choices=('all', 'native', 'inductive', 'inverse-negative', 'erasure', 'body-control', 'audit', *SUITES), nargs='?', default='all')
     parser.add_argument('--output', type=Path)
     parser.add_argument('--seal-sha256')
     args = parser.parse_args()
@@ -304,9 +493,13 @@ def main():
             kani.require(args.output is not None and args.seal_sha256 is not None, 'Audit needs output and original seal SHA256')
             audit(args.output, args.seal_sha256)
             return
+        if args.suite in ('inductive', 'inverse-negative', 'erasure'):
+            deductive(args.suite)
+            return
         artifacts = []
+        if args.suite in ('all', 'native'): artifacts.append(native())
         if args.suite in ('all', 'body-control'): artifacts.append(body_control())
-        for suite in SUITES if args.suite == 'all' else (() if args.suite == 'body-control' else (args.suite,)):
+        for suite in ('mark', 'remove', 'position-negative') if args.suite == 'all' else (() if args.suite in ('native', 'body-control') else (args.suite,)):
             artifacts.append(run(suite))
         for output, seal in artifacts: audit(output, seal)
         print('WORKING_SET_COHERENCE_COHORT', json.dumps({str(output): seal for output, seal in artifacts}), flush=True)
