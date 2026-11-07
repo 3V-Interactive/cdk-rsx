@@ -91,6 +91,9 @@ def manifest():
         kani.require(kani.sha(path) == data['files'][name], 'WorkingSet coherence proof/support pin changed: ' + name)
         kani.require(re.search(r'\bkani\s*::\s*(?:assume|stub|stub_verified|requires|ensures|modifies)\b',
                               path.read_text()) is None, 'WorkingSet coherence unchecked assumption/stub or contract instrumentation')
+    others = {str(p.relative_to(ROOT / 'verification/proofs')) for p in PROOFS.rglob('*')
+              if p.is_file() and p.parent.name != 'kani'}
+    kani.require(set(data.get('other_files', {})) == others, 'WorkingSet non-Kani input inventory changed')
     for name, digest in data.get('other_files', {}).items():
         kani.require(kani.sha(ROOT / 'verification/proofs' / name) == digest,
                      'WorkingSet coherence proof/support pin changed: ' + name)
@@ -394,6 +397,36 @@ def validate_deductive(output,suite,code,inventory):
                                                        'impl_State/remove_checked/proof.json')
 
 
+def deductive_commands():
+    return [[str(creusot.TOOL/'bin/cargo-creusot'),'creusot','--erasure-check=error','--only=coma','--','--locked','--offline'],
+            [str(creusot.TOOL/'bin/cargo-creusot'),'creusot','--only=prove','-j','4','--','--locked','--offline']]
+
+
+def deductive_environment(output):
+    env=creusot.environment(output)
+    env['RUSTUP_AUTO_INSTALL']='0'
+    return env,{key:env.get(key) for key in engine_copy.ENVIRONMENT_KEYS}
+
+
+def validate_process(output,label,command,cap):
+    process=json.loads((output/(label+'-process.json')).read_text())
+    kani.require(type(process.get('returncode')) is int and process=={
+        'command':command,'returncode':process.get('returncode'),'capped':False,'timeout_seconds':cap},
+        'WorkingSet actual process command/settings changed')
+    return process['returncode']
+
+
+def verify_deductive_stage(output,suite):
+    kani.require(all(run_receipt.regular(output/name) and (output/name).read_bytes()==data
+                     for name,data in deductive_staged(suite).items()),'WorkingSet deductive canonical source changed')
+
+
+def validate_deductive_declaration(metadata,output):
+    _,settings=deductive_environment(output)
+    kani.require(metadata['commands']==deductive_commands() and metadata['environment']==settings,
+                 'WorkingSet deductive command/settings changed')
+
+
 def deductive(suite):
     manifest()
     original = run_receipt.checkout(ROOT)
@@ -406,11 +439,8 @@ def deductive(suite):
         path = output / name
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(data)
-    env = creusot.environment(output)
-    env['RUSTUP_AUTO_INSTALL'] = '0'
-    commands = [[str(creusot.TOOL / 'bin/cargo-creusot'), 'creusot', '--erasure-check=error', '--only=coma', '--', '--locked', '--offline'],
-                [str(creusot.TOOL / 'bin/cargo-creusot'), 'creusot', '--only=prove', '-j', '4', '--', '--locked', '--offline']]
-    settings = {key: env.get(key) for key in engine_copy.ENVIRONMENT_KEYS}
+    env,settings=deductive_environment(output)
+    commands=deductive_commands()
     receipt = run_receipt.write(ROOT, output, {**original,'sources':before,
         'staged':{name:kani.sha(output/name) for name in files},'binaries':tools,'deductive':suite,
         'commands':commands,'environment':settings,
@@ -418,7 +448,9 @@ def deductive(suite):
                 'explicit standard HashMap get_mut and Vec swap_remove TCB; no shared Cell/Rc/Buffer or Pool refinement theorem'})
     print('WORKING_SET_DEDUCTIVE', suite, output, flush=True)
     code = engine_copy.process(output,'translate',commands[0],env,180)
+    kani.require(validate_process(output,'translate',commands[0],180)==code,'translate exit mismatch')
     receipt.verify()
+    verify_deductive_stage(output,suite)
     kani.require(snapshot(paths)==before,'deductive inputs changed')
     if suite == 'erasure':
         creusot.require_erasure_rejection((output/'translate.log').read_text(),code,'<impl metadata::State>::remove_checked')
@@ -428,7 +460,9 @@ def deductive(suite):
         kani.require(code == 0,'dirty inverse translation failed')
         inventory = deductive_inventory(output)
         code = engine_copy.process(output,'prove',commands[1],env,240)
+        kani.require(validate_process(output,'prove',commands[1],240)==code,'prove exit mismatch')
         receipt.verify()
+        verify_deductive_stage(output,suite)
         kani.require(snapshot(paths)==before,'deductive inputs changed')
         inventory.verify()
         summary = validate_deductive(output,suite,code,inventory)
@@ -448,6 +482,15 @@ def cell_staged():
             + declaration + '\nimpl Segment {#[ensures(true)]\n' + body + '\n}\n')
     return {'src/lib.rs': root.encode(), **{name:(creusot.PROOF_DIR/name).read_bytes()
             for name in ('Cargo.toml','Cargo.lock','why3find.json')}}
+
+
+def validate_cell_log(log,code):
+    errors=re.findall(r'^(?:error:|Error:).*$',creusot.diagnostic_text(log),re.M)
+    missing='error: calling external function `set` with no contract will yield an impossible precondition'
+    kani.require(code==1 and errors==[missing,missing,
+        'error: could not compile `page-pool-creusot` (lib) due to 2 previous errors','Error: Compilation failed'],
+        'Cell feasibility diagnostic changed')
+    creusot.require_no_fatal_diagnostics(log,errors)
 
 
 def cell_feasibility():
@@ -475,7 +518,7 @@ def cell_feasibility():
     kani.require(snapshot(paths)==before,'Cell diagnostic input drift')
     kani.require(creusot.validate_binaries()==tools,'Cell diagnostic tool drift')
     log=(output/'translate.log').read_text()
-    kani.require(code==1 and 'Cell' in log and 'set' in log,'Cell feasibility diagnostic changed')
+    validate_cell_log(log,code)
     seal=checkpoint_seal.capture(output,kind='working-set-coherence-cell-diagnostic',
         qualification={'actual_exit':code,'status':'UNQUALIFIED_CURRENT_CELL_SPECIFICATION_BOUNDARY'})
     print('WORKING_SET_CELL_DIAGNOSTIC',output,seal,flush=True)
@@ -558,29 +601,36 @@ def audit(output, seal):
     output = Path(output).resolve()
     metadata = json.loads((output / 'inputs.json').read_text())
     current = run_receipt.checkout(ROOT)
+    if metadata.get('cell_feasibility'):
+        tools=creusot.validate_binaries()
+        record=checkpoint_seal.verify(output,seal,factory=current['factory'],sdk=current['sdk'],tools=tools)
+        _,settings=deductive_environment(output)
+        kani.require(record['kind']=='working-set-coherence-cell-diagnostic'
+                     and metadata['sources']==snapshot(inputs())
+                     and metadata['command']==deductive_commands()[0]
+                     and metadata['environment']==settings,'Cell diagnostic declaration changed')
+        kani.require(all(run_receipt.regular(output/name) and (output/name).read_bytes()==data
+                         for name,data in cell_staged().items()),'Cell diagnostic stage changed')
+        code=validate_process(output,'translate',deductive_commands()[0],180)
+        validate_cell_log((output/'translate.log').read_text(),code)
+        print('WORKING_SET_COHERENCE_AUDIT_PASS',output,seal,flush=True)
+        return
     if 'deductive' in metadata:
         suite = metadata['deductive']
         tools = creusot.validate_binaries()
         record = checkpoint_seal.verify(output,seal,factory=current['factory'],sdk=current['sdk'],tools=tools)
         kani.require(record['kind']=='working-set-coherence-deductive'
                      and metadata['sources']==snapshot(inputs()),'deductive source changed')
-        for name,data in deductive_staged(suite).items():
-            kani.require(run_receipt.regular(output/name) and (output/name).read_bytes()==data,'deductive stage changed')
-        env = creusot.environment(output)
-        env['RUSTUP_AUTO_INSTALL']='0'
-        expected_commands = [[str(creusot.TOOL/'bin/cargo-creusot'),'creusot','--erasure-check=error','--only=coma','--','--locked','--offline'],
-                             [str(creusot.TOOL/'bin/cargo-creusot'),'creusot','--only=prove','-j','4','--','--locked','--offline']]
-        kani.require(metadata['commands']==expected_commands
-                     and metadata['environment']=={key:env.get(key) for key in engine_copy.ENVIRONMENT_KEYS},
-                     'deductive commands/environment changed')
-        code = json.loads((output/'translate-process.json').read_text())['returncode']
+        verify_deductive_stage(output,suite)
+        validate_deductive_declaration(metadata,output)
+        code=validate_process(output,'translate',deductive_commands()[0],180)
         if suite=='erasure':
             creusot.require_erasure_rejection((output/'translate.log').read_text(),code,'<impl metadata::State>::remove_checked')
         else:
             kani.require(code==0,'deductive translation exit changed')
             with tempfile.TemporaryDirectory(dir=kani.TEMP,prefix='working-set-audit-') as name:
                 inventory=deductive_inventory(output,Path(name))
-                code=json.loads((output/'prove-process.json').read_text())['returncode']
+                code=validate_process(output,'prove',deductive_commands()[1],240)
                 validate_deductive(output,suite,code,inventory)
         print('WORKING_SET_COHERENCE_AUDIT_PASS',output,seal,flush=True)
         return
@@ -642,13 +692,17 @@ def main():
             audit(output,seal)
             return
         if args.suite == 'cell-feasibility':
-            cell_feasibility()
+            output,seal=cell_feasibility()
+            audit(output,seal)
             return
         artifacts = []
         if args.suite in ('all', 'native'): artifacts.append(native())
         if args.suite in ('all', 'body-control'): artifacts.append(body_control())
         for suite in ('mark', 'remove', 'position-negative') if args.suite == 'all' else (() if args.suite in ('native', 'body-control') else (args.suite,)):
             artifacts.append(run(suite))
+        if args.suite == 'all':
+            for suite in ('inductive','inverse-negative','erasure'): artifacts.append(deductive(suite))
+            artifacts.append(cell_feasibility())
         for output, seal in artifacts: audit(output, seal)
         print('WORKING_SET_COHERENCE_COHORT', json.dumps({str(output): seal for output, seal in artifacts}), flush=True)
 

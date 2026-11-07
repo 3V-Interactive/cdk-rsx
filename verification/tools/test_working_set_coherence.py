@@ -146,5 +146,86 @@ class WorkingSetAdmission(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, 'dirty checkout'): subject.run('mark')
             capture.assert_not_called()
 
+    def test_exclusive_projection_and_alias_boundary_are_explicit(self):
+        methods = subject.projection_methods()
+        self.assertIn('self.segments\n                .get_mut(&self.dirty[position])', methods['remove'])
+        self.assertIn('segment.dirty_position = self.dirty.len();', methods['register'])
+        self.assertNotIn('Rc::', ''.join(methods.values()))
+        metadata = (subject.PROOFS / 'creusot/metadata.rs').read_text()
+        self.assertIn('alias refinement is explicitly unproved', metadata)
+        self.assertIn('forall<i>', metadata)
+        self.assertIn('forall<k>', metadata)
+        self.assertIn('pub fn nonempty_relation_witness()', metadata)
+        for suite in ('inductive', 'inverse-negative', 'erasure'):
+            with self.subTest(suite=suite), tempfile.TemporaryDirectory() as name:
+                output = Path(name)
+                for path, data in subject.deductive_staged(suite).items():
+                    target = output / path
+                    target.parent.mkdir(parents=True, exist_ok=True)
+                    target.write_bytes(data)
+                subject.verify_deductive_stage(output, suite)
+                path = output / 'src/lib.rs'
+                path.write_text(path.read_text().replace('self.dirty.swap_remove(position);', 'self.dirty.remove(position);'))
+                with self.assertRaisesRegex(RuntimeError, 'deductive canonical source changed'):
+                    subject.verify_deductive_stage(output, suite)
+
+    def test_standard_laws_do_not_assume_state_or_alias_outcomes(self):
+        source = (subject.PROOFS / 'creusot/stdlib.rs').read_text()
+        self.assertEqual(subject.re.findall(r'\bfn\s+(\w+)', source), ['get_mut', 'swap_remove'])
+        self.assertEqual(subject.re.findall(r'impl OffsetKey for (\w+)', source), ['u64'])
+        code = subject.re.sub(r'//[^\n]*', '', source)
+        for forbidden in ('State', 'Segment', 'Cell', 'Rc', 'coherent', 'assume'):
+            self.assertNotIn(forbidden, code)
+        settings = subject.json.loads((subject.creusot.PROOF_DIR / 'why3find.json').read_text())
+        self.assertEqual((settings['time'], settings['depth']), (5.0, 6))
+
+    def test_deductive_commands_environment_and_actual_exits_are_canonical(self):
+        with tempfile.TemporaryDirectory() as name:
+            output = Path(name)
+            _, environment = subject.deductive_environment(output)
+            original = {'commands': subject.deductive_commands(), 'environment': environment}
+            subject.validate_deductive_declaration(original, output)
+            for mutation in ('erasure', 'offline', 'environment'):
+                metadata = copy.deepcopy(original)
+                if mutation == 'erasure': metadata['commands'][0].remove('--erasure-check=error')
+                if mutation == 'offline': metadata['commands'][1].remove('--offline')
+                if mutation == 'environment': metadata['environment']['RUSTUP_AUTO_INSTALL'] = '1'
+                with self.subTest(mutation=mutation), self.assertRaises(RuntimeError):
+                    subject.validate_deductive_declaration(metadata, output)
+            valid = {'command': original['commands'][0], 'returncode': 0,
+                     'capped': False, 'timeout_seconds': 180}
+            path = output / 'translate-process.json'
+            for mutation in ('valid', 'cap', 'command', 'exit-type'):
+                record = copy.deepcopy(valid)
+                if mutation == 'cap': record['capped'] = True
+                if mutation == 'command': record['command'].append('--no-erasure')
+                if mutation == 'exit-type': record['returncode'] = False
+                path.write_text(subject.json.dumps(record))
+                if mutation == 'valid':
+                    self.assertEqual(subject.validate_process(output, 'translate', original['commands'][0], 180), 0)
+                else:
+                    with self.subTest(mutation=mutation), self.assertRaises(RuntimeError):
+                        subject.validate_process(output, 'translate', original['commands'][0], 180)
+
+    def test_native_uses_complete_actual_working_set(self):
+        files = subject.native_staged()
+        self.assertTrue(files['working_set.rs'].startswith(subject.SOURCE.read_bytes()))
+        self.assertIn(b'working_set::native::run()', files['main.rs'])
+        compiler = {'path': '/pinned/rustc'}
+        commands = subject.native_commands(Path('/owned'), compiler)
+        self.assertIn('-Cpanic=unwind', commands[0])
+        self.assertEqual(commands[1], ['/owned/witness'])
+
+    def test_exact_cell_diagnostic_is_not_an_assumed_value_model(self):
+        source = subject.cell_staged()['src/lib.rs'].decode()
+        original = subject.complete_item(subject.SOURCE.read_text(), 'fn clear_dirty(&self)')
+        self.assertIn(original, source)
+        self.assertIn('deny(creusot::contractless_external_function)', source)
+        missing = 'error: calling external function `set` with no contract will yield an impossible precondition\n'
+        log = missing * 2 + 'error: could not compile `page-pool-creusot` (lib) due to 2 previous errors\nError: Compilation failed\n'
+        subject.validate_cell_log(log, 1)
+        for changed, code in ((log.replace('`set`', '`get`'), 1), (log + 'error: unrelated failure\n', 1), (log, 0)):
+            with self.assertRaises(RuntimeError): subject.validate_cell_log(changed, code)
+
 
 if __name__ == '__main__': unittest.main()
