@@ -136,6 +136,18 @@ class AuthoredInventory(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, 'not reachable'):
             inventory.validate([row[0].check('Unreachable')], row, 'proofs::a')
 
+    def test_explicit_fatal_no_return_marker_stays_in_the_inventory(self):
+        data = self.manifest('fn a() { assert!(false, "unexpected return"); }',
+                             {'proofs::a': ['case.rs::a']})
+        row = inventory.required('fixture', {'proofs::a'}, manifest=data, proof_root=self.root)['proofs::a']
+        reason = {row[0]: 'The separately validated designated fatal boundary cannot return.'}
+        inventory.validate([row[0].check('Unreachable')], row, 'proofs::a', unreachable=reason)
+        for status in ('Success', 'Failure', 'Unknown'):
+            with self.subTest(status=status), self.assertRaisesRegex(RuntimeError, 'not reachable'):
+                inventory.validate([row[0].check(status)], row, 'proofs::a', unreachable=reason)
+        with self.assertRaisesRegex(RuntimeError, 'no-return obligation'):
+            inventory.validate([row[0].check('Unreachable')], row, 'proofs::a', unreachable={row[0]: ''})
+
     def test_const_exclusion_cannot_move_into_runtime_code(self):
         source = 'const _: () = { assert!(8 == 8); }; fn a() { assert!(true); }'
         data = self.manifest(source, {'proofs::a': ['case.rs::a']})
