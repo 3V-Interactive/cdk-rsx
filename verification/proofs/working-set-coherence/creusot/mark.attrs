@@ -1,0 +1,14 @@
+#[erasure(Self::mark_source)]
+#[requires(coherent(self.segments@, self.dirty@))]
+#[requires(self.segments@.contains(offset@))]
+#[requires(self.dirty@.len() < usize::MAX@)]
+#[requires(start <= end && end < usize::MAX)]
+#[ensures(^result == *result ==> coherent((^self).segments@, (^self).dirty@))]
+#[ensures((^self).segments@ == self.segments@.insert(offset@, ^result))]
+#[ensures((^self).dirty@ == if self.segments@[offset@].dirty_start == usize::MAX && start != end {
+    self.dirty@.push_back(offset)
+} else {self.dirty@})]
+#[ensures(result.dirty_start == if start == end {self.segments@[offset@].dirty_start}
+    else {if start < self.segments@[offset@].dirty_start {start} else {self.segments@[offset@].dirty_start}})]
+#[ensures(result.dirty_end == if start == end {self.segments@[offset@].dirty_end}
+    else {if end > self.segments@[offset@].dirty_end {end} else {self.segments@[offset@].dirty_end}})]
