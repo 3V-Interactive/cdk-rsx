@@ -27,6 +27,7 @@ DERIVE=SDK/'cdk-rsx-collections-derive/src/lib.rs'
 SUITES={'loan':('loan.rs','actual_pending_owner_loan_survives_transfer_callback'),
     'emitted':('emitted.rs','actual_emitted_split_rebuild_retires_each_fresh_edge'),
     'partial':('partial.rs','actual_emitted_partial_drop_retains_neighbor'),
+    'empty':('empty.rs','actual_emitted_empty_brand_keeps_pending_and_source_loans'),
     'raw-negative':('negative.rs','negative_ordinary_raw_drop_retires_neighbor')}
 NEGATIVES={'raw-negative':'NEGATIVE_CONTROL_RAW_CARRIER_DROP_RETIRES_RESOURCE'}
 SCOPES={'loan':('Native64 exact Hylix using/enter/Reset/WorkingFrame and ContextLoan plus selected unchanged '
@@ -35,14 +36,17 @@ SCOPES={'loan':('Native64 exact Hylix using/enter/Reset/WorkingFrame and Context
     'observes control only and grants no resource permission; Global/std/compiler/verifier leaves; '
     'no emitted owning-record expansion, arbitrary fold, FieldwiseValue/physical storage refinement, Store '
     'frame/provider composition, panic/quarantine or IC rollback theorem; unwind4.')}
-for _suite in ('emitted','partial','raw-negative'):
+for _suite in ('emitted','partial','raw-negative','empty'):
     SCOPES[_suite]=('Native64 exact authenticated product-compiler emitted PairFields, Pair split/rebuild, '
         'derived HylixValue retirement and FieldwiseValue certificate; unchanged actual Owners/Owned '
-        'and full Hylix using/ContextLoan/TLS/Reset; two fresh unique owning Edge descriptors constructed '
+        'and full Hylix using/ContextLoan/TLS/Reset; canonical reversible assertion observations at every '
+        'two-field split/rebuild callback boundary; emitted Empty brand/default/source/pending boundary; '
+        'two fresh unique owning Edge descriptors constructed '
         'only by allocation inside actual pending __produce, lawful caller-owned two independent Box-byte '
         'Storage; actual natural field/record/brand/frame cleanup; '+_suite+' endpoint. '
         'Block/scalar Codec policy constants supplied only as unreachable lower identity leaves; no '
-        'arbitrary-arity/physical Arena refinement/Store/provider/IC rollback theorem; unwind4.')
+        'arbitrary-arity/physical Arena refinement/Store/provider/IC rollback theorem; empty suite uses '
+        'resource-free zero-capacity Provider; unwind4.')
 
 
 def scope_for(suite):return SCOPES[suite]
@@ -123,7 +127,13 @@ def emitted_items(ticket):
         'unsafe impl ::cdk_rsx_engine_hylix::HylixValue for Pair where',
         'unsafe impl ::cdk_rsx_engine_hylix::FieldwiseValue for Pair where',
         "struct PairFields<'__cdk_rsx_owned>",
-        'impl Pair where Edge: ::cdk_rsx_engine_hylix::HylixValue,')
+        'impl Pair where Edge: ::cdk_rsx_engine_hylix::HylixValue,',
+        'struct Empty {','impl ::cdk_rsx_engine_hylix::Codec for Empty {',
+        'unsafe impl ::cdk_rsx_engine_hylix::HylixValue for Empty {',
+        'unsafe impl ::cdk_rsx_engine_hylix::FieldwiseValue for Empty {}',
+        "struct EmptyFields<'__cdk_rsx_owned>",
+        "impl<'__cdk_rsx_owned> ::core::default::Default for",
+        'impl Empty where Empty: ::cdk_rsx_engine_hylix::FieldwiseValue {')
     items=[complete_item(text,anchor) for anchor in anchors]
     # The native expansion is authenticated, but is not allowed to enlarge the
     # target: these exact inventory anchors exclude Field projection/layout and
@@ -131,10 +141,37 @@ def emitted_items(ticket):
     return items
 
 
+def observe_emitted(items):
+    result=list(items)
+    # Each edit has an exact inverse. The source token movement, nested calls,
+    # declaration order, zero-field brand and callback return remain original.
+    changes=(
+      ('let Self { a: __cdk_rsx_field_0','observe_split_source();let Self { a: __cdk_rsx_field_0'),
+      ('a: __cdk_rsx_owners.__produce(|| __cdk_rsx_field_0)','a: __cdk_rsx_owners.__produce(|| {observe_split_first();__cdk_rsx_field_0})'),
+      ('b: __cdk_rsx_owners.__produce(|| __cdk_rsx_field_1)','b: __cdk_rsx_owners.__produce(|| {observe_split_second();__cdk_rsx_field_1})'),
+      ('let PairFields {','observe_rebuild_pending();let PairFields {'),
+      ('__cdk_rsx_field_1.__transfer(','{observe_rebuild_first();__cdk_rsx_field_1}.__transfer('),
+      ('Self { a: __cdk_rsx_field_0, b: __cdk_rsx_field_1 }))','{observe_rebuild_second();Self { a: __cdk_rsx_field_0, b: __cdk_rsx_field_1 }}))'))
+    original=result[10]
+    for old,new in changes:result[10]=replace_once(result[10],old,new)
+    erased=result[10]
+    for old,new in reversed(changes):erased=replace_once(erased,new,old)
+    require(erased==original,'Pair observation erasure changed emitted bytes')
+    original=result[-1]
+    changes=(('let Self {} = __cdk_rsx_value;','observe_empty_split();let Self {} = __cdk_rsx_value;'),
+        ('let EmptyFields {','observe_empty_pending();let EmptyFields {'))
+    for old,new in changes:result[-1]=replace_once(result[-1],old,new)
+    erased=result[-1]
+    for old,new in reversed(changes):erased=replace_once(erased,new,old)
+    require(erased==original,'empty observation erasure changed emitted bytes')
+    return result
+
+
 def staged(suite,ticket=None):
     source,fragments=context()
     if suite!='loan':
         items=emitted_items(ticket);fragments+=items
+        annotated=observe_emitted(items)
         codec=(SDK/'cdk-rsx-engine-hylix/src/codec.rs').read_text()
         scalar=complete_item(codec,'macro_rules! scalars {')
         block=complete_item((SDK/'cdk-rsx-engine-hylix/src/arena.rs').read_text(),'impl Codec for Block {')
@@ -142,7 +179,8 @@ def staged(suite,ticket=None):
         fragments+=[scalar,block]
         source=source.replace('#![allow(dead_code,unexpected_cfgs)]','#![allow(dead_code,unexpected_cfgs,internal_features)]\n#![feature(panic_internals)]')
         source+='\nextern crate self as cdk_rsx_collections;extern crate self as cdk_rsx_engine_hylix;\nmod hylix {pub(crate) use crate::ownership;}\nconst CODEC_POLICY:[u8;32]=[0;32];\n'
-        source+=scalar+'\nscalars!(u64);\n'+block+'\n'+'\n'.join(items)+'\n'
+        source+=scalar+'\nscalars!(u64);\n'+block+'\n'+'\n'.join(annotated)+'\n'
+        source+='include!('+json.dumps(str(PROOFS/'kani/observations.rs'))+');\n'
         source+='include!('+json.dumps(str(PROOFS/'kani/resources.rs'))+');\n'
     source+='\ninclude!('+json.dumps(str(PROOFS/'kani/support.rs'))+');\n'
     source+='#[cfg(kani)] mod proofs {use super::*;include!('+json.dumps(str(PROOFS/'kani'/SUITES[suite][0]))+');}\nfn main(){}\n'
