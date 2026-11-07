@@ -97,6 +97,7 @@ def checked_slab(control=None):
 def audit_source():
     lower.audit_source()
     cfg = pin()
+    require(not any(p.is_symlink() for p in (PROOFS,*PROOFS.parents)), 'Symlinked authored source root')
     files = {p.relative_to(PROOFS).as_posix(): p for p in PROOFS.rglob('*') if p.is_file() or p.is_symlink()}
     require(set(files) == set(cfg['files']), 'Complete authored file population changed')
     for name, path in files.items():
