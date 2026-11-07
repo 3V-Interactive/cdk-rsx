@@ -42,11 +42,19 @@ def inputs():
 def snapshot(): return {str(p.relative_to(ROOT)): kani.sha(p) for p in inputs()}
 
 
+def constant(raw, signature):
+    kani.require(raw.count(signature) == 1, 'Ambiguous history constant')
+    start = raw.index(signature)
+    item = raw[start:raw.index(';', start) + 1]
+    kani.require('\n' not in item and '{' not in item and '}' not in item, 'History constant is no longer a scalar declaration')
+    return item
+
+
 def sources():
     raw = PRODUCT.read_text()
     kani.require(kani.sha(PRODUCT) == pinned()['product_sha256'], 'History source changed')
     header = '#[repr(C)]\n' + provider_resource.complete_item(raw, 'struct PageHeader {')
-    constants = '\n'.join(provider_resource.complete_item(raw, signature) for signature in
+    constants = '\n'.join(constant(raw, signature) for signature in
         ('pub const PAGE:', 'const MIN_BLOCK:', 'const CELLS:', 'const TREE_BITS:', 'const TREE_WORDS:'))
     bodies = {}
     for name, statement in (('issue_counter', '(*page).live_spans += 1;'), ('return_counter', '(*page).live_spans -= 1;')):
