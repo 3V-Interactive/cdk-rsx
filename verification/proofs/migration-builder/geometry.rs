@@ -1,0 +1,62 @@
+use super::*;
+#[erasure(super::bounds_source)]
+#[requires(4usize<=fanout && fanout<=32usize && height<=31usize)]
+#[requires(fanout@.pow(height@+1)<=340282366920938463463374607431768211455)]
+#[ensures(result.0@==(fanout@/2).pow(height@+1)-1 && result.1@==fanout@.pow(height@+1)-1)]
+#[ensures(0u128<result.0 && result.0<=result.1)]
+BOUNDS_ITEM
+
+#[logic(open)]
+pub fn shape(fanout:usize,height:usize,count:u64,root:bool)->bool {
+    pearlite! {4<=fanout@ && fanout@<=32 && fanout@%2==0 && height@<=31
+        && fanout@.pow(height@+1)<=340282366920938463463374607431768211455
+        && count@<=fanout@.pow(height@+1)-1
+        && (if root { if height==0usize {true} else {fanout@.pow(height@)<=count@} }
+            else {(fanout@/2).pow(height@+1)-1<=count@})
+        && (height==0usize || fanout@.pow(height@)<=18446744073709551616) }
+}
+#[logic]
+#[requires(2<=base && 0<=exponent && exponent<=32)]
+#[ensures(1<=base.pow(exponent))]
+#[ensures(base.pow(exponent)<= (base*2).pow(exponent))]
+#[ensures(0<exponent ==> base.pow(exponent-1)<=base.pow(exponent))]
+#[ensures(0<exponent ==> 2*base.pow(exponent-1)<=base.pow(exponent))]
+#[variant(exponent)]
+pub fn power_geometry(base:Int,exponent:Int) {
+    pearlite! { if exponent>0 {power_geometry(base,exponent-1);} }
+}
+
+#[erasure(super::child_sizes_source)]
+#[requires(shape(fanout,height,count,root) && height>0usize)]
+#[ensures(2<=result@.len() && result@.len()<=fanout@)]
+#[ensures(result@.len()-1<=count@)]
+#[ensures(forall<i:Int> 0<=i && i<result@.len() ==> 0<result@[i]@ && shape(fanout,height-1usize,result@[i],false))]
+#[ensures(forall<i:Int> 0<=i && i<result@.len() ==> result@[i]@ ==
+    (count@-(result@.len()-1))/result@.len()+
+    (if i<(count@-(result@.len()-1))%result@.len() {1} else {0}))]
+SIZES_ITEM
+
+#[requires(shape(fanout,height,count,root) && height>0usize)]
+#[ensures(sum(result@)+result@.len()-1==count@)]
+pub fn joined_distribution(fanout:usize,height:usize,count:u64,root:bool)->Vec<u64> {
+    let result=checked_sizes(fanout,height,count,root);
+    proof_assert!({distribution_sum(result@,count@); sum(result@)+result@.len()-1==count@});
+    result
+}
+
+#[logic]
+#[requires(0<=extra && extra<=values.len())]
+#[requires(forall<i:Int> 0<=i && i<values.len() ==> values[i]@==base+(if i<extra{1}else{0}))]
+#[ensures(sum(values)==base*values.len()+extra)]
+#[variant(values.len())]
+pub fn uniform_sum(values:Seq<u64>,base:Int,extra:Int) {
+    pearlite! { if values.len()>0 {uniform_sum(values.tail(),base,if extra>0{extra-1}else{0});} }
+}
+#[logic]
+#[requires(0<values.len() && values.len()-1<=count)]
+#[requires(forall<i:Int> 0<=i && i<values.len() ==> values[i]@==
+    (count-(values.len()-1))/values.len()+(if i<(count-(values.len()-1))%values.len(){1}else{0}))]
+#[ensures(sum(values)+values.len()-1==count)]
+pub fn distribution_sum(values:Seq<u64>,count:Int) {
+    pearlite! {uniform_sum(values,(count-(values.len()-1))/values.len(),(count-(values.len()-1))%values.len());}
+}
