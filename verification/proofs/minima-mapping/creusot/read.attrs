@@ -1,0 +1,6 @@
+#[erasure(Self::read_source)]
+#[requires(model::valid(self.authority.linear@,self.memory.bytes@.len()))]
+#[ensures((result == Ok(())) == (at@+out@.len() <= self.authority.linear@.len()*BLOCK_BYTES@))]
+#[ensures((^out)@.len() == out@.len())]
+#[ensures(forall<i> 0 <= i && i < out@.len() ==> (^out)@[i] ==
+    if result == Ok(()) {self.memory.bytes@[model::origin(self.authority.linear@,at@+i)]} else {out@[i]})]
