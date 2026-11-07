@@ -1,3 +1,4 @@
+result_tail_sha256 = "dbccba41eab36077c1bcc5aad7ed71254ed1b08e92fc9ab565dabd3c03d47be5"
 entry_sha256 = "a20ca4bc19810bffec800b48373376fbf4f3292203a3d9b3a6ffdb085544242f"
 
 [fragments]
@@ -13,3 +14,9 @@ backend_resize = "2e25ec182f4aaf081a4cbb444cf07df9d5b6468279e2948f0fcb3639d994ed
 "nyxus-allocator-entry/callers.rs" = "dd418af0e5c9757d5838e73312e0ccd60f18624806b405bd0eb3fd4d03674505"
 "nyxus-allocator-entry/context.rs" = "fe8a64b88ad9cf9b31c984a8725a08d187e9c13e38203dee1dea92509130ece2"
 "nyxus-allocator-entry/harnesses.rs" = "d18122e325828956a6d09f2df0ad9fa6c71fa6a58c74afe3081fd4c170772c15"
+
+[trusted]
+layout_size = "bed7f1229d35357ba0bf09eded7ae2d5fe7774300269276f5915d880bc5a0201"
+add_bytes = "552bed9b0be278823ff47b7fd96645c372f053e624d1bfe2a3695249ae047da9"
+write_bytes = "7b084f278a960a2ac68ceceecb6ab635ac737576ee7d3ecc9c4d02da10d1fa93"
+slice_proof = "45d7c1c86186d1360146730c5a14c382dc3e9951536f50d5d3cb3b8f9b187ef4"

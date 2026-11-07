@@ -1,0 +1,9 @@
+[package]
+name = "nyxus-allocator-tail"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+creusot-std = "=0.14.0"
+
+[workspace]
