@@ -86,7 +86,7 @@ fn adopt_index(value:u8,key:u8)->(usize,usize) {
    "actual original typed key child and target resources survive adoption");
   assert!(store.slot(scene.child.identity)?.parent==scene.old.identity && cx.fixture_pending(scene.child.identity)==0
    && cx.fixture_pending(scene.old.identity)==1,"whole-index adoption preserves child directory and parent pending partition");
-  assert!(cx.resolve(scene.old)==Err(Error::Stale) && cx.resolve(scene.child).is_ok(),
+  assert!(cx.resolve(scene.old)==Err(Error::Borrowed) && cx.resolve(scene.child).is_ok(),
    "target-published prestate rejects the old parent binding and retains the child binding");
   assert!(DROPS.get()==[0;4] && unsafe{(*scene.parent_payload).value}==value,
    "actual index move duplicates or retires no supplied payload owner");
