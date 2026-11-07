@@ -46,7 +46,7 @@ fn valid(map:ChildMap,scope:Scope)->bool {
 fn effect(rows:Seq<(u64,u64)>,parents:Seq<u64>,pending:Seq<u64>,
     now:ChildMap,state:Scope,n:Int)->bool {
     pearlite! {0<=n && n<=rows.len()
-        && now.entries.rows@==rows.subsequence(n,rows.len())
+        && now.entries.rows@.ext_eq(rows.subsequence(n,rows.len()))
         && state.cx.parents@.len()==parents.len()
         && (forall<j:Int> 0<=j && j<parents.len() ==> state.cx.parents@[j]==if listed(rows,n,j) {0u64} else {parents[j]})
         && state.cx.pending@.len()==pending.len()+n
