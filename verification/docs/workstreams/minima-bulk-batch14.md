@@ -33,18 +33,20 @@ exclusion and the complete-page bounds required by the
 [existing byte-loop predicate](minima-mapping-batch13.md). This is a bounded
 source transition, not arbitrary free-list/map induction.
 
-Safe `split_at_mut` operations then derive separate full-page mutable resources
+Safe `split_at_mut` operations separately derive full-page mutable resources
 from that same physical owner, using the established identities. Distinct
 updates to the reused and fresh resources preserve header/exterior observations;
-every loan rejoins the original slice origin. There are no independent Minima
-and Hylix permissions and no numeric-address permission constructor.
+every loan rejoins the original slice origin. This is a resource compatibility
+witness, not a refinement of physical provider IO. There are no independent
+Minima and Hylix permissions and no numeric-address permission constructor.
 
 ## Byte-effect and growth leaves
 
 `QueryImage` is explicitly a point-query **projection** of successful Memory
-effects. It owns the same full slice but simulates only an arbitrary u16 byte
-position in each physical page. It is not a general implementation of unsafe
-Memory: unobserved bytes are not simulated. The selected production clear still
+effects. It retains the same full slice and seeds a small five-byte point state
+from an arbitrary u16 byte position in each physical page. IO updates that
+abstract point state; it does not update the separately retained concrete image.
+It is not a general implementation of unsafe Memory. The selected production clear still
 executes every one of its sixteen real 4KiB write calls. The projection applies
 the exact success law `after[p] = input[p-start]` inside the write and retains
 the old point outside it. Growth applies the separately supplied zero-suffix
@@ -57,7 +59,9 @@ frame, together with the actual byte-loop consumers under an injective map.
 Its original seals and complete artifacts become explicit external dependencies
 of every new Kani consumer. The dependency supplies the checked byte-effect law;
 it does not prove mutable provider dispatch or the semantic refinement of this
-point-query carrier into every possible Memory implementation.
+point-query carrier into every possible Memory implementation. Cross-verifier
+composition is manual contract application; no automated proof imports the
+deductive theorem into Kani's memory model.
 
 The observer captures exactly one reserve, one physical growth and sixteen
 clear calls before either actual destination push. A separate valid-metadata
@@ -90,3 +94,10 @@ Final original producer identities, inventories, reports and independent audits
 will be recorded after clean-source qualification. Generated output remains
 ignored; only authored proof/configuration/test source and these findings enter
 Git.
+
+The first diagnostic at `13383eaa5` updated queries directly inside the complete
+symbolic five-page byte object. It reached the unchanged90-second harness cap
+with no completed check inventory (about9.2M SAT variables/39.6M clauses).
+That is unqualified and not a runtime finding. The smaller point-state and
+separate resource-witness cut above avoids that full physical-array encoding;
+there is no larger-budget retry or whole-provider claim.
