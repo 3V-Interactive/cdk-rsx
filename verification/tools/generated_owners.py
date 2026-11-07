@@ -25,6 +25,7 @@ SDK=ROOT/'cdk-rsx/ver1/crates'
 OWNERSHIP=SDK/'cdk-rsx-collections/src/hylix/ownership.rs'
 DERIVE=SDK/'cdk-rsx-collections-derive/src/lib.rs'
 SUITES={'loan':('loan.rs','actual_pending_owner_loan_survives_transfer_callback'),
+    'emitted-original':('emitted.rs','actual_emitted_split_rebuild_retires_each_fresh_edge'),
     'emitted':('emitted.rs','actual_emitted_split_rebuild_retires_each_fresh_edge'),
     'partial':('partial.rs','actual_emitted_partial_drop_retains_neighbor'),
     'empty':('empty.rs','actual_emitted_empty_brand_keeps_pending_and_source_loans'),
@@ -36,17 +37,32 @@ SCOPES={'loan':('Native64 exact Hylix using/enter/Reset/WorkingFrame and Context
     'observes control only and grants no resource permission; Global/std/compiler/verifier leaves; '
     'no emitted owning-record expansion, arbitrary fold, FieldwiseValue/physical storage refinement, Store '
     'frame/provider composition, panic/quarantine or IC rollback theorem; unwind4.')}
-for _suite in ('emitted','partial','raw-negative','empty'):
-    SCOPES[_suite]=('Native64 exact authenticated product-compiler emitted PairFields, Pair split/rebuild, '
-        'derived HylixValue retirement and FieldwiseValue certificate; unchanged actual Owners/Owned '
-        'and full Hylix using/ContextLoan/TLS/Reset; canonical reversible assertion observations at every '
-        'two-field split/rebuild callback boundary; emitted Empty brand/default/source/pending boundary; '
-        'two fresh unique owning Edge descriptors constructed '
-        'only by allocation inside actual pending __produce, lawful caller-owned two independent Box-byte '
-        'Storage; actual natural field/record/brand/frame cleanup; '+_suite+' endpoint. '
-        'Block/scalar Codec policy constants supplied only as unreachable lower identity leaves; no '
-        'arbitrary-arity/physical Arena refinement/Store/provider/IC rollback theorem; empty suite uses '
-        'resource-free zero-capacity Provider; unwind4.')
+EMITTED_LOWER=(' Exact authenticated product-compiler emitted items; unchanged actual Owners/Owned '
+    'and full Hylix using/ContextLoan/TLS/Reset; actual loans, affine Rust moves and ordinary memory '
+    'checks, no loan-count-to-memory-permission inference. For resource suites, fresh unique owning '
+    'Edge descriptors are constructed only inside actual pending __produce over caller-owned lawful '
+    'two independent Box-byte Storage; native actual Arena complement is separate. Unreachable '
+    'Block/scalar Codec policy constants supplied as lower identity leaves; std/compiler/verifier '
+    'laws. No arbitrary-arity/physical Arena refinement/Store/provider/IC rollback theorem; unwind4.')
+SCOPES['emitted-original']=('Native64 uninstrumented exact emitted PairFields, Pair split/rebuild, '
+    'derived HylixValue retirement and FieldwiseValue certificate; two arbitrary initialized bytes, '
+    'fresh descriptors, roundtrip identity and natural two-Box/brand/frame/TLS cleanup; no phase '
+    'observation or empty-record exercise.'+EMITTED_LOWER)
+SCOPES['emitted']=('Native64 same finite owning Pair roundtrip/retirement as emitted-original, plus '
+    'six canonical reversible read-only observations at every two-field split/rebuild callback phase; '
+    'literal observer-call erasure byte-recovers authenticated emitted methods; no compiler-erasure '
+    'or empty-record theorem.'+EMITTED_LOWER)
+SCOPES['partial']=('Native64 emitted owning Pair construction/split and six reversible read-only '
+    'phase observations; selective field retirement retains other fresh descriptor/byte/token, then '
+    'natural remaining field/brand/frame/TLS cleanup; exactly two Boxes.'+EMITTED_LOWER)
+SCOPES['raw-negative']=('Native64 partial suite plus deliberate false claim that ordinary Drop of '
+    'one nonowning raw descriptor snapshot retires its still-owned neighbor allocation; only that '
+    'designated assertion fails, all other partial/phase obligations and cover pass.'+EMITTED_LOWER)
+SCOPES['empty']=('Native64 exact emitted Empty/EmptyFields lifetime brand/default and owner methods, '
+    'derived retirement/FieldwiseValue certificate; two reversible pure observations of actual '
+    'source/pending loans, real lexical cleanup and natural frame/TLS reset over caller-owned '
+    'resource-free zero-capacity Provider; no owning Edge allocation, nested record, arbitrary arity '
+    'or compiler-erasure theorem.'+EMITTED_LOWER)
 
 
 def scope_for(suite):return SCOPES[suite]
@@ -110,7 +126,9 @@ def sources():
         SDK/'cdk-rsx-platform/src/memory/error.rs',SDK/'cdk-rsx-collections/src/hylix/mod.rs',
         ROOT/'cdk-rsx/ver1/rust-toolchain.toml',ROOT/'tools/env.sh',ROOT/'cdk-rsx/ver1/tools/env.sh']
     product += [ROOT/'cdk-rsx'/name for name in kani.git(ROOT/'cdk-rsx','ls-files','ver1').splitlines() if (ROOT/'cdk-rsx'/name).is_file()]
-    return list(dict.fromkeys([*helpers,*product,*sorted(p for p in PROOFS.rglob('*') if p.is_file())]))
+    paths=list(dict.fromkeys([*helpers,*product,*sorted(p for p in PROOFS.rglob('*') if p.is_file())]))
+    for path in paths:strict_file(path)
+    return paths
 
 
 def snapshot(paths):
@@ -167,11 +185,33 @@ def observe_emitted(items):
     return result
 
 
+def observer_inventory():
+    source=(PROOFS/'kani/observations.rs').read_text()
+    expected={'split_source':2,'split_first':3,'split_second':4,'rebuild_pending':4,
+        'rebuild_first':4,'rebuild_second':4,'empty_split':2,'empty_pending':2}
+    reconstructed=''
+    lexer=kani.kani_obligations
+    for suffix,count in expected.items():
+        name='observe_'+suffix
+        body=lexer.function_tokens(source,name)
+        require(len(body)>3 and body[0].text=='assert' and body[1].text=='!' and body[2].text=='(',
+            'observer must contain only one read-only assertion')
+        end=lexer.closing(body,2);args=lexer.arguments(body[3:end])
+        require(len(args)==2 and len(args[1])==1 and args[1][0].text.startswith('"'), 'observer assertion message changed')
+        literal=args[1][0].text
+        canonical='assert!(context::fixture_loans()=='+str(count)+'&&check_no_loans().is_err(),'+literal+');'
+        require(tuple(t.text for t in body)==lexer.normalized(canonical),'observer adds mutation or replaces a pure read')
+        reconstructed+='fn '+name+'(){'+canonical+'}'
+    require(lexer.normalized(source)==lexer.normalized(reconstructed),'unlisted observer item or callback substitution')
+    return expected
+
+
 def staged(suite,ticket=None):
     source,fragments=context()
     if suite!='loan':
         items=emitted_items(ticket);fragments+=items
-        annotated=observe_emitted(items)
+        observer_inventory()
+        annotated=items if suite=='emitted-original' else observe_emitted(items)
         codec=(SDK/'cdk-rsx-engine-hylix/src/codec.rs').read_text()
         scalar=complete_item(codec,'macro_rules! scalars {')
         block=complete_item((SDK/'cdk-rsx-engine-hylix/src/arena.rs').read_text(),'impl Codec for Block {')
@@ -319,6 +359,24 @@ def body_control():
     raise RuntimeError('changed destruction body admitted')
 
 
+def emitted_control(ticket,mode):
+    checkout=run_receipt.checkout(ROOT);before=snapshot(sources());output=directory(mode)
+    files,_=staged('emitted',ticket)
+    old,new=('observe_rebuild_pending();','') if mode=='erasure' else (
+        'observe_rebuild_first();__cdk_rsx_field_1', 'observe_rebuild_first();__cdk_rsx_field_0')
+    files['main.rs']=replace_once(files['main.rs'].decode(),old,new).encode()
+    for name,data in files.items():(output/name).write_bytes(data)
+    receipt=run_receipt.write(ROOT,output,{**checkout,'sources':before,'staged':{n:kani.sha(output/n) for n in files},
+        'native_expansion':ticket,'control':mode,'scope':'Canonical emitted-source admission control; no compiler-erasure theorem.'})
+    try:verify_stage(output,'emitted',ticket)
+    except RuntimeError as error:
+        require(str(error)=='Generated owners: exact selected source changed','unrelated emitted source rejection')
+        receipt.verify();require(snapshot(sources())==before,'emitted control source changed')
+        digest=seal(output,{'kind':'emitted-control','mode':mode,'status':'EXPECTED_SOURCE_REJECTION'})
+        return output,digest
+    raise RuntimeError('changed emitted body admitted')
+
+
 NATIVE_TESTS=('emitted_pair_roundtrip_retains_bytes_and_retires_once',
     'emitted_partial_drop_preserves_live_neighbor','emitted_nested_and_empty_brand_cleanup',
     'forgotten_generated_field_refuses_normal_completion',
@@ -360,7 +418,7 @@ def physical_inputs(output,lock_hash=None):
         if name in ('target','temp'):continue
         if path.is_dir():
             require(name=='src','unlisted Cargo/source directory: '+name)
-            actual.update(str(p.relative_to(output)) for p in walk(path))
+            actual.update(str(p.relative_to(output)) for p in walk(path,{'lib.rs'}))
         elif name in expected:strict_file(path);actual.add(name)
         else:
             require(not name.endswith(('.rs','.toml','.lock','.json5')) and name not in ('build','rust-toolchain'),
@@ -372,19 +430,32 @@ def physical_inputs(output,lock_hash=None):
     if lock_hash is not None:require(kani.sha(output/'Cargo.lock')==lock_hash,'native lock changed')
     # Cargo searches ancestor .cargo/config and rust-toolchain inputs. The
     # fixed compiler bypasses rustup selection, but unexpected files still fail.
-    for base in (output,*output.parents, kani.TEMP/'product-cargo-home'):
-        for rel in ('.cargo/config','.cargo/config.toml','config','config.toml') if base.name=='product-cargo-home' else ('.cargo/config','.cargo/config.toml'):
-            path=base/rel
-            if path.exists() or path.is_symlink():
-                require(path.is_relative_to(ROOT/'cdk-rsx') and str(path.relative_to(ROOT/'cdk-rsx')) in kani.git(ROOT/'cdk-rsx','ls-files').splitlines(),
-                    'unlisted Cargo configuration: '+str(path))
-                strict_file(path)
+    effective_configuration(output)
     # Path dependencies are reconstructed from Git's authored set, followed by
     # a physical walk: ignored/untracked .rs/build/config inputs cannot hide.
     tracked=set(kani.git(ROOT/'cdk-rsx','ls-files','ver1/crates').splitlines())
     for path in walk(SDK):
         require(str(path.relative_to(ROOT/'cdk-rsx')) in tracked,'unlisted SDK Cargo/source input: '+str(path))
     return {name:kani.sha(output/name) for name in sorted(expected)}
+
+
+def effective_configuration(output):
+    paths=[base/rel for base in (output,*output.parents) for rel in ('.cargo/config','.cargo/config.toml')]
+    paths += [kani.TEMP/'product-cargo-home'/name for name in ('config','config.toml')]
+    result={}
+    for path in paths:
+        require(all(not parent.is_symlink() for parent in path.parents),'symlink Cargo configuration parent')
+        require(not path.exists() and not path.is_symlink(),'unlisted Cargo configuration: '+str(path))
+        result[str(path)]=None
+    return result
+
+
+def native_dependencies(graph,output):
+    for package in graph['packages']:
+        strict_file(Path(package['manifest_path']))
+    leaves=stable_authority.dependency_snapshot(graph,output)
+    for path in leaves:strict_file(Path(path))
+    return leaves
 
 
 def native_staged():
@@ -447,14 +518,15 @@ def native():
     native_child(output,'resolve',commands['resolve'],env)
     unchanged()
     graph=json.loads((output/'resolve.stdout').read_text())
-    dependencies=stable_authority.dependency_snapshot(graph,output)
+    dependencies=native_dependencies(graph,output)
     files=physical_inputs(output);lock=files['Cargo.lock']
     receipt=run_receipt.write(ROOT,output,{**checkout,'sources':before,'staged':files,'scope':NATIVE_SCOPE,
         'compiler':compiler,'cargo':{'path':str(cargo),'sha256':cargo_hash},'imports':imports,'sysroot':sysroot,
-        'environment':env,'commands':commands,'cwd':str(output),'tests':NATIVE_TESTS,'dependencies':dependencies})
+        'environment':env,'commands':commands,'cwd':str(output),'tests':NATIVE_TESTS,'dependencies':dependencies,
+        'effective_configuration':effective_configuration(output)})
     def checked():
         receipt.verify();unchanged(lock)
-        require(stable_authority.dependency_snapshot(graph,output)==dependencies,'native dependency changed')
+        require(native_dependencies(graph,output)==dependencies,'native dependency changed')
     for label in ('metadata','build','expand'):
         checked();native_child(output,label,commands[label],env,300 if label=='build' else 90);checked()
     require(json.loads((output/'metadata.stdout').read_text())==graph,'native locked closure changed')
@@ -485,6 +557,7 @@ def audit_native(output,record):
     require(data['cargo']=={'path':str(cargo),'sha256':native_witness.executable_hash(cargo)}
         and data['commands']==native_commands(output,cargo) and data['cwd']==str(output),'native commands changed')
     require(physical_inputs(output,data['staged']['Cargo.lock'])==data['staged'],'native physical source set changed')
+    require(data['effective_configuration']==effective_configuration(output),'native effective Cargo configuration inventory changed')
     require(all(run_receipt.regular(output/name) and kani.sha(output/name)==h for name,h in record['artifacts'].items()),'native sealed artifact changed')
     required={'Cargo.toml','Cargo.lock','inputs.json','src/lib.rs'}
     labels=('resolve','metadata','build','expand','list',*('test-'+str(i) for i in range(len(NATIVE_TESTS))))
@@ -494,14 +567,20 @@ def audit_native(output,record):
     require(set(record['artifacts'])==required-{'src/lib.rs'},'native artifact inventory changed')
     binary=Path(record['binary']);strict_file(binary)
     require(binary.is_relative_to(output/'target') and kani.sha(binary)==record['binary_sha256'],'native binary changed')
+    rows=[json.loads(line) for line in (output/'build.stdout').read_text().splitlines() if line.startswith('{')]
+    binaries=[row['executable'] for row in rows if row.get('reason')=='compiler-artifact' and row.get('executable')
+        and row.get('target',{}).get('name')=='generated_owners_native']
+    require(binaries==[str(binary)] and binary.parent==output/'target/x86_64-unknown-linux-gnu/debug/deps'
+        and binary.name.startswith('generated_owners_native-'),'native build executable/target changed')
     graph=json.loads((output/'resolve.stdout').read_text())
     require(json.loads((output/'metadata.stdout').read_text())==graph
-        and stable_authority.dependency_snapshot(graph,output)==data['dependencies'],'native dependency closure changed')
+        and native_dependencies(graph,output)==data['dependencies'],'native dependency closure changed')
     for label in labels:
         command=data['commands'].get(label)
         if label=='list':command=[str(binary),'--list','--format=terse']
         if label.startswith('test-'):command=[str(binary),'--exact',NATIVE_TESTS[int(label[5:])],'--test-threads=1','--format=terse']
-        require(json.loads((output/(label+'.process.json')).read_text())=={'command':command,'cwd':str(output),'returncode':0,'environment':env},'native actual process changed')
+        process=json.loads((output/(label+'.process.json')).read_text())
+        require(type(process['returncode']) is int and process=={'command':command,'cwd':str(output),'returncode':0,'environment':env},'native actual process changed')
     require({line.removesuffix(': test') for line in (output/'list.stdout').read_text().splitlines() if line.endswith(': test')}==set(NATIVE_TESTS),'native independent test population changed')
     for i in range(len(NATIVE_TESTS)):
         require('1 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out' in (output/('test-'+str(i)+'.stdout')).read_text(),'native executed-test summary changed')
@@ -514,7 +593,7 @@ def reconsume(output, expected_seal):
         'completion seal changed')
     record = json.loads((output / 'completed.json').read_text())
     if record['kind']=='native':return audit_native(output,record)
-    expected_artifacts = {'main.rs', 'inputs.json'} if record['kind'] == 'body' else {
+    expected_artifacts = {'main.rs', 'inputs.json'} if record['kind'] in ('body','emitted-control') else {
         'main.rs', 'inputs.json', 'run.log', 'result.json', 'process.json'}
     require(set(record['artifacts']) == expected_artifacts, 'artifact inventory changed')
     require(all(run_receipt.regular(output / name) and kani.sha(output / name) == value
@@ -524,6 +603,20 @@ def reconsume(output, expected_seal):
         'checkout changed')
     require(snapshot(sources()) == inputs['sources'], 'source changed')
     run_receipt.verify_staged(output, inputs['staged'])
+    if record['kind']=='emitted-control':
+        require(record['status']=='EXPECTED_SOURCE_REJECTION' and record['mode']==inputs['control']
+            and record['mode'] in ('erasure','emitted-body')
+            and inputs['scope']=='Canonical emitted-source admission control; no compiler-erasure theorem.', 'emitted control metadata changed')
+        files,_=staged('emitted',inputs['native_expansion'])
+        old,new=('observe_rebuild_pending();','') if record['mode']=='erasure' else (
+            'observe_rebuild_first();__cdk_rsx_field_1','observe_rebuild_first();__cdk_rsx_field_0')
+        expected=replace_once(files['main.rs'].decode(),old,new).encode()
+        require((output/'main.rs').read_bytes()==expected,'emitted control mutation changed')
+        try:verify_stage(output,'emitted',inputs['native_expansion'])
+        except RuntimeError as error:
+            require(str(error)=='Generated owners: exact selected source changed','wrong emitted control rejection')
+            return record
+        raise RuntimeError('emitted source control admitted')
     if record['kind'] == 'body':
         require(record['suite']=='loan' and record['status'] == 'EXPECTED_SOURCE_REJECTION'
             and inputs['control'] == 'resealed pending construction mutation', 'body metadata changed')
@@ -563,7 +656,7 @@ def reconsume(output, expected_seal):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('suite', choices=('all', 'body', 'audit','native', *SUITES), nargs='?', default='all')
+    parser.add_argument('suite', choices=('all', 'body', 'audit','native','erasure','emitted-body', *SUITES), nargs='?', default='all')
     parser.add_argument('--output', type=Path)
     parser.add_argument('--seal-sha256')
     parser.add_argument('--native-output',type=Path)
@@ -580,9 +673,11 @@ def main():
         if args.native_output is not None:
             require(args.native_seal is not None,'native seal required')
             ticket={'output':str(args.native_output),'seal_sha256':args.native_seal}
-        elif args.suite in ('all','native',*tuple(s for s in SUITES if s!='loan')):
+        elif args.suite in ('all','native','erasure','emitted-body',*tuple(s for s in SUITES if s!='loan')):
             item=native();outputs.append(item);ticket={'output':str(item[0]),'seal_sha256':item[1]}
         if args.suite in ('all', 'body'): outputs.append(body_control())
+        for mode in ('erasure','emitted-body'):
+            if args.suite in ('all',mode):outputs.append(emitted_control(ticket,mode))
         selected = [suite for suite in SUITES if not suite.endswith('-research')]
         for suite in selected if args.suite == 'all' else ((args.suite,) if args.suite in SUITES else ()):
             outputs.append(run(suite,ticket if suite!='loan' else None))

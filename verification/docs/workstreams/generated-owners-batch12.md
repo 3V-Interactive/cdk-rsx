@@ -1,8 +1,141 @@
-# Generated structural owners — batch 12
+# Generated owning fields, batch 12
 
-Work starts at factory `42653b2b4e98e3f829b4f657b4fdf6cf7b487635`, SDK
-`16bbcc1f2f4a312631cad3ce74c6b2f044d09cd3`. Initial feasibility first executes
-the actual Hylix using/ContextLoan and Plain Owned/Owners pending/transfer/drop
-bridge. It uses a caller-owned lawful zero-capacity provider and actual native
-TLS. There is no fabricated token, resource-memory permission, emitted-record
-or arbitrary-fold qualification yet. Normal caps/checks remain unchanged.
+This lane checks actual emitted `OwnedRecord` split/rebuild code with actual
+Hylix `Owners`, `Owned`, `ContextLoan`, provider TLS and natural cleanup. The
+finite owning witness has two separately allocated bytes. Arbitrary field
+counts and a complete Store/provider lifecycle remain open.
+
+The pinned SDK is `16bbcc1f2f4a312631cad3ce74c6b2f044d09cd3`; the factory
+baseline is `42653b2b4e98e3f829b4f657b4fdf6cf7b487635`. Product source is unchanged.
+
+## Source and ownership bridge
+
+The [generator](https://github.com/Neutrinomic/cdk-rsx/blob/16bbcc1f2f4a312631cad3ce74c6b2f044d09cd3/ver1/crates/cdk-rsx-collections-derive/src/lib.rs)
+constructs fields in declaration order. Its reverse generation fold nests the
+first field's `__transfer` outside the second. The
+[ownership implementation](https://github.com/Neutrinomic/cdk-rsx/blob/16bbcc1f2f4a312631cad3ce74c6b2f044d09cd3/ver1/crates/cdk-rsx-collections/src/hylix/ownership.rs)
+creates a target's pending loan before its constructor runs, and keeps a
+consumed source token alive throughout its callback. The
+[actual context](https://github.com/Neutrinomic/cdk-rsx/blob/16bbcc1f2f4a312631cad3ce74c6b2f044d09cd3/ver1/crates/cdk-rsx-engine-hylix/src/context.rs)
+supplies every loan, epoch, TLS borrow, normal completion fence and Reset.
+There is no fabricated loan, replacement destructor or supplied finalizer.
+
+The [runner](../../tools/generated_owners.py) first builds the
+[native caller](../../proofs/generated-owners/native/client.rs) against the
+original SDK, runs its six tests, and captures the pinned compiler's actual
+`cargo rustc --lib -- -Zunpretty=expanded` output. Formal staging authenticates
+that same fresh native artifact and selects the exact emitted `PairFields`,
+`Pair` methods, derived retirement, `FieldwiseValue` certificate and the empty
+record's emitted brand/default/methods. Generated output stays ignored. No
+copied expansion is committed, and no target fold is supplied as a trusted
+replacement.
+
+`Edge` is an inert raw descriptor. Fresh allocation inside actual `__produce`
+is the only owning constructor used. Its explicit `HylixValue::retire` releases
+the allocation; ordinary descriptor Drop does nothing. The derived Pair
+certificate delegates exactly once to each field. Unsafe `__produce` and
+`__transfer` calls still require that lower ownership contract. A descriptor,
+loan count or block identity by itself grants no memory permission.
+
+The formal lower Storage is a caller-owned
+[two-slot image](../../proofs/generated-owners/kani/resources.rs), holding two
+independent actual `Box<u8>` allocations. It checks live identities and bounds
+and naturally deallocates a slot only on explicit retirement. This lawful
+bounded Storage seam is distinct from the native caller's actual
+`Arena<VecMemory>`. Neither refines all Arena/allocator/storage histories.
+The std allocator/compiler/Kani library models remain lower laws. Actual
+emitted Edge/Pair Codec implementations are imported, but encoding is not
+exercised. The otherwise unchanged Block/scalar Codec leaf policy constants
+are supplied as zero arrays; policy/codec refinement is excluded.
+
+## Separate finite contracts
+
+- `loan`: eight assertions and one cover. A resource-free Plain byte checks
+  actual `using`, lexical brand, pending creation, source transfer protection,
+  natural token/brand cleanup, frame hooks and TLS/epoch reset. Its borrowed
+  provider has zero capacity; it supplies no resource-memory theorem.
+- `emitted-original`: eight assertions and one cover. Exact uninstrumented
+  emitted two-field methods preserve fresh block identities and arbitrary
+  initialized bytes through split/rebuild, then naturally retire both Boxes
+  once and clear TLS.
+- `emitted`: the same eight endpoint assertions plus six phase assertions and
+  one cover. [Observers](../../proofs/generated-owners/kani/observations.rs)
+  read actual loan state at split source entry, each field's pending callback,
+  rebuild pending entry, the first nested transfer and raw-record assembly
+  under both nested source tokens. Literal call erasure byte-recovers the
+  authenticated emitted method bodies. This is finite two-field observation,
+  not a compiler-erasure or arbitrary-arity theorem.
+- `partial`: six endpoint assertions, the same six phase assertions and one
+  cover. Dropping one split field retires its allocation while the other field
+  retains its identity, initialized byte and actual token; later natural
+  cleanup retires that neighbor once.
+- `empty`: five endpoint assertions, two phase assertions and one cover.
+  Actual emitted `PhantomData<&Owners>` brand/default remains present; even a
+  zero-field rebuild acquires a pending loan, and split keeps its source loan
+  through branded-return construction. Natural cleanup reaches the real fence.
+- `raw-negative`: thirteen assertions and one reachable cover. Exactly the
+  designated assertion falsely claims that ordinary Drop of a nonowning raw
+  descriptor snapshot retires its still-owned live allocation. All other
+  obligations must pass; this does not manufacture a second owner.
+
+The observer inventory independently permits only one assertion containing
+`fixture_loans()` and `check_no_loans()` reads per helper. Additional items,
+loan creation, retirement, allocation, frame mutation or callback replacement
+are rejected. These observations never supply missing protection. Runtime
+memory checks and the affine moves of actual owners remain separate evidence.
+
+Three canonical admission controls remove pending construction, substitute
+an already-consumed field in emitted reconstruction, or remove a phase
+observation. Each exact resealed mutation must be rejected by independently
+reconstructed staging. The last control is named `erasure` for selection; it
+is source admission, not Creusot/compiler-erasure verification.
+
+The six separate native cases cover actual Arena-backed Pair roundtrip,
+selective field retirement/live neighbor, nested/empty records, forgotten
+field refusal, caught partial reconstruction panic, and retirement error.
+Failure tests deliberately leave a loan or native quarantine; subsequent
+normal entry is refused. They perform no image restoration and do not infer
+IC rollback from caught native unwind. Full-image restoration and the IC's
+transaction boundary remain external assumptions.
+
+## Reproduction and admission
+
+Run `RUSTUP_AUTO_INSTALL=0 python3 -B verification/tools/generated_owners.py all`
+from this worktree. Kani keeps default safety/undefined-function/unwind checks,
+global unwind four and the ordinary 90-second per-harness cap. Native uses the
+preprovisioned pinned SDK compiler and private offline Cargo home. Both child
+environments are fixed dictionaries; no ambient allowlist values are inherited.
+The native six-test cohort, uninstrumented proof and observed proofs have
+separate outputs and obligation populations.
+
+Receipts bind clean factory/SDK identities before tool authentication and
+through sealing; complete authored source/import populations, selected emitted
+fragments, tool/sysroot identities, stage, scope, exact argv/cwd/target/budget,
+complete actual environment, actual child exits and independent assertion/cover
+inventories. Audit reconstructs these independently. The physical Cargo guard
+allows only canonical Cargo.toml/lock/src/lib.rs, rejects extra discoverable
+sources/build/config/toolchain inputs and symlink parents before/after stages,
+walks the physical SDK crate tree against its tracked authored set, and captures
+the full registry dependency closure. Effective ancestor and private Cargo-home
+config paths have explicit canonical-absence inventories.
+
+[Admission tests](../../tools/test_generated_owners.py) use synthetic records,
+never proof evidence. They reject omitted/unreachable/duplicated obligations,
+a misplaced or extra negative failure, changed authenticated source identity,
+resealed scope/environment/argv/cwd/budget/build-target/actual-exit drift,
+unlisted resealed source inputs and symlink/config inputs.
+
+The initial `522ce3d8` pilot had a local item-selection error: selecting a tuple
+`Disposal` declaration with a brace-only selector also swallowed its Drop impl,
+then selected that impl again. Compiler exit one is retained as an unqualified
+selection diagnostic (`generated-owners-loan-291b503d`, seal
+`404d657c33d296a3d679ebde2800b2fcabffb9a7e4299712eb596fefedd561a3`).
+Selecting the exact tuple declaration fixed it without product changes. Later
+Plain/native/emitted pilots are historical feasibility artifacts; final review
+must consume a fresh coherent frozen cohort, not relabel those source identities.
+
+No proof here establishes arbitrary arity, generic/associated-type derive
+coverage, arbitrary nested ownership, all panic boundaries, backend policy
+compatibility, whole-Store frame completion, provider publication, or IC
+rollback. The native nested witness complements the finite formal theorem;
+it does not turn it into an unbounded recursive result.
