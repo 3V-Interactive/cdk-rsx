@@ -1,0 +1,33 @@
+[files]
+"minima-wrappers/kani/negative.rs" = "055f83751d5faa0d820f959472fea347902fbd2cb46d55b2201e37d95f256cc8"
+"minima-wrappers/kani/phase.rs" = "5cfba83990c49be503340a53d60a63cba14e1729483e144a27cda1a11668fbf1"
+"minima-wrappers/kani/positive.rs" = "fb9f81e024b71c9061be9ef65f9ee939008b14008ae5250cc913bcd912c79017"
+"minima-wrappers/kani/support.rs" = "c8a93b9770e45fb24ab8e281147f70d7d02ad67747eec547f769442358d4f655"
+
+[suites.minima-wrappers-phase-owner-research]
+"storage::proofs::actual_no_growth_wrapper_rejoins_backend_after_live_mutable_loan" = ["minima-wrappers/kani/positive.rs::actual_no_growth_wrapper_rejoins_backend_after_live_mutable_loan"]
+
+[suites.minima-wrappers-release-research]
+"storage::proofs::actual_last_shared_wrapper_drops_provider_exactly_once" = ["minima-wrappers/kani/positive.rs::actual_last_shared_wrapper_drops_provider_exactly_once"]
+
+[suites.minima-wrappers-release-owner-negative]
+"storage::proofs::negative_hylix_pin_destroys_provider_early" = ["minima-wrappers/kani/negative.rs::negative_hylix_pin_destroys_provider_early"]
+
+[suites.minima-wrappers-phase]
+"storage::proofs::actual_live_provider_mutable_loan_and_natural_view_drop" = ["minima-wrappers/kani/phase.rs::actual_live_provider_mutable_loan_and_natural_view_drop"]
+
+[suites.minima-wrappers-release-negative]
+"storage::proofs::negative_live_view_drop_releases_provider" = ["minima-wrappers/kani/phase.rs::negative_live_view_drop_releases_provider"]
+
+[other_files]
+"minima-wrappers/creusot/clients.rs" = "e981536c6efa5abce02f644cd969153b8d3d4be512c7939a083989ef06edb829"
+"minima-wrappers/creusot/get.attrs" = "8e5364a1c3ee1488da5efbf6818cfe6854e7880a84272e792f534bcf6fcf9b9c"
+"minima-wrappers/creusot/initializer.rs" = "57b7e634b65b6e653f92888ba922f08da7f44dfce7cd51a38fccd4489f932206"
+"minima-wrappers/creusot/model.rs" = "1330e3fec73e7965f92cfbbbbf4c9af14089ac497fa7b98e712db085d2f2e72f"
+"minima-wrappers/creusot/new.attrs" = "0e1c25e87b5bb0ca9b3163db41f67cdfe9f5734b7d9b348e0da5fa195c88d135"
+"minima-wrappers/creusot/push.attrs" = "15c47fa3ce170de57ff56da6cbc6164e3a0b373c829625fd8af9df89780084ed"
+"minima-wrappers/creusot/stdlib.rs" = "00625fb78446f83bf04010ce75eebe0e37ec67b65da35db2af446c39c26002fb"
+"minima-wrappers/creusot/truncate.attrs" = "40a6ad54c38b46e3495431b0ba8c6bd1933840f8938c9c3a9509814fc2b362eb"
+"minima-wrappers/native/Cargo.lock" = "0c07042ecc504243bb42472cdb8caffaaddd089d04aa94c74343b5e4b26ce359"
+"minima-wrappers/native/Cargo.toml" = "dc30cf1f50e1740dac05f58cb856ecc61d0855d4b506cbc27ecdc81b5d17a256"
+"minima-wrappers/native/main.rs" = "db64e9e04aa223e5a08fac0834108802e3ef4fd9f4f0361246d94b67e7fcdf96"
