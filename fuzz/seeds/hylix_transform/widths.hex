@@ -1,0 +1,13 @@
+# 128-row source changes fanout31 to3, removes owned field and reuses sources/targets.
+13 80 08
+00 00 00 03
+07 00 ff 00
+06 00 00 00
+00 00 00 05
+04 00 00 00
+02 4f 07 03
+00 00 00 09
+01 01 03 03
+00 00 00 07
+00 00 00 01
+01 03 00 00

@@ -1,0 +1,9 @@
+# 18 initial owned rows around leaf/parent occupancy; mixed deletion and range.
+12 12
+04 00 00 00
+03 25 00 00
+02 4a 00 00
+06 00 7f 00
+0b 00 00 00
+00 00 07 09
+04 00 00 00
