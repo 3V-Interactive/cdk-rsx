@@ -3,7 +3,7 @@
 from pathlib import Path
 import argparse, datetime, fcntl, hashlib, json, os, subprocess, sys, tomllib, uuid
 import kani, native_witness, run_receipt
-from provider_resource import complete_item
+from rust_source import complete_item
 
 ROOT=kani.ROOT
 PROOFS=ROOT/'verification/proofs/tree-deletion'

@@ -4,6 +4,9 @@ import hashlib
 import json
 from pathlib import Path
 import subprocess
+import proof_admission
+
+INPUTS = (Path(__file__), *proof_admission.INPUTS)
 
 
 def require(condition, message):
@@ -55,10 +58,12 @@ class Receipt:
                 'Missing, symlinked or changed original input receipt')
         require(checkout(self.root) == dict(self.identities), 'Checkout identity/status changed')
         verify_staged(self.output, dict(self.staged))
+        proof_admission.audit_inputs(self.root, json.loads(self.original))
 
 
 def write(root, output, metadata):
     root, output = Path(root), Path(output)
+    proof_admission.audit_inputs(root, metadata)
     identities = checkout(root)
     require(all(name not in metadata or metadata[name] == value for name, value in identities.items()),
             'Recorded checkout identity/status differs from actual checkout')

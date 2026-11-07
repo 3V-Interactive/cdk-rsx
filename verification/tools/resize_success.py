@@ -148,7 +148,7 @@ def run(translate=False, control=None):
     binaries = creusot.validate_binaries()
     paths = list(dict.fromkeys([PROOF, SDK, ALLOCATION, FIXTURE, Path(__file__), Path(creusot.__file__),
         Path(creusot.__file__).with_suffix('.toml'), Path(creusot.__file__).with_suffix('.nix'),
-        Path(creusot_report.__file__), Path(run_receipt.__file__), Path(provider_resource.__file__),
+        Path(creusot_report.__file__), *run_receipt.INPUTS, Path(provider_resource.__file__),
         *creusot.FRONTEND_PATCHES, *[creusot.PROOF_DIR / name for name in ('Cargo.toml', 'Cargo.lock', 'why3find.json')]]))
     before = {str(path.relative_to(ROOT)): creusot.sha(path) for path in paths}
     output = creusot.TEMP / ('resize-success-' + datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%SZ')
@@ -206,7 +206,7 @@ def run(translate=False, control=None):
 def native():
     checkout = run_receipt.checkout(ROOT)
     paths = tuple(dict.fromkeys([NATIVE, FIXTURE, SDK, SDK.with_name('allocation.rs'), Path(__file__),
-        Path(creusot.__file__), Path(run_receipt.__file__), *native_witness.INPUTS]))
+        Path(creusot.__file__), *run_receipt.INPUTS, *native_witness.INPUTS]))
     before = native_witness.snapshot(paths)
     output = creusot.TEMP / ('resize-native-' + datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%SZ')
                             + '-' + uuid.uuid4().hex[:8])

@@ -17,7 +17,7 @@ import native_witness
 import run_receipt
 import stable_authority
 import store_bindings as metadata
-from provider_resource import complete_item
+from rust_source import complete_item
 
 ROOT = kani.ROOT
 PROOFS = ROOT / 'verification/proofs/store-frame'

@@ -19,7 +19,7 @@ import creusot_report
 import kani
 import run_receipt
 import tree_migration
-from provider_resource import complete_item
+from rust_source import complete_item
 
 ROOT=kani.ROOT
 PROOFS=ROOT/'verification/proofs/migration-builder'
