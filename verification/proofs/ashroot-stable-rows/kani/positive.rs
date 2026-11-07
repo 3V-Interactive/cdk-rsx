@@ -3,7 +3,7 @@
 fn actual_stable_put_moves_input_and_retires_displaced_owner(){
  let value:u8=kani::any();let mut image=Image::new();
  using(&mut image,||{ownership::scope(|owners|{
-  let mut context=Context::new(&Resources::default());
+  let resources=Resources::default();let mut context=Context::new(&resources);
   let mut rows=StableRows{entries:OwnerMap::new()};
   Row::put(&mut rows,0,fresh(owners,17),&mut context);
   Row::put(&mut rows,1,fresh(owners,73),&mut context);
