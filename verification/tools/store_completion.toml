@@ -7,6 +7,8 @@
 "store-completion/kani/storage.rs" = "11e690f56495f23720e1236c6bb68a6d780bb5670f7c5b6f0e955c5db7e2b61d"
 "store-completion/kani/support.rs" = "2b89157d515b8ef80697258531fe4cd6f470998007ae2d14637dab9dc740d077"
 
+"store-completion/kani/single.rs" = "0c46bc365f34e3149bd8e897875fa937aa198049526910698b3b27709c11a306"
+
 [suites.store-completion-natural-research]
 "hylix::proofs::actual_single_snapshot_natural_context_cleanup" = ["store-completion/kani/positive.rs::actual_single_snapshot_natural_context_cleanup"]
 
@@ -18,3 +20,6 @@
 
 [suites.store-completion-dual]
 "hylix::proofs::actual_dual_erased_owner_cleanup" = ["store-completion/kani/dual.rs::actual_dual_erased_owner_cleanup"]
+
+[suites.store-completion-single-query]
+"hylix::proofs::actual_single_public_query_cleanup" = ["store-completion/kani/single.rs::actual_single_public_query_cleanup"]
