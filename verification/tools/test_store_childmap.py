@@ -62,6 +62,13 @@ class ChildMapAdmission(unittest.TestCase):
                 (output/'probe-process.json').write_text(json.dumps({**record,field:value}))
                 with self.assertRaises(RuntimeError):s.process_record(output,'probe',command,3,env)
 
+    def test_negative_keeps_all_real_roots_and_adds_only_its_false_caller(self):
+        positive=s.expected_goals('positive');negative=s.expected_goals('negative')
+        self.assertEqual(len(positive),8)
+        self.assertEqual({k:v for k,v in negative.items() if k!='negative_clear_count/proof.json'},positive)
+        self.assertEqual(negative['negative_clear_count/proof.json'],'vc_negative_clear_count')
+        self.assertIn('impl_ChildMap/clear/proof.json',positive)
+
     def test_native_sources_relocate_only_two_declared_dependency_anchors(self):
         original=(s.NATIVE/'Cargo.toml').read_text();actual=s.native_staged()['Cargo.toml'].decode()
         self.assertEqual(original.count('../../../../cdk-rsx/'),2)
