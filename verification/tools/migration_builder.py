@@ -36,7 +36,13 @@ EXPECTED={name+'/proof.json':'vc_'+goal for name,goal in (
     ('model/interleave_frame','interleave_frame_S'),('model/append_branch','append_branch_S'),('model/sequence_join','sequence_join_T'),
     ('proof/checked_bounds','checked_bounds'),('proof/power_geometry','power_geometry'),('proof/checked_sizes','checked_sizes'),
     ('proof/joined_distribution','joined_distribution'),('proof/uniform_sum','uniform_sum'),('proof/distribution_sum','distribution_sum'),
-    ('proof/checked_build',"checked_build_S'0"))}
+    ('proof/checked_build',"checked_build_S'0"),
+    ('proof/witness/reachable_different_shapes','reachable_different_shapes'),
+    ('proof/witness/impl_Next_for_Reader/take','take_Reader'),
+    ('proof/witness/impl_Storage_for_WitnessStorage/allocate_node','allocate_node_WitnessStorage'))}
+EXPECTED.update({name+'/proof.json':'refines' for name in (
+    'proof/witness/impl_Next_for_Reader/take__refines',
+    'proof/witness/impl_Storage_for_WitnessStorage/allocate_node__refines')})
 
 def source_items():
     kani.require(kani.sha(PRODUCT)=='a3cab6b8dbc80581a178b05c2b583cef3e9374765490a1bc9de8344c73b81783'
@@ -110,12 +116,11 @@ def sources(suite):
     checked_sizes=items['child_sizes'].replace('fn child_sizes(','pub fn checked_sizes(',1).replace('bounds(fanout, height - 1)','checked_bounds(fanout, height - 1)')
     checked_sizes=checked_sizes.replace('    let (min_child, max_child)', '    proof_assert!({power_geometry(fanout@/2,height@+1);power_geometry(fanout@/2,height@);power_geometry(fanout@,height@+1);true});\n    let (min_child, max_child)',1)
     proof=(PROOFS/'geometry.rs').read_text().replace('BOUNDS_ITEM',checked_bounds).replace('SIZES_ITEM',checked_sizes)+annotated_build()+'\n#[path="witness.rs"]mod witness;\n'
-    if suite=='negative':proof=proof.replace('#[ensures(sum(result@)+result@.len()-1==count@)]','#[ensures(sum(result@)+result@.len()-1==count@+1)]',1)
     if suite=='erasure':proof=proof.replace('if index != 0 {','if index == 0 {',1)
     return {'src/lib.rs':root.encode(),'src/proof.rs':proof.encode(),
         'src/model.rs':(PROOFS/'model.rs').read_text().replace('LEAF_ITEM',items['leaf'].replace('fn leaf(','pub fn leaf(',1)).encode(),
         'src/stdlib.rs':(PROOFS/'stdlib.rs').read_bytes(),
-        'src/witness.rs':(PROOFS/'witness.rs').read_text().replace('EXPECT_FIRST_ROW','proof_assert!(storage.sequence(second)[0].0==0u64);').encode(),
+        'src/witness.rs':(PROOFS/'witness.rs').read_text().replace('EXPECT_FIRST_ROW','proof_assert!(storage.sequence(second)[0].0=='+('1u64' if suite=='negative' else '0u64')+');').encode(),
         **{n:(creusot.PROOF_DIR/n).read_bytes() for n in ('Cargo.toml','Cargo.lock','why3find.json')}}
 
 def inputs():
@@ -124,6 +129,12 @@ def inputs():
 def snapshot():
     paths=inputs();kani.require(all(run_receipt.regular(p) for p in paths),'Builder input is missing or symlinked')
     return {str(p.relative_to(ROOT)):kani.sha(p) for p in paths}
+def audit_source():
+    for p in PROOFS.iterdir():
+        code='\n'.join(line for line in p.read_text().splitlines() if not line.lstrip().startswith('//'))
+        if p.name!='stdlib.rs':
+            kani.require(not re.search(r'\b(?:trusted|ignore|assume|conjure|external_body|extern_spec)\b',code),'Builder unchecked helper')
+    kani.require(sum(p.read_text().count('EXPECT_FIRST_ROW') for p in PROOFS.iterdir())==1,'Builder semantic witness changed')
 def verify_stage(output,suite):
     kani.require(all(run_receipt.regular(output/n) and (output/n).read_bytes()==b for n,b in sources(suite).items()),'Builder canonical stage changed')
 def inventory(output,scratch=None):
@@ -141,18 +152,18 @@ def process(output,label,argv,env):
     record['returncode']=code;(output/(label+'-process.json')).write_text(json.dumps(record,indent=2)+'\n');return code
 def validate(output,suite,code,obligations):
     if suite=='negative':
-        creusot.require_logical_rejection((output/'prove.log').read_text(),code,'vc_joined_distribution')
-        return creusot_report.validate_negative_directory(output/'verif/page_pool_creusot_rlib',obligations,EXPECTED,'proof/joined_distribution/proof.json')
+        creusot.require_logical_rejection((output/'prove.log').read_text(),code,'vc_reachable_different_shapes')
+        return creusot_report.validate_negative_directory(output/'verif/page_pool_creusot_rlib',obligations,EXPECTED,'proof/witness/reachable_different_shapes/proof.json')
     kani.require(code==0,'Builder proof failed');creusot.require_no_fatal_diagnostics((output/'prove.log').read_text(),())
     return creusot_report.validate_directory(output/'verif/page_pool_creusot_rlib',obligations,EXPECTED)
 def run(suite):
-    identity=run_receipt.checkout(ROOT);before=snapshot();output=kani.TEMP/('migration-builder-'+datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%SZ')+'-'+suite+'-'+uuid.uuid4().hex[:8]);output.mkdir()
+    identity=run_receipt.checkout(ROOT);audit_source();before=snapshot();output=kani.TEMP/('migration-builder-'+datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%SZ')+'-'+suite+'-'+uuid.uuid4().hex[:8]);output.mkdir()
     files=sources(suite)
     for name,data in files.items():p=output/name;p.parent.mkdir(parents=True,exist_ok=True);p.write_bytes(data)
     staged={name:kani.sha(output/name) for name in files};creusot.validate_source();tool=creusot.validate_binaries();translate,prove=tree_migration.creusot_commands();env=tree_migration.environment(suite,output)
-    receipt=run_receipt.write(ROOT,output,{'sources':before,'staged':staged,'binaries':tool,'suite':suite,'scope':SCOPE,'command':list(map(str,translate)),'proof_command':list(map(str,prove)),'cwd':str(output),'environment':env})
+    receipt=run_receipt.write(ROOT,output,{'sources':before,'staged':staged,'binaries':tool,'suite':suite,**declaration(suite,output)})
     def unchanged():
-        receipt.verify();kani.require(snapshot()==before,'Builder source changed');verify_stage(output,suite);creusot.validate_source();kani.require(tool==creusot.validate_binaries(),'Builder tools changed')
+        receipt.verify();kani.require(snapshot()==before,'Builder source changed');verify_stage(output,suite);verify_declaration(json.loads((output/'inputs.json').read_text()),suite,output);creusot.validate_source();kani.require(tool==creusot.validate_binaries(),'Builder tools changed')
     print('Migration builder',suite,output,flush=True)
     code=process(output,'run',translate,env);unchanged()
     if suite=='erasure':creusot.require_erasure_rejection((output/'run.log').read_text(),code,'proof::checked_build');summary={'status':'EXPECTED_STRICT_ERASURE_REJECTION'}
@@ -162,11 +173,69 @@ def run(suite):
             print('TRANSLATION_ONLY',json.dumps([str(p.relative_to(output/'verif/page_pool_creusot_rlib')) for p in (output/'verif/page_pool_creusot_rlib').rglob('*.coma')]),flush=True);return
         obligations=inventory(output);code=process(output,'prove',prove,env);unchanged();obligations.verify();summary=validate(output,suite,code,obligations)
     unchanged();seal=checkpoint_seal.capture(output,kind='migration-builder',qualification={'suite':suite,'actual_exit':code,'summary':summary});result={'suite':suite,'output':str(output),'seal_sha256':seal,'summary':summary};print(json.dumps(result),flush=True);return result
+
+def declaration(suite,output):
+    translate,prove=tree_migration.creusot_commands()
+    return {'scope':SCOPE,'command':list(map(str,translate)),'proof_command':list(map(str,prove)),
+        'cwd':str(output),'environment':tree_migration.environment(suite,output),
+        'execution_profile':dict(tree_migration.EXECUTION_PROFILE)}
+def verify_declaration(data,suite,output):
+    kani.require(all(data.get(k)==v for k,v in declaration(suite,output).items()),'Builder canonical invocation changed')
+def verify_process(record,label,suite,output):
+    data=declaration(suite,output)
+    expected={'command':data['command' if label=='run' else 'proof_command'],'cwd':data['cwd'],
+        'environment':data['environment'],'timeout':None,'returncode':record.get('returncode')}
+    kani.require(type(expected['returncode']) is int and expected==record,'Builder canonical actual process changed')
+    return record['returncode']
+def body_control():
+    identity=run_receipt.checkout(ROOT);audit_source();before=snapshot()
+    output=kani.TEMP/('migration-builder-'+datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%SZ')+'-body-'+uuid.uuid4().hex[:8]);output.mkdir()
+    files=sources('proof');kani.require(files['src/lib.rs'].count(b'storage.allocate_node(&node)')==1,'Builder body-control anchor changed')
+    files['src/lib.rs']=files['src/lib.rs'].replace(b'storage.allocate_node(&node)',b'0u64')
+    for name,data in files.items():p=output/name;p.parent.mkdir(parents=True,exist_ok=True);p.write_bytes(data)
+    tool=creusot.validate_binaries();receipt=run_receipt.write(ROOT,output,{'sources':before,'staged':{n:kani.sha(output/n) for n in files},'binaries':tool,'suite':'body-binding','scope':SCOPE})
+    try:verify_stage(output,'proof')
+    except RuntimeError as error:kani.require(str(error)=='Builder canonical stage changed','Unrelated body-control rejection')
+    else:raise RuntimeError('Changed builder body was admitted')
+    receipt.verify();kani.require(snapshot()==before,'Body-control source changed')
+    qualification={'suite':'body-binding','status':'EXPECTED_CANONICAL_BODY_REJECTION'}
+    seal=checkpoint_seal.capture(output,kind='migration-builder',qualification=qualification)
+    result={'suite':'body-binding','output':str(output),'seal_sha256':seal};print(json.dumps(result),flush=True);return result
+def audit(output,seal):
+    output=Path(output);data=json.loads((output/'inputs.json').read_text());suite=data['suite'];identity=run_receipt.checkout(ROOT);audit_source()
+    kani.require(data['factory']==identity['factory'] and data['sdk']==identity['sdk'] and data['sources']==snapshot(),'Builder audit source identity changed')
+    creusot.validate_source();kani.require(data['binaries']==creusot.validate_binaries(),'Builder audit tools changed')
+    record=checkpoint_seal.verify(output,seal,factory=identity['factory'],sdk=identity['sdk'],tools=data['binaries'])
+    if suite=='body-binding':
+        expected=sources('proof');expected['src/lib.rs']=expected['src/lib.rs'].replace(b'storage.allocate_node(&node)',b'0u64')
+        kani.require(all(run_receipt.regular(output/n) and (output/n).read_bytes()==b for n,b in expected.items()),'Builder body-control artifacts changed')
+        qualification={'suite':suite,'status':'EXPECTED_CANONICAL_BODY_REJECTION'}
+    else:
+        verify_declaration(data,suite,output);verify_stage(output,suite)
+        code=verify_process(json.loads((output/'run-process.json').read_text()),'run',suite,output)
+        if suite=='erasure':
+            creusot.require_erasure_rejection((output/'run.log').read_text(),code,'proof::checked_build');summary={'status':'EXPECTED_STRICT_ERASURE_REJECTION'}
+        else:
+            kani.require(code==0,'Builder translation exit changed');creusot.require_no_fatal_diagnostics((output/'run.log').read_text(),())
+            code=verify_process(json.loads((output/'prove-process.json').read_text()),'prove',suite,output)
+            with tempfile.TemporaryDirectory(dir=kani.TEMP) as scratch:
+                obligations=inventory(output,Path(scratch));summary=validate(output,suite,code,obligations);obligations.verify()
+        qualification={'suite':suite,'actual_exit':code,'summary':summary}
+    kani.require(record['qualification']==qualification,'Builder qualification seal changed')
+    kani.require(data['sources']==snapshot() and identity==run_receipt.checkout(ROOT),'Builder audit inputs changed')
+    checkpoint_seal.verify(output,seal,factory=identity['factory'],sdk=identity['sdk'],tools=data['binaries'])
+    print('MIGRATION_BUILDER_AUDIT_PASS',suite,output,flush=True)
 def main():
-    parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('action',choices=('translate','proof','negative','erasure','all'),nargs='?',default='all');args=parser.parse_args()
+    parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('action',choices=('translate','proof','negative','erasure','body-binding','all','audit'),nargs='?',default='all');parser.add_argument('--output',type=Path);parser.add_argument('--seal-sha256');args=parser.parse_args()
     with (kani.TEMP/'.migration-builder.lock').open('w') as lease:
         fcntl.flock(lease,fcntl.LOCK_EX|fcntl.LOCK_NB)
-        if args.action=='all':print('MIGRATION_BUILDER_COHORT',json.dumps([run(s) for s in ('proof','negative','erasure')]),flush=True)
+        if args.action=='all':
+            results=[run(s) for s in ('proof','negative','erasure')];results.append(body_control())
+            path=kani.TEMP/('migration-builder-cohort-'+uuid.uuid4().hex[:8]+'.json');path.write_text(json.dumps(results,indent=2)+'\n')
+            print('MIGRATION_BUILDER_COHORT',path,flush=True)
+        elif args.action=='audit':
+            kani.require(args.output is not None and args.seal_sha256 is not None,'Original output and seal required');audit(args.output,args.seal_sha256)
+        elif args.action=='body-binding':body_control()
         else:run(args.action)
 if __name__=='__main__':
     try:main()
