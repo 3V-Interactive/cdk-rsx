@@ -127,6 +127,29 @@ def _descriptor(obligation):
                                     separators=(',', ':')).encode()).hexdigest()
 
 
+def _separate_entrypoints(source):
+    """Other explicitly annotated proof functions are separate claims, not helpers."""
+    items = tokens(source)
+    result = []
+    for i in range(len(items) - 2):
+        if [t.text for t in items[i:i + 2]] != ['#', '[']:
+            continue
+        end = closing(items, i + 1)
+        attribute = [t.text for t in items[i + 2:end]]
+        if attribute[:4] not in (['kani', ':', ':', 'proof'],
+                                ['kani', ':', ':', 'proof_for_contract']):
+            continue
+        cursor = end + 1
+        while cursor + 1 < len(items) and [t.text for t in items[cursor:cursor + 2]] == ['#', '[']:
+            cursor = closing(items, cursor + 1) + 1
+        while cursor < len(items) and items[cursor].text not in ('fn', '{', ';'):
+            cursor += 1
+        require(cursor + 1 < len(items) and items[cursor].text == 'fn',
+                'proof attribute is not attached to a function')
+        result.append(items[cursor + 1].text)
+    return result
+
+
 def manifest_obligations(manifest, proof_root=PROOFS):
     """Audit the authored macro population, separately from implicit safety VCs.
 
@@ -170,6 +193,13 @@ def manifest_obligations(manifest, proof_root=PROOFS):
                     'non-Kani source cannot also supply harness obligations: ' + filename)
             continue
         found = set(source_obligations(path))
+        separate = set()
+        for name in _separate_entrypoints(path.read_text()):
+            separate.update(source_obligations(path, name))
+        # Per-action manifests may select a positive or negative entrypoint
+        # from the same file. Other annotated harnesses are not helper claims.
+        # If their checks appear in this report, validate() still rejects them.
+        found -= separate - declared.get(filename, set())
         extra = found - declared.get(filename, set())
         permits = policy.get('assertion_exclusions', {}).get(filename, [])
         allowed = set()

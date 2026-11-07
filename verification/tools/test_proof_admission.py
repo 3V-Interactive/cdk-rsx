@@ -107,6 +107,16 @@ class AuthoredInventory(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, 'lack explicit helper registration'):
             inventory.required('fixture', {'proofs::a'}, manifest=data, proof_root=self.root)
 
+    def test_other_explicit_entrypoint_is_not_a_helper_but_cannot_leak_into_this_report(self):
+        data = self.manifest('#[kani::proof] fn a() { assert!(true); } '
+                             '#[kani::proof] fn negative() { assert!(false); }',
+                             {'proofs::a': ['case.rs::a']})
+        row = inventory.required('fixture', {'proofs::a'}, manifest=data, proof_root=self.root)['proofs::a']
+        other = inventory.source_obligations(self.file, 'negative')[0]
+        inventory.validate([row[0].check()], row, 'proofs::a')
+        with self.assertRaisesRegex(RuntimeError, 'not registered for harness'):
+            inventory.validate([row[0].check(), other.check('Unreachable')], row, 'proofs::a')
+
     def test_unrelated_harnesses_do_not_share_obligations_but_wrong_emitted_helper_rejects(self):
         data = self.manifest('fn a() { assert!(true); } fn b() { assert!(1 == 1); }',
                              {'proofs::a': ['case.rs::a'], 'proofs::b': ['case.rs::b']})
