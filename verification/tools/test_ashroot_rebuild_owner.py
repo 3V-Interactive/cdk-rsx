@@ -24,7 +24,7 @@ class RebuildOwnerAdmission(unittest.TestCase):
   h.register()
   for suite,name in h.SUITES.items():
    rows=h.kani.kani_obligations.required('ashroot-rebuild-owner-'+suite,{'proofs::'+name},manifest=h.pin());self.assertTrue(rows)
-  cmd=h.command(self.out,'join');self.assertEqual(cmd[cmd.index('--harness-timeout')+1],'90s');self.assertFalse(any(x.startswith('--no-') for x in cmd))
+  cmd=h.command(self.out,'join');self.assertEqual(cmd[cmd.index('--output-format')+1],'terse');self.assertEqual(cmd[cmd.index('--harness-timeout')+1],'90s');self.assertFalse(any(x.startswith('--no-') for x in cmd))
   self.assertIn('#[kani::unwind(4)]',(h.PROOFS/'cases.rs').read_text())
  def test_stable_source_pins_cannot_silently_change(self):
   old=h.kani.sha
