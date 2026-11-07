@@ -3,7 +3,7 @@
 "store-completion/kani/borrowed.rs" = "7a8445b41d854732e6e602e945d2f08bd9bb492a4f88264f8957c2707a034a66"
 "store-completion/kani/drop.rs" = "115e6fabdcca4bc3f0b59b0ef58b63ccef6ccfde5696573dff600c95e8dd3aef"
 "store-completion/kani/dual.rs" = "696962e5d41d3c2d040d5fbb2c4458cba7cd0404661586542fd52734a2cff691"
-"store-completion/kani/negative.rs" = "13d6fe87d2fbe7bfc7378d0dd454497a6018d3462cbfafbc4487f173a41ad451"
+"store-completion/kani/negative.rs" = "070c584ead1ef5b1e9a9db036de03b909233415a8eb8c1f88162b1d0e8594adb"
 "store-completion/kani/positive.rs" = "4af6e7a5844bd18e1a51051e366d27887a9a4b59a2bd1c94b88facb2bf44a9bb"
 "store-completion/kani/query.rs" = "5fbb62e35ca1cf13713c7513340913624122a302d9bc16665e1ca9885b60ecbc"
 "store-completion/kani/read_context.rs" = "b170af663d1d8550289f6a340015ddf7d9093d8435bda789d6c91bf65f376031"
