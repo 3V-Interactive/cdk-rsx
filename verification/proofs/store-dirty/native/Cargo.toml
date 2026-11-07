@@ -1,0 +1,15 @@
+[package]
+name = "store-dirty-native"
+version = "0.0.0"
+edition = "2024"
+
+[dependencies]
+cdk-rsx-store = { path = "../../../../cdk-rsx/ver1/crates/cdk-rsx-store" }
+cdk-rsx-engine-hylix = { path = "../../../../cdk-rsx/ver1/crates/cdk-rsx-engine-hylix" }
+cdk-rsx-platform = { path = "../../../../cdk-rsx/ver1/crates/cdk-rsx-platform" }
+
+[[bin]]
+name = "store-dirty-witness"
+path = "main.rs"
+
+[workspace]
