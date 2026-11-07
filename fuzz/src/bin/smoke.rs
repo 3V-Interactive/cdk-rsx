@@ -51,6 +51,12 @@ fn run(target: &str, bytes: &[u8]) {
 fn execute() -> Result<(), String> {
     let mut args = std::env::args().skip(1);
     let target = args.next().unwrap_or_else(|| "all".into());
+    if target == "--list" {
+        for name in newstack_fuzz::TARGETS {
+            println!("{name}");
+        }
+        return Ok(());
+    }
     let mut cases = 64usize;
     let mut seed = 0x6e6577737461636bu64;
     let mut replay = None;

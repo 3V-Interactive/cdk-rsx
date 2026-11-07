@@ -1,0 +1,2 @@
+# retained clean cache; dirty writes committed before any injected read failure
+1f 00 04 ff 03 05 04 04 02 03 04 05 01 04 04 00 01 00 04
