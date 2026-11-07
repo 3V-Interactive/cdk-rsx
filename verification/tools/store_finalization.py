@@ -3,6 +3,7 @@
 from pathlib import Path
 import json
 import hashlib
+import re
 import store_records as lower
 import kani
 from provider_resource import complete_item
@@ -43,7 +44,9 @@ def context():
     source=once(source,complete_item(source,'mod hylix {'),module)
     engine=complete_item(source,'mod cdk_rsx_engine_hylix {')
     context_item=complete_item(engine,'mod context {')
-    context_new=context_item[:-1]+'\ninclude!('+json.dumps(str(PROOFS/'kani/provider_entry.rs'))+');\n}'
+    renamed=re.sub(r'\bACTIVE\b','PROVIDER_ACTIVE',context_item)
+    require(re.sub(r'\bPROVIDER_ACTIVE\b','ACTIVE',renamed)==context_item,'private provider TLS alpha-renaming changed')
+    context_new=renamed[:-1]+'\ninclude!('+json.dumps(str(PROOFS/'kani/provider_entry.rs'))+');\n}'
     source=once(source,context_item,context_new)
     source=once(source,'pub use context::{using,using_read,with_storage,with_storage_read,check_no_loans};','pub use context::{using,using_read,with_storage,with_storage_read,check_no_loans,context_id}; pub(crate) use context::supplied_entry;')
     old='include!('+json.dumps(str(lower.PROOFS/'kani/scope.rs'))+');'
