@@ -84,6 +84,10 @@ Changing a lower builder can therefore change multiple consumers. Compare the
 complete resulting staged bytes and each consumer's input closure, then give
 changed consumers fresh qualification. Each lane still owns its declared
 specializations, lower contracts, controls and open completion boundary.
+The newer [store_finalization](../tools/store_finalization.py) consumer also
+builds on records/conversion. It restores complete selected finish bodies with
+an explicitly reversible homogeneous carrier and Storage-argument seam; it does
+not turn those source-builder imports into proved provider or codec contracts.
 
 ## Infrastructure boundaries
 

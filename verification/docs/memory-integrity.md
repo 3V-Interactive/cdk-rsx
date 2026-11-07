@@ -6,7 +6,7 @@ in parallel. Full data-structure functionality follows, then Ashroot integrity.
 Unrelated protocol, workflow and cryptographic breadth remains deferred.
 
 This is a priority and acceptance map, not a new proof result. The
-[foundation map](foundation.md) and [current batch report](parallel-batch13.md) retain
+[foundation map](foundation.md) and [current batch report](parallel-batch14.md) retain
 the exact qualified sources, bounds, imported laws and remaining gaps. Measure
 progress against the guarantees below; proof-file and tool-test counts do not
 measure application correctness.
@@ -39,6 +39,17 @@ adds stable owning-adapter clients and actual bounded rebuild/validation/reverse
 dispatch. These retain their supplied resources, exclusive projections and lower
 laws; none supplies a complete physical allocator, engine, Store or upgrade proof.
 No product implementation changed and the runtime-fix counter remains **2**.
+
+The ongoing [fourteenth batch](parallel-batch14.md) hardens source/premise and
+semantic-obligation admission and enforces shared cache ownership. Its reviewed
+[Store finalization](workstreams/store-completion-batch14.md) now checks complete
+selected pending/records cleanup and natural Context destruction, including
+dirty publication and same-slot/new-generation cache reuse. That bounded result
+uses a reversible homogeneous row carrier and supplied exclusive Storage;
+actual provider entry and heterogeneous/public owning-frame refinement remain
+open. The [shared migration-image join](workstreams/migration-reuse-batch14.md)
+remains explicitly unqualified at the solver cap. Separate native cases and a
+byte-query lemma do not discharge it.
 
 ## Required public guarantees
 

@@ -9,6 +9,11 @@ records all ten newly reviewed and merged components, with original identities
 and open boundaries. Fresh combined qualification passes at factory
 `035cbd839`/SDK16; its 65 artifact audits and separate native/tool checks are
 recorded in that report.
+The [ongoing batch 14](parallel-batch14.md#integration-status) records the reviewed
+authoring/tooling hardening and each new proof lane's independent status. The
+selected homogeneous Store completion is merged; the shared migration reuse
+join remains explicitly unqualified. Historical checkpoint counts are not
+silently extended by those tooling tests or native witnesses.
 [Batch 12](parallel-batch12.md) is the preceding completed checkpoint;
 [batch 11](parallel-batch11.md) and [batch 10](parallel-batch10.md) preserve
 their earlier results.
@@ -44,9 +49,11 @@ witnesses. Actual emitted publication sequencing has controlled-callee proofs;
 a mixed-engine installed witness preserves all 256 rows and nested identities,
 restores every old stable byte after two late failures, then accepts successful
 V2 conversion, KEEP and fresh writes. IC atomic rollback remains an execution
-assumption. Store record finalization/implicit Context destruction is still an
-unresolved formal composition boundary, not a confirmed runtime defect or a
-verified full frame. Each linked batch scope records exact producer identities.
+assumption. The complete heterogeneous/public owning Store frame remains an
+unresolved composition boundary. Batch 14 checks selected complete finalization
+and natural Context destruction under homogeneous-carrier and supplied-Storage
+seams; it does not establish the actual provider lifecycle. Each linked scope
+records exact producer identities.
 
 Reviewed batch-11 components extend that frontier without SDK changes. The
 selected allocator final return consumes supplied header, padding and payload
