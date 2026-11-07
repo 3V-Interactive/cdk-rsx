@@ -14,7 +14,15 @@ SCOPE=('arbitrary finite ordered ChildMap clear/take_first control-flow and exac
     'no actual BTreeMap/RefCell/Context representation refinement, owning key/child memory, constructor/retirement/provider/Nyxus/Wasm/IC theorem')
 # Populated standard-map callers at 8d3c8dbf/406c90a0/961067d6 capped;
 # their unproved bodies are not imported by this component.
-EXPECTED={}
+EXPECTED={
+    'owner/proof.json':'vc_owner',
+    'impl_Entries/try_borrow_mut/proof.json':'vc_try_borrow_mut',
+    'impl_Entries/pop_first/proof.json':'vc_pop_first',
+    'impl_Context/detach/proof.json':'vc_detach',
+    'impl_ChildMap/take_first/proof.json':'vc_take_first',
+    'impl_ChildMap/clear/proof.json':'vc_clear',
+    'two_rows_and_exterior_witness/proof.json':'vc_two_rows_and_exterior_witness',
+}
 
 def require(ok,message):kani.require(ok,'ChildMap: '+message)
 def snapshot(paths):return {str(p.relative_to(ROOT)):kani.sha(p) for p in paths}

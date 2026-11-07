@@ -1,12 +1,10 @@
 // Exclusive scalar projection. These checked adapters supply the declared
 // ordered-map and detach laws; this file does not refine RefCell/BTreeMap/Store.
-use super::*;
 struct Entries {rows:Vec<(u64,u64)>}
 struct Context {parents:Vec<u64>,pending:Vec<u64>}
 struct Scope {cx:Context}
 struct ChildMap {owner:u64,entries:Entries}
 struct Detached {id:u64}
-#[derive(std::clone::Clone,Copy)]
 enum Error {Borrowed}
 type Result<T>=std::result::Result<T,Error>;
 #[ensures(result==Ok(*identity))]
@@ -61,8 +59,8 @@ pub fn two_rows_and_exterior_witness() {
     let mut rows=Vec::new();rows.push((10,1));rows.push((20,2));
     let mut map=ChildMap{owner:7,entries:Entries{rows}};
     let mut scope=Scope{cx:Context{parents,pending:Vec::new()}};
-    let n=map.clear(&mut scope,1).unwrap();assert!(n==1);
+    let Ok(n)=map.clear(&mut scope,1) else {panic!("valid clear must succeed")};assert!(n==1);
     assert!(scope.cx.parents[3]==73 && scope.cx.pending[0]==1);
-    let pair=map.take_first(&mut scope).unwrap().unwrap();assert!(pair.0==20 && pair.1.id==2);
+    let Ok(Some(pair))=map.take_first(&mut scope) else {panic!("remaining valid row must be returned")};assert!(pair.0==20 && pair.1.id==2);
     assert!(scope.cx.parents[3]==73 && scope.cx.pending.len()==2);
 }
