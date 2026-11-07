@@ -13,6 +13,8 @@ import tomllib
 import uuid
 
 import checkpoint_seal
+import creusot
+import creusot_report
 import kani
 import kani_obligations
 import native_witness
@@ -91,9 +93,8 @@ def fragments(sources=None):
 def inputs(native=False):
     # Broad, static source closure includes every imported verification helper
     # and its pins; imports cannot silently disappear from the receipt.
-    paths = [*sorted((ROOT / 'verification/tools').glob('*.py')),
-             *sorted((ROOT / 'verification/tools').glob('*.toml')),
-             *sorted((ROOT / 'verification/tools').glob('*.patch')),
+    paths = [*sorted(path for path in (ROOT / 'verification/tools').rglob('*')
+                    if path.is_file() and path.suffix in ('.py', '.toml', '.patch', '.nix')),
              *PRODUCTS.values(), *sorted(p for p in PROOFS.rglob('*') if p.is_file())]
     if native:
         paths += [ROOT / 'tools/env.sh', ROOT / 'cdk-rsx/ver1/tools/env.sh']
@@ -171,7 +172,9 @@ def fixed_environment(env):
         'PATH', 'RUSTUP_HOME', 'RUSTUP_TOOLCHAIN', 'RUSTUP_AUTO_INSTALL', 'RUSTC', 'CARGO',
         'KANI_HOME', 'CARGO_HOME', 'CARGO_TARGET_DIR', 'CARGO_NET_OFFLINE', 'TMPDIR',
         'RUSTFLAGS', 'CARGO_INCREMENTAL', 'CARGO_CACHE_RUSTC_INFO', 'CARGO_BUILD_DEP_INFO_BASEDIR',
-        'CARGO_BUILD_INCREMENTAL', 'PYTHONDONTWRITEBYTECODE')}
+        'CARGO_BUILD_INCREMENTAL', 'PYTHONDONTWRITEBYTECODE', 'RUSTDOC', 'CARGO_BUILD_TARGET',
+        'CARGO_UNSTABLE_CHECKSUM_FRESHNESS', 'CARGO_BUILD_FINGERPRINT', 'XDG_CONFIG_HOME',
+        'XDG_CACHE_HOME', 'CARGO_TERM_COLOR')}
     result.update(LC_ALL='C', LANG='C', TZ='UTC', RUSTUP_AUTO_INSTALL='0', PYTHONDONTWRITEBYTECODE='1')
     return result
 
@@ -343,9 +346,77 @@ def native():
         'compile_exit': compiled.returncode, 'actual_exit': ran.returncode, 'artifact_sha256': artifact_sha})
 
 
+def permission_frontier():
+    """Attempt the original address-of bridge without a trusted origin leaf."""
+    original = run_receipt.checkout(ROOT)
+    paths = inputs()
+    before = snapshot(paths)
+    creusot.validate_source()
+    binaries = creusot.validate_binaries()
+    kani.require(original == run_receipt.checkout(ROOT), 'Checkout changed during Creusot authentication')
+    output = new_output('permission-frontier')
+    selected = fragments()
+    (output / 'src').mkdir()
+    source = ('use core::{cell::Cell, ptr::{self, NonNull}};\n' + selected['header']
+              + '\n#[creusot_std::prelude::trusted]\n' + selected['elements']
+              + '\nmod permission;\n')
+    # The trusted original is solely an erasure target, never a callee. The
+    # origin bridge itself retains its raw operation and is wholly untrusted.
+    (output / 'src/lib.rs').write_text(source)
+    (output / 'src/permission.rs').write_bytes((PROOFS / 'creusot/permission.rs').read_bytes())
+    for name in ('Cargo.toml', 'Cargo.lock', 'why3find.json'):
+        (output / name).write_bytes((PROOFS / 'creusot' / name).read_bytes())
+    staged = {str(path.relative_to(output)): kani.sha(path) for path in output.rglob('*') if path.is_file()}
+    env = fixed_environment(creusot.environment(output))
+    env['CARGO_NET_OFFLINE'] = 'true'
+    commands = [[str(creusot.TOOL / 'bin/cargo-creusot'), 'creusot', '--erasure-check=error',
+        '-j', '1', 'permission', '--only=coma', '--', '--locked', '--offline'],
+        [str(creusot.TOOL / 'bin/cargo-creusot'), 'creusot', '--only=prove',
+         '-j', '1', 'permission', '--', '--locked', '--offline']]
+    receipt = run_receipt.write(ROOT, output, {**original, 'sources': before, 'staged': staged,
+        'binaries': binaries, 'scope': 'OPEN attempted actual Header.elements pointer-origin permission bridge; '
+        'no supplied origin axiom, no permission export admitted', 'commands': commands, 'cwd': str(output),
+        'environment': env, 'expected_goals': {'elements_origin/proof.json': 'vc_elements_origin'},
+        'original_source_goals': {}, 'budgets': {'time': 5.0, 'depth': 6}})
+    def unchanged():
+        receipt.verify()
+        kani.require(before == snapshot(paths) and binaries == creusot.validate_binaries(), 'Permission-frontier inputs changed')
+        creusot.validate_source()
+    with (output / 'translate.log').open('w') as log:
+        translated = subprocess.run(commands[0], cwd=output, env=env, stdout=log, stderr=subprocess.STDOUT)
+    (output / 'translation-exit.json').write_text(json.dumps({'actual_exit': translated.returncode}) + '\n')
+    unchanged()
+    kani.require(translated.returncode == 0, 'Actual raw-origin permission translation did not complete')
+    root = output / 'verif/shared_tail_creusot_rlib/permission'
+    expected = {'elements_origin/proof.json': 'vc_elements_origin'}
+    inventory = creusot_report.goal_inventory(root, expected, creusot.TOOL / 'bin/why3',
+        translation_root=output / 'verif/shared_tail_creusot_rlib', original_source_goals={},
+        load_paths=[creusot.TOOL / 'share/why3find/packages/creusot'],
+        config=creusot.TOOL / 'creusot_why3.conf', cwd=output, env=env, output_dir=output / 'goal-inventory')
+    (output / 'goal-inventory.json').write_text(json.dumps({'goals': {name: sorted(goals)
+        for name, goals in inventory.goals.items()}, 'inputs': inventory.hashes}, indent=2) + '\n')
+    with (output / 'prove.log').open('w') as log:
+        proved = subprocess.run(commands[1], cwd=output, env=env, stdout=log, stderr=subprocess.STDOUT)
+    (output / 'proof-exit.json').write_text(json.dumps({'actual_exit': proved.returncode}) + '\n')
+    unchanged()
+    inventory.verify()
+    # This action is an open-frontier diagnosis, never a passing permission
+    # export. Fail closed if a different backend outcome appears.
+    creusot.require_logical_rejection((output / 'prove.log').read_text(), proved.returncode, 'vc_elements_origin')
+    report = creusot_report.parse_report((root / 'elements_origin/proof.json').read_text())
+    goals = creusot_report.report_goals(report, 'vc_elements_origin')
+    kani.require(set(goals) == set(inventory.goals['elements_origin/proof.json']), 'Incomplete frontier goals')
+    counts = [creusot_report.proof_counts(node, allow_open=True) for node in goals.values()]
+    opened = sum(pair[1] for pair in counts)
+    kani.require(opened == 1, 'Unexpected raw-origin frontier population')
+    return finish(output, {'suite': 'permission-frontier', 'status': 'OPEN_NO_PERMISSION_EXPORT',
+        'translation_exit': translated.returncode, 'actual_exit': proved.returncode,
+        'goals': len(goals), 'open_goals': opened, 'prover_leaves': sum(pair[0] for pair in counts)})
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('action', choices=('all', *SUITES, 'body-control', 'moved', 'native'), default='all', nargs='?')
+    parser.add_argument('action', choices=('all', *SUITES, 'body-control', 'moved', 'native', 'permission-frontier'), default='all', nargs='?')
     parser.add_argument('--probe-stage', type=Path, help=argparse.SUPPRESS)
     args = parser.parse_args()
     if args.probe_stage:
@@ -353,9 +424,10 @@ def main():
         raise RuntimeError('Changed product body admitted')
     with (kani.TEMP / '.shared-tail.lock').open('w') as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        actions = (*SUITES, 'body-control', 'moved', 'native') if args.action == 'all' else (args.action,)
+        actions = (*SUITES, 'body-control', 'moved', 'native', 'permission-frontier') if args.action == 'all' else (args.action,)
         result = [qualify(action) if action in SUITES else body_control() if action == 'body-control'
-                  else moved() if action == 'moved' else native() for action in actions]
+                  else moved() if action == 'moved' else native() if action == 'native'
+                  else permission_frontier() for action in actions]
         print(json.dumps({'actual_driver_exit': 0, 'results': result}), flush=True)
 
 
