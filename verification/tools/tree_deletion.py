@@ -56,9 +56,11 @@ def snapshot(paths):return {str(p.relative_to(ROOT)):kani.sha(p) for p in paths}
 def directory(suite):
     out=kani.TEMP/('tree-deletion-'+datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%SZ')+'-'+suite+'-'+uuid.uuid4().hex[:8]);out.mkdir();return out
 def environment(out):
-    env=kani.environment()
+    prepared=kani.environment()
+    keys=('KANI_HOME','RUSTUP_HOME','RUSTUP_AUTO_INSTALL','RUSTC','CARGO','RUSTUP_TOOLCHAIN','PYTHONDONTWRITEBYTECODE')
+    env={k:prepared[k] for k in keys}
     env.update(PATH=str(kani.KANI/'toolchain/bin')+':'+BASE_PATH,CARGO_HOME=str(out/'cargo-home'),
-        RUSTFLAGS='--edition=2024 -A dead_code --check-cfg=cfg(test)',LANG='C',LC_ALL='C',TZ='UTC')
+        CARGO_NET_OFFLINE='true',RUSTFLAGS='--edition=2024 -A dead_code --check-cfg=cfg(test)',LANG='C',LC_ALL='C',TZ='UTC')
     return env
 def register():
     for suite,harnesses in SUITES.items():kani.EXPECTED_HARNESSES['tree-deletion-'+suite]=harnesses
@@ -80,7 +82,11 @@ def run(suite):
     tool=kani.kani_install.capture(kani.TEMP);out=directory(suite);staged=stage(out,suite);env=environment(out)
     argv=list(map(str,[kani.LAUNCHER/'kani',out/'main.rs','--target-dir',out/'target','-Z','unstable-options','--harness-timeout','90s','--exact','--export-json',out/'result.json']))
     for h in sorted(SUITES[suite]):argv+=['--harness',h]
-    settings={k:env[k] for k in ('CARGO_HOME','RUSTFLAGS','RUSTUP_HOME','RUSTUP_TOOLCHAIN','PATH','LANG','LC_ALL','TZ')}
+    # Every observation compares at most one sixteen-byte Block. Retain the
+    # original unwinding assertion with its sufficient bound, rather than
+    # unwinding each dynamic slice comparison to the global memmove bound.
+    argv+=['--cbmc-args','--unwindset','memcmp.0:17']
+    settings=dict(env)
     receipt=run_receipt.write(ROOT,out,{'sources':before,'staged':staged,'toolIdentity':tool,'scope':SCOPE,'suite':suite,'command':argv,'environment':settings,'inventory':{h:[o.check() for o in rows] for h,rows in inventory.items()}})
     print('Tree deletion',suite,out,flush=True)
     with (out/'run.log').open('w') as log:child=subprocess.run(argv,cwd=ROOT,env=env,stdout=log,stderr=subprocess.STDOUT)
