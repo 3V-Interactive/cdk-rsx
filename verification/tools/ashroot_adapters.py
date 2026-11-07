@@ -104,7 +104,7 @@ def callback_files(suite):
  for anchor in ('#[derive(Clone, Default)]\npub struct Resources','#[derive(Clone)]\npub(crate) struct MinimaResources','impl Resources {',"pub struct Context<'a>","impl<'a> Context<'a>"):
   item=feature(take(backend,anchor)).replace('cdk_rsx_engine_minima::Root','ProviderIdentity').replace('cdk_rsx_engine_minima::Storage','Provider').replace('cdk_rsx_engine_minima::NodeBuffer','NodeBuffer')
   source+=item+'\n'
- source+="impl<'a> Context<'a>{"+take(minimum,'pub(crate) fn with_minima<')+take(minimum,'fn minima_storage(').replace('super::MinimaResources','MinimaResources').replace('dyn Storage','dyn Provider')+'}\n'
+ source+="impl<'a> Context<'a>{"+take(minimum,'pub(crate) fn with_minima<').replace('dyn Storage','dyn Provider')+take(minimum,'fn minima_storage(').replace('super::MinimaResources','MinimaResources').replace('dyn Storage','dyn Provider')+'}\n'
  # The public wrapper body is exact after concrete row/key projection and the
  # declared enabled-minima cfg selection. Only its decoded-read producer is supplied.
  item=take(DATABASE.read_text(),'pub fn with_row<R>(')
