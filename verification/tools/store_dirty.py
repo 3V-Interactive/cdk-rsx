@@ -9,6 +9,11 @@ import subprocess
 import sys
 import tomllib
 import uuid
+import os
+import checkpoint_seal
+import native_witness
+import stable_authority
+import hashlib
 import kani
 import run_receipt
 import store_records as lower
@@ -25,7 +30,7 @@ SCOPE=('native64 actual Hylix public Write guard and ModuleRef native loan bodie
     'Record cell, actual Context/Active retained through observations, original typed owner pointer, concrete inert-Drop two-byte '
     'Codec/Row with one supplied nested block and exterior neighbor; Global allocator with numeric range observer; '
     'no full provider TLS, Context natural Drop/finish, Arena/Nyxus containment, ABI/Wasm/IC theorem')
-SCOPES={'flush':'Actual true miss/public Write edit/native guard Drop followed by exact Buffered.flush body with caller Storage entry and repeated clean flush; no finish loop/provider TLS; unwind4, observer7, memcmp36.', 'guard':'Actual new decoder/get/publication/dirty write/read guard chain, mutation and native/cached borrow refusal, natural guard Drop; unwind4, observer7, checked32-byte memcmp36.'}
+SCOPES={'flush':'Actual true miss/public Write edit/native guard Drop followed by exact Buffered.flush body with caller Storage entry and repeated clean flush; no finish loop/provider TLS; unwind4, observer7, memcmp36.', 'guard':'Actual new decoder/get/publication/dirty Write guard chain, mutation and direct native/cached borrow observation, natural guard Drop; unwind4, observer7, checked32-byte memcmp36.'}
 
 SCOPES['failure']='Actual failed get-miss after public native guard acquisition, native/DataMut loan release, empty-cache refusal and successful same-frame retry; unwind4, observer7, memcmp36.'
 SCOPES['decode-negative']=SCOPES['guard']+' Exact false no-decode claim over the byte-identical positive helper.'
@@ -66,9 +71,14 @@ def context():
     return source,fragments
 
 
-def sources():
-    return list(dict.fromkeys([Path(__file__),MANIFEST,ROOT/'verification/proofs/store-children/kani/allocator.rs',*lower.sources(), SDK/'cdk-rsx-engine-hylix/src/codec.rs',
+def sources(native=False):
+    paths=list(dict.fromkeys([Path(__file__),MANIFEST,ROOT/'verification/proofs/store-children/kani/allocator.rs',*lower.sources(), SDK/'cdk-rsx-engine-hylix/src/codec.rs',
         *sorted(path for path in PROOFS.rglob('*') if path.is_file())]))
+
+    if native:
+        paths += [ROOT/'tools/env.sh',ROOT/'cdk-rsx/ver1/tools/env.sh',ROOT/'cdk-rsx/ver1/.cargo/config.toml']
+        paths += [ROOT/'cdk-rsx'/name for name in kani.git(ROOT/'cdk-rsx','ls-files','ver1').splitlines() if name.endswith(('.rs','.toml','.lock'))]
+    return list(dict.fromkeys(paths))
 
 
 def staged(suite):
@@ -100,7 +110,7 @@ def body_control():
     checkout = run_receipt.checkout(ROOT)
     paths = sources()
     before = snapshot(paths)
-    output = directory('flush-body')
+    output = directory('guard-body')
     files = body_files()
     for name, contents in files.items(): (output/name).write_bytes(contents)
     files = {name:kani.sha(output/name) for name in files}
@@ -115,7 +125,7 @@ def body_control():
         digest=seal(output,{'kind':'body','suite':'guard','status':'EXPECTED_SOURCE_REJECTION'})
         print('STORE_DIRTY_BODY_REJECTION',output,digest,flush=True)
         return output,digest
-    raise RuntimeError('changed cache flush body admitted')
+    raise RuntimeError('changed guard publication body admitted')
 
 
 def require(ok, message):
@@ -233,10 +243,10 @@ def reconsume(output, expected_seal):
     require(snapshot(sources()) == inputs['sources'], 'source changed')
     run_receipt.verify_staged(output, inputs['staged'])
     if record['kind'] == 'body':
-        require(record['suite'] == 'pilot' and record['status'] == 'EXPECTED_SOURCE_REJECTION'
+        require(record['suite'] == 'guard' and record['status'] == 'EXPECTED_SOURCE_REJECTION'
             and inputs['control'] == 'resealed actual guard dirty publication', 'body metadata changed')
         require(all(run_receipt.regular(output / name) and (output / name).read_bytes() == contents
-            for name, contents in body_files().items()), 'body is not exact designated cache-flush mutation')
+            for name, contents in body_files().items()), 'body is not exact designated guard-dirty mutation')
         try:
             verify_stage(output, record['suite'])
         except RuntimeError as error:
@@ -264,9 +274,100 @@ def reconsume(output, expected_seal):
     require(summary == record['summary'], 'recorded summary differs from original report')
     return summary
 
+def process(output,label,command,environment,cap):
+    with (output/(label+'.stdout')).open('wb') as stdout,(output/(label+'.stderr')).open('wb') as stderr:
+        child=subprocess.Popen(command,cwd=output,env=dict(environment),stdout=stdout,stderr=stderr,start_new_session=True)
+        capped=False
+        try:code=child.wait(timeout=cap)
+        except subprocess.TimeoutExpired:
+            capped=True
+            for sig in (signal.SIGTERM,signal.SIGKILL):
+                try:os.killpg(child.pid,sig)
+                except ProcessLookupError:pass
+                if sig==signal.SIGTERM:
+                    try:child.wait(timeout=5)
+                    except subprocess.TimeoutExpired:pass
+            code=child.wait()
+    record={'command':command,'cwd':str(output),'environment':dict(environment),'returncode':code,
+            'capped':capped,'timeout_seconds':cap}
+    (output/(label+'-process.json')).write_text(json.dumps(record,indent=2)+'\n')
+    (output/(label+'.log')).write_bytes((output/(label+'.stdout')).read_bytes()+(output/(label+'.stderr')).read_bytes())
+    kani.require(not capped,'Store dirty '+label+' exceeded its cap; unqualified output retained')
+    return code
+
+
+def process_record(output,label,command,cap,environment):
+    record=json.loads((output/(label+'-process.json')).read_text())
+    kani.require(type(record.get('returncode')) is int and record=={'command':command,'returncode':record['returncode'],
+        'capped':False,'timeout_seconds':cap,'cwd':str(output),'environment':environment},'Store dirty process command/exit/settings changed')
+    return record['returncode']
+
+BASE_ENVIRONMENT={'PATH':'/run/current-system/sw/bin:/usr/bin:/bin','LANG':'C.UTF-8','LC_ALL':'C.UTF-8','TZ':'UTC','RUSTUP_AUTO_INSTALL':'0','GIT_CONFIG_NOSYSTEM':'1','GIT_CONFIG_GLOBAL':'/dev/null'}
+NATIVE=PROOFS/'native'
+NATIVE_CASES=[0,1,255]
+NATIVE_SCOPE='finite native64 complete-SDK public Store/Arena lifecycle; actual write/read alias guards, ordinary callback Err finishes dirty writes, subsequent successful writes/queries and natural native Core/provider teardown; native symbolic test tags, no ABI/IC or arbitrary lifecycle theorem'
+def native_staged():
+    files={p.name:p.read_bytes() for p in NATIVE.iterdir() if p.is_file()}
+    old='../../../../cdk-rsx/';raw=files['Cargo.toml'].decode();require(raw.count(old)==3,'native SDK anchors changed')
+    value=raw.replace(old,str(ROOT/'cdk-rsx')+'/');require(value.replace(str(ROOT/'cdk-rsx')+'/',old)==raw,'native relocation changed nonpath bytes');files['Cargo.toml']=value.encode();return files
+
+def native_tools():
+    compiler=native_witness.compiler_identity();cargo=(Path(compiler['path']).parent/'cargo').resolve()
+    return cargo,{'compiler':compiler,'cargo':{'path':str(cargo),'sha256':native_witness.executable_hash(cargo)}}
+def native_commands(output,cargo):return [
+    [str(cargo),'metadata','--manifest-path',str(output/'project/Cargo.toml'),'--locked','--offline','--format-version','1'],
+    [str(cargo),'build','--manifest-path',str(output/'project/Cargo.toml'),'--locked','--offline','--target',kani.PIN['target'],'--bin','store-dirty-witness','--message-format=json']]
+def native_artifact(output):
+    rows=[json.loads(line) for line in (output/'build.stdout').read_text().splitlines()]
+    cases=[r for r in rows if r.get('reason')=='compiler-artifact' and r.get('executable') and r.get('manifest_path')==str(output/'project/Cargo.toml') and r['target']['name']=='store-dirty-witness' and r['target']['src_path']==str(output/'project/main.rs') and r['target']['kind']==['bin'] and r['profile']['test'] is False]
+    require(len(cases)==1,'native artifact population drift');binary=Path(cases[0]['executable']);require(binary==output/'target'/kani.PIN['target']/'debug/store-dirty-witness','native artifact escaped owned target');return binary
+
+def native_declaration(output,current,tools,environment,env_sources):
+    files=native_staged();cargo=Path(tools['cargo']['path'])
+    return {**current,'sources':snapshot(sources(native=True)),'staged':{'project/'+n:hashlib.sha256(data).hexdigest() for n,data in files.items()},'binaries':tools,'suite':'native','scope':NATIVE_SCOPE,'commands':native_commands(output,cargo),'environment':environment,'environmentSources':env_sources,'cwd':str(output),'target':kani.PIN['target'],'cases':NATIVE_CASES,'helper_environment':BASE_ENVIRONMENT}
+def verify_native_stage(output):require(all(run_receipt.regular(output/'project'/n) and (output/'project'/n).read_bytes()==data for n,data in native_staged().items()),'native canonical source relocation changed')
+def native_case(output,index,value,binary,environment):
+    code=process_record(output,'case-'+str(index),[str(binary),str(value)],30,environment)
+    require(code==0 and (output/('case-'+str(index)+'.stdout')).read_text()=='STORE_STORE_DIRTY_NATIVE_OK\n' and not (output/('case-'+str(index)+'.stderr')).read_text(),'native owning ChildMap history failed')
+
+def native_run():
+    current=run_receipt.checkout(ROOT);paths=sources(native=True);before=snapshot(paths);cargo,tools=native_tools()
+    require(run_receipt.checkout(ROOT)==current,'native checkout changed during tool authentication')
+    output=kani.TEMP/('store-dirty-native-'+uuid.uuid4().hex[:8]);output.mkdir();(output/'temp').mkdir()
+    for n,data in native_staged().items():p=output/'project'/n;p.parent.mkdir(parents=True,exist_ok=True);p.write_bytes(data)
+    environment,env_sources=stable_authority.native_environment(output,Path(tools['compiler']['path']))
+    receipt=run_receipt.write(ROOT,output,native_declaration(output,current,tools,environment,env_sources));print('STORE_DIRTY_NATIVE_RUN',output,flush=True)
+    deps=None
+    for label,command in zip(('metadata','build'),native_commands(output,cargo)):
+        code=process(output,label,command,environment,180);require(code==0,'native '+label+' failed');receipt.verify();require(snapshot(paths)==before,'native input drift');verify_native_stage(output)
+        if label=='metadata':deps=stable_authority.dependency_snapshot(json.loads((output/'metadata.stdout').read_text()),output/'project')
+    binary=native_artifact(output)
+    for index,value in enumerate(NATIVE_CASES):process(output,'case-'+str(index),[str(binary),str(value)],environment,30);native_case(output,index,value,binary,environment)
+    require(native_tools()==(cargo,tools),'native tool drift');require(snapshot(paths)==before,'native source drift');receipt.verify()
+    require(stable_authority.dependency_snapshot(json.loads((output/'metadata.stdout').read_text()),output/'project')==deps,'native dependency drift')
+    (output/'dependencies.json').write_text(json.dumps(deps,indent=2)+'\n')
+    external={**deps,**env_sources,tools['compiler']['path']:tools['compiler']['sha256'],str(cargo):tools['cargo']['sha256']}
+    qualification={'cases':NATIVE_CASES,'build_exits':[0,0],'case_exits':[0,0,0]}
+    seal=checkpoint_seal.capture(output,kind='store-dirty-native',qualification=qualification,external=external);print('STORE_DIRTY_NATIVE_PASS',output,seal,flush=True);return output,seal
+
+def native_audit(output,seal):
+    current=run_receipt.checkout(ROOT);cargo,tools=native_tools();record=checkpoint_seal.verify(output,seal,factory=current['factory'],sdk=current['sdk'],tools=tools)
+    environment,env_sources=stable_authority.native_environment(output,Path(tools['compiler']['path']))
+    require(record['kind']=='store-dirty-native' and json.loads((output/'inputs.json').read_text())==native_declaration(output,current,tools,environment,env_sources),'native source/profile declaration drift')
+    verify_native_stage(output)
+    for label,command in zip(('metadata','build'),native_commands(output,cargo)):require(process_record(output,label,command,180,environment)==0,'native build exit drift')
+    deps=stable_authority.dependency_snapshot(json.loads((output/'metadata.stdout').read_text()),output/'project')
+    require(json.loads((output/'dependencies.json').read_text())==deps and record['external']=={**deps,**env_sources,tools['compiler']['path']:tools['compiler']['sha256'],str(cargo):tools['cargo']['sha256']},'native dependency closure drift')
+    binary=native_artifact(output)
+    for index,value in enumerate(NATIVE_CASES):native_case(output,index,value,binary,environment)
+    require(record['qualification']=={'cases':NATIVE_CASES,'build_exits':[0,0],'case_exits':[0,0,0]},'native summary drift')
+    require(run_receipt.checkout(ROOT)==current and native_tools()==(cargo,tools),'native source/tools changed during audit')
+    checkpoint_seal.verify(output,seal,factory=current['factory'],sdk=current['sdk'],tools=tools);print('STORE_DIRTY_NATIVE_AUDIT_PASS',output,seal,flush=True)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('suite', choices=('all', 'body', 'audit', *SUITES), nargs='?', default='all')
+    parser.add_argument('suite', choices=('all', 'body', 'native', 'audit', *SUITES), nargs='?', default='all')
     parser.add_argument('--output', type=Path)
     parser.add_argument('--seal-sha256')
     args = parser.parse_args()
@@ -274,16 +375,18 @@ def main():
         fcntl.flock(lease, fcntl.LOCK_EX | fcntl.LOCK_NB)
         if args.suite == 'audit':
             require(args.output is not None and args.seal_sha256 is not None, 'audit needs output and seal')
-            print('STORE_DIRTY_AUDIT_PASS', reconsume(args.output, args.seal_sha256))
+            native_audit(args.output,args.seal_sha256) if json.loads((args.output/'inputs.json').read_text()).get('suite')=='native' else print('STORE_DIRTY_AUDIT_PASS',reconsume(args.output,args.seal_sha256))
             return
         outputs = []
         if args.suite in ('all', 'body'): outputs.append(body_control())
         selected = [suite for suite in SUITES if not suite.endswith('-research')]
         for suite in selected if args.suite == 'all' else ((args.suite,) if args.suite in SUITES else ()):
             outputs.append(run(suite))
+        if args.suite in ('all','native'):outputs.append(native_run())
         print(json.dumps([{'output': str(path), 'seal_sha256': value} for path, value in outputs], indent=2))
 
 if __name__ == '__main__':
+    os.environ.clear();os.environ.update(BASE_ENVIRONMENT)
     try:
         main()
     except (RuntimeError,subprocess.CalledProcessError,subprocess.TimeoutExpired,BlockingIOError,ValueError,KeyError) as error:
