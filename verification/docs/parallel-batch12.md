@@ -67,9 +67,18 @@ servers, state and leases.
 
 ## Integration status
 
-The first four workers are active. All thirteen isolated worktrees and SDK
-clones were provisioned from plan commit
+All thirteen isolated worktrees and SDK clones were provisioned from plan commit
 `42653b2b4e98e3f829b4f657b4fdf6cf7b487635`, with separate mutable proof/native
-caches and the same admitted immutable tools. The remaining nine lanes are
-queued behind independent review and worker availability. No batch-12 result
-is qualified yet. The previous reviewed checkpoint is [batch 11](parallel-batch11.md).
+caches and the same admitted immutable tools. Four workers advance the lanes in
+turn; completion below refers to a reviewed result set, not closure of its whole
+ranked target. The previous completed checkpoint is [batch 11](parallel-batch11.md).
+
+| Lane | Reviewed result | Remaining boundary |
+| --- | --- | --- |
+| A | [Store cleanup and read frame](workstreams/store-completion-batch12.md): eight accepted artifacts and one explicitly open diagnostic independently reconsumed at producer `bbe8651bad5222e53cd2c313847ab5a26d63db49`; merged as `b2fb32e71`. | Supplied clean decoded row/opaque cache key, four-slot storage and native64 allocator seam. Actual public Record/provider composition, write finish, owning-row conversion and IC execution remain open. |
+| B | [WorkingSet metadata](workstreams/working-set-batch12.md): nine artifacts independently reconsumed at producer `5329cbf91dab18c8f6f082bef364b1746632cd30`; notes closure `5f02b02c6097a7ef3fed29b25bfa3c8187bca6e6` merged. | General metadata induction uses an exclusive representation projection. Actual pinned Cell/Rc cuts are finite and use a lookup seam; the complete original native history is a test. Shared mutation, Pool/FIFO and arbitrary backing-image coherence remain open. |
+
+Migration, shared slices, nested conversion and Minima wrappers are in progress;
+the remaining lanes are queued. The shared-slice runner is being hardened to
+reconstruct canonical admission inputs before a fresh qualification. No SDK
+implementation changed in the two reviewed lanes. Runtime-fix counter: **2**.
