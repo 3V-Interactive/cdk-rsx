@@ -18,7 +18,7 @@ fn relink(m:FMap<Int,Slab>,at:u64,s:Slab)->FMap<Int,Slab> {
     }
 }
 #[logic(open)]
-fn retired(s:Slab)->Slab {Slab{base:0,span:0,before:0,after:0,prev:0,next:0,first:0,counter:s.counter,class:0,live:0,cursor:0,free:0}}
+fn retired(s:Slab)->Slab {Slab{base:0u64,span:0u64,before:0u64,after:0u64,prev:0u64,next:0u64,first:0u32,counter:s.counter,class:0u8,live:0u16,cursor:0u16,free:0u16}}
 #[logic(open)]
 fn published(m:FMap<Int,Slab>,old:u64,at:u64,s:Slab)->FMap<Int,Slab> {
     pearlite! {relink(m,at,s).insert(old@,retired(m[old@])).insert(at@,s)}
