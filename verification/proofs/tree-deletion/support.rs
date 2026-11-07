@@ -89,3 +89,10 @@ fn child<const K:usize,const V:usize>(node:&EncodedNode,index:usize)->&[u8] {
 }
 
 fn release_check(image:&Image,i:usize) {assert!(image.nodes[i].is_some() && !image.released[i],"DELETION_STORAGE_RELEASES_LIVE_NODE_ONCE");}
+
+// A universally quantified in-bounds point, independent at each call. The
+// source transition still moves every byte; only the observations use a probe.
+fn probe(bound:usize)->usize {
+    #[cfg(kani)] {let q:u16=kani::any();kani::assume((q as usize)<bound);q as usize}
+    #[cfg(not(kani))] {let _=bound;0}
+}
