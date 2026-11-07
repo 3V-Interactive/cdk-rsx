@@ -60,5 +60,5 @@ fn world(victim:u64,neighbor:u64,bytes:[u8;24],reverse:bool)->WorkingSet<Image> 
     state.mark_dirty(0,1,4);state.mark_dirty(8,2,7);
     if reverse {state.fifo.push_back(8);state.fifo.push_back(0);}else{state.fifo.push_back(0);state.fifo.push_back(8);}
     WorkingSet{memory:RefCell::new(Image{bytes,fail:Cell::new(true),writes:0}),state:RefCell::new(state),
-        config:WorkingSetConfig{segment_bytes:8,max_segments:2,retain_clean:true},active:Cell::new(true),writable:Cell::new(true),views:Cell::new(1)}
+        config:WorkingSetConfig{segment_bytes:8,max_segments:2,retain_clean:true},active:Cell::new(true),writable:Cell::new(true),views:Cell::new(0)}
 }
