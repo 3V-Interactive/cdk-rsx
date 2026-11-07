@@ -328,7 +328,7 @@ def native_declaration(output,current,tools,environment,env_sources):
 def verify_native_stage(output):require(all(run_receipt.regular(output/'project'/n) and (output/'project'/n).read_bytes()==data for n,data in native_staged().items()),'native canonical source relocation changed')
 def native_case(output,index,value,binary,environment):
     code=process_record(output,'case-'+str(index),[str(binary),str(value)],30,environment)
-    require(code==0 and (output/('case-'+str(index)+'.stdout')).read_text()=='STORE_STORE_DIRTY_NATIVE_OK\n' and not (output/('case-'+str(index)+'.stderr')).read_text(),'native owning ChildMap history failed')
+    require(code==0 and (output/('case-'+str(index)+'.stdout')).read_text()=='STORE_DIRTY_NATIVE_OK\n' and not (output/('case-'+str(index)+'.stderr')).read_text(),'native dirty Store lifecycle failed')
 
 def native_run():
     current=run_receipt.checkout(ROOT);paths=sources(native=True);before=snapshot(paths);cargo,tools=native_tools()
