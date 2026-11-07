@@ -18,8 +18,9 @@ The zero-size suite constructs two real, noncopy empty owners using actual
 allocate and allocate_zeroed, changes their zero-size layouts through grow and
 grow_zeroed, directly calls legal equal-size shrink, and drops them through
 actual deallocate. A symbolic power covers all 64 valid native zero-size
-alignment powers, including the highest bit. It checks returned alignment and
-raw slice metadata and completes with no installed physical context. Separate
+alignment powers, including the highest bit. Positive assertions check returned
+alignment and raw slice metadata after every resize as well as for both final
+owners; the caller completes with no installed physical context. Separate
 covers reach alignment one and the maximum valid alignment. The metadata
 negative observes the actual returned length before asserting the wrong value;
 the compiler control tries to reuse an owner consumed by resize.

@@ -15,12 +15,16 @@ impl Empty {
             if zeroed { Nyxus.grow_zeroed(self.bytes.cast(), self.layout, new) }
             else { Nyxus.grow(self.bytes.cast(), self.layout, new) }
         }.unwrap();
+        assert!(self.bytes.len() == new.size());
+        assert!((self.bytes.cast::<u8>().addr().get() & (new.align() - 1)) == 0);
         self.layout = new;
         self
     }
     fn shrink_empty(mut self, new: Layout) -> Self {
         assert!(new.size() == 0);
         self.bytes = unsafe { Nyxus.shrink(self.bytes.cast(), self.layout, new) }.unwrap();
+        assert!(self.bytes.len() == new.size());
+        assert!((self.bytes.cast::<u8>().addr().get() & (new.align() - 1)) == 0);
         self.layout = new;
         self
     }
@@ -41,7 +45,9 @@ fn zero_layouts(power: u8) -> usize {
     let plain = plain.resize_empty(next, false).shrink_empty(layout);
     let zeroed = zeroed.resize_empty(next, true).shrink_empty(layout);
     assert!(plain.layout.size() == 0 && zeroed.layout.size() == 0);
+    assert!(plain.bytes.len() == 0 && zeroed.bytes.len() == 0);
     assert!((plain.bytes.cast::<u8>().addr().get() & (alignment - 1)) == 0);
+    assert!((zeroed.bytes.cast::<u8>().addr().get() & (alignment - 1)) == 0);
     let observed_length = zeroed.bytes.len();
     drop(plain); drop(zeroed);
     assert!(backend::inactive(), "zero-sized entry needs no physical context or storage");

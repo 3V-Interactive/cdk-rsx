@@ -76,6 +76,15 @@ class NyxusEntryTests(unittest.TestCase):
         self.assertIn('image[3]@ == None', proof)
         self.assertIn('fn shrink_empty', (lane.PROOFS / 'callers.rs').read_text())
 
+    def test_zero_output_contracts_are_positive_authored_obligations(self):
+        source = (lane.PROOFS / 'callers.rs').read_text()
+        for name in ('resize_empty', 'shrink_empty'):
+            body = lane.provider_resource.complete_item(source, '    fn ' + name)
+            self.assertIn('assert!(self.bytes.len() == new.size())', body)
+            self.assertIn('(new.align() - 1)) == 0', body)
+        self.assertIn('assert!(plain.bytes.len() == 0 && zeroed.bytes.len() == 0)', source)
+        self.assertIn('assert!((zeroed.bytes.cast::<u8>().addr().get() & (alignment - 1)) == 0)', source)
+
     def test_every_tail_control_keeps_the_original_target_unchanged(self):
         base = lane.tail_sources(Path('/synthetic-output'))
         for control in lane.TAIL_CONTROLS:
