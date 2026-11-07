@@ -1,0 +1,12 @@
+# Both same-call nested conversions plus ordinary operations and cleanup.
+03
+00 00 01 01 02
+00 01 02 03 04
+00 02 01 05 06
+00 03 02 07 08
+04 01 00 09 00
+04 02 00 0a 00
+06 00 00 00 00
+04 01 00 0b 00
+06 00 00 00 00
+09 00 00 00 00

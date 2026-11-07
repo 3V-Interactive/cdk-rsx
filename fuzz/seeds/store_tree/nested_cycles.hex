@@ -1,0 +1,9 @@
+# Build two levels; reject attaching detached ancestor under its descendant; later reuse.
+00 00 01 00 0a
+00 01 02 00 14
+00 02 03 00 1e
+08 00 01 00 00
+00 00 04 00 28
+00 01 05 00 32
+04 00 00 04 00
+09 00 00 00 00
