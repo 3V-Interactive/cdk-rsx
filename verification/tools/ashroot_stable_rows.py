@@ -20,14 +20,18 @@ STABLE=ASH/'src/backend/stable.rs'
 BACKEND=ASH/'src/backend/mod.rs'
 PROOFS = ROOT / 'verification/proofs/ashroot-stable-rows'
 MANIFEST = Path(__file__).with_suffix('.toml')
-SUITES={'replace':('positive.rs','actual_stable_put_moves_input_and_retires_displaced_owner')}
-NEGATIVES={}
+SUITES={'replace':('positive.rs','actual_stable_put_moves_input_and_retires_displaced_owner'),'refusal':('positive.rs','actual_stable_refusal_retires_only_uninstalled_input'),'remove':('positive.rs','actual_stable_remove_preflights_snapshot_then_retires_actual_row'),'snapshot-negative':('negative.rs','negative_decoded_stable_snapshot_retires_actual_owner')}
+NEGATIVES={'snapshot-negative':'NEGATIVE_CONTROL_STABLE_SNAPSHOT_RETIRES_OWNER'}
 SCOPE=('native64 exact Ashroot stable get/put/remove and default edit_with/remove_with bodies under explicit u8-key/Row signatures; '
     'actual Hylix Owners/Owned/ContextLoan/using/TLS and natural token cleanup; truthful two-key Option owner-map law '
     'decodes independent inert snapshots and moves exact actual row descriptors; three fresh independent Box-byte resources '
     'allocated inside pending __produce with one-row one-edge pure codec and explicit retirement; no actual packed Map/Arena/Store '
     'or full DB/index/projection/ABI/Wasm/IC ownership refinement; default safety/unwind4 and90s cap')
 SCOPES={'replace':'Actual approved edit/put with old snapshot and incoming Owned source token, displaced retirement and neighbor frame.'}
+
+SCOPES['refusal']='Actual mode/fallible preparation refusal and natural incoming Owned disposal; old and neighbor ownership framed.'
+SCOPES['remove']='Actual removal preflight/approval/refusal and exact old retirement, neighbor and complete loan cleanup.'
+SCOPES['snapshot-negative']=SCOPES['replace']+' Exact false snapshot ownership claim; byte-identical positive helper.'
 
 
 def scope_for(suite):
@@ -89,6 +93,7 @@ def sources():
 
 def staged(suite):
     source,fragments=context()
+    source+='\ninclude!('+json.dumps(str(PROOFS/'kani/protocols.rs'))+');\n'
     source+='\n#[cfg(kani)]mod proofs{use super::*;include!('+json.dumps(str(PROOFS/'kani'/SUITES[suite][0]))+');}\nfn main(){}\n'
     return {'main.rs':source.encode()},fragments
 
