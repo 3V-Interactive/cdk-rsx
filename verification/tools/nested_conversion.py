@@ -20,14 +20,32 @@ PROOFS = ROOT / 'verification/proofs/nested-conversion'
 MANIFEST = Path(__file__).with_suffix('.toml')
 STORE = lower.STORE
 SDK = lower.SDK
-SUITES = {'adopt-research': ('positive.rs','actual_child_map_adopts_the_exact_owning_index'), 'index': ('index.rs','actual_post_owner_checks_move_exact_key_allocation')}
+SUITES = {'adopt-research': ('positive.rs','actual_child_map_adopts_the_exact_owning_index'), 'index': ('index.rs','actual_post_owner_checks_move_exact_key_allocation'), 'commit': ('commit.rs','actual_child_commit_rewrites_target_pending_destructor')}
 NEGATIVES = {}
-SCOPE = ('Conditional native64 retained-directory Store and actual ChildMap whole-index transfer over a supplied '
+BASE_SCOPE = ('Conditional native64 retained-directory Store and actual ChildMap whole-index transfer over a supplied '
     'mid-conversion prestate with real typed Global-as-Nyxus allocations, original typed observation pointers, '
     'one owning Key payload and child data payload; exact source actual Context/Active and ChildMap adopt_from; '
     'old/new distinct parent Data layouts and same moved Box payload are fixture-supplied before child phase; '
     'no actual full Context.convert prefix/history, complete frame/natural Context destruction, provider, '
     'Nyxus allocator, native Core registry, Wasm ABI/IC or general arbitrary child-tree theorem')
+
+SCOPES={
+ 'adopt-research':BASE_SCOPE+' EXPERIMENTAL_UNQUALIFIED intact owner/fixture/construction join.',
+ 'index':('Conditional native64 actual post-owner-check tail of ChildMap.adopt_from; actual RefCell loans, '
+    'target-empty refusal and std BTreeMap swap, one real Key payload Box and original typed pointer; '
+    'same validated owner/distinct source prefix supplied, opaque child Identity grants no child-memory permission; '
+    'actual empty source destruction, target index retained, Global/std/Ord/compiler/verifier leaves; '
+    'no owner/directory-prefix refinement, complete adopt caller/history, target Drop, child retirement, '
+    'full Context/provider frame, Nyxus, native Core registry, Wasm/IC theorem; unwind4.'),
+ 'commit':('Conditional native64 exact Context.convert child-commit suffix and one actual finish pending iteration; '
+    'supplied post-data-construction target owns original real typed Box payload, distinct old/new parent layouts '
+    'and nonunit empty ChildMaps; actual old empty group Drop, state publication, Pending.destroy rewrite and '
+    'typed target retirement; lower Global/std/native TLS, retained directory and unique initialized target cell '
+    'supply ownership, not directory numbers; constructor/converter prefix, populated child recursion, '
+    'whole conversion/frame/provider, native Core registry, Nyxus/Wasm/IC remain outside; unwind4.')}
+
+
+def scope_for(suite):return SCOPES[suite]
 
 
 def require(ok, message):
@@ -70,6 +88,23 @@ def context():
     # These adapters expose real frame state/entry, not replacement ownership.
     anchor='include!('+json.dumps(str(lower.PROOFS/'kani/carrier.rs'))+');'
     source=replace_once(source,anchor,anchor+'\ninclude!('+json.dumps(str(PROOFS/'kani/scope.rs'))+');')
+    scope=(STORE/'scope.rs').read_text()
+    convert=complete_item(complete_item(scope,"impl<'i> Context<'i>"),'    fn convert<M:')
+    tail=convert[convert.index('        drop(old_children);'):convert.rfind('}')]
+    projection="""pub(crate) fn selected_children_commit<M:ModuleMemory,N:ModuleMemory>(
+        &self,reference:ModuleRef<M>,old_children:M::Children,pointer:*mut PhysicalModule<N>,
+        binding_epoch:u64,root:bool)->Result<ModuleRef<N>> {
+        let expected=if root {backend::ROOT}else{backend::DETACHED};
+        let mut guard=self.store.conversion_guard();
+"""+tail+'}'
+    finish=complete_item(complete_item(scope,"impl<'i> Context<'i>"),'    fn finish(&self)')
+    loop=complete_item(finish,'        loop {')
+    step=replace_once(loop,'        loop {','    fn selected_pending_step(&self)->bool {')
+    step=replace_once(step,'let Some(entry) = entry else { break };','let Some(entry) = entry else { return false };')
+    step=step[:-1]+'    true\n    }'
+    fragments += [convert,tail,loop]
+    adapter="\nimpl<'i> Context<'i> {\n"+projection+'\n'+step+'\n}\n'
+    source=replace_once(source,anchor,anchor+adapter)
     return source,fragments
 
 
@@ -182,7 +217,7 @@ def run(suite):
     env = selected_environment()
     command = expected_command(output, suite)
     receipt = run_receipt.write(ROOT, output, {**checkout, 'sources': before, 'staged': files, 'toolIdentity': tools,
-        'sourceFragments': [hashlib.sha256(item.encode()).hexdigest() for item in fragments], 'scope': SCOPE,
+        'sourceFragments': [hashlib.sha256(item.encode()).hexdigest() for item in fragments], 'scope': scope_for(suite),
         'suite': suite, 'command': command, 'manifest_sha256': kani.sha(MANIFEST),
         'environment': recorded_environment(), 'cwd': str(ROOT)})
     print('Nested conversion', suite, output, flush=True)
@@ -262,7 +297,7 @@ def reconsume(output, expected_seal):
     key = 'nested-conversion-' + inputs['suite']
     require(record['status'] == kani.result_status(key), 'result scope/status changed')
     _, fragments = staged(inputs['suite'])
-    require(inputs['scope'] == SCOPE and inputs['manifest_sha256'] == kani.sha(MANIFEST)
+    require(inputs['scope'] == scope_for(inputs['suite']) and inputs['manifest_sha256'] == kani.sha(MANIFEST)
         and inputs['sourceFragments'] == [hashlib.sha256(item.encode()).hexdigest() for item in fragments],
         'scope/fragment/manifest binding changed')
     require(inputs['command'] == expected_command(output, inputs['suite']) and inputs['cwd'] == str(ROOT),
