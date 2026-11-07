@@ -45,9 +45,9 @@ def scope(suite):
     return FULL_SCOPE if suite in FULL_SUITES else SCOPE
 
 
-ENVIRONMENT_KEYS = ('PATH', 'RUSTC', 'CARGO', 'RUSTFLAGS', 'RUSTUP_HOME', 'RUSTUP_TOOLCHAIN',
- 'RUSTUP_AUTO_INSTALL', 'CARGO_HOME', 'CARGO_TARGET_DIR', 'XDG_CACHE_HOME', 'XDG_CONFIG_HOME',
- 'LD_LIBRARY_PATH', 'LD_PRELOAD', 'LD_AUDIT', 'WHY3CONFIG', 'WHY3_CONFIG')
+BASE_PATH = '/run/current-system/sw/bin:/usr/bin:/bin'
+EXECUTION_PROFILE = {'proof_jobs': 4, 'why3_seconds': 5.0, 'why3_depth': 6,
+                     'outer_timeout_seconds': None}
 
 
 def pin():
@@ -158,6 +158,9 @@ def snapshot():
 
 def audit_proofs():
     cfg=pin()
+    settings=json.loads((creusot.PROOF_DIR/'why3find.json').read_text())
+    kani.require(settings['time']==5.0 and settings['depth']==6,
+                 'Tree migration normal prover budgets changed')
     kani.require({p.name:kani.sha(p) for p in PROOFS.iterdir()} == cfg['proof_files'], 'Tree migration proof changed without pin review')
     for path in PROOFS.iterdir():
         code='\n'.join(l for l in path.read_text().splitlines() if not l.lstrip().startswith('//'))
@@ -204,8 +207,20 @@ def stage(output,suite):
     return {name:kani.sha(output/name) for name in files}
 
 
+def verify_files(output,expected):
+    regular=all(run_receipt.regular(output/n) and (output/n).read_bytes()==data
+        and all(not parent.is_symlink() for parent in (output/n).parents
+                if parent==output or output in parent.parents)
+        for n,data in expected.items())
+    authored={p.relative_to(output).as_posix() for p in output.rglob('*')
+              if p.is_file() and p.suffix in ('.rs','.toml')}
+    expected_authored={name for name in expected if Path(name).suffix in ('.rs','.toml')}
+    kani.require(regular and authored==expected_authored and not (output/'.cargo').exists(),
+                 'Tree migration canonical stage changed')
+
+
 def verify_stage(output,suite):
-    kani.require(all(run_receipt.regular(output/n) and (output/n).read_bytes()==b for n,b in sources(suite).items()),'Tree migration canonical stage changed')
+    verify_files(output,sources(suite))
 
 
 def directory(suite):
@@ -237,7 +252,7 @@ def inventory(output, *, scratch=None, suite=None):
                          for relative, source in originals.items()), 'Migration raw translation copy changed')
     result = creusot_report.goal_inventory(root, EXPECTED_ALL(suite), creusot.TOOL / 'bin/why3',
         load_paths=[creusot.TOOL / 'share/why3find/packages/creusot'], config=creusot.TOOL / 'creusot_why3.conf',
-        cwd=output, env=creusot.environment(output), output_dir=printed, translation_root=root)
+        cwd=output, env=environment(suite,output), output_dir=printed, translation_root=root)
     if suite in FULL_SUITES:
         kani.require(sum(map(len,result.goals.values())) == 119,'Complete cursor source-known goal count changed before proof search')
     return result
@@ -246,8 +261,8 @@ def inventory(output, *, scratch=None, suite=None):
 def process(output, label, argv, env):
     argv = list(map(str, argv))
     with (output / (label + '.log')).open('w') as log:
-        child = subprocess.run(argv, cwd=output, env=env, stdout=log, stderr=subprocess.STDOUT)
-    record = {'command': argv, 'cwd': str(output), 'environment': environment_identity(env), 'returncode': child.returncode}
+        child = subprocess.run(argv, cwd=output, env=env, stdout=log, stderr=subprocess.STDOUT, timeout=None)
+    record = {'command': argv, 'cwd': str(output), 'environment': environment_identity(env), 'timeout': None, 'returncode': child.returncode}
     (output / (label + '-process.json')).write_text(json.dumps(record, indent=2) + '\n')
     return child.returncode
 
@@ -291,10 +306,43 @@ def EXPECTED_ALL(suite=None):
 
 
 def environment(suite,output):
-    env=creusot.environment(output)
-    env['RUSTUP_AUTO_INSTALL']='0'
-    return env
-def environment_identity(env): return {k:env.get(k) for k in ENVIRONMENT_KEYS}
+    # Complete declaration. Never inherit ambient compiler, loader, Cargo,
+    # Rustup, Why3, locale, search-path or cache settings.
+    identity=creusot.TOOL.resolve().name
+    return {'PATH':str(creusot.TOOL/'bin')+':'+BASE_PATH,
+        'LC_ALL':'C','LANG':'C','TZ':'UTC','RUSTUP_AUTO_INSTALL':'0',
+        'PYTHONDONTWRITEBYTECODE':'1','CARGO_NET_OFFLINE':'true',
+        'CARGO_HOME':str(creusot.INSTALL/'cargo-home'),
+        'CARGO_TARGET_DIR':str(creusot.INSTALL/'targets'/identity),
+        'XDG_CACHE_HOME':str(creusot.INSTALL/'cache'/identity),
+        'XDG_CONFIG_HOME':str(creusot.INSTALL/'config')}
+
+
+def environment_identity(env):
+    return dict(env)
+
+
+def declaration(suite,output):
+    translate,prove=creusot_commands()
+    return {'scope':scope(suite),'command':list(map(str,translate)),
+        'proof_command':list(map(str,prove)),'cwd':str(output),
+        'environment':environment(suite,output),'execution_profile':dict(EXECUTION_PROFILE)}
+
+
+def verify_declaration(data,suite,output):
+    expected=declaration(suite,output)
+    kani.require(all(data.get(key)==value for key,value in expected.items()),
+                 'Tree migration canonical invocation declaration changed')
+
+
+def verify_process(record,label,suite,output):
+    declared=declaration(suite,output)
+    key='command' if label=='run' else 'proof_command'
+    expected={'command':declared[key],'cwd':str(output),'environment':declared['environment'],
+              'timeout':None,'returncode':record.get('returncode')}
+    kani.require(type(expected['returncode']) is int and record==expected,
+                 'Tree migration canonical actual process changed')
+    return record['returncode']
 
 
 def run(suite):
@@ -303,9 +351,9 @@ def run(suite):
     creusot.validate_source();tool=creusot.validate_binaries();argv,prove=creusot_commands()
     env=environment(suite,output);invocation=environment_identity(env)
     receipt=run_receipt.write(ROOT,output,{'original':original,'sources':before,'staged':staged,'binaries':tool,
-       'scope':scope(suite),'suite':suite,'command':list(map(str,argv)),'proof_command':list(map(str,prove)),'cwd':str(output),'environment':invocation})
+       'suite':suite,**declaration(suite,output)})
     def unchanged():
-        receipt.verify();kani.require(snapshot()==before,'Tree migration source closure changed');verify_stage(output,suite)
+        receipt.verify();verify_declaration(json.loads((output/'inputs.json').read_text()),suite,output);kani.require(snapshot()==before,'Tree migration source closure changed');verify_stage(output,suite)
         kani.require(environment_identity(env)==invocation==environment_identity(environment(suite,output)),'Tree migration environment changed')
         creusot.validate_source();kani.require(tool==creusot.validate_binaries(),'Tree migration tools changed')
     print('Tree migration',suite,output,flush=True)
@@ -345,17 +393,17 @@ def audit(output,seal):
     creusot.validate_source();kani.require(data['binaries']==creusot.validate_binaries(),'Tree migration tool drift')
     if suite=='body-binding':
         expected=sources('cursor');expected['src/lib.rs']=expected['src/lib.rs'].replace(b'event / 2',b'event / 3',1)
-        kani.require(all(run_receipt.regular(output/n) and (output/n).read_bytes()==b for n,b in expected.items()),'Tree migration body artifact differs')
+        verify_files(output,expected)
         kani.require(record['qualification']=={'suite':suite,'status':'EXPECTED_CANONICAL_BODY_REJECTION'},'Wrong tree body seal')
     else:
-        verify_stage(output,suite);child=json.loads((output/'run-process.json').read_text());translate,prove=creusot_commands()
+        verify_stage(output,suite);verify_declaration(data,suite,output);child=json.loads((output/'run-process.json').read_text());verify_process(child,'run',suite,output);translate,prove=creusot_commands()
         kani.require(data['command']==child['command']==list(map(str,translate)) and data['proof_command']==list(map(str,prove)) and data['cwd']==child['cwd']==str(output) and data['environment']==child['environment']==environment_identity(environment(suite,output)),'Tree migration invocation drift')
         if suite in ('erasure','full-erasure'):
             erasure_target='proof::checked' if suite=='erasure' else 'full::Drain::<D>::next'
             creusot.require_erasure_rejection((output/'run.log').read_text(),child['returncode'],erasure_target);summary={'status':'EXPECTED_STRICT_ERASURE_REJECTION'};code=child['returncode']
         else:
             kani.require(child['returncode']==0,'Tree migration translation exit changed');creusot.require_no_fatal_diagnostics((output/'run.log').read_text(),())
-            final=json.loads((output/'prove-process.json').read_text());kani.require(final['command']==list(map(str,prove)) and final['cwd']==str(output) and final['environment']==data['environment'],'Tree migration proof command drift')
+            final=json.loads((output/'prove-process.json').read_text());verify_process(final,'prove',suite,output);kani.require(final['command']==list(map(str,prove)) and final['cwd']==str(output) and final['environment']==data['environment'],'Tree migration proof command drift')
             with tempfile.TemporaryDirectory(dir=kani.TEMP) as scratch:
                 obligations=inventory(output,scratch=Path(scratch),suite=suite);summary=validate_creusot(output,suite,final['returncode'],obligations);obligations.verify()
             code=final['returncode']
