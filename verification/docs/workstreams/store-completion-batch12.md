@@ -23,10 +23,10 @@ are native-only production code, never the Wasm retirement mechanism.
 | `read-context` | Complete actual execute_read constructs a read-only Context, enters Active, runs a callback that publishes one clean decoded snapshot, enforces its loan fence, drops Active and naturally destroys Context. Both ordinary success and ordinary Err preserve their result; Store TLS is clear afterwards. No provider is entered. |
 
 The decoded-value publication suffix is the exact production get tail following
-successful decoding. One valid distinct block identity, decoded scalar Row and
-liveness/pin discipline are supplied. There is no claim that this fixture proves
-public module admission, the get miss or a constructor history reaching that
-cache state. Row has two bytes and inert ordinary Drop. Image is a lawful finite
+successful decoding. Only an opaque cache key and a supplied decoded clean Row are constructed.
+No public live Record, module guard, get miss or constructor history reaching
+that cache state is proved. The dual caller attaches its real Image provider
+without exercising provider allocation liveness through the cache key. Row has two bytes and inert ordinary Drop. Image is a lawful finite
 four-slot initialized Storage contract instance, with transient hook/drop
 observations; it is not the production Arena. Its owning byte allocation and
 observation Rc naturally drop. The real directory is a native Box whose actual
@@ -117,3 +117,33 @@ source/import/tool profiles and source-authored obligations, then reconsumes the
 original reports and actual process records. Native comparison and research
 results remain separate kinds. A later merge or relocated checkout does not
 requalify historical evidence.
+
+## Independently reviewed cohort
+
+Root independently reconsumed all eight accepted original outputs at factory
+`bbe8651bad5222e53cd2c313847ab5a26d63db49`, unchanged SDK, before this
+notes-only closure. Three positives pass nine authored assertions and four
+mandatory covers. Both semantic negatives exit1 only at their designated
+false claim; their other seven helper assertions and two covers pass. Both
+resealed source controls reject, and all12 pinned native cases pass. The all
+driver's actual exit is0. All13 admission tests pass.
+
+Original `verification/tmp/store-completion-final-map.json`, SHA256
+`d796bfa95a61ee4f74687cbf05009d4ddd4c3d174e74a35b1e3455bba7f6743e`,
+binds the exact directories, seals, scopes, sources/imports/tool profiles,
+commands/cwd/environment, actual exits and independent inventories. It also
+keeps the historical diagnostics. The separate conservative vtable probe
+still exits1 with the missing drop-glue definition; its wrapper exits0 only
+for correctly recording EXPERIMENTAL_UNQUALIFIED. Root audited that distinction
+and rechecked source, checkout and seals afterwards without a new proof run.
+
+The rejected `510dc6c1` cohort retains its original misplaced negative cover
+after a deliberate false assertion; it is not qualified. The fresh cohort
+above moves the covers before those false claims without changing transitions
+or safety checks. Current results prove conditional representation/Store-Active
+cleanup only. Provider/write composition and the other open boundaries above
+remain open. No runtime defect was confirmed; counter2 remains unchanged.
+
+Original evidence stays ignored and intact for integration cleanup. The final
+producer audit found no owned jobs and a free component lease. Historical
+identities remain authoritative after this Markdown-only closure.
