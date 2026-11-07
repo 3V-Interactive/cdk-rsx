@@ -85,6 +85,7 @@ fn hinted_full_partial_reuse_actual_owned_slot() {
 #[kani::proof]
 #[kani::unwind(4)]
 fn negative_full_partial_keeps_prior_head() {
-    let prepended=owned_cycle::<3,2>(2,17,223,kani::any());
+    let query=kani::any::<u8>() as usize%224;
+    let prepended=owned_cycle::<3,2>(2,17,query,kani::any());
     assert!(!prepended,"NEGATIVE_CONTROL_NYXUS_SLAB_FULL_PARTIAL_HEAD");
 }
