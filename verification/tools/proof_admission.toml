@@ -1,0 +1,797 @@
+# Explicit unchecked constructs in authored proof inputs.
+# Each row: kind, enclosing function, complete token digest, reason.
+# Duplicate rows retain exact multiplicity; source pins remain independently required.
+schema_version = 1
+
+files."allocator-return/creusot/projection.rs" = [
+  ["trusted", "page_parts_proof", "0bd53a1f558bafa4f9f1b385621548ee258401a5c6a4fceb73760ae5b225eb15", "Native layout/provenance projection page_parts_proof; the caller supplies and retains the exclusive ultimate resource."],
+]
+
+files."allocator-return/creusot/return.rs" = [
+  ["trusted", "page_base_import", "7d9d5469af0a711b2cf5dcbfdc3943c59d61d9dd54a31b531f68fcbf4b311564", "Cross-verifier source import page_base_import; the runner qualifies its designated source producer and controls."],
+]
+
+files."allocator/creusot/buddy_owner.rs" = [
+  ["trusted", "page_parts_proof", "f2ccd41fa9c41d43ce36aa41d183800c062229f30373626b899370de5c00ddf5", "Native layout/provenance projection page_parts_proof; the caller supplies and retains the exclusive ultimate resource."],
+  ["trusted", "page_add", "3935b1727ceeaf0a137999a416f0bd3b53aa5cfe0aaccea0698dc66f4dd04b20", "Raw pointer-offset correspondence within supplied owned storage; it creates no allocation permission."],
+  ["trusted", "link_page_import", "b010eaa5093a09a12dbc78dc8b80a1b517a02d65ffb9ac158418d48465b95cdd", "Cross-verifier source import link_page_import; the runner qualifies its designated source producer and controls."],
+]
+
+files."allocator/creusot/clear.rs" = [
+  ["trusted", "clear_free_import", "95ce798b4aed21678db758be72cc6f14fb34f7b0a1c158bbc044908521afd6a0", "Cross-verifier source import clear_free_import; the runner qualifies its designated source producer and controls."],
+]
+
+files."allocator/creusot/numeric.rs" = [
+  ["extern_spec", "<module>", "f87a844264a504d6455fd0712b34dd371ca94cc1dd9fa312aabedd42c4016977", "Explicit standard-library specification block; library implementation correctness remains a supplied lower law."],
+  ["trusted", "minimum", "4e6466024a566790bcc4495ec0df4f8d392c6255e92a83d6e263c52cff38b66a", "Existing declared lower leaf minimum; its complete contract/body is pinned and its component scope retains the trust boundary."],
+]
+
+files."allocator/creusot/resize_entry.rs" = [
+  ["trusted", "layout_size", "bd35449133c296c0fcd2dbadc72d11837dfb68a3f103b52c62187787a35863b2", "Pinned standard Layout accessor semantics; allocation ownership and layout validity remain separate premises."],
+  ["trusted", "layout_align", "6d96535e21b3a360c5f323b663dd0718447b15434aa487037ae048e36147a93e", "Pinned standard Layout accessor semantics; allocation ownership and layout validity remain separate premises."],
+  ["extern_spec", "<module>", "73ca44eaf2bd3ef47cd72da7f02ec56dabd4386e94bc1194616b546f25980909", "Explicit standard-library specification block; library implementation correctness remains a supplied lower law."],
+  ["trusted", "copy_bytes", "708a002971414656cda3d243a05d77edf9b6db0574f532d9b922732be97353c5", "Raw initialization/copy/slice bridge contract; supplied valid owned byte windows and caller frames remain required."],
+  ["trusted", "overwrite_returned", "b776f9927b3ac53b428bd310445693960395c3a9bb51688e02af4cf33c1dfec7", "Raw initialization/copy/slice bridge contract; supplied valid owned byte windows and caller frames remain required."],
+]
+
+files."allocator/creusot/resize_success.rs" = [
+  ["trusted", "layout_size", "bd35449133c296c0fcd2dbadc72d11837dfb68a3f103b52c62187787a35863b2", "Pinned standard Layout accessor semantics; allocation ownership and layout validity remain separate premises."],
+  ["trusted", "layout_align", "6d96535e21b3a360c5f323b663dd0718447b15434aa487037ae048e36147a93e", "Pinned standard Layout accessor semantics; allocation ownership and layout validity remain separate premises."],
+  ["extern_spec", "<module>", "a9801d3668d750cae722f76cdf4cf3cd9220c009a0c22388ed0bb153942852ea", "Explicit standard-library specification block; library implementation correctness remains a supplied lower law."],
+  ["trusted", "copy_bytes", "554e3fa2090914fc1280f12e9fdbc8c66e1597a38bbb6a2a6afbaa2dea1dda9f", "Raw initialization/copy/slice bridge contract; supplied valid owned byte windows and caller frames remain required."],
+  ["trusted", "overwrite_returned", "16bf08d549666c9eb123ada35aa193d10d517399d87343254bc16dd921f889d0", "Raw initialization/copy/slice bridge contract; supplied valid owned byte windows and caller frames remain required."],
+]
+
+files."allocator/creusot/slab_embedding.rs" = [
+  ["trusted", "slab_parts_proof", "234574d29fc44c5e227d507dd9bf18d60c278ec6ef337c6758a7f91f9e3ef821", "Native layout/provenance projection slab_parts_proof; the caller supplies and retains the exclusive ultimate resource."],
+  ["trusted", "slab_add", "2a4472a13f4739b3416a2451117b6b061a25764b421b1275ee98ecb0c03d2c38", "Raw pointer-offset correspondence within supplied owned storage; it creates no allocation permission."],
+  ["trusted", "read_link", "dac2deb340f245fa3539e2b5f8d6612c65d145f0f8cd6bcad196ea81b65b9d41", "Raw free-link memory primitive; the caller supplies initialized typed-slot permissions and exact framing."],
+  ["trusted", "write_link", "b339a7a3d7542366b6ce22cc339d1e131e693c1ff63dcb6b3f99ba1caa1d8393", "Raw free-link memory primitive; the caller supplies initialized typed-slot permissions and exact framing."],
+  ["trusted", "link_slab_import", "90cbeb9cef362ef116ce56857877134f0f4810c20e5c3a7edd2ce30f0cb8ecb9", "Cross-verifier source import link_slab_import; the runner qualifies its designated source producer and controls."],
+]
+
+files."allocator/creusot/steps.rs" = [
+  ["trusted", "merge_geometry", "f790594df2b89a8a99df3c0a8d6a2e8faa7183371f595a3527d7d0f7d797d92f", "Existing lower transition contract merge_geometry, bound to separately qualified numeric/resource producers; no whole allocator law."],
+  ["trusted", "merge_coverage", "6fdf7e563411aad6c03a8d18c1583c2bcc378ed139fa2e5995173d22976d6d47", "Existing lower transition contract merge_coverage, bound to separately qualified numeric/resource producers; no whole allocator law."],
+  ["trusted", "insertion_coverage", "9a0c956e4832239a86891bbf2dbc78fa5a203a60979c8a0dc1e528a2cabbd1a2", "Existing lower transition contract insertion_coverage, bound to separately qualified numeric/resource producers; no whole allocator law."],
+  ["trusted", "set_summaries", "6ef33ae0ef8ba4aebe0774ac502bfad7b9ace2849322f09df1d67c8d5058c35b", "Existing lower transition contract set_summaries, bound to separately qualified numeric/resource producers; no whole allocator law."],
+]
+
+files."allocator/kani/allocation_facade_support.rs" = [
+  ["assume", "direct_resize_fast", "b593525c25a7e4b3e66aca09e9f68ea145eb158e4044298aa89f4019964c860e", "Explicit bounded symbolic input domain in direct_resize_fast; valid-state/resource premises are not derived by this admission."],
+  ["assume", "direct_resize_fast", "e31ce726731be585c4c602c8a6a9404b556126b6845a34611436c5b6a887b2bb", "Explicit bounded symbolic input domain in direct_resize_fast; valid-state/resource premises are not derived by this admission."],
+  ["assume", "direct_resize_fast", "f73001b2e9004dc523c06e077dc58ddff3139d9d3565d44cfeb48a5ac224aedb", "Explicit bounded symbolic input domain in direct_resize_fast; valid-state/resource premises are not derived by this admission."],
+  ["assume", "invalid_resize", "d549e4e77c8c73572cc806df9ca1e41846d788a31e64278b475644b485bc1d10", "Explicit bounded symbolic input domain in invalid_resize; valid-state/resource premises are not derived by this admission."],
+  ["assume", "failed_growth", "d549e4e77c8c73572cc806df9ca1e41846d788a31e64278b475644b485bc1d10", "Explicit bounded symbolic input domain in failed_growth; valid-state/resource premises are not derived by this admission."],
+]
+
+files."allocator/kani/buddy_bins.rs" = [
+  ["assume", "coordinate", "97bd672a6059e391c00aa461990ad362e48a52a754ff6122ba810c1f9b88bbd3", "Explicit bounded symbolic input domain in coordinate; valid-state/resource premises are not derived by this admission."],
+  ["assume", "rebin", "de4444536955600d7f9eaaafb205af831af121913c57bbe969d3a200752b1ba0", "Explicit bounded symbolic input domain in rebin; valid-state/resource premises are not derived by this admission."],
+]
+
+files."allocator/kani/buddy_ceil64_negative.rs" = [
+  ["assume", "negative_ceil64_truncates_partial_word", "d36d8b0f606117dcd01a508457ed8ab0cc8ca656e5ef0ff89218f30f92e5b4c0", "Explicit bounded symbolic input domain in negative_ceil64_truncates_partial_word; valid-state/resource premises are not derived by this admission."],
+]
+
+files."allocator/kani/buddy_coalesce.rs" = [
+  ["assume", "release_pointwise_free_conservation", "5087ff7f93ebace1cc5f4aece70709c01230256e10f81d6a489d03f6c258a6ca", "Explicit bounded symbolic input domain in release_pointwise_free_conservation; valid-state/resource premises are not derived by this admission."],
+  ["assume", "release_pointwise_free_conservation", "0bd0f11a88bccfea3fcb2ce37654eb36aeb148de167b60526b872979c1f41495", "Explicit bounded symbolic input domain in release_pointwise_free_conservation; valid-state/resource premises are not derived by this admission."],
+]
+
+files."allocator/kani/buddy_iteration.rs" = [
+  ["assume", "coalesce_iteration_exact_effect", "565ebe4fa6b7fad98a5edc31b280c785533d5cd46dcf347b0ea836b01da61047", "Explicit bounded symbolic input domain in coalesce_iteration_exact_effect; valid-state/resource premises are not derived by this admission."],
+  ["assume", "coalesce_iteration_free_pending_conservation", "565ebe4fa6b7fad98a5edc31b280c785533d5cd46dcf347b0ea836b01da61047", "Explicit bounded symbolic input domain in coalesce_iteration_free_pending_conservation; valid-state/resource premises are not derived by this admission."],
+  ["assume", "coalesce_iteration_free_pending_conservation", "47b6b59765a500e104197ab95dc2feb74067ef2943ec8d266718d93578f694c1", "Explicit bounded symbolic input domain in coalesce_iteration_free_pending_conservation; valid-state/resource premises are not derived by this admission."],
+  ["assume", "final_free_insertion_conservation", "47b6b59765a500e104197ab95dc2feb74067ef2943ec8d266718d93578f694c1", "Explicit bounded symbolic input domain in final_free_insertion_conservation; valid-state/resource premises are not derived by this admission."],
+  ["assume", "coalesce_geometry_for_all_coordinates", "565ebe4fa6b7fad98a5edc31b280c785533d5cd46dcf347b0ea836b01da61047", "Explicit bounded symbolic input domain in coalesce_geometry_for_all_coordinates; valid-state/resource premises are not derived by this admission."],
+]
+
+files."allocator/kani/buddy_live_count.rs" = [
+  ["assume", "actual_release_live_count_prefix", "8eae3f222cba5fccf5edfd9c11932510827cf3a8e7bbd976cfe5aab27e684df3", "Explicit bounded symbolic input domain in actual_release_live_count_prefix; valid-state/resource premises are not derived by this admission."],
+]
+
+files."allocator/kani/buddy_live_count_negative.rs" = [
+  ["assume", "negative_release_decrements_twice", "5be68841398b5a887b2dedca1ea2a48780c3578925072abcae92661982b3cf2a", "Explicit bounded symbolic input domain in negative_release_decrements_twice; valid-state/resource premises are not derived by this admission."],
+]
+
+files."allocator/kani/buddy_minimum_negative.rs" = [
+  ["assume", "negative_minimum_uses_larger_operand", "fc8b9279d6f4427aac41d20230b6ccd728dc9993c6a7deb1e6068a2be2b2c0ef", "Explicit bounded symbolic input domain in negative_minimum_uses_larger_operand; valid-state/resource premises are not derived by this admission."],
+]
+
+files."allocator/kani/buddy_owned_support.rs" = [
+  ["assume", "index_query", "2c33def2cb7ab05b459c524097be5e310504d705ffd4eb33ea9e6960d12a88f2", "Explicit bounded symbolic input domain in index_query; valid-state/resource premises are not derived by this admission."],
+]
+
+files."allocator/kani/buddy_span_support.rs" = [
+  ["assume", "band", "a1f0d64a375ea2e45db83bbb6384966c3a5b93e856ae42945dba863176167807", "Explicit bounded symbolic input domain in band; valid-state/resource premises are not derived by this admission."],
+  ["assume", "two_spans", "f89e381eda4bbc0055eb4b5711a510dbb643320ad4a67a688626ca9b4511234e", "Explicit bounded symbolic input domain in two_spans; valid-state/resource premises are not derived by this admission."],
+]
+
+files."allocator/kani/buddy_split.rs" = [
+  ["assume", "request", "6bd2a3950d5aa6ed158a36ad1626585df3b630bd4e50c1f761e802ee0767b509", "Explicit bounded symbolic input domain in request; valid-state/resource premises are not derived by this admission."],
+  ["assume", "request", "e6a5bcbcb3fe6d2bd28e155c2310b308c34cc17971595a49a6360f59f8076e75", "Explicit bounded symbolic input domain in request; valid-state/resource premises are not derived by this admission."],
+  ["assume", "request", "5746aa38f56a5bfd0daaa15d603c619b042252683fa497b0c82abf92d9cfa2e2", "Explicit bounded symbolic input domain in request; valid-state/resource premises are not derived by this admission."],
+  ["assume", "request", "50d7ce9c2d0a018c771368c5634190bdf8f0ba1523ee857e5f245c1294829d89", "Explicit bounded symbolic input domain in request; valid-state/resource premises are not derived by this admission."],
+  ["assume", "acquire_pointwise_free_conservation", "5087ff7f93ebace1cc5f4aece70709c01230256e10f81d6a489d03f6c258a6ca", "Explicit bounded symbolic input domain in acquire_pointwise_free_conservation; valid-state/resource premises are not derived by this admission."],
+]
+
+files."allocator/kani/buddy_step.rs" = [
+  ["assume", "exhausted_source_keeps_empty_heap", "ec66a661242c1edb20cfa7386a6c542a1b8a854d2f37a029efb82ca874fa0e47", "Explicit bounded symbolic input domain in exhausted_source_keeps_empty_heap; valid-state/resource premises are not derived by this admission."],
+]
+
+files."allocator/kani/buddy_support.rs" = [
+  ["assume", "coordinate", "df86d031b412972b40d3ab51ca8ea4014d666610f72a8c85f8268041975ef87e", "Explicit bounded symbolic input domain in coordinate; valid-state/resource premises are not derived by this admission."],
+  ["assume", "coordinate", "044a936143f523e4a20693b367278975725317f8527af7d3227baa9dda87648f", "Explicit bounded symbolic input domain in coordinate; valid-state/resource premises are not derived by this admission."],
+]
+
+files."allocator/kani/contracts.rs" = [
+  ["kani-contract", "span_contract", "242e994b1784173f6ccde728048e7784abb781da6767193c62320c9bb5211d4a", "Declared contract fixture for span_contract; producer/consumer eligibility remains checked by its component runner."],
+  ["kani-contract", "span_contract", "242e994b1784173f6ccde728048e7784abb781da6767193c62320c9bb5211d4a", "Declared contract fixture for span_contract; producer/consumer eligibility remains checked by its component runner."],
+  ["kani-contract", "span_contract_composes_into_placement", "dc6e5b9e78125c2abd9bfafd33049febe0a0acdbff4b4bab12ce17215073f58e", "Declared contract fixture for span_contract_composes_into_placement; producer/consumer eligibility remains checked by its component runner."],
+  ["assume", "span_contract_composes_into_placement", "c54bb59b777e1d741ff7735ab63b8ecb3a3a0e28447fd6138ec37704ae50efb3", "Explicit bounded symbolic input domain in span_contract_composes_into_placement; valid-state/resource premises are not derived by this admission."],
+]
+
+files."allocator/kani/geometry.rs" = [
+  ["assume", "small_layout_geometry", "95ed396bc5b2642a93838d02e17a9c9705e015ae1b9b91044e325052b9e2e847", "Explicit bounded symbolic input domain in small_layout_geometry; valid-state/resource premises are not derived by this admission."],
+  ["assume", "small_layout_geometry", "1d1cda454fdf29fe0807ff7b8396a3c4e4a9bbd676e6a4fdb1794052d9f060ea", "Explicit bounded symbolic input domain in small_layout_geometry; valid-state/resource premises are not derived by this admission."],
+  ["assume", "small_layout_geometry", "7f339a07e1d7753057a4e2ba252c7cd150ef1920aee64dec7fa63a37a895fe56", "Explicit bounded symbolic input domain in small_layout_geometry; valid-state/resource premises are not derived by this admission."],
+  ["assume", "classifier_covers_valid_layouts", "e6b8c0435057f72112615fb8a19b8138e88696c86ca65b70da2fb8875630a874", "Explicit bounded symbolic input domain in classifier_covers_valid_layouts; valid-state/resource premises are not derived by this admission."],
+  ["assume", "direct_run_geometry", "e6b8c0435057f72112615fb8a19b8138e88696c86ca65b70da2fb8875630a874", "Explicit bounded symbolic input domain in direct_run_geometry; valid-state/resource premises are not derived by this admission."],
+]
+
+files."allocator/kani/negative.rs" = [
+  ["assume", "negative_exact_size_class", "95006a295158c3a116dcbb9c97d55c74975bb9fc5cd9a6c1c2bdb34cd3665e45", "Explicit bounded symbolic input domain in negative_exact_size_class; valid-state/resource premises are not derived by this admission."],
+]
+
+files."allocator/kani/pointer_fit.rs" = [
+  ["assume", "real_arena_header_recovery", "8f0f9da400a7792b83e56ee4bcb99d6a7edd192e30fdbdd79a3ceb59fbe4b8be", "Explicit bounded symbolic input domain in real_arena_header_recovery; valid-state/resource premises are not derived by this admission."],
+  ["assume", "real_arena_header_recovery", "7f339a07e1d7753057a4e2ba252c7cd150ef1920aee64dec7fa63a37a895fe56", "Explicit bounded symbolic input domain in real_arena_header_recovery; valid-state/resource premises are not derived by this admission."],
+]
+
+files."allocator/kani/resize_copy.rs" = [
+  ["assume", "copy_window", "4148adae5e670a074daf71c9c34e6886b17c986757b9ad87dd2857bdfee2c309", "Explicit bounded symbolic input domain in copy_window; valid-state/resource premises are not derived by this admission."],
+]
+
+files."allocator/kani/slab_allocation_support.rs" = [
+  ["assume", "transition", "c6c35d4027f49928b9f8c242528ad54fc85c599214a6e4cc602f2c2731af7143", "Explicit bounded symbolic input domain in transition; valid-state/resource premises are not derived by this admission."],
+  ["assume", "transition", "d19c7f67b01eeceb4bb62eb9ef926e94aeb5db8389b4098efaacbe9f890fc6b2", "Explicit bounded symbolic input domain in transition; valid-state/resource premises are not derived by this admission."],
+  ["assume", "transition", "953d087a79a2c27ef1b56c98327c42f5222433feaf34b398263583d7f09c6856", "Explicit bounded symbolic input domain in transition; valid-state/resource premises are not derived by this admission."],
+  ["assume", "transition", "60bc3bf0e6e23ac0a750f784b87666703dcefdd4bbcfab607b7ade70834eef35", "Explicit bounded symbolic input domain in transition; valid-state/resource premises are not derived by this admission."],
+  ["assume", "transition", "7edce3f07bb67dda7ca5fab59f09ac7b1dc7d67b9c76e6dde1913e04b1abb5df", "Explicit bounded symbolic input domain in transition; valid-state/resource premises are not derived by this admission."],
+  ["assume", "transition", "8271ac47d5c2b4d067e56f347c598a30f2f0a40ca78083421609cefa5a20a9a0", "Explicit bounded symbolic input domain in transition; valid-state/resource premises are not derived by this admission."],
+  ["assume", "transition", "16a52bd75dd501a266c446ca5cff686b82da54135ac31758d29df58bec73f1e6", "Explicit bounded symbolic input domain in transition; valid-state/resource premises are not derived by this admission."],
+  ["assume", "transition", "860035ca48d42330fefa0fd2fee881d289c9123a6b283f28b63d4d9d4f3b14f1", "Explicit bounded symbolic input domain in transition; valid-state/resource premises are not derived by this admission."],
+  ["assume", "transition", "e8afbd8acef4e7d8fd37a8797ed387cb55dca422f78ab9ee15afa6ffa9998476", "Explicit bounded symbolic input domain in transition; valid-state/resource premises are not derived by this admission."],
+]
+
+files."allocator/kani/slab_chain_geometry.rs" = [
+  ["assume", "all_classes_reserve_complete_slots", "965a8fa07811c807a73cf99449d9891e4570b1790652e3f3282781857a808714", "Explicit bounded symbolic input domain in all_classes_reserve_complete_slots; valid-state/resource premises are not derived by this admission."],
+]
+
+files."allocator/kani/slab_chain_list_negative.rs" = [
+  ["assume", "negative_released_full_slab_stays_unlisted", "b0dac9ba9c0890aada10be01339555d35855880f18b007b1fb88c69f3597677e", "Explicit bounded symbolic input domain in negative_released_full_slab_stays_unlisted; valid-state/resource premises are not derived by this admission."],
+]
+
+files."allocator/kani/slab_chain_steps.rs" = [
+  ["assume", "parameters", "18d288d5dc04f9c541696ba3fac8bf1224a5d31376fbf15a778c40c005a99203", "Explicit bounded symbolic input domain in parameters; valid-state/resource premises are not derived by this admission."],
+  ["assume", "allocation", "55fa4a3bd9005d06c0787e4a81eedae46bd6f3191e09e696742a383058240552", "Explicit bounded symbolic input domain in allocation; valid-state/resource premises are not derived by this admission."],
+  ["assume", "allocation", "792d30f30648ea3721d89e3c602b5450a04f68737b848046b6e848a0d37f0a63", "Explicit bounded symbolic input domain in allocation; valid-state/resource premises are not derived by this admission."],
+  ["assume", "allocation", "cd4c2da917b7970b1b7764b5a14c9cd5115385b287b2acb4152f781a4fbd491f", "Explicit bounded symbolic input domain in allocation; valid-state/resource premises are not derived by this admission."],
+  ["assume", "allocation", "7648399ea1a8cf7a9f26740892539f562be16e33da9f806b3d45f37d4f04e60b", "Explicit bounded symbolic input domain in allocation; valid-state/resource premises are not derived by this admission."],
+  ["assume", "allocation", "cd6c2928c1730763eff3f84a1bf22fa69ff882d116220a17fbc2db4f87e2da3c", "Explicit bounded symbolic input domain in allocation; valid-state/resource premises are not derived by this admission."],
+  ["assume", "release", "2239a832d7bb9010e035051f3cb52979ceb7ae56f36bd176eef19476ab5d8950", "Explicit bounded symbolic input domain in release; valid-state/resource premises are not derived by this admission."],
+  ["assume", "release", "19b5d1ae73dd5889a20e494a6fa57072b3d028dc95f2e2f5eaaf534840ccfc17", "Explicit bounded symbolic input domain in release; valid-state/resource premises are not derived by this admission."],
+  ["assume", "release", "55fa4a3bd9005d06c0787e4a81eedae46bd6f3191e09e696742a383058240552", "Explicit bounded symbolic input domain in release; valid-state/resource premises are not derived by this admission."],
+]
+
+files."allocator/kani/slab_release_boundary_support.rs" = [
+  ["assume", "boundary", "860035ca48d42330fefa0fd2fee881d289c9123a6b283f28b63d4d9d4f3b14f1", "Explicit bounded symbolic input domain in boundary; valid-state/resource premises are not derived by this admission."],
+]
+
+files."allocator/kani/slab_release_support.rs" = [
+  ["assume", "transition", "ddb5edc9455b3c78f1d3f99099a336ff6be99a027bb19333f5a64ccda4206460", "Explicit bounded symbolic input domain in transition; valid-state/resource premises are not derived by this admission."],
+  ["assume", "transition", "c0355f8f727e2ca86548405bd27404bf4a60d95fa8e81ee8b1f68bad34852e52", "Explicit bounded symbolic input domain in transition; valid-state/resource premises are not derived by this admission."],
+  ["assume", "transition", "f5b1b6a3b059eca3b6079f259987ca92839f3e7480b000e136f77fcffe29ebde", "Explicit bounded symbolic input domain in transition; valid-state/resource premises are not derived by this admission."],
+  ["assume", "transition", "7edce3f07bb67dda7ca5fab59f09ac7b1dc7d67b9c76e6dde1913e04b1abb5df", "Explicit bounded symbolic input domain in transition; valid-state/resource premises are not derived by this admission."],
+  ["assume", "transition", "11ca3041cab68989864d1dce7186d2071e3807e255b0fa2170b858356d3d3397", "Explicit bounded symbolic input domain in transition; valid-state/resource premises are not derived by this admission."],
+  ["assume", "transition", "16a52bd75dd501a266c446ca5cff686b82da54135ac31758d29df58bec73f1e6", "Explicit bounded symbolic input domain in transition; valid-state/resource premises are not derived by this admission."],
+  ["assume", "transition", "860035ca48d42330fefa0fd2fee881d289c9123a6b283f28b63d4d9d4f3b14f1", "Explicit bounded symbolic input domain in transition; valid-state/resource premises are not derived by this admission."],
+  ["assume", "transition", "e8afbd8acef4e7d8fd37a8797ed387cb55dca422f78ab9ee15afa6ffa9998476", "Explicit bounded symbolic input domain in transition; valid-state/resource premises are not derived by this admission."],
+]
+
+files."allocator/kani/slab_slot_support.rs" = [
+  ["assume", "transition", "7caaba9c8868660367106e4176a2803be3aa5ba47d073b63400ce5b8e3fa1529", "Explicit bounded symbolic input domain in transition; valid-state/resource premises are not derived by this admission."],
+  ["assume", "transition", "462e8bde6ce52e13819ce510e1b6b7d0e876380c5d2d19f69b6845fe69da3d01", "Explicit bounded symbolic input domain in transition; valid-state/resource premises are not derived by this admission."],
+  ["assume", "transition", "9f347fb59e9383b7fee80c0e786fd13328f73d3fea6baf0fe4af0ca2e8eca77d", "Explicit bounded symbolic input domain in transition; valid-state/resource premises are not derived by this admission."],
+  ["assume", "transition", "8f001d48e280dfdc071861fa97ad4b2186bcf89b6c69ae6c83df98ae033e1032", "Explicit bounded symbolic input domain in transition; valid-state/resource premises are not derived by this admission."],
+  ["assume", "transition", "16a52bd75dd501a266c446ca5cff686b82da54135ac31758d29df58bec73f1e6", "Explicit bounded symbolic input domain in transition; valid-state/resource premises are not derived by this admission."],
+  ["assume", "transition", "860035ca48d42330fefa0fd2fee881d289c9123a6b283f28b63d4d9d4f3b14f1", "Explicit bounded symbolic input domain in transition; valid-state/resource premises are not derived by this admission."],
+  ["assume", "transition", "59aa8051c9b80850dd7d4f661f5a072dc151120d6078933065dab22f53fea5e3", "Explicit bounded symbolic input domain in transition; valid-state/resource premises are not derived by this admission."],
+]
+
+files."allocator/kani/slab_support.rs" = [
+  ["assume", "coordinates", "e31ce726731be585c4c602c8a6a9404b556126b6845a34611436c5b6a887b2bb", "Explicit bounded symbolic input domain in coordinates; valid-state/resource premises are not derived by this admission."],
+  ["assume", "coordinates", "e5044c6b6106356a85bd71f75c569ceb812e56f0c78b630fd0a5bd0249cae29e", "Explicit bounded symbolic input domain in coordinates; valid-state/resource premises are not derived by this admission."],
+  ["assume", "coordinates", "f5d90ea9c12e8aa3a9b095b724c49021acb3cdbac2bf6ac18efb343316688977", "Explicit bounded symbolic input domain in coordinates; valid-state/resource premises are not derived by this admission."],
+]
+
+files."ashroot-integrity/contracts.rs" = [
+  ["assume", "initial", "f1f8f843b05a59188da37256fcb18c8e671c115ceaa979d697637b5d3210fe01", "Explicit bounded symbolic input domain in initial; valid-state/resource premises are not derived by this admission."],
+]
+
+files."ashroot-integrity/scalar.rs" = [
+  ["assume", "transition", "e74c6a68d6cc9b2a529fdc99a8b4ec5739eb8bf5b35484c46dfba59d7b65654c", "Explicit bounded symbolic input domain in transition; valid-state/resource premises are not derived by this admission."],
+  ["assume", "rejection", "e74c6a68d6cc9b2a529fdc99a8b4ec5739eb8bf5b35484c46dfba59d7b65654c", "Explicit bounded symbolic input domain in rejection; valid-state/resource premises are not derived by this admission."],
+]
+
+files."ashroot/creusot/stdlib.rs" = [
+  ["trusted", "contents", "add97408a819aa71886b379b9dd766f20d0de681f34c29c9336522861d234424", "Explicit standard map model operation contents; physical collection representation and ownership refinement remain open."],
+  ["extern_spec", "<module>", "ab88edb2b8cc71d7901ff1e3774c3140cf319b9f72b49b8b7f0c3bee38f22bd7", "Explicit standard-library specification block; library implementation correctness remains a supplied lower law."],
+]
+
+files."buddy-slab-span/owned.rs" = [
+  ["trusted", "page_parts_proof", "f2ccd41fa9c41d43ce36aa41d183800c062229f30373626b899370de5c00ddf5", "Native layout/provenance projection page_parts_proof; the caller supplies and retains the exclusive ultimate resource."],
+  ["trusted", "page_add", "3935b1727ceeaf0a137999a416f0bd3b53aa5cfe0aaccea0698dc66f4dd04b20", "Raw pointer-offset correspondence within supplied owned storage; it creates no allocation permission."],
+  ["trusted", "link_page_import", "b010eaa5093a09a12dbc78dc8b80a1b517a02d65ffb9ac158418d48465b95cdd", "Cross-verifier source import link_page_import; the runner qualifies its designated source producer and controls."],
+]
+
+files."engine-copy/workspace.attrs" = [
+  ["trusted", "<attribute-fragment>", "4518cec5388a634e80b93a7e8e6fd0dab1042beee08a5aa9995972636d031545", "Raw initialization/copy/slice bridge contract; supplied valid owned byte windows and caller frames remain required."],
+]
+
+files."executor-registry/kani/generation.rs" = [
+  ["assume", "actual_supplied_inline_generation_transition_and_retirement", "c732a0efe04e749194522b4c48b3c0650a7fe8f748f4dc2e50cc15ac296d2350", "Explicit bounded symbolic input domain in actual_supplied_inline_generation_transition_and_retirement; valid-state/resource premises are not derived by this admission."],
+  ["assume", "actual_supplied_overflow_generation_transition_and_retirement", "c732a0efe04e749194522b4c48b3c0650a7fe8f748f4dc2e50cc15ac296d2350", "Explicit bounded symbolic input domain in actual_supplied_overflow_generation_transition_and_retirement; valid-state/resource premises are not derived by this admission."],
+]
+
+files."hylix-coherence/kani/finish.rs" = [
+  ["assume", "actual_finish_writes_each_admitted_interval_once_and_clears_dirty", "947b24df04212e96a9ec53efc31a6f697aa597d4456409b7ef71f5aee157430b", "Explicit bounded symbolic input domain in actual_finish_writes_each_admitted_interval_once_and_clears_dirty; valid-state/resource premises are not derived by this admission."],
+]
+
+files."hylix-coherence/kani/mark.rs" = [
+  ["assume", "selected_repeated_mark_preserves_unique_resident_dirty_index", "5b58a88245ff866e0da67f9221fec8ff245d00eb9da7c788284b36678e7d533c", "Explicit bounded symbolic input domain in selected_repeated_mark_preserves_unique_resident_dirty_index; valid-state/resource premises are not derived by this admission."],
+  ["assume", "selected_repeated_mark_preserves_unique_resident_dirty_index", "397071de0e9157ee6f4af0831ca3c335c7904a57388858367b2615784a09ea2d", "Explicit bounded symbolic input domain in selected_repeated_mark_preserves_unique_resident_dirty_index; valid-state/resource premises are not derived by this admission."],
+]
+
+files."hylix-coherence/kani/remove.rs" = [
+  ["assume", "selected_detached_nonlast_remove_frames_pinned_neighbor", "b3466852d1141382f56b85159ab9b16ffcd55e230fbb6da4a4d2a516879ed32a", "Explicit bounded symbolic input domain in selected_detached_nonlast_remove_frames_pinned_neighbor; valid-state/resource premises are not derived by this admission."],
+]
+
+files."hylix-histories/creusot/stdlib.rs" = [
+  ["trusted", "map_new", "544068478c5f259b25d65b941a7c3bf393782e0a5f5b489590ff339ff17a6f9f", "Explicit standard map model operation map_new; physical collection representation and ownership refinement remain open."],
+  ["trusted", "map_get", "a4075ec15d506421acb12c13ef4e8cef9e8715642cee8e6f347c190af5f56d11", "Explicit standard map model operation map_get; physical collection representation and ownership refinement remain open."],
+  ["trusted", "map_insert", "8996949ebcf5c0df994d5b7819b3e280726275c37df4c6a5410384099c0d68ed", "Explicit standard map model operation map_insert; physical collection representation and ownership refinement remain open."],
+]
+
+files."hylix/kani/context_publication.rs" = [
+  ["assume", "actual_update_finishes_after_normal_and_returned_error", "b9824378b3297a96c47d758b39e4e26319c842139a880c425fc5129398b0930f", "Explicit bounded symbolic input domain in actual_update_finishes_after_normal_and_returned_error; valid-state/resource premises are not derived by this admission."],
+  ["assume", "actual_query_discards_and_cannot_obtain_mutable_storage", "b9824378b3297a96c47d758b39e4e26319c842139a880c425fc5129398b0930f", "Explicit bounded symbolic input domain in actual_query_discards_and_cannot_obtain_mutable_storage; valid-state/resource premises are not derived by this admission."],
+  ["assume", "actual_epoch_check_and_drop_have_exact_conditional_scalar_effect", "f445110ace5039085467b74c5c08ae9cba144927f677dbae5c917a4e0b7a20bd", "Explicit bounded symbolic input domain in actual_epoch_check_and_drop_have_exact_conditional_scalar_effect; valid-state/resource premises are not derived by this admission."],
+]
+
+files."hylix/kani/dirty_ranges.rs" = [
+  ["assume", "actual_segment_dirty_union_empty_and_clear", "c86100792c13ac9adef4ce1797851765e76f1de459a17d88a6fadf113a1bdb80", "Explicit bounded symbolic input domain in actual_segment_dirty_union_empty_and_clear; valid-state/resource premises are not derived by this admission."],
+  ["assume", "actual_segment_dirty_union_empty_and_clear", "04bb4ffc45c2ee756efaab3c147dc10750de6fb49121692decc0d5fd74d703b9", "Explicit bounded symbolic input domain in actual_segment_dirty_union_empty_and_clear; valid-state/resource premises are not derived by this admission."],
+  ["assume", "actual_segment_dirty_union_empty_and_clear", "397071de0e9157ee6f4af0831ca3c335c7904a57388858367b2615784a09ea2d", "Explicit bounded symbolic input domain in actual_segment_dirty_union_empty_and_clear; valid-state/resource premises are not derived by this admission."],
+]
+
+files."index-delta/creusot/stdlib.rs" = [
+  ["trusted", "contents", "add97408a819aa71886b379b9dd766f20d0de681f34c29c9336522861d234424", "Explicit standard map model operation contents; physical collection representation and ownership refinement remain open."],
+  ["extern_spec", "<module>", "d694bb64e2659f0c6a69f917f74fd03f4a2af48f752e0f8c2b676132ad1715a0", "Explicit standard-library specification block; library implementation correctness remains a supplied lower law."],
+]
+
+files."migration-builder/stdlib.rs" = [
+  ["extern_spec", "<module>", "2a35f52208ece5899107d1bc48c446f6e82ea7b6b67f1b20b50880ae44b0c240", "Explicit standard-library specification block; library implementation correctness remains a supplied lower law."],
+]
+
+files."migration-shape/stdlib.rs" = [
+  ["extern_spec", "<module>", "39d57d3a4943206605c5edd74d2298ab8d972be1edf05acd376a1785def89f54", "Explicit standard-library specification block; library implementation correctness remains a supplied lower law."],
+]
+
+files."migration-values/kani/values.rs" = [
+  ["assume", "actual_internal_tree_values_preserve_relation", "3c9a16bd09778fc87d430324958cfa8ad6ddd02623a4ddd6cdddcde802f96efb", "Explicit bounded symbolic input domain in actual_internal_tree_values_preserve_relation; valid-state/resource premises are not derived by this admission."],
+]
+
+files."minima-generations/kani/owners.rs" = [
+  ["assume", "selected_owner_reuse_and_exhaustion_preserve_neighbor", "d10febc3d615c5e5af3ea1879f26eb1d3c4e52a7cb814fd5d6fe70a085e9b832", "Explicit bounded symbolic input domain in selected_owner_reuse_and_exhaustion_preserve_neighbor; valid-state/resource premises are not derived by this admission."],
+]
+
+files."minima-generations/kani/slots.rs" = [
+  ["assume", "selected_block_retirement_preserves_owned_page_and_neighbor", "2cf9f3c9335f64639e1816f3e8760c187d63afb883a3aeaa821385a27dac60e6", "Explicit bounded symbolic input domain in selected_block_retirement_preserves_owned_page_and_neighbor; valid-state/resource premises are not derived by this admission."],
+  ["assume", "selected_reuse_reserves_metadata_without_publishing_zeroed_bytes", "d10febc3d615c5e5af3ea1879f26eb1d3c4e52a7cb814fd5d6fe70a085e9b832", "Explicit bounded symbolic input domain in selected_reuse_reserves_metadata_without_publishing_zeroed_bytes; valid-state/resource premises are not derived by this admission."],
+]
+
+files."minima-generations/kani/support.rs" = [
+  ["assume", "supplied_physical_image", "36ccc2461273c0275ded7129e811c4695cd1e83b4c14c699f59ac743e1e226a8", "Explicit bounded symbolic input domain in supplied_physical_image; valid-state/resource premises are not derived by this admission."],
+]
+
+files."minima-generations/kani/validation.rs" = [
+  ["assume", "actual_full_width_owner_validation_frames_tables", "70a11afa6e8bcb1f137e0bc341fbacc89ddd3382923ec1d9d9f3f2d118a9685b", "Explicit bounded symbolic input domain in actual_full_width_owner_validation_frames_tables; valid-state/resource premises are not derived by this admission."],
+]
+
+files."minima-pages/kani/borrow.rs" = [
+  ["assume", "supplied_borrow_image", "32a166126a1dbe3793cfc4e41c832fb88d97017d78fe90e6704f1b8994bc5cd4", "Explicit bounded symbolic input domain in supplied_borrow_image; valid-state/resource premises are not derived by this admission."],
+]
+
+files."minima-pages/kani/resources.rs" = [
+  ["assume", "supplied_image", "32a166126a1dbe3793cfc4e41c832fb88d97017d78fe90e6704f1b8994bc5cd4", "Explicit bounded symbolic input domain in supplied_image; valid-state/resource premises are not derived by this admission."],
+]
+
+files."minima-publication/kani/byte-clear.rs" = [
+  ["assume", "actual_complete_clear_zeroes_one_page_and_frames_its_neighbors", "532c254950043edca850b6e49a1de4a91376a9ec63149614d49736118f9cfbe9", "Explicit bounded symbolic input domain in actual_complete_clear_zeroes_one_page_and_frames_its_neighbors; valid-state/resource premises are not derived by this admission."],
+]
+
+files."minima-publication/kani/byte-support.rs" = [
+  ["assume", "write", "18c584fff1f2313a77cbd773345cd38137162ec6bf6cc4b588339b5ee266da79", "Explicit bounded symbolic input domain in write; valid-state/resource premises are not derived by this admission."],
+  ["assume", "image", "4cc2455bb72e5d88a65b8cff165a86ed4bf7ced16d0c6dd035ea89f63f96c5ed", "Explicit bounded symbolic input domain in image; valid-state/resource premises are not derived by this admission."],
+]
+
+files."minima-publication/kani/clear.rs" = [
+  ["assume", "actual_complete_clear_calls_cover_one_page_with_zero_sources", "532c254950043edca850b6e49a1de4a91376a9ec63149614d49736118f9cfbe9", "Explicit bounded symbolic input domain in actual_complete_clear_calls_cover_one_page_with_zero_sources; valid-state/resource premises are not derived by this admission."],
+]
+
+files."minima-publication/kani/collection.rs" = [
+  ["assume", "actual_claim_pages_calls_clear_before_collection_publication", "ac102530c0c489f20f02f1230d88b6acf1f036994537e2a617120ca539bb7bae", "Explicit bounded symbolic input domain in actual_claim_pages_calls_clear_before_collection_publication; valid-state/resource premises are not derived by this admission."],
+]
+
+files."minima-publication/kani/linear.rs" = [
+  ["assume", "actual_claim_pages_calls_clear_before_hylix_publication", "ac102530c0c489f20f02f1230d88b6acf1f036994537e2a617120ca539bb7bae", "Explicit bounded symbolic input domain in actual_claim_pages_calls_clear_before_hylix_publication; valid-state/resource premises are not derived by this admission."],
+]
+
+files."minima-publication/kani/rejected.rs" = [
+  ["assume", "actual_capacity_preflight_refuses_before_any_reserve_clear_or_publication", "9e05d37ab6f6290e6f3a3b3087de6f526640f56fd0121c3947a8871d0e7d3447", "Explicit bounded symbolic input domain in actual_capacity_preflight_refuses_before_any_reserve_clear_or_publication; valid-state/resource premises are not derived by this admission."],
+]
+
+files."minima-publication/kani/support.rs" = [
+  ["assume", "write", "18c584fff1f2313a77cbd773345cd38137162ec6bf6cc4b588339b5ee266da79", "Explicit bounded symbolic input domain in write; valid-state/resource premises are not derived by this admission."],
+]
+
+files."minima-wrappers/creusot/stdlib.rs" = [
+  ["extern_spec", "<module>", "53cf1490ca01cb0b02ca9f79984fa39ccf973ab8a78f57597eb0881e0361fc9d", "Explicit standard-library specification block; library implementation correctness remains a supplied lower law."],
+  ["extern_spec", "<module>", "910c846249199311085688b7757f5e07eb61af7f5f15d7b894d4707f750ebc32", "Explicit standard-library specification block; library implementation correctness remains a supplied lower law."],
+]
+
+files."minima-wrappers/kani/support.rs" = [
+  ["assume", "supplied", "86f05559a583d4f87cbb3886919840d19c2b341e425e461894dda467f0bdd198", "Explicit bounded symbolic input domain in supplied; valid-state/resource premises are not derived by this admission."],
+]
+
+files."nyxus-allocator-entry/creusot/tail.rs" = [
+  ["trusted", "layout_size", "bd35449133c296c0fcd2dbadc72d11837dfb68a3f103b52c62187787a35863b2", "Pinned standard Layout accessor semantics; allocation ownership and layout validity remain separate premises."],
+  ["extern_spec", "<module>", "ab8f3f6a7acc97c239649fb937dcbc8a906c6daa4853301a6db0c0758a6a6047", "Explicit standard-library specification block; library implementation correctness remains a supplied lower law."],
+  ["trusted", "add_bytes", "ae288c2a8b0dbf922a0bc4472151d1b51b1896f4085022733275080db280eb73", "Raw pointer-offset correspondence within supplied owned storage; it creates no allocation permission."],
+  ["trusted", "write_bytes", "93c5524f4339821ae7e8ea9a5ab922be6a9f2a02352532e8f18f4cf948e29695", "Raw initialization/copy/slice bridge contract; supplied valid owned byte windows and caller frames remain required."],
+  ["trusted", "slice_proof", "411037b812c0359355ffb555cd2c7fdb6df97e626751257f13eef05f248e28bd", "Raw initialization/copy/slice bridge contract; supplied valid owned byte windows and caller frames remain required."],
+]
+
+files."packed-nodes/creusot/stdlib.rs" = [
+  ["extern_spec", "<module>", "c43490fd345ee5d82a996503e383cae2d3182f07afff812ab253a2459d8460a5", "Explicit standard-library specification block; library implementation correctness remains a supplied lower law."],
+]
+
+files."page-pool/creusot/control.rs" = [
+  ["trusted", "read_proof", "9fee6af2c23b7e4f61c4c0fc8f16ceeea80c71cfd5541c9d4cc4c8e4cef6c6a8", "Explicit native/provider primitive read_proof; built-in world authority, raw provenance and library semantics remain supplied."],
+  ["trusted", "write_proof", "2858acc9219d1ea1ad547dbc0c1f52fd70564e6d97c971fcae477d36da4a151a", "Explicit native/provider primitive write_proof; built-in world authority, raw provenance and library semantics remain supplied."],
+]
+
+files."page-pool/creusot/counting.rs" = [
+  ["trusted", "count_ones", "5706808c62de1afcb625f486433fe4140240de5af72c7fcf59d44079e99340f1", "Cross-verifier scalar contract supplied by the source-bound Kani population/rounding producer."],
+  ["trusted", "ceil32", "4083a4a49137872ca7fe84d3461bf3863f9b2cb7f6497ffb5d8a5f22f186873f", "Cross-verifier scalar contract supplied by the source-bound Kani population/rounding producer."],
+]
+
+files."page-pool/creusot/equality.rs" = [
+  ["trusted", "owner_eq", "bbedd2f0f141829c681cadbf73d63b93b4f0172ba1000806969e218ed568b630", "Cross-verifier comparison contract; consumers refresh the exact source-bound Kani producer before use."],
+  ["trusted", "owner_ne", "b75493c156c5eed101d306d2ecdfa19ea01f434543a4e4f5fd55a23d753a30cb", "Cross-verifier comparison contract; consumers refresh the exact source-bound Kani producer before use."],
+  ["trusted", "run_eq", "eabed9578117ec567a33779a1a3a0a83d96ecb037bc092c725d546486d3bb9dc", "Cross-verifier comparison contract; consumers refresh the exact source-bound Kani producer before use."],
+  ["trusted", "run_ne", "feec5486e7c53cbaf83a2bbe8ecd3316ad0513054c28da7fdafdbdf91df7ede3", "Cross-verifier comparison contract; consumers refresh the exact source-bound Kani producer before use."],
+]
+
+files."page-pool/creusot/equality_targets.rs" = [
+  ["trusted", "owner_eq", "bfe17d7550e4f50e5f4660614f607a10582b8d90ddcd55f0ff830bdfb4eb1592", "Uncalled source erasure target; checked consumers use the independently Kani-gated comparison wrapper."],
+  ["trusted", "owner_ne", "d7fa6f059228d8ffcf5e512be4dde85d22f3fe53850fdad64134a6fa453ad863", "Uncalled source erasure target; checked consumers use the independently Kani-gated comparison wrapper."],
+  ["trusted", "run_eq", "371e3cfec4b9fccfc64e1bce80d53fb68d7a617bfe2fbcf2007dd7d4ed2ed884", "Uncalled source erasure target; checked consumers use the independently Kani-gated comparison wrapper."],
+  ["trusted", "run_ne", "4f7c2b45081e5ddfc8dee83a1201a137f496ba41281d98dfa371b300435b2b61", "Uncalled source erasure target; checked consumers use the independently Kani-gated comparison wrapper."],
+]
+
+files."page-pool/creusot/initialize.rs" = [
+  ["extern_spec", "<module>", "54976e0f5df9f468752f2ee3258694a23dd89d39aee630f252cb3b5d1dd2b371", "Explicit standard-library specification block; library implementation correctness remains a supplied lower law."],
+]
+
+files."page-pool/creusot/option_equality.rs" = [
+  ["trusted", "option_run_eq", "f7899cfccfc056d708e1e5b383d9f122d94f517dd65a637575979d70afa3ae7f", "Cross-verifier comparison contract; consumers refresh the exact source-bound Kani producer before use."],
+  ["trusted", "option_run_ne", "ff3f7c91ed54f4d269a9599190aa03802d297ab65c950a5e09c9f0835b582ef5", "Cross-verifier comparison contract; consumers refresh the exact source-bound Kani producer before use."],
+]
+
+files."page-pool/creusot/option_equality_targets.rs" = [
+  ["trusted", "option_run_eq", "f192deb1083385f3fa21735212701a3f30f00460c6adc086b91a994369e02ada", "Uncalled source erasure target; checked consumers use the independently Kani-gated comparison wrapper."],
+  ["trusted", "option_run_ne", "af1394b4407dc45d6553b0d16514c6ac4fa79e43ee9408a86c24da658e1719a4", "Uncalled source erasure target; checked consumers use the independently Kani-gated comparison wrapper."],
+]
+
+files."page-pool/creusot/provider.rs" = [
+  ["trusted", "observed_pages", "dc8d3a7be61885a6876c867099b936fe7ecfa3d9b47cc6d0aca2e251b1c41404", "Explicit native/provider primitive observed_pages; built-in world authority, raw provenance and library semantics remain supplied."],
+  ["trusted", "grow_pages", "13f1b2d91e0be73958066f76b78029950d0bd3a9641f8c36d2b1913a989c22c3", "Explicit native/provider primitive grow_pages; built-in world authority, raw provenance and library semantics remain supplied."],
+  ["trusted", "observed_control_ptr", "890f81868b2e2b895d06210f989d312899d2871e48cc6772428706be53d4bc53", "Explicit native/provider primitive observed_control_ptr; built-in world authority, raw provenance and library semantics remain supplied."],
+  ["trusted", "control_add", "bd676dc93ce42b8d736174867d83847ac5486facd2dbeeb5c60aedc05b4f4bc6", "Explicit native/provider primitive control_add; built-in world authority, raw provenance and library semantics remain supplied."],
+  ["trusted", "zero_metadata", "c1876039549967ac387c27e092f62c11aa4a7cc7792c16f85db4c35a083fa190", "Explicit native/provider primitive zero_metadata; built-in world authority, raw provenance and library semantics remain supplied."],
+  ["trusted", "zero_payload", "645722c5c39bda51cdfbbc3aaa8037f019fa6c0c54ec444d010e93327b465a73", "Explicit native/provider primitive zero_payload; built-in world authority, raw provenance and library semantics remain supplied."],
+]
+
+files."page-pool/kani/src/lib.rs" = [
+  ["assume", "symbolic_probe", "8870656512bd452247841a81b6b95bc4f460116943adfb8a8b0a00a25b5b90b7", "Explicit bounded symbolic input domain in symbolic_probe; valid-state/resource premises are not derived by this admission."],
+  ["assume", "symbolic_count", "dd6038dcc2a8a6df33bdb071ade6bfae1b390a24bfe8049a4729e93dc012a570", "Explicit bounded symbolic input domain in symbolic_count; valid-state/resource premises are not derived by this admission."],
+  ["assume", "recovery_reclaims_only_runtime_and_preserves_store_control_and_roots", "64f7ed1177acd960de38a9a6d30519f50608a757c6861b53adbc25c24fd76d4c", "Explicit bounded symbolic input domain in recovery_reclaims_only_runtime_and_preserves_store_control_and_roots; valid-state/resource premises are not derived by this admission."],
+]
+
+files."physical/kani/windows.rs" = [
+  ["assume", "offset", "55494d57c9472ec762345adb23733c3eecc9c2b8d4374413d7a4f52f1cd7b34e", "Explicit bounded symbolic input domain in offset; valid-state/resource premises are not derived by this admission."],
+  ["assume", "aligned_write_refines_three_word_image", "2cbce18e82d74c5cfacb600255f6a3e5c06db87834e869365780e30c4643ec34", "Explicit bounded symbolic input domain in aligned_write_refines_three_word_image; valid-state/resource premises are not derived by this admission."],
+]
+
+files."platform/kani/positive.rs" = [
+  ["assume", "actual_run_byte_geometry", "fd417f099caa1f8bcf7825e8acce8ea91a3b52bf735a0261bcdd0eb912ebe6cc", "Explicit bounded symbolic input domain in actual_run_byte_geometry; valid-state/resource premises are not derived by this admission."],
+  ["assume", "actual_run_byte_geometry", "eb096c5d458a1b7706d8b9d0b15607ef7301fd098f42472249386ae1e2d7bf54", "Explicit bounded symbolic input domain in actual_run_byte_geometry; valid-state/resource premises are not derived by this admission."],
+  ["assume", "ensure_contract", "5cbeb4167683fbc013f1a219c06c3221356c52a7896e5aa5979e2ea04ee99263", "Explicit bounded symbolic input domain in ensure_contract; valid-state/resource premises are not derived by this admission."],
+  ["assume", "ensure_contract", "f367452f3d743458a6e702e74d8eaf643092b0f58b5066ce01517936848676b0", "Explicit bounded symbolic input domain in ensure_contract; valid-state/resource premises are not derived by this admission."],
+  ["assume", "backing_contract", "5cbeb4167683fbc013f1a219c06c3221356c52a7896e5aa5979e2ea04ee99263", "Explicit bounded symbolic input domain in backing_contract; valid-state/resource premises are not derived by this admission."],
+  ["assume", "backing_contract", "8e8402017214399dcdcded1e7b5bff4392691b88377e562cc03294f71c4bc9a2", "Explicit bounded symbolic input domain in backing_contract; valid-state/resource premises are not derived by this admission."],
+  ["assume", "actual_empty_vec_backing_nonallocating_paths", "9e267544b40d55059390aa661b4c04dfca8967b8eeec30aaa333b7559d9c6541", "Explicit bounded symbolic input domain in actual_empty_vec_backing_nonallocating_paths; valid-state/resource premises are not derived by this admission."],
+]
+
+files."platform/kani/target_width_negative.rs" = [
+  ["assume", "negative_header_width_always_lossless", "8d6e02aa59c975a8f6e5e093baf74bf09d5e7f19e62f7be6c722269d59e07490", "Explicit bounded symbolic input domain in negative_header_width_always_lossless; valid-state/resource premises are not derived by this admission."],
+]
+
+files."platform/kani/wasm_authority.rs" = [
+  ["assume", "history", "de0ada4f547111c8ab04db37d3ea80ec03d844219ba987e33282c560cee41635", "Explicit bounded symbolic input domain in history; valid-state/resource premises are not derived by this admission."],
+]
+
+files."provider/creusot/borrowed_backing.rs" = [
+  ["trusted", "control_ptr", "31a42035e0325dabdb24e9114532742f238a0d9816dba0411eaf68ea4e96508b", "Explicit native/provider primitive control_ptr; built-in world authority, raw provenance and library semantics remain supplied."],
+  ["trusted", "pages", "98477113b6f397b4317f6a3a77607b4fe1662b26ee636c15db5f71e334b3b873", "Explicit native/provider primitive pages; built-in world authority, raw provenance and library semantics remain supplied."],
+  ["trusted", "grow_to", "1f210733c97c7d3e56f9611b6e20f16516778f1ad804e5188f629922b4b6bcdf", "Explicit native/provider primitive grow_to; built-in world authority, raw provenance and library semantics remain supplied."],
+  ["trusted", "zero", "beaf5ccf8b6528d7d370ac4ccc327c3dea7652ebdd726b1235e0a48205423b6d", "Explicit native/provider primitive zero; built-in world authority, raw provenance and library semantics remain supplied."],
+]
+
+files."provider/creusot/copy_fill.rs" = [
+  ["extern_spec", "<module>", "42e61a3666606a5cf2b35490dae415214dbb51b5a68774b411dac0548b7c5d69", "Explicit standard-library specification block; library implementation correctness remains a supplied lower law."],
+]
+
+files."provider/creusot/vec_bounds_query.rs" = [
+  ["extern_spec", "<module>", "54eae3a05abcaa12ffc899e1d3de7471e44ef92c23ba5227bbfe21b80c4d84fd", "Explicit standard-library specification block; library implementation correctness remains a supplied lower law."],
+  ["trusted", "read_query", "a109eee5eecd561248c5ba66826abf5152c5c9550a42c2657750a6132f9d6d32", "Explicit native/provider primitive read_query; built-in world authority, raw provenance and library semantics remain supplied."],
+]
+
+files."provider/kani/native_callbacks.rs" = [
+  ["assume", "wrong_sized_retained_image_rejects_without_changing_owner", "d26558d04925e70847cda579c095031bdc1176051ec8bbb15ee787cfbbf968d0", "Explicit bounded symbolic input domain in wrong_sized_retained_image_rejects_without_changing_owner; valid-state/resource premises are not derived by this admission."],
+]
+
+files."provider/kani/native_callbacks_dense.rs" = [
+  ["assume", "actual_dense_callback_reads_owned_windows_and_returns_result", "ba18b17380c179beea1c984c52727ef5aa6e357b2105164c995f216dd5e18a21", "Explicit bounded symbolic input domain in actual_dense_callback_reads_owned_windows_and_returns_result; valid-state/resource premises are not derived by this admission."],
+  ["assume", "actual_dense_callback_frames_loans_rejoins_owner_and_returns_error", "368d7a4c3c89514b030183120c8a2cb2e3d251f46d0f965639615ba575e8f37d", "Explicit bounded symbolic input domain in actual_dense_callback_frames_loans_rejoins_owner_and_returns_error; valid-state/resource premises are not derived by this admission."],
+  ["assume", "actual_dense_callback_frames_loans_rejoins_owner_and_returns_error", "cb796b93818d00612461661ae90d4da48470e6275c1406686cdcaaa90067e3e8", "Explicit bounded symbolic input domain in actual_dense_callback_frames_loans_rejoins_owner_and_returns_error; valid-state/resource premises are not derived by this admission."],
+]
+
+files."regions/kani/retained_regions.rs" = [
+  ["assume", "dense_constructor_and_read_projection", "5b18964777e6cff37902d99b9be781084295ae6d1237c3771be4da26c41168d5", "Explicit bounded symbolic input domain in dense_constructor_and_read_projection; valid-state/resource premises are not derived by this admission."],
+  ["assume", "sparse_read_checks_exact_callback_and_copy", "5b18964777e6cff37902d99b9be781084295ae6d1237c3771be4da26c41168d5", "Explicit bounded symbolic input domain in sparse_read_checks_exact_callback_and_copy; valid-state/resource premises are not derived by this admission."],
+  ["assume", "dense_mutable_range_has_exact_effect_and_frame", "4db9f042f9f0a67389fdbb113300abad65b52f4307b9787e39d8e1928838a12d", "Explicit bounded symbolic input domain in dense_mutable_range_has_exact_effect_and_frame; valid-state/resource premises are not derived by this admission."],
+  ["assume", "sparse_mutation_preserves_shared_hole_and_owner", "4da318c2a7682ffb19277a617a7a413344527fa963a399da04ef8d667232ef87", "Explicit bounded symbolic input domain in sparse_mutation_preserves_shared_hole_and_owner; valid-state/resource premises are not derived by this admission."],
+  ["assume", "sparse_mutation_preserves_shared_hole_and_owner", "4db9f042f9f0a67389fdbb113300abad65b52f4307b9787e39d8e1928838a12d", "Explicit bounded symbolic input domain in sparse_mutation_preserves_shared_hole_and_owner; valid-state/resource premises are not derived by this admission."],
+  ["assume", "safe_index_projections_keep_sparse_authority", "8a17c14b547d7306682300b6669c2a8cf3f506eee8a6776e5956fabcaefe606c", "Explicit bounded symbolic input domain in safe_index_projections_keep_sparse_authority; valid-state/resource premises are not derived by this admission."],
+  ["assume", "safe_index_projections_keep_sparse_authority", "f875f254a587b189f7647c920eefc117295cc445662a2cc30b3b8455d4addecb", "Explicit bounded symbolic input domain in safe_index_projections_keep_sparse_authority; valid-state/resource premises are not derived by this admission."],
+  ["assume", "safe_index_projections_keep_sparse_authority", "4db9f042f9f0a67389fdbb113300abad65b52f4307b9787e39d8e1928838a12d", "Explicit bounded symbolic input domain in safe_index_projections_keep_sparse_authority; valid-state/resource premises are not derived by this admission."],
+]
+
+files."slab-tickets/owned.rs" = [
+  ["trusted", "ticket_parts_proof", "f2a7e270d66138a32320f185ee730ed69458410f68135584ef2e4923b2d98f2f", "Native layout/provenance projection ticket_parts_proof; the caller supplies and retains the exclusive ultimate resource."],
+  ["trusted", "cell_add", "5a54333d75e9a043f33d0ec925d04250384029ca98e9740e5927c320adea3448", "Raw pointer-offset correspondence within supplied owned storage; it creates no allocation permission."],
+  ["trusted", "read_link", "dac2deb340f245fa3539e2b5f8d6612c65d145f0f8cd6bcad196ea81b65b9d41", "Raw free-link memory primitive; the caller supplies initialized typed-slot permissions and exact framing."],
+  ["trusted", "write_link", "b339a7a3d7542366b6ce22cc339d1e131e693c1ff63dcb6b3f99ba1caa1d8393", "Raw free-link memory primitive; the caller supplies initialized typed-slot permissions and exact framing."],
+  ["trusted", "link_import", "84eb8fc33178840da84c6324d2a3c97f5c1e39e620984125a105779d04f8eb65", "Cross-verifier source import link_import; the runner qualifies its designated source producer and controls."],
+]
+
+files."sparse-callbacks/creusot/stdlib.rs" = [
+  ["extern_spec", "<module>", "39b9824f2900b594f9fdcae1a9089fd93c1e13df7b0094e9decca03461ee7dd1", "Explicit standard-library specification block; library implementation correctness remains a supplied lower law."],
+]
+
+files."sparse-callbacks/kani/leaves.rs" = [
+  ["assume", "actual_direct_dense_reads_full_native_range_arithmetic", "4d8d45a78b84337de4945e210da2967c20e867dd8739e8c2cea23cdc41bd484d", "Explicit bounded symbolic input domain in actual_direct_dense_reads_full_native_range_arithmetic; valid-state/resource premises are not derived by this admission."],
+  ["assume", "actual_direct_dense_reads_full_native_range_arithmetic", "cb796b93818d00612461661ae90d4da48470e6275c1406686cdcaaa90067e3e8", "Explicit bounded symbolic input domain in actual_direct_dense_reads_full_native_range_arithmetic; valid-state/resource premises are not derived by this admission."],
+  ["assume", "actual_direct_dense_mutation_returns_error_and_rejoins_owner", "cb796b93818d00612461661ae90d4da48470e6275c1406686cdcaaa90067e3e8", "Explicit bounded symbolic input domain in actual_direct_dense_mutation_returns_error_and_rejoins_owner; valid-state/resource premises are not derived by this admission."],
+]
+
+files."sparse-payload/kani/query.rs" = [
+  ["assume", "actual_query_prefix_policy", "a7922e44fcb4c71b3afe1add39bc234acef02fc22d94993542b73709595784fa", "Explicit bounded symbolic input domain in actual_query_prefix_policy; valid-state/resource premises are not derived by this admission."],
+]
+
+files."stable-authority/kani/leases.rs" = [
+  ["assume", "actual_view_drop_reacquire_returns_same_owned_provider", "b9824378b3297a96c47d758b39e4e26319c842139a880c425fc5129398b0930f", "Explicit bounded symbolic input domain in actual_view_drop_reacquire_returns_same_owned_provider; valid-state/resource premises are not derived by this admission."],
+  ["assume", "actual_live_view_refuses_return_and_pins_provider", "b9824378b3297a96c47d758b39e4e26319c842139a880c425fc5129398b0930f", "Explicit bounded symbolic input domain in actual_live_view_refuses_return_and_pins_provider; valid-state/resource premises are not derived by this admission."],
+]
+
+files."stable/kani/adapter.rs" = [
+  ["assume", "actual_adapter_exclusive_growth", "2c91b303ae4b2a7b4c856213755bb0a696a22494433b1fc635412ec3043007f5", "Explicit bounded symbolic input domain in actual_adapter_exclusive_growth; valid-state/resource premises are not derived by this admission."],
+]
+
+files."stable/kani/bad_consumer.rs" = [
+  ["kani-contract", "negative_bad_consumer", "bb86b5d1045f8efd281adfdbe448002004c6ab9b474deb06d83793a84ddbf5c5", "Declared contract fixture for negative_bad_consumer; producer/consumer eligibility remains checked by its component runner."],
+]
+
+files."stable/kani/bad_producer.rs" = [
+  ["kani-contract", "wrong_growth", "d3247d71934b1ee8c212d35a5fcdf90cf3f53d2d9b95d49ccdad18876692200f", "Declared contract fixture for wrong_growth; producer/consumer eligibility remains checked by its component runner."],
+  ["kani-contract", "wrong_growth", "d3247d71934b1ee8c212d35a5fcdf90cf3f53d2d9b95d49ccdad18876692200f", "Declared contract fixture for wrong_growth; producer/consumer eligibility remains checked by its component runner."],
+]
+
+files."stable/kani/bytes.rs" = [
+  ["assume", "stable64_scalar_operands", "ae80b636d80f3a2e606bb2949772b3a719557461eaa24c42aa978e16409ecf1f", "Explicit bounded symbolic input domain in stable64_scalar_operands; valid-state/resource premises are not derived by this admission."],
+  ["assume", "actual_read_window", "9151a9e53a99641b80ca72bd41ffcb83cd805d883b2eb2bfc78370dc665a8dc8", "Explicit bounded symbolic input domain in actual_read_window; valid-state/resource premises are not derived by this admission."],
+  ["assume", "actual_read_window", "b1c8ef21bf37bc1b7029ad4b34b72074297bd6695d5c77bab37a3797ef998bcf", "Explicit bounded symbolic input domain in actual_read_window; valid-state/resource premises are not derived by this admission."],
+  ["assume", "actual_read_window", "7c4c6b1a08b1698f1014c35b63e58377ec4f0052aaf52906923124373df62068", "Explicit bounded symbolic input domain in actual_read_window; valid-state/resource premises are not derived by this admission."],
+  ["assume", "actual_read_window", "02ae9c5d21cc5395d1ac2f54a5b8486c4d04e45289d759bd03b74a74fe35dae8", "Explicit bounded symbolic input domain in actual_read_window; valid-state/resource premises are not derived by this admission."],
+  ["assume", "actual_read_window", "b38cc04728d5df1def0ff5851e49eebaa8c6b0951d9d25291974b378da5d544f", "Explicit bounded symbolic input domain in actual_read_window; valid-state/resource premises are not derived by this admission."],
+  ["assume", "actual_write_window", "9151a9e53a99641b80ca72bd41ffcb83cd805d883b2eb2bfc78370dc665a8dc8", "Explicit bounded symbolic input domain in actual_write_window; valid-state/resource premises are not derived by this admission."],
+  ["assume", "actual_write_window", "b1c8ef21bf37bc1b7029ad4b34b72074297bd6695d5c77bab37a3797ef998bcf", "Explicit bounded symbolic input domain in actual_write_window; valid-state/resource premises are not derived by this admission."],
+  ["assume", "actual_write_window", "7c4c6b1a08b1698f1014c35b63e58377ec4f0052aaf52906923124373df62068", "Explicit bounded symbolic input domain in actual_write_window; valid-state/resource premises are not derived by this admission."],
+  ["assume", "actual_write_window", "13b1031be08ed5c93d82236f17645d5d6c7932385ecd4e747ce1ee1c37d9e02e", "Explicit bounded symbolic input domain in actual_write_window; valid-state/resource premises are not derived by this admission."],
+  ["assume", "actual_invalid_io_frames", "e040a18be5f77120e5ecbf7d204810816534395b54b8cd6c552dc9c733d73a98", "Explicit bounded symbolic input domain in actual_invalid_io_frames; valid-state/resource premises are not derived by this admission."],
+  ["assume", "actual_invalid_io_frames", "f5c0b2ba707d14ddaf594001a003324bf0f51ec1051faab04edaa521307808fa", "Explicit bounded symbolic input domain in actual_invalid_io_frames; valid-state/resource premises are not derived by this admission."],
+  ["assume", "actual_invalid_io_frames", "70241fe2303de5d40b24098ed14eaa17afccc912aef570e95cf3df95bc2bc7e8", "Explicit bounded symbolic input domain in actual_invalid_io_frames; valid-state/resource premises are not derived by this admission."],
+  ["assume", "actual_invalid_io_frames", "1966e5b7be7ca5d6d308eaa5dcdbb81bab3a7798b58d3a7dc1e9d7e85aa8eb65", "Explicit bounded symbolic input domain in actual_invalid_io_frames; valid-state/resource premises are not derived by this admission."],
+  ["assume", "actual_empty_zero_capacity", "13b1031be08ed5c93d82236f17645d5d6c7932385ecd4e747ce1ee1c37d9e02e", "Explicit bounded symbolic input domain in actual_empty_zero_capacity; valid-state/resource premises are not derived by this admission."],
+]
+
+files."stable/kani/capacity.rs" = [
+  ["kani-contract", "construct", "f99ad3ee74f57ff6101ac85392640274b66daa6bc6caa17cfd45b5bad4ba6434", "Declared contract fixture for construct; producer/consumer eligibility remains checked by its component runner."],
+  ["kani-contract", "growth", "a518206260f8d7a8f38708acdc42b6c211c4dea72adb5445630c43a834e36b70", "Declared contract fixture for growth; producer/consumer eligibility remains checked by its component runner."],
+  ["kani-contract", "growth", "a518206260f8d7a8f38708acdc42b6c211c4dea72adb5445630c43a834e36b70", "Declared contract fixture for growth; producer/consumer eligibility remains checked by its component runner."],
+  ["assume", "growth_contract", "2c91b303ae4b2a7b4c856213755bb0a696a22494433b1fc635412ec3043007f5", "Explicit bounded symbolic input domain in growth_contract; valid-state/resource premises are not derived by this admission."],
+  ["kani-contract", "cache_client_uses_checked_contracts", "2ce4aa52c5722cdd1559b8c6c5f05f501a93d3ebdda83f7bbe48dbc34cf5480c", "Declared contract fixture for cache_client_uses_checked_contracts; producer/consumer eligibility remains checked by its component runner."],
+  ["kani-contract", "cache_client_uses_checked_contracts", "2ce4aa52c5722cdd1559b8c6c5f05f501a93d3ebdda83f7bbe48dbc34cf5480c", "Declared contract fixture for cache_client_uses_checked_contracts; producer/consumer eligibility remains checked by its component runner."],
+]
+
+files."stable/kani/direct.rs" = [
+  ["assume", "actual_growth_full_domain", "2c91b303ae4b2a7b4c856213755bb0a696a22494433b1fc635412ec3043007f5", "Explicit bounded symbolic input domain in actual_growth_full_domain; valid-state/resource premises are not derived by this admission."],
+]
+
+files."stable/kani/stable_io.rs" = [
+  ["assume", "symbolic_native_copy_qualification", "9339edc36b50f5b752317a72add20842d8702e5ec8de7988a970ad196cacceb7", "Explicit bounded symbolic input domain in symbolic_native_copy_qualification; valid-state/resource premises are not derived by this admission."],
+  ["assume", "symbolic_native_copy_qualification", "ed8d189090ed0529c3058f9779fd583575bdb2c578d4c224056f7bc0ba4609ef", "Explicit bounded symbolic input domain in symbolic_native_copy_qualification; valid-state/resource premises are not derived by this admission."],
+  ["assume", "symbolic_native_copy_qualification", "c9008ec9cf6922bbac43a892828319ac3af8bca2a34cfd1d278b372271ac7fb1", "Explicit bounded symbolic input domain in symbolic_native_copy_qualification; valid-state/resource premises are not derived by this admission."],
+  ["assume", "actual_read_symbolic_length", "e040a18be5f77120e5ecbf7d204810816534395b54b8cd6c552dc9c733d73a98", "Explicit bounded symbolic input domain in actual_read_symbolic_length; valid-state/resource premises are not derived by this admission."],
+  ["assume", "actual_read_symbolic_length", "c67152fde67b202bb98fed613c576c186ee31201e57af93ab5748cc80a78a215", "Explicit bounded symbolic input domain in actual_read_symbolic_length; valid-state/resource premises are not derived by this admission."],
+  ["assume", "actual_read_symbolic_length", "9339edc36b50f5b752317a72add20842d8702e5ec8de7988a970ad196cacceb7", "Explicit bounded symbolic input domain in actual_read_symbolic_length; valid-state/resource premises are not derived by this admission."],
+  ["assume", "actual_read_symbolic_length", "4f5f3c5b03adfe63ad45ce75345735de51b08463883be20677368b858eb71258", "Explicit bounded symbolic input domain in actual_read_symbolic_length; valid-state/resource premises are not derived by this admission."],
+  ["assume", "actual_read_symbolic_length", "0319fbe15bb71d75cca8da69a2e36366250e1093d35ed289e69b84536da45e7d", "Explicit bounded symbolic input domain in actual_read_symbolic_length; valid-state/resource premises are not derived by this admission."],
+  ["assume", "actual_write_symbolic_length", "e040a18be5f77120e5ecbf7d204810816534395b54b8cd6c552dc9c733d73a98", "Explicit bounded symbolic input domain in actual_write_symbolic_length; valid-state/resource premises are not derived by this admission."],
+  ["assume", "actual_write_symbolic_length", "c67152fde67b202bb98fed613c576c186ee31201e57af93ab5748cc80a78a215", "Explicit bounded symbolic input domain in actual_write_symbolic_length; valid-state/resource premises are not derived by this admission."],
+  ["assume", "actual_write_symbolic_length", "d8dfd271e4eae53265555ded68e330094054cc541260f221fb0903e6299c891c", "Explicit bounded symbolic input domain in actual_write_symbolic_length; valid-state/resource premises are not derived by this admission."],
+  ["assume", "actual_write_symbolic_length", "1ae848f2f3695b49f64ac97df90c8127ddea2d4cfd9953fbb23e88286c424fe6", "Explicit bounded symbolic input domain in actual_write_symbolic_length; valid-state/resource premises are not derived by this admission."],
+  ["assume", "actual_symbolic_write_then_read", "e040a18be5f77120e5ecbf7d204810816534395b54b8cd6c552dc9c733d73a98", "Explicit bounded symbolic input domain in actual_symbolic_write_then_read; valid-state/resource premises are not derived by this admission."],
+  ["assume", "actual_symbolic_write_then_read", "c67152fde67b202bb98fed613c576c186ee31201e57af93ab5748cc80a78a215", "Explicit bounded symbolic input domain in actual_symbolic_write_then_read; valid-state/resource premises are not derived by this admission."],
+  ["assume", "actual_symbolic_write_then_read", "9339edc36b50f5b752317a72add20842d8702e5ec8de7988a970ad196cacceb7", "Explicit bounded symbolic input domain in actual_symbolic_write_then_read; valid-state/resource premises are not derived by this admission."],
+  ["assume", "actual_symbolic_write_then_read", "234841e084bdc983c7516d542849442ac0ec65e6ff5361fbff1b3422d3ec1a44", "Explicit bounded symbolic input domain in actual_symbolic_write_then_read; valid-state/resource premises are not derived by this admission."],
+  ["assume", "actual_symbolic_write_then_read", "c9008ec9cf6922bbac43a892828319ac3af8bca2a34cfd1d278b372271ac7fb1", "Explicit bounded symbolic input domain in actual_symbolic_write_then_read; valid-state/resource premises are not derived by this admission."],
+  ["assume", "actual_rejected_symbolic_io_has_no_effect", "e040a18be5f77120e5ecbf7d204810816534395b54b8cd6c552dc9c733d73a98", "Explicit bounded symbolic input domain in actual_rejected_symbolic_io_has_no_effect; valid-state/resource premises are not derived by this admission."],
+  ["assume", "actual_rejected_symbolic_io_has_no_effect", "bf7a10c201d8c11859a2d31ecd2a4675747ea73c0bfa9bcf4240a76f6ba7f90d", "Explicit bounded symbolic input domain in actual_rejected_symbolic_io_has_no_effect; valid-state/resource premises are not derived by this admission."],
+  ["assume", "actual_rejected_symbolic_io_has_no_effect", "add2c46ccbc4173ae3346ba23f37a4c9b53c5b0eb0779d8a4f381ef4199142c1", "Explicit bounded symbolic input domain in actual_rejected_symbolic_io_has_no_effect; valid-state/resource premises are not derived by this admission."],
+  ["assume", "actual_rejected_symbolic_io_has_no_effect", "0319fbe15bb71d75cca8da69a2e36366250e1093d35ed289e69b84536da45e7d", "Explicit bounded symbolic input domain in actual_rejected_symbolic_io_has_no_effect; valid-state/resource premises are not derived by this admission."],
+  ["assume", "actual_empty_symbolic_io_frames_objects", "e040a18be5f77120e5ecbf7d204810816534395b54b8cd6c552dc9c733d73a98", "Explicit bounded symbolic input domain in actual_empty_symbolic_io_frames_objects; valid-state/resource premises are not derived by this admission."],
+  ["assume", "actual_empty_symbolic_io_frames_objects", "c67152fde67b202bb98fed613c576c186ee31201e57af93ab5748cc80a78a215", "Explicit bounded symbolic input domain in actual_empty_symbolic_io_frames_objects; valid-state/resource premises are not derived by this admission."],
+]
+
+files."stable/kani/stable_io_negative.rs" = [
+  ["assume", "negative_write_changes_excluded_neighbor", "740857122ec62fac63d2deeddcce4151250c1b299147f12a7873e86fb0e1b670", "Explicit bounded symbolic input domain in negative_write_changes_excluded_neighbor; valid-state/resource premises are not derived by this admission."],
+  ["assume", "negative_capacity_endpoint_accepts_nonempty_write", "fb7b6e72adace377d8a2a7bc259e0dbe6607f059de24e009615a22b7fee0e8e3", "Explicit bounded symbolic input domain in negative_capacity_endpoint_accepts_nonempty_write; valid-state/resource premises are not derived by this admission."],
+  ["assume", "negative_capacity_endpoint_accepts_nonempty_write", "3b22baaf51d2ea17c873b144c3ac74008ddab0bd04c60e56f19d442854017be1", "Explicit bounded symbolic input domain in negative_capacity_endpoint_accepts_nonempty_write; valid-state/resource premises are not derived by this admission."],
+  ["assume", "negative_capacity_endpoint_accepts_nonempty_write", "c474d4cd5d0531ecb6630d91e899e85ac6d8c489006e64f795092e9db90084ae", "Explicit bounded symbolic input domain in negative_capacity_endpoint_accepts_nonempty_write; valid-state/resource premises are not derived by this admission."],
+  ["assume", "negative_capacity_endpoint_accepts_nonempty_write", "da4bfe380223e9f8d692833f44f898af506af90a9f59713b52724ecce79d2dc3", "Explicit bounded symbolic input domain in negative_capacity_endpoint_accepts_nonempty_write; valid-state/resource premises are not derived by this admission."],
+  ["assume", "negative_read_changes_excluded_output_tail", "c6432c490558decd9d7dab0bc94ec791e72c973366861f99b78e8e3f7547d381", "Explicit bounded symbolic input domain in negative_read_changes_excluded_output_tail; valid-state/resource premises are not derived by this admission."],
+]
+
+files."stable/kani/stable_io_support.rs" = [
+  ["assume", "input_object", "413673d90777295f4f96b35caf711b6cbf848455698d5fdf161ae07465cebeb2", "Explicit bounded symbolic input domain in input_object; valid-state/resource premises are not derived by this admission."],
+  ["assume", "output_object", "413673d90777295f4f96b35caf711b6cbf848455698d5fdf161ae07465cebeb2", "Explicit bounded symbolic input domain in output_object; valid-state/resource premises are not derived by this admission."],
+]
+
+files."stable/kani/stable_leases.rs" = [
+  ["assume", "sole_owner_failure_then_retry", "2c91b303ae4b2a7b4c856213755bb0a696a22494433b1fc635412ec3043007f5", "Explicit bounded symbolic input domain in sole_owner_failure_then_retry; valid-state/resource premises are not derived by this admission."],
+  ["assume", "two_handle_interference_full_domain", "792dcba7c29aa29069d8d56d6f802f7e7508123f6c8ace044f84df21744bfbaa", "Explicit bounded symbolic input domain in two_handle_interference_full_domain; valid-state/resource premises are not derived by this admission."],
+  ["assume", "stale_retries_repeat_physical_growth", "a7dd0ca6f0633fbbbcef2de7a68302fc238fd4856c14e2fdeb7416ce1b2ae6aa", "Explicit bounded symbolic input domain in stale_retries_repeat_physical_growth; valid-state/resource premises are not derived by this admission."],
+  ["assume", "stale_retries_repeat_physical_growth", "33aff5c272b54dd0408cfead2f44a0d9469b32aa090e2c6fd23b82bd230b5425", "Explicit bounded symbolic input domain in stale_retries_repeat_physical_growth; valid-state/resource premises are not derived by this admission."],
+  ["assume", "orderly_reacquisition_observes_current_capacity", "f6ffd965d0117ac226e431ea342ed4c563d3f522252ac75e7fcf963e02cc2e62", "Explicit bounded symbolic input domain in orderly_reacquisition_observes_current_capacity; valid-state/resource premises are not derived by this admission."],
+]
+
+files."store-bindings/kani/positive.rs" = [
+  ["assume", "actual_resolution_matches_admitted_metadata", "6fc8099b9f6fc1a35fcc28cd12827fb477509538bf349e2107040a64fe42cd6b", "Explicit bounded symbolic input domain in actual_resolution_matches_admitted_metadata; valid-state/resource premises are not derived by this admission."],
+  ["assume", "actual_resolution_matches_admitted_metadata", "d890a16eeb686066c13a1c7a3f06b52cb7bf2b3211cd2d37c272b3be8490888b", "Explicit bounded symbolic input domain in actual_resolution_matches_admitted_metadata; valid-state/resource premises are not derived by this admission."],
+  ["assume", "actual_resolution_matches_admitted_metadata", "d812629cdebe904adff52613cfa47bf1f2fc54d3ed3d4b278013380b474b8c12", "Explicit bounded symbolic input domain in actual_resolution_matches_admitted_metadata; valid-state/resource premises are not derived by this admission."],
+  ["assume", "actual_high_generation_retirement_and_reuse", "01a79314e274ed27c2194942f050dc3aed0d70133f7ed95b6b8d4e1290b4d19e", "Explicit bounded symbolic input domain in actual_high_generation_retirement_and_reuse; valid-state/resource premises are not derived by this admission."],
+  ["assume", "actual_epoch_increment_matches_wider_arithmetic", "75c0be5dd01c6a1c8549b6e5e1fdf1ee0b64d916a4f37f0b933897395be41097", "Explicit bounded symbolic input domain in actual_epoch_increment_matches_wider_arithmetic; valid-state/resource premises are not derived by this admission."],
+]
+
+files."store-childmap/creusot/projection.rs" = [
+  ["extern_spec", "<module>", "ea33e88304a88a5c2c2e8ea9233042afe2742a16561ea1d5f6f8899f329f5b29", "Explicit standard-library specification block; library implementation correctness remains a supplied lower law."],
+]
+
+files."toolchain/creusot/closures.rs" = [
+  ["trusted", "apply", "2c4bc18ebcce84f3c0168c942e2feb163835520b59bd2c0c1fff378e192488e2", "Frontend correspondence fixture apply: erasure target or callback scaffold, never a runtime correctness export."],
+  ["trusted", "apply0", "463f23bf81b9759abf36db15e174712e18c3dc56aca1ad348a3999e8e276596a", "Frontend correspondence fixture apply0: erasure target or callback scaffold, never a runtime correctness export."],
+  ["trusted", "retain", "dcb9762b95cc46886191c7649075e2006c1bcfe4007f55dd31f83fa9d4c005ca", "Frontend correspondence fixture retain: erasure target or callback scaffold, never a runtime correctness export."],
+  ["trusted", "limit_original", "1c9d9c57d13579f912cd81a27ab550b7fd36ef93cb1a70679d48e5ab37466093", "Frontend correspondence fixture limit_original: erasure target or callback scaffold, never a runtime correctness export."],
+  ["trusted", "move_original", "f04593921b4e4d4e4f6411a5f7be57a47a520d0b4df64ae7fa473c7c96702c7f", "Frontend correspondence fixture move_original: erasure target or callback scaffold, never a runtime correctness export."],
+  ["trusted", "nested_original", "ade0a3b43a1f9ffd8ea248aa6cc2f4d3a97b5555ab4d39861424e38d46ab96da", "Frontend correspondence fixture nested_original: erasure target or callback scaffold, never a runtime correctness export."],
+  ["trusted", "read_original", "238b512abd92ccfbb059b2cc3837fecdce52b65a8ad8008a2355ab2d3f3ce80a", "Frontend correspondence fixture read_original: erasure target or callback scaffold, never a runtime correctness export."],
+  ["trusted", "effects_original", "e9af10575f5d32cc2b81f923d685a2b956f6c334ad44ff88967b40a5e8dc0943", "Frontend correspondence fixture effects_original: erasure target or callback scaffold, never a runtime correctness export."],
+  ["trusted", "capture_original", "85311280345f8327ade499bf86a7d9a3abefc61960529118137c51e5e7830955", "Frontend correspondence fixture capture_original: erasure target or callback scaffold, never a runtime correctness export."],
+  ["trusted", "capture_order_original", "f3d69ad11e8ae923d15a223642924b19fe5e8ad897d2ed628e86130b309b846f", "Frontend correspondence fixture capture_order_original: erasure target or callback scaffold, never a runtime correctness export."],
+  ["trusted", "binder_type_original", "5e019562c465e4541b6421d7cd2607bf2abee1c2d2065c433b5752bc4ba6d7b9", "Frontend correspondence fixture binder_type_original: erasure target or callback scaffold, never a runtime correctness export."],
+  ["trusted", "binder_count_original", "dffa93a8f1b92b3c4059c1abfac5dc46f35834a74ca8ec75ba34cbdeb9949d9b", "Frontend correspondence fixture binder_count_original: erasure target or callback scaffold, never a runtime correctness export."],
+  ["trusted", "binder_pattern_original", "da209773bfcdded189d163c24f89dcb5da0c0c2b92c9c0b39ce8f22a889573e9", "Frontend correspondence fixture binder_pattern_original: erasure target or callback scaffold, never a runtime correctness export."],
+]
+
+files."toolchain/creusot/continue.rs" = [
+  ["trusted", "simple", "320a988208807b0e03a46e1d0796c4a5ead63598ed321a0983db587b623e29a8", "Frontend correspondence fixture simple: erasure target or callback scaffold, never a runtime correctness export."],
+  ["trusted", "nested", "a9ba8b3f2feb3c22f2ced042cd7b1354f1253923bee66d0d26e9229521925c11", "Frontend correspondence fixture nested: erasure target or callback scaffold, never a runtime correctness export."],
+]
+
+files."toolchain/creusot/enum_casts.rs" = [
+  ["trusted", "<constant>", "e061b10d4b9822c9cea22a8713cd8c9fd2eb16c6ba0ca7d570dd5272fb6cee3f", "Frontend correspondence fixture <constant>: erasure target or callback scaffold, never a runtime correctness export."],
+  ["trusted", "byte", "7f1f08c74a3801962b4fd7daa81951dbf8ef67c0aad1642ab52fb650d2c73330", "Frontend correspondence fixture byte: erasure target or callback scaffold, never a runtime correctness export."],
+  ["trusted", "wide", "8f796405ff944e3cacdf82d3f4b4378ebbe10de5c01d89af4cdb9e99a1964105", "Frontend correspondence fixture wide: erasure target or callback scaffold, never a runtime correctness export."],
+  ["trusted", "native", "e95b21b031b1891abdd1132ed369dabf8863cc972a37058c52ae6ca2a98ae443", "Frontend correspondence fixture native: erasure target or callback scaffold, never a runtime correctness export."],
+]
+
+files."toolchain/creusot/enum_literals.rs" = [
+  ["trusted", "literal_control", "3d8052bce46524b8bb2a634e2507ffd6b7b06eb867d34fe8704532cdf24ff2ba", "Frontend correspondence fixture literal_control: erasure target or callback scaffold, never a runtime correctness export."],
+  ["trusted", "literal_is_control", "ba5d5bc78bfe79230e7109d626c8b9fd71ee8ca6549af9933a57fba9b0ac7170", "Frontend correspondence fixture literal_is_control: erasure target or callback scaffold, never a runtime correctness export."],
+  ["trusted", "literal_after_control", "7ea43949467d6c5348f4ce9fed2f9902b85457c28e735c1ee1d201f8f9333506", "Frontend correspondence fixture literal_after_control: erasure target or callback scaffold, never a runtime correctness export."],
+]
+
+files."toolchain/creusot/for_loops.rs" = [
+  ["trusted", "count_original", "c99c103e5a902f43630b45edc419813fc2edb81e0668905e203ea2836a719e04", "Frontend correspondence fixture count_original: erasure target or callback scaffold, never a runtime correctness export."],
+  ["trusted", "named_effectful_original", "067b74f730f1a47df90bdffbf627034695c1ff67ba9ff84e70dbc23b9982714e", "Frontend correspondence fixture named_effectful_original: erasure target or callback scaffold, never a runtime correctness export."],
+  ["trusted", "temporary", "f33f55448f1967fc1c64bca6a9f5846e5391cdbd3072b00a11fb8403f3bab6fb", "Frontend correspondence fixture temporary: erasure target or callback scaffold, never a runtime correctness export."],
+  ["trusted", "borrowed_temporary_original", "a7788f79c43974890f83f76bea279af66200c6574f03f590f65a453b9bfad96d", "Frontend correspondence fixture borrowed_temporary_original: erasure target or callback scaffold, never a runtime correctness export."],
+  ["trusted", "nested_original", "c37819aa059e0b2faedbc62922c5835bb41b7a52571183f63bc7dc0c3163320b", "Frontend correspondence fixture nested_original: erasure target or callback scaffold, never a runtime correctness export."],
+  ["trusted", "consume_tuple", "45d639e6d7168ede8ea5d80f8bcc48e170c966b034d0e3eec4152577513eb4d5", "Frontend correspondence fixture consume_tuple: erasure target or callback scaffold, never a runtime correctness export."],
+  ["trusted", "tuple_array_nested_original", "9d1c34596f4846e63d9640c9071f8642f1e80781f4ecfb8cf83cebd414aea88e", "Frontend correspondence fixture tuple_array_nested_original: erasure target or callback scaffold, never a runtime correctness export."],
+  ["trusted", "shadowed_original", "8be89e668c0d05c652d5547b3fd849f83bc6e97f714e3323620c348006aaa909", "Frontend correspondence fixture shadowed_original: erasure target or callback scaffold, never a runtime correctness export."],
+  ["trusted", "owned_items", "2df829384cc349382fd7b808fc1998a099f3c732fc68d530a3f7b2ad746959cc", "Frontend correspondence fixture owned_items: erasure target or callback scaffold, never a runtime correctness export."],
+  ["trusted", "consume_owned", "9da87c081372b62eef43054d06def5d0b7961eb262a9d0e36010f659cf573466", "Frontend correspondence fixture consume_owned: erasure target or callback scaffold, never a runtime correctness export."],
+  ["trusted", "owned_tuple_original", "8e59ca72a6d7df8ff93923838ca3bc095b111b9ffea2d7a8331e89f0c943c0cb", "Frontend correspondence fixture owned_tuple_original: erasure target or callback scaffold, never a runtime correctness export."],
+]
+
+files."toolchain/creusot/indexing.rs" = [
+  ["trusted", "read", "4b1ff5a2c39b34859df68f69967de19eca18b029a2c4f1604670ad3fced5f241", "Frontend correspondence fixture read: erasure target or callback scaffold, never a runtime correctness export."],
+  ["trusted", "write", "cf6a4efb0e474ed284ff1115f50c98559e5631bb4f3fd1bf3898330e9b466fcf", "Frontend correspondence fixture write: erasure target or callback scaffold, never a runtime correctness export."],
+  ["trusted", "combine", "299275b6d6af987eba9784556e25ba61887f54ce65c118a6286c748dd416f80c", "Frontend correspondence fixture combine: erasure target or callback scaffold, never a runtime correctness export."],
+  ["trusted", "nested", "09641fa0f649f2244658ee0ddd1a5754e1d28431239894d348000d912b8a5345", "Frontend correspondence fixture nested: erasure target or callback scaffold, never a runtime correctness export."],
+  ["trusted", "selected_array", "b0c1a34ddf03af68ed7bac2feaae265aebf177f63aeafcd7140ce0e68dddba22", "Frontend correspondence fixture selected_array: erasure target or callback scaffold, never a runtime correctness export."],
+  ["trusted", "read_after_index", "d8b1f3bdd426905b1dc689567a5c8bb7be98b45da1ce46981dd9434f5af5cfce", "Frontend correspondence fixture read_after_index: erasure target or callback scaffold, never a runtime correctness export."],
+  ["trusted", "nested_read_effect", "c064750e227f4fec29e3879ab214fc1504bb0cc8adc237becf506cf6a10807b5", "Frontend correspondence fixture nested_read_effect: erasure target or callback scaffold, never a runtime correctness export."],
+  ["trusted", "nested_write_effect", "bce6f9cec6fe930efffb558ec6ba4606d6b9375e07559b02b9c2a67ff1d9a743", "Frontend correspondence fixture nested_write_effect: erasure target or callback scaffold, never a runtime correctness export."],
+  ["trusted", "nested_compound_effect", "c2abfeafabd055ed3ac2a940d18b3f5419c362cfb73bd0feb1ba7d275dd54001", "Frontend correspondence fixture nested_compound_effect: erasure target or callback scaffold, never a runtime correctness export."],
+  ["trusted", "advance", "85e0bc2d86a40eb986fd72bc686bc7d7c05f3e2f9f2147f5c059e72d571f4fad", "Frontend correspondence fixture advance: erasure target or callback scaffold, never a runtime correctness export."],
+  ["trusted", "mark", "d8ce9c9cee569e85a3bb46452ffd5a6aac0d7129e503684e8f9157d12ee5fe37", "Frontend correspondence fixture mark: erasure target or callback scaffold, never a runtime correctness export."],
+  ["trusted", "effectful", "a9a14ad3b119cac06c4418bbc93f3e413680aac8b651f3d13a07502274c904cb", "Frontend correspondence fixture effectful: erasure target or callback scaffold, never a runtime correctness export."],
+  ["trusted", "ordered", "0ff0337374d1ce0a9d4b0ccf428e0a3b9a31a44f8ec120679bf6932d7f29b3a2", "Frontend correspondence fixture ordered: erasure target or callback scaffold, never a runtime correctness export."],
+  ["trusted", "unchecked_read", "01562159ad5fe28f31b3a9311ff9a2e9fab6a7d3eebde7cd433b954603f13559", "Frontend correspondence fixture unchecked_read: erasure target or callback scaffold, never a runtime correctness export."],
+  ["trusted", "receiver", "6cd8cdea9619c85cd3b9ea160e21c18462a74bfe302f966ef2d3f45111ead2e2", "Frontend correspondence fixture receiver: erasure target or callback scaffold, never a runtime correctness export."],
+  ["trusted", "receiver_order", "7c2a01445eac34b4b2cc1d8270a8fb3c7bf297238a920e71dcc6b7a6ba5939f9", "Frontend correspondence fixture receiver_order: erasure target or callback scaffold, never a runtime correctness export."],
+  ["trusted", "assignment_order", "12de2e4dc6d34da24046650cb3bd9ebd42306a29b19b54ee6b62ce00127297d6", "Frontend correspondence fixture assignment_order: erasure target or callback scaffold, never a runtime correctness export."],
+  ["trusted", "compound_order", "4d62bd79454b34c364d49432f45b99748d3f8a260b8a7cb92a019a184f56ff0c", "Frontend correspondence fixture compound_order: erasure target or callback scaffold, never a runtime correctness export."],
+  ["trusted", "index", "22e95a2428d514e5a52b26bd05964bd8bfbbb4cc00d8f97d19f37ca757c6db37", "Frontend correspondence fixture index: erasure target or callback scaffold, never a runtime correctness export."],
+  ["trusted", "index_mut", "36582ffdfb3810e7832fdcf1bfc9ba395c1a2fa776fd97781ce2b840d0595dcc", "Frontend correspondence fixture index_mut: erasure target or callback scaffold, never a runtime correctness export."],
+  ["trusted", "overloaded_read", "86653b440d9f6197a14bbdd323a9dcf8d1910ba0181e065195485adee6fb0fd9", "Frontend correspondence fixture overloaded_read: erasure target or callback scaffold, never a runtime correctness export."],
+  ["trusted", "overloaded_write", "84c25f3854134500c1c0f6643462afac4b9e63c8291a43a81eb3e2d939801d7d", "Frontend correspondence fixture overloaded_write: erasure target or callback scaffold, never a runtime correctness export."],
+]
+
+files."toolchain/creusot/perm_places.rs" = [
+  ["trusted", "read", "b2732fe8e0b3965d261cc232455df3bb99eed3a28180d075dc99c51ca19f003e", "Frontend correspondence fixture read: erasure target or callback scaffold, never a runtime correctness export."],
+  ["trusted", "write", "909ffe0d8067e5b8ebb5347c645dbb5735b71e6f3da87f5b3ca47c2449bc89ad", "Frontend correspondence fixture write: erasure target or callback scaffold, never a runtime correctness export."],
+  ["trusted", "combine", "5f4adf1f7dca9cd7ebf9559d8c2ba451a06022fba4187e28066f44fbb83fdd57", "Frontend correspondence fixture combine: erasure target or callback scaffold, never a runtime correctness export."],
+  ["trusted", "marker", "59f95bc0c7675eefd8a26cbb3a12076734d492879a10a423a94ec56a68a36a89", "Frontend correspondence fixture marker: erasure target or callback scaffold, never a runtime correctness export."],
+  ["trusted", "counted_marker", "b5e7c512bfa59d18a19d74216d358f342db2b5d1f146c139f7750d2c58fdb542", "Frontend correspondence fixture counted_marker: erasure target or callback scaffold, never a runtime correctness export."],
+  ["trusted", "counted_read", "267193c40455339e069ea9a77a3981ad5b683acc554dd303b7960c4444841f88", "Frontend correspondence fixture counted_read: erasure target or callback scaffold, never a runtime correctness export."],
+  ["trusted", "counted_mut_marker", "ea541f5deff8bd21bedab3e9aa73b0bd4e47705876acf8856e726ca73fbf7391", "Frontend correspondence fixture counted_mut_marker: erasure target or callback scaffold, never a runtime correctness export."],
+  ["trusted", "counted_write", "feb07edfeb3ddf89b5c568074b94aa1ec35603244f9a8a56611428c558d86262", "Frontend correspondence fixture counted_write: erasure target or callback scaffold, never a runtime correctness export."],
+  ["trusted", "alias_index", "34170b044ca0c0aadd8ef0a2e26017442955155ee1bccd0dd277ecd3c72c87f0", "Frontend correspondence fixture alias_index: erasure target or callback scaffold, never a runtime correctness export."],
+  ["trusted", "effect", "6b257cf52dd5b8f6adbadcb312ef5f92249b357c154941af805ab145ce3c513d", "Frontend correspondence fixture effect: erasure target or callback scaffold, never a runtime correctness export."],
+  ["trusted", "effect_read", "980166249f881dc4b6238ef382d300db4ab6802490751464a7a818d3f73f94a0", "Frontend correspondence fixture effect_read: erasure target or callback scaffold, never a runtime correctness export."],
+  ["trusted", "bogus_as_ref", "ad0d554130da58badf064774eca509d9c44519ca5eed6707322d1ba5142fc239", "Frontend correspondence fixture bogus_as_ref: erasure target or callback scaffold, never a runtime correctness export."],
+  ["trusted", "escaping", "e4d2a55d55291fbcfd650d9d865b9e75829a0b9b32da6b1bc71154db6c26b416", "Frontend correspondence fixture escaping: erasure target or callback scaffold, never a runtime correctness export."],
+  ["trusted", "switch", "e680901711b330161500590874750b24d874b752bca9a45f8668908cca6ae7af", "Frontend correspondence fixture switch: erasure target or callback scaffold, never a runtime correctness export."],
+  ["trusted", "immutable_index", "440c9103f2faa3f3ce98caf5b6fcbaecbe590c6483bde39cdc6ccb604831be72", "Frontend correspondence fixture immutable_index: erasure target or callback scaffold, never a runtime correctness export."],
+  ["trusted", "permission_after", "bb00d048257b23534e0dd77edb29dba00e4cfd7c941a52f5c1d5317495176a6e", "Frontend correspondence fixture permission_after: erasure target or callback scaffold, never a runtime correctness export."],
+  ["trusted", "permission_counter", "7efc7d740835d18b27a4497e62774d37f61bd61c336520e934be6a07c5b49c9b", "Frontend correspondence fixture permission_counter: erasure target or callback scaffold, never a runtime correctness export."],
+  ["trusted", "quiet_read", "a79f763032d2a0ef1717499135b6b663f7dce4b42f77b23017d18613507fd454", "Frontend correspondence fixture quiet_read: erasure target or callback scaffold, never a runtime correctness export."],
+  ["trusted", "quiet_write", "341573e52c1f49db1f3d926211b8f7b3f0dd10d4325a6694d754873fa5dab811", "Frontend correspondence fixture quiet_write: erasure target or callback scaffold, never a runtime correctness export."],
+  ["trusted", "trace_tag", "ba2c45f964ad678c730c911d029ecf50b5976d6534cb2334aa4cf881bdedc557", "Frontend correspondence fixture trace_tag: erasure target or callback scaffold, never a runtime correctness export."],
+  ["trusted", "ordered_callee_read", "b118134aedeae6db4a56942b5d2cf3ad307545daa9fbe5cfb67d805120eed2f0", "Frontend correspondence fixture ordered_callee_read: erasure target or callback scaffold, never a runtime correctness export."],
+  ["trusted", "ordered_callee_write", "71fd14b0e998dc62860781c40944a25bc70e432d1d08ba523446367268c4fd9c", "Frontend correspondence fixture ordered_callee_write: erasure target or callback scaffold, never a runtime correctness export."],
+  ["trusted", "alias_sequence", "3e13780764939aaf9981da81cc985ac670af7b48ac57f9dd6eaa70550a949c94", "Frontend correspondence fixture alias_sequence: erasure target or callback scaffold, never a runtime correctness export."],
+]
+
+files."toolchain/creusot/tail_loops.rs" = [
+  ["trusted", "tail", "b354da35b82b75e585e098920171c624c82af861c070fc29b1123a57dc3bd2e3", "Frontend correspondence fixture tail: erasure target or callback scaffold, never a runtime correctness export."],
+  ["trusted", "nested", "e20413f318fb2a51ae2d651392da810118b3d3e7d3d5746ed6c715d77e5d8a36", "Frontend correspondence fixture nested: erasure target or callback scaffold, never a runtime correctness export."],
+]
+
+files."tree-deletion/support.rs" = [
+  ["assume", "probe", "dda7e8fcf9330126bebb0768f5c8cdac757699424f4f88ddd4c48972628ceeff", "Explicit bounded symbolic input domain in probe; valid-state/resource premises are not derived by this admission."],
+]
+
+files."tree-publication/stdlib.rs" = [
+  ["extern_spec", "<module>", "c43490fd345ee5d82a996503e383cae2d3182f07afff812ab253a2459d8460a5", "Explicit standard-library specification block; library implementation correctness remains a supplied lower law."],
+]
+
+files."working-set-coherence/creusot/stdlib.rs" = [
+  ["extern_spec", "<module>", "e261057b300976f2555e34761b66af566ca841d2db005c351b4a097d073fe163", "Explicit standard-library specification block; library implementation correctness remains a supplied lower law."],
+]
+
+
+files."page-pool/shared/count_model.rs" = [
+  ["trusted", "bit_count", "65610dff28b3882342f6f8db08ad7dafa0bd870afbbbe45c7ce96434401a1571", "Uncalled ordinary oracle erasure target; checked consumers use the source-bound producer law and component controls reject unchecked oracle calls."],
+  ["trusted", "ceil32_model", "e2df8e7d8532b0150407c88a16a8751c532b7e36bc5ebac7379eb28b7405acc9", "Uncalled ordinary oracle erasure target; checked consumers use the source-bound producer law and component controls reject unchecked oracle calls."],
+]
+
+# Explicit non-Kani populations captured by mixed-tool source manifests.
+[non_kani]
+"ashroot-stable-rows/native/main.rs" = "Complete-SDK native owning-carrier witness, not a Kani assertion population."
+"minima-mapping/creusot/clients.rs" = "Raw erasure-target algorithm and checked Creusot clients; not a Kani harness population."
+"minima-mapping/native/main.rs" = "Complete-SDK native mapping/failure witness, not a Kani assertion population."
+"nyxus-slabs/native.rs" = "Finite native full-Heap comparison witness, not a Kani assertion population."
+"relationship-delete/native/client.rs" = "Finite native public database witness, not a Kani assertion population."
+"slab-lifetime/native.rs" = "Finite native complete slab acquisition/release witness, not a Kani assertion population."
+"tree-deletion/native.rs" = "Finite native owning deletion witness, not a Kani assertion population."
+
+# Exact authored assertions checked by const evaluation or guarding an unselected call.
+[assertion_exclusions]
+"allocator/kani/buddy_support.rs" = [
+  ["compile-time", "", "fb5eb55a70bff006022f14e850d15eb5d480f6c1f26886e6dd0a17bad34fbf9c", "Anonymous const geometry assertions are checked by Rust const evaluation, not runtime Kani reachability."],
+  ["compile-time", "", "56ad21509ed939d7fd5fc79c9225bdc2c4990df37c78a7117389daa0ce2a45ca", "Anonymous const geometry assertions are checked by Rust const evaluation, not runtime Kani reachability."],
+  ["compile-time", "", "3fc1f33cfe9036150bd5745804ddfcd85befd80db522f1510cad7d0153ced6fa", "Anonymous const geometry assertions are checked by Rust const evaluation, not runtime Kani reachability."],
+]
+"allocator/kani/buddy_owned_support.rs" = [
+  ["compile-time", "", "5de00572861a95a3bd1a7f71a1b8959574fe54fe1591d9c748b7106246a2cdd4", "Anonymous const page geometry is checked by Rust const evaluation, not runtime Kani reachability."],
+]
+"allocator/kani/buddy_step.rs" = [
+  ["forbidden-call", "release_pages", "4faf2b61fb87f2eb0036683e854d71a5ad0c35d56c5bdeec9e4fe5432a534ac2", "The refusing provider must never release a page; its guard is intentionally unreachable."],
+]
+"tree-deletion/support.rs" = [
+  ["forbidden-call", "release_check", "ab9ac812d78dad00fc47d3d2c504ef1fdfd49264572e00ad5ce689ebd61fa4d7", "Selected byte-transport phases do not retire nodes; this separate owning-deletion helper remains unselected."],
+]
+
+"ashroot/kani/support.rs" = [
+  ["native-helper", "assert_unique", "3f0ffed6ab593b7380853b7065357670815cdeda40b14e81da0c5605bbf2e626", "Shared native planner uniqueness witness; this helper is outside the bounded Kani probe claim and may not emit Kani checks."],
+  ["native-helper", "assert_unique", "275e9805789b99382ac355d36942423c37e7bf32b04ff4e5c9a486cfbaf38488", "Shared native planner uniqueness witness; this helper is outside the bounded Kani probe claim and may not emit Kani checks."],
+  ["native-helper", "assert_unique", "8d31eeeee60fd8a5b900f7739635dc0b907d93b205d47085350ece000a787c06", "Shared native planner uniqueness witness; this helper is outside the bounded Kani probe claim and may not emit Kani checks."],
+]
+
+# Source-identified false branches for these exact reviewed harness instantiations.
+[branch_unreachable]
+"platform/kani/positive.rs" = [
+  ["proofs::wasm64_profile_ensure", "ensure_contract", "6c3a125757675bfa93a82dfa305dd5191e0ebfa9e7a2a9578764fbf42b1c4786", "The Wasm64 selected profile omits this Wasm32-only limit branch; an emitted check must be unreachable."],
+  ["proofs::wasm64_profile_ensure", "ensure_contract", "46d89ffa63ed2be1f641d37c8c69a4c7ada72faddaf2589aa0d03c0a342a455b", "The Wasm64 selected profile omits this Wasm32-only limit branch; an emitted check must be unreachable."],
+  ["proofs::wasm64_profile_backing", "backing_contract", "1f9e8d8dcc5303a8000e47f0b7a7423dfd6c7ea85f14f226486edde56d243a88", "The Wasm64 selected profile omits this Wasm32-only limit branch; an emitted check must be unreachable."],
+]
+"allocator/kani/slab_slot_support.rs" = [
+  ["transient::proofs::slab_bump_heap", "transition", "75082ec0f64784ed0898b8ae82544cdcdf1fbd6afbaa3c9947f4ac990ed631d7", "The selected bump wrapper calls transition(false), excluding the free-chain sentinel branch; an emitted check must be unreachable."],
+  ["transient::proofs::slab_bump_hinted", "transition", "75082ec0f64784ed0898b8ae82544cdcdf1fbd6afbaa3c9947f4ac990ed631d7", "The selected bump wrapper calls transition(false), excluding the free-chain sentinel branch; an emitted check must be unreachable."],
+]
+"tree-deletion/phases.rs" = [
+  ["open_leaf_end_zero", "opening", "d58c9bc5e5ab97e1016497e4752a10cbee99c059c7f58b9567402eb942d18107", "The selected leaf opening has no child transport branch; an emitted check must be unreachable."],
+  ["close_empty_parent_branch", "closing", "aff52f1cc77c4cbb085be9f8d2b3420cbf76a53846beda452ef63afa1eb4cdb1", "The selected one-key closing leaves no surviving key/value rows; an emitted check must be unreachable."],
+  ["close_empty_parent_branch", "closing", "f5c74471ef76097fd4299baddc616987d872ab68f19f1641ff1c5e2b45b327b0", "The selected one-key closing leaves no surviving key/value rows; an emitted check must be unreachable."],
+]
+"hylix-coalescing/positive.rs" = [
+  ["complete_two_sided_release_and_rebin", "coalesce", "e67ffc720e6c9336e5d88055ee54d95a38e85d687c0adbf509650bedddc53ab3", "The selected non-tail rebin case excludes tail-only descriptor assertions; an emitted check must be unreachable."],
+  ["complete_two_sided_release_and_rebin", "coalesce", "a538241e6516ebc6b60f7f94a652f1f6b7ff63d356ba32b2bca06d6828f5f426", "The selected non-tail rebin case excludes tail-only descriptor assertions; an emitted check must be unreachable."],
+  ["complete_two_sided_release_and_rebin", "coalesce", "2c43e727eecd5bae5d6d87e4da0959d3964112dfd7948edb7b67cb018fac92ad", "The selected non-tail rebin case excludes tail-only descriptor assertions; an emitted check must be unreachable."],
+  ["release_left_free_neighbor_and_tail_retreat", "coalesce", "26dd24d98e1d056479af13cda36eb8a2dd0eddbe4a1839608974b03c3ba4b52a", "The selected tail-retreat case excludes non-tail rebin assertions; an emitted check must be unreachable."],
+  ["release_left_free_neighbor_and_tail_retreat", "coalesce", "30d8eca78786ca31a85de36a439b67b21ff58243295b6541f21490bc8e6fcb63", "The selected tail-retreat case excludes non-tail rebin assertions; an emitted check must be unreachable."],
+  ["release_left_free_neighbor_and_tail_retreat", "coalesce", "aca163fa3c16a9f273820a2e6f7bff06d9031a7708e21d027f137b5c8dd26316", "The selected tail-retreat case excludes non-tail rebin assertions; an emitted check must be unreachable."],
+  ["release_left_free_neighbor_and_tail_retreat", "coalesce", "4d85213936a5bb7ec5da50e4b0b39369180d7f58c9dc6a88a1102d77857445b4", "The selected tail-retreat case excludes non-tail rebin assertions; an emitted check must be unreachable."],
+  ["release_left_free_neighbor_and_tail_retreat", "coalesce", "72c82cd7a88a352fc9f36a5c5f1ddc96d35784388ae86692925262cbbc8f7f09", "The selected tail-retreat case excludes non-tail rebin assertions; an emitted check must be unreachable."],
+  ["release_left_free_neighbor_and_tail_retreat", "coalesce", "fc0a4b0f3deee2cf6559c428214fb8946a0526474b0a7a30bfc9d3376066c4f3", "The selected tail-retreat case excludes non-tail rebin assertions; an emitted check must be unreachable."],
+  ["release_left_free_neighbor_and_tail_retreat", "coalesce", "326bcf76322be9857f9099106166a13f2d74455fa0f2a14d62673358a58e423d", "The selected tail-retreat case excludes non-tail rebin assertions; an emitted check must be unreachable."],
+]

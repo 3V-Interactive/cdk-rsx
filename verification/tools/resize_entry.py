@@ -223,7 +223,7 @@ def run(translate=False, control=None):
     binaries = creusot.validate_binaries()
     paths = list(dict.fromkeys([PROOF, SDK, ALLOCATION, FIXTURE, Path(__file__), Path(creusot.__file__),
         Path(creusot.__file__).with_suffix('.toml'), Path(creusot.__file__).with_suffix('.nix'),
-        Path(creusot_report.__file__), Path(run_receipt.__file__), Path(provider_resource.__file__),
+        Path(creusot_report.__file__), *run_receipt.INPUTS, Path(provider_resource.__file__),
         Path(trusted_items.__file__), Path(trusted_items.kani_obligations.__file__),
         *creusot.FRONTEND_PATCHES, *[creusot.PROOF_DIR / name for name in ('Cargo.toml', 'Cargo.lock', 'why3find.json')]]))
     before = {str(path.relative_to(ROOT)): creusot.sha(path) for path in paths}
@@ -283,7 +283,7 @@ def run(translate=False, control=None):
 def native():
     checkout = run_receipt.checkout(ROOT)
     paths = tuple(dict.fromkeys([NATIVE, FIXTURE, SDK, SDK.with_name('allocation.rs'), Path(__file__),
-        Path(creusot.__file__), Path(run_receipt.__file__), *native_witness.INPUTS]))
+        Path(creusot.__file__), *run_receipt.INPUTS, *native_witness.INPUTS]))
     before = native_witness.snapshot(paths)
     output = creusot.TEMP / ('resize-entry-native-' + datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%SZ')
                             + '-' + uuid.uuid4().hex[:8])
@@ -299,14 +299,15 @@ if __name__ == '__main__':
     parser.add_argument('--translate-only', action='store_true')
     args = parser.parse_args()
     try:
-        creusot.require(not args.translate_only or args.action == 'positive', 'Translation-only requires positive')
-        with (creusot.TEMP / '.resize-entry.lock').open('w') as lease:
-            fcntl.flock(lease, fcntl.LOCK_EX | fcntl.LOCK_NB)
-            if args.action == 'native':
-                native()
-            else:
-                for control in (None, *CONTROLS) if args.action == 'all' else (None if args.action == 'positive' else args.action,):
-                    run(args.translate_only, control)
+        with creusot.cache_lease():
+            creusot.require(not args.translate_only or args.action == 'positive', 'Translation-only requires positive')
+            with (creusot.TEMP / '.resize-entry.lock').open('w') as lease:
+                fcntl.flock(lease, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                if args.action == 'native':
+                    native()
+                else:
+                    for control in (None, *CONTROLS) if args.action == 'all' else (None if args.action == 'positive' else args.action,):
+                        run(args.translate_only, control)
     except (RuntimeError, subprocess.CalledProcessError, BlockingIOError) as error:
         print('Resize scope refused: ' + str(error), file=sys.stderr)
         sys.exit(1)

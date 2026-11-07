@@ -13,7 +13,7 @@ import uuid
 import kani
 import run_receipt
 import store_children as lower
-from provider_resource import complete_item
+from rust_source import complete_item
 
 ROOT = kani.ROOT
 PROOFS = ROOT / 'verification/proofs/store-retirement'

@@ -27,7 +27,7 @@ def audit():
                  and text.count('unsafe fn clear_free_import(') == 1,
                  'Bitmap import contains an extra trusted algorithm')
     # Match the full body, preserving the projected word loan and its last use.
-    from provider_resource import complete_item
+    from rust_source import complete_item
     source = complete_item(buddy_numeric.PRODUCT.read_text(), 'unsafe fn clear_free(')
     wrapper = complete_item(text, 'pub(super) unsafe fn clear_free_import(')
     source_body = source[source.index('{'):]

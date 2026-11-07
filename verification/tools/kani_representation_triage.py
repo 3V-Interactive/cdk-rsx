@@ -34,7 +34,7 @@ def verify_files(directory, expected):
 
 def source_paths():
     return list(dict.fromkeys([
-        Path(__file__), Path(run_receipt.__file__), Path(comparison.__file__),
+        Path(__file__), *run_receipt.INPUTS, Path(comparison.__file__),
         comparison.PROOF, Path(slab_release.__file__),
         Path(slab_release.slab_release_fragment.__file__),
         kani.PLATFORM / 'transient.rs', kani.PLATFORM / 'allocation.rs',

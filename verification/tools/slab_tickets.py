@@ -21,7 +21,7 @@ import slab_allocation_fragment
 import slab_release_fragment
 import slab_embedding_native
 import native_witness
-from provider_resource import complete_item
+from rust_source import complete_item
 
 ROOT = creusot.ROOT
 PRODUCT = ROOT / 'cdk-rsx/ver1/crates/cdk-rsx-platform/src/transient.rs'
@@ -227,7 +227,7 @@ def run(control=None, translate_only=False, imports=None):
     paths = list(dict.fromkeys([PROOF, FIXTURE, NATIVE, slab_embedding.PROOF, slab_embedding.FIXTURE, Path(slab_embedding.__file__), PRODUCT, Path(__file__), *slab_embedding_native.inputs(), *native_witness.INPUTS, Path(creusot.__file__),
         Path(slab_allocation_fragment.__file__), Path(slab_release_fragment.__file__),
         Path(creusot.__file__).with_suffix('.toml'), Path(creusot_report.__file__),
-        Path(run_receipt.__file__), Path(trusted_leaf.__file__), ROOT / 'verification/tools/provider_resource.py',
+        *run_receipt.INPUTS, Path(trusted_leaf.__file__), ROOT / 'verification/tools/provider_resource.py',
         ROOT / 'verification/tools/creusot_frontend.py', *creusot.FRONTEND_PATCHES,
         *[creusot.PROOF_DIR / n for n in ('Cargo.toml', 'Cargo.lock', 'why3find.json')]]))
     if isinstance(imports,ApprovedImports):
@@ -337,6 +337,7 @@ def main(argv=None):
 
 if __name__ == '__main__':
     try:
-        main()
+        with creusot.cache_lease():
+            main()
     except (RuntimeError, subprocess.CalledProcessError, BlockingIOError) as error:
         print('Slab tickets refused:', error, file=sys.stderr); sys.exit(1)

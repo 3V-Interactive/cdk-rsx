@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Source-preserving planner transitions and grouped nullable-row deletion cuts."""
+import native_sdk
 from pathlib import Path
 import argparse
 import fcntl
@@ -15,7 +16,7 @@ import uuid
 
 import kani
 import run_receipt
-from provider_resource import complete_item
+from rust_source import complete_item
 import ashroot_planner
 
 ROOT=kani.ROOT
@@ -476,7 +477,6 @@ def creusot_run(only_translate=False,control=None):
  return out,digest
 
 import native_witness
-import stable_authority
 import os
 NATIVE_TESTS=('actual_database_group_clears_both_fields_and_reuses_deleted_unique_key','actual_unaffected_unique_owner_refuses_before_primary_or_index_mutation','actual_two_new_null_candidates_collide_only_in_global_batch_validation','actual_planner_later_cascade_removes_intents_but_retains_logical_work','actual_planner_restrict_refuses_even_an_already_visited_identity')
 NATIVE_SCOPE=('Actual complete public Ashroot Nyxus Database remove_with_effects plus actual planner/native Store/SDK; five finite tests for simultaneous two-field clear/deleted unique reuse, unaffected-owner refusal, cross-candidate duplicate refusal, later Cascade filtering with logical charge, and immediate visited Restrict. Pure resource-free Copy rows; no arbitrary graph/history/IC rollback or formal physical-backend refinement theorem.')
@@ -536,7 +536,7 @@ def native_physical(output,lock_hash=None):
 
 
 def native_environment(output,compiler):
- _,imports=stable_authority.native_environment(output,compiler) # supplied readonly readiness/import gate
+ _,imports=native_sdk.native_environment(output,compiler) # supplied readonly readiness/import gate
  home=ROOT/'cdk-rsx/ver1/.rustup';require(home.is_dir() and home.resolve()==compiler.parents[3],'missing or moved provisioned SDK Rustup home')
  rustup={'path':str(home),'is_symlink':home.is_symlink(),'link':os.readlink(home) if home.is_symlink() else None,'resolved':str(home.resolve())}
  env={'PATH':str(compiler.parent)+':'+BASE_PATH,'LANG':'C','LC_ALL':'C','TZ':'UTC','RUSTUP_AUTO_INSTALL':'0','PYTHONDONTWRITEBYTECODE':'1',
@@ -738,5 +738,7 @@ def main():
   print(json.dumps([{'output':str(o),'seal_sha256':h} for o,h in results],indent=2))
 
 if __name__=='__main__':
- try:main()
+ try:
+     with creusot.cache_lease():
+         main()
  except (RuntimeError,ValueError,KeyError,subprocess.SubprocessError,BlockingIOError) as error:print('Relationship deletion refused:',error,file=sys.stderr);sys.exit(1)

@@ -60,7 +60,7 @@ def run(candidate=None, candidate_sha=None):
     digest = kani.sha(binary)
     if candidate:
         kani.require(candidate_sha == digest, 'Candidate CBMC hash differs from explicit pin')
-    paths = [SOURCE, Path(__file__), Path(run_receipt.__file__), Path(kani.__file__),
+    paths = [SOURCE, Path(__file__), *run_receipt.INPUTS, Path(kani.__file__),
              Path(kani.__file__).with_suffix('.toml'), Path(native_witness.creusot.__file__),
              *native_witness.INPUTS, *kani.kani_install.INPUTS]
     before = {str(path.relative_to(kani.ROOT)): kani.sha(path) for path in dict.fromkeys(paths)}

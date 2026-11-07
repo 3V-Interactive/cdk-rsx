@@ -494,7 +494,7 @@ class AdmissionTests(unittest.TestCase):
         self.mock(lane, 'ROOT', new=root)
         self.mock(lane, 'native_staged', return_value=canonical)
         self.mock(lane.kani, 'git', side_effect=lambda repo, *args: tracked[repo])
-        self.mock(lane.stable_authority, 'native_environment', return_value=({}, {}))
+        self.mock(lane.native_sdk, 'native_environment', return_value=({}, {}))
         self.mock(lane.run_receipt, 'checkout', return_value=IDENTITY)
         self.mock(lane, 'native_sources', return_value=[])
         identity = {'path': str(compiler), 'version': 'synthetic compiler'}

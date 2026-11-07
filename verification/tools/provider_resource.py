@@ -13,6 +13,8 @@ import uuid
 import creusot
 import run_receipt
 import creusot_report
+from rust_source import complete_item
+import rust_source
 
 ROOT = creusot.ROOT
 PROOF = ROOT / 'verification/proofs/provider/creusot/admission.rs'
@@ -26,17 +28,6 @@ EXPECTED = {
         'one_page_witness', 'empty_witness', 'partial_page_witness', 'two_page_witness')},
 }
 
-
-def complete_item(source, signature):
-    creusot.require(source.count(signature) == 1, 'Source anchor missing or ambiguous: ' + signature)
-    start = source.index(signature)
-    opening = source.index('{', start)
-    depth, end = 1, opening + 1
-    while depth:
-        creusot.require(end < len(source), 'Truncated source item: ' + signature)
-        depth += (source[end] == '{') - (source[end] == '}')
-        end += 1
-    return source[start:end]
 
 
 def native_source(memory):
@@ -179,7 +170,7 @@ def run(control=None):
     stamp = datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%SZ')
     output = creusot.TEMP / ('provider-' + stamp + '-' + (control or 'positive') + '-' + uuid.uuid4().hex[:8])
     output.mkdir(parents=True)
-    inputs = [MEMORY, POOL, PROOF, Path(__file__), Path(run_receipt.__file__), Path(creusot.__file__),
+    inputs = [*rust_source.INPUTS, MEMORY, POOL, PROOF, Path(__file__), *run_receipt.INPUTS, Path(creusot.__file__),
         Path(creusot.__file__).with_suffix('.toml'), Path(creusot.__file__).with_suffix('.nix'),
         Path(creusot_report.__file__), *creusot.FRONTEND_PATCHES,
         *[creusot.PROOF.parent / name for name in ('Cargo.toml', 'Cargo.lock', 'why3find.json')]]
@@ -245,7 +236,8 @@ def main():
 
 if __name__ == '__main__':
     try:
-        main()
+        with creusot.cache_lease():
+            main()
     except (RuntimeError, subprocess.CalledProcessError, BlockingIOError) as error:
         print('Provider verification refused: ' + str(error), file=sys.stderr)
         sys.exit(1)

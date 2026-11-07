@@ -127,13 +127,13 @@ class StableAuthorityAdmission(unittest.TestCase):
             (home / 'Cargo.toml').write_text('package')
             (home / 'data.txt').write_text('compile-time data')
             graph = {'packages': [{'manifest_path': str(home / 'Cargo.toml')}]}
-            before = subject.dependency_snapshot(graph, Path(directory) / 'project')
+            before = subject.native_sdk.dependency_snapshot(graph, Path(directory) / 'project')
             self.assertIn(str(home / 'data.txt'), before)
             (home / 'data.txt').write_text('changed')
-            self.assertNotEqual(before, subject.dependency_snapshot(graph, Path(directory) / 'project'))
+            self.assertNotEqual(before, subject.native_sdk.dependency_snapshot(graph, Path(directory) / 'project'))
             (home / 'alias').symlink_to(subject.PRODUCT)
             with self.assertRaisesRegex(RuntimeError, 'Symlinked'):
-                subject.dependency_snapshot(graph, Path(directory) / 'project')
+                subject.native_sdk.dependency_snapshot(graph, Path(directory) / 'project')
 
 
 if __name__ == '__main__': unittest.main()

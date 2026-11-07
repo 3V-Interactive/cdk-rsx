@@ -89,7 +89,7 @@ class Admission(unittest.TestCase):
     self.assertEqual(before,g.selected_environment(self.out))
   self.assertNotIn('HOME',before);self.assertNotIn('LD_PRELOAD',before)
   fake=self.out/'compiler';(fake/'bin').mkdir(parents=True);(fake/'lib').mkdir();(fake/'lib/std').write_text('immutable')
-  with patch.object(g.stable_authority,'native_environment',return_value=({'PATH':'ignored'},{})):
+  with patch.object(g.native_sdk,'native_environment',return_value=({'PATH':'ignored'},{})):
    first=g.native_environment(self.out,fake/'bin/rustc')
    with patch.dict(os.environ,{'PATH':'poison','CARGO_HOME':'poison','RUSTUP_TOOLCHAIN':'poison'}):self.assertEqual(first,g.native_environment(self.out,fake/'bin/rustc'))
   self.assertNotIn('RUSTUP_TOOLCHAIN',first[0])
@@ -119,7 +119,7 @@ class Admission(unittest.TestCase):
   stack.enter_context(patch.object(g.native_witness,'compiler_identity',return_value=compiler))
   stack.enter_context(patch.object(g.native_witness,'executable_hash',return_value='d'*64))
   stack.enter_context(patch.object(g,'native_environment',return_value=(env,{},{})))
-  stack.enter_context(patch.object(g.stable_authority,'dependency_snapshot',return_value={}))
+  stack.enter_context(patch.object(g.native_sdk,'dependency_snapshot',return_value={}))
   original_run=g.subprocess.run
   def version_only(command,*args,**kwargs):
    if command==[str(cargo),'--version']:return g.subprocess.CompletedProcess(command,0,'','')

@@ -1,9 +1,16 @@
 #!/usr/bin/env python3
 """Source-bound ChildMap control flow over an explicit exclusive metadata projection."""
+import native_sdk
 from pathlib import Path
 import argparse,fcntl,hashlib,json,os,re,signal,subprocess,sys,uuid,tempfile
 import creusot,creusot_report,kani,run_receipt,checkpoint_seal,native_witness,stable_authority
-from provider_resource import complete_item
+from functools import partial
+import recorded_process
+from rust_source import complete_item
+
+process = partial(recorded_process.run, description='ChildMap')
+process_record = partial(recorded_process.verify, description='ChildMap')
+
 ROOT=kani.ROOT
 PROOFS=ROOT/'verification/proofs/store-childmap'
 SOURCE=ROOT/'cdk-rsx/ver1/crates/cdk-rsx-store/src/children.rs'
@@ -78,33 +85,8 @@ def env(output):
 def commands():return [[str(creusot.TOOL/'bin/cargo-creusot'),'creusot','--erasure-check=error','--only=coma','--','--locked','--offline','--target',kani.PIN['target']],[str(creusot.TOOL/'bin/cargo-creusot'),'creusot','--only=prove','-j','4','--','--locked','--offline','--target',kani.PIN['target']]]
 
 def verify_stage(output,suite):require(all(run_receipt.regular(output/n) and (output/n).read_bytes()==data for n,data in staged(suite).items()),'canonical selected source differs')
-def process(output,label,command,environment,cap):
-    with (output/(label+'.stdout')).open('wb') as stdout,(output/(label+'.stderr')).open('wb') as stderr:
-        child=subprocess.Popen(command,cwd=output,env=dict(environment),stdout=stdout,stderr=stderr,start_new_session=True)
-        capped=False
-        try:code=child.wait(timeout=cap)
-        except subprocess.TimeoutExpired:
-            capped=True
-            for sig in (signal.SIGTERM,signal.SIGKILL):
-                try:os.killpg(child.pid,sig)
-                except ProcessLookupError:pass
-                if sig==signal.SIGTERM:
-                    try:child.wait(timeout=5)
-                    except subprocess.TimeoutExpired:pass
-            code=child.wait()
-    record={'command':command,'cwd':str(output),'environment':dict(environment),'returncode':code,
-            'capped':capped,'timeout_seconds':cap}
-    (output/(label+'-process.json')).write_text(json.dumps(record,indent=2)+'\n')
-    (output/(label+'.log')).write_bytes((output/(label+'.stdout')).read_bytes()+(output/(label+'.stderr')).read_bytes())
-    kani.require(not capped,'ChildMap '+label+' exceeded its cap; unqualified output retained')
-    return code
 
 
-def process_record(output,label,command,cap,environment):
-    record=json.loads((output/(label+'-process.json')).read_text())
-    kani.require(type(record.get('returncode')) is int and record=={'command':command,'returncode':record['returncode'],
-        'capped':False,'timeout_seconds':cap,'cwd':str(output),'environment':environment},'ChildMap process command/exit/settings changed')
-    return record['returncode']
 
 
 
@@ -215,16 +197,16 @@ def native_run():
     require(run_receipt.checkout(ROOT)==current,'native checkout changed during tool authentication')
     output=kani.TEMP/('store-childmap-native-'+uuid.uuid4().hex[:8]);output.mkdir();(output/'temp').mkdir()
     for n,data in native_staged().items():p=output/'project'/n;p.parent.mkdir(parents=True,exist_ok=True);p.write_bytes(data)
-    environment,env_sources=stable_authority.native_environment(output,Path(tools['compiler']['path']))
+    environment,env_sources=native_sdk.native_environment(output,Path(tools['compiler']['path']))
     receipt=run_receipt.write(ROOT,output,native_declaration(output,current,tools,environment,env_sources));print('CHILDMAP_NATIVE_RUN',output,flush=True)
     deps=None
     for label,command in zip(('metadata','build'),native_commands(output,cargo)):
         code=process(output,label,command,environment,180);require(code==0,'native '+label+' failed');receipt.verify();require(snapshot(paths)==before,'native input drift');verify_native_stage(output)
-        if label=='metadata':deps=stable_authority.dependency_snapshot(json.loads((output/'metadata.stdout').read_text()),output/'project')
+        if label=='metadata':deps=native_sdk.dependency_snapshot(json.loads((output/'metadata.stdout').read_text()),output/'project')
     binary=native_artifact(output)
     for index,value in enumerate(NATIVE_CASES):process(output,'case-'+str(index),[str(binary),str(value)],environment,30);native_case(output,index,value,binary,environment)
     require(native_tools()==(cargo,tools),'native tool drift');require(snapshot(paths)==before,'native source drift');receipt.verify()
-    require(stable_authority.dependency_snapshot(json.loads((output/'metadata.stdout').read_text()),output/'project')==deps,'native dependency drift')
+    require(native_sdk.dependency_snapshot(json.loads((output/'metadata.stdout').read_text()),output/'project')==deps,'native dependency drift')
     (output/'dependencies.json').write_text(json.dumps(deps,indent=2)+'\n')
     external={**deps,**env_sources,tools['compiler']['path']:tools['compiler']['sha256'],str(cargo):tools['cargo']['sha256']}
     qualification={'cases':NATIVE_CASES,'build_exits':[0,0],'case_exits':[0,0,0]}
@@ -232,11 +214,11 @@ def native_run():
 
 def native_audit(output,seal):
     current=run_receipt.checkout(ROOT);cargo,tools=native_tools();record=checkpoint_seal.verify(output,seal,factory=current['factory'],sdk=current['sdk'],tools=tools)
-    environment,env_sources=stable_authority.native_environment(output,Path(tools['compiler']['path']))
+    environment,env_sources=native_sdk.native_environment(output,Path(tools['compiler']['path']))
     require(record['kind']=='store-childmap-native' and json.loads((output/'inputs.json').read_text())==native_declaration(output,current,tools,environment,env_sources),'native source/profile declaration drift')
     verify_native_stage(output)
     for label,command in zip(('metadata','build'),native_commands(output,cargo)):require(process_record(output,label,command,180,environment)==0,'native build exit drift')
-    deps=stable_authority.dependency_snapshot(json.loads((output/'metadata.stdout').read_text()),output/'project')
+    deps=native_sdk.dependency_snapshot(json.loads((output/'metadata.stdout').read_text()),output/'project')
     require(json.loads((output/'dependencies.json').read_text())==deps and record['external']=={**deps,**env_sources,tools['compiler']['path']:tools['compiler']['sha256'],str(cargo):tools['cargo']['sha256']},'native dependency closure drift')
     binary=native_artifact(output)
     for index,value in enumerate(NATIVE_CASES):native_case(output,index,value,binary,environment)
@@ -259,5 +241,7 @@ def main():
         print(json.dumps([{'output':str(p),'seal_sha256':v} for p,v in outputs],indent=2))
 if __name__=='__main__':
     os.environ.clear();os.environ.update(BASE_ENVIRONMENT)
-    try:main()
+    try:
+        with creusot.cache_lease():
+            main()
     except (RuntimeError,subprocess.CalledProcessError,subprocess.TimeoutExpired,BlockingIOError,ValueError,KeyError) as error:print('ChildMap refused:',error,file=sys.stderr);sys.exit(1)

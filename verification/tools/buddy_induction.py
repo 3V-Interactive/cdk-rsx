@@ -55,7 +55,7 @@ def run(suite, timeout):
     output.mkdir(parents=True)
     proof = PROOFS / ('buddy_iteration_negative.rs' if suite.endswith('negative') else 'buddy_iteration.rs')
     sources = [kani.PLATFORM / 'transient.rs', kani.PLATFORM / 'allocation.rs',
-               proof, PROOFS / 'buddy_support.rs', PROOFS.parent / 'shared/coverage.rs', Path(__file__), Path(run_receipt.__file__), Path(kani.__file__),
+               proof, PROOFS / 'buddy_support.rs', PROOFS.parent / 'shared/coverage.rs', Path(__file__), *run_receipt.INPUTS, Path(kani.__file__),
                Path(kani.__file__).with_suffix('.toml'), Path(__file__).with_name('buddy_fragments.py'),
                *kani.kani_obligations.INPUTS, *kani.kani_install.INPUTS]
     before = {str(p.relative_to(ROOT)): kani.sha(p) for p in sources}
