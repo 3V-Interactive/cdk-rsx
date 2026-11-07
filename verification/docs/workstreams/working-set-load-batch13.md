@@ -4,8 +4,8 @@ Lane F starts from factory `a2f73e0b`, SDK
 `16bbcc1f2f4a312631cad3ce74c6b2f044d09cd3`. This targets the
 [shared cache frontier](working-set-batch12.md) and
 [risk assessment](../../research/experiments/2026-11-07-after-batch12-risk-priorities/stable-engines.md).
-The runtime fix counter remains **2**; no product source changed. Final
-qualification is pending independent review at this initial scope commit.
+The runtime fix counter remains **2**; no product source changed. The reviewed
+original qualification below retains its exact source and bounded phase scope.
 
 The [runner](../../tools/working_set_load.py) selects the original load eviction
 arm and complete refill/publication suffix, plus actual mark/remove, Segment,
@@ -81,3 +81,33 @@ The first full load/FIFO/outer-RefCell pilot at `b6864d5c6` hit the normal
 budget. The selected phase join at `7ccd7a0cf` then passed both failure and
 retry/finish callers; later added membership/frame assertions require the final
 fresh cohort. These pilot identities remain historical, not final qualification.
+
+## Reviewed original cohort
+
+Qualified producer `5f1f6226e0129e71997740b6eee48d0b99b8b146`, SDK at the
+unchanged pin above. Root independently reconsumed all five originals, including
+the delegated fresh native cohort: exact canonical source phases, complete
+source-authored obligations, source/tool/stage/environment/command/exit records,
+report checks and compiler/executable identities. This was artifact review,
+without rerunning proofs or native execution.
+
+| Original suite | Outcome | Seal SHA-256 |
+| --- | --- | --- |
+| `130438Z-body-control-95b9992f` | Resealed ignored refill error rejected | `2a86deee760ef115a5eb21d0cdefd6c66153cc887930afe4d1c6bf38cfc80adf` |
+| `130439Z-native-4b5cf443` | Fresh full-module 512-byte native cohort passes | `d5f9abf87c63a7c3f55d10587ca0e496d9f3fa58fbc97cce9056a3feb8871081` |
+| `130443Z-failure-c1918ea9` | Actual eviction output feeds failed refill; all checks pass | `8e420e5572bf20be62b89ddd0aaf2e559662101f8037b6b832efdbcdd870f986` |
+| `130504Z-retry-9a629da5` | Failed refill, retry and real finish join; all checks pass | `bcc81eb67a683f94ff75cc33e7b0322551abc6da0f94a262f2561cad0b1af83f` |
+| `130533Z-negative-d7902c68` | Only the false rollback assertion fails | `1773bd559f58290d9beefe27b5eed0a16bb05170d0a0444c5f1462ce4428d554` |
+
+Original directories begin `verification/tmp/working-set-load-20261107T`
+under `playground/verification-20261107-13/f-cache/`; native uses
+`working-set-coherence-20261107T`. Cohort map
+`verification/tmp/working-set-load-20261107T130547Z-cohort-9706f8d7/map.json`
+has SHA-256 `fb02f814e276b3adab8aacbde4121c22aeb9a38995827b6a912d8af9ecfa7303`.
+The positives admit 3,211 total checks including 25 authored assertions and two
+reached covers. Their original times are 11.535 and 18.540 seconds; the negative
+took 5.964 seconds. These are bounded proof timings, not runtime measurements.
+Twenty-two combined admission tests passed. The full public load/outer loan,
+HashMap/Pool/physical authority and general-history frontiers above remain open.
+Only authored source, configuration and notes are committed; reviewed generated
+output is removed during worktree cleanup.
