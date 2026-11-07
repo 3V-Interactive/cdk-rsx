@@ -57,7 +57,13 @@ pub fn sum(values:Seq<u64>)->Int {
 #[ensures(sum(values.subsequence(0,cut+1))==sum(values.subsequence(0,cut))+values[cut]@)]
 #[variant(cut)]
 pub fn sum_step(values:Seq<u64>,cut:Int) {
-    pearlite! { if cut>0 { sum_step(values.tail(),cut-1); } }
+    pearlite! {
+        if cut>0 {
+            proof_assert!(values.subsequence(0,cut+1).tail().ext_eq(values.tail().subsequence(0,cut)));
+            proof_assert!(values.subsequence(0,cut).tail().ext_eq(values.tail().subsequence(0,cut-1)));
+            sum_step(values.tail(),cut-1);
+        }
+    }
 }
 #[logic]
 #[requires(forall<i:Int> 0<=i && i<values.len() ==> values[i]@>0)]
@@ -76,7 +82,13 @@ pub fn sum_nonnegative(values:Seq<u64>) {
 #[ensures(sum(left.concat(right))==sum(left)+sum(right))]
 #[variant(left.len())]
 pub fn sum_append(left:Seq<u64>,right:Seq<u64>) {
-    pearlite! { if left.len()>0 {sum_append(left.tail(),right);} }
+    pearlite! {
+        if left.len()>0 {
+            proof_assert!(left.concat(right)[0]==left[0]);
+            proof_assert!(left.concat(right).tail().ext_eq(left.tail().concat(right)));
+            sum_append(left.tail(),right);
+        } else {proof_assert!(left.concat(right).ext_eq(right));}
+    }
 }
 #[logic]
 #[requires(0<=cut && cut<=values.len())]
@@ -107,7 +119,17 @@ pub fn interleave_frame<S:Storage>(entries:Seq<Row>,children:Seq<u64>,before:S,a
 #[ensures(interleave(entries.push_back(entry),children.push_back(child),storage)==interleave(entries,children,storage).concat(Seq::singleton(entry)).concat(storage.sequence(child)))]
 #[variant(entries.len())]
 pub fn append_branch<S:Storage>(entries:Seq<Row>,children:Seq<u64>,entry:Row,child:u64,storage:S) {
-    pearlite! { if entries.len()>0 {append_branch(entries.tail(),children.tail(),entry,child,storage);} }
+    pearlite! {
+        if entries.len()>0 {
+            proof_assert!(entries.push_back(entry)[0]==entries[0] && children.push_back(child)[0]==children[0]);
+            proof_assert!(entries.push_back(entry).tail().ext_eq(entries.tail().push_back(entry)));
+            proof_assert!(children.push_back(child).tail().ext_eq(children.tail().push_back(child)));
+            append_branch(entries.tail(),children.tail(),entry,child,storage);
+        } else {
+            proof_assert!(entries.push_back(entry).tail().len()==0);
+            proof_assert!(children.push_back(child).tail().len()==1 && children.push_back(child).tail()[0]==child);
+        }
+    }
 }
 #[logic]
 #[requires(0<=start && 0<=length && start+length<=values.len())]
