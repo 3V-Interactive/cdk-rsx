@@ -1,0 +1,65 @@
+product_sha256 = "4b63654dc1d5baaeba927ba3ac7b4ec0bc5422ba0f591b614e849c552c2699a4"
+
+[fragments]
+"#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]\npub struct Block" = "c9fcd7dd7fcf07adf5eda9226dae1d092155d5da32f9233661b4c41a1e7fcf52"
+"impl Block {" = "ad4bb36332d3432b55920d299bc806dfa628084b37b4293e069fdb32786f8908"
+"pub struct Arena<M: Memory>" = "e91c2fc25b7fa99f81744646d334c5f091c57f85f8179ab2625fbbf0131e41d4"
+"#[derive(Clone, Copy)]\nstruct Header" = "7fd370ad30dc4ae709c18a58d1294376e31a5eda7837cb73d128ba86db10c9b5"
+"#[derive(Clone, Copy, Default)]\nstruct Slab" = "3a9c39783fe5978570e4ce882c6ec10fe9d3a60d9dc8bd64bf5c63823e01194f"
+"impl Slab {" = "f1eb51a157377d686053d463f45cd01e45b87d15f79dbf0e11293aeb70602e53"
+"struct Allocator {" = "c532e88030586f5dcb2b9ac6be23437c5c10c8d211fc98559f807b320b38df8e"
+"fn persist(&mut self, at: u64, bytes: &[u8])" = "600466e070fc314883ba40cc1b27cfe13c985c0eac6b8465c921c1b39d130cad"
+"fn cache_slot(at: u64)" = "ed24d1ea829f1cc2c0f93ed65517b8681767c4915f1a22bd976a196c7306660e"
+"fn slab(&self, at: u64)" = "20e553e4d682c649c1c85aa7b7db6f9187ad8c5ac365a8070d14c91501c77613"
+"fn flush_slab(&mut self, slot: usize)" = "79be3068aca769e39404b74f01d4361bf9ca454e896ba528cd5e0ff299acb5f0"
+"fn publish_slabs(&mut self)" = "39c005f88345a99fc9ca2288b2f17da566c74eca6cbdf93868ce42d00db95961"
+"fn save_slab(&mut self, at: u64, slab: Slab)" = "a1e4b7813ce9ddc6aad75952bcb783a3e993521f616b5de4b44340f1be7034be"
+"fn header_cache_slot(block: Block)" = "81bb44c5181ca1da071aa92ca4d4dd919bc687ee0d7e860bd460a2d0af650b38"
+"fn cached_header(&self, block: Block)" = "f291373c4dd291f7e29b683267173efcb7d800438b8aeafc1778c9c944b2e081"
+"fn cache_header(&self, block: Block, header: Header)" = "63e6cb8c534b9d33272eac27751c4cc566027b6f892b93b0c5fea23fe9e4cac0"
+"fn invalidate_header(&mut self, block: Block)" = "ba18e037028163709bcaa05aa7652427e4d115f36219e3d0c65186ccba25f5b4"
+"fn save_header(&mut self, block: Block, header: Header)" = "86e785908e63f23ffc01c3a3e5ab6b55140c8e75ff399ece8461292c76eec58b"
+"fn frame_discard(&self) {" = "c0026002de83a8fd83702740ed2498d976f0f5b64359a689f27384cef83be65c"
+"fn must<T>(&self" = "b9965491f9d11e36137f885332c5b59a127e77fb2120767faa05bde7e5644da2"
+"fn grow(&mut self" = "7a4e7217923dc8e0af2bcbc87d5410ea377e2f6f294822dde850a663a99c4af6"
+"fn take_descriptor(" = "42720b9c734fdf5de41fc023172495b380e83a7db243fc033e8968d93eeb9d2f"
+"fn retire_descriptor(" = "a9899e20bce94c659556ceb1d211409aaaab42740ce9bd757b3ebd283c658732"
+"fn link_extent(" = "b35a80bd377c6245fa39416fd08b2ef210e3a503a4e0f2451f2e64a9dab49b8c"
+"fn validate_slab(" = "bbff2a056f0fd27cf4d39a2b953c1ce1453df78c8041064f03dd27c13f5a0516"
+"fn release_slab(" = "edf1786daabd0502826772cb9adff43f51a94b1294c536c050fc8e4b1e08890e"
+"fn remove_list(" = "e397275e4c00cc03c87685502954200104114092c6b75fcfafb2549159e17de3"
+"fn insert_list(" = "bfbe36dadd0d1ed6c4e777ef787b4bd203730003cb4a46ebe97612291a1d2a3d"
+"fn free_bin(" = "ea8f7b959d54b2fe01e0c2ab9c307cd62a9d0d803859315344e69b28c15395f1"
+"fn address(" = "98c63a427abd57ce2939d96cda5acb41f7dede73b7b96290df48b38e027ce8dc"
+"fn descriptor(" = "eef8235876aa552bb06b98bfa328e14d486ca6ce7a814f23ab3cf4545aa84af1"
+"fn admitted_class(" = "140f06f9b0796f55f3c601103bd1a32d22b4d52f2aaaf86b54773d6c1b572049"
+"constants" = "84c872f55d0c106ecb976318d82aa214165f8e0bc6c32c76b1b94a52ee6bbe4f"
+"release-prefix" = "3ea59b4c039bf21f2fe57edad9110bb86d752612951d5e1e684e815b72891531"
+"owner:struct Image {" = "c72deff3d7ea58ca0be0bab3d085cc92b59171a54e27ea948c540119cc3ad877"
+"owner:unsafe impl Memory for Image" = "621e4a405becf64c91ab47c0c1dd9507b286e2ea3a68f0405315b841500f5928"
+"owner:fn same(" = "e94186aef61f28274ac17c0cf5f0b825e9cc22efcaa160b223ff2d526fc680c6"
+"owner:fn disk(" = "6bd6951a8019e901b5f12a4724e5dad39c69e23a115c5bbd4dda7aa66af5ddb2"
+
+[files]
+"hylix-cache-coalescing/frame.rs" = "b870a8bf3194f526a9326b97106d181ba275c3c36971abff5903f58d644b03e1"
+"hylix-cache-coalescing/frontier_prefix.rs" = "f934092e9c5380e5557610c660f8025c85675bae194e178a21a10372fecb484e"
+"hylix-cache-coalescing/native.rs" = "111fe45281ecd873bea77b4f9f4ad8079cc74abb8ba98a3ca9a5e879e9c7f61e"
+"hylix-cache-coalescing/native_checks.rs" = "9cfd193efa4fa9cf72c0647172cd71bf9221900553fd25591aad2a2cdd277e08"
+"hylix-cache-coalescing/negative.rs" = "9e45b961cdd775b15c7ad850a5c7f087272a9db6d194cee89d590e437e94cdcd"
+"hylix-cache-coalescing/positive.rs" = "478e1116d7f5f474ea9f2d2f460adee394a094567a122447775ea5d3270e9682"
+"hylix-cache-coalescing/prefix.rs" = "48a4753a6a5aa707a743582f2e5db97ff274c567bd0f508636616bf2e1a523a4"
+"hylix-cache-coalescing/support.rs" = "1a9b5abc2da7281a1a215dbe6efc3c7ae01779166ef0341f064f9c7603046831"
+"hylix-histories/kani/support.rs" = "0a2866377b1777545ddca4ac13df498e7c8c1b520790427511c96e23c515f328"
+"hylix-histories/kani/provider.rs" = "a13a7fa2f39c2f14b08a3b82b029c0a10d91b57e6bc35bc9fd9ad76876d19c32"
+
+[suites."hylix-cache-coalescing-prefix"]
+"arena::proofs::actual_one_write_invalidation_refuses_old_token_while_backing_is_live" = ["hylix-cache-coalescing/positive.rs::actual_one_write_invalidation_refuses_old_token_while_backing_is_live"]
+
+[suites."hylix-cache-coalescing-negative"]
+"arena::proofs::unpublished_release_invalidation_cannot_admit_old_token" = ["hylix-cache-coalescing/negative.rs::unpublished_release_invalidation_cannot_admit_old_token"]
+
+[suites."hylix-cache-coalescing-wide-prefix-research"]
+"arena::proofs::actual_release_invalidation_prefix_collision_publication_and_token_boundary" = ["hylix-cache-coalescing/frontier_prefix.rs::actual_release_invalidation_prefix_collision_publication_and_token_boundary", "hylix-cache-coalescing/prefix.rs::release_prefix_client"]
+
+[suites."hylix-cache-coalescing-byte-frame-research"]
+"arena::proofs::supplied_owning_image_write_frames_every_exterior_byte" = ["hylix-cache-coalescing/frame.rs::supplied_owning_image_write_frames_every_exterior_byte"]
