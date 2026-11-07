@@ -136,7 +136,7 @@ class SlabImportAdmission(unittest.TestCase):
                 copied=copy.deepcopy(designated);copied['status']='Failure'
                 copied['location']['line']=str(int(copied['location']['line'])+1)
                 checks.append(copied);p.write_text(json.dumps(data));self.reseal(suite,'result.json')
-                with self.assertRaisesRegex(RuntimeError,'unique authored source marker'):self.verify()
+                with self.assertRaisesRegex(RuntimeError,'designated source assertion'):self.verify()
                 p.write_bytes(original);self.reseal(suite,'result.json')
 
     def test_all_retained_manifests_are_parsed_once_and_bound_before_authentication(self):

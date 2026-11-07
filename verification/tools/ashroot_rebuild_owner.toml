@@ -164,4 +164,3 @@
 
 [suites.ashroot-rebuild-owner-negative]
 "proofs::negative_rebuild_keeps_displaced_owner_alive" = ["ashroot-rebuild-owner/cases.rs::negative_rebuild_keeps_displaced_owner_alive", "ashroot-rebuild-owner/protocols.rs::joined_rebuild", "ashroot-rebuild-owner/contracts.rs::insert", "ashroot-stable-rows/kani/map_law.rs::insert_in"]
-
