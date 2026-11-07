@@ -9,6 +9,6 @@ impl PageDirectory {
     }
     #[logic(open)]
     pub fn contents(self) -> Seq<Page> {
-        self.inline@.subsequence(0, if self.len@ < INLINE_PAGES@ {self.len@} else {INLINE_PAGES@}).concat(self.rest@)
+        pearlite! { self.inline@.subsequence(0, if self.len@ < INLINE_PAGES@ {self.len@} else {INLINE_PAGES@}).concat(self.rest@) }
     }
 }

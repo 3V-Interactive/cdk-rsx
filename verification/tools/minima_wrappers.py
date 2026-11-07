@@ -254,6 +254,7 @@ def run(suite):
 
 DIRECTORY_METHODS=('new','get','push','truncate')
 DIRECTORY_EXPECTED={'impl_PageDirectory/'+name+'/proof.json':'vc_'+name for name in DIRECTORY_METHODS}
+DIRECTORY_EXPECTED['clients/inline_and_spill_witness/proof.json']='vc_inline_and_spill_witness'
 
 
 def directory_staged(suite):
@@ -277,8 +278,8 @@ def directory_staged(suite):
           '#[cfg(not(all(target_pointer_width="64",target_endian="little")))] compile_error!("native64 little-endian scope");\n'
           'use creusot_std::{prelude::*,logic::Seq};use std::alloc::Global as Nyxus;\n'
           'type RetainedVec<T>=Vec<T,Nyxus>;\n'+page+'\n'+page_impl+'\n'+constants[0]+'\n'+declaration
-          +'\nmod model;mod stdlib;\nimpl PageDirectory {\n'+'\n'.join(methods)+'\n}\n')
-    files={'src/lib.rs':body.encode(),**{'src/'+name:(PROOFS/'creusot'/name).read_bytes() for name in ('model.rs','stdlib.rs')}}
+          +'\nmod model;mod stdlib;mod clients;\nimpl PageDirectory {\n'+'\n'.join(methods)+'\n}\n')
+    files={'src/lib.rs':body.encode(),**{'src/'+name:(PROOFS/'creusot'/name).read_bytes() for name in ('model.rs','stdlib.rs','clients.rs')}}
     files.update({name:(creusot.PROOF_DIR/name).read_bytes() for name in ('Cargo.toml','Cargo.lock','why3find.json')})
     return files
 
