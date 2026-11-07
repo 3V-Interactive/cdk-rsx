@@ -180,3 +180,11 @@ pub fn prefix_separator(values:Seq<Row>,start:Int,length:Int) {
 pub fn stream_suffix(values:Seq<Row>,before:Seq<Row>,after:Seq<Row>,start:Int,length:Int) {
     proof_assert!(after.ext_eq(values.subsequence(start+length,values.len())));
 }
+
+#[check(ghost)]
+#[requires(2<=base)]
+#[ensures(power(base,1)==base)]
+pub fn power_one(base:Int) {
+    proof_assert!(power(base,0)==1);
+    proof_assert!(power(base,1)==base*power(base,0));
+}
