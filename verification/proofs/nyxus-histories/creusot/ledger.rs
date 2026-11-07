@@ -81,6 +81,7 @@ unsafe fn return_counter_checked<'a>(page: *mut PageHeader,
 
 // A real owning image supplies the capabilities. Counter-only source selection
 // does not claim its free bitmap describes these payload cells as live spans.
+#[ensures((^image)@ == image@)]
 fn owning_ledger(mut header: PageHeader, image: &mut [MaybeUninit<u8>]) {
     if image.len() < 512 { return; }
     header.live_spans = 0;
@@ -102,7 +103,11 @@ fn owning_ledger(mut header: PageHeader, image: &mut [MaybeUninit<u8>]) {
     proof_assert!((**header_token).val().live_spans == 2u16);
     unsafe { return_counter_checked(page, ghost!(&mut **header_token), ghost!(&mut *pool), first_ticket); }
     proof_assert!((**header_token).val().live_spans == 1u16 && pool.issued.contains(3usize));
+    let reused_ticket = unsafe { issue_counter_checked(page, ghost!(&mut **header_token), ghost!(&mut *pool), ghost!(2usize)) };
+    proof_assert!((**header_token).val().live_spans == 2u16 && pool.issued.contains(2usize) && pool.issued.contains(3usize));
     unsafe { return_counter_checked(page, ghost!(&mut **header_token), ghost!(&mut *pool), second_ticket); }
+    proof_assert!((**header_token).val().live_spans == 1u16 && pool.issued.contains(2usize) && !pool.issued.contains(3usize));
+    unsafe { return_counter_checked(page, ghost!(&mut **header_token), ghost!(&mut *pool), reused_ticket); }
     proof_assert!((**header_token).val().live_spans == 0u16 && pool.issued.is_empty());
     proof_assert!(pool.free.len() == 2);
     drop(pool);
