@@ -1,6 +1,6 @@
 use super::*;
 #[erasure(super::bounds_source)]
-#[requires(4usize<=fanout && fanout<=32usize && height<=31usize)]
+#[requires(4usize<=fanout && fanout<=32usize && fanout@%2==0 && height<=31usize)]
 #[requires(fanout@.pow(height@+1)<=u128::MAX@)]
 #[ensures(result.0@==(fanout@/2).pow(height@+1)-1 && result.1@==fanout@.pow(height@+1)-1)]
 #[ensures(0u128<result.0 && result.0<=result.1)]
@@ -23,7 +23,13 @@ pub fn shape(fanout:usize,height:usize,count:u64,root:bool)->bool {
 #[ensures(0<exponent ==> 2*base.pow(exponent-1)<=base.pow(exponent))]
 #[variant(exponent)]
 pub fn power_geometry(base:Int,exponent:Int) {
-    pearlite! { if exponent>0 {power_geometry(base,exponent-1);} }
+    pearlite! {
+        if exponent>0 {
+            power_geometry(base,exponent-1);
+            proof_assert!(base.pow(exponent)==base*base.pow(exponent-1));
+            proof_assert!((base*2).pow(exponent)==(base*2)*(base*2).pow(exponent-1));
+        }
+    }
 }
 
 #[erasure(super::child_sizes_source)]

@@ -125,6 +125,11 @@ pub fn append_branch<S:Storage>(entries:Seq<Row>,children:Seq<u64>,entry:Row,chi
             proof_assert!(entries.push_back(entry).tail().ext_eq(entries.tail().push_back(entry)));
             proof_assert!(children.push_back(child).tail().ext_eq(children.tail().push_back(child)));
             append_branch(entries.tail(),children.tail(),entry,child,storage);
+            proof_assert!(interleave(entries.push_back(entry),children.push_back(child),storage)==
+                storage.sequence(children[0]).concat(Seq::singleton(entries[0])).concat(interleave(entries.tail().push_back(entry),children.tail().push_back(child),storage)));
+            proof_assert!(interleave(entries,children,storage)==
+                storage.sequence(children[0]).concat(Seq::singleton(entries[0])).concat(interleave(entries.tail(),children.tail(),storage)));
+            proof_assert!(interleave(entries.push_back(entry),children.push_back(child),storage).ext_eq(interleave(entries,children,storage).concat(Seq::singleton(entry)).concat(storage.sequence(child))));
         } else {
             proof_assert!(entries.push_back(entry).tail().len()==0);
             proof_assert!(children.push_back(child).tail().len()==1 && children.push_back(child).tail()[0]==child);
