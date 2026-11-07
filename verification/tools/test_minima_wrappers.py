@@ -116,7 +116,7 @@ class MinimaWrappersAdmission(unittest.TestCase):
             output=Path(name)
             _,environment=subject.proof_environment(output)
             original={'command':subject.proof_command(output,'phase'),'environment':environment,
-                      'manifest_sha256':subject.kani.sha(subject.MANIFEST),'cwd':str(subject.ROOT)}
+                      'manifest_sha256':subject.kani.sha(subject.MANIFEST),'cwd':str(subject.ROOT),'helper_environment':dict(subject.BASE_ENVIRONMENT)}
             subject.validate_proof_declaration(original,output,'phase')
             for mutation in ('cap','checks','cwd','wrapper','install'):
                 metadata=copy.deepcopy(original)

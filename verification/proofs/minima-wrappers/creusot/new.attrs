@@ -1,0 +1,3 @@
+#[erasure(Self::new_source)]
+#[ensures(result.valid())]
+#[ensures(result.len == 0usize && result.contents() == Seq::empty())]
