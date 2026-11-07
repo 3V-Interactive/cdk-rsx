@@ -20,8 +20,8 @@ product_sha256 = "4b63654dc1d5baaeba927ba3ac7b4ec0bc5422ba0f591b614e849c552c2699
 "const COUNTER_MAX" = "74cef84af819d931e97063c45451d942ebdef2c039ef23debf70c073d771ea29"
 
 [files]
-"hylix-coalescing/support.rs" = "178c7ca449cca6fe5022efdd72a992c5375ed842987fcb6ecad61407c6e8221a"
-"hylix-coalescing/positive.rs" = "58a351c80d8472dd58cca7288e0de96d158a3a4ec93b129adc1cc10e0820525e"
+"hylix-coalescing/support.rs" = "bd2467167aa5783dceccfdab756f4b45dbdfcaef12e4b2940c001a46d3dfae30"
+"hylix-coalescing/positive.rs" = "1972dd9eeaab4abd88d63ebab019a37dfa61ff3795f3d9fcd987ce39339be579"
 "hylix-coalescing/negative.rs" = "da9b6f8e2955e62f4619a9650c6133c95f0fb0a235dcc7916aa0e7ead52729ba"
 
 [suites.hylix-coalescing-rebin]
