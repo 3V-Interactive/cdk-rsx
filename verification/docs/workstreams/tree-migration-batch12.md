@@ -52,21 +52,21 @@ identities, both internal-event kinds, exhausted leaf, two real Vec pushes and
 a nonempty recursive-summary handoff. No theorem assumes a trusted Drain or
 builder result.
 
-## Complete-loop feasibility boundary
+## Complete-loop conditional theorem
 
-`full_loop.rs` and the runner retain complete actual `new`/`next`/`push`
-candidates. Their explicit specialization replaces the storage callback with an
+`full_loop.rs` and the runner check complete actual `new`/`next`/`push`
+bodies. Their explicit specialization replaces the storage callback with an
 explicit Decoder field, specializes key/value/block types, projects the source
 map to its root/count, and replaces the null-block predicate by the zero numeric
 ID. Exact original specialized methods remain unused erasure targets. Only
 snapshots, invariants and checked ghost lemmas augment their checked bodies.
 
-The candidate uses an arbitrary standard Vec stack and inductive subtree-count
+The theorem uses an arbitrary standard Vec stack and inductive subtree-count
 and ordered sequence invariants. The decoder's supplied laws relate each child
 count and full `(key, value)` sequence to the returned typed node; reads and
 deallocation preserve those abstract interpretations. The sequence contains the
 scalar and both named identity fields, without reducing values to counts. The
-intended complete-next law is
+proved complete-next law is
 `old_pending = [returned_row] ++ new_pending`, or an empty old pending sequence
 on `None`, together with the remaining-count relation. Constructor and push
 contracts establish the stack interpretation; row/child joins, prefix/frame
@@ -77,8 +77,8 @@ This is conditional ordered-sequence/count/safety partial correctness. Its
 decoder does not consume ownership or prohibit repeated/cyclic child IDs; there
 is no well-founded forest/rank or loop-termination theorem. The immutable abstract
 source interpretation is an explicit lower premise, not a proof that production
-bytes retain that interpretation during interleaved allocation reuse. A
-confirmed conditional sequence proof still leaves allocation-token partitions,
+bytes retain that interpretation during interleaved allocation reuse. The
+proved conditional sequence contract still leaves allocation-token partitions,
 production codec/Arena refinement, target construction, differing target shapes,
 allocation reuse, nested conversion/retirement, `map_build::values` and the
 `transform::values` owner wrapper open.
@@ -125,7 +125,7 @@ review found that its runner inherited ambient variables but recorded only a
 selected environment subset. It is unqualified; its ignored outputs and owned
 process-stop record remain historical evidence. The repair changes runner
 admission only, preserving the complete 52-file/119-goal proof source and normal
-caps. A fresh coherent cohort is required from the repaired committed source.
+caps. The reviewed cohort below follows that repair.
 
 ## Reviewed originals
 
