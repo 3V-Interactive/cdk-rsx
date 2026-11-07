@@ -1,5 +1,5 @@
 #[kani::proof]
-#[kani::unwind(36)]
+#[kani::unwind(4)]
 fn actual_child_map_adopts_the_exact_owning_index(){
  let value:u8=kani::any();let key:u8=kani::any();
  adopt_index(value,key);

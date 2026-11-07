@@ -105,15 +105,10 @@ def body_files():
     return files
 
 
-# The fixture inserts into one initially empty map. Preserve all unwind
-# assertions while avoiding a global36 unroll of std's one-key search loop.
-SEARCH_LOOP = ('_RINvMs0_NtNtNtCs6xMQmN1AWUs_5alloc11collections5btree6searchINtNtB8_4node7NodeRefNtNtBZ_6marker3MutNtCs92CoSSnyEbs_4main3KeyNtB1B_8IdentityNtB1j_14LeafOrInternalE14find_key_indexB1z_EB1B_.0:2')
-
-
 def expected_command(output,suite):
     return list(map(str,[kani.LAUNCHER/'kani',output/'main.rs','--target-dir',output/'target',
         '-Z','unstable-options','--harness-timeout','90s','--exact','--export-json',output/'result.json',
-        '--harness','proofs::'+SUITES[suite][1]]))+['--cbmc-args','--unwindset',SEARCH_LOOP]
+        '--harness','proofs::'+SUITES[suite][1]]))
 
 
 ENV_KEYS = ('CARGO_HOME', 'CARGO_TARGET_DIR', 'CARGO_NET_OFFLINE', 'CARGO_BUILD_JOBS',
