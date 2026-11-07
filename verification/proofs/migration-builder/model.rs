@@ -45,7 +45,7 @@ pub fn interleave<S:Storage>(entries:Seq<Row>,children:Seq<u64>,storage:S)->Seq<
 }
 #[logic(open)]
 pub fn node_sequence<S:Storage>(node:Node,storage:S)->Seq<Row> {
-    interleave(node.entries@,node.children@,storage)
+    pearlite! {interleave(node.entries@,node.children@,storage)}
 }
 #[logic(open)]
 #[variant(values.len())]
