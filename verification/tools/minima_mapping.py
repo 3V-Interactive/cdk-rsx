@@ -282,7 +282,7 @@ def bridge_files(producer):
 def run(suite,bridge=None):
     if bridge is None:bridge=guard_run('guard')
     producer=audit_guard(*bridge);kani.require(producer['suite']=='guard','mapping consumer requires positive guard producer')
-    original=run_receipt.checkout(ROOT);data=manifest();library=minima_bytes.library_identity(data);paths=inputs();before=minima_wrappers.snapshot(paths)
+    original=run_receipt.checkout(ROOT);spec=manifest();library=minima_bytes.library_identity(spec);paths=inputs();before=minima_wrappers.snapshot(paths)
     creusot.validate_source();tools=creusot.validate_binaries();output=directory(suite)
     for name,data in staged(suite).items():
         path=output/name;path.parent.mkdir(parents=True,exist_ok=True);path.write_bytes(data)
@@ -303,7 +303,7 @@ def run(suite,bridge=None):
         receipt.verify();verify_stage(output,suite);goals.verify();kani.require(minima_wrappers.snapshot(paths)==before,'mapping source drift')
         summary=validate(output,suite,code,goals)
     kani.require(creusot.validate_binaries()==tools,'mapping tool drift')
-    kani.require(audit_guard(*bridge)==producer and minima_bytes.library_identity(data)==library,'mapping guard/library producer drift')
+    kani.require(audit_guard(*bridge)==producer and minima_bytes.library_identity(spec)==library,'mapping guard/library producer drift')
     seal=checkpoint_seal.capture(output,kind='minima-mapping',qualification={'suite':suite,'summary':summary,'actual_exit':code},
         external={**bridge_files(producer),library['path']:library['sha256']})
     print('MINIMA_MAPPING_PASS',output,seal,json.dumps(summary),flush=True);return output,seal
@@ -368,7 +368,7 @@ def native():
     output=directory('native')
     for name,data in native_staged().items():
         path=output/'project'/name;path.parent.mkdir(parents=True,exist_ok=True);path.write_bytes(data)
-    env,env_sources=stable_authority.native_environment(output,Path(compiler['path']));(output/'temp').mkdir()
+    env,env_sources=stable_authority.native_environment(output,Path(compiler['path']));(output/'temp').mkdir(exist_ok=True)
     cmds=native_commands(output,cargo)
     receipt=run_receipt.write(ROOT,output,{**original,'sources':before,'staged':{'project/'+name:kani.sha(output/'project'/name) for name in native_staged()},
         'binaries':tools,'native':True,'commands':cmds,'environment':env,'environmentSources':env_sources,
