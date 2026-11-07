@@ -91,12 +91,25 @@ specialized branches, debug assertions and native/Kani classification.
 
 All 44 current Kani/mixed-tool manifests pass complete authored population
 admission, with complete helper catalogs also retained by dynamic per-action
-manifests. The full diagnostic run exercised 1361 tests and exposed remaining
-integration plumbing; those cases were corrected before the next clean freeze.
-On source `955281117`, all five actual ChildMap components and independent audits
-passed (60 positive goals, one intended open negative). The Tree deletion
-sample rejected an emitted excluded branch assertion, prompting the precise
-branch policy above. Final regression and fresh actual qualifications are
-recorded by integration; historical receipts retain their original source IDs.
+manifests. Auditing every authored Rust/attribute input finds no missing or stale
+premise permits. All 60 discovered producer input inventories include the checker,
+policy and lexer. Final transport comparison again matches all 497 selections,
+218 rendered Rust products and 11 unsupported variants; only the 17 source
+inventories add dependencies.
+
+On clean source `268371453a3e8453e21bb451224fc2233970b28b` and SDK
+`16bbcc1f2f4a312631cad3ce74c6b2f044d09cd3`, all **1364** verification-tool tests
+pass in 354.320 seconds. Fresh actual ChildMap qualification closes all 60
+positive goals, preserves the unique intended open negative among 68 goals,
+and passes strict-erasure rejection, exact-source rejection and the native
+witness. All five independent artifact audits pass. Fresh Tree deletion closes
+all seven positive bounded byte-transport harnesses and preserves exactly its
+designated negative failure; its source-rejection and native controls pass.
+All four independent artifact audits pass. These remain component-scoped
+claims, with their original supplied resource and bounded-state premises.
+
+Original run outputs and seal maps remain ignored for integration review.
+Historical receipts retain their original source IDs. Documentation/index
+and whitespace checks pass. No generated evidence is tracked.
 No production layout, instruction-cost or Wasm-size change is claimed. The
 runtime-fix counter remains **2**.
