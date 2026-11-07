@@ -23,8 +23,8 @@
 "working_set::proofs::negative_selected_pin_keeps_old_position" = ["working-set-coherence/kani/embedded.rs::negative_selected_pin_keeps_old_position"]
 
 [other_files]
-"working-set-coherence/creusot/metadata.rs" = "879956881d43207b3771a98910b51d9fb799127dd72ab02ae51f59a5b05286d6"
-"working-set-coherence/creusot/remove.attrs" = "dc1c251b03fffb8d6e13523472fd028cae098fdf643f63ea4acdf7a2366d99d0"
+"working-set-coherence/creusot/metadata.rs" = "7b8f557be5bb7b92c656a215f66af69f2b803eaaa636145d414b1813f794e9c4"
+"working-set-coherence/creusot/remove.attrs" = "9e2316bd01cbef1e7221fa75da4f7c79e67231cbe6ee96d256f3b60ec4504e74"
 "working-set-coherence/creusot/segment.attrs" = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-"working-set-coherence/creusot/stdlib.rs" = "fc7ef69a8b6784f83a77d4ef61abb2af8c668671f4ce890fe0b05a6686db2f38"
+"working-set-coherence/creusot/stdlib.rs" = "47b00b4aa89d9e4f27334eca7aa74e52f996706c9c53b50d1ba24acef977c02e"
 "working-set-coherence/native.rs" = "8b9ac9a94e078f684b4f602fdbd05e8bec673ecb11e49b09c66003e3cf31cf6f"

@@ -12,7 +12,7 @@ extern_spec! {
             Some(value) => *value == self@[key.deep_model()]
                 && (^self)@ == self@.insert(key.deep_model(), ^value)
         })]
-        fn get_mut<Q: ?Sized + OffsetKey>(&mut self, key: &Q) -> Option<&mut V> where u64: Borrow<Q>;
+        fn get_mut<'a,Q: ?Sized + OffsetKey>(&'a mut self, key: &Q) -> Option<&'a mut V> where u64: Borrow<Q>;
     }
     impl<T,A:Allocator> Vec<T,A> {
         #[requires(index@ < self@.len())]

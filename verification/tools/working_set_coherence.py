@@ -316,7 +316,7 @@ def deductive_staged(suite):
         'mark': ('#[ensures((^self).dirty_position == self.dirty_position)]\n'
                  '#[ensures((^self).dirty_start == if start == end {self.dirty_start} else {if start < self.dirty_start {start} else {self.dirty_start}})]\n'
                  '#[ensures((^self).dirty_end == if start == end {self.dirty_end} else {if end > self.dirty_end {end} else {self.dirty_end}})]\n'),
-        'clear_dirty': '#[ensures((^self).dirty_start == usize::MAX && (^self).dirty_end == 0)]\n',
+        'clear_dirty': '#[ensures((^self).dirty_start == usize::MAX && (^self).dirty_end == 0usize)]\n',
     }
     checked = methods['remove'].replace('fn remove_source(', 'pub fn remove_checked(')
     if suite == 'erasure': checked = checked.replace('.dirty_position = position;', '.dirty_position = position + 1;')
