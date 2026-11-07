@@ -79,14 +79,15 @@ ranked target. The previous completed checkpoint is [batch 11](parallel-batch11.
 | B | [WorkingSet metadata](workstreams/working-set-batch12.md): nine artifacts independently reconsumed at producer `5329cbf91dab18c8f6f082bef364b1746632cd30`; notes closure `5f02b02c6097a7ef3fed29b25bfa3c8187bca6e6` merged. | General metadata induction uses an exclusive representation projection. Actual pinned Cell/Rc cuts are finite and use a lookup seam; the complete original native history is a test. Shared mutation, Pool/FIFO and arbitrary backing-image coherence remain open. |
 | C | [Consuming cursor](workstreams/tree-migration-batch12.md): nine artifacts independently reconsumed at producer `f488898c7d8d2683ccf92ee27b9081ba09dd6475`; merged as `e1cbc4367`. Complete new/push/next closes 52 files and 119 generated/imported goals, including exact ordered rows. | Conditional partial correctness through explicit Decoder/std/typed-node contracts. Physical linear owners, byte codecs/Arena, allocation reuse, target construction and loop termination remain open. |
 | D | [Shared slices](workstreams/shared-tail-batch12.md): twelve artifacts and their aggregate independently reconsumed at producer `b31b412d8b1333fcf2ece2b1c44b4078b7186d8f`; merged as `f3ef1024d`. Four positive components, three semantic negatives, body/move/native controls and two open frontend diagnostics retain distinct outcomes. | Actual raw header-origin operation under a Global allocator seam, fixed byte/non-Copy capacities and native64 execution. Kani does not prove Rust alias permissions. Actual Nyxus Heap/provider formal refinement, arbitrary histories and both attempted permission bridges remain open. |
+| H | [Minima directories](workstreams/minima-wrappers-batch12.md): five originals independently reconsumed at producer `495216378cbe90d54c972dc29af6bffe104488be`; merged as `f2b5174cf`. Complete new/get/push/truncate preserve the arbitrary inline/spill sequence and unused inline entries: seven files, 29 goals and 36 leaves. | Explicit Copy-repeat normalization, four private Page/std laws and Global allocator seam. Physical page ownership and actual mutable Rc/RefCell/shared-provider refinement remain open; complete-SDK native cases and three capped graph pilots retain separate scopes. |
 
-Nested conversion, Minima wrappers, tree publication and allocator entry are in
-progress; the remaining lanes are queued. Shared-slice admission reconstructs
+Nested conversion, tree publication, allocator entry and Hylix allocator histories
+are in progress; the remaining lanes are queued. Shared-slice admission reconstructs
 complete canonical declarations and stages. Store and WorkingSet environment
 hardening was independently reviewed and replayed at
 `6cc06ace6a792184fefbd55a715281bba09c7e11`: eight Store and nine WorkingSet
 artifacts retain the same scopes, with complete deterministic subprocess
 environments. That follow-up merged as `145b7d9a8`; the initial identities above
-remain historical. All 65 focused integration tests pass. The four reviewed
+remain historical. All 83 focused integration tests pass. The five reviewed
 lanes' worktrees and generated evidence are removed after audit. No SDK
 implementation changed. Runtime-fix counter: **2**.

@@ -91,6 +91,12 @@ under explicit typed Decoder laws. This is partial correctness: its decoder
 preserves a supplied immutable source interpretation and supplies no linear
 allocation or finite-forest rank. Target rebuilding, real codec/Arena reuse and
 termination remain separate gaps.
+Minima's directory now has source-linked new/get/push/truncate contracts for
+arbitrary inline and spilled metadata sequences, including exact vacant inline
+entries and checked initialization. This uses explicit scalar Page/std leaves;
+the three actual mutable-owner graph attempts remain unqualified. Separate
+complete-SDK native spill/reopen/provider cases do not close physical permissions
+or the shared Rc/RefCell representation bridge.
 
 ## Dependency order
 
