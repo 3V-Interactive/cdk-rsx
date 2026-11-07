@@ -80,3 +80,9 @@ found no blocker in process-record preservation, native provenance, cache
 ownership or unqualified-suite handling. The imported-writer/owning-CLI lease
 boundary remains explicit. These are tool-maintenance checks and review,
 separate from fresh actual proof/native results in the batch report.
+
+The final [batch-14 record](../parallel-batch14.md#tooling-follow-up-and-qualification-identities)
+adds corrected full-tool qualification at `8a1959c83` (1,438 tests) and the
+separately qualified 64-artifact proof/native/control integration at `22fa4b1af`.
+The new bulk CLI's outer shared lease retains safe same-owner inner reentry.
+Original checkpoint results above remain attached to their original sources.

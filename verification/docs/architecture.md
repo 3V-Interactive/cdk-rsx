@@ -38,6 +38,9 @@ flowchart TD
 3. Runners capture clean factory and SDK identities, source/stage/tool hashes,
    commands and actual process outcomes, then recheck relevant inputs afterward.
    Negative controls must fail at their designated claim or correspondence check.
+   Authored labels bind exact inventoried assertion sites. A control targeting
+   an actual selected SDK assertion additionally needs its component's canonical
+   source-site validation; the shared gate does not replace that source check.
 4. A reviewer consumes the original artifacts before a notes-only closure.
    Qualification belongs to that producer identity. A later relocation, runner
    change or successful unit suite does not turn an old receipt into a fresh run.
