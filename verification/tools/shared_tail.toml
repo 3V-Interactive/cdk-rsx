@@ -27,5 +27,5 @@ byte_projection = "2b8edc024cc31cec18a68c75cafab58a2f48eb2de84fcfc1a2be7f35c27d6
 "shared-tail/callers.rs" = "fca9daf5b517cc07bc35a834ab79f2b128fea71bc7b9af2c442e4c924771e0a0"
 "shared-tail/harnesses.rs" = "fe324d9dfbd12c97219c57d8af53cc208771c94f2111b4156e0696e99aa84d1d"
 "shared-tail/moved.rs" = "e2805cdbf7c5f7f9cc84f1382da22dc37308a6eee62ac8cfe7b06777759eaa1c"
-"shared-tail/negative.rs" = "6dab7d49ab071b9a65790bd646193d289383f60e91292589eff9694d06781cf7"
+"shared-tail/negative.rs" = "fd4819b7ccf60472faf8d8bd798fba1e792f3b68619095babde5a23360757fb8"
 "shared-tail/support.rs" = "7738e2ae1ad0df879516806fc0f42c898f2bf1504b4086376d426f9c9951809a"

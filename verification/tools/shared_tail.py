@@ -164,14 +164,16 @@ def new_output(action):
     return output
 
 
-def env_record(env):
-    # The complete supplied environment is recorded, omitting no verifier flags.
-    # Existing credentials are not needed by these strictly offline processes.
-    return {key: value for key, value in env.items() if key in (
+def fixed_environment(env):
+    # Use and record this complete allowlist; ambient wrappers, Cargo options,
+    # credentials and loader injection never reach verifier/native processes.
+    result = {key: value for key, value in env.items() if key in (
         'PATH', 'RUSTUP_HOME', 'RUSTUP_TOOLCHAIN', 'RUSTUP_AUTO_INSTALL', 'RUSTC', 'CARGO',
         'KANI_HOME', 'CARGO_HOME', 'CARGO_TARGET_DIR', 'CARGO_NET_OFFLINE', 'TMPDIR',
         'RUSTFLAGS', 'CARGO_INCREMENTAL', 'CARGO_CACHE_RUSTC_INFO', 'CARGO_BUILD_DEP_INFO_BASEDIR',
         'CARGO_BUILD_INCREMENTAL', 'PYTHONDONTWRITEBYTECODE')}
+    result.update(LC_ALL='C', LANG='C', TZ='UTC', RUSTUP_AUTO_INSTALL='0', PYTHONDONTWRITEBYTECODE='1')
+    return result
 
 
 def finish(output, record):
@@ -197,12 +199,15 @@ def qualify(suite):
     env = kani.environment()
     env.update(CARGO_HOME=str(kani.TEMP / 'shared-tail-kani-cargo-home'), CARGO_NET_OFFLINE='true',
                RUSTFLAGS='--edition=2024 -A dead_code --check-cfg=cfg(test)', CARGO_INCREMENTAL='0')
+    (output / 'temp').mkdir()
+    env['TMPDIR'] = str(output / 'temp')
+    env = fixed_environment(env)
     argv = [kani.LAUNCHER / 'kani', output / 'main.rs', '--target-dir', output / 'target',
         '-Z', 'unstable-options', '--harness-timeout', '90s', '--export-json', output / 'result.json',
         '--jobs', '1', '--output-format', 'terse', '--exact', '--harness', harness]
     receipt = run_receipt.write(ROOT, output, {**original, 'sources': before, 'staged': staged,
         'binaries': tool, 'scope': SCOPE, 'suite': suite, 'target': kani.PIN['target'],
-        'command': list(map(str, argv)), 'cwd': str(ROOT), 'environment': env_record(env),
+        'command': list(map(str, argv)), 'cwd': str(ROOT), 'environment': env,
         'authored_inventory': authored, 'product_assertions': [clause.__dict__ for clause in clauses],
         'compile_time_assertions': ['layout: Header<T>.elements offset == Header<T> size']})
     def unchanged():
@@ -245,16 +250,19 @@ def body_control():
     kani.require(source.count(old) == 1, 'Body-control anchor changed')
     path.write_text(source.replace(old, 'self.used = 0;'))
     staged['fragments/append.rs'] = kani.sha(path)
+    env = fixed_environment(os.environ)
+    argv = [sys.executable, str(Path(__file__)), '--probe-stage', str(output)]
     receipt = run_receipt.write(ROOT, output, {**original, 'sources': before, 'staged': staged,
-        'binaries': {}, 'scope': SCOPE, 'control': 'changed actual used publication body'})
-    try: verify_stage(output)
-    except RuntimeError as error:
-        kani.require(str(error) == 'Strict staged body correspondence changed', 'Wrong body-control refusal')
-        receipt.verify()
-        kani.require(before == snapshot(inputs()), 'Body-control sources changed')
-        (output / 'run.log').write_text(str(error) + '\n')
-        return finish(output, {'suite': 'body-control', 'actual_exit': 1, 'expected_rejection': str(error)})
-    raise RuntimeError('Changed product body admitted')
+        'binaries': {'python': {'path': sys.executable, 'sha256': kani.sha(Path(sys.executable))}},
+        'scope': SCOPE, 'control': 'changed actual used publication body', 'command': argv,
+        'cwd': str(ROOT), 'environment': env})
+    with (output / 'run.log').open('w') as log:
+        proc = subprocess.run(argv, cwd=ROOT, env=env, stdout=log, stderr=subprocess.STDOUT)
+    reason = 'Shared tail refused: Strict staged body correspondence changed\n'
+    kani.require(proc.returncode == 1 and (output / 'run.log').read_text() == reason, 'Wrong body-control refusal')
+    receipt.verify()
+    kani.require(before == snapshot(inputs()), 'Body-control sources changed')
+    return finish(output, {'suite': 'body-control', 'actual_exit': proc.returncode, 'expected_rejection': reason})
 
 
 def moved():
@@ -264,12 +272,12 @@ def moved():
     compiler = native_witness.compiler_identity()
     output = new_output('moved')
     staged = stage(output, 'origin', moved=True)
-    env = native_witness.environment(Path(compiler['path']))
+    env = fixed_environment(native_witness.environment(Path(compiler['path'])))
     argv = [compiler['path'], '--edition=2024', '--target', kani.PIN['target'],
             str(output / 'main.rs'), '-o', str(output / 'witness')]
     receipt = run_receipt.write(ROOT, output, {**original, 'sources': before, 'staged': staged,
         'binaries': {'compiler': compiler}, 'scope': SCOPE, 'command': argv,
-        'cwd': str(ROOT), 'environment': env_record(env)})
+        'cwd': str(ROOT), 'environment': env})
     with (output / 'compile.log').open('w') as log:
         proc = subprocess.run(argv, cwd=ROOT, env=env, stdout=log, stderr=subprocess.STDOUT)
     text = (output / 'compile.log').read_text()
@@ -294,6 +302,7 @@ def native():
     for name, data in files.items(): (project / name).write_bytes(data)
     staged = {'project/' + name: kani.sha(project / name) for name in files}
     env, external = stable_authority.native_environment(output, Path(compiler['path']))
+    env = fixed_environment(env)
     cargo = Path(compiler['path']).parent / 'cargo'
     cargo_sha = kani.sha(cargo)
     commands = [[str(cargo), 'metadata', '--manifest-path', str(project / 'Cargo.toml'),
@@ -305,7 +314,7 @@ def native():
     receipt = run_receipt.write(ROOT, output, {**original, 'sources': before, 'staged': staged,
         'binaries': {'compiler': compiler, 'cargo': {'path': str(cargo), 'sha256': cargo_sha}, 'environment': external},
         'scope': 'finite native actual product allocator/public append unwinding and generic constructor/final Drop; ' + SCOPE,
-        'commands': commands, 'cwd': str(project), 'environment': env_record(env)})
+        'commands': commands, 'cwd': str(project), 'environment': env})
     def unchanged():
         receipt.verify()
         kani.require(before == snapshot(paths) and compiler == native_witness.compiler_identity()
@@ -337,7 +346,11 @@ def native():
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('action', choices=('all', *SUITES, 'body-control', 'moved', 'native'), default='all', nargs='?')
+    parser.add_argument('--probe-stage', type=Path, help=argparse.SUPPRESS)
     args = parser.parse_args()
+    if args.probe_stage:
+        verify_stage(args.probe_stage)
+        raise RuntimeError('Changed product body admitted')
     with (kani.TEMP / '.shared-tail.lock').open('w') as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         actions = (*SUITES, 'body-control', 'moved', 'native') if args.action == 'all' else (args.action,)
