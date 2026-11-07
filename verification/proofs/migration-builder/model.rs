@@ -17,11 +17,13 @@ pub trait Next:Sized {
     #[ensures((^self).valid())]
         fn take(&mut self)->Row;
 }
-pub trait Storage:Sized {
+pub trait StoreModel:Sized {
     #[logic] fn valid(self)->bool;
     #[logic] fn live(self,id:u64)->bool;
     #[logic] fn sequence(self,id:u64)->Seq<Row>;
     #[logic] fn fuel(self)->Int;
+}
+pub trait Storage:StoreModel {
     #[requires(self.valid() && self.fuel()>0)]
     #[requires(valid_node(*node,*self))]
     #[ensures(result!=0u64 && (^self).live(result) && !self.live(result))]
@@ -32,19 +34,19 @@ pub trait Storage:Sized {
         fn allocate_node(&mut self,node:&Node)->u64;
 }
 #[logic(open)]
-pub fn valid_node<S:Storage>(node:Node,storage:S)->bool {
+pub fn valid_node<S:StoreModel>(node:Node,storage:S)->bool {
     pearlite! { (node.children@.len()==0 || node.children@.len()==node.entries@.len()+1)
         && forall<i:Int> 0<=i && i<node.children@.len() ==> storage.live(node.children@[i]) }
 }
 #[logic(open)]
 #[variant(children.len())]
-pub fn interleave<S:Storage>(entries:Seq<Row>,children:Seq<u64>,storage:S)->Seq<Row> {
+pub fn interleave<S:StoreModel>(entries:Seq<Row>,children:Seq<u64>,storage:S)->Seq<Row> {
     pearlite! { if children.len()==0 {entries}
         else if entries.len()==0 {storage.sequence(children[0])}
         else { storage.sequence(children[0]).concat(Seq::singleton(entries[0])).concat(interleave(entries.tail(),children.tail(),storage)) } }
 }
 #[logic(open)]
-pub fn node_sequence<S:Storage>(node:Node,storage:S)->Seq<Row> {
+pub fn node_sequence<S:StoreModel>(node:Node,storage:S)->Seq<Row> {
     pearlite! {interleave(node.entries@,node.children@,storage)}
 }
 #[logic(open)]
@@ -104,21 +106,21 @@ pub fn sum_prefix(values:Seq<u64>,cut:Int) {
 #[requires(valid_node(node,before))]
 #[requires(forall<id:u64> before.live(id) ==> after.live(id) && before.sequence(id)==after.sequence(id))]
 #[ensures(valid_node(node,after) && node_sequence(node,before)==node_sequence(node,after))]
-pub fn node_frame<S:Storage>(node:Node,before:S,after:S) {
+pub fn node_frame<S:StoreModel>(node:Node,before:S,after:S) {
     pearlite! { interleave_frame(node.entries@,node.children@,before,after); }
 }
 #[logic]
 #[requires(forall<i:Int> 0<=i && i<children.len() ==> before.sequence(children[i])==after.sequence(children[i]))]
 #[ensures(interleave(entries,children,before)==interleave(entries,children,after))]
 #[variant(children.len())]
-pub fn interleave_frame<S:Storage>(entries:Seq<Row>,children:Seq<u64>,before:S,after:S) {
+pub fn interleave_frame<S:StoreModel>(entries:Seq<Row>,children:Seq<u64>,before:S,after:S) {
     pearlite! { if children.len()>0 && entries.len()>0 {interleave_frame(entries.tail(),children.tail(),before,after);} }
 }
 #[logic]
 #[requires(children.len()==entries.len()+1)]
 #[ensures(interleave(entries.push_back(entry),children.push_back(child),storage)==interleave(entries,children,storage).concat(Seq::singleton(entry)).concat(storage.sequence(child)))]
 #[variant(entries.len())]
-pub fn append_branch<S:Storage>(entries:Seq<Row>,children:Seq<u64>,entry:Row,child:u64,storage:S) {
+pub fn append_branch<S:StoreModel>(entries:Seq<Row>,children:Seq<u64>,entry:Row,child:u64,storage:S) {
     pearlite! {
         if entries.len()>0 {
             proof_assert!(entries.push_back(entry)[0]==entries[0] && children.push_back(child)[0]==children[0]);
