@@ -1,78 +1,95 @@
 # Shared source/target migration image — batch 14
 
-Work begins at factory `4776fd2a4`, SDK
-`16bbcc1f2f4a312631cad3ce74c6b2f044d09cd3`. This is lane C of the
-[reviewed follow-up](../parallel-batch14.md). Preparation does not export a
-qualified result; final source, original artifact identities and outcomes are
-recorded after complete qualification and independent review. SDK source and
-the runtime-fix counter **2** are unchanged.
+Lane C starts at factory `4776fd2a4`, SDK
+`16bbcc1f2f4a312631cad3ce74c6b2f044d09cd3`; see the
+[reviewed follow-up](../parallel-batch14.md). SDK source and the runtime-fix
+counter **2** are unchanged. Development attempts are not qualified exports.
+Final qualification requires the shared admission changes and independent
+reconsumption of the original artifacts and source identities.
 
-## New source join
+## Source and new proof cut
 
-The [runner](../../tools/migration_reuse.py) stages the **complete unchanged**
-production `map_build.rs`: actual Drain construction, push, complete next loop,
-height/shape distribution, recursive target build and the `values` closure
-interleave over the same storage. The only source substitution introduces the
-fixture's explicit `std::vec::Vec` name resolution; its inverse must reproduce
-the complete production file. The actual `Node::leaf`, production capacity
-expression, degree, header and target-size constants are selected separately.
-Whole source hashes, fragment hashes and canonical staged reconstruction bind
-all selections. There is no authored replacement Drain or recursive builder.
+The [runner](../../tools/migration_reuse.py) retains the complete production
+`map_build.rs`. Its sole import insertion resolves the fixture's explicit Vec;
+the inverse must recover the entire original file. Actual `Node::leaf`, node
+capacity, degree, header and target-size constants are selected separately.
+File/fragment hashes and canonical reconstruction bind every source selection.
+There is no replacement implementation of Drain, next or recursive build.
 
-One genuine Global `Box<Image>` owns six typed node slots. A checked returned-slot
-stack/fresh-bump allocator reuses only empty slots. The actual Drain calls a supplied typed
-decoder; its node snapshots receive origin observations. Actual value fetches
-mark source rows taken; actual exhausted-frame deallocation requires all local
-rows taken once and every child returned once before ending the source lease.
-Every allocation checks that its selected slot is empty and outside the still-protected
-source set. Independent arbitrary initial node/row/byte/child probes check all
-pending source codec-byte and child frames; algorithm control never depends on
-those observers. Numeric
-lease observations do not create permissions: the actual enclosing Box supplies
-the fixture storage, and every callback reentry is checked before borrowing it.
+The formal cut begins at an **explicitly constructed completed-child boundary**
+of a valid five-row height-one tree: the first target child is live; both rows
+of the source-left leaf have been consumed; the root cursor points at its
+separator; an exhausted left frame is still on the stack. These are initial
+facts, not proved history. The complete actual `Drain::next` pops and releases
+the exhausted leaf, takes the root separator once, and preserves the pending
+root frame and unread right leaf. The exact selected `values` callback and the
+actual parent-builder separator branch invoke an effectful mapper that allocates,
+reads and frees scratch storage. That allocation must reuse the returned source
+slot while the right leaf remains unread. The actual height/distribution code
+supplies the second-child index and count; neither the earlier child build nor
+the later right-child build is executed by this formal cut.
 
-The mapper itself allocates, reads and frees scratch nodes in that **same**
-image on every row. This is the case excluded by the separately threaded
-Next/Storage contract in [batch 13](migration-builder-batch13.md). Neither a
-noninterfering mapper nor preservation by an immutable source decoder is assumed.
-The concrete allocation/deallocation and read/frame checks establish the finite
-instance's reuse discipline while executing the original whole joined caller.
+One actual Global `Box<Image>` owns six typed node slots. Its explicit checked
+returned-slot stack/fresh-bump allocator writes only empty returned/fresh slots;
+source release requires all local rows consumed once and children already
+released. Pending-source protection and source-byte preservation are checked,
+not assumed. An arbitrary fixed initial node/row/byte/child query observes every
+admitted pending location; no algorithm branch depends on it. A separate proof
+checks equivalence of reducing the byte query before/after the native-width cast.
+The completed target child, exterior typed slot and an arbitrary byte of an
+independent actual Box are framed. Checked exclusive reentry precedes each
+reference reconstructed from the enclosing image pointer.
 
-## Planned checked cases and boundaries
+The owner guard destroys the remaining fixture image at the cut. This is actual
+Box cleanup, not a proof that the remaining source subtree was consumed or its
+nested fields retired. The earlier child's content and consumption/retirement
+facts are supplied by construction. The selected transition proves precisely
+its new separator conversion and source-leaf release/reuse obligations.
 
-The source is an explicit valid five-row height-one tree with fixed distinct
-ordered keys, arbitrary scalar bytes, five distinct adopted identity numbers
-and five removed identity numbers. The physical node capacity calculation uses
-key width 1, source value width 1000 and target width 1000 or 500, yielding actual
-capacity-expression results 3 and 3/7. One target retains height one; the other
-becomes a five-row leaf. The six-slot limit plus an exterior node makes fresh-only
-allocation insufficient, and the caller requires observed source-slot reuse.
-Both cases check every target row and scalar, conversion count, source read and
-release count, removed/adopted field retirement, pending-source and exterior-node
-frames, an arbitrary byte of an independent actual Box, and complete image return.
+## Native complete caller and explicit seams
 
-This is a bounded source-algorithm/storage-instance join. The lower row codec
-is a compact three-byte typed representation, **not** the production width-sized
-byte codec; its width constants serve the exact production geometry expression.
-The six-cell Option vector comes from the earlier explicit finite sequence
-embedding, not a refinement of standard Vec. Block values are slot identities,
-not the actual Arena generation/offset tokens. Nested identity numbers and the
-retirement ledger are not actual nested-owner permissions. Production Arena,
-codecs/provider/TLS, arbitrary counts and allocation histories, the general
-batch-13 builder contract, total termination, Wasm/IC execution and rollback
-remain open. The four existing full SDK transform tests are a separate finite
-native complement, never a stronger formal export.
+A separate native witness executes the **complete actual** `values`/Drain/
+recursive-build caller on five rows, with five effectful mapper allocations in
+that same owning image. Three scalar patterns are checked for each of two target
+layouts: capacity 3 retains a height-one tree; capacity 7 yields a five-row leaf.
+It checks whole target order/values, conversion and release counts, resource
+identity ledgers, source-slot reuse, exterior frames and complete node-image
+retirement. This finite native witness is complementary testing, not a formal
+whole-caller theorem. The four existing full SDK Hylix transform tests are another
+separate native complement using the actual production storage/codec path.
 
-The semantic negative retains all bodies and falsely denies the reached reuse.
-A separate resealed source mutation omits actual finished-source release and
-must fail canonical reconstruction before any verifier executes. Every authored
-assertion/cover helper is independently inventoried before proof execution; all
-ordinary Kani safety checks remain enabled with global unwind 9 and 90 seconds per
-harness. The compiler-identity-bound sole Drain::next loop receives bound 3:
-the height-one source requires at most two frame pops then the empty-stack
-iteration. Its unwinding assertion remains enabled; an insufficient bound
-rejects rather than truncates a path. No timeout or bound is raised to qualify
-a previously capped caller.
+All results share explicit lower seams: the row codec is a compact three-byte
+typed representation, not the production width-sized byte codec; its declared
+widths specialize the actual geometry expression. The six-cell Option vector
+is the earlier finite sequence embedding, not a standard-Vec refinement. Block
+values denote slots, not production Arena generation/offset tokens. Numeric
+adopted/removed identities and their retirement ledger are not physical nested
+owner permissions. Production Arena/provider/TLS refinement, arbitrary counts
+and histories, reachability of the formal initial boundary from a complete
+source call, physical nested-owner transfer, complete migration, the general
+[batch-13 builder contract](migration-builder-batch13.md), total termination and
+Wasm/IC rollback remain open. There are no continuation messages or journals;
+the product migration policy remains one synchronous DTS upgrade.
+
+The semantic negative retains every body and falsely denies the reached source
+slot reuse. A separate resealed mutation replaces the actual finished-source
+release and must be rejected by canonical-source admission before verification.
+An independent source inventory enumerates all authored assertion/cover helpers.
+The cut excludes only the unreachable whole-image-empty and source-branch-release
+assertions, with explicit labels in the manifest. Ordinary Kani safety and
+unwinding checks stay enabled: global unwind 9, the sole identity-bound actual
+Drain loop at 3, and 90 seconds per harness. Insufficient bounds fail checks.
+
+## Qualification and development history
+
+Whole five-row joined SAT attempts and the earlier three-row actual prefix hit
+the unchanged 90-second harness cap. They establish no positive theorem; they
+were not relabeled as a weaker success. A first constructed-boundary attempt
+also capped. The subsequent local representation constructs only the admitted
+boundary and avoids replaying unrelated construction. Source order was not
+changed: an actual height-one build runs child(2), separator, child(2), never
+separate leaf builds for the separator. The complete caller is retained only as
+the native witness above. No proof check was disabled and no budget was raised.
 
 ```sh
 python3 -B verification/tools/migration_reuse.py all
@@ -80,8 +97,6 @@ python3 -B verification/tools/migration_reuse.py audit --output ORIGINAL --seal-
 PYTHONPATH=verification/tools python3 -B -m unittest test_migration_reuse
 ```
 
-Prototype source identities and failures are development-only until the shared
-admission changes are integrated, the source is frozen, the full cohort passes
-and integration independently reconsumes the originals. Generated output is
-ignored and retained only until that review; authored source and this scope
-remain in Git.
+Generated outputs live in ignored `verification/tmp/`. Original artifacts, seals
+and checkout identities are retained through integration review; only authored
+source, reproducible runners and these concise scope notes belong in Git.
