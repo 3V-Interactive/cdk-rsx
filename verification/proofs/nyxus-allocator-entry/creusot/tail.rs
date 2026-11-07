@@ -34,6 +34,8 @@ fn tail_effect(before: Seq<Option<u8>>, after: Seq<Option<u8>>, old: usize, new:
 #[erasure(<*mut u8>::add)]
 #[requires(own.ward().thin() as *const u8 == pointer as *const u8)]
 #[requires(count@ <= own.val_unsized()@.len())]
+#[requires(own.val_unsized()@.len() <= isize::MAX@)]
+#[requires(own.ward().thin().addr_logic()@ + own.val_unsized()@.len() <= usize::MAX@)]
 #[ensures(result as *const MaybeUninit<u8> == own.ward().thin().offset_logic(count@))]
 unsafe fn add_bytes(pointer: *mut u8, count: usize, own: Ghost<&Perm<*const [MaybeUninit<u8>]>>) -> *mut u8 {
     unsafe { pointer.add(count) }
@@ -42,6 +44,8 @@ unsafe fn add_bytes(pointer: *mut u8, count: usize, own: Ghost<&Perm<*const [May
 #[trusted]
 #[erasure(<*mut u8>::write_bytes)]
 #[requires(0 <= *start && *start + count@ <= (**own).val_unsized()@.len())]
+#[requires((**own).val_unsized()@.len() <= isize::MAX@)]
+#[requires((**own).ward().thin().addr_logic()@ + (**own).val_unsized()@.len() <= usize::MAX@)]
 #[requires(pointer as *const MaybeUninit<u8> == (**own).ward().thin().offset_logic(*start))]
 #[ensures((^*own).ward() == (**own).ward())]
 #[ensures((^*own).val_unsized()@.len() == (**own).val_unsized()@.len())]
@@ -70,10 +74,12 @@ fn slice_proof(pointer: NonNull<u8>, size: usize) -> NonNull<[u8]> {
     && bytes@.len_logic() == layout_size(new), Err(_) => false })]
 unsafe fn resize_result_proof(next: NonNull<u8>, old: Layout, new: Layout, zero_tail: bool,
     mut own: Ghost<&mut Perm<*const [MaybeUninit<u8>]>>) -> Result<NonNull<[u8]>, AllocError> {
+    ghost! { let _live = (**own).live(); };
+    let start = snapshot!(layout_size(old)@);
     if zero_tail && new.size() > old.size() {
         unsafe {
             write_bytes(add_bytes(next.as_ptr(), old.size(), ghost!(&**own)), 0,
-                new.size() - old.size(), ghost!(&mut **own), ghost!(layout_size(old)@));
+                new.size() - old.size(), ghost!(&mut **own), ghost! { start.into_ghost().into_inner() });
         }
     }
     Ok(slice_proof(next, new.size()))
