@@ -1,0 +1,9 @@
+#[erasure(Self::take_first_source)]
+#[requires(valid(*self,*scope))]
+#[ensures(valid(^self,^scope))]
+#[ensures((^self).owner==self.owner)]
+#[ensures(match result {
+    Ok(None)=> self.entries.rows@.len()==0 && ^self==*self && ^scope==*scope,
+    Ok(Some(pair))=> self.entries.rows@.len()>0 && pair.0==self.entries.rows@[0].0 && pair.1.id==self.entries.rows@[0].1
+        && effect(self.entries.rows@,scope.cx.parents@,scope.cx.pending@,^self,^scope,1),
+    Err(_)=>false})]
