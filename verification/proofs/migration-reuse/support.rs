@@ -45,7 +45,7 @@ pub trait Storage {
 pub struct Image {
     nodes: [Option<EncodedNode>; 6], source: [Option<EncodedNode>; 3],
     protected: [bool; 3], source_reads: [u8; 3], source_releases: [u8; 3],
-    consumed: [[bool; 5]; 3], kinds: [bool; 6], retired: [u8; 10],
+    consumed: [u8; 3], kinds: [bool; 6], retired: [u8; 10],
     allocated: usize, freed: usize, reused_source: usize, mapper_allocations: usize,
     probe: [u8; 5],
     returned: [usize; 6], returned_len: usize, fresh: usize,
@@ -53,7 +53,7 @@ pub struct Image {
 impl Image {
     fn empty() -> Self {
         Self { nodes: [None; 6], source: [None; 3], protected: [false; 3],
-            source_reads: [0; 3], source_releases: [0; 3], consumed: [[false; 5]; 3],
+            source_reads: [0; 3], source_releases: [0; 3], consumed: [0; 3],
             kinds: [false; 6], retired: [0; 10], allocated: 0, freed: 0,
             reused_source: 0, mapper_allocations: 0, probe: kani::any(),
             returned: [0; 6], returned_len: 0, fresh: 0 }
@@ -88,12 +88,11 @@ impl Storage for Image {
         let index = block.0 - 1;
         let node = self.nodes[index].take().expect("unique live node release");
         if self.kinds[index] {
-            let mut complete = true;
-            for row in 0..5 { if row < node.count { complete &= self.consumed[index][row]; } }
+            let mut complete = self.consumed[index] == (1u8 << node.count) - 1;
             if !node.leaf {
-                for child in 0..4 { if child <= node.count {
-                    complete &= self.source_releases[node.children[child].0 - 1] == 1;
-                } }
+                model_source_branch(node.count == 1);
+                complete &= self.source_releases[node.children[0].0 - 1] == 1
+                    && self.source_releases[node.children[1].0 - 1] == 1;
             }
             model_source_exhausted(complete && self.protected[index]
                 && self.source_reads[index] == 1 && self.source_releases[index] == 0);
@@ -138,8 +137,9 @@ fn take_row(node: &EncodedNode, row: usize) {
     if node.source {
         inspect(|image| {
             let index = node.origin - 1;
-            model_source_row(image.protected[index] && image.kinds[index] && !image.consumed[index][row]);
-            image.consumed[index][row] = true;
+            let bit = 1u8 << row;
+            model_source_row(image.protected[index] && image.kinds[index] && image.consumed[index] & bit == 0);
+            image.consumed[index] |= bit;
         });
     }
 }
@@ -239,6 +239,7 @@ fn model_returned_slot_empty(ok: bool) { assert!(ok, "REUSE_FREELIST_ISSUES_ONLY
 fn model_not_pending(ok: bool) { assert!(ok, "REUSE_NEVER_OVERWRITES_PENDING_SOURCE"); }
 fn model_source_row(ok: bool) { assert!(ok, "REUSE_SOURCE_ROW_TAKEN_ONCE"); }
 fn model_source_exhausted(ok: bool) { assert!(ok, "REUSE_SOURCE_RETURNS_ONLY_AFTER_ROWS_AND_CHILDREN"); }
+fn model_source_branch(ok: bool) { assert!(ok, "REUSE_SOURCE_BRANCH_HAS_ITS_TWO_CONSTRUCTED_CHILDREN"); }
 fn model_source_frame(ok: bool) { assert!(ok, "REUSE_ALL_UNREAD_SOURCE_BYTES_FRAMED"); }
 fn model_node_fit(ok: bool) { assert!(ok, "REUSE_GEOMETRY_AND_CHILD_CARDINALITY"); }
 fn model_vector_room(ok: bool) { assert!(ok, "REUSE_VECTOR_ROOM"); }

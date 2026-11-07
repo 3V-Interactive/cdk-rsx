@@ -19,7 +19,7 @@ class MigrationReuseAdmission(unittest.TestCase):
         counts = {suite: [len(v) for v in m.kani.kani_obligations.required(
             'migration-reuse-' + suite, hs, manifest=m.pin()).values()]
             for suite, hs in m.SUITES.items()}
-        self.assertEqual(counts, {'positive': [26, 26], 'negative': [25]})
+        self.assertEqual(counts, {'positive': [27, 27], 'negative': [26]})
     def test_actual_finished_source_release_cannot_be_resealed(self):
         m.stage(self.out, 'positive'); p = self.out / 'map/build.rs'
         p.write_bytes(p.read_bytes().replace(b'storage.deallocate(finished.block)', b'storage.deallocate(Block::NULL)'))
@@ -41,7 +41,7 @@ class MigrationReuseAdmission(unittest.TestCase):
         self.assertEqual(command[command.index('--harness-timeout') + 1], '90s')
         self.assertFalse(any(v.startswith('--no-') for v in command))
         self.assertIn('#[kani::unwind(9)]', (m.PROOFS / 'join.rs').read_text())
-        self.assertEqual(command[-3:], ['--cbmc-args', '--unwindset', m.DRAIN_LOOP + ':4'])
+        self.assertEqual(command[-3:], ['--cbmc-args', '--unwindset', m.DRAIN_LOOP + ':3'])
     def test_unknown_suite_is_rejected(self):
         with self.assertRaisesRegex(RuntimeError, 'unknown suite'): m.sources('unreviewed')
 
