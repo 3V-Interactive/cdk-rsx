@@ -349,6 +349,8 @@ def validate_native_declaration(metadata,data,cargo,env,sources,output):
   and metadata['cwd']==str(SDK) and metadata['target']==kani.PIN['target'] and metadata['scope']==NATIVE_SCOPE
   and metadata['budgets']=={'metadata':120,'build':180,'case':30} and metadata['helper_environment']==BASE_ENVIRONMENT
   and metadata['tests']==[list(c) for c in NATIVE_CASES]
+  and metadata['staged']=={'native-tests.json':kani.sha(output/'native-tests.json')}
+  and metadata['provisioned']==physical_sdk()
   and json.loads((output/'native-tests.json').read_text())==[list(c) for c in NATIVE_CASES],
   'Hylix histories native canonical declaration differs')
 
@@ -364,7 +366,7 @@ def native():
  receipt=run_receipt.write(ROOT,output,{**original,'sources':before,'staged':{'native-tests.json':kani.sha(declared)},
   'binaries':binaries,'commands':list(commands),'environment':dict(env),'environmentSources':sources,'scope':NATIVE_SCOPE,
   'cwd':str(SDK),'target':kani.PIN['target'],'helper_environment':dict(BASE_ENVIRONMENT),
-  'budgets':{'metadata':120,'build':180,'case':30},'tests':[list(c) for c in NATIVE_CASES]})
+  'budgets':{'metadata':120,'build':180,'case':30},'tests':[list(c) for c in NATIVE_CASES],'provisioned':physical_sdk()})
  print('HYLIX_HISTORIES_NATIVE',output,flush=True)
  external={**sources,compiler['path']:compiler['sha256'],str(cargo):binaries['cargo']['sha256']}
  def unchanged():
@@ -404,7 +406,8 @@ def validate_native_execution(output,data,env):
 def audit_native(output,metadata,seal):
  current=run_receipt.checkout(ROOT);manifest();physical_sdk();physical_stage(output,{'native-tests.json':b''})
  record=checkpoint_seal.verify(output,seal,factory=current['factory'],sdk=current['sdk'],tools=metadata['binaries'])
- kani.require(record['kind']=='hylix-histories-native' and metadata['sources']==snapshot(inputs(native=True)), 'Native source closure changed')
+ kani.require(record['kind']=='hylix-histories-native' and record['qualification']=={'cases':len(NATIVE_CASES)}
+  and metadata['sources']==snapshot(inputs(native=True)), 'Native source closure changed')
  compiler=native_witness.compiler_identity();cargo=(Path(compiler['path']).parent/'cargo').resolve()
  kani.require(metadata['binaries']=={'compiler':compiler,'cargo':{'path':str(cargo),'sha256':native_witness.executable_hash(cargo)}},'Native tools changed')
  env,sources=stable_authority.native_environment(output,Path(compiler['path']));data=json.loads((output/'native.json').read_text())
@@ -449,6 +452,8 @@ def audit(output,seal):
         files=deductive_files()
         files['src/lib.rs']=files['src/lib.rs'].replace(b'after.before = at;',b'after.before = slab.before;')
         physical_stage(output,files)
+        kani.require(metadata['staged']=={n:hashlib.sha256(v).hexdigest() for n,v in files.items()}
+            and record['qualification']=={'status':'EXPECTED_REJECTION'},'Body-control full stage/result declaration differs')
         kani.require(all(run_receipt.regular(output / name) and (output / name).read_bytes() == data
                          for name, data in files.items()), 'Body-control exact mutation changed')
     print('HYLIX_HISTORIES_AUDIT_PASS', output, seal, flush=True)
@@ -501,10 +506,17 @@ def physical_stage(output,files):
 def physical_sdk():
     names=subprocess.check_output(['git','-C',str(ROOT/'cdk-rsx'),'ls-files','ver1'],text=True).splitlines()
     expected={name.removeprefix('ver1/') for name in names}
-    physical={p.relative_to(SDK).as_posix() for p in SDK.rglob('*') if p.is_file() or p.is_symlink()}
+    bridge=SDK/'.rustup'
+    common=Path(kani.git(ROOT,'rev-parse','--git-common-dir'))
+    if not common.is_absolute():common=ROOT/common
+    destination=common.resolve().parent/'cdk-rsx/ver1/.rustup'
+    kani.require(bridge.is_symlink() and bridge.resolve(strict=True)==destination.resolve(strict=True),
+        'Unexpected preprovisioned product Rustup link')
+    physical={p.relative_to(SDK).as_posix() for p in SDK.rglob('*') if (p.is_file() or p.is_symlink()) and p!=bridge}
     kani.require(physical==expected,'Native physical SDK authored-input population changed')
     for name in expected:regular_parents(SDK/name,SDK)
     cargo_configuration(SDK,kani.TEMP/'product-cargo-home',(SDK/'.cargo/config.toml',))
+    return {'product_rustup':{'path':str(bridge),'target':str(destination.resolve(strict=True))}}
 
 
 def deductive_files(control=None):
