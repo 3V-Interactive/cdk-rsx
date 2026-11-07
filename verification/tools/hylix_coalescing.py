@@ -16,7 +16,7 @@ SUITES={'rebin':('positive.rs',{'complete_two_sided_release_and_rebin'}),
         'negative':('negative.rs',{'removed_free_bin_head_does_not_survive_coalescing'})}
 NEGATIVE='NEGATIVE_OLD_FREE_HEAD_STAYS_REGISTERED'
 SCOPE=('native64 exact whole release_slab/remove_list/insert_list/retire_descriptor/free_bin/link_extent/validate_slab and allocator get_mut; '
-       'exclusive executable six-row metadata-IO projection, not actual descriptor cache/WorkingSet; 512-byte extents and six protected descriptor IDs; '
+       'exclusive executable seven-row metadata-IO projection, not actual descriptor cache/WorkingSet; 512-byte extents and seven protected descriptor IDs; '
        'full valid24-bit counter populations, both-sided non-tail merge and left-neighbor tail retreat, free/extent/descriptor lists and mask/frontier frames; '
        'live canonical-token guard and immediate released-token rejection only; no physical capabilities, arbitrary graph/history, full deallocate/claim/reuse or IC theorem')
 def require(ok,message):kani.require(ok,'Hylix coalescing: '+message)
