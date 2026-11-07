@@ -1,29 +1,29 @@
 // Metadata only: one finite-map namespace, not an allocation capability.
 use creusot_std::logic::{FMap,Seq};
-#[logic(open)]
+#[logic(open(self))]
 fn active(m:FMap<Int,Slab>, k:Int)->bool { pearlite! {m.contains(k) && m[k].base != 0u64} }
-#[logic(open)]
+#[logic(open(self))]
 fn extent_same(a:Slab,b:Slab)->bool {
     a.base==b.base && a.span==b.span && a.before==b.before && a.after==b.after
 }
-#[logic(open)]
+#[logic(open(self))]
 fn after_set(s:Slab,k:u64)->Slab {Slab{after:k,..s}}
-#[logic(open)]
+#[logic(open(self))]
 fn before_set(s:Slab,k:u64)->Slab {Slab{before:k,..s}}
-#[logic(open)]
+#[logic(open(self))]
 fn relink(m:FMap<Int,Slab>,at:u64,s:Slab)->FMap<Int,Slab> {
     pearlite! {
         let first=if s.before != 0u64 {m.insert(s.before@,after_set(m[s.before@],at))} else {m};
         if s.after != 0u64 {first.insert(s.after@,before_set(first[s.after@],at))} else {first}
     }
 }
-#[logic(open)]
+#[logic(open(self))]
 fn retired(s:Slab)->Slab {Slab{base:0u64,span:0u64,before:0u64,after:0u64,prev:0u64,next:0u64,first:0u32,counter:s.counter,class:0u8,live:0u16,cursor:0u16,free:0u16}}
-#[logic(open)]
+#[logic(open(self))]
 fn published(m:FMap<Int,Slab>,old:u64,at:u64,s:Slab)->FMap<Int,Slab> {
     pearlite! {relink(m,at,s).insert(old@,retired(m[old@])).insert(at@,s)}
 }
-#[logic(open)]
+#[logic(open(self))]
 fn links(m:FMap<Int,Slab>)->bool {
     pearlite! {forall<k:Int> active(m,k) ==> (
         (m[k].before != 0u64 ==> active(m,m[k].before@) && m[m[k].before@].after@==k
@@ -31,7 +31,7 @@ fn links(m:FMap<Int,Slab>)->bool {
         && (m[k].after != 0u64 ==> active(m,m[k].after@) && m[m[k].after@].before@==k
             && m[k].base@+m[k].span@==m[m[k].after@].base@))}
 }
-#[logic(open)]
+#[logic(open(self))]
 fn geometry(m:FMap<Int,Slab>,islands:Seq<(u64,u64)>,end:u64)->bool {
     pearlite! {
         (forall<k:Int> m.contains(k) ==> k>=4096 && k%64==0
@@ -44,7 +44,7 @@ fn geometry(m:FMap<Int,Slab>,islands:Seq<(u64,u64)>,end:u64)->bool {
             m[a].base@+m[a].span@<=m[b].base@ || m[b].base@+m[b].span@<=m[a].base@)
     }
 }
-#[logic(open)]
+#[logic(open(self))]
 fn replacement(m:FMap<Int,Slab>,old:u64,at:u64,s:Slab)->bool {
     pearlite! {active(m,old@) && m.contains(at@) && !active(m,at@) && old!=at
         && m[old@].counter==COUNTER_MAX && extent_same(m[old@],s)
@@ -59,4 +59,4 @@ fn replacement(m:FMap<Int,Slab>,old:u64,at:u64,s:Slab)->bool {
 #[ensures(forall<k:Int> published(*m,old,at,s).contains(k)==m.contains(k))]
 #[ensures(forall<k:Int> k!=old@ && k!=at@ && k!=s.before@ && k!=s.after@ ==>
     published(*m,old,at,s).get(k)==m.get(k))]
-fn replacement_law(m:Ghost<FMap<Int,Slab>>,islands:Ghost<Seq<(u64,u64)>>,old:u64,at:u64,s:Slab,end:u64) {}
+fn replacement_law(m:Snapshot<FMap<Int,Slab>>,islands:Snapshot<Seq<(u64,u64)>>,old:u64,at:u64,s:Slab,end:u64) {}
