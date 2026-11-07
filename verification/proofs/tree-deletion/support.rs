@@ -1,4 +1,4 @@
-// Explicit successful decoder/Storage instance for one supplied three-node
+// Explicit successful decoder/Storage instance for one supplied four-slot
 // native image. It is not the Hylix Arena, a physical codec, or a provider.
 use core::marker::PhantomData;
 type Result<T> = core::result::Result<T, ()>;
@@ -63,13 +63,12 @@ impl<K:Width,V:Width> Map<K,V> {
     }
 }
 
-fn byte()->u8 {
-    #[cfg(kani)] {kani::any()}
-    #[cfg(not(kani))] {173}
-}
 fn node<const K:usize,const V:usize>(count:usize,leaf:bool)->EncodedNode {
-    let mut bytes=vec![0;Map::<W<K>,W<V>>::encoded_size(count,leaf)];
-    for b in &mut bytes {*b=byte();}
+    // A whole symbolic array avoids per-element generator loop expansion. Its
+    // initialized prefix has independent unconstrained bytes at every offset.
+    #[cfg(kani)] let image: [u8;1024]=kani::any();
+    #[cfg(not(kani))] let image=[173u8;1024];
+    let mut bytes=image[..Map::<W<K>,W<V>>::encoded_size(count,leaf)].to_vec();
     bytes[..2].copy_from_slice(&(count as u16).to_le_bytes()); bytes[2]=u8::from(leaf);
     EncodedNode {bytes,count,leaf}
 }
