@@ -72,6 +72,26 @@ label correspondence. Labels print their numeric HIR identity because an
 expression need not name a binding; this also fixes a diagnostic-only panic.
 Independent source review found no relaxation of body or target comparison.
 
+The seventh extension, the
+[builtin-index patch](../tools/patches/creusot-erasure-index.patch), retains the
+indexed place and each ordered bounds check before subsequent index effects.
+It distinguishes reads, writes, compound assignment and overloaded calls.
+The [index scope and controls](workstreams/index-frontend.md) record the two
+evaluation-order defects found in an earlier candidate and the corrected
+qualification. Array/slice support is not general raw-reference or lifetime
+equivalence.
+
+The eighth extension, the
+[immediate permission-place patch](../tools/patches/creusot-erasure-perm-place.patch),
+recognizes only the pinned permission intrinsic immediately beneath a
+dereference with an immutable local/parameter pointer. It preserves callee,
+pointer and permission-argument effects in order. Let-bound/escaping references
+and computed/mutable pointer bases retain their existing rejection paths.
+The [permission-place scope](workstreams/perm-place-frontend.md) records the
+callee-effect repair, logical permissions, compiler refusal and native controls.
+Erasure correspondence never supplies the permission being required, and this
+extension does not establish general Rust alias/lifetime soundness.
+
 Other enum representations and non-unit constructors remain outside the added
 feature. The old constructor-switch handling remains for unsupported enums
 when the discriminant read is the last statement consumed by the same switch.
@@ -85,12 +105,28 @@ including the inline enum casts.
 
 ## Regression qualification
 
-Run the [fixture suite](../proofs/toolchain/creusot/README.md):
+With the separately provisioned, authenticated installation, run the
+[fixture suites](../proofs/toolchain/creusot/README.md) sequentially in one
+checkout so their mutable cache has one owner:
 
 ```sh
-python3 verification/tools/creusot.py setup
-python3 verification/tools/creusot_frontend.py
+python3 -B verification/tools/creusot_frontend.py
+python3 -B verification/tools/creusot_closures.py
+python3 -B verification/tools/creusot_index.py
+python3 -B verification/tools/creusot_perm_place.py
 ```
+
+Component runs do not install or update tools. The current eight-patch pin
+selects immutable installation
+`6jsb7a72jzazhdgzpil4sh0w75lk8a70-creusot-wrapped`. The
+[repaired fixture checkpoint](workstreams/index-frontend.md#repaired-fixture-qualification)
+records qualification at factory `a9fc1fa8` and the later native-admission
+refresh at `2e40898c`. These are identity-bearing historical results, not fresh
+batch-14 executions. Index, immediate-permission, existing frontend and closure
+suites retain separate logical, translation-only and designated-rejection
+populations. None qualifies the verifier/compiler or whole allocator generally.
+
+The descriptions below preserve the earlier enum/loop/closure progression.
 
 The fixture uses symbolic enum arguments with discriminants 0, 17, 18 and 255.
 Declarations are deliberately out of numeric order, and 18 is implicit after 17.
@@ -124,10 +160,13 @@ logical proofs for value-position loops, including nested renamed targets.
 Its scalar countdown checks termination; the nested proof checks partial
 correctness. Three controls change a jump kind, nested target or body and must
 fail strict erasure. The target control enables debug diagnostics and also
-checks that rejection does not panic. The current command passes **twenty-two
+checks that rejection does not panic. The historical command passed **twenty-two
 logical proof files and seventeen expected rejections**, plus the five separate
-translation fixtures. Both this suite and the closure suite below pass with
+translation fixtures. That suite and the closure suite below passed with
 immutable installation `vh7k7r6hq1mxnba9hi589ajg1ciliw3c-creusot-wrapped`.
+The later eight-patch qualification above also inventories the previously
+omitted generated `Clone<Tag>` report; these older counts must not replace its
+complete report population.
 
 Run `python3 verification/tools/creusot_closures.py` for the separate closure
 correspondence suite. Ten positive functions pass strict erasure translation;
