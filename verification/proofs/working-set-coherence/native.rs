@@ -117,8 +117,60 @@ fn failed_refill_with_pinned_dirty_neighbor() {
     working.discard();
 }
 
+fn all_pinned_bypass_then_rotated_victim_retry_finish() {
+    let mut image = Image { bytes: vec![0; 2048], fail: Cell::new(false), writes: Vec::new() };
+    image.bytes[1024..1536].fill(43);
+    let mut working = WorkingSet::new(image, WorkingSetConfig {
+        segment_bytes: 512, max_segments: 2, retain_clean: true,
+    }).unwrap();
+    working.begin(true).unwrap();
+    // FIFO and dirty order deliberately differ: eviction of 512 must repair
+    // resident 0's dirty inverse while its actual byte slice stays borrowed.
+    drop(working.load(0).unwrap());drop(working.load(512).unwrap());
+    working.write(512 + 24, &[29; 8]).unwrap();working.write(8, &[17; 8]).unwrap();
+    let first = working.load(0).unwrap();let second = working.load(512).unwrap();
+    let first_view = working.view().unwrap();let second_view = working.view().unwrap();
+    let lent = first.bytes();let address = lent.as_ptr();let second_address = second.bytes().as_ptr();
+    let scratch = working.load(1024).unwrap();
+    assert!(scratch.bytes().iter().all(|byte| *byte == 43));
+    assert_eq!(Rc::strong_count(&scratch), 1);
+    {
+        let state = working.state.borrow();
+        assert_eq!(state.segments.len(), 2);assert!(!state.segments.contains_key(&1024));
+        assert_eq!(state.fifo.iter().copied().collect::<Vec<_>>(), [0, 512]);
+        assert_eq!(state.dirty, [512, 0]);assert_eq!(first.dirty_position.get(), 1);
+        assert_eq!(state.pools.len(), 1);assert_eq!(state.pools[0].free.get().count_ones(), 126);
+    }
+    assert!(working.memory.borrow().writes.is_empty());assert_eq!(working.views.get(), 2);
+    drop(scratch);drop(second);drop(second_view);
+    working.memory.borrow().fail.set(true);
+    assert!(matches!(working.load(1024), Err(Error::Bounds)));
+    assert_eq!(lent.as_ptr(), address);assert_eq!(&lent[8..16], &[17; 8]);
+    assert_eq!(first.dirty_position.get(), 0);assert_eq!(working.views.get(), 1);
+    {
+        let state = working.state.borrow();
+        assert_eq!(state.segments.len(), 1);assert!(Rc::ptr_eq(&state.segments[&0], &first));
+        assert_eq!(state.fifo.iter().copied().collect::<Vec<_>>(), [0]);assert_eq!(state.dirty, [0]);
+        assert_eq!(state.pools[0].free.get().count_ones(), 127);
+    }
+    assert_eq!(working.memory.borrow().writes, [(512 + 24, 8)]);
+    assert_eq!(&working.memory.borrow().bytes[512 + 24..512 + 32], &[29; 8]);
+    let target = working.load(1024).unwrap();
+    assert_eq!(target.bytes().as_ptr(), second_address);
+    assert!(target.bytes().iter().all(|byte| *byte == 43));
+    assert_eq!(lent.as_ptr(), address);assert_eq!(&lent[8..16], &[17; 8]);
+    assert_eq!(working.state.borrow().fifo.iter().copied().collect::<Vec<_>>(), [0, 1024]);
+    drop(target);drop(first);drop(first_view);
+    assert_eq!(working.views.get(), 0);working.finish().unwrap();
+    assert_eq!(working.memory.borrow().writes, [(512 + 24, 8), (8, 8)]);
+    assert_eq!(&working.memory.borrow().bytes[8..16], &[17; 8]);
+    assert!(working.state.borrow().dirty.is_empty());
+    working.discard();
+}
+
 pub fn run() {
     dirty_transitions();
     failed_refill_with_pinned_dirty_neighbor();
+    all_pinned_bypass_then_rotated_victim_retry_finish();
     println!("WORKING_SET_NATIVE_DIRTY_PIN_REFILL_FINISH_OK");
 }
