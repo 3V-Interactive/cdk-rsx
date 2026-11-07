@@ -22,7 +22,8 @@ PROOFS=ROOT/'verification/proofs/relationship-delete'
 MANIFEST=Path(__file__).with_suffix('.toml')
 PLANNER=ROOT/'ashroot/src/planner.rs'
 SUITES={'null-step':('transition.rs','actual_second_null_intent_preserves_frontier_union'),
- 'cascade-step':('transition.rs','actual_later_cascade_filters_nulls_without_refunding_work')}
+ 'cascade-step':('transition.rs','actual_later_cascade_filters_nulls_without_refunding_work'),
+ 'grouped':('grouped.rs','actual_grouped_delete_preserves_simultaneous_final_state')}
 NEGATIVES={}
 BASE_PATH='/run/current-system/sw/bin:/usr/bin:/bin'
 SCOPES={suite:('Native64 exact plan incoming callback body with reversible explicit state binding, '
@@ -32,6 +33,7 @@ SCOPES={suite:('Native64 exact plan incoming callback body with reversible expli
  'lawful immutable finite Graph observation; '+suite+' local transition, no complete planner/Graph '
  'enumeration bridge, arbitrary-history/graph induction, grouped commit, owning backend, IC or rollback theorem; unwind4.') for suite in SUITES}
 
+SCOPES['grouped']=('Native64 exact Head prepare_nulls/erase/remove_null_old/apply_nulls and nullable delete suffix; concrete three-row static source specialization, actual Cons preview/clear and Unique prepare_batch/validate/removeold/new. Supplied unique sorted plan identifies one deleted row and two intents on one survivor. Complete pure resource-free nullable hooks and explicit finite backend/ordered/set/map laws (real RefCell borrowing), no actual Store/backend/stdtree/allocator refinement. Source BTreeSet deletion observations projected to unique slice and finite affected membership; validation temporary map has exact four-key law. Reversible read-only phase observations establish prepare before native gate.begin and erase then remove-old then apply-new; no arbitrary graph/history, physical owner, IC/rollback or full public deletion theorem; unwind4.')
 
 def require(ok,message):kani.require(ok,'Relationship deletion: '+message)
 
@@ -53,6 +55,78 @@ def sources():
 
 def snapshot(paths):return {str(p.relative_to(ROOT)):kani.sha(p) for p in paths}
 
+
+def specialize(original,bindings):
+ # Simultaneous context-specific bindings, with a position-preserving inverse.
+ bindings=dict(bindings);pattern=re.compile('|'.join(re.escape(k) for k in sorted(bindings,key=len,reverse=True)))
+ parts=[];edits=[];cursor=0;length=0
+ for match in pattern.finditer(original):
+  literal=original[cursor:match.start()];parts.append(literal);length+=len(literal)
+  old=match[0];new=bindings[old];edits.append((length,length+len(new),old,new));parts.append(new);length+=len(new);cursor=match.end()
+ parts.append(original[cursor:]);projected=''.join(parts);restored=projected
+ for begin,end,old,new in reversed(edits):
+  require(restored[begin:end]==new,'specialization segment changed');restored=restored[:begin]+old+restored[end:]
+ require(restored==original,'specialization inverse changed original bytes')
+ return projected
+
+
+def grouped_source():
+ db=(ROOT/'ashroot/src/database.rs').read_text();index=(ROOT/'ashroot/src/index.rs').read_text();schema=(ROOT/'ashroot/src/schema.rs').read_text();lib=(ROOT/'ashroot/src/lib.rs').read_text();fragments=[]
+ def take(text,anchor):
+  value=complete_item(text,anchor);fragments.append(value);return value
+ def decl(text,anchor):
+  value=ashroot_planner.declaration(text,anchor);fragments.append(value);return value
+ context=ashroot_planner.context(lib)+'\n'+decl(lib,'pub struct RemoveOutcome {')+'\n'+decl(PLANNER.read_text(),'pub struct Nullify<K> {')+'\n'
+ context+=take(db,'pub struct RootData {')+'\nimpl RootData{'+''.join(take(db,m) for m in ('pub(crate) fn healthy(&self)','fn begin(&mut self)','fn finish(&mut self)'))+'}\n'
+ plan=take(PLANNER.read_text(),'#[derive(Debug)]\npub struct Plan<K> {')+'\n'+take(PLANNER.read_text(),'impl<K> Plan<K> {')
+ context+='mod planner{use super::*;'+plan+'\npub(crate) fn fixture(rows:Vec<RowId<u8>>,nullifies:Vec<Nullify<u8>>,bytes:usize)->Plan<u8>{Plan{rows,nullifies,bytes}}}\n'
+ context+='use core::any::TypeId;\n'+decl(index,'pub struct Target {')+'\n'+decl(index,'pub struct IndexMeta {')+'\n'
+ context+='mod schema{use super::*;'+take(schema,'pub(crate) const fn has_null_target(')+'}\n'
+ prepared=take(db,'pub struct PreparedChange<S: TableSpec> {')
+ protocol=specialize(prepared,[('pub struct PreparedChange<S: TableSpec>','struct PreparedChange'),('S::Key','u8'),('<S::Indexes as Indexes<S>>::Delta','Delta')])+'\n'
+ head=take(db,'impl<S: TableSpec> Head<S> {')
+ bindings=[('std::collections::BTreeSet<RowId<S::Key>>','[RowId<u8>]'),('std::collections::BTreeSet<S::Key>','Affected'),('TableReference<S>','&Handles'),('PreparedChange<S>','PreparedChange'),('S::Backend::','Backend::'),('S::Indexes::','Indexes::'),('S::Row::','Row::'),('S::Position::INDEX','TABLE'),('S::Key','u8'),('S::validate','validate'),('fn prepare_nulls<A: Access>','fn prepare_nulls'),('access: &A',"access: &Scope<'_>")]
+ protocol+='impl Head{'+''.join(specialize(take(head,marker),bindings) for marker in ('fn erase(','fn prepare_nulls<A: Access>(','fn remove_null_old(','fn apply_nulls('))+'}\n'
+ deletion=take(db,'    fn delete(');start=deletion.index('let changes = if plan.nullifies().is_empty()');tail=deletion[start:deletion.rfind('}')]
+ fragments.append(tail)
+ tail=specialize(tail,[('std::collections::BTreeSet<_>','Vec<_>'),('Child::<D>::','Child::')])
+ # Read-only phase assertions have exact literal inverses to the source tail.
+ observations=[('        gate.begin();','        observe_prepared(&changes,gate,&self.handles);\n        gate.begin();'),
+ ('        Child::remove_null_old(','        observe_erased(gate,&self.handles);\n        Child::remove_null_old('),
+ ('        let nullified = Child::apply_nulls(','        observe_old_removed(gate,&self.handles);\n        let nullified = Child::apply_nulls(')]
+ annotated=tail
+ for old,new in observations:require(annotated.count(old)==1,'phase boundary changed');annotated=annotated.replace(old,new)
+ erased=annotated
+ for old,new in reversed(observations):erased=erased.replace(new,old)
+ require(erased==tail,'phase observation inverse changed source')
+ protocol+="impl Database{fn selected_delete(&self,scope:&Scope<'_>,plan:planner::Plan<u8>,gate:&mut RootData,mut context:Context<'_>)->Result<RemoveOutcome>{"+annotated+'}}\n'
+ change=decl(index,'pub struct Change<K> {')+take(index,'impl<K: Copy + Eq> Change<K> {')
+ project=specialize(take(index,'fn project<S: TableSpec, P: Projection<S>>('),[('fn project<S: TableSpec, P: Projection<S>>','fn project<P: Projection>'),('S::Row','Row'),('P::Key','u8')])
+ apply=specialize(take(index,'fn apply<K: Key, I: PrimaryKey>('),[('fn apply<K: Key, I: PrimaryKey>','fn apply'),('impl OrderedStorage<K, I>','Ordered'),('id: I','id: u8'),('Change<K>','Change<u8>')])
+ generated=change+'\n'+project+'\n'+apply+'\n'
+ macro=take(index,'macro_rules! ordered {');foreign=take(index,'unsafe impl<S, P, T, R> Definition<S> for Foreign<P, T, R>');definition=take(index,'pub unsafe trait Definition<S: TableSpec>:')
+ common=[('Self::Storage','Ordered'),('S::Key','u8'),('S::Row','Row'),('Self::Delta','Change<u8>')]
+ unique_methods=''
+ for marker in ('fn prepare(','fn prepare_batch(','fn validate_batch(','fn remove_batch_old(','fn commit_batch_new(','fn commit('):
+  unique_methods+=specialize(take(macro,marker),common+[('project::<S, P>','project::<Score>'),('$unique','true'),('P::Position::INDEX','Position::<2>::INDEX'),('std::collections::BTreeSet<u8>','Affected'),('std::collections::BTreeSet<S::Key>','Affected'),('std::collections::BTreeMap::new()','KeyOwners::new()')])
+ for marker in ('fn preview_null<R>(','fn clear_reference('):unique_methods+=specialize(take(definition,marker),[('S::Row','Row')])
+ generated+='impl Unique{'+unique_methods+'}\n'
+ foreign_methods=''
+ for marker in ('fn prepare(','fn remove_batch_old(','fn commit_batch_new(','fn commit(','fn preview_null<V>(','fn clear_reference('):
+  foreign_methods+=specialize(take(foreign,marker),common+[('project::<S, P>','project::<Nullable<I>>'),('T::Position::INDEX','TABLE'),('R::','Action::<I>::')])
+ for marker in ('fn prepare_batch(','fn validate_batch('):foreign_methods+=specialize(take(definition,marker),common+[('std::collections::BTreeSet<S::Key>','Affected')])
+ generated+='impl<const I:usize> Foreign<I>{'+foreign_methods+'}\n'
+ action=take(index,'impl<S: TableSpec, P: NullableProjection<S>> DeleteAction<S, P> for SetNull {')
+ generated+='impl<const I:usize> Action<I>{'+''.join(specialize(take(action,m),[('S::Row','Row'),('P::','Nullable::<I>::')]) for m in ('fn preview<R>(','fn clear('))+'}\n'
+ cons=take(index,'impl<S, H, T> IndexChain<S> for Cons<H, T>');nil=take(index,'impl<S: TableSpec> IndexChain<S> for Nil {')
+ methods=('fn prepare(','fn prepare_batch(','fn validate_batch(','fn preview_nulls<R>(','fn clear_nulls(','fn remove_batch_old(','fn commit_batch_new(','fn commit(')
+ for name,head_type,tail_type,state_type,delta_type,position in [('Indexes','Foreign::<0>','BTail','IndexState','Delta',0),('BTail','Foreign::<1>','UniqueTail','(Ordered,(Ordered,()))','(Change<u8>,(Change<u8>,()))',1),('UniqueTail','Unique','Nil','(Ordered,())','(Change<u8>,())',2)]:
+  mapping=[('Self::State',state_type),('Self::Delta',delta_type),('S::Key','u8'),('S::Row','Row'),('H::Position::INDEX','Position::<'+str(position)+'>::INDEX'),('H::',head_type+'::'),('T::',tail_type+'::'),('std::collections::BTreeSet<S::Key>','Affected')]
+  generated+='impl '+name+'{'+''.join(specialize(take(cons,m),mapping) for m in methods)+'}\n'
+ generated+='impl Nil{'+''.join(specialize(take(nil,m),[('Self::State','()'),('Self::Delta','()'),('S::Key','u8'),('S::Row','Row'),('std::collections::BTreeSet<S::Key>','Affected')]) for m in methods)+'}\n'
+ generated+='impl Indexes{const METADATA:&\'static[IndexMeta]=&[IndexMeta{position:0,target:Some(Target{type_id:TypeId::of::<Schema>(),position:TABLE,rule:DeleteRule::SetNull})},IndexMeta{position:1,target:Some(Target{type_id:TypeId::of::<Schema>(),position:TABLE,rule:DeleteRule::SetNull})},IndexMeta{position:2,target:None}];}\n'
+ source='#![allow(dead_code,unexpected_cfgs,unused_imports)]\n'+context+'\ninclude!('+json.dumps(str(PROOFS/'kani/grouped_contracts.rs'))+');\n'+generated+'\n'+protocol+'\ninclude!('+json.dumps(str(PROOFS/'kani/grouped_observations.rs'))+');\n'
+ return source,fragments
 
 def selected():
  source=PLANNER.read_text();plan=complete_item(source,'pub fn plan<K: Copy + Ord>(')
@@ -84,6 +158,10 @@ def selected():
 
 
 def staged(suite):
+ if suite=='grouped':
+  source,fragments=grouped_source()
+  source+='#[cfg(kani)] mod proofs {use super::*;include!('+json.dumps(str(PROOFS/'kani/grouped.rs'))+');}\nfn main(){}\n'
+  return {'main.rs':source.encode()},fragments
  source,fragments=selected()
  source+='\ninclude!('+json.dumps(str(PROOFS/'kani/support.rs'))+');\n'
  source+='#[cfg(kani)] mod proofs {use super::*;include!('+json.dumps(str(PROOFS/'kani'/SUITES[suite][0]))+');}\nfn main(){}\n'
@@ -242,6 +320,9 @@ def creusot_physical(output,control=None):
  require(output.is_dir() and all(not p.is_symlink() for p in (output,*output.parents)),'symlink proof project')
  for path in output.iterdir():
   require(not path.is_symlink(),'symlink proof project member')
+  if path.name=='.why3find':
+   require(path.is_dir() and {p.name for p in path.iterdir()}=={'version'},'unexpected Why3find cache population')
+   strict_file(path/'version');require(kani.sha(path/'version')=='580526beb5e81e6ab04dfe926e79d13ababb97d8fa9e5eea680a1cfdfc01bb7b','unexpected Why3find cache version');continue
   if path.name in ('target','temp','cache','verif','goal-inventory'):continue
   if path.is_dir():
    require(path.name=='src','unlisted Cargo-discoverable source directory')

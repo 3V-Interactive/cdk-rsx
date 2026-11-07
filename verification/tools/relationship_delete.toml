@@ -1,4 +1,12 @@
 [files]
+"relationship-delete/creusot/client.rs" = "18610ab3e6629a01c6f853591499e39c4c10dc8762044607b4e54f514a1fdf93"
+"relationship-delete/creusot/models.rs" = "36eabe2616065f6c26b3289ae77ddf0a536a768b1feb32bd700bc9b5e5ef3816"
+"relationship-delete/creusot/spec.rs" = "1a3d4dcb74d14a068f5b4dd4d69d98e404bfad31f955c5cc1339a527e3ad9b81"
+"relationship-delete/kani/grouped.rs" = "6ac867e338e9e17d7573544eb38e4b25fd582a2fe6d82b0adbbbcc583e484d70"
+"relationship-delete/kani/grouped_contracts.rs" = "ff0f7ea44bc39f90bf20e1867f3ff249dc90431f50ec152e7e20fd47d508b71a"
+"relationship-delete/kani/grouped_observations.rs" = "c181b9451a3fffe98101fb91936b1f2ef33a77aaeac5a5e20f0d68515304ee8d"
+"relationship-delete/kani/grouped_ordered.rs" = "75143bdf7a837236b4f7ae74bcb863f4d82f7aa72520fa8c49995573a7332681"
+"relationship-delete/kani/grouped_rows.rs" = "ae08a5b1a6beb71cdbbf31f9db8eff9dddb63c970d250a0ee42914a2de663fec"
 "relationship-delete/kani/support.rs" = "b189a1c9d47a24129400d3311f9eb619af258761bcb5d3ccabd0f72d78312d95"
 "relationship-delete/kani/transition.rs" = "90d4013e6529205e41c4a13c843b1d2e634ab2473bebc76782a56b33874caa28"
 
@@ -7,3 +15,6 @@
 
 [suites.relationship-delete-cascade-step]
 "proofs::actual_later_cascade_filters_nulls_without_refunding_work" = ["relationship-delete/kani/transition.rs::actual_later_cascade_filters_nulls_without_refunding_work"]
+
+[suites.relationship-delete-grouped]
+"proofs::actual_grouped_delete_preserves_simultaneous_final_state" = ["relationship-delete/kani/grouped.rs::actual_grouped_delete_preserves_simultaneous_final_state", "relationship-delete/kani/grouped_observations.rs::observe_prepared", "relationship-delete/kani/grouped_observations.rs::observe_erased", "relationship-delete/kani/grouped_observations.rs::observe_old_removed", "relationship-delete/kani/grouped_ordered.rs::insert", "relationship-delete/kani/grouped_ordered.rs::remove", "relationship-delete/kani/grouped_rows.rs::remove"]
