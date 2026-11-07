@@ -1,0 +1,2 @@
+schema = 1
+scope = "explicit exclusive receiver projection; no mutable Rc/RefCell or physical issuance theorem"

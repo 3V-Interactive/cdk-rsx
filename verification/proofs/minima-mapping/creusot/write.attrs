@@ -1,0 +1,9 @@
+#[erasure(Self::write_source)]
+#[requires(model::valid(self.authority.linear@,self.memory.bytes@.len()))]
+#[ensures((result == Ok(())) == (at@+bytes@.len() <= self.authority.linear@.len()*BLOCK_BYTES@))]
+#[ensures((^self).authority.linear@ == self.authority.linear@)]
+#[ensures(^(^self).memory.bytes == ^self.memory.bytes)]
+#[ensures((^self).memory.bytes@.len() == self.memory.bytes@.len())]
+#[ensures(result == Ok(()) ==> model::written(self.memory.bytes@,(^self).memory.bytes@,
+    self.authority.linear@,at@,bytes@,bytes@.len()))]
+#[ensures(result != Ok(()) ==> (^self).memory.bytes@ == self.memory.bytes@)]
