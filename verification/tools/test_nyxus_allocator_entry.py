@@ -78,6 +78,9 @@ class NyxusEntryTests(unittest.TestCase):
 
     def test_zero_output_contracts_are_positive_authored_obligations(self):
         source = (lane.PROOFS / 'callers.rs').read_text()
+        self.assertIn('fn zero_layouts(power: u8, next_power: u8)', source)
+        self.assertIn('Layout::from_size_align(0, 1usize << (next_power % 64))', source)
+        self.assertIn('zero_layouts(power, next_power)', (lane.PROOFS / 'harnesses.rs').read_text())
         for name in ('resize_empty', 'shrink_empty'):
             body = lane.provider_resource.complete_item(source, '    fn ' + name)
             self.assertIn('assert!(self.bytes.len() == new.size())', body)
