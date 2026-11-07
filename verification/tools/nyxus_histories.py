@@ -71,6 +71,15 @@ def link_projection(raw):
     return projected
 
 
+def heap_projection(raw):
+    original = provider_resource.complete_item(raw, 'pub struct AllocatorHeap<')
+    old, new = '    partial:', '    partial_heads:'
+    kani.require(original.count(old) == 1 and 'partial_heads' not in original, 'Heap field projection changed')
+    projected = original.replace(old, new)
+    kani.require(projected.replace(new, old) == original, 'Heap field projection is not reversible')
+    return projected
+
+
 def sources():
     raw = PRODUCT.read_text()
     kani.require(kani.sha(PRODUCT) == pinned()['product_sha256'], 'History source changed')
@@ -86,7 +95,7 @@ def sources():
     link = link_projection(raw)
     root = ('#![allow(dead_code,unused_imports)]\nuse core::ptr;\n' + constants + '\n' + header + '\n'
         + '#[repr(C, align(16))]\n' + provider_resource.complete_item(raw, 'struct Slab {') + '\n'
-        + provider_resource.complete_item(raw, 'pub struct AllocatorHeap<') + '\n'
+        + heap_projection(raw) + '\n'
         + constant(raw, 'pub type Heap =') + '\n' + ''.join(bodies.values())
         + 'impl Heap {\n#[creusot_std::prelude::trusted]\n' + link + '\n}\nmod ledger;\n')
     proof = '\n'.join((PROOFS / 'creusot' / name).read_text() for name in ('ledger.rs', 'lists.rs'))
@@ -119,7 +128,7 @@ def declaration(output):
         'execution_profile': {'kind': 'unqualified-component-probe', 'why3_seconds': 5.0, 'why3_depth': 6,
             'jobs': 1, 'strict_erasure': True, 'cargo_configuration': 'absent in CARGO_HOME and cwd ancestors',
             'raw_source_bridge': 'OPEN raw frontend and direct indexed-place erasure; no-contract targets uncalled/erasure-only',
-            'source_projection': 'one link_page indexed LHS read materialized into raw local; exact reverse checked',
+            'source_projection': 'one link_page raw LHS local and partial->partial_heads field label; exact reverses checked',
             'process_seconds': [180, 240], 'process_group': 'private session; kill group on deadline',
             'expected': EXPECTED, 'originals': ORIGINAL}}
 

@@ -31,7 +31,7 @@ fn prior_effect(before: Option<PageHeader>, after: Option<PageHeader>, page: *mu
 }
 #[logic(open(self))]
 fn heap_frame(before: Heap, after: Heap, page: *mut PageHeader, order: usize) -> bool {
-    pearlite! { before.partial == after.partial && forall<i> 0 <= i && i < 8 ==>
+    pearlite! { before.partial_heads == after.partial_heads && forall<i> 0 <= i && i < 8 ==>
         after.pages[0][i] == if i == order@ { page } else { before.pages[0][i] } }
 }
 
@@ -80,7 +80,7 @@ fn owning_prepend(mut page_value: PageHeader, mut head_value: PageHeader,
     let (head, mut head_own) = Perm::from_mut(&mut head_value);
     ghost! { page_own.inner.disjoint_lemma(&*head_own.inner); };
     proof_assert!(page != head);
-    let mut heap = Heap { partial: [[core::ptr::null_mut(); 77]; 2], pages: [[core::ptr::null_mut(); 8]; 1] };
+    let mut heap = Heap { partial_heads: [[core::ptr::null_mut(); 77]; 2], pages: [[core::ptr::null_mut(); 8]; 1] };
     heap.pages[0][3] = if populated { head } else { core::ptr::null_mut() };
     let initial_heap = snapshot!(heap);
     ghost_let!(mut page_token = &mut *page_own.inner);

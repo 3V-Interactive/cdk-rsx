@@ -56,6 +56,8 @@ class HistoriesProbeTests(unittest.TestCase):
         self.assertEqual(projected.replace(new, old), original)
         self.assertEqual(projected.count(new), 1)
         with self.assertRaises(RuntimeError): lane.link_projection(raw.replace(old, old + '\n' + old))
+        declaration = lane.provider_resource.complete_item(raw, 'pub struct AllocatorHeap<')
+        self.assertEqual(lane.heap_projection(raw).replace('    partial_heads:', '    partial:'), declaration)
 
     def test_bounded_process_records_actual_invocation_and_timeout(self):
         with tempfile.TemporaryDirectory() as directory:
