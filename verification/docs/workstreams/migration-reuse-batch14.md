@@ -67,8 +67,12 @@ The semantic negative retains all bodies and falsely denies the reached reuse.
 A separate resealed source mutation omits actual finished-source release and
 must fail canonical reconstruction before any verifier executes. Every authored
 assertion/cover helper is independently inventoried before proof execution; all
-ordinary Kani safety checks remain enabled with unwind 9 and 90 seconds per
-harness. No timeout or bound is raised to qualify a previously capped caller.
+ordinary Kani safety checks remain enabled with global unwind 9 and 90 seconds per
+harness. The compiler-identity-bound sole Drain::next loop receives bound 4:
+the height-one source requires at most two frame pops then the empty-stack
+iteration. Its unwinding assertion remains enabled; an insufficient bound
+rejects rather than truncates a path. No timeout or bound is raised to qualify
+a previously capped caller.
 
 ```sh
 python3 -B verification/tools/migration_reuse.py all

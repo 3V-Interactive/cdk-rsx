@@ -17,6 +17,10 @@ SUITES = {
     'negative': {'proofs::negative_no_source_slot_is_reused'},
 }
 NEGATIVE = 'NEGATIVE_REUSE_NEVER_REUSES_RETIRED_SOURCE'
+# Compiler-identity-bound loop ID for the sole loop in actual Drain<u8,Old>::next.
+# A height-one source uses at most two pops followed by None: three iterations.
+# The ordinary unwinding assertion remains enabled, so an insufficient bound fails.
+DRAIN_LOOP = '_RNvMNtNtCs92CoSSnyEbs_4main3map5buildINtB2_5DrainhNtB6_3OldE4nextB6_.0'
 SCOPE = ('native64; complete unchanged production map_build.rs Drain new/push/next, '
          'recursive counted build and values closure; exact production capacity expression '
          'with scalar key SIZE1 and source/target value SIZE1000 or500 (capacity3/7); '
@@ -25,7 +29,7 @@ SCOPE = ('native64; complete unchanged production map_build.rs Drain new/push/ne
          'forced retired-slot reuse, effectful mapper allocations in the same image and exterior slot/Box frames; '
          'explicit compact six-byte row codec and six-cell Vec embeddings, no production byte codec/Block generation, '
          'Arena/provider refinement, physical nested owner, arbitrary count/history, general B13 discharge, '
-         'total termination, Wasm or IC rollback theorem; ordinary safety checks, unwind9, harness90s')
+         'total termination, Wasm or IC rollback theorem; ordinary safety checks, globalunwind9/exactDrainloop4, harness90s')
 BASE = {'PATH': '/run/current-system/sw/bin:/usr/bin:/bin', 'LANG': 'C', 'LC_ALL': 'C',
         'TZ': 'UTC', 'RUSTUP_AUTO_INSTALL': '0', 'PYTHONDONTWRITEBYTECODE': '1',
         'GIT_CONFIG_NOSYSTEM': '1', 'GIT_CONFIG_GLOBAL': '/dev/null'}
@@ -107,7 +111,7 @@ def command(out, suite):
     args = list(map(str, [kani.LAUNCHER / 'kani', out / 'main.rs', '--target-dir', out / 'target',
                          '-Z', 'unstable-options', '--harness-timeout', '90s', '--exact', '--export-json', out / 'result.json']))
     for name in sorted(SUITES[suite]): args += ['--harness', name]
-    return args
+    return args + ['--cbmc-args', '--unwindset', DRAIN_LOOP + ':4']
 def declaration(out, suite, identity, tool):
     return {**identity, 'sources': snapshot(), 'staged': {n: digest(v) for n, v in sources(suite).items()},
             'binaries': tool, 'suite': suite, 'scope': SCOPE, 'command': command(out, suite),
