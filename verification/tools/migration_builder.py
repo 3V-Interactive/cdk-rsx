@@ -30,8 +30,8 @@ SCOPE=('native64; actual recursive target build under reversible explicit succes
        'Next callback cannot interfere with the exclusively threaded Storage; pinned std iteration termination is not proved; '
        'no physical owner, actual codec/Arena/Drain interleaved-reuse, Wasm or IC theorem')
 EXPECTED={name+'/proof.json':'vc_'+goal for name,goal in (
-    ('model/impl_Node/leaf','leaf'),('model/interleave','interleave_S'),('model/sum','sum'),
-    ('model/sum_step','sum_step'),('model/sum_positive','sum_positive'),('model/sum_nonnegative','sum_nonnegative'),
+    ('model/impl_Node/leaf','leaf'),('model/interleave','interleave_S'),('model/sum','sum'),('model/power','power'),
+    ('model/sum_step','sum_step'),('model/sum_nonnegative','sum_nonnegative'),
     ('model/sum_append','sum_append'),('model/sum_prefix','sum_prefix'),('model/node_frame','node_frame_S'),
     ('model/interleave_frame','interleave_frame_S'),('model/append_branch','append_branch_S'),('model/sequence_join','sequence_join_T'),
     ('proof/checked_bounds','checked_bounds'),('proof/power_geometry','power_geometry'),('proof/checked_sizes','checked_sizes'),

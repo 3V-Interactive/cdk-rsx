@@ -74,13 +74,6 @@ pub fn sum_step(values:Seq<u64>,cut:Int) {
     }
 }
 #[logic]
-#[requires(forall<i:Int> 0<=i && i<values.len() ==> values[i]@>0)]
-#[ensures(sum(values)>=values.len())]
-#[variant(values.len())]
-pub fn sum_positive(values:Seq<u64>) {
-    pearlite! { if values.len()>0 {sum_positive(values.tail());} }
-}
-#[logic]
 #[ensures(sum(values)>=0)]
 #[variant(values.len())]
 pub fn sum_nonnegative(values:Seq<u64>) {
