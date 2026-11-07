@@ -96,7 +96,7 @@ def inputs(native=False):
     if native:
         paths += [ROOT / 'tools/env.sh', SDK / 'tools/env.sh', SDK / '.cargo/config.toml']
         names = subprocess.check_output(['git', '-C', str(ROOT / 'cdk-rsx'), 'ls-files', 'ver1'], text=True).splitlines()
-        paths += [ROOT / 'cdk-rsx' / name for name in names if name.endswith(('.rs', '.toml', '.lock'))]
+        paths += [ROOT / 'cdk-rsx' / name for name in names]
     return list(dict.fromkeys(paths))
 
 
@@ -447,16 +447,25 @@ def audit(output,seal):
         kani.validate_run(output, 'hylix-histories-' + suite, code, manifest=inventory)
         validate_report(json.loads((output / 'result.json').read_text()), suite, code, inventory)
     else:
-        kani.require(metadata['helper_environment']==BASE_ENVIRONMENT and metadata['cwd']==str(output)
-            and metadata['control']=='resealed wrong successor before key' and metadata['binaries']=={},'Body control declaration changed')
-        files=deductive_files()
-        files['src/lib.rs']=files['src/lib.rs'].replace(b'after.before = at;',b'after.before = slab.before;')
-        physical_stage(output,files)
-        kani.require(metadata['staged']=={n:hashlib.sha256(v).hexdigest() for n,v in files.items()}
-            and record['qualification']=={'status':'EXPECTED_REJECTION'},'Body-control full stage/result declaration differs')
-        kani.require(all(run_receipt.regular(output / name) and (output / name).read_bytes() == data
-                         for name, data in files.items()), 'Body-control exact mutation changed')
+        validate_body_control(output,metadata,record)
     print('HYLIX_HISTORIES_AUDIT_PASS', output, seal, flush=True)
+
+
+def validate_body_control(output,metadata,record):
+    kani.require(metadata['helper_environment']==BASE_ENVIRONMENT and metadata['cwd']==str(output)
+        and metadata['control']=='resealed wrong successor before key' and metadata['binaries']=={},'Body control declaration changed')
+    files=deductive_files()
+    files['src/lib.rs']=files['src/lib.rs'].replace(b'after.before = at;',b'after.before = slab.before;')
+    physical_stage(output,files)
+    kani.require(metadata['staged']=={n:hashlib.sha256(v).hexdigest() for n,v in files.items()}
+        and record['qualification']=={'status':'EXPECTED_REJECTION'},'Body-control full stage/result declaration differs')
+    kani.require(all(run_receipt.regular(output/name) and (output/name).read_bytes()==data
+        for name,data in files.items()),'Body-control exact mutation changed')
+    try:verify_deductive_stage(output,None)
+    except RuntimeError as error:
+        kani.require(str(error)=='Canonical deductive source changed','Unrelated body-control audit rejection')
+        return
+    raise RuntimeError('Body-control canonical source guard admitted mutation')
 
 
 

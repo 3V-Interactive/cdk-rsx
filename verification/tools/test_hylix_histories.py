@@ -209,5 +209,22 @@ class DeductiveAdmission(unittest.TestCase):
                 with self.assertRaisesRegex(RuntimeError,'dirty checkout'):method()
             tools.assert_not_called();compiler.assert_not_called()
 
+    def test_body_control_audit_repeats_independent_canonical_rejection(self):
+        with tempfile.TemporaryDirectory() as name:
+            output=Path(name);files=self.stage(output);p=output/'src/lib.rs'
+            p.write_text(p.read_text().replace('after.before = at;','after.before = slab.before;'))
+            metadata={'helper_environment':dict(subject.BASE_ENVIRONMENT),'cwd':str(output),
+                'control':'resealed wrong successor before key','binaries':{},'staged':{n:subject.kani.sha(output/n) for n in files}}
+            record={'qualification':{'status':'EXPECTED_REJECTION'}}
+            subject.validate_body_control(output,metadata,record)
+            with patch.object(subject,'verify_deductive_stage'),self.assertRaisesRegex(RuntimeError,'admitted mutation'):
+                subject.validate_body_control(output,metadata,record)
+
+    def test_native_captures_complete_physical_sdk_authored_population(self):
+        actual=set(subject.inputs(native=True))
+        names=subject.subprocess.check_output(['git','-C',str(subject.ROOT/'cdk-rsx'),'ls-files','ver1'],text=True).splitlines()
+        self.assertTrue({subject.ROOT/'cdk-rsx'/n for n in names}<=actual)
+        self.assertIn(subject.SDK/'compatibility/approved.json',actual)
+
 
 if __name__=='__main__':unittest.main()
