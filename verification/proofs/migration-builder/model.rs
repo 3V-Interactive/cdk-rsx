@@ -164,3 +164,19 @@ pub fn power_geometry(base:Int,exponent:Int) {
     }
 }
 
+
+// Direct Hoare certificates keep slice composition local to the exact call.
+#[check(ghost)]
+#[requires(0<=start && 0<=length && start+1+length<=values.len())]
+#[ensures(values.subsequence(0,start).concat(Seq::singleton(values[start])).concat(values.subsequence(start+1,start+1+length))==values.subsequence(0,start+1+length))]
+pub fn prefix_separator(values:Seq<Row>,start:Int,length:Int) {
+    proof_assert!(values.subsequence(0,start).concat(Seq::singleton(values[start])).concat(values.subsequence(start+1,start+1+length)).ext_eq(values.subsequence(0,start+1+length)));
+}
+#[check(ghost)]
+#[requires(0<=start && 0<=length && start+length<=values.len())]
+#[requires(before==values.subsequence(start,values.len()))]
+#[requires(after==before.subsequence(length,before.len()))]
+#[ensures(after==values.subsequence(start+length,values.len()))]
+pub fn stream_suffix(values:Seq<Row>,before:Seq<Row>,after:Seq<Row>,start:Int,length:Int) {
+    proof_assert!(after.ext_eq(values.subsequence(start+length,values.len())));
+}
