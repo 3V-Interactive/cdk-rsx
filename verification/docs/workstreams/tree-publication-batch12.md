@@ -139,6 +139,10 @@ the source, SDK and map identities before and after. The independent physical
 SDK input check also found exactly the 395 tracked authored crate files and
 the sole expected Rustup tool link. No SDK or runtime source changed.
 
+The synthetic environment unit supplies a prepared tool boundary and a private
+Cargo directory, so it also runs in the main checkout. Actual native admission
+retains its worktree-marker, pinned-tool and Rustup-link checks.
+
 This qualification retains the explicit byte-Storage, codec-image, owner-origin
 and byte-only standard-library boundaries described above. It establishes the
 admitted native64 geometry, including zero-width values and odd capacities 3
