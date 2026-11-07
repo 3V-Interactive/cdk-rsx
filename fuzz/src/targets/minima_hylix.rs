@@ -250,10 +250,15 @@ pub fn run(data: &[u8]) {
         }
         check(&minima, &hylix, &rows, &live, &stale);
     }
-    for row in live {
+    while let Some(row) = live.pop() {
         hylix.deallocate(row.block).unwrap();
+        retire(&mut stale, row.block);
+        check(&minima, &hylix, &rows, &live, &stale);
     }
-    drop(rows);
+    while let Some(row) = rows.pop() {
+        drop(row);
+        check(&minima, &hylix, &rows, &live, &stale);
+    }
     hylix.frame_finish().unwrap();
     let virtual_pages = hylix.capacity_bytes() / PAGE as u64;
     assert_eq!(root.allocated_blocks(), virtual_pages);

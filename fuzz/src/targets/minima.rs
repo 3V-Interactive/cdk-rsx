@@ -234,8 +234,15 @@ pub fn run(data: &[u8]) {
         }
         check(&arena, &rows, &detached, &stale);
     }
-    drop(detached);
-    drop(rows);
+    while !detached.is_empty() {
+        drop(detached.pop());
+        check(&arena, &rows, &detached, &stale);
+    }
+    while let Some(row) = rows.pop() {
+        stale.push(row.collection.identity());
+        drop(row);
+        check(&arena, &rows, &detached, &stale);
+    }
     assert_eq!(root.allocated_blocks(), 0);
     assert_eq!(foreign.root().allocated_blocks(), 0);
     drop(arena.into_memory().unwrap());
