@@ -196,7 +196,8 @@ class DeductiveAdmission(unittest.TestCase):
             data={'metadata_command':commands[0],'build_command':commands[1]}
             original={'commands':list(commands),'environment':env,'environmentSources':sources,'cwd':str(subject.SDK),
                 'target':subject.kani.PIN['target'],'scope':subject.NATIVE_SCOPE,'budgets':{'metadata':120,'build':180,'case':30},
-                'helper_environment':dict(subject.BASE_ENVIRONMENT),'tests':[list(c) for c in subject.NATIVE_CASES]}
+                'helper_environment':dict(subject.BASE_ENVIRONMENT),'tests':[list(c) for c in subject.NATIVE_CASES],
+                'staged':{'native-tests.json':subject.kani.sha(output/'native-tests.json')},'provisioned':subject.physical_sdk()}
             subject.validate_native_declaration(original,data,cargo,env,sources,output)
             for field in ('cwd','scope','target','budgets','helper_environment','environment','tests'):
                 changed=copy.deepcopy(original);changed[field]='foreign'
