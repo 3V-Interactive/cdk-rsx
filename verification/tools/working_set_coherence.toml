@@ -1,13 +1,23 @@
 [files]
+"working-set-coherence/kani/embedded.rs" = "9dfed2d85cd0cb15ebe10caedbbe01c937697b602c84737c8bb2b419d7d3714d"
 "working-set-coherence/kani/negative.rs" = "6a3f4fec1a5c98a130786637d9a1d47a423692d926d7e26805d7fbcd8f65a4dc"
 "working-set-coherence/kani/positive.rs" = "b648e430d2a9e05b8b0fb4dfb5406d50eeb2989ef6bd00c8cfc651d19a4f3f79"
 "working-set-coherence/kani/support.rs" = "0ded8d95baafd5e1ee85e0e7e7ae64d5ae4d379577060bf7bd08ea214d10d642"
 
-[suites.working-set-coherence-mark]
+[suites.working-set-coherence-mark-actual-research]
 "working_set::proofs::actual_mark_dirty_preserves_two_resident_relation" = ["working-set-coherence/kani/positive.rs::actual_mark_dirty_preserves_two_resident_relation", "working-set-coherence/kani/support.rs::relation"]
 
-[suites.working-set-coherence-remove]
+[suites.working-set-coherence-remove-actual-research]
 "working_set::proofs::actual_remove_dirty_repairs_pinned_moved_neighbor" = ["working-set-coherence/kani/positive.rs::actual_remove_dirty_repairs_pinned_moved_neighbor", "working-set-coherence/kani/support.rs::relation"]
 
-[suites.working-set-coherence-position-negative]
+[suites.working-set-coherence-position-actual-negative]
 "working_set::proofs::negative_moved_pinned_neighbor_keeps_old_position" = ["working-set-coherence/kani/negative.rs::negative_moved_pinned_neighbor_keeps_old_position"]
+
+[suites.working-set-coherence-mark]
+"working_set::proofs::selected_mark_tracks_resident_and_preserves_pin" = ["working-set-coherence/kani/embedded.rs::selected_mark_tracks_resident_and_preserves_pin"]
+
+[suites.working-set-coherence-remove]
+"working_set::proofs::selected_remove_repairs_live_pinned_cell" = ["working-set-coherence/kani/embedded.rs::selected_remove_repairs_live_pinned_cell"]
+
+[suites.working-set-coherence-position-negative]
+"working_set::proofs::negative_selected_pin_keeps_old_position" = ["working-set-coherence/kani/embedded.rs::negative_selected_pin_keeps_old_position"]

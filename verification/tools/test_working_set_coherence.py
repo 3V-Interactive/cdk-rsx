@@ -60,14 +60,14 @@ class WorkingSetAdmission(unittest.TestCase):
         ):
             with self.subTest(old=old), tempfile.TemporaryDirectory() as name:
                 output = Path(name)
-                files, _ = subject.stage(output, 'remove')
+                files, _ = subject.stage(output, 'remove-actual-research')
                 path = output / 'working_set.rs'
                 self.assertEqual(path.read_text().count(old), 1)
                 path.write_text(path.read_text().replace(old, new))
                 files['working_set.rs'] = subject.kani.sha(path)
                 subject.run_receipt.verify_staged(output, files)
                 with self.assertRaisesRegex(RuntimeError, 'canonical source changed'):
-                    subject.verify_stage(output, 'remove')
+                    subject.verify_stage(output, 'remove-actual-research')
 
     def test_every_authored_assertion_and_cover_is_required(self):
         for suite in subject.SUITES:
