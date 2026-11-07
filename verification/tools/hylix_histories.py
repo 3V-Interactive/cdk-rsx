@@ -477,7 +477,7 @@ def deductive_files(control=None):
  if control=='erasure':body=body.replace('after.before = at;','after.before = slab.before;')
  root=('#![feature(allocator_api)]\n#![allow(dead_code)]\n'
   '#[cfg(not(all(target_pointer_width="64",target_endian="little")))] compile_error!("native64 little endian only");\n'
-  'use creusot_std::prelude::*;\nuse std::collections::HashMap;\n'
+  'use creusot_std::prelude::*;\nuse creusot_std::prelude::{Clone,Default};\nuse std::collections::HashMap;\n'
   +slab+'\nconst COUNTER_MAX:u32=(1<<24)-1;\n'
   +'struct Graph {rows:HashMap<u64,Slab>,origin:u64}\n'
   +'impl Graph {#[trusted]\n'+link+'\n}\n'

@@ -7,9 +7,9 @@ fn extent_same(a:Slab,b:Slab)->bool {
     a.base==b.base && a.span==b.span && a.before==b.before && a.after==b.after
 }
 #[logic(open)]
-fn after_set(mut s:Slab,k:u64)->Slab {s.after=k;s}
+fn after_set(s:Slab,k:u64)->Slab {Slab{after:k,..s}}
 #[logic(open)]
-fn before_set(mut s:Slab,k:u64)->Slab {s.before=k;s}
+fn before_set(s:Slab,k:u64)->Slab {Slab{before:k,..s}}
 #[logic(open)]
 fn relink(m:FMap<Int,Slab>,at:u64,s:Slab)->FMap<Int,Slab> {
     pearlite! {
