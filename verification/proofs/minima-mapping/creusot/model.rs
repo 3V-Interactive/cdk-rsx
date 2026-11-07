@@ -96,12 +96,9 @@ pub fn write_step(before: Seq<u8>, middle: Seq<u8>, after: Seq<u8>, map: Seq<Pag
             || origin(map,start+done)+count <= origin(map,start+i));
         proof_assert!(forall<i> done <= i && i < done+count ==>
             origin(map,start+i) == origin(map,start+done)+(i-done));
-        proof_assert!(forall<p> 0 <= p && p < before.len()
+        proof_assert!(forall<p> #[trigger(after[p])] 0 <= p && p < before.len()
             && !(exists<i> 0 <= i && i < done+count && origin(map,start+i) == p)
-            ==> {
-                proof_assert!(crate::separation::outside_chunk(map,start,done,count,origin(map,start+done),p));
-                p < origin(map,start+done) || origin(map,start+done)+count <= p
-            });
+            ==> crate::separation::outside_chunk(map,start,done,count,origin(map,start+done),p));
         true
     }
 }
