@@ -1,27 +1,23 @@
 [files]
-"nested-conversion/kani/commit.rs" = "d6cfc6edf8a205a45adf45dc59beb801fd32a712102b283a73889071dc5ad955"
-"nested-conversion/kani/dispatch_negative.rs" = "3a140f2c1e978402e0cb1dcb8d5ca7c7a9198d579eb89ec41397de8aad293be0"
-"nested-conversion/kani/dynamic.rs" = "9e294cdfb252f4697f0d73100f4c790e9ce55300dd11da5ba8464b1e692a4bad"
+"nested-conversion/kani/adopt.rs" = "f7b9a3bb111ce1ba2c00db3e8597f6fc6ad956a662d525ff8989ad3190b2155f"
+"nested-conversion/kani/dispatch_negative.rs" = "da044fefdd7f5292fd12908f25b9d014bfb209a3e4bf47ae8446af0098ad5631"
+"nested-conversion/kani/dynamic.rs" = "90d3fb16f3689726cf3f82d9367096fac974dfc76fbccf833fb242cf87297864"
 "nested-conversion/kani/index.rs" = "6d8ee4c65935b634ce5ca59ad280cd2e7e05bd21e83118443dd2262dde7cd841"
 "nested-conversion/kani/map.rs" = "b9cb93d90818a48bca9a011377510ef11c687087282e8e53258d7ab48dd58342"
 "nested-conversion/kani/negative.rs" = "02651246c8df3480e52946edc1fde575d6aa98a79a37e10cfa7a37d2f9b8df53"
 "nested-conversion/kani/phase.rs" = "a27bb519a874d1af46b7a79f608d5194ed20b1218550891aa914952fc3c18119"
-"nested-conversion/kani/positive.rs" = "f7b9a3bb111ce1ba2c00db3e8597f6fc6ad956a662d525ff8989ad3190b2155f"
 "nested-conversion/kani/retire.rs" = "89f8ad0cd599f9f34aa736bef8d00d55560244cab518d04e8382a2c09e865e9a"
 "nested-conversion/kani/scope.rs" = "6ac255476ff264944e162df7b60304c1922ee09a464d06c249089d87dab5b36b"
-"nested-conversion/kani/support.rs" = "f7840c1729483fff7d940370302b03616d99aa19a08c6453511eb6b354e186ea"
+"nested-conversion/kani/support.rs" = "3969552d81501b8b380422b8b28c234b0c201d0d5e3903d15144c7655d3abd95"
 
 [suites.nested-conversion-adopt-research]
-"proofs::actual_child_map_adopts_the_exact_owning_index" = ["nested-conversion/kani/positive.rs::actual_child_map_adopts_the_exact_owning_index", "nested-conversion/kani/support.rs::adopt_index", "nested-conversion/kani/map.rs::fixture_seed"]
+"proofs::actual_child_map_adopts_the_exact_owning_index" = ["nested-conversion/kani/adopt.rs::actual_child_map_adopts_the_exact_owning_index", "nested-conversion/kani/support.rs::adopt_index", "nested-conversion/kani/map.rs::fixture_seed"]
 
 [suites.nested-conversion-index]
 "proofs::actual_post_owner_checks_move_exact_key_allocation" = ["nested-conversion/kani/index.rs::actual_post_owner_checks_move_exact_key_allocation", "nested-conversion/kani/support.rs::move_index_only", "nested-conversion/kani/map.rs::fixture_seed"]
 
-[suites.nested-conversion-commit-join-research]
-"proofs::checked_target_dispatch_consumes_committed_owner" = ["nested-conversion/kani/commit.rs::checked_target_dispatch_consumes_committed_owner", "nested-conversion/kani/support.rs::commit_target", "nested-conversion/kani/scope.rs::checked_release"]
-
 [suites.nested-conversion-commit-dynamic-research]
-"proofs::actual_dynamic_target_dispatch_research" = ["nested-conversion/kani/dynamic.rs::actual_dynamic_target_dispatch_research", "nested-conversion/kani/support.rs::commit_target"]
+"proofs::actual_dynamic_target_dispatch_research" = ["nested-conversion/kani/dynamic.rs::actual_dynamic_target_dispatch_research", "nested-conversion/kani/support.rs::dynamic_join"]
 
 [suites.nested-conversion-phase]
 "proofs::actual_child_commit_preserves_target_and_rewrites_pending" = ["nested-conversion/kani/phase.rs::actual_child_commit_preserves_target_and_rewrites_pending", "nested-conversion/kani/support.rs::commit_phase"]

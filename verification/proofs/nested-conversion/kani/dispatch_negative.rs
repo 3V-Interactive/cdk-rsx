@@ -7,6 +7,7 @@ fn negative_precommit_callback_cannot_use_target_specialization(){
  let (pointer,_)=Box::into_raw_with_allocator(cell);
  let id=store.insert::<NewParent>(pointer.expose_provenance()).unwrap();
  unsafe{(*pointer).children.bind_owner(id).unwrap();}
+ store.update(id,|slot|{slot.state=backend::CONVERTING;slot.binding_epoch=2;}).unwrap();
  let old=ModuleRef::<OldParent>{identity:id,pointer:pointer.expose_provenance(),binding_epoch:1,marker:PhantomData};
  let cx=std::mem::ManuallyDrop::new(scope::Context::fixture_new(&store));cx.fixture_seed_pending(old);
  kani::cover!(value==255,"precommit old callback is reachable before checked target dispatch");
