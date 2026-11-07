@@ -5,6 +5,7 @@ import datetime
 import fcntl
 import hashlib
 import json
+import re
 import subprocess
 import sys
 import tomllib
@@ -13,6 +14,7 @@ import uuid
 import creusot
 import creusot_report
 import kani
+import kani_obligations
 import provider_resource
 import run_receipt
 import trusted_items
@@ -23,11 +25,12 @@ PRODUCT = kani.PLATFORM / 'transient.rs'
 PIN = Path(__file__).with_suffix('.toml')
 EXPECTED = {name + '/proof.json': 'vc_' + name for name in
     ('issue_counter_checked', 'return_counter_checked', 'owning_ledger', 'owning_witness')}
-ORIGINAL = {'issue_counter.coma': ['vc_issue_counter'], 'return_counter.coma': ['vc_return_counter']}
+ORIGINAL = {}
 SCOPE = ('UNQUALIFIED feasibility probe: actual isolated live_spans increment/decrement statements, '
     'generic noncopy supplied byte-capability map and issued ledger; checked owning two-cell caller; '
     'NOT complete acquire/release, free forest, populated bins, PageSource/origin, '
-    'whole page ownership/final-return or Rust alias/provenance theorem')
+    'whole page ownership/final-return or Rust alias/provenance theorem; original raw-target '
+    'frontend rejection stays OPEN, uncalled no-contract bodies suppressed for erasure comparison only')
 
 
 def pinned(): return tomllib.loads(PIN.read_text())
@@ -59,12 +62,18 @@ def sources():
     bodies = {}
     for name, statement in (('issue_counter', '(*page).live_spans += 1;'), ('return_counter', '(*page).live_spans -= 1;')):
         kani.require(raw.count(statement) == 1, 'Counter statement changed or ambiguous')
-        bodies[name] = 'unsafe fn ' + name + '(page: *mut PageHeader) { unsafe { ' + statement + ' } }\n'
+        bodies[name] = ('#[creusot_std::prelude::trusted]\nunsafe fn ' + name
+            + '(page: *mut PageHeader) { unsafe { ' + statement + ' } }\n')
     root = '#![allow(dead_code,unused_imports)]\n' + constants + '\n' + header + '\n' + ''.join(bodies.values()) + 'mod ledger;\n'
     proof = (PROOFS / 'creusot/ledger.rs').read_text()
     kani.require(not trusted_items.trusted_functions(proof) and all(word not in proof for word in
         ('Ghost::conjure', '#[trusted]', '#[ignore]', 'extern_spec!', 'kani::assume', 'requires(false)')),
         'Unregistered history assumption')
+    ordinary = re.sub(r'#\[erasure\([^\n]+\)\]', '', proof)
+    kani.require(not any(token.text in bodies for token in kani_obligations.tokens(ordinary)),
+        'Checked history called an unproved original target')
+    kani.require(trusted_items.trusted_functions(root) == ['issue_counter', 'return_counter']
+        and all(word not in root for word in ('#[requires', '#[ensures')), 'Original erasure-only target contract changed')
     result = {'src/lib.rs': root.encode(), 'src/ledger.rs': proof.encode()}
     result.update({name: (PROOFS / 'creusot' / name).read_bytes() for name in ('Cargo.toml', 'Cargo.lock', 'why3find.json')})
     return result
@@ -84,6 +93,7 @@ def declaration(output):
     return {'scope': SCOPE, 'commands': commands, 'cwd': str(output), 'environment': env, 'target': kani.PIN['target'],
         'execution_profile': {'kind': 'unqualified-component-probe', 'why3_seconds': 5.0, 'why3_depth': 6,
             'jobs': 1, 'strict_erasure': True, 'cargo_configuration': 'absent in CARGO_HOME and cwd ancestors',
+            'raw_source_bridge': 'OPEN frontend rejection; original no-contract targets uncalled/erasure-only',
             'expected': EXPECTED, 'originals': ORIGINAL}}
 
 
