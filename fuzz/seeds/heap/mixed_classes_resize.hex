@@ -1,0 +1,23 @@
+# Mixed small classes, all hint bands, moving/shrinking and alignment changes.
+# Header selects provider pages; six-byte commands follow.
+08
+# allocate17/alignment8/read-mostly
+00 00 06 03 51 ff
+# allocate128/alignment32/write-hot
+00 00 17 05 32 00
+# allocate1537/alignment16/mixed
+00 00 2d 04 73 80
+# resize first to4097/alignment32
+02 00 36 05 91 80
+# resize first through direct threshold16385/alignment64
+02 00 3c 06 27 80
+# direct-to-small shrink31/alignment8
+02 00 0a 03 82 80
+# alignment-only resize of middle128-byte allocation to2pages
+07 01 00 0c 51 80
+# rewrite survivor payload
+01 02 00 03 c7 80
+# non-LIFO release first
+03 00 00 03 51 80
+# release all and require exact provider return
+06 00 00 03 51 80

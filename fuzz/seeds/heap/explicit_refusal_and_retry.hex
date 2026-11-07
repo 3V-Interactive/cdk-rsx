@@ -1,0 +1,23 @@
+# Provider refusal during growth, surviving prefix and later successful retry.
+# Header selects provider pages; six-byte commands follow.
+08
+# allocate small65/alignment8
+00 00 12 03 39 ff
+# allocate independent live neighbor2048/alignment32
+00 00 2f 05 76 00
+# refuse new provider runs
+05 01 00 03 51 80
+# grow first allocation into direct3page run; must retain old allocation
+02 00 45 0b 57 80
+# read/check all survivors without mutation
+05 01 00 03 51 80
+# admit provider requests again
+05 00 00 03 51 80
+# retry same direct3page growth
+02 00 45 0b 57 80
+# shrink and return old direct pages
+02 00 05 04 42 80
+# drain while refusal flag is set
+05 01 00 03 51 80
+# release all still succeeds
+06 00 00 03 51 80

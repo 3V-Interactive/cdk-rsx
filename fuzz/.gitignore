@@ -1,0 +1,6 @@
+/tmp/
+/target/
+# Default cargo-fuzz directories when invoking its CLI directly.
+/artifacts/
+/corpus/
+/coverage/

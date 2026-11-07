@@ -1,0 +1,17 @@
+# Zero is caller initialization; actual resize must preserve initialized prefixes.
+# Header selects provider pages; six-byte commands follow.
+08
+# allocate PAGE+1 bytes initialized to zero
+00 00 42 03 00 80
+# write last7bytes across the page boundary
+04 00 fa ff a9 00
+# grow to2PAGE+1; zero-initialize only the new tail after prefix verification
+02 00 45 03 00 80
+# alignment-only move to4PAGE alignment
+07 00 00 0d 51 80
+# shrink toPAGE-1
+02 00 40 03 47 80
+# rewrite full initialized survivor
+01 00 00 03 6d 80
+# return last run
+06 00 00 03 51 80

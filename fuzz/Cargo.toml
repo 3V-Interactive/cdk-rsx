@@ -1,0 +1,61 @@
+[package]
+name = "newstack-fuzz"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[workspace]
+members = ["."]
+resolver = "3"
+
+[package.metadata]
+cargo-fuzz = true
+
+[features]
+coverage = ["dep:libfuzzer-sys"]
+
+[dependencies]
+cdk-rsx-platform = { path = "../cdk-rsx/ver1/crates/cdk-rsx-platform" }
+cdk-rsx-engine-hylix = { path = "../cdk-rsx/ver1/crates/cdk-rsx-engine-hylix" }
+libfuzzer-sys = { version = "=0.4.12", optional = true }
+
+[profile.release]
+opt-level = 2
+debug = 1
+lto = false
+
+[[bin]]
+name = "smoke"
+path = "src/bin/smoke.rs"
+
+[[bin]]
+name = "page_pool"
+path = "fuzz_targets/page_pool.rs"
+required-features = ["coverage"]
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "heap"
+path = "fuzz_targets/heap.rs"
+required-features = ["coverage"]
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "vec_memory"
+path = "fuzz_targets/vec_memory.rs"
+required-features = ["coverage"]
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "hylix"
+path = "fuzz_targets/hylix.rs"
+required-features = ["coverage"]
+test = false
+doc = false
+bench = false
