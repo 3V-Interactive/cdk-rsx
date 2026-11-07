@@ -18,6 +18,12 @@ class DeletionAdmission(unittest.TestCase):
         proof=d.sources('proof')['main.rs'].decode();native=d.sources('native')['main.rs'].decode()
         for name in d.METHODS:self.assertIn(d.fragments()[name],proof);self.assertIn(d.fragments()[name],native)
         self.assertIn('phases.rs',proof);self.assertIn('native.rs',native)
+    def test_support_and_native_pins_are_enforced(self):
+        original=d.kani.sha
+        for name in ('support.rs','native.rs'):
+            target=d.PROOFS/name
+            with self.subTest(name=name),patch.object(d.kani,'sha',side_effect=lambda p:'0'*64 if p==target else original(p)):
+                with self.assertRaisesRegex(RuntimeError,'authored proof/native file pins changed'):d.sources('proof')
     def test_resealed_opening_source_mutation_rejected(self):
         d.stage(self.output,'proof');path=self.output/'main.rs'
         original=path.read_text();anchor='Self::key_offset(index)..Self::key_offset(old),\n            Self::key_offset(index + 1),'
