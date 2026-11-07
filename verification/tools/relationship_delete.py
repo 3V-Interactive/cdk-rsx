@@ -44,7 +44,9 @@ def strict_file(path):
 def sources():
  paths=[*sorted((ROOT/'ashroot/src').rglob('*.rs')),
   *[p for p in (ROOT/'verification/tools').iterdir() if p.is_file() and p.suffix in ('.py','.toml','.nix','.patch')],
-  *sorted(p for p in PROOFS.rglob('*') if p.is_file()),ROOT/'cdk-rsx/ver1/rust-toolchain.toml']
+  *sorted(p for p in PROOFS.rglob('*') if p.is_file()),ROOT/'cdk-rsx/ver1/rust-toolchain.toml',
+  *[ROOT/'verification/proofs/page-pool/creusot'/n for n in ('Cargo.toml','Cargo.lock','why3find.json')],
+  ROOT/'verification/proofs/ashroot/creusot/stdlib.rs',ROOT/'verification/proofs/ashroot/creusot/charge.attrs']
  for path in paths:strict_file(path)
  return list(dict.fromkeys(paths))
 
@@ -175,10 +177,134 @@ def audit(output,digest):
  return summary
 
 
+# Component-local deductive runner. Ordinary Why3 5s/depth6 budgets are unchanged.
+import creusot
+import creusot_report
+
+KEY_BOUNDS='K: Copy + Ord + DeepModel<DeepModelTy: OrdLogic>'
+CARGO_BASE=ROOT/'verification/proofs/page-pool/creusot'
+B9=ROOT/'verification/proofs/ashroot/creusot'
+
+
+def creusot_staged(control=None):
+ source=PLANNER.read_text();plan=complete_item(source,'pub fn plan<K: Copy + Ord>(')
+ arm=complete_item(plan,'DeleteRule::SetNull => {');original=arm[arm.index('{'):]
+ names=('null_rows','nullifies','affected','bytes');tokens=kani.kani_obligations.tokens(original)
+ edits=[(t.offset,t.offset+len(t.text),'state.'+t.text) for i,t in enumerate(tokens) if t.text in names and (i==0 or tokens[i-1].text!='.')]
+ body=original
+ for begin,end,value in reversed(edits):body=body[:begin]+value+body[end:]
+ restored=body
+ for name in names:restored=restored.replace('state.'+name,name)
+ require(restored==original,'SetNull source projection changed')
+ context=ashroot_planner.context((ROOT/'ashroot/src/lib.rs').read_text()).replace('pub enum Error {}','pub struct Error;')
+ context=context.replace('#[derive(','#[derive(creusot_std::prelude::DeepModel)]\n#[derive(')
+ context=context.replace('#[derive(creusot_std::prelude::DeepModel)]\n#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]\npub struct RowId<K>','#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]\npub struct RowId<K>')
+ context=context.replace('pub struct RowId<K>','pub struct RowId<K: DeepModel<DeepModelTy: OrdLogic>>')
+ declarations='\n'.join(ashroot_planner.declaration(source,m).replace('<K>','<K: DeepModel<DeepModelTy: OrdLogic>>',1) for m in ('pub struct Nullify<K> {','pub struct Dependent<K> {'))
+ charge=complete_item(source,'fn charge(')
+ signature='fn null_step<'+KEY_BOUNDS+'>(dependent:Dependent<K>,state:&mut NullState<K>,visited:&BTreeSet<RowId<K>>,limits:Limits)->Result<()>'
+ target=signature+body
+ attrs=(PROOFS/'creusot/null_step.attrs').read_text()
+ checked=attrs+target.replace('fn null_step<','fn null_step_checked<',1).replace('charge(','charge_checked(')
+ if control=='erasure':checked=checked.replace('state.nullifies.insert(edit);','state.nullifies.insert(edit); state.affected += 1;')
+ if control=='semantic':checked=checked.replace('fn null_step_checked<','#[ensures(result == Ok(()) ==> (^state).bytes == (*state).bytes)]\nfn null_step_checked<',1)
+ proof='use super::*;use creusot_std::prelude::*;\n#[path="stdlib.rs"] mod stdlib;\n'+(PROOFS/'creusot/spec.rs').read_text()+'\n'+(B9/'charge.attrs').read_text()+charge.replace('fn charge(','fn charge_checked(',1)+'\n'+checked
+ require(not re.search(r'\b(?:assume|conjure|external_body)\b',proof),'unchecked proof assumption')
+ main='#![allow(dead_code,unused_imports)]\n#![recursion_limit="256"]\n#![feature(allocator_api)]\nuse creusot_std::prelude::*;\nuse std::collections::BTreeSet;\n'+context+'\n'+declarations+'\n'+(PROOFS/'creusot/models.rs').read_text()+'\n#[trusted]\n'+charge+'\n#[trusted]\n'+target+'\nmod proof;\n'
+ files={'src/lib.rs':main.encode(),'src/proof.rs':proof.encode(),'src/stdlib.rs':(B9/'stdlib.rs').read_bytes()}
+ for name in ('Cargo.toml','Cargo.lock','why3find.json'):files[name]=(CARGO_BASE/name).read_bytes()
+ return files,[arm,charge]
+
+
+def creusot_environment(output):
+ return {'PATH':str(creusot.TOOL/'bin')+':'+BASE_PATH,'LANG':'C','LC_ALL':'C','TZ':'UTC','RUSTUP_AUTO_INSTALL':'0','PYTHONDONTWRITEBYTECODE':'1',
+  'RUSTUP_HOME':str(kani.TEMP/'rustup'),'CARGO_HOME':str(creusot.INSTALL/'cargo-home'),'CARGO_TARGET_DIR':str(output/'target'),
+  'TMPDIR':str(output/'temp'),'XDG_CACHE_HOME':str(output/'cache'),'XDG_CONFIG_HOME':str(creusot.INSTALL/'config'),
+  'CARGO_NET_OFFLINE':'true','CARGO_BUILD_JOBS':'1'}
+
+
+def creusot_configuration(output):
+ paths=[p/rel for p in (output,*output.parents) for rel in ('.cargo/config','.cargo/config.toml')]
+ paths += [creusot.INSTALL/'cargo-home'/n for n in ('config','config.toml')]
+ result={}
+ for path in paths:
+  require(all(not p.is_symlink() for p in path.parents),'symlink Cargo configuration parent')
+  require(not path.exists() and not path.is_symlink(),'unlisted effective Cargo configuration '+str(path));result[str(path)]=None
+ config=creusot.INSTALL/'config/creusot/why3.conf';strict_file(config);result[str(config)]=kani.sha(config)
+ require(json.loads((output/'why3find.json').read_text())==json.loads((CARGO_BASE/'why3find.json').read_text()),'Why3 5s/depth6 profile changed')
+ creusot.effective_why3_configuration()
+ return result
+
+
+def creusot_physical(output,control=None):
+ expected=creusot_staged(control)[0];actual=set()
+ require(output.is_dir() and all(not p.is_symlink() for p in (output,*output.parents)),'symlink proof project')
+ for path in output.iterdir():
+  require(not path.is_symlink(),'symlink proof project member')
+  if path.name in ('target','temp','cache','verif','goal-inventory'):continue
+  if path.is_dir():
+   require(path.name=='src','unlisted Cargo-discoverable source directory')
+   for p in path.rglob('*'):
+    require(not p.is_symlink(),'symlink proof source')
+    if p.is_file():strict_file(p);actual.add(str(p.relative_to(output)))
+  elif path.name in expected:strict_file(path);actual.add(path.name)
+  else:require(not path.name.endswith(('.rs','.toml','.lock')) and path.name!='rust-toolchain','unlisted Cargo-discoverable source')
+ require(actual==set(expected) and all((output/n).read_bytes()==data for n,data in expected.items()),'physical proof authored inputs changed')
+ return {n:kani.sha(output/n) for n in sorted(expected)}
+
+
+def creusot_dependencies(graph,output):
+ result={}
+ registry=(creusot.INSTALL/'cargo-home/registry/src').resolve();tool_share=(creusot.TOOL/'share').resolve()
+ for package in graph['packages']:
+  manifest=Path(package['manifest_path']);directory=manifest.parent.resolve()
+  if directory==output.resolve():continue
+  require(directory.is_relative_to(registry) or str(directory).startswith('/nix/store/'),'proof dependency leaves pinned source roots')
+  # Immutable Nix tool source links are recorded as tool imports. Private
+  # authored/registry inputs must instead be regular through every parent.
+  if directory.is_relative_to(registry):strict_file(manifest)
+  for path in sorted(directory.rglob('*')):
+   if path.is_file():
+    resolved=path.resolve();require(resolved.is_file(),'missing tool source');result[str(path)]={'resolved':str(resolved),'sha256':kani.sha(resolved)}
+ return result
+
+
+def creusot_run(only_translate=False,control=None):
+ checkout=run_receipt.checkout(ROOT);before=snapshot(sources());creusot.validate_source();tools=creusot.validate_binaries()
+ require(run_receipt.checkout(ROOT)==checkout,'checkout changed during proof authentication')
+ out=directory('nullable-'+('translate' if only_translate else control or 'positive'));files,fragments=creusot_staged(control)
+ for name,data in files.items():p=out/name;p.parent.mkdir(parents=True,exist_ok=True);p.write_bytes(data)
+ for name in ('temp','cache'):(out/name).mkdir()
+ env=creusot_environment(out);staged_inputs=creusot_physical(out,control);configuration=creusot_configuration(out)
+ metadata=[str(creusot.TOOL/'bin/cargo'),'metadata','--locked','--offline','--format-version=1']
+ translation=[str(creusot.TOOL/'bin/cargo-creusot'),'creusot','--erasure-check=error','proof','--only=coma','--','--locked','--offline']
+ def unchanged():
+  require(run_receipt.checkout(ROOT)==checkout and snapshot(sources())==before,'proof producer source changed')
+  require(creusot_physical(out,control)==staged_inputs and creusot_configuration(out)==configuration,'proof physical/configuration inputs changed')
+  creusot.validate_source();require(creusot.validate_binaries()==tools,'proof tools changed')
+ print('Relationship nullable deductive',out,flush=True)
+ unchanged()
+ with (out/'metadata.stdout').open('w') as stdout,(out/'metadata.stderr').open('w') as stderr:child=subprocess.run(metadata,cwd=out,env=env,stdout=stdout,stderr=stderr,timeout=90)
+ (out/'metadata.process.json').write_text(json.dumps({'command':metadata,'cwd':str(out),'environment':env,'timeout_seconds':90,'child_exit_code':child.returncode})+'\n')
+ unchanged();require(child.returncode==0,'proof offline metadata failed')
+ graph=json.loads((out/'metadata.stdout').read_text());dependencies=creusot_dependencies(graph,out)
+ receipt=run_receipt.write(ROOT,out,{**checkout,'sources':before,'staged':staged_inputs,'tools':tools,'scope':'Actual SetNull branch partial-correctness under explicit std/order/deep-model laws; no whole graph, std internals or grouped commit theorem.',
+  'control':control,'only_translate':only_translate,'fragments':[hashlib.sha256(f.encode()).hexdigest() for f in fragments],
+  'environment':env,'configuration':configuration,'dependencies':dependencies,'commands':{'metadata':metadata,'translation':translation},'cwd':str(out),
+  'execution_profile':{'target':creusot.PIN['target'],'why3_time_seconds':5,'why3_depth':6,'translation_timeout_seconds':300}})
+ unchanged()
+ with (out/'translation.log').open('w') as log:child=subprocess.run(translation,cwd=out,env=env,stdout=log,stderr=subprocess.STDOUT,timeout=300)
+ (out/'translation.process.json').write_text(json.dumps({'command':translation,'cwd':str(out),'environment':env,'timeout_seconds':300,'child_exit_code':child.returncode})+'\n')
+ receipt.verify();unchanged();require(creusot_dependencies(graph,out)==dependencies,'proof dependency source changed')
+ print('TRANSLATION_EXIT',child.returncode,out,flush=True)
+ if only_translate:return out,None
+ raise RuntimeError('deductive goal admission not yet enabled; translation remains unqualified')
+
 def main():
- p=argparse.ArgumentParser(description=__doc__);p.add_argument('suite',choices=('all','audit',*SUITES),nargs='?',default='all');p.add_argument('--output',type=Path);p.add_argument('--seal-sha256');a=p.parse_args()
+ p=argparse.ArgumentParser(description=__doc__);p.add_argument('suite',choices=('all','audit','nullable-translate',*SUITES),nargs='?',default='all');p.add_argument('--output',type=Path);p.add_argument('--seal-sha256');a=p.parse_args()
  with (kani.TEMP/'.relationship-delete.lock').open('w') as lease:
   fcntl.flock(lease,fcntl.LOCK_EX|fcntl.LOCK_NB)
+  if a.suite=='nullable-translate':creusot_run(True);return
   if a.suite=='audit':require(a.output is not None and a.seal_sha256 is not None,'audit requires output+seal');print(audit(a.output,a.seal_sha256));return
   results=[run(s) for s in SUITES] if a.suite=='all' else [run(a.suite)]
   print(json.dumps([{'output':str(o),'seal_sha256':h} for o,h in results],indent=2))
