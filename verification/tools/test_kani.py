@@ -79,12 +79,24 @@ class ReportValidationTests(unittest.TestCase):
                     self.reject(value, suite)
 
     def test_each_negative_requires_its_designated_source_assertion(self):
-        for suite in kani.NEGATIVE_CONTROLS:
+        # Component registrations carry their own manifest. This fixture and
+        # validator call deliberately exercise the common source inventory.
+        manifest = tomllib.loads(inventory.MANIFEST.read_text())
+        for suite in sorted(set(kani.NEGATIVE_CONTROLS) & set(manifest['suites'])):
             with self.subTest(suite=suite):
                 value = report(suite)
                 for item in value['verification_results']['results'][0]['checks']:
                     if item['status'] == 'Failure': item['description'] = 'unrelated failed assertion'
                 self.reject(value, suite, 1)
+
+    def test_common_negative_checks_tolerate_component_local_registration(self):
+        external = 'component-local-inventory-regression'
+        manifest = tomllib.loads(inventory.MANIFEST.read_text())
+        expected = set(kani.NEGATIVE_CONTROLS) & set(manifest['suites'])
+        with patch.dict(kani.NEGATIVE_CONTROLS, {external: 'local assertion'}), \
+                patch(__name__ + '.report', wraps=report) as reported:
+            self.test_each_negative_requires_its_designated_source_assertion()
+        self.assertEqual({call.args[0] for call in reported.call_args_list}, expected)
 
     def test_missing_all_results_despite_success_summary(self):
         value = report()
