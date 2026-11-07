@@ -20,7 +20,14 @@ SUITES={n:(file,'proofs::'+name) for n,file,name in (
  ('negative','negative.rs','negative_approved_replacement_keeps_displaced_owner_live'))}
 SUITES.update({'callback':('callback.rs','proofs::actual_public_callback_releases_shared_buffer_after_primitive_reuse'),
  'callback-negative':('callback_negative.rs','proofs::negative_primitive_get_releases_the_cached_buffer_guard')})
-NEGATIVES={'negative':'NEGATIVE_CONTROL_DISPLACED_OWNER_NOT_DISPOSED','callback-negative':'NEGATIVE_CONTROL_PRIMITIVE_RELEASES_CACHED_BUFFER'}
+SUITES.update({
+ 'affine-replace':('affine_replace.rs','proofs::fused_affine_entry_replaces_owned_box_after_approval'),
+ 'affine-insert':('affine_insert.rs','proofs::fused_affine_entry_vacant_mode_and_install_transfer_one_box'),
+ 'affine-refusal':('affine_refusal.rs','proofs::fused_affine_entry_refusal_preserves_rows_and_disposes_captured_input'),
+ 'affine-remove':('affine_remove.rs','proofs::fused_affine_entry_remove_borrows_then_disposes_one_owner'),
+ 'affine-negative':('affine_negative.rs','proofs::negative_affine_approved_replacement_keeps_displaced_owner_live')})
+ACTIVE_SUITES=('affine-replace','affine-insert','affine-refusal','affine-remove','affine-negative','callback','callback-negative')
+NEGATIVES={'negative':'NEGATIVE_CONTROL_DISPLACED_OWNER_NOT_DISPOSED','callback-negative':'NEGATIVE_CONTROL_PRIMITIVE_RELEASES_CACHED_BUFFER','affine-negative':'NEGATIVE_CONTROL_DISPLACED_OWNER_NOT_DISPOSED'}
 SCOPE=('native64; exact actual Nyxus RowStorage fused edit_with/remove_with Entry bodies with explicit associated-type '
  'specialization, actual SDK Map/Box wrapper bodies and actual std BTreeMap Entry; Nyxus allocator and admission '
  'marker reversibly specialized to Global/GlobalData, unused policy leaves zero; three complete fresh owned payload '
@@ -61,8 +68,10 @@ def canonical(suite):
  def project(value):return re.sub(r'\bNyxusData\b','GlobalData',re.sub(r'\bNyxus\b','Global',value))
  source='#![feature(allocator_api,btreemap_alloc)]\n#![allow(dead_code,unexpected_cfgs)]\nuse core::ops::{Deref,DerefMut};\nuse std::{alloc::Global,collections::BTreeMap};\n'
  source+=project(take(DATA.read_text(),"pub unsafe trait NyxusData: 'static"))+'\nconst NATIVE_POLICY:[u8;32]=[0;32];\n'
- source+=project(take(collections,'#[repr(transparent)]\n#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]\npub struct Map'))+'\n'
- source+=project(take(collections,'macro_rules! container {'))+'\ncontainer!(Map<K,V>,BTreeMap<K,V,Global>);\n'
+ if not suite.startswith('affine'):
+  source+=project(take(collections,'#[repr(transparent)]\n#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]\npub struct Map'))+'\n'
+  source+=project(take(collections,'macro_rules! container {'))+'\ncontainer!(Map<K,V>,BTreeMap<K,V,Global>);\n'
+ else:source+='include!('+json.dumps(str(PROOFS/'kani/entry_law.rs'))+');\n'
  for anchor in ('#[repr(transparent)]\n#[derive(Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]\npub struct Box',
   'impl<T: NyxusData> Box<T> {','impl<T: NyxusData + ?Sized> Box<T> {',
   'impl<T: NyxusData + ?Sized> Deref for Box<T> {','impl<T: NyxusData + ?Sized> DerefMut for Box<T> {',
@@ -72,11 +81,13 @@ def canonical(suite):
  source+=take(backend,'#[derive(Clone, Copy)]\npub enum WriteMode')+'\n'+take(backend,'impl WriteMode {')+'\n'
  source+=take(backend,'#[derive(Clone, Default)]\npub struct Resources')+'\n'+take(backend,"pub struct Context<'a>")+'\n'+take(backend,"impl<'a> Context<'a>")+'\n'
  source+='trait PrimaryKey:GlobalData+Copy+Ord{}\nimpl PrimaryKey for u8{}\n'
- source+='include!('+json.dumps(str(PROOFS/'kani/owners.rs'))+');\nimpl Row {\n'
+ source+='include!('+json.dumps(str(PROOFS/'kani'/('affine_owners.rs' if suite.startswith('affine') else 'owners.rs')))+');\nimpl Row {\n'
  impl=complete_item(native,'impl<R: NyxusData> RowStorage<Nyxus> for R {')
  for anchor in ("fn edit_with<'a",'fn remove_with<'):
   original=take(impl,anchor)
   specialized=original.replace('Self::Rows<I>','Map<I,Self>').replace("Self::Input<'a>",'Self')
+  if suite.startswith('affine'):
+   specialized=specialized.replace("<'a, I: PrimaryKey, T>","<'a,T>").replace('<I: PrimaryKey, T>','<T>').replace('Map<I,Self>','EntryImage<Self>').replace('key: I','key: u8').replace('use std::collections::btree_map::Entry;','use crate::entry_law::Entry;')
   source+=specialized+'\n'
  source+='}\n#[cfg(kani)]mod proofs{use super::*;include!('+json.dumps(str(PROOFS/'kani'/SUITES[suite][0]))+');}\nfn main(){}\n'
  return {'main.rs':source.encode()},fragments
@@ -88,8 +99,9 @@ CALLBACK_SCOPE=('native64 actual Ashroot Context/Resources Rc-RefCell guard grap
  'directory/backend/physical Root authority refinement. Actual primitive retains cached RefMut for same-Context reuse; '
  'public wrapper drops it before another Context sharing Resources enters. No Database/Store gate theorem, same-db '
  'read prohibition, write reentry permission, provider teardown, arbitrary callback history or IC rollback; unwind4.')
-def scope(suite):return CALLBACK_SCOPE if suite.startswith('callback') else SCOPE
-def unwind(suite):return 4 if suite.startswith('callback') else 16
+AFFINE_SCOPE=('native64 exact fused Ashroot edit_with/remove_with algorithm and WriteMode, actual SDK Box body under explicit Global/GlobalData specialization; safe affine standard Entry ownership-law seam over one admitted key-zero Option<Box-row> and independent neighbor, not actual std BTreeMap/SDK Map refinement; arbitrary initialized bytes, concrete supplied owning callbacks, natural input/old/neighbor Drop and owner pointer frame; returned errors frame primary ownership/topology only, not arbitrary callback/context effects or interior mutation. No arbitrary cardinality, retained allocator/admission, database/index/Store, Hylix or IC theorem; unwind4.')
+def scope(suite):return CALLBACK_SCOPE if suite.startswith('callback') else AFFINE_SCOPE if suite.startswith('affine') else SCOPE
+def unwind(suite):return 4 if suite.startswith(('callback','affine')) else 16
 
 def callback_files(suite):
  fragments={};backend=BACKEND.read_text();minimum=MINIMA.read_text();workspace=WORKSPACE.read_text()
@@ -181,7 +193,7 @@ def main():
  p=argparse.ArgumentParser(description=__doc__);p.add_argument('suite',choices=('all',*SUITES),nargs='?',default='all');a=p.parse_args()
  with (kani.TEMP/'.ashroot-adapters.lock').open('w') as lock:
   fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
-  for suite in SUITES if a.suite=='all' else (a.suite,):run(suite)
+  for suite in ACTIVE_SUITES if a.suite=='all' else (a.suite,):run(suite)
 if __name__=='__main__':
  try:main()
  except (RuntimeError,ValueError,KeyError,BlockingIOError,subprocess.CalledProcessError) as e:print(e,file=sys.stderr);sys.exit(1)

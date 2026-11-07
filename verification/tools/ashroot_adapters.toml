@@ -1,7 +1,14 @@
 [files]
+"ashroot-adapters/kani/affine_insert.rs" = "ad0d4f5088dc5ebbca2141ac3495f4eff6e2ef77fa9f4b420d0fc03fe9af73c0"
+"ashroot-adapters/kani/affine_negative.rs" = "5d1ba7e76c4c4bab3a2ffca5415dcecf9a9fff0060345e3caa8df898c3d889de"
+"ashroot-adapters/kani/affine_owners.rs" = "f395b554c51b45def0c6a0322deadedf741e55fdbeff960a989ba1b0f3647940"
+"ashroot-adapters/kani/affine_refusal.rs" = "fdb2bb4a79f1ea3e3fc513ec573a94ed4cba93528236f334371f5df0d0ba4404"
+"ashroot-adapters/kani/affine_remove.rs" = "7ee1c0d50f6b8d22ceb78e0f341731bb31b9cda9ac37506b4da065c8a652d75d"
+"ashroot-adapters/kani/affine_replace.rs" = "2dea0eeb46b7f0b296ba5a78414694539b1c1759c5195dd5f78a288748be01ea"
 "ashroot-adapters/kani/callback.rs" = "b435de5dbb736f4474e761a94c0cce011ac007d08bcb8eb0a89651483c18cb04"
 "ashroot-adapters/kani/callback_negative.rs" = "f1b6ccff8a9a69ea98d66a3311ea48ff813496bcc2a81dba7dff321eb90fa499"
 "ashroot-adapters/kani/decoded.rs" = "348e618071ca1dcc6417f004a492cd95e614fa70ad4a38e850f7b8676334b01e"
+"ashroot-adapters/kani/entry_law.rs" = "86279be64db5b6f1fb22fbe53f3e709526b1c2a4ddbd68fc1be47b00fc0af473"
 "ashroot-adapters/kani/negative.rs" = "09373dd00acbec4bcb1a2ecd60ca9c871636da92707652af49362fb7815229ea"
 "ashroot-adapters/kani/owners.rs" = "7cf2650d813277a06491df921d33c19df752423da4293ecef28b8695275e7e11"
 "ashroot-adapters/kani/refusal.rs" = "e5c1927406f072d01d3785a3a0915121b6f53d3779c24c45d0f433a67f6ec50d"
@@ -25,3 +32,18 @@
 
 [suites.ashroot-adapters-callback-negative]
 "proofs::negative_primitive_get_releases_the_cached_buffer_guard" = ["ashroot-adapters/kani/callback_negative.rs::negative_primitive_get_releases_the_cached_buffer_guard"]
+
+[suites.ashroot-adapters-affine-replace]
+"proofs::fused_affine_entry_replaces_owned_box_after_approval" = ["ashroot-adapters/kani/affine_replace.rs::fused_affine_entry_replaces_owned_box_after_approval"]
+
+[suites.ashroot-adapters-affine-insert]
+"proofs::fused_affine_entry_vacant_mode_and_install_transfer_one_box" = ["ashroot-adapters/kani/affine_insert.rs::fused_affine_entry_vacant_mode_and_install_transfer_one_box"]
+
+[suites.ashroot-adapters-affine-refusal]
+"proofs::fused_affine_entry_refusal_preserves_rows_and_disposes_captured_input" = ["ashroot-adapters/kani/affine_refusal.rs::fused_affine_entry_refusal_preserves_rows_and_disposes_captured_input"]
+
+[suites.ashroot-adapters-affine-remove]
+"proofs::fused_affine_entry_remove_borrows_then_disposes_one_owner" = ["ashroot-adapters/kani/affine_remove.rs::fused_affine_entry_remove_borrows_then_disposes_one_owner"]
+
+[suites.ashroot-adapters-affine-negative]
+"proofs::negative_affine_approved_replacement_keeps_displaced_owner_live" = ["ashroot-adapters/kani/affine_negative.rs::negative_affine_approved_replacement_keeps_displaced_owner_live"]
