@@ -35,7 +35,8 @@ SUITES = {'zero': ('zero_size_valid_alignments', EMPTY_CALLERS, ()),
           'same-run': ('owning_direct_same_run', ('direct_same_run',), ('install', 'leave', 'with', 'release_pages', 'retire_run'))}
 NEGATIVE = 'NEGATIVE_CONTROL_NYXUS_EMPTY_SLICE_LENGTH'
 ZERO_SCOPE = ('native64 little-endian exact Nyxus allocate/allocate_zeroed/grow/grow_zeroed/shrink/deallocate '
-    'zero-size entry for all64 valid alignment powers; actual noncopy empty owners and observed raw slice metadata; '
+    'zero-size entry for all64x64 independent valid initial/next alignment powers and shrink back; '
+    'actual noncopy empty owners, positive immediate/final result slice metadata and alignment; '
     'no physical allocation or installed backend context; standard Layout/pointer/slice/compiler TCB; '
     'NOT a nonzero allocation, backend dispatch/ownership, Rust alias or Wasm/KEEP theorem')
 SCOPE = ('UNQUALIFIED native64 same-run context feasibility: exact Nyxus Allocator and resize; '

@@ -17,11 +17,12 @@ Staging an item does not qualify every path through that item.
 The zero-size suite constructs two real, noncopy empty owners using actual
 allocate and allocate_zeroed, changes their zero-size layouts through grow and
 grow_zeroed, directly calls legal equal-size shrink, and drops them through
-actual deallocate. A symbolic power covers all 64 valid native zero-size
-alignment powers, including the highest bit. Positive assertions check returned
+actual deallocate. Independent symbolic initial and next alignment powers cover
+all 64×64 valid native zero-size pairs, including the highest bit, before
+shrinking back to the initial layout. Positive assertions check returned
 alignment and raw slice metadata after every resize as well as for both final
 owners; the caller completes with no installed physical context. Separate
-covers reach alignment one and the maximum valid alignment. The metadata
+covers reach alignment one, maximum alignment and both cross-extreme pairs. The metadata
 negative observes the actual returned length before asserting the wrong value;
 the compiler control tries to reuse an owner consumed by resize.
 

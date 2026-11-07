@@ -33,7 +33,7 @@ impl Drop for Empty {
     fn drop(&mut self) { unsafe { Nyxus.deallocate(self.bytes.cast(), self.layout) }; }
 }
 
-fn zero_layouts(power: u8) -> usize {
+fn zero_layouts(power: u8, next_power: u8) -> usize {
     let alignment = 1usize << (power % 64);
     let layout = Layout::from_size_align(0, alignment).unwrap();
     let plain = Empty::construct_empty(layout, false);
@@ -41,7 +41,7 @@ fn zero_layouts(power: u8) -> usize {
     assert!((plain.bytes.cast::<u8>().addr().get() & (alignment - 1)) == 0);
     assert!((zeroed.bytes.cast::<u8>().addr().get() & (alignment - 1)) == 0);
     assert!(plain.bytes.len() == 0 && zeroed.bytes.len() == 0);
-    let next = Layout::from_size_align(0, 1).unwrap();
+    let next = Layout::from_size_align(0, 1usize << (next_power % 64)).unwrap();
     let plain = plain.resize_empty(next, false).shrink_empty(layout);
     let zeroed = zeroed.resize_empty(next, true).shrink_empty(layout);
     assert!(plain.layout.size() == 0 && zeroed.layout.size() == 0);
