@@ -11,12 +11,16 @@ ASH=ROOT/'ashroot';SDK=ROOT/'cdk-rsx/ver1'
 NATIVE=ASH/'src/backend/native.rs';BACKEND=ASH/'src/backend/mod.rs'
 COLLECTIONS=SDK/'crates/cdk-rsx-collections/src/nyxus/collections.rs'
 DATA=SDK/'crates/cdk-rsx-engine-nyxus/src/data.rs'
+MINIMA=ASH/'src/backend/minima.rs';DATABASE=ASH/'src/database.rs'
+WORKSPACE=SDK/'crates/cdk-rsx-engine-minima/src/workspace.rs'
 SUITES={n:(file,'proofs::'+name) for n,file,name in (
  ('replace','replace.rs','actual_entry_replaces_owned_box_after_approval'),
  ('refusal','refusal.rs','actual_entry_refusal_preserves_rows_and_disposes_captured_input'),
  ('remove','remove.rs','actual_entry_remove_borrows_then_disposes_one_owner'),
  ('negative','negative.rs','negative_approved_replacement_keeps_displaced_owner_live'))}
-NEGATIVES={'negative':'NEGATIVE_CONTROL_DISPLACED_OWNER_NOT_DISPOSED'}
+SUITES.update({'callback':('callback.rs','proofs::actual_public_callback_releases_shared_buffer_after_primitive_reuse'),
+ 'callback-negative':('callback_negative.rs','proofs::negative_primitive_get_releases_the_cached_buffer_guard')})
+NEGATIVES={'negative':'NEGATIVE_CONTROL_DISPLACED_OWNER_NOT_DISPOSED','callback-negative':'NEGATIVE_CONTROL_PRIMITIVE_RELEASES_CACHED_BUFFER'}
 SCOPE=('native64; exact actual Nyxus RowStorage fused edit_with/remove_with Entry bodies with explicit associated-type '
  'specialization, actual SDK Map/Box wrapper bodies and actual std BTreeMap Entry; Nyxus allocator and admission '
  'marker reversibly specialized to Global/GlobalData, unused policy leaves zero; three complete fresh owned payload '
@@ -36,7 +40,7 @@ def controlled(fn):
  return call
 
 def inputs():
- paths=[NATIVE,BACKEND,COLLECTIONS,DATA,ASH/'src/lib.rs',SDK/'rust-toolchain.toml',MANIFEST,
+ paths=[NATIVE,BACKEND,COLLECTIONS,DATA,MINIMA,DATABASE,WORKSPACE,SDK/'crates/cdk-rsx-engine-minima/src/lib.rs',ASH/'src/lib.rs',SDK/'rust-toolchain.toml',MANIFEST,
   *[p for p in (ROOT/'verification/tools').iterdir() if p.is_file() and p.suffix in ('.py','.toml','.patch','.nix')],
   *[p for p in PROOFS.rglob('*') if p.is_file()]]
  return list(dict.fromkeys(paths))
@@ -50,6 +54,7 @@ def manifest():
  return data
 
 def canonical(suite):
+ if suite.startswith('callback'):return callback_files(suite)
  native=NATIVE.read_text();backend=BACKEND.read_text();collections=COLLECTIONS.read_text();fragments={}
  def take(source,anchor):
   value=complete_item(source,anchor);fragments[anchor]=digest(value.encode());return value
@@ -75,6 +80,39 @@ def canonical(suite):
   source+=specialized+'\n'
  source+='}\n#[cfg(kani)]mod proofs{use super::*;include!('+json.dumps(str(PROOFS/'kani'/SUITES[suite][0]))+');}\nfn main(){}\n'
  return {'main.rs':source.encode()},fragments
+
+
+CALLBACK_SCOPE=('native64 actual Ashroot Context/Resources Rc-RefCell guard graph and exact with_minima/minima_storage '
+ 'and PUBLIC TableRead::with_row callback body, actual NodeBuffer4096/Workspace; explicit successful decoded-read '
+ 'seam and caller-owned one-byte provider with Rc pointer-identity matching replace Minima Root/Storage; no slot '
+ 'directory/backend/physical Root authority refinement. Actual primitive retains cached RefMut for same-Context reuse; '
+ 'public wrapper drops it before another Context sharing Resources enters. No Database/Store gate theorem, same-db '
+ 'read prohibition, write reentry permission, provider teardown, arbitrary callback history or IC rollback; unwind4.')
+def scope(suite):return CALLBACK_SCOPE if suite.startswith('callback') else SCOPE
+def unwind(suite):return 4 if suite.startswith('callback') else 16
+
+def callback_files(suite):
+ fragments={};backend=BACKEND.read_text();minimum=MINIMA.read_text();workspace=WORKSPACE.read_text()
+ def take(source,anchor):
+  value=complete_item(source,anchor);fragments[anchor]=digest(value.encode());return value
+ def feature(code):
+  return code.replace('#[cfg(feature = "minima")]','').replace('#[cfg_attr(not(feature = "minima"), allow(dead_code))]','')
+ source='#![allow(dead_code,unexpected_cfgs)]\n#[derive(Debug,Clone,Copy,PartialEq,Eq)]pub enum Error{Resource}\npub type Result<T>=core::result::Result<T,Error>;\nconst NODE_BYTES:usize=4096;\n'
+ for anchor in ('#[repr(transparent)]\npub struct NodeBuffer','impl NodeBuffer {',"pub struct Workspace<'a>","impl<'a> Workspace<'a>"):
+  source+=take(workspace,anchor)+'\n'
+ source+='include!('+json.dumps(str(PROOFS/'kani/decoded.rs'))+');\n'
+ for anchor in ('#[derive(Clone, Default)]\npub struct Resources','#[derive(Clone)]\npub(crate) struct MinimaResources','impl Resources {',"pub struct Context<'a>","impl<'a> Context<'a>"):
+  item=feature(take(backend,anchor)).replace('cdk_rsx_engine_minima::Root','ProviderIdentity').replace('cdk_rsx_engine_minima::Storage','Provider').replace('cdk_rsx_engine_minima::NodeBuffer','NodeBuffer')
+  source+=item+'\n'
+ source+="impl<'a> Context<'a>{"+take(minimum,'pub(crate) fn with_minima<')+take(minimum,'fn minima_storage(').replace('super::MinimaResources','MinimaResources').replace('dyn Storage','dyn Provider')+'}\n'
+ # The public wrapper body is exact after concrete row/key projection and the
+ # declared enabled-minima cfg selection. Only its decoded-read producer is supplied.
+ item=take(DATABASE.read_text(),'pub fn with_row<R>(')
+ item=feature(item).replace('S::Key','u8').replace('S::Row','u8').replace('u8::get','DecodedRows::get')
+ source+="impl TableRead<'_>{"+item+'}\n'
+ source+='#[cfg(kani)]mod proofs{use super::*;include!('+json.dumps(str(PROOFS/'kani'/SUITES[suite][0]))+');}\nfn main(){}\n'
+ return {'main.rs':source.encode()},fragments
+
 
 def stage(output,suite):
  files,fragments=canonical(suite)
@@ -129,8 +167,8 @@ def run(suite):
  register();original=run_receipt.checkout(ROOT);before=snapshot();data=manifest();kani.kani_obligations.required('ashroot-adapters-'+suite,{SUITES[suite][1]},manifest=data)
  tools=kani.kani_install.capture(kani.TEMP);output=directory(suite);files,fragments=stage(output,suite);(output/'temp').mkdir()
  env=environment(output);argv=command(output,suite)
- receipt=run_receipt.write(ROOT,output,{**original,'sources':before,'staged':files,'binaries':tools,'suite':suite,'scope':SCOPE,
-  'command':argv,'cwd':str(ROOT),'environment':env,'helper_environment':dict(BASE),'profile':{'target':kani.PIN['target'],'harness_seconds':90,'outer_seconds':180,'unwind':16},'sourceFragments':fragments})
+ receipt=run_receipt.write(ROOT,output,{**original,'sources':before,'staged':files,'binaries':tools,'suite':suite,'scope':scope(suite),
+  'command':argv,'cwd':str(ROOT),'environment':env,'helper_environment':dict(BASE),'profile':{'target':kani.PIN['target'],'harness_seconds':90,'outer_seconds':180,'unwind':unwind(suite)},'sourceFragments':fragments})
  print('ASHROOT_ADAPTERS_RUN',suite,output,flush=True);code,capped=child(output,argv,env)
  receipt.verify();require(snapshot()==before,'source changed');verify_stage(output,suite);kani.kani_install.verify(tools,kani.TEMP)
  require(not capped,'outer process capped');require((output/'result.json').is_file(),'no report; inspect '+str(output/'run.log'));summary=validate(json.loads((output/'result.json').read_text()),suite,code)

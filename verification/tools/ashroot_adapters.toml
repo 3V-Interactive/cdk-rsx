@@ -1,4 +1,7 @@
 [files]
+"ashroot-adapters/kani/callback.rs" = "b435de5dbb736f4474e761a94c0cce011ac007d08bcb8eb0a89651483c18cb04"
+"ashroot-adapters/kani/callback_negative.rs" = "f1b6ccff8a9a69ea98d66a3311ea48ff813496bcc2a81dba7dff321eb90fa499"
+"ashroot-adapters/kani/decoded.rs" = "348e618071ca1dcc6417f004a492cd95e614fa70ad4a38e850f7b8676334b01e"
 "ashroot-adapters/kani/negative.rs" = "09373dd00acbec4bcb1a2ecd60ca9c871636da92707652af49362fb7815229ea"
 "ashroot-adapters/kani/owners.rs" = "7cf2650d813277a06491df921d33c19df752423da4293ecef28b8695275e7e11"
 "ashroot-adapters/kani/refusal.rs" = "e5c1927406f072d01d3785a3a0915121b6f53d3779c24c45d0f433a67f6ec50d"
@@ -16,3 +19,9 @@
 
 [suites.ashroot-adapters-negative]
 "proofs::negative_approved_replacement_keeps_displaced_owner_live" = ["ashroot-adapters/kani/negative.rs::negative_approved_replacement_keeps_displaced_owner_live"]
+
+[suites.ashroot-adapters-callback]
+"proofs::actual_public_callback_releases_shared_buffer_after_primitive_reuse" = ["ashroot-adapters/kani/callback.rs::actual_public_callback_releases_shared_buffer_after_primitive_reuse"]
+
+[suites.ashroot-adapters-callback-negative]
+"proofs::negative_primitive_get_releases_the_cached_buffer_guard" = ["ashroot-adapters/kani/callback_negative.rs::negative_primitive_get_releases_the_cached_buffer_guard"]
