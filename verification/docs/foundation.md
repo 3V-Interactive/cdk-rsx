@@ -111,6 +111,12 @@ finite-map client preserving reciprocal links and the same nonoverlapping
 extents outside protected islands. This is metadata refinement through a supplied
 exclusive map, with cache/provider and complete physical publication still open.
 
+Allocator zero-size entry checks actual methods across all admitted alignment
+pairs. The source-selected generic resize tail preserves a supplied image's
+prefix and spare bytes while clearing the required tail and returning exact
+slice metadata. The next allocation and image loan are supplied; nonempty backend
+ownership, allocation-prefix preservation and alignment remain open.
+
 ## Dependency order
 
 | Brick | Required guarantee | Current frontier | Downstream consumers |

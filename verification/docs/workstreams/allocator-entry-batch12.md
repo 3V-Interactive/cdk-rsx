@@ -172,7 +172,7 @@ producer. The four raw/std leaves and complete Layout extern block remain TCB,
 including valid supplied-object bounds and one-past assumptions. The five
 original unproved targets, historical nonempty 90-second cap and admission
 preparations remain explicitly separate. This establishes no complete backend
-prefix, owner transfer, new-layout alignment, Rust alias/provenance, Wasm or IC
+prefix, owner transfer, nonempty new-layout alignment, Rust alias/provenance, Wasm or IC
 theorem. No product or verifier changed; the runtime-defect counter remains 2.
 Original evidence is preserved for integration cleanup. No owned lane jobs or
 held allocator-entry lease remain. Historical producer/artifact identities are

@@ -82,10 +82,11 @@ ranked target. The previous completed checkpoint is [batch 11](parallel-batch11.
 | E | [ChildMap/conversion handoffs](workstreams/nested-conversion-batch12.md): ten originals independently reconsumed at producer `6682ab9fc1b4c650c75432a4cfc399548599889e`; merged as `5ce142226`. Separate owning-index swap tail, target-publication/destructor-rewrite phase and typed retirement consumer pass; native comparison keeps original dynamic dispatch. | Supplied validation/construction prefixes; phase/retire child maps are empty. Guarded static-call projection, retained Context/Store and Global/std seams remain explicit. No common trace, general indirect-call refinement, populated recursion or complete frame/provider theorem. |
 | H | [Minima directories](workstreams/minima-wrappers-batch12.md): five originals independently reconsumed at producer `495216378cbe90d54c972dc29af6bffe104488be`; merged as `f2b5174cf`. Complete new/get/push/truncate preserve the arbitrary inline/spill sequence and unused inline entries: seven files, 29 goals and 36 leaves. | Explicit Copy-repeat normalization, four private Page/std laws and Global allocator seam. Physical page ownership and actual mutable Rc/RefCell/shared-provider refinement remain open; complete-SDK native cases and three capped graph pilots retain separate scopes. |
 | K | [Hylix descriptor replacement](workstreams/hylix-histories-batch12.md): five originals independently reconsumed at producer `c4abdaa662798fb2bf6f27cce52fd4bed60ea40f`; merged as `433e5ce15`. Exact relinking plus a checked replacement client preserves reciprocal links, domain/exterior metadata and protected-island geometry: 43 goals and 51 leaves. | Exclusive descriptor-map/read-write-success projection and three private std laws. Numeric namespace conveys no physical capability; actual cache/provider, allocator construction, full claim/retire/publish and arbitrary physical histories remain open. |
+| L | [Allocator entry and resize tail](workstreams/allocator-entry-batch12.md): twelve originals and their aggregate independently reconsumed at producer `eec2e979835fff9375876cc869dcf89c8217ef05`; merged as `8ce1b6ac4`. Zero-size entry checks all 64×64 alignment pairs; the generic supplied-allocation tail closes 47 goals. | The tail consumes a supplied image loan and next allocation. Nonempty backend dispatch, prefix preservation, owner transfer and alignment remain open; five original raw targets are unproved. Native full-SDK cases and the capped nonempty pilot retain separate scopes. |
 
-Owning Ashroot adapters, generated structural owners, tree publication and Nyxus
-allocation histories are in progress. Allocator-entry originals passed root
-audit and await notes closure; relationship deletion remains queued.
+Owning Ashroot adapters, tree publication, Nyxus allocation histories and
+relationship deletion are in progress. Generated structural owners passed root
+audit and await notes closure. All thirteen lanes have started.
 Shared-slice admission reconstructs
 complete canonical declarations and stages. Store and WorkingSet environment
 hardening was independently reviewed and replayed at
@@ -94,6 +95,6 @@ artifacts retain the same scopes, with complete deterministic subprocess
 environments. That follow-up merged as `145b7d9a8`; the initial identities above
 remain historical. All 116 focused integration tests pass, including an
 integration test/setup correction that leaves qualified algorithms unchanged.
-The seven merged
+The eight merged
 lanes' worktrees and generated evidence are removed after audit. No SDK
 implementation changed. Runtime-fix counter: **2**.
