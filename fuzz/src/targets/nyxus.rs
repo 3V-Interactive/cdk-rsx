@@ -172,8 +172,12 @@ pub fn run(data: &[u8]) {
                         }
                     };
                     if let Ok(block) = result {
-                        assert_eq!(block.len(), size);
                         let pointer = block.cast::<u8>();
+                        // Publish new physical ownership before an assertion can
+                        // unwind: a successful move has retired the old pointer.
+                        row.pointer = pointer;
+                        row.layout = new;
+                        assert_eq!(block.len(), size);
                         let kept = size.min(row.bytes.len());
                         assert_bytes(pointer, &row.bytes[..kept]);
                         if size > row.bytes.len() {
@@ -194,8 +198,6 @@ pub fn run(data: &[u8]) {
                         } else {
                             row.bytes.truncate(size);
                         }
-                        row.pointer = pointer;
-                        row.layout = new;
                     } // An allocation refusal keeps the old record and bytes live.
                 }
             }
@@ -280,8 +282,19 @@ pub fn run(data: &[u8]) {
         }
         check(&live, &retained, &model, &boxed, box_model, &drops);
     }
-    drop(live);
-    drop(retained);
-    drop(boxed);
+    while !live.is_empty() {
+        drop(live.pop());
+        check(&live, &retained, &model, &boxed, box_model, &drops);
+    }
+    while !retained.is_empty() {
+        model.pop();
+        drop(retained.pop());
+        check(&live, &retained, &model, &boxed, box_model, &drops);
+    }
+    retained = Vec::new_in(Nyxus); // Also release the emptied Vec's backing.
+    check(&live, &retained, &model, &boxed, box_model, &drops);
+    box_model = None;
+    boxed = None;
+    check(&live, &retained, &model, &boxed, box_model, &drops);
     assert!(drops.borrow().iter().all(|&n| n == 1));
 }
