@@ -2,7 +2,7 @@
 """Source-bound ChildMap control flow over an explicit exclusive metadata projection."""
 from pathlib import Path
 import argparse,fcntl,hashlib,json,os,re,signal,subprocess,sys,uuid,tempfile
-import creusot,creusot_report,kani,run_receipt,checkpoint_seal
+import creusot,creusot_report,kani,run_receipt,checkpoint_seal,native_witness,stable_authority
 from provider_resource import complete_item
 ROOT=kani.ROOT
 PROOFS=ROOT/'verification/proofs/store-childmap'
@@ -27,11 +27,15 @@ EXPECTED={
 
 def require(ok,message):kani.require(ok,'ChildMap: '+message)
 def snapshot(paths):return {str(p.relative_to(ROOT)):kani.sha(p) for p in paths}
-def inputs():
-    return list(dict.fromkeys([SOURCE,ROOT/'cdk-rsx/ver1/crates/cdk-rsx-store/src/scope.rs',
+def inputs(native=False):
+    base=list(dict.fromkeys([SOURCE,ROOT/'cdk-rsx/ver1/crates/cdk-rsx-store/src/scope.rs',
         *[p for p in (ROOT/'verification/tools').iterdir() if p.is_file() and p.suffix in ('.py','.toml','.patch','.nix')],
         *[p for p in PROOFS.rglob('*') if p.is_file()],
         *[creusot.PROOF_DIR/n for n in ('Cargo.toml','Cargo.lock','why3find.json')]]))
+    if native:
+        base += [ROOT/'tools/env.sh',ROOT/'cdk-rsx/ver1/tools/env.sh',ROOT/'cdk-rsx/ver1/.cargo/config.toml']
+        base += [ROOT/'cdk-rsx'/n for n in kani.git(ROOT/'cdk-rsx','ls-files','ver1').splitlines() if n.endswith(('.rs','.toml','.lock'))]
+    return list(dict.fromkeys(base))
 def replace_once(source,old,new):
     require(source.count(old)==1,'source normalization anchor changed: '+old);return source.replace(old,new)
 def selected(name):
@@ -125,7 +129,7 @@ def run(suite):
     else:
         creusot.require_no_fatal_diagnostics((output/'translate.log').read_text(),());require(code==0,'translation failed')
         inv=inventory(output);code=process(output,'prove',commands()[1],env(output),240);receipt.verify();require(snapshot(paths)==before,'proof input drift');verify_stage(output,suite);inv.verify()
-        if suite=='positive':require(code==0,'proof failed');summary=creusot_report.validate_directory(output/'verif/page_pool_creusot_rlib',inv,EXPECTED)
+        if suite=='positive':creusot.require_no_fatal_diagnostics((output/'prove.log').read_text(),());require(code==0,'proof failed');summary=creusot_report.validate_directory(output/'verif/page_pool_creusot_rlib',inv,EXPECTED)
         else:
             creusot.require_logical_rejection((output/'prove.log').read_text(),code,'vc_clear');summary=creusot_report.validate_negative_directory(output/'verif/page_pool_creusot_rlib',inv,EXPECTED,'impl_ChildMap/clear/proof.json')
     require(creusot.validate_binaries()==tools,'tool drift');seal=checkpoint_seal.capture(output,kind='store-childmap',qualification={'suite':suite,'actual_exit':code,'summary':summary});print('CHILDMAP_PASS',output,seal,json.dumps(summary),flush=True);return output,seal
@@ -181,15 +185,77 @@ def audit(output,seal):
     print('CHILDMAP_AUDIT_PASS',output,seal,flush=True);return qualification
 
 
+NATIVE=PROOFS/'native'
+NATIVE_CASES=[0,1,255]
+NATIVE_SCOPE='finite native64 complete-SDK public ChildMap owning-key partial clear, take_first/reattachment, exact key Drop, retired-binding refusal and exterior sibling survival; ordinary source-known native test tags; no ABI/IC or arbitrary physical ownership theorem'
+def native_staged():return stable_authority.native_sources(NATIVE)
+def native_tools():
+    compiler=native_witness.compiler_identity();cargo=(Path(compiler['path']).parent/'cargo').resolve()
+    return cargo,{'compiler':compiler,'cargo':{'path':str(cargo),'sha256':native_witness.executable_hash(cargo)}}
+def native_commands(output,cargo):return [
+    [str(cargo),'metadata','--manifest-path',str(output/'project/Cargo.toml'),'--locked','--offline','--format-version','1'],
+    [str(cargo),'build','--manifest-path',str(output/'project/Cargo.toml'),'--locked','--offline','--target',kani.PIN['target'],'--bin','store-childmap-witness','--message-format=json']]
+def native_artifact(output):
+    rows=[json.loads(line) for line in (output/'build.stdout').read_text().splitlines()]
+    cases=[r for r in rows if r.get('reason')=='compiler-artifact' and r.get('executable') and r.get('manifest_path')==str(output/'project/Cargo.toml') and r['target']['name']=='store-childmap-witness' and r['target']['src_path']==str(output/'project/main.rs') and r['target']['kind']==['bin'] and r['profile']['test'] is False]
+    require(len(cases)==1,'native artifact population drift');binary=Path(cases[0]['executable']);require(binary==output/'target'/kani.PIN['target']/'debug/store-childmap-witness','native artifact escaped owned target');return binary
+
+def native_declaration(output,current,tools,environment,env_sources):
+    files=native_staged();cargo=Path(tools['cargo']['path'])
+    return {**current,'sources':snapshot(inputs(native=True)),'staged':{'project/'+n:hashlib.sha256(data).hexdigest() for n,data in files.items()},'binaries':tools,'suite':'native','scope':NATIVE_SCOPE,'commands':native_commands(output,cargo),'environment':environment,'environmentSources':env_sources,'cwd':str(output),'target':kani.PIN['target'],'cases':NATIVE_CASES,'helper_environment':BASE_ENVIRONMENT}
+def verify_native_stage(output):require(all(run_receipt.regular(output/'project'/n) and (output/'project'/n).read_bytes()==data for n,data in native_staged().items()),'native canonical source relocation changed')
+def native_case(output,index,value,binary,environment):
+    code=process_record(output,'case-'+str(index),[str(binary),str(value)],30,environment)
+    require(code==0 and (output/('case-'+str(index)+'.stdout')).read_text()=='STORE_CHILDMAP_NATIVE_OK\n' and not (output/('case-'+str(index)+'.stderr')).read_text(),'native owning ChildMap history failed')
+
+def native_run():
+    current=run_receipt.checkout(ROOT);paths=inputs(native=True);before=snapshot(paths);cargo,tools=native_tools()
+    require(run_receipt.checkout(ROOT)==current,'native checkout changed during tool authentication')
+    output=kani.TEMP/('store-childmap-native-'+uuid.uuid4().hex[:8]);output.mkdir();(output/'temp').mkdir()
+    for n,data in native_staged().items():p=output/'project'/n;p.parent.mkdir(parents=True,exist_ok=True);p.write_bytes(data)
+    environment,env_sources=stable_authority.native_environment(output,Path(tools['compiler']['path']))
+    receipt=run_receipt.write(ROOT,output,native_declaration(output,current,tools,environment,env_sources));print('CHILDMAP_NATIVE_RUN',output,flush=True)
+    deps=None
+    for label,command in zip(('metadata','build'),native_commands(output,cargo)):
+        code=process(output,label,command,environment,180);require(code==0,'native '+label+' failed');receipt.verify();require(snapshot(paths)==before,'native input drift');verify_native_stage(output)
+        if label=='metadata':deps=stable_authority.dependency_snapshot(json.loads((output/'metadata.stdout').read_text()),output/'project')
+    binary=native_artifact(output)
+    for index,value in enumerate(NATIVE_CASES):process(output,'case-'+str(index),[str(binary),str(value)],environment,30);native_case(output,index,value,binary,environment)
+    require(native_tools()==(cargo,tools),'native tool drift');require(snapshot(paths)==before,'native source drift');receipt.verify()
+    require(stable_authority.dependency_snapshot(json.loads((output/'metadata.stdout').read_text()),output/'project')==deps,'native dependency drift')
+    (output/'dependencies.json').write_text(json.dumps(deps,indent=2)+'\n')
+    external={**deps,**env_sources,tools['compiler']['path']:tools['compiler']['sha256'],str(cargo):tools['cargo']['sha256']}
+    qualification={'cases':NATIVE_CASES,'build_exits':[0,0],'case_exits':[0,0,0]}
+    seal=checkpoint_seal.capture(output,kind='store-childmap-native',qualification=qualification,external=external);print('CHILDMAP_NATIVE_PASS',output,seal,flush=True);return output,seal
+
+def native_audit(output,seal):
+    current=run_receipt.checkout(ROOT);cargo,tools=native_tools();record=checkpoint_seal.verify(output,seal,factory=current['factory'],sdk=current['sdk'],tools=tools)
+    environment,env_sources=stable_authority.native_environment(output,Path(tools['compiler']['path']))
+    require(record['kind']=='store-childmap-native' and json.loads((output/'inputs.json').read_text())==native_declaration(output,current,tools,environment,env_sources),'native source/profile declaration drift')
+    verify_native_stage(output)
+    for label,command in zip(('metadata','build'),native_commands(output,cargo)):require(process_record(output,label,command,180,environment)==0,'native build exit drift')
+    deps=stable_authority.dependency_snapshot(json.loads((output/'metadata.stdout').read_text()),output/'project')
+    require(json.loads((output/'dependencies.json').read_text())==deps and record['external']=={**deps,**env_sources,tools['compiler']['path']:tools['compiler']['sha256'],str(cargo):tools['cargo']['sha256']},'native dependency closure drift')
+    binary=native_artifact(output)
+    for index,value in enumerate(NATIVE_CASES):native_case(output,index,value,binary,environment)
+    require(record['qualification']=={'cases':NATIVE_CASES,'build_exits':[0,0],'case_exits':[0,0,0]},'native summary drift')
+    require(run_receipt.checkout(ROOT)==current and native_tools()==(cargo,tools),'native source/tools changed during audit')
+    checkpoint_seal.verify(output,seal,factory=current['factory'],sdk=current['sdk'],tools=tools);print('CHILDMAP_NATIVE_AUDIT_PASS',output,seal,flush=True)
+
+
 def main():
-    parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('suite',choices=('all','positive','negative','erasure','source','audit'),nargs='?',default='all');parser.add_argument('--output',type=Path);parser.add_argument('--seal-sha256');args=parser.parse_args()
+    parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('suite',choices=('all','positive','negative','erasure','source','native','audit'),nargs='?',default='all');parser.add_argument('--output',type=Path);parser.add_argument('--seal-sha256');args=parser.parse_args()
     with (kani.TEMP/'.store-childmap.lock').open('w') as lease:
         fcntl.flock(lease,fcntl.LOCK_EX|fcntl.LOCK_NB)
         if args.suite=='audit':
-            require(args.output is not None and args.seal_sha256 is not None,'audit needs output and original seal');audit(args.output,args.seal_sha256);return
+            require(args.output is not None and args.seal_sha256 is not None,'audit needs output and original seal');
+            if json.loads((args.output/'inputs.json').read_text()).get('suite')=='native':native_audit(args.output,args.seal_sha256)
+            else:audit(args.output,args.seal_sha256)
+            return
         outputs=[]
-        for suite in ('positive','negative','erasure','source') if args.suite=='all' else (args.suite,):outputs.append(source_control() if suite=='source' else run(suite))
+        for suite in ('positive','negative','erasure','source','native') if args.suite=='all' else (args.suite,):outputs.append(source_control() if suite=='source' else native_run() if suite=='native' else run(suite))
         print(json.dumps([{'output':str(p),'seal_sha256':v} for p,v in outputs],indent=2))
 if __name__=='__main__':
+    os.environ.clear();os.environ.update(BASE_ENVIRONMENT)
     try:main()
     except (RuntimeError,subprocess.CalledProcessError,subprocess.TimeoutExpired,BlockingIOError,ValueError,KeyError) as error:print('ChildMap refused:',error,file=sys.stderr);sys.exit(1)
