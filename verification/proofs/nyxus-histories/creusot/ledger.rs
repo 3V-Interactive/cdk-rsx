@@ -5,8 +5,14 @@ use core::mem::MaybeUninit;
 use creusot_std::{ghost::Perm, invariant::Guarded, logic::{FMap, Seq}, prelude::*};
 
 type Cell<'a> = Guarded<&'a mut Perm<*const [MaybeUninit<u8>]>, *const [MaybeUninit<u8>]>;
-struct Pool<'a> { free: FMap<usize, Cell<'a>>, issued: FMap<usize, *const [MaybeUninit<u8>]> }
+type Identity = (*const MaybeUninit<u8>, usize);
+struct Pool<'a> { free: FMap<usize, Cell<'a>>, issued: FMap<usize, Identity> }
 struct Ticket<'a> { key: usize, cell: Cell<'a> }
+
+#[logic(open(self))]
+fn identity(cell: Cell) -> Identity {
+    pearlite! { (cell.guard().thin(), cell.guard().len_logic()) }
+}
 
 #[logic(open(self))]
 fn valid(pool: Pool) -> bool {
@@ -15,7 +21,7 @@ fn valid(pool: Pool) -> bool {
 }
 #[logic(open(self))]
 fn issued_matches(pool: Pool, ticket: Ticket) -> bool {
-    pearlite! { pool.issued.get(ticket.key) == Some(ticket.cell.guard()) }
+    pearlite! { pool.issued.get(ticket.key) == Some(identity(ticket.cell)) }
 }
 #[logic(open(self))]
 fn counter_frame(before: PageHeader, after: PageHeader) -> bool {
@@ -31,12 +37,12 @@ fn counter_frame(before: PageHeader, after: PageHeader) -> bool {
 #[ensures(result.key == *key && result.cell == pool.free[*key])]
 #[ensures(256 <= result.cell.inner.val_unsized()@.len())]
 #[ensures((^pool).free == pool.free.remove(*key))]
-#[ensures((^pool).issued == pool.issued.insert(*key, result.cell.guard()))]
+#[ensures((^pool).issued == pool.issued.insert(*key, identity(result.cell)))]
 #[ensures((^pool).issued.len() == pool.issued.len() + 1)]
 fn issue<'a>(pool: &mut Pool<'a>, key: Ghost<usize>) -> Ticket<'a> {
     let key = key.into_inner();
     let cell = pool.free.remove_ghost(&key).unwrap();
-    let ward = snapshot!(cell.guard());
+    let ward = snapshot!(identity(cell));
     pool.issued.insert_ghost(key, ward.into_ghost().into_inner());
     Ticket { key, cell }
 }
@@ -66,7 +72,7 @@ fn give_back<'a>(pool: &mut Pool<'a>, ticket: Ticket<'a>) {
 #[ensures(result.key == *key && result.cell == (**pool).free[*key])]
 #[ensures(256 <= result.cell.inner.val_unsized()@.len())]
 #[ensures((^*pool).free == (**pool).free.remove(*key))]
-#[ensures((^*pool).issued == (**pool).issued.insert(*key, result.cell.guard()))]
+#[ensures((^*pool).issued == (**pool).issued.insert(*key, identity(result.cell)))]
 unsafe fn issue_counter_checked<'a>(page: *mut PageHeader,
     mut header: Ghost<&mut Perm<*const PageHeader>>, mut pool: Ghost<&mut Pool<'a>>, key: Ghost<usize>) -> Ghost<Ticket<'a>> {
     let ticket = ghost! { issue(&mut **pool, key) };
