@@ -6,7 +6,7 @@ fn actual_grouped_delete_preserves_simultaneous_final_state(){
  let survivor=before.rows[1].unwrap();let mut partial=survivor;partial.a_set=false;
  assert!(validate(&partial)==Err(Error::InvalidKey),"one nullable clear is an invalid intermediate candidate for this pure validator");
  assert!(Score::project(&partial)==Ok(Some(1)),"one nullable clear would transiently collide with the unaffected unique neighbor");
- let plan=planner::fixture(vec![RowId{table:TABLE,key:0}],vec![Nullify{row:RowId{table:TABLE,key:1},index:0},Nullify{row:RowId{table:TABLE,key:1},index:1}],96);
+ let plan=planner::fixture(vec![RowId{table:TABLE,key:0}],vec![Nullify{row:RowId{table:TABLE,key:1},index:0},Nullify{row:RowId{table:TABLE,key:1},index:1}],144);
  let mut gate=RootData{poisoned:false};let scope=Scope(PhantomData);let context=Context(PhantomData);
  let result=db.selected_delete(&scope,plan,&mut gate,context,Limits{rows:3,edges:8,bytes:4096});
  assert!(matches!(result,Ok(outcome) if outcome.deleted==1&&outcome.nullified==1),"actual grouped deletion reports one deleted row and one surviving nullified row");
