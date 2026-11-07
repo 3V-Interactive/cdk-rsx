@@ -9,12 +9,12 @@ from rust_source import complete_item
 ROOT=kani.ROOT
 PROOFS=ROOT/'verification/proofs/ashroot-rebuild-owner'
 PIN=Path(__file__).with_suffix('.toml')
-SUITES={'join':'actual_recode_reindex_owned_carrier_join','negative':'negative_recode_keeps_retired_source_alive'}
-NEGATIVE='NEGATIVE_REBUILD_OWNER_SOURCE_SURVIVES_COMPLETE_RECODE'
-SCOPE=('native64; exact source-specialized complete borrowed Recode.run/Sink.store, Reindex.run/rebuild/validate_table; '
+SUITES={'join':'actual_rebuild_owned_carrier_join','negative':'negative_rebuild_keeps_displaced_owner_alive'}
+NEGATIVE='NEGATIVE_REBUILD_OWNER_DISPLACED_SURVIVES_HANDOFF'
+SCOPE=('native64; actual stable edit_with/put owning handoff, complete actual rebuild/validate_table; '
  'actual stable len/candidate/new/visit_rows/put/retire_rows, Hylix Owners/Owned/ContextLoan/provider/TLS; '
  'one actual primary identity in an exclusive two-key owner-map/range, three exact finite ordered indexes, '
- 'fresh source and target independent Box-byte allocations plus an exterior actual Box; borrowed recode creates new target ownership, '
+ 'fresh displaced and target independent Box-byte allocations plus an exterior actual Box; no preceding Recode history is formally derived, '
  'not a moved-field theorem; exact typed snapshots/traversal/codec/ordered/backend/parent lookup are explicit executable lower laws; '
  'actual source callback/recursive-index dispatch under checked concrete specialization and inert TypeId erasure; '
  'no packed Map/Arena/physical codec or allocator/Store/whole DB/planner/custom projections/ABI/Wasm/IC rollback theorem; '
@@ -101,7 +101,7 @@ def checked():
 
 def sources(suite):
  source,fragments,ledger=checked()
- source+='include!('+json.dumps(str(PROOFS/'native.rs'))+');\n' if suite=='native' else 'fn main(){}\n'
+ source+=('include!('+json.dumps(str(PROOFS/'whole_native.rs'))+');\ninclude!('+json.dumps(str(PROOFS/'native.rs'))+');\n') if suite=='native' else 'fn main(){}\n'
  return {'main.rs':source.encode(),'specialization.json':(json.dumps(ledger,indent=2)+'\n').encode()},fragments
 def stage(out,suite):
  files,_=sources(suite)
@@ -138,8 +138,8 @@ def run(suite):
  seal=checkpoint_seal.capture(out,kind='ashroot-rebuild-owner-kani',qualification=result);print('ASHROOT_REBUILD_OWNER_PASS',out,seal,result,flush=True);return out,seal
 
 def body_control():
- identity=run_receipt.checkout(ROOT);before=snapshot();out=directory('body-control');files=stage(out,'join');p=out/'main.rs';old=b'Row::retire_rows(source.rows, context)?;';require(p.read_bytes().count(old)==1,'source retirement anchor changed');p.write_bytes(p.read_bytes().replace(old,b'drop(source.rows);'));files['main.rs']=kani.sha(p)
- receipt=run_receipt.write(ROOT,out,{**identity,'sources':before,'staged':files,'binaries':{},'scope':SCOPE,'control':'remove actual Recode source retirement'})
+ identity=run_receipt.checkout(ROOT);before=snapshot();out=directory('body-control');files=stage(out,'join');p=out/'main.rs';old=b'cdk_rsx_collections::hylix::retire(old);';require(p.read_bytes().count(old)==1,'source retirement anchor changed');p.write_bytes(p.read_bytes().replace(old,b'drop(old);'));files['main.rs']=kani.sha(p)
+ receipt=run_receipt.write(ROOT,out,{**identity,'sources':before,'staged':files,'binaries':{},'scope':SCOPE,'control':'remove actual stable displaced retirement'})
  try:verify_stage(out,'join')
  except RuntimeError as error:require(str(error)=='Ashroot rebuild owner: canonical actual source differs','wrong source rejection')
  else:raise RuntimeError('changed source retirement admitted')
@@ -164,8 +164,8 @@ def audit(out,seal):
   for name,argv,cap in [('compile',data['compile_command'],90),('run',data['run_command'],30)]:require(recorded_process.verify(out,name,argv,cap,data['environment'],description='Ashroot rebuild owner')==0,'native actual exit changed')
   require(record['kind']=='ashroot-rebuild-owner-native' and record['qualification']=={'cases':6,'exits':[0,0]} and record['external']=={compiler['path']:compiler['sha256']} and (out/'run.stdout').read_bytes()==b'ASHROOT_REBUILD_OWNER_NATIVE_OK 6\n' and not (out/'run.stderr').read_bytes(),'native result changed')
  elif 'control' in data:
-  files,_=sources('join');files['main.rs']=files['main.rs'].replace(b'Row::retire_rows(source.rows, context)?;',b'drop(source.rows);')
-  require(data=={**identity,'sources':snapshot(),'staged':{n:digest(b) for n,b in files.items()},'binaries':{},'scope':SCOPE,'control':'remove actual Recode source retirement'} and all(run_receipt.regular(out/n) and (out/n).read_bytes()==b for n,b in files.items()),'source control changed')
+  files,_=sources('join');files['main.rs']=files['main.rs'].replace(b'cdk_rsx_collections::hylix::retire(old);',b'drop(old);')
+  require(data=={**identity,'sources':snapshot(),'staged':{n:digest(b) for n,b in files.items()},'binaries':{},'scope':SCOPE,'control':'remove actual stable displaced retirement'} and all(run_receipt.regular(out/n) and (out/n).read_bytes()==b for n,b in files.items()),'source control changed')
   require(record['kind']=='ashroot-rebuild-owner-control' and record['qualification']=={'status':'EXPECTED_SOURCE_REJECTION'},'control result changed')
  else:
   suite=data['suite'];tool=kani.kani_install.capture(kani.TEMP);require(data==declaration(out,suite,identity,tool),'formal declaration changed');verify_stage(out,suite)
