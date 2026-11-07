@@ -96,6 +96,10 @@ fn probe(bound:usize)->usize {
     #[cfg(kani)] {let q:u16=kani::any();kani::assume((q as usize)<bound);q as usize}
     #[cfg(not(kani))] {let _=bound;0}
 }
+fn neighbor()->Box<[u8;16]> {
+    #[cfg(kani)] {Box::new(kani::any())}
+    #[cfg(not(kani))] {Box::new([91;16])}
+}
 
 #[cfg(not(kani))]
 fn native_image()->[u8;1024] {

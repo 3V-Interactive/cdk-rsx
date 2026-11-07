@@ -16,7 +16,7 @@ NEGATIVE='NEGATIVE_OPEN_SKIPS_KEY_SHIFT'
 BASE_PATH='/run/current-system/sw/bin:/usr/bin:/bin'
 SCOPE=('native64 little-endian; unchanged complete Hylix open_entry/close_entry and original geometry/offset helpers; '
        'actual source CAPACITY/DEGREE, K/V layouts2/3 and3/0, capacity31; open count15 at0/7/15, close count16 at15/0 and count1 at0; '
-       'symbolic independent payload/header bytes and universally quantified in-bounds byte-plane observations; '
+       'symbolic independent payload/header bytes and universally quantified in-bounds byte-plane observations, one independent actual Global Box neighbor; '
        'no assumed output images, complete strengthen/remove_from composition, arbitrary layout/count/history, physical codec/Arena authority, nested-owner permission or IC theorem')
 
 def digest(value):return hashlib.sha256(value.encode()).hexdigest()
@@ -33,6 +33,7 @@ def fragments():
     return result
 
 def sources(suite):
+    require(suite in (*SUITES,'native'),'unknown staged suite')
     f=fragments()
     support=(PROOFS/'support.rs').read_text()
     header='#![allow(dead_code,unexpected_cfgs)]\n#[cfg(not(all(target_pointer_width="64",target_endian="little")))] compile_error!("native64 scope");\n'
@@ -68,9 +69,12 @@ def command(out,suite):
     argv=list(map(str,[kani.LAUNCHER/'kani',out/'main.rs','--target-dir',out/'target','-Z','unstable-options','--harness-timeout','90s','--exact','--export-json',out/'result.json']))
     for h in sorted(SUITES[suite]):argv+=['--harness',h]
     return argv+['--cbmc-args','--unwindset','memcmp.0:17']
+def artifacts(out):
+    files=[p for p in out.rglob('*') if p.is_file() and 'target' not in p.relative_to(out).parts and 'cargo-home' not in p.relative_to(out).parts and p.name!='result-seal.json']
+    require(all(run_receipt.regular(p) for p in files),'nonregular sealed artifact')
+    return {str(p.relative_to(out)):kani.sha(p) for p in files}
 def seal(out,metadata):
-    files={str(p.relative_to(out)):kani.sha(p) for p in out.rglob('*') if p.is_file() and 'target' not in p.relative_to(out).parts and 'cargo-home' not in p.relative_to(out).parts and p.name!='result-seal.json'}
-    (out/'result-seal.json').write_text(json.dumps({**metadata,'artifacts':files},indent=2)+'\n');return out
+    (out/'result-seal.json').write_text(json.dumps({**metadata,'artifacts':artifacts(out)},indent=2)+'\n');return out
 def validate(report,suite,code,manifest):
     summary=kani.validate_report(report,'tree-deletion-'+suite,code,manifest=manifest)
     if suite=='negative':
@@ -102,10 +106,7 @@ def run(suite):
 def native():
     identity=run_receipt.checkout(ROOT);paths=inputs();before=snapshot(paths)
     compiler=native_witness.compiler_identity();out=directory('native');staged=stage(out,'native')
-    env=native_witness.environment(Path(compiler['path']))
-    # Rustc is invoked directly; there is no Cargo dependency/target cache.
-    env={k:env[k] for k in ('RUSTC','RUSTUP_AUTO_INSTALL','PATH')}
-    env.update(LANG='C',LC_ALL='C',TZ='UTC')
+    env=native_environment(compiler)
     argv=[compiler['path'],'--edition=2024',str(out/'main.rs'),'-o',str(out/'witness')]
     receipt=run_receipt.write(ROOT,out,{'sources':before,'staged':staged,'compiler':compiler,'environment':env,'compileCommand':argv,'scope':'finite actual full-helper native composition under supplied decoder/four-slot byte Storage; no complete remove_from/search, nested-owner authority or IC theorem'})
     with (out/'compile.stdout').open('w') as stdout,(out/'compile.stderr').open('w') as stderr:
@@ -121,6 +122,9 @@ def native():
     require(executed.returncode==0 and (out/'run.stdout').read_bytes()==b'TREE_DELETION_NATIVE_PASS\n' and not (out/'run.stderr').read_bytes(),'native assertion/sentinel failed')
     native_witness.executable_hash(out/'witness',binary)
     return seal(out,{'suite':'native','status':'FINITE_NATIVE_PASS','compiler':compiler,'binary':binary})
+def native_environment(compiler):
+    # Rustc is invoked directly; no Cargo cache or inherited Rust loader/flags.
+    return {'RUSTC':compiler['path'],'RUSTUP_AUTO_INSTALL':'0','PATH':str(Path(compiler['path']).parent)+':'+BASE_PATH,'LANG':'C','LC_ALL':'C','TZ':'UTC'}
 def body_control():
     run_receipt.checkout(ROOT);paths=inputs();before=snapshot(paths);out=directory('body-control');files=stage(out,'proof')
     path=out/'main.rs';source=path.read_text();anchor='Self::key_offset(index)..Self::key_offset(old),\n            Self::key_offset(index + 1),'
@@ -139,18 +143,19 @@ def audit(out,expected):
     out=out.resolve();record=out/'result-seal.json';require(run_receipt.regular(record) and kani.sha(record)==expected,'seal differs')
     sealed=json.loads(record.read_text());raw=(out/'inputs.json').read_bytes();data=json.loads(raw);receipt=run_receipt.Receipt(ROOT,out,raw,tuple((n,data[n]) for n in ('factory','sdk','factory_status','sdk_status')),tuple(data['staged'].items()));receipt.verify()
     require(data['sources']==snapshot(inputs()),'audited source differs');suite=sealed['suite']
-    for name,h in sealed['artifacts'].items():require(run_receipt.regular(out/name) and kani.sha(out/name)==h,'sealed artifact differs')
+    require(sealed['artifacts']==artifacts(out),'sealed artifact inventory/content differs')
     if suite in SUITES:
         register();verify_stage(out,suite);kani.kani_install.verify(data['toolIdentity'],kani.TEMP)
         require(data['environment']==environment(out),'invocation environment differs')
         process=json.loads((out/'process.json').read_text());require(process['command']==data['command']==command(out,suite) and process['returncode']==sealed['child_exit'],'actual process differs')
         kani.validate_diagnostics((out/'run.log').read_text())
-        require(validate(json.loads((out/'result.json').read_text()),suite,process['returncode'],tomllib.loads(PIN.read_text()))==sealed['summary'],'audited summary differs')
+        require(validate(json.loads((out/'result.json').read_text()),suite,process['returncode'],tomllib.loads(PIN.read_text()))==sealed['summary'] and sealed['status']==kani.result_status('tree-deletion-'+suite),'audited summary/status differs')
     elif suite=='body-control':
         expected_source=sources('proof')['main.rs'].decode().replace('Self::key_offset(index)..Self::key_offset(old),\n            Self::key_offset(index + 1),','Self::key_offset(index)..Self::key_offset(old),\n            Self::key_offset(index),').encode()
         require((out/'main.rs').read_bytes()==expected_source and sealed['status']=='EXPECTED_SOURCE_REJECTION','source control differs')
     elif suite=='native':
         verify_stage(out,'native');require(data['compiler']==sealed['compiler']==native_witness.compiler_identity(),'native compiler differs')
+        require(data['environment']==native_environment(data['compiler']),'native environment differs')
         native_witness.executable_hash(out/'witness',sealed['binary'])
         compile_argv=[data['compiler']['path'],'--edition=2024',str(out/'main.rs'),'-o',str(out/'witness')]
         require(data['compileCommand']==compile_argv and json.loads((out/'compile-process.json').read_text())=={'command':compile_argv,'returncode':0},'native compile process differs')
