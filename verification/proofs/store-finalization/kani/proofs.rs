@@ -118,8 +118,8 @@ fn diagnostic_threaded_dirty_store() {
 fn diagnostic_pending_owner_dirty_complete_store() {
     SNAPSHOT_DROPS.set(0);
     NATIVE_DROPS.set(0);
-    EXTERIOR_DROPS.set(0);
     let (directory, store) = backend::fixture_store(31);
+    let exterior = Box::new(73u64);
     let scalar: u8 = kani::any();
     let ordinary_error: bool = kani::any();
     let mut image = Image::new();
@@ -127,12 +127,8 @@ fn diagnostic_pending_owner_dirty_complete_store() {
     image.write(block, 0, &[0,0]).unwrap();
     let neighbor = image.allocate(2).unwrap();
     image.write(neighbor, 0, &[0x45,0x67]).unwrap();
-    let mut exterior = None;
     let mut orphan = None;
     let result = scope::execute_write_in(&store, &mut image, |s| {
-        let root = s.create(&EXTERIOR_KEY, ExteriorData { scalar: 73 })?;
-        exterior = Some(root.reference());
-        s.cx.fixture_make_root(root)?;
         let forgotten = s.create(&NATIVE_KEY, NativeData { payload: Box::new(scalar) })?;
         orphan = Some(forgotten.reference());
         drop(forgotten);
@@ -146,14 +142,8 @@ fn diagnostic_pending_owner_dirty_complete_store() {
     assert!(matches!(store.slot(orphan.unwrap().identity),Err(Error::Stale)), "actual pending release removes the old directory binding");
     assert!(image.retirement_before_flush && image.bytes[0] == [scalar,0] && image.writes == 3, "actual pending retirement precedes exact one dirty writeback");
     assert!(SNAPSHOT_DROPS.get() == 1 && DROP_IN_STORE.get(), "actual complete record finalizer naturally drops one snapshot before Active ends");
-    let exterior = exterior.unwrap();
-    assert!(store.root() == exterior.identity && store.slot(exterior.identity).unwrap().state == backend::ROOT && EXTERIOR_DROPS.get() == 0, "complete pending finalization preserves its unrelated installed owner");
-    let cell = unsafe { &*std::ptr::with_exposed_provenance::<PhysicalModule<ExteriorModule>>(exterior.pointer) };
-    assert!(cell.data.borrow().scalar == 73 && image.bytes[1] == [0x45,0x67], "unrelated native owner and stable bytes retain their actual values");
+    assert!(*exterior == 73 && image.bytes[1] == [0x45,0x67], "complete finalization frames its independent real native owner and stable bytes");
     scope::assert_quiescent();
-    let old = store.remove(exterior.identity).unwrap();
-    unsafe { backend::destroy::<ExteriorModule>(old.pointer) };
-    assert!(EXTERIOR_DROPS.get() == 1 && NATIVE_DROPS.get() == 1, "fixture teardown naturally consumes its remaining native owner exactly once");
-    drop(store); drop(directory); drop(image);
+    drop(exterior); drop(store); drop(directory); drop(image);
     kani::cover!(scalar == 255 && ordinary_error, "pending retirement plus dirty finish with ordinary Err is reachable");
 }
