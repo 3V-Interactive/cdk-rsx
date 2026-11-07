@@ -388,7 +388,9 @@ def main():
 
 
 if __name__ == '__main__':
-    try: main()
+    try:
+        with creusot.cache_lease():
+            main()
     except (RuntimeError, subprocess.CalledProcessError, BlockingIOError, ValueError, KeyError) as error:
         print('Packed nodes refused:', error, file=sys.stderr)
         sys.exit(1)

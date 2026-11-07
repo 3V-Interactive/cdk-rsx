@@ -239,17 +239,18 @@ if __name__ == '__main__':
     parser.add_argument('--translate-only', action='store_true')
     args = parser.parse_args()
     try:
-        creusot.require(not args.translate_only or args.action == 'positive', 'Translation-only requires positive')
-        with (creusot.TEMP / '.buddy-slab-span.lock').open('w') as lock:
-            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-            if args.action == 'native':
-                native()
-            elif args.action == 'header-frontend':
-                sys.exit(header_frontend())
-            else:
-                for control in (None, *CONTROLS) if args.action == 'all' else (None if args.action == 'positive' else args.action,):
-                    run(control, args.translate_only)
-                if args.action == 'all':
+        with creusot.cache_lease():
+            creusot.require(not args.translate_only or args.action == 'positive', 'Translation-only requires positive')
+            with (creusot.TEMP / '.buddy-slab-span.lock').open('w') as lock:
+                fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                if args.action == 'native':
                     native()
+                elif args.action == 'header-frontend':
+                    sys.exit(header_frontend())
+                else:
+                    for control in (None, *CONTROLS) if args.action == 'all' else (None if args.action == 'positive' else args.action,):
+                        run(control, args.translate_only)
+                    if args.action == 'all':
+                        native()
     except (RuntimeError, subprocess.CalledProcessError, BlockingIOError) as error:
         print('Small-order span refused:', error, file=sys.stderr); sys.exit(1)

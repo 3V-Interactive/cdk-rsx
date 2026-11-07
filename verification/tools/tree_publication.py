@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Generic packed geometry and consuming tree-publication resource transitions."""
+import native_sdk
 from pathlib import Path
 import argparse
 import datetime
@@ -462,7 +463,7 @@ def native_validate(output,data):
         record=json.loads((output/(label+'-process.json')).read_text())
         require(record=={'command':declared[key],'cwd':str(output),'environment':declared['environment'],'timeout':None,'returncode':0},'native actual process drift')
     metadata=json.loads((output/'metadata.log').read_text())
-    require(stable_authority.dependency_snapshot(metadata,output)==data['dependencies'],'private native dependency sources changed')
+    require(native_sdk.dependency_snapshot(metadata,output)==data['dependencies'],'private native dependency sources changed')
     messages=[json.loads(line) for line in (output/'compile.log').read_text().splitlines() if line.startswith('{')]
     artifacts=[m for m in messages if m.get('reason')=='compiler-artifact' and m.get('executable') and m['target']['name']=='tree_publication_native']
     require(len(artifacts)==1,'native test executable inventory differs')
@@ -494,12 +495,12 @@ def run_native():
     (output/'temp').mkdir();(output/'target').mkdir();env=native_environment(output)
     staged={n:creusot.sha(output/n) for n in files};physical_stage(output,files,env);source_sdk(output)
     declared=native_declaration(output);code=process(output,'metadata',declared['command'],env);require(code==0,'native metadata failed')
-    dependencies=stable_authority.dependency_snapshot(json.loads((output/'metadata.log').read_text()),output)
+    dependencies=native_sdk.dependency_snapshot(json.loads((output/'metadata.log').read_text()),output)
     binaries={n:{'path':str(p),'sha256':creusot.sha(p)} for n,p in native_tools()[0].items()}
     receipt=run_receipt.write(ROOT,output,{'original':identity,'sources':before,'staged':staged,'binaries':binaries,'suite':'native','dependencies':dependencies,**declared})
     def unchanged():
         receipt.verify();physical_stage(output,files,env);require(snapshot()==before and env==native_environment(output),'native source/environment drift')
-        require(stable_authority.dependency_snapshot(json.loads((output/'metadata.log').read_text()),output)==dependencies,'native dependency drift')
+        require(native_sdk.dependency_snapshot(json.loads((output/'metadata.log').read_text()),output)==dependencies,'native dependency drift')
     unchanged();code=process(output,'compile',declared['compile_command'],env);unchanged();require(code==0,'native compilation failed')
     messages=[json.loads(line) for line in (output/'compile.log').read_text().splitlines() if line.startswith('{')]
     artifacts=[m for m in messages if m.get('reason')=='compiler-artifact' and m.get('executable') and m['target']['name']=='tree_publication_native'];require(len(artifacts)==1,'native executable inventory differs')
@@ -542,6 +543,8 @@ def main():
 
 
 if __name__=='__main__':
-    try:main()
+    try:
+        with creusot.cache_lease():
+            main()
     except (RuntimeError,ValueError,KeyError,OSError,subprocess.CalledProcessError,BlockingIOError) as error:
         print('Tree publication refused:',error,file=sys.stderr);sys.exit(1)
