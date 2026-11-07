@@ -8,7 +8,7 @@ fn query_completion(scalar: u8, ordinary_error: bool) -> (bool, bool) {
     let mut first_epoch = 0;
     let first: Result<()> = store.read(|access| {
         let cx = scope::context(access);
-        first_epoch = cdk_rsx_engine_hylix::context::context_id().unwrap();
+        first_epoch = cdk_rsx_engine_hylix::context_id().unwrap();
         assert!(first_epoch != 0, "actual public query enters the provider epoch");
         assert!(scope::with_current(|current| std::ptr::eq(current, cx)) == Some(true), "actual Store TLS points at this query Context");
         let entry = cx.records.selected_publish_decoded(block, Row { scalar, edge: 0 })?;
@@ -16,11 +16,11 @@ fn query_completion(scalar: u8, ordinary_error: bool) -> (bool, bool) {
         if ordinary_error { Err(Error::WrongOwner) } else { Ok(()) }
     });
     assert!(first == if ordinary_error { Err(Error::WrongOwner) } else { Ok(()) }, "ordinary query result survives natural owning cleanup");
-    let provider_gone = cdk_rsx_engine_hylix::context::context_id().is_err();
+    let provider_gone = cdk_rsx_engine_hylix::context_id().is_err();
     assert!(provider_gone && scope::with_current(|_| ()).is_none(), "actual query clears both provider and Store TLS");
     let second_empty = store.read(|access| {
         let cx = scope::context(access);
-        let epoch = cdk_rsx_engine_hylix::context::context_id().unwrap();
+        let epoch = cdk_rsx_engine_hylix::context_id().unwrap();
         assert!(epoch > first_epoch, "actual subsequent query gets a fresh provider epoch");
         let empty = cx.records.fixture_shape() == (0, 0);
         assert!(empty, "actual subsequent query starts without the prior snapshot");
