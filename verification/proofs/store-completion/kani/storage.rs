@@ -1,6 +1,14 @@
 // One exclusive initialized byte owner supplies a lawful finite Storage. This
 // is a lower storage contract instance, not an Arena/IC authority theorem.
+#[derive(Default)]
+struct Events {
+    begins: Cell<u8>,
+    read_begins: Cell<u8>,
+    discards: Cell<u8>,
+    provider_drops: Cell<u8>,
+}
 struct Image {
+    events: std::rc::Rc<Events>,
     bytes: Box<[[u8; 2]; 4]>,
     live: [bool; 4],
     generations: [u64; 4],
@@ -11,7 +19,7 @@ struct Image {
 }
 impl Image {
     fn new() -> Self {
-        Self { bytes: Box::new([[0; 2]; 4]), live: [false; 4], generations: [0; 4],
+        Self { events: std::rc::Rc::new(Events::default()), bytes: Box::new([[0; 2]; 4]), live: [false; 4], generations: [0; 4],
             retired: [0; 4], reads: Cell::new(0), writes: 0, finishes: 0 }
     }
     fn index(&self, block: Block) -> EngineResult<usize> {
@@ -23,9 +31,13 @@ impl Image {
     }
 }
 impl Storage for Image {
-    fn frame_begin(&self, _: bool) -> EngineResult<()> { Ok(()) }
+    fn frame_begin(&self, write: bool) -> EngineResult<()> {
+        self.events.begins.set(self.events.begins.get() + 1);
+        if !write { self.events.read_begins.set(self.events.read_begins.get() + 1); }
+        Ok(())
+    }
     fn frame_finish(&mut self) -> EngineResult<()> { self.finishes += 1; Ok(()) }
-    fn frame_discard(&self) {}
+    fn frame_discard(&self) { self.events.discards.set(self.events.discards.get() + 1); }
     fn allocate(&mut self, len: u64) -> EngineResult<Block> {
         if len != 2 { return Err(EngineError::Bounds); }
         let mut index = 0;
@@ -87,4 +99,8 @@ unsafe impl HylixValue for Row {
         if self.edge != 0 { storage.deallocate(cdk_rsx_engine_hylix::fixture_block(u64::from(self.edge), 1))?; }
         Ok(())
     }
+}
+
+impl Drop for Image {
+    fn drop(&mut self) { self.events.provider_drops.set(self.events.provider_drops.get() + 1); }
 }
