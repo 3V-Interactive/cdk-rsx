@@ -12,7 +12,7 @@ PIN=Path(__file__).with_suffix('.toml')
 SUITES={'join':'actual_rebuild_owned_carrier_join','negative':'negative_rebuild_keeps_displaced_owner_alive'}
 NEGATIVE='NEGATIVE_REBUILD_OWNER_DISPLACED_SURVIVES_HANDOFF'
 SCOPE=('native64; actual stable edit_with/put owning handoff, complete actual rebuild/validate_table; '
- 'actual stable len/candidate/new/visit_rows/put/retire_rows, Hylix Owners/Owned/ContextLoan/provider/TLS; '
+ 'actual stable edit_with/get/put/len/visit_rows/retire_rows, Hylix Owners/Owned/ContextLoan/provider/TLS; '
  'one actual primary identity in an exclusive two-key owner-map/range, three exact finite ordered indexes, '
  'fresh displaced and target independent Box-byte allocations plus an exterior actual Box; no preceding Recode history is formally derived, '
  'not a moved-field theorem; exact typed snapshots/traversal/codec/ordered/backend/parent lookup are explicit executable lower laws; '
@@ -100,6 +100,7 @@ def checked():
  return source,fragments,ledger
 
 def sources(suite):
+ require(suite in (*SUITES,'native'),'unknown suite')
  source,fragments,ledger=checked()
  source+=('include!('+json.dumps(str(PROOFS/'whole_native.rs'))+');\ninclude!('+json.dumps(str(PROOFS/'native.rs'))+');\n') if suite=='native' else 'fn main(){}\n'
  return {'main.rs':source.encode(),'specialization.json':(json.dumps(ledger,indent=2)+'\n').encode()},fragments
@@ -147,7 +148,7 @@ def body_control():
 
 def native_environment(compiler):return {**BASE,'PATH':str(Path(compiler['path']).parent)+':'+BASE['PATH'],'RUSTC':compiler['path']}
 def native_declaration(out,identity,compiler):
- return {**identity,'sources':snapshot(),'staged':{n:digest(b) for n,b in sources('native')[0].items()},'binaries':compiler,'scope':'FINITE_NATIVE_ONLY; '+SCOPE,'suite':'native','environment':native_environment(compiler),'compile_command':[compiler['path'],'--edition=2024','--target',kani.PIN['target'],str(out/'main.rs'),'-o',str(out/'witness')],'run_command':[str(out/'witness')],'cases':6}
+ return {**identity,'sources':snapshot(),'staged':{n:digest(b) for n,b in sources('native')[0].items()},'binaries':compiler,'scope':'FINITE_NATIVE_ONLY; '+SCOPE,'suite':'native','environment':native_environment(compiler),'compile_command':[compiler['path'],'--edition=2024','--target',kani.PIN['target'],str(out/'main.rs'),'-o',str(out/'witness')],'run_command':[str(out/'witness')],'scenarios':6,'client_calls':12}
 def native():
  identity=run_receipt.checkout(ROOT);before=snapshot();compiler=native_witness.compiler_identity();out=directory('native');stage(out,'native');data=native_declaration(out,identity,compiler);receipt=run_receipt.write(ROOT,out,data);print('ASHROOT_REBUILD_OWNER_NATIVE',out,flush=True)
  for name,argv,cap in [('compile',data['compile_command'],90),('run',data['run_command'],30)]:
@@ -155,14 +156,14 @@ def native():
   require(type(code) is int and code==recorded_process.verify(out,name,argv,cap,data['environment'],description='Ashroot rebuild owner')==0,'native child failed')
   receipt.verify();verify_stage(out,'native');require(snapshot()==before and native_witness.compiler_identity()==compiler,'native input changed')
  require((out/'run.stdout').read_bytes()==b'ASHROOT_REBUILD_OWNER_NATIVE_OK 6\n' and not (out/'run.stderr').read_bytes(),'native population/result changed')
- seal=checkpoint_seal.capture(out,kind='ashroot-rebuild-owner-native',qualification={'cases':6,'exits':[0,0]},external={compiler['path']:compiler['sha256']});print('ASHROOT_REBUILD_OWNER_NATIVE_PASS',out,seal,flush=True);return out,seal
+ seal=checkpoint_seal.capture(out,kind='ashroot-rebuild-owner-native',qualification={'scenarios':6,'client_calls':12,'exits':[0,0]},external={compiler['path']:compiler['sha256']});print('ASHROOT_REBUILD_OWNER_NATIVE_PASS',out,seal,flush=True);return out,seal
 
 def audit(out,seal):
  register();identity=run_receipt.checkout(ROOT);data=json.loads((out/'inputs.json').read_text());record=checkpoint_seal.verify(out,seal,factory=identity['factory'],sdk=identity['sdk'],tools=data['binaries'])
  if data.get('suite')=='native':
   compiler=native_witness.compiler_identity();require(data==native_declaration(out,identity,compiler),'native declaration changed');verify_stage(out,'native')
   for name,argv,cap in [('compile',data['compile_command'],90),('run',data['run_command'],30)]:require(recorded_process.verify(out,name,argv,cap,data['environment'],description='Ashroot rebuild owner')==0,'native actual exit changed')
-  require(record['kind']=='ashroot-rebuild-owner-native' and record['qualification']=={'cases':6,'exits':[0,0]} and record['external']=={compiler['path']:compiler['sha256']} and (out/'run.stdout').read_bytes()==b'ASHROOT_REBUILD_OWNER_NATIVE_OK 6\n' and not (out/'run.stderr').read_bytes(),'native result changed')
+  require(record['kind']=='ashroot-rebuild-owner-native' and record['qualification']=={'scenarios':6,'client_calls':12,'exits':[0,0]} and record['external']=={compiler['path']:compiler['sha256']} and (out/'run.stdout').read_bytes()==b'ASHROOT_REBUILD_OWNER_NATIVE_OK 6\n' and not (out/'run.stderr').read_bytes(),'native result changed')
  elif 'control' in data:
   files,_=sources('join');files['main.rs']=files['main.rs'].replace(b'cdk_rsx_collections::hylix::retire(old);',b'drop(old);')
   require(data=={**identity,'sources':snapshot(),'staged':{n:digest(b) for n,b in files.items()},'binaries':{},'scope':SCOPE,'control':'remove actual stable displaced retirement'} and all(run_receipt.regular(out/n) and (out/n).read_bytes()==b for n,b in files.items()),'source control changed')
