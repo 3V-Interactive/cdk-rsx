@@ -1,2 +1,41 @@
 schema = 1
-scope = "explicit exclusive receiver projection; no mutable Rc/RefCell or physical issuance theorem"
+scope = "explicit exclusive receiver projection; successful checked byte adapter only; no mutable Rc/RefCell or physical issuance theorem"
+
+[files]
+"minima-mapping/creusot/Cargo.lock" = "2f6203571d4ebc36d2b90044d1dfe4bd9e091b59c0970bee443035bc82b31cb1"
+"minima-mapping/creusot/Cargo.toml" = "e7a590faa4310bdc964273e2fc5c8c1e68c940438ad46277552bef9504a44ea0"
+"minima-mapping/creusot/clients.rs" = "b07930946aee39a2f2be05eca976f2d0c24da496711486814f2d1fe27a7db4d6"
+"minima-mapping/creusot/image.rs" = "c184df17b0719418791a1c77bb6d1a7ec1c852ab1c98c204fc212d36eab6077b"
+"minima-mapping/creusot/model.rs" = "6812fbc96d325feb3a9500822c4956eca779ab66479b072807efd7ac5b64bc10"
+"minima-mapping/creusot/read.attrs" = "29a40685f4228d32e6dcc2d8bbf518904f0c970bab7568912e162cfb31d97077"
+"minima-mapping/creusot/why3find.json" = "d5184983b3e33b20fb6cc2a3767f504121f879f9397a1a31396e255186f083eb"
+"minima-mapping/creusot/write.attrs" = "d836af3ac8fe2eb1a735b7f633c57b7bbadd645ebec7917e48a8fab173a9ffa1"
+"minima-mapping/kani/guards.rs" = "9f846819d3806f2464b086dadb33ea11caeac30a9bb9b6d6837d51621ce3d39e"
+
+[authored]
+"model.rs::valid" = []
+"model.rs::origin" = []
+"model.rs::written" = []
+"model.rs::chunk_geometry" = []
+"model.rs::write_step" = []
+"image.rs::read" = []
+"image.rs::write" = []
+"clients.rs::noncontiguous_owner_rejoin" = ["matches ! ( write , Ok ( ( ) ) )", "matches ! ( read , Ok ( ( ) ) )", "physical [ 2 * BLOCK_BYTES as usize - 1 ] = = 0xa5u8", "physical [ 3 * BLOCK_BYTES as usize - 3 ] = = 11u8", "physical [ 3 * BLOCK_BYTES as usize - 1 ] = = 13u8", "physical [ BLOCK_BYTES as usize ] = = 14u8", "physical [ BLOCK_BYTES as usize + 2 ] = = 16u8", "out [ 1 ] = = 12u8", "physical [ probe ] = = 0xa5u8"]
+
+[proofs]
+"impl_HylixMemory/len/proof.json" = "vc_len"
+"impl_HylixMemory/read/proof.json" = "vc_read"
+"impl_HylixMemory/write/proof.json" = "vc_write"
+"image/impl_Image/read/proof.json" = "vc_read"
+"image/impl_Image/write/proof.json" = "vc_write"
+"model/chunk_geometry/proof.json" = "vc_chunk_geometry"
+"model/write_step/proof.json" = "vc_write_step"
+"clients/noncontiguous_owner_rejoin/proof.json" = "vc_noncontiguous_owner_rejoin"
+"impl_Clone_for_Page/clone/proof.json" = "vc_clone_Page"
+"impl_Debug_for_Error/fmt/proof.json" = "vc_fmt"
+
+[suites.minima-mapping-guard]
+"actual_bounds_guard_matches_normalized_projection" = ["minima-mapping/kani/guards.rs::actual_bounds_guard_matches_normalized_projection"]
+
+[suites.minima-mapping-guard-negative]
+"negative_empty_endpoint_guard_is_rejected" = ["minima-mapping/kani/guards.rs::negative_empty_endpoint_guard_is_rejected"]
