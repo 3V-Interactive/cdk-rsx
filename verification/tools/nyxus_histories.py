@@ -54,6 +54,28 @@ NATIVE_SCOPE = ('finite actual complete SDK transient Heap<2,1> and HintedHeap<3
     'initialized/read, no initialization-state oracle; native/compiler/std/allocator/OS TCB, no universal proof')
 KANI_SUITES = {'counter': 'counter_native', 'counter-negative': 'counter_negative'}
 NEGATIVE = 'NEGATIVE_CONTROL_NYXUS_HISTORY_COUNTER'
+SEMANTICS = {
+    'count-negative': ('ledger.rs', '    proof_assert!((**header_token).val().live_spans == 2u16);',
+        '    proof_assert!((**header_token).val().live_spans == 3u16);', 'owning_ledger'),
+    'issued-negative': ('ledger.rs', '    proof_assert!((**header_token).val().live_spans == 1u16 && pool.issued.contains(3usize));',
+        '    proof_assert!(pool.issued.is_empty());', 'owning_ledger'),
+    'reuse-negative': ('ledger.rs', '    proof_assert!((**header_token).val().live_spans == 2u16 && pool.issued.contains(2usize) && pool.issued.contains(3usize));',
+        '    proof_assert!(pool.free.contains(2usize));', 'owning_ledger'),
+    'image-negative': ('ledger.rs', '    proof_assert!(image[0]@ == Some(0x51u8));',
+        '    proof_assert!(image[0]@ == Some(0xffu8));', 'owning_witness'),
+    'prepend-negative': ('lists.rs', '    proof_assert!(metadata(*initial_page, (**page_token).val()));',
+        '    proof_assert!(!populated || (**page_token).val().next.is_null_logic());', 'lists/owning_prepend'),
+    'tail-negative': ('lists.rs', '    proof_assert!((**head_token).val().next == tail);',
+        '    proof_assert!(!populated || (**head_token).val().next != tail);', 'lists/owning_prepend'),
+}
+ERASURES = {
+    'erasure-issue': ('ledger.rs', ').live_spans += 1;', ').live_spans += 2;', 'ledger::issue_counter_checked'),
+    'erasure-return': ('ledger.rs', ').live_spans -= 1;', ').live_spans -= 2;', 'ledger::return_counter_checked'),
+    'erasure-prepend': ('lists.rs', ').next = self.pages[band][order];', ').next = core::ptr::null_mut();',
+        'ledger::lists::<impl AllocatorHeap<2, 1>>::link_page_checked'),
+}
+FRONTIERS = ('raw-source-open', 'raw-place-open')
+PROOF_ACTIONS = ('kernel', *SEMANTICS, *ERASURES, 'ticket-move', *FRONTIERS)
 
 
 def pinned(): return tomllib.loads(PIN.read_text())
@@ -98,7 +120,31 @@ def heap_projection(raw):
     return projected
 
 
-def sources():
+def checked_texts(action='kernel'):
+    texts = {name: (PROOFS / 'creusot' / name).read_text() for name in ('ledger.rs', 'lists.rs')}
+    if action in SEMANTICS:
+        name, anchor, statement, _ = SEMANTICS[action]
+        kani.require(texts[name].count(anchor) == 1, 'Semantic control anchor changed')
+        texts[name] = texts[name].replace(anchor, anchor + '\n' + statement)
+    elif action in ERASURES:
+        name, old, new, _ = ERASURES[action]
+        kani.require(texts[name].count(old) == 1, 'Erasure control anchor changed')
+        texts[name] = texts[name].replace(old, new)
+    elif action == 'ticket-move':
+        anchor = '    let second_ticket = unsafe { issue_counter_checked('
+        kani.require(texts['ledger.rs'].count(anchor) == 1, 'Ticket move anchor changed')
+        texts['ledger.rs'] = texts['ledger.rs'].replace(anchor,
+            '    let moved_once = first_ticket;\n    let moved_twice = first_ticket;\n    let first_ticket = moved_twice;\n' + anchor)
+    elif action == 'raw-place-open':
+        old = '                let existing_head = self.pages[band][order];\n'
+        kani.require(texts['lists.rs'].count(old) == 1, 'Direct-place diagnostic anchor changed')
+        texts['lists.rs'] = texts['lists.rs'].replace(old, '').replace(
+            'Perm::as_mut(existing_head,', 'Perm::as_mut(self.pages[band][order],')
+    else: kani.require(action in ('kernel', 'raw-source-open'), 'Unknown history proof mode')
+    return texts
+
+
+def sources(action='kernel'):
     raw = PRODUCT.read_text()
     kani.require(kani.sha(PRODUCT) == pinned()['product_sha256'], 'History source changed')
     header = '#[repr(C)]\n' + provider_resource.complete_item(raw, 'struct PageHeader {')
@@ -108,30 +154,33 @@ def sources():
     bodies = {}
     for name, statement in (('issue_counter', '(*page).live_spans += 1;'), ('return_counter', '(*page).live_spans -= 1;')):
         kani.require(raw.count(statement) == 1, 'Counter statement changed or ambiguous')
-        bodies[name] = ('#[creusot_std::prelude::trusted]\nunsafe fn ' + name
+        annotation = '' if action == 'raw-source-open' else '#[creusot_std::prelude::trusted]\n'
+        bodies[name] = (annotation + 'unsafe fn ' + name
             + '(page: *mut PageHeader) { unsafe { ' + statement + ' } }\n')
-    link = link_projection(raw)
+    link = provider_resource.complete_item(raw, '    unsafe fn link_page(') if action == 'raw-place-open' else link_projection(raw)
     root = ('#![allow(dead_code,unused_imports)]\nuse core::ptr;\n' + constants + '\n' + header + '\n'
         + '#[repr(C, align(16))]\n' + provider_resource.complete_item(raw, 'struct Slab {') + '\n'
         + heap_projection(raw) + '\n'
         + constant(raw, 'pub type Heap =') + '\n' + ''.join(bodies.values())
-        + 'impl Heap {\n#[creusot_std::prelude::trusted]\n' + link + '\n}\nmod ledger;\n')
-    proof = '\n'.join((PROOFS / 'creusot' / name).read_text() for name in ('ledger.rs', 'lists.rs'))
+        + 'impl Heap {\n' + annotation + link + '\n}\nmod ledger;\n')
+    texts = checked_texts(action)
+    proof = '\n'.join(texts.values())
     kani.require(not trusted_items.trusted_functions(proof) and all(word not in proof for word in
         ('Ghost::conjure', '#[trusted]', '#[ignore]', 'extern_spec!', 'kani::assume', 'requires(false)')),
         'Unregistered history assumption')
     ordinary = re.sub(r'#\[erasure\([^\n]+\)\]', '', proof)
     kani.require(not any(token.text in {*bodies, 'link_page'} for token in kani_obligations.tokens(ordinary)),
         'Checked history called an unproved original target')
-    kani.require(trusted_items.trusted_functions(root) == ['issue_counter', 'return_counter', 'link_page']
+    allowed = [] if action == 'raw-source-open' else ['issue_counter', 'return_counter', 'link_page']
+    kani.require(trusted_items.trusted_functions(root) == allowed
         and all(word not in root for word in ('#[requires', '#[ensures')), 'Original erasure-only target contract changed')
     result = {'src/lib.rs': root.encode()}
-    result.update({'src/' + name: (PROOFS / 'creusot' / name).read_bytes() for name in ('ledger.rs', 'lists.rs')})
+    result.update({'src/' + name: text.encode() for name, text in texts.items()})
     result.update({name: (PROOFS / 'creusot' / name).read_bytes() for name in ('Cargo.toml', 'Cargo.lock', 'why3find.json')})
     return result
 
 
-def declaration(output):
+def declaration(output, action='kernel'):
     identity = creusot.TOOL.resolve().name
     env = {'PATH': str(creusot.TOOL / 'bin') + ':/run/current-system/sw/bin:/usr/bin:/bin',
         'LC_ALL': 'C', 'LANG': 'C', 'TZ': 'UTC', 'RUSTUP_AUTO_INSTALL': '0', 'PYTHONDONTWRITEBYTECODE': '1',
@@ -142,8 +191,9 @@ def declaration(output):
             'ledger', '--only=coma', '--', '--locked', '--offline'],
         [str(creusot.TOOL / 'bin/cargo-creusot'), 'creusot', '--only=prove', '-j', '1',
             'ledger', '--', '--locked', '--offline']]
+    if action in ERASURES or action in FRONTIERS or action == 'ticket-move': commands = commands[:1]
     return {'scope': SCOPE, 'commands': commands, 'cwd': str(output), 'environment': env, 'target': kani.PIN['target'],
-        'execution_profile': {'kind': 'unqualified-component-probe', 'why3_seconds': 5.0, 'why3_depth': 6,
+        'execution_profile': {'kind': 'history-permission-component', 'action': action, 'why3_seconds': 5.0, 'why3_depth': 6,
             'jobs': 1, 'strict_erasure': True, 'cargo_configuration': 'absent in CARGO_HOME and cwd ancestors',
             'raw_source_bridge': 'OPEN raw frontend and direct indexed-place erasure; no-contract targets uncalled/erasure-only',
             'source_projection': 'one link_page raw LHS local and partial->partial_heads field label; exact reverses checked',
@@ -151,8 +201,8 @@ def declaration(output):
             'expected': EXPECTED, 'originals': ORIGINAL}}
 
 
-def validate(output, metadata):
-    profile, files = declaration(output), sources()
+def validate(output, metadata, action='kernel'):
+    profile, files = declaration(output, action), sources(action)
     keys = set(profile)
     kani.require(set(metadata) & (keys | {'command'}) == keys and all(metadata[k] == v for k,v in profile.items()),
         'Canonical history probe profile differs')
@@ -187,32 +237,58 @@ def execute(argv, cwd, environment, seconds, log_path):
     return record
 
 
-def probe():
+def validate_translation_control(output, action, code):
+    log = (output / 'translate.log').read_text()
+    if action in ERASURES:
+        creusot.require_erasure_rejection(log, code, ERASURES[action][3])
+    elif action == 'raw-source-open':
+        kani.require(code == 1 and log.count('error:') == 2
+            and 'Dereference of a raw pointer is forbidden in creusot' in log
+            and '(*page).live_spans += 1;' in log, 'Different original raw-source frontier diagnostic')
+    elif action == 'raw-place-open':
+        creusot.require_erasure_rejection(log, code, ERASURES['erasure-prepend'][3])
+        kani.require('#[erasure] expression (read)' in log and 'target expression (Assign(Plain))' in log,
+            'Different indexed-place frontier diagnostic')
+    else:
+        kani.require(action == 'ticket-move', 'Unknown translation control')
+        text = checked_texts(action)['ledger.rs']
+        line = next(n for n, row in enumerate(text.splitlines(), 1) if 'let moved_twice = first_ticket;' in row)
+        kani.require(code == 1 and log.count('error[') == 1
+            and 'error[E0382]: use of moved value: `first_ticket`' in log
+            and 'src/ledger.rs:' + str(line) + ':' in log, 'Different noncopy-ticket move diagnostic')
+
+
+def probe(action='kernel'):
     original, before = run_receipt.checkout(ROOT), snapshot()
     creusot.validate_source()
     tools = creusot.validate_binaries()
     kani.require(original == run_receipt.checkout(ROOT), 'Original history identity changed during authentication')
     output = creusot.TEMP / ('nyxus-histories-' + datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%SZ')
-        + '-ledger-probe-' + uuid.uuid4().hex[:8])
+        + '-' + action + '-' + uuid.uuid4().hex[:8])
     output.mkdir()
-    files = sources()
+    files = sources(action)
     for name, data in files.items():
         path = output / name
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(data)
-    profile = declaration(output)
-    receipt = run_receipt.write(ROOT, output, {**original, 'sources': before,
+    profile = declaration(output, action)
+    receipt = run_receipt.write(ROOT, output, {**original, 'sources': before, 'suite': action,
         'staged': {name: kani.sha(output / name) for name in files}, 'binaries': tools, **profile})
     def unchanged():
         receipt.verify()
         kani.require(before == snapshot() and tools == creusot.validate_binaries(), 'History probe inputs changed')
-        validate(output, json.loads(receipt.original))
+        validate(output, json.loads(receipt.original), action)
     unchanged()
     print('UNQUALIFIED_HISTORY_PROBE', output, flush=True)
     translation = execute(profile['commands'][0], profile['cwd'], profile['environment'],
         profile['execution_profile']['process_seconds'][0], output / 'translate.log')
     (output / 'execution.json').write_text(json.dumps({'translation': translation}) + '\n')
     unchanged()
+    if action in ERASURES or action in FRONTIERS or action == 'ticket-move':
+        kani.require(not translation['timed_out'], 'Translation control timed out')
+        validate_translation_control(output, action, translation['actual_exit'])
+        print('UNQUALIFIED_EXPECTED_TRANSLATION_EXIT', action, translation['actual_exit'], flush=True)
+        return
     kani.require(translation['actual_exit'] == 0 and not translation['timed_out'], 'History strict translation failed')
     creusot.require_no_fatal_diagnostics((output / 'translate.log').read_text(), ())
     root = output / 'verif/nyxus_histories_rlib'
@@ -226,8 +302,16 @@ def probe():
         profile['execution_profile']['process_seconds'][1], output / 'prove.log')
     (output / 'execution.json').write_text(json.dumps({'translation': translation, 'proof': proof}) + '\n')
     unchanged(); inventory.verify()
-    kani.require(proof['actual_exit'] == 0 and not proof['timed_out'], 'History component proof remained open')
-    print('UNQUALIFIED_COMPONENT_ONLY', creusot_report.validate_directory(root / 'ledger', inventory, expected=EXPECTED), flush=True)
+    kani.require(not proof['timed_out'], 'History proof process timed out')
+    if action in SEMANTICS:
+        expected = SEMANTICS[action][3]
+        creusot.require_logical_rejection((output / 'prove.log').read_text(), proof['actual_exit'], 'vc_' + expected.rsplit('/',1)[-1])
+        summary = creusot_report.validate_negative_directory(root / 'ledger', inventory, EXPECTED, expected + '/proof.json')
+    else:
+        kani.require(proof['actual_exit'] == 0, 'History component proof remained open')
+        creusot.require_no_fatal_diagnostics((output / 'prove.log').read_text(), ())
+        summary = creusot_report.validate_directory(root / 'ledger', inventory, expected=EXPECTED)
+    print('UNQUALIFIED_COMPONENT_ONLY', action, summary, flush=True)
 
 
 def counter_sources():
@@ -381,13 +465,13 @@ def native_probe():
 if __name__ == '__main__':
     try:
         parser = argparse.ArgumentParser(description=__doc__)
-        parser.add_argument('action', choices=('kernel', 'counter', 'counter-negative', 'native'), nargs='?', default='kernel')
+        parser.add_argument('action', choices=(*PROOF_ACTIONS, *KANI_SUITES, 'native'), nargs='?', default='kernel')
         args = parser.parse_args()
         with (creusot.TEMP / '.nyxus-histories.lock').open('w') as lease:
             fcntl.flock(lease, fcntl.LOCK_EX | fcntl.LOCK_NB)
             if args.action in KANI_SUITES: counter_probe(args.action)
             elif args.action == 'native': native_probe()
-            else: probe()
+            else: probe(args.action)
     except (RuntimeError, subprocess.SubprocessError, BlockingIOError) as error:
         print('Nyxus histories probe refused:', error, file=sys.stderr)
         sys.exit(1)
