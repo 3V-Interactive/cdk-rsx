@@ -85,13 +85,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "65cd87c9a6d60536580b316ad985726104730a5151c99845f2490428ef91240a"
 
 [[package]]
-name = "shared-tail-creusot"
-version = "0.1.0"
-dependencies = [
- "creusot-std",
-]
-
-[[package]]
 name = "pearlite-syn"
 version = "0.14.0"
 dependencies = [
@@ -135,6 +128,13 @@ name = "rustversion"
 version = "1.0.23"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "cf54715a573b99ac80df0bc206da022bcd442c974952c7b9720069370852e21f"
+
+[[package]]
+name = "shared-tail-creusot"
+version = "0.1.0"
+dependencies = [
+ "creusot-std",
+]
 
 [[package]]
 name = "slab"

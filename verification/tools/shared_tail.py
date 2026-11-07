@@ -346,7 +346,7 @@ def native():
         'compile_exit': compiled.returncode, 'actual_exit': ran.returncode, 'artifact_sha256': artifact_sha})
 
 
-def permission_frontier():
+def permission_frontier(direct=False):
     """Attempt the original address-of bridge without a trusted origin leaf."""
     original = run_receipt.checkout(ROOT)
     paths = inputs()
@@ -354,7 +354,8 @@ def permission_frontier():
     creusot.validate_source()
     binaries = creusot.validate_binaries()
     kani.require(original == run_receipt.checkout(ROOT), 'Checkout changed during Creusot authentication')
-    output = new_output('permission-frontier')
+    label = 'permission-direct' if direct else 'permission-frontier'
+    output = new_output(label)
     selected = fragments()
     (output / 'src').mkdir()
     source = ('use core::{cell::Cell, ptr::{self, NonNull}};\n' + selected['header']
@@ -363,7 +364,7 @@ def permission_frontier():
     # The trusted original is solely an erasure target, never a callee. The
     # origin bridge itself retains its raw operation and is wholly untrusted.
     (output / 'src/lib.rs').write_text(source)
-    (output / 'src/permission.rs').write_bytes((PROOFS / 'creusot/permission.rs').read_bytes())
+    (output / 'src/permission.rs').write_bytes((PROOFS / 'creusot' / ('direct.rs' if direct else 'permission.rs')).read_bytes())
     for name in ('Cargo.toml', 'Cargo.lock', 'why3find.json'):
         (output / name).write_bytes((PROOFS / 'creusot' / name).read_bytes())
     staged = {str(path.relative_to(output)): kani.sha(path) for path in output.rglob('*') if path.is_file()}
@@ -386,6 +387,18 @@ def permission_frontier():
         translated = subprocess.run(commands[0], cwd=output, env=env, stdout=log, stderr=subprocess.STDOUT)
     (output / 'translation-exit.json').write_text(json.dumps({'actual_exit': translated.returncode}) + '\n')
     unchanged()
+    if direct:
+        log = (output / 'translate.log').read_text()
+        reason = 'error: Dereference of a raw pointer is forbidden in creusot: use `creusot_std::ghost::perm::Perm<*const T>` instead'
+        errors = [line for line in log.splitlines() if line.startswith(('error:', 'error[', 'Error:'))]
+        kani.require(translated.returncode == 1 and errors == [reason,
+            'error: could not compile `shared-tail-creusot` (lib) due to 1 previous error; 3 warnings emitted',
+            'Error: Compilation failed'] and 'src/permission.rs:13:14' in log,
+            'Different direct raw-origin frontend boundary')
+        creusot.require_no_fatal_diagnostics(log, errors)
+        return finish(output, {'suite': label, 'status': 'OPEN_FRONTEND_RAW_DEREFERENCE',
+            'actual_exit': translated.returncode, 'generated_goals': 0,
+            'reason': reason, 'permission_export': False})
     kani.require(translated.returncode == 0, 'Actual raw-origin permission translation did not complete')
     root = output / 'verif/shared_tail_creusot_rlib/permission'
     expected = {'elements_origin/proof.json': 'vc_elements_origin'}
@@ -416,7 +429,7 @@ def permission_frontier():
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('action', choices=('all', *SUITES, 'body-control', 'moved', 'native', 'permission-frontier'), default='all', nargs='?')
+    parser.add_argument('action', choices=('all', *SUITES, 'body-control', 'moved', 'native', 'permission-direct', 'permission-frontier'), default='all', nargs='?')
     parser.add_argument('--probe-stage', type=Path, help=argparse.SUPPRESS)
     args = parser.parse_args()
     if args.probe_stage:
@@ -424,10 +437,10 @@ def main():
         raise RuntimeError('Changed product body admitted')
     with (kani.TEMP / '.shared-tail.lock').open('w') as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        actions = (*SUITES, 'body-control', 'moved', 'native', 'permission-frontier') if args.action == 'all' else (args.action,)
+        actions = (*SUITES, 'body-control', 'moved', 'native', 'permission-direct', 'permission-frontier') if args.action == 'all' else (args.action,)
         result = [qualify(action) if action in SUITES else body_control() if action == 'body-control'
                   else moved() if action == 'moved' else native() if action == 'native'
-                  else permission_frontier() for action in actions]
+                  else permission_frontier(action == 'permission-direct') for action in actions]
         print(json.dumps({'actual_driver_exit': 0, 'results': result}), flush=True)
 
 
