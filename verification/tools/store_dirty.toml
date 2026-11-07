@@ -1,0 +1,9 @@
+[files]
+"store-dirty/kani/observations.rs" = "6e673757135f1cd1af4f81a0dfaa7ef98952f3804f9052c9b92ef848eca4d8e7"
+"store-dirty/kani/positive.rs" = "fec75589cce2e245e5bc5889b65edc74adaa40ace0c1cfe6cc84d9502f34288c"
+"store-dirty/kani/scope.rs" = "ca5ab452798aa9648ad331826bdf9d9e6cb3d902c97c6ad4465b4de0862e68e3"
+"store-dirty/kani/storage.rs" = "f852d4f51c5fa31f3501c20bca644b76ac983358be083f212efaf8ef0ede020a"
+"store-dirty/kani/support.rs" = "77460906f5aac3d845953a4a37f41dd6a3374b1d306e41c40446f5466935c883"
+
+[suites.store-dirty-guard]
+"hylix::proofs::actual_public_write_guard_decodes_miss_and_holds_native_loan" = ["store-dirty/kani/positive.rs::actual_public_write_guard_decodes_miss_and_holds_native_loan", "store-dirty/kani/support.rs::guard_miss"]
