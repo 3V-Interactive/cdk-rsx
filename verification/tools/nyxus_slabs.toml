@@ -1,0 +1,23 @@
+schema = 1
+
+[files]
+"nyxus-slabs/headers.rs" = "eefc555a713166d73dac524b0e34444b745944a223a686ba9ee014d92fc877cd"
+"nyxus-slabs/kani.rs" = "d05272f61ac3109631daf23c110a4109e40143e77a79070f0e83b6a23c8a7caf"
+
+[suites.nyxus-slabs-link-heap]
+"transient::proofs::heap_prepend_actual_populated_header" = ["nyxus-slabs/headers.rs::prepend", "nyxus-slabs/kani.rs::heap_prepend_actual_populated_header"]
+
+[suites.nyxus-slabs-link-hinted]
+"transient::proofs::hinted_prepend_actual_populated_header" = ["nyxus-slabs/headers.rs::prepend", "nyxus-slabs/kani.rs::hinted_prepend_actual_populated_header"]
+
+[suites.nyxus-slabs-unlink-heap]
+"transient::proofs::heap_unlink_actual_head_middle_tail" = ["nyxus-slabs/headers.rs::unlink", "nyxus-slabs/kani.rs::heap_unlink_actual_head_middle_tail"]
+
+[suites.nyxus-slabs-unlink-hinted]
+"transient::proofs::hinted_unlink_actual_head_middle_tail" = ["nyxus-slabs/headers.rs::unlink", "nyxus-slabs/kani.rs::hinted_unlink_actual_head_middle_tail"]
+
+[suites.nyxus-slabs-head-negative]
+"transient::proofs::negative_prepend_forgets_existing_head" = ["nyxus-slabs/headers.rs::prepend", "nyxus-slabs/kani.rs::negative_prepend_forgets_existing_head"]
+
+[suites.nyxus-slabs-middle-negative]
+"transient::proofs::negative_unlink_retains_middle_edge" = ["nyxus-slabs/headers.rs::unlink", "nyxus-slabs/kani.rs::negative_unlink_retains_middle_edge"]
