@@ -4,7 +4,6 @@
 use creusot_std::{prelude::*,logic::FMap};
 use std::collections::HashMap;
 
-#[derive(Clone,Copy)]
 pub struct Segment {
     pub dirty_start: usize,
     pub dirty_end: usize,
@@ -32,7 +31,14 @@ pub fn coherent(map: FMap<Int,Segment>, dirty: Seq<u64>) -> bool {
 pub fn empty_relation_witness() {}
 
 #[check(ghost)]
-#[requires(coherent(map, dirty))]
+#[requires(coherent(*map, *dirty))]
 #[requires(0 <= i && i < dirty.len() && 0 <= j && j < dirty.len())]
 #[ensures(dirty[i] == dirty[j] ==> i == j)]
 pub fn inverse_is_injective(map: Snapshot<FMap<Int,Segment>>, dirty: Snapshot<Seq<u64>>, i: Int, j: Int) {}
+
+#[check(ghost)]
+#[ensures(coherent(FMap::<Int,Segment>::empty().insert(0,
+    Segment {dirty_start:1usize,dirty_end:3usize,dirty_position:0usize}).insert(512,
+    Segment {dirty_start:2usize,dirty_end:7usize,dirty_position:1usize}),
+    Seq::singleton(0u64).push_back(512u64)))]
+pub fn nonempty_relation_witness() {}
