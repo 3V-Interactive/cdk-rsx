@@ -13,8 +13,12 @@ SUITES={
     'unlink-hinted':('hinted_unlink_actual_head_middle_tail','unlink'),
     'head-negative':('negative_prepend_forgets_existing_head','prepend'),
     'middle-negative':('negative_unlink_retains_middle_edge','unlink'),
+    'owned-heap':('heap_full_partial_reuse_actual_owned_slot','owned_cycle'),
+    'owned-hinted':('hinted_full_partial_reuse_actual_owned_slot','owned_cycle'),
+    'owned-negative':('negative_full_partial_keeps_prior_head','owned_cycle'),
 }
-NEGATIVES={'head-negative':'NEGATIVE_CONTROL_NYXUS_SLAB_OLD_HEAD','middle-negative':'NEGATIVE_CONTROL_NYXUS_SLAB_MIDDLE_EDGE'}
+NEGATIVES={'head-negative':'NEGATIVE_CONTROL_NYXUS_SLAB_OLD_HEAD','middle-negative':'NEGATIVE_CONTROL_NYXUS_SLAB_MIDDLE_EDGE',
+    'owned-negative':'NEGATIVE_CONTROL_NYXUS_SLAB_FULL_PARTIAL_HEAD'}
 SCOPE=('native64 actual unchanged production Heap/HintedHeap link_slab/unlink_slab; four real distinct owned typed headers, '
     'arbitrary framed payload fields, all77 classes, ordinary domain0/all3 hinted domains, '
     'empty/populated prepend and singleton/head/middle/tail removal; symbolic queried exterior bins/reserved bytes; '
@@ -41,6 +45,7 @@ def snapshot():return {str(p.relative_to(ROOT)):kani.sha(p) for p in inputs()}
 
 def sources():
     tail=('\npub mod proofs { use super::*;\ninclude!('+json.dumps(str(PROOFS/'headers.rs'))+');\n'
+        'include!('+json.dumps(str(PROOFS/'owned.rs'))+');\n'
         '#[cfg(kani)] include!('+json.dumps(str(PROOFS/'kani.rs'))+');\n}\n')
     return {'main.rs':('extern crate core;mod allocation;mod transient;fn main(){}\n').encode(),
         'allocation.rs':ALLOCATION.read_bytes(),'transient.rs':SOURCE.read_bytes()+tail.encode()}

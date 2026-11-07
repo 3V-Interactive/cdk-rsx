@@ -62,3 +62,29 @@ fn negative_unlink_retains_middle_edge() {
     let removed=unlink::<3,2>(0,2,2,seed(),query::<3,2>());
     assert!(!removed,"NEGATIVE_CONTROL_NYXUS_SLAB_MIDDLE_EDGE");
 }
+
+#[kani::proof]
+#[kani::unwind(4)]
+fn heap_full_partial_reuse_actual_owned_slot() {
+    let index=kani::any::<u8>() as usize%28;let at=kani::any::<u8>() as usize%224;let value:u8=kani::any();
+    let restored=owned_cycle::<2,1>(0,index,at,value);
+    assert!(restored,"ordinary full partial full slot join retains the selected origin");
+    kani::cover!(index==0 && at==0,"first slot and overwritten user byte are reachable");
+    kani::cover!(index==27 && at==223,"last slot and unchanged tail byte are reachable");
+}
+#[kani::proof]
+#[kani::unwind(4)]
+fn hinted_full_partial_reuse_actual_owned_slot() {
+    let domain=kani::any::<u8>() as usize%3;let index=kani::any::<u8>() as usize%28;let at=kani::any::<u8>() as usize%224;let value:u8=kani::any();
+    let restored=owned_cycle::<3,2>(domain,index,at,value);
+    assert!(restored,"hinted full partial full slot join retains the recorded domain");
+    kani::cover!(domain==2 && index==27,"read-mostly last slot is reachable");
+    kani::cover!(domain==1 && index==0,"mixed first slot is reachable");
+    kani::cover!(domain==0 && at==223,"write-hot exterior tail is reachable");
+}
+#[kani::proof]
+#[kani::unwind(4)]
+fn negative_full_partial_keeps_prior_head() {
+    let prepended=owned_cycle::<3,2>(2,17,223,kani::any());
+    assert!(!prepended,"NEGATIVE_CONTROL_NYXUS_SLAB_FULL_PARTIAL_HEAD");
+}
