@@ -1,0 +1,15 @@
+entry_sha256 = "a20ca4bc19810bffec800b48373376fbf4f3292203a3d9b3a6ffdb085544242f"
+
+[fragments]
+declaration = "a17bb0d3f0854d09229f075d0fb0bd7c97b056ba5e01f197eba00a2013a51bfb"
+slice = "728c88cdd47265438fd17e2fab5cf01d65938a3647699cc98538cb3e1cd545ae"
+allocator = "4ff9eb9f01839c45455fe4afa539a398012d6a4c29bf6e19141c705121f1033c"
+resize = "e4f6415d137d6ae7faa44119d5f8137ea7cb4833e17f07fa8fe443a1ebeb4a3c"
+backend_allocate = "144f5a1ab90f285a2fc689ac4fb7ef79e6c0428ec936ca359e64d17f7862bdfa"
+backend_deallocate = "3b6e9d3489ef7b9b5dd239b693e99a9bef63583a425df5f19537aafb2d4ac7c1"
+backend_resize = "2e25ec182f4aaf081a4cbb444cf07df9d5b6468279e2948f0fcb3639d994ed6c"
+
+[files]
+"nyxus-allocator-entry/callers.rs" = "2aa07620d06a76a766cb05f8139ca54a8df5ceb33f68f02375238fd1f0d9b2a7"
+"nyxus-allocator-entry/context.rs" = "5ef73a77a65563e69daaad65b8b050e5ef36a63b5883cf1f0a17bf2bc7b12f1c"
+"nyxus-allocator-entry/harnesses.rs" = "d18122e325828956a6d09f2df0ad9fa6c71fa6a58c74afe3081fd4c170772c15"
