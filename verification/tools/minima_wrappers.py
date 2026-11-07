@@ -11,8 +11,15 @@ import subprocess
 import sys
 import tomllib
 import uuid
+import os
+import contextlib
+import functools
+import tempfile
 
 import checkpoint_seal
+import creusot
+import creusot_report
+import engine_copy
 import kani
 import run_receipt
 import minima_owner
@@ -42,6 +49,22 @@ SCOPE = ('native64 source-selected unchanged Shared/Arena/HylixMemory/ProviderLe
          'no arbitrary directory/physical allocation history, retained Nyxus origin, Wasm/IC or complete Minima theorem')
 
 
+BASE_ENVIRONMENT={'PATH':'/run/current-system/sw/bin:/usr/bin:/bin','LANG':'C.UTF-8','LC_ALL':'C.UTF-8',
+                  'TZ':'UTC','RUSTUP_AUTO_INSTALL':'0','GIT_CONFIG_NOSYSTEM':'1','GIT_CONFIG_GLOBAL':'/dev/null'}
+
+
+def controlled_helpers(function):
+    @functools.wraps(function)
+    def call(*args,**kwargs):
+        previous=dict(os.environ)
+        try:
+            os.environ.clear();os.environ.update(BASE_ENVIRONMENT)
+            return function(*args,**kwargs)
+        finally:
+            os.environ.clear();os.environ.update(previous)
+    return call
+
+
 def register():
     for suite, (_, names) in SUITES.items():
         kani.EXPECTED_HARNESSES['minima-wrappers-' + suite] = names
@@ -51,6 +74,7 @@ def register():
 
 def inputs():
     return list(dict.fromkeys([SOURCE,LIB,*MEMORY,SDK/'rust-toolchain.toml',MANIFEST,
+        *[creusot.PROOF_DIR/name for name in ('Cargo.toml','Cargo.lock','why3find.json')],
         *[p for p in (ROOT/'verification/tools').iterdir()
           if p.is_file() and p.suffix in ('.py','.toml','.nix','.patch')],
         *[p for p in PROOFS.rglob('*') if p.is_file()]]))
@@ -74,6 +98,10 @@ def manifest():
             text=text.replace(shape,'')
         kani.require(re.search(r'\bkani\s*::\s*(?:assume|stub|stub_verified|requires|ensures|modifies)\b',
                               text) is None, 'Minima wrappers unchecked assumption/stub or contract instrumentation')
+    others={str(p.relative_to(ROOT/'verification/proofs')) for p in PROOFS.rglob('*') if p.is_file() and p.parent.name!='kani'}
+    kani.require(set(data.get('other_files',{}))==others,'Minima other proof inventory changed')
+    for name,digest in data.get('other_files',{}).items():
+        kani.require(kani.sha(ROOT/'verification/proofs'/name)==digest,'Minima proof/support pin changed')
     return data
 
 
@@ -147,8 +175,9 @@ def directory(label):
 
 def proof_environment(output):
     base=kani.environment() # Read-only provision check; inherited values are not passed on.
-    env={name:base[name] for name in ('KANI_HOME','RUSTUP_HOME','RUSTUP_AUTO_INSTALL',
-        'RUSTC','CARGO','RUSTUP_TOOLCHAIN','PYTHONDONTWRITEBYTECODE')}
+    env=dict(BASE_ENVIRONMENT)
+    env.update({name:base[name] for name in ('KANI_HOME','RUSTUP_HOME','RUSTUP_AUTO_INSTALL',
+        'RUSTC','CARGO','RUSTUP_TOOLCHAIN','PYTHONDONTWRITEBYTECODE')})
     env.update(PATH=str(kani.KANI/'toolchain/bin')+':/run/current-system/sw/bin:/usr/bin:/bin',
         CARGO_HOME=str(kani.TEMP/'minima-wrappers-kani-cargo-home'),
         RUSTFLAGS='--edition=2024 -A dead_code --check-cfg=cfg(test)',
@@ -167,7 +196,7 @@ def validate_proof_declaration(metadata, output, suite):
     _, settings = proof_environment(output)
     kani.require(metadata['command'] == proof_command(output,suite) and metadata['cwd']==str(ROOT)
                  and metadata['environment'] == settings
-                 and metadata['manifest_sha256'] == kani.sha(MANIFEST),
+                 and metadata['manifest_sha256']==kani.sha(MANIFEST) and metadata['helper_environment']==BASE_ENVIRONMENT,
                  'Minima wrappers proof command/settings differ from canonical declaration')
 
 
@@ -194,6 +223,7 @@ def check_sources(paths, before, receipt, suite, output, tools):
     kani.kani_install.verify(tools, kani.TEMP)
 
 
+@controlled_helpers
 def run(suite):
     register()
     original=run_receipt.checkout(ROOT)
@@ -208,7 +238,7 @@ def run(suite):
     env, settings = proof_environment(output)
     argv = proof_command(output, suite)
     receipt = run_receipt.write(ROOT, output, {**original,'sources':before,'staged':files,'binaries':tools,'cwd':str(ROOT),
-        'scope': SCOPE, 'sourceFragments': fragments, 'suite': suite, 'command': list(map(str, argv)),
+        'scope':SCOPE,'helper_environment':dict(BASE_ENVIRONMENT), 'sourceFragments': fragments, 'suite': suite, 'command': list(map(str, argv)),
         'manifest_sha256': kani.sha(MANIFEST), 'environment': settings})
     print('MINIMA_WRAPPERS_RUN', suite, output, flush=True)
     with (output / 'run.log').open('w') as log:
@@ -222,6 +252,75 @@ def run(suite):
     return output, seal
 
 
+DIRECTORY_METHODS=('new','get','push','truncate')
+DIRECTORY_EXPECTED={'impl_PageDirectory/'+name+'/proof.json':'vc_'+name for name in DIRECTORY_METHODS}
+
+
+def directory_staged(suite):
+    source=SOURCE.read_text()
+    page=minima_owner.declaration(source,'struct Page {').replace('#[derive(Clone, Copy)]','#[derive(std::clone::Clone, Copy)]')
+    page_impl=complete_item(source,'impl Page {')
+    declaration=complete_item(source,'#[repr(C)]\nstruct PageDirectory')
+    directory=complete_item(source,'impl PageDirectory {')
+    constants=[line for line in source.splitlines() if line.startswith('const INLINE_PAGES:')]
+    kani.require(len(constants)==1,'directory inline geometry changed')
+    methods=[]
+    for name in DIRECTORY_METHODS:
+        original=complete_item(directory,'fn '+name+'(')
+        raw=original.replace('fn '+name+'(', 'fn '+name+'_source(',1)
+        checked=original
+        if suite=='erasure' and name=='push':checked=checked.replace('self.len += 1;','self.len += 2;')
+        attrs=(PROOFS/'creusot'/(name+'.attrs')).read_text()
+        if suite=='sequence-negative' and name=='get':attrs+='#[ensures(index == 0usize && self.len == 1usize ==> result == None)]\n'
+        methods+=['#[trusted]\n'+raw,attrs+checked]
+    body=('#![feature(allocator_api)]\n#![allow(dead_code,unused_imports)]\n#![deny(creusot::contractless_external_function)]\n'
+          '#[cfg(not(all(target_pointer_width="64",target_endian="little")))] compile_error!("native64 little-endian scope");\n'
+          'use creusot_std::{prelude::*,logic::Seq};use std::alloc::Global as Nyxus;\n'
+          'type RetainedVec<T>=Vec<T,Nyxus>;\n'+page+'\n'+page_impl+'\n'+constants[0]+'\n'+declaration
+          +'\nmod model;mod stdlib;\nimpl PageDirectory {\n'+'\n'.join(methods)+'\n}\n')
+    files={'src/lib.rs':body.encode(),**{'src/'+name:(PROOFS/'creusot'/name).read_bytes() for name in ('model.rs','stdlib.rs')}}
+    files.update({name:(creusot.PROOF_DIR/name).read_bytes() for name in ('Cargo.toml','Cargo.lock','why3find.json')})
+    return files
+
+
+def directory_environment(output):
+    identity=creusot.TOOL.resolve().name
+    env=dict(BASE_ENVIRONMENT)
+    env.update(PATH=str(creusot.TOOL/'bin')+':'+BASE_ENVIRONMENT['PATH'],CARGO_HOME=str(creusot.INSTALL/'cargo-home'),
+        CARGO_TARGET_DIR=str(creusot.INSTALL/'targets'/identity),XDG_CACHE_HOME=str(creusot.INSTALL/'cache'/identity),
+        XDG_CONFIG_HOME=str(creusot.INSTALL/'config'),TMPDIR=str(output/'temp'))
+    return env
+
+
+def directory_commands():
+    return [[str(creusot.TOOL/'bin/cargo-creusot'),'creusot','--erasure-check=error','--only=coma','--','--locked','--offline'],
+            [str(creusot.TOOL/'bin/cargo-creusot'),'creusot','--only=prove','-j','4','--','--locked','--offline']]
+
+
+@controlled_helpers
+def directory_run(suite):
+    original=run_receipt.checkout(ROOT)
+    paths=inputs();before=snapshot(paths);manifest()
+    creusot.validate_source();tools=creusot.validate_binaries()
+    output=directory('directory-'+suite);files=directory_staged(suite)
+    for name,data in files.items():
+        path=output/name;path.parent.mkdir(parents=True,exist_ok=True);path.write_bytes(data)
+    (output/'temp').mkdir()
+    env=directory_environment(output);commands=directory_commands()
+    receipt=run_receipt.write(ROOT,output,{**original,'sources':before,'staged':{name:kani.sha(output/name) for name in files},
+        'binaries':tools,'directory':suite,'commands':commands,'environment':env,'helper_environment':dict(BASE_ENVIRONMENT),
+        'cwd':str(output),'target':kani.PIN['target'],
+        'scope':'native64 arbitrary inline/spilled PageDirectory metadata sequence and vacant-inline representation invariant; actual source bodies and strict erasure; Global allocator origin and explicit Page Copy/Vec/slice standard leaves; no page ownership permission, Collection retirement, physical authority or Rc/RefCell refinement theorem'})
+    print('MINIMA_DIRECTORY_RUN',suite,output,flush=True)
+    code=engine_copy.process(output,'translate',commands[0],env,180)
+    receipt.verify();kani.require(snapshot(paths)==before,'directory input drift')
+    if code != 0:
+        print('MINIMA_DIRECTORY_TRANSLATION_BOUNDARY',code,output,flush=True)
+        return output,None
+    raise RuntimeError('Translation complete; declare independent inventory before proof search: '+str(output))
+
+
+@controlled_helpers
 def body_control():
     original=run_receipt.checkout(ROOT)
     paths,output=inputs(),directory('body-control')
@@ -246,7 +345,8 @@ def body_control():
     raise RuntimeError('Altered provider lease admitted')
 
 
-def audit(output, seal):
+@controlled_helpers
+def audit(output,seal):
     register()
     output = Path(output).resolve()
     metadata = json.loads((output / 'inputs.json').read_text())
@@ -278,7 +378,7 @@ def audit(output, seal):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('suite', choices=('all', 'body-control', 'audit', *SUITES), nargs='?', default='all')
+    parser.add_argument('suite', choices=('all','directory','sequence-negative','erasure','body-control','audit',*SUITES), nargs='?', default='all')
     parser.add_argument('--output', type=Path)
     parser.add_argument('--seal-sha256')
     args = parser.parse_args()
@@ -287,6 +387,9 @@ def main():
         if args.suite == 'audit':
             kani.require(args.output is not None and args.seal_sha256 is not None, 'Audit needs output and original seal SHA256')
             audit(args.output, args.seal_sha256)
+            return
+        if args.suite in ('directory','sequence-negative','erasure'):
+            directory_run(args.suite)
             return
         artifacts = []
         if args.suite in ('all', 'body-control'): artifacts.append(body_control())

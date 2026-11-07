@@ -18,3 +18,11 @@
 
 [suites.minima-wrappers-release-negative]
 "storage::proofs::negative_live_view_drop_releases_provider" = ["minima-wrappers/kani/phase.rs::negative_live_view_drop_releases_provider"]
+
+[other_files]
+"minima-wrappers/creusot/get.attrs" = "8e5364a1c3ee1488da5efbf6818cfe6854e7880a84272e792f534bcf6fcf9b9c"
+"minima-wrappers/creusot/model.rs" = "19a2f9a6d27a145ea3bb2c356f1f8879d3d4d13f61b1a28daf2df32f49ea6332"
+"minima-wrappers/creusot/new.attrs" = "0e1c25e87b5bb0ca9b3163db41f67cdfe9f5734b7d9b348e0da5fa195c88d135"
+"minima-wrappers/creusot/push.attrs" = "15c47fa3ce170de57ff56da6cbc6164e3a0b373c829625fd8af9df89780084ed"
+"minima-wrappers/creusot/stdlib.rs" = "744c119100cbfde3e3d6e2859fdefe7d557c344ea187d6db185aa362347a3c3e"
+"minima-wrappers/creusot/truncate.attrs" = "40a6ad54c38b46e3495431b0ba8c6bd1933840f8938c9c3a9509814fc2b362eb"

@@ -1,0 +1,5 @@
+#[erasure(Self::truncate_source)]
+#[requires(self.valid())]
+#[ensures((^self).valid())]
+#[ensures((^self).len@ == if len < self.len {len@} else {self.len@})]
+#[ensures((^self).contents() == self.contents().subsequence(0, if len < self.len {len@} else {self.len@}))]

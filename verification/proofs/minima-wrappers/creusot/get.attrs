@@ -1,0 +1,6 @@
+#[erasure(Self::get_source)]
+#[requires(self.valid())]
+#[ensures(match result {
+    Some(page) => index@ < self.len@ && *page == self.contents()[index@],
+    None => self.len@ <= index@
+})]
