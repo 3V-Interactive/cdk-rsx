@@ -281,14 +281,10 @@ def directory_staged(suite):
         raw=normalized.replace('fn '+name+'(', 'fn '+name+'_source(',1)
         checked=normalized
         if name=='truncate':
-            opening=checked.index('{')
-            checked=checked[:opening+1]+'\n        let old = snapshot!(*self);'+checked[opening+1:]
-            end=checked.rfind('}')
-            cuts='''
-        proof_assert!(self.rest@.len() == if self.len@ < INLINE_PAGES@ {0} else {self.len@-INLINE_PAGES@});
-        proof_assert!(forall<i> self.len@ <= i && i < INLINE_PAGES@ ==> self.inline@[i] == Page::EMPTY);
-'''
-            checked=checked[:end]+cuts+checked[end:]
+            anchor='            self.len = len;'
+            cuts='\n            proof_assert!(self.rest@.len() == if self.len@ < INLINE_PAGES@ {0} else {self.len@-INLINE_PAGES@});\n            proof_assert!(forall<i> self.len@ <= i && i < INLINE_PAGES@ ==> self.inline@[i] == Page::EMPTY);\n'
+            kani.require(checked.count(anchor)==1,'truncate proof cut anchor changed')
+            checked=checked.replace(anchor,anchor+cuts)
         if suite=='erasure' and name=='push':checked=checked.replace('self.len += 1;','self.len += 2;')
         attrs=(PROOFS/'creusot'/(name+'.attrs')).read_text()
         if suite=='sequence-negative' and name=='get':attrs+='#[ensures(index == 0usize && self.len == 1usize ==> result == None)]\n'
