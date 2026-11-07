@@ -1,8 +1,8 @@
 [files]
 "store-childmap/kani/map.rs" = "a39992dfd8953c6aa2cf895ce10a1896a4183f0c28314d4a4387caf43c0c6c13"
 "store-childmap/kani/negative.rs" = "f2a789acdf5dbdd412b59d9e45dfe76000f8cccdfa089f259ae10c1951616748"
-"store-childmap/kani/positive.rs" = "71476ca4dfc4d5472a9a203ed387e30a43df3b1ef6a086a3e5936553df9fa145"
-"store-childmap/kani/support.rs" = "ef4d189b882ee98bfc04e86e4b4211db82db23a98db672320f3d8eda03235d3f"
+"store-childmap/kani/positive.rs" = "632093cd8bd5245cbdf796c80ef1d1ab8a34cd316cbb8abb6491060853baf701"
+"store-childmap/kani/support.rs" = "9a2918bc73bfd5d16ada978e66504369c6529798b348ef8b61828332bc89127b"
 
 [suites.store-childmap-take]
 "proofs::actual_take_first_moves_owning_key_and_detaches_exact_child" = ["store-childmap/kani/positive.rs::actual_take_first_moves_owning_key_and_detaches_exact_child", "store-childmap/kani/support.rs::take", "store-childmap/kani/support.rs::check_payloads", "store-childmap/kani/map.rs::fixture_seed"]

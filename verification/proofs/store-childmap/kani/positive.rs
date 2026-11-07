@@ -17,7 +17,7 @@ fn actual_bounded_clear_detaches_exact_prefix_and_frames_sibling() {
 #[kani::proof]
 #[kani::unwind(4)]
 fn actual_borrow_refusal_preserves_populated_child_map() {
-    let (directory,store)=backend::fixture_store(31,4);let scene=Scene::new(&store,91);
+    let (directory,store)=backend::fixture_store(31,4);let scene=Scene::new(&store,91,2);
     let cx=std::mem::ManuallyDrop::new(scope::Context::fixture_new(&store));
     cx.fixture_transition(|scope|{
         let take=scene.map().fixture_shared(||scene.map().take_first(scope));
