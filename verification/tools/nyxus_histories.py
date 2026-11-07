@@ -6,6 +6,7 @@ import datetime
 import fcntl
 import hashlib
 import json
+import math
 import os
 import re
 import signal
@@ -36,7 +37,7 @@ EXPECTED.update({'lists/' + name + '/proof.json': 'vc_' + name for name in
     ('owning_prepend', 'populated_witness', 'empty_witness')})
 EXPECTED['lists/impl_AllocatorHeap/link_page_checked/proof.json'] = 'vc_link_page_checked'
 ORIGINAL = {}
-SCOPE = ('UNQUALIFIED feasibility probe: actual isolated live_spans increment/decrement statements, '
+SCOPE = ('native64 little-endian conditional Perm-based component for isolated live_spans increment/decrement statements, '
     'generic noncopy supplied byte-capability map and issued-identity metadata ledger; '
     'caller count==metadata.len premise, no authoritative all-outstanding-ticket invariant; checked owning two-cell caller; '
     'one actual page-bin prepend with supplied distinct new/header permissions and opaque tail; '
@@ -76,6 +77,8 @@ ERASURES = {
 }
 FRONTIERS = ('raw-source-open', 'raw-place-open')
 PROOF_ACTIONS = ('kernel', *SEMANTICS, *ERASURES, 'ticket-move', *FRONTIERS)
+ACTIONS = (*KANI_SUITES, *PROOF_ACTIONS, 'source-control', 'native')
+NATIVE64 = '#[cfg(not(all(target_pointer_width="64",target_endian="little")))] compile_error!("native64 little-endian required");\n'
 
 
 def pinned(): return tomllib.loads(PIN.read_text())
@@ -158,7 +161,7 @@ def sources(action='kernel'):
         bodies[name] = (annotation + 'unsafe fn ' + name
             + '(page: *mut PageHeader) { unsafe { ' + statement + ' } }\n')
     link = provider_resource.complete_item(raw, '    unsafe fn link_page(') if action == 'raw-place-open' else link_projection(raw)
-    root = ('#![allow(dead_code,unused_imports)]\nuse core::ptr;\n' + constants + '\n' + header + '\n'
+    root = ('#![allow(dead_code,unused_imports)]\n' + NATIVE64 + 'use core::ptr;\n' + constants + '\n' + header + '\n'
         + '#[repr(C, align(16))]\n' + provider_resource.complete_item(raw, 'struct Slab {') + '\n'
         + heap_projection(raw) + '\n'
         + constant(raw, 'pub type Heap =') + '\n' + ''.join(bodies.values())
@@ -191,13 +194,21 @@ def declaration(output, action='kernel'):
             'ledger', '--only=coma', '--', '--locked', '--offline'],
         [str(creusot.TOOL / 'bin/cargo-creusot'), 'creusot', '--only=prove', '-j', '1',
             'ledger', '--', '--locked', '--offline']]
-    if action in ERASURES or action in FRONTIERS or action == 'ticket-move': commands = commands[:1]
-    return {'scope': SCOPE, 'commands': commands, 'cwd': str(output), 'environment': env, 'target': kani.PIN['target'],
+    short = action in ERASURES or action in FRONTIERS or action == 'ticket-move'
+    if short: commands = commands[:1]
+    scope = SCOPE
+    if action == 'raw-source-open':
+        scope = 'OPEN diagnostic: actual original raw counter body without contracts/body suppression; expected frontend raw-dereference rejection; no semantic export'
+    elif action == 'raw-place-open':
+        scope = 'OPEN diagnostic: direct original indexed assignment-place comparison; contractless uncalled raw bodies, supplied Perms, field-label-only projection; no semantic export'
+    projection = ('DIRECT original indexed LHS; only partial->partial_heads field-label reverse checked'
+        if action == 'raw-place-open' else 'one link_page raw LHS local and partial->partial_heads field label; exact reverses checked')
+    return {'scope': scope, 'commands': commands, 'cwd': str(output), 'environment': env, 'target': kani.PIN['target'],
         'execution_profile': {'kind': 'history-permission-component', 'action': action, 'why3_seconds': 5.0, 'why3_depth': 6,
             'jobs': 1, 'strict_erasure': True, 'cargo_configuration': 'absent in CARGO_HOME and cwd ancestors',
             'raw_source_bridge': 'OPEN raw frontend and direct indexed-place erasure; no-contract targets uncalled/erasure-only',
-            'source_projection': 'one link_page raw LHS local and partial->partial_heads field label; exact reverses checked',
-            'process_seconds': [180, 240], 'process_group': 'private session; kill group on deadline',
+            'source_projection': projection,
+            'process_seconds': [180] if short else [180, 240], 'process_group': 'private session; kill group on deadline',
             'expected': EXPECTED, 'originals': ORIGINAL}}
 
 
@@ -279,7 +290,7 @@ def probe(action='kernel'):
         kani.require(before == snapshot() and tools == creusot.validate_binaries(), 'History probe inputs changed')
         validate(output, json.loads(receipt.original), action)
     unchanged()
-    print('UNQUALIFIED_HISTORY_PROBE', output, flush=True)
+    print('Nyxus history', action, output, flush=True)
     translation = execute(profile['commands'][0], profile['cwd'], profile['environment'],
         profile['execution_profile']['process_seconds'][0], output / 'translate.log')
     (output / 'execution.json').write_text(json.dumps({'translation': translation}) + '\n')
@@ -287,8 +298,9 @@ def probe(action='kernel'):
     if action in ERASURES or action in FRONTIERS or action == 'ticket-move':
         kani.require(not translation['timed_out'], 'Translation control timed out')
         validate_translation_control(output, action, translation['actual_exit'])
-        print('UNQUALIFIED_EXPECTED_TRANSLATION_EXIT', action, translation['actual_exit'], flush=True)
-        return
+        result = {'suite': action, 'actual_exit': translation['actual_exit']}
+        result.update(frontier='OPEN' if action in FRONTIERS else 'designated rejection')
+        return seal(output, result)
     kani.require(translation['actual_exit'] == 0 and not translation['timed_out'], 'History strict translation failed')
     creusot.require_no_fatal_diagnostics((output / 'translate.log').read_text(), ())
     root = output / 'verif/nyxus_histories_rlib'
@@ -311,7 +323,8 @@ def probe(action='kernel'):
         kani.require(proof['actual_exit'] == 0, 'History component proof remained open')
         creusot.require_no_fatal_diagnostics((output / 'prove.log').read_text(), ())
         summary = creusot_report.validate_directory(root / 'ledger', inventory, expected=EXPECTED)
-    print('UNQUALIFIED_COMPONENT_ONLY', action, summary, flush=True)
+    return seal(output, {'suite': action, 'translation_exit': translation['actual_exit'],
+        'actual_exit': proof['actual_exit'], 'summary': summary, 'raw_source_bridge': 'OPEN'})
 
 
 def counter_sources():
@@ -324,7 +337,7 @@ def counter_sources():
     for name, statement in (('issue_counter', '(*page).live_spans += 1;'), ('return_counter', '(*page).live_spans -= 1;')):
         kani.require(raw.count(statement) == 1, 'Changed counter body')
         targets += 'unsafe fn ' + name + '(page:*mut PageHeader){unsafe{' + statement + '}}\n'
-    root = ('#![allow(dead_code,unexpected_cfgs)]\nuse core::ptr;\n' + constants + '\n' + header + '\n'
+    root = ('#![allow(dead_code,unexpected_cfgs)]\n' + NATIVE64 + 'use core::ptr;\n' + constants + '\n' + header + '\n'
         + targets + 'mod witness { include!(' + json.dumps(str(PROOFS / 'kani.rs')) + '); }\nfn main(){}\n')
     return {'main.rs': root.encode()}
 
@@ -355,7 +368,7 @@ def native_sources():
     body = PRODUCT.read_bytes()
     kani.require(kani.sha(PRODUCT) == pinned()['product_sha256'], 'Native actual source changed')
     appended = b'\npub mod native_cases { include!("native_fixture.rs"); }\n'
-    main = ('#![feature(allocator_ext)]\n#![allow(dead_code)]\nextern crate core;\n'
+    main = ('#![feature(allocator_ext)]\n#![allow(dead_code)]\n' + NATIVE64 + 'extern crate core;\n'
         'mod allocation;\nmod transient;\nfn main(){transient::native_cases::native_all();}\n')
     return {'main.rs': main.encode(), 'transient.rs': body + appended,
         'allocation.rs': PRODUCT.with_name('allocation.rs').read_bytes(), 'native_fixture.rs': (PROOFS / 'native.rs').read_bytes()}
@@ -415,7 +428,7 @@ def counter_probe(action):
         kani.require(before == snapshot(), 'Counter sources/imports changed')
         validate_simple(output, json.loads(receipt.original), action)
     unchanged(); kani.environment()
-    print('UNQUALIFIED_COUNTER_PROBE', output, flush=True)
+    print('Nyxus counter', action, output, flush=True)
     result = execute(profile['commands'][0], profile['cwd'], profile['environment'], 90, output / 'run.log')
     (output / 'execution.json').write_text(json.dumps(result) + '\n')
     unchanged(); kani.kani_install.verify(tool, kani.TEMP)
@@ -424,7 +437,9 @@ def counter_probe(action):
     kani.EXPECTED_HARNESSES[suite] = {harness}
     if action == 'counter-negative': kani.NEGATIVE_CONTROLS[suite] = NEGATIVE
     summary = kani.validate_run(output, suite, result['actual_exit'], manifest=manifest)
-    print('UNQUALIFIED_COUNTER_ONLY', summary, flush=True)
+    clauses = kani_obligations.required(suite, {harness}, manifest=manifest)
+    return seal(output, {'suite': action, 'actual_exit': result['actual_exit'], 'summary': summary,
+        'authored_obligations': len(clauses[harness])})
 
 
 def native_probe():
@@ -448,7 +463,7 @@ def native_probe():
         kani.require(before == snapshot(native=True) and compiler == native_compiler(), 'Native source/tool closure changed')
         validate_simple(output, json.loads(receipt.original), 'native')
     unchanged()
-    print('UNQUALIFIED_NATIVE_PROBE', output, flush=True)
+    print('Nyxus native', output, flush=True)
     results = []
     for index, (command, seconds) in enumerate(zip(profile['commands'], [180, 30])):
         result = execute(command, profile['cwd'], profile['environment'], seconds, output / ('compile.log' if index == 0 else 'run.log'))
@@ -459,19 +474,288 @@ def native_probe():
         if index == 0: artifact = native_witness.executable_hash(output / 'witness')
     kani.require((output / 'run.log').read_text() == 'NYXUS_HISTORY_ACTUAL_NATIVE_OK\n', 'Wrong actual native witness')
     native_witness.executable_hash(output / 'witness', artifact)
-    print('UNQUALIFIED_NATIVE_ONLY', {'exits': [r['actual_exit'] for r in results], 'artifact_sha256': artifact}, flush=True)
+    creusot.require_no_fatal_diagnostics((output / 'compile.log').read_text(), ())
+    return seal(output, {'suite': 'native', 'actual_exits': [r['actual_exit'] for r in results],
+        'artifact_sha256': artifact, 'histories': 16})
+
+
+def component_declaration(action, output):
+    if action in PROOF_ACTIONS: return declaration(output, action)
+    if action in KANI_SUITES: return counter_declaration(action, output)
+    if action == 'native': return native_declaration(output)
+    if action == 'source-control':
+        python = str(Path('/run/current-system/sw/bin/python3').resolve())
+        return {'scope': 'independent child rejects an altered selected original counter body before compilation',
+            'commands': [[python, str(Path(__file__)), '--probe-source', str(output)]], 'cwd': str(ROOT),
+            'environment': {'PATH': BASE_PATH, 'LC_ALL': 'C', 'LANG': 'C', 'TZ': 'UTC',
+                'PYTHONDONTWRITEBYTECODE': '1', 'RUSTUP_AUTO_INSTALL': '0'}, 'target': kani.PIN['target'],
+            'execution_profile': {'kind': 'source-correspondence-child', 'process_seconds': [30],
+                'process_group': 'private session; kill group on deadline'}}
+    kani.require(action == 'cohort', 'Unknown component declaration')
+    return {'scope': 'separate conditional supplied-permission/identity-metadata counter kernel, local prepend, native complements and controls; complete allocator history/raw semantic bridge OPEN',
+        'commands': [], 'cwd': str(ROOT), 'environment': {}, 'target': kani.PIN['target'],
+        'execution_profile': {'kind': 'artifact-aggregation', 'components': list(ACTIONS)}}
+
+
+def component_sources(action, output):
+    if action in PROOF_ACTIONS: return sources(action)
+    if action in KANI_SUITES: return counter_sources()
+    if action == 'native': return native_sources()
+    if action == 'source-control':
+        files = sources()
+        old, new = b'(*page).live_spans += 1;', b'(*page).live_spans += 2;'
+        kani.require(files['src/lib.rs'].count(old) == 1, 'Source control anchor changed')
+        files['src/lib.rs'] = files['src/lib.rs'].replace(old, new)
+        return files
+    kani.require(action == 'cohort', 'Unknown component stage')
+    mapping = json.loads((output / 'cohort-map.json').read_text())
+    entries = []
+    for item in mapping['results']:
+        directory = Path(item['output'])
+        metadata = json.loads((directory / 'inputs.json').read_text())
+        record = checkpoint_seal.verify(directory, item['seal_sha256'], factory=mapping['factory'],
+            sdk=mapping['sdk'], tools=metadata['binaries'])
+        entries.append({**record['qualification'], 'output': str(directory), 'seal_sha256': item['seal_sha256']})
+    value = {'factory': mapping['factory'], 'sdk': mapping['sdk'], 'factory_status': '', 'sdk_status': '', 'results': entries}
+    return {'cohort-map.json': (json.dumps(value, indent=2) + '\n').encode()}
+
+
+def validate_component(output, metadata, action):
+    profile = component_declaration(action, output)
+    keys = set(profile)
+    kani.require(set(metadata) & (keys | {'command'}) == keys and all(metadata[k] == v for k,v in profile.items()),
+        'Canonical complete history component profile differs')
+    files = component_sources(action, output)
+    kani.require(metadata['staged'] == {k: hashlib.sha256(v).hexdigest() for k,v in files.items()}
+        and all(run_receipt.regular(output / k) and (output / k).read_bytes() == v for k,v in files.items()),
+        'Canonical complete history component stage differs')
+    if action in PROOF_ACTIONS or action == 'source-control':
+        actual = {p.relative_to(output).as_posix() for p in (output / 'src').rglob('*') if p.is_file()}
+        kani.require(actual == {k for k in files if k.startswith('src/')}
+            and not any(p.is_symlink() for p in (output / 'src').rglob('*'))
+            and not any((output / name).exists() or (output / name).is_symlink()
+                for name in ('.cargo', 'build.rs', 'tests', 'examples', 'benches')), 'Unlisted history source input')
+        # Source controls invoke Python, not Cargo; retain the same project/config boundary.
+        home = creusot.INSTALL / 'cargo-home'
+        candidates = [home / name for name in ('config', 'config.toml')]
+        candidates += [base / '.cargo' / name for base in (output, *output.parents) for name in ('config', 'config.toml')]
+        kani.require(not any(p.exists() or p.is_symlink() for p in candidates), 'Unlisted effective Cargo configuration')
+    elif action != 'cohort':
+        kani.require({p.name for p in output.glob('*.rs')} == set(files), 'Unlisted standalone Rust input')
+
+
+def verify_execution(record, profile, index):
+    keys = {'argv', 'cwd', 'environment', 'seconds_limit', 'timed_out', 'actual_exit', 'elapsed_seconds'}
+    kani.require(set(record) == keys and record['argv'] == profile['commands'][index]
+        and record['cwd'] == str(Path(profile['cwd']).resolve()) and record['environment'] == profile['environment']
+        and record['seconds_limit'] == profile['execution_profile']['process_seconds'][index]
+        and type(record['timed_out']) is bool and not record['timed_out'] and type(record['actual_exit']) is int
+        and type(record['elapsed_seconds']) in (int, float) and math.isfinite(record['elapsed_seconds'])
+        and record['elapsed_seconds'] >= 0, 'Original actual execution record differs or timed out')
+
+
+def validate_execution_stages(output, profile, action):
+    execution = json.loads((output / 'execution.json').read_text())
+    if action in PROOF_ACTIONS:
+        short = action in ERASURES or action in FRONTIERS or action == 'ticket-move'
+        keys = {'translation'} if short else {'translation', 'proof'}
+        kani.require(type(execution) is dict and set(execution) == keys, 'Complete original process-stage inventory differs')
+        for index, key in enumerate(('translation',) if short else ('translation', 'proof')):
+            verify_execution(execution[key], profile, index)
+    elif action == 'native':
+        kani.require(type(execution) is list and len(execution) == 2, 'Complete original native-stage inventory differs')
+        for index, record in enumerate(execution): verify_execution(record, profile, index)
+    else: verify_execution(execution, profile, 0)
+    return execution
+
+
+def seal(output, result, external=None):
+    metadata = json.loads((output / 'inputs.json').read_text())
+    validate_component(output, metadata, result['suite'])
+    if result['suite'] != 'cohort':
+        validate_execution_stages(output, component_declaration(result['suite'], output), result['suite'])
+    (output / 'accepted.json').write_text(json.dumps(result, indent=2) + '\n')
+    digest = checkpoint_seal.capture(output, kind='nyxus-histories-batch12', qualification=result, external=external)
+    record = {**result, 'output': str(output), 'seal_sha256': digest}
+    print(json.dumps(record), flush=True)
+    return record
+
+
+def source_control():
+    original, before = run_receipt.checkout(ROOT), snapshot()
+    output = kani.TEMP / ('nyxus-histories-' + datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%SZ')
+        + '-source-control-' + uuid.uuid4().hex[:8])
+    output.mkdir()
+    action = 'source-control'
+    files, profile = component_sources(action, output), component_declaration(action, output)
+    write_sources(output, files)
+    python = profile['commands'][0][0]
+    tools = {'python': {'path': python, 'sha256': kani.sha(Path(python))}}
+    receipt = run_receipt.write(ROOT, output, {**original, 'sources': before, 'suite': action,
+        'staged': {k: kani.sha(output / k) for k in files}, 'binaries': tools, **profile})
+    receipt.verify(); validate_component(output, json.loads(receipt.original), action)
+    result = execute(profile['commands'][0], profile['cwd'], profile['environment'], 30, output / 'run.log')
+    (output / 'execution.json').write_text(json.dumps(result) + '\n')
+    receipt.verify(); validate_component(output, json.loads(receipt.original), action)
+    kani.require(before == snapshot() and kani.sha(Path(python)) == tools['python']['sha256'], 'Source control closure changed')
+    verify_execution(result, profile, 0)
+    kani.require(result['actual_exit'] == 1 and (output / 'run.log').read_text()
+        == 'Nyxus histories refused: Changed original source body\n', 'Different independent source refusal')
+    return seal(output, {'suite': action, 'actual_exit': 1})
+
+
+def cohort(results):
+    original = run_receipt.checkout(ROOT)
+    output = kani.TEMP / ('nyxus-histories-' + datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%SZ')
+        + '-cohort-' + uuid.uuid4().hex[:8])
+    output.mkdir()
+    tools, external = {}, {}
+    for result in results:
+        directory = Path(result['output'])
+        metadata = json.loads((directory / 'inputs.json').read_text())
+        kani.require(metadata['factory'] == original['factory'] and metadata['sdk'] == original['sdk'], 'Mixed history producer identities')
+        tools[result['suite']] = metadata['binaries']
+        external[str(directory / checkpoint_seal.NAME)] = result['seal_sha256']
+    (output / 'cohort-map.json').write_text(json.dumps({**original, 'results': results}, indent=2) + '\n')
+    receipt = run_receipt.write(ROOT, output, {**original, 'sources': snapshot(native=True),
+        'staged': {'cohort-map.json': kani.sha(output / 'cohort-map.json')}, 'binaries': tools,
+        **component_declaration('cohort', output)})
+    receipt.verify()
+    return seal(output, {'suite': 'cohort', 'components': len(ACTIONS), 'actual_driver_exit': 0,
+        'full_allocator_history': 'OPEN', 'raw_source_bridge': 'OPEN'}, external)
+
+
+def reinventory(output):
+    saved = json.loads((output / 'goal-inventory.json').read_text())
+    root = output / 'verif/nyxus_histories_rlib'
+    loads = [creusot.TOOL / 'share/why3find/packages/creusot']
+    files = (creusot.TOOL / 'bin/why3', creusot.TOOL / 'creusot_why3.conf')
+    before = creusot_report.input_hashes((root, *loads), files)
+    kani.require(before == saved['inputs'], 'Original history translation/import closure differs')
+    audit_dir = kani.TEMP / ('nyxus-histories-audit-' + uuid.uuid4().hex)
+    audit_dir.mkdir()
+    goals, originals = {}, {}
+    for source in sorted(root.rglob('*.coma')):
+        checked = source.is_relative_to(root / 'ledger')
+        relative = source.relative_to(root)
+        printed = audit_dir / relative.with_suffix('.why')
+        printed.parent.mkdir(parents=True, exist_ok=True)
+        argv = [str(files[0]), 'prove', '--print-theory', '--config=' + str(files[1]),
+            '--warn-off=unused_variable,axiom_abstract,clone_not_abstract']
+        for path in loads: argv += ['-L', str(path)]
+        argv += [str(source)]
+        # A fresh read-only goal print; its original solver reports are untouched.
+        profile = declaration(output)
+        with printed.open('w') as stdout, printed.with_suffix('.log').open('w') as stderr:
+            result = subprocess.run(argv, cwd=output, env=profile['environment'], stdout=stdout, stderr=stderr, timeout=60)
+        kani.require(result.returncode == 0, 'Fresh original history goal enumeration failed')
+        names = creusot_report.theory_goals(printed.read_text())
+        if checked and names:
+            goals[(source.relative_to(root / 'ledger').with_suffix('') / 'proof.json').as_posix()] = sorted(names)
+        elif not checked: originals[relative.as_posix()] = sorted(names)
+    kani.require(goals == saved['goals'] and originals == saved['originals'] == ORIGINAL
+        and set(goals) == set(EXPECTED), 'Independent complete history goal inventory differs')
+    kani.require(before == creusot_report.input_hashes((root, *loads), files), 'History imports changed during audit')
+    return goals
+
+
+def audit(output, digest, *, factory, sdk):
+    output = Path(output)
+    metadata = json.loads((output / 'inputs.json').read_text())
+    record = checkpoint_seal.verify(output, digest, factory=factory, sdk=sdk, tools=metadata['binaries'])
+    action = record['qualification']['suite']
+    kani.require(metadata.get('factory_status') == metadata.get('sdk_status') == '', 'Original producer was not clean')
+    kani.require(metadata['sources'] == snapshot(native=action in ('native', 'cohort')), 'Original history source/import closure differs')
+    validate_component(output, metadata, action)
+    kani.require(json.loads((output / 'accepted.json').read_text()) == record['qualification'], 'Original accepted history result differs')
+    profile = component_declaration(action, output)
+    if action == 'cohort':
+        mapping = json.loads((output / 'cohort-map.json').read_text())
+        kani.require(mapping['factory'] == factory and mapping['sdk'] == sdk and len(mapping['results']) == len(ACTIONS)
+            and {r['suite'] for r in mapping['results']} == set(ACTIONS), 'Incomplete history cohort population')
+        expected = {'suite': 'cohort', 'components': len(ACTIONS), 'actual_driver_exit': 0,
+            'full_allocator_history': 'OPEN', 'raw_source_bridge': 'OPEN'}
+        kani.require(record['qualification'] == expected, 'Different aggregate history result')
+        return [audit(r['output'], r['seal_sha256'], factory=factory, sdk=sdk) for r in mapping['results']]
+    execution = validate_execution_stages(output, profile, action)
+    if action in PROOF_ACTIONS:
+        creusot.validate_source()
+        kani.require(metadata['binaries'] == creusot.validate_binaries(), 'Original Creusot tools differ')
+        verify_execution(execution['translation'], profile, 0)
+        translation = execution['translation']['actual_exit']
+        if action in ERASURES or action in FRONTIERS or action == 'ticket-move':
+            kani.require(set(execution) == {'translation'}, 'Unexpected control proof stage')
+            validate_translation_control(output, action, translation)
+            expected = {'suite': action, 'actual_exit': translation,
+                'frontier': 'OPEN' if action in FRONTIERS else 'designated rejection'}
+        else:
+            kani.require(set(execution) == {'translation', 'proof'} and translation == 0, 'Incomplete original history phases')
+            creusot.require_no_fatal_diagnostics((output / 'translate.log').read_text(), ())
+            verify_execution(execution['proof'], profile, 1)
+            code, inventory = execution['proof']['actual_exit'], reinventory(output)
+            root = output / 'verif/nyxus_histories_rlib/ledger'
+            if action in SEMANTICS:
+                name = SEMANTICS[action][3]
+                creusot.require_logical_rejection((output / 'prove.log').read_text(), code, 'vc_' + name.rsplit('/',1)[-1])
+                summary = creusot_report.validate_negative_directory(root, inventory, EXPECTED, name + '/proof.json')
+            else:
+                kani.require(code == 0, 'Original history kernel failed')
+                creusot.require_no_fatal_diagnostics((output / 'prove.log').read_text(), ())
+                summary = creusot_report.validate_directory(root, inventory, expected=EXPECTED)
+            expected = {'suite': action, 'translation_exit': translation, 'actual_exit': code,
+                'summary': summary, 'raw_source_bridge': 'OPEN'}
+    elif action in KANI_SUITES:
+        kani.kani_install.verify(metadata['binaries'], kani.TEMP)
+        verify_execution(execution, profile, 0)
+        code, key = execution['actual_exit'], 'nyxus-histories-' + action
+        name, manifest = 'witness::' + KANI_SUITES[action], counter_manifest(action)
+        kani.EXPECTED_HARNESSES[key] = {name}
+        if action == 'counter-negative': kani.NEGATIVE_CONTROLS[key] = NEGATIVE
+        summary = kani.validate_run(output, key, code, manifest=manifest)
+        clauses = kani_obligations.required(key, {name}, manifest=manifest)
+        expected = {'suite': action, 'actual_exit': code, 'summary': summary, 'authored_obligations': len(clauses[name])}
+    elif action == 'native':
+        kani.require(metadata['binaries']['compiler'] == native_compiler(), 'Original native compiler/sysroot differs')
+        kani.require(all(kani.sha(Path(path)) == sha for path,sha in metadata['binaries']['environment_sources'].items()),
+            'Original supplied SDK environment differs')
+        kani.require(type(execution) is list and len(execution) == 2, 'Incomplete actual native phases')
+        for index, result in enumerate(execution):
+            verify_execution(result, profile, index)
+            kani.require(result['actual_exit'] == 0, 'Original actual native failure')
+        creusot.require_no_fatal_diagnostics((output / 'compile.log').read_text(), ())
+        kani.require((output / 'run.log').read_text() == 'NYXUS_HISTORY_ACTUAL_NATIVE_OK\n', 'Wrong original actual native output')
+        artifact = native_witness.executable_hash(output / 'witness', record['qualification']['artifact_sha256'])
+        expected = {'suite': 'native', 'actual_exits': [0, 0], 'artifact_sha256': artifact, 'histories': 16}
+    else:
+        kani.require(action == 'source-control', 'Unknown original component')
+        verify_execution(execution, profile, 0)
+        python = profile['commands'][0][0]
+        kani.require(metadata['binaries'] == {'python': {'path': python, 'sha256': kani.sha(Path(python))}}
+            and execution['actual_exit'] == 1 and (output / 'run.log').read_text()
+            == 'Nyxus histories refused: Changed original source body\n', 'Different original source control')
+        expected = {'suite': action, 'actual_exit': 1}
+    kani.require(record['qualification'] == expected, 'Original complete history qualification differs')
+    return {'suite': action, 'reconsumed': True, 'source': factory, 'seal_sha256': digest}
 
 
 if __name__ == '__main__':
     try:
         parser = argparse.ArgumentParser(description=__doc__)
-        parser.add_argument('action', choices=(*PROOF_ACTIONS, *KANI_SUITES, 'native'), nargs='?', default='kernel')
+        parser.add_argument('action', choices=(*ACTIONS, 'all'), nargs='?', default='all')
+        parser.add_argument('--probe-source', type=Path, help=argparse.SUPPRESS)
         args = parser.parse_args()
+        if args.probe_source:
+            kani.require(all(run_receipt.regular(args.probe_source / name) and (args.probe_source / name).read_bytes() == data
+                for name,data in sources().items()), 'Changed original source body')
+            raise RuntimeError('Changed original source was accepted')
         with (creusot.TEMP / '.nyxus-histories.lock').open('w') as lease:
             fcntl.flock(lease, fcntl.LOCK_EX | fcntl.LOCK_NB)
-            if args.action in KANI_SUITES: counter_probe(args.action)
-            elif args.action == 'native': native_probe()
-            else: probe(args.action)
+            results = []
+            for action in ACTIONS if args.action == 'all' else (args.action,):
+                results.append(counter_probe(action) if action in KANI_SUITES else native_probe() if action == 'native'
+                    else source_control() if action == 'source-control' else probe(action))
+            aggregate = cohort(results) if args.action == 'all' else None
+            print(json.dumps({'actual_driver_exit': 0, 'cohort': aggregate}), flush=True)
     except (RuntimeError, subprocess.SubprocessError, BlockingIOError) as error:
-        print('Nyxus histories probe refused:', error, file=sys.stderr)
+        print('Nyxus histories refused:', error, file=sys.stderr)
         sys.exit(1)

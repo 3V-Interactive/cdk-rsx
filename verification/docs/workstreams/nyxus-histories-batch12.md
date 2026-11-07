@@ -34,12 +34,15 @@ logical partitions and source components are prerequisites, not assumed whole
 allocator histories. Initializer/provider and native raw-layout bridges remain
 explicit future cuts.
 
-The [runner](../../tools/nyxus_histories.py) currently performs an unqualified
-strict-erasure/component probe with private caches, complete canonical staged
-inputs and fixed configuration/environment. It retains actual source identities,
-authentication, process exits and fresh complete goal inventories. It admits
-no final history result or sealed cohort yet. Why3 stays at five seconds,
-depth six and one job; no verifier installation or budget increase is used.
+The [runner](../../tools/nyxus_histories.py) binds source identities before tool
+authentication, complete canonical staged inputs/configuration/environments,
+actual invocation/exit/timeout records and complete fresh goal inventories.
+The final cohort contains the conditional kernel, six semantic negatives,
+three erasure controls, a noncopy-ticket move control, the two explicitly OPEN
+frontend diagnostics, isolated actual raw-counter Kani checks/negative, an
+independent source child and a separate actual native complement. Final
+qualification and independent readmission are pending. Why3 stays at five
+seconds, depth six and one job; no verifier installation or budget increase is used.
 Translation and proof processes now have fixed 180/240-second wall limits,
 private process groups and exact invocation/exit/timeout records.
 
