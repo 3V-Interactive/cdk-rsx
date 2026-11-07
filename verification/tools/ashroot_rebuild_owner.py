@@ -121,7 +121,7 @@ def environment(out):
 def directory(suite):
  out=kani.TEMP/('ashroot-rebuild-owner-'+datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%SZ')+'-'+suite+'-'+uuid.uuid4().hex[:8]);out.mkdir();return out
 
-def command(out,suite):return list(map(str,[kani.LAUNCHER/'kani',out/'main.rs','--target-dir',out/'target','-Z','unstable-options','--harness-timeout','90s','--exact','--export-json',out/'result.json','--harness','proofs::'+SUITES[suite]]))
+def command(out,suite):return list(map(str,[kani.LAUNCHER/'kani',out/'main.rs','--target-dir',out/'target','-Z','unstable-options','--harness-timeout','90s','--output-format','terse','--exact','--export-json',out/'result.json','--harness','proofs::'+SUITES[suite]]))
 def declaration(out,suite,identity,tools):
  return {**identity,'sources':snapshot(),'staged':{n:digest(b) for n,b in sources(suite)[0].items()},'binaries':tools,'scope':SCOPE,'suite':suite,'command':command(out,suite),'cwd':str(ROOT),'environment':environment(out),'fragments':sources(suite)[1],'inventory':{h:[o.check() for o in rows] for h,rows in kani.kani_obligations.required('ashroot-rebuild-owner-'+suite,{'proofs::'+SUITES[suite]},manifest=pin()).items()}}
 def validate(out,suite,code):
