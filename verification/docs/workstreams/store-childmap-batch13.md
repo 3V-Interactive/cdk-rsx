@@ -94,6 +94,32 @@ Producer `d76cbc2b0` proved seven files/59 goals; `d7f6bb4f2` added the checked
 pending-uniqueness corollary, eight files/60 goals. These are development runs,
 not fresh qualifications of later runner/admission changes.
 
-Final original cohort and independent review are recorded below after audit.
+## Reviewed original cohort
+
+Qualified producer `395a1be4468498492729ed39e4764e32571f00fb`, SDK unchanged
+at the pin above. Root independently reconsumed all five original artifacts at
+that clean producer: complete declarations, source/stage/tool identities,
+commands/environments, process exits, fresh translated-goal inventories, proof
+trees and native artifacts. This audit did not rerun the proofs or native cases.
+
+| Original suite | Outcome | Checkpoint SHA-256 |
+| --- | --- | --- |
+| `positive-d0d3d0b5` | Eight files, 60 goals, 60 discharged leaves | `8ed63954e470d09feb1d9a106b4cc6f175801c36a96d48f8f4ab7f93abc08e31` |
+| `negative-c7ac3ad4` | All real goals close; exactly the false concrete caller remains open | `fd4729111de9d7ad7b12c03873c4c1b4501e4ce953b450926f375289f3ea6f79` |
+| `erasure-0750ce11` | Designated `ChildMap::clear` erasure rejection | `8f1637ce83cbfde9467b8d3a67716822d827c7a3831decd46875138e271aefcf` |
+| `source-bf12842a` | Resealed noncanonical raw/checked increment rejected | `093a8deb13c434b12105b22b708fac1d6cd069430ac1ae4db6f0f76646ed1b9d` |
+| `native-c97f7679` | Metadata/build and three fresh public SDK cases exit 0 | `4b4eb2c927f4b17eb67b3f432abef9a1f5f61333474e50d2a61acc2e311c1b00` |
+
+Original directories have prefix `verification/tmp/store-childmap-` under
+`playground/verification-20261107-13/a-children/`. Original map
+`verification/tmp/store-childmap-final-map.json` has SHA-256
+`164d12ea0cbc1a6cb750a90df46dd813416ab617c267d5bfa872a023c4a82b8e`.
+Eight focused admission tests passed. An earlier semantic control split into
+several rejected leaves; the final concrete caller isolates one failure. A
+helper-name collision in the audit path was repaired before this completely
+requalified producer. Neither was a runtime finding.
+
 Generated reports, translations, binaries, receipts and caches remain ignored;
 only authored proof/fixture/runner source, Cargo.lock and concise notes are kept.
+The actual representation, physical ownership, populated conversion/recursive
+retirement and provider-completion frontiers remain open as described above.
