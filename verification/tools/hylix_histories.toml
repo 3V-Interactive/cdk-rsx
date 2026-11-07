@@ -9,3 +9,9 @@
 
 [suites.hylix-histories-edge-negative]
 "arena::proofs::negative_actual_relink_preserves_old_neighbor_key" = ["hylix-histories/kani/negative.rs::negative_actual_relink_preserves_old_neighbor_key"]
+
+[deductive_files]
+"creusot/checked.rs" = "136988f4cfe371cf1e5163678f438ded37f04d5f86a157c5dd7b626cdf43020d"
+"creusot/model.rs" = "152bb13f74dc19f0928110e1300dadf90e9a1710af4c78ee3f51116e6d4c5016"
+"creusot/stdlib.rs" = "161219d8f8db174555a0ea48a622f13e7633400be47f488e74fd1699f07d5da3"
+"creusot/witness.rs" = "e0c27ab7bf0137ac85979284ae25d1352ec2809b27764c7d10967b3623f4751b"

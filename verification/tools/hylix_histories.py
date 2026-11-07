@@ -104,15 +104,28 @@ def snapshot(paths):
     return {str(path.relative_to(ROOT)): kani.sha(path) for path in paths}
 
 
+def regular_parents(path,root):
+    kani.require(path.is_relative_to(root) and run_receipt.regular(path)
+        and all(not p.is_symlink() and p.is_dir() for p in path.parents if p==root or root in p.parents),
+        'Hylix histories nonregular authored input/parent: '+str(path))
+
+
 def manifest():
-    data = tomllib.loads(MANIFEST.read_text())
-    files = {str(path.relative_to(ROOT / 'verification/proofs')): path
-             for path in (PROOFS / 'kani').glob('*.rs')}
-    kani.require(set(data['files']) == set(files), 'Hylix histories proof input inventory changed')
-    for name, path in files.items():
-        kani.require(kani.sha(path) == data['files'][name], 'Hylix histories proof/support pin changed: ' + name)
-        kani.require(re.search(r'\bkani\s*::\s*(?:assume|stub|stub_verified|requires|ensures|modifies)\b',
-                              path.read_text()) is None, 'Hylix histories unchecked assumption/stub or contract instrumentation')
+    data=tomllib.loads(MANIFEST.read_text())
+    physical={p.relative_to(PROOFS).as_posix():p for p in PROOFS.rglob('*') if p.is_file() or p.is_symlink()}
+    expected={n.removeprefix('hylix-histories/'):v for n,v in data['files'].items()}
+    expected.update(data['deductive_files'])
+    kani.require(set(physical)==set(expected),'Hylix histories physical authored proof input inventory changed')
+    for name,path in physical.items():
+        regular_parents(path,PROOFS)
+        kani.require(kani.sha(path)==expected[name],'Hylix histories proof/support pin changed: '+name)
+        kani.require(re.search(r'\bkani\s*::\s*(?:assume|stub|stub_verified|requires|ensures|modifies)\b',path.read_text()) is None,
+            'Hylix histories unchecked Kani assumption/stub or contract instrumentation')
+    std=(PROOFS/'creusot/stdlib.rs').read_text()
+    kani.require(std.count('#[trusted]')==3 and set(re.findall(r'fn (map_[a-z]+)',std))=={'map_new','map_get','map_insert'},
+        'Unexpected private standard-library TCB')
+    for name in ('model.rs','checked.rs','witness.rs'):
+        kani.require('#[trusted]' not in (PROOFS/'creusot'/name).read_text(),'Unchecked descriptor algorithm/model')
     return data
 
 
@@ -241,12 +254,11 @@ def run(suite):
         'scope':SCOPE,'target':kani.PIN['target'],'harness_timeout_seconds':90, 'sourceFragments':fragments, 'suite': suite, 'command': list(map(str, argv)),
         'manifest_sha256': kani.sha(MANIFEST), 'environment': settings})
     print('HYLIX_HISTORIES_RUN', suite, output, flush=True)
-    with (output / 'run.log').open('w') as log:
-        result = subprocess.run(argv, cwd=ROOT, env=env, stdout=log, stderr=subprocess.STDOUT)
-    (output / 'run.exit').write_text(str(result.returncode) + '\n')
+    code,capped=process(output,'run',argv,env,180,ROOT)
+    kani.require(not capped,'Outer Kani process capped')
     check_sources(paths, before, receipt, suite, output, tools)
-    summary = kani.validate_run(output, 'hylix-histories-' + suite, result.returncode, manifest=inventory)
-    validate_report(json.loads((output / 'result.json').read_text()), suite, result.returncode, inventory)
+    summary = kani.validate_run(output, 'hylix-histories-' + suite, code, manifest=inventory)
+    validate_report(json.loads((output / 'result.json').read_text()), suite, code, inventory)
     seal = checkpoint_seal.capture(output, kind='hylix-histories-kani', qualification={'suite': suite, 'summary': summary})
     print('HYLIX_HISTORIES_PASS', suite, output, seal, flush=True)
     return output, seal
@@ -254,20 +266,23 @@ def run(suite):
 
 @controlled_helpers
 def body_control():
- original=run_receipt.checkout(ROOT);paths=inputs();before=snapshot(paths);output=directory('body-control')
- files,_=stage(output,'graph');path=output/'arena.rs';source=path.read_text();anchor='after.before = at;'
+ original=run_receipt.checkout(ROOT);manifest();paths=inputs();before=snapshot(paths);output=directory('body-control')
+ files=deductive_files()
+ for name,data in files.items():
+  path=output/name;path.parent.mkdir(parents=True,exist_ok=True);path.write_bytes(data)
+ path=output/'src/lib.rs';source=path.read_text();anchor='after.before = at;'
  kani.require(source.count(anchor)==1,'extent neighbor control anchor changed')
- path.write_text(source.replace(anchor,'after.before = slab.before;'));files['arena.rs']=kani.sha(path)
- receipt=run_receipt.write(ROOT,output,{**original,'sources':before,'staged':files,'binaries':{},'helper_environment':dict(BASE_ENVIRONMENT),
-  'control':'resealed wrong successor before key','cwd':str(ROOT)})
- try:verify_stage(output,'graph')
+ path.write_text(source.replace(anchor,'after.before = slab.before;'))
+ staged={n:kani.sha(output/n) for n in files}
+ receipt=run_receipt.write(ROOT,output,{**original,'sources':before,'staged':staged,'binaries':{},
+  'helper_environment':dict(BASE_ENVIRONMENT),'control':'resealed wrong successor before key','cwd':str(output)})
+ try:verify_deductive_stage(output,None)
  except RuntimeError as error:
-  kani.require(str(error)=='Hylix histories canonical source changed','unrelated graph body rejection')
+  kani.require(str(error)=='Canonical deductive source changed','unrelated graph body rejection')
   receipt.verify();kani.require(snapshot(paths)==before,'graph control inputs changed')
   seal=checkpoint_seal.capture(output,kind='hylix-histories-body-control',qualification={'status':'EXPECTED_REJECTION'})
   print('HYLIX_HISTORIES_BODY_REJECTED',output,seal,flush=True);return output,seal
  raise RuntimeError('altered extent successor admitted')
-
 
 
 NATIVE_CASES=(
@@ -340,7 +355,7 @@ def validate_native_declaration(metadata,data,cargo,env,sources,output):
 
 @controlled_helpers
 def native():
- original=run_receipt.checkout(ROOT);paths=inputs(native=True);before=snapshot(paths)
+ original=run_receipt.checkout(ROOT);manifest();physical_sdk();paths=inputs(native=True);before=snapshot(paths)
  compiler=native_witness.compiler_identity();cargo=(Path(compiler['path']).parent/'cargo').resolve()
  binaries={'compiler':compiler,'cargo':{'path':str(cargo),'sha256':native_witness.executable_hash(cargo)}}
  output=directory('native');(output/'temp').mkdir()
@@ -353,7 +368,7 @@ def native():
  print('HYLIX_HISTORIES_NATIVE',output,flush=True)
  external={**sources,compiler['path']:compiler['sha256'],str(cargo):binaries['cargo']['sha256']}
  def unchanged():
-  receipt.verify();kani.require(snapshot(paths)==before,'Full native source changed')
+  receipt.verify();manifest();physical_sdk();physical_stage(output,{'native-tests.json':b''});kani.require(snapshot(paths)==before,'Full native source changed')
   kani.require(native_witness.compiler_identity()==compiler,'Native compiler changed')
   kani.require(all(run_receipt.regular(Path(k)) and kani.sha(Path(k))==v for k,v in external.items()),'Native external input changed')
  code,capped=process(output,'metadata',commands[0],env,120,SDK);unchanged()
@@ -387,7 +402,8 @@ def validate_native_execution(output,data,env):
 
 
 def audit_native(output,metadata,seal):
- current=run_receipt.checkout(ROOT);record=checkpoint_seal.verify(output,seal,factory=current['factory'],sdk=current['sdk'],tools=metadata['binaries'])
+ current=run_receipt.checkout(ROOT);manifest();physical_sdk();physical_stage(output,{'native-tests.json':b''})
+ record=checkpoint_seal.verify(output,seal,factory=current['factory'],sdk=current['sdk'],tools=metadata['binaries'])
  kani.require(record['kind']=='hylix-histories-native' and metadata['sources']==snapshot(inputs(native=True)), 'Native source closure changed')
  compiler=native_witness.compiler_identity();cargo=(Path(compiler['path']).parent/'cargo').resolve()
  kani.require(metadata['binaries']=={'compiler':compiler,'cargo':{'path':str(cargo),'sha256':native_witness.executable_hash(cargo)}},'Native tools changed')
@@ -428,8 +444,11 @@ def audit(output,seal):
         kani.validate_run(output, 'hylix-histories-' + suite, code, manifest=inventory)
         validate_report(json.loads((output / 'result.json').read_text()), suite, code, inventory)
     else:
-        files, _ = staged('graph')
-        files['arena.rs']=files['arena.rs'].replace(b'after.before = at;',b'after.before = slab.before;')
+        kani.require(metadata['helper_environment']==BASE_ENVIRONMENT and metadata['cwd']==str(output)
+            and metadata['control']=='resealed wrong successor before key' and metadata['binaries']=={},'Body control declaration changed')
+        files=deductive_files()
+        files['src/lib.rs']=files['src/lib.rs'].replace(b'after.before = at;',b'after.before = slab.before;')
+        physical_stage(output,files)
         kani.require(all(run_receipt.regular(output / name) and (output / name).read_bytes() == data
                          for name, data in files.items()), 'Body-control exact mutation changed')
     print('HYLIX_HISTORIES_AUDIT_PASS', output, seal, flush=True)
@@ -439,16 +458,63 @@ def audit(output,seal):
 DEDUCTIVE_SCOPE=('arbitrary finite descriptor-map metadata replacement; exact source link_extent body with reversible '
  'receiver-type specialization to exclusive Graph and checked HashMap read/write/must seam; same origin field is framed '
  'and protected metadata-island sequence, bounded ordered nonoverlap and reciprocal-link premises are explicit; '
- 'checked final metadata client retires exhausted old key and consumes caller-held pending metadata without '
+ 'checked final metadata client clears old descriptor fields while retaining its counter and consumes caller-held pending metadata without '
  'creating a second physical allocation; no actual cache/WorkingSet correspondence, provider permission, '
  'allocator-bin/slot/header invariant, arbitrary physical history or I/O-error/IC rollback theorem')
 
 
+
+def cargo_configuration(cwd,home,allowed=()):
+    allowed=set(map(str,allowed));found=set()
+    for base in (cwd,*cwd.parents):
+        for name in ('config','config.toml'):
+            path=base/'.cargo'/name
+            if path.exists() or path.is_symlink():found.add(str(path))
+    for name in ('config','config.toml'):
+        path=home/name
+        if path.exists() or path.is_symlink():found.add(str(path))
+    kani.require(found==allowed,'Unlisted Cargo configuration or missing canonical config')
+    for name in found:
+        path=Path(name);kani.require(run_receipt.regular(path) and not path.parent.is_symlink(),'Nonregular Cargo configuration')
+
+
+def physical_stage(output,files):
+    authored={n for n in files}
+    allowed_dirs={'temp','target','verif','goal-inventory','.why3find'}
+    generated={'inputs.json','inventory.json','checkpoint-seal.json','native.json','native-tests.json','result.json','run.exit','run.log'}
+    for label in ('translate','prove','metadata','build',*[f'case-{i}' for i in range(len(NATIVE_CASES))]):
+        generated.update(label+'.'+suffix for suffix in ('stdout','stderr','exit','log','process.json'))
+    for path in output.rglob('*'):
+        relative=path.relative_to(output).as_posix();top=relative.split('/')[0]
+        if top in allowed_dirs:
+            kani.require(not (output/top).is_symlink(),'Symlinked generated output root: '+top)
+            continue
+        if path.is_dir():
+            kani.require(not path.is_symlink() and any(n.startswith(relative+'/') for n in authored),
+                'Unlisted authored source directory: '+relative)
+        else:
+            kani.require(relative in authored or relative in generated,'Unlisted authored source/build/config input: '+relative)
+            regular_parents(path,output)
+    for name in files:regular_parents(output/name,output)
+
+
+def physical_sdk():
+    names=subprocess.check_output(['git','-C',str(ROOT/'cdk-rsx'),'ls-files','ver1'],text=True).splitlines()
+    expected={name.removeprefix('ver1/') for name in names}
+    physical={p.relative_to(SDK).as_posix() for p in SDK.rglob('*') if p.is_file() or p.is_symlink()}
+    kani.require(physical==expected,'Native physical SDK authored-input population changed')
+    for name in expected:regular_parents(SDK/name,SDK)
+    cargo_configuration(SDK,kani.TEMP/'product-cargo-home',(SDK/'.cargo/config.toml',))
+
+
 def deductive_files(control=None):
+ kani.require(control in (None,'semantic','erasure'),'Unknown deductive control')
  source=ARENA.read_text()
  slab=complete_item(source,'#[derive(Clone, Copy, Default)]\nstruct Slab')
  link=complete_item(source,'fn link_extent(')
  body=(PROOFS/'creusot/checked.rs').read_text()
+ kani.require(re.sub(r'\s+','',creusot.function_body(body,'link_extent_proof'))==re.sub(r'\s+','',creusot.function_body(link,'link_extent')),
+  'Checked descriptor relink body differs from exact source specialization')
  witness=(PROOFS/'creusot/witness.rs').read_text()
  if control=='semantic':witness=witness.replace('// SEMANTIC_CONTROL','proof_assert!(graph.rows@[4224].before==4160u64);')
  if control=='erasure':body=body.replace('after.before = at;','after.before = slab.before;')
@@ -507,7 +573,8 @@ def deductive_commands(output,control):
 
 
 def verify_deductive_stage(output,control):
- files=deductive_files(control)
+ manifest();files=deductive_files(control);physical_stage(output,files)
+ cargo_configuration(output,creusot.INSTALL/'cargo-home')
  kani.require({p.relative_to(output).as_posix() for p in (output/'src').rglob('*') if p.is_file()}=={n for n in files if n.startswith('src/')}
   and all(run_receipt.regular(output/n) and (output/n).read_bytes()==v for n,v in files.items()),'Canonical deductive source changed')
 
@@ -556,7 +623,7 @@ def validate_deductive_result(output,control,inventory):
 
 @controlled_helpers
 def deductive(control=None):
- original=run_receipt.checkout(ROOT);paths=inputs();before=snapshot(paths);tools=deductive_identity()
+ original=run_receipt.checkout(ROOT);manifest();paths=inputs();before=snapshot(paths);tools=deductive_identity()
  output=directory('deductive-'+str(control));(output/'temp').mkdir()
  files=deductive_files(control)
  for name,data in files.items():
@@ -571,6 +638,7 @@ def deductive(control=None):
  def unchanged():
   receipt.verify();kani.require(snapshot(paths)==before,'Deductive source closure changed')
   verify_deductive_stage(output,control);kani.require(deductive_identity()==tools,'Deductive tool/import closure changed')
+ verify_deductive_stage(output,control)
  commands=metadata['commands'];env=metadata['environment'];process(output,'translate',commands[0],env,180);unchanged()
  inventory=None
  if control!='erasure':
