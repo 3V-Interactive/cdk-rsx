@@ -16,10 +16,29 @@ class Admission(unittest.TestCase):
  def setUp(self):
   self.temp=tempfile.TemporaryDirectory(prefix='generated-owners-admission-',dir=g.kani.TEMP)
   self.addCleanup(self.temp.cleanup);self.out=Path(self.temp.name)
-  for name,data in g.native_staged().items():
+  canonical=g.native_staged()
+  for name,data in canonical.items():
    path=self.out/name;path.parent.mkdir(parents=True,exist_ok=True);path.write_bytes(data)
+  # Synthetic admission records use a private SDK population. They must not
+  # depend on ignored build/cache files in the developer's product checkout.
+  self.sdk_temp=tempfile.TemporaryDirectory(prefix='generated-owners-sdk-',dir=g.kani.TEMP)
+  self.addCleanup(self.sdk_temp.cleanup);sdk_root=Path(self.sdk_temp.name)
+  self.sdk=sdk_root/'cdk-rsx/ver1/crates';self.sdk.mkdir(parents=True)
+  (self.sdk/'lib.rs').write_text('// synthetic authored SDK input\n')
+  physical=g.physical_inputs
+  def isolated_physical(output,lock_hash=None):
+   with patch.object(g,'ROOT',sdk_root),patch.object(g,'SDK',self.sdk),\
+     patch.object(g,'native_staged',return_value=canonical),\
+     patch.object(g.kani,'git',return_value='ver1/crates/lib.rs'):
+    return physical(output,lock_hash)
+  self.enterContext(patch.object(g,'physical_inputs',side_effect=isolated_physical))
  def test_exact_physical_stage(self):
   self.assertEqual(set(g.physical_inputs(self.out)),{'Cargo.toml','Cargo.lock','src/lib.rs'})
+ def test_private_sdk_population_rejects_unlisted_and_symlink_inputs(self):
+  extra=self.sdk/'unlisted.pyc';extra.write_bytes(b'ignored cache')
+  with self.assertRaisesRegex(RuntimeError,'unlisted SDK'):g.physical_inputs(self.out)
+  extra.unlink();source=self.sdk/'lib.rs';source.unlink();source.symlink_to(self.out/'src/lib.rs')
+  with self.assertRaisesRegex(RuntimeError,'nonregular/symlink'):g.physical_inputs(self.out)
  def test_unlisted_autodiscovered_sources(self):
   for name in ('src/hidden.rs','tests/hidden.rs','examples/hidden.rs','benches/hidden.rs','build.rs','.cargo/config.toml','rust-toolchain.toml'):
    with self.subTest(name=name):
