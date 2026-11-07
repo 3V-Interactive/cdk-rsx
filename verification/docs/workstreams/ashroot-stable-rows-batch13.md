@@ -78,4 +78,34 @@ Reproduce with `python3 verification/tools/ashroot_stable_rows.py all`; audit
 an original output with `audit --output PATH --seal-sha256 SHA`. Qualification
 must run from a clean committed producer with provisioned private tools and
 caches. Original ignored outputs stay available for independent integration
-review; their paths/digests are not committed as evidence.
+review; generated records are not committed as evidence.
+
+## Reviewed original cohort
+
+Qualified producer `9161141b770a3b2354a368abb88d326be4998cda`, SDK unchanged
+at the pin above. Root independently reconsumed all seven artifacts: canonical
+source and inverse projections, complete independent obligations, source/stage/
+tool/profile/environment/command/process records and native compiler/dependency/
+executable identities. A second read-only source reviewer found no material
+scope or fixture correction. Neither review performed new proof/native execution.
+
+| Original suite | Outcome | Seal SHA-256 |
+| --- | --- | --- |
+| `body-8b343a16` | Resealed displaced-retirement mutation rejected | `b0f93b7aae68eeed50d380bffeb6a9abfa225c544ed4945e5e35b9e8c83d3a66` |
+| `erasure-f6cf4531` | Independent key-signature inverse rejects mismatch | `68a8be13986142bad0eedeb091ae1ca14b9d6ce03a3ea5a822bc02168a26e6b5` |
+| `replace-a0041d4b` | All replacement ownership checks pass | `fe60630d3ce142252e18cb9cd40835bef8c98c38530cf178af3b0d757db791b1` |
+| `refusal-1e181949` | Insert/callback refusal frames stored owners | `410da8b157b63912bb2941d77078ae43afde30ba52c88832af86aa102d26bf78` |
+| `remove-e28ad65c` | Approved/refused removal checks pass | `d601c6987b1fa0b5a70b51c6661e3c64a8ccf99503c8852eca4a1697dc4fce0b` |
+| `snapshot-negative-ae0be1c3` | Only false snapshot-retirement claim fails | `140fb5f980201f7eb10bceda1b29b848a8b97c134211e4512a28768da75fdc09` |
+| `native-ea229f26` | Three actual Hylix integrations, five selected ownership histories and fatal-boundary witness pass | `999e8ef40844d12b6521330f109d791c40dc1d69ab755d3da9620b7b70e92c51` |
+
+Original directories have prefix `verification/tmp/ashroot-stable-rows-` under
+`playground/verification-20261107-13/i-adapters/`. Original map
+`verification/tmp/ashroot-stable-rows-originals.json` has SHA-256
+`5ced83c811ee26df1b3acbccebb6b08e69bd41eb8287fc5abe9d7889152b3d3d`.
+The positive inventory has 25 assertions/five reached covers across three
+callers. Original times were 10.797/9.005/7.755 seconds; the negative took
+10.873 seconds. These are bounded proof timings, not runtime costs. Ten focused
+and 21 generated-owner admission tests passed. Actual packed-map/physical
+ownership/full-DB refinement remains open. Reviewed output is removed during
+worktree cleanup; authored source, configurations, locks and notes remain.
