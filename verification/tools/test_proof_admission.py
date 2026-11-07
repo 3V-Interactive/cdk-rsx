@@ -60,6 +60,25 @@ class PremiseAdmission(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, 'premise-import'):
             self.check(policy)
 
+    def test_conditional_attributes_cannot_hide_trust_or_kani_contracts(self):
+        policy = self.permit('fn lower() {}')
+        for attribute, kind in (
+                ('cfg_attr(feature="proof", trusted)', 'trusted'),
+                ('cfg_attr(a, cfg_attr(b, kani::stub(original)))', 'kani-contract'),
+                ('cfg_attr(a, creusot_std::extern_spec)', 'extern_spec'),
+                ('verifier::external_body', 'verifier-external')):
+            with self.subTest(attribute=attribute), self.assertRaisesRegex(RuntimeError, kind):
+                self.file.write_text('#[' + attribute + '] fn lower() {}')
+                self.check(policy)
+        self.assertEqual(admission.constructs('#[cfg_attr(trusted, inline)] fn lower() {}'), ())
+
+    def test_verus_admit_call_is_distinct_from_the_real_input_admission_function(self):
+        self.assertEqual(admission.constructs('fn admit(value:u8)->u8 {value} fn caller(){admit(1);}'), ())
+        policy = self.permit('fn lower() {}')
+        self.file.write_text('verus! { proof fn lower() { admit(); } }')
+        with self.assertRaisesRegex(RuntimeError, 'admit'):
+            self.check(policy)
+
     def test_comments_and_literals_are_not_premises_and_reasons_are_required(self):
         text = 'fn proof() { let _ = "#[trusted] kani::assume(false)"; /* assume!(false) */ }'
         self.assertEqual(admission.constructs(text), ())
