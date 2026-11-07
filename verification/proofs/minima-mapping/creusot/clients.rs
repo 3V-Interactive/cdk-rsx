@@ -14,6 +14,7 @@ pub fn noncontiguous_owner_rejoin(probe: usize) {
         let read=memory.read(BLOCK_BYTES-3,&mut out);
         assert!(matches!(read,Ok(())));
     }
+    assert!(physical[0] == 0xa5u8);
     assert!(physical[2*BLOCK_BYTES as usize-1] == 0xa5u8);
     assert!(physical[3*BLOCK_BYTES as usize-3] == 11u8);
     assert!(physical[3*BLOCK_BYTES as usize-1] == 13u8);
