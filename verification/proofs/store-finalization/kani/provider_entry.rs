@@ -7,7 +7,7 @@ pub(crate) struct SuppliedEntry<'a> {
 pub(crate) fn supplied_entry(storage: &mut dyn Storage) -> SuppliedEntry<'_> {
     let pointer: *mut (dyn Storage + 'static) =
         unsafe { std::mem::transmute(storage as *mut dyn Storage) };
-    ACTIVE.with(|slot| {
+    PROVIDER_ACTIVE.with(|slot| {
         assert!(slot.borrow().is_none(), "supplied provider entry starts without another live provider");
         *slot.borrow_mut() = Some(Active::Write(pointer));
     });
