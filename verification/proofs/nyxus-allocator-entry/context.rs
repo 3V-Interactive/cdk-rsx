@@ -58,6 +58,7 @@ impl State {
     }
 }
 static ACTIVE: AtomicPtr<State> = AtomicPtr::new(ptr::null_mut());
+pub(super) fn inactive() -> bool { ACTIVE.load(Ordering::SeqCst).is_null() }
 
 pub(super) struct Scope<'a> { owner: &'a UnsafeCell<State> }
 impl<'a> Scope<'a> {
