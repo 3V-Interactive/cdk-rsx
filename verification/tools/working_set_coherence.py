@@ -50,9 +50,12 @@ SCOPE = ('native64 exact production source prefix through State, real std HashMa
          'dirty spans/orders; complete actual mark_dirty/remove_dirty and pinned moved neighbor; '
          'finite transition result, no arbitrary-history induction, Pool physical/alias theorem, '
          'WorkingSet load/FIFO eviction/backing-memory/finish theorem, Wasm/IC/compiler refinement')
-PROOF_ENVIRONMENT_KEYS = ('CARGO_HOME', 'RUSTFLAGS', 'RUSTUP_HOME', 'RUSTUP_TOOLCHAIN',
-                          'RUSTUP_AUTO_INSTALL', 'RUSTC', 'CARGO', 'KANI_HOME', 'PATH',
-                          'PYTHONDONTWRITEBYTECODE')
+BASE_PATH = '/run/current-system/sw/bin:/usr/bin:/bin'
+
+
+def base_environment(tool_bin):
+    return {'PATH': str(tool_bin) + ':' + BASE_PATH, 'RUSTUP_AUTO_INSTALL': '0',
+            'PYTHONDONTWRITEBYTECODE': '1', 'LANG': 'C', 'LC_ALL': 'C', 'TZ': 'UTC'}
 
 
 def scope_for(suite):
@@ -175,10 +178,15 @@ def directory(label):
 
 
 def proof_environment():
-    env = kani.environment()
-    env['CARGO_HOME'] = str(kani.TEMP / 'working-set-coherence-kani-cargo-home')
-    env['RUSTFLAGS'] = '--edition=2024 -A dead_code --check-cfg=cfg(test)'
-    return env, {name: env[name] for name in PROOF_ENVIRONMENT_KEYS}
+    kani.environment()  # Read-only readiness gate, not the child environment.
+    tool_bin = kani.KANI / 'toolchain/bin'
+    env = base_environment(tool_bin)
+    env.update(CARGO_HOME=str(kani.TEMP / 'working-set-coherence-kani-cargo-home'),
+        RUSTFLAGS='--edition=2024 -A dead_code --check-cfg=cfg(test)',
+        RUSTUP_HOME=str(kani.TEMP / 'rustup'), RUSTUP_TOOLCHAIN=kani.PIN['rust_toolchain'],
+        RUSTC=str(tool_bin / 'rustc'), CARGO=str(tool_bin / 'cargo'),
+        KANI_HOME=str(kani.TEMP / kani.PIN['home_dir']), CARGO_NET_OFFLINE='true')
+    return env, env.copy()
 
 
 def proof_command(output, suite):
@@ -382,7 +390,7 @@ def deductive_inventory(output, scratch=None):
                 target.write_bytes(source.read_bytes())
     return creusot_report.goal_inventory(root, DEDUCTIVE_EXPECTED, creusot.TOOL / 'bin/why3',
         load_paths=[creusot.TOOL / 'share/why3find/packages/creusot'], config=creusot.TOOL / 'creusot_why3.conf',
-        cwd=output,env=creusot.environment(output),output_dir=printed,translation_root=root)
+        cwd=output,env=deductive_environment(output)[0],output_dir=printed,translation_root=root)
 
 
 def validate_deductive(output,suite,code,inventory):
@@ -403,9 +411,13 @@ def deductive_commands():
 
 
 def deductive_environment(output):
-    env=creusot.environment(output)
-    env['RUSTUP_AUTO_INSTALL']='0'
-    return env,{key:env.get(key) for key in engine_copy.ENVIRONMENT_KEYS}
+    identity = creusot.TOOL.resolve().name
+    env = base_environment(creusot.TOOL / 'bin')
+    env.update(CARGO_HOME=str(creusot.INSTALL / 'cargo-home'),
+        CARGO_TARGET_DIR=str(creusot.INSTALL / 'targets' / identity),
+        XDG_CACHE_HOME=str(creusot.INSTALL / 'cache' / identity),
+        XDG_CONFIG_HOME=str(creusot.INSTALL / 'config'), CARGO_NET_OFFLINE='true')
+    return env,env.copy()
 
 
 def validate_process(output,label,command,cap):
@@ -504,13 +516,12 @@ def cell_feasibility():
         path=output/name
         path.parent.mkdir(parents=True,exist_ok=True)
         path.write_bytes(data)
-    env=creusot.environment(output)
-    env['RUSTUP_AUTO_INSTALL']='0'
+    env,settings=deductive_environment(output)
     command=[str(creusot.TOOL/'bin/cargo-creusot'),'creusot','--erasure-check=error','--only=coma','--','--locked','--offline']
     receipt=run_receipt.write(ROOT,output,{**original,'sources':before,
         'staged':{name:kani.sha(output/name) for name in files},'binaries':tools,
         'cell_feasibility':True,'command':command,
-        'environment':{key:env.get(key) for key in engine_copy.ENVIRONMENT_KEYS},
+        'environment':settings,
         'scope':'exact Segment declaration and clear_dirty body; actual std Cell, excluded unused Buffer represented by unit; '
                 'diagnostic for missing Cell set permission/value specification, not an impossibility theorem'})
     code=engine_copy.process(output,'translate',command,env,180)
@@ -526,7 +537,6 @@ def cell_feasibility():
 
 
 NATIVE_SENTINEL = b'WORKING_SET_NATIVE_DIRTY_PIN_REFILL_FINISH_OK\n'
-NATIVE_ENVIRONMENT_KEYS = ('RUSTC', 'RUSTUP_AUTO_INSTALL', 'PATH')
 
 
 def native_staged():
@@ -541,8 +551,9 @@ def native_staged():
 
 
 def native_environment(compiler):
-    env = native_witness.environment(Path(compiler['path']))
-    return env, {key: env[key] for key in NATIVE_ENVIRONMENT_KEYS}
+    env = base_environment(Path(compiler['path']).parent)
+    env['RUSTC'] = compiler['path']
+    return env, env.copy()
 
 
 def native_commands(output, compiler):
