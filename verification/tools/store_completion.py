@@ -181,11 +181,16 @@ def seal(output, record):
     return kani.sha(output / 'completed.json')
 
 def recorded_environment():
+    kani.environment()  # Existing installation readiness only; never inherit its ambient environment.
     return {'CARGO_HOME': str(kani.TEMP / 'store-completion-kani-cargo-home'),
         'RUSTFLAGS': '--edition=2024 -A dead_code --check-cfg=cfg(test)',
         'RUSTUP_HOME': str(kani.TEMP / 'rustup'), 'RUSTUP_TOOLCHAIN': kani.PIN['rust_toolchain'],
-        'RUSTUP_AUTO_INSTALL': '0', 'CARGO_BUILD_JOBS': '1',
-        **{name:kani.environment()[name] for name in ('KANI_HOME','RUSTC','CARGO','PATH','PYTHONDONTWRITEBYTECODE')}}
+        'RUSTUP_AUTO_INSTALL': '0', 'CARGO_BUILD_JOBS': '1', 'CARGO_NET_OFFLINE': 'true',
+        'KANI_HOME': str(kani.TEMP / kani.PIN['home_dir']),
+        'RUSTC': str(kani.KANI / 'toolchain/bin/rustc'),
+        'CARGO': str(kani.KANI / 'toolchain/bin/cargo'),
+        'PATH': str(kani.KANI / 'toolchain/bin') + ':/run/current-system/sw/bin:/usr/bin:/bin',
+        'PYTHONDONTWRITEBYTECODE': '1', 'LANG': 'C', 'LC_ALL': 'C', 'TZ': 'UTC'}
 
 def run(suite):
     register()
@@ -199,8 +204,7 @@ def run(suite):
     require(run_receipt.checkout(ROOT) == checkout, 'checkout changed during authentication')
     output = directory(suite)
     files, fragments = stage(output, suite)
-    env = kani.environment()
-    env.update(recorded_environment())
+    env = recorded_environment()
     command = expected_command(output, suite)
     receipt = run_receipt.write(ROOT, output, {'sources': before, 'staged': files, 'toolIdentity': tools,
         'sourceFragments': [hashlib.sha256(item.encode()).hexdigest() for item in fragments], 'scope': scope_for(suite),
@@ -373,7 +377,10 @@ def native_command(output, compiler):
 def native_fixed(env):
     keys = ('RUSTC','RUSTFLAGS','RUSTUP_TOOLCHAIN','RUSTUP_HOME','RUSTUP_AUTO_INSTALL','CARGO_HOME',
         'CARGO_TARGET_DIR','TMPDIR','CARGO_NET_OFFLINE','PATH')
-    return {name:env[name] for name in keys if name in env}
+    return {**{name:env[name] for name in keys if name in env},
+        'PATH': str(Path(env['RUSTC']).parent) + ':/run/current-system/sw/bin:/usr/bin:/bin',
+        'RUSTUP_AUTO_INSTALL': '0', 'PYTHONDONTWRITEBYTECODE': '1',
+        'LANG': 'C', 'LC_ALL': 'C', 'TZ': 'UTC'}
 
 
 def native():
@@ -383,6 +390,7 @@ def native():
     (output/'temp').mkdir()
     compiler = lower.native_witness.compiler_identity()
     env, imports = lower.stable_authority.native_environment(output, Path(compiler['path']))
+    env = native_fixed(env)
     require(run_receipt.checkout(ROOT) == checkout, 'checkout changed during native authentication')
     source, fragments = native_source()
     (output/'main.rs').write_text(source)

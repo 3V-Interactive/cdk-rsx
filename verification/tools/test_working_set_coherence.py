@@ -1,6 +1,7 @@
 from pathlib import Path
 from unittest.mock import patch
 import copy
+import os
 import tempfile
 import unittest
 import working_set_coherence as subject
@@ -11,6 +12,25 @@ class WorkingSetAdmission(unittest.TestCase):
         self.enterContext(patch.dict(subject.kani.EXPECTED_HARNESSES))
         self.enterContext(patch.dict(subject.kani.NEGATIVE_CONTROLS))
         subject.register()
+
+    def test_complete_child_environments_are_recorded_and_ignore_ambient_settings(self):
+        output = Path('/synthetic-inventory')
+        compiler = {'path': '/pinned/bin/rustc'}
+        declarations = (subject.proof_environment, lambda: subject.deductive_environment(output),
+                        lambda: subject.native_environment(compiler))
+        expected = [declare() for declare in declarations]
+        injected = {'PATH': '/unrecorded', 'CARGO_PROFILE_DEV_OPT_LEVEL': '3',
+            'CARGO_BUILD_RUSTC_WRAPPER': '/unrecorded', 'LD_PRELOAD': '/unrecorded',
+            'CREUSOT_FORCE': 'unrecorded', 'CARGO_REGISTRY_TOKEN': 'do-not-record'}
+        with patch.dict(os.environ, injected):
+            self.assertEqual([declare() for declare in declarations], expected)
+        for actual, recorded in expected:
+            self.assertEqual(actual, recorded)
+            self.assertIsNot(actual, recorded)
+            self.assertEqual(actual['RUSTUP_AUTO_INSTALL'], '0')
+            self.assertEqual(actual['LC_ALL'], 'C')
+            for key in injected.keys() - {'PATH'}:
+                self.assertNotIn(key, actual)
 
     def report(self, suite):
         manifest = subject.manifest()

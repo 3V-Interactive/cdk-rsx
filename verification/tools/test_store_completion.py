@@ -5,6 +5,7 @@ import contextlib
 import hashlib
 import io
 import json
+import os
 import tempfile
 import tomllib
 import unittest
@@ -16,6 +17,21 @@ class StoreCompletionAdmission(unittest.TestCase):
         self.enterContext(patch.dict(subject.kani.EXPECTED_HARNESSES))
         self.enterContext(patch.dict(subject.kani.NEGATIVE_CONTROLS))
         subject.register()
+
+    def test_complete_child_environments_exclude_ambient_cargo_and_loader_settings(self):
+        expected = subject.recorded_environment()
+        injected = {'PATH': '/unrecorded', 'CARGO_PROFILE_DEV_OPT_LEVEL': '3',
+            'CARGO_BUILD_RUSTC_WRAPPER': '/unrecorded', 'LD_PRELOAD': '/unrecorded',
+            'CREUSOT_FORCE': 'unrecorded', 'CARGO_REGISTRY_TOKEN': 'do-not-record'}
+        with patch.dict(os.environ, injected):
+            self.assertEqual(subject.recorded_environment(), expected)
+        native = subject.native_fixed({'RUSTC': '/pinned/bin/rustc', **injected})
+        self.assertEqual(native['PATH'], '/pinned/bin:/run/current-system/sw/bin:/usr/bin:/bin')
+        for env in (expected, native):
+            for key in injected.keys() - {'PATH'}:
+                self.assertNotIn(key, env)
+            self.assertEqual(env['RUSTUP_AUTO_INSTALL'], '0')
+            self.assertEqual(env['LC_ALL'], 'C')
 
     def report(self, suite):
         manifest = tomllib.loads(subject.MANIFEST.read_text())
