@@ -1,0 +1,54 @@
+schema = 1
+scope = "explicit exclusive receiver projection; successful checked byte adapter only; no mutable Rc/RefCell or physical issuance theorem"
+
+[library]
+slice_sha256 = "60ff8a13c10b53a899239bece379b48b0e6251d13ca17616302b224a4fa38fc1"
+
+[files]
+"minima-mapping/creusot/Cargo.lock" = "2f6203571d4ebc36d2b90044d1dfe4bd9e091b59c0970bee443035bc82b31cb1"
+"minima-mapping/creusot/Cargo.toml" = "e7a590faa4310bdc964273e2fc5c8c1e68c940438ad46277552bef9504a44ea0"
+"minima-mapping/creusot/clients.rs" = "e38ca5138ce38608a5f149dd63a6ca4f40cdba1b7500d5baea1e19fbb2428dd9"
+"minima-mapping/creusot/image.rs" = "c184df17b0719418791a1c77bb6d1a7ec1c852ab1c98c204fc212d36eab6077b"
+"minima-mapping/creusot/model.rs" = "31a951d5c40860579f11048bde426704a648fa25b3bdedb4218fc8067a02f2d2"
+"minima-mapping/creusot/read.attrs" = "29a40685f4228d32e6dcc2d8bbf518904f0c970bab7568912e162cfb31d97077"
+"minima-mapping/creusot/separation.rs" = "c975cfea50157b09f082a5f7d05211a2d6ee8a100607213a2497883549b62cff"
+"minima-mapping/creusot/why3find.json" = "d5184983b3e33b20fb6cc2a3767f504121f879f9397a1a31396e255186f083eb"
+"minima-mapping/creusot/write.attrs" = "d836af3ac8fe2eb1a735b7f633c57b7bbadd645ebec7917e48a8fab173a9ffa1"
+"minima-mapping/kani/guards.rs" = "9f846819d3806f2464b086dadb33ea11caeac30a9bb9b6d6837d51621ce3d39e"
+"minima-mapping/native/Cargo.lock" = "029eb180bdc09b2f879ad94fb62c9a97b1ed6618bd2b79b84a8071d09b2ef35d"
+"minima-mapping/native/Cargo.toml" = "e71f9e0b2367de4c2e072f60e2514f43f2fe3c99c3cffd7c2814a13eebc84eaa"
+"minima-mapping/native/main.rs" = "96d5424676a59cdecab268432296a20bff3bd4326bb3658318d7a118189d5e82"
+
+[authored]
+"model.rs::valid" = []
+"model.rs::origin" = []
+"model.rs::written" = []
+"model.rs::whole_sequence" = []
+"model.rs::read_step" = []
+"model.rs::chunk_geometry" = []
+"model.rs::write_step" = []
+"separation.rs::outside_chunk" = []
+"image.rs::read" = []
+"image.rs::write" = []
+"clients.rs::noncontiguous_owner_rejoin" = ["matches ! ( write , Ok ( ( ) ) )", "matches ! ( read , Ok ( ( ) ) )", "physical [ 0 ] = = 0xa5u8", "physical [ 2 * BLOCK_BYTES as usize - 1 ] = = 0xa5u8", "physical [ 3 * BLOCK_BYTES as usize - 3 ] = = 11u8", "physical [ 3 * BLOCK_BYTES as usize - 1 ] = = 13u8", "physical [ BLOCK_BYTES as usize ] = = 14u8", "physical [ BLOCK_BYTES as usize + 2 ] = = 16u8", "out [ 1 ] = = 12u8", "physical [ probe ] = = 0xa5u8"]
+
+[proofs]
+"impl_HylixMemory/len/proof.json" = "vc_len"
+"impl_HylixMemory/read/proof.json" = "vc_read'0"
+"impl_HylixMemory/write/proof.json" = "vc_write'0"
+"image/impl_Image/read/proof.json" = "vc_read"
+"image/impl_Image/write/proof.json" = "vc_write"
+"model/chunk_geometry/proof.json" = "vc_chunk_geometry"
+"model/write_step/proof.json" = "vc_write_step"
+"model/whole_sequence/proof.json" = "vc_whole_sequence"
+"model/read_step/proof.json" = "vc_read_step"
+"separation/outside_chunk/proof.json" = "vc_outside_chunk"
+"clients/noncontiguous_owner_rejoin/proof.json" = "vc_noncontiguous_owner_rejoin"
+"impl_Clone_for_Page/clone/proof.json" = "vc_clone_Page"
+"impl_Debug_for_Error/fmt/proof.json" = "vc_fmt_Error"
+
+[suites.minima-mapping-guard]
+"actual_bounds_guard_matches_normalized_projection" = ["minima-mapping/kani/guards.rs::actual_bounds_guard_matches_normalized_projection"]
+
+[suites.minima-mapping-guard-negative]
+"negative_empty_endpoint_guard_is_rejected" = ["minima-mapping/kani/guards.rs::negative_empty_endpoint_guard_is_rejected"]
