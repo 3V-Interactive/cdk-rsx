@@ -25,6 +25,8 @@ EXPECTED={
     'two_rows_and_exterior_witness/proof.json':'vc_two_rows_and_exterior_witness',
 }
 
+def expected(suite):return {**EXPECTED,**({'negative_clear_count/proof.json':'vc_negative_clear_count'} if suite=='negative' else {})}
+
 def require(ok,message):kani.require(ok,'ChildMap: '+message)
 def snapshot(paths):return {str(p.relative_to(ROOT)):kani.sha(p) for p in paths}
 def inputs(native=False):
@@ -61,11 +63,11 @@ def staged(suite):
             checked=replace_once(checked,'        while count < limit {',inv+'        while count < limit {')
             checked=replace_once(checked,'            scope.cx.detach(parent, id)?;',
                 '            proof_assert!(id==original_rows[count@].1);\n            scope.cx.detach(parent, id)?;\n            proof_assert!(valid(*self,*scope));\n            proof_assert!(effect(*original_rows,*original_parents,*original_pending,*self,*scope,count@+1));')
-            if suite=='negative':attrs+='#[ensures(result==Ok(0usize))]\n'
             if suite=='erasure':checked=replace_once(checked,'count += 1;','count += 2;')
         methods += ['#[trusted]\n'+raw,attrs+checked]
     header='#![allow(dead_code,unused_mut)]\n#![deny(creusot::contractless_external_function)]\n#[cfg(not(all(target_pointer_width="64",target_endian="little")))] compile_error!("native64 little-endian scope");\nuse creusot_std::{prelude::*,logic::Seq};\ninclude!("projection.rs");\nimpl ChildMap {\n'
-    files={'src/lib.rs':(header+'\n'.join(methods)+'\n}\n').encode(),'src/projection.rs':(PROOFS/'creusot/projection.rs').read_bytes()}
+    extra=(PROOFS/'creusot/negative.rs').read_text() if suite=='negative' else ''
+    files={'src/lib.rs':(header+'\n'.join(methods)+'\n}\n'+extra).encode(),'src/projection.rs':(PROOFS/'creusot/projection.rs').read_bytes()}
     files.update({n:(creusot.PROOF_DIR/n).read_bytes() for n in ('Cargo.toml','Cargo.lock','why3find.json')})
     return files
 
@@ -106,14 +108,14 @@ def process_record(output,label,command,cap,environment):
 
 
 
-def inventory(output,scratch=None):
+def inventory(output,suite,scratch=None):
     root=output/'verif/page_pool_creusot_rlib';printed=output/'goal-inventory'
     if scratch is not None:
         old=root;root=scratch/'translation';printed=scratch/'printed'
         for p in old.rglob('*'):
             if p.is_file() and p.suffix in ('.coma','.why','.mlw'):
                 require(run_receipt.regular(p),'nonregular translation input');q=root/p.relative_to(old);q.parent.mkdir(parents=True,exist_ok=True);q.write_bytes(p.read_bytes())
-    return creusot_report.goal_inventory(root,EXPECTED,creusot.TOOL/'bin/why3',load_paths=[creusot.TOOL/'share/why3find/packages/creusot'],config=creusot.TOOL/'creusot_why3.conf',cwd=output,env=env(output),output_dir=printed,translation_root=root)
+    return creusot_report.goal_inventory(root,expected(suite),creusot.TOOL/'bin/why3',load_paths=[creusot.TOOL/'share/why3find/packages/creusot'],config=creusot.TOOL/'creusot_why3.conf',cwd=output,env=env(output),output_dir=printed,translation_root=root)
 
 def run(suite):
     checkout=run_receipt.checkout(ROOT);paths=inputs();before=snapshot(paths);creusot.validate_source();tools=creusot.validate_binaries()
@@ -128,10 +130,10 @@ def run(suite):
         creusot.require_erasure_rejection((output/'translate.log').read_text(),code,'ChildMap::clear');summary={'status':'EXPECTED_ERASURE_REJECTION','actual_exit':code}
     else:
         creusot.require_no_fatal_diagnostics((output/'translate.log').read_text(),());require(code==0,'translation failed')
-        inv=inventory(output);code=process(output,'prove',commands()[1],env(output),240);receipt.verify();require(snapshot(paths)==before,'proof input drift');verify_stage(output,suite);inv.verify()
-        if suite=='positive':creusot.require_no_fatal_diagnostics((output/'prove.log').read_text(),());require(code==0,'proof failed');summary=creusot_report.validate_directory(output/'verif/page_pool_creusot_rlib',inv,EXPECTED)
+        inv=inventory(output,suite);code=process(output,'prove',commands()[1],env(output),240);receipt.verify();require(snapshot(paths)==before,'proof input drift');verify_stage(output,suite);inv.verify()
+        if suite=='positive':creusot.require_no_fatal_diagnostics((output/'prove.log').read_text(),());require(code==0,'proof failed');summary=creusot_report.validate_directory(output/'verif/page_pool_creusot_rlib',inv,expected(suite))
         else:
-            creusot.require_logical_rejection((output/'prove.log').read_text(),code,'vc_clear');summary=creusot_report.validate_negative_directory(output/'verif/page_pool_creusot_rlib',inv,EXPECTED,'impl_ChildMap/clear/proof.json')
+            creusot.require_logical_rejection((output/'prove.log').read_text(),code,'vc_negative_clear_count');summary=creusot_report.validate_negative_directory(output/'verif/page_pool_creusot_rlib',inv,expected(suite),'negative_clear_count/proof.json')
     require(creusot.validate_binaries()==tools,'tool drift');seal=checkpoint_seal.capture(output,kind='store-childmap',qualification={'suite':suite,'actual_exit':code,'summary':summary});print('CHILDMAP_PASS',output,seal,json.dumps(summary),flush=True);return output,seal
 
 
@@ -143,11 +145,11 @@ def source_control():
     checkout=run_receipt.checkout(ROOT);paths=inputs();before=snapshot(paths)
     output=kani.TEMP/('store-childmap-source-'+uuid.uuid4().hex[:8]);output.mkdir();files=source_files()
     for n,data in files.items():p=output/n;p.parent.mkdir(parents=True,exist_ok=True);p.write_bytes(data)
-    run_receipt.write(ROOT,output,{**checkout,'sources':before,'staged':{n:kani.sha(output/n) for n in files},'binaries':{},'suite':'source','control':'resealed raw and checked count increment mutation'})
+    receipt=run_receipt.write(ROOT,output,{**checkout,'sources':before,'staged':{n:kani.sha(output/n) for n in files},'binaries':{},'suite':'source','control':'resealed raw and checked count increment mutation'})
     try:verify_stage(output,'positive')
     except RuntimeError as error:require(str(error)=='ChildMap: canonical selected source differs','wrong source rejection')
     else:raise RuntimeError('resealed noncanonical source admitted')
-    require(snapshot(paths)==before,'source-control input drift')
+    receipt.verify();require(snapshot(paths)==before,'source-control input drift')
     seal=checkpoint_seal.capture(output,kind='store-childmap-source',qualification={'status':'EXPECTED_CANONICAL_SOURCE_REJECTION'})
     print('CHILDMAP_SOURCE_PASS',output,seal,flush=True);return output,seal
 
@@ -173,11 +175,11 @@ def audit(output,seal):
         else:
             require(code==0,'translation exit drift');creusot.require_no_fatal_diagnostics((output/'translate.log').read_text(),())
             with tempfile.TemporaryDirectory(dir=kani.TEMP,prefix='childmap-audit-') as name:
-                inv=inventory(output,Path(name));code=process_record(output,'prove',commands()[1],240,env(output))
+                inv=inventory(output,suite,Path(name));code=process_record(output,'prove',commands()[1],240,env(output))
                 if suite=='positive':
-                    require(code==0,'proof exit drift');creusot.require_no_fatal_diagnostics((output/'prove.log').read_text(),());summary=creusot_report.validate_directory(output/'verif/page_pool_creusot_rlib',inv,EXPECTED)
+                    require(code==0,'proof exit drift');creusot.require_no_fatal_diagnostics((output/'prove.log').read_text(),());summary=creusot_report.validate_directory(output/'verif/page_pool_creusot_rlib',inv,expected(suite))
                 else:
-                    creusot.require_logical_rejection((output/'prove.log').read_text(),code,'vc_clear');summary=creusot_report.validate_negative_directory(output/'verif/page_pool_creusot_rlib',inv,EXPECTED,'impl_ChildMap/clear/proof.json')
+                    creusot.require_logical_rejection((output/'prove.log').read_text(),code,'vc_negative_clear_count');summary=creusot_report.validate_negative_directory(output/'verif/page_pool_creusot_rlib',inv,expected(suite),'negative_clear_count/proof.json')
         qualification={'suite':suite,'actual_exit':code,'summary':summary}
     require(metadata==expected,'complete source/profile declaration drift');require(record['qualification']==qualification,'summary/scope drift')
     require(run_receipt.checkout(ROOT)==current and (suite=='source' or creusot.validate_binaries()==tools),'source/tools changed during audit')
