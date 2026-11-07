@@ -147,3 +147,28 @@ remain open. No runtime defect was confirmed; counter2 remains unchanged.
 Original evidence stays ignored and intact for integration cleanup. The final
 producer audit found no owned jobs and a free component lease. Historical
 identities remain authoritative after this Markdown-only closure.
+
+## Complete environment replay
+
+The latest eight accepted artifacts were reproduced at factory
+`6cc06ace6a792184fefbd55a715281bba09c7e11`, unchanged SDK above. The runner now
+passes and records complete deterministic Kani and native environment dictionaries,
+with fixed search paths and no inherited Cargo, loader or compiler settings.
+The SDK environment is still sourced for the pinned native compiler and its
+imports are bound. The unused ambient native `RUSTUP_TOOLCHAIN` is omitted.
+Proof bodies, contracts, bounds and safety checks are unchanged.
+
+A separate worker independently reviewed the runner diff and reconsumed all eight
+original artifacts, checking clean source identity after each. The original map
+`verification/tmp/environment-store-map.json` in the `runner-environment`
+worktree has SHA256
+`40504724632a99f95bdde8cb5e3307ae66cfffb1754c3cc4e8be358e93fa5af9`.
+It records the exact producer and every original path/seal. All 30 combined
+Store/WorkingSet admission tests pass. The earlier `f82b99a7` replay is superseded
+for this hardening because it retained the unused ambient native setting.
+
+The open provider/write diagnostics above retain their original identities;
+this replay does not qualify them or expand the checked ownership scope. No
+runtime source changed and the fix counter remains **2**. Later documentation
+and integration commits do not relabel these originals. Generated evidence is
+ignored and removed after review.

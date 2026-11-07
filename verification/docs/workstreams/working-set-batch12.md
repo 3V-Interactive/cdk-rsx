@@ -110,3 +110,27 @@ refinement, FIFO membership through every load exit, pooled slot permissions and
 one logical backing image through arbitrary eviction/refill/finish histories.
 The batch-11 cache/memmove and batch-10 selected flush results retain their own
 original identities and have not been silently composed into this claim.
+
+## Complete environment replay
+
+The latest nine-artifact population was reproduced at factory
+`6cc06ace6a792184fefbd55a715281bba09c7e11`, unchanged SDK above. Kani, native
+execution, Creusot and raw goal-inventory printing now receive complete
+deterministic environment dictionaries. The recorded dictionaries are exactly
+those passed to the subprocesses. No ambient Cargo, loader, compiler or search
+settings are inherited. Proof sources, projections, contracts and caps are unchanged.
+
+A separate worker independently reviewed the diff and readmitted all nine
+originals, with fresh report-free raw inventories and clean identity checks after
+each. The original map `verification/tmp/environment-working-set-map.json` in
+the `runner-environment` worktree has SHA256
+`1553eb31a324c22ec7392bf11e7e70261caf3b80474fc45b8544437532b4fa06`.
+It binds the exact producer and all original paths/seals. All 30 combined
+Store/WorkingSet admission tests pass. The earlier `f82b99a7` hardening replay
+is superseded by this final coherent source.
+
+The conditional metadata theorem, bounded pinned transitions, separate native
+history and unqualified Cell diagnostic keep their original distinct scopes.
+This is no new actual shared-mutation, Pool or backing-image proof. No SDK or
+runtime source changed; counter **2** remains unchanged. Later notes do not
+refresh original qualifications. Evidence is ignored and removed after review.
