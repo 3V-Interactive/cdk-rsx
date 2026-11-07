@@ -130,7 +130,7 @@ fn diagnostic_pending_owner_dirty_complete_store() {
     let mut exterior = None;
     let mut orphan = None;
     let result = scope::execute_write_in(&store, &mut image, |s| {
-        let root = s.create(&EXTERIOR_KEY, ExteriorData { payload: Box::new(73) })?;
+        let root = s.create(&EXTERIOR_KEY, ExteriorData { scalar: 73 })?;
         exterior = Some(root.reference());
         s.cx.fixture_make_root(root)?;
         let forgotten = s.create(&NATIVE_KEY, NativeData { payload: Box::new(scalar) })?;
@@ -149,7 +149,7 @@ fn diagnostic_pending_owner_dirty_complete_store() {
     let exterior = exterior.unwrap();
     assert!(store.root() == exterior.identity && store.slot(exterior.identity).unwrap().state == backend::ROOT && EXTERIOR_DROPS.get() == 0, "complete pending finalization preserves its unrelated installed owner");
     let cell = unsafe { &*std::ptr::with_exposed_provenance::<PhysicalModule<ExteriorModule>>(exterior.pointer) };
-    assert!(*cell.data.borrow().payload == 73 && image.bytes[1] == [0x45,0x67], "unrelated native owner and stable bytes retain their actual values");
+    assert!(cell.data.borrow().scalar == 73 && image.bytes[1] == [0x45,0x67], "unrelated native owner and stable bytes retain their actual values");
     scope::assert_quiescent();
     let old = store.remove(exterior.identity).unwrap();
     unsafe { backend::destroy::<ExteriorModule>(old.pointer) };
