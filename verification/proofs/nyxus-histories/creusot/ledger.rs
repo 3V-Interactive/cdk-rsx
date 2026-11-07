@@ -36,7 +36,8 @@ fn counter_frame(before: PageHeader, after: PageHeader) -> bool {
 fn issue<'a>(pool: &mut Pool<'a>, key: Ghost<usize>) -> Ticket<'a> {
     let key = key.into_inner();
     let cell = pool.free.remove_ghost(&key).unwrap();
-    pool.issued.insert_ghost(key, cell.guard());
+    let ward = snapshot!(cell.guard());
+    pool.issued.insert_ghost(key, ward.into_ghost().into_inner());
     Ticket { key, cell }
 }
 
