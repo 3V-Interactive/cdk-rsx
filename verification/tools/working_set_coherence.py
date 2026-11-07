@@ -273,7 +273,7 @@ def projection_methods():
     source = SOURCE.read_text()
     originals = {name: complete_item(source, marker) for name, marker in (
         ('range', 'fn range(&self)'), ('mark', 'fn mark(&self'),
-        ('clear_dirty', 'fn clear_dirty(&self)'), ('remove', 'fn remove_dirty('))}
+        ('clear_dirty', 'fn clear_dirty(&self)'), ('remove', 'fn remove_dirty('), ('register','fn mark_dirty('))}
     bodies = {}
     for name, original in originals.items():
         selected = original
@@ -284,6 +284,13 @@ def projection_methods():
             selected = selected.replace(old, new)
             substitutions.append((old, new))
         if name in ('mark', 'clear_dirty'): change('(&self', '(&mut self')
+        if name == 'register':
+            change('fn mark_dirty(', 'fn mark_source(')
+            block = ('Rc::get_mut(\n            self.segments\n                .get_mut(&offset)\n'
+                     '                .expect("resident writable segment"),\n        )\n'
+                     '        .expect("exclusive writable segment")')
+            change(block, 'self.segments.get_mut(&offset).expect("resident writable segment")')
+            change('segment.dirty_position.set(self.dirty.len());', 'segment.dirty_position = self.dirty.len();')
         if name == 'remove':
             change('fn remove_dirty(', 'fn remove_source(')
             change('segment: &Segment', 'segment: &mut Segment')
@@ -324,11 +331,24 @@ def deductive_staged(suite):
     if suite == 'inverse-negative': checked = checked.replace('.dirty_position = position;', '.dirty_position = position;')
     remove_attrs = (base / 'remove.attrs').read_text()
     if suite == 'inverse-negative': remove_attrs += '#[ensures((^self).dirty@.len() == self.dirty@.len())]\n'
+    register = methods['register'].replace('fn mark_source(', 'pub fn mark_checked(')
+    register_attrs = (base / 'mark.attrs').read_text()
+    wrapper = '''
+#[requires(coherent(self.segments@,self.dirty@))]
+#[requires(self.segments@.contains(offset@))]
+#[requires(self.dirty@.len() < usize::MAX@)]
+#[requires(start <= end && end < usize::MAX)]
+#[ensures(coherent((^self).segments@,(^self).dirty@))]
+pub fn mark_transition(&mut self,offset:u64,start:usize,end:usize) {
+    self.mark_checked(offset,start,end);
+}
+'''
     body = ('#![feature(allocator_api)]\n#![allow(dead_code,unused_imports)]\n'
         '#![deny(creusot::contractless_external_function)]\nuse creusot_std::{prelude::*,logic::FMap};\n'
         'use std::collections::HashMap;mod metadata;use metadata::*;mod stdlib;\nimpl Segment {\n'
         + '\n'.join(attrs[name] + methods[name] for name in ('range','mark','clear_dirty'))
-        + '\n}\nimpl State { #[trusted]\n' + methods['remove'] + '\n' + remove_attrs + checked + '\n}\n')
+        + '\n}\nimpl State { #[trusted]\n' + methods['remove'] + '\n' + remove_attrs + checked
+        + '\n#[trusted]\n' + methods['register'] + '\n' + register_attrs + register + wrapper + '\n}\n')
     files = {'src/lib.rs': body.encode(),
              'src/metadata.rs': (base / 'metadata.rs').read_bytes(),
              'src/stdlib.rs': (base / 'stdlib.rs').read_bytes()}
@@ -339,6 +359,8 @@ def deductive_staged(suite):
 DEDUCTIVE_EXPECTED = {
     **{'impl_Segment/'+name+'/proof.json': 'vc_'+name for name in ('range','mark','clear_dirty')},
     'impl_State/remove_checked/proof.json': 'vc_remove_checked',
+    'impl_State/mark_checked/proof.json': 'vc_mark_checked',
+    'impl_State/mark_transition/proof.json': 'vc_mark_transition',
     **{'metadata/'+name+'/proof.json': 'vc_'+name for name in
        ('empty_relation_witness','inverse_is_injective','nonempty_relation_witness')},
 }
