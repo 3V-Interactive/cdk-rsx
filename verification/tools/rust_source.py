@@ -101,7 +101,7 @@ def complete_item(source, signature):
     array and generic signature terms cannot be mistaken for the item body.
     """
     require(signature and source.count(signature) == 1,
-            'Source anchor missing or ambiguous: ' + signature)
+            'Source anchor not unique (missing or ambiguous): ' + signature)
     start = source.index(signature)
     lexical = item_tokens(source)
     first = start + len(signature) - len(signature.lstrip())

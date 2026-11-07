@@ -168,13 +168,19 @@ def constructs(source):
     return tuple(found)
 
 
+def source_name(path, proof_root=PROOFS):
+    """Use one policy namespace even when a runner stages a component subroot."""
+    path = Path(path)
+    return path.relative_to(PROOFS if path.is_relative_to(PROOFS) else proof_root).as_posix()
+
+
 def audit_file(path, *, policy=None, proof_root=PROOFS):
     path, proof_root = Path(path), Path(proof_root)
     require(path.is_relative_to(proof_root) and path.is_file() and not path.is_symlink(),
             'nonregular authored proof input')
     policy = parse_policy(POLICY.read_text()) if policy is None else policy
     require(policy.get('schema_version') == 1, 'unsupported policy schema')
-    name = path.relative_to(proof_root).as_posix()
+    name = source_name(path, proof_root)
     permits = policy.get('files', {}).get(name, [])
     expected = Counter()
     for permit in permits:
