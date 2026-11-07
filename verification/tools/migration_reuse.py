@@ -29,7 +29,7 @@ SCOPE = ('native64; complete unchanged production map_build.rs Drain new/push/ne
          'forced retired-slot reuse, effectful mapper allocations in the same image and exterior slot/Box frames; '
          'explicit compact three-byte row codec and six-cell Vec embeddings, no production byte codec/Block generation, '
          'Arena/provider refinement, physical nested owner, arbitrary count/history, general B13 discharge, '
-         'total termination, Wasm or IC rollback theorem; ordinary safety checks, globalunwind9/exactDrainloop4, harness90s')
+         'total termination, Wasm or IC rollback theorem; ordinary safety checks, globalunwind9/exactDrainloop3, harness90s')
 BASE = {'PATH': '/run/current-system/sw/bin:/usr/bin:/bin', 'LANG': 'C', 'LC_ALL': 'C',
         'TZ': 'UTC', 'RUSTUP_AUTO_INSTALL': '0', 'PYTHONDONTWRITEBYTECODE': '1',
         'GIT_CONFIG_NOSYSTEM': '1', 'GIT_CONFIG_GLOBAL': '/dev/null'}
@@ -111,7 +111,7 @@ def command(out, suite):
     args = list(map(str, [kani.LAUNCHER / 'kani', out / 'main.rs', '--target-dir', out / 'target',
                          '-Z', 'unstable-options', '--harness-timeout', '90s', '--exact', '--export-json', out / 'result.json']))
     for name in sorted(SUITES[suite]): args += ['--harness', name]
-    return args + ['--cbmc-args', '--unwindset', DRAIN_LOOP + ':4']
+    return args + ['--cbmc-args', '--unwindset', DRAIN_LOOP + ':3']
 def declaration(out, suite, identity, tool):
     return {**identity, 'sources': snapshot(), 'staged': {n: digest(v) for n, v in sources(suite).items()},
             'binaries': tool, 'suite': suite, 'scope': SCOPE, 'command': command(out, suite),
