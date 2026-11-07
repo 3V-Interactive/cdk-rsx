@@ -6,6 +6,7 @@ import fcntl
 import hashlib
 import json
 import os
+import re
 import stat
 import subprocess
 import sys
@@ -484,6 +485,7 @@ def native_environment(output,compiler):
 def native_commands(output,cargo):
     base=[str(cargo),'--manifest-path',str(output/'Cargo.toml')]
     return {
+      'version':[str(cargo),'--version'],
       'resolve':[base[0],'metadata',*base[1:],'--offline','--format-version=1'],
       'metadata':[base[0],'metadata',*base[1:],'--locked','--offline','--format-version=1'],
       'build':[base[0],'test',*base[1:],'--locked','--offline','--no-run','--message-format=json','--jobs','1'],
@@ -515,6 +517,7 @@ def native():
         native_witness.executable_hash(cargo,cargo_hash)
     unchanged(kani.sha(output/'Cargo.lock'))
     print('Generated owners native',output,flush=True)
+    native_child(output,'version',commands['version'],env,30);unchanged(kani.sha(output/'Cargo.lock'))
     native_child(output,'resolve',commands['resolve'],env)
     unchanged()
     graph=json.loads((output/'resolve.stdout').read_text())
@@ -560,7 +563,7 @@ def audit_native(output,record):
     require(data['effective_configuration']==effective_configuration(output),'native effective Cargo configuration inventory changed')
     require(all(run_receipt.regular(output/name) and kani.sha(output/name)==h for name,h in record['artifacts'].items()),'native sealed artifact changed')
     required={'Cargo.toml','Cargo.lock','inputs.json','src/lib.rs'}
-    labels=('resolve','metadata','build','expand','list',*('test-'+str(i) for i in range(len(NATIVE_TESTS))))
+    labels=('version','resolve','metadata','build','expand','list',*('test-'+str(i) for i in range(len(NATIVE_TESTS))))
     required|={label+suffix for label in labels for suffix in ('.stdout','.stderr','.process.json')}
     # seal() records top-level artifacts; authored nested source is separately
     # reconstructed and bound by the staged inventory above.
@@ -570,9 +573,14 @@ def audit_native(output,record):
     rows=[json.loads(line) for line in (output/'build.stdout').read_text().splitlines() if line.startswith('{')]
     binaries=[row['executable'] for row in rows if row.get('reason')=='compiler-artifact' and row.get('executable')
         and row.get('target',{}).get('name')=='generated_owners_native']
-    require(binaries==[str(binary)] and binary.parent==output/'target/x86_64-unknown-linux-gnu/debug/deps'
-        and binary.name.startswith('generated_owners_native-'),'native build executable/target changed')
+    base=output/'target/x86_64-unknown-linux-gnu/debug/build/generated-owners-native'
+    require(binaries==[str(binary)] and binary.is_relative_to(base),'native build executable/target changed')
+    parts=binary.relative_to(base).parts
+    require(len(parts)==3 and re.fullmatch('[0-9a-f]{16}',parts[0]) and parts[1]=='out'
+        and parts[2]=='generated_owners_native-'+parts[0],'native content-fingerprint executable layout changed')
     graph=json.loads((output/'resolve.stdout').read_text())
+    version=subprocess.run(data['commands']['version'],cwd=output,env=env,capture_output=True,text=True,timeout=30)
+    require(version.returncode==0 and version.stdout==(output/'version.stdout').read_text() and version.stderr==(output/'version.stderr').read_text(),'native Cargo version changed')
     require(json.loads((output/'metadata.stdout').read_text())==graph
         and native_dependencies(graph,output)==data['dependencies'],'native dependency closure changed')
     for label in labels:
