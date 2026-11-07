@@ -2,7 +2,7 @@
 "relationship-delete/creusot/client.rs" = "18610ab3e6629a01c6f853591499e39c4c10dc8762044607b4e54f514a1fdf93"
 "relationship-delete/creusot/models.rs" = "36eabe2616065f6c26b3289ae77ddf0a536a768b1feb32bd700bc9b5e5ef3816"
 "relationship-delete/creusot/spec.rs" = "1a3d4dcb74d14a068f5b4dd4d69d98e404bfad31f955c5cc1339a527e3ad9b81"
-"relationship-delete/kani/grouped.rs" = "6ac867e338e9e17d7573544eb38e4b25fd582a2fe6d82b0adbbbcc583e484d70"
+"relationship-delete/kani/grouped.rs" = "92e71469a569192a6291b7738de3df34e57625647b04fa4696311810e627dc26"
 "relationship-delete/kani/grouped_contracts.rs" = "ff0f7ea44bc39f90bf20e1867f3ff249dc90431f50ec152e7e20fd47d508b71a"
 "relationship-delete/kani/grouped_observations.rs" = "c181b9451a3fffe98101fb91936b1f2ef33a77aaeac5a5e20f0d68515304ee8d"
 "relationship-delete/kani/grouped_ordered.rs" = "75143bdf7a837236b4f7ae74bcb863f4d82f7aa72520fa8c49995573a7332681"
