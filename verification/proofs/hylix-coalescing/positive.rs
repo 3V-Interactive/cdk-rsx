@@ -22,6 +22,12 @@ fn coalesce(tail:bool)->(u32,u32,u32) {
     assert!(allocator.bins[q]==0,"ALL_PARTIAL_BIN_HEADS_FRAME");
     let q=(kani::any::<u8>()&63) as usize;
     assert!(allocator.frees[q]==if q==11 {4480}else if !tail && q==10 {4160}else{0},"COMPLETE_FREE_BIN_HEAD_RELATION");
+    let head=allocator.frees[q];
+    assert!(((allocator.free_mask>>q)&1!=0)==(head!=0),"EVERY_FREE_MASK_BIT_MATCHES_ITS_HEAD");
+    if head!=0 {
+        let free=&graph.rows[descriptor_index(head)];
+        assert!(free.first==0 && free.base!=0 && free.prev==0 && Graph::free_bin(free.span)==q,"EVERY_FREE_HEAD_NAMES_ITS_CANONICAL_BIN");
+    }
     assert!(allocator.free_mask==if tail {1<<11}else{(1<<10)|(1<<11)},"EXACT_FREE_MASK_AFTER_SHARED_BIN_REMOVAL");
     assert!(allocator.dirty_frees==if tail {1<<9}else{(1<<9)|(1<<10)},"EXACT_TOUCHED_FREE_BINS");
     if tail {
@@ -44,6 +50,22 @@ fn coalesce(tail:bool)->(u32,u32,u32) {
     assert!(matches!(Graph::validate_slab(left_token,&graph.rows[3],512,allocator.end),Ok(4)),"LEFT_LIVE_TOKEN_REMAINS_ADMITTED");
     assert!(Graph::validate_slab(released,&graph.rows[1],512,9216).is_err(),"RELEASED_TOKEN_CANONICAL_GUARD_REJECTS");
     assert!(graph.origin==origin && allocator.end>=4608,"NAMESPACE_AND_PROTECTED_ISLAND_BOUND");
+    let i=(kani::any::<u8>()%7) as usize;let here=graph.rows[i];
+    if here.base!=0 {
+        assert!(here.span>0 && here.base>=4608 && here.base+here.span<=allocator.end,"EVERY_EXTENT_EXCLUDES_METADATA_AND_FITS_FRONTIER");
+        if here.before!=0 {
+            let before=graph.rows[descriptor_index(here.before)];
+            assert!(before.after==4096+64*i as u64 && before.base+before.span==here.base,"COMPLETE_EXTENT_PREDECESSOR_RECIPROCITY");
+        }
+        if here.after!=0 {
+            let after=graph.rows[descriptor_index(here.after)];
+            assert!(after.before==4096+64*i as u64 && here.base+here.span==after.base,"COMPLETE_EXTENT_SUCCESSOR_RECIPROCITY");
+        }
+        let j=(kani::any::<u8>()%7) as usize;let other=graph.rows[j];
+        if i!=j && other.base!=0 {
+            assert!(here.base+here.span<=other.base || other.base+other.span<=here.base,"ALL_ACTIVE_EXTENTS_REMAIN_DISJOINT");
+        }
+    }
     (b,c,a)
 }
 #[kani::proof]
