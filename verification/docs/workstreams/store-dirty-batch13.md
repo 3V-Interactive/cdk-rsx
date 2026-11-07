@@ -3,8 +3,8 @@
 Work starts at factory `a2f73e0b`, SDK
 `16bbcc1f2f4a312631cad3ce74c6b2f044d09cd3`. This lane advances actual Hylix
 record guard/decode/flush composition. SDK code and runtime-fix counter **2**
-are unchanged. Qualified producer/results are recorded after original-artifact
-review; development passes do not qualify later source edits.
+are unchanged. Reviewed producer/results are recorded below; development
+passes do not qualify later source edits.
 
 ## New connected source contracts
 
@@ -115,3 +115,32 @@ larger whole-frame SAT rerun is retained as a new method.
 Only authored proof source, Cargo fixture/lock, runners, tests and concise notes
 are committed. Raw reports, receipts, binaries, copied stages and caches remain
 ignored until independent review and cleanup.
+
+## Reviewed original cohort
+
+Qualified producer `cd9139e662f3f02f39e30b633f3c8bd7217847e1`, SDK unchanged
+at the pin above. Root independently reconsumed all seven original artifacts:
+complete source/stage/manifest/tool/profile/environment/command declarations,
+actual process exits, all source-authored obligations/checks and native compiler,
+dependency and executable records. No proof or native case was re-executed by
+that audit.
+
+| Original suite | Outcome | Seal SHA-256 |
+| --- | --- | --- |
+| `guard-body-3ab544b8` | Resealed dirty-publication mutation rejected | `e701b35b0e3c773db9171368980daf2229bf8dd1a3e641a92649d3a201481d9a` |
+| `guard-ba2c5c4a` | Seven assertions and one reached cover | `39ed50bf24817356642aadeaff4e9977e5ef55902045d1ea2742a385090e86f8` |
+| `flush-6b68f66d` | Nine assertions and one reached cover | `83ec874d7377edf26e793774ef6da6c83544e1b374e5185c6f798c43cba4185c` |
+| `failure-b374ab8b` | Five assertions and one reached cover | `30b296795a3ec3bce7053eb5ffefccff269caa3035a60c7afc80eeefcafe5269` |
+| `decode-negative-2e72b76d` | Only designated false no-decode assertion fails | `554d00f5dd6530c502521431ec7a1119855f00c849e8ccb82113035bb00bc526` |
+| `dirty-negative-290ea90f` | Only designated false dirty-discard assertion fails | `90c7cbdb313c68f9843a41d644b7489a43d5d30b97edd8e96d75610758bbf465` |
+| `native-c1f1d06e` | Three fresh public Store/Arena processes pass | `c20974dd60e46bfb1e994966a35d331593a56a7628309f3174f31afc68bf9dda` |
+
+Original directories have prefix `verification/tmp/store-dirty-` under
+`playground/verification-20261107-13/e-store/`. Original map
+`verification/tmp/store-dirty-final-map.json` has SHA-256
+`12c945a95a04e6f47cc786f435173926412b8d052a692137f8a53fb9a5c28969`.
+The guard, flush and failure proof times were respectively 16.542, 28.310 and
+32.233 seconds; these are original bounded proof timings, not runtime costs.
+Eight focused admission tests passed. Complete Context/heterogeneous finish,
+provider-entry/physical authority and arbitrary owning histories remain open.
+Reviewed generated output is removed during worktree cleanup.
