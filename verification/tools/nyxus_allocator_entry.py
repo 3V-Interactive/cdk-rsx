@@ -69,7 +69,7 @@ def snapshot(): return {str(path.relative_to(ROOT)): kani.sha(path) for path in 
 
 def staged_sources(output):
     pieces = fragments()
-    root = '#![feature(allocator_api,alloc_layout_extra)]\n#![allow(dead_code,unexpected_cfgs)]\n'
+    root = '#![feature(allocator_api)]\n#![allow(dead_code,unexpected_cfgs)]\n'
     root += '#[cfg(not(all(target_pointer_width="64",target_endian="little")))] compile_error!("native64 little-endian required");\n'
     root += 'mod allocation;\nmod transient;\nmod entry {\n'
     root += 'use core::{alloc::Layout, ptr::{self,NonNull}};\nuse std::alloc::{AllocError,Allocator};\n'
