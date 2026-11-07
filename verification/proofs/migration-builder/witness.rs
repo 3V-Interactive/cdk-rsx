@@ -21,7 +21,7 @@ impl Next for Reader {
     }
 }
 pub struct WitnessStorage { pub top:u64,pub budget:u64,pub rows:Snapshot<FMap<u64,Seq<Row>>> }
-impl Storage for WitnessStorage {
+impl StoreModel for WitnessStorage {
     #[logic(open)]
     fn valid(self)->bool {
         pearlite!{0<self.top@ && self.top@+self.budget@<=u64::MAX@
@@ -30,6 +30,8 @@ impl Storage for WitnessStorage {
     #[logic(open)]fn live(self,id:u64)->bool {self.rows.contains(id)}
     #[logic(open)]fn sequence(self,id:u64)->Seq<Row> {pearlite!{self.rows.get(id).unwrap_logic()}}
     #[logic(open)]fn fuel(self)->Int {pearlite!{self.budget@}}
+}
+impl Storage for WitnessStorage {
     #[requires(self.valid() && self.fuel()>0 && valid_node(*node,*self))]
     #[ensures(result!=0u64 && (^self).live(result) && !self.live(result))]
     #[ensures((^self).sequence(result)==node_sequence(*node,*self))]
