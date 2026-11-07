@@ -20,7 +20,7 @@ PROOFS = ROOT / 'verification/proofs/nested-conversion'
 MANIFEST = Path(__file__).with_suffix('.toml')
 STORE = lower.STORE
 SDK = lower.SDK
-SUITES = {'adopt-research': ('positive.rs','actual_child_map_adopts_the_exact_owning_index'), 'index': ('index.rs','actual_post_owner_checks_move_exact_key_allocation'), 'commit-join-research': ('commit.rs','checked_target_dispatch_consumes_committed_owner'), 'phase': ('phase.rs','actual_child_commit_preserves_target_and_rewrites_pending'), 'retire': ('retire.rs','checked_pending_target_retires_real_nonunit_owner'), 'commit-dynamic-research': ('dynamic.rs','actual_dynamic_target_dispatch_research')}
+SUITES = {'adopt-research': ('adopt.rs','actual_child_map_adopts_the_exact_owning_index'), 'index': ('index.rs','actual_post_owner_checks_move_exact_key_allocation'), 'phase': ('phase.rs','actual_child_commit_preserves_target_and_rewrites_pending'), 'retire': ('retire.rs','checked_pending_target_retires_real_nonunit_owner'), 'commit-dynamic-research': ('dynamic.rs','actual_dynamic_target_dispatch_research')}
 SUITES.update({'key-negative':('negative.rs','negative_moved_key_retires_with_old_source'),
  'retire-negative':('negative.rs','negative_checked_target_drop_is_omitted'),
  'dispatch-negative':('dispatch_negative.rs','negative_precommit_callback_cannot_use_target_specialization')})
@@ -42,15 +42,11 @@ SCOPES={
     'actual empty source destruction, target index retained, Global/std/Ord/compiler/verifier leaves; '
     'no owner/directory-prefix refinement, complete adopt caller/history, target Drop, child retirement, '
     'full Context/provider frame, Nyxus, native Core registry, Wasm/IC theorem; unwind4.'),
- 'commit':('Conditional native64 exact Context.convert child-commit suffix and one actual finish pending iteration; '
-    'supplied post-data-construction target owns original real typed Box payload, distinct old/new parent layouts '
-    'and nonunit empty ChildMaps; actual old empty group Drop, state publication, Pending.destroy rewrite and '
-    'typed target retirement via an explicit checked fn_addr_eq Pending dispatch specialization; native comparison retains original dynamic dispatch; lower Global/std/native TLS, retained directory and unique initialized target cell '
-    'supply ownership, not directory numbers; constructor/converter prefix, populated child recursion, '
-    'whole conversion/frame/provider, native Core registry, Nyxus/Wasm/IC remain outside; global unwind4 with checked memcmp32-byte contract bound36.')}
-
-SCOPES['commit-join-research']=SCOPES['commit']+' Combined join remains EXPERIMENTAL_UNQUALIFIED.'
-SCOPES['commit-dynamic-research']=SCOPES['commit'].replace('via an explicit checked fn_addr_eq Pending dispatch specialization; native comparison retains original dynamic dispatch;', 'via original dynamic Pending dispatch (EXPERIMENTAL_UNQUALIFIED);')
+}
+SCOPES['commit-dynamic-research']=('EXPERIMENTAL_UNQUALIFIED native64 original dynamic Pending dispatch joined '
+ 'to the exact child-commit suffix over supplied initialized typed target and nonunit empty old/new ChildMaps; '
+ 'real Global Boxes/native TLS/retained directory, no whole constructor/converter prefix, populated child recursion, '
+ 'natural Context/provider completion, native Core/Nyxus/Wasm/IC theorem; global4, memcmp32-byte bound36.')
 SCOPES['phase']=('Conditional native64 exact Context.convert suffix from old-children Drop through target state '
  'publication and Pending.destroy rewrite; supplied typed post-data-construction target owns a real Box payload, '
  'distinct old/new Data types, empty nonunit ChildMaps and one source pending entry; real original typed payload '
@@ -59,14 +55,14 @@ SCOPES['phase']=('Conditional native64 exact Context.convert suffix from old-chi
  'natural Context/provider completion, native Core/Nyxus/Wasm/IC theorem; global4 with four-byte memcmp bound5.')
 SCOPES['retire']=('Separate conditional native64 one-owner pending-step consumer over supplied initialized NewParent '
  'cell, original typed Box payload and empty nonunit ChildMap; exact source pending pop and release with explicitly '
- 'checked fn_addr_eq static-dispatch specialization; native uses original dynamic callback; actual target and payload '
+ 'checked fn_addr_eq static-call projection; no general function-address/indirect-call refinement theorem is imported; native uses original dynamic callback; actual target and payload '
  'Drop/Global deallocation and stale-binding refusal, neighbor preservation; Context retained through assertions; '
  'directory and Store retained, no proof of a shared trace with phase, converter history, populated recursion, complete Context/provider, native '
  'Core/Nyxus/Wasm/IC theorem; global2 and checked 32-byte memcmp bound36.')
 
 SCOPES['key-negative']=SCOPES['index']+' Exact false source-key retirement claim; shared positive helper.'
 SCOPES['retire-negative']=SCOPES['retire']+' Exact false target destructor omission claim; shared positive helper.'
-SCOPES['dispatch-negative']=SCOPES['retire']+' Supplied precommit source callback must fail the actual checked dispatch equality before any target consumption.'
+SCOPES['dispatch-negative']=('Negative native64 guard-refusal-only fixture: real initialized NewParent Box and deliberately incorrect/precommit source callback; exact pending pop then checked static-dispatch equality must fail before target consumption. No reachable full conversion history, retirement or general indirect-call refinement theorem; global2, checked memcmp bound36.')
 
 def scope_for(suite):return SCOPES[suite]
 
@@ -180,7 +176,7 @@ def body_files(kind='body'):
 
 def execution_profile(suite):
     return {'target':kani.PIN['target'],'harness_timeout':'90s','global_unwind':2 if suite.startswith(('retire','dispatch')) else 4,
-        'memcmp_unwind':36 if suite.startswith(('commit','retire','dispatch')) else (5 if suite=='phase' else None)}
+        'memcmp_unwind':36 if suite.startswith(('commit','retire','dispatch')) else (5 if suite in ('phase','adopt-research') else None)}
 
 
 def expected_command(output,suite):
@@ -188,32 +184,42 @@ def expected_command(output,suite):
         '-Z','unstable-options','--harness-timeout','90s','--exact','--export-json',output/'result.json',
         '--harness','proofs::'+SUITES[suite][1]]))
     if suite.startswith(('commit','retire','dispatch')):command+=['--cbmc-args','--unwindset','memcmp.0:36']
-    elif suite=='phase':command+=['--cbmc-args','--unwindset','memcmp.0:5']
+    elif suite in ('phase','adopt-research'):command+=['--cbmc-args','--unwindset','memcmp.0:5']
     return command
 
 
-ENV_KEYS = ('CARGO_HOME', 'CARGO_TARGET_DIR', 'CARGO_NET_OFFLINE', 'CARGO_BUILD_JOBS',
-    'RUSTFLAGS', 'RUSTC', 'CARGO', 'RUSTUP_HOME', 'RUSTUP_TOOLCHAIN', 'RUSTUP_AUTO_INSTALL',
-    'KANI_HOME', 'XDG_CACHE_HOME', 'XDG_CONFIG_HOME', 'HOME', 'PATH', 'TMPDIR', 'LANG', 'LC_ALL',
-    'LD_LIBRARY_PATH', 'LD_PRELOAD', 'LD_AUDIT', 'RUSTC_WRAPPER', 'RUSTC_WORKSPACE_WRAPPER',
-    'CARGO_ENCODED_RUSTFLAGS', 'CARGO_BUILD_TARGET', 'PYTHONDONTWRITEBYTECODE')
+BASE_PATH='/run/current-system/sw/bin:/usr/bin:/bin'
+EXECUTION_ENV_KEYS=frozenset(('PATH','LANG','LC_ALL','TZ','RUSTUP_AUTO_INSTALL','PYTHONDONTWRITEBYTECODE',
+    'CARGO_HOME','CARGO_TARGET_DIR','CARGO_NET_OFFLINE','CARGO_BUILD_JOBS','RUSTFLAGS','RUSTC','CARGO',
+    'RUSTUP_HOME','RUSTUP_TOOLCHAIN','KANI_HOME','TMPDIR','CARGO_BUILD_TARGET',
+    'CARGO_UNSTABLE_CHECKSUM_FRESHNESS','CARGO_BUILD_FINGERPRINT'))
 
 
-def selected_environment():
-    existing = kani.environment()
-    env = {key: existing[key] for key in ENV_KEYS if key in existing}
-    env.update(CARGO_HOME=str(kani.TEMP / 'nested-conversion-kani-cargo-home'),
+def base_environment(tool_bin):
+    return {'PATH':str(tool_bin)+':'+BASE_PATH,'LANG':'C','LC_ALL':'C','TZ':'UTC',
+        'RUSTUP_AUTO_INSTALL':'0','PYTHONDONTWRITEBYTECODE':'1'}
+
+
+def selected_environment(output):
+    kani.environment()  # Read-only readiness gate; none of its ambient values is executed.
+    tool_bin=kani.KANI/'toolchain/bin'
+    env=base_environment(tool_bin)
+    env.update(CARGO_HOME=str(kani.TEMP/'nested-conversion-kani-cargo-home'),
+        CARGO_TARGET_DIR=str(output/'target'),TMPDIR=str(output/'temp'),
         RUSTFLAGS='--edition=2024 -A dead_code --check-cfg=cfg(test)',
-        CARGO_BUILD_JOBS='1', CARGO_NET_OFFLINE='true')
+        RUSTUP_HOME=str(kani.TEMP/'rustup'),RUSTUP_TOOLCHAIN=kani.PIN['rust_toolchain'],
+        RUSTC=str(tool_bin/'rustc'),CARGO=str(tool_bin/'cargo'),KANI_HOME=str(kani.TEMP/kani.PIN['home_dir']),
+        CARGO_BUILD_JOBS='1',CARGO_NET_OFFLINE='true')
     return env
 
 
 def environment_identity(env):
-    require(set(env)<=set(ENV_KEYS),'execution environment leaves exact allowlist')
-    return {key:env.get(key) for key in ENV_KEYS}
+    require(set(env)<=EXECUTION_ENV_KEYS and all(isinstance(v,str) for v in env.values()),
+        'execution environment leaves exact fixed constructor')
+    return env.copy()
 
 
-def recorded_environment():return environment_identity(selected_environment())
+def recorded_environment(output):return environment_identity(selected_environment(output))
 
 
 def validate_report(report, suite, code, manifest):
@@ -256,7 +262,8 @@ def run(suite):
     require(run_receipt.checkout(ROOT) == checkout, 'checkout changed during authentication')
     output = directory(suite)
     files, fragments = stage(output, suite)
-    env = selected_environment()
+    (output/'temp').mkdir()
+    env = selected_environment(output)
     command = expected_command(output, suite)
     receipt = run_receipt.write(ROOT, output, {**checkout, 'sources': before, 'staged': files, 'toolIdentity': tools,
         'sourceFragments': [hashlib.sha256(item.encode()).hexdigest() for item in fragments], 'scope': scope_for(suite),
@@ -343,7 +350,7 @@ def reconsume(output, expected_seal):
     require(inputs['command'] == expected_command(output, inputs['suite']) and inputs['cwd'] == str(ROOT)
         and inputs['execution_profile']==execution_profile(inputs['suite']),
         'recorded command/profile changed')
-    require(inputs['environment'] == recorded_environment(), 'recorded environment/profile changed')
+    require(inputs['environment'] == recorded_environment(output), 'recorded environment/profile changed')
     verify_stage(output, inputs['suite'])
     kani.kani_install.verify(inputs['toolIdentity'], kani.TEMP)
     kani.validate_diagnostics((output / 'run.log').read_text())
@@ -376,8 +383,14 @@ def native_tools(compiler):
 
 
 def native_profile(output,compiler):
-    supplied,imports=lower.stable_authority.native_environment(output,Path(compiler['path']))
-    env={key:supplied[key] for key in ENV_KEYS if key in supplied}
+    # Use the supplied SDK helper only as a read-only compiler/import readiness
+    # gate. Actual compiler/case children receive this independently fixed map.
+    _,imports=lower.stable_authority.native_environment(output,Path(compiler['path']))
+    env=base_environment(Path(compiler['path']).parent)
+    env.update(RUSTC=compiler['path'],CARGO_HOME=str((kani.TEMP/'product-cargo-home').resolve()),
+        CARGO_TARGET_DIR=str(output/'target'),TMPDIR=str(output/'temp'),CARGO_NET_OFFLINE='true',
+        CARGO_BUILD_JOBS='1',RUSTFLAGS='-Cpanic=unwind',CARGO_BUILD_TARGET=kani.PIN['target'],
+        CARGO_UNSTABLE_CHECKSUM_FRESHNESS='true',CARGO_BUILD_FINGERPRINT='content')
     return env,imports
 
 
@@ -411,6 +424,7 @@ def native():
     receipt=run_receipt.write(ROOT,output,{**checkout,'sources':before,'staged':{'main.rs':kani.sha(output/'main.rs')},
         'compiler':compiler,'compiler_inputs':native_tools(compiler),'environment':environment_identity(env),
         'imports':imports,'command':command,'cwd':str(ROOT),'scope':NATIVE_SCOPE,
+        'execution_profile':{'target':kani.PIN['target'],'compile_timeout_seconds':120,'case_timeout_seconds':30,'dispatch':'original dynamic'},
         'sourceFragments':[hashlib.sha256(item.encode()).hexdigest() for item in fragments]})
     print('Nested conversion native',output,flush=True)
     with (output/'compile.stdout').open('w') as stdout,(output/'compile.stderr').open('w') as stderr:
@@ -444,7 +458,7 @@ def audit_native(output,record,inputs):
         and inputs['sourceFragments']==[hashlib.sha256(item.encode()).hexdigest() for item in fragments],
         'native canonical source/scope changed')
     command=native_command(output,compiler)
-    require(inputs['command']==command and inputs['cwd']==str(ROOT),'native command/cwd changed')
+    require(inputs['command']==command and inputs['cwd']==str(ROOT) and inputs['execution_profile']=={'target':kani.PIN['target'],'compile_timeout_seconds':120,'case_timeout_seconds':30,'dispatch':'original dynamic'},'native command/cwd/profile changed')
     process=json.loads((output/'process.json').read_text())
     require(process==record['process']=={'compile_command':command,'cwd':str(ROOT),'compile_exit_code':0,
         'cases':native_cases(output)},'native actual process/case inventory changed')

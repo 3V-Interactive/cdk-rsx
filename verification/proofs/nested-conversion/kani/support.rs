@@ -137,7 +137,7 @@ fn move_index_only(key:u8)->(usize,usize,u8) {
  (before.0,after.0,DROPS.get()[2])
 }
 
-fn commit_target(value:u8,specialized:bool)->u8 {
+fn dynamic_join(value:u8)->u8 {
  let (directory,store)=backend::fixture_store(31);
  let neighbor=Box::new(73u8);
  let payload=Box::new_in(Resource{tag:0,value},Nyxus);
@@ -167,12 +167,12 @@ fn commit_target(value:u8,specialized:bool)->u8 {
    "actual original target payload and distinct target layout survive child commit");
   Ok(next)
  }).unwrap();
- assert!((if specialized{cx.fixture_step_as::<NewParent>()}else{cx.fixture_step()})==Ok(true),"actual pending iteration dispatches the committed target owner");
+ assert!(cx.fixture_step()==Ok(true),"actual pending iteration dispatches the committed target owner");
  assert!(cx.resolve(old)==Err(Error::Stale) && cx.resolve(next)==Err(Error::Stale)
   && cx.fixture_pending(id)==0,"actual target retirement consumes its identity and pending responsibility");
  assert!(DROPS.get()==[1,0,0,1] && *neighbor==73,
   "actual target type and original payload retire exactly once while the neighbor survives");
- assert!((if specialized{cx.fixture_step_as::<NewParent>()}else{cx.fixture_step()})==Ok(false),"actual pending step is empty after target retirement");
+ assert!(cx.fixture_step()==Ok(false),"actual pending step is empty after target retirement");
  drop(store);drop(directory);drop(neighbor);scope::assert_quiescent();
  DROPS.get()[3]
 }
