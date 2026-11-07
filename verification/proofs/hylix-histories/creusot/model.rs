@@ -1,0 +1,62 @@
+// Metadata only: one finite-map namespace, not an allocation capability.
+use creusot_std::logic::{FMap,Seq};
+#[logic(open)]
+fn active(m:FMap<Int,Slab>, k:Int)->bool { pearlite! {m.contains(k) && m[k].base != 0u64} }
+#[logic(open)]
+fn extent_same(a:Slab,b:Slab)->bool {
+    a.base==b.base && a.span==b.span && a.before==b.before && a.after==b.after
+}
+#[logic(open)]
+fn after_set(mut s:Slab,k:u64)->Slab {s.after=k;s}
+#[logic(open)]
+fn before_set(mut s:Slab,k:u64)->Slab {s.before=k;s}
+#[logic(open)]
+fn relink(m:FMap<Int,Slab>,at:u64,s:Slab)->FMap<Int,Slab> {
+    pearlite! {
+        let first=if s.before != 0u64 {m.insert(s.before@,after_set(m[s.before@],at))} else {m};
+        if s.after != 0u64 {first.insert(s.after@,before_set(first[s.after@],at))} else {first}
+    }
+}
+#[logic(open)]
+fn retired(s:Slab)->Slab {Slab{base:0,span:0,before:0,after:0,prev:0,next:0,first:0,counter:s.counter,class:0,live:0,cursor:0,free:0}}
+#[logic(open)]
+fn published(m:FMap<Int,Slab>,old:u64,at:u64,s:Slab)->FMap<Int,Slab> {
+    pearlite! {relink(m,at,s).insert(old@,retired(m[old@])).insert(at@,s)}
+}
+#[logic(open)]
+fn links(m:FMap<Int,Slab>)->bool {
+    pearlite! {forall<k:Int> active(m,k) ==> (
+        (m[k].before != 0u64 ==> active(m,m[k].before@) && m[m[k].before@].after@==k
+            && m[m[k].before@].base@+m[m[k].before@].span@==m[k].base@)
+        && (m[k].after != 0u64 ==> active(m,m[k].after@) && m[m[k].after@].before@==k
+            && m[k].base@+m[k].span@==m[m[k].after@].base@))}
+}
+#[logic(open)]
+fn geometry(m:FMap<Int,Slab>,islands:Seq<(u64,u64)>,end:u64)->bool {
+    pearlite! {
+        (forall<k:Int> m.contains(k) ==> k>=4096 && k%64==0
+            && exists<i:Int> 0<=i && i<islands.len() && islands[i].0@<=k && k+64<=islands[i].1@)
+        && (forall<k:Int> active(m,k) ==> 0<m[k].span@ && 4096<=m[k].base@
+            && m[k].base@+m[k].span@<=end@
+            && forall<i:Int> 0<=i && i<islands.len() ==>
+                m[k].base@+m[k].span@<=islands[i].0@ || islands[i].1@<=m[k].base@)
+        && (forall<a:Int,b:Int> active(m,a) && active(m,b) && a!=b ==>
+            m[a].base@+m[a].span@<=m[b].base@ || m[b].base@+m[b].span@<=m[a].base@)
+    }
+}
+#[logic(open)]
+fn replacement(m:FMap<Int,Slab>,old:u64,at:u64,s:Slab)->bool {
+    pearlite! {active(m,old@) && m.contains(at@) && !active(m,at@) && old!=at
+        && m[old@].counter==COUNTER_MAX && extent_same(m[old@],s)
+        && (s.before!=0u64 ==> active(m,s.before@) && s.before!=old && s.before!=at)
+        && (s.after!=0u64 ==> active(m,s.after@) && s.after!=old && s.after!=at)
+        && (s.before==0u64 || s.after==0u64 || s.before!=s.after)}
+}
+// The metadata shape law is independent of the read/write algorithm below.
+#[requires(links(*m) && geometry(*m,*islands,end) && replacement(*m,old,at,s))]
+#[ensures(links(published(*m,old,at,s)))]
+#[ensures(geometry(published(*m,old,at,s),*islands,end))]
+#[ensures(forall<k:Int> published(*m,old,at,s).contains(k)==m.contains(k))]
+#[ensures(forall<k:Int> k!=old@ && k!=at@ && k!=s.before@ && k!=s.after@ ==>
+    published(*m,old,at,s).get(k)==m.get(k))]
+fn replacement_law(m:Ghost<FMap<Int,Slab>>,islands:Ghost<Seq<(u64,u64)>>,old:u64,at:u64,s:Slab,end:u64) {}
