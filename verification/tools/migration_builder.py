@@ -121,16 +121,16 @@ def sources(suite):
     checked_bounds=items['bounds'].replace('fn bounds(','pub fn checked_bounds(',1)
     checked_bounds=checked_bounds.replace('    (\n','    proof_assert!({power_geometry(fanout@/2,height@+1);true});\n    (\n',1)
     checked_sizes=items['child_sizes'].replace('fn child_sizes(','pub fn checked_sizes(',1).replace('bounds(fanout, height - 1)','checked_bounds(fanout, height - 1)')
-    checked_sizes=checked_sizes.replace('    let (min_child, max_child)', '    proof_assert!({power_geometry(fanout@/2,height@+1);power_geometry(fanout@/2,height@);power_geometry(fanout@,height@+1);child_shapes(fanout,height,count,root);true});\n    let (min_child, max_child)',1)
+    checked_sizes=checked_sizes.replace('    let (min_child, max_child)', '    proof_assert!({power_geometry(fanout@/2,height@+1);power_geometry(fanout@/2,height@);power_geometry(fanout@,height@+1);true});\n    ghost!{child_shapes(fanout,height,count,root);};\n    let (min_child, max_child)',1)
     anchor='    let minimum_children ='
     geometry='''    proof_assert!(2*(min_child@+1)<=max_child@+1 && max_child@<=u64::MAX@);
     proof_assert!(count@+1<=fanout@*(max_child@+1));
     proof_assert!(if root {max_child@<count@} else {fanout@/2*(min_child@+1)<=count@+1});
 '''
     checked_sizes=checked_sizes.replace(anchor,geometry+anchor,1)
-    checked_sizes=checked_sizes.replace('    let children =', '    proof_assert!({child_count(fanout@,count@,min_child@,max_child@,minimum_children@);true});\n    let children =',1)
+    checked_sizes=checked_sizes.replace('    let children =', '    ghost!{child_count(snapshot!(fanout@).inner(),snapshot!(count@).inner(),snapshot!(min_child@).inner(),snapshot!(max_child@).inner(),snapshot!(minimum_children@).inner());};\n    let children =',1)
     checked_sizes=checked_sizes.replace('    assert!(', '    proof_assert!(children@==selected_children(count@,max_child@,minimum_children@));\n    proof_assert!(children@*(min_child@+1)<=count@+1 && children@<=fanout@);\n    assert!(',1)
-    checked_sizes=checked_sizes.replace('    let payload =', '    proof_assert!({quotient_values(count@,children@,min_child@,max_child@);true});\n    let payload =',1)
+    checked_sizes=checked_sizes.replace('    let payload =', '    ghost!{quotient_values(snapshot!(count@).inner(),snapshot!(children@).inner(),snapshot!(min_child@).inner(),snapshot!(max_child@).inner());};\n    let payload =',1)
     proof=(PROOFS/'geometry.rs').read_text().replace('BOUNDS_ITEM',checked_bounds).replace('SIZES_ITEM',checked_sizes)+annotated_build()+'\n#[path="witness.rs"]mod witness;\n'
     if suite=='erasure':proof=proof.replace('if index != 0 {','if index == 0 {',1)
     return {'src/lib.rs':root.encode(),'src/proof.rs':proof.encode(),
