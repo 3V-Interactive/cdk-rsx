@@ -1,0 +1,7 @@
+[files]
+"ashroot-stable-rows/kani/map_law.rs" = "c749e19c84302a815d59b777f2d88db2a852fbbe7d2c8bd3705ea679970800ea"
+"ashroot-stable-rows/kani/positive.rs" = "518aea5a4829212a97ddcf9ebd48c663289b7ccb9d99d7602a83f2ca87cc05da"
+"ashroot-stable-rows/kani/resources.rs" = "be55705908c672bcbbcfc109266c17f6791ab42bc371acf4441c90a71456a735"
+
+[suites.ashroot-stable-rows-replace]
+"proofs::actual_stable_put_moves_input_and_retires_displaced_owner" = ["ashroot-stable-rows/kani/positive.rs::actual_stable_put_moves_input_and_retires_displaced_owner", "ashroot-stable-rows/kani/map_law.rs::insert"]
