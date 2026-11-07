@@ -31,6 +31,10 @@ flowchart TD
    reports. Verus has separate declared mathematical-model suites and function
    inventories. Tool-specific admission rules and model/source boundaries remain
    separate.
+   The shared lexical premise gate also requires explicit, source-identified
+   reasons for authored assumptions, trusted contracts and external specifications.
+   These permits acknowledge lower laws; they do not prove them. Kani checks
+   the complete declared helper population and each harness's own obligations.
 3. Runners capture clean factory and SDK identities, source/stage/tool hashes,
    commands and actual process outcomes, then recheck relevant inputs afterward.
    Negative controls must fail at their designated claim or correspondence check.
@@ -88,10 +92,13 @@ specializations, lower contracts, controls and open completion boundary.
 | Tool execution and profile configuration | [kani](../tools/kani.py), [creusot](../tools/creusot.py), [verus](../tools/verus.py) |
 | Checkout identity and staged-file receipt | [run_receipt](../tools/run_receipt.py) |
 | Authenticated Kani installation and source-authored obligations | [kani_install](../tools/kani_install.py), [kani_obligations](../tools/kani_obligations.py) |
+| Explicit authored premise admission | [proof_admission](../tools/proof_admission.py) and its [reviewed policy](../tools/proof_admission.toml) |
 | Creusot goal enumeration and complete report admission | [creusot_report](../tools/creusot_report.py) |
 | Cross-stage artifact seals | [checkpoint_seal](../tools/checkpoint_seal.py) |
-| General SDK native environment/dependency support | Currently inside [stable_authority](../tools/stable_authority.py) |
-| General source-item selection | Currently inside [provider_resource](../tools/provider_resource.py) |
+| General SDK native environment/dependency support | [native_sdk](../tools/native_sdk.py) |
+| Token-aware exact source-item selection | [rust_source](../tools/rust_source.py) |
+| Bounded subprocess capture and strict record reading | [recorded_process](../tools/recorded_process.py) |
+| Shared mutable Creusot cache lease | [creusot.cache_lease](../tools/creusot.py) around each owning CLI |
 | Proof meaning, assumptions, controls and expected results | Each component runner, proof and scope note |
 
 Component-specific semantic decisions should remain visible: supplied ownership,
@@ -101,23 +108,23 @@ Share file/process mechanics only where their contracts really agree.
 ## Maintenance order
 
 The review at factory `fbd6e25c` found 90 non-test Python runner/support modules.
-The useful next cleanup is selective extraction, rather than a universal verifier
-framework or wholesale path migration:
+Batch 14 [extracts neutral source helpers and premise gates](workstreams/admission-batch14.md)
+and [consolidates shared mechanics](workstreams/tool-mechanics-batch14.md).
+Each Creusot CLI now takes the common nonblocking lease for its resolved mutable
+installation. Imported writers execute under that owning CLI; separate worktrees
+need private installations, Cargo homes and targets. Never call setup from a
+component or share a mutable cache just because its tool binary is immutable.
 
-1. **Make mutable cache ownership explicit.** `creusot.environment(output)`
-   currently chooses one Cargo home, target and cache within its installation;
-   component locks differ. Run one Creusot producer per checkout today, with
-   private mutable installations/caches in parallel worktrees. A follow-up should
-   give the shared cache one enforced lease or use independently owned namespaces.
-   This is a coordination inconsistency; artifact corruption was not established.
-2. **Extract neutral source and native helpers.** Move exact source selection out
-   of `provider_resource`, and generic native environment/dependency support out
-   of `stable_authority`. Update every consumer's captured source inventory;
-   moving a helper without capturing its new file weakens provenance.
-3. **Consolidate small repeated mechanics.** Store runners repeat staged-file
-   writing/verification and native Cargo execution. Extract narrow helpers while
-   preserving each lane's sentinels, error locations, targets and safety checks.
-4. **Pass suite descriptions explicitly.** Kani components currently mutate
+Further cleanup stays selective:
+
+1. **Capture every moved dependency.** Update each consumer's source inventory
+   whenever extracting a helper; moving code without capturing its new file
+   weakens provenance. Keep component-specific meanings and controls local.
+2. **Consolidate only agreeing mechanics.** Source writing and native builds
+   still have component-specific declarations. Extract a narrow helper when it
+   removes actual duplication while preserving sentinels, error locations,
+   targets, safety checks and process records.
+3. **Pass suite descriptions explicitly when useful.** Kani components mutate
    process-wide harness/control dictionaries. Explicit descriptions would make
    validation ownership clearer; no current collision was demonstrated.
 
