@@ -72,9 +72,12 @@ def context():
     fragments.append(engine_context)
     pieces=[take(owned,'pub struct Owners {'),take(owned,"pub struct Owned<'s, T: HylixValue> {"),
         take(owned,'pub fn scope<R>'),take(owned,'impl Drop for Owners {'),
-        take(owned,"struct Disposal<'a>"),take(owned,"impl Drop for Disposal<'_> {"),
+        "struct Disposal<'a>(&'a mut Option<ContextLoan>);",take(owned,"impl Drop for Disposal<'_> {"),
         take(owned,"impl<T: HylixValue> Deref for Owned<'_, T> {"),
         take(owned,"impl<T: HylixValue> Drop for Owned<'_, T> {")]
+    declaration="struct Disposal<'a>(&'a mut Option<ContextLoan>);"
+    require(owned.count(declaration)==1,"Disposal declaration source changed")
+    fragments.append(declaration)
     imp=complete_item(owned,"impl<'s, T: HylixValue> Owned<'s, T>")
     pieces += ["impl<'s,T:HylixValue> Owned<'s,T>{"+''.join(take(imp,a) for a in ('fn check(','pub(super) fn transfer<','pub unsafe fn __transfer<'))+'}']
     imp=complete_item(owned,'impl Owners {')
