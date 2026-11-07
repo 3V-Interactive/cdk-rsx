@@ -1,0 +1,6 @@
+#[erasure(Self::push_source)]
+#[requires(self.valid())]
+#[requires(self.len < usize::MAX)]
+#[ensures((^self).valid())]
+#[ensures((^self).len@ == self.len@ + 1)]
+#[ensures((^self).contents() == self.contents().push_back(page))]
