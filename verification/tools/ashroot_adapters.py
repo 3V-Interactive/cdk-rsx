@@ -99,7 +99,9 @@ def callback_files(suite):
   return code.replace('#[cfg(feature = "minima")]','').replace('#[cfg_attr(not(feature = "minima"), allow(dead_code))]','')
  source='#![allow(dead_code,unexpected_cfgs)]\n#[derive(Debug,Clone,Copy,PartialEq,Eq)]pub enum Error{Resource}\npub type Result<T>=core::result::Result<T,Error>;\nconst NODE_BYTES:usize=4096;\n'
  for anchor in ('#[repr(transparent)]\npub struct NodeBuffer','impl NodeBuffer {',"pub struct Workspace<'a>","impl<'a> Workspace<'a>"):
-  source+=take(workspace,anchor)+'\n'
+  if anchor=='#[repr(transparent)]\npub struct NodeBuffer':
+   item='#[repr(transparent)]\npub struct NodeBuffer(pub [u8; NODE_BYTES]);';require(workspace.count(item)==1,'NodeBuffer tuple declaration changed');fragments[anchor]=digest(item.encode());source+=item+'\n'
+  else:source+=take(workspace,anchor)+'\n'
  source+='include!('+json.dumps(str(PROOFS/'kani/decoded.rs'))+');\n'
  for anchor in ('#[derive(Clone, Default)]\npub struct Resources','#[derive(Clone)]\npub(crate) struct MinimaResources','impl Resources {',"pub struct Context<'a>","impl<'a> Context<'a>"):
   item=feature(take(backend,anchor)).replace('cdk_rsx_engine_minima::Root','ProviderIdentity').replace('cdk_rsx_engine_minima::Storage','Provider').replace('cdk_rsx_engine_minima::NodeBuffer','NodeBuffer')
