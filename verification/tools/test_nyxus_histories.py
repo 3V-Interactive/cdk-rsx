@@ -145,7 +145,8 @@ class HistoriesProbeTests(PrivateTests):
                     path = output / key
                     path.parent.mkdir(parents=True, exist_ok=True)
                     path.write_bytes(data)
-                metadata = {**lane.declaration(output), 'staged': {key:hashlib.sha256(data).hexdigest() for key,data in files.items()}}
+                metadata = {**lane.declaration(output), 'suite': 'kernel',
+                    'staged': {key:hashlib.sha256(data).hexdigest() for key,data in files.items()}}
                 lane.validate(output, metadata)
                 extra = output / name
                 extra.parent.mkdir(parents=True, exist_ok=True)
@@ -181,6 +182,7 @@ class ComponentAdmissionTests(PrivateTests):
             binaries = {'python': {'path': python, 'sha256': lane.kani.sha(Path(python))}}
         data = {**IDENTITY, **profile, 'suite': action, 'sources': lane.snapshot(), 'binaries': binaries,
                 'staged': {n: hashlib.sha256(b).hexdigest() for n, b in files.items()}}
+        if action in lane.KANI_SUITES: data['authored_inventory'] = lane.counter_manifest(action)
         records = [self.execution(profile, index) for index in range(len(profile['commands']))]
         qualification = {'suite': action}
         if action in lane.PROOF_ACTIONS:
@@ -483,6 +485,24 @@ class ComponentAdmissionTests(PrivateTests):
         output, data, result = self.fixture()
         with self.assertRaises(RuntimeError): self.audit(output, data, result, kind='unregistered-component')
 
+    def test_resealed_recorded_action_and_authored_inventory_are_reconstructed(self):
+        output, data, result = self.fixture()
+        for action in (None, 'source-control', 'whole-history'):
+            changed = copy.deepcopy(data)
+            if action is None: del changed['suite']
+            else: changed['suite'] = action
+            with self.subTest(action=action), self.assertRaisesRegex(RuntimeError, 'action differs'):
+                self.audit(output, changed, result)
+        output, data, result = self.fixture('counter')
+        self.audit(output, data, result)
+        for mode in ('missing', 'files', 'suite'):
+            changed = copy.deepcopy(data)
+            if mode == 'missing': del changed['authored_inventory']
+            elif mode == 'files': changed['authored_inventory']['files'] = {}
+            else: changed['authored_inventory']['suites'] = {}
+            with self.subTest(mode=mode), self.assertRaisesRegex(RuntimeError, 'authored counter inventory differs'):
+                self.audit(output, changed, result)
+
     def test_qualified_exit_integer_cannot_be_relabelled_as_boolean(self):
         output, data, result = self.fixture()
         changed = {**result, 'actual_exit': False, 'translation_exit': False}
@@ -575,11 +595,12 @@ class ComponentAdmissionTests(PrivateTests):
             write(output / 'witness', 'synthetic non-executable artifact')
 
     def test_cohort_rejects_missing_duplicate_extra_or_overclaimed_components(self):
-        components = []
+        components, binaries = [], {}
         for action in lane.ACTIONS:
             output, data, result = self.fixture(action)
             digest = self.reseal(output, data, result)
             components.append({**result, 'output': str(output), 'seal_sha256': digest})
+            binaries[action] = copy.deepcopy(data['binaries'])
         output = self.temp / 'aggregate'
         output.mkdir()
         mapping = {**IDENTITY, 'results': components}
@@ -587,21 +608,22 @@ class ComponentAdmissionTests(PrivateTests):
         profile = lane.component_declaration('cohort', output)
         files = lane.component_sources('cohort', output)
         lane.write_sources(output, files)
-        data = {**IDENTITY, **profile, 'sources': lane.snapshot(native=True), 'binaries': {},
+        data = {**IDENTITY, **profile, 'suite': 'cohort', 'sources': lane.snapshot(native=True), 'binaries': binaries,
                 'staged': {n: hashlib.sha256(b).hexdigest() for n, b in files.items()}}
         result = {'suite': 'cohort', 'components': 17, 'actual_driver_exit': 0, 'full_allocator_history': 'OPEN', 'raw_source_bridge': 'OPEN'}
         self.audit(output, data, result)
-        for mode in ('missing', 'duplicate', 'extra', 'overclaim'):
+        for mode in ('missing', 'duplicate', 'extra', 'overclaim', 'tool-map'):
             value = copy.deepcopy(mapping)
             changed = copy.deepcopy(result)
             if mode == 'missing': value['results'].pop()
             elif mode == 'duplicate': value['results'][-1] = copy.deepcopy(value['results'][0])
             elif mode == 'extra': value['results'].append(copy.deepcopy(value['results'][0]))
-            else: changed['full_allocator_history'] = 'CLOSED'
+            elif mode == 'overclaim': changed['full_allocator_history'] = 'CLOSED'
             dump(output / 'cohort-map.json', value)
             canonical = lane.component_sources('cohort', output)
             lane.write_sources(output, canonical)
             metadata = {**data, 'staged': {n: hashlib.sha256(b).hexdigest() for n, b in canonical.items()}}
+            if mode == 'tool-map': metadata['binaries'] = {}
             with self.subTest(mode=mode), self.assertRaises(RuntimeError): self.audit(output, metadata, changed)
 
 

@@ -45,6 +45,9 @@ and proof, translation-only rejections, Kani, native compile/run, the source chi
 and aggregation. Resealing metadata does not bypass those checks. Compiler
 rejections admit only the designated diagnostic and its exact error summary;
 all ordinary fatal-diagnostic checks remain enabled.
+Recorded action labels and the Kani authored manifest are reconstructed too.
+The aggregate's tool map is derived from all seventeen source-bound child
+receipts and seals; its redundant declaration cannot omit a child tool closure.
 The final cohort contains the conditional kernel, six semantic negatives,
 three erasure controls, a noncopy-ticket move control, the two explicitly OPEN
 frontend diagnostics, isolated actual raw-counter Kani checks/negative, an
@@ -96,6 +99,16 @@ leaf while every other scoped goal closed. Other controls falsify reissued-key
 absence, one initialized image byte, the new page's next pointer and the old
 head's opaque tail. These are preparation results; final coherent qualification
 and independent readmission remain pending.
+
+The interrupted preparation at
+`72b6a3a17ebb0b7f77cb97b7d6da63ffafa84df6` completed both Kani components, the
+conditional kernel and its count negative. A later declaration review found
+that the redundant aggregate tool map, action label and recorded Kani manifest
+needed independent comparison. The owning producer was stopped with actual
+outer exit 137, and its already-started issued-negative group was stopped as
+unqualified work. No aggregate was produced or admitted. Those artifacts remain
+historical; a fresh source and coherent cohort are required after the narrow
+runner repair. Resealed synthetic regressions cover all three declarations.
 
 The Kani complement executes both actual isolated raw counter statements on
 an owned stack `PageHeader`, for every valid initial increment count and arbitrary
