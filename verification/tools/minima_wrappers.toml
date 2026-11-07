@@ -1,0 +1,13 @@
+[files]
+"minima-wrappers/kani/negative.rs" = "055f83751d5faa0d820f959472fea347902fbd2cb46d55b2201e37d95f256cc8"
+"minima-wrappers/kani/positive.rs" = "fb9f81e024b71c9061be9ef65f9ee939008b14008ae5250cc913bcd912c79017"
+"minima-wrappers/kani/support.rs" = "68c1e0039c45b7ca3f11d81506f4ddc1521f3ba0ad3473038d02e5a55dfcac4b"
+
+[suites.minima-wrappers-phase]
+"storage::proofs::actual_no_growth_wrapper_rejoins_backend_after_live_mutable_loan" = ["minima-wrappers/kani/positive.rs::actual_no_growth_wrapper_rejoins_backend_after_live_mutable_loan"]
+
+[suites.minima-wrappers-release]
+"storage::proofs::actual_last_shared_wrapper_drops_provider_exactly_once" = ["minima-wrappers/kani/positive.rs::actual_last_shared_wrapper_drops_provider_exactly_once"]
+
+[suites.minima-wrappers-release-negative]
+"storage::proofs::negative_hylix_pin_destroys_provider_early" = ["minima-wrappers/kani/negative.rs::negative_hylix_pin_destroys_provider_early"]

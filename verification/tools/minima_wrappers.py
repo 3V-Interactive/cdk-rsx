@@ -1,0 +1,300 @@
+#!/usr/bin/env python3
+"""Actual Minima shared wrappers, mutable backend loans and natural provider teardown."""
+from pathlib import Path
+import argparse
+import datetime
+import fcntl
+import hashlib
+import json
+import re
+import subprocess
+import sys
+import tomllib
+import uuid
+
+import checkpoint_seal
+import kani
+import run_receipt
+import minima_owner
+from provider_resource import complete_item
+
+ROOT = kani.ROOT
+SDK = ROOT / 'cdk-rsx/ver1'
+SOURCE = SDK / 'crates/cdk-rsx-engine-minima/src/storage.rs'
+LIB = SOURCE.with_name('lib.rs')
+PROOFS = ROOT / 'verification/proofs/minima-wrappers'
+MANIFEST = Path(__file__).with_suffix('.toml')
+MEMORY = [kani.PLATFORM / 'memory.rs', *[kani.PLATFORM / ('memory/' + name + '.rs')
+           for name in ('error', 'region', 'page_pool')]]
+SUITES = {
+    'phase': ('positive.rs', {'storage::proofs::actual_no_growth_wrapper_rejoins_backend_after_live_mutable_loan'}),
+    'release': ('positive.rs', {'storage::proofs::actual_last_shared_wrapper_drops_provider_exactly_once'}),
+    'release-negative': ('negative.rs', {'storage::proofs::negative_hylix_pin_destroys_provider_early'}),
+}
+NEGATIVES = {'release-negative': ('negative_hylix_pin_destroys_provider_early', 'NEGATIVE_CONTROL_MINIMA_WRAPPER_EARLY_RELEASE')}
+SCOPE = ('native64 source-selected unchanged Shared/Arena/HylixMemory/ProviderLease methods and actual Rc/RefCell/Cell/natural Drop; '
+         'Global represents Nyxus allocator origin only; one actual initialized two-page exclusive slice, exact supplied header/domain7, '
+         'one LIVE physical-slot11/linear mapping, empty owner table; no-growth public wrapper under a real mutable backend loan, '
+         'backend return and last-wrapper provider destruction; supplied installed-state/resource origin, '
+         'no arbitrary directory/physical allocation history, retained Nyxus origin, Wasm/IC or complete Minima theorem')
+PROOF_ENVIRONMENT_KEYS = ('CARGO_HOME', 'RUSTFLAGS', 'RUSTUP_HOME', 'RUSTUP_TOOLCHAIN',
+                          'RUSTUP_AUTO_INSTALL', 'RUSTC', 'CARGO', 'KANI_HOME', 'PATH',
+                          'PYTHONDONTWRITEBYTECODE')
+PROOF_ENVIRONMENT_KEYS += ('RUSTC_WRAPPER','RUSTC_WORKSPACE_WRAPPER','CARGO_ENCODED_RUSTFLAGS',
+    'CARGO_BUILD_TARGET','LD_LIBRARY_PATH','LD_PRELOAD','LD_AUDIT')
+
+
+def register():
+    for suite, (_, names) in SUITES.items():
+        kani.EXPECTED_HARNESSES['minima-wrappers-' + suite] = names
+    for suite, (_, marker) in NEGATIVES.items():
+        kani.NEGATIVE_CONTROLS['minima-wrappers-' + suite] = marker
+
+
+def inputs():
+    return list(dict.fromkeys([SOURCE,LIB,*MEMORY,SDK/'rust-toolchain.toml',MANIFEST,
+        *[p for p in (ROOT/'verification/tools').iterdir()
+          if p.is_file() and p.suffix in ('.py','.toml','.nix','.patch')],
+        *[p for p in PROOFS.rglob('*') if p.is_file()]]))
+
+
+def snapshot(paths):
+    return {str(path.relative_to(ROOT)): kani.sha(path) for path in paths}
+
+
+def manifest():
+    data = tomllib.loads(MANIFEST.read_text())
+    files = {str(path.relative_to(ROOT / 'verification/proofs')): path
+             for path in (PROOFS / 'kani').glob('*.rs')}
+    kani.require(set(data['files']) == set(files), 'Minima wrappers proof input inventory changed')
+    for name, path in files.items():
+        kani.require(kani.sha(path) == data['files'][name], 'Minima wrappers proof/support pin changed: ' + name)
+        text=path.read_text()
+        if path.name=='support.rs':
+            shape='kani::assume(bytes.len() == 2 * BLOCK_BYTES as usize);'
+            kani.require(text.count(shape)==1,'Minima byte resource shape changed')
+            text=text.replace(shape,'')
+        kani.require(re.search(r'\bkani\s*::\s*(?:assume|stub|stub_verified|requires|ensures|modifies)\b',
+                              text) is None, 'Minima wrappers unchecked assumption/stub or contract instrumentation')
+    return data
+
+
+def selected_storage():
+    source,library=SOURCE.read_text(),LIB.read_text()
+    items={}
+    for marker in ('struct Owner {','struct Slot {','struct Page {','pub struct Root {'):
+        items[marker]=minima_owner.declaration(source,marker)
+    for marker in ('impl Page {','struct Authority {','struct RootInner {','struct Shared<M: Memory>',
+                   'impl Drop for ProviderLease', 'pub struct Arena<M: Memory>',
+                   'pub struct HylixMemory<M: Memory>', 'impl<M: Memory> Drop for HylixMemory<M>',
+                   'unsafe impl<M: Memory> Memory for HylixMemory<M>', 'trait PageSink {',
+                   'impl PageSink for RetainedVec<Page>'):
+        items[marker]=complete_item(source,marker)
+    lease='struct ProviderLease(Root);'
+    kani.require(source.count(lease)==1,'Provider lease declaration changed')
+    items['ProviderLease declaration']=lease
+    arena=complete_item(source,'impl<M: Memory> Arena<M>')
+    shared=complete_item(source,'impl<M: Memory> Shared<M>')
+    arena_methods={marker:complete_item(arena,marker) for marker in (
+        'pub fn root(&self)', 'pub fn hylix_memory(&self)', 'pub fn with_memory<T>', 'pub fn into_memory(self)')}
+    shared_methods={marker:complete_item(shared,marker) for marker in (
+        'fn clear(memory:', 'fn grow_linear(&self', 'fn claim_pages(')}
+    constants=[line for text in (source,library) for line in text.splitlines()
+               if line.startswith(('const LIVE:', 'pub const NODE_BYTES:', 'pub const BLOCK_BYTES:', 'pub const NODES_PER_BLOCK:'))]
+    kani.require(len(constants)==4,'Minima wrapper constants changed')
+    prefix=('use crate::{Error,Result};use crate::memory::Memory;\n'
+            'use std::{rc::Rc,alloc::Global as Nyxus};use core::cell::{Cell,RefCell};\n'
+            'type RetainedVec<T>=std::vec::Vec<T,Nyxus>;\n')
+    body=(prefix+'\n'.join(constants+list(items.values()))+'\nimpl<M:Memory>Arena<M>{\n'
+          +'\n'.join(arena_methods.values())+'\n}\nimpl<M:Memory>Shared<M>{\n'
+          +'\n'.join(shared_methods.values())+'\n}\n')
+    fragments={**items,**arena_methods,**shared_methods,'constants':'\n'.join(constants)}
+    return body,{name:hashlib.sha256(value.encode()).hexdigest() for name,value in fragments.items()}
+
+
+def staged(suite):
+    body,fragments=selected_storage()
+    tail=('\n#[cfg(kani)] mod proofs {use super::*;include!('
+          +json.dumps(str(PROOFS/'kani/support.rs'))+');\ninclude!('
+          +json.dumps(str(PROOFS/'kani'/SUITES[suite][0]))+');}\n')
+    files={'main.rs':('#![feature(allocator_api)]\n#![allow(dead_code,unexpected_cfgs)]\n'
+        'extern crate self as cdk_rsx_platform;pub mod memory;\n'
+        'pub use memory::{MemoryError as Error,MemoryResult as Result};mod storage;fn main(){}\n').encode(),
+        'storage.rs':(body+tail).encode(),'memory.rs':MEMORY[0].read_bytes()}
+    for path in MEMORY[1:]:files['memory/'+path.name]=path.read_bytes()
+    return files,fragments
+
+
+def stage(output, suite):
+    files, fragments = staged(suite)
+    for name, data in files.items():
+        path = output / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(data)
+    return {name: kani.sha(output / name) for name in files}, fragments
+
+
+def verify_stage(output, suite):
+    files, _ = staged(suite)
+    kani.require(all(run_receipt.regular(output / name) and (output / name).read_bytes() == data
+                     for name, data in files.items()), 'Minima wrappers canonical source changed')
+
+
+def directory(label):
+    output = kani.TEMP / ('minima-wrappers-' + datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%SZ')
+                         + '-' + label + '-' + uuid.uuid4().hex[:8])
+    output.mkdir()
+    return output
+
+
+def proof_environment():
+    env = kani.environment()
+    env['CARGO_HOME'] = str(kani.TEMP / 'minima-wrappers-kani-cargo-home')
+    env['RUSTFLAGS'] = '--edition=2024 -A dead_code --check-cfg=cfg(test)'
+    return env, {name: env.get(name) for name in PROOF_ENVIRONMENT_KEYS}
+
+
+def proof_command(output, suite):
+    argv = [kani.LAUNCHER / 'kani', output / 'main.rs', '--target-dir', output / 'target',
+            '-Z', 'unstable-options', '--harness-timeout', '90s', '--exact', '--export-json', output / 'result.json']
+    for name in sorted(SUITES[suite][1]): argv += ['--harness', name]
+    return list(map(str, argv))
+
+
+def validate_proof_declaration(metadata, output, suite):
+    _, settings = proof_environment()
+    kani.require(metadata['command'] == proof_command(output,suite) and metadata['cwd']==str(ROOT)
+                 and metadata['environment'] == settings
+                 and metadata['manifest_sha256'] == kani.sha(MANIFEST),
+                 'Minima wrappers proof command/settings differ from canonical declaration')
+
+
+def validate_report(report, suite, code, manifest):
+    key = 'minima-wrappers-' + suite
+    result = kani.validate_report(report, key, code, manifest=manifest)
+    if suite in NEGATIVES:
+        rows = kani.kani_obligations.required(key, SUITES[suite][1], manifest=manifest)
+        marker = kani.kani_obligations.normalized(json.dumps(NEGATIVES[suite][1]))
+        expected = [item for values in rows.values() for item in values
+                    if item.category == 'assertion' and item.description == marker]
+        failed = [check for row in report['verification_results']['results'] for check in row['checks']
+                  if check['status'] == 'Failure']
+        kani.require(len(expected) == len(failed) == 1
+                     and kani.kani_obligations.check_identity(failed[0]) == expected[0],
+                     'Minima wrappers negative failed away from designated source assertion')
+    return result
+
+
+def check_sources(paths, before, receipt, suite, output, tools):
+    receipt.verify()
+    kani.require(snapshot(paths) == before, 'Minima wrappers source changed')
+    verify_stage(output, suite)
+    kani.kani_install.verify(tools, kani.TEMP)
+
+
+def run(suite):
+    register()
+    original=run_receipt.checkout(ROOT)
+    paths=inputs()
+    before = snapshot(paths)
+    inventory = manifest()
+    kani.kani_obligations.required('minima-wrappers-' + suite, SUITES[suite][1], manifest=inventory)
+    tools = kani.kani_install.capture(kani.TEMP)
+    output = directory(suite)
+    files, fragments = stage(output, suite)
+    env, settings = proof_environment()
+    argv = proof_command(output, suite)
+    receipt = run_receipt.write(ROOT, output, {**original,'sources':before,'staged':files,'binaries':tools,'cwd':str(ROOT),
+        'scope': SCOPE, 'sourceFragments': fragments, 'suite': suite, 'command': list(map(str, argv)),
+        'manifest_sha256': kani.sha(MANIFEST), 'environment': settings})
+    print('MINIMA_WRAPPERS_RUN', suite, output, flush=True)
+    with (output / 'run.log').open('w') as log:
+        result = subprocess.run(argv, cwd=ROOT, env=env, stdout=log, stderr=subprocess.STDOUT)
+    (output / 'run.exit').write_text(str(result.returncode) + '\n')
+    check_sources(paths, before, receipt, suite, output, tools)
+    summary = kani.validate_run(output, 'minima-wrappers-' + suite, result.returncode, manifest=inventory)
+    validate_report(json.loads((output / 'result.json').read_text()), suite, result.returncode, inventory)
+    seal = checkpoint_seal.capture(output, kind='minima-wrappers-kani', qualification={'suite': suite, 'summary': summary})
+    print('MINIMA_WRAPPERS_PASS', suite, output, seal, flush=True)
+    return output, seal
+
+
+def body_control():
+    original=run_receipt.checkout(ROOT)
+    paths,output=inputs(),directory('body-control')
+    before=snapshot(paths)
+    files,_=stage(output,'release')
+    path=output/'storage.rs'
+    anchor='self.0.inner.provider_live.set(false);'
+    source=path.read_text()
+    kani.require(source.count(anchor)==1,'Provider lease release anchor changed')
+    path.write_text(source.replace(anchor,'self.0.inner.provider_live.set(true);'))
+    files['storage.rs']=kani.sha(path)
+    receipt=run_receipt.write(ROOT,output,{**original,'sources':before,'staged':files,'binaries':{},
+        'control':'resealed wrong final provider-live state'})
+    try:verify_stage(output,'release')
+    except RuntimeError as error:
+        kani.require(str(error)=='Minima wrappers canonical source changed','Unrelated body rejection')
+        receipt.verify()
+        kani.require(snapshot(paths)==before,'Body control input drift')
+        seal=checkpoint_seal.capture(output,kind='minima-wrappers-body-control',qualification={'status':'EXPECTED_REJECTION'})
+        print('MINIMA_WRAPPERS_BODY_REJECTED',output,seal,flush=True)
+        return output,seal
+    raise RuntimeError('Altered provider lease admitted')
+
+
+def audit(output, seal):
+    register()
+    output = Path(output).resolve()
+    metadata = json.loads((output / 'inputs.json').read_text())
+    current = run_receipt.checkout(ROOT)
+    kind = 'minima-wrappers-kani' if 'suite' in metadata else 'minima-wrappers-body-control'
+    record = checkpoint_seal.verify(output, seal, factory=current['factory'], sdk=current['sdk'], tools=metadata['binaries'])
+    kani.require(record['kind'] == kind, 'Wrong cache artifact kind')
+    paths = inputs()
+    kani.require(metadata['sources'] == snapshot(paths), 'Minima wrappers audit input closure changed')
+    if kind == 'minima-wrappers-kani':
+        suite = metadata['suite']
+        validate_proof_declaration(metadata, output, suite)
+        verify_stage(output, suite)
+        _, fragments = staged(suite)
+        kani.require(metadata['sourceFragments'] == fragments and metadata['scope'] == SCOPE,
+                     'Minima wrappers source fragments/scope changed')
+        kani.kani_install.verify(metadata['binaries'], kani.TEMP)
+        code = int((output / 'run.exit').read_text())
+        inventory = manifest()
+        kani.validate_run(output, 'minima-wrappers-' + suite, code, manifest=inventory)
+        validate_report(json.loads((output / 'result.json').read_text()), suite, code, inventory)
+    else:
+        files,_=staged('release')
+        files['storage.rs']=files['storage.rs'].replace(b'self.0.inner.provider_live.set(false);',b'self.0.inner.provider_live.set(true);')
+        kani.require(all(run_receipt.regular(output / name) and (output / name).read_bytes() == data
+                         for name, data in files.items()), 'Body-control exact mutation changed')
+    print('MINIMA_WRAPPERS_AUDIT_PASS', output, seal, flush=True)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('suite', choices=('all', 'body-control', 'audit', *SUITES), nargs='?', default='all')
+    parser.add_argument('--output', type=Path)
+    parser.add_argument('--seal-sha256')
+    args = parser.parse_args()
+    with (kani.TEMP / '.minima-wrappers.lock').open('w') as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        if args.suite == 'audit':
+            kani.require(args.output is not None and args.seal_sha256 is not None, 'Audit needs output and original seal SHA256')
+            audit(args.output, args.seal_sha256)
+            return
+        artifacts = []
+        if args.suite in ('all', 'body-control'): artifacts.append(body_control())
+        for suite in SUITES if args.suite == 'all' else (() if args.suite=='body-control' else (args.suite,)):
+            artifacts.append(run(suite))
+        for output, seal in artifacts: audit(output, seal)
+        print('MINIMA_WRAPPERS_COHORT', json.dumps({str(output): seal for output, seal in artifacts}), flush=True)
+
+
+if __name__ == '__main__':
+    try: main()
+    except (RuntimeError, subprocess.CalledProcessError, BlockingIOError, ValueError, KeyError) as error:
+        print(str(error), file=sys.stderr)
+        raise SystemExit(1)
