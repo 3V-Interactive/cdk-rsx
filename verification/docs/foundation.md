@@ -80,6 +80,11 @@ Cell/Rc transitions with a lookup seam, and a separate complete native failure
 history. Shared mutable representation, Pool/FIFO and general backing-image
 coherence remain unproved. The batch-12 scope notes retain all original producer
 identities, explicit lower contracts and open verifier diagnostics.
+Shared-slice construction, live-prefix append, unpublished cleanup and initialized
+element destruction now also have bounded actual raw-origin Kani callers with a
+Global allocation seam and separate actual-Nyxus native tests. Both attempted
+Creusot pointer-origin bridges stop before producing permission goals; this does
+not establish allocation-backed alias permissions or actual Heap refinement.
 
 ## Dependency order
 

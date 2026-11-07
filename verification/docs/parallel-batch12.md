@@ -77,8 +77,11 @@ ranked target. The previous completed checkpoint is [batch 11](parallel-batch11.
 | --- | --- | --- |
 | A | [Store cleanup and read frame](workstreams/store-completion-batch12.md): eight accepted artifacts and one explicitly open diagnostic independently reconsumed at producer `bbe8651bad5222e53cd2c313847ab5a26d63db49`; merged as `b2fb32e71`. | Supplied clean decoded row/opaque cache key, four-slot storage and native64 allocator seam. Actual public Record/provider composition, write finish, owning-row conversion and IC execution remain open. |
 | B | [WorkingSet metadata](workstreams/working-set-batch12.md): nine artifacts independently reconsumed at producer `5329cbf91dab18c8f6f082bef364b1746632cd30`; notes closure `5f02b02c6097a7ef3fed29b25bfa3c8187bca6e6` merged. | General metadata induction uses an exclusive representation projection. Actual pinned Cell/Rc cuts are finite and use a lookup seam; the complete original native history is a test. Shared mutation, Pool/FIFO and arbitrary backing-image coherence remain open. |
+| D | [Shared slices](workstreams/shared-tail-batch12.md): twelve artifacts and their aggregate independently reconsumed at producer `b31b412d8b1333fcf2ece2b1c44b4078b7186d8f`; merged as `f3ef1024d`. Four positive components, three semantic negatives, body/move/native controls and two open frontend diagnostics retain distinct outcomes. | Actual raw header-origin operation under a Global allocator seam, fixed byte/non-Copy capacities and native64 execution. Kani does not prove Rust alias permissions. Actual Nyxus Heap/provider formal refinement, arbitrary histories and both attempted permission bridges remain open. |
 
-Migration, shared slices, nested conversion and Minima wrappers are in progress;
-the remaining lanes are queued. The shared-slice runner is being hardened to
-reconstruct canonical admission inputs before a fresh qualification. No SDK
-implementation changed in the two reviewed lanes. Runtime-fix counter: **2**.
+Migration, nested conversion, Minima wrappers and allocator entry are in progress;
+the remaining lanes are queued. Shared-slice admission now reconstructs complete
+canonical declarations and stages. A separate integration worktree is tightening
+the first two runners' partial environment capture and producing fresh results;
+their original identities above remain historical. No SDK implementation changed
+in the three reviewed lanes. Runtime-fix counter: **2**.
