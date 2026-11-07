@@ -1,4 +1,4 @@
-use cdk_rsx_collections::nyxus::{NyxusData, SharedBytesBuilder, SharedSlice};
+use cdk_rsx_collections::nyxus::{NyxusData, SharedBytes, SharedBytesBuilder, SharedSlice};
 use std::{cell::Cell, panic::{AssertUnwindSafe, catch_unwind}, sync::atomic::{AtomicUsize, Ordering}};
 
 static DROPS: AtomicUsize = AtomicUsize::new(0);
@@ -46,10 +46,12 @@ fn main() {
         assert_eq!(second.as_slice().as_ptr() as usize, origin + 2);
         assert_eq!(prefix, [7, 8]);
         assert_eq!(second.as_slice(), [3, 4]);
-        assert_eq!(SharedSlice::strong_count(&SharedSlice::copy_from_slice(&[1])), 1);
+        assert_eq!(SharedBytes::strong_count(&first), 3);
         drop(builder);
         assert_eq!(prefix, [7, 8]);
+        assert_eq!(SharedBytes::strong_count(&first), 2);
         drop(first);
+        assert_eq!(SharedBytes::strong_count(&second), 1);
         assert!(cdk_rsx_engine_nyxus::contains(origin..origin + CAPACITY));
         assert_eq!(second.as_slice(), [3, 4]);
         drop(second);

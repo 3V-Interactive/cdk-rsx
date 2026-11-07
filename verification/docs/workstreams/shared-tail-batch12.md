@@ -54,5 +54,34 @@ python3 verification/tools/shared_tail.py all
 PYTHONPATH=verification/tools python3 -B -m unittest -v test_shared_tail
 ```
 
-Qualification is pending. Bounds remain Kani 90 seconds per harness, unwind 10,
-one job and default safety checks. No runtime-cost or performance claim is made.
+The committed Creusot reproducers exercise two actual-source barriers before a
+permission theorem is admitted. The direct `addr_of_mut!` bridge supplies a
+conditional ultimate byte-allocation permission and retains the original raw
+field operation. Translation refuses its raw-pointer dereference. A second
+attempt replaces only the header reborrow with `Perm::as_mut`; strict erasure
+refuses the added header borrow against the original raw field projection.
+Neither attempt generates a Why3 goal or exports a permission contract. No
+trusted origin leaf is added. Header/tail permission construction from the real
+dynamic allocation consequently stays open.
+
+At pinned Creusot source `65349025c67e69fcd7479f1f420fa5904f69bc27`,
+`translation/function.rs:102` reports the direct `PtrDeref` refusal. Source
+inspection of `backend/program.rs:924` also finds that admitted raw address-of
+expressions lower to `Opaque.fresh_ptr`; their physical field-offset relation
+would require a separate sound model. This is tool-source research, not a
+generated term or solver result from these rejected programs. The small authored
+reproducers and exact original staged Header/elements are retained for that
+follow-up. They do not replace the missing origin with safe field splits.
+
+Candidate execution has passed four owning Kani components, all seven positive
+covers, three exact semantic negatives, the staged-body refusal, the consuming
+Building compiler control and the actual product native fixture. Final producer
+qualification and independent artifact review are pending. The final cohort map
+and individual seals remain ignored until review; no historical receipt is
+reinterpreted under a new source identity.
+
+Bounds remain Kani 90 seconds per harness, unwind 10, one job and default safety
+checks. Creusot retains the ordinary 5-second/depth-6 configuration; neither
+source bridge reaches proof search. The native compiler and its complete native
+sysroot receive separate identities, and the actual SDK allocator source stays
+in the native input closure. No runtime-cost or performance claim is made.
