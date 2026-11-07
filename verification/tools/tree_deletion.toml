@@ -1,0 +1,40 @@
+product_sha256 = "2df5dfee95d8ab406b762f5feeda7ef1ca10a9d0499bb93f056dfe1fc2173d94"
+
+[fragments]
+"children_at" = "a3f24869f26d75b547945d0f8458016ebc78d4757dc1c0d8435f81fd1a86adc3"
+"encoded_size" = "bc228eb22f082f97bba8eda31569ac75f8d1e70699b315074c3dc31fa15d88f1"
+"key_offset" = "62873e2ba2647747fbeee3808fedf340bb8b27244b1e2cc0fe2418b2a5e5f39c"
+"value_offset" = "4569189430ae4c56c2a1f1698b32eb6548f588e3126331ea826e19652e27694f"
+"open_entry" = "56398efbef93082c2a585d4be422f56e7685c45595cb2f2bdafa55ae03fbbce9"
+"close_entry" = "8085e05b73add31f7c3b6cc7e71b88548a3ee3cc4913cd8714a44a2018263631"
+"copy_entry" = "986d347d69da551a775896455fb71396bf8bab05b92bf336dac03b5128adc211"
+"copy_child" = "8046b98475d9e73132a9ee589af57608f84cf67c3eb13abcb4a2d84da8e65c8a"
+"merge_encoded" = "87c1f4a72567933af87aaf2cf55bc6cf8e5b6a2c850fa72d53bdf42a756874e2"
+"write_encoded" = "be669135e67d167463c80ad338eca3fe441a2a97a88d9c59a14189853572bfa8"
+"strengthen_child" = "85ffaf18434e1246f90c09eaa9061c0b435ca482b830b7740a9bece5e9257289"
+"collapse_root" = "4d5be8e2480386137b47a98ddce42354aaa44165ecd723f2d464c15b128bf603"
+"node" = "3e65ef1dcff4d2f15a06531c865454a167356e64664c7705efc1536bef6d8d1a"
+"geometry" = "27dfb134fadc9185af253f8c893263a7dc4d292338bd0eda941923240c03d451"
+"target" = "db188ed5e2bd98d19e41e0b2881a3d09ae7a0e4d1ac665d64d95a8fa09e9efd0"
+
+[files]
+"tree-deletion/support.rs" = "abcc1227aae6395b0a233eaed909e1df3905e66787f1f7d72ae0ac2ca168bfb1"
+"tree-deletion/phases.rs" = "8fa8f7958c1f5cc055cac936392cbd51ef257740970b34524fe6ab3394cf524b"
+"tree-deletion/negative.rs" = "0a4cdcb2505594937d99f08e0c6f241f64d9504e019a7e63b342a0aa51335924"
+"tree-deletion/native.rs" = "333c8f4fd26d8d1e6dae1fa5505a6c606dfbbf8c353afc26ba2e69ec79869dac"
+
+[suites.tree-deletion-proof]
+"open_branch_front_wide" = ["tree-deletion/phases.rs::open_branch_front_wide", "tree-deletion/phases.rs::opening"]
+"open_branch_middle_zero" = ["tree-deletion/phases.rs::open_branch_middle_zero", "tree-deletion/phases.rs::opening"]
+"open_leaf_end_zero" = ["tree-deletion/phases.rs::open_leaf_end_zero", "tree-deletion/phases.rs::opening"]
+"close_branch_last_wide" = ["tree-deletion/phases.rs::close_branch_last_wide", "tree-deletion/phases.rs::closing"]
+"close_branch_front_zero" = ["tree-deletion/phases.rs::close_branch_front_zero", "tree-deletion/phases.rs::closing"]
+"close_empty_parent_branch" = ["tree-deletion/phases.rs::close_empty_parent_branch", "tree-deletion/phases.rs::closing"]
+"phase_reachable" = ["tree-deletion/phases.rs::phase_reachable"]
+
+[suites.tree-deletion-negative]
+"opening_does_not_preserve_old_slot_one" = ["tree-deletion/negative.rs::opening_does_not_preserve_old_slot_one"]
+
+[excluded]
+"open_leaf_end_zero" = ["\"OPEN_ALL_OLD_CHILDREN\""]
+"close_empty_parent_branch" = ["\"CLOSE_ALL_SURVIVING_KEYS\"", "\"CLOSE_ALL_SURVIVING_VALUES\""]
