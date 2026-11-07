@@ -28,9 +28,9 @@ class HistoriesProbeTests(unittest.TestCase):
         self.assertNotIn('#[trusted]', root)
         proof = lane.sources()['src/ledger.rs'].decode()
         self.assertIn('Perm::from_mut(image)', proof)
-        self.assertIn('pool.free.remove_ghost(&key)', proof)
+        self.assertIn('(**pool).free.remove_ghost(&key)', proof)
         self.assertIn('Ticket { key, cell }', proof)
-        self.assertIn('pool.free.insert_ghost(ticket.key, ticket.cell)', proof)
+        self.assertIn('(**pool).free.insert_ghost(ticket.key, ticket.cell)', proof)
         for forbidden in ('Ghost::conjure', '#[trusted]', 'requires(false)', 'kani::assume'):
             self.assertNotIn(forbidden, proof)
 
