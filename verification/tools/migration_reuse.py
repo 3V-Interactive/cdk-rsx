@@ -71,7 +71,6 @@ def source_items():
 def sources(suite):
     require(suite in (*SUITES, 'native'), 'unknown suite')
     f = source_items()
-    support = (PROOFS / 'support.rs').read_text().replace('LEAF_ITEM', f['leaf']).replace('GEOMETRY_ITEMS', f['geometry'])
     build = f['build']
     anchor = 'use super::{EncodedNode, Key, Map, Node, must};'
     require(build.count(anchor) == 1, 'production import anchor changed')
@@ -94,12 +93,16 @@ def sources(suite):
                              ('SEPARATOR_PREFIX', 'separator'), ('DISTRIBUTION_STMT', 'distribution')]:
             require(kernel.count(marker) == 1, 'source-prefix marker changed')
             kernel = kernel.replace(marker, specialized[name])
-        build += '\n#[cfg(kani)] mod reuse_step {\n' + kernel + '\n}\n'
+        build += '\n#[cfg(kani)] mod reuse_step {\n' + kernel + '\ninclude!(' + json.dumps(str(PROOFS / 'cases.rs')) + ');\n}\n'
     code = '#![allow(dead_code,unused_imports,unexpected_cfgs,private_interfaces)]\n'
     code += '#[cfg(not(all(target_pointer_width="64",target_endian="little")))] compile_error!("native64 scope");\n'
     code += 'extern crate self as cdk_rsx_engine_hylix;\nextern crate std as real_std;\n'
     code += 'mod tiny {include!(' + json.dumps(str(VECTOR)) + ');}\n'
-    code += 'mod std {pub mod vec {pub use crate::tiny::Vec;}}\n' + f['constants'] + '\n' + support
+    code += 'mod std {pub mod vec {pub use crate::tiny::Vec;}}\n' + f['constants'] + '\n'
+    code += 'include!(' + json.dumps(str(PROOFS / 'support.rs')) + ');\n'
+    code += 'impl<K,V> Node<K,V> {\n' + f['leaf'] + '\n}\n'
+    code += 'impl<K:HylixValue,V:HylixValue> Map<K,V> {\n' + f['geometry'] + '\n}\n'
+    code += 'mod claims {include!(' + json.dumps(str(PROOFS / 'claims.rs')) + ');}\n'
     if suite == 'native':
         code += '\nmod kani {pub fn any<T:Default>()->T {T::default()}}\nmod proofs {include!(' + json.dumps(str(PROOFS / 'join.rs')) + ');include!(' + json.dumps(str(PROOFS / 'native.rs')) + ');}\nfn main(){proofs::native_cases();println!("MIGRATION_REUSE_NATIVE_OK");}\n'
     else: code += '\nfn main(){}\n'

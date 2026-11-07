@@ -35,7 +35,7 @@ pub struct EncodedNode {
     origin: usize, source: bool,
 }
 pub struct Node<K, V> { entries: std::vec::Vec<(K, V)>, children: std::vec::Vec<Block> }
-impl<K, V> Node<K, V> { LEAF_ITEM }
+
 pub trait Storage {
     fn read(&mut self, block: Block) -> Result<EncodedNode>;
     fn allocate(&mut self, node: EncodedNode) -> Result<Block>;
@@ -178,7 +178,6 @@ pub mod map {
     use super::*;
     pub struct Map<K: HylixValue, V: HylixValue> { pub(super) root: Block, pub(super) len: u64, pub(super) marker: PhantomData<fn() -> (K, V)> }
     impl<K: HylixValue, V: HylixValue> Map<K, V> {
-        GEOMETRY_ITEMS
         pub(super) fn capacity() -> usize { Self::CAPACITY }
         pub fn new() -> Self { Self { root: Block::NULL, len: 0, marker: PhantomData } }
         fn read_encoded(storage: &mut dyn Storage, block: Block) -> Result<EncodedNode> { storage.read(block) }
