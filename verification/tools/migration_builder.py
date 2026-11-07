@@ -109,12 +109,13 @@ def sources(suite):
     checked_bounds=checked_bounds.replace('    (\n','    proof_assert!({power_geometry(fanout@/2,height@+1);true});\n    (\n',1)
     checked_sizes=items['child_sizes'].replace('fn child_sizes(','pub fn checked_sizes(',1).replace('bounds(fanout, height - 1)','checked_bounds(fanout, height - 1)')
     checked_sizes=checked_sizes.replace('    let (min_child, max_child)', '    proof_assert!({power_geometry(fanout@/2,height@+1);power_geometry(fanout@/2,height@);power_geometry(fanout@,height@+1);true});\n    let (min_child, max_child)',1)
-    proof=(PROOFS/'geometry.rs').read_text().replace('BOUNDS_ITEM',checked_bounds).replace('SIZES_ITEM',checked_sizes)+annotated_build()
+    proof=(PROOFS/'geometry.rs').read_text().replace('BOUNDS_ITEM',checked_bounds).replace('SIZES_ITEM',checked_sizes)+annotated_build()+'\n#[path="witness.rs"]mod witness;\n'
     if suite=='negative':proof=proof.replace('#[ensures(sum(result@)+result@.len()-1==count@)]','#[ensures(sum(result@)+result@.len()-1==count@+1)]',1)
     if suite=='erasure':proof=proof.replace('if index != 0 {','if index == 0 {',1)
     return {'src/lib.rs':root.encode(),'src/proof.rs':proof.encode(),
         'src/model.rs':(PROOFS/'model.rs').read_text().replace('LEAF_ITEM',items['leaf'].replace('fn leaf(','pub fn leaf(',1)).encode(),
         'src/stdlib.rs':(PROOFS/'stdlib.rs').read_bytes(),
+        'src/witness.rs':(PROOFS/'witness.rs').read_text().replace('EXPECT_FIRST_ROW','proof_assert!(storage.sequence(second)[0].0==0u64);').encode(),
         **{n:(creusot.PROOF_DIR/n).read_bytes() for n in ('Cargo.toml','Cargo.lock','why3find.json')}}
 
 def inputs():
