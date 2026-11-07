@@ -736,6 +736,7 @@ files."page-pool/shared/count_model.rs" = [
 
 # Explicit non-Kani populations captured by mixed-tool source manifests.
 [non_kani]
+"hylix-cache-coalescing/native_checks.rs" = "Finite source-selected whole-coalescing native assertions; the capped whole-image SAT callers export no theorem and this helper is absent from formal prefix/frame stages."
 "ashroot-stable-rows/native/main.rs" = "Complete-SDK native owning-carrier witness, not a Kani assertion population."
 "minima-mapping/creusot/clients.rs" = "Raw erasure-target algorithm and checked Creusot clients; not a Kani harness population."
 "minima-mapping/native/main.rs" = "Complete-SDK native mapping/failure witness, not a Kani assertion population."

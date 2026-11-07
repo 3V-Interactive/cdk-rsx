@@ -1,10 +1,12 @@
 #[kani::proof]
 #[kani::unwind(66)]
-fn colliding_coalescing_does_not_preserve_old_descriptor_counter() {
+fn unpublished_release_invalidation_cannot_admit_old_token() {
     let (mut arena,_,_,released)=fixture(6200,91,7,11);
+    let stale=token(RELEASED,released.base,11);
     let mut pending=released;pending.live-=1;
-    arena.release_slab(RELEASED,pending);
-    assert!(disk(&arena,LEFT).counter==7,"COLLISION_PUBLISHES_CANONICAL_COUNTER_BEFORE_RETIREMENT");
-    assert!(disk(&arena,LEFT).counter==6,"NEGATIVE_COLLIDING_COALESCING_KEEPS_OLDER_BACKING_COUNTER");
-    kani::cover!(arena.dirty_slabs.get()==3,"COLLIDING_RELEASE_REACHES_PENDING_FINAL_PUBLICATION");
+    arena.release_invalidation_prefix(RELEASED,pending);
+    assert!(disk(&arena,RELEASED).first==11 && arena.dirty_slabs.get()==1,
+        "INVALIDATION_IS_PENDING_WHILE_OLD_BACKING_DESCRIPTOR_IS_STILL_LIVE");
+    assert!(arena.admitted_class(stale).is_ok(),"NEGATIVE_UNPUBLISHED_INVALIDATION_ADMITS_OLD_TOKEN");
+    kani::cover!(arena.dirty_slabs.get()==1,"PENDING_INVALIDATION_REACHES_OLD_TOKEN_REFUSAL");
 }
