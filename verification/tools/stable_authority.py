@@ -17,7 +17,7 @@ import kani
 import minima_owner
 import native_witness
 import run_receipt
-from provider_resource import complete_item
+from rust_source import complete_item
 
 ROOT = kani.ROOT
 PRODUCT = minima_owner.PRODUCT
@@ -55,7 +55,7 @@ def register():
 
 def inputs(native=False):
     paths = [PRODUCT, minima_owner.LIB, MEMORY, REGION, kani.PLATFORM / 'memory/error.rs',
-        MANIFEST, Path(__file__), Path(minima_owner.__file__), Path(run_receipt.__file__),
+        MANIFEST, Path(__file__), Path(minima_owner.__file__), *run_receipt.INPUTS,
         Path(kani.__file__), Path(kani.__file__).with_suffix('.toml'),
         *kani.kani_obligations.INPUTS, *kani.kani_install.INPUTS,
         ROOT / 'verification/tools/provider_resource.py', ROOT / 'verification/tools/platform_providers.py',

@@ -17,7 +17,7 @@ import stable_authority
 import kani
 import run_receipt
 import generated_owners as lower
-from provider_resource import complete_item
+from rust_source import complete_item
 ROOT = kani.ROOT
 SDK = lower.SDK
 ASH = ROOT / 'ashroot'

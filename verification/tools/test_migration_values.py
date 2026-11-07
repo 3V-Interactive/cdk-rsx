@@ -84,10 +84,11 @@ class MigrationAdmission(unittest.TestCase):
   import json
   report,manifest=self.report('values')
   identities={'factory':'f'*40,'sdk':'d'*40,'factory_status':'','sdk_status':''}
-  with tempfile.TemporaryDirectory() as d,patch.object(subject.run_receipt,'checkout',return_value=identities),patch.object(subject,'snapshot',return_value={'synthetic':'only'}),patch.object(subject.kani.kani_install,'verify'):
+  fake_sources={'synthetic':'only',**{str(p.relative_to(subject.ROOT)):subject.kani.sha(p) for p in subject.run_receipt.INPUTS}}
+  with tempfile.TemporaryDirectory() as d,patch.object(subject.run_receipt,'checkout',return_value=identities),patch.object(subject,'snapshot',return_value=fake_sources),patch.object(subject.kani.kani_install,'verify'):
    out=Path(d);files,_=subject.stage(out,'values');argv=subject.command(out,'values')
    inventory=subject.kani.kani_obligations.required('migration-values-values',subject.SUITES['values'][1],manifest=manifest)
-   subject.run_receipt.write(subject.ROOT,out,{'sources':{'synthetic':'only'},'staged':files,'toolIdentity':{},'sourceFragments':subject.ownership_source()[1],'command':argv,'inventory':{h:[o.check() for o in rows] for h,rows in inventory.items()}})
+   subject.run_receipt.write(subject.ROOT,out,{'sources':fake_sources,'staged':files,'toolIdentity':{},'sourceFragments':subject.ownership_source()[1],'command':argv,'inventory':{h:[o.check() for o in rows] for h,rows in inventory.items()}})
    (out/'run.log').write_text('Synthetic admission fixture, not evidence.\n');(out/'result.json').write_text(json.dumps(report));(out/'process.json').write_text(json.dumps({'command':argv,'returncode':0}))
    metadata={'suite':'values','child_exit':0,'summary':subject.validate_report(report,'values',0,manifest),'status':subject.kani.result_status('migration-values-values')}
    subject.seal(out,metadata);subject.audit(out,subject.kani.sha(out/'result-seal.json'))

@@ -3,7 +3,7 @@
 from pathlib import Path
 import argparse,datetime,fcntl,hashlib,json,os,re,subprocess,sys,tomllib,uuid
 import kani,checkpoint_seal,run_receipt,ashroot_integrity as shared,hylix_histories,ashroot_adapters as native_helpers,native_witness,stable_authority
-from provider_resource import complete_item
+from rust_source import complete_item
 ROOT=kani.ROOT
 PROOFS=ROOT/'verification/proofs/ashroot-schema-integrity'
 MANIFEST=Path(__file__).with_suffix('.toml')

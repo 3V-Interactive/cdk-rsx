@@ -121,12 +121,12 @@ def producer_paths(suite):
     if suite == GEOMETRY:
         return slab_chain.paths()
     kani.require(suite in WORDS, 'Unknown slab embedding native suite')
-    return [Path(__file__), MANIFEST, Path(run_receipt.__file__), Path(creusot_report.__file__),
+    return [Path(__file__), MANIFEST, *run_receipt.INPUTS, Path(creusot_report.__file__),
         PROOFS/WORDS[suite][0], PROOFS/'slab_word_support.rs', *base]
 
 
 def inputs():
-    return list(dict.fromkeys([Path(__file__), MANIFEST, Path(run_receipt.__file__),
+    return list(dict.fromkeys([Path(__file__), MANIFEST, *run_receipt.INPUTS,
         Path(creusot_report.__file__), *[p for suite in SUITES for p in producer_paths(suite)]]))
 
 

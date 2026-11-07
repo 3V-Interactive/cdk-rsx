@@ -3,7 +3,7 @@
 from pathlib import Path
 import argparse, datetime, fcntl, hashlib, json, os, subprocess, sys, tomllib, uuid
 import kani, kani_obligations as inventory, run_receipt, checkpoint_seal
-from provider_resource import complete_item
+from rust_source import complete_item
 ROOT=kani.ROOT
 PROOFS=ROOT/'verification/proofs/ashroot-integrity'
 MANIFEST=Path(__file__).with_suffix('.toml')
@@ -161,7 +161,8 @@ def validate_fatal(report,suite,code,out):
  kani.require(len(dead)==1,'Missing independent no-return obligation')
  exact=[c for c in checks if inventory.check_identity(c)==dead[0]]
  kani.require(len(exact)==1 and exact[0]['status']=='Unreachable','Approved failure returned normally')
- inventory.validate(checks,[o for o in required if o!=dead[0]],results[0]['harness_id'],negative=True)
+ inventory.validate(checks,required,results[0]['harness_id'],negative=True,
+  unreachable={dead[0]:'The separately checked approved-failure fatal boundary must not return.'})
  for c in checks:
   kani.require(c['status'] in (('Satisfied',) if c['category']=='cover' else ('Success','Unreachable','Failure')),'Incomplete fatal safety/cover check')
  failed=[c for c in checks if c['status']=='Failure'];designated=fatal_obligation(out,suite)

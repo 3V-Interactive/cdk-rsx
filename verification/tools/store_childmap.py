@@ -3,7 +3,7 @@
 from pathlib import Path
 import argparse,fcntl,hashlib,json,os,re,signal,subprocess,sys,uuid,tempfile
 import creusot,creusot_report,kani,run_receipt,checkpoint_seal,native_witness,stable_authority
-from provider_resource import complete_item
+from rust_source import complete_item
 ROOT=kani.ROOT
 PROOFS=ROOT/'verification/proofs/store-childmap'
 SOURCE=ROOT/'cdk-rsx/ver1/crates/cdk-rsx-store/src/children.rs'

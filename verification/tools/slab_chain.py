@@ -54,7 +54,7 @@ def audit_model(source, inventory):
     kani.require(kani.sha(MODEL) == inventory['model']['sha256'], 'Slab model source pin drift')
 
 def paths():
-    return [Path(__file__), MANIFEST, MODEL, Path(run_receipt.__file__),
+    return [Path(__file__), MANIFEST, MODEL, *run_receipt.INPUTS,
             *sorted((PROOFS / 'kani').glob('slab_chain*.rs')),
             Path(slab_allocation_fragment.__file__), Path(slab_release_fragment.__file__),
             Path(slab_chain_fragments.__file__),
