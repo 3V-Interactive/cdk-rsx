@@ -117,6 +117,12 @@ prefix and spare bytes while clearing the required tail and returning exact
 slice metadata. The next allocation and image loan are supplied; nonempty backend
 ownership, allocation-prefix preservation and alignment remain open.
 
+Generated owning-field checks now import authenticated actual Pair/Empty
+expansions with the real Hylix loan control and natural cleanup. Finite zero/two
+field proofs preserve independently owned Box-backed slots; reversible read-only
+observations check pending/source protection. General arity, nested recursion,
+physical Arena refinement and complete Store/provider composition remain open.
+
 ## Dependency order
 
 | Brick | Required guarantee | Current frontier | Downstream consumers |
