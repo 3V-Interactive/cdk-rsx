@@ -3,6 +3,8 @@ schema = 1
 [files]
 "nyxus-slabs/headers.rs" = "eefc555a713166d73dac524b0e34444b745944a223a686ba9ee014d92fc877cd"
 "nyxus-slabs/kani.rs" = "8c9a5171afa33987796d623a680a5efec519c7e89d8be24928e71ceb65ba8a2c"
+"nyxus-slabs/move.rs" = "d19a945f965feda3ef5f9b946ef9a5d98a68fd13e88fc17d5053577537956ffa"
+"nyxus-slabs/native.rs" = "7e24bab325f68cf16af8fe6dce829cecbc2b564e91bcad1228041c4105e74e0e"
 "nyxus-slabs/owned.rs" = "61354de4d24eb26830e6e61c9c3cbfcb86bfe53aa5405dd0730ae665df78a9f2"
 
 [suites.nyxus-slabs-link-heap]
