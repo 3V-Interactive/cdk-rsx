@@ -50,8 +50,9 @@ allocation does not prove memory/instruction budgets or OOM freedom.
 
 ## Independent controls and finite public execution
 
-A false zero-count postcondition must leave only the designated clear root
-unproved, with the rest of the complete declaration inventory admitted. The
+A reachable nonempty clear caller makes one false zero-count assertion. Only
+that designated caller root may have one open leaf; every actual clear/adaptor
+goal and the rest of the complete declaration inventory must be admitted. The
 strict-erasure control changes only checked `count += 1` to `+= 2`. A separate
 resealed source control changes both raw and checked increments; canonical
 reconstruction must reject it even though its local receipt matches.
