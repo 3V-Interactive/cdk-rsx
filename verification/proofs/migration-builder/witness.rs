@@ -33,11 +33,12 @@ impl StoreModel for WitnessStorage {
 }
 impl Storage for WitnessStorage {
     #[requires(self.valid() && self.fuel()>0 && valid_node(*node,*self))]
+    #[requires(4usize<=fanout && fanout<=32usize && fanout@%2==0 && node.entries@.len()<fanout@)]
     #[ensures(result!=0u64 && (^self).live(result) && !self.live(result))]
     #[ensures((^self).sequence(result)==node_sequence(*node,*self))]
     #[ensures((^self).fuel()==self.fuel()-1 && (^self).valid())]
     #[ensures(forall<id:u64> self.live(id) ==> (^self).live(id) && (^self).sequence(id)==self.sequence(id))]
-    fn allocate_node(&mut self,node:&Node)->u64 {
+    fn allocate_node(&mut self,node:&Node,fanout:usize)->u64 {
         let block=self.top;
         let sequence=snapshot!(node_sequence(*node,*self));
         self.rows=snapshot!(self.rows.insert(block,*sequence));
@@ -56,6 +57,7 @@ pub fn reachable_different_shapes() {
     let neighbor=snapshot!(Seq::singleton((777u64,888u64)));
     let mut storage=WitnessStorage{top:100,budget:40,rows:snapshot!(FMap::empty().insert(99u64,*neighbor))};
     proof_assert!({power_geometry(4,1);power_geometry(4,2);power_geometry(4,3);true});
+    proof_assert!(power(4,0)==1 && power(4,1)==4 && power(4,2)==16 && power(4,3)==64);
     let first=checked_build(4,2,17,true,&mut input,&mut storage);
     proof_assert!(storage.sequence(first)==original.subsequence(0,17));
     proof_assert!(input.contents()==original.subsequence(17,19));
@@ -67,6 +69,7 @@ pub fn reachable_different_shapes() {
     proof_assert!(rows@.ext_eq(*original));
     let mut input=Reader{rows,at:0};
     proof_assert!({power_geometry(8,1);power_geometry(8,2);true});
+    proof_assert!(power(8,0)==1 && power(8,1)==8 && power(8,2)==64);
     let second=checked_build(8,1,17,true,&mut input,&mut storage);
     proof_assert!(storage.sequence(second)==storage.sequence(first));
     proof_assert!(storage.sequence(99u64)==*neighbor && input.contents()==original.subsequence(17,19));
