@@ -311,7 +311,7 @@ def run(suite):
     print('Tree migration',suite,output,flush=True)
     code=process(output,'run',argv,env);unchanged()
     if suite in ('erasure','full-erasure'):
-        erasure_target='proof::checked' if suite=='erasure' else 'full::<impl full::Drain<D>>::next'
+        erasure_target='proof::checked' if suite=='erasure' else 'full::Drain::<D>::next'
         creusot.require_erasure_rejection((output/'run.log').read_text(),code,erasure_target)
         summary={'status':'EXPECTED_STRICT_ERASURE_REJECTION'}
     else:
@@ -351,7 +351,7 @@ def audit(output,seal):
         verify_stage(output,suite);child=json.loads((output/'run-process.json').read_text());translate,prove=creusot_commands()
         kani.require(data['command']==child['command']==list(map(str,translate)) and data['proof_command']==list(map(str,prove)) and data['cwd']==child['cwd']==str(output) and data['environment']==child['environment']==environment_identity(environment(suite,output)),'Tree migration invocation drift')
         if suite in ('erasure','full-erasure'):
-            erasure_target='proof::checked' if suite=='erasure' else 'full::<impl full::Drain<D>>::next'
+            erasure_target='proof::checked' if suite=='erasure' else 'full::Drain::<D>::next'
             creusot.require_erasure_rejection((output/'run.log').read_text(),child['returncode'],erasure_target);summary={'status':'EXPECTED_STRICT_ERASURE_REJECTION'};code=child['returncode']
         else:
             kani.require(child['returncode']==0,'Tree migration translation exit changed');creusot.require_no_fatal_diagnostics((output/'run.log').read_text(),())
