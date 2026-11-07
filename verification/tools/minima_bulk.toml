@@ -1,0 +1,22 @@
+[files]
+"minima-bulk/kani/negative.rs" = "c867a302314fd1c689a08741b9854b680a60ad6c4c4a13af7316b7dc79e9fe01"
+"minima-bulk/kani/positive.rs" = "2e661f25d044aff8a88b4b9081ba12eb47bb31e67245c7d6f587e970a3232570"
+"minima-bulk/kani/resources.rs" = "adc5a98ec150ff8d90d626d9dcd4080637c90ce46b8d607ff6cb43bdfce0e039"
+"minima-bulk/kani/support.rs" = "92c0223aa821ef11f8060223c99178860ea36df06781429bb254098361b8028b"
+
+[products]
+"cdk-rsx/ver1/crates/cdk-rsx-engine-minima/src/storage.rs" = "fd2846ffe50c52b13ab1faff91a7bb3e1710208e8bd341743823b583a9b29e67"
+"cdk-rsx/ver1/crates/cdk-rsx-engine-minima/src/lib.rs" = "2accb3026c8304ffaa7ec41e59a65cd55cc90ff339c0135e6bc7d98930f005be"
+"cdk-rsx/ver1/crates/cdk-rsx-platform/src/memory.rs" = "b5498396c6c4a70ebf96abd51918c89c1b0134f667d9421b3afca7c5194a05b6"
+
+[suites.minima-bulk-linear]
+"proofs::actual_bulk_linear_reuse_growth_keeps_physical_partition" = ["minima-bulk/kani/positive.rs::actual_bulk_linear_reuse_growth_keeps_physical_partition", "minima-bulk/kani/support.rs::mixed"]
+
+[suites.minima-bulk-directory]
+"proofs::actual_bulk_directory_reuse_growth_keeps_physical_partition" = ["minima-bulk/kani/positive.rs::actual_bulk_directory_reuse_growth_keeps_physical_partition", "minima-bulk/kani/support.rs::mixed"]
+
+[suites.minima-bulk-preflight]
+"proofs::actual_bulk_capacity_refusal_keeps_resources" = ["minima-bulk/kani/positive.rs::actual_bulk_capacity_refusal_keeps_resources", "minima-bulk/kani/support.rs::preflight"]
+
+[suites.minima-bulk-negative]
+"proofs::negative_bulk_reused_page_overlaps_fresh_page" = ["minima-bulk/kani/negative.rs::negative_bulk_reused_page_overlaps_fresh_page", "minima-bulk/kani/support.rs::mixed"]
