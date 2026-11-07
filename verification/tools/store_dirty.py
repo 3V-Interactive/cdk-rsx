@@ -25,7 +25,7 @@ SCOPE=('native64 actual Hylix public read/write guards and ModuleRef native loan
     'Record cell, actual Context/Active retained through observations, original typed owner pointer, concrete inert-Drop two-byte '
     'Codec/Row with one supplied nested block and exterior neighbor; Global allocator with numeric range observer; '
     'no full provider TLS, Context natural Drop/finish, Arena/Nyxus containment, ABI/Wasm/IC theorem')
-SCOPES={'guard':'Actual new decoder/get/publication/dirty write/read guard chain, mutation and native/cached borrow refusal, natural guard Drop; unwind4, observer7.'}
+SCOPES={'guard':'Actual new decoder/get/publication/dirty write/read guard chain, mutation and native/cached borrow refusal, natural guard Drop; unwind4, observer7, checked32-byte memcmp36.'}
 
 
 def scope_for(suite):
@@ -90,7 +90,7 @@ def body_files():
 def expected_command(output, suite):
     return list(map(str, [kani.LAUNCHER/'kani',output/'main.rs','--target-dir',output/'target',
         '-Z','unstable-options','--harness-timeout','90s','--exact','--export-json',output/'result.json',
-        '--harness','hylix::proofs::'+SUITES[suite][1], '--cbmc-args','--unwindset',','.join(('_RNvCs92CoSSnyEbs_4main16observe_allocate.0:7','_RNvCs92CoSSnyEbs_4main18observe_deallocate.0:7','_RNvNtCs92CoSSnyEbs_4main20cdk_rsx_engine_nyxus8contains.0:7'))]))
+        '--harness','hylix::proofs::'+SUITES[suite][1], '--cbmc-args','--unwindset',','.join(('memcmp.0:36','_RNvCs92CoSSnyEbs_4main16observe_allocate.0:7','_RNvCs92CoSSnyEbs_4main18observe_deallocate.0:7','_RNvNtCs92CoSSnyEbs_4main20cdk_rsx_engine_nyxus8contains.0:7'))]))
 
 
 def body_control():
@@ -168,10 +168,16 @@ def seal(output, record):
     return kani.sha(output / 'completed.json')
 
 def recorded_environment():
+    kani.environment()  # Existing installation readiness only; never inherit its ambient environment.
     return {'CARGO_HOME': str(kani.TEMP / 'store-dirty-kani-cargo-home'),
         'RUSTFLAGS': '--edition=2024 -A dead_code --check-cfg=cfg(test)',
         'RUSTUP_HOME': str(kani.TEMP / 'rustup'), 'RUSTUP_TOOLCHAIN': kani.PIN['rust_toolchain'],
-        'RUSTUP_AUTO_INSTALL': '0', 'CARGO_BUILD_JOBS': '1'}
+        'RUSTUP_AUTO_INSTALL': '0', 'CARGO_BUILD_JOBS': '1', 'CARGO_NET_OFFLINE': 'true',
+        'KANI_HOME': str(kani.TEMP / kani.PIN['home_dir']),
+        'RUSTC': str(kani.KANI / 'toolchain/bin/rustc'),
+        'CARGO': str(kani.KANI / 'toolchain/bin/cargo'),
+        'PATH': str(kani.KANI / 'toolchain/bin') + ':/run/current-system/sw/bin:/usr/bin:/bin',
+        'PYTHONDONTWRITEBYTECODE': '1', 'LANG': 'C', 'LC_ALL': 'C', 'TZ': 'UTC'}
 
 def run(suite):
     register()
@@ -185,13 +191,12 @@ def run(suite):
     require(run_receipt.checkout(ROOT) == checkout, 'checkout changed during authentication')
     output = directory(suite)
     files, fragments = stage(output, suite)
-    env = kani.environment()
-    env.update(recorded_environment())
+    env = recorded_environment()
     command = expected_command(output, suite)
     receipt = run_receipt.write(ROOT, output, {'sources': before, 'staged': files, 'toolIdentity': tools,
         'sourceFragments': [hashlib.sha256(item.encode()).hexdigest() for item in fragments], 'scope': scope_for(suite),
         'suite': suite, 'command': command, 'manifest_sha256': kani.sha(MANIFEST),
-        'environment': {name: env[name] for name in recorded_environment()}})
+        'environment': env})
     print('Store dirty', suite, output, flush=True)
     with (output / 'run.log').open('w') as log:
         result = subprocess.run(command, cwd=ROOT, env=env, stdout=log, stderr=subprocess.STDOUT)
