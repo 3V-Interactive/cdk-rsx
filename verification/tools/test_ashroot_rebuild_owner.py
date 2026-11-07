@@ -15,7 +15,7 @@ class RebuildOwnerAdmission(unittest.TestCase):
  def test_shared_gate_and_reused_physical_carriers_are_inputs(self):
   paths=h.inputs();self.assertTrue(set(h.proof_admission.INPUTS)<=set(paths));self.assertIn(h.stable.PROOFS/'kani/resources.rs',paths);self.assertIn(h.stable.PROOFS/'kani/map_law.rs',paths)
  def test_mutated_actual_source_retirement_cannot_be_resealed(self):
-  h.stage(self.out,'join');p=self.out/'main.rs';p.write_bytes(p.read_bytes().replace(b'Row::retire_rows(source.rows, context)?;',b'drop(source.rows);'))
+  h.stage(self.out,'join');p=self.out/'main.rs';p.write_bytes(p.read_bytes().replace(b'cdk_rsx_collections::hylix::retire(old);',b'drop(old);'))
   with self.assertRaisesRegex(RuntimeError,'canonical actual source differs'):h.verify_stage(self.out,'join')
  def test_namespace_projection_roundtrips_and_refuses_ambiguity(self):
   self.assertEqual(h.app_names('Result<T,Error>'),'AppResult<T,AppError>')
