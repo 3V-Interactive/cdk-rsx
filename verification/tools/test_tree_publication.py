@@ -81,8 +81,15 @@ class PublicationAdmission(unittest.TestCase):
         files=p.native_sources();self.assertEqual(set(files),{'Cargo.toml','Cargo.lock','lib.rs','support_hylix/counting.rs'})
         self.assertEqual(files['lib.rs'].count(b'#[test]'),5)
     def test_native_environment_ignores_unused_toolchain(self):
-        expected=p.native_environment(self.output)
-        with patch.dict(os.environ,{'RUSTUP_TOOLCHAIN':'poison','LD_PRELOAD':'poison','CARGO_BUILD_TARGET':'poison'}):self.assertEqual(expected,p.native_environment(self.output))
+        # The environment contract uses a prepared-worktree/tool boundary.
+        # Keep this synthetic test independent of the checkout's Git layout
+        # and any real compiler or preprovisioned Cargo cache.
+        private=Path(self.temp.name)/'native-environment'
+        (private/'product-cargo-home').mkdir(parents=True)
+        tools={name:private/'compiler/bin'/name for name in ('rustc','rustdoc','cargo')}
+        with patch.object(p,'native_tools',return_value=(tools,private,private/'rustup')),patch.object(p.creusot,'TEMP',private):
+            expected=p.native_environment(self.output)
+            with patch.dict(os.environ,{'RUSTUP_TOOLCHAIN':'poison','LD_PRELOAD':'poison','CARGO_BUILD_TARGET':'poison'}):self.assertEqual(expected,p.native_environment(self.output))
         self.assertNotIn('RUSTUP_TOOLCHAIN',expected);self.assertEqual(expected['CARGO_BUILD_FINGERPRINT'],'content')
 
 
