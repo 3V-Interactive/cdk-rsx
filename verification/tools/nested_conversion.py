@@ -51,12 +51,12 @@ SCOPES['phase']=('Conditional native64 exact Context.convert suffix from old-chi
  'distinct old/new Data types, empty nonunit ChildMaps and one source pending entry; real original typed payload '
  'pointer observes retained ownership; Global/std/native TLS/retained-directory leaves; borrowed Context retained '
  'only through boundary assertions, no full constructor/converter prefix, pending dispatch/drain, populated recursion, '
- 'natural Context/provider completion, native Core/Nyxus/Wasm/IC theorem; unwind4.')
+ 'natural Context/provider completion, native Core/Nyxus/Wasm/IC theorem; global4 with four-byte memcmp bound5.')
 SCOPES['retire']=('Separate conditional native64 one-owner pending-step consumer over supplied initialized NewParent '
  'cell, original typed Box payload and empty nonunit ChildMap; exact source pending pop and release with explicitly '
  'checked fn_addr_eq static-dispatch specialization; native uses original dynamic callback; actual target and payload '
  'Drop/Global deallocation and stale-binding refusal, neighbor preservation; Context retained through assertions; '
- 'no proof of a shared trace with phase, converter history, populated recursion, complete Context/provider, native '
+ 'directory and Store retained, no proof of a shared trace with phase, converter history, populated recursion, complete Context/provider, native '
  'Core/Nyxus/Wasm/IC theorem; global4 and checked 32-byte memcmp bound36.')
 
 
@@ -169,7 +169,8 @@ def expected_command(output,suite):
     command=list(map(str,[kani.LAUNCHER/'kani',output/'main.rs','--target-dir',output/'target',
         '-Z','unstable-options','--harness-timeout','90s','--exact','--export-json',output/'result.json',
         '--harness','proofs::'+SUITES[suite][1]]))
-    if suite.startswith(('commit','retire')):command+=['--cbmc-args','--unwindset','memcmp.0:36']
+    if suite.startswith(('commit','retire','dispatch')):command+=['--cbmc-args','--unwindset','memcmp.0:36']
+    elif suite=='phase':command+=['--cbmc-args','--unwindset','memcmp.0:5']
     return command
 
 
@@ -189,9 +190,12 @@ def selected_environment():
     return env
 
 
-def recorded_environment():
-    env = selected_environment()
-    return {key: env.get(key) for key in ENV_KEYS}
+def environment_identity(env):
+    require(set(env)<=set(ENV_KEYS),'execution environment leaves exact allowlist')
+    return {key:env.get(key) for key in ENV_KEYS}
+
+
+def recorded_environment():return environment_identity(selected_environment())
 
 
 def validate_report(report, suite, code, manifest):
@@ -239,7 +243,7 @@ def run(suite):
     receipt = run_receipt.write(ROOT, output, {**checkout, 'sources': before, 'staged': files, 'toolIdentity': tools,
         'sourceFragments': [hashlib.sha256(item.encode()).hexdigest() for item in fragments], 'scope': scope_for(suite),
         'suite': suite, 'command': command, 'manifest_sha256': kani.sha(MANIFEST),
-        'environment': recorded_environment(), 'cwd': str(ROOT)})
+        'environment': environment_identity(env), 'cwd': str(ROOT)})
     print('Nested conversion', suite, output, flush=True)
     with (output / 'run.log').open('w') as log:
         result = subprocess.run(command, cwd=ROOT, env=env, stdout=log, stderr=subprocess.STDOUT)
@@ -293,6 +297,9 @@ def reconsume(output, expected_seal):
     record = json.loads((output / 'completed.json').read_text())
     expected_artifacts = {'main.rs', 'inputs.json'} if record['kind'] == 'body' else {
         'main.rs', 'inputs.json', 'run.log', 'result.json', 'process.json'}
+    if record['kind']=='native':
+        expected_artifacts={'main.rs','inputs.json','compile.stdout','compile.stderr','process.json','witness'}
+        expected_artifacts|={case['name']+suffix for case in native_cases(output) for suffix in ('.stdout','.stderr')}
     require(set(record['artifacts']) == expected_artifacts, 'artifact inventory changed')
     require(all(run_receipt.regular(output / name) and kani.sha(output / name) == value
         for name, value in record['artifacts'].items()), 'sealed artifact changed')
@@ -301,6 +308,7 @@ def reconsume(output, expected_seal):
         'checkout changed')
     require(snapshot(sources()) == inputs['sources'], 'source changed')
     run_receipt.verify_staged(output, inputs['staged'])
+    if record['kind']=='native':return audit_native(output,record,inputs)
     if record['kind'] == 'body':
         require(record['suite'] == 'index' and record['status'] == 'EXPECTED_SOURCE_REJECTION'
             and inputs['control'] == 'resealed actual owning index swap', 'body metadata changed')
@@ -335,9 +343,104 @@ def reconsume(output, expected_seal):
     return summary
 
 
+def native_source():
+    source,fragments=context()
+    source+='\ninclude!('+json.dumps(str(PROOFS/'kani/support.rs'))+');\n'
+    source+='mod native {use super::*;include!('+json.dumps(str(PROOFS/'native/main.rs'))+');}\n'
+    source+='fn main(){native::run();}\n'
+    return source,fragments
+
+
+def native_tools(compiler):
+    root=Path(compiler['path']).parent.parent
+    paths=[*sorted((root/'lib').glob('*.so')),*sorted((root/'lib/rustlib'/kani.PIN['target']/'lib').iterdir())]
+    require(paths and all(run_receipt.regular(path) for path in paths),'native sysroot input missing')
+    return {str(path):kani.sha(path) for path in paths}
+
+
+def native_profile(output,compiler):
+    supplied,imports=lower.stable_authority.native_environment(output,Path(compiler['path']))
+    env={key:supplied[key] for key in ENV_KEYS if key in supplied}
+    return env,imports
+
+
+def native_command(output,compiler):
+    return [compiler['path'],'--edition=2024','--target',kani.PIN['target'],'-Cpanic=unwind',
+        '--check-cfg','cfg(kani)',str(output/'main.rs'),'-o',str(output/'witness')]
+
+
+def native_cases(output):
+    selected=[('convert',value,key) for value in (0,1,255) for key in (0,255)]
+    selected += [('index',0,key) for key in (0,1,255)]
+    selected += [('retire',value,0) for value in (0,1,255)]
+    return [{'name':mode+'-'+str(value)+'-'+str(key),
+        'command':[str(output/'witness'),mode,str(value),str(key)],'cwd':str(ROOT),'child_exit_code':0}
+        for mode,value,key in selected]
+
+
+NATIVE_SCOPE=('Finite pinned production-compiler native comparison: unprojected actual Context.convert with '
+    'one populated ChildMap, actual post-owner index tail, and original dynamic pending target retirement; '
+    'Global-as-Nyxus retained-directory model, explicit partial ownership boundaries, no native Core/Nyxus/Wasm/IC '
+    'or formal/full-frame theorem.')
+
+
+def native():
+    checkout=run_receipt.checkout(ROOT);before=snapshot(sources());output=directory('native');(output/'temp').mkdir()
+    compiler=lower.native_witness.compiler_identity()
+    env,imports=native_profile(output,compiler)
+    require(run_receipt.checkout(ROOT)==checkout,'checkout changed during native authentication')
+    source,fragments=native_source();(output/'main.rs').write_text(source)
+    command=native_command(output,compiler)
+    receipt=run_receipt.write(ROOT,output,{**checkout,'sources':before,'staged':{'main.rs':kani.sha(output/'main.rs')},
+        'compiler':compiler,'compiler_inputs':native_tools(compiler),'environment':environment_identity(env),
+        'imports':imports,'command':command,'cwd':str(ROOT),'scope':NATIVE_SCOPE,
+        'sourceFragments':[hashlib.sha256(item.encode()).hexdigest() for item in fragments]})
+    print('Nested conversion native',output,flush=True)
+    with (output/'compile.stdout').open('w') as stdout,(output/'compile.stderr').open('w') as stderr:
+        built=subprocess.run(command,cwd=ROOT,env=env,stdout=stdout,stderr=stderr,timeout=120)
+    process={'compile_command':command,'cwd':str(ROOT),'compile_exit_code':built.returncode,'cases':[]}
+    (output/'process.json').write_text(json.dumps(process,indent=2)+'\n')
+    receipt.verify();require(snapshot(sources())==before,'native input changed')
+    require(built.returncode==0,'native compilation failed')
+    binary=lower.native_witness.executable_hash(output/'witness')
+    for case in native_cases(output):
+        with (output/(case['name']+'.stdout')).open('w') as stdout,(output/(case['name']+'.stderr')).open('w') as stderr:
+            ran=subprocess.run(case['command'],cwd=ROOT,env=env,stdout=stdout,stderr=stderr,timeout=30)
+        actual={**case,'child_exit_code':ran.returncode};process['cases'].append(actual)
+        (output/'process.json').write_text(json.dumps(process,indent=2)+'\n')
+        require(ran.returncode==0 and (output/(case['name']+'.stdout')).read_text()=='NESTED_CONVERSION_NATIVE_OK\n'
+            and not (output/(case['name']+'.stderr')).read_text(),'native case failed: '+case['name'])
+    receipt.verify();require(snapshot(sources())==before,'native input changed')
+    digest=seal(output,{'kind':'native','compiler':compiler,'binary_sha256':binary,'process':process})
+    reconsume(output,digest)
+    print('NESTED_CONVERSION_NATIVE_PASS',output,digest,flush=True)
+    return output,digest
+
+
+def audit_native(output,record,inputs):
+    compiler=lower.native_witness.compiler_identity();env,imports=native_profile(output,compiler)
+    require(record['compiler']==inputs['compiler']==compiler and inputs['compiler_inputs']==native_tools(compiler),
+        'native compiler/sysroot changed')
+    require(inputs['environment']==environment_identity(env) and inputs['imports']==imports,'native complete environment/import changed')
+    source,fragments=native_source()
+    require((output/'main.rs').read_text()==source and inputs['scope']==NATIVE_SCOPE
+        and inputs['sourceFragments']==[hashlib.sha256(item.encode()).hexdigest() for item in fragments],
+        'native canonical source/scope changed')
+    command=native_command(output,compiler)
+    require(inputs['command']==command and inputs['cwd']==str(ROOT),'native command/cwd changed')
+    process=json.loads((output/'process.json').read_text())
+    require(process==record['process']=={'compile_command':command,'cwd':str(ROOT),'compile_exit_code':0,
+        'cases':native_cases(output)},'native actual process/case inventory changed')
+    lower.native_witness.executable_hash(output/'witness',record['binary_sha256'])
+    for case in process['cases']:
+        require((output/(case['name']+'.stdout')).read_text()=='NESTED_CONVERSION_NATIVE_OK\n'
+            and not (output/(case['name']+'.stderr')).read_text(),'native case diagnostic changed')
+    return {'native_cases':len(process['cases']),'compile_exit_code':0}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('suite', choices=('all', 'body', 'audit', *SUITES), nargs='?', default='all')
+    parser.add_argument('suite', choices=('all', 'body', 'audit', 'native', *SUITES), nargs='?', default='all')
     parser.add_argument('--output', type=Path)
     parser.add_argument('--seal-sha256')
     args = parser.parse_args()
@@ -348,10 +451,13 @@ def main():
             print('STORE_RETIREMENT_AUDIT_PASS', reconsume(args.output, args.seal_sha256))
             return
         outputs = []
+        if args.suite=='native':
+            native();return
         if args.suite in ('all', 'body'): outputs.append(body_control())
         selected = [suite for suite in SUITES if not suite.endswith('-research')]
         for suite in selected if args.suite == 'all' else ((args.suite,) if args.suite in SUITES else ()):
             outputs.append(run(suite))
+        if args.suite=='all':outputs.append(native())
         print(json.dumps([{'output': str(path), 'seal_sha256': value} for path, value in outputs], indent=2))
 
 
