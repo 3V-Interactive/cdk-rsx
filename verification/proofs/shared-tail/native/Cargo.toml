@@ -1,0 +1,14 @@
+[package]
+name = "shared-tail-native"
+version = "0.0.0"
+edition = "2024"
+
+[dependencies]
+cdk-rsx-collections = { path = "../../../../cdk-rsx/ver1/crates/cdk-rsx-collections" }
+cdk-rsx-engine-nyxus = { path = "../../../../cdk-rsx/ver1/crates/cdk-rsx-engine-nyxus" }
+
+[[bin]]
+name = "shared-tail-witness"
+path = "main.rs"
+
+[workspace]
