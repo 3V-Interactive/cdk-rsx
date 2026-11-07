@@ -72,15 +72,17 @@ reported separately. These results do not establish whole-runtime correctness.
 | A | Producer `395a1be4468498492729ed39e4764e32571f00fb`; merge `ff97e54c4` | [ChildMap prefix removal](workstreams/store-childmap-batch13.md): arbitrary finite exclusive scalar projection, 60 goals, exact prefix/directory/pending/exterior effects; separate three-case public owning-key native cohort | Actual BTreeMap/RefCell/Context, physical ownership, populated conversion/recursive retirement and complete provider join |
 | B | Producer `d513d77506546c52c997bccf447f4a3560831946`; merge `4dda0b48b` | [Packed opening/closing](workstreams/tree-deletion-batch13.md): seven actual native64 phase callers, 46 assertions and one reached cover under two concrete source layouts; separate finite strengthen/merge/collapse native cohort | Arbitrary layout/count/position, decoded owners, actual Arena and complete deletion composition |
 | C | Producer `87cc0b663aec7625c78ca99536ab8791b3035cf9`; merge `fb1e508d1` | [Minima byte mapping](workstreams/minima-mapping-batch13.md): exact guard bridge plus complete projected read/write loops, 48 goals and exterior byte frames over arbitrary injective maps; separate three-case full-SDK native cohort | Actual mutable wrappers, physical map issuance/authority, fallible-provider and allocation/retirement refinement |
+| E | Producer `cd9139e662f3f02f39e30b633f3c8bd7217847e1`; merge `943be4b7c` | [Dirty Store guards](workstreams/store-dirty-batch13.md): real miss/decode/native guard/dirty publication and flush/refusal joins, 21 assertions/three covers; separate three-case full public Store/Arena native cohort | Provider-entry seam, retained Context/heterogeneous finish, physical allocator/codec and general histories |
 | F | Producer `5f1f6226e0129e71997740b6eee48d0b99b8b146`; merge `4fcb90e11` | [Cache eviction/refill joins](workstreams/working-set-load-batch13.md): selected actual eviction through failed refill, retry and finish, 25 assertions/two covers; separate fresh production-geometry native cohort | Outer State/FIFO producer, std HashMap/Pool, production geometry and arbitrary physical histories |
 
 Semantic negatives and all declared source/erasure controls were admitted
-only with their designated outcome. Integration replayed the 32 focused runner
+only with their designated outcome. Integration replayed the 40 focused runner
 tests and added enforcement of every authored tree-transport file pin; the
 original B cohort already bound those contents through complete source receipts.
 The integration cache negative now uses initial bytes coherent with its declared
 dirty ranges; its original scope/result remains historical and the changed
 control will receive fresh qualification in the main checkout. No generated
-evidence is tracked and no product implementation changed. D/E continue final
-proofs; G/H run in separate worktrees; I/J remain queued. Reviewed A/B worktrees,
-branches and generated evidence were removed after root/SDK/job/lease checks.
+evidence is tracked and no product implementation changed. D continues its
+builder proofs; G/H/I run in separate worktrees; J remains queued. Reviewed
+A/B/C/F worktrees, branches and generated evidence were removed after
+root/SDK/job/lease checks.
