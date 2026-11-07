@@ -1,6 +1,7 @@
 // Actual byte transport is checked at an arbitrary in-bounds row/child point.
 // Every payload byte is independently symbolic. No output image is assumed.
 fn opening<const K:usize,const V:usize>(leaf:bool,index:usize) {
+    let neighbor=neighbor(); let outside=*neighbor;
     let old=Map::<W<K>,W<V>>::DEGREE-1;
     let mut changed=node::<K,V>(old,leaf); let before=changed.clone();
     Map::<W<K>,W<V>>::open_entry(&mut changed,index);
@@ -16,8 +17,11 @@ fn opening<const K:usize,const V:usize>(leaf:bool,index:usize) {
     }
     let header=2+probe(6);
     assert!((changed.bytes[header]==before.bytes[header]),"OPEN_HEADER_FRAME");
+    let q=probe(16);
+    assert!(neighbor[q]==outside[q],"OPEN_NEIGHBOR_FRAME");
 }
 fn closing<const K:usize,const V:usize>(old:usize,leaf:bool,index:usize,removed_child:usize) {
+    let neighbor=neighbor(); let outside=*neighbor;
     let mut changed=node::<K,V>(old,leaf); let before=changed.clone();
     Map::<W<K>,W<V>>::close_entry(&mut changed,index,removed_child);
     assert!((changed.count==old-1 && changed.leaf==leaf),"CLOSE_SHAPE");
@@ -34,6 +38,8 @@ fn closing<const K:usize,const V:usize>(old:usize,leaf:bool,index:usize,removed_
     }
     let header=2+probe(6);
     assert!((changed.bytes[header]==before.bytes[header]),"CLOSE_HEADER_FRAME");
+    let q=probe(16);
+    assert!(neighbor[q]==outside[q],"CLOSE_NEIGHBOR_FRAME");
 }
 #[cfg_attr(kani,kani::proof)]
 #[cfg_attr(kani,kani::unwind(1024))]
