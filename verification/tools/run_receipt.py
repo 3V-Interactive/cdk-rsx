@@ -63,11 +63,11 @@ class Receipt:
 
 def write(root, output, metadata):
     root, output = Path(root), Path(output)
-    proof_admission.audit_inputs(root, metadata)
     identities = checkout(root)
     require(all(name not in metadata or metadata[name] == value for name, value in identities.items()),
             'Recorded checkout identity/status differs from actual checkout')
     require(isinstance(metadata.get('staged'), dict) and metadata['staged'], 'Missing staged-source inventory')
+    proof_admission.audit_inputs(root, metadata)
     original = (json.dumps({**metadata, **identities}, indent=2) + '\n').encode()
     verify_staged(output, metadata['staged'])
     path = output / 'inputs.json'

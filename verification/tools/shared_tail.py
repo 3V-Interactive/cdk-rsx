@@ -19,6 +19,7 @@ import native_witness
 import provider_resource
 import run_receipt
 import stable_authority
+from rust_source import complete_item
 
 ROOT = kani.ROOT
 PROOFS = ROOT / 'verification/proofs/shared-tail'
@@ -61,7 +62,7 @@ def fragments(sources=None):
     kani.require({name: hashlib.sha256(text.encode()).hexdigest() for name, text in sources.items()}
                  == cfg['products'], 'Strict source correspondence: complete production source changed')
     shared, span = sources['shared'], sources['span']
-    select = provider_resource.complete_item
+    select = complete_item
     result = {}
     for name, signature in (
         ('header', '#[repr(C)]\nstruct Header<T>'), ('layout', 'fn layout<T>'),
@@ -141,11 +142,14 @@ def verify_stage(output, suite=None, moved=False):
 
 
 def manifest(suite):
-    filename, harness, helpers = SUITES[suite]
-    selectors = ['shared-tail/callers.rs::' + name for name in helpers]
-    if suite == 'partial': selectors += ['shared-tail/support.rs::drop']
-    return {'files': pin()['files'], 'suites': {'shared-tail-' + suite: {
-        'selected::' + harness: [*selectors, 'shared-tail/' + filename + '::' + harness]}}}
+    kani.require(suite in SUITES, 'Unknown shared-tail semantic population')
+    declarations = {}
+    for name, (filename, harness, helpers) in SUITES.items():
+        selectors = ['shared-tail/callers.rs::' + helper for helper in helpers]
+        if name == 'partial': selectors += ['shared-tail/support.rs::drop']
+        declarations['shared-tail-' + name] = {
+            'selected::' + harness: [*selectors, 'shared-tail/' + filename + '::' + harness]}
+    return {'files': pin()['files'], 'suites': declarations}
 
 
 def product_obligations(output, suite):

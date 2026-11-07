@@ -158,7 +158,7 @@ def manifest_obligations(manifest, proof_root=PROOFS):
     checks that an emitted authored macro belongs to its selected harness.
     """
     policy_text = proof_admission.POLICY.read_text()
-    policy = tomllib.loads(policy_text)
+    policy = proof_admission.parse_policy(policy_text)
     hashes = []
     for filename, expected in manifest['files'].items():
         path = proof_root / filename
@@ -304,7 +304,7 @@ def validate(checks, obligations, harness, *, negative=False, unreachable=None):
     # Compiler-generated bounds/overflow/forbidden-call checks may legitimately
     # be unreachable. A syntactic authored macro in our proof tree is different:
     # reaching or emitting it requires this harness to declare it explicitly.
-    policy = tomllib.loads(proof_admission.POLICY.read_text())
+    policy = proof_admission.parse_policy(proof_admission.POLICY.read_text())
     authored = {}
     for check, identity in zip(checks, identities):
         if identity is None or identity in obligations:
@@ -313,7 +313,9 @@ def validate(checks, obligations, harness, *, negative=False, unreachable=None):
         if not path.is_relative_to(PROOFS) or not path.is_file():
             continue
         name = path.relative_to(PROOFS).as_posix()
-        macros = authored.setdefault(path, set(source_obligations(path)))
+        if path not in authored:
+            authored[path] = set(source_obligations(path))
+        macros = authored[path]
         if identity not in macros:
             continue
         allowed = [row for row in policy.get('assertion_exclusions', {}).get(name, [])
