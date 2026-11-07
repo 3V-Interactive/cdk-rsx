@@ -184,6 +184,16 @@ class ReportValidationTests(unittest.TestCase):
         value['verification_results']['results'][0]['checks'][0]['description'] += ' unrelated'
         self.reject(value, 'negative', 1)
 
+    def test_negative_marker_cannot_fail_at_another_source_location(self):
+        value = report('negative')
+        checks = value['verification_results']['results'][0]['checks']
+        designated = next(item for item in checks if item['status'] == 'Failure')
+        misplaced = copy.deepcopy(designated)
+        designated['status'] = 'Success'
+        misplaced['location']['file'] = '/compiler/foreign-assertion.rs'
+        checks.append(misplaced)
+        self.reject(value, 'negative', 1)
+
     def test_negative_additional_failure_or_unknown_property(self):
         for status in ('Failure', 'Unknown'):
             value = report('negative')

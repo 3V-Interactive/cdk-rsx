@@ -297,6 +297,12 @@ def validate_report(report, suite, exit_code, *, manifest=None):
                 and len(failures) == 1 and failures[0]['category'] == 'assertion'
                 and failures[0]['description'].strip('"') == NEGATIVE_CONTROLS[suite],
                 'Negative control must fail only its designated false assertion')
+        designated = [item for rows in obligations.values() for item in rows
+                      if item.category == 'assertion' and item.description ==
+                      kani_obligations.normalized(json.dumps(NEGATIVE_CONTROLS[suite]))]
+        require(len(designated) == 1 and
+                kani_obligations.check_identity(failures[0]) == designated[0],
+                'Negative control must fail at its designated source assertion')
     else:
         require(exit_code == 0 and summary['failed'] == 0
                 and summary['successful'] == count, 'Verification did not pass')
