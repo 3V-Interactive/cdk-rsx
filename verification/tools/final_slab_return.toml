@@ -1,0 +1,26 @@
+# Reviewed source and narrow native layout/geometry leaves; never solver output.
+prefix_sha256 = "bb561d9e9ab437cdf82ebc6a7c6d3782ef15478a0f4dc3041462a412f9ac9567"
+
+[files]
+"creusot/slab_projection.rs" = "057b3e480f8f2fcb56280f77d94c79658968e1e13f794b74af3161b87f044224"
+"creusot/slab_return.rs" = "fc0d025c883095bfe690a9db96a5650a0e29c64633682b714f9df6e4fd230de5"
+"native.rs" = "5f3c3372aed48bb9368862a348c5aa5b6e6eaef7483d22947e53eee5727121f4"
+"origin.rs" = "c853022ce90818d7047db3f6ac5e6cab4edb94343a00e7d8fc11cdea04c1b2cf"
+"slab_layout.rs" = "8a4ceaa4c3cbc7b8408716f17e4a634b69e32fe2e7a42360666386aa42cb4112"
+
+[trusted]
+"slab_part_proof" = "f6e4001e18cd18ce1a6129268293dde924d2679f09d16612ac6ad440ba669942"
+"slab_page_bytes_proof" = "af29c90780bd7b43c2d585f70c76936e8554031674a155b237203b75dffc2027"
+"slots_import" = "0670789ab60588b841f2b635ba17061e659c5460a7204091fd9e714abc786e98"
+"span_order_import" = "edef0fa6f03ef87e7465aed65ca2248f5b17c132c68a7aa5bef0717e50d91bc8"
+"span_base_import" = "3823799a8e24ca991da4d99ae7c70d118155f7867c3734145e0a82dcf651c567"
+
+[authored]
+"slab_projection.rs::slots_import" = 0
+"slab_projection.rs::span_order_import" = 0
+"slab_projection.rs::span_base_import" = 0
+"slab_return.rs::unlink_last_slab_proof" = 0
+"slab_return.rs::release_last_slab_prefix_proof" = 0
+"slab_return.rs::owning_slab_return" = 16
+"slab_projection.rs::slab_part_proof" = 0
+"slab_projection.rs::slab_page_bytes_proof" = 0
