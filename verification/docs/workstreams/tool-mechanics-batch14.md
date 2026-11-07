@@ -64,3 +64,19 @@ mechanics changes are merged. Historical worker receipts retain their original
 identities and do not qualify a changed helper closure. The final batch report
 records those executions separately from tooling tests. Generated comparisons,
 logs and receipts remain ignored and are removed after independent review.
+
+## Reviewed tooling checkpoint
+
+At clean source `9e004468b20620711157c2dc29f57281f9f6b328`/SDK16, all
+**1,342** verification-tool tests pass in 483.231 seconds (484.237 seconds
+wall time). An earlier run stopped because the isolated checkout lacked the
+existing PocketIC Node dependency installation. Copying that already-installed
+dependency into its private checkout resolved the setup failure; no package,
+compiler or verifier was downloaded. The focused final suite passes 160 tests.
+
+Admission and mechanics were then combined at `c649e2843`, resolving import
+ownership only; 187 focused combined tests pass. A separate read-only reviewer
+found no blocker in process-record preservation, native provenance, cache
+ownership or unqualified-suite handling. The imported-writer/owning-CLI lease
+boundary remains explicit. These are tool-maintenance checks and review,
+separate from fresh actual proof/native results in the batch report.
