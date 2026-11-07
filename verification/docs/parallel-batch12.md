@@ -81,14 +81,19 @@ ranked target. The previous completed checkpoint is [batch 11](parallel-batch11.
 | D | [Shared slices](workstreams/shared-tail-batch12.md): twelve artifacts and their aggregate independently reconsumed at producer `b31b412d8b1333fcf2ece2b1c44b4078b7186d8f`; merged as `f3ef1024d`. Four positive components, three semantic negatives, body/move/native controls and two open frontend diagnostics retain distinct outcomes. | Actual raw header-origin operation under a Global allocator seam, fixed byte/non-Copy capacities and native64 execution. Kani does not prove Rust alias permissions. Actual Nyxus Heap/provider formal refinement, arbitrary histories and both attempted permission bridges remain open. |
 | E | [ChildMap/conversion handoffs](workstreams/nested-conversion-batch12.md): ten originals independently reconsumed at producer `6682ab9fc1b4c650c75432a4cfc399548599889e`; merged as `5ce142226`. Separate owning-index swap tail, target-publication/destructor-rewrite phase and typed retirement consumer pass; native comparison keeps original dynamic dispatch. | Supplied validation/construction prefixes; phase/retire child maps are empty. Guarded static-call projection, retained Context/Store and Global/std seams remain explicit. No common trace, general indirect-call refinement, populated recursion or complete frame/provider theorem. |
 | H | [Minima directories](workstreams/minima-wrappers-batch12.md): five originals independently reconsumed at producer `495216378cbe90d54c972dc29af6bffe104488be`; merged as `f2b5174cf`. Complete new/get/push/truncate preserve the arbitrary inline/spill sequence and unused inline entries: seven files, 29 goals and 36 leaves. | Explicit Copy-repeat normalization, four private Page/std laws and Global allocator seam. Physical page ownership and actual mutable Rc/RefCell/shared-provider refinement remain open; complete-SDK native cases and three capped graph pilots retain separate scopes. |
+| K | [Hylix descriptor replacement](workstreams/hylix-histories-batch12.md): five originals independently reconsumed at producer `c4abdaa662798fb2bf6f27cce52fd4bed60ea40f`; merged as `433e5ce15`. Exact relinking plus a checked replacement client preserves reciprocal links, domain/exterior metadata and protected-island geometry: 43 goals and 51 leaves. | Exclusive descriptor-map/read-write-success projection and three private std laws. Numeric namespace conveys no physical capability; actual cache/provider, allocator construction, full claim/retire/publish and arbitrary physical histories remain open. |
 
-Generated structural owners, tree publication, allocator entry and Hylix allocator
-histories are in progress; the remaining lanes are queued. Shared-slice admission reconstructs
+Owning Ashroot adapters, generated structural owners, tree publication and Nyxus
+allocation histories are in progress. Allocator-entry originals passed root
+audit and await notes closure; relationship deletion remains queued.
+Shared-slice admission reconstructs
 complete canonical declarations and stages. Store and WorkingSet environment
 hardening was independently reviewed and replayed at
 `6cc06ace6a792184fefbd55a715281bba09c7e11`: eight Store and nine WorkingSet
 artifacts retain the same scopes, with complete deterministic subprocess
 environments. That follow-up merged as `145b7d9a8`; the initial identities above
-remain historical. All 97 focused integration tests pass. The six reviewed
+remain historical. All 116 focused integration tests pass, including an
+integration test/setup correction that leaves qualified algorithms unchanged.
+The seven merged
 lanes' worktrees and generated evidence are removed after audit. No SDK
 implementation changed. Runtime-fix counter: **2**.

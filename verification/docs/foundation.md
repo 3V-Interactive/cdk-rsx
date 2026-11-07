@@ -106,6 +106,11 @@ pending retirement have separate bounded source contracts. Their supplied
 prefixes, empty phase/retirement child maps and guarded static-call projection
 remain explicit; a common conversion trace and complete frame remain open.
 
+Hylix descriptor replacement now has an exact relinking contract and a checked
+finite-map client preserving reciprocal links and the same nonoverlapping
+extents outside protected islands. This is metadata refinement through a supplied
+exclusive map, with cache/provider and complete physical publication still open.
+
 ## Dependency order
 
 | Brick | Required guarantee | Current frontier | Downstream consumers |
