@@ -2,7 +2,7 @@
 """Source-specialized Minima virtual-to-physical byte mapping contracts."""
 from pathlib import Path
 import argparse, datetime, fcntl, hashlib, json, re, subprocess, sys, tempfile, tomllib, uuid
-import creusot, creusot_report, checkpoint_seal, kani, kani_obligations, minima_owner, minima_wrappers, run_receipt, stable_authority, native_witness
+import creusot, creusot_report, checkpoint_seal, kani, kani_obligations, minima_owner, minima_wrappers, run_receipt, stable_authority, native_witness, minima_bytes
 from provider_resource import complete_item
 
 ROOT=kani.ROOT
@@ -22,13 +22,14 @@ EXPECTED={
     'impl_HylixMemory/read/proof.json':"vc_read'0",
     'impl_HylixMemory/write/proof.json':"vc_write'0",
     **{'image/impl_Image/'+name+'/proof.json':'vc_'+name for name in ('read','write')},
-    **{'model/'+name+'/proof.json':'vc_'+name for name in ('chunk_geometry','write_step','whole_sequence','read_step','outside_chunk')},
+    **{'model/'+name+'/proof.json':'vc_'+name for name in ('chunk_geometry','write_step','whole_sequence','read_step')},
+    'separation/outside_chunk/proof.json':'vc_outside_chunk',
     'clients/noncontiguous_owner_rejoin/proof.json':'vc_noncontiguous_owner_rejoin',
     'impl_Clone_for_Page/clone/proof.json':'vc_clone_Page',
     'impl_Debug_for_Error/fmt/proof.json':'vc_fmt_Error',
 }
 CONTROLS={'origin':('assert!(out[1] == 12u8);','assert!(out[1] == 11u8);'),
-          'frame':('assert!(physical[probe] == 0xa5u8);','assert!(physical[probe] == 0u8);')}
+          'frame':('assert!(physical[0] == 0xa5u8);','assert!(physical[0] == 0u8);')}
 
 def norm(text): return kani_obligations.normalized(text)
 
@@ -214,7 +215,7 @@ def staged(suite):
         'use creusot_std::{prelude::*,logic::Seq};\n#[trusted] #[constant(eval)]\n'+constant+'\n'+page+
         '\n#[derive(Debug)] enum Error {Bounds}\ntype Result<T>=core::result::Result<T,Error>;\n'
         'struct Authority {linear:Vec<Page>}\nstruct HylixMemory<\'a>{authority:Authority,memory:Image<\'a>}\n'
-        'mod model;mod image;mod clients;use image::Image;\nimpl HylixMemory<\'_>{\n')
+        'mod model;mod image;mod clients;mod separation;use image::Image;\nimpl HylixMemory<\'_>{\n')
     for name,text in methods.items():
         raw=text.replace('fn '+name+'(', 'fn '+name+'_source(',1)
         checked=(read_body(text) if name=='read' else write_body(text) if name=='write' else text)
@@ -225,7 +226,7 @@ def staged(suite):
         source+='#[trusted]\n'+raw+'\n'+attrs+checked+'\n'
     source+='}\n'
     files['src/lib.rs']=source.encode()
-    for name in ('model.rs','image.rs','clients.rs'):
+    for name in ('model.rs','image.rs','clients.rs','separation.rs'):
         text=(PROOFS/'creusot'/name).read_text()
         if suite in CONTROLS and name=='clients.rs':
             old,new=CONTROLS[suite];kani.require(text.count(old)==1,'mapping negative anchor changed');text=text.replace(old,new)
@@ -281,7 +282,7 @@ def bridge_files(producer):
 def run(suite,bridge=None):
     if bridge is None:bridge=guard_run('guard')
     producer=audit_guard(*bridge);kani.require(producer['suite']=='guard','mapping consumer requires positive guard producer')
-    original=run_receipt.checkout(ROOT);manifest();paths=inputs();before=minima_wrappers.snapshot(paths)
+    original=run_receipt.checkout(ROOT);data=manifest();library=minima_bytes.library_identity(data);paths=inputs();before=minima_wrappers.snapshot(paths)
     creusot.validate_source();tools=creusot.validate_binaries();output=directory(suite)
     for name,data in staged(suite).items():
         path=output/name;path.parent.mkdir(parents=True,exist_ok=True);path.write_bytes(data)
@@ -289,7 +290,7 @@ def run(suite,bridge=None):
     receipt=run_receipt.write(ROOT,output,{**original,'sources':before,'staged':{name:kani.sha(output/name) for name in staged(suite)},
         'scope':SCOPE,'suite':suite,'binaries':tools,'sourceFragments':{name:hashlib.sha256(text.encode()).hexdigest() for name,text in parts()[3].items()},
         'commands':cmds,'environment':env,'helper_environment':minima_wrappers.BASE_ENVIRONMENT,'cwd':str(output),'target':kani.PIN['target'],
-        'guardProducer':producer})
+        'guardProducer':producer,'standardLibrary':library})
     print('MINIMA_MAPPING_RUN',suite,output,flush=True)
     code=minima_wrappers.process(output,'translate',cmds[0],env,180)
     receipt.verify();verify_stage(output,suite);kani.require(minima_wrappers.snapshot(paths)==before,'mapping source drift')
@@ -302,8 +303,9 @@ def run(suite,bridge=None):
         receipt.verify();verify_stage(output,suite);goals.verify();kani.require(minima_wrappers.snapshot(paths)==before,'mapping source drift')
         summary=validate(output,suite,code,goals)
     kani.require(creusot.validate_binaries()==tools,'mapping tool drift')
-    kani.require(audit_guard(*bridge)==producer,'mapping guard producer drift')
-    seal=checkpoint_seal.capture(output,kind='minima-mapping',qualification={'suite':suite,'summary':summary,'actual_exit':code},external=bridge_files(producer))
+    kani.require(audit_guard(*bridge)==producer and minima_bytes.library_identity(data)==library,'mapping guard/library producer drift')
+    seal=checkpoint_seal.capture(output,kind='minima-mapping',qualification={'suite':suite,'summary':summary,'actual_exit':code},
+        external={**bridge_files(producer),library['path']:library['sha256']})
     print('MINIMA_MAPPING_PASS',output,seal,json.dumps(summary),flush=True);return output,seal
 
 @minima_wrappers.controlled_helpers
@@ -427,10 +429,12 @@ def audit(output,seal):
         tools=creusot.validate_binaries();record=checkpoint_seal.verify(output,seal,factory=original['factory'],sdk=original['sdk'],tools=tools)
         suite=metadata['suite'];kani.require(record['kind']=='minima-mapping' and metadata['sources']==minima_wrappers.snapshot(inputs()),'mapping proof input drift')
         producer=metadata['guardProducer'];kani.require(producer==audit_guard(producer['output'],producer['seal']) and producer['suite']=='guard','mapping guard producer drift')
+        library=minima_bytes.library_identity(manifest())
         kani.require(metadata['commands']==commands() and metadata['environment']==environment(output) and metadata['helper_environment']==minima_wrappers.BASE_ENVIRONMENT
             and metadata['scope']==SCOPE and metadata['target']==kani.PIN['target'] and metadata['cwd']==str(output)
             and metadata['sourceFragments']=={name:hashlib.sha256(text.encode()).hexdigest() for name,text in parts()[3].items()}
-            and record['external']==bridge_files(producer),'mapping proof declaration drift')
+            and metadata['standardLibrary']==library
+            and record['external']=={**bridge_files(producer),library['path']:library['sha256']},'mapping proof declaration drift')
         verify_stage(output,suite);cmds=commands();code=minima_wrappers.process_record(output,'translate',cmds[0],180,environment(output))
         if suite=='erasure':
             creusot.require_erasure_rejection((output/'translate.log').read_text(),code,'HylixMemory::write')

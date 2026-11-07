@@ -58,24 +58,6 @@ pub fn read_step(whole: Seq<u8>, suffix: Seq<u8>, tail: Seq<u8>, done: Int, coun
 }
 
 #[logic]
-#[requires(0 <= done && 0 < count)]
-#[requires(forall<i> done <= i && i < done+count ==>
-    origin(map,start+i) == base+(i-done))]
-#[requires(!(exists<i> 0 <= i && i < done+count && origin(map,start+i) == point))]
-#[ensures(result && (point < base || base+count <= point))]
-pub fn outside_chunk(map: Seq<Page>, start: Int, done: Int, count: Int, base: Int, point: Int) -> bool {
-    pearlite! {
-        if base <= point && point < base+count {
-            let i=done+point-base;
-            proof_assert!(done <= i && i < done+count);
-            proof_assert!(origin(map,start+i) == point);
-            proof_assert!(origin(map,start+i) != point);
-        }
-        true
-    }
-}
-
-#[logic]
 #[requires(valid(map,size))]
 #[requires(0 <= at && at < map.len()*BLOCK_BYTES@)]
 #[requires(0 < count && count <= BLOCK_BYTES@ - at % BLOCK_BYTES@)]
@@ -116,7 +98,7 @@ pub fn write_step(before: Seq<u8>, middle: Seq<u8>, after: Seq<u8>, map: Seq<Pag
             origin(map,start+i) == origin(map,start+done)+(i-done));
         proof_assert!(forall<p> 0 <= p && p < before.len()
             && !(exists<i> 0 <= i && i < done+count && origin(map,start+i) == p)
-            ==> outside_chunk(map,start,done,count,origin(map,start+done),p)
+            ==> crate::separation::outside_chunk(map,start,done,count,origin(map,start+done),p)
                 && (p < origin(map,start+done) || origin(map,start+done)+count <= p));
         true
     }
