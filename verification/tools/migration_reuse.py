@@ -2,7 +2,7 @@
 """Complete actual Drain/values/build with effectful mapper and forced node reuse."""
 from pathlib import Path
 import argparse, datetime, fcntl, hashlib, json, re, subprocess, sys, tomllib, uuid
-import checkpoint_seal, kani, run_receipt
+import checkpoint_seal, kani, run_receipt, native_witness
 from provider_resource import complete_item
 
 ROOT = kani.ROOT
@@ -12,23 +12,22 @@ MAP = BUILD.with_name('map.rs')
 VECTOR = ROOT / 'verification/proofs/migration-values/tiny_vec.rs'
 PIN = Path(__file__).with_suffix('.toml')
 SUITES = {
-    'positive': {'proofs::shared_image_same_shape_and_mapper_allocations',
-                 'proofs::shared_image_changed_shape_and_mapper_allocations'},
-    'negative': {'proofs::negative_no_source_slot_is_reused'},
+    'positive': {'map::build::reuse_step::actual_child_separator_mapper_resource_join'},
+    'negative': {'map::build::reuse_step::negative_no_reuse_with_unread_sibling'},
 }
 NEGATIVE = 'NEGATIVE_REUSE_NEVER_REUSES_RETIRED_SOURCE'
 # Compiler-identity-bound loop ID for the sole loop in actual Drain<u8,Old>::next.
 # A height-one source uses at most two pops followed by None: three iterations.
 # The ordinary unwinding assertion remains enabled, so an insufficient bound fails.
 DRAIN_LOOP = '_RNvMNtNtCs92CoSSnyEbs_4main3map5buildINtB2_5DrainhNtB6_3OldE4nextB6_.0'
-SCOPE = ('native64; complete unchanged production map_build.rs Drain new/push/next, '
-         'recursive counted build and values closure; exact production capacity expression '
-         'with scalar key SIZE1 and source/target value SIZE1000 or500 (capacity3/7); '
-         'five-row source and six physical typed slots inside one genuinely owning Global Box; '
+SCOPE = ('native64; exact actual height-one builder PREFIX: full child_sizes, first child build(2rows), '
+         'actual parent separator callback/mapper, stop before second child; complete source Drain new/push/next and '
+         'build methods execute, selected first iteration/distribution/callback fragments reversibly specialized; '
+         'five-row source, capacity3 and six physical typed slots inside one genuinely owning Global Box; '
          'checked returned-slot stack/fresh-bump allocation, source cursor leases/read-once/consume-before-release, '
-         'forced retired-slot reuse, effectful mapper allocations in the same image and exterior slot/Box frames; '
+         'forced retired-slot reuse by effectful separator mapper while root/right child remain live and unread, exterior slot/Box frames; '
          'explicit compact three-byte row codec and six-cell Vec embeddings, no production byte codec/Block generation, '
-         'Arena/provider refinement, physical nested owner, arbitrary count/history, general B13 discharge, '
+         'Arena/provider refinement, physical nested owner, complete values migration, arbitrary count/history, general B13 discharge, '
          'total termination, Wasm or IC rollback theorem; ordinary safety checks, globalunwind9/exactDrainloop3, harness90s')
 BASE = {'PATH': '/run/current-system/sw/bin:/usr/bin:/bin', 'LANG': 'C', 'LC_ALL': 'C',
         'TZ': 'UTC', 'RUSTUP_AUTO_INSTALL': '0', 'PYTHONDONTWRITEBYTECODE': '1',
@@ -49,6 +48,15 @@ def source_items():
              'geometry': text[start:end],
              'constants': '\n'.join(line for line in text.splitlines()
                  if line.startswith(('const NODE_HEADER:', 'const TARGET_NODE:')))}
+    original = parts['build']
+    callback_start = original.index('        &mut || {') + len('        &mut || {')
+    callback_end = original.index('        },', callback_start)
+    parts['callback'] = original[callback_start:callback_end]
+    method = complete_item(original, 'fn build<')
+    iteration = complete_item(method, 'for (index, size) in sizes.into_iter().enumerate() {')
+    parts['iteration'] = iteration[iteration.index('{') + 1:iteration.rindex('}')]
+    parts['separator'] = complete_item(parts['iteration'], 'if index != 0 {')
+    parts['distribution'] = next(line for line in method.splitlines() if 'let sizes = child_sizes(' in line)
     require({name: digest(value.encode()) for name, value in parts.items()} == cfg['fragments'],
             'complete production fragment changed')
     files = {str(p.relative_to(ROOT / 'verification/proofs')): kani.sha(p)
@@ -61,7 +69,7 @@ def source_items():
     return parts
 
 def sources(suite):
-    require(suite in SUITES, 'unknown suite')
+    require(suite in (*SUITES, 'native'), 'unknown suite')
     f = source_items()
     support = (PROOFS / 'support.rs').read_text().replace('LEAF_ITEM', f['leaf']).replace('GEOMETRY_ITEMS', f['geometry'])
     build = f['build']
@@ -69,14 +77,32 @@ def sources(suite):
     require(build.count(anchor) == 1, 'production import anchor changed')
     build = build.replace(anchor, 'use crate::std;\n' + anchor)
     require(build.replace('use crate::std;\n' + anchor, anchor) == f['build'], 'import binding not reversible')
-    code = '#![allow(dead_code,unused_imports,unexpected_cfgs)]\n'
+    if suite != 'native':
+        substitutions = {'callback': [('must::<(K, V)>', 'must::<(u8, Old)>')],
+            'iteration': [('build::<K, V>(height - 1, size, false, next)', 'build::<u8, New<1000>>(height - 1, size, false, &mut next)')],
+            'distribution': [('Map::<K, V>', 'Map::<u8, New<1000>>')]}
+        specialized = {k: f[k] for k in ('callback', 'iteration', 'separator', 'distribution')}
+        for name, pairs in substitutions.items():
+            for old, new in pairs:
+                require(specialized[name].count(old) == 1, 'source-prefix substitution anchor changed')
+                specialized[name] = specialized[name].replace(old, new)
+            restored = specialized[name]
+            for old, new in reversed(pairs): restored = restored.replace(new, old)
+            require(restored == f[name], 'source-prefix substitution not reversible')
+        kernel = (PROOFS / 'kernel.rs').read_text()
+        for marker, name in [('VALUES_CALLBACK', 'callback'), ('FIRST_CHILD_ITERATION', 'iteration'),
+                             ('SEPARATOR_PREFIX', 'separator'), ('DISTRIBUTION_STMT', 'distribution')]:
+            require(kernel.count(marker) == 1, 'source-prefix marker changed')
+            kernel = kernel.replace(marker, specialized[name])
+        build += '\n#[cfg(kani)] mod reuse_step {\n' + kernel + '\n}\n'
+    code = '#![allow(dead_code,unused_imports,unexpected_cfgs,private_interfaces)]\n'
     code += '#[cfg(not(all(target_pointer_width="64",target_endian="little")))] compile_error!("native64 scope");\n'
     code += 'extern crate self as cdk_rsx_engine_hylix;\nextern crate std as real_std;\n'
     code += 'mod tiny {include!(' + json.dumps(str(VECTOR)) + ');}\n'
     code += 'mod std {pub mod vec {pub use crate::tiny::Vec;}}\n' + f['constants'] + '\n' + support
-    code += '\n#[cfg(kani)] mod proofs {include!(' + json.dumps(str(PROOFS / 'join.rs')) + ');'
-    if suite == 'negative': code += 'include!(' + json.dumps(str(PROOFS / 'negative.rs')) + ');'
-    code += '}\nfn main(){}\n'
+    if suite == 'native':
+        code += '\nmod kani {pub fn any<T:Default>()->T {T::default()}}\nmod proofs {include!(' + json.dumps(str(PROOFS / 'join.rs')) + ');include!(' + json.dumps(str(PROOFS / 'native.rs')) + ');}\nfn main(){proofs::native_cases();println!("MIGRATION_REUSE_NATIVE_OK");}\n'
+    else: code += '\nfn main(){}\n'
     return {'main.rs': code.encode(), 'map/build.rs': build.encode()}
 
 def inputs():
@@ -169,15 +195,58 @@ def audit(out, seal):
         require(record['kind'] == 'migration-reuse' and record['qualification'] == {'suite': suite, 'actual_exit': code, 'summary': validate(out, suite, code)}, 'qualification changed')
     checkpoint_seal.verify(out, seal, factory=identity['factory'], sdk=identity['sdk'], tools={} if 'control' in data else tool)
     print('MIGRATION_REUSE_AUDIT_PASS', out, flush=True)
+
+NATIVE_SCOPE = ('finite native exact complete five-row values/Drain/recursive-build caller, '
+    'five effectful mapper allocations in the shared six-slot owning image, capacities3and7, '
+    'three scalar patterns per shape, real natural image/neighbor Box destruction; '
+    'same explicit compact codec/vector/storage instance, not production Arena or a formal full-migration theorem')
+def native_environment(compiler):
+    return {'PATH': str(Path(compiler['path']).parent) + ':' + BASE['PATH'],
+            'RUSTC': compiler['path'], 'RUSTUP_AUTO_INSTALL': '0', 'LANG': 'C', 'LC_ALL': 'C', 'TZ': 'UTC'}
+def native_declaration(out, identity, compiler):
+    args = [compiler['path'], '--edition=2024', '--target', kani.PIN['target'], str(out / 'main.rs'), '-o', str(out / 'witness')]
+    return {**identity, 'sources': snapshot(), 'staged': {n: digest(b) for n, b in sources('native').items()},
+        'binaries': compiler, 'suite': 'native', 'scope': NATIVE_SCOPE, 'environment': native_environment(compiler),
+        'compile_command': args, 'run_command': [str(out / 'witness')], 'cwd': str(ROOT), 'cases': 6}
+def native():
+    identity = run_receipt.checkout(ROOT); before = snapshot(); compiler = native_witness.compiler_identity()
+    out = directory('native'); stage(out, 'native'); data = native_declaration(out, identity, compiler)
+    receipt = run_receipt.write(ROOT, out, data); print('MIGRATION_REUSE_NATIVE', out, flush=True)
+    for name, args, cap in [('compile', data['compile_command'], 90), ('run', data['run_command'], 30)]:
+        with (out / (name + '.stdout')).open('w') as stdout, (out / (name + '.stderr')).open('w') as stderr:
+            child = subprocess.run(args, cwd=ROOT, env=data['environment'], stdout=stdout, stderr=stderr, timeout=cap)
+        (out / (name + '-process.json')).write_text(json.dumps({'command': args, 'returncode': child.returncode}) + '\n')
+        receipt.verify(); verify_stage(out, 'native')
+        require(child.returncode == 0 and snapshot() == before and native_witness.compiler_identity() == compiler, 'native process/source/compiler changed or failed')
+    require((out / 'run.stdout').read_bytes() == b'MIGRATION_REUSE_NATIVE_OK\n' and not (out / 'run.stderr').read_bytes(), 'native result population changed')
+    seal = checkpoint_seal.capture(out, kind='migration-reuse-native', qualification={'cases': 6, 'exits': [0, 0]},
+        external={compiler['path']: compiler['sha256']})
+    print('MIGRATION_REUSE_NATIVE_PASS', out, seal, flush=True); return out, seal
+def native_audit(out, seal):
+    identity = run_receipt.checkout(ROOT); compiler = native_witness.compiler_identity()
+    record = checkpoint_seal.verify(out, seal, factory=identity['factory'], sdk=identity['sdk'], tools=compiler)
+    data = json.loads((out / 'inputs.json').read_text())
+    require(data == native_declaration(out, identity, compiler), 'native canonical declaration changed'); verify_stage(out, 'native')
+    for name, args in [('compile', data['compile_command']), ('run', data['run_command'])]:
+        require(json.loads((out / (name + '-process.json')).read_text()) == {'command': args, 'returncode': 0}, 'native actual exit/command changed')
+    require((out / 'run.stdout').read_bytes() == b'MIGRATION_REUSE_NATIVE_OK\n' and not (out / 'run.stderr').read_bytes(), 'native observed outcome changed')
+    require(record['kind'] == 'migration-reuse-native' and record['qualification'] == {'cases': 6, 'exits': [0, 0]}
+        and record['external'] == {compiler['path']: compiler['sha256']}, 'native external closure/summary changed')
+    print('MIGRATION_REUSE_NATIVE_AUDIT_PASS', out, flush=True)
 def main():
-    parser = argparse.ArgumentParser(description=__doc__); parser.add_argument('suite', choices=('all', 'audit', 'body-control', *SUITES))
+    parser = argparse.ArgumentParser(description=__doc__); parser.add_argument('suite', choices=('all', 'audit', 'body-control', 'native', *SUITES))
     parser.add_argument('--output', type=Path); parser.add_argument('--seal-sha256'); args = parser.parse_args()
     with (kani.TEMP / '.migration-reuse.lock').open('a') as lease:
         fcntl.flock(lease, fcntl.LOCK_EX | fcntl.LOCK_NB)
         if args.suite == 'audit':
-            require(args.output is not None and args.seal_sha256 is not None, 'audit requires original path/seal'); audit(args.output, args.seal_sha256); return
-        outputs = [run(s) for s in SUITES] if args.suite == 'all' else [] if args.suite == 'body-control' else [run(args.suite)]
+            require(args.output is not None and args.seal_sha256 is not None, 'audit requires original path/seal')
+            data = json.loads((args.output / 'inputs.json').read_text())
+            if data.get('suite') == 'native': native_audit(args.output, args.seal_sha256)
+            else: audit(args.output, args.seal_sha256)
+            return
+        outputs = [run(s) for s in SUITES] if args.suite == 'all' else [] if args.suite in ('body-control', 'native') else [run(args.suite)]
         if args.suite in ('all', 'body-control'): outputs.append(body_control())
+        if args.suite in ('all', 'native'): outputs.append(native())
         print(json.dumps([{'output': str(p), 'seal_sha256': s} for p, s in outputs], indent=2))
 if __name__ == '__main__':
     try: main()

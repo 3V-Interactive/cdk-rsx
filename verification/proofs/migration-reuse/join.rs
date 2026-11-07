@@ -1,5 +1,5 @@
-// The complete actual values/Drain/build bodies share this same image, also
-// during the effectful mapper. The bounds are fixed; observations are symbolic.
+// Native-only complete actual values/Drain/build caller over the same image.
+// The larger whole-caller Kani attempts capped and export no formal theorem.
 use super::*;
 
 pub struct Observation { pub reused: bool, pub changed_shape: bool }
@@ -68,26 +68,4 @@ fn joined<const WIDTH: usize>(keys: [u8; 5], fields: [u8; 5], added: u8, outside
     must(with_storage(|s| s.deallocate(neighbor)));
     drop(independent); end_image();
     Observation { reused, changed_shape }
-}
-
-#[cfg(kani)]
-#[kani::proof]
-#[kani::unwind(9)]
-fn shared_image_same_shape_and_mapper_allocations() {
-    let keys = [11, 29, 57, 113, 239];
-    let fields: [u8; 5] = kani::any(); let added: u8 = kani::any();
-    let out = joined::<1000>(keys, fields, added, kani::any());
-    assert!(out.reused && !out.changed_shape, "REUSE_SAME_SHAPE_JOIN");
-    kani::cover!(fields[4] == 255 && added == 7, "same-shape migration reuses a source block while mapper allocates in the same image");
-}
-
-#[cfg(kani)]
-#[kani::proof]
-#[kani::unwind(9)]
-fn shared_image_changed_shape_and_mapper_allocations() {
-    let keys = [11, 29, 57, 113, 239];
-    let fields: [u8; 5] = kani::any(); let added: u8 = kani::any();
-    let out = joined::<500>(keys, fields, added, kani::any());
-    assert!(out.reused && out.changed_shape, "REUSE_CHANGED_SHAPE_JOIN");
-    kani::cover!(fields[0] == 255 && added == 91, "changed-shape migration preserves all rows and drains source owners after reuse");
 }

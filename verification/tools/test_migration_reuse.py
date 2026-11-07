@@ -11,7 +11,10 @@ class MigrationReuseAdmission(unittest.TestCase):
     def test_complete_production_builder_and_drain_retained(self):
         parts = m.source_items(); stage = m.sources('positive')
         restored = stage['map/build.rs'].decode().replace('use crate::std;\n', '', 1)
-        self.assertEqual(restored, m.BUILD.read_text())
+        self.assertEqual(restored[:len(m.BUILD.read_text())], m.BUILD.read_text())
+        self.assertIn('mod reuse_step', restored[len(m.BUILD.read_text()):])
+        native = m.sources('native')['map/build.rs'].decode().replace('use crate::std;\n', '', 1)
+        self.assertEqual(native, m.BUILD.read_text())
         self.assertIn(parts['leaf'], stage['main.rs'].decode())
         self.assertIn(parts['geometry'], stage['main.rs'].decode())
     def test_every_authored_helper_is_in_the_independent_inventory(self):
@@ -19,7 +22,7 @@ class MigrationReuseAdmission(unittest.TestCase):
         counts = {suite: [len(v) for v in m.kani.kani_obligations.required(
             'migration-reuse-' + suite, hs, manifest=m.pin()).values()]
             for suite, hs in m.SUITES.items()}
-        self.assertEqual(counts, {'positive': [27, 27], 'negative': [26]})
+        self.assertEqual(counts, {'positive': [22], 'negative': [21]})
     def test_actual_finished_source_release_cannot_be_resealed(self):
         m.stage(self.out, 'positive'); p = self.out / 'map/build.rs'
         p.write_bytes(p.read_bytes().replace(b'storage.deallocate(finished.block)', b'storage.deallocate(Block::NULL)'))
@@ -40,7 +43,7 @@ class MigrationReuseAdmission(unittest.TestCase):
         command = m.command(self.out, 'positive')
         self.assertEqual(command[command.index('--harness-timeout') + 1], '90s')
         self.assertFalse(any(v.startswith('--no-') for v in command))
-        self.assertIn('#[kani::unwind(9)]', (m.PROOFS / 'join.rs').read_text())
+        self.assertIn('#[kani::unwind(9)]', (m.PROOFS / 'kernel.rs').read_text())
         self.assertEqual(command[-3:], ['--cbmc-args', '--unwindset', m.DRAIN_LOOP + ':3'])
     def test_unknown_suite_is_rejected(self):
         with self.assertRaisesRegex(RuntimeError, 'unknown suite'): m.sources('unreviewed')

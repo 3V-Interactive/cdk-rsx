@@ -126,6 +126,19 @@ fn end_image() {
     inspect(|image| model_empty(image.nodes.iter().all(Option::is_none)));
     unsafe { let pointer = IMAGE; IMAGE = core::ptr::null_mut(); drop(Box::from_raw(pointer)); }
 }
+struct ImageOwner { pointer: *mut Image }
+fn owning_image() -> ImageOwner {
+    start_image();
+    unsafe { ImageOwner { pointer: IMAGE } }
+}
+impl Drop for ImageOwner {
+    fn drop(&mut self) {
+        unsafe {
+            model_owner_live(!BORROWED && !IMAGE.is_null() && IMAGE == self.pointer);
+            IMAGE = core::ptr::null_mut(); drop(Box::from_raw(self.pointer));
+        }
+    }
+}
 fn seal_source() {
     inspect(|image| {
         for index in 0..3 {
@@ -233,6 +246,7 @@ impl<const WIDTH: usize> HylixValue for New<WIDTH> {
 
 fn model_start(ok: bool) { assert!(ok, "REUSE_ONE_FRESH_IMAGE_OWNER"); }
 fn model_empty(ok: bool) { assert!(ok, "REUSE_FINAL_IMAGE_EMPTY"); }
+fn model_owner_live(ok: bool) { assert!(ok, "REUSE_ONE_OWNER_RECLAIMS_ITS_IMAGE"); }
 fn model_exclusive(ok: bool) { assert!(ok, "REUSE_EXCLUSIVE_STORAGE_ENTRY"); }
 fn model_room(ok: bool) { assert!(ok, "REUSE_FINITE_STORAGE_HAS_ROOM"); }
 fn model_returned_slot_empty(ok: bool) { assert!(ok, "REUSE_FREELIST_ISSUES_ONLY_EMPTY_SLOT"); }
