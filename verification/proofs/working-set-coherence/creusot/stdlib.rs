@@ -6,7 +6,7 @@ trait OffsetKey: Eq + Hash + DeepModel<DeepModelTy=Int> {}
 impl OffsetKey for u64 {}
 extern_spec! {
     impl<K:OffsetKey,V,S:BuildHasher,A:Allocator> HashMap<K,V,S,A> {
-        #[ensures(result.is_some() == self@.contains(key.deep_model()))]
+        #[ensures((result != None) == self@.contains(key.deep_model()))]
         #[ensures(match result {
             None => (^self)@ == self@,
             Some(value) => *value == self@[key.deep_model()]
