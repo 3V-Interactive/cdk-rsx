@@ -1,0 +1,38 @@
+product_sha256 = "2df5dfee95d8ab406b762f5feeda7ef1ca10a9d0499bb93f056dfe1fc2173d94"
+
+[fragments]
+"children_at" = "a3f24869f26d75b547945d0f8458016ebc78d4757dc1c0d8435f81fd1a86adc3"
+"encoded_size" = "bc228eb22f082f97bba8eda31569ac75f8d1e70699b315074c3dc31fa15d88f1"
+"key_offset" = "62873e2ba2647747fbeee3808fedf340bb8b27244b1e2cc0fe2418b2a5e5f39c"
+"value_offset" = "4569189430ae4c56c2a1f1698b32eb6548f588e3126331ea826e19652e27694f"
+"open_entry" = "56398efbef93082c2a585d4be422f56e7685c45595cb2f2bdafa55ae03fbbce9"
+"close_entry" = "8085e05b73add31f7c3b6cc7e71b88548a3ee3cc4913cd8714a44a2018263631"
+"copy_entry" = "986d347d69da551a775896455fb71396bf8bab05b92bf336dac03b5128adc211"
+"copy_child" = "8046b98475d9e73132a9ee589af57608f84cf67c3eb13abcb4a2d84da8e65c8a"
+"merge_encoded" = "87c1f4a72567933af87aaf2cf55bc6cf8e5b6a2c850fa72d53bdf42a756874e2"
+"write_encoded" = "be669135e67d167463c80ad338eca3fe441a2a97a88d9c59a14189853572bfa8"
+"strengthen_child" = "85ffaf18434e1246f90c09eaa9061c0b435ca482b830b7740a9bece5e9257289"
+"collapse_root" = "4d5be8e2480386137b47a98ddce42354aaa44165ecd723f2d464c15b128bf603"
+"node" = "3e65ef1dcff4d2f15a06531c865454a167356e64664c7705efc1536bef6d8d1a"
+"geometry" = "27dfb134fadc9185af253f8c893263a7dc4d292338bd0eda941923240c03d451"
+"target" = "db188ed5e2bd98d19e41e0b2881a3d09ae7a0e4d1ac665d64d95a8fa09e9efd0"
+
+[files]
+"tree-deletion/support.rs" = "7ce1e149d3c07e2383fde63f28de44e206d91348e8731eefc4c2c717a027c667"
+"tree-deletion/proofs.rs" = "a32ebaa70035037939c4fc65a3b8fcab30bbb8b13c4afc69d089293631a4e67c"
+"tree-deletion/negative.rs" = "4b8fb8a337b63bf8ee68f792ea7c75fd0bf5f479a8902af12dde52b8eea18cf2"
+
+[suites.tree-deletion-proof]
+"rotation_branch_wide" = ["tree-deletion/proofs.rs::rotation_branch_wide", "tree-deletion/proofs.rs::left_rotation"]
+"rotation_leaf_zero_value" = ["tree-deletion/proofs.rs::rotation_leaf_zero_value", "tree-deletion/proofs.rs::left_rotation"]
+"merge_branch_right_collapse" = ["tree-deletion/proofs.rs::merge_branch_right_collapse", "tree-deletion/proofs.rs::merge_collapse", "tree-deletion/support.rs::release_check"]
+"merge_branch_left_collapse" = ["tree-deletion/proofs.rs::merge_branch_left_collapse", "tree-deletion/proofs.rs::merge_collapse", "tree-deletion/support.rs::release_check"]
+"merge_leaf_collapse" = ["tree-deletion/proofs.rs::merge_leaf_collapse", "tree-deletion/proofs.rs::merge_collapse", "tree-deletion/support.rs::release_check"]
+"reachable_branch_rotation" = ["tree-deletion/proofs.rs::reachable_branch_rotation"]
+
+[suites.tree-deletion-negative]
+"old_first_child_does_not_stay_at_zero" = ["tree-deletion/negative.rs::old_first_child_does_not_stay_at_zero"]
+
+[excluded]
+"rotation_leaf_zero_value" = ["\"ROTATE_LAST_CHILD_TRANSFER\"", "\"ROTATE_OLD_CHILD_SHIFTED\"", "\"ROTATE_LEFT_CHILD_FRAME\""]
+"merge_leaf_collapse" = ["\"MERGE_LEFT_CHILD\"", "\"MERGE_RIGHT_CHILD\""]
