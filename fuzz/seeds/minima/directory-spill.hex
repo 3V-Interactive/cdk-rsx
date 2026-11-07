@@ -1,0 +1,3 @@
+# 17-block directory spill, truncate, reuse-clear, 4KiB and 64KiB crossing windows.
+00 01 00 00 0b 21 03 00 00 03 00 00 0c 31 03 00 00 04 00 00 0c 41 0b 00
+00 10 00 52 01 02 00 00 02 01 00 00 0d 63 09 04 00 00 03 00 00 0c 00
