@@ -14,19 +14,20 @@ METHODS = (*prior.METHODS, 'fn release_slab(', 'fn remove_list(', 'fn insert_lis
 OWNER = prior.PROOFS / 'kani/support.rs'
 OWNER_ITEMS = ('struct Image {', 'unsafe impl Memory for Image', 'fn same(', 'fn disk(')
 SUITES = {
-    'tail': ('positive.rs', {'arena::proofs::actual_collision_coalescing_tail_publication_and_token_boundary'}),
-    'negative': ('negative.rs', {'arena::proofs::colliding_coalescing_does_not_preserve_old_descriptor_counter'}),
+    'prefix': ('positive.rs', {'arena::proofs::actual_release_invalidation_prefix_collision_publication_and_token_boundary'}),
+    'negative': ('negative.rs', {'arena::proofs::unpublished_release_invalidation_cannot_admit_old_token'}),
     'byte-frame': ('frame.rs', {'arena::proofs::supplied_owning_image_write_frames_every_exterior_byte'}),
 }
-NEGATIVE = 'NEGATIVE_COLLIDING_COALESCING_KEEPS_OLDER_BACKING_COUNTER'
+NEGATIVE = 'NEGATIVE_UNPUBLISHED_INVALIDATION_ADMITS_OLD_TOKEN'
 SCOPE = ('native64 actual Arena/Slab/Allocator/Block, cache16 and complete slab/save_slab/flush_slab/publish_slabs '
-    'with release_slab/list/retirement kernels; one supplied coherent 8KiB initialized owner and writable IO frame, '
-    'colliding descriptor IDs4096/5120, dirty canonical overlay, one free-left/tail-retreat graph; '
-    'counter cases7/11 or24-bit exhaustion, selected arbitrary payload byte6200 and separately owned foreign frame; '
+    'with source-exact release_slab invalidation prefix before its first neighbor branch and actual admitted_class; '
+    'one supplied coherent 8KiB initialized owner and writable IO frame, colliding descriptor IDs4096/5120, '
+    'dirty canonical overlay, supplied free-left/tail graph, full valid24-bit counters and payload byte6200; '
     'independent actual supplied Image::write arbitrary-byte exterior-frame kernel; '
-    'exact retirement/publication/token validation only, not arbitrary histories/graphs, production WorkingSet, '
+    'separate foreign owner and exact invalidation/publication/token admission only; not whole release/coalescing, '
+    'arbitrary histories/graphs, production WorkingSet, '
     'full deallocate/header invalidation, allocation origin, compiler/VM/IC authority or rollback')
-NATIVE_SENTINEL = b'HYLIX_CACHE_COALESCING_NATIVE_32768\n'
+NATIVE_SENTINEL = b'HYLIX_CACHE_COALESCING_NATIVE_32772\n'
 
 
 def require(ok, message): kani.require(ok, 'Hylix cache coalescing: ' + message)
@@ -54,6 +55,9 @@ def selected():
     prior.selected_arena() # Also checks actual cache geometry.
     start = source.index('const MAGIC:'); end = source.index('#[derive(Clone, Copy)]\nstruct Header')
     parts['constants'] = source[start:end]
+    release=parts['fn release_slab('];boundary='        if slab.before != 0 {'
+    require(release.count(boundary)==2,'release neighbor/tail branch population differs')
+    parts['release-prefix']=release[:release.index(boundary)]+'    }'
     parts.update({'owner:'+m:complete_item(OWNER.read_text(),m) for m in OWNER_ITEMS})
     data = manifest()
     require(data['product_sha256']==kani.sha(prior.ARENA)
@@ -67,10 +71,13 @@ def sources(suite):
     parts = selected()
     arena = ('use crate::{Error,Result};use crate::memory::Memory;use core::cell::{Cell,RefCell};\n'
         + '\n'.join(parts[m] for m in prior.DECLARATIONS) + '\n' + parts['constants']
-        + '\nimpl<M:Memory> Arena<M> {\n' + '\n'.join(parts[m] for m in METHODS) + '\n}\n'
+        + '\nimpl<M:Memory> Arena<M> {\n' + '\n'.join(parts[m] for m in METHODS if m!='fn release_slab(')
+        + '\n'+(parts['fn release_slab('] if suite=='native' else '')
+        + '\n'+parts['release-prefix'].replace('fn release_slab(', 'fn release_invalidation_prefix(')+'\n}\n'
         + '\nmod proofs {use super::*;\n' + '\n'.join(parts['owner:'+m] for m in OWNER_ITEMS)
         + '\ninclude!(' + json.dumps(str(PROOFS/'support.rs')) + ');\n')
-    if suite in ('tail','native'): arena += 'include!('+json.dumps(str(PROOFS/'checked.rs'))+');\n'
+    if suite=='native': arena += 'include!('+json.dumps(str(PROOFS/'native_checks.rs'))+');\n'
+    if suite in ('prefix','native'):arena += 'include!('+json.dumps(str(PROOFS/'prefix.rs'))+');\n'
     arena += 'include!('+json.dumps(str(PROOFS/('native.rs' if suite=='native' else SUITES[suite][0])))+');\n}\n'
     if suite=='native': arena+='pub fn run(){proofs::run()}\n'
     constant = next(l for l in prior.LIB.read_text().splitlines() if l.startswith('pub const HYLIX_FORMAT:'))
@@ -157,11 +164,11 @@ def run(suite):
 
 @prior.controlled_helpers
 def body_control():
-    original=run_receipt.checkout(ROOT);before=snapshot();out=directory('body-control');files=stage(out,'tail')
+    original=run_receipt.checkout(ROOT);before=snapshot();out=directory('body-control');files=stage(out,'prefix')
     p=out/'arena.rs';text=p.read_text();anchor='self.flush_slab(slot);';require(text.count(anchor)==1,'collision control anchor differs')
     p.write_text(text.replace(anchor,'let _ = slot;'));files['arena.rs']=kani.sha(p)
     receipt=run_receipt.write(ROOT,out,{**original,'sources':before,'staged':files,'binaries':{},'control':'removed collision writeback'})
-    try:verify_stage(out,'tail')
+    try:verify_stage(out,'prefix')
     except RuntimeError as e:
         require(str(e)=='Hylix cache coalescing: canonical source differs','unrelated source rejection')
         receipt.verify();require(snapshot()==before,'control input changed')
@@ -186,7 +193,7 @@ def native():
         receipt.verify();require(snapshot()==before and native_witness.compiler_identity()==compiler,'native inputs changed');verify_stage(out,'native')
     require((out/'run.stdout').read_bytes()==NATIVE_SENTINEL and not (out/'run.stderr').read_bytes(),'native nonempty population differs')
     binary=native_witness.executable_hash(out/'witness');(out/'native.json').write_text(json.dumps({'executable_sha256':binary})+'\n')
-    seal=checkpoint_seal.capture(out,kind='hylix-cache-coalescing-native',qualification={'scenarios':32768},external={**external,compiler['path']:compiler['sha256']})
+    seal=checkpoint_seal.capture(out,kind='hylix-cache-coalescing-native',qualification={'scenarios':32772},external={**external,compiler['path']:compiler['sha256']})
     print('HYLIX_CACHE_COALESCING_NATIVE_PASS',out,seal,flush=True);return out,seal
 
 
@@ -197,7 +204,7 @@ def audit(out,seal):
     original=run_receipt.checkout(ROOT);register();require(metadata['sources']==snapshot(),'audited source differs')
     record=checkpoint_seal.verify(out,seal,factory=original['factory'],sdk=original['sdk'],tools=metadata['binaries'])
     if metadata.get('control'):
-        expected=sources('tail');expected['arena.rs']=expected['arena.rs'].replace(b'self.flush_slab(slot);',b'let _ = slot;')
+        expected=sources('prefix');expected['arena.rs']=expected['arena.rs'].replace(b'self.flush_slab(slot);',b'let _ = slot;')
         require(metadata['control']=='removed collision writeback' and all((out/n).read_bytes()==b for n,b in expected.items())
             and record['kind']=='hylix-cache-coalescing-source-control' and record['qualification']=={'status':'EXPECTED_REJECTION'},'canonical source control differs')
     elif metadata.get('native'):
@@ -209,7 +216,7 @@ def audit(out,seal):
         for label,argv,cap in (('compile',commands[0],120),('run',commands[1],30)):prior.process_record(out,label,argv,env,cap)
         require((out/'run.stdout').read_bytes()==NATIVE_SENTINEL and not (out/'run.stderr').read_bytes()
             and json.loads((out/'native.json').read_text())=={'executable_sha256':native_witness.executable_hash(out/'witness')}
-            and record['kind']=='hylix-cache-coalescing-native' and record['qualification']=={'scenarios':32768}
+            and record['kind']=='hylix-cache-coalescing-native' and record['qualification']=={'scenarios':32772}
             and record['external']=={**external,compiler['path']:compiler['sha256']},'native qualification differs')
     else:
         suite=metadata['suite'];tools=kani.kani_install.capture(kani.TEMP);require(metadata['binaries']==tools,'Kani tools changed')
