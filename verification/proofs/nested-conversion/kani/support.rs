@@ -1,0 +1,103 @@
+thread_local! {static DROPS:Cell<[u8;4]>=const{Cell::new([0;4])};}
+struct Resource {tag:usize,value:u8}
+impl Drop for Resource {fn drop(&mut self){let mut d=DROPS.get();d[self.tag]+=1;DROPS.set(d);}}
+struct Key {order:u8,payload:Box<Resource,Nyxus>}
+impl PartialEq for Key {fn eq(&self,other:&Self)->bool{self.order==other.order}}
+impl Eq for Key {}
+impl PartialOrd for Key {fn partial_cmp(&self,other:&Self)->Option<std::cmp::Ordering>{Some(self.cmp(other))}}
+impl Ord for Key {fn cmp(&self,other:&Self)->std::cmp::Ordering{self.order.cmp(&other.order)}}
+unsafe impl NyxusData for Key {const __NYXUS_POLICY:[u8;32]=[3;32];}
+struct OldData {payload:Box<Resource,Nyxus>}
+struct NewData {payload:Box<Resource,Nyxus>,extra:u64}
+struct LeafData {payload:Box<Resource,Nyxus>}
+unsafe impl NyxusData for OldData {const __NYXUS_POLICY:[u8;32]=[4;32];}
+unsafe impl NyxusData for NewData {const __NYXUS_POLICY:[u8;32]=[5;32];}
+unsafe impl NyxusData for LeafData {const __NYXUS_POLICY:[u8;32]=[6;32];}
+struct OldParent;
+struct NewParent;
+struct Leaf;
+unsafe impl ModuleMemory for OldParent {
+ type Data=OldData;type Children=ChildMap<Key,Leaf>;
+ const CONTRACT:[u8;32]=[7;32];fn physical_contract()->[u8;32]{[8;32]}
+}
+unsafe impl ModuleMemory for NewParent {
+ type Data=NewData;type Children=ChildMap<Key,Leaf>;
+ const CONTRACT:[u8;32]=[9;32];fn physical_contract()->[u8;32]{[10;32]}
+}
+unsafe impl ModuleMemory for Leaf {
+ type Data=LeafData;type Children=();
+ const CONTRACT:[u8;32]=[11;32];fn physical_contract()->[u8;32]{[12;32]}
+}
+// This is a supplied kernel mid-conversion prestate, not a claimed execution
+// of Context.convert's preceding data callback/construction phase. All owners
+// below are real typed allocations; directory integers grant no observation.
+struct Scene {
+ source:ChildMap<Key,Leaf>,target:*mut PhysicalModule<NewParent>,leaf:*mut PhysicalModule<Leaf>,
+ old:ModuleRef<OldParent>,child:ModuleRef<Leaf>,parent_payload:*const Resource,
+}
+impl Scene {
+ fn new(store:&Store,value:u8,key:u8)->Self {
+  let mut old=Box::new_in(PhysicalModule::<OldParent>{data:RefCell::new(OldData{
+   payload:Box::new_in(Resource{tag:0,value},Nyxus)}),children:ChildMap::default()},Nyxus);
+  let address=(&mut *old as *mut PhysicalModule<OldParent>).expose_provenance();
+  let id=store.insert::<OldParent>(address).unwrap();
+  unsafe{old.children.bind_owner(id).unwrap();}
+  let mut leaf=Box::new_in(PhysicalModule::<Leaf>{data:RefCell::new(LeafData{
+   payload:Box::new_in(Resource{tag:1,value:73},Nyxus)}),children:()},Nyxus);
+  let leaf_address=(&mut *leaf as *mut PhysicalModule<Leaf>).expose_provenance();
+  let child_id=store.insert::<Leaf>(leaf_address).unwrap();
+  store.update(child_id,|s|{s.state=backend::ATTACHED;s.parent=id;}).unwrap();
+  old.children.fixture_seed(Key{order:key,payload:Box::new_in(Resource{tag:2,value:41},Nyxus)},child_id);
+  let (old_pointer,_)=Box::into_raw_with_allocator(old);
+  let (leaf,_)=Box::into_raw_with_allocator(leaf);
+  let old_reference=ModuleRef{identity:id,pointer:address,binding_epoch:1,marker:PhantomData};
+  store.update(id,|s|{s.state=backend::CONVERTING;s.pointer=0;}).unwrap();
+  let owned=unsafe{Box::from_raw_in(old_pointer,Nyxus)};
+  let PhysicalCell{data,children:source}=*owned;
+  let OldData{payload}=data.into_inner();
+  let parent_payload=&*payload as *const Resource;
+  let target=Box::new_in(PhysicalModule::<NewParent>{
+   data:RefCell::new(NewData{payload,extra:0x0102030405060708}),children:ChildMap::default()},Nyxus);
+  let (target,_)=Box::into_raw_with_allocator(target);
+  unsafe{(*target).children.bind_owner(id).unwrap();}
+  store.update(id,|s|{s.pointer=target.expose_provenance();s.binding_epoch=2;
+   s.semantic=NewParent::CONTRACT;s.physical=NewParent::physical_contract();}).unwrap();
+  Self{source,target,leaf,old:old_reference,
+   child:ModuleRef{identity:child_id,pointer:leaf_address,binding_epoch:1,marker:PhantomData},parent_payload}
+ }
+ fn target(&self)->&ChildMap<Key,Leaf>{unsafe{&(*self.target).children}}
+ fn target_value(&self)->u8{unsafe{(*self.target).data.borrow().payload.value}}
+ fn child_value(&self)->u8{unsafe{(*self.leaf).data.borrow().payload.value}}
+}
+fn adopt_index(value:u8,key:u8)->(usize,usize) {
+ let (directory,store)=backend::fixture_store(31);
+ // The supplied conversion seam needs both actual parent and child slots.
+ let scene=Scene::new(&store,value,key);
+ let cx=std::mem::ManuallyDrop::new(scope::Context::fixture_new(&store));
+ cx.fixture_seed_pending(scene.old);
+ let before=scene.source.fixture_first().unwrap();
+ cx.fixture_transition(|scope|{
+  scene.target().adopt_from(scope,&scene.source)?;
+  let after=scene.target().fixture_first().unwrap();
+  assert!(scene.source.is_empty() && scene.target().len()==1,"actual ChildMap adoption transfers the complete owning index");
+  assert!(before.0==after.0 && before.1==after.1 && after.2==key && after.3==scene.child.identity,
+   "actual index adoption preserves node key address and exact key payload owner");
+  assert!(unsafe{(*before.1).value}==41 && scene.child_value()==73 && scene.target_value()==value,
+   "actual original typed key child and target resources survive adoption");
+  assert!(store.slot(scene.child.identity)?.parent==scene.old.identity && cx.fixture_pending(scene.child.identity)==0
+   && cx.fixture_pending(scene.old.identity)==1,"whole-index adoption preserves child directory and parent pending partition");
+  assert!(cx.resolve(scene.old)==Err(Error::Stale) && cx.resolve(scene.child).is_ok(),
+   "target-published prestate rejects the old parent binding and retains the child binding");
+  assert!(DROPS.get()==[0;4] && unsafe{(*scene.parent_payload).value}==value,
+   "actual index move duplicates or retires no supplied payload owner");
+  Ok(())
+ }).unwrap();
+ let after=scene.target().fixture_first().unwrap();
+ let result=(before.0,after.0);
+ drop(scene.source); // Empty actual source map naturally drops with no child callback.
+ scope::assert_quiescent();
+ // The target cell, child cell and actual borrowed Context remain owned by the
+ // supplied intermediate conversion state. This component stops before commit.
+ std::mem::forget(store);std::mem::forget(directory);
+ result
+}
