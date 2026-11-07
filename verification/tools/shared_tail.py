@@ -14,7 +14,6 @@ import uuid
 
 import checkpoint_seal
 import creusot
-import creusot_report
 import kani
 import kani_obligations
 import native_witness
@@ -106,24 +105,34 @@ def inputs(native=False):
 def snapshot(paths): return {str(path.relative_to(ROOT)): kani.sha(path) for path in paths}
 
 
-def stage(output, suite, moved=False):
+def stage_sources(output, suite, moved=False):
     selected = fragments()
-    (output / 'fragments').mkdir()
-    for name, source in selected.items(): (output / 'fragments' / (name + '.rs')).write_text(source + '\n')
+    files = {'fragments/' + name + '.rs': (source + '\n').encode() for name, source in selected.items()}
     body = '#![feature(allocator_api)]\n#![allow(dead_code)]\n'
     body += '#[cfg(not(all(target_pointer_width="64",target_endian="little")))] compile_error!("native64 little-endian required");\n'
     body += 'mod selected {\ninclude!(' + json.dumps(str(PROOFS / 'support.rs')) + ');\n'
     body += '\n'.join('include!(' + json.dumps(str(output / 'fragments' / (name + '.rs'))) + ');' for name in selected)
     body += '\ninclude!(' + json.dumps(str(PROOFS / 'callers.rs')) + ');\n'
     body += 'include!(' + json.dumps(str(PROOFS / ('moved.rs' if moved else SUITES[suite][0]))) + ');\n}\nfn main() {}\n'
-    (output / 'main.rs').write_text(body)
-    return {str(path.relative_to(output)): kani.sha(path) for path in output.rglob('*.rs')}
+    files['main.rs'] = body.encode()
+    return files
 
 
-def verify_stage(output):
+def stage(output, suite, moved=False):
+    files = stage_sources(output, suite, moved)
+    (output / 'fragments').mkdir()
+    for name, source in files.items(): (output / name).write_bytes(source)
+    return {name: kani.sha(output / name) for name in files}
+
+
+def verify_stage(output, suite=None, moved=False):
     for name, text in fragments().items():
         kani.require((output / 'fragments' / (name + '.rs')).read_text() == text + '\n',
                      'Strict staged body correspondence changed')
+    if suite is not None:
+        kani.require(all((output / name).read_bytes() == content
+                     for name, content in stage_sources(output, suite, moved).items()),
+                     'Strict staged caller correspondence changed')
 
 
 def manifest(suite):
@@ -179,12 +188,32 @@ def fixed_environment(env):
     return result
 
 
-def finish(output, record):
+def finish(output, record, external=None):
     (output / 'accepted.json').write_text(json.dumps(record, indent=2) + '\n')
-    digest = checkpoint_seal.capture(output, kind='shared-tail-batch12', qualification=record)
+    digest = checkpoint_seal.capture(output, kind='shared-tail-batch12', qualification=record, external=external)
     result = {**record, 'output': str(output), 'seal_sha256': digest}
     print(json.dumps(result), flush=True)
     return result
+
+
+def validate(output, suite, code):
+    authored = manifest(suite)
+    harness = 'selected::' + SUITES[suite][1]
+    required = kani_obligations.required('shared-tail-' + suite, {harness}, manifest=authored)
+    key = 'shared-tail-' + suite
+    kani.EXPECTED_HARNESSES[key] = {harness}
+    if suite in NEGATIVES: kani.NEGATIVE_CONTROLS[key] = NEGATIVES[suite]
+    summary = kani.validate_run(output, key, code, manifest=authored)
+    reports = json.loads((output / 'result.json').read_text())['verification_results']['results']
+    clauses = product_obligations(output, suite)
+    kani_obligations.validate(reports[0]['checks'], clauses + [clause for clause in required[harness]
+        if clause.category == 'cover'], harness)
+    if suite in NEGATIVES:
+        failed = [c for c in reports[0]['checks'] if c['status'] == 'Failure']
+        designated = [c for c in required[harness] if c.description == (json.dumps(NEGATIVES[suite]),)]
+        kani.require(len(designated) == 1 and kani_obligations.check_identity(failed[0]) == designated[0],
+                     'Shared-tail negative failed at a different source assertion')
+    return summary
 
 
 def qualify(suite):
@@ -216,7 +245,7 @@ def qualify(suite):
     def unchanged():
         receipt.verify()
         kani.require(before == snapshot(paths), 'Shared-tail source closure changed')
-        verify_stage(output)
+        verify_stage(output, suite)
     unchanged()
     print('Shared tail', suite, output, flush=True)
     with (output / 'run.log').open('w') as log:
@@ -224,19 +253,7 @@ def qualify(suite):
     (output / 'execution.json').write_text(json.dumps({'actual_exit': proc.returncode}) + '\n')
     unchanged()
     kani.kani_install.verify(tool, kani.TEMP)
-    key = 'shared-tail-' + suite
-    kani.EXPECTED_HARNESSES[key] = {harness}
-    if suite in NEGATIVES: kani.NEGATIVE_CONTROLS[key] = NEGATIVES[suite]
-    summary = kani.validate_run(output, key, proc.returncode, manifest=authored)
-    reports = json.loads((output / 'result.json').read_text())['verification_results']['results']
-    kani_obligations.validate(reports[0]['checks'], clauses + [clause for clause in required[harness]
-        if clause.category == 'cover'], harness)
-    # Pin designated negative identity as well as its description.
-    if suite in NEGATIVES:
-        failed = [c for c in reports[0]['checks'] if c['status'] == 'Failure']
-        designated = [c for c in required[harness] if c.description == (json.dumps(NEGATIVES[suite]),)]
-        kani.require(len(designated) == 1 and kani_obligations.check_identity(failed[0]) == designated[0],
-                     'Shared-tail negative failed at a different source assertion')
+    summary = validate(output, suite, proc.returncode)
     unchanged()
     return finish(output, {'suite': suite, 'actual_exit': proc.returncode, 'summary': summary,
                            'authored_obligations': len(required[harness]), 'product_assertions': len(clauses)})
@@ -268,11 +285,19 @@ def body_control():
     return finish(output, {'suite': 'body-control', 'actual_exit': proc.returncode, 'expected_rejection': reason})
 
 
+def native_compiler():
+    compiler = native_witness.compiler_identity()
+    root = Path(compiler['path']).parent.parent
+    tree = kani.kani_install.rust_inventory(root, kani.PIN['target'])
+    return {**compiler, 'native_sysroot': str(root), 'native_sysroot_sha256': kani.kani_install.digest(tree),
+            'native_sysroot_entries': len(tree), 'target': kani.PIN['target']}
+
+
 def moved():
     original = run_receipt.checkout(ROOT)
     paths = inputs()
     before = snapshot(paths)
-    compiler = native_witness.compiler_identity()
+    compiler = native_compiler()
     output = new_output('moved')
     staged = stage(output, 'origin', moved=True)
     env = fixed_environment(native_witness.environment(Path(compiler['path'])))
@@ -285,11 +310,12 @@ def moved():
         proc = subprocess.run(argv, cwd=ROOT, env=env, stdout=log, stderr=subprocess.STDOUT)
     text = (output / 'compile.log').read_text()
     kani.require(proc.returncode == 1 and text.count('error[E0382]: use of moved value: `building`') == 1
-        and text.count('error[') == 1 and 'let duplicate = building.finish();' in text,
+        and text.count('error[') == 1 and 'let duplicate = building.finish();' in text
+        and str(PROOFS / 'moved.rs') + ':5:21' in text,
         'Building ownership move failed away from the designated use')
     receipt.verify()
-    verify_stage(output)
-    kani.require(before == snapshot(paths) and compiler == native_witness.compiler_identity(), 'Move-control inputs changed')
+    verify_stage(output, 'origin', moved=True)
+    kani.require(before == snapshot(paths) and compiler == native_compiler(), 'Move-control inputs changed')
     return finish(output, {'suite': 'moved', 'actual_exit': proc.returncode, 'diagnostic': 'E0382 building.finish'})
 
 
@@ -297,7 +323,7 @@ def native():
     original = run_receipt.checkout(ROOT)
     paths = inputs(native=True)
     before = snapshot(paths)
-    compiler = native_witness.compiler_identity()
+    compiler = native_compiler()
     output = new_output('native')
     project = output / 'project'
     project.mkdir()
@@ -320,23 +346,30 @@ def native():
         'commands': commands, 'cwd': str(project), 'environment': env})
     def unchanged():
         receipt.verify()
-        kani.require(before == snapshot(paths) and compiler == native_witness.compiler_identity()
+        kani.require(before == snapshot(paths) and compiler == native_compiler()
             and cargo_sha == kani.sha(cargo), 'Native source/compiler changed')
         kani.require(all(kani.sha(Path(path)) == digest for path, digest in external.items()), 'Native environment changed')
     unchanged()
     with (output / 'metadata.json').open('w') as stdout, (output / 'metadata.stderr').open('w') as stderr:
         meta = subprocess.run(commands[0], cwd=project, env=env, stdout=stdout, stderr=stderr, timeout=120)
+    exits = {'metadata_exit': meta.returncode}
+    (output / 'execution.json').write_text(json.dumps(exits) + '\n')
     kani.require(meta.returncode == 0, 'Native locked metadata failed')
     graph = json.loads((output / 'metadata.json').read_text())
     deps = stable_authority.dependency_snapshot(graph, project)
     (output / 'dependencies.json').write_text(json.dumps(deps, indent=2) + '\n')
     with (output / 'compile.stdout').open('w') as stdout, (output / 'compile.stderr').open('w') as stderr:
         compiled = subprocess.run(commands[1], cwd=project, env=env, stdout=stdout, stderr=stderr, timeout=180)
+    exits['compile_exit'] = compiled.returncode
+    (output / 'execution.json').write_text(json.dumps(exits) + '\n')
     unchanged()
     kani.require(compiled.returncode == 0, 'Actual product native build failed')
+    creusot.require_no_fatal_diagnostics((output / 'compile.stderr').read_text(), ())
     artifact_sha = native_witness.executable_hash(artifact)
     with (output / 'run.stdout').open('w') as stdout, (output / 'run.stderr').open('w') as stderr:
         ran = subprocess.run(commands[2], cwd=project, env=env, stdout=stdout, stderr=stderr, timeout=30)
+    exits['actual_exit'] = ran.returncode
+    (output / 'execution.json').write_text(json.dumps(exits) + '\n')
     unchanged()
     kani.require(ran.returncode == 0 and (output / 'run.stdout').read_text() == 'SHARED_TAIL_ACTUAL_NATIVE_OK\n'
                  and not (output / 'run.stderr').read_text(), 'Actual product native witness failed')
@@ -344,6 +377,23 @@ def native():
     native_witness.executable_hash(artifact, artifact_sha)
     return finish(output, {'suite': 'native', 'metadata_exit': meta.returncode,
         'compile_exit': compiled.returncode, 'actual_exit': ran.returncode, 'artifact_sha256': artifact_sha})
+
+
+def validate_permission_frontier(output, direct, code):
+    log = (output / 'translate.log').read_text()
+    if direct:
+        reason = 'error: Dereference of a raw pointer is forbidden in creusot: use `creusot_std::ghost::perm::Perm<*const T>` instead'
+        errors = [line for line in log.splitlines() if line.startswith(('error:', 'error[', 'Error:'))]
+        kani.require(code == 1 and errors == [reason,
+            'error: could not compile `shared-tail-creusot` (lib) due to 1 previous error; 3 warnings emitted',
+            'Error: Compilation failed'] and 'src/permission.rs:13:14' in log,
+            'Different direct raw-origin frontend boundary')
+        creusot.require_no_fatal_diagnostics(log, errors)
+        return 'OPEN_FRONTEND_RAW_DEREFERENCE'
+    creusot.require_erasure_rejection(log, code, 'permission::elements_origin')
+    kani.require('src/permission.rs:15:47' in log and 'Field { variant: 0, field: 2 }' in log,
+                 'Different permission-aware field-origin erasure boundary')
+    return 'OPEN_PERMISSION_REBORROW_ERASURE'
 
 
 def permission_frontier(direct=False):
@@ -371,13 +421,11 @@ def permission_frontier(direct=False):
     env = fixed_environment(creusot.environment(output))
     env['CARGO_NET_OFFLINE'] = 'true'
     commands = [[str(creusot.TOOL / 'bin/cargo-creusot'), 'creusot', '--erasure-check=error',
-        '-j', '1', 'permission', '--only=coma', '--', '--locked', '--offline'],
-        [str(creusot.TOOL / 'bin/cargo-creusot'), 'creusot', '--only=prove',
-         '-j', '1', 'permission', '--', '--locked', '--offline']]
+        '-j', '1', 'permission', '--only=coma', '--', '--locked', '--offline']]
     receipt = run_receipt.write(ROOT, output, {**original, 'sources': before, 'staged': staged,
         'binaries': binaries, 'scope': 'OPEN attempted actual Header.elements pointer-origin permission bridge; '
         'no supplied origin axiom, no permission export admitted', 'commands': commands, 'cwd': str(output),
-        'environment': env, 'expected_goals': {'elements_origin/proof.json': 'vc_elements_origin'},
+        'environment': env, 'intended_goal': 'vc_elements_origin', 'no_solver_stage_reached': True,
         'original_source_goals': {}, 'budgets': {'time': 5.0, 'depth': 6}})
     def unchanged():
         receipt.verify()
@@ -387,44 +435,100 @@ def permission_frontier(direct=False):
         translated = subprocess.run(commands[0], cwd=output, env=env, stdout=log, stderr=subprocess.STDOUT)
     (output / 'translation-exit.json').write_text(json.dumps({'actual_exit': translated.returncode}) + '\n')
     unchanged()
-    if direct:
-        log = (output / 'translate.log').read_text()
-        reason = 'error: Dereference of a raw pointer is forbidden in creusot: use `creusot_std::ghost::perm::Perm<*const T>` instead'
-        errors = [line for line in log.splitlines() if line.startswith(('error:', 'error[', 'Error:'))]
-        kani.require(translated.returncode == 1 and errors == [reason,
-            'error: could not compile `shared-tail-creusot` (lib) due to 1 previous error; 3 warnings emitted',
-            'Error: Compilation failed'] and 'src/permission.rs:13:14' in log,
-            'Different direct raw-origin frontend boundary')
-        creusot.require_no_fatal_diagnostics(log, errors)
-        return finish(output, {'suite': label, 'status': 'OPEN_FRONTEND_RAW_DEREFERENCE',
-            'actual_exit': translated.returncode, 'generated_goals': 0,
-            'reason': reason, 'permission_export': False})
-    kani.require(translated.returncode == 0, 'Actual raw-origin permission translation did not complete')
-    root = output / 'verif/shared_tail_creusot_rlib/permission'
-    expected = {'elements_origin/proof.json': 'vc_elements_origin'}
-    inventory = creusot_report.goal_inventory(root, expected, creusot.TOOL / 'bin/why3',
-        translation_root=output / 'verif/shared_tail_creusot_rlib', original_source_goals={},
-        load_paths=[creusot.TOOL / 'share/why3find/packages/creusot'],
-        config=creusot.TOOL / 'creusot_why3.conf', cwd=output, env=env, output_dir=output / 'goal-inventory')
-    (output / 'goal-inventory.json').write_text(json.dumps({'goals': {name: sorted(goals)
-        for name, goals in inventory.goals.items()}, 'inputs': inventory.hashes}, indent=2) + '\n')
-    with (output / 'prove.log').open('w') as log:
-        proved = subprocess.run(commands[1], cwd=output, env=env, stdout=log, stderr=subprocess.STDOUT)
-    (output / 'proof-exit.json').write_text(json.dumps({'actual_exit': proved.returncode}) + '\n')
-    unchanged()
-    inventory.verify()
-    # This action is an open-frontier diagnosis, never a passing permission
-    # export. Fail closed if a different backend outcome appears.
-    creusot.require_logical_rejection((output / 'prove.log').read_text(), proved.returncode, 'vc_elements_origin')
-    report = creusot_report.parse_report((root / 'elements_origin/proof.json').read_text())
-    goals = creusot_report.report_goals(report, 'vc_elements_origin')
-    kani.require(set(goals) == set(inventory.goals['elements_origin/proof.json']), 'Incomplete frontier goals')
-    counts = [creusot_report.proof_counts(node, allow_open=True) for node in goals.values()]
-    opened = sum(pair[1] for pair in counts)
-    kani.require(opened == 1, 'Unexpected raw-origin frontier population')
-    return finish(output, {'suite': 'permission-frontier', 'status': 'OPEN_NO_PERMISSION_EXPORT',
-        'translation_exit': translated.returncode, 'actual_exit': proved.returncode,
-        'goals': len(goals), 'open_goals': opened, 'prover_leaves': sum(pair[0] for pair in counts)})
+    status = validate_permission_frontier(output, direct, translated.returncode)
+    kani.require(not list((output / 'verif').rglob('*.coma')) if (output / 'verif').exists() else True,
+                 'Unexpected generated proof population for rejected frontend')
+    return finish(output, {'suite': label, 'status': status, 'actual_exit': translated.returncode,
+        'generated_goals': 0, 'permission_export': False})
+
+
+def cohort(results):
+    original = run_receipt.checkout(ROOT)
+    output = new_output('cohort')
+    tools = {}
+    external = {}
+    for result in results:
+        directory = Path(result['output'])
+        metadata = json.loads((directory / 'inputs.json').read_text())
+        kani.require(metadata['factory'] == original['factory'] and metadata['sdk'] == original['sdk'],
+                     'Cohort contains a different producer source identity')
+        tools[result['suite']] = metadata['binaries']
+        external[str(directory / checkpoint_seal.NAME)] = result['seal_sha256']
+    (output / 'cohort-map.json').write_text(json.dumps({**original, 'results': results}, indent=2) + '\n')
+    receipt = run_receipt.write(ROOT, output, {**original, 'sources': snapshot(inputs(native=True)),
+        'staged': {'cohort-map.json': kani.sha(output / 'cohort-map.json')}, 'binaries': tools,
+        'scope': SCOPE + '; two explicitly OPEN Creusot origin bridges, no permission export'})
+    receipt.verify()
+    return finish(output, {'suite': 'cohort', 'components': len(results), 'actual_driver_exit': 0,
+        'permission_export': False}, external)
+
+
+def audit(output, digest, *, factory, sdk):
+    """Reconsume originals against independently supplied identities and seal."""
+    output = Path(output)
+    metadata = json.loads((output / 'inputs.json').read_text())
+    record = checkpoint_seal.verify(output, digest, factory=factory, sdk=sdk, tools=metadata['binaries'])
+    kani.require(metadata['sources'] == snapshot(inputs(native=record['qualification']['suite'] in ('native', 'cohort'))),
+                 'Audit source/import closure differs from original producer')
+    suite = record['qualification']['suite']
+    if suite == 'cohort':
+        mapping = json.loads((output / 'cohort-map.json').read_text())
+        kani.require(mapping['factory'] == factory and mapping['sdk'] == sdk, 'Different cohort source identity')
+        kani.require({item['suite'] for item in mapping['results']} ==
+            {*SUITES, 'body-control', 'moved', 'native', 'permission-direct', 'permission-frontier'},
+            'Incomplete/extra cohort population')
+        kani.require(len(mapping['results']) == len({item['suite'] for item in mapping['results']}), 'Duplicate cohort component')
+        return [audit(item['output'], item['seal_sha256'], factory=factory, sdk=sdk) for item in mapping['results']]
+    if suite in SUITES:
+        verify_stage(output, suite)
+        expected_stage = {name: hashlib.sha256(content).hexdigest()
+                          for name, content in stage_sources(output, suite).items()}
+        kani.require(expected_stage == metadata['staged'], 'Original Kani stage inventory differs')
+        kani.kani_install.verify(metadata['binaries'], kani.TEMP)
+        code = json.loads((output / 'execution.json').read_text())['actual_exit']
+        kani.require(code == record['qualification']['actual_exit'], 'Recorded actual Kani exit differs')
+        validate(output, suite, code)
+    elif suite in ('permission-direct', 'permission-frontier'):
+        creusot.validate_source()
+        kani.require(creusot.validate_binaries() == metadata['binaries'], 'Original Creusot tools differ')
+        code = json.loads((output / 'translation-exit.json').read_text())['actual_exit']
+        status = validate_permission_frontier(output, suite == 'permission-direct', code)
+        kani.require(status == record['qualification']['status'] and not record['qualification']['permission_export'],
+                     'An open frontier was relabeled as a permission theorem')
+        source = 'direct.rs' if suite == 'permission-direct' else 'permission.rs'
+        kani.require((output / 'src/permission.rs').read_bytes() == (PROOFS / 'creusot' / source).read_bytes(),
+                     'Different original permission reproducer')
+    elif suite == 'moved':
+        verify_stage(output, 'origin', moved=True)
+        kani.require(metadata['binaries']['compiler'] == native_compiler(), 'Different native compiler/sysroot')
+        text = (output / 'compile.log').read_text()
+        kani.require(record['qualification']['actual_exit'] == 1 and text.count('error[') == 1
+            and 'error[E0382]: use of moved value: `building`' in text
+            and str(PROOFS / 'moved.rs') + ':5:21' in text, 'Different owning move diagnostic')
+    elif suite == 'native':
+        kani.require(metadata['binaries']['compiler'] == native_compiler(), 'Different native compiler/sysroot')
+        project = output / 'project'
+        kani.require(all((project / name).read_bytes() == data
+                         for name, data in stable_authority.native_sources(PROOFS / 'native').items()),
+                     'Different complete SDK native client stage')
+        deps = json.loads((output / 'dependencies.json').read_text())
+        kani.require(deps == stable_authority.dependency_snapshot(json.loads((output / 'metadata.json').read_text()), project),
+                     'Different native dependency closure')
+        kani.require(json.loads((output / 'execution.json').read_text()) ==
+            {'metadata_exit': 0, 'compile_exit': 0, 'actual_exit': 0}
+            and (output / 'run.stdout').read_text() == 'SHARED_TAIL_ACTUAL_NATIVE_OK\n'
+            and not (output / 'run.stderr').read_text(), 'Different actual native outcomes')
+        artifact = output / 'target' / kani.PIN['target'] / 'debug/shared-tail-witness'
+        native_witness.executable_hash(artifact, record['qualification']['artifact_sha256'])
+    else:
+        kani.require(suite == 'body-control' and record['qualification']['actual_exit'] == 1
+            and (output / 'run.log').read_text() == 'Shared tail refused: Strict staged body correspondence changed\n',
+            'Different correspondence refusal')
+        expected = stage_sources(output, 'append')
+        expected['fragments/append.rs'] = expected['fragments/append.rs'].replace(b'self.used = end;', b'self.used = 0;')
+        kani.require(all((output / name).read_bytes() == data for name, data in expected.items()),
+                     'Different exact source mutation control')
+    return {'suite': suite, 'source': factory, 'seal_sha256': digest, 'reconsumed': True}
 
 
 def main():
@@ -441,7 +545,8 @@ def main():
         result = [qualify(action) if action in SUITES else body_control() if action == 'body-control'
                   else moved() if action == 'moved' else native() if action == 'native'
                   else permission_frontier(action == 'permission-direct') for action in actions]
-        print(json.dumps({'actual_driver_exit': 0, 'results': result}), flush=True)
+        mapping = cohort(result) if args.action == 'all' else None
+        print(json.dumps({'actual_driver_exit': 0, 'cohort': mapping, 'results': result}), flush=True)
 
 
 if __name__ == '__main__':
