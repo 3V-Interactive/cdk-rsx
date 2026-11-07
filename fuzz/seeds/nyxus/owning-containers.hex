@@ -1,0 +1,3 @@
+# Owning Vec/Box replacements and truncation retire each non-Copy Ticket exactly once.
+07 65 00 07 ca 00 09 2f 01 00 0a 1e 07 94 01 08 01 00 01 09 f9 01 00 08
+01 00 02 0a 01 09 00 00 01 07 5e 02 08 00 00 00
