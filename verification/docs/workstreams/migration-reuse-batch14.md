@@ -19,13 +19,15 @@ expression, degree, header and target-size constants are selected separately.
 Whole source hashes, fragment hashes and canonical staged reconstruction bind
 all selections. There is no authored replacement Drain or recursive builder.
 
-One genuine Global `Box<Image>` owns six typed node slots. A checked first-free
-allocator reuses only empty slots. The actual Drain calls a supplied typed
+One genuine Global `Box<Image>` owns six typed node slots. A checked returned-slot
+stack/fresh-bump allocator reuses only empty slots. The actual Drain calls a supplied typed
 decoder; its node snapshots receive origin observations. Actual value fetches
 mark source rows taken; actual exhausted-frame deallocation requires all local
 rows taken once and every child returned once before ending the source lease.
-Every allocation checks that its selected slot is outside the still-protected
-source set, and all pending source codec bytes/children are framed. Numeric
+Every allocation checks that its selected slot is empty and outside the still-protected
+source set. Independent arbitrary initial node/row/byte/child probes check all
+pending source codec-byte and child frames; algorithm control never depends on
+those observers. Numeric
 lease observations do not create permissions: the actual enclosing Box supplies
 the fixture storage, and every callback reentry is checked before borrowing it.
 

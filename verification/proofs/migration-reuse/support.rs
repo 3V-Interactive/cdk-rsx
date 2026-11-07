@@ -48,13 +48,15 @@ pub struct Image {
     consumed: [[bool; 7]; 3], kinds: [bool; 6], retired: [u8; 10],
     allocated: usize, freed: usize, reused_source: usize, mapper_allocations: usize,
     probe: [u8; 5],
+    returned: [usize; 6], returned_len: usize, fresh: usize,
 }
 impl Image {
     fn empty() -> Self {
         Self { nodes: [None; 6], source: [None; 3], protected: [false; 3],
             source_reads: [0; 3], source_releases: [0; 3], consumed: [[false; 7]; 3],
             kinds: [false; 6], retired: [0; 10], allocated: 0, freed: 0,
-            reused_source: 0, mapper_allocations: 0, probe: kani::any() }
+            reused_source: 0, mapper_allocations: 0, probe: kani::any(),
+            returned: [0; 6], returned_len: 0, fresh: 0 }
     }
 }
 fn empty_node() -> EncodedNode {
@@ -70,9 +72,11 @@ impl Storage for Image {
         Ok(node)
     }
     fn allocate(&mut self, node: EncodedNode) -> Result<Block> {
-        let mut index = 0;
-        while index < self.nodes.len() && self.nodes[index].is_some() { index += 1; }
+        let index = if self.returned_len != 0 {
+            self.returned_len -= 1; self.returned[self.returned_len]
+        } else { let index = self.fresh; self.fresh += 1; index };
         model_room(index < self.nodes.len());
+        model_returned_slot_empty(self.nodes[index].is_none());
         model_not_pending(index >= 3 || !self.protected[index]);
         if index < 3 && self.source_releases[index] == 1 { self.reused_source += 1; }
         self.nodes[index] = Some(node); self.kinds[index] = false;
@@ -95,6 +99,7 @@ impl Storage for Image {
                 && self.source_reads[index] == 1 && self.source_releases[index] == 0);
             self.source_releases[index] += 1; self.protected[index] = false;
         }
+        self.returned[self.returned_len] = index; self.returned_len += 1;
         self.freed += 1;
         source_frame(self);
         Ok(())
@@ -230,6 +235,7 @@ fn model_start(ok: bool) { assert!(ok, "REUSE_ONE_FRESH_IMAGE_OWNER"); }
 fn model_empty(ok: bool) { assert!(ok, "REUSE_FINAL_IMAGE_EMPTY"); }
 fn model_exclusive(ok: bool) { assert!(ok, "REUSE_EXCLUSIVE_STORAGE_ENTRY"); }
 fn model_room(ok: bool) { assert!(ok, "REUSE_FINITE_STORAGE_HAS_ROOM"); }
+fn model_returned_slot_empty(ok: bool) { assert!(ok, "REUSE_FREELIST_ISSUES_ONLY_EMPTY_SLOT"); }
 fn model_not_pending(ok: bool) { assert!(ok, "REUSE_NEVER_OVERWRITES_PENDING_SOURCE"); }
 fn model_source_row(ok: bool) { assert!(ok, "REUSE_SOURCE_ROW_TAKEN_ONCE"); }
 fn model_source_exhausted(ok: bool) { assert!(ok, "REUSE_SOURCE_RETURNS_ONLY_AFTER_ROWS_AND_CHILDREN"); }
