@@ -52,12 +52,12 @@ fn joined<const WIDTH: usize>(keys: [u8; 5], fields: [u8; 5], added: u8, outside
     assert!(old_capacity == 3 && new_capacity == if WIDTH == 500 { 7 } else { 3 }, "REUSE_PRODUCTION_CAPACITY_EXPRESSION");
     let after = must(with_storage(|s| s.read(neighbor)));
     let p = inspect(|image| image.probe);
-    let row = p[1] as usize % 5; let byte = p[2] as usize % 3; let child = p[3] as usize % 4;
+    let row = (p[1] % 5) as usize; let byte = (p[2] % 3) as usize; let child = (p[3] % 4) as usize;
     let neighbor_same = after.count == outside.count && after.leaf == outside.leaf
         && after.keys[row][byte] == outside.keys[row][byte]
         && after.values[row][byte] == outside.values[row][byte]
         && after.children[child].0 == outside.children[child].0;
-    let probe = p[4] as usize % 16;
+    let probe = (p[4] % 16) as usize;
     assert!(neighbor_same && independent[probe] == outside_bytes[probe],
         "REUSE_EXTERIOR_SLOT_AND_INDEPENDENT_OWNER_FRAMED");
     map::retire(target);
