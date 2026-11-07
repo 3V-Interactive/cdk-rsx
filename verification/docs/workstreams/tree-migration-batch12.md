@@ -91,7 +91,11 @@ imported as this missing join.
 Pending clean-source qualification and independent root audit. Every run records
 the original factory/SDK identity before tool authentication, all proof/tool
 support inputs, canonical staged bytes, pinned tools/configuration, exact argv,
-cwd, fixed environment values and actual translation/prover exits. Why3 prints
+cwd, the complete deterministic minimal environment dictionary and actual
+translation/prover exits. The same dictionary reaches raw goal printing.
+Canonical declarations independently bind argv, cwd, full environment, normal
+5-second/depth-6 solver settings, four proof jobs and the actual absence of an
+outer process timeout; ambient compiler/loader/configuration variables are absent. Why3 prints
 the entire generated/imported goal inventory before proof search; the consumer
 reprints byte-identical raw translations in a fresh report-free tree. Original
 reports and end seals remain intact under ignored `verification/tmp/`.
@@ -102,7 +106,8 @@ the executable bodies and must leave exactly their designated single main leaf
 open. The checked dispatch increment and full-loop decrement mutations must fail strict erasure. Full-loop count and exact returned-key negatives retain the bodies and require one designated open leaf each. A separately
 resealed original-target child-index mutation must fail canonical reconstruction
 before launching a verifier. Admission tests cover source/stage drift, same-byte
-symlinks, helper assumptions, imported-tool closure and missing/extra/open goals.
+symlinks, helper assumptions, imported-tool closure, resealed environment/argv/
+cwd/timeout/stage drift and missing/extra/open goals.
 No Kani/product/native build, SDK mutation, performance or IC claim is made.
 
 ```sh
@@ -111,3 +116,10 @@ python3 -B verification/tools/tree_migration.py all
 python3 -B verification/tools/tree_migration.py full-loop
 python3 -B verification/tools/tree_migration.py audit --output ORIGINAL --seal-sha256 ORIGINAL_SHA
 ```
+
+The preliminary producer `199a3c03f7b12a1178fc61bb375226b014b1ba8c` was stopped during its controls after root
+review found that its runner inherited ambient variables but recorded only a
+selected environment subset. It is unqualified; its ignored outputs and owned
+process-stop record remain historical evidence. The repair changes runner
+admission only, preserving the complete 52-file/119-goal proof source and normal
+caps. A fresh coherent cohort is required from the repaired committed source.

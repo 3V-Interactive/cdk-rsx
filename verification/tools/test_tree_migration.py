@@ -86,6 +86,7 @@ class TreeMigrationAdmission(unittest.TestCase):
             def consume(root,expected,tool,**kwargs):
                 self.assertEqual(root,base/'scratch/translation');self.assertEqual(expected,subject.EXPECTED_ALL())
                 self.assertFalse(any(root.rglob('proof.json')))
+                self.assertEqual(kwargs['env'],subject.environment(None,out))
                 return 'fresh'
             with patch.object(subject.creusot_report,'goal_inventory',side_effect=consume):
                 self.assertEqual(subject.inventory(out,scratch=base/'scratch'),'fresh')
@@ -94,11 +95,11 @@ class TreeMigrationAdmission(unittest.TestCase):
     def test_environment_and_default_prover_caps_are_explicit(self):
         translate,prove=subject.creusot_commands()
         self.assertIn('--erasure-check=error',translate);self.assertIn('--offline',translate)
-        self.assertIn('--only=prove',prove);self.assertEqual(subject.creusot.PIN['version'],'0.14.0')
+        self.assertIn('--only=prove',prove);self.assertEqual(prove[prove.index('-j')+1],'4');self.assertEqual(subject.creusot.PIN['version'],'0.14.0')
         import json
         cfg=json.loads((subject.creusot.PROOF_DIR/'why3find.json').read_text())
         self.assertEqual((cfg['time'],cfg['depth']),(5.0,6))
-        self.assertIn('RUSTUP_AUTO_INSTALL',subject.ENVIRONMENT_KEYS)
+        self.assertEqual(subject.environment('cursor',Path('/tmp/fixture'))['RUSTUP_AUTO_INSTALL'],'0')
 
     def test_missing_unexpected_and_open_positive_goals_reject(self):
         import json
@@ -130,6 +131,57 @@ class TreeMigrationAdmission(unittest.TestCase):
         self.assertIn('Seq::singleton(row).concat(stack_sequence((^self).frames@))',full)
         self.assertIn('let old_remaining=snapshot!',full)
         self.assertIn('fn new_source(source: Source,decoder:D)',full)
+
+    def test_complete_environment_is_deterministic_and_ignores_ambient(self):
+        out=Path('/tmp/invocation-fixture');baseline=subject.environment('cursor',out)
+        with patch.dict('os.environ',{'PATH':'/evil','LD_PRELOAD':'/evil.so','RUSTC':'/evil/rustc',
+                                     'WHY3CONFIG':'/evil/why3.conf','UNRECORDED':'bad'},clear=False):
+            self.assertEqual(subject.environment('full-loop',out),baseline)
+        self.assertEqual(subject.environment_identity(baseline),baseline)
+        self.assertEqual(set(baseline),{'PATH','LC_ALL','LANG','TZ','RUSTUP_AUTO_INSTALL',
+            'PYTHONDONTWRITEBYTECODE','CARGO_NET_OFFLINE','CARGO_HOME','CARGO_TARGET_DIR',
+            'XDG_CACHE_HOME','XDG_CONFIG_HOME'})
+        self.assertEqual(baseline['PATH'],str(subject.creusot.TOOL/'bin')+':/run/current-system/sw/bin:/usr/bin:/bin')
+        self.assertEqual((baseline['LC_ALL'],baseline['LANG'],baseline['TZ']),('C','C','UTC'))
+
+    def test_resealed_declaration_env_argv_cwd_and_timeout_drift_reject(self):
+        out=Path('/tmp/canonical-invocation');original=subject.declaration('cursor',out)
+        subject.verify_declaration(original,'cursor',out)
+        for key in ('environment','command','proof_command','cwd','execution_profile'):
+            changed=deepcopy(original)
+            if key=='environment':changed[key]['UNRECORDED']='injected'
+            elif key in ('command','proof_command'):changed[key].append('--injected')
+            elif key=='cwd':changed[key]+='/elsewhere'
+            else:changed[key]['outer_timeout_seconds']=90
+            with self.subTest(key=key),self.assertRaisesRegex(RuntimeError,'canonical invocation declaration changed'):
+                subject.verify_declaration(changed,'cursor',out)
+
+    def test_resealed_actual_process_env_argv_cwd_timeout_and_exit_shape_reject(self):
+        out=Path('/tmp/canonical-process');decl=subject.declaration('cursor',out)
+        for label,key in (('run','command'),('prove','proof_command')):
+            original={'command':decl[key],'cwd':str(out),'environment':decl['environment'],
+                      'timeout':None,'returncode':0}
+            subject.verify_process(original,label,'cursor',out)
+            for field in ('command','cwd','environment','timeout','returncode','extra'):
+                changed=deepcopy(original)
+                if field=='command':changed[field].append('--injected')
+                elif field=='environment':changed[field]['LD_PRELOAD']='/injected.so'
+                elif field=='cwd':changed[field]+='/other'
+                elif field=='timeout':changed[field]=30
+                elif field=='returncode':changed[field]=True
+                else:changed[field]='unexpected'
+                with self.subTest(label=label,field=field),self.assertRaisesRegex(RuntimeError,'canonical actual process changed'):
+                    subject.verify_process(changed,label,'cursor',out)
+
+    def test_resealed_extra_stage_inputs_and_parent_symlink_reject(self):
+        for name in ('build.rs','.cargo/config.toml','src/extra.rs'):
+            with self.subTest(name=name),tempfile.TemporaryDirectory() as value:
+                out=Path(value);subject.stage(out,'cursor');extra=out/name
+                extra.parent.mkdir(parents=True,exist_ok=True);extra.write_text('// resealed extra input')
+                with self.assertRaisesRegex(RuntimeError,'canonical stage changed'):subject.verify_stage(out,'cursor')
+        with tempfile.TemporaryDirectory() as value:
+            out=Path(value);subject.stage(out,'cursor');(out/'src').rename(out/'real-src');(out/'src').symlink_to(out/'real-src',target_is_directory=True)
+            with self.assertRaisesRegex(RuntimeError,'canonical stage changed'):subject.verify_stage(out,'cursor')
 
     def test_induction_not_fixed_tree_unrolling(self):
         text=(subject.PROOFS/'composition.rs').read_text()
