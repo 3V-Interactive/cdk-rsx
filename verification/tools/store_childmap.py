@@ -54,6 +54,8 @@ def staged(suite):
             checked=replace_once(checked,anchor,ghost+anchor)
             inv='        #[invariant(count<=limit && count@<=original_rows.len())]\n        #[invariant(valid(*self,*scope))]\n        #[invariant(effect(*original_rows,*original_parents,*original_pending,*self,*scope,count@))]\n        #[variant(limit@-count@)]\n'
             checked=replace_once(checked,'        while count < limit {',inv+'        while count < limit {')
+            checked=replace_once(checked,'            scope.cx.detach(parent, id)?;',
+                '            proof_assert!(id==original_rows[count@].1);\n            scope.cx.detach(parent, id)?;\n            proof_assert!(valid(*self,*scope));\n            proof_assert!(effect(*original_rows,*original_parents,*original_pending,*self,*scope,count@+1));')
             if suite=='negative':attrs+='#[ensures(result==Ok(0usize))]\n'
             if suite=='erasure':checked=replace_once(checked,'count += 1;','count += 2;')
         methods += ['#[trusted]\n'+raw,attrs+checked]
