@@ -220,7 +220,8 @@ def commands(output, suite):
 def origin_manifest(suite):
     filename='final-slab-return/origin.rs'; key='final-slab-'+suite
     name='origin_negative' if suite=='origin-negative' else 'origin'
-    return key, {'files':{filename:pin()['files']['origin.rs']},
+    return key, {'files':{filename:pin()['files']['origin.rs'],
+        'final-slab-return/slab_layout.rs':pin()['files']['slab_layout.rs']},
         'suites':{key:{'transient::proofs::'+name:[filename+'::geometry_and_origin',filename+'::'+name]}}}
 
 
