@@ -16,7 +16,7 @@ import uuid
 
 import kani
 import run_receipt
-from provider_resource import complete_item
+from rust_source import complete_item
 import ashroot_planner
 
 ROOT=kani.ROOT

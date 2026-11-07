@@ -4,7 +4,7 @@ import native_sdk
 from pathlib import Path
 import argparse, datetime, fcntl, hashlib, json, os, shlex, shutil, subprocess, sys, tomllib, uuid
 import kani, native_witness, run_receipt, stable_authority, startup_admission as startup
-from provider_resource import complete_item
+from rust_source import complete_item
 ROOT=kani.ROOT
 PROOFS=ROOT/'verification/proofs/migration-commit'
 MANIFEST=Path(__file__).with_suffix('.toml')

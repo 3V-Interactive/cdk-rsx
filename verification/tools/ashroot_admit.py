@@ -100,7 +100,7 @@ def run(control=None, translate_only=False):
     creusot.validate_source()
     binaries = creusot.validate_binaries()
     sources = [ROOT / 'ashroot/src/planner.rs', ROOT / 'ashroot/src/lib.rs',
-        *sorted(PROOFS.glob('*')), Path(__file__), Path(planner.__file__), Path(run_receipt.__file__),
+        *sorted(PROOFS.glob('*')), Path(__file__), Path(planner.__file__), *run_receipt.INPUTS,
         Path(creusot.__file__), Path(creusot_report.__file__), Path(creusot.__file__).with_suffix('.toml'),
         Path(planner.kani.__file__), Path(planner.kani.__file__).with_suffix('.toml'),
         Path(__file__).with_name('platform_providers.py'),

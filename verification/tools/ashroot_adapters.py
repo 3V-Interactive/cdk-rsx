@@ -4,7 +4,7 @@ import native_sdk
 from pathlib import Path
 import argparse,datetime,fcntl,functools,hashlib,json,os,re,signal,subprocess,sys,tomllib,uuid
 import checkpoint_seal,kani,run_receipt,native_witness,stable_authority
-from provider_resource import complete_item
+from rust_source import complete_item
 ROOT=kani.ROOT
 PROOFS=ROOT/'verification/proofs/ashroot-adapters'
 MANIFEST=Path(__file__).with_suffix('.toml')

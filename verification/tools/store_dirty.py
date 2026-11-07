@@ -19,7 +19,7 @@ import run_receipt
 import store_records as lower
 from functools import partial
 import recorded_process
-from provider_resource import complete_item
+from rust_source import complete_item
 
 process = partial(recorded_process.run, description='Store dirty')
 process_record = partial(recorded_process.verify, description='Store dirty')

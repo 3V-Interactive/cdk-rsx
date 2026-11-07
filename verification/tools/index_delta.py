@@ -3,7 +3,7 @@
 from pathlib import Path
 import argparse, datetime, fcntl, hashlib, json, re, subprocess, sys, tomllib, uuid
 import creusot, creusot_report, run_receipt
-from provider_resource import complete_item
+from rust_source import complete_item
 ROOT = creusot.ROOT
 PROOFS = ROOT / 'verification/proofs/index-delta/creusot'
 PRODUCT = ROOT / 'ashroot/src/index.rs'
@@ -31,7 +31,7 @@ SCOPE = ('native64; exact complete Change::changed/apply executable bodies under
 
 def inputs():
     return [PRODUCT, BACKEND, ROOT / 'ashroot/src/key.rs', Path(__file__),
-            Path(creusot.__file__), Path(creusot_report.__file__), Path(run_receipt.__file__),
+            Path(creusot.__file__), Path(creusot_report.__file__), *run_receipt.INPUTS,
             ROOT / 'verification/tools/provider_resource.py', ROOT / 'verification/tools/platform_providers.py',
             Path(creusot.__file__).with_suffix('.toml'), *creusot.FRONTEND_PATCHES,
             *sorted(PROOFS.glob('*')), *[creusot.PROOF_DIR / name for name in ('Cargo.toml','Cargo.lock','why3find.json')]]

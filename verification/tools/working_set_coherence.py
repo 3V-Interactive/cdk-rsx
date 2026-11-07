@@ -20,7 +20,7 @@ import engine_copy
 import kani
 import native_witness
 import run_receipt
-from provider_resource import complete_item
+from rust_source import complete_item
 
 ROOT = kani.ROOT
 SDK = ROOT / 'cdk-rsx/ver1'

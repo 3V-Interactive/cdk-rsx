@@ -15,7 +15,7 @@ SPEC = ROOT / 'verification/proofs/allocator/creusot/numeric.rs'
 MODEL = ROOT / 'verification/proofs/allocator/shared/ceil64.rs'
 SUITES = ('buddy-ceil64', 'buddy-ceil64-negative', 'buddy-minimum', 'buddy-minimum-negative')
 STAGED_FILES = ('main.rs', 'transient.rs')
-INPUTS = [Path(__file__), SPEC, MODEL, Path(run_receipt.__file__),
+INPUTS = [Path(__file__), SPEC, MODEL, *run_receipt.INPUTS,
           Path(__file__).with_name('verus.py'), Path(__file__).with_name('verus.toml'),
           *[ROOT / 'verification/proofs/allocator/kani' / name for name in
             ('buddy_ceil64.rs', 'buddy_ceil64_negative.rs', 'buddy_minimum.rs', 'buddy_minimum_negative.rs')],
@@ -69,7 +69,7 @@ def producer_paths(suite):
         import buddy_induction
         proof = proofs / ('buddy_iteration_negative.rs' if suite.endswith('-negative') else 'buddy_iteration.rs')
         paths = [PRODUCT, kani.PLATFORM / 'allocation.rs', proof, proofs / 'buddy_support.rs',
-                 MODEL.parent / 'coverage.rs', Path(buddy_induction.__file__), Path(run_receipt.__file__),
+                 MODEL.parent / 'coverage.rs', Path(buddy_induction.__file__), *run_receipt.INPUTS,
                  Path(__file__).with_name('buddy_fragments.py')]
     else:
         kani.require(suite in (*SUITES, 'buddy', 'buddy-negative'), 'Unknown numeric/bitmap producer')

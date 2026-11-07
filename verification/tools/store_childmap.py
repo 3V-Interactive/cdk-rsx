@@ -6,7 +6,7 @@ import argparse,fcntl,hashlib,json,os,re,signal,subprocess,sys,uuid,tempfile
 import creusot,creusot_report,kani,run_receipt,checkpoint_seal,native_witness,stable_authority
 from functools import partial
 import recorded_process
-from provider_resource import complete_item
+from rust_source import complete_item
 
 process = partial(recorded_process.run, description='ChildMap')
 process_record = partial(recorded_process.verify, description='ChildMap')

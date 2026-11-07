@@ -275,11 +275,14 @@ def declaration(suite, output):
 
 
 def manifest(suite):
-    name, callers, context = SUITES[suite]
-    selectors = ['nyxus-allocator-entry/callers.rs::' + n for n in callers]
-    selectors += ['nyxus-allocator-entry/context.rs::' + n for n in context]
-    selectors += ['nyxus-allocator-entry/' + ('negative.rs' if suite == 'zero-negative' else 'harnesses.rs') + '::' + name]
-    return {'files': pin()['files'], 'suites': {'nyxus-allocator-entry-' + suite: {'entry::' + name: selectors}}}
+    kani.require(suite in SUITES, 'Unknown Nyxus entry semantic population')
+    declarations = {}
+    for action, (name, callers, context) in SUITES.items():
+        selectors = ['nyxus-allocator-entry/callers.rs::' + n for n in callers]
+        selectors += ['nyxus-allocator-entry/context.rs::' + n for n in context]
+        selectors += ['nyxus-allocator-entry/' + ('negative.rs' if action == 'zero-negative' else 'harnesses.rs') + '::' + name]
+        declarations['nyxus-allocator-entry-' + action] = {'entry::' + name: selectors}
+    return {'files': pin()['files'], 'suites': declarations}
 
 
 def validate_stage(output, metadata, suite):
