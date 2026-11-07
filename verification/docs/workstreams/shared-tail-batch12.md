@@ -46,6 +46,12 @@ twice must fail the compiler's designated move check. Original factory/SDK
 identity is captured before tool authentication and carried through each receipt.
 Receipts bind source/import/pin closure, staged files, tool, command, cwd,
 environment, complete reports and actual exits. Checkpoint seals bind originals.
+The producer and auditor independently reconstruct one canonical declaration
+for every mode: exact scope, command population and flags, cwd, target, budgets,
+and complete fixed environment including a minimal deterministic PATH. They also
+reconstruct the complete staged inventory and bytes, including both permission
+reproducers' root module, manifests, lock and solver configuration. A correctly
+resealed receipt with changed execution meaning or staged bytes must be refused.
 
 Reproduce using the already provisioned read-only tools, without installation:
 
@@ -79,6 +85,10 @@ Building compiler control and the actual product native fixture. Final producer
 qualification and independent artifact review are pending. The final cohort map
 and individual seals remain ignored until review; no historical receipt is
 reinterpreted under a new source identity.
+The `06ed1007c90ba52cace64a520584375b0481b0a5` candidate remains historical:
+root review required canonical profile and complete permission-stage admission
+before merge. The repaired runner requires a fresh complete producer cohort;
+matching old seals alone cannot establish the new admission checks.
 
 Bounds remain Kani 90 seconds per harness, unwind 10, one job and default safety
 checks. Creusot retains the ordinary 5-second/depth-6 configuration; neither

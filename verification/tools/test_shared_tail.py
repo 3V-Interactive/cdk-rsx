@@ -2,6 +2,7 @@
 from pathlib import Path
 import copy
 import json
+import os
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -118,13 +119,67 @@ class SharedTailTests(unittest.TestCase):
                 with self.assertRaises(RuntimeError): lane.validate(output, suite, int(not negative))
 
     def test_fixed_environment_excludes_ambient_injection_and_preserves_freshness(self):
-        env = lane.fixed_environment({'PATH': '/checked/path', 'RUSTC_WRAPPER': '/unrecorded',
-            'LD_PRELOAD': '/unrecorded', 'CARGO_UNSTABLE_CHECKSUM_FRESHNESS': 'true',
-            'CARGO_BUILD_FINGERPRINT': 'content', 'CARGO_REGISTRY_TOKEN': 'do-not-record'})
-        self.assertEqual(env['CARGO_BUILD_FINGERPRINT'], 'content')
+        with patch.dict(os.environ, {'PATH': '/unrecorded', 'RUSTC_WRAPPER': '/unrecorded',
+                'LD_PRELOAD': '/unrecorded', 'CARGO_REGISTRY_TOKEN': 'do-not-record'}):
+            env = lane.declaration('origin', Path('/synthetic-output'))['environment']
+        native_env = lane.declaration('native', Path('/synthetic-output'))['environment']
+        self.assertEqual(native_env['CARGO_BUILD_FINGERPRINT'], 'content')
         self.assertEqual(env['RUSTUP_AUTO_INSTALL'], '0')
         self.assertEqual(env['LC_ALL'], 'C')
+        self.assertTrue(env['PATH'].endswith(':' + lane.BASE_PATH))
+        self.assertNotIn('/unrecorded', env['PATH'])
         for name in ('RUSTC_WRAPPER', 'LD_PRELOAD', 'CARGO_REGISTRY_TOKEN'): self.assertNotIn(name, env)
+
+    def resealed_fixture(self, output, action):
+        """Synthetic validator input only: no subprocess or proof evidence."""
+        files = lane.canonical_stage(action, output)
+        for name, data in files.items():
+            path = output / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(data)
+        metadata = {'factory': 'f' * 40, 'sdk': 'a' * 40,
+            'sources': lane.snapshot(lane.inputs(native=action == 'native')),
+            'staged': {name: lane.kani.sha(output / name) for name in files}, 'binaries': {},
+            **lane.declaration(action, output)}
+        lane.validate_declaration(metadata, action, output)
+        return metadata
+
+    def seal_and_audit_fixture(self, output, action, metadata):
+        (output / 'inputs.json').write_text(json.dumps(metadata, indent=2) + '\n')
+        digest = lane.checkpoint_seal.capture(output, kind='synthetic-validator-test-only',
+            qualification={'suite': action})
+        return lane.audit(output, digest, factory='f' * 40, sdk='a' * 40)
+
+    def test_resealed_scope_command_cwd_environment_and_budget_drift_refuse(self):
+        for action in ('origin', 'body-control', 'moved', 'native', 'permission-direct', 'permission-frontier'):
+            for drift in ('scope', 'commands', 'cwd', 'environment', 'target', 'execution_profile', 'command-alias'):
+                with self.subTest(action=action, drift=drift), tempfile.TemporaryDirectory() as directory:
+                    output = Path(directory)
+                    metadata = self.resealed_fixture(output, action)
+                    if drift == 'scope': metadata['scope'] = 'incorrect complete permission theorem'
+                    elif drift == 'commands': metadata['commands'][0] += ['--no-memory-safety-checks']
+                    elif drift == 'cwd': metadata['cwd'] = str(output / 'different-cwd')
+                    elif drift == 'environment': metadata['environment']['LD_PRELOAD'] = '/unrecorded-loader'
+                    elif drift == 'target': metadata['target'] = 'wasm32-unknown-unknown'
+                    elif drift == 'execution_profile': metadata['execution_profile']['harness_seconds'] = 900
+                    else: metadata['command'] = ['different', 'execution']
+                    with self.assertRaisesRegex(RuntimeError, 'Canonical execution declaration differs'):
+                        self.seal_and_audit_fixture(output, action, metadata)
+
+    def test_resealed_complete_stage_drift_refuses_even_when_hashes_match(self):
+        for action, target in (('origin', 'main.rs'), ('body-control', 'fragments/append.rs'),
+                ('moved', 'main.rs'), ('native', 'project/main.rs'),
+                ('permission-direct', 'src/lib.rs'), ('permission-frontier', 'Cargo.toml')):
+            for extra in (False, True):
+                with self.subTest(action=action, extra=extra), tempfile.TemporaryDirectory() as directory:
+                    output = Path(directory)
+                    metadata = self.resealed_fixture(output, action)
+                    name = 'injected-stage.rs' if extra else target
+                    path = output / name
+                    path.write_bytes((b'' if extra else path.read_bytes()) + b'\n// resealed authored stage drift\n')
+                    metadata['staged'][name] = lane.kani.sha(path)
+                    with self.assertRaisesRegex(RuntimeError, 'Canonical complete staged inventory differs'):
+                        self.seal_and_audit_fixture(output, action, metadata)
 
     def test_permission_frontiers_supply_no_trusted_origin_or_safe_split(self):
         direct = (lane.PROOFS / 'creusot/direct.rs').read_text()
