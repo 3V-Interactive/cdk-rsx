@@ -9,12 +9,12 @@ fn witness() {
  graph.save_slab(4224,right);graph.save_slab(4288,blank);
  let islands=ghost!(Seq::singleton((4096u64,4608u64)));
  let initial=snapshot!(graph.rows@);
- proof_assert!(links(graph.rows@) && geometry(graph.rows@,*islands,6144));
+ proof_assert!(links(graph.rows@) && geometry(graph.rows@,*islands,6144u64));
  let pending=Slab{counter:0,..old};
  publish_replacement(&mut graph,4160,4288,pending,6144,ghost!(73),islands);
  proof_assert!(graph.rows@[4096].after==4288u64 && graph.rows@[4224].before==4288u64);
  proof_assert!(graph.rows@[4160].base==0u64 && graph.rows@[4160].counter==COUNTER_MAX);
  proof_assert!(graph.rows@[4288].base==old.base && graph.origin==73u64);
- proof_assert!(links(graph.rows@) && geometry(graph.rows@,*islands,6144));
+ proof_assert!(links(graph.rows@) && geometry(graph.rows@,*islands,6144u64));
  // SEMANTIC_CONTROL
 }
