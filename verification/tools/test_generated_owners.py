@@ -82,7 +82,7 @@ class Admission(unittest.TestCase):
   commands=g.native_commands(self.out,cargo);graph={'packages':[]}
   data={**checkout,'sources':{},'staged':g.physical_inputs(self.out),'scope':g.NATIVE_SCOPE,'compiler':compiler,
    'cargo':{'path':str(cargo),'sha256':'d'*64},'imports':{},'sysroot':{},'environment':env,
-   'commands':commands,'cwd':str(self.out),'tests':list(g.NATIVE_TESTS),'dependencies':{},'effective_configuration':g.effective_configuration(self.out)}
+   'commands':commands,'cwd':str(self.out),'tests':list(g.NATIVE_TESTS),'dependencies':{},'effective_configuration':g.effective_configuration(self.out),'execution_profile':g.native_execution_profile()}
   (self.out/'inputs.json').write_text(json.dumps(data))
   labels=('version','resolve','metadata','build','expand','list',*('test-'+str(i) for i in range(len(g.NATIVE_TESTS))))
   for label in labels:
@@ -93,7 +93,7 @@ class Admission(unittest.TestCase):
    if label.startswith('test-'):
     command=[str(binary),'--exact',g.NATIVE_TESTS[int(label[5:])],'--test-threads=1','--format=terse'];stdout='1 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out'
    (self.out/(label+'.stdout')).write_text(stdout);(self.out/(label+'.stderr')).write_text('')
-   (self.out/(label+'.process.json')).write_text(json.dumps({'command':command,'cwd':str(self.out),'returncode':0,'environment':env}))
+   (self.out/(label+'.process.json')).write_text(json.dumps({'command':command,'cwd':str(self.out),'returncode':0,'environment':env,'timeout_seconds':g.native_timeout(label)}))
   stack=self.enterContext(ExitStack())
   stack.enter_context(patch.object(g.run_receipt,'checkout',return_value=checkout))
   stack.enter_context(patch.object(g,'sources',return_value=[]))
@@ -120,7 +120,7 @@ class Admission(unittest.TestCase):
   with self.assertRaisesRegex(RuntimeError,'unlisted Cargo/source'):g.reconsume(self.out,self.reseal(record))
  def test_resealed_native_profile_drift(self):
   record=self.native_fixture();original=(self.out/'inputs.json').read_text()
-  for field,value in (('environment',{'POISON':'true'}),('scope','expanded theorem'),('cwd','/elsewhere'),('effective_configuration',{})):
+  for field,value in (('environment',{'POISON':'true'}),('scope','expanded theorem'),('cwd','/elsewhere'),('effective_configuration',{}),('execution_profile',{})):
    with self.subTest(field=field):
     data=json.loads(original);data[field]=value;(self.out/'inputs.json').write_text(json.dumps(data))
     with self.assertRaises(RuntimeError):g.reconsume(self.out,self.reseal(record))

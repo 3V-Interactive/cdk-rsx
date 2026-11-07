@@ -492,10 +492,24 @@ def native_commands(output,cargo):
       'expand':[base[0],'rustc',*base[1:],'--locked','--offline','--lib','--','-Zunpretty=expanded']}
 
 
+def native_timeout(label):
+    if label=='version':return 30
+    if label=='build':return 300
+    require(label in ('resolve','metadata','expand','list') or label in {'test-'+str(i) for i in range(len(NATIVE_TESTS))},'unknown native stage')
+    return 90
+
+
+def native_execution_profile():
+    labels=('version','resolve','metadata','build','expand','list',*('test-'+str(i) for i in range(len(NATIVE_TESTS))))
+    return {'target':'x86_64-unknown-linux-gnu','edition':2024,'panic':'unwind','offline':True,
+        'checksum_freshness':True,'fingerprint':'content','timeouts_seconds':{label:native_timeout(label) for label in labels}}
+
+
 def native_child(output,label,command,env,timeout=90):
+    require(timeout==native_timeout(label),'native stage budget changed')
     with (output/(label+'.stdout')).open('w') as stdout,(output/(label+'.stderr')).open('w') as stderr:
         result=subprocess.run(command,cwd=output,env=env,stdout=stdout,stderr=stderr,timeout=timeout)
-    row={'command':command,'cwd':str(output),'returncode':result.returncode,'environment':env}
+    row={'command':command,'cwd':str(output),'returncode':result.returncode,'environment':env,'timeout_seconds':timeout}
     (output/(label+'.process.json')).write_text(json.dumps(row,indent=2)+'\n')
     require(result.returncode==0,'native '+label+' failed')
     return row
@@ -526,7 +540,7 @@ def native():
     receipt=run_receipt.write(ROOT,output,{**checkout,'sources':before,'staged':files,'scope':NATIVE_SCOPE,
         'compiler':compiler,'cargo':{'path':str(cargo),'sha256':cargo_hash},'imports':imports,'sysroot':sysroot,
         'environment':env,'commands':commands,'cwd':str(output),'tests':NATIVE_TESTS,'dependencies':dependencies,
-        'effective_configuration':effective_configuration(output)})
+        'effective_configuration':effective_configuration(output),'execution_profile':native_execution_profile()})
     def checked():
         receipt.verify();unchanged(lock)
         require(native_dependencies(graph,output)==dependencies,'native dependency changed')
@@ -550,7 +564,7 @@ def native():
 
 def audit_native(output,record):
     data=json.loads((output/'inputs.json').read_text())
-    require(record['status']=='FINITE_NATIVE_PASS' and data['scope']==NATIVE_SCOPE and data['tests']==list(NATIVE_TESTS),'native scope changed')
+    require(record['status']=='FINITE_NATIVE_PASS' and data['scope']==NATIVE_SCOPE and data['tests']==list(NATIVE_TESTS) and data['execution_profile']==native_execution_profile(),'native scope/profile changed')
     require(run_receipt.checkout(ROOT)=={k:data[k] for k in ('factory','sdk','factory_status','sdk_status')}
         and snapshot(sources())==data['sources'],'native source identity changed')
     require(data['compiler']==native_witness.compiler_identity(),'native compiler changed')
@@ -588,7 +602,7 @@ def audit_native(output,record):
         if label=='list':command=[str(binary),'--list','--format=terse']
         if label.startswith('test-'):command=[str(binary),'--exact',NATIVE_TESTS[int(label[5:])],'--test-threads=1','--format=terse']
         process=json.loads((output/(label+'.process.json')).read_text())
-        require(type(process['returncode']) is int and process=={'command':command,'cwd':str(output),'returncode':0,'environment':env},'native actual process changed')
+        require(type(process['returncode']) is int and process=={'command':command,'cwd':str(output),'returncode':0,'environment':env,'timeout_seconds':native_timeout(label)},'native actual process changed')
     require({line.removesuffix(': test') for line in (output/'list.stdout').read_text().splitlines() if line.endswith(': test')}==set(NATIVE_TESTS),'native independent test population changed')
     for i in range(len(NATIVE_TESTS)):
         require('1 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out' in (output/('test-'+str(i)+'.stdout')).read_text(),'native executed-test summary changed')
