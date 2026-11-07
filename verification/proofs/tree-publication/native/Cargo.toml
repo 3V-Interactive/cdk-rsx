@@ -1,0 +1,11 @@
+[package]
+name = "tree-publication-native"
+version = "0.0.0"
+edition = "2024"
+[dependencies]
+cdk-rsx-collections = { path = "../../../../../cdk-rsx/ver1/crates/cdk-rsx-collections" }
+cdk-rsx-engine-hylix = { path = "../../../../../cdk-rsx/ver1/crates/cdk-rsx-engine-hylix" }
+cdk-rsx-platform = { path = "../../../../../cdk-rsx/ver1/crates/cdk-rsx-platform" }
+[lib]
+path = "lib.rs"
+[workspace]
