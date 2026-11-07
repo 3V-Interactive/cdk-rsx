@@ -54,17 +54,17 @@ class NyxusEntryTests(unittest.TestCase):
             metadata['commands'][0] += ['--no-memory-safety-checks']
             with self.assertRaisesRegex(RuntimeError, 'Canonical Nyxus entry declaration'):
                 lane.validate_stage(output, metadata, 'zero')
+            metadata = {**lane.declaration('zero', output), 'staged': {name: lane.kani.sha(output / name) for name in files}}
+            (output / 'main.rs').write_bytes(files['main.rs'] + b'\n// changed\n')
+            metadata['staged']['main.rs'] = lane.kani.sha(output / 'main.rs')
+            with self.assertRaisesRegex(RuntimeError, 'Canonical complete Nyxus entry stage'):
+                lane.validate_stage(output, metadata, 'zero')
 
     def test_declarations_have_exact_json_representations(self):
         output = Path('/synthetic-profile')
         profiles = [lane.declaration(suite, output) for suite in lane.SUITES]
         profiles += [lane.tail_declaration(output)]
         for profile in profiles: self.assertEqual(json.loads(json.dumps(profile)), profile)
-            metadata = {**lane.declaration('zero', output), 'staged': {name: lane.kani.sha(output / name) for name in files}}
-            (output / 'main.rs').write_bytes(files['main.rs'] + b'\n// changed\n')
-            metadata['staged']['main.rs'] = lane.kani.sha(output / 'main.rs')
-            with self.assertRaisesRegex(RuntimeError, 'Canonical complete Nyxus entry stage'):
-                lane.validate_stage(output, metadata, 'zero')
 
 
 if __name__ == '__main__': unittest.main()
