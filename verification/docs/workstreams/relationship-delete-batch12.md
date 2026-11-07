@@ -139,6 +139,59 @@ python3 tools/check-docs.py
 python3 tools/research-index.py --check
 ```
 
+## Qualified original cohort
+
+The qualified producer is factory
+`22bcb4c54521ea63e35e920cfab1c0dd5603baf1` with the unchanged SDK pin above.
+It ran the default eleven-artifact command in the isolated relationship-delete
+worktree with shell login `true` and actual outer exit `0`. Each original
+receipt binds its own complete child environment, argv, cwd, tools, sources and
+stage; all recorded process exits are integers. Original map
+`verification/tmp/relationship-delete-final-map-22bcb4c54.json` has SHA-256
+`cc721a1bbecd12642c4a23cc71413e4e41ef05a578926b26a64aff68bfb4a478`.
+
+Self-admission and the independent root audit (session `99878`) pass all eleven
+originals. The independent audit held the real lease and checked the complete
+source union, clean factory/SDK identities, fresh raw Coma goal inventories,
+closed version/memo cache populations, native inputs and authored Kani
+obligations. Source, checkout, inputs, original seals and map were unchanged
+afterward. This notes-only closure does not reinterpret those receipts as a
+build from its later documentation commit.
+
+- The deductive positive has actual translation/prover exits `0/0`: four checked
+  files, 35 raw goals and 76 proved leaves. The separate 47 original-derived
+  programs/82 goals remain unproved and excluded from checked imports.
+- The semantic and client negatives have actual exits `0/1`, respectively 79
+  and 95 proved leaves, each with exactly one designated open leaf. The real
+  compiler erasure control has actual translation exit `1` specifically at
+  `proof::null_step_checked`; no prover is invoked for that control.
+- Kani positive grouped commit checks 18 authored assertions and one reachable
+  cover; each refusal checks three assertions and one reachable cover, all with
+  actual exit `0`. The count negative has actual exit `1`, exactly 18 passing
+  assertions, one designated failing assertion and one reachable cover.
+- Both canonical source-admission controls reject their exact mutations. The
+  five exact native tests pass, with all ten recorded native processes exiting
+  `0`. These finite native results retain their separate scope.
+- All 32 focused admission tests pass; root independently replayed the tests at
+  `9d9659098`. Documentation links, research-index and whitespace checks pass.
+
+All eleven original completion seals are retained here; artifact names are
+under the original `verification/tmp/` output root.
+
+| Artifact | Completion SHA-256 |
+| --- | --- |
+| `relationship-delete-grouped-a314805f` | `65fd5f2c9e392c2df787a173aa551e89732ed5389ba0d7fe99359d66e40e066a` |
+| `relationship-delete-native-c14c8680` | `8eace3d01ed0f93a7002702845e8b9d7f3dbc91f53e16a3cfe4849c7bcb92792` |
+| `relationship-delete-group-body-b54dcd08` | `3eddf7c161cb9fad0af0d7e6517e8380b2366c674554712499ed48bb5130e8ca` |
+| `relationship-delete-phase-erasure-30aba19e` | `85d7e88754995052dc4092a97810de9f5f318dd816ff2e3daea400ca1e5b9008` |
+| `relationship-delete-nullable-positive-f13a0bf8` | `873e5dfc4968b2b6c8759613c8ba52887d533bc9a7b23f89d64eee16cabccb69` |
+| `relationship-delete-nullable-semantic-64a66a45` | `9dc7e14eeefda8ceca99fd5410fd27179068f43a044d6951e63a38d02e5efefd` |
+| `relationship-delete-nullable-client-negative-70d41abf` | `eda269bd70b27ab0ae2bb2c65fcc0381ecc7dcd208d7035e604d50dae17a2e7f` |
+| `relationship-delete-nullable-erasure-d28457d8` | `259e845d52a7b01f725679525a029a518df9dee3cd13015c436ac92cc15b30af` |
+| `relationship-delete-grouped-unaffected-d3c58c59` | `1448d95703c3850c94d53dac56dcb884e0394b8b16f11b74a9b19dbf8ae1ace3` |
+| `relationship-delete-grouped-collision-9bde3297` | `b600b7b88e00fb824c3f14155078b2147b51aefedd962d54c9e90413e3c3b26f` |
+| `relationship-delete-grouped-negative-525e761f` | `3a520fa5f436462f4421e211de58681f108ac2b56f0010eb7d075014928744e7` |
+
 ## Retained boundaries and diagnostic history
 
 The smallest actual complete incoming-callback/standard-container repro remains
@@ -155,7 +208,8 @@ Deductive pilots at `5c27abb1447b0b64ec37ddbd56e12899bca9560e` and
 but their wrappers refused the then-unclassified generated Why3 cache. They
 remain historical diagnostics, never fresh qualified receipts. Superseded
 branch pilots live only in Git history. The current checked u8 injection lemma,
-closed cache admission and exact current source require a fresh cohort.
+closed cache admission and exact source were qualified in the fresh original
+cohort above; the earlier wrapper refusals remain historical.
 
 Open composition includes outer frontier/cursor/termination induction, arbitrary
 Graph/reverse-index completeness, general Cascade/Restrict transition closure,
