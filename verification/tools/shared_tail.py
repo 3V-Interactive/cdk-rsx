@@ -213,6 +213,7 @@ def qualify(suite):
     print('Shared tail', suite, output, flush=True)
     with (output / 'run.log').open('w') as log:
         proc = subprocess.run(list(map(str, argv)), cwd=ROOT, env=env, stdout=log, stderr=subprocess.STDOUT)
+    (output / 'execution.json').write_text(json.dumps({'actual_exit': proc.returncode}) + '\n')
     unchanged()
     kani.kani_install.verify(tool, kani.TEMP)
     key = 'shared-tail-' + suite

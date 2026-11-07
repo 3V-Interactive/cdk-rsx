@@ -24,7 +24,7 @@ append = "316affa892a3d24fa5eb730ad97e5da18294e96925a8c537d1adc36100bf98f3"
 byte_projection = "2b8edc024cc31cec18a68c75cafab58a2f48eb2de84fcfc1a2be7f35c27d69f8"
 
 [files]
-"shared-tail/callers.rs" = "2f33936c26a1ff575f4f915ea3904c7cf8fba33ecec563df4c262618cc833b8e"
+"shared-tail/callers.rs" = "fca9daf5b517cc07bc35a834ab79f2b128fea71bc7b9af2c442e4c924771e0a0"
 "shared-tail/harnesses.rs" = "fe324d9dfbd12c97219c57d8af53cc208771c94f2111b4156e0696e99aa84d1d"
 "shared-tail/moved.rs" = "e2805cdbf7c5f7f9cc84f1382da22dc37308a6eee62ac8cfe7b06777759eaa1c"
 "shared-tail/negative.rs" = "6dab7d49ab071b9a65790bd646193d289383f60e91292589eff9694d06781cf7"
