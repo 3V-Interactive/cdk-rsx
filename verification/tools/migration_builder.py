@@ -89,7 +89,7 @@ def annotated_build():
             let current_storage=snapshot!(*storage);
             let prefix=snapshot!(sum(all.subsequence(0,index@))+(if index==0usize{0}else{index@-1}));
             proof_assert!({sum_step(*all,index@);sum_prefix(*all,index@+1);sum(all.subsequence(0,index@+1))<=sum(*all)});
-            let old_input=snapshot!(next.contents());''')
+''')
     body=body.replace('                node.entries.push(next.take());','''                node.entries.push(next.take());
                 proof_assert!({sequence_join(*input,*prefix,1);next.contents()==input.subsequence(*prefix+1,input.len())});''')
     body=body.replace('                .push(checked_build(fanout,height - 1,size,false,next,storage));','''                .push(checked_build(fanout,height - 1,size,false,next,storage));
@@ -132,7 +132,7 @@ def inventory(output,scratch=None):
             if p.is_file() and p.suffix in ('.coma','.why','.mlw'):
                 kani.require(run_receipt.regular(p),'Builder raw translation symlinked')
                 dest=translated/p.relative_to(original);dest.parent.mkdir(parents=True,exist_ok=True);dest.write_bytes(p.read_bytes())
-    return creusot_report.goal_inventory(translated,EXPECTED,creusot.TOOL/'bin/why3',load_paths=[creusot.TOOL/'share/why3find/packages/creusot'],config=creusot.TOOL/'creusot_why3.conf',cwd=output,env=tree_migration.environment(suite,output),output_dir=printed,translation_root=translated)
+    return creusot_report.goal_inventory(translated,EXPECTED,creusot.TOOL/'bin/why3',load_paths=[creusot.TOOL/'share/why3find/packages/creusot'],config=creusot.TOOL/'creusot_why3.conf',cwd=output,env=tree_migration.environment('proof',output),output_dir=printed,translation_root=translated)
 def process(output,label,argv,env):
     record={'command':list(map(str,argv)),'cwd':str(output),'environment':env,'timeout':None}
     with (output/(label+'.log')).open('w') as log:code=subprocess.run(record['command'],cwd=output,env=env,stdout=log,stderr=subprocess.STDOUT).returncode
