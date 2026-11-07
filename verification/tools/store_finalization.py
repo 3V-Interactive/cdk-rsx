@@ -41,7 +41,11 @@ def context():
     for name in ('storage.rs','proofs.rs'):module+='include!('+json.dumps(str(PROOFS/'kani'/name))+');\n'
     module+='}\n}\n'
     source=once(source,complete_item(source,'mod hylix {'),module)
-    source=once(source,'pub use context::{using,using_read,with_storage,with_storage_read,check_no_loans};','pub use context::{using,using_read,with_storage,with_storage_read,check_no_loans,context_id};')
+    engine=complete_item(source,'mod cdk_rsx_engine_hylix {')
+    context_item=complete_item(engine,'mod context {')
+    context_new=context_item[:-1]+'\ninclude!('+json.dumps(str(PROOFS/'kani/provider_entry.rs'))+');\n}'
+    source=once(source,context_item,context_new)
+    source=once(source,'pub use context::{using,using_read,with_storage,with_storage_read,check_no_loans};','pub use context::{using,using_read,with_storage,with_storage_read,check_no_loans,context_id,supplied_entry};')
     old='include!('+json.dumps(str(lower.PROOFS/'kani/scope.rs'))+');'
     source=once(source,old,'include!('+json.dumps(str(PROOFS/'kani/scope.rs'))+');')
     return {'main.rs':(source+'\nfn main() {}\n').encode()},fragments+definitions+[raw_entry,finish,get,tail]
