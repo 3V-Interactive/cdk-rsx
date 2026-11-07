@@ -1,0 +1,14 @@
+#[erasure(super::cursor_source)]
+#[requires(valid(*frame))]
+#[requires(row_event(*frame) ==> *remaining > 0u64)]
+#[ensures(valid(^frame))]
+#[ensures((^frame).node == frame.node && (^frame).block == frame.block)]
+#[ensures(match result {
+    Event::Row(key,value) => row_event(*frame) && (^frame).next@ == frame.next@ + 1
+        && (^remaining)@ + 1 == remaining@ && key == frame.node.keys@[if frame.node.leaf {frame.next@} else {frame.next@ / 2}]
+        && value == frame.node.values@[if frame.node.leaf {frame.next@} else {frame.next@ / 2}],
+    Event::Child(block) => !frame.node.leaf && frame.next@ < events(frame.node) && frame.next@ % 2 == 0
+        && (^frame).next@ == frame.next@ + 1 && ^remaining == *remaining
+        && block == frame.node.children@[frame.next@ / 2],
+    Event::Exhausted => frame.next@ == events(frame.node) && ^frame == *frame && ^remaining == *remaining,
+})]

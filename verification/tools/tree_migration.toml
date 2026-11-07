@@ -1,0 +1,20 @@
+product_sha256 = "a3cab6b8dbc80581a178b05c2b583cef3e9374765490a1bc9de8344c73b81783"
+capacity_sha256 = "2df5dfee95d8ab406b762f5feeda7ef1ca10a9d0499bb93f056dfe1fc2173d94"
+
+[fragments]
+new = "25c42b687d9f809d71d0c6254a1e02e02795c8e3ebb6369279e0fd371260f7b1"
+push = "fb9ec495974b00e7513122696186f4da5e5a346ab077070665baf3cd6df91fff"
+next = "51f73f633d013562b2c9678446bb8f36f491364f65f940df9849f88ea28ef637"
+
+[proof_files]
+"composition.rs" = "28475897514a2171d117126b25311157c02e762d8f76d48f1948d8e9449bc783"
+"cursor.attrs" = "2f5fd58f5a42759378f63dcbf3dada13f59fb95896a5ebaa62122c4f85b7d395"
+"full_loop.rs" = "38d510c927905ebf25d531d541cd7a0443ffc8a2b8f6224aedf00efaffbe8595"
+"model.rs" = "1792ce5a12f72f134f0ddf7d62dd5d447d76ada89bb8bc69d5446fa8970d667a"
+"push.attrs" = "4bb9e95937440d67ca48999afc15387556bdc9d8a8182c67cfee841c3143c0e0"
+
+[lower_goals]
+"model/must/proof.json" = "vc_must_T"
+"model/impl_Map/key_at/proof.json" = "vc_key_at"
+"model/impl_Map/value_at/proof.json" = "vc_value_at"
+"model/impl_Map/child_at/proof.json" = "vc_child_at"
