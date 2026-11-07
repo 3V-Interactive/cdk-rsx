@@ -152,7 +152,8 @@ def body_control():
 
 def audit(output,seal):
     out=Path(output);metadata=json.loads((out/'inputs.json').read_text())
-    if metadata.get('native') or 'guard' in metadata or 'guardProducer' in metadata:return byte_lower.audit(out,seal)
+    if metadata.get('native') or 'guard' in metadata or 'guardProducer' in metadata:
+        with creusot.cache_lease():return byte_lower.audit(out,seal)
     register();identity=run_receipt.checkout(ROOT);tools=kani.kani_install.capture(kani.TEMP);record=checkpoint_seal.verify(out,seal,factory=identity['factory'],sdk=identity['sdk'],tools=tools)
     suite=metadata['suite'];control=metadata['control'];staged=control_files() if control else files(suite);law=metadata['byte_law']
     require(metadata==declaration(out,suite,identity,tools,staged,law,control),'audited declaration differs')

@@ -1,8 +1,8 @@
 [files]
 "minima-bulk/kani/negative.rs" = "c867a302314fd1c689a08741b9854b680a60ad6c4c4a13af7316b7dc79e9fe01"
 "minima-bulk/kani/positive.rs" = "2e661f25d044aff8a88b4b9081ba12eb47bb31e67245c7d6f587e970a3232570"
-"minima-bulk/kani/resources.rs" = "adc5a98ec150ff8d90d626d9dcd4080637c90ce46b8d607ff6cb43bdfce0e039"
-"minima-bulk/kani/support.rs" = "92c0223aa821ef11f8060223c99178860ea36df06781429bb254098361b8028b"
+"minima-bulk/kani/resources.rs" = "ecb391768ed740487a37826531a5f354259c15938970fde2b9391aabe9b940c7"
+"minima-bulk/kani/support.rs" = "91133d9c26e4b114e23ab8fe3df5e122df2ea12f1df3929b301243d65f0cec21"
 
 [products]
 "cdk-rsx/ver1/crates/cdk-rsx-engine-minima/src/storage.rs" = "fd2846ffe50c52b13ab1faff91a7bb3e1710208e8bd341743823b583a9b29e67"

@@ -1,8 +1,11 @@
 // One exclusive supplied image owns all physical ranges. QueryImage is an
 // explicit point-query projection of successful Memory byte effects, not a
-// physical provider implementation. Unobserved bytes are not simulated.
+// physical provider implementation. Its small point state is seeded from the
+// actual owner; IO changes that abstraction, not the separately retained bytes.
+// Unobserved bytes and concrete provider effects are not simulated.
 struct QueryImage<'a> {
     bytes: &'a mut [u8],
+    points: [u8; 5],
     query: usize,
     logical_len: u64,
     writes: Rc<Cell<usize>>,
@@ -10,7 +13,9 @@ struct QueryImage<'a> {
 }
 impl<'a> QueryImage<'a> {
     fn new(bytes: &'a mut [u8], query: u16) -> Self {
-        Self { bytes, query: query as usize, logical_len: 4 * BLOCK_BYTES,
+        let q = query as usize;
+        let points = [bytes[q], bytes[BLOCK_BYTES as usize+q], bytes[2*BLOCK_BYTES as usize+q], bytes[3*BLOCK_BYTES as usize+q], bytes[4*BLOCK_BYTES as usize+q]];
+        Self { bytes, points, query: q, logical_len: 4 * BLOCK_BYTES,
             writes: Rc::new(Cell::new(0)), grows: Rc::new(Cell::new(0)) }
     }
 }
@@ -25,7 +30,7 @@ unsafe impl Memory for QueryImage<'_> {
             for physical in 0..5 {
                 let selected = physical * BLOCK_BYTES as usize + self.query;
                 if self.logical_len as usize <= selected && selected < new_len as usize {
-                    self.bytes[selected] = 0;
+                    self.points[physical] = 0;
                 }
             }
             self.logical_len = new_len;
@@ -43,7 +48,7 @@ unsafe impl Memory for QueryImage<'_> {
         for physical in 0..5 {
             let selected = physical * BLOCK_BYTES as usize + self.query;
             if start <= selected && selected < end {
-                self.bytes[selected] = input[selected - start];
+                self.points[physical] = input[selected - start];
             }
         }
         self.writes.set(self.writes.get() + 1);
