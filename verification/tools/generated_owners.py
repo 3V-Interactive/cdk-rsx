@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
-"""Actual recursive Generated owners over a supplied real typed-owner forest."""
+"""Actual Hylix loans and emitted named-owner field transfer witnesses."""
 from pathlib import Path
 import argparse
 import fcntl
 import hashlib
 import json
+import os
+import stat
 import subprocess
 import sys
 import tomllib
@@ -89,9 +91,10 @@ def context():
 
 def sources():
     helpers=[p for p in (ROOT/'verification/tools').iterdir() if p.is_file() and p.suffix in ('.py','.toml','.nix','.patch')]
-    product=[OWNERSHIP,DERIVE,*[SDK/'cdk-rsx-engine-hylix/src'/name for name in ('arena.rs','codec.rs','context.rs','working_set.rs')],
+    product=[OWNERSHIP,DERIVE,SDK/'cdk-rsx-engine-hylix-derive/src/lib.rs',*[SDK/'cdk-rsx-engine-hylix/src'/name for name in ('arena.rs','codec.rs','context.rs','working_set.rs')],
         SDK/'cdk-rsx-platform/src/memory/error.rs',SDK/'cdk-rsx-collections/src/hylix/mod.rs',
-        ROOT/'cdk-rsx/ver1/rust-toolchain.toml']
+        ROOT/'cdk-rsx/ver1/rust-toolchain.toml',ROOT/'tools/env.sh',ROOT/'cdk-rsx/ver1/tools/env.sh']
+    product += [ROOT/'cdk-rsx'/name for name in kani.git(ROOT/'cdk-rsx','ls-files','ver1').splitlines() if (ROOT/'cdk-rsx'/name).is_file()]
     return list(dict.fromkeys([*helpers,*product,*sorted(p for p in PROOFS.rglob('*') if p.is_file())]))
 
 
@@ -123,7 +126,7 @@ def verify_stage(output, suite):
 def body_files():
     files, _ = staged('loan')
     files['main.rs'] = replace_once(files['main.rs'].decode(),
-        '        self.loan.as_ref().expect("temporary owner loan").check()', '        self.loan.as_ref().expect("temporary owner loan").check()').encode()
+        'pending.value = Some(create());', 'pending.value = None; drop(create());').encode()
     return files
 
 
@@ -220,12 +223,12 @@ def body_control():
     checkout = run_receipt.checkout(ROOT)
     paths = sources()
     before = snapshot(paths)
-    output = directory('destruction-body')
+    output = directory('pending-body')
     files = body_files()
     for name, contents in files.items(): (output / name).write_bytes(contents)
     files = {name: kani.sha(output / name) for name in files}
     require(run_receipt.checkout(ROOT) == checkout, 'checkout changed before body admission')
-    receipt = run_receipt.write(ROOT, output, {**checkout, 'sources': before, 'staged': files, 'control': 'resealed actual typed destruction'})
+    receipt = run_receipt.write(ROOT, output, {**checkout, 'sources': before, 'staged': files, 'control': 'resealed pending construction mutation'})
     try:
         verify_stage(output, 'loan')
     except RuntimeError as error:
@@ -233,9 +236,198 @@ def body_control():
         receipt.verify()
         require(snapshot(paths) == before, 'body input changed')
         digest = seal(output, {'kind': 'body', 'suite':'loan', 'status': 'EXPECTED_SOURCE_REJECTION'})
-        print('STORE_RETIREMENT_BODY_REJECTION', output, digest, flush=True)
+        print('GENERATED_OWNERS_BODY_REJECTION', output, digest, flush=True)
         return output, digest
     raise RuntimeError('changed destruction body admitted')
+
+
+NATIVE_TESTS=('emitted_pair_roundtrip_retains_bytes_and_retires_once',
+    'emitted_partial_drop_preserves_live_neighbor','emitted_nested_and_empty_brand_cleanup',
+    'forgotten_generated_field_refuses_normal_completion',
+    'caught_partial_rebuild_panic_remains_quarantined','retirement_error_cannot_complete_or_reenter')
+NATIVE_SCOPE=('Actual SDK derive expansion and original ownership/ContextLoan/TLS/Reset against actual '
+    'Arena<VecMemory>; two-field/nested/zero-field witnesses, block/byte retention and unique retirement; '
+    'forgotten field, interrupted raw transfer and retirement error refuse normal completion/native reentry; '
+    'six finite native tests, no arbitrary-arity/whole Store/IC rollback theorem; no image restoration performed.')
+
+
+def strict_file(path):
+    path=Path(path)
+    require(path.is_absolute() and stat.S_ISREG(path.lstat().st_mode)
+        and all(not parent.is_symlink() for parent in path.parents),'nonregular/symlink input: '+str(path))
+
+
+def physical_inputs(output,lock_hash=None):
+    """Reconstruct the physical Cargo-authored population, independently of receipts.
+
+    Output logs, target, temp and verification reports cannot become authored
+    Rust/Cargo inputs. No Cargo auto-target, build script or parent config is
+    admitted just because it was omitted from a recorded stage dictionary.
+    """
+    expected={'Cargo.toml','Cargo.lock','src/lib.rs'}
+    actual=set()
+    def walk(base,allowed=None):
+        for current,dirs,files in os.walk(base,followlinks=False):
+            for name in dirs:
+                require(not (Path(current)/name).is_symlink(),'symlink source parent')
+            for name in files:
+                path=Path(current)/name;strict_file(path)
+                relative=str(path.relative_to(base))
+                if allowed is not None:require(relative in allowed,'unlisted Cargo/source input: '+relative)
+                yield path
+    require(output.is_dir() and all(not p.is_symlink() for p in (output,*output.parents)), 'symlink project parent')
+    for path in output.iterdir():
+        require(not path.is_symlink(),'symlink project member')
+        name=path.name
+        if name in ('target','temp'):continue
+        if path.is_dir():
+            require(name=='src','unlisted Cargo/source directory: '+name)
+            actual.update(str(p.relative_to(output)) for p in walk(path))
+        elif name in expected:strict_file(path);actual.add(name)
+        else:
+            require(not name.endswith(('.rs','.toml','.lock','.json5')) and name not in ('build','rust-toolchain'),
+                'unlisted Cargo/source input: '+name)
+    require(actual==expected,'physical Cargo source population changed')
+    canonical=native_staged()
+    require(all((output/name).read_bytes()==data for name,data in canonical.items() if name!='Cargo.lock'),
+        'native authored stage changed')
+    if lock_hash is not None:require(kani.sha(output/'Cargo.lock')==lock_hash,'native lock changed')
+    # Cargo searches ancestor .cargo/config and rust-toolchain inputs. The
+    # fixed compiler bypasses rustup selection, but unexpected files still fail.
+    for base in (output,*output.parents, kani.TEMP/'product-cargo-home'):
+        for rel in ('.cargo/config','.cargo/config.toml','config','config.toml') if base.name=='product-cargo-home' else ('.cargo/config','.cargo/config.toml'):
+            path=base/rel
+            if path.exists() or path.is_symlink():
+                require(path.is_relative_to(ROOT/'cdk-rsx') and str(path.relative_to(ROOT/'cdk-rsx')) in kani.git(ROOT/'cdk-rsx','ls-files').splitlines(),
+                    'unlisted Cargo configuration: '+str(path))
+                strict_file(path)
+    # Path dependencies are reconstructed from Git's authored set, followed by
+    # a physical walk: ignored/untracked .rs/build/config inputs cannot hide.
+    tracked=set(kani.git(ROOT/'cdk-rsx','ls-files','ver1/crates').splitlines())
+    for path in walk(SDK):
+        require(str(path.relative_to(ROOT/'cdk-rsx')) in tracked,'unlisted SDK Cargo/source input: '+str(path))
+    return {name:kani.sha(output/name) for name in sorted(expected)}
+
+
+def native_staged():
+    manifest='[package]\nname="generated-owners-native"\nversion="0.0.0"\nedition="2024"\n[workspace]\n[dependencies]\n'
+    for name in ('cdk-rsx-collections','cdk-rsx-engine-hylix','cdk-rsx-platform','cdk-rsx-source-policy'):
+        manifest+=name+'={path='+json.dumps(str(SDK/name))+'}\n'
+    return {'Cargo.toml':manifest.encode(),'Cargo.lock':(ROOT/'cdk-rsx/ver1/Cargo.lock').read_bytes(),
+        'src/lib.rs':(PROOFS/'native/client.rs').read_bytes()}
+
+
+def native_environment(output,compiler):
+    _,imports=stable_authority.native_environment(output,compiler) # supplied readiness/import check only
+    root=compiler.parent.parent
+    env={'PATH':str(compiler.parent)+':'+BASE_PATH,'LANG':'C','LC_ALL':'C','TZ':'UTC',
+        'RUSTUP_AUTO_INSTALL':'0','PYTHONDONTWRITEBYTECODE':'1',
+        'RUSTUP_HOME':str((ROOT/'cdk-rsx/ver1/.rustup').resolve()),'RUSTC':str(compiler),
+        'CARGO_HOME':str(kani.TEMP/'product-cargo-home'),'CARGO_TARGET_DIR':str(output/'target'),
+        'TMPDIR':str(output/'temp'),'CARGO_NET_OFFLINE':'true','CARGO_BUILD_JOBS':'1',
+        'RUSTFLAGS':'-Cpanic=unwind','CARGO_BUILD_TARGET':'x86_64-unknown-linux-gnu',
+        'CARGO_UNSTABLE_CHECKSUM_FRESHNESS':'true','CARGO_BUILD_FINGERPRINT':'content'}
+    leaves={str(p):kani.sha(p) for p in sorted((root/'lib').rglob('*')) if p.is_file()}
+    require(leaves,'missing native sysroot')
+    return env,imports,leaves
+
+
+def native_commands(output,cargo):
+    base=[str(cargo),'--manifest-path',str(output/'Cargo.toml')]
+    return {
+      'resolve':[base[0],'metadata',*base[1:],'--offline','--format-version=1'],
+      'metadata':[base[0],'metadata',*base[1:],'--locked','--offline','--format-version=1'],
+      'build':[base[0],'test',*base[1:],'--locked','--offline','--no-run','--message-format=json','--jobs','1'],
+      'expand':[base[0],'rustc',*base[1:],'--locked','--offline','--lib','--','-Zunpretty=expanded']}
+
+
+def native_child(output,label,command,env,timeout=90):
+    with (output/(label+'.stdout')).open('w') as stdout,(output/(label+'.stderr')).open('w') as stderr:
+        result=subprocess.run(command,cwd=output,env=env,stdout=stdout,stderr=stderr,timeout=timeout)
+    row={'command':command,'cwd':str(output),'returncode':result.returncode,'environment':env}
+    (output/(label+'.process.json')).write_text(json.dumps(row,indent=2)+'\n')
+    require(result.returncode==0,'native '+label+' failed')
+    return row
+
+
+def native():
+    checkout=run_receipt.checkout(ROOT);paths=sources();before=snapshot(paths)
+    compiler=native_witness.compiler_identity();output=directory('native')
+    (output/'temp').mkdir()
+    for name,data in native_staged().items():
+        path=output/name;path.parent.mkdir(parents=True,exist_ok=True);path.write_bytes(data)
+    env,imports,sysroot=native_environment(output,Path(compiler['path']))
+    cargo=Path(compiler['path']).with_name('cargo');cargo_hash=native_witness.executable_hash(cargo)
+    commands=native_commands(output,cargo)
+    def unchanged(lock=None):
+        require(run_receipt.checkout(ROOT)==checkout and snapshot(paths)==before,'native producer changed')
+        physical_inputs(output,lock)
+        require(all(run_receipt.regular(Path(p)) and kani.sha(Path(p))==h for p,h in (imports|sysroot).items()),'native imports changed')
+        native_witness.executable_hash(cargo,cargo_hash)
+    unchanged(kani.sha(output/'Cargo.lock'))
+    print('Generated owners native',output,flush=True)
+    native_child(output,'resolve',commands['resolve'],env)
+    unchanged()
+    graph=json.loads((output/'resolve.stdout').read_text())
+    dependencies=stable_authority.dependency_snapshot(graph,output)
+    files=physical_inputs(output);lock=files['Cargo.lock']
+    receipt=run_receipt.write(ROOT,output,{**checkout,'sources':before,'staged':files,'scope':NATIVE_SCOPE,
+        'compiler':compiler,'cargo':{'path':str(cargo),'sha256':cargo_hash},'imports':imports,'sysroot':sysroot,
+        'environment':env,'commands':commands,'cwd':str(output),'tests':NATIVE_TESTS,'dependencies':dependencies})
+    def checked():
+        receipt.verify();unchanged(lock)
+        require(stable_authority.dependency_snapshot(graph,output)==dependencies,'native dependency changed')
+    for label in ('metadata','build','expand'):
+        checked();native_child(output,label,commands[label],env,300 if label=='build' else 90);checked()
+    require(json.loads((output/'metadata.stdout').read_text())==graph,'native locked closure changed')
+    rows=[json.loads(line) for line in (output/'build.stdout').read_text().splitlines() if line.startswith('{')]
+    binaries=[Path(row['executable']) for row in rows if row.get('reason')=='compiler-artifact' and row.get('executable')
+        and row.get('target',{}).get('name')=='generated_owners_native']
+    require(len(binaries)==1,'native binary population changed');binary=binaries[0];strict_file(binary)
+    native_child(output,'list',[str(binary),'--list','--format=terse'],env)
+    require({line.removesuffix(': test') for line in (output/'list.stdout').read_text().splitlines() if line.endswith(': test')}==set(NATIVE_TESTS),'native test inventory changed')
+    for i,name in enumerate(NATIVE_TESTS):
+        checked();native_child(output,'test-'+str(i),[str(binary),'--exact',name,'--test-threads=1','--format=terse'],env)
+        require('1 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out' in (output/('test-'+str(i)+'.stdout')).read_text(),'native test did not execute')
+    checked()
+    digest=seal(output,{'kind':'native','status':'FINITE_NATIVE_PASS','binary':str(binary),'binary_sha256':kani.sha(binary)})
+    audit_native(output,json.loads((output/'completed.json').read_text()))
+    return output,digest
+
+
+def audit_native(output,record):
+    data=json.loads((output/'inputs.json').read_text())
+    require(record['status']=='FINITE_NATIVE_PASS' and data['scope']==NATIVE_SCOPE and data['tests']==list(NATIVE_TESTS),'native scope changed')
+    require(run_receipt.checkout(ROOT)=={k:data[k] for k in ('factory','sdk','factory_status','sdk_status')}
+        and snapshot(sources())==data['sources'],'native source identity changed')
+    require(data['compiler']==native_witness.compiler_identity(),'native compiler changed')
+    compiler=Path(data['compiler']['path']);cargo=compiler.with_name('cargo')
+    env,imports,sysroot=native_environment(output,compiler)
+    require(data['environment']==env and data['imports']==imports and data['sysroot']==sysroot,'native full environment/tool imports changed')
+    require(data['cargo']=={'path':str(cargo),'sha256':native_witness.executable_hash(cargo)}
+        and data['commands']==native_commands(output,cargo) and data['cwd']==str(output),'native commands changed')
+    require(physical_inputs(output,data['staged']['Cargo.lock'])==data['staged'],'native physical source set changed')
+    require(all(run_receipt.regular(output/name) and kani.sha(output/name)==h for name,h in record['artifacts'].items()),'native sealed artifact changed')
+    required={'Cargo.toml','Cargo.lock','inputs.json','src/lib.rs'}
+    labels=('resolve','metadata','build','expand','list',*('test-'+str(i) for i in range(len(NATIVE_TESTS))))
+    required|={label+suffix for label in labels for suffix in ('.stdout','.stderr','.process.json')}
+    # seal() records top-level artifacts; authored nested source is separately
+    # reconstructed and bound by the staged inventory above.
+    require(set(record['artifacts'])==required-{'src/lib.rs'},'native artifact inventory changed')
+    binary=Path(record['binary']);strict_file(binary)
+    require(binary.is_relative_to(output/'target') and kani.sha(binary)==record['binary_sha256'],'native binary changed')
+    graph=json.loads((output/'resolve.stdout').read_text())
+    require(json.loads((output/'metadata.stdout').read_text())==graph
+        and stable_authority.dependency_snapshot(graph,output)==data['dependencies'],'native dependency closure changed')
+    for label in labels:
+        command=data['commands'].get(label)
+        if label=='list':command=[str(binary),'--list','--format=terse']
+        if label.startswith('test-'):command=[str(binary),'--exact',NATIVE_TESTS[int(label[5:])],'--test-threads=1','--format=terse']
+        require(json.loads((output/(label+'.process.json')).read_text())=={'command':command,'cwd':str(output),'returncode':0,'environment':env},'native actual process changed')
+    require({line.removesuffix(': test') for line in (output/'list.stdout').read_text().splitlines() if line.endswith(': test')}==set(NATIVE_TESTS),'native independent test population changed')
+    for i in range(len(NATIVE_TESTS)):
+        require('1 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out' in (output/('test-'+str(i)+'.stdout')).read_text(),'native executed-test summary changed')
+    return {'status':record['status'],'tests':len(NATIVE_TESTS)}
 
 
 def reconsume(output, expected_seal):
@@ -243,6 +435,7 @@ def reconsume(output, expected_seal):
     require(run_receipt.regular(output / 'completed.json') and kani.sha(output / 'completed.json') == expected_seal,
         'completion seal changed')
     record = json.loads((output / 'completed.json').read_text())
+    if record['kind']=='native':return audit_native(output,record)
     expected_artifacts = {'main.rs', 'inputs.json'} if record['kind'] == 'body' else {
         'main.rs', 'inputs.json', 'run.log', 'result.json', 'process.json'}
     require(set(record['artifacts']) == expected_artifacts, 'artifact inventory changed')
@@ -255,9 +448,9 @@ def reconsume(output, expected_seal):
     run_receipt.verify_staged(output, inputs['staged'])
     if record['kind'] == 'body':
         require(record['suite']=='loan' and record['status'] == 'EXPECTED_SOURCE_REJECTION'
-            and inputs['control'] == 'resealed actual typed destruction', 'body metadata changed')
+            and inputs['control'] == 'resealed pending construction mutation', 'body metadata changed')
         require(all(run_receipt.regular(output / name) and (output / name).read_bytes() == contents
-            for name, contents in body_files().items()), 'body is not exact designated destruction mutation')
+            for name, contents in body_files().items()), 'body is not exact designated pending mutation')
         try:
             verify_stage(output, record['suite'])
         except RuntimeError as error:
@@ -290,7 +483,7 @@ def reconsume(output, expected_seal):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('suite', choices=('all', 'body', 'audit', *SUITES), nargs='?', default='all')
+    parser.add_argument('suite', choices=('all', 'body', 'audit','native', *SUITES), nargs='?', default='all')
     parser.add_argument('--output', type=Path)
     parser.add_argument('--seal-sha256')
     args = parser.parse_args()
@@ -298,9 +491,10 @@ def main():
         fcntl.flock(lease, fcntl.LOCK_EX | fcntl.LOCK_NB)
         if args.suite == 'audit':
             require(args.output is not None and args.seal_sha256 is not None, 'audit needs output and seal')
-            print('STORE_RETIREMENT_AUDIT_PASS', reconsume(args.output, args.seal_sha256))
+            print('GENERATED_OWNERS_AUDIT_PASS', reconsume(args.output, args.seal_sha256))
             return
         outputs = []
+        if args.suite in ('all','native'): outputs.append(native())
         if args.suite in ('all', 'body'): outputs.append(body_control())
         selected = [suite for suite in SUITES if not suite.endswith('-research')]
         for suite in selected if args.suite == 'all' else ((args.suite,) if args.suite in SUITES else ()):
