@@ -13,6 +13,7 @@ import hashlib
 import json
 import re
 import tomllib
+from types import MappingProxyType
 
 import rust_source
 
@@ -25,6 +26,18 @@ INPUTS = (Path(__file__), POLICY, *rust_source.INPUTS)
 def require(ok, message):
     if not ok:
         raise RuntimeError('Proof premise admission: ' + message)
+
+
+@lru_cache(maxsize=8)
+def parse_policy(text):
+    """Memoize only immutable policy values keyed by their complete contents."""
+    def freeze(value):
+        if isinstance(value, dict):
+            return MappingProxyType({key: freeze(item) for key, item in value.items()})
+        if isinstance(value, list):
+            return tuple(map(freeze, value))
+        return value
+    return freeze(tomllib.loads(text))
 
 
 def _end(items, start):
@@ -127,13 +140,13 @@ def audit_file(path, *, policy=None, proof_root=PROOFS):
     path, proof_root = Path(path), Path(proof_root)
     require(path.is_relative_to(proof_root) and path.is_file() and not path.is_symlink(),
             'nonregular authored proof input')
-    policy = tomllib.loads(POLICY.read_text()) if policy is None else policy
+    policy = parse_policy(POLICY.read_text()) if policy is None else policy
     require(policy.get('schema_version') == 1, 'unsupported policy schema')
     name = path.relative_to(proof_root).as_posix()
     permits = policy.get('files', {}).get(name, [])
     expected = Counter()
     for permit in permits:
-        require(isinstance(permit, list) and len(permit) == 4 and
+        require(isinstance(permit, (list, tuple)) and len(permit) == 4 and
                 all(isinstance(p, str) for p in permit) and len(permit[3].strip()) >= 12 and
                 re.fullmatch('[0-9a-f]{64}', permit[2]), 'invalid precise permit for ' + name)
         expected[tuple(permit[:3])] += 1
@@ -169,7 +182,7 @@ def audit_inputs(root, metadata):
     visit(metadata)
     if not selected:
         return ()
-    policy = tomllib.loads((root / POLICY.relative_to(ROOT)).read_text())
+    policy = parse_policy((root / POLICY.relative_to(ROOT)).read_text())
     require(all(root / helper.relative_to(ROOT) in declared for helper in INPUTS),
             'captured input closure omits premise policy/implementation/lexer')
     for path in sorted(selected):

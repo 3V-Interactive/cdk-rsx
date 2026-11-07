@@ -736,6 +736,7 @@ files."working-set-coherence/creusot/stdlib.rs" = [
 "minima-mapping/native/main.rs" = "Complete-SDK native mapping/failure witness, not a Kani assertion population."
 "nyxus-slabs/native.rs" = "Finite native full-Heap comparison witness, not a Kani assertion population."
 "relationship-delete/native/client.rs" = "Finite native public database witness, not a Kani assertion population."
+"slab-lifetime/native.rs" = "Finite native complete slab acquisition/release witness, not a Kani assertion population."
 "tree-deletion/native.rs" = "Finite native owning deletion witness, not a Kani assertion population."
 
 # Exact authored assertions checked by const evaluation or guarding an unselected call.
