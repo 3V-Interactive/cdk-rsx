@@ -26,6 +26,14 @@ class RebuildOwnerAdmission(unittest.TestCase):
    rows=h.kani.kani_obligations.required('ashroot-rebuild-owner-'+suite,{'proofs::'+name},manifest=h.pin());self.assertTrue(rows)
   cmd=h.command(self.out,'join');self.assertEqual(cmd[cmd.index('--output-format')+1],'terse');self.assertEqual(cmd[cmd.index('--harness-timeout')+1],'90s');self.assertFalse(any(x.startswith('--no-') for x in cmd))
   self.assertIn('#[kani::unwind(4)]',(h.PROOFS/'cases.rs').read_text())
+ def test_unknown_stage_and_noninteger_exit_reject(self):
+  with self.assertRaisesRegex(RuntimeError,'unknown suite'):h.sources('unknown')
+  for code in [True,False,2,-15]:
+   with self.subTest(code=code),self.assertRaisesRegex(RuntimeError,'real canonical integer'):h.validate(self.out,'join',code)
+ def test_each_proof_has_the_complete_declared_semantic_population(self):
+  h.register()
+  counts={suite:[len(rows) for rows in h.kani.kani_obligations.required('ashroot-rebuild-owner-'+suite,{'proofs::'+name},manifest=h.pin()).values()] for suite,name in h.SUITES.items()}
+  self.assertEqual(counts,{'join':[15],'negative':[14]})
  def test_stable_source_pins_cannot_silently_change(self):
   old=h.kani.sha
   with patch.object(h.kani,'sha',side_effect=lambda p:'0'*64 if p==h.stable.STABLE else old(p)):
