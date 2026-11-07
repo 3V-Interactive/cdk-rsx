@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Exact Ashroot rebuild/validation and compiled reverse-index producer cuts."""
+import native_sdk
 from pathlib import Path
 import argparse,datetime,fcntl,hashlib,json,os,re,subprocess,sys,tomllib,uuid
 import kani,checkpoint_seal,run_receipt,ashroot_integrity as shared,hylix_histories,ashroot_adapters as native_helpers,native_witness,stable_authority
-from provider_resource import complete_item
+from rust_source import complete_item
 ROOT=kani.ROOT
 PROOFS=ROOT/'verification/proofs/ashroot-schema-integrity'
 MANIFEST=Path(__file__).with_suffix('.toml')
@@ -245,7 +246,7 @@ def validate_native(data,out):
  require(data['binaries']=={'compiler':compiler,'cargo':{'path':str(cargo),'sha256':native_witness.executable_hash(cargo)}} and data['scope']==NATIVE_SCOPE and data['cwd']==str(ASH) and data['target']==kani.PIN['target'] and data['environment']==env and data['helper_environment']==native_helpers.BASE and data['commands']==commands and data['imports']==imports and data['sysroot']==sysroot and data['provisioned']==native_helpers.physical_native() and data['budgets']=={'version':30,'metadata':120,'build':180,'case':30} and data['tests']==list(NATIVE_CASES),'native canonical declaration differs')
  require(data['staged']=={'native-tests.json':kani.sha(out/'native-tests.json')} and json.loads((out/'native-tests.json').read_text())==list(NATIVE_CASES),'native test stage differs');native_helpers.physical_stage(out,{'native-tests.json':b''},True)
  for label,cap in (('version',30),('metadata',120),('build',180)):native_helpers.process_record(out,label,commands[label],env,cap,ASH)
- artifact=native_artifact(out);deps=stable_authority.dependency_snapshot(json.loads((out/'metadata.stdout').read_text()),ASH)
+ artifact=native_artifact(out);deps=native_sdk.dependency_snapshot(json.loads((out/'metadata.stdout').read_text()),ASH)
  expected={'artifact':{'path':str(artifact.relative_to(out)),'sha256':native_witness.executable_hash(artifact)},'dependencies':deps}
  require(json.loads((out/'native.json').read_text())==expected,'native exact artifact/dependency closure differs')
  for i,name in enumerate(NATIVE_CASES):native_helpers.process_record(out,'case-'+str(i),[str(artifact),'--exact',name],env,30,ASH);native_helpers.native_case(out,i,name)
@@ -262,11 +263,11 @@ def native():
  print('SCHEMA_NATIVE',out,flush=True);unchanged()
  for label,cap in (('version',30),('metadata',120),('build',180)):
   native_helpers.execute(out,label,commands[label],env,cap,ASH);unchanged();native_helpers.process_record(out,label,commands[label],env,cap,ASH)
-  if label=='metadata':external.update(stable_authority.dependency_snapshot(json.loads((out/'metadata.stdout').read_text()),ASH))
+  if label=='metadata':external.update(native_sdk.dependency_snapshot(json.loads((out/'metadata.stdout').read_text()),ASH))
  artifact=native_artifact(out)
  for i,name in enumerate(NATIVE_CASES):
   argv=[str(artifact),'--exact',name];native_helpers.execute(out,'case-'+str(i),argv,env,30,ASH);unchanged();native_helpers.process_record(out,'case-'+str(i),argv,env,30,ASH);native_helpers.native_case(out,i,name)
- (out/'native.json').write_text(json.dumps({'artifact':{'path':str(artifact.relative_to(out)),'sha256':native_witness.executable_hash(artifact)},'dependencies':stable_authority.dependency_snapshot(json.loads((out/'metadata.stdout').read_text()),ASH)},indent=2)+'\n')
+ (out/'native.json').write_text(json.dumps({'artifact':{'path':str(artifact.relative_to(out)),'sha256':native_witness.executable_hash(artifact)},'dependencies':native_sdk.dependency_snapshot(json.loads((out/'metadata.stdout').read_text()),ASH)},indent=2)+'\n')
  require(validate_native(data,out)==external,'native reconstructed external closure differs');unchanged()
  seal=checkpoint_seal.capture(out,kind=PREFIX+'native',qualification={'cases':len(NATIVE_CASES)},external=external);print('SCHEMA_NATIVE_PASS',out,seal,flush=True);return out,seal
 

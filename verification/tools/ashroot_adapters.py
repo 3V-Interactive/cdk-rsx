@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Actual owning Ashroot row Entry adapters with explicit allocator/admission seams."""
+import native_sdk
 from pathlib import Path
 import argparse,datetime,fcntl,functools,hashlib,json,os,re,signal,subprocess,sys,tomllib,uuid
 import checkpoint_seal,kani,run_receipt,native_witness,stable_authority
-from provider_resource import complete_item
+from rust_source import complete_item
 ROOT=kani.ROOT
 PROOFS=ROOT/'verification/proofs/ashroot-adapters'
 MANIFEST=Path(__file__).with_suffix('.toml')
@@ -309,7 +310,7 @@ def physical_native():
  return provisioned()
 
 def native_environment(output,compiler):
- env,imports=stable_authority.native_environment(output,compiler)
+ env,imports=native_sdk.native_environment(output,compiler)
  root=compiler.parent.parent
  sysroot={str(p):kani.sha(p) for p in sorted((root/'lib').rglob('*')) if p.is_file()}
  require(sysroot,'missing supplied native sysroot');return env,imports,sysroot
@@ -348,7 +349,7 @@ def validate_native(data,output):
  for label,cap in (('version',30),('metadata',120),('build',180)):process_record(output,label,commands[label],env,cap,ASH)
  artifacts=native_artifacts(output);record=json.loads((output/'native.json').read_text())
  expected_artifacts={n:{'path':str(p.relative_to(output)),'sha256':native_witness.executable_hash(p)} for n,p in artifacts.items()}
- deps=stable_authority.dependency_snapshot(json.loads((output/'metadata.stdout').read_text()),ASH)
+ deps=native_sdk.dependency_snapshot(json.loads((output/'metadata.stdout').read_text()),ASH)
  require(record=={'artifacts':expected_artifacts,'dependencies':deps},'native exact artifact/dependency closure differs')
  for index,(target,name) in enumerate(NATIVE_CASES):
   process_record(output,'case-'+str(index),[str(artifacts[target]),'--exact',name],env,30,ASH);native_case(output,index,name)
@@ -369,11 +370,11 @@ def native():
  print('ASHROOT_ADAPTERS_NATIVE',output,flush=True);unchanged()
  for label,cap in (('version',30),('metadata',120),('build',180)):
   execute(output,label,commands[label],env,cap,ASH);unchanged();process_record(output,label,commands[label],env,cap,ASH)
-  if label=='metadata':external.update(stable_authority.dependency_snapshot(json.loads((output/'metadata.stdout').read_text()),ASH))
+  if label=='metadata':external.update(native_sdk.dependency_snapshot(json.loads((output/'metadata.stdout').read_text()),ASH))
  artifacts=native_artifacts(output)
  for index,(target,name) in enumerate(NATIVE_CASES):
   argv=[str(artifacts[target]),'--exact',name];execute(output,'case-'+str(index),argv,env,30,ASH);unchanged();process_record(output,'case-'+str(index),argv,env,30,ASH);native_case(output,index,name)
- record={'artifacts':{n:{'path':str(p.relative_to(output)),'sha256':native_witness.executable_hash(p)} for n,p in artifacts.items()},'dependencies':stable_authority.dependency_snapshot(json.loads((output/'metadata.stdout').read_text()),ASH)}
+ record={'artifacts':{n:{'path':str(p.relative_to(output)),'sha256':native_witness.executable_hash(p)} for n,p in artifacts.items()},'dependencies':native_sdk.dependency_snapshot(json.loads((output/'metadata.stdout').read_text()),ASH)}
  (output/'native.json').write_text(json.dumps(record,indent=2)+'\n');require(validate_native(metadata,output)==external,'native reconstructed closure differs')
  seal=checkpoint_seal.capture(output,kind='ashroot-adapters-native',qualification={'cases':len(NATIVE_CASES)},external=external)
  print('ASHROOT_ADAPTERS_NATIVE_PASS',output,seal,flush=True);return output,seal

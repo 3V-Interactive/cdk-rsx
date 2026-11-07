@@ -114,7 +114,7 @@ def all_inputs():
             Path(__file__).with_name('platform_providers.py'),
             Path(kani.__file__), Path(kani.__file__).with_suffix('.toml'),
             PROOFS / 'kani/target_width.rs', PROOFS / 'kani/target_width_negative.rs',
-            PROOFS / 'targets/header.rs', Path(run_receipt.__file__), Path(native_witness.creusot.__file__),
+            PROOFS / 'targets/header.rs', *run_receipt.INPUTS, Path(native_witness.creusot.__file__),
             *native_witness.INPUTS, *kani.kani_obligations.INPUTS, *kani.kani_install.INPUTS,
             *[ROOT / 'tests/pocketic' / name for name in ('session.mjs', 'strict-tick.mjs', 'package-lock.json')]]
 

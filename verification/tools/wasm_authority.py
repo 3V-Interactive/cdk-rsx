@@ -37,7 +37,7 @@ def inputs():
             ROOT / 'cdk-rsx/ver1/Cargo.toml',
             *[PROOFS / name for name in ('wasm_authority.rs', 'wasm_authority_negative.rs',
                                         'wasm_authority_model.rs')],
-            Path(__file__), Path(run_receipt.__file__), Path(platform_providers.__file__), Path(kani.__file__),
+            Path(__file__), *run_receipt.INPUTS, Path(platform_providers.__file__), Path(kani.__file__),
             Path(kani.__file__).with_suffix('.toml'),
             *kani.kani_obligations.INPUTS, *kani.kani_install.INPUTS]
 

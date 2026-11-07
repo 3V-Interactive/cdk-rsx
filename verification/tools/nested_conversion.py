@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Actual recursive Nested conversion over a supplied real typed-owner forest."""
+import native_sdk
 from pathlib import Path
 import argparse
 import fcntl
@@ -13,7 +14,7 @@ import uuid
 import kani
 import run_receipt
 import store_conversion as lower
-from provider_resource import complete_item
+from rust_source import complete_item
 
 ROOT = kani.ROOT
 PROOFS = ROOT / 'verification/proofs/nested-conversion'
@@ -385,7 +386,7 @@ def native_tools(compiler):
 def native_profile(output,compiler):
     # Use the supplied SDK helper only as a read-only compiler/import readiness
     # gate. Actual compiler/case children receive this independently fixed map.
-    _,imports=lower.stable_authority.native_environment(output,Path(compiler['path']))
+    _,imports=lower.native_sdk.native_environment(output,Path(compiler['path']))
     env=base_environment(Path(compiler['path']).parent)
     env.update(RUSTC=compiler['path'],CARGO_HOME=str((kani.TEMP/'product-cargo-home').resolve()),
         CARGO_TARGET_DIR=str(output/'target'),TMPDIR=str(output/'temp'),CARGO_NET_OFFLINE='true',

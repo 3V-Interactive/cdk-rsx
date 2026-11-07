@@ -215,7 +215,8 @@ def main(argv=None):
 
 if __name__ == '__main__':
     try:
-        main()
+        with creusot.cache_lease():
+            main()
     except (RuntimeError, subprocess.CalledProcessError, BlockingIOError) as error:
         print('Verification refused: ' + str(error), file=sys.stderr)
         sys.exit(1)
