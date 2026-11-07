@@ -5,6 +5,7 @@ use creusot_std::prelude::*;
 pub type Row = (u64,u64);
 pub struct Node { pub entries:Vec<Row>, pub children:Vec<u64> }
 impl Node {
+    #[check(terminates)]
     #[ensures(result.entries@.len()==0 && result.children@.len()==0)]
     LEAF_ITEM
 }
@@ -15,6 +16,7 @@ pub trait Next:Sized {
     #[ensures(result==self.contents()[0])]
     #[ensures((^self).contents()==self.contents().tail())]
     #[ensures((^self).valid())]
+    #[check(terminates)]
     fn take(&mut self)->Row;
 }
 pub trait Storage:Sized {
@@ -29,6 +31,7 @@ pub trait Storage:Sized {
     #[ensures((^self).fuel()==self.fuel()-1)]
     #[ensures((^self).valid())]
     #[ensures(forall<id:u64> self.live(id) ==> (^self).live(id) && (^self).sequence(id)==self.sequence(id))]
+    #[check(terminates)]
     fn allocate_node(&mut self,node:&Node)->u64;
 }
 #[logic(open)]

@@ -1,4 +1,5 @@
 #[erasure(super::build_source)]
+#[check(terminates)]
 #[requires(shape(fanout,height,count,root))]
 #[requires(next.valid() && storage.valid())]
 #[requires(next.contents().len()>=count@ && storage.fuel()>=count@)]
