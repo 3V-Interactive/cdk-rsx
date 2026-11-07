@@ -47,6 +47,16 @@ class HistoriesProbeTests(unittest.TestCase):
         self.assertNotIn('#[derive(Clone', proof)
         self.assertNotIn('#[derive(Copy', proof)
 
+    def test_prepend_pointer_operand_projection_is_reversible(self):
+        raw = lane.PRODUCT.read_text()
+        original = lane.provider_resource.complete_item(raw, '    unsafe fn link_page(')
+        projected = lane.link_projection(raw)
+        new = '                let existing_head = self.pages[band][order];\n                (*existing_head).previous = page;'
+        old = '                (*self.pages[band][order]).previous = page;'
+        self.assertEqual(projected.replace(new, old), original)
+        self.assertEqual(projected.count(new), 1)
+        with self.assertRaises(RuntimeError): lane.link_projection(raw.replace(old, old + '\n' + old))
+
     def test_bounded_process_records_actual_invocation_and_timeout(self):
         with tempfile.TemporaryDirectory() as directory:
             output = Path(directory)

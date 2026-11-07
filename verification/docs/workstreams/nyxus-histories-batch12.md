@@ -51,3 +51,12 @@ exported guarantees; source audits forbid calling them. The checked code uses
 actual `Perm::as_mut` with a supplied matching header permission. Its guarantees
 concern that permission-based kernel and actual moved byte capabilities. Erasure
 comparison does not qualify the rejected raw-pointer semantic bridge.
+
+Direct prepend erasure also rejects its indexed assignment place against the
+permission wrapper's explicit pointer read. That diagnostic is retained under
+ignored `nyxus-histories-20261107T035512Z-ledger-probe-84961ae5/`. The probe
+materializes this one raw head operand in both spellings, checks exact reversal
+to the actual source and then compares erasure. This explicit source projection
+does not close either original raw/direct-comparison boundary. The preserved
+head next pointer may alias the new node; no global acyclicity, exactly-once
+membership, valid forest or full populated-list construction is inferred.
