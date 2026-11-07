@@ -80,7 +80,11 @@ stage admission. Physical source trees are also reconstructed, rejecting
 unlisted native project files, tail source files, Cargo build scripts, local
 configuration and automatically discovered targets, even when omitted from
 the staged metadata. Audit reprints original Coma goals into a fresh ignored
-directory and does not mutate the sealed original outputs.
+directory and does not mutate the sealed original outputs. Canonical Cargo
+profiles require config/config.toml to be absent from the private Cargo home
+and every working-directory ancestor. This is checked before and after each
+producer and again during audit; private-temp resealed controls cover both
+configuration names and ancestor/home discovery.
 
 An earlier exact-source nonempty caller obtains genuine Global-owned runs
 through a sole local UnsafeCell context, then performs symbolic same-run resize
@@ -100,6 +104,10 @@ returned all intended outcomes, including native exits 0/0/0, but is historical:
 a subsequent probe admitted an unlisted Cargo build script. Physical input-set
 reconstruction and resealed unlisted-input controls were added before final
 source qualification. That cohort is not relabeled under the repaired runner.
+Producer `19a6a98ea921e4a759617a37dffd7736250d4875` also completed all twelve
+components after strengthening the positive zero observations. It remains
+historical because canonical absence of ancestor/private-home Cargo
+configuration was not yet enforced.
 
 Reproduce from a clean producer checkout with
 `python3 -B verification/tools/nyxus_allocator_entry.py all`. The default cohort

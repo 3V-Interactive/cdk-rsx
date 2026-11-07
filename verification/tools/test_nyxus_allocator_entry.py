@@ -3,6 +3,7 @@ from pathlib import Path
 import json
 import tempfile
 import unittest
+from unittest.mock import patch
 
 import kani_obligations
 import nyxus_allocator_entry as lane
@@ -166,6 +167,33 @@ class NyxusEntryTests(unittest.TestCase):
                 path.write_text('fn main(){}\n')
                 with self.assertRaisesRegex(RuntimeError, 'Unlisted .* input'):
                     self.reseal(output, action, metadata)
+
+    def test_effective_cargo_configuration_paths_are_complete(self):
+        output = Path('/owned/results/stage')
+        for action in ('native', 'tail', 'tail-erasure-start', 'tail-spare-negative'):
+            with self.subTest(action=action):
+                declaration = lane.component_declaration(action, output)
+                cwd, home = Path(declaration['cwd']), Path(declaration['environment']['CARGO_HOME'])
+                expected = {home / name for name in ('config', 'config.toml')}
+                expected.update(root / '.cargo' / name for root in (cwd, *cwd.parents) for name in ('config', 'config.toml'))
+                self.assertEqual(set(lane.cargo_configuration_paths(output, action)), expected)
+
+    def test_resealed_ancestor_and_private_home_cargo_configuration_refused(self):
+        for action in ('native', 'tail', 'tail-erasure-end'):
+            for name in ('config', 'config.toml'):
+                for location in ('ancestor', 'home'):
+                    with self.subTest(action=action, name=name, location=location), tempfile.TemporaryDirectory() as directory:
+                        root = Path(directory)
+                        output = root / 'stage'
+                        output.mkdir()
+                        metadata = self.fixture(output, action)
+                        paths = lane.cargo_configuration_paths(output, action)
+                        config = root / ('.cargo' if location == 'ancestor' else 'mock-private-home') / name
+                        config.parent.mkdir(parents=True)
+                        config.write_text('[build]\nrustflags = ["--cfg", "unrecorded"]\n')
+                        with patch.object(lane, 'cargo_configuration_paths', return_value=[*paths, config]), \
+                                self.assertRaisesRegex(RuntimeError, 'Unlisted Cargo configuration input'):
+                            self.reseal(output, action, metadata)
 
     def test_native_reads_only_initialized_values_and_invokes_actual_sdk(self):
         source = (lane.PROOFS / 'native/main.rs').read_text()

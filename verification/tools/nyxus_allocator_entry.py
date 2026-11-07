@@ -172,7 +172,8 @@ def tail_declaration(output, control=None):
     if control and control.startswith('tail-erasure-'): commands = commands[:1]
     return {'scope': TAIL_SCOPE, 'commands': commands, 'cwd': str(output), 'environment': env,
         'target': kani.PIN['target'], 'execution_profile': {'why3_seconds': 5.0, 'why3_depth': 6, 'jobs': 1,
-            'strict_erasure': True, 'original_source_goals': TAIL_ORIGINAL, 'expected': TAIL_EXPECTED, 'control': control}}
+            'strict_erasure': True, 'original_source_goals': TAIL_ORIGINAL, 'expected': TAIL_EXPECTED, 'control': control,
+            'cargo_configuration': 'absent in CARGO_HOME and cwd ancestors'}}
 
 
 def tail(control=None):
@@ -374,7 +375,8 @@ def auxiliary_declaration(action, output):
                 [str(cargo), 'build', '--manifest-path', str(manifest), '--locked', '--offline',
                  '--target', kani.PIN['target'], '--bin', 'nyxus-allocator-entry-witness'],
                 [str(output / 'target' / kani.PIN['target'] / 'debug/nyxus-allocator-entry-witness')]]
-            profile = {'kind': 'finite-actual-SDK-native', 'panic': 'unwind', 'process_seconds': [120, 180, 30]}
+            profile = {'kind': 'finite-actual-SDK-native', 'panic': 'unwind', 'process_seconds': [120, 180, 30],
+                'cargo_configuration': 'absent in CARGO_HOME and cwd ancestors'}
     return {'scope': scope, 'commands': commands, 'cwd': str(cwd), 'environment': env,
             'target': kani.PIN['target'], 'execution_profile': profile}
 
@@ -430,6 +432,9 @@ def validate_component(output, metadata, action):
 def validate_physical_inputs(output, files, action):
     """Cargo discovers some inputs without their appearing in an include graph."""
     if action == 'cohort': return
+    if action == 'native' or action == 'tail' or action in TAIL_CONTROLS:
+        kani.require(not any(path.exists() or path.is_symlink() for path in cargo_configuration_paths(output, action)),
+                     'Unlisted Cargo configuration input')
     if action == 'native':
         base = output / 'project'
         actual = {path.relative_to(output).as_posix() for path in base.rglob('*') if path.is_file()}
@@ -446,6 +451,16 @@ def validate_physical_inputs(output, files, action):
     else:
         actual = {path.name for path in output.glob('*.rs')}
         kani.require(actual == {name for name in files if name.endswith('.rs')}, 'Unlisted standalone Rust input')
+
+
+def cargo_configuration_paths(output, action):
+    """Cargo reads cwd ancestors even when the manifest is in a child project."""
+    native = action == 'native'
+    cwd = output / 'project' if native else output
+    home = kani.TEMP / 'product-cargo-home' if native else creusot.INSTALL / 'cargo-home'
+    paths = {home / name for name in ('config', 'config.toml')}
+    paths.update(root / '.cargo' / name for root in (cwd, *cwd.parents) for name in ('config', 'config.toml'))
+    return sorted(paths)
 
 
 def auxiliary(action):
