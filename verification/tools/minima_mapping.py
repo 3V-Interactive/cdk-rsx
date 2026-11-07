@@ -18,12 +18,14 @@ SCOPE=('native64 little-endian; complete actual Minima HylixMemory len/read/writ
     'source-known Page descriptor and Global origin; arbitrary fallible provider read and abort effects remain open; '
     'no mutable Rc/RefCell/Drop refinement, page issuance, physical provider/retained/Wasm/IC or abort theorem')
 EXPECTED={
-    **{'impl_HylixMemory/'+name+'/proof.json':'vc_'+name for name in ('len','read','write')},
+    'impl_HylixMemory/len/proof.json':'vc_len',
+    'impl_HylixMemory/read/proof.json':"vc_read'0",
+    'impl_HylixMemory/write/proof.json':"vc_write'0",
     **{'image/impl_Image/'+name+'/proof.json':'vc_'+name for name in ('read','write')},
     **{'model/'+name+'/proof.json':'vc_'+name for name in ('chunk_geometry','write_step')},
     'clients/noncontiguous_owner_rejoin/proof.json':'vc_noncontiguous_owner_rejoin',
     'impl_Clone_for_Page/clone/proof.json':'vc_clone_Page',
-    'impl_Debug_for_Error/fmt/proof.json':'vc_fmt',
+    'impl_Debug_for_Error/fmt/proof.json':'vc_fmt_Error',
 }
 CONTROLS={'origin':('assert!(out[1] == 12u8);','assert!(out[1] == 11u8);'),
           'frame':('assert!(physical[probe] == 0xa5u8);','assert!(physical[probe] == 0u8);')}
