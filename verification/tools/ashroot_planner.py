@@ -107,7 +107,7 @@ def run(suite, timeout):
     identities = run_receipt.checkout(ROOT)
     identity = kani.kani_install.capture(kani.TEMP)
     sources = [ROOT / 'ashroot/src/planner.rs', ROOT / 'ashroot/src/lib.rs',
-        *sorted(PROOFS.glob('*')), Path(__file__), Path(run_receipt.__file__),
+        *sorted(PROOFS.glob('*')), Path(__file__), *run_receipt.INPUTS,
         Path(kani.__file__), Path(kani.__file__).with_suffix('.toml'),
         Path(__file__).with_name('platform_providers.py'),
         *inventory.INPUTS, *kani.kani_install.INPUTS]
@@ -205,7 +205,7 @@ def native_run(control=None):
     kani.require(version == equality_bridge.VERSIONS['production'], 'Unexpected production compiler')
     compiler_sha = kani.sha(compiler)
     sources = [ROOT / 'ashroot/src/planner.rs', ROOT / 'ashroot/src/lib.rs',
-        *sorted(PROOFS.glob('*')), Path(__file__), Path(run_receipt.__file__),
+        *sorted(PROOFS.glob('*')), Path(__file__), *run_receipt.INPUTS,
         Path(equality_bridge.__file__), Path(kani.__file__), Path(kani.__file__).with_suffix('.toml'),
         Path(__file__).with_name('platform_providers.py')]
     before = {str(path.relative_to(ROOT)): kani.sha(path) for path in dict.fromkeys(sources)}

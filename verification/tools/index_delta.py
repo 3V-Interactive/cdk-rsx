@@ -3,7 +3,7 @@
 from pathlib import Path
 import argparse, datetime, fcntl, hashlib, json, re, subprocess, sys, tomllib, uuid
 import creusot, creusot_report, run_receipt
-from provider_resource import complete_item
+from rust_source import complete_item
 ROOT = creusot.ROOT
 PROOFS = ROOT / 'verification/proofs/index-delta/creusot'
 PRODUCT = ROOT / 'ashroot/src/index.rs'
@@ -31,7 +31,7 @@ SCOPE = ('native64; exact complete Change::changed/apply executable bodies under
 
 def inputs():
     return [PRODUCT, BACKEND, ROOT / 'ashroot/src/key.rs', Path(__file__),
-            Path(creusot.__file__), Path(creusot_report.__file__), Path(run_receipt.__file__),
+            Path(creusot.__file__), Path(creusot_report.__file__), *run_receipt.INPUTS,
             ROOT / 'verification/tools/provider_resource.py', ROOT / 'verification/tools/platform_providers.py',
             Path(creusot.__file__).with_suffix('.toml'), *creusot.FRONTEND_PATCHES,
             *sorted(PROOFS.glob('*')), *[creusot.PROOF_DIR / name for name in ('Cargo.toml','Cargo.lock','why3find.json')]]
@@ -130,7 +130,8 @@ def run(control=None, translate_only=False):
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('action',choices=('positive','semantic','remove-semantic','replace-semantic','zero-call','erasure','changed-erasure','all'),nargs='?',default='positive');parser.add_argument('--translate-only',action='store_true');args=parser.parse_args()
     try:
-        with (creusot.TEMP/'.index-delta.lock').open('w') as lease:
-            fcntl.flock(lease,fcntl.LOCK_EX|fcntl.LOCK_NB)
-            for control in (None,'semantic','remove-semantic','replace-semantic','zero-call','erasure','changed-erasure') if args.action=='all' else (None if args.action=='positive' else args.action,):run(control,args.translate_only)
+        with creusot.cache_lease():
+            with (creusot.TEMP/'.index-delta.lock').open('w') as lease:
+                fcntl.flock(lease,fcntl.LOCK_EX|fcntl.LOCK_NB)
+                for control in (None,'semantic','remove-semantic','replace-semantic','zero-call','erasure','changed-erasure') if args.action=='all' else (None if args.action=='positive' else args.action,):run(control,args.translate_only)
     except (RuntimeError,subprocess.CalledProcessError,BlockingIOError,ValueError,KeyError) as error:print('Index delta refused:',error,file=sys.stderr);sys.exit(1)

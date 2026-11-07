@@ -96,7 +96,7 @@ def run(timeout):
     verus.validate_install()
     source = PROOF.read_text()
     audit_source(source)
-    paths = [PROOF, Path(__file__), Path(run_receipt.__file__), Path(buddy_induction.__file__),
+    paths = [PROOF, Path(__file__), *run_receipt.INPUTS, Path(buddy_induction.__file__),
              Path(kani.__file__), Path(kani.__file__).with_suffix('.toml'),
              Path(verus.__file__), Path(verus.__file__).with_suffix('.toml'),
              kani.PLATFORM / 'transient.rs', kani.PLATFORM / 'allocation.rs',

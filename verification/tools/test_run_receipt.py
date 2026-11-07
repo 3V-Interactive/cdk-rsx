@@ -42,7 +42,7 @@ class OriginalRunReceipt(unittest.TestCase):
     def context(self, name, output):
         staged = STAGES[name](output)
         paths = [provider_resource.MEMORY, provider_resource.POOL, growth.PROOF,
-                 retained_regions.REGION, ROOT / 'verification/tools/run_receipt.py']
+                 retained_regions.REGION, *run_receipt.INPUTS]
         before = {str(path.relative_to(ROOT)): creusot.sha(path) for path in paths}
         receipt = run_receipt.write(ROOT, output,
             {'sources': before, 'staged': staged, 'scope': 'actual staging admission test, not a proof run'})

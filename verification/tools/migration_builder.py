@@ -19,7 +19,7 @@ import creusot_report
 import kani
 import run_receipt
 import tree_migration
-from provider_resource import complete_item
+from rust_source import complete_item
 
 ROOT=kani.ROOT
 PROOFS=ROOT/'verification/proofs/migration-builder'
@@ -288,5 +288,7 @@ def main():
         elif args.action=='body-binding':body_control()
         else:run(args.action)
 if __name__=='__main__':
-    try:main()
+    try:
+        with creusot.cache_lease():
+            main()
     except (RuntimeError,ValueError,KeyError,OSError,subprocess.CalledProcessError,BlockingIOError) as error:print('Migration builder refused:',error,file=sys.stderr);sys.exit(1)
