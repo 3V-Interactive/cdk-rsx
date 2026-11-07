@@ -36,30 +36,31 @@ impl Actual {
     fn count(&self) -> usize {
         self.v.len() + self.q.len() + self.l.len()
     }
-    fn with<R>(&self, place: u8, index: u8, f: impl FnOnce(&Cell) -> R) -> Option<R> {
-        match place % 3 {
-            0 => {
-                if self.v.is_empty() {
-                    None
-                } else {
-                    Some(f(&self.v.get(index as usize % self.v.len()).unwrap()))
-                }
-            }
-            1 => {
-                if self.q.is_empty() {
-                    None
-                } else {
-                    Some(f(&self.q.get(index as usize % self.q.len()).unwrap()))
-                }
-            }
-            _ => {
-                if self.l.is_empty() {
-                    None
-                } else {
-                    Some(f(&self.l[index as usize % self.l.len()]))
-                }
-            }
+    fn with<R>(
+        &self,
+        m: &Sequences,
+        place: u8,
+        index: u8,
+        f: impl FnOnce(&Cell) -> R,
+    ) -> Option<R> {
+        let expected = match place % 3 {
+            0 => &m.v,
+            1 => &m.q,
+            _ => &m.l,
+        };
+        if expected.is_empty() {
+            return None;
         }
+        let at = index as usize % expected.len();
+        let visit = |cell: &Cell| {
+            assert_eq!(identity(cell), expected[at], "selected sequence identity");
+            f(cell)
+        };
+        Some(match place % 3 {
+            0 => visit(&self.v.get(at).unwrap()),
+            1 => visit(&self.q.get(at).unwrap()),
+            _ => visit(&self.l[at]),
+        })
     }
     fn push(&mut self, m: &mut Sequences, place: u8, order: u8, owner: Cell) {
         let key = identity(&owner);
@@ -247,7 +248,11 @@ pub fn run(data: &[u8]) {
                 }
                 1 => {
                     if a.count() < 32 {
-                        if let Some(owner) = a.with(place, index, |cell| cell.share()) {
+                        if let Some(owner) = a.with(&m, place, index, |cell| {
+                            let owner = cell.share();
+                            assert_eq!(identity(&owner), identity(cell));
+                            owner
+                        }) {
                             a.push(&mut m, c, index, owner);
                         }
                     }
@@ -263,28 +268,36 @@ pub fn run(data: &[u8]) {
                     }
                 }
                 4 => {
-                    a.with(place, index, |cell| {
+                    a.with(&m, place, index, |cell| {
                         let key = identity(cell);
                         let mut row = cell.edit();
-                        row.0 = row.0.wrapping_add(c as u64);
-                        cells.get_mut(&key).unwrap().scalar = row.0;
+                        let model = cells.get_mut(&key).unwrap();
+                        assert_eq!(row.0, model.scalar);
+                        model.scalar = model.scalar.wrapping_add(c as u64);
+                        row.0 = model.scalar;
                     });
                 }
                 5 => {
-                    a.with(place, index, |cell| {
+                    a.with(&m, place, index, |cell| {
                         let (blob, p) = new_shared(c, index);
                         let bid = identity(&blob);
                         assert!(blobs.insert(bid, p).is_none());
                         let mut row = cell.edit();
+                        assert_eq!(identity(&row.1), cells[&identity(cell)].blob);
                         hylix::replace(&mut row.1, blob);
                         cells.get_mut(&identity(cell)).unwrap().blob = bid;
                     });
                 }
                 6 => {
                     if a.count() < 32 && cells.len() < 16 {
-                        if let Some((scalar, blob)) = a.with(place, index, |cell| {
+                        if let Some((scalar, blob)) = a.with(&m, place, index, |cell| {
                             let row = cell.read();
-                            (row.0.wrapping_add(c as u64), row.1.share())
+                            let model = &cells[&identity(cell)];
+                            assert_eq!(row.0, model.scalar);
+                            assert_eq!(identity(&row.1), model.blob);
+                            let blob = row.1.share();
+                            assert_eq!(identity(&blob), model.blob);
+                            (model.scalar.wrapping_add(c as u64), blob)
                         }) {
                             let bid = identity(&blob);
                             let owner = Cell::new((scalar, blob));
@@ -299,7 +312,11 @@ pub fn run(data: &[u8]) {
                 }
                 7 => {
                     if anchors.len() < 16 {
-                        if let Some(blob) = a.with(place, index, |cell| cell.read().1.share()) {
+                        if let Some(blob) = a.with(&m, place, index, |cell| {
+                            let blob = cell.read().1.share();
+                            assert_eq!(identity(&blob), cells[&identity(cell)].blob);
+                            blob
+                        }) {
                             let key = identity(&blob);
                             anchors.push((blob, key));
                         }
@@ -312,7 +329,7 @@ pub fn run(data: &[u8]) {
                     }
                 }
                 9 => {
-                    a.with(place, index, |cell| {
+                    a.with(&m, place, index, |cell| {
                         let first = cell.read();
                         let second = cell.read();
                         assert!(cell.try_edit().is_err());
@@ -325,8 +342,10 @@ pub fn run(data: &[u8]) {
                         assert!(cell.try_edit().is_err());
                         let alias = cell.share();
                         hylix::retire(alias);
-                        writer.0 = writer.0.wrapping_add(c as u64);
-                        cells.get_mut(&identity(cell)).unwrap().scalar = writer.0;
+                        let model = cells.get_mut(&identity(cell)).unwrap();
+                        assert_eq!(writer.0, model.scalar);
+                        model.scalar = model.scalar.wrapping_add(c as u64);
+                        writer.0 = model.scalar;
                     });
                 }
                 10 => match c % 4 {
