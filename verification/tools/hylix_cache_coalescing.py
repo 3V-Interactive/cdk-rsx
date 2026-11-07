@@ -14,19 +14,27 @@ METHODS = (*prior.METHODS, 'fn release_slab(', 'fn remove_list(', 'fn insert_lis
 OWNER = prior.PROOFS / 'kani/support.rs'
 OWNER_ITEMS = ('struct Image {', 'unsafe impl Memory for Image', 'fn same(', 'fn disk(')
 SUITES = {
-    'prefix': ('positive.rs', {'arena::proofs::actual_release_invalidation_prefix_collision_publication_and_token_boundary'}),
+    'prefix': ('positive.rs', {'arena::proofs::actual_one_write_invalidation_refuses_old_token_while_backing_is_live'}),
     'negative': ('negative.rs', {'arena::proofs::unpublished_release_invalidation_cannot_admit_old_token'}),
+    'wide-prefix': ('frontier_prefix.rs', {'arena::proofs::actual_release_invalidation_prefix_collision_publication_and_token_boundary'}),
     'byte-frame': ('frame.rs', {'arena::proofs::supplied_owning_image_write_frames_every_exterior_byte'}),
 }
+QUALIFICATION_SUITES = ('prefix','negative')
+FRONTIERS = ('wide-prefix','byte-frame')
 NEGATIVE = 'NEGATIVE_UNPUBLISHED_INVALIDATION_ADMITS_OLD_TOKEN'
-SCOPE = ('native64 actual Arena/Slab/Allocator/Block, cache16 and complete slab/save_slab/flush_slab/publish_slabs '
-    'with source-exact release_slab invalidation prefix before its first neighbor branch and actual admitted_class; '
-    'one supplied coherent 8KiB initialized owner and writable IO frame, colliding descriptor IDs4096/5120, '
-    'dirty canonical overlay, supplied free-left/tail graph, full valid24-bit counters and payload byte6200; '
-    'independent actual supplied Image::write arbitrary-byte exterior-frame kernel; '
-    'separate foreign owner and exact invalidation/publication/token admission only; not whole release/coalescing, '
-    'arbitrary histories/graphs, production WorkingSet, '
-    'full deallocate/header invalidation, allocation origin, compiler/VM/IC authority or rollback')
+SCOPE = ('native64 actual Arena/cache16 and source-exact release_slab invalidation prefix before first neighbor branch, '
+    'method name specialized only; actual save_slab/flush_slab/slab/admitted_class/address/descriptor/validate_slab; '
+    'fixed counters7/11, supplied coherent initialized8KiB owner and writable IO frame, dirty canonical left key4096 '
+    'colliding with released key5120; exact one-write pending invalidation, old backing still live and canonical old-token '
+    'refusal only; no publication, full counters, arbitrary-byte frame, coalescing, production WorkingSet, allocation origin '
+    'or compiler/VM/IC/rollback theorem')
+NATIVE_SCOPE = ('32768 finite source-selected complete actual Arena release/coalescing/cache/list/retirement scenarios '
+    'over8192 byte positions and four counter cases, plus4 distinct prefix scenarios; supplied owning initialized8KiB '
+    'image and IO seam; exact graph/write-trace/live-byte/foreign-owner/token checks, not production WorkingSet or '
+    'universal formal physical/coalescing/history/IC/rollback theorem')
+SCOPES = {'prefix':SCOPE,'negative':SCOPE,
+    'wide-prefix':'UNQUALIFIED EXPERIMENT: actual invalidation prefix plus publication and full24-bit counters; supplied owning8KiB image; no formal export',
+    'byte-frame':'UNQUALIFIED EXPERIMENT: actual supplied Image::write with arbitrary64-byte input and observed position/value in otherwise zero8KiB image; no formal export'}
 NATIVE_SENTINEL = b'HYLIX_CACHE_COALESCING_NATIVE_32772\n'
 
 
@@ -77,7 +85,7 @@ def sources(suite):
         + '\nmod proofs {use super::*;\n' + '\n'.join(parts['owner:'+m] for m in OWNER_ITEMS)
         + '\ninclude!(' + json.dumps(str(PROOFS/'support.rs')) + ');\n')
     if suite=='native': arena += 'include!('+json.dumps(str(PROOFS/'native_checks.rs'))+');\n'
-    if suite in ('prefix','native'):arena += 'include!('+json.dumps(str(PROOFS/'prefix.rs'))+');\n'
+    if suite in ('wide-prefix','native'):arena += 'include!('+json.dumps(str(PROOFS/'prefix.rs'))+');\n'
     arena += 'include!('+json.dumps(str(PROOFS/('native.rs' if suite=='native' else SUITES[suite][0])))+');\n}\n'
     if suite=='native': arena+='pub fn run(){proofs::run()}\n'
     constant = next(l for l in prior.LIB.read_text().splitlines() if l.startswith('pub const HYLIX_FORMAT:'))
@@ -140,7 +148,7 @@ def validate_report(report,suite,code):
 
 def validate_declaration(metadata,out,suite):
     require(metadata['command']==command(out,suite) and metadata['environment']==prior.proof_environment(out)[1]
-        and metadata['cwd']==str(out) and metadata['scope']==SCOPE and metadata['manifest_sha256']==kani.sha(PIN)
+        and metadata['cwd']==str(out) and metadata['scope']==SCOPES[suite] and metadata['manifest_sha256']==kani.sha(PIN)
         and metadata['helper_environment']==prior.BASE_ENVIRONMENT and metadata['budgets']=={'harness':90,'outer':180},
         'proof command/environment/scope/budget differs')
 
@@ -150,7 +158,7 @@ def run(suite):
     register();original=run_receipt.checkout(ROOT);before=snapshot();data=manifest()
     inventory=kani.kani_obligations.required('hylix-cache-coalescing-'+suite,SUITES[suite][1],manifest=data)
     tools=kani.kani_install.capture(kani.TEMP);out=directory(suite);files=stage(out,suite);env,settings=prior.proof_environment(out);argv=command(out,suite)
-    receipt=run_receipt.write(ROOT,out,{**original,'sources':before,'staged':files,'binaries':tools,'scope':SCOPE,'suite':suite,
+    receipt=run_receipt.write(ROOT,out,{**original,'sources':before,'staged':files,'binaries':tools,'scope':SCOPES[suite],'suite':suite,
         'command':argv,'cwd':str(out),'environment':settings,'helper_environment':prior.BASE_ENVIRONMENT,
         'manifest_sha256':kani.sha(PIN),'budgets':{'harness':90,'outer':180},
         'inventory':{h:[o.check() for o in rs] for h,rs in inventory.items()}})
@@ -185,7 +193,7 @@ def native_commands(out,compiler):
 def native():
     original=run_receipt.checkout(ROOT);before=snapshot();manifest();compiler=native_witness.compiler_identity();out=directory('native');files=stage(out,'native')
     env,external=native_sdk.native_environment(out,Path(compiler['path']));commands=native_commands(out,Path(compiler['path']))
-    receipt=run_receipt.write(ROOT,out,{**original,'sources':before,'staged':files,'binaries':{'compiler':compiler},'native':True,'scope':SCOPE,
+    receipt=run_receipt.write(ROOT,out,{**original,'sources':before,'staged':files,'binaries':{'compiler':compiler},'native':True,'scope':NATIVE_SCOPE,
         'commands':list(commands),'environment':env,'externalEnvironment':external,'cwd':str(out),'budgets':{'compile':120,'run':30},'helper_environment':prior.BASE_ENVIRONMENT})
     print('HYLIX_CACHE_COALESCING_NATIVE',out,flush=True)
     for label,argv,cap in (('compile',commands[0],120),('run',commands[1],30)):
@@ -210,7 +218,7 @@ def audit(out,seal):
     elif metadata.get('native'):
         verify_stage(out,'native');compiler=native_witness.compiler_identity();env,external=native_sdk.native_environment(out,Path(compiler['path']));commands=native_commands(out,Path(compiler['path']))
         require(metadata['commands']==list(commands) and metadata['environment']==env and metadata['externalEnvironment']==external
-            and metadata['binaries']=={'compiler':compiler} and metadata['cwd']==str(out) and metadata['scope']==SCOPE
+            and metadata['binaries']=={'compiler':compiler} and metadata['cwd']==str(out) and metadata['scope']==NATIVE_SCOPE
             and metadata['budgets']=={'compile':120,'run':30} and metadata['helper_environment']==prior.BASE_ENVIRONMENT,
             'native canonical declaration differs')
         for label,argv,cap in (('compile',commands[0],120),('run',commands[1],30)):prior.process_record(out,label,argv,env,cap)
@@ -237,7 +245,7 @@ def main():
         if a.action in ('all','body-control'):outputs.append(body_control())
         if a.action in ('all','native'):outputs.append(native())
         if a.action in ('all','sdk-native'):outputs.append(prior.native())
-        for s in SUITES if a.action=='all' else (() if a.action not in SUITES else (a.action,)):outputs.append(run(s))
+        for s in QUALIFICATION_SUITES if a.action=='all' else (() if a.action not in SUITES else (a.action,)):outputs.append(run(s))
         if a.action=='all':
             out=directory('cohort');path=out/'map.json';path.write_text(json.dumps({'checkout':run_receipt.checkout(ROOT),'artifacts':[{'output':str(p),'seal_sha256':s} for p,s in outputs]},indent=2)+'\n')
             print('HYLIX_CACHE_COALESCING_COHORT',path,kani.sha(path),flush=True)

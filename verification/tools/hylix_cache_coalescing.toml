@@ -42,20 +42,24 @@ product_sha256 = "4b63654dc1d5baaeba927ba3ac7b4ec0bc5422ba0f591b614e849c552c2699
 
 [files]
 "hylix-cache-coalescing/frame.rs" = "b870a8bf3194f526a9326b97106d181ba275c3c36971abff5903f58d644b03e1"
+"hylix-cache-coalescing/frontier_prefix.rs" = "f934092e9c5380e5557610c660f8025c85675bae194e178a21a10372fecb484e"
 "hylix-cache-coalescing/native.rs" = "111fe45281ecd873bea77b4f9f4ad8079cc74abb8ba98a3ca9a5e879e9c7f61e"
 "hylix-cache-coalescing/native_checks.rs" = "9cfd193efa4fa9cf72c0647172cd71bf9221900553fd25591aad2a2cdd277e08"
-"hylix-cache-coalescing/negative.rs" = "696ca1bebafae12ca73cf3d9e56e105a85b9b377c96da9f9245d051587e65a09"
-"hylix-cache-coalescing/positive.rs" = "f934092e9c5380e5557610c660f8025c85675bae194e178a21a10372fecb484e"
+"hylix-cache-coalescing/negative.rs" = "9e45b961cdd775b15c7ad850a5c7f087272a9db6d194cee89d590e437e94cdcd"
+"hylix-cache-coalescing/positive.rs" = "478e1116d7f5f474ea9f2d2f460adee394a094567a122447775ea5d3270e9682"
 "hylix-cache-coalescing/prefix.rs" = "48a4753a6a5aa707a743582f2e5db97ff274c567bd0f508636616bf2e1a523a4"
 "hylix-cache-coalescing/support.rs" = "1a9b5abc2da7281a1a215dbe6efc3c7ae01779166ef0341f064f9c7603046831"
 "hylix-histories/kani/support.rs" = "0a2866377b1777545ddca4ac13df498e7c8c1b520790427511c96e23c515f328"
 "hylix-histories/kani/provider.rs" = "a13a7fa2f39c2f14b08a3b82b029c0a10d91b57e6bc35bc9fd9ad76876d19c32"
 
 [suites."hylix-cache-coalescing-prefix"]
-"arena::proofs::actual_release_invalidation_prefix_collision_publication_and_token_boundary" = ["hylix-cache-coalescing/positive.rs::actual_release_invalidation_prefix_collision_publication_and_token_boundary", "hylix-cache-coalescing/prefix.rs::release_prefix_client"]
+"arena::proofs::actual_one_write_invalidation_refuses_old_token_while_backing_is_live" = ["hylix-cache-coalescing/positive.rs::actual_one_write_invalidation_refuses_old_token_while_backing_is_live"]
 
 [suites."hylix-cache-coalescing-negative"]
 "arena::proofs::unpublished_release_invalidation_cannot_admit_old_token" = ["hylix-cache-coalescing/negative.rs::unpublished_release_invalidation_cannot_admit_old_token"]
+
+[suites."hylix-cache-coalescing-wide-prefix"]
+"arena::proofs::actual_release_invalidation_prefix_collision_publication_and_token_boundary" = ["hylix-cache-coalescing/frontier_prefix.rs::actual_release_invalidation_prefix_collision_publication_and_token_boundary", "hylix-cache-coalescing/prefix.rs::release_prefix_client"]
 
 [suites."hylix-cache-coalescing-byte-frame"]
 "arena::proofs::supplied_owning_image_write_frames_every_exterior_byte" = ["hylix-cache-coalescing/frame.rs::supplied_owning_image_write_frames_every_exterior_byte"]

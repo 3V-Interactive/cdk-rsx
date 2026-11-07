@@ -90,5 +90,19 @@ class CacheCoalescingAdmission(unittest.TestCase):
             self.assertIn(p,files)
         for p in h.PROOFS.glob('*.rs'):self.assertIn(p,files)
 
+    def test_exact_positive_negative_twins_and_cover_order(self):
+        positive=(h.PROOFS/'positive.rs').read_text();negative=(h.PROOFS/'negative.rs').read_text()
+        positive=positive.replace('actual_one_write_invalidation_refuses_old_token_while_backing_is_live', 'twin')
+        negative=negative.replace('unpublished_release_invalidation_cannot_admit_old_token', 'twin')
+        positive=positive.replace('is_err(),"ACTUAL_UNPUBLISHED_INVALIDATION_REFUSES_OLD_TOKEN"', 'is_ok(),"NEGATIVE_UNPUBLISHED_INVALIDATION_ADMITS_OLD_TOKEN"')
+        self.assertEqual(positive,negative)
+        self.assertLess(negative.index('kani::cover!'),negative.index('"NEGATIVE_UNPUBLISHED_INVALIDATION_ADMITS_OLD_TOKEN"'))
+        self.assertLess(negative.index('SOURCE_TOKEN_IS_ACTUALLY_ADMITTED_BEFORE_INVALIDATION'),negative.index('arena.release_invalidation_prefix'))
+
+    def test_experimental_frontiers_are_separate_from_default_qualification(self):
+        self.assertEqual(set(h.QUALIFICATION_SUITES),{'prefix','negative'})
+        self.assertEqual(set(h.FRONTIERS),{'wide-prefix','byte-frame'})
+        self.assertFalse(set(h.QUALIFICATION_SUITES)&set(h.FRONTIERS))
+
 
 if __name__=='__main__':unittest.main()
