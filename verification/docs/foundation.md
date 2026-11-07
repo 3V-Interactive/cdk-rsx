@@ -6,7 +6,9 @@ execution witnesses and unproved dependencies. Counts do not measure a
 percentage of CDK correctness. The [memory-integrity map](memory-integrity.md)
 defines the public guarantees; [batch 13](parallel-batch13.md#integration-status)
 records all ten newly reviewed and merged components, with original identities
-and open boundaries. Final combined integration qualification is pending.
+and open boundaries. Fresh combined qualification passes at factory
+`035cbd839`/SDK16; its 65 artifact audits and separate native/tool checks are
+recorded in that report.
 [Batch 12](parallel-batch12.md) is the preceding completed checkpoint;
 [batch 11](parallel-batch11.md) and [batch 10](parallel-batch10.md) preserve
 their earlier results.
@@ -154,7 +156,8 @@ logical contract derives rebuilt indexes, deferred FK validation and compiled
 three-table reverse dispatch from actual source. Real packed Map/Arena/Store,
 owning conversion, type admission, arbitrary graph planning and target publication
 remain open. Every original producer and separate finite native complement is
-recorded in its linked closure; merged source awaits final integration checks.
+recorded in its linked closure; fresh merged-source qualification passes without
+closing the stated physical, ownership or composition frontiers.
 
 ## Dependency order
 

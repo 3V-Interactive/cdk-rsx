@@ -143,7 +143,9 @@ at factory `41ce783eb`/the same SDK pin ran all four existing `hylix_transform`
 tests with the pinned October product compiler. Its ordinary invocation record
 is separate from these four formal/source seals; it is not an additional formal
 export. The earlier August proof-compiler native attempt failed at unsupported
-SDK syntax and supplied no runtime result. Integration reruns native tests under
-the pinned product environment. All physical/totality/callback/root-height
+SDK syntax and supplied no runtime result. The separate
+[fresh integrated run](../parallel-batch13.md#fresh-combined-qualification) at
+factory `035cbd839`/SDK16 passes all four existing transform tests under the
+pinned product environment. All physical/totality/callback/root-height
 frontiers above remain explicit. Reviewed generated output is removed after
 preserving these authored findings.

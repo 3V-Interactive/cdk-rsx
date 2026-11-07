@@ -30,7 +30,8 @@ full allocator histories and complete owning-frame/migration composition remain
 priorities; the local ticket ledger alone grants no whole-page authority.
 
 All ten [batch-13 lanes](parallel-batch13.md#integration-status) are independently
-reviewed and merged; final combined integration qualification is pending. They
+reviewed and merged; fresh combined qualification passes at factory `035cbd839`
+with all 65 artifact audits admitted. They
 add exact ChildMap prefix removal, populated Nyxus slab hooks/selected owning
 reuse, complete projected Minima byte loops, Hylix cache-failure/coalescing joins,
 actual dirty Store guards and recursive logical target construction. Ashroot

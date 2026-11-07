@@ -6,8 +6,8 @@ Authorized on 7 November 2026 from factory
 [risk research](../research/experiments/2026-11-07-after-batch12-risk-priorities/README.md)
 defines the missing guarantees. The original assignments below are work targets;
 the reviewed results and remaining frontiers are recorded under
-[integration status](#integration-status). All ten lanes are merged; final
-combined integration qualification is pending. The runtime-fix counter remains
+[integration status](#integration-status). All ten lanes are merged and the
+fresh combined qualification passes. The runtime-fix counter remains
 **2**, with no SDK/product change in this batch.
 
 | Lane | Target and first new source contract |
@@ -68,10 +68,10 @@ branches and generated output after checking root/SDK state, jobs and leases.
 
 All ten original cohorts were independently reviewed and merged through source
 checkpoint `328327938`. Their qualifications retain the original producer
-identities below. **Fresh combined integration qualification is pending**;
-merging, documentation updates and artifact review do not re-execute the proofs
-or qualify a relocated native build. These results do not establish
-whole-runtime correctness.
+identities below. A separate fresh combined qualification passes at factory
+`035cbd8399b938e955f5cb48c5f970b35c526178` and the unchanged SDK pin above;
+its results are recorded below. These results do not establish whole-runtime
+correctness.
 
 | Lane | Reviewed producer and merge | New checked scope | Remaining frontier |
 | --- | --- | --- | --- |
@@ -96,13 +96,81 @@ Early integration replayed 40 focused runner tests and added enforcement of
 every authored tree-transport file pin; the original B cohort already bound
 those contents through complete source receipts. The integration cache negative
 now starts from bytes coherent with its declared dirty ranges. Its original
-scope/result remains historical; the changed control requires fresh integrated
-qualification. Combined tool tests, relevant native execution, changed controls
-and documentation checks will be recorded separately after the final source
-freeze. Native source-only guards use the clean checkout described in
+scope/result remains historical; the changed control passes fresh integrated
+qualification. Native source-only guards use the clean checkout described in
 [architecture](architecture.md#clean-native-integration-checkout).
 
-No generated evidence is tracked and no product implementation changed; the
-runtime-fix counter remains **2**. Obsolete batch worktrees, branches and generated
-output were removed after root/SDK/job/lease checks; main and the fresh integration
-checkout remain. Final integration qualification is pending.
+## Fresh combined qualification
+
+On 7 November 2026, a clean integration worktree at factory
+`035cbd8399b938e955f5cb48c5f970b35c526178` and SDK
+`16bbcc1f2f4a312631cad3ce74c6b2f044d09cd3` ran all ten components sequentially.
+Each used its existing bounds, budgets, safety checks and complete inventory;
+mutable proof and product caches were private to that checkout. Original worker
+receipts were not reused as fresh executions.
+
+For every component below, run `python3 -B verification/tools/<component>.py all`.
+All commands exited zero. A separate `audit --output <original-directory>
+--seal-sha256 <original-seal>` invocation reconsumed every fresh artifact.
+Admission required the exact per-component population, including all three
+completion-record formats, rather than accepting a native-only subset.
+
+| Component | `all` wall seconds | Audited artifacts |
+| --- | ---: | ---: |
+| `store_childmap` | 126.3 | 5 |
+| `tree_deletion` | 201.2 | 4 |
+| `minima_mapping` | 267.3 | 8 |
+| `migration_builder` | 200.6 | 4 |
+| `store_dirty` | 171.2 | 7 |
+| `working_set_load` | 65.6 | 5 |
+| `nyxus_slabs` | 213.5 | 12 |
+| `hylix_coalescing` | 45.4 | 5 |
+| `ashroot_stable_rows` | 123.5 | 7 |
+| `ashroot_schema_integrity` | 277.6 | 8 |
+
+All **65** artifact audits passed. Positive proof inventories were complete;
+semantic negatives left only their designated failure, and source/erasure/move
+controls rejected as declared. The linked workstream scopes still determine
+which results are deductive, bounded, native or conditional. Artifact counts
+are not counts of independent runtime theorems.
+
+The same checkout separately passed all four existing SDK `hylix_transform`
+tests with the pinned October product compiler, locked/offline dependencies,
+a private target and one test thread. The command was:
+
+```sh
+cargo test --manifest-path cdk-rsx/ver1/Cargo.toml --locked --offline \
+  --target x86_64-unknown-linux-gnu -p cdk-rsx-collections \
+  --test hylix_transform -- --test-threads=1
+```
+
+This finite native complement took 10.5 seconds, including compilation. It
+does not close the builder's physical ownership, callback or totality frontier.
+Factory/SDK identities, tracked source and the product compiler were unchanged
+through qualification. The complete batch run, audits and additional native
+tests took **1,864.8 seconds (31 minutes 5 seconds)**, from 14:46:39 to 15:17:44
+UTC. This measures this batch's workflow, not the entire verification program
+or runtime instruction performance.
+
+In parallel, clean main at the same source passed **1,337 verification-tool
+unit tests**, exit zero, in 482.3 wall seconds (481.629 unittest seconds):
+
+```sh
+PYTHONPATH=verification/tools python3 -B -m unittest discover -f -v \
+  -s verification/tools -p 'test_*.py'
+```
+
+Source remained clean before and after. These are admission/tool regressions,
+separate from the actual proof executions and native witnesses above. Root
+and a separate read-only reviewer checked the original integration summary,
+all 65 seal hashes/audit outcomes, native results and unit log before cleanup.
+Documentation checks pass: 2,197 local links in 366 Markdown files, current
+research indexes and a clean whitespace check.
+
+No product implementation changed and no new runtime defect was confirmed;
+the cumulative runtime-fix counter remains **2**. No new Wasm-size or instruction
+measurement is claimed. All ten worker worktrees, their merged branches, the
+final integration worktree and reviewed run output were removed after
+source/job/lease checks. Only main remains. Host daemons and the shared product
+compiler were untouched. Authored proof sources and scoped findings remain in
+Git; generated evidence does not.
