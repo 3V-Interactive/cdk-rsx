@@ -8,29 +8,29 @@ fn left_rotation<const K:usize,const V:usize>(leaf:bool) {
     let mut image=Image::fresh(parent.clone(),left,right.clone(),outside);
     let (block,after)=Map::<W<K>,W<V>>::strengthen_child(&mut image,Block::id(1),&mut parent,1,right).unwrap();
     let saved_left=image.nodes[1].as_ref().unwrap();
-    assert_eq!(block,Block::id(3),"ROTATE_RETURNS_ORIGINAL_CHILD");
-    assert_eq!((saved_left.count,after.count,parent.count),(minimum,minimum+1,1),"ROTATE_COUNTS");
-    assert_eq!(key::<K,V>(&after,0),key::<K,V>(&before_parent,0),"ROTATE_PARENT_KEY_DOWN");
-    assert_eq!(value::<K,V>(&after,0),value::<K,V>(&before_parent,0),"ROTATE_PARENT_VALUE_DOWN");
+    assert_eq!((block),(Block::id(3)),"ROTATE_RETURNS_ORIGINAL_CHILD");
+    assert_eq!(((saved_left.count,after.count,parent.count)),((minimum,minimum+1,1)),"ROTATE_COUNTS");
+    assert_eq!((key::<K,V>(&after,0)),(key::<K,V>(&before_parent,0)),"ROTATE_PARENT_KEY_DOWN");
+    assert_eq!((value::<K,V>(&after,0)),(value::<K,V>(&before_parent,0)),"ROTATE_PARENT_VALUE_DOWN");
     for i in 0..minimum {
-        assert_eq!(key::<K,V>(&after,i+1),key::<K,V>(&before_right,i),"ROTATE_OLD_KEY_SHIFTED");
-        assert_eq!(value::<K,V>(&after,i+1),value::<K,V>(&before_right,i),"ROTATE_OLD_VALUE_SHIFTED");
-        assert_eq!(key::<K,V>(saved_left,i),key::<K,V>(&before_left,i),"ROTATE_LEFT_KEY_FRAME");
-        assert_eq!(value::<K,V>(saved_left,i),value::<K,V>(&before_left,i),"ROTATE_LEFT_VALUE_FRAME");
+        assert_eq!((key::<K,V>(&after,i+1)),(key::<K,V>(&before_right,i)),"ROTATE_OLD_KEY_SHIFTED");
+        assert_eq!((value::<K,V>(&after,i+1)),(value::<K,V>(&before_right,i)),"ROTATE_OLD_VALUE_SHIFTED");
+        assert_eq!((key::<K,V>(saved_left,i)),(key::<K,V>(&before_left,i)),"ROTATE_LEFT_KEY_FRAME");
+        assert_eq!((value::<K,V>(saved_left,i)),(value::<K,V>(&before_left,i)),"ROTATE_LEFT_VALUE_FRAME");
     }
-    assert_eq!(key::<K,V>(&parent,0),key::<K,V>(&before_left,minimum),"ROTATE_LEFT_KEY_UP");
-    assert_eq!(value::<K,V>(&parent,0),value::<K,V>(&before_left,minimum),"ROTATE_LEFT_VALUE_UP");
+    assert_eq!((key::<K,V>(&parent,0)),(key::<K,V>(&before_left,minimum)),"ROTATE_LEFT_KEY_UP");
+    assert_eq!((value::<K,V>(&parent,0)),(value::<K,V>(&before_left,minimum)),"ROTATE_LEFT_VALUE_UP");
     if !leaf {
-        assert_eq!(child::<K,V>(&after,0),child::<K,V>(&before_left,minimum+1),"ROTATE_LAST_CHILD_TRANSFER");
+        assert_eq!((child::<K,V>(&after,0)),(child::<K,V>(&before_left,minimum+1)),"ROTATE_LAST_CHILD_TRANSFER");
         for i in 0..=minimum {
-            assert_eq!(child::<K,V>(&after,i+1),child::<K,V>(&before_right,i),"ROTATE_OLD_CHILD_SHIFTED");
-            assert_eq!(child::<K,V>(saved_left,i),child::<K,V>(&before_left,i),"ROTATE_LEFT_CHILD_FRAME");
+            assert_eq!((child::<K,V>(&after,i+1)),(child::<K,V>(&before_right,i)),"ROTATE_OLD_CHILD_SHIFTED");
+            assert_eq!((child::<K,V>(saved_left,i)),(child::<K,V>(&before_left,i)),"ROTATE_LEFT_CHILD_FRAME");
         }
     }
-    assert_eq!(&after.bytes[2..8],&before_right.bytes[2..8],"ROTATE_CHILD_HEADER_FRAME");
-    assert_eq!(&parent.bytes[2..8],&before_parent.bytes[2..8],"ROTATE_PARENT_HEADER_FRAME");
-    assert_eq!(image.nodes[3].as_ref().unwrap().bytes,before_outside.bytes,"ROTATE_EXTERIOR_FRAME");
-    assert_eq!(image.released,[false;4],"ROTATE_RELEASES_NO_NODE");
+    assert_eq!((&after.bytes[2..8]),(&before_right.bytes[2..8]),"ROTATE_CHILD_HEADER_FRAME");
+    assert_eq!((&parent.bytes[2..8]),(&before_parent.bytes[2..8]),"ROTATE_PARENT_HEADER_FRAME");
+    assert_eq!((image.nodes[3].as_ref().unwrap().bytes),(before_outside.bytes),"ROTATE_EXTERIOR_FRAME");
+    assert_eq!((image.released),([false;4]),"ROTATE_RELEASES_NO_NODE");
 }
 fn merge_collapse<const K:usize,const V:usize>(leaf:bool,index:usize) {
     let mut parent=node::<K,V>(1,false); children::<K,V>(&mut parent,&[2,3]);
@@ -46,28 +46,28 @@ fn merge_collapse<const K:usize,const V:usize>(leaf:bool,index:usize) {
     // A supplied leaf-miss relation removes no row; this calls the actual
     // collapse body after the actual strengthen/merge has emptied the root.
     map.collapse_root(&mut image,&parent).unwrap();
-    assert_eq!(block,Block::id(2),"MERGE_RETURNS_LEFT_BLOCK");
-    assert_eq!((parent.count,after.count),(0,minimum*2+1),"MERGE_COUNTS");
-    assert_eq!((map.root,map.len),(Block::id(2),(minimum*2+1) as u64),"COLLAPSE_PRESERVES_MISS_LENGTH");
+    assert_eq!((block),(Block::id(2)),"MERGE_RETURNS_LEFT_BLOCK");
+    assert_eq!(((parent.count,after.count)),((0,minimum*2+1)),"MERGE_COUNTS");
+    assert_eq!(((map.root,map.len)),((Block::id(2),(minimum*2+1) as u64)),"COLLAPSE_PRESERVES_MISS_LENGTH");
     for i in 0..minimum {
-        assert_eq!(key::<K,V>(&after,i),key::<K,V>(&before_left,i),"MERGE_LEFT_KEY");
-        assert_eq!(value::<K,V>(&after,i),value::<K,V>(&before_left,i),"MERGE_LEFT_VALUE");
-        assert_eq!(key::<K,V>(&after,minimum+1+i),key::<K,V>(&before_right,i),"MERGE_RIGHT_KEY");
-        assert_eq!(value::<K,V>(&after,minimum+1+i),value::<K,V>(&before_right,i),"MERGE_RIGHT_VALUE");
+        assert_eq!((key::<K,V>(&after,i)),(key::<K,V>(&before_left,i)),"MERGE_LEFT_KEY");
+        assert_eq!((value::<K,V>(&after,i)),(value::<K,V>(&before_left,i)),"MERGE_LEFT_VALUE");
+        assert_eq!((key::<K,V>(&after,minimum+1+i)),(key::<K,V>(&before_right,i)),"MERGE_RIGHT_KEY");
+        assert_eq!((value::<K,V>(&after,minimum+1+i)),(value::<K,V>(&before_right,i)),"MERGE_RIGHT_VALUE");
     }
-    assert_eq!(key::<K,V>(&after,minimum),key::<K,V>(&before_parent,0),"MERGE_SEPARATOR_KEY");
-    assert_eq!(value::<K,V>(&after,minimum),value::<K,V>(&before_parent,0),"MERGE_SEPARATOR_VALUE");
+    assert_eq!((key::<K,V>(&after,minimum)),(key::<K,V>(&before_parent,0)),"MERGE_SEPARATOR_KEY");
+    assert_eq!((value::<K,V>(&after,minimum)),(value::<K,V>(&before_parent,0)),"MERGE_SEPARATOR_VALUE");
     if !leaf {
         for i in 0..=minimum {
-            assert_eq!(child::<K,V>(&after,i),child::<K,V>(&before_left,i),"MERGE_LEFT_CHILD");
-            assert_eq!(child::<K,V>(&after,minimum+1+i),child::<K,V>(&before_right,i),"MERGE_RIGHT_CHILD");
+            assert_eq!((child::<K,V>(&after,i)),(child::<K,V>(&before_left,i)),"MERGE_LEFT_CHILD");
+            assert_eq!((child::<K,V>(&after,minimum+1+i)),(child::<K,V>(&before_right,i)),"MERGE_RIGHT_CHILD");
         }
     }
-    assert_eq!(&after.bytes[2..8],&before_left.bytes[2..8],"MERGE_HEADER_FRAME");
-    assert_eq!(image.released,[true,false,true,false],"MERGE_COLLAPSE_EXACT_RELEASES");
+    assert_eq!((&after.bytes[2..8]),(&before_left.bytes[2..8]),"MERGE_HEADER_FRAME");
+    assert_eq!((image.released),([true,false,true,false]),"MERGE_COLLAPSE_EXACT_RELEASES");
     assert!(image.nodes[0].is_none() && image.nodes[2].is_none(),"MERGE_COLLAPSE_REMOVES_RETIRED_NODES");
-    assert_eq!(image.nodes[1].as_ref().unwrap().bytes,after.bytes,"MERGE_PUBLISHES_EXACT_BYTES");
-    assert_eq!(image.nodes[3].as_ref().unwrap().bytes,before_outside.bytes,"MERGE_EXTERIOR_FRAME");
+    assert_eq!((image.nodes[1].as_ref().unwrap().bytes),(after.bytes),"MERGE_PUBLISHES_EXACT_BYTES");
+    assert_eq!((image.nodes[3].as_ref().unwrap().bytes),(before_outside.bytes),"MERGE_EXTERIOR_FRAME");
 }
 
 #[cfg_attr(kani,kani::proof)]
