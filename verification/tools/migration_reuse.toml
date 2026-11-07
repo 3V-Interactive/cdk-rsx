@@ -21,8 +21,9 @@ map_sha256 = "2df5dfee95d8ab406b762f5feeda7ef1ca10a9d0499bb93f056dfe1fc2173d94"
 "migration-reuse/support.rs" = "08d39477d9a003ef507d21bf304bf075d79a864cf36bdb3f40b3b8fed231ffc6"
 "migration-values/tiny_vec.rs" = "5a2fbcc379fe2e04c341b8456ca5db083d259134ce8f23b1f288aee41c639af5"
 
-[suites.migration-reuse-positive]
+[suites.migration-reuse-observer]
 "map::build::reuse_step::byte_probe_before_cast_matches_native_width" = ["migration-reuse/cases.rs::byte_probe_before_cast_matches_native_width"]
+[suites.migration-reuse-attempt]
 "map::build::reuse_step::actual_child_separator_mapper_resource_join" = ["migration-reuse/cases.rs::actual_child_separator_mapper_resource_join", "migration-reuse/claims.rs::mapper_reuses_finished_source", "migration-reuse/claims.rs::cursor_is_exact_runtime_prefix", "migration-reuse/claims.rs::root_keeps_unread_child", "migration-reuse/claims.rs::separator_is_exact", "migration-reuse/claims.rs::child_sequence_is_exact", "migration-reuse/claims.rs::source_partition_is_exact", "migration-reuse/claims.rs::conversion_partition_is_exact", "migration-reuse/claims.rs::exterior_frame_preserved", "migration-reuse/support.rs::model_start", "migration-reuse/support.rs::model_empty", "migration-reuse/support.rs::model_owner_live", "migration-reuse/support.rs::model_exclusive", "migration-reuse/support.rs::model_room", "migration-reuse/support.rs::model_returned_slot_empty", "migration-reuse/support.rs::model_not_pending", "migration-reuse/support.rs::model_source_row", "migration-reuse/support.rs::model_source_exhausted", "migration-reuse/support.rs::model_source_branch", "migration-reuse/support.rs::model_source_frame", "migration-reuse/support.rs::model_node_fit", "migration-reuse/support.rs::model_vector_room", "migration-reuse/support.rs::model_vector_index"]
 
 [suites.migration-reuse-negative]

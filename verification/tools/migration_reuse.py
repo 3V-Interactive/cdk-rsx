@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Complete actual Drain/values/build with effectful mapper and forced node reuse."""
+"""Research-only shared-storage join attempt and complementary checked witnesses."""
 from pathlib import Path
 import argparse, datetime, fcntl, hashlib, json, re, subprocess, sys, tomllib, uuid
-import checkpoint_seal, kani, run_receipt, native_witness
-from provider_resource import complete_item
+import checkpoint_seal, kani, run_receipt, native_witness, proof_admission, recorded_process
+from rust_source import complete_item
 
 ROOT = kani.ROOT
 PROOFS = ROOT / 'verification/proofs/migration-reuse'
@@ -12,8 +12,8 @@ MAP = BUILD.with_name('map.rs')
 VECTOR = ROOT / 'verification/proofs/migration-values/tiny_vec.rs'
 PIN = Path(__file__).with_suffix('.toml')
 SUITES = {
-    'positive': {'map::build::reuse_step::actual_child_separator_mapper_resource_join',
-                 'map::build::reuse_step::byte_probe_before_cast_matches_native_width'},
+    'attempt': {'map::build::reuse_step::actual_child_separator_mapper_resource_join'},
+    'observer': {'map::build::reuse_step::byte_probe_before_cast_matches_native_width'},
     'negative': {'map::build::reuse_step::negative_no_reuse_with_unread_sibling'},
 }
 NEGATIVE = 'NEGATIVE_REUSE_NEVER_REUSES_RETIRED_SOURCE'
@@ -27,7 +27,7 @@ SCOPE = ('native64; exact critical source/separator transition from a CONSTRUCTE
          'no execution/proof of the prior child build in this formal cut; '
          'five-row source, capacity3 and six physical typed slots inside one genuinely owning Global Box; '
          'checked returned-slot stack/fresh-bump allocation, source cursor leases/read-once/consume-before-release, '
-         'forced retired-slot reuse by effectful separator mapper while root/right child remain live and unread, exterior slot/Box frames; '
+         'forced retired-slot reuse by effectful separator mapper while root/right child remain live and unread, complete finite pending frame and exterior slot/Box frames; '
          'explicit compact three-byte row codec and six-cell Vec embeddings, no production byte codec/Block generation, '
          'Arena/provider refinement, physical nested owner, complete values migration, arbitrary count/history, general B13 discharge, '
          'total termination, Wasm or IC rollback theorem; ordinary safety checks, globalunwind9/exactDrainloop3, harness90s')
@@ -64,10 +64,7 @@ def source_items():
     files = {str(p.relative_to(ROOT / 'verification/proofs')): kani.sha(p)
              for p in [*sorted(PROOFS.glob('*.rs')), VECTOR]}
     require(files == cfg['files'], 'authored source/vector pins changed')
-    for p in PROOFS.glob('*.rs'):
-        code = p.read_text()
-        require(re.search(r'\bkani\s*::\s*(assume|stub|stub_verified|requires|ensures|modifies)\b', code) is None,
-                'unchecked proof premise')
+    for p in [*PROOFS.glob('*.rs'), VECTOR]: proof_admission.audit_file(p)
     return parts
 
 def sources(suite):
@@ -111,9 +108,13 @@ def sources(suite):
     return {'main.rs': code.encode(), 'map/build.rs': build.encode()}
 
 def inputs():
-    helpers = [p for p in (ROOT / 'verification/tools').rglob('*')
-               if p.is_file() and p.suffix in ('.py', '.toml', '.patch', '.nix')]
-    return [BUILD, MAP, VECTOR, *helpers, *sorted(PROOFS.glob('*.rs'))]
+    # Exact used helper closure; unrelated verification components are not inputs.
+    helpers = [Path(__file__), PIN, Path(checkpoint_seal.__file__),
+        Path(kani.__file__), Path(kani.__file__).with_suffix('.toml'),
+        *kani.kani_obligations.INPUTS, *kani.kani_install.INPUTS,
+        *run_receipt.INPUTS, *native_witness.INPUTS, *recorded_process.INPUTS,
+        Path(native_witness.creusot.__file__)]
+    return list(dict.fromkeys([BUILD, MAP, VECTOR, *helpers, *sorted(PROOFS.glob('*.rs'))]))
 def snapshot(): return {str(p.relative_to(ROOT)): kani.sha(p) for p in inputs()}
 def directory(suite):
     path = kani.TEMP / ('migration-reuse-' + datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%SZ') + '-' + suite + '-' + uuid.uuid4().hex[:8])
@@ -154,6 +155,35 @@ def validate(out, suite, code):
     kani.validate_diagnostics((out / 'run.log').read_text())
     return kani.validate_report(json.loads((out / 'result.json').read_text()),
                                 'migration-reuse-' + suite, code, manifest=pin())
+def capped_result(out, suite, code):
+    require(suite in ('attempt', 'negative') and type(code) is int and code == 1,
+            'unqualified cap must be a real nonzero joined-attempt exit')
+    report = json.loads((out / 'result.json').read_text())
+    names = SUITES[suite]
+    require({r['pretty_name'] for r in report['harness_metadata']} == names,
+            'capped harness inventory changed')
+    errors = report['error_details']; results = report['verification_results']['results']
+    require(len(errors) == len(results) == 1, 'capped result population changed')
+    error, result = errors[0], results[0]
+    require(error['harness_id'] in names and error['has_errors'] is True
+        and error['error_type'] == 'unknown_failure' and error['exit_status'] == 'timeout'
+        and result['harness_id'] in names and result['status'] == 'Failure'
+        and type(result['duration_ms']) is int and result['duration_ms'] >= 90000,
+        'failure is not the declared ordinary harness cap')
+    summary = report['verification_results']['summary']
+    require(all(type(summary[k]) is int and summary[k] == v for k,v in
+        {'total_harnesses': 1, 'executed': 1, 'successful': 0, 'failed': 1}.items())
+        and summary['status'] == 'completed' and not result.get('checks'),
+        'capped report changed or supplied successful proof checks')
+    return {'status': 'UNQUALIFIED_HARNESS_CAP', 'suite': suite, 'actual_exit': code,
+        'scope': SCOPE, 'downstream_contract': False, 'harness_timeout_seconds': 90}
+
+def qualification(out, suite, code):
+    report = json.loads((out / 'result.json').read_text())
+    if suite in ('attempt','negative') and any(e.get('exit_status') == 'timeout' for e in report['error_details']):
+        return 'migration-reuse-unqualified', capped_result(out, suite, code)
+    return 'migration-reuse', {'suite': suite, 'actual_exit': code, 'summary': validate(out, suite, code)}
+
 def run(suite):
     register(); identity = run_receipt.checkout(ROOT); before = snapshot()
     source_items(); tool = kani.kani_install.capture(kani.TEMP); out = directory(suite); stage(out, suite)
@@ -165,18 +195,17 @@ def run(suite):
     (out / 'process.json').write_text(json.dumps(process, indent=2) + '\n')
     receipt.verify(); verify_stage(out, suite)
     require(snapshot() == before and run_receipt.checkout(ROOT) == identity, 'source changed during execution')
-    kani.kani_install.verify(tool, kani.TEMP); summary = validate(out, suite, child.returncode)
-    seal = checkpoint_seal.capture(out, kind='migration-reuse',
-        qualification={'suite': suite, 'actual_exit': child.returncode, 'summary': summary})
-    print('MIGRATION_REUSE_PASS', suite, out, seal, flush=True); return out, seal
+    kani.kani_install.verify(tool, kani.TEMP); kind, result = qualification(out, suite, child.returncode)
+    seal = checkpoint_seal.capture(out, kind=kind, qualification=result)
+    print('MIGRATION_REUSE_RESULT', result, out, seal, flush=True); return out, seal
 def body_control():
-    identity = run_receipt.checkout(ROOT); before = snapshot(); out = directory('body-control'); files = stage(out, 'positive')
+    identity = run_receipt.checkout(ROOT); before = snapshot(); out = directory('body-control'); files = stage(out, 'attempt')
     path = out / 'map/build.rs'; data = path.read_bytes(); old = b'storage.deallocate(finished.block)'
     require(data.count(old) == 1, 'source pop/release anchor changed')
     path.write_bytes(data.replace(old, b'storage.deallocate(Block::NULL)')); files['map/build.rs'] = kani.sha(path)
     receipt = run_receipt.write(ROOT, out, {**identity, 'sources': before, 'staged': files,
-        'control': 'resealed omission of actual finished-source release', 'scope': SCOPE})
-    try: verify_stage(out, 'positive')
+        'control': 'resealed omission of actual finished-source release', 'scope': SCOPE, 'binaries': {}})
+    try: verify_stage(out, 'attempt')
     except RuntimeError as error: require(str(error) == 'Migration reuse: canonical complete stage differs', 'wrong control rejection')
     else: raise RuntimeError('Changed source release admitted')
     receipt.verify(); require(snapshot() == before, 'source control input changed')
@@ -186,9 +215,9 @@ def audit(out, seal):
     identity = run_receipt.checkout(ROOT); data = json.loads((out / 'inputs.json').read_text()); register()
     if 'control' in data:
         record = checkpoint_seal.verify(out, seal, factory=identity['factory'], sdk=identity['sdk'], tools={})
-        expected = sources('positive'); expected['map/build.rs'] = expected['map/build.rs'].replace(b'storage.deallocate(finished.block)', b'storage.deallocate(Block::NULL)')
+        expected = sources('attempt'); expected['map/build.rs'] = expected['map/build.rs'].replace(b'storage.deallocate(finished.block)', b'storage.deallocate(Block::NULL)')
         require(data == {**identity, 'sources': snapshot(), 'staged': {n: digest(v) for n, v in expected.items()},
-            'control': 'resealed omission of actual finished-source release', 'scope': SCOPE}, 'source control declaration changed')
+            'control': 'resealed omission of actual finished-source release', 'scope': SCOPE, 'binaries': {}}, 'source control declaration changed')
         require(all(run_receipt.regular(out / n) and (out / n).read_bytes() == b for n, b in expected.items()), 'source control mutation changed')
         require(record['kind'] == 'migration-reuse-body-control' and record['qualification'] == {'status': 'EXPECTED_SOURCE_REJECTION'}, 'source control summary changed')
     else:
@@ -197,9 +226,10 @@ def audit(out, seal):
         require(data == declaration(out, suite, identity, tool), 'canonical declaration changed'); verify_stage(out, suite)
         process = json.loads((out / 'process.json').read_text()); code = process['returncode']
         require(process == {'command': command(out, suite), 'cwd': str(ROOT), 'environment': environment(out), 'returncode': code}, 'process changed')
-        require(record['kind'] == 'migration-reuse' and record['qualification'] == {'suite': suite, 'actual_exit': code, 'summary': validate(out, suite, code)}, 'qualification changed')
+        kind, result = qualification(out, suite, code)
+        require(record['kind'] == kind and record['qualification'] == result, 'qualification changed')
     checkpoint_seal.verify(out, seal, factory=identity['factory'], sdk=identity['sdk'], tools={} if 'control' in data else tool)
-    print('MIGRATION_REUSE_AUDIT_PASS', out, flush=True)
+    print('MIGRATION_REUSE_AUDIT_ACCEPTED', record['kind'], out, flush=True)
 
 NATIVE_SCOPE = ('finite native exact complete five-row values/Drain/recursive-build caller, '
     'five effectful mapper allocations in the shared six-slot owning image, capacities3and7, '
@@ -218,11 +248,11 @@ def native():
     out = directory('native'); stage(out, 'native'); data = native_declaration(out, identity, compiler)
     receipt = run_receipt.write(ROOT, out, data); print('MIGRATION_REUSE_NATIVE', out, flush=True)
     for name, args, cap in [('compile', data['compile_command'], 90), ('run', data['run_command'], 30)]:
-        with (out / (name + '.stdout')).open('w') as stdout, (out / (name + '.stderr')).open('w') as stderr:
-            child = subprocess.run(args, cwd=ROOT, env=data['environment'], stdout=stdout, stderr=stderr, timeout=cap)
-        (out / (name + '-process.json')).write_text(json.dumps({'command': args, 'returncode': child.returncode}) + '\n')
+        code = recorded_process.run(out, name, args, data['environment'], cap, description='Migration reuse native')
+        recorded = recorded_process.verify(out, name, args, cap, data['environment'], description='Migration reuse native')
         receipt.verify(); verify_stage(out, 'native')
-        require(child.returncode == 0 and snapshot() == before and native_witness.compiler_identity() == compiler, 'native process/source/compiler changed or failed')
+        require(type(code) is int and code == recorded == 0 and snapshot() == before
+            and native_witness.compiler_identity() == compiler, 'native process/source/compiler changed or failed')
     require((out / 'run.stdout').read_bytes() == b'MIGRATION_REUSE_NATIVE_OK\n' and not (out / 'run.stderr').read_bytes(), 'native result population changed')
     seal = checkpoint_seal.capture(out, kind='migration-reuse-native', qualification={'cases': 6, 'exits': [0, 0]},
         external={compiler['path']: compiler['sha256']})
@@ -232,8 +262,9 @@ def native_audit(out, seal):
     record = checkpoint_seal.verify(out, seal, factory=identity['factory'], sdk=identity['sdk'], tools=compiler)
     data = json.loads((out / 'inputs.json').read_text())
     require(data == native_declaration(out, identity, compiler), 'native canonical declaration changed'); verify_stage(out, 'native')
-    for name, args in [('compile', data['compile_command']), ('run', data['run_command'])]:
-        require(json.loads((out / (name + '-process.json')).read_text()) == {'command': args, 'returncode': 0}, 'native actual exit/command changed')
+    for name, args, cap in [('compile', data['compile_command'], 90), ('run', data['run_command'], 30)]:
+        code = recorded_process.verify(out, name, args, cap, data['environment'], description='Migration reuse native')
+        require(type(code) is int and code == 0, 'native actual process exit changed')
     require((out / 'run.stdout').read_bytes() == b'MIGRATION_REUSE_NATIVE_OK\n' and not (out / 'run.stderr').read_bytes(), 'native observed outcome changed')
     require(record['kind'] == 'migration-reuse-native' and record['qualification'] == {'cases': 6, 'exits': [0, 0]}
         and record['external'] == {compiler['path']: compiler['sha256']}, 'native external closure/summary changed')

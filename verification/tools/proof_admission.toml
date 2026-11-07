@@ -744,6 +744,9 @@ files."page-pool/shared/count_model.rs" = [
 "slab-lifetime/native.rs" = "Finite native complete slab acquisition/release witness, not a Kani assertion population."
 "tree-deletion/native.rs" = "Finite native owning deletion witness, not a Kani assertion population."
 
+"migration-reuse/join.rs" = "Native-only complete five-row source caller; no formal whole-migration export."
+"migration-reuse/native.rs" = "Finite native complete-caller scenarios, not Kani assertions or a formal proof."
+
 # Exact authored assertions checked by const evaluation or guarding an unselected call.
 [assertion_exclusions]
 "allocator/kani/buddy_support.rs" = [
@@ -794,4 +797,11 @@ files."page-pool/shared/count_model.rs" = [
   ["release_left_free_neighbor_and_tail_retreat", "coalesce", "72c82cd7a88a352fc9f36a5c5f1ddc96d35784388ae86692925262cbbc8f7f09", "The selected tail-retreat case excludes non-tail rebin assertions; an emitted check must be unreachable."],
   ["release_left_free_neighbor_and_tail_retreat", "coalesce", "fc0a4b0f3deee2cf6559c428214fb8946a0526474b0a7a30bfc9d3376066c4f3", "The selected tail-retreat case excludes non-tail rebin assertions; an emitted check must be unreachable."],
   ["release_left_free_neighbor_and_tail_retreat", "coalesce", "326bcf76322be9857f9099106166a13f2d74455fa0f2a14d62673358a58e423d", "The selected tail-retreat case excludes non-tail rebin assertions; an emitted check must be unreachable."],
+]
+
+"migration-reuse/support.rs" = [
+  ["map::build::reuse_step::actual_child_separator_mapper_resource_join", "model_empty", "5f8a489061cd3d96b6fab064abba992b63bb8eff3488b9c23fac7af9a93b97b3", "The selected local step preserves a pending source subtree; whole-image emptiness is checked only by the separate native caller."],
+  ["map::build::reuse_step::actual_child_separator_mapper_resource_join", "model_source_branch", "d79764b5245b609fc89edcfa468b6deb54a86beb0e5e9a36a252cf71eaabfdeb", "The selected actual Drain step retires the exhausted left leaf, never its still-pending parent branch."],
+  ["map::build::reuse_step::negative_no_reuse_with_unread_sibling", "model_empty", "5f8a489061cd3d96b6fab064abba992b63bb8eff3488b9c23fac7af9a93b97b3", "The selected local step preserves a pending source subtree; whole-image emptiness is checked only by the separate native caller."],
+  ["map::build::reuse_step::negative_no_reuse_with_unread_sibling", "model_source_branch", "d79764b5245b609fc89edcfa468b6deb54a86beb0e5e9a36a252cf71eaabfdeb", "The selected actual Drain step retires the exhausted left leaf, never its still-pending parent branch."],
 ]

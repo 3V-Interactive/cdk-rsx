@@ -9,7 +9,7 @@ class MigrationReuseAdmission(unittest.TestCase):
         temp = tempfile.TemporaryDirectory(dir=m.kani.TEMP)
         self.addCleanup(temp.cleanup); self.out = Path(temp.name)
     def test_complete_production_builder_and_drain_retained(self):
-        parts = m.source_items(); stage = m.sources('positive')
+        parts = m.source_items(); stage = m.sources('attempt')
         restored = stage['map/build.rs'].decode().replace('use crate::std;\n', '', 1)
         self.assertEqual(restored[:len(m.BUILD.read_text())], m.BUILD.read_text())
         self.assertIn('mod reuse_step', restored[len(m.BUILD.read_text()):])
@@ -22,11 +22,11 @@ class MigrationReuseAdmission(unittest.TestCase):
         counts = {suite: [len(v) for v in m.kani.kani_obligations.required(
             'migration-reuse-' + suite, hs, manifest=m.pin()).values()]
             for suite, hs in m.SUITES.items()}
-        self.assertEqual(counts, {'positive': [2, 22], 'negative': [21]})
+        self.assertEqual(counts, {'attempt': [22], 'observer': [2], 'negative': [21]})
     def test_actual_finished_source_release_cannot_be_resealed(self):
-        m.stage(self.out, 'positive'); p = self.out / 'map/build.rs'
+        m.stage(self.out, 'attempt'); p = self.out / 'map/build.rs'
         p.write_bytes(p.read_bytes().replace(b'storage.deallocate(finished.block)', b'storage.deallocate(Block::NULL)'))
-        with self.assertRaisesRegex(RuntimeError, 'canonical complete stage differs'): m.verify_stage(self.out, 'positive')
+        with self.assertRaisesRegex(RuntimeError, 'canonical complete stage differs'): m.verify_stage(self.out, 'attempt')
     def test_model_and_old_vector_are_explicit_pinned_inputs(self):
         self.assertIn(m.VECTOR, m.inputs())
         original = m.kani.sha
@@ -40,11 +40,31 @@ class MigrationReuseAdmission(unittest.TestCase):
             with patch.dict(os.environ, {'RUSTC_WRAPPER': 'poison', 'RUSTFLAGS': 'poison'}): self.assertEqual(env, m.environment(self.out))
         self.assertNotIn('RUSTC_WRAPPER', env)
     def test_normal_kani_budget_and_safety_remain(self):
-        command = m.command(self.out, 'positive')
+        command = m.command(self.out, 'attempt')
         self.assertEqual(command[command.index('--harness-timeout') + 1], '90s')
         self.assertFalse(any(v.startswith('--no-') for v in command))
         self.assertIn('#[kani::unwind(9)]', (m.PROOFS / 'cases.rs').read_text())
         self.assertEqual(command[-3:], ['--cbmc-args', '--unwindset', m.DRAIN_LOOP + ':3'])
+    def test_common_admission_closure_is_captured(self):
+        self.assertTrue(set(m.proof_admission.INPUTS) <= set(m.inputs()))
+        self.assertTrue(set(m.recorded_process.INPUTS) <= set(m.inputs()))
+        self.assertNotIn(m.ROOT / 'verification/tools/ashroot_planner.py', m.inputs())
+    def test_cap_is_explicitly_unqualified_and_requires_real_timeout(self):
+        import json
+        name = next(iter(m.SUITES['attempt']))
+        report = {'harness_metadata': [{'pretty_name': name}],
+            'error_details': [{'harness_id': name, 'has_errors': True, 'error_type': 'unknown_failure', 'exit_status': 'timeout'}],
+            'verification_results': {'results': [{'harness_id': name, 'status': 'Failure', 'duration_ms': 90001, 'checks': []}],
+                'summary': {'total_harnesses': 1, 'executed': 1, 'successful': 0, 'failed': 1, 'status': 'completed'}}}
+        (self.out / 'result.json').write_text(json.dumps(report))
+        status = m.capped_result(self.out, 'attempt', 1)
+        self.assertEqual(status['status'], 'UNQUALIFIED_HARNESS_CAP')
+        self.assertIs(status['downstream_contract'], False)
+        for code in [True, False, 0, 2, -15]:
+            with self.subTest(code=code), self.assertRaises(RuntimeError): m.capped_result(self.out, 'attempt', code)
+        report['error_details'][0]['exit_status'] = 'error'
+        (self.out / 'result.json').write_text(json.dumps(report))
+        with self.assertRaises(RuntimeError): m.capped_result(self.out, 'attempt', 1)
     def test_unknown_suite_is_rejected(self):
         with self.assertRaisesRegex(RuntimeError, 'unknown suite'): m.sources('unreviewed')
 
