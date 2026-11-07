@@ -77,13 +77,14 @@ def write_body(text):
     text=text.replace('let memory = &mut self.memory;', '''let memory = &mut self.memory;
         let start = snapshot!(at@);
         let payload = snapshot!(bytes@);
-        let before = snapshot!(memory.bytes@);''')
+        let before = snapshot!(memory.bytes@);
+        let owner = snapshot!(memory.bytes);''')
     text=text.replace('while !bytes.is_empty() {','''#[invariant(at@ + bytes@.len() == *start + payload.len())]
         #[invariant(*start <= at@ && at@ <= authority.linear@.len()*BLOCK_BYTES@)]
         #[invariant(bytes@ == (*payload).subsequence(at@-*start,payload.len()))]
         #[invariant(model::valid(authority.linear@,memory.bytes@.len()))]
         #[invariant(model::written(*before,memory.bytes@,authority.linear@,*start,*payload,at@-*start))]
-        #[invariant(^memory.bytes == ^self.memory.bytes)]
+        #[invariant(^memory.bytes == ^*owner)]
         #[variant(bytes@.len())]
         while !bytes.is_empty() {''')
     anchor='memory\n                .write(page.physical * BLOCK_BYTES + offset, &bytes[..len])\n                .unwrap();'
