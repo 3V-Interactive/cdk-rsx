@@ -5,8 +5,10 @@ This map separates checked source contracts, supplied/imported laws, finite
 execution witnesses and unproved dependencies. Counts do not measure a
 percentage of CDK correctness. The [memory-integrity map](memory-integrity.md)
 defines the public guarantees; [batch 11](parallel-batch11.md) records the current
-reviewed components and remaining proof gaps, with exact identities and integration
-checks. [Batch 10](parallel-batch10.md) is the previous completed checkpoint.
+completed batch, with exact identities and integration checks. The active
+[batch 12](parallel-batch12.md#integration-status) records newly reviewed
+components separately from work in progress. [Batch 10](parallel-batch10.md)
+is the preceding completed checkpoint.
 
 The current full page-authority checkpoint at `af6f9673`/SDK16 closes 197 reports,
 779 independently inventoried goals and 3,168 leaves. Original-derived files
@@ -68,6 +70,16 @@ unique/FK protocol now preserve a coherent three-ID logical state against
 explicit finite backend contracts. Its forced lower install/publication aborts
 are supplied laws; the separate-path write-open panic is actual selected code.
 No physical engine, full database or installed rollback theorem follows.
+
+The first reviewed batch-12 components add actual natural Context/cache cleanup,
+erased-provider teardown and a complete read-frame/Active caller with a supplied
+clean decoded row and opaque cache key. They do not close public Record/provider
+composition or write finish. WorkingSet now has arbitrary dirty-metadata
+induction through a reversible exclusive projection, finite actual pinned
+Cell/Rc transitions with a lookup seam, and a separate complete native failure
+history. Shared mutable representation, Pool/FIFO and general backing-image
+coherence remain unproved. The batch-12 scope notes retain all original producer
+identities, explicit lower contracts and open verifier diagnostics.
 
 ## Dependency order
 
