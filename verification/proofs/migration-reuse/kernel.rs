@@ -24,7 +24,7 @@ fn source_release_and_effectful_reuse(fields: [u8; 5], added: u8, outside_bytes:
             scratch.keys[0] = old.scalar.pack(); scratch.values[0] = [added; 3];
             let reused = must(with_storage(|s| s.allocate(scratch)));
             let actual = must(with_storage(|s| s.read(reused)));
-            crate::claims::condition_0(reused.0 == 1 && actual.keys[0][0] == old.scalar && actual.values[0][0] == added);
+            crate::claims::mapper_reuses_finished_source(reused.0 == 1 && actual.keys[0][0] == old.scalar && actual.values[0][0] == added);
             must(with_storage(|s| s.deallocate(reused)));
             inspect(|image| image.mapper_allocations += 1);
         }
@@ -42,24 +42,24 @@ fn source_release_and_effectful_reuse(fields: [u8; 5], added: u8, outside_bytes:
     SEPARATOR_PREFIX
     // No second child is built and no parent node is installed by this cut.
     drop(next); drop(convert);
-    crate::claims::condition_1(height == 1 && count == 5 && index == 1 && size == 2 && source.remaining == 2
+    crate::claims::cursor_is_exact_runtime_prefix(height == 1 && count == 5 && index == 1 && size == 2 && source.remaining == 2
         && source.frames.len() == 1 && node.children.len() == 1 && node.entries.len() == 1);
-    crate::claims::condition_2(source.frames[0].block.0 == 3 && source.frames[0].next == 2);
+    crate::claims::root_keeps_unread_child(source.frames[0].block.0 == 3 && source.frames[0].next == 2);
     let separator = &node.entries[0];
-    crate::claims::condition_3(separator.0 == keys[2] && separator.1.scalar == fields[2]
+    crate::claims::separator_is_exact(separator.0 == keys[2] && separator.1.scalar == fields[2]
         && separator.1.moved == 2 && separator.1.added == added);
     let left: Map<u8, New<1000>> = Map { root: node.children[0], len: 2, marker: PhantomData };
     let rows = map::rows(&left);
-    crate::claims::condition_4(rows.len() == 2 && rows[0].0 == keys[0] && rows[1].0 == keys[1]
+    crate::claims::child_sequence_is_exact(rows.len() == 2 && rows[0].0 == keys[0] && rows[1].0 == keys[1]
         && rows[0].1.scalar == fields[0] && rows[1].1.scalar == fields[1]
         && rows[0].1.moved == 0 && rows[1].1.moved == 1
         && rows[0].1.added == added && rows[1].1.added == added);
     let reused = inspect(|image| {
-        crate::claims::condition_5(image.source_releases == [1, 0, 0] && image.source_reads == [1, 0, 1]
+        crate::claims::source_partition_is_exact(image.source_releases == [1, 0, 0] && image.source_reads == [1, 0, 1]
             && !image.protected[0] && image.protected[1] && image.protected[2]
             && image.mapper_allocations == 1);
         for i in 0..5 {
-            crate::claims::condition_6(converted[i] == u8::from(i < 3) && image.retired[i] == 0
+            crate::claims::conversion_partition_is_exact(converted[i] == u8::from(i < 3) && image.retired[i] == 0
                 && image.retired[i + 5] == u8::from(i < 3));
         }
         source_frame(image);
@@ -67,11 +67,11 @@ fn source_release_and_effectful_reuse(fields: [u8; 5], added: u8, outside_bytes:
     });
     let after = must(with_storage(|s| s.read(neighbor)));
     let p = inspect(|image| image.probe);
-    let row = p[1] as usize % 5; let byte = p[2] as usize % 3; let child = p[3] as usize % 4;
-    crate::claims::condition_7(after.count == outside.count && after.leaf == outside.leaf
+    let row = (p[1] % 5) as usize; let byte = (p[2] % 3) as usize; let child = (p[3] % 4) as usize;
+    crate::claims::exterior_frame_preserved(after.count == outside.count && after.leaf == outside.leaf
         && after.keys[row][byte] == outside.keys[row][byte]
         && after.values[row][byte] == outside.values[row][byte]
         && after.children[child].0 == outside.children[child].0
-        && independent[p[4] as usize % 16] == outside_bytes[p[4] as usize % 16]);
+        && independent[(p[4] % 16) as usize] == outside_bytes[(p[4] % 16) as usize]);
     reused
 }

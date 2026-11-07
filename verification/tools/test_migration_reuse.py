@@ -22,7 +22,7 @@ class MigrationReuseAdmission(unittest.TestCase):
         counts = {suite: [len(v) for v in m.kani.kani_obligations.required(
             'migration-reuse-' + suite, hs, manifest=m.pin()).values()]
             for suite, hs in m.SUITES.items()}
-        self.assertEqual(counts, {'positive': [22], 'negative': [21]})
+        self.assertEqual(counts, {'positive': [2, 22], 'negative': [21]})
     def test_actual_finished_source_release_cannot_be_resealed(self):
         m.stage(self.out, 'positive'); p = self.out / 'map/build.rs'
         p.write_bytes(p.read_bytes().replace(b'storage.deallocate(finished.block)', b'storage.deallocate(Block::NULL)'))

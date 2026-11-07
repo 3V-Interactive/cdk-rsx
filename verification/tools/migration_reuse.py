@@ -12,7 +12,8 @@ MAP = BUILD.with_name('map.rs')
 VECTOR = ROOT / 'verification/proofs/migration-values/tiny_vec.rs'
 PIN = Path(__file__).with_suffix('.toml')
 SUITES = {
-    'positive': {'map::build::reuse_step::actual_child_separator_mapper_resource_join'},
+    'positive': {'map::build::reuse_step::actual_child_separator_mapper_resource_join',
+                 'map::build::reuse_step::byte_probe_before_cast_matches_native_width'},
     'negative': {'map::build::reuse_step::negative_no_reuse_with_unread_sibling'},
 }
 NEGATIVE = 'NEGATIVE_REUSE_NEVER_REUSES_RETIRED_SOURCE'

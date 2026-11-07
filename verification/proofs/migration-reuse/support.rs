@@ -159,10 +159,10 @@ fn take_row(node: &EncodedNode, row: usize) {
 fn source_frame(image: &Image) {
     // One arbitrary, fixed-initial-state query observes the complete byte and
     // child frame. The algorithm never branches on these proof observations.
-    let index = image.probe[0] as usize % 3;
-    let row = image.probe[1] as usize % 5;
-    let byte = image.probe[2] as usize % 3;
-    let child = image.probe[3] as usize % 4;
+    let index = (image.probe[0] % 3) as usize;
+    let row = (image.probe[1] % 5) as usize;
+    let byte = (image.probe[2] % 3) as usize;
+    let child = (image.probe[3] % 4) as usize;
     if image.protected[index] {
         let now = image.nodes[index].expect("pending source is allocated");
         let before = image.source[index].unwrap();
