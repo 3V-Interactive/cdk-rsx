@@ -95,6 +95,14 @@ def inputs(native=False):
 def snapshot(native=False): return {str(p.relative_to(ROOT)): kani.sha(p) for p in inputs(native)}
 
 
+def same_json(actual, expected):
+    """Canonical declarations keep JSON booleans distinct from numeric flags."""
+    try:
+        return json.dumps(actual, sort_keys=True, allow_nan=False) == json.dumps(expected, sort_keys=True, allow_nan=False)
+    except (TypeError, ValueError):
+        return False
+
+
 def constant(raw, signature):
     kani.require(raw.count(signature) == 1, 'Ambiguous history constant')
     start = raw.index(signature)
@@ -213,21 +221,7 @@ def declaration(output, action='kernel'):
 
 
 def validate(output, metadata, action='kernel'):
-    profile, files = declaration(output, action), sources(action)
-    keys = set(profile)
-    kani.require(set(metadata) & (keys | {'command'}) == keys and all(metadata[k] == v for k,v in profile.items()),
-        'Canonical history probe profile differs')
-    kani.require(metadata['staged'] == {k: hashlib.sha256(v).hexdigest() for k,v in files.items()}
-        and all(run_receipt.regular(output / k) and (output / k).read_bytes() == v for k,v in files.items()),
-        'Canonical complete history stage differs')
-    actual = {p.relative_to(output).as_posix() for p in (output / 'src').rglob('*') if p.is_file()}
-    kani.require(actual == {k for k in files if k.startswith('src/')}
-        and not any(p.is_symlink() for p in (output / 'src').rglob('*'))
-        and not any((output / name).exists() or (output / name).is_symlink()
-            for name in ('.cargo', 'build.rs', 'tests', 'examples', 'benches')), 'Unlisted history source input')
-    candidates = [Path(profile['environment']['CARGO_HOME']) / name for name in ('config', 'config.toml')]
-    candidates += [base / '.cargo' / name for base in (output, *output.parents) for name in ('config', 'config.toml')]
-    kani.require(not any(p.exists() or p.is_symlink() for p in candidates), 'Unlisted effective Cargo configuration')
+    validate_component(output, metadata, action)
 
 
 def execute(argv, cwd, environment, seconds, log_path):
@@ -253,9 +247,9 @@ def validate_translation_control(output, action, code):
     if action in ERASURES:
         creusot.require_erasure_rejection(log, code, ERASURES[action][3])
     elif action == 'raw-source-open':
-        kani.require(code == 1 and log.count('error:') == 2
-            and 'Dereference of a raw pointer is forbidden in creusot' in log
-            and '(*page).live_spans += 1;' in log, 'Different original raw-source frontier diagnostic')
+        designated_compiler_rejection(log, code, 'error: Dereference of a raw pointer is forbidden in creusot: '
+            'use `creusot_std::ghost::perm::Perm<*const T>` instead')
+        kani.require('(*page).live_spans += 1;' in log, 'Different original raw-source frontier diagnostic')
     elif action == 'raw-place-open':
         creusot.require_erasure_rejection(log, code, ERASURES['erasure-prepend'][3])
         kani.require('#[erasure] expression (read)' in log and 'target expression (Assign(Plain))' in log,
@@ -264,9 +258,18 @@ def validate_translation_control(output, action, code):
         kani.require(action == 'ticket-move', 'Unknown translation control')
         text = checked_texts(action)['ledger.rs']
         line = next(n for n, row in enumerate(text.splitlines(), 1) if 'let moved_twice = first_ticket;' in row)
-        kani.require(code == 1 and log.count('error[') == 1
-            and 'error[E0382]: use of moved value: `first_ticket`' in log
-            and 'src/ledger.rs:' + str(line) + ':' in log, 'Different noncopy-ticket move diagnostic')
+        designated_compiler_rejection(log, code, 'error[E0382]: use of moved value: `first_ticket`')
+        kani.require('src/ledger.rs:' + str(line) + ':' in log, 'Different noncopy-ticket move diagnostic')
+
+
+def designated_compiler_rejection(log, code, designated):
+    log = creusot.diagnostic_text(log)
+    errors = [line.strip() for line in log.splitlines() if re.match(r'\s*(?:error(?:\[[^]]+\])?:|Error:)', line)]
+    kani.require(type(code) is int and code == 1 and len(errors) == 3 and errors[0] == designated
+        and errors[1].startswith('error: could not compile `nyxus-histories` (lib) due to 1 previous error')
+        and creusot.one_error_compiler_summary(errors[1]) and errors[2] == 'Error: Compilation failed',
+        'Different complete designated compiler diagnostics')
+    creusot.require_no_fatal_diagnostics(log, errors)
 
 
 def probe(action='kernel'):
@@ -403,13 +406,7 @@ def write_sources(output, files):
 
 
 def validate_simple(output, metadata, action):
-    profile = counter_declaration(action, output) if action in KANI_SUITES else native_declaration(output)
-    files = counter_sources() if action in KANI_SUITES else native_sources()
-    kani.require(all(metadata[k] == v for k,v in profile.items()) and 'command' not in metadata, 'Canonical complement profile differs')
-    kani.require(metadata['staged'] == {k: hashlib.sha256(v).hexdigest() for k,v in files.items()}
-        and all(run_receipt.regular(output / k) and (output / k).read_bytes() == v for k,v in files.items()),
-        'Canonical complete complement stage differs')
-    kani.require({p.name for p in output.glob('*.rs')} == set(files), 'Unlisted standalone Rust input')
+    validate_component(output, metadata, action)
 
 
 def counter_probe(action):
@@ -521,15 +518,19 @@ def component_sources(action, output):
 
 
 def validate_component(output, metadata, action):
+    output = Path(output)
+    kani.require(output.is_dir() and all(not parent.is_symlink() for parent in (output, *output.parents)),
+        'Symlinked history component directory')
     profile = component_declaration(action, output)
     keys = set(profile)
-    kani.require(set(metadata) & (keys | {'command'}) == keys and all(metadata[k] == v for k,v in profile.items()),
+    kani.require(set(metadata) & (keys | {'command'}) == keys and all(same_json(metadata[k], v) for k,v in profile.items()),
         'Canonical complete history component profile differs')
     files = component_sources(action, output)
     kani.require(metadata['staged'] == {k: hashlib.sha256(v).hexdigest() for k,v in files.items()}
         and all(run_receipt.regular(output / k) and (output / k).read_bytes() == v for k,v in files.items()),
         'Canonical complete history component stage differs')
     if action in PROOF_ACTIONS or action == 'source-control':
+        kani.require((output / 'src').is_dir() and not (output / 'src').is_symlink(), 'Symlinked history source directory')
         actual = {p.relative_to(output).as_posix() for p in (output / 'src').rglob('*') if p.is_file()}
         kani.require(actual == {k for k in files if k.startswith('src/')}
             and not any(p.is_symlink() for p in (output / 'src').rglob('*'))
@@ -539,6 +540,7 @@ def validate_component(output, metadata, action):
         home = creusot.INSTALL / 'cargo-home'
         candidates = [home / name for name in ('config', 'config.toml')]
         candidates += [base / '.cargo' / name for base in (output, *output.parents) for name in ('config', 'config.toml')]
+        candidates += [base / name for base in (output, *output.parents) for name in ('rust-toolchain', 'rust-toolchain.toml')]
         kani.require(not any(p.exists() or p.is_symlink() for p in candidates), 'Unlisted effective Cargo configuration')
     elif action != 'cohort':
         kani.require({p.name for p in output.glob('*.rs')} == set(files), 'Unlisted standalone Rust input')
@@ -548,7 +550,7 @@ def verify_execution(record, profile, index):
     keys = {'argv', 'cwd', 'environment', 'seconds_limit', 'timed_out', 'actual_exit', 'elapsed_seconds'}
     kani.require(set(record) == keys and record['argv'] == profile['commands'][index]
         and record['cwd'] == str(Path(profile['cwd']).resolve()) and record['environment'] == profile['environment']
-        and record['seconds_limit'] == profile['execution_profile']['process_seconds'][index]
+        and same_json(record['seconds_limit'], profile['execution_profile']['process_seconds'][index])
         and type(record['timed_out']) is bool and not record['timed_out'] and type(record['actual_exit']) is int
         and type(record['elapsed_seconds']) in (int, float) and math.isfinite(record['elapsed_seconds'])
         and record['elapsed_seconds'] >= 0, 'Original actual execution record differs or timed out')
@@ -663,11 +665,14 @@ def audit(output, digest, *, factory, sdk):
     output = Path(output)
     metadata = json.loads((output / 'inputs.json').read_text())
     record = checkpoint_seal.verify(output, digest, factory=factory, sdk=sdk, tools=metadata['binaries'])
+    kani.require(record['kind'] == 'nyxus-histories-batch12' and type(record['format']) is int,
+        'Different history checkpoint kind or format')
     action = record['qualification']['suite']
     kani.require(metadata.get('factory_status') == metadata.get('sdk_status') == '', 'Original producer was not clean')
     kani.require(metadata['sources'] == snapshot(native=action in ('native', 'cohort')), 'Original history source/import closure differs')
     validate_component(output, metadata, action)
-    kani.require(json.loads((output / 'accepted.json').read_text()) == record['qualification'], 'Original accepted history result differs')
+    kani.require(same_json(json.loads((output / 'accepted.json').read_text()), record['qualification']),
+        'Original accepted history result differs')
     profile = component_declaration(action, output)
     if action == 'cohort':
         mapping = json.loads((output / 'cohort-map.json').read_text())
@@ -675,7 +680,7 @@ def audit(output, digest, *, factory, sdk):
             and {r['suite'] for r in mapping['results']} == set(ACTIONS), 'Incomplete history cohort population')
         expected = {'suite': 'cohort', 'components': len(ACTIONS), 'actual_driver_exit': 0,
             'full_allocator_history': 'OPEN', 'raw_source_bridge': 'OPEN'}
-        kani.require(record['qualification'] == expected, 'Different aggregate history result')
+        kani.require(same_json(record['qualification'], expected), 'Different aggregate history result')
         return [audit(r['output'], r['seal_sha256'], factory=factory, sdk=sdk) for r in mapping['results']]
     execution = validate_execution_stages(output, profile, action)
     if action in PROOF_ACTIONS:
@@ -734,7 +739,7 @@ def audit(output, digest, *, factory, sdk):
             and execution['actual_exit'] == 1 and (output / 'run.log').read_text()
             == 'Nyxus histories refused: Changed original source body\n', 'Different original source control')
         expected = {'suite': action, 'actual_exit': 1}
-    kani.require(record['qualification'] == expected, 'Original complete history qualification differs')
+    kani.require(same_json(record['qualification'], expected), 'Original complete history qualification differs')
     return {'suite': action, 'reconsumed': True, 'source': factory, 'seal_sha256': digest}
 
 
