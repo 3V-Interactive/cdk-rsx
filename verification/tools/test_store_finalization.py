@@ -101,4 +101,12 @@ class FinalizationAdmission(unittest.TestCase):
         self.assertNotIn('provider-research',s.SUITES)
         self.assertEqual(set(s.SUITES),{'clean','dirty','pending','reuse','order-negative','flush-negative'})
 
+    def test_cli_closes_ambient_environment_before_imported_native_producer(self):
+        seen={}
+        with patch.dict(s.os.environ,{'CODEX_TOOL_CALL_ID':'changing','RUSTFLAGS':'ambient'},clear=True), \
+                patch.object(s.sys,'argv',['store_finalization.py','native']), \
+                patch.object(s.native_lower,'native_run',side_effect=lambda:seen.update(s.os.environ)):
+            s.main()
+        self.assertEqual(seen,s.native_lower.BASE_ENVIRONMENT)
+
 if __name__=='__main__':unittest.main()

@@ -3,6 +3,7 @@
 from pathlib import Path
 import json
 import hashlib
+import os
 import re
 import argparse
 import datetime
@@ -238,6 +239,9 @@ def audit(output,seal):
     print('STORE_FINALIZATION_AUDIT_PASS',suite,control,out,flush=True)
 
 def main():
+    # Imported native producers do not execute their own __main__ environment
+    # setup. Keep CLI production and independent audit on the same closed base.
+    os.environ.clear();os.environ.update(native_lower.BASE_ENVIRONMENT)
     parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('action',choices=('all','audit','native','order-body','flush-body',*SUITES),nargs='?',default='all');parser.add_argument('--output',type=Path);parser.add_argument('--seal-sha256');a=parser.parse_args()
     with (kani.TEMP/'.store-finalization.lock').open('w') as lease:
         fcntl.flock(lease,fcntl.LOCK_EX|fcntl.LOCK_NB)

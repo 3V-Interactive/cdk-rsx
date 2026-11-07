@@ -25,8 +25,9 @@ not a proved unrestricted erased-vtable or ABI refinement.
 
 Dirty finalization threads one caller-owned exclusive `&mut dyn Storage`
 through execute_write, Context::finish, FrameRecords::finish and Buffered::flush.
-Only signatures and the corresponding call/callback arguments change; inverse
-checks recover each complete production body. The reuse caller also receives
+The callback's provider entry is replaced by that supplied capability; signatures
+and call/callback arguments are threaded reversibly. Inverse checks recover each
+complete production body. The reuse caller also receives
 that capability while its callback runs. Actual `with_storage`, provider entry
 and `using` are not imported as proven contracts by that substitution. No
 Storage capability can escape these fixed synchronous callers.
@@ -78,7 +79,9 @@ module/cache populations or disable a check. The outer process has a separate
 180-second lifecycle cap. Every formal run records complete argv/cwd/environment,
 source/product/proof pins, independently authored obligations, actual exit and
 original artifact seal. Audit reconstructs the canonical stage and reconsumes
-those original reports. The separate public SDK/Arena native complement reuses
+those original reports. The CLI closes its ambient helper environment before
+imported native production or audit, as the lower native runner requires. The
+separate public SDK/Arena native complement reuses
 [the dirty-Store fixture](../../proofs/store-dirty/native/main.rs) and its exact
 three process tags. It has no thin carrier or direct-Storage substitution and
 remains finite native evidence, not a refinement proof.
