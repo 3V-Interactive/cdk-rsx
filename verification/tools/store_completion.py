@@ -19,7 +19,7 @@ SDK = lower.SDK
 STORE = lower.STORE
 PROOFS = ROOT / 'verification/proofs/store-completion'
 MANIFEST = Path(__file__).with_suffix('.toml')
-SUITES = {'natural-research': ('positive.rs', 'actual_single_snapshot_natural_context_cleanup'), 'destructor': ('drop.rs', 'actual_nonempty_context_destructor'), 'query-research': ('query.rs', 'actual_public_query_natural_cleanup'), 'dual': ('dual.rs', 'actual_dual_erased_owner_cleanup'), 'single-query-research': ('single.rs', 'actual_single_public_query_cleanup'), 'borrowed-query-research': ('borrowed.rs', 'actual_borrowed_provider_query_cleanup'), 'anchor-research': ('anchor.rs', 'actual_seeded_vtable_public_query_cleanup')}
+SUITES = {'natural-research': ('positive.rs', 'actual_single_snapshot_natural_context_cleanup'), 'destructor': ('drop.rs', 'actual_nonempty_context_destructor'), 'query-research': ('query.rs', 'actual_public_query_natural_cleanup'), 'dual': ('dual.rs', 'actual_dual_erased_owner_cleanup'), 'single-query-research': ('single.rs', 'actual_single_public_query_cleanup'), 'borrowed-query-research': ('borrowed.rs', 'actual_borrowed_provider_query_cleanup'), 'anchor-research': ('anchor.rs', 'actual_seeded_vtable_public_query_cleanup'), 'vtable-research': ('single.rs', 'actual_single_public_query_cleanup'), 'read-context': ('read_context.rs', 'actual_read_context_natural_completion')}
 NEGATIVES = {}
 SCOPE = ('native64 exact retained-directory Store projection, Global allocator, native Store and provider TLS, '
     'actual Context finish, Active exit and natural Context/Store/directory destruction; concrete inert-Drop Row; '
@@ -33,6 +33,8 @@ SCOPES['dual'] = 'Actual attached Box<dyn Storage> and nonempty Context Box<dyn 
 SCOPES['single-query-research'] = 'One complete actual public query with attached provider and one supplied decoded clean snapshot; ordinary result, Store/provider TLS exit and natural owning cleanup; unwind4.'
 SCOPES['borrowed-query-research'] = 'Complete actual engine using_read and Store execute_read with caller-owned Image provider, one supplied decoded clean snapshot, ordinary result, actual TLS exit and natural owning cleanup; Store.hylix_read provider owner bridge excluded; unwind4.'
 SCOPES['anchor-research'] = SCOPES['single-query-research'] + ' Additional independent actual erased Buffered<Row> create/drop seeds the exact destructor call graph; experimental only.'
+SCOPES['vtable-research'] = SCOPES['single-query-research'] + ' Conservative no-restrict-vtable diagnostic, unqualified even if successful.'
+SCOPES['read-context'] = 'Complete actual execute_read/Active and natural nonempty Context destruction with supplied decoded clean Row; no provider or public Store provider dispatch, no finish; unwind4.'
 
 def scope_for(suite):
     return SCOPE + SCOPES[suite]
@@ -86,9 +88,11 @@ def body_files():
 
 
 def expected_command(output, suite):
-    return list(map(str, [kani.LAUNCHER/'kani',output/'main.rs','--target-dir',output/'target',
+    command = list(map(str, [kani.LAUNCHER/'kani',output/'main.rs','--target-dir',output/'target',
         '-Z','unstable-options','--harness-timeout','90s','--exact','--export-json',output/'result.json',
         '--harness','hylix::proofs::'+SUITES[suite][1]]))
+    if suite == 'vtable-research': command += ['--no-restrict-vtable']
+    return command
 
 
 def body_control():
