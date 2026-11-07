@@ -66,5 +66,89 @@ class NyxusEntryTests(unittest.TestCase):
         profiles += [lane.tail_declaration(output)]
         for profile in profiles: self.assertEqual(json.loads(json.dumps(profile)), profile)
 
+    def test_exact_tail_and_untrusted_targets_are_canonically_selected(self):
+        files = lane.tail_sources(Path('/synthetic-output'))
+        self.assertIn(lane.result_tail().encode(), files['src/lib.rs'])
+        self.assertNotIn(b'#[trusted]', files['src/lib.rs'])
+        proof = files['src/tail.rs'].decode()
+        self.assertIn('Perm::from_mut(image)', proof)
+        self.assertIn('drop(permission);', proof)
+        self.assertIn('image[3]@ == None', proof)
+        self.assertIn('fn shrink_empty', (lane.PROOFS / 'callers.rs').read_text())
+
+    def test_every_tail_control_keeps_the_original_target_unchanged(self):
+        base = lane.tail_sources(Path('/synthetic-output'))
+        for control in lane.TAIL_CONTROLS:
+            with self.subTest(control=control):
+                changed = lane.tail_sources(Path('/synthetic-output'), control)
+                self.assertEqual(changed['src/lib.rs'], base['src/lib.rs'])
+                self.assertNotEqual(changed['src/tail.rs'], base['src/tail.rs'])
+                for name in lane.pin()['trusted']:
+                    self.assertEqual(lane.trusted_items.decorated_function(changed['src/tail.rs'].decode(), name),
+                                     lane.trusted_items.decorated_function(base['src/tail.rs'].decode(), name))
+
+    def fixture(self, output, action):
+        files = lane.component_sources(action, output)
+        for name, data in files.items():
+            path = output / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(data)
+        metadata = {'factory': 'f' * 40, 'sdk': 'a' * 40, 'binaries': {},
+            'sources': lane.snapshot(native=action == 'native'),
+            'staged': {name: lane.kani.sha(output / name) for name in files},
+            **lane.component_declaration(action, output)}
+        lane.validate_component(output, metadata, action)
+        return metadata
+
+    def reseal(self, output, action, metadata):
+        (output / 'inputs.json').write_text(json.dumps(metadata, indent=2) + '\n')
+        (output / 'accepted.json').write_text(json.dumps({'suite': action}) + '\n')
+        digest = lane.checkpoint_seal.capture(output, kind='synthetic-admission-fixture-only', qualification={'suite': action})
+        lane.audit(output, digest, factory='f' * 40, sdk='a' * 40)
+
+    def test_resealed_profiles_refuse_changed_scope_argv_environment_cwd_target_budgets(self):
+        for action in ('zero', 'tail', 'tail-erasure-start', 'empty-move', 'source-control', 'native'):
+            for field in ('scope', 'commands', 'cwd', 'environment', 'target', 'execution_profile'):
+                with self.subTest(action=action, field=field), tempfile.TemporaryDirectory() as directory:
+                    output = Path(directory)
+                    metadata = self.fixture(output, action)
+                    if field == 'scope': metadata[field] = 'unqualified whole dispatch/ownership theorem'
+                    elif field == 'commands': metadata[field][0] += ['--no-memory-safety-checks']
+                    elif field == 'environment': metadata[field]['LD_PRELOAD'] = '/injected'
+                    elif field == 'execution_profile': metadata[field]['unrecorded_solver_cap'] = 900
+                    else: metadata[field] = 'incorrect'
+                    with self.assertRaisesRegex(RuntimeError, 'Canonical allocator component profile differs'):
+                        self.reseal(output, action, metadata)
+
+    def test_resealed_full_stages_refuse_even_matching_changed_inventory_hashes(self):
+        for action, target in (('zero', 'main.rs'), ('tail', 'src/lib.rs'), ('tail-spare-negative', 'src/tail.rs'),
+                ('tail-erasure-end', 'why3find.json'), ('empty-move', 'main.rs'), ('source-control', 'main.rs'), ('native', 'project/main.rs')):
+            for extra in (False, True):
+                with self.subTest(action=action, extra=extra), tempfile.TemporaryDirectory() as directory:
+                    output = Path(directory)
+                    metadata = self.fixture(output, action)
+                    name = 'injected.rs' if extra else target
+                    path = output / name
+                    path.write_bytes((b'' if extra else path.read_bytes()) + b'\n// resealed drift\n')
+                    metadata['staged'][name] = lane.kani.sha(path)
+                    with self.assertRaisesRegex(RuntimeError, 'Canonical complete allocator component stage differs'):
+                        self.reseal(output, action, metadata)
+
+    def test_contractless_warnings_are_only_allowed_for_the_unproved_targets(self):
+        text = ''.join('warning: calling external function `' + name + '` with no contract will yield an impossible precondition\n'
+            ' --> src/lib.rs:8:5\n\n' for name in ('slice_from_raw_parts', 'add', 'write_bytes'))
+        lane.validate_tail_diagnostics(text)
+        for wrong in (text.replace('src/lib.rs', 'src/tail.rs'), text.replace('`add`', '`unchecked_resize`')):
+            with self.assertRaises(RuntimeError): lane.validate_tail_diagnostics(wrong)
+
+    def test_native_reads_only_initialized_values_and_invokes_actual_sdk(self):
+        source = (lane.PROOFS / 'native/main.rs').read_text()
+        self.assertIn('use cdk_rsx_engine_nyxus::{Nyxus, contains}', source)
+        self.assertIn('Nyxus.grow_zeroed', source)
+        self.assertIn('Nyxus.shrink', source)
+        self.assertIn('old.resize(impossible, true).err().unwrap()', source)
+        self.assertIn('ordinary grow tail may be uninitialized', source)
+        self.assertNotIn('assume_init', source)
+
 
 if __name__ == '__main__': unittest.main()
