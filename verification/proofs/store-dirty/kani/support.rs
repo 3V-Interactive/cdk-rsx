@@ -8,7 +8,7 @@ unsafe impl crate::ModuleMemory for Module {
 }
 unsafe impl super::ModuleMemory for Module {type HylixData=Row;}
 const KEY:MemoryKey<Module>=unsafe{MemoryKey::new()};
-fn guard_miss(value:u8)->(bool,usize){
+fn guard_miss(value:u8,flush:bool)->(bool,usize){
     let (directory,store)=backend::fixture_store(31);
     let cx=ManuallyDrop::new(scope::Context::fixture_new(&store));
     let mut image=Image::new();
@@ -31,6 +31,12 @@ fn guard_miss(value:u8)->(bool,usize){
         let edited=cx.records.fixture_with::<Row,_>(|row|row.dirty.get() && row.value.borrow().scalar==value && row.value.borrow().edge==edge.offset() as u8);
         assert!(edited,"actual miss snapshot keeps the guarded scalar edit dirty and its nested owner unchanged");
         assert!(image.bytes[0]==[29,0] && image.bytes[1]==[17,edge.offset() as u8] && image.bytes[2]==[73,0] && image.live==[true,true,true,false] && image.retired==[0;4],"buffered guard mutation preserves stable bytes nested ownership and exterior neighbor");
+        if flush {
+            let published=cx.records.fixture_with::<Row,_>(|row|row.selected_flush_in(block,&mut image));published?;
+            let repeated=cx.records.fixture_with::<Row,_>(|row|row.selected_flush_in(block,&mut image));repeated?;
+            assert!(image.bytes[1]==[value,edge.offset() as u8] && image.writes==4,"actual source flush publishes the guarded edit once and skips the clean retry");
+            assert!(image.bytes[0]==[29,0] && image.bytes[2]==[73,0] && image.retired==[0;4],"joined guard flush preserves nested owner and exterior bytes");
+        }
         Ok(())
     }).unwrap();
     scope::assert_quiescent();let result=(cx.records.fixture_with::<Row,_>(|row|row.dirty.get()),image.reads.get());

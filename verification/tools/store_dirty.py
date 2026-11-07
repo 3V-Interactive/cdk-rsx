@@ -18,14 +18,14 @@ SDK = lower.SDK
 STORE = lower.STORE
 PROOFS = ROOT / 'verification/proofs/store-dirty'
 MANIFEST = Path(__file__).with_suffix('.toml')
-SUITES={'guard':('positive.rs','actual_public_write_guard_decodes_miss_and_holds_native_loan')}
+SUITES={'guard':('positive.rs','actual_public_write_guard_decodes_miss_and_holds_native_loan'),'flush':('positive.rs','actual_guarded_edit_joins_dirty_flush_and_clean_retry')}
 NEGATIVES={}
 SCOPE=('native64 actual Hylix public read/write guards and ModuleRef native loan bodies, actual complete get miss/cache hit '
     'with provider callback entry replaced by supplied initialized exclusive Storage borrow; one genuine typed retained-directory '
     'Record cell, actual Context/Active retained through observations, original typed owner pointer, concrete inert-Drop two-byte '
     'Codec/Row with one supplied nested block and exterior neighbor; Global allocator with numeric range observer; '
     'no full provider TLS, Context natural Drop/finish, Arena/Nyxus containment, ABI/Wasm/IC theorem')
-SCOPES={'guard':'Actual new decoder/get/publication/dirty write/read guard chain, mutation and native/cached borrow refusal, natural guard Drop; unwind4, observer7, checked32-byte memcmp36.'}
+SCOPES={'flush':'Actual true miss/public Write edit/native guard Drop followed by exact Buffered.flush body with caller Storage entry and repeated clean flush; no finish loop/provider TLS; unwind4, observer7, memcmp36.', 'guard':'Actual new decoder/get/publication/dirty write/read guard chain, mutation and native/cached borrow refusal, natural guard Drop; unwind4, observer7, checked32-byte memcmp36.'}
 
 
 def scope_for(suite):
