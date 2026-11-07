@@ -23,6 +23,8 @@ import engine_copy
 import kani
 import run_receipt
 import minima_owner
+import native_witness
+import stable_authority
 from provider_resource import complete_item
 
 ROOT = kani.ROOT
@@ -72,12 +74,17 @@ def register():
         kani.NEGATIVE_CONTROLS['minima-wrappers-' + suite] = marker
 
 
-def inputs():
-    return list(dict.fromkeys([SOURCE,LIB,*MEMORY,SDK/'rust-toolchain.toml',MANIFEST,
+def inputs(native=False):
+    paths=[SOURCE,LIB,*MEMORY,SDK/'rust-toolchain.toml',MANIFEST,
         *[creusot.PROOF_DIR/name for name in ('Cargo.toml','Cargo.lock','why3find.json')],
         *[p for p in (ROOT/'verification/tools').iterdir()
           if p.is_file() and p.suffix in ('.py','.toml','.nix','.patch')],
-        *[p for p in PROOFS.rglob('*') if p.is_file()]]))
+        *[p for p in PROOFS.rglob('*') if p.is_file()]]
+    if native:
+        paths += [ROOT/'tools/env.sh',SDK/'tools/env.sh',SDK/'.cargo/config.toml']
+        names=subprocess.check_output(['git','-C',str(ROOT/'cdk-rsx'),'ls-files','ver1'],text=True,env=dict(BASE_ENVIRONMENT)).splitlines()
+        paths += [ROOT/'cdk-rsx'/name for name in names if name.endswith(('.rs','.toml','.lock'))]
+    return list(dict.fromkeys(paths))
 
 
 def snapshot(paths):
@@ -392,27 +399,121 @@ def directory_run(suite):
 
 @controlled_helpers
 def body_control():
-    original=run_receipt.checkout(ROOT)
-    paths,output=inputs(),directory('body-control')
-    before=snapshot(paths)
-    files,_=stage(output,'phase')
-    path=output/'storage.rs'
-    anchor='self.0.inner.provider_live.set(false);'
-    source=path.read_text()
-    kani.require(source.count(anchor)==1,'Provider lease release anchor changed')
-    path.write_text(source.replace(anchor,'self.0.inner.provider_live.set(true);'))
-    files['storage.rs']=kani.sha(path)
+    original=run_receipt.checkout(ROOT);paths=inputs();before=snapshot(paths);output=directory('body-control')
+    files=directory_staged('directory')
+    for name,data in files.items():
+        path=output/name;path.parent.mkdir(parents=True,exist_ok=True);path.write_bytes(data)
+    path=output/'src/lib.rs';source=path.read_text();anchor='self.rest.push(page);'
+    kani.require(source.count(anchor)==2,'directory spill push control anchor changed')
+    path.write_text(source.replace(anchor,'let _ = page;',1))
+    files={name:kani.sha(output/name) for name in files}
     receipt=run_receipt.write(ROOT,output,{**original,'sources':before,'staged':files,'binaries':{},
-        'control':'resealed wrong final provider-live state'})
-    try:verify_stage(output,'phase')
+        'control':'resealed omitted source spill push','helper_environment':dict(BASE_ENVIRONMENT),'cwd':str(ROOT)})
+    try:verify_directory_stage(output,'directory')
     except RuntimeError as error:
-        kani.require(str(error)=='Minima wrappers canonical source changed','Unrelated body rejection')
-        receipt.verify()
-        kani.require(snapshot(paths)==before,'Body control input drift')
+        kani.require(str(error)=='Minima directory canonical source changed','unrelated directory body rejection')
+        receipt.verify();kani.require(snapshot(paths)==before,'body source drift')
         seal=checkpoint_seal.capture(output,kind='minima-wrappers-body-control',qualification={'status':'EXPECTED_REJECTION'})
-        print('MINIMA_WRAPPERS_BODY_REJECTED',output,seal,flush=True)
-        return output,seal
-    raise RuntimeError('Altered provider lease admitted')
+        print('MINIMA_WRAPPERS_BODY_REJECTED',output,seal,flush=True);return output,seal
+    raise RuntimeError('Altered directory spill push admitted')
+
+
+NATIVE=PROOFS/'native'
+SDK_CASES=('linear_no_growth_never_borrows_the_physical_provider',
+           'dense_directory_keeps_one_root_reference_and_releases_every_owned_page')
+NATIVE_CASES=(*SDK_CASES,'positive','duplicate-view')
+NATIVE_SCOPE=('finite complete-SDK native actual Nyxus-backed format/grow/borrowed-provider and37-page directory tests; '
+    'one actual owning VecMemory wrapper returned/reopened with same Root and retained Hylix bytes, refused live extraction, '
+    'natural last-wrapper provider destruction exactly once and duplicate-view rejection; no formal alias/provider/physical ownership theorem')
+
+
+def native_staged():return stable_authority.native_sources(NATIVE)
+
+
+def native_commands(output,cargo):
+    return [[str(cargo),'metadata','--manifest-path',str(output/'project/Cargo.toml'),'--locked','--offline','--format-version','1'],
+        [str(cargo),'build','--manifest-path',str(output/'project/Cargo.toml'),'--locked','--offline','--target',kani.PIN['target'],
+            '--bin','minima-wrappers-witness','--message-format=json'],
+        [str(cargo),'test','--manifest-path',str(SDK/'Cargo.toml'),'--locked','--offline','--target',kani.PIN['target'],
+            '-p','cdk-rsx-engine-minima','--lib','--no-run','--message-format=json']]
+
+
+def native_artifacts(output):
+    rows=[json.loads(line) for line in (output/'build.stdout').read_text().splitlines()]
+    cases=[r for r in rows if r.get('reason')=='compiler-artifact' and r.get('executable')
+        and r.get('manifest_path')==str(output/'project/Cargo.toml') and r['target']['name']=='minima-wrappers-witness'
+        and r['target']['src_path']==str(output/'project/main.rs') and r['target']['kind']==['bin'] and r['profile']['test'] is False]
+    kani.require(len(cases)==1,'native wrapper artifact population drift')
+    witness=Path(cases[0]['executable']);prefix=output/'target'/kani.PIN['target']/'debug'
+    kani.require(witness==prefix/'minima-wrappers-witness','native wrapper artifact leaves owned target')
+    rows=[json.loads(line) for line in (output/'sdk-build.stdout').read_text().splitlines()]
+    cases=[r for r in rows if r.get('reason')=='compiler-artifact' and r.get('executable')
+        and r.get('manifest_path')==str(SDK/'crates/cdk-rsx-engine-minima/Cargo.toml')
+        and r['target']['name']=='cdk_rsx_engine_minima' and r['target']['src_path']==str(LIB)
+        and r['target']['kind']==['lib'] and r['profile']['test'] is True]
+    kani.require(len(cases)==1,'SDK test artifact population drift')
+    binary=Path(cases[0]['executable']);prefix=prefix/'build/cdk-rsx-engine-minima'
+    kani.require(binary.is_relative_to(prefix) and re.fullmatch(r'([0-9a-f]{16})/out/cdk_rsx_engine_minima-\1',
+        binary.relative_to(prefix).as_posix()),'SDK test artifact differs from pinned content-Cargo layout')
+    return witness,binary
+
+
+def native_case_command(name,witness,binary):
+    return ([str(binary),'--exact','storage::tests::'+name] if name in SDK_CASES else
+            [str(witness)]+([] if name=='positive' else ['duplicate-view']))
+
+
+def native_case(output,index,name,code):
+    stdout=(output/('case-'+str(index)+'.stdout')).read_text();stderr=(output/('case-'+str(index)+'.stderr')).read_text()
+    if name in SDK_CASES:
+        kani.require(code==0 and not stderr and '\nrunning 1 test\n' in stdout
+            and 'test storage::tests::'+name+' ... ok\n' in stdout
+            and re.search(r'^test result: ok\. 1 passed; 0 failed; 0 ignored; 0 measured; \d+ filtered out; finished in [0-9.]+s$',stdout,re.M),
+            'native SDK case did not execute exact nonempty population')
+    elif name=='positive':kani.require(code==0 and stdout=='MINIMA_WRAPPERS_NATIVE_PROVIDER_OK\n' and not stderr,'native provider history failed')
+    else:kani.require(code==101 and not stdout and stderr.count('panicked at')==1
+        and stderr.count('Hylix virtual memory already leased')==1 and 'unreachable' not in stderr,'duplicate-view control failed away from designated assertion')
+
+
+def verify_native_stage(output):
+    kani.require(all(run_receipt.regular(output/'project'/name) and (output/'project'/name).read_bytes()==data
+        for name,data in native_staged().items()),'native Minima source relocation changed')
+
+
+@controlled_helpers
+def native():
+    original=run_receipt.checkout(ROOT);paths=inputs(native=True);before=snapshot(paths);manifest()
+    compiler=native_witness.compiler_identity();cargo=(Path(compiler['path']).parent/'cargo').resolve()
+    tools={'compiler':compiler,'cargo':{'path':str(cargo),'sha256':native_witness.executable_hash(cargo)}}
+    output=directory('native');files=native_staged()
+    for name,data in files.items():
+        path=output/'project'/name;path.parent.mkdir(parents=True,exist_ok=True);path.write_bytes(data)
+    env,env_sources=stable_authority.native_environment(output,Path(compiler['path']))
+    commands=native_commands(output,cargo)
+    receipt=run_receipt.write(ROOT,output,{**original,'sources':before,'staged':{'project/'+name:kani.sha(output/'project'/name) for name in files},
+        'binaries':tools,'native':True,'commands':commands,'environment':dict(env),'helper_environment':dict(BASE_ENVIRONMENT),
+        'environmentSources':env_sources,'scope':NATIVE_SCOPE,'cwd':str(output/'project'),'target':kani.PIN['target'],'cases':list(NATIVE_CASES)})
+    print('MINIMA_WRAPPERS_NATIVE_RUN',output,flush=True)
+    dependencies=None;graph=None
+    for label,command in zip(('metadata','build','sdk-build'),commands):
+        code=engine_copy.process(output,label,command,env,180)
+        receipt.verify();kani.require(snapshot(paths)==before,'native source drift');verify_native_stage(output)
+        kani.require(code==0,'native '+label+' failed: '+str(output))
+        if label=='metadata':
+            graph=json.loads((output/'metadata.stdout').read_text());dependencies=stable_authority.dependency_snapshot(graph,output/'project')
+    witness,binary=native_artifacts(output)
+    for index,name in enumerate(NATIVE_CASES):
+        command=native_case_command(name,witness,binary)
+        code=engine_copy.process(output,'case-'+str(index),command,env,30)
+        receipt.verify();kani.require(snapshot(paths)==before,'native source drift')
+        native_case(output,index,name,code)
+    kani.require(native_witness.compiler_identity()==compiler,'native compiler drift')
+    kani.require(stable_authority.dependency_snapshot(graph,output/'project')==dependencies,'native dependency drift')
+    (output/'dependencies.json').write_text(json.dumps(dependencies,indent=2)+'\n')
+    external={**dependencies,**env_sources,compiler['path']:compiler['sha256'],str(cargo):tools['cargo']['sha256']}
+    seal=checkpoint_seal.capture(output,kind='minima-wrappers-native',qualification={'cases':list(NATIVE_CASES),'metadata_build_sdk_build_exits':[0,0,0],
+        'case_exits':[0,0,0,101]},external=external)
+    print('MINIMA_WRAPPERS_NATIVE_PASS',output,seal,flush=True);return output,seal
 
 
 @controlled_helpers
@@ -421,6 +522,27 @@ def audit(output,seal):
     output = Path(output).resolve()
     metadata = json.loads((output / 'inputs.json').read_text())
     current = run_receipt.checkout(ROOT)
+    if metadata.get('native'):
+        compiler=native_witness.compiler_identity();cargo=(Path(compiler['path']).parent/'cargo').resolve()
+        tools={'compiler':compiler,'cargo':{'path':str(cargo),'sha256':native_witness.executable_hash(cargo)}}
+        record=checkpoint_seal.verify(output,seal,factory=current['factory'],sdk=current['sdk'],tools=tools)
+        env,sources=stable_authority.native_environment(output,Path(compiler['path']))
+        kani.require(record['kind']=='minima-wrappers-native' and metadata['sources']==snapshot(inputs(native=True))
+            and metadata['commands']==native_commands(output,cargo) and metadata['environment']==env
+            and metadata['helper_environment']==BASE_ENVIRONMENT and metadata['environmentSources']==sources
+            and metadata['cwd']==str(output/'project') and metadata['target']==kani.PIN['target']
+            and metadata['scope']==NATIVE_SCOPE and metadata['cases']==list(NATIVE_CASES),'native full declaration drift')
+        verify_native_stage(output)
+        for label,command in zip(('metadata','build','sdk-build'),native_commands(output,cargo)):
+            kani.require(process_record(output,label,command,180)==0,'native build exit drift')
+        graph=json.loads((output/'metadata.stdout').read_text());deps=stable_authority.dependency_snapshot(graph,output/'project')
+        kani.require(json.loads((output/'dependencies.json').read_text())==deps
+            and record['external']=={**deps,**sources,compiler['path']:compiler['sha256'],str(cargo):tools['cargo']['sha256']},'native dependency closure drift')
+        witness,binary=native_artifacts(output)
+        for index,name in enumerate(NATIVE_CASES):
+            command=native_case_command(name,witness,binary);code=process_record(output,'case-'+str(index),command,30)
+            native_case(output,index,name,code)
+        print('MINIMA_WRAPPERS_AUDIT_PASS',output,seal,flush=True);return
     if 'directory' in metadata:
         suite=metadata['directory'];tools=creusot.validate_binaries()
         record=checkpoint_seal.verify(output,seal,factory=current['factory'],sdk=current['sdk'],tools=tools)
@@ -458,8 +580,10 @@ def audit(output,seal):
         kani.validate_run(output, 'minima-wrappers-' + suite, code, manifest=inventory)
         validate_report(json.loads((output / 'result.json').read_text()), suite, code, inventory)
     else:
-        files,_=staged('phase')
-        files['storage.rs']=files['storage.rs'].replace(b'self.0.inner.provider_live.set(false);',b'self.0.inner.provider_live.set(true);')
+        files=directory_staged('directory')
+        files['src/lib.rs']=files['src/lib.rs'].replace(b'self.rest.push(page);',b'let _ = page;',1)
+        kani.require(metadata['control']=='resealed omitted source spill push' and metadata['helper_environment']==BASE_ENVIRONMENT
+            and metadata['cwd']==str(ROOT),'body control declaration changed')
         kani.require(all(run_receipt.regular(output / name) and (output / name).read_bytes() == data
                          for name, data in files.items()), 'Body-control exact mutation changed')
     print('MINIMA_WRAPPERS_AUDIT_PASS', output, seal, flush=True)
@@ -467,7 +591,7 @@ def audit(output,seal):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('suite', choices=('all','directory','sequence-negative','erasure','body-control','audit',*SUITES), nargs='?', default='all')
+    parser.add_argument('suite', choices=('all','native','directory','sequence-negative','erasure','body-control','audit',*SUITES), nargs='?', default='all')
     parser.add_argument('--output', type=Path)
     parser.add_argument('--seal-sha256')
     args = parser.parse_args()
@@ -480,11 +604,14 @@ def main():
         if args.suite in ('directory','sequence-negative','erasure'):
             directory_run(args.suite)
             return
-        artifacts = []
+        artifacts=[]
+        if args.suite in ('all','native'):artifacts.append(native())
         if args.suite in ('all', 'body-control'): artifacts.append(body_control())
-        for suite in ('phase','release-negative') if args.suite == 'all' else (() if args.suite=='body-control' else (args.suite,)):
+        for suite in (() if args.suite in ('all','native','body-control') else (args.suite,)):
             artifacts.append(run(suite))
-        for output, seal in artifacts: audit(output, seal)
+        if args.suite=='all':
+            for suite in ('directory','sequence-negative','erasure'):artifacts.append(directory_run(suite))
+        for output,seal in artifacts:audit(output,seal)
         print('MINIMA_WRAPPERS_COHORT', json.dumps({str(output): seal for output, seal in artifacts}), flush=True)
 
 
