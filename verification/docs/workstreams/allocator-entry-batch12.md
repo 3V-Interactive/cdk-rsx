@@ -38,7 +38,9 @@ spare image retain their exact previous Some/None states. Old layout size need
 not fit the image in branches which perform no writes. Reachable owning
 witnesses cover sparse initialized bytes, overwriting a previously initialized
 tail byte, uninitialized spare storage, ordinary growth, shrink and empty input.
-This does not export a typed initialized slice over uninitialized bytes.
+This rejoins the caller's supplied image loan, not a newly established physical
+allocator authority. It does not export a typed initialized slice over
+uninitialized bytes.
 
 Four complete, hash-pinned lower standard declarations are trusted: Layout size
 observation, byte-pointer add, write_bytes and raw slice metadata. The complete
@@ -114,5 +116,64 @@ Reproduce from a clean producer checkout with
 contains twelve components and excludes the capped same-run experiment. The
 runner prints the aggregate map directory and seal. Reconsume originals using
 `nyxus_allocator_entry.audit(output, seal_sha256, factory=producer, sdk=sdk)`
-with independently supplied identities and seal. Final source qualification and
-root independent readmission are pending.
+with an absolute original output path and independently supplied identities and
+seal.
+
+## Independently reviewed result
+
+Qualified producer `eec2e979835fff9375876cc869dcf89c8217ef05`, SDK
+`16bbcc1f2f4a312631cad3ce74c6b2f044d09cd3`. Root independently reconsumed
+the aggregate and all twelve original components, freshly printed complete
+checked/original Coma goals, and checked source, clean checkout, canonical
+profiles/configuration/physical stages, map and seals before and after review.
+The source producer and audit both exit 0. This closure changes only these notes.
+
+Zero entry closes 15 independently required assertions and four reachable covers
+over all 64×64 initial/next alignment pairs, including immediate method outputs
+and both final owners. Its report has 1,292 properties: 1,010 passed, 278 ordinary
+unreachable checks and four satisfied covers, with no failed, undetermined or
+solver-error properties. The metadata negative exits 1 at its designated wrong
+length, retaining its reachable pre-failure cover and all other checks.
+
+The positive tail translates/proves with exits 0/0: six complete reports,
+47 independently enumerated goals and 47 closed leaves. Each of the four
+semantic controls translates/proves 0/1, with exactly one intended owning-witness
+goal open and all other goals closed. Both strict-erasure controls exit 1 at
+the selected suffix, and the E0382 owner-move and source child controls each
+exit 1 at their designated rejection. Actual full-SDK native metadata, build
+and execution exit 0/0/0. These finite outcomes retain the native scope above.
+
+The original aggregate is
+`verification/tmp/nyxus-allocator-entry-20261107T031540Z-cohort-a8106aef/`.
+Its `cohort-map.json` SHA256 is
+`ea7a9bec694d109231075495f09e5d51a183d9124f08db829b4a84ed31e1e772`;
+its checkpoint-seal SHA256 is
+`9cf9a53bc65102858df983a764833de973c393b4103801cef8abfded71b952b2`.
+The map records all original actual exits and child seals. Original component
+paths below share prefix `verification/tmp/nyxus-allocator-`.
+
+| Component | Original path suffix | Checkpoint seal SHA256 |
+| --- | --- | --- |
+| Zero | `entry-20261107T030807Z-zero-a8454d10` | `7ddc4be3aeb6929aea57f7da02abc184bb04e02ee72fd1c0b9579247c2022ff3` |
+| Zero negative | `entry-20261107T030823Z-zero-negative-1049a202` | `58dd799f7de54d0fbefbfa20d11ee15a133f814c877329bf78f7b26fa34ebc91` |
+| Tail | `tail-20261107T030836Z-positive-7ff3a47d` | `3d161040d5827ffc00e8727698e668bc0d533f8ef2d77e3f7108767292144fe8` |
+| Start state | `tail-20261107T030855Z-tail-start-negative-aa0aae2f` | `c6394f3a73f78b832692b52f5eb496a570ef1d40f8329775f190819ad7ec71a1` |
+| End state | `tail-20261107T031033Z-tail-end-negative-3ecdc7c3` | `7f5b23dc300d06c078d682eec6926e37df4ea6f3c2bf13be0a6436506f22dbab` |
+| Spare state | `tail-20261107T031210Z-tail-spare-negative-c1fae47e` | `2afd075200bb09434b337d0f5a231c06403bc3037eaabe06643f17bf26f571b9` |
+| Prefix state | `tail-20261107T031347Z-tail-prefix-negative-6b81f047` | `ad98906068823c7d444aa1e243c779fc7d5b708693659a3d38ee1f16abcc9ad1` |
+| Start erasure | `tail-20261107T031523Z-tail-erasure-start-4d40efaa` | `f8de75a1863cf3f38eccdae8524ba7f48045411641e3452d9f16db210c21b48a` |
+| End erasure | `tail-20261107T031524Z-tail-erasure-end-d9e590cd` | `dc358f16e425794eca68b79fb5b0fab0cda31f61534869b0a9a3640792b2462b` |
+| Empty move | `entry-20261107T031527Z-empty-move-ad4aff9d` | `f769d0d7ca12fbeeb6b3d0e228605af3f9822a53e99767659d2fb3b4258448cc` |
+| Source child | `entry-20261107T031529Z-source-control-75aa9a49` | `5159ef1fa6b87631931a1d2432fac62f6f77e00fa75bb99b6e702346064e7d3f` |
+| Native SDK | `entry-20261107T031530Z-native-21c15b98` | `740966103dfc92719b8972489a05737787a55863559c5ead66bf82ed5ef12839` |
+
+All 178 focused tests and documentation/index/whitespace checks passed at the
+producer. The four raw/std leaves and complete Layout extern block remain TCB,
+including valid supplied-object bounds and one-past assumptions. The five
+original unproved targets, historical nonempty 90-second cap and admission
+preparations remain explicitly separate. This establishes no complete backend
+prefix, owner transfer, new-layout alignment, Rust alias/provenance, Wasm or IC
+theorem. No product or verifier changed; the runtime-defect counter remains 2.
+Original evidence is preserved for integration cleanup. No owned lane jobs or
+held allocator-entry lease remain. Historical producer/artifact identities are
+authoritative after this notes-only closure.
