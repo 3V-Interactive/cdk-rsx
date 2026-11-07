@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Actual Store bind checks and supplied typed-cell loan bodies, with explicit seams."""
+import native_sdk
 from pathlib import Path
 import argparse
 import datetime
@@ -268,7 +269,7 @@ def native():
     compiler = native_witness.compiler_identity()
     cargo = (Path(compiler['path']).parent / 'cargo').resolve()
     cargo_sha = native_witness.executable_hash(cargo)
-    env, environment_sources = stable_authority.native_environment(output, Path(compiler['path']))
+    env, environment_sources = native_sdk.native_environment(output, Path(compiler['path']))
     receipt = run_receipt.write(ROOT, output, {'sources': before, 'staged': staged_files, 'compiler': compiler,
         'cargo': {'path': str(cargo), 'sha256': cargo_sha}, 'environmentSources': environment_sources,
         'scope': 'complete actual SDK finite public Store install/typed guards/loan refusal/conversion native witness; symbolic contracts, not ABI/IC/formal Store qualification'})
@@ -278,7 +279,7 @@ def native():
     (output / 'metadata.stderr').write_text(meta.stderr)
     require(meta.returncode == 0, 'native locked metadata failed: ' + meta.stderr)
     graph = json.loads(meta.stdout)
-    dependencies = stable_authority.dependency_snapshot(graph, project)
+    dependencies = native_sdk.dependency_snapshot(graph, project)
     (output / 'dependencies.json').write_text(json.dumps(dependencies, indent=2) + '\n')
     sealed = {name: kani.sha(output / name) for name in ('metadata.stdout', 'metadata.stderr', 'dependencies.json')}
 
@@ -286,7 +287,7 @@ def native():
         unchanged(paths, before, receipt, output)
         require(native_witness.compiler_identity() == compiler, 'native compiler changed')
         native_witness.executable_hash(cargo, cargo_sha)
-        require(stable_authority.dependency_snapshot(graph, project) == dependencies, 'native dependencies changed')
+        require(native_sdk.dependency_snapshot(graph, project) == dependencies, 'native dependencies changed')
         require(all(run_receipt.regular(Path(name)) and kani.sha(Path(name)) == digest
                     for name, digest in environment_sources.items()), 'native environment inputs changed')
         require(all(run_receipt.regular(output / name) and kani.sha(output / name) == digest

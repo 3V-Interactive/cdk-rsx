@@ -274,6 +274,8 @@ def main():
 
 
 if __name__ == '__main__':
-    try: main()
+    try:
+        with creusot.cache_lease():
+            main()
     except (RuntimeError, subprocess.CalledProcessError, BlockingIOError, OSError, ValueError, KeyError) as error:
         print('Minima byte verification refused:', error, file=sys.stderr); sys.exit(1)

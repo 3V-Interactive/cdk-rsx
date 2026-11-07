@@ -312,6 +312,8 @@ def main():
             run(control,frontend_only=args.action=='frontend',translate_only=args.action=='translate')
 
 if __name__=='__main__':
-    try: main()
+    try:
+        with creusot.cache_lease():
+            main()
     except (RuntimeError,subprocess.CalledProcessError,BlockingIOError) as error:
         print('Sparse payload refused: '+str(error),file=sys.stderr);sys.exit(1)

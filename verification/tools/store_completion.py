@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Source-exact Store natural cleanup components and retained provider diagnostics."""
+import native_sdk
 from pathlib import Path
 import argparse
 import fcntl
@@ -310,7 +311,7 @@ def audit_native(output, record, inputs):
     compiler = lower.native_witness.compiler_identity()
     require(inputs['compiler']==record['compiler']==compiler,'native compiler changed')
     require(inputs['compiler_inputs']==native_tools(compiler),'native sysroot changed')
-    env, imports = lower.stable_authority.native_environment(output,Path(compiler['path']))
+    env, imports = lower.native_sdk.native_environment(output,Path(compiler['path']))
     require(inputs['environment']==native_fixed(env) and inputs['imports']==imports,'native environment/import changed')
     source, fragments = native_source()
     require((output/'main.rs').read_text()==source and inputs['scope']==NATIVE_SCOPE
@@ -389,7 +390,7 @@ def native():
     output = directory('native')
     (output/'temp').mkdir()
     compiler = lower.native_witness.compiler_identity()
-    env, imports = lower.stable_authority.native_environment(output, Path(compiler['path']))
+    env, imports = lower.native_sdk.native_environment(output, Path(compiler['path']))
     env = native_fixed(env)
     require(run_receipt.checkout(ROOT) == checkout, 'checkout changed during native authentication')
     source, fragments = native_source()
