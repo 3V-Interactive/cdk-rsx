@@ -99,7 +99,7 @@ def grouped_source():
  erased=annotated
  for old,new in reversed(observations):erased=erased.replace(new,old)
  require(erased==tail,'phase observation inverse changed source')
- protocol+="impl Database{fn selected_delete(&self,scope:&Scope<'_>,plan:planner::Plan<u8>,gate:&mut RootData,mut context:Context<'_>)->Result<RemoveOutcome>{"+annotated+'}}\n'
+ protocol+="impl Database{fn selected_delete(&self,scope:&Scope<'_>,plan:planner::Plan<u8>,gate:&mut RootData,mut context:Context<'_>,limits:Limits)->Result<RemoveOutcome>{"+annotated+'}}\n'
  change=decl(index,'pub struct Change<K> {')+take(index,'impl<K: Copy + Eq> Change<K> {')
  project=specialize(take(index,'fn project<S: TableSpec, P: Projection<S>>('),[('fn project<S: TableSpec, P: Projection<S>>','fn project<P: Projection>'),('S::Row','Row'),('P::Key','u8')])
  apply=specialize(take(index,'fn apply<K: Key, I: PrimaryKey>('),[('fn apply<K: Key, I: PrimaryKey>','fn apply'),('impl OrderedStorage<K, I>','Ordered'),('id: I','id: u8'),('Change<K>','Change<u8>')])

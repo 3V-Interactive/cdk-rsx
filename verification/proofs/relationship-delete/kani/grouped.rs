@@ -7,7 +7,7 @@ fn actual_grouped_delete_preserves_simultaneous_final_state(){
  assert!(Score::project(&partial)==Ok(Some(1)),"one nullable clear would transiently collide with the unaffected unique neighbor");
  let plan=planner::fixture(vec![RowId{table:TABLE,key:0}],vec![Nullify{row:RowId{table:TABLE,key:1},index:0},Nullify{row:RowId{table:TABLE,key:1},index:1}],96);
  let mut gate=RootData{poisoned:false};let scope=Scope(PhantomData);let context=Context(PhantomData);
- let result=db.selected_delete(&scope,plan,&mut gate,context);
+ let result=db.selected_delete(&scope,plan,&mut gate,context,Limits{rows:3,edges:8,bytes:4096});
  assert!(result==Ok(RemoveOutcome{deleted:1,nullified:1}),"actual grouped deletion reports one deleted row and one surviving nullified row");
  let after=*db.handles.state.borrow();let mut expected=survivor;expected.a_set=false;expected.b_set=false;
  assert!(after.rows==[None,Some(expected),before.rows[2]],"actual apply-new clears both survivor fields together and preserves the complete neighbor row");
