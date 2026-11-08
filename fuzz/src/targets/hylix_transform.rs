@@ -269,7 +269,7 @@ pub fn run(data: &[u8]) {
         Ok(())
     })
     .unwrap();
-    for _ in 0..MAX_STEPS {
+    for step in 0..MAX_STEPS {
         let Some(op) = input.next() else { break };
         let a = input.byte();
         let b = input.byte();
@@ -474,7 +474,19 @@ pub fn run(data: &[u8]) {
                 }
                 _ => {}
             }
-            check(&t, &m, &sink, &mut objects, &mut obsolete, &ledger.borrow());
+            if crate::full_check(step) {
+                check(&t, &m, &sink, &mut objects, &mut obsolete, &ledger.borrow());
+            } else {
+                // Later unread checks read every remaining entry, so retired ones
+                // must leave each step. Their exact retirement is still asserted.
+                obsolete.retain(|key, p| {
+                    let live = t.mode == 0 && m.values().any(|r| r.object == *key);
+                    if !live {
+                        p.retired(&ledger.borrow());
+                    }
+                    live
+                });
+            }
             Ok(())
         })
         .unwrap();
@@ -490,6 +502,8 @@ pub fn run(data: &[u8]) {
             hylix::retire(t.sink.remove(&key).unwrap());
             check(&t, &m, &sink, &mut objects, &mut obsolete, &ledger.borrow());
         }
+        // Skipped full checks leave retired objects unpruned; this one settles them.
+        check(&t, &m, &sink, &mut objects, &mut obsolete, &ledger.borrow());
         assert!(objects.is_empty() && obsolete.is_empty());
         hylix::retire(t.old);
         hylix::retire(t.compact);

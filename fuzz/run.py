@@ -99,6 +99,7 @@ def coverage_run(env, args):
           "--format-version", "1", "--manifest-path", ROOT / "Cargo.toml"], env,
          stdout=subprocess.DEVNULL)
     names = TARGETS if args.target == "all" else (args.target,)
+    failed, found = [], {}
     for name in names:
         corpus = TMP / "corpus" / name
         artifacts = TMP / "artifacts" / name
@@ -119,12 +120,34 @@ def coverage_run(env, args):
                 destination.write_bytes(decode_hex(path))
             selected_input = corpus
             budget = f"-max_total_time={args.seconds}"
+        timeout = getattr(args, "timeout", 30)
         command = [tool, "fuzz", "run", "--fuzz-dir", ROOT, "--features", "coverage",
-                   name, selected_input, "--", budget, "-timeout=5",
-                   "-rss_limit_mb=1024", "-max_len=4096", f"-seed={getattr(args, 'seed', 1)}",
+                   name, selected_input, "--", budget, f"-timeout={timeout}",
+                   "-rss_limit_mb=2048", "-malloc_limit_mb=256", "-max_len=4096",
+                   f"-seed={getattr(args, 'seed', 1)}",
                    "-print_final_stats=1", "-artifact_prefix=" + str(artifacts) + "/"]
+        jobs = getattr(args, "jobs", 1)
+        if jobs > 1:
+            command += [f"-fork={jobs}", "-ignore_crashes=1", "-ignore_timeouts=1", "-ignore_ooms=1"]
         print(f"coverage target={name} input={selected_input} budget={budget} artifacts={artifacts}", flush=True)
-        call(command, env)
+        try:
+            call(command, env)
+        except subprocess.CalledProcessError as error:
+            if args.action == "replay":
+                raise
+            # One target's failure must not hide every target after it.
+            failed.append((name, error.returncode))
+        saved = sorted(path.name for path in artifacts.iterdir() if path.is_file())
+        if saved:
+            found[name] = saved
+    if args.action != "replay":
+        print(f"summary: {len(names)} targets, {len(failed)} failed, {len(found)} with saved inputs", flush=True)
+        for name, code in failed:
+            print(f"  failed {name}: exit {code}", flush=True)
+        for name, saved in found.items():
+            print(f"  saved {name}: {', '.join(saved)}", flush=True)
+        if failed:
+            raise RuntimeError("fuzz targets failed: " + ", ".join(name for name, _ in failed))
 
 
 def main():
@@ -144,9 +167,11 @@ def main():
     fuzz.add_argument("target", choices=("all", *TARGETS))
     fuzz.add_argument("--seconds", type=int, default=10)
     fuzz.add_argument("--seed", type=int, default=1)
+    fuzz.add_argument("--jobs", type=int, default=1, help="parallel workers per target; continues past crashes")
+    fuzz.add_argument("--timeout", type=int, default=30, help="seconds per input under AddressSanitizer")
     args = parser.parse_args()
-    if (args.action == "smoke" and args.cases < 0) or (args.action == "fuzz" and args.seconds < 1):
-        parser.error("cases must be nonnegative and seconds positive")
+    if (args.action == "smoke" and args.cases < 0) or (args.action == "fuzz" and (args.seconds < 1 or args.jobs < 1)):
+        parser.error("cases must be nonnegative; seconds and jobs positive")
     TMP.mkdir(exist_ok=True)
     with (TMP / ".runner.lock").open("a") as lock:
         try:

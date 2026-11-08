@@ -20,13 +20,13 @@ cdk-rsx-engine-hylix = { path = "../cdk-rsx/ver1/crates/cdk-rsx-engine-hylix" }
 cdk-rsx-engine-nyxus = { path = "../cdk-rsx/ver1/crates/cdk-rsx-engine-nyxus" }
 cdk-rsx-engine-minima = { path = "../cdk-rsx/ver1/crates/cdk-rsx-engine-minima" }
 cdk-rsx-collections = { path = "../cdk-rsx/ver1/crates/cdk-rsx-collections" }
-cdk-rsx-collections-minima = { path = "../cdk-rsx/ver1/crates/cdk-rsx-collections-minima" }
 cdk-rsx-store = { path = "../cdk-rsx/ver1/crates/cdk-rsx-store" }
 cdk-rsx-memory-abi = { path = "../cdk-rsx/ver1/crates/cdk-rsx-memory-abi" }
 cdk-rsx-wire = { path = "../cdk-rsx/ver1/crates/cdk-rsx-wire" }
 cdk-rsx-tripwire = { path = "../cdk-rsx/ver1/crates/cdk-rsx-tripwire" }
 ashroot = { path = "../ashroot", features = ["hylix", "minima"] }
 serde = { version = "=1.0.229", features = ["derive"] }
+ic_principal = "=0.1.5"
 libfuzzer-sys = { version = "=0.4.12", optional = true }
 
 [profile.release]
@@ -89,6 +89,134 @@ bench = false
 [[bin]]
 name = "hylix_faults"
 path = "fuzz_targets/hylix_faults.rs"
+required-features = ["coverage"]
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "nyxus"
+path = "fuzz_targets/nyxus.rs"
+required-features = ["coverage"]
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "minima"
+path = "fuzz_targets/minima.rs"
+required-features = ["coverage"]
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "minima_hylix"
+path = "fuzz_targets/minima_hylix.rs"
+required-features = ["coverage"]
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "store_tree"
+path = "fuzz_targets/store_tree.rs"
+required-features = ["coverage"]
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "store_frames"
+path = "fuzz_targets/store_frames.rs"
+required-features = ["coverage"]
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "store_migration"
+path = "fuzz_targets/store_migration.rs"
+required-features = ["coverage"]
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "hylix_map"
+path = "fuzz_targets/hylix_map.rs"
+required-features = ["coverage"]
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "hylix_owners"
+path = "fuzz_targets/hylix_owners.rs"
+required-features = ["coverage"]
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "hylix_transform"
+path = "fuzz_targets/hylix_transform.rs"
+required-features = ["coverage"]
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "ashroot_mutations"
+path = "fuzz_targets/ashroot_mutations.rs"
+required-features = ["coverage"]
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "ashroot_relations"
+path = "fuzz_targets/ashroot_relations.rs"
+required-features = ["coverage"]
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "ashroot_migration"
+path = "fuzz_targets/ashroot_migration.rs"
+required-features = ["coverage"]
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "hylix_api"
+path = "fuzz_targets/hylix_api.rs"
+required-features = ["coverage"]
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "hylix_tokens"
+path = "fuzz_targets/hylix_tokens.rs"
+required-features = ["coverage"]
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "hylix_codec"
+path = "fuzz_targets/hylix_codec.rs"
+required-features = ["coverage"]
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "wire_types"
+path = "fuzz_targets/wire_types.rs"
 required-features = ["coverage"]
 test = false
 doc = false

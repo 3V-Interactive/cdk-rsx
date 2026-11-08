@@ -59,7 +59,8 @@ pub struct Counted {
 impl Counted {
     pub fn new(config: u8) -> Self {
         let config = WorkingSetConfig {
-            segment_bytes: 512 << ((config >> 2) & 3),
+            // Bit5 selects the large 8..64 KiB segments, including the 64 KiB maximum.
+            segment_bytes: (512 << ((config >> 2) & 3)) << if config & 32 != 0 { 4 } else { 0 },
             max_segments: 1 + (config & 3) as usize,
             retain_clean: config & 16 != 0,
         };

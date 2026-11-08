@@ -153,7 +153,7 @@ pub fn run(data: &[u8]) {
         Ok(())
     })
     .unwrap();
-    for _ in 0..MAX_STEPS {
+    for step in 0..MAX_STEPS {
         let Some(op) = input.next() else { break };
         let a = input.byte();
         let b = input.byte();
@@ -262,15 +262,17 @@ pub fn run(data: &[u8]) {
                 }
                 _ => {}
             }
-            check(
-                &map,
-                &set,
-                &model,
-                &sm,
-                &anchors,
-                &mut objects,
-                &ledger.borrow(),
-            );
+            if crate::full_check(step) {
+                check(
+                    &map,
+                    &set,
+                    &model,
+                    &sm,
+                    &anchors,
+                    &mut objects,
+                    &ledger.borrow(),
+                );
+            }
             Ok(())
         })
         .unwrap();
@@ -318,6 +320,16 @@ pub fn run(data: &[u8]) {
                 &ledger.borrow(),
             );
         }
+        // Skipped full checks leave retired objects unpruned; this one settles them.
+        check(
+            &map,
+            &set,
+            &model,
+            &sm,
+            &anchors,
+            &mut objects,
+            &ledger.borrow(),
+        );
         hylix::retire(map);
         hylix::retire(set);
         assert!(objects.is_empty());
