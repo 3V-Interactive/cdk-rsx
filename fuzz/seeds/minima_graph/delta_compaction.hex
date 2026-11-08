@@ -1,0 +1,3 @@
+# Delta graph: enough fan-out for segments, then compaction in both directions.
+82 40
+01 03 00 ff 01  01 03 40 ff 02  08 03 00 00 03  05 03 00 00 05  03 03 00 40 00  08 03 00 00 01

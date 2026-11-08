@@ -7,9 +7,12 @@
 //! 2 insert key=a%192, data=b/c; 3 remove key=a%192; 4 pop_first;
 //! 5 scalar edit key=a%192; 6 carrier/Arena reopen; 7 check inclusive range a..b.
 //! map replaces a separately populated target, including exact retirement of
-//! displaced rows. Later iterations reuse emptied sources/targets. Every
-//! conversion callback checks all not-yet-visited initialized child payloads;
-//! the independent std model checks filtering, collision winners and identities.
+//! displaced rows. Later iterations reuse emptied sources/targets. Every row's
+//! child payloads are checked immediately before its own conversion, and every
+//! not-yet-visited row at FULL_CHECK_INTERVAL callbacks; the independent std model
+//! checks filtering, collision winners and identities. Cleanup inspects each row
+//! just before removing it and sweeps survivors at the same interval, so nothing
+//! retires unseen. Checking every row after every step was quadratic in both places.
 use super::hylix_collections_support::*;
 use crate::{MAX_STEPS, input::Input};
 use cdk_rsx_collections::hylix::{self, Blob, Map, Shared, ownership, transform};
@@ -54,6 +57,29 @@ impl Tables {
                 hylix::retire(v);
                 k
             }),
+        }
+    }
+    /// Compare the one current row a cleanup step is about to retire.
+    fn inspect_key(
+        &self,
+        key: u64,
+        m: &Model,
+        objects: &BTreeMap<Id, Payload>,
+        obsolete: &BTreeMap<Id, Payload>,
+    ) {
+        match self.mode {
+            0 => {
+                let row = self.old.get(&key).expect("old row before removal");
+                assert_eq!(leading_block(&row.0), obsolete[&m.object].token);
+                assert_eq!(row.0.to_transient(), obsolete[&m.object].bytes);
+                inspect(&row.1, m, objects);
+            }
+            1 => inspect(&self.compact.get(&key).expect("compact row before removal"), m, objects),
+            _ => {
+                let row = self.wide.get(&key).expect("wide row before removal");
+                assert_eq!(row.0, [self.pad; 1024]);
+                inspect(&row.1, m, objects);
+            }
         }
     }
     fn reopen(&mut self) {
@@ -212,7 +238,10 @@ fn unread(
     obsolete: &BTreeMap<Id, Payload>,
     ledger: &Ledger,
 ) {
-    for row in &order[at..] {
+    // The next row is always checked, so no damage is consumed unseen. A full sweep
+    // at the interval reports damage sooner, without a quadratic cost per transform.
+    let end = if at % crate::FULL_CHECK_INTERVAL == 0 { order.len() } else { at + 1 };
+    for row in &order[at..end] {
         assert!(ledger.contains(row.object));
         objects[&row.object].check_unread();
         if let Some(old) = obsolete.get(&row.object) {
@@ -492,15 +521,24 @@ pub fn run(data: &[u8]) {
         .unwrap();
     }
     using(&mut storage, || {
+        let mut removed = 0;
         while !m.is_empty() {
             let key = *m.keys().nth(m.len() / 2).unwrap();
+            t.inspect_key(key, &m[&key], &objects, &obsolete);
             assert!(t.remove(&key));
             m.remove(&key);
-            check(&t, &m, &sink, &mut objects, &mut obsolete, &ledger.borrow());
+            if crate::full_check(removed) {
+                check(&t, &m, &sink, &mut objects, &mut obsolete, &ledger.borrow());
+            }
+            removed += 1;
         }
-        while let Some((key, _)) = sink.pop_first() {
+        while let Some((key, model)) = sink.pop_first() {
+            inspect(&t.sink.get(&key).expect("sink row before removal"), &model, &objects);
             hylix::retire(t.sink.remove(&key).unwrap());
-            check(&t, &m, &sink, &mut objects, &mut obsolete, &ledger.borrow());
+            if crate::full_check(removed) {
+                check(&t, &m, &sink, &mut objects, &mut obsolete, &ledger.borrow());
+            }
+            removed += 1;
         }
         // Skipped full checks leave retired objects unpruned; this one settles them.
         check(&t, &m, &sink, &mut objects, &mut obsolete, &ledger.borrow());

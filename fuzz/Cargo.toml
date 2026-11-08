@@ -20,6 +20,9 @@ cdk-rsx-engine-hylix = { path = "../cdk-rsx/ver1/crates/cdk-rsx-engine-hylix" }
 cdk-rsx-engine-nyxus = { path = "../cdk-rsx/ver1/crates/cdk-rsx-engine-nyxus" }
 cdk-rsx-engine-minima = { path = "../cdk-rsx/ver1/crates/cdk-rsx-engine-minima" }
 cdk-rsx-collections = { path = "../cdk-rsx/ver1/crates/cdk-rsx-collections" }
+cdk-rsx-collections-minima = { path = "../cdk-rsx/ver1/crates/cdk-rsx-collections-minima" }
+cdk-rsx-executor = { path = "../cdk-rsx/ver1/crates/cdk-rsx-executor" }
+cdk-rsx-graph-nyxus = { path = "../cdk-rsx/ver1/crates/cdk-rsx-graph-nyxus" }
 cdk-rsx-store = { path = "../cdk-rsx/ver1/crates/cdk-rsx-store" }
 cdk-rsx-memory-abi = { path = "../cdk-rsx/ver1/crates/cdk-rsx-memory-abi" }
 cdk-rsx-wire = { path = "../cdk-rsx/ver1/crates/cdk-rsx-wire" }
@@ -217,6 +220,70 @@ bench = false
 [[bin]]
 name = "wire_types"
 path = "fuzz_targets/wire_types.rs"
+required-features = ["coverage"]
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "minima_collections"
+path = "fuzz_targets/minima_collections.rs"
+required-features = ["coverage"]
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "minima_filters"
+path = "fuzz_targets/minima_filters.rs"
+required-features = ["coverage"]
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "nyxus_shared"
+path = "fuzz_targets/nyxus_shared.rs"
+required-features = ["coverage"]
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "graph_nyxus"
+path = "fuzz_targets/graph_nyxus.rs"
+required-features = ["coverage"]
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "executor"
+path = "fuzz_targets/executor.rs"
+required-features = ["coverage"]
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "minima_graph"
+path = "fuzz_targets/minima_graph.rs"
+required-features = ["coverage"]
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "minima_sketches"
+path = "fuzz_targets/minima_sketches.rs"
+required-features = ["coverage"]
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "hylix_handles"
+path = "fuzz_targets/hylix_handles.rs"
 required-features = ["coverage"]
 test = false
 doc = false

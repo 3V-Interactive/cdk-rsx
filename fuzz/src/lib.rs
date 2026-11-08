@@ -13,12 +13,20 @@ pub mod targets {
     pub mod hylix_api;
     pub mod hylix_codec;
     pub mod hylix_faults;
+    pub mod hylix_handles;
     pub mod hylix_map;
     pub mod hylix_owners;
     pub mod hylix_tokens;
     pub mod hylix_transform;
     pub mod minima;
+    pub mod executor;
+    pub mod graph_nyxus;
+    pub mod minima_collections;
+    pub mod minima_filters;
+    pub mod minima_graph;
     pub mod minima_hylix;
+    pub mod minima_sketches;
+    pub mod nyxus_shared;
     pub mod nyxus;
     pub mod page_pool;
     pub mod store_frames;
@@ -54,6 +62,14 @@ pub const TARGETS: &[&str] = &[
     "hylix_tokens",
     "hylix_codec",
     "wire_types",
+    "minima_collections",
+    "minima_filters",
+    "nyxus_shared",
+    "graph_nyxus",
+    "executor",
+    "minima_graph",
+    "minima_sketches",
+    "hylix_handles",
 ];
 pub const MAX_STEPS: usize = 128;
 /// Slow targets check every survivor at this interval and throughout cleanup,
@@ -89,6 +105,14 @@ pub fn run(target: &str, data: &[u8]) {
         "hylix_tokens" => targets::hylix_tokens::run(data),
         "hylix_codec" => targets::hylix_codec::run(data),
         "wire_types" => targets::wire_types::run(data),
+        "minima_collections" => targets::minima_collections::run(data),
+        "minima_filters" => targets::minima_filters::run(data),
+        "nyxus_shared" => targets::nyxus_shared::run(data),
+        "graph_nyxus" => targets::graph_nyxus::run(data),
+        "executor" => targets::executor::run(data),
+        "minima_graph" => targets::minima_graph::run(data),
+        "minima_sketches" => targets::minima_sketches::run(data),
+        "hylix_handles" => targets::hylix_handles::run(data),
         _ => panic!("unknown fuzz target: {target}"),
     }
 }

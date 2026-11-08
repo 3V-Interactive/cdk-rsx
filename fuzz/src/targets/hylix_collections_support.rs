@@ -4,7 +4,8 @@
 //! accounted for, including exact generations and same-token resize.
 use cdk_rsx_collections::hylix::{Blob, Shared};
 use cdk_rsx_engine_hylix::{
-    Arena, Block, Codec, Result, Storage, WorkingSetConfig, decode, encode, with_storage_read,
+    Arena, Block, Codec, Result, Storage, WorkingSetConfig, decode, encode, with_encoded,
+    with_storage_read,
 };
 use cdk_rsx_platform::memory::VecMemory;
 use std::{cell::RefCell, collections::BTreeMap, rc::Rc};
@@ -16,7 +17,7 @@ pub fn id(block: Block) -> Id {
 // These named carriers have a leading Block in their documented Codec. The
 // returned token is observation-only: it does not create an owning edge.
 pub fn leading_block<T: Codec>(value: &T) -> Block {
-    decode(&encode(value)[..16]).unwrap()
+    with_encoded(value, |bytes| decode(&bytes[..16]).unwrap())
 }
 pub fn identity<T: Codec>(value: &T) -> Id {
     id(leading_block(value))
@@ -45,6 +46,9 @@ impl Ledger {
     }
     pub fn contains(&self, key: Id) -> bool {
         self.live.contains_key(&key)
+    }
+    pub fn live_len(&self) -> usize {
+        self.live.len()
     }
     pub fn empty(&self) {
         assert!(self.live.is_empty(), "unretired blocks: {:?}", self.live);
@@ -167,9 +171,12 @@ impl Payload {
     // consuming transform. A token is only read while the independent ledger
     // says its actual owner is alive; no decoded snapshot is adopted or retired.
     pub fn check_unread(&self) {
-        let mut out = vec![0; self.bytes.len()];
-        with_storage_read(|s| s.read(self.token, 0, &mut out)).unwrap();
-        assert_eq!(out, self.bytes);
+        // Payloads here fit this buffer; avoiding an allocation per row matters
+        // because this runs for many rows per callback under AddressSanitizer.
+        let mut out = [0; 256];
+        let out = &mut out[..self.bytes.len()];
+        with_storage_read(|s| s.read(self.token, 0, out)).unwrap();
+        assert_eq!(*out, self.bytes[..]);
     }
     pub fn retired(&self, l: &Ledger) {
         assert!(!l.contains(id(self.token)));
