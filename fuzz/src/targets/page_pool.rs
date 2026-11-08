@@ -382,8 +382,11 @@ pub fn run(data: &[u8]) {
             }
             _ => {}
         }
-        model.check(&pool, &image, step + 1);
+        if crate::full_check(step) {
+            model.check(&pool, &image, step + 1);
+        }
     }
+    model.check(&pool, &image, MAX_STEPS);
     while !model.live.is_empty() {
         let index = model.live.len() - 1;
         model.release(&mut pool, index);

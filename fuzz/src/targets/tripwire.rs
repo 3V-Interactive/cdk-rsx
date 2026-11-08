@@ -6,9 +6,13 @@
 //! number:u16, bool:u8, title tokens:u8%9, tokens:u8, body length:u8%65, bytes.
 //! Missing operand bytes are zero. The independent parser eagerly validates all
 //! selected fields; production opening remains lazy and is fully visited here.
+//! Further structured frames aim every directory word at its boundaries, because
+//! random mutation rarely forms a nearly valid directory. Each frame also checks
+//! ranged reads, chunked reads, child windows, tight byte limits and Sources that
+//! fail or return a foreign initialized span.
 use crate::input::Input;
 use cdk_rsx_tripwire::{Error, Message, SliceSource, Source, SourceWindow, message};
-use std::{alloc::Global, cell::RefCell, ops::Range};
+use std::{alloc::Global, cell::{Cell, RefCell}, mem::MaybeUninit, ops::Range};
 
 #[message]
 pub struct Entry {
@@ -237,6 +241,173 @@ fn args(value: &Item) -> EntryArgs<'_> {
     }
 }
 
+/// Interesting values for one directory word in a frame of `len` bytes.
+fn boundary(choice: u8, valid: u32, len: usize) -> u32 {
+    let len = len as u32;
+    match choice % 12 {
+        0 => valid,
+        1 => valid.wrapping_add(1),
+        2 => valid.wrapping_sub(1),
+        3 => 0,
+        4 => 1,
+        5 => len,
+        6 => len.wrapping_sub(1),
+        7 => len.wrapping_add(1),
+        8 => len.wrapping_sub(16),
+        9 => u32::MAX,
+        10 => u32::MAX - 15,
+        _ => 1 << 31,
+    }
+}
+/// Rewrite the top directory, child title length, list count and list offsets.
+fn hostile(valid: &[u8], input: &mut Input<'_>) -> Vec<u8> {
+    let mut bytes = valid.to_vec();
+    let len = bytes.len();
+    let first = u32_at(&bytes, 8).unwrap_or(0);
+    let words = [8, 12, 16 + 5, 16 + first, 16 + first + 4, 16 + first + 8, 16 + first + 12];
+    for at in words {
+        let choice = input.byte();
+        if let Some(slot) = bytes.get_mut(at..at + 4) {
+            let valid = u32::from_le_bytes((&*slot).try_into().unwrap());
+            slot.copy_from_slice(&boundary(choice, valid, len).to_le_bytes());
+        }
+    }
+    bytes.truncate(len - (input.byte() as usize % 4).min(len));
+    bytes
+}
+/// A Source implementation may be wrong. Faults must surface as errors.
+struct Faulty<'a> {
+    bytes: &'a [u8],
+    copies_left: Cell<usize>,
+    lie: u8,
+}
+impl Source for Faulty<'_> {
+    fn len(&self) -> usize {
+        self.bytes.len()
+    }
+    fn copy_range(&self, at: usize, out: &mut [u8]) -> Result<(), Error> {
+        let left = self.copies_left.get();
+        if left == 0 {
+            return Err(Error::Source);
+        }
+        self.copies_left.set(left - 1);
+        let end = at.checked_add(out.len()).ok_or(Error::Bounds)?;
+        out.copy_from_slice(self.bytes.get(at..end).ok_or(Error::Bounds)?);
+        Ok(())
+    }
+    fn copy_range_uninit<'d>(
+        &self,
+        at: usize,
+        out: &'d mut [MaybeUninit<u8>],
+    ) -> Result<&'d mut [u8], Error> {
+        for byte in out.iter_mut() {
+            byte.write(0);
+        }
+        // SAFETY: every element was initialized above.
+        let initialized = unsafe { out.assume_init_mut() };
+        self.copy_range(at, initialized)?;
+        // A wrong but safe implementation: a short initialized span.
+        if self.lie & 1 != 0 && !initialized.is_empty() {
+            let len = initialized.len() - 1;
+            return Ok(&mut initialized[..len]);
+        }
+        Ok(initialized)
+    }
+    fn borrow_range(&self, at: usize, len: usize) -> Option<&[u8]> {
+        // A short borrow must never be returned as the selected field.
+        let end = at.checked_add(len)?;
+        if self.lie & 2 != 0 && len != 0 {
+            return self.bytes.get(at..end - 1);
+        }
+        self.bytes.get(at..end)
+    }
+}
+/// Compare every read path over one selected field with its known bytes.
+fn views(view: Envelope<'_>, expected: &Model, a: usize, b: usize) {
+    let Ok(tail) = view.tail() else {
+        panic!("admitted frame refused its tail");
+    };
+    assert_eq!(tail.len(), expected.tail.len());
+    assert_eq!(tail.is_empty(), expected.tail.is_empty());
+    let len = tail.len();
+    let (start, end) = (a % (len + 1), b % (len + 1));
+    let mut buffer = [0; 64];
+    match tail.read_range_into(start..end, &mut buffer) {
+        Ok(out) => assert_eq!(out, &expected.tail[start..end]),
+        Err(error) => {
+            assert!(start > end, "valid range refused: {error:?}");
+            assert_eq!(error, Error::Bounds);
+        }
+    }
+    assert_eq!(tail.read_range_into(0..len + 1, &mut buffer).err(), Some(Error::Bounds));
+    if len != 0 {
+        assert_eq!(
+            tail.read_range_into(0..len, &mut buffer[..len - 1]).err(),
+            Some(Error::BufferTooSmall)
+        );
+    }
+    let mut chunk = vec![0; 1 + a % 7];
+    let mut rebuilt = Vec::new();
+    loop {
+        let out = tail.read_chunk_into(rebuilt.len(), &mut chunk).unwrap();
+        if out.is_empty() {
+            break;
+        }
+        rebuilt.extend_from_slice(out);
+    }
+    assert_eq!(rebuilt, expected.tail);
+    assert_eq!(tail.read_chunk_into(len + 1, &mut chunk).err(), Some(Error::Bounds));
+    if let Some(borrowed) = tail.as_slice() {
+        assert_eq!(borrowed, expected.tail);
+    }
+    // A selected field can carry a nested frame on the same original source.
+    let child = Entry::open_window(tail.window(), Entry::MAX_ENCODED_LEN).and_then(item);
+    assert_eq!(child.as_ref().ok(), parse_item(&expected.tail).as_ref());
+}
+fn check_limits(bytes: &[u8], cut: usize) {
+    let max = cut % (bytes.len() + 1);
+    let source = SliceSource::new(bytes);
+    let limited = Envelope::open_window(SourceWindow::from_source(&source), max);
+    if bytes.len() > max {
+        assert_eq!(limited.err(), Some(Error::Limit), "frame above its byte limit");
+    }
+    let run = Envelope::with_slice(bytes, max, |_| ());
+    if bytes.len() > max {
+        assert_eq!(run, Err(Error::Limit));
+    }
+    if parse(bytes).is_none() {
+        // Eager admission may accept lazily checked frames, but a frame the
+        // parser accepts must also open at exactly its own length.
+        return;
+    }
+    assert!(Envelope::with_slice(bytes, bytes.len(), |_| ()).is_ok());
+}
+fn check_faults(bytes: &[u8], copies: usize, lie: u8) {
+    let expected = parse(bytes);
+    let source = Faulty {
+        bytes,
+        copies_left: Cell::new(copies),
+        lie,
+    };
+    let window = SourceWindow::from_source(&source);
+    let result = Envelope::open_window(window, Envelope::MAX_ENCODED_LEN).and_then(materialize);
+    if let Ok(model) = &result {
+        // Success after a fault or lie is allowed only with exactly correct data.
+        assert_eq!(Some(model), expected.as_ref(), "fault produced wrong data");
+    }
+    if let Ok(view) = Envelope::open_window(window, Envelope::MAX_ENCODED_LEN) {
+        if let Ok(tail) = view.tail() {
+            if lie & 1 != 0 && !tail.is_empty() {
+                // Owned reads publish only an exact initialized span.
+                assert!(tail.read_in(Global).is_err(), "short span was published");
+            }
+            if lie & 2 != 0 && !tail.is_empty() {
+                assert!(tail.as_slice().is_none(), "short borrow was returned");
+            }
+        }
+    }
+}
+
 pub fn run(data: &[u8]) {
     let mut input = Input::new(data);
     let sequence = input.word() as u64;
@@ -253,6 +424,7 @@ pub fn run(data: &[u8]) {
         tail: &tail,
     };
     let encoded = value.encode().unwrap();
+    let valid = encoded.clone();
     let child_bytes = item_bytes(&child);
     let mut list = (items.len() as u32).to_le_bytes().to_vec();
     let mut payload = Vec::new();
@@ -290,4 +462,30 @@ pub fn run(data: &[u8]) {
         mutated[at] ^= *chunk.get(1).unwrap_or(&0xff);
     }
     check(&mutated);
+    let parsed = parse(&valid).unwrap();
+    let (a, b) = (input.word() as usize, input.word() as usize);
+    Envelope::with_slice(&valid, valid.len(), |view| views(view, &parsed, a, b)).unwrap();
+    check_limits(&valid, input.word() as usize);
+    check_limits(&mutated, input.word() as usize);
+    // Exhaustive single-word sweep: a frame valid except for one directory word is
+    // what random mutation rarely forms, and where a missing limit would show.
+    let first = u32_at(&valid, 8).unwrap_or(0);
+    for at in [8, 12, 16 + 5, 16 + first, 16 + first + 4, 16 + first + 8, 16 + first + 12] {
+        if at + 4 <= valid.len() {
+            let original = u32::from_le_bytes(valid[at..at + 4].try_into().unwrap());
+            let mut swept = valid.clone();
+            for choice in 1..12 {
+                let word = boundary(choice, original, valid.len());
+                swept[at..at + 4].copy_from_slice(&word.to_le_bytes());
+                check(&swept);
+            }
+        }
+    }
+    let frame = hostile(&valid, &mut input);
+    check(&frame);
+    check_limits(&frame, input.word() as usize);
+    let control = input.byte();
+    check_faults(&frame, (control >> 2) as usize % 16, control & 3);
+    check_faults(&valid, (control >> 2) as usize % 16, control & 3);
+    check_faults(&valid, usize::MAX, control & 3);
 }

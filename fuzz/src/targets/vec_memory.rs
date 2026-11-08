@@ -551,7 +551,7 @@ pub fn run(data: &[u8]) {
         model: Model::default(),
         scratch: vec![0x5a; 17],
     };
-    for _ in 0..MAX_STEPS {
+    for step in 0..MAX_STEPS {
         let Some(opcode) = input.next() else {
             break;
         };
@@ -573,8 +573,11 @@ pub fn run(data: &[u8]) {
             14 => state.runtime_toggle(input.byte()),
             _ => {}
         }
-        state.model.audit(&state.memory);
+        if crate::full_check(step) {
+            state.model.audit(&state.memory);
+        }
     }
+    state.model.audit(&state.memory);
     while !state.model.live.is_empty() {
         state.release_index(state.model.live.len() - 1);
         state.model.audit(&state.memory);

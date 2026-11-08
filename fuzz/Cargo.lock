@@ -443,7 +443,6 @@ version = "0.1.0"
 dependencies = [
  "ashroot",
  "cdk-rsx-collections",
- "cdk-rsx-collections-minima",
  "cdk-rsx-engine-hylix",
  "cdk-rsx-engine-minima",
  "cdk-rsx-engine-nyxus",
@@ -452,6 +451,7 @@ dependencies = [
  "cdk-rsx-store",
  "cdk-rsx-tripwire",
  "cdk-rsx-wire",
+ "ic_principal",
  "libfuzzer-sys",
  "serde",
 ]

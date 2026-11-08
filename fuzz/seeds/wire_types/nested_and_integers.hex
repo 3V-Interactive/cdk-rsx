@@ -1,0 +1,2 @@
+# Control byte, then a frame: nested variants, a multi-byte magnitude and short text.
+07 03 02 01 02 00 05 09 ff ff ff ff 0f 01 02 c3 a9 80 01 00 ff 7f
