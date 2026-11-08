@@ -297,3 +297,21 @@ use cdk_rsx_tripwire::message;
 #[message]
 struct Recursive { children: List<Recursive, 4> }
 ```
+
+Message fields come from a closed set, so caller bytes cannot name an arbitrary
+Rust type, including a stable storage identity. This declaration compiles, and
+the next differs only in naming a type outside that set:
+
+```rust
+use cdk_rsx_tripwire::message;
+#[message]
+struct Accepted { handle: u64 }
+```
+
+```compile_fail
+use cdk_rsx_tripwire::message;
+#[derive(Clone, Copy)]
+struct StorageIdentity { offset: u64, generation: u64 }
+#[message]
+struct Refused { handle: StorageIdentity }
+```
