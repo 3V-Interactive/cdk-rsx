@@ -107,6 +107,13 @@ impl Model {
                 assert_eq!(actual.value, row.value);
                 assert_eq!(actual.bytes.0, row.owner);
                 assert_eq!(actual.bytes.value()?, row.bytes);
+                // Field and binding projections read the same decoded record.
+                let field = hylix::read_field(row.reference, access, &ROW_KEY, Row::FIELDS.value)?;
+                assert_eq!(*field, row.value);
+                let binding = hylix::binding::Memory::bind(row.reference, &ROW_KEY);
+                let view = binding.view(access);
+                assert_eq!(view.read()?.value, row.value);
+                assert_eq!(*view.field(Row::FIELDS.value).read()?, row.value);
             } else if finalized {
                 assert!(matches!(
                     hylix::read(row.reference, access, &ROW_KEY),

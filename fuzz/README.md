@@ -53,16 +53,26 @@ dependencies, including libfuzzer-sys 0.4.12; the private cargo-fuzz version is
 | `hylix_api` | Hylix Queue, Vec, Map and Blob APIs the ownership targets do not call directly | std models and exact-block ledger; ring wrap, prefix visits and retirement, comparison lookups, all range bound kinds, field reads, transient round trips |
 | `hylix_tokens` | Arena Block admission, read-only frames and Plain records | Mutated live and stale tokens refused by every validating call; survivors unchanged; read-only frames never reach the provider; reopen with different cache settings |
 | `hylix_codec` | Stable codecs over arbitrary bytes | No panic; wrong lengths refused; accepted values reach an encoding fixed point |
+| `hylix_handles` | Hylix scoped owners, shared snapshots, cells and read-only frames | Exact-block ledger proves every displaced or discarded owner retires once; snapshots, identities and counts against a model |
 | `wire` | Bounded Wire frames | Independent positional encoder; malformed frames, method and direction identity |
 | `wire_types` | Wire decoding of endpoint-shaped types, including Nyxus containers and `DEFAULT_LIMITS` argument tuples | Value round trip; byte limits; refused integer forms; hostile length prefixes; Nat and Int against native integers |
 | `tripwire` | Lazy requests, nested lists and source windows | Independent eager parser; boundary sweep of every directory word; ranged and chunked reads; byte limits; failing or lying Sources |
+| `minima_collections` | FixedVec, SlotArena, BitmapSet, FrozenPrefixSums, FrozenSortedMap, FrozenHashMap | std models; exact free-list reuse and generations; paged ranges resumed to completion; overflow refused before allocation |
+| `minima_filters` | Bloom, Counting Bloom, Cuckoo, Binary Fuse, Ribbon, FrozenHashSet | No present key is ever denied; Ribbon returns each stored value; hash set is exact; duplicates refused |
+| `minima_sketches` | Count-Min, HLL, ExaLogLog, SetSketch, QSketch, DDSketch, OmniSketch, Memento, Aeris, Breadcrumb, ZOR, PHOBIC, Rateless IBLT, external graph sketch | Merge equals the union bit for bit; batch and scratch paths equal scalars; no undercount or false negative; quantiles within accuracy; refinement turns a range negative; PHOBIC injective; IBLT difference exact; samples are real crossing edges |
+| `minima_graph` | Packed, paged, delta and frozen graphs, BFS, intersection, compaction | Ordered maps in both directions; pages, anchors and filters; shortest paths; resumable cursors under growing budgets; stale cursors refused |
+| `graph_nyxus` | NyxusGraph | Ordered maps in both directions; sequential batch semantics across the bulk path; a rejected batch changes nothing |
+| `nyxus_shared` | SharedSlice, SharedBytes, SharedText, append builder, String, Rc, Vec, Map, Set, Queue, Box | Byte and owner models; exact strong counts; range and UTF-8 refusals; destructor ledger through split, replacement and copy-on-write |
+| `executor` | Protected and migratory tasks, method handles, recovery, shutdown | Exact queue simulation: poll order and counts, destructor counts, and the query and recovery state each destructor observes |
 
 Heap inputs use 8–16 provider pages, PagePool uses 16–32 pages, and VecMemory
 uses at most 16 pages. Hylix has at most 16 live blocks with payloads up to 8,193
 bytes. Full survivor checks run between operations and during cleanup, except in
 `page_pool`, `vec_memory`, `hylix_map` and `hylix_transform`: those run them every
 `FULL_CHECK_INTERVAL` operations and throughout cleanup, keeping each operation's
-own assertions. A fault fails the same input, only some operations later. PagePool
+own assertions. A fault fails the same input, only some operations later.
+`hylix_transform` also samples its per-callback sweeps and cleanup, inspecting each
+row immediately before it is converted or removed, so no row is consumed unseen. PagePool
 recovery and reattachment are bounded separately because full format validation
 scans the platform's entire metadata capacity.
 The PagePool model deliberately checks the current first-fit placement policy;
@@ -102,8 +112,9 @@ They check concrete native histories; they do not prove arbitrary histories,
 Wasm's shared linear-memory implementation, installed upgrades or IC rollback.
 AddressSanitizer observes the provider's backing allocation rather than every
 internal slab lifetime, so the independent ownership and byte checks remain
-essential. Minima collections, graph structures, executor and timers have no
-target yet.
+essential. Timers have no target: their system calls exist only inside a canister,
+so the public API needs a test seam. Wasm-only paths such as `argument_with_limits`
+and 32-bit layouts stay out of reach of these native runs.
 
 Only API callers are untrusted. Their bytes reach Wire and Tripwire, and the SDK's
 compile-fail tests keep stable identities out of both. Developer code decoding a

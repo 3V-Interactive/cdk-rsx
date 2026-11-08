@@ -1,0 +1,18 @@
+# Breadcrumb with four primary buckets: bursts overflow the 48-entry primary capacity.
+06 00 11
+fc 00 00
+fc 01 00
+fc 02 00
+fc 03 00
+fc 04 00
+fc 05 00
+fc 06 00
+fc 07 00
+fc 08 00
+fc 09 00
+fc 0a 00
+fc 0b 00
+fc 0c 00
+fc 0d 00
+fc 0e 00
+fc 0f 00
