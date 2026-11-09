@@ -42,11 +42,16 @@ trait Card: Sized {
     fn merge(&mut self, arena: &mut A, other: &Self, w: &mut Workspace<'_>, o: &mut Workspace<'_>) -> Result<(), Error>;
     fn estimate(&self, arena: &A, w: &mut Workspace<'_>) -> Self::Estimate;
     fn clear(&mut self, arena: &mut A);
-    /// A deliberately wide band: this is a gross-estimator check, not statistics.
     fn value(estimate: &Self::Estimate) -> f64;
+    /// `(low, high, slack)`: an estimate for `n` keys must lie within
+    /// `n * low - slack ..= n * high + slack`. A gross-estimator check, not statistics:
+    /// correct sketches land far from `n`, so each band sits well beyond its measured spread.
+    const BAND: (f64, f64, f64);
 }
 impl Card for MinimaHll<u64, 8> {
     type Estimate = cdk_rsx_collections_minima::HllEstimate;
+    // 256 registers. The slack admits register collisions among a few keys.
+    const BAND: (f64, f64, f64) = (0.6, 1.6, 4.0);
     fn make(arena: &mut A, seed: u64) -> Self {
         Self::new(arena, seed).unwrap()
     }
@@ -79,6 +84,8 @@ impl Card for MinimaHll<u64, 8> {
 }
 impl Card for ExaLogLog<u64, 8> {
     type Estimate = cdk_rsx_collections_minima::ExaLogLogEstimate;
+    // 256 registers with history bits: about a quarter of the HLL spread.
+    const BAND: (f64, f64, f64) = (0.8, 1.2, 4.0);
     fn make(arena: &mut A, seed: u64) -> Self {
         Self::new(arena, seed).unwrap()
     }
@@ -104,6 +111,9 @@ impl Card for ExaLogLog<u64, 8> {
 }
 impl Card for SetSketch<u64, 64> {
     type Estimate = cdk_rsx_collections_minima::SetSketchEstimate;
+    // 64 registers: relative error does not depend on n, and is measured slightly
+    // narrower than QSketch's, so it shares that band.
+    const BAND: (f64, f64, f64) = (0.4, 2.6, 0.0);
     fn make(arena: &mut A, seed: u64) -> Self {
         Self::new(arena, seed).unwrap()
     }
@@ -129,6 +139,9 @@ impl Card for SetSketch<u64, 64> {
 }
 impl Card for QSketch<u64, 64> {
     type Estimate = cdk_rsx_collections_minima::QSketchEstimate;
+    // 64 registers: relative error does not depend on n. With uniform hashes, a
+    // Chernoff bound over independent registers puts leaving this at 9e-10 per input.
+    const BAND: (f64, f64, f64) = (0.4, 2.6, 0.0);
     fn make(arena: &mut A, seed: u64) -> Self {
         Self::new(arena, seed).unwrap()
     }
@@ -183,7 +196,8 @@ fn union_law<S: Card>(arena: &mut A, ops: &[Op], seed: u64, w: &mut Workspace<'_
     let foreign = S::make(arena, seed.wrapping_add(1));
     assert!(left.merge(arena, &foreign, w, o).is_err(), "foreign seed admitted");
     let (n, value) = (distinct.len() as f64, S::value(&want));
-    assert!((value - n).abs() <= n * 0.6 + 16.0, "estimate {value} for {n} keys");
+    let (low, high, slack) = S::BAND;
+    assert!(n * low - slack <= value && value <= n * high + slack, "estimate {value} for {n} keys");
     let blank = empty.estimate(arena, w);
     scalar.clear(arena);
     assert_eq!(scalar.estimate(arena, w), blank, "clear left state behind");

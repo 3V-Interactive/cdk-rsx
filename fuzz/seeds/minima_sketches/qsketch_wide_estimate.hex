@@ -1,0 +1,5 @@
+# QSketch with 64 registers: 74 distinct keys correctly estimate 136.3. Independent
+# registers and likelihood agree. This is a rare correct result the band must admit.
+fe ff ff
+ff ff ff  01 f6 01  1d cd ff  30 ff ff  f7 ff ff  06 f7 8e  8e ff ff  06 f7 8c
+a0 24 2d  57 53 7e  a2 00 1b  00 ff c4  fe ff ff  40 fb c5  ff 3f 48  28 01 15
