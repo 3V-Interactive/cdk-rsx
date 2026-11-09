@@ -55,7 +55,7 @@ Shop has no public intentional-trap hook; the runner records update-trap
 rollback as NOT_RUN and leaves application sources unchanged.
 
 `compatibility-lifecycle.mjs` supplies the actual IC gate for the
-[SDK compatibility coordinator](https://github.com/Neutrinomic/cdk-rsx/blob/16bbcc1f2f4a312631cad3ce74c6b2f044d09cd3/docs/compatibility.md).
+[SDK compatibility coordinator](https://github.com/Neutrinomic/cdk-rsx/blob/60fd1bbc0b184bc3117e963bb07cdc90d2f0c424/docs/compatibility.md).
 It takes six explicit artifact paths (baseline, candidate, layout, meaning,
 unqualified and trap) and `--result`, rather than `--source-root`/`--output`.
 It populates the composition fixture in an earlier call, checks rejected

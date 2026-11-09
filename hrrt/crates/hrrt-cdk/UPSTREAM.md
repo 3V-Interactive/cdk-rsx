@@ -5,7 +5,7 @@ originally at `7bb84623`, itself a source fork of
 [dfinity/cdk-rs](https://github.com/dfinity/cdk-rs) under Apache-2.0. The copied
 [LICENSE](LICENSE) is retained. Exact upstream package versions, archive hashes
 and source commits are in the shared SDK's
-[UPSTREAM.json](https://github.com/Neutrinomic/cdk-rsx/blob/16bbcc1f2f4a312631cad3ce74c6b2f044d09cd3/ver1/crates/cdk-rsx/UPSTREAM.json).
+[UPSTREAM.json](https://github.com/Neutrinomic/cdk-rsx/blob/60fd1bbc0b184bc3117e963bb07cdc90d2f0c424/ver1/crates/cdk-rsx/UPSTREAM.json).
 
 Retained transport behavior includes modern call construction, cycle/rejection
 handling, executor context, trap cleanup, typed endpoints and shared timers.
