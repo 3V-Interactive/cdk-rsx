@@ -50,9 +50,13 @@ impl<A: Access> View<'_, A> {
         Ok(MinimaSnapshot {
             schema: {
                 #[cfg(feature = "v2")]
-                { data.migration }
+                {
+                    data.migration
+                }
                 #[cfg(not(feature = "v2"))]
-                { 1 }
+                {
+                    1
+                }
             },
             values,
             owner: fixed(&data.slots.identity()),
@@ -133,7 +137,9 @@ impl View<'_, Scope<'_>> {
 }
 
 #[cfg(feature = "v2")]
-pub(crate) fn descriptor_v1(access: &impl Access, child: ModuleRef<memory::v1::Memory>)
-    -> Result<cdk_rsx_engine_minima::Root> {
+pub(crate) fn descriptor_v1(
+    access: &impl Access,
+    child: ModuleRef<memory::v1::Memory>,
+) -> Result<cdk_rsx_engine_minima::Root> {
     Ok(child.read(access, &memory::v1::KEY)?.arena.clone())
 }

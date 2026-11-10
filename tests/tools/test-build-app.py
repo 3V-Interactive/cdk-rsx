@@ -409,7 +409,14 @@ class BuildTests(unittest.TestCase):
         self.assertEqual(native[2]["RUSTFLAGS"], "")
         self.assertEqual(native[2]["CARGO_PROFILE_RELEASE_PANIC"], "unwind")
         self.assertEqual(wasm[2]["CARGO_BUILD_TARGET"], builder.WASM_TARGET)
-        self.assertEqual(wasm[2]["CARGO_ENCODED_RUSTFLAGS"].split("\x1f"), self.profile)
+        flags = wasm[2]["CARGO_ENCODED_RUSTFLAGS"].split("\x1f")
+        self.assertEqual(flags[:len(self.profile)], self.profile)
+        self.assertCountEqual(flags[len(self.profile):], [
+            f"--remap-path-prefix={self.root}=/icrustmem",
+            f"--remap-path-prefix={self.environment['CARGO_HOME']}=/cargo",
+            f"--remap-path-prefix={self.environment['CARGO_TARGET_DIR']}=/build",
+            f"--remap-path-prefix={Path(self.rustc).parent.parent / 'lib/rustlib/src/rust'}=/rust-src",
+        ])
         self.assertEqual(wasm[2]["CARGO_PROFILE_RELEASE_PANIC"], "abort")
         self.assertIn("-Zbuild-std=std,panic_abort", wasm[0])
         tool_arguments, _, tool_env = self.builds[0]
@@ -429,7 +436,7 @@ class BuildTests(unittest.TestCase):
         self.assertEqual(report["target"], builder.WASM_TARGET)
         self.assertEqual(report["features"], self.wasm_features)
         self.assertEqual(report["cargo_fingerprint"], "content")
-        self.assertEqual(report["rustflags"], self.profile)
+        self.assertEqual(report["rustflags"], flags)
         self.assertEqual(report["raw_wasm"], str(self.raw_wasm))
         self.assertEqual(report["raw_wasm_sha256"], hashlib.sha256(self.raw_wasm.read_bytes()).hexdigest())
         self.assertEqual(report["wasm_tool_sha256"], hashlib.sha256(Path(self.tool).read_bytes()).hexdigest())
@@ -442,7 +449,7 @@ class BuildTests(unittest.TestCase):
             javascript = source.with_suffix(".mjs")
             self.assertEqual(javascript.read_bytes(), b"// transformed fixture\n" + source.read_bytes())
         checksums = (self.output / f"{self.args.name}.SHA256SUMS").read_text().splitlines()
-        self.assertEqual(len(checksums), 19)
+        self.assertEqual(len(checksums), 20)
         for line in checksums:
             digest, filename = line.split("  ", 1)
             self.assertEqual(digest, hashlib.sha256((self.output / filename).read_bytes()).hexdigest())
