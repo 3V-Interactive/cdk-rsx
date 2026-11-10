@@ -10,7 +10,7 @@ unsupported and discard state, while reinstall starts fresh.
 Inner peer/coordination/event values use typed headerless Wire inside authenticated
 Reactor frames. `encode_message`/`decode_message` are Wire helpers.
 Public application calls also use bounded Wire; see the
-[Wire guide](https://github.com/Neutrinomic/cdk-rsx/blob/60fd1bbc0b184bc3117e963bb07cdc90d2f0c424/docs/wire.md). JSON remains the workflow source.
+[Wire guide](https://github.com/Neutrinomic/cdk-rsx/blob/ae5d3791361ff00a609ae9adf80e064ca08b14a4/docs/wire.md). JSON remains the workflow source.
 [Recorded benchmarks](../../../research/benchmarks/README.md) own result and
 artifact scope; [initial port notes](../../../research/experiments/hrrt/notes-takt.md)
 remain historical evidence.

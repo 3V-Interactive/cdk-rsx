@@ -8,5 +8,5 @@ Saved inputs,
 [original workload](../../research/archive/docs/bench/retained-native/README.md)
 and [access-pattern experiments](../../research/experiments/2026-10-18-retained-map-access/)
 retain the original measurement scope. Use the
-[current collection guide](https://github.com/Neutrinomic/cdk-rsx/blob/60fd1bbc0b184bc3117e963bb07cdc90d2f0c424/docs/collections.md) for supported APIs and the
+[current collection guide](https://github.com/Neutrinomic/cdk-rsx/blob/ae5d3791361ff00a609ae9adf80e064ca08b14a4/docs/collections.md) for supported APIs and the
 [benchmark catalog](../../research/benchmarks/README.md) for selected results.

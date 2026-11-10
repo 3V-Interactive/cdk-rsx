@@ -132,7 +132,7 @@ finishes its frame before returning the callback result. Conversion failures
 after ownership changes use the fatal path. The proof must connect that path
 to IC upgrade rollback. Native catch/unwind or poisoning is not restoration;
 a failed native Store/provider image must be restored or discarded as specified
-by the [SDK upgrade contract](https://github.com/Neutrinomic/cdk-rsx/blob/60fd1bbc0b184bc3117e963bb07cdc90d2f0c424/docs/upgrades.md).
+by the [SDK upgrade contract](https://github.com/Neutrinomic/cdk-rsx/blob/ae5d3791361ff00a609ae9adf80e064ca08b14a4/docs/upgrades.md).
 
 Use key-preserving value transformations for field-only migrations. A general
 key-changing transformation additionally needs an injectivity or explicit
