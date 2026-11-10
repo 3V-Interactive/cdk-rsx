@@ -72,14 +72,19 @@ def prepare(env, coverage):
               "--locked", "--root", TMP / "tools", "--target-dir", TMP / "tool-target"], online)
 
 
+def check_registration(binary, env=None):
+    registered = subprocess.check_output([str(binary), "--list"], env=env, text=True).splitlines()
+    if set(registered) != set(TARGETS) or len(registered) != len(set(registered)):
+        raise RuntimeError("Cargo fuzz targets and native smoke registration differ")
+    return registered
+
+
 def build_smoke(env):
     selected = {**env, "CARGO_TARGET_DIR": str(TMP / "smoke-target")}
     call([cargo(env), "build", "--release", "--locked", "--offline", "--bin", "smoke",
           "--manifest-path", ROOT / "Cargo.toml"], selected)
     binary = TMP / "smoke-target" / selected["CARGO_BUILD_TARGET"] / "release/smoke"
-    registered = subprocess.check_output([str(binary), "--list"], env=selected, text=True).splitlines()
-    if set(registered) != set(TARGETS):
-        raise RuntimeError("Cargo fuzz targets and native smoke registration differ")
+    check_registration(binary, selected)
     return binary, selected
 
 
@@ -156,6 +161,8 @@ def main():
     sub = parser.add_subparsers(dest="action", required=True)
     prep = sub.add_parser("prepare", help="fetch locked dependencies; optionally install private cargo-fuzz")
     prep.add_argument("--coverage", action="store_true")
+    registration = sub.add_parser("check-registration", help="check a privately built smoke binary without opening shared caches")
+    registration.add_argument("binary", type=Path)
     smoke = sub.add_parser("smoke", help="fast native deterministic seeds and mutation sequences")
     smoke.add_argument("target", choices=("all", *TARGETS), nargs="?", default="all")
     smoke.add_argument("--cases", type=int, default=64)
@@ -171,6 +178,10 @@ def main():
     fuzz.add_argument("--jobs", type=int, default=1, help="parallel workers per target; continues past crashes")
     fuzz.add_argument("--timeout", type=int, default=30, help="seconds per input under AddressSanitizer")
     args = parser.parse_args()
+    if args.action == "check-registration":
+        names = check_registration(args.binary.resolve())
+        print(f"All {len(names)} Cargo fuzz targets are registered in the smoke binary")
+        return
     if (args.action == "smoke" and args.cases < 0) or (args.action == "fuzz" and (args.seconds < 1 or args.jobs < 1)):
         parser.error("cases must be nonnegative; seconds and jobs positive")
     TMP.mkdir(exist_ok=True)

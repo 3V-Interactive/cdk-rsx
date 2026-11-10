@@ -31,6 +31,7 @@ directory with a README stating method, source identity, result and limits.
 | [early-store](early-store) | early store |
 | [design-reviews](design-reviews/README.md) | Historical research supporting the persistence kernel |
 | [ashroot](ashroot/README.md) | Ashroot design and qualification records |
+| [2026-11-10-sdk-layout](2026-11-10-sdk-layout/README.md) | SDK ownership and test orchestration — 2026-11-10 |
 | [2026-11-10-rrt-layout](2026-11-10-rrt-layout/README.md) | CDK orchestration crates and the RRT benchmark |
 | [2026-11-10-common-owners](2026-11-10-common-owners/README.md) | Assign orchestration contracts to their owners |
 | [2026-11-10-ashroot-cdk](2026-11-10-ashroot-cdk/README.md) | Ashroot as a CDK crate — 2026-11-10 |
