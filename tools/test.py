@@ -4,12 +4,14 @@ from __future__ import annotations
 
 import argparse
 from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
-from dataclasses import dataclass, field
+from contextlib import nullcontext
+from dataclasses import asdict, dataclass, field
 from datetime import datetime, timezone
 import fnmatch
 import fcntl
 import glob
 import hashlib
+import importlib.util
 import json
 import os
 from pathlib import Path
@@ -21,8 +23,16 @@ import subprocess
 import sys
 import threading
 import time
+import tempfile
 import tomllib
 import uuid
+
+# Keep imports working both as a CLI and through importlib-based unit tests.
+TOOLS = Path(__file__).resolve().parent
+if str(TOOLS) not in sys.path:
+    sys.path.insert(0, str(TOOLS))
+import impact
+import results as common_results
 
 ROOT = Path(__file__).resolve().parents[1]
 SCHEMA = "newstack-tests-v1"
@@ -54,6 +64,8 @@ class Task:
     timeout: int = 1800
     environment_paths: dict[str, str] = field(default_factory=dict)
     owner: str | None = None
+    packages: list[str] = field(default_factory=list)
+    inputs: list[str] = field(default_factory=list)
 
 
 def read_toml(path):
@@ -61,24 +73,8 @@ def read_toml(path):
         return tomllib.load(stream)
 
 
-def workspace_packages(root, manifest):
-    """Read declared workspace members recursively; vendor folders are not members."""
-    source = read_toml(manifest)
-    folders = [manifest.parent] if "package" in source else []
-    for member in source.get("workspace", {}).get("members", []):
-        folders.extend(Path(p) for p in glob.glob(str(manifest.parent / member)))
-    packages = {}
-    for folder in sorted(set(folders)):
-        path = folder / "Cargo.toml"
-        data = read_toml(path)
-        if "package" not in data:
-            raise ValueError(f"Workspace member has no package: {path}")
-        name = data["package"]["name"]
-        if name in packages:
-            raise ValueError(f"Duplicate workspace package: {name}")
-        packages[name] = {"path": folder.resolve(), "manifest": manifest.resolve(), "data": data,
-                          "workspace_dependencies": source.get("workspace", {}).get("dependencies", {})}
-    return packages
+def workspace_packages(root, manifest, **options):
+    return impact.workspace_packages(root, manifest, **options)
 
 
 def authored_files(root):
@@ -91,14 +87,15 @@ def authored_files(root):
     return None
 
 
-def discover(root, configuration):
+def discover(root, configuration, env=None, native=True):
     tasks, packages = [], {}
+    metadata = impact.Metadata(root, env=env)
     for section, suite in (("native", "native"), ("benchmark_native", "benchmark-native")):
-        for relative in configuration.get(section, {}).get("workspaces", []):
+        for relative in configuration.get(section, {}).get("workspaces", []) if native else ():
             manifest = root / relative
             if not manifest.is_file():
                 raise ValueError(f"Registered workspace is missing: {relative}")
-            for name, info in workspace_packages(root, manifest).items():
+            for name, info in workspace_packages(root, manifest, env=env, metadata=metadata).items():
                 if name in packages:
                     raise ValueError(f"Package selected by multiple workspaces: {name}")
                 packages[name] = info
@@ -159,40 +156,107 @@ def discover(root, configuration):
                                  for path in source_paths)]
             if len(candidates) == 1:
                 task.owner = candidates[0]
+    proof_adapter = root / "verification/tools/checks.py"
+    if proof_adapter.is_file():
+        raw = subprocess.check_output([sys.executable, "-B", str(proof_adapter), "describe", "--json"], cwd=root, env=env)
+        tasks.extend(Task(**entry) for entry in json.loads(raw)["tasks"])
+        tooling = json.loads(subprocess.check_output([sys.executable, "-B", str(proof_adapter),
+                             "describe", "--tooling", "--json"], cwd=root, env=env))
+        for task in tasks:
+            if task.suite == "verification":
+                relative = task.id.split(":", 1)[1]
+                task.inputs = tooling.get(relative, ["tests/verification/**", "verification/tools/**"])
+    for task in tasks:
+        if task.owner and not task.packages and task.owner in packages:
+            task.packages = [packages[task.owner]["package_manifest"].relative_to(root).as_posix()]
+        if not task.inputs:
+            scripts = [argument for command in task.commands for argument in command
+                       if argument.endswith((".py", ".mjs", ".sh")) and (root / argument).is_file()]
+            task.inputs = sorted({str(Path(script).parent / "**") for script in scripts})
+        if task.owner:
+            task.inputs = sorted(set(task.inputs + configuration.get("package_inputs", {}).get(task.owner, [])))
+        if task.node:
+            task.inputs = sorted(set(task.inputs + ["tests/pocketic/**"]))
+    # Markdown compiled as documentation is a task input, not a performance change.
+    for name, info in packages.items():
+        if info["metadata"].get("targets") and any(target.get("doctest") for target in info["metadata"]["targets"]):
+            folder = info["path"].relative_to(root).as_posix()
+            command = ["cargo", "test", "--manifest-path", info["manifest"].relative_to(root).as_posix(),
+                       "--package", name, "--doc", "--locked", "--offline"]
+            features = configuration.get("native_features", {}).get(name, [])
+            if features:
+                command += ["--features", ",".join(features)]
+            tasks.append(Task(f"doctest:{name}", "doctest", [command], rust=True, inputs=[folder + "/**/*.md"]))
+    by_id = {task.id: task for task in tasks}
+    if "prepare:wire-runtime" in by_id:
+        by_id["prepare:wire-runtime"].packages = ["cdk-rsx/crates/cdk-rsx-wasm/Cargo.toml"]
+        by_id["prepare:wire-runtime"].inputs = ["cdk-rsx/tools/wire_runtime.py", "tests/pocketic/wire-runtime.mjs"]
+    if "fuzz:smoke" in by_id:
+        by_id["fuzz:smoke"].packages = ["tests/fuzz/Cargo.toml"]
+        by_id["fuzz:smoke"].inputs = ["tests/fuzz/**"]
+    if "integration:examples" in by_id:
+        by_id["integration:examples"].packages = ["tests/canisters/quickstart/Cargo.toml", "tests/canisters/shop/Cargo.toml", "tests/canisters/async-probe/Cargo.toml"]
+        by_id["integration:examples"].inputs = ["tests/pocketic/**", "cdk-rsx/tools/**"]
+    if "integration:rrt-correctness" in by_id:
+        by_id["integration:rrt-correctness"].packages = ["benches/rrt/canister/Cargo.toml"]
+    adapter = root / "benches/ci/run.py"
+    if adapter.is_file() and any(name.startswith("benchmark:") for name in by_id):
+        # The adapter already owns this functional inventory. Keep selection and
+        # comparison identity attached to that same authority.
+        spec = importlib.util.spec_from_file_location("newstack_benchmark_inputs", adapter)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        for name, task in by_id.items():
+            if name.startswith("benchmark:"):
+                task.inputs = sorted(set(task.inputs) | {path.relative_to(root).as_posix()
+                                     for path in module.workload_files(root, name.split(":", 1)[1])})
+    identifiers = [task.id for task in tasks]
+    if len(identifiers) != len(set(identifiers)):
+        raise ValueError("Duplicate task identifier in test registry")
     return sorted(tasks, key=lambda task: task.id), packages
 
 
-def changed_packages(root, reference, packages):
-    paths = subprocess.check_output(["git", "diff", "--no-renames", "--name-only", reference, "--"], cwd=root, text=True).splitlines()
-    paths += subprocess.check_output(["git", "ls-files", "--others", "--exclude-standard"], cwd=root, text=True).splitlines()
-    selected = set()
-    for relative in paths:
-        path = (root / relative).resolve()
-        owners = [name for name, info in packages.items() if path.is_relative_to(info["path"])]
-        if not owners:
-            return None  # Infrastructure, docs and integration changes select the complete default gate.
-        selected.update(owners)
-    while True:
-        previous = set(selected)
-        selected_paths = {packages[name]["path"] for name in selected}
-        for name, info in packages.items():
-            data = info["data"]
-            tables = [data] + list(data.get("target", {}).values())
-            for table in tables:
-                for kind in ("dependencies", "build-dependencies", "dev-dependencies"):
-                    for dependency, value in table.get(kind, {}).items():
-                        if not isinstance(value, dict):
-                            continue
-                        parent = info["path"]
-                        if value.get("workspace"):
-                            value = info["workspace_dependencies"].get(dependency, {})
-                            parent = info["manifest"].parent
-                        if isinstance(value, dict) and value.get("path"):
-                            dependency_path = (parent / value["path"]).resolve()
-                            if any(dependency_path == path or dependency_path.is_relative_to(path) for path in selected_paths):
-                                selected.add(name)
-        if selected == previous:
-            return selected
+def configurations(configuration, packages=None, tasks=(), root=None):
+    manifests = set(configuration.get("native", {}).get("workspaces", ()))
+    manifests.update(configuration.get("benchmark_native", {}).get("workspaces", ()))
+    manifests.update(configuration.get("impact", {}).get("workspaces", ()))
+    root = Path(root or ROOT)
+    covered = {str(info["package_manifest"]) for info in (packages or {}).values()}
+    covered.update(info["package_manifest"].relative_to(root).as_posix() for info in (packages or {}).values()
+                   if info["package_manifest"].is_relative_to(root))
+    for task in tasks:
+        manifests.update(reference for reference in task.packages if reference.endswith("Cargo.toml") and reference not in covered)
+    values = [{"manifest": path} for path in sorted(manifests)]
+    for name, features in configuration.get("native_features", {}).items():
+        info = (packages or {}).get(name)
+        if info:
+            values.append({"manifest": str(info["manifest"]),
+                           "features": [name + "/" + value for value in features]})
+    return values
+
+
+def prerequisite_closure(tasks, identifiers):
+    by_id = {task.id: task for task in tasks}
+    selected = set(identifiers)
+    pending = list(selected)
+    while pending:
+        for dependency in by_id[pending.pop()].dependencies:
+            if dependency not in by_id:
+                raise ValueError(f"Unknown prerequisite {dependency}")
+            if dependency not in selected:
+                selected.add(dependency)
+                pending.append(dependency)
+    return selected
+
+
+def partition(identifiers, shard):
+    if not shard:
+        return set(identifiers)
+    number, total = map(int, shard.split("/"))
+    if not 1 <= number <= total:
+        raise ValueError("--shard must satisfy 1 <= INDEX <= TOTAL")
+    return {name for name in identifiers
+            if int.from_bytes(hashlib.sha256(name.encode()).digest()[:8], "big") % total == number - 1}
 
 
 def select(tasks, packages, configuration, args, root):
@@ -205,38 +269,47 @@ def select(tasks, packages, configuration, args, root):
         raise ValueError("Unknown suites: " + ", ".join(sorted(suites - known)))
     if set(args.crate or []) - packages.keys():
         raise ValueError("Unknown crates: " + ", ".join(sorted(set(args.crate) - packages.keys())))
-    explicit = bool(args.all or suites or args.crate or args.task)
-    if not explicit:
+    if not (args.all or suites or args.crate or args.task):
         suites = set(configuration["selection"]["default"])
-    selected = [task for task in tasks if args.all or task.suite in suites or task.owner in (args.crate or [])]
-    if args.task:
-        matched = [task for task in tasks if any(fnmatch.fnmatch(task.id, pattern) for pattern in args.task)]
-        for pattern in args.task:
-            if not any(fnmatch.fnmatch(task.id, pattern) for task in tasks):
-                raise ValueError(f"No test task matches {pattern!r}")
-        selected.extend(matched)
+    selected = {task.id for task in tasks if args.all or task.suite in suites or task.owner in (args.crate or [])}
+    for pattern in args.task or []:
+        matched = {task.id for task in tasks if fnmatch.fnmatch(task.id, pattern)}
+        if not matched:
+            raise ValueError(f"No test task matches {pattern!r}")
+        selected.update(matched)
+    plan = {"schema": "newstack-impact-v1", "base": None, "head": None,
+            "changed": [], "selected": sorted(selected), "reasons": {name: ["explicit/default selection"] for name in selected},
+            "fallbacks": [], "removedTasks": []}
     if args.changed:
-        affected = changed_packages(root, args.changed, packages)
-        if affected is not None:
-            selected = [task for task in selected if task.owner is None or task.owner in affected or task.suite in ("static", "tooling", "host")]
-    selected = {task.id: task for task in selected}
-    if args.shard:
-        number, total = map(int, args.shard.split("/"))
-        if not 1 <= number <= total:
-            raise ValueError("--shard must satisfy 1 <= INDEX <= TOTAL")
-        selected = {name: task for name, task in selected.items()
-                    if int.from_bytes(hashlib.sha256(name.encode()).digest()[:8], "big") % total == number - 1}
-    by_id = {task.id: task for task in tasks}
-    pending = list(selected)
-    while pending:
-        task = selected[pending.pop()]
-        for dependency in task.dependencies:
-            if dependency not in by_id:
-                raise ValueError(f"Unknown prerequisite {dependency} for {task.id}")
-            if dependency not in selected:
-                selected[dependency] = by_id[dependency]
-                pending.append(dependency)
-    return sorted(selected.values(), key=lambda task: task.id)
+        env = getattr(args, "metadata_env", None)
+        cheap = getattr(args, "prose_context", None)
+        graph = impact.Graph(root) if cheap is not None else impact.load_graph(root, configurations(configuration, packages, tasks, root=root), env=env)
+        if cheap is None:
+            impact.validate_tasks(root, tasks, graph)
+            impact.validate_workspace_coverage(root, graph, configuration.get("impact", {}).get("exclusions", {}))
+        base, _, _ = impact.change_paths(root, args.changed)
+        old_tasks, old_graph = (cheap, impact.Graph(root)) if cheap is not None else (None, None)
+        notes = []
+        if cheap is None:
+            try:
+                with impact.snapshot(root, base) as old_root:
+                    old_configuration = read_toml(old_root / "tools/tests.toml")
+                    old_tasks, old_packages = discover(old_root, old_configuration, env=env)
+                    old_graph = impact.load_graph(old_root, configurations(old_configuration, old_packages, old_tasks, root=old_root), env=env)
+                    if (root / "verification/tools/checks.py").exists() and not (old_root / "verification/tools/checks.py").exists():
+                        notes.append("base proof input adapter unavailable")
+            except (ValueError, OSError, subprocess.SubprocessError) as error:
+                notes.append("base description unavailable: " + str(error)[-250:])
+        plan = impact.select_changes(root, tasks, graph, args.changed, default_ids=selected,
+                                     old_tasks=old_tasks, old_graph=old_graph, notes=notes)
+        selected = set(plan["selected"])
+    # cargo test already executes this package's doctests.
+    selected = {name for name in selected if not (name.startswith("doctest:") and any(prefix + name.split(":", 1)[1] in selected for prefix in ("native:", "benchmark-native:")))}
+    selected = prerequisite_closure(tasks, selected)
+    args.plan_data = plan
+    args.owned_tasks = partition(selected, args.shard)
+    selected = prerequisite_closure(tasks, args.owned_tasks)
+    return sorted([task for task in tasks if task.id in selected], key=lambda task: task.id)
 
 
 def source_identity(root):
@@ -427,12 +500,16 @@ class Runner:
             if number not in self.ready:
                 home = folder / "cargo-home"
                 home.mkdir(parents=True, exist_ok=True)
-                for name in ("registry", "git"):
-                    source = self.cargo_home / name
-                    if source.exists():
-                        destination = home / name
-                        destination.mkdir(parents=True, exist_ok=True)
-                        subprocess.run(["cp", "-a", "--dereference", "--reflink=auto", str(source) + "/.", str(destination)], check=True)
+                builder_path = self.root / "cdk-rsx/tools/build-app.py"
+                builder = canonical_builder(self.root) if builder_path.is_file() else None
+                gate = builder.locked([builder.lock_path(self.cargo_home, "dependency-seed")]) if builder else nullcontext()
+                with gate:
+                    for name in ("registry", "git"):
+                        source = self.cargo_home / name
+                        if source.exists():
+                            destination = home / name
+                            destination.mkdir(parents=True, exist_ok=True)
+                            subprocess.run(["cp", "-a", "--dereference", "--reflink=auto", str(source) + "/.", str(destination)], check=True)
                 self.ready.add(number)
             env.update(CARGO_HOME=str(folder / "cargo-home"), CARGO_TARGET_DIR=str(folder / "target"),
                        TMPDIR=str(temporary), TMP=str(temporary), TEMP=str(temporary), CARGO_NET_OFFLINE="true",
@@ -461,6 +538,13 @@ class Runner:
                 result.update(status="cancelled", reason="Run interrupted before task started")
                 return result
             env = self.worker_environment(number, task.rust)
+            if not task.commands:
+                raise ValueError("No admitted comparison adapter for this full benchmark; see its owning guide")
+            if task.id in {"prepare:rrt", "integration:rrt-correctness"}:
+                env["TAKT_BUILD_DIR"] = str(self.output / "rrt-artifact")
+                env["CDK_RSX_WIRE_RUNTIME"] = str(self.output / "rrt-wire-runtime/wire-runtime.mjs")
+            if task.suite == "benchmark":
+                env["CARGO_NET_OFFLINE"] = "false"  # explicit locked preparation; builds remain --offline
             if task.clean_checkout and subprocess.check_output(
                     ["git", "status", "--porcelain=v1"], cwd=self.root).strip():
                 raise ValueError("This qualification-admission test requires a clean committed checkout")
@@ -487,12 +571,14 @@ class Runner:
                 binary = env.get("POCKET_IC_BIN")
                 if not binary or not Path(binary).is_file() or not os.access(binary, os.X_OK):
                     raise ValueError("Set POCKET_IC_BIN to an executable qualified PocketIC binary")
-            scratch = self.root / "tests/tmp/test-runner" / self.run_id / safe
+            scratch = (self.output / "benchmarks" / safe if task.suite == "benchmark" else
+                       self.root / "tests/tmp/test-runner" / self.run_id / safe)
             scratch.mkdir(parents=True, exist_ok=True)
             target = self.worker_root / str(number) / "target"
             context = {"root": str(self.root), "run": str(self.output), "target": str(target),
                        "host": env.get("ICRUSTMEM_HOST_TARGET", ""), "test_threads": str(self.test_threads),
-                       "scratch": str(scratch), "pocketic": env.get("POCKET_IC_BIN", "")}
+                       "scratch": str(scratch), "pocketic": env.get("POCKET_IC_BIN", ""),
+                       "cargo_home": env.get("CARGO_HOME", str(self.cargo_home)), "build_jobs": str(self.build_jobs)}
             with log.open("wb") as stream:
                 for command in task.commands:
                     actual = []
@@ -500,6 +586,10 @@ class Runner:
                         for key, value in context.items():
                             argument = argument.replace("{" + key + "}", value)
                         actual.append(argument)
+                    if task.suite == "benchmark":
+                        base = self.plan.get("identity", {}).get("base")
+                        if base:
+                            actual += ["--compare-base", base]
                     result["commands"].append(actual)
                     stream.write(("$ " + json.dumps(actual) + "\n").encode())
                     stream.flush()
@@ -524,11 +614,30 @@ class Runner:
                         result.update(status="failed", reason=f"Command exited {code}")
                         return result
             result["status"] = "passed"
+            if task.suite == "benchmark":
+                payload = common_results.read_json(scratch / "candidate/report.json")
+                common_results.validate_benchmark(payload, allow_dirty=os.environ.get("GITHUB_ACTIONS") != "true")
+                result["benchmark"] = payload
+                if "comparison" in payload:
+                    result["comparison"] = payload["comparison"]
+                result["details"] = str(scratch / "candidate/report.json")
         except (ValueError, OSError, subprocess.SubprocessError) as error:
             if process is not None:
                 stop_process(process)
             result.update(status="blocked", reason=str(error))
         finally:
+            if task.suite == "benchmark":
+                raw_path = self.output / "benchmarks" / safe / "candidate/report.json"
+                if raw_path.is_file():
+                    result["details"] = str(raw_path)
+                    try:
+                        payload = common_results.read_json(raw_path)
+                        common_results.validate_benchmark(payload, allow_dirty=os.environ.get("GITHUB_ACTIONS") != "true")
+                        result["benchmark"] = payload
+                        if "comparison" in payload:
+                            result["comparison"] = payload["comparison"]
+                    except (ValueError, OSError):
+                        pass  # Failed/incomplete raw diagnostics remain in the detail report.
             if log.exists():
                 content = tail(log, 65536)
                 counts = dict((name, int(count)) for name, count in re.findall(
@@ -543,6 +652,7 @@ class Runner:
         return result
 
     def execute(self, tasks, report):
+        self.plan = report.get("plan", {})
         report["cache"] = {"mode": "leased" if self.cache_root else "fresh", "root": str(self.cache_root or self.output),
                            "dependencySeed": str(self.cargo_home), "workerRoot": str(self.worker_root)}
         if not report.get("source"):
@@ -665,23 +775,70 @@ class Runner:
         return report
 
 
+def canonical_builder(root):
+    spec = __import__("importlib.util", fromlist=["util"]).spec_from_file_location(
+        "canonical_dependency_builder", root / "cdk-rsx/tools/build-app.py")
+    module = __import__("importlib.util", fromlist=["util"]).module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def prepare(root, configuration, cargo_home, environment):
+    builder = canonical_builder(root)
+    cargo_home.mkdir(parents=True, exist_ok=True)
+    env = dict(environment, CARGO_HOME=str(cargo_home), CARGO_NET_OFFLINE="false")
+    manifests = sorted({impact.configuration(value)["manifest"] for value in configurations(configuration)})
+    with builder.locked([builder.lock_path(cargo_home, "dependency-seed")]):
+        for manifest in manifests:
+            for command in builder.dependency_commands(root / manifest):
+                subprocess.run(command, cwd=root, env=env, check=True)
+    return manifests
+
+
+def task_description(task):
+    value = asdict(task)
+    value["nodePackages"] = value["node_packages"]
+    return value
+
+
+def finish_plan(tasks, selected, arguments, root):
+    plan = getattr(arguments, "plan_data", {})
+    commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip()
+    tested = os.environ.get("NEWSTACK_TESTED_REVISION", commit)
+    if tested != commit:
+        raise ValueError("Tested revision differs from the actual checkout")
+    base = os.environ.get("NEWSTACK_BASE_REVISION") or plan.get("base")
+    if base is None and any(task.suite == "benchmark" for task in selected):
+        reference = subprocess.run(["git", "merge-base", "HEAD", "origin/main"], cwd=root,
+                                   text=True, capture_output=True)
+        base = reference.stdout.strip() if reference.returncode == 0 else commit
+    plan.update(tasks=[task_description(task) for task in selected], source=source_identity(root),
+                identity={"base": base,
+                          "prHead": os.environ.get("NEWSTACK_PR_HEAD") or None, "tested": tested})
+    plan["requirements"] = {key: any(getattr(task, key) for task in selected) for key in ("rust", "node", "pocketic")}
+    plan["requirements"]["nodePackages"] = sorted({path for task in selected for path in task.node_packages})
+    return plan
+
+
 def parser():
     result = argparse.ArgumentParser(description=__doc__)
-    result.add_argument("action", choices=("list", "run"))
-    result.add_argument("--suite", action="append", help="Repeatable suite name; pr selects the default gate")
-    result.add_argument("--crate", action="append", help="Package name: native tests and registered crate-owned checks")
+    result.add_argument("action", choices=("list", "plan", "prepare", "run"))
+    result.add_argument("--suite", action="append", help="Repeatable suite; pr selects default required checks")
+    result.add_argument("--crate", action="append", help="Package name and its registered checks")
     result.add_argument("--task", action="append", help="Repeatable task ID/glob")
-    result.add_argument("--all", action="store_true", help="Every task in tools/tests.toml, including opt-in suites")
-    result.add_argument("--changed", metavar="GIT_REF", help="Affected crates and reverse dependents; infrastructure changes use complete selection")
-    result.add_argument("--shard", metavar="INDEX/TOTAL", help="Stable 1-based task shard, with prerequisite closure")
+    result.add_argument("--all", action="store_true", help="All registered bounded actions including optional proof/campaign tasks")
+    result.add_argument("--changed", metavar="GIT_REF", help="Cargo and runner input impact since merge-base, including local changes")
+    result.add_argument("--prose-only", action="store_true", help="Plan without Cargo when safely prose-only; exit 3 when metadata is needed")
+    result.add_argument("--plan", type=Path, help="Execute an exact frozen task plan")
+    result.add_argument("--shard", metavar="INDEX/TOTAL", help="Stable task ownership partition; prerequisites execute locally")
     result.add_argument("--jobs", type=int, default=min(4, os.cpu_count() or 1))
-    result.add_argument("--test-threads", type=int, default=2, help="Threads within each Rust test process")
-    result.add_argument("--build-jobs", type=int, default=2, help="Cargo compiler jobs per worker")
-    result.add_argument("--output", type=Path, help="Fresh report/log/cache directory under an ignored tmp/ path")
-    result.add_argument("--cargo-home", type=Path, help="Read-only dependency cache seed; copied privately per worker")
-    result.add_argument("--cache-root", type=Path, help="Optional exclusively leased warm cache below repository-root tmp/; output stays fresh")
-    result.add_argument("--timeout", type=int, help="Override each task's timeout, in seconds")
-    result.add_argument("--json", action="store_true", help="Emit selected task metadata as JSON for list")
+    result.add_argument("--test-threads", type=int, default=2)
+    result.add_argument("--build-jobs", type=int, default=2)
+    result.add_argument("--output", type=Path, help="Fresh output under an ignored repository tmp/ path")
+    result.add_argument("--cargo-home", type=Path, help="Prepared immutable dependency seed; prepare fetches here exclusively")
+    result.add_argument("--cache-root", type=Path, help="Exclusively leased warm worker caches below tmp/")
+    result.add_argument("--timeout", type=int)
+    result.add_argument("--json", action="store_true")
     return result
 
 
@@ -689,38 +846,120 @@ def main(argv=None):
     arguments = parser().parse_args(argv)
     if min(arguments.jobs, arguments.test_threads, arguments.build_jobs, arguments.timeout or 1) < 1:
         raise SystemExit("Worker, thread and timeout values must be positive")
+    cargo_home = (arguments.cargo_home or Path(os.environ.get("CARGO_HOME", ROOT / "cdk-rsx/.cargo-home"))).resolve()
     try:
+        planning_source = source_identity(ROOT)
         configuration = read_toml(ROOT / "tools/tests.toml")
-        tasks, packages = discover(ROOT, configuration)
-        selected = select(tasks, packages, configuration, arguments, ROOT)
-        if arguments.action == "list":
-            if arguments.json:
-                print(json.dumps([{"id": task.id, "suite": task.suite, "owner": task.owner,
-                                   "commands": task.commands, "dependencies": task.dependencies,
-                                   "nodePackages": task.node_packages} for task in selected], indent=2))
+        if arguments.prose_only and (arguments.action != "plan" or not arguments.changed or arguments.plan):
+            raise ValueError("--prose-only requires plan --changed")
+        (ROOT / "tmp").mkdir(exist_ok=True)
+        frozen = common_results.read_json(arguments.plan) if arguments.plan else None
+        needs_native = frozen is None or any(task.get("rust") for task in frozen.get("tasks", []))
+        cheap_tasks = None
+        if frozen is None and arguments.changed and not any((arguments.suite, arguments.crate, arguments.task, arguments.all)):
+            base, _, changed = impact.change_paths(ROOT, arguments.changed)
+            cheap_tasks, _ = discover(ROOT, configuration, native=False)
+            try:
+                with impact.snapshot(ROOT, base) as old_root:
+                    old_configuration = read_toml(old_root / "tools/tests.toml")
+                    old_tasks, _ = discover(old_root, old_configuration, native=False)
+                # External functional package inputs matter even when Cargo is
+                # deliberately absent from this documentation preflight.
+                declared = [Task("declared:" + name, "native", [], inputs=inputs)
+                            for name, inputs in configuration.get("package_inputs", {}).items()]
+                old_declared = [Task("declared:" + name, "native", [], inputs=inputs)
+                                for name, inputs in old_configuration.get("package_inputs", {}).items()]
+                if impact.prose_only(changed, cheap_tasks + declared, old_tasks + old_declared):
+                    needs_native = False
+                    arguments.prose_context = old_tasks
+                else:
+                    cheap_tasks = None
+            except (ValueError, OSError, subprocess.SubprocessError):
+                cheap_tasks = None
+        if arguments.prose_only and needs_native:
+            return 3
+        with tempfile.TemporaryDirectory(prefix="planning-", dir=ROOT / "tmp") as temporary:
+            env = pinned_environment(ROOT, Path(temporary)) if needs_native else dict(os.environ)
+            env.update(CARGO_HOME=str(cargo_home), CARGO_NET_OFFLINE="true")
+            arguments.metadata_env = env
+            if arguments.action == "prepare":
+                manifests = prepare(ROOT, configuration, cargo_home, env)
+                print(json.dumps({"prepared": manifests, "cargoHome": str(cargo_home)}))
+                return 0
+            tasks, packages = (cheap_tasks, {}) if cheap_tasks is not None else discover(ROOT, configuration, env=env, native=needs_native)
+            if needs_native:
+                membership = impact.Graph(ROOT)
+                membership.packages = {info["package_manifest"].relative_to(ROOT).as_posix(): info
+                                       for info in packages.values()}
+                membership.member_packages = {item["manifest"]: set() for item in configurations(configuration, packages)
+                                              if not Path(item["manifest"]).is_absolute()}
+                impact.validate_workspace_coverage(ROOT, membership, configuration.get("impact", {}).get("exclusions", {}))
+            if arguments.plan:
+                if arguments.changed or arguments.suite or arguments.crate or arguments.task or arguments.all:
+                    raise ValueError("--plan cannot be combined with new selectors")
+                plan = frozen
+                identity = plan.get("identity", {})
+                if identity.get("tested") != planning_source["commit"]:
+                    raise ValueError("Frozen plan tested identity differs from actual checkout")
+                for key, variable in (("base", "NEWSTACK_BASE_REVISION"), ("prHead", "NEWSTACK_PR_HEAD"), ("tested", "NEWSTACK_TESTED_REVISION")):
+                    if variable in os.environ and identity.get(key) != (os.environ[variable] or None):
+                        raise ValueError("Frozen plan identity differs from " + variable)
+                if plan.get("source") != source_identity(ROOT):
+                    raise ValueError("Frozen plan source differs from checkout")
+                by_id = {task.id: task for task in tasks}
+                entries = plan.get("tasks", [])
+                identifiers = [entry["id"] for entry in entries]
+                if len(identifiers) != len(set(identifiers)):
+                    raise ValueError("Duplicate task in frozen plan")
+                for entry in entries:
+                    actual = task_description(by_id[entry["id"]])
+                    if not needs_native:
+                        # These impact-only fields were frozen by source identity;
+                        # executing non-Rust plans must not require Cargo/compiler setup.
+                        for key in ("packages", "inputs", "owner"):
+                            actual[key] = entry[key]
+                    if entry != actual:
+                        raise ValueError("Task definition changed after planning: " + entry["id"])
+                arguments.owned_tasks = partition(identifiers, arguments.shard)
+                selected_ids = prerequisite_closure(tasks, arguments.owned_tasks)
+                selected = [task for task in tasks if task.id in selected_ids]
             else:
-                for task in selected:
-                    print(f"{task.suite:17} {task.id}")
-                print(f"{len(selected)} selected tasks; suites: {', '.join(sorted({task.suite for task in tasks}))}")
-            return 0
+                selected = select(tasks, packages, configuration, arguments, ROOT)
+                plan = finish_plan(tasks, selected, arguments, ROOT)
+            if source_identity(ROOT) != planning_source:
+                raise ValueError("Source changed while creating/reading the task plan; replan")
+            if arguments.action in ("list", "plan"):
+                if arguments.json:
+                    print(json.dumps(plan if arguments.action == "plan" else plan["tasks"], indent=2))
+                else:
+                    for task in selected:
+                        print(f"{task.suite:17} {task.id}")
+                        if arguments.action == "plan":
+                            for reason in plan.get("reasons", {}).get(task.id, []):
+                                print("  " + reason)
+                    print(f"{len(selected)} selected tasks")
+                return 0
         output = (arguments.output or ROOT / "tmp/tests" / (datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ") + "-" + uuid.uuid4().hex[:8])).resolve()
         if not output.is_relative_to(ROOT) or "tmp" not in output.relative_to(ROOT).parts:
             raise ValueError("--output must be a fresh directory under a repository tmp/ path")
         output.mkdir(parents=True, exist_ok=False)
-        report = {"schema": SCHEMA, "started": stamp(), "status": "running", "source": source_identity(ROOT),
+        if cargo_home == output or cargo_home.is_relative_to(output):
+            raise ValueError("Dependency seed must be outside fresh run output")
+        report = {"schema": SCHEMA, "started": stamp(), "status": "running", "source": source_identity(ROOT), "plan": plan,
+                  "ownedTasks": sorted(arguments.owned_tasks),
                   "selection": {key: getattr(arguments, key) for key in ("all", "suite", "crate", "task", "changed", "shard")},
                   "settings": {"jobs": arguments.jobs, "testThreads": arguments.test_threads, "buildJobs": arguments.build_jobs},
-                  "scope": "Registered tests only. Native, authoring and lifecycle tasks are separate; proof campaigns and performance measurements are not inferred."}
-        cargo_home = (arguments.cargo_home or Path(os.environ.get("CARGO_HOME", ROOT / "cdk-rsx/.cargo-home"))).resolve()
-        if cargo_home == output or cargo_home.is_relative_to(output):
-            raise ValueError("Dependency cache seed must be outside the fresh run output")
+                  "scope": "Registered actions and their declared proof/benchmark scopes; no inferred full proof coverage."}
+        if source_identity(ROOT) != plan["source"]:
+            raise ValueError("Source changed after task planning; replan")
         runner = Runner(ROOT, output, jobs=arguments.jobs, test_threads=arguments.test_threads,
                         build_jobs=arguments.build_jobs, cargo_home=cargo_home, timeout=arguments.timeout,
                         cache_root=arguments.cache_root.resolve() if arguments.cache_root else None)
         report = runner.execute(selected, report)
-        print(json.dumps({"status": report["status"], "counts": report["counts"], "report": str(output / "report.json")}, sort_keys=True))
-        return 0 if report["status"] == "passed" or (report["status"] == "no-tests" and arguments.shard) else (130 if report["status"] == "interrupted" else (2 if report["status"] == "no-tests" else 1))
-    except (ValueError, OSError, subprocess.SubprocessError) as error:
+        result = common_results.write_results(report, output, plan=plan)
+        print(json.dumps({"status": result["status"], "counts": result["counts"], "results": str(output / "results.json")}))
+        return 0 if result["status"] in common_results.SUCCESS else 1
+    except (ValueError, KeyError, OSError, subprocess.SubprocessError) as error:
         print(f"Test runner: {error}", file=sys.stderr)
         return 2
 

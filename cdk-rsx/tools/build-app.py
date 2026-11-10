@@ -31,6 +31,7 @@ from compatibility import (build_context, canonical_bytes, load_document, load_r
                            merge_aliases, tooling_fingerprint, validate_inventory)
 from wire_runtime import node_identity, transform as transform_wire_runtime
 WASM_TARGET = "wasm64-unknown-unknown"
+BUILD_STD_CRATES = "std,panic_abort"
 WASM_TARGETS = (WASM_TARGET, "wasm32-unknown-unknown")
 
 
@@ -215,7 +216,7 @@ def native_interface(cargo, common, host, manifest, native_env, pass_fds, packag
 
 
 def wasm_application(cargo, common, manifest, env, pass_fds, package, library):
-    messages = cargo_build(cargo, [*common, "--target", env["CARGO_BUILD_TARGET"], "-Zbuild-std=std,panic_abort"],
+    messages = cargo_build(cargo, [*common, "--target", env["CARGO_BUILD_TARGET"], f"-Zbuild-std={BUILD_STD_CRATES}"],
                            cwd=manifest.parent, env=env, pass_fds=pass_fds)
     path, application = artifact(messages, package["id"], library["name"], ".wasm")
     application = dict(application, generated_source_directories=sorted({
@@ -685,6 +686,25 @@ def build(args):
                 path.replace(output / path.name)
             staged_marker.replace(marker)  # The only completion publication, always last.
     print(f"Prepared {output / (name + '.wasm')}\nWire   {output / (name + '.wire.json')}")
+
+
+
+def fetch_command(manifest, *, cargo="cargo", target=WASM_TARGET):
+    """Fetch the locked target closure, including the canonical rebuilt std.
+
+    Cargo fetch covers locked feature dependencies and accepts no feature flags.
+    Actual feature selection remains in metadata/build commands.
+    """
+    return [str(cargo), "fetch", "--manifest-path", str(manifest), "--locked",
+            "--target", target, f"-Zbuild-std={BUILD_STD_CRATES}"]
+
+
+
+def dependency_commands(manifest, *, cargo="cargo", target=WASM_TARGET):
+    # Descriptor/build-host tools also need native and target-specific packages.
+    # Fetch the full lock first; std is a separate workspace selected by -Z.
+    return [[str(cargo), "fetch", "--manifest-path", str(manifest), "--locked"],
+            fetch_command(manifest, cargo=cargo, target=target)]
 
 
 def argument_parser():

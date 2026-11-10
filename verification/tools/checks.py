@@ -1,0 +1,238 @@
+#!/usr/bin/env python3
+"""Describe verification inputs and run bounded source-admission checks.
+
+Descriptions are paths, never staged Rust or proof evidence. Source admission
+checks existing premise policy and component source guards; it does not invoke a
+solver or establish any theorem. Formal tasks retain their original runners.
+"""
+from __future__ import annotations
+
+import argparse
+from functools import lru_cache
+import importlib
+import json
+import os
+import subprocess
+from pathlib import Path
+import sys
+import tomllib
+
+ROOT = Path(__file__).resolve().parents[2]
+PROOFS = ROOT / 'verification/proofs'
+
+# These existing functions were reviewed as path inventories. In particular,
+# minima_bytes.sources() is a generator and is deliberately absent here.
+_INPUTS = '''allocation_facade allocator_return ashroot_adapters ashroot_integrity
+ashroot_rebuild_owner ashroot_schema_integrity buddy_owned engine_copy
+executor_registry final_slab_return hylix_cache hylix_cache_coalescing
+hylix_coalescing hylix_coherence hylix_flush hylix_histories hylix_pool
+hylix_publication index_delta migration_builder migration_reuse migration_shape
+migration_values minima_bulk minima_bytes minima_generations minima_mapping
+minima_pages minima_publication minima_wrappers nyxus_allocator_entry
+nyxus_histories nyxus_slabs packed_nodes shared_tail slab_embedding_native
+slab_lifetime sparse_callbacks sparse_payload stable_authority store_childmap
+store_finalization target_configs tree_deletion tree_migration tree_publication
+wasm_authority working_set_coherence working_set_load'''.split()
+_LIST_SOURCES = '''ashroot_stable_rows generated_owners migration_commit
+native_callbacks nested_conversion retained_regions startup_admission
+store_bindings store_children store_completion store_conversion store_dirty
+store_frame store_loans store_records store_retirement tripwire_window'''.split()
+_SOURCE_GUARDS = {
+    'allocator-return': ('allocator_return', 'audit_source'),
+    'final-slab-return': ('final_slab_return', 'audit_source'),
+    'minima-bytes': ('minima_bytes', 'audit_source'),
+    'migration-builder': ('migration_builder', 'audit_source'),
+    'engine-copy': ('engine_copy', 'audit_proofs'),
+    'migration-shape': ('migration_shape', 'audit_proofs'),
+    'tree-migration': ('tree_migration', 'audit_proofs'),
+    'tree-publication': ('tree_publication', 'audit_proofs'),
+}
+_COMMON = ['verification/tools/**', 'tests/verification/**']
+
+
+
+def _module(name):
+    # Root orchestration may import this adapter by path. Keep the existing
+    # flat verification-module imports usable without requiring caller setup.
+    saved = sys.path[:]
+    try:
+        sys.path.insert(0, str(Path(__file__).parent))
+        module = importlib.import_module(name)
+        if getattr(module, 'ROOT', ROOT) != ROOT:
+            raise ValueError('Verification revisions require isolated input-provider imports')
+        return module
+    finally:
+        sys.path[:] = saved
+
+
+def _root(root):
+    root = Path(root).resolve()
+    if root != ROOT:
+        raise ValueError('Read the input adapter in the requested source tree; do not reuse another revision\'s inventories')
+    actual = subprocess.check_output(['git', 'rev-parse', '--show-toplevel'], cwd=root,
+                                     text=True, stderr=subprocess.DEVNULL).strip()
+    if Path(actual).resolve() != root:
+        raise ValueError("Verification descriptions require the requested source tree's own Git view")
+    return root
+
+
+def _authored_files(root=ROOT):
+    root = _root(root)
+    names = subprocess.check_output(['git', 'ls-files', '--cached', '--others',
+        '--exclude-standard', '-z', '--', 'verification/proofs'], cwd=root).decode().split('\0')
+    return sorted({root / name for name in names if name and (root / name).is_file()})
+
+
+def components(root=ROOT):
+    """Every authored proof source area gets a source-audit action."""
+    return sorted({path.relative_to(PROOFS).parts[0] for path in _authored_files(root)
+                   if len(path.relative_to(PROOFS).parts) > 1})
+
+
+def _relative(path):
+    path = Path(path)
+    if not path.is_absolute():
+        path = ROOT / path
+    path = Path(os.path.normpath(path))
+    if not path.is_relative_to(ROOT):
+        raise ValueError(f'Verification input leaves its source tree: {path}')
+    return path.relative_to(ROOT).as_posix()
+
+
+def _primary_component(module):
+    for name in ('PROOFS', 'PROOF', 'SPEC', 'MODEL'):
+        value = getattr(module, name, None)
+        if isinstance(value, Path) and value.is_relative_to(PROOFS):
+            parts = value.relative_to(PROOFS).parts
+            if parts:
+                return parts[0]
+    return None
+
+
+@lru_cache(maxsize=1)
+def _inventories():
+    """Read only reviewed inventories; imports cannot emit bytecode during planning."""
+    result = {}
+    old = sys.dont_write_bytecode
+    sys.dont_write_bytecode = True
+    try:
+        for name, function in [*((name, 'inputs') for name in _INPUTS),
+                               *((name, 'sources') for name in _LIST_SOURCES)]:
+            module = _module(name)
+            paths = getattr(module, function)()
+            if not isinstance(paths, (list, tuple)) or not all(isinstance(path, Path) for path in paths):
+                raise ValueError(f'{name}.{function} is not a path inventory')
+            result[name] = (_primary_component(module), sorted({_relative(path) for path in paths}))
+    finally:
+        sys.dont_write_bytecode = old
+    return result
+
+
+def _component_inputs(component, inventories):
+    own = f'verification/proofs/{component}/**'
+    providers = [paths for owner, paths in inventories.values() if owner == component]
+    if providers:
+        return sorted({own, *_COMMON, *(path for paths in providers for path in paths)})
+    # Older mathematical/model scopes have no component inventory API. Keep
+    # their impact conservative rather than inventing precise dependencies.
+    return [own, *_COMMON, 'cdk-rsx/crates/**', 'cdk-rsx/compatibility/**',
+            'cdk-rsx/rust-toolchain.toml']
+
+
+def descriptors(root=ROOT):
+    """Task kwargs for the existing registry/executor, without launching checks."""
+    _root(root)
+    inventories = _inventories()
+    tasks = [{
+        'id': f'proof-audit:{component}', 'suite': 'proof-audit',
+        'commands': [['python3', '-B', 'verification/tools/checks.py', 'audit', component]],
+        'inputs': _component_inputs(component, inventories), 'timeout': 180,
+    } for component in components(root)]
+    # One task owns both existing sequential CLI actions and their shared lease.
+    # Kani's equality action already requires its designated negative control.
+    kani = _module('kani')
+    kani_obligations = _module('kani_obligations')
+    manifest = tomllib.loads(kani_obligations.MANIFEST.read_text())
+    formal_inputs = sorted({*_COMMON, 'cdk-rsx/crates/cdk-rsx-platform/src/**',
+        *(_relative(path) for path in kani_obligations.INPUTS),
+        *(f'verification/proofs/{name}' for name in manifest['files'])})
+    tasks.append({
+        'id': 'proof:kani-smoke', 'suite': 'proof',
+        'commands': [['python3', '-B', 'verification/tools/kani.py', 'run', suite, '--timeout', '120']
+                     for suite in ('geometry', 'equality')],
+        'inputs': formal_inputs, 'clean_checkout': True, 'timeout': 1200,
+        'paths': [_relative(kani.LAUNCHER / 'kani'),
+                  _relative(kani.KANI / 'toolchain/bin/rustc'),
+                  _relative(kani.TEMP / 'rustup/toolchains' / kani.PIN['rust_toolchain'] / 'bin/rustc')],
+    })
+    return tasks
+
+
+def inputs_for(task_id, root=ROOT):
+    return next(task['inputs'] for task in descriptors(root) if task['id'] == task_id)
+
+
+def tooling_inputs(path, root=ROOT):
+    """Attach verification unit checks to their component's same input authority."""
+    _root(root)
+    path = Path(path)
+    name = path.stem.removeprefix('test_')
+    inventories = _inventories()
+    if name in inventories:
+        return sorted({_relative(path), *_COMMON, *inventories[name][1]})
+    # Unclassified source-bound tool tests remain conservative. This is a
+    # selection boundary, not a claim that every parser unit reads all SDK code.
+    return [_relative(path), *_COMMON, 'verification/proofs/**',
+            'cdk-rsx/crates/**', 'cdk-rsx/compatibility/**']
+
+
+
+def tooling_descriptions(root=ROOT):
+    """Describe every authored verification unit group in one isolated call."""
+    root = _root(root)
+    names = subprocess.check_output(['git', 'ls-files', '--cached', '--others',
+        '--exclude-standard', '-z', '--', 'tests/verification'], cwd=root).decode().split('\0')
+    return {name: tooling_inputs(name, root) for name in sorted(set(names))
+            if name and Path(name).name.startswith('test_') and Path(name).suffix == '.py'
+            and (root / name).is_file()}
+
+
+def audit(component):
+    """Run lexical premise admission plus existing component source guards."""
+    if component not in components():
+        raise ValueError(f'Unknown proof source area: {component}')
+    proof_admission = _module('proof_admission')
+    policy = proof_admission.parse_policy(proof_admission.POLICY.read_text())
+    paths = sorted(path for path in _authored_files()
+                   if path.is_relative_to(PROOFS / component) and path.suffix in ('.rs', '.attrs'))
+    if not paths and component not in _SOURCE_GUARDS:
+        raise RuntimeError(f'No supported authored source-admission inputs for {component}')
+    for path in paths:
+        proof_admission.audit_file(path, policy=policy, proof_root=PROOFS)
+    guard = _SOURCE_GUARDS.get(component)
+    if guard:
+        getattr(_module(guard[0]), guard[1])()
+    return {'kind': 'source-admission', 'component': component,
+            'authoredFiles': len(paths), 'componentGuard': '.'.join(guard) if guard else None,
+            'claim': 'Lexical premise/source checks only; no solver proof was executed.'}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    commands = parser.add_subparsers(dest='action', required=True)
+    describe = commands.add_parser('describe')
+    describe.add_argument('--json', action='store_true')
+    describe.add_argument('--tooling', action='store_true', help='Emit unit-test input mapping instead of actions')
+    check = commands.add_parser('audit')
+    check.add_argument('component')
+    args = parser.parse_args()
+    value = (tooling_descriptions() if args.tooling else {'tasks': descriptors()}) if args.action == 'describe' else audit(args.component)
+    print(json.dumps(value, indent=2))
+
+
+if __name__ == '__main__':
+    try:
+        main()
+    except (ValueError, RuntimeError, OSError, KeyError, ImportError) as error:
+        print(f'Verification input/source check refused: {error}', file=sys.stderr)
+        raise SystemExit(1)

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Trusted workflow_run reporter: validate the run/PR, read JSON, update one comment."""
+"""Trusted workflow_run reporter: validate the tested PR tuple and render JSON."""
 import argparse
 import importlib.util
 import json
@@ -10,23 +10,68 @@ import urllib.request
 
 MARKER = "<!-- newstack-benchmark-summary -->"
 REPOSITORY = "Neutrinomic/cdk-rsx-harness"
+HEX40 = re.compile(r"[0-9a-f]{40}")
+REFRESH_TITLE = re.compile(r"Checks PR #([1-9][0-9]{0,9}) base ([0-9a-f]{40}) head ([0-9a-f]{40})")
+
+
+def recorded_prs(run):
+    """Use GitHub's PR association, or a default-branch refresh's fixed identity."""
+    if run.get("repository", {}).get("full_name") != REPOSITORY:
+        raise ValueError("Unexpected workflow origin")
+    if run.get("name") != "Checks" or run.get("path", "").split("@", 1)[0] != ".github/workflows/tests.yml":
+        raise ValueError("Unexpected workflow identity")
+    if run.get("event") == "pull_request":
+        return run.get("pull_requests", [])
+    if run.get("event") == "workflow_dispatch":
+        # Dispatch uses main's workflow definition with a read-only measurement
+        # token. Arbitrary branches cannot request a privileged PR comment.
+        if run.get("head_branch") != "main":
+            return []
+        match = REFRESH_TITLE.fullmatch(run.get("display_title", ""))
+        if not match:
+            return []
+        number, base, head = match.groups()
+        return [{"number": int(number), "base": {"sha": base}, "head": {"sha": head}}]
+    raise ValueError("Unexpected workflow origin")
 
 
 def associated_pr(run, current):
-    """An obsolete run must never overwrite the comment for a newer PR head."""
-    if run.get("event") != "pull_request" or run.get("repository", {}).get("full_name") != REPOSITORY:
-        raise ValueError("Unexpected workflow origin")
-    if run.get("name") != "Benchmarks" or run.get("path", "").split("@", 1)[0] != ".github/workflows/benchmarks.yml":
-        raise ValueError("Unexpected workflow identity")
-    for recorded in run.get("pull_requests", []):
-        if recorded["number"] != current["number"] or current.get("state") != "open":
+    """Validate base, PR head and tested merge; stale runs never replace the comment."""
+    recorded = recorded_prs(run)
+    tested = current.get("merge_commit_sha")
+    if not isinstance(tested, str) or not HEX40.fullmatch(tested):
+        return None
+    for entry in recorded:
+        if entry["number"] != current["number"] or current.get("state") != "open":
             continue
         if current["base"]["repo"]["full_name"] != REPOSITORY:
             continue
-        if recorded["head"]["sha"] != current["head"]["sha"] or recorded["base"]["sha"] != current["base"]["sha"]:
+        base, head = entry["base"]["sha"], entry["head"]["sha"]
+        if base != current["base"]["sha"] or head != current["head"]["sha"]:
             continue
-        return recorded["base"]["sha"], recorded["head"]["sha"]
+        # GitHub's run identity may identify the PR head or the merge ref. The
+        # result must separately name the exact current merge commit below.
+        if run.get("event") == "pull_request" and run.get("head_sha") not in {head, tested}:
+            continue
+        return base, head, tested
     return None
+
+
+def current_summary(module, artifacts, revisions, run_url):
+    base, pr_head, tested = revisions
+    candidates = list(artifacts.rglob("results.json")) if artifacts.exists() else []
+    if candidates:
+        try:
+            return module.summarize(artifacts, base, tested, run_url, pr_head=pr_head)
+        except (OSError, ValueError, KeyError, TypeError):
+            pass
+    # A cancelled/setup-failed run may publish no artifacts. Replace any old
+    # green comment with a fixed failure, rather than trusting supplied text.
+    value = module.results.document({"source": {"commit": tested, "clean": False}, "sourceUnchanged": None,
+        "tasks": [{"id": "checks:results", "suite": "infrastructure", "status": "blocked",
+                   "reason": "Checks failed before valid results were published; see workflow logs"}]},
+        base=base, pr_head=pr_head, tested=tested)
+    return value, module.results.summary(value, run_url)
 
 
 def main():
@@ -46,29 +91,28 @@ def main():
         with urllib.request.urlopen(request, timeout=30) as response:
             return json.load(response)
     run = api(f"/actions/runs/{args.run_id}")
-    if run.get("event") != "pull_request":
-        print("No PR comment for a manually dispatched comparison")
+    recorded = recorded_prs(run)
+    if not recorded:
+        print("No PR comment for a non-PR run")
         return
+    if run.get("status") != "completed":
+        raise ValueError("Check workflow is not complete")
     spec = importlib.util.spec_from_file_location("trusted_benchmark_report", Path(__file__).with_name("report.py"))
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
-    for recorded in run.get("pull_requests", []):
-        number = recorded.get("number")
-        if not isinstance(number, int) or number <= 0:
+    for entry in recorded:
+        number = entry.get("number")
+        if type(number) is not int or number <= 0:
             continue
-        current = api(f"/pulls/{number}")
-        revisions = associated_pr(run, current)
+        revisions = associated_pr(run, api(f"/pulls/{number}"))
         if revisions is None:
-            print("Skip closed PR or obsolete comparison")
+            print("Skip closed PR or obsolete tested source")
             continue
-        result, markdown = module.summarize(args.artifacts, *revisions,
+        value, markdown = current_summary(module, args.artifacts, revisions,
             f"https://github.com/{REPOSITORY}/actions/runs/{args.run_id}")
-        args.output.mkdir(parents=True, exist_ok=True)
-        (args.output / "comparison.json").write_text(json.dumps(result, indent=2) + "\n")
-        (args.output / "summary.md").write_text(markdown)
-        # Recheck immediately before publishing: the head/base may have changed
-        # while artifacts were being validated and the summary was rendered.
-        if associated_pr(run, api(f"/pulls/{number}")) is None:
+        module.results.write_document(value, args.output)
+        # Refresh all three identities immediately before writing.
+        if associated_pr(run, api(f"/pulls/{number}")) != revisions:
             print("Skip comparison superseded during report generation")
             continue
         comments, page = [], 1

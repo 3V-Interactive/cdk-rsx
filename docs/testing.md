@@ -1,214 +1,167 @@
 # Testing
 
-Use the repository runner to select a crate, a suite or individual checks. It
-uses the pinned SDK compiler, keeps concurrent Cargo workers in private caches
-and targets, and writes a JSON report plus logs for every task.
+Use the repository runner for a crate, a suite or the checks affected by a
+change. It uses Cargo's dependency graph, existing runner input inventories and
+one registry. The same frozen plan runs locally and in GitHub Actions.
 
 ```sh
-# Inspect the default gate or the complete registry without building anything.
-python3 tools/test.py list
-python3 tools/test.py list --all --json
+# Prepare the pinned compiler and the locked dependency seed once.
+bash cdk-rsx/tools/wasm-retain/setup.sh
+python3 tools/test.py prepare --cargo-home tmp/dependencies
 
-# Test one crate, including its registered authoring and host checks.
-python3 tools/test.py run --crate cdk-rsx-ashroot --jobs 4
+# Explain the selection, then run checks and benchmark comparisons.
+python3 tools/test.py plan --changed origin/main --json --cargo-home tmp/dependencies
+python3 tools/test.py run --changed origin/main --jobs 4 --cargo-home tmp/dependencies
 
-# Select suites or task IDs/globs. Repeat selectors to combine them.
-python3 tools/test.py run --suite static --suite tooling --suite host --jobs 4
-python3 tools/test.py run --task 'host:*ashroot-scale*' --jobs 2
+# Select a crate, suites or task IDs. Repeat selectors to combine them.
+python3 tools/test.py run --crate cdk-rsx-ashroot --cargo-home tmp/dependencies
+python3 tools/test.py run --suite static --suite tooling --cargo-home tmp/dependencies
+python3 tools/test.py run --task 'host:*ashroot-scale*' --cargo-home tmp/dependencies
 
-# Test affected crates and their transitive reverse dependents.
-python3 tools/test.py run --changed origin/main --jobs 4
-
-# Run every registered suite, after preparing its explicit prerequisites.
-python3 tools/test.py run --all --jobs 4
+# Inspect or select every registered action, including optional actions.
+python3 tools/test.py list --all
+python3 tools/test.py run --all --cargo-home tmp/dependencies
 ```
 
-The default gate is `static`, `tooling`, `host`, `native` and `authoring`, also available as
-`--suite pr`. `--crate` selects that package's native tests and registered checks
-whose source belongs to the crate. Suite, crate and task selectors combine by
-union. `--changed REF` narrows package changes to their owners and transitive
-reverse dependencies while retaining selected checks that span crates, plus static/tooling/host checks.
-Changes outside a package, including shared manifests, lockfiles, CI and docs,
-conservatively retain the complete selection. Untracked source changes count.
-Deleted and renamed paths are interpreted through the current workspace; an
-unrecognized path retains the complete gate.
+## Selection and scope
+
+[`tools/tests.toml`](../tools/tests.toml) owns default suites, standalone Cargo
+roots, supported feature settings and explicit tasks. Cargo discovers member
+packages and normal, development, build and proc-macro dependency edges. Adding
+a member to a registered workspace needs no separate CI package list.
+
+`--crate` selects the package's native and registered owner checks. Suite, crate
+and task selectors combine by union. Without a selector, the runner uses the
+registry's default set, also available as `--suite pr`.
 
 | Suite | What it runs |
 | --- | --- |
-| `static` | Layout, documentation links, research indexes and SDK/runtime boundaries |
-| `tooling` | Python tests for builders, reports, environments and test orchestration |
-| `host` | Node host clients, codec checks and benchmark oracles; no IC server |
-| `native` | Each declared SDK package and standalone fixture package |
-| `benchmark-native` | Registered RRT, Ashroot, crypto and compression benchmark workspaces |
-| `authoring` | Independent positive/negative client compilation, source-policy and content-freshness checks |
-| `verification` | Verification runner unit tests; no claim that product proofs were rerun |
-| `integration` | Fresh Quickstart/Shop/Async Probe lifecycle and separately selected RRT correctness artifacts on local PocketIC |
-| `fuzz` | Deterministic native smoke over the registered fuzz targets |
+| `static` | Layout, documentation, research indexes and SDK/runtime boundaries |
+| `tooling` | Python checks for builders, reports, environments and orchestration |
+| `host` | Node clients, codecs and benchmark oracles; no IC server |
+| `native` | SDK members and cross-crate fixture packages |
+| `doctest` | Crate documentation tests when native tests were not already selected |
+| `benchmark-native` | Native tests in the 17 registered benchmark workspaces |
+| `authoring` | Positive/negative client compilation, source-policy and freshness checks |
+| `verification` | Verification-tool unit tests, including clean-source admission controls |
+| `proof-audit` | Source/premise admission for 72 proof areas; no solver execution |
+| `integration` | Fresh example lifecycle and RRT correctness checks on local PocketIC |
+| `fuzz` | All 31 deterministic smoke targets, with seed 42 and 64 generated cases each |
+| `benchmark` | Affected Heavy16, crypto, compression and collection cost comparisons |
+| `proof` | Optional Kani geometry/equality smoke, with its existing tool and clean-source requirements |
+| `benchmark-full` | 13 optional suites awaiting a common comparison adapter; selecting one reports blocked |
 
-[`tools/tests.toml`](../tools/tests.toml) defines the registry. `--all` means all
-registered tests, including the opt-in suites above. It does not launch formal
-proof campaigns, external deployments or benchmark performance measurements.
-Those retain their explicit qualification commands. Tests embedded in Rust
-crates and their integration-test directories run through that crate's native
-task; benchmark and host test discovery excludes vendor snapshots and controls.
+All suites above except `proof` and `benchmark-full` belong to the default set.
+`--all` selects the registry, including its explicitly unsupported actions; it
+cannot currently produce a green result while `benchmark-full` adapters are
+missing. Other formal proof and long fuzz/performance campaigns retain their
+component commands. Verification unit tests and source admission never count as
+solver proofs. See [verification](../verification/README.md),
+[fuzzing](../tests/fuzz/README.md) and [benchmark comparison](ci-benchmarks.md).
 
-Nine verification admission tests exercise the real clean-source receipt boundary.
-They require a committed, clean checkout and report `blocked` before execution
-when source is dirty. Other verification unit tests can run during editing.
+`--changed REF` compares the merge base with HEAD, staged/unstaged edits and
+untracked files. It uses both revisions' Cargo graphs, task inputs and
+prerequisites, retaining deleted and renamed input paths. Package changes select
+reverse consumers; changed preparation tasks select their dependents. Whole
+package and whole-fuzz selection are deliberately conservative.
+
+Known root/shared prose edits select cheap documentation checks without Cargo
+preparation. Other text is not ignored by suffix: declared proof premises,
+compiled Markdown, vectors and seeds retain their consumers. Unknown functional
+owners or unavailable old inventories select the complete eligible set with a
+reason. Invalid current registrations fail planning. Shared compiler/build tools
+also broaden selection so their Rust and IC consumers cannot be skipped.
+
+`plan --json` records reasons, fallbacks, task definitions, source identity and
+required tools without compiling or executing checks. It reads Cargo metadata
+and pure runner inventories. Execute that exact source-bound plan with
+`run --plan tmp/plan.json`; edits after planning require a new plan.
 
 ## Prepare the environment
 
-Install the SDK's pinned compiler once per checkout, following
-[building](building.md). The runner sources `tools/env.sh` for each run and
-rejects a missing pinned compiler instead of using a system compiler.
+Follow [building](building.md) for the pinned SDK compiler. Rust tasks source
+`tools/env.sh` and reject a missing pinned compiler. Verifier installations stay
+separate; the harness does not install proof tools implicitly.
 
-```sh
-bash cdk-rsx/tools/wasm-retain/setup.sh
-source tools/env.sh
-```
+`prepare` is the explicit online step. It fetches each registered locked Cargo
+closure and the standard-library dependencies required by canonical
+`-Zbuild-std` builds. Ordinary Cargo execution is offline. The benchmark adapter
+can prepare an exact base's distinct lock closure in its own cache before its
+offline build. Do not fetch into a seed or cache owned by another active run.
 
-Cargo execution is locked and offline. Prepare a dependency cache before the
-run; fetching is an explicit online setup step. The runner copies the registry
-and Git cache into each worker's own Cargo home using filesystem reflinks where
-available. It does not write the seed cache.
-
-```sh
-# This shell owns this seed while fetching. Do not fetch into another run's cache.
-export CARGO_HOME="$PWD/tmp/dependencies"
-export CARGO_TARGET_DIR="$PWD/tmp/dependency-setup-target"
-source tools/env.sh
-cargo fetch --locked --manifest-path cdk-rsx/Cargo.toml
-cargo fetch --locked --manifest-path tests/Cargo.toml
-python3 tools/test.py run --suite native --cargo-home "$CARGO_HOME" --jobs 4
-```
-
-Fetch the corresponding benchmark workspace lockfiles before selecting
-`benchmark-native`. Authoring clients resolve against the same offline cache;
-their intended negative diagnostic must match, rather than treating an unrelated
-compiler failure as success.
-
-Host tests need Node.js 24+. Each task declares the npm sets it uses; Wire-only
-codec checks and runtime preparation need no unrelated package installation.
-Preparing the complete host suite uses these three committed dependency sets:
+Host and IC tasks need Node.js 24+ and their declared locked packages. The
+complete selection uses:
 
 ```sh
 npm ci --ignore-scripts --prefix tests/pocketic
 npm ci --ignore-scripts --prefix tests/rrt-chat
 npm ci --ignore-scripts --prefix benches/rrt
-python3 tools/test.py run --suite host --cargo-home "$CARGO_HOME"
 ```
 
-The host prerequisite builds the current `cdk-rsx-wasm` tool and materializes its
-exact Wire runtime under the fresh run output. Dependent tasks receive that
-module through `CDK_RSX_WIRE_RUNTIME`; they do not depend on a previously generated
-shared client. Runtime generation is recorded as its own prerequisite task.
-A failed or unavailable prerequisite blocks its dependents with a reason.
-Individual test-framework skips, such as scale codecs requiring a selected
-scale artifact, remain visible in that task's log.
+Set `POCKET_IC_BIN` to an explicitly qualified executable for local IC tasks.
+CI's fixed server and setup are documented in [PR benchmarks](ci-benchmarks.md).
+The runner builds the current Wire client runtime and RRT artifact through
+prerequisite tasks in the fresh run directory. RRT correctness receives its
+`TAKT_BUILD_DIR` from that prerequisite. It does not depend on an old shared
+artifact. These tasks shut down only the local servers they own.
 
-For `integration`, set `POCKET_IC_BIN` to an explicitly qualified executable.
-The examples task builds fresh canonical wasm64 artifacts and tests public
-operations, awaited calls, rollback and populated KEEP. RRT correctness also
-requires `TAKT_BUILD_DIR` pointing to a current canonical build directory with
-`manifest.json`; its manifest and block verifier are validated by the existing
-RRT harness. See the [RRT benchmark](../benches/rrt/README.md) and
-[standalone fixtures](../tests/README.md) for variant-specific qualification.
-These tasks run local servers only and shut down the instances they own.
+Nine verification-tool admission tests require a committed, clean source tree;
+they report blocked while editing. Other verification unit tests remain usable
+with local changes. Missing required tools, unsupported actions and failed
+prerequisites are blocked, not skipped passes.
 
-The unified fuzz task builds and runs the smoke binary directly in its private
-worker target. Fetch `tests/fuzz/Cargo.toml` into the dependency seed before selecting
-`--suite fuzz`. Failing inputs use the run-owned `fuzz-artifacts/` directory.
-The standalone [fuzz runner](../tests/fuzz/README.md) retains its separate caches and
-lease for replay and coverage-guided campaigns.
+## Parallel work and reports
 
-## Concurrency and results
+`--jobs` bounds concurrent tasks. Each worker owns a Cargo home, target and
+temporary directory. `--build-jobs` bounds compiler jobs per worker and
+`--test-threads` bounds Rust test threads. Dependencies run first; independent
+work continues after a failure. `--shard INDEX/TOTAL` partitions task ownership
+stably, adding each shard's local prerequisites without duplicating owned results.
 
-`--jobs` bounds concurrent tasks. Each Cargo worker owns a distinct home, target
-and temporary directory. `--build-jobs` controls compiler parallelism per worker;
-`--test-threads` controls Rust test threads within each process. For example,
-`--jobs 4 --build-jobs 2 --test-threads 2` permits four tasks, each with up to two
-compiler jobs or two Rust test threads. Dependencies run first. One failing task
-does not stop independent work.
-
-Outputs default to a fresh ignored directory under `tmp/tests/`. Use
-`--output tmp/tests/my-run` to choose a fresh directory; existing output is
-refused. Do not share a run directory or worker cache between active processes.
-
-For repeated selective work, reuse an explicitly leased cache while keeping
-reports fresh:
-
-```sh
-python3 tools/test.py run --crate cdk-rsx-wire --cache-root tmp/test-cache \
-  --cargo-home tmp/dependencies --output tmp/tests/wire-first
-python3 tools/test.py run --crate cdk-rsx-wire --cache-root tmp/test-cache \
-  --cargo-home tmp/dependencies --output tmp/tests/wire-second
-```
-
-`--cache-root` must be below the repository-root ignored `tmp/` directory and
-must not overlap the dependency seed or report output. A new cache receives a
-persistent identity. An unknown nonempty directory is refused. An exclusive,
-nonblocking process lease covers the entire run; another active owner is
-reported as blocked. The lease releases on normal completion and interruption.
-Worker homes and targets stay warm, with checksum/content freshness mandatory.
-The seed is merged once into each worker's private home per run. Run-specific
-temporary directories remain separate and are removed after the workers finish;
-a directory still used by a live process is retained. The report records cache
-identity, seed, actual worker paths and lease release.
+Outputs use a fresh ignored `tmp/tests/` directory. `--output tmp/tests/my-run`
+chooses another fresh directory. For repeated work, `--cache-root tmp/test-cache`
+reuses privately leased worker caches while reports remain fresh. The cache must
+not overlap the immutable dependency seed or output. Existing leases and content
+freshness checks remain in force; do not share targets between active runs.
 
 | File | Contents |
 | --- | --- |
-| `report.json` | Stable `newstack-tests-v1` schema, commit/dirty source identity, selection/settings and per-task results |
-| `logs/<task-hash>.log` | Exact argument arrays and combined stdout/stderr; referenced by each result |
-| `summary.md` | Readable task totals and failures, also used by GitHub's job summary |
-| `workers/` | Private build caches/targets, located under the report output or optional leased cache root |
+| `results.json` | Common `newstack-results-v1` envelope: identities, selected task outcomes, reasons and optional benchmark comparisons |
+| `summary.md` | Developer summary rendered from the common result |
+| `report.json` | Executor details, commands, scheduler state and settings |
+| `logs/` | Per-task stdout/stderr and failure tails, referenced by task results |
+| `benchmarks/` | Specialized benchmark reports and temporary measurement output |
+| `workers/` | Private build caches, unless an external leased cache was selected |
 
-The top-level `source` and `sourceAfter` identify the tree before and after the
-run. `sourceUnchanged` compares those snapshots; `false` is explicit when source
-changes during a run, and `null` means the snapshot could not be obtained. Task
-results retain their observed outcomes, while the report warns that a changed
-tree has not been qualified as a whole. A passing task does not certify edits
-made after it ran.
+For AI inspection, start with `status`, `counts` and tasks that did not pass,
+then follow each task's log and detail references. `failed`, `blocked`, `timeout`
+and `cancelled` fail the command. Advisory benchmark warnings remain visible
+without failing correctness. A deliberate empty selection is a successful
+no-work result. Aggregation rejects missing, duplicated or mismatched shard tasks.
 
-Pending and running records already contain planned commands and deterministic
-log paths. Submission records its start time and creates the live log, so an AI
-can inspect active work before it finishes.
-
-Each result records its task ID, suite/owner, rendered commands, exit code,
-duration and log path. Failed tasks include the final diagnostic bytes.
-Prerequisite failures and missing tools are `blocked`; time limits are
-`timeout`; interruption is `cancelled`. These outcomes make the run fail and
-never count as passes. Reports are replaced atomically after each completion
-and on interruption. `--timeout SECONDS` overrides a task's registered limit.
-The runner terminates only process groups it launched. Test-specific generated
-fixtures live under a unique `tests/tmp/test-runner/` directory.
-
-For machines and AI, read the top-level status and counts first, then inspect
-tasks whose status is not `passed`. Each record contains its own failure reason,
-log path and tail. An empty selection is reported as `no-tests` and exits nonzero, except an explicitly
-empty stable shard may exit successfully while retaining that status. A successful
-native gate establishes native behavior;
-installation, cross-image migration and performance remain separate scopes.
+The source identity includes the actual commit and local edits before and after
+execution. Dirty local results can help development, but cannot qualify a clean
+commit or enter trusted benchmark history. Source changes during a run invalidate
+qualification. A passing task does not certify edits made after it ran.
 
 ## Pull requests
 
-The [test workflow](../.github/workflows/tests.yml) runs on pull requests, pushes
-to `main` and manual dispatch. It installs the pinned local SDK toolchain,
-prepares committed dependencies, and runs static/tooling/host checks plus four
-stable native/authoring shards. `--shard INDEX/TOTAL` partitions task IDs deterministically
-and restores prerequisite closure. All native packages, including grouped
-crypto/compression crates, participate without editing a separate CI package
-list. Each job uploads JSON, summaries and failure logs, and a newer push cancels
-superseded runs.
+[Checks](../.github/workflows/tests.yml) creates one plan, executes four stable
+shards and publishes an always-running **Required checks** aggregate. It runs on
+PRs, main pushes, merge groups, manual dispatch and a weekly full default run.
+A main push refreshes open PR merge checks against their new base. PR runs bind
+the target base, PR head and actual tested merge commit separately.
 
-The separate [PR benchmark workflow](ci-benchmarks.md) runs matched base/head
-Heavy16 plus bounded crypto, compression and Minima graph screens. It publishes
-instruction, memory, latency and Wasm comparisons in the job summary and an
-updated PR comment. The benchmark guide owns the exact workloads, thresholds,
-server pin and reproduction commands. Other IC lifecycle, fuzz, proof-tool and
-full performance qualification remain separate selections according to the change.
+Rust, Node and PocketIC setup follow the plan's requirements. Compact result
+artifacts are retained 90 days and task logs 7 days. The default-branch
+[reporter](../.github/workflows/benchmark-comment.yml) validates the current PR
+revisions and renders one comment from bounded JSON. It never executes PR code
+with its comment-write token. [PR benchmarks](ci-benchmarks.md) owns the workload,
+comparison and history rules; manual **Benchmarks** dispatch uses the same Checks
+workflow and result format.
 
-Keep crate-specific testing obligations beside the crate. The
+Keep crate-specific obligations beside the crate. The
 [SDK test inventory](sdk-testing.md), [crate map](crates.md) and
-[verification guide](../verification/README.md) describe the remaining scopes.
-Experiment state belongs in ignored `playground/` or `tmp/`; preserve concise
-findings under [research](../research/README.md) before removing task-owned output.
+[verification guide](../verification/README.md) describe further scopes.
+Experiment output belongs in ignored `tmp/` or `playground/`; preserve concise
+findings under [research](../research/README.md).

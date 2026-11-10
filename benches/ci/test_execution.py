@@ -1,0 +1,373 @@
+"""Benchmark context, immutable baseline execution and history-selection tests."""
+import argparse
+import copy
+from contextlib import contextmanager
+import importlib.util
+import json
+import os
+from pathlib import Path
+import subprocess
+import tempfile
+import unittest
+from unittest.mock import patch
+
+SPEC = importlib.util.spec_from_file_location("benchmark_execution", Path(__file__).with_name("run.py"))
+runner = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(runner)
+BASE, HEAD, HASH = "a" * 40, "b" * 40, "c" * 64
+
+
+def payload(commit=HEAD):
+    return {"schema": "newstack-pr-bench-v1", "suite": "heavy16", "status": "passed",
+            "sourceCommit": commit, "sourceClean": True, "sourceUnchanged": True,
+            "sourceCommitKind": "clean-head", "sdkTree": BASE, "serverSha256": HASH,
+            "workloadSha256": HASH, "wasmSha256": HASH, "sourceClosureSha256": HASH,
+            "wasmBytes": 1000, "work": {"steps": 594000},
+            "context": {"compiler": {"sha256": HASH}, "target": "wasm64-unknown-unknown",
+                        "features": [], "profile": "release", "flags": [], "runtime": HASH,
+                        "workload": {"steps": 594000}},
+            "rows": [{"id": "heavy16", "workSha256": HASH, "metrics": {"instructions": "100"}}]}
+
+
+def dirty_payload(commit=HEAD):
+    value = payload(commit)
+    value.update(sourceClean=False, sourceCommitKind="head-with-local-changes")
+    value["sourceBefore"] = {"commit": commit, "trackedDiffSha256": "d" * 64, "untracked": {}}
+    value["sourceAfter"] = copy.deepcopy(value["sourceBefore"])
+    return value
+
+
+class MeasurementContext(unittest.TestCase):
+    def setUp(self):
+        self.temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temporary.cleanup)
+        self.root = Path(self.temporary.name)
+        self.compiler = self.root / "rustc"
+        self.compiler.write_bytes(b"qualified compiler")
+        self.canonical = {"compiler": "rustc pinned", "canonicalBuild": {
+            "compiler_path": str(self.compiler), "toolchain": "pinned", "target": "wasm64-unknown-unknown",
+            "features": [], "profile": {"opt_level": 3},
+            "rustflags": ["-Cpanic=abort", "--remap-path-prefix=/old/checkout=/icrustmem",
+                          "--remap-path-prefix=/old/cache=/build"]}}
+
+    def context(self, canonical=None, suite="compression"):
+        return runner.measurement_context(canonical or self.canonical, suite, self.root, HASH, HASH)
+
+    def test_checkout_paths_are_removed_but_logical_destinations_and_flags_remain(self):
+        before = self.context()
+        changed = copy.deepcopy(self.canonical)
+        changed["canonicalBuild"]["rustflags"][1:] = ["--remap-path-prefix=/new/checkout=/icrustmem",
+                                                        "--remap-path-prefix=/new/target=/build"]
+        self.assertEqual(before, self.context(changed))
+        changed["canonicalBuild"]["rustflags"][1] = "--remap-path-prefix=/new/checkout=/different"
+        self.assertNotEqual(before, self.context(changed))
+        changed["canonicalBuild"]["rustflags"][0] = "-Cpanic=unwind"
+        self.assertNotEqual(before, self.context(changed))
+
+    def test_compiler_features_profile_and_target_are_actual_comparison_inputs(self):
+        baseline = self.context()
+        for name, value in (("target", "wasm32-unknown-unknown"), ("features", ["tripwire"]),
+                            ("profile", {"opt_level": 2})):
+            candidate = copy.deepcopy(self.canonical)
+            candidate["canonicalBuild"][name] = value
+            with self.subTest(name=name):
+                self.assertNotEqual(baseline, self.context(candidate))
+        self.compiler.write_bytes(b"different compiler")
+        self.assertNotEqual(baseline, self.context())
+
+    def test_unrelated_suite_options_do_not_invalidate_comparison(self):
+        before = self.context()
+        configuration = copy.deepcopy(runner.CONFIG)
+        configuration["crypto"]["sizes"] = [900]
+        with patch.object(runner, "CONFIG", configuration):
+            self.assertEqual(before, self.context())
+
+    def test_c_compiler_and_headers_are_matched_without_product_build_script_hash(self):
+        evidence = {"c_compilers": {"rsa": {"executable": {"sha256": HASH}, "version": "clang pinned",
+            "resource_headers": [{"path": "/tool/include/stdint.h", "sha256": HASH}],
+            "probe_target_flags": ["--target=wasm64-unknown-unknown"], "effective_cflags": ["-O3"],
+            "package_build_script": {"path": "/product/build.rs", "sha256": HASH}}}}
+        file = self.root / "crypto-bench.c-toolchains.json"
+        file.write_text(json.dumps(evidence))
+        before = self.context(suite="crypto")
+        evidence["c_compilers"]["rsa"]["package_build_script"]["sha256"] = "d" * 64
+        file.write_text(json.dumps(evidence))
+        self.assertEqual(before, self.context(suite="crypto"))
+        evidence["c_compilers"]["rsa"]["resource_headers"][0]["sha256"] = "e" * 64
+        file.write_text(json.dumps(evidence))
+        self.assertNotEqual(before, self.context(suite="crypto"))
+
+    def test_workload_hash_excludes_product_and_unrelated_suite(self):
+        host = self.root / "benches/rrt/host/load.mjs"
+        host.parent.mkdir(parents=True)
+        host.write_text("const roots = 18000;\n")
+        product = self.root / "cdk-rsx/crates/cdk-rsx-reactor/src/lib.rs"
+        product.parent.mkdir(parents=True)
+        product.write_text("fn implementation() {}\n")
+        before = runner.workload_hash(self.root, "heavy16")
+        product.write_text("fn implementation() { improved(); }\n")
+        unrelated = self.root / "benches/minima/run.mjs"
+        unrelated.parent.mkdir(parents=True)
+        unrelated.write_text("unrelated code\n")
+        self.assertEqual(before, runner.workload_hash(self.root, "heavy16"))
+        host.write_text("const roots = 17000;\n")
+        self.assertNotEqual(before, runner.workload_hash(self.root, "heavy16"))
+
+
+    def test_actual_measurement_adapter_is_in_context_not_product_sources(self):
+        value = self.context()
+        self.assertEqual(value["workload"]["adapterSha256"], runner.sha(runner.__file__))
+
+    def test_locked_host_dependencies_are_part_of_workload(self):
+        for suite, directory in (("heavy16", "benches/rrt"), ("heavy16", "tests/pocketic"),
+                                 ("crypto", "tests/pocketic"), ("compression", "tests/pocketic"),
+                                 ("collections", "tests/pocketic")):
+            for name in ("package.json", "package-lock.json"):
+                with self.subTest(suite=suite, directory=directory, name=name):
+                    path = self.root / directory / name
+                    path.parent.mkdir(parents=True, exist_ok=True)
+                    path.write_text('{"version": "first"}')
+                    before = runner.workload_hash(self.root, suite)
+                    path.write_text('{"version": "second"}')
+                    self.assertNotEqual(before, runner.workload_hash(self.root, suite))
+
+
+class CryptoCoverage(unittest.TestCase):
+    def test_unrelated_algorithm_and_same_crate_primitive_are_explicitly_uncovered(self):
+        paths = ["cdk-rsx/crates/crypto/rsa/src/lib.rs", "cdk-rsx/crates/crypto/hash/src/keccak.rs",
+                 "cdk-rsx/crates/crypto/symmetric/src/ascon.rs",
+                 "cdk-rsx/crates/crypto/curves/src/x25519.rs"]
+        self.assertEqual(runner.crypto_uncovered(paths), sorted(paths))
+
+    def test_mixed_algorithm_sources_require_coverage_instead_of_unrelated_timings(self):
+        for path in ("hash/src/lib.rs", "symmetric/src/aead.rs", "curves/Cargo.toml"):
+            full = "cdk-rsx/crates/crypto/" + path
+            self.assertEqual(runner.crypto_uncovered([full]), [full])
+
+    def test_explicit_single_algorithm_screen_inputs_are_admitted(self):
+        self.assertEqual(runner.crypto_uncovered([
+            "cdk-rsx/crates/crypto/hash/src/sha256.rs",
+            "cdk-rsx/crates/crypto/curves/src/ed25519.rs",
+            "cdk-rsx/crates/crypto/vendor/blake3/src/lib.rs"]), [])
+        self.assertEqual(runner.crypto_uncovered(["cdk-rsx/crates/crypto/hash/src/sha256.rs"],
+                         {"cases": ["blake3-selected"]}), ["cdk-rsx/crates/crypto/hash/src/sha256.rs"])
+
+    def test_docs_and_test_only_changes_do_not_claim_missing_product_measurements(self):
+        self.assertEqual(runner.crypto_uncovered([
+            "cdk-rsx/crates/crypto/README.md", "cdk-rsx/crates/crypto/hash/tests/vectors/sha256.txt",
+            "cdk-rsx/crates/crypto/hash/docs/sha256.md", "cdk-rsx/crates/cdk-rsx-wire/src/lib.rs"]), [])
+
+    def test_old_layout_and_deleted_sources_are_still_admitted_conservatively(self):
+        self.assertEqual(runner.crypto_uncovered(["cdk-rsx/ver1/crates/crypto/rsa/src/lib.rs"]),
+                         ["cdk-rsx/crates/crypto/rsa/src/lib.rs"])
+
+    def test_changed_files_include_dirty_and_untracked_work_not_only_commit_diff(self):
+        calls = []
+        def git(command, **kwargs):
+            calls.append(command)
+            return (b"cdk-rsx/crates/crypto/rsa/src/deleted.rs\0" if command[1] == "diff" else
+                    b"cdk-rsx/crates/crypto/hash/src/new.rs\0")
+        with patch.object(runner.subprocess, "check_output", side_effect=git):
+            with self.assertRaisesRegex(ValueError, "coverage is blocked"):
+                runner.require_crypto_coverage(Path("/source"), BASE)
+        self.assertIn(BASE, calls[0])
+        self.assertIn("--no-renames", calls[0])
+        self.assertEqual(calls[1][1], "ls-files")
+
+
+class BaselineExecution(unittest.TestCase):
+    def setUp(self):
+        self.temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temporary.cleanup)
+        self.root = Path(self.temporary.name)
+        self.output = self.root / "output"
+        self.output.mkdir()
+        self.args = argparse.Namespace(compare_base=BASE, history="github", repository="Neutrinomic/cdk-rsx-harness",
+            suite="heavy16", build_jobs=2, cargo_home=self.root / "cargo", target_dir=self.root / "target",
+            clang=None, clang_resource_dir=None)
+        self.report = payload()
+
+    def execute(self, lookup=None, execute=None):
+        runner.complete_comparison(self.report, self.args, self.root, self.output, self.root / "pocket-ic", {},
+                                   lookup=lookup, execute=execute)
+
+    def test_same_commit_control_reuses_exact_candidate_and_performs_no_lookup_or_build(self):
+        self.args.compare_base = HEAD
+        with patch.object(runner.result_tools, "lookup_baseline", side_effect=AssertionError("lookup")), \
+             patch.object(runner.impact_tools, "snapshot", side_effect=AssertionError("snapshot")):
+            self.execute()
+        self.assertEqual(self.report["baseline"]["origin"], "same-commit-candidate")
+        self.assertEqual(self.report["comparison"]["status"], "passed")
+
+    def test_exact_history_result_avoids_base_execution(self):
+        calls = []
+        def lookup(repository, commit, task_id, context, destination):
+            calls.append((repository, commit, task_id, context))
+            return {"runId": 12, "task": {"benchmark": payload(BASE)}, "path": "/owned/history/results.json"}
+        with patch.object(runner.impact_tools, "snapshot", side_effect=AssertionError("snapshot")):
+            self.execute(lookup=lookup)
+        self.assertEqual(calls[0][1:3], (BASE, "benchmark:heavy16"))
+        self.assertEqual(self.report["baseline"]["runId"], 12)
+
+    def test_registry_named_benchmark_task_is_found_in_common_local_history(self):
+        folder = self.root / "tmp/tests/clean-base"
+        folder.mkdir(parents=True)
+        value = runner.result_tools.document({"source": {"commit": BASE, "clean": True},
+            "sourceUnchanged": True, "tasks": [{"id": "benchmark:heavy16", "suite": "benchmark",
+            "status": "passed", "benchmark": payload(BASE)}]}, base=BASE, tested=BASE)
+        (folder / "results.json").write_text(json.dumps(value))
+        self.args.history = "local"
+        with patch.object(runner.impact_tools, "snapshot", side_effect=AssertionError("snapshot")):
+            self.execute()
+        self.assertEqual(self.report["baseline"]["origin"], "local")
+        self.assertEqual(self.report["comparison"]["status"], "passed")
+
+    def test_ci_never_opts_into_dirty_comparison(self):
+        self.report = dirty_payload()
+        with patch.dict(os.environ, {"GITHUB_ACTIONS": "true"}), self.assertRaisesRegex(ValueError, "Dirty"):
+            self.execute(lookup=lambda *args: self.fail("must not fetch history"))
+
+    def test_local_dirty_candidate_compares_with_clean_history_without_qualifying_commit(self):
+        self.report = dirty_payload()
+        self.report["rows"][0]["metrics"]["instructions"] = "110"
+        def lookup(*args):
+            return {"task": {"benchmark": payload(BASE)}, "path": "/owned/history/results.json"}
+        with patch.dict(os.environ, {"GITHUB_ACTIONS": "false"}):
+            self.execute(lookup=lookup)
+        self.assertEqual(self.report["comparison"]["status"], "warning")
+        self.assertEqual(self.report["comparison"]["sourceScope"], "local-working-tree")
+        self.assertIs(self.report["comparison"]["qualifiesSource"], False)
+        self.assertIs(self.report["sourceClean"], False)
+        self.assertEqual(self.report["sourceCommitKind"], "head-with-local-changes")
+
+    def test_changed_local_source_still_refuses_comparison(self):
+        self.report = dirty_payload()
+        self.report["sourceUnchanged"] = False
+        self.report["sourceAfter"]["trackedDiffSha256"] = "e" * 64
+        with patch.dict(os.environ, {"GITHUB_ACTIONS": "false"}), self.assertRaisesRegex(ValueError, "source changed"):
+            self.execute(lookup=lambda *args: self.fail("must not fetch history"))
+
+    def test_dirty_head_base_measures_clean_snapshot_instead_of_reusing_candidate(self):
+        self.report = dirty_payload()
+        self.args.compare_base, self.args.history = HEAD, "none"
+        frozen = self.root / "frozen"
+        frozen.mkdir()
+        @contextmanager
+        def snapshot(source, revision):
+            self.assertEqual(revision, HEAD)
+            yield frozen
+        def launch(command, **kwargs):
+            destination = Path(command[command.index("--output") + 1])
+            destination.mkdir()
+            (destination / "report.json").write_text(json.dumps(payload(HEAD)))
+        with patch.dict(os.environ, {"GITHUB_ACTIONS": "false"}), \
+             patch.object(runner.impact_tools, "snapshot", snapshot), \
+             patch.object(runner, "workload_hash", return_value=HASH), \
+             patch.object(runner, "link_environment"):
+            self.execute(execute=launch)
+        self.assertEqual(self.report["baseline"]["origin"], "measured")
+        self.assertEqual(self.report["comparison"]["sourceScope"], "local-working-tree")
+
+    def test_history_miss_measures_exact_snapshot_with_no_recursive_compare(self):
+        frozen = self.root / "frozen"
+        frozen.mkdir()
+        @contextmanager
+        def snapshot(source, revision):
+            self.assertEqual(revision, BASE)
+            yield frozen
+        def launch(command, **kwargs):
+            self.assertNotIn("--compare-base", command)
+            self.assertEqual(command[command.index("--source-root") + 1], str(frozen))
+            self.assertEqual(command[command.index("--target-dir") + 1], str(self.args.target_dir))
+            destination = Path(command[command.index("--output") + 1])
+            destination.mkdir()
+            (destination / "report.json").write_text(json.dumps(payload(BASE)))
+        with patch.object(runner.impact_tools, "snapshot", snapshot), \
+             patch.object(runner, "workload_hash", return_value=HASH), \
+             patch.object(runner, "link_environment") as links:
+            self.execute(lookup=lambda *args: None, execute=launch)
+        links.assert_called_once()
+        self.assertEqual(self.report["baseline"]["origin"], "measured")
+        self.assertEqual(self.report["comparison"]["status"], "passed")
+
+    def test_history_none_still_measures_base_instead_of_calling_missing_success(self):
+        self.args.history = "none"
+        @contextmanager
+        def snapshot(*args):
+            yield self.root
+        def launch(*args, **kwargs):
+            raise subprocess.CalledProcessError(1, args[0])
+        with patch.object(runner.impact_tools, "snapshot", snapshot), \
+             patch.object(runner, "workload_hash", return_value=HASH), \
+             patch.object(runner, "link_environment"), self.assertRaises(subprocess.CalledProcessError):
+            self.execute(execute=launch)
+        self.assertNotIn("comparison", self.report)
+
+    def test_definition_only_new_baseline_has_no_fabricated_delta(self):
+        @contextmanager
+        def snapshot(*args):
+            yield self.root
+        with patch.object(runner.impact_tools, "snapshot", snapshot), \
+             patch.object(runner, "workload_hash", return_value="e" * 64), \
+             patch.object(runner, "definition_only_change", return_value=True), \
+             patch.object(runner, "link_environment", side_effect=AssertionError("build")):
+            self.execute(lookup=lambda *args: None)
+        self.assertEqual(self.report["comparison"]["status"], "new-baseline")
+        self.assertEqual(self.report["comparison"]["rows"], [])
+
+
+class SnapshotEnvironment(unittest.TestCase):
+    def setUp(self):
+        self.temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temporary.cleanup)
+        self.root = Path(self.temporary.name)
+        self.current, self.frozen = self.root / "current", self.root / "frozen"
+        for source in (self.current, self.frozen):
+            (source / "cdk-rsx").mkdir(parents=True)
+            (source / "cdk-rsx/Cargo.toml").write_text("[workspace]\n")
+            (source / "tests/pocketic").mkdir(parents=True)
+            (source / "tests/pocketic/package.json").write_text('{"dependencies":{}}')
+            (source / "tests/pocketic/package-lock.json").write_text('{}')
+        (self.current / "cdk-rsx/.rustup").mkdir()
+        (self.current / "tests/pocketic/node_modules").mkdir()
+        (self.frozen / ".git/info").mkdir(parents=True)
+
+    def test_only_needed_identical_installations_are_linked(self):
+        with patch.object(runner.subprocess, "run", side_effect=AssertionError("no npm")):
+            runner.link_environment(self.frozen, self.current, "compression")
+        self.assertTrue((self.frozen / "tests/pocketic/node_modules").is_symlink())
+        exclusions = (self.frozen / ".git/info/exclude").read_text()
+        self.assertIn("/tests/pocketic/node_modules", exclusions)
+        self.assertIn("/cdk-rsx/.rustup", exclusions)
+        self.assertFalse((self.frozen / "benches/rrt").exists())
+
+    def test_different_lock_is_installed_only_in_private_snapshot(self):
+        (self.frozen / "tests/pocketic/package-lock.json").write_text('{"changed":true}')
+        with patch.object(runner.subprocess, "run") as launch:
+            runner.link_environment(self.frozen, self.current, "compression", {"npm_config_cache": "/owned/cache"})
+        self.assertEqual(launch.call_args.args[0], ["npm", "ci", "--ignore-scripts", "--prefix", str(self.frozen / "tests/pocketic")])
+        self.assertEqual(launch.call_args.kwargs["env"]["npm_config_cache"], "/owned/cache")
+        self.assertFalse((self.current / "tests/pocketic/node_modules").is_symlink())
+
+    def test_private_environment_links_keep_the_frozen_git_source_clean(self):
+        (self.current / ".gitignore").write_text(".rustup/\nnode_modules/\n")
+        subprocess.run(["git", "init", "--quiet", str(self.current)], check=True)
+        subprocess.run(["git", "add", "."], cwd=self.current, check=True)
+        subprocess.run(["git", "-c", "user.name=Tests", "-c", "user.email=tests@example.invalid",
+                        "commit", "--quiet", "-m", "baseline"], cwd=self.current, check=True)
+        commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=self.current, text=True).strip()
+        with runner.impact_tools.snapshot(self.current, commit) as frozen:
+            runner.link_environment(frozen, self.current, "compression")
+            identity = runner.source_identity(frozen)
+            self.assertEqual(identity["commit"], commit)
+            self.assertEqual(identity["untracked"], {})
+            self.assertEqual(identity["trackedDiffSha256"], runner.hashlib.sha256(b"").hexdigest())
+
+    def test_escaping_local_dependency_is_refused(self):
+        (self.frozen / "tests/pocketic/package.json").write_text('{"dependencies":{"bad":"file:../../../../outside"}}')
+        with self.assertRaisesRegex(ValueError, "escapes"):
+            runner.link_environment(self.frozen, self.current, "compression")
+
+
+if __name__ == "__main__":
+    unittest.main()

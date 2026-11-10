@@ -2,8 +2,10 @@
 """Build and run one bounded IC benchmark lane; never substitute native timing."""
 import argparse
 import hashlib
+import importlib.util
 import json
 import os
+import re
 from pathlib import Path
 import subprocess
 import sys
@@ -11,6 +13,12 @@ import time
 
 HERE = Path(__file__).resolve().parent
 CONFIG = json.loads((HERE / "config.json").read_text())
+REPOSITORY_ROOT = HERE.parents[1]
+if str(REPOSITORY_ROOT / "tools") not in sys.path:
+    sys.path.insert(0, str(REPOSITORY_ROOT / "tools"))
+import impact as impact_tools
+import results as result_tools
+
 
 
 def sha(path):
@@ -97,22 +105,240 @@ def normalized(suite, output):
     return rows, {"plannedRows": data["plannedRows"], "measuredRows": data["measuredRows"]}
 
 
-def workload_hash(source, suite):
-    roots = {"heavy16": ["benches/rrt/canister/src"], "crypto": ["benches/crypto/api/src", "benches/crypto/cases/src", "benches/crypto/canister/src"],
-             "compression": ["benches/compression/canister/src", "benches/compression/oracle/src"], "collections": ["benches/minima-graph/src"]}[suite]
+def workload_files(source, suite):
+    """Functional benchmark inputs; product libraries remain the variable tested."""
+    roots = {"heavy16": ["benches/rrt/canister/src"],
+             "crypto": ["benches/crypto/api/src", "benches/crypto/cases/src", "benches/crypto/canister/src"],
+             "compression": ["benches/compression/canister/src", "benches/compression/oracle/src"],
+             "collections": ["benches/minima-graph/src"]}[suite]
     harnesses = {"heavy16": ["benches/rrt/host", "benches/rrt/support", "benches/rrt/tools"],
                  "crypto": ["benches/crypto"], "compression": ["benches/compression"],
                  "collections": ["benches/minima-graph"]}[suite]
     files = {path for name in roots for path in (source / name).rglob("*")
              if path.is_file() and path.suffix in {".rs", ".c", ".h", ".bin", ".hex", ".json"}}
-    for name in [*harnesses, "tests/pocketic", "benches/minima", "benches/minima-papers"]:
-        files.update(path for path in (source / name).glob("*") if path.suffix in {".mjs", ".py"} and path.is_file())
-    # The first source relocation changes literal checkout paths and comments,
-    # not these workload algorithms. Normalize that exact spelling only. Other
-    # changes, including graph JSON, oracles, feeds and audit limits, refuse a
-    # direct comparison. This is a harness identity, not a product ABI waiver.
+    for name in [*harnesses, "tests/pocketic"]:
+        files.update(path for path in (source / name).glob("*")
+                     if path.suffix in {".mjs", ".py"} and path.is_file())
+    if suite != "heavy16":
+        for name in ("benches/minima-graph/measurement.mjs", "benches/minima-graph/artifacts.mjs",
+                     "benches/minima/measurement.mjs", "benches/minima/pic-http.mjs",
+                     "benches/minima/run.mjs", "benches/minima-papers/profile.mjs"):
+            path = source / name
+            if path.is_file():
+                files.add(path)
+    if suite == "compression" and (source / "benches/crypto/profile.mjs").is_file():
+        files.add(source / "benches/crypto/profile.mjs")
+    for name in (["tests/pocketic", "benches/rrt"] if suite == "heavy16" else ["tests/pocketic"]):
+        for manifest in ("package.json", "package-lock.json"):
+            path = source / name / manifest
+            if path.is_file():
+                files.add(path)
+    return files
+
+
+def changed_files(source, base):
+    """Both removed paths and local additions affect coverage admission."""
+    changed = subprocess.check_output(
+        ["git", "diff", "--no-renames", "--name-only", "-z", base, "--"], cwd=source).decode().split("\0")
+    changed += subprocess.check_output(
+        ["git", "ls-files", "--others", "--exclude-standard", "-z"], cwd=source).decode().split("\0")
+    return sorted(set(filter(None, changed)))
+
+
+def crypto_uncovered(paths, options=None):
+    """Admit only implementation inputs with a matching case in the short screen.
+
+    A multi-algorithm source or an unrecognized variant needs an explicit bounded
+    case before its performance can be qualified. Native tests still run; unrelated
+    screen timings cannot stand in for that missing measurement.
+    """
+    cases = set((options or CONFIG["crypto"])["cases"])
+    exact = {"hash/src/sha256.rs": "sha256-optimized",
+             "curves/src/ed25519.rs": "ed25519.verify"}
+    missing = []
+    prefix = "cdk-rsx/crates/crypto/"
+    for path in paths:
+        # Read old flattened paths as well when comparing the initial relocation.
+        path = path.replace("cdk-rsx/ver1/crates/crypto/", prefix)
+        if not path.startswith(prefix) or impact_tools.prose(path):
+            continue
+        relative = path.removeprefix(prefix)
+        parts = Path(relative).parts
+        if "tests" in parts or "benches" in parts or "docs" in parts:
+            continue
+        case = exact.get(relative)
+        if relative.startswith("vendor/blake3/"):
+            case = "blake3-selected"
+        if case not in cases:
+            missing.append(path)
+    return sorted(set(missing))
+
+
+def require_crypto_coverage(source, base):
+    missing = crypto_uncovered(changed_files(source, base))
+    if missing:
+        shown = ", ".join(missing[:8])
+        extra = f" (+{len(missing) - 8} more)" if len(missing) > 8 else ""
+        raise ValueError("Crypto performance coverage is blocked: add a matching bounded case for " + shown + extra)
+
+
+def workload_hash(source, suite):
+    # Preserve the exact first repository relocation, not arbitrary source edits.
     return fingerprint({str(path.relative_to(source)): hashlib.sha256(path.read_bytes().replace(
-        b"cdk-rsx/ver1", b"cdk-rsx")).hexdigest() for path in sorted(files)})
+        b"cdk-rsx/ver1", b"cdk-rsx")).hexdigest() for path in sorted(workload_files(source, suite))})
+
+
+def normalized_flags(flags):
+    """Keep logical remap destinations while dropping checkout/cache addresses."""
+    return ["--remap-path-prefix=<physical>=" + flag.rsplit("=", 1)[1]
+            if flag.startswith("--remap-path-prefix=") else flag for flag in flags]
+
+
+def measurement_context(canonical, suite, artifact, runtime, workload):
+    build = canonical["canonicalBuild"]
+    compiler = {"toolchain": build["toolchain"], "verbose": canonical["compiler"],
+                "sha256": sha(build["compiler_path"])}
+    if suite == "crypto":
+        evidence = json.loads((artifact / "crypto-bench.c-toolchains.json").read_text())
+        compiler["c"] = {name: {"sha256": row["executable"]["sha256"], "version": row["version"],
+            "resourceHeaders": [{"name": Path(header["path"]).name, "sha256": header["sha256"]}
+                                for header in row["resource_headers"]],
+            "targetFlags": row["probe_target_flags"], "flags": row["effective_cflags"]}
+            for name, row in evidence["c_compilers"].items()}
+    return {"compiler": compiler, "target": build["target"],
+            "features": sorted(build["features"]), "profile": build["profile"],
+            "flags": normalized_flags(build["rustflags"]),
+            "runtime": {"sha256": runtime},
+            "workload": {"suite": suite, "options": CONFIG.get(suite, {}),
+                         "definitionSha256": workload, "adapterSha256": sha(__file__),
+                         "normalization": "newstack-pr-bench-v1"}}
+
+
+def sdk_root(source):
+    sdk = source / "cdk-rsx"
+    return sdk if (sdk / "Cargo.toml").is_file() else sdk / "ver1"
+
+
+def link_environment(snapshot, current, suite, env=None):
+    """Link only immutable tools and identical npm installations into a snapshot."""
+    exclusions = []
+    compiler = sdk_root(snapshot) / ".rustup"
+    installed = sdk_root(current) / ".rustup"
+    if not installed.is_dir():
+        raise ValueError("Pinned compiler installation is unavailable for baseline")
+    compiler.symlink_to(installed.resolve(), target_is_directory=True)
+    exclusions.append(compiler.relative_to(snapshot).as_posix())
+    for name in (["tests/pocketic", "benches/rrt"] if suite == "heavy16" else ["tests/pocketic"]):
+        destination, original = snapshot / name, current / name
+        if not (destination / "package.json").is_file():
+            raise ValueError(f"Baseline host package is missing: {name}")
+        same = all((original / manifest).is_file() and (destination / manifest).read_bytes() == (original / manifest).read_bytes()
+                   for manifest in ("package.json", "package-lock.json"))
+        dependencies = json.loads((destination / "package.json").read_text()).get("dependencies", {})
+        for wanted in dependencies.values():
+            if not isinstance(wanted, str):
+                raise ValueError("Invalid host dependency contract")
+            if not wanted.startswith("file:"):
+                continue
+            relative = Path(os.path.normpath(str(destination.relative_to(snapshot) / wanted[5:])))
+            if relative.is_absolute() or relative.parts[0] == "..":
+                raise ValueError("Local npm dependency escapes the source snapshot")
+            target = snapshot / relative
+            if not target.exists():
+                reference = current / relative
+                if not reference.is_dir():
+                    raise ValueError("Frozen local npm source is unavailable for baseline")
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.symlink_to(reference.resolve(), target_is_directory=True)
+                exclusions.append(relative.as_posix())
+        modules = original / "node_modules"
+        if same and modules.is_dir():
+            (destination / "node_modules").symlink_to(modules.resolve(), target_is_directory=True)
+            exclusions.append((destination / "node_modules").relative_to(snapshot).as_posix())
+        else:
+            # This fresh snapshot owns the installation; scripts never execute.
+            subprocess.run(["npm", "ci", "--ignore-scripts", "--prefix", str(destination)],
+                           cwd=snapshot, env=env, check=True)
+    exclude = snapshot / ".git/info/exclude"
+    with exclude.open("a") as stream:
+        stream.write("\n" + "".join("/" + name + "\n" for name in exclusions))
+
+
+def definition_only_change(source, base, suite, other):
+    """A new workload may establish history only without product/runtime edits."""
+    functional = [name for name in changed_files(source, base) if name and not impact_tools.prose(name) and not name.startswith("research/")]
+    allowed = {path.relative_to(source).as_posix() for path in workload_files(source, suite)}
+    allowed.update(path.relative_to(other).as_posix() for path in workload_files(other, suite))
+    allowed.update({"benches/ci/config.json"})
+    return bool(functional) and all(name in allowed for name in functional)
+
+
+def local_baseline(source, base, task_id, context):
+    for path in sorted((source / "tmp/tests").glob("*/results.json"), reverse=True):
+        try:
+            document = result_tools.read_json(path)
+            task = result_tools.benchmark_from_document(document, task_id, commit=base, context=context)
+            return {"commit": base, "task": task, "path": str(path)}
+        except (OSError, ValueError, KeyError, TypeError):
+            continue
+    return None
+
+
+def baseline_command(args, source, output, binary):
+    command = [sys.executable, str(Path(__file__).resolve()), "--source-root", str(source),
+               "--output", str(output), "--suite", args.suite, "--pocket-ic", str(binary),
+               "--history", "none", "--build-jobs", str(args.build_jobs)]
+    for name in ("cargo_home", "target_dir", "clang", "clang_resource_dir"):
+        value = getattr(args, name, None)
+        if value:
+            command.extend(["--" + name.replace("_", "-"), str(Path(value).resolve())])
+    return command
+
+
+def complete_comparison(report, args, source, output, binary, env, *, lookup=None, execute=None):
+    """Reuse exact trusted history or execute the exact base; never use latest."""
+    allow_dirty = os.environ.get("GITHUB_ACTIONS", "").lower() != "true"
+    result_tools.validate_benchmark(report, allow_dirty=allow_dirty)
+    def compare(before, *, allow_new=False):
+        value = result_tools.compare_benchmarks(before, report, allow_new=allow_new,
+                                               allow_dirty_candidate=allow_dirty)
+        if report["sourceClean"] is not True:
+            value.update(sourceScope="local-working-tree", qualifiesSource=False)
+        return value
+    base = args.compare_base
+    if not re.fullmatch(r"[0-9a-f]{40}", base or ""):
+        raise ValueError("A full baseline source revision is required")
+    if base == report["sourceCommit"] and report["sourceClean"] is True:
+        report["baseline"] = {"commit": base, "origin": "same-commit-candidate", "path": "report.json"}
+        report["comparison"] = compare(report)
+        return
+    task_id = "benchmark:" + args.suite
+    saved = None
+    if args.history == "github":
+        find = lookup or result_tools.lookup_baseline
+        saved = find(args.repository, base, task_id, report["context"], output / "history")
+    elif args.history == "local":
+        saved = local_baseline(source, base, task_id, report["context"])
+    if saved:
+        report["comparison"] = compare(saved["task"]["benchmark"])
+        report["baseline"] = {"commit": base, "origin": args.history, "path": saved["path"]}
+        if "runId" in saved:
+            report["baseline"]["runId"] = saved["runId"]
+        return
+    with impact_tools.snapshot(source, base) as frozen:
+        if workload_hash(frozen, args.suite) != report["workloadSha256"] and definition_only_change(source, base, args.suite, frozen):
+            report["comparison"] = compare(None, allow_new=True)
+            report["baseline"] = {"commit": base, "origin": "new-definition"}
+            return
+        link_environment(frozen, source, args.suite, env)
+        destination = output / "baseline"
+        command = baseline_command(args, frozen, destination, binary)
+        launch = execute or subprocess.run
+        with (output / "baseline.log").open("w") as stream:
+            launch(command, cwd=source, env=env, stdout=stream, stderr=subprocess.STDOUT, check=True)
+        before = result_tools.read_json(destination / "report.json")
+        report["comparison"] = compare(before)
+        report["baseline"] = {"commit": base, "origin": "measured", "path": "baseline/report.json"}
 
 
 def source_identity(source):
@@ -123,7 +349,7 @@ def source_identity(source):
             "untracked": {name: sha(source / name) for name in names if name and (source / name).is_file()}}
 
 
-def main():
+def argument_parser():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--source-root", required=True, type=Path)
     parser.add_argument("--output", required=True, type=Path)
@@ -131,19 +357,27 @@ def main():
     parser.add_argument("--pocket-ic", required=True, type=Path)
     parser.add_argument("--cargo-home", type=Path)
     parser.add_argument("--build-jobs", type=int, default=2)
-    parser.add_argument("--clang", help="Explicit crypto C compiler (no installation)")
-    parser.add_argument("--clang-resource-dir", help="Explicit crypto Clang resource headers")
-    args = parser.parse_args()
+    parser.add_argument("--target-dir", type=Path, help="Exclusively owned warm Cargo target")
+    parser.add_argument("--compare-base", help="Exact baseline commit; require a valid comparison")
+    parser.add_argument("--history", choices=("github", "local", "none"), default="github")
+    parser.add_argument("--repository", default=os.environ.get("GITHUB_REPOSITORY", "Neutrinomic/cdk-rsx-harness"))
+    parser.add_argument("--clang", default=os.environ.get("NEWSTACK_CLANG"), help="Explicit crypto C compiler (no installation)")
+    parser.add_argument("--clang-resource-dir", default=os.environ.get("NEWSTACK_CLANG_RESOURCE_DIR"), help="Explicit crypto Clang resource headers")
+    return parser
+
+
+def main(argv=None):
+    parser = argument_parser()
+    args = parser.parse_args(argv)
     source, output, binary = args.source_root.resolve(strict=True), args.output.resolve(), args.pocket_ic.resolve(strict=True)
     if args.build_jobs < 1:
         parser.error("--build-jobs must be positive")
+    if args.compare_base and not re.fullmatch(r"[0-9a-f]{40}", args.compare_base):
+        parser.error("--compare-base requires a full commit SHA")
     if sha(binary) != CONFIG["pocketIcSha256"]:
         parser.error("PocketIC binary differs from the fixed measurement pin")
     output.mkdir(parents=True, exist_ok=False)
-    sdk = source / "cdk-rsx"
-    # Base revisions before the flattening still use the same SDK source.
-    if not (sdk / "Cargo.toml").is_file():
-        sdk /= "ver1"
+    sdk = sdk_root(source)
     commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=source, text=True).strip()
     before = source_identity(source)
     clean = before["trackedDiffSha256"] == hashlib.sha256(b"").hexdigest() and not before["untracked"]
@@ -158,30 +392,44 @@ def main():
     started = time.monotonic()
     env = dict(os.environ)
     env.pop("LD_LIBRARY_PATH", None)
-    env.update(CARGO_TARGET_DIR=str(output / "target"), TMPDIR=str(output / "temp"),
+    env["npm_config_cache"] = str(output / "npm-cache")
+    target = args.target_dir.resolve() if args.target_dir else output / "target"
+    env.update(CARGO_TARGET_DIR=str(target), TMPDIR=str(output / "temp"),
                CARGO_BUILD_JOBS=str(args.build_jobs), CDK_RSX_BENCH_TMPDIR="/dev/shm/newstack-ci",
                CDK_RSX_WIRE_RUNTIME=str(output / "wire-runtime/wire-runtime.mjs"))
     if args.cargo_home:
         env["CARGO_HOME"] = str(args.cargo_home.resolve())
     Path(env["TMPDIR"]).mkdir()
-    def run(command):
-        # Arguments are positional; source paths and commands never become shell code.
-        subprocess.run(["bash", "-c", 'source "$1/tools/env.sh"; shift; exec "$@"', "ci-bench", str(source), *map(str, command)],
-                       cwd=source, env=env, check=True)
+    def run(command, *, prepare=False):
+        # Dependency downloads are explicit and locked; canonical builds stay offline.
+        selected_env = dict(env, CARGO_NET_OFFLINE="false") if prepare else env
+        subprocess.run(["bash", "-c", 'set -e; source "$1/tools/env.sh"; shift; exec "$@"', "ci-bench", str(source), *map(str, command)],
+                       cwd=source, env=selected_env, check=True)
     builder = [sys.executable, sdk / "tools/build-app.py"]
     artifact, results = output / "artifact", output / "results"
     try:
+        if args.suite == "crypto" and args.compare_base:
+            try:
+                require_crypto_coverage(source, args.compare_base)
+            except ValueError as error:
+                report["comparison"] = {"status": "blocked", "suite": args.suite,
+                                        "reason": str(error), "rows": [], "warnings": []}
+                raise
         manifests = [sdk / "Cargo.toml"]
         package = {"crypto": "cdk-rsx-crypto-bench", "compression": "cdk-rsx-compression-bench", "collections": "minima-graph-canister"}
         if args.suite == "heavy16":
             manifests.append(source / "benches/rrt/Cargo.toml")
         else:
             manifests.append(source / f"benches/{'minima-graph' if args.suite == 'collections' else args.suite}/Cargo.toml")
+        spec = importlib.util.spec_from_file_location("canonical_dependency_builder", REPOSITORY_ROOT / "cdk-rsx/tools/build-app.py")
+        canonical_builder = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(canonical_builder)
         for manifest in manifests:
-            run(["cargo", "fetch", "--locked", "--manifest-path", manifest])
+            for command in canonical_builder.dependency_commands(manifest):
+                run(command, prepare=True)
         if args.suite == "heavy16":
             run([sys.executable, source / "benches/rrt/tools/build.py", "--output", artifact,
-                 "--target-dir", output / "target", "--pocket-ic", binary, "--jobs", args.build_jobs])
+                 "--target-dir", target, "--pocket-ic", binary, "--jobs", args.build_jobs])
             if not Path(env["CDK_RSX_WIRE_RUNTIME"]).is_file():
                 run([sys.executable, sdk / "tools/wire_runtime.py", "--wasm-tool", artifact / "reactor_cell.wasm-tool",
                      "--out-dir", output / "wire-runtime"])
@@ -190,7 +438,7 @@ def main():
             stem = "crypto-bench" if args.suite == "crypto" else args.suite
             if args.suite == "crypto":
                 command = [sys.executable, source / "benches/crypto/build.py", "--out-dir", artifact,
-                           "--target-dir", output / "target", "--temp-dir", output / "temp"]
+                           "--target-dir", target, "--temp-dir", output / "temp"]
                 for name in ("clang", "clang_resource_dir"):
                     if getattr(args, name):
                         command.extend(["--" + name.replace("_", "-"), getattr(args, name)])
@@ -218,7 +466,7 @@ def main():
                     # Cargo's host comes from the pinned compiler, not platform guesses.
                     host = subprocess.check_output(["bash", "-c", 'source "$1/tools/env.sh"; rustc -vV', "ci-bench", str(source)], cwd=source, env=env, text=True)
                     host = next(line.split(": ", 1)[1] for line in host.splitlines() if line.startswith("host: "))
-                    command.extend(["--oracle", output / "target" / host / "debug/cdk-rsx-compression-oracle"])
+                    command.extend(["--oracle", target / host / "debug/cdk-rsx-compression-oracle"])
                 run(command)
         report["rows"], report["work"] = normalized(args.suite, results)
         stem = {"heavy16": "reactor_cell", "crypto": "crypto-bench"}.get(args.suite, args.suite)
@@ -226,6 +474,7 @@ def main():
         report["wasmSha256"] = sha(artifact / f"{stem}.wasm")
         canonical = json.loads((artifact / f"{stem}.manifest.json").read_text())
         report["sourceClosureSha256"] = fingerprint(canonical["sources"])
+        report["context"] = measurement_context(canonical, args.suite, artifact, report["serverSha256"], report["workloadSha256"])
         if not report["rows"] or len({row["id"] for row in report["rows"]}) != len(report["rows"]):
             raise ValueError("No measurements or duplicate measurement identities")
         report["status"] = "passed"
@@ -237,7 +486,24 @@ def main():
         report["sourceAfter"] = source_identity(source)
         report["sourceUnchanged"] = report["sourceBefore"] == report["sourceAfter"]
         save()
+    if args.compare_base:
+        try:
+            complete_comparison(report, args, source, output, binary, env)
+        except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError) as error:
+            report["comparison"] = {"status": "blocked", "suite": args.suite,
+                                    "reason": str(error)[-4000:], "rows": [], "warnings": []}
+            save()
+            return 1
+        report["sourceAfter"] = source_identity(source)
+        report["sourceUnchanged"] = report["sourceBefore"] == report["sourceAfter"]
+        if not report["sourceUnchanged"]:
+            report["comparison"] = {"status": "blocked", "suite": args.suite,
+                "reason": "Source changed during baseline comparison", "rows": [], "warnings": []}
+            save()
+            return 1
+        save()
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

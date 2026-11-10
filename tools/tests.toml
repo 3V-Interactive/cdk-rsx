@@ -1,17 +1,33 @@
-# This registry defines --all. Expensive proof campaigns and benchmark measurements
-# remain explicit qualification workflows rather than ordinary test tasks.
+# One registry for default checks and explicit longer qualification actions.
 [selection]
-default = ["static", "tooling", "host", "native", "authoring"]
+default = ["static", "tooling", "host", "native", "authoring", "doctest", "benchmark-native", "integration", "fuzz", "verification", "proof-audit", "benchmark"]
 
 [native]
-workspaces = ["cdk-rsx/Cargo.toml", "tests/Cargo.toml"]
+workspaces = ["cdk-rsx/Cargo.toml", "tests/Cargo.toml", "tests/authoring/fixtures/wire-app/Cargo.toml"]
 
 [benchmark_native]
-workspaces = ["benches/rrt/Cargo.toml", "benches/ashroot-overhead/Cargo.toml", "benches/ashroot-scale/Cargo.toml", "benches/crypto/Cargo.toml", "benches/compression/Cargo.toml"]
+workspaces = ["benches/rrt/Cargo.toml", "benches/ashroot-overhead/Cargo.toml", "benches/ashroot-scale/Cargo.toml", "benches/crypto/Cargo.toml", "benches/compression/Cargo.toml", "benches/allocator-affinity/Cargo.toml", "benches/memory-scale/Cargo.toml", "benches/minima/Cargo.toml", "benches/minima-papers/Cargo.toml", "benches/minima-writes/Cargo.toml", "benches/minima-graph/Cargo.toml", "benches/nyxus-graph/Cargo.toml", "benches/protocols/tripwire-20/Cargo.toml", "benches/protocols/tripwire-methods/Cargo.toml", "benches/protocols/tripwire-nested-lists/Cargo.toml", "benches/protocols/tripwire-path/Cargo.toml", "benches/protocols/tripwire-storage/Cargo.toml"]
+
+[impact]
+workspaces = ["tests/fuzz/Cargo.toml"]
+
+[impact.exclusions]
+"benches/app-scenarios/**" = "Frozen historical comparison controls; not a maintained benchmark."
+"benches/four-way/**" = "Frozen historical comparison controls; not a maintained benchmark."
+"cdk-rsx/**/vendor/**" = "Independent upstream reference and audit workspaces; consumed vendor packages are already in Cargo metadata."
 
 [native_features]
 cdk-rsx-ashroot = ["hylix", "minima"]
 ashroot-scale-canister = ["tables1", "indexes4"]
+tripwire-path = ["wire"]
+tripwire-storage = ["wire"]
+tripwire-nested-lists = ["wire"]
+tripwire-methods = ["methods-1"]
+tripwire-20 = ["wire"]
+
+[package_inputs]
+cdk-rsx-source-policy = ["cdk-rsx/compatibility/resolve.rs"]
+cdk-rsx-memory-abi = ["cdk-rsx/compatibility/resolve.rs", "cdk-rsx/crates/cdk-rsx-memory-abi-derive/Cargo.toml", "cdk-rsx/crates/cdk-rsx-memory-abi-derive/src/lib.rs", "cdk-rsx/crates/cdk-rsx-platform/Cargo.toml", "cdk-rsx/crates/cdk-rsx-platform/src/profile.rs"]
 
 [node_package_overrides]
 "tests/rrt-chat/" = ["tests/pocketic", "tests/rrt-chat"]
@@ -20,26 +36,31 @@ ashroot-scale-canister = ["tables1", "indexes4"]
 [[task]]
 id = "static:layout"
 suite = "static"
+inputs = ["tools/check-layout.py", "cdk-rsx/**", "tests/**", "benches/**"]
 command = ["python3", "tools/check-layout.py"]
 
 [[task]]
 id = "static:docs"
 suite = "static"
+inputs = ["tools/check-docs.py", "**/*.md"]
 command = ["python3", "tools/check-docs.py"]
 
 [[task]]
 id = "static:research"
 suite = "static"
+inputs = ["tools/research-index.py", "research/**"]
 command = ["python3", "tools/research-index.py", "--check"]
 
 [[task]]
 id = "static:runtime-boundaries"
 suite = "static"
+inputs = ["tools/check-runtimes.py", "cdk-rsx/**", "tests/**", "benches/**"]
 command = ["python3", "tools/check-runtimes.py"]
 
 [[task]]
 id = "static:sdk-boundaries"
 suite = "static"
+inputs = ["tests/tools/check-rsx.py", "cdk-rsx/**"]
 command = ["python3", "tests/tools/check-rsx.py"]
 rust = true
 
@@ -48,7 +69,7 @@ suite = "tooling"
 kind = "python"
 patterns = ["tests/tools/test-*.py", "tests/tools/test_*.py", "cdk-rsx/tools/test-*.py", "cdk-rsx/crates/**/tests/test_*.py", "cdk-rsx/crates/**/tests/tools/test*.py", "cdk-rsx/crates/**/tools/test*.py", "benches/**/test_*.py", "benches/**/test-*.py"]
 exclude = ["benches/ci/test_*.py", "**/vendor/**", "**/controls/**", "**/tmp/**", "**/test-cargo-freshness.py", "**/test-memory-authoring.py", "**/test-wire-authoring.py", "**/test-source-policy.py", "**/test-takt-build-freshness.py", "**/test-local-upgrade-contract.py"]
-rust_files = ["test-wasm-env.py"]
+rust_files = ["test-wasm-env.py", "test_test_runner.py"]
 
 [[discovery]]
 suite = "host"
@@ -148,7 +169,7 @@ suite = "integration"
 node_packages = ["tests/pocketic", "benches/rrt"]
 node = true
 pocketic = true
-dependencies = ["prepare:wire-runtime"]
+dependencies = ["prepare:rrt"]
 environment_paths = { TAKT_BUILD_DIR = "manifest.json" }
 timeout = 7200
 command = ["node", "--test", "--test-concurrency=1", "benches/rrt/host/workload.test.mjs"]
@@ -162,4 +183,157 @@ command = ["python3", "-B", "cdk-rsx/crates/crypto/batch/tools/check_public_scal
 [[task]]
 id = "tooling:pr-benchmarks"
 suite = "tooling"
+inputs = ["benches/ci/**", "tools/results.py"]
 command = ["python3", "-m", "unittest", "discover", "-s", "benches/ci", "-p", "test_*.py"]
+
+
+[[task]]
+id = "prepare:rrt"
+suite = "integration"
+rust = true
+node = true
+pocketic = true
+node_packages = ["tests/pocketic", "benches/rrt"]
+packages = ["benches/rrt/canister/Cargo.toml", "benches/rrt/verifier/Cargo.toml"]
+inputs = ["benches/rrt/tools/**", "tests/pocketic/**"]
+timeout = 1800
+command = ["python3", "benches/rrt/tools/build.py", "--output", "{run}/rrt-artifact", "--target-dir", "{target}", "--pocket-ic", "{pocketic}"]
+
+[[task]]
+id = "benchmark:heavy16"
+suite = "benchmark"
+rust = true
+node = true
+pocketic = true
+node_packages = ["tests/pocketic", "benches/rrt"]
+packages = ["benches/rrt/canister/Cargo.toml"]
+inputs = ["benches/rrt/**", "benches/ci/**", "tests/pocketic/**", "benches/minima/measurement.mjs", "benches/minima/pic-http.mjs"]
+timeout = 5400
+command = ["python3", "benches/ci/run.py", "--source-root", "{root}", "--suite", "heavy16", "--output", "{scratch}/candidate", "--cargo-home", "{cargo_home}", "--target-dir", "{target}", "--pocket-ic", "{pocketic}", "--build-jobs", "{build_jobs}"]
+
+[[task]]
+id = "benchmark:crypto"
+suite = "benchmark"
+rust = true
+node = true
+pocketic = true
+node_packages = ["tests/pocketic", "benches/rrt"]
+packages = ["benches/crypto/canister/Cargo.toml"]
+inputs = ["benches/crypto/**", "benches/ci/**", "tests/pocketic/**", "benches/minima/measurement.mjs", "benches/minima/pic-http.mjs"]
+timeout = 5400
+command = ["python3", "benches/ci/run.py", "--source-root", "{root}", "--suite", "crypto", "--output", "{scratch}/candidate", "--cargo-home", "{cargo_home}", "--target-dir", "{target}", "--pocket-ic", "{pocketic}", "--build-jobs", "{build_jobs}"]
+
+[[task]]
+id = "benchmark:compression"
+suite = "benchmark"
+rust = true
+node = true
+pocketic = true
+node_packages = ["tests/pocketic", "benches/rrt"]
+packages = ["benches/compression/canister/Cargo.toml"]
+inputs = ["benches/compression/**", "benches/ci/**", "tests/pocketic/**", "benches/minima/measurement.mjs", "benches/minima/pic-http.mjs"]
+timeout = 5400
+command = ["python3", "benches/ci/run.py", "--source-root", "{root}", "--suite", "compression", "--output", "{scratch}/candidate", "--cargo-home", "{cargo_home}", "--target-dir", "{target}", "--pocket-ic", "{pocketic}", "--build-jobs", "{build_jobs}"]
+
+[[task]]
+id = "benchmark:collections"
+suite = "benchmark"
+rust = true
+node = true
+pocketic = true
+node_packages = ["tests/pocketic", "benches/rrt"]
+packages = ["benches/minima-graph/Cargo.toml"]
+inputs = ["benches/minima-graph/**", "benches/ci/**", "tests/pocketic/**", "benches/minima/measurement.mjs", "benches/minima/pic-http.mjs"]
+timeout = 5400
+command = ["python3", "benches/ci/run.py", "--source-root", "{root}", "--suite", "collections", "--output", "{scratch}/candidate", "--cargo-home", "{cargo_home}", "--target-dir", "{target}", "--pocket-ic", "{pocketic}", "--build-jobs", "{build_jobs}"]
+
+[[task]]
+id = "benchmark-full:ashroot-overhead"
+suite = "benchmark-full"
+packages = ["benches/ashroot-overhead/Cargo.toml"]
+inputs = ["benches/ashroot-overhead/**"]
+commands = []
+
+[[task]]
+id = "benchmark-full:ashroot-scale"
+suite = "benchmark-full"
+packages = ["benches/ashroot-scale/Cargo.toml"]
+inputs = ["benches/ashroot-scale/**"]
+commands = []
+
+[[task]]
+id = "benchmark-full:allocator-affinity"
+suite = "benchmark-full"
+packages = ["benches/allocator-affinity/Cargo.toml"]
+inputs = ["benches/allocator-affinity/**"]
+commands = []
+
+[[task]]
+id = "benchmark-full:memory-scale"
+suite = "benchmark-full"
+packages = ["benches/memory-scale/Cargo.toml"]
+inputs = ["benches/memory-scale/**"]
+commands = []
+
+[[task]]
+id = "benchmark-full:minima"
+suite = "benchmark-full"
+packages = ["benches/minima/Cargo.toml"]
+inputs = ["benches/minima/**"]
+commands = []
+
+[[task]]
+id = "benchmark-full:minima-papers"
+suite = "benchmark-full"
+packages = ["benches/minima-papers/Cargo.toml"]
+inputs = ["benches/minima-papers/**"]
+commands = []
+
+[[task]]
+id = "benchmark-full:minima-writes"
+suite = "benchmark-full"
+packages = ["benches/minima-writes/Cargo.toml"]
+inputs = ["benches/minima-writes/**"]
+commands = []
+
+[[task]]
+id = "benchmark-full:nyxus-graph"
+suite = "benchmark-full"
+packages = ["benches/nyxus-graph/Cargo.toml"]
+inputs = ["benches/nyxus-graph/**"]
+commands = []
+
+[[task]]
+id = "benchmark-full:protocols/tripwire-20"
+suite = "benchmark-full"
+packages = ["benches/protocols/tripwire-20/Cargo.toml"]
+inputs = ["benches/protocols/tripwire-20/**"]
+commands = []
+
+[[task]]
+id = "benchmark-full:protocols/tripwire-methods"
+suite = "benchmark-full"
+packages = ["benches/protocols/tripwire-methods/Cargo.toml"]
+inputs = ["benches/protocols/tripwire-methods/**"]
+commands = []
+
+[[task]]
+id = "benchmark-full:protocols/tripwire-nested-lists"
+suite = "benchmark-full"
+packages = ["benches/protocols/tripwire-nested-lists/Cargo.toml"]
+inputs = ["benches/protocols/tripwire-nested-lists/**"]
+commands = []
+
+[[task]]
+id = "benchmark-full:protocols/tripwire-path"
+suite = "benchmark-full"
+packages = ["benches/protocols/tripwire-path/Cargo.toml"]
+inputs = ["benches/protocols/tripwire-path/**"]
+commands = []
+
+[[task]]
+id = "benchmark-full:protocols/tripwire-storage"
+suite = "benchmark-full"
+packages = ["benches/protocols/tripwire-storage/Cargo.toml"]
+inputs = ["benches/protocols/tripwire-storage/**"]
+commands = []
