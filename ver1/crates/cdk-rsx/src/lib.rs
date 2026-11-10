@@ -20,8 +20,8 @@ pub mod wire;
 
 /// Compact fixed-area messages with scoped request handles and explicit field reads.
 pub mod tripwire {
-    pub use cdk_rsx_tripwire::*;
     pub use cdk_rsx_tripwire::message_sdk as message;
+    pub use cdk_rsx_tripwire::*;
 
     /// Generated endpoint rejection path, shared across Tripwire methods.
     #[doc(hidden)]
