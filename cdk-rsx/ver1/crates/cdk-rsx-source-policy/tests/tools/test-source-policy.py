@@ -81,18 +81,17 @@ name = "{PACKAGE}"
 version = "0.1.0"
 edition = "2024"
 [dependencies]
-cdk-rsx-source-policy = {{ path = "../policy" }}
+cdk-rsx-source-policy = {{ path = "../crates/policy" }}
 # manifest marker A
 """
 WORKSPACE = """[workspace]
-members = ["package", "policy"]
+members = ["package", "crates/policy"]
 resolver = "3"
-[workspace.package]
-version = "0.1.0"
-edition = "2024"
-rust-version = "1.99"
-license = "Apache-2.0"
 """
+# The copied product manifest inherits its complete package metadata. Keep the
+# fixture aligned when workspace fields such as repository are added.
+WORKSPACE += "[workspace.package]\n" + (SDK / "Cargo.toml").read_text().split(
+    "[workspace.package]\n", 1)[1].split("\n[", 1)[0]
 
 
 def write(path, contents):
@@ -109,7 +108,7 @@ def old_mtimes(root):
 def fixture_inputs(checkout):
     """Record all fixture bytes, including deliberately unselected inputs."""
     files = [checkout / "Cargo.toml", checkout / "Cargo.lock"]
-    for name in ("package", "policy"):
+    for name in ("package", "crates/policy", "compatibility"):
         files.extend(path for path in (checkout / name).rglob("*") if path.is_file())
     return [(path.relative_to(checkout).as_posix(), path.read_bytes())
             for path in sorted(files)]
@@ -227,9 +226,12 @@ def run(output, target):
     write(baseline / "package/README.md", "Fixture documentation A.\n")
     for relative in ("Cargo.toml", "src/lib.rs"):
         source = SDK / "crates/cdk-rsx-source-policy" / relative
-        destination = baseline / "policy" / relative
+        destination = baseline / "crates/policy" / relative
         destination.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(source, destination)
+    compatibility = baseline / "compatibility/resolve.rs"
+    compatibility.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(SDK / "compatibility/resolve.rs", compatibility)
     probe.cargo(baseline, "lock", ["generate-lockfile", "--offline"])
     probe.cargo(baseline, "metadata", ["metadata", "--format-version", "1", "--offline", "--locked"])
     baseline_policy = probe.build(baseline, "baseline")
@@ -299,14 +301,18 @@ def run(output, target):
                 stream.write("\n#[test]\nfn new_test() { panic!(\"test-only code\"); }\n")
 
     def implementation_source(root):
-        replace_equal(root / "policy/src/lib.rs", '"policy literal"', '"policy Literal"')
+        replace_equal(root / "crates/policy/src/lib.rs", 'b"producer"', 'b"Producer"')
+
+    def implementation_resolver(root):
+        replace_equal(root / "compatibility/resolve.rs",
+                      '"CDK_RSX_COMPAT_CONTEXT"', '"CDK_RSX_COMPAT_CONTEYT"')
 
     def implementation_docs(root):
-        path = root / "policy/src/lib.rs"
+        path = root / "crates/policy/src/lib.rs"
         path.write_text("//! Fixture recipe documentation.\n" + path.read_text())
 
     def implementation_manifest(root):
-        with (root / "policy/Cargo.toml").open("a") as stream:
+        with (root / "crates/policy/Cargo.toml").open("a") as stream:
             stream.write("\n# policy implementation manifest change\n")
 
     cases = [
@@ -328,6 +334,7 @@ def run(output, target):
         ("source-doc-comments", source_docs, (), 1),
         ("source-inline-tests", inline_tests, (), 1),
         ("implementation-source-equal-size", implementation_source, ("explicit", "caller"), 1),
+        ("implementation-resolver-equal-size", implementation_resolver, ("explicit", "caller"), 1),
         ("implementation-documentation", implementation_docs, (), 1),
         ("implementation-manifest", implementation_manifest, ("explicit", "caller"), 1),
     ]
