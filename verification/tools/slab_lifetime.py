@@ -80,7 +80,7 @@ def fragments(source):
 
 def inputs():
     return list(dict.fromkeys([PRODUCT, kani.PLATFORM / 'allocation.rs', *sorted(PROOFS.glob('*.rs')),
-        Path(__file__), PIN_PATH, Path(__file__).with_name('test_slab_lifetime.py'),
+        Path(__file__), PIN_PATH, ROOT / 'tests/verification/test_slab_lifetime.py',
         Path(slab_allocation_fragment.__file__), Path(slab_release_fragment.__file__),
         Path(kani.__file__), Path(kani.__file__).with_suffix('.toml'), *kani_obligations.INPUTS,
         *kani.kani_install.INPUTS, *run_receipt.INPUTS, *native_witness.INPUTS,

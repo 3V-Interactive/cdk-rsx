@@ -68,7 +68,7 @@ An unrelated pointer/primitive/compiler failure cannot satisfy that control.
 
 ```sh
 python3 verification/tools/stable_bytes.py
-python3 -m unittest discover -s verification/tools -p test_stable_bytes.py
+python3 -B tests/verification/run.py discover -p test_stable_bytes.py
 ```
 
 Generated source, reports, solver logs and binaries remain ignored. All authored

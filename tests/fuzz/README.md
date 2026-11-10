@@ -8,33 +8,33 @@ smoke tests and coverage-guided libFuzzer campaigns.
 From the repository root:
 
 ```sh
-# Once: fetch locked dependencies into fuzz/tmp/.
-python3 fuzz/run.py prepare
+# Once: fetch locked dependencies into tests/fuzz/tmp/.
+python3 tests/fuzz/run.py prepare
 
 # Quick check: authored seeds plus 64 mutation/random cases per target.
-python3 fuzz/run.py smoke
+python3 tests/fuzz/run.py smoke
 
 # More deterministic cases, with a reproducible seed.
-python3 fuzz/run.py smoke all --cases 1024 --seed 42
+python3 tests/fuzz/run.py smoke all --cases 1024 --seed 42
 
 # Once: also install the pinned cargo-fuzz tool privately.
-python3 fuzz/run.py prepare --coverage
+python3 tests/fuzz/run.py prepare --coverage
 
 # AddressSanitizer, coverage feedback, debug assertions and overflow checks.
 # The time budget applies separately to each target, after compilation.
 # A failing target does not stop the rest; a summary follows and the exit is nonzero.
-python3 fuzz/run.py fuzz all --seconds 30
-python3 fuzz/run.py fuzz heap --seconds 300 --seed 42
+python3 tests/fuzz/run.py fuzz all --seconds 30
+python3 tests/fuzz/run.py fuzz heap --seconds 300 --seed 42
 # Parallel workers per target, continuing past crashes and saving each input.
-python3 fuzz/run.py fuzz wire_types --seconds 300 --jobs 8
+python3 tests/fuzz/run.py fuzz wire_types --seconds 300 --jobs 8
 
 # Replay an authored hex seed or a raw generated input.
-python3 fuzz/run.py replay heap fuzz/seeds/heap/mixed_classes_resize.hex
-python3 fuzz/run.py replay heap fuzz/tmp/artifacts/heap/crash-HASH --coverage
+python3 tests/fuzz/run.py replay heap tests/fuzz/seeds/heap/mixed_classes_resize.hex
+python3 tests/fuzz/run.py replay heap tests/fuzz/tmp/artifacts/heap/crash-HASH --coverage
 ```
 
 The existing SDK compiler must already be installed as described in the
-[repository setup](../README.md#layout-and-compiler). These runners currently
+[SDK compiler setup](../../docs/building.md). These runners currently
 target Linux x86-64. They source the SDK environment and use its pinned compiler;
 they do not install or modify it. Python 3.11+, a C++ toolchain and the usual
 native Rust linker dependencies are required. `prepare` permits dependency
@@ -88,7 +88,7 @@ the harness does not simulate IC rollback by catching a panic and continuing.
 ## Layout and failures
 
 ```text
-fuzz/
+tests/fuzz/
   src/targets/     # state machines, models and bytecode documentation
   src/bin/        # deterministic seed replay and mutation runner
   fuzz_targets/   # thin libFuzzer entry points into the same targets
@@ -107,7 +107,7 @@ Keep generated inputs and build output out of Git. Preserve a confirmed failure
 as a small commented hex regression seed once its driver assumptions have been
 checked. The operation encodings are documented at the top of each target.
 
-These tests complement the [formal verification](../verification/README.md).
+These tests complement the [formal verification](../../verification/README.md).
 They check concrete native histories; they do not prove arbitrary histories,
 Wasm's shared linear-memory implementation, installed upgrades or IC rollback.
 AddressSanitizer observes the provider's backing allocation rather than every

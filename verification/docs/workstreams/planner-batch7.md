@@ -185,7 +185,7 @@ files and source/tool/configuration identities before consuming results.
 ```sh
 python3 verification/tools/ashroot_admit.py all
 python3 verification/tools/ashroot_planner.py native-all
-PYTHONPATH=verification/tools python3 -m unittest \
+python3 -B tests/verification/run.py \
   test_ashroot_planner test_run_receipt test_kani test_creusot_report
 # Historical feasibility attempt; expected to refuse at the normal budget:
 python3 verification/tools/ashroot_planner.py probe --timeout 180

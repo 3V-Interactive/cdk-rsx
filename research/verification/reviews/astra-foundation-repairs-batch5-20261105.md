@@ -6,7 +6,7 @@ SDK `409a7176096c06c2dd9b7e491e8dc630951e83b4` stayed unchanged. The original
 [whole-layer review](astra-foundation-batch5-20261105.md) remains historical.
 These addenda are source review, not compiler execution or solver evidence.
 Owner qualification and unresolved proof work are recorded in the
-[parallel report](../../../verification/docs/parallel.md).
+[parallel report](../qualifications/batches1-5.md).
 
 The owner reproduced the indexed-read, nested-bounds and permission-callee
 false acceptances before repairing them. The repaired immutable frontend is

@@ -122,7 +122,7 @@ these source reviews do not qualify an unfinished cohort.
 Follow-up source review identified missing external native/cohort bindings in
 the first seal design; the final implementation retains those original digests,
 requires complete declared extras and distinguishes strict-erasure early returns.
-The [final composition record](../../../verification/docs/workstreams/composition-review-batch8.md)
+The [final composition record](composition-review-batch8.md)
 records actual independent owner reconsumption: query producer `8f8924cb`
 closes all 15 local reports/86 goals/437 leaves against the sealed complete
 af6/fb upstreams; consumer `1b9d5607` passes all six roles, complete raw theory

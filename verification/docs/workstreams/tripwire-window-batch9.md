@@ -82,7 +82,7 @@ read-only tools, and no installation/update/product environment is used:
 
 ```sh
 python3 -B verification/tools/tripwire_window.py all
-PYTHONPATH=verification/tools python3 -B -m unittest test_tripwire_window test_kani
+python3 -B tests/verification/run.py test_tripwire_window test_kani
 ```
 
 Every run uses fresh ignored `verification/tmp/tripwire-window-*` outputs,

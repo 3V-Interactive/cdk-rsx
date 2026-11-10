@@ -6,6 +6,7 @@ playground/
 /bench/
 /crypto/
 /compression/
+/fuzz/
 # Downloaded local research input; references and findings live in research/crypto/.
 /2026-663.pdf
 node_modules/

@@ -115,9 +115,9 @@ admission rule is weakened. The new controls are staged mutations only.
 Reproduce from the frozen source with:
 
 ```sh
-python3 -m unittest discover -s verification/tools -p 'test_slab_embedding*.py'
-python3 -m unittest discover -s verification/tools -p 'test_creusot_model_control.py'
-python3 -m unittest discover -s verification/tools -p 'test_creusot_dispatch.py'
+python3 -B tests/verification/run.py discover -p 'test_slab_embedding*.py'
+python3 -B tests/verification/run.py discover -p 'test_creusot_model_control.py'
+python3 -B tests/verification/run.py discover -p 'test_creusot_dispatch.py'
 python3 verification/tools/slab_embedding.py all
 python3 verification/tools/creusot.py run --scope claim-chain
 python3 verification/tools/creusot.py run --control claim-chain-first-one-model

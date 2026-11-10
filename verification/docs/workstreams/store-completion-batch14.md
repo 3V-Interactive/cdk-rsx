@@ -136,7 +136,7 @@ At a clean source freeze:
 
 ```sh
 python3 -B verification/tools/store_finalization.py all
-PYTHONPATH=verification/tools python3 -B -m unittest test_store_finalization
+python3 -B tests/verification/run.py test_store_finalization
 python3 -B verification/tools/store_finalization.py audit \
   --output /original/output --seal-sha256 ORIGINAL_SEAL
 ```

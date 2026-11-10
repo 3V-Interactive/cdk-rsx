@@ -103,7 +103,7 @@ Reproduce with preprovisioned tools and an isolated owner for the runner's cache
 
 ```sh
 RUSTUP_AUTO_INSTALL=0 python3 -B verification/tools/index_delta.py all
-PYTHONPATH=verification/tools python3 -B -m unittest test_index_delta test_creusot_report
+python3 -B tests/verification/run.py test_index_delta test_creusot_report
 ```
 
 Jobs ended and the lane lease is free. Evidence remains ignored and retained for

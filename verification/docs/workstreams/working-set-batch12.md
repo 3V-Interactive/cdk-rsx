@@ -7,7 +7,7 @@ and reviewed the projected source and explicit standard-library laws before this
 notes-only closure. Later commits do not change that producer identity.
 
 The [runner](../../tools/working_set_coherence.py) and
-[admission tests](../../tools/test_working_set_coherence.py) qualify three
+[admission tests](../../../tests/verification/test_working_set_coherence.py) qualify three
 separate advances. They do **not** establish the complete WorkingSet invariant.
 
 | Result | Checked relationship | Remaining boundary |

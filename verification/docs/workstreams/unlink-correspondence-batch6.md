@@ -123,7 +123,7 @@ these results are Kani checks of actual native64 Rust bodies.
 
 ```sh
 python3 verification/tools/slab_allocation.py all --timeout 90
-python3 -m unittest discover -s verification/tools -p 'test_*.py'
+python3 -B tests/verification/run.py discover -p 'test_*.py'
 python3 tools/check-docs.py
 python3 tools/research-index.py --check
 ```

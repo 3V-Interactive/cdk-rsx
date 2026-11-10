@@ -81,7 +81,7 @@ Freeze clean code before running:
 
 ```sh
 RUSTUP_AUTO_INSTALL=0 python3 -B verification/tools/allocator_return.py all
-PYTHONPATH=verification/tools python3 -B -m unittest test_allocator_return
+python3 -B tests/verification/run.py test_allocator_return
 ```
 
 The driver requires the preprovisioned corrected Kani, immutable Creusot and

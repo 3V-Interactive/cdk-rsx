@@ -106,7 +106,7 @@ Run outputs, binaries, copied sources and receipts are never committed.
 
 ```sh
 RUSTUP_AUTO_INSTALL=0 python3 -B verification/tools/store_completion.py all
-PYTHONPATH=verification/tools python3 -B -m unittest test_store_completion
+python3 -B tests/verification/run.py test_store_completion
 python3 verification/tools/store_completion.py audit --output /original/run --seal-sha256 ORIGINAL_SEAL
 # Separately labelled, unqualified diagnostic:
 RUSTUP_AUTO_INSTALL=0 python3 -B verification/tools/store_completion.py vtable-research

@@ -23,9 +23,9 @@ and one expected-failure control. The runner's 24 regression tests also pass;
 they reject missing or duplicate harnesses, unreachable covers, empty property
 lists, timeouts, unexpected statuses and unrelated negative-control failures.
 
-See the [harness and commands](../proofs/allocator/kani/README.md),
-[contract-composition explanation](composition.md) and
-[pinned tool configuration](../tools/kani.toml). The tool is Kani 0.68.0 with
+See the [harness and commands](../../../verification/proofs/allocator/kani/README.md),
+[contract-composition explanation](../../../verification/docs/composition.md) and
+[pinned tool configuration](../../../verification/tools/kani.toml). The tool is Kani 0.68.0 with
 CBMC 6.11.0 and rustc 1.100.0-nightly (8925ea358, 20 August 2026), targeting
 `x86_64-unknown-linux-gnu`. The downloaded release bundle matches its pinned
 SHA-256; installed verifier/compiler/CBMC binaries match that bundle.
@@ -36,9 +36,9 @@ Production functions are included mechanically, with unchanged source bodies;
 private geometry proofs use an appended child module in an ignored staged file.
 The runner checks source hashes before and after and validates actual per-harness
 results. It requires the checked callee and stubbed caller together.
-The later [foundation review](foundation.md) identified internal Kani backend
+The later [foundation review](../../../verification/docs/foundation.md) identified internal Kani backend
 warnings in both this example and a new contract client. The
-[composition status](composition.md) explains why those green reports are not
+[composition status](../../../verification/docs/composition.md) explains why those green reports are not
 currently qualified for downstream contract reuse. Direct assertion suites
 remain separate.
 
@@ -62,7 +62,7 @@ instrumentation at the ordinary stack limit. Increasing the verifier stack and
 using a raw owned allocation got past that stage. Page-pool attempts then ran
 into solver time/memory limits rather than producing an allocator assertion
 counterexample. These failures are not passing proofs and do not establish
-correctness or a source bug. The [page-pool harness](../proofs/page-pool/kani/README.md)
+correctness or a source bug. The [page-pool harness](../../../verification/proofs/page-pool/kani/README.md)
 records its own current qualification boundary.
 
 For the next layer, establish the page authority's invariant inductively and

@@ -171,7 +171,7 @@ source and the runtime-fix counter **2** are unchanged.
 
 ```sh
 python3 -B verification/tools/final_slab_return.py all
-PYTHONPATH=verification/tools python3 -B -m unittest test_final_slab_return test_allocator_return
+python3 -B tests/verification/run.py test_final_slab_return test_allocator_return
 ```
 
 The cohort map names all original outputs/seals, including the separately

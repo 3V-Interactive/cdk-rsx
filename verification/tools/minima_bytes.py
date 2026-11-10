@@ -168,7 +168,7 @@ def inputs():
     return list(dict.fromkeys([PRODUCT, LIB, Path(__file__), MANIFEST, Path(creusot.__file__), Path(creusot.__file__).with_suffix('.toml'),
         Path(creusot.__file__).with_suffix('.nix'), Path(creusot_report.__file__), Path(kani_obligations.__file__),
         Path(provider_resource.__file__), Path(minima_publication.__file__), Path(minima_publication.minima_owner.__file__),
-        *run_receipt.INPUTS, Path(stable_authority.__file__), Path(__file__).with_name('test_minima_bytes.py'),
+        *run_receipt.INPUTS, Path(stable_authority.__file__), ROOT / 'tests/verification/test_minima_bytes.py',
         ROOT / 'verification/docs/workstreams/minima-bytes-batch10.md', *minima_publication.inputs(), *creusot.FRONTEND_PATCHES,
         *[path for path in PROOFS.rglob('*') if path.is_file()]]))
 

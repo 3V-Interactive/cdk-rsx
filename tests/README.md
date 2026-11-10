@@ -34,3 +34,10 @@ python3 cdk-rsx/ver1/tools/wire_runtime.py \
   --wasm-tool tests/tmp/sdk-apps/artifacts/async-probe.wasm-tool \
   --out-dir tests/pocketic/.generated
 ```
+
+The [shared native fuzz harness](fuzz/README.md) exercises SDK implementations
+against independent state and ownership models. Use the root runner’s `fuzz`
+suite for isolated smoke tests.
+
+[Verification tooling unit tests](verification/README.md) live here; formal proof
+specifications, harnesses and runners remain in `verification/` at the repository root.

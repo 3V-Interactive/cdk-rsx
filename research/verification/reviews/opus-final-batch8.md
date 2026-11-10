@@ -28,7 +28,7 @@ the completed earlier runs retain their own source identities.
 
 The four repair lanes completed their source-bound qualification; their
 contract, case-control and resize-caller details are recorded in the linked
-workstream notes. The [final composition admission](../../../verification/docs/workstreams/composition-review-batch8.md)
+workstream notes. The [final composition admission](composition-review-batch8.md)
 closes P1 and the remaining P3 evidence boundary: query producer `8f8924cb`
 proves 15 local reports/86 goals/437 leaves with mandatory owner-pinned af6/fb
 upstreams, and consumer `1b9d5607` passes all six complete source/stage/theory,

@@ -57,7 +57,7 @@ metadata protocol:
   common receipt, executes the compiled native header at lines 265–270 without
   a pre-use executable seal, and rewrites metadata at completion.
 
-The existing [target-config tests](../../../../verification/tools/test_target_configs.py) cover
+The existing [target-config tests](../../../../tests/verification/test_target_configs.py) cover
 source preservation, malformed-config diagnostic classification and the fixture,
 not these complete execution/provenance boundaries.
 

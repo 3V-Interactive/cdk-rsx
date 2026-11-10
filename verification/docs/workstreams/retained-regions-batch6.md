@@ -75,7 +75,7 @@ provider. The compiler, sysroot and host execution remain trusted.
 
 ```sh
 python3 verification/tools/retained_regions.py
-python3 -m unittest discover -s verification/tools -p test_retained_regions.py
+python3 -B tests/verification/run.py discover -p test_retained_regions.py
 ```
 
 The first frozen run at `e1478c3a` closes all seven formal positive harnesses and

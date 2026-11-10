@@ -57,7 +57,7 @@ def main():
     tracked = subprocess.check_output(["git", "ls-files", "-z"], cwd=ROOT).decode().split("\0")
     for name in filter(None, tracked):
         path = Path(name)
-        if path.parts[0] in ("bench", "crypto", "compression"):
+        if path.parts[0] in ("bench", "crypto", "compression", "fuzz"):
             problems.append(f"Retired source root is tracked: {name}")
         if "research" in path.parts and path.parts[0] != "research":
             problems.append(f"Research must live under research/: {name}")

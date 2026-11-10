@@ -145,7 +145,7 @@ algorithm, adding a trusted allocator law or increasing the cap.
 ```sh
 python3 verification/tools/slab_release.py all --timeout 90
 python3 verification/tools/slab_release_representation.py --timeout 90
-python3 -m unittest discover -s verification/tools -p 'test_slab_release*.py'
+python3 -B tests/verification/run.py discover -p 'test_slab_release*.py'
 ```
 
 The supported native memory model, source correspondence, successful owned

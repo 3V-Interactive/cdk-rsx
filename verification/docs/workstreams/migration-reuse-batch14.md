@@ -103,7 +103,7 @@ python3 -B verification/tools/migration_reuse.py all
 # The attempt/negative suites explicitly retain UNQUALIFIED_HARNESS_CAP.
 # Neither is a downstream proof producer until its full admission succeeds.
 python3 -B verification/tools/migration_reuse.py audit --output ORIGINAL --seal-sha256 SHA
-PYTHONPATH=verification/tools python3 -B -m unittest test_migration_reuse
+python3 -B tests/verification/run.py test_migration_reuse
 ```
 
 Generated outputs live in ignored `verification/tmp/`. Original artifacts, seals

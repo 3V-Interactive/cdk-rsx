@@ -87,7 +87,9 @@ Fetch the corresponding benchmark workspace lockfiles before selecting
 their intended negative diagnostic must match, rather than treating an unrelated
 compiler failure as success.
 
-Host tests need Node.js 24+ and the three committed host dependency sets:
+Host tests need Node.js 24+. Each task declares the npm sets it uses; Wire-only
+codec checks and runtime preparation need no unrelated package installation.
+Preparing the complete host suite uses these three committed dependency sets:
 
 ```sh
 npm ci --ignore-scripts --prefix tests/pocketic
@@ -114,9 +116,9 @@ RRT harness. See the [RRT benchmark](../benches/rrt/README.md) and
 These tasks run local servers only and shut down the instances they own.
 
 The unified fuzz task builds and runs the smoke binary directly in its private
-worker target. Fetch `fuzz/Cargo.toml` into the dependency seed before selecting
+worker target. Fetch `tests/fuzz/Cargo.toml` into the dependency seed before selecting
 `--suite fuzz`. Failing inputs use the run-owned `fuzz-artifacts/` directory.
-The standalone [fuzz runner](../fuzz/README.md) retains its separate caches and
+The standalone [fuzz runner](../tests/fuzz/README.md) retains its separate caches and
 lease for replay and coverage-guided campaigns.
 
 ## Concurrency and results
@@ -166,6 +168,10 @@ changes during a run, and `null` means the snapshot could not be obtained. Task
 results retain their observed outcomes, while the report warns that a changed
 tree has not been qualified as a whole. A passing task does not certify edits
 made after it ran.
+
+Pending and running records already contain planned commands and deterministic
+log paths. Submission records its start time and creates the live log, so an AI
+can inspect active work before it finishes.
 
 Each result records its task ID, suite/owner, rendered commands, exit code,
 duration and log path. Failed tasks include the final diagnostic bytes.

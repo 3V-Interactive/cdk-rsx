@@ -165,4 +165,4 @@ For fresh reproduction with preprovisioned private tools, run the individual
 `native`, `positive`, `origin`, `error`, `success`, `erasure` actions at the original
 factory and `frame` at the repaired factory using
 `python3 -B verification/tools/sparse_payload.py ACTION`. Tool tests use
-`PYTHONPATH=verification/tools python3 -B -m unittest test_sparse_payload test_vec_bounds test_creusot_report test_creusot_diagnostics`.
+`python3 -B tests/verification/run.py test_sparse_payload test_vec_bounds test_creusot_report test_creusot_diagnostics`.

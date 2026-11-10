@@ -1,7 +1,7 @@
 # Standalone runner alignment — batch 8
 
 B8-1 implements the two selected host-admission repairs from the
-[batch-8 plan](../next-batch8.md) and
+[batch-8 plan](../../../research/verification/experiments/2026-11-05-after-batch7/plan-batch8.md) and
 [assurance assessment](../../../research/verification/experiments/2026-11-05-after-batch7/assurance.md).
 Base factory `445aeec0315040eacd5f8761cdc6652b962433af`; SDK remains
 `16bbcc1f2f4a312631cad3ce74c6b2f044d09cd3` throughout. No SDK code, proof
@@ -100,7 +100,7 @@ runtime correction or broader ownership proof follows.
 
 ## Boundary controls and refused attempts
 
-The new [pipeline controls](../../tools/test_runner_alignment.py) use real
+The new [pipeline controls](../../../tests/verification/test_runner_alignment.py) use real
 receipts, staged sources and file/artifact checks while mocking tool execution.
 They accept the complete paths and independently reject original metadata
 replacement/symlinks, changed or linked future cases, command changes,
@@ -112,7 +112,7 @@ in force.
 
 The final six-module focused suite passes **66 tests in 22.833 seconds** from
 the frozen clean tree. It includes actual receipt helper tests, native witness
-checks and [Minima interoperability regressions](../../tools/test_minima.py).
+checks and [Minima interoperability regressions](../../../tests/verification/test_minima.py).
 The latter exercise the actual host wrapper with mocked compiler/host work under
 a private temporary-root setting, verifying that its socket state stays under
 `/tmp` and its owner-supplied loader path remains available.
@@ -132,7 +132,7 @@ private targets/caches:
 ```sh
 python3 verification/tools/target_configs.py all --rustc "$RUSTC" --pocket-ic /path/to/qualified/pocket-ic
 python3 verification/tools/verus.py run
-PYTHONPATH=verification/tools python3 -m unittest \
+python3 -B tests/verification/run.py \
   test_target_configs test_verus test_runner_alignment test_run_receipt test_native_witness test_minima
 ```
 

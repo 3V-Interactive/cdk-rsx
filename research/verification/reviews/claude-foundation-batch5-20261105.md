@@ -5,7 +5,7 @@ Reviewer: Claude Fable 5.1, maximum effort; actual CLI modelUsage key `claude-fa
 `409a7176096c06c2dd9b7e491e8dc630951e83b4`. This independent read-only source
 review is not solver evidence. Findings and line numbers below refer to that
 frozen source; file links navigate current files. Subsequent owner reproductions,
-repairs and fresh qualifications are recorded in the [parallel report](../../../verification/docs/parallel.md).
+repairs and fresh qualifications are recorded in the [parallel report](../qualifications/batches1-5.md).
 The original authored review follows. The independent [repair reviews](claude-foundation-repairs-batch5-20261105.md)
 preserve the renewed whole-layer review and final source addendum.
 

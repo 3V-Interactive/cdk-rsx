@@ -121,7 +121,7 @@ No accepted Store proof timed out or required a runtime correction.
 
 ```sh
 RUSTUP_AUTO_INSTALL=0 python3 verification/tools/store_loans.py all
-PYTHONPATH=verification/tools python3 -m unittest test_store_loans
+python3 -B tests/verification/run.py test_store_loans
 ```
 
 Generated outputs remain ignored for integration review. Later Markdown retains

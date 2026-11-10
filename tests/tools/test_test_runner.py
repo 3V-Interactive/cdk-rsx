@@ -11,6 +11,7 @@ from pathlib import Path
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 import unittest
 from unittest import mock
@@ -197,6 +198,76 @@ print(json.dumps({{'home':str(home),'target':os.environ['CARGO_TARGET_DIR']}}))
         self.assertEqual(len({context["home"] for context in contexts}), 2)
         self.assertEqual(len({context["target"] for context in contexts}), 2)
         self.assertEqual(original.read_text(), "immutable")
+
+
+    def fake_node(self):
+        path = self.root / "fake-node"
+        path.write_text("#!" + sys.executable + "\nprint('v24.0.0')\n")
+        path.chmod(0o755)
+        original = runner.shutil.which
+        return mock.patch.object(runner.shutil, "which", side_effect=lambda executable, path=None:
+                                 str(self.root / "fake-node") if executable == "node" else original(executable, path=path))
+
+    def test_wire_and_runtime_preparation_need_no_unrelated_npm_install(self):
+        runtime = self.output / "wire-runtime/wire-runtime.mjs"
+        prepare = self.task("prepare:wire-runtime", f"from pathlib import Path; p=Path({str(runtime)!r}); p.parent.mkdir(); p.write_text('prepared')",
+                            rust=True, node=True)
+        consumer = self.task("host:wire-codec", f"from pathlib import Path; assert Path({str(runtime)!r}).read_text()=='prepared'",
+                             node=True, dependencies=[prepare.id])
+        environment = dict(os.environ, RUSTC="/fake/pinned/rustc", ICRUSTMEM_HOST_TARGET="host-test")
+        with self.fake_node(), mock.patch.object(runner, "pinned_environment", return_value=environment):
+            results, report = self.execute([prepare, consumer])
+        self.assertEqual(report["status"], "passed")
+        self.assertTrue(all(not (self.root / package / "node_modules").exists()
+                            for package in ("tests/pocketic", "tests/rrt-chat", "benches/rrt")))
+        self.assertEqual(results[consumer.id]["nodePackages"], [])
+
+    def test_missing_declared_node_package_set_is_explicitly_blocked(self):
+        task = self.task("needs-chat", "raise AssertionError('should not run')", node=True,
+                         node_packages=["tests/rrt-chat"])
+        with self.fake_node():
+            results, report = self.execute([task])
+        self.assertEqual(report["status"], "failed")
+        self.assertEqual(results[task.id]["status"], "blocked")
+        self.assertIn("npm ci --ignore-scripts --prefix tests/rrt-chat", results[task.id]["reason"])
+
+    def test_live_pending_and_running_records_have_commands_and_log_paths(self):
+        self.harness = runner.Runner(self.root, self.output, jobs=1, test_threads=1,
+                                     build_jobs=1, cargo_home=self.root / "seed")
+        release = self.root / "release-live-task"
+        program = f"import pathlib,time; p=pathlib.Path({str(release)!r}); deadline=time.monotonic()+10\nwhile not p.exists():\n assert time.monotonic()<deadline\n time.sleep(.01)"
+        first = self.task("first-live", program)
+        second = self.task("second-pending", "print('after first')")
+        errors = []
+        def observe():
+            try:
+                deadline = time.monotonic()+8
+                while time.monotonic()<deadline:
+                    try:
+                        records = {item['id']:item for item in json.loads((self.output/'report.json').read_text())['tasks']}
+                    except (OSError,ValueError,KeyError):
+                        time.sleep(.01); continue
+                    if records[first.id]['status']=='running' and records[second.id]['status']=='pending':
+                        for task in (first,second):
+                            self.assertEqual(records[task.id]['plannedCommands'],task.commands)
+                            self.assertEqual(records[task.id]['log'],str(self.harness.log_path(task.id)))
+                        self.assertIn('submitted',records[first.id]); self.assertIn('started',records[first.id])
+                        self.assertTrue(Path(records[first.id]['log']).is_file())
+                        return
+                    time.sleep(.01)
+                raise AssertionError('live bounded scheduling state not observed')
+            except Exception as error:
+                errors.append(error)
+            finally:
+                release.touch()
+        observer = threading.Thread(target=observe)
+        observer.start()
+        _, report = self.execute([first,second])
+        observer.join(timeout=10)
+        self.assertFalse(observer.is_alive())
+        if errors:
+            raise errors[0]
+        self.assertEqual(report['status'],'passed')
 
 
 class WarmCaches(unittest.TestCase):
@@ -420,6 +491,21 @@ class Selection(unittest.TestCase):
         selected = self.select(crate=["cdk-rsx-wire"])
         self.assertEqual({task.id for task in selected}, {"native:cdk-rsx-wire", "authoring:cdk-wire"})
         self.assertTrue(all(task.owner == "cdk-rsx-wire" for task in selected))
+
+    def test_node_package_sets_follow_declarations_and_path_overrides(self):
+        for relative in ('tests/rrt-chat/example.test.mjs', 'benches/rrt/example.test.mjs',
+                         'benches/crypto/example.test.mjs'):
+            path=self.root/relative; path.parent.mkdir(parents=True,exist_ok=True); path.write_text('// test\n')
+        self.config['discovery']=[{'suite':'host','kind':'node','patterns':['tests/**/*.test.mjs','benches/**/*.test.mjs'],
+                                  'exclude':[], 'node_packages':['tests/pocketic']}]
+        self.config['node_package_overrides']={'tests/rrt-chat/':['tests/pocketic','tests/rrt-chat'],
+                                               'benches/rrt/':['tests/pocketic','benches/rrt']}
+        tasks,_=runner.discover(self.root,self.config)
+        by_id={task.id:task for task in tasks}
+        self.assertEqual(by_id['prepare:wire-runtime'].node_packages,[])
+        self.assertEqual(by_id['host:tests/rrt-chat/example.test.mjs'].node_packages,['tests/pocketic','tests/rrt-chat'])
+        self.assertEqual(by_id['host:benches/rrt/example.test.mjs'].node_packages,['tests/pocketic','benches/rrt'])
+        self.assertEqual(by_id['host:benches/crypto/example.test.mjs'].node_packages,['tests/pocketic'])
 
     def test_prerequisites_are_restored_after_selection_and_sharding(self):
         self.tasks += [runner.Task("prepare", "host", [["true"]]),

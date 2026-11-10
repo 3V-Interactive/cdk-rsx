@@ -82,7 +82,7 @@ and 655 goals, but **is not qualified**: `vc_initialize_proof_B` closes 361 of
 the failure gate. A repair and fresh complete core/control replay were required;
 the successful component and zero-body phases did not turn that failure into a
 whole-core pass. The subsequent `29d92b04` full positive and final controls
-qualify separately in the [parallel report](../parallel.md), retaining that
+qualify separately in the [parallel report](../../../research/verification/qualifications/batches1-5.md), retaining that
 later source identity.
 
 The current whole-crate goal gate was active in the affected successful Creusot

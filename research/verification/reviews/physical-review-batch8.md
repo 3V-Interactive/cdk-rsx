@@ -7,13 +7,13 @@ allocator behavior and the runtime-fix counter are unchanged.
 
 ## Buddy projection premise
 
-The [trusted constructor](../../proofs/allocator/creusot/buddy_owner.rs) previously
+The [trusted constructor](../../../verification/proofs/allocator/creusot/buddy_owner.rs) previously
 created whole-parent raw pointers, then created safe field references through
 `image` again. The revised leaf creates both field references through the
 existing parent-derived raw fields. Header and payload still belong to one
 actual aligned PageImage, with the actual repr(C) size/offset/alignment asserts.
 It returns the original whole-parent-derived pointers, not narrower pointers
-produced by the permission constructors. The [native helper](../../proofs/allocator/shared/buddy_owner_source.rs)
+produced by the permission constructors. The [native helper](../../../verification/proofs/allocator/shared/buddy_owner_source.rs)
 executes the corresponding reference-to-pointer erasures before the actual SDK
 allocator runs. Full-body source audits reject both the former image reborrow
 pattern and mismatched native projections.
@@ -42,10 +42,10 @@ not a new theorem about all those semantics.
 
 The query crate has 21 unproved original/derive files and 26 goals, including
 its additional VecBounds Clone derive. Core-only exclusions remain 20 files and
-25 goals. The [checked-Coma guard](../../tools/creusot_report.py) now includes
+25 goals. The [checked-Coma guard](../../../verification/tools/creusot_report.py) now includes
 VecBounds among denied unchecked derived types. Ordinary Copy operations and
 logical DeepModel declarations are distinct from a call to the unproved Clone.
-A [mutation](../../tools/vec_bounds.py) inserts a real Rust `bounds.clone()` call
+A [mutation](../../../verification/tools/vec_bounds.py) inserts a real Rust `bounds.clone()` call
 in the checked client; fresh translation must then be rejected at that client's
 `clone_VecBounds` helper. The derive itself remains present and unproved.
 No ResourceBacking implementation or payload authority is added to VecBounds.
@@ -80,7 +80,7 @@ derive-guard change.
 
 ### Complete theory comparison
 
-The [comparison helper](../../tools/physical_theory_comparison.py) was first
+The [comparison helper](../../../verification/tools/physical_theory_comparison.py) was first
 frozen at `49079c7286ad7447e2eedec4e6046f6b8e83efe5`. Its fresh comparison-only
 invocation is `physical-theories-20261106T025155Z-dce6945c`. It reconstructs full
 Git archives for historical buddy `67a75a12e6096ad82134513578579e67f6b03182`,

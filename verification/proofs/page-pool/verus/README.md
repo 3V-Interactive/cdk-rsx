@@ -22,7 +22,7 @@ From the repository root:
 ```sh
 python3 verification/tools/verus.py setup
 python3 verification/tools/verus.py run
-python3 -m unittest discover -s verification/tools -p 'test_verus.py'
+python3 -B tests/verification/run.py discover -p 'test_verus.py'
 ```
 
 The [runner](../../../tools/verus.py) authenticates the release archive against

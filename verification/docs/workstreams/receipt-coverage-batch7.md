@@ -61,7 +61,7 @@ is not relabeled as a new wasm64 result.
 
 ## Regression checks
 
-The new [pipeline tests](../../tools/test_receipt_coverage.py) exercise all eight
+The new [pipeline tests](../../../tests/verification/test_receipt_coverage.py) exercise all eight
 runners, including both direct and adapter paths. They stage real sources and
 feed complete source-derived synthetic reports; installed-tool authentication
 and execution are mocked, so these are host-admission tests, not solver replays.
@@ -97,7 +97,7 @@ python3 verification/tools/buddy_partition.py
 python3 verification/tools/global_bins.py
 python3 verification/tools/platform_targets.py --rustc /path/to/existing/pinned/rustc --target wasm32-unknown-unknown
 python3 verification/tools/target_configs.py targets --rustc /path/to/existing/pinned/rustc
-python3 -m unittest discover -s verification/tools -p 'test_*.py'
+python3 -B tests/verification/run.py discover -p 'test_*.py'
 ```
 
 Use prepared private tool homes and the existing pinned compiler; these commands

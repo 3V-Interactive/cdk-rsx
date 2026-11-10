@@ -143,7 +143,7 @@ compiler, locked offline dependencies, one job and fresh targets:
 
 ```sh
 RUSTUP_AUTO_INSTALL=0 python3 verification/tools/store_conversion.py all
-python3 -m unittest discover -s verification/tools -p test_store_conversion.py
+python3 -B tests/verification/run.py discover -p test_store_conversion.py
 python3 tools/check-docs.py
 python3 tools/research-index.py --check
 ```

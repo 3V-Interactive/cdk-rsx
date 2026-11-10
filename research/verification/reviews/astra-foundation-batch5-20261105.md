@@ -5,7 +5,7 @@ Reviewer: Astra, maximum reasoning effort. Reviewed factory
 `409a7176096c06c2dd9b7e491e8dc630951e83b4`. This independent read-only source
 review is not solver evidence. Findings and line numbers below refer to that
 frozen source; file links navigate current files. Subsequent owner reproductions,
-repairs and fresh qualifications are recorded in the [parallel report](../../../verification/docs/parallel.md).
+repairs and fresh qualifications are recorded in the [parallel report](../qualifications/batches1-5.md).
 The original authored review follows. The independent [repair addenda](astra-foundation-repairs-batch5-20261105.md)
 preserve subsequent source reviews and their exact boundaries.
 
@@ -38,7 +38,7 @@ Three findings need resolution before accepting the broader qualification:
    Preserve each indexing check before subsequent projection effects, or reject these effectful nested forms. Add a strict negative tied to the native observation. This has lower immediate proof impact because current checked consumers establish valid indices; it nevertheless limits any claim of general erasure equivalence.
 
 3. **Medium severity; confirmed source-level acceptance gap: equality/count producers lack complete metadata and compiled-input binding.**
-   [equality_bridge.py:230](../../../verification/tools/equality_bridge.py) reads unsealed `inputs.json`, accepts its source map by subset comparison—so `{}` passes—and checks only that staged `page_pool.rs` starts with production bytes. It does not authenticate the generated proof tail or `main.rs`. The existing [test fixture:112](../../../verification/tools/test_equality_bridge.py) actually supplies production-only staging and an empty source map.
+   [equality_bridge.py:230](../../../verification/tools/equality_bridge.py) reads unsealed `inputs.json`, accepts its source map by subset comparison—so `{}` passes—and checks only that staged `page_pool.rs` starts with production bytes. It does not authenticate the generated proof tail or `main.rs`. The existing [test fixture:112](../../../tests/verification/test_equality_bridge.py) actually supplies production-only staging and an empty source map.
 
    Separately, [kani.py:333](../../../verification/tools/kani.py) creates the compiled `main.rs`, but [post-run validation:396](../../../verification/tools/kani.py) does not recheck it. Thus complete source provenance is not established even when report/log identities are correct. This does **not** show that the fresh proofs were falsified.
 

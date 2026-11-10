@@ -168,7 +168,7 @@ The eleven/thirteen and ten/thirty logical report/goal counts and every
 designated control remain unchanged. The frontend and closure checkpoints
 retain their `a9fc1fa8` identity because those runners and inputs did not change.
 
-The [parallel report](../parallel.md) records the separate final consumer replay
+The [parallel report](../../../research/verification/qualifications/batches1-5.md) records the separate final consumer replay
 and independent reviews. This fixture checkpoint does not qualify the whole
 allocator, built-in Wasm backing, or the twenty original-derived files containing
 twenty-five explicitly unproved obligations. No product source, runtime layout

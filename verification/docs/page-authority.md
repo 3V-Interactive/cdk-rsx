@@ -12,7 +12,7 @@ byte-for-byte; the full prover result retains its `29d92b04` identity.
 Strict source erasure remains enabled. The checked target is native x86-64
 little-endian under the explicit physical trust below.
 
-The [parallel report](parallel.md) preserves earlier qualifications, including
+The [parallel report](../../research/verification/qualifications/batches1-5.md) preserves earlier qualifications, including
 factory `fc2548d6`'s 148 reports, 519 goals and 2,061 leaves, and the earlier
 101-file checkpoint. Those historical whole-page word-resource results are not
 relabelled as new byte-resource proofs. Solver leaf counts depend on decomposition

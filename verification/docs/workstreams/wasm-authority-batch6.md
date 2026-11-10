@@ -64,7 +64,7 @@ complete physical-provider admission.
 
 ```sh
 python3 verification/tools/wasm_authority.py all
-python3 -m unittest discover -s verification/tools -p test_wasm_authority.py
+python3 -B tests/verification/run.py discover -p test_wasm_authority.py
 ```
 
 One negative asserts that an untouched unit handle retains its old page

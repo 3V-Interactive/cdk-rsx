@@ -134,7 +134,7 @@ controls and one native five-case population. Reproduce using:
 
 ```sh
 RUSTUP_AUTO_INSTALL=0 python3 -B verification/tools/relationship_delete.py all
-PYTHONPATH=verification/tools python3 -B -m unittest -q test_relationship_delete
+python3 -B tests/verification/run.py -q test_relationship_delete
 python3 tools/check-docs.py
 python3 tools/research-index.py --check
 ```

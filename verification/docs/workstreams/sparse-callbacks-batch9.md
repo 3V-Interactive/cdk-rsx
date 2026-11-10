@@ -142,7 +142,7 @@ Reproduce using preprovisioned tools and this worker's private caches/targets:
 
 ```sh
 python3 -B verification/tools/sparse_callbacks.py all
-PYTHONPATH=verification/tools python3 -B -m unittest test_sparse_callbacks test_creusot_report
+python3 -B tests/verification/run.py test_sparse_callbacks test_creusot_report
 ```
 
 Product algorithms, representations, API behavior and tool pins are unchanged.

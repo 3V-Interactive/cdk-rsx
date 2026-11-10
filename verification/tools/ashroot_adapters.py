@@ -47,6 +47,7 @@ def controlled(fn):
 def inputs(native=False):
  paths=[NATIVE,BACKEND,COLLECTIONS,DATA,MINIMA,DATABASE,WORKSPACE,SDK/'crates/cdk-rsx-engine-minima/src/lib.rs',ASH/'src/lib.rs',SDK/'rust-toolchain.toml',MANIFEST,
   *[p for p in (ROOT/'verification/tools').rglob('*') if p.is_file() and p.suffix in ('.py','.toml','.patch','.nix')],
+  *sorted((ROOT/'tests/verification').glob('*.py')),
   *[p for p in PROOFS.rglob('*') if p.is_file()]]
  if native:
   paths+=[ROOT/'tools/env.sh',SDK/'tools/env.sh']

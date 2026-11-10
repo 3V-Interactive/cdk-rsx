@@ -141,7 +141,7 @@ review and audited cleanup after the authored findings are committed.
 ```sh
 python3 verification/tools/allocator_refinement.py all
 python3 verification/tools/buddy_acquire.py all
-python3 -m unittest discover -s verification/tools -p 'test_*.py'
+python3 -B tests/verification/run.py discover -p 'test_*.py'
 ```
 
 Existing physical/stdlib/compiler and cross-verifier assumptions remain

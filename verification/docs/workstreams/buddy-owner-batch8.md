@@ -71,7 +71,7 @@ Three local trusted declarations remain visible:
    pointers remain valid for the listed disjoint accesses while the owner stays
    live and unmoved. It is not a formal Rust provenance/ABI, Stacked Borrows or
    Tree Borrows theorem, and no Miri result is claimed. See the
-   [physical review follow-up](physical-review-batch8.md).
+   [physical review follow-up](../../../research/verification/reviews/physical-review-batch8.md).
 2. `page_add` is the narrow standard raw-add leaf for a supplied same-page
    payload origin and in-range byte offset. Its postconditions state both byte
    and MaybeUninit-relative pointer identities. Cross-type pointer arithmetic
@@ -195,7 +195,7 @@ SMT profile and native harness caps are unchanged.
 ```sh
 python3 verification/tools/buddy_owner.py all
 python3 verification/tools/buddy_owner.py native
-python3 -m unittest discover -s verification/tools -p 'test_buddy*.py'
+python3 -B tests/verification/run.py discover -p 'test_buddy*.py'
 ```
 
 All generated reports, receipts, translations and logs stay ignored. Only proof

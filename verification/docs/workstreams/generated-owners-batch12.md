@@ -121,7 +121,7 @@ walks the physical SDK crate tree against its tracked authored set, and captures
 the full registry dependency closure. Effective ancestor and private Cargo-home
 config paths have explicit canonical-absence inventories.
 
-[Admission tests](../../tools/test_generated_owners.py) use synthetic records,
+[Admission tests](../../../tests/verification/test_generated_owners.py) use synthetic records,
 never proof evidence. They reject omitted/unreachable/duplicated obligations,
 a misplaced or extra negative failure, changed authenticated source identity,
 resealed scope/environment/argv/cwd/budget/build-target/actual-exit drift,

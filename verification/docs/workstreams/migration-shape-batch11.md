@@ -106,7 +106,7 @@ immutable tools and a private mutable installation/cache:
 ```sh
 python3 -B verification/tools/migration_shape.py all
 python3 -B verification/tools/migration_shape.py audit --output ORIGINAL --seal-sha256 ORIGINAL_SHA
-PYTHONPATH=verification/tools python3 -B -m unittest test_migration_shape
+python3 -B tests/verification/run.py test_migration_shape
 ```
 
 The audit checks the recorded invocation environment; use the producer's

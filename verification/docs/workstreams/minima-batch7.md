@@ -106,7 +106,7 @@ method contracts rather than repeat the whole std-owner probe unchanged.
 ```sh
 python3 verification/tools/minima_targets.py baseline --sdk 409a7176
 python3 verification/tools/minima_targets.py fixed --sdk 16bbcc1
-PYTHONPATH=verification/tools python3 -m unittest test_minima test_run_receipt
+python3 -B tests/verification/run.py test_minima test_run_receipt
 # Historical feasibility only: no theorem claimed.
 python3 verification/tools/minima_owner.py probe --timeout 180
 ```

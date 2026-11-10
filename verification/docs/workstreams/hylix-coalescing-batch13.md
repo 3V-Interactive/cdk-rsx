@@ -66,7 +66,7 @@ ordinary 90-second harness cap; there is no repeated whole-8KiB SAT pilot.
 
 ```sh
 python3 -B verification/tools/hylix_coalescing.py all
-PYTHONPATH=verification/tools python3 -B -m unittest test_hylix_coalescing
+python3 -B tests/verification/run.py test_hylix_coalescing
 ```
 
 The semantic negative reaches the real two-sided merge and falsely retains the

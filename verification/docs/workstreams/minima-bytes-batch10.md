@@ -89,7 +89,7 @@ compiler/environment, executables, original receipts and actual exit statuses
 are freshly bound. Kani never sources the product compiler environment.
 
 ```sh
-PYTHONPATH=verification/tools python3 -m unittest test_minima_bytes
+python3 -B tests/verification/run.py test_minima_bytes
 RUSTUP_AUTO_INSTALL=0 python3 verification/tools/minima_bytes.py all
 ```
 

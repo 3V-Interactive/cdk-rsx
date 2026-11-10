@@ -14,7 +14,7 @@ in `allocator/shared/slab_embedding_source.rs`; the complete-SDK native caller
 in `allocator/native/slab_embedding.rs`. Run:
 
 ```sh
-python3 -m unittest discover -s verification/tools -p 'test_slab_embedding*.py'
+python3 -B tests/verification/run.py discover -p 'test_slab_embedding*.py'
 python3 verification/tools/slab_embedding.py all
 ```
 

@@ -64,7 +64,7 @@ Reproduction uses the existing isolated pinned tools; setup/install/update and
 raw Kani invocation are unnecessary:
 
 ```sh
-PYTHONPATH=verification/tools python3 -m unittest discover -s verification/tools -p 'test_*.py'
+python3 -B tests/verification/run.py discover -p 'test_*.py'
 python3 verification/tools/native_provider_growth.py all
 python3 verification/tools/provider_resource.py all
 python3 verification/tools/provider_zero.py all

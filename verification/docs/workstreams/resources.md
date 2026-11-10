@@ -6,7 +6,7 @@ The complete combined resource/initialization positive qualifies at `29d92b04`:
 180 admitted reports, 657 freshly inventoried main/imported goals and 2,613
 closed leaves. All seven resource controls, eleven common controls and both
 native-zero controls pass at their recorded `29d92b04`/`a7bcc7d6` identities.
-The [parallel report](../parallel.md) preserves the failed predecessors and
+The [parallel report](../../../research/verification/qualifications/batches1-5.md) preserves the failed predecessors and
 final source/format equivalence checks.
 
 The final source `29d92b04` freshly inventories 180 admitted files/657

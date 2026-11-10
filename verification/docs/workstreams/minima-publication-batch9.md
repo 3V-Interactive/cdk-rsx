@@ -95,7 +95,7 @@ admission: `minima-publication-20261106T140055Z-body-control-99911d21`.
 That refusal is a source-binding test, not a semantic proof. The positive
 observer proof establishes the ordering; final-state equality alone would not.
 
-All ten focused [runner tests](../../tools/test_minima_publication.py) pass.
+All ten focused [runner tests](../../../tests/verification/test_minima_publication.py) pass.
 They cover exact complete-body extraction, actual destination forwarding,
 research/default separation, explicit no-byte model scope, source/symlink
 mutation refusal, full authored inventories and negative-location substitution.
@@ -150,7 +150,7 @@ all generated checks. Earlier individual successes keep their original source.
 Reproduce using the already provisioned read-only tools/private caches:
 
 ```sh
-PYTHONPATH=verification/tools python3 -m unittest test_minima_publication
+python3 -B tests/verification/run.py test_minima_publication
 RUSTUP_AUTO_INSTALL=0 python3 verification/tools/minima_publication.py all
 # Unqualified physical-byte frontier, separate from all:
 RUSTUP_AUTO_INSTALL=0 python3 verification/tools/minima_publication.py byte-clear-research

@@ -38,7 +38,7 @@ def current_paths():
     paths = [ROOT / name for name in (
         "README.md", "AGENTS.md", "benches/README.md", "tests/README.md",
         "tests/authoring/README.md", "tests/pocketic/README.md",
-        "fuzz/README.md", "fuzz/AGENTS.md",
+        "tests/fuzz/README.md", "tests/fuzz/AGENTS.md", "tests/verification/README.md",
     )]
     paths.extend(maintained_markdown(ROOT / "docs"))
     sdk = ROOT / "cdk-rsx"
@@ -66,7 +66,6 @@ def historical(path):
     """Qualification citations retain the exact source they originally checked."""
     return (path.is_relative_to(ROOT / 'research/verification/reviews')
         or path.is_relative_to(ROOT / 'verification/docs/workstreams')
-        or path == ROOT / 'verification/docs/allocator.md'
         or path.is_relative_to(ROOT / 'research/verification/experiments')
         or (path.is_relative_to(ROOT / 'research') and path.name != 'README.md'))
 

@@ -16,7 +16,7 @@ was reconstructed or independently reconsumed. Documentation checks are separate
 | Stable authority, Hylix, Minima, Store and upgrade admission | [Engines and Store](engines-store.md) |
 | Indexes/planner, parsing/publication, executor and durable workflows | [Application and protocol boundaries](application.md) |
 
-The [next-batch proposal](../../../../verification/docs/next-batch9.md) selects ten small
+The [next-batch proposal](plan-batch9.md) selects ten small
 contracts, their controls and dependency order. The [finished batch](../../qualifications/batch8.md)
 retains exact historical qualifications. Neither a new report nor a sum of
 overlapping proof counts establishes a whole allocator, engine, Store or

@@ -131,7 +131,7 @@ python3 verification/tools/kani.py run slab-links --timeout 90
 python3 verification/tools/kani.py run slab-links-negative --timeout 30
 python3 verification/tools/kani.py run slab-slots --timeout 30
 python3 verification/tools/kani.py run slab-slots-negative --timeout 30
-python3 -m unittest discover -s verification/tools -p 'test_*.py'
+python3 -B tests/verification/run.py discover -p 'test_*.py'
 ```
 
 All six final list harnesses passed strict complete-report validation in

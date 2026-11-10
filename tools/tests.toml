@@ -13,6 +13,10 @@ workspaces = ["benches/rrt/Cargo.toml", "benches/ashroot-overhead/Cargo.toml", "
 cdk-rsx-ashroot = ["hylix", "minima"]
 ashroot-scale-canister = ["tables1", "indexes4"]
 
+[node_package_overrides]
+"tests/rrt-chat/" = ["tests/pocketic", "tests/rrt-chat"]
+"benches/rrt/" = ["tests/pocketic", "benches/rrt"]
+
 [[task]]
 id = "static:layout"
 suite = "static"
@@ -49,13 +53,15 @@ rust_files = ["test-wasm-env.py"]
 [[discovery]]
 suite = "host"
 kind = "node"
+node_packages = ["tests/pocketic"]
 patterns = ["tests/**/*.test.mjs", "tests/tools/test-*.mjs", "benches/**/*.test.mjs"]
 exclude = ["**/controls/**", "**/node_modules/**", "**/tmp/**", "benches/rrt/host/workload.test.mjs"]
 
 [[discovery]]
 suite = "verification"
 kind = "python"
-patterns = ["verification/tools/test_*.py"]
+patterns = ["tests/verification/test_*.py"]
+runner = "tests/verification/run.py"
 exclude = []
 clean_files = ["test_buddy_numeric.py", "test_creusot_model_control.py", "test_equality_bridge.py", "test_global_bins.py", "test_kani.py", "test_receipt_coverage.py", "test_resource_admission.py", "test_run_receipt.py", "test_wasm_authority.py"]
 
@@ -110,6 +116,7 @@ command = ["python3", "tests/tools/test-cargo-freshness.py"]
 [[task]]
 id = "integration:examples"
 suite = "integration"
+node_packages = ["tests/pocketic"]
 rust = true
 node = true
 pocketic = true
@@ -126,7 +133,7 @@ commands = [
 id = "fuzz:smoke"
 suite = "fuzz"
 rust = true
-commands = [["cargo", "build", "--manifest-path", "fuzz/Cargo.toml", "--bin", "smoke", "--locked", "--offline"], ["{target}/{host}/debug/smoke", "all", "--cases", "64", "--seed", "42"]]
+commands = [["cargo", "build", "--manifest-path", "tests/fuzz/Cargo.toml", "--bin", "smoke", "--locked", "--offline"], ["{target}/{host}/debug/smoke", "all", "--cases", "64", "--seed", "42"]]
 
 [[task]]
 id = "host:wire-codec"
@@ -138,6 +145,7 @@ command = ["node", "--test", "cdk-rsx/ver1/crates/cdk-rsx-wire/tests/client-runt
 [[task]]
 id = "integration:rrt-correctness"
 suite = "integration"
+node_packages = ["tests/pocketic", "benches/rrt"]
 node = true
 pocketic = true
 dependencies = ["prepare:wire-runtime"]

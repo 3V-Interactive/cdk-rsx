@@ -61,7 +61,7 @@ admission. Generated output remains ignored for independent root review.
 
 ```sh
 RUSTUP_AUTO_INSTALL=0 python3 -B verification/tools/store_retirement.py all
-PYTHONPATH=verification/tools python3 -B -m unittest test_store_retirement
+python3 -B tests/verification/run.py test_store_retirement
 python3 -B verification/tools/store_retirement.py audit \
   --output /original/run --seal-sha256 ORIGINAL_SEAL
 ```

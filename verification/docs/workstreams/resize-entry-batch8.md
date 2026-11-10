@@ -54,7 +54,7 @@ No huge concrete array is unfolded. Native witnesses below construct aligned
 images matching this admission; the deductive caller does not claim a universal
 native-allocation or page-provisioning constructor.
 
-The [owning-caller review follow-up](resize-owning-review-batch8.md) adds separate
+The [owning-caller review follow-up](../../../research/verification/reviews/resize-owning-review-batch8.md) adds separate
 post-rejoin refusal/move controls. The original qualification below retains its
 historical source and output identities.
 
@@ -106,7 +106,7 @@ whole-entry or initialization-state detector.
 ```sh
 python3 verification/tools/resize_entry.py all
 python3 verification/tools/resize_entry.py native
-PYTHONPATH=verification/tools python3 -m unittest test_resize_entry test_resize_success
+python3 -B tests/verification/run.py test_resize_entry test_resize_success
 ```
 
 ## Trust boundary, failed approaches and next work

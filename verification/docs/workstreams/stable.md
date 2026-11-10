@@ -98,7 +98,7 @@ python3 verification/tools/stable_capacity.py direct
 python3 verification/tools/stable_capacity.py direct-negative
 python3 verification/tools/stable_capacity.py adapter
 python3 verification/tools/stable_capacity.py adapter-negative
-python3 -m unittest discover -s verification/tools -p test_stable_capacity.py
+python3 -B tests/verification/run.py discover -p test_stable_capacity.py
 ```
 
 The default invocation runs `direct`. Both positive suites pass with every

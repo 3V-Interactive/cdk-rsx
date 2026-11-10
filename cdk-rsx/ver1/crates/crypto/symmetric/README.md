@@ -93,7 +93,7 @@ Pure length tests exercise maximum/minimum/rejected huge lengths without large
 allocations. Small-buffer seek probes verify the pinned ChaCha and XChaCha
 stream backend's actual final usable block and non-writing overflow rejection.
 
-`../../bench/cases/src/symmetric.rs` compares fresh/prepared keys and the Ascon
+[The symmetric fixture](../../../../../benches/crypto/cases/src/symmetric.rs) compares fresh/prepared keys and the Ascon
 permutation candidate. All caller buffers are allocated at setup. In-place
 timing includes restoring the buffer; `symmetric-buffer-copy` exposes that
 control. Checks after timing compare every output byte and expected status.
@@ -151,7 +151,7 @@ temporaries remain additional. Key contexts and temporary key/keystream buffers
 use explicit erasure. Native AES backend dispatch can differ from wasm64;
 native timing cannot qualify an IC performance improvement.
 
-The AES-only `../../bench/cases/src/aes_candidates.rs` adds fixed-tuple candidate
+The AES-only [candidate fixture](../../../../../benches/crypto/cases/src/aes_candidates.rs) adds fixed-tuple candidate
 seal/open cases with fresh or prepared key contexts, matching the existing
 upstream fixture bytes and restore boundary. Its paired `*-reference-records`
 and candidate `*-records` cases vary plaintext/AAD and advance nonces across

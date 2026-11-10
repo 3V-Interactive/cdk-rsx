@@ -91,7 +91,7 @@ they do not supply the missing formal packed-Map bridge.
 ```sh
 python3 -B verification/tools/ashroot_rebuild_owner.py all
 python3 -B verification/tools/ashroot_rebuild_owner.py audit --output ORIGINAL --seal-sha256 SHA
-PYTHONPATH=verification/tools python3 -B -m unittest test_ashroot_rebuild_owner
+python3 -B tests/verification/run.py test_ashroot_rebuild_owner
 ```
 
 Eight focused admission tests pass. Original results, producer identity and

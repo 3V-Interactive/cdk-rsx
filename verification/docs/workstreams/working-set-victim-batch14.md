@@ -72,7 +72,7 @@ finite execution complements the bounded theorem without generalizing it.
 
 ```sh
 python3 -B verification/tools/working_set_load.py all
-PYTHONPATH=verification/tools python3 -B -m unittest test_working_set_load test_working_set_coherence
+python3 -B tests/verification/run.py test_working_set_load test_working_set_coherence
 ```
 
 The runner uses authenticated preprovisioned tools and canonical child

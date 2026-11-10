@@ -70,7 +70,7 @@ traces, unrelated failures or matching summaries with omitted obligations.
 
 ```sh
 python3 verification/tools/stable_leases.py
-python3 -m unittest discover -s verification/tools -p test_stable_leases.py
+python3 -B tests/verification/run.py discover -p test_stable_leases.py
 ```
 
 Fresh actual qualification at factory

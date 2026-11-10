@@ -62,7 +62,7 @@ Generated output stays ignored for independent integration review.
 
 ```sh
 RUSTUP_AUTO_INSTALL=0 python3 verification/tools/store_children.py all
-PYTHONPATH=verification/tools python3 -B -m unittest test_store_children
+python3 -B tests/verification/run.py test_store_children
 # Independently consume an original result before changing its producer HEAD:
 python3 verification/tools/store_children.py audit --output /original/run --seal-sha256 ORIGINAL_SEAL
 ```

@@ -171,7 +171,7 @@ No complete allocator theorem is imported by fiat.
 ```sh
 python3 verification/tools/allocator_refinement.py all
 python3 verification/tools/buddy_partition.py
-python3 -m unittest discover -s verification/tools -p 'test_*.py'
+python3 -B tests/verification/run.py discover -p 'test_*.py'
 ```
 
 All output, translations and receipts stay in ignored `verification/tmp/` and

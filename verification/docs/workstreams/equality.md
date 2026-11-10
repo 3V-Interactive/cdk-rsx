@@ -83,7 +83,7 @@ provider leaves remain separate assumptions. There is no implicit transfer to
 ## Reproduce and controls
 
 ```sh
-python3 -m unittest discover -s verification/tools -p 'test_equality_bridge.py'
+python3 -B tests/verification/run.py discover -p 'test_equality_bridge.py'
 python3 verification/tools/creusot.py run
 python3 verification/tools/equality_bridge.py controls
 ```

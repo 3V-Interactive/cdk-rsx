@@ -79,7 +79,7 @@ Compiler, standard-library and VM correctness remain trusted.
 
 ```sh
 python3 verification/tools/target_configs.py all --wasm64 --pocket-ic /path/to/existing/pocket-ic
-python3 -m unittest discover -s verification/tools -p test_target_configs.py
+python3 -B tests/verification/run.py discover -p test_target_configs.py
 ```
 
 The existing pinned product compiler is resolved from the factory's common Git

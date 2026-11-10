@@ -44,7 +44,7 @@ and its bookkeeping does not prove physical ownership transfer after release.
 
 ```sh
 python3 verification/tools/allocation_facade.py all
-python3 -m unittest discover -s verification/tools -p test_allocation_facade.py
+python3 -B tests/verification/run.py discover -p test_allocation_facade.py
 ```
 
 Historical frozen-source qualification at factory

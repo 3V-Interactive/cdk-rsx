@@ -60,7 +60,7 @@ symlinked logs/reports, changed producer logs, missing log identities, consumer
 rechecks, research labels and deletion of each required Verus function identity.
 
 ```sh
-python3 -m unittest discover -s verification/tools -p 'test_*.py'
+python3 -B tests/verification/run.py discover -p 'test_*.py'
 python3 verification/tools/kani.py run ceil32 --timeout 90
 python3 verification/tools/verus.py run --timeout 90
 ```
@@ -186,7 +186,7 @@ controls under the repaired frontend. This checkpoint includes source and unit
 checks plus read-only task printing; it claims no renewed allocator proof.
 All **276** verification-tool unit tests pass, including **62** focused Creusot
 tests. Documentation and research-index checks pass. Reproduce the source gate
-checks with `python3 -m unittest discover -s verification/tools -p 'test_*.py'`.
+checks with `python3 -B tests/verification/run.py discover -p 'test_*.py'`.
 
 The checked-Coma leak audit also rejects local-type dynamic Debug/PartialEq/Eq/
 Clone constructors, including the actual `dyn_Debug_of_ref_Option_Run` spelling.
@@ -196,7 +196,7 @@ control extends the exact pinned naming guard, not a general Rust call graph.
 
 ## Repaired-tool qualification checkpoints
 
-The [parallel report](../parallel.md) records fresh four-suite frontend and
+The [parallel report](../../../research/verification/qualifications/batches1-5.md) records fresh four-suite frontend and
 closure qualification at `a9fc1fa8`, both real derived-helper admission controls
 at `6020b7b6`, and automated native witness/Index/Perm qualification at
 `2e40898c`. Generated `Clone_Tag` is included and proved. Successful component
@@ -262,4 +262,4 @@ controls. All 322 integrated tool tests pass. Formatting follow-up `c9e82b9d`
 passes fresh strict translation/native producers and reproduces every one of
 the 200 complete printed theory files byte-for-byte. Exact source identities,
 including the unproved original-derived population, remain in the
-[parallel report](../parallel.md).
+[parallel report](../../../research/verification/qualifications/batches1-5.md).

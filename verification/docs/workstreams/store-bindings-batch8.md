@@ -94,7 +94,7 @@ Reproduce with the existing immutable corrected Kani installation:
 
 ```sh
 python3 verification/tools/store_bindings.py all
-PYTHONPATH=verification/tools python3 -m unittest test_store_bindings
+python3 -B tests/verification/run.py test_store_bindings
 ```
 
 Review and documentation commits retain the original qualification identity.

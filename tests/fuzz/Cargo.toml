@@ -15,19 +15,19 @@ cargo-fuzz = true
 coverage = ["dep:libfuzzer-sys"]
 
 [dependencies]
-cdk-rsx-platform = { path = "../cdk-rsx/ver1/crates/cdk-rsx-platform" }
-cdk-rsx-engine-hylix = { path = "../cdk-rsx/ver1/crates/cdk-rsx-engine-hylix" }
-cdk-rsx-engine-nyxus = { path = "../cdk-rsx/ver1/crates/cdk-rsx-engine-nyxus" }
-cdk-rsx-engine-minima = { path = "../cdk-rsx/ver1/crates/cdk-rsx-engine-minima" }
-cdk-rsx-collections = { path = "../cdk-rsx/ver1/crates/cdk-rsx-collections" }
-cdk-rsx-collections-minima = { path = "../cdk-rsx/ver1/crates/cdk-rsx-collections-minima" }
-cdk-rsx-executor = { path = "../cdk-rsx/ver1/crates/cdk-rsx-executor" }
-cdk-rsx-graph-nyxus = { path = "../cdk-rsx/ver1/crates/cdk-rsx-graph-nyxus" }
-cdk-rsx-store = { path = "../cdk-rsx/ver1/crates/cdk-rsx-store" }
-cdk-rsx-memory-abi = { path = "../cdk-rsx/ver1/crates/cdk-rsx-memory-abi" }
-cdk-rsx-wire = { path = "../cdk-rsx/ver1/crates/cdk-rsx-wire" }
-cdk-rsx-tripwire = { path = "../cdk-rsx/ver1/crates/cdk-rsx-tripwire" }
-cdk-rsx-ashroot = { path = "../cdk-rsx/ver1/crates/cdk-rsx-ashroot", features = ["hylix", "minima"] }
+cdk-rsx-platform = { path = "../../cdk-rsx/ver1/crates/cdk-rsx-platform" }
+cdk-rsx-engine-hylix = { path = "../../cdk-rsx/ver1/crates/cdk-rsx-engine-hylix" }
+cdk-rsx-engine-nyxus = { path = "../../cdk-rsx/ver1/crates/cdk-rsx-engine-nyxus" }
+cdk-rsx-engine-minima = { path = "../../cdk-rsx/ver1/crates/cdk-rsx-engine-minima" }
+cdk-rsx-collections = { path = "../../cdk-rsx/ver1/crates/cdk-rsx-collections" }
+cdk-rsx-collections-minima = { path = "../../cdk-rsx/ver1/crates/cdk-rsx-collections-minima" }
+cdk-rsx-executor = { path = "../../cdk-rsx/ver1/crates/cdk-rsx-executor" }
+cdk-rsx-graph-nyxus = { path = "../../cdk-rsx/ver1/crates/cdk-rsx-graph-nyxus" }
+cdk-rsx-store = { path = "../../cdk-rsx/ver1/crates/cdk-rsx-store" }
+cdk-rsx-memory-abi = { path = "../../cdk-rsx/ver1/crates/cdk-rsx-memory-abi" }
+cdk-rsx-wire = { path = "../../cdk-rsx/ver1/crates/cdk-rsx-wire" }
+cdk-rsx-tripwire = { path = "../../cdk-rsx/ver1/crates/cdk-rsx-tripwire" }
+cdk-rsx-ashroot = { path = "../../cdk-rsx/ver1/crates/cdk-rsx-ashroot", features = ["hylix", "minima"] }
 serde = { version = "=1.0.229", features = ["derive"] }
 ic_principal = "=0.1.5"
 libfuzzer-sys = { version = "=0.4.12", optional = true }

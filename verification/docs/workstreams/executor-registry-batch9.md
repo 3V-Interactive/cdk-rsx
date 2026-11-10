@@ -72,7 +72,7 @@ This finite native complement does not extend the formal history bound.
 The corrected pinned Kani 0.68.0 / CBMC 6.11.0 installation is admitted read-only;
 native execution uses the pinned production compiler. All reports bind the exact
 source, context fragments, lockfile, complete dependency-file inventory, tools,
-commands and staged files. Twelve [runner admission tests](../../tools/test_executor_registry.py)
+commands and staged files. Twelve [runner admission tests](../../../tests/verification/test_executor_registry.py)
 pass. Root independently reconsumed all eight formal suites, both body controls
 and the complete native record at the qualified clean factory source; no proof
 rerun was used for that audit.
@@ -95,7 +95,7 @@ retained for integration review.
 ```sh
 python3 verification/tools/executor_registry.py all
 PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=verification/tools \
-  python3 -m unittest verification/tools/test_executor_registry.py
+  python3 -m unittest tests/verification/test_executor_registry.py
 ```
 
 No new runtime defects were found; the cumulative reported counter remains 2.

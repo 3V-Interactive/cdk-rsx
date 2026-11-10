@@ -36,7 +36,7 @@ a component worktree:
 
 ```sh
 python3 verification/tools/native_provider_growth.py all
-python3 -m unittest discover -s verification/tools -p test_native_provider_growth.py
+python3 -B tests/verification/run.py discover -p test_native_provider_growth.py
 ```
 
 The runner enumerates each fresh main and imported goal before proof search,

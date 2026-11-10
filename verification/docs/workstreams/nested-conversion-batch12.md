@@ -127,7 +127,7 @@ introduced.
 
 ```sh
 RUSTUP_AUTO_INSTALL=0 python3 -B verification/tools/nested_conversion.py all
-PYTHONPATH=verification/tools python3 -B -m unittest test_nested_conversion
+python3 -B tests/verification/run.py test_nested_conversion
 python3 verification/tools/nested_conversion.py audit --output /original/run --seal-sha256 ORIGINAL_SEAL
 ```
 

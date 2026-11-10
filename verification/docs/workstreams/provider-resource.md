@@ -118,7 +118,7 @@ translations and proof JSON remain ignored and are removed after the summary.
 
 ```sh
 python3 verification/tools/provider_resource.py all
-python3 -m unittest discover -s verification/tools -p test_provider_resource.py
+python3 -B tests/verification/run.py discover -p test_provider_resource.py
 ```
 
 ## Development findings

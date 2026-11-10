@@ -74,7 +74,7 @@ sealed before build. Historical B8-7 qualification remains at `ba828868`; it is
 not relabeled as a qualification of this extension.
 
 ```sh
-PYTHONPATH=verification/tools python3 -m unittest test_minima_generations test_stable_authority
+python3 -B tests/verification/run.py test_minima_generations test_stable_authority
 python3 verification/tools/minima_generations.py all
 ```
 

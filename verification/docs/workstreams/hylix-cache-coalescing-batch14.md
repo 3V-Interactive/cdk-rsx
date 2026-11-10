@@ -51,7 +51,7 @@ canonical collision-writeback control and both native complements:
 
 ```sh
 RUSTUP_AUTO_INSTALL=0 python3 -B verification/tools/hylix_cache_coalescing.py all
-PYTHONPATH=verification/tools python3 -B -m unittest test_hylix_cache_coalescing
+python3 -B tests/verification/run.py test_hylix_cache_coalescing
 python3 -B verification/tools/hylix_cache_coalescing.py audit --output /original/run --seal-sha256 ORIGINAL_SHA256
 ```
 

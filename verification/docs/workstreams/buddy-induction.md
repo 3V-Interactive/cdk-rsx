@@ -55,7 +55,7 @@ Rust1.100.0-nightly and CBMC6.11.0, not an actual Wasm/IC execution proof.
 
 ```sh
 python3 verification/tools/buddy_induction.py --timeout 90
-python3 -m unittest discover -s verification/tools -p 'test_*.py'
+python3 -B tests/verification/run.py discover -p 'test_*.py'
 ```
 
 ## Remaining composition

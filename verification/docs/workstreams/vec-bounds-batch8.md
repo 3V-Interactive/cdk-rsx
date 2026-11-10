@@ -130,7 +130,7 @@ Coma guard also rejects `VecBounds` derived program helpers and dynamic trait
 constructors. A real Rust mutation calling `bounds.clone()` from the checked
 client must fail that admission guard before any proof search; the ordinary
 client uses Copy and does not call this unproved Clone. The
-[physical review follow-up](physical-review-batch8.md) records the fresh guard
+[physical review follow-up](../../../research/verification/reviews/physical-review-batch8.md) records the fresh guard
 translation and its narrower qualification.
 
 The runner captures the whole staged crate's fresh goal inventory, classifies
@@ -144,7 +144,7 @@ unsupported diagnostics and unrelated failures cannot count as expected rejectio
 
 Run `python3 verification/tools/vec_bounds.py validator` and `all`, then
 `byte-frontend` and `native`. Runner staging/audit tests are in
-`verification/tools/test_vec_bounds.py`.
+`tests/verification/test_vec_bounds.py`.
 The [runner](../../tools/vec_bounds.py),
 [actual query shadow](../../proofs/provider/creusot/vec_bounds_query.rs),
 [owning caller](../../proofs/provider/creusot/vec_bounds_witness.rs) and

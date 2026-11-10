@@ -16,7 +16,7 @@ Documentation checks are recorded separately after integration.
 | Stable authority, Hylix, Minima and engine collections | [engines.md](engines.md) |
 | Store/upgrades, Ashroot and protocols | [upper.md](upper.md) |
 
-The [proposed next batch](../../../../verification/docs/next-batch8.md) selects ten first
+The [proposed next batch](plan-batch8.md) selects ten first
 contracts and records ready reserves. The [previous execution status](../../qualifications/batch7.md)
 preserves exact proof, replay and SDK identities. Removed raw artifacts have not
 been independently reconsumed in this research; historical counts are not new
