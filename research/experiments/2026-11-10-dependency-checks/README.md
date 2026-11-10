@@ -81,3 +81,16 @@ retained trace counts and keys, active inspection views, explicit undrained KEEP
 rejection, and valid KEEP after drain. Exact replies, retries, saved request
 bytes, block order and ledger effects remain checked. SDK runtime code did not
 change for these corrections.
+
+The subsequent clean affected run at `f4e9341cd754caf7ae51f050cd6020f12c2be43e`
+passed 341 of 345 tasks, including all 14 RRT lifecycle cases. Four benchmark
+admission failures remained: unrelated benchmark edits were classified too
+strictly, and Heavy16's output audit assumed its selected Wire pair was stored
+inside the artifact bundle. The final fixes use the declared runtime paths and
+retain their exact record/byte/hash checks. Qualified screens also select their
+explicit executable rather than an ambient viewer endpoint.
+
+A read-only diagnostic audit of the original f4 Heavy16 data, using the corrected
+auditor, verified 44,272 trace rows, 594,000 steps and zero errors. Original
+receipts were not modified, and this diagnostic is not a fresh build or a
+measurement of the final harness revision. Fresh execution remains distinct.

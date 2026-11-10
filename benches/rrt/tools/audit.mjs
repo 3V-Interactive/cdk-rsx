@@ -4,7 +4,7 @@ import {readFile,readdir} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {gunzipSync} from 'node:zlib';
 import {resolve,join,basename} from 'node:path';
-import {heavyArtifact,assertHeavyProfile} from './artifact.mjs';
+import {heavyArtifact,assertHeavyProfile,artifactOutputPath} from './artifact.mjs';
 import {rechainFormat} from '../support/rechain-client.mjs';
 const [runArg,buildArg,mode]=process.argv.slice(2);
 assert.ok(runArg&&buildArg,'usage: node benches/rrt/tools/audit.mjs RUN_DIR ARTIFACT_DIR [--archived-metadata]');
@@ -47,7 +47,7 @@ const executableHashes=new Set([wasmSha256,rawWasmSha256,
  manifest.canonicalBuild?.wasm_tool_sha256,manifest.blockVerifier.sha256]);
 for(const row of manifest.outputs){
  let bytes;
- try {bytes=await readFile(join(buildDir,basename(row.path)));}
+ try {bytes=await readFile(artifactOutputPath(buildDir,manifest,row,archivedMetadata));}
  catch(error){
   if(!archivedMetadata||error.code!=='ENOENT'||!executableHashes.has(row.sha256))throw error;
   omittedExecutables.push(row);continue;

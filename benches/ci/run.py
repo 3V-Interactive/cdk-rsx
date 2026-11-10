@@ -281,7 +281,7 @@ def definition_only_change(source, base, suite, other):
     allowed.update({"benches/ci/config.json"})
     # These owners test/report the SDK; their edits do not change the measured
     # product. SDK sources, compiler setup and unknown owners remain excluded.
-    tooling = ("tests/", "verification/", ".github/workflows/", "benches/ci/")
+    tooling = ("tests/", "verification/", ".github/workflows/", "benches/")
     return any(name in allowed for name in functional) and all(
         name in allowed or name.startswith(tooling) for name in functional)
 
@@ -405,6 +405,7 @@ def main(argv=None):
     started = time.monotonic()
     env = dict(os.environ)
     env.pop("LD_LIBRARY_PATH", None)
+    env.pop("RRT_PIC_SERVER_URL", None)  # --pocket-ic names the qualified executable, not an ambient viewer
     env["npm_config_cache"] = str(output / "npm-cache")
     target = args.target_dir.resolve() if args.target_dir else output / "target"
     env.update(CARGO_TARGET_DIR=str(target), TMPDIR=str(output / "temp"),
