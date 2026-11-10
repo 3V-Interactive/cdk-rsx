@@ -113,6 +113,13 @@ of old-binary KEEP compatibility or unchanged measured performance.
 
 ## Failures resolved and limits
 
+The first hosted CI run found two review-directory links hidden locally by
+empty folders left after relocation. Those links now point into root research.
+The documentation checker consults authored Git files (including new unignored
+source) so empty leftovers and ignored outputs cannot satisfy links. Seven
+link-checker regression tests pass, including fresh-directory and ignored-output
+controls. The affected 21-task static/tooling gate passed after the correction.
+
 The full native gate exposed stale benchmark encoder allocation allowances.
 Serde’s byte-vector encoding visits references and needs a larger allowance
 than decoding. Exact 500-record allowances are now 5,788,240 bytes for bulk
