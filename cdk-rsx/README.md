@@ -13,6 +13,9 @@ and [upgrade rules](docs/upgrades.md).
 [Reactor, Rechain and Takt](docs/orchestration.md) provide durable delivery,
 certified/replayable history and typed workflows as separate SDK crates.
 
+[Ashroot](ver1/crates/cdk-rsx-ashroot/README.md) adds optional typed tables,
+maintained indexes and relationships above the existing collections.
+
 [Tripwire](docs/tripwire.md) provides header-first endpoints that fetch selected
 parts of large requests into reusable buffers.
 

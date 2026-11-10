@@ -3,7 +3,7 @@ use crate::{
     api,
     model::{self, Id, Row},
 };
-use ashroot::{DeleteRule, Error, Key, Result, Text};
+use cdk_rsx_ashroot::{DeleteRule, Error, Key, Result, Text};
 
 /// Frozen source-row interpretation and common carrier helpers. Future row
 /// conversion/output bodies belong only to their version's recipe below.
@@ -144,7 +144,7 @@ impl Formatted for (u64, u64) {
         IndexKey::Pair(self.0, self.1)
     }
 }
-impl Formatted for ashroot::Desc<u64> {
+impl Formatted for cdk_rsx_ashroot::Desc<u64> {
     fn from_api(key: &api::Key) -> Result<Self> {
         Ok(Self(key.a))
     }
@@ -238,8 +238,8 @@ fn p_country(row: &Row) -> Option<u64> {
 fn p_score(row: &Row) -> Option<u64> {
     Some(model::score(row))
 }
-fn p_desc(row: &Row) -> Option<ashroot::Desc<u64>> {
-    Some(ashroot::Desc(model::score(row)))
+fn p_desc(row: &Row) -> Option<cdk_rsx_ashroot::Desc<u64>> {
+    Some(cdk_rsx_ashroot::Desc(model::score(row)))
 }
 fn p_composite(row: &Row) -> Option<(u64, u64)> {
     Some(model::composite(row))
@@ -346,8 +346,8 @@ macro_rules! spec{
     };
 }
 spec!(Zero,ZeroState,ZeroIndexes,api::table::ZERO;);
-spec!(One,OneState,OneIndexes,api::table::ONE;0:ashroot::Desc<u64> =>p_desc,ordered,0,DeleteRule::Cascade);
-spec!(Four,FourState,FourIndexes,api::table::FOUR;0:u64=>p_age,ordered,0,DeleteRule::Cascade;1:Text<24> =>p_name,ordered,0,DeleteRule::Cascade;2:u64=>p_country,ordered,0,DeleteRule::Cascade;3:ashroot::Desc<u64> =>p_desc,ordered,0,DeleteRule::Cascade);
+spec!(One,OneState,OneIndexes,api::table::ONE;0:cdk_rsx_ashroot::Desc<u64> =>p_desc,ordered,0,DeleteRule::Cascade);
+spec!(Four,FourState,FourIndexes,api::table::FOUR;0:u64=>p_age,ordered,0,DeleteRule::Cascade;1:Text<24> =>p_name,ordered,0,DeleteRule::Cascade;2:u64=>p_country,ordered,0,DeleteRule::Cascade;3:cdk_rsx_ashroot::Desc<u64> =>p_desc,ordered,0,DeleteRule::Cascade);
 
 spec!(Sparse,SparseState,SparseIndexes,api::table::SPARSE;0:u64=>model::sparse,ordered,0,DeleteRule::Cascade);
 spec!(Parents,ParentsState,ParentsIndexes,api::table::PARENTS;0:u64=>p_score,ordered,0,DeleteRule::Cascade);
@@ -356,11 +356,11 @@ spec!(Restrict,RestrictState,RestrictIndexes,api::table::RESTRICT;0:Id=>model::o
 spec!(Nullable,NullableState,NullableIndexes,api::table::NULLABLE;0:Id=>model::owner,foreign,api::table::PARENTS,DeleteRule::SetNull;1:Id=>model::car,foreign,api::table::PARENTS,DeleteRule::SetNull;2:(u64,u64)=>p_owner_score,unique,0,DeleteRule::Cascade);
 spec!(Cycle,CycleState,CycleIndexes,api::table::CYCLE;0:Id=>model::owner,foreign,api::table::CYCLE,DeleteRule::Cascade;1:Id=>model::car,foreign,api::table::CYCLE,DeleteRule::Cascade);
 spec!(Composite,CompositeState,CompositeIndexes,api::table::COMPOSITE;0:(u64,u64)=>p_composite,ordered,0,DeleteRule::Cascade);
-spec!(Owned,OwnedState,OwnedIndexes,api::table::OWNED;0:u64=>p_age,ordered,0,DeleteRule::Cascade;1:Text<24> =>p_name,ordered,0,DeleteRule::Cascade;2:u64=>p_country,ordered,0,DeleteRule::Cascade;3:ashroot::Desc<u64> =>p_desc,ordered,0,DeleteRule::Cascade);
+spec!(Owned,OwnedState,OwnedIndexes,api::table::OWNED;0:u64=>p_age,ordered,0,DeleteRule::Cascade;1:Text<24> =>p_name,ordered,0,DeleteRule::Cascade;2:u64=>p_country,ordered,0,DeleteRule::Cascade;3:cdk_rsx_ashroot::Desc<u64> =>p_desc,ordered,0,DeleteRule::Cascade);
 spec!(Migrate20,Migrate20State,Migrate20Indexes,api::table::MIG_REINDEX;0:u64=>p_score,ordered,0,DeleteRule::Cascade);
-spec!(Migrate20New,Migrate20NewState,Migrate20NewIndexes,api::table::MIG_REINDEX;0:ashroot::Desc<u64> =>p_desc,ordered,0,DeleteRule::Cascade;1:u64=>p_country,ordered,0,DeleteRule::Cascade;2:Text<24> =>p_name,unique,0,DeleteRule::Cascade);
-spec!(Migrate21,Migrate21State,Migrate21Indexes,api::table::MIG_RECODE;0:u64=>p_age,ordered,0,DeleteRule::Cascade;1:Text<24> =>p_name,ordered,0,DeleteRule::Cascade;2:u64=>p_country,ordered,0,DeleteRule::Cascade;3:ashroot::Desc<u64> =>p_desc,ordered,0,DeleteRule::Cascade);
-spec!(Migrate22,Migrate22State,Migrate22Indexes,api::table::MIG_CONSUME;0:u64=>p_age,ordered,0,DeleteRule::Cascade;1:Text<24> =>p_name,ordered,0,DeleteRule::Cascade;2:u64=>p_country,ordered,0,DeleteRule::Cascade;3:ashroot::Desc<u64> =>p_desc,ordered,0,DeleteRule::Cascade);
+spec!(Migrate20New,Migrate20NewState,Migrate20NewIndexes,api::table::MIG_REINDEX;0:cdk_rsx_ashroot::Desc<u64> =>p_desc,ordered,0,DeleteRule::Cascade;1:u64=>p_country,ordered,0,DeleteRule::Cascade;2:Text<24> =>p_name,unique,0,DeleteRule::Cascade);
+spec!(Migrate21,Migrate21State,Migrate21Indexes,api::table::MIG_RECODE;0:u64=>p_age,ordered,0,DeleteRule::Cascade;1:Text<24> =>p_name,ordered,0,DeleteRule::Cascade;2:u64=>p_country,ordered,0,DeleteRule::Cascade;3:cdk_rsx_ashroot::Desc<u64> =>p_desc,ordered,0,DeleteRule::Cascade);
+spec!(Migrate22,Migrate22State,Migrate22Indexes,api::table::MIG_CONSUME;0:u64=>p_age,ordered,0,DeleteRule::Cascade;1:Text<24> =>p_name,ordered,0,DeleteRule::Cascade;2:u64=>p_country,ordered,0,DeleteRule::Cascade;3:cdk_rsx_ashroot::Desc<u64> =>p_desc,ordered,0,DeleteRule::Cascade);
 spec!(Migrate23,Migrate23State,Migrate23Indexes,api::table::MIG_REMOVED;0:u64=>p_score,ordered,0,DeleteRule::Cascade);
 spec!(Migrate24,Migrate24State,Migrate24Indexes,api::table::MIG_CHILD;0:Id=>model::owner,foreign,api::table::MIG_REINDEX,DeleteRule::Restrict);
 spec!(Migrate25,Migrate25State,Migrate25Indexes,api::table::MIG_NEW;);

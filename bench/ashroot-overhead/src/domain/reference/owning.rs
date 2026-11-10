@@ -70,7 +70,7 @@ impl Value for OwnedRow {
     fn base(&self) -> &Row {
         &self.base
     }
-    fn from_input(row: &api::Row, payload: &[u8]) -> ashroot::Result<Self> {
+    fn from_input(row: &api::Row, payload: &[u8]) -> cdk_rsx_ashroot::Result<Self> {
         Ok(Self::new(Row::from_input(row)?, payload))
     }
     fn body(&self, out: &mut api::Outcome) {

@@ -1,4 +1,4 @@
-use ashroot::{Key,Text};
+use cdk_rsx_ashroot::{Key,Text};
 fn field<K:Key>(state:&mut u64,value:K){let mut bytes=vec![0;K::WIDTH];value.encode(&mut bytes);for b in bytes{*state=state.wrapping_mul(0x100000001b3).wrapping_add(u64::from(b));}}
 fn base<const N:usize>(parent:Option<u64>)->u64{let mut s=0xcbf29ce484222325;let seed=17u64;
  field(&mut s,seed);field(&mut s,999u64);field(&mut s,17u32);field(&mut s,Text::<N>::new("r0000011").unwrap());

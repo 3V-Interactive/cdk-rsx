@@ -11,7 +11,7 @@
 "relationship-delete/kani/grouped_rows.rs" = "ae08a5b1a6beb71cdbbf31f9db8eff9dddb63c970d250a0ee42914a2de663fec"
 "relationship-delete/kani/support.rs" = "b189a1c9d47a24129400d3311f9eb619af258761bcb5d3ccabd0f72d78312d95"
 "relationship-delete/kani/transition.rs" = "436c4d6f64a6fc5c47848377c4155f318d4035a466f4cd3d63f554d91856628f"
-"relationship-delete/native/client.rs" = "f192fa61536384b44a03f6c9a5dd739093d4ef4a58308e815d2017a0a280650c"
+"relationship-delete/native/client.rs" = "3ff1581260fb2511deb37587553a670c5ad50681c170574a8e091bdfe76bdd9e"
 
 [suites.relationship-delete-null-step-research]
 "proofs::actual_second_null_intent_preserves_frontier_union" = ["relationship-delete/kani/transition.rs::actual_second_null_intent_preserves_frontier_union"]

@@ -1,5 +1,5 @@
 //! Physical providers are restored before any owning domain bindings.
-use ashroot::{Error, Result};
+use cdk_rsx_ashroot::{Error, Result};
 use cdk_rsx_store::Store;
 
 #[cfg(all(any(feature = "hylix", feature = "minima"), target_family = "wasm"))]
@@ -12,7 +12,7 @@ type Physical = cdk_rsx_platform::memory::VecMemory;
 
 #[derive(Clone)]
 pub(super) struct Resources {
-    pub database: ashroot::backend::Resources,
+    pub database: cdk_rsx_ashroot::backend::Resources,
     #[cfg(feature = "minima")]
     pub root: cdk_rsx_engine_minima::Root,
 }
@@ -71,7 +71,7 @@ fn attach_minima(
 ) -> Result<(Store, Resources)> {
     let root = arena.root();
     let provider = std::rc::Rc::new(std::cell::RefCell::new(arena));
-    let database = ashroot::backend::Resources::minima(root.clone(), provider.clone())?;
+    let database = cdk_rsx_ashroot::backend::Resources::minima(root.clone(), provider.clone())?;
     Ok((
         store,
         Resources {

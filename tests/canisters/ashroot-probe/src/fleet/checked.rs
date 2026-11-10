@@ -3,14 +3,14 @@ use crate::{
     api::{Row, Snapshot},
     fleet::memory::*,
 };
-use ashroot::{Database, Limits, Result, backend::Resources, key::Desc};
+use cdk_rsx_ashroot::{Database, Limits, Result, backend::Resources, key::Desc};
 #[cfg(feature = "mixed")]
 use cdk_rsx_collections::hylix::ownership;
 use cdk_rsx_store::{Access, Detached, ModuleRef, Scope, binding::Service};
 use core::ops::Bound;
 use std::rc::Rc;
 const MAX_ROWS: usize = 1024;
-pub type Memory = ashroot::Memory<Fleet>;
+pub type Memory = cdk_rsx_ashroot::Memory<Fleet>;
 pub fn create<'a>(scope: &Scope<'a>, resources: &Resources) -> Result<Detached<'a, Memory>> {
     Database::<Fleet>::create(scope, resources)
 }
@@ -86,7 +86,7 @@ impl<A: Access> View<'_, A> {
     pub fn page(&self, table: u8, after: Option<u64>, limit: u16) -> Result<Vec<(u64, Row)>> {
         let limit = usize::from(limit);
         if limit > 256 {
-            return Err(ashroot::Error::Limit);
+            return Err(cdk_rsx_ashroot::Error::Limit);
         }
         match table {
             0 => row_page!(self, People, after, limit, plain),
@@ -107,7 +107,7 @@ impl<A: Access> View<'_, A> {
             4 => row_page!(self, Tags, after, limit, plain),
             #[cfg(feature = "v3")]
             5 => row_page!(self, Receipts, after, limit, plain),
-            _ => Err(ashroot::Error::InvalidKey),
+            _ => Err(cdk_rsx_ashroot::Error::InvalidKey),
         }
     }
     pub fn index_page(
@@ -119,7 +119,7 @@ impl<A: Access> View<'_, A> {
     ) -> Result<Vec<(u64, u64, u64)>> {
         let limit = usize::from(limit);
         if limit > 256 {
-            return Err(ashroot::Error::Limit);
+            return Err(cdk_rsx_ashroot::Error::Limit);
         }
         match (table, index) {
             (0, 0) => self.probe.db.read::<People, _>(self.access, |view| {
@@ -168,7 +168,7 @@ impl<A: Access> View<'_, A> {
             (5, 0) => scalar_page!(self, Receipts, ReceiptPass, after, limit),
             #[cfg(feature = "v3")]
             (5, 1) => scalar_page!(self, Receipts, ReceiptTag, after, limit),
-            _ => Err(ashroot::Error::InvalidKey),
+            _ => Err(cdk_rsx_ashroot::Error::InvalidKey),
         }
     }
     fn all_rows(&self, table: u8) -> Result<Vec<(u64, Row)>> {
@@ -182,7 +182,7 @@ impl<A: Access> View<'_, A> {
             after = rows.last().map(|(id, _)| *id);
             all.extend(rows);
             if all.len() > MAX_ROWS {
-                return Err(ashroot::Error::Limit);
+                return Err(cdk_rsx_ashroot::Error::Limit);
             }
         }
         Ok(all)
@@ -198,7 +198,7 @@ impl<A: Access> View<'_, A> {
             after = rows.last().copied();
             all.extend(rows);
             if all.len() > MAX_ROWS {
-                return Err(ashroot::Error::Limit);
+                return Err(cdk_rsx_ashroot::Error::Limit);
             }
         }
         Ok(all)
@@ -274,7 +274,7 @@ macro_rules! put {
                 .db
                 .upsert::<$table>($this.access, $id, $row)
                 .map(|_| ()),
-            _ => Err(ashroot::Error::InvalidKey),
+            _ => Err(cdk_rsx_ashroot::Error::InvalidKey),
         }
     };
 }
@@ -341,7 +341,7 @@ impl View<'_, Scope<'_>> {
             }
             #[cfg(feature = "v3")]
             5 => put!(self, Receipts, id, row, mode),
-            _ => Err(ashroot::Error::InvalidKey),
+            _ => Err(cdk_rsx_ashroot::Error::InvalidKey),
         }
     }
     pub fn insert(&self, table: u8, id: u64, row: Row) -> Result<()> {
@@ -358,7 +358,7 @@ impl View<'_, Scope<'_>> {
         mode: u8,
         rows: Vec<(u64, Row)>,
         max: u16,
-    ) -> core::result::Result<ashroot::BatchCounts, ashroot::BatchError<u64>> {
+    ) -> core::result::Result<cdk_rsx_ashroot::BatchCounts, cdk_rsx_ashroot::BatchError<u64>> {
         macro_rules! run {
             ($rows:expr) => {{
                 let mut rows = $rows;
@@ -378,10 +378,10 @@ impl View<'_, Scope<'_>> {
                         &mut rows,
                         usize::from(max),
                     ),
-                    _ => Err(ashroot::BatchError {
+                    _ => Err(cdk_rsx_ashroot::BatchError {
                         completed: Default::default(),
                         key: None,
-                        error: ashroot::Error::InvalidKey,
+                        error: cdk_rsx_ashroot::Error::InvalidKey,
                     }),
                 }
             }};
@@ -400,7 +400,7 @@ impl View<'_, Scope<'_>> {
         table: u8,
         id: u64,
         limits: Limits,
-    ) -> Result<ashroot::RemoveOutcome> {
+    ) -> Result<cdk_rsx_ashroot::RemoveOutcome> {
         match table {
             0 => self
                 .probe
@@ -429,7 +429,7 @@ impl View<'_, Scope<'_>> {
                 .probe
                 .db
                 .remove_with_effects::<Receipts>(self.access, id, limits),
-            _ => Err(ashroot::Error::InvalidKey),
+            _ => Err(cdk_rsx_ashroot::Error::InvalidKey),
         }
     }
     pub fn remove(&self, table: u8, id: u64, limits: Limits) -> Result<usize> {
@@ -440,7 +440,7 @@ impl View<'_, Scope<'_>> {
     }
     pub fn seed_range(&self, start: u32, count: u16) -> Result<()> {
         if count > 256 || start == 0 {
-            return Err(ashroot::Error::Limit);
+            return Err(cdk_rsx_ashroot::Error::Limit);
         }
         for id in u64::from(start)..u64::from(start) + u64::from(count) {
             self.insert(
@@ -494,10 +494,10 @@ impl View<'_, Scope<'_>> {
     }
     pub fn seed(&self, count: u32) -> Result<()> {
         if count == 0 || count as usize > MAX_ROWS {
-            return Err(ashroot::Error::Limit);
+            return Err(cdk_rsx_ashroot::Error::Limit);
         }
         if !self.page(0, None, 1)?.is_empty() {
-            return Err(ashroot::Error::DuplicatePrimary);
+            return Err(cdk_rsx_ashroot::Error::DuplicatePrimary);
         }
         let mut start = 1;
         while start <= count {

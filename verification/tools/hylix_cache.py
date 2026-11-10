@@ -343,7 +343,7 @@ def native():
     (output / 'metadata.exit').write_text(str(metadata.returncode) + '\n')
     kani.require(metadata.returncode == 0, 'Native SDK locked metadata failed: ' + metadata.stderr)
     graph = json.loads(metadata.stdout)
-    dependencies = native_sdk.dependency_snapshot(graph, SDK)
+    dependencies = native_sdk.dependency_snapshot(graph, SDK, package='cdk-rsx-engine-hylix')
     sealed = {name: kani.sha(output / name) for name in ('metadata.stdout', 'metadata.stderr', 'metadata.exit')}
 
     def unchanged():
@@ -353,7 +353,7 @@ def native():
         native_witness.executable_hash(cargo, binaries['cargo']['sha256'])
         kani.require(all(run_receipt.regular(Path(path)) and kani.sha(Path(path)) == digest
                          for path, digest in env_sources.items()), 'Native cache environment source changed')
-        kani.require(native_sdk.dependency_snapshot(graph, SDK) == dependencies,
+        kani.require(native_sdk.dependency_snapshot(graph, SDK, package='cdk-rsx-engine-hylix') == dependencies,
                      'Native cache registry dependency changed')
         kani.require(all(run_receipt.regular(output / name) and kani.sha(output / name) == digest
                          for name, digest in sealed.items()), 'Earlier native cache artifact changed')
@@ -406,7 +406,7 @@ def audit_native(output, metadata, seal):
     data = json.loads((output / 'native.json').read_text())
     validate_native_declaration(metadata, data, cargo, env, sources)
     graph = json.loads((output / 'metadata.stdout').read_text())
-    deps = native_sdk.dependency_snapshot(graph, SDK)
+    deps = native_sdk.dependency_snapshot(graph, SDK, package='cdk-rsx-engine-hylix')
     kani.require(data['dependencies'] == deps and record['external'] == {**deps, **sources,
                  compiler['path']: compiler['sha256'], str(cargo): metadata['binaries']['cargo']['sha256']},
                  'Native cache external input closure differs')

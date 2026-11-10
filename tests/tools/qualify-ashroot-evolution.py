@@ -87,7 +87,7 @@ def main():
                    "--manifest-path", ROOT / "tests/canisters/ashroot-probe/Cargo.toml",
                    "--package", "ashroot-probe-canister", "--out-dir", output / "artifacts" / name,
                    "--name", "probe", "--offline", "--locked",
-                   "--generated-dir", ROOT / "ashroot/tmp", "--generated-dir", ROOT / "tests/tmp",
+                   "--generated-dir", ROOT / "tests/tmp",
                    "--source-file",ROOT / "cdk-rsx/docs/convention.md",
                    "--source-file",ROOT / "cdk-rsx/docs/upgrades.md",
                    "--source-file",ROOT / "cdk-rsx/AGENTS.md"]

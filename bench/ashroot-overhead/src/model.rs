@@ -1,5 +1,5 @@
 //! Identical physical rows/projections for direct and checked implementations.
-use ashroot::{Error, Key, PrimaryKey, Result, Text};
+use cdk_rsx_ashroot::{Error, Key, PrimaryKey, Result, Text};
 use core::{
     cmp::Ordering,
     ops::{Deref, DerefMut},
@@ -78,7 +78,7 @@ unsafe impl PrimaryKey for Id {
     const MAX: Self = Self(u64::MAX);
 }
 
-ashroot::record! {
+cdk_rsx_ashroot::record! {
     #[repr(C)]
     pub struct Record {
         pub age:u64,

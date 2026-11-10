@@ -8,7 +8,7 @@ from rust_source import complete_item
 ROOT=kani.ROOT
 PROOFS=ROOT/'verification/proofs/ashroot-adapters'
 MANIFEST=Path(__file__).with_suffix('.toml')
-ASH=ROOT/'ashroot';SDK=ROOT/'cdk-rsx/ver1'
+ASH=ROOT/'cdk-rsx/ver1/crates/cdk-rsx-ashroot';SDK=ROOT/'cdk-rsx/ver1'
 NATIVE=ASH/'src/backend/native.rs';BACKEND=ASH/'src/backend/mod.rs'
 COLLECTIONS=SDK/'crates/cdk-rsx-collections/src/nyxus/collections.rs'
 DATA=SDK/'crates/cdk-rsx-engine-nyxus/src/data.rs'
@@ -50,7 +50,7 @@ def inputs(native=False):
   *[p for p in PROOFS.rglob('*') if p.is_file()]]
  if native:
   paths+=[ROOT/'tools/env.sh',SDK/'tools/env.sh']
-  paths+=[ROOT/name for name in kani.git(ROOT,'ls-files','ashroot').splitlines()]
+  paths+=[ROOT/name for name in kani.git(ROOT,'ls-files','cdk-rsx/ver1/crates/cdk-rsx-ashroot').splitlines()]
   paths+=[ROOT/'cdk-rsx'/name for name in kani.git(ROOT/'cdk-rsx','ls-files','ver1').splitlines()]
  return list(dict.fromkeys(paths))
 def snapshot(native=False):
@@ -174,7 +174,7 @@ def physical_stage(output,files,native=False):
   if path.is_dir():require(not path.is_symlink() and any(n.startswith(rel+'/') for n in source),'unlisted authored source directory: '+rel)
   else:require(rel in source or rel in generated,'unlisted authored source/build/config: '+rel);regular(path,output)
  for name in source:regular(output/name,output)
- configuration(ASH if native else output,kani.TEMP/('product-cargo-home' if native else 'ashroot-adapters-kani-cargo-home'))
+ configuration(ASH if native else output,kani.TEMP/('product-cargo-home' if native else 'ashroot-adapters-kani-cargo-home'),allowed=[SDK/'.cargo/config.toml'] if native else ())
 
 def verify_stage(output,suite):
  files,_=canonical(suite);manifest();physical_stage(output,files)
@@ -302,7 +302,7 @@ def provisioned():
  return {'product_rustup':{'path':str(bridge),'target':str(expected.resolve(strict=True))}}
 
 def physical_native():
- for root,repo,prefix,omit in ((ASH,ROOT,'ashroot',None),(SDK,ROOT/'cdk-rsx','ver1',SDK/'.rustup')):
+ for root,repo,prefix,omit in ((ASH,ROOT,'cdk-rsx/ver1/crates/cdk-rsx-ashroot',None),(SDK,ROOT/'cdk-rsx','ver1',SDK/'.rustup')):
   expected={str(Path(n).relative_to(prefix)) for n in kani.git(repo,'ls-files',prefix).splitlines()}
   actual={str(p.relative_to(root)) for p in root.rglob('*') if (p.is_file() or p.is_symlink()) and p!=omit}
   require(actual==expected,'physical SDK/application authored population changed')
@@ -317,7 +317,7 @@ def native_environment(output,compiler):
 
 def native_commands(cargo):
  base=['--manifest-path',str(ASH/'Cargo.toml'),'--locked','--offline']
- build=[str(cargo),'test',*base,'--target',kani.PIN['target'],'--all-features','--no-run','--message-format=json']
+ build=[str(cargo),'test',*base,'--package','cdk-rsx-ashroot','--target',kani.PIN['target'],'--all-features','--no-run','--message-format=json']
  for target in sorted({t for t,_ in NATIVE_CASES}):build+=['--test',target]
  return {'version':[str(cargo),'--version'],'metadata':[str(cargo),'metadata',*base,'--format-version','1'],'build':build}
 
@@ -326,7 +326,7 @@ def native_artifacts(output):
  for name in {t for t,_ in NATIVE_CASES}:
   found=[r for r in rows if r.get('reason')=='compiler-artifact' and r.get('executable') and r.get('manifest_path')==str(ASH/'Cargo.toml')
    and r['target']['name']==name and r['target']['src_path']==str(ASH/'tests'/(name+'.rs')) and r['target']['kind']==['test'] and r['profile']['test'] is True]
-  require(len(found)==1,'native exact artifact missing: '+name);path=Path(found[0]['executable']);base=output/'target'/kani.PIN['target']/'debug/build/ashroot'
+  require(len(found)==1,'native exact artifact missing: '+name);path=Path(found[0]['executable']);base=output/'target'/kani.PIN['target']/'debug/build/cdk-rsx-ashroot'
   require(path.is_relative_to(base),'native artifact leaves owned content target');parts=path.relative_to(base).parts
   require(len(parts)==3 and re.fullmatch('[0-9a-f]{16}',parts[0]) and parts[1]=='out' and parts[2]==name+'-'+parts[0],'native content-fingerprint layout differs')
   artifacts[name]=path

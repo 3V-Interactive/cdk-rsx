@@ -67,7 +67,7 @@ callback producers, independently of full Wasm origin. Main-batch candidate.
 
 ## U2: one exact Ashroot replace delta
 
-[Change/project/apply](../../../../ashroot/src/index.rs) (102–108, 210–228)
+[Change/project/apply](https://github.com/Neutrinomic/cdk-rsx-harness/blob/12e033d5fc4dc3d972c3b60a8773326428905b2b/ashroot/src/index.rs) (102–108, 210–228)
 is a smaller next exported contract than the whole callback planner.
 `apply` skips equal old/new projections, removes the exact old pair when present
 and inserts the exact new pair when present. The ordered-index implementations
@@ -92,7 +92,7 @@ operation trace/count or strict erased-body control: remove+reinsert can preserv
 the same final set, so a set-only oracle cannot detect the extra work. Follow
 with unique-key preparation and two-row key swaps under batch validation.
 
-The [database mutation path](../../../../ashroot/src/database.rs) (777–864)
+The [database mutation path](https://github.com/Neutrinomic/cdk-rsx-harness/blob/12e033d5fc4dc3d972c3b60a8773326428905b2b/ashroot/src/database.rs) (777–864)
 separates preparation from `gate.begin()` and maintenance. Its two actual
 backend paths have different borrowing/preparation premises. `PREPARE_IN_WRITE`
 and the self-FK exception must remain visible. Publication failures trap; a
@@ -105,7 +105,7 @@ backend/Store contracts and exact custom-index author obligations.
 
 ## U3: full planner, in explicit stages
 
-The [actual planner](../../../../ashroot/src/planner.rs) (50–178) scans roots,
+The [actual planner](https://github.com/Neutrinomic/cdk-rsx-harness/blob/12e033d5fc4dc3d972c3b60a8773326428905b2b/ashroot/src/planner.rs) (50–178) scans roots,
 uses a visited set, enumerates incoming relationships through a callback, stores
 a sticky refusal and filters nullable edits against the eventual deletion set.
 Existing checked `admit`/`charge` contracts are producers, not a proof of these

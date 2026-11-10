@@ -30,7 +30,7 @@ The domain's version policies capture the complete production version file and
 shared fixture row definition, with explicit engine/configuration inputs. Root
 converters only delegate opaque children. The extra handwritten control and
 feature matrix are qualification machinery; an application needs its own domain
-view and the versions it actually supports. See the [convention](../../../ashroot/docs/convention.md)
+view and the versions it actually supports. See the [convention](../../../cdk-rsx/docs/ashroot/convention.md)
 for the placement and authoring obligations.
 
 This fixture owns four private table modules. The default selects Nyxus for all
@@ -190,7 +190,7 @@ that exact platform refusal, allows 100 normal scheduler rounds and retries the
 same upgrade at most three times. It preserves rate limits and application data;
 all other upgrade errors propagate immediately. Ordinary captured update costs
 remain separate from these lifecycle retries. The
-[recorded qualification](../../../ashroot/research/2026-11-02-design/100-qualification.md)
+[recorded qualification](../../../research/experiments/ashroot/2026-11-02-design/100-qualification.md)
 preserves the original quota-limited attempt and the successful rerun.
 
 ## Fresh-generation V3 evolution and sustained operations

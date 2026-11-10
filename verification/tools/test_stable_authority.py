@@ -126,7 +126,11 @@ class StableAuthorityAdmission(unittest.TestCase):
             home.mkdir(parents=True)
             (home / 'Cargo.toml').write_text('package')
             (home / 'data.txt').write_text('compile-time data')
-            graph = {'packages': [{'manifest_path': str(home / 'Cargo.toml')}]}
+            project = Path(directory) / 'project'
+            graph = {'packages': [{'id': 'project', 'manifest_path': str(project / 'Cargo.toml')},
+                                  {'id': 'dependency', 'manifest_path': str(home / 'Cargo.toml')}],
+                     'resolve': {'nodes': [{'id': 'project', 'deps': [{'pkg': 'dependency'}]},
+                                            {'id': 'dependency', 'deps': []}]}}
             before = subject.native_sdk.dependency_snapshot(graph, Path(directory) / 'project')
             self.assertIn(str(home / 'data.txt'), before)
             (home / 'data.txt').write_text('changed')

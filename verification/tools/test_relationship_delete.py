@@ -130,7 +130,7 @@ class AdmissionTests(unittest.TestCase):
                      'observe_erased(gate,&self.handles);', 'observe_old_removed(gate,&self.handles);'):
             self.assertEqual(body.count(call), 1)
             body = body.replace('        ' + call + '\n', '')
-        original = lane.complete_item((lane.ROOT / 'ashroot/src/database.rs').read_text(), '    fn delete(')
+        original = lane.complete_item((lane.ROOT / 'cdk-rsx/ver1/crates/cdk-rsx-ashroot/src/database.rs').read_text(), '    fn delete(')
         original = original[original.index('let changes = if plan.nullifies().is_empty()'):original.rfind('}')]
         original = original.replace('std::collections::BTreeSet<_>', 'Vec<_>').replace('Child::<D>::', 'Child::')
         self.assertEqual(body, original)
@@ -480,8 +480,8 @@ class AdmissionTests(unittest.TestCase):
         output = self.project(canonical)
         root = self.temp / 'factory'
         sdk = root / 'cdk-rsx'
-        write(root / 'ashroot/Cargo.toml', '[package]\nname="private-test-ashroot"\n')
-        write(root / 'ashroot/src/lib.rs', '// private fixture')
+        write(root / 'cdk-rsx/ver1/crates/cdk-rsx-ashroot/Cargo.toml', '[package]\nname="private-test-ashroot"\n')
+        write(root / 'cdk-rsx/ver1/crates/cdk-rsx-ashroot/src/lib.rs', '// private fixture')
         write(sdk / 'ver1/crates/private/Cargo.toml', '[package]\nname="private-test-sdk"\n')
         write(sdk / 'ver1/crates/private/src/lib.rs', '// private SDK fixture')
         compiler = self.temp / 'rustup/toolchains/test/bin/rustc'
@@ -489,8 +489,8 @@ class AdmissionTests(unittest.TestCase):
         write(compiler.with_name('cargo'), 'synthetic Cargo fixture')
         write(compiler.parent.parent / 'lib/sysroot', 'synthetic sysroot fixture')
         (sdk / 'ver1/.rustup').symlink_to(compiler.parents[3], target_is_directory=True)
-        tracked = {root: 'ashroot/Cargo.toml\nashroot/src/lib.rs',
-                   sdk: 'ver1/crates/private/Cargo.toml\nver1/crates/private/src/lib.rs'}
+        tracked = {root: 'cdk-rsx/ver1/crates/cdk-rsx-ashroot/Cargo.toml\ncdk-rsx/ver1/crates/cdk-rsx-ashroot/src/lib.rs',
+                   sdk: 'ver1/crates/private/Cargo.toml\nver1/crates/private/src/lib.rs\nver1/crates/cdk-rsx-ashroot/Cargo.toml\nver1/crates/cdk-rsx-ashroot/src/lib.rs'}
         self.mock(lane, 'ROOT', new=root)
         self.mock(lane, 'native_staged', return_value=canonical)
         self.mock(lane.kani, 'git', side_effect=lambda repo, *args: tracked[repo])
@@ -538,7 +538,7 @@ class AdmissionTests(unittest.TestCase):
     def test_native_minimal_private_sdk_runs_real_physical_guard(self):
         output, data, record = self.native_fixture()
         self.native_audit(output, record, data)
-        for path in (lane.ROOT / 'ashroot/build.rs', lane.ROOT / 'cdk-rsx/ver1/crates/private/unlisted.pyc', output / 'src/unlisted.rs'):
+        for path in (lane.ROOT / 'cdk-rsx/ver1/crates/cdk-rsx-ashroot/build.rs', lane.ROOT / 'cdk-rsx/ver1/crates/private/unlisted.pyc', output / 'src/unlisted.rs'):
             write(path, 'unlisted input')
             with self.subTest(path=path), self.assertRaises(RuntimeError): lane.native_physical(output)
             path.unlink()

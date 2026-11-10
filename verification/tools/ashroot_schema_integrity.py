@@ -8,7 +8,7 @@ from rust_source import complete_item
 ROOT=kani.ROOT
 PROOFS=ROOT/'verification/proofs/ashroot-schema-integrity'
 MANIFEST=Path(__file__).with_suffix('.toml')
-SOURCES={n:ROOT/'ashroot/src'/n for n in ('migration.rs','index.rs','schema.rs','database.rs','lib.rs','planner.rs')}
+SOURCES={n:ROOT/'cdk-rsx/ver1/crates/cdk-rsx-ashroot/src'/n for n in ('migration.rs','index.rs','schema.rs','database.rs','lib.rs','planner.rs')}
 SUITES={n:'proofs::'+h for n,h in (
  ('rebuild','actual_rebuild_exact_traversal'),('traversal','exact_lower_traversal_and_refusal'),
  ('validate','actual_rebuild_then_deferred_validation'),('late-target','actual_late_target_construction_and_lookup_refusal'),
@@ -26,7 +26,7 @@ PREFIX='ashroot-schema-integrity-'
 def require(ok,msg):kani.require(ok,'Ashroot schema integrity: '+msg)
 def digest(b):return hashlib.sha256(b.encode() if isinstance(b,str) else b).hexdigest()
 def inputs():
- return [*sorted((ROOT/'ashroot/src').rglob('*.rs')),*[p for p in (ROOT/'verification/tools').rglob('*') if p.suffix in ('.py','.toml','.patch','.nix') and p.is_file()],*sorted(p for p in PROOFS.rglob('*') if p.is_file())]
+ return [*sorted((ROOT/'cdk-rsx/ver1/crates/cdk-rsx-ashroot/src').rglob('*.rs')),*[p for p in (ROOT/'verification/tools').rglob('*') if p.suffix in ('.py','.toml','.patch','.nix') and p.is_file()],*sorted(p for p in PROOFS.rglob('*') if p.is_file())]
 def snapshot():return {str(p.relative_to(ROOT)):kani.sha(p) for p in inputs()}
 def manifest():
  data=tomllib.loads(MANIFEST.read_text());physical={str(p.relative_to(ROOT/'verification/proofs')):p for p in PROOFS.rglob('*') if p.is_file() or p.is_symlink()}
@@ -225,19 +225,19 @@ NATIVE_SCOPE=('Six actual full native Nyxus Ashroot migration cases, including r
  'all rebuilt reverse indexes, changed/sparse/missing foreign parents, zero/double sink and late unique traps, '
  'reordered/added/seeded/removed tables and relationships followed by actual Restrict/removal. '
  'Finite executable complement, not a formal physical backend/IC rollback theorem.')
-ASH=ROOT/'ashroot'
+ASH=ROOT/'cdk-rsx/ver1/crates/cdk-rsx-ashroot'
 def native_snapshot():
  paths=inputs()+[ROOT/'tools/env.sh',ROOT/'cdk-rsx/ver1/tools/env.sh']
- for repo,prefix in ((ROOT,'ashroot'),(ROOT/'cdk-rsx','ver1')):paths += [repo/n for n in kani.git(repo,'ls-files',prefix).splitlines()]
+ for repo,prefix in ((ROOT,'cdk-rsx/ver1/crates/cdk-rsx-ashroot'),(ROOT/'cdk-rsx','ver1')):paths += [repo/n for n in kani.git(repo,'ls-files',prefix).splitlines()]
  return {str(p.relative_to(ROOT)):kani.sha(p) for p in dict.fromkeys(paths)}
 def native_commands(cargo):
  base=['--manifest-path',str(ASH/'Cargo.toml'),'--locked','--offline']
  return {'version':[str(cargo),'--version'],'metadata':[str(cargo),'metadata',*base,'--format-version','1'],
-  'build':[str(cargo),'test',*base,'--target',kani.PIN['target'],'--all-features','--no-run','--message-format=json','--test','migrations']}
+  'build':[str(cargo),'test',*base,'--package','cdk-rsx-ashroot','--target',kani.PIN['target'],'--all-features','--no-run','--message-format=json','--test','migrations']}
 def native_artifact(out):
  rows=[json.loads(line) for line in (out/'build.stdout').read_text().splitlines()]
  found=[r for r in rows if r.get('reason')=='compiler-artifact' and r.get('executable') and r.get('manifest_path')==str(ASH/'Cargo.toml') and r['target']['name']=='migrations' and r['target']['src_path']==str(ASH/'tests/migrations.rs') and r['target']['kind']==['test'] and r['profile']['test'] is True]
- require(len(found)==1,'native exact migrations artifact missing');p=Path(found[0]['executable']);base=out/'target'/kani.PIN['target']/'debug/build/ashroot'
+ require(len(found)==1,'native exact migrations artifact missing');p=Path(found[0]['executable']);base=out/'target'/kani.PIN['target']/'debug/build/cdk-rsx-ashroot'
  require(p.is_relative_to(base),'native artifact leaves owned target');parts=p.relative_to(base).parts
  require(len(parts)==3 and re.fullmatch('[0-9a-f]{16}',parts[0]) and parts[1]=='out' and parts[2]=='migrations-'+parts[0],'native content-fingerprint layout differs');return p
 @native_helpers.controlled

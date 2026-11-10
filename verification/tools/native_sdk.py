@@ -48,16 +48,44 @@ def native_environment(output, compiler):
 
 
 
-def dependency_snapshot(metadata, project):
+def dependency_snapshot(metadata, project, *, package=None):
+    """Capture external sources reachable from the selected native package.
+
+    Cargo metadata also describes unrelated workspace members. Their private
+    path dependencies are not inputs to this package's native tests. Virtual
+    workspace callers name the package explicitly, matching their build command.
+    """
+    project = project.resolve()
+    packages = {item['id']: item for item in metadata['packages']}
+    nodes = {item['id']: item for item in metadata['resolve']['nodes']}
+    kani.require(len(packages) == len(metadata['packages'])
+                 and len(nodes) == len(metadata['resolve']['nodes']),
+                 'Duplicate native dependency package/node identity')
+    roots = [identifier for identifier, item in packages.items()
+             if ((Path(item['manifest_path']).resolve().parent == project) if package is None
+                 else (item['name'] == package
+                       and Path(item['manifest_path']).resolve().parent.is_relative_to(project)))]
+    kani.require(len(roots) == 1, 'Native dependency snapshot requires one selected project package')
+    pending, reachable = roots[:], set()
+    while pending:
+        identifier = pending.pop()
+        if identifier in reachable:
+            continue
+        kani.require(identifier in packages and identifier in nodes,
+                     'Native resolved dependency lacks package/node metadata')
+        reachable.add(identifier)
+        pending.extend(item['pkg'] for item in nodes[identifier]['deps'])
     result = {}
     sdk = (ROOT / 'cdk-rsx').resolve()
     registry = (kani.TEMP / 'product-cargo-home/registry/src').resolve()
-    for package in metadata['packages']:
-        directory = Path(package['manifest_path']).resolve().parent
-        if directory == project.resolve() or directory.is_relative_to(sdk): continue
+    for identifier in sorted(reachable):
+        directory = Path(packages[identifier]['manifest_path']).resolve().parent
+        if identifier in roots or directory.is_relative_to(sdk):
+            continue
         kani.require(directory.is_relative_to(registry), 'Native dependency leaves the private recorded source tree')
         for path in sorted(directory.rglob('*')):
             kani.require(not path.is_symlink(), 'Symlinked native dependency input')
-            if path.is_file(): result[str(path)] = kani.sha(path)
+            if path.is_file():
+                result[str(path)] = kani.sha(path)
     kani.require(result, 'Missing native dependency source inventory')
     return result

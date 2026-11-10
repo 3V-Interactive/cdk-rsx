@@ -13,6 +13,7 @@ HISTORICAL_SDK_REPOSITORY = "https://github.com/Neutrinomic/cdk-rsx"
 RESEARCH_ENTRIES = (
     "research/README.md",
     "research/experiments/README.md",
+    "research/experiments/ashroot/README.md",
     "research/benchmarks/README.md",
     "research/benchmarks/minima/README.md",
     "research/benchmarks/minima/collections-2026-10-22.md",
@@ -48,8 +49,6 @@ def current_paths():
     paths.extend((ROOT / "verification/docs").rglob("*.md"))
     paths.extend((ROOT / "verification/proofs").rglob("*.md"))
     paths.extend((ROOT / "verification/research").rglob("*.md"))
-    paths.extend(ROOT / "ashroot" / name for name in ("README.md", "AGENTS.md"))
-    paths.extend((ROOT / "ashroot/docs").rglob("*.md"))
     paths.extend((ROOT / "bench").glob("*/README.md"))
     paths.append(ROOT / "bench/four-way/instrument/README.md")
     paths.extend(ROOT / "compression" / name for name in (

@@ -13,7 +13,7 @@ cdk_rsx_store::module_memory! {
 pub(in crate::root) fn upgrade(
     source: cdk_rsx_store::Actor<super::v1::Memory>,
     resources: &crate::domain::Resources,
-) -> ashroot::Result<cdk_rsx_store::Actor<Memory>> {
+) -> cdk_rsx_ashroot::Result<cdk_rsx_store::Actor<Memory>> {
     let config = source.read(|scope, root| Ok(root.read(scope, &super::v1::KEY)?.config))?;
     Ok(source.upgrade(
         &super::v1::KEY,

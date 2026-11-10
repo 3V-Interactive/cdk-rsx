@@ -9,7 +9,7 @@
 //! accepted (their discovery order is not part of the public contract).
 use super::ashroot_support::{self as support, POLICY};
 use crate::{MAX_STEPS, input::Input};
-use ashroot::{
+use cdk_rsx_ashroot::{
     Cascade, Database, DatabaseSpec, Error, Foreign, I0, I1, I2, I3, I4, I5, Projection,
     PutOutcome, RemoveOutcome, Restrict, Result, SetNull, TableSpec, Unique,
 };
@@ -18,7 +18,7 @@ use std::{
     collections::{BTreeMap, BTreeSet},
     ops::Bound::Unbounded,
 };
-ashroot::record! {pub struct Row {
+cdk_rsx_ashroot::record! {pub struct Row {
     pub a:u64,pub a_set:bool,pub b:u64,pub b_set:bool,pub r:u64,pub r_set:bool,
     pub x:u64,pub x_set:bool,pub y:u64,pub y_set:bool,pub code:u64,pub pair:bool
 }}
@@ -32,9 +32,9 @@ struct Code;
 unsafe impl TableSpec for Nodes {
     type Key = u64;
     type Row = Row;
-    type Backend = ashroot::backend::Nyxus;
+    type Backend = cdk_rsx_ashroot::backend::Nyxus;
     type Position = I0;
-    type Indexes = ashroot::list![Foreign<A,Nodes,Cascade>,Foreign<B,Nodes,Cascade>,Foreign<R,Nodes,Restrict>,Foreign<X,Nodes,SetNull>,Foreign<Y,Nodes,SetNull>,Unique<Code>];
+    type Indexes = cdk_rsx_ashroot::list![Foreign<A,Nodes,Cascade>,Foreign<B,Nodes,Cascade>,Foreign<R,Nodes,Restrict>,Foreign<X,Nodes,SetNull>,Foreign<Y,Nodes,SetNull>,Unique<Code>];
     const POLICY: [u8; 32] = POLICY;
     fn validate(r: &Row) -> Result<()> {
         if r.pair && r.x_set != r.y_set {
@@ -59,8 +59,8 @@ macro_rules! project {
 project!(A, I0, a, a_set);
 project!(B, I1, b, b_set);
 project!(R, I2, r, r_set);
-ashroot::nullable_projection! {pub X for Nodes [I3] {present:x_set,key:x,dependencies:[POLICY],}}
-ashroot::nullable_projection! {pub Y for Nodes [I4] {present:y_set,key:y,dependencies:[POLICY],}}
+cdk_rsx_ashroot::nullable_projection! {pub X for Nodes [I3] {present:x_set,key:x,dependencies:[POLICY],}}
+cdk_rsx_ashroot::nullable_projection! {pub Y for Nodes [I4] {present:y_set,key:y,dependencies:[POLICY],}}
 fn unique(r: &Row) -> (u64, u64, u64) {
     (
         if r.x_set { r.x } else { 0 },
@@ -78,13 +78,13 @@ impl Projection<Nodes> for Code {
 }
 impl DatabaseSpec for App {
     type Key = u64;
-    type Tables = ashroot::list![Nodes];
+    type Tables = cdk_rsx_ashroot::list![Nodes];
     const POLICY: [u8; 32] = POLICY;
 }
 mod root {
     use super::*;
     cdk_rsx_store::module_memory! {owner=crate::targets::ashroot_relations::root,data=(),dependencies=[POLICY];
-    pub(crate) struct Memory;pub struct Children{db:ashroot::Memory<App>}}
+    pub(crate) struct Memory;pub struct Children{db:cdk_rsx_ashroot::Memory<App>}}
     pub fn install() -> (Actor<Memory>, Database<App>) {
         let actor = Store::default()
             .install(&KEY, |s| {

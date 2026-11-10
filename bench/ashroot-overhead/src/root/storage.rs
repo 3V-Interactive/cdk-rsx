@@ -1,5 +1,5 @@
 //! Physical providers are restored before any owning domain bindings.
-use ashroot::{Error, Result};
+use cdk_rsx_ashroot::{Error, Result};
 use cdk_rsx_store::Store;
 
 #[cfg(all(any(feature = "hylix", feature = "minima"), target_family = "wasm"))]

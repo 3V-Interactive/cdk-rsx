@@ -68,25 +68,11 @@ dependencies = [
 ]
 
 [[package]]
-name = "ashroot"
-version = "0.1.0"
-dependencies = [
- "cdk-rsx-collections",
- "cdk-rsx-collections-minima",
- "cdk-rsx-engine-hylix",
- "cdk-rsx-engine-minima",
- "cdk-rsx-engine-nyxus",
- "cdk-rsx-memory-abi",
- "cdk-rsx-source-policy",
- "cdk-rsx-store",
-]
-
-[[package]]
 name = "ashroot-probe-canister"
 version = "0.1.0"
 dependencies = [
- "ashroot",
  "cdk-rsx",
+ "cdk-rsx-ashroot",
  "cdk-rsx-collections",
  "cdk-rsx-engine-hylix",
  "cdk-rsx-engine-minima",
@@ -262,6 +248,20 @@ dependencies = [
  "serde",
  "serde_json",
  "thiserror 2.0.21",
+]
+
+[[package]]
+name = "cdk-rsx-ashroot"
+version = "0.1.0"
+dependencies = [
+ "cdk-rsx-collections",
+ "cdk-rsx-collections-minima",
+ "cdk-rsx-engine-hylix",
+ "cdk-rsx-engine-minima",
+ "cdk-rsx-engine-nyxus",
+ "cdk-rsx-memory-abi",
+ "cdk-rsx-source-policy",
+ "cdk-rsx-store",
 ]
 
 [[package]]

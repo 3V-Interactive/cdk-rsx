@@ -314,10 +314,10 @@ independent original-result review. This document does not launch that work.
 [root macro.rs]: https://github.com/Neutrinomic/cdk-rsx/blob/16bbcc1f2f4a312631cad3ce74c6b2f044d09cd3/ver1/crates/cdk-rsx-macros/src/root.rs
 [SDK transient.rs]: https://github.com/Neutrinomic/cdk-rsx/blob/16bbcc1f2f4a312631cad3ce74c6b2f044d09cd3/ver1/crates/cdk-rsx/src/transient.rs
 [SDK lib.rs]: https://github.com/Neutrinomic/cdk-rsx/blob/16bbcc1f2f4a312631cad3ce74c6b2f044d09cd3/ver1/crates/cdk-rsx/src/lib.rs
-[Ashroot database.rs]: ../../../../ashroot/src/database.rs
-[Ashroot migration.rs]: ../../../../ashroot/src/migration.rs
-[native.rs]: ../../../../ashroot/src/backend/native.rs
-[stable.rs]: ../../../../ashroot/src/backend/stable.rs
-[minima.rs]: ../../../../ashroot/src/backend/minima.rs
-[planner.rs]: ../../../../ashroot/src/planner.rs
-[index.rs]: ../../../../ashroot/src/index.rs
+[Ashroot database.rs]: https://github.com/Neutrinomic/cdk-rsx-harness/blob/12e033d5fc4dc3d972c3b60a8773326428905b2b/ashroot/src/database.rs
+[Ashroot migration.rs]: https://github.com/Neutrinomic/cdk-rsx-harness/blob/12e033d5fc4dc3d972c3b60a8773326428905b2b/ashroot/src/migration.rs
+[native.rs]: https://github.com/Neutrinomic/cdk-rsx-harness/blob/12e033d5fc4dc3d972c3b60a8773326428905b2b/ashroot/src/backend/native.rs
+[stable.rs]: https://github.com/Neutrinomic/cdk-rsx-harness/blob/12e033d5fc4dc3d972c3b60a8773326428905b2b/ashroot/src/backend/stable.rs
+[minima.rs]: https://github.com/Neutrinomic/cdk-rsx-harness/blob/12e033d5fc4dc3d972c3b60a8773326428905b2b/ashroot/src/backend/minima.rs
+[planner.rs]: https://github.com/Neutrinomic/cdk-rsx-harness/blob/12e033d5fc4dc3d972c3b60a8773326428905b2b/ashroot/src/planner.rs
+[index.rs]: https://github.com/Neutrinomic/cdk-rsx-harness/blob/12e033d5fc4dc3d972c3b60a8773326428905b2b/ashroot/src/index.rs

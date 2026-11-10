@@ -6,8 +6,8 @@ import creusot, creusot_report, run_receipt
 from rust_source import complete_item
 ROOT = creusot.ROOT
 PROOFS = ROOT / 'verification/proofs/index-delta/creusot'
-PRODUCT = ROOT / 'ashroot/src/index.rs'
-BACKEND = ROOT / 'ashroot/src/backend/mod.rs'
+PRODUCT = ROOT / 'cdk-rsx/ver1/crates/cdk-rsx-ashroot/src/index.rs'
+BACKEND = ROOT / 'cdk-rsx/ver1/crates/cdk-rsx-ashroot/src/backend/mod.rs'
 EXPECTED = {
     'impl_Change_K/changed_checked/proof.json': 'vc_changed_checked_K',
     'apply_checked/proof.json': 'vc_apply_checked_K',
@@ -30,7 +30,7 @@ SCOPE = ('native64; exact complete Change::changed/apply executable bodies under
 
 
 def inputs():
-    return [PRODUCT, BACKEND, ROOT / 'ashroot/src/key.rs', Path(__file__),
+    return [PRODUCT, BACKEND, ROOT / 'cdk-rsx/ver1/crates/cdk-rsx-ashroot/src/key.rs', Path(__file__),
             Path(creusot.__file__), Path(creusot_report.__file__), *run_receipt.INPUTS,
             ROOT / 'verification/tools/provider_resource.py', ROOT / 'verification/tools/platform_providers.py',
             Path(creusot.__file__).with_suffix('.toml'), *creusot.FRONTEND_PATCHES,

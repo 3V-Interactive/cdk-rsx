@@ -5,14 +5,14 @@ cdk_rsx_store::module_memory! {
     dependencies = [HYLIX_CONTRACT];
     pub struct Memory;
     pub struct Children {
-        pub(in crate::root) fleet: ashroot::Memory<crate::fleet::memory::v2::Fleet>,
+        pub(in crate::root) fleet: cdk_rsx_ashroot::Memory<crate::fleet::memory::v2::Fleet>,
     }
 }
 
 pub(in crate::root) fn upgrade(
     source: cdk_rsx_store::Actor<super::v1::Memory>,
-    resources: &ashroot::backend::Resources,
-) -> ashroot::Result<cdk_rsx_store::Actor<Memory>> {
+    resources: &cdk_rsx_ashroot::backend::Resources,
+) -> cdk_rsx_ashroot::Result<cdk_rsx_store::Actor<Memory>> {
     Ok(source.upgrade(
         &super::v1::KEY,
         &KEY,

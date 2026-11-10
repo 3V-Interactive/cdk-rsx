@@ -16,7 +16,7 @@ valid deletion plan does not establish its physical producer.
 **Source:** SDK [map_build.rs](https://github.com/Neutrinomic/cdk-rsx/blob/16bbcc1f2f4a312631cad3ce74c6b2f044d09cd3/ver1/crates/cdk-rsx-collections/src/hylix/map_build.rs),
 `Drain::next` lines 40–73, `build` 111–137 and `values` 142–167;
 [transform.rs](https://github.com/Neutrinomic/cdk-rsx/blob/16bbcc1f2f4a312631cad3ce74c6b2f044d09cd3/ver1/crates/cdk-rsx-collections/src/hylix/transform.rs) 17–28;
-Ashroot [stable.rs](../../../../ashroot/src/backend/stable.rs) 333–355.
+Ashroot [stable.rs](https://github.com/Neutrinomic/cdk-rsx-harness/blob/12e033d5fc4dc3d972c3b60a8773326428905b2b/ashroot/src/backend/stable.rs) 333–355.
 **Missing guarantee:** each callback consumes the next exact key/value owner;
 target allocation may reuse only exhausted source blocks; every unread source
 child remains live; the target owns every preserved child once and every removed
@@ -75,9 +75,9 @@ or free a surviving child in the collapse caller. Difficulty **medium/high**.
 
 ## 3. Hylix primary-row adapter: snapshots, transferred input and displaced owner
 
-**Source:** Ashroot [stable.rs](../../../../ashroot/src/backend/stable.rs),
+**Source:** Ashroot [stable.rs](https://github.com/Neutrinomic/cdk-rsx-harness/blob/12e033d5fc4dc3d972c3b60a8773326428905b2b/ashroot/src/backend/stable.rs),
 `get` 208–216, `put` 287–303, `edit/remove` 310–327 and backend guards 413–430;
-[database.rs](../../../../ashroot/src/database.rs), separate preflight/commit 828–869.
+[database.rs](https://github.com/Neutrinomic/cdk-rsx-harness/blob/12e033d5fc4dc3d972c3b60a8773326428905b2b/ashroot/src/database.rs), separate preflight/commit 828–869.
 **Missing guarantee:** preflight lends an inert decoded old row; refusal disposes
 only the new actual input; approval installs that exact owner and retires the
 displaced actual row once, preserving neighbors and primary/index correspondence.
@@ -102,7 +102,7 @@ Drop as actual retirement. Difficulty **medium** conditional, **high** joined.
 
 ## 4. Migration rebuild: exact traversal must establish target reverse indexes
 
-**Source:** Ashroot [migration.rs](../../../../ashroot/src/migration.rs),
+**Source:** Ashroot [migration.rs](https://github.com/Neutrinomic/cdk-rsx-harness/blob/12e033d5fc4dc3d972c3b60a8773326428905b2b/ashroot/src/migration.rs),
 `rebuild` 150–176, `Sink::store` 73–89, `HylixValues` 339–358,
 `validate_table` 771–823 and `try_migrate` validation suffix 918–934.
 **Missing guarantee:** after an exact key-preserving row transformation, fresh
@@ -126,10 +126,10 @@ reference, and a target lookup bound to old positions. Difficulty **medium**.
 
 ## 5. Reverse-index enumeration into the whole deletion frontier
 
-**Source:** [index.rs](../../../../ashroot/src/index.rs) `Foreign::incoming` 491–499
-and Cons dispatch 768–791; [database.rs](../../../../ashroot/src/database.rs)
+**Source:** [index.rs](https://github.com/Neutrinomic/cdk-rsx-harness/blob/12e033d5fc4dc3d972c3b60a8773326428905b2b/ashroot/src/index.rs) `Foreign::incoming` 491–499
+and Cons dispatch 768–791; [database.rs](https://github.com/Neutrinomic/cdk-rsx-harness/blob/12e033d5fc4dc3d972c3b60a8773326428905b2b/ashroot/src/database.rs)
 `Head::incoming` 148–172 and child recursion 489–497;
-[planner.rs](../../../../ashroot/src/planner.rs) 88–172.
+[planner.rs](https://github.com/Neutrinomic/cdk-rsx-harness/blob/12e033d5fc4dc3d972c3b60a8773326428905b2b/ashroot/src/planner.rs) 88–172.
 **Missing guarantee:** each actual reverse entry produces exactly its table,
 index, key and rule; the frontier reaches all cascaded rows, terminates on cycles,
 and final null intents exclude rows later cascaded. Restrict is intentionally

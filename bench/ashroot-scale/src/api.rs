@@ -86,8 +86,8 @@ pub fn counter() -> u64 {
     #[cfg(target_family = "wasm")] { cdk_rsx::api::performance_counter(0) }
     #[cfg(not(target_family = "wasm"))] { 0 }
 }
-pub fn code(error: ashroot::Error) -> u8 {
-    use ashroot::Error;
+pub fn code(error: cdk_rsx_ashroot::Error) -> u8 {
+    use cdk_rsx_ashroot::Error;
     match error {
         Error::DuplicatePrimary => 1,
         Error::MissingRow => 2,
@@ -102,15 +102,15 @@ pub fn code(error: ashroot::Error) -> u8 {
 pub fn mix(digest: &mut u64, value: u64) {
     *digest = digest.wrapping_mul(0x100000001b3).wrapping_add(value);
 }
-pub fn input(request: &Request, offset: u64) -> ashroot::Result<Input> {
+pub fn input(request: &Request, offset: u64) -> cdk_rsx_ashroot::Result<Input> {
     let mut input = request.input;
-    input.seed = input.seed.checked_add(offset).ok_or(ashroot::Error::Limit)?;
+    input.seed = input.seed.checked_add(offset).ok_or(cdk_rsx_ashroot::Error::Limit)?;
     input.score = input.score.wrapping_add(offset);
     input.parent = match request.parent_mode {
         0 => None,
         1 => input.parent,
-        2 => Some(request.key.checked_add(offset).ok_or(ashroot::Error::Limit)?),
-        _ => return Err(ashroot::Error::InvalidKey),
+        2 => Some(request.key.checked_add(offset).ok_or(cdk_rsx_ashroot::Error::Limit)?),
+        _ => return Err(cdk_rsx_ashroot::Error::InvalidKey),
     };
     Ok(input)
 }

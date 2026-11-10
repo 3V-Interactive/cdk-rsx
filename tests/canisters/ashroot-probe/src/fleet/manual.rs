@@ -14,7 +14,7 @@ compile_error!(
 );
 
 use crate::api::{Row, Snapshot};
-use ashroot::{
+use cdk_rsx_ashroot::{
     DeleteRule, Error, Limits, Result, RowId,
     backend::Resources,
     key::Desc,
@@ -380,10 +380,10 @@ impl View<'_, Scope<'_>> {
         mode: u8,
         rows: Vec<(u64, Row)>,
         max: u16,
-    ) -> core::result::Result<ashroot::BatchCounts, ashroot::BatchError<u64>> {
-        let mut counts = ashroot::BatchCounts::default();
+    ) -> core::result::Result<cdk_rsx_ashroot::BatchCounts, cdk_rsx_ashroot::BatchError<u64>> {
+        let mut counts = cdk_rsx_ashroot::BatchCounts::default();
         if mode > 2 {
-            return Err(ashroot::BatchError {
+            return Err(cdk_rsx_ashroot::BatchError {
                 completed: counts,
                 key: None,
                 error: Error::InvalidKey,
@@ -392,21 +392,19 @@ impl View<'_, Scope<'_>> {
         if max == 0 {
             return Ok(counts);
         }
-        let _gate =
-            self.probe
-                .root
-                .write(self.access, &KEY)
-                .map_err(|error| ashroot::BatchError {
-                    completed: counts,
-                    key: None,
-                    error: error.into(),
-                })?;
+        let _gate = self.probe.root.write(self.access, &KEY).map_err(|error| {
+            cdk_rsx_ashroot::BatchError {
+                completed: counts,
+                key: None,
+                error: error.into(),
+            }
+        })?;
         for (id, row) in rows.into_iter().take(usize::from(max)) {
             match self.put_locked(0, id, row, mode) {
                 Ok(true) => counts.inserted += 1,
                 Ok(false) => counts.replaced += 1,
                 Err(error) => {
-                    return Err(ashroot::BatchError {
+                    return Err(cdk_rsx_ashroot::BatchError {
                         completed: counts,
                         key: Some(id),
                         error,
@@ -421,9 +419,9 @@ impl View<'_, Scope<'_>> {
         table: u8,
         id: u64,
         limits: Limits,
-    ) -> Result<ashroot::RemoveOutcome> {
+    ) -> Result<cdk_rsx_ashroot::RemoveOutcome> {
         self.remove(table, id, limits)
-            .map(|deleted| ashroot::RemoveOutcome {
+            .map(|deleted| cdk_rsx_ashroot::RemoveOutcome {
                 deleted,
                 nullified: 0,
             })
@@ -516,7 +514,7 @@ impl View<'_, Scope<'_>> {
         }
         let _gate = self.probe.root.write(self.access, &KEY)?;
         let graph = References { view: self };
-        let plan = ashroot::planner::plan(
+        let plan = cdk_rsx_ashroot::planner::plan(
             &graph,
             [RowId {
                 table: usize::from(table),

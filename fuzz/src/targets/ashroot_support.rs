@@ -66,7 +66,7 @@ pub fn stable_store() -> (Store, Ledger) {
 }
 pub fn mixed_store() -> (
     Store,
-    ashroot::backend::Resources,
+    cdk_rsx_ashroot::backend::Resources,
     Ledger,
     cdk_rsx_engine_minima::Root,
 ) {
@@ -75,7 +75,7 @@ pub fn mixed_store() -> (
         cdk_rsx_engine_minima::Arena::format(VecMemory::new()).unwrap(),
     ));
     let root = arena.borrow().root();
-    let resources = ashroot::backend::Resources::minima(root.clone(), arena).unwrap();
+    let resources = cdk_rsx_ashroot::backend::Resources::minima(root.clone(), arena).unwrap();
     (store, resources, live, root)
 }
 pub fn key(byte: u8) -> u64 {
@@ -85,14 +85,14 @@ pub fn key(byte: u8) -> u64 {
         u64::from(byte % 16)
     }
 }
-pub fn limits(reject: bool) -> ashroot::Limits {
+pub fn limits(reject: bool) -> cdk_rsx_ashroot::Limits {
     if reject {
-        ashroot::Limits {
+        cdk_rsx_ashroot::Limits {
             rows: 0,
             edges: 0,
             bytes: 0,
         }
     } else {
-        ashroot::Limits::default()
+        cdk_rsx_ashroot::Limits::default()
     }
 }

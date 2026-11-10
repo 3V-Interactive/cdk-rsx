@@ -129,14 +129,14 @@ pub struct Bounds {
 impl Bounds {
     pub fn map<K>(
         &self,
-        mut key: impl FnMut(&Key) -> ashroot::Result<K>,
-    ) -> ashroot::Result<(Bound<K>, Bound<K>)> {
-        fn one<K>(kind: u8, key: impl FnOnce() -> ashroot::Result<K>) -> ashroot::Result<Bound<K>> {
+        mut key: impl FnMut(&Key) -> cdk_rsx_ashroot::Result<K>,
+    ) -> cdk_rsx_ashroot::Result<(Bound<K>, Bound<K>)> {
+        fn one<K>(kind: u8, key: impl FnOnce() -> cdk_rsx_ashroot::Result<K>) -> cdk_rsx_ashroot::Result<Bound<K>> {
             Ok(match kind {
                 0 => Bound::Unbounded,
                 1 => Bound::Included(key()?),
                 2 => Bound::Excluded(key()?),
-                _ => return Err(ashroot::Error::InvalidKey),
+                _ => return Err(cdk_rsx_ashroot::Error::InvalidKey),
             })
         }
         Ok((
@@ -163,8 +163,8 @@ impl Default for WorkLimits {
     }
 }
 impl WorkLimits {
-    pub fn get(self) -> ashroot::Limits {
-        ashroot::Limits {
+    pub fn get(self) -> cdk_rsx_ashroot::Limits {
+        cdk_rsx_ashroot::Limits {
             rows: self.rows as usize,
             edges: self.edges as usize,
             bytes: self.bytes as usize,
@@ -217,8 +217,8 @@ pub struct Outcome {
     pub frame_instructions: u64,
 }
 impl Outcome {
-    pub fn failure(error: ashroot::Error) -> Self {
-        use ashroot::Error::*;
+    pub fn failure(error: cdk_rsx_ashroot::Error) -> Self {
+        use cdk_rsx_ashroot::Error::*;
         let (code, detail) = match error {
             DuplicatePrimary => (1, 0),
             MissingRow => (2, 0),

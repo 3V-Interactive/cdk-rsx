@@ -1,11 +1,11 @@
 //! Sole physical authority, opaque domain attachment and transient bindings.
-#[cfg_attr(not(feature = "v2"), cdk_rsx::root(state = App, error = ashroot::Error, init = install, restore = reopen, policies = [ROOT_POLICY, memory::current::HYLIX_CONTRACT]))]
-#[cfg_attr(all(feature = "v2",not(feature="v3")), cdk_rsx::root(state = App, error = ashroot::Error, init = install, restore = reopen, policies = [ROOT_POLICY, memory::current::HYLIX_CONTRACT], previous = [memory::v1::Memory]))]
-#[cfg_attr(feature="v3", cdk_rsx::root(state = App, error = ashroot::Error, init = install, restore = reopen, policies = [ROOT_POLICY, memory::current::HYLIX_CONTRACT], previous = [memory::v1::Memory,memory::v2::Memory]))]
+#[cfg_attr(not(feature = "v2"), cdk_rsx::root(state = App, error = cdk_rsx_ashroot::Error, init = install, restore = reopen, policies = [ROOT_POLICY, memory::current::HYLIX_CONTRACT]))]
+#[cfg_attr(all(feature = "v2",not(feature="v3")), cdk_rsx::root(state = App, error = cdk_rsx_ashroot::Error, init = install, restore = reopen, policies = [ROOT_POLICY, memory::current::HYLIX_CONTRACT], previous = [memory::v1::Memory]))]
+#[cfg_attr(feature="v3", cdk_rsx::root(state = App, error = cdk_rsx_ashroot::Error, init = install, restore = reopen, policies = [ROOT_POLICY, memory::current::HYLIX_CONTRACT], previous = [memory::v1::Memory,memory::v2::Memory]))]
 pub mod memory;
 mod storage;
 use crate::fleet::{self, Probe};
-use ashroot::{Result, backend::Resources};
+use cdk_rsx_ashroot::{Result, backend::Resources};
 use cdk_rsx_store::{Actor, Store};
 use memory::current as Mem;
 
@@ -15,7 +15,7 @@ const ROOT_POLICY: [u8; 32] = if cfg!(feature = "reject-contract") {
     [0xa1; 32]
 };
 
-#[cdk_rsx::service(actor = actor, error = ashroot::Error)]
+#[cdk_rsx::service(actor = actor, error = cdk_rsx_ashroot::Error)]
 pub(crate) struct App {
     actor: Actor<Mem::Memory>,
     #[service]

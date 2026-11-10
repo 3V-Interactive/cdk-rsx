@@ -8,11 +8,10 @@ and client-generation tools.
 
 | Workspace | Purpose | Storage |
 | --- | --- | --- |
-| [CDK](cdk-rsx/README.md) | SDK, Reactor, Rechain and Takt libraries | Composable Store engines; orchestration uses Nyxus |
+| [CDK](cdk-rsx/README.md) | SDK, orchestration and optional Ashroot tables | Composable Store engines; orchestration uses Nyxus |
 | [RRT benchmark](bench/rrt/README.md) | Heavy16 workload and exact-work qualification | Nyxus persistent heap |
 | [Crypto](crypto/README.md) | Reusable algorithms and IC instruction/page benchmarks | Borrowed inputs and caller-owned buffers |
 | [Compression](compression/README.md) | LZ4 algorithms and IC instruction/page benchmarks | Borrowed inputs and caller-owned buffers |
-| [Ashroot](ashroot/README.md) | Optional typed tables, maintained indexes and relationships | Nyxus, Hylix and Minima adapters |
 
 Start with the [orchestration guide](cdk-rsx/docs/orchestration.md), [test guide](docs/testing.md),
 [benchmark index](bench/README.md) or [research catalog](research/README.md).

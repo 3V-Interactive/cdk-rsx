@@ -45,9 +45,9 @@ def context(source):
 
 
 def stage(output, suite):
-    original = (ROOT / 'ashroot/src/planner.rs').read_bytes()
+    original = (ROOT / 'cdk-rsx/ver1/crates/cdk-rsx-ashroot/src/planner.rs').read_bytes()
     (output / 'planner.rs').write_bytes(original)
-    (output / 'context.rs').write_text(context((ROOT / 'ashroot/src/lib.rs').read_text()))
+    (output / 'context.rs').write_text(context((ROOT / 'cdk-rsx/ver1/crates/cdk-rsx-ashroot/src/lib.rs').read_text()))
     (output / 'main.rs').write_text('include!("context.rs");\nmod planner;\n'
         '#[cfg(kani)] mod proofs { include!(' + json.dumps(str(PROOFS / 'support.rs')) + ');\n'
         'mod ' + suite.replace('-', '_') + ' { include!('
@@ -106,7 +106,7 @@ def run(suite, timeout):
     obligations(suite)
     identities = run_receipt.checkout(ROOT)
     identity = kani.kani_install.capture(kani.TEMP)
-    sources = [ROOT / 'ashroot/src/planner.rs', ROOT / 'ashroot/src/lib.rs',
+    sources = [ROOT / 'cdk-rsx/ver1/crates/cdk-rsx-ashroot/src/planner.rs', ROOT / 'cdk-rsx/ver1/crates/cdk-rsx-ashroot/src/lib.rs',
         *sorted(PROOFS.glob('*')), Path(__file__), *run_receipt.INPUTS,
         Path(kani.__file__), Path(kani.__file__).with_suffix('.toml'),
         Path(__file__).with_name('platform_providers.py'),
@@ -137,7 +137,7 @@ def run(suite, timeout):
     receipt.verify()
     kani.require(before == {name: kani.sha(ROOT / name) for name in before}, 'Planner input changed')
     kani.kani_install.verify(identity, kani.TEMP)
-    kani.require((output / 'planner.rs').read_bytes() == (ROOT / 'ashroot/src/planner.rs').read_bytes(),
+    kani.require((output / 'planner.rs').read_bytes() == (ROOT / 'cdk-rsx/ver1/crates/cdk-rsx-ashroot/src/planner.rs').read_bytes(),
                  'Planner is not exact actual source')
     for name in ('result.json', 'run.log'):
         kani.require(run_receipt.regular(output / name), 'Missing or symlinked planner output: ' + name)
@@ -166,8 +166,8 @@ NATIVE_NEGATIVES = {
 
 
 def native_stage(output):
-    (output / 'planner.rs').write_bytes((ROOT / 'ashroot/src/planner.rs').read_bytes())
-    (output / 'context.rs').write_text(context((ROOT / 'ashroot/src/lib.rs').read_text()))
+    (output / 'planner.rs').write_bytes((ROOT / 'cdk-rsx/ver1/crates/cdk-rsx-ashroot/src/planner.rs').read_bytes())
+    (output / 'context.rs').write_text(context((ROOT / 'cdk-rsx/ver1/crates/cdk-rsx-ashroot/src/lib.rs').read_text()))
     (output / 'main.rs').write_text('include!("context.rs");\nmod planner;\n'
         '#[cfg(test)] mod native { include!(' + json.dumps(str(PROOFS / 'support.rs'))
         + '); include!(' + json.dumps(str(PROOFS / 'native.rs')) + '); }\n')
@@ -204,7 +204,7 @@ def native_run(control=None):
     version = subprocess.check_output([str(compiler), '--version'], env=env, text=True).strip()
     kani.require(version == equality_bridge.VERSIONS['production'], 'Unexpected production compiler')
     compiler_sha = kani.sha(compiler)
-    sources = [ROOT / 'ashroot/src/planner.rs', ROOT / 'ashroot/src/lib.rs',
+    sources = [ROOT / 'cdk-rsx/ver1/crates/cdk-rsx-ashroot/src/planner.rs', ROOT / 'cdk-rsx/ver1/crates/cdk-rsx-ashroot/src/lib.rs',
         *sorted(PROOFS.glob('*')), Path(__file__), *run_receipt.INPUTS,
         Path(equality_bridge.__file__), Path(kani.__file__), Path(kani.__file__).with_suffix('.toml'),
         Path(__file__).with_name('platform_providers.py')]

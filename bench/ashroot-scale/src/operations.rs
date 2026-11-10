@@ -1,6 +1,6 @@
 //! Narrow typed operations; protocol dispatch and admission stay outside these.
 use crate::{api, config, rows::{self, Input, Model}, schema::{Spec, Score}};
-use ashroot::{Database, Result, TableIn, Limits, Desc};
+use cdk_rsx_ashroot::{Database, Result, TableIn, Limits, Desc};
 use cdk_rsx_store::{Access, Scope};
 use core::ops::Bound::Unbounded;
 fn input(request:&api::Request)->Result<api::Input>{api::input(request,0)}
@@ -38,7 +38,7 @@ pub fn limits(request:&api::Request)->Limits{
 pub fn batch<S>(db:&Database<Spec>,scope:&Scope<'_>,request:&api::Request)->Result<api::Outcome>
 where S:TableIn<Spec,Key=u64,Backend=rows::Engine>,S::Row:Input{
     let last=u64::from(request.count.saturating_sub(1));
-    if request.count>config::MAX_BATCH || request.input.seed.checked_add(last).is_none_or(|n|n>0x0fff_ffff) || request.key.checked_add(last).is_none(){return Err(ashroot::Error::Limit);}
+    if request.count>config::MAX_BATCH || request.input.seed.checked_add(last).is_none_or(|n|n>0x0fff_ffff) || request.key.checked_add(last).is_none(){return Err(cdk_rsx_ashroot::Error::Limit);}
     let make=|i:u64|{
         let row=S::Row::make(api::input(request,i).expect("admitted parent mode and bounded seed")).expect("bounded canonical generated row");
         (request.key+i,row)
@@ -59,7 +59,7 @@ where S:TableIn<Spec,Key=u64,Backend=rows::Engine>,S::Row:Input{
 }
 pub fn update_parent<S>(db:&Database<Spec>,scope:&Scope<'_>,request:&api::Request)->Result<api::Outcome>
 where S:TableIn<Spec,Key=u64,Backend=rows::Engine>,S::Row:Input{
-    let mut row=db.with_row::<S,_>(scope,request.key,|row|row.copied().ok_or(ashroot::Error::MissingRow))??;
+    let mut row=db.with_row::<S,_>(scope,request.key,|row|row.copied().ok_or(cdk_rsx_ashroot::Error::MissingRow))??;
     row.set_parent(request.input.parent);
     #[cfg(feature="hylix")]
     cdk_rsx_collections::hylix::ownership::scope(|owners|db.replace::<S>(scope,request.key,rows::owned(row,owners)))?;
@@ -72,7 +72,7 @@ where S:TableIn<Spec,Key=u64,Backend=rows::Engine>,S::Row:Input{
 }
 pub fn page<S,A:Access>(db:&Database<Spec>,access:&A,after:Option<u64>,limit:u16)->Result<Vec<api::Row>>
 where S:TableIn<Spec,Key=u64,Backend=rows::Engine>,S::Row:Input{
-    if limit>config::MAX_PAGE{return Err(ashroot::Error::Limit);}
+    if limit>config::MAX_PAGE{return Err(cdk_rsx_ashroot::Error::Limit);}
     db.read::<S,_>(access,|mut table|table.rows((Unbounded,Unbounded),after,limit as usize,|id,row|Ok(row.summary(id))).collect())
 }
 pub fn status<S,A:Access>(db:&Database<Spec>,access:&A,id:u16)->Result<api::TableStatus>
@@ -80,7 +80,7 @@ where S:TableIn<Spec,Key=u64,Backend=rows::Engine>,S::Row:Input{
     db.read::<S,_>(access,|mut table|{
         let mut digest=0xcbf29ce484222325;
         let visited=table.visit_rows((Unbounded,Unbounded),None,4097,|id,row|{api::mix(&mut digest,id);api::mix(&mut digest,row.digest());Ok(())})?;
-        if visited>4096{return Err(ashroot::Error::Limit);}
+        if visited>4096{return Err(cdk_rsx_ashroot::Error::Limit);}
         let relation=config::target(id as usize);
         Ok(api::TableStatus{table:id,rows:table.len() as u64,digest,parent_table:relation.map(|(target,_)|target as u16),rule:relation.map_or(0,|(_,rule)|rule),indexes:(config::INDEXES+usize::from(relation.is_some()))as u8,row_family:if config::REPEATED{0}else{(id%6)as u8}})
     })
@@ -88,9 +88,9 @@ where S:TableIn<Spec,Key=u64,Backend=rows::Engine>,S::Row:Input{
 #[cfg(not(feature="indexes0"))]
 pub fn score<S,A:Access>(db:&Database<Spec>,access:&A,after:Option<(Desc<u64>,u64)>,limit:u16)->Result<Vec<api::Entry>>
 where S:TableIn<Spec,Key=u64,Backend=rows::Engine>,S::Row:Input,
-S::Indexes:ashroot::index::IndexAt<S,ashroot::I0>,
-ashroot::query::IndexDefinition<S,Score>:ashroot::index::OrderedDefinition<S,Projector=Score,Key=Desc<u64>>{
-    if limit>config::MAX_PAGE{return Err(ashroot::Error::Limit);}
+S::Indexes:cdk_rsx_ashroot::index::IndexAt<S,cdk_rsx_ashroot::I0>,
+cdk_rsx_ashroot::query::IndexDefinition<S,Score>:cdk_rsx_ashroot::index::OrderedDefinition<S,Projector=Score,Key=Desc<u64>>{
+    if limit>config::MAX_PAGE{return Err(cdk_rsx_ashroot::Error::Limit);}
     db.read::<S,_>(access,|table|{
         let mut entries=[(Desc(0),0);100];
         let written=table.index::<Score>().scan((Unbounded,Unbounded),after,&mut entries[..limit as usize])?;
@@ -100,16 +100,16 @@ ashroot::query::IndexDefinition<S,Score>:ashroot::index::OrderedDefinition<S,Pro
 /// Bounded public evidence for every maintained ordinary and reverse index.
 pub fn index_status<S,P,A:Access>(db:&Database<Spec>,access:&A,position:u8)->Result<api::IndexStatus>
 where S:TableIn<Spec,Key=u64,Backend=rows::Engine>,S::Row:Input,
-P:ashroot::Projection<S>,S::Indexes:ashroot::index::IndexAt<S,P::Position>,
-ashroot::query::IndexDefinition<S,P>:ashroot::index::OrderedDefinition<S,Projector=P>{
+P:cdk_rsx_ashroot::Projection<S>,S::Indexes:cdk_rsx_ashroot::index::IndexAt<S,P::Position>,
+cdk_rsx_ashroot::query::IndexDefinition<S,P>:cdk_rsx_ashroot::index::OrderedDefinition<S,Projector=P>{
     db.read::<S,_>(access,|table|{
         let index=table.index::<P>();let expected=index.len();
-        if expected>4096{return Err(ashroot::Error::Limit);}
+        if expected>4096{return Err(cdk_rsx_ashroot::Error::Limit);}
         let mut digest=0xcbf29ce484222325;let mut entries=0;
         for entry in index.entries((Unbounded,Unbounded),None,expected+1)?{
             let(key,id)=entry?;rows::digest(&mut digest,key);api::mix(&mut digest,id);entries+=1;
         }
-        if entries!=expected{return Err(ashroot::Error::Corrupt);}
+        if entries!=expected{return Err(cdk_rsx_ashroot::Error::Corrupt);}
         Ok(api::IndexStatus{position,entries:entries as u64,digest})
     })
 }

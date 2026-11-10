@@ -12,9 +12,10 @@ SHARED_FILES = {
     "bench/ashroot-overhead/" + name
     for name in ("Cargo.toml", "Cargo.lock", "build.py", "cases.json", "oracle.mjs", "run.mjs")
 } | {
-    "ashroot/" + name
-    for name in ("Cargo.toml", "Cargo.lock", "src/lib.rs", "src/key.rs", "src/macros.rs", "src/planner.rs")
+    "cdk-rsx/ver1/crates/cdk-rsx-ashroot/" + name
+    for name in ("Cargo.toml", "src/lib.rs", "src/key.rs", "src/macros.rs", "src/planner.rs")
 }
+ASHROOT_PREFIX = "cdk-rsx/ver1/crates/cdk-rsx-ashroot/"
 SHARED_PREFIXES = ("cdk-rsx/", "bench/ashroot-overhead/src/")
 BUILD_SETTINGS = ("toolchain", "target", "profile", "rustflags", "cargo_profile",
                   "wasm_tool_sha256", "runtime")
@@ -73,7 +74,8 @@ def closure(value):
         path = Path(source["path"])
         name = path.relative_to(root).as_posix() if path.is_relative_to(root) else str(path)
         # Effective Cargo configuration outside the checkout is also an input.
-        if path.is_relative_to(root) and name not in SHARED_FILES and not name.startswith(SHARED_PREFIXES):
+        if path.is_relative_to(root) and name not in SHARED_FILES and (
+                name.startswith(ASHROOT_PREFIX) or not name.startswith(SHARED_PREFIXES)):
             continue
         assert name not in selected, ("duplicate source input", name)
         selected[name] = {"bytes": source["bytes"], "sha256": source["sha256"]}

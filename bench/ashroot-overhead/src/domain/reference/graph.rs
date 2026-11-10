@@ -10,7 +10,7 @@ use crate::{
     api::{self, op},
     model::{self, Id, Row},
 };
-use ashroot::{DeleteRule, Error, Limits, Result};
+use cdk_rsx_ashroot::{DeleteRule, Error, Limits, Result};
 use cdk_rsx_store::{Access, Scope};
 use std::collections::{BTreeMap, BTreeSet};
 type Identity = (u8, Id);
@@ -206,14 +206,14 @@ struct Patch {
     row: Row,
     delta: <tables::Nullable as Spec>::Delta,
 }
-fn apply_old<K: ashroot::Key>(index: &mut storage::Index<K>, key: Id, delta: Change<K>) {
+fn apply_old<K: cdk_rsx_ashroot::Key>(index: &mut storage::Index<K>, key: Id, delta: Change<K>) {
     if delta.old != delta.new
         && let Some(old) = delta.old
     {
         storage::index_remove(index, old, key)
     }
 }
-fn apply_new<K: ashroot::Key>(index: &mut storage::Index<K>, key: Id, delta: Change<K>) {
+fn apply_new<K: cdk_rsx_ashroot::Key>(index: &mut storage::Index<K>, key: Id, delta: Change<K>) {
     if delta.old != delta.new
         && let Some(new) = delta.new
     {
@@ -370,7 +370,7 @@ impl View<'_, Scope<'_>> {
             .handles
             .write(self.access, |state: &mut State<R, S::Indexes>| {
                 let n = storage::len(&state.rows);
-                let per_row = 2 * core::mem::size_of::<ashroot::RowId<Id>>();
+                let per_row = 2 * core::mem::size_of::<cdk_rsx_ashroot::RowId<Id>>();
                 if n > limits.rows || n > limits.bytes / per_row {
                     return Err(Error::Limit);
                 }
@@ -560,7 +560,7 @@ pub(super) fn remove(view: &View<'_, Scope<'_>>, request: &api::Request) -> Resu
         op::CLEAR_TABLE => {
             let cap = limits
                 .rows
-                .min(limits.bytes / core::mem::size_of::<ashroot::RowId<Id>>());
+                .min(limits.bytes / core::mem::size_of::<cdk_rsx_ashroot::RowId<Id>>());
             let roots = dispatch!(request.table, view, roots_table(cap))?;
             view.plan(roots.into_iter().map(|key| (request.table, key)), limits)?
         }

@@ -34,6 +34,7 @@ except the main `cdk-rsx` facade. `ic-wire` is a published registry dependency.
 | `collections` | Native Nyxus and stable Hylix containers | Persistent application data structures |
 | `collections-derive` | Collection-owned field transfers with OwnedRecord | Host proc macros reexported by Hylix collections |
 | `collections-minima` | Fixed-width indexes, graphs, filters and sketches | Optional experimental collections |
+| `ashroot` | Private typed tables, maintained indexes, relationships and checked migrations | Optional library above Collections; Hylix and Minima backends are feature-selected |
 | `graph` | Borrowed logical adjacency and bounded neighbor merging | Shared interface for native and stable graph algorithms |
 | `graph-nyxus` | Native exact graph storage and adjacency | Optional persistent graph library |
 | `wire` | SDK semantic types, bounds, interface metadata and host adapter | SDK protocol facade |

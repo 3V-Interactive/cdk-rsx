@@ -14,15 +14,15 @@ crate-type = ["cdylib", "rlib"]
 
 [features]
 default = []
-hylix = ["ashroot/hylix"]
-minima = ["ashroot/minima"]
+hylix = ["cdk-rsx-ashroot/hylix"]
+minima = ["cdk-rsx-ashroot/minima"]
 reference = []
 flat = ["reference"]
 v2 = []
 counted = []
 
 [dependencies]
-ashroot = { path = "../../ashroot", default-features = false }
+cdk-rsx-ashroot = { path = "../../cdk-rsx/ver1/crates/cdk-rsx-ashroot", default-features = false }
 cdk-rsx = { path = "../../cdk-rsx/ver1/crates/cdk-rsx" }
 cdk-rsx-store = { path = "../../cdk-rsx/ver1/crates/cdk-rsx-store" }
 cdk-rsx-platform = { path = "../../cdk-rsx/ver1/crates/cdk-rsx-platform" }

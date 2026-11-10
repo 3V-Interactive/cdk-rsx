@@ -1,17 +1,17 @@
 //! Statically selected integrity contract shared by both memory generations.
 use super::rows::Data;
 use crate::model::{self, Id, Row};
-use ashroot::{index::Definition, *};
+use cdk_rsx_ashroot::{index::Definition, *};
 #[cfg(feature = "hylix")]
-pub type Engine = ashroot::backend::Hylix;
+pub type Engine = cdk_rsx_ashroot::backend::Hylix;
 #[cfg(feature = "minima")]
-pub type Engine = ashroot::backend::Minima;
+pub type Engine = cdk_rsx_ashroot::backend::Minima;
 #[cfg(not(any(feature = "hylix", feature = "minima")))]
-pub type Engine = ashroot::backend::Nyxus;
+pub type Engine = cdk_rsx_ashroot::backend::Nyxus;
 // Source-generation helpers, physical rows and ownership; target meaning is separate.
 pub const POLICY: [u8; 32] =
     cdk_rsx_source_policy::source_policy!("schema.rs", "rows.rs", "../../model.rs");
-ashroot::positions! {pub P0,P1,P2,P3,P4,P5,P6,P7,P8,P9,P10,P11,P12,P13,P14,P15,P16,P17,P18}
+cdk_rsx_ashroot::positions! {pub P0,P1,P2,P3,P4,P5,P6,P7,P8,P9,P10,P11,P12,P13,P14,P15,P16,P17,P18}
 macro_rules! project {
     ($name:ident,$position:ty,$key:ty,$helper:ident) => {
         pub struct $name;
@@ -81,53 +81,53 @@ reference!(Owner0, P0, owner, owner, has_owner);
 reference!(Car1, P1, car, car, has_car);
 macro_rules! declare_table {
     ($name:ident,$pos:ty,$row:ty,$indexes:ty)=>{
-        ashroot::table!{unsafe pub $name{key:Id,row:$row,backend:Engine,position:$pos,indexes:$indexes,policy:POLICY,validate:|row|model::validate(Data::base(row))}}
+        cdk_rsx_ashroot::table!{unsafe pub $name{key:Id,row:$row,backend:Engine,position:$pos,indexes:$indexes,policy:POLICY,validate:|row|model::validate(Data::base(row))}}
     };
 }
 pub(crate) use declare_table;
-pub type FourIndexes = ashroot::list![
+pub type FourIndexes = cdk_rsx_ashroot::list![
     Ordered<Age0>,
     Ordered<Name1>,
     Ordered<Country2>,
     Descending<Score3>
 ];
-declare_table!(Zero, P0, Row, ashroot::list![]);
-declare_table!(One, P1, Row, ashroot::list![Descending<Score0>]);
+declare_table!(Zero, P0, Row, cdk_rsx_ashroot::list![]);
+declare_table!(One, P1, Row, cdk_rsx_ashroot::list![Descending<Score0>]);
 declare_table!(Four, P2, Row, FourIndexes);
 declare_table!(
     UniqueRows,
     P3,
     Row,
-    ashroot::list![Unique<Name0>, Ordered<Age1>]
+    cdk_rsx_ashroot::list![Unique<Name0>, Ordered<Age1>]
 );
-declare_table!(Sparse, P4, Row, ashroot::list![Ordered<MaybeScore>]);
-declare_table!(Parents, P5, Row, ashroot::list![Ordered<Score0>]);
+declare_table!(Sparse, P4, Row, cdk_rsx_ashroot::list![Ordered<MaybeScore>]);
+declare_table!(Parents, P5, Row, cdk_rsx_ashroot::list![Ordered<Score0>]);
 declare_table!(
     CascadeRows,
     P6,
     Row,
-    ashroot::list![Foreign<Owner0,Parents,Cascade>,Foreign<Car1,Parents,Cascade>]
+    cdk_rsx_ashroot::list![Foreign<Owner0,Parents,Cascade>,Foreign<Car1,Parents,Cascade>]
 );
 declare_table!(
     RestrictRows,
     P7,
     Row,
-    ashroot::list![Foreign<Owner0,Parents,Restrict>]
+    cdk_rsx_ashroot::list![Foreign<Owner0,Parents,Restrict>]
 );
 declare_table!(
     NullableRows,
     P8,
     Row,
-    ashroot::list![Foreign<Owner0,Parents,SetNull>,Foreign<Car1,Parents,SetNull>,Unique<OwnerScore2>]
+    cdk_rsx_ashroot::list![Foreign<Owner0,Parents,SetNull>,Foreign<Car1,Parents,SetNull>,Unique<OwnerScore2>]
 );
 declare_table!(
     Cycle,
     P9,
     Row,
-    ashroot::list![Foreign<Owner0,Cycle,Cascade>,Foreign<Car1,Cycle,Cascade>]
+    cdk_rsx_ashroot::list![Foreign<Owner0,Cycle,Cascade>,Foreign<Car1,Cycle,Cascade>]
 );
-declare_table!(Composite, P10, Row, ashroot::list![Ordered<Composite0>]);
-declare_table!(CustomRows, P11, Row, ashroot::list![Count]);
+declare_table!(Composite, P10, Row, cdk_rsx_ashroot::list![Ordered<Composite0>]);
+declare_table!(CustomRows, P11, Row, cdk_rsx_ashroot::list![Count]);
 pub struct Count;
 pub struct CountView<'a> {
     total: &'a u64,

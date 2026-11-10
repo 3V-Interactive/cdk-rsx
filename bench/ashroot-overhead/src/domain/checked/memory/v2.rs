@@ -4,8 +4,8 @@ use crate::{
     api,
     model::{self, Id, Row, VersionedRow},
 };
-use ashroot::backend::Resources;
-use ashroot::{
+use cdk_rsx_ashroot::backend::Resources;
+use cdk_rsx_ashroot::{
     migration::{self, New, Recode, Reindex, Seed, Sink, TableSink},
     *,
 };
@@ -22,17 +22,17 @@ declare_table!(
     ReindexRows,
     P12,
     Row,
-    ashroot::list![Descending<Score0>, Ordered<Country1>, Unique<Name2>]
+    cdk_rsx_ashroot::list![Descending<Score0>, Ordered<Country1>, Unique<Name2>]
 );
 declare_table!(RecodeRows, P13, VersionedRow, FourIndexes);
 declare_table!(ConsumeRows, P14, VersionedRow, FourIndexes);
-declare_table!(NewRows, P15, Row, ashroot::list![]);
-declare_table!(SeedRows, P16, Row, ashroot::list![]);
+declare_table!(NewRows, P15, Row, cdk_rsx_ashroot::list![]);
+declare_table!(SeedRows, P16, Row, cdk_rsx_ashroot::list![]);
 declare_table!(
     ChildRows,
     P17,
     Row,
-    ashroot::list![Foreign<Owner0,ReindexRows,Restrict>]
+    cdk_rsx_ashroot::list![Foreign<Owner0,ReindexRows,Restrict>]
 );
 #[cfg(not(feature = "minima"))]
 declare_table!(OwnedRows, P18, super::super::rows_v2::OwnedV2, FourIndexes);
@@ -40,7 +40,7 @@ pub struct Spec;
 impl DatabaseSpec for Spec {
     type Key = Id;
     #[cfg(not(feature = "minima"))]
-    type Tables = ashroot::list![
+    type Tables = cdk_rsx_ashroot::list![
         Zero,
         One,
         Four,
@@ -62,7 +62,7 @@ impl DatabaseSpec for Spec {
         OwnedRows
     ];
     #[cfg(feature = "minima")]
-    type Tables = ashroot::list![
+    type Tables = cdk_rsx_ashroot::list![
         Zero,
         One,
         Four,
@@ -84,7 +84,7 @@ impl DatabaseSpec for Spec {
     ];
     const POLICY: [u8; 32] = POLICY;
 }
-pub type Memory = ashroot::Memory<Spec>;
+pub type Memory = cdk_rsx_ashroot::Memory<Spec>;
 fn recode(row: &Row, sink: &mut Sink<'_, '_, RecodeRows>, fault: u8) -> Result<()> {
     if fault & 4 != 0 && row.name.as_str() == "user-00000000000f4240" {
         return Err(Error::InvalidKey);
@@ -209,7 +209,7 @@ pub fn migrate<'s>(
     let values = Recode(|row: &Row, sink: &mut Sink<'_, '_, ConsumeRows>| {
         sink.store(consume(*row, config.fault)?)
     });
-    macro_rules! actions{($($extra:expr),*)=>{ashroot::mappers!(
+    macro_rules! actions{($($extra:expr),*)=>{cdk_rsx_ashroot::mappers!(
         migration::from::<Zero,_>(Reindex),migration::from::<One,_>(Reindex),migration::from::<Four,_>(Reindex),migration::from::<UniqueRows,_>(Reindex),migration::from::<Sparse,_>(Reindex),migration::from::<Parents,_>(Reindex),migration::from::<CascadeRows,_>(Reindex),migration::from::<RestrictRows,_>(Reindex),migration::from::<NullableRows,_>(Reindex),migration::from::<Cycle,_>(Reindex),migration::from::<Composite,_>(Reindex),migration::from::<CustomRows,_>(Reindex),
         migration::from::<super::v1::ReindexRows,_>(Reindex),migration::from::<super::v1::RecodeRows,_>(Recode(|row:&Row,sink:&mut Sink<'_,'_,RecodeRows>|recode(row,sink,config.fault))),migration::from::<super::v1::ConsumeRows,_>(values),New,Seed(|sink:&mut TableSink<'_,'_,SeedRows>|seed(sink,config)),migration::from::<super::v1::ChildRows,_>(Recode(|row:&Row,sink:&mut Sink<'_,'_,ChildRows>|child(row,sink,config.fault))),$($extra),*)};}
     #[cfg(not(any(feature = "minima", feature = "hylix")))]

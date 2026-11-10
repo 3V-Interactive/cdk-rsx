@@ -6,7 +6,7 @@ use crate::{
     api,
     model::{Row, VersionedRow},
 };
-use ashroot::Result;
+use cdk_rsx_ashroot::Result;
 #[cfg(feature = "hylix")]
 use cdk_rsx_collections::hylix::{
     OwnedRecord,

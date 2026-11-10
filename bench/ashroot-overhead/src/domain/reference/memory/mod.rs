@@ -4,7 +4,7 @@ use super::{
     tables::{self, Spec, State},
 };
 use crate::model::{Row, VersionedRow};
-use ashroot::{Error, Result};
+use cdk_rsx_ashroot::{Error, Result};
 use cdk_rsx_store::{Access, Detached, ModuleRef, Scope};
 
 #[derive(cdk_rsx_engine_nyxus::NyxusData)]

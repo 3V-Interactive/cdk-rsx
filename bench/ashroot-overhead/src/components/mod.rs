@@ -8,7 +8,7 @@ use crate::{
     api::{self, Outcome, Request, op},
     model::{self, Id, Row},
 };
-use ashroot::{Desc, Error, Result, Text};
+use cdk_rsx_ashroot::{Desc, Error, Result, Text};
 use cdk_rsx_store::{Access, Detached, ModuleRef, Scope, binding::Service};
 pub use memory::Memory;
 pub use storage::Resources;

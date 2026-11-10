@@ -3,7 +3,7 @@ use super::schema::Engine;
 #[cfg(not(feature = "minima"))]
 use crate::model;
 use crate::{api, model::Row};
-use ashroot::{Result, backend::RowStorage};
+use cdk_rsx_ashroot::{Result, backend::RowStorage};
 #[cfg(feature = "hylix")]
 use cdk_rsx_collections::hylix::{
     OwnedRecord,

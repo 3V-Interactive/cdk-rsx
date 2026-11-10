@@ -2,7 +2,7 @@ use super::{
     storage::{Resources, Stored},
     tables::{IndexState, Spec, State},
 };
-use ashroot::Result;
+use cdk_rsx_ashroot::Result;
 use cdk_rsx_store::{Access, Detached, ModuleRef, Scope};
 
 #[cfg(not(feature = "hylix"))]

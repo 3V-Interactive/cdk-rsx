@@ -30,8 +30,10 @@ directory with a README stating method, source identity, result and limits.
 | [hrrt](hrrt) | hrrt |
 | [early-store](early-store) | early store |
 | [design-reviews](design-reviews/README.md) | Historical research supporting the persistence kernel |
+| [ashroot](ashroot/README.md) | Ashroot design and qualification records |
 | [2026-11-10-rrt-layout](2026-11-10-rrt-layout/README.md) | CDK orchestration crates and the RRT benchmark |
 | [2026-11-10-common-owners](2026-11-10-common-owners/README.md) | Assign orchestration contracts to their owners |
+| [2026-11-10-ashroot-cdk](2026-11-10-ashroot-cdk/README.md) | Ashroot as a CDK crate — 2026-11-10 |
 | [2026-11-08-native-fuzz-long-campaign](2026-11-08-native-fuzz-long-campaign/README.md) | Eight-hour native fuzz campaign |
 | [2026-11-03-ashroot-scale](2026-11-03-ashroot-scale/README.md) | Ashroot schema and public API size |
 | [2026-11-03-ashroot-profile](2026-11-03-ashroot-profile/README.md) | Ashroot instruction profiling and optimization round |
