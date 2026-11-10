@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build, replay and fuzz native SDK targets; every writable path stays in fuzz/."""
+"""Build, replay and fuzz native SDK targets; every writable path stays in tests/fuzz/."""
 import argparse
 import fcntl
 import os
@@ -10,6 +10,7 @@ import sys
 import tomllib
 
 ROOT = Path(__file__).resolve().parent
+REPOSITORY = ROOT.parents[1]
 TMP = ROOT / "tmp"
 TARGETS = tuple(target["name"] for target in tomllib.loads((ROOT / "Cargo.toml").read_text())["bin"]
                 if target["name"] != "smoke")
@@ -42,8 +43,8 @@ def cargo(env):
 
 def cached_archives(env):
     """Copy immutable cached archives; never let Cargo write another checkout's cache."""
-    caches = [ROOT.parent / "cdk-rsx/ver1/.cargo-home", Path.home() / ".cargo",
-              ROOT.parent / "verification/tmp/product-cargo-home"]
+    caches = [REPOSITORY / "cdk-rsx/ver1/.cargo-home", Path.home() / ".cargo",
+              REPOSITORY / "verification/tmp/product-cargo-home"]
     lock = tomllib.loads((ROOT / "Cargo.lock").read_text())
     for package in lock["package"]:
         if not package.get("source", "").startswith("registry+"):
@@ -89,7 +90,7 @@ def decode_hex(path):
 def coverage_run(env, args):
     tool = TMP / "tools/bin/cargo-fuzz"
     if not tool.is_file():
-        raise RuntimeError("run ./fuzz/run.py prepare --coverage once to install private fuzz tools")
+        raise RuntimeError("run ./tests/fuzz/run.py prepare --coverage once to install private fuzz tools")
     version = subprocess.check_output([str(tool), "--version"], env=env, text=True).strip()
     if version != f"cargo-fuzz {CARGO_FUZZ_VERSION}":
         raise RuntimeError("private cargo-fuzz version differs: " + version)

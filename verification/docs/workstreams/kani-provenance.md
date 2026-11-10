@@ -100,7 +100,7 @@ cannot satisfy admission. No shared installed file is changed by these tests.
 
 ```sh
 python3 verification/tools/kani_install.py
-python3 -m unittest discover -s verification/tools -p test_kani_install.py
+python3 -B tests/verification/run.py discover -p test_kani_install.py
 ```
 
 The real installed closure passes admission and rechecking around a fresh
@@ -110,7 +110,7 @@ overhead, not an SDK instruction measurement. All **152** verification-tool unit
 tests pass at this component checkpoint, including the 17 replacement fixtures.
 Documentation and research-index checks pass. No installed tool was modified.
 
-The final fresh [integration](../parallel.md#fourth-batch-integration) uses the
+The final fresh [integration](../../../research/verification/qualifications/batches1-5.md#fourth-batch-integration) uses the
 same admission before and after 43 positive native harnesses, their 11 negative
 controls, all comparison bridge producers and their page-pool consumers. The
 combined runner suite has 169 passing tests. These are verification costs and
@@ -157,7 +157,7 @@ equal-content symlink replacements. Private synthetic launchers additionally
 exercise the common runner's before/after checks without running a compiler or
 verifier. These tests are source/admission checks, not renewed native proofs.
 The repair checkpoint passes all 261 tests with
-`python3 -m unittest discover -s verification/tools -p 'test_*.py'`, plus the
+`python3 -B tests/verification/run.py discover -p 'test_*.py'`, plus the
 documentation and research-index checks.
 
 Fresh qualification is still required from the repair source: the seven

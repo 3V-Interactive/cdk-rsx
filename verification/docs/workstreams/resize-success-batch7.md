@@ -63,7 +63,7 @@ those original trait targets. They are distinct from the core's historical
 python3 verification/tools/resize_success.py all
 python3 verification/tools/resize_success.py native
 python3 verification/tools/resize_copy.py all
-python3 -m unittest discover -s verification/tools -p test_resize_success.py
+python3 -B tests/verification/run.py discover -p test_resize_success.py
 ```
 
 | Check at frozen source above | Result / ignored qualification ID |

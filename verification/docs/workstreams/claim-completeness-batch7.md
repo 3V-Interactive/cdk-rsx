@@ -93,7 +93,7 @@ expected diagnostics; original derived exclusions remain separate.
 
 At that frozen source, reproduce with `python3 verification/tools/creusot.py run --scope
 claim-completeness-support`, `python3 verification/tools/claim_completeness_native.py`
-and `python3 -m unittest discover -s verification/tools -p 'test_*.py'`.
+and `python3 -B tests/verification/run.py discover -p 'test_*.py'`.
 Each listed control is available through `creusot.py run --control NAME`.
 
 The positive run freshly staged 33 files and printed **215 complete theories**:

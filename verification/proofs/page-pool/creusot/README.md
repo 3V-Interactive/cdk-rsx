@@ -3,7 +3,7 @@
 The [current scope](../../../docs/page-authority.md) covers 25 actual Pool
 methods with metadata byte resources and an actual fixed native owning client. It defines the exact guarantees,
 physical/target assumptions, partial-correctness limits and remaining work.
-The [parallel report](../../../docs/parallel.md) records source identities,
+The [parallel report](../../../../research/verification/qualifications/batches1-5.md) records source identities,
 component qualification, integration and cleanup.
 
 From the factory root, use the separately pinned verification tools:
@@ -12,7 +12,7 @@ From the factory root, use the separately pinned verification tools:
 python3 verification/tools/resource_admission.py all
 python3 verification/tools/creusot.py controls
 python3 verification/tools/provider_zero.py all
-python3 -m unittest discover -s verification/tools -p 'test_*.py'
+python3 -B tests/verification/run.py discover -p 'test_*.py'
 ```
 
 Follow the shared [tool provisioning boundary](../../../README.md#organization).

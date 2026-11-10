@@ -79,5 +79,5 @@ and the caller; a stubbed caller alone would be conditional on an unproved promi
 Even both passing reports are currently insufficient: internal clause-depth
 argument warnings leave this experimental suite unqualified for contract reuse.
 The other suites use direct assertions without this instrumentation.
-See the [allocator assessment](../../../docs/allocator.md) for the larger scope
+See the [allocator assessment](../../../../research/verification/experiments/2026-11-04-allocator/assessment.md) for the larger scope
 and remaining trust boundary.

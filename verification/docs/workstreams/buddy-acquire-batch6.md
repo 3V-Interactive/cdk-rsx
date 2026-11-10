@@ -119,7 +119,7 @@ remain outside this proof.
 
 ```sh
 python3 verification/tools/buddy_acquire.py all
-python3 -m unittest discover -s verification/tools -p 'test_*.py'
+python3 -B tests/verification/run.py discover -p 'test_*.py'
 ```
 
 Generated output belongs in ignored `verification/tmp/`; only these authored

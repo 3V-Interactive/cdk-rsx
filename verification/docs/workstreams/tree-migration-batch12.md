@@ -114,7 +114,7 @@ cwd/timeout/stage drift and missing/extra/open goals.
 No Kani/product/native build, SDK mutation, performance or IC claim is made.
 
 ```sh
-PYTHONPATH=verification/tools python3 -B -m unittest test_tree_migration
+python3 -B tests/verification/run.py test_tree_migration
 python3 -B verification/tools/tree_migration.py all
 python3 -B verification/tools/tree_migration.py full-loop
 python3 -B verification/tools/tree_migration.py audit --output ORIGINAL --seal-sha256 ORIGINAL_SHA

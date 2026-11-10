@@ -91,7 +91,7 @@ those boundaries into formal theorems. No runtime or performance change is made.
 Commit clean source first, then run:
 
 ```sh
-python3 -m unittest discover -s verification/tools -p test_engine_copy.py
+python3 -B tests/verification/run.py discover -p test_engine_copy.py
 python3 verification/tools/engine_copy.py all
 python3 verification/tools/engine_copy.py audit --output ORIGINAL --seal-sha256 ORIGINAL_SEAL
 ```

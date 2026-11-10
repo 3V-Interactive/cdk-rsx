@@ -98,7 +98,7 @@ Both independent maximum-effort source reviewers inspected this final delta;
 their [Astra](../../../research/verification/reviews/astra-foundation-repairs-batch5-20261105.md) and
 [Claude](../../../research/verification/reviews/claude-foundation-repairs-batch5-20261105.md) conclusions
 are separate from solver evidence. The later complete 180-file/657-goal positive
-and control acceptance is recorded in the [parallel report](../parallel.md).
+and control acceptance is recorded in the [parallel report](../../../research/verification/qualifications/batches1-5.md).
 
 ## Exported contract
 
@@ -165,7 +165,7 @@ reports/eleven goals/eleven closed leaves and both exact controls.
 ```sh
 python3 verification/tools/creusot.py run
 python3 verification/tools/provider_zero.py all
-python3 -m unittest discover -s verification/tools -p 'test_*.py'
+python3 -B tests/verification/run.py discover -p 'test_*.py'
 ```
 
 The common runner adds omitted-zero-call and changed-zero-range erasure controls. A separate

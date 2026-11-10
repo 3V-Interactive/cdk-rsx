@@ -80,7 +80,7 @@ bound or treating a cap as success is not the decomposition used here.
 
 ```sh
 RUSTUP_AUTO_INSTALL=0 python3 -B verification/tools/store_records.py all
-PYTHONPATH=verification/tools python3 -B -m unittest test_store_records
+python3 -B tests/verification/run.py test_store_records
 python3 tools/check-docs.py
 python3 tools/research-index.py --check
 ```

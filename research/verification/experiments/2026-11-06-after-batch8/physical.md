@@ -26,7 +26,7 @@ interpretation of the existing pinned borrowed-image contract.
 | Wasm observation/growth | Actual wrappers have bounded native-model histories over one changing scalar world, both profile contexts and interleaved unit receivers. Separate source/target configuration checks and a real PocketIC wasm32 header witness are recorded. | No byte authority, VM resource construction, full `ensure_pool`, payload pinning theorem or source-to-Wasm/IC refinement follows. The optional wasm64 const route was not executed by B8-1. |
 | Stable memory | B8-7 checks actual lease clients under one supplied 16-byte native authority. Older stable-I/O bounds/effects retain their own scopes. | Stable-world acquisition, VM byte semantics and growth zeroing are distinct from the main-memory world and remain open. Hylix and Minima must share one stable authority rather than import two independent providers. |
 
-The [final composition record](../../../../verification/docs/workstreams/composition-review-batch8.md)
+The [final composition record](../../reviews/composition-review-batch8.md)
 is the current source of query reuse and approval requirements: consumer
 `1b9d5607` matches all 73 captured query inputs, 233 raw theories and the complete
 component stages/evidence, without claiming new SMT at that consumer. Its source

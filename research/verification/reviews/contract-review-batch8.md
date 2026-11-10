@@ -32,7 +32,7 @@ predecessor, must fail exactly their unique authored full source Obligation.
 Copied markers at another location and races in each manifest have regressions.
 The family remains exactly six suites and has no arbitrary-subset ticket loader.
 
-The [slab scope](slab-embedding-batch8.md) now states the empty-chain release
+The [slab scope](../../../verification/docs/workstreams/slab-embedding-batch8.md) now states the empty-chain release
 premise, class15 full/relink restriction, stronger supplied class0 alignment and
 caller-retained cell permissions explicitly. The native witness removes two
 ineffective wildcard assignments and identifies the actual last reference uses;

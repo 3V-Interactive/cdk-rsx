@@ -62,7 +62,7 @@ and complete split-producer and designated-negative report checks.
 python3 verification/tools/kani.py run buddy-split --timeout 90
 python3 verification/tools/kani.py run buddy-split-negative --timeout 30
 python3 verification/tools/kani.py run buddy-step --timeout 30
-python3 -m unittest discover -s verification/tools -p 'test_*.py'
+python3 -B tests/verification/run.py discover -p 'test_*.py'
 ```
 
 ## Coalescing witness and open general proof

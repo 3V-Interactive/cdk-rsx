@@ -25,7 +25,7 @@ invariant, module-tree invariant or upgrade theorem.
 | Store bindings | [B8-10](../../../../verification/docs/workstreams/store-bindings-batch8.md): source-selected directory closures and conversion epoch expressions, six finite clients | `bind` physical ownership, actual loans and destruction, attach/detach/cycle preservation, owner-local conversion and child adoption |
 | Startup/upgrades | Source-generated catalog admission, quiescence checks and tests; the [foundation map](../../../../verification/docs/foundation.md) leaves application/domain proof open | A source-to-emitted-wrapper ordering theorem, then a physical owner-preserving conversion caller; allocator proofs do not establish these |
 
-The [final batch-8 composition check](../../../../verification/docs/workstreams/composition-review-batch8.md)
+The [final batch-8 composition check](../../reviews/composition-review-batch8.md)
 reconsumes core/claim/query/buddy/slab/resize qualifications. It does not import
 the engine or Store checkpoints as a whole-domain theorem. Overlapping reports,
 native witnesses and selected-body results cannot be added into a coverage

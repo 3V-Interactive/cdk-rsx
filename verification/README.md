@@ -49,7 +49,7 @@ components share a target within a checkout, so run one producer there at a time
 From the factory root:
 
 ```sh
-PYTHONPATH=verification/tools python3 -B -m unittest discover -f -v -s verification/tools -p 'test_*.py'
+python3 -B tests/verification/run.py discover -p 'test_*.py'
 python3 tools/check-docs.py
 python3 tools/research-index.py --check
 ```
@@ -64,7 +64,7 @@ The latest [Fable 5.1 source review](../research/verification/reviews/claude-fou
 records the user's selected model, its assessment and owner qualifications of
 the recommendations. It is separate from proof execution.
 
-Historical checkpoints remain in the [original parallel report](docs/parallel.md),
+Historical checkpoints remain in the [original parallel report](../research/verification/qualifications/batches1-5.md),
 [batches 6](../research/verification/qualifications/batch6.md), [7](../research/verification/qualifications/batch7.md),
 [8](../research/verification/qualifications/batch8.md), [9](../research/verification/qualifications/batch9.md),
 [10](../research/verification/qualifications/batch10.md), [11](../research/verification/qualifications/batch11.md) and

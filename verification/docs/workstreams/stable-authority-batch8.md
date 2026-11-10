@@ -113,7 +113,7 @@ or cross-await memory loan is introduced.
 
 ```sh
 python3 verification/tools/stable_authority.py all
-PYTHONPATH=verification/tools python3 -m unittest test_stable_authority
+python3 -B tests/verification/run.py test_stable_authority
 ```
 
 Only authored source, the reusable native fixture lock and concise scope notes

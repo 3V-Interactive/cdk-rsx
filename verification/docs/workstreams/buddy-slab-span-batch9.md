@@ -124,7 +124,7 @@ Reproduce with already provisioned immutable tools and private caches/targets:
 ```sh
 python3 verification/tools/buddy_slab_span.py all
 python3 verification/tools/buddy_slab_span.py header-frontend
-PYTHONPATH=verification/tools python3 -m unittest test_buddy_slab_span test_buddy_owner
+python3 -B tests/verification/run.py test_buddy_slab_span test_buddy_owner
 ```
 
 The header command is a separately failing frontend attempt, not an ALL gate or

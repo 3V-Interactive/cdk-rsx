@@ -93,11 +93,11 @@ approved records were:
 
 ```sh
 # Factory 2605cc3c: 11 admission tests; full original cohort.
-python3 -m unittest discover -s verification/tools -p test_migration_values.py
+python3 -B tests/verification/run.py discover -p test_migration_values.py
 python3 verification/tools/migration_values.py all
 
 # Factory d5bc9a97: 13 admission tests; fresh native qualification only.
-python3 -m unittest discover -s verification/tools -p test_migration_values.py
+python3 -B tests/verification/run.py discover -p test_migration_values.py
 python3 verification/tools/migration_values.py native
 ```
 

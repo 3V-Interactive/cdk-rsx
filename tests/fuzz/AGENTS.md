@@ -13,7 +13,7 @@ uninitialized payload or poison allocator metadata. A native caught panic is
 not rollback: discard any failed state and start a fresh input.
 
 No PocketIC. One process owns each build target/cache. Assigned worktrees may
-build with their own fuzz/tmp/ caches; never share writable caches across them.
+build with their own tests/fuzz/tmp/ caches; never share writable caches across them.
 Workers may adjust local wiring to validate assigned targets, but root owns the
 committed manifests, lockfile, target registration and runner integration.
 Keep the pinned SDK compiler, offline dependency controls and fixed seeds.

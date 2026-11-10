@@ -35,7 +35,7 @@ Source anchors:
 - [Buddy byte shadow](../../../../verification/proofs/allocator/creusot/buddy_owner.rs),
   [same-object backing](../../../../verification/proofs/allocator/shared/buddy_owner_source.rs),
   [qualification](../../../../verification/docs/workstreams/buddy-owner-batch8.md) and
-  [projection repair](../../../../verification/docs/workstreams/physical-review-batch8.md).
+  [projection repair](../../reviews/physical-review-batch8.md).
 - [Universal release ingredients](../../../../verification/docs/workstreams/buddy-release-batch6.md),
   [global-bin correspondence](../../../../verification/docs/workstreams/global-bins.md) and
   [separate partition model](../../../../verification/proofs/allocator/verus/buddy_partition.rs).
@@ -46,7 +46,7 @@ Source anchors:
   [earlier conditional chain invariant](../../../../verification/docs/workstreams/slab-chain-batch7.md).
 - [Resize shadow](../../../../verification/proofs/allocator/creusot/resize_entry.rs),
   [entry boundary](../../../../verification/docs/workstreams/resize-entry-batch8.md) and
-  [owning controls](../../../../verification/docs/workstreams/resize-owning-review-batch8.md).
+  [owning controls](../../reviews/resize-owning-review-batch8.md).
 - [Nyxus allocator/backend](https://github.com/Neutrinomic/cdk-rsx/blob/16bbcc1f2f4a312631cad3ce74c6b2f044d09cd3/ver1/crates/cdk-rsx-engine-nyxus/src/allocator.rs),
   [SharedSlice implementation](https://github.com/Neutrinomic/cdk-rsx/blob/16bbcc1f2f4a312631cad3ce74c6b2f044d09cd3/ver1/crates/cdk-rsx-collections/src/nyxus/shared.rs)
   and its [runtime tests](https://github.com/Neutrinomic/cdk-rsx/blob/16bbcc1f2f4a312631cad3ce74c6b2f044d09cd3/ver1/crates/cdk-rsx-collections/tests/shared.rs).

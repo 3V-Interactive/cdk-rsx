@@ -115,7 +115,7 @@ altered source items and unrelated negative failures are rejected.
 
 ```sh
 python3 verification/tools/stable_io.py
-python3 -m unittest discover -s verification/tools -p test_stable_io.py
+python3 -B tests/verification/run.py discover -p test_stable_io.py
 ```
 
 A frozen intermediate qualification at factory

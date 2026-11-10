@@ -71,7 +71,7 @@ Run on clean committed source with the integration owner's preprovisioned tools:
 
 ```sh
 python3 verification/tools/tree_deletion.py all
-PYTHONPATH=verification/tools python3 -B -m unittest test_tree_deletion
+python3 -B tests/verification/run.py test_tree_deletion
 ```
 
 The runner owns its lease and private target/cache. It records actual commands,

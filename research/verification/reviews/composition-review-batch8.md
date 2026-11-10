@@ -9,8 +9,8 @@ Source review is not proof qualification. SDK source remains
 
 ## Exact composition map
 
-The [checkpoint roles](../../tools/composition_checkpoint.py) and
-[comparison runner](../../tools/physical_theory_comparison.py) admit this map:
+The [checkpoint roles](../../../verification/tools/composition_checkpoint.py) and
+[comparison runner](../../../verification/tools/physical_theory_comparison.py) admit this map:
 
 | Role | Required proof qualification and complete context |
 | --- | --- |
@@ -86,7 +86,7 @@ does not establish Rust aliasing semantics or a new native execution result.
 
 ## Artifact seals and owner approval
 
-The compact [seal utility](../../tools/checkpoint_seal.py) captures every file in
+The compact [seal utility](../../../verification/tools/checkpoint_seal.py) captures every file in
 the run, including the source receipt, staged inputs, translations, printed
 theories, reports, logs and native bridge records. Ordinary successful core and
 query runs seal their output only after the existing source/tool/native,

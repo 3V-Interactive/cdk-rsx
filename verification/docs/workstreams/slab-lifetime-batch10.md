@@ -80,5 +80,5 @@ The confirmed runtime-fix counter remains **2**.
 
 ```sh
 RUSTUP_AUTO_INSTALL=0 python3 -B verification/tools/slab_lifetime.py all
-PYTHONPATH=verification/tools python3 -B -m unittest test_slab_lifetime
+python3 -B tests/verification/run.py test_slab_lifetime
 ```

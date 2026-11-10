@@ -14,3 +14,4 @@ own notes rather than this table. Run output remains untracked.
 | [2026-11-06-after-batch10](2026-11-06-after-batch10/README.md) | Runtime-correctness review after batch 10 |
 | [2026-11-05-next-batch](2026-11-05-next-batch/README.md) | Board-wide verification research for the next batch |
 | [2026-11-05-after-batch7](2026-11-05-after-batch7/README.md) | Verification research after batch 7 |
+| [2026-11-04-allocator](2026-11-04-allocator/assessment.md) | Allocator verification assessment |

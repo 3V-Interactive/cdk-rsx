@@ -3,7 +3,7 @@
 5 November 2026. Factory `87b7233794da334e03f8fa0b714a9b3cd902efa6`, SDK
 `409a7176096c06c2dd9b7e491e8dc630951e83b4`. Four isolated source audits and
 one primary-source tool study gather next-batch material. The
-[current plan](../../../../verification/docs/next-batch.md) selects ten dependency-aware tasks.
+[current plan](plan.md) selects ten dependency-aware tasks.
 
 | Research track | Report |
 | --- | --- |

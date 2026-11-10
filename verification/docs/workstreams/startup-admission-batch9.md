@@ -154,7 +154,7 @@ private compiler, offline dependencies, host runtime packet and owned caches:
 
 ```sh
 CARGO_BUILD_JOBS=2 RUSTUP_AUTO_INSTALL=0 python3 -B verification/tools/startup_admission.py all --pocket-ic /home/devbox/.local/bin/pocket-ic
-PYTHONPATH=verification/tools python3 -B -m unittest test_startup_admission
+python3 -B tests/verification/run.py test_startup_admission
 ```
 
 This note preserves the separately approved historical producers above.

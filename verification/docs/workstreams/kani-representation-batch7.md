@@ -175,7 +175,7 @@ From a clean checkout with the integration owner's prepared fixed tools:
 ```sh
 python3 verification/tools/slab_release_representation.py --timeout 90
 python3 verification/tools/cbmc_array_probe.py
-PYTHONPATH=verification/tools python3 -m unittest \
+python3 -B tests/verification/run.py \
   test_slab_release_representation test_cbmc_array_probe \
   test_kani_representation_triage test_native_witness test_runner_clean
 ```

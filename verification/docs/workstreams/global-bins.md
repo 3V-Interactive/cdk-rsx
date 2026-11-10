@@ -89,7 +89,7 @@ needs that additional caller/world invariant.
 
 ```sh
 python3 verification/tools/global_bins.py
-python3 -m unittest discover -s verification/tools -p test_global_bins.py
+python3 -B tests/verification/run.py discover -p test_global_bins.py
 ```
 
 Each invocation freshly checks six source bin harnesses, both policies' source

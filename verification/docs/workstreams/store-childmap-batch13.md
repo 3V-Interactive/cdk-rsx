@@ -70,7 +70,7 @@ neither general owning histories, retained Wasm startup nor IC rollback.
 
 ```sh
 RUSTUP_AUTO_INSTALL=0 python3 verification/tools/store_childmap.py all
-PYTHONPATH=verification/tools python3 -B -m unittest test_store_childmap
+python3 -B tests/verification/run.py test_store_childmap
 python3 verification/tools/store_childmap.py audit --output /original/output --seal-sha256 ORIGINAL_SEAL
 ```
 

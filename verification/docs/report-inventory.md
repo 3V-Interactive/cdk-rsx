@@ -104,5 +104,5 @@ required covers and 11 designated negatives. The separate native byte producer
 passed seven reports and 32 generated goals. Three standard and four model-mapping
 page-pool controls rejected their exact faults. No count above is an acceptance
 constant. All 169 runner tests and the two omission diagnostics pass. See
-[the integration record](parallel.md#fourth-batch-integration) for scope, source
+[the integration record](../../research/verification/qualifications/batches1-5.md#fourth-batch-integration) for scope, source
 identities and the refused concurrent-lease attempt.

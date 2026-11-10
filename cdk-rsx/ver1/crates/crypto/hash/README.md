@@ -98,7 +98,7 @@ BLAKE3 vectors cover all modes and seekable output on portable and selected
 backends; official BLAKE2s vectors cover hash/keyed padding boundaries. Vector
 origins and hashes are retained under `provenance/` and `vendor/`.
 
-Benchmark adapters live in `../../bench/cases/src/hash.rs`; setup and expected
+Benchmark adapters live in [the hash fixture](../../../../../benches/crypto/cases/src/hash.rs); setup and expected
 results precede timing. Portable/selected BLAKE3 cases use identical one-update
 Hasher call shapes. Whole hashing and raw compression are different workloads.
 Prepared fixture variants hold their native states in separate boxes; a raw

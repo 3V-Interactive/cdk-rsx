@@ -220,6 +220,7 @@ def inputs():
     return list(dict.fromkeys([PRODUCT, kani.PLATFORM/'allocation.rs', buddy_owner.PROOF,
         buddy_owner.FIXTURE, allocator.PROOF, MANIFEST, *sorted(PROOFS.rglob('*.rs')),
         *sorted((ROOT/'verification/tools').glob('*.py')), *sorted((ROOT/'verification/tools').glob('*.toml')),
+        *sorted((ROOT/'tests/verification').glob('*.py')),
         *creusot.FRONTEND_PATCHES, creusot.NIX_EXPRESSION,
         *[creusot.PROOF_DIR/n for n in ('Cargo.toml','Cargo.lock','why3find.json')],
         ROOT/'cdk-rsx/ver1/rust-toolchain.toml']))

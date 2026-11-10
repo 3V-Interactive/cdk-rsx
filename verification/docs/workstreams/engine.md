@@ -72,7 +72,7 @@ Reproduce from the owning checkout with installed pinned tools:
 ```sh
 python3 verification/tools/kani.py run buddy --timeout 90
 python3 verification/tools/kani.py run buddy-negative --timeout 90
-python3 -m unittest discover -s verification/tools -p 'test_*.py'
+python3 -B tests/verification/run.py discover -p 'test_*.py'
 ```
 
 ## Intrusive page-bin checkpoint

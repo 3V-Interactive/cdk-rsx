@@ -93,5 +93,5 @@ defect; the runtime-fix counter remains **2**.
 
 ```sh
 RUSTUP_AUTO_INSTALL=0 python3 verification/tools/store_frame.py all
-PYTHONPATH=verification/tools python3 -m unittest test_store_frame
+python3 -B tests/verification/run.py test_store_frame
 ```

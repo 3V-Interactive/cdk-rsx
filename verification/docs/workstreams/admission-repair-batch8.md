@@ -29,7 +29,7 @@ Kani API or default consumer changes. The stable duplicate-view control retains
 its distinct check of the actual SDK assertion in staged `main.rs` at its computed
 line and column 9; it is not replaced with an authored-marker check.
 
-[The new regression tests](../../tools/test_admission_repair.py) exercise both
+[The new regression tests](../../../tests/verification/test_admission_repair.py) exercise both
 manifest races without launching or authenticating a tool. For each affected
 negative, they accept the complete designated result and refuse an authored
 assertion reported successful plus a copied-marker failure at another file,
@@ -116,7 +116,7 @@ unaffected phase is newly replayed or requalified here. No runtime performance
 or Wasm-size claim follows from a host admission change.
 
 ```sh
-PYTHONPATH=verification/tools python3 -m unittest \
+python3 -B tests/verification/run.py \
   test_admission_repair test_stable_authority test_minima_generations \
   test_target_configs test_kani test_runner_alignment
 python3 verification/tools/target_configs.py proofs

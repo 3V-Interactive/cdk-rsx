@@ -2,7 +2,7 @@
 
 N5 now has a reproducible native owning consumer of the complete actual
 `acquire_span` method. **No new formal physical-ownership theorem is admitted.**
-The [reviewed assignment](../next-batch.md) remains open at the physical/resource
+The [reviewed assignment](../../../research/verification/experiments/2026-11-05-next-batch/plan.md) remains open at the physical/resource
 bridge; the [allocator audit](../../../research/verification/experiments/2026-11-05-next-batch/allocator.md)
 retains its distinction between metadata proofs and payload ownership.
 
@@ -109,7 +109,7 @@ documentation note follows the native-checked source without relabeling it.
 
 ```sh
 python3 verification/tools/buddy_owned.py native
-PYTHONPATH=verification/tools python3 -m unittest test_buddy_owned test_kani test_run_receipt test_native_witness
+python3 -B tests/verification/run.py test_buddy_owned test_kani test_run_receipt test_native_witness
 # Explicit unqualified feasibility probe; currently reaches the normal timeout:
 python3 verification/tools/buddy_owned.py negative
 ```

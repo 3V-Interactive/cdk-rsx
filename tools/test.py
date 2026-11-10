@@ -46,6 +46,7 @@ class Task:
     commands: list[list[str]]
     rust: bool = False
     node: bool = False
+    node_packages: list[str] = field(default_factory=list)
     pocketic: bool = False
     clean_checkout: bool = False
     paths: list[str] = field(default_factory=list)
@@ -128,8 +129,15 @@ def discover(root, configuration):
                 continue
             node = discovery["kind"] == "node"
             command = ["node", "--test", "--test-concurrency=1", relative] if node else ["python3", "-B", relative]
+            if discovery.get("runner"):
+                command = ["python3", "-B", discovery["runner"], path.stem]
+            node_packages = list(discovery.get("node_packages", [])) if node else []
+            overrides = configuration.get("node_package_overrides", {})
+            prefixes = [prefix for prefix in overrides if relative.startswith(prefix)] if node else []
+            if prefixes:
+                node_packages = list(overrides[max(prefixes, key=len)])
             tasks.append(Task(f"{discovery['suite']}:{relative}", discovery["suite"], [command],
-                              rust=path.name in discovery.get("rust_files", []), node=node,
+                              rust=path.name in discovery.get("rust_files", []), node=node, node_packages=node_packages,
                               clean_checkout=path.name in discovery.get("clean_files", []),
                               dependencies=["prepare:wire-runtime"] if node else []))
     if any(task.node for task in tasks):
@@ -434,14 +442,19 @@ class Runner:
         env["NEWSTACK_FUZZ_ARTIFACTS"] = str(self.output / "fuzz-artifacts")
         return env
 
+    def log_path(self, identifier):
+        digest = hashlib.sha256(identifier.encode()).hexdigest()[:16]
+        return self.output / "logs" / (digest + ".log")
+
     def run_task(self, task):
         number = self.workers.get()
         start = time.monotonic()
         safe = hashlib.sha256(task.id.encode()).hexdigest()[:16]
-        log = self.output / "logs" / (safe + ".log")
+        log = self.log_path(task.id)
         log.parent.mkdir(parents=True, exist_ok=True)
         result = {"id": task.id, "suite": task.suite, "owner": task.owner, "status": "running",
-                  "started": stamp(), "plannedCommands": task.commands, "commands": [], "exitCode": None, "log": str(log), "worker": number}
+                  "started": stamp(), "plannedCommands": task.commands, "commands": [], "exitCode": None,
+                  "nodePackages": task.node_packages, "log": str(log), "worker": number}
         process = None
         try:
             if self.cancel.is_set():
@@ -463,7 +476,7 @@ class Runner:
                 version = subprocess.check_output([node, "--version"], text=True, timeout=10).strip()
                 if int(version.lstrip("v").split(".")[0]) < 24:
                     raise ValueError("Node.js 24+ is required")
-                for package in ("tests/pocketic", "tests/rrt-chat", "benches/rrt"):
+                for package in task.node_packages:
                     if not (self.root / package / "node_modules/@dfinity/pic/package.json").exists():
                         raise ValueError(f"Host dependencies missing; run npm ci --ignore-scripts --prefix {package}")
             for name, relative in task.environment_paths.items():
@@ -573,7 +586,11 @@ class Runner:
 
     def _execute(self, tasks, report):
         by_id = {task.id: task for task in tasks}
-        records = {task.id: {"id": task.id, "suite": task.suite, "owner": task.owner, "status": "pending"} for task in tasks}
+        records = {task.id: {"id": task.id, "suite": task.suite, "owner": task.owner, "status": "pending",
+                             "plannedCommands": task.commands, "commands": [], "exitCode": None,
+                             "nodePackages": task.node_packages, "log": str(self.log_path(task.id))}
+                   for task in tasks}
+        (self.output / "logs").mkdir(parents=True, exist_ok=True)
         report["scratchRoot"] = str(self.root / "tests/tmp/test-runner" / self.run_id)
         report["tasks"] = list(records.values())
         parallelism = self.workers.qsize()
@@ -597,7 +614,8 @@ class Runner:
                         record.update(status="blocked", reason="Prerequisite did not pass: " + ", ".join(item["id"] for item in refused),
                                       dependencies=by_id[name].dependencies, exitCode=None)
                     elif all(item["status"] == "passed" for item in dependencies):
-                        record["status"] = "running"
+                        record.update(status="running", started=stamp(), submitted=stamp())
+                        Path(record["log"]).touch()
                         running[executor.submit(self.run_task, by_id[name])] = name
                 save()
                 if not running:
@@ -608,9 +626,9 @@ class Runner:
                 for future in completed:
                     name = running.pop(future)
                     try:
-                        records[name] = future.result()
+                        records[name].update(future.result())
                     except Exception as error:
-                        records[name] = {"id": name, "suite": by_id[name].suite, "status": "failed", "reason": f"Runner error: {error}", "exitCode": None}
+                        records[name].update(status="failed", reason=f"Runner error: {error}", exitCode=None)
                     print(f"{records[name]['status'].upper():9} {name}", flush=True)
                 save()
         except KeyboardInterrupt:
@@ -623,7 +641,7 @@ class Runner:
             executor.shutdown(wait=True, cancel_futures=True)
             for future, name in running.items():
                 if future.done() and not future.cancelled():
-                    records[name] = future.result()
+                    records[name].update(future.result())
                 else:
                     records[name].update(status="cancelled", reason="Run interrupted", exitCode=None)
             for record in records.values():
@@ -678,7 +696,8 @@ def main(argv=None):
         if arguments.action == "list":
             if arguments.json:
                 print(json.dumps([{"id": task.id, "suite": task.suite, "owner": task.owner,
-                                   "commands": task.commands, "dependencies": task.dependencies} for task in selected], indent=2))
+                                   "commands": task.commands, "dependencies": task.dependencies,
+                                   "nodePackages": task.node_packages} for task in selected], indent=2))
             else:
                 for task in selected:
                     print(f"{task.suite:17} {task.id}")

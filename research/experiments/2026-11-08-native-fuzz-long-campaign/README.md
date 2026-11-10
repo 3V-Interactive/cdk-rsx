@@ -4,7 +4,7 @@ All 31 native fuzz targets ran for eight hours and reached 434,171,028
 executions. **No SDK bug was found.** Thirty targets finished with no failure.
 `minima_sketches` saved three inputs, and all three were false alarms from a
 harness bound too narrow for QSketch. The
-[harness](../../../fuzz/src/targets/minima_sketches.rs) now gives each sketch its
+[harness](../../../tests/fuzz/src/targets/minima_sketches.rs) now gives each sketch its
 own band.
 
 ## Method and source identity
@@ -33,7 +33,7 @@ Each is a `QSketch<u64, 64>` estimate above the old bound
 | `crash-92fdea55` | 41 | 0 | 101 | 187.58 | 1.857 |
 
 The first is kept as the
-[`qsketch_wide_estimate`](../../../fuzz/seeds/minima_sketches/qsketch_wide_estimate.hex)
+[`qsketch_wide_estimate`](../../../tests/fuzz/seeds/minima_sketches/qsketch_wide_estimate.hex)
 seed. The other two were not kept as seeds:
 
 ```text

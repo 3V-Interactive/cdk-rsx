@@ -7,6 +7,9 @@ authors = ["The Internet Computer Project Developers"]
 build = false
 publish = false
 include = [
+    "LICENSE",
+    "UPSTREAM.md",
+    "UPSTREAM.json",
     "src",
     "Cargo.toml",
     "CHANGELOG.md",

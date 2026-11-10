@@ -17,7 +17,7 @@ outputs were reviewed and then deleted under the evidence-cleanup policy.
 | Composition | [Six-role consumer](../../../../verification/tools/composition_checkpoint.py) reconsumes exact approved sources, raw theories, reports, native/control dependencies and [seals](../../../../verification/tools/checkpoint_seal.py) | A shared proof kernel, host attestation, arbitrary future proof reuse or a whole allocator theorem |
 | Tool tests | Historical final suite: 664 passing verification-tool tests at `1b9d5607` | SDK integration, fresh SMT, Wasm correctness or a performance measurement |
 
-The [final integration note](../../../../verification/docs/workstreams/composition-review-batch8.md)
+The [final integration note](../../reviews/composition-review-batch8.md)
 preserves producer `8f8924cb` and consumer `1b9d5607` separately. Reuse required
 all 73 captured query inputs, the SDK/tools, complete staged source and all 233
 raw query theories to match. It did not accept a successful subset of a failed

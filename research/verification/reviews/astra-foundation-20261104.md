@@ -5,7 +5,7 @@ Reviewed factory `a4548fc13f84ffecc8c75446d3dd89b211802659` and SDK
 worktree. This is a source and acceptance-code audit, not a fresh solver run.
 The previous **148 Creusot reports / 25 Pool methods** and **20 native harnesses /
 58 covers / seven negatives** retain their recorded identities in
-[parallel verification](../../../verification/docs/parallel.md). The findings below do not establish
+[parallel verification](../qualifications/batches1-5.md). The findings below do not establish
 that those actual runs omitted obligations or used changed tools.
 
 ## Findings

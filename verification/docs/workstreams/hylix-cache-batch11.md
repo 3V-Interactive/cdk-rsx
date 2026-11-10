@@ -80,7 +80,7 @@ Use the preprovisioned immutable tools and private worktree caches:
 
 ```sh
 RUSTUP_AUTO_INSTALL=0 python3 -B verification/tools/hylix_cache.py all
-PYTHONPATH=verification/tools python3 -B -m unittest test_hylix_cache
+python3 -B tests/verification/run.py test_hylix_cache
 python3 -B verification/tools/hylix_cache.py audit --output /absolute/original/run --seal-sha256 ORIGINAL_SHA256
 ```
 

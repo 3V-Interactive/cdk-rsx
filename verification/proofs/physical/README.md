@@ -4,7 +4,7 @@ Run from the factory root:
 
 ```sh
 python3 verification/tools/physical.py
-python3 -m unittest discover -s verification/tools -p test_physical.py
+python3 -B tests/verification/run.py discover -p test_physical.py
 ```
 
 The runner selects complete private `read` and `write` source items from the

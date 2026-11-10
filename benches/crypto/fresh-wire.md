@@ -36,7 +36,7 @@ is assumed. These three candidates require hints.
 
 Default backends `packed-gwindow8/10/12` are IDs12/13/14. Backend15 (G14) rejects unless the explicit isolated `generator-window14` feature is compiled. They accept the identical
 raw records and use the fresh packed Q5 factory with the interleaved
-fixed public G prefixes described in [GENERATOR-WIDE.md](../../cdk-rsx/ver1/crates/crypto/secp256k1/GENERATOR-WIDE.md).
+fixed public G prefixes described in [GENERATOR-WIDE.md](../../research/crypto/experiments/secp256k1-candidates/generator-wide.md).
 Every request allocates and drops a 100-row scratch workspace inside its body
 timer, including N1/8/32 diagnostic companions; N>100 uses complete 100-row tiles.
 `batch_workspace_bytes` reports that actual mutable scratch, excluding the

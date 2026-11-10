@@ -62,10 +62,10 @@ list transitions are outside this export.
 ## Qualification and controls
 
 [Runner](../../tools/slab_tickets.py) and
-[runner/source and provenance tests](../../tools/test_slab_tickets.py):
+[runner/source and provenance tests](../../../tests/verification/test_slab_tickets.py):
 
 ```sh
-python3 -B -m unittest discover -s verification/tools -p 'test_slab_tickets.py'
+python3 -B tests/verification/run.py discover -p 'test_slab_tickets.py'
 python3 -B verification/tools/slab_tickets.py all --imports \
   verification/tmp/slab-tickets-20261106T151109Z-positive-0a126e3f/native-imports.json
 ```

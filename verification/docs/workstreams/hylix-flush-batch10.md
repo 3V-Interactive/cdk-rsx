@@ -103,5 +103,5 @@ success-or-old behavior remain open. The confirmed runtime-fix counter remains 2
 
 ```sh
 RUSTUP_AUTO_INSTALL=0 python3 verification/tools/hylix_flush.py all
-PYTHONPATH=verification/tools python3 -m unittest test_hylix_flush
+python3 -B tests/verification/run.py test_hylix_flush
 ```

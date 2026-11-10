@@ -76,7 +76,7 @@ original Coma and validates the original reports. Audit copies are removed.
 
 ```sh
 RUSTUP_AUTO_INSTALL=0 python3 -B verification/tools/packed_nodes.py all
-PYTHONPATH=verification/tools python3 -B -m unittest test_packed_nodes
+python3 -B tests/verification/run.py test_packed_nodes
 python3 verification/tools/packed_nodes.py audit --output ORIGINAL_OUTPUT --seal-sha256 ORIGINAL_SEAL
 ```
 

@@ -160,7 +160,7 @@ From a clean provisioned isolated checkout:
 
 ```sh
 python3 verification/tools/hylix_publication.py all
-python3 -m unittest discover -s verification/tools -p test_hylix_publication.py
+python3 -B tests/verification/run.py discover -p test_hylix_publication.py
 ```
 
 `cold-research` is explicit and excluded from `all`. Generated runs belong only

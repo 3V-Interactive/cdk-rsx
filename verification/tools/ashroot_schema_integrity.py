@@ -26,7 +26,7 @@ PREFIX='ashroot-schema-integrity-'
 def require(ok,msg):kani.require(ok,'Ashroot schema integrity: '+msg)
 def digest(b):return hashlib.sha256(b.encode() if isinstance(b,str) else b).hexdigest()
 def inputs():
- return [*sorted((ROOT/'cdk-rsx/ver1/crates/cdk-rsx-ashroot/src').rglob('*.rs')),*[p for p in (ROOT/'verification/tools').rglob('*') if p.suffix in ('.py','.toml','.patch','.nix') and p.is_file()],*sorted(p for p in PROOFS.rglob('*') if p.is_file())]
+ return [*sorted((ROOT/'cdk-rsx/ver1/crates/cdk-rsx-ashroot/src').rglob('*.rs')),*[p for p in (ROOT/'verification/tools').rglob('*') if p.suffix in ('.py','.toml','.patch','.nix') and p.is_file()],*sorted((ROOT/'tests/verification').glob('*.py')),*sorted(p for p in PROOFS.rglob('*') if p.is_file())]
 def snapshot():return {str(p.relative_to(ROOT)):kani.sha(p) for p in inputs()}
 def manifest():
  data=tomllib.loads(MANIFEST.read_text());physical={str(p.relative_to(ROOT/'verification/proofs')):p for p in PROOFS.rglob('*') if p.is_file() or p.is_symlink()}

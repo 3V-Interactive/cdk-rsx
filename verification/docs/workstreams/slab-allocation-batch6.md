@@ -102,7 +102,7 @@ source identities.
 
 ```sh
 python3 verification/tools/slab_allocation.py all --timeout 90
-python3 -m unittest discover -s verification/tools -p test_slab_allocation.py
+python3 -B tests/verification/run.py discover -p test_slab_allocation.py
 ```
 
 The runner authenticates the existing pinned Kani installation and uses its

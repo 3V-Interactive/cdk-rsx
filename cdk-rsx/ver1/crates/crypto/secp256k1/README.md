@@ -17,7 +17,7 @@ prefix fits the same single-call generator region as G8. The
 [latest qualification](../../../../../research/crypto/benchmarks/2026-10-26-schnorr-independent-r13.md)
 compares actual single updates with four-lane and denser independent verification.
 
-The [wide public-generator experiment](GENERATOR-WIDE.md) compares fresh-key
+The [wide public-generator experiment](../../../../../research/crypto/experiments/secp256k1-candidates/generator-wide.md) compares fresh-key
 packed-Q verification with default G windows 8/10/12 and isolated optional G14. It includes all input checks and
 Q preparation in the call and uses a reproducible interleaved public
 table. The existing signing path and fixed-generator secret table are unchanged.

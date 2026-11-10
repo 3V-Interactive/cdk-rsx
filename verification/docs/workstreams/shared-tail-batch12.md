@@ -57,7 +57,7 @@ Reproduce using the already provisioned read-only tools, without installation:
 
 ```sh
 python3 verification/tools/shared_tail.py all
-PYTHONPATH=verification/tools python3 -B -m unittest -v test_shared_tail
+python3 -B tests/verification/run.py -v test_shared_tail
 ```
 
 The committed Creusot reproducers exercise two actual-source barriers before a

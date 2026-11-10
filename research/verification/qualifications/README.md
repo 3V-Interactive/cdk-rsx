@@ -8,6 +8,7 @@ own notes rather than this table. Run output remains untracked.
 
 | Record | Recorded subject |
 | --- | --- |
+| [batches1-5.md](batches1-5.md) | Parallel verification |
 | [batch9.md](batch9.md) | Ninth verification batch |
 | [batch8.md](batch8.md) | Eighth verification batch |
 | [batch7.md](batch7.md) | Seventh verification batch |
@@ -16,3 +17,4 @@ own notes rather than this table. Run output remains untracked.
 | [batch12.md](batch12.md) | Twelfth verification batch: hidden ownership and lifecycle errors |
 | [batch11.md](batch11.md) | Eleventh verification batch: runtime ownership connections |
 | [batch10.md](batch10.md) | Tenth verification batch: memory and migration integrity |
+| [2026-11-04-allocator-pilot.md](2026-11-04-allocator-pilot.md) | First allocator verification pilot |

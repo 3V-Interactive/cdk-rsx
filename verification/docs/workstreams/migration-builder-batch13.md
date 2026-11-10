@@ -101,7 +101,7 @@ reconstruction before any verifier starts. These controls have distinct meanings
 ```sh
 python3 -B verification/tools/migration_builder.py all
 python3 -B verification/tools/migration_builder.py audit --output ORIGINAL --seal-sha256 ORIGINAL_SHA
-PYTHONPATH=verification/tools python3 -B -m unittest test_migration_builder
+python3 -B tests/verification/run.py test_migration_builder
 ```
 
 Preparation retained unqualified syntax/visibility and ghost-context diagnostics,

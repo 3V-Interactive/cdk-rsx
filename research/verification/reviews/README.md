@@ -8,12 +8,16 @@ own notes rather than this table. Run output remains untracked.
 
 | Record | Recorded subject |
 | --- | --- |
+| [resize-owning-review-batch8.md](resize-owning-review-batch8.md) | Resize owning-caller review follow-up (batch 8) |
+| [physical-review-batch8.md](physical-review-batch8.md) | Physical proof-leaf review follow-up |
 | [opus-final-batch8.md](opus-final-batch8.md) | Final batch-8 source review |
 | [opus-batch8.md](opus-batch8.md) | Opus source review of batch 8 |
 | [opus-batch7.md](opus-batch7.md) | Opus 5.5 frozen batch-7 review |
 | [opus-admission-final-batch6-20261105.md](opus-admission-final-batch6-20261105.md) | Opus 5.5 bounded review: final host admission delta (batch 6) |
 | [minima-owner-runtime-batch7.md](minima-owner-runtime-batch7.md) | Independent Minima owner validation/runtime review |
 | [kani-backend-admission-batch7.md](kani-backend-admission-batch7.md) | Corrected Kani backend admission review |
+| [contract-review-batch8.md](contract-review-batch8.md) | Final trusted-leaf admission repairs |
+| [composition-review-batch8.md](composition-review-batch8.md) | Final batch-eight composition admission |
 | [claude-foundation-repairs-batch5-20261105.md](claude-foundation-repairs-batch5-20261105.md) | Fifth-batch foundation repair reviews: Claude Fable 5.1 |
 | [claude-foundation-batch6-20261105.md](claude-foundation-batch6-20261105.md) | Sixth-batch source review, Claude Fable 5.1 |
 | [claude-foundation-batch5-20261105.md](claude-foundation-batch5-20261105.md) | Fifth-batch foundation review: Claude Fable 5.1 |

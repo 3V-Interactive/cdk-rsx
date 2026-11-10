@@ -26,7 +26,7 @@ same-content metadata/staging symlinks, and rejection before report/inventory
 consumption. They test admission, not a new allocator or SDK theorem.
 
 ```sh
-python3 -m unittest discover -s verification/tools -p test_runner_clean.py
+python3 -B tests/verification/run.py discover -p test_runner_clean.py
 python3 verification/tools/allocator_refinement.py positive --translate-only
 python3 verification/tools/buddy_acquire.py positive --translate-only
 ```

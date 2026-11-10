@@ -112,7 +112,7 @@ push, tool installation or deployment is claimed.
 
 ```sh
 RUSTUP_AUTO_INSTALL=0 python3 verification/tools/hylix_pool.py all
-PYTHONPATH=verification/tools python3 -m unittest test_hylix_pool
+python3 -B tests/verification/run.py test_hylix_pool
 # Separate, explicitly unqualified feasibility route:
 RUSTUP_AUTO_INSTALL=0 python3 verification/tools/hylix_pool.py full-research
 ```

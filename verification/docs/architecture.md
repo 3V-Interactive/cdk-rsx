@@ -167,12 +167,12 @@ under ignored `tmp/`; remove them after review. Keep superseded experiments in
 Git history when they have no current reproduction path. Record useful findings
 and historical identities before removing their working files.
 
-The [Git hygiene tests](../tools/test_repository_hygiene.py) reject tracked
+The [Git hygiene tests](../../tests/verification/test_repository_hygiene.py) reject tracked
 verification output that matches ignores and check generated-output exclusions
 without banning legitimate JSON configurations or Cargo locks:
 
 ```sh
-PYTHONPATH=verification/tools python3 -B -m unittest test_repository_hygiene
+python3 -B tests/verification/run.py test_repository_hygiene
 git ls-files -ci --exclude-standard -- verification
 ```
 

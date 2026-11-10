@@ -88,7 +88,7 @@ continuation messages, denial mode or runtime bookkeeping.
 
 ```sh
 RUSTUP_AUTO_INSTALL=0 python3 verification/tools/store_dirty.py all
-PYTHONPATH=verification/tools python3 -B -m unittest test_store_dirty
+python3 -B tests/verification/run.py test_store_dirty
 python3 verification/tools/store_dirty.py audit --output /original/output --seal-sha256 ORIGINAL_SEAL
 ```
 

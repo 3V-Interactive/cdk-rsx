@@ -72,7 +72,7 @@ must fail canonical staging admission. Native execution binds the production
 compiler, source, staged files and executable. No shared runner is changed.
 
 ```sh
-PYTHONPATH=verification/tools python3 -m unittest test_hylix_coherence test_hylix_publication
+python3 -B tests/verification/run.py test_hylix_coherence test_hylix_publication
 python3 verification/tools/hylix_coherence.py all
 ```
 

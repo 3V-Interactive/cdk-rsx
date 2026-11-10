@@ -4,7 +4,7 @@ Started 5 November 2026 from factory
 `b9bb772c40c432a2a4e5e8523e93989786fe497e`, SDK
 `16bbcc1f2f4a312631cad3ce74c6b2f044d09cd3`. The user authorized implementation,
 formal qualification, review and merging of the
-[ten proposed workstreams](../../../verification/docs/next-batch8.md). Queued or active work is not a
+[ten proposed workstreams](../experiments/2026-11-05-after-batch7/plan-batch8.md). Queued or active work is not a
 qualified result. Earlier proof identities and limits remain in
 [batch 7](batch7.md).
 
@@ -77,7 +77,7 @@ The internal caller repair is merged and separately qualified at `fb091872`.
 Root reconsumed all three new positive/negative/erasure cohorts and their native
 bridges. Its complete printed-theory comparison changes only the owning caller,
 which belongs to the freshly proved 23-report scope. The
-[physical precision lane](../../../verification/docs/workstreams/physical-review-batch8.md) is also merged:
+[physical precision lane](../reviews/physical-review-batch8.md) is also merged:
 fresh buddy/native controls, explicit VecBounds derive isolation and exhaustive
 query/core theory comparisons close its two findings. These source identities
 remain distinct.
@@ -344,7 +344,7 @@ The approved six-role map SHA256 is
 `f4ae232176cb8925a115dc48268e37d98d6ee7b2a39e3f57e183684936cf0f9f`;
 the final comparison record SHA256 is
 `b93df2617db48eaeb1f39077cd6a744ac92a7f6830339d76faaedd7b2cc6f337`.
-The [composition note](../../../verification/docs/workstreams/composition-review-batch8.md) records
+The [composition note](../reviews/composition-review-batch8.md) records
 component identities, approval and reproduction, including the failed attempts
 that remain unqualified. These hashes identify reviewed historical artifacts;
 the generated maps, seals and reports are not committed.

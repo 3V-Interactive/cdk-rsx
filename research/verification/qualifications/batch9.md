@@ -4,7 +4,7 @@ Started 6 November 2026 from factory
 `788b75bca40b08e25bc55611bb516a94f637ac5c`, SDK
 `16bbcc1f2f4a312631cad3ce74c6b2f044d09cd3`. The user authorized implementation,
 formal verification, hardening, runtime fixes if confirmed, review and merging
-across the [ten researched contracts](../../../verification/docs/next-batch9.md). Work in progress is not
+across the [ten researched contracts](../experiments/2026-11-06-after-batch8/plan-batch9.md). Work in progress is not
 a qualified result; historical checkpoints retain their original identities.
 
 | Workstream | Reviewed result |

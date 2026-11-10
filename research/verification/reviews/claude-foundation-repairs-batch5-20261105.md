@@ -45,7 +45,7 @@ whole-partition allocator composition remain next proof producers.
 
 The authored reports below retain their original wording. Line numbers describe
 the reviewed frozen sources. Owner-run proof evidence is recorded in the
-[parallel report](../../../verification/docs/parallel.md), not supplied by these source reviews.
+[parallel report](../qualifications/batches1-5.md), not supplied by these source reviews.
 
 ## Renewed whole-layer review at 9a1ce49d
 

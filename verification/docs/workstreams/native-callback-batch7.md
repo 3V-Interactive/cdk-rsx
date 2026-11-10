@@ -155,7 +155,7 @@ pinned corrected profile:
 
 ```sh
 python3 verification/tools/native_callbacks.py all
-python3 -m unittest discover -s verification/tools -p test_native_callbacks.py
+python3 -B tests/verification/run.py discover -p test_native_callbacks.py
 ```
 
 `all` selects native contexts, dense positives, both false controls and partial-

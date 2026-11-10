@@ -43,7 +43,7 @@ From this worktree, with the already qualified immutable tool installation:
 
 ```sh
 python3 verification/tools/creusot.py run
-python3 -m unittest discover -s verification/tools -p 'test_*.py'
+python3 -B tests/verification/run.py discover -p 'test_*.py'
 python3 tools/check-docs.py
 python3 tools/research-index.py --check
 ```

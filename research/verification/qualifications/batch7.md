@@ -3,7 +3,7 @@
 Started 5 November 2026 from factory
 `fbf8d31a693584455cf15128477bec66032cac74`, SDK
 `409a7176096c06c2dd9b7e491e8dc630951e83b4`. The user authorized implementation
-of the ten workstreams in the [reviewed plan](../../../verification/docs/next-batch.md), followed by review
+of the ten workstreams in the [reviewed plan](../experiments/2026-11-05-next-batch/plan.md), followed by review
 and integration. This page records execution status; a queued task is not a
 qualified result. Historical research and previous proof identities stay intact.
 

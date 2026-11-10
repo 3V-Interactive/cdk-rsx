@@ -25,7 +25,7 @@ native bridges and historical comparisons are recorded in the
 [page-authority scope](page-authority.md). These numbers do not extend its
 resource or target assumptions.
 
-Earlier development history belongs to the [original report](parallel.md) and
+Earlier development history belongs to the [original report](../../research/verification/qualifications/batches1-5.md) and
 [batches 6](../../research/verification/qualifications/batch6.md), [7](../../research/verification/qualifications/batch7.md),
 [8](../../research/verification/qualifications/batch8.md) and [9](../../research/verification/qualifications/batch9.md). They preserve original SDK,
 factory, tool and producer identities, including SDK409 runs and superseded
