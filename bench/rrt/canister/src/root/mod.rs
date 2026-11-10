@@ -7,7 +7,7 @@ pub mod memory;
 use cdk_rsx::transient::Reclaimable;
 use cdk_rsx::transient::{RootKey, TransientRoot};
 use cdk_rsx::{Principal, wire::Nat};
-use cdk_rsx_common::{Error, Result};
+use cdk_rsx_reactor::{Error, Result};
 use cdk_rsx_reactor::{
     Reactor, Runtime as ReactorRuntime, SchedulerSettings, Settings, scheduler::Scheduler,
 };

@@ -1,5 +1,5 @@
 //! Source-derived runtime behavior on the typed persistent engine.
-use cdk_rsx_common::Result;
+use cdk_rsx_reactor::Result;
 use cdk_rsx_takt::*;
 use std::cell::Cell;
 mod support;

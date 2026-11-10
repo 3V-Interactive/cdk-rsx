@@ -1,11 +1,11 @@
 //! Statically compiled graph contracts. No functions or registry names are retained in graph records.
+use crate::PayloadSize;
 use crate::memory::current::SavedRequest;
 pub use crate::memory::current::{
     BlockReason, EventKind, ExternalAddress, Failure, Key, PayloadContract, Phase, Priority,
     Safety, TraceEvent, Transport,
 };
 pub use cdk_rsx::Principal;
-use cdk_rsx_common::PayloadSize;
 use std::rc::Rc;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -459,7 +459,7 @@ pub enum Problem {
     PendingCalls,
     PendingAddress,
 }
-pub type Outcome<T> = cdk_rsx_common::Result<Result<T, Problem>>;
+pub type Outcome<T> = crate::Result<Result<T, Problem>>;
 
 #[derive(Clone, Copy, Debug)]
 pub enum Delay {
@@ -608,7 +608,7 @@ pub trait LocalOperation<D, E> {
 }
 
 #[cfg(feature = "tripwire-workload")]
-pub use cdk_rsx_common::tripwire::{decode as decode_message, encode as encode_message};
+pub use cdk_rsx_reactor::tripwire_codec::{decode as decode_message, encode as encode_message};
 
 /// Headerless Wire value inside an authenticated, route-bound Reactor frame.
 #[cfg(not(feature = "tripwire-workload"))]

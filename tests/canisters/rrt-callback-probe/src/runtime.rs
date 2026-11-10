@@ -1,7 +1,7 @@
 //! Explicit transient owner inventory; no service or future is retained.
 use crate::{probe::Probe, root};
 use cdk_rsx::transient::{Reclaimable, ReclaimableKey, TransientRoot};
-use cdk_rsx_common::Result;
+use cdk_rsx_reactor::Result;
 use cdk_rsx_store::{Actor, Scope, Store};
 use std::rc::Rc;
 pub struct App {
@@ -23,7 +23,7 @@ impl App {
                 self.reactor_runtime.view(scope).assert_drained()?;
                 let counts = self.takt_runtime.view(scope).stats()?;
                 if counts.pending != 0 || counts.logical_calls != 0 || counts.physical_calls != 0 {
-                    return Err(cdk_rsx_common::Error::InvalidInput(
+                    return Err(cdk_rsx_reactor::Error::InvalidInput(
                         "callback probe requires full business and transport drain",
                     ));
                 }

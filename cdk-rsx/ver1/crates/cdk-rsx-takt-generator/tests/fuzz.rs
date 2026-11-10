@@ -49,7 +49,7 @@ mod memory {
         Temporary = 0,
     }
 
-    impl cdk_rsx_common::PayloadSize for Progress {
+    impl cdk_rsx_takt::PayloadSize for Progress {
         fn payload_bytes(&self) -> usize {
             16 + match self {
                 Self::Input(_) => 69,
@@ -58,7 +58,7 @@ mod memory {
             }
         }
     }
-    impl cdk_rsx_common::PayloadSize for Error {
+    impl cdk_rsx_takt::PayloadSize for Error {
         fn payload_bytes(&self) -> usize {
             16
         }

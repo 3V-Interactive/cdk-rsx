@@ -1,5 +1,5 @@
 //! Motoko coordinated-admission parity on root-owned native engines.
-use cdk_rsx_common::Result;
+use cdk_rsx_reactor::Result;
 use cdk_rsx_reactor::{
     Priority as Lane, Reactor,
     wire::{Payload, SendError},
@@ -520,7 +520,7 @@ impl driver::Host for StartupHost {
             Ok(())
         })?;
         if self.fail.get() {
-            Err(cdk_rsx_common::Error::Busy)
+            Err(cdk_rsx_reactor::Error::Busy)
         } else {
             Ok(())
         }
@@ -572,13 +572,13 @@ fn failed_start_removes_only_its_binding_and_duplicate_start_keeps_prior_binding
     });
     assert!(matches!(
         driver::start(store.clone(), host.clone(), runtime.clone()),
-        Err(cdk_rsx_common::Error::Busy)
+        Err(cdk_rsx_reactor::Error::Busy)
     ));
     host.fail.set(false);
     let _lease = driver::start(store.clone(), host.clone(), runtime.clone())?; // aborted startup did not leave an orphan
     assert!(matches!(
         driver::start(store.clone(), host.clone(), runtime.clone()),
-        Err(cdk_rsx_common::Error::AlreadyExists)
+        Err(cdk_rsx_reactor::Error::AlreadyExists)
     ));
     let flow = Flow::new();
     harness.borrow_mut().run(|a| {

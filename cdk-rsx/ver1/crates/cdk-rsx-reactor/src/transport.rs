@@ -3,8 +3,8 @@ use crate::{
     scheduler::{Lease, Permit, Readiness, Scheduler},
     wire::*,
 };
+use crate::{Error, Result};
 use cdk_rsx::Principal;
-use cdk_rsx_common::{Error, Result};
 use cdk_rsx_store::{
     Access, Detached, ModuleMemory, ModuleRef, Scope, binding::Memory, binding::MemoryView,
 };
@@ -571,7 +571,7 @@ pub struct Exchange {
 /// ```
 /// use cdk_rsx_reactor::Reactor;
 /// use cdk_rsx_store::{ReadScope, binding::Service};
-/// fn read(reactor: &Reactor, access: &ReadScope<'_>) -> cdk_rsx_common::Result<bool> {
+/// fn read(reactor: &Reactor, access: &ReadScope<'_>) -> cdk_rsx_reactor::Result<bool> {
 ///     Service::view(reactor, access).authorized(cdk_rsx::Principal::anonymous())
 /// }
 /// ```

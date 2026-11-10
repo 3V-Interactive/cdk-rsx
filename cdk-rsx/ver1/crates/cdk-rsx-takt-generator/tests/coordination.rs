@@ -22,14 +22,14 @@ mod memory {
         Rejected = 0,
     }
 
-    impl cdk_rsx_common::PayloadSize for Progress {
+    impl cdk_rsx_takt::PayloadSize for Progress {
         fn payload_bytes(&self) -> usize {
             16 + match self {
                 Self::Request(v) | Self::Result(v) => *v as usize * 0 + 8,
             }
         }
     }
-    impl cdk_rsx_common::PayloadSize for Error {
+    impl cdk_rsx_takt::PayloadSize for Error {
         fn payload_bytes(&self) -> usize {
             16
         }
@@ -114,7 +114,7 @@ mod operations {
             child: &flow::coordination::Child<'_, I, E>,
             input: &I,
             producer: flow::Principal,
-        ) -> cdk_rsx_common::Result<flow::Known<I, E>> {
+        ) -> cdk_rsx_reactor::Result<flow::Known<I, E>> {
             assert!(context.next_event.is_some());
             assert_eq!((child.request)(input).destination, producer);
             Ok(flow::Known::Ok(input.clone()))

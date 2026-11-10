@@ -22,7 +22,7 @@ fn chain(config: &ChainConfig<'_>) -> Result<v1::ChainState> {
         genesis: config.genesis,
         contract: RetainedVec::from_transient(
             crate::block::encode(&config.contract)
-                .map_err(|_| cdk_rsx_common::Error::InvalidInput("record contract encoding"))?,
+                .map_err(|_| cdk_rsx_reactor::Error::InvalidInput("record contract encoding"))?,
         ),
         hook_data: RetainedVec::from_transient(config.hook_data.clone()),
         blinding: v1::BlindingKey {
@@ -41,7 +41,7 @@ pub(crate) fn save_block(block: crate::block::Block) -> Result<v1::StoredBlock> 
     Ok(v1::StoredBlock {
         header: RetainedVec::from_transient(
             crate::block::encode_header(&block.header)
-                .map_err(|_| cdk_rsx_common::Error::Corrupt("record header encoding"))?,
+                .map_err(|_| cdk_rsx_reactor::Error::Corrupt("record header encoding"))?,
         ),
         payload: RetainedVec::from_transient(block.payload),
         opening: block.opening,
@@ -49,7 +49,7 @@ pub(crate) fn save_block(block: crate::block::Block) -> Result<v1::StoredBlock> 
 }
 pub(crate) fn load_block(saved: &v1::StoredBlock) -> Result<crate::block::Block> {
     let header = crate::block::decode_header(saved.header.as_slice())
-        .map_err(|_| cdk_rsx_common::Error::Corrupt("retained record header"))?;
+        .map_err(|_| cdk_rsx_reactor::Error::Corrupt("retained record header"))?;
     Ok(crate::block::Block {
         header,
         payload: saved.payload.as_slice().to_vec(),
@@ -101,7 +101,7 @@ pub fn configure(
                 continue;
             };
             let Some(new) = configs.iter().find(|c| c.id == id) else {
-                return Err(cdk_rsx_common::Error::InvalidInput(
+                return Err(cdk_rsx_reactor::Error::InvalidInput(
                     "cannot remove a Rechain chain",
                 ));
             };
@@ -110,7 +110,7 @@ pub fn configure(
                 || new.limits.max_local_records < old.history.len() as u64
                 || new.limits.max_local_bytes < old.local_bytes
             {
-                return Err(cdk_rsx_common::Error::InvalidInput(
+                return Err(cdk_rsx_reactor::Error::InvalidInput(
                     "Rechain configuration would violate retained history",
                 ));
             }

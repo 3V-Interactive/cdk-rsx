@@ -4,12 +4,12 @@ use super::{
     IntoBytes, PayloadBytes, SavedOrigin, SharedBatch, SharedFrame, SharedOutcome, SharedPayload,
 };
 use crate::wire::{Acknowledgement, Batch, Frame, Outcome, Payload, Prefix, Priority, Rejection};
+use crate::{Error as CommonError, Result};
 use cdk_rsx::{
     Principal,
     tripwire::{BytesView, Error, Source},
 };
 use cdk_rsx_collections::nyxus::{Rc, SharedBytesBuilder, SharedText};
-use cdk_rsx_common::{Error as CommonError, Result};
 const MAX: usize = 2_000_000;
 mod envelope;
 use envelope::Encoded;

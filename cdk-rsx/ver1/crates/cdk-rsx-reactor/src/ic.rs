@@ -1,11 +1,11 @@
 //! One coalesced controller, serial fresh-message continuations and parallel peer I/O.
 //! Host callbacks operate directly on the canister-local heap services.
+use crate::Result;
 use crate::transport::TransportKind as Kind;
 use crate::{
     Acknowledgement, Exchange, Priority, Runtime,
     scheduler::{Driver, Readiness, Step, WakePlan},
 };
-use cdk_rsx_common::Result;
 use cdk_rsx_store::{ReadScope, Scope, Store};
 use cdk_rsx_timers::TimerId;
 use std::{
@@ -279,7 +279,7 @@ pub fn shutdown_for_reader_upgrade() -> Result<()> {
 fn shutdown_checked(reader_upgrade: bool) -> Result<()> {
     let state = stats();
     if state.pumping || state.continuing {
-        return Err(cdk_rsx_common::Error::InvalidInput(
+        return Err(crate::Error::InvalidInput(
             "Reactor controller is physically active",
         ));
     }

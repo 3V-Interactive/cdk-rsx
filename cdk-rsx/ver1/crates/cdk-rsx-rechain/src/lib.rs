@@ -19,7 +19,7 @@ pub mod wire;
 pub use block::{
     Disclosure, ReadBlock, ReadContext, ReadDecision, RecordContext, RecordHeader, RecordedPayload,
 };
-use cdk_rsx_common::{Error, Result};
+use cdk_rsx_reactor::{Error, Result};
 use memory::v1::ParentHash;
 pub use reducer::{Commit, CommitToken, Prepare};
 pub use settings::{ChainConfig, ChainReadConfig, CommitmentMode, Limits, RecordContract};

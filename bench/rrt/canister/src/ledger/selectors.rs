@@ -1,5 +1,5 @@
 use super::Work;
-use cdk_rsx_common::Result;
+use cdk_rsx_reactor::Result;
 use cdk_rsx_store::Access;
 use std::rc::Rc;
 pub struct Selectors {

@@ -3,7 +3,7 @@ use crate::{
     CallTicket, Definition, Engine, EngineView, ExternalAddress, Known, PayloadContract, Reply,
     Transport,
 };
-use cdk_rsx_common::{Error, PayloadSize, Result};
+use crate::{Error, PayloadSize, Result};
 use cdk_rsx_reactor::{Address, Origin, Reactor, wire::SendError};
 use cdk_rsx_store::Scope;
 use std::rc::Rc;

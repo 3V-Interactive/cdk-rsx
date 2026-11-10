@@ -1,8 +1,8 @@
 //! Retained-state contracts exercised inside their owning Takt crate.
 use super::{cell::Cell, current::*};
+use crate::PayloadSize;
 use cdk_rsx::Principal;
 use cdk_rsx_collections::nyxus::{Map, NyxusData, Queue, Rc, SharedSlice};
-use cdk_rsx_common::PayloadSize;
 use cdk_rsx_store::{Error, Store};
 
 #[test]

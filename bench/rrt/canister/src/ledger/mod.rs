@@ -8,7 +8,7 @@ use cdk_rsx_store::{
 pub mod selectors;
 use crate::wire;
 use cdk_rsx::Principal;
-use cdk_rsx_common::Result;
+use cdk_rsx_reactor::Result;
 use cdk_rsx_rechain::{
     Commit, CommitToken, Prepare,
     idempotency::{Idempotency, Identify, ReplayError, Request},
@@ -224,10 +224,10 @@ impl CommandsView<'_, Scope<'_>> {
         };
         #[cfg(feature = "tripwire-workload")]
         let identity = crate::protocol::encode_command_option(&action.command)
-            .map_err(|_| cdk_rsx_common::Error::InvalidInput("encode replay identity"))?;
+            .map_err(|_| cdk_rsx_reactor::Error::InvalidInput("encode replay identity"))?;
         #[cfg(not(feature = "tripwire-workload"))]
         let identity = cdk_rsx_takt::encode_message(&action.command)
-            .map_err(|_| cdk_rsx_common::Error::InvalidInput("encode replay identity"))?;
+            .map_err(|_| cdk_rsx_reactor::Error::InvalidInput("encode replay identity"))?;
         let envelope = Envelope {
             action,
             now,
@@ -249,7 +249,7 @@ impl CommandsView<'_, Scope<'_>> {
                     let command = envelope.action.command.as_ref().expect("business action");
                     if command.kind == wire::Kind::Audit && !command.topic.is_empty() {
                         let payload = cdk_rsx_takt::encode_message(&command.job).map_err(|_| {
-                            cdk_rsx_common::Error::InvalidInput("encode audit notice")
+                            cdk_rsx_reactor::Error::InvalidInput("encode audit notice")
                         })?;
                         self.commands.coordinator.view(self.access).publish(
                             0,

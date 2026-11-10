@@ -11,6 +11,7 @@ metadata = json.loads(subprocess.check_output([
     'cargo', 'metadata', '--locked', '--offline', '--format-version=1',
     '--manifest-path', str(ROOT / 'Cargo.toml')], cwd=ROOT))
 packages = {package['id']: package for package in metadata['packages']}
+assert all(package['name'] != 'cdk-rsx-common' for package in packages.values()), 'Orchestration contracts belong to Reactor/Takt, not a common crate'
 nodes = {node['id']: node for node in metadata['resolve']['nodes']}
 
 def runtime_dependencies(name):

@@ -7,7 +7,7 @@ use cdk_rsx::{
     Principal,
     transient::{Reclaimable, ReclaimableKey, TransientRoot},
 };
-use cdk_rsx_common::{Error, Result};
+use cdk_rsx_reactor::{Error, Result};
 use cdk_rsx_store::{Access, Actor, ModuleRef, ReadScope, Scope, Store};
 use memory::current as Mem;
 use std::rc::Rc;

@@ -1,7 +1,7 @@
 //! Complete immutable workflow payload/error contract for this first memory version.
 use cdk_rsx::Principal;
 use cdk_rsx_collections::nyxus::{NyxusData, Vec};
-use cdk_rsx_common::PayloadSize;
+use cdk_rsx_takt::PayloadSize;
 #[repr(C)]
 #[derive(Clone, Debug, PartialEq, Eq, NyxusData)]
 pub struct Request {

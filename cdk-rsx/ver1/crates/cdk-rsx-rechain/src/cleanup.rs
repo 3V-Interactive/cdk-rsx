@@ -1,7 +1,7 @@
 //! Demand-scheduled bounded maintenance on the shared Reactor scheduler.
 //! Port of Takt adapters/RechainCleanup: Control priority and known-failure backoff.
 //! Heap expiry indexes and reducer commits remain owned by the caller.
-use cdk_rsx_common::Result;
+use cdk_rsx_reactor::Result;
 use cdk_rsx_reactor::{
     Priority,
     scheduler::{Driver, Lease, Readiness, Scheduler, Step},
@@ -324,7 +324,7 @@ mod tests {
             let retry = Rc::new(Retry::default());
             let driver = Pruner {
                 next: Box::new(|_| Ok(Some(0))),
-                collect: Box::new(|_, _| Err(cdk_rsx_common::Error::Capacity)),
+                collect: Box::new(|_, _| Err(cdk_rsx_reactor::Error::Capacity)),
                 retry,
             };
             assert_eq!(
@@ -333,7 +333,7 @@ mod tests {
             );
             assert_eq!(
                 driver.step(scope, Priority::Control, 0),
-                Err(cdk_rsx_common::Error::Capacity)
+                Err(cdk_rsx_reactor::Error::Capacity)
             );
             assert_eq!(driver.retry.at.get(), None);
             Ok(())

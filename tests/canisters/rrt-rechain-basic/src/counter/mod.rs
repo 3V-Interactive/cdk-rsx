@@ -1,7 +1,7 @@
 pub mod memory;
 pub mod selectors;
 use crate::api::{Action, Error};
-use cdk_rsx_common::Result;
+use cdk_rsx_reactor::Result;
 use cdk_rsx_rechain::{Commit, CommitToken, Prepare};
 use cdk_rsx_store::{
     Access, ModuleRef, Scope,

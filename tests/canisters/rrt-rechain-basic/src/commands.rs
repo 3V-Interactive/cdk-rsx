@@ -1,7 +1,7 @@
 //! Bind the dispatch handles, reducers and immutable canister identity once.
 use crate::{api, objects::Objects};
 use cdk_rsx::{Principal, wire::Nat};
-use cdk_rsx_common::Result;
+use cdk_rsx_reactor::Result;
 use cdk_rsx_rechain::{Chain, DispatchError, Runtime};
 use cdk_rsx_store::Scope;
 use std::rc::Rc;

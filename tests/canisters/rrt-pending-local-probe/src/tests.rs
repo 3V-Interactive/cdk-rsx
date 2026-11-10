@@ -1,5 +1,5 @@
 use super::*;
-use cdk_rsx_common::Result;
+use cdk_rsx_reactor::Result;
 use cdk_rsx_takt::{Definition, DefinitionFactory, Run, Status, Step};
 use std::rc::Rc;
 fn app() -> Result<Rc<runtime::App>> {

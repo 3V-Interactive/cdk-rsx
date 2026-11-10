@@ -4,9 +4,9 @@
 //! Attempted tasks and event addresses stay on their original definition.
 //! `memory::check_migration` previews the whole batch; `memory::evolve` delegates
 //! installation to the owning SDK conversion. Ordinary KEEP gates are separate.
+use crate::PayloadSize;
 use crate::{Definition, Phase, Port, Settings, memory::current as Mem};
 use cdk_rsx_collections::nyxus::{Map, Rc, SharedSlice};
-use cdk_rsx_common::PayloadSize;
 use cdk_rsx_store::Access;
 use std::{
     collections::{BTreeMap, BTreeSet},

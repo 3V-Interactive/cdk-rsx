@@ -1,10 +1,10 @@
 //! Source-derived subscription and exact-event retention tests on root-owned native Reactor.
 use cdk_rsx::Principal;
-use cdk_rsx_common::{Error, Result};
 use cdk_rsx_reactor::{
     Address, Decision, Origin, Reactor, WorkPriority,
     scheduler::{Readiness, Scheduler},
 };
+use cdk_rsx_reactor::{Error, Result};
 use cdk_rsx_reactor::{
     ReactorView,
     memory::v1::{ReactorMemory, RuntimeMemory},
@@ -15,7 +15,7 @@ use std::rc::Rc;
 fn encode<T: MessageEncode>(v: T) -> Result<Vec<u8>> {
     #[cfg(feature = "tripwire-workload")]
     {
-        cdk_rsx_common::tripwire::encode(&v)
+        cdk_rsx_reactor::tripwire_codec::encode(&v)
     }
     #[cfg(not(feature = "tripwire-workload"))]
     {
@@ -26,7 +26,7 @@ fn encode<T: MessageEncode>(v: T) -> Result<Vec<u8>> {
 fn decode<T: MessageDecode>(b: &[u8]) -> Option<T> {
     #[cfg(feature = "tripwire-workload")]
     {
-        cdk_rsx_common::tripwire::decode(b).ok()
+        cdk_rsx_reactor::tripwire_codec::decode(b).ok()
     }
     #[cfg(not(feature = "tripwire-workload"))]
     {

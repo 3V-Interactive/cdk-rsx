@@ -5,6 +5,7 @@ edition.workspace = true
 license.workspace = true
 
 [features]
+tripwire-workload = []
 tripwire = ["dep:cdk-rsx-compression-lz4"]
 page-profile = ["cdk-rsx/page-profile"]
 instruction-profile = []
@@ -12,7 +13,6 @@ instruction-profile = []
 [dependencies]
 cdk-rsx-engine-nyxus = { workspace = true }
 cdk-rsx-store.workspace = true
-cdk-rsx-common = { workspace = true }
 cdk-rsx.workspace = true
 cdk-rsx-timers.workspace = true
 serde.workspace = true

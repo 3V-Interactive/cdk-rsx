@@ -3,7 +3,7 @@ pub mod memory;
 pub mod selectors;
 use cdk_rsx::Principal;
 use cdk_rsx_collections::nyxus::{Map, SharedSlice};
-use cdk_rsx_common::{Error, Result};
+use cdk_rsx_reactor::{Error, Result};
 use cdk_rsx_rechain::{Commit, CommitToken, Prepare};
 use cdk_rsx_store::{
     Access, ModuleRef, Scope,

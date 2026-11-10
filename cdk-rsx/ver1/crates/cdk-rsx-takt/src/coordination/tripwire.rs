@@ -1,7 +1,7 @@
 //! Concrete child/event envelopes for the fresh Tripwire experiment.
 use super::*;
 use cdk_rsx::tripwire::{Bytes, Text};
-use cdk_rsx_common::tripwire::{self as codec, Decode, Encode, MAX_MESSAGE};
+use cdk_rsx_reactor::tripwire_codec::{self as codec, Decode, Encode, MAX_MESSAGE};
 
 #[cdk_rsx::tripwire::message]
 struct TopicMessage {

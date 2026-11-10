@@ -3,7 +3,7 @@ use crate::{
     View,
     certification::{ApplicationWitnessError, Publisher, Tip},
 };
-use cdk_rsx_common::Result;
+use cdk_rsx_reactor::Result;
 use cdk_rsx_reactor::{
     Priority,
     scheduler::{Driver, Lease, Readiness, Scheduler, Step},

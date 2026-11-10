@@ -1,7 +1,7 @@
 //! Child scheduling and committed-event delivery on the shared heap Reactor.
 use crate::{Context, Key, Known, Outcome, Problem, ReactorContext};
+use crate::{Error, Result};
 use cdk_rsx::Principal;
-use cdk_rsx_common::{Error, Result};
 use cdk_rsx_reactor::{
     Address, Decision, Reactor, WorkPriority,
     scheduler::{Driver, Lease, Readiness, Scheduler},
@@ -99,7 +99,7 @@ pub struct Publication {
 #[cfg(feature = "tripwire-workload")]
 mod tripwire;
 #[cfg(feature = "tripwire-workload")]
-pub use cdk_rsx_common::tripwire::{Decode as MessageDecode, Encode as MessageEncode};
+pub use cdk_rsx_reactor::tripwire_codec::{Decode as MessageDecode, Encode as MessageEncode};
 #[cfg(not(feature = "tripwire-workload"))]
 pub trait MessageEncode: Serialize {}
 #[cfg(not(feature = "tripwire-workload"))]
@@ -110,7 +110,7 @@ pub trait MessageDecode: serde::de::DeserializeOwned {}
 impl<T: serde::de::DeserializeOwned> MessageDecode for T {}
 #[cfg(feature = "tripwire-workload")]
 fn encode<T: MessageEncode>(value: T) -> Result<Vec<u8>> {
-    cdk_rsx_common::tripwire::encode(&value)
+    cdk_rsx_reactor::tripwire_codec::encode(&value)
 }
 #[cfg(not(feature = "tripwire-workload"))]
 fn encode<T: MessageEncode>(value: T) -> Result<Vec<u8>> {
@@ -119,7 +119,7 @@ fn encode<T: MessageEncode>(value: T) -> Result<Vec<u8>> {
 }
 #[cfg(feature = "tripwire-workload")]
 fn decode<T: MessageDecode>(bytes: &[u8]) -> Option<T> {
-    cdk_rsx_common::tripwire::decode(bytes).ok()
+    cdk_rsx_reactor::tripwire_codec::decode(bytes).ok()
 }
 #[cfg(not(feature = "tripwire-workload"))]
 fn decode<T: MessageDecode>(bytes: &[u8]) -> Option<T> {

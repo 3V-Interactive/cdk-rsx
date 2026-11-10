@@ -13,7 +13,12 @@ admitted lifecycle boundaries.
 | [Takt](../ver1/crates/cdk-rsx-takt/README.md) | Workflow graphs, saved requests, coordination, uncertainty and call accounting |
 | [Takt generator](../ver1/crates/cdk-rsx-takt-generator/README.md) | JSON validation, typed Rust generation and source maps |
 | Takt derive | Compile-time progress payload metadata, reexported by Takt |
-| Common and [DCID](../ver1/crates/cdk-rsx-dcid/README.md) | Shared bounds, semantic types and identifier helpers |
+| [DCID](../ver1/crates/cdk-rsx-dcid/README.md) | Canonical principal/object identifier helpers |
+
+Reactor owns the orchestration `Error` and `Result` types; Takt reexports them
+for workflow APIs. Takt owns `PayloadSize`, which measures logical admission
+size independently of serialization, allocation capacity and retained sharing.
+Applications implement it for their workflow data and error types.
 
 Workflow JSON owns generated code; handwritten versioned memory owns payloads.
 See [Takt authoring](takt-authoring.md) for generation, build registration,
@@ -28,7 +33,11 @@ probes are standalone test fixtures; generic host support belongs to
 
 By default, public application endpoints and internal messages use the shared Wire contracts.
 RRT also offers an explicit compiled Tripwire transport (`tripwire`) and the
-Fourcans workload contracts (`tripwire-workload`). Wire remains the default.
+Fourcans workload contracts (`tripwire-workload`). Reactor's optional
+`tripwire_codec` module provides the bounded value-message traits, scalar frames
+and principal helpers used by Takt, Rechain and applications. Its
+`tripwire-workload` feature is independent of Reactor's `tripwire` transport
+feature. Wire remains the default.
 Build all communicating peers with the same contracts. This prototype mode is
 fresh-install only: there is no old queue/history decoder, and a physical memory
 signature does not infer the meaning of arbitrary saved byte buffers. Resolve

@@ -111,6 +111,6 @@ python3 -m unittest discover -s bench/rrt/tools -p 'test_*.py'
 npm --prefix bench/rrt test
 ```
 
-Reactor, Rechain, Takt, Takt derive/generation and their common/DCID helpers live
+Reactor, Rechain, Takt, Takt derive/generation and the DCID helper live
 in the [CDK workspace](../../cdk-rsx/ver1/Cargo.toml). Chat and lifecycle probes
 are [test fixtures](../../tests/README.md).

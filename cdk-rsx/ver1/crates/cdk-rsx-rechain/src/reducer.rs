@@ -1,5 +1,5 @@
 //! Pure preparation followed by dispatch-authorized mutation.
-use cdk_rsx_common::Result;
+use cdk_rsx_reactor::Result;
 
 /// Only Rechain dispatch can construct this authority. Reducer implementations
 /// require it for their commit method; application code exposes selectors and

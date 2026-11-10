@@ -8,10 +8,10 @@ use cdk_rsx::{
     tripwire::{Builder, Message},
     wire::{Int, Nat},
 };
-use cdk_rsx_common::tripwire::{self as codec, MAX_MESSAGE};
-pub use cdk_rsx_common::tripwire::{Decode, Encode, decode, encode};
-use cdk_rsx_common::{Error, Result};
+use cdk_rsx_reactor::tripwire_codec::{self as codec, MAX_MESSAGE};
+pub use cdk_rsx_reactor::tripwire_codec::{Decode, Encode, decode, encode};
 use cdk_rsx_reactor::{Context, Decision};
+use cdk_rsx_reactor::{Error, Result};
 use std::{borrow::Cow, marker::PhantomData};
 
 pub struct Endpoint<I, O> {

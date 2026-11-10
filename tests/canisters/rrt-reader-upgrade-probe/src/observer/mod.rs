@@ -1,5 +1,5 @@
 pub mod memory;
-use cdk_rsx_common::Result;
+use cdk_rsx_reactor::Result;
 use cdk_rsx_store::{Access, Detached, Scope};
 
 #[cdk_rsx::service(memory = memory::current, view = View)]

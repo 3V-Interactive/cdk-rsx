@@ -1,5 +1,5 @@
 pub use crate::transport::memory::v1::{Address, CompletionKind, SchedulerSettings, Settings};
-use cdk_rsx_common::{Error, Result};
+use crate::{Error, Result};
 
 impl Default for SchedulerSettings {
     fn default() -> Self {

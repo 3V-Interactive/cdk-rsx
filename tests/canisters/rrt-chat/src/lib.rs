@@ -15,7 +15,7 @@ mod wire;
 mod workflows;
 use cdk_rsx::{Principal, wire::Nat};
 use cdk_rsx::{query, update};
-use cdk_rsx_common::Result;
+use cdk_rsx_reactor::Result;
 use cdk_rsx_reactor::{Context, Decision};
 use cdk_rsx_rechain::DispatchError;
 use chat::{Action, Command, Operation, Rejection};

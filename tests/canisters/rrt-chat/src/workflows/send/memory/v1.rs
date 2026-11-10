@@ -1,8 +1,8 @@
 //! Submitted data/errors are immutable, fully owned and versioned here.
 use cdk_rsx::Principal;
 use cdk_rsx_collections::nyxus::{NyxusData, SharedSlice, SharedString};
-use cdk_rsx_common::PayloadSize;
 use cdk_rsx_store::{ChildSlot, Detached, ModuleRef, Scope};
+use cdk_rsx_takt::PayloadSize;
 #[repr(transparent)]
 #[derive(Clone, Debug, PartialEq, Eq, NyxusData)]
 pub struct Error(SharedString);

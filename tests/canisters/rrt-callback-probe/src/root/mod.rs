@@ -2,7 +2,7 @@
 #[cdk_rsx::root(init=crate::initialize,restore=crate::restore,check=crate::check,shutdown=crate::runtime::shutdown,arguments=())]
 pub mod memory;
 use crate::{memory::current as Probe, runtime::App};
-use cdk_rsx_common::Result;
+use cdk_rsx_reactor::Result;
 use cdk_rsx_store::{Actor, Store};
 use memory::current as Root;
 use std::rc::Rc;
@@ -13,9 +13,9 @@ pub(crate) fn settings() -> cdk_rsx_reactor::Settings {
         ..Default::default()
     }
 }
-fn memory_error(error: cdk_rsx_common::Error) -> cdk_rsx_store::Error {
+fn memory_error(error: cdk_rsx_reactor::Error) -> cdk_rsx_store::Error {
     match error {
-        cdk_rsx_common::Error::Memory(error) => error,
+        cdk_rsx_reactor::Error::Memory(error) => error,
         other => panic!("validated fixture construction: {other:?}"),
     }
 }
