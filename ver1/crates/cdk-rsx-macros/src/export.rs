@@ -154,7 +154,10 @@ fn dfn_macro(
     let attrs: ExportAttributes = syn::parse2(attr)?;
     let raw_protocol = attrs.raw || attrs.tripwire;
     if attrs.raw && attrs.tripwire {
-        return Err(Error::new(attr_span, "raw and tripwire are mutually exclusive"));
+        return Err(Error::new(
+            attr_span,
+            "raw and tripwire are mutually exclusive",
+        ));
     }
     if (raw_protocol || method.is_lifecycle())
         && (attrs.request_limits.is_some() || attrs.response_limits.is_some())
@@ -707,19 +710,50 @@ mod tests {
             assert!(ic_update(options, valid.clone()).is_err());
         }
         for item in [
-            quote!(async fn submit(request: Submit<'_>) -> Vec<u8> { vec![] }),
-            quote!(fn submit(request: Submit<'static>) -> Vec<u8> { vec![] }),
-            quote!(fn submit(request: Vec<u8>) -> Vec<u8> { request }),
-            quote!(fn submit(request: &Submit<'_>) -> Vec<u8> { vec![] }),
-            quote!(fn submit() -> Vec<u8> { vec![] }),
-            quote!(fn submit(request: Submit<'_>, other: u8) -> Vec<u8> { vec![] }),
-            quote!(fn submit(request: Submit<'_>) {}),
+            quote!(
+                async fn submit(request: Submit<'_>) -> Vec<u8> {
+                    vec![]
+                }
+            ),
+            quote!(
+                fn submit(request: Submit<'static>) -> Vec<u8> {
+                    vec![]
+                }
+            ),
+            quote!(
+                fn submit(request: Vec<u8>) -> Vec<u8> {
+                    request
+                }
+            ),
+            quote!(
+                fn submit(request: &Submit<'_>) -> Vec<u8> {
+                    vec![]
+                }
+            ),
+            quote!(
+                fn submit() -> Vec<u8> {
+                    vec![]
+                }
+            ),
+            quote!(
+                fn submit(request: Submit<'_>, other: u8) -> Vec<u8> {
+                    vec![]
+                }
+            ),
+            quote!(
+                fn submit(request: Submit<'_>) {}
+            ),
         ] {
             assert!(ic_update(quote!(tripwire, max_arg_bytes = 128), item).is_err());
         }
         assert!(
-            ic_heartbeat(quote!(tripwire, max_arg_bytes = 128), quote!(fn tick() {}))
-                .is_err()
+            ic_heartbeat(
+                quote!(tripwire, max_arg_bytes = 128),
+                quote!(
+                    fn tick() {}
+                )
+            )
+            .is_err()
         );
     }
 }
