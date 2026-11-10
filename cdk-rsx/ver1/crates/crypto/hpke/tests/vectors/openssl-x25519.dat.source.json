@@ -1,0 +1,5 @@
+{
+  "source_fixture": "cdk-rsx/ver1/crates/crypto/curves/tests/x25519-oracles/openssl-x25519.dat",
+  "sha256": "80397ec044328526d32895eae52224b5b7eb2892450eb55b8a8ae4a49b577b29",
+  "scope": "Exact existing public/synthetic test vector bytes copied into the consumer crate so packaged crate tests do not read a sibling package. Original fixture and its provenance remain at source_fixture."
+}

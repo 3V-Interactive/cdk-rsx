@@ -36,8 +36,9 @@ fn main() {
 
 fn run(target: &str, bytes: &[u8]) {
     if let Err(failure) = std::panic::catch_unwind(|| newstack_fuzz::run(target, bytes)) {
-        let directory = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-            .join("tmp/artifacts")
+        let directory = std::env::var_os("NEWSTACK_FUZZ_ARTIFACTS")
+            .map(PathBuf::from)
+            .unwrap_or_else(|| PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tmp/artifacts"))
             .join(target);
         let path = directory.join("smoke-failure");
         match fs::create_dir_all(&directory).and_then(|()| fs::write(&path, bytes)) {

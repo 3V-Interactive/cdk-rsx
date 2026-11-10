@@ -1,8 +1,8 @@
 # Tripwire input and final-storage qualification
 
 [Benchmark report](../../benchmarks/bench-2026-10-29-tripwire-path.md),
-exact comparison, [compute fixture](../../../bench/protocols/tripwire-path/README.md)
-and [storage fixture](../../../bench/protocols/tripwire-storage/CONTRACT.md).
+exact comparison, [compute fixture](../../../benches/protocols/tripwire-path/README.md)
+and [storage fixture](../../../benches/protocols/tripwire-storage/CONTRACT.md).
 
 ## Three separate measured source sets
 

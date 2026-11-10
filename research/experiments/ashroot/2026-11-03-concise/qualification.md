@@ -3,7 +3,7 @@
 3 November 2026. Qualified Newstack
 `a249c6eac79483b1635344745608dc0fa58ce4e5`, SDK
 `0cad0e28baf8383def0a7ab515fd6b67a83bba39`. The [review](review.md) records the intended changes and
-rejected complexity. The [current authoring guide](../../../../cdk-rsx/docs/ashroot/authoring.md)
+rejected complexity. The [current authoring guide](../../../../cdk-rsx/ver1/crates/cdk-rsx-ashroot/docs/authoring.md)
 is the API reference. Source identities and exact commands are retained in the
 evidence. This is a fresh generation; previous app source,
 archives and qualified binaries remain unchanged.

@@ -1,5 +1,7 @@
 [package]
 license-file = "../../../../LICENSE-ICP3V.md"
+repository.workspace = true
+readme = "README.md"
 name = "cdk-rsx-store-derive"
 version.workspace = true
 edition.workspace = true

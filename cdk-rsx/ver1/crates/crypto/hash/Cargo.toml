@@ -1,0 +1,26 @@
+[package]
+repository.workspace = true
+readme = "README.md"
+name = "cdk-rsx-crypto-hash"
+version = "0.1.0"
+edition = "2024"
+rust-version.workspace = true
+license = "Apache-2.0 WITH LLVM-exception AND (MIT OR Apache-2.0)"
+publish = false
+
+[dependencies]
+sha2 = { version = "=0.10.9", default-features = false, features = ["compress"] }
+sha3 = { version = "=0.10.9", default-features = false, features = ["zeroize"] }
+blake2 = { version = "=0.10.6", default-features = false }
+blake3 = { version = "=1.8.7", path = "../vendor/blake3", default-features = false, features = ["pure", "zeroize"] }
+hmac = { version = "=0.12.1", default-features = false }
+hkdf = { version = "=0.12.4", default-features = false }
+subtle = { version = "=2.6.1", default-features = false }
+zeroize = { version = "=1.9.1", default-features = false }
+
+[features]
+default = ["wasm-simd"]
+wasm-simd = ["blake3/wasm32_simd"]
+
+[dev-dependencies]
+hex-literal = "=0.4.1"

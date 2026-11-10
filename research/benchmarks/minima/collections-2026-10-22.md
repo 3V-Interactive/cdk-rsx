@@ -41,7 +41,7 @@ Every populated owner reserves exclusive aligned 64 KiB stable blocks, even for 
 
 **Heap fee** is the recorded heap-page access/write charge. **Other = complete − heap fee** still contains stable-memory admission, helper/API/copying, protocol and computation costs; it is neither CPU-only nor a bare collection-operation cost. No no-op cost is subtracted. **Δ** is this row’s round-four change versus its matched previous control, not a predicted remaining saving. Grouped hash/sorted rows compare with the old scalar fallback; builder verification uses equivalent work through bulk APIs.
 
-Core/sketch population is 100,000; supplemental operation rows use a separately populated fixture. Paper fixtures generally use 2,048 keys; graph uses 64 vertices, and Rateless reconciles `[0,96)` against `[32,128)`. Configurations differ, so rows are not interchangeable competitors. Filter-only rows exclude the exact confirmation an application may still need. Source [paper configuration](../../../bench/minima-papers/src/lab/memory/v1.rs) and [workload descriptions](../../../bench/minima/README.md) define the variants.
+Core/sketch population is 100,000; supplemental operation rows use a separately populated fixture. Paper fixtures generally use 2,048 keys; graph uses 64 vertices, and Rateless reconciles `[0,96)` against `[32,128)`. Configurations differ, so rows are not interchangeable competitors. Filter-only rows exclude the exact confirmation an application may still need. Source [paper configuration](../../../benches/minima-papers/src/lab/memory/v1.rs) and [workload descriptions](../../../benches/minima/README.md) define the variants.
 
 | Collection | Measured work per call | Complete | Heap fee | Other | Δ |
 | --- | --- | ---: | ---: | ---: | ---: |

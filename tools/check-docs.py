@@ -26,58 +26,48 @@ RESEARCH_ENTRIES = (
     "research/archive/tools/2026-10-25-encoded-collection-api/README.md",
     "research/archive/docs/2026-10-25-obsolete-authoring-fixtures/README.md",
 )
-WORKSPACE_GUIDES = (
-    "crates/*/README.md", "crates/*/UPSTREAM.md",
-    "crates/*/src/memory/README.md", "crates/*/tests/*/README.md",
-    "crates/*/spec/README.md", "examples/*/README.md",
-    "tests/*/README.md", "bench/*/README.md",
-)
+def maintained_markdown(directory):
+    """Check authored guides, preserving frozen vendored documentation as source."""
+    return (path for path in directory.rglob("*.md")
+            if not {"vendor", "tmp", "target", "node_modules", ".rustup"} & set(path.parts)
+            and not path.name.startswith("UPSTREAM-")
+            and not path.is_relative_to(ROOT / "benches/rrt/controls/motoko/takt-fourcans"))
 
 
 def current_paths():
-    paths = [
-        ROOT / "README.md", ROOT / "AGENTS.md", ROOT / "bench/README.md",
-        ROOT / "tests/README.md", ROOT / "tests/authoring/README.md",
-        ROOT / "tests/pocketic/README.md",
-    ]
-    paths.extend((ROOT / "docs").rglob("*.md"))
+    paths = [ROOT / name for name in (
+        "README.md", "AGENTS.md", "benches/README.md", "tests/README.md",
+        "tests/authoring/README.md", "tests/pocketic/README.md",
+        "fuzz/README.md", "fuzz/AGENTS.md",
+    )]
+    paths.extend(maintained_markdown(ROOT / "docs"))
     sdk = ROOT / "cdk-rsx"
     paths.extend(sdk / name for name in ("README.md", "AGENTS.md", "ver1/README.md"))
-    for directory in ("docs", "ver1/crates", "ver1/tools"):
-        paths.extend((sdk / directory).rglob("*.md"))
+    for directory in ("ver1/crates", "ver1/tools"):
+        paths.extend(maintained_markdown(sdk / directory))
     paths.extend(ROOT / "verification" / name for name in ("README.md", "AGENTS.md"))
-    paths.extend((ROOT / "verification/docs").rglob("*.md"))
-    paths.extend((ROOT / "verification/proofs").rglob("*.md"))
-    paths.extend((ROOT / "verification/research").rglob("*.md"))
-    paths.extend((ROOT / "bench").glob("*/README.md"))
-    paths.append(ROOT / "bench/four-way/instrument/README.md")
-    paths.extend(ROOT / "compression" / name for name in (
-        "README.md", "AGENTS.md", "TODO.md", "bench/README.md",
-    ))
-    paths.extend((ROOT / "compression/algo").glob("*/*.md"))
-    paths.extend(ROOT / "crypto" / name for name in (
-        "README.md", "AGENTS.md", "TODO.md", "best.md", "BENCHMARKS.md", "algo/README.md", "bench/README.md",
-    ))
-    paths.extend(path for path in (ROOT / "crypto/algo").glob("*/*.md")
-                 if not path.name.startswith("UPSTREAM-"))  # Frozen upstream snapshots keep original links.
-    paths.extend((ROOT / "crypto/bench").glob("*.md"))
-    paths.extend((ROOT / "crypto/research").glob("*.md"))
+    paths.extend(maintained_markdown(ROOT / "verification/docs"))
+    paths.extend(maintained_markdown(ROOT / "verification/proofs"))
+    paths.extend(maintained_markdown(ROOT / "benches"))
     paths.extend((ROOT / "tests/canisters").glob("*/README.md"))
     paths.extend((ROOT / "tests/authoring/fixtures").glob("*/README.md"))
     paths.extend(ROOT / name for name in RESEARCH_ENTRIES)
     paths.extend(ROOT / name for name in (
-        "bench/rrt/AGENTS.md", "tests/rrt-chat/README.md",
-        "bench/rrt/controls/motoko/README.md",
+        "research/crypto/README.md", "research/crypto/experiments/README.md",
+        "research/crypto/benchmarks/README.md",
+        "research/verification/README.md", "research/verification/experiments/README.md",
+        "research/verification/reviews/README.md",
+        "research/verification/qualifications/README.md", "tests/rrt-chat/README.md",
     ))
     return paths
 
 
 def historical(path):
     """Qualification citations retain the exact source they originally checked."""
-    return (path.is_relative_to(ROOT / 'verification/docs/reviews')
+    return (path.is_relative_to(ROOT / 'research/verification/reviews')
         or path.is_relative_to(ROOT / 'verification/docs/workstreams')
         or path == ROOT / 'verification/docs/allocator.md'
-        or path.is_relative_to(ROOT / 'verification/research/experiments')
+        or path.is_relative_to(ROOT / 'research/verification/experiments')
         or (path.is_relative_to(ROOT / 'research') and path.name != 'README.md'))
 
 

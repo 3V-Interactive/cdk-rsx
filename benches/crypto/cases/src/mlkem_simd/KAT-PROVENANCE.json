@@ -1,0 +1,269 @@
+{
+  "format": "official ML-KEM input slices and full-output SHA256 commitments",
+  "static_payload_bytes": 10304,
+  "payload_sha256": "29d81e19bce6b138cbbbc5ec27f42b1337d0f85b6fe849cb33d00a192643df8e",
+  "generator": "benches/crypto/cases/tools/generate-mlkem-simd-kat.py",
+  "generation_uses_candidate_arithmetic": false,
+  "upstream_sources": {
+    "keygen": {
+      "local_file": "cdk-rsx/ver1/crates/crypto/mlkem/tests/vectors/keygen.json",
+      "local_sha256": "4db562b937065a6d558e8ca88febb3964c707c81b1f37deb89b54c6964764569",
+      "vector_metadata": {
+        "algorithm": "ML-KEM",
+        "mode": "keyGen",
+        "revision": "FIPS203",
+        "vsId": 42,
+        "isSample": false
+      },
+      "published_provenance": {
+        "source": "fips203-0.5.0/tests/nist_vectors/ML-KEM-keyGen-FIPS203/internalProjection.json.gz",
+        "source_sha256": "d7a62a2c3476957f56dd8d24f9004ea6776ccfe995ffe71a65bb9506dc9c7b1b",
+        "change": "retain all512/768 groups; omit1024; compactJSON"
+      }
+    },
+    "encap-decap": {
+      "local_file": "cdk-rsx/ver1/crates/crypto/mlkem/tests/vectors/encap-decap.json",
+      "local_sha256": "5d64651f012ddbfae2d17541f4de3fb231dd8abe6740c1c2a3de219a641f0783",
+      "vector_metadata": {
+        "algorithm": "ML-KEM",
+        "mode": "encapDecap",
+        "revision": "FIPS203",
+        "vsId": 42,
+        "isSample": true
+      },
+      "published_provenance": {
+        "source": "https://raw.githubusercontent.com/integritychain/fips203/51a74b57e92f4444790ba72f305eae7b7038d959/tests/nist_vectors/ML-KEM-encapDecap-FIPS203/internalProjection.json",
+        "source_sha256": "4b5afd6c7075b1ffebc099a70dcf907b189daadd42921223127732e3ec83c333",
+        "change": "all512/768 groups, omit1024, compactJSON"
+      }
+    }
+  },
+  "parameters": [
+    {
+      "parameter": "ML-KEM-512",
+      "offset": 0,
+      "bytes": 4256,
+      "cases": {
+        "keygen": {
+          "tgId": 1,
+          "tcId": 1
+        },
+        "encapsulation": {
+          "tgId": 1,
+          "tcId": 1
+        },
+        "valid_decapsulation": {
+          "tgId": 4,
+          "tcId": 76,
+          "reason": "no modification"
+        },
+        "implicit_rejection": {
+          "tgId": 4,
+          "tcId": 77,
+          "reason": "modify ciphertext"
+        }
+      },
+      "rejection_independent_check": "Python hashlib.shake_256(dk[-32:] || c).digest(32) equals every published rejection-key byte",
+      "segments": [
+        {
+          "field": "keygen.d",
+          "offset": 0,
+          "bytes": 32,
+          "segment_sha256": "7228721d94b6d02d3ef92610c9a7bd0cb0f73023adac23aa00f80b5f462f1370"
+        },
+        {
+          "field": "keygen.z",
+          "offset": 32,
+          "bytes": 32,
+          "segment_sha256": "e40f5f5a8b0b793bf1a4b8d2385c18f63c3bdc12c8a005679aaeb527d8d2788b"
+        },
+        {
+          "field": "keygen.public.sha256",
+          "offset": 64,
+          "bytes": 32,
+          "segment_sha256": "e4f0490400c7e399dc8a3627be599ccb5274448b0ea71ee42a5e0155d2c4fb61",
+          "expected_output_sha256": "7e4a2b716a684c1ad33c43c808782da9e1a72f14ccda82723f712d49f53a9f28"
+        },
+        {
+          "field": "keygen.secret.sha256",
+          "offset": 96,
+          "bytes": 32,
+          "segment_sha256": "8d28c803139eb75739c1cbe4d10b13dbf7492c7a2f93e6aeb859901cf28abd6f",
+          "expected_output_sha256": "c725c25ca8636d75653a07e7a9ccf0b3c2b927617e8f99f0f05ab1f9cb7e046d"
+        },
+        {
+          "field": "encapsulation.public",
+          "offset": 128,
+          "bytes": 800,
+          "segment_sha256": "63e127c0f7d1cc890c1ddaee2a66029efb92f3633615fa4f3c16fd1ccd69848a"
+        },
+        {
+          "field": "encapsulation.m",
+          "offset": 928,
+          "bytes": 32,
+          "segment_sha256": "90b2c111cb448de6df6dc0717f338616a056490e7c814325aff2d80abac96551"
+        },
+        {
+          "field": "encapsulation.ciphertext.sha256",
+          "offset": 960,
+          "bytes": 32,
+          "segment_sha256": "85f27be3a16f5b9f078e46134f90bf3b6710b79d15813c1250026d45cde59bc5",
+          "expected_output_sha256": "dfbfda1e0c6dcb366f1acf1759d61f78e62ca4ec66014095867b4b053e58de35"
+        },
+        {
+          "field": "encapsulation.shared.sha256",
+          "offset": 992,
+          "bytes": 32,
+          "segment_sha256": "6dce774eb809cf49f5383b41766f7b0389281d6605aa9ef63484088361e6bd91",
+          "expected_output_sha256": "bc64db913f4317ae433f4540322f2aa86b7df664be957ffcdad6d6d3d3fb88ed"
+        },
+        {
+          "field": "decapsulation.secret",
+          "offset": 1024,
+          "bytes": 1632,
+          "segment_sha256": "648c7e5195af48f006e6a74f36f42848fe700c7ea6cb4a9545bc335c86846476"
+        },
+        {
+          "field": "decapsulation.valid.ciphertext",
+          "offset": 2656,
+          "bytes": 768,
+          "segment_sha256": "d5184ecfa23e67334fd1e86a37d7fe6bd22c5fe4fd1f86841e9dd13af0c03286"
+        },
+        {
+          "field": "decapsulation.valid.shared.sha256",
+          "offset": 3424,
+          "bytes": 32,
+          "segment_sha256": "8a668c85ede4a3fc8fc59aeb468186fedfc39bdafe6f246934c3eed26d2ff5ea",
+          "expected_output_sha256": "8b8240cbbc839788216fab5e353b2a1be74b9d18506ff148d21a2d1263357a83"
+        },
+        {
+          "field": "decapsulation.invalid.ciphertext",
+          "offset": 3456,
+          "bytes": 768,
+          "segment_sha256": "ace60332c1b2e44d0518df409370604cd4cc30cd94d12ffbd8463cec49a5d1c8"
+        },
+        {
+          "field": "decapsulation.invalid.shared.sha256",
+          "offset": 4224,
+          "bytes": 32,
+          "segment_sha256": "59a97b50a604dc9af378833b18479a8380c580783f07a38a2eebb80309c8f6de",
+          "expected_output_sha256": "008d96a885ae4184a5a699c4be4797f9aab87b0b8423f25b4638b9bb8d121975"
+        }
+      ]
+    },
+    {
+      "parameter": "ML-KEM-768",
+      "offset": 4256,
+      "bytes": 6048,
+      "cases": {
+        "keygen": {
+          "tgId": 2,
+          "tcId": 26
+        },
+        "encapsulation": {
+          "tgId": 2,
+          "tcId": 26
+        },
+        "valid_decapsulation": {
+          "tgId": 5,
+          "tcId": 88,
+          "reason": "no modification"
+        },
+        "implicit_rejection": {
+          "tgId": 5,
+          "tcId": 86,
+          "reason": "modify ciphertext"
+        }
+      },
+      "rejection_independent_check": "Python hashlib.shake_256(dk[-32:] || c).digest(32) equals every published rejection-key byte",
+      "segments": [
+        {
+          "field": "keygen.d",
+          "offset": 4256,
+          "bytes": 32,
+          "segment_sha256": "83b5b1438debb0b7109a061b9e8da85497b073db8f58e63804a70e1db8edaaa6"
+        },
+        {
+          "field": "keygen.z",
+          "offset": 4288,
+          "bytes": 32,
+          "segment_sha256": "9ef31b3c73b2084a76515b562f3f35f96ea2a1256bae6abbc4af58258fef7716"
+        },
+        {
+          "field": "keygen.public.sha256",
+          "offset": 4320,
+          "bytes": 32,
+          "segment_sha256": "be0eee189831d14f514c1bd4e43d4873a8cdcacb486b787895a089a2237bc0fb",
+          "expected_output_sha256": "4158f6afb5e516c99f1da07da8c651348422b17c1f4e9a08ad73fb1f91249b3e"
+        },
+        {
+          "field": "keygen.secret.sha256",
+          "offset": 4352,
+          "bytes": 32,
+          "segment_sha256": "8d01a03f20037a63d4bad83352e41a4723d636f321e1473c58ae29072541ce7d",
+          "expected_output_sha256": "7aab35839207f72b310abe36e2daa1cc7ff6f7fa8941e439967cd47d9b437079"
+        },
+        {
+          "field": "encapsulation.public",
+          "offset": 4384,
+          "bytes": 1184,
+          "segment_sha256": "2d50c6c9908667afe27abe147d0f5277af75512a39024edc1bf893369ac69bca"
+        },
+        {
+          "field": "encapsulation.m",
+          "offset": 5568,
+          "bytes": 32,
+          "segment_sha256": "54693dfd19711b800b28fd993e010f388ffc77ab9b51c12118f699ab7e500c6b"
+        },
+        {
+          "field": "encapsulation.ciphertext.sha256",
+          "offset": 5600,
+          "bytes": 32,
+          "segment_sha256": "bc825ae07fc0395bfe80c00f328bb3e0a72641a9e2fbdf1708c1a3c271af4eb9",
+          "expected_output_sha256": "ac57163b80ead205b8323e1402b8ca66bece40d8df9994b12d43bbb4f6e19bf4"
+        },
+        {
+          "field": "encapsulation.shared.sha256",
+          "offset": 5632,
+          "bytes": 32,
+          "segment_sha256": "37dc3009539a8bd172d993078133790e7a1d6b843a2bcfa2d7a1094b62bcad28",
+          "expected_output_sha256": "112e96545282948046d8bbd675b5554d0343999ba3d9c73de2a25f7fd9adbe60"
+        },
+        {
+          "field": "decapsulation.secret",
+          "offset": 5664,
+          "bytes": 2400,
+          "segment_sha256": "d629e44cb18f12beda2e0bba913bb206cbe843540cb72fb8caf38abae2b8beff"
+        },
+        {
+          "field": "decapsulation.valid.ciphertext",
+          "offset": 8064,
+          "bytes": 1088,
+          "segment_sha256": "9c233c560a7a81ee73774b8b0b01f26fead2b5c838b77c84aa4a01354611f918"
+        },
+        {
+          "field": "decapsulation.valid.shared.sha256",
+          "offset": 9152,
+          "bytes": 32,
+          "segment_sha256": "1e76b36d50473ce94fcffaef4e879a881bf34aa64897bbe4262c5b82b9f9eb55",
+          "expected_output_sha256": "93290ddf1eec2643aa8bbd2eb28201fe10e5ec83a1e5f1bf652dfe5bdd26bd27"
+        },
+        {
+          "field": "decapsulation.invalid.ciphertext",
+          "offset": 9184,
+          "bytes": 1088,
+          "segment_sha256": "3261f9c5d867f4bcd9beab62aed4e3b944c878d8253d82b029e32d282622d1b3"
+        },
+        {
+          "field": "decapsulation.invalid.shared.sha256",
+          "offset": 10272,
+          "bytes": 32,
+          "segment_sha256": "133785d0e4f8e3a9cb8b3d985d03ceb57c6d12037fd86a274264d574c4faefd7",
+          "expected_output_sha256": "05311a828fc662b77b95c400c6204e4f9c43607509831c22140b132b97cd74e5"
+        }
+      ]
+    }
+  ],
+  "runtime_scope": "before ordinary fixture preparation; raw and expanded complete outputs; no measured run, client or public wire changes",
+  "commitment_semantics": "SHA256 covers every byte of each complete public key, secret key, ciphertext and shared key; equality compares all32 digest bytes. This is cryptographic full-output commitment verification, not a stored byte-for-byte expected-output array."
+}

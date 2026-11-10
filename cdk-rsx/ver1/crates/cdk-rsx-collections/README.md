@@ -85,3 +85,7 @@ allocation. Explicit `share()` adds an owner; `snapshot()` lends a nonpersistabl
 view. Payload guards use the same alias-aware loans as Cell. Nonfinal retirement
 releases one count, while final retirement requires an exclusive payload loan
 before retiring children and freeing the allocation.
+
+## Package guides
+
+[Collection guide](docs/guide.md).

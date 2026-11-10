@@ -30,11 +30,11 @@ class SdkCitationScope(unittest.TestCase):
         return Engine(f'{checker.HISTORICAL_SDK_REPOSITORY}/blob/{revision}/{target}')
 
     def test_current_navigation_uses_local_sdk_source(self):
-        self.assertFalse(self.rejected('README.md', Engine('cdk-rsx/docs/README.md')))
+        self.assertFalse(self.rejected('README.md', Engine('docs/README.md')))
         self.assertTrue(self.rejected('README.md', self.source('409a7176096c06c2dd9b7e491e8dc630951e83b4')))
 
     def test_current_scope_includes_imported_sdk_guides(self):
-        self.assertIn(ROOT / 'cdk-rsx/docs/building.md', checker.current_paths())
+        self.assertIn(ROOT / 'docs/building.md', checker.current_paths())
         self.assertIn(ROOT / 'cdk-rsx/AGENTS.md', checker.current_paths())
 
     def test_qualification_note_keeps_its_available_exact_source(self):

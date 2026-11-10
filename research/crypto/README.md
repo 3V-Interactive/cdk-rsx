@@ -1,0 +1,23 @@
+# Crypto research
+
+These investigations and measurements retain their original source identities
+and scope. Use the [current crypto crates](../../cdk-rsx/ver1/crates/crypto/README.md)
+for supported APIs, invariants and development guidance.
+
+| Recorded subject | Read |
+| --- | --- |
+| Dated experiments, rejected candidates and qualification notes | [Experiment catalog](experiments/README.md) |
+| Benchmark reports | [Recorded benchmarks](benchmarks/README.md) |
+| Algorithm inventory and source assessment | [Inventory](inventory.md) |
+| Hash and symmetric primitives | [Hash and symmetric research](hash-symmetric.md) |
+| Curves and HPKE | [Curves and HPKE](curves-hpke.md) |
+| Secp256k1 and batch verification | [Secp256k1](secp256k1.md), [batch verification](batch-verification.md) |
+| Alternative designs and security assumptions | [Alternatives](alternatives.md), [HSS randomness](hss-rand-2026.md) |
+| Historical selected configurations and costs | [Benchmark selections](BENCHMARKS.md), [best recorded paths](best.md) |
+| X25519 SIMD source and qualification | [X25519 research](x25519-simd128/research.md) |
+| Measurement method | [Measurement](measurement.md) |
+
+Titles and words such as “current” or “best” apply to the recorded revision.
+They do not qualify a relocated library or a newly built artifact. Source
+snapshots already retained with an investigation remain historical material;
+new run output belongs in ignored temporary directories.

@@ -112,7 +112,7 @@ python3 verification/tools/minima_owner.py probe --timeout 180
 ```
 
 The source/receipt cohort passes **14 tests** at `a1167de9`. The independent
-[runtime/IC source review](../reviews/minima-owner-runtime-batch7.md) authenticates
+[runtime/IC source review](../../../research/verification/reviews/minima-owner-runtime-batch7.md) authenticates
 this final pair and finds no runtime blocker; it separately excludes RRT/Nyxus
 from the changed dependency/interpretation paths. Generated Wasm,
 receipts, server state, native output and solver files remain ignored. Only

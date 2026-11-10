@@ -2,7 +2,7 @@
 
 Starts at factory `42653b2b4e98e3f829b4f657b4fdf6cf7b487635`, SDK
 `16bbcc1f2f4a312631cad3ce74c6b2f044d09cd3`. This lane changes no product code.
-The [risk target](../../research/experiments/2026-11-07-risk-priorities/README.md#5-shared-allocation-and-published-tail)
+The [risk target](../../../research/verification/experiments/2026-11-07-risk-priorities/README.md#5-shared-allocation-and-published-tail)
 requires actual allocation-backed pointer and permission correspondence before
 claiming complete shared-slice publication.
 

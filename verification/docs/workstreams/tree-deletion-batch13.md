@@ -2,7 +2,7 @@
 
 Work starts from factory `a2f73e0b`, SDK
 `16bbcc1f2f4a312631cad3ce74c6b2f044d09cd3`. This lane targets the
-[deletion risk](../../research/experiments/2026-11-07-after-batch12-risk-priorities/collections-ashroot.md)
+[deletion risk](../../../research/verification/experiments/2026-11-07-after-batch12-risk-priorities/collections-ashroot.md)
 and the complete opening/closing transport left open by
 [batch 12](tree-publication-batch12.md). Product source is unchanged and the
 runtime-fix counter remains **2**. The original qualification and independent

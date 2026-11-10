@@ -95,8 +95,8 @@ Fresh focused qualification at `29d92b04` passes seven initializer reports,
 native producer suites, strict body erasure and source/staged/tool/config/import
 rechecks. It uses the existing five-second/1000-MB profile and depth six.
 Both independent maximum-effort source reviewers inspected this final delta;
-their [Astra](../reviews/astra-foundation-repairs-batch5-20261105.md) and
-[Claude](../reviews/claude-foundation-repairs-batch5-20261105.md) conclusions
+their [Astra](../../../research/verification/reviews/astra-foundation-repairs-batch5-20261105.md) and
+[Claude](../../../research/verification/reviews/claude-foundation-repairs-batch5-20261105.md) conclusions
 are separate from solver evidence. The later complete 180-file/657-goal positive
 and control acceptance is recorded in the [parallel report](../parallel.md).
 

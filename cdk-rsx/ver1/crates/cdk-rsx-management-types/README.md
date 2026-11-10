@@ -12,5 +12,5 @@ The package retains its [Apache-2.0 license](LICENSE).
 
 Management calls use their required Candid protocol through
 `cdk-rsx-management`; ordinary application interfaces use
-[bounded Wire](../../../docs/wire.md). The original upstream interface-equality
+[bounded Wire](../cdk-rsx-wire/docs/guide.md). The original upstream interface-equality
 test and `ic.did` fixture are not included in this package.

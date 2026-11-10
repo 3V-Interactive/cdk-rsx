@@ -3,12 +3,12 @@
 Experimental collections over
 [`cdk-rsx-engine-minima`](../cdk-rsx-engine-minima/README.md). Retained Nyxus
 descriptors and scalar control own fixed payload bytes in exclusive stable
-blocks. [Minima](../../../docs/minima.md) explains the physical contract,
+blocks. [Minima](docs/guide.md) explains the physical contract,
 provider setup and restoration. [Crate-local tests](tests/) and the paper
 collections' source modules contain native oracle examples; actual IC KEEP,
-rollback and cost qualification follow the [testing guide](../../../docs/testing.md).
+rollback and cost qualification follow the [testing guide](../../../../docs/sdk-testing.md).
 
-The [shared graph guide](../../../docs/graphs.md) covers this crate's mutable and
+The [shared graph guide](../cdk-rsx-graph/docs/guide.md) covers this crate's mutable and
 frozen exact relationships, distinct from the approximate graph cutset sampler.
 
 ## Core collections
@@ -245,7 +245,7 @@ logical `Fixed::CONTRACT` parameters. Value-specific `MementoConfig::contract()`
 dependencies when an owner pins that configuration.
 Custom fixed encoding, comparator, immutable-weight and other interpretation
 sources remain explicit owner dependencies. Changing codec, ordering, hash or geometry
-requires explicit owner conversion under the [upgrade contract](../../../docs/upgrades.md).
+requires explicit owner conversion under the [upgrade contract](../cdk-rsx-store/docs/upgrades.md).
 
 Per-collection source recipes use explicit production file closures. They exclude
 test items, documentation and unrelated collection implementations while retaining
@@ -255,3 +255,7 @@ constant digests; no runtime source enumeration or hashing is added.
 The [foundation README](../cdk-rsx-engine-minima/README.md) owns single-provider
 Hylix composition, teardown and `Arena::open` restoration. Minima does not add a
 third Store Memory selector or alter the existing Hylix/Nyxus engine paths.
+
+## Package guides
+
+[Minima guide](docs/guide.md), [Algorithm inventory](docs/algorithm-inventory.md).

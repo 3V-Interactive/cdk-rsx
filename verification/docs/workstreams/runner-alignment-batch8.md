@@ -2,7 +2,7 @@
 
 B8-1 implements the two selected host-admission repairs from the
 [batch-8 plan](../next-batch8.md) and
-[assurance assessment](../../research/experiments/2026-11-05-after-batch7/assurance.md).
+[assurance assessment](../../../research/verification/experiments/2026-11-05-after-batch7/assurance.md).
 Base factory `445aeec0315040eacd5f8761cdc6652b962433af`; SDK remains
 `16bbcc1f2f4a312631cad3ce74c6b2f044d09cd3` throughout. No SDK code, proof
 algorithm, obligation inventory, solver selection, budget or installed tool is

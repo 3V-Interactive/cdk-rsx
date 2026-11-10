@@ -1,11 +1,11 @@
 # Working in cdk-rsx-harness
 
-Read [README.md](README.md), the [orchestration guide](cdk-rsx/docs/orchestration.md), the
-[Takt authoring guide](cdk-rsx/docs/takt-authoring.md) and each workspace's instructions
+Read [README.md](README.md), the [orchestration guide](docs/orchestration.md), the
+[Takt authoring guide](cdk-rsx/ver1/crates/cdk-rsx-takt/docs/authoring.md) and each workspace's instructions
 before editing it. The SDK product lives at `cdk-rsx/` in this repository;
-use its [conventions](cdk-rsx/docs/convention.md),
-[Wire contract](cdk-rsx/docs/wire.md) and
-[upgrade rules](cdk-rsx/docs/upgrades.md) when authoring persistent modules.
+use its [conventions](cdk-rsx/ver1/crates/cdk-rsx-store/docs/authoring.md),
+[Wire contract](cdk-rsx/ver1/crates/cdk-rsx-wire/docs/guide.md) and
+[upgrade rules](cdk-rsx/ver1/crates/cdk-rsx-store/docs/upgrades.md) when authoring persistent modules.
 Do not edit neighboring repositories unless the task authorizes it.
 
 Clone with ordinary `git clone`. SDK source, orchestration and test tooling share
@@ -44,8 +44,10 @@ Keep an IC source reviewer involved for runtime/performance changes; distinguish
 source research from the measured PocketIC binary. Do not deploy or upgrade
 external applications without authorization.
 
-Keep current documentation under `docs/`; dated Markdown findings belong under
-`research/experiments/` or `research/benchmarks/`. Keep authored notes, summaries
+Keep shared SDK guidance and navigation under root `docs/`; keep each crate’s
+API, authoring and design documentation in its README or `docs/`. All research,
+including dated findings and source reviews, belongs under root `research/`,
+grouped by subject and experiment or benchmark. Keep authored notes, summaries
 and reproducible benchmark/test source. Do not commit generated evidence:
 raw results, traces, receipts, binaries, copied source snapshots or archives.
 Use ignored `tmp/` or `playground/` paths for run output and remove it when the
@@ -53,10 +55,13 @@ experiment is finished. Genuine test vectors and reusable fixtures belong with
 their tests or benchmarks, not in research output directories.
 Formal verification plans, specifications, proof harnesses and verification
 runner code belong in `verification/`; product implementation stays in the SDK.
-Benchmark fixtures, controls and report tools belong in `bench/`. Standalone
-canister and authoring fixtures, generic PocketIC helpers and test-only scripts
-belong in `tests/`. Keep inline and crate-local tests inside `cdk-rsx/`; product
-build and client-generation tools stay with the SDK.
+Benchmark fixtures, controls and report tools belong in `benches/`. Tests and
+authoring fixtures specific to one crate belong in that crate; tests spanning
+crates, standalone integration canisters and generic PocketIC helpers belong
+in root `tests/`. Product build and client-generation tools stay with the SDK.
+Use the root test harness to select one suite or all suites; preserve isolated
+Cargo targets and structured reports when running suites in parallel.
+`playground/` is ignored, disposable experiment output, not a source owner.
 Run `python3 tools/check-docs.py` and `python3 tools/research-index.py --check`
 after documentation moves. Summarize failures and findings in concise notes before
 removing experiment worktrees. Never delete another process's server, viewer, live state or leases.

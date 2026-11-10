@@ -79,7 +79,7 @@ rejected. The 124 Python tests at that checkpoint also cover changed, missing an
 added translation/import inputs, duplicate goal identities and absent source
 inventories. No generated report or inventory receipt is committed.
 
-The dated [independent review](reviews/astra-foundation-20261104.md) preserves the
+The dated [independent review](../../research/verification/reviews/astra-foundation-20261104.md) preserves the
 original source identities and findings. Its reusable
 [omission diagnostic](../proofs/toolchain/report_inventory_diagnostic.py) now
 exits successfully only when both incomplete synthetic reports are rejected.

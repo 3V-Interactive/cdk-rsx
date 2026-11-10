@@ -73,7 +73,11 @@ the complete compiled `HylixValue::retire` recipe. Owner-local conversion uses
 `Record::into_value` to free the old record while moving its nested handles into
 the successor. Store does not know concrete collection types.
 
-Current application patterns are in [conventions](../../../docs/convention.md),
-with [engine boundaries](../../../docs/engines.md),
-[upgrade admission](../../../docs/upgrades.md) and
-[qualification guidance](../../../docs/testing.md).
+Current application patterns are in [conventions](docs/authoring.md),
+with [engine boundaries](../../../../docs/engines.md),
+[upgrade admission](docs/upgrades.md) and
+[qualification guidance](../../../../docs/sdk-testing.md).
+
+## Package guides
+
+[Authoring](docs/authoring.md), [Architecture](docs/architecture.md), [Upgrades](docs/upgrades.md).

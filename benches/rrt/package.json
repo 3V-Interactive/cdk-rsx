@@ -1,0 +1,15 @@
+{
+  "name": "rrt-benchmark",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test host/runtime-metrics.test.mjs host/run-io.test.mjs host/page-profile.test.mjs host/admission.test.mjs host/maintenance-tail.test.mjs host/rechain-client.test.mjs host/tripwire-client.test.mjs tools/artifact.test.mjs",
+    "correctness": "node --test host/workload.test.mjs",
+    "bench": "python3 tools/run.py"
+  },
+  "dependencies": {
+    "@dfinity/pic": "0.16.1",
+    "@icp-sdk/core": "6.1.0",
+    "@noble/hashes": "1.8.0"
+  }
+}

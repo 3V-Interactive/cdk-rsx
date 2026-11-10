@@ -2,7 +2,7 @@
 
 The canonical Reactor, Rechain and Takt libraries now belong to the CDK workspace,
 with separate Takt derive/generator and common/DCID helper crates. Heavy16 is the
-[RRT benchmark](../../../bench/rrt/README.md). Chat and lifecycle probes belong to
+[RRT benchmark](../../../benches/rrt/README.md). Chat and lifecycle probes belong to
 [tests](../../../tests/README.md). The RRts and HRRT source trees, their builders
 and artifact readers are removed. Historical findings and Git history remain.
 

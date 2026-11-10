@@ -11,29 +11,29 @@ Corrected tooling qualification at `8a1959c83` passes 1,438 tests plus a fresh
 actual SDK-source negative. These identities remain separate; no result is
 relabeled. No product implementation changed; the runtime-fix counter is **2**.
 
-[Batch 13](parallel-batch13.md#integration-status) is the preceding checkpoint:
+[Batch 13](../../research/verification/qualifications/batch13.md#integration-status) is the preceding checkpoint:
 ten reviewed components, with 65 fresh artifact audits and separate native/tool
-checks at `035cbd839` / SDK16. [Batch 12](parallel-batch12.md),
-[batch 11](parallel-batch11.md) and [batch 10](parallel-batch10.md) preserve
+checks at `035cbd839` / SDK16. [Batch 12](../../research/verification/qualifications/batch12.md),
+[batch 11](../../research/verification/qualifications/batch11.md) and [batch 10](../../research/verification/qualifications/batch10.md) preserve
 their earlier source identities and limits.
 
 The current full page-authority checkpoint at `af6f9673`/SDK16 closes 197 reports,
 779 independently inventoried goals and 3,168 leaves. Original-derived files
 remain explicitly unproved. Its full source/tool/theory inventory, controls,
 native bridges and historical comparisons are recorded in the
-[batch-8 checkpoint](parallel-batch8.md#full-core-positive-checkpoint) and
+[batch-8 checkpoint](../../research/verification/qualifications/batch8.md#full-core-positive-checkpoint) and
 [page-authority scope](page-authority.md). These numbers do not extend its
 resource or target assumptions.
 
 Earlier development history belongs to the [original report](parallel.md) and
-[batches 6](parallel-batch6.md), [7](parallel-batch7.md),
-[8](parallel-batch8.md) and [9](parallel-batch9.md). They preserve original SDK,
+[batches 6](../../research/verification/qualifications/batch6.md), [7](../../research/verification/qualifications/batch7.md),
+[8](../../research/verification/qualifications/batch8.md) and [9](../../research/verification/qualifications/batch9.md). They preserve original SDK,
 factory, tool and producer identities, including SDK409 runs and superseded
-experiments. [Dated research](../research/README.md) and
+experiments. [Dated research](../../research/verification/README.md) and
 [independent reviews](reviews/) explain the decisions. The current map below
 combines those ingredients with the scoped additions from later batches.
 
-The [tenth batch](parallel-batch10.md) advances eight memory/migration handoffs
+The [tenth batch](../../research/verification/qualifications/batch10.md) advances eight memory/migration handoffs
 without changing the SDK. Its same-image sparse query caller rejoins the complete
 owner after safe payload mutation; fresh class-0 slab initialization now checks
 the actual reserved-byte initializer. Hylix has an owning selected flush consumer;
@@ -80,7 +80,7 @@ explicit finite backend contracts. Its forced lower install/publication aborts
 are supplied laws; the separate-path write-open panic is actual selected code.
 No physical engine, full database or installed rollback theorem follows.
 
-Reviewed [batch-12 components](parallel-batch12.md#integration-status) add actual
+Reviewed [batch-12 components](../../research/verification/qualifications/batch12.md#integration-status) add actual
 natural Context/cache/provider-object cleanup and one complete read-frame caller
 with supplied decoded data. The specialized consuming cursor preserves arbitrary
 ordered rows under Decoder laws; physical owners and termination remain open.
@@ -122,7 +122,7 @@ The issued-identity ledger is metadata; its correspondence to the header count
 is a caller premise, not a source of whole-page or all-ticket authority. Physical
 embedding, global forest/membership and the raw-pointer bridges remain open.
 
-Reviewed [batch-13 components](parallel-batch13.md#integration-status) extend
+Reviewed [batch-13 components](../../research/verification/qualifications/batch13.md#integration-status) extend
 these source connections without changing the SDK. ChildMap clear now derives
 an exact arbitrary finite removal prefix through an exclusive scalar projection.
 Actual dirty Store miss/decode/guard/flush and refusal/retry callers retain a

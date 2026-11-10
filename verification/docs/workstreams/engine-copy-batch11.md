@@ -2,7 +2,7 @@
 
 B11-E targets SDK `16bbcc1f2f4a312631cad3ce74c6b2f044d09cd3` from factory
 baseline `c95e4ec5b0d82eb84187b0a608593aecadd28ad6`. It follows the
-[batch assignment](../parallel-batch11.md) and
+[batch assignment](../../../research/verification/qualifications/batch11.md) and
 [memory integrity priorities](../memory-integrity.md). Product source is unchanged.
 This lane is independent of the migration-shape lane; it imports no claim from it.
 Root independently approved the final producer

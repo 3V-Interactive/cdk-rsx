@@ -1,9 +1,15 @@
+import {isAbsolute} from 'node:path';
+import {pathToFileURL} from 'node:url';
+
+const selected = process.env.CDK_RSX_WIRE_RUNTIME;
+if (selected && !isAbsolute(selected)) throw new Error('CDK_RSX_WIRE_RUNTIME must be an absolute module path.');
+const runtimeUrl = selected ? pathToFileURL(selected) : new URL('./.generated/wire-runtime.mjs', import.meta.url);
 let runtime;
 try {
-  runtime = await import('./.generated/wire-runtime.mjs');
+  runtime = await import(runtimeUrl);
 } catch (error) {
   if (error.code === 'ERR_MODULE_NOT_FOUND') {
-    throw new Error('Generated IC Wire host runtime is missing. Prepare tests/pocketic/.generated with the SDK wire-runtime helper before running host clients.', {cause: error});
+    throw new Error(`Generated IC Wire host runtime is missing at ${runtimeUrl}. Run the host suite through tools/test.py or prepare tests/pocketic/.generated with the SDK helper.`, {cause: error});
   }
   throw error;
 }

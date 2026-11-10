@@ -26,8 +26,8 @@ Verification-tool test counts are not application correctness percentages.
 | --- | --- |
 | `proofs/<component>/` | Active proof/specification source, controls and reproducible fixtures |
 | `tools/` | Runners, source inventories, admission checks, pinned configurations and their tests |
-| `docs/` | Current contracts, workflow guidance and identity-bearing qualification notes |
-| `research/` | [Dated audits and proposals](research/README.md) |
+| `docs/` | Active contracts, scope specifications and reproduction guidance |
+| `../research/verification/` | [Dated audits, proposals and source reviews](../research/verification/README.md) |
 | `tmp/` | Nothing: local translations, solver reports, receipts, caches and binaries |
 
 Use existing component paths while their source correspondence is maintained.
@@ -60,14 +60,14 @@ artifacts, then remove generated output. See the [execution workflow](docs/paral
 and [architecture guide](docs/architecture.md) before adding a runner.
 External Claude reviews default to **Opus 5.5 at maximum effort** unless the
 user selects another model; older reviews retain their original identities.
-The latest [Fable 5.1 source review](docs/reviews/claude-foundation-20261107.md)
+The latest [Fable 5.1 source review](../research/verification/reviews/claude-foundation-20261107.md)
 records the user's selected model, its assessment and owner qualifications of
 the recommendations. It is separate from proof execution.
 
 Historical checkpoints remain in the [original parallel report](docs/parallel.md),
-[batches 6](docs/parallel-batch6.md), [7](docs/parallel-batch7.md),
-[8](docs/parallel-batch8.md), [9](docs/parallel-batch9.md),
-[10](docs/parallel-batch10.md), [11](docs/parallel-batch11.md) and
-[12](docs/parallel-batch12.md) and [13](docs/parallel-batch13.md). [Review notes](docs/reviews/) and
-[dated research](research/README.md) retain their recorded identities; deleted
+[batches 6](../research/verification/qualifications/batch6.md), [7](../research/verification/qualifications/batch7.md),
+[8](../research/verification/qualifications/batch8.md), [9](../research/verification/qualifications/batch9.md),
+[10](../research/verification/qualifications/batch10.md), [11](../research/verification/qualifications/batch11.md) and
+[12](../research/verification/qualifications/batch12.md) and [13](../research/verification/qualifications/batch13.md). [Review notes](docs/reviews/) and
+[dated research](../research/verification/README.md) retain their recorded identities; deleted
 raw-output paths do not qualify a new run.

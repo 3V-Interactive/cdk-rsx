@@ -11,17 +11,17 @@ and Collections supply persistent values. Services and SDK futures are transient
 
 Current application guidance has one home:
 
-- [Conventions](../../../docs/convention.md): versioned owner memory, bound
+- [Conventions](../cdk-rsx-store/docs/authoring.md): versioned owner memory, bound
   services and generated `state = App` root setup.
-- [Engines](../../../docs/engines.md) and [collections](../../../docs/collections.md):
+- [Engines](../../../../docs/engines.md) and [collections](../cdk-rsx-collections/docs/guide.md):
   Nyxus and Hylix representation and ownership boundaries.
-- [Upgrades](../../../docs/upgrades.md): checked admission, owner-local conversion,
+- [Upgrades](../cdk-rsx-store/docs/upgrades.md): checked admission, owner-local conversion,
   SDK quiescence and application-defined drain boundaries.
-- [Wire](../../../docs/wire.md): typed endpoints, messages and client metadata.
-- [Building](../../../docs/building.md) and [testing](../../../docs/testing.md):
+- [Wire](../cdk-rsx-wire/docs/guide.md): typed endpoints, messages and client metadata.
+- [Building](../../../../docs/building.md) and [testing](../../../../docs/sdk-testing.md):
   prepared artifacts, pinned tooling and actual IC qualification.
 
-Start with the [memory and service examples](../../../docs/convention.md).
-Consult [status](../../../docs/status.md) for current limitations and
+Start with the [memory and service examples](../cdk-rsx-store/docs/authoring.md).
+Consult [status](../../../../docs/status.md) for current limitations and
 [source provenance](UPSTREAM.md) for the fork's origin and historical changes.
 The package retains its [Apache-2.0 license](LICENSE).

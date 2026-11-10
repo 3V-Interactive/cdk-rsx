@@ -33,8 +33,7 @@ categories = [
     "wasm",
 ]
 license.workspace = true
-repository = "https://github.com/dfinity/candid"
-
+repository.workspace = true
 [lib]
 name = "candid_derive"
 path = "src/lib.rs"

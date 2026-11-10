@@ -12,11 +12,11 @@ for name in tracked:
         continue
     if path.suffix != ".rs" and path.name != "Cargo.toml":
         continue
-    if not name.startswith(("cdk-rsx/ver1/crates/", "tests/canisters/rrt-", "bench/rrt/")):
+    if not name.startswith(("cdk-rsx/ver1/crates/", "tests/canisters/rrt-", "benches/rrt/")):
         continue
     source = path.read_text()
     assert "cdk_rsx_" + "store::collections" not in source, (name, "Store must not reexport collections")
     assert "srrt" not in source, (name, "obsolete namespace")
     if name.startswith("cdk-rsx/ver1/crates/") and path.name == "Cargo.toml":
-        assert "bench/rrt" not in source, (name, "SDK must not depend on the benchmark")
+        assert "benches/rrt" not in source, (name, "SDK must not depend on the benchmark")
 print("PASS: canonical orchestration layout and SDK Store/Collections boundary")

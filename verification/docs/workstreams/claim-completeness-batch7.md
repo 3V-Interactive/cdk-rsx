@@ -132,7 +132,7 @@ same-body views does not mechanically conjoin their postconditions for one
 execution. A checked combined contract or explicit same-execution composition
 bridge was still required before a consumer used completeness together with all
 allocation effects. This clarification follows the
-[Opus frozen batch-7 review](../reviews/opus-batch7.md); no contract is changed.
+[Opus frozen batch-7 review](../../../research/verification/reviews/opus-batch7.md); no contract is changed.
 
 The generic bound is `B: ResourceBacking`; the only current implementation of
 that proof-side trait is `BorrowedBacking` in `resource_admission.rs`. Production

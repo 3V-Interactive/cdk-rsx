@@ -12,7 +12,7 @@ const rel=relative(join(source,'tests/tmp'),output);assert.ok(rel&&!rel.startsWi
 const load=p=>import(pathToFileURL(join(source,p)));
 const {verifyBuild}=await load('tests/pocketic/verify-build.mjs');
 const {createWireActor,encodeWireInit}=await load('tests/pocketic/wire-client.mjs');
-const {createSession,traceCall,inspectCanister,PINNED_POCKET_IC_SHA256}=await load('bench/minima-graph/measurement.mjs');
+const {createSession,traceCall,inspectCanister,PINNED_POCKET_IC_SHA256}=await load('benches/minima-graph/measurement.mjs');
 const sha=b=>createHash('sha256').update(b).digest('hex');
 const json=(_,v)=>typeof v==='bigint'?v.toString():v;
 const save=(name,value)=>writeFile(join(output,name),JSON.stringify(value,json,2)+'\n',{flag:'wx'});

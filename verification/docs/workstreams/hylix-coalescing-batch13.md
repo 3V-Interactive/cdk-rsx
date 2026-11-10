@@ -3,7 +3,7 @@
 Lane H starts from factory `a2f73e0b`, SDK
 `16bbcc1f2f4a312631cad3ce74c6b2f044d09cd3`. It advances the
 [batch-12 relink frontier](hylix-histories-batch12.md) and
-[coalescing risk](../../research/experiments/2026-11-07-after-batch12-risk-priorities/stable-engines.md).
+[coalescing risk](../../../research/verification/experiments/2026-11-07-after-batch12-risk-priorities/stable-engines.md).
 No product implementation changed; runtime-fix counter **2** is unchanged.
 The reviewed original qualification below retains its precise bounded scope.
 

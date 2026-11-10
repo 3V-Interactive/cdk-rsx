@@ -78,7 +78,7 @@ consumed iterator comparison would obscure this difference.
 ## Matched consumption rule
 
 The current [neutral protocol](../../../bench/protocol/src/search.rs) and
-[mo:fast comparator](../../../bench/reference/mo-fast/map-search-100k/main.mo)
+[mo:fast comparator](../../../benches/reference/mo-fast/map-search-100k/main.mo)
 return an observable checksum calculated inside the timed operation:
 
 ```text

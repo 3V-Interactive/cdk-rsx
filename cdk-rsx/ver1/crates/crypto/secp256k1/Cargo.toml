@@ -1,0 +1,20 @@
+[package]
+repository.workspace = true
+readme = "README.md"
+name = "cdk-rsx-crypto-secp256k1"
+version = "0.1.0"
+edition = "2024"
+rust-version.workspace = true
+license = "Apache-2.0"
+publish = false
+
+[dependencies]
+k256 = { version = "=0.13.4", path = "../vendor/k256", default-features = false, features = ["ecdsa", "schnorr"] }
+crypto_bigint_safegcd = { package = "crypto-bigint", version = "=0.6.1", default-features = false }
+
+[features]
+default = []
+generator-window14 = ["k256/generator-window14"]
+
+[dev-dependencies]
+k256 = { version = "=0.13.4", path = "../vendor/k256", default-features = false, features = ["expose-field"] }

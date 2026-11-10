@@ -1,0 +1,25 @@
+[workspace]
+resolver = "3"
+members = ["api", "cases", "canister", "garbled-circuit/canister", "private-los/canister"]
+
+[patch.crates-io]
+curve25519-dalek = { path = "../../cdk-rsx/ver1/crates/crypto/vendor/curve25519-dalek" }
+
+[workspace.package]
+rust-version = "1.99"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+panic = "abort"
+
+[profile.dev]
+debug = 0
+
+# Keep complete signature cohorts practical without relaxing invariant checks.
+[profile.test]
+opt-level = 2
+debug = 0
+incremental = false
+debug-assertions = true
+overflow-checks = true

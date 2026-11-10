@@ -1,6 +1,6 @@
 # Next verification batch
 
-This is the historical plan used for [batch 7](parallel-batch7.md).
+This is the historical plan used for [batch 7](../../research/verification/qualifications/batch7.md).
 The latest source reassessment and proposed work are in the
 [batch-8 proposal](next-batch8.md). Its results do not rewrite this plan's
 original source identities or research findings.
@@ -9,7 +9,7 @@ Assessment: 5 November 2026, factory
 `87b7233794da334e03f8fa0b714a9b3cd902efa6`, SDK
 `409a7176096c06c2dd9b7e491e8dc630951e83b4`.
 Four isolated research audits inspected current implementation, proof contracts,
-runners and qualification notes. The [research packet](../research/experiments/2026-11-05-next-batch/README.md)
+runners and qualification notes. The [research packet](../../research/verification/experiments/2026-11-05-next-batch/README.md)
 contains exact source references, controls, feasibility risks and primary sources.
 This assessment adds no theorem, compiler/VM execution or performance result.
 
@@ -94,10 +94,10 @@ result. Runtime algorithms, memory layouts and instruction costs stay unchanged.
 | N10 Ashroot planner seed | P2, independent conditional pilot | Actual graph planner: unique cascade closure, immediate Restrict, grouped SetNull disjoint from deleted rows and exact budgets; then one exact replace delta | Complete immutable edge enumeration and storage/purity contracts remain explicit; not an all-engine database theorem |
 
 Detailed producer/consumer premises and independent wrong-result checks are in
-[physical](../research/experiments/2026-11-05-next-batch/physical.md),
-[allocator](../research/experiments/2026-11-05-next-batch/allocator.md),
-[upper layers](../research/experiments/2026-11-05-next-batch/upper.md), and
-[assurance](../research/experiments/2026-11-05-next-batch/assurance.md).
+[physical](../../research/verification/experiments/2026-11-05-next-batch/physical.md),
+[allocator](../../research/verification/experiments/2026-11-05-next-batch/allocator.md),
+[upper layers](../../research/verification/experiments/2026-11-05-next-batch/upper.md), and
+[assurance](../../research/verification/experiments/2026-11-05-next-batch/assurance.md).
 
 ## Scheduling with four workers
 
@@ -158,7 +158,7 @@ broad proof claim. They are not silently covered by N1–N10.
   the frontend features actually needed by N3/N5; no generic Rust call-graph
   project or second proof registry. Keep manual author obligations visible.
 
-The [tool-options study](../research/experiments/2026-11-05-next-batch/tool-options.md)
+The [tool-options study](../../research/verification/experiments/2026-11-05-next-batch/tool-options.md)
 selects a possible bounded unsafe-Rust or target pilot. It authorizes no install,
 tool upgrade, runtime replacement or cross-verifier theorem import.
 

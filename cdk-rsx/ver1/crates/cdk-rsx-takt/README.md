@@ -9,7 +9,7 @@ For JSON workflows, keep payloads and the complete carrier in the workflow's
 handwritten `memory/vN.rs` and derive `cdk_rsx_takt::Progress`. JSON lists stage
 names and explicit operation `Input`/`Output` tags. Register with the generator's
 `build_workflows` and build-only `workflow!`, then include the definition with
-`cdk_rsx_takt::workflow!("name")`. See [Takt authoring](../../../docs/takt-authoring.md)
+`cdk_rsx_takt::workflow!("name")`. See [Takt authoring](docs/authoring.md)
 for registration, type checks, diagnostics and create-only scaffolding.
 
 Definitions, reducers and custom size functions run outside saved-row mutable
@@ -37,10 +37,14 @@ application memory or add a separate host queue.
 Cold `migration::Planner<Source, Target>` conversions cover unattempted local
 work, absolute waits, joins and terminal results. Saved tasks and unresolved
 effects remain on their source definition. See the
-[upgrade guide](../../../docs/orchestration.md#workflow-evolution-and-upgrade-boundaries)
+[upgrade guide](../../../../docs/orchestration.md#workflow-evolution-and-upgrade-boundaries)
 and [two-image fixture](../../../../tests/canisters/rrt-cold-migration-probe/README.md) for frozen
 version-specific contracts and admitted owner conversion.
 
-See [RRT](../../../docs/orchestration.md), the [memory contract](src/memory/README.md), and the
+See [RRT](../../../../docs/orchestration.md), the [memory contract](src/memory/README.md), and the
 current native, callback and nested-upgrade fixtures. Historical receipts do not
 qualify a newly compiled artifact automatically.
+
+## Package guides
+
+[Workflow authoring](docs/authoring.md).

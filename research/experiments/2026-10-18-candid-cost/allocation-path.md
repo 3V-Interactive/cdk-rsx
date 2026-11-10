@@ -15,7 +15,7 @@ All controls share the same business argument and reply types:
   optional stock counts, price and optional receipt.
 
 See the [typed endpoints](../../../bench/app-scenarios/rsx-canister/src/lib.rs#L17),
-[shared DTOs](../../../bench/app-scenarios/protocol/src/lib.rs#L14) and
+[shared DTOs](../../../benches/app-scenarios/protocol/src/lib.rs#L14) and
 [actual runner dispatch](runner/src/frozen_helpers.rs#L93). The run checked equal
 actions, replies and affected state across controls. Re-encoding the recorded
 values with installed `didc 0.5.3` and those declared types gives 42-byte transfer

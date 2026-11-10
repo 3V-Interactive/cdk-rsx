@@ -3,7 +3,7 @@
 Ashroot implementation is the optional
 [CDK crate](../../../cdk-rsx/ver1/crates/cdk-rsx-ashroot/README.md). Current API
 and authoring obligations live in the
-[SDK guides](../../../cdk-rsx/docs/ashroot/authoring.md). These dated records keep
+[SDK guides](../../../cdk-rsx/ver1/crates/cdk-rsx-ashroot/docs/authoring.md). These dated records keep
 their original source identities, API names, paths and measured scopes.
 
 | Record | Scope |

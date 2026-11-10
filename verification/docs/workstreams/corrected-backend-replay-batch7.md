@@ -26,7 +26,7 @@ no setup, installation or tool mutation. The [normal admission gate](kani-proven
 authenticates the release and its one reviewed backend replacement, native
 compiler/launcher trees and canonical selections. These hashes bind admitted
 bytes and source labels; they do not prove compiler/backend soundness or source
-build provenance. See the [separate admission review](../reviews/kani-backend-admission-batch7.md).
+build provenance. See the [separate admission review](../../../research/verification/reviews/kani-backend-admission-batch7.md).
 
 Only the normal runners below executed, sequentially. Default CaDiCaL selection
 was retained, without a solver option/override or raw Kani invocation. Existing

@@ -1,6 +1,6 @@
 # Native Nyxus graph
 
-Use the [shared graph guide](../../../docs/graphs.md) for application ownership,
+Use the [shared graph guide](../cdk-rsx-graph/docs/guide.md) for application ownership,
 record-ID mapping and comparison with Minima's provider/workspace API.
 
 `NyxusGraph::new(vertices, reverse)` constructs an exact directed, labelled,
@@ -50,7 +50,7 @@ to emit exact common identities with both original weights from sorted pages.
 
 The [native oracle tests](tests/graph.rs) show graph construction, mutation and
 bounded queries. Native tests and compile-time physical gates are separate from
-the IC lifecycle checks described in [testing](../../../docs/testing.md).
+the IC lifecycle checks described in [testing](../../../../docs/sdk-testing.md).
 
 Small neighborhoods use sorted contiguous retained edge buffers. Above 512 edges,
 a row promotes to sorted native leaves with at most 1,000 edges each. A compact

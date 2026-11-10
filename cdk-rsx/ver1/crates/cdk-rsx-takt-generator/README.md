@@ -27,5 +27,5 @@ The `takt-gen` CLI provides `check DOCUMENT.takt.json`,
 compiles Rust and maps generated errors to JSON; scaffolding preserves existing
 files and leaves complete schemas and adapter choices to the author.
 
-See [Takt authoring](../../../docs/takt-authoring.md) for commands, file roles
-and compiler-check boundaries, and [RRT](../../../docs/orchestration.md) for lifecycle guidance.
+See [Takt authoring](../cdk-rsx-takt/docs/authoring.md) for commands, file roles
+and compiler-check boundaries, and [RRT](../../../../docs/orchestration.md) for lifecycle guidance.

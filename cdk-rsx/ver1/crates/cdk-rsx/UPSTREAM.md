@@ -31,18 +31,18 @@ Modern call construction, executor scheduling and callback cleanup retain their
 upstream behavior. Timer cleanup and cancellation during invocation have focused
 regression tests. Fixed external management protocols use their separate codec.
 System imports, startup operands and retained geometry use the selected
-[controlled target profile](../../../docs/runtime-memory.md#target-memory-profiles);
+[controlled target profile](../../../../docs/runtime-memory.md#target-memory-profiles);
 stable64 offsets remain 64-bit. Saved
 compiler, allocator, physical layout and semantic catalogs reject incompatible
 retained images before typed pointers are interpreted. Old code must drain and
 tear down its transient service graph before a KEEP upgrade. Undeclared owning
 statics, retained code pointers and arbitrary retained interior mutability are
 outside the admitted application contract. Hylix now supplies stable records and
-collections alongside Nyxus; see [engines](../../../docs/engines.md) for current
-support and [status](../../../docs/status.md) for remaining gaps. The default
+collections alongside Nyxus; see [engines](../../../../docs/engines.md) for current
+support and [status](../../../../docs/status.md) for remaining gaps. The default
 business-drain policy has a narrow native RRT opt-in documented in
-[upgrades](../../../docs/upgrades.md).
+[upgrades](../cdk-rsx-store/docs/upgrades.md).
 
 The source API is intentionally not drop-in compatible. Current tests and scope
-are in [verification](../../../docs/testing.md). License provenance does not imply
+are in [verification](../../../../docs/sdk-testing.md). License provenance does not imply
 endorsement by the original authors or complete runtime qualification.

@@ -55,7 +55,7 @@ Shop has no public intentional-trap hook; the runner records update-trap
 rollback as NOT_RUN and leaves application sources unchanged.
 
 `compatibility-lifecycle.mjs` supplies the actual IC gate for the
-[SDK compatibility coordinator](../../cdk-rsx/docs/compatibility.md).
+[SDK compatibility coordinator](../../docs/compatibility.md).
 It takes six explicit artifact paths (baseline, candidate, layout, meaning,
 unqualified and trap) and `--result`, rather than `--source-root`/`--output`.
 It populates the composition fixture in an earlier call, checks rejected
@@ -88,4 +88,4 @@ The orchestration [arena](../canisters/rrt-arena-probe/README.md),
 [reader-upgrade](../canisters/rrt-reader-upgrade-probe/README.md) and
 [cold-migration](../canisters/rrt-cold-migration-probe/README.md) probes use the
 same canonical builder and this host package. RRT Heavy16's application-specific
-runner belongs to [bench/rrt](../../bench/rrt/README.md).
+runner belongs to [benches/rrt](../../benches/rrt/README.md).

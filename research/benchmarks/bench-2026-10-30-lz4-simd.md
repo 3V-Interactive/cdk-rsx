@@ -7,7 +7,7 @@ Retain upstream decoding and `fastcpy`; all four decoder experiments failed
 the packed-input screen.
 
 The reusable crate is extracted from `lz4_flex` 0.14.0. Its original
-[source receipt](../../compression/algo/lz4/UPSTREAM.json) and MIT license remain.
+[source receipt](../../cdk-rsx/ver1/crates/compression/lz4/UPSTREAM.json) and MIT license remain.
 Registry upstream serves as an independent native oracle. The standard block
 format remains unchanged.
 

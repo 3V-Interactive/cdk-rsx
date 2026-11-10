@@ -1,0 +1,22 @@
+[package]
+repository.workspace = true
+readme = "README.md"
+name = "cdk-rsx-crypto-mlkem"
+version = "0.1.0"
+edition = "2024"
+rust-version.workspace = true
+license = "MIT OR Apache-2.0"
+publish = false
+
+[features]
+default = []
+simd128 = ["fips203/simd128"]
+simd128-q15 = ["simd128", "fips203/simd128-q15"]
+
+[dependencies]
+fips203 = { package = "cdk-rsx-crypto-mlkem-portable", path = "../vendor/fips203", version = "=0.5.0", default-features = false, features = ["ml-kem-512", "ml-kem-768"] }
+zeroize = { version = "=1.9.1", default-features = false }
+
+[dev-dependencies]
+fips203_reference = { package = "fips203", version = "=0.5.0", default-features = false, features = ["ml-kem-512", "ml-kem-768"] }
+serde_json = "1"

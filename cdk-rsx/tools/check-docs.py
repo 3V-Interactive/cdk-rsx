@@ -130,8 +130,10 @@ def main():
     parser.add_argument("files", nargs="*", type=Path, help="check these Markdown files instead of the SDK documentation")
     args = parser.parse_args()
     paths = args.files or [
-        *(ROOT / name for name in ENTRIES), *(ROOT / "docs").rglob("*.md"),
-        *(ROOT / "ver1/crates").rglob("*.md"),
+        *(ROOT / name for name in ENTRIES), *(ROOT.parent / "docs").rglob("*.md"),
+        *(path for path in (ROOT / "ver1/crates").rglob("*.md")
+          if not {"vendor", "tmp", "target", "node_modules", ".rustup"} & set(path.parts)
+          and not path.name.startswith("UPSTREAM-")),
         *(ROOT / "ver1/tools").rglob("*.md"),
     ]
     return check_paths(paths, root=ROOT.parent)

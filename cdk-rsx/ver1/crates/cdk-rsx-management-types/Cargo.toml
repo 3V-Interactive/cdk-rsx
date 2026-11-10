@@ -32,8 +32,7 @@ categories = [
     "data-structures",
 ]
 license.workspace = true
-repository = "https://github.com/dfinity/ic"
-
+repository.workspace = true
 [lib]
 name = "ic_management_canister_types"
 path = "src/lib.rs"

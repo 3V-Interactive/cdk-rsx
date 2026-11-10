@@ -3,7 +3,7 @@
 Baseline factory `430ec47887efde032f48b5e6735d3697017f0758`, with the gate repairs
 cherry-picked as `b65b383b` and `18f9dd8c`. SDK
 `409a7176096c06c2dd9b7e491e8dc630951e83b4` is unchanged. This work addresses F3/F4
-from the [Claude review](../reviews/claude-foundation-20261105.md).
+from the [Claude review](../../../research/verification/reviews/claude-foundation-20261105.md).
 
 ## Configuration admission
 

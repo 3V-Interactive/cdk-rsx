@@ -16,7 +16,7 @@ in the unified repository, with no separate SDK checkout or gitlink.
 ## Ownership and source review
 
 Product source, crate-local tests and examples moved into the SDK. Current
-guides live in [the SDK documentation](../../../cdk-rsx/docs/ashroot/authoring.md).
+guides live in [the SDK documentation](../../../cdk-rsx/ver1/crates/cdk-rsx-ashroot/docs/authoring.md).
 Standalone authoring checks moved to `tests/tools/`; the probe remains under
 `tests/canisters/`. Benchmark fixtures remain in `bench/ashroot-overhead` and
 `bench/ashroot-scale`. The 22 historical notes moved under

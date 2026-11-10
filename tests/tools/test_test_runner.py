@@ -1,0 +1,432 @@
+#!/usr/bin/env python3
+"""Exercise real runner subprocesses, isolated workers and failure reports."""
+from __future__ import annotations
+
+import argparse
+import importlib.util
+import json
+import os
+import signal
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import time
+import unittest
+from unittest import mock
+
+ROOT = Path(__file__).resolve().parents[2]
+SPEC = importlib.util.spec_from_file_location("newstack_test_runner", ROOT / "tools/test.py")
+runner = importlib.util.module_from_spec(SPEC)
+sys.modules[SPEC.name] = runner
+SPEC.loader.exec_module(runner)
+
+
+class RunnerProcesses(unittest.TestCase):
+    def setUp(self):
+        self.temporary = tempfile.TemporaryDirectory(prefix="runner tests ")
+        self.root = Path(self.temporary.name)
+        self.output = self.root / "tmp/results"
+        self.output.mkdir(parents=True)
+        self.harness = runner.Runner(self.root, self.output, jobs=2, test_threads=2,
+                                     build_jobs=1, cargo_home=self.root / "seed")
+
+    def tearDown(self):
+        self.temporary.cleanup()
+
+    def task(self, name, program, **options):
+        return runner.Task(name, "test", [[sys.executable, "-c", program]], **options)
+
+    def test_qualification_prerequisite_blocks_dirty_source_and_runs_after_commit(self):
+        subprocess.run(['git', 'init', '--quiet', str(self.root)], check=True)
+        (self.root / '.gitignore').write_text('/tmp/\n')
+        subprocess.run(['git', 'add', '.gitignore'], cwd=self.root, check=True)
+        commit = ['git', '-c', 'user.name=Test Runner', '-c', 'user.email=runner@example.invalid',
+                  'commit', '--quiet', '-m', 'test source']
+        subprocess.run(commit, cwd=self.root, check=True)
+        source = self.root / 'source.txt'
+        source.write_text('changed')
+        task = self.task('qualification', 'print("admitted")', clean_checkout=True)
+        refused = self.harness.run_task(task)
+        self.assertEqual(refused['status'], 'blocked')
+        self.assertIn('clean committed checkout', refused['reason'])
+        self.assertEqual(refused['commands'], [])
+        subprocess.run(['git', 'add', 'source.txt'], cwd=self.root, check=True)
+        subprocess.run(commit, cwd=self.root, check=True)
+        admitted = self.harness.run_task(task)
+        self.assertEqual(admitted['status'], 'passed')
+        self.assertIn('admitted', Path(admitted['log']).read_text())
+
+    def execute(self, tasks):
+        report = self.harness.execute(tasks, {"schema": runner.SCHEMA, "status": "running"})
+        self.assertEqual(report, json.loads((self.output / "report.json").read_text()))
+        return {record["id"]: record for record in report["tasks"]}, report
+
+    def test_independent_processes_actually_overlap_and_keep_private_temp(self):
+        # Both processes must reach the barrier; a sequential scheduler times out.
+        barrier = self.root / "barrier"
+        barrier.mkdir()
+        program = '''import os,time,pathlib,json
+root=pathlib.Path({barrier!r}); (root/{name!r}).touch()
+deadline=time.monotonic()+4
+while len(list(root.iterdir())) < 2:
+    assert time.monotonic()<deadline, "workers did not overlap"
+    time.sleep(.01)
+print(json.dumps({{"temp":os.environ["TMPDIR"]}}))
+'''
+        tasks = [self.task(name, program.format(barrier=str(barrier), name=name)) for name in ("left", "right")]
+        results, report = self.execute(tasks)
+        self.assertEqual(report["status"], "passed")
+        directories = []
+        for record in results.values():
+            self.assertEqual(record["status"], "passed")
+            directories.append(json.loads(Path(record["log"]).read_text().splitlines()[-1])["temp"])
+        self.assertEqual(len(set(directories)), 2)
+
+    def test_failure_retains_exit_code_command_and_tail_then_blocks_dependent(self):
+        failed = self.task("failed", "print('specific diagnostic'); raise SystemExit(7)")
+        dependent = self.task("dependent", "raise AssertionError('must not run')", dependencies=["failed"])
+        independent = self.task("independent", "print('still runs')")
+        results, report = self.execute([failed, dependent, independent])
+        self.assertEqual(results["failed"]["status"], "failed")
+        self.assertEqual(results["failed"]["exitCode"], 7)
+        self.assertIn("specific diagnostic", results["failed"]["failureTail"])
+        self.assertEqual(results["failed"]["commands"], failed.commands)
+        self.assertEqual(results["dependent"]["status"], "blocked")
+        self.assertIn("failed", results["dependent"]["reason"])
+        self.assertEqual(results["independent"]["status"], "passed")
+        self.assertEqual(report["counts"]["blocked"], 1)
+
+    def test_missing_executable_is_blocked_and_never_passes(self):
+        task = runner.Task("unavailable", "test", [["newstack-test-tool-that-does-not-exist"]])
+        results, report = self.execute([task])
+        self.assertEqual(results["unavailable"]["status"], "blocked")
+        self.assertEqual(report["status"], "failed")
+        self.assertIn("executable", results["unavailable"]["reason"])
+
+    def test_timeout_finishes_and_records_log(self):
+        task = self.task("slow", "import time; print('started', flush=True); time.sleep(20)", timeout=1)
+        start = time.monotonic()
+        results, _ = self.execute([task])
+        self.assertLess(time.monotonic() - start, 5)
+        self.assertEqual(results["slow"]["status"], "timeout")
+        self.assertIn("started", results["slow"]["failureTail"])
+
+    def test_arguments_are_not_interpreted_by_shell(self):
+        literal = "literal; $(false) `false` $HOME 'quote'\nsecond line"
+        task = runner.Task("literal", "test", [[sys.executable, "-c", "import sys; print(repr(sys.argv[1]))", literal]])
+        results, report = self.execute([task])
+        self.assertEqual(report["status"], "passed")
+        self.assertEqual(results["literal"]["commands"][0][-1], literal)
+        self.assertIn(repr(literal), Path(results["literal"]["log"]).read_text())
+
+    def test_failed_prerequisite_does_not_hide_missing_second_dependency(self):
+        failed = self.task("prepare", "raise SystemExit(2)")
+        dependent = self.task("consumer", "print('never')", dependencies=["prepare"])
+        results, _ = self.execute([failed, dependent])
+        self.assertEqual(results["consumer"]["status"], "blocked")
+        self.assertNotIn("durationSeconds", results["consumer"])
+
+    def test_empty_run_is_explicit_and_never_reports_pass(self):
+        results, report = self.execute([])
+        self.assertEqual(results, {})
+        self.assertEqual(report["status"], "no-tests")
+        self.assertEqual(sum(report["counts"].values()), 0)
+
+    def test_cancellation_before_start_never_spawns_task(self):
+        self.harness.cancel.set()
+        results, _ = self.execute([self.task("cancelled", "raise AssertionError('must not run')")])
+        self.assertEqual(results["cancelled"]["status"], "cancelled")
+
+
+    def test_interrupt_writes_final_report_and_stops_launched_process(self):
+        output = self.root / "tmp/interrupted"
+        output.mkdir()
+        marker = self.root / "started"
+        program = f"import pathlib,time; pathlib.Path({str(marker)!r}).touch(); time.sleep(30)"
+        helper = f"""import importlib.util,sys,pathlib
+spec=importlib.util.spec_from_file_location('interrupt_runner',{str(ROOT / 'tools/test.py')!r})
+m=importlib.util.module_from_spec(spec); sys.modules[spec.name]=m; spec.loader.exec_module(m)
+h=m.Runner(pathlib.Path({str(self.root)!r}),pathlib.Path({str(output)!r}),jobs=1,test_threads=1,build_jobs=1,cargo_home=pathlib.Path({str(self.root / 'seed')!r}))
+t=m.Task('interrupt','test',[[sys.executable,'-c',{program!r}]])
+r=h.execute([t],{{'schema':m.SCHEMA,'status':'running'}})
+raise SystemExit(130 if r['status']=='interrupted' else 1)
+"""
+        process = subprocess.Popen([sys.executable, "-c", helper], stdout=subprocess.PIPE,
+                                   stderr=subprocess.STDOUT, text=True, start_new_session=True)
+        try:
+            deadline = time.monotonic() + 5
+            while not marker.exists():
+                self.assertIsNone(process.poll())
+                self.assertLess(time.monotonic(), deadline)
+                time.sleep(.01)
+            process.send_signal(signal.SIGINT)
+            output_text, _ = process.communicate(timeout=5)
+            self.assertEqual(process.returncode, 130, output_text)
+            report = json.loads((output / "report.json").read_text())
+            self.assertEqual(report["status"], "interrupted")
+            self.assertEqual(report["tasks"][0]["status"], "cancelled")
+            self.assertTrue((output / "summary.md").is_file())
+        finally:
+            if process.poll() is None:
+                process.kill()
+                process.wait()
+
+    def test_cargo_workers_copy_seed_and_never_share_writable_cache(self):
+        seed = self.root / "seed/registry/cache"
+        seed.mkdir(parents=True)
+        original = seed / "archive"
+        original.write_text("immutable")
+        barrier = self.root / "cache-barrier"
+        barrier.mkdir()
+        program = """import os,pathlib,time,json
+home=pathlib.Path(os.environ['CARGO_HOME']); (home/'registry/cache/archive').write_text('private mutation')
+barrier=pathlib.Path({barrier!r}); (barrier/{name!r}).touch(); deadline=time.monotonic()+4
+while len(list(barrier.iterdir())) < 2:
+    assert time.monotonic()<deadline
+    time.sleep(.01)
+print(json.dumps({{'home':str(home),'target':os.environ['CARGO_TARGET_DIR']}}))
+"""
+        environment = dict(os.environ, RUSTC="/fake/pinned/rustc", ICRUSTMEM_HOST_TARGET="host-test")
+        tasks = [self.task(name, program.format(barrier=str(barrier), name=name), rust=True)
+                 for name in ("first", "second")]
+        with mock.patch.object(runner, "pinned_environment", return_value=environment):
+            results, report = self.execute(tasks)
+        self.assertEqual(report["status"], "passed")
+        contexts = [json.loads(Path(record["log"]).read_text().splitlines()[-1]) for record in results.values()]
+        self.assertEqual(len({context["home"] for context in contexts}), 2)
+        self.assertEqual(len({context["target"] for context in contexts}), 2)
+        self.assertEqual(original.read_text(), "immutable")
+
+
+class WarmCaches(unittest.TestCase):
+    def setUp(self):
+        self.temporary = tempfile.TemporaryDirectory(prefix="warm runner tests ")
+        self.root = Path(self.temporary.name)
+        (self.root / ".gitignore").write_text("tmp/\ntests/tmp/\nseed/\n")
+        (self.root / "README.md").write_text("original source\n")
+        for arguments in (["init"], ["add", "."], ["-c", "user.name=Tests", "-c", "user.email=tests@example.invalid", "commit", "-qm", "source"]):
+            subprocess.run(["git", *arguments], cwd=self.root, check=True,
+                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        self.seed = self.root / "seed"
+        (self.seed / "registry/cache").mkdir(parents=True)
+        (self.seed / "registry/cache/archive").write_text("first seed")
+        self.cache = self.root / "tmp/warm"
+
+    def tearDown(self):
+        self.temporary.cleanup()
+
+    def harness(self, name):
+        output = self.root / "tmp" / name
+        output.mkdir(parents=True)
+        return runner.Runner(self.root, output, jobs=1, test_threads=1, build_jobs=1,
+                             cargo_home=self.seed, cache_root=self.cache)
+
+    def test_warm_artifact_survives_fresh_reports_seed_merges_and_temp_cleanup(self):
+        program = """import os,json,pathlib
+home=pathlib.Path(os.environ['CARGO_HOME']); target=pathlib.Path(os.environ['CARGO_TARGET_DIR']); target.mkdir(parents=True,exist_ok=True)
+artifact=target/'fake-compiled-artifact'; warm=artifact.exists(); artifact.write_text('preserved compilation')
+archive=home/'registry/cache/archive'; seed=archive.read_text(); archive.write_text('private cache change')
+temporary=pathlib.Path(os.environ['TMPDIR']); (temporary/'owned scratch').write_text('temporary')
+assert os.environ['CARGO_BUILD_FINGERPRINT']=='content'
+assert os.environ['CARGO_UNSTABLE_CHECKSUM_FRESHNESS']=='true'
+print(json.dumps({'warm':warm,'seed':seed,'temporary':str(temporary),'target':str(target),'home':str(home)}))
+"""
+        task = runner.Task("warm", "test", [[sys.executable, "-c", program]], rust=True)
+        environment = dict(os.environ, RUSTC="/fake/pinned/rustc", ICRUSTMEM_HOST_TARGET="host-test")
+        first, second = self.harness("report-one"), self.harness("report-two")
+        with mock.patch.object(runner, "pinned_environment", return_value=environment):
+            first_report = first.execute([task], {"schema":runner.SCHEMA})
+            self.assertEqual((self.seed / "registry/cache/archive").read_text(), "first seed")
+            (self.seed / "registry/cache/archive").write_text("second seed")
+            second_report = second.execute([task], {"schema":runner.SCHEMA})
+        records = [json.loads(Path(report["tasks"][0]["log"]).read_text().splitlines()[-1])
+                   for report in (first_report, second_report)]
+        self.assertFalse(records[0]["warm"])
+        self.assertTrue(records[1]["warm"])
+        self.assertEqual([record["seed"] for record in records], ["first seed", "second seed"])
+        self.assertEqual(records[0]["target"], records[1]["target"])
+        self.assertNotEqual(records[0]["temporary"], records[1]["temporary"])
+        self.assertTrue(all(not Path(record["temporary"]).exists() for record in records))
+        self.assertTrue((Path(records[0]["target"]) / "fake-compiled-artifact").is_file())
+        self.assertFalse((Path(records[0]["home"]) / "registry/registry").exists())
+        self.assertEqual(first_report["cache"]["identity"]["id"], second_report["cache"]["identity"]["id"])
+        self.assertTrue(second_report["cache"]["leaseReleased"])
+        self.assertFalse(json.loads((self.cache / "owner.json").read_text())["active"])
+        self.assertTrue(first_report["sourceUnchanged"])
+        self.assertEqual(second_report, json.loads((second.output / "report.json").read_text()))
+
+    def test_second_active_owner_is_refused_and_sigint_releases_first_lease(self):
+        owner_output = self.root / "tmp/owner-report"
+        owner_output.mkdir(parents=True)
+        ready = self.root / "tmp/lease-ready"
+        helper = f"""import importlib.util,sys,pathlib,time
+spec=importlib.util.spec_from_file_location('lease_holder',{str(ROOT / 'tools/test.py')!r})
+m=importlib.util.module_from_spec(spec); sys.modules[spec.name]=m; spec.loader.exec_module(m)
+with m.CacheLease(pathlib.Path({str(self.root)!r}),pathlib.Path({str(self.cache)!r}),pathlib.Path({str(owner_output)!r}),pathlib.Path({str(self.seed)!r}),'holder'):
+    pathlib.Path({str(ready)!r}).touch()
+    time.sleep(30)
+"""
+        process = subprocess.Popen([sys.executable, "-c", helper], stdout=subprocess.PIPE,
+                                   stderr=subprocess.STDOUT, text=True, start_new_session=True)
+        try:
+            deadline = time.monotonic()+5
+            while not ready.exists():
+                self.assertIsNone(process.poll())
+                self.assertLess(time.monotonic(), deadline)
+                time.sleep(.01)
+            task = runner.Task("consumer", "test", [[sys.executable, "-c", "print('allowed after release')"]])
+            contender = self.harness("contender")
+            refused = contender.execute([task], {"schema":runner.SCHEMA})
+            self.assertEqual(refused["status"], "blocked")
+            self.assertIn("already leased", refused["reason"])
+            self.assertFalse((contender.output / "logs").exists())
+            process.send_signal(signal.SIGINT)
+            process.communicate(timeout=5)
+            successor = self.harness("successor")
+            accepted = successor.execute([task], {"schema":runner.SCHEMA})
+            self.assertEqual(accepted["status"], "passed")
+            self.assertTrue(accepted["cache"]["leaseReleased"])
+        finally:
+            if process.poll() is None:
+                process.kill(); process.wait()
+
+    def test_source_after_flags_concurrent_edits_without_relabeling_task_pass(self):
+        harness = self.harness("source-edit")
+        program = "from pathlib import Path; Path('README.md').write_text('changed source\\n')"
+        task = runner.Task("edit-docs", "test", [[sys.executable, "-c", program]])
+        report = harness.execute([task], {"schema":runner.SCHEMA})
+        self.assertEqual(report["status"], "passed")
+        self.assertFalse(report["sourceUnchanged"])
+        self.assertNotEqual(report["source"]["trackedDiffSha256"], report["sourceAfter"]["trackedDiffSha256"])
+        self.assertIn("Source changed", (harness.output / "summary.md").read_text())
+
+    def test_source_or_seed_or_report_overlap_is_refused(self):
+        output = self.root / "tmp/reports"
+        for cache in (self.root / "cdk-rsx/ver1/cache", self.root / "tmp", output / "cache", self.root / "seed"):
+            with self.subTest(cache=cache), self.assertRaises(runner.CacheLeaseError):
+                runner.validate_cache_root(self.root, cache, output, self.seed)
+        with self.assertRaises(runner.CacheLeaseError):
+            runner.validate_cache_root(self.root, self.root / "tmp/seed", output, self.root / "tmp/seed/home")
+
+    def test_unknown_nonempty_directory_is_not_adopted(self):
+        self.cache.mkdir(parents=True)
+        existing = self.cache / "someone-elses-data"
+        existing.write_text("preserved")
+        report = self.harness("unknown-cache").execute([], {"schema":runner.SCHEMA})
+        self.assertEqual(report["status"], "blocked")
+        self.assertIn("Refusing to adopt", report["reason"])
+        self.assertEqual(existing.read_text(), "preserved")
+
+
+class Selection(unittest.TestCase):
+    def setUp(self):
+        self.temporary = tempfile.TemporaryDirectory(prefix="runner selection ")
+        self.root = Path(self.temporary.name)
+        self.workspace = self.root / "cdk-rsx/ver1"
+        self.workspace.mkdir(parents=True)
+        (self.workspace / "Cargo.toml").write_text('[workspace]\nmembers=["crates/crypto/*", "crates/wire", "crates/app"]\n')
+        for folder, name, dependency in (("crypto/hash", "crypto-hash", None),
+                                         ("wire", "wire", "../crypto/hash"),
+                                         ("app", "app", "../wire")):
+            path = self.workspace / "crates" / folder
+            path.mkdir(parents=True)
+            text = f'[package]\nname="{name}"\nversion="0.0.0"\n'
+            if dependency:
+                text += f'[dependencies]\ndep={{path="{dependency}"}}\n'
+            (path / "Cargo.toml").write_text(text)
+        self.config = {"selection": {"default": ["native", "static"]},
+                       "native": {"workspaces": ["cdk-rsx/ver1/Cargo.toml"]},
+                       "task": [{"id": "static:check", "suite": "static", "command": [sys.executable, "-c", "pass"]},
+                                {"id": "authoring:wire", "suite": "authoring", "command": ["python3", "cdk-rsx/ver1/crates/wire/test.py"]}]}
+        self.tasks, self.packages = runner.discover(self.root, self.config)
+
+    def tearDown(self):
+        self.temporary.cleanup()
+
+    def args(self, **values):
+        base = dict(suite=None, crate=None, task=None, all=False, changed=None, shard=None)
+        base.update(values)
+        return argparse.Namespace(**base)
+
+    def select(self, **values):
+        return runner.select(self.tasks, self.packages, self.config, self.args(**values), self.root)
+
+    def git(self, *arguments):
+        subprocess.run(["git", *arguments], cwd=self.root, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+    def initialize_git(self):
+        self.git("init")
+        self.git("-c", "user.name=Tests", "-c", "user.email=tests@example.invalid", "add", ".")
+        self.git("-c", "user.name=Tests", "-c", "user.email=tests@example.invalid", "commit", "-qm", "fixture")
+
+    def test_recursive_group_membership_and_crate_owned_checks(self):
+        self.assertEqual(set(self.packages), {"crypto-hash", "wire", "app"})
+        self.assertEqual({task.id for task in self.select(crate=["wire"])}, {"native:wire", "authoring:wire"})
+
+    def test_unknown_selection_is_an_error(self):
+        for values in ({"crate": ["missing"]}, {"suite": ["missing"]}, {"task": ["missing:*"]}):
+            with self.subTest(values=values), self.assertRaises(ValueError):
+                self.select(**values)
+
+    def test_changed_library_selects_transitive_dependents(self):
+        self.initialize_git()
+        (self.workspace / "crates/crypto/hash/new.rs").write_text("// changed\n")
+        selected = {task.owner for task in self.select(changed="HEAD") if task.suite == "native"}
+        self.assertEqual(selected, {"crypto-hash", "wire", "app"})
+
+    def test_infrastructure_change_conservatively_selects_default_gate(self):
+        self.initialize_git()
+        (self.root / "README.md").write_text("changed\n")
+        self.assertEqual({task.id for task in self.select(changed="HEAD")},
+                         {task.id for task in self.select()})
+
+    def test_shards_partition_selected_tasks(self):
+        all_ids = {task.id for task in self.select()}
+        shards = [{task.id for task in self.select(shard=f"{number}/3")} for number in range(1, 4)]
+        self.assertEqual(set.union(*shards), all_ids)
+        self.assertEqual(sum(map(len, shards)), len(all_ids))
+
+    def test_nested_vendor_dependency_tracks_grouped_crate_change(self):
+        app = self.workspace / "crates/app/Cargo.toml"
+        app.write_text('[package]\nname="app"\nversion="0.0.0"\n[dependencies]\nvendored={path="../crypto/hash/vendor/backend"}\n')
+        self.tasks, self.packages = runner.discover(self.root, self.config)
+        self.initialize_git()
+        vendor = self.workspace / "crates/crypto/hash/vendor/backend"
+        vendor.mkdir(parents=True)
+        (vendor / "new.rs").write_text("// changed vendor backend\n")
+        selected = {task.owner for task in self.select(changed="HEAD") if task.suite == "native"}
+        self.assertEqual(selected, {"crypto-hash", "wire", "app"})
+
+    def test_changed_keeps_unowned_multicrate_suites(self):
+        self.initialize_git()
+        (self.workspace / "crates/wire/changed.rs").write_text("// changed\n")
+        for suite in ("integration", "fuzz", "verification"):
+            task = runner.Task(f"{suite}:multiple-crates", suite, [["true"]])
+            self.tasks.append(task)
+            with self.subTest(suite=suite):
+                self.assertIn(task.id, {item.id for item in self.select(suite=[suite], changed="HEAD")})
+
+    def test_facade_name_prefix_does_not_steal_crate_owned_checks(self):
+        manifest = self.workspace / "Cargo.toml"
+        manifest.write_text(manifest.read_text().replace('"crates/app"]', '"crates/app", "crates/cdk-rsx", "crates/cdk-rsx-wire"]'))
+        for name in ("cdk-rsx", "cdk-rsx-wire"):
+            folder = self.workspace / "crates" / name
+            folder.mkdir()
+            (folder / "Cargo.toml").write_text(f'[package]\nname="{name}"\nversion="0.0.0"\n')
+        self.config["task"].append({"id":"authoring:cdk-wire", "suite":"authoring",
+                                    "command":["python3", "cdk-rsx/ver1/crates/cdk-rsx-wire/tests/tools/check.py"]})
+        self.tasks, self.packages = runner.discover(self.root, self.config)
+        selected = self.select(crate=["cdk-rsx-wire"])
+        self.assertEqual({task.id for task in selected}, {"native:cdk-rsx-wire", "authoring:cdk-wire"})
+        self.assertTrue(all(task.owner == "cdk-rsx-wire" for task in selected))
+
+    def test_prerequisites_are_restored_after_selection_and_sharding(self):
+        self.tasks += [runner.Task("prepare", "host", [["true"]]),
+                       runner.Task("host:one", "host", [["true"]], dependencies=["prepare"])]
+        selected = runner.select(self.tasks, self.packages, self.config, self.args(task=["host:one"]), self.root)
+        self.assertEqual({task.id for task in selected}, {"prepare", "host:one"})
+
+
+if __name__ == "__main__":
+    unittest.main()

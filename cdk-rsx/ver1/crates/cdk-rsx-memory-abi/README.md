@@ -58,7 +58,7 @@ Children, ChildSlot and ChildMap declarations, adding allocator roots, directory
 and kernel policies. Generated SDK roots derive the catalog from their actor
 service and add explicit application policies. Reflecting an outer record alone
 cannot discover child types behind opaque IDs. See
-[upgrade admission](../../../docs/upgrades.md#contract-admission).
+[upgrade admission](../cdk-rsx-store/docs/upgrades.md#contract-admission).
 `semantic_source` frames each frozen memory version and its custom
 Ord/Eq/Hash/Drop dependencies. Active configuration that selects different
 semantics belongs in those inputs too. Equal field layouts do not authorize a

@@ -3,15 +3,15 @@
 Experimental fixed encodings, exclusive stable block ownership and explicit
 borrowed workspace. Algorithms live in
 [`cdk-rsx-collections-minima`](../cdk-rsx-collections-minima/README.md).
-[Minima](../../../docs/minima.md) owns the architecture and measured-reference
-scope; [upgrades](../../../docs/upgrades.md) owns admission and conversion rules.
+[Minima](../cdk-rsx-collections-minima/docs/guide.md) owns the architecture and measured-reference
+scope; [upgrades](../cdk-rsx-store/docs/upgrades.md) owns admission and conversion rules.
 
 Keep `Root`, collection descriptors and scalar control in private, root-attached
 Nyxus Data. Stable bytes contain fixed payloads, not arbitrary Rust layouts.
 Minima is a collection-controlled storage engine, not another Store Memory
 declaration selector. [Native provider tests](tests/foundation.rs) show allocation,
 ownership and reopening; actual IC KEEP and rollback require the checks described
-in [testing](../../../docs/testing.md).
+in [testing](../../../../docs/sdk-testing.md).
 
 ## Provider and retained ownership
 
@@ -104,7 +104,7 @@ KEEP. Their byte capability is not persisted in Root. After catalog admission,
 read the retained descriptor, call `Arena::open(physical_memory, root.clone())`,
 then recreate its Hylix adapter and open that unchanged virtual image. Root
 rejects simultaneous provider bindings. Format/high-water checks occur at open,
-not before each node fetch. See [Minima restoration](../../../docs/minima.md#root-drop-and-restoration)
+not before each node fetch. See [Minima restoration](../cdk-rsx-collections-minima/docs/guide.md#root-drop-and-restoration)
 for the lifecycle sequence; native provider reopening alone does not establish
 actual IC upgrade or rollback behavior.
 

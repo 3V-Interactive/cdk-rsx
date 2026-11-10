@@ -1,0 +1,122 @@
+name: Tests
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: tests-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  tooling-and-host:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: |
+            tests/pocketic/package-lock.json
+            tests/rrt-chat/package-lock.json
+            benches/rrt/package-lock.json
+      - name: Install native build tools
+        run: sudo apt-get update && sudo apt-get install -y build-essential clang pkg-config libssl-dev
+      - uses: actions/cache@v4
+        with:
+          path: cdk-rsx/ver1/.rustup
+          key: compiler-${{ runner.os }}-${{ hashFiles('cdk-rsx/ver1/rust-toolchain.toml', 'cdk-rsx/ver1/tools/wasm-retain/setup.sh') }}
+      - name: Install the pinned SDK compiler
+        run: bash cdk-rsx/ver1/tools/wasm-retain/setup.sh
+      - uses: actions/cache@v4
+        with:
+          path: tmp/ci-cargo-seed
+          key: dependencies-${{ runner.os }}-${{ hashFiles('**/Cargo.lock') }}
+      - name: Prepare locked dependencies
+        shell: bash
+        run: |
+          export CARGO_HOME="$PWD/tmp/ci-cargo-seed"
+          export CARGO_TARGET_DIR="$PWD/tmp/ci-bootstrap-target"
+          source tools/env.sh
+          cargo fetch --locked --manifest-path cdk-rsx/ver1/Cargo.toml
+          npm ci --ignore-scripts --prefix tests/pocketic
+          npm ci --ignore-scripts --prefix tests/rrt-chat
+          npm ci --ignore-scripts --prefix benches/rrt
+      - name: Test repository tooling and host clients
+        run: python3 tools/test.py run --suite static --suite tooling --suite host --jobs 4 --build-jobs 2 --cargo-home tmp/ci-cargo-seed --output tmp/ci-host
+      - name: Publish test summary
+        if: always()
+        shell: bash
+        run: |
+          if [ -f tmp/ci-host/summary.md ]; then
+            cat tmp/ci-host/summary.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tooling-host-results
+          path: |
+            tmp/ci-host/report.json
+            tmp/ci-host/summary.md
+            tmp/ci-host/logs/
+          retention-days: 7
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install native build tools
+        run: sudo apt-get update && sudo apt-get install -y build-essential clang pkg-config libssl-dev
+      - uses: actions/cache@v4
+        with:
+          path: cdk-rsx/ver1/.rustup
+          key: compiler-${{ runner.os }}-${{ hashFiles('cdk-rsx/ver1/rust-toolchain.toml', 'cdk-rsx/ver1/tools/wasm-retain/setup.sh') }}
+      - name: Install the pinned SDK compiler
+        run: bash cdk-rsx/ver1/tools/wasm-retain/setup.sh
+      - uses: actions/cache@v4
+        with:
+          path: tmp/ci-cargo-seed
+          key: dependencies-${{ runner.os }}-${{ hashFiles('**/Cargo.lock') }}
+      - name: Prepare locked SDK and fixture dependencies
+        shell: bash
+        run: |
+          export CARGO_HOME="$PWD/tmp/ci-cargo-seed"
+          export CARGO_TARGET_DIR="$PWD/tmp/ci-bootstrap-target"
+          source tools/env.sh
+          cargo fetch --locked --manifest-path cdk-rsx/ver1/Cargo.toml
+          cargo fetch --locked --manifest-path tests/Cargo.toml
+      - name: Test native shard
+        run: python3 tools/test.py run --suite native --suite authoring --shard ${{ matrix.shard }}/4 --jobs 2 --build-jobs 1 --test-threads 2 --cargo-home tmp/ci-cargo-seed --output tmp/ci-native
+      - name: Publish test summary
+        if: always()
+        shell: bash
+        run: |
+          if [ -f tmp/ci-native/summary.md ]; then
+            cat tmp/ci-native/summary.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native-results-${{ matrix.shard }}
+          path: |
+            tmp/ci-native/report.json
+            tmp/ci-native/summary.md
+            tmp/ci-native/logs/
+          retention-days: 7

@@ -2,7 +2,7 @@
 
 Starting factory `f1aa554f1d755f3e5e83de12e1420d634a7e9476`, SDK
 `409a7176096c06c2dd9b7e491e8dc630951e83b4`. These are host runner repairs for
-[Astra findings F1/F2](../reviews/astra-foundation-batch6-20261105.md). Product
+[Astra findings F1/F2](../../../research/verification/reviews/astra-foundation-batch6-20261105.md). Product
 implementation, proof Rust, frontend patches, solver configuration and budgets
 are unchanged. This work does not add a theorem or enlarge any admitted scope.
 

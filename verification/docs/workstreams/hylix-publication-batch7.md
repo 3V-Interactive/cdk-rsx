@@ -1,6 +1,6 @@
 # Hylix publication seed
 
-N9 of the [seventh batch](../parallel-batch7.md) now has checked **actual context
+N9 of the [seventh batch](../../../research/verification/qualifications/batch7.md) now has checked **actual context
 sequencing and local dirty-span effects**, plus complementary native execution of
 actual cache paths. This is a conditional native source checkpoint, not a complete
 Hylix cache, Arena, Store, ownership or IC rollback theorem.

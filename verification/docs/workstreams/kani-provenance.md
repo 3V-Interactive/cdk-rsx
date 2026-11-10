@@ -1,6 +1,6 @@
 # Kani installation admission
 
-The [foundation review](../reviews/astra-foundation-20261104.md) found that
+The [foundation review](../../../research/verification/reviews/astra-foundation-20261104.md) found that
 ordinary Kani runs checked version strings without authenticating the installed
 backend/model closure. The source baseline here is factory `f3591f3a` and SDK
 `409a7176096c06c2dd9b7e491e8dc630951e83b4`. Product source is unchanged.

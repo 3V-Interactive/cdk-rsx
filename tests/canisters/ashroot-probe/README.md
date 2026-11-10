@@ -30,7 +30,7 @@ The domain's version policies capture the complete production version file and
 shared fixture row definition, with explicit engine/configuration inputs. Root
 converters only delegate opaque children. The extra handwritten control and
 feature matrix are qualification machinery; an application needs its own domain
-view and the versions it actually supports. See the [convention](../../../cdk-rsx/docs/ashroot/convention.md)
+view and the versions it actually supports. See the [convention](../../../cdk-rsx/ver1/crates/cdk-rsx-ashroot/docs/convention.md)
 for the placement and authoring obligations.
 
 This fixture owns four private table modules. The default selects Nyxus for all

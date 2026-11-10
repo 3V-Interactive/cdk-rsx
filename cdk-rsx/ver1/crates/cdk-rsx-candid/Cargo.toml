@@ -32,8 +32,7 @@ categories = [
     "wasm",
 ]
 license.workspace = true
-repository = "https://github.com/dfinity/candid"
-
+repository.workspace = true
 [package.metadata.docs.rs]
 features = ["all"]
 rustdoc-args = [
