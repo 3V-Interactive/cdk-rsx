@@ -26,6 +26,8 @@ def sample(commit=BASE, instruction="100", work=HASH):
             "sourceClean": True, "sourceCommitKind": "clean-head", "wasmSha256": HASH,
             "serverSha256": report.CONFIG["pocketIcSha256"], "planSha256": HASH, "runnerSha256": HASH,
             "workloadSha256": HASH, "wasmBytes": 1000,
+            "context": {"compiler": "pinned-rustc", "target": "wasm64-unknown-unknown", "features": [],
+                        "profile": "release-opt3-thinlto", "flags": [], "runtime": HASH, "workload": {"seed": 42}},
             "work": {"operations": 100}, "rows": [{"id": "sha256/256B/N100/sample1", "workSha256": work,
             "metrics": {"instructions": instruction, "heapCapacityBytes": "65536"}}]}
 
@@ -47,7 +49,7 @@ class Comparison(unittest.TestCase):
 
     def test_work_or_population_mismatch_refused(self):
         for key, value in (("workloadSha256", "d" * 64), ("serverSha256", "d" * 64),
-                           ("runnerSha256", "d" * 64), ("work", {"operations": 99})):
+                           ("work", {"operations": 99})):
             candidate = sample(HEAD)
             candidate[key] = value
             with self.subTest(key=key), self.assertRaises(ValueError):
@@ -133,22 +135,23 @@ class Validation(unittest.TestCase):
                 value["suite"] = suite
                 path.write_text(json.dumps(value))
         result, markdown = report.summarize(Path(self.directory.name), BASE, HEAD, URL)
-        self.assertEqual(result["status"], "warning")
-        self.assertEqual(len(result["suites"]), 4)
+        self.assertEqual(result["status"], "passed")
+        self.assertEqual(len(result["tasks"]), 4)
+        self.assertTrue(all(t["comparison"]["status"] == "warning" for t in result["tasks"]))
         self.assertIn("+4.00%", markdown)
-        self.assertIn("**4**", markdown)
+        self.assertIn("| passed | 4 |", markdown)
 
 
 class CommentTrust(unittest.TestCase):
     def setUp(self):
         self.current = {"number": 4, "state": "open", "head": {"sha": HEAD},
-                        "base": {"sha": BASE, "repo": {"full_name": comment.REPOSITORY}}}
-        self.run = {"name": "Benchmarks", "path": ".github/workflows/benchmarks.yml", "event": "pull_request",
+                        "base": {"sha": BASE, "repo": {"full_name": comment.REPOSITORY}}, "merge_commit_sha": "e" * 40}
+        self.run = {"name": "Checks", "path": ".github/workflows/tests.yml", "event": "pull_request", "head_sha": HEAD,
                     "repository": {"full_name": comment.REPOSITORY},
                     "pull_requests": [{"number": 4, "head": {"sha": HEAD}, "base": {"sha": BASE}}]}
 
     def test_matching_associated_open_pr(self):
-        self.assertEqual(comment.associated_pr(self.run, self.current), (BASE, HEAD))
+        self.assertEqual(comment.associated_pr(self.run, self.current), (BASE, HEAD, "e" * 40))
 
     def test_stale_or_closed_comparison_does_not_overwrite(self):
         for field in ("head", "base"):
@@ -157,6 +160,73 @@ class CommentTrust(unittest.TestCase):
             self.assertIsNone(comment.associated_pr(self.run, candidate))
         self.current["state"] = "closed"
         self.assertIsNone(comment.associated_pr(self.run, self.current))
+
+    def test_wrong_tested_merge_result_is_not_rendered_as_current(self):
+        with tempfile.TemporaryDirectory() as directory:
+            artifacts = Path(directory)
+            value = report.results.document({"source": {"commit": HEAD, "clean": True}, "sourceUnchanged": True, "tasks": []},
+                base=BASE, pr_head=HEAD, tested=HEAD)
+            (artifacts / "results.json").write_text(json.dumps(value))
+            value, markdown = comment.current_summary(report, artifacts, (BASE, HEAD, "e" * 40), URL)
+            self.assertEqual(value["status"], "failed")
+            self.assertIn("before valid results", markdown)
+            self.assertNotIn("Status: **passed**", markdown)
+
+    def test_no_artifact_replaces_stale_success_with_fixed_failure(self):
+        with tempfile.TemporaryDirectory() as directory:
+            value, markdown = comment.current_summary(report, Path(directory), (BASE, HEAD, "e" * 40), URL)
+            self.assertEqual(value["status"], "failed")
+            self.assertIn("before valid results", markdown)
+
+    def test_reporter_binds_separate_pr_head_and_tested_merge(self):
+        with tempfile.TemporaryDirectory() as directory:
+            artifacts = Path(directory)
+            value = report.results.document({"source": {"commit": "e" * 40, "clean": True}, "sourceUnchanged": True,
+                "tasks": [{"id": "native:one", "status": "passed"}]}, base=BASE, pr_head=HEAD, tested="e" * 40)
+            (artifacts / "results.json").write_text(json.dumps(value))
+            actual, markdown = comment.current_summary(report, artifacts, (BASE, HEAD, "e" * 40), URL)
+            self.assertEqual(actual["identity"]["prHead"], HEAD)
+            self.assertEqual(actual["identity"]["tested"], "e" * 40)
+            self.assertEqual(actual["status"], "passed")
+
+    def test_default_branch_refresh_is_bound_to_current_pr(self):
+        self.run.update(event="workflow_dispatch", head_branch="main", pull_requests=[],
+                        head_sha=BASE, display_title=f"Checks PR #4 base {BASE} head {HEAD}")
+        self.assertEqual(comment.recorded_prs(self.run)[0]["number"], 4)
+        self.assertEqual(comment.associated_pr(self.run, self.current), (BASE, HEAD, "e" * 40))
+        for field in ("head", "base"):
+            candidate = copy.deepcopy(self.current)
+            candidate[field]["sha"] = "d" * 40
+            self.assertIsNone(comment.associated_pr(self.run, candidate))
+        self.current["number"] = 5
+        self.assertIsNone(comment.associated_pr(self.run, self.current))
+
+    def test_refresh_cannot_name_an_arbitrary_workflow_branch_or_pr(self):
+        self.run.update(event="workflow_dispatch", head_branch="untrusted", pull_requests=[],
+                        display_title=f"Checks PR #4 base {BASE} head {HEAD}")
+        self.assertEqual(comment.recorded_prs(self.run), [])
+        self.assertIsNone(comment.associated_pr(self.run, self.current))
+        self.run["head_branch"] = "main"
+        for title in ("Checks", f"Checks PR #0 base {BASE} head {HEAD}",
+                      f"Checks PR #4 base {BASE} head {HEAD}\nextra"):
+            self.run["display_title"] = title
+            self.assertEqual(comment.recorded_prs(self.run), [])
+        self.run.update(display_title=f"Checks PR #4 base {BASE} head {HEAD}", path=".github/workflows/other.yml")
+        with self.assertRaises(ValueError):
+            comment.recorded_prs(self.run)
+
+    def test_malformed_benchmark_rows_replace_stale_success_with_failure(self):
+        with tempfile.TemporaryDirectory() as directory:
+            artifacts = Path(directory)
+            benchmark = sample("e" * 40)
+            benchmark["rows"] = [None]
+            value = report.results.document({"source": {"commit": "e" * 40, "clean": True},
+                "sourceUnchanged": True, "tasks": [{"id": "benchmark:crypto", "status": "passed", "benchmark": benchmark}]},
+                base=BASE, pr_head=HEAD, tested="e" * 40)
+            (artifacts / "results.json").write_text(json.dumps(value))
+            actual, markdown = comment.current_summary(report, artifacts, (BASE, HEAD, "e" * 40), URL)
+            self.assertEqual(actual["status"], "failed")
+            self.assertIn("before valid results", markdown)
 
     def test_unassociated_or_wrong_origin_rejected(self):
         self.run["pull_requests"] = []

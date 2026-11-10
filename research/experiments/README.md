@@ -34,6 +34,7 @@ directory with a README stating method, source identity, result and limits.
 | [2026-11-10-sdk-layout](2026-11-10-sdk-layout/README.md) | SDK ownership and test orchestration — 2026-11-10 |
 | [2026-11-10-sdk-flatten](2026-11-10-sdk-flatten/README.md) | SDK root flattening and PR benchmark integration |
 | [2026-11-10-rrt-layout](2026-11-10-rrt-layout/README.md) | CDK orchestration crates and the RRT benchmark |
+| [2026-11-10-dependency-checks](2026-11-10-dependency-checks/README.md) | Dependency-driven harness implementation |
 | [2026-11-10-common-owners](2026-11-10-common-owners/README.md) | Assign orchestration contracts to their owners |
 | [2026-11-10-ashroot-cdk](2026-11-10-ashroot-cdk/README.md) | Ashroot as a CDK crate — 2026-11-10 |
 | [2026-11-08-native-fuzz-long-campaign](2026-11-08-native-fuzz-long-campaign/README.md) | Eight-hour native fuzz campaign |

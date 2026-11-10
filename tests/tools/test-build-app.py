@@ -985,5 +985,19 @@ def load_tests(loader, tests, pattern):
     return tests
 
 
+class DependencyPreparationTests(unittest.TestCase):
+    def test_fetch_includes_same_std_and_target_as_canonical_build(self):
+        command = builder.fetch_command("app/Cargo.toml")
+        self.assertIn("-Zbuild-std=std,panic_abort", command)
+        self.assertEqual(command[command.index("--target") + 1], builder.WASM_TARGET)
+        self.assertIn("--locked", command)
+        self.assertNotIn("--offline", command)
+
+    def test_fetch_accepts_the_alternate_canonical_target(self):
+        command = builder.fetch_command("app/Cargo.toml", target="wasm32-unknown-unknown")
+        self.assertEqual(command[command.index("--target") + 1], "wasm32-unknown-unknown")
+        self.assertNotIn("--features", command)
+
+
 if __name__ == "__main__":
     unittest.main()

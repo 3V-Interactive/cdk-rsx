@@ -1,76 +1,263 @@
-name: Tests
+name: Checks
+run-name: "${{ inputs.pr && format('Checks PR #{0} base {1} head {2}', inputs.pr, inputs.base, inputs.pr-head) || format('Checks {0}', github.ref_name) }}"
 on:
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review, edited]
   push:
     branches: [main]
+  merge_group:
+  schedule:
+    - cron: '30 2 * * 0'
   workflow_dispatch:
+    inputs:
+      base:
+        description: Comparison base revision (defaults to origin/main)
+        type: string
+        default: ''
+      head:
+        description: Source revision to test (defaults to this ref)
+        type: string
+        default: ''
+      pr:
+        description: PR number for a trusted base-advance refresh
+        type: string
+        default: ''
+      pr-head:
+        description: Exact PR head for a base-advance refresh
+        type: string
+        default: ''
+      suite:
+        description: Optional explicit suite; runs that suite without change filtering
+        type: string
+        default: ''
+      all:
+        description: Run all registered bounded actions
+        type: boolean
+        default: false
+  workflow_call:
+    inputs:
+      base:
+        type: string
+        default: ''
+      head:
+        type: string
+        default: ''
+      pr:
+        type: string
+        default: ''
+      pr-head:
+        type: string
+        default: ''
+      suite:
+        type: string
+        default: ''
+      all:
+        type: boolean
+        default: false
 permissions:
   contents: read
+  actions: read
 concurrency:
-  group: tests-${{ github.workflow }}-${{ github.ref }}
+  group: checks-${{ github.workflow }}-${{ github.event.pull_request.number || inputs.pr || github.ref }}
   cancel-in-progress: true
 jobs:
-  tooling-and-host:
+  refresh-prs:
+    name: Refresh open PRs against the new main
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 5
+    permissions:
+      actions: write
+      pull-requests: read
+      contents: read
+    steps:
+      - name: Dispatch the same checks for current PR merge refs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          python3 - <<'PY'
+          import json, os, subprocess, time
+          repository = os.environ['GH_REPO']
+          def api(path, payload=None):
+              command = ['gh', 'api', f'repos/{repository}/{path}']
+              if payload is not None:
+                  command += ['--method', 'POST', '--input', '-']
+              result = subprocess.run(command, input=None if payload is None else json.dumps(payload),
+                                      text=True, capture_output=True, check=True)
+              return json.loads(result.stdout) if result.stdout.strip() else None
+          for page in range(1, 1001):
+              pulls = api(f'pulls?state=open&base=main&per_page=100&page={page}')
+              for pull in pulls:
+                  number = pull['number']
+                  # GitHub regenerates the merge ref asynchronously after a base
+                  # push. Give that normal race a short, bounded settling period.
+                  for attempt in range(6):
+                      pull = api(f'pulls/{number}')
+                      if pull['state'] != 'open' or pull['base']['ref'] != 'main':
+                          break
+                      merge = pull.get('merge_commit_sha')
+                      if merge:
+                          commit = api(f'git/commits/{merge}')
+                          parents = [parent['sha'] for parent in commit['parents']]
+                          if parents == [pull['base']['sha'], pull['head']['sha']]:
+                              break
+                      if attempt < 5:
+                          time.sleep(5)
+                  if pull['state'] != 'open' or pull['base']['ref'] != 'main':
+                      continue
+                  api('actions/workflows/tests.yml/dispatches', {'ref': 'main', 'inputs': {
+                      'base': pull['base']['sha'], 'head': f'refs/pull/{number}/merge',
+                      'pr': str(number), 'pr-head': pull['head']['sha']}})
+              if len(pulls) < 100:
+                  break
+          else:
+              raise RuntimeError('Too many PR pages; refresh was not complete')
+          PY
+
+  plan:
+    name: Plan affected checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    outputs:
+      work: ${{ steps.plan.outputs.work }}
+      rust: ${{ steps.plan.outputs.rust }}
+      node: ${{ steps.plan.outputs.node }}
+      pocketic: ${{ steps.plan.outputs.pocketic }}
+      node-packages: ${{ steps.plan.outputs.node-packages }}
+      base: ${{ steps.source.outputs.base }}
+      tested: ${{ steps.source.outputs.tested }}
+      pr-head: ${{ steps.source.outputs.pr-head }}
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: ${{ inputs.head || github.sha }}
           fetch-depth: 0
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '24'
-          cache: npm
-          cache-dependency-path: |
-            tests/pocketic/package-lock.json
-            tests/rrt-chat/package-lock.json
-            benches/rrt/package-lock.json
-      - name: Install native build tools
-        run: sudo apt-get update && sudo apt-get install -y build-essential clang pkg-config libssl-dev
+      - name: Record exact source revisions
+        id: source
+        env:
+          REQUESTED_BASE: ${{ inputs.base || github.event.pull_request.base.sha || github.event.merge_group.base_sha || github.event.before }}
+          PR_HEAD: ${{ inputs.pr-head || github.event.pull_request.head.sha }}
+          PR_NUMBER: ${{ inputs.pr || github.event.pull_request.number }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          tested=$(git rev-parse HEAD)
+          reference=${REQUESTED_BASE:-origin/main}
+          if [[ "$reference" =~ ^0+$ ]]; then reference=origin/main; fi
+          base=$(git rev-parse "$reference^{commit}")
+          if [ -n "$PR_NUMBER" ]; then
+            # A newly advanced base may race GitHub's merge-ref regeneration.
+            # Refuse an old merge rather than publish a green stale comparison.
+            test "$(git rev-parse HEAD^1)" = "$base"
+            test "$(git rev-parse HEAD^2)" = "$PR_HEAD"
+          fi
+          echo "base=$base" >> "$GITHUB_OUTPUT"
+          echo "tested=$tested" >> "$GITHUB_OUTPUT"
+          echo "pr-head=$PR_HEAD" >> "$GITHUB_OUTPUT"
+      - name: Plan prose changes without Cargo setup
+        id: prose
+        env:
+          NEWSTACK_BASE_REVISION: ${{ steps.source.outputs.base }}
+          NEWSTACK_TESTED_REVISION: ${{ steps.source.outputs.tested }}
+          NEWSTACK_PR_HEAD: ${{ steps.source.outputs.pr-head }}
+          SELECTED_SUITE: ${{ inputs.suite }}
+          ALL_TASKS: ${{ inputs.all }}
+          EVENT_NAME: ${{ github.event_name }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p tmp
+          if [ "$ALL_TASKS" = true ] || [ -n "$SELECTED_SUITE" ] || [ "$EVENT_NAME" = schedule ]; then
+            echo 'ready=false' >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          set +e
+          python3 tools/test.py plan --prose-only --changed "$NEWSTACK_BASE_REVISION" --json > tmp/ci-plan.json
+          status=$?
+          set -e
+          case "$status" in
+            0) echo 'ready=true' >> "$GITHUB_OUTPUT" ;;
+            3) rm -f tmp/ci-plan.json; echo 'ready=false' >> "$GITHUB_OUTPUT" ;;
+            *) exit "$status" ;;
+          esac
       - uses: actions/cache@v4
+        if: steps.prose.outputs.ready != 'true'
         with:
           path: cdk-rsx/.rustup
           key: compiler-${{ runner.os }}-${{ hashFiles('cdk-rsx/rust-toolchain.toml', 'cdk-rsx/tools/wasm-retain/setup.sh') }}
       - name: Install the pinned SDK compiler
+        if: steps.prose.outputs.ready != 'true'
         run: bash cdk-rsx/tools/wasm-retain/setup.sh
       - uses: actions/cache@v4
+        if: steps.prose.outputs.ready != 'true'
         with:
           path: tmp/ci-cargo-seed
-          key: dependencies-${{ runner.os }}-${{ hashFiles('**/Cargo.lock') }}
-      - name: Prepare locked dependencies
+          key: dependencies-v2-${{ runner.os }}-${{ hashFiles('**/Cargo.lock', 'cdk-rsx/rust-toolchain.toml') }}
+      - name: Prepare canonical locked dependencies
+        if: steps.prose.outputs.ready != 'true'
+        run: python3 tools/test.py prepare --cargo-home tmp/ci-cargo-seed
+      - name: Produce the shared plan
+        id: plan
+        env:
+          NEWSTACK_BASE_REVISION: ${{ steps.source.outputs.base }}
+          NEWSTACK_TESTED_REVISION: ${{ steps.source.outputs.tested }}
+          NEWSTACK_PR_HEAD: ${{ steps.source.outputs.pr-head }}
+          SELECTED_SUITE: ${{ inputs.suite }}
+          ALL_TASKS: ${{ inputs.all }}
+          EVENT_NAME: ${{ github.event_name }}
+          PROSE_READY: ${{ steps.prose.outputs.ready }}
         shell: bash
         run: |
-          export CARGO_HOME="$PWD/tmp/ci-cargo-seed"
-          export CARGO_TARGET_DIR="$PWD/tmp/ci-bootstrap-target"
-          source tools/env.sh
-          cargo fetch --locked --manifest-path cdk-rsx/Cargo.toml
-          npm ci --ignore-scripts --prefix tests/pocketic
-          npm ci --ignore-scripts --prefix tests/rrt-chat
-          npm ci --ignore-scripts --prefix benches/rrt
-      - name: Test repository tooling and host clients
-        run: python3 tools/test.py run --suite static --suite tooling --suite host --jobs 4 --build-jobs 2 --cargo-home tmp/ci-cargo-seed --output tmp/ci-host
-      - name: Publish test summary
-        if: always()
-        shell: bash
-        run: |
-          if [ -f tmp/ci-host/summary.md ]; then
-            cat tmp/ci-host/summary.md >> "$GITHUB_STEP_SUMMARY"
+          set -euo pipefail
+          args=()
+          if [ "$ALL_TASKS" = true ]; then
+            args+=(--all)
+          elif [ -n "$SELECTED_SUITE" ]; then
+            args+=(--suite "$SELECTED_SUITE")
+          elif [ "$EVENT_NAME" != schedule ]; then
+            args+=(--changed "$NEWSTACK_BASE_REVISION")
           fi
+          if [ "$PROSE_READY" != true ]; then
+            python3 tools/test.py plan "${args[@]}" --json --cargo-home tmp/ci-cargo-seed > tmp/ci-plan.json
+          fi
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+          plan = json.loads(Path('tmp/ci-plan.json').read_text())
+          tasks = plan['tasks']
+          requirements = plan.get('requirements', {})
+          def required(name):
+              if name in requirements:
+                  return bool(requirements[name])
+              return any(task.get(name, True) for task in tasks)
+          packages = requirements.get('nodePackages', requirements.get('node_packages'))
+          if packages is None:
+              packages = sorted({package for task in tasks for package in task.get('nodePackages', task.get('node_packages', []))})
+          if required('node') and not packages:
+              packages = ['tests/pocketic', 'tests/rrt-chat', 'benches/rrt']
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
+              for key, value in {'work': bool(tasks), 'rust': required('rust'),
+                                 'node': required('node'), 'pocketic': required('pocketic')}.items():
+                  output.write(f'{key}={str(value).lower()}\n')
+              output.write('node-packages=' + json.dumps(packages, separators=(',', ':')) + '\n')
+          PY
       - uses: actions/upload-artifact@v4
-        if: always()
         with:
-          name: tooling-host-results
-          path: |
-            tmp/ci-host/report.json
-            tmp/ci-host/summary.md
-            tmp/ci-host/logs/
-          retention-days: 7
-  native:
+          name: check-plan
+          path: tmp/ci-plan.json
+          retention-days: 90
+
+  execute:
+    name: Execute selected checks (${{ matrix.shard }}/4)
+    needs: plan
+    if: needs.plan.outputs.work == 'true'
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 120
     strategy:
       fail-fast: false
       matrix:
@@ -78,45 +265,148 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: ${{ needs.plan.outputs.tested }}
           fetch-depth: 0
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: check-plan
+          path: tmp
       - name: Install native build tools
+        if: needs.plan.outputs.rust == 'true'
         run: sudo apt-get update && sudo apt-get install -y build-essential clang pkg-config libssl-dev
       - uses: actions/cache@v4
+        if: needs.plan.outputs.rust == 'true'
         with:
           path: cdk-rsx/.rustup
           key: compiler-${{ runner.os }}-${{ hashFiles('cdk-rsx/rust-toolchain.toml', 'cdk-rsx/tools/wasm-retain/setup.sh') }}
       - name: Install the pinned SDK compiler
+        if: needs.plan.outputs.rust == 'true'
         run: bash cdk-rsx/tools/wasm-retain/setup.sh
       - uses: actions/cache@v4
+        if: needs.plan.outputs.rust == 'true'
         with:
           path: tmp/ci-cargo-seed
-          key: dependencies-${{ runner.os }}-${{ hashFiles('**/Cargo.lock') }}
-      - name: Prepare locked SDK and fixture dependencies
-        shell: bash
+          key: dependencies-v2-${{ runner.os }}-${{ hashFiles('**/Cargo.lock', 'cdk-rsx/rust-toolchain.toml') }}
+      - name: Prepare canonical locked dependencies
+        if: needs.plan.outputs.rust == 'true'
+        run: python3 tools/test.py prepare --cargo-home tmp/ci-cargo-seed
+      - uses: actions/setup-node@v4
+        if: needs.plan.outputs.node == 'true'
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: |
+            tests/pocketic/package-lock.json
+            tests/rrt-chat/package-lock.json
+            benches/rrt/package-lock.json
+      - name: Install selected host clients
+        if: needs.plan.outputs.node == 'true'
+        env:
+          NODE_PACKAGES: ${{ needs.plan.outputs.node-packages }}
         run: |
-          export CARGO_HOME="$PWD/tmp/ci-cargo-seed"
-          export CARGO_TARGET_DIR="$PWD/tmp/ci-bootstrap-target"
-          source tools/env.sh
-          cargo fetch --locked --manifest-path cdk-rsx/Cargo.toml
-          cargo fetch --locked --manifest-path tests/Cargo.toml
-      - name: Test native shard
-        run: python3 tools/test.py run --suite native --suite authoring --shard ${{ matrix.shard }}/4 --jobs 2 --build-jobs 1 --test-threads 2 --cargo-home tmp/ci-cargo-seed --output tmp/ci-native
-      - name: Publish test summary
-        if: always()
-        shell: bash
-        run: |
-          if [ -f tmp/ci-native/summary.md ]; then
-            cat tmp/ci-native/summary.md >> "$GITHUB_STEP_SUMMARY"
-          fi
+          python3 - <<'PY'
+          import json, os, subprocess
+          for package in json.loads(os.environ['NODE_PACKAGES']):
+              subprocess.run(['npm', 'ci', '--ignore-scripts', '--prefix', package], check=True)
+          PY
+      - uses: oven-sh/setup-bun@v2
+        if: needs.plan.outputs.pocketic == 'true'
+        with:
+          bun-version: '1.3.2'
+      - uses: cachix/install-nix-action@v31
+        if: needs.plan.outputs.pocketic == 'true'
+        with:
+          extra_nix_config: |
+            substituters = https://cache.nixos.org
+            require-sigs = true
+      - uses: actions/cache@v4
+        if: needs.plan.outputs.pocketic == 'true'
+        with:
+          path: tmp/pocket-ic
+          key: benchmark-server-${{ runner.os }}-6a9a75ad9b4551d2b0f4a0d954ffb8bd5bbd0ebc44ac00290679b06ad0b2f8e6
+      - name: Install the fixed measurement server
+        if: needs.plan.outputs.pocketic == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 benches/ci/setup.py --output "$PWD/tmp/pocket-ic"
+      - name: Execute the frozen plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NEWSTACK_BASE_REVISION: ${{ needs.plan.outputs.base }}
+          NEWSTACK_TESTED_REVISION: ${{ needs.plan.outputs.tested }}
+          NEWSTACK_PR_HEAD: ${{ needs.plan.outputs.pr-head }}
+          POCKET_IC_BIN: ${{ needs.plan.outputs.pocketic == 'true' && format('{0}/tmp/pocket-ic', github.workspace) || '' }}
+        run: python3 tools/test.py run --plan tmp/ci-plan.json --shard ${{ matrix.shard }}/4 --jobs 2 --build-jobs 1 --test-threads 2 --cargo-home tmp/ci-cargo-seed --output tmp/ci-run
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: native-results-${{ matrix.shard }}
+          name: run-results-${{ matrix.shard }}
           path: |
-            tmp/ci-native/report.json
-            tmp/ci-native/summary.md
-            tmp/ci-native/logs/
+            tmp/ci-run/results.json
+            tmp/ci-run/report.json
+            tmp/ci-run/benchmarks/**/report.json
+          if-no-files-found: warn
+          retention-days: 90
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: run-logs-${{ matrix.shard }}
+          path: |
+            tmp/ci-run/logs/
+            tmp/ci-run/summary.md
           retention-days: 7
+
+  summary:
+    name: Required checks
+    needs: [plan, execute]
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.plan.outputs.tested || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: check-plan
+          path: tmp
+      - uses: actions/download-artifact@v4
+        if: needs.plan.outputs.work == 'true'
+        continue-on-error: true
+        with:
+          pattern: run-results-*
+          path: downloaded
+      - name: Merge the complete required result
+        env:
+          PLAN_RESULT: ${{ needs.plan.result }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ "$PLAN_RESULT" != success ] || [ ! -f tmp/ci-plan.json ]; then
+            echo 'Impact planning failed; no complete check result is available.' >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          python3 tools/results.py merge --plan tmp/ci-plan.json --artifacts downloaded --output summary
+      - name: Publish developer summary
+        if: always()
+        run: |
+          if [ -f summary/summary.md ]; then cat summary/summary.md >> "$GITHUB_STEP_SUMMARY"; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: results
+          path: |
+            summary/results.json
+            summary/summary.md
+            summary/details/
+          if-no-files-found: warn
+          retention-days: 90

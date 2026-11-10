@@ -396,27 +396,63 @@ class Selection(unittest.TestCase):
         self.root = Path(self.temporary.name)
         self.workspace = self.root / "cdk-rsx"
         self.workspace.mkdir(parents=True)
-        (self.workspace / "Cargo.toml").write_text('[workspace]\nmembers=["crates/crypto/*", "crates/wire", "crates/app"]\n')
-        for folder, name, dependency in (("crypto/hash", "crypto-hash", None),
-                                         ("wire", "wire", "../crypto/hash"),
-                                         ("app", "app", "../wire")):
-            path = self.workspace / "crates" / folder
-            path.mkdir(parents=True)
-            text = f'[package]\nname="{name}"\nversion="0.0.0"\n'
-            if dependency:
-                text += f'[dependencies]\ndep={{path="{dependency}"}}\n'
-            (path / "Cargo.toml").write_text(text)
-        self.config = {"selection": {"default": ["native", "static"]},
+        (self.root / ".gitignore").write_text("/.cargo-home/\n/target/\n")
+        (self.root / "README.md").write_text("Fixture documentation.\n")
+        (self.workspace / "Cargo.toml").write_text(
+            '[workspace]\nmembers=["crates/crypto/*", "crates/wire", "crates/app"]\nresolver="3"\n')
+        self.environment = dict(os.environ, CARGO_HOME=str(self.root / ".cargo-home"),
+                                CARGO_TARGET_DIR=str(self.root / "target"), RUSTUP_AUTO_INSTALL="0")
+        # The real metadata API needs Cargo, but no compilation or registry access.
+        toolchain = runner.read_toml(ROOT / "cdk-rsx/rust-toolchain.toml")["toolchain"]["channel"]
+        self.environment["RUSTUP_HOME"] = str((ROOT / "cdk-rsx/.rustup").resolve())
+        self.cargo = subprocess.check_output(["rustup", "which", "--toolchain", toolchain, "cargo"],
+                                             env=self.environment, text=True).strip()
+        self.environment["RUSTC"] = str(Path(self.cargo).with_name("rustc"))
+        self.environment["PATH"] = str(Path(self.cargo).parent) + os.pathsep + self.environment["PATH"]
+        self.make_crate("crypto/hash", "crypto-hash")
+        self.make_crate("wire", "wire", '\n[dependencies]\ndep={package="crypto-hash",path="../crypto/hash"}\n')
+        self.make_crate("app", "app", '\n[dependencies]\ndep={package="wire",path="../wire"}\n')
+        (self.workspace / "crates/wire/test.py").write_text("# authoring fixture\n")
+        self.config = {"selection": {"default": ["native", "static", "doctest"]},
                        "native": {"workspaces": ["cdk-rsx/Cargo.toml"]},
-                       "task": [{"id": "static:check", "suite": "static", "command": [sys.executable, "-c", "pass"]},
+                       "task": [{"id": "static:docs", "suite": "static", "inputs": ["README.md"],
+                                 "command": [sys.executable, "-c", "pass"]},
                                 {"id": "authoring:wire", "suite": "authoring", "command": ["python3", "cdk-rsx/crates/wire/test.py"]}]}
-        self.tasks, self.packages = runner.discover(self.root, self.config)
+        self.refresh()
+
+    def make_crate(self, folder, name, extra=""):
+        path = self.workspace / "crates" / folder
+        (path / "src").mkdir(parents=True, exist_ok=True)
+        (path / "src/lib.rs").write_text("pub fn value() -> u64 { 1 }\n")
+        (path / "Cargo.toml").write_text(f'[package]\nname="{name}"\nversion="0.0.0"\nedition="2024"\n' + extra)
+        return path
+
+    def write_configuration(self):
+        lines = ['[selection]', 'default=' + json.dumps(self.config['selection']['default']),
+                 '[native]', 'workspaces=' + json.dumps(self.config['native']['workspaces'])]
+        if self.config.get('native_features'):
+            lines.append('[native_features]')
+            lines.extend(json.dumps(name) + '=' + json.dumps(features)
+                         for name, features in self.config['native_features'].items())
+        for entry in self.config.get('task', []):
+            lines.append('[[task]]')
+            lines.extend(key + '=' + json.dumps(value) for key, value in entry.items())
+        path = self.root / 'tools/tests.toml'
+        path.parent.mkdir(exist_ok=True)
+        path.write_text('\n'.join(lines) + '\n')
+
+    def refresh(self):
+        self.write_configuration()
+        subprocess.run([self.cargo, "generate-lockfile", "--manifest-path", str(self.workspace / "Cargo.toml"),
+                        "--offline"], cwd=self.root, env=self.environment, check=True, capture_output=True)
+        self.tasks, self.packages = runner.discover(self.root, self.config, env=self.environment)
 
     def tearDown(self):
         self.temporary.cleanup()
 
     def args(self, **values):
-        base = dict(suite=None, crate=None, task=None, all=False, changed=None, shard=None)
+        base = dict(suite=None, crate=None, task=None, all=False, changed=None, shard=None,
+                    metadata_env=self.environment)
         base.update(values)
         return argparse.Namespace(**base)
 
@@ -427,6 +463,7 @@ class Selection(unittest.TestCase):
         subprocess.run(["git", *arguments], cwd=self.root, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
     def initialize_git(self):
+        self.write_configuration()
         self.git("init")
         self.git("-c", "user.name=Tests", "-c", "user.email=tests@example.invalid", "add", ".")
         self.git("-c", "user.name=Tests", "-c", "user.email=tests@example.invalid", "commit", "-qm", "fixture")
@@ -440,15 +477,22 @@ class Selection(unittest.TestCase):
             with self.subTest(values=values), self.assertRaises(ValueError):
                 self.select(**values)
 
-    def test_changed_library_selects_transitive_dependents(self):
+    def test_changed_library_selects_transitive_dependents_without_fallback(self):
         self.initialize_git()
-        (self.workspace / "crates/crypto/hash/new.rs").write_text("// changed\n")
-        selected = {task.owner for task in self.select(changed="HEAD") if task.suite == "native"}
-        self.assertEqual(selected, {"crypto-hash", "wire", "app"})
+        (self.workspace / "crates/crypto/hash/src/lib.rs").write_text("pub fn value() -> u64 { 2 }\n")
+        arguments = self.args(changed="HEAD")
+        selected = runner.select(self.tasks, self.packages, self.config, arguments, self.root)
+        self.assertEqual({task.owner for task in selected if task.suite == "native"}, {"crypto-hash", "wire", "app"})
+        self.assertEqual(arguments.plan_data["fallbacks"], [])
 
-    def test_infrastructure_change_conservatively_selects_default_gate(self):
+    def test_readme_change_selects_only_documentation_checks(self):
         self.initialize_git()
-        (self.root / "README.md").write_text("changed\n")
+        (self.root / "README.md").write_text("Updated documentation.\n")
+        self.assertEqual({task.id for task in self.select(changed="HEAD")}, {"static:docs"})
+
+    def test_unknown_functional_change_conservatively_selects_default_gate(self):
+        self.initialize_git()
+        (self.root / "unclassified.py").write_text("raise NotImplementedError\n")
         self.assertEqual({task.id for task in self.select(changed="HEAD")},
                          {task.id for task in self.select()})
 
@@ -458,36 +502,69 @@ class Selection(unittest.TestCase):
         self.assertEqual(set.union(*shards), all_ids)
         self.assertEqual(sum(map(len, shards)), len(all_ids))
 
-    def test_nested_vendor_dependency_tracks_grouped_crate_change(self):
+    def test_nested_vendor_dependency_has_its_own_cargo_owner(self):
+        self.make_crate("crypto/hash/vendor/backend", "backend")
         app = self.workspace / "crates/app/Cargo.toml"
-        app.write_text('[package]\nname="app"\nversion="0.0.0"\n[dependencies]\nvendored={path="../crypto/hash/vendor/backend"}\n')
-        self.tasks, self.packages = runner.discover(self.root, self.config)
+        app.write_text('[package]\nname="app"\nversion="0.0.0"\nedition="2024"\n'
+                       '[dependencies]\nvendored={package="backend",path="../crypto/hash/vendor/backend"}\n')
+        manifest = self.workspace / "Cargo.toml"
+        manifest.write_text(manifest.read_text() + 'exclude=["crates/crypto/hash/vendor/backend"]\n')
+        self.refresh()
+        self.assertNotIn("backend", self.packages)
         self.initialize_git()
-        vendor = self.workspace / "crates/crypto/hash/vendor/backend"
-        vendor.mkdir(parents=True)
-        (vendor / "new.rs").write_text("// changed vendor backend\n")
-        selected = {task.owner for task in self.select(changed="HEAD") if task.suite == "native"}
-        self.assertEqual(selected, {"crypto-hash", "wire", "app"})
+        vendor = self.workspace / "crates/crypto/hash/vendor/backend/src/lib.rs"
+        vendor.write_text("pub fn value() -> u64 { 2 }\n")
+        arguments = self.args(changed="HEAD")
+        selected = runner.select(self.tasks, self.packages, self.config, arguments, self.root)
+        self.assertEqual({task.owner for task in selected if task.suite == "native"}, {"app"})
+        self.assertEqual(arguments.plan_data["fallbacks"], [])
 
-    def test_changed_keeps_unowned_multicrate_suites(self):
+    def test_multicrate_suites_require_declared_package_or_input_coverage(self):
+        unrelated = self.root / "unrelated"
+        unrelated.mkdir()
+        (unrelated / "runner.py").write_text("# separate suite\n")
         self.initialize_git()
-        (self.workspace / "crates/wire/changed.rs").write_text("// changed\n")
+        (self.workspace / "crates/wire/src/lib.rs").write_text("pub fn value() -> u64 { 2 }\n")
         for suite in ("integration", "fuzz", "verification"):
-            task = runner.Task(f"{suite}:multiple-crates", suite, [["true"]])
-            self.tasks.append(task)
+            attached = runner.Task(f"{suite}:attached", suite, [["true"]], packages=["cdk-rsx/crates/wire/Cargo.toml"])
+            unrelated_task = runner.Task(f"{suite}:unrelated", suite, [["true"]], inputs=["unrelated/**"])
+            unowned = runner.Task(f"{suite}:unowned", suite, [["true"]])
+            self.tasks.extend([attached, unrelated_task, unowned])
             with self.subTest(suite=suite):
-                self.assertIn(task.id, {item.id for item in self.select(suite=[suite], changed="HEAD")})
+                self.assertEqual({item.id for item in self.select(suite=[suite], changed="HEAD")}, {attached.id})
+
+    def test_new_library_is_discovered_from_workspace_membership(self):
+        self.initialize_git()
+        self.make_crate("crypto/extra", "crypto-extra")
+        self.refresh()
+        self.assertIn("crypto-extra", self.packages)
+        self.assertIn("native:crypto-extra", {task.id for task in self.select(changed="HEAD")})
+
+    def test_optional_supported_feature_adds_its_reverse_dependency(self):
+        self.make_crate("crypto/extra", "crypto-extra")
+        self.make_crate("app", "cdk-rsx-app", '\n[dependencies]\n'
+                        'optional={package="crypto-extra",path="../crypto/extra",optional=true}\n'
+                        '[features]\nextra=["dep:optional"]\n')
+        self.config["native_features"] = {"cdk-rsx-app": ["extra"]}
+        self.refresh()
+        self.initialize_git()
+        (self.workspace / "crates/crypto/extra/src/lib.rs").write_text("pub fn value() -> u64 { 2 }\n")
+        arguments = self.args(changed="HEAD")
+        selected = runner.select(self.tasks, self.packages, self.config, arguments, self.root)
+        self.assertEqual({task.owner for task in selected if task.suite == "native"}, {"crypto-extra", "cdk-rsx-app"})
+        self.assertEqual(arguments.plan_data["fallbacks"], [])
 
     def test_facade_name_prefix_does_not_steal_crate_owned_checks(self):
         manifest = self.workspace / "Cargo.toml"
         manifest.write_text(manifest.read_text().replace('"crates/app"]', '"crates/app", "crates/cdk-rsx", "crates/cdk-rsx-wire"]'))
         for name in ("cdk-rsx", "cdk-rsx-wire"):
-            folder = self.workspace / "crates" / name
-            folder.mkdir()
-            (folder / "Cargo.toml").write_text(f'[package]\nname="{name}"\nversion="0.0.0"\n')
+            self.make_crate(name, name)
+        check = self.workspace / "crates/cdk-rsx-wire/tests/tools/check.py"
+        check.parent.mkdir(parents=True)
+        check.write_text("# independent authoring check\n")
         self.config["task"].append({"id":"authoring:cdk-wire", "suite":"authoring",
                                     "command":["python3", "cdk-rsx/crates/cdk-rsx-wire/tests/tools/check.py"]})
-        self.tasks, self.packages = runner.discover(self.root, self.config)
+        self.refresh()
         selected = self.select(crate=["cdk-rsx-wire"])
         self.assertEqual({task.id for task in selected}, {"native:cdk-rsx-wire", "authoring:cdk-wire"})
         self.assertTrue(all(task.owner == "cdk-rsx-wire" for task in selected))
@@ -500,7 +577,7 @@ class Selection(unittest.TestCase):
                                   'exclude':[], 'node_packages':['tests/pocketic']}]
         self.config['node_package_overrides']={'tests/rrt-chat/':['tests/pocketic','tests/rrt-chat'],
                                                'benches/rrt/':['tests/pocketic','benches/rrt']}
-        tasks,_=runner.discover(self.root,self.config)
+        tasks,_=runner.discover(self.root,self.config,env=self.environment)
         by_id={task.id:task for task in tasks}
         self.assertEqual(by_id['prepare:wire-runtime'].node_packages,[])
         self.assertEqual(by_id['host:tests/rrt-chat/example.test.mjs'].node_packages,['tests/pocketic','tests/rrt-chat'])

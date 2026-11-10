@@ -1,86 +1,103 @@
 # PR benchmarks
 
-Every pull request runs the [benchmark workflow](../.github/workflows/benchmarks.yml)
-against its exact base and head revisions. Builds, targets, dependency caches,
-artifacts and PocketIC instances are owned by separate matrix jobs. Eight lanes
-run in parallel, with a 45-minute limit each. The suite selections are fixed in
-[`config.json`](../benches/ci/config.json); this is a short regression screen,
-not a replacement for the complete qualification of a runtime change.
+The dependency-driven [Checks workflow](../.github/workflows/tests.yml) runs
+benchmark screens when their Cargo or declared host inputs are affected. Tests,
+benchmarks and comparisons share the plan and `results.json` described in
+[testing](testing.md). The manual [Benchmarks workflow](../.github/workflows/benchmarks.yml)
+selects all four screens through that same executor.
 
-| Lane | Fixed scope |
+These are bounded regression screens. A runtime change still needs the full
+qualification appropriate to its semantics. Suite options live in
+[`config.json`](../benches/ci/config.json).
+
+| Screen | Scope |
 | --- | --- |
-| [RRT Heavy16](../benches/rrt/README.md) | Unchanged full workload: 16 Nyxus canisters, 18,000 root workflows, 594,000 steps, exact-work verifier and complete maintenance tail |
-| [Crypto](../benches/crypto/README.md) | SHA-256, BLAKE3, ChaCha20-Poly1305 fresh-key seal and Ed25519 verification; distinct valid 256-byte messages, 100 operations per physical update, two measured updates per case |
-| [Compression](../benches/compression/README.md) | LZ4 encode/decode, repeat/random 128/2,048/65,536-byte bodies and the existing five packed Reactor corpora; 32 operations per update, two samples, default Wasm interoperability/canary gate retained |
-| [Collections](../benches/minima-graph/README.md) | Bounded sparse 128-vertex Minima graph screen across frozen, packed, paged and delta layouts; two samples, exact query/mutation oracles, no diagnostic profiles or full lifecycle campaign |
+| [RRT Heavy16](../benches/rrt/README.md) | 16 Nyxus canisters, 18,000 root workflows, 594,000 steps, exact-work verifier and complete maintenance tail |
+| [Crypto](../benches/crypto/README.md) | SHA-256, BLAKE3, ChaCha20-Poly1305 fresh-key seal and Ed25519 verification; distinct valid 256-byte messages, 100 operations per update, two measured updates per case |
+| [Compression](../benches/compression/README.md) | LZ4 encode/decode for repeat/random 128/2,048/65,536-byte bodies and five packed Reactor corpora; 32 operations per update, two samples, interoperability/canary gate |
+| [Collections](../benches/minima-graph/README.md) | Sparse 128-vertex Minima graphs with frozen, packed, paged and delta layouts; two samples and exact query/mutation oracles |
 
-The runners measure actual installed canonical wasm64 artifacts. Whole replicated
-instructions include actual page charges. Body counters, no-op controls and
-host invocation durations do not replace those totals. Heavy16 additionally
-reports simulated time, workflow p95 latency, physical calls and grown Wasm and
-stable capacity. Crypto and compression report out-of-window heap capacity.
-The collection lane reports complete population instructions and populated
-capacity, plus per-operation instructions and page costs. Its complete
-lifecycle qualification remains in its dedicated runner.
+The crypto screen does not cover every algorithm in its canister. A product edit
+outside its admitted implementation inputs reports uncovered/blocked rather than
+using unrelated timings as coverage. Broader cases remain available through the
+crypto runner. The other 13 maintained benchmark suites have native checks and
+explicit optional `benchmark-full` registrations; common IC comparison adapters
+are still pending. Selecting those registrations reports blocked.
 
-## Read the result
+All four screens measure installed canonical wasm64 artifacts. Whole replicated
+instructions include page charges. Body counters, no-op controls and host wall
+time do not replace those totals. Heavy16 also reports simulated time, workflow
+p95 latency, physical calls and grown Wasm/stable capacity. Crypto and compression
+report heap capacity. Collections reports population instructions/capacity and
+per-operation instructions/page costs.
 
-The **Benchmark summary** check prints a compact base → head table and retains
-`comparison.json`, `summary.md` and every lane's `report.json` as seven-day
-Actions artifacts. A separate trusted workflow updates one PR comment with
-those quick statistics and up to twenty of the largest increases. Repeated
-runs replace that comment; obsolete head/base results are ignored.
+## Baselines and summaries
 
-The table reports the worst individual row's instruction change, rather than
-averaging different work into one score. Increases over 3% in instructions,
-5% in capacity or 5% in simulated latency/time are advisory warnings. Every
-warning retains its base and head values. A zero-cost baseline gaining a cost
-is flagged explicitly. Correctness failures, missing samples, failed traces,
-unmatched source/workload plans or different logical results fail comparison.
-An incomplete run never appears as an improvement. The Wasm column reports
-actual installed uncompressed module bytes.
+Each selected screen first obtains a successful exact-base result with matching
+context from a trusted main-push **Checks** artifact. A missing, expired or
+incompatible artifact causes an exact-base measurement using the current
+adapter. It never substitutes arbitrary latest-main results. A clean
+same-commit run may use its candidate as an explicit control. Dirty local work
+instead compares with a clean frozen base and remains unqualified for a commit.
 
-The complete raw traces and build receipts are temporary run output, not Git
-source. The compact comparison reports preserve source commits, SDK trees,
-workload/runner/plan/server hashes and per-row logical-result hashes. Follow the
-workflow logs to reproduce a failed lane. A changed benchmark fixture refuses
-a direct cost comparison until matched old/new application work is qualified.
+Comparison requires the same compiler, target, features, profile, flags,
+measurement adapter/runtime, host dependency locks, workload and logical case
+population. Product source is the variable being tested and has separate source
+and artifact provenance. Unequal logical results, work, samples or measurement
+context block comparison. Benchmark-only definition changes can establish a new
+baseline with **no comparable delta**; simultaneous product/workload changes
+need a common valid harness.
+
+**Required checks** and the PR comment print the worst individual instruction
+change, Wasm sizes and warnings. They do not average different workloads into one
+score. Increases over 3% in instructions, 5% in capacity or 5% in simulated
+latency/time are advisory. Each warning retains base/head values; gaining cost
+from a zero baseline is explicit. Correctness, source-admission and required
+comparison failures fail the aggregate, even if some numeric measurements passed.
+
+Compact `results.json` and summaries are retained as Actions artifacts for
+90 days; task logs and detailed run output have shorter retention. Generated
+traces, build receipts and raw results stay out of Git. Source commits, SDK trees,
+actual Wasm identities and logical-result/context digests identify measurements;
+no maintained result index or hash ledger is required.
 
 ## Runtime and trust boundary
 
-CI downloads the exact previously qualified PocketIC executable from the
+CI downloads the qualified PocketIC executable from the
 [benchmark runtime release](https://github.com/Neutrinomic/cdk-rsx-harness/releases/tag/benchmark-runtime-6a9a75ad).
 [`setup.py`](../benches/ci/setup.py) verifies SHA-256
-`6a9a75ad9b4551d2b0f4a0d954ffb8bd5bbd0ebc44ac00290679b06ad0b2f8e6`
-before running it. The executable's original Nix interpreter and runtime
-libraries are realized from the signed Nix binary cache, without patching or
-changing the measured binary. Its version and compiled charge catalog identify
-the execution environment; they do not establish complete IC source/build
-provenance. Historical measurements retain their original identities.
+`6a9a75ad9b4551d2b0f4a0d954ffb8bd5bbd0ebc44ac00290679b06ad0b2f8e6`.
+The original Nix interpreter and libraries come from the signed binary cache;
+the executable is not patched. Its runtime identity does not establish complete
+IC source/build provenance. Historical measurements retain their original identities.
 
-The measurement workflow uses a read-only token and no secrets. PR comments
-are posted only by the default-branch
-[reporting workflow](../.github/workflows/benchmark-comment.yml), which never
-checks out or runs PR code. It validates the originating workflow, associated
-open PR, current base/head and bounded JSON schema, and regenerates Markdown
-from safe identifiers and numeric values. It never publishes Markdown supplied
-by a PR artifact.
+PR execution uses a read-only token and no secrets. The default-branch
+[reporting workflow](../.github/workflows/benchmark-comment.yml) validates the
+originating Checks run, open PR, current target base, PR head and tested merge
+commit. Stale results cannot replace the comment. It reads bounded JSON as data,
+regenerates Markdown from safe identifiers/numbers and never executes PR artifacts
+with its write token.
 
 ## Reproduce locally
 
-Prepare the pinned compiler and locked host packages as described in
-[testing](testing.md). Use an explicit, exclusively owned dependency cache and
-fresh output directory:
+Prepare the compiler, Cargo seed, locked host packages and qualified server as
+shown in [testing](testing.md), then use the same selective command as CI:
+
+```sh
+POCKET_IC_BIN=/absolute/qualified/pocket-ic \
+  python3 tools/test.py run --changed origin/main \
+  --cargo-home tmp/dependencies --jobs 4
+```
+
+Select `--suite benchmark` to run all four comparisons. For one adapter directly:
 
 ```sh
 python3 benches/ci/run.py --source-root "$PWD" --suite heavy16 \
-  --pocket-ic /absolute/qualified/pocket-ic --cargo-home "$PWD/tmp/ci-dependencies" \
-  --output "$PWD/tmp/ci-heavy16-first" --build-jobs 4
+  --compare-base "$(git rev-parse origin/main)" \
+  --pocket-ic /absolute/qualified/pocket-ic \
+  --cargo-home "$PWD/tmp/ci-dependencies" --output "$PWD/tmp/ci-heavy16-first"
 ```
 
-Replace `heavy16` with `crypto`, `compression` or `collections` for the other
-lanes. The wrapper explicitly fetches locked dependencies before offline
-canonical builds; it does not mutate another worker's dependency cache. GitHub's
-manual **Benchmarks** dispatch accepts full `base` and `head` commit IDs and
-produces the same summary without posting a PR comment. See
-[measurement](benchmarks.md) for complete qualification requirements.
+Use `--history local` or `--history none` to avoid GitHub artifact lookup; an
+absent baseline is measured. Keep the dependency cache exclusively owned and the
+output fresh. See [measurement](benchmarks.md) for complete runtime qualification.
