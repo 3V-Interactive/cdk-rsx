@@ -1,13 +1,13 @@
 # Working on Ashroot
 
 Read the [SDK instructions](../../../AGENTS.md), this [crate guide](README.md)
-and [Ashroot conventions](../../../docs/ashroot/convention.md). Ashroot is an
+and [Ashroot conventions](docs/convention.md). Ashroot is an
 optional CDK crate above the existing SDK collections; other SDK users acquire
 no dependency or runtime hooks. Do not edit the neighboring Motoko Ashroot.
 
 Research and review precede implementation. Keep the requested design research
 and review findings under repository-root `research/experiments/ashroot/`, living
-usage under `cdk-rsx/docs/ashroot/`, and runnable examples beside this crate.
+usage under `cdk-rsx/ver1/crates/cdk-rsx-ashroot/docs/`, and runnable examples beside this crate.
 Record rejected approaches and remaining limits honestly. Do not substitute an unrestricted wrapper for enforced integrity.
 
 Keep primary rows and derived indexes private. Every supported write, bulk write,

@@ -4,10 +4,10 @@ Assessment: 5 November 2026, factory
 `4e8875c746b7126da51d3e0eb508dddbe4704463`, SDK
 `16bbcc1f2f4a312631cad3ce74c6b2f044d09cd3`.
 Four agent source audits plus an integrating review cover the foundation and
-upper-layer handoffs. The [research packet](../research/experiments/2026-11-05-after-batch7/README.md)
+upper-layer handoffs. The [research packet](../../research/verification/experiments/2026-11-05-after-batch7/README.md)
 contains source anchors, candidate contracts, controls, obstacles and fallbacks.
 This is a proposal and status reassessment, not an implementation/proof run.
-Its authorized execution and qualification are tracked in [batch 8](parallel-batch8.md).
+Its authorized execution and qualification are tracked in [batch 8](../../research/verification/qualifications/batch8.md).
 
 ## Status after batch 7
 
@@ -34,7 +34,7 @@ The historical full core stays **180 reports / 657 goals / 2,615 leaves** at
 identities. The later translation/replays are not a fresh full-core SMT run.
 Twenty original-derived files/25 goals remain unproved and isolated. Counts
 from overlapping producers/models/native executions must not be added into a
-coverage percentage. See [batch-7 accounting](parallel-batch7.md).
+coverage percentage. See [batch-7 accounting](../../research/verification/qualifications/batch7.md).
 
 ## Recommended ten workstreams
 
@@ -56,11 +56,11 @@ set; do not repeat the whole-page/cache/history timeouts unchanged.
 | B8-10 | **P2 — Store binding/epoch seed.** Actual resolve checks return only the current admitted live pointer; conversion/reuse invalidates the old binding in a real caller. | Preserve private canonical identity construction and directory slot-width invariant. Metadata resolution is not physical dereference permission or a complete module privacy/tree theorem. |
 
 For detailed contracts and negative controls, see
-[assurance](../research/experiments/2026-11-05-after-batch7/assurance.md),
-[physical](../research/experiments/2026-11-05-after-batch7/physical.md),
-[allocator](../research/experiments/2026-11-05-after-batch7/allocator.md),
-[engines](../research/experiments/2026-11-05-after-batch7/engines.md), and
-[upper layers](../research/experiments/2026-11-05-after-batch7/upper.md).
+[assurance](../../research/verification/experiments/2026-11-05-after-batch7/assurance.md),
+[physical](../../research/verification/experiments/2026-11-05-after-batch7/physical.md),
+[allocator](../../research/verification/experiments/2026-11-05-after-batch7/allocator.md),
+[engines](../../research/verification/experiments/2026-11-05-after-batch7/engines.md), and
+[upper layers](../../research/verification/experiments/2026-11-05-after-batch7/upper.md).
 
 ## Queue with four workers
 

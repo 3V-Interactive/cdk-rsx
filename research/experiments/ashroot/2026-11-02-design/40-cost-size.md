@@ -308,7 +308,7 @@ control and candidate need the same compiler/profile/target/source-path policy;
 KEEP candidates additionally need compatible exact admission inputs.
 
 For actual costs, reuse
-[the owned-session measurement helper](../../../../bench/minima-graph/measurement.mjs)
+[the owned-session measurement helper](../../../../benches/minima-graph/measurement.mjs)
 and its `traceCall` export. It hashes the selected executable, creates its own
 auto-port server/instance, records catalog/settings and exports exact per-call
 traces. Use a fresh output directory and `expectedCalls` so cached/absent Wasm

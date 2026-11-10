@@ -1,0 +1,36 @@
+[package]
+name = "cdk-rsx-crypto-bench"
+version = "0.1.0"
+edition = "2024"
+rust-version.workspace = true
+license = "MIT OR Apache-2.0"
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+cdk-rsx = { path = "../../../cdk-rsx/ver1/crates/cdk-rsx" }
+cdk-rsx-store = { path = "../../../cdk-rsx/ver1/crates/cdk-rsx-store" }
+cdk-rsx-platform = { path = "../../../cdk-rsx/ver1/crates/cdk-rsx-platform" }
+cdk-rsx-crypto-bench-api = { path = "../api" }
+cdk-rsx-crypto-bench-cases = { path = "../cases" }
+cdk-rsx-crypto-secp256k1 = { path = "../../../cdk-rsx/ver1/crates/crypto/secp256k1" }
+cdk-rsx-crypto-batch = { path = "../../../cdk-rsx/ver1/crates/crypto/batch" }
+cdk-rsx-crypto-curves = { path = "../../../cdk-rsx/ver1/crates/crypto/curves", features = ["wasm-simd128-verify", "x25519-simd128"] }
+cdk-rsx-crypto-symmetric = { path = "../../../cdk-rsx/ver1/crates/crypto/symmetric" }
+zeroize = { version = "=1.9.1", default-features = false }
+
+[features]
+mlkem-simd128 = ["cdk-rsx-crypto-bench-cases/mlkem-simd128"]
+mlkem-simd128-q15 = ["mlkem-simd128", "cdk-rsx-crypto-bench-cases/mlkem-simd128-q15"]
+x25519-simd128 = ["cdk-rsx-crypto-bench-cases/x25519-simd128"]
+ed25519-simd128 = ["cdk-rsx-crypto-bench-cases/ed25519-simd128"]
+wasm-schnorr-msm-simd = ["cdk-rsx-crypto-batch/wasm-msm-simd"]
+wasm-schnorr-msm-xyzz = ["wasm-schnorr-msm-simd", "cdk-rsx-crypto-batch/wasm-msm-xyzz"]
+generator-window14 = ["cdk-rsx-crypto-secp256k1/generator-window14", "cdk-rsx-crypto-bench-cases/generator-window14"]
+dalek-serial32 = ["cdk-rsx-crypto-bench-cases/dalek-serial32"]
+dalek-serial64 = ["cdk-rsx-crypto-bench-cases/dalek-serial64"]
+dalek-fiat32 = ["cdk-rsx-crypto-bench-cases/dalek-fiat32"]
+dalek-fiat64 = ["cdk-rsx-crypto-bench-cases/dalek-fiat64"]
+x25519-inline-select = ["cdk-rsx-crypto-bench-cases/x25519-inline-select"]

@@ -29,7 +29,7 @@ unchanged; this does not claim upgrades from their old SDK images.
   equal-length edits with old timestamps exercise content freshness.
 
 The [SDK convention](https://github.com/Neutrinomic/cdk-rsx/blob/548671901faa292a3125915573fdc99575fa031c/docs/convention.md)
-and [Ashroot obligations](../../../../cdk-rsx/docs/ashroot/convention.md) define the layout and remaining
+and [Ashroot obligations](../../../../cdk-rsx/ver1/crates/cdk-rsx-ashroot/docs/convention.md) define the layout and remaining
 source closure, purity, ownership and work-bound obligations. No new generator,
 provider registry, runtime purity monitor, dynamic table dispatch or migration
 continuation state machine was introduced. Physical provider configuration stays

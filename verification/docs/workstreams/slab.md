@@ -151,7 +151,7 @@ Generated logs, compiler artifacts and solver JSON remain ignored under
 `verification/tmp/` and are not evidence committed to the repository.
 
 
-The [sixth batch](../parallel-batch6.md) extends actual partial allocation and
+The [sixth batch](../../../research/verification/qualifications/batch6.md) extends actual partial allocation and
 nonfinal release to both policies/classes 0 and 15. The earlier result above
 retains its original identity. Nine new [paired UNLINK controls](unlink-correspondence-batch6.md)
 check the admitted byte-Slab/typed-Heap representations, including the original

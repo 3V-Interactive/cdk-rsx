@@ -3,9 +3,10 @@
 Read [README.md](README.md) and the relevant scope under `docs/` first. Root
 instructions and the SDK instructions apply to their respective source trees.
 
-Keep verification Markdown, proof source and verification runners beneath this
-directory. Product code remains in `cdk-rsx/`; reusable application benchmark
-fixtures remain in `bench/` or `tests/`.
+Keep active verification specifications, proof source and runners beneath this
+directory. Research assessments, historical review notes and experiment findings
+belong under root `research/verification/`. Product code remains in `cdk-rsx/`; reusable application benchmark
+fixtures remain in `benches/` or `tests/`.
 
 Use the implementation directly where possible. Do not replace its algorithm
 with a convenient model and claim that the original is proved. State any model

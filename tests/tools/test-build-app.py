@@ -695,7 +695,7 @@ class BuildTests(unittest.TestCase):
         source.parent.mkdir()
         source.write_text("pub fn application() {}\n")
         roots = [app / name for name in ("artifacts", "playground", "target")]
-        generated = [roots[0] / "bench/old.source-archive.json.gz",
+        generated = [roots[0] / "benches/old.source-archive.json.gz",
                      roots[1] / "results/trace.json.gz", roots[2] / "previous/release/old.rlib"]
         for path in generated:
             path.parent.mkdir(parents=True)

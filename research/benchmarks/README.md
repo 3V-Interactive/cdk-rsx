@@ -1,7 +1,7 @@
 # Benchmark reports
 
-[Measurement rules](../../cdk-rsx/docs/benchmarks.md) and
-[profiling](../../cdk-rsx/docs/profiling.md) explain how to produce and interpret results.
+[Measurement rules](../../docs/benchmarks.md) and
+[profiling](../../docs/profiling.md) explain how to produce and interpret results.
 These links identify the latest adequate **recorded** evidence, not fresh
 qualification of subsequent documentation, tooling or source changes.
 Raw outputs are not versioned; retained summaries describe the original runs.
@@ -13,7 +13,7 @@ Raw outputs are not versioned; retained summaries describe the original runs.
 | RRT Heavy16, optional Tripwire | [Bounded SIMD LZ4 encoder](bench-2026-10-30-lz4-simd.md) | Matched complete costs, unchanged work/latency/pages and current-image recovery; [previous clock/compression round](heavy16/bench-2026-10-30-tripwire-round4.md) retains the transport tradeoffs |
 | Reusable LZ4 compression | [Encoder and decoder experiments](bench-2026-10-30-lz4-simd.md) | Staged bulk codec instructions, actual Wasm interoperability and rejected SIMD decoder paths |
 | Generic LZ4 versus gzip | [Text, JSON, binary and Wasm](bench-2026-10-30-lz4-gzip.md) | Actual sizes and compress/decompress instructions, single and batch updates, matched streams and complete page/cycle audits |
-| Garbled-circuit functions and private PRG | [Matched optimized functions](../../crypto/research/benchmarks/2026-10-31-garbled-circuit-round3.md) | Actual IC gate/equality/seeded-secret/XOF costs; native and bytewise Wasm checks; standalone OT uses a separate Wasmtime fuel meter |
+| Garbled-circuit functions and private PRG | [Matched optimized functions](../crypto/benchmarks/2026-10-31-garbled-circuit-round3.md) | Actual IC gate/equality/seeded-secret/XOF costs; native and bytewise Wasm checks; standalone OT uses a separate Wasmtime fuel meter |
 | RRT Heavy16, default Wire | [Optional Ashroot primitives and SDK error causes](../experiments/2026-11-03-ashroot-core/qualification.md#sdk-heavy16-regression-controls) | Fresh matched Nyxus and Hylix controls; exact execution metrics, Hylix's 684-cycle aggregate difference disclosed; Tripwire remains separately qualified |
 | Input preparation and persistent uploads | [Direct Tripwire initialization](bench-2026-10-29-tripwire-path.md) | 768 checksum-free input calls and 180 Nyxus/Hylix uploads; before/after zeroing, exact readback, same-artifact KEEP and rollback |
 | Twenty argument/return scenarios | [Tripwire, IC Wire and SDK Candid](bench-2026-10-29-tripwire-20.md) | 540 complete physical updates, full response checks, selective/full reads and replies; four separately built Wasm images and preserved failed host runs |

@@ -13,5 +13,9 @@ Minima's admitted intersection cursor uses this same merge kernel while keeping
 its own durable identity, revision and continuation checks.
 
 Keep adapters and borrowed graph/provider/workspace values within one synchronous
-frame. See [the graph guide](../../../docs/graphs.md) and
+frame. See [the graph guide](docs/guide.md) and
 [the cross-backend example](../cdk-rsx-collections-minima/tests/graph_contract.rs).
+
+## Package guides
+
+[Graph guide](docs/guide.md).

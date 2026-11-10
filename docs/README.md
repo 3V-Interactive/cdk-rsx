@@ -1,0 +1,41 @@
+# SDK documentation
+
+Start here for the whole SDK. Architecture and development guides live here;
+package APIs, authoring guides and invariants live with their crates. The
+[crate map](crates.md) links every SDK package, including the grouped crypto and
+compression libraries.
+
+| Task | Guide |
+| --- | --- |
+| Build an application with the pinned compiler | [Building](building.md) |
+| Choose an engine and compose private memories | [Engine selection](engines.md), [Store authoring](../cdk-rsx/ver1/crates/cdk-rsx-store/docs/authoring.md) |
+| Understand the persistent module tree | [Store architecture](../cdk-rsx/ver1/crates/cdk-rsx-store/docs/architecture.md) |
+| Change memory and qualify an upgrade | [Store upgrades](../cdk-rsx/ver1/crates/cdk-rsx-store/docs/upgrades.md), [build compatibility](compatibility.md) |
+| Choose or implement collections | [Collections](../cdk-rsx/ver1/crates/cdk-rsx-collections/docs/guide.md), [Minima](../cdk-rsx/ver1/crates/cdk-rsx-collections-minima/docs/guide.md) |
+| Store exact relationships | [Graph guide](../cdk-rsx/ver1/crates/cdk-rsx-graph/docs/guide.md) |
+| Maintain tables, indexes and foreign keys | [Ashroot](../cdk-rsx/ver1/crates/cdk-rsx-ashroot/README.md) |
+| Compose delivery, history and workflows | [Orchestration](orchestration.md), [Takt authoring](../cdk-rsx/ver1/crates/cdk-rsx-takt/docs/authoring.md) |
+| Define bounded public and peer messages | [Wire](../cdk-rsx/ver1/crates/cdk-rsx-wire/docs/guide.md), [Tripwire](../cdk-rsx/ver1/crates/cdk-rsx-tripwire/docs/guide.md) |
+| Choose cryptographic or compression primitives | [Crypto](../cdk-rsx/ver1/crates/crypto/README.md), [compression](../cdk-rsx/ver1/crates/compression/README.md) |
+| Understand memory and method entry | [Runtime memory](runtime-memory.md), [call path](initpath.md) |
+| Select and run checks locally or in PRs | [Test harness](testing.md), [SDK qualification scopes](sdk-testing.md) |
+| Measure and attribute execution costs | [Measurement](benchmarks.md), [profiling](profiling.md), [benchmark source](../benches/README.md) |
+| Understand support and remaining limits | [Status](status.md) |
+| Inspect formal contracts and proof scopes | [Verification](../verification/README.md) |
+| Find original experiments and measured findings | [Research catalog](../research/README.md) |
+
+## Documentation ownership
+
+Keep one canonical guide for each topic. Crate-specific documentation belongs in
+that crate's README or `docs/`, beside its implementation and tests, so it is
+included in the package and useful during development. Shared guides link to
+those package guides instead of copying their rules.
+
+Dated investigations, reviews and performance findings belong under
+`research/`; they retain the original source and artifact identities. Current
+source and the guides above define today's API. `benches/` owns SDK benchmark
+fixtures, `tests/` owns integration tests spanning crates, and crate-local tests
+stay with their package. `playground/` is disposable experimental output.
+
+After moving documentation, run `python3 tools/check-docs.py` and
+`python3 tools/research-index.py --check` from the repository root.

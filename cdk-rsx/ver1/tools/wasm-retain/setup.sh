@@ -1,6 +1,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
-source "$(dirname "$0")/env.sh"
+# Bootstrap without sourcing env.sh: its native compiler query requires the
+# pinned toolchain, which does not exist yet on a fresh checkout or CI worker.
+ICRUSTMEM_SETUP_ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
+export RUSTUP_HOME="$ICRUSTMEM_SETUP_ROOT/.rustup"
+ICRUSTMEM_TOOLCHAIN="$(sed -n 's/^channel = "\(.*\)"/\1/p' "$ICRUSTMEM_SETUP_ROOT/rust-toolchain.toml")"
 # wasm64 is a tier-3 Rust target: its standard library must be built from source.
 # The toolchain and its sources are installed locally, never into global rustup.
 if ! rustup run "$ICRUSTMEM_TOOLCHAIN" rustc --version >/dev/null 2>&1; then

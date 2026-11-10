@@ -7,7 +7,7 @@ allocator theorems or product instruction measurements.
 
 ## Kani diagnostics travel with their reports
 
-The previous [reviews](../reviews/astra-foundation-20261104.md) identified
+The previous [reviews](../../../research/verification/reviews/astra-foundation-20261104.md) identified
 inconsistent handling of the known backend warning `not enough arguments,
 inserting non-deterministic value`. That warning says a backend call was
 altered by inserting an invented argument. A successful report alone cannot

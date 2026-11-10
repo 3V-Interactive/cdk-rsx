@@ -1,7 +1,7 @@
 # Older-runner receipt coverage
 
 N1 closes the original-receipt gap identified in the
-[assurance research](../../research/experiments/2026-11-05-next-batch/assurance.md).
+[assurance research](../../../research/verification/experiments/2026-11-05-next-batch/assurance.md).
 The eight runners are `physical`, `platform_providers`, `stable_capacity`,
 `stable_bytes`, `platform_targets`, `buddy_induction`, `buddy_partition` and
 `global_bins`. They reuse the existing [receipt helper](../../tools/run_receipt.py);

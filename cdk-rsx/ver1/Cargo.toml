@@ -1,6 +1,32 @@
 [workspace]
-exclude = ["vendor/ic-certification"]
+exclude = [
+    "vendor/ic-certification",
+    "crates/crypto/vendor/fips203",
+    "crates/crypto/vendor/k256",
+    "crates/crypto/vendor/curve25519-dalek",
+    "crates/crypto/vendor/ed25519-dalek",
+    "crates/crypto/vendor/x25519-dalek",
+    "crates/crypto/vendor/blake3",
+    "crates/crypto/vendor/blake3/reference_impl",
+    "crates/compression/vendor/lz4_flex",
+]
 members = [
+    "crates/crypto/aes",
+    "crates/crypto/batch",
+    "crates/crypto/curves",
+    "crates/crypto/ethereum",
+    "crates/crypto/fourq",
+    "crates/crypto/garbled-circuit",
+    "crates/crypto/hash",
+    "crates/crypto/hpke",
+    "crates/crypto/mlkem",
+    "crates/crypto/prg",
+    "crates/crypto/private-los",
+    "crates/crypto/rsa",
+    "crates/crypto/saber",
+    "crates/crypto/secp256k1",
+    "crates/crypto/symmetric",
+    "crates/compression/lz4",
     "crates/cdk-rsx-ashroot",
     "crates/cdk-rsx-dcid",
     "crates/cdk-rsx-reactor",
@@ -47,6 +73,7 @@ version = "0.1.0"
 edition = "2024"
 rust-version = "1.99"
 license = "Apache-2.0"
+repository = "https://github.com/Neutrinomic/cdk-rsx-harness"
 
 [profile.release]
 lto = "thin"
@@ -56,7 +83,7 @@ codegen-units = 1
 lto = "thin"
 
 [workspace.dependencies]
-blake3 = { version = "=1.8.7", path = "../../crypto/algo/hash/vendor/blake3", default-features = false, features = ["pure", "zeroize", "wasm32_simd"] }
+blake3 = { version = "=1.8.7", path = "crates/crypto/vendor/blake3", default-features = false, features = ["pure", "zeroize", "wasm32_simd"] }
 cdk-rsx-sys = { path = "crates/cdk-rsx-sys" }
 cdk-rsx-platform = { path = "crates/cdk-rsx-platform" }
 cdk-rsx-engine-nyxus = { path = "crates/cdk-rsx-engine-nyxus" }
@@ -75,10 +102,83 @@ serde = { version = "1", features = ["derive", "rc"] }
 serde_json = "1"
 
 [patch.crates-io]
+curve25519-dalek = { path = "crates/crypto/vendor/curve25519-dalek" }
 ic-certification = { path = "vendor/ic-certification" }
+
+# Keep SDK tests at their ordinary optimization level. Crypto/compression retain
+# their previous optimized test policy, including arithmetic dependencies.
+[profile.test]
+debug = 0
+incremental = false
+
+[profile.test.package."*"]
+opt-level = 2
+debug = 0
 
 [profile.test.package.cdk-rsx-ashroot]
 opt-level = 2
 debug = 0
-debug-assertions = true
-overflow-checks = true
+
+[profile.test.package.cdk-rsx-crypto-aes]
+opt-level = 2
+debug = 0
+
+[profile.test.package.cdk-rsx-crypto-batch]
+opt-level = 2
+debug = 0
+
+[profile.test.package.cdk-rsx-crypto-curves]
+opt-level = 2
+debug = 0
+
+[profile.test.package.cdk-rsx-crypto-ethereum]
+opt-level = 2
+debug = 0
+
+[profile.test.package.cdk-rsx-crypto-fourq]
+opt-level = 2
+debug = 0
+
+[profile.test.package.cdk-rsx-crypto-garbled-circuit]
+opt-level = 2
+debug = 0
+
+[profile.test.package.cdk-rsx-crypto-hash]
+opt-level = 2
+debug = 0
+
+[profile.test.package.cdk-rsx-crypto-hpke]
+opt-level = 2
+debug = 0
+
+[profile.test.package.cdk-rsx-crypto-mlkem]
+opt-level = 2
+debug = 0
+
+[profile.test.package.cdk-rsx-crypto-prg]
+opt-level = 2
+debug = 0
+
+[profile.test.package.cdk-rsx-crypto-private-los]
+opt-level = 2
+debug = 0
+
+[profile.test.package.cdk-rsx-crypto-rsa]
+opt-level = 2
+debug = 0
+
+[profile.test.package.cdk-rsx-crypto-saber]
+opt-level = 2
+debug = 0
+
+[profile.test.package.cdk-rsx-crypto-secp256k1]
+opt-level = 2
+debug = 0
+
+[profile.test.package.cdk-rsx-crypto-symmetric]
+opt-level = 2
+debug = 0
+
+[profile.test.package.cdk-rsx-compression-lz4]
+opt-level = 2
+debug = 0

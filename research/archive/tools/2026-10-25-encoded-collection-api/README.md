@@ -15,6 +15,6 @@ are absent from the current SDK. The packet preserves source and synthetic
 tests, rather than a runnable current measurement suite or fresh qualification.
 No wrappers remain at the retired live paths.
 
-Use the [current benchmark entry points](../../../../bench/README.md),
-[measurement guide](../../../../cdk-rsx/docs/benchmarks.md) and
+Use the [current benchmark entry points](../../../../benches/README.md),
+[measurement guide](../../../../docs/benchmarks.md) and
 [recorded results](../../../benchmarks/README.md) for maintained work.

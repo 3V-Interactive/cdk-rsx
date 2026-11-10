@@ -1,4 +1,6 @@
 [package]
+repository.workspace = true
+readme = "README.md"
 name = "cdk-rsx-reactor"
 version.workspace = true
 edition.workspace = true
@@ -18,4 +20,4 @@ cdk-rsx-timers.workspace = true
 serde.workspace = true
 cdk-rsx-collections = { workspace = true }
 cdk-rsx-memory-abi = { workspace = true }
-cdk-rsx-compression-lz4 = { path = "../../../../compression/algo/lz4", optional = true }
+cdk-rsx-compression-lz4 = { path = "../compression/lz4", optional = true }

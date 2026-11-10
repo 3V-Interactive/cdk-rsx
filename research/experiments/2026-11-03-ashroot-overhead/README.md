@@ -2,7 +2,7 @@
 
 Start with the [qualification](qualification.md),
 [native structural observations](counter-summary.md) and
-[maintained bench](../../../bench/ashroot-overhead/README.md). The design brief
+[maintained bench](../../../benches/ashroot-overhead/README.md). The design brief
 below records the comparison chosen before implementation; qualified source
 generations and their measurement limits are recorded separately.
 

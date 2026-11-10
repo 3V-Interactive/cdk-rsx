@@ -4,12 +4,12 @@ Assessment: 6 November 2026, factory
 `36cd38189716d40d7d3b6640d75b469ee5e8ad5c`, SDK
 `16bbcc1f2f4a312631cad3ce74c6b2f044d09cd3`. Four isolated agent audits and an
 integrating assurance review cover the foundation and upper consumers. The
-[research packet](../research/experiments/2026-11-06-after-batch8/README.md)
+[research packet](../../research/verification/experiments/2026-11-06-after-batch8/README.md)
 contains source anchors, contracts, controls, assumptions and feasibility limits.
 This is researched work ready for a subsequent implementation batch, not new
-formal qualification. Historical results remain in [batch 8](parallel-batch8.md).
+formal qualification. Historical results remain in [batch 8](../../research/verification/qualifications/batch8.md).
 Its subsequent authorized implementation and actual qualifications are recorded
-separately in [batch 9](parallel-batch9.md).
+separately in [batch 9](../../research/verification/qualifications/batch9.md).
 
 ## Current status
 

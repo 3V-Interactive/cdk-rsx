@@ -1,0 +1,15 @@
+[package]
+repository.workspace = true
+readme = "README.md"
+name = "cdk-rsx-compression-lz4"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license = "MIT"
+publish = false
+
+[dependencies]
+lz4_flex = { path = "../vendor/lz4_flex", version = "=0.14.0", default-features = false, features = ["safe-encode", "safe-decode", "checked-decode"] }
+
+[dev-dependencies]
+upstream-lz4 = { package = "lz4_flex", version = "=0.14.0", default-features = false, features = ["safe-encode", "safe-decode", "checked-decode"] }

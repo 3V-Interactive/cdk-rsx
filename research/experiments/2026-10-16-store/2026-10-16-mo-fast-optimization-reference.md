@@ -410,7 +410,7 @@ RTS-stat reads. The current RSX cohort uses PocketIC 16, actor-root-attached
 storage and counter-0 intervals. Point setup, Set distributions and Ring batch
 sizes also differ. The compiler version banner alone does not identify its
 actual source. Do not relabel those ratios as a newly matched run.
-[Harness boundaries](../../../bench/README.md#archived-mofast-reference),
+[Harness boundaries](../../../benches/README.md#archived-mofast-reference),
 Imported Map provenance,
 verified source/archive hashes.
 

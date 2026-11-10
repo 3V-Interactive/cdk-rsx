@@ -1,0 +1,22 @@
+[package]
+repository.workspace = true
+readme = "README.md"
+name = "cdk-rsx-crypto-prg"
+version = "0.1.0"
+edition = "2024"
+rust-version.workspace = true
+license = "MIT OR Apache-2.0"
+publish = false
+
+[dependencies]
+blake3 = { version = "=1.8.7", path = "../vendor/blake3", default-features = false, features = ["pure", "zeroize"] }
+chacha20 = { version = "=0.10.2", default-features = false, features = ["cipher", "zeroize"] }
+# ChaCha's zeroize feature wipes its core. Enable cipher's feature explicitly
+# as well so its partially consumed keystream buffer also wipes on drop.
+cipher = { version = "=0.5.2", default-features = false, features = ["stream-wrapper", "zeroize"] }
+zeroize = { version = "=1.9.1", default-features = false }
+
+[features]
+default = []
+# Byte-identical experimental Wasm backend; native targets retain RustCrypto.
+wasm-simd = []

@@ -98,7 +98,7 @@ with `2`, so the payload is **initially** fully nonzero, not permanently so.
 
 ## Reproduction and checks
 
-The [standalone probe and runner](../../../bench/memory-scale/README.md) use the typed
+The [standalone probe and runner](../../../benches/memory-scale/README.md) use the typed
 PocketIC 16 Rust client and a generated wasm64 module. Each cohort contains
 36 intervals across three trials: 222 measured updates and 36 preceding no-op
 updates. There are no queries, status calls, snapshots or warmups between the

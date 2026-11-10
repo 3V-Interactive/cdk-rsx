@@ -2,8 +2,8 @@
 
 B12-C begins at factory `42653b2b4e98e3f829b4f657b4fdf6cf7b487635`, SDK
 `16bbcc1f2f4a312631cad3ce74c6b2f044d09cd3`. It follows ranked target 4 in
-the [risk review](../../research/experiments/2026-11-07-risk-priorities/README.md)
-and the [batch assignment](../parallel-batch12.md). SDK source is unchanged.
+the [risk review](../../../research/verification/experiments/2026-11-07-risk-priorities/README.md)
+and the [batch assignment](../../../research/verification/qualifications/batch12.md). SDK source is unchanged.
 This is a new conditional source-cursor decomposition, not complete consuming
 migration, allocator reuse or an actual linear ownership proof.
 

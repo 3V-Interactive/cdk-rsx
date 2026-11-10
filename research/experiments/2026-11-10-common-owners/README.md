@@ -4,8 +4,8 @@
 separate crate. Reactor now owns orchestration `Error`/`Result` and the optional
 `tripwire_codec` message adapters. Takt owns `PayloadSize` and reexports the shared
 error/result for workflow clients. Generated interfaces use `flow::Result`.
-See the [current crate map](../../../cdk-rsx/docs/crates.md) and
-[orchestration guide](../../../cdk-rsx/docs/orchestration.md).
+See the [current crate map](../../../docs/crates.md) and
+[orchestration guide](../../../docs/orchestration.md).
 
 Rechain and Takt already depend on Reactor, so this split adds no dependency
 cycle or lower-level Store/Wire/Tripwire dependency. The codec's 2 MB limit and

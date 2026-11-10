@@ -15,7 +15,7 @@ assert.ok(within && !within.startsWith('..') && !isAbsolute(within), 'Select a f
 const load = name => import(pathToFileURL(join(source, name)));
 const {verifyBuild} = await load('tests/pocketic/verify-build.mjs');
 const {createWireActor, encodeWireInit} = await load('tests/pocketic/wire-client.mjs');
-const {createSession, traceCall, inspectCanister, PINNED_POCKET_IC_SHA256} = await load('bench/minima-graph/measurement.mjs');
+const {createSession, traceCall, inspectCanister, PINNED_POCKET_IC_SHA256} = await load('benches/minima-graph/measurement.mjs');
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
 const json = (_, value) => typeof value === 'bigint' ? value.toString() : value;
 const save = (name, value) => writeFile(join(output, name), JSON.stringify(value, json, 2) + '\n', {flag: 'wx'});

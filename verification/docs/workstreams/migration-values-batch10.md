@@ -7,7 +7,7 @@ approved the formal/control producer at
 `d5bc9a9762d21d3027918c7d4f016197f988cb68`. These are separate source identities;
 the later native run does not refresh the earlier formal cohort. Product source
 remains unchanged. This work follows the
-[memory-integrity priority](../memory-integrity.md) and [batch assignment](../parallel-batch10.md).
+[memory-integrity priority](../memory-integrity.md) and [batch assignment](../../../research/verification/qualifications/batch10.md).
 
 The source research selected the complete `hylix/map_build.rs` and
 `hylix/transform.rs`, with exact selected `Owned`/`Owners` transfer, production,

@@ -10,29 +10,30 @@ Follow the parent [instructions](../AGENTS.md). Neighboring repositories are rea
 unless the user explicitly authorizes edits. Preserve unrelated user changes.
 Use at most five active subagents, including nested delegations.
 
-Keep SDK build/client tools, crate-local tests and documentation here. SDK and
+Keep SDK build/client tools and crate-local tests here. Package documentation
+belongs in each crate; shared SDK guidance and its entry point live in root `docs/`. SDK and
 harness changes share one Git commit. Documentation links to SDK source and
 guides must resolve within the unified checkout. Application-specific deployment
 and workload tools belong to their application directories.
 
 ## Read the relevant guide
 
-Start with [docs/README.md](docs/README.md). Before authoring memory or changing
-upgrades, read [conventions](docs/convention.md) and
-[upgrades](docs/upgrades.md). For runtime changes read the
-[kernel](docs/kernel.md), [engines](docs/engines.md), and
-[runtime memory](docs/runtime-memory.md). Check [status](docs/status.md) for
+Start with [docs/README.md](../docs/README.md). Before authoring memory or changing
+upgrades, read [conventions](ver1/crates/cdk-rsx-store/docs/authoring.md) and
+[upgrades](ver1/crates/cdk-rsx-store/docs/upgrades.md). For runtime changes read the
+[kernel](ver1/crates/cdk-rsx-store/docs/architecture.md), [engines](../docs/engines.md), and
+[runtime memory](../docs/runtime-memory.md). Check [status](../docs/status.md) for
 limitations. Current Rust source is authoritative when a guide conflicts with it.
 
 For changes to method entry, protocol handling, Store access or their heap-page
-footprint, read and update [the maintained call trace](docs/initpath.md). Keep its
+footprint, read and update [the maintained call trace](../docs/initpath.md). Keep its
 measured revision and source attribution explicit; refresh the trace when the
 path changes instead of carrying forward old costs as new measurements.
 That guide keeps one pinned working baseline; retain detailed run history
-separately from living API guidance.
+under root `research/`, separately from living API guidance.
 
-Keep current documentation in `docs/`, with one owner per topic and links rather
-than repeated explanations. Update the kernel when the design changes. Keep run
+Keep current package documentation beside its crate and shared guidance in
+root `docs/`, with one owner per topic and links rather than repeated explanations. Update the kernel when the design changes. Keep run
 numbers, hashes and historical qualification in dated evidence, not living guides.
 Preserve experiment write-ups, including failures, and keep historical evidence
 and its source identities unchanged.
@@ -81,7 +82,7 @@ Remove redundant runtime checks by proving the invariant. Never rescan unrelated
 resources or rebuild metadata on normal calls.
 
 For persistence-compatible SDK/compiler changes use the
-[build-time qualification tool](docs/compatibility.md). Do not hand-edit a root
+[build-time qualification tool](../docs/compatibility.md). Do not hand-edit a root
 digest waiver or alias application declarations/physical facts. A shared
 identity asserts unchanged read/write invariants for every supported writer;
 passing tests alone is not proof of semantic equivalence. Preserve exact tested
@@ -97,7 +98,7 @@ Keep IC ABI/geometry at the platform
 boundary. Root-generated lifecycle owns startup, admission, conversion, shutdown
 and restore; ordinary apps should not expose allocator or hook plumbing.
 Public/peer protocols use bounded Wire or explicit scoped Tripwire endpoints.
-Read [Tripwire](docs/tripwire.md) before changing lazy request access; preserve
+Read [Tripwire](ver1/crates/cdk-rsx-tripwire/docs/guide.md) before changing lazy request access; preserve
 fixed-area-only admission and compile-time source lifetimes. Candid belongs only at fixed external IC
 protocol boundaries requiring it. Preserve exact saved retry bytes and effect
 identities; do not add a fallback decoder for old prototype queues.
@@ -125,12 +126,12 @@ record regressions and unmeasured paths explicitly.
 Keep an IC source research reviewer involved during runtime/performance changes.
 Distinguish measured PocketIC builds from current replica source, 64-KiB growth
 pages, 4-KiB logical accounting and metered access regions. Record findings in
-dated evidence. Follow [measurement](docs/benchmarks.md) and [profiling](docs/profiling.md).
+dated evidence. Follow [measurement](../docs/benchmarks.md) and [profiling](../docs/profiling.md).
 
 ## Build and experiment discipline
 
 Use the pinned compiler/environment and canonical builder from
-[building](docs/building.md). Follow [testing](docs/testing.md): locked offline
+[building](../docs/building.md). Follow [testing](../docs/testing.md): locked offline
 metadata with dependencies, checksum/content freshness, one build owner per
 target, fresh target-independent Wire descriptors and exact source receipts.
 Do not use mtime-only Cargo reuse across worktrees. Do not restore removed build

@@ -49,10 +49,10 @@ The compiler profile and final validator require the matching initial/maximum
 memory declarations. A default Rust allocator with these linker flags is not a
 supported host. Applications use generated root lifecycle/access APIs; the
 platform's raw capabilities are trusted host infrastructure.
-The [target memory profiles](../../../docs/runtime-memory.md#target-memory-profiles)
+The [target memory profiles](../../../../docs/runtime-memory.md#target-memory-profiles)
 define the default memory64 and explicit memory32 limits and image boundaries.
 
 Native tests establish allocator/provider invariants, not IC throughput.
-See [testing](../../../docs/testing.md) for qualification requirements and the
-[engine guide](../../../docs/engines.md) for engine boundaries.
+See [testing](../../../../docs/sdk-testing.md) for qualification requirements and the
+[engine guide](../../../../docs/engines.md) for engine boundaries.
 StableMemory is an independent byte provider.

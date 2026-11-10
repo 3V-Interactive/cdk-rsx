@@ -1,6 +1,6 @@
 # Actual native callback checkpoint
 
-This is N3 of the [seventh batch](../parallel-batch7.md). The intended sparse
+This is N3 of the [seventh batch](../../../research/verification/qualifications/batch7.md). The intended sparse
 `VecMemory` → `VecBounds` → retained-callback ownership handoff remains open.
 The current dense client derives **safe subloans inside an admitted capability**;
 it does not claim external shared references survive whole-buffer mutable admission.

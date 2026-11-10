@@ -2,7 +2,7 @@
 
 This fixture checks populated nested module conversion, allocator ownership,
 rollback and KEEP. Build four independent images through the
-[SDK builder](../../../cdk-rsx/docs/building.md), using package
+[SDK builder](../../../docs/building.md), using package
 `rrt-arena-probe-canister`, this directory's `Cargo.toml`, name `probe` and
 separate output directories under `tests/tmp`: no features for V1,
 `business-two`, `revision-two`, and `incompatible-layout` respectively.

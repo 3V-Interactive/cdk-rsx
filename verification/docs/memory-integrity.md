@@ -10,9 +10,9 @@ This is a priority and acceptance map, not a new proof result. The
 the exact qualified sources, bounds, imported laws and remaining gaps. Measure
 progress against the guarantees below; proof-file and tool-test counts do not
 measure application correctness.
-The [tenth batch](parallel-batch10.md) records eight reviewed memory and
+The [tenth batch](../../research/verification/qualifications/batch10.md) records eight reviewed memory and
 migration components against this map, with their remaining composition gaps.
-The [eleventh batch](parallel-batch11.md) extends the actual ownership
+The [eleventh batch](../../research/verification/qualifications/batch11.md) extends the actual ownership
 connections. Its reviewed components cover selected same-image final return,
 cache/codec histories, typed child transitions, decoded-record handoffs,
 packed-node byte movement and migration shape. Each retains its supplied
@@ -21,7 +21,7 @@ the guarantees below, not complete allocator, engine, Store or upgrade proofs.
 It also checks parent destruction/descendant enqueue and a separate leaf drain;
 the combined recursive converter remains open.
 
-The [twelfth batch](parallel-batch12.md) adds scoped natural cleanup, metadata and
+The [twelfth batch](../../research/verification/qualifications/batch12.md) adds scoped natural cleanup, metadata and
 directory induction, consuming-cursor and generic split/publication contracts,
 emitted ownership, allocator entry/tail and local ticket/header transitions,
 and Ashroot owning/callback/grouped-deletion components. It preserves the supplied
@@ -29,7 +29,7 @@ resource, codec, comparator and backend premises. Physical provider construction
 full allocator histories and complete owning-frame/migration composition remain
 priorities; the local ticket ledger alone grants no whole-page authority.
 
-All ten [batch-13 lanes](parallel-batch13.md#integration-status) are independently
+All ten [batch-13 lanes](../../research/verification/qualifications/batch13.md#integration-status) are independently
 reviewed and merged; fresh combined qualification passes at factory `035cbd839`
 with all 65 artifact audits admitted. They
 add exact ChildMap prefix removal, populated Nyxus slab hooks/selected owning
@@ -132,7 +132,7 @@ finishes its frame before returning the callback result. Conversion failures
 after ownership changes use the fatal path. The proof must connect that path
 to IC upgrade rollback. Native catch/unwind or poisoning is not restoration;
 a failed native Store/provider image must be restored or discarded as specified
-by the [SDK upgrade contract](../../cdk-rsx/docs/upgrades.md).
+by the [SDK upgrade contract](../../cdk-rsx/ver1/crates/cdk-rsx-store/docs/upgrades.md).
 
 Use key-preserving value transformations for field-only migrations. A general
 key-changing transformation additionally needs an injectivity or explicit

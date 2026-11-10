@@ -54,10 +54,13 @@ for target, maximum in [('wasm64-unknown-unknown', 6442450944), ('wasm32-unknown
     flags = config['target'][target]['rustflags']
     assert f'-Clink-arg=--max-memory={maximum}' in flags, target
     assert '-Clink-arg=--initial-memory=31522816' in flags, target
-for manifest in (ROOT / 'crates').glob('*/Cargo.toml'):
-    folder = manifest.parent
-    cargo = tomllib.loads(manifest.read_text())
-    assert cargo['package']['name'] == folder.name and folder.name.startswith('cdk-rsx'), folder
+for identifier in metadata['workspace_members']:
+    package = packages[identifier]
+    folder = Path(package['manifest_path']).parent
+    relative = folder.relative_to(ROOT / 'crates')
+    expected = ('cdk-rsx-' + '-'.join(relative.parts)
+                if relative.parts[0] in ('crypto', 'compression') else folder.name)
+    assert package['name'] == expected and expected.startswith('cdk-rsx'), folder
 removed_collection_path = 'cdk_rsx_' + 'store::collections'
 for base in (ROOT / 'crates', ROOT / 'examples', ROOT / 'tools',
              FACTORY / 'tests/canisters', FACTORY / 'tests/authoring', FACTORY / 'tests/tools'):

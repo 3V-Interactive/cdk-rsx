@@ -3,7 +3,7 @@
 Lane F starts from factory `a2f73e0b`, SDK
 `16bbcc1f2f4a312631cad3ce74c6b2f044d09cd3`. This targets the
 [shared cache frontier](working-set-batch12.md) and
-[risk assessment](../../research/experiments/2026-11-07-after-batch12-risk-priorities/stable-engines.md).
+[risk assessment](../../../research/verification/experiments/2026-11-07-after-batch12-risk-priorities/stable-engines.md).
 The runtime fix counter remains **2**; no product source changed. The reviewed
 original qualification below retains its exact source and bounded phase scope.
 

@@ -1,7 +1,7 @@
 # Minima write-path optimization
 
 This round covers every one of the 26 Minima collection families. The
-[write fixture](../../../bench/minima-writes/README.md) adds 156 complete
+[write fixture](../../../benches/minima-writes/README.md) adds 156 complete
 lifecycles at 1, 32, 256 and 1,024 inputs: mutable updates, incremental progress,
 or frozen build/replacement, including caller preparation, verification and
 retirement. Each case has 32 independently awaited measured updates after a

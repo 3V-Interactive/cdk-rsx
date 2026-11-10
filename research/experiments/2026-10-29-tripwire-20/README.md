@@ -1,6 +1,6 @@
 # Twenty-case protocol qualification
 
-[Results](../../benchmarks/bench-2026-10-29-tripwire-20.md), exact comparison, [independent review](review.md) and [fixture](../../../bench/protocols/tripwire-20/README.md).
+[Results](../../benchmarks/bench-2026-10-29-tripwire-20.md), exact comparison, [independent review](review.md) and [fixture](../../../benches/protocols/tripwire-20/README.md).
 The SDK is unchanged at `2b4884840bb97e8851d8d8a4b4a3203848e83606`.
 Harness base is `afaeae14531f95a5ede823a6dd7dad0f1e13e7b5`, with the new fixture captured in canonical source archives.
 

@@ -88,8 +88,8 @@ def main():
                    "--package", "ashroot-probe-canister", "--out-dir", output / "artifacts" / name,
                    "--name", "probe", "--offline", "--locked",
                    "--generated-dir", ROOT / "tests/tmp",
-                   "--source-file",ROOT / "cdk-rsx/docs/convention.md",
-                   "--source-file",ROOT / "cdk-rsx/docs/upgrades.md",
+                   "--source-file",ROOT / "cdk-rsx/ver1/crates/cdk-rsx-store/docs/authoring.md",
+                   "--source-file",ROOT / "cdk-rsx/ver1/crates/cdk-rsx-store/docs/upgrades.md",
                    "--source-file",ROOT / "cdk-rsx/AGENTS.md"]
         if features:
             command += ["--features", ",".join(features)]

@@ -3,6 +3,7 @@
 import json
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import tempfile
 import tomllib
@@ -15,6 +16,48 @@ PROFILE = tomllib.loads((SDK / '.cargo/config.toml').read_text())['target']['was
 
 
 class ShellProfileTests(unittest.TestCase):
+    def test_setup_bootstraps_an_empty_local_rustup_home(self):
+        with tempfile.TemporaryDirectory(prefix='compiler-bootstrap-', dir=FACTORY / 'tests/tmp') as temp:
+            checkout = Path(temp)
+            for relative in ('tools/env.sh', 'tools/wasm-retain/env.sh',
+                             'tools/wasm-retain/setup.sh', 'rust-toolchain.toml', '.cargo/config.toml'):
+                destination = checkout / relative
+                destination.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(SDK / relative, destination)
+            binaries = checkout / 'bin'
+            binaries.mkdir()
+            rustup = binaries / 'rustup'
+            rustup.write_text('''#!/usr/bin/env python3
+import os,sys
+from pathlib import Path
+root=Path(os.environ['TEST_BOOTSTRAP_ROOT'])
+args=sys.argv[1:]
+installed=root/'installed'
+if args[:2]==['toolchain','install']:
+    installed.write_text(installed.read_text()+'install\\n' if installed.exists() else 'install\\n')
+    source=root/'sysroot/lib/rustlib/src/rust/library/Cargo.toml'
+    source.parent.mkdir(parents=True,exist_ok=True)
+    source.write_text('[workspace]\\n')
+elif args[:1]==['run'] and installed.exists():
+    if args[-1]=='--version': print('rustc test-pinned')
+    elif args[-2:]==['--print','sysroot']: print(root/'sysroot')
+    else: sys.exit(2)
+else: sys.exit(1)
+''')
+            rustup.chmod(0o755)
+            rustc = binaries / 'rustc'
+            rustc.write_text('#!/bin/sh\ntouch "$TEST_BOOTSTRAP_ROOT/queried-before-install"\nexit 99\n')
+            rustc.chmod(0o755)
+            environment = dict(os.environ, PATH=str(binaries) + os.pathsep + os.environ['PATH'],
+                               TEST_BOOTSTRAP_ROOT=str(checkout))
+            environment.pop('RUSTC', None)
+            for _ in range(2):
+                result = subprocess.run(['bash', str(checkout / 'tools/wasm-retain/setup.sh')],
+                                        env=environment, text=True, capture_output=True)
+                self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual((checkout / 'installed').read_text(), 'install\n')
+            self.assertFalse((checkout / 'queried-before-install').exists())
+
     def run_profile(self, script):
         with tempfile.TemporaryDirectory(prefix='wasm-env-', dir=FACTORY / 'tests/tmp') as temp:
             env = dict(os.environ, CARGO_TARGET_DIR=temp, TMPDIR=temp,

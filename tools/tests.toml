@@ -1,0 +1,152 @@
+# This registry defines --all. Expensive proof campaigns and benchmark measurements
+# remain explicit qualification workflows rather than ordinary test tasks.
+[selection]
+default = ["static", "tooling", "host", "native", "authoring"]
+
+[native]
+workspaces = ["cdk-rsx/ver1/Cargo.toml", "tests/Cargo.toml"]
+
+[benchmark_native]
+workspaces = ["benches/rrt/Cargo.toml", "benches/ashroot-overhead/Cargo.toml", "benches/ashroot-scale/Cargo.toml", "benches/crypto/Cargo.toml", "benches/compression/Cargo.toml"]
+
+[native_features]
+cdk-rsx-ashroot = ["hylix", "minima"]
+ashroot-scale-canister = ["tables1", "indexes4"]
+
+[[task]]
+id = "static:layout"
+suite = "static"
+command = ["python3", "tools/check-layout.py"]
+
+[[task]]
+id = "static:docs"
+suite = "static"
+command = ["python3", "tools/check-docs.py"]
+
+[[task]]
+id = "static:research"
+suite = "static"
+command = ["python3", "tools/research-index.py", "--check"]
+
+[[task]]
+id = "static:runtime-boundaries"
+suite = "static"
+command = ["python3", "tools/check-runtimes.py"]
+
+[[task]]
+id = "static:sdk-boundaries"
+suite = "static"
+command = ["python3", "tests/tools/check-rsx.py"]
+rust = true
+
+[[discovery]]
+suite = "tooling"
+kind = "python"
+patterns = ["tests/tools/test-*.py", "tests/tools/test_*.py", "cdk-rsx/ver1/tools/test-*.py", "cdk-rsx/ver1/crates/**/tests/test_*.py", "cdk-rsx/ver1/crates/**/tests/tools/test*.py", "cdk-rsx/ver1/crates/**/tools/test*.py", "benches/**/test_*.py", "benches/**/test-*.py"]
+exclude = ["**/vendor/**", "**/controls/**", "**/tmp/**", "**/test-cargo-freshness.py", "**/test-memory-authoring.py", "**/test-wire-authoring.py", "**/test-source-policy.py", "**/test-takt-build-freshness.py", "**/test-local-upgrade-contract.py"]
+rust_files = ["test-wasm-env.py"]
+
+[[discovery]]
+suite = "host"
+kind = "node"
+patterns = ["tests/**/*.test.mjs", "tests/tools/test-*.mjs", "benches/**/*.test.mjs"]
+exclude = ["**/controls/**", "**/node_modules/**", "**/tmp/**", "benches/rrt/host/workload.test.mjs"]
+
+[[discovery]]
+suite = "verification"
+kind = "python"
+patterns = ["verification/tools/test_*.py"]
+exclude = []
+clean_files = ["test_buddy_numeric.py", "test_creusot_model_control.py", "test_equality_bridge.py", "test_global_bins.py", "test_kani.py", "test_receipt_coverage.py", "test_resource_admission.py", "test_run_receipt.py", "test_wasm_authority.py"]
+
+[[task]]
+id = "authoring:wire"
+suite = "authoring"
+rust = true
+command = ["python3", "cdk-rsx/ver1/crates/cdk-rsx-wire/tests/tools/test-wire-authoring.py"]
+
+[[task]]
+id = "authoring:store"
+suite = "authoring"
+rust = true
+command = ["python3", "cdk-rsx/ver1/crates/cdk-rsx-store/tests/tools/test-memory-authoring.py"]
+
+[[task]]
+id = "authoring:source-policy"
+suite = "authoring"
+rust = true
+command = ["python3", "cdk-rsx/ver1/crates/cdk-rsx-source-policy/tests/tools/test-source-policy.py", "--output", "{scratch}/results", "--target-dir", "{target}"]
+
+[[task]]
+id = "authoring:takt"
+suite = "authoring"
+rust = true
+command = ["python3", "cdk-rsx/ver1/crates/cdk-rsx-takt/tests/tools/test-local-upgrade-contract.py", "--output", "{scratch}/results"]
+
+[[task]]
+id = "authoring:takt-generator"
+suite = "authoring"
+rust = true
+command = ["python3", "cdk-rsx/ver1/crates/cdk-rsx-takt-generator/tests/tools/test-takt-build-freshness.py", "--out-dir", "{scratch}/results"]
+
+[[task]]
+id = "authoring:ashroot"
+suite = "authoring"
+rust = true
+command = ["python3", "cdk-rsx/ver1/crates/cdk-rsx-ashroot/tests/tools/check-ashroot-authoring.py", "--output", "{scratch}/results", "--target-dir", "{target}"]
+
+[[task]]
+id = "authoring:ashroot-policy"
+suite = "authoring"
+rust = true
+command = ["python3", "cdk-rsx/ver1/crates/cdk-rsx-ashroot/tests/tools/check-ashroot-versioned-policy.py", "--output", "{scratch}/results", "--target-dir", "{target}"]
+
+[[task]]
+id = "authoring:cargo-freshness"
+suite = "authoring"
+rust = true
+command = ["python3", "tests/tools/test-cargo-freshness.py"]
+
+[[task]]
+id = "integration:examples"
+suite = "integration"
+rust = true
+node = true
+pocketic = true
+timeout = 7200
+dependencies = ["prepare:wire-runtime"]
+commands = [
+  ["python3", "cdk-rsx/ver1/tools/build-app.py", "--manifest-path", "tests/canisters/quickstart/Cargo.toml", "--name", "quickstart", "--out-dir", "{scratch}/artifacts", "--offline", "--locked"],
+  ["python3", "cdk-rsx/ver1/tools/build-app.py", "--manifest-path", "tests/canisters/shop/Cargo.toml", "--name", "shop", "--out-dir", "{scratch}/artifacts", "--offline", "--locked"],
+  ["python3", "cdk-rsx/ver1/tools/build-app.py", "--manifest-path", "tests/canisters/async-probe/Cargo.toml", "--name", "async-probe", "--out-dir", "{scratch}/artifacts", "--offline", "--locked"],
+  ["node", "tests/pocketic/sdk-lifecycle.mjs", "--source-root={root}", "--pocket-ic={pocketic}", "--quickstart={scratch}/artifacts/quickstart", "--shop={scratch}/artifacts/shop", "--async={scratch}/artifacts/async-probe", "--output={scratch}/results"]
+]
+
+[[task]]
+id = "fuzz:smoke"
+suite = "fuzz"
+rust = true
+commands = [["cargo", "build", "--manifest-path", "fuzz/Cargo.toml", "--bin", "smoke", "--locked", "--offline"], ["{target}/{host}/debug/smoke", "all", "--cases", "64", "--seed", "42"]]
+
+[[task]]
+id = "host:wire-codec"
+suite = "host"
+node = true
+dependencies = ["prepare:wire-runtime"]
+command = ["node", "--test", "cdk-rsx/ver1/crates/cdk-rsx-wire/tests/client-runtime.mjs"]
+
+[[task]]
+id = "integration:rrt-correctness"
+suite = "integration"
+node = true
+pocketic = true
+dependencies = ["prepare:wire-runtime"]
+environment_paths = { TAKT_BUILD_DIR = "manifest.json" }
+timeout = 7200
+command = ["node", "--test", "--test-concurrency=1", "benches/rrt/host/workload.test.mjs"]
+
+[[task]]
+id = "tooling:crypto-public-scalar-vectors"
+suite = "tooling"
+owner = "cdk-rsx-crypto-batch"
+command = ["python3", "-B", "cdk-rsx/ver1/crates/crypto/batch/tools/check_public_scalar.py"]

@@ -1,6 +1,6 @@
 # Structural overhead qualification
 
-3 November 2026. The maintained [bench](../../../bench/ashroot-overhead/README.md)
+3 November 2026. The maintained [bench](../../../benches/ashroot-overhead/README.md)
 measures all 35 public runtime methods on `Database`, `TableRead` and
 `IndexView`. Its finite corpus includes 231 cases: 2,388 supported measurements
 and 33 explicit inapplicable cells across Nyxus, Hylix and Minima, each with

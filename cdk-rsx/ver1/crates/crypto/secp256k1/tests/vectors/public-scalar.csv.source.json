@@ -1,0 +1,5 @@
+{
+  "source_fixture": "cdk-rsx/ver1/crates/crypto/batch/tests/vectors/public-scalar.csv",
+  "sha256": "8ff0a780b92363008be725f885c2a62189e3c3948a9e25a63f213c4fcc63fc99",
+  "scope": "Exact existing public/synthetic test vector bytes copied into the consumer crate so packaged crate tests do not read a sibling package. Original fixture and its provenance remain at source_fixture."
+}

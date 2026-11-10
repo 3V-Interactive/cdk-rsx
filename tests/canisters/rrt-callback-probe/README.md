@@ -2,7 +2,7 @@
 
 The fixture exercises real callbacks, cleanup, physical permit return,
 uncertainty and timer cancellation. Build with the canonical
-[SDK builder](../../../cdk-rsx/docs/building.md):
+[SDK builder](../../../docs/building.md):
 
 ```sh
 source tools/env.sh

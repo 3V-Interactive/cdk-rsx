@@ -1,4 +1,6 @@
 [package]
+repository.workspace = true
+readme = "README.md"
 name = "cdk-rsx-collections-derive"
 version.workspace = true
 edition.workspace = true

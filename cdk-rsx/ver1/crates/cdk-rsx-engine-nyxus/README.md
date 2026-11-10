@@ -43,6 +43,6 @@ not serialize/rebase these raw pointers. This crate selects no all-retained
 Global allocator and introduces no allocation-mode switch.
 
 Platform owns the shared Heap implementation. See
-[runtime memory](../../../docs/runtime-memory.md) for allocation behavior,
-[conventions](../../../docs/convention.md) for application authoring and
-[upgrades](../../../docs/upgrades.md) for admission and conversion.
+[runtime memory](../../../../docs/runtime-memory.md) for allocation behavior,
+[conventions](../cdk-rsx-store/docs/authoring.md) for application authoring and
+[upgrades](../cdk-rsx-store/docs/upgrades.md) for admission and conversion.

@@ -3,7 +3,7 @@
 Baseline factory `4776fd2a4`, SDK
 `16bbcc1f2f4a312631cad3ce74c6b2f044d09cd3`. Product source and verifier tools
 are unchanged. This is verification infrastructure, not a new runtime theorem.
-The [external review](../reviews/claude-foundation-20261107.md) identified uneven
+The [external review](../../../research/verification/reviews/claude-foundation-20261107.md) identified uneven
 preventive authoring gates; no invalid current qualification was demonstrated.
 
 ## Source transport

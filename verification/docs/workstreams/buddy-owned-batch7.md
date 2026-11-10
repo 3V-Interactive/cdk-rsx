@@ -3,7 +3,7 @@
 N5 now has a reproducible native owning consumer of the complete actual
 `acquire_span` method. **No new formal physical-ownership theorem is admitted.**
 The [reviewed assignment](../next-batch.md) remains open at the physical/resource
-bridge; the [allocator audit](../../research/experiments/2026-11-05-next-batch/allocator.md)
+bridge; the [allocator audit](../../../research/verification/experiments/2026-11-05-next-batch/allocator.md)
 retains its distinction between metadata proofs and payload ownership.
 
 The final [runner](../../tools/buddy_owned.py) defaults to native checks. Every

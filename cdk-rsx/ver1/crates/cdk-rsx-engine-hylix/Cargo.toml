@@ -1,4 +1,6 @@
 [package]
+repository.workspace = true
+readme = "README.md"
 name = "cdk-rsx-engine-hylix"
 version.workspace = true
 edition.workspace = true

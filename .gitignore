@@ -2,7 +2,11 @@
 target/
 tmp/
 playground/
-# Downloaded local research input; references and findings live in crypto/.
+# Retired roots can contain old local caches or live experiment state.
+/bench/
+/crypto/
+/compression/
+# Downloaded local research input; references and findings live in research/crypto/.
 /2026-663.pdf
 node_modules/
 .cargo-home/
@@ -77,22 +81,30 @@ credentials.json
 **/research/**/*.zst
 *.tar.zst.part*
 
-/bench/target
-/bench/tmp
+/benches/target
+/benches/tmp
 
 # Local generated-to-source descriptors include checkout-specific paths.
 *.rs.source.json
 
 # Imported benchmark runs and prototype receipts are regenerated locally.
-/bench/reference/mo-fast/raw/
-/bench/reference/mo-fast/*.json
-/bench/reference/mo-fast-collections/**/raw/
-/bench/reference/mo-fast-collections/**/results.json
-/bench/reference/mo-fast-collections/**/selected.json
-/bench/reference/mo-fast-collections/**/import.json
-/bench/reference/mo-fast-collections/**/build.json
-/bench/reference/mo-fast-collections/**/provenance.json
-/bench/four-way/upstream/evidence/
-/crypto/algo/batch/tests/evidence/
-/crypto/algo/curves/vendor/curve25519-dalek/tools/x25519-field/r11/*receipt.json
-/crypto/algo/curves/vendor/curve25519-dalek/tools/x25519-field/r11/inversion-proof.json
+/benches/reference/mo-fast/raw/
+/benches/reference/mo-fast/*.json
+/benches/reference/mo-fast-collections/**/raw/
+/benches/reference/mo-fast-collections/**/results.json
+/benches/reference/mo-fast-collections/**/selected.json
+/benches/reference/mo-fast-collections/**/import.json
+/benches/reference/mo-fast-collections/**/build.json
+/benches/reference/mo-fast-collections/**/provenance.json
+/benches/four-way/upstream/evidence/
+/cdk-rsx/ver1/crates/crypto/batch/tests/evidence/
+/cdk-rsx/ver1/crates/crypto/curves/vendor/curve25519-dalek/tools/x25519-field/r11/*receipt.json
+/cdk-rsx/ver1/crates/crypto/curves/vendor/curve25519-dalek/tools/x25519-field/r11/inversion-proof.json
+
+# Authored test vectors and original upstream manifests travel with their crates.
+!/cdk-rsx/ver1/crates/crypto/rsa/fixtures/*.bin
+!/cdk-rsx/ver1/crates/crypto/mlkem/tests/vectors/*.bin
+!/cdk-rsx/ver1/crates/crypto/saber/tests/vectors/kat0-entropy.bin
+!/benches/crypto/cases/src/mlkem_simd/kat.bin
+!/cdk-rsx/ver1/crates/crypto/**/vendor/**/Cargo.toml.orig
+!/cdk-rsx/ver1/crates/compression/**/vendor/**/Cargo.toml.orig

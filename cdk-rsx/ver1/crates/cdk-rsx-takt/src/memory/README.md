@@ -34,7 +34,7 @@ Owned native/handler cleanup opens a fresh Store frame after a real callback tra
 Requests preserve original bytes and addresses through retries and uncertainty.
 Logical completion does not release a physical callback permit. KEEP defaults to
 full business/transport/callback drain and explicit transient service teardown.
-The [upgrade guide](../../../../../docs/orchestration.md#workflow-evolution-and-upgrade-boundaries)
+The [upgrade guide](../../../../../../docs/orchestration.md#workflow-evolution-and-upgrade-boundaries)
 separates source-pinned local-work KEEP and explicit cold owner conversion from
 that default. Neither permits unresolved task/effect conversion.
 Native tests, complete application IC tests, real callback trap gates and nested

@@ -363,7 +363,7 @@ external Claude process, is the concurrency ceiling; no nested agents run.
 | Astra | `gpt-6-astra`, maximum reasoning effort; independent source, trust-boundary and report-gate audit |
 | Claude | Explicit CLI model `claude-fable-5-1`, maximum effort; independent read-only review with Read/Glob/Grep only, no subagents or mutation tools |
 
-The [Astra review](reviews/astra-foundation-20261104.md), committed as
+The [Astra review](../../research/verification/reviews/astra-foundation-20261104.md), committed as
 `36379f76`, identifies report-obligation inventory gaps, the full-control-page
 permission's unresolved composition with live Store-root loans, and a Kani
 installed-tool provenance gap. Its solver-free diagnostic reproduces acceptance
@@ -393,8 +393,8 @@ pre-launch private-home/present-pin guard; only explicit owner setup can provisi
 The requested independent reviews ran as **Claude Fable 5.1 at max effort**
 (the returned model identity was `claude-fable-5-1`) and **Astra at max reasoning
 effort**. Both reviewed factory `a4548fc1` and SDK `409a7176` independently.
-Their authored [Claude](reviews/claude-foundation-20261105.md) and
-[Astra](reviews/astra-foundation-20261104.md) reports are retained. They did not
+Their authored [Claude](../../research/verification/reviews/claude-foundation-20261105.md) and
+[Astra](../../research/verification/reviews/astra-foundation-20261104.md) reports are retained. They did not
 find a production allocator bug by inspection; source review is not solver
 qualification. Root kept the real native byte-admission work rather than treating
 a proposed trusted Wasm constructor as a verified ownership producer.
@@ -676,12 +676,12 @@ target checks. Separate native zero-body qualification passes three reports,
 eleven goals and eleven leaves plus both controls. Actual Wasm32 execution and
 Wasm64 compilation retain their earlier identities and were not repeated here.
 
-The independent maximum-effort [Astra repair reviews](reviews/astra-foundation-repairs-batch5-20261105.md)
+The independent maximum-effort [Astra repair reviews](../../research/verification/reviews/astra-foundation-repairs-batch5-20261105.md)
 found the permission-callee defect and subsequently reviewed the composed
 frontend, gates, fixture roles and native automation. The actual
 `claude-fable-5-1` CLI at maximum effort repeated the whole-bottom-layer source
 review at `9a1ce49d` and a final narrow addendum at `69a53281`; its
-[authored reports](reviews/claude-foundation-repairs-batch5-20261105.md) retain
+[authored reports](../../research/verification/reviews/claude-foundation-repairs-batch5-20261105.md) retain
 both identities and supplied-versus-observed limits. No further concrete defect
 remained in those deltas. One stale helper name in the gate documentation is
 corrected. Suggested generic call-free syntax checks were left as the explicit

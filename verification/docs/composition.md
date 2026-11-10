@@ -140,7 +140,7 @@ of an IC startup entry point. It retains both methods' physical-memory and
 partial-correctness boundaries.
 
 
-The [sixth-batch allocator contracts](parallel-batch6.md) lift per-cell laws to
+The [sixth-batch allocator contracts](../../research/verification/qualifications/batch6.md) lift per-cell laws to
 all 256 cells using ghost induction over fixed before/after snapshots of the
 same actual split or coalesce execution. A consumer still supplies the valid
 forest, embedding and physical ownership premises. The actual nonfinal release

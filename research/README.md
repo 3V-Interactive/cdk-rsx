@@ -1,26 +1,30 @@
 # Research notes and reports
 
-For the implemented system, start with the
-[SDK documentation](../cdk-rsx/docs/README.md) and Newstack's
-[orchestration guide](../cdk-rsx/docs/orchestration.md).
-Research records what we investigated; an experiment's API or conclusion may have
-been superseded.
+For the implemented system, start with the [SDK documentation](../docs/README.md).
+Research records investigated designs, measured revisions and rejected or
+incomplete approaches; its APIs and conclusions may have been superseded.
 
-| Looking for | Go to |
+| Subject | Catalog |
 | --- | --- |
-| Latest recorded results and their measurement scope | [Benchmarks](benchmarks/README.md) |
-| Designs, profiles, simulations and attempted optimizations | [Experiments](experiments/README.md) |
+| Recorded SDK performance and measurement scope | [Benchmarks](benchmarks/README.md) |
+| General designs, profiles and implementation attempts | [Experiments](experiments/README.md) |
+| Cryptography investigations and algorithm measurements | [Crypto research](crypto/README.md) |
+| Formal-method feasibility, risk assessments and source reviews | [Verification research](verification/README.md) |
 | Superseded guides and older written reports | [Archive](archive/README.md) |
-| Changes and notes recovered from removed worktrees | [Worktree recovery](experiments/worktree-recovery/README.md) |
+| Notes recovered from removed worktrees | [Worktree recovery](experiments/worktree-recovery/README.md) |
 | Compute and memory design note | [Game of compute and memory](game_of_compute_and_memory.md) |
 
-Keep experiment narratives, including unsuccessful attempts, in `experiments/`.
-Keep source identities, method, findings and useful summary tables in Markdown.
-Generated results, traces, receipts, binaries, source snapshots and archives are
-not versioned. Write run output to ignored `tmp/` or `playground/` directories
-and remove it after use. Keep reusable benchmark code and genuine test fixtures
-with their benchmarks or tests. Do not copy performance totals into current guides.
+All authored research belongs under this directory, grouped by subject and then
+by experiment or recorded benchmark. Keep method, source identities, findings,
+limits and useful summary tables. Active product documentation belongs with its
+crate or in `docs/`; active formal specifications and proof harnesses belong in
+`verification/`.
 
-Historical reports describe their recorded revisions. Their old paths and hashes
-do not imply that raw files or checkouts are available. Reproduce measurements
-with fresh local runs; use current documentation for new applications.
+New generated results, traces, receipts, binaries, copied source snapshots and
+archives stay untracked in ignored `tmp/` or disposable `playground/` output and
+are removed after findings are recorded. Reusable benchmark source and genuine
+test vectors belong with their benchmarks or tests.
+
+Historical reports retain their recorded revisions, paths and hashes. Those
+identities do not imply that raw files or original checkouts are still available.
+Reproduce measurements with fresh runs rather than reinterpreting old receipts.

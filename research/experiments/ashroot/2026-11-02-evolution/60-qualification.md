@@ -39,10 +39,10 @@ journal/savepoint or native rollback. Lazy primary/index rows and point lookups
 compose with ordinary Rust iterators, with hard visit caps before filtering and
 no borrowed row or resource loan crossing await.
 
-The [authoring convention](../../../../cdk-rsx/docs/ashroot/convention.md) documents purity,
+The [authoring convention](../../../../cdk-rsx/ver1/crates/cdk-rsx-ashroot/docs/convention.md) documents purity,
 immutability, ownership, full interpretation policies, custom maintenance,
 preflight versus rollback, and native failure recovery. The
-[authoring guide](../../../../cdk-rsx/docs/ashroot/authoring.md) supplies API examples. Custom unsafe
+[authoring guide](../../../../cdk-rsx/ver1/crates/cdk-rsx-ashroot/docs/authoring.md) supplies API examples. Custom unsafe
 indexes must satisfy the complete grouped-candidate and two-phase maintenance
 contract in [Definition](../../../../cdk-rsx/ver1/crates/cdk-rsx-ashroot/src/index.rs), including cross-row uniqueness;
 Rust cannot prove arbitrary callbacks are pure. Source-known checks run during

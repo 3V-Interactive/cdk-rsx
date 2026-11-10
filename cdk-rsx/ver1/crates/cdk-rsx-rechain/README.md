@@ -100,7 +100,7 @@ physical-call draining remain host responsibilities.
 Certified tips publish V3 chain hashes through the shared Reactor scheduler.
 Public fingerprints do not prove payload availability or that a redaction is
 complete. Certification trees retain IC-mandated SHA-256; application hashes and
-replay identities use BLAKE3. See [composition](../../../docs/orchestration.md#composed-certification),
+replay identities use BLAKE3. See [composition](../../../../docs/orchestration.md#composed-certification),
 [source provenance](UPSTREAM.md), and current native and actual-IC qualification
 results. Unit tests or narrow models do not establish whole-application replay or
 production confidentiality. There is no previous-format decoder or migration.

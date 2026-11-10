@@ -2,7 +2,7 @@
 
 Authorized on 7 November 2026 from factory
 `0397af611` and SDK `16bbcc1f2f4a312631cad3ce74c6b2f044d09cd3`, following
-the [Fable source review and owner qualifications](reviews/claude-foundation-20261107.md).
+the [Fable source review and owner qualifications](../../research/verification/reviews/claude-foundation-20261107.md).
 These are assignments and acceptance targets, not new proof results. The
 confirmed runtime-fix counter begins at **2**.
 

@@ -64,7 +64,7 @@ Use these families to navigate the current flat runner directory:
 | Stable leases and engine bytes | [stable_authority](../tools/stable_authority.py), [hylix_flush](../tools/hylix_flush.py), [minima_bytes](../tools/minima_bytes.py) | [Hylix](workstreams/hylix-flush-batch10.md), [Minima](workstreams/minima-bytes-batch10.md) |
 | Store access and conversion | [store_frame](../tools/store_frame.py), [store_conversion](../tools/store_conversion.py) | [Frame controls](workstreams/store-frame-batch10.md), [conversion prefix](workstreams/store-conversion-batch10.md) |
 | Migration relations and installation | [migration_values](../tools/migration_values.py), [migration_commit](../tools/migration_commit.py) | [Value relations](workstreams/migration-values-batch10.md), [installed boundary](workstreams/migration-commit-batch10.md) |
-| Other conditional consumers | [ashroot_admit](../tools/ashroot_admit.py), [tripwire_window](../tools/tripwire_window.py), [executor_registry](../tools/executor_registry.py) | Their source-specific scope notes are indexed by [batch 9](parallel-batch9.md) |
+| Other conditional consumers | [ashroot_admit](../tools/ashroot_admit.py), [tripwire_window](../tools/tripwire_window.py), [executor_registry](../tools/executor_registry.py) | Their source-specific scope notes are indexed by [batch 9](../../research/verification/qualifications/batch9.md) |
 
 The usual mapping is `tools/<name>.py`, an optional adjacent `<name>.toml`,
 `tools/test_<name>.py`, and `proofs/<component>/`. Some older families share
