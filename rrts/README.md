@@ -13,7 +13,7 @@ The host harness is shared with RRT. Other RRT example roots have not been
 ported as stable applications.
 
 Use the [RRT guide](../docs/rrt.md) for the RRts builder and shared lifecycle gate,
-[testing](../docs/rrt.md#test-and-qualify) for checks, and [engines](https://github.com/Neutrinomic/cdk-rsx/blob/ae5d3791361ff00a609ae9adf80e064ca08b14a4/docs/engines.md) for the
+[testing](../docs/rrt.md#test-and-qualify) for checks, and [engines](../cdk-rsx/docs/engines.md) for the
 Hylix boundary. [Rechain](crates/cdk-rsx-rrts-rechain/README.md) includes the
 source-bound block Reader and explicit archive storage/transfer primitives.
 Hosts supply polling, maintenance and archive provisioning; automatic fleet

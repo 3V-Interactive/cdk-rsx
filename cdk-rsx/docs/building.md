@@ -1,0 +1,143 @@
+# Build an application
+
+Install the pinned compiler once, then use the canonical manifest-based builder:
+
+```sh
+bash /path/to/cdk-rsx/ver1/tools/wasm-retain/setup.sh
+source /path/to/cdk-rsx/ver1/tools/env.sh
+python3 /path/to/cdk-rsx/ver1/tools/build-app.py \
+  --manifest-path /path/to/app/Cargo.toml \
+  --out-dir /path/to/app/artifacts --offline --locked
+```
+
+The builder requires an existing `Cargo.lock`, cached dependencies for the
+application and SDK, and Node 24 or newer for generated host runtime modules. Prepare
+those before the locked offline build. Wire resolves the published
+`ic-wire =0.7.21` crate through Cargo; no local codec fork is required.
+
+The canister library has `crate-type = ["cdylib", "rlib"]`. Its SDK root declaration
+exports one native descriptor symbol for the builder and a callable
+`wire_interface()` in the enclosing application module. That module may have any
+name or visibility. SDK crates are local path dependencies, for example:
+
+```toml
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+cdk-rsx = { path = "/path/to/cdk-rsx/ver1/crates/cdk-rsx" }
+cdk-rsx-store = { path = "/path/to/cdk-rsx/ver1/crates/cdk-rsx-store" }
+cdk-rsx-collections = { path = "/path/to/cdk-rsx/ver1/crates/cdk-rsx-collections" }
+```
+
+Follow the inline [owner, service and root examples](convention.md) for
+memory/catalog/lifecycle wiring. For a workspace manifest, select `--package`.
+Features select the application metadata graph and are passed equally to native
+descriptors and Wasm; transport DTOs must remain target-independent. Repeated
+`--features`, `--all-features` and `--no-default-features` apply to all three.
+Metadata retains dependencies for every platform so native and Wasm sources are
+covered together. Nyxus and Hylix memories share the same root and
+lifecycle; select each complete record's engine in its Memory declaration.
+Canisters default to wasm64. Select memory32 explicitly with
+`--wasm-target wasm32-unknown-unknown`; native descriptors and the Wasm tool
+still build for the host. The prepared module's profile must match the requested
+target. See [target memory profiles](runtime-memory.md#target-memory-profiles)
+for limits and retained-image separation.
+
+The builder resolves full locked offline metadata, uses checksum/content freshness,
+source-builds the pinned standard library and captures exact local package,
+configuration and generator inputs before/after compilation. This includes
+optional local dependencies enabled by the selected features, with their
+manifests, build scripts and package assets in the source archive. It creates a fresh
+native typed Wire descriptor, builds raw Wasm for the selected target, then runs `cdk-rsx-wasm prepare`,
+`inspect`, `check-wire` and client generation. Prepare always installs the checked
+native-root startup; there is no ordinary/exact-artifact fallback. Deploy the
+prepared `.wasm`, never the raw Cargo output.
+
+When a package contains earlier artifacts, benchmark results or other target
+caches, exclude those output trees with repeated `--generated-dir PATH` options,
+for example `--generated-dir /path/to/app/artifacts`,
+`--generated-dir /path/to/app/playground` and `--generated-dir /path/to/app/target`.
+These canonical paths are recorded in the
+build receipt and excluded from both source snapshots and their archives,
+including debug bundles. A generated root cannot overlap package/workspace
+manifests, Cargo configuration, Rust target source directories, build scripts or
+canonical builder helpers. Declare any needed input inside an excluded tree
+with `--source-file PATH`; it is still captured and checked. Debug bundles also
+retain Cargo-reported generated Rust used by the build.
+
+Before qualifying an endpoint, test its largest valid request with its actual
+[Wire decode limits](wire.md#limits-and-owned-values). Encoded-byte admission
+alone does not establish sufficient native visitor allowance.
+
+Outputs include the prepared and raw Wasm, Wire JSON/client codecs, memory/inspect
+metadata, raw/prepared compiler-emitted policy inventories, compiler facts,
+source archive, build receipt and SHA256SUMS. Publication
+is coordinated with output locks and the completion marker is written last.
+A failed build must not leave an older successful marker. Use separate names or
+output directories for revisions you need to retain. Do not delete live locks.
+
+The installed Wasm omits the diagnostic `name` section by default. Full names
+remain in `<app>.raw.wasm`; `<app>.origin.json` maps its exact function indices
+and bodies to the installed artifact. Canister backtraces require those matching
+host artifacts to recover full names. Pass `--keep-names` to retain names in the
+installed module at the cost of its uncompressed size. This changes no function
+body, data, export, compatibility or Wire contract. The receipt records the
+selected names policy. `--debug-artifacts` additionally retains optimized DWARF
+and source sidecars; its strict debug-only stripping check remains unchanged.
+
+Wasm builds remap source, Cargo, target and Rust-source paths in both ordinary
+and debug mode. Panic locations use these logical paths instead of embedding
+the build machine's checkout path. Existing SDK, Cargo, target and Rust-source
+prefixes retain their logical paths. Other application workspace sources use
+`/workspace`; local path dependencies outside those roots use
+`/packages/<name>-<version>`. Distinct package directories claiming the same
+logical path reject the build. Build receipts retain the actual prefix mappings;
+debug source sidecars use the same mappings.
+
+For an application named `app`, client outputs include `app.wire.ts`,
+`app.wire.runtime.mts` (the SDK semantic adapter), `app.wire.codec.mts` (the
+official TypeScript codec), and both runtime modules as `.mjs`. The builder
+uses Node's `node:module.stripTypeScriptTypes` with `mode: 'transform'`; it does
+not maintain a separate handwritten JavaScript codec. Keep the generated
+runtime and codec beside the bindings, since their imports use those filenames.
+Host tools needing only the generic runtime can export the source pair with
+`cdk-rsx-wasm wire-runtime OUTPUT_DIRECTORY` and transform it with
+`ver1/tools/wire_runtime.py --wasm-tool /path/to/cdk-rsx-wasm --out-dir OUTPUT_DIRECTORY`.
+The helper uses an already-built SDK host tool; it does not invoke Cargo.
+Runtime imports do not build or locate Cargo registry sources.
+
+Checksum freshness alone does not qualify generated source-policy constants.
+Qualification compares the outputs actually used with their declared sources
+and configuration; retain that audit with the artifact. See
+[testing](testing.md#native-and-tooling-checks) for crate-local checks and the
+boundaries they exercise.
+
+The root catalog admits the current or exact supported source representation
+before retained pointers are opened. Upgrades use management
+`wasm_memory_persistence = keep`, registered old-code transient teardown and
+explicit owner-local conversion. Drain application work and remote handlers
+before upgrading. See [lifecycle and pending work](upgrades.md#lifecycle-and-pending-work)
+for the required checks. Unknown images reject rather than reformat.
+
+KEEP admission includes the compiler/ABI class, including exact compiler flags
+and path remappings. Unqualified changes to that class reject KEEP. Build
+upgrade and diagnostic images with the same profile and debug options unless
+their exact implementation fingerprints have been explicitly
+[qualified under the same persistence contract](compatibility.md).
+`--debug-artifacts` changes the raw class even though deployed debug sections
+are stripped; debug and normal images are not implicitly compatible.
+Changing the target never converts an existing retained native heap. Start a
+fresh canister for the other architecture; do not KEEP-open its saved pointers.
+
+Ordinary builds consume only the SDK's approved compatibility index. The
+qualification tool uses `--compatibility-candidate FILE` to test a proposed
+scoped alias payload. Such outputs are labelled candidates; passing a build is
+not release approval. The detached qualification must bind the exact tested
+artifact. Approval never aliases a physical layout or application declaration.
+
+Preserve source receipts and actual IC evidence. Compare prepared
+artifact hashes when reproducing a build: matching source hashes alone do not
+establish binary identity. A changed binary needs its own
+qualification, since layout can affect charged pages even when Rust algorithms
+are unchanged.

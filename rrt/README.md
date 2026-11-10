@@ -13,7 +13,7 @@ the Hylix and ordinary-heap workloads.
 
 Use the [RRT guide](../docs/rrt.md) for builds and workspace boundaries, and
 [testing](../docs/rrt.md#test-and-qualify) for native and actual IC checks. Memory authoring
-belongs to [conventions](https://github.com/Neutrinomic/cdk-rsx/blob/ae5d3791361ff00a609ae9adf80e064ca08b14a4/docs/convention.md). Full drain is the default upgrade
+belongs to [conventions](../cdk-rsx/docs/convention.md). Full drain is the default upgrade
 policy. The [upgrade boundaries](../docs/rrt.md#workflow-evolution-and-upgrade-boundaries)
 distinguish unchanged local-work KEEP, Reactor's opt-in future-reader recovery,
 and Takt's cold typed definition conversion. The

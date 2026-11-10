@@ -8,10 +8,8 @@ import subprocess
 import sys
 from urllib.parse import unquote, urlsplit
 
-from sdk_links import SDK_REPOSITORY, SDK_REVISION
-
-
 ROOT = Path(__file__).resolve().parents[1]
+HISTORICAL_SDK_REPOSITORY = "https://github.com/Neutrinomic/cdk-rsx"
 RESEARCH_ENTRIES = (
     "research/README.md",
     "research/experiments/README.md",
@@ -42,6 +40,10 @@ def current_paths():
         ROOT / "tests/pocketic/README.md",
     ]
     paths.extend((ROOT / "docs").rglob("*.md"))
+    sdk = ROOT / "cdk-rsx"
+    paths.extend(sdk / name for name in ("README.md", "AGENTS.md", "ver1/README.md"))
+    for directory in ("docs", "ver1/crates", "ver1/tools"):
+        paths.extend((sdk / directory).rglob("*.md"))
     paths.extend(ROOT / "verification" / name for name in ("README.md", "AGENTS.md"))
     paths.extend((ROOT / "verification/docs").rglob("*.md"))
     paths.extend((ROOT / "verification/proofs").rglob("*.md"))
@@ -72,42 +74,40 @@ def current_paths():
     return paths
 
 
-def check_sdk_boundary(paths, engine):
-    """GitHub cannot follow a parent-repository file link through a gitlink."""
-    sdk_root = (ROOT / "cdk-rsx").resolve()
-    prefixes = tuple(f"{SDK_REPOSITORY}/{kind}/" for kind in ("blob", "tree"))
+def historical(path):
+    """Qualification citations retain the exact source they originally checked."""
+    return (path.is_relative_to(ROOT / 'verification/docs/reviews')
+        or path.is_relative_to(ROOT / 'verification/docs/workstreams')
+        or path == ROOT / 'verification/docs/allocator.md'
+        or path.is_relative_to(ROOT / 'verification/research/experiments')
+        or (path.is_relative_to(ROOT / 'research') and path.name != 'README.md'))
+
+
+def check_sdk_citations(paths, engine):
+    """Current SDK links are local; historical SDK citations are immutable."""
+    prefixes = tuple(f"{HISTORICAL_SDK_REPOSITORY}/{kind}/" for kind in ("blob", "tree"))
     failures = []
     for path in sorted({Path(path).resolve() for path in paths}):
         if not path.is_file() or not path.is_relative_to(ROOT):
             continue
         text = path.read_text()
-        # Qualification notes cite the exact implementation they checked.
-        # Updating the factory pin must not rewrite those historical identities.
-        historical = (path.is_relative_to(ROOT / 'verification/docs/reviews')
-            or path.is_relative_to(ROOT / 'verification/docs/workstreams')
-            or path == ROOT / 'verification/docs/allocator.md'
-            or path.is_relative_to(ROOT / 'verification/research/experiments')
-            or (path.is_relative_to(ROOT / 'research') and path.name != 'README.md'))
         for offset, target, undefined in engine.links(text):
             if undefined is not None:
                 continue
             line = text.count("\n", 0, offset) + 1
             label = f"{path.relative_to(ROOT)}:{line}"
-            local = engine.local_target(target)
-            if local is not None and (path.parent / local).resolve().is_relative_to(sdk_root):
-                failures.append(f"{label}: local target crosses the SDK submodule; use a pinned SDK repository URL: {target}")
-            elif target.startswith(prefixes):
+            if target.startswith(prefixes):
                 parts = urlsplit(target).path.split("/", 5)
-                if historical and len(parts) == 6 and re.fullmatch(r'[0-9a-f]{40}', parts[4]):
-                    found = subprocess.run(['git', '-C', str(sdk_root), 'cat-file', '-e',
+                if historical(path) and len(parts) == 6 and re.fullmatch(r'[0-9a-f]{40}', parts[4]):
+                    found = subprocess.run(['git', '-C', str(ROOT), 'cat-file', '-e',
                         parts[4] + ':' + unquote(parts[5])], stdout=subprocess.DEVNULL,
                         stderr=subprocess.DEVNULL)
                     if found.returncode:
                         failures.append(f"{label}: missing historical SDK source {target}")
-                elif len(parts) != 6 or parts[4] != SDK_REVISION:
-                    failures.append(f"{label}: SDK target must use revision {SDK_REVISION}: {target}")
-                elif not (sdk_root / unquote(parts[5])).exists():
-                    failures.append(f"{label}: missing SDK target {target}")
+                elif historical(path):
+                    failures.append(f"{label}: historical SDK target must use an exact commit: {target}")
+                else:
+                    failures.append(f"{label}: current SDK target must use a local repository link: {target}")
     for failure in failures:
         print(failure, file=sys.stderr)
     return bool(failures)
@@ -119,12 +119,12 @@ def main():
     args = parser.parse_args()
     engine_path = ROOT / "cdk-rsx/tools/check-docs.py"
     if not engine_path.is_file():
-        parser.error("Initialize the pinned SDK with git submodule update --init --recursive")
+        parser.error("Missing tracked SDK documentation checker: cdk-rsx/tools/check-docs.py")
     spec = importlib.util.spec_from_file_location("sdk_doc_links", engine_path)
     engine = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(engine)
     paths = args.files or current_paths()
-    if check_sdk_boundary(paths, engine):
+    if check_sdk_citations(paths, engine):
         return 1
     return engine.check_paths(paths, root=ROOT)
 

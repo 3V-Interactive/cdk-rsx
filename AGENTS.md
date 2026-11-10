@@ -2,17 +2,16 @@
 
 Read [README.md](README.md), the [orchestration guide](docs/rrt.md), the
 [Takt authoring guide](docs/takt-authoring.md) and each workspace's instructions
-before editing it. The SDK product is an independent Git repository
-at `cdk-rsx/`; use its [conventions](https://github.com/Neutrinomic/cdk-rsx/blob/ae5d3791361ff00a609ae9adf80e064ca08b14a4/docs/convention.md),
-[Wire contract](https://github.com/Neutrinomic/cdk-rsx/blob/ae5d3791361ff00a609ae9adf80e064ca08b14a4/docs/wire.md) and
-[upgrade rules](https://github.com/Neutrinomic/cdk-rsx/blob/ae5d3791361ff00a609ae9adf80e064ca08b14a4/docs/upgrades.md) when authoring persistent modules.
+before editing it. The SDK product lives at `cdk-rsx/` in this repository;
+use its [conventions](cdk-rsx/docs/convention.md),
+[Wire contract](cdk-rsx/docs/wire.md) and
+[upgrade rules](cdk-rsx/docs/upgrades.md) when authoring persistent modules.
 Do not edit neighboring repositories unless the task authorizes it.
 
-Clone with `git clone --recurse-submodules`; initialize existing checkouts with
-`git submodule update --init --recursive`. The factory's gitlink owns the SDK
-source pin. Follow the [SDK update workflow](README.md#clone-and-update-the-sdk)
-when changing it, including `tools/sdk_links.py` and current SDK web links in the
-same factory change. Keep historical source identities in written reports.
+Clone with ordinary `git clone`. SDK source, orchestration and test tooling share
+one commit; update them together and use local documentation links. Keep original
+SDK commits and historical source identities in written reports. The SDK's former
+branch tips are retained under `sdk-archive/` tags.
 
 This is an unreleased prototype. Replace superseded code, APIs and tests;
 do not preserve abandoned formats, compatibility readers or legacy adapters.
@@ -35,7 +34,7 @@ Source `tools/env.sh` for the SDK's pinned compiler and content freshness.
 Use one owner per target/cache and fresh artifact/result directories. Before changing sparse-checkout or resetting a
 worktree, verify that `git rev-parse --show-toplevel` equals its intended root;
 a failed `git worktree add` can leave a directory that resolves to the parent repo. Record
-both Newstack and SDK source identities; never reinterpret an old absolute-path
+the unified repository commit and exact SDK source closure; never reinterpret an old absolute-path
 receipt as a fresh build. Source relocations require metadata/import/build
 checks, not claims of unchanged measured performance.
 

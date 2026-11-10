@@ -1,0 +1,7 @@
+The binary fuse filter adapts addressing, fingerprinting and seed generation
+from FastFilter/xor_singleheader by Thomas Mueller Graf and Daniel Lemire,
+revision 5b6b321aa5c0c8ef5b5fb3145206f07f3754a0a1, under Apache License 2.0.
+https://github.com/FastFilter/xor_singleheader
+
+The Rust adaptation uses integer sizing, bounded construction and scratch,
+explicit duplicate/hash-collision rejection, and Minima-owned stable storage.

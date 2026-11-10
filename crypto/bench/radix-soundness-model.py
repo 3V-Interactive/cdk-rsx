@@ -276,7 +276,7 @@ def source_identity(root):
     git('ls-files', '--error-unmatch', '--', *SOURCE_FILES)
     return {
         'commit': git('rev-parse', 'HEAD'),
-        'SDK_gitlink': git('ls-tree', 'HEAD', 'cdk-rsx'),
+        'SDK_tree': git('rev-parse', 'HEAD:cdk-rsx'),
         'sha256': {name: sha256((root / name).read_bytes()).hexdigest() for name in SOURCE_FILES},
         'tracked_status': git('status', '--porcelain=v1', '--untracked-files=no', '--', *SOURCE_FILES),
     }
@@ -297,7 +297,7 @@ def main():
         'python': platform.python_version(),
         'source_root': str(root),
         'source_commit': before['commit'],
-        'SDK_gitlink': before['SDK_gitlink'],
+        'SDK_tree': before['SDK_tree'],
         'script_sha256': sha256(Path(__file__).read_bytes()).hexdigest(),
         'source_sha256': before['sha256'],
         'inner_exhaustive': [exhaustive_inner(p, t, m) for p, t, m in [

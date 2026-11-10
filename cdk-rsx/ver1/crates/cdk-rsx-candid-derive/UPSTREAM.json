@@ -1,0 +1,28 @@
+{
+  "package": "cdk-rsx-candid-derive",
+  "upstream": {
+    "package": "candid_derive",
+    "version": "0.10.38",
+    "commit": "10423fae0c84f6a3f13abf1042f28f2ae40ac3af",
+    "archive_sha256": "228fecfdfd310928426a71a25bc359414e827f9106665120c2cccf63bc5ab499",
+    "license": "Apache-2.0"
+  },
+  "selected_optimization_commit": "ee0667f9c45e900da62ad4934123e78959b7a6ed",
+  "reference_tree": "research/experiments/2026-10-17-candid-wasm-size/vendor/candid_derive",
+  "source_changes_from_selected_optimization": [
+    "src/derive.rs: local identifier gen renamed generated for edition 2024",
+    "src/derive.rs: remove four redundant ref pattern modifiers for edition 2024 match ergonomics"
+  ],
+  "packaging_changes": [
+    "cdk-rsx package name; original Rust crate alias",
+    "workspace edition 2024, rust-version 1.99 and license",
+    "publish disabled",
+    "new cross-codec tests and provenance"
+  ],
+  "reference_source_sha256": {
+    "src/derive.rs": "aa44713f80d4a50df55512486e827a2c19a04f8e6cf5c8ed9ef7b7ef233ef518",
+    "src/docs.rs": "9460958f6339f9e11cb7f2011083ccf3c34c866a82ce2a7a2f6596ce6af35160",
+    "src/func.rs": "9a397ba06028e011e48bd70da36f002c79ce358390e323b9d940f097b038193b",
+    "src/lib.rs": "5cdf6978e6b459714a0f62eca69ae51934c44b09e4166858813de4e28310ca19"
+  }
+}

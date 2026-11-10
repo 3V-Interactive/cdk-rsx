@@ -1,0 +1,115 @@
+use cdk_rsx_wire::typescript::{self, GenerationError};
+use serde_json::json;
+use std::{cell::Cell, collections::BTreeMap};
+
+#[test]
+fn method_bindings_keep_sdk_domains_and_have_no_frame_identity() {
+    let types = BTreeMap::from([("Amount".into(), json!({"k":"nat","check":"positive"}))]);
+    let methods = [json!({"name":"pay","mode":"update",
+        "request":{"k":"tuple","items":[{"k":"principal"},{"k":"ref","name":"Amount"}]},
+        "response":{"k":"result","ok":{"k":"int"},"err":{"k":"text"}},
+        "requestBytes":128,"responseBytes":128,"requestNodes":64,"responseNodes":64,
+        "requestDepth":16,"responseDepth":16})];
+    let called = Cell::new(false);
+    let output = typescript::generate_method_registry(
+        &types,
+        &methods,
+        "./wire-runtime.mjs",
+        &BTreeMap::new(),
+        |_| called.set(true),
+    )
+    .unwrap();
+    assert!(called.get());
+    assert!(output.contains("createMethodCodec"));
+    assert!(output.contains("export type Amount = bigint"));
+    assert!(output.contains("readonly [globalThis.Uint8Array, Amount]"));
+    assert!(output.contains("readonly ok: bigint"));
+    assert!(output.contains("positive"));
+    assert!(!output.contains("\"id\""));
+}
+
+#[test]
+fn standalone_payloads_use_the_published_payload_shape() {
+    let payloads = [
+        json!({"name":"Snapshot","schema":{"k":"tuple","items":[{"k":"nat"},{"k":"bytes"}]},
+        "bytes":128,"nodes":64,"depth":16}),
+    ];
+    let output = typescript::generate_payload_registry(
+        &BTreeMap::new(),
+        &payloads,
+        "./wire-runtime.mjs",
+        &BTreeMap::new(),
+        |_| {},
+    )
+    .unwrap();
+    assert!(output.contains("createPayloadCodec"));
+    assert!(output.contains("encode: (value: readonly [bigint, globalThis.Uint8Array])"));
+    assert!(!output.contains("encodeRequest"));
+    assert!(!output.contains("methodName"));
+}
+
+#[test]
+fn recursive_domains_validate_without_expanding_aliases() {
+    let types = BTreeMap::from([(
+        "Tree".into(),
+        json!({"k":"record","fields":[
+        {"name":"amount","value":{"k":"int"}},
+        {"name":"children","value":{"k":"list","item":{"k":"ref","name":"Tree"}}}]}),
+    )]);
+    typescript::validate_payload_schema(&types, &json!({"k":"ref","name":"Tree"})).unwrap();
+    let aliases = BTreeMap::from([("Loop".into(), json!({"k":"ref","name":"Loop"}))]);
+    assert_eq!(
+        typescript::validate_payload_schema(&aliases, &json!({"k":"ref","name":"Loop"})),
+        Err(GenerationError::Schema)
+    );
+    assert_eq!(
+        typescript::validate_payload_schema(&types, &json!({"k":"ref","name":"Missing"})),
+        Err(GenerationError::Schema)
+    );
+}
+
+#[test]
+fn identifiers_modes_and_domains_remain_checked() {
+    let payload = json!({"name":"class","schema":{"k":"nat"},"bytes":128,"nodes":16,"depth":8});
+    assert!(
+        typescript::generate_payload_registry(
+            &BTreeMap::new(),
+            &[payload],
+            "./runtime.mjs",
+            &BTreeMap::new(),
+            |_| {}
+        )
+        .is_err()
+    );
+    assert!(
+        typescript::validate_payload_schema(&BTreeMap::new(), &json!({"k":"unknown"})).is_err()
+    );
+    assert!(
+        typescript::validate_payload_schema(&BTreeMap::new(), &json!({"k":"nat","check":false}))
+            .is_err()
+    );
+    let mut node = json!({"k":"nat"});
+    for _ in 0..70 {
+        node = json!({"k":"option","item":node});
+    }
+    assert_eq!(
+        typescript::validate_payload_schema(&BTreeMap::new(), &node),
+        Err(GenerationError::Complexity)
+    );
+}
+
+#[test]
+fn own_property_aliases_and_runtime_sources_use_the_upstream_boundary() {
+    let types = BTreeMap::from([("__proto__".into(), json!({"k":"principal"}))]);
+    let output = typescript::generate_payload_registry(
+        &types,
+        &[],
+        "./runtime.mjs",
+        &BTreeMap::new(),
+        |_| {},
+    )
+    .unwrap();
+    assert!(output.contains("const $types = JSON.parse("));
+    assert!(typescript::RUNTIME.contains("from './wire-codec.mjs'"));
+    assert!(typescript::UPSTREAM_RUNTIME.contains("export function createPayloadCodec"));
+}

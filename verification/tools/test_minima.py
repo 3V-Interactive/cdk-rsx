@@ -2,6 +2,7 @@
 import os
 import io
 import json
+import subprocess
 from contextlib import ExitStack, redirect_stdout
 from types import SimpleNamespace
 from pathlib import Path
@@ -21,6 +22,40 @@ def execution(mode='fixed'):
 
 
 class MinimaWitnessAdmission(unittest.TestCase):
+    def test_source_identity_preserves_historical_and_unified_layouts(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            repo = Path(temporary)
+            def git(*args):
+                return subprocess.check_output(['git', '-C', str(repo),
+                    '-c', 'user.name=Source fixture', '-c', 'user.email=fixture@example.invalid',
+                    *args], text=True).strip()
+            git('init', '--quiet')
+            originals = {name: ('original ' + name).encode() for name in target.PATHS}
+            for name, contents in {**originals, 'ver1/Cargo.toml': b'[workspace]\n'}.items():
+                path = repo / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(contents)
+            git('add', '.')
+            git('commit', '--quiet', '-m', 'Original SDK layout')
+            original = git('rev-parse', 'HEAD')
+            sdk = repo / 'cdk-rsx'
+            sdk.mkdir()
+            (repo / 'ver1').rename(sdk / 'ver1')
+            changed = {**originals, target.PATHS[0]: b'current unified source'}
+            (sdk / target.PATHS[0]).write_bytes(changed[target.PATHS[0]])
+            git('add', '-A')
+            git('commit', '--quiet', '-m', 'Unified layout')
+            current = git('rev-parse', 'HEAD')
+            with patch.object(target, 'SDK', sdk):
+                for revision, expected, tree in (
+                        (original, originals, git('rev-parse', original + '^{tree}')),
+                        (current, changed, git('rev-parse', 'HEAD:cdk-rsx'))):
+                    with self.subTest(revision=revision):
+                        record, blobs = target.sdk_source(revision)
+                        self.assertEqual(record['commit'], revision)
+                        self.assertEqual(record['tree'], tree)
+                        self.assertEqual(blobs, expected)
+
     def test_allocator_and_metadata_substitution_requires_exact_source_bindings(self):
         source, library = owner.PRODUCT.read_text(), owner.LIB.read_text()
         owner.source_context(source, library)

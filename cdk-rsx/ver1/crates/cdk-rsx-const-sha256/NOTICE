@@ -1,0 +1,24 @@
+cdk-rsx-const-sha256
+
+Adapted from sha2-const-stable 0.1.0, commit
+ca853c8124b8bf648f0c4fca121416402434951b:
+https://github.com/cavemanloverboy/sha2-const-stable
+Originally based on Saleem Rashid's sha2-const:
+https://github.com/saleemrashid/sha2-const
+
+Upstream declared authors:
+  Saleem Rashid <dev@saleemrashid.com> (original sha2-const manifest)
+  Cavey Cool <caveycool@gmail.com> (stable fork manifest)
+  Magnetar Fields <0xMAGNETAR@proton.me> (stable fork manifest)
+Upstream declared license: MIT OR Apache-2.0, preserved by this fork.
+
+The upstream packaged/pinned LICENSE.md is empty. No upstream copyright
+notice was found or invented. LICENSE-APACHE and LICENSE-MIT supply the
+standard declared license texts from their indexed sources; the unfilled
+MIT copyright template is standard text, not a claimed holder or year.
+UPSTREAM.json records exact source and standard-license provenance.
+
+Modified in icrustmem on 2026-10-19: mechanically specialize to SHA-256,
+remove unused algorithms and the redundant digest wrapper, and substitute
+fixed shifts/OR for the ten fixed rotations. No hash algorithm, framing,
+graph traversal, schema version, digest width, or graph limit is changed.

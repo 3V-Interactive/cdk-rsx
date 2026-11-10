@@ -32,9 +32,8 @@ as though its implementation had been proved.
 
 Create branches from a recorded clean factory commit beneath ignored
 `playground/verification-<date>/<component>/`. Immediately check that
-`git rev-parse --show-toplevel` equals the intended new worktree path. Initialize
-its own SDK submodule at the factory gitlink, using the existing SDK object
-repository as a local clone/reference when useful.
+`git rev-parse --show-toplevel` equals the intended new worktree path. The SDK
+source at `cdk-rsx/` is already tracked in that worktree's unified commit.
 
 The proof runners derive paths from their own checkout. Each worktree owns its
 Cargo home, compiler target, Why3 configuration, solver cache, run directories
