@@ -1,5 +1,8 @@
-#[derive(cdk_rsx_engine_hylix::Codec, cdk_rsx_engine_hylix::HylixValue,
-    cdk_rsx_collections::hylix::OwnedRecord)]
+#[derive(
+    cdk_rsx_engine_hylix::Codec,
+    cdk_rsx_engine_hylix::HylixValue,
+    cdk_rsx_collections::hylix::OwnedRecord,
+)]
 pub(in crate::records) struct Row {
     pub(in crate::records) value: u64,
     pub(in crate::records) nested: cdk_rsx_collections::hylix::Blob,

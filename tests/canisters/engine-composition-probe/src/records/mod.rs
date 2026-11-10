@@ -13,14 +13,20 @@ fn populate(data: &mut Mem::Data, count: u64, salt: u64) {
     data.entries.clear();
     hylix::replace(&mut data.blob, Blob::new());
     for index in 0..count {
-        let nested: Vec<u8> = (0..64).map(|offset| ((index + salt + offset) % 251) as u8).collect();
-        data.entries.insert(index, Mem::Row {
-            value: value(index, salt), nested: Blob::from_slice(&nested),
-            #[cfg(not(feature = "v2"))]
-            obsolete: Blob::from_slice(b"intentionally retired during V2 conversion"),
-            #[cfg(feature = "v2")]
-            added: value(index, salt) + 5000,
-        });
+        let nested: Vec<u8> = (0..64)
+            .map(|offset| ((index + salt + offset) % 251) as u8)
+            .collect();
+        data.entries.insert(
+            index,
+            Mem::Row {
+                value: value(index, salt),
+                nested: Blob::from_slice(&nested),
+                #[cfg(not(feature = "v2"))]
+                obsolete: Blob::from_slice(b"intentionally retired during V2 conversion"),
+                #[cfg(feature = "v2")]
+                added: value(index, salt) + 5000,
+            },
+        );
     }
     let len = if salt % 2 == 0 { 100_000 } else { 6000 };
     let bytes: Vec<u8> = (0..len)
@@ -52,14 +58,21 @@ impl<A: Access> View<'_, A> {
         Ok(HylixSnapshot {
             schema: {
                 #[cfg(feature = "v2")]
-                { data.migration }
+                {
+                    data.migration
+                }
                 #[cfg(not(feature = "v2"))]
-                { 1 }
+                {
+                    1
+                }
             },
             keys,
             values,
             blob: data.blob.to_transient(),
-            carriers, nested, nested_carriers, added,
+            carriers,
+            nested,
+            nested_carriers,
+            added,
             revision: data.revision,
         })
     }

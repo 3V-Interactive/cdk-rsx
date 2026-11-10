@@ -202,6 +202,18 @@ def fake_tool(arguments, version):
             {"context": json.loads(wasm.read_text())["context"], "scope": scope,
              "raw": "a" * 64, "identity": "a" * 64}
             for scope in (f"compiler/{builder.WASM_TARGET}", "recipe/cdk-rsx-source-policy")]}))
+    elif action == "origin-map":
+        installed = Path(arguments[2])
+        raw = json.loads(wasm.read_text())
+        prepared = json.loads(installed.read_text())
+        if any(raw[key] != prepared[key] for key in ("revision", "methods")):
+            raise ValueError("origin map mixed raw and installed revisions")
+        Path(arguments[3]).write_text(json.dumps({
+            "format": "cdk-rsx-sdk-origin-v1",
+            "raw_sha256": hashlib.sha256(wasm.read_bytes()).hexdigest(),
+            "installed_sha256": hashlib.sha256(installed.read_bytes()).hexdigest(),
+            "functions": [],
+        }))
     elif action == "wire-bindings":
         output = Path(arguments[2])
         output.write_text("// generated test bindings")
@@ -210,6 +222,8 @@ def fake_tool(arguments, version):
     elif action == "check-wire":
         if json.loads(wasm.read_text())["methods"] != json.loads(Path(arguments[2]).read_text())["methods"]:
             raise ValueError("Wire methods/modes differ")
+    else:
+        raise ValueError(f"unsupported fake Wasm tool action: {action}")
     return 0
 
 
@@ -387,6 +401,10 @@ class ConcurrencyTests(unittest.TestCase):
         self.assertEqual(prepared["revision"], cfg["revision"])
         self.assertEqual(prepared["tool_version"], tool_version)
         self.assertEqual(json.loads((output / f"{name}.wire.json").read_text())["revision"], cfg["revision"])
+        origin = json.loads((output / f"{name}.origin.json").read_text())
+        self.assertEqual(origin["format"], "cdk-rsx-sdk-origin-v1")
+        self.assertEqual(origin["raw_sha256"], hashlib.sha256((output / f"{name}.raw.wasm").read_bytes()).hexdigest())
+        self.assertEqual(origin["installed_sha256"], hashlib.sha256((output / f"{name}.wasm").read_bytes()).hexdigest())
         receipt = json.loads((output / f"{name}.build.json").read_text())
         self.assertEqual(receipt["features"], ["revision-two"] if cfg["revision"] == "v2" else [])
         self.assertEqual(receipt["wasm_tool_sha256"], hashlib.sha256(stub("tool", tool_version).encode()).hexdigest())
@@ -396,7 +414,7 @@ class ConcurrencyTests(unittest.TestCase):
             "bytes": (self.root / "sdk/bin/node").stat().st_size,
             "sha256": hashlib.sha256((self.root / "sdk/bin/node").read_bytes()).hexdigest()})
         lines = (output / f"{name}.SHA256SUMS").read_text().splitlines()
-        self.assertEqual(len(lines), 19)
+        self.assertEqual(len(lines), 20)
         for line in lines:
             digest, filename = line.split("  ", 1)
             self.assertEqual(hashlib.sha256((output / filename).read_bytes()).hexdigest(), digest)

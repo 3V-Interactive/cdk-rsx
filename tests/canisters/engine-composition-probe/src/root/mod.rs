@@ -81,14 +81,20 @@ impl App {
             if store.root_contract()? == memory::v1::Memory::CONTRACT {
                 let preliminary = store.open(&memory::v1::KEY)?;
                 preliminary.read(|scope, root| {
-                    let child = root.children(scope, &memory::v1::KEY)?.payloads.reference(scope)?
+                    let child = root
+                        .children(scope, &memory::v1::KEY)?
+                        .payloads
+                        .reference(scope)?
                         .ok_or(Error::NotInstalled)?;
                     payloads::descriptor_v1(scope, child)
                 })?
             } else {
                 let preliminary = store.open(&Mem::KEY)?;
                 preliminary.read(|scope, root| {
-                    let child = root.children(scope, &Mem::KEY)?.payloads.reference(scope)?
+                    let child = root
+                        .children(scope, &Mem::KEY)?
+                        .payloads
+                        .reference(scope)?
                         .ok_or(Error::NotInstalled)?;
                     payloads::descriptor(scope, child)
                 })?
@@ -119,7 +125,9 @@ impl App {
             use cdk_rsx_store::ModuleMemory;
             if store.root_contract()? == memory::v1::Memory::CONTRACT {
                 memory::v2::upgrade(store.open(&memory::v1::KEY)?)?
-            } else { store.open(&Mem::KEY)? }
+            } else {
+                store.open(&Mem::KEY)?
+            }
         };
         #[cfg(not(feature = "v2"))]
         let actor = store.open(&Mem::KEY)?;

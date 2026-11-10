@@ -18,7 +18,7 @@ struct Manual {
     score: u64,
 }
 #[test]
-fn portable_record_forwards_serde_attributes_without_changing_engine_encoding() {
+fn portable_record_forwards_serde_attributes() {
     let actual = Record { score: 300 };
     let expected = Manual { score: 300 };
     let wire = encode(&actual, DEFAULT_LIMITS).unwrap();
@@ -28,8 +28,14 @@ fn portable_record_forwards_serde_attributes_without_changing_engine_encoding() 
     let mut b = Registry::default();
     assert_eq!(Record::wire_type(&mut a), Manual::wire_type(&mut b));
     assert_eq!(a.types, b.types);
+}
+
+#[cfg(feature = "mixed")]
+#[test]
+fn portable_record_preserves_hylix_encoding() {
     // The row's Hylix codec remains fixed little-endian, independent of Wire.
     use cdk_rsx_engine_hylix::Codec;
+    let actual = Record { score: 300 };
     let mut stable = vec![0; Record::SIZE];
     actual.encode(&mut stable);
     assert_eq!(stable, 300u64.to_le_bytes());

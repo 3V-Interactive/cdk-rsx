@@ -22,10 +22,23 @@ pub(crate) fn upgrade<'s>(
     upgrade: &cdk_rsx_store::Upgrade<'s>,
     source: cdk_rsx_store::Detached<'s, super::v1::Memory>,
 ) -> cdk_rsx_store::Result<cdk_rsx_store::Detached<'s, Memory>> {
-    upgrade.convert(source, &super::v1::KEY, &KEY, |_, old| Ok(Data {
-        arena: old.arena, values: old.values, slots: old.slots,
-        current: old.current, previous: old.previous,
-        initialized: old.initialized, has_previous: old.has_previous,
-        revision: old.revision, migration: 2,
-    }), |_, (), ()| Ok(()))
+    upgrade.convert(
+        source,
+        &super::v1::KEY,
+        &KEY,
+        |_, old| {
+            Ok(Data {
+                arena: old.arena,
+                values: old.values,
+                slots: old.slots,
+                current: old.current,
+                previous: old.previous,
+                initialized: old.initialized,
+                has_previous: old.has_previous,
+                revision: old.revision,
+                migration: 2,
+            })
+        },
+        |_, (), ()| Ok(()),
+    )
 }
