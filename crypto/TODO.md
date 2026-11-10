@@ -304,5 +304,5 @@ validation and implicit-rejection behavior.
 - [ ] Report Wasm size, scratch/live/peak memory and exact source/binary pins.
 - [ ] Keep only measured winners as defaults; preserve rejected experiments.
 
-Runtime changes to the shared SDK require matched RRT/RRts regression checks.
+Runtime changes to the shared SDK require matched RRT Heavy16 regression checks.
 Algorithm-local work must not silently change the SDK allocator or runtime.

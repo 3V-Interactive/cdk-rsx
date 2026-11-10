@@ -9,6 +9,13 @@ except the main `cdk-rsx` facade. `ic-wire` is a published registry dependency.
 | Crate | Responsibility | Kind and consumers |
 | --- | --- | --- |
 | `cdk-rsx` | Application endpoints, calls and root lifecycle | Runtime facade for applications |
+| `reactor` | Durable ordered delivery, fair scheduling and callback admission | Optional Nyxus orchestration runtime |
+| `rechain` | Typed reducers, history, replay and certification | Optional Nyxus orchestration runtime |
+| `takt` | Durable workflows, coordination and uncertainty | Optional Nyxus orchestration runtime |
+| `takt-derive` | Progress payload metadata | Host proc macros reexported by Takt |
+| `takt-generator` | Workflow JSON validation, generation and source maps | Build library and host CLI |
+| `common` | Shared orchestration bounds and semantic types | Runtime support |
+| `dcid` | Canonical principal/object identifier encoding | Optional identifier helper |
 | `sys` | Low-level IC system bindings | Runtime, executor and timers |
 | `executor` | Async tasks, callbacks and transient teardown | Runtime shared by SDK, Store and timers |
 | `timers` | Timer scheduling and cancellation | Runtime used by applications and schedulers |

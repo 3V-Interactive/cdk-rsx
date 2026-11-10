@@ -66,11 +66,10 @@ def current_paths():
     paths.extend((ROOT / "tests/canisters").glob("*/README.md"))
     paths.extend((ROOT / "tests/authoring/fixtures").glob("*/README.md"))
     paths.extend(ROOT / name for name in RESEARCH_ENTRIES)
-    for name in ("rrt", "rrts", "hrrt"):
-        workspace = ROOT / name
-        paths.extend((workspace / "README.md", workspace / "AGENTS.md"))
-        for pattern in WORKSPACE_GUIDES:
-            paths.extend(workspace.glob(pattern))
+    paths.extend(ROOT / name for name in (
+        "bench/rrt/AGENTS.md", "tests/rrt-chat/README.md",
+        "bench/rrt/controls/motoko/README.md",
+    ))
     return paths
 
 

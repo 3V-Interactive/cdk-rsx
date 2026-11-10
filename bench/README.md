@@ -29,7 +29,7 @@ repository root with `source tools/env.sh`.
 | [reference](reference/) | Imported Motoko reference sources, harnesses and measured samples |
 
 The previous encoded Store benchmark executables are removed. Current complete
-workload runners live in [rrt/tools](../rrt/tools/); current collection operation
+workload runners live in [RRT Heavy16](rrt/README.md); current collection operation
 matrices still need fresh qualification. Historical measurements and build
 captures are in the [archive](../research/archive/benchmarks/README.md), with
 attempts explained in [experiments](../research/experiments/README.md).

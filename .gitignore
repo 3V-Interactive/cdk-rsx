@@ -12,8 +12,6 @@ node_modules/
 .cdk-rsx-build-locks/
 .cdk-rsx-build-*/
 .dfx/
-/rrt/bench/chat-rsx/build/
-/rrt/bench/fourcans-rsx/build/
 
 # Generated binaries and packaged build snapshots. Keep source and lockfiles.
 *.wasm
@@ -95,7 +93,6 @@ credentials.json
 /bench/reference/mo-fast-collections/**/build.json
 /bench/reference/mo-fast-collections/**/provenance.json
 /bench/four-way/upstream/evidence/
-/hrrt/qualification/
 /crypto/algo/batch/tests/evidence/
 /crypto/algo/curves/vendor/curve25519-dalek/tools/x25519-field/r11/*receipt.json
 /crypto/algo/curves/vendor/curve25519-dalek/tools/x25519-field/r11/inversion-proof.json

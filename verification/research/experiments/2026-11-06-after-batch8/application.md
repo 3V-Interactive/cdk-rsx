@@ -25,9 +25,9 @@ native tests and actual-IC qualification remain different kinds of evidence.
 | Tripwire | [Window/source contracts][window], compiler-enforced source lifetimes, nested/list/partial-copy/origin tests | Actual checked offset arithmetic, byte/source origin, initialization/publication, UTF-8 and generated layout/list refinement |
 | Fixed values / FixedVec | [Fixed codecs][fixed] and [indexed vector][fixedvec] have compile-time width checks and collection tests | Encoding round trip, exact nonstraddling address calculation, initialized occupancy and owner-scoped publication across growth/pop |
 | Executor | [Generation-checked method registry][registry], task/callback/query/recovery lifecycle source and crate-local tests | Registry invariant, exact handle/task consumption, stale-wakeup behavior and destructor/reentrancy/cleanup refinement |
-| Reactor | [Shared scheduler](../../../../rrt/crates/cdk-rsx-reactor/src/scheduler.rs), delivery implementation and [native test source](../../../../rrt/crates/cdk-rsx-reactor/src/tests.rs); separately recorded workload/IC qualification | Exact permit/debt accounting, admitted receive prefix, retained retry bytes, cursor monotonicity, fairness under explicit host progress assumptions |
-| Rechain | [Reader](../../../../rrt/crates/cdk-rsx-rechain/src/reader/mod.rs), archive/replay/certification implementations and tests | Validated original prefix before callbacks, exact acknowledged cursor/release, saved-request preservation, reducer/history atomicity and commitment/certification correspondence |
-| Takt | [Engine](../../../../rrt/crates/cdk-rsx-takt/src/engine.rs), typed generated definitions, durable state and tests | Same-execution logical/physical accounting, attempt fences, timeout uncertainty, exact retries, joins and admitted cold conversion |
+| Reactor | [Shared scheduler](https://github.com/Neutrinomic/cdk-rsx-harness/blob/287cd3a360a6cd4c4bacef11ee748651e940da8f/rrt/crates/cdk-rsx-reactor/src/scheduler.rs), delivery implementation and [native test source](https://github.com/Neutrinomic/cdk-rsx-harness/blob/287cd3a360a6cd4c4bacef11ee748651e940da8f/rrt/crates/cdk-rsx-reactor/src/tests.rs); separately recorded workload/IC qualification | Exact permit/debt accounting, admitted receive prefix, retained retry bytes, cursor monotonicity, fairness under explicit host progress assumptions |
+| Rechain | [Reader](https://github.com/Neutrinomic/cdk-rsx-harness/blob/287cd3a360a6cd4c4bacef11ee748651e940da8f/rrt/crates/cdk-rsx-rechain/src/reader/mod.rs), archive/replay/certification implementations and tests | Validated original prefix before callbacks, exact acknowledged cursor/release, saved-request preservation, reducer/history atomicity and commitment/certification correspondence |
+| Takt | [Engine](https://github.com/Neutrinomic/cdk-rsx-harness/blob/287cd3a360a6cd4c4bacef11ee748651e940da8f/rrt/crates/cdk-rsx-takt/src/engine.rs), typed generated definitions, durable state and tests | Same-execution logical/physical accounting, attempt fences, timeout uncertainty, exact retries, joins and admitted cold conversion |
 
 The current `verification/proofs/` and ordinary verification-runner inventory
 contains an Ashroot family, but no dedicated Wire, Tripwire, FixedVec, executor,
@@ -182,7 +182,7 @@ later consumers. Same database gate and snapshot must cover planning and commit.
 
 ### U5 — Rechain validated acknowledgement before prefix release
 
-Source: archive [`Coordinator::finish`](../../../../rrt/crates/cdk-rsx-rechain/src/archive/coordinator/mod.rs)
+Source: archive [`Coordinator::finish`](https://github.com/Neutrinomic/cdk-rsx-harness/blob/287cd3a360a6cd4c4bacef11ee748651e940da8f/rrt/crates/cdk-rsx-rechain/src/archive/coordinator/mod.rs)
 (409–509), especially saved-request decoding/prefix costs, all acknowledgement
 checks at 435–460 and the later release at 469. Existing archive test fixtures
 exercise this path; no archive theorem is currently exported.
@@ -209,7 +209,7 @@ translation is blocked, retain the smaller explicitly conditional check and
 native full-function complement; do not claim persistent release correctness.
 
 The Reader is a separate next consumer:
-[`View::apply`](../../../../rrt/crates/cdk-rsx-rechain/src/reader/mod.rs)
+[`View::apply`](https://github.com/Neutrinomic/cdk-rsx-harness/blob/287cd3a360a6cd4c4bacef11ee748651e940da8f/rrt/crates/cdk-rsx-rechain/src/reader/mod.rs)
 (526–638) checks poll identity/generation and draining, validates and decodes the
 whole contiguous original prefix before the application callback, then advances
 exactly the acknowledged prefix/hash and consumes generation even on zero

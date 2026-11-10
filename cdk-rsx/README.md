@@ -10,6 +10,9 @@ follow [building](docs/building.md), the inline examples in
 [memory conventions](docs/convention.md), [engine selection](docs/engines.md),
 and [upgrade rules](docs/upgrades.md).
 
+[Reactor, Rechain and Takt](docs/orchestration.md) provide durable delivery,
+certified/replayable history and typed workflows as separate SDK crates.
+
 [Tripwire](docs/tripwire.md) provides header-first endpoints that fetch selected
 parts of large requests into reusable buffers.
 

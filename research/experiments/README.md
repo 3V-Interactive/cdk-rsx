@@ -5,7 +5,7 @@ including rejected, incomplete and superseded work. Titles are historical;
 words such as ‘current’ or ‘selected’ apply to the recorded revision.
 
 Use [SDK documentation](../../cdk-rsx/docs/README.md) and the
-[orchestration guide](../../docs/rrt.md) for today's implementation. The
+[orchestration guide](../../cdk-rsx/docs/orchestration.md) for today's implementation. The
 [benchmark catalog](../benchmarks/README.md) selects recorded results.
 Generated run output is not versioned. Historical paths and hashes do not
 establish that raw files or a runnable checkout are still available.
@@ -30,6 +30,7 @@ directory with a README stating method, source identity, result and limits.
 | [hrrt](hrrt) | hrrt |
 | [early-store](early-store) | early store |
 | [design-reviews](design-reviews/README.md) | Historical research supporting the persistence kernel |
+| [2026-11-10-rrt-layout](2026-11-10-rrt-layout/README.md) | CDK orchestration crates and the RRT benchmark |
 | [2026-11-08-native-fuzz-long-campaign](2026-11-08-native-fuzz-long-campaign/README.md) | Eight-hour native fuzz campaign |
 | [2026-11-03-ashroot-scale](2026-11-03-ashroot-scale/README.md) | Ashroot schema and public API size |
 | [2026-11-03-ashroot-profile](2026-11-03-ashroot-profile/README.md) | Ashroot instruction profiling and optimization round |

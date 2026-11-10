@@ -111,7 +111,7 @@ Its regression rejects retargeting even to an identical-content directory.
 The final fresh pair was independently authenticated after that repair. The
 integration owner's final 14 source/receipt tests pass in 20.330 seconds.
 
-The [RRT workspace](../../../rrt/Cargo.toml), chat/fourcans manifests and RRT lock
+The [RRT workspace](https://github.com/Neutrinomic/cdk-rsx-harness/blob/287cd3a360a6cd4c4bacef11ee748651e940da8f/rrt/Cargo.toml), chat/fourcans manifests and RRT lock
 have no Minima package. Nyxus and the Hylix engine do not depend on Minima;
 Minima depends on Nyxus in the other direction. Thus this exact candidate does
 not change a reachable RRT/chat/Heavy16/Nyxus allocator path or its policy inputs.

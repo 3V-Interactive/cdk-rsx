@@ -188,14 +188,14 @@ large stable-data migration/cost bounds remain separate application choices.
 ## Protocol/runtime and algorithm follow-ups
 
 Small source-linked leaves can proceed independently, without claiming durable
-workflow correctness. [Reactor PhysicalDisposition](../../../../rrt/crates/cdk-rsx-reactor/src/ic.rs)
+workflow correctness. [Reactor PhysicalDisposition](https://github.com/Neutrinomic/cdk-rsx-harness/blob/287cd3a360a6cd4c4bacef11ee748651e940da8f/rrt/crates/cdk-rsx-reactor/src/ic.rs)
 (22–58) distinguishes physical debt retirement from business acknowledgement;
 `ExchangeGuard::finish`/Drop (503–524) is a later exact-completion consumer.
 Do not turn an unknown outcome into proof that no remote effect may occur.
 
-[Rechain Reader::accept](../../../../rrt/crates/cdk-rsx-rechain/src/reader/mod.rs)
+[Rechain Reader::accept](https://github.com/Neutrinomic/cdk-rsx-harness/blob/287cd3a360a6cd4c4bacef11ee748651e940da8f/rrt/crates/cdk-rsx-rechain/src/reader/mod.rs)
 (316 onward) accounts an actual outstanding request before response processing;
-[archive Coordinator::finish](../../../../rrt/crates/cdk-rsx-rechain/src/archive/coordinator/mod.rs)
+[archive Coordinator::finish](https://github.com/Neutrinomic/cdk-rsx-harness/blob/287cd3a360a6cd4c4bacef11ee748651e940da8f/rrt/crates/cdk-rsx-rechain/src/archive/coordinator/mod.rs)
 (409 onward) validates an accepted prefix before local release. These are
 promising future replay/accounting invariants, conditional on storage, exact
 saved bytes and cryptographic assumptions. Takt scheduling/fairness, logical and

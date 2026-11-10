@@ -2,7 +2,7 @@
 
 For the implemented system, start with the
 [SDK documentation](../cdk-rsx/docs/README.md) and Newstack's
-[orchestration guide](../docs/rrt.md).
+[orchestration guide](../cdk-rsx/docs/orchestration.md).
 Research records what we investigated; an experiment's API or conclusion may have
 been superseded.
 
