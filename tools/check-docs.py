@@ -100,6 +100,35 @@ def check_sdk_citations(paths, engine):
     return bool(failures)
 
 
+def check_authored_targets(paths, engine):
+    """Local caches and empty leftover directories must not hide clone failures."""
+    names = subprocess.check_output([
+        "git", "ls-files", "--cached", "--others", "--exclude-standard", "-z",
+    ], cwd=ROOT).decode().split("\0")
+    files = {(ROOT / name).resolve() for name in names
+             if name and (ROOT / name).is_file()}
+    directories = {ROOT.resolve()}
+    for path in files:
+        if path.is_relative_to(ROOT):
+            directories.update(parent for parent in path.parents if parent.is_relative_to(ROOT))
+    failures = []
+    for path in sorted({Path(path).resolve() for path in paths}):
+        if not path.is_file() or not path.is_relative_to(ROOT):
+            continue
+        source = path.read_text()
+        for offset, target, undefined in engine.links(source):
+            local = engine.local_target(target) if undefined is None else None
+            if local is None:
+                continue
+            destination = (path.parent / local).resolve()
+            if destination.exists() and destination not in files and destination not in directories:
+                line = source.count("\n", 0, offset) + 1
+                failures.append(f"{path.relative_to(ROOT)}:{line}: local target has no authored source: {target}")
+    for failure in failures:
+        print(failure, file=sys.stderr)
+    return bool(failures)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("files", nargs="*", type=Path, help="check these Markdown files instead of current guides and navigation")
@@ -111,7 +140,9 @@ def main():
     engine = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(engine)
     paths = args.files or current_paths()
-    if check_sdk_citations(paths, engine):
+    failed = check_sdk_citations(paths, engine)
+    failed |= check_authored_targets(paths, engine)
+    if failed:
         return 1
     return engine.check_paths(paths, root=ROOT)
 

@@ -68,6 +68,6 @@ Historical checkpoints remain in the [original parallel report](../research/veri
 [batches 6](../research/verification/qualifications/batch6.md), [7](../research/verification/qualifications/batch7.md),
 [8](../research/verification/qualifications/batch8.md), [9](../research/verification/qualifications/batch9.md),
 [10](../research/verification/qualifications/batch10.md), [11](../research/verification/qualifications/batch11.md) and
-[12](../research/verification/qualifications/batch12.md) and [13](../research/verification/qualifications/batch13.md). [Review notes](docs/reviews/) and
+[12](../research/verification/qualifications/batch12.md) and [13](../research/verification/qualifications/batch13.md). [Review notes](../research/verification/reviews/) and
 [dated research](../research/verification/README.md) retain their recorded identities; deleted
 raw-output paths do not qualify a new run.

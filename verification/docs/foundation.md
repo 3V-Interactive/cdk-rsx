@@ -30,7 +30,7 @@ Earlier development history belongs to the [original report](../../research/veri
 [8](../../research/verification/qualifications/batch8.md) and [9](../../research/verification/qualifications/batch9.md). They preserve original SDK,
 factory, tool and producer identities, including SDK409 runs and superseded
 experiments. [Dated research](../../research/verification/README.md) and
-[independent reviews](reviews/) explain the decisions. The current map below
+[independent reviews](../../research/verification/reviews/) explain the decisions. The current map below
 combines those ingredients with the scoped additions from later batches.
 
 The [tenth batch](../../research/verification/qualifications/batch10.md) advances eight memory/migration handoffs
