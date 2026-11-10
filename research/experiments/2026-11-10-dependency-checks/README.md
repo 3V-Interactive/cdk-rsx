@@ -94,3 +94,9 @@ A read-only diagnostic audit of the original f4 Heavy16 data, using the correcte
 auditor, verified 44,272 trace rows, 594,000 steps and zero errors. Original
 receipts were not modified, and this diagnostic is not a fresh build or a
 measurement of the final harness revision. Fresh execution remains distinct.
+
+At `05e413ee2a4b805fcc5a79ee51cfdda85eebce85`, all 24 selected local tasks
+passed on clean source. The [hosted control](https://github.com/Neutrinomic/cdk-rsx-harness/actions/runs/42917231276)
+passed all four performance screens and 13 RRT lifecycle cases; its four-subnet
+case reached the 240-second test deadline on a cold two-core worker. That case's
+deadline is now 600 seconds. Work, virtual time and assertions are unchanged.
