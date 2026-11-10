@@ -4,7 +4,7 @@ import {createHash} from 'node:crypto';
 import {spawnSync} from 'node:child_process';
 import {createReadStream} from 'node:fs';
 import {resolve} from 'node:path';
-import {pathToFileURL} from 'node:url';
+import {fileURLToPath, pathToFileURL} from 'node:url';
 import {flagValue, instructionBudget, checkWasm, reserveResults, selectBlockVerifier} from '../support/run-io.mjs';
 import {Principal} from '@icp-sdk/core/principal';
 import {getBlocks, getTipCertificate, hashBlock, verifyTipCertificate} from '../support/rechain-client.mjs';
@@ -21,6 +21,7 @@ import {verifyBuild} from '../../../tests/pocketic/verify-build.mjs';
 import {resources} from '../../../tests/pocketic/resources.mjs';
 import {instructionProfiles, profileDelta} from '../../../tests/pocketic/instruction-profile.mjs';
 import {startNativeMemoryTrace} from '../../../tests/pocketic/native-memory-trace.mjs';
+import {runtimeSourceUrls} from '../../../tests/pocketic/wire-runtime.mjs';
 
 const get = (key, fallback) => flagValue(process.argv, key, fallback);
 const loads = get('loads', '1,8,32').split(',').map(Number);
@@ -92,8 +93,8 @@ const pageMetadata = build.pageProfile?.metadata ?? null;
 const wasmSha256 = await hashFile(new URL('reactor_cell.wasm', buildDirectory));
 checkWasm(process.argv, wasmSha256);
 assert.equal(build.wasmSha256 ?? build.outputs?.find(f => f.path.endsWith('.wasm'))?.sha256, wasmSha256, 'Build provenance must match the measured Wasm');
-const harness = await Promise.all(['benchmark','support','session','load','report','profile','runtime-metrics','maintenance-tail','page-profile'].map(async name => {const path=new URL(`./${name}.mjs`,import.meta.url).pathname;const bytes=await readFile(path);return {path,bytes:bytes.length,sha256:createHash('sha256').update(bytes).digest('hex'),source:bytes.toString('utf8')}}));
-for (const relative of ['../../../tests/pocketic/native-memory-trace.mjs',
+const harness = await Promise.all(['benchmark','support','session','load','report','profile','runtime-metrics','maintenance-tail','page-profile'].map(async name => {const path=fileURLToPath(new URL(`./${name}.mjs`,import.meta.url));const bytes=await readFile(path);return {path,bytes:bytes.length,sha256:createHash('sha256').update(bytes).digest('hex'),source:bytes.toString('utf8')}}));
+for (const url of [...['../../../tests/pocketic/native-memory-trace.mjs',
   '../../../tests/pocketic/verify-build.mjs',
   '../../../tests/pocketic/package.json',
   '../../../tests/pocketic/package-lock.json',
@@ -103,8 +104,8 @@ for (const relative of ['../../../tests/pocketic/native-memory-trace.mjs',
   '../../../tests/pocketic/strict-tick.mjs',
   '../../../tests/pocketic/instruction-profile.mjs',
   '../../../tests/pocketic/reactor-wire.mjs', '../../../tests/pocketic/wire-client.mjs',
-  '../../../tests/pocketic/wire-runtime.mjs', '../../../tests/pocketic/.generated/wire-runtime.mjs', '../../../tests/pocketic/.generated/wire-codec.mjs']) {
-  const path = new URL(relative, import.meta.url).pathname, bytes = await readFile(path);
+  '../../../tests/pocketic/wire-runtime.mjs'].map(relative => new URL(relative, import.meta.url)), ...runtimeSourceUrls]) {
+  const path = fileURLToPath(url), bytes = await readFile(path);
   harness.push({path, bytes: bytes.length, sha256: createHash('sha256').update(bytes).digest('hex'), source: bytes.toString('utf8')});
 }
 const manifest = {

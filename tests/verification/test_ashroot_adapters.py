@@ -1,4 +1,5 @@
 """Synthetic admission records are never verifier or application evidence."""
+from unit_fixtures import synthetic_kani_environment
 from pathlib import Path
 from unittest.mock import patch
 from contextlib import ExitStack
@@ -7,6 +8,7 @@ import ashroot_adapters as g
 
 class Admission(unittest.TestCase):
  def setUp(self):
+  self.enterContext(patch.object(g.kani, "environment", return_value=synthetic_kani_environment(g.kani)))
   self.temp=tempfile.TemporaryDirectory(prefix='ashroot-adapters-admission-',dir=g.kani.TEMP);self.addCleanup(self.temp.cleanup);self.out=Path(self.temp.name)
   self.enterContext(patch.dict(g.kani.EXPECTED_HARNESSES));self.enterContext(patch.dict(g.kani.NEGATIVE_CONTROLS));g.register()
  def report(self,suite):

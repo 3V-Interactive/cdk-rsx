@@ -221,6 +221,10 @@ class ModelControlSupport(unittest.TestCase):
                 self.assertIn('if bits <= 0 || 64 < bits { 1 }', staged)
                 self.assertIn('((value as u128 + 31) / 32) as usize', staged)
                 return SimpleNamespace(returncode=0)
+            tool = temp / 'synthetic-tool'
+            (tool / 'bin').mkdir(parents=True)
+            (tool / 'bin/cargo-creusot').write_text('synthetic launcher; subprocess below is mocked\n')
+            mocks.enter_context(patch.object(creusot, 'TOOL', tool))
             mocks.enter_context(patch.object(creusot, 'TEMP', temp))
             mocks.enter_context(patch.object(creusot, 'validate_source'))
             mocks.enter_context(patch.object(creusot, 'validate_binaries', return_value={'fixture': 'pinned'}))

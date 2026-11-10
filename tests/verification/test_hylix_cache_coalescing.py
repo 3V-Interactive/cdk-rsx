@@ -1,4 +1,5 @@
 """Admission tests only; synthetic reports supply no runtime proof evidence."""
+from unit_fixtures import synthetic_kani_environment
 from pathlib import Path
 from unittest.mock import patch
 import copy, tempfile, unittest
@@ -7,6 +8,7 @@ import hylix_cache_coalescing as h
 
 class CacheCoalescingAdmission(unittest.TestCase):
     def setUp(self):
+        self.enterContext(patch.object(h.kani, "environment", return_value=synthetic_kani_environment(h.kani)))
         self.enterContext(patch.dict(h.kani.EXPECTED_HARNESSES));self.enterContext(patch.dict(h.kani.NEGATIVE_CONTROLS));h.register()
         self.temp=tempfile.TemporaryDirectory(dir=h.kani.TEMP);self.addCleanup(self.temp.cleanup);self.out=Path(self.temp.name)
 

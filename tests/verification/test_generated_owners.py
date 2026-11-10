@@ -1,4 +1,5 @@
 """Synthetic admission tests; these records are never verifier evidence."""
+from unit_fixtures import synthetic_kani_environment
 from contextlib import ExitStack
 import hashlib
 import copy
@@ -14,6 +15,7 @@ import generated_owners as g
 
 class Admission(unittest.TestCase):
  def setUp(self):
+  self.enterContext(patch.object(g.kani, "environment", return_value=synthetic_kani_environment(g.kani)))
   self.temp=tempfile.TemporaryDirectory(prefix='generated-owners-admission-',dir=g.kani.TEMP)
   self.addCleanup(self.temp.cleanup);self.out=Path(self.temp.name)
   canonical=g.native_staged()

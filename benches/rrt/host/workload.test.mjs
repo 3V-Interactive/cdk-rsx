@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
+import {isDeepStrictEqual} from 'node:util';
 import {Principal} from '@icp-sdk/core/principal';
 import {assertReactorUnauthorized} from '../../../tests/pocketic/reactor-wire.mjs';
 import {getBlocks, relayMemos} from '../support/rechain-client.mjs';
@@ -13,6 +14,23 @@ const cross = withPocketIc(test, options(true), 240_000);
 async function enableTracing(cells, selectedKinds) {
   for (const cell of cells) for (const kind of selectedKinds) {
     assert.equal(await cell.actor.setWorkflowTracing(variant(kind), true), true);
+  }
+}
+
+function checkCompletedTrace(report, count) {
+  const execution = report.snapshot.execution, events = report.history.some.events;
+  assert.equal(execution.status.tag, 'Succeeded');
+  assert.equal(execution.visitsTruncated, false);
+  assert.deepEqual(execution.current, []);
+  assert.deepEqual(execution.progress, [], 'Compact traces retain no historical step mapping');
+  assert.equal(execution.visits.length, count);
+  assert.equal(new Set(execution.visits.map(visit => visit.id)).size, count);
+  for (const visit of execution.visits) {
+    assert.equal(visit.status.tag, 'Completed');
+    assert.equal(visit.nodeId, null);
+    const entered = events.find(event => event.sequence === visit.id);
+    assert.equal(entered?.kind.tag, 'Entered');
+    assert.deepEqual(visit.key, entered.key.some);
   }
 }
 
@@ -66,7 +84,7 @@ check('heavy graphs join twelve selector replies into one block and preserve the
   const parallel = await snapshot(cells[0], 'Fanout', fanout);
   const calls = parallel.snapshot.graph.some.states.filter(n => /^Call\d+$/.test(n.stableId));
   assert.equal(calls.length, 12);
-  assert.equal(parallel.snapshot.execution.visits.filter(v => calls.some(n => n.id === v.nodeId?.some) && v.status.tag === 'Completed').length, 12);
+  checkCompletedTrace(parallel, 39);
 
   const relay = expectVariant(await cells[0].actor.start(variant('Relay'), args(cells, 0, 901)), 'ok');
   ({rows} = await drive(pic, cells));
@@ -152,13 +170,10 @@ check('four cells run five generated graphs, all five actions, typed joins and b
   for (const kind of kinds) {
     const r = receipts.find(x => x.cell === 0 && x.kind === kind);
     const report = await capture(cells[0], kind, r.id, kind.toLowerCase() + '-completed');
-    const completed = report.snapshot.execution.progress.reduce((n, progress) => n + progress.completed, 0n);
-    assert.equal(completed, {Local: 3n, Parallel: 9n, Sequence: 5n, Scheduled: 4n, Child: 5n}[kind]);
+    checkCompletedTrace(report, {Local: 3, Parallel: 9, Sequence: 5, Scheduled: 4, Child: 5}[kind]);
     if (kind === 'Parallel') {
-      const ids = report.snapshot.graph.some.states.filter(n => ['Reserve', 'Deliver'].includes(n.stableId)).map(n => n.id);
-      const nodes = report.snapshot.execution.visits.filter(v => ids.includes(v.nodeId?.some));
-      assert.equal(nodes.length, 2);
-      assert.ok(nodes.every(v => v.status.tag === 'Completed'));
+      const calls = report.snapshot.graph.some.states.filter(n => ['Reserve', 'Deliver'].includes(n.stableId));
+      assert.equal(calls.length, 2);
     }
   }
   // Business completion may precede Rechain's coalesced tip publication by
@@ -266,14 +281,14 @@ cross('the same graphs work across four application subnets and preserve the ori
   await capture(cells[0], 'Child', parent.id, 'cross-subnet-child');
 });
 
-check('stopping a child peer does not block unrelated peers; upgrade keeps its exact event wait and deadline', async pic => {
+check('stopping a child peer preserves fairness; pending KEEP is rejected and drained KEEP preserves the completed wait', async pic => {
   const cells = await group(pic);
   await enableTracing([cells[0]], ['Child']);
   const [a, , , d] = cells;
   const id = expectVariant(await a.actor.start(variant('Child'), args(cells, 0, 42, {delayMillis: 20000n})), 'ok');
   await drive(pic, cells, rows => rows[3].pending === 1n && rows[0].eventWaits === 1n && rows.every(r => r.transport.activeCalls === 0n));
   const saved = await snapshot(a, 'Child', id);
-  const wait = saved.snapshot.execution.visits.find(v => v.nodeId?.some === saved.snapshot.graph.some.states.find(n => n.stableId === 'AwaitBlock').id);
+  const wait = saved.snapshot.execution.current.find(v => v.nodeId?.some === saved.snapshot.graph.some.states.find(n => n.stableId === 'AwaitBlock').id);
   assert.ok(wait.status.tag === 'Waiting');
   await capture(a, 'Child', id, 'child-waiting');
   await pic.stopCanister({canisterId: d.canisterId});
@@ -281,18 +296,28 @@ check('stopping a child peer does not block unrelated peers; upgrade keeps its e
   const other = expectVariant(await a.actor.start(variant('Parallel'), args(cells, 0, 43)), 'ok');
   await drive(pic, cells.slice(0, 3), rows => rows[0].counts.close === 1n && rows[0].pending === 1n && rows.every(r => r.transport.activeCalls === 0n));
   assert.equal((await status(a, 'Parallel', other)).tag, 'Done');
-  await upgrade(pic, a);
+  await assert.rejects(upgrade(pic, a), /root drain gate:.*typed-root KEEP requires full business and transport drain/);
+  const rejected = await snapshot(a, 'Child', id);
+  const preserved = rejected.snapshot.execution.current.find(v => isDeepStrictEqual(v.key, wait.key));
+  assert.deepEqual(preserved, wait, 'Rejected KEEP preserves the exact waiting identity and deadline');
+  assert.equal((await a.actor.state()).eventWaits, 1n);
   await pic.startCanister({canisterId: d.canisterId});
-  await upgrade(pic, d);
   await pic.advanceTime(20_000);
   await drive(pic, cells);
   const finished = await snapshot(a, 'Child', id);
   assert.ok(finished.status.some.tag === 'Done');
-  const resumed = finished.snapshot.execution.visits.find(v => v.id === wait.id);
+  const resumed = finished.snapshot.execution.visits.find(v => isDeepStrictEqual(v.key, wait.key));
+  assert.ok(resumed, 'The completed wait retains its durable identity');
   assert.ok(resumed.status.tag === 'Completed');
-  assert.deepEqual(resumed.operationKey, wait.operationKey);
+  assert.deepEqual(resumed.key, wait.key);
   assert.equal((await d.actor.state()).counts.audit, 1n);
-  await capture(a, 'Child', id, 'child-upgraded');
+  await upgrade(pic, a);
+  await upgrade(pic, d);
+  const kept = await capture(a, 'Child', id, 'child-drained-keep');
+  assert.deepEqual(kept.status, finished.status);
+  assert.deepEqual(kept.snapshot.execution.visits, finished.snapshot.execution.visits);
+  assert.equal((await d.actor.state()).counts.audit, 1n);
+  assert.equal((await a.actor.state()).counts.close, 2n);
 });
 
 check('definitive participant rejection follows the graph catch; even scheduled work takes its remote choice', async pic => {
@@ -332,13 +357,18 @@ check('business retries reuse the exact saved request; only the successful dispa
   await drive(pic, cells, undefined, {roundMillis: 100});
   const report = await capture(cells[0], 'Sequence', id, 'sequence-retried');
   assert.ok(report.status.some.tag === 'Done');
-  const node = report.snapshot.graph.some.states.find(n => n.stableId === 'Reserve');
-  const visit = report.snapshot.execution.visits.find(v => v.nodeId?.some === node.id);
+  const retried = report.snapshot.execution.visits.filter(v => v.attemptCount === 3n);
+  assert.equal(retried.length, 1);
+  const [visit] = retried;
+  assert.equal(visit.status.tag, 'Completed');
   assert.equal(visit.attemptCount, 3n);
+  assert.deepEqual(visit.attempts.map(attempt => attempt.attempt), [1n, 2n, 3n]);
   const totals = (await cells[0].actor.state()).workflow;
   assert.equal(totals.completed, 5n, 'Retrying a task must not count another completed graph visit');
   assert.equal(totals.attempts, 6n);
-  assert.equal(report.history.some.events.filter(e => e.kind.tag === 'RetryScheduled').length, 2);
+  const attempts = report.history.some.events.filter(e => e.visit?.some === visit.id && e.kind.tag === 'AttemptStarted');
+  assert.equal(attempts.length, 3);
+  assert.ok(attempts.every(event => isDeepStrictEqual(event.key.some, visit.key)));
   const peer = await cells[1].actor.state();
   assert.equal(peer.retryBytesMatch, true);
   assert.equal(peer.counts.reserve, 1n);
@@ -358,7 +388,7 @@ check('a child request to an unregistered peer creates neither an event mailbox 
   assert.notEqual((await status(cells[0], 'Child', id)).tag, 'Done');
 });
 
-check('an offline child start survives transport backoff and a parent upgrade without starving other peers', async pic => {
+check('an offline child start preserves fairness; pending KEEP is rejected and drained KEEP preserves completed operations', async pic => {
   const cells = await group(pic);
   await enableTracing([cells[0]], ['Child']);
   const [a, , , d] = cells;
@@ -370,7 +400,12 @@ check('an offline child start survives transport backoff and a parent upgrade wi
   assert.equal((await status(a, 'Parallel', parallel)).tag, 'Done');
   assert.equal((await a.actor.state()).eventWaits, 1n);
   const before = await snapshot(a, 'Child', child);
-  await upgrade(pic, a);
+  await assert.rejects(upgrade(pic, a), /root drain gate:.*typed-root KEEP requires full business and transport drain/);
+  const rejected = await snapshot(a, 'Child', child);
+  assert.deepEqual(rejected.snapshot.execution.current, before.snapshot.execution.current,
+    'Rejected KEEP preserves the waiting identity and retry/deadline state');
+  assert.deepEqual(rejected.snapshot.execution.visits, before.snapshot.execution.visits);
+  assert.equal((await a.actor.state()).eventWaits, 1n);
   await pic.startCanister({canisterId: d.canisterId});
   await pic.advanceTime(65_000);
   await drive(pic, cells);
@@ -378,8 +413,19 @@ check('an offline child start survives transport backoff and a parent upgrade wi
   assert.ok(after.status.some.tag === 'Done');
   assert.equal((await d.actor.state()).counts.audit, 1n);
   assert.equal((await a.actor.state()).counts.close, 2n);
-  const node = after.snapshot.graph.some.states.find(n => n.stableId === 'Schedule');
-  const original = before.snapshot.execution.visits.find(v => v.nodeId?.some === node.id);
-  const restored = after.snapshot.execution.visits.find(v => v.id === original.id);
-  assert.equal(restored.attemptCount, 1n, 'Delivery retries must not execute ScheduleWorkflow again');
+  const completed = before.snapshot.execution.visits.filter(v => v.status.tag === 'Completed');
+  assert.equal(completed.length, 2, 'Prepare and Schedule completed before waiting for the child');
+  for (const original of completed) {
+    assert.equal(original.attemptCount, 1n);
+    const restored = after.snapshot.execution.visits.find(v => v.id === original.id);
+    assert.ok(restored, 'A completed operation retains its original trace identity');
+    assert.deepEqual(restored.key, original.key);
+    assert.equal(restored.attemptCount, original.attemptCount, 'Delivery retries must not reexecute completed workflow operations');
+  }
+  await upgrade(pic, a);
+  const kept = await capture(a, 'Child', child, 'child-offline-drained-keep');
+  assert.deepEqual(kept.status, after.status);
+  assert.deepEqual(kept.snapshot.execution.visits, after.snapshot.execution.visits);
+  assert.equal((await d.actor.state()).counts.audit, 1n);
+  assert.equal((await a.actor.state()).counts.close, 2n);
 });

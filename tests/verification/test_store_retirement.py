@@ -1,3 +1,4 @@
+from unit_fixtures import synthetic_kani_environment
 from pathlib import Path
 from unittest.mock import patch
 import copy
@@ -13,6 +14,7 @@ import store_retirement as subject
 
 class StoreRetirementAdmission(unittest.TestCase):
     def setUp(self):
+        self.enterContext(patch.object(subject.kani, "environment", return_value=synthetic_kani_environment(subject.kani)))
         self.enterContext(patch.dict(subject.kani.EXPECTED_HARNESSES))
         self.enterContext(patch.dict(subject.kani.NEGATIVE_CONTROLS))
         subject.register()

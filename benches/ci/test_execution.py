@@ -38,6 +38,31 @@ def dirty_payload(commit=HEAD):
 
 
 class MeasurementContext(unittest.TestCase):
+    def test_disjoint_remap_order_depends_on_checkout_layout_not_build_semantics(self):
+        ordinary = ["-Copt-level=2", "-Copt-level=3"]
+        current = ["--remap-path-prefix=/repo=/workspace", "--remap-path-prefix=/repo/sdk=/icrustmem",
+                   "--remap-path-prefix=/repo/tmp/target=/build"]
+        frozen = ["--remap-path-prefix=/repo/tmp/target=/build", "--remap-path-prefix=/frozen=/workspace",
+                  "--remap-path-prefix=/frozen/sdk=/icrustmem"]
+        self.assertEqual(runner.normalized_flags(ordinary + current), runner.normalized_flags(ordinary + frozen))
+        self.assertNotEqual(runner.normalized_flags(ordinary + current), runner.normalized_flags(ordinary[::-1] + current))
+
+    def test_shadowed_remaps_cannot_hide_a_different_effective_destination(self):
+        for remaps in (["--remap-path-prefix=/repo/sdk=/icrustmem", "--remap-path-prefix=/repo=/workspace"],
+                       ["--remap-path-prefix=/repo=/first", "--remap-path-prefix=/repo=/second"]):
+            with self.subTest(remaps=remaps), self.assertRaisesRegex(ValueError, "shadows"):
+                runner.normalized_flags(remaps)
+
+    def test_definition_admission_ignores_unrelated_unit_fixes_but_never_product_changes(self):
+        relative = "benches/rrt/host/benchmark.mjs"
+        with patch.object(runner, "workload_files", return_value={self.root / relative}), \
+             patch.object(runner, "changed_files", return_value=[relative, "tests/verification/run.py"]):
+            self.assertTrue(runner.definition_only_change(self.root, BASE, "heavy16", self.root))
+        for path in ("cdk-rsx/crates/cdk-rsx-reactor/src/lib.rs", "tools/env.sh", "unknown.rs"):
+            with patch.object(runner, "workload_files", return_value={self.root / relative}), \
+                 patch.object(runner, "changed_files", return_value=[relative, path]):
+                self.assertFalse(runner.definition_only_change(self.root, BASE, "heavy16", self.root))
+
     def setUp(self):
         self.temporary = tempfile.TemporaryDirectory()
         self.addCleanup(self.temporary.cleanup)

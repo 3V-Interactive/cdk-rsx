@@ -5,6 +5,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 import subprocess
+import sys
 
 import creusot_report as checker
 import creusot
@@ -336,7 +337,7 @@ end
 
 
 class WholeCrateGoalInventory(unittest.TestCase):
-    """Run the actual pinned task printer on tiny Coma inputs; never invoke a solver."""
+    """Exercise inventory admission with a synthetic task printer, never a solver."""
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory(dir=creusot.TEMP)
         self.addCleanup(self.temp.cleanup)
@@ -349,9 +350,21 @@ class WholeCrateGoalInventory(unittest.TestCase):
         self.original = self.crate / 'original.coma'
         self.original.write_text('goal vc_original: true\ngoal refines: true\n')
         self.original_goals = {'original.coma': frozenset(('vc_original', 'refines'))}
+        tool = self.root / 'synthetic-tool'
+        (tool / 'bin').mkdir(parents=True)
+        printer = tool / 'bin/why3'
+        printer.write_text('#!' + sys.executable + '\n'
+            'from pathlib import Path\nimport sys\n'
+            'assert sys.argv[1:3] == ["prove", "--print-theory"]\n'
+            'assert any(arg.startswith("--config=") for arg in sys.argv)\n'
+            'print("theory Coma\\n" + Path(sys.argv[-1]).read_text() + "end\\n")\n')
+        printer.chmod(0o700)
+        (tool / 'share/why3find/packages/creusot').mkdir(parents=True)
+        (tool / 'share/why3find/packages/creusot/prelude.coma').write_text('synthetic import identity\n')
+        (tool / 'creusot_why3.conf').write_text('synthetic printer configuration\n')
+        self.enterContext(patch.object(creusot, 'TOOL', tool))
 
     def enumerate(self):
-        creusot.validate_binaries()
         return checker.goal_inventory(self.proof, {'example/proof.json': 'vc_example'},
             creusot.TOOL / 'bin/why3', translation_root=self.crate,
             original_source_goals=self.original_goals,
@@ -478,7 +491,6 @@ class ExplicitRefinementReports(unittest.TestCase):
 
 class ExplicitRefinementInventory(WholeCrateGoalInventory):
     def enumerate_refinement(self,expected):
-        creusot.validate_binaries()
         return checker.goal_inventory(self.proof,expected,creusot.TOOL/'bin/why3',translation_root=self.crate,
             original_source_goals=self.original_goals,load_paths=[creusot.TOOL/'share/why3find/packages/creusot'],
             config=creusot.TOOL/'creusot_why3.conf',cwd=self.root,env=creusot.environment(self.root),output_dir=self.root/'printed')

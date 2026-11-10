@@ -131,6 +131,8 @@ class FrontendInventories(unittest.TestCase):
             mocks.enter_context(patch.object(frontend, 'CACHE', cache))
             mocks.enter_context(patch.object(frontend.creusot, 'TEMP', temp))
             mocks.enter_context(patch.object(frontend.creusot, 'validate_source'))
+            mocks.enter_context(patch.object(frontend.creusot, 'validate_binaries',
+                                           return_value={'fixture': 'synthetic immutable verifier identity'}))
             mocks.enter_context(patch.object(frontend.creusot, 'git', return_value='fixture-source'))
             def enumerate_goals(root, expected, *args, **kwargs):
                 self.assertEqual(root, kwargs['translation_root'])
