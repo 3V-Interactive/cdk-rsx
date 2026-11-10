@@ -9,7 +9,7 @@ Using SDK collections without Ashroot remains a separate supported choice.
 ## Keep managed tables in their domain's memory version
 
 Follow the SDK's canonical
-[owner folder and version layout](https://github.com/Neutrinomic/cdk-rsx/blob/60fd1bbc0b184bc3117e963bb07cdc90d2f0c424/docs/convention.md#owner-folders-and-versions).
+[owner folder and version layout](https://github.com/Neutrinomic/cdk-rsx/blob/ae5d3791361ff00a609ae9adf80e064ca08b14a4/docs/convention.md#owner-folders-and-versions).
 For a DAO, `governance/memory/vN.rs` owns its managed row/table/index/relationship
 declarations, interpreting rules and complete target-version converter, plus
 ordinary `Data` and `Children` when needed. A domain containing only the managed
@@ -137,7 +137,7 @@ policies must cover the remaining application interpretation. Reusing an old
 digest after changing a projection or comparator does not make old indexes
 valid. Use the SDK's separate physical and semantic admission contracts; never
 replace them with a root-digest waiver. See
-[SDK upgrade admission](https://github.com/Neutrinomic/cdk-rsx/blob/60fd1bbc0b184bc3117e963bb07cdc90d2f0c424/docs/upgrades.md).
+[SDK upgrade admission](https://github.com/Neutrinomic/cdk-rsx/blob/ae5d3791361ff00a609ae9adf80e064ca08b14a4/docs/upgrades.md).
 
 Preserve engine ownership differences. Native rows move admitted Nyxus owners.
 Hylix inputs transfer actual scoped stable owners; decoded snapshots and ordinary
