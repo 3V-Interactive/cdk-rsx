@@ -91,6 +91,15 @@ research catalogs, layout boundaries, whitespace and workflow syntax passed.
 Fresh canonical wasm64 builds also passed compatibility, preparation, inspection
 and Wire validation, with unchanged source during each build:
 
+Their manifests record base commit `07e0280872405423a814f63c48b1577719c7f8d9`
+plus the staged relocation. The SDK source was subsequently committed in
+`64d59f5eaae4394a00dbdb12c5e59bb83d6d911a`, subtree
+`f8fde3cedf4346b4c808295380582fc133ca8cf4`. Later package-documentation and
+test-fixture repairs explain the different final SDK subtree above. The exact
+build manifest SHA-256 values are `0ce29baae704b37763a6287e235ed08bf14150b1de3b62c8c9de181436453e57`
+(compression) and `0aefd067da09ac1b86dcc3543fd4d9bdf4a028045fb20191186d4be8066acff5`
+(crypto); old checkout receipts were not reused as fresh build evidence.
+
 | Prepared module | Bytes | SHA-256 |
 | --- | ---: | --- |
 | Compression benchmark | 328699 | `9e122c281fa08468a33ee4e3f44470309e566f748569f6583857b9f25a4a84e3` |
