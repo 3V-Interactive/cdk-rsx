@@ -15,7 +15,7 @@ resolver = "3"
 lto = "thin"
 codegen-units = 1
 [dependencies]
-cdk-rsx = { path = "../../cdk-rsx/ver1/crates/cdk-rsx" }
-cdk-rsx-store = { path = "../../cdk-rsx/ver1/crates/cdk-rsx-store" }
-cdk-rsx-engine-nyxus = { path = "../../cdk-rsx/ver1/crates/cdk-rsx-engine-nyxus" }
-cdk-rsx-graph-nyxus = { path = "../../cdk-rsx/ver1/crates/cdk-rsx-graph-nyxus" }
+cdk-rsx = { path = "../../cdk-rsx/crates/cdk-rsx" }
+cdk-rsx-store = { path = "../../cdk-rsx/crates/cdk-rsx-store" }
+cdk-rsx-engine-nyxus = { path = "../../cdk-rsx/crates/cdk-rsx-engine-nyxus" }
+cdk-rsx-graph-nyxus = { path = "../../cdk-rsx/crates/cdk-rsx-graph-nyxus" }

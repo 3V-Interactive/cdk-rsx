@@ -69,7 +69,7 @@ mod tests {
     #[test]
     fn live_ingress_binds_one_key_and_rejects_untrusted_hints() {
         super::install(()).unwrap();
-        let line = include_str!("../../../../../cdk-rsx/ver1/crates/crypto/secp256k1/tests/vectors/independent-ecdsa.csv")
+        let line = include_str!("../../../../../cdk-rsx/crates/crypto/secp256k1/tests/vectors/independent-ecdsa.csv")
             .lines()
             .nth(1)
             .unwrap();

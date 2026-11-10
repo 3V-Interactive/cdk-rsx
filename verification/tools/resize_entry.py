@@ -20,7 +20,7 @@ import trusted_items
 
 ROOT = creusot.ROOT
 PROOF = ROOT / 'verification/proofs/allocator/creusot/resize_entry.rs'
-SDK = ROOT / 'cdk-rsx/ver1/crates/cdk-rsx-platform/src/transient.rs'
+SDK = ROOT / 'cdk-rsx/crates/cdk-rsx-platform/src/transient.rs'
 ALLOCATION = SDK.with_name('allocation.rs')
 FIXTURE = ROOT / 'verification/proofs/allocator/shared/resize_entry_source.rs'
 NATIVE = ROOT / 'verification/proofs/allocator/native/resize_entry.rs'

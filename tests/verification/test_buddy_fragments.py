@@ -5,7 +5,7 @@ import unittest
 import buddy_fragments
 
 
-SOURCE = Path(__file__).resolve().parents[2] / 'cdk-rsx/ver1/crates/cdk-rsx-platform/src/transient.rs'
+SOURCE = Path(__file__).resolve().parents[2] / 'cdk-rsx/crates/cdk-rsx-platform/src/transient.rs'
 
 
 class BuddyFragmentTests(unittest.TestCase):

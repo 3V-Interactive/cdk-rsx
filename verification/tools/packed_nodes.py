@@ -22,7 +22,7 @@ from rust_source import complete_item
 
 ROOT = creusot.ROOT
 PROOFS = ROOT / 'verification/proofs/packed-nodes/creusot'
-BASE = ROOT / 'cdk-rsx/ver1/crates'
+BASE = ROOT / 'cdk-rsx/crates'
 MAP = BASE / 'cdk-rsx-collections/src/hylix/map.rs'
 CODEC = BASE / 'cdk-rsx-engine-hylix/src/codec.rs'
 ARENA = CODEC.with_name('arena.rs')

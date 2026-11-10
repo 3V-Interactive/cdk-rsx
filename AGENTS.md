@@ -1,11 +1,11 @@
 # Working in cdk-rsx-harness
 
 Read [README.md](README.md), the [orchestration guide](docs/orchestration.md), the
-[Takt authoring guide](cdk-rsx/ver1/crates/cdk-rsx-takt/docs/authoring.md) and each workspace's instructions
+[Takt authoring guide](cdk-rsx/crates/cdk-rsx-takt/docs/authoring.md) and each workspace's instructions
 before editing it. The SDK product lives at `cdk-rsx/` in this repository;
-use its [conventions](cdk-rsx/ver1/crates/cdk-rsx-store/docs/authoring.md),
-[Wire contract](cdk-rsx/ver1/crates/cdk-rsx-wire/docs/guide.md) and
-[upgrade rules](cdk-rsx/ver1/crates/cdk-rsx-store/docs/upgrades.md) when authoring persistent modules.
+use its [conventions](cdk-rsx/crates/cdk-rsx-store/docs/authoring.md),
+[Wire contract](cdk-rsx/crates/cdk-rsx-wire/docs/guide.md) and
+[upgrade rules](cdk-rsx/crates/cdk-rsx-store/docs/upgrades.md) when authoring persistent modules.
 Do not edit neighboring repositories unless the task authorizes it.
 
 Clone with ordinary `git clone`. SDK source, orchestration and test tooling share

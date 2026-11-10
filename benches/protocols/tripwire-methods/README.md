@@ -31,7 +31,7 @@ compact metadata format; this is not a live protocol compatibility test.
 Build through the canonical SDK builder with a sole Cargo target owner:
 
 ```sh
-python3 cdk-rsx/ver1/tools/build-app.py \
+python3 cdk-rsx/tools/build-app.py \
   --manifest-path benches/protocols/tripwire-methods/Cargo.toml \
   --features methods-100 --name tripwire_methods \
   --out-dir /absolute/fresh/artifacts --locked --offline

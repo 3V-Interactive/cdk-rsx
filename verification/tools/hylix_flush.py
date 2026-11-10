@@ -210,8 +210,8 @@ def native_files():
 
 def native_sdk():
     run_receipt.checkout(ROOT)
-    sdk_names = subprocess.check_output(['git', '-C', str(ROOT / 'cdk-rsx'), 'ls-files', 'ver1'], text=True).splitlines()
-    paths = list(dict.fromkeys([*inputs(), ROOT / 'tools/env.sh', ROOT / 'cdk-rsx/ver1/tools/env.sh',
+    sdk_names = subprocess.check_output(['git', '-C', str(ROOT / 'cdk-rsx'), 'ls-files', '.'], text=True).splitlines()
+    paths = list(dict.fromkeys([*inputs(), ROOT / 'tools/env.sh', ROOT / 'cdk-rsx/tools/env.sh',
         *[ROOT / 'cdk-rsx' / name for name in sdk_names if name.endswith(('.rs', '.toml', '.lock'))]]))
     before, compiler = snapshot(paths), native_witness.compiler_identity()
     output = directory('native')

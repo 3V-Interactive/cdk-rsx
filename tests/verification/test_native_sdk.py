@@ -14,7 +14,7 @@ class NativeDependencySnapshotTests(unittest.TestCase):
         self.addCleanup(temporary.cleanup)
         self.root = Path(temporary.name)
         self.project = self.root / 'selected'
-        self.sdk = self.root / 'cdk-rsx/ver1/crates'
+        self.sdk = self.root / 'cdk-rsx/crates'
         self.registry = self.root / 'cache/product-cargo-home/registry/src/pinned/dependency'
         self.registry.mkdir(parents=True)
         (self.registry / 'Cargo.toml').write_text('registry manifest')

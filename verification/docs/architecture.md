@@ -148,7 +148,7 @@ Use a fresh clean unified repository checkout for combined native qualification.
 Its SDK source is tracked at `cdk-rsx/` in the same commit. The source-only guards in
 [`hylix_histories.physical_sdk`](../tools/hylix_histories.py) and
 [`ashroot_adapters.physical_native`](../tools/ashroot_adapters.py) require an
-SDK `ver1` source tree with `ver1/.rustup` supplied as a symlink to the existing
+SDK `cdk-rsx/` source tree with `.rustup` supplied as a symlink to the existing
 pinned product compiler. Main intentionally keeps that compiler in a real
 directory. Provision an explicit read-only compiler link in the integration
 clone; do not move main's tools or weaken the source-only gate. Keep generated

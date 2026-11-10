@@ -18,9 +18,9 @@ Build and run with the pinned environment and an exclusively owned target:
 source tools/env.sh
 export ARTIFACTS="$PWD/tests/tmp/candid-artifacts"
 export RESULTS="$PWD/tests/tmp/candid-results"
-python3 cdk-rsx/ver1/tools/build-app.py --manifest-path tests/canisters/candid-probe/Cargo.toml \
+python3 cdk-rsx/tools/build-app.py --manifest-path tests/canisters/candid-probe/Cargo.toml \
   --out-dir "$ARTIFACTS/normal" --name candid-probe --offline --locked
-python3 cdk-rsx/ver1/tools/build-app.py --manifest-path tests/canisters/candid-probe/Cargo.toml \
+python3 cdk-rsx/tools/build-app.py --manifest-path tests/canisters/candid-probe/Cargo.toml \
   --out-dir "$ARTIFACTS/trap-after-save" --name candid-probe --features trap-after-save --offline --locked
 node tests/pocketic/candid-lifecycle.mjs --source-root="$PWD" --pocket-ic="$POCKET_IC_BIN" \
   --normal="$ARTIFACTS/normal/candid-probe" \

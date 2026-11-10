@@ -30,7 +30,7 @@ function commit(path) {
 }
 async function sources() {
   const files=['run.mjs','matrix.mjs','run.sh','../gc-artifacts.mjs','../native-reference-receipt.py','canister/Cargo.toml','canister/src/fixture.rs','canister/src/xof.rs','canister/src/game_prg.rs','canister/src/secret_batch.rs','canister/src/api.rs','canister/src/lib.rs','canister/src/aes32.rs','canister/src/bin/reference.rs',
-    '../Cargo.toml','../Cargo.lock','../../../cdk-rsx/ver1/Cargo.toml','../../../cdk-rsx/ver1/Cargo.lock','../../../tests/pocketic/wire-client.mjs',
+    '../Cargo.toml','../Cargo.lock','../../../cdk-rsx/Cargo.toml','../../../cdk-rsx/Cargo.lock','../../../tests/pocketic/wire-client.mjs',
     '../../../tests/pocketic/package-lock.json','../../../tests/pocketic/binary.mjs','../../minima-graph/measurement.mjs',
     '../../minima-graph/artifacts.mjs','../../minima/measurement.mjs',
     '../../minima/pic-http.mjs','../../minima-papers/profile.mjs','../profile.mjs'];

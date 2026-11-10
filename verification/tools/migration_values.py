@@ -7,7 +7,7 @@ import kani,native_witness,run_receipt,stable_authority
 from rust_source import complete_item
 ROOT=kani.ROOT
 PROOFS=ROOT/'verification/proofs/migration-values'
-BASE=ROOT/'cdk-rsx/ver1/crates/cdk-rsx-collections'
+BASE=ROOT/'cdk-rsx/crates/cdk-rsx-collections'
 BUILD=BASE/'src/hylix/map_build.rs'
 TRANSFORM=BASE/'src/hylix/transform.rs'
 OWNERSHIP=BASE/'src/hylix/ownership.rs'
@@ -32,8 +32,8 @@ def register():
 
 def inputs():
  helpers=[p for p in (ROOT/'verification/tools').iterdir() if p.is_file() and p.suffix in ('.py','.toml','.nix','.patch')]
- sdk=[p for folder in ('crates','tools') for p in (ROOT/'cdk-rsx/ver1'/folder).rglob('*') if p.is_file() and p.suffix in ('.rs','.toml','.lock','.sh','.py')]
- sdk += [ROOT/'tools/env.sh',ROOT/'cdk-rsx/ver1/Cargo.toml',ROOT/'cdk-rsx/ver1/Cargo.lock',ROOT/'cdk-rsx/ver1/rust-toolchain.toml']
+ sdk=[p for folder in ('crates','tools') for p in (ROOT/'cdk-rsx'/folder).rglob('*') if p.is_file() and p.suffix in ('.rs','.toml','.lock','.sh','.py')]
+ sdk += [ROOT/'tools/env.sh',ROOT/'cdk-rsx/Cargo.toml',ROOT/'cdk-rsx/Cargo.lock',ROOT/'cdk-rsx/rust-toolchain.toml']
  return list(dict.fromkeys([BUILD,TRANSFORM,OWNERSHIP,BASE/'src/hylix/map.rs',*sdk,*helpers,*sorted(p for p in PROOFS.rglob('*') if p.is_file())]))
 def snapshot(paths):return {str(p.relative_to(ROOT)):kani.sha(p) for p in paths}
 def digest(value):return hashlib.sha256(value.encode()).hexdigest()
@@ -145,7 +145,7 @@ def native_staged():
  manifest='[package]\nname="migration-values-native"\nversion="0.0.0"\nedition="2024"\n[workspace]\n[dependencies]\n'
  for name in ('cdk-rsx-collections','cdk-rsx-engine-hylix','cdk-rsx-platform','cdk-rsx-source-policy'):
   manifest+=name+'={path='+json.dumps(str(BASE.parent/name))+'}\n'
- files={'Cargo.toml':manifest.encode(),'Cargo.lock':(ROOT/'cdk-rsx/ver1/Cargo.lock').read_bytes(),
+ files={'Cargo.toml':manifest.encode(),'Cargo.lock':(ROOT/'cdk-rsx/Cargo.lock').read_bytes(),
   'src/lib.rs':('include!('+json.dumps(str(BASE/'tests/hylix_named.rs'))+');\n'+(PROOFS/'native/client.rs').read_text()).encode()}
  return files
 

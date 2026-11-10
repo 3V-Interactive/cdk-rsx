@@ -1,29 +1,27 @@
-# cdk-rsx
+# cdk-rsx SDK workspace
 
-An experimental Internet Computer SDK with wasm64 as the default and an explicit
-wasm32 target. Store composes private module memories using Nyxus persistent
-heap and Hylix stable memory, with scoped services and checked upgrades.
+This directory contains the Rust SDK: product crates, package-local tests and
+documentation, the pinned compiler configuration, and artifact/client tools.
+Canisters default to wasm64; wasm32 is an explicit build target. Native builds
+support tests and host tools.
 
-Start with the [SDK documentation](../docs/README.md). Shared architecture and
-development guides live there; each package owns its README, detailed guides,
-implementation and tests. The [crate map](../docs/crates.md) explains boundaries
-and links every package.
+Use the [SDK documentation](../docs/README.md) to start developing and the
+[crate map](../docs/crates.md) to find a package. The [repository index](../README.md)
+introduces the main libraries and links tests, benchmarks, research and formal
+verification.
 
-The [workspace](ver1/README.md) includes runtime and memory foundations,
-collections and graphs, optional [Ashroot](ver1/crates/cdk-rsx-ashroot/README.md),
-[Reactor, Rechain and Takt](../docs/orchestration.md),
-[grouped crypto libraries](ver1/crates/crypto/README.md) and
-[compression libraries](ver1/crates/compression/README.md).
-
-| Path | Contents |
+| Source | Purpose |
 | --- | --- |
-| [ver1/crates](../docs/crates.md) | Product crates, package guides and local tests |
-| [ver1/tools](ver1/tools/) | Pinned compiler, canonical builder and client-generation tools |
-| [../docs](../docs/README.md) | SDK entry point and shared guides |
-| [../tests](../tests/README.md) | Integration fixtures and host support |
-| [../benches](../benches/README.md) | Benchmarks and matched controls |
+| [Cargo.toml](Cargo.toml) | SDK workspace and dependency configuration |
+| [Crates](../docs/crates.md) | Product APIs, crate guides and local tests |
+| [Crypto](crates/crypto/README.md), [compression](crates/compression/README.md) | Algorithm families grouped beneath `crates/` |
+| [Tools](tools/) | Canonical Wasm builds, clients, compatibility qualification and compiler setup |
 
-This is ordinary source in the [harness repository](../README.md). The SDK is
-unreleased; current source defines its supported API. Read
-[current limits](../docs/status.md) and the [test guide](../docs/testing.md)
-before making compatibility or qualification claims.
+Follow [building](../docs/building.md) for the compiler and canonical builder,
+[testing](../docs/testing.md) for the root test runner, and
+[current limits](../docs/status.md) for supported contracts. Shared guidance lives
+under root `docs/`; detailed APIs and authoring rules live beside their crates.
+
+This is unreleased source in the unified harness repository. Source relocation
+requires fresh builds and does not establish persistence compatibility or equal
+measured performance with an earlier artifact.

@@ -1,7 +1,7 @@
 //! Generate the real root lifecycle and select its actual commit boundary.
 use quote::{quote, ToTokens};
 use std::{env, fs, path::Path};
-#[path = "../../../../cdk-rsx/ver1/crates/cdk-rsx-macros/src/root.rs"]
+#[path = "../../../../cdk-rsx/crates/cdk-rsx-macros/src/root.rs"]
 mod root;
 fn main() {
     let output = env::args().nth(1).unwrap();

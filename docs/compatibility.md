@@ -6,13 +6,19 @@ contract. The qualification tool approves an exact implementation fingerprint
 under an existing contract after review and tests of the actual artifacts.
 It does not translate bytes or make incompatible layouts compatible.
 
+The current approved index is empty. Flattening the SDK changed its source-policy
+scope from `sdk/ver1/crates` to `sdk/crates`; earlier approvals do not qualify
+the relocated implementation. The [previous records](../research/experiments/2026-11-10-sdk-flatten/previous-compatibility/approved.json)
+retain their original bytes and identities. Qualify rebuilt artifacts with fresh
+native and actual IC evidence before approving aliases for the new scope.
+
 ## What stays checked
 
 The compiled root still includes complete target layouts, allocator/kernel
 records, owner declarations, codecs, ordering, ownership and child contracts.
 Admission compares that contract before opening saved pointers. There is no
 runtime registry, alternative root digest, object census or additional work on
-normal calls. See [upgrade admission](../cdk-rsx/ver1/crates/cdk-rsx-store/docs/upgrades.md#contract-admission).
+normal calls. See [upgrade admission](../cdk-rsx/crates/cdk-rsx-store/docs/upgrades.md#contract-admission).
 
 Only explicitly scoped SDK implementation and producer/compiler fingerprints
 are eligible for build-time qualification. Application declarations, owner
@@ -32,19 +38,20 @@ Build the frozen baseline and unqualified candidate with the
 [canonical builder](building.md), retaining separate output directories and
 source trees. Both artifacts must contain the compiler-emitted policy inventory;
 do not invent inventories for older Wasm or rebuild the baseline through the
-candidate SDK. Then use [qualify-compat.py](../cdk-rsx/ver1/tools/qualify-compat.py):
+candidate SDK. From the repository root, use
+[qualify-compat.py](../cdk-rsx/tools/qualify-compat.py):
 
 ```sh
-python3 ver1/tools/qualify-compat.py plan \
+python3 cdk-rsx/tools/qualify-compat.py plan \
   --baseline /build/old/app.manifest.json \
   --candidate /build/new/app.manifest.json --output /build/plan
 
-python3 ver1/tools/qualify-compat.py run \
+python3 cdk-rsx/tools/qualify-compat.py run \
   --plan /build/plan/plan.json --suite /build/suite.json --output /build/run
 
-python3 ver1/tools/qualify-compat.py approve \
+python3 cdk-rsx/tools/qualify-compat.py approve \
   --qualification /build/run/qualification.json --review /build/review.json \
-  --registry ver1/compatibility/approved.json
+  --registry cdk-rsx/compatibility/approved.json
 ```
 
 `plan` verifies completed artifact receipts and proposes exact scoped aliases.

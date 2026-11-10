@@ -31,8 +31,8 @@ class MinimaWitnessAdmission(unittest.TestCase):
                     *args], text=True).strip()
             git('init', '--quiet')
             originals = {name: ('original ' + name).encode() for name in target.PATHS}
-            for name, contents in {**originals, 'ver1/Cargo.toml': b'[workspace]\n'}.items():
-                path = repo / name
+            for name, contents in {**originals, 'Cargo.toml': b'[workspace]\n'}.items():
+                path = repo / 'ver1' / name
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_bytes(contents)
             git('add', '.')
@@ -42,18 +42,27 @@ class MinimaWitnessAdmission(unittest.TestCase):
             sdk.mkdir()
             (repo / 'ver1').rename(sdk / 'ver1')
             changed = {**originals, target.PATHS[0]: b'current unified source'}
-            (sdk / target.PATHS[0]).write_bytes(changed[target.PATHS[0]])
+            (sdk / 'ver1' / target.PATHS[0]).write_bytes(changed[target.PATHS[0]])
             git('add', '-A')
             git('commit', '--quiet', '-m', 'Unified layout')
             current = git('rev-parse', 'HEAD')
+            historical_tree = git('rev-parse', current + ':cdk-rsx')
+            for path in list((sdk / 'ver1').iterdir()):
+                path.rename(sdk / path.name)
+            (sdk / 'ver1').rmdir()
+            git('add', '-A')
+            git('commit', '--quiet', '-m', 'Flattened SDK layout')
+            flattened = git('rev-parse', 'HEAD')
             with patch.object(target, 'SDK', sdk):
-                for revision, expected, tree in (
-                        (original, originals, git('rev-parse', original + '^{tree}')),
-                        (current, changed, git('rev-parse', 'HEAD:cdk-rsx'))):
+                for revision, expected, tree, prefix in (
+                        (original, originals, git('rev-parse', original + '^{tree}'), 'ver1/'),
+                        (current, changed, historical_tree, 'cdk-rsx/ver1/'),
+                        (flattened, changed, git('rev-parse', 'HEAD:cdk-rsx'), 'cdk-rsx/')):
                     with self.subTest(revision=revision):
                         record, blobs = target.sdk_source(revision)
                         self.assertEqual(record['commit'], revision)
                         self.assertEqual(record['tree'], tree)
+                        self.assertEqual(record['pathPrefix'], prefix)
                         self.assertEqual(blobs, expected)
 
     def test_allocator_and_metadata_substitution_requires_exact_source_bindings(self):

@@ -28,7 +28,7 @@ import run_receipt
 from rust_source import complete_item
 
 ROOT = kani.ROOT
-SDK = ROOT / 'cdk-rsx/ver1'
+SDK = ROOT / 'cdk-rsx'
 ARENA = SDK / 'crates/cdk-rsx-engine-hylix/src/arena.rs'
 LIB = ARENA.with_name('lib.rs')
 PROOFS = ROOT / 'verification/proofs/hylix-histories'
@@ -95,7 +95,7 @@ def inputs(native=False):
              *[creusot.PROOF_DIR/n for n in ('Cargo.toml','Cargo.lock','why3find.json')]]
     if native:
         paths += [ROOT / 'tools/env.sh', SDK / 'tools/env.sh', SDK / '.cargo/config.toml']
-        names = subprocess.check_output(['git', '-C', str(ROOT / 'cdk-rsx'), 'ls-files', 'ver1'], text=True).splitlines()
+        names = subprocess.check_output(['git', '-C', str(ROOT / 'cdk-rsx'), 'ls-files', '.'], text=True).splitlines()
         paths += [ROOT / 'cdk-rsx' / name for name in names]
     return list(dict.fromkeys(paths))
 
@@ -513,12 +513,12 @@ def physical_stage(output,files):
 
 
 def physical_sdk():
-    names=subprocess.check_output(['git','-C',str(ROOT/'cdk-rsx'),'ls-files','ver1'],text=True).splitlines()
-    expected={name.removeprefix('ver1/') for name in names}
+    names=subprocess.check_output(['git','-C',str(ROOT/'cdk-rsx'),'ls-files','.'],text=True).splitlines()
+    expected=set(names)
     bridge=SDK/'.rustup'
     common=Path(kani.git(ROOT,'rev-parse','--git-common-dir'))
     if not common.is_absolute():common=ROOT/common
-    destination=common.resolve().parent/'cdk-rsx/ver1/.rustup'
+    destination=common.resolve().parent/'cdk-rsx/.rustup'
     kani.require(bridge.is_symlink() and bridge.resolve(strict=True)==destination.resolve(strict=True),
         'Unexpected preprovisioned product Rustup link')
     physical={p.relative_to(SDK).as_posix() for p in SDK.rglob('*') if (p.is_file() or p.is_symlink()) and p!=bridge}

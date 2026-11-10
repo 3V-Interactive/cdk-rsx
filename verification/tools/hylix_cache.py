@@ -20,7 +20,7 @@ import run_receipt
 from rust_source import complete_item
 
 ROOT = kani.ROOT
-SDK = ROOT / 'cdk-rsx/ver1'
+SDK = ROOT / 'cdk-rsx'
 ARENA = SDK / 'crates/cdk-rsx-engine-hylix/src/arena.rs'
 LIB = ARENA.with_name('lib.rs')
 PROOFS = ROOT / 'verification/proofs/hylix-cache'
@@ -98,7 +98,7 @@ def inputs(native=False):
              *[p for p in PROOFS.rglob('*') if p.is_file()]]
     if native:
         paths += [ROOT / 'tools/env.sh', SDK / 'tools/env.sh', SDK / '.cargo/config.toml']
-        names = subprocess.check_output(['git', '-C', str(ROOT / 'cdk-rsx'), 'ls-files', 'ver1'], text=True).splitlines()
+        names = subprocess.check_output(['git', '-C', str(ROOT / 'cdk-rsx'), 'ls-files', '.'], text=True).splitlines()
         paths += [ROOT / 'cdk-rsx' / name for name in names if name.endswith(('.rs', '.toml', '.lock'))]
     return list(dict.fromkeys(paths))
 

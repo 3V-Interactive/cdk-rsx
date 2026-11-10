@@ -26,8 +26,8 @@ from rust_source import complete_item
 
 ROOT = kani.ROOT
 PROOFS = ROOT / 'verification/proofs/engine-copy'
-PRODUCT = ROOT / 'cdk-rsx/ver1/crates/cdk-rsx-engine-hylix/src/working_set.rs'
-MEMORY = ROOT / 'cdk-rsx/ver1/crates/cdk-rsx-platform/src/memory.rs'
+PRODUCT = ROOT / 'cdk-rsx/crates/cdk-rsx-engine-hylix/src/working_set.rs'
+MEMORY = ROOT / 'cdk-rsx/crates/cdk-rsx-platform/src/memory.rs'
 ERROR = MEMORY.with_name('memory') / 'error.rs'
 PIN = Path(__file__).with_suffix('.toml')
 KANI_SUITES = {'range': 'bounds_equivalence', 'range-model': 'wrong_range_model', 'range-body': 'changed_range_body'}
@@ -93,7 +93,7 @@ def source_items():
 def inputs():
     helpers = [path for path in (ROOT / 'verification/tools').iterdir()
                if path.is_file() and path.suffix in ('.py', '.toml', '.nix', '.patch')]
-    return list(dict.fromkeys([PRODUCT, MEMORY, ERROR, ROOT / 'cdk-rsx/ver1/rust-toolchain.toml',
+    return list(dict.fromkeys([PRODUCT, MEMORY, ERROR, ROOT / 'cdk-rsx/rust-toolchain.toml',
         *helpers, *sorted(PROOFS.iterdir()),
         *[creusot.PROOF_DIR / name for name in ('Cargo.toml', 'Cargo.lock', 'why3find.json')]]))
 

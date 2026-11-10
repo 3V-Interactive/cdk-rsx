@@ -23,7 +23,7 @@ import run_receipt
 from rust_source import complete_item
 
 ROOT = kani.ROOT
-SDK = ROOT / 'cdk-rsx/ver1'
+SDK = ROOT / 'cdk-rsx'
 SOURCE = SDK / 'crates/cdk-rsx-engine-hylix/src/working_set.rs'
 PROOFS = ROOT / 'verification/proofs/working-set-coherence'
 MANIFEST = Path(__file__).with_suffix('.toml')

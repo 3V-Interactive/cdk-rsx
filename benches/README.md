@@ -3,6 +3,8 @@
 For current measurement rules and selected recorded results, use
 [benchmark documentation](../docs/benchmarks.md) and the
 [research catalog](../research/benchmarks/README.md).
+The [PR benchmark guide](../docs/ci-benchmarks.md) describes the bounded CI
+selection, matched base/head comparisons and regression summaries.
 
 These fixtures and tools belong to Newstack. SDK source and the canonical
 builder remain in [cdk-rsx](../cdk-rsx/README.md); generic
@@ -11,8 +13,10 @@ repository root with `source tools/env.sh`.
 
 | Source | Purpose |
 | --- | --- |
+| [RRT Heavy16](rrt/README.md) | Fixed sixteen-canister workload using Reactor, Rechain and Takt, with exact completion, latency, memory and instruction auditing |
 | [ForumX](https://github.com/Neutrinomic/forumx) | Standalone forum application with its own populated workloads, lifecycle tests and endpoint measurements |
 | [Crypto](crypto/README.md) | Algorithm kernels, complete compositions, reusable contexts and IC instruction/page accounting |
+| [Compression](compression/README.md) | LZ4 and benchmark gzip controls with independent output validation and complete IC call costs |
 | [Tripwire, IC Wire and Candid](protocols/tripwire-20/README.md) | Twenty matched argument/return scenarios, whole-update instructions and separate-image Wasm sizes |
 | [Typed Tripwire orders](protocols/tripwire-nested-lists/README.md) | Nested addresses, bounded fixed/variable record lists, selective rejection and matched Wire order processing |
 | [Tripwire input preparation](protocols/tripwire-path/README.md), [persistent uploads](protocols/tripwire-storage/CONTRACT.md) | Checksum-free input-path comparisons and direct Nyxus / streamed Hylix uploads with exact readback and lifecycle checks |

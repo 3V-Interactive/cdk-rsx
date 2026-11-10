@@ -8,17 +8,18 @@ compression libraries.
 | Task | Guide |
 | --- | --- |
 | Build an application with the pinned compiler | [Building](building.md) |
-| Choose an engine and compose private memories | [Engine selection](engines.md), [Store authoring](../cdk-rsx/ver1/crates/cdk-rsx-store/docs/authoring.md) |
-| Understand the persistent module tree | [Store architecture](../cdk-rsx/ver1/crates/cdk-rsx-store/docs/architecture.md) |
-| Change memory and qualify an upgrade | [Store upgrades](../cdk-rsx/ver1/crates/cdk-rsx-store/docs/upgrades.md), [build compatibility](compatibility.md) |
-| Choose or implement collections | [Collections](../cdk-rsx/ver1/crates/cdk-rsx-collections/docs/guide.md), [Minima](../cdk-rsx/ver1/crates/cdk-rsx-collections-minima/docs/guide.md) |
-| Store exact relationships | [Graph guide](../cdk-rsx/ver1/crates/cdk-rsx-graph/docs/guide.md) |
-| Maintain tables, indexes and foreign keys | [Ashroot](../cdk-rsx/ver1/crates/cdk-rsx-ashroot/README.md) |
-| Compose delivery, history and workflows | [Orchestration](orchestration.md), [Takt authoring](../cdk-rsx/ver1/crates/cdk-rsx-takt/docs/authoring.md) |
-| Define bounded public and peer messages | [Wire](../cdk-rsx/ver1/crates/cdk-rsx-wire/docs/guide.md), [Tripwire](../cdk-rsx/ver1/crates/cdk-rsx-tripwire/docs/guide.md) |
-| Choose cryptographic or compression primitives | [Crypto](../cdk-rsx/ver1/crates/crypto/README.md), [compression](../cdk-rsx/ver1/crates/compression/README.md) |
+| Choose an engine and compose private memories | [Engine selection](engines.md), [Store authoring](../cdk-rsx/crates/cdk-rsx-store/docs/authoring.md) |
+| Understand the persistent module tree | [Store architecture](../cdk-rsx/crates/cdk-rsx-store/docs/architecture.md) |
+| Change memory and qualify an upgrade | [Store upgrades](../cdk-rsx/crates/cdk-rsx-store/docs/upgrades.md), [build compatibility](compatibility.md) |
+| Choose or implement collections | [Collections](../cdk-rsx/crates/cdk-rsx-collections/docs/guide.md), [Minima](../cdk-rsx/crates/cdk-rsx-collections-minima/docs/guide.md) |
+| Store exact relationships | [Graph guide](../cdk-rsx/crates/cdk-rsx-graph/docs/guide.md) |
+| Maintain tables, indexes and foreign keys | [Ashroot](../cdk-rsx/crates/cdk-rsx-ashroot/README.md) |
+| Compose delivery, history and workflows | [Orchestration](orchestration.md), [Takt authoring](../cdk-rsx/crates/cdk-rsx-takt/docs/authoring.md) |
+| Define bounded public and peer messages | [Wire](../cdk-rsx/crates/cdk-rsx-wire/docs/guide.md), [Tripwire](../cdk-rsx/crates/cdk-rsx-tripwire/docs/guide.md) |
+| Choose cryptographic or compression primitives | [Crypto](../cdk-rsx/crates/crypto/README.md), [compression](../cdk-rsx/crates/compression/README.md) |
 | Understand memory and method entry | [Runtime memory](runtime-memory.md), [call path](initpath.md) |
 | Select and run checks locally or in PRs | [Test harness](testing.md), [SDK qualification scopes](sdk-testing.md) |
+| Read PR performance changes and reproduce the CI screen | [PR benchmarks](ci-benchmarks.md) |
 | Measure and attribute execution costs | [Measurement](benchmarks.md), [profiling](profiling.md), [benchmark source](../benches/README.md) |
 | Understand support and remaining limits | [Status](status.md) |
 | Inspect formal contracts and proof scopes | [Verification](../verification/README.md) |

@@ -4,8 +4,8 @@ version = "0.0.0"
 edition = "2024"
 
 [dependencies]
-cdk-rsx-store = { path = "../../../../cdk-rsx/ver1/crates/cdk-rsx-store" }
-cdk-rsx-engine-nyxus = { path = "../../../../cdk-rsx/ver1/crates/cdk-rsx-engine-nyxus" }
+cdk-rsx-store = { path = "../../../../cdk-rsx/crates/cdk-rsx-store" }
+cdk-rsx-engine-nyxus = { path = "../../../../cdk-rsx/crates/cdk-rsx-engine-nyxus" }
 
 [[bin]]
 name = "store-frame-witness"

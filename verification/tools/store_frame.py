@@ -23,7 +23,7 @@ from rust_source import complete_item
 ROOT = kani.ROOT
 PROOFS = ROOT / 'verification/proofs/store-frame'
 MANIFEST = Path(__file__).with_suffix('.toml')
-DATA = ROOT / 'cdk-rsx/ver1/crates/cdk-rsx-engine-nyxus/src/data.rs'
+DATA = ROOT / 'cdk-rsx/crates/cdk-rsx-engine-nyxus/src/data.rs'
 CHILDREN = metadata.LIB.with_name('children.rs')
 SUITES = {
     'controls': ('controls.rs', ('actual_context_active_and_loan_controls_from_real_core',)),
@@ -58,7 +58,7 @@ def line(source, text):
 
 def context():
     lib, backend, scope = metadata.LIB.read_text(), metadata.BACKEND.read_text(), metadata.SCOPE.read_text()
-    engine = ROOT / 'cdk-rsx/ver1/crates/cdk-rsx-engine-hylix/src'
+    engine = ROOT / 'cdk-rsx/crates/cdk-rsx-engine-hylix/src'
     hylix = metadata.LIB.with_name('hylix.rs').read_text()
     fragments = []
     def take(source, anchor):
@@ -85,7 +85,7 @@ def context():
         declarations.append(take(lib, anchor))
     # Exact real Hylix resource types/context. This component constructs empty
     # FrameRecords and no provider; it contains no replacement fake frame type.
-    error = (ROOT / 'cdk-rsx/ver1/crates/cdk-rsx-platform/src/memory/error.rs').read_text()
+    error = (ROOT / 'cdk-rsx/crates/cdk-rsx-platform/src/memory/error.rs').read_text()
     arena = (engine / 'arena.rs').read_text()
     copy = take((engine / 'working_set.rs').read_text(), 'pub(crate) fn copy_chunks(')
     working = 'mod working_set { use super::cdk_rsx_engine_hylix::{Error,Result};\n' + copy + '}\n'
@@ -162,9 +162,9 @@ def sources():
     helpers = [path for path in (ROOT / 'verification/tools').iterdir() if path.is_file() and path.suffix in ('.py', '.toml', '.nix', '.patch')]
     return list(dict.fromkeys([*metadata.sources(), DATA, CHILDREN, Path(__file__), MANIFEST,
         *helpers, *sorted(path for path in PROOFS.rglob('*') if path.is_file()),
-        ROOT / 'cdk-rsx/ver1/rust-toolchain.toml',
-        *sorted((ROOT / 'cdk-rsx/ver1/crates/cdk-rsx-engine-hylix/src').rglob('*.rs')),
-        ROOT / 'cdk-rsx/ver1/crates/cdk-rsx-platform/src/memory/error.rs']))
+        ROOT / 'cdk-rsx/rust-toolchain.toml',
+        *sorted((ROOT / 'cdk-rsx/crates/cdk-rsx-engine-hylix/src').rglob('*.rs')),
+        ROOT / 'cdk-rsx/crates/cdk-rsx-platform/src/memory/error.rs']))
 
 
 def staged(suite):

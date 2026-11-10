@@ -33,7 +33,7 @@ process = partial(recorded_process.run, description='Minima')
 process_record = partial(recorded_process.verify, description='Minima')
 
 ROOT = kani.ROOT
-SDK = ROOT / 'cdk-rsx/ver1'
+SDK = ROOT / 'cdk-rsx'
 SOURCE = SDK / 'crates/cdk-rsx-engine-minima/src/storage.rs'
 LIB = SOURCE.with_name('lib.rs')
 PROOFS = ROOT / 'verification/proofs/minima-wrappers'
@@ -87,7 +87,7 @@ def inputs(native=False):
         *[p for p in PROOFS.rglob('*') if p.is_file()]]
     if native:
         paths += [ROOT/'tools/env.sh',SDK/'tools/env.sh',SDK/'.cargo/config.toml']
-        names=subprocess.check_output(['git','-C',str(ROOT/'cdk-rsx'),'ls-files','ver1'],text=True,env=dict(BASE_ENVIRONMENT)).splitlines()
+        names=subprocess.check_output(['git','-C',str(ROOT/'cdk-rsx'),'ls-files','.'],text=True,env=dict(BASE_ENVIRONMENT)).splitlines()
         paths += [ROOT/'cdk-rsx'/name for name in names if name.endswith(('.rs','.toml','.lock'))]
     return list(dict.fromkeys(paths))
 

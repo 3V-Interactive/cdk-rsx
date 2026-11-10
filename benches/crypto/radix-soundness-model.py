@@ -20,13 +20,13 @@ import subprocess
 
 DEFAULT_SOURCE_ROOT = Path(__file__).resolve().parents[2]
 SOURCE_FILES = [
-    'cdk-rsx/ver1/crates/crypto/batch/src/lib.rs',
-    'cdk-rsx/ver1/crates/crypto/batch/src/radix_certificate.rs',
-    'cdk-rsx/ver1/crates/crypto/batch/src/radix_certificate/grouping.rs',
-    'cdk-rsx/ver1/crates/crypto/batch/src/radix_certificate/checkpoints.rs',
-    'cdk-rsx/ver1/crates/crypto/batch/src/schnorr_hints.rs',
-    'cdk-rsx/ver1/crates/crypto/batch/src/simd_msm.rs',
-    'cdk-rsx/ver1/crates/crypto/vendor/k256/src/arithmetic/prepared/schnorr_hints.rs',
+    'cdk-rsx/crates/crypto/batch/src/lib.rs',
+    'cdk-rsx/crates/crypto/batch/src/radix_certificate.rs',
+    'cdk-rsx/crates/crypto/batch/src/radix_certificate/grouping.rs',
+    'cdk-rsx/crates/crypto/batch/src/radix_certificate/checkpoints.rs',
+    'cdk-rsx/crates/crypto/batch/src/schnorr_hints.rs',
+    'cdk-rsx/crates/crypto/batch/src/simd_msm.rs',
+    'cdk-rsx/crates/crypto/vendor/k256/src/arithmetic/prepared/schnorr_hints.rs',
     'benches/crypto/canister/src/radix.rs',
     'benches/crypto/canister/src/radix/packed.rs',
     'research/crypto/query-batch-hints.md',

@@ -20,7 +20,7 @@ def main():
     if args.target == "wasi" and not args.wasi_sdk:
         parser.error("--wasi-sdk is required for the wasi target")
     fixture = Path(__file__).resolve().parent
-    profile = json.loads((fixture.parents[3] / "cdk-rsx/ver1/crates/crypto/garbled-circuit/crypto-profile.json").read_text())["ot"]
+    profile = json.loads((fixture.parents[3] / "cdk-rsx/crates/crypto/garbled-circuit/crypto-profile.json").read_text())["ot"]
     work = args.work.resolve()
     work.mkdir(parents=True, exist_ok=False)
     commands = []

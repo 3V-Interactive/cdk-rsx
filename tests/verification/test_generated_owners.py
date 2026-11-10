@@ -23,13 +23,13 @@ class Admission(unittest.TestCase):
   # depend on ignored build/cache files in the developer's product checkout.
   self.sdk_temp=tempfile.TemporaryDirectory(prefix='generated-owners-sdk-',dir=g.kani.TEMP)
   self.addCleanup(self.sdk_temp.cleanup);sdk_root=Path(self.sdk_temp.name)
-  self.sdk=sdk_root/'cdk-rsx/ver1/crates';self.sdk.mkdir(parents=True)
+  self.sdk=sdk_root/'cdk-rsx/crates';self.sdk.mkdir(parents=True)
   (self.sdk/'lib.rs').write_text('// synthetic authored SDK input\n')
   physical=g.physical_inputs
   def isolated_physical(output,lock_hash=None):
    with patch.object(g,'ROOT',sdk_root),patch.object(g,'SDK',self.sdk),\
      patch.object(g,'native_staged',return_value=canonical),\
-     patch.object(g.kani,'git',return_value='ver1/crates/lib.rs'):
+     patch.object(g.kani,'git',return_value='crates/lib.rs'):
     return physical(output,lock_hash)
   self.enterContext(patch.object(g,'physical_inputs',side_effect=isolated_physical))
  def test_exact_physical_stage(self):

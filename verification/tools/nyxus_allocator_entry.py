@@ -27,7 +27,7 @@ import trusted_items
 ROOT = kani.ROOT
 PROOFS = ROOT / 'verification/proofs/nyxus-allocator-entry'
 PIN_PATH = Path(__file__).with_suffix('.toml')
-ENTRY = ROOT / 'cdk-rsx/ver1/crates/cdk-rsx-engine-nyxus/src/allocator.rs'
+ENTRY = ROOT / 'cdk-rsx/crates/cdk-rsx-engine-nyxus/src/allocator.rs'
 TRANSIENT = kani.PLATFORM / 'transient.rs'
 ALLOCATION = kani.PLATFORM / 'allocation.rs'
 EMPTY_CALLERS = ('zero_layouts', 'construct_empty', 'resize_empty', 'shrink_empty')
@@ -94,8 +94,8 @@ def inputs(native=False):
         *sorted(p for p in (ROOT / 'verification/tools').rglob('*')
                 if p.is_file() and p.suffix in ('.py', '.toml', '.patch', '.nix'))]
     if native:
-        result += [ROOT / 'tools/env.sh', ROOT / 'cdk-rsx/ver1/tools/env.sh']
-        names = subprocess.check_output(['git', '-C', str(ROOT / 'cdk-rsx'), 'ls-files', 'ver1'], text=True).splitlines()
+        result += [ROOT / 'tools/env.sh', ROOT / 'cdk-rsx/tools/env.sh']
+        names = subprocess.check_output(['git', '-C', str(ROOT / 'cdk-rsx'), 'ls-files', '.'], text=True).splitlines()
         result += [ROOT / 'cdk-rsx' / name for name in names if name.endswith(('.rs', '.toml', '.lock'))]
     return list(dict.fromkeys(result))
 

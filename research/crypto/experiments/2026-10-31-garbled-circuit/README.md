@@ -1,6 +1,6 @@
 # Garbled-circuit function foundation
 
-Reusable code lives in the [core](../../../../cdk-rsx/ver1/crates/crypto/garbled-circuit/README.md),
+Reusable code lives in the [core](../../../../cdk-rsx/crates/crypto/garbled-circuit/README.md),
 with a [dedicated IC benchmark](../../../../benches/crypto/garbled-circuit/README.md) and
 [portable OT reference probes](../../../../benches/crypto/garbled-circuit/ot-reference/README.md).
 This experiment contains evidence, not a game or application protocol.
@@ -27,7 +27,7 @@ alongside the successful run, including the initial codec-name and CSV fixes.
 [OT results](ot-reference/RESULTS.md) use **Wasmtime fuel** for standalone
 Wasm32-WASI. They include real base OT, revised malicious extension checks and
 chosen-message conversion; they are not IC instruction costs. The
-[crypto profile](../../../../cdk-rsx/ver1/crates/crypto/garbled-circuit/crypto-profile.json) records the
+[crypto profile](../../../../cdk-rsx/crates/crypto/garbled-circuit/crypto-profile.json) records the
 Wasm64 IC bridge, revised-paper retrieval and other qualification gaps. Full
 private-protocol IC rows remain explicitly blocked rather than estimated.
 

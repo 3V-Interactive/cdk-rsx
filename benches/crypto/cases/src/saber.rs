@@ -51,7 +51,7 @@ fn bytes(mut x: u64, n: usize) -> Vec<u8> {
         .collect()
 }
 fn known_answer(algorithm: Algorithm, backend: Backend) -> Result<(), String> {
-    let entropy = include_bytes!("../../../../cdk-rsx/ver1/crates/crypto/saber/tests/vectors/kat0-entropy.bin");
+    let entropy = include_bytes!("../../../../cdk-rsx/crates/crypto/saber/tests/vectors/kat0-entropy.bin");
     macro_rules! check {
         ($module:ident,$prefix:literal) => {{
             let pair = s::$module::keygen_from_seeds(

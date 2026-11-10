@@ -25,7 +25,8 @@ Verification-tool test counts are not application correctness percentages.
 | Path | Keep in Git |
 | --- | --- |
 | `proofs/<component>/` | Active proof/specification source, controls and reproducible fixtures |
-| `tools/` | Runners, source inventories, admission checks, pinned configurations and their tests |
+| `tools/` | Runners, source inventories, admission checks and pinned configurations |
+| `../tests/verification/` | Unit tests for verification tools; these do not execute proofs |
 | `docs/` | Active contracts, scope specifications and reproduction guidance |
 | `../research/verification/` | [Dated audits, proposals and source reviews](../research/verification/README.md) |
 | `tmp/` | Nothing: local translations, solver reports, receipts, caches and binaries |

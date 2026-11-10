@@ -98,14 +98,14 @@ credentials.json
 /benches/reference/mo-fast-collections/**/build.json
 /benches/reference/mo-fast-collections/**/provenance.json
 /benches/four-way/upstream/evidence/
-/cdk-rsx/ver1/crates/crypto/batch/tests/evidence/
-/cdk-rsx/ver1/crates/crypto/curves/vendor/curve25519-dalek/tools/x25519-field/r11/*receipt.json
-/cdk-rsx/ver1/crates/crypto/curves/vendor/curve25519-dalek/tools/x25519-field/r11/inversion-proof.json
+/cdk-rsx/crates/crypto/batch/tests/evidence/
+/cdk-rsx/crates/crypto/curves/vendor/curve25519-dalek/tools/x25519-field/r11/*receipt.json
+/cdk-rsx/crates/crypto/curves/vendor/curve25519-dalek/tools/x25519-field/r11/inversion-proof.json
 
 # Authored test vectors and original upstream manifests travel with their crates.
-!/cdk-rsx/ver1/crates/crypto/rsa/fixtures/*.bin
-!/cdk-rsx/ver1/crates/crypto/mlkem/tests/vectors/*.bin
-!/cdk-rsx/ver1/crates/crypto/saber/tests/vectors/kat0-entropy.bin
+!/cdk-rsx/crates/crypto/rsa/fixtures/*.bin
+!/cdk-rsx/crates/crypto/mlkem/tests/vectors/*.bin
+!/cdk-rsx/crates/crypto/saber/tests/vectors/kat0-entropy.bin
 !/benches/crypto/cases/src/mlkem_simd/kat.bin
-!/cdk-rsx/ver1/crates/crypto/**/vendor/**/Cargo.toml.orig
-!/cdk-rsx/ver1/crates/compression/**/vendor/**/Cargo.toml.orig
+!/cdk-rsx/crates/crypto/**/vendor/**/Cargo.toml.orig
+!/cdk-rsx/crates/compression/**/vendor/**/Cargo.toml.orig

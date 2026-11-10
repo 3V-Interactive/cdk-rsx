@@ -24,7 +24,7 @@ import native_witness
 from rust_source import complete_item
 
 ROOT = creusot.ROOT
-PRODUCT = ROOT / 'cdk-rsx/ver1/crates/cdk-rsx-platform/src/transient.rs'
+PRODUCT = ROOT / 'cdk-rsx/crates/cdk-rsx-platform/src/transient.rs'
 PROOF = ROOT / 'verification/proofs/slab-tickets/owned.rs'
 FIXTURE = ROOT / 'verification/proofs/slab-tickets/source.rs'
 NATIVE = ROOT / 'verification/proofs/slab-tickets/native.rs'

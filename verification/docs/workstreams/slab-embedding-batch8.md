@@ -8,7 +8,7 @@ the payload. Production SDK source remains unchanged.
 
 The worktree starts at factory `cf842f56666c24538086089c401b2875055a07ea` and
 SDK `16bbcc1f2f4a312631cad3ce74c6b2f044d09cd3`. The implementation comes from
-`ver1/crates/cdk-rsx-platform/src/transient.rs`. Proof code lives in
+`crates/cdk-rsx-platform/src/transient.rs`. Proof code lives in
 `verification/proofs/allocator/creusot/slab_embedding.rs`; physical construction
 in `allocator/shared/slab_embedding_source.rs`; the complete-SDK native caller
 in `allocator/native/slab_embedding.rs`. Run:

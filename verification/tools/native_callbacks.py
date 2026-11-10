@@ -83,7 +83,7 @@ def sources():
                if p.is_file() and p.suffix in ('.py', '.toml', '.nix', '.patch')]
     return list(dict.fromkeys([*COMPONENTS, SUPPORT, PROOFS / 'native_callbacks.rs',
         PROOFS / 'native_callbacks_negative.rs', PROOFS / 'native_callbacks_feasibility.rs', PROOFS / 'native_callbacks_dense.rs', NATIVE, MANIFEST, *helpers,
-        ROOT / 'cdk-rsx/ver1/rust-toolchain.toml']))
+        ROOT / 'cdk-rsx/rust-toolchain.toml']))
 
 
 def snapshot():

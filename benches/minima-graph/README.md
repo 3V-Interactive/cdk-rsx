@@ -1,6 +1,6 @@
 # Exact Minima graph fixture
 
-The [shared graph guide](../../cdk-rsx/ver1/crates/cdk-rsx-graph/docs/guide.md) owns application usage and storage
+The [shared graph guide](../../cdk-rsx/crates/cdk-rsx-graph/docs/guide.md) owns application usage and storage
 contracts. This fixture documents its workload and qualification commands.
 
 This standalone wasm64 canister compares the frozen CSR/CSC reference and three
@@ -19,16 +19,16 @@ payloads and do not change unweighted distances. Exhausted bounded progress is
 inconclusive until a later call finishes.
 
 Build with the pinned compiler and canonical builder. Each active build must own
-the shared target lease described in the experiment brief. The primary artifact
+its target and cache exclusively. The primary artifact
 has software IO counters compiled out. Build `reject-contract` and optionally
 `io-counts` companions from the same frozen source. These are new artifacts and
 inherit no qualification from earlier Minima fixtures.
 
 ```sh
 source tools/env.sh
-python3 cdk-rsx/ver1/tools/build-app.py --manifest-path benches/minima-graph/Cargo.toml \
+python3 cdk-rsx/tools/build-app.py --manifest-path benches/minima-graph/Cargo.toml \
   --out-dir /absolute/new/good --offline --locked
-python3 cdk-rsx/ver1/tools/build-app.py --manifest-path benches/minima-graph/Cargo.toml \
+python3 cdk-rsx/tools/build-app.py --manifest-path benches/minima-graph/Cargo.toml \
   --out-dir /absolute/new/reject --features reject-contract --offline --locked
 node --test benches/minima-graph/*.test.mjs
 node benches/minima-graph/run.mjs --self-test

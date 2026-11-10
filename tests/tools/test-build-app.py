@@ -19,7 +19,7 @@ import unittest
 from unittest.mock import patch
 
 
-SPEC = importlib.util.spec_from_file_location("build_app", Path(__file__).resolve().parents[2] / "cdk-rsx/ver1/tools/build-app.py")
+SPEC = importlib.util.spec_from_file_location("build_app", Path(__file__).resolve().parents[2] / "cdk-rsx/tools/build-app.py")
 builder = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(builder)
 TEST_TMP = Path(os.environ.get("TMPDIR", Path(__file__).resolve().parents[2] / "tests/tmp")).resolve()
@@ -412,7 +412,8 @@ class BuildTests(unittest.TestCase):
         flags = wasm[2]["CARGO_ENCODED_RUSTFLAGS"].split("\x1f")
         self.assertEqual(flags[:len(self.profile)], self.profile)
         self.assertCountEqual(flags[len(self.profile):], [
-            f"--remap-path-prefix={self.root}=/icrustmem",
+            f"--remap-path-prefix={self.sdk}=/icrustmem",
+            f"--remap-path-prefix={self.manifest.parent}=/workspace",
             f"--remap-path-prefix={self.environment['CARGO_HOME']}=/cargo",
             f"--remap-path-prefix={self.environment['CARGO_TARGET_DIR']}=/build",
             f"--remap-path-prefix={Path(self.rustc).parent.parent / 'lib/rustlib/src/rust'}=/rust-src",

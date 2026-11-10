@@ -103,9 +103,9 @@ Run with the pinned environment and canonical builder:
 
 ```sh
 source tools/env.sh
-python3 cdk-rsx/ver1/tools/build-app.py --manifest-path benches/minima-writes/Cargo.toml \
+python3 cdk-rsx/tools/build-app.py --manifest-path benches/minima-writes/Cargo.toml \
   --out-dir /absolute/new/normal --offline --locked
-python3 cdk-rsx/ver1/tools/build-app.py --manifest-path benches/minima-writes/Cargo.toml \
+python3 cdk-rsx/tools/build-app.py --manifest-path benches/minima-writes/Cargo.toml \
   --out-dir /absolute/new/reject --features reject-contract --offline --locked
 node benches/minima-writes/run.mjs --artifact /absolute/new/normal \
   --reject-artifact /absolute/new/reject --out /absolute/new/results \

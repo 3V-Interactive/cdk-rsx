@@ -84,7 +84,7 @@ async function hashFile(path) {
 }
 const exec = (cmd, args, cwd) => spawnSync(cmd, args, {cwd, encoding: 'utf8'}).stdout.trim();
 
-const binary = profilingBinary ? resolve(profilingBinary) : new URL('../../../cdk-rsx/ver1/tmp/pocketic16/pocket-ic', import.meta.url).pathname;
+const binary = profilingBinary ? resolve(profilingBinary) : new URL('../../../cdk-rsx/tmp/pocketic16/pocket-ic', import.meta.url).pathname;
 const buildPath = resolve(get('build-manifest', new URL('manifest.json', buildDirectory).pathname));
 const {manifest: build, filesChecked} = await verifyBuild(buildPath);
 await selectBlockVerifier(build);

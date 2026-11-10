@@ -49,7 +49,7 @@ exact request/response bytes, source/reference identities, complete execution
 traces and per-call checks. Its instruction totals include the complete
 interoperability fixture and are not isolated algorithm measurements.
 
-Both new stateless Wire endpoints admit at most 500 records and 2 MiB. Messages
+Both stateless Wire endpoints admit at most 500 records and 2 MiB. Messages
 are bounded to 2048 bytes, with checked key/signature/seed carrier lengths.
 ByteBuf prevents per-byte visitor nodes; the explicit node/allocation limits
 also cover malformed decoder-admitted requests before application admission.

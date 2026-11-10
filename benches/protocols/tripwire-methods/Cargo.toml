@@ -23,8 +23,8 @@ methods-10 = ["methods-1"]
 methods-100 = ["methods-10"]
 
 [dependencies]
-cdk-rsx = { path = "../../../cdk-rsx/ver1/crates/cdk-rsx" }
-cdk-rsx-store = { path = "../../../cdk-rsx/ver1/crates/cdk-rsx-store" }
+cdk-rsx = { path = "../../../cdk-rsx/crates/cdk-rsx" }
+cdk-rsx-store = { path = "../../../cdk-rsx/crates/cdk-rsx-store" }
 
 [target.'cfg(not(target_family = "wasm"))'.dependencies]
 serde_json = "1"

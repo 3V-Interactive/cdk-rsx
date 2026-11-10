@@ -61,7 +61,7 @@ class MigrationAdmission(unittest.TestCase):
  def test_native_inventory_and_input_closure(self):
   self.assertEqual(len(subject.NATIVE_TESTS),6)
   paths=subject.inputs()
-  for p in (Path(subject.__file__),subject.MANIFEST,subject.BUILD,subject.TRANSFORM,subject.OWNERSHIP,subject.PROOFS/'native/client.rs',subject.BASE/'tests/hylix_named.rs',subject.ROOT/'cdk-rsx/ver1/tools/env.sh'):
+  for p in (Path(subject.__file__),subject.MANIFEST,subject.BUILD,subject.TRANSFORM,subject.OWNERSHIP,subject.PROOFS/'native/client.rs',subject.BASE/'tests/hylix_named.rs',subject.ROOT/'cdk-rsx/tools/env.sh'):
    self.assertIn(p,paths)
  def test_model_limits_and_no_vacuous_seed(self):
   support=(subject.PROOFS/'support.rs').read_text();proof=(subject.PROOFS/'kani/values.rs').read_text()

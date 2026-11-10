@@ -8,18 +8,18 @@ publish = false
 
 [dependencies]
 zeroize = { version = "=1.9.1", default-features = false }
-cdk-rsx-crypto-hash = { path = "../../../cdk-rsx/ver1/crates/crypto/hash" }
-cdk-rsx-crypto-symmetric = { path = "../../../cdk-rsx/ver1/crates/crypto/symmetric" }
-cdk-rsx-crypto-secp256k1 = { path = "../../../cdk-rsx/ver1/crates/crypto/secp256k1" }
-cdk-rsx-crypto-curves = { path = "../../../cdk-rsx/ver1/crates/crypto/curves" }
-cdk-rsx-crypto-hpke = { path = "../../../cdk-rsx/ver1/crates/crypto/hpke" }
-cdk-rsx-crypto-rsa = { path = "../../../cdk-rsx/ver1/crates/crypto/rsa" }
-cdk-rsx-crypto-mlkem = { path = "../../../cdk-rsx/ver1/crates/crypto/mlkem" }
-cdk-rsx-crypto-saber = { path = "../../../cdk-rsx/ver1/crates/crypto/saber" }
+cdk-rsx-crypto-hash = { path = "../../../cdk-rsx/crates/crypto/hash" }
+cdk-rsx-crypto-symmetric = { path = "../../../cdk-rsx/crates/crypto/symmetric" }
+cdk-rsx-crypto-secp256k1 = { path = "../../../cdk-rsx/crates/crypto/secp256k1" }
+cdk-rsx-crypto-curves = { path = "../../../cdk-rsx/crates/crypto/curves" }
+cdk-rsx-crypto-hpke = { path = "../../../cdk-rsx/crates/crypto/hpke" }
+cdk-rsx-crypto-rsa = { path = "../../../cdk-rsx/crates/crypto/rsa" }
+cdk-rsx-crypto-mlkem = { path = "../../../cdk-rsx/crates/crypto/mlkem" }
+cdk-rsx-crypto-saber = { path = "../../../cdk-rsx/crates/crypto/saber" }
 cdk-rsx-crypto-bench-api = { path = "../api" }
 rand_core = "=0.6.4"
-cdk-rsx-crypto-fourq = { path = "../../../cdk-rsx/ver1/crates/crypto/fourq" }
-cdk-rsx-crypto-batch = { path = "../../../cdk-rsx/ver1/crates/crypto/batch" }
+cdk-rsx-crypto-fourq = { path = "../../../cdk-rsx/crates/crypto/fourq" }
+cdk-rsx-crypto-batch = { path = "../../../cdk-rsx/crates/crypto/batch" }
 
 [features]
 mlkem-simd128 = ["cdk-rsx-crypto-mlkem/simd128"]

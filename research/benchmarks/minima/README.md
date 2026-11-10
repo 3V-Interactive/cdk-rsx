@@ -11,7 +11,7 @@ links the full operation matrix.
 
 | Round | Report and fixture |
 | --- | --- |
-| Exact relationship graphs, 23 October | [Choices and example costs](../../../cdk-rsx/ver1/crates/cdk-rsx-collections/docs/guide.md#graphs), [four-layout study](../graphs/minima-2026-10-23.md), selected operations; separate from the approximate cutset sketch and 26-family rounds below |
+| Exact relationship graphs, 23 October | [Choices and example costs](../../../cdk-rsx/crates/cdk-rsx-collections/docs/guide.md#graphs), [four-layout study](../graphs/minima-2026-10-23.md), selected operations; separate from the approximate cutset sketch and 26-family rounds below |
 | Cohort reuse and query entries, 23 October | [Same-feature forum and all-family results](../forum/growth-2026-10-23.md), 596 functions, [study, evidence and rejected layouts](../../experiments/2026-10-23-forum-growth/README.md) |
 | Forum-driven packing and grouped reads, 22 October | [Same-feature app and all-family results](../forum/useful-2026-10-22.md), 596 functions, [study and qualification](../../experiments/2026-10-22-forum-useful/README.md) |
 | Runtime recovery and placement, 22 October | [26-family tables](sdk-costs-2026-10-22.md), [combined qualification](../sdk-runtime-2026-10-22.md), every function |
@@ -34,4 +34,4 @@ Implementation choices, primary references, failures and reproducible packets
 belong to the [core experiment](../../experiments/2026-10-21-minima-collections/README.md)
 and [paper experiment](../../experiments/2026-10-21-minima-paper-collections/README.md).
 Historical qualification does not establish universal advantages or qualify later
-source changes. Use the [current API](../../../cdk-rsx/ver1/crates/cdk-rsx-collections-minima/docs/guide.md) for applications.
+source changes. Use the [current API](../../../cdk-rsx/crates/cdk-rsx-collections-minima/docs/guide.md) for applications.

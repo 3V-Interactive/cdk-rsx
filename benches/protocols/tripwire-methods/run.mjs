@@ -36,8 +36,8 @@ async function artifact(row){
     request:JSON.parse(record.request.descriptor).fields.map(({name,kind,bound})=>({name,kind,bound})),
     response:JSON.parse(record.response.descriptor).fields.map(({name,kind,bound})=>({name,kind,bound}))}));
   assert.equal(new Set(logical.map(record=>JSON.stringify(record.request.map(({kind,bound})=>({kind,bound}))))).size,count);
-  const sdkSources=checked.manifest.sources.filter(record=>record.path.includes('/cdk-rsx/ver1/'))
-    .map(record=>({path:record.path.split('/cdk-rsx/ver1/')[1],bytes:record.bytes,sha256:record.sha256})).sort((a,b)=>a.path.localeCompare(b.path));
+  const sdkSources=checked.manifest.sources.filter(record=>record.path.includes('/cdk-rsx/'))
+    .map(record=>({path:record.path.split('/cdk-rsx/')[1],bytes:record.bytes,sha256:record.sha256})).sort((a,b)=>a.path.localeCompare(b.path));
   assert.ok(sdkSources.length);
   const generators=checked.manifest.sources.filter(record=>record.path.endsWith('/benches/protocols/tripwire-methods/build.rs'));
   assert.equal(generators.length,1,'canonical receipt must bind the checked-in API generator');

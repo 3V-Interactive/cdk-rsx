@@ -206,14 +206,14 @@ class DeductiveAdmission(unittest.TestCase):
 
     def test_physical_sdk_checks_prepared_link_and_unlisted_authored_inputs(self):
         with tempfile.TemporaryDirectory() as name:
-            base=Path(name);root=base/'work';sdk=root/'cdk-rsx/ver1'
+            base=Path(name);root=base/'work';sdk=root/'cdk-rsx'
             sdk.mkdir(parents=True);(sdk/'Cargo.toml').write_text('[workspace]\n')
-            factory=base/'factory';destination=factory/'cdk-rsx/ver1/.rustup'
+            factory=base/'factory';destination=factory/'cdk-rsx/.rustup'
             destination.mkdir(parents=True);bridge=sdk/'.rustup'
             bridge.symlink_to(destination,target_is_directory=True)
             with patch.object(subject,'ROOT',root),patch.object(subject,'SDK',sdk), \
                     patch.object(subject.kani,'git',return_value=str(factory/'.git')), \
-                    patch.object(subject.subprocess,'check_output',return_value='ver1/Cargo.toml\n'), \
+                    patch.object(subject.subprocess,'check_output',return_value='Cargo.toml\n'), \
                     patch.object(subject,'cargo_configuration') as configuration:
                 self.assertEqual(subject.physical_sdk(),{'product_rustup':{
                     'path':str(bridge),'target':str(destination)}})
@@ -249,7 +249,7 @@ class DeductiveAdmission(unittest.TestCase):
 
     def test_native_captures_complete_physical_sdk_authored_population(self):
         actual=set(subject.inputs(native=True))
-        names=subject.subprocess.check_output(['git','-C',str(subject.ROOT/'cdk-rsx'),'ls-files','ver1'],text=True).splitlines()
+        names=subject.subprocess.check_output(['git','-C',str(subject.ROOT/'cdk-rsx'),'ls-files','.'],text=True).splitlines()
         self.assertTrue({subject.ROOT/'cdk-rsx'/n for n in names}<=actual)
         self.assertIn(subject.SDK/'compatibility/approved.json',actual)
 

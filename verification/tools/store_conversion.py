@@ -20,7 +20,7 @@ from rust_source import complete_item
 
 ROOT = kani.ROOT
 PROOFS = ROOT / 'verification/proofs/store-conversion'
-SDK = ROOT / 'cdk-rsx/ver1/crates'
+SDK = ROOT / 'cdk-rsx/crates'
 STORE = SDK / 'cdk-rsx-store/src'
 MANIFEST = Path(__file__).with_suffix('.toml')
 SUITES = {
@@ -198,7 +198,7 @@ def sources():
         'cdk-rsx-engine-hylix/src/context.rs', 'cdk-rsx-engine-hylix/src/arena.rs',
         'cdk-rsx-engine-hylix/src/working_set.rs', 'cdk-rsx-platform/src/memory/error.rs')]
     return list(dict.fromkeys([*product, *helpers, *sorted(path for path in PROOFS.rglob('*') if path.is_file()),
-        ROOT / 'cdk-rsx/ver1/rust-toolchain.toml']))
+        ROOT / 'cdk-rsx/rust-toolchain.toml']))
 
 
 def staged(suite):

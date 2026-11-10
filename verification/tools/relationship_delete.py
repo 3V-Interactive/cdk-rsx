@@ -22,7 +22,7 @@ import ashroot_planner
 ROOT=kani.ROOT
 PROOFS=ROOT/'verification/proofs/relationship-delete'
 MANIFEST=Path(__file__).with_suffix('.toml')
-PLANNER=ROOT/'cdk-rsx/ver1/crates/cdk-rsx-ashroot/src/planner.rs'
+PLANNER=ROOT/'cdk-rsx/crates/cdk-rsx-ashroot/src/planner.rs'
 SUITES={'null-step-research':('transition.rs','actual_second_null_intent_preserves_frontier_union'),
  'grouped':('grouped.rs','actual_grouped_delete_preserves_simultaneous_final_state'),
  'grouped-negative':('grouped_negative.rs','negative_intent_count_equals_nullified_rows'),
@@ -61,9 +61,9 @@ def strict_file(path):
 
 
 def sources():
- paths=[*sorted((ROOT/'cdk-rsx/ver1/crates/cdk-rsx-ashroot/src').rglob('*.rs')),
+ paths=[*sorted((ROOT/'cdk-rsx/crates/cdk-rsx-ashroot/src').rglob('*.rs')),
   *[p for p in (ROOT/'verification/tools').iterdir() if p.is_file() and p.suffix in ('.py','.toml','.nix','.patch')],
-  *sorted(p for p in PROOFS.rglob('*') if p.is_file()),ROOT/'cdk-rsx/ver1/rust-toolchain.toml',
+  *sorted(p for p in PROOFS.rglob('*') if p.is_file()),ROOT/'cdk-rsx/rust-toolchain.toml',
   *[ROOT/'verification/proofs/page-pool/creusot'/n for n in ('Cargo.toml','Cargo.lock','why3find.json')],
   ROOT/'verification/proofs/ashroot/creusot/stdlib.rs',ROOT/'verification/proofs/ashroot/creusot/charge.attrs']
  for path in paths:strict_file(path)
@@ -88,7 +88,7 @@ def specialize(original,bindings):
 
 
 def grouped_source():
- db=(ROOT/'cdk-rsx/ver1/crates/cdk-rsx-ashroot/src/database.rs').read_text();index=(ROOT/'cdk-rsx/ver1/crates/cdk-rsx-ashroot/src/index.rs').read_text();schema=(ROOT/'cdk-rsx/ver1/crates/cdk-rsx-ashroot/src/schema.rs').read_text();lib=(ROOT/'cdk-rsx/ver1/crates/cdk-rsx-ashroot/src/lib.rs').read_text();fragments=[]
+ db=(ROOT/'cdk-rsx/crates/cdk-rsx-ashroot/src/database.rs').read_text();index=(ROOT/'cdk-rsx/crates/cdk-rsx-ashroot/src/index.rs').read_text();schema=(ROOT/'cdk-rsx/crates/cdk-rsx-ashroot/src/schema.rs').read_text();lib=(ROOT/'cdk-rsx/crates/cdk-rsx-ashroot/src/lib.rs').read_text();fragments=[]
  def take(text,anchor):
   value=complete_item(text,anchor);fragments.append(value);return value
  def decl(text,anchor):
@@ -164,7 +164,7 @@ def selected():
  start=plan.index('let nullifies = nullifies\n');end=plan.index(';\n    Ok(Plan',start)+1
  filtering=plan[start:end]
  fragments=[callback,filtering,*[complete_item(source,'fn '+name+'(' if name=='charge' else 'fn admit<K: Copy + Ord>(') for name in ('charge','admit')]]
- context=ashroot_planner.context((ROOT/'cdk-rsx/ver1/crates/cdk-rsx-ashroot/src/lib.rs').read_text())
+ context=ashroot_planner.context((ROOT/'cdk-rsx/crates/cdk-rsx-ashroot/src/lib.rs').read_text())
  declarations='\n'.join(ashroot_planner.declaration(source,marker) for marker in ('pub struct Dependent<K> {','pub struct Nullify<K> {'))
  graph=complete_item(source,'pub trait Graph<K: Copy + Ord> {')
  state='struct StepState {rows:Vec<RowId<u8>>,visited:BTreeSet<RowId<u8>>,null_rows:BTreeSet<RowId<u8>>,nullifies:BTreeSet<Nullify<u8>>,affected:usize,bytes:usize,edges:usize,refusal:Option<Error>}'
@@ -314,7 +314,7 @@ def creusot_staged(control=None):
  restored=body
  for name in names:restored=restored.replace('state.'+name,name)
  require(restored==original,'SetNull source projection changed')
- context=ashroot_planner.context((ROOT/'cdk-rsx/ver1/crates/cdk-rsx-ashroot/src/lib.rs').read_text()).replace('pub enum Error {}','pub struct Error;')
+ context=ashroot_planner.context((ROOT/'cdk-rsx/crates/cdk-rsx-ashroot/src/lib.rs').read_text()).replace('pub enum Error {}','pub struct Error;')
  context=context.replace('#[derive(','#[derive(creusot_std::prelude::DeepModel)]\n#[derive(')
  context=context.replace('#[derive(creusot_std::prelude::DeepModel)]\n#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]\npub struct RowId<K>','#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]\npub struct RowId<K>')
  context=context.replace('#[derive(creusot_std::prelude::DeepModel)]\n#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]\npub enum DeleteRule','#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]\npub enum DeleteRule')
@@ -483,19 +483,19 @@ NATIVE_SCOPE=('Actual complete public Ashroot Nyxus Database remove_with_effects
 
 
 def native_sources():
- paths=sources()+[ROOT/'tools/env.sh',ROOT/'cdk-rsx/ver1/tools/env.sh']
+ paths=sources()+[ROOT/'tools/env.sh',ROOT/'cdk-rsx/tools/env.sh']
  for base,prefix in ((ROOT,''),(ROOT/'cdk-rsx','')):
-  names=kani.git(base,'ls-files',*(['cdk-rsx/ver1/crates/cdk-rsx-ashroot'] if base==ROOT else ['ver1'])).splitlines()
+  names=kani.git(base,'ls-files',*(['cdk-rsx/crates/cdk-rsx-ashroot'] if base==ROOT else ['.'])).splitlines()
   paths += [base/name for name in names if (base/name).is_file()]
  for p in paths:strict_file(p)
  return list(dict.fromkeys(paths))
 
 
 def native_staged():
- manifest='[package]\nname="relationship-delete-native"\nversion="0.0.0"\nedition="2024"\n[workspace]\n[dependencies]\ncdk-rsx-ashroot={path='+json.dumps(str(ROOT/'cdk-rsx/ver1/crates/cdk-rsx-ashroot'))+'}\n'
+ manifest='[package]\nname="relationship-delete-native"\nversion="0.0.0"\nedition="2024"\n[workspace]\n[dependencies]\ncdk-rsx-ashroot={path='+json.dumps(str(ROOT/'cdk-rsx/crates/cdk-rsx-ashroot'))+'}\n'
  for name in ('cdk-rsx-store','cdk-rsx-engine-nyxus','cdk-rsx-memory-abi','cdk-rsx-source-policy','cdk-rsx-platform'):
-  manifest+=name+'={path='+json.dumps(str(ROOT/'cdk-rsx/ver1/crates'/name))+'}\n'
- return {'Cargo.toml':manifest.encode(),'Cargo.lock':(ROOT/'cdk-rsx/ver1/Cargo.lock').read_bytes(),'src/lib.rs':(PROOFS/'native/client.rs').read_bytes()}
+  manifest+=name+'={path='+json.dumps(str(ROOT/'cdk-rsx/crates'/name))+'}\n'
+ return {'Cargo.toml':manifest.encode(),'Cargo.lock':(ROOT/'cdk-rsx/Cargo.lock').read_bytes(),'src/lib.rs':(PROOFS/'native/client.rs').read_bytes()}
 
 
 def native_configuration(output):
@@ -526,7 +526,7 @@ def native_physical(output,lock_hash=None):
  native_configuration(output)
  # Reconstruct physical authored path-dependency populations, rejecting ignored
  # Cargo-discoverable inputs rather than trusting the receipt's listed hashes.
- for directory,repo,prefix in ((ROOT/'cdk-rsx/ver1/crates/cdk-rsx-ashroot',ROOT,'cdk-rsx/ver1/crates/cdk-rsx-ashroot'),(ROOT/'cdk-rsx/ver1/crates',ROOT/'cdk-rsx','ver1/crates')):
+ for directory,repo,prefix in ((ROOT/'cdk-rsx/crates/cdk-rsx-ashroot',ROOT,'cdk-rsx/crates/cdk-rsx-ashroot'),(ROOT/'cdk-rsx/crates',ROOT/'cdk-rsx','crates')):
   tracked=set(kani.git(repo,'ls-files',prefix).splitlines())
   for current,dirs,files in os.walk(directory,followlinks=False):
    for name in dirs:require(not (Path(current)/name).is_symlink(),'symlink native path-dependency directory')
@@ -537,7 +537,7 @@ def native_physical(output,lock_hash=None):
 
 def native_environment(output,compiler):
  _,imports=native_sdk.native_environment(output,compiler) # supplied readonly readiness/import gate
- home=ROOT/'cdk-rsx/ver1/.rustup';require(home.is_dir() and home.resolve()==compiler.parents[3],'missing or moved provisioned SDK Rustup home')
+ home=ROOT/'cdk-rsx/.rustup';require(home.is_dir() and home.resolve()==compiler.parents[3],'missing or moved provisioned SDK Rustup home')
  rustup={'path':str(home),'is_symlink':home.is_symlink(),'link':os.readlink(home) if home.is_symlink() else None,'resolved':str(home.resolve())}
  env={'PATH':str(compiler.parent)+':'+BASE_PATH,'LANG':'C','LC_ALL':'C','TZ':'UTC','RUSTUP_AUTO_INSTALL':'0','PYTHONDONTWRITEBYTECODE':'1',
   'RUSTUP_HOME':str(home.resolve()),'RUSTC':str(compiler),'CARGO_HOME':str(kani.TEMP/'product-cargo-home'),'CARGO_TARGET_DIR':str(output/'target'),'TMPDIR':str(output/'temp'),
@@ -568,7 +568,7 @@ def native_dependencies(graph,output):
  leaves={};registry=(kani.TEMP/'product-cargo-home/registry/src').resolve()
  for package in graph['packages']:
   manifest=Path(package['manifest_path']);strict_file(manifest);directory=manifest.parent
-  if directory==output or directory.is_relative_to(ROOT/'cdk-rsx') or directory.is_relative_to(ROOT/'cdk-rsx/ver1/crates/cdk-rsx-ashroot'):continue
+  if directory==output or directory.is_relative_to(ROOT/'cdk-rsx') or directory.is_relative_to(ROOT/'cdk-rsx/crates/cdk-rsx-ashroot'):continue
   require(directory.is_relative_to(registry),'native dependency outside private source roots')
   for path in sorted(directory.rglob('*')):
    require(not path.is_symlink(),'symlink native registry input')
@@ -584,7 +584,7 @@ def native_run():
  def unchanged(lock=None):
   require(run_receipt.checkout(ROOT)==checkout and snapshot(paths)==before,'native source/checkout changed');native_physical(out,lock)
   require(native_witness.compiler_identity()==compiler,'native compiler changed');native_witness.executable_hash(cargo,cargo_hash)
-  home=ROOT/'cdk-rsx/ver1/.rustup';require({'path':str(home),'is_symlink':home.is_symlink(),'link':os.readlink(home) if home.is_symlink() else None,'resolved':str(home.resolve())}==rustup,'native Rustup link changed')
+  home=ROOT/'cdk-rsx/.rustup';require({'path':str(home),'is_symlink':home.is_symlink(),'link':os.readlink(home) if home.is_symlink() else None,'resolved':str(home.resolve())}==rustup,'native Rustup link changed')
   require(all(run_receipt.regular(Path(p)) and kani.sha(Path(p))==h for p,h in (imports|sysroot).items()),'native tool imports changed')
  unchanged(kani.sha(out/'Cargo.lock'));print('Relationship native',out,flush=True)
  native_child(out,'version',commands['version'],env);unchanged(kani.sha(out/'Cargo.lock'))

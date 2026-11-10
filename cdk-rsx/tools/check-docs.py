@@ -10,7 +10,7 @@ from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 ENTRIES = (
-    "README.md", "AGENTS.md", "ver1/README.md",
+    "README.md", "AGENTS.md",
 )
 
 
@@ -131,10 +131,10 @@ def main():
     args = parser.parse_args()
     paths = args.files or [
         *(ROOT / name for name in ENTRIES), *(ROOT.parent / "docs").rglob("*.md"),
-        *(path for path in (ROOT / "ver1/crates").rglob("*.md")
+        *(path for path in (ROOT / "crates").rglob("*.md")
           if not {"vendor", "tmp", "target", "node_modules", ".rustup"} & set(path.parts)
           and not path.name.startswith("UPSTREAM-")),
-        *(ROOT / "ver1/tools").rglob("*.md"),
+        *(ROOT / "tools").rglob("*.md"),
     ]
     return check_paths(paths, root=ROOT.parent)
 

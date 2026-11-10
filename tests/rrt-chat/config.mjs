@@ -20,7 +20,7 @@ export function parseOptions(argv = process.argv.slice(2)) {
     'round-ms': 333, 'max-drain-rounds': 300, 'population-batch': 2000,
     'batch-items': 1024, 'instruction-budget': '500000000', concurrency: 4096,
     'batch-bytes': 1900000, callbacks: 40,
-    'pocket-ic': process.env.POCKET_IC_BIN ?? resolve(root, '../../cdk-rsx/ver1/tmp/pocketic16/pocket-ic'),
+    'pocket-ic': process.env.POCKET_IC_BIN ?? resolve(root, '../../cdk-rsx/tmp/pocketic16/pocket-ic'),
     'build-dir': resolve(root, '../tmp/rrt-chat-build'),
     'results-dir': resolve(root, '../tmp/rrt-chat-results'),
   };

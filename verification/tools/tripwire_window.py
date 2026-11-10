@@ -18,7 +18,7 @@ from rust_source import complete_item
 
 ROOT = kani.ROOT
 PROOFS = ROOT / 'verification/proofs/tripwire-window'
-SDK = ROOT / 'cdk-rsx/ver1/crates/cdk-rsx-tripwire/src'
+SDK = ROOT / 'cdk-rsx/crates/cdk-rsx-tripwire/src'
 MANIFEST = Path(__file__).with_suffix('.toml')
 SUITES = {'windows': ('window', 'windows.rs', (
     'actual_nested_windows_keep_original_source_and_checked_extents',
@@ -95,7 +95,7 @@ def sources():
         if path.is_file() and path.suffix in ('.py', '.toml', '.nix', '.patch')]
     return list(dict.fromkeys([*helpers, *sorted(path for path in PROOFS.rglob('*') if path.is_file()),
         *(SDK / name for name in ('source/mod.rs', 'window/mod.rs', 'view/mod.rs', 'error/mod.rs', 'lib.rs')),
-        ROOT / 'cdk-rsx/ver1/rust-toolchain.toml']))
+        ROOT / 'cdk-rsx/rust-toolchain.toml']))
 
 
 def snapshot(paths):

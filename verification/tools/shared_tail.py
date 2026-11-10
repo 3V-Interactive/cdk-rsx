@@ -25,7 +25,7 @@ from rust_source import complete_item
 ROOT = kani.ROOT
 PROOFS = ROOT / 'verification/proofs/shared-tail'
 PIN_PATH = Path(__file__).with_suffix('.toml')
-COLLECTIONS = ROOT / 'cdk-rsx/ver1/crates/cdk-rsx-collections/src/nyxus'
+COLLECTIONS = ROOT / 'cdk-rsx/crates/cdk-rsx-collections/src/nyxus'
 PRODUCTS = {'shared': COLLECTIONS / 'shared.rs', 'span': COLLECTIONS / 'span.rs'}
 SUITES = {
     'origin': ('harnesses.rs', 'actual_raw_origin', ('raw_origin',)),
@@ -103,8 +103,8 @@ def inputs(native=False):
                     if path.is_file() and path.suffix in ('.py', '.toml', '.patch', '.nix')),
              *PRODUCTS.values(), *sorted(p for p in PROOFS.rglob('*') if p.is_file())]
     if native:
-        paths += [ROOT / 'tools/env.sh', ROOT / 'cdk-rsx/ver1/tools/env.sh']
-        names = subprocess.check_output(['git', '-C', str(ROOT / 'cdk-rsx'), 'ls-files', 'ver1'], text=True).splitlines()
+        paths += [ROOT / 'tools/env.sh', ROOT / 'cdk-rsx/tools/env.sh']
+        names = subprocess.check_output(['git', '-C', str(ROOT / 'cdk-rsx'), 'ls-files', '.'], text=True).splitlines()
         paths += [ROOT / 'cdk-rsx' / name for name in names if name.endswith(('.rs', '.toml', '.lock'))]
     return list(dict.fromkeys(paths))
 

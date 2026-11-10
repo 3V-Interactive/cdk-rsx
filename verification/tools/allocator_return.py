@@ -223,7 +223,7 @@ def inputs():
         *sorted((ROOT/'tests/verification').glob('*.py')),
         *creusot.FRONTEND_PATCHES, creusot.NIX_EXPRESSION,
         *[creusot.PROOF_DIR/n for n in ('Cargo.toml','Cargo.lock','why3find.json')],
-        ROOT/'cdk-rsx/ver1/rust-toolchain.toml']))
+        ROOT/'cdk-rsx/rust-toolchain.toml']))
 
 
 def snapshot():

@@ -54,7 +54,7 @@ def cache_lease():
         finally:
             _CACHE_OWNER = None
             fcntl.flock(lock, fcntl.LOCK_UN)
-PRODUCT = ROOT / 'cdk-rsx/ver1/crates/cdk-rsx-platform/src/memory/page_pool.rs'
+PRODUCT = ROOT / 'cdk-rsx/crates/cdk-rsx-platform/src/memory/page_pool.rs'
 PROOF = VERIFY / 'proofs/page-pool/creusot/control.rs'
 PROOF_DIR = PROOF.parent
 PROOF_FILES = tuple(PROOF_DIR / name for name in (

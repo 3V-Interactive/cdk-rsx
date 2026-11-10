@@ -23,13 +23,13 @@ wire = []
 tripwire = []
 
 [dependencies]
-cdk-rsx = { path = "../../../cdk-rsx/ver1/crates/cdk-rsx" }
-cdk-rsx-store = { path = "../../../cdk-rsx/ver1/crates/cdk-rsx-store" }
-cdk-rsx-collections = { path = "../../../cdk-rsx/ver1/crates/cdk-rsx-collections" }
-cdk-rsx-engine-hylix = { path = "../../../cdk-rsx/ver1/crates/cdk-rsx-engine-hylix" }
-cdk-rsx-engine-nyxus = { path = "../../../cdk-rsx/ver1/crates/cdk-rsx-engine-nyxus" }
-cdk-rsx-memory-abi = { path = "../../../cdk-rsx/ver1/crates/cdk-rsx-memory-abi" }
-cdk-rsx-platform = { path = "../../../cdk-rsx/ver1/crates/cdk-rsx-platform" }
+cdk-rsx = { path = "../../../cdk-rsx/crates/cdk-rsx" }
+cdk-rsx-store = { path = "../../../cdk-rsx/crates/cdk-rsx-store" }
+cdk-rsx-collections = { path = "../../../cdk-rsx/crates/cdk-rsx-collections" }
+cdk-rsx-engine-hylix = { path = "../../../cdk-rsx/crates/cdk-rsx-engine-hylix" }
+cdk-rsx-engine-nyxus = { path = "../../../cdk-rsx/crates/cdk-rsx-engine-nyxus" }
+cdk-rsx-memory-abi = { path = "../../../cdk-rsx/crates/cdk-rsx-memory-abi" }
+cdk-rsx-platform = { path = "../../../cdk-rsx/crates/cdk-rsx-platform" }
 serde = { version = "1", features = ["derive"] }
 serde_bytes = "0.11"
 

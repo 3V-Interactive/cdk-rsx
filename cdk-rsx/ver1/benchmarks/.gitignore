@@ -1,2 +1,0 @@
-# Reproducible executable copy is retained locally; commit its hash, not the binary.
-results/**/icrustmem-bench

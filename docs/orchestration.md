@@ -1,19 +1,19 @@
 # Reactor, Rechain and Takt
 
 Reactor, Rechain and Takt are separate crates in the
-[CDK workspace](../cdk-rsx/ver1/Cargo.toml). They compose Nyxus memory through Store.
-Use [conventions](../cdk-rsx/ver1/crates/cdk-rsx-store/docs/authoring.md) for memory/service authoring,
-[engines](engines.md) for storage behavior and [upgrades](../cdk-rsx/ver1/crates/cdk-rsx-store/docs/upgrades.md) for
+[CDK workspace](../cdk-rsx/Cargo.toml). They compose Nyxus memory through Store.
+Use [conventions](../cdk-rsx/crates/cdk-rsx-store/docs/authoring.md) for memory/service authoring,
+[engines](engines.md) for storage behavior and [upgrades](../cdk-rsx/crates/cdk-rsx-store/docs/upgrades.md) for
 admitted lifecycle boundaries.
 
 | Library | Responsibility |
 | --- | --- |
-| [Reactor](../cdk-rsx/ver1/crates/cdk-rsx-reactor/README.md) | Durable ordered delivery, response addresses, fair scheduling and callback permits |
-| [Rechain](../cdk-rsx/ver1/crates/cdk-rsx-rechain/README.md) | Typed reducers, history, replay identities, certification and archive primitives |
-| [Takt](../cdk-rsx/ver1/crates/cdk-rsx-takt/README.md) | Workflow graphs, saved requests, coordination, uncertainty and call accounting |
-| [Takt generator](../cdk-rsx/ver1/crates/cdk-rsx-takt-generator/README.md) | JSON validation, typed Rust generation and source maps |
+| [Reactor](../cdk-rsx/crates/cdk-rsx-reactor/README.md) | Durable ordered delivery, response addresses, fair scheduling and callback permits |
+| [Rechain](../cdk-rsx/crates/cdk-rsx-rechain/README.md) | Typed reducers, history, replay identities, certification and archive primitives |
+| [Takt](../cdk-rsx/crates/cdk-rsx-takt/README.md) | Workflow graphs, saved requests, coordination, uncertainty and call accounting |
+| [Takt generator](../cdk-rsx/crates/cdk-rsx-takt-generator/README.md) | JSON validation, typed Rust generation and source maps |
 | Takt derive | Compile-time progress payload metadata, reexported by Takt |
-| [DCID](../cdk-rsx/ver1/crates/cdk-rsx-dcid/README.md) | Canonical principal/object identifier helpers |
+| [DCID](../cdk-rsx/crates/cdk-rsx-dcid/README.md) | Canonical principal/object identifier helpers |
 
 Reactor owns the orchestration `Error` and `Result` types; Takt reexports them
 for workflow APIs. Takt owns `PayloadSize`, which measures logical admission
@@ -21,7 +21,7 @@ size independently of serialization, allocation capacity and retained sharing.
 Applications implement it for their workflow data and error types.
 
 Workflow JSON owns generated code; handwritten versioned memory owns payloads.
-See [Takt authoring](../cdk-rsx/ver1/crates/cdk-rsx-takt/docs/authoring.md) for generation, build registration,
+See [Takt authoring](../cdk-rsx/crates/cdk-rsx-takt/docs/authoring.md) for generation, build registration,
 compiler diagnostics and scaffolding. Crate-local native tests stay beside the
 libraries. The [RRT benchmark](../benches/rrt/README.md) owns Heavy16's canister,
 host workload, typed action verifier and build/run/audit tools. Its seven graphs
@@ -42,7 +42,7 @@ Build all communicating peers with the same contracts. This prototype mode is
 fresh-install only: there is no old queue/history decoder, and a physical memory
 signature does not infer the meaning of arbitrary saved byte buffers. Resolve
 work before changing its byte contract; use a distinct contract for incompatible
-live routes. See [the SDK Tripwire guide](../cdk-rsx/ver1/crates/cdk-rsx-tripwire/docs/guide.md)
+live routes. See [the SDK Tripwire guide](../cdk-rsx/crates/cdk-rsx-tripwire/docs/guide.md)
 for selective IC reads and explicit borrowing of existing heap bytes.
 
 Tripwire receive stores accepted fields in bounded retained packet chunks.
@@ -59,7 +59,7 @@ fields and cumulative payload ends remain available. Consumed entries release th
 pending retries retain exact bytes. A small surviving span pins its whole chunk;
 copy small business fields that need an independent long lifetime. Takt progress
 remains native typed state. See the
-[shared Nyxus collections](../cdk-rsx/ver1/crates/cdk-rsx-collections/docs/guide.md).
+[shared Nyxus collections](../cdk-rsx/crates/cdk-rsx-collections/docs/guide.md).
 
 Receive validates packed-row geometry and dynamic fields before creating a
 private validated view. Iteration reads compiler-derived scalar positions from
@@ -72,7 +72,7 @@ The Tripwire peer endpoint uses one fresh-install outer envelope containing
 version, segment count, codec and the complete inner byte length. It sends either
 the exact inner bytes or one independent LZ4 block, selecting compression only
 when it reduces payload length. LZ4 comes from the reusable
-[compression workspace](../cdk-rsx/ver1/crates/compression/README.md). Raw mode belongs to this same current envelope;
+[compression workspace](../cdk-rsx/crates/compression/README.md). Raw mode belongs to this same current envelope;
 there is no earlier-format reader or codec negotiation. Every communicating peer
 must install the same contract. Existing receive authorization and version checks
 precede decompression. The original length is bounded at 2,000,000 bytes before
@@ -91,11 +91,11 @@ and instruction-budget counters continue to read progressing execution cost.
 
 Saved retry bytes and operation identities remain unchanged across transport
 retries. A timeout does not cancel a physical call or authorize a replacement
-effect. See [Wire](../cdk-rsx/ver1/crates/cdk-rsx-wire/docs/guide.md) and [status](status.md) for protocol and support limits.
+effect. See [Wire](../cdk-rsx/crates/cdk-rsx-wire/docs/guide.md) and [status](status.md) for protocol and support limits.
 
 ## History replay and archives
 
-[Rechain](../cdk-rsx/ver1/crates/cdk-rsx-rechain/README.md) provides optional
+[Rechain](../cdk-rsx/crates/cdk-rsx-rechain/README.md) provides optional
 Reader, archive Store and transfer Coordinator owners. The Reader binds a saved
 cursor to one source and chain, traverses bounded archive redirects, checks the
 contiguous hash chain and advances only the application's acknowledged prefix.
@@ -114,10 +114,10 @@ changes before the actor's one Rechain Runtime binding, preserving history.
 
 Full business/transport drain remains the default, including the RRT benchmark
 root. Nyxus RRT's existing source-pinned unchanged-local-work KEEP exception is
-documented in [SDK upgrades](../cdk-rsx/ver1/crates/cdk-rsx-store/docs/upgrades.md).
+documented in [SDK upgrades](../cdk-rsx/crates/cdk-rsx-store/docs/upgrades.md).
 These boundaries do not restore live physical handlers from retained Wasm memory.
 
-[Reactor](../cdk-rsx/ver1/crates/cdk-rsx-reactor/README.md) exposes an explicit
+[Reactor](../cdk-rsx/crates/cdk-rsx-reactor/README.md) exposes an explicit
 future-reader upgrade profile: the host drains business work, checks
 `assert_reader_upgrade_ready`, then uses `ic::shutdown_for_reader_upgrade`.
 Only unblocked inbox frames requiring a newer reader may remain; physical calls,
@@ -131,9 +131,9 @@ Reactor generation is independent of Rechain's block Reader. The
 qualifies this boundary separately from Heavy16.
 
 Nyxus Takt also exposes a cold
-[`migration::Planner<Source, Target>`](../cdk-rsx/ver1/crates/cdk-rsx-takt/src/migration.rs)
+[`migration::Planner<Source, Target>`](../cdk-rsx/crates/cdk-rsx-takt/src/migration.rs)
 with owner-local
-[`memory::check_migration` / `memory::evolve`](../cdk-rsx/ver1/crates/cdk-rsx-takt/src/memory/mod.rs).
+[`memory::check_migration` / `memory::evolve`](../cdk-rsx/crates/cdk-rsx-takt/src/memory/mod.rs).
 Typed conversions support Ready work before a task exists, absolute timed waits,
 active parallel joins and retained terminal results, including a changed data
 carrier. Target bounds and the complete source state are checked before
@@ -142,7 +142,7 @@ or event addresses reject conversion; Ready and entered event waits remain on
 their original definition. Conversion runs no handler, clock or participant
 effect and creates no replacement request identity.
 
-The [native fixture](../cdk-rsx/ver1/crates/cdk-rsx-takt/tests/migration.rs) covers
+The [native fixture](../cdk-rsx/crates/cdk-rsx-takt/tests/migration.rs) covers
 conversion and join resumption. The [two-image IC fixture](../tests/canisters/rrt-cold-migration-probe/README.md)
 demonstrates an admitted carrier/definition change with an absolute wait and
 terminal results. Each frozen root version includes only its own definition's
@@ -157,7 +157,7 @@ Native conversion, actual KEEP and full Motoko feature coverage remain distinct 
 ## Hash contracts
 
 Rechain blocks and transaction replay fingerprints use the optimized
-[`blake3` 1.8.7 vendor](../cdk-rsx/ver1/crates/crypto/vendor/blake3/) with `pure`, `zeroize`
+[`blake3` 1.8.7 vendor](../cdk-rsx/crates/crypto/vendor/blake3/) with `pure`, `zeroize`
 and `wasm32_simd` enabled. Current RRT Rechain advertises
 `blake3-header-body-v3`: its body commitment hashes
 `b"rechain/body-commitment/v3\0" || opening[32] || payload-length-u64-le || payload`,
@@ -166,7 +166,7 @@ The header commits deployment, index, parent, trusted commit time and hook polic
 Original reads disclose the body and opening; redacted/restricted reads retain
 its original commitment. Chain-declared record/read hooks and a private native
 blinding key support omitted secret fields, access control and delayed reveal.
-See the [RRT Rechain contract](../cdk-rsx/ver1/crates/cdk-rsx-rechain/README.md).
+See the [RRT Rechain contract](../cdk-rsx/crates/cdk-rsx-rechain/README.md).
 Transaction identities use the `rechain:idempotency:blake3:v1` domain and keep
 their framed caller, metadata and selected identity bytes.
 
@@ -249,7 +249,7 @@ Run library tests from the repository root:
 
 ```sh
 source tools/env.sh
-cargo test --manifest-path cdk-rsx/ver1/Cargo.toml --workspace --offline --locked
+cargo test --manifest-path cdk-rsx/Cargo.toml --workspace --offline --locked
 ```
 
 Keep native checks, actual install/KEEP/rollback and performance qualification

@@ -5,9 +5,9 @@ tmp/
 .rustup/
 # Worktrees may use symlinks to the same caches; directory-only patterns do not
 # match symlink entries.
-/ver1/target
-/ver1/.cargo-home
-/ver1/.rustup
+/target
+/.cargo-home
+/.rustup
 .cache/
 .source-cache/
 .cdk-rsx-build-locks/
@@ -66,3 +66,14 @@ Thumbs.db
 *.pem
 *.key
 credentials.json
+
+/target/
+/.cargo-home/
+/.rustup/
+/tmp/
+/tests/ic/artifacts/
+
+# Authored test vectors and upstream integration manifests are package source.
+!crates/crypto/**/tests/vectors/*.bin
+!crates/crypto/rsa/fixtures/*.bin
+!crates/**/Cargo.toml.orig

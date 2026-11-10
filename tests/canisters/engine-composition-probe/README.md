@@ -27,14 +27,14 @@ and a fresh artifact destination:
 
 ```sh
 source tools/env.sh
-python3 cdk-rsx/ver1/tools/build-app.py \
+python3 cdk-rsx/tools/build-app.py \
   --manifest-path tests/Cargo.toml --package engine-composition-probe-canister \
   --name composition --out-dir tests/tmp/engine-composition/normal --offline --locked
-python3 cdk-rsx/ver1/tools/build-app.py \
+python3 cdk-rsx/tools/build-app.py \
   --manifest-path tests/Cargo.toml --package engine-composition-probe-canister \
   --features reject-contract --name composition \
   --out-dir tests/tmp/engine-composition/reject --offline --locked
-python3 cdk-rsx/ver1/tools/build-app.py \
+python3 cdk-rsx/tools/build-app.py \
   --manifest-path tests/Cargo.toml --package engine-composition-probe-canister \
   --features trap-upgrade --name composition \
   --out-dir tests/tmp/engine-composition/trap --offline --locked

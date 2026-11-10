@@ -12,7 +12,7 @@ resolver = "3"
 crate-type = ["cdylib", "rlib"]
 
 [dependencies]
-cdk-rsx = { path = "../../../../cdk-rsx/ver1/crates/cdk-rsx" }
+cdk-rsx = { path = "../../../../cdk-rsx/crates/cdk-rsx" }
 serde = { version = "1", features = ["derive"] }
 
 [profile.release]

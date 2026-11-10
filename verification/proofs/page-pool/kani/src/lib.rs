@@ -4,7 +4,7 @@
 // kani must run this library without --tests: the SDK's cfg(test) modules are
 // ordinary native tests and are outside this verification crate's scope.
 #[cfg(kani)]
-#[path = "../../../../../cdk-rsx/ver1/crates/cdk-rsx-platform/src/memory/page_pool.rs"]
+#[path = "../../../../../cdk-rsx/crates/cdk-rsx-platform/src/memory/page_pool.rs"]
 mod page_pool;
 
 #[cfg(kani)]

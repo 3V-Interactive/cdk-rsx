@@ -41,11 +41,11 @@ Use the pinned workspace toolchain and the existing PocketIC 16 Rust client:
 
 ```sh
 source tools/env.sh
-export CARGO_TARGET_DIR="$PWD/bench/tmp/memory-scale-target"
+export CARGO_TARGET_DIR="$PWD/benches/tmp/memory-scale-target"
 cargo test --locked --release --manifest-path benches/memory-scale/Cargo.toml --target "$ICRUSTMEM_HOST_TARGET"
 cargo build --locked --release --manifest-path benches/memory-scale/Cargo.toml --target "$ICRUSTMEM_HOST_TARGET"
 export POCKET_IC_BIN=/absolute/path/to/pocket-ic-16
-export TMPDIR="$PWD/bench/tmp/p4"
+export TMPDIR="$PWD/benches/tmp/p4"
 mkdir -p "$TMPDIR"
 MEMORY_SCALE_BIN="$CARGO_TARGET_DIR/$ICRUSTMEM_HOST_TARGET/release/ic-main-memory-scale"
 "$MEMORY_SCALE_BIN" 100 /absolute/path/to/fresh-results/100

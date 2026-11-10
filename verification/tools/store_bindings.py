@@ -20,7 +20,7 @@ import provider_resource
 from rust_source import complete_item
 
 ROOT = kani.ROOT
-BACKEND = ROOT / 'cdk-rsx/ver1/crates/cdk-rsx-store/src/backend.rs'
+BACKEND = ROOT / 'cdk-rsx/crates/cdk-rsx-store/src/backend.rs'
 LIB = BACKEND.with_name('lib.rs')
 SCOPE = BACKEND.with_name('scope.rs')
 PROOFS = ROOT / 'verification/proofs/store-bindings/kani'

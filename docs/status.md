@@ -5,7 +5,7 @@ wasm32 build target. Native targets support tests and tools. See the
 [memory profiles](runtime-memory.md#target-memory-profiles) for address limits,
 retained-image separation and diagnostic restrictions. Verify lifecycle and
 performance against each exact installed target artifact.
-Use [conventions](../cdk-rsx/ver1/crates/cdk-rsx-store/docs/authoring.md), the [architecture](../cdk-rsx/ver1/crates/cdk-rsx-store/docs/architecture.md) and the canonical
+Use [conventions](../cdk-rsx/crates/cdk-rsx-store/docs/authoring.md), the [architecture](../cdk-rsx/crates/cdk-rsx-store/docs/architecture.md) and the canonical
 [builder](building.md) for current application work.
 
 ## Implemented foundation
@@ -50,11 +50,11 @@ record descriptors remain retained kernel anchors. A root independent of the
 preserved heap is not a project requirement. The separate unsafe `Plain` proof
 lends native fixed-record references from checked aligned buffers. It does not
 supply a native stable Map or general Plain application conversion/KEEP; see
-[the Hylix boundary](../cdk-rsx/ver1/crates/cdk-rsx-engine-hylix/README.md).
+[the Hylix boundary](../cdk-rsx/crates/cdk-rsx-engine-hylix/README.md).
 
 ## Exact relationship graphs
 
-[Exact graphs](../cdk-rsx/ver1/crates/cdk-rsx-graph/docs/guide.md) provide labelled, weighted adjacency with optional
+[Exact graphs](../cdk-rsx/crates/cdk-rsx-graph/docs/guide.md) provide labelled, weighted adjacency with optional
 reverse indexes. Minima has mutable packed, degree-aware and base/delta layouts,
 frozen CSR/CSC, and persisted bounded BFS/intersection cursors. `NyxusGraph`
 operates directly on retained native values and exposes bounded adjacency pages
@@ -66,14 +66,14 @@ Weighted shortest paths and SCC/GRAIL/two-hop indexes are outside the current AP
 Calls return owned responses under explicit byte/decode limits. A successful
 remote execution can still produce a locally oversized or undecodable response;
 applications must preserve effect identity and outcome uncertainty. Cleanup
-origin is separately marked on synthesized rejection. See [Wire](../cdk-rsx/ver1/crates/cdk-rsx-wire/docs/guide.md) and
+origin is separately marked on synthesized rejection. See [Wire](../cdk-rsx/crates/cdk-rsx-wire/docs/guide.md) and
 [method entry](initpath.md#async-calls-and-callback-entry).
 
 No Store scope, service view, guard or provider loan crosses `await`. Carry owned
 values and reacquire a fresh frame in the continuation. Before KEEP, applications
 establish their business boundary and release registered transient services;
 the SDK requires quiescent callbacks, tasks, timers, memory loans and providers.
-See [upgrades](../cdk-rsx/ver1/crates/cdk-rsx-store/docs/upgrades.md).
+See [upgrades](../cdk-rsx/crates/cdk-rsx-store/docs/upgrades.md).
 
 ## Limits and remaining work
 
@@ -82,13 +82,17 @@ typed `Nested` children and bounded `List` views. Primitive aliases, arbitrary
 containers, enums and `Option` are not automatically encoded. Its handles cannot
 cross await. Automatic Wire client generation does
 not encode Tripwire; clients use its compiled schema and builder. See the
-[protocol guide](../cdk-rsx/ver1/crates/cdk-rsx-tripwire/docs/guide.md).
+[protocol guide](../cdk-rsx/crates/cdk-rsx-tripwire/docs/guide.md).
 
-- General upgrades with unresolved remote work, active workflow migration and
-  cross-compiler/standard-library image conversion are not implemented.
+- General upgrades with unresolved remote work or live physical handlers are
+  not implemented. Takt supports explicit cold conversion of unattempted work,
+  timed waits, parallel joins and terminal results; attempted tasks and event
+  addresses remain on their original definition. See
+  [workflow evolution](orchestration.md#workflow-evolution-and-upgrade-boundaries).
+- Cross-compiler/standard-library image conversion is not implemented.
 - Allocator and Store-kernel format conversion are not implemented. Application
   predecessors use the current kernel/compiler contract; see the
-  [freeze boundary](../cdk-rsx/ver1/crates/cdk-rsx-store/docs/upgrades.md#kernel-and-allocator-freeze-boundary).
+  [freeze boundary](../cdk-rsx/crates/cdk-rsx-store/docs/upgrades.md#kernel-and-allocator-freeze-boundary).
 - Tracing GC, moving compaction, automatic workload affinity and automatic
   discovery of arbitrary transient/static roots are not implemented.
 - Native hash, radix and spatial structures still need implementations and
@@ -109,7 +113,7 @@ aggregating historical test counts or benchmark totals.
 
 ## Experimental Minima collections
 
-[Minima](../cdk-rsx/ver1/crates/cdk-rsx-collections-minima/docs/guide.md) implements collection-controlled stable storage with exclusive
+[Minima](../cdk-rsx/crates/cdk-rsx-collections-minima/docs/guide.md) implements collection-controlled stable storage with exclusive
 64 KiB blocks, fixed encodings and explicit borrowed workspace. Its separate
 collection crate supplies FixedVec, SlotArena, BitmapSet, FrozenHashMap/Set,
 FrozenSortedMap, FrozenPrefixSums, membership filters and approximate sketches.
@@ -117,16 +121,16 @@ Thirteen additional paper directions are implemented and exported: Standard
 Ribbon retrieval, Rateless IBLT reconciliation, Memento, SetSketch, Breadcrumb,
 QSketch, OmniSketch S1, fixed-range DDSketch, dense ExaLogLog, complete ZOR,
 bounded Aeris adaptation, external vertex cutset sampling and PHOBIC indexing.
-Their [API and variant limits](../cdk-rsx/ver1/crates/cdk-rsx-collections-minima/README.md#paper-collections)
+Their [API and variant limits](../cdk-rsx/crates/cdk-rsx-collections-minima/README.md#paper-collections)
 identify the supported behavior. Rateless encoder/decoder are one direction.
 Scalar control and owning Root/Collection descriptors remain in root-attached
 Nyxus Data; it is not another Store Memory selector.
 
 Minima's shared authority can also provide Hylix's virtual byte image without
 changing existing engines. Native
-[foundation tests](../cdk-rsx/ver1/crates/cdk-rsx-engine-minima/tests/foundation.rs),
-[authority tests](../cdk-rsx/ver1/crates/cdk-rsx-engine-minima/tests/authority.rs) and
-[collection tests](../cdk-rsx/ver1/crates/cdk-rsx-collections-minima/tests) exercise the
+[foundation tests](../cdk-rsx/crates/cdk-rsx-engine-minima/tests/foundation.rs),
+[authority tests](../cdk-rsx/crates/cdk-rsx-engine-minima/tests/authority.rs) and
+[collection tests](../cdk-rsx/crates/cdk-rsx-collections-minima/tests) exercise the
 storage and algorithm boundaries. Native provider restoration does not establish
 actual canister KEEP or rollback. Verify lifecycle and complete endpoint costs
 for the exact target artifact; see [testing](sdk-testing.md) and

@@ -34,10 +34,11 @@ Setup, reference, control, warmup and measured updates each have separate comple
 async function sources(executable) {
   const files = ['run.mjs', 'matrix.mjs', 'correctness.mjs', '../../tests/pocketic/wire-client.mjs',
     '../../tests/pocketic/wire-runtime.mjs', '../../tests/pocketic/package-lock.json',
-    '../../tests/pocketic/.generated/wire-runtime.mjs', '../../tests/pocketic/.generated/wire-codec.mjs',
     '../minima-graph/measurement.mjs', '../minima-graph/artifacts.mjs',
     '../minima/measurement.mjs', '../minima/pic-http.mjs',
     '../crypto/profile.mjs', '../minima-papers/profile.mjs'];
+  const runtime = process.env.CDK_RSX_WIRE_RUNTIME || resolve(ROOT, 'tests/pocketic/.generated/wire-runtime.mjs');
+  files.push(runtime, join(dirname(runtime), 'wire-codec.mjs'));
   const records = Object.fromEntries(await Promise.all(files.map(async name => {
     const path = resolve(HERE, name), bytes = await readFile(path);
     return [name, {path, bytes: bytes.length, sha256: sha(bytes)}];

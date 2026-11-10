@@ -4,7 +4,7 @@ The selected encoder uses an inline scalar prefix and bounded SIMD128 match
 extension. It reduces packed Reactor compression instructions while preserving
 exact standard LZ4 bytes. Four decoder alternatives were rejected; the upstream
 decoder and copy implementations remain. The reusable library and staged bulk
-benchmark live under [compression](../../../cdk-rsx/ver1/crates/compression/README.md).
+benchmark live under [compression](../../../cdk-rsx/crates/compression/README.md).
 
 The [round report](../../benchmarks/bench-2026-10-30-lz4-simd.md) owns the
 measurements and selection. The evidence index maps source

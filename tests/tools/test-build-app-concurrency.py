@@ -20,7 +20,7 @@ import time
 import unittest
 
 sys.dont_write_bytecode = True
-SPEC = importlib.util.spec_from_file_location("builder_under_test", Path(__file__).resolve().parents[2] / "cdk-rsx/ver1/tools/build-app.py")
+SPEC = importlib.util.spec_from_file_location("builder_under_test", Path(__file__).resolve().parents[2] / "cdk-rsx/tools/build-app.py")
 builder = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(builder)
 HOST = "x86_64-unknown-linux-gnu"

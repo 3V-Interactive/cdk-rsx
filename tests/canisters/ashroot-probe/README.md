@@ -30,7 +30,7 @@ The domain's version policies capture the complete production version file and
 shared fixture row definition, with explicit engine/configuration inputs. Root
 converters only delegate opaque children. The extra handwritten control and
 feature matrix are qualification machinery; an application needs its own domain
-view and the versions it actually supports. See the [convention](../../../cdk-rsx/ver1/crates/cdk-rsx-ashroot/docs/convention.md)
+view and the versions it actually supports. See the [convention](../../../cdk-rsx/crates/cdk-rsx-ashroot/docs/convention.md)
 for the placement and authoring obligations.
 
 This fixture owns four private table modules. The default selects Nyxus for all
@@ -114,7 +114,7 @@ while IFS='|' read -r variant features; do
         --out-dir "$ASHROOT_RUN_DIR/artifacts/$variant" --name probe
         --offline --locked)
   if [[ -n "$features" ]]; then args+=(--features "$features"); fi
-  python3 cdk-rsx/ver1/tools/build-app.py "${args[@]}"
+  python3 cdk-rsx/tools/build-app.py "${args[@]}"
 done <<'MATRIX'
 native|
 mixed|mixed
@@ -137,7 +137,7 @@ Stop on any failed build and preserve its fresh output. Prepare the generic
 Wire runtime from one completed artifact's tool if it is not already current:
 
 ```sh
-python3 cdk-rsx/ver1/tools/wire_runtime.py \
+python3 cdk-rsx/tools/wire_runtime.py \
   --wasm-tool "$ASHROOT_RUN_DIR/artifacts/native/probe.wasm-tool" \
   --out-dir tests/pocketic/.generated
 ```

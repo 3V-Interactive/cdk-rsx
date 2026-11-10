@@ -2,20 +2,22 @@
 
 ## Native and tooling checks
 
-Run crate-local checks from `cdk-rsx/` with the pinned compiler:
+Use the [root test harness](testing.md) for a crate, suite or parallel PR gate.
+For direct Cargo checks, run from the repository root with the pinned compiler
+and an exclusively owned target directory:
 
 ```sh
-source ver1/tools/env.sh
-cargo fmt --manifest-path ver1/Cargo.toml --all -- --check
-cargo metadata --manifest-path ver1/Cargo.toml --offline --locked --format-version=1
-cargo test --manifest-path ver1/Cargo.toml --workspace --offline --locked
+source tools/env.sh
+cargo fmt --manifest-path cdk-rsx/Cargo.toml --all -- --check
+cargo metadata --manifest-path cdk-rsx/Cargo.toml --offline --locked --format-version=1
+cargo test --manifest-path cdk-rsx/Cargo.toml --workspace --offline --locked
 ```
 
 Use one owner per Cargo target directory and select a package with `-p` for
 focused work. Inline tests and crate-local `tests/` directories stay with their
-SDK owners. See, for example, [Store tests](../cdk-rsx/ver1/crates/cdk-rsx-store/tests),
-[Hylix ownership conversion](../cdk-rsx/ver1/crates/cdk-rsx-collections/tests/hylix_named.rs)
-and [Wasm preparation tests](../cdk-rsx/ver1/crates/cdk-rsx-wasm/tests).
+SDK owners. See, for example, [Store tests](../cdk-rsx/crates/cdk-rsx-store/tests),
+[Hylix ownership conversion](../cdk-rsx/crates/cdk-rsx-collections/tests/hylix_named.rs)
+and [Wasm preparation tests](../cdk-rsx/crates/cdk-rsx-wasm/tests).
 
 The [application builder](building.md) creates a fresh native Wire descriptor,
 builds the selected Wasm target and validates the prepared artifact. It records
@@ -29,7 +31,7 @@ target: install populated state, exercise its real methods, then upgrade with
 KEEP and verify restoration. Test rejected source/layout contracts and trap
 rollback as well as successful conversions. Supply the application's deployment
 and client code; this checkout does not provide a universal canister runner.
-See [upgrades](../cdk-rsx/ver1/crates/cdk-rsx-store/docs/upgrades.md#qualification) for the required ownership and lifecycle
+See [upgrades](../cdk-rsx/crates/cdk-rsx-store/docs/upgrades.md#qualification) for the required ownership and lifecycle
 boundaries.
 
 For an SDK implementation or compiler change that preserves the persisted

@@ -10,7 +10,7 @@ import {buildDirectory} from '../support/harness.mjs';
 
 const budget = BigInt(process.env.TAKT_TEST_BUDGET ?? '5000000');
 assert.ok(budget >= 2_000_000n);
-const binary = process.env.POCKET_IC_BIN ?? fileURLToPath(new URL('../../../cdk-rsx/ver1/tmp/pocketic16/pocket-ic', import.meta.url));
+const binary = process.env.POCKET_IC_BIN ?? fileURLToPath(new URL('../../../cdk-rsx/tmp/pocketic16/pocket-ic', import.meta.url));
 const serverHash = createHash('sha256');
 for await (const bytes of createReadStream(binary)) serverHash.update(bytes);
 const run = await session(options(false), {binary});

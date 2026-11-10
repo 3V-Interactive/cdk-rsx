@@ -2,11 +2,11 @@
 
 Read the repository [instructions](../../AGENTS.md), SDK
 [orchestration guide](../../docs/orchestration.md) and
-[Takt authoring guide](../../cdk-rsx/ver1/crates/cdk-rsx-takt/docs/authoring.md).
+[Takt authoring guide](../../cdk-rsx/crates/cdk-rsx-takt/docs/authoring.md).
 
 This directory owns the Heavy16 application, host workload, exact-work verifier,
 profiling/report tools and Motoko reference harness. Product libraries and their
-crate-local tests belong in `cdk-rsx/ver1/crates`; standalone canister fixtures
+crate-local tests belong in `cdk-rsx/crates`; standalone canister fixtures
 and generic PocketIC helpers belong in `tests`.
 
 Use the canonical SDK builder through `tools/build.py`. Source the repository's

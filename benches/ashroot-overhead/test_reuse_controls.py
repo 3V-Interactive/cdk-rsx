@@ -11,7 +11,7 @@ spec.loader.exec_module(reuse)
 class SharedClosureTests(unittest.TestCase):
     def manifest(self):
         names = set(reuse.SHARED_FILES) | {
-            "cdk-rsx/ver1/crates/cdk-rsx-store/src/lib.rs",
+            "cdk-rsx/crates/cdk-rsx-store/src/lib.rs",
             "benches/ashroot-overhead/src/lib.rs",
             reuse.ASHROOT_PREFIX + "src/database.rs",
             reuse.ASHROOT_PREFIX + "src/index.rs",

@@ -15,7 +15,7 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[2]
 OWNERS = {
-    "rrt": "cdk-rsx/ver1/crates/cdk-rsx-takt-generator",
+    "rrt": "cdk-rsx/crates/cdk-rsx-takt-generator",
 }
 BINDINGS = {
     "contract": "prebuilt-bindings.json",

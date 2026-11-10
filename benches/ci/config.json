@@ -1,0 +1,20 @@
+{
+  "schema": "newstack-pr-bench-plan-v1",
+  "pocketIcSha256": "6a9a75ad9b4551d2b0f4a0d954ffb8bd5bbd0ebc44ac00290679b06ad0b2f8e6",
+  "pocketIcUrl": "https://github.com/Neutrinomic/cdk-rsx-harness/releases/download/benchmark-runtime-6a9a75ad/pocket-ic",
+  "instructionWarningPercent": 3,
+  "capacityWarningPercent": 5,
+  "latencyWarningPercent": 5,
+  "suites": ["heavy16", "crypto", "compression", "collections"],
+  "crypto": {
+    "cases": ["sha256-optimized", "blake3-selected", "chachapoly-seal-fresh", "ed25519.verify"],
+    "sizes": [256], "batches": [100], "patterns": ["valid"],
+    "inputs": ["distinct"], "contexts": ["fresh-message"], "samples": 2
+  },
+  "compression": {
+    "sizes": [128, 2048, 65536], "batches": [32], "codecs": ["lz4"],
+    "patterns": ["repeat", "random"], "directions": ["compress", "decompress"],
+    "buffers": ["cohort"], "samples": 2
+  },
+  "collections": {"vertices": 128, "samples": 2, "kinds": [0, 1, 2, 3], "shapes": ["sparse"]}
+}

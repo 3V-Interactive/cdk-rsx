@@ -7,7 +7,7 @@ from rust_source import complete_item
 
 ROOT = kani.ROOT
 PROOFS = ROOT / 'verification/proofs/migration-reuse'
-BUILD = ROOT / 'cdk-rsx/ver1/crates/cdk-rsx-collections/src/hylix/map_build.rs'
+BUILD = ROOT / 'cdk-rsx/crates/cdk-rsx-collections/src/hylix/map_build.rs'
 MAP = BUILD.with_name('map.rs')
 VECTOR = ROOT / 'verification/proofs/migration-values/tiny_vec.rs'
 PIN = Path(__file__).with_suffix('.toml')

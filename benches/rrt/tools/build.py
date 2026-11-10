@@ -14,7 +14,7 @@ import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parents[3]
-SDK = ROOT / "cdk-rsx/ver1"
+SDK = ROOT / "cdk-rsx"
 APP = "rrt"
 APPLICATION = ("benches/rrt/canister", "rrt-fourcans-canister")
 
@@ -58,9 +58,6 @@ def main():
     if args.debug_artifacts:
         command.append("--debug-artifacts")
     subprocess.run(command, cwd=ROOT, env=env, check=True)
-    subprocess.run([sys.executable, str(SDK / "tools/wire_runtime.py"),
-                    "--wasm-tool", str(output / "reactor_cell.wasm-tool"),
-                    "--out-dir", str(ROOT / "tests/pocketic/.generated")], cwd=ROOT, env=env, check=True)
     publish(args, builder, env, command, server_before, reference, reference_before)
 
 
@@ -77,9 +74,19 @@ def publish(args, builder, env, command, server_before, reference, reference_bef
         assert json.loads((output / "reactor_cell.wire.json").read_text()) == json.loads(reference.read_text()), "current Wire contract differs"
         assert builder.record(reference) == reference_before, "Wire reference changed during build"
 
+    # Generated clients belong to this artifact/run, including package-only builds.
+    runtime = Path(env.get("CDK_RSX_WIRE_RUNTIME", output / "wire-runtime/wire-runtime.mjs"))
+    assert runtime.is_absolute() and runtime.name == "wire-runtime.mjs", "select an absolute wire-runtime.mjs"
+    runtime = runtime.resolve()
+    subprocess.run([sys.executable, str(SDK / "tools/wire_runtime.py"),
+                    "--wasm-tool", str(output / "reactor_cell.wasm-tool"),
+                    "--out-dir", str(runtime.parent)], cwd=ROOT, env=env, check=True)
+    wire_runtime = {"module": builder.record(runtime),
+                    "codec": builder.record(runtime.with_name("wire-codec.mjs"))}
+
     # Copy the exact preparation tool already used, never a mutable target binary.
     shutil.copy2(output / "reactor_cell.wasm-tool", output / "cdk-rsx-wasm")
-    outputs = list(manifest["outputs"])
+    outputs = [*manifest["outputs"], *wire_runtime.values()]
     outputs.extend([builder.record(output / "cdk-rsx-wasm"), builder.record(canonical_path),
                     builder.record(output / "reactor_cell.SHA256SUMS")])
     block_verifier = None
@@ -129,7 +136,7 @@ def publish(args, builder, env, command, server_before, reference, reference_bef
     if entrypoint != Path(__file__).resolve() and entrypoint.is_file():
         tool_rows.append(builder.record(entrypoint))
     manifest.update(tools={"packagers": tool_rows}, format="rrt-typed-root-artifacts-v1", app=APP, sources=sources, outputs=outputs,
-                    server=server_before, blockVerifier=block_verifier,
+                    server=server_before, blockVerifier=block_verifier, wireRuntime=wire_runtime,
                     publicWireReference=reference_before, publicWireEqual=True if reference else None,
                     buildCommand=command, lifecycle={
                         "closedCompiledCatalogRequired": True, "explicitVersionConversionRequired": True,

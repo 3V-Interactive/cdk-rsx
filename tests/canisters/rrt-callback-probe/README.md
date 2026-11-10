@@ -6,7 +6,7 @@ uncertainty and timer cancellation. Build with the canonical
 
 ```sh
 source tools/env.sh
-python3 cdk-rsx/ver1/tools/build-app.py \
+python3 cdk-rsx/tools/build-app.py \
   --manifest-path tests/canisters/rrt-callback-probe/Cargo.toml \
   --package rrt-callback-probe-canister --name probe \
   --out-dir tests/tmp/callback-build --offline --locked

@@ -18,8 +18,8 @@ import rust_source
 
 ROOT = creusot.ROOT
 PROOF = ROOT / 'verification/proofs/provider/creusot/admission.rs'
-MEMORY = ROOT / 'cdk-rsx/ver1/crates/cdk-rsx-platform/src/memory.rs'
-POOL = ROOT / 'cdk-rsx/ver1/crates/cdk-rsx-platform/src/memory/page_pool.rs'
+MEMORY = ROOT / 'cdk-rsx/crates/cdk-rsx-platform/src/memory.rs'
+POOL = ROOT / 'cdk-rsx/crates/cdk-rsx-platform/src/memory/page_pool.rs'
 EXPECTED = {
     'admit/proof.json': 'vc_admit',
     'impl_VecBacking/pages_proof/proof.json': 'vc_pages_proof',

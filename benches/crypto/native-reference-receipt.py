@@ -46,11 +46,11 @@ def main():
     json.loads(reference.read_text())
     algorithm, bench = SOURCES[args.suite]
     directories = {
-        "cdk-rsx/ver1/crates/crypto/garbled-circuit", "cdk-rsx/ver1/crates/crypto/prg", "cdk-rsx/ver1/crates/crypto/aes",
-        "cdk-rsx/ver1/crates/crypto/vendor/blake3", f"cdk-rsx/ver1/crates/crypto/{algorithm}",
+        "cdk-rsx/crates/crypto/garbled-circuit", "cdk-rsx/crates/crypto/prg", "cdk-rsx/crates/crypto/aes",
+        "cdk-rsx/crates/crypto/vendor/blake3", f"cdk-rsx/crates/crypto/{algorithm}",
         f"benches/crypto/{bench}",
     }
-    paths = {ROOT / "cdk-rsx/ver1/Cargo.toml", ROOT / "cdk-rsx/ver1/Cargo.lock",
+    paths = {ROOT / "cdk-rsx/Cargo.toml", ROOT / "cdk-rsx/Cargo.lock",
              ROOT / "benches/crypto/Cargo.toml", ROOT / "benches/crypto/Cargo.lock", Path(__file__).resolve()}
     for directory in directories:
         paths.update(p for p in (ROOT / directory).rglob("*")

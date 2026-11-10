@@ -6,7 +6,7 @@ import subprocess
 import tomllib
 
 FACTORY = Path(__file__).resolve().parents[2]
-ROOT = FACTORY / "cdk-rsx/ver1"
+ROOT = FACTORY / "cdk-rsx"
 metadata = json.loads(subprocess.check_output([
     'cargo', 'metadata', '--locked', '--offline', '--format-version=1',
     '--manifest-path', str(ROOT / 'Cargo.toml')], cwd=ROOT))

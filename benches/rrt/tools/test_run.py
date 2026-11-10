@@ -54,5 +54,33 @@ class LocalDependencyTests(unittest.TestCase):
             heavy.dependency_inputs(self.package, "example", "file:vendor/example")
 
 
+class RuntimeOwnershipTests(unittest.TestCase):
+    def manifest(self, directory):
+        return {"wireRuntime": {"module": {"path": str(directory / "wire-runtime.mjs")},
+                                "codec": {"path": str(directory / "wire-codec.mjs")}}}
+
+    def test_artifact_runtime_is_selected_without_shared_generated_files(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            self.assertEqual(heavy.runtime_input(self.manifest(root), {}), root / "wire-runtime.mjs")
+
+    def test_other_run_cannot_override_artifact_runtime(self):
+        with tempfile.TemporaryDirectory() as directory:
+            with self.assertRaisesRegex(AssertionError, "selected runtime differs"):
+                heavy.runtime_input(self.manifest(Path(directory)), {"CDK_RSX_WIRE_RUNTIME": directory + "/other/wire-runtime.mjs"})
+
+    def test_relative_runtime_override_is_refused(self):
+        with tempfile.TemporaryDirectory() as directory:
+            with self.assertRaises(AssertionError):
+                heavy.runtime_input(self.manifest(Path(directory)), {"CDK_RSX_WIRE_RUNTIME": "wire-runtime.mjs"})
+
+    def test_codec_must_be_the_selected_modules_companion(self):
+        with tempfile.TemporaryDirectory() as directory:
+            manifest = self.manifest(Path(directory))
+            manifest["wireRuntime"]["codec"]["path"] = directory + "/other/wire-codec.mjs"
+            with self.assertRaisesRegex(AssertionError, "codec must share"):
+                heavy.runtime_input(manifest, {})
+
+
 if __name__ == "__main__":
     unittest.main()

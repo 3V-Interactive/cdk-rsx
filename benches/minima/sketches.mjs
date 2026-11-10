@@ -223,11 +223,11 @@ async function sourceReceipt() {
     resolve(HERE, '../../tests/pocketic/.generated/wire-runtime.mjs'),
     resolve(HERE, '../../tests/pocketic/.generated/wire-codec.mjs'),
     resolve(HERE, '../../tests/pocketic/package-lock.json'),
-    resolve(HERE, '../../cdk-rsx/ver1/crates/cdk-rsx-collections-minima/src/count_min.rs'),
-    resolve(HERE, '../../cdk-rsx/ver1/crates/cdk-rsx-collections-minima/src/counting_bloom.rs'),
-    resolve(HERE, '../../cdk-rsx/ver1/crates/cdk-rsx-collections-minima/src/cuckoo_filter.rs'),
-    resolve(HERE, '../../cdk-rsx/ver1/crates/cdk-rsx-collections-minima/src/binary_fuse.rs'),
-    resolve(HERE, '../../cdk-rsx/ver1/crates/cdk-rsx-collections-minima/src/hash.rs'),
+    resolve(HERE, '../../cdk-rsx/crates/cdk-rsx-collections-minima/src/count_min.rs'),
+    resolve(HERE, '../../cdk-rsx/crates/cdk-rsx-collections-minima/src/counting_bloom.rs'),
+    resolve(HERE, '../../cdk-rsx/crates/cdk-rsx-collections-minima/src/cuckoo_filter.rs'),
+    resolve(HERE, '../../cdk-rsx/crates/cdk-rsx-collections-minima/src/binary_fuse.rs'),
+    resolve(HERE, '../../cdk-rsx/crates/cdk-rsx-collections-minima/src/hash.rs'),
     ...await rsFiles(join(HERE, 'src'))];
   return Object.fromEntries(await Promise.all(files.map(async path => {
     const bytes = await readFile(path); return [path, {bytes: bytes.length, sha256: sha(bytes)}];

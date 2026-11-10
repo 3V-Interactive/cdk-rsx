@@ -25,7 +25,7 @@ ROOT = kani.ROOT
 PLATFORM = kani.PLATFORM
 PROOFS = ROOT / 'verification/proofs/platform'
 VALIDATION = ROOT / 'verification/proofs/page-pool/creusot/validation.rs'
-DEPENDENCY = ROOT / 'cdk-rsx/ver1/crates/cdk-rsx-page-profile'
+DEPENDENCY = ROOT / 'cdk-rsx/crates/cdk-rsx-page-profile'
 EXPECTED = {
     'target-width': {'page_pool::proofs::' + name for name in (
         'actual_native_committed_word', 'scalar_u64_width_projection', 'actual_builtin_configs_admitted')},
@@ -109,7 +109,7 @@ def stage(output, negative=False):
 
 def all_inputs():
     return [*inputs(), VALIDATION, DEPENDENCY / 'Cargo.toml', DEPENDENCY / 'src/lib.rs',
-            ROOT / 'cdk-rsx/ver1/Cargo.toml', Path(__file__),
+            ROOT / 'cdk-rsx/Cargo.toml', Path(__file__),
             Path(__file__).with_name('target_header.mjs'),
             Path(__file__).with_name('platform_providers.py'),
             Path(kani.__file__), Path(kani.__file__).with_suffix('.toml'),

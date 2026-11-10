@@ -9,7 +9,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-SDK_TOOLS = Path(__file__).resolve().parents[2] / "cdk-rsx/ver1/tools"
+SDK_TOOLS = Path(__file__).resolve().parents[2] / "cdk-rsx/tools"
 sys.path.insert(0, str(SDK_TOOLS))
 
 from compatibility import (ALIASES_FORMAT, INVENTORY_FORMAT, build_context, canonical_bytes,
@@ -46,8 +46,9 @@ class Integrity(unittest.TestCase):
             with self.assertRaises(ValueError):
                 validate_aliases(document)
         self.assertFalse(eligible_scope("owner/memory/v1"))
-        self.assertFalse(eligible_scope("sdk/ver1/crates/../owner/src/lib.rs:source"))
-        self.assertTrue(eligible_scope("sdk/ver1/crates/cdk-rsx-engine-hylix/src/lib.rs:arena.rs,../helper.rs"))
+        self.assertFalse(eligible_scope("sdk/ver1/crates/cdk-rsx-store/src/lib.rs:source"))
+        self.assertFalse(eligible_scope("sdk/crates/../owner/src/lib.rs:source"))
+        self.assertTrue(eligible_scope("sdk/crates/cdk-rsx-engine-hylix/src/lib.rs:arena.rs,../helper.rs"))
 
     def test_actual_inventory_must_match_exact_context_and_payload(self):
         document = {"format": INVENTORY_FORMAT, "entries": aliases(("a", "b"))["entries"]}
@@ -134,7 +135,7 @@ class Integrity(unittest.TestCase):
 
 class SourcePaths(unittest.TestCase):
     def remappings(self, root, metadata):
-        with patch.object(builder, "SDK", root / "sdk/ver1"):
+        with patch.object(builder, "SDK", root / "sdk"):
             return builder.source_remappings(metadata, root / "cargo", root / "target", root / "rust")
 
     @staticmethod
@@ -145,8 +146,8 @@ class SourcePaths(unittest.TestCase):
     def test_existing_sdk_cargo_target_and_rust_roots_keep_their_order(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
-            metadata = {"workspace_root": str(root / "sdk/ver1"), "packages": [
-                self.package(root / "sdk/ver1/crates/owner", "owner"),
+            metadata = {"workspace_root": str(root / "sdk"), "packages": [
+                self.package(root / "sdk/crates/owner", "owner"),
                 self.package(root / "cargo/registry/dependency", "dependency", source="registry+registry")]}
             expected = sorted({(str(root / "sdk"), "/icrustmem"), (str(root / "cargo"), "/cargo"),
                                (str(root / "target"), "/build"), (str(root / "rust"), "/rust-src")},
@@ -158,7 +159,7 @@ class SourcePaths(unittest.TestCase):
             root = Path(temporary)
             metadata = {"workspace_root": str(root / "app"), "packages": [
                 self.package(root / "app/member", "app"),
-                self.package(root / "sdk/ver1/crates/sdk", "sdk"),
+                self.package(root / "sdk/crates/sdk", "sdk"),
                 self.package(root / "sdk-other", "helper"),
                 self.package(root / "outside", "parent"),
                 self.package(root / "outside/child", "child")]}
@@ -184,7 +185,7 @@ class SourcePaths(unittest.TestCase):
             metadata = {"workspace_root": str(root / "app"), "packages": [
                 self.package(root / "app", "app"), self.package(root / "outside", "helper")]}
             paths = [root / "app/src/lib.rs", root / "outside/src/lib.rs",
-                     root / "sdk/ver1/crates/sdk/src/lib.rs", root / "target/build/generated.rs"]
+                     root / "sdk/crates/sdk/src/lib.rs", root / "target/build/generated.rs"]
             for path in paths:
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_text("source")
@@ -192,7 +193,7 @@ class SourcePaths(unittest.TestCase):
             archive = builder.debug_source_archive([builder.record(path) for path in paths], [], mappings, "a" * 64)
             self.assertEqual({row["path"] for row in archive["files"]}, {
                 "/workspace/src/lib.rs", "/packages/helper-0.1.0/src/lib.rs",
-                "/icrustmem/ver1/crates/sdk/src/lib.rs", "/build/build/generated.rs"})
+                "/icrustmem/crates/sdk/src/lib.rs", "/build/build/generated.rs"})
             self.assertEqual(archive["path_remappings"],
                              [{"physical": physical, "logical": logical} for physical, logical in mappings])
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Source this file. All mutable paths are private to tests/fuzz/; SDK tools are read only.
 FUZZ_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-FUZZ_SDK_ROOT="$(cd "$FUZZ_ROOT/../../cdk-rsx/ver1" && pwd)"
+FUZZ_SDK_ROOT="$(cd "$FUZZ_ROOT/../../cdk-rsx" && pwd)"
 FUZZ_CHANNEL="$(sed -n 's/^channel = "\(.*\)"/\1/p' "$FUZZ_SDK_ROOT/rust-toolchain.toml")"
 FUZZ_TOOLCHAIN="$FUZZ_CHANNEL-x86_64-unknown-linux-gnu"
 FUZZ_COMPILER_ROOT="$FUZZ_SDK_ROOT/.rustup/toolchains/$FUZZ_TOOLCHAIN"

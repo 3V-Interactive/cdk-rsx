@@ -374,7 +374,7 @@ with m.CacheLease(pathlib.Path({str(self.root)!r}),pathlib.Path({str(self.cache)
 
     def test_source_or_seed_or_report_overlap_is_refused(self):
         output = self.root / "tmp/reports"
-        for cache in (self.root / "cdk-rsx/ver1/cache", self.root / "tmp", output / "cache", self.root / "seed"):
+        for cache in (self.root / "cdk-rsx/cache", self.root / "tmp", output / "cache", self.root / "seed"):
             with self.subTest(cache=cache), self.assertRaises(runner.CacheLeaseError):
                 runner.validate_cache_root(self.root, cache, output, self.seed)
         with self.assertRaises(runner.CacheLeaseError):
@@ -394,7 +394,7 @@ class Selection(unittest.TestCase):
     def setUp(self):
         self.temporary = tempfile.TemporaryDirectory(prefix="runner selection ")
         self.root = Path(self.temporary.name)
-        self.workspace = self.root / "cdk-rsx/ver1"
+        self.workspace = self.root / "cdk-rsx"
         self.workspace.mkdir(parents=True)
         (self.workspace / "Cargo.toml").write_text('[workspace]\nmembers=["crates/crypto/*", "crates/wire", "crates/app"]\n')
         for folder, name, dependency in (("crypto/hash", "crypto-hash", None),
@@ -407,9 +407,9 @@ class Selection(unittest.TestCase):
                 text += f'[dependencies]\ndep={{path="{dependency}"}}\n'
             (path / "Cargo.toml").write_text(text)
         self.config = {"selection": {"default": ["native", "static"]},
-                       "native": {"workspaces": ["cdk-rsx/ver1/Cargo.toml"]},
+                       "native": {"workspaces": ["cdk-rsx/Cargo.toml"]},
                        "task": [{"id": "static:check", "suite": "static", "command": [sys.executable, "-c", "pass"]},
-                                {"id": "authoring:wire", "suite": "authoring", "command": ["python3", "cdk-rsx/ver1/crates/wire/test.py"]}]}
+                                {"id": "authoring:wire", "suite": "authoring", "command": ["python3", "cdk-rsx/crates/wire/test.py"]}]}
         self.tasks, self.packages = runner.discover(self.root, self.config)
 
     def tearDown(self):
@@ -486,7 +486,7 @@ class Selection(unittest.TestCase):
             folder.mkdir()
             (folder / "Cargo.toml").write_text(f'[package]\nname="{name}"\nversion="0.0.0"\n')
         self.config["task"].append({"id":"authoring:cdk-wire", "suite":"authoring",
-                                    "command":["python3", "cdk-rsx/ver1/crates/cdk-rsx-wire/tests/tools/check.py"]})
+                                    "command":["python3", "cdk-rsx/crates/cdk-rsx-wire/tests/tools/check.py"]})
         self.tasks, self.packages = runner.discover(self.root, self.config)
         selected = self.select(crate=["cdk-rsx-wire"])
         self.assertEqual({task.id for task in selected}, {"native:cdk-rsx-wire", "authoring:cdk-wire"})

@@ -9,7 +9,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-SPEC = importlib.util.spec_from_file_location("symbolize", Path(__file__).resolve().parents[2] / "cdk-rsx/ver1/tools/wasm-symbolize.py")
+SPEC = importlib.util.spec_from_file_location("symbolize", Path(__file__).resolve().parents[2] / "cdk-rsx/tools/wasm-symbolize.py")
 symbolize = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(symbolize)
 

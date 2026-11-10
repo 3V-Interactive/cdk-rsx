@@ -45,8 +45,8 @@ Target-incompatible CFLAGS and missing compiler/backend/headers fail before
 Cargo. Tool installation is always an explicit external setup step.
 
 `--target-dir` and `--temp-dir` override `CARGO_TARGET_DIR` and `TMPDIR`; otherwise
-their inherited values are used, falling back to `crypto/tmp/target` and
-`crypto/tmp/temp`. Default exclusions cover `crypto/tmp`, `crypto/target`, benchmark
+their inherited values are used, falling back to `benches/crypto/tmp/target` and
+`benches/crypto/tmp/temp`. Default exclusions cover `benches/crypto/tmp`, `benches/crypto/target`, benchmark
 artifacts/results and these chosen output directories. `--generated-dir` adds
 an output root; the canonical builder rejects exclusions that hide source.
 `--source-file` records additional explicit inputs, such as a CFLAGS response

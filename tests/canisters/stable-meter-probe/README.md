@@ -5,9 +5,11 @@ implement module ownership, lifecycle admission or upgrades and must not be used
 as an application template. Its eight separately timed operations expose stable
 copy costs and heap/stable tracking history without codec or allocator work.
 
-The harness requires the existing pinned PocketIC 16.1 server and owns only its
+The harness connects to an already running PocketIC 16.1 server and owns only its
 new instance. It deletes that instance and leaves the server and shared traces
-alone. Dependency lookup is explicit so this can run from a sparse worktree.
+alone. Select the server URL explicitly; the supplied executable must match that
+server. The runner checks the executable's pinned hash, not the running process's
+identity. Dependency lookup is explicit so this can run from a sparse worktree.
 No Cargo target or workspace member is needed.
 
 ```bash
@@ -21,6 +23,7 @@ node tests/canisters/stable-meter-probe/run.mjs \
   --artifact="$PWD/tests/tmp/stable-meter-probe/probe.wasm" \
   --output="$PWD/tests/tmp/stable-meter-probe" \
   --dependencies="$PWD/tests/pocketic" \
+  --server=http://127.0.0.1:42653 \
   --pocket-ic="$POCKET_IC_BIN"
 ```
 

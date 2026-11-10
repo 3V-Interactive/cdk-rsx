@@ -93,7 +93,7 @@ test('independent JS field digests match the standalone Rust Key encoder for all
   const evidence=JSON.parse(await readFile(new URL('./key-vectors.json',import.meta.url),'utf8'));
   const hash=bytes=>createHash('sha256').update(bytes).digest('hex');
   assert.equal(hash(await readFile(new URL('./host-key-vectors.rs',import.meta.url))),evidence.probeSha256);
-  assert.equal(hash(await readFile(new URL('../../cdk-rsx/ver1/crates/cdk-rsx-ashroot/src/key.rs',import.meta.url))),evidence.keySourceSha256);
+  assert.equal(hash(await readFile(new URL('../../cdk-rsx/crates/cdk-rsx-ashroot/src/key.rs',import.meta.url))),evidence.keySourceSha256);
   for(const vector of evidence.vectors){const row=makeRow(vector.family,1n,{seed:17n,score:999n,parent:optional(vector.parent===null?null:BigInt(vector.parent))},config);
     assert.equal(rowDigest(row,vector.family,config),BigInt(vector.digest),`Rust Key field digest family ${vector.family} parent ${vector.parent}`);}
 });

@@ -7,13 +7,13 @@
 "store-finalization/kani/value.rs" = "bf913930f95b0254842354ad9bb1bd2d6b9ab21f3e0e4ed32bb416dab2cb7143"
 
 [products]
-"cdk-rsx/ver1/crates/cdk-rsx-store/src/lib.rs" = "5ef1235641d333452fb065f44bf3bad42d19706f6330371d4c239189c1183a84"
-"cdk-rsx/ver1/crates/cdk-rsx-store/src/backend.rs" = "4a8791c9706dbfd7def2f02f515f25956d0d00a719e4379ffda078c4a35544a1"
-"cdk-rsx/ver1/crates/cdk-rsx-store/src/scope.rs" = "b731f30c4f9cc061798bf78692ceb7ee0ce23f3d40b99208bf929cbce4d07da9"
-"cdk-rsx/ver1/crates/cdk-rsx-store/src/hylix.rs" = "137279151f133cbe6c352b64b16955379e89f56e667e88e453d945ccd8516818"
-"cdk-rsx/ver1/crates/cdk-rsx-engine-hylix/src/context.rs" = "faa54270ccce14571b645656be02b6b52f03d12e799a1ac62ee60949371ad4f6"
-"cdk-rsx/ver1/crates/cdk-rsx-engine-hylix/src/codec.rs" = "66045fe9af7ec86b147373d2c4aaab014b4d44264cca218660c03e9ac4b7d2ab"
-"cdk-rsx/ver1/crates/cdk-rsx-engine-hylix/src/arena.rs" = "4b63654dc1d5baaeba927ba3ac7b4ec0bc5422ba0f591b614e849c552c2699a4"
+"cdk-rsx/crates/cdk-rsx-store/src/lib.rs" = "5ef1235641d333452fb065f44bf3bad42d19706f6330371d4c239189c1183a84"
+"cdk-rsx/crates/cdk-rsx-store/src/backend.rs" = "4a8791c9706dbfd7def2f02f515f25956d0d00a719e4379ffda078c4a35544a1"
+"cdk-rsx/crates/cdk-rsx-store/src/scope.rs" = "b731f30c4f9cc061798bf78692ceb7ee0ce23f3d40b99208bf929cbce4d07da9"
+"cdk-rsx/crates/cdk-rsx-store/src/hylix.rs" = "137279151f133cbe6c352b64b16955379e89f56e667e88e453d945ccd8516818"
+"cdk-rsx/crates/cdk-rsx-engine-hylix/src/context.rs" = "faa54270ccce14571b645656be02b6b52f03d12e799a1ac62ee60949371ad4f6"
+"cdk-rsx/crates/cdk-rsx-engine-hylix/src/codec.rs" = "66045fe9af7ec86b147373d2c4aaab014b4d44264cca218660c03e9ac4b7d2ab"
+"cdk-rsx/crates/cdk-rsx-engine-hylix/src/arena.rs" = "4b63654dc1d5baaeba927ba3ac7b4ec0bc5422ba0f591b614e849c552c2699a4"
 
 [suites.store-finalization-clean]
 "hylix::proofs::actual_clean_homogeneous_context_naturally_finishes" = ["store-finalization/kani/positive.rs::actual_clean_homogeneous_context_naturally_finishes", "store-finalization/kani/support.rs::clean_completion"]

@@ -8,5 +8,5 @@ Saved inputs,
 [original workload](../../research/archive/docs/bench/retained-native/README.md)
 and [access-pattern experiments](../../research/experiments/2026-10-18-retained-map-access)
 retain the original measurement scope. Use the
-[current collection guide](../../cdk-rsx/ver1/crates/cdk-rsx-collections/docs/guide.md) for supported APIs and the
+[current collection guide](../../cdk-rsx/crates/cdk-rsx-collections/docs/guide.md) for supported APIs and the
 [benchmark catalog](../../research/benchmarks/README.md) for selected results.

@@ -47,11 +47,11 @@ def validate_spec(spec, api_path=None):
     missing = sorted(set(spec["required_methods"]) - seen)
     assert not missing, f"public methods without a case: {missing}"
     root = HERE.parents[1]
-    database_names = Counter(re.findall(r"\bpub fn (\w+)", (root / "cdk-rsx/ver1/crates/cdk-rsx-ashroot/src/database.rs").read_text()))
+    database_names = Counter(re.findall(r"\bpub fn (\w+)", (root / "cdk-rsx/crates/cdk-rsx-ashroot/src/database.rs").read_text()))
     declared_names = Counter(m.split(".", 1)[1] for m in spec["required_methods"]
                              if m.startswith(("Database.", "TableRead.")))
     assert database_names == declared_names, "update the ledger for the current Database/TableRead public surface"
-    index_names = Counter(re.findall(r"\bpub fn (\w+)", (root / "cdk-rsx/ver1/crates/cdk-rsx-ashroot/src/index.rs").read_text()))
+    index_names = Counter(re.findall(r"\bpub fn (\w+)", (root / "cdk-rsx/crates/cdk-rsx-ashroot/src/index.rs").read_text()))
     declared_index = Counter(m.split(".", 1)[1] for m in spec["required_methods"] if m.startswith("IndexView."))
     assert index_names == declared_index, "update the ledger for the current IndexView public surface"
     for c in spec["cases"]:

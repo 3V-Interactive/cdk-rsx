@@ -20,7 +20,7 @@ import run_receipt
 ROOT = kani.ROOT
 PROOFS = ROOT / 'verification/proofs/executor-registry'
 MANIFEST = Path(__file__).with_suffix('.toml')
-EXECUTOR = ROOT / 'cdk-rsx/ver1/crates/cdk-rsx-executor'
+EXECUTOR = ROOT / 'cdk-rsx/crates/cdk-rsx-executor'
 REGISTRY = EXECUTOR / 'src/method_registry.rs'
 MACHINERY = EXECUTOR / 'src/machinery.rs'
 CONTEXT_ITEMS = (
@@ -65,7 +65,7 @@ def inputs():
     helpers = [path for path in (ROOT / 'verification/tools').iterdir()
                if path.is_file() and path.suffix in ('.py', '.toml', '.nix', '.patch')]
     return list(dict.fromkeys([REGISTRY, MACHINERY, EXECUTOR / 'src/lib.rs', EXECUTOR / 'Cargo.toml',
-        ROOT / 'cdk-rsx/ver1/Cargo.toml', ROOT / 'cdk-rsx/ver1/Cargo.lock', *helpers,
+        ROOT / 'cdk-rsx/Cargo.toml', ROOT / 'cdk-rsx/Cargo.lock', *helpers,
         *native_witness.INPUTS, *sorted(path for path in PROOFS.rglob('*') if path.is_file())]))
 
 

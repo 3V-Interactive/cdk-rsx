@@ -13,7 +13,7 @@ that composition beneath any parent, at any depth. Each part retains its own
 owner key, access contract and version conversion. Per-collection selectors
 inside one Data record are not required for this composition.
 
-[Minima](../cdk-rsx/ver1/crates/cdk-rsx-collections-minima/docs/guide.md) is an implemented experimental foundation for collection-controlled
+[Minima](../cdk-rsx/crates/cdk-rsx-collections-minima/docs/guide.md) is an implemented experimental foundation for collection-controlled
 stable storage. Its scalar control fields and owning descriptors are Nyxus Data;
 fixed-width payloads live in private stable blocks. It is available through
 `cdk-rsx-collections-minima`, with explicit provider setup, rather than a third
@@ -24,7 +24,7 @@ Memory declaration selector.
 Nyxus uses an explicit retained allocator. Its typed containers operate directly
 on native values under their module's data guard. Map and Set use native B-trees;
 Vec and Queue use retained buffers. Owning carriers include Box, Rc, Weak,
-String, SharedSlice and SharedString. See [collections](../cdk-rsx/ver1/crates/cdk-rsx-collections/docs/guide.md).
+String, SharedSlice and SharedString. See [collections](../cdk-rsx/crates/cdk-rsx-collections/docs/guide.md).
 
 Owned data recursively satisfies `NyxusData`. A separate compiled certificate
 covers complete physical layouts and interpretation policies, including private
@@ -50,7 +50,7 @@ and actor frame, rather than opening separate roots.
 The arena validates allocations through protected slab descriptors. Partially
 occupied slabs serve their size class; empty extents can split and coalesce for
 reuse across classes, subject to live allocations and protected metadata
-boundaries. See the [allocator contract](../cdk-rsx/ver1/crates/cdk-rsx-engine-hylix/README.md).
+boundaries. See the [allocator contract](../cdk-rsx/crates/cdk-rsx-engine-hylix/README.md).
 
 An actor frame decodes each accessed module record once and reuses its current
 value. Successful finalization publishes dirty records before the arena flushes
@@ -63,7 +63,7 @@ Stable ownership is explicit. Insert transfers an owner; remove/pop returns one;
 sharing creates an additional counted edge. Displaced owners must move or retire.
 Ordinary handle Drop is inert. Scoped temporary owners help dispose unused
 values, and frame/allocation loans prevent delayed publication or live-guard
-retirement. See [conventions](../cdk-rsx/ver1/crates/cdk-rsx-store/docs/authoring.md) and [upgrades](../cdk-rsx/ver1/crates/cdk-rsx-store/docs/upgrades.md).
+retirement. See [conventions](../cdk-rsx/crates/cdk-rsx-store/docs/authoring.md) and [upgrades](../cdk-rsx/crates/cdk-rsx-store/docs/upgrades.md).
 
 Stable access copies bytes into transient workspace and can incur stable and
 heap tracking costs. A cold descriptor can require a metadata-segment read in
@@ -87,7 +87,7 @@ for current limits.
 
 ## Minima: specialized stable access
 
-[Minima](../cdk-rsx/ver1/crates/cdk-rsx-collections-minima/docs/guide.md) gives collections exclusive aligned 64 KiB stable blocks,
+[Minima](../cdk-rsx/crates/cdk-rsx-collections-minima/docs/guide.md) gives collections exclusive aligned 64 KiB stable blocks,
 fixed-width records and caller-borrowed workspace. Collections choose narrow
 point reads or grouped 4 KiB node reads; there is no automatic universal cache.
 The retained `Root` and move-only collection descriptors stay beneath the
@@ -97,6 +97,6 @@ When Minima and Hylix coexist, Minima owns the sole physical stable capability.
 Its Hylix adapter maps a virtual contiguous byte image onto separate blocks from
 the same authority, acquiring missing blocks in one bulk growth operation. Two
 independent stable allocators must never claim the same physical domain.
-The [foundation setup](../cdk-rsx/ver1/crates/cdk-rsx-engine-minima/README.md#hylix-composition-and-keep)
+The [foundation setup](../cdk-rsx/crates/cdk-rsx-engine-minima/README.md#hylix-composition-and-keep)
 shows this provider composition. Keep native provider tests separate from actual
 canister install, KEEP and rollback verification; see [testing](sdk-testing.md).

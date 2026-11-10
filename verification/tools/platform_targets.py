@@ -27,7 +27,7 @@ def run(rustc, target):
     root = kani.ROOT
     checkout = run_receipt.checkout(root)
     source = kani.PLATFORM
-    dependency = root / 'cdk-rsx/ver1/crates/cdk-rsx-page-profile/src/lib.rs'
+    dependency = root / 'cdk-rsx/crates/cdk-rsx-page-profile/src/lib.rs'
     inputs = [source / 'wasm.rs', source / 'profile.rs', source / 'memory/page_pool.rs',
               source / 'memory/error.rs', dependency, Path(__file__), *run_receipt.INPUTS,
               Path(__file__).with_name('platform_providers.py'), Path(kani.__file__),

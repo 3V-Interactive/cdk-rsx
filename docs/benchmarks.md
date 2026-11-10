@@ -42,7 +42,7 @@ starts fresh memory tracking; an earlier call does not warm that tracking.
 Report Wasm and stable capacity separately from live allocation and host RSS.
 Minima's exclusive 64 KiB blocks, Hylix's byte cache and ordinary allocator
 capacity all contribute costs beyond a collection's logical payload. See
-[runtime memory](runtime-memory.md) and [Minima](../cdk-rsx/ver1/crates/cdk-rsx-collections-minima/docs/guide.md).
+[runtime memory](runtime-memory.md) and [Minima](../cdk-rsx/crates/cdk-rsx-collections-minima/docs/guide.md).
 
 ## Preserve reproducible evidence
 

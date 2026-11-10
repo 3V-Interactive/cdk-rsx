@@ -1,7 +1,7 @@
 //! Complete actual SDK heaps; inspect only bytes whose initialization is known.
-#[path="../../../../cdk-rsx/ver1/crates/cdk-rsx-platform/src/allocation.rs"]
+#[path="../../../../cdk-rsx/crates/cdk-rsx-platform/src/allocation.rs"]
 mod allocation;
-#[path="../../../../cdk-rsx/ver1/crates/cdk-rsx-platform/src/transient.rs"]
+#[path="../../../../cdk-rsx/crates/cdk-rsx-platform/src/transient.rs"]
 mod transient;
 use core::{mem::MaybeUninit, ptr::{self, NonNull}};
 use std::alloc::{alloc, dealloc, Layout};

@@ -22,7 +22,7 @@ from rust_source import complete_item
 
 ROOT=creusot.ROOT
 PROOFS=ROOT/'verification/proofs/tree-publication'
-PRODUCT=ROOT/'cdk-rsx/ver1/crates/cdk-rsx-collections/src/hylix/map.rs'
+PRODUCT=ROOT/'cdk-rsx/crates/cdk-rsx-collections/src/hylix/map.rs'
 PIN=Path(__file__).with_suffix('.toml')
 METHODS=('children_at','encoded_size','key_offset','value_offset','empty_encoded','copy_entry','copy_child','truncate_encoded','open_entry','write_encoded','allocate_encoded','place_promotion','split_overflow')
 BASE_PATH='/run/current-system/sw/bin:/usr/bin:/bin'
@@ -383,8 +383,8 @@ def audit(output,seal):
 
 
 def native_sources():
-    native=PROOFS/'native';sdk=ROOT/'cdk-rsx/ver1/crates/cdk-rsx-collections/tests'
-    manifest=(native/'Cargo.toml').read_text();old='../../../../../cdk-rsx/'
+    native=PROOFS/'native';sdk=ROOT/'cdk-rsx/crates/cdk-rsx-collections/tests'
+    manifest=(native/'Cargo.toml').read_text();old='../../../../cdk-rsx/'
     require(manifest.count(old)==3,'native dependency anchors changed')
     relocated=manifest.replace(old,str(ROOT/'cdk-rsx')+'/')
     require(relocated.replace(str(ROOT/'cdk-rsx')+'/',old)==manifest,'native manifest relocation differs')
@@ -396,12 +396,12 @@ def native_sources():
 def native_tools():
     marker=ROOT/'.git';require(run_receipt.regular(marker) and marker.read_text().startswith('gitdir: '),'native worktree marker differs')
     gitdir=Path(marker.read_text().strip().removeprefix('gitdir: '));common=(gitdir/(gitdir/'commondir').read_text().strip()).resolve()
-    factory=common.parent;rustup=(factory/'cdk-rsx/ver1/.rustup').resolve()
-    toolchain=tomllib.loads((ROOT/'cdk-rsx/ver1/rust-toolchain.toml').read_text())['toolchain']['channel']
+    factory=common.parent;rustup=(factory/'cdk-rsx/.rustup').resolve()
+    toolchain=tomllib.loads((ROOT/'cdk-rsx/rust-toolchain.toml').read_text())['toolchain']['channel']
     compiler=(rustup/'toolchains'/(toolchain+'-x86_64-unknown-linux-gnu')/'bin/rustc').resolve()
     paths={n:compiler.parent/n for n in ('rustc','rustdoc','cargo')}
     require(all(run_receipt.regular(p) and creusot.sha(p)==pin()['native_binaries'][n] for n,p in paths.items()),'pinned native binaries changed')
-    link=ROOT/'cdk-rsx/ver1/.rustup'
+    link=ROOT/'cdk-rsx/.rustup'
     require(link.is_symlink() and link.resolve()==rustup,'provisioned SDK tool link changed')
     return paths,factory,rustup
 
@@ -409,7 +409,7 @@ def native_tools():
 def native_environment(output):
     tools,_,rustup=native_tools();compiler=tools['rustc'];home=creusot.TEMP/'product-cargo-home'
     require(home.is_dir() and not home.is_symlink(),'private preprovisioned product Cargo home required')
-    toolchain=tomllib.loads((ROOT/'cdk-rsx/ver1/rust-toolchain.toml').read_text())['toolchain']['channel']
+    toolchain=tomllib.loads((ROOT/'cdk-rsx/rust-toolchain.toml').read_text())['toolchain']['channel']
     return {'PATH':str(compiler.parent)+':'+BASE_PATH,'LANG':'C','LC_ALL':'C','TZ':'UTC',
         'RUSTUP_AUTO_INSTALL':'0','PYTHONDONTWRITEBYTECODE':'1','CARGO_NET_OFFLINE':'true',
         'RUSTC':str(compiler),'RUSTDOC':str(tools['rustdoc']),'RUSTUP_HOME':str(rustup),
@@ -420,7 +420,7 @@ def native_environment(output):
 
 def source_sdk(output):
     env=native_environment(output);_,factory,_=native_tools()
-    for n in ('tools/env.sh','cdk-rsx/ver1/tools/env.sh'):
+    for n in ('tools/env.sh','cdk-rsx/tools/env.sh'):
         require((factory/n).read_bytes()==(ROOT/n).read_bytes(),'frozen SDK environment differs from provisioned source')
     shell=native_shell()
     args=[str(shell),'--noprofile','--norc','-c','source "$1"; env -0','tree-publication-env',str(factory/'tools/env.sh')]

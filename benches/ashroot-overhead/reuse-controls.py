@@ -12,10 +12,10 @@ SHARED_FILES = {
     "benches/ashroot-overhead/" + name
     for name in ("Cargo.toml", "Cargo.lock", "build.py", "cases.json", "oracle.mjs", "run.mjs")
 } | {
-    "cdk-rsx/ver1/crates/cdk-rsx-ashroot/" + name
+    "cdk-rsx/crates/cdk-rsx-ashroot/" + name
     for name in ("Cargo.toml", "src/lib.rs", "src/key.rs", "src/macros.rs", "src/planner.rs")
 }
-ASHROOT_PREFIX = "cdk-rsx/ver1/crates/cdk-rsx-ashroot/"
+ASHROOT_PREFIX = "cdk-rsx/crates/cdk-rsx-ashroot/"
 SHARED_PREFIXES = ("cdk-rsx/", "benches/ashroot-overhead/src/")
 BUILD_SETTINGS = ("toolchain", "target", "profile", "rustflags", "cargo_profile",
                   "wasm_tool_sha256", "runtime")

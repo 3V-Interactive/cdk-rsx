@@ -13,7 +13,7 @@ process_record = partial(recorded_process.verify, description='ChildMap')
 
 ROOT=kani.ROOT
 PROOFS=ROOT/'verification/proofs/store-childmap'
-SOURCE=ROOT/'cdk-rsx/ver1/crates/cdk-rsx-store/src/children.rs'
+SOURCE=ROOT/'cdk-rsx/crates/cdk-rsx-store/src/children.rs'
 BASE_ENVIRONMENT={'PATH':'/run/current-system/sw/bin:/usr/bin:/bin','LANG':'C.UTF-8','LC_ALL':'C.UTF-8','TZ':'UTC','RUSTUP_AUTO_INSTALL':'0','GIT_CONFIG_NOSYSTEM':'1','GIT_CONFIG_GLOBAL':'/dev/null'}
 SCOPE=('arbitrary finite ordered ChildMap clear/take_first control-flow and exact directory/pending/suffix/exterior metadata under an exclusive scalar projection; '
     'u64 key/Identity specialization, owner/borrow success and ordered pop semantics supplied by checked Vec adapters, checked scalar detach update model; '
@@ -37,13 +37,13 @@ def expected_goals(suite):return {**EXPECTED,**({'negative_clear_count/proof.jso
 def require(ok,message):kani.require(ok,'ChildMap: '+message)
 def snapshot(paths):return {str(p.relative_to(ROOT)):kani.sha(p) for p in paths}
 def inputs(native=False):
-    base=list(dict.fromkeys([SOURCE,ROOT/'cdk-rsx/ver1/crates/cdk-rsx-store/src/scope.rs',
+    base=list(dict.fromkeys([SOURCE,ROOT/'cdk-rsx/crates/cdk-rsx-store/src/scope.rs',
         *[p for p in (ROOT/'verification/tools').iterdir() if p.is_file() and p.suffix in ('.py','.toml','.patch','.nix')],
         *[p for p in PROOFS.rglob('*') if p.is_file()],
         *[creusot.PROOF_DIR/n for n in ('Cargo.toml','Cargo.lock','why3find.json')]]))
     if native:
-        base += [ROOT/'tools/env.sh',ROOT/'cdk-rsx/ver1/tools/env.sh',ROOT/'cdk-rsx/ver1/.cargo/config.toml']
-        base += [ROOT/'cdk-rsx'/n for n in kani.git(ROOT/'cdk-rsx','ls-files','ver1').splitlines() if n.endswith(('.rs','.toml','.lock'))]
+        base += [ROOT/'tools/env.sh',ROOT/'cdk-rsx/tools/env.sh',ROOT/'cdk-rsx/.cargo/config.toml']
+        base += [ROOT/'cdk-rsx'/n for n in kani.git(ROOT/'cdk-rsx','ls-files','.').splitlines() if n.endswith(('.rs','.toml','.lock'))]
     return list(dict.fromkeys(base))
 def replace_once(source,old,new):
     require(source.count(old)==1,'source normalization anchor changed: '+old);return source.replace(old,new)

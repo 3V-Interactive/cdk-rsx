@@ -6,7 +6,7 @@ import sys
 import tomllib
 
 ROOT = Path(__file__).resolve().parents[1]
-SDK = ROOT / "cdk-rsx/ver1"
+SDK = ROOT / "cdk-rsx"
 
 
 def main():
@@ -61,6 +61,8 @@ def main():
             problems.append(f"Retired source root is tracked: {name}")
         if "research" in path.parts and path.parts[0] != "research":
             problems.append(f"Research must live under research/: {name}")
+        if name.startswith("cdk-rsx/ver1/"):
+            problems.append(f"SDK source must live directly under cdk-rsx/: {name}")
         if name.startswith("cdk-rsx/docs/"):
             problems.append(f"SDK overview belongs in docs/ and crate guides in their crates: {name}")
     if not (ROOT / "docs/README.md").is_file():

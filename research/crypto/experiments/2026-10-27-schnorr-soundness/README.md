@@ -5,7 +5,7 @@ adversarial installed-Wasm checks. No acceptance bypass was found. This is
 implementation evidence and a conditional mathematical review, **not** an
 independent cryptographic audit of the deterministic protocol.
 
-See [current security guidance](../../../../cdk-rsx/ver1/crates/crypto/SECURITY.md),
+See [current security guidance](../../../../cdk-rsx/crates/crypto/SECURITY.md),
 [protocol design](../../query-batch-hints.md) and the
 [R4 performance report](../../benchmarks/2026-10-27-schnorr-radix-r4.md).
 This round changes tests, the test runner and documentation; it changes no
@@ -83,6 +83,6 @@ checksums, including failed attempts. Its verifier checks evidence integrity;
 it is not a replacement for executing the tests.
 
 Reproduction commands and test entry points are in
-[security guidance](../../../../cdk-rsx/ver1/crates/crypto/SECURITY.md). Production-source equivalence is
+[security guidance](../../../../cdk-rsx/crates/crypto/SECURITY.md). Production-source equivalence is
 checked byte-for-byte after removing only the two new `cfg(test)` declarations;
 the live tests execute the existing canonical artifact, not a claimed new build.

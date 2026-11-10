@@ -10,7 +10,7 @@ import {ORDER, DIGIT_BITS, transcriptHash, bip340Challenge, chacha20Bytes, sampl
 const hex = bytes => Buffer.from(bytes).toString('hex');
 const scalarBytes = value => Buffer.from(value.toString(16).padStart(64, '0'), 'hex');
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
-const official = (await readFile(new URL('../../cdk-rsx/ver1/crates/crypto/batch/tests/vectors/bip340.csv', import.meta.url), 'utf8'))
+const official = (await readFile(new URL('../../cdk-rsx/crates/crypto/batch/tests/vectors/bip340.csv', import.meta.url), 'utf8'))
   .trim().split('\n').slice(1, 4).map(line => {
     const row = line.split(','); return {public_x: Buffer.from(row[2], 'hex'),
       message: Buffer.from(row[4], 'hex'), signature: Buffer.from(row[5], 'hex')};

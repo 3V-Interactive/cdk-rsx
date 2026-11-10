@@ -5,7 +5,7 @@ behavior checks. Integration into the Rust **Wasm64 IC** algorithm remains
 blocked. This directory contains benchmark fixtures and a reproducible reference
 build; it supplies no Rust OT adapter, public application or canister endpoint.
 
-The [crypto profile](../../../../cdk-rsx/ver1/crates/crypto/garbled-circuit/crypto-profile.json) records the
+The [crypto profile](../../../../cdk-rsx/crates/crypto/garbled-circuit/crypto-profile.json) records the
 exact backend/dependency commits, parameter choices, primitives and source
 function map. The backend is maintained
 [libOTe](https://github.com/osu-crypto/libOTe/tree/5d419c34a3847515fac7572e7275a0aa20cf1159)

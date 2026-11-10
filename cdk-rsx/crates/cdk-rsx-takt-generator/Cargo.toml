@@ -1,0 +1,26 @@
+[package]
+license-file = "../../../LICENSE-ICP3V.md"
+repository.workspace = true
+readme = "README.md"
+name = "cdk-rsx-takt-generator"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+blake3.workspace = true
+serde.workspace = true
+serde_json = { workspace = true, features = ["preserve_order"] }
+jsonschema = { version = "0.59", default-features = false }
+
+[[bin]]
+name = "takt-gen"
+path = "src/main.rs"
+
+[dev-dependencies]
+cdk-rsx-reactor.workspace = true
+cdk-rsx-takt.workspace = true
+cdk-rsx-store.workspace = true
+cdk-rsx-engine-nyxus.workspace = true
+cdk-rsx-collections.workspace = true
+cdk-rsx-memory-abi.workspace = true
+trybuild = "1"

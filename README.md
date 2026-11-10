@@ -1,44 +1,56 @@
-# cdk-rsx-harness
+# cdk-rsx
 
-This repository contains the cdk-rsx SDK, its crate-local and integration tests,
-benchmarks, formal verification source and research. Start with the
-[SDK documentation](docs/README.md) to build an application, understand the
-architecture or find a package guide.
+An experimental Rust SDK for Internet Computer canisters, with wasm64 as the
+default target and explicit wasm32 support. It combines private persistent
+module memory, bounded message codecs and durable orchestration. This repository
+contains the SDK and the tools used to test, measure and investigate it.
 
-| Path | Ownership |
+Start with the [SDK documentation](docs/README.md). It links the architecture,
+build and development guides to the documentation owned by each crate.
+This is an unreleased prototype; read [current support and limits](docs/status.md)
+before relying on an API or upgrade contract.
+
+## Find your way
+
+| Entry point | What you will find |
 | --- | --- |
-| [cdk-rsx/ver1](cdk-rsx/ver1/README.md) | SDK Cargo workspace, product tools and pinned compiler |
-| [cdk-rsx/ver1/crates](docs/crates.md) | Product crates, package documentation and crate-local tests |
-| [crypto crates](cdk-rsx/ver1/crates/crypto/README.md) | Grouped reusable cryptographic libraries |
-| [compression crates](cdk-rsx/ver1/crates/compression/README.md) | Grouped compression libraries |
-| [docs](docs/README.md) | SDK entry point, architecture and development guidance |
-| [tests](tests/README.md) | Integration and installed-canister tests spanning crates |
-| [benches](benches/README.md) | SDK benchmark fixtures, controls and report tools |
-| [research](research/README.md) | Authored investigations, reviews and historical findings |
-| [verification](verification/README.md) | Formal specifications, proof harnesses and verification runners |
-| `playground/` | Ignored, disposable experiments |
+| [SDK workspace](cdk-rsx/README.md) | Product crates, compiler setup and build tools. The [complete crate map](docs/crates.md) lists every package. |
+| [Documentation](docs/README.md) | Shared SDK guidance and links to crate APIs and authoring guides. Start with [building](docs/building.md) or [testing](docs/testing.md). |
+| [Tests](tests/README.md) | Integration fixtures and host helpers spanning crates. Individual crates own their local tests. |
+| [Benchmarks](benches/README.md) | RRT Heavy16 and focused workloads for SDK costs. [PR benchmarks](docs/ci-benchmarks.md) explain the short regression screen. |
+| [Verification](verification/README.md) | Formal specifications, proof harnesses and verification runners. Each scope states its assumptions and limits. |
+| [Research](research/README.md) | Dated investigations, source reviews and benchmark findings. Recorded revisions describe the original experiment. |
 
-## Clone and develop
+## Main libraries
 
-One ordinary clone contains the SDK and harness source:
+Each library owns its detailed documentation. These links describe the main
+boundaries; use the [crate map](docs/crates.md) for the smaller support and derive
+crates.
 
-```sh
-git clone git@github.com:Neutrinomic/cdk-rsx-harness.git
-cd cdk-rsx-harness
-```
+| Library | Purpose |
+| --- | --- |
+| [CDK facade](cdk-rsx/crates/cdk-rsx/README.md) | Canister methods, calls, lifecycle and bounded Wire integration. Connects application entry points to the SDK runtime. |
+| [Store](cdk-rsx/crates/cdk-rsx-store/README.md) | Private, composable module memories and scoped services. Owns startup, version admission and explicit conversion boundaries. |
+| [Nyxus](cdk-rsx/crates/cdk-rsx-engine-nyxus/README.md), [Hylix](cdk-rsx/crates/cdk-rsx-engine-hylix/README.md), [Minima](cdk-rsx/crates/cdk-rsx-engine-minima/README.md) | Nyxus and Hylix back Store memory declarations with retained heap and stable records. Minima supplies fixed-width collection storage with retained ownership. |
+| [Collections](cdk-rsx/crates/cdk-rsx-collections/README.md) | Owner-private persistent containers for Nyxus and Hylix. [Minima collections](cdk-rsx/crates/cdk-rsx-collections-minima/README.md) provide a separate fixed-width family. |
+| [Graph](cdk-rsx/crates/cdk-rsx-graph/README.md) | Logical adjacency and bounded sorted-neighbor intersections. [Nyxus Graph](cdk-rsx/crates/cdk-rsx-graph-nyxus/README.md) and Minima collections supply concrete storage. |
+| [Ashroot](cdk-rsx/crates/cdk-rsx-ashroot/README.md) | Typed tables, indexes and relationships over SDK storage engines. Makes schema and relationship policies explicit in application code. |
+| [Reactor](cdk-rsx/crates/cdk-rsx-reactor/README.md) | Durable ordered delivery and fair scheduling. Tracks response addresses, callback permits and exact retry bytes. |
+| [Rechain](cdk-rsx/crates/cdk-rsx-rechain/README.md) | Typed reducers and certified, replayable history. Includes bounded reading and archive-transfer primitives. |
+| [Takt](cdk-rsx/crates/cdk-rsx-takt/README.md) | Typed workflow execution with durable progress and call accounting. Its [generator](cdk-rsx/crates/cdk-rsx-takt-generator/README.md) turns workflow JSON into Rust bindings. |
+| [Wire](cdk-rsx/crates/cdk-rsx-wire/README.md) | Bounded application and peer message contracts. Supplies SDK types and client integration around IC Wire. |
+| [Tripwire](cdk-rsx/crates/cdk-rsx-tripwire/README.md) | Explicit header-first endpoints with selective field reads. Generates borrowed builders for its scoped transport contract. |
+| [Crypto](cdk-rsx/crates/crypto/README.md) | Grouped cryptographic primitives and protocol compositions with explicit inputs. Each family documents its formats, upstream provenance and experimental limits. |
+| [Compression](cdk-rsx/crates/compression/README.md) | Reusable LZ4 block compression and checked decompression. Algorithms use borrowed input and caller-owned output without IC dependencies. |
 
-Read [building](docs/building.md) for compiler setup and application artifacts,
-and [testing](docs/testing.md) for selective or complete checks and PR reports.
-Edit product code in its crate and commit related integration changes together.
-SDK source is ordinary tracked content, with no submodules.
+## Work in this repository
 
-Use one owner per Cargo target/cache and fresh artifact/result directories.
-Source `tools/env.sh` for the pinned compiler and content freshness. Native,
-installed lifecycle and performance checks have separate scopes; a source move
-requires fresh metadata/import/build checks and does not establish equal
-performance or compatibility with earlier binaries.
+Use an ordinary clone; SDK and harness source share one commit, with no
+submodules. Follow [building](docs/building.md) for the pinned compiler and
+canonical artifacts, and [testing](docs/testing.md) to select a crate, suite or
+all registered checks with parallel workers and structured reports.
 
-The SDK was imported from `ae5d3791361ff00a609ae9adf80e064ca08b14a4` with its
-original history preserved. Former SDK branch tips remain under
-`sdk-archive/<branch>` tags. Historical research retains original repository,
-revision and artifact identities rather than presenting them as fresh results.
+`playground/` and `tmp/` are ignored scratch space. Keep reusable source in its
+owning crate, `tests/` or `benches/`, and authored findings under `research/`.
+The SDK's original history and former branch tips are retained through
+`sdk-archive/` tags; historical reports keep their original source identities.

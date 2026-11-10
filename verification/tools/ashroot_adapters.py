@@ -8,7 +8,7 @@ from rust_source import complete_item
 ROOT=kani.ROOT
 PROOFS=ROOT/'verification/proofs/ashroot-adapters'
 MANIFEST=Path(__file__).with_suffix('.toml')
-ASH=ROOT/'cdk-rsx/ver1/crates/cdk-rsx-ashroot';SDK=ROOT/'cdk-rsx/ver1'
+ASH=ROOT/'cdk-rsx/crates/cdk-rsx-ashroot';SDK=ROOT/'cdk-rsx'
 NATIVE=ASH/'src/backend/native.rs';BACKEND=ASH/'src/backend/mod.rs'
 COLLECTIONS=SDK/'crates/cdk-rsx-collections/src/nyxus/collections.rs'
 DATA=SDK/'crates/cdk-rsx-engine-nyxus/src/data.rs'
@@ -51,8 +51,8 @@ def inputs(native=False):
   *[p for p in PROOFS.rglob('*') if p.is_file()]]
  if native:
   paths+=[ROOT/'tools/env.sh',SDK/'tools/env.sh']
-  paths+=[ROOT/name for name in kani.git(ROOT,'ls-files','cdk-rsx/ver1/crates/cdk-rsx-ashroot').splitlines()]
-  paths+=[ROOT/'cdk-rsx'/name for name in kani.git(ROOT/'cdk-rsx','ls-files','ver1').splitlines()]
+  paths+=[ROOT/name for name in kani.git(ROOT,'ls-files','cdk-rsx/crates/cdk-rsx-ashroot').splitlines()]
+  paths+=[ROOT/'cdk-rsx'/name for name in kani.git(ROOT/'cdk-rsx','ls-files','.').splitlines()]
  return list(dict.fromkeys(paths))
 def snapshot(native=False):
  result={}
@@ -298,12 +298,12 @@ NATIVE_SCOPE=('six finite original full Ashroot/SDK application tests: actual re
 def provisioned():
  common=Path(kani.git(ROOT,'rev-parse','--git-common-dir'))
  if not common.is_absolute():common=ROOT/common
- expected=common.resolve().parent/'cdk-rsx/ver1/.rustup';bridge=SDK/'.rustup'
+ expected=common.resolve().parent/'cdk-rsx/.rustup';bridge=SDK/'.rustup'
  require(bridge.is_symlink() and bridge.resolve(strict=True)==expected.resolve(strict=True),'unexpected provisioned SDK Rustup link')
  return {'product_rustup':{'path':str(bridge),'target':str(expected.resolve(strict=True))}}
 
 def physical_native():
- for root,repo,prefix,omit in ((ASH,ROOT,'cdk-rsx/ver1/crates/cdk-rsx-ashroot',None),(SDK,ROOT/'cdk-rsx','ver1',SDK/'.rustup')):
+ for root,repo,prefix,omit in ((ASH,ROOT,'cdk-rsx/crates/cdk-rsx-ashroot',None),(SDK,ROOT/'cdk-rsx','.',SDK/'.rustup')):
   expected={str(Path(n).relative_to(prefix)) for n in kani.git(repo,'ls-files',prefix).splitlines()}
   actual={str(p.relative_to(root)) for p in root.rglob('*') if (p.is_file() or p.is_symlink()) and p!=omit}
   require(actual==expected,'physical SDK/application authored population changed')

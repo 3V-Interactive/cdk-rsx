@@ -22,7 +22,7 @@ from rust_source import complete_item
 ROOT = kani.ROOT
 PROOFS = ROOT / 'verification/proofs/generated-owners'
 MANIFEST = Path(__file__).with_suffix('.toml')
-SDK=ROOT/'cdk-rsx/ver1/crates'
+SDK=ROOT/'cdk-rsx/crates'
 OWNERSHIP=SDK/'cdk-rsx-collections/src/hylix/ownership.rs'
 DERIVE=SDK/'cdk-rsx-collections-derive/src/lib.rs'
 SUITES={'loan':('loan.rs','actual_pending_owner_loan_survives_transfer_callback'),
@@ -125,8 +125,8 @@ def sources():
     helpers=[p for p in (ROOT/'verification/tools').iterdir() if p.is_file() and p.suffix in ('.py','.toml','.nix','.patch')]
     product=[OWNERSHIP,DERIVE,SDK/'cdk-rsx-engine-hylix-derive/src/lib.rs',*[SDK/'cdk-rsx-engine-hylix/src'/name for name in ('arena.rs','codec.rs','context.rs','working_set.rs')],
         SDK/'cdk-rsx-platform/src/memory/error.rs',SDK/'cdk-rsx-collections/src/hylix/mod.rs',
-        ROOT/'cdk-rsx/ver1/rust-toolchain.toml',ROOT/'tools/env.sh',ROOT/'cdk-rsx/ver1/tools/env.sh']
-    product += [ROOT/'cdk-rsx'/name for name in kani.git(ROOT/'cdk-rsx','ls-files','ver1').splitlines() if (ROOT/'cdk-rsx'/name).is_file()]
+        ROOT/'cdk-rsx/rust-toolchain.toml',ROOT/'tools/env.sh',ROOT/'cdk-rsx/tools/env.sh']
+    product += [ROOT/'cdk-rsx'/name for name in kani.git(ROOT/'cdk-rsx','ls-files','.').splitlines() if (ROOT/'cdk-rsx'/name).is_file()]
     paths=list(dict.fromkeys([*helpers,*product,*sorted(p for p in PROOFS.rglob('*') if p.is_file())]))
     for path in paths:strict_file(path)
     return paths
@@ -434,7 +434,7 @@ def physical_inputs(output,lock_hash=None):
     effective_configuration(output)
     # Path dependencies are reconstructed from Git's authored set, followed by
     # a physical walk: ignored/untracked .rs/build/config inputs cannot hide.
-    tracked=set(kani.git(ROOT/'cdk-rsx','ls-files','ver1/crates').splitlines())
+    tracked=set(kani.git(ROOT/'cdk-rsx','ls-files','crates').splitlines())
     for path in walk(SDK):
         require(str(path.relative_to(ROOT/'cdk-rsx')) in tracked,'unlisted SDK Cargo/source input: '+str(path))
     return {name:kani.sha(output/name) for name in sorted(expected)}
@@ -463,7 +463,7 @@ def native_staged():
     manifest='[package]\nname="generated-owners-native"\nversion="0.0.0"\nedition="2024"\n[workspace]\n[dependencies]\n'
     for name in ('cdk-rsx-collections','cdk-rsx-engine-hylix','cdk-rsx-platform','cdk-rsx-source-policy'):
         manifest+=name+'={path='+json.dumps(str(SDK/name))+'}\n'
-    return {'Cargo.toml':manifest.encode(),'Cargo.lock':(ROOT/'cdk-rsx/ver1/Cargo.lock').read_bytes(),
+    return {'Cargo.toml':manifest.encode(),'Cargo.lock':(ROOT/'cdk-rsx/Cargo.lock').read_bytes(),
         'src/lib.rs':(PROOFS/'native/client.rs').read_bytes()}
 
 
@@ -472,7 +472,7 @@ def native_environment(output,compiler):
     root=compiler.parent.parent
     env={'PATH':str(compiler.parent)+':'+BASE_PATH,'LANG':'C','LC_ALL':'C','TZ':'UTC',
         'RUSTUP_AUTO_INSTALL':'0','PYTHONDONTWRITEBYTECODE':'1',
-        'RUSTUP_HOME':str((ROOT/'cdk-rsx/ver1/.rustup').resolve()),'RUSTC':str(compiler),
+        'RUSTUP_HOME':str((ROOT/'cdk-rsx/.rustup').resolve()),'RUSTC':str(compiler),
         'CARGO_HOME':str(kani.TEMP/'product-cargo-home'),'CARGO_TARGET_DIR':str(output/'target'),
         'TMPDIR':str(output/'temp'),'CARGO_NET_OFFLINE':'true','CARGO_BUILD_JOBS':'1',
         'RUSTFLAGS':'-Cpanic=unwind','CARGO_BUILD_TARGET':'x86_64-unknown-linux-gnu',

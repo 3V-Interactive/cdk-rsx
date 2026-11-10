@@ -54,5 +54,5 @@ The scalar schedule and ARX expressions were adapted from pinned BLAKE3 1.8.7
 under `CC0-1.0 OR Apache-2.0 OR Apache-2.0 WITH LLVM-exception`. Licenses remain
 in [the vendor directory](../../../algo/hash/vendor/blake3). Source identities
 and local changes are retained in the patch and evidence. See the
-[current user-key contract](../../../../cdk-rsx/ver1/crates/crypto/hash/USER-KDF.md) for the supported
+[current user-key contract](../../../../cdk-rsx/crates/crypto/hash/USER-KDF.md) for the supported
 fixed-domain SIMD API, scalar-tail policy and caller-selected application domains.

@@ -6,7 +6,7 @@
   "generation_uses_candidate_arithmetic": false,
   "upstream_sources": {
     "keygen": {
-      "local_file": "cdk-rsx/ver1/crates/crypto/mlkem/tests/vectors/keygen.json",
+      "local_file": "cdk-rsx/crates/crypto/mlkem/tests/vectors/keygen.json",
       "local_sha256": "4db562b937065a6d558e8ca88febb3964c707c81b1f37deb89b54c6964764569",
       "vector_metadata": {
         "algorithm": "ML-KEM",
@@ -22,7 +22,7 @@
       }
     },
     "encap-decap": {
-      "local_file": "cdk-rsx/ver1/crates/crypto/mlkem/tests/vectors/encap-decap.json",
+      "local_file": "cdk-rsx/crates/crypto/mlkem/tests/vectors/encap-decap.json",
       "local_sha256": "5d64651f012ddbfae2d17541f4de3fb231dd8abe6740c1c2a3de219a641f0783",
       "vector_metadata": {
         "algorithm": "ML-KEM",

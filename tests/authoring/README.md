@@ -6,9 +6,9 @@ checks roundtrip decoding and rejection of trailing bytes. It is separate from
 the SDK workspace and does not exercise root upgrades.
 
 Maintained native tests live with their owners, including
-[Store](../../cdk-rsx/ver1/crates/cdk-rsx-store/tests),
-[Collections](../../cdk-rsx/ver1/crates/cdk-rsx-collections/tests) and
-[memory ABI](../../cdk-rsx/ver1/crates/cdk-rsx-memory-abi/tests). Current public-application
+[Store](../../cdk-rsx/crates/cdk-rsx-store/tests),
+[Collections](../../cdk-rsx/crates/cdk-rsx-collections/tests) and
+[memory ABI](../../cdk-rsx/crates/cdk-rsx-memory-abi/tests). Current public-application
 fixtures live under [canisters](../canisters/); composed runtime and upgrade
 fixtures live under [orchestration probes](../canisters/) in this factory.
 

@@ -13,7 +13,7 @@ pub mod root;
 
 #[cfg(feature = "match-probe")]
 #[rustfmt::skip]
-#[path = "../../../../cdk-rsx/ver1/crates/compression/vendor/lz4_flex/src/block/simd_match.rs"]
+#[path = "../../../../cdk-rsx/crates/compression/vendor/lz4_flex/src/block/simd_match.rs"]
 mod simd_match_probe;
 
 const SMALL: cdk_rsx::wire::Limits = cdk_rsx::wire::Limits {

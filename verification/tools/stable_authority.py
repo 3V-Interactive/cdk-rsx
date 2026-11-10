@@ -63,8 +63,8 @@ def inputs(native=False):
         *native_sdk.INPUTS, *native_witness.INPUTS, *sorted((PROOFS / 'kani').glob('*.rs'))]
     if native:
         paths += [path for path in NATIVE.iterdir() if path.is_file()]
-        paths += [ROOT / 'tools/env.sh', ROOT / 'cdk-rsx/ver1/tools/env.sh']
-        names = subprocess.check_output(['git', '-C', str(ROOT / 'cdk-rsx'), 'ls-files', 'ver1'], text=True).splitlines()
+        paths += [ROOT / 'tools/env.sh', ROOT / 'cdk-rsx/tools/env.sh']
+        names = subprocess.check_output(['git', '-C', str(ROOT / 'cdk-rsx'), 'ls-files', '.'], text=True).splitlines()
         paths += [ROOT / 'cdk-rsx' / name for name in names if name.endswith(('.rs', '.toml', '.lock'))]
     return list(dict.fromkeys(paths))
 
@@ -252,8 +252,8 @@ def validate_duplicate_compile(stdout, stderr, code, project):
 def native_inputs(fixture=None, extra_inputs=()):
     selected = NATIVE if fixture is None else Path(fixture)
     paths = inputs(native=False) + [path for path in selected.iterdir() if path.is_file()]
-    paths += [ROOT / 'tools/env.sh', ROOT / 'cdk-rsx/ver1/tools/env.sh', *extra_inputs]
-    names = subprocess.check_output(['git', '-C', str(ROOT / 'cdk-rsx'), 'ls-files', 'ver1'], text=True).splitlines()
+    paths += [ROOT / 'tools/env.sh', ROOT / 'cdk-rsx/tools/env.sh', *extra_inputs]
+    names = subprocess.check_output(['git', '-C', str(ROOT / 'cdk-rsx'), 'ls-files', '.'], text=True).splitlines()
     paths += [ROOT / 'cdk-rsx' / name for name in names if name.endswith(('.rs', '.toml', '.lock'))]
     return list(dict.fromkeys(paths))
 

@@ -9,7 +9,7 @@
   "relocationRecheck": {
     "newstackBaseCommit": "12e033d5fc4dc3d972c3b60a8773326428905b2b",
     "package": "cdk-rsx-ashroot",
-    "keySourcePath": "cdk-rsx/ver1/crates/cdk-rsx-ashroot/src/key.rs",
+    "keySourcePath": "cdk-rsx/crates/cdk-rsx-ashroot/src/key.rs",
     "result": "All 12 vectors reproduced exactly; Key implementation unchanged. probeSha256 identifies the renamed caller."
   },
   "vectors": [
