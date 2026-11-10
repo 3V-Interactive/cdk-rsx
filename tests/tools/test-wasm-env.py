@@ -97,11 +97,13 @@ else: sys.exit(1)
             (checkout / 'tools').mkdir()
             (checkout / 'tools/env.sh').write_text((SDK / 'tools/env.sh').read_text())
             (checkout / 'rust-toolchain.toml').write_text((SDK / 'rust-toolchain.toml').read_text())
-            (checkout / '.cargo-home').symlink_to((SDK / '.cargo-home').resolve(), target_is_directory=True)
+            shared_cache = checkout / 'shared-cargo-home'
+            shared_cache.mkdir()
+            (checkout / '.cargo-home').symlink_to(shared_cache, target_is_directory=True)
             (checkout / '.rustup').symlink_to((SDK / '.rustup').resolve(), target_is_directory=True)
             with patch.dict(os.environ, CARGO_HOME=str(checkout / '.cargo-home')):
                 actual = self.run_profile(checkout / 'tools/env.sh')
-            self.assertEqual(actual['CARGO_HOME'], str((SDK / '.cargo-home').resolve()))
+            self.assertEqual(actual['CARGO_HOME'], str(shared_cache.resolve()))
             self.assertEqual(actual['RUSTUP_HOME'], str((SDK / '.rustup').resolve()))
             for name in ('RUSTC', 'RUSTDOC'):
                 self.assertEqual(actual[name], str(Path(actual[name]).resolve()))
