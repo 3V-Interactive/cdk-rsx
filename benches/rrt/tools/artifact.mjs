@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {dirname, join, resolve} from 'node:path';
+import {basename, dirname, isAbsolute, join, resolve} from 'node:path';
 
 export function assertHeavyProfile(build) {
   const {strip, ...execution} = build.profile;
@@ -26,4 +26,19 @@ export function heavyArtifact(manifest) {
   assert.match(wasmSha256, /^[0-9a-f]{64}$/);
   assert.match(rawWasmSha256, /^[0-9a-f]{64}$/);
   return {sourceRoot, wasmSha256, rawWasmSha256};
+}
+
+// Runtime generation may use a run-owned directory outside the artifact bundle.
+// Only the exact selected pair may use those locations in a live qualification.
+export function artifactOutputPath(buildDir, manifest, row, archivedMetadata = false) {
+  if (!archivedMetadata) {
+    for (const record of [manifest.wireRuntime?.module, manifest.wireRuntime?.codec]) {
+      if (record && row.path === record.path) {
+        assert.deepEqual(row, record, 'Selected runtime output must match its manifest record');
+        assert.ok(isAbsolute(record.path), 'Selected runtime output must have an absolute path');
+        return record.path;
+      }
+    }
+  }
+  return join(buildDir, basename(row.path));
 }

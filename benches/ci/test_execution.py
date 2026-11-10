@@ -7,6 +7,7 @@ import json
 import os
 from pathlib import Path
 import subprocess
+import sys
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -62,6 +63,14 @@ class MeasurementContext(unittest.TestCase):
             with patch.object(runner, "workload_files", return_value={self.root / relative}), \
                  patch.object(runner, "changed_files", return_value=[relative, path]):
                 self.assertFalse(runner.definition_only_change(self.root, BASE, "heavy16", self.root))
+
+    def test_shared_runtime_definition_can_change_alongside_another_benchmark(self):
+        relative = "tests/pocketic/session.mjs"
+        for suite in ("heavy16", "crypto", "compression", "collections"):
+            with self.subTest(suite=suite), \
+                 patch.object(runner, "workload_files", return_value={self.root / relative}), \
+                 patch.object(runner, "changed_files", return_value=[relative, "benches/rrt/host/benchmark.mjs"]):
+                self.assertTrue(runner.definition_only_change(self.root, BASE, suite, self.root))
 
     def setUp(self):
         self.temporary = tempfile.TemporaryDirectory()
@@ -342,6 +351,34 @@ class BaselineExecution(unittest.TestCase):
 
 
 class SnapshotEnvironment(unittest.TestCase):
+    def test_explicit_measurement_binary_owns_its_environment_without_touching_a_viewer(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "cdk-rsx").mkdir()
+            (root / "cdk-rsx/Cargo.toml").write_text("[workspace]\n")
+            binary = root / "pocket-ic"
+            binary.write_bytes(b"synthetic pinned executable")
+            identity = {"commit": HEAD, "trackedDiffSha256": runner.hashlib.sha256(b"").hexdigest(), "untracked": {}}
+            launched = []
+            def stop_at_launch(command, **kwargs):
+                launched.append(kwargs["env"])
+                raise RuntimeError("synthetic launch boundary")
+            arguments = ["benchmark", "--source-root", str(root), "--output", str(root / "result"),
+                         "--suite", "heavy16", "--pocket-ic", str(binary)]
+            with patch.object(sys, "argv", arguments), \
+                 patch.dict(os.environ, {"RRT_PIC_SERVER_URL": "http://owned-viewer.invalid", "LD_LIBRARY_PATH": "/ambient/libraries"}), \
+                 patch.object(runner, "source_identity", return_value=identity), \
+                 patch.object(runner, "sha", return_value=runner.CONFIG["pocketIcSha256"]), \
+                 patch.object(runner, "workload_hash", return_value=HASH), \
+                 patch.object(runner.subprocess, "check_output", return_value=HEAD), \
+                 patch.object(runner.subprocess, "run", side_effect=stop_at_launch):
+                with self.assertRaisesRegex(RuntimeError, "synthetic launch boundary"):
+                    runner.main()
+                self.assertEqual(os.environ["RRT_PIC_SERVER_URL"], "http://owned-viewer.invalid")
+            self.assertEqual(len(launched), 1)
+            self.assertNotIn("RRT_PIC_SERVER_URL", launched[0])
+            self.assertNotIn("LD_LIBRARY_PATH", launched[0])
+
     def setUp(self):
         self.temporary = tempfile.TemporaryDirectory()
         self.addCleanup(self.temporary.cleanup)
