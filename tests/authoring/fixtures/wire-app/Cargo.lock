@@ -27,6 +27,7 @@ dependencies = [
  "cdk-rsx-platform",
  "cdk-rsx-sys",
  "cdk-rsx-timers",
+ "cdk-rsx-tripwire",
  "cdk-rsx-wire",
  "ic-error-types",
  "ic_principal",
@@ -36,6 +37,10 @@ dependencies = [
  "serde_json",
  "thiserror 2.0.21",
 ]
+
+[[package]]
+name = "cdk-rsx-const-sha256"
+version = "0.1.0"
 
 [[package]]
 name = "cdk-rsx-executor"
@@ -79,6 +84,25 @@ dependencies = [
  "cdk-rsx-sys",
  "cdk-rsx-wire",
  "slotmap",
+]
+
+[[package]]
+name = "cdk-rsx-tripwire"
+version = "0.1.0"
+dependencies = [
+ "cdk-rsx-const-sha256",
+ "cdk-rsx-sys",
+ "cdk-rsx-tripwire-derive",
+]
+
+[[package]]
+name = "cdk-rsx-tripwire-derive"
+version = "0.1.0"
+dependencies = [
+ "cdk-rsx-const-sha256",
+ "proc-macro2",
+ "quote",
+ "syn 2.0.119",
 ]
 
 [[package]]

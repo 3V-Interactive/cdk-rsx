@@ -1,7 +1,7 @@
 # Historical archive
 
 Use [SDK documentation](../../cdk-rsx/docs/README.md) and the
-[orchestration guide](../../docs/rrt.md) for APIs and design, the
+[orchestration guide](../../cdk-rsx/docs/orchestration.md) for APIs and design, the
 [benchmark catalog](../benchmarks/README.md) for selected recorded results, and
 [experiments](../experiments/README.md) to find attempted ideas.
 

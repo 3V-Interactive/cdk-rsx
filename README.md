@@ -8,21 +8,16 @@ and client-generation tools.
 
 | Workspace | Purpose | Storage |
 | --- | --- | --- |
-| [RRT](rrt/README.md) | Primary persistent orchestration libraries, examples and workload | Nyxus persistent heap |
-| [RRts](rrts/README.md) | Stable-storage implementation of the orchestration workload | Hylix, with retained kernel anchors |
-| [HRRT](hrrt/README.md) | Heap-only runtime comparison | Ordinary Rust heap; no supported upgrades |
+| [CDK](cdk-rsx/README.md) | SDK, Reactor, Rechain and Takt libraries | Composable Store engines; orchestration uses Nyxus |
+| [RRT benchmark](bench/rrt/README.md) | Heavy16 workload and exact-work qualification | Nyxus persistent heap |
 | [Crypto](crypto/README.md) | Reusable algorithms and IC instruction/page benchmarks | Borrowed inputs and caller-owned buffers |
 | [Compression](compression/README.md) | LZ4 algorithms and IC instruction/page benchmarks | Borrowed inputs and caller-owned buffers |
 | [Ashroot](ashroot/README.md) | Optional typed tables, maintained indexes and relationships | Nyxus, Hylix and Minima adapters |
 
-The orchestration workspaces were extracted from cdk-rsx revision `f5efb53c` on
-25 October 2026. Historical research and artifact receipts retain their original
-source identities; moving source does not qualify a fresh artifact.
-
-Start with the [orchestration guide](docs/rrt.md), [test guide](docs/testing.md),
+Start with the [orchestration guide](cdk-rsx/docs/orchestration.md), [test guide](docs/testing.md),
 [benchmark index](bench/README.md) or [research catalog](research/README.md).
 Formal verification plans and proof source belong in [verification](verification/README.md).
-Use [Takt authoring](docs/takt-authoring.md) to define and compile workflows.
+Use [Takt authoring](cdk-rsx/docs/takt-authoring.md) to define and compile workflows.
 JSON owns the graph; handwritten versioned memory owns its types. Delivery,
 replay, recovery and accounting contracts remain part of the workload.
 
@@ -57,13 +52,10 @@ does not establish unchanged binary identity or measured performance.
 ```text
 cdk-rsx-harness/
   cdk-rsx/    # SDK workspace, crate-local tests and product tools
-  rrt/        # Nyxus orchestration workspace
-  rrts/       # Hylix orchestration workspace
-  hrrt/       # ordinary-heap orchestration workspace
   crypto/     # algorithm crates, vectors and crypto benchmark
   compression/ # compression algorithms, interoperability and IC benchmarks
   tests/      # standalone fixtures, PocketIC host package and test-only tools
-  bench/      # collection, graph and allocator fixtures, controls and publishers
+  bench/      # RRT Heavy16, collection, graph and allocator benchmarks
   research/   # design notes, written reports and research catalogs
   verification/ # formal specifications, proof harnesses and verification guides
 ```
@@ -75,11 +67,10 @@ once per checkout, then use the environment from the harness root:
 ```sh
 bash cdk-rsx/ver1/tools/wasm-retain/setup.sh
 source tools/env.sh
-cargo metadata --manifest-path rrt/Cargo.toml --locked --offline --format-version=1
-cargo test --manifest-path rrt/Cargo.toml --workspace --locked --offline
+cargo metadata --manifest-path bench/rrt/Cargo.toml --locked --offline --format-version=1
+cargo test --manifest-path bench/rrt/Cargo.toml --workspace --locked --offline
 ```
 
-Use `rrts/Cargo.toml` or `hrrt/Cargo.toml` for the other orchestration workspaces.
 The environment selects the product's pinned compiler and checksum freshness
 controls, with factory target and temporary directories. One process owns a
 Cargo target at a time. [Product tests](cdk-rsx/docs/testing.md) run against
@@ -88,17 +79,18 @@ fixture workspaces together.
 
 ## Builds and checks
 
-RRT and RRts wrappers call the product's canonical builder. Select a qualified
-PocketIC binary and a fresh output directory:
+The [RRT benchmark](bench/rrt/README.md) has one build/run entry point for
+Heavy16. Select a qualified PocketIC binary and fresh output directories:
 
 ```sh
-python3 rrt/tools/build.py --app fourcans \
-  --output rrt/tmp/fourcans-build --target-dir "$CARGO_TARGET_DIR" \
+python3 bench/rrt/tools/build.py \
+  --output bench/rrt/tmp/build --target-dir "$CARGO_TARGET_DIR" \
   --pocket-ic "$POCKET_IC_BIN"
+python3 bench/rrt/tools/run.py --artifact bench/rrt/tmp/build \
+  --output bench/rrt/tmp/heavy16
 ```
 
-The [orchestration guide](docs/rrt.md) covers HRRT's heap preparation and workload
-gates. The [factory host package](tests/pocketic/README.md) owns generic PocketIC
+The [factory host package](tests/pocketic/README.md) owns generic PocketIC
 sessions, artifact verification and standalone fixture runners. Native tests,
 Wasm compilation, actual install/KEEP checks and performance qualification
 remain separate scopes. Build fresh artifacts after source relocation; an old

@@ -1,6 +1,6 @@
 //! Experimental native fixed-record views with stable offset identities.
 //!
-//! This is a distinct authoring proof, not the codec adapter used by RRts.
+//! This is an explicit native-layout authoring proof alongside the codec adapter.
 //! Root catalogs must freeze each application's complete native record contract
 //! (physical field offsets, target endianness and meanings) before deployment.
 use crate::{Arena, Block, Error, Result, Storage};

@@ -1,17 +1,22 @@
 #!/usr/bin/env python3
-"""Check runtime source namespaces and the SDK Store/Collections boundary."""
+"""Check orchestration source boundaries after extraction into the SDK."""
 from pathlib import Path
+import subprocess
 
 ROOT = Path(__file__).resolve().parents[1]
-removed_collection_path = "cdk_rsx_" + "store::collections"
-for runtime in ("rrt", "rrts", "hrrt"):
-    for owner in ("crates", "bench/fourcans", "examples", "tests"):
-        for path in (ROOT / runtime / owner).rglob("*"):
-            if any(part in ("target", "tmp", "node_modules", "__pycache__") for part in path.parts):
-                continue
-            if path.suffix in (".rs", ".py", ".sh") or path.name == "Cargo.toml":
-                source = path.read_text()
-                if path.suffix == ".rs" or path.name == "Cargo.toml":
-                    assert "srrt" not in source, (path, "obsolete runtime namespace")
-                assert removed_collection_path not in source, (path, "Store must not reexport collections")
-print("PASS: runtime namespaces and SDK Store/Collections boundary")
+tracked = subprocess.check_output(["git", "ls-files", "--cached"], cwd=ROOT, text=True).splitlines()
+for name in tracked:
+    assert name.split("/", 1)[0] not in ("rrt", "rrts", "hrrt"), (name, "retired runtime tree")
+    path = ROOT / name
+    if not path.is_file():
+        continue
+    if path.suffix != ".rs" and path.name != "Cargo.toml":
+        continue
+    if not name.startswith(("cdk-rsx/ver1/crates/", "tests/canisters/rrt-", "bench/rrt/")):
+        continue
+    source = path.read_text()
+    assert "cdk_rsx_" + "store::collections" not in source, (name, "Store must not reexport collections")
+    assert "srrt" not in source, (name, "obsolete namespace")
+    if name.startswith("cdk-rsx/ver1/crates/") and path.name == "Cargo.toml":
+        assert "bench/rrt" not in source, (name, "SDK must not depend on the benchmark")
+print("PASS: canonical orchestration layout and SDK Store/Collections boundary")

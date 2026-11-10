@@ -1,7 +1,7 @@
 # Working in cdk-rsx-harness
 
-Read [README.md](README.md), the [orchestration guide](docs/rrt.md), the
-[Takt authoring guide](docs/takt-authoring.md) and each workspace's instructions
+Read [README.md](README.md), the [orchestration guide](cdk-rsx/docs/orchestration.md), the
+[Takt authoring guide](cdk-rsx/docs/takt-authoring.md) and each workspace's instructions
 before editing it. The SDK product lives at `cdk-rsx/` in this repository;
 use its [conventions](cdk-rsx/docs/convention.md),
 [Wire contract](cdk-rsx/docs/wire.md) and
@@ -19,8 +19,7 @@ Keep root wiring declarative and memory owner-private. Source-known validation
 belongs in derives, generation or compilation; keep runtime checks for changing
 external inputs, ownership, bounds and installed contracts.
 
-RRT uses Nyxus; RRts uses Hylix. HRRT deliberately uses ordinary heap objects
-and has no supported persistence/upgrade contract. Never replace durable RRT
+The RRT benchmark uses the CDK orchestration crates with Nyxus persistence. Never replace durable RRT
 state with heap-only substitutes to win a benchmark. Do not add local rollback
 journals. No memory loan, guard or view crosses await.
 
@@ -39,7 +38,7 @@ receipt as a fresh build. Source relocations require metadata/import/build
 checks, not claims of unchanged measured performance.
 
 Qualify actual runtime changes with matched Heavy16 instructions, latency,
-completed work and memory. Keep Nyxus and Hylix controls distinct. Do not reduce
+completed work and memory. Keep storage-engine controls distinct. Do not reduce
 work, change semantics or compare unequal populations to improve results.
 Keep an IC source reviewer involved for runtime/performance changes; distinguish
 source research from the measured PocketIC binary. Do not deploy or upgrade

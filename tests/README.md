@@ -7,6 +7,7 @@ inside the product beside their owners.
 | Source | Owns |
 | --- | --- |
 | [Cargo.toml](Cargo.toml), [canisters](canisters/) | Native fixture workspace and actual-canister lifecycle sources |
+| [rrt-chat](rrt-chat/README.md) | Chat workload fixtures and correctness host tests |
 | [authoring](authoring/README.md) | Independent authoring clients and compile-time contract fixtures |
 | [pocketic](pocketic/README.md) | Pinned host clients, sessions, tracing and fixture runners |
 | [tools](tools/) | Test-only builder, source-policy, authoring and client checks |

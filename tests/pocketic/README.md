@@ -71,7 +71,7 @@ Factory orchestration and benchmark runners import these helpers and
 [wire-client.mjs](wire-client.mjs), the PocketIC transport adapter for generated
 Wire interfaces. The adapter uses the product's shared codec; codec and generated
 client tooling remain SDK-owned. Orchestration runners use the factory source
-root and keep their results and temporary state under `rrt/tmp`.
+root and keep their results and temporary state under `tests/tmp`.
 
 Benchmark launchers use [binary.mjs](binary.mjs) to reuse a verified read-only
 executable from `playground/private-frozen-binaries/sha256/<hash>/pocket-ic`
@@ -81,3 +81,11 @@ IC settings and instruction measurements are unchanged. Never chmod a linked
 session executable. After its server closes, unlinking that session name leaves
 the frozen cache intact. Run `node --test tests/pocketic/binary.test.mjs` for the
 placement and pin checks.
+
+The orchestration [arena](../canisters/rrt-arena-probe/README.md),
+[callback](../canisters/rrt-callback-probe/README.md),
+[pending-local](../canisters/rrt-pending-local-probe/),
+[reader-upgrade](../canisters/rrt-reader-upgrade-probe/README.md) and
+[cold-migration](../canisters/rrt-cold-migration-probe/README.md) probes use the
+same canonical builder and this host package. RRT Heavy16's application-specific
+runner belongs to [bench/rrt](../../bench/rrt/README.md).

@@ -1,5 +1,13 @@
 [workspace]
+exclude = ["vendor/ic-certification"]
 members = [
+    "crates/cdk-rsx-common",
+    "crates/cdk-rsx-dcid",
+    "crates/cdk-rsx-reactor",
+    "crates/cdk-rsx-rechain",
+    "crates/cdk-rsx-takt",
+    "crates/cdk-rsx-takt-derive",
+    "crates/cdk-rsx-takt-generator",
     "crates/cdk-rsx-wasm",
     "crates/cdk-rsx-candid",
     "crates/cdk-rsx-candid-derive",
@@ -46,3 +54,26 @@ codegen-units = 1
 
 [profile.bench]
 lto = "thin"
+
+[workspace.dependencies]
+blake3 = { version = "=1.8.7", path = "../../crypto/algo/hash/vendor/blake3", default-features = false, features = ["pure", "zeroize", "wasm32_simd"] }
+cdk-rsx-sys = { path = "crates/cdk-rsx-sys" }
+cdk-rsx-platform = { path = "crates/cdk-rsx-platform" }
+cdk-rsx-engine-nyxus = { path = "crates/cdk-rsx-engine-nyxus" }
+cdk-rsx-memory-abi = { path = "crates/cdk-rsx-memory-abi" }
+cdk-rsx-common = { path = "crates/cdk-rsx-common" }
+cdk-rsx-wire = { path = "crates/cdk-rsx-wire" }
+cdk-rsx = { path = "crates/cdk-rsx" }
+cdk-rsx-store = { path = "crates/cdk-rsx-store" }
+cdk-rsx-collections = { path = "crates/cdk-rsx-collections" }
+cdk-rsx-timers = { path = "crates/cdk-rsx-timers" }
+cdk-rsx-reactor = { path = "crates/cdk-rsx-reactor" }
+cdk-rsx-rechain = { path = "crates/cdk-rsx-rechain" }
+cdk-rsx-takt = { path = "crates/cdk-rsx-takt" }
+cdk-rsx-takt-derive = { path = "crates/cdk-rsx-takt-derive" }
+cdk-rsx-takt-generator = { path = "crates/cdk-rsx-takt-generator" }
+serde = { version = "1", features = ["derive", "rc"] }
+serde_json = "1"
+
+[patch.crates-io]
+ic-certification = { path = "vendor/ic-certification" }

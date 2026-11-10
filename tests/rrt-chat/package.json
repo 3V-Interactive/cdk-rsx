@@ -1,0 +1,17 @@
+{
+  "name": "rrt-chat-tests",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "test": "node --test *.test.mjs",
+    "correctness": "node correctness.mjs"
+  },
+  "dependencies": {
+    "@dfinity/pic": "0.16.1",
+    "@icp-sdk/core": "6.1.0",
+    "dcid": "file:vendor/dcid"
+  }
+}

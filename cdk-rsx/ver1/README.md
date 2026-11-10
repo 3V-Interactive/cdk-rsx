@@ -4,6 +4,10 @@ This product workspace contains the wasm64/wasm32 SDK, Store, Nyxus persistent
 heap engine, Hylix stable engine, collections, Wire codecs and artifact tools.
 Native targets support crate-local tests and tooling.
 
+[Reactor, Rechain and Takt](../docs/orchestration.md) provide durable delivery,
+certified/replayable history and typed workflows. Takt derive and JSON generation
+remain separate build-host crates.
+
 [Tripwire](../docs/tripwire.md) adds explicit header-first endpoints with lazy
 field reads and generated borrowed client builders.
 

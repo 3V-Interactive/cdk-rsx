@@ -62,7 +62,7 @@ workloads.
 The [core simplification](../research/experiments/2026-11-03-ashroot-core/README.md)
 adds key-only presence, bulk domain clearing, streamed migration validation and
 inline table validators. Its qualification includes matched before/after IC
-workloads and separate Nyxus RRT and Hylix RRts SDK regression controls.
+workloads and RRT Heavy16 and dedicated Hylix SDK lifecycle controls.
 
 The [structural overhead bench](../bench/ashroot-overhead/README.md) compares
 logical operation counts, prepared collection work and independent direct

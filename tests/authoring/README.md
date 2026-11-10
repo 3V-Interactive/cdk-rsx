@@ -10,7 +10,7 @@ Maintained native tests live with their owners, including
 [Collections](../../cdk-rsx/ver1/crates/cdk-rsx-collections/tests) and
 [memory ABI](../../cdk-rsx/ver1/crates/cdk-rsx-memory-abi/tests). Current public-application
 fixtures live under [canisters](../canisters/); composed runtime and upgrade
-fixtures live under [rrt/tests](../../rrt/tests/) in this factory.
+fixtures live under [orchestration probes](../canisters/) in this factory.
 
 Earlier application, IC, standalone and recursive-folder runner sources are
 retired. Their application reports,

@@ -3,7 +3,7 @@
 Read [README](README.md), [TODO](TODO.md) and [measurement](bench/README.md).
 The parent harness and SDK instructions apply. Neighboring projects are
 read-only source references. Do not change SDK runtime or allocator behavior
-without measured benefit and matched RRT/RRts qualification.
+without measured benefit and matched RRT Heavy16 qualification.
 
 Keep reusable primitives in `algo/<family>`, operation fixtures in `bench/cases`
 and IC lifecycle/timing/trace code in `bench/canister` and the host runner.
