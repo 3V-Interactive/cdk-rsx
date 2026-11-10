@@ -63,7 +63,7 @@ def main():
                 name = f"{engine}-{role}-{version}"
                 artifact = output / "artifacts" / name
                 features = ([] if engine == "nyxus" else [engine]) + ([] if role == "ashroot" else [role]) + ([] if version == "v1" else [version])
-                command = [sys.executable,str(ROOT/"cdk-rsx/ver1/tools/build-app.py"),
+                command = [sys.executable,str(ROOT/"cdk-rsx/tools/build-app.py"),
                            "--manifest-path",str(HERE/"Cargo.toml"),"--package","ashroot-overhead-canister",
                            "--out-dir",str(artifact),"--name","overhead","--offline","--locked",
                            "--generated-dir",str(HERE/"tmp"),

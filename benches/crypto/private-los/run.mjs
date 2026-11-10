@@ -32,7 +32,7 @@ async function sources(){
   await visit(HERE);
   await visit(join(HERE,'../private-proximity'));
   files.push(...[
-    'benches/crypto/Cargo.toml','benches/crypto/Cargo.lock','cdk-rsx/ver1/Cargo.toml','cdk-rsx/ver1/Cargo.lock','benches/crypto/gc-artifacts.mjs','benches/crypto/native-reference-receipt.py',
+    'benches/crypto/Cargo.toml','benches/crypto/Cargo.lock','cdk-rsx/Cargo.toml','cdk-rsx/Cargo.lock','benches/crypto/gc-artifacts.mjs','benches/crypto/native-reference-receipt.py',
     'benches/crypto/garbled-circuit/matrix.mjs',
     'tests/pocketic/wire-client.mjs','tests/pocketic/package-lock.json','tests/pocketic/binary.mjs',
     'benches/minima-graph/artifacts.mjs','benches/minima-graph/measurement.mjs','benches/minima/pic-http.mjs',

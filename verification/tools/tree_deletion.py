@@ -7,7 +7,7 @@ from rust_source import complete_item
 
 ROOT=kani.ROOT
 PROOFS=ROOT/'verification/proofs/tree-deletion'
-PRODUCT=ROOT/'cdk-rsx/ver1/crates/cdk-rsx-collections/src/hylix/map.rs'
+PRODUCT=ROOT/'cdk-rsx/crates/cdk-rsx-collections/src/hylix/map.rs'
 PIN=Path(__file__).with_suffix('.toml')
 METHODS=('children_at','encoded_size','key_offset','value_offset','open_entry','close_entry','copy_entry','copy_child','merge_encoded','write_encoded','strengthen_child','collapse_root')
 POSITIVES={'open_branch_front_wide','open_branch_middle_zero','open_leaf_end_zero','close_branch_last_wide','close_branch_front_zero','close_empty_parent_branch','phase_reachable'}

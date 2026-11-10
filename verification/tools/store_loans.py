@@ -23,7 +23,7 @@ from rust_source import complete_item
 ROOT = kani.ROOT
 PROOFS = ROOT / 'verification/proofs/store-loans'
 MANIFEST = Path(__file__).with_suffix('.toml')
-DATA = ROOT / 'cdk-rsx/ver1/crates/cdk-rsx-engine-nyxus/src/data.rs'
+DATA = ROOT / 'cdk-rsx/crates/cdk-rsx-engine-nyxus/src/data.rs'
 CHILDREN = metadata.LIB.with_name('children.rs')
 FEATURE = '#![feature(allocator_ext, btreemap_alloc, rustc_attrs)]'
 SUITES = {
@@ -152,7 +152,7 @@ def sources():
     helpers = [path for path in (ROOT / 'verification/tools').iterdir() if path.is_file() and path.suffix in ('.py', '.toml', '.nix', '.patch')]
     return list(dict.fromkeys([*metadata.sources(), DATA, CHILDREN, Path(__file__), MANIFEST,
         *helpers, *sorted(path for path in PROOFS.rglob('*') if path.is_file()),
-        ROOT / 'cdk-rsx/ver1/rust-toolchain.toml']))
+        ROOT / 'cdk-rsx/rust-toolchain.toml']))
 
 
 def staged(suite):

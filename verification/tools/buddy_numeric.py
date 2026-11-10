@@ -21,7 +21,7 @@ INPUTS = [Path(__file__), SPEC, MODEL, *run_receipt.INPUTS,
             ('buddy_ceil64.rs', 'buddy_ceil64_negative.rs', 'buddy_minimum.rs', 'buddy_minimum_negative.rs')],
           PRODUCT, kani.PLATFORM / 'allocation.rs', Path(kani.__file__),
           Path(kani.__file__).with_suffix('.toml'), *kani.kani_obligations.INPUTS,
-          *kani.kani_install.INPUTS, ROOT / 'cdk-rsx/ver1/rust-toolchain.toml']
+          *kani.kani_install.INPUTS, ROOT / 'cdk-rsx/rust-toolchain.toml']
 EXPECTED_SPEC = '''//! Explicit denominator64 numeric stdlib leaf, refreshed by native Kani producer.
 use creusot_std::prelude::*;
 

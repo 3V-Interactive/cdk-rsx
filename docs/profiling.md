@@ -99,12 +99,12 @@ It retains optimized DWARF, verifies that stripping changes only debug sections,
 and records the raw/installed body origin map and hashed source archive, including
 generated code and dependencies. See [building](building.md).
 
-The SDK [symbolizer](../cdk-rsx/ver1/tools/wasm-symbolize.py) consumes that bundle and an
+The SDK [symbolizer](../cdk-rsx/tools/wasm-symbolize.py) consumes that bundle and an
 exported instruction trace. Run from the SDK root, using the manifest and trace
 for the exact installed application:
 
 ```sh
-python3 ver1/tools/wasm-symbolize.py \
+python3 tools/wasm-symbolize.py \
   --artifact /absolute/path/to/app.manifest.json \
   --trace /absolute/path/to/trace.json.gz \
   --output /absolute/path/to/source-profile.json
@@ -150,4 +150,4 @@ ownership, borrow and lifecycle behavior after any placement change.
 The Wasm tool also exposes `profile-pages input.wasm output.wasm` for independent
 fresh-install calibration modules with explicit markers. This instrumentation
 is memory64-only; it does not prepare a retained root or replace its startup
-guard. See the [raw instrumentation contract](../cdk-rsx/ver1/crates/cdk-rsx-wasm/PAGE_PROFILE.md).
+guard. See the [raw instrumentation contract](../cdk-rsx/crates/cdk-rsx-wasm/PAGE_PROFILE.md).

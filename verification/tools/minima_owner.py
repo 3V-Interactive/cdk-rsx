@@ -17,7 +17,7 @@ import run_receipt
 from platform_providers import item
 
 ROOT = kani.ROOT
-PRODUCT = ROOT / 'cdk-rsx/ver1/crates/cdk-rsx-engine-minima/src/storage.rs'
+PRODUCT = ROOT / 'cdk-rsx/crates/cdk-rsx-engine-minima/src/storage.rs'
 LIB = PRODUCT.with_name('lib.rs')
 PROOFS = ROOT / 'verification/proofs/minima/kani'
 MANIFEST = PROOFS / 'obligations.toml'

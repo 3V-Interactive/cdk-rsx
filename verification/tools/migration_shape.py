@@ -23,7 +23,7 @@ from rust_source import complete_item
 
 ROOT = kani.ROOT
 PROOFS = ROOT / 'verification/proofs/migration-shape'
-PRODUCT = ROOT / 'cdk-rsx/ver1/crates/cdk-rsx-collections/src/hylix/map_build.rs'
+PRODUCT = ROOT / 'cdk-rsx/crates/cdk-rsx-collections/src/hylix/map_build.rs'
 CAPACITY = PRODUCT.with_name('map.rs')
 PIN = Path(__file__).with_suffix('.toml')
 FANOUTS = tuple(range(4, 33, 2))

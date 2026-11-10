@@ -326,7 +326,7 @@ mod tests {
             .collect()
     }
     fn fixture_rows() -> Vec<FreshSchnorrItem> {
-        include_str!("../../../../cdk-rsx/ver1/crates/crypto/batch/tests/vectors/bip340.csv")
+        include_str!("../../../../cdk-rsx/crates/crypto/batch/tests/vectors/bip340.csv")
             .lines()
             .skip(1)
             .take(3)

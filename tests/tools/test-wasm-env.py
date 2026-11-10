@@ -11,7 +11,7 @@ import unittest
 from unittest.mock import patch
 
 FACTORY = Path(__file__).resolve().parents[2]
-SDK = FACTORY / "cdk-rsx/ver1"
+SDK = FACTORY / "cdk-rsx"
 PROFILE = tomllib.loads((SDK / '.cargo/config.toml').read_text())['target']['wasm64-unknown-unknown']
 
 

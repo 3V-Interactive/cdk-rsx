@@ -83,13 +83,13 @@ def main():
 
     save()
     for name, features in IMAGES.items():
-        command = [sys.executable, ROOT / "cdk-rsx/ver1/tools/build-app.py",
+        command = [sys.executable, ROOT / "cdk-rsx/tools/build-app.py",
                    "--manifest-path", ROOT / "tests/canisters/ashroot-probe/Cargo.toml",
                    "--package", "ashroot-probe-canister", "--out-dir", output / "artifacts" / name,
                    "--name", "probe", "--offline", "--locked",
                    "--generated-dir", ROOT / "tests/tmp",
-                   "--source-file",ROOT / "cdk-rsx/ver1/crates/cdk-rsx-store/docs/authoring.md",
-                   "--source-file",ROOT / "cdk-rsx/ver1/crates/cdk-rsx-store/docs/upgrades.md",
+                   "--source-file",ROOT / "cdk-rsx/crates/cdk-rsx-store/docs/authoring.md",
+                   "--source-file",ROOT / "cdk-rsx/crates/cdk-rsx-store/docs/upgrades.md",
                    "--source-file",ROOT / "cdk-rsx/AGENTS.md"]
         if features:
             command += ["--features", ",".join(features)]

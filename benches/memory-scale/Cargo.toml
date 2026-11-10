@@ -6,7 +6,7 @@ publish = false
 [workspace]
 resolver = "3"
 [dependencies]
-cdk-rsx-wire = { path = "../../cdk-rsx/ver1/crates/cdk-rsx-wire" }
+cdk-rsx-wire = { path = "../../cdk-rsx/crates/cdk-rsx-wire" }
 ic_principal = { version = "=0.1.5", features = ["serde"] }
 serde = { version = "1", features = ["derive"] }
 anyhow = "1"

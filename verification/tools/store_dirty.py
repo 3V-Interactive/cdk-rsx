@@ -82,8 +82,8 @@ def sources(native=False):
         *sorted(path for path in PROOFS.rglob('*') if path.is_file())]))
 
     if native:
-        paths += [ROOT/'tools/env.sh',ROOT/'cdk-rsx/ver1/tools/env.sh',ROOT/'cdk-rsx/ver1/.cargo/config.toml']
-        paths += [ROOT/'cdk-rsx'/name for name in kani.git(ROOT/'cdk-rsx','ls-files','ver1').splitlines() if name.endswith(('.rs','.toml','.lock'))]
+        paths += [ROOT/'tools/env.sh',ROOT/'cdk-rsx/tools/env.sh',ROOT/'cdk-rsx/.cargo/config.toml']
+        paths += [ROOT/'cdk-rsx'/name for name in kani.git(ROOT/'cdk-rsx','ls-files','.').splitlines() if name.endswith(('.rs','.toml','.lock'))]
     return list(dict.fromkeys(paths))
 
 

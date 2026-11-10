@@ -72,6 +72,18 @@ def host_dependencies(source):
     return installed
 
 
+
+def runtime_input(manifest, environment):
+    runtime = Path(manifest["wireRuntime"]["module"]["path"])
+    codec = Path(manifest["wireRuntime"]["codec"]["path"])
+    assert runtime.is_absolute() and runtime.name == "wire-runtime.mjs", "invalid runtime module"
+    assert codec == runtime.with_name("wire-codec.mjs"), "runtime codec must share its module directory"
+    selected = environment.get("CDK_RSX_WIRE_RUNTIME")
+    if selected:
+        assert Path(selected).is_absolute() and Path(selected).resolve() == runtime.resolve(), "selected runtime differs from artifact"
+    return runtime.resolve()
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--artifact", required=True, type=Path)
@@ -82,7 +94,7 @@ def main():
     if args.source_revision is not None and not re.fullmatch(r"[0-9a-f]{40}", args.source_revision):
         parser.error("--source-revision must be a full lowercase 40-hex revision")
     source, artifact, output = args.source_root.resolve(), args.artifact.resolve(), args.output.resolve()
-    sdk = source / "cdk-rsx/ver1"
+    sdk = source / "cdk-rsx"
     manifest_path = artifact / "manifest.json"
     manifest = json.loads(manifest_path.read_text())
     assert manifest["app"] == "rrt"
@@ -114,10 +126,8 @@ def main():
                      "tests/pocketic/package.json",
                      "tests/pocketic/package-lock.json"):
         pinned[str(source / relative)] = digest(source / relative)
-    for relative in ("tests/pocketic/wire-runtime.mjs",
-                     "tests/pocketic/.generated/wire-runtime.mjs",
-                     "tests/pocketic/.generated/wire-codec.mjs"):
-        pinned[str(source / relative)] = digest(source / relative)
+    runtime = runtime_input(manifest, os.environ)
+    pinned[str(source / "tests/pocketic/wire-runtime.mjs")] = digest(source / "tests/pocketic/wire-runtime.mjs")
     pinned[str(Path(__file__).resolve())] = digest(Path(__file__))
     audit = Path(__file__).with_name("audit.mjs").resolve()
     for path in (audit, audit.with_name("artifact.mjs")):
@@ -134,7 +144,7 @@ def main():
     output.mkdir(parents=True, exist_ok=False)
     launch = {"command": command, "cwd": str(runner), "manifest_sha256": digest(manifest_path),
         "wasm_sha256": wasm_sha256, "server_sha256": server["sha256"], "source_before": pinned,
-        "server_url": os.environ.get("RRT_PIC_SERVER_URL"), "runner_sha256": digest(Path(__file__)),
+        "wire_runtime": str(runtime), "server_url": os.environ.get("RRT_PIC_SERVER_URL"), "runner_sha256": digest(Path(__file__)),
         "host_dependencies": dependencies, "source_root": str(source),
         "source_commit": args.source_revision or subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=source, text=True).strip(),
         "source_revision_origin": "explicit-frozen-source" if args.source_revision else "git-head",
@@ -143,7 +153,7 @@ def main():
     started = time.monotonic()
     with (output / "process.log").open("w") as log:
         process = subprocess.run(command, cwd=runner,
-            env={**os.environ, "TAKT_BUILD_DIR": str(artifact)}, stdout=log, stderr=subprocess.STDOUT)
+            env={**os.environ, "TAKT_BUILD_DIR": str(artifact), "CDK_RSX_WIRE_RUNTIME": str(runtime)}, stdout=log, stderr=subprocess.STDOUT)
     changed = [path for path, expected in pinned.items() if not Path(path).is_file() or digest(path) != expected]
     receipt = {"returncode": process.returncode, "source_unchanged": not changed, "changed_inputs": changed,
                "process_host_seconds": time.monotonic() - started, "runner_sha256": digest(Path(__file__))}

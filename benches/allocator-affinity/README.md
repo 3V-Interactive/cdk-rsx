@@ -6,7 +6,7 @@ Nyxus allocation work. Seed, clone and churn receive placement intent as argumen
 the fixture stores no hint mode. Ordinary Global buffers retain their own unchanged
 placement. This is a measurement fixture, not an automatic application policy.
 
-Build with canonical `cdk-rsx/ver1/tools/build-app.py`, a fresh output directory and
+Build with canonical `cdk-rsx/tools/build-app.py`, a fresh output directory and
 `--debug-artifacts --offline --locked`. Run
 `node benches/allocator-affinity/run.mjs --out=NEW_DIR --pocket-ic=PIN --artifact=STEM`.
 The runner owns one server/instance, checks every reply/state, and preserves all

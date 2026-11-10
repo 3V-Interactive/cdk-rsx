@@ -35,11 +35,11 @@ def run(suite, timeout):
     output = kani.TEMP / 'runs' / (stamp + '-' + suite + '-' + uuid.uuid4().hex[:8])
     output.mkdir(parents=True)
     proof = PROOFS / ('negative.rs' if suite.endswith('negative') else 'positive.rs')
-    dependency = ROOT / 'cdk-rsx/ver1/crates/cdk-rsx-page-profile'
+    dependency = ROOT / 'cdk-rsx/crates/cdk-rsx-page-profile'
     inputs = [SOURCES / 'wasm.rs', SOURCES / 'profile.rs', SOURCES / 'memory.rs',
               SOURCES / 'memory/page_pool.rs', SOURCES / 'memory/error.rs',
               dependency / 'src/lib.rs', dependency / 'Cargo.toml',
-              ROOT / 'cdk-rsx/ver1/Cargo.toml', proof, PROOFS / 'primitive.rs', Path(__file__), *run_receipt.INPUTS, Path(kani.__file__), Path(kani.__file__).with_suffix('.toml'),
+              ROOT / 'cdk-rsx/Cargo.toml', proof, PROOFS / 'primitive.rs', Path(__file__), *run_receipt.INPUTS, Path(kani.__file__), Path(kani.__file__).with_suffix('.toml'),
               *kani.kani_obligations.INPUTS, *kani.kani_install.INPUTS]
     before = {str(p.relative_to(ROOT)): kani.sha(p) for p in inputs}
     wasm = inputs[0].read_bytes().decode()

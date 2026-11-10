@@ -4,7 +4,7 @@
 //! These implementations intentionally violate the repaired unsafe contract;
 //! they are negative boundary fixtures, never supported provider examples.
 #![allow(dead_code, unexpected_cfgs)]
-#[path = "../../../cdk-rsx/ver1/crates/cdk-rsx-platform/src/memory/page_pool.rs"]
+#[path = "../../../cdk-rsx/crates/cdk-rsx-platform/src/memory/page_pool.rs"]
 mod page_pool;
 use page_pool::*;
 use std::alloc::{Layout, alloc_zeroed, dealloc};

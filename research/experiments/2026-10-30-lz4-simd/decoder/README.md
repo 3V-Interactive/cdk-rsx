@@ -139,7 +139,7 @@ WAT proof remain preserved.
 ## References and licenses
 
 The extracted code remains the MIT-licensed `lz4_flex` 0.14.0 source recorded in
-[`UPSTREAM.json`](../../../../cdk-rsx/ver1/crates/compression/lz4/UPSTREAM.json).
+[`UPSTREAM.json`](../../../../cdk-rsx/crates/compression/lz4/UPSTREAM.json).
 The bounded helper is original local code. Research references are
 [addmaple's Wasm fork](https://github.com/addmaple/lz4_flex_wasm_simd/tree/8f0e78a91be7e7e76afd86eaa4aa97da3e389294), whose
 [license](https://github.com/addmaple/lz4_flex_wasm_simd/blob/8f0e78a91be7e7e76afd86eaa4aa97da3e389294/LICENSE) is MIT,

@@ -4,7 +4,7 @@ FIXTURE_ROOT="$(cd "$(dirname "$0")" && pwd)"
 REPOSITORY_ROOT="$(cd "$FIXTURE_ROOT/../../.." && pwd)"
 export CARGO_TARGET_DIR="$FIXTURE_ROOT/target"
 export TMPDIR="$REPOSITORY_ROOT/tmp/pic-upstream-build"
-source "$REPOSITORY_ROOT/cdk-rsx/ver1/tools/env.sh"
+source "$REPOSITORY_ROOT/cdk-rsx/tools/env.sh"
 export RUSTFLAGS='-Cpanic=abort -Ctarget-feature=+simd128'
 mkdir -p "$FIXTURE_ROOT/artifacts" "$FIXTURE_ROOT/evidence"
 cd "$FIXTURE_ROOT"

@@ -24,13 +24,13 @@ aes-narrow = ["aes-simd", "cdk-rsx-crypto-garbled-circuit/aes-narrow"]
 game-prg-simd = ["cdk-rsx-crypto-prg/wasm-simd"]
 
 [dependencies]
-cdk-rsx = { path = "../../../../cdk-rsx/ver1/crates/cdk-rsx" }
-cdk-rsx-store = { path = "../../../../cdk-rsx/ver1/crates/cdk-rsx-store" }
-cdk-rsx-platform = { path = "../../../../cdk-rsx/ver1/crates/cdk-rsx-platform" }
-cdk-rsx-crypto-garbled-circuit = { path = "../../../../cdk-rsx/ver1/crates/crypto/garbled-circuit" }
-cdk-rsx-crypto-prg = { path = "../../../../cdk-rsx/ver1/crates/crypto/prg" }
-cdk-rsx-crypto-aes = { path = "../../../../cdk-rsx/ver1/crates/crypto/aes", default-features = false, features = ["fixslice32"] }
-blake3 = { version = "=1.8.7", path = "../../../../cdk-rsx/ver1/crates/crypto/vendor/blake3", default-features = false, features = ["pure", "zeroize"] }
+cdk-rsx = { path = "../../../../cdk-rsx/crates/cdk-rsx" }
+cdk-rsx-store = { path = "../../../../cdk-rsx/crates/cdk-rsx-store" }
+cdk-rsx-platform = { path = "../../../../cdk-rsx/crates/cdk-rsx-platform" }
+cdk-rsx-crypto-garbled-circuit = { path = "../../../../cdk-rsx/crates/crypto/garbled-circuit" }
+cdk-rsx-crypto-prg = { path = "../../../../cdk-rsx/crates/crypto/prg" }
+cdk-rsx-crypto-aes = { path = "../../../../cdk-rsx/crates/crypto/aes", default-features = false, features = ["fixslice32"] }
+blake3 = { version = "=1.8.7", path = "../../../../cdk-rsx/crates/crypto/vendor/blake3", default-features = false, features = ["pure", "zeroize"] }
 
 [target.'cfg(not(target_family = "wasm"))'.dependencies]
 serde_json = "=1.0.154"

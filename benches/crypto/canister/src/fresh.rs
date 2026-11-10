@@ -266,7 +266,7 @@ mod tests {
     }
     fn item() -> FreshEcdsaItem {
         let row = include_str!(
-            "../../../../cdk-rsx/ver1/crates/crypto/secp256k1/tests/vectors/independent-ecdsa.csv"
+            "../../../../cdk-rsx/crates/crypto/secp256k1/tests/vectors/independent-ecdsa.csv"
         )
         .lines()
         .nth(1)

@@ -31,16 +31,16 @@ The `contracts` query exposes current and frozen-source module, definition and
 complete catalog digests. The runner compares the actual old image's catalog with
 the new image's compiled predecessor and checks that the target digests differ.
 
-Build with the canonical SDK builder from this source root, using one leased
-Cargo target and fresh output directories. The root execution owner must update
-the workspace lock for this newly added member before using `--locked`.
+Build with the canonical SDK builder from the repository root, using one leased
+Cargo target and fresh output directories. Use the committed fixture workspace
+lockfile and prepare its dependency cache before the locked offline build.
 
 ```sh
 source tools/env.sh
-python3 cdk-rsx/ver1/tools/build-app.py \
+python3 cdk-rsx/tools/build-app.py \
   --manifest-path tests/canisters/rrt-cold-migration-probe/Cargo.toml \
   --out-dir tests/tmp/cold-migration-v1 --name probe --offline --locked
-python3 cdk-rsx/ver1/tools/build-app.py \
+python3 cdk-rsx/tools/build-app.py \
   --manifest-path tests/canisters/rrt-cold-migration-probe/Cargo.toml --features revision2 \
   --out-dir tests/tmp/cold-migration-v2 --name probe --offline --locked
 node tests/pocketic/cold-migration-lifecycle.mjs \

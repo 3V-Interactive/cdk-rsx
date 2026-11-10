@@ -103,7 +103,7 @@ lifetimes and may allocate. Serializer calls use the ordinary runtime allocator
 directly. Nyxus priority hints do not change ordinary serializer buffers or
 reserve codec capacity.
 
-[Tripwire](../cdk-rsx/ver1/crates/cdk-rsx-tripwire/docs/guide.md) endpoints keep only a small fixed area on the stack;
+[Tripwire](../cdk-rsx/crates/cdk-rsx-tripwire/docs/guide.md) endpoints keep only a small fixed area on the stack;
 selected payload ranges use caller-owned buffers. They do not create the
 ordinary full encoded-input buffer or an owned decoded request.
 
@@ -115,7 +115,7 @@ completion resets ordinary allocations.
 ## KEEP and measurement
 
 By default, the host drains business/transport work and clears registered
-transient roots before upgrade. [Upgrade policy](../cdk-rsx/ver1/crates/cdk-rsx-store/docs/upgrades.md) defines the SDK
+transient roots before upgrade. [Upgrade policy](../cdk-rsx/crates/cdk-rsx-store/docs/upgrades.md) defines the SDK
 barriers and application hooks. After application, timer and executor teardown,
 allocation-free library providers release their transient caches. The
 private Candid codec registers its serializer, decoder and type/name caches on

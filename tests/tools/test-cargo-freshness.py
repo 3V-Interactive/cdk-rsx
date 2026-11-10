@@ -9,7 +9,7 @@ import time
 import unittest
 
 FACTORY = Path(__file__).resolve().parents[2]
-SDK = FACTORY / "cdk-rsx/ver1"
+SDK = FACTORY / "cdk-rsx"
 
 
 class ContentFreshnessTests(unittest.TestCase):

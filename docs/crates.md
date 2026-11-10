@@ -1,6 +1,6 @@
 # Crate map
 
-The [SDK workspace](../cdk-rsx/ver1/Cargo.toml) owns product packages. Each
+The [SDK workspace](../cdk-rsx/Cargo.toml) owns product packages. Each
 package keeps its implementation, README, detailed guides and crate-local tests
 together. Applications depend on the crates they need; optional libraries do not
 become implicit facade dependencies.
@@ -10,88 +10,88 @@ development guidance. The package links below are the canonical local API guides
 
 ## Runtime and protocol
 
-| Package | Package guide |
+| Package guide | Responsibility |
 | --- | --- |
-| [`cdk-rsx`](../cdk-rsx/ver1/crates/cdk-rsx/README.md) | cdk-rsx |
-| [`cdk-rsx-macros`](../cdk-rsx/ver1/crates/cdk-rsx-macros/README.md) | cdk-rsx-macros |
-| [`cdk-rsx-executor`](../cdk-rsx/ver1/crates/cdk-rsx-executor/README.md) | cdk-rsx-executor |
-| [`cdk-rsx-sys`](../cdk-rsx/ver1/crates/cdk-rsx-sys/README.md) | cdk-rsx-sys |
-| [`cdk-rsx-timers`](../cdk-rsx/ver1/crates/cdk-rsx-timers/README.md) | cdk-rsx-timers |
-| [`cdk-rsx-management`](../cdk-rsx/ver1/crates/cdk-rsx-management/README.md) | cdk-rsx-management |
-| [`cdk-rsx-management-types`](../cdk-rsx/ver1/crates/cdk-rsx-management-types/README.md) | cdk-rsx-management-types |
-| [`cdk-rsx-candid`](../cdk-rsx/ver1/crates/cdk-rsx-candid/README.md) | Candid |
-| [`cdk-rsx-candid-derive`](../cdk-rsx/ver1/crates/cdk-rsx-candid-derive/README.md) | Candid Derive |
-| [`cdk-rsx-wire`](../cdk-rsx/ver1/crates/cdk-rsx-wire/README.md) | Shared bounded Wire contracts |
-| [`cdk-rsx-tripwire`](../cdk-rsx/ver1/crates/cdk-rsx-tripwire/README.md) | cdk-rsx-tripwire |
-| [`cdk-rsx-tripwire-derive`](../cdk-rsx/ver1/crates/cdk-rsx-tripwire-derive/README.md) | cdk-rsx-tripwire-derive |
+| [`cdk-rsx`](../cdk-rsx/crates/cdk-rsx/README.md) | Canister facade: bounded endpoints, async calls, allocation and root lifecycle |
+| [`cdk-rsx-macros`](../cdk-rsx/crates/cdk-rsx-macros/README.md) | Typed entrypoint, root-lifecycle and scoped-service macros |
+| [`cdk-rsx-executor`](../cdk-rsx/crates/cdk-rsx-executor/README.md) | Transient async task, method and callback contexts |
+| [`cdk-rsx-sys`](../cdk-rsx/crates/cdk-rsx-sys/README.md) | Raw IC system imports and typed memory32/memory64 wrappers |
+| [`cdk-rsx-timers`](../cdk-rsx/crates/cdk-rsx-timers/README.md) | Transient one-shot, periodic and serial async timers |
+| [`cdk-rsx-management`](../cdk-rsx/crates/cdk-rsx-management/README.md) | Typed async Candid wrappers for fixed IC management protocols |
+| [`cdk-rsx-management-types`](../cdk-rsx/crates/cdk-rsx-management-types/README.md) | Copied management protocol schemas and their source provenance |
+| [`cdk-rsx-candid`](../cdk-rsx/crates/cdk-rsx-candid/README.md) | Candid codec fork for required external protocols, with quiescent cache teardown |
+| [`cdk-rsx-candid-derive`](../cdk-rsx/crates/cdk-rsx-candid-derive/README.md) | Candid type derivation used by the codec fork |
+| [`cdk-rsx-wire`](../cdk-rsx/crates/cdk-rsx-wire/README.md) | Bounded Serde/Postcard messages and native client-schema tooling |
+| [`cdk-rsx-tripwire`](../cdk-rsx/crates/cdk-rsx-tripwire/README.md) | Fixed-layout messages with bounded, lazy borrowed field reads |
+| [`cdk-rsx-tripwire-derive`](../cdk-rsx/crates/cdk-rsx-tripwire-derive/README.md) | Compile-time Tripwire layouts, accessors and borrowed builders |
 
 ## Memory and data
 
-| Package | Package guide |
+| Package guide | Responsibility |
 | --- | --- |
-| [`cdk-rsx-store`](../cdk-rsx/ver1/crates/cdk-rsx-store/README.md) | Opaque module memories |
-| [`cdk-rsx-store-derive`](../cdk-rsx/ver1/crates/cdk-rsx-store-derive/README.md) | Store memory declarations |
-| [`cdk-rsx-platform`](../cdk-rsx/ver1/crates/cdk-rsx-platform/README.md) | IC target memory adapters |
-| [`cdk-rsx-memory-abi`](../cdk-rsx/ver1/crates/cdk-rsx-memory-abi/README.md) | Native representation certificates |
-| [`cdk-rsx-memory-abi-derive`](../cdk-rsx/ver1/crates/cdk-rsx-memory-abi-derive/README.md) | Memory ABI tagged derives |
-| [`cdk-rsx-engine-nyxus`](../cdk-rsx/ver1/crates/cdk-rsx-engine-nyxus/README.md) | Nyxus persistent heap engine |
-| [`cdk-rsx-engine-nyxus-derive`](../cdk-rsx/ver1/crates/cdk-rsx-engine-nyxus-derive/README.md) | Nyxus data derives |
-| [`cdk-rsx-engine-hylix`](../cdk-rsx/ver1/crates/cdk-rsx-engine-hylix/README.md) | Hylix stable engine |
-| [`cdk-rsx-engine-hylix-derive`](../cdk-rsx/ver1/crates/cdk-rsx-engine-hylix-derive/README.md) | Hylix codec derives |
-| [`cdk-rsx-engine-minima`](../cdk-rsx/ver1/crates/cdk-rsx-engine-minima/README.md) | Minima storage foundation |
-| [`cdk-rsx-collections`](../cdk-rsx/ver1/crates/cdk-rsx-collections/README.md) | Collections for Nyxus and Hylix |
-| [`cdk-rsx-collections-derive`](../cdk-rsx/ver1/crates/cdk-rsx-collections-derive/README.md) | Collections authoring derives |
-| [`cdk-rsx-collections-minima`](../cdk-rsx/ver1/crates/cdk-rsx-collections-minima/README.md) | Minima fixed-width collections |
-| [`cdk-rsx-graph`](../cdk-rsx/ver1/crates/cdk-rsx-graph/README.md) | Logical graph reads |
-| [`cdk-rsx-graph-nyxus`](../cdk-rsx/ver1/crates/cdk-rsx-graph-nyxus/README.md) | Native Nyxus graph |
-| [`cdk-rsx-ashroot`](../cdk-rsx/ver1/crates/cdk-rsx-ashroot/README.md) | Ashroot |
+| [`cdk-rsx-store`](../cdk-rsx/crates/cdk-rsx-store/README.md) | Private module ownership, scoped access and checked root lifecycle |
+| [`cdk-rsx-store-derive`](../cdk-rsx/crates/cdk-rsx-store-derive/README.md) | Owner-private memory declarations and compiled catalog contracts |
+| [`cdk-rsx-platform`](../cdk-rsx/crates/cdk-rsx-platform/README.md) | IC target memory, retained allocation and stable-memory adapters |
+| [`cdk-rsx-memory-abi`](../cdk-rsx/crates/cdk-rsx-memory-abi/README.md) | Compiler-derived physical representation and interpretation contracts |
+| [`cdk-rsx-memory-abi-derive`](../cdk-rsx/crates/cdk-rsx-memory-abi-derive/README.md) | Closed unsigned-byte Tagged enum validation and contracts |
+| [`cdk-rsx-engine-nyxus`](../cdk-rsx/crates/cdk-rsx-engine-nyxus/README.md) | Retained native heap values and explicit allocator ownership |
+| [`cdk-rsx-engine-nyxus-derive`](../cdk-rsx/crates/cdk-rsx-engine-nyxus-derive/README.md) | Native data representation and ownership derives |
+| [`cdk-rsx-engine-hylix`](../cdk-rsx/crates/cdk-rsx-engine-hylix/README.md) | Checked fixed stable records, provider scopes and ownership |
+| [`cdk-rsx-engine-hylix-derive`](../cdk-rsx/crates/cdk-rsx-engine-hylix-derive/README.md) | Fixed codecs and scoped stable-owner recipes |
+| [`cdk-rsx-engine-minima`](../cdk-rsx/crates/cdk-rsx-engine-minima/README.md) | Exclusive stable blocks, fixed encodings and borrowed node workspace |
+| [`cdk-rsx-collections`](../cdk-rsx/crates/cdk-rsx-collections/README.md) | Nyxus and Hylix maps, sequences, shared values and owners |
+| [`cdk-rsx-collections-derive`](../cdk-rsx/crates/cdk-rsx-collections-derive/README.md) | Hylix owning-field transfer recipes for Collections |
+| [`cdk-rsx-collections-minima`](../cdk-rsx/crates/cdk-rsx-collections-minima/README.md) | Fixed-width stable collections, filters, sketches and graph structures |
+| [`cdk-rsx-graph`](../cdk-rsx/crates/cdk-rsx-graph/README.md) | Logical adjacency traits and bounded sorted-neighbor intersection |
+| [`cdk-rsx-graph-nyxus`](../cdk-rsx/crates/cdk-rsx-graph-nyxus/README.md) | Exact mutable native Nyxus graph and grouped operations |
+| [`cdk-rsx-ashroot`](../cdk-rsx/crates/cdk-rsx-ashroot/README.md) | Private tables, maintained indexes, foreign keys and checked migrations |
 
 ## Orchestration
 
-| Package | Package guide |
+| Package guide | Responsibility |
 | --- | --- |
-| [`cdk-rsx-reactor`](../cdk-rsx/ver1/crates/cdk-rsx-reactor/README.md) | cdk-rsx-reactor |
-| [`cdk-rsx-rechain`](../cdk-rsx/ver1/crates/cdk-rsx-rechain/README.md) | cdk-rsx-rechain |
-| [`cdk-rsx-takt`](../cdk-rsx/ver1/crates/cdk-rsx-takt/README.md) | cdk-rsx-takt |
-| [`cdk-rsx-takt-derive`](../cdk-rsx/ver1/crates/cdk-rsx-takt-derive/README.md) | Takt progress metadata |
-| [`cdk-rsx-takt-generator`](../cdk-rsx/ver1/crates/cdk-rsx-takt-generator/README.md) | cdk-rsx-takt-generator |
-| [`cdk-rsx-dcid`](../cdk-rsx/ver1/crates/cdk-rsx-dcid/README.md) | DCID for cdk-rsx |
+| [`cdk-rsx-reactor`](../cdk-rsx/crates/cdk-rsx-reactor/README.md) | Durable ordered delivery, response addresses and fair scheduling |
+| [`cdk-rsx-rechain`](../cdk-rsx/crates/cdk-rsx-rechain/README.md) | Typed reducers, committed history, replay and archive primitives |
+| [`cdk-rsx-takt`](../cdk-rsx/crates/cdk-rsx-takt/README.md) | Typed durable workflows, saved requests and uncertainty accounting |
+| [`cdk-rsx-takt-derive`](../cdk-rsx/crates/cdk-rsx-takt-derive/README.md) | Compile-time progress carrier payload metadata |
+| [`cdk-rsx-takt-generator`](../cdk-rsx/crates/cdk-rsx-takt-generator/README.md) | JSON workflow validation, typed Rust generation and source diagnostics |
+| [`cdk-rsx-dcid`](../cdk-rsx/crates/cdk-rsx-dcid/README.md) | Canonical principal and object identifiers |
 
 ## Build and diagnostics
 
-| Package | Package guide |
+| Package guide | Responsibility |
 | --- | --- |
-| [`cdk-rsx-source-policy`](../cdk-rsx/ver1/crates/cdk-rsx-source-policy/README.md) | Production source policies |
-| [`cdk-rsx-const-sha256`](../cdk-rsx/ver1/crates/cdk-rsx-const-sha256/README.md) | Compile-time SHA-256 |
-| [`cdk-rsx-wasm`](../cdk-rsx/ver1/crates/cdk-rsx-wasm/README.md) | Canonical Wasm artifact tools |
-| [`cdk-rsx-page-profile`](../cdk-rsx/ver1/crates/cdk-rsx-page-profile/README.md) | Page profiling source markers |
+| [`cdk-rsx-source-policy`](../cdk-rsx/crates/cdk-rsx-source-policy/README.md) | Build-host fingerprints for explicit source interpretation recipes |
+| [`cdk-rsx-const-sha256`](../cdk-rsx/crates/cdk-rsx-const-sha256/README.md) | Compile-time SHA-256 for contract material |
+| [`cdk-rsx-wasm`](../cdk-rsx/crates/cdk-rsx-wasm/README.md) | Canonical Wasm preparation, validation and Wire client artifacts |
+| [`cdk-rsx-page-profile`](../cdk-rsx/crates/cdk-rsx-page-profile/README.md) | Opt-in source scopes for instrumented final-Wasm page diagnostics |
 
 ## Crypto
 
-These packages stay grouped under [`crates/crypto`](../cdk-rsx/ver1/crates/crypto/README.md).
+These packages stay grouped under [`crates/crypto`](../cdk-rsx/crates/crypto/README.md).
 
-| Package | Package guide |
+| Package guide | Responsibility |
 | --- | --- |
-| [`cdk-rsx-crypto-aes`](../cdk-rsx/ver1/crates/crypto/aes/README.md) | Portable AES-128 primitive |
-| [`cdk-rsx-crypto-batch`](../cdk-rsx/ver1/crates/crypto/batch/README.md) | Public-input weighted batch prototype |
-| [`cdk-rsx-crypto-curves`](../cdk-rsx/ver1/crates/crypto/curves/README.md) | Curve building blocks |
-| [`cdk-rsx-crypto-ethereum`](../cdk-rsx/ver1/crates/crypto/ethereum/README.md) | Ethereum authorization primitives |
-| [`cdk-rsx-crypto-fourq`](../cdk-rsx/ver1/crates/crypto/fourq/README.md) | FourQ ECDH research port |
-| [`cdk-rsx-crypto-garbled-circuit`](../cdk-rsx/ver1/crates/crypto/garbled-circuit/README.md) | Garbled-circuit functions |
-| [`cdk-rsx-crypto-hash`](../cdk-rsx/ver1/crates/crypto/hash/README.md) | Hash, MAC and KDF building blocks |
-| [`cdk-rsx-crypto-hpke`](../cdk-rsx/ver1/crates/crypto/hpke/README.md) | Fixed-suite Base HPKE |
-| [`cdk-rsx-crypto-mlkem`](../cdk-rsx/ver1/crates/crypto/mlkem/README.md) | ML-KEM-512 and ML-KEM-768 |
-| [`cdk-rsx-crypto-prg`](../cdk-rsx/ver1/crates/crypto/prg/README.md) | Experimental session PRGs |
-| [`cdk-rsx-crypto-private-los`](../cdk-rsx/ver1/crates/crypto/private-los/README.md) | Static private geometry circuit functions |
-| [`cdk-rsx-crypto-rsa`](../cdk-rsx/ver1/crates/crypto/rsa/README.md) | Fixed-profile RSA-PSS public verification |
-| [`cdk-rsx-crypto-saber`](../cdk-rsx/ver1/crates/crypto/saber/README.md) | Round-3 LightSABER and SABER |
-| [`cdk-rsx-crypto-secp256k1`](../cdk-rsx/ver1/crates/crypto/secp256k1/README.md) | secp256k1 |
-| [`cdk-rsx-crypto-symmetric`](../cdk-rsx/ver1/crates/crypto/symmetric/README.md) | Symmetric building blocks |
+| [`cdk-rsx-crypto-aes`](../cdk-rsx/crates/crypto/aes/README.md) | Portable AES-128 primitive |
+| [`cdk-rsx-crypto-batch`](../cdk-rsx/crates/crypto/batch/README.md) | Public-input weighted batch prototype |
+| [`cdk-rsx-crypto-curves`](../cdk-rsx/crates/crypto/curves/README.md) | Curve building blocks |
+| [`cdk-rsx-crypto-ethereum`](../cdk-rsx/crates/crypto/ethereum/README.md) | Ethereum authorization primitives |
+| [`cdk-rsx-crypto-fourq`](../cdk-rsx/crates/crypto/fourq/README.md) | FourQ ECDH research port |
+| [`cdk-rsx-crypto-garbled-circuit`](../cdk-rsx/crates/crypto/garbled-circuit/README.md) | Garbled-circuit functions |
+| [`cdk-rsx-crypto-hash`](../cdk-rsx/crates/crypto/hash/README.md) | Hash, MAC and KDF building blocks |
+| [`cdk-rsx-crypto-hpke`](../cdk-rsx/crates/crypto/hpke/README.md) | Fixed-suite Base HPKE |
+| [`cdk-rsx-crypto-mlkem`](../cdk-rsx/crates/crypto/mlkem/README.md) | ML-KEM-512 and ML-KEM-768 |
+| [`cdk-rsx-crypto-prg`](../cdk-rsx/crates/crypto/prg/README.md) | Experimental session PRGs |
+| [`cdk-rsx-crypto-private-los`](../cdk-rsx/crates/crypto/private-los/README.md) | Static private geometry circuit functions |
+| [`cdk-rsx-crypto-rsa`](../cdk-rsx/crates/crypto/rsa/README.md) | Fixed-profile RSA-PSS public verification |
+| [`cdk-rsx-crypto-saber`](../cdk-rsx/crates/crypto/saber/README.md) | Round-3 LightSABER and SABER |
+| [`cdk-rsx-crypto-secp256k1`](../cdk-rsx/crates/crypto/secp256k1/README.md) | Strict ECDSA/BIP340 plus explicitly named arithmetic experiments |
+| [`cdk-rsx-crypto-symmetric`](../cdk-rsx/crates/crypto/symmetric/README.md) | Symmetric building blocks |
 
 ## Compression
 
-These packages stay grouped under [`crates/compression`](../cdk-rsx/ver1/crates/compression/README.md).
+These packages stay grouped under [`crates/compression`](../cdk-rsx/crates/compression/README.md).
 
-| Package | Package guide |
+| Package guide | Responsibility |
 | --- | --- |
-| [`cdk-rsx-compression-lz4`](../cdk-rsx/ver1/crates/compression/lz4/README.md) | LZ4 blocks |
+| [`cdk-rsx-compression-lz4`](../cdk-rsx/crates/compression/lz4/README.md) | LZ4 blocks |

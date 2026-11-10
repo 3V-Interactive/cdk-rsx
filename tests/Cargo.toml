@@ -34,23 +34,23 @@ codegen-units = 1
 lto = "thin"
 
 [workspace.dependencies]
-blake3 = { version = "=1.8.7", path = "../cdk-rsx/ver1/crates/crypto/vendor/blake3", default-features = false, features = ["pure", "zeroize", "wasm32_simd"] }
-cdk-rsx-sys = { path = "../cdk-rsx/ver1/crates/cdk-rsx-sys" }
-cdk-rsx-platform = { path = "../cdk-rsx/ver1/crates/cdk-rsx-platform" }
-cdk-rsx-engine-nyxus = { path = "../cdk-rsx/ver1/crates/cdk-rsx-engine-nyxus" }
-cdk-rsx-memory-abi = { path = "../cdk-rsx/ver1/crates/cdk-rsx-memory-abi" }
-cdk-rsx-wire = { path = "../cdk-rsx/ver1/crates/cdk-rsx-wire" }
-cdk-rsx = { path = "../cdk-rsx/ver1/crates/cdk-rsx" }
-cdk-rsx-store = { path = "../cdk-rsx/ver1/crates/cdk-rsx-store" }
-cdk-rsx-collections = { path = "../cdk-rsx/ver1/crates/cdk-rsx-collections" }
-cdk-rsx-timers = { path = "../cdk-rsx/ver1/crates/cdk-rsx-timers" }
-cdk-rsx-reactor = { path = "../cdk-rsx/ver1/crates/cdk-rsx-reactor" }
-cdk-rsx-rechain = { path = "../cdk-rsx/ver1/crates/cdk-rsx-rechain" }
-cdk-rsx-takt = { path = "../cdk-rsx/ver1/crates/cdk-rsx-takt" }
-cdk-rsx-takt-derive = { path = "../cdk-rsx/ver1/crates/cdk-rsx-takt-derive" }
-cdk-rsx-takt-generator = { path = "../cdk-rsx/ver1/crates/cdk-rsx-takt-generator" }
+blake3 = { version = "=1.8.7", path = "../cdk-rsx/crates/crypto/vendor/blake3", default-features = false, features = ["pure", "zeroize", "wasm32_simd"] }
+cdk-rsx-sys = { path = "../cdk-rsx/crates/cdk-rsx-sys" }
+cdk-rsx-platform = { path = "../cdk-rsx/crates/cdk-rsx-platform" }
+cdk-rsx-engine-nyxus = { path = "../cdk-rsx/crates/cdk-rsx-engine-nyxus" }
+cdk-rsx-memory-abi = { path = "../cdk-rsx/crates/cdk-rsx-memory-abi" }
+cdk-rsx-wire = { path = "../cdk-rsx/crates/cdk-rsx-wire" }
+cdk-rsx = { path = "../cdk-rsx/crates/cdk-rsx" }
+cdk-rsx-store = { path = "../cdk-rsx/crates/cdk-rsx-store" }
+cdk-rsx-collections = { path = "../cdk-rsx/crates/cdk-rsx-collections" }
+cdk-rsx-timers = { path = "../cdk-rsx/crates/cdk-rsx-timers" }
+cdk-rsx-reactor = { path = "../cdk-rsx/crates/cdk-rsx-reactor" }
+cdk-rsx-rechain = { path = "../cdk-rsx/crates/cdk-rsx-rechain" }
+cdk-rsx-takt = { path = "../cdk-rsx/crates/cdk-rsx-takt" }
+cdk-rsx-takt-derive = { path = "../cdk-rsx/crates/cdk-rsx-takt-derive" }
+cdk-rsx-takt-generator = { path = "../cdk-rsx/crates/cdk-rsx-takt-generator" }
 serde = { version = "1", features = ["derive", "rc"] }
 serde_json = "1"
 
 [patch.crates-io]
-ic-certification = { path = "../cdk-rsx/ver1/vendor/ic-certification" }
+ic-certification = { path = "../cdk-rsx/vendor/ic-certification" }

@@ -1,0 +1,41 @@
+name: Benchmark PR comment
+on:
+  workflow_run:
+    workflows: [Benchmarks]
+    types: [completed]
+permissions:
+  contents: read
+  actions: read
+  pull-requests: write
+concurrency:
+  group: benchmark-comment-${{ github.event.workflow_run.head_branch }}
+  cancel-in-progress: false
+jobs:
+  comment:
+    if: github.event.workflow_run.event == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      # workflow_run executes this default-branch workflow. Never check out,
+      # import or execute a pull request's reporter with the write token.
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          path: trusted
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ github.event.workflow_run.id }}
+          pattern: bench-*
+          path: downloaded
+      - name: Validate comparison and update the PR comment
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BENCHMARK_RUN_ID: ${{ github.event.workflow_run.id }}
+        run: python3 trusted/benches/ci/comment.py --run-id "$BENCHMARK_RUN_ID" --artifacts downloaded --output summary
+      - name: Publish trusted summary
+        if: always()
+        run: |
+          if [ -f summary/summary.md ]; then cat summary/summary.md >> "$GITHUB_STEP_SUMMARY"; fi

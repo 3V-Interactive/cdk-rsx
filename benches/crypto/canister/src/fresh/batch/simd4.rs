@@ -136,7 +136,7 @@ mod tests {
             .collect()
     }
     fn records(uncompressed: bool) -> Vec<FreshEcdsaItem> {
-        include_str!("../../../../../../cdk-rsx/ver1/crates/crypto/secp256k1/tests/vectors/fresh-many-keys100.csv")
+        include_str!("../../../../../../cdk-rsx/crates/crypto/secp256k1/tests/vectors/fresh-many-keys100.csv")
             .lines()
             .skip(1)
             .map(|line| {

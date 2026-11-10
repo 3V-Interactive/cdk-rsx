@@ -5,7 +5,7 @@ import {inverse, ORDER, scalar, scalarBytes, vectors} from './live-hint-vectors.
 import {encodeWireArgs} from '../../tests/pocketic/wire-client.mjs';
 
 test('client inverse is canonical and algebraically checked for32 distinct independent equations', async () => {
-  const text = await readFile(new URL('../../cdk-rsx/ver1/crates/crypto/secp256k1/tests/vectors/independent-ecdsa.csv', import.meta.url), 'utf8');
+  const text = await readFile(new URL('../../cdk-rsx/crates/crypto/secp256k1/tests/vectors/independent-ecdsa.csv', import.meta.url), 'utf8');
   const rows = vectors(text, 32);
   assert.equal(new Set(rows.map(row => Buffer.from(row.signature).toString('hex'))).size, 32);
   for (const row of rows) {

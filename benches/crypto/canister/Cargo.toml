@@ -10,15 +10,15 @@ publish = false
 crate-type = ["cdylib", "rlib"]
 
 [dependencies]
-cdk-rsx = { path = "../../../cdk-rsx/ver1/crates/cdk-rsx" }
-cdk-rsx-store = { path = "../../../cdk-rsx/ver1/crates/cdk-rsx-store" }
-cdk-rsx-platform = { path = "../../../cdk-rsx/ver1/crates/cdk-rsx-platform" }
+cdk-rsx = { path = "../../../cdk-rsx/crates/cdk-rsx" }
+cdk-rsx-store = { path = "../../../cdk-rsx/crates/cdk-rsx-store" }
+cdk-rsx-platform = { path = "../../../cdk-rsx/crates/cdk-rsx-platform" }
 cdk-rsx-crypto-bench-api = { path = "../api" }
 cdk-rsx-crypto-bench-cases = { path = "../cases" }
-cdk-rsx-crypto-secp256k1 = { path = "../../../cdk-rsx/ver1/crates/crypto/secp256k1" }
-cdk-rsx-crypto-batch = { path = "../../../cdk-rsx/ver1/crates/crypto/batch" }
-cdk-rsx-crypto-curves = { path = "../../../cdk-rsx/ver1/crates/crypto/curves", features = ["wasm-simd128-verify", "x25519-simd128"] }
-cdk-rsx-crypto-symmetric = { path = "../../../cdk-rsx/ver1/crates/crypto/symmetric" }
+cdk-rsx-crypto-secp256k1 = { path = "../../../cdk-rsx/crates/crypto/secp256k1" }
+cdk-rsx-crypto-batch = { path = "../../../cdk-rsx/crates/crypto/batch" }
+cdk-rsx-crypto-curves = { path = "../../../cdk-rsx/crates/crypto/curves", features = ["wasm-simd128-verify", "x25519-simd128"] }
+cdk-rsx-crypto-symmetric = { path = "../../../cdk-rsx/crates/crypto/symmetric" }
 zeroize = { version = "=1.9.1", default-features = false }
 
 [features]

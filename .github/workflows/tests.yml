@@ -32,10 +32,10 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y build-essential clang pkg-config libssl-dev
       - uses: actions/cache@v4
         with:
-          path: cdk-rsx/ver1/.rustup
-          key: compiler-${{ runner.os }}-${{ hashFiles('cdk-rsx/ver1/rust-toolchain.toml', 'cdk-rsx/ver1/tools/wasm-retain/setup.sh') }}
+          path: cdk-rsx/.rustup
+          key: compiler-${{ runner.os }}-${{ hashFiles('cdk-rsx/rust-toolchain.toml', 'cdk-rsx/tools/wasm-retain/setup.sh') }}
       - name: Install the pinned SDK compiler
-        run: bash cdk-rsx/ver1/tools/wasm-retain/setup.sh
+        run: bash cdk-rsx/tools/wasm-retain/setup.sh
       - uses: actions/cache@v4
         with:
           path: tmp/ci-cargo-seed
@@ -46,7 +46,7 @@ jobs:
           export CARGO_HOME="$PWD/tmp/ci-cargo-seed"
           export CARGO_TARGET_DIR="$PWD/tmp/ci-bootstrap-target"
           source tools/env.sh
-          cargo fetch --locked --manifest-path cdk-rsx/ver1/Cargo.toml
+          cargo fetch --locked --manifest-path cdk-rsx/Cargo.toml
           npm ci --ignore-scripts --prefix tests/pocketic
           npm ci --ignore-scripts --prefix tests/rrt-chat
           npm ci --ignore-scripts --prefix benches/rrt
@@ -86,10 +86,10 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y build-essential clang pkg-config libssl-dev
       - uses: actions/cache@v4
         with:
-          path: cdk-rsx/ver1/.rustup
-          key: compiler-${{ runner.os }}-${{ hashFiles('cdk-rsx/ver1/rust-toolchain.toml', 'cdk-rsx/ver1/tools/wasm-retain/setup.sh') }}
+          path: cdk-rsx/.rustup
+          key: compiler-${{ runner.os }}-${{ hashFiles('cdk-rsx/rust-toolchain.toml', 'cdk-rsx/tools/wasm-retain/setup.sh') }}
       - name: Install the pinned SDK compiler
-        run: bash cdk-rsx/ver1/tools/wasm-retain/setup.sh
+        run: bash cdk-rsx/tools/wasm-retain/setup.sh
       - uses: actions/cache@v4
         with:
           path: tmp/ci-cargo-seed
@@ -100,7 +100,7 @@ jobs:
           export CARGO_HOME="$PWD/tmp/ci-cargo-seed"
           export CARGO_TARGET_DIR="$PWD/tmp/ci-bootstrap-target"
           source tools/env.sh
-          cargo fetch --locked --manifest-path cdk-rsx/ver1/Cargo.toml
+          cargo fetch --locked --manifest-path cdk-rsx/Cargo.toml
           cargo fetch --locked --manifest-path tests/Cargo.toml
       - name: Test native shard
         run: python3 tools/test.py run --suite native --suite authoring --shard ${{ matrix.shard }}/4 --jobs 2 --build-jobs 1 --test-threads 2 --cargo-home tmp/ci-cargo-seed --output tmp/ci-native

@@ -3,7 +3,7 @@ resolver = "3"
 members = ["api", "cases", "canister", "garbled-circuit/canister", "private-los/canister"]
 
 [patch.crates-io]
-curve25519-dalek = { path = "../../cdk-rsx/ver1/crates/crypto/vendor/curve25519-dalek" }
+curve25519-dalek = { path = "../../cdk-rsx/crates/crypto/vendor/curve25519-dalek" }
 
 [workspace.package]
 rust-version = "1.99"

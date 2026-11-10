@@ -16,8 +16,8 @@ bad-policy = []
 trap-after-save = ["v2"]
 
 [dependencies]
-cdk-rsx = { path = "../../../cdk-rsx/ver1/crates/cdk-rsx" }
-cdk-rsx-store = { path = "../../../cdk-rsx/ver1/crates/cdk-rsx-store" }
-cdk-rsx-platform = { path = "../../../cdk-rsx/ver1/crates/cdk-rsx-platform" }
-cdk-rsx-engine-nyxus = { path = "../../../cdk-rsx/ver1/crates/cdk-rsx-engine-nyxus" }
-cdk-rsx-collections = { path = "../../../cdk-rsx/ver1/crates/cdk-rsx-collections" }
+cdk-rsx = { path = "../../../cdk-rsx/crates/cdk-rsx" }
+cdk-rsx-store = { path = "../../../cdk-rsx/crates/cdk-rsx-store" }
+cdk-rsx-platform = { path = "../../../cdk-rsx/crates/cdk-rsx-platform" }
+cdk-rsx-engine-nyxus = { path = "../../../cdk-rsx/crates/cdk-rsx-engine-nyxus" }
+cdk-rsx-collections = { path = "../../../cdk-rsx/crates/cdk-rsx-collections" }

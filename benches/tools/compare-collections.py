@@ -63,9 +63,9 @@ for index in (0, 2):
     # runners and build settings must not silently change in a matched comparison.
     def harness_manifest(report):
         shared_build_inputs = {
-            '../ver1/.cargo/config.toml', '../ver1/Cargo.toml', '../ver1/Cargo.lock',
-            '../ver1/rust-toolchain.toml', '../ver1/tools/env.sh',
-            '../ver1/tools/wasm-retain/env.sh',
+            '../.cargo/config.toml', '../Cargo.toml', '../Cargo.lock',
+            '../ver1/rust-toolchain.toml', '../tools/env.sh',
+            '../tools/wasm-retain/env.sh',
         }
         return {
             path: digest for path, digest in report['provenance']['source_manifest'].items()

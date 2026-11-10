@@ -10,7 +10,7 @@ import equality_bridge
 
 INPUTS = (Path(__file__), Path(equality_bridge.__file__), Path(equality_bridge.kani.__file__),
           Path(equality_bridge.kani.__file__).with_suffix('.toml'),
-          creusot.ROOT / 'cdk-rsx/ver1/rust-toolchain.toml')
+          creusot.ROOT / 'cdk-rsx/rust-toolchain.toml')
 FILES = ('witness.rs', 'witness', 'compile.stdout', 'compile.stderr', 'run.stdout', 'run.stderr')
 
 

@@ -3,9 +3,9 @@
 Install the pinned compiler once, then use the canonical manifest-based builder:
 
 ```sh
-bash /path/to/cdk-rsx/ver1/tools/wasm-retain/setup.sh
-source /path/to/cdk-rsx/ver1/tools/env.sh
-python3 /path/to/cdk-rsx/ver1/tools/build-app.py \
+bash /path/to/cdk-rsx/tools/wasm-retain/setup.sh
+source /path/to/cdk-rsx/tools/env.sh
+python3 /path/to/cdk-rsx/tools/build-app.py \
   --manifest-path /path/to/app/Cargo.toml \
   --out-dir /path/to/app/artifacts --offline --locked
 ```
@@ -25,12 +25,12 @@ name or visibility. SDK crates are local path dependencies, for example:
 crate-type = ["cdylib", "rlib"]
 
 [dependencies]
-cdk-rsx = { path = "/path/to/cdk-rsx/ver1/crates/cdk-rsx" }
-cdk-rsx-store = { path = "/path/to/cdk-rsx/ver1/crates/cdk-rsx-store" }
-cdk-rsx-collections = { path = "/path/to/cdk-rsx/ver1/crates/cdk-rsx-collections" }
+cdk-rsx = { path = "/path/to/cdk-rsx/crates/cdk-rsx" }
+cdk-rsx-store = { path = "/path/to/cdk-rsx/crates/cdk-rsx-store" }
+cdk-rsx-collections = { path = "/path/to/cdk-rsx/crates/cdk-rsx-collections" }
 ```
 
-Follow the inline [owner, service and root examples](../cdk-rsx/ver1/crates/cdk-rsx-store/docs/authoring.md) for
+Follow the inline [owner, service and root examples](../cdk-rsx/crates/cdk-rsx-store/docs/authoring.md) for
 memory/catalog/lifecycle wiring. For a workspace manifest, select `--package`.
 Features select the application metadata graph and are passed equally to native
 descriptors and Wasm; transport DTOs must remain target-independent. Repeated
@@ -67,7 +67,7 @@ with `--source-file PATH`; it is still captured and checked. Debug bundles also
 retain Cargo-reported generated Rust used by the build.
 
 Before qualifying an endpoint, test its largest valid request with its actual
-[Wire decode limits](../cdk-rsx/ver1/crates/cdk-rsx-wire/docs/guide.md#limits-and-owned-values). Encoded-byte admission
+[Wire decode limits](../cdk-rsx/crates/cdk-rsx-wire/docs/guide.md#limits-and-owned-values). Encoded-byte admission
 alone does not establish sufficient native visitor allowance.
 
 Outputs include the prepared and raw Wasm, Wire JSON/client codecs, memory/inspect
@@ -103,7 +103,7 @@ not maintain a separate handwritten JavaScript codec. Keep the generated
 runtime and codec beside the bindings, since their imports use those filenames.
 Host tools needing only the generic runtime can export the source pair with
 `cdk-rsx-wasm wire-runtime OUTPUT_DIRECTORY` and transform it with
-`ver1/tools/wire_runtime.py --wasm-tool /path/to/cdk-rsx-wasm --out-dir OUTPUT_DIRECTORY`.
+`tools/wire_runtime.py --wasm-tool /path/to/cdk-rsx-wasm --out-dir OUTPUT_DIRECTORY`.
 The helper uses an already-built SDK host tool; it does not invoke Cargo.
 Runtime imports do not build or locate Cargo registry sources.
 
@@ -117,7 +117,7 @@ The root catalog admits the current or exact supported source representation
 before retained pointers are opened. Upgrades use management
 `wasm_memory_persistence = keep`, registered old-code transient teardown and
 explicit owner-local conversion. Drain application work and remote handlers
-before upgrading. See [lifecycle and pending work](../cdk-rsx/ver1/crates/cdk-rsx-store/docs/upgrades.md#lifecycle-and-pending-work)
+before upgrading. See [lifecycle and pending work](../cdk-rsx/crates/cdk-rsx-store/docs/upgrades.md#lifecycle-and-pending-work)
 for the required checks. Unknown images reject rather than reformat.
 
 KEEP admission includes the compiler/ABI class, including exact compiler flags

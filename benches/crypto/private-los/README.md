@@ -39,7 +39,7 @@ host requires portable AES and checks the reference hash. Use the SDK canonical
 builder and preserve its complete output directory and absolute-path receipts:
 
 ```sh
-python3 cdk-rsx/ver1/tools/build-app.py \
+python3 cdk-rsx/tools/build-app.py \
   --manifest-path benches/crypto/Cargo.toml \
   --package cdk-rsx-crypto-private-los-bench --name private-los-bench \
   --features aes-narrow,prg-xof4,prg-query-batch \

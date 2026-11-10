@@ -44,11 +44,13 @@ cargo test --manifest-path tests/Cargo.toml --locked --offline -p rrt-rechain-ba
 Build the actual canister through the SDK pipeline:
 
 ```sh
-python3 cdk-rsx/ver1/tools/build-app.py \
+python3 cdk-rsx/tools/build-app.py \
   --manifest-path tests/canisters/rrt-rechain-basic/Cargo.toml \
   --out-dir tests/tmp/rechain-basic --offline --locked
 ```
 
 The native test covers owner isolation, rejection, original block numbering,
-canonical action decoding, reopen and a counter larger than u64. Fresh canonical wasm64 and public business/unchanged-artifact drained KEEP
-checks also pass; see [the exact smoke evidence](../../../research/experiments/rrt/qualification/native-promotion-2026-10-20/examples/README.md).
+canonical action decoding, reopen and a counter larger than u64. The
+[historical smoke record](../../../research/experiments/rrt/qualification/native-promotion-2026-10-20/examples/README.md)
+reports canonical wasm64 business and drained same-artifact KEEP checks for its
+pinned build. It does not qualify a newly built artifact.

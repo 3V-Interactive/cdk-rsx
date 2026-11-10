@@ -21,9 +21,9 @@ class BuildTests(unittest.TestCase):
     def setUp(self):
         self.temporary = tempfile.TemporaryDirectory(prefix="crypto-build-test-")
         self.root = Path(self.temporary.name)
-        self.crypto = self.root / "cdk-rsx/ver1/crates/crypto"
+        self.crypto = self.root / "cdk-rsx/crates/crypto"
         self.bench = self.root / "benches/crypto"
-        self.sdk = self.root / "cdk-rsx/ver1"
+        self.sdk = self.root / "cdk-rsx"
         for path in (self.bench,self.sdk / "tools",self.crypto / "rsa",self.crypto / "fourq"):
             path.mkdir(parents=True)
         (self.sdk / "tools/build-app.py").write_text("# canonical fixture; never executed\n")

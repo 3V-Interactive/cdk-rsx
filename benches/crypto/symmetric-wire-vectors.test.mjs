@@ -9,7 +9,7 @@ test('NIST GCM and RFC8452 SIV published answers',()=>{
   const c=seal(5,hex('0100000000000000000000000000000000000000000000000000000000000000'),hex('030000000000000000000000'),Buffer.alloc(0),hex('0100000000000000'));assert.equal(c.body.toString('hex'),'c2ef328e5c71c83b');assert.equal(c.tag.toString('hex'),'843122130f7364b761e0b97427e3df28');
 });
 test('Final Ascon oracle checks every retained official AEAD KAT',async()=>{
-  const text=await readFile(new URL('../../cdk-rsx/ver1/crates/crypto/symmetric/tests/vectors/LWC_AEAD_KAT_128_128.txt',import.meta.url),'utf8');let count=0;
+  const text=await readFile(new URL('../../cdk-rsx/crates/crypto/symmetric/tests/vectors/LWC_AEAD_KAT_128_128.txt',import.meta.url),'utf8');let count=0;
   for(const record of text.trim().split(/\n\s*\n/)){
     const r=Object.fromEntries(record.split(/\r?\n/).filter(l=>l.includes('=')).map(l=>l.split('=').map(v=>v.trim())));
     const {body,tag}=seal(6,hex(r.Key),hex(r.Nonce),hex(r.AD),hex(r.PT));assert.equal(Buffer.concat([body,tag]).toString('hex'),r.CT.toLowerCase());count++;

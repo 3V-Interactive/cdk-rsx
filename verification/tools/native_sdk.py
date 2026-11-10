@@ -20,7 +20,7 @@ def native_environment(output, compiler):
     common = Path(kani.git(ROOT, 'rev-parse', '--git-common-dir'))
     if not common.is_absolute(): common = ROOT / common
     factory = common.resolve().parent
-    for name in ('tools/env.sh', 'cdk-rsx/ver1/tools/env.sh'):
+    for name in ('tools/env.sh', 'cdk-rsx/tools/env.sh'):
         kani.require((factory / name).read_bytes() == (ROOT / name).read_bytes(),
                      'Shared production environment differs from frozen source')
     home = kani.TEMP / 'product-cargo-home'
@@ -44,7 +44,7 @@ def native_environment(output, compiler):
                  'Native compiler/cache/target selection changed')
     env['RUSTFLAGS'] = '-Cpanic=unwind'
     return env, {str(factory / name): kani.sha(factory / name)
-                 for name in ('tools/env.sh', 'cdk-rsx/ver1/tools/env.sh')} | {str(shell): shell_sha}
+                 for name in ('tools/env.sh', 'cdk-rsx/tools/env.sh')} | {str(shell): shell_sha}
 
 
 

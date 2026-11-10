@@ -1,6 +1,6 @@
 //! Executed native reachability cases over the complete actual Pool algorithm.
 //! FixedImage is a real owned backing that refuses expansion, not a search stub.
-#[path="../../../../cdk-rsx/ver1/crates/cdk-rsx-platform/src/memory/page_pool.rs"]
+#[path="../../../../cdk-rsx/crates/cdk-rsx-platform/src/memory/page_pool.rs"]
 mod page_pool;
 use core::ops::Range;
 use page_pool::{Backing, Config, Owner, Pool, PoolError, Run, PAGE_BYTES, ROOT_BYTES, HEADER_OFFSET};

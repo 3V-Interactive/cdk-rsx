@@ -161,8 +161,8 @@ class ComponentAdmissionTests(PrivateTests):
         root = self.temp / 'private-factory'
         compiler = self.temp / 'rustup/toolchains/unit/bin/rustc'
         write(compiler, 'non-executable synthetic compiler identity')
-        write(root / 'cdk-rsx/ver1/crates/private/src/lib.rs', '// private SDK source fixture')
-        home = root / 'cdk-rsx/ver1/.rustup'
+        write(root / 'cdk-rsx/crates/private/src/lib.rs', '// private SDK source fixture')
+        home = root / 'cdk-rsx/.rustup'
         if not home.is_symlink(): home.symlink_to(compiler.parents[3], target_is_directory=True)
         self.mock(lane, 'ROOT', new=root)
         self.mock(lane, 'snapshot', return_value={'synthetic-source': 'independent-source-identity'})

@@ -7,7 +7,7 @@ import creusot, creusot_report, checkpoint_seal, kani, kani_obligations, minima_
 from rust_source import complete_item
 
 ROOT=kani.ROOT
-SOURCE=ROOT/'cdk-rsx/ver1/crates/cdk-rsx-engine-minima/src/storage.rs'
+SOURCE=ROOT/'cdk-rsx/crates/cdk-rsx-engine-minima/src/storage.rs'
 LIB=SOURCE.with_name('lib.rs')
 PROOFS=ROOT/'verification/proofs/minima-mapping'
 MANIFEST=Path(__file__).with_suffix('.toml')
@@ -249,8 +249,8 @@ def inputs(native=False):
         *[p for p in (ROOT/'verification/tools').iterdir() if p.is_file() and p.suffix in ('.py','.toml','.nix','.patch')],
         *[p for p in PROOFS.rglob('*') if p.is_file()]]
     if native:
-        paths += [ROOT/'tools/env.sh',ROOT/'cdk-rsx/ver1/tools/env.sh',ROOT/'cdk-rsx/ver1/.cargo/config.toml']
-        names=subprocess.check_output(['git','-C',str(ROOT/'cdk-rsx'),'ls-files','ver1'],text=True,env=dict(minima_wrappers.BASE_ENVIRONMENT)).splitlines()
+        paths += [ROOT/'tools/env.sh',ROOT/'cdk-rsx/tools/env.sh',ROOT/'cdk-rsx/.cargo/config.toml']
+        names=subprocess.check_output(['git','-C',str(ROOT/'cdk-rsx'),'ls-files','.'],text=True,env=dict(minima_wrappers.BASE_ENVIRONMENT)).splitlines()
         paths += [ROOT/'cdk-rsx'/name for name in names if name.endswith(('.rs','.toml','.lock'))]
     return list(dict.fromkeys(paths))
 

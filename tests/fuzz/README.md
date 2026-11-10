@@ -1,8 +1,9 @@
 # Native fuzz tests
 
 Fast, stateful tests of the actual SDK implementations, without PocketIC.
-Each input starts with fresh storage and runs up to 128 operations against an
-independent ownership or byte model. The same target code runs in deterministic
+Each input starts with fresh storage. Stateful targets run up to 128 operations
+against an independent ownership or byte model; migration targets also exercise
+fixed compiled version transitions. The same target code runs in deterministic
 smoke tests and coverage-guided libFuzzer campaigns.
 
 From the repository root:
@@ -44,6 +45,9 @@ dependencies, including libfuzzer-sys 0.4.12; the private cargo-fuzz version is
 
 ## Targets
 
+The table covers all 31 targets registered in [src/lib.rs](src/lib.rs).
+Each target's source header documents its exact bytecode and bounds.
+
 | Target | Real implementation exercised | Independent checks |
 | --- | --- | --- |
 | `page_pool` | Shared page Pool over bounded backing that moves on growth | Linear first-fit run ledger; exact owner/run queries, alignment, protected ranges, live bytes, Store zeroing, growth refusal, quiescent Runtime recovery |
@@ -54,6 +58,19 @@ dependencies, including libfuzzer-sys 0.4.12; the private cargo-fuzz version is
 | `hylix_tokens` | Arena Block admission, read-only frames and Plain records | Mutated live and stale tokens refused by every validating call; survivors unchanged; read-only frames never reach the provider; reopen with different cache settings |
 | `hylix_codec` | Stable codecs over arbitrary bytes | No panic; wrong lengths refused; accepted values reach an encoding fixed point |
 | `hylix_handles` | Hylix scoped owners, shared snapshots, cells and read-only frames | Exact-block ledger proves every displaced or discarded owner retires once; snapshots, identities and counts against a model |
+| `hylix_faults` | Arena/cache reads over a fault-injecting provider | Recoverable full/partial read failures, retry, nested reads and reopen; writes never inject a consuming failure |
+| `hylix_map` | Owned-key Map and scalar Set | Ordered std models, splits/deletions/root shrink, bounded ranges, shared payload identities and exact retirement |
+| `hylix_owners` | Vec/Queue movement and SharedCell with nested shared Blob | Edge/count ledger, conflicting loans, aliases, replacement, carrier reopen and final release |
+| `hylix_transform` | Synchronous consuming collection transforms | Independent filtering/collision model, displaced-target retirement and nested owner identities before conversion |
+| `nyxus` | Public Nyxus allocator, Vec and Box | Exact live layouts, alignment, initialized bytes, resize preservation, impossible growth and final release |
+| `minima` | Collection/detached block ownership | Physical allocation ledger, growth/truncation, stale/foreign owner refusal, reopen and reuse |
+| `minima_hylix` | Minima collections and Hylix sharing one physical provider | Separate logical/physical ownership models, virtual mapping, byte checks, read-only frames and joint reopen |
+| `store_tree` | Native Store ChildMap/ChildSlot ownership | Independent live tree and destructor ledger, moves, retirement, stale bindings and ancestor-cycle refusal |
+| `store_frames` | Buffered Hylix module records in Store frames | Independent rows/owners, repeated writes/reads, projected fields, aliases, dirty orphan retirement and read-only behavior |
+| `store_migration` | Fixed V1/V2/V3 owner-local Store conversion | Independent nested state, retained identities, opaque attachment transfer, ownership/filtering and admission checks |
+| `ashroot_mutations` | Matched Nyxus/Hylix/Minima table mutations | Complete primary/index BTreeMap oracle after every operation and refusal, including bounded-prefix batches |
+| `ashroot_relations` | Cascade, Restrict and SetNull with nullable uniqueness | Independent closure/final-candidate oracle, grouped validity, refusal preservation and exact index state |
+| `ashroot_migration` | Actual V1→V2→V3 table conversions | Independent row/index/edge oracle, moved native and stable owners, removed-table retirement and source refusals |
 | `wire` | Bounded Wire frames | Independent positional encoder; malformed frames, method and direction identity |
 | `wire_types` | Wire decoding of endpoint-shaped types, including Nyxus containers and `DEFAULT_LIMITS` argument tuples | Value round trip; byte limits; refused integer forms; hostile length prefixes; Nat and Int against native integers |
 | `tripwire` | Lazy requests, nested lists and source windows | Independent eager parser; boundary sweep of every directory word; ranged and chunked reads; byte limits; failing or lying Sources |

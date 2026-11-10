@@ -16,14 +16,14 @@ source tools/env.sh
 cargo test --manifest-path benches/compression/Cargo.toml --workspace --locked --offline
 cargo build --manifest-path benches/compression/Cargo.toml -p cdk-rsx-compression-oracle --locked --offline
 node --test benches/compression/*.test.mjs
-python3 cdk-rsx/ver1/tools/build-app.py \
+python3 cdk-rsx/tools/build-app.py \
   --manifest-path benches/compression/Cargo.toml --package cdk-rsx-compression-bench \
   --name compression-bench --out-dir /absolute/fresh-artifact \
   --debug-artifacts --offline --locked
 ```
 
 Use the existing locked `tests/pocketic` host package. Generate its generic
-runtime with `cdk-rsx/ver1/tools/wire_runtime.py` and an already built SDK Wasm
+runtime with `cdk-rsx/tools/wire_runtime.py` and an already built SDK Wasm
 tool as described in [the host guide](../../tests/pocketic/README.md). The runner
 reuses its Wire actor and the existing owned session, canonical artifact
 verifier, complete trace ledger and bounded profile helpers. It creates one

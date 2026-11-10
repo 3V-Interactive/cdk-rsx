@@ -122,7 +122,7 @@ def main():
         if a.public_api:
             features.append(f"api{a.public_api}")
         artifact = out / "artifacts" / version
-        command = [sys.executable, str(ROOT / "cdk-rsx/ver1/tools/build-app.py"),
+        command = [sys.executable, str(ROOT / "cdk-rsx/tools/build-app.py"),
                    "--manifest-path", str(HERE / "Cargo.toml"),
                    "--package", "ashroot-scale-canister", "--features", ",".join(features),
                    "--out-dir", str(artifact), "--name", "scale", "--offline", "--locked",

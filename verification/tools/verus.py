@@ -27,7 +27,7 @@ TOOL = INSTALL / 'verus-x86-linux'
 BUNDLE = INSTALL / 'verus.zip'
 PIN = tomllib.loads(Path(__file__).with_suffix('.toml').read_text())
 PROOFS = VERIFY / 'proofs/page-pool/verus'
-PRODUCT = ROOT / 'cdk-rsx/ver1/crates/cdk-rsx-platform/src/memory/page_pool.rs'
+PRODUCT = ROOT / 'cdk-rsx/crates/cdk-rsx-platform/src/memory/page_pool.rs'
 SUITES = {
     'words': ('word_lemmas.rs', 'word_lemmas', PIN['word_obligations'],
               ('pair_encoding_range', 'replicated_owner', 'masked_owner_update',

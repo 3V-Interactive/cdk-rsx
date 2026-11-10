@@ -30,11 +30,11 @@ ITEMS = ('unsafe impl Backing for WasmBacking', 'fn memory_bytes() -> u64',
 
 
 def inputs():
-    dependency = ROOT / 'cdk-rsx/ver1/crates/cdk-rsx-page-profile'
+    dependency = ROOT / 'cdk-rsx/crates/cdk-rsx-page-profile'
     return [*[kani.PLATFORM / name for name in (
                 'wasm.rs', 'profile.rs', 'memory/page_pool.rs', 'memory/error.rs')],
             dependency / 'src/lib.rs', dependency / 'Cargo.toml',
-            ROOT / 'cdk-rsx/ver1/Cargo.toml',
+            ROOT / 'cdk-rsx/Cargo.toml',
             *[PROOFS / name for name in ('wasm_authority.rs', 'wasm_authority_negative.rs',
                                         'wasm_authority_model.rs')],
             Path(__file__), *run_receipt.INPUTS, Path(platform_providers.__file__), Path(kani.__file__),
@@ -66,7 +66,7 @@ def stage(output, suite):
         '#[path=' + json.dumps(str(PROOFS / 'wasm_authority_model.rs')) + '] mod primitive;\n'
         'mod small;mod large;\n#[cfg(kani)]mod proofs{include!('
         + json.dumps(str(PROOFS / proof)) + ');}\n')
-    dependency = ROOT / 'cdk-rsx/ver1/crates/cdk-rsx-page-profile'
+    dependency = ROOT / 'cdk-rsx/crates/cdk-rsx-page-profile'
     (output / 'Cargo.toml').write_text('[package]\nname="wasm-authority-proof"\n'
         'version="0.0.0"\nedition="2024"\n[workspace]\n[lib]\npath="lib.rs"\n'
         '[dependencies]\ncdk-rsx-page-profile={path=' + json.dumps(str(dependency)) + '}\n')

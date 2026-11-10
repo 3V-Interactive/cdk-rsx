@@ -3,4 +3,4 @@
 NEWSTACK_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 export CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-$NEWSTACK_ROOT/tmp/target}"
 export TMPDIR="${TMPDIR:-$NEWSTACK_ROOT/tmp/temp}"
-source "$NEWSTACK_ROOT/cdk-rsx/ver1/tools/env.sh"
+source "$NEWSTACK_ROOT/cdk-rsx/tools/env.sh"

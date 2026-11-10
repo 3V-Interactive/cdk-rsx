@@ -72,7 +72,7 @@ def sources():
     paths += [ROOT/'tests/Cargo.toml',ROOT/'tests/Cargo.lock']
     paths += [p for p in (ROOT/'tests/canisters/root-authoring-probe').rglob('*') if p.is_file()]
     paths += [p for p in (ROOT/'tests/pocketic').iterdir() if p.is_file() and p.suffix in ('.mjs','.json')]
-    names=subprocess.check_output(['git','-C',str(ROOT/'cdk-rsx'),'ls-files','ver1'],text=True).splitlines()
+    names=subprocess.check_output(['git','-C',str(ROOT/'cdk-rsx'),'ls-files','.'],text=True).splitlines()
     paths += [ROOT/'cdk-rsx'/name for name in names if name.endswith(('.rs','.toml','.lock','.py','.json'))]
     return list(dict.fromkeys(paths))
 
@@ -246,7 +246,7 @@ def ic(out,unchanged,pocket_ic):
         'Owned PocketIC preflight did not create and tear down its instance')
     artifacts=out/'artifacts';artifacts.mkdir();exits=[]
     for name,features in [('v1',None),('v2','v2'),('bad-policy','bad-policy'),('undeclared-source','undeclared-source'),('trap-after-save','trap-after-save')]:
-        cmd=[sys.executable,str(ROOT/'cdk-rsx/ver1/tools/build-app.py'),'--manifest-path',str(ROOT/'tests/Cargo.toml'),'--package','root-authoring-probe-canister','--out-dir',str(artifacts),'--name',name,'--wasm-target','wasm64-unknown-unknown','--offline','--locked']
+        cmd=[sys.executable,str(ROOT/'cdk-rsx/tools/build-app.py'),'--manifest-path',str(ROOT/'tests/Cargo.toml'),'--package','root-authoring-probe-canister','--out-dir',str(artifacts),'--name',name,'--wasm-target','wasm64-unknown-unknown','--offline','--locked']
         if features:cmd+=['--features',features]
         print('STARTUP_IC_BUILD',name,flush=True)
         with(out/('ic-build-'+name+'.stdout')).open('w') as stdout,(out/('ic-build-'+name+'.stderr')).open('w') as stderr:
@@ -255,7 +255,7 @@ def ic(out,unchanged,pocket_ic):
         exits.append({'name':name,'child_exit':built.returncode,'command':cmd})
     result=ROOT/'tests/tmp'/('startup-admission-'+uuid.uuid4().hex[:8]);result.parent.mkdir(exist_ok=True)
     node=Path(shutil.which('node')).resolve();node_sha=native_witness.executable_hash(node)
-    helper=ROOT/'cdk-rsx/ver1/tools/wire_runtime.py';helper_sha=kani.sha(helper)
+    helper=ROOT/'cdk-rsx/tools/wire_runtime.py';helper_sha=kani.sha(helper)
     tool=artifacts/'v1.wasm-tool';tool_sha=native_witness.executable_hash(tool)
     generated_host=ROOT/'tests/pocketic/.generated'
     generation=[sys.executable,str(helper),'--wasm-tool',str(tool),'--out-dir',str(generated_host),'--node',str(node)]
@@ -281,7 +281,7 @@ def ic(out,unchanged,pocket_ic):
     kani.require(ran.returncode==0,'Matching-target root lifecycle failed: '+str(out/'ic.stderr'))
     record=json.loads((result/'result.json').read_text());validate_ic_result(record)
     kani.require(record['runner_sha256']==kani.sha(ROOT/'tests/pocketic/root-authoring-lifecycle.mjs') and record['server']=={'path':str(launcher),'sha256':launcher_sha},'Matching-target runner/server identity changed')
-    return {'builds':exits,'run_exit':ran.returncode,'command':cmd,'output':str(result),'result_sha256':kani.sha(result/'result.json'),'node':{'path':str(node),'sha256':node_sha},'nodeSettings':node_settings,'nodeModules':{'path':str(dependencies),'sha256':dep_sha},'pocketIc':{'path':str(binary),'sha256':kani.sha(binary)},'environmentSources':environment_sources,'invocationEnvironment':invocation_environment,'canonicalRustupHome':str(ROOT/'cdk-rsx/ver1/.rustup'),
+    return {'builds':exits,'run_exit':ran.returncode,'command':cmd,'output':str(result),'result_sha256':kani.sha(result/'result.json'),'node':{'path':str(node),'sha256':node_sha},'nodeSettings':node_settings,'nodeModules':{'path':str(dependencies),'sha256':dep_sha},'pocketIc':{'path':str(binary),'sha256':kani.sha(binary)},'environmentSources':environment_sources,'invocationEnvironment':invocation_environment,'canonicalRustupHome':str(ROOT/'cdk-rsx/.rustup'),
         'wireRuntime':{'generator':{'path':str(helper),'sha256':helper_sha},'tool':{'path':str(tool),'sha256':tool_sha},'node':producer['node'],'directory':str(generated_host),'files':host_files,'command':generation,'child_exit':prepared.returncode},
         'runtime':{'packet':str(packet),'files':runtime_files,'selection':runtime_record,'launcher':{'path':str(launcher),'body':launcher_body,'sha256':launcher_sha},'serverStderr':{'path':str(server_stderr),'sha256':kani.sha(server_stderr)},'shell':str(shell),'preflight':{'command':version_command,'child_exit':preflight.returncode},'serverSmoke':{'command':smoke_command,'child_exit':smoke.returncode,'result':smoke_result}},'pocketIcSettings':pic_settings,
         'stateOwnership':json.loads((out/'pocketic-state.json').read_text())}

@@ -88,7 +88,7 @@ def inputs(native=False):
     paths = [PRODUCT, PRODUCT.with_name('allocation.rs'), *sorted(p for p in PROOFS.rglob('*') if p.is_file()),
         *sorted(p for p in (ROOT / 'verification/tools').rglob('*') if p.is_file()
                 and p.suffix in ('.py', '.toml', '.patch', '.nix'))]
-    if native: paths += [ROOT / 'tools/env.sh', ROOT / 'cdk-rsx/ver1/tools/env.sh']
+    if native: paths += [ROOT / 'tools/env.sh', ROOT / 'cdk-rsx/tools/env.sh']
     return paths
 
 

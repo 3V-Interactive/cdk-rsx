@@ -20,26 +20,26 @@ nor hash source files. Upgrade admission keeps its compiled contract comparison.
 
 ## One synchronous call, from entry to reply
 
-1. The [endpoint macro](../cdk-rsx/ver1/crates/cdk-rsx-macros/src/export.rs) enters an
+1. The [endpoint macro](../cdk-rsx/crates/cdk-rsx-macros/src/export.rs) enters an
    update or query executor context, runs declared guards and invokes the handler.
-   The [executor controls](../cdk-rsx/ver1/crates/cdk-rsx-executor/src/hot_control.rs) live
+   The [executor controls](../cdk-rsx/crates/cdk-rsx-executor/src/hot_control.rs) live
    in the build-reserved gap above the Wasm stack. The
-   [method registry](../cdk-rsx/ver1/crates/cdk-rsx-executor/src/method_registry.rs) uses
+   [method registry](../cdk-rsx/crates/cdk-rsx-executor/src/method_registry.rs) uses
    inline storage for the first live context; additional contexts use ordinary
    runtime allocations. Slot generations reject stale identities.
 
-2. [Argument handling](../cdk-rsx/ver1/crates/cdk-rsx/src/wasm.rs) checks the request's
+2. [Argument handling](../cdk-rsx/crates/cdk-rsx/src/wasm.rs) checks the request's
    byte allowance before copying IC argument bytes, then decodes the declared
    parameter tuple with the published native codec under Wire's allocation,
    node and depth limits. Small requests
-   use [scoped scratch](../cdk-rsx/ver1/crates/cdk-rsx/src/memory.rs); larger requests use
-   ordinary runtime backing. The [Wire wrappers](../cdk-rsx/ver1/crates/cdk-rsx/src/wire.rs)
+   use [scoped scratch](../cdk-rsx/crates/cdk-rsx/src/memory.rs); larger requests use
+   ordinary runtime backing. The [Wire wrappers](../cdk-rsx/crates/cdk-rsx/src/wire.rs)
    keep profiling scopes around direct codec calls. Decoded values are owned and
    may allocate independently through the ordinary runtime allocator.
    Raw methods instead copy bounded bytes for the handler's explicit protocol.
-   See [Wire](../cdk-rsx/ver1/crates/cdk-rsx-wire/docs/guide.md).
+   See [Wire](../cdk-rsx/crates/cdk-rsx-wire/docs/guide.md).
 
-   [Tripwire](../cdk-rsx/ver1/crates/cdk-rsx-tripwire/docs/guide.md) methods instead lend a scoped IC argument source to a
+   [Tripwire](../cdk-rsx/crates/cdk-rsx-tripwire/docs/guide.md) methods instead lend a scoped IC argument source to a
    generated request handle. After byte-limit and truncation admission they copy
    only the compiled fixed area of scalars and cumulative payload boundaries in
    one source read, or make no read when that area is empty. No framing or schema
@@ -86,13 +86,13 @@ nor hash source files. Upgrade admission keeps its compiled contract comparison.
    independently of the enclosing Rust module.
 
 3. Generated root access borrows the bound application and enters its actor's
-   read or write frame. [Store](../cdk-rsx/ver1/crates/cdk-rsx-store/src/backend.rs)
+   read or write frame. [Store](../cdk-rsx/crates/cdk-rsx-store/src/backend.rs)
    borrows an attached Hylix provider when present; no provider means no such
    dynamic loan. A read frame excludes publication, while a write frame performs
    its finalization work before returning. Synchronous service dependencies
    share that frame.
 
-4. The [service binding](../cdk-rsx/ver1/crates/cdk-rsx-store/src/binding.rs) resolves its
+4. The [service binding](../cdk-rsx/crates/cdk-rsx-store/src/binding.rs) resolves its
    admitted module identity and lends guarded access to owner-private Data.
    Namespace, generation, binding epoch and borrow checks protect live access.
    A pure read scope uses the private read carrier without changing module
@@ -108,10 +108,10 @@ nor hash source files. Upgrade admission keeps its compiled contract comparison.
    require another segment read. It then decodes
    stable values from coherent provider bytes. Minima borrows its provider and an
    initialized
-   [NodeBuffer](../cdk-rsx/ver1/crates/cdk-rsx-engine-minima/src/workspace.rs), then reads
+   [NodeBuffer](../cdk-rsx/crates/cdk-rsx-engine-minima/src/workspace.rs), then reads
    the operation's exact stable spans. Request grouping, sorting, scratch and
    result allocation are caller or collection work, not free endpoint overhead.
-   See [collections](../cdk-rsx/ver1/crates/cdk-rsx-collections/docs/guide.md) and [Minima](../cdk-rsx/ver1/crates/cdk-rsx-collections-minima/docs/guide.md).
+   See [collections](../cdk-rsx/crates/cdk-rsx-collections/docs/guide.md) and [Minima](../cdk-rsx/crates/cdk-rsx-collections-minima/docs/guide.md).
 
    A Tripwire byte field can select `nyxus::Nyxus` with `read_in`, then move the
    resulting buffer through `nyxus::Vec::from_std` into the owner's Data without
@@ -128,25 +128,25 @@ nor hash source files. Upgrade admission keeps its compiled contract comparison.
    `read_in(std::alloc::Global)` instead supplies ordinary
    owned bytes for computation. Validate expected business rejection before
    allocating or publishing a replacement. Hylix
-   [`Blob::from_reader`](../cdk-rsx/ver1/crates/cdk-rsx-collections/src/hylix/shared.rs)
+   [`Blob::from_reader`](../cdk-rsx/crates/cdk-rsx-collections/src/hylix/shared.rs)
    streams selected argument ranges through reusable 4 KiB linear-memory scratch
    into stable writes; IC argument copies cannot target stable memory directly.
    The stable engine's bounded heap cache is additional space. Source, frame,
    guard and scratch loans remain inside this synchronous operation.
 
 6. The handler produces its result and releases memory guards, service views and
-   the actor frame. [Frame finalization](../cdk-rsx/ver1/crates/cdk-rsx-store/src/scope.rs)
+   the actor frame. [Frame finalization](../cdk-rsx/crates/cdk-rsx-store/src/scope.rs)
    checks loans, retires pending detached ownership and publishes write-frame
    changes. Hylix publishes dirty records, decoded slab changes and allocator
    control before flushing coherent dirty bytes.
-   Its [provider finalization](../cdk-rsx/ver1/crates/cdk-rsx-engine-hylix/src/context.rs)
+   Its [provider finalization](../cdk-rsx/crates/cdk-rsx-engine-hylix/src/context.rs)
    traps on failure after the callback; pre-entry provider rejection may return
    an error. Queries discard without flushing. Returning a business error does
    not undo mutations; expected rejections must precede writes. A streamed Blob
    is published only after all spans succeed. Failures after stable allocation,
    including source fill or later publication failures, must trap for IC rollback.
 
-   Hylix [temporary owners](../cdk-rsx/ver1/crates/cdk-rsx-collections/src/hylix/ownership.rs)
+   Hylix [temporary owners](../cdk-rsx/crates/cdk-rsx-collections/src/hylix/ownership.rs)
    check their loans before retirement. With
    `cfg(all(target_family = "wasm", panic = "abort"))`, their drop guards skip the
    thread panic-state read: a panic cannot resume the invocation, and IC rollback
@@ -154,14 +154,14 @@ nor hash source files. Upgrade admission keeps its compiled contract comparison.
    hook. Native and unwinding builds retain `std::thread::panicking` quarantine
    guards. Loan, generation and retirement checks remain in both paths.
 
-7. For Wire methods, [reply handling](../cdk-rsx/ver1/crates/cdk-rsx/src/wasm.rs)
+7. For Wire methods, [reply handling](../cdk-rsx/crates/cdk-rsx/src/wasm.rs)
    encodes the declared return value under the response budget before appending
    bytes and replying. The upstream encoder measures its bounded size, then
    writes the encoding; allocation admission also charges visited input values.
    Scratch output avoids a codec output allocation when it fits but retains
    both passes and the configured allocation allowance. Raw and Tripwire methods
    instead pass the returned `AsRef<[u8]>` prefix to
-   [the raw reply call](../cdk-rsx/ver1/crates/cdk-rsx/src/api.rs), without a codec pass.
+   [the raw reply call](../cdk-rsx/crates/cdk-rsx/src/api.rs), without a codec pass.
    Result destruction, temporary buffer release and executor-context removal
    also belong to complete-call cost. A body counter around the collection
    excludes some or all of this work.
@@ -172,7 +172,7 @@ assign a fixed charge to any stage.
 
 ## Placement and page attribution
 
-[Platform geometry](../cdk-rsx/ver1/crates/cdk-rsx-platform/src/profile.rs) reserves
+[Platform geometry](../cdk-rsx/crates/cdk-rsx-platform/src/profile.rs) reserves
 separate typed partitions for executor, runtime allocator, root App header and
 Hylix frame controls above the stack. Canonical preparation checks initializer
 bounds and resets that gap before Rust startup. An App header that does not fit
@@ -201,7 +201,7 @@ or workspace may cross `await`. Carry owned values and reacquire a fresh actor
 frame in the continuation. Each reply/reject callback is a new physical
 execution with fresh page tracking.
 
-The [call implementation](../cdk-rsx/ver1/crates/cdk-rsx/src/call.rs) bounds successful
+The [call implementation](../cdk-rsx/crates/cdk-rsx/src/call.rs) bounds successful
 response bytes before copying them, stores the callback result and wakes the
 owning method context. Wire decoding is a separate operation on the owned
 response. An oversized or undecodable successful response does not prove the
@@ -219,4 +219,4 @@ Cleanup after a trapped callback marks its synthetic rejection with
 `CallRejected::is_cleanup()`. Its placeholder code and message are not evidence
 of the original reply/reject disposition. Preserve that distinction in
 application recovery, release transient response state, and obey the normal
-[upgrade barriers](../cdk-rsx/ver1/crates/cdk-rsx-store/docs/upgrades.md) before replacing the executable.
+[upgrade barriers](../cdk-rsx/crates/cdk-rsx-store/docs/upgrades.md) before replacing the executable.

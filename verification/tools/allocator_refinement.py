@@ -22,7 +22,7 @@ import kani_obligations
 from rust_source import complete_item
 
 ROOT = creusot.ROOT
-PRODUCT = ROOT / 'cdk-rsx/ver1/crates/cdk-rsx-platform/src/transient.rs'
+PRODUCT = ROOT / 'cdk-rsx/crates/cdk-rsx-platform/src/transient.rs'
 PROOF = ROOT / 'verification/proofs/allocator/creusot/buddy.rs'
 HELPERS = ('tree_start', 'block_bytes', 'tree_index', 'order_word_mask', 'order_bit_mask', 'ceil64', 'set_free', 'largest_order')
 EXPECTED = {name + '_proof/proof.json': 'vc_' + name + '_proof' for name in HELPERS if name != 'ceil64'}

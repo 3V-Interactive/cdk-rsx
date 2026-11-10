@@ -22,7 +22,7 @@ import native_witness
 from rust_source import complete_item
 
 ROOT = creusot.ROOT
-PRODUCT = ROOT / 'cdk-rsx/ver1/crates/cdk-rsx-platform/src/transient.rs'
+PRODUCT = ROOT / 'cdk-rsx/crates/cdk-rsx-platform/src/transient.rs'
 PROOF = ROOT / 'verification/proofs/allocator/creusot/slab_embedding.rs'
 FIXTURE = ROOT / 'verification/proofs/allocator/shared/slab_embedding_source.rs'
 NATIVE = ROOT / 'verification/proofs/allocator/native/slab_embedding.rs'

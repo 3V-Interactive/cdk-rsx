@@ -1,7 +1,7 @@
 # Crypto research
 
 These investigations and measurements retain their original source identities
-and scope. Use the [current crypto crates](../../cdk-rsx/ver1/crates/crypto/README.md)
+and scope. Use the [current crypto crates](../../cdk-rsx/crates/crypto/README.md)
 for supported APIs, invariants and development guidance.
 
 | Recorded subject | Read |

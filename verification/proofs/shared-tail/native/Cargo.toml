@@ -4,8 +4,8 @@ version = "0.0.0"
 edition = "2024"
 
 [dependencies]
-cdk-rsx-collections = { path = "../../../../cdk-rsx/ver1/crates/cdk-rsx-collections" }
-cdk-rsx-engine-nyxus = { path = "../../../../cdk-rsx/ver1/crates/cdk-rsx-engine-nyxus" }
+cdk-rsx-collections = { path = "../../../../cdk-rsx/crates/cdk-rsx-collections" }
+cdk-rsx-engine-nyxus = { path = "../../../../cdk-rsx/crates/cdk-rsx-engine-nyxus" }
 
 [[bin]]
 name = "shared-tail-witness"

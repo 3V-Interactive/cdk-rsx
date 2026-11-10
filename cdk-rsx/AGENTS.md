@@ -19,9 +19,9 @@ and workload tools belong to their application directories.
 ## Read the relevant guide
 
 Start with [docs/README.md](../docs/README.md). Before authoring memory or changing
-upgrades, read [conventions](ver1/crates/cdk-rsx-store/docs/authoring.md) and
-[upgrades](ver1/crates/cdk-rsx-store/docs/upgrades.md). For runtime changes read the
-[kernel](ver1/crates/cdk-rsx-store/docs/architecture.md), [engines](../docs/engines.md), and
+upgrades, read [conventions](crates/cdk-rsx-store/docs/authoring.md) and
+[upgrades](crates/cdk-rsx-store/docs/upgrades.md). For runtime changes read the
+[kernel](crates/cdk-rsx-store/docs/architecture.md), [engines](../docs/engines.md), and
 [runtime memory](../docs/runtime-memory.md). Check [status](../docs/status.md) for
 limitations. Current Rust source is authoritative when a guide conflicts with it.
 
@@ -98,7 +98,7 @@ Keep IC ABI/geometry at the platform
 boundary. Root-generated lifecycle owns startup, admission, conversion, shutdown
 and restore; ordinary apps should not expose allocator or hook plumbing.
 Public/peer protocols use bounded Wire or explicit scoped Tripwire endpoints.
-Read [Tripwire](ver1/crates/cdk-rsx-tripwire/docs/guide.md) before changing lazy request access; preserve
+Read [Tripwire](crates/cdk-rsx-tripwire/docs/guide.md) before changing lazy request access; preserve
 fixed-area-only admission and compile-time source lifetimes. Candid belongs only at fixed external IC
 protocol boundaries requiring it. Preserve exact saved retry bytes and effect
 identities; do not add a fallback decoder for old prototype queues.

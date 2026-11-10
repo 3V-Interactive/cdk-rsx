@@ -7,10 +7,10 @@ rust-version = "1.99"
 [workspace]
 
 [dependencies]
-cdk-rsx = { path = "../../../../cdk-rsx/ver1/crates/cdk-rsx" }
-cdk-rsx-store = { path = "../../../../cdk-rsx/ver1/crates/cdk-rsx-store" }
-cdk-rsx-wasm = { path = "../../../../cdk-rsx/ver1/crates/cdk-rsx-wasm" }
-cdk-rsx-platform = { path = "../../../../cdk-rsx/ver1/crates/cdk-rsx-platform" }
+cdk-rsx = { path = "../../../../cdk-rsx/crates/cdk-rsx" }
+cdk-rsx-store = { path = "../../../../cdk-rsx/crates/cdk-rsx-store" }
+cdk-rsx-wasm = { path = "../../../../cdk-rsx/crates/cdk-rsx-wasm" }
+cdk-rsx-platform = { path = "../../../../cdk-rsx/crates/cdk-rsx-platform" }
 proc-macro2 = "1.0.106"
 quote = "1"
 syn = { version = "2", features = ["full", "extra-traits"] }

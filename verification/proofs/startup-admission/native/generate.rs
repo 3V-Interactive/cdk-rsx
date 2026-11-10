@@ -1,7 +1,7 @@
 //! Execute the exact SDK macro generator; select actual emitted functions.
 use quote::{quote,ToTokens};
 use std::{env,fs,path::Path};
-#[path = "../../../../cdk-rsx/ver1/crates/cdk-rsx-macros/src/root.rs"]
+#[path = "../../../../cdk-rsx/crates/cdk-rsx-macros/src/root.rs"]
 mod root;
 mod wrappers;
 fn main() {

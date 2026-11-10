@@ -43,8 +43,8 @@ async function artifact(path, codec) {
   const wasm = get('.wasm');
   const runtime = await import(pathToFileURL(stem + '.wire.runtime.mjs').href);
   const methods = new Map(iface.methods.map(method => [method.name, runtime.createMethodCodec(method, iface.types)]));
-  const sdkSources = checked.manifest.sources.filter(record => record.path.includes('/cdk-rsx/ver1/'))
-    .map(record => ({path: record.path.split('/cdk-rsx/ver1/')[1], bytes: record.bytes, sha256: record.sha256}))
+  const sdkSources = checked.manifest.sources.filter(record => record.path.includes('/cdk-rsx/'))
+    .map(record => ({path: record.path.split('/cdk-rsx/')[1], bytes: record.bytes, sha256: record.sha256}))
     .sort((a, b) => a.path.localeCompare(b.path));
   assert.ok(sdkSources.length > 0, 'Canonical artifact must identify its SDK sources');
   return {codec, wasm, methods, sdkSources, moduleHash: sha256(wasm),

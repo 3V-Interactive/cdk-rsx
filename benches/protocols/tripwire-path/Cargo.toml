@@ -23,8 +23,8 @@ wire = []
 tripwire = []
 
 [dependencies]
-cdk-rsx = { path = "../../../cdk-rsx/ver1/crates/cdk-rsx" }
-cdk-rsx-store = { path = "../../../cdk-rsx/ver1/crates/cdk-rsx-store" }
+cdk-rsx = { path = "../../../cdk-rsx/crates/cdk-rsx" }
+cdk-rsx-store = { path = "../../../cdk-rsx/crates/cdk-rsx-store" }
 serde = { version = "1", features = ["derive"] }
 serde_bytes = "0.11"
 

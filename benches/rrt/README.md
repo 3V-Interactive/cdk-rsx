@@ -25,8 +25,8 @@ python3 benches/rrt/tools/build.py \
 python3 benches/rrt/tools/run.py --artifact benches/rrt/tmp/build \
   --output benches/rrt/tmp/heavy16
 node benches/rrt/tools/lifecycle.mjs \
-  --artifact="$PWD/bench/rrt/tmp/build" \
-  --output="$PWD/bench/rrt/tmp/lifecycle"
+  --artifact="$PWD/benches/rrt/tmp/build" \
+  --output="$PWD/benches/rrt/tmp/lifecycle"
 ```
 
 Use fresh artifact and result directories. The canonical builder pins the local
@@ -34,7 +34,13 @@ compiler, locked offline dependency graph, exact source archive, fresh native
 Wire descriptor, typed-root transform and final Wire/export checks. The RRT
 packager builds the actual typed block verifier and pins its executable, the
 PocketIC binary and all canonical outputs. `benches/rrt/tools/package.py` can finish an
-existing canonical SDK artifact without recompiling its canister.
+existing canonical SDK artifact without recompiling its canister. Generated Wire
+modules belong to the artifact (`wire-runtime/` by default), or an explicitly
+selected absolute `CDK_RSX_WIRE_RUNTIME` location owned by that run. The manifest
+pins the module and codec; the canonical run and lifecycle commands select them
+automatically. For direct host/profile entry points, export
+`CDK_RSX_WIRE_RUNTIME` to the selected manifest's `wireRuntime.module.path` before
+launching Node or Bun. Parallel runs must own separate runtime directories.
 
 [`tools/run.py`](tools/run.py) fixes the qualification workload at sixteen same-subnet canisters,
 thirty 600 ms arrival rounds, 1,000 roots/second, batch 1024/1.9 MB, a 500M
@@ -112,5 +118,5 @@ npm --prefix benches/rrt test
 ```
 
 Reactor, Rechain, Takt, Takt derive/generation and the DCID helper live
-in the [CDK workspace](../../cdk-rsx/ver1/Cargo.toml). Chat and lifecycle probes
+in the [CDK workspace](../../cdk-rsx/Cargo.toml). Chat and lifecycle probes
 are [test fixtures](../../tests/README.md).

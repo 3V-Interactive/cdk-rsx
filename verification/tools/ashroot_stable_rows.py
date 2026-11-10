@@ -20,7 +20,7 @@ import generated_owners as lower
 from rust_source import complete_item
 ROOT = kani.ROOT
 SDK = lower.SDK
-ASH = ROOT / 'cdk-rsx/ver1/crates/cdk-rsx-ashroot'
+ASH = ROOT / 'cdk-rsx/crates/cdk-rsx-ashroot'
 STABLE=ASH/'src/backend/stable.rs'
 BACKEND=ASH/'src/backend/mod.rs'
 PROOFS = ROOT / 'verification/proofs/ashroot-stable-rows'
@@ -316,7 +316,7 @@ NATIVE_SCOPE=('Three finite actual full Ashroot Hylix Map/Store/Arena integratio
 NATIVE_SENTINEL='ASHROOT_STABLE_ROWS_NATIVE_PASS 5 finite ownership histories; post-approval failure fatal and quarantined\n'
 
 def native_sources():
-    return list(dict.fromkeys([*sources(),*[ROOT/name for name in kani.git(ROOT,'ls-files','cdk-rsx/ver1/crates/cdk-rsx-ashroot').splitlines()]]))
+    return list(dict.fromkeys([*sources(),*[ROOT/name for name in kani.git(ROOT,'ls-files','cdk-rsx/crates/cdk-rsx-ashroot').splitlines()]]))
 
 def native_files():
     source,_=context()

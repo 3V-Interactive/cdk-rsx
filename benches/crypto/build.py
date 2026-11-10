@@ -17,7 +17,7 @@ import tomllib
 
 BENCH = Path(__file__).resolve().parent
 REPOSITORY = BENCH.parents[1]
-CRYPTO = REPOSITORY / "cdk-rsx/ver1/crates/crypto"
+CRYPTO = REPOSITORY / "cdk-rsx/crates/crypto"
 TARGET = "wasm64-unknown-unknown"
 NAME = "crypto-bench"
 PACKAGE = "cdk-rsx-crypto-bench"
@@ -177,7 +177,7 @@ def plan(args, environ: dict[str, str] | None = None) -> dict:
         raise ValueError("--out-dir is required for a build")
     if output is not None and (output.exists() or output.is_symlink()):
         raise ValueError(f"artifact directory already exists: {output}; choose a fresh --out-dir")
-    sdk = REPOSITORY / "cdk-rsx/ver1"
+    sdk = REPOSITORY / "cdk-rsx"
     canonical = sdk / "tools/build-app.py"
     if not canonical.is_file():
         raise ValueError(f"canonical SDK builder is missing: {canonical}; restore the tracked CDK source")

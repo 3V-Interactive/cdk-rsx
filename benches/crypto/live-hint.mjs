@@ -38,7 +38,7 @@ export async function main(argv = process.argv.slice(2)) {
   const rows = [], diagnostics = [];
   let session;
   try {
-    const corpusPath = resolve(HERE, '../../cdk-rsx/ver1/crates/crypto/secp256k1/tests/vectors/independent-ecdsa.csv');
+    const corpusPath = resolve(HERE, '../../cdk-rsx/crates/crypto/secp256k1/tests/vectors/independent-ecdsa.csv');
     const corpus = await readFile(corpusPath), selected = vectors(corpus.toString(), Number(opt.count));
     const sourceNames = ['live-hint.mjs', 'live-hint-vectors.mjs', 'profile.mjs', 'artifacts.mjs',
       '../../tests/pocketic/wire-client.mjs', '../minima-graph/measurement.mjs',

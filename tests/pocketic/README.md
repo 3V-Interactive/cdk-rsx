@@ -1,11 +1,26 @@
 # PocketIC host tools
 
-Install the committed dependency lock from the Newstack factory root:
+Use the root runner's [host suite](../../docs/testing.md) for isolated current-code
+checks. For direct Node commands, install the committed dependency lock from the
+repository root:
 
 ```sh
 npm ci --ignore-scripts --prefix tests/pocketic
+```
+
+Direct Wire-client tests also need the generated runtime. Use a current
+canonical build's host tool to prepare it first:
+
+```sh
+python3 cdk-rsx/tools/wire_runtime.py \
+  --wasm-tool /absolute/current-artifacts/app.wasm-tool \
+  --out-dir tests/pocketic/.generated
 npm --prefix tests/pocketic test
 ```
+
+`CDK_RSX_WIRE_RUNTIME` may instead select an absolute generated runtime module;
+the root runner uses this option to keep concurrent runs separate. The adapter
+never builds a missing runtime implicitly.
 
 This package pins `@dfinity/pic` 0.16.1 and `@icp-sdk/core` 6.1.0 without
 application dependencies. It owns PocketIC sessions, single-submission ticks,

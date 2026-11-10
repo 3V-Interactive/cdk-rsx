@@ -18,7 +18,7 @@ import run_receipt
 from rust_source import complete_item
 
 ROOT=kani.ROOT
-SDK=ROOT/'cdk-rsx/ver1/crates'
+SDK=ROOT/'cdk-rsx/crates'
 WORKING=SDK/'cdk-rsx-engine-hylix/src/working_set.rs'
 CONTEXT=WORKING.with_name('context.rs')
 ARENA=WORKING.with_name('arena.rs')
@@ -54,7 +54,7 @@ def register():
 def inputs():
     helpers=[p for p in (ROOT/'verification/tools').iterdir() if p.is_file() and p.suffix in ('.py','.toml','.nix','.patch')]
     return list(dict.fromkeys([WORKING,CONTEXT,ARENA,*COMPONENTS,*sorted(PROOFS.glob('*.rs')),NATIVE,MANIFEST,
-        *helpers,ROOT/'cdk-rsx/ver1/rust-toolchain.toml']))
+        *helpers,ROOT/'cdk-rsx/rust-toolchain.toml']))
 
 
 def snapshot():return {str(p.relative_to(ROOT)):kani.sha(p) for p in inputs()}

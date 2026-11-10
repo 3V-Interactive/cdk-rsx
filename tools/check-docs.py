@@ -42,8 +42,8 @@ def current_paths():
     )]
     paths.extend(maintained_markdown(ROOT / "docs"))
     sdk = ROOT / "cdk-rsx"
-    paths.extend(sdk / name for name in ("README.md", "AGENTS.md", "ver1/README.md"))
-    for directory in ("ver1/crates", "ver1/tools"):
+    paths.extend(sdk / name for name in ("README.md", "AGENTS.md"))
+    for directory in ("crates", "tools"):
         paths.extend(maintained_markdown(sdk / directory))
     paths.extend(ROOT / "verification" / name for name in ("README.md", "AGENTS.md"))
     paths.extend(maintained_markdown(ROOT / "verification/docs"))

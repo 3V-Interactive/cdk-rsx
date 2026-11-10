@@ -5,7 +5,7 @@ import {schnorr} from '../../tests/pocketic/node_modules/@noble/curves/secp256k1
 import {BACKENDS, HINTS, PATTERNS, ORDER, FIELD, makeCorpus, validateCorpus, records, applicable, validateReply} from './schnorr-wire-vectors.mjs';
 
 test('installed independent signer accepts the official BIP340 vectors', async () => {
-  const csv = await readFile(new URL('../../cdk-rsx/ver1/crates/crypto/batch/tests/vectors/bip340.csv', import.meta.url), 'utf8');
+  const csv = await readFile(new URL('../../cdk-rsx/crates/crypto/batch/tests/vectors/bip340.csv', import.meta.url), 'utf8');
   let checked = 0;
   for (const line of csv.trim().split('\n').slice(1)) {
     const row = line.split(',');

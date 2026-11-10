@@ -47,14 +47,14 @@ fn prepare(p: &Params, mode: Mode, backend: Backend) -> Result<Box<dyn Operation
         if p.message_len != 256 {
             return Err("distinct RSA fixtures require message_len=256".into());
         }
-        include_bytes!("../../../../cdk-rsx/ver1/crates/crypto/rsa/fixtures/cohort.bin")
+        include_bytes!("../../../../cdk-rsx/crates/crypto/rsa/fixtures/cohort.bin")
     } else {
         match p.message_len {
-            32 => include_bytes!("../../../../cdk-rsx/ver1/crates/crypto/rsa/fixtures/repeated-32.bin"),
-            128 => include_bytes!("../../../../cdk-rsx/ver1/crates/crypto/rsa/fixtures/repeated-128.bin"),
-            256 => include_bytes!("../../../../cdk-rsx/ver1/crates/crypto/rsa/fixtures/repeated-256.bin"),
-            512 => include_bytes!("../../../../cdk-rsx/ver1/crates/crypto/rsa/fixtures/repeated-512.bin"),
-            2048 => include_bytes!("../../../../cdk-rsx/ver1/crates/crypto/rsa/fixtures/repeated-2048.bin"),
+            32 => include_bytes!("../../../../cdk-rsx/crates/crypto/rsa/fixtures/repeated-32.bin"),
+            128 => include_bytes!("../../../../cdk-rsx/crates/crypto/rsa/fixtures/repeated-128.bin"),
+            256 => include_bytes!("../../../../cdk-rsx/crates/crypto/rsa/fixtures/repeated-256.bin"),
+            512 => include_bytes!("../../../../cdk-rsx/crates/crypto/rsa/fixtures/repeated-512.bin"),
+            2048 => include_bytes!("../../../../cdk-rsx/crates/crypto/rsa/fixtures/repeated-2048.bin"),
             _ => {
                 return Err(
                     "repeated RSA fixtures support32/128/256/512/2048-byte messages".into(),

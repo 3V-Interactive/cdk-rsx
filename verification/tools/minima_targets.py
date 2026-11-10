@@ -24,23 +24,30 @@ import target_configs
 
 ROOT = kani.ROOT
 SDK = ROOT / 'cdk-rsx'
-PATHS = ('ver1/crates/cdk-rsx-engine-minima/src/storage.rs',
-         'ver1/crates/cdk-rsx-engine-minima/src/lib.rs',
-         'ver1/crates/cdk-rsx-platform/src/memory/error.rs')
+PATHS = ('crates/cdk-rsx-engine-minima/src/storage.rs',
+         'crates/cdk-rsx-engine-minima/src/lib.rs',
+         'crates/cdk-rsx-platform/src/memory/error.rs')
 PROOF = ROOT / 'verification/proofs/minima/targets/owner.rs'
 HOST = Path(__file__).with_name('minima_target.mjs')
 
 
 def sdk_source(revision):
     commit = kani.git(SDK, 'rev-parse', revision + '^{commit}')
-    unified = subprocess.run(['git', '-C', str(SDK), 'cat-file', '-e',
-        commit + ':cdk-rsx/ver1/Cargo.toml'], stdout=subprocess.DEVNULL,
-        stderr=subprocess.DEVNULL).returncode == 0
-    prefix = 'cdk-rsx/' if unified else ''
-    tree = kani.git(SDK, 'rev-parse', commit + (':cdk-rsx' if unified else '^{tree}'))
+    # Read each revision at its original source path. Historical SDK commits
+    # predate both the unified repository and the removal of ver1/.
+    for prefix in ('cdk-rsx/', 'cdk-rsx/ver1/', 'ver1/', ''):
+        found = subprocess.run(['git', '-C', str(SDK), 'cat-file', '-e',
+            commit + ':' + prefix + 'Cargo.toml'], stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL).returncode == 0
+        if found:
+            break
+    else:
+        raise RuntimeError('Evaluated revision has no SDK Cargo workspace')
+    tree = kani.git(SDK, 'rev-parse', commit + (':cdk-rsx'
+        if prefix.startswith('cdk-rsx/') else '^{tree}'))
     blobs = {name: subprocess.check_output(['git', '-C', str(SDK), 'show', commit + ':' + prefix + name])
              for name in PATHS}
-    record = {'commit': commit, 'tree': tree,
+    record = {'commit': commit, 'tree': tree, 'pathPrefix': prefix,
         'blobs': {name: hashlib.sha256(value).hexdigest() for name, value in blobs.items()}}
     return record, blobs
 

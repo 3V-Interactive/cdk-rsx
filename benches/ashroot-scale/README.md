@@ -66,8 +66,8 @@ is separate evidence and is not this generation's upgrade source.
 ```sh
 source tools/env.sh
 export CARGO_HOME="$HOME/.cargo"
-export CARGO_TARGET_DIR="$PWD/bench/tmp/scale-native"
-export TMPDIR="$PWD/bench/tmp/scale-temp"
+export CARGO_TARGET_DIR="$PWD/benches/tmp/scale-native"
+export TMPDIR="$PWD/benches/tmp/scale-temp"
 mkdir -p "$TMPDIR"
 python3 benches/ashroot-scale/generate.py --check
 # opt0 is a native semantic screen, not a performance measurement.
@@ -101,7 +101,7 @@ changes artifact verification, upgrade admission or those gates.
 
 An unrun matrix cell is not a capacity, engine or migration claim. Normal
 application ownership and authoring rules remain in
-[Ashroot's conventions](../../cdk-rsx/ver1/crates/cdk-rsx-ashroot/docs/convention.md).
+[Ashroot's conventions](../../cdk-rsx/crates/cdk-rsx-ashroot/docs/convention.md).
 
 
 The maintained IC calibration runner consumes a canonical `matrix.json` receipt

@@ -162,7 +162,7 @@ def input_paths(extra=()):
     return [PRODUCT, Path(__file__), Path(kani.__file__), Path(kani.__file__).with_suffix('.toml'),
             Path(__file__).with_name('verus.py'), Path(__file__).with_name('verus.toml'),
             *kani.kani_obligations.INPUTS, *kani.kani_install.INPUTS,
-            ROOT / 'cdk-rsx/ver1/rust-toolchain.toml', PROOF_DIR / 'equality.rs',
+            ROOT / 'cdk-rsx/rust-toolchain.toml', PROOF_DIR / 'equality.rs',
             PROOF_DIR / 'equality_targets.rs', PROOF_DIR / 'option_equality.rs',
             PROOF_DIR / 'option_equality_targets.rs',
             *[ROOT / 'verification/proofs/page-pool/kani' / n for n in PRODUCERS],
@@ -202,7 +202,7 @@ def production_compiler():
     common = Path(kani.git(ROOT, 'rev-parse', '--git-common-dir'))
     if not common.is_absolute():
         common = ROOT / common
-    return common.resolve().parent / ('cdk-rsx/ver1/.rustup/toolchains/'
+    return common.resolve().parent / ('cdk-rsx/.rustup/toolchains/'
         'nightly-2026-10-15-x86_64-unknown-linux-gnu/bin/rustc')
 
 

@@ -11,7 +11,7 @@ import hashlib
 import json
 
 ROOT = Path(__file__).resolve().parents[4]
-VECTORS = ROOT / "cdk-rsx/ver1/crates/crypto/mlkem/tests/vectors"
+VECTORS = ROOT / "cdk-rsx/crates/crypto/mlkem/tests/vectors"
 DEST = Path(__file__).resolve().parents[1] / "src/mlkem_simd"
 
 
@@ -21,7 +21,7 @@ def main():
     args = parser.parse_args()
     documents = {name: json.loads((VECTORS / f"{name}.json").read_text())
                  for name in ("keygen", "encap-decap")}
-    provenance = json.loads((ROOT / "cdk-rsx/ver1/crates/crypto/mlkem/PROVENANCE.json").read_text())
+    provenance = json.loads((ROOT / "cdk-rsx/crates/crypto/mlkem/PROVENANCE.json").read_text())
     all_bytes = bytearray()
     selected = []
     for parameter, public_len, secret_len, ciphertext_len in [(512, 800, 1632, 768), (768, 1184, 2400, 1088)]:
@@ -78,7 +78,7 @@ def main():
                 "static_payload_bytes": len(all_bytes), "payload_sha256": hashlib.sha256(all_bytes).hexdigest(),
                 "generator": "benches/crypto/cases/tools/generate-mlkem-simd-kat.py",
                 "generation_uses_candidate_arithmetic": False,
-                "upstream_sources": {name: {"local_file": f"cdk-rsx/ver1/crates/crypto/mlkem/tests/vectors/{name}.json",
+                "upstream_sources": {name: {"local_file": f"cdk-rsx/crates/crypto/mlkem/tests/vectors/{name}.json",
                                             "local_sha256": hashlib.sha256((VECTORS / f"{name}.json").read_bytes()).hexdigest(),
                                             "vector_metadata": {key: documents[name][key] for key in ("algorithm", "mode", "revision", "vsId", "isSample")},
                                             "published_provenance": provenance["files"][f"tests/vectors/{name}.json"]} for name in documents},

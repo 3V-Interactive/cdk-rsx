@@ -142,9 +142,9 @@ def discover(root, configuration):
                               dependencies=["prepare:wire-runtime"] if node else []))
     if any(task.node for task in tasks):
         tasks.append(Task("prepare:wire-runtime", "host", [
-            ["cargo", "build", "--manifest-path", "cdk-rsx/ver1/Cargo.toml", "--package",
+            ["cargo", "build", "--manifest-path", "cdk-rsx/Cargo.toml", "--package",
              "cdk-rsx-wasm", "--bin", "cdk-rsx-wasm", "--locked", "--offline"],
-            ["python3", "cdk-rsx/ver1/tools/wire_runtime.py", "--wasm-tool",
+            ["python3", "cdk-rsx/tools/wire_runtime.py", "--wasm-tool",
              "{target}/{host}/debug/cdk-rsx-wasm", "--out-dir", "{run}/wire-runtime"]], rust=True, node=True))
     identifiers = [task.id for task in tasks]
     if len(identifiers) != len(set(identifiers)):
@@ -259,8 +259,8 @@ def pinned_environment(root, output):
                              "test-environment", str(root / "tools/env.sh")],
                             cwd=root, env=base, capture_output=True, check=True, timeout=30)
     env = dict(entry.split("=", 1) for entry in result.stdout.decode().split("\0") if entry)
-    if not env.get("RUSTC") or not Path(env["RUSTC"]).is_relative_to((root / "cdk-rsx/ver1/.rustup").resolve()):
-        raise ValueError("Pinned SDK compiler is unavailable; run bash cdk-rsx/ver1/tools/wasm-retain/setup.sh")
+    if not env.get("RUSTC") or not Path(env["RUSTC"]).is_relative_to((root / "cdk-rsx/.rustup").resolve()):
+        raise ValueError("Pinned SDK compiler is unavailable; run bash cdk-rsx/tools/wasm-retain/setup.sh")
     return env
 
 
@@ -711,7 +711,7 @@ def main(argv=None):
                   "selection": {key: getattr(arguments, key) for key in ("all", "suite", "crate", "task", "changed", "shard")},
                   "settings": {"jobs": arguments.jobs, "testThreads": arguments.test_threads, "buildJobs": arguments.build_jobs},
                   "scope": "Registered tests only. Native, authoring and lifecycle tasks are separate; proof campaigns and performance measurements are not inferred."}
-        cargo_home = (arguments.cargo_home or Path(os.environ.get("CARGO_HOME", ROOT / "cdk-rsx/ver1/.cargo-home"))).resolve()
+        cargo_home = (arguments.cargo_home or Path(os.environ.get("CARGO_HOME", ROOT / "cdk-rsx/.cargo-home"))).resolve()
         if cargo_home == output or cargo_home.is_relative_to(output):
             raise ValueError("Dependency cache seed must be outside the fresh run output")
         runner = Runner(ROOT, output, jobs=arguments.jobs, test_threads=arguments.test_threads,

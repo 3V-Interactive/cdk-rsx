@@ -63,7 +63,7 @@ Install the SDK's pinned compiler once per checkout, following
 rejects a missing pinned compiler instead of using a system compiler.
 
 ```sh
-bash cdk-rsx/ver1/tools/wasm-retain/setup.sh
+bash cdk-rsx/tools/wasm-retain/setup.sh
 source tools/env.sh
 ```
 
@@ -77,7 +77,7 @@ available. It does not write the seed cache.
 export CARGO_HOME="$PWD/tmp/dependencies"
 export CARGO_TARGET_DIR="$PWD/tmp/dependency-setup-target"
 source tools/env.sh
-cargo fetch --locked --manifest-path cdk-rsx/ver1/Cargo.toml
+cargo fetch --locked --manifest-path cdk-rsx/Cargo.toml
 cargo fetch --locked --manifest-path tests/Cargo.toml
 python3 tools/test.py run --suite native --cargo-home "$CARGO_HOME" --jobs 4
 ```
@@ -198,8 +198,14 @@ stable native/authoring shards. `--shard INDEX/TOTAL` partitions task IDs determ
 and restores prerequisite closure. All native packages, including grouped
 crypto/compression crates, participate without editing a separate CI package
 list. Each job uploads JSON, summaries and failure logs, and a newer push cancels
-superseded runs. Opt-in IC, fuzz, proof-tool and performance qualification is
-selected according to the change.
+superseded runs.
+
+The separate [PR benchmark workflow](ci-benchmarks.md) runs matched base/head
+Heavy16 plus bounded crypto, compression and Minima graph screens. It publishes
+instruction, memory, latency and Wasm comparisons in the job summary and an
+updated PR comment. The benchmark guide owns the exact workloads, thresholds,
+server pin and reproduction commands. Other IC lifecycle, fuzz, proof-tool and
+full performance qualification remain separate selections according to the change.
 
 Keep crate-specific testing obligations beside the crate. The
 [SDK test inventory](sdk-testing.md), [crate map](crates.md) and

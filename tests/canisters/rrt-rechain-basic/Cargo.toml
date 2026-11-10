@@ -14,6 +14,6 @@ cdk-rsx-store.workspace = true
 cdk-rsx-collections.workspace = true
 cdk-rsx-rechain.workspace = true
 cdk-rsx-reactor.workspace = true
-cdk-rsx-dcid = {path = "../../../cdk-rsx/ver1/crates/cdk-rsx-dcid"}
+cdk-rsx-dcid = {path = "../../../cdk-rsx/crates/cdk-rsx-dcid"}
 serde.workspace = true
 num-bigint = "0.4"

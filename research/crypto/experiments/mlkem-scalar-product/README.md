@@ -1,6 +1,6 @@
 This candidate retains the final [FIPS 203](https://csrc.nist.gov/pubs/fips/203/final)
 byte contracts and the checked `fips203=0.5.0` arithmetic. Its source identity,
-upstream file hashes, licenses and local changes are in [PROVENANCE](../../../../cdk-rsx/ver1/crates/crypto/mlkem/PROVENANCE.json).
+upstream file hashes, licenses and local changes are in [PROVENANCE](../../../../cdk-rsx/crates/crypto/mlkem/PROVENANCE.json).
 IC instruction costs and compiled-Wasm constant-time behavior remain unqualified.
 
 The polynomial base product computes `a0*b0 + a1*b1*gamma` modulo 3329. Instead
@@ -48,9 +48,9 @@ its embedded public-key encoding for the same coefficient validation rather
 than constructing a temporary public key. The encoded-byte contract and key
 acceptance checks are unchanged.
 
-[Vector tests](../../../../cdk-rsx/ver1/crates/crypto/mlkem/tests/vectors.rs) run every supported NIST group through both
+[Vector tests](../../../../cdk-rsx/crates/crypto/mlkem/tests/vectors.rs) run every supported NIST group through both
 encoded and expanded key paths, including expected implicit-rejection outputs.
-[Differential tests](../../../../cdk-rsx/ver1/crates/crypto/mlkem/tests/differential.rs) compare 32 distinct cohorts per
+[Differential tests](../../../../cdk-rsx/crates/crypto/mlkem/tests/differential.rs) compare 32 distinct cohorts per
 parameter set against the untouched registry pin, including arbitrary and
 corrupted ciphertexts, import mutations and a noncanonical value in every public
 coefficient position. Invalid ciphertexts continue to return the exact fallback

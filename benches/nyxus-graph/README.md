@@ -1,6 +1,6 @@
 # Native Nyxus useful graph work
 
-The [shared graph guide](../../cdk-rsx/ver1/crates/cdk-rsx-graph/docs/guide.md) owns application usage and API
+The [shared graph guide](../../cdk-rsx/crates/cdk-rsx-graph/docs/guide.md) owns application usage and API
 scope. This fixture documents its workload and qualification commands.
 
 This standalone wasm64 fixture owns a `NyxusGraph` in a private lab memory beneath
@@ -50,13 +50,13 @@ nodes; they are explicitly partial. The IC's observed heap regions remain a
 separate complete-execution metric.
 
 Build primary and `reject-contract` companions through the pinned canonical
-builder, offline and locked, while holding the agreed shared target lease.
+builder, offline and locked, using an exclusively owned target and cache.
 
 ```sh
 source tools/env.sh
-python3 cdk-rsx/ver1/tools/build-app.py --manifest-path benches/nyxus-graph/Cargo.toml \
+python3 cdk-rsx/tools/build-app.py --manifest-path benches/nyxus-graph/Cargo.toml \
   --out-dir /absolute/new/primary --offline --locked
-python3 cdk-rsx/ver1/tools/build-app.py --manifest-path benches/nyxus-graph/Cargo.toml \
+python3 cdk-rsx/tools/build-app.py --manifest-path benches/nyxus-graph/Cargo.toml \
   --out-dir /absolute/new/reject --features reject-contract --offline --locked
 node --test benches/nyxus-graph/oracles.test.mjs benches/minima-graph/artifacts.test.mjs
 node benches/nyxus-graph/run.mjs --artifact /absolute/primary \

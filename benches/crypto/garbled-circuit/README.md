@@ -1,7 +1,7 @@
 # Portable garbled-circuit function benchmark
 
 This dedicated canister measures the reusable
-[garbled-circuit function core](../../../cdk-rsx/ver1/crates/crypto/garbled-circuit), using the canonical
+[garbled-circuit function core](../../../cdk-rsx/crates/crypto/garbled-circuit), using the canonical
 wasm64 typed-root SDK startup and the existing factory PocketIC helpers. It has
 no game, application, secret-storage contract or two-party network protocol.
 Fixtures are transient and disappear on restoration.
@@ -14,7 +14,7 @@ target exclusively; the script never chooses a shared target for the caller.
 source tools/env.sh
 npm ci --ignore-scripts --prefix tests/pocketic
 cargo fetch --manifest-path benches/crypto/Cargo.toml --locked
-cargo fetch --manifest-path cdk-rsx/ver1/crates/crypto/vendor/blake3/Cargo.toml --locked
+cargo fetch --manifest-path cdk-rsx/crates/crypto/vendor/blake3/Cargo.toml --locked
 GC_PRG_VARIANTS='control selected' CARGO_TARGET_DIR=/absolute/exclusive/gc-target \
   bash benches/crypto/garbled-circuit/run.sh \
   /absolute/fresh/gc-run \
@@ -153,7 +153,7 @@ the independent scalar full-byte XOF corpus qualifies the SIMD/XOF4 transport
 paths. Earlier frozen scalar result files retain their original checksums; new
 cost comparisons require fresh matched scalar and optional-feature artifacts.
 
-The new [`cdk-rsx-crypto-prg`](../../../cdk-rsx/ver1/crates/crypto/prg) profiles are independent
+The new [`cdk-rsx-crypto-prg`](../../../cdk-rsx/crates/crypto/prg) profiles are independent
 application PRGs. `game-prg-chacha8-v1`, `game-prg-chacha12-v1` and
 `control-prg-chacha20-v1` each derive one session key with its own explicit
 BLAKE3 context, then use `LE64(query) || purpose || [0;3]` as the IETF nonce.
@@ -175,7 +175,7 @@ fill must reject atomically with the original bytes and position intact. Native
 JSON preserves query/position values as decimal strings; the host compares every
 returned byte, canary, verdict and final position before cost capture.
 
-The [`cdk-rsx-crypto-aes`](../../../cdk-rsx/ver1/crates/crypto/aes) direct cases use profile
+The [`cdk-rsx-crypto-aes`](../../../cdk-rsx/crates/crypto/aes) direct cases use profile
 `rustcrypto-aes128-fixslice32-v1` with a separately staged general key. `aes32-block`
 uses one real block and the backend's one zero dummy lane; `aes32-pair` processes
 two real blocks in one pair; `aes32-four` processes four real blocks in two pairs.

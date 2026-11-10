@@ -35,7 +35,10 @@ async function sources() {
     '../minima-graph/measurement.mjs', '../minima/measurement.mjs',
     '../minima/pic-http.mjs', '../minima-graph/artifacts.mjs',
     '../minima-papers/profile.mjs', '../../tests/pocketic/wire-client.mjs',
-    '../../cdk-rsx/ver1/tools/wasm-symbolize.py', '../../tests/pocketic/package-lock.json'];
+    '../../tests/pocketic/wire-runtime.mjs',
+    '../../cdk-rsx/tools/wasm-symbolize.py', '../../tests/pocketic/package-lock.json'];
+  const runtime = process.env.CDK_RSX_WIRE_RUNTIME || resolve(ROOT, 'tests/pocketic/.generated/wire-runtime.mjs');
+  files.push(runtime, join(dirname(runtime), 'wire-codec.mjs'));
   const hashes = Object.fromEntries(await Promise.all(files.map(async name => {
     const path = resolve(HERE, name), bytes = await readFile(path);
     return [name, {path, bytes: bytes.length, sha256: sha(bytes)}];

@@ -14,8 +14,8 @@ match-probe = []
 crate-type = ["cdylib", "rlib"]
 
 [dependencies]
-cdk-rsx = { path = "../../../cdk-rsx/ver1/crates/cdk-rsx" }
-cdk-rsx-store = { path = "../../../cdk-rsx/ver1/crates/cdk-rsx-store" }
-cdk-rsx-platform = { path = "../../../cdk-rsx/ver1/crates/cdk-rsx-platform" }
-cdk-rsx-compression-lz4 = { path = "../../../cdk-rsx/ver1/crates/compression/lz4" }
+cdk-rsx = { path = "../../../cdk-rsx/crates/cdk-rsx" }
+cdk-rsx-store = { path = "../../../cdk-rsx/crates/cdk-rsx-store" }
+cdk-rsx-platform = { path = "../../../cdk-rsx/crates/cdk-rsx-platform" }
+cdk-rsx-compression-lz4 = { path = "../../../cdk-rsx/crates/compression/lz4" }
 flate2 = { version = "=1.1.10", default-features = false, features = ["rust_backend"] }

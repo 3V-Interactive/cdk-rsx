@@ -14,7 +14,7 @@ Dedicated private-computation fixtures have separate matrices and timing scopes:
 | GC gates, equality, AES and PRGs | [GC benchmark](garbled-circuit/README.md) | [Round5 qualification](../../research/crypto/benchmarks/2026-10-31-garbled-circuit-round5.md); [round5 report generator](garbled-circuit/report_round5.py) |
 | Private 2D proximity R1/R2/R4 circuit stages | [Proximity benchmark](private-proximity/README.md) | [Stage qualification](../../research/crypto/benchmarks/2026-10-31-private-proximity.md); [proximity report generator](private-proximity/report.py); actual N1/N100 with generic Equality8 controls |
 | Static private LOS circuit stages | [LOS benchmark](private-los/README.md) | [Stage qualification](../../research/crypto/benchmarks/2026-10-31-private-los.md); [LOS report generator](private-los/report.py) |
-| Pinned malicious OT reference | [OT reproduction](garbled-circuit/ot-reference/README.md) | [Backend status](../../cdk-rsx/ver1/crates/crypto/garbled-circuit/crypto-profile.json); [receipt summarizer](garbled-circuit/ot-reference/summarize_receipts.py) |
+| Pinned malicious OT reference | [OT reproduction](garbled-circuit/ot-reference/README.md) | [Backend status](../../cdk-rsx/crates/crypto/garbled-circuit/crypto-profile.json); [receipt summarizer](garbled-circuit/ot-reference/summarize_receipts.py) |
 
 GC, proximity and LOS fixtures measure circuit functions; IC OT and full private protocols remain
 blocked. The standalone OT reference reports Wasmtime fuel, separately from IC
@@ -36,7 +36,7 @@ export TMPDIR="$PWD/playground/crypto-temp"
 source tools/env.sh
 cargo test --manifest-path benches/crypto/Cargo.toml --workspace --locked --offline
 node --test benches/crypto/*.test.mjs
-python3 cdk-rsx/ver1/tools/build-app.py \
+python3 cdk-rsx/tools/build-app.py \
   --manifest-path benches/crypto/Cargo.toml --package cdk-rsx-crypto-bench \
   --name crypto-bench --out-dir "$PWD/playground/crypto-artifact-001" \
   --debug-artifacts --offline --locked
@@ -183,7 +183,7 @@ as unavailable, while the complete charge ledger remains usable. Resolve an
 archived trace independently with:
 
 ```sh
-python3 cdk-rsx/ver1/tools/wasm-symbolize.py \
+python3 cdk-rsx/tools/wasm-symbolize.py \
   --artifact /absolute/crypto-bench.manifest.json \
   --trace /absolute/trace.json.gz --output /absolute/source-profile.json
 ```
@@ -195,7 +195,7 @@ Setup rejections, traps, limit failures and failed checks remain explicit rows.
 An incomplete trace stops the run and preserves its bytes. `PARTIAL` results
 exit nonzero; they cannot qualify the unmeasured matrix cells. See
 [measurement notes](../../research/crypto/measurement.md) for binary identity and charging
-geometry; [TODO](../../cdk-rsx/ver1/crates/crypto/TODO.md) records qualification status.
+geometry; [TODO](../../cdk-rsx/crates/crypto/TODO.md) records qualification status.
 
 The primary ECDSA workload receives 100 public keys, signatures and hints in
 the same update, including validation and temporary preparation. It must not

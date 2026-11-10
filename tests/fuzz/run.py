@@ -43,7 +43,7 @@ def cargo(env):
 
 def cached_archives(env):
     """Copy immutable cached archives; never let Cargo write another checkout's cache."""
-    caches = [REPOSITORY / "cdk-rsx/ver1/.cargo-home", Path.home() / ".cargo",
+    caches = [REPOSITORY / "cdk-rsx/.cargo-home", Path.home() / ".cargo",
               REPOSITORY / "verification/tmp/product-cargo-home"]
     lock = tomllib.loads((ROOT / "Cargo.lock").read_text())
     for package in lock["package"]:

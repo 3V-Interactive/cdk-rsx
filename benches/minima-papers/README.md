@@ -59,11 +59,11 @@ these are the three artifacts required by the runner:
 
 ```sh
 source tools/env.sh
-python3 cdk-rsx/ver1/tools/build-app.py --manifest-path benches/minima-papers/Cargo.toml \
+python3 cdk-rsx/tools/build-app.py --manifest-path benches/minima-papers/Cargo.toml \
   --out-dir /absolute/new/good --offline --locked
-python3 cdk-rsx/ver1/tools/build-app.py --manifest-path benches/minima-papers/Cargo.toml \
+python3 cdk-rsx/tools/build-app.py --manifest-path benches/minima-papers/Cargo.toml \
   --out-dir /absolute/new/reject --features reject-contract --offline --locked
-python3 cdk-rsx/ver1/tools/build-app.py --manifest-path benches/minima-papers/Cargo.toml \
+python3 cdk-rsx/tools/build-app.py --manifest-path benches/minima-papers/Cargo.toml \
   --out-dir /absolute/new/io --features io-counts --offline --locked
 cargo test --manifest-path benches/minima-papers/Cargo.toml --offline --locked -j8
 node --test benches/minima-papers/*.test.mjs
@@ -81,11 +81,9 @@ actual canister rollback, KEEP, memory charges or throughput.
 Use the existing pinned measurement session/client infrastructure. This runner
 has its own artifact/interface validator because the original Minima runner
 expects a different actor interface; canonical receipts are still checked by
-`verifyBuild`. It never accesses the user-owned computation/memory document.
+`verifyBuild`.
 Install and KEEP submit the verified raw Wasm bytes, and the installed module
-hash must match the canonical raw-artifact hash. The initial `ic-v1` attempt
-stopped before workloads because a gzip submission hash was compared with the
-raw artifact hash; its failure evidence is preserved separately.
+hash must match the canonical raw-artifact hash.
 
 ```sh
 node benches/minima-papers/run.mjs \
