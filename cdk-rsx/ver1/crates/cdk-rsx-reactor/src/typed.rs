@@ -3,7 +3,7 @@ use crate::{
     Address, ReactorView,
     wire::{Context, Decision, Origin, SendError, WorkPriority},
 };
-use cdk_rsx_common::{Error, Result};
+use crate::{Error, Result};
 use serde::Serialize;
 use serde::de::DeserializeOwned;
 use std::marker::PhantomData;

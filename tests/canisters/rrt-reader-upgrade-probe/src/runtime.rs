@@ -1,6 +1,6 @@
 //! Explicit opt-in cold reader-upgrade lifecycle and retained transport host.
 use cdk_rsx::transient::{Reclaimable, ReclaimableKey, TransientRoot};
-use cdk_rsx_common::Result;
+use cdk_rsx_reactor::Result;
 use cdk_rsx_reactor::{
     Acknowledgement, Exchange, Priority, Reactor, Runtime,
     ic::{Host, PhysicalDisposition},

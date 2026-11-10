@@ -1,5 +1,5 @@
 #![allow(dead_code)]
-use cdk_rsx_common::Result;
+use cdk_rsx_reactor::Result;
 use cdk_rsx_store::{Actor, ChildSlot, MemoryKey, ModuleMemory, Scope, Store};
 use cdk_rsx_takt::{
     Engine, Runtime, RuntimeSettings, Settings,

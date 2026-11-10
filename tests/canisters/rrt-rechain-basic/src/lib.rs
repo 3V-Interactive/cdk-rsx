@@ -5,7 +5,7 @@ mod commands;
 mod counter;
 mod objects;
 pub mod root;
-use cdk_rsx_common::Result;
+use cdk_rsx_reactor::Result;
 fn route(
     app: &root::RootView<'_, cdk_rsx_store::Scope<'_>>,
     _: cdk_rsx_reactor::Context,
@@ -16,10 +16,10 @@ fn route(
         return Ok(cdk_rsx_reactor::Decision::Blocked);
     }
     let name: String = cdk_rsx::wire::decode(bytes, cdk_rsx_reactor::wire::PAYLOAD_LIMITS)
-        .map_err(|_| cdk_rsx_common::Error::InvalidInput("objects.create arguments"))?;
+        .map_err(|_| cdk_rsx_reactor::Error::InvalidInput("objects.create arguments"))?;
     let result = app.commands().create(name, cdk_rsx::api::time())?;
     let bytes = cdk_rsx::wire::encode(&result, cdk_rsx_reactor::wire::PAYLOAD_LIMITS)
-        .map_err(|_| cdk_rsx_common::Error::InvalidInput("objects.create reply"))?;
+        .map_err(|_| cdk_rsx_reactor::Error::InvalidInput("objects.create reply"))?;
     Ok(cdk_rsx_reactor::Decision::Reply(bytes))
 }
 #[cdk_rsx::update]

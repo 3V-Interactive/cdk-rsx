@@ -26,9 +26,9 @@ pub struct Command {
 #[derive(Clone, Copy, Debug)]
 pub struct NatRef<'a>(&'a [u8]);
 impl<'a> NatRef<'a> {
-    pub fn from_le_bytes(bytes: &'a [u8]) -> cdk_rsx_common::Result<Self> {
+    pub fn from_le_bytes(bytes: &'a [u8]) -> cdk_rsx_reactor::Result<Self> {
         if bytes.last() == Some(&0) {
-            return Err(cdk_rsx_common::Error::Codec("Tripwire Nat"));
+            return Err(cdk_rsx_reactor::Error::Codec("Tripwire Nat"));
         }
         Ok(Self(bytes))
     }

@@ -1,6 +1,6 @@
 //! Real owner-local workflow conversion followed by target engine execution.
 //! This native fixture does not admit a Wasm predecessor or relax KEEP gates.
-use cdk_rsx_common::Result;
+use cdk_rsx_reactor::Result;
 use cdk_rsx_store::{Actor, ChildSlot, MemoryKey, ModuleMemory, Store};
 use cdk_rsx_takt::{
     memory::{

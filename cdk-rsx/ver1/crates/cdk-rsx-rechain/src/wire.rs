@@ -6,7 +6,7 @@ use crate::{
     certification::{Publisher, Tip as PublishedTip},
 };
 use cdk_rsx::{Principal, wire::Nat};
-use cdk_rsx_common::Result;
+use cdk_rsx_reactor::Result;
 #[derive(Clone, Debug, cdk_rsx::WireType, serde::Deserialize, serde::Serialize)]
 pub struct TransactionRange {
     pub start: Nat,

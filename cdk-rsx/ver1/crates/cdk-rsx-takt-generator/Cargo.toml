@@ -15,7 +15,6 @@ name = "takt-gen"
 path = "src/main.rs"
 
 [dev-dependencies]
-cdk-rsx-common.workspace = true
 cdk-rsx-reactor.workspace = true
 cdk-rsx-takt.workspace = true
 cdk-rsx-store.workspace = true

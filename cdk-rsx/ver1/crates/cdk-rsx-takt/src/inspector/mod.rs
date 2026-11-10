@@ -4,9 +4,9 @@ mod wire;
 use crate::{
     EngineView, Failure, NodeSnapshot, PayloadContract, Phase, Snapshot, Status as EngineStatus,
 };
+use crate::{PayloadSize, Result};
 use cdk_rsx::Principal;
 use cdk_rsx::wire::{Int, Nat};
-use cdk_rsx_common::{PayloadSize, Result};
 use cdk_rsx_store::Access;
 pub use wire::*;
 

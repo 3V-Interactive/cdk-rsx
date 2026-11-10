@@ -4,7 +4,7 @@ use crate::{
     settings::ChainReadConfig,
 };
 use cdk_rsx::Principal;
-use cdk_rsx_common::{Error, Result};
+use cdk_rsx_reactor::{Error, Result};
 use cdk_rsx_store::{Detached, ModuleRef, Scope, binding::Memory as Binding};
 pub use current::Memory;
 pub use v1 as current;

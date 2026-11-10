@@ -7,7 +7,7 @@ mod observer;
 pub mod root;
 mod runtime;
 use cdk_rsx::{Principal, query, update};
-use cdk_rsx_common::Result;
+use cdk_rsx_reactor::Result;
 use serde::{Deserialize, Serialize};
 
 pub(crate) fn checked<T, E: std::fmt::Debug>(result: std::result::Result<T, E>) -> T {

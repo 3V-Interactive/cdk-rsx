@@ -1,7 +1,7 @@
 //! Fresh, explicit Tripwire record-header contract; no Wire bytes are nested.
 use super::*;
 use cdk_rsx::tripwire::Bytes;
-use cdk_rsx_common::tripwire::{self as codec, MAX_MESSAGE};
+use cdk_rsx_reactor::tripwire_codec::{self as codec, MAX_MESSAGE};
 
 #[cdk_rsx::tripwire::message]
 struct RecordHeaderMessage {
@@ -49,11 +49,11 @@ pub fn decode_header(input: &[u8]) -> Result<RecordHeader, String> {
     RecordHeaderMessage::with_slice(
         input,
         MAX_MESSAGE,
-        |v| -> cdk_rsx_common::Result<RecordHeader> {
+        |v| -> cdk_rsx_reactor::Result<RecordHeader> {
             let commitment = match v.commitment() {
                 0 => CommitmentMode::Public,
                 1 => CommitmentMode::Blinded,
-                _ => return Err(cdk_rsx_common::Error::Codec("record commitment")),
+                _ => return Err(cdk_rsx_reactor::Error::Codec("record commitment")),
             };
             Ok(RecordHeader {
                 format: v.format(),

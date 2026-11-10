@@ -6,7 +6,7 @@ macro_rules! fixture_memory {
  (@with_memory $first:ty; $memory:ty; $($extra:ident($extra_ty:ty),)*) => {
  pub mod memory {
  use cdk_rsx_collections::nyxus::NyxusData;
- use cdk_rsx_common::PayloadSize;
+ use cdk_rsx_takt::PayloadSize;
  pub type Start=u64;pub type Intermediate=u64;pub type First=$first;
  pub type Second=u64;pub type Result=u64;pub type Failure=u64;
  #[repr(C,u8)]#[derive(Clone,Debug,PartialEq,Eq,NyxusData,cdk_rsx_memory_abi::Tagged)]

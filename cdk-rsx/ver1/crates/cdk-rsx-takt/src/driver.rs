@@ -1,7 +1,7 @@
 //! Shared Reactor scheduling for typed workflows. Application code owns neither
 //! a reply queue nor an async launch cache; only short typed root callbacks.
+use crate::Result;
 use crate::{CallTicket, HandlerFuture, Key, Runtime};
-use cdk_rsx_common::Result;
 use cdk_rsx_reactor::{
     Address, WorkPriority,
     scheduler::{Lease, Readiness, Step},
@@ -30,7 +30,7 @@ pub trait Host: 'static {
     /// Cold upgrade check. Custom hosts must explicitly establish their own
     /// local-work persistence proof before opting into suspended upgrades.
     fn local_upgrade(&self, _scope: &ReadScope<'_>) -> Result<u32> {
-        Err(cdk_rsx_common::Error::InvalidInput(
+        Err(crate::Error::InvalidInput(
             "driver has no local-work upgrade contract",
         ))
     }
@@ -129,7 +129,7 @@ impl Driver {
     fn local_upgrade(&self, scope: &ReadScope<'_>) -> Result<u32> {
         let incoming = self.incoming.borrow();
         if !incoming.0.is_empty() || !incoming.1.is_empty() {
-            return Err(cdk_rsx_common::Error::InvalidInput(
+            return Err(crate::Error::InvalidInput(
                 "local-work KEEP has addressed completions",
             ));
         }
@@ -261,9 +261,7 @@ pub fn start(
             move |scope| {
                 local
                     .upgrade()
-                    .ok_or(cdk_rsx_common::Error::InvalidInput(
-                        "local-work driver is detached",
-                    ))?
+                    .ok_or(crate::Error::InvalidInput("local-work driver is detached"))?
                     .local_upgrade(scope)
             },
         )

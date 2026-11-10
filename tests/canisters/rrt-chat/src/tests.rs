@@ -1,6 +1,6 @@
 use super::*;
 use cdk_rsx::{Principal, wire::Nat};
-use cdk_rsx_common::Result;
+use cdk_rsx_reactor::Result;
 use cdk_rsx_rechain::{Chain, ChainConfig, DispatchError, Limits, Runtime};
 use chat::{Action, Command, Operation, Rejection};
 use std::rc::Rc;

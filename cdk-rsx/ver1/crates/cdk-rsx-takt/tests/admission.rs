@@ -1,5 +1,6 @@
 //! Exact source-framing boundaries; sizing never serializes an admission value.
-use cdk_rsx_common::{PayloadSize, Result};
+use cdk_rsx_reactor::Result;
+use cdk_rsx_takt::PayloadSize;
 use cdk_rsx_takt::*;
 mod support;
 fn request() -> Request {

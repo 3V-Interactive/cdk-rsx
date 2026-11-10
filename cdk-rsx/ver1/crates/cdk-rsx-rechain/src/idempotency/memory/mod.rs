@@ -1,6 +1,6 @@
 //! Participant replay owner boundary. The key never leaves this memory folder.
 pub mod v1;
-use cdk_rsx_common::Result;
+use cdk_rsx_reactor::Result;
 use cdk_rsx_store::{Detached, ModuleRef, Scope, binding::Memory as Binding};
 use v1::KEY;
 pub use v1::Memory;

@@ -4,6 +4,13 @@ Durable ordered Wire transport and one shared scheduler for canister services.
 Nyxus state is owned by `memory::{RuntimeMemory, ReactorMemory}`; transient
 services bind those modules and expose read/write views on the caller's scope.
 Saved payloads use native retained collections and immutable shared slices.
+
+Reactor owns the orchestration `Error` and `Result` types used by delivery,
+scheduling and the libraries built on them. With `tripwire-workload`, its
+`tripwire_codec` module supplies bounded value-message encoding/decoding,
+canonical scalar frames and principal helpers. That feature is independent of
+`tripwire`, which selects Reactor's packed peer transport.
+
 Tripwire ingress places admitted operation, route and body bytes in shared
 append-only chunks, leaving room for the owner header within 64 KiB. Queue
 entries retain checked byte/text spans; larger frames own a dedicated chunk.

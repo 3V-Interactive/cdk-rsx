@@ -383,14 +383,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "cdk-rsx-common"
-version = "0.1.0"
-dependencies = [
- "cdk-rsx",
- "cdk-rsx-store",
-]
-
-[[package]]
 name = "cdk-rsx-compression-lz4"
 version = "0.1.0"
 dependencies = [
@@ -581,7 +573,6 @@ version = "0.1.0"
 dependencies = [
  "cdk-rsx",
  "cdk-rsx-collections",
- "cdk-rsx-common",
  "cdk-rsx-compression-lz4",
  "cdk-rsx-engine-nyxus",
  "cdk-rsx-memory-abi",
@@ -597,7 +588,6 @@ dependencies = [
  "blake3",
  "cdk-rsx",
  "cdk-rsx-collections",
- "cdk-rsx-common",
  "cdk-rsx-engine-nyxus",
  "cdk-rsx-memory-abi",
  "cdk-rsx-reactor",
@@ -653,7 +643,6 @@ version = "0.1.0"
 dependencies = [
  "cdk-rsx",
  "cdk-rsx-collections",
- "cdk-rsx-common",
  "cdk-rsx-engine-nyxus",
  "cdk-rsx-memory-abi",
  "cdk-rsx-reactor",
@@ -678,7 +667,6 @@ version = "0.1.0"
 dependencies = [
  "blake3",
  "cdk-rsx-collections",
- "cdk-rsx-common",
  "cdk-rsx-engine-nyxus",
  "cdk-rsx-memory-abi",
  "cdk-rsx-reactor",

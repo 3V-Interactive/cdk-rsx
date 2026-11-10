@@ -1,7 +1,7 @@
 //! Reactor's owner-private module construction and binding keys.
 pub mod v1;
+use crate::Result;
 use cdk_rsx::Principal;
-use cdk_rsx_common::Result;
 use cdk_rsx_store::{Detached, Scope};
 pub(in crate::transport) use v1::{REACTOR_KEY, RUNTIME_KEY};
 pub use v1::{ReactorMemory, RuntimeMemory};

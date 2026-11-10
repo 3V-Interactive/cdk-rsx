@@ -160,7 +160,7 @@ fn reactor(&self)->Self::ReactorReactor<'_>;
 type OperationRead<'a>: flow::ReadOperation<Progress,Input=<Progress as M::__takt_Progress::Request>::Payload,Output=<Progress as M::__takt_Progress::Result>::Payload> where Self:'a;
 fn read(&self)->Self::OperationRead<'_>;
 fn request(&self, value: &<Progress as M::__takt_Progress::Request>::Payload) -> flow::RemotePlan<M::Request,<Progress as M::__takt_Progress::Result>::Payload,Error>;
-fn submit(&self, action: M::Request) -> cdk_rsx_common::Result<Result<u64,Self::DispatchError2>>;
+fn submit(&self, action: M::Request) -> flow::Result<Result<u64,Self::DispatchError2>>;
 type OperationTransform<'a>: flow::TransformOperation<Progress,Input=<Progress as M::__takt_Progress::Request>::Payload,Output=<Progress as M::__takt_Progress::Result>::Payload> where Self:'a;
 fn transform(&self)->Self::OperationTransform<'_>;
 }

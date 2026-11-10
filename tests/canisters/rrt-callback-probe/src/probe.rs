@@ -1,7 +1,7 @@
 //! Test-only observation and deliberate callback failures.
 use crate::memory::current as Mem;
 use cdk_rsx::Principal;
-use cdk_rsx_common::Result;
+use cdk_rsx_reactor::Result;
 use cdk_rsx_store::{Access, ModuleRef, Scope, binding::Memory};
 use std::rc::Rc;
 pub struct Probe {

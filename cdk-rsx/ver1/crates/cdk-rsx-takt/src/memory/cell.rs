@@ -73,9 +73,9 @@ impl<T> DerefMut for Write<'_, T> {
 
 #[cfg(test)]
 mod tests {
+    use crate::PayloadSize;
     use crate::{memory::current as Mem, *};
     use cdk_rsx_collections::nyxus::NyxusData;
-    use cdk_rsx_common::PayloadSize;
     use cdk_rsx_store::{ChildSlot, MemoryKey, ModuleMemory, Store};
     thread_local! {
         static OBSERVED: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
@@ -178,7 +178,7 @@ mod tests {
         }
     }
     #[test]
-    fn custom_size_and_reply_drop_run_outside_saved_row_loans() -> cdk_rsx_common::Result<()> {
+    fn custom_size_and_reply_drop_run_outside_saved_row_loans() -> crate::Result<()> {
         let store = Store::default();
         let actor = store.install(&KEY, |scope| {
             let root = scope.create(&KEY, ())?;
@@ -215,7 +215,7 @@ mod tests {
         )?;
         let memory = Mem::Workflow::bind(workflow);
         store.with(|scope| {
-            Ok((|| -> cdk_rsx_common::Result<()> {
+            Ok((|| -> crate::Result<()> {
                 let engine = engine.view(scope);
                 let id = engine
                     .send(
@@ -317,9 +317,7 @@ mod tests {
                 );
                 assert!(matches!(
                     error,
-                    Err(cdk_rsx_common::Error::Memory(
-                        cdk_rsx_store::Error::Borrowed
-                    ))
+                    Err(crate::Error::Memory(cdk_rsx_store::Error::Borrowed))
                 ));
                 assert_eq!(DROPPED.get(), dropped + 1);
                 drop(held);

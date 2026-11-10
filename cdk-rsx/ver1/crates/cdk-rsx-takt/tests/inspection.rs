@@ -1,6 +1,6 @@
 //! Cold projections use retained facts and current nodes, with no new tracing.
 mod support;
-use cdk_rsx_common::Result;
+use cdk_rsx_reactor::Result;
 use cdk_rsx_takt::{
     inspector::{self, Profile},
     *,

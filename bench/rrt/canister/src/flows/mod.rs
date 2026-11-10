@@ -11,7 +11,7 @@ use crate::{
     workflows::{self, Seed, Services},
 };
 use cdk_rsx::Principal;
-use cdk_rsx_common::Result;
+use cdk_rsx_reactor::Result;
 use cdk_rsx_store::{Access, ModuleRef, Scope};
 use cdk_rsx_takt as flow;
 use std::ops::Deref;
@@ -52,7 +52,7 @@ impl Flows {
         reactor: Rc<cdk_rsx_reactor::Reactor>,
     ) -> Result<Rc<Self>> {
         if reference.read(access, &memory::v1::KEY)?.concurrent != concurrent {
-            return Err(cdk_rsx_common::Error::InvalidInput(
+            return Err(cdk_rsx_reactor::Error::InvalidInput(
                 "saved workflow concurrency differs",
             ));
         }

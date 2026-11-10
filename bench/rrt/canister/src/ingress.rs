@@ -3,8 +3,8 @@ use crate::{admissions, flows::Workflow, wire::NatBytes};
 use cdk_rsx::tripwire::{Bytes, BytesView, StackEncoded};
 #[cfg(not(target_family = "wasm"))]
 use cdk_rsx::wire::serde_json;
-use cdk_rsx_common::tripwire as codec;
-use cdk_rsx_common::{Error, Result};
+use cdk_rsx_reactor::tripwire_codec as codec;
+use cdk_rsx_reactor::{Error, Result};
 
 #[cdk_rsx::tripwire::message]
 pub struct StartPacket {

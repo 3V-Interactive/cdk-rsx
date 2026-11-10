@@ -1,18 +1,18 @@
 //! Declarative root catalogs and one owner-delegated predecessor transition.
 #[cfg_attr(not(feature = "revision2"), cdk_rsx::root(
     state = App, init = initialize, restore = restore, check = check_upgrade,
-    shutdown = shutdown, error = cdk_rsx_common::Error
+    shutdown = shutdown, error = cdk_rsx_reactor::Error
 ))]
 #[cfg_attr(feature = "revision2", cdk_rsx::root(
     state = App, init = initialize, restore = restore, check = check_upgrade,
-    shutdown = shutdown, error = cdk_rsx_common::Error,
+    shutdown = shutdown, error = cdk_rsx_reactor::Error,
     previous = [crate::root::memory::v1::Memory]
 ))]
 pub mod memory;
 use crate::configuration::v1 as Configuration;
 use crate::{Contracts, State, WorkflowState, flows};
 use cdk_rsx::Principal;
-use cdk_rsx_common::{Error, Result};
+use cdk_rsx_reactor::{Error, Result};
 use cdk_rsx_store::{Access, Actor, ModuleMemory, ReadScope, Scope, Store};
 use memory::current as Mem;
 use std::rc::Rc;
@@ -31,7 +31,7 @@ struct Bindings {
     takt: Rc<cdk_rsx_takt::Runtime>,
     engine: Rc<cdk_rsx_takt::Engine<flows::Data, u32>>,
 }
-#[cdk_rsx::service(actor = actor, error = cdk_rsx_common::Error)]
+#[cdk_rsx::service(actor = actor, error = cdk_rsx_reactor::Error)]
 pub struct App {
     actor: Actor<Mem::Memory>,
     bindings: Rc<Bindings>,

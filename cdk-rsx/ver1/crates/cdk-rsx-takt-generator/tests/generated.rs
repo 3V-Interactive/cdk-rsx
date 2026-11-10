@@ -142,7 +142,7 @@ impl generated::Bindings for RejectingLocal {
     }
 }
 #[test]
-fn generated_local_checks_deadline_before_first_handler_and_retry() -> cdk_rsx_common::Result<()> {
+fn generated_local_checks_deadline_before_first_handler_and_retry() -> cdk_rsx_reactor::Result<()> {
     use cdk_rsx_takt::{BlockReason, Phase, Problem};
     const DEADLINE: u64 = 1_000_000_000;
     for first_at in [DEADLINE, DEADLINE - 100_000_000] {

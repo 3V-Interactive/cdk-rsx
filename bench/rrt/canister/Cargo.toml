@@ -10,7 +10,7 @@ crate-type = ["cdylib", "rlib"]
 name = "wire-interface"
 path = "src/bin/wire.rs"
 [features]
-tripwire-workload = ["tripwire", "cdk-rsx-common/tripwire-workload", "cdk-rsx-takt/tripwire-workload", "cdk-rsx-rechain/tripwire-workload"]
+tripwire-workload = ["tripwire", "cdk-rsx-reactor/tripwire-workload", "cdk-rsx-takt/tripwire-workload", "cdk-rsx-rechain/tripwire-workload"]
 tripwire = ["cdk-rsx-reactor/tripwire"]
 page-profile = ["cdk-rsx/page-profile", "cdk-rsx-reactor/page-profile"]
 instruction-profile = ["cdk-rsx-reactor/instruction-profile", "cdk-rsx-takt/instruction-profile"]
@@ -18,7 +18,6 @@ instruction-profile = ["cdk-rsx-reactor/instruction-profile", "cdk-rsx-takt/inst
 cdk-rsx-engine-nyxus = { workspace = true }
 cdk-rsx-store.workspace = true
 cdk-rsx.workspace = true
-cdk-rsx-common = { workspace = true }
 cdk-rsx-reactor = { workspace = true }
 cdk-rsx-rechain = { workspace = true }
 cdk-rsx-takt = { workspace = true }

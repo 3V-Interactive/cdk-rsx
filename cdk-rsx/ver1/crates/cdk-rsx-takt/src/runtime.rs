@@ -1,7 +1,7 @@
 //! One shared Nyxus admission/accounting runtime; Reactor owns turns/timers.
+use crate::{Error, Result};
 use crate::{EventKind, RuntimeSettings, memory::current as Mem, state::CallIdentity};
 pub use Mem::{RuntimeStats as Stats, WorkflowMetrics};
-use cdk_rsx_common::{Error, Result};
 use cdk_rsx_reactor::{
     scheduler::{Lease, Permit, Readiness, Scheduler, Step, WorkDriver},
     wire::{Priority, WorkPriority},

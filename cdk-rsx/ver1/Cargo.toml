@@ -1,7 +1,6 @@
 [workspace]
 exclude = ["vendor/ic-certification"]
 members = [
-    "crates/cdk-rsx-common",
     "crates/cdk-rsx-dcid",
     "crates/cdk-rsx-reactor",
     "crates/cdk-rsx-rechain",
@@ -61,7 +60,6 @@ cdk-rsx-sys = { path = "crates/cdk-rsx-sys" }
 cdk-rsx-platform = { path = "crates/cdk-rsx-platform" }
 cdk-rsx-engine-nyxus = { path = "crates/cdk-rsx-engine-nyxus" }
 cdk-rsx-memory-abi = { path = "crates/cdk-rsx-memory-abi" }
-cdk-rsx-common = { path = "crates/cdk-rsx-common" }
 cdk-rsx-wire = { path = "crates/cdk-rsx-wire" }
 cdk-rsx = { path = "crates/cdk-rsx" }
 cdk-rsx-store = { path = "crates/cdk-rsx-store" }

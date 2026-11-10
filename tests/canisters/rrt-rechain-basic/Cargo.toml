@@ -9,7 +9,6 @@ crate-type = ["cdylib", "rlib"]
 [dependencies]
 cdk-rsx-engine-nyxus.workspace = true
 cdk-rsx-memory-abi.workspace = true
-cdk-rsx-common.workspace = true
 cdk-rsx.workspace = true
 cdk-rsx-store.workspace = true
 cdk-rsx-collections.workspace = true

@@ -1,10 +1,10 @@
 //! Coalesced readiness, deadline indexing, fair batches and shared callback permits.
 //! The host supplies message time and its whole-message instruction counter.
+use crate::{Error, Result};
 use crate::{
     SchedulerSettings,
     wire::{Priority, WorkPriority},
 };
-use cdk_rsx_common::{Error, Result};
 use cdk_rsx_store::{ReadScope, Scope};
 use std::{
     cell::RefCell,

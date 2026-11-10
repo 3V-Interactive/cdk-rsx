@@ -1,7 +1,7 @@
 //! Explicit opt-in lifecycle. Validate after binding and before timer arming.
 use crate::{probe::Probe, root};
 use cdk_rsx::transient::{Reclaimable, ReclaimableKey, TransientRoot};
-use cdk_rsx_common::Result;
+use cdk_rsx_reactor::Result;
 use cdk_rsx_store::{Actor, ReadScope, Scope, Store};
 use std::rc::Rc;
 pub struct App {

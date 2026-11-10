@@ -3,7 +3,7 @@ macro_rules! reused_remote_memory {
     ($result:ty) => {
         pub mod memory {
             use cdk_rsx_collections::nyxus::NyxusData;
-            use cdk_rsx_common::PayloadSize;
+            use cdk_rsx_takt::PayloadSize;
 
             pub type ResultType = $result;
             pub type Error = u32;

@@ -2,7 +2,7 @@
 pub mod memory;
 use crate::{Commit, CommitToken, Prepare};
 use cdk_rsx::Principal;
-use cdk_rsx_common::Result;
+use cdk_rsx_reactor::Result;
 use cdk_rsx_store::{
     Access, ModuleRef, Scope,
     binding::{Memory as Binding, MemoryView},
@@ -105,7 +105,7 @@ impl Idempotency {
             let view = state.view(access);
             let saved = view.read()?;
             if saved.chain != chain || saved.max_records != max_records {
-                return Err(cdk_rsx_common::Error::InvalidInput(
+                return Err(cdk_rsx_reactor::Error::InvalidInput(
                     "replay configuration differs from saved contract",
                 ));
             }
@@ -132,7 +132,7 @@ impl<'a, 's> View<'a, Scope<'s>> {
     }
     fn commit_plan(&self, plan: Plan, block: u64, authority: &CommitToken) -> Result<()> {
         if plan.identity.is_some() && self.owner.chain != authority.chain() {
-            return Err(cdk_rsx_common::Error::InvalidInput(
+            return Err(cdk_rsx_reactor::Error::InvalidInput(
                 "idempotency belongs to another chain",
             ));
         }
@@ -192,7 +192,7 @@ impl<A: Access> View<'_, A> {
                 identity,
                 created
                     .checked_add(WINDOW_NANOS)
-                    .ok_or(cdk_rsx_common::Error::Overflow)?,
+                    .ok_or(cdk_rsx_reactor::Error::Overflow)?,
             ))
         } else {
             if metadata.memo.is_some() {

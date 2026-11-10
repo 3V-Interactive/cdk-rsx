@@ -1,8 +1,8 @@
 //! Source-derived native heap protocol and scheduler regression tests.
 use super::*;
+use crate::Result;
 use crate::wire::*;
 use cdk_rsx::Principal;
-use cdk_rsx_common::Result;
 use cdk_rsx_store::{ChildSlot, MemoryKey, ModuleMemory, ReadScope, Scope, Store};
 use std::{
     cell::{Cell, RefCell},
@@ -54,7 +54,7 @@ impl Harness {
             // Settings and the positive reader version were validated above;
             // constructor failures here must be actual memory errors.
             let memory_error = |error| match error {
-                cdk_rsx_common::Error::Memory(error) => error,
+                crate::Error::Memory(error) => error,
                 other => panic!("validated test construction failed: {other:?}"),
             };
             children.runtime.attach(

@@ -21,7 +21,7 @@ fn command(r: &M::Request) -> Command {
         timestamp: r.timestamp,
     }
 }
-fn required<T>(r: cdk_rsx_common::Result<T>) -> T {
+fn required<T>(r: cdk_rsx_reactor::Result<T>) -> T {
     r.unwrap_or_else(|e| panic!("chat storage failure: {e}"))
 }
 impl generated::Bindings for SendView<'_, Scope<'_>> {

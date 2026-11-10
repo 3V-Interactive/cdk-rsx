@@ -23,14 +23,14 @@ mod memory {
         Rejected = 0,
     }
 
-    impl cdk_rsx_common::PayloadSize for Progress {
+    impl cdk_rsx_takt::PayloadSize for Progress {
         fn payload_bytes(&self) -> usize {
             16 + match self {
                 Self::Request(v) | Self::Result(v) => *v as usize * 0 + 8,
             }
         }
     }
-    impl cdk_rsx_common::PayloadSize for Error {
+    impl cdk_rsx_takt::PayloadSize for Error {
         fn payload_bytes(&self) -> usize {
             16
         }
@@ -123,7 +123,7 @@ mod operations {
                 },
             }
         }
-        fn submit(&self, action: u64) -> cdk_rsx_common::Result<Result<u64, bool>> {
+        fn submit(&self, action: u64) -> cdk_rsx_reactor::Result<Result<u64, bool>> {
             self.submitted.set(self.submitted.get() + 1);
             Ok(if action == 2 { Err(false) } else { Ok(100) })
         }
@@ -323,7 +323,7 @@ fn generated_recipe_fixture_is_current() {
 }
 
 #[test]
-fn generated_dispatch_checks_deadline_before_first_plan_and_retry() -> cdk_rsx_common::Result<()> {
+fn generated_dispatch_checks_deadline_before_first_plan_and_retry() -> cdk_rsx_reactor::Result<()> {
     const DEADLINE: u64 = 1_000_000_000;
     for first_at in [DEADLINE, DEADLINE - 100_000_000] {
         let host = support::Harness::new()?;

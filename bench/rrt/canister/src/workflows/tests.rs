@@ -1,8 +1,8 @@
 //! Golden effects from all seven unchanged JSON graphs through scoped retained engines.
 //! Controlled participants replace IC transport; PocketIC qualifies the real wire and scheduler separately.
 use super::*;
-use cdk_rsx_common::PayloadSize;
 use cdk_rsx_store::{Actor, ChildSlot, MemoryKey, ModuleChildren, ModuleMemory, Scope, Store};
+use cdk_rsx_takt::PayloadSize;
 use cdk_rsx_takt::{Definition, Known, Phase, Run, Status};
 use std::{cell::RefCell, collections::BTreeMap, marker::PhantomData, rc::Rc};
 
@@ -67,7 +67,7 @@ struct Engines<
 impl<D: flow::PayloadContract + PayloadSize + Clone, E: flow::PayloadContract + PayloadSize + Clone>
     Engines<D, E>
 {
-    fn new(first: flow::Settings, second: flow::Settings) -> cdk_rsx_common::Result<Self> {
+    fn new(first: flow::Settings, second: flow::Settings) -> cdk_rsx_reactor::Result<Self> {
         let store = Store::default();
         let actor = store.install(&GraphMemory::<D, E>::KEY, |scope| {
             let root = scope.create(&GraphMemory::<D, E>::KEY, ())?;
@@ -104,8 +104,8 @@ impl<D: flow::PayloadContract + PayloadSize + Clone, E: flow::PayloadContract + 
     }
     fn with<R>(
         &self,
-        run: impl for<'s> FnOnce(&Scope<'s>) -> cdk_rsx_common::Result<R>,
-    ) -> cdk_rsx_common::Result<R> {
+        run: impl for<'s> FnOnce(&Scope<'s>) -> cdk_rsx_reactor::Result<R>,
+    ) -> cdk_rsx_reactor::Result<R> {
         self.actor.with(|scope, _| Ok(run(scope)))?
     }
 }
@@ -144,7 +144,7 @@ impl flow::coordination::Coordination for Coordinator<'_> {
         child: &flow::coordination::Child<'_, I, E>,
         input: &I,
         expected_producer: Principal,
-    ) -> cdk_rsx_common::Result<Known<I, E>> {
+    ) -> cdk_rsx_reactor::Result<Known<I, E>> {
         let plan = (child.request)(input);
         assert_eq!(plan.destination, expected_producer);
         let target = context.next_event.unwrap();
@@ -181,7 +181,7 @@ impl Services for Host {
         _: Principal,
         _: u64,
         command: wire::CommandRef<'_>,
-    ) -> cdk_rsx_common::Result<wire::DispatchResult> {
+    ) -> cdk_rsx_reactor::Result<wire::DispatchResult> {
         let mut s = self.state.borrow_mut();
         s.effects.push((self.canister, command.kind));
         *s.totals.entry(self.canister).or_default() += command.units.try_to_u64().unwrap();

@@ -4,6 +4,7 @@ mod commit;
 mod save_tests;
 
 use crate::ready::ReadyQueue;
+use crate::{Error, PayloadSize, Result};
 use crate::{
     memory::{cell::Cell as NyxusCell, current as Mem},
     runtime::{Runtime, RuntimeView},
@@ -13,7 +14,6 @@ use crate::{
 use cdk_rsx_collections::nyxus::{
     Map as SavedMap, Queue as SavedQueue, Rc as SavedRc, SharedSlice,
 };
-use cdk_rsx_common::{Error, PayloadSize, Result};
 use cdk_rsx_reactor::{WorkPriority, scheduler::Readiness};
 use cdk_rsx_store::{
     Access, ModuleRef, Scope,

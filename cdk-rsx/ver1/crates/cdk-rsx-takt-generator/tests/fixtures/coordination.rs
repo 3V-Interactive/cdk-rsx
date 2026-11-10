@@ -90,7 +90,7 @@ _=>input.clone() } }
 }
 pub mod client { use super::*; pub type Input=R::Wire; pub const CLIENT:super::flow::coordination::Client<Input>=super::flow::coordination::Client::new(super::WORKFLOW_ID,super::DEFINITION_VERSION); }
 impl<Ops:Bindings> Workflow<Ops>{
-pub fn receive(&self,reactor:&cdk_rsx_reactor::ReactorView<'_,cdk_rsx_store::Scope<'_>>,context:cdk_rsx_reactor::Context,bytes:&[u8],send:impl FnOnce(Progress)->flow::Outcome<u64>)->cdk_rsx_common::Result<cdk_rsx_reactor::Decision<Vec<u8>>>{flow::coordination::Receiver::<R::Wire>::new(WORKFLOW_ID,DEFINITION_VERSION).dispatch(reactor,context,bytes,|context,value|R::authorize(context, value),|value|R::topic(value),|value|{let output:<Progress as M::__takt_Progress::Request>::Payload=R::map(value);let output:<Progress as M::__takt_Progress::Request>::Payload=output;send(Progress::Request(output))})}
+pub fn receive(&self,reactor:&cdk_rsx_reactor::ReactorView<'_,cdk_rsx_store::Scope<'_>>,context:cdk_rsx_reactor::Context,bytes:&[u8],send:impl FnOnce(Progress)->flow::Outcome<u64>)->flow::Result<cdk_rsx_reactor::Decision<Vec<u8>>>{flow::coordination::Receiver::<R::Wire>::new(WORKFLOW_ID,DEFINITION_VERSION).dispatch(reactor,context,bytes,|context,value|R::authorize(context, value),|value|R::topic(value),|value|{let output:<Progress as M::__takt_Progress::Request>::Payload=R::map(value);let output:<Progress as M::__takt_Progress::Request>::Payload=output;send(Progress::Request(output))})}
 }
 impl<Ops:Bindings> Workflow<Ops>{ #[allow(dead_code,unused_variables)] fn __takt_check_declared_references(&self,error:&Error){
 let _:bool=R::all(error);

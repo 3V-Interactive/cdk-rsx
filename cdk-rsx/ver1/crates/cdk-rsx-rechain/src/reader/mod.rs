@@ -11,7 +11,7 @@ use crate::{
     wire,
 };
 use cdk_rsx::Principal;
-use cdk_rsx_common::{Error as StorageError, Result};
+use cdk_rsx_reactor::{Error as StorageError, Result};
 use cdk_rsx_store::{
     Access, ModuleRef, Scope,
     binding::{Memory as Binding, MemoryView},

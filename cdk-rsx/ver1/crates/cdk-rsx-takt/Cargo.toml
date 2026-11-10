@@ -5,7 +5,7 @@ version.workspace = true
 edition.workspace = true
 
 [features]
-tripwire-workload = ["cdk-rsx-common/tripwire-workload"]
+tripwire-workload = ["cdk-rsx-reactor/tripwire-workload"]
 instruction-profile = ["cdk-rsx-reactor/instruction-profile"]
 
 [dependencies]
@@ -14,7 +14,6 @@ cdk-rsx-engine-nyxus = { workspace = true }
 cdk-rsx-store.workspace = true
 cdk-rsx-collections = { workspace = true }
 cdk-rsx-memory-abi = { workspace = true }
-cdk-rsx-common = { workspace = true }
 cdk-rsx-reactor = { workspace = true }
 serde.workspace = true
 cdk-rsx.workspace = true

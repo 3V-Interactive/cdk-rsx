@@ -15,6 +15,10 @@ for registration, type checks, diagnostics and create-only scaffolding.
 Definitions, reducers and custom size functions run outside saved-row mutable
 loans. Short callback-free commits edit existing rows directly. Payloads are
 immutable after admission, and size functions must be pure and truthful.
+Takt owns `PayloadSize`, including its primitive and container implementations.
+It measures logical admission size independently of encoded bytes, allocation
+capacity and retained sharing. Workflow APIs expose `cdk_rsx_takt::Error` and
+`Result` by reexporting Reactor's orchestration error contract.
 `Definition::DATA_BYTES` and `ERROR_BYTES` select optional static size functions;
 admission, transitions, callback capture and explicit resolution share them.
 The scheduler driver binds these functions once during startup. A raw host that

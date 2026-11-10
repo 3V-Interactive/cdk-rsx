@@ -22,14 +22,14 @@ mod memory {
         Rejected = 0,
     }
 
-    impl cdk_rsx_common::PayloadSize for Progress {
+    impl cdk_rsx_takt::PayloadSize for Progress {
         fn payload_bytes(&self) -> usize {
             16 + match self {
                 Self::Request(v) | Self::Result(v) => *v as usize * 0 + 8,
             }
         }
     }
-    impl cdk_rsx_common::PayloadSize for Error {
+    impl cdk_rsx_takt::PayloadSize for Error {
         fn payload_bytes(&self) -> usize {
             16
         }
@@ -58,10 +58,10 @@ mod rules {
         evidence: flow::Evidence::ReadOnly,
     };
     pub fn dataBytes(value: &memory::Progress) -> usize {
-        cdk_rsx_common::PayloadSize::payload_bytes(value)
+        cdk_rsx_takt::PayloadSize::payload_bytes(value)
     }
     pub fn errorBytes(value: &memory::Error) -> usize {
-        cdk_rsx_common::PayloadSize::payload_bytes(value)
+        cdk_rsx_takt::PayloadSize::payload_bytes(value)
     }
     pub const policy: flow::Policy<memory::Error> = flow::Policy {
         task: flow::TaskPolicy {

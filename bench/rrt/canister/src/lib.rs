@@ -31,7 +31,7 @@ mod page_scopes {
 #[cfg(feature = "tripwire-workload")]
 use crate::protocol::Endpoint;
 use cdk_rsx::{Principal, wire::Nat};
-use cdk_rsx_common::Result;
+use cdk_rsx_reactor::Result;
 #[cfg(not(feature = "tripwire-workload"))]
 use cdk_rsx_reactor::typed::Endpoint;
 use cdk_rsx_reactor::{Context, Decision};

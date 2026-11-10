@@ -1,6 +1,6 @@
 //! Read-only reducer selectors; no owning or writable memory escapes.
 use super::memory::current as Mem;
-use cdk_rsx_common::Result;
+use cdk_rsx_reactor::Result;
 use cdk_rsx_store::{
     Access, ModuleRef,
     binding::{Memory as Binding, MemoryView},

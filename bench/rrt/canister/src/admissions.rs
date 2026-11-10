@@ -2,7 +2,7 @@
 //! as RRT's 8836ac6e admission owner; only storage/access is replaced.
 use crate::{api, flows::Workflow, workflows::Seed};
 use cdk_rsx::Principal;
-use cdk_rsx_common::{Error, Result};
+use cdk_rsx_reactor::{Error, Result};
 use cdk_rsx_reactor::{
     WorkPriority,
     scheduler::{Lease, Readiness, Scheduler, Step, WorkDriver},
@@ -471,7 +471,7 @@ mod tests {
     #[test]
     fn tripwire_overflow_is_validated_then_rejected_without_a_receipt() {
         use crate::ingress::{StartPacket, StartPacketArgs, request};
-        use cdk_rsx_common::tripwire::principal;
+        use cdk_rsx_reactor::tripwire_codec::principal;
         let owner = Principal::anonymous();
         let store = cdk_rsx_store::Store::default();
         let admissions = Harness::install(&store, owner);

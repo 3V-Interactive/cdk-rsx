@@ -10,7 +10,7 @@ use crate::{
     chat::{Chat, selectors::Selectors},
 };
 use cdk_rsx::Principal;
-use cdk_rsx_common::Result;
+use cdk_rsx_reactor::Result;
 use cdk_rsx_store::{
     Access, ModuleRef, Scope,
     binding::{Memory as Binding, MemoryView},

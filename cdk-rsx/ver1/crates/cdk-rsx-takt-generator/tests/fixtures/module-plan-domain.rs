@@ -4,7 +4,7 @@ macro_rules! module_plan_memory {
     ($planned:ty) => {
         pub type Planned = $planned;
         pub mod memory {
-            use cdk_rsx_common::PayloadSize;
+            use cdk_rsx_takt::PayloadSize;
 
             pub type Error = u32;
             #[repr(C, u8)]
@@ -76,7 +76,7 @@ pub mod rules {
     }
     // Deliberately generic: the submit function cannot accidentally enforce
     // the graph's declared ActionType on behalf of the generator.
-    pub fn submit<A>(_: A) -> cdk_rsx_common::Result<Result<u64, bool>> {
+    pub fn submit<A>(_: A) -> cdk_rsx_reactor::Result<Result<u64, bool>> {
         Ok(Ok(100))
     }
     pub fn dispatch_error(_: bool) -> u32 {

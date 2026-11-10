@@ -798,7 +798,7 @@ impl<'a> Emitter<'a> {
         let submit = self.call(
             dispatch["Submit"].as_str().unwrap(),
             &[("action", action.clone())],
-            &format!("cdk_rsx_common::Result<Result<u64,Self::{error}>>"),
+            &format!("flow::Result<Result<u64,Self::{error}>>"),
             &format!("{path}/Dispatch/Submit"),
         )?;
         let map = self.call(
@@ -948,7 +948,7 @@ impl<'a> Emitter<'a> {
         let start = self.doc["StartAt"].as_str().unwrap();
         let start_ty = self.ty(self.input(start));
         let packed = self.pack_input(start, "output");
-        self.add(format!("pub fn receive(&self,reactor:&cdk_rsx_reactor::ReactorView<'_,cdk_rsx_store::Scope<'_>>,context:cdk_rsx_reactor::Context,bytes:&[u8],send:impl FnOnce(Progress)->flow::Outcome<u64>)->cdk_rsx_common::Result<cdk_rsx_reactor::Decision<Vec<u8>>>{{flow::coordination::Receiver::<{wire}>::new(WORKFLOW_ID,DEFINITION_VERSION).dispatch(reactor,context,bytes,|context,value|{authorize},|value|{topic},|value|{{let output:{input}={mapped};let output:{start_ty}=output;send({packed})}})}}\n}}"),"/Receive");
+        self.add(format!("pub fn receive(&self,reactor:&cdk_rsx_reactor::ReactorView<'_,cdk_rsx_store::Scope<'_>>,context:cdk_rsx_reactor::Context,bytes:&[u8],send:impl FnOnce(Progress)->flow::Outcome<u64>)->flow::Result<cdk_rsx_reactor::Decision<Vec<u8>>>{{flow::coordination::Receiver::<{wire}>::new(WORKFLOW_ID,DEFINITION_VERSION).dispatch(reactor,context,bytes,|context,value|{authorize},|value|{topic},|value|{{let output:{input}={mapped};let output:{start_ty}=output;send({packed})}})}}\n}}"),"/Receive");
         Ok(())
     }
     fn coordination_links(&mut self) -> Result<(), Error> {

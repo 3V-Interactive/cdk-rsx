@@ -1,4 +1,5 @@
-//! Explicit experiment contracts. These traits never invoke Serde or Wire.
+//! Bounded Tripwire message contracts shared by orchestration clients.
+//! These traits never invoke Serde or Wire.
 use crate::{Error, Result};
 use cdk_rsx::{
     Principal,
