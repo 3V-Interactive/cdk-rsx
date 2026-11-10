@@ -14,33 +14,37 @@ spec.loader.exec_module(checker)
 
 
 class Engine:
-    def __init__(self, revision, target='docs/README.md'):
-        self.target = f'{checker.SDK_REPOSITORY}/blob/{revision}/{target}'
+    def __init__(self, target):
+        self.target = target
 
     def links(self, text):
         return [(0, self.target, None)]
-
-    def local_target(self, target):
-        return None
 
 
 class SdkCitationScope(unittest.TestCase):
     def rejected(self, path, engine):
         with contextlib.redirect_stderr(io.StringIO()):
-            return checker.check_sdk_boundary([ROOT / path], engine)
+            return checker.check_sdk_citations([ROOT / path], engine)
 
-    def test_current_navigation_requires_current_pin(self):
-        self.assertFalse(self.rejected('README.md', Engine(checker.SDK_REVISION)))
-        self.assertTrue(self.rejected('README.md', Engine('409a7176096c06c2dd9b7e491e8dc630951e83b4')))
+    def source(self, revision, target='docs/README.md'):
+        return Engine(f'{checker.HISTORICAL_SDK_REPOSITORY}/blob/{revision}/{target}')
+
+    def test_current_navigation_uses_local_sdk_source(self):
+        self.assertFalse(self.rejected('README.md', Engine('cdk-rsx/docs/README.md')))
+        self.assertTrue(self.rejected('README.md', self.source('409a7176096c06c2dd9b7e491e8dc630951e83b4')))
+
+    def test_current_scope_includes_imported_sdk_guides(self):
+        self.assertIn(ROOT / 'cdk-rsx/docs/building.md', checker.current_paths())
+        self.assertIn(ROOT / 'cdk-rsx/AGENTS.md', checker.current_paths())
 
     def test_qualification_note_keeps_its_available_exact_source(self):
         self.assertFalse(self.rejected('verification/docs/workstreams/minima-batch7.md',
-            Engine('409a7176096c06c2dd9b7e491e8dc630951e83b4')))
+            self.source('409a7176096c06c2dd9b7e491e8dc630951e83b4')))
 
     def test_historical_citation_still_rejects_mutable_or_missing_source(self):
         report = 'verification/docs/workstreams/minima-batch7.md'
-        for engine in (Engine('main'), Engine('0' * 40),
-                       Engine('409a7176096c06c2dd9b7e491e8dc630951e83b4', 'missing-source.rs')):
+        for engine in (self.source('main'), self.source('0' * 40),
+                       self.source('409a7176096c06c2dd9b7e491e8dc630951e83b4', 'missing-source.rs')):
             with self.subTest(target=engine.target):
                 self.assertTrue(self.rejected(report, engine))
 

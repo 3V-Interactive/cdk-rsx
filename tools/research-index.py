@@ -5,9 +5,6 @@ import argparse
 from pathlib import Path
 from urllib.parse import quote
 
-from sdk_links import sdk_url
-
-
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -26,7 +23,7 @@ def experiments() -> str:
         "Designs, simulations, profiles and implementation attempts are retained here,",
         "including rejected, incomplete and superseded work. Titles are historical;",
         "words such as ‘current’ or ‘selected’ apply to the recorded revision.", "",
-        f"Use [SDK documentation]({sdk_url('docs/README.md')}) and the",
+        "Use [SDK documentation](../../cdk-rsx/docs/README.md) and the",
         "[orchestration guide](../../docs/rrt.md) for today's implementation. The",
         "[benchmark catalog](../benchmarks/README.md) selects recorded results.",
         "Generated run output is not versioned. Historical paths and hashes do not",

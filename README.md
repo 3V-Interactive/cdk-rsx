@@ -1,9 +1,9 @@
 # cdk-rsx-harness
 
-This repository is the harness for the [cdk-rsx SDK](https://github.com/Neutrinomic/cdk-rsx/blob/ae5d3791361ff00a609ae9adf80e064ca08b14a4/README.md): orchestration
-libraries, standalone test fixtures, benchmark tooling and research live here.
-The product at `cdk-rsx/` is an independent Git repository, pinned here as a Git
-submodule, with its own crates, crate-local tests, compiler environment, builder
+This repository contains the [cdk-rsx SDK](cdk-rsx/README.md), orchestration
+libraries, standalone test fixtures, benchmark tooling and research.
+The SDK at `cdk-rsx/` is ordinary tracked source in the same Git repository,
+with its own Cargo workspace, crate-local tests, compiler environment, builder
 and client-generation tools.
 
 | Workspace | Purpose | Storage |
@@ -26,54 +26,37 @@ Use [Takt authoring](docs/takt-authoring.md) to define and compile workflows.
 JSON owns the graph; handwritten versioned memory owns its types. Delivery,
 replay, recovery and accounting contracts remain part of the workload.
 
-## Clone and update the SDK
+## Clone and develop
 
-Clone the factory with its pinned SDK checkout:
+One clone contains the SDK and every harness workspace:
 
 ```sh
-git clone --recurse-submodules git@github.com:Neutrinomic/cdk-rsx-harness.git
+git clone git@github.com:Neutrinomic/cdk-rsx-harness.git
 cd cdk-rsx-harness
 ```
 
-Both repositories require access. The relative URL in `.gitmodules` follows the
-factory clone's HTTPS or SSH transport. For an existing checkout, including after
-pulling a factory revision that changes the SDK pin, run:
-
-```sh
-git submodule update --init --recursive
-```
-
-The factory gitlink selects SDK revision
-`ae5d3791361ff00a609ae9adf80e064ca08b14a4`. Each factory commit records the exact
-SDK source it uses. To update it, publish and review the SDK commit first, then
-select that exact commit and stage the new gitlink:
-
-```sh
-git -C cdk-rsx fetch origin
-git -C cdk-rsx checkout --detach <reviewed-sdk-commit>
-git add cdk-rsx
-```
-
-In the same factory change, update `SDK_REVISION` in `tools/sdk_links.py` and the
-matching SDK revision in current documentation links. Regenerate both catalogs
-and check the navigation:
+Edit SDK implementation under `cdk-rsx/` and commit related harness changes
+together. Ordinary `git pull` and `git worktree add` include the SDK source.
+Current documentation uses local links. After documentation changes, regenerate
+the research catalogs and check navigation:
 
 ```sh
 python3 tools/research-index.py
 python3 tools/check-docs.py
 ```
 
-SDK web links use that commit in the SDK repository: GitHub file links cannot
-traverse the factory's submodule. Historical source identities, measured
-revisions in written reports retain their recorded values. Builds record the
-factory and SDK revisions separately; a new pin requires fresh qualification
-before making new performance claims.
+The SDK was imported from `ae5d3791361ff00a609ae9adf80e064ca08b14a4` with its
+original history preserved. Former SDK branch tips are available as
+`sdk-archive/<branch>` tags; those snapshots retain the SDK's original root
+layout. Historical reports keep their original repository revisions and links.
+New runs record the unified commit and exact source closure. Importing source
+does not establish unchanged binary identity or measured performance.
 
 ## Layout and compiler
 
 ```text
 cdk-rsx-harness/
-  cdk-rsx/    # pinned SDK submodule; crate-local tests and product tools
+  cdk-rsx/    # SDK workspace, crate-local tests and product tools
   rrt/        # Nyxus orchestration workspace
   rrts/       # Hylix orchestration workspace
   hrrt/       # ordinary-heap orchestration workspace
@@ -86,7 +69,7 @@ cdk-rsx-harness/
 ```
 
 Cargo dependencies point into `cdk-rsx/ver1`. Install the SDK's
-[pinned compiler](https://github.com/Neutrinomic/cdk-rsx/blob/ae5d3791361ff00a609ae9adf80e064ca08b14a4/docs/building.md)
+[pinned compiler](cdk-rsx/docs/building.md)
 once per checkout, then use the environment from the harness root:
 
 ```sh
@@ -99,8 +82,8 @@ cargo test --manifest-path rrt/Cargo.toml --workspace --locked --offline
 Use `rrts/Cargo.toml` or `hrrt/Cargo.toml` for the other orchestration workspaces.
 The environment selects the product's pinned compiler and checksum freshness
 controls, with factory target and temporary directories. One process owns a
-Cargo target at a time. [Product tests](https://github.com/Neutrinomic/cdk-rsx/blob/ae5d3791361ff00a609ae9adf80e064ca08b14a4/docs/testing.md) remain runnable
-from a standalone SDK clone; `bash tools/check-sdk.sh` checks the SDK and factory
+Cargo target at a time. [Product tests](cdk-rsx/docs/testing.md) run against
+`cdk-rsx/ver1/Cargo.toml`; `bash tools/check-sdk.sh` checks the SDK and factory
 fixture workspaces together.
 
 ## Builds and checks

@@ -1,0 +1,36 @@
+{
+  "package": "sha2-const-stable",
+  "version": "0.1.0",
+  "declared_license": "MIT OR Apache-2.0",
+  "crate_sha256": "5f179d4e11094a893b82fff208f74d448a7512f99f5a0acbd5c679b705f83ed9",
+  "git_commit": "ca853c8124b8bf648f0c4fca121416402434951b",
+  "repository": "https://github.com/cavemanloverboy/sha2-const-stable",
+  "original_repository": "https://github.com/saleemrashid/sha2-const",
+  "upstream_files": {
+    "Cargo.toml": "c7e36d83d130a44e0f6c22341fa54821dc6deb17037bd5ea60a12fea6029dbe6",
+    "LICENSE.md": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "README.md": "2e8c9f3b62ac16707d49ef7ad48ea34b8d07eb57fd6b448b3f1cd2d941983339",
+    "src/constants.rs": "905aad71e4fc044c57c49b9069ef61d68faae5825a581347f370545952199874",
+    "src/lib.rs": "4525967d91773493e140707bad5ad0e2b20467cf970709f57d789d09d99ee1c9",
+    "src/sha.rs": "08cb7d87c92b8b08eb873db98992597e42b6d40ade202d5a972cd1afc64155cf",
+    "src/util.rs": "8330d177bb6f430c1223c193c44361e0aede2560f25acfc08e62d58b7fdc2b1f"
+  },
+  "upstream_license_file": "Packaged and pinned LICENSE.md are empty; no upstream copyright notice was supplied. Standard license texts are supplied separately; the standard MIT template is not an assertion of a holder/year.",
+  "standard_license_texts": {
+    "LICENSE-APACHE": {
+      "url": "https://www.apache.org/licenses/LICENSE-2.0.txt",
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    "LICENSE-MIT": {
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/v3.27.0/text/MIT.txt",
+      "sha256": "b05785f9f18e6716bab63424b11454513b9943a222595b70411009202fc592b5"
+    }
+  },
+  "modifications": [
+    "Specialize the existing macro to its u32/SHA-256 arm; retain H256/K256 and five byte helpers only.",
+    "Use its existing inner context directly, omitting the redundant 32-byte outer truncation copy.",
+    "Replace ten fixed rotations with equivalent unsigned right/left shifts and OR.",
+    "Remove unused SHA variants, obsolete comments and macro/wrapper machinery; rename the package for cdk-rsx."
+  ],
+  "algorithm_and_contract_changes": "None: same update/padding/length/schedule/round order/endian digest. ContractHash framing, graph traversal, schemas and limits are untouched."
+}

@@ -1,0 +1,12 @@
+[package]
+name = "cdk-rsx-platform"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[features]
+page-profile = ["cdk-rsx-page-profile/markers"]
+
+[dependencies]
+cdk-rsx-page-profile = { path = "../cdk-rsx-page-profile" }

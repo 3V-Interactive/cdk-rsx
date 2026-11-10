@@ -16,5 +16,5 @@ tests, rather than a runnable current measurement suite or fresh qualification.
 No wrappers remain at the retired live paths.
 
 Use the [current benchmark entry points](../../../../bench/README.md),
-[measurement guide](https://github.com/Neutrinomic/cdk-rsx/blob/ae5d3791361ff00a609ae9adf80e064ca08b14a4/docs/benchmarks.md) and
+[measurement guide](../../../../cdk-rsx/docs/benchmarks.md) and
 [recorded results](../../../benchmarks/README.md) for maintained work.

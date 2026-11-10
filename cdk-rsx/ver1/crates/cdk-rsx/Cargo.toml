@@ -1,0 +1,36 @@
+[package]
+name = "cdk-rsx"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+
+[package.metadata.docs.rs]
+default-target = "wasm64-unknown-unknown"
+
+[features]
+page-profile = ["cdk-rsx-page-profile/markers", "cdk-rsx-platform/page-profile"]
+
+[dependencies]
+cdk-rsx-platform = { path = "../cdk-rsx-platform" }
+cdk-rsx-page-profile = { path = "../cdk-rsx-page-profile" }
+cdk-rsx-wire = { path = "../cdk-rsx-wire" }
+cdk-rsx-tripwire = { path = "../cdk-rsx-tripwire" }
+cdk-rsx-executor = { path = "../cdk-rsx-executor" }
+cdk-rsx-macros = { path = "../cdk-rsx-macros" }
+cdk-rsx-sys = { path = "../cdk-rsx-sys" }
+cdk-rsx-timers = { path = "../cdk-rsx-timers" }
+ic_principal = { version = "=0.1.5", features = ["serde"] }
+ic-error-types = "0.2.0"
+pin-project-lite = "0.2.17"
+serde = { version = "1", features = ["derive"] }
+thiserror = "2.0"
+
+[target.'cfg(not(target_family = "wasm"))'.dependencies]
+inventory = "0.3"
+serde_json = "1"
+
+[dev-dependencies]
+cdk-rsx-store = { path = "../cdk-rsx-store" }
+futures = "0.3"

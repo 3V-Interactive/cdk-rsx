@@ -33,8 +33,12 @@ HOST = Path(__file__).with_name('minima_target.mjs')
 
 def sdk_source(revision):
     commit = kani.git(SDK, 'rev-parse', revision + '^{commit}')
-    tree = kani.git(SDK, 'rev-parse', commit + '^{tree}')
-    blobs = {name: subprocess.check_output(['git', '-C', str(SDK), 'show', commit + ':' + name])
+    unified = subprocess.run(['git', '-C', str(SDK), 'cat-file', '-e',
+        commit + ':cdk-rsx/ver1/Cargo.toml'], stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL).returncode == 0
+    prefix = 'cdk-rsx/' if unified else ''
+    tree = kani.git(SDK, 'rev-parse', commit + (':cdk-rsx' if unified else '^{tree}'))
+    blobs = {name: subprocess.check_output(['git', '-C', str(SDK), 'show', commit + ':' + prefix + name])
              for name in PATHS}
     record = {'commit': commit, 'tree': tree,
         'blobs': {name: hashlib.sha256(value).hexdigest() for name, value in blobs.items()}}

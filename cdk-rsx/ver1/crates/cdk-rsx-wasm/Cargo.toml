@@ -1,0 +1,18 @@
+[package]
+name = "cdk-rsx-wasm"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+cdk-rsx-platform = { path = "../cdk-rsx-platform" }
+cdk-rsx-wire = { path = "../cdk-rsx-wire" }
+anyhow = "1"
+serde_json = "1"
+serde = { version = "1", features = ["derive"] }
+sha2 = "0.10"
+wasmparser = "=0.262.0"
+wasm-encoder = { version = "=0.262.0", features = ["wasmparser"] }
+wat = "=1.262.0"
