@@ -1,4 +1,5 @@
 """Synthetic admission tests; their reports are never verifier evidence."""
+from unit_fixtures import synthetic_kani_environment
 from pathlib import Path
 from unittest.mock import patch
 import copy,json,tempfile,unittest
@@ -6,6 +7,7 @@ import ashroot_integrity as subject
 
 class Admission(unittest.TestCase):
  def setUp(self):
+  self.enterContext(patch.object(subject.kani, "environment", return_value=synthetic_kani_environment(subject.kani)))
   self.enterContext(patch.dict(subject.kani.EXPECTED_HARNESSES));self.enterContext(patch.dict(subject.kani.NEGATIVE_CONTROLS));subject.register()
  def report(self,suite,out=None):
   required=subject.obligations(suite);negative=suite in subject.NEGATIVES or suite in subject.FATALS

@@ -18,6 +18,21 @@ from test_kani import report
 
 
 class BuddyNumericAdmission(unittest.TestCase):
+    def setUp(self):
+        # Ticket fixtures bind real files and hashes, without relying on any
+        # installed compiler. These synthetic binaries are never executed.
+        temporary = tempfile.TemporaryDirectory(prefix='numeric-compilers-')
+        self.addCleanup(temporary.cleanup)
+        root = Path(temporary.name)
+        paths = {name: root / name / suffix for name, suffix in (
+            ('kani', 'toolchain/bin/rustc'), ('creusot', 'bin/rustc'), ('production', 'bin/rustc'))}
+        for name, path in paths.items():
+            path.parent.mkdir(parents=True)
+            path.write_text('synthetic ' + name + ' compiler identity\n')
+        self.enterContext(patch.object(kani, 'KANI', root / 'kani'))
+        self.enterContext(patch.object(buddy_numeric.creusot, 'TOOL', root / 'creusot'))
+        self.enterContext(patch.object(buddy_numeric.equality_bridge, 'production_compiler', return_value=paths['production']))
+
     def fixture(self, temp, suites=buddy_numeric.SUITES):
         input_file = temp / 'source.rs'
         input_file.write_text('authored input\n')

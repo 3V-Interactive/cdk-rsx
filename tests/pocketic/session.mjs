@@ -29,9 +29,13 @@ export async function createSession({binary, subnets = 8, processingTimeoutMs = 
   await mkdir(stateRoot, {recursive: true});
   const directory = await mkdtemp(join(stateRoot, 'pic-'));
   const portFile = join(directory, 'port');
+  // Use the executable's qualified loader/RPATH, as the benchmark adapter does.
+  // An ambient development-shell library path can replace its pinned libc.
+  const serverEnvironment = {...process.env, TMPDIR: directory, TMP: directory, TEMP: directory};
+  delete serverEnvironment.LD_LIBRARY_PATH;
   const child = spawn(binary, ['--ip-addr', '127.0.0.1', '--port-file', portFile,
     '--log-levels', 'pocket_ic_server=error,tower_http=error,axum::rejection=error'], {
-    stdio: ['ignore', 'ignore', 'pipe'], env: {...process.env, TMPDIR: directory, TMP: directory, TEMP: directory},
+    stdio: ['ignore', 'ignore', 'pipe'], env: serverEnvironment,
   });
   let failure, diagnostics = '', closed = false;
   child.on('error', error => {failure = error});

@@ -1,9 +1,13 @@
+from unit_fixtures import synthetic_kani_environment
 from pathlib import Path
 import tempfile,unittest
 from unittest.mock import patch
 import nyxus_slabs as n
 
 class SlabAdmission(unittest.TestCase):
+    def setUp(self):
+        self.enterContext(patch.object(n.kani, "environment", return_value=synthetic_kani_environment(n.kani)))
+
     def test_complete_product_prefix_is_unchanged(self):
         files=n.sources()
         self.assertTrue(files['transient.rs'].startswith(n.SOURCE.read_bytes()))

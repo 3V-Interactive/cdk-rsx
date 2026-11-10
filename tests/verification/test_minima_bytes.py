@@ -33,7 +33,28 @@ class MinimaByteContracts(unittest.TestCase):
 
     def test_no_new_memory_or_clear_trust_leaf(self):
         manifest = tomllib.loads(subject.MANIFEST.read_text())
-        subject.library_identity(manifest)
+        # Admission parsing uses an explicit std-contract fixture; installation
+        # and its real pinned hash belong to the actual proof action.
+        declaration = ('#[check(ghost)]\n        #[requires(self@.len() == src@.len())]\n'
+            '        #[ensures((^self)@ == src@)]\n        fn copy_from_slice(&mut self, src: &[T]) where T: Copy;')
+        with tempfile.TemporaryDirectory() as name:
+            tool = Path(name)
+            contract = tool / 'share/creusot-std/src/std/slice.rs'
+            contract.parent.mkdir(parents=True)
+            contract.write_text(declaration)
+            fixture = copy.deepcopy(manifest)
+            fixture['library']['slice_sha256'] = subject.creusot.sha(contract)
+            with patch.object(subject.creusot, 'TOOL', tool):
+                identity = subject.library_identity(fixture)
+                self.assertEqual(identity['sha256'], fixture['library']['slice_sha256'])
+                contract.write_text(declaration + '\n// changed\n')
+                with self.assertRaisesRegex(RuntimeError, 'Pinned standard byte-copy contract changed'):
+                    subject.library_identity(fixture)
+                fixture['library']['slice_sha256'] = subject.creusot.sha(contract)
+                contract.write_text(declaration + '\n' + declaration)
+                fixture['library']['slice_sha256'] = subject.creusot.sha(contract)
+                with self.assertRaisesRegex(RuntimeError, 'Unreviewed standard byte-copy declaration'):
+                    subject.library_identity(fixture)
         with tempfile.TemporaryDirectory() as name:
             directory = Path(name)
             for path in (subject.PROOFS / 'creusot').iterdir():

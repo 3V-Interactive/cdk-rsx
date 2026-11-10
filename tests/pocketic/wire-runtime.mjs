@@ -4,6 +4,7 @@ import {pathToFileURL} from 'node:url';
 const selected = process.env.CDK_RSX_WIRE_RUNTIME;
 if (selected && !isAbsolute(selected)) throw new Error('CDK_RSX_WIRE_RUNTIME must be an absolute module path.');
 const runtimeUrl = selected ? pathToFileURL(selected) : new URL('./.generated/wire-runtime.mjs', import.meta.url);
+export const runtimeSourceUrls = Object.freeze([runtimeUrl.href, new URL('./wire-codec.mjs', runtimeUrl).href]);
 let runtime;
 try {
   runtime = await import(runtimeUrl);

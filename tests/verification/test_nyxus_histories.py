@@ -6,6 +6,7 @@ import hashlib
 import json
 import os
 import signal
+import sys
 import tempfile
 import unittest
 from unittest.mock import Mock, patch
@@ -47,6 +48,15 @@ class PrivateTests(unittest.TestCase):
         self.mock(lane.creusot, 'TOOL', new=self.temp / 'immutable-tool')
         self.mock(lane.creusot, 'TEMP', new=self.temp / 'private-creusot-output')
         self.mock(lane.kani, 'TEMP', new=self.temp / 'private-kani')
+        declaration = lane.component_declaration
+        def fixture_declaration(action, output):
+            profile = declaration(action, output)
+            if action == 'source-control':
+                # Admission fixtures hash a real interpreter without requiring
+                # the deployment-specific Nix installation; no child executes.
+                profile['commands'][0][0] = str(Path(sys.executable).resolve())
+            return profile
+        self.mock(lane, 'component_declaration', side_effect=fixture_declaration)
 
     def mock(self, obj, name, **kwargs):
         return self.stack.enter_context(patch.object(obj, name, **kwargs))

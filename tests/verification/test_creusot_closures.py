@@ -25,6 +25,8 @@ class EffectiveEnvironment(unittest.TestCase):
                 mocks.enter_context(patch.object(runner, 'CACHE', cache))
                 mocks.enter_context(patch.object(creusot, 'TEMP', temp))
                 mocks.enter_context(patch.object(creusot, 'validate_source'))
+                mocks.enter_context(patch.object(creusot, 'validate_binaries',
+                                               return_value={'fixture': 'synthetic immutable verifier identity'}))
                 mocks.enter_context(patch.object(creusot, 'git', return_value='fixture-source'))
 
                 def inspect(argv, *, env, **kwargs):
@@ -82,7 +84,7 @@ class ClosureInputAdmission(unittest.TestCase):
             mocks.enter_context(patch.object(creusot, 'TEMP', temp))
             mocks.enter_context(patch.object(creusot, 'validate_source'))
             mocks.enter_context(patch.object(creusot, 'git', return_value='fixture-source'))
-            baseline = creusot.validate_binaries()
+            baseline = {'fixture': 'synthetic immutable verifier identity'}
             identities = [baseline] * (len(cases) + 2)
             if tool_drift == 'first': identities[1:] = [{'changed': 'tool/config'}] * (len(identities) - 1)
             elif tool_drift == 'final': identities[-1] = {'changed': 'tool/config'}

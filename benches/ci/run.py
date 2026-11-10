@@ -189,9 +189,18 @@ def workload_hash(source, suite):
 
 
 def normalized_flags(flags):
-    """Keep logical remap destinations while dropping checkout/cache addresses."""
-    return ["--remap-path-prefix=<physical>=" + flag.rsplit("=", 1)[1]
-            if flag.startswith("--remap-path-prefix=") else flag for flag in flags]
+    """Ignore physical layout while preserving effective remap/option semantics."""
+    remaps = [flag.removeprefix("--remap-path-prefix=").rsplit("=", 1)
+              for flag in flags if flag.startswith("--remap-path-prefix=")]
+    for physical, logical in remaps:
+        # rustc uses the last textual prefix match. Canonical mappings put each
+        # logical root in effect; a later broader override is a different build.
+        effective = next(destination + physical[len(prefix):]
+                         for prefix, destination in reversed(remaps) if physical.startswith(prefix))
+        if effective != logical:
+            raise ValueError("A later source remap shadows another remap root")
+    ordinary = [flag for flag in flags if not flag.startswith("--remap-path-prefix=")]
+    return ordinary + sorted("--remap-path-prefix=<physical>=" + logical for _, logical in remaps)
 
 
 def measurement_context(canonical, suite, artifact, runtime, workload):
@@ -265,12 +274,16 @@ def link_environment(snapshot, current, suite, env=None):
 
 
 def definition_only_change(source, base, suite, other):
-    """A new workload may establish history only without product/runtime edits."""
+    """Unrelated test changes do not turn a new workload into a product delta."""
     functional = [name for name in changed_files(source, base) if name and not impact_tools.prose(name) and not name.startswith("research/")]
     allowed = {path.relative_to(source).as_posix() for path in workload_files(source, suite)}
     allowed.update(path.relative_to(other).as_posix() for path in workload_files(other, suite))
     allowed.update({"benches/ci/config.json"})
-    return bool(functional) and all(name in allowed for name in functional)
+    # These owners test/report the SDK; their edits do not change the measured
+    # product. SDK sources, compiler setup and unknown owners remain excluded.
+    tooling = ("tests/", "verification/", ".github/workflows/", "benches/ci/")
+    return any(name in allowed for name in functional) and all(
+        name in allowed or name.startswith(tooling) for name in functional)
 
 
 def local_baseline(source, base, task_id, context):

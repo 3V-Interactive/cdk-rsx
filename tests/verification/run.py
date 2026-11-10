@@ -24,4 +24,7 @@ class Loader(unittest.TestLoader):
 
 
 if __name__ == "__main__":
+    # Component fixtures use this ignored parent, with unique directories per
+    # test. A fresh clone has no verifier installation or prior run to create it.
+    (ROOT / "verification/tmp").mkdir(parents=True, exist_ok=True)
     unittest.main(module=None, testLoader=Loader())

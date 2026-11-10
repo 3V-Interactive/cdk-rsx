@@ -162,6 +162,9 @@ class ResourceHelperControls(unittest.TestCase):
             temp = Path(directory)
             mocks.enter_context(patch.object(resource.creusot, 'TEMP', temp))
             mocks.enter_context(patch.object(resource.creusot, 'validate_source'))
+            # This control tests translation/admission, not an installed prover.
+            binaries = {'fixture': 'synthetic immutable verifier identity'}
+            mocks.enter_context(patch.object(resource.creusot, 'validate_binaries', return_value=binaries))
             actual_run = resource.subprocess.run
             compiler_calls = []
             def translate(argv, **kwargs):

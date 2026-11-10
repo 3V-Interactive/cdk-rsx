@@ -124,6 +124,13 @@ class MinimaWitnessAdmission(unittest.TestCase):
             for path in (compiler, node):
                 path.write_bytes(path.name.encode())
                 path.chmod(0o755)
+            modules = base / 'node_modules'
+            modules.mkdir()
+            resolve = Path.resolve
+            def dependency_fixture(path, *args, **kwargs):
+                if path == target.ROOT / 'tests/pocketic/node_modules':
+                    return modules
+                return resolve(path, *args, **kwargs)
             blobs = {target.PATHS[0]: owner.PRODUCT.read_bytes(), target.PATHS[1]: owner.LIB.read_bytes(),
                      target.PATHS[2]: (target.SDK / target.PATHS[2]).read_bytes()}
             def version(args, **kwargs):
@@ -148,6 +155,7 @@ class MinimaWitnessAdmission(unittest.TestCase):
             stack.enter_context(patch.object(target.equality_bridge, 'production_compiler', return_value=compiler))
             stack.enter_context(patch.object(target.shutil, 'which', return_value=str(node)))
             stack.enter_context(patch.object(target, 'tree_hash', return_value='dependencies'))
+            stack.enter_context(patch.object(Path, 'resolve', dependency_fixture))
             stack.enter_context(patch.object(target, 'verify_dependencies'))
             stack.enter_context(patch.object(target.subprocess, 'check_output', side_effect=version))
             stack.enter_context(patch.object(target.subprocess, 'run', side_effect=execute))

@@ -47,3 +47,37 @@ or Actions artifacts. Source admission for 72 proof areas is not solver proof.
 The four IC comparison adapters are integrated; 13 other benchmark comparison
 adapters remain explicitly optional and blocked, while their native workspaces
 are registered. Hosted validation is separate from the local controls above.
+
+## Integrated controls and corrections
+
+At unified revision `d416cf9f2161eae18a8761aae8e7d6d5be872cdd` (SDK subtree
+`edf228b3ae95965a6534baa20b1cc09c949a0073`), the clean local default run completed
+395 of 401 tasks successfully. Its six failures exposed three independent
+issues: unavailable local Clang and inherited library paths; equivalent compiler
+remap flags ordered differently by temporary checkout layout; and Heavy16's
+receipt recorder archiving ambient generated Wire files instead of the runtime
+actually selected from its artifact. The qualified runtime's process completed
+the full Heavy16 workload before that final source audit refused admission.
+
+The corrections retain ordinary compiler option order and effective remap
+precedence, record the loader's exact selected runtime/codec pair, and isolate
+the PocketIC child's loader from a development shell's library overrides. The
+shared runtime/receipt definitions establish fresh screen baselines when no
+SDK/runtime source changed; no delta is invented against an incompatible older
+recorder.
+
+The [first hosted run](https://github.com/Neutrinomic/cdk-rsx-harness/actions/runs/42899614574)
+also exposed verification unit fixtures depending on ignored scratch directories
+and installed solver tools. A private clean source snapshot with none of those
+installations passed all 135 modules / 1,463 unit tests after test-only fixture
+corrections. Real installation, hash, source-admission and proof-runner guards
+remain in production code and their independent negative controls. These unit
+results are not solver executions.
+
+Enabling actual RRT lifecycle checks also exposed old inspector assumptions.
+Compact traces retain event/visit identities rather than historical step
+projections, and pending peer work prevents KEEP. Test assertions now use exact
+retained trace counts and keys, active inspection views, explicit undrained KEEP
+rejection, and valid KEEP after drain. Exact replies, retries, saved request
+bytes, block order and ledger effects remain checked. SDK runtime code did not
+change for these corrections.

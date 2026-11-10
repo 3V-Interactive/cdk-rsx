@@ -60,7 +60,10 @@ class Admission(unittest.TestCase):
    with self.assertRaisesRegex(RuntimeError,'dirty'):subject.run('rebuild')
    capture.assert_not_called()
  def test_fixed_environment_safety_and_native_population(self):
-  with tempfile.TemporaryDirectory() as d:
+  installed={'KANI_HOME':'/fixture/kani','RUSTUP_HOME':'/fixture/rustup','RUSTUP_AUTO_INSTALL':'0',
+   'RUSTC':'/fixture/kani/bin/rustc','CARGO':'/fixture/kani/bin/cargo','RUSTUP_TOOLCHAIN':subject.kani.PIN['rust_toolchain'],
+   'PYTHONDONTWRITEBYTECODE':'1','LD_PRELOAD':'hostile.so','RUSTFLAGS':'hostile compiler flags'}
+  with tempfile.TemporaryDirectory() as d,patch.object(subject.kani,'environment',return_value=installed):
    out=Path(d);env=subject.environment(out);argv=subject.command(out,'reverse')
    self.assertEqual(env['RUSTUP_AUTO_INSTALL'],'0');self.assertEqual(env['CARGO_NET_OFFLINE'],'true');self.assertNotIn('LD_PRELOAD',env)
    for flag in ('--no-unwinding-checks','--no-assertions','--no-pointer-checks','--no-overflow-checks'):self.assertNotIn(flag,argv)

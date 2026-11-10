@@ -83,6 +83,10 @@ with its write token.
 Prepare the compiler, Cargo seed, locked host packages and qualified server as
 shown in [testing](testing.md), then use the same selective command as CI:
 
+Crypto also requires Clang with a wasm64 backend. Put it on `PATH`, or set
+`NEWSTACK_CLANG` and, if its builtin headers are separate,
+`NEWSTACK_CLANG_RESOURCE_DIR`. The harness does not install this compiler.
+
 ```sh
 POCKET_IC_BIN=/absolute/qualified/pocket-ic \
   python3 tools/test.py run --changed origin/main \
