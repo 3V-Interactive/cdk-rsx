@@ -133,7 +133,7 @@ commands = [
 id = "fuzz:smoke"
 suite = "fuzz"
 rust = true
-commands = [["cargo", "build", "--manifest-path", "tests/fuzz/Cargo.toml", "--bin", "smoke", "--locked", "--offline"], ["{target}/{host}/debug/smoke", "all", "--cases", "64", "--seed", "42"]]
+commands = [["cargo", "build", "--manifest-path", "tests/fuzz/Cargo.toml", "--bin", "smoke", "--locked", "--offline"], ["python3", "tests/fuzz/run.py", "check-registration", "{target}/{host}/debug/smoke"], ["{target}/{host}/debug/smoke", "all", "--cases", "64", "--seed", "42"]]
 
 [[task]]
 id = "host:wire-codec"
