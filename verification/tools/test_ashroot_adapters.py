@@ -115,11 +115,11 @@ class Admission(unittest.TestCase):
   self.assertNotIn('LD_PRELOAD',before);self.assertNotIn('HOME',before)
  def test_physical_sdk_guard_names_only_exact_provisioned_link(self):
   with tempfile.TemporaryDirectory() as temp:
-   base=Path(temp);root=base/'work';ash=root/'ashroot';sdk=root/'cdk-rsx/ver1';master=base/'master';real=master/'cdk-rsx/ver1/.rustup';real.mkdir(parents=True);(master/'.git').mkdir()
-   (ash/'src').mkdir(parents=True);(ash/'src/lib.rs').write_text('application');sdk.mkdir(parents=True);(sdk/'Cargo.toml').write_text('sdk');(sdk/'.rustup').symlink_to(real,target_is_directory=True)
+   base=Path(temp);root=base/'work';sdk=root/'cdk-rsx/ver1';ash=sdk/'crates/cdk-rsx-ashroot';master=base/'master';real=master/'cdk-rsx/ver1/.rustup';real.mkdir(parents=True);(master/'.git').mkdir()
+   (ash/'src').mkdir(parents=True);(ash/'src/lib.rs').write_text('application');sdk.mkdir(parents=True,exist_ok=True);(sdk/'Cargo.toml').write_text('sdk');(sdk/'.rustup').symlink_to(real,target_is_directory=True)
    def git(path,*args):
     if args==('rev-parse','--git-common-dir'):return str(master/'.git')
-    return 'ashroot/src/lib.rs' if args==('ls-files','ashroot') else 'ver1/Cargo.toml'
+    return 'cdk-rsx/ver1/crates/cdk-rsx-ashroot/src/lib.rs' if args==('ls-files','cdk-rsx/ver1/crates/cdk-rsx-ashroot') else 'ver1/Cargo.toml\nver1/crates/cdk-rsx-ashroot/src/lib.rs'
    with patch.object(g,'ROOT',root),patch.object(g,'ASH',ash),patch.object(g,'SDK',sdk),patch.object(g.kani,'git',side_effect=git):
     self.assertEqual(g.physical_native()['product_rustup']['target'],str(real))
     (sdk/'build.rs').write_text('unlisted')
@@ -141,7 +141,7 @@ class Admission(unittest.TestCase):
    tool.assert_not_called();compiler.assert_not_called()
  def test_complete_native_authored_source_closure(self):
   paths=set(g.inputs(True))
-  for repo,prefix in ((g.ROOT,'ashroot'),(g.ROOT/'cdk-rsx','ver1')):
+  for repo,prefix in ((g.ROOT,'cdk-rsx/ver1/crates/cdk-rsx-ashroot'),(g.ROOT/'cdk-rsx','ver1')):
    self.assertTrue({repo/n for n in g.kani.git(repo,'ls-files',prefix).splitlines()}<=paths)
 
  def native_fixture(self):
@@ -152,7 +152,7 @@ class Admission(unittest.TestCase):
   commands=g.native_commands(cargo);binaries={'compiler':compiler,'cargo':{'path':str(cargo),'sha256':g.kani.sha(cargo)}}
   artifacts={};rows=[]
   for index,target in enumerate(sorted({t for t,_ in g.NATIVE_CASES})):
-   token=f'{index:016x}';binary=self.out/'target'/g.kani.PIN['target']/'debug/build/ashroot'/token/'out'/(target+'-'+token);binary.parent.mkdir(parents=True);binary.write_text('synthetic '+target);binary.chmod(0o755)
+   token=f'{index:016x}';binary=self.out/'target'/g.kani.PIN['target']/'debug/build/cdk-rsx-ashroot'/token/'out'/(target+'-'+token);binary.parent.mkdir(parents=True);binary.write_text('synthetic '+target);binary.chmod(0o755)
    artifacts[target]=binary;rows.append({'reason':'compiler-artifact','executable':str(binary),'manifest_path':str(g.ASH/'Cargo.toml'),
     'target':{'name':target,'src_path':str(g.ASH/'tests'/(target+'.rs')),'kind':['test']},'profile':{'test':True}})
   def process(label,command,cap,stdout):

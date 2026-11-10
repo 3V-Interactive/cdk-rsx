@@ -3,8 +3,8 @@
 use crate::model::Encoded;
 use crate::model::{Id, Row};
 #[cfg(feature = "minima")]
-use ashroot::Error;
-use ashroot::Result;
+use cdk_rsx_ashroot::Error;
+use cdk_rsx_ashroot::Result;
 
 #[derive(Clone, Default)]
 pub struct Resources {
@@ -181,7 +181,7 @@ pub fn page(
     }
     Ok(result)
 }
-pub fn index_insert<K: ashroot::Key>(index: &mut Index<K>, key: K, id: Id) {
+pub fn index_insert<K: cdk_rsx_ashroot::Key>(index: &mut Index<K>, key: K, id: Id) {
     #[cfg(not(feature = "hylix"))]
     assert!(index.insert((key, id)), "component index key must be fresh");
     #[cfg(feature = "hylix")]
@@ -190,7 +190,7 @@ pub fn index_insert<K: ashroot::Key>(index: &mut Index<K>, key: K, id: Id) {
         "component index key must be fresh"
     );
 }
-pub fn index_page<K: ashroot::Key>(
+pub fn index_page<K: cdk_rsx_ashroot::Key>(
     index: &Index<K>,
     after: Option<(K, Id)>,
     limit: u16,

@@ -29,6 +29,7 @@ def runtime_dependencies(name):
                 pending.append(identifier)
     return {packages[identifier]['name'] for identifier in visited}
 
+assert 'cdk-rsx-ashroot' not in runtime_dependencies('cdk-rsx'), 'Ashroot stays an opt-in library'
 assert 'cdk-rsx-collections' not in runtime_dependencies('cdk-rsx-store'), 'Store must not depend on collection implementations'
 assert 'cdk-rsx-collections' not in runtime_dependencies('cdk-rsx'), 'SDK transport must not depend on concrete collection implementations'
 for name in ('cdk-rsx', 'cdk-rsx-wire'):

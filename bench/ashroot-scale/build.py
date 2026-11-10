@@ -127,7 +127,7 @@ def main():
                    "--package", "ashroot-scale-canister", "--features", ",".join(features),
                    "--out-dir", str(artifact), "--name", "scale", "--offline", "--locked",
                    "--generated-dir", str(HERE / "tmp"),
-                   "--generated-dir", str(ROOT / "ashroot/tmp"),
+
                    "--generated-dir", str(ROOT / "tests/tmp")]
         if a.debug_artifacts:
             command.append("--debug-artifacts")

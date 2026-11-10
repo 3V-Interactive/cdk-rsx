@@ -12,6 +12,7 @@ historical source snapshots for an example.
 | Change a memory version safely | [Upgrades](upgrades.md) |
 | Qualify an implementation or compiler change | [Persistence compatibility](compatibility.md) |
 | Choose or implement a collection | [Collections](collections.md) |
+| Maintain typed tables, indexes and foreign keys | [Ashroot authoring](ashroot/authoring.md), [conventions](ashroot/convention.md), [engines](ashroot/engines.md) |
 | Store or query exact relationships | [Graphs](graphs.md), [collection choices and costs](collections.md#graphs) |
 | Compose durable delivery, history and workflows | [Orchestration](orchestration.md), [Takt authoring](takt-authoring.md) |
 | Define public and peer messages | [Wire](wire.md) |

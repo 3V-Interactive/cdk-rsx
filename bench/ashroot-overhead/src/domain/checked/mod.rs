@@ -7,8 +7,8 @@ use crate::{
     api::{self, Outcome, Request, op, table},
     model::{self, Id},
 };
-pub use ashroot::backend::Resources;
-use ashroot::{
+pub use cdk_rsx_ashroot::backend::Resources;
+use cdk_rsx_ashroot::{
     backend::RowStorage,
     index::{IndexAt, OrderedDefinition},
     query::{IndexDefinition, IndexKey},
@@ -645,7 +645,7 @@ impl View<'_, Scope<'_>> {
         P: Projection<S>,
         S::Indexes: IndexAt<S, P::Position>,
         IndexDefinition<S, P>: OrderedDefinition<S, Projector = P>
-            + ashroot::index::Definition<S, Position = P::Position>,
+            + cdk_rsx_ashroot::index::Definition<S, Position = P::Position>,
     {
         self.bench.db.read::<S, _>(self.access, |view| {
             let _ = view.query::<IndexDefinition<S, P>>();
@@ -922,8 +922,8 @@ impl View<'_, Scope<'_>> {
         Ok(())
     }
 }
-fn plan_outcome(req: &Request, graph: &impl ashroot::planner::Graph<Id>) -> Result<Outcome> {
-    let plan = ashroot::planner::plan(
+fn plan_outcome(req: &Request, graph: &impl cdk_rsx_ashroot::planner::Graph<Id>) -> Result<Outcome> {
+    let plan = cdk_rsx_ashroot::planner::plan(
         graph,
         req.keys.iter().map(|&key| RowId {
             table: 0,

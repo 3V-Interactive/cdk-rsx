@@ -7,7 +7,7 @@
 //! All primary/index data are recomputed after every step, including refusals.
 use super::ashroot_support::{self as support, POLICY};
 use crate::{MAX_STEPS, input::Input};
-use ashroot::{
+use cdk_rsx_ashroot::{
     BatchCounts, BatchError, Database, DatabaseSpec, Descending, Error, I0, I1, I2, I3, I4,
     Ordered, Projection, PutOutcome, Result, TableSpec, Unique,
 };
@@ -18,7 +18,7 @@ use std::{
     collections::BTreeMap,
     ops::Bound::{self, Excluded, Included, Unbounded},
 };
-ashroot::record! {pub struct Row {pub score:u64,pub group:u64,pub unique:u64,pub active:bool}}
+cdk_rsx_ashroot::record! {pub struct Row {pub score:u64,pub group:u64,pub unique:u64,pub active:bool}}
 struct Native;
 struct Stable;
 struct Hybrid;
@@ -36,7 +36,7 @@ macro_rules! table {
             type Row = Row;
             type Backend = $b;
             type Position = $p;
-            type Indexes = ashroot::list![
+            type Indexes = cdk_rsx_ashroot::list![
                 Ordered<Score>,
                 Descending<Down>,
                 Unique<Code>,
@@ -94,21 +94,21 @@ macro_rules! table {
         }
     };
 }
-table!(Native, ashroot::backend::Nyxus, I0);
-table!(Stable, ashroot::backend::Hylix, I1);
-table!(Hybrid, ashroot::backend::Minima, I2);
+table!(Native, cdk_rsx_ashroot::backend::Nyxus, I0);
+table!(Stable, cdk_rsx_ashroot::backend::Hylix, I1);
+table!(Hybrid, cdk_rsx_ashroot::backend::Minima, I2);
 impl DatabaseSpec for App {
     type Key = u64;
-    type Tables = ashroot::list![Native, Stable, Hybrid];
+    type Tables = cdk_rsx_ashroot::list![Native, Stable, Hybrid];
     const POLICY: [u8; 32] = POLICY;
 }
 mod root {
     use super::*;
     cdk_rsx_store::module_memory! {owner=crate::targets::ashroot_mutations::root,data=(),dependencies=[POLICY];
-    pub(crate) struct Memory;pub struct Children {db:ashroot::Memory<App>}}
+    pub(crate) struct Memory;pub struct Children {db:cdk_rsx_ashroot::Memory<App>}}
     pub fn install(
         store: cdk_rsx_store::Store,
-        res: &ashroot::backend::Resources,
+        res: &cdk_rsx_ashroot::backend::Resources,
     ) -> (Actor<Memory>, Database<App>) {
         let actor = store
             .install(&KEY, |s| {
@@ -225,7 +225,7 @@ macro_rules! audit {
             );
             let mut down = model
                 .iter()
-                .map(|(id, r)| (ashroot::Desc(r.score), *id))
+                .map(|(id, r)| (cdk_rsx_ashroot::Desc(r.score), *id))
                 .collect::<Vec<_>>();
             down.sort();
             assert_eq!(
@@ -460,7 +460,7 @@ pub fn run(data: &[u8]) {
                 let expected = if arg & 1 != 0 {
                     Err(Error::Limit)
                 } else {
-                    Ok(ashroot::RemoveOutcome {
+                    Ok(cdk_rsx_ashroot::RemoveOutcome {
                         deleted: model.len(),
                         nullified: 0,
                     })
@@ -508,7 +508,7 @@ pub fn run(data: &[u8]) {
     actor
         .with(|s, _| {
             assert_eq!(
-                db.clear_all(s, ashroot::Limits::default()).unwrap(),
+                db.clear_all(s, cdk_rsx_ashroot::Limits::default()).unwrap(),
                 3 * model.len()
             );
             Ok(())

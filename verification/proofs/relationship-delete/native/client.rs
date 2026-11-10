@@ -1,6 +1,6 @@
 #![feature(allocator_ext,core_intrinsics,rustc_attrs,type_info,arbitrary_self_types_pointers)]
 #![allow(internal_features)]
-use ashroot::{Database,DatabaseSpec,Error,Foreign,I0,I1,I2,Limits,NullableProjection,Projection,RemoveOutcome,Result,SetNull,TableSpec,Unique,backend::{Nyxus,Resources}};
+use cdk_rsx_ashroot::{Database,DatabaseSpec,Error,Foreign,I0,I1,I2,Limits,NullableProjection,Projection,RemoveOutcome,Result,SetNull,TableSpec,Unique,backend::{Nyxus,Resources}};
 use cdk_rsx_engine_nyxus::NyxusData;
 use cdk_rsx_store::{Actor,ReadScope,Scope};
 use core::ops::Bound::Unbounded;
@@ -11,11 +11,11 @@ impl Row{fn new(a_set:bool,b_set:bool,base:u8,payload:u8,require_pair:bool)->Sel
 struct Rows;struct App;struct A;struct B;struct Score;
 unsafe impl TableSpec for Rows{
  type Key=u64;type Row=Row;type Backend=Nyxus;type Position=I0;
- type Indexes=ashroot::list![Foreign<A,Rows,SetNull>,Foreign<B,Rows,SetNull>,Unique<Score>];
+ type Indexes=cdk_rsx_ashroot::list![Foreign<A,Rows,SetNull>,Foreign<B,Rows,SetNull>,Unique<Score>];
  const POLICY:[u8;32]=POLICY;
  fn validate(row:&Row)->Result<()>{if row.require_pair&&row.a_set!=row.b_set{Err(Error::InvalidKey)}else{Ok(())}}
 }
-impl DatabaseSpec for App{type Key=u64;type Tables=ashroot::list![Rows];const POLICY:[u8;32]=POLICY;}
+impl DatabaseSpec for App{type Key=u64;type Tables=cdk_rsx_ashroot::list![Rows];const POLICY:[u8;32]=POLICY;}
 macro_rules! nullable{
  ($name:ident,$position:ty,$flag:ident,$key:ident)=>{
   impl Projection<Rows> for $name{type Key=u64;type Position=$position;const POLICY:[u8;32]=POLICY;fn project(row:&Row)->Result<Option<u64>>{Ok(row.$flag.then_some(row.$key))}}
@@ -31,7 +31,7 @@ nullable!(A,I0,a_set,a);nullable!(B,I1,b_set,b);
 impl Projection<Rows> for Score{type Key=u8;type Position=I2;const POLICY:[u8;32]=POLICY;fn project(row:&Row)->Result<Option<u8>>{Ok(Some(row.base+if row.a_set{2}else{0}+if row.b_set{1}else{0}))}}
 mod root{
  use super::*;use cdk_rsx_store::Store;
- cdk_rsx_store::module_memory!{owner=crate::root,data=(),dependencies=[POLICY];pub(crate) struct Memory;pub struct Children{db:ashroot::Memory<App>}}
+ cdk_rsx_store::module_memory!{owner=crate::root,data=(),dependencies=[POLICY];pub(crate) struct Memory;pub struct Children{db:cdk_rsx_ashroot::Memory<App>}}
  pub fn install()->(Actor<Memory>,Database<App>){
   let actor=Store::default().install(&KEY,|scope|{let root=scope.create(&KEY,())?;root.reference().children(scope,&KEY)?.db.attach(scope,Database::create(scope,&Resources::default()).unwrap())?;Ok(root)}).unwrap();
   let db=actor.read(|scope,root|{let reference=root.children(scope,&KEY)?.db.reference(scope)?.unwrap();Ok(Database::bind(scope,reference,Resources::default()).unwrap())}).unwrap();(actor,db)
@@ -73,10 +73,10 @@ fn actual_two_new_null_candidates_collide_only_in_global_batch_validation(){
  assert_eq!(f.remove(),Err(Error::Unique{index:2}));assert_eq!(f.snapshot(),before);
 }
 struct Graph{key:u8,restrict:bool}
-impl ashroot::planner::Graph<u8> for Graph{
- fn exists(&self,row:ashroot::RowId<u8>)->Result<bool>{Ok(row.key==self.key&&row.table<2)}
- fn incoming(&self,row:ashroot::RowId<u8>,mut visit:impl FnMut(ashroot::planner::Dependent<u8>)->Result<()>)->Result<()>{
-  use ashroot::{DeleteRule,RowId};use ashroot::planner::Dependent;
+impl cdk_rsx_ashroot::planner::Graph<u8> for Graph{
+ fn exists(&self,row:cdk_rsx_ashroot::RowId<u8>)->Result<bool>{Ok(row.key==self.key&&row.table<2)}
+ fn incoming(&self,row:cdk_rsx_ashroot::RowId<u8>,mut visit:impl FnMut(cdk_rsx_ashroot::planner::Dependent<u8>)->Result<()>)->Result<()>{
+  use cdk_rsx_ashroot::{DeleteRule,RowId};use cdk_rsx_ashroot::planner::Dependent;
   if row.table==0{if self.restrict{return visit(Dependent{row,index:0,rule:DeleteRule::Restrict})}
    let row=RowId{table:1,key:self.key};visit(Dependent{row,index:0,rule:DeleteRule::SetNull})?;visit(Dependent{row,index:1,rule:DeleteRule::SetNull})?;visit(Dependent{row,index:2,rule:DeleteRule::Cascade})?;
   }Ok(())
@@ -84,12 +84,12 @@ impl ashroot::planner::Graph<u8> for Graph{
 }
 #[test]
 fn actual_planner_later_cascade_removes_intents_but_retains_logical_work(){
- let graph=Graph{key:255,restrict:false};let root=ashroot::RowId{table:0,key:255};let plan=ashroot::planner::plan(&graph,[root],Limits{rows:2,edges:3,bytes:176}).unwrap();
- assert_eq!(plan.rows(),&[root,ashroot::RowId{table:1,key:255}]);assert!(plan.nullifies().is_empty());assert_eq!(plan.logical_bytes(),176);
- assert_eq!(core::mem::size_of::<ashroot::RowId<u8>>(),16);assert_eq!(core::mem::size_of::<ashroot::planner::Nullify<u8>>(),24);
+ let graph=Graph{key:255,restrict:false};let root=cdk_rsx_ashroot::RowId{table:0,key:255};let plan=cdk_rsx_ashroot::planner::plan(&graph,[root],Limits{rows:2,edges:3,bytes:176}).unwrap();
+ assert_eq!(plan.rows(),&[root,cdk_rsx_ashroot::RowId{table:1,key:255}]);assert!(plan.nullifies().is_empty());assert_eq!(plan.logical_bytes(),176);
+ assert_eq!(core::mem::size_of::<cdk_rsx_ashroot::RowId<u8>>(),16);assert_eq!(core::mem::size_of::<cdk_rsx_ashroot::planner::Nullify<u8>>(),24);
 }
 #[test]
 fn actual_planner_restrict_refuses_even_an_already_visited_identity(){
- let graph=Graph{key:255,restrict:true};let root=ashroot::RowId{table:0,key:255};
- assert!(matches!(ashroot::planner::plan(&graph,[root],Limits::default()),Err(Error::Restricted{table:0})));
+ let graph=Graph{key:255,restrict:true};let root=cdk_rsx_ashroot::RowId{table:0,key:255};
+ assert!(matches!(cdk_rsx_ashroot::planner::plan(&graph,[root],Limits::default()),Err(Error::Restricted{table:0})));
 }

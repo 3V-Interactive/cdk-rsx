@@ -1,7 +1,7 @@
 //! Target-only value adapter, excluded from the V1 interpretation recipe.
 use super::storage::Value;
 use crate::model::Row;
-use ashroot::Result;
+use cdk_rsx_ashroot::Result;
 
 impl Value for crate::model::VersionedRow {
     fn base(&self) -> &Row {

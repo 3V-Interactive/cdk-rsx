@@ -1,7 +1,7 @@
 # Ashroot index delta — batch 9
 
 B9-8 qualifies the complete actual `Change::changed` and `apply` executable
-bodies from [index.rs](../../../ashroot/src/index.rs), under explicit lawful
+bodies from [index.rs](https://github.com/Neutrinomic/cdk-rsx-harness/blob/12e033d5fc4dc3d972c3b60a8773326428905b2b/ashroot/src/index.rs), under explicit lawful
 key and `OrderedStorage` contracts. Insert, deletion, replacement and equal-key
 updates have the exact set delta; equal keys invoke neither maintenance method.
 No product implementation changed and no runtime fix is counted.

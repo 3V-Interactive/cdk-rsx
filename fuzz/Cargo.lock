@@ -9,20 +9,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "3bc62ac97cc33321f50863d514c3bc38a453947a8f9e781137e47c7401020aed"
 
 [[package]]
-name = "ashroot"
-version = "0.1.0"
-dependencies = [
- "cdk-rsx-collections",
- "cdk-rsx-collections-minima",
- "cdk-rsx-engine-hylix",
- "cdk-rsx-engine-minima",
- "cdk-rsx-engine-nyxus",
- "cdk-rsx-memory-abi",
- "cdk-rsx-source-policy",
- "cdk-rsx-store",
-]
-
-[[package]]
 name = "block-buffer"
 version = "0.10.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -47,6 +33,20 @@ dependencies = [
  "jobserver",
  "libc",
  "shlex",
+]
+
+[[package]]
+name = "cdk-rsx-ashroot"
+version = "0.1.0"
+dependencies = [
+ "cdk-rsx-collections",
+ "cdk-rsx-collections-minima",
+ "cdk-rsx-engine-hylix",
+ "cdk-rsx-engine-minima",
+ "cdk-rsx-engine-nyxus",
+ "cdk-rsx-memory-abi",
+ "cdk-rsx-source-policy",
+ "cdk-rsx-store",
 ]
 
 [[package]]
@@ -451,7 +451,7 @@ checksum = "cf8baf1c55e62ffcace7a9f06f4bd9cd3f0c4beb022d3b367256b91b87513d98"
 name = "newstack-fuzz"
 version = "0.1.0"
 dependencies = [
- "ashroot",
+ "cdk-rsx-ashroot",
  "cdk-rsx-collections",
  "cdk-rsx-collections-minima",
  "cdk-rsx-engine-hylix",

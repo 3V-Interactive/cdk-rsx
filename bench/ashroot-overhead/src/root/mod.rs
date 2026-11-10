@@ -1,20 +1,20 @@
 //! Sole physical authority and declarative service attachments.
-#[cfg_attr(not(feature = "v2"), cdk_rsx::root(state = App, error = ashroot::Error, init = install, restore = reopen, policies = [ROOT_POLICY, memory::current::HYLIX_CONTRACT]))]
-#[cfg_attr(feature = "v2", cdk_rsx::root(state = App, error = ashroot::Error, init = install, restore = reopen, policies = [ROOT_POLICY, memory::current::HYLIX_CONTRACT], previous = [memory::v1::Memory]))]
+#[cfg_attr(not(feature = "v2"), cdk_rsx::root(state = App, error = cdk_rsx_ashroot::Error, init = install, restore = reopen, policies = [ROOT_POLICY, memory::current::HYLIX_CONTRACT]))]
+#[cfg_attr(feature = "v2", cdk_rsx::root(state = App, error = cdk_rsx_ashroot::Error, init = install, restore = reopen, policies = [ROOT_POLICY, memory::current::HYLIX_CONTRACT], previous = [memory::v1::Memory]))]
 pub mod memory;
 mod storage;
 use crate::{
     api::{self, op},
     components, domain,
 };
-use ashroot::Result;
+use cdk_rsx_ashroot::Result;
 #[cfg(target_family = "wasm")]
 use cdk_rsx_store::Store;
 use cdk_rsx_store::{Actor, Scope};
 use memory::current as Mem;
 const ROOT_POLICY: [u8; 32] = [0x6d; 32];
 
-#[cdk_rsx::service(actor = actor, error = ashroot::Error)]
+#[cdk_rsx::service(actor = actor, error = cdk_rsx_ashroot::Error)]
 pub(crate) struct App {
     actor: Actor<Mem::Memory>,
     #[service]
@@ -194,7 +194,7 @@ impl AppView<'_, Scope<'_>> {
     }
     pub fn seed(&self, table: u8, start: u64, count: u16) -> Result<()> {
         if count > 256 {
-            return Err(ashroot::Error::Limit);
+            return Err(cdk_rsx_ashroot::Error::Limit);
         }
         if table >= 240 {
             self.components().seed(table, start, count)

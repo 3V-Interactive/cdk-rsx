@@ -1,7 +1,7 @@
 # Ashroot planner admission checkpoint
 
 N10 qualifies the actual `admit` and `charge` bodies from
-[planner.rs](../../../ashroot/src/planner.rs), plus native checks of the complete
+[planner.rs](https://github.com/Neutrinomic/cdk-rsx-harness/blob/12e033d5fc4dc3d972c3b60a8773326428905b2b/ashroot/src/planner.rs), plus native checks of the complete
 planner. It does **not** establish a formal cascade-closure theorem for arbitrary
 graphs, an exact index-replace theorem or database integrity across engines.
 No Ashroot or SDK runtime source changed.

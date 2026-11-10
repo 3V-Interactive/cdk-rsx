@@ -8,6 +8,9 @@ Native targets support crate-local tests and tooling.
 certified/replayable history and typed workflows. Takt derive and JSON generation
 remain separate build-host crates.
 
+[Ashroot](crates/cdk-rsx-ashroot/README.md) is an optional table, index and
+relationship layer with Nyxus, Hylix and Minima backends.
+
 [Tripwire](../docs/tripwire.md) adds explicit header-first endpoints with lazy
 field reads and generated borrowed client builders.
 

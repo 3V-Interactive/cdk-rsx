@@ -1,9 +1,9 @@
 //! Resource-free portable row semantics. Generated declarations own codecs.
 use crate::api;
-use ashroot::{Error, Key, Result, backend::RowStorage};
-#[cfg(feature = "hylix")] pub type Engine = ashroot::backend::Hylix;
-#[cfg(feature = "minima")] pub type Engine = ashroot::backend::Minima;
-#[cfg(not(any(feature = "hylix", feature = "minima")))] pub type Engine = ashroot::backend::Nyxus;
+use cdk_rsx_ashroot::{Error, Key, Result, backend::RowStorage};
+#[cfg(feature = "hylix")] pub type Engine = cdk_rsx_ashroot::backend::Hylix;
+#[cfg(feature = "minima")] pub type Engine = cdk_rsx_ashroot::backend::Minima;
+#[cfg(not(any(feature = "hylix", feature = "minima")))] pub type Engine = cdk_rsx_ashroot::backend::Nyxus;
 /// Every implementor is a generated Copy record composed entirely of Key fields.
 /// It owns no heap/stable edges; getters/clear are pure field operations.
 pub unsafe trait Model: Copy + RowStorage<Engine> {

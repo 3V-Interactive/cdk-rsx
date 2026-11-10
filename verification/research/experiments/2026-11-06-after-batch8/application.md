@@ -19,8 +19,8 @@ native tests and actual-IC qualification remain different kinds of evidence.
 | Area | What is established here | Missing formal connection |
 | --- | --- | --- |
 | Ashroot planner | [Actual `admit`/`charge` and owning caller](../../../docs/workstreams/planner-batch7.md): three reports/32 goals/32 leaves at `6b34b875`, conditional on explicit library/key laws; separate finite native full-planner tests at `eaed735d` | Root scan, real reverse-entry callback, sticky errors, closure/cursor invariant, nullable/deleted filtering and termination |
-| Ashroot tables/indexes/FKs | Typed closed schema, private mutation gates, interpretation-policy capture and [tests](../../../../ashroot/tests/relations.rs); author obligations in [convention](../../../../ashroot/docs/convention.md) | Exact old/new index correspondence, uniqueness/batch swaps, complete reverse-edge enumeration, grouped SetNull preview/commit, same-snapshot primary/FK storage bridge |
-| Ashroot migration | [Private target construction and final FK validation](../../../../ashroot/src/migration.rs), migration/engine tests and historical IC fixtures | Exactly-once source consumption/retirement, exact target indexes, mapper purity/owner locality and publication only after complete validation |
+| Ashroot tables/indexes/FKs | Typed closed schema, private mutation gates, interpretation-policy capture and [tests](https://github.com/Neutrinomic/cdk-rsx-harness/blob/12e033d5fc4dc3d972c3b60a8773326428905b2b/ashroot/tests/relations.rs); author obligations in [convention](https://github.com/Neutrinomic/cdk-rsx-harness/blob/12e033d5fc4dc3d972c3b60a8773326428905b2b/ashroot/docs/convention.md) | Exact old/new index correspondence, uniqueness/batch swaps, complete reverse-edge enumeration, grouped SetNull preview/commit, same-snapshot primary/FK storage bridge |
+| Ashroot migration | [Private target construction and final FK validation](https://github.com/Neutrinomic/cdk-rsx-harness/blob/12e033d5fc4dc3d972c3b60a8773326428905b2b/ashroot/src/migration.rs), migration/engine tests and historical IC fixtures | Exactly-once source consumption/retirement, exact target indexes, mapper purity/owner locality and publication only after complete validation |
 | Wire | [SDK facade][wire] reexports the external `ic_wire::native` codec; bounded decode/schema/client tests exist | No local qualified theorem for the external parser, canonical encoding or complete Rust/TypeScript correspondence |
 | Tripwire | [Window/source contracts][window], compiler-enforced source lifetimes, nested/list/partial-copy/origin tests | Actual checked offset arithmetic, byte/source origin, initialization/publication, UTF-8 and generated layout/list refinement |
 | Fixed values / FixedVec | [Fixed codecs][fixed] and [indexed vector][fixedvec] have compile-time width checks and collection tests | Encoding round trip, exact nonstraddling address calculation, initialized occupancy and owner-scoped publication across growth/pop |
@@ -48,9 +48,9 @@ complete report inventories, a constructed valid caller and exact controls.
 
 ### U1 — Exact single-row index delta: first upper-layer choice
 
-Source: [`Change::changed`, `project`, `apply`](../../../../ashroot/src/index.rs)
+Source: [`Change::changed`, `project`, `apply`](https://github.com/Neutrinomic/cdk-rsx-harness/blob/12e033d5fc4dc3d972c3b60a8773326428905b2b/ashroot/src/index.rs)
 (100–104, 204–221) and the actual
-[`OrderedStorage` contract](../../../../ashroot/src/backend/mod.rs) (81–105).
+[`OrderedStorage` contract](https://github.com/Neutrinomic/cdk-rsx-harness/blob/12e033d5fc4dc3d972c3b60a8773326428905b2b/ashroot/src/backend/mod.rs) (81–105).
 The built-in single-row `commit` calls `apply`; batch removal/addition has
 distinct bodies at index.rs 308–324.
 
@@ -80,7 +80,7 @@ First feasibility gate is the generic storage/key contract translation; a
 concrete `u64` source-bound specialization is a named fallback, not a theorem
 for arbitrary Key implementations. Next consumers are built-in Unique preflight
 and two-row batch swaps, then the two actual database paths
-[`mutate_locked`](../../../../ashroot/src/database.rs) (777–867). Preserve
+[`mutate_locked`](https://github.com/Neutrinomic/cdk-rsx-harness/blob/12e033d5fc4dc3d972c3b60a8773326428905b2b/ashroot/src/database.rs) (777–867). Preserve
 `PREPARE_IN_WRITE`, the self-FK exception and the gate through commit. No overlay
 or local rollback follows from the proof.
 
@@ -154,7 +154,7 @@ for arbitrary application code.
 
 ### U4 — One actual planner edge transition before full closure
 
-Source: [`plan`](../../../../ashroot/src/planner.rs) (88–172), especially the
+Source: [`plan`](https://github.com/Neutrinomic/cdk-rsx-harness/blob/12e033d5fc4dc3d972c3b60a8773326428905b2b/ashroot/src/planner.rs) (88–172), especially the
 actual `Graph::incoming` closure at 92–158. Consume the existing checked
 `admit`/`charge` producer; do not treat native whole-planner tests as a formal
 predecessor.

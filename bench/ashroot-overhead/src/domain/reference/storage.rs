@@ -2,7 +2,7 @@
 #[cfg(feature = "hylix")]
 use crate::model::Encoded;
 use crate::model::{Id, Row};
-use ashroot::{Error, Key, Result};
+use cdk_rsx_ashroot::{Error, Key, Result};
 use core::ops::Bound;
 
 #[derive(Clone, Default)]

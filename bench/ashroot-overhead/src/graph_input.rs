@@ -1,7 +1,7 @@
 //! Prepared graph oracle. Construction is outside the planner API timer and
 //! remains included in whole-call/frame measurements for both implementations.
 use crate::{api::Request, model::Id};
-use ashroot::{
+use cdk_rsx_ashroot::{
     DeleteRule, Result, RowId,
     planner::{Dependent, Graph},
 };

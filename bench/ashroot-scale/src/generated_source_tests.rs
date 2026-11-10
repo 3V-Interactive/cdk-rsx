@@ -1,5 +1,5 @@
 // Generated test-only source population for actual stored-field migration.
-fn populate_source(db:&ashroot::Database<schema::v1::Spec>,scope:&Scope<'_>)->ashroot::Result<Vec<api::Row>>{
+fn populate_source(db:&cdk_rsx_ashroot::Database<schema::v1::Spec>,scope:&Scope<'_>)->cdk_rsx_ashroot::Result<Vec<api::Row>>{
 use crate::rows::{self,Model};let mut expected=Vec::new();
 #[cfg(any(feature="tables1",feature="tables10",feature="tables25",feature="tables50",feature="tables100"))]
 {for key in 1u64..=100{

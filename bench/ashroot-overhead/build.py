@@ -66,7 +66,7 @@ def main():
                 command = [sys.executable,str(ROOT/"cdk-rsx/ver1/tools/build-app.py"),
                            "--manifest-path",str(HERE/"Cargo.toml"),"--package","ashroot-overhead-canister",
                            "--out-dir",str(artifact),"--name","overhead","--offline","--locked",
-                           "--generated-dir",str(HERE/"tmp"),"--generated-dir",str(ROOT/"ashroot/tmp"),
+                           "--generated-dir",str(HERE/"tmp"),
                            "--generated-dir",str(ROOT/"tests/tmp")]
                 if args.debug_artifacts: command += ["--debug-artifacts"]
                 if features: command += ["--features",",".join(features)]

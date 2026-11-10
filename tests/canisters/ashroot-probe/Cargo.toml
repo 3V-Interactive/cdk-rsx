@@ -11,7 +11,7 @@ crate-type = ["cdylib", "rlib"]
 
 [features]
 default = []
-mixed = ["ashroot/hylix", "ashroot/minima"]
+mixed = ["cdk-rsx-ashroot/hylix", "cdk-rsx-ashroot/minima"]
 manual = []
 v2 = []
 v2-engine = ["v2", "mixed"]
@@ -23,7 +23,7 @@ reject-contract = []
 trap-upgrade = []
 
 [dependencies]
-ashroot = { path = "../../../ashroot", default-features = false }
+cdk-rsx-ashroot = { path = "../../../cdk-rsx/ver1/crates/cdk-rsx-ashroot", default-features = false }
 cdk-rsx = { path = "../../../cdk-rsx/ver1/crates/cdk-rsx" }
 cdk-rsx-store = { path = "../../../cdk-rsx/ver1/crates/cdk-rsx-store" }
 cdk-rsx-platform = { path = "../../../cdk-rsx/ver1/crates/cdk-rsx-platform" }

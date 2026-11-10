@@ -9,7 +9,7 @@
 //! No expected consumed failure is caught or reused, and no rollback is modeled.
 use super::ashroot_support::{self as support, POLICY};
 use crate::input::Input;
-use ashroot::{
+use cdk_rsx_ashroot::{
     Cascade, Database, DatabaseSpec, Descending, Error, Foreign, I0, I1, I2, I3, Limits, Ordered,
     Projection, Restrict, Result, SetNull, TableSpec, Unique,
     migration::{self, NativeValues, New, Recode, Seed},
@@ -76,10 +76,10 @@ struct Person3 {
 struct Trash {
     payload: Payload,
 }
-ashroot::record! {pub struct Post1{pub parent:u64,pub linked:bool,pub note:u64}}
-ashroot::record! {pub struct Post2{pub owner:u64,pub active:bool,pub tag:u64,pub note:u64,pub added:u64}}
-ashroot::record! {pub struct Post3{pub owner:u64,pub active:bool,pub stamp:u64}}
-ashroot::record! {pub struct Tag{pub value:u64}}
+cdk_rsx_ashroot::record! {pub struct Post1{pub parent:u64,pub linked:bool,pub note:u64}}
+cdk_rsx_ashroot::record! {pub struct Post2{pub owner:u64,pub active:bool,pub tag:u64,pub note:u64,pub added:u64}}
+cdk_rsx_ashroot::record! {pub struct Post3{pub owner:u64,pub active:bool,pub stamp:u64}}
+cdk_rsx_ashroot::record! {pub struct Tag{pub value:u64}}
 struct People1;
 struct Posts1;
 struct Trash1;
@@ -104,8 +104,8 @@ struct Unique3;
 macro_rules! table {($t:ty,$r:ty,$p:ty,$($idx:ty),*)=>{
     // SAFETY: owning payloads move once; logical fields are immutable and all
     // projections/validators are pure. Drop only observes test owner retirement.
-    unsafe impl TableSpec for $t {type Key=u64;type Row=$r;type Backend=ashroot::backend::Nyxus;
-        type Position=$p;type Indexes=ashroot::list![$($idx),*];const POLICY:[u8;32]=POLICY;}
+    unsafe impl TableSpec for $t {type Key=u64;type Row=$r;type Backend=cdk_rsx_ashroot::backend::Nyxus;
+        type Position=$p;type Indexes=cdk_rsx_ashroot::list![$($idx),*];const POLICY:[u8;32]=POLICY;}
 }}
 table!(People1, Person1, I0, Ordered<Score1>, Unique<Unique1>);
 table!(Posts1,Post1,I1,Foreign<Owner1,People1,Cascade>);
@@ -137,35 +137,35 @@ project!(TagRef2,Posts2,I1,r=>r.active.then_some(r.tag));
 project!(TagValue,Tags2,I0,r=>Some(r.value));
 project!(Rank3,People3,I0,r=>Some(r.rank));
 project!(Unique3,People3,I1,r=>Some(r.rank));
-ashroot::nullable_projection! {pub Owner3 for Posts3 [I0]{present:active,key:owner,dependencies:[POLICY],}}
+cdk_rsx_ashroot::nullable_projection! {pub Owner3 for Posts3 [I0]{present:active,key:owner,dependencies:[POLICY],}}
 impl DatabaseSpec for V1 {
     type Key = u64;
-    type Tables = ashroot::list![People1, Posts1, Trash1];
+    type Tables = cdk_rsx_ashroot::list![People1, Posts1, Trash1];
     const POLICY: [u8; 32] = POLICY;
 }
 impl DatabaseSpec for V2 {
     type Key = u64;
-    type Tables = ashroot::list![Posts2, Tags2, People2, Audit2];
+    type Tables = cdk_rsx_ashroot::list![Posts2, Tags2, People2, Audit2];
     const POLICY: [u8; 32] = POLICY;
 }
 impl DatabaseSpec for V3 {
     type Key = u64;
-    type Tables = ashroot::list![People3, Posts3];
+    type Tables = cdk_rsx_ashroot::list![People3, Posts3];
     const POLICY: [u8; 32] = POLICY;
 }
 mod root {
     use super::*;
     pub mod v1 {
         use super::*;
-        cdk_rsx_store::module_memory! {owner=crate::targets::ashroot_migration::root,data=(),dependencies=[POLICY];pub struct Memory;pub struct Children{pub(in crate::targets::ashroot_migration::root) db:ashroot::Memory<V1>}}
+        cdk_rsx_store::module_memory! {owner=crate::targets::ashroot_migration::root,data=(),dependencies=[POLICY];pub struct Memory;pub struct Children{pub(in crate::targets::ashroot_migration::root) db:cdk_rsx_ashroot::Memory<V1>}}
     }
     pub mod v2 {
         use super::*;
-        cdk_rsx_store::module_memory! {owner=crate::targets::ashroot_migration::root,data=(),dependencies=[POLICY];pub struct Memory;pub struct Children{pub(in crate::targets::ashroot_migration::root) db:ashroot::Memory<V2>}}
+        cdk_rsx_store::module_memory! {owner=crate::targets::ashroot_migration::root,data=(),dependencies=[POLICY];pub struct Memory;pub struct Children{pub(in crate::targets::ashroot_migration::root) db:cdk_rsx_ashroot::Memory<V2>}}
     }
     pub mod v3 {
         use super::*;
-        cdk_rsx_store::module_memory! {owner=crate::targets::ashroot_migration::root,data=(),dependencies=[POLICY];pub struct Memory;pub struct Children{pub(in crate::targets::ashroot_migration::root) db:ashroot::Memory<V3>}}
+        cdk_rsx_store::module_memory! {owner=crate::targets::ashroot_migration::root,data=(),dependencies=[POLICY];pub struct Memory;pub struct Children{pub(in crate::targets::ashroot_migration::root) db:cdk_rsx_ashroot::Memory<V3>}}
     }
     pub fn install() -> (Actor<v1::Memory>, Database<V1>) {
         let actor = Store::default()
@@ -202,7 +202,7 @@ mod root {
                         u,
                         source,
                         &Default::default(),
-                        ashroot::mappers!(
+                        cdk_rsx_ashroot::mappers!(
                             migration::from::<Posts1, _>(Recode(
                                 |r: &Post1, sink: &mut migration::Sink<'_, '_, Posts2>| sink.store(
                                     Post2 {
@@ -264,7 +264,7 @@ mod root {
                         u,
                         source,
                         &Default::default(),
-                        ashroot::mappers!(
+                        cdk_rsx_ashroot::mappers!(
                             migration::from::<People2, _>(NativeValues(|r: Person2| {
                                 let Person2 {
                                     points,
@@ -446,7 +446,7 @@ fn audit_v3(
                 );
                 let mut index = people
                     .iter()
-                    .map(|(id, e)| (ashroot::Desc(e.score * 2 + 6), *id))
+                    .map(|(id, e)| (cdk_rsx_ashroot::Desc(e.score * 2 + 6), *id))
                     .collect::<Vec<_>>();
                 index.sort();
                 assert_eq!(
@@ -742,7 +742,7 @@ pub fn run(data: &[u8]) {
             actor
                 .with(|s, _| Ok(db.remove_with_effects::<People3>(s, id, Limits::default())))
                 .unwrap(),
-            Ok(ashroot::RemoveOutcome {
+            Ok(cdk_rsx_ashroot::RemoveOutcome {
                 deleted: 1,
                 nullified
             })
@@ -792,9 +792,9 @@ mod stable {
             unsafe impl TableSpec for $t {
                 type Key = u64;
                 type Row = $r;
-                type Backend = ashroot::backend::Hylix;
+                type Backend = cdk_rsx_ashroot::backend::Hylix;
                 type Position = I0;
-                type Indexes = ashroot::list![Unique<Label>];
+                type Indexes = cdk_rsx_ashroot::list![Unique<Label>];
                 const POLICY: [u8; 32] = POLICY;
             }
             impl Projection<$t> for Label {
@@ -811,12 +811,12 @@ mod stable {
     table!(NextTable, Next);
     impl DatabaseSpec for OldDb {
         type Key = u64;
-        type Tables = ashroot::list![OldTable];
+        type Tables = cdk_rsx_ashroot::list![OldTable];
         const POLICY: [u8; 32] = POLICY;
     }
     impl DatabaseSpec for NextDb {
         type Key = u64;
-        type Tables = ashroot::list![NextTable];
+        type Tables = cdk_rsx_ashroot::list![NextTable];
         const POLICY: [u8; 32] = POLICY;
     }
     fn convert<'s>(o: &'s Owners, row: Owned<'s, Old>) -> Result<Owned<'s, Next>> {
@@ -841,11 +841,11 @@ mod stable {
         use super::*;
         pub mod old {
             use super::*;
-            cdk_rsx_store::module_memory! {owner=crate::targets::ashroot_migration::stable::root,data=(),dependencies=[POLICY];pub struct Memory;pub struct Children{pub(in crate::targets::ashroot_migration::stable::root) db:ashroot::Memory<OldDb>}}
+            cdk_rsx_store::module_memory! {owner=crate::targets::ashroot_migration::stable::root,data=(),dependencies=[POLICY];pub struct Memory;pub struct Children{pub(in crate::targets::ashroot_migration::stable::root) db:cdk_rsx_ashroot::Memory<OldDb>}}
         }
         pub mod next {
             use super::*;
-            cdk_rsx_store::module_memory! {owner=crate::targets::ashroot_migration::stable::root,data=(),dependencies=[POLICY];pub struct Memory;pub struct Children{pub(in crate::targets::ashroot_migration::stable::root) db:ashroot::Memory<NextDb>}}
+            cdk_rsx_store::module_memory! {owner=crate::targets::ashroot_migration::stable::root,data=(),dependencies=[POLICY];pub struct Memory;pub struct Children{pub(in crate::targets::ashroot_migration::stable::root) db:cdk_rsx_ashroot::Memory<NextDb>}}
         }
         pub fn install() -> (Actor<old::Memory>, Database<OldDb>, support::Ledger) {
             let (store, ledger) = support::stable_store();
@@ -882,7 +882,7 @@ mod stable {
                             u,
                             old.db.take(u.scope())?.unwrap(),
                             &Default::default(),
-                            ashroot::mappers!(migration::from::<OldTable, _>(
+                            cdk_rsx_ashroot::mappers!(migration::from::<OldTable, _>(
                                 migration::HylixValues(super::convert)
                             )),
                             Limits::default(),

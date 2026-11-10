@@ -3,9 +3,15 @@
   "factoryCommit": "4f302c14843b942112ea8039214ed6c8fa7ea402",
   "sdkCommit": "1c0859eae6ce22db2a8ce2c7f1dccd7faa3877a2",
   "probe": "host-key-vectors.rs",
-  "probeSha256": "eaae7cde995934e2c1345ceaef676a8438cf67cb2f60062686868d7a765bac9c",
+  "probeSha256": "0f26071f24a3cc93baa8ea2bf7ed09beea63d0eefb7383f0599e92c8b71a42ab",
   "keySourceSha256": "3d0cf39b2b5e792d2c419f34de8140991b97f17e79ee00fddf750652f4f69863",
-  "scope": "Native standalone Rust host probe using actual ashroot::Key::encode; no canister, IC call or storage substitute. Every case seed=17, score=999, id=1, V1, varied row families.",
+  "scope": "Original vectors retained and reproduced with actual cdk_rsx_ashroot::Key::encode after relocation; no canister, IC call or storage substitute. Every case seed=17, score=999, id=1, V1, varied row families. factoryCommit and sdkCommit identify the original vectors.",
+  "relocationRecheck": {
+    "newstackBaseCommit": "12e033d5fc4dc3d972c3b60a8773326428905b2b",
+    "package": "cdk-rsx-ashroot",
+    "keySourcePath": "cdk-rsx/ver1/crates/cdk-rsx-ashroot/src/key.rs",
+    "result": "All 12 vectors reproduced exactly; Key implementation unchanged. probeSha256 identifies the renamed caller."
+  },
   "vectors": [
     {
       "family": 0,

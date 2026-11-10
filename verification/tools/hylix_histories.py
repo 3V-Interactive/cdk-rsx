@@ -375,7 +375,7 @@ def native():
   kani.require(all(run_receipt.regular(Path(k)) and kani.sha(Path(k))==v for k,v in external.items()),'Native external input changed')
  code,capped=process(output,'metadata',commands[0],env,120,SDK);unchanged()
  kani.require(not capped and code==0,'Native metadata failed')
- graph=json.loads((output/'metadata.stdout').read_text());deps=native_sdk.dependency_snapshot(graph,SDK);external.update(deps)
+ graph=json.loads((output/'metadata.stdout').read_text());deps=native_sdk.dependency_snapshot(graph,SDK,package='cdk-rsx-engine-hylix');external.update(deps)
  code,capped=process(output,'build',commands[1],env,180,SDK);unchanged()
  kani.require(not capped and code==0,'Native build failed: '+str(output))
  artifacts=native_artifacts(output,[json.loads(x) for x in (output/'build.stdout').read_text().splitlines()])

@@ -20,7 +20,7 @@ import generated_owners as lower
 from rust_source import complete_item
 ROOT = kani.ROOT
 SDK = lower.SDK
-ASH = ROOT / 'ashroot'
+ASH = ROOT / 'cdk-rsx/ver1/crates/cdk-rsx-ashroot'
 STABLE=ASH/'src/backend/stable.rs'
 BACKEND=ASH/'src/backend/mod.rs'
 PROOFS = ROOT / 'verification/proofs/ashroot-stable-rows'
@@ -316,7 +316,7 @@ NATIVE_SCOPE=('Three finite actual full Ashroot Hylix Map/Store/Arena integratio
 NATIVE_SENTINEL='ASHROOT_STABLE_ROWS_NATIVE_PASS 5 finite ownership histories; post-approval failure fatal and quarantined\n'
 
 def native_sources():
-    return list(dict.fromkeys([*sources(),*[ROOT/name for name in kani.git(ROOT,'ls-files','ashroot').splitlines()]]))
+    return list(dict.fromkeys([*sources(),*[ROOT/name for name in kani.git(ROOT,'ls-files','cdk-rsx/ver1/crates/cdk-rsx-ashroot').splitlines()]]))
 
 def native_files():
     source,_=context()
@@ -326,7 +326,7 @@ def native_files():
 def native_commands(output,cargo,compiler):
     base=['--manifest-path',str(ASH/'Cargo.toml'),'--locked','--offline']
     return {'version':[str(cargo),'--version'],'metadata':[str(cargo),'metadata',*base,'--format-version','1'],
-        'build':[str(cargo),'test',*base,'--target',kani.PIN['target'],'--features','hylix','--no-run','--message-format=json','--test','engines','--test','core_bulk'],
+        'build':[str(cargo),'test',*base,'--package','cdk-rsx-ashroot','--target',kani.PIN['target'],'--features','hylix','--no-run','--message-format=json','--test','engines','--test','core_bulk'],
         'projection-build':[str(compiler),'--edition=2024','-Cpanic=unwind',str(output/'main.rs'),'-o',str(output/'target/row-adapter-native')]}
 
 def native_artifacts(output):
@@ -334,7 +334,7 @@ def native_artifacts(output):
     for name in sorted({target for target,_ in NATIVE_CASES}):
         found=[r for r in rows if r.get('reason')=='compiler-artifact' and r.get('executable') and r.get('manifest_path')==str(ASH/'Cargo.toml') and r['target']['name']==name and r['target']['src_path']==str(ASH/'tests'/(name+'.rs')) and r['target']['kind']==['test'] and r['profile']['test'] is True]
         require(len(found)==1,'exact native test artifact missing');path=Path(found[0]['executable'])
-        require(path.is_relative_to(output/'target'/kani.PIN['target']/'debug/build/ashroot'),'native artifact leaves owned content target')
+        require(path.is_relative_to(output/'target'/kani.PIN['target']/'debug/build/cdk-rsx-ashroot'),'native artifact leaves owned content target')
         native_witness.executable_hash(path);artifacts[name]=path
     artifacts['projection']=output/'target/row-adapter-native';native_witness.executable_hash(artifacts['projection'])
     return artifacts
@@ -344,7 +344,7 @@ def validate_native(data,output):
     require(data['sources']==snapshot(native_sources()) and data['scope']==NATIVE_SCOPE and data['binaries']=={'compiler':compiler,'cargo':{'path':str(cargo),'sha256':native_witness.executable_hash(cargo)}} and data['commands']==commands and data['environment']==env and data['imports']==imports and data['sysroot']==sysroot and data['provisioned']==native_tools.physical_native() and data['tests']==[list(c) for c in NATIVE_CASES] and data['helper_environment']==native_tools.BASE,'native source/tool/command/environment declaration changed')
     files=native_files();require(data['staged']=={name:hashlib.sha256(value).hexdigest() for name,value in files.items()},'native staged inventory differs')
     require(all(run_receipt.regular(output/name) and (output/name).read_bytes()==value for name,value in files.items()),'native exact source projection changed')
-    native_tools.configuration(ASH,kani.TEMP/'product-cargo-home')
+    native_tools.configuration(ASH,kani.TEMP/'product-cargo-home',allowed=[native_tools.SDK/'.cargo/config.toml'])
     for label,cap in (('version',30),('metadata',120),('build',180),('projection-build',30)):
         native_tools.process_record(output,label,commands[label],env,cap,ASH)
     artifacts=native_artifacts(output);deps=native_sdk.dependency_snapshot(json.loads((output/'metadata.stdout').read_text()),ASH)

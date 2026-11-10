@@ -303,7 +303,7 @@ fn zero_take_is_lazy_and_filtered_rows_count_candidates_separately() {
 }
 #[test]
 fn independent_planner_matches_public_planner_on_cycles_duplicates_and_nullification() {
-    use ashroot::{RowId, planner};
+    use cdk_rsx_ashroot::{RowId, planner};
     let mut rows = Vec::new();
     for id in 0..20u64 {
         let mut row = api::Row::seeded(id);
@@ -900,7 +900,7 @@ fn unreferenced_clear_has_exact_planner_byte_and_zero_limit_policy() {
     for id in 1..=3 {
         app.insert(table::FOUR, id, api::Row::seeded(id)).unwrap();
     }
-    let minimum = (6 * core::mem::size_of::<ashroot::RowId<Id>>()) as u64;
+    let minimum = (6 * core::mem::size_of::<cdk_rsx_ashroot::RowId<Id>>()) as u64;
     for limits in [
         api::WorkLimits {
             rows: 2,

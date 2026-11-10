@@ -91,7 +91,7 @@ def main():
                    "--manifest-path", ROOT / "tests/canisters/ashroot-probe/Cargo.toml",
                    "--package", "ashroot-probe-canister", "--out-dir", output / "artifacts" / name,
                    "--name", "probe", "--offline", "--locked",
-                   "--generated-dir", ROOT / "ashroot/tmp", "--generated-dir", ROOT / "tests/tmp"]
+                   "--generated-dir", ROOT / "tests/tmp"]
         if features:
             command += ["--features", ",".join(features)]
         run("build-" + name, command, env)

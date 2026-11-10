@@ -201,20 +201,20 @@ fn single_upgrade_preserves_actual_fields_and_changes_relationship_policy(){
     assert_ne!(<memory::v1::Memory as ModuleMemory>::CONTRACT,<memory::v2::Memory as ModuleMemory>::CONTRACT);
 }
 
-fn digest_entries<K:ashroot::Key>(position:u8,mut entries:Vec<(K,u64)>)->api::IndexStatus{
+fn digest_entries<K:cdk_rsx_ashroot::Key>(position:u8,mut entries:Vec<(K,u64)>)->api::IndexStatus{
     entries.sort();let mut digest=0xcbf29ce484222325;
     for(key,id)in &entries{crate::rows::digest(&mut digest,*key);api::mix(&mut digest,*id);}
     api::IndexStatus{position,entries:entries.len()as u64,digest}
 }
 fn name_digest<const N:usize>(rows:&[api::Row])->api::IndexStatus{
-    digest_entries(1,rows.iter().map(|row|(ashroot::Text::<N>::new(&row.name).unwrap(),row.id)).collect())
+    digest_entries(1,rows.iter().map(|row|(cdk_rsx_ashroot::Text::<N>::new(&row.name).unwrap(),row.id)).collect())
 }
 /// Expected entries are built from owned protocol records and independently sorted.
 /// They never call a projection, index prepare function or actual stored index.
 fn expected_indexes(table:usize,rows:&[api::Row])->Vec<api::IndexStatus>{
     let mut out=Vec::new();
     if config::INDEXES>=4{
-        out.push(digest_entries(0,rows.iter().map(|row|(ashroot::Desc(row.score),row.id)).collect()));
+        out.push(digest_entries(0,rows.iter().map(|row|(cdk_rsx_ashroot::Desc(row.score),row.id)).collect()));
         out.push(match if config::REPEATED{0}else{table%6}{
             0=>name_digest::<8>(rows),1=>name_digest::<24>(rows),2=>name_digest::<32>(rows),
             3=>name_digest::<48>(rows),4=>name_digest::<64>(rows),_=>name_digest::<128>(rows),

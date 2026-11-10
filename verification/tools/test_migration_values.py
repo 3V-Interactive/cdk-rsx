@@ -98,7 +98,8 @@ class MigrationAdmission(unittest.TestCase):
   with tempfile.TemporaryDirectory() as d,patch.object(subject.kani,'TEMP',Path(d)):
    root=Path(d);package=root/'product-cargo-home/registry/src/pinned/package';package.mkdir(parents=True)
    (package/'Cargo.toml').write_text('package');payload=package/'data.txt';payload.write_text('compile-time source')
-   graph={'packages':[{'manifest_path':str(package/'Cargo.toml')}]};out=root/'project';out.mkdir()
+   out=root/'project';out.mkdir()
+   graph={'packages':[{'id':'project','manifest_path':str(out/'Cargo.toml')},{'id':'dependency','manifest_path':str(package/'Cargo.toml')}],'resolve':{'nodes':[{'id':'project','deps':[{'pkg':'dependency'}]},{'id':'dependency','deps':[]}]}}
    dependencies=subject.native_sdk.dependency_snapshot(graph,out)
    source=root/'env.sh';source.write_text('pinned environment');environment_sources={str(source):subject.kani.sha(source)}
    cargo=root/'cargo';cargo.write_text('pinned cargo');cargo.chmod(0o700)
@@ -121,7 +122,7 @@ class MigrationAdmission(unittest.TestCase):
    root=Path(d);out=root/'run';out.mkdir();files=subject.native_stage(out)
    package=root/'product-cargo-home/registry/src/pinned/package';package.mkdir(parents=True)
    (package/'Cargo.toml').write_text('package');payload=package/'data.txt';payload.write_text('source')
-   graph={'packages':[{'manifest_path':str(package/'Cargo.toml')}]};dependencies=subject.native_sdk.dependency_snapshot(graph,out)
+   graph={'packages':[{'id':'project','manifest_path':str(out/'Cargo.toml')},{'id':'dependency','manifest_path':str(package/'Cargo.toml')}],'resolve':{'nodes':[{'id':'project','deps':[{'pkg':'dependency'}]},{'id':'dependency','deps':[]}]}};dependencies=subject.native_sdk.dependency_snapshot(graph,out)
    source=root/'env.sh';source.write_text('environment');environment_sources={str(source):subject.kani.sha(source)}
    env={'CARGO_HOME':str(root/'product-cargo-home'),'CARGO_TARGET_DIR':str(out/'target')};environment={k:env.get(k) for k in subject.NATIVE_ENV_SETTINGS}
    compiler={'path':'/supplied/rustc'};cargo=root/'cargo';cargo.write_text('cargo');cargo.chmod(0o700)

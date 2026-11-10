@@ -1,7 +1,7 @@
 //! One physical authority; target-version restoration remains explicit.
 #[cfg(all(feature = "mixed", target_family = "wasm"))]
 use crate::fleet;
-use ashroot::{Result, backend::Resources};
+use cdk_rsx_ashroot::{Result, backend::Resources};
 use cdk_rsx_store::Store;
 fn fresh_store() -> Result<Store> {
     #[cfg(target_family = "wasm")]
@@ -27,8 +27,8 @@ fn install_resources(store: Store) -> Result<(Store, Resources)> {
     let physical = unsafe { Physical::acquire() };
     #[cfg(not(target_family = "wasm"))]
     let physical = Physical::new();
-    let arena =
-        cdk_rsx_engine_minima::Arena::format(physical).map_err(|_| ashroot::Error::Resource)?;
+    let arena = cdk_rsx_engine_minima::Arena::format(physical)
+        .map_err(|_| cdk_rsx_ashroot::Error::Resource)?;
     attach_resources(store, arena, true)
 }
 
@@ -43,7 +43,7 @@ fn attach_resources(
     } else {
         cdk_rsx_engine_hylix::Arena::open(arena.hylix_memory(), super::Mem::HYLIX_CONTRACT)
     }
-    .map_err(|_| ashroot::Error::Resource)?;
+    .map_err(|_| cdk_rsx_ashroot::Error::Resource)?;
     let root = arena.root();
     let provider = std::rc::Rc::new(std::cell::RefCell::new(arena));
     let resources = Resources::minima(root, provider)?;
@@ -75,8 +75,10 @@ pub(super) fn reopen(store: Store, _source_version: u8) -> Result<(Store, Resour
                     .fleet
                     .reference(scope)?
                     .ok_or(cdk_rsx_store::Error::NotInstalled)?;
-                ashroot::Database::<crate::fleet::memory::v1::Fleet>::minima_root(scope, fleet)
-                    .map_err(|_| cdk_rsx_store::Error::Conversion)
+                cdk_rsx_ashroot::Database::<crate::fleet::memory::v1::Fleet>::minima_root(
+                    scope, fleet,
+                )
+                .map_err(|_| cdk_rsx_store::Error::Conversion)
             })?)
         } else {
             #[cfg(feature = "v3")]
@@ -89,7 +91,7 @@ pub(super) fn reopen(store: Store, _source_version: u8) -> Result<(Store, Resour
                             .fleet
                             .reference(scope)?
                             .ok_or(cdk_rsx_store::Error::NotInstalled)?;
-                        ashroot::Database::<crate::fleet::memory::v2::Fleet>::minima_root(
+                        cdk_rsx_ashroot::Database::<crate::fleet::memory::v2::Fleet>::minima_root(
                             scope, fleet,
                         )
                         .map_err(|_| cdk_rsx_store::Error::Conversion)
@@ -117,10 +119,10 @@ pub(super) fn reopen(store: Store, _source_version: u8) -> Result<(Store, Resour
                 })?
             }
         }
-        .ok_or(ashroot::Error::Resource)?;
+        .ok_or(cdk_rsx_ashroot::Error::Resource)?;
         // SAFETY: old-code generated shutdown dropped the previous providers.
         let arena = cdk_rsx_engine_minima::Arena::open(unsafe { Physical::acquire() }, descriptor)
-            .map_err(|_| ashroot::Error::Resource)?;
+            .map_err(|_| cdk_rsx_ashroot::Error::Resource)?;
         attach_resources(store, arena, false)?
     };
     #[cfg(not(feature = "mixed"))]

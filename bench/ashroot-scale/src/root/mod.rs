@@ -1,12 +1,12 @@
 //! Declarative root ownership and common protocol work; typed operations are narrow.
-#[cfg_attr(not(feature="v2"),cdk_rsx::root(state=App,error=ashroot::Error,init=install,restore=reopen,policies=[crate::config::POLICY,memory::current::HYLIX_CONTRACT]))]
-#[cfg_attr(feature="v2",cdk_rsx::root(state=App,error=ashroot::Error,init=install,restore=reopen,policies=[crate::config::POLICY,memory::current::HYLIX_CONTRACT],previous=[memory::v1::Memory]))]
+#[cfg_attr(not(feature="v2"),cdk_rsx::root(state=App,error=cdk_rsx_ashroot::Error,init=install,restore=reopen,policies=[crate::config::POLICY,memory::current::HYLIX_CONTRACT]))]
+#[cfg_attr(feature="v2",cdk_rsx::root(state=App,error=cdk_rsx_ashroot::Error,init=install,restore=reopen,policies=[crate::config::POLICY,memory::current::HYLIX_CONTRACT],previous=[memory::v1::Memory]))]
 pub mod memory;
 mod storage;
 use crate::{api,config,dispatch,operations,schema};
-use ashroot::{Database,Result};
+use cdk_rsx_ashroot::{Database,Result};
 use cdk_rsx_store::{Access,Actor,Scope};
-#[cdk_rsx::service(actor=actor,error=ashroot::Error)]
+#[cdk_rsx::service(actor=actor,error=cdk_rsx_ashroot::Error)]
 pub(crate) struct App{
     actor:Actor<memory::Memory>,
     database:Database<schema::Spec>,
@@ -25,8 +25,8 @@ impl<A:Access>AppView<'_,A>{
     pub fn get(&self,table:u16,key:u64)->Result<Option<api::Row>>{dispatch::get(&self.service.database,self.access(),table,key)}
     pub fn page(&self,table:u16,after:Option<u64>,limit:u16)->Result<Vec<api::Row>>{dispatch::page(&self.service.database,self.access(),table,after,limit)}
     pub fn score(&self,table:u16,after:Option<(u64,u64)>,limit:u16)->Result<Vec<api::Entry>>{
-        #[cfg(feature="indexes0")] {let _=(table,after,limit);Err(ashroot::Error::InvalidKey)}
-        #[cfg(not(feature="indexes0"))] {dispatch::score(&self.service.database,self.access(),table,after.map(|(score,id)|(ashroot::Desc(score),id)),limit)}
+        #[cfg(feature="indexes0")] {let _=(table,after,limit);Err(cdk_rsx_ashroot::Error::InvalidKey)}
+        #[cfg(not(feature="indexes0"))] {dispatch::score(&self.service.database,self.access(),table,after.map(|(score,id)|(cdk_rsx_ashroot::Desc(score),id)),limit)}
     }
     pub fn indexes(&self,table:u16)->Result<Vec<api::IndexStatus>>{dispatch::indexes(&self.service.database,self.access(),table)}
     pub fn inspect(&self)->Result<Vec<api::TableStatus>>{
@@ -46,7 +46,7 @@ impl AppView<'_,Scope<'_>>{
             op::INSERT_MANY=>dispatch::batch(&self.service.database,self.access(),request.table,&request),
             op::UPDATE_PARENT=>dispatch::update_parent(&self.service.database,self.access(),request.table,&request),
             op::CLEAR_ALL=>self.service.database.clear_all(self.access(),operations::limits(&request)).map(|count|api::Outcome{count:count as u64,..Default::default()}),
-            _=>Err(ashroot::Error::InvalidKey),
+            _=>Err(cdk_rsx_ashroot::Error::InvalidKey),
         };
         let mut outcome=result.unwrap_or_else(|error|api::Outcome{code:api::code(error),..Default::default()});
         core::hint::black_box(&outcome);outcome.api_instructions=api::counter().saturating_sub(start);Ok(outcome)

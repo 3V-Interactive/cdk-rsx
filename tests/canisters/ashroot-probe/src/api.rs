@@ -92,7 +92,7 @@ pub struct BatchOutcome {
 }
 pub fn batch_outcome(
     start: u64,
-    result: core::result::Result<ashroot::BatchCounts, ashroot::BatchError<u64>>,
+    result: core::result::Result<cdk_rsx_ashroot::BatchCounts, cdk_rsx_ashroot::BatchError<u64>>,
 ) -> BatchOutcome {
     let (code, counts, key) = match result {
         Ok(counts) => (0, counts, None),
@@ -107,18 +107,18 @@ pub fn batch_outcome(
     }
 }
 
-pub fn code(error: ashroot::Error) -> u8 {
+pub fn code(error: cdk_rsx_ashroot::Error) -> u8 {
     match error {
-        ashroot::Error::DuplicatePrimary => 1,
-        ashroot::Error::MissingRow => 2,
-        ashroot::Error::Unique { .. } => 3,
-        ashroot::Error::MissingParent { .. } => 4,
-        ashroot::Error::Restricted { .. } => 5,
-        ashroot::Error::Limit => 6,
-        ashroot::Error::InvalidKey => 7,
-        ashroot::Error::Resource => 8,
-        ashroot::Error::Corrupt => 9,
-        ashroot::Error::Store(_) => 10,
+        cdk_rsx_ashroot::Error::DuplicatePrimary => 1,
+        cdk_rsx_ashroot::Error::MissingRow => 2,
+        cdk_rsx_ashroot::Error::Unique { .. } => 3,
+        cdk_rsx_ashroot::Error::MissingParent { .. } => 4,
+        cdk_rsx_ashroot::Error::Restricted { .. } => 5,
+        cdk_rsx_ashroot::Error::Limit => 6,
+        cdk_rsx_ashroot::Error::InvalidKey => 7,
+        cdk_rsx_ashroot::Error::Resource => 8,
+        cdk_rsx_ashroot::Error::Corrupt => 9,
+        cdk_rsx_ashroot::Error::Store(_) => 10,
     }
 }
 
@@ -133,7 +133,7 @@ pub fn counter() -> u64 {
     }
 }
 
-pub fn outcome(start: u64, result: ashroot::Result<usize>) -> Outcome {
+pub fn outcome(start: u64, result: cdk_rsx_ashroot::Result<usize>) -> Outcome {
     let (code, changed) = match result {
         Ok(count) => (0, count as u64),
         Err(error) => (code(error), 0),

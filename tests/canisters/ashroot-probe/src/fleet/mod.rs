@@ -8,7 +8,7 @@ mod implementation;
 pub mod memory;
 pub use implementation::{Memory, Probe, create};
 #[cfg(not(feature = "manual"))]
-pub type SourceMemory = ashroot::Memory<crate::fleet::memory::v1::Fleet>;
+pub type SourceMemory = cdk_rsx_ashroot::Memory<crate::fleet::memory::v1::Fleet>;
 #[cfg(feature = "manual")]
 pub type SourceMemory = implementation::Memory;
 #[cfg(feature = "mixed")]

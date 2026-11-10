@@ -1,6 +1,6 @@
 //! Pure interpreting rules shared by the fixture's static declarations.
 use crate::rows::Model;
-use ashroot::*;
+use cdk_rsx_ashroot::*;
 pub const RULES_POLICY:[u8;32]=cdk_rsx_memory_abi::semantic_contract("ashroot-scale-rules-v1",&[],&[crate::config::POLICY,cdk_rsx_source_policy::source_policy!("schema.rs","rows.rs","generated_rows.rs")]);
 macro_rules! projection {
     ($name:ident,$position:ty,$key:ty,$body:expr) => {

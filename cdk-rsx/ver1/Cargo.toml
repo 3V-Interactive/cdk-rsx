@@ -1,6 +1,7 @@
 [workspace]
 exclude = ["vendor/ic-certification"]
 members = [
+    "crates/cdk-rsx-ashroot",
     "crates/cdk-rsx-dcid",
     "crates/cdk-rsx-reactor",
     "crates/cdk-rsx-rechain",
@@ -75,3 +76,9 @@ serde_json = "1"
 
 [patch.crates-io]
 ic-certification = { path = "vendor/ic-certification" }
+
+[profile.test.package.cdk-rsx-ashroot]
+opt-level = 2
+debug = 0
+debug-assertions = true
+overflow-checks = true

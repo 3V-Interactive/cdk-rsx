@@ -35,8 +35,8 @@ def native_positive_log():
 
 class PlannerCorrespondenceTests(unittest.TestCase):
     def test_kani_and_native_stage_complete_unmodified_planner_and_exact_types(self):
-        original = (planner.ROOT / 'ashroot/src/planner.rs').read_bytes()
-        lib = (planner.ROOT / 'ashroot/src/lib.rs').read_text()
+        original = (planner.ROOT / 'cdk-rsx/ver1/crates/cdk-rsx-ashroot/src/planner.rs').read_bytes()
+        lib = (planner.ROOT / 'cdk-rsx/ver1/crates/cdk-rsx-ashroot/src/lib.rs').read_text()
         for stage in (lambda output: planner.stage(output, 'probe'), planner.native_stage):
             with tempfile.TemporaryDirectory() as folder:
                 output = Path(folder)
@@ -49,7 +49,7 @@ class PlannerCorrespondenceTests(unittest.TestCase):
                     self.assertIn(planner.declaration(lib, signature), context)
 
     def test_context_rejects_missing_duplicate_or_detached_declaration(self):
-        original = (planner.ROOT / 'ashroot/src/lib.rs').read_text()
+        original = (planner.ROOT / 'cdk-rsx/ver1/crates/cdk-rsx-ashroot/src/lib.rs').read_text()
         for signature in ('pub enum Error {', 'pub enum DeleteRule {',
                           'pub struct Limits {', 'pub struct RowId<K> {'):
             for source in (original.replace(signature, signature.replace('pub ', ''), 1),
@@ -59,7 +59,7 @@ class PlannerCorrespondenceTests(unittest.TestCase):
                     planner.context(source)
 
     def test_deductive_bodies_erase_to_complete_actual_bodies(self):
-        actual = (planner.ROOT / 'ashroot/src/planner.rs').read_text()
+        actual = (planner.ROOT / 'cdk-rsx/ver1/crates/cdk-rsx-ashroot/src/planner.rs').read_text()
         for control in (None, 'semantic', 'erasure', 'client-semantic'):
             with tempfile.TemporaryDirectory() as folder:
                 output = Path(folder)
@@ -77,7 +77,7 @@ class PlannerCorrespondenceTests(unittest.TestCase):
                 self.assertNotIn('super::charge(', checked)
 
     def test_erasure_target_full_items_allow_only_the_recorded_bounds_and_attributes(self):
-        actual = (planner.ROOT / 'ashroot/src/planner.rs').read_text()
+        actual = (planner.ROOT / 'cdk-rsx/ver1/crates/cdk-rsx-ashroot/src/planner.rs').read_text()
         targets = '\n'.join('#[trusted]\n' + planner.item(actual, signature)
                             for signature in ('fn charge(', 'fn admit<K: Copy + Ord>('))
         targets = targets.replace('K: Copy + Ord', admit.KEY_BOUNDS)
@@ -184,7 +184,7 @@ class NativeAdmissionTests(unittest.TestCase):
                     if mutation == 'staging': (output / 'planner.rs').write_text('rewritten planner')
                     if mutation == 'symlink':
                         (output / 'planner.rs').unlink()
-                        (output / 'planner.rs').symlink_to(planner.ROOT / 'ashroot/src/planner.rs')
+                        (output / 'planner.rs').symlink_to(planner.ROOT / 'cdk-rsx/ver1/crates/cdk-rsx-ashroot/src/planner.rs')
                     if mutation == 'compiler': compiler.write_text('changed compiler')
                     if mutation == 'binary': Path(command[0]).write_text('changed executable')
                     return subprocess.CompletedProcess(command, 0, native_positive_log())

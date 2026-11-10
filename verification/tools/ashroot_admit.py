@@ -49,11 +49,11 @@ def audit_checked(source):
 
 
 def stage(output, control=None):
-    source = (ROOT / 'ashroot/src/planner.rs').read_bytes().decode()
+    source = (ROOT / 'cdk-rsx/ver1/crates/cdk-rsx-ashroot/src/planner.rs').read_bytes().decode()
     (output / 'src').mkdir()
-    context = planner.context((ROOT / 'ashroot/src/lib.rs').read_text())
+    context = planner.context((ROOT / 'cdk-rsx/ver1/crates/cdk-rsx-ashroot/src/lib.rs').read_text())
     context = context.replace('pub enum Error {}', 'pub struct Error;')
-    context = context.replace(planner.declaration((ROOT / 'ashroot/src/lib.rs').read_text(), 'pub enum DeleteRule {'), '')
+    context = context.replace(planner.declaration((ROOT / 'cdk-rsx/ver1/crates/cdk-rsx-ashroot/src/lib.rs').read_text(), 'pub enum DeleteRule {'), '')
     context = context.replace('#[derive(', '#[derive(creusot_std::prelude::DeepModel)]\n#[derive(')
     context = context.replace('#[derive(creusot_std::prelude::DeepModel)]\n#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]\npub struct RowId<K>', '#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]\npub struct RowId<K>')
     context += (PROOFS / 'row_model.rs').read_text()
@@ -99,7 +99,7 @@ def run(control=None, translate_only=False):
     run_receipt.checkout(ROOT)
     creusot.validate_source()
     binaries = creusot.validate_binaries()
-    sources = [ROOT / 'ashroot/src/planner.rs', ROOT / 'ashroot/src/lib.rs',
+    sources = [ROOT / 'cdk-rsx/ver1/crates/cdk-rsx-ashroot/src/planner.rs', ROOT / 'cdk-rsx/ver1/crates/cdk-rsx-ashroot/src/lib.rs',
         *sorted(PROOFS.glob('*')), Path(__file__), Path(planner.__file__), *run_receipt.INPUTS,
         Path(creusot.__file__), Path(creusot_report.__file__), Path(creusot.__file__).with_suffix('.toml'),
         Path(planner.kani.__file__), Path(planner.kani.__file__).with_suffix('.toml'),

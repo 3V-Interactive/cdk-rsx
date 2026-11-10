@@ -1,7 +1,7 @@
 //! Unchanged component storage is transferred as an opaque child on upgrade.
 use super::storage::{self, Index, Resources, Rows};
 use crate::model::Row;
-use ashroot::{Desc, Result, Text};
+use cdk_rsx_ashroot::{Desc, Result, Text};
 
 #[cfg_attr(not(feature = "hylix"), derive(cdk_rsx_engine_nyxus::NyxusData))]
 #[cfg_attr(
@@ -30,7 +30,7 @@ impl Four {
             1 => storage::index_insert(&mut self.name, model::name(row), id),
             2 => storage::index_insert(&mut self.country, model::country(row), id),
             3 => storage::index_insert(&mut self.score, Desc(model::score(row)), id),
-            _ => return Err(ashroot::Error::InvalidKey),
+            _ => return Err(cdk_rsx_ashroot::Error::InvalidKey),
         }
         Ok(())
     }
@@ -139,23 +139,23 @@ impl Handles {
             primary: c
                 .primary
                 .reference(access)?
-                .ok_or(ashroot::Error::Corrupt)?,
+                .ok_or(cdk_rsx_ashroot::Error::Corrupt)?,
             composed: c
                 .composed
                 .reference(access)?
-                .ok_or(ashroot::Error::Corrupt)?,
-            sorted: c.sorted.reference(access)?.ok_or(ashroot::Error::Corrupt)?,
+                .ok_or(cdk_rsx_ashroot::Error::Corrupt)?,
+            sorted: c.sorted.reference(access)?.ok_or(cdk_rsx_ashroot::Error::Corrupt)?,
             grouped: c
                 .grouped
                 .reference(access)?
-                .ok_or(ashroot::Error::Corrupt)?,
-            age: c.age.reference(access)?.ok_or(ashroot::Error::Corrupt)?,
-            name: c.name.reference(access)?.ok_or(ashroot::Error::Corrupt)?,
+                .ok_or(cdk_rsx_ashroot::Error::Corrupt)?,
+            age: c.age.reference(access)?.ok_or(cdk_rsx_ashroot::Error::Corrupt)?,
+            name: c.name.reference(access)?.ok_or(cdk_rsx_ashroot::Error::Corrupt)?,
             country: c
                 .country
                 .reference(access)?
-                .ok_or(ashroot::Error::Corrupt)?,
-            score: c.score.reference(access)?.ok_or(ashroot::Error::Corrupt)?,
+                .ok_or(cdk_rsx_ashroot::Error::Corrupt)?,
+            score: c.score.reference(access)?.ok_or(cdk_rsx_ashroot::Error::Corrupt)?,
         })
     }
 }

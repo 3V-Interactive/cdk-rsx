@@ -56,7 +56,7 @@ fn batch(mode: u8, rows: Vec<(u64, Row)>, max: u16) -> api::BatchOutcome {
 }
 #[cdk_rsx::update]
 fn batch_then_trap(mode: u8, rows: Vec<(u64, Row)>, max: u16) {
-    root::with(|app| -> ashroot::Result<()> {
+    root::with(|app| -> cdk_rsx_ashroot::Result<()> {
         let _ = app.probe().batch(mode, rows, max);
         cdk_rsx::trap("intentional Ashroot batch rollback")
     });
@@ -68,7 +68,7 @@ fn remove_effects(table: u8, id: u64, rows: u32, edges: u32, bytes: u32) -> api:
         let (code, deleted, nullified) = match app.probe().remove_effects(
             table,
             id,
-            ashroot::Limits {
+            cdk_rsx_ashroot::Limits {
                 rows: rows as usize,
                 edges: edges as usize,
                 bytes: bytes as usize,
@@ -88,11 +88,11 @@ fn remove_effects(table: u8, id: u64, rows: u32, edges: u32, bytes: u32) -> api:
 
 #[cdk_rsx::update]
 fn remove_then_trap(table: u8, id: u64, rows: u32, edges: u32, bytes: u32) {
-    root::with(|app| -> ashroot::Result<()> {
+    root::with(|app| -> cdk_rsx_ashroot::Result<()> {
         app.probe().remove_effects(
             table,
             id,
-            ashroot::Limits {
+            cdk_rsx_ashroot::Limits {
                 rows: rows as usize,
                 edges: edges as usize,
                 bytes: bytes as usize,
@@ -137,7 +137,7 @@ fn replace(table: u8, id: u64, row: Row) -> Outcome {
 #[cdk_rsx::update]
 fn remove(table: u8, id: u64, rows: u32, edges: u32, bytes: u32) -> Outcome {
     let start = api::counter();
-    let limits = ashroot::Limits {
+    let limits = cdk_rsx_ashroot::Limits {
         rows: rows as usize,
         edges: edges as usize,
         bytes: bytes as usize,
@@ -148,7 +148,7 @@ fn remove(table: u8, id: u64, rows: u32, edges: u32, bytes: u32) -> Outcome {
 #[cdk_rsx::update]
 fn clear(rows: u32, edges: u32, bytes: u32) -> Outcome {
     let start = api::counter();
-    let limits = ashroot::Limits {
+    let limits = cdk_rsx_ashroot::Limits {
         rows: rows as usize,
         edges: edges as usize,
         bytes: bytes as usize,

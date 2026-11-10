@@ -3,7 +3,7 @@
 #![allow(internal_features)]
 use cdk_rsx::wire::{DEFAULT_LIMITS, Registry, WireType, decode, encode};
 
-ashroot::record! {
+cdk_rsx_ashroot::record! {
     #[cdk_rsx::dto]
     pub struct Record {
         /// Message names can differ from private stored field names.

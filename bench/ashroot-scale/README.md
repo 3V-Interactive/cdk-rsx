@@ -101,7 +101,7 @@ changes artifact verification, upgrade admission or those gates.
 
 An unrun matrix cell is not a capacity, engine or migration claim. Normal
 application ownership and authoring rules remain in
-[Ashroot's conventions](../../ashroot/docs/convention.md).
+[Ashroot's conventions](../../cdk-rsx/docs/ashroot/convention.md).
 
 
 The maintained IC calibration runner consumes a canonical `matrix.json` receipt

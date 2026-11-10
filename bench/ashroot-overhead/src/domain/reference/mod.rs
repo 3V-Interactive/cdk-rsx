@@ -14,7 +14,7 @@ use crate::{
     api::{self, op},
     model::{self, Id, Row},
 };
-use ashroot::{Error, Result};
+use cdk_rsx_ashroot::{Error, Result};
 use cdk_rsx_store::{Access, Detached, ModuleRef, Scope, binding::Service};
 use memory::Location;
 use storage::{Stored, Value};
@@ -874,7 +874,7 @@ impl View<'_, Scope<'_>> {
         Ok(())
     }
     pub fn prepare(&self, config: api::Config) -> Result<()> {
-        self.clear_all(ashroot::Limits::unbounded())?;
+        self.clear_all(cdk_rsx_ashroot::Limits::unbounded())?;
         let table = match config.migration_mode {
             12 => api::table::OWNED,
             20..=24 => config.migration_mode,
@@ -936,7 +936,7 @@ impl View<'_, Scope<'_>> {
                 Ok(n)
             })
     }
-    fn clear_all(&self, limits: ashroot::Limits) -> Result<usize> {
+    fn clear_all(&self, limits: cdk_rsx_ashroot::Limits) -> Result<usize> {
         if limits.rows == 0 || limits.bytes == 0 {
             return Err(Error::Limit);
         }
@@ -945,7 +945,7 @@ impl View<'_, Scope<'_>> {
             count += dispatch!(table, self, count_table())?;
         }
         if count > limits.rows
-            || count > limits.bytes / (2 * core::mem::size_of::<ashroot::RowId<Id>>())
+            || count > limits.bytes / (2 * core::mem::size_of::<cdk_rsx_ashroot::RowId<Id>>())
         {
             return Err(Error::Limit);
         }
@@ -1066,7 +1066,7 @@ impl View<'_, Scope<'_>> {
             }
             op::PLANNER | op::PLAN_ACCESSORS => return graph::inspect(self, &request),
             op::TEXT => {
-                let text = ashroot::Text::<24>::new(&request.row.name)?;
+                let text = cdk_rsx_ashroot::Text::<24>::new(&request.row.name)?;
                 out = api::Outcome::scalar(text.len() as u64);
                 for &b in text.as_bytes() {
                     out.mix(b as u64)
@@ -1074,8 +1074,8 @@ impl View<'_, Scope<'_>> {
             }
             op::KEY_CODEC => {
                 let mut bytes = [0u8; 8];
-                <Id as ashroot::Key>::encode(&Id(request.key), &mut bytes);
-                out = api::Outcome::scalar(<Id as ashroot::Key>::decode(&bytes)?.0);
+                <Id as cdk_rsx_ashroot::Key>::encode(&Id(request.key), &mut bytes);
+                out = api::Outcome::scalar(<Id as cdk_rsx_ashroot::Key>::decode(&bytes)?.0);
             }
             op::RESOURCE => {}
             op::PRIMITIVE_PRIMARY..=op::PRIMITIVE_GROUPED_READ => {
