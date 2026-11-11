@@ -32,6 +32,11 @@ state; an explicitly selected server and its viewer remain owned by the caller.
 the temporary-state directory. Otherwise factory sessions use
 `tests/tmp/pocketic-state` and callers may supply `stateDirectory` explicitly.
 
+Sessions allow five minutes of host wall time per PocketIC operation by default.
+This also bounds reads of an already accepted tick result; it never permits
+resubmitting the mutation. Callers can supply `processingTimeoutMs` explicitly.
+This deadline does not change simulated time, instruction budgets or work.
+
 SDK fixture runners live beside these helpers:
 
 - `sdk-lifecycle.mjs`

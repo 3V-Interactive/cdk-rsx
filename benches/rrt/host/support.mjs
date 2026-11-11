@@ -6,6 +6,7 @@ import {Principal} from '@icp-sdk/core/principal';
 import {encodeAwaitCanisterCallRequest} from '@dfinity/pic/dist/pocket-ic-client-types.js';
 import {artifact, install, owner} from '../support/harness.mjs';
 import {defaultInstructionBudget} from '../support/run-io.mjs';
+import {DEFAULT_PROCESSING_TIMEOUT_MS} from '../../../tests/pocketic/session.mjs';
 import {variant, some, expectVariant} from '../../../tests/pocketic/reactor-wire.mjs';
 export {variant, some, expectVariant} from '../../../tests/pocketic/reactor-wire.mjs';
 export {owner, upgrade, withPocketIc} from '../support/harness.mjs';
@@ -13,7 +14,7 @@ export const kinds = ['Local', 'Parallel', 'Sequence', 'Scheduled', 'Child'];
 // Weighted roots: twelve read fan-outs for each relay, scheduled job and child.
 export const heavyKinds = [...Array(12).fill('Fanout'), 'Relay', 'Scheduled', 'Child'];
 export const subnet = {state: {type: 'new'}, enableDeterministicTimeSlicing: true, enableBenchmarkingInstructionLimits: false};
-export const options = (crossSubnet, canisters = 4) => ({application: Array.from({length: crossSubnet ? canisters : 1}, () => ({...subnet})), processingTimeoutMs: 120_000});
+export const options = (crossSubnet, canisters = 4) => ({application: Array.from({length: crossSubnet ? canisters : 1}, () => ({...subnet})), processingTimeoutMs: DEFAULT_PROCESSING_TIMEOUT_MS});
 
 export async function group(pic, {canisters = 4, batchItems = 64, budget = defaultInstructionBudget, concurrency = 512,
   batchBytes = 1_900_000, callbacks = 40, crossSubnet = false} = {}) {
