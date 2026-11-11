@@ -151,11 +151,15 @@ class CommentTrust(unittest.TestCase):
                     "pull_requests": [{"number": 4, "head": {"sha": HEAD}, "base": {"sha": BASE}}]}
 
     def test_matching_associated_open_pr(self):
-        self.assertEqual(comment.associated_pr(self.run, self.current), (BASE, HEAD, "e" * 40))
+        self.assertEqual(comment.associated_pr(self.run, self.current, BASE), (BASE, HEAD, "e" * 40))
+
+    def test_consistent_pr_snapshot_cannot_hide_an_advanced_target_branch(self):
+        self.assertIsNone(comment.associated_pr(self.run, self.current, "d" * 40))
+        self.assertIsNone(comment.associated_pr(self.run, self.current, None))
 
     def test_display_name_does_not_replace_workflow_path_identity(self):
         self.run["name"] = "A renamed display title"
-        self.assertEqual(comment.associated_pr(self.run, self.current), (BASE, HEAD, "e" * 40))
+        self.assertEqual(comment.associated_pr(self.run, self.current, BASE), (BASE, HEAD, "e" * 40))
         self.run.update(name="Checks", path=".github/workflows/other.yml")
         with self.assertRaisesRegex(ValueError, "Unexpected workflow identity"):
             comment.recorded_prs(self.run)
@@ -167,9 +171,9 @@ class CommentTrust(unittest.TestCase):
         for field in ("head", "base"):
             candidate = copy.deepcopy(self.current)
             candidate[field]["sha"] = "d" * 40
-            self.assertIsNone(comment.associated_pr(self.run, candidate))
+            self.assertIsNone(comment.associated_pr(self.run, candidate, BASE))
         self.current["state"] = "closed"
-        self.assertIsNone(comment.associated_pr(self.run, self.current))
+        self.assertIsNone(comment.associated_pr(self.run, self.current, BASE))
 
     def test_wrong_tested_merge_result_is_not_rendered_as_current(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -204,19 +208,19 @@ class CommentTrust(unittest.TestCase):
         self.run.update(event="workflow_dispatch", head_branch="main", pull_requests=[],
                         head_sha=BASE, name=title, display_title=title)
         self.assertEqual(comment.recorded_prs(self.run)[0]["number"], 4)
-        self.assertEqual(comment.associated_pr(self.run, self.current), (BASE, HEAD, "e" * 40))
+        self.assertEqual(comment.associated_pr(self.run, self.current, BASE), (BASE, HEAD, "e" * 40))
         for field in ("head", "base"):
             candidate = copy.deepcopy(self.current)
             candidate[field]["sha"] = "d" * 40
-            self.assertIsNone(comment.associated_pr(self.run, candidate))
+            self.assertIsNone(comment.associated_pr(self.run, candidate, BASE))
         self.current["number"] = 5
-        self.assertIsNone(comment.associated_pr(self.run, self.current))
+        self.assertIsNone(comment.associated_pr(self.run, self.current, BASE))
 
     def test_refresh_cannot_name_an_arbitrary_workflow_branch_or_pr(self):
         self.run.update(event="workflow_dispatch", head_branch="untrusted", pull_requests=[],
                         display_title=f"Checks PR #4 base {BASE} head {HEAD}")
         self.assertEqual(comment.recorded_prs(self.run), [])
-        self.assertIsNone(comment.associated_pr(self.run, self.current))
+        self.assertIsNone(comment.associated_pr(self.run, self.current, BASE))
         self.run["head_branch"] = "main"
         for title in ("Checks", f"Checks PR #0 base {BASE} head {HEAD}",
                       f"Checks PR #4 base {BASE} head {HEAD}\nextra"):
@@ -241,10 +245,10 @@ class CommentTrust(unittest.TestCase):
 
     def test_unassociated_or_wrong_origin_rejected(self):
         self.run["pull_requests"] = []
-        self.assertIsNone(comment.associated_pr(self.run, self.current))
+        self.assertIsNone(comment.associated_pr(self.run, self.current, BASE))
         self.run["event"] = "pull_request_target"
         with self.assertRaises(ValueError):
-            comment.associated_pr(self.run, self.current)
+            comment.associated_pr(self.run, self.current, BASE)
 
 
 class RawNormalization(unittest.TestCase):

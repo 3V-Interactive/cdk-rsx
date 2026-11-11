@@ -79,6 +79,7 @@ jobs:
           python3 - <<'PY'
           import json, os, subprocess, time
           repository = os.environ['GH_REPO']
+          target = os.environ['GITHUB_SHA']
           def api(path, payload=None):
               command = ['gh', 'api', f'repos/{repository}/{path}']
               if payload is not None:
@@ -90,6 +91,7 @@ jobs:
               pulls = api(f'pulls?state=open&base=main&per_page=100&page={page}')
               for pull in pulls:
                   number = pull['number']
+                  ready = False
                   # GitHub regenerates the merge ref asynchronously after a base
                   # push. Give that normal race a short, bounded settling period.
                   for attempt in range(6):
@@ -100,14 +102,17 @@ jobs:
                       if merge:
                           commit = api(f'git/commits/{merge}')
                           parents = [parent['sha'] for parent in commit['parents']]
-                          if parents == [pull['base']['sha'], pull['head']['sha']]:
+                          if pull['base']['sha'] == target and parents == [target, pull['head']['sha']]:
+                              ready = True
                               break
                       if attempt < 5:
                           time.sleep(5)
                   if pull['state'] != 'open' or pull['base']['ref'] != 'main':
                       continue
+                  if not ready:
+                      raise RuntimeError(f'PR #{number} merge ref has not caught up with main {target}')
                   api('actions/workflows/tests.yml/dispatches', {'ref': 'main', 'inputs': {
-                      'base': pull['base']['sha'], 'head': f'refs/pull/{number}/merge',
+                      'base': target, 'head': f'refs/pull/{number}/merge',
                       'pr': str(number), 'pr-head': pull['head']['sha']}})
               if len(pulls) < 100:
                   break
