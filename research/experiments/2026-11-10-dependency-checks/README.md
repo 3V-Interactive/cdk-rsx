@@ -124,3 +124,8 @@ API name, `Checks 1/merge`, which contains the dynamic run title. Reporter
 identity now uses the exact repository and workflow path; current base, PR head,
 tested merge and qualified-artifact checks remain required. Regression fixtures
 cover both real PR and refresh names, plus wrong repository/path rejection.
+The PR API also retained an old, internally consistent base/merge snapshot after
+the target branch advanced. Refresh now requires the main-push SHA and matching
+merge parents, failing after bounded retries. Publication rereads the actual
+target-branch ref before association and again before writing; cached PR metadata
+alone cannot establish freshness.

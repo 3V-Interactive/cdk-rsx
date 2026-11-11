@@ -6,6 +6,7 @@ import json
 import os
 from pathlib import Path
 import re
+import urllib.parse
 import urllib.request
 
 MARKER = "<!-- newstack-benchmark-summary -->"
@@ -37,9 +38,13 @@ def recorded_prs(run):
     raise ValueError("Unexpected workflow origin")
 
 
-def associated_pr(run, current):
+def associated_pr(run, current, target_base):
     """Validate base, PR head and tested merge; stale runs never replace the comment."""
     recorded = recorded_prs(run)
+    if not isinstance(target_base, str) or not HEX40.fullmatch(target_base):
+        return None
+    if current["base"]["sha"] != target_base:
+        return None
     tested = current.get("merge_commit_sha")
     if not isinstance(tested, str) or not HEX40.fullmatch(tested):
         return None
@@ -102,11 +107,16 @@ def main():
     spec = importlib.util.spec_from_file_location("trusted_benchmark_report", Path(__file__).with_name("report.py"))
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
+    def current_revisions(number):
+        pull = api(f"/pulls/{number}")
+        branch = urllib.parse.quote(pull["base"]["ref"], safe="")
+        target = api(f"/git/ref/heads/{branch}")["object"]["sha"]
+        return associated_pr(run, pull, target)
     for entry in recorded:
         number = entry.get("number")
         if type(number) is not int or number <= 0:
             continue
-        revisions = associated_pr(run, api(f"/pulls/{number}"))
+        revisions = current_revisions(number)
         if revisions is None:
             print("Skip closed PR or obsolete tested source")
             continue
@@ -114,7 +124,7 @@ def main():
             f"https://github.com/{REPOSITORY}/actions/runs/{args.run_id}")
         module.results.write_document(value, args.output)
         # Refresh all three identities immediately before writing.
-        if associated_pr(run, api(f"/pulls/{number}")) != revisions:
+        if current_revisions(number) != revisions:
             print("Skip comparison superseded during report generation")
             continue
         comments, page = [], 1
