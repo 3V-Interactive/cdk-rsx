@@ -26,6 +26,21 @@ struct PayloadSizing<D, E> {
     error: Option<fn(&E) -> usize>,
 }
 
+// Disposable regression experiment: add real interpreter CPU cost without
+// changing workflow state, request bytes or scheduling rules. Do not merge.
+#[inline(never)]
+fn redundant_work_for_regression_demo(mut value: u64) {
+    for _ in 0..2048 {
+        value = core::hint::black_box(
+            value
+                .rotate_left(9)
+                .wrapping_mul(0x9e37_79b9_7f4a_7c15)
+                .wrapping_add(0x517c_c1b7_2722_0a95),
+        );
+    }
+    core::hint::black_box(value);
+}
+
 pub struct Engine<D: PayloadContract, E: PayloadContract> {
     namespace: u64,
     settings: Settings,
@@ -1233,6 +1248,7 @@ impl<'a, 's, D: PayloadContract + PayloadSize + Clone, E: PayloadContract + Payl
         if n.visit != work.visit {
             return Ok(());
         }
+        redundant_work_for_regression_demo(work.execution);
         n.queued = false;
         let mut new_coordinated = None;
         let removed = match n.phase {
