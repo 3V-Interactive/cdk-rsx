@@ -40,6 +40,15 @@ def document(*tasks, source=None, **extra):
 
 
 class Documents(unittest.TestCase):
+    def test_missing_execution_evidence_is_not_reported_as_a_dirty_checkout(self):
+        value = document({"id": "checks:results", "status": "blocked"},
+                         source={"commit": TESTED, "clean": False}, sourceUnchanged=None)
+        text = results.summary(value)
+        self.assertIn("Requested", text)
+        self.assertNotIn("Tested", text)
+        self.assertNotIn("with local changes", text)
+        self.assertFalse(value["qualifiesSource"])
+
     def test_all_task_kinds_share_one_envelope_and_relative_logs(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

@@ -157,6 +157,16 @@ class CommentTrust(unittest.TestCase):
         self.assertIsNone(comment.associated_pr(self.run, self.current, "d" * 40))
         self.assertIsNone(comment.associated_pr(self.run, self.current, None))
 
+    def test_only_current_trusted_refresh_report_job_can_publish_before_workflow_completion(self):
+        run = dict(self.run, id=123, status="in_progress", event="workflow_dispatch", head_branch="main")
+        environment = {"GITHUB_RUN_ID": "123", "GITHUB_JOB": "report-refresh"}
+        self.assertTrue(comment.source_ready(run, environment))
+        for changed in ({"id": 124}, {"event": "pull_request"}, {"head_branch": "other"}, {"status": "queued"}):
+            self.assertFalse(comment.source_ready(dict(run, **changed), environment))
+        self.assertFalse(comment.source_ready(run, dict(environment, GITHUB_JOB="execute")))
+        self.assertFalse(comment.source_ready(run, {}))
+        self.assertTrue(comment.source_ready(dict(self.run, status="completed"), {}))
+
     def test_display_name_does_not_replace_workflow_path_identity(self):
         self.run["name"] = "A renamed display title"
         self.assertEqual(comment.associated_pr(self.run, self.current, BASE), (BASE, HEAD, "e" * 40))
