@@ -151,6 +151,8 @@ shards and publishes an always-running **Required checks** aggregate. It runs on
 PRs, main pushes, merge groups, manual dispatch and a weekly full default run.
 A main push refreshes open PR merge checks against their new base. PR runs bind
 the target base, PR head and actual tested merge commit separately.
+Refresh waits briefly for GitHub's merge ref to reach the pushed main revision
+and fails if it stays old. Updating the PR branch allows a fresh native PR run.
 
 Rust, Node and PocketIC setup follow the plan's requirements. Compact result
 artifacts are retained 90 days and task logs 7 days. The default-branch
