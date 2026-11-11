@@ -18,7 +18,9 @@ def recorded_prs(run):
     """Use GitHub's PR association, or a default-branch refresh's fixed identity."""
     if run.get("repository", {}).get("full_name") != REPOSITORY:
         raise ValueError("Unexpected workflow origin")
-    if run.get("name") != "Checks" or run.get("path", "").split("@", 1)[0] != ".github/workflows/tests.yml":
+    # GitHub may expose the dynamic run-name as `name`. The repository and
+    # workflow source path identify the producer; its display title does not.
+    if run.get("path", "").split("@", 1)[0] != ".github/workflows/tests.yml":
         raise ValueError("Unexpected workflow identity")
     if run.get("event") == "pull_request":
         return run.get("pull_requests", [])
