@@ -159,3 +159,12 @@ the same short scratch-root setting for both base and candidate, retaining
 unique owned children and explicit state-directory override precedence.
 Baseline failures also surface their bounded child-log tail in the task log;
 previously it was stranded in an unuploaded private file.
+
+The next refresh and a native retry failed before SDK execution because the
+Ubuntu package mirror did not resolve on multiple workers. Native setup now
+checks for the compiler drivers, make, archive tool, Clang, pkg-config and
+OpenSSL metadata before using apt. Complete preinstalled tool sets need no
+package-mirror access; incomplete sets still require successful installation,
+with bounded download retries. Shell controls cover the preinstalled, missing
+compiler, missing metadata and failed-installation paths. Actual canonical
+build probes and base/head compiler identity matching remain authoritative.

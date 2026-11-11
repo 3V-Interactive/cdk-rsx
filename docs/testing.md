@@ -155,7 +155,10 @@ Refresh waits briefly for GitHub's merge ref to reach the pushed main revision
 and fails if it stays old. Updating the PR branch allows a fresh native PR run.
 
 Rust, Node and PocketIC setup follow the plan's requirements. Compact result
-artifacts are retained 90 days and task logs 7 days. The default-branch
+artifacts are retained 90 days and task logs 7 days. Native setup first checks
+the runner's compilers, build tools and OpenSSL metadata; package installation
+is needed only when that tool set is incomplete.
+The default-branch
 [reporter](../.github/workflows/benchmark-comment.yml) validates the current PR
 revisions and renders one comment from bounded JSON. It never executes PR code
 with its comment-write token. Refreshed runs publish from a separate trusted job
