@@ -146,12 +146,22 @@ class CommentTrust(unittest.TestCase):
     def setUp(self):
         self.current = {"number": 4, "state": "open", "head": {"sha": HEAD},
                         "base": {"sha": BASE, "repo": {"full_name": comment.REPOSITORY}}, "merge_commit_sha": "e" * 40}
-        self.run = {"name": "Checks", "path": ".github/workflows/tests.yml", "event": "pull_request", "head_sha": HEAD,
+        self.run = {"name": "Checks 4/merge", "path": ".github/workflows/tests.yml", "event": "pull_request", "head_sha": HEAD,
                     "repository": {"full_name": comment.REPOSITORY},
                     "pull_requests": [{"number": 4, "head": {"sha": HEAD}, "base": {"sha": BASE}}]}
 
     def test_matching_associated_open_pr(self):
         self.assertEqual(comment.associated_pr(self.run, self.current), (BASE, HEAD, "e" * 40))
+
+    def test_display_name_does_not_replace_workflow_path_identity(self):
+        self.run["name"] = "A renamed display title"
+        self.assertEqual(comment.associated_pr(self.run, self.current), (BASE, HEAD, "e" * 40))
+        self.run.update(name="Checks", path=".github/workflows/other.yml")
+        with self.assertRaisesRegex(ValueError, "Unexpected workflow identity"):
+            comment.recorded_prs(self.run)
+        self.run.update(path=".github/workflows/tests.yml", repository={"full_name": "other/repository"})
+        with self.assertRaisesRegex(ValueError, "Unexpected workflow origin"):
+            comment.recorded_prs(self.run)
 
     def test_stale_or_closed_comparison_does_not_overwrite(self):
         for field in ("head", "base"):
@@ -190,8 +200,9 @@ class CommentTrust(unittest.TestCase):
             self.assertEqual(actual["status"], "passed")
 
     def test_default_branch_refresh_is_bound_to_current_pr(self):
+        title = f"Checks PR #4 base {BASE} head {HEAD}"
         self.run.update(event="workflow_dispatch", head_branch="main", pull_requests=[],
-                        head_sha=BASE, display_title=f"Checks PR #4 base {BASE} head {HEAD}")
+                        head_sha=BASE, name=title, display_title=title)
         self.assertEqual(comment.recorded_prs(self.run)[0]["number"], 4)
         self.assertEqual(comment.associated_pr(self.run, self.current), (BASE, HEAD, "e" * 40))
         for field in ("head", "base"):
