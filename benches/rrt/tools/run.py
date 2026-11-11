@@ -158,7 +158,11 @@ def main():
     receipt = {"returncode": process.returncode, "source_unchanged": not changed, "changed_inputs": changed,
                "process_host_seconds": time.monotonic() - started, "runner_sha256": digest(Path(__file__))}
     (output / "process-receipt.json").write_text(json.dumps(receipt, indent=2) + "\n")
-    assert process.returncode == 0, f"Heavy16 failed; see {output / 'process.log'}"
+    if process.returncode:
+        # Surface the child diagnostic in the harness task log and CI artifact.
+        # The complete private log remains beside the unchanged run receipt.
+        print((output / "process.log").read_text(errors="replace")[-32_768:], file=sys.stderr, flush=True)
+    assert process.returncode == 0, f"Heavy16 failed (exit {process.returncode}); see {output / 'process.log'}"
     assert not changed, f"inputs changed during Heavy16: {changed}"
     with (output / "heavy16-audit.json").open("w") as report:
         subprocess.run(["node", str(audit), str(output), str(artifact)], cwd=source, check=True, stdout=report)
