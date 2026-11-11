@@ -342,7 +342,10 @@ def summary(result, run_url=None):
     lines = ["<!-- newstack-benchmark-summary -->", "## SDK checks", "", f"Status: **{result['status']}**", ""]
     identity = result["identity"]
     if identity["tested"]:
-        lines.append(f"Tested `{identity['tested'][:12]}`" + (" with local changes" if result["source"]["clean"] is False else "") + (f" against `{identity['base'][:12]}`" if identity["base"] else "") + ".")
+        unknown = result["source"]["unchanged"] is None
+        lines.append(("Requested" if unknown else "Tested") + f" `{identity['tested'][:12]}`"
+                     + (" with local changes" if not unknown and result["source"]["clean"] is False else "")
+                     + (f" against `{identity['base'][:12]}`" if identity["base"] else "") + ".")
     if run_url:
         if not re.fullmatch(r"https://github\.com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+/actions/runs/[0-9]+", run_url):
             raise ValueError("Unsafe workflow run link")

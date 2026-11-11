@@ -158,7 +158,9 @@ Rust, Node and PocketIC setup follow the plan's requirements. Compact result
 artifacts are retained 90 days and task logs 7 days. The default-branch
 [reporter](../.github/workflows/benchmark-comment.yml) validates the current PR
 revisions and renders one comment from bounded JSON. It never executes PR code
-with its comment-write token. [PR benchmarks](ci-benchmarks.md) owns the workload,
+with its comment-write token. Refreshed runs publish from a separate trusted job
+after aggregation; ordinary PR runs use the `workflow_run` reporter.
+[PR benchmarks](ci-benchmarks.md) owns the workload,
 comparison and history rules; manual **Benchmarks** dispatch uses the same Checks
 workflow and result format.
 
