@@ -8,12 +8,15 @@ import {setTimeout as delay} from 'node:timers/promises';
 import {PocketIc} from '@dfinity/pic';
 import {installSingleSubmissionTick} from './strict-tick.mjs';
 
-export function instanceOptions(subnets = 8, processingTimeoutMs = 120_000) {
+// Host allowance only: replica time, instruction budgets and work stay fixed.
+export const DEFAULT_PROCESSING_TIMEOUT_MS = 300_000;
+
+export function instanceOptions(subnets = 8, processingTimeoutMs = DEFAULT_PROCESSING_TIMEOUT_MS) {
   return {application: Array.from({length: subnets}, () => ({state: {type: 'new'},
     enableDeterministicTimeSlicing: true, enableBenchmarkingInstructionLimits: false})), processingTimeoutMs};
 }
 
-export async function createSession({binary, subnets = 8, processingTimeoutMs = 120_000,
+export async function createSession({binary, subnets = 8, processingTimeoutMs = DEFAULT_PROCESSING_TIMEOUT_MS,
   stateDirectory = new URL('../tmp/pocketic-state/', import.meta.url), observeTick} = {}) {
   if (!binary) throw new Error('A PocketIC binary is required; pass --pocket-ic or POCKET_IC_BIN');
   const serverUrl = process.env.RRT_PIC_SERVER_URL;

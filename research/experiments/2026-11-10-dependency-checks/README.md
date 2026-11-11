@@ -135,3 +135,14 @@ in its own default-branch reporting job; only that same-run final job may publis
 while its containing workflow is still in progress. Ordinary PR runs retain the
 separate reporter. Missing execution evidence now describes requested source,
 instead of claiming that a dirty checkout was tested.
+
+The second [regression demo](https://github.com/Neutrinomic/cdk-rsx-harness/pull/2)
+changes only Takt interpreter code. Automatic selection included Heavy16, whose
+first candidate run reached the 120-second host deadline while polling an
+already accepted tick. No duplicate tick or numeric regression comparison was
+admitted. At the user's request, the shared operation allowance is now 300
+seconds, with RRT correctness deadlines of 600 seconds (ordinary) and 900 seconds
+(cross-subnet). A simulated-clock control accepts completion after 150 seconds;
+an expiry control still fails without reposting. Workload, replica budgets and
+single-submission behavior are unchanged. New host source requires a fresh
+matching base/head measurement before claiming a slowdown percentage.
