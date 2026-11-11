@@ -115,3 +115,12 @@ tail and the actual child exit code into the retained harness log.
 That run passed the complete RRT lifecycle suite, including the four-subnet
 case with the larger wall-clock deadline; its aggregate remained failed because
 of Heavy16.
+
+The first [demo PR](https://github.com/Neutrinomic/cdk-rsx-harness/pull/1)
+passed 126 selected checks for one new Graph boundary test, leaving the Heavy16,
+crypto and compression screens unselected. The collection comparison matched
+instructions, capacity and Wasm size. Its reporter rejected GitHub's actual
+API name, `Checks 1/merge`, which contains the dynamic run title. Reporter
+identity now uses the exact repository and workflow path; current base, PR head,
+tested merge and qualified-artifact checks remain required. Regression fixtures
+cover both real PR and refresh names, plus wrong repository/path rejection.
