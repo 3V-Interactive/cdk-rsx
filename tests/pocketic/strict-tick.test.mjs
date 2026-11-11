@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {installSingleSubmissionTick} from './strict-tick.mjs';
+import {instanceOptions} from './session.mjs';
 
 function mockPic(responses) {
   const calls = [];
@@ -38,5 +39,28 @@ test('a completed NoOutput tick is accepted without a second POST', async () => 
   installSingleSubmissionTick(pic);
   await pic.client.tick();
   assert.equal(calls.length, 1);
+});
+
+test('a tick can finish after two host minutes without replaying its submission', async t => {
+  const {pic, calls} = mockPic([[202, {state_label: 'state', op_id: 'operation'}],
+    [404, {message: 'not ready'}], [200, null]]);
+  pic.client.serverClient.processingTimeoutMs = instanceOptions(1).processingTimeoutMs;
+  let now = 0;
+  t.mock.method(Date, 'now', () => now);
+  installSingleSubmissionTick(pic, () => {}, async () => {now += 150_000});
+  await pic.client.tick();
+  assert.equal(now, 150_000);
+  assert.deepEqual(calls.map(call => call.method), ['POST', 'GET', 'GET']);
+});
+
+test('expiry still fails an accepted tick without a second submission', async t => {
+  const {pic, calls} = mockPic([[202, {state_label: 'state', op_id: 'operation'}],
+    [404, {message: 'not ready'}]]);
+  pic.client.serverClient.processingTimeoutMs = instanceOptions(1).processingTimeoutMs;
+  let now = 0;
+  t.mock.method(Date, 'now', () => now);
+  installSingleSubmissionTick(pic, () => {}, async () => {now += pic.client.serverClient.processingTimeoutMs});
+  await assert.rejects(pic.client.tick(), /timed out; operation was not resubmitted/);
+  assert.deepEqual(calls.map(call => call.method), ['POST', 'GET']);
 });
 

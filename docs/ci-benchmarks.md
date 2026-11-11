@@ -61,6 +61,12 @@ traces, build receipts and raw results stay out of Git. Source commits, SDK tree
 actual Wasm identities and logical-result/context digests identify measurements;
 no maintained result index or hash ledger is required.
 
+PocketIC operations have a five-minute host wall-clock allowance, including
+polling the result of an accepted tick. RRT correctness cases allow ten minutes,
+or fifteen for the cross-subnet case. These deadlines leave room for slow
+workers without changing simulated time, work populations or instruction
+budgets. Expiry still fails the check; accepted mutations are never replayed.
+
 ## Runtime and trust boundary
 
 CI downloads the qualified PocketIC executable from the

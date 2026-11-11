@@ -8,10 +8,11 @@ import {group, options, states, args, status, snapshot, capture, drive, drained,
   owner, upgrade, withPocketIc, kinds, heavyKinds, variant, some, expectVariant} from './support.mjs';
 import {load, expectedWork} from './load.mjs';
 
-const check = withPocketIc(test, options(false), 240_000);
+// Leave room for slow host operations and session cleanup on PR workers.
+const check = withPocketIc(test, options(false), 600_000);
 // Cold four-subnet Wasm compilation on two-core PR workers needs a larger
 // wall-clock deadline; the workload, virtual clock and assertions stay fixed.
-const cross = withPocketIc(test, options(true), 600_000);
+const cross = withPocketIc(test, options(true), 900_000);
 
 async function enableTracing(cells, selectedKinds) {
   for (const cell of cells) for (const kind of selectedKinds) {
