@@ -13,7 +13,7 @@ comparison adapters remain explicitly unsupported/blocked while native checks
 cover their registered workspaces. No solver campaign or hosted result is
 claimed by this document.
 
-A fresh Cargo seed prepared all 20 registered roots, and a fresh offline
+A fresh Cargo seed prepared all 21 registered roots, and a fresh offline
 canonical compression build succeeded after fetching both lockfile and rebuilt
 standard-library dependencies. Hosted validation is recorded separately from
 that local cold-cache control.

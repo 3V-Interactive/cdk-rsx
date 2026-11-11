@@ -100,3 +100,18 @@ passed on clean source. The [hosted control](https://github.com/Neutrinomic/cdk-
 passed all four performance screens and 13 RRT lifecycle cases; its four-subnet
 case reached the 240-second test deadline on a cold two-core worker. That case's
 deadline is now 600 seconds. Work, virtual time and assertions are unchanged.
+
+The [verification-only hosted run](https://github.com/Neutrinomic/cdk-rsx-harness/actions/runs/42923981746)
+passed all 135 verification unit-test modules on clean source at the same
+`05e413ee2a4b805fcc5a79ee51cfdda85eebce85` commit. This executes unit tests,
+not solver proofs. A real Actions history lookup also rejected the failed
+main-push aggregate at that commit, despite its successful benchmark tasks.
+
+The next hosted run at `0837798b72560295419de9f0d61afc858f41900a` built
+Heavy16 successfully but its child exited during early setup/runtime. Its
+private child log was absent from the published task log, so the saved evidence
+does not establish the cause. Failed Heavy16 runs now print a bounded child-log
+tail and the actual child exit code into the retained harness log.
+That run passed the complete RRT lifecycle suite, including the four-subnet
+case with the larger wall-clock deadline; its aggregate remained failed because
+of Heavy16.
