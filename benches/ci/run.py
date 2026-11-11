@@ -347,8 +347,15 @@ def complete_comparison(report, args, source, output, binary, env, *, lookup=Non
         destination = output / "baseline"
         command = baseline_command(args, frozen, destination, binary)
         launch = execute or subprocess.run
-        with (output / "baseline.log").open("w") as stream:
-            launch(command, cwd=source, env=env, stdout=stream, stderr=subprocess.STDOUT, check=True)
+        log = output / "baseline.log"
+        try:
+            with log.open("w") as stream:
+                launch(command, cwd=source, env=env, stdout=stream, stderr=subprocess.STDOUT, check=True)
+        except subprocess.CalledProcessError:
+            with log.open("rb") as stream:
+                stream.seek(max(0, log.stat().st_size - 32_768))
+                print(stream.read().decode(errors="replace"), file=sys.stderr, flush=True)
+            raise
         before = result_tools.read_json(destination / "report.json")
         report["comparison"] = compare(before)
         report["baseline"] = {"commit": base, "origin": "measured", "path": "baseline/report.json"}

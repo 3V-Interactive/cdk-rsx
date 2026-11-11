@@ -66,6 +66,10 @@ polling the result of an accepted tick. RRT correctness cases allow ten minutes,
 or fifteen for the cross-subnet case. These deadlines leave room for slow
 workers without changing simulated time, work populations or instruction
 budgets. Expiry still fails the check; accepted mutations are never replayed.
+Measurement sessions use unique directories under the short
+`CDK_RSX_BENCH_TMPDIR` root, including RRT. This keeps frozen baseline checkout
+paths out of PocketIC's Unix-socket directory. Each session removes only its
+own child directory.
 
 ## Runtime and trust boundary
 

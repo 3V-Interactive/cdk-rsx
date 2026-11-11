@@ -146,3 +146,16 @@ seconds, with RRT correctness deadlines of 600 seconds (ordinary) and 900 second
 an expiry control still fails without reposting. Workload, replica budgets and
 single-submission behavior are unchanged. New host source requires a fresh
 matching base/head measurement before claiming a slowdown percentage.
+
+With the larger deadline, the candidate completed and passed the full Heavy16
+audit in run `43030512251`, but its private frozen baseline failed. A separate
+main control passed; direct diagnostic comparison admitted matching work/context
+and found +27.86% instructions. This diagnostic did not make the failed PR run
+green. A local control with the same pinned binary passed instance creation,
+empty-Wasm install and tick using a 38-character state root; a 153-character
+root timed out during instance creation. The existing collection harness
+already documents PocketIC's temporary Unix-socket length limit. RRT now uses
+the same short scratch-root setting for both base and candidate, retaining
+unique owned children and explicit state-directory override precedence.
+Baseline failures also surface their bounded child-log tail in the task log;
+previously it was stranded in an unuploaded private file.

@@ -3,6 +3,7 @@ import argparse
 import copy
 from contextlib import contextmanager
 import importlib.util
+import io
 import json
 import os
 from pathlib import Path
@@ -330,11 +331,15 @@ class BaselineExecution(unittest.TestCase):
         def snapshot(*args):
             yield self.root
         def launch(*args, **kwargs):
+            kwargs["stdout"].write("baseline sandbox diagnostic\n")
             raise subprocess.CalledProcessError(1, args[0])
         with patch.object(runner.impact_tools, "snapshot", snapshot), \
              patch.object(runner, "workload_hash", return_value=HASH), \
-             patch.object(runner, "link_environment"), self.assertRaises(subprocess.CalledProcessError):
+             patch.object(runner, "link_environment"), \
+             patch.object(runner.sys, "stderr", new_callable=io.StringIO) as diagnostics, \
+             self.assertRaises(subprocess.CalledProcessError):
             self.execute(execute=launch)
+        self.assertIn("baseline sandbox diagnostic", diagnostics.getvalue())
         self.assertNotIn("comparison", self.report)
 
     def test_definition_only_new_baseline_has_no_fabricated_delta(self):
