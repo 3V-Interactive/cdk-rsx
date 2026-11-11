@@ -81,6 +81,17 @@ def current_summary(module, artifacts, revisions, run_url):
     return value, module.results.summary(value, run_url)
 
 
+def source_ready(run, environment):
+    if run.get("status") == "completed":
+        return True
+    # This trusted main-only job runs after the final aggregate. It cannot wait
+    # for its own containing workflow to finish before publishing the result.
+    return (run.get("status") == "in_progress" and run.get("event") == "workflow_dispatch"
+            and run.get("head_branch") == "main" and type(run.get("id")) is int
+            and str(run["id"]) == environment.get("GITHUB_RUN_ID")
+            and environment.get("GITHUB_JOB") == "report-refresh")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--run-id", required=True)
@@ -102,7 +113,7 @@ def main():
     if not recorded:
         print("No PR comment for a non-PR run")
         return
-    if run.get("status") != "completed":
+    if not source_ready(run, os.environ):
         raise ValueError("Check workflow is not complete")
     spec = importlib.util.spec_from_file_location("trusted_benchmark_report", Path(__file__).with_name("report.py"))
     module = importlib.util.module_from_spec(spec)

@@ -129,3 +129,9 @@ the target branch advanced. Refresh now requires the main-push SHA and matching
 merge parents, failing after bounded retries. Publication rereads the actual
 target-branch ref before association and again before writing; cached PR metadata
 alone cannot establish freshness.
+The completed dispatch refresh also did not launch the separate `workflow_run`
+reporter in this hosted control. Refresh publication now runs after aggregation
+in its own default-branch reporting job; only that same-run final job may publish
+while its containing workflow is still in progress. Ordinary PR runs retain the
+separate reporter. Missing execution evidence now describes requested source,
+instead of claiming that a dirty checkout was tested.
