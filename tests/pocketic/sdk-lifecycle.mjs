@@ -14,7 +14,7 @@ assert.ok(within&&!within.startsWith('..')&&!within.startsWith('/'));
 const load=path=>import(pathToFileURL(join(source,path)));
 const {verifyBuild}=await load('tests/pocketic/verify-build.mjs');
 const {createSession}=await load('tests/pocketic/session.mjs');
-const {createWireActor,encodeWireInit}=await load('tests/pocketic/wire-client.mjs');
+const {createWireActor,decodeWireResponse,encodeWireArgs,encodeWireInit}=await load('tests/pocketic/wire-client.mjs');
 const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
 const stringify=value=>JSON.stringify(value,(_,v)=>typeof v==='bigint'?v.toString():v,2)+'\n';
 const checks=[],artifacts={};
@@ -68,6 +68,14 @@ try {
   pass('shop nested modules preserve stock and tax through KEEP and release a removed child');
 
   const async=await install('async'), peer=await install('async');
+  assert.equal(await async.actor.yielding_query(13n),13n);
+  const method='yielding_query', iface=async.artifact.iface;
+  const replicatedReply=await pic.updateCall({canisterId:async.id,method,arg:encodeWireArgs(iface,method,[14n])});
+  assert.equal(decodeWireResponse(iface,method,replicatedReply),14n);
+  const compositeReply=await pic.queryCall({canisterId:async.id,method:'yielding_composite_query',
+    arg:encodeWireArgs(iface,'roundtrip',[peer.id,15n])});
+  assert.deepEqual(decodeWireResponse(iface,'roundtrip',compositeReply),{ok:15n});
+  pass('query self-wakes finish in both execution modes and across a composite query callback');
   assert.equal(await async.actor.echo(7n),7n);
   assert.deepEqual(await async.actor.roundtrip(peer.id,11n),{ok:11n});
   const before=await async.actor.stats();

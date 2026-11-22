@@ -76,13 +76,7 @@ pub use crate::state::TaskId as TimerId;
 pub fn set_timer(delay: Duration, future: impl Future<Output = ()> + 'static) -> TimerId {
     let scheduled_time = get_scheduled_time(delay);
     let key = TASKS.with_borrow_mut(|tasks| tasks.insert(Task::Once(Box::pin(future))));
-    TIMERS.with_borrow_mut(|timers| {
-        timers.push(Timer {
-            task: key,
-            time: scheduled_time,
-            counter: state::next_counter(),
-        })
-    });
+    TIMERS.with_borrow_mut(|timers| timers.push(Timer::new(key, scheduled_time)));
     state::update_ic0_timer();
     key
 }
@@ -133,11 +127,7 @@ where
         })
     });
     TIMERS.with_borrow_mut(|timers| {
-        timers.push(Timer {
-            task: key,
-            time: scheduled_time,
-            counter: state::next_counter(),
-        });
+        timers.push(Timer::new(key, scheduled_time));
     });
     state::update_ic0_timer();
     key
@@ -183,11 +173,7 @@ pub fn set_timer_interval_serial(interval: Duration, func: impl AsyncFnMut() + '
         })
     });
     TIMERS.with_borrow_mut(|timers| {
-        timers.push(Timer {
-            task: key,
-            time: scheduled_time,
-            counter: state::next_counter(),
-        });
+        timers.push(Timer::new(key, scheduled_time));
     });
     state::update_ic0_timer();
     key

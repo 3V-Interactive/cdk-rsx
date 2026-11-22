@@ -119,6 +119,10 @@ def workload_files(source, suite):
     for name in [*harnesses, "tests/pocketic"]:
         files.update(path for path in (source / name).glob("*")
                      if path.suffix in {".mjs", ".py"} and path.is_file())
+    # These entrypoints run standalone correctness checks. Benchmarks import
+    # the shared PocketIC helpers, which still contribute to the fingerprint.
+    files.difference_update(source / "tests/pocketic" / name
+                            for name in ("sdk-lifecycle.mjs", "candid-lifecycle.mjs"))
     if suite != "heavy16":
         for name in ("benches/minima-graph/measurement.mjs", "benches/minima-graph/artifacts.mjs",
                      "benches/minima/measurement.mjs", "benches/minima/pic-http.mjs",

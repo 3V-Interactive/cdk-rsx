@@ -1,6 +1,34 @@
 # Build an application
 
-Install the pinned compiler once, then use the canonical manifest-based builder:
+## Build Quickstart from a fresh clone
+
+Quickstart is a complete scores canister. From the repository root, use Python
+3.11 or newer, Rustup, a native build toolchain, and Node.js 24 or newer. The
+setup and prepare commands download the pinned compiler and locked
+dependencies. The build uses that cache offline.
+
+```sh
+bash cdk-rsx/tools/wasm-retain/setup.sh
+mkdir -p tmp
+quickstart_run="$(mktemp -d "$PWD/tmp/quickstart.XXXXXX")"
+export CARGO_HOME="$quickstart_run/cargo-home"
+export CARGO_TARGET_DIR="$quickstart_run/target"
+export TMPDIR="$quickstart_run/temp"
+source tools/env.sh
+python3 tools/test.py prepare --cargo-home "$CARGO_HOME"
+python3 cdk-rsx/tools/build-app.py \
+  --manifest-path tests/canisters/quickstart/Cargo.toml \
+  --out-dir "$quickstart_run/artifacts" --name quickstart --offline --locked
+```
+
+The prepared module is `$quickstart_run/artifacts/quickstart.wasm`, alongside
+its Wire schema and client files. The dependency preparation command also
+fetches the other registered test and benchmark workspaces. [Quickstart source](../tests/canisters/quickstart/README.md) ·
+[Dependency preparation](testing.md#prepare-the-environment)
+
+## Build your application
+
+Install the pinned compiler once, then use the canonical manifest-based builder.
 
 ```sh
 bash /path/to/cdk-rsx/tools/wasm-retain/setup.sh
@@ -72,10 +100,12 @@ alone does not establish sufficient native visitor allowance.
 
 Outputs include the prepared and raw Wasm, Wire JSON/client codecs, memory/inspect
 metadata, raw/prepared compiler-emitted policy inventories, compiler facts,
-source archive, build receipt and SHA256SUMS. Publication
-is coordinated with output locks and the completion marker is written last.
-A failed build must not leave an older successful marker. Use separate names or
-output directories for revisions you need to retain. Do not delete live locks.
+source archive, build receipt and `SHA256SUMS`. The builder removes the previous
+`SHA256SUMS` for that build name after acquiring the destination lock, then
+writes the new marker last. A failure during preflight can leave the previous
+marker in place. Check the builder's exit status before using the output from
+the attempted build. Use a fresh output directory for each revision you want to
+retain. Keep live locks in place.
 
 The installed Wasm omits the diagnostic `name` section by default. Full names
 remain in `<app>.raw.wasm`; `<app>.origin.json` maps its exact function indices

@@ -14,7 +14,7 @@ assert.ok(within&&!within.startsWith('..')&&!within.startsWith('/'), 'Output mus
 const load=path=>import(pathToFileURL(join(source,path)));
 const {verifyBuild}=await load('tests/pocketic/verify-build.mjs');
 const {createSession}=await load('tests/pocketic/session.mjs');
-const {createWireActor,encodeWireInit}=await load('tests/pocketic/wire-client.mjs');
+const {createWireActor,encodeWireInit,encodeWireArgs,decodeWireResponse}=await load('tests/pocketic/wire-client.mjs');
 const {IDL}=await load('tests/pocketic/node_modules/@icp-sdk/core/lib/esm/candid/index.js');
 const {Principal}=await load('tests/pocketic/node_modules/@icp-sdk/core/lib/esm/principal/index.js');
 const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
@@ -70,6 +70,26 @@ try {
   assert.equal(await moduleHash(cell.id),hash);
   populated(await app.warm(8n));
   pass('committed updates warm every codec root; real raw_rand callback completes; reset/refill trap rolls back data, caches and module');
+
+  const iface=artifacts.normal.iface;
+  const outcall=await pic.client.submitCall({canisterId:cell.id,sender:Principal.anonymous(),
+    method:'transformed_http',payload:encodeWireArgs(iface,'transformed_http',[])});
+  let pending=[];
+  for(let round=0;round<20&&!pending.length;round++) {
+    await pic.tick();
+    pending=await pic.getPendingHttpsOutcalls();
+  }
+  assert.equal(pending.length,1,'expected one pending HTTPS outcall');
+  const {requestId,subnetId,url}=pending[0];
+  assert.equal(url,'https://example.invalid/transform');
+  await pic.mockPendingHttpsOutcall({requestId,subnetId,response:{
+    type:'success',statusCode:200,headers:[],body:new TextEncoder().encode('mock reply'),
+  }});
+  const transformed=await pic.client.awaitCall(outcall);
+  assert.deepEqual(decodeWireResponse(iface,'transformed_http',transformed.body),{ok:'normalized:mock reply'});
+  await rejected('direct transform query',/transform expects a management canister call/,
+    ()=>pic.queryCall({canisterId:cell.id,method:'normalize_http_response',arg:new Uint8Array()}));
+  pass('management outcall invokes the declared raw query and preserves the supplied transform context');
 
   await app.cleanup_failure(true);
   const beforeCleanup=await app.cache_state();
