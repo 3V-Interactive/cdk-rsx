@@ -201,6 +201,11 @@ or workspace may cross `await`. Carry owned values and reacquire a fresh actor
 frame in the continuation. Each reply/reject callback is a new physical
 execution with fresh page tracking.
 
+The executor keeps a protected task's method binding in its slot while it
+polls the future. A self-wake stays in the method's queue and can run again
+before the Wasm entry returns. A composite query can also resume through the
+callback of a call made during that evaluation. [Executor convention](../cdk-rsx/crates/cdk-rsx-executor/README.md)
+
 The [call implementation](../cdk-rsx/crates/cdk-rsx/src/call.rs) bounds successful
 response bytes before copying them, stores the callback result and wakes the
 owning method context. Wire decoding is a separate operation on the owned

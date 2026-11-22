@@ -761,12 +761,10 @@ dependencies = [
  "candid",
  "cdk-rsx",
  "cdk-rsx-candid",
- "cdk-rsx-executor",
  "cdk-rsx-management-types",
  "ic-management-canister-types",
  "serde",
  "serde_bytes",
- "slotmap",
  "thiserror 2.0.21",
 ]
 

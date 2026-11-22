@@ -51,7 +51,33 @@ new_key_type! {
 pub(crate) struct Timer {
     pub(crate) task: TaskId,
     pub(crate) time: u64,
-    pub(crate) counter: u128,
+    counter: u128,
+}
+
+impl Timer {
+    pub(crate) fn new(task: TaskId, time: u64) -> Self {
+        let counter = TIMER_COUNTER.with(|counter| {
+            let current = counter.get();
+            counter.set(current + 2);
+            current
+        });
+        Self {
+            task,
+            time,
+            counter,
+        }
+    }
+
+    pub(crate) fn is_retry(&self) -> bool {
+        self.counter & 1 != 0
+    }
+
+    pub(crate) fn into_retry(mut self) -> Self {
+        // The low bit marks a retry without changing its insertion order
+        // relative to other timers. Only one copy of an occurrence is queued.
+        self.counter |= 1;
+        self
+    }
 }
 
 // Timers are sorted first by time, then by insertion order to ensure deterministic ordering.
@@ -79,14 +105,6 @@ impl PartialEq for Timer {
 }
 
 impl Eq for Timer {}
-
-pub(crate) fn next_counter() -> u128 {
-    TIMER_COUNTER.with(|c| {
-        let v = c.get();
-        c.set(v + 1);
-        v
-    })
-}
 
 /// Reconcile the physical timer with the earliest registration still present.
 pub(crate) fn update_ic0_timer() {
@@ -196,11 +214,7 @@ mod cancellation_tests {
     fn schedule(time: u64, task: Task) -> TaskId {
         let task = TASKS.with_borrow_mut(|tasks| tasks.insert(task));
         TIMERS.with_borrow_mut(|timers| {
-            timers.push(Timer {
-                task,
-                time,
-                counter: next_counter(),
-            });
+            timers.push(Timer::new(task, time));
         });
         update_ic0_timer();
         task
@@ -316,13 +330,7 @@ mod shutdown_tests {
                 drop(capture);
             })))
         });
-        TIMERS.with_borrow_mut(|timers| {
-            timers.push(Timer {
-                task: id,
-                time: 100,
-                counter: 0,
-            })
-        });
+        TIMERS.with_borrow_mut(|timers| timers.push(Timer::new(id, 100)));
         ALL_CALLS.set(1);
         assert!(shutdown().is_err());
         assert_eq!(drops.get(), 0);

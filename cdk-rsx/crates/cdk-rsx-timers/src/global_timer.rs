@@ -6,15 +6,15 @@ use slotmap::Key;
 
 use crate::state::{self, ALL_CALLS, TASKS, TIMERS, Task, TaskId, Timer};
 
-fn reschedule_timer(id: TaskId, base: u64, interval: Duration) {
+fn reschedule_timer(id: TaskId, base: u64, interval: Duration, retry: bool) {
+    // The original dispatch already advanced the periodic schedule.
+    if retry {
+        return;
+    }
     match base.checked_add(interval.as_nanos() as u64) {
         Some(time) => {
             TIMERS.with_borrow_mut(|timers| {
-                timers.push(Timer {
-                    task: id,
-                    time,
-                    counter: state::next_counter(),
-                });
+                timers.push(Timer::new(id, time));
             });
         }
         None => cdk_rsx_sys::debug_print(
@@ -84,6 +84,7 @@ extern "C" fn global_timer() {
 
 fn do_timer(timer: Timer, canister_self: &[u8], now: u64) -> ControlFlow<Option<Timer>> {
     let timer_scheduled_time = timer.time;
+    let retry = timer.is_retry();
     if TASKS.with_borrow(|tasks| tasks.contains_key(timer.task)) {
         let task_id = timer.task;
         // 1. Check global ratelimit
@@ -112,20 +113,20 @@ fn do_timer(timer: Timer, canister_self: &[u8], now: u64) -> ControlFlow<Option<
                                 format!(
                                     "[cdk-rsx-timers] canister_global_timer: \
                                     too many concurrent calls for single timer ({}), \
-                                    rescheduling for next possible execution time",
+                                    skipping this attempt",
                                     concurrent_calls
                                 )
                                 .as_bytes(),
                             );
                             // Reschedule based on `now`, not `timer_scheduled_time`,
                             // intentionally skipping intermediate executions.
-                            reschedule_timer(task_id, now, *interval);
+                            reschedule_timer(task_id, now, *interval, retry);
                             return true; // skip
                         }
                     }
                     // 3. Check serial timer is available
                     Task::RepeatedSerialBusy { interval } => {
-                        reschedule_timer(task_id, timer_scheduled_time, *interval);
+                        reschedule_timer(task_id, timer_scheduled_time, *interval, retry);
                         return true; // skip
                     }
                     _ => (),
@@ -209,7 +210,7 @@ fn do_timer(timer: Timer, canister_self: &[u8], now: u64) -> ControlFlow<Option<
         } else {
             // 6: Add this call to the semaphores
             state::increment_all_calls();
-            // If a repeated timer is successfully dispatched (irrespective of the timer's own success), reschedule it.
+            // A regular periodic tick advances when it dispatches successfully.
             TASKS.with_borrow_mut(|tasks| {
                 let task = &mut tasks[task_id];
                 task.increment_concurrent();
@@ -217,7 +218,7 @@ fn do_timer(timer: Timer, canister_self: &[u8], now: u64) -> ControlFlow<Option<
                 if let Task::Repeated { interval, .. } | Task::RepeatedSerial { interval, .. } =
                     task
                 {
-                    reschedule_timer(task_id, timer_scheduled_time, *interval);
+                    reschedule_timer(task_id, timer_scheduled_time, *interval, retry);
                 }
             })
         }
@@ -268,10 +269,9 @@ unsafe extern "C" fn timer_scope_callback(env: usize) {
                 .expect("invalid SDK timer response");
             }
             2 | 6 => {
-                // Double check that it exists - in case of SYS_TRANSIENT it may have completed.
+                // The task may already have run or been canceled.
                 if TASKS.with_borrow(|tasks| tasks.contains_key(task_id)) {
-                    // Try to execute the timer again later.
-                    TIMERS.with_borrow_mut(|timers| timers.push(timer));
+                    TIMERS.with_borrow_mut(|timers| timers.push(timer.into_retry()));
                     state::update_ic0_timer();
                 }
                 return;
@@ -406,11 +406,7 @@ mod cleanup_tests {
         ALL_CALLS.set(2);
         assert!(!cdk_rsx_executor::is_idle());
         let env = |method_handle| CallEnv {
-            timer: Timer {
-                task: id,
-                time: 0,
-                counter: 0,
-            },
+            timer: Timer::new(id, 0),
             method_handle,
         };
         cleanup_env(env(first));
@@ -428,5 +424,32 @@ mod cleanup_tests {
             };
             assert_eq!(concurrent_calls, 0);
         });
+    }
+}
+
+#[cfg(test)]
+mod retry_tests {
+    use super::*;
+
+    #[test]
+    fn retry_keeps_the_original_periodic_successor() {
+        let id = TaskId::null();
+        let tick = Timer::new(id, 100);
+        let later_registration = Timer::new(id, 100);
+        let interval = Duration::from_nanos(10);
+        reschedule_timer(id, tick.time, interval, tick.is_retry());
+
+        let retry = tick.into_retry();
+        assert!(retry > later_registration);
+        reschedule_timer(id, retry.time, interval, retry.is_retry());
+        reschedule_timer(id, 200, interval, retry.is_retry());
+
+        TIMERS.with_borrow(|timers| {
+            assert_eq!(timers.len(), 1);
+            let successor = timers.peek().unwrap();
+            assert_eq!(successor.time, 110);
+            assert!(!successor.is_retry());
+        });
+        state::shutdown().unwrap();
     }
 }

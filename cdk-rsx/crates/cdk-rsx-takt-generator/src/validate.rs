@@ -260,6 +260,18 @@ pub fn validate(doc: &Value) -> Result<(), Error> {
                     );
                 }
             }
+            // The parent enters its own branches here. Nested parents are
+            // already inside the scope, and sibling overlap is checked above.
+            if name != *parent {
+                for (branch_index, branch) in array(node.get("Branches")).enumerate() {
+                    if scope.contains(branch["StartAt"].as_str().unwrap()) {
+                        problem(
+                            format!("/States/{}/Branches/{branch_index}/StartAt", pointer(name)),
+                            format!("branch start enters the isolated branch of {parent}"),
+                        );
+                    }
+                }
+            }
         }
     }
     if edge_count > 512 {

@@ -15,15 +15,33 @@ Tripwire ingress places admitted operation, route and body bytes in shared
 append-only chunks, leaving room for the owner header within 64 KiB. Queue
 entries retain checked byte/text spans; larger frames own a dedicated chunk.
 Authentication, descriptor validation and each frame's instruction-budget check
-precede its source copies. Duplicate prefixes and unaccepted suffixes copy no
+precede its source copies. The packed reader checks row geometry and dynamic
+fields before iteration. Duplicate prefixes and unaccepted suffixes copy no
 payload bytes. Chunk capacity can include zero-filled unused space, and the last
 queued entry, completion or snapshot releases its owner.
 
-Delivery retries preserve the original packet, origin and sequence. Response
-mailboxes authenticate the original address and attempt. Logical completion does
-not end an outstanding physical callback. Controller shutdown and the actor's
-full-drain check precede KEEP; SDK cleanup opens a fresh Store frame after a
-real callback trap.
+Retries reuse each saved frame's payload bytes, origin and sequence. Reactor
+assembles each exchange from the eligible queued frames. A partial
+acknowledgement removes the accepted prefix, leaving the suffix queued.
+Response mailboxes authenticate the original address and attempt. Logical
+completion does not end an outstanding physical callback. Controller shutdown
+and the actor's full-drain check precede KEEP. SDK cleanup opens a fresh Store
+frame after a real callback trap.
+
+## Author bounded replies and events
+
+Install matching `max_batch_bytes` and `max_batch_items` settings across peers
+that exchange frames. A single-frame batch accounts for 256 batch bytes, 512
+frame bytes, the encoded payload, and the route name for a reply. Use the
+smallest configured allowance when defining result limits for a route.
+
+Keep typed results bounded and test their largest valid encoded values.
+Preflight variable results before changing business state. If a route allows
+an effect to commit without the full result, define a compact typed outcome
+that says the result is unavailable and preserves the original effect
+identity. Keep `Later` and `Blocked` decisions free of effects. An unexpected
+oversized reply traps before enqueue, allowing the IC to roll back the turn.
+An oversized publication leaves the recipient bucket intact.
 
 A host can explicitly opt into a narrower reader-upgrade KEEP boundary with
 `ReactorView::assert_reader_upgrade_ready` and

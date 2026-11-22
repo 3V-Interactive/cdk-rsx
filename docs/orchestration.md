@@ -57,16 +57,12 @@ sequence, reader generation and response/request ID. Sequence and ID support
 byte owns those choices. Full integer domains, exact principal tails, expiry
 fields and cumulative payload ends remain available. Consumed entries release their owners, while
 pending retries retain exact bytes. A small surviving span pins its whole chunk;
-copy small business fields that need an independent long lifetime. Takt progress
-remains native typed state. See the
-[shared Nyxus collections](../cdk-rsx/crates/cdk-rsx-collections/docs/guide.md).
+copy small business fields that need an independent long lifetime.
+[Reactor ingress](../cdk-rsx/crates/cdk-rsx-reactor/README.md) ·
+[Shared Nyxus collections](../cdk-rsx/crates/cdk-rsx-collections/docs/guide.md)
 
-Receive validates packed-row geometry and dynamic fields before creating a
-private validated view. Iteration reads compiler-derived scalar positions from
-that view without reopening each fixed header. Takt publishes existing native
-execution/node rows through borrowed field commits; displaced owners drop after
-the row guards release. Creation still uses ordinary insertion. Neither change
-alters stored row fields or application workflow authoring.
+Takt stores progress in typed native rows. Direct completion commits drop
+displaced values after releasing the row guards. [Takt memory contract](../cdk-rsx/crates/cdk-rsx-takt/src/memory/README.md)
 
 The Tripwire peer endpoint uses one fresh-install outer envelope containing
 version, segment count, codec and the complete inner byte length. It sends either
@@ -134,13 +130,14 @@ Nyxus Takt also exposes a cold
 [`migration::Planner<Source, Target>`](../cdk-rsx/crates/cdk-rsx-takt/src/migration.rs)
 with owner-local
 [`memory::check_migration` / `memory::evolve`](../cdk-rsx/crates/cdk-rsx-takt/src/memory/mod.rs).
-Typed conversions support Ready work before a task exists, absolute timed waits,
+Typed conversions support Ready work without a saved task, absolute timed waits,
 active parallel joins and retained terminal results, including a changed data
-carrier. Target bounds and the complete source state are checked before
+carrier.
+An `AwaitEvent` node stays on its original definition in both Ready and entered
+states. The planner checks target bounds and the complete source state before
 installation. Saved tasks, uncertainty, physical handlers and unresolved response
-or event addresses reject conversion; Ready and entered event waits remain on
-their original definition. Conversion runs no handler, clock or participant
-effect and creates no replacement request identity.
+or event addresses reject conversion. Conversion runs no handler, clock or
+participant effect and creates no replacement request identity.
 
 The [native fixture](../cdk-rsx/crates/cdk-rsx-takt/tests/migration.rs) covers
 conversion and join resumption. The [two-image IC fixture](../tests/canisters/rrt-cold-migration-probe/README.md)
@@ -177,20 +174,14 @@ BLAKE3 with their existing `cdk-rsx-semantic-source\0` frame. Generated code com
 from JSON through the generator; these fingerprints own no workflow schema.
 Reactor hashes no application values and retains its exact saved transport bytes.
 
-This fresh development contract resets application hash identities. Install fresh
-canisters for the transition; no compatibility reader or memory migration is
-provided. Retries within an installation still reuse their original bytes,
-identities and deadlines. IC certified-tree hashing remains protocol-mandated
-SHA-256. Management module hashes and source/artifact integrity receipts retain
-their SHA-256 contracts. The host independently verifies block BLAKE3 using pinned
-`@noble/hashes` 1.8.0 and reconstructs IC certificate trees with the IC agent.
-The current RRT verifier obtains canonical header bytes from the selected
-artifact's generated Wire schema. The [V3 Heavy16 qualification](../research/benchmarks/heavy16/bench-2026-10-29-rechain-record-hooks.md)
-records +3.22% replicated instructions with unchanged exact work, simulated
-latency, calls and grown capacity. It qualifies the ordinary identity/public
-record path; high-volume private hooks and application acceptance remain separate.
-The [qualification record](../research/experiments/2026-10-26-takt-reactor-blake3/qualification/README.md)
-keeps source, native and actual IC evidence distinct.
+IC certified trees, management module hashes and source/artifact integrity
+receipts use SHA-256. The RRT host independently verifies block BLAKE3 and
+reconstructs the IC certificate trees. It obtains the canonical header bytes
+from the selected artifact's generated Wire schema.
+
+The dated qualification records give the source and artifact identities,
+tested workload and measurements. [Rechain V3 Heavy16](../research/benchmarks/heavy16/bench-2026-10-29-rechain-record-hooks.md) ·
+[BLAKE3 qualification](../research/experiments/2026-10-26-takt-reactor-blake3/qualification/README.md)
 
 ## Composed certification
 
