@@ -2,9 +2,8 @@
 
 The starting unified repository revision is
 `4da7591f6e408cf8833b4184f120b53a28a97520`, with SDK subtree
-`e45ff5ed12f7eb4b9d723280240dd86256d5aa17`. The design and primary-source research
-are in [tsys.md](../../../tsys.md); current commands and scope are in
-[testing](../../../docs/testing.md).
+`e45ff5ed12f7eb4b9d723280240dd86256d5aa17`. [Design and primary-source research](tsys.md) ·
+[Current testing guide](../../../docs/testing.md)
 
 ## Cold-cache failure and correction
 

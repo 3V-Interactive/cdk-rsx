@@ -21,6 +21,7 @@ use std::ops::Deref;
 use std::{cell::RefCell, collections::BTreeMap as TransientMap, rc::Rc as ServiceRc};
 type Alarm = (u64, u64);
 type Wake = ServiceRc<dyn for<'s> Fn(&Scope<'s>, Address)>;
+const BATCH_BASE_BYTES: u64 = 256;
 
 /// Byte ownership accepted at a transport ingress. Saved retained owners are
 /// cloned/moved directly; transient DTOs are copied once into the retained domain.
@@ -903,6 +904,9 @@ impl ReactorView<'_, Scope<'_>> {
         }
         Ok(())
     }
+    fn admits_frame(&self, wire_bytes: u64) -> bool {
+        BATCH_BASE_BYTES + wire_bytes <= u64::from(self.settings.max_batch_bytes)
+    }
     fn new_completion(
         &self,
         producer: Principal,
@@ -953,7 +957,7 @@ impl ReactorView<'_, Scope<'_>> {
         let body = bytes.into_bytes();
         let wire_bytes =
             512 + route.len() as u64 + body.len() as u64 + origin.operation.len() as u64;
-        if 256 + wire_bytes > u64::from(self.settings.max_batch_bytes) {
+        if !self.admits_frame(wire_bytes) {
             return Ok(Err(SendError::TooLarge));
         }
         let address = self.new_completion(destination, CompletionKind::Response, Some(route))?;
@@ -992,7 +996,7 @@ impl ReactorView<'_, Scope<'_>> {
         let body = bytes.into_bytes();
         let wire_bytes =
             512 + route.len() as u64 + body.len() as u64 + origin.operation.len() as u64;
-        if 256 + wire_bytes > u64::from(self.settings.max_batch_bytes) {
+        if !self.admits_frame(wire_bytes) {
             return Ok(Err(SendError::TooLarge));
         }
         self.queue_shared(
@@ -1037,7 +1041,7 @@ impl ReactorView<'_, Scope<'_>> {
             route: route.into(),
             body,
         };
-        if 256 + frame_bound(&payload) > u64::from(self.settings.max_batch_bytes) {
+        if !self.admits_frame(frame_bound(&payload)) {
             return Ok(Err(SendError::TooLarge));
         }
         let address = self.new_completion(destination, CompletionKind::Event, None)?;
@@ -1191,7 +1195,7 @@ impl ReactorView<'_, Scope<'_>> {
         mut instructions: impl FnMut() -> u64,
     ) -> Result<Acknowledgement> {
         let mut count = 0usize;
-        let mut bytes = 256u64;
+        let mut bytes = BATCH_BASE_BYTES;
         let mut seen = 0u8;
         for segment in &batch.segments {
             let bit = 1 << segment.priority.rank();
@@ -1222,7 +1226,7 @@ impl ReactorView<'_, Scope<'_>> {
         #[cfg(feature = "tripwire")]
         let mut packet = tripwire::RetainedPacket::new();
         #[cfg(feature = "tripwire")]
-        let mut remaining_bytes = bytes as usize - 256 - 512 * count;
+        let mut remaining_bytes = (bytes - BATCH_BASE_BYTES) as usize - 512 * count;
         for segment in segments {
             let priority = segment.priority;
             #[cfg(feature = "tripwire")]
@@ -1327,6 +1331,7 @@ impl ReactorView<'_, Scope<'_>> {
     }
     /// No heap borrow survives a user handler or completion wake. Later and Blocked
     /// handlers must perform no effects; the same immutable input can run again.
+    /// An oversized reply traps before enqueue so the IC can roll back the turn.
     pub fn process_one(
         &self,
         priority: Priority,
@@ -1407,7 +1412,7 @@ impl ReactorView<'_, Scope<'_>> {
                 } else {
                     let expired = expires_at.as_ref().is_some_and(|at| now >= *at);
                     let result = if expired {
-                        Decision::Reply(SharedOutcome::Expired)
+                        Decision::Reply(None)
                     } else {
                         match route(
                             Context {
@@ -1422,18 +1427,23 @@ impl ReactorView<'_, Scope<'_>> {
                             route_name,
                             body,
                         )? {
-                            Decision::Reply(bytes) => {
-                                Decision::Reply(SharedOutcome::Reply(bytes.into_bytes()))
-                            }
+                            Decision::Reply(bytes) => Decision::Reply(Some(bytes)),
                             Decision::Later => Decision::Later,
                             Decision::Blocked => Decision::Blocked,
                         }
                     };
                     match result {
-                        Decision::Reply(outcome) => {
-                            let size = match &outcome {
-                                SharedOutcome::Reply(b) => b.len(),
-                                SharedOutcome::Expired => 0,
+                        Decision::Reply(reply) => {
+                            let mut wire_bytes = 512 + route_name.len() as u64;
+                            let outcome = if let Some(bytes) = reply {
+                                wire_bytes += bytes.len() as u64;
+                                if !self.admits_frame(wire_bytes) {
+                                    cdk_rsx::trap("Reactor handler reply exceeds batch byte limit");
+                                }
+                                SharedOutcome::Reply(bytes.into_bytes())
+                            } else {
+                                // The admitted request already fit with this route.
+                                SharedOutcome::Expired
                             };
                             self.queue_shared(
                                 key.sender,
@@ -1446,7 +1456,7 @@ impl ReactorView<'_, Scope<'_>> {
                                         route: route_name.clone(),
                                         outcome,
                                     },
-                                    wire_bytes: 512 + size as u64 + route_name.len() as u64,
+                                    wire_bytes,
                                 },
                                 now,
                             )?;
@@ -1560,7 +1570,9 @@ impl ReactorView<'_, Scope<'_>> {
         };
         let mut segments = Vec::with_capacity(3);
         let mut count = 0usize;
-        let mut bytes = 256u64;
+        let mut bytes = BATCH_BASE_BYTES;
+        let item_limit = self.settings.max_batch_items as usize;
+        let byte_limit = u64::from(self.settings.max_batch_bytes);
         {
             let s = self.state.borrow();
             let peer = s.peers.get(destination.as_slice()).ok_or(Error::NotFound)?;
@@ -1568,24 +1580,14 @@ impl ReactorView<'_, Scope<'_>> {
                 let lane = &peer.lanes[p.rank()];
                 if (ordinary || p == Priority::Control) && lane.due <= now {
                     let mut frames = Vec::new();
-                    for saved in lane
-                        .outgoing
-                        .iter()
-                        .take(self.settings.max_batch_items as usize - count)
-                    {
-                        if count > 0
-                            && (count >= self.settings.max_batch_items as usize
-                                || bytes.saturating_add(saved.wire_bytes)
-                                    > u64::from(self.settings.max_batch_bytes))
-                        {
+                    for saved in lane.outgoing.iter().take(item_limit - count) {
+                        let next_bytes = bytes.saturating_add(saved.wire_bytes);
+                        if next_bytes > byte_limit && count != 0 {
                             break;
                         }
                         frames.push(saved.clone());
-                        bytes = bytes.saturating_add(saved.wire_bytes);
+                        bytes = next_bytes;
                         count += 1;
-                        if count >= self.settings.max_batch_items as usize {
-                            break;
-                        }
                     }
                     if !frames.is_empty() {
                         segments.push(SharedSegment {
@@ -1753,11 +1755,15 @@ impl ReactorView<'_, Scope<'_>> {
         Ok(())
     }
     /// Captures a recipient bucket without visiting recipients in a commit listener.
+    /// An oversized event returns `Error::Bounds` before consuming subscriptions.
     pub fn publish(&self, topic: &[u8], payload: Vec<u8>) -> Result<()> {
         check_topic(topic)?;
         let mut s = self.state.borrow_mut();
         if !s.topics.contains_key(topic) {
             return Ok(());
+        }
+        if !self.admits_frame(512 + payload.len() as u64) {
+            return Err(Error::Bounds);
         }
         let id = s.next_publication;
         let next = id.checked_add(1).ok_or(Error::Overflow)?;
@@ -2385,7 +2391,7 @@ mod heap_tests {
         })
     }
     #[test]
-    fn oversized_publication_never_rejects_and_all_recipients_share_payload() -> Result<()> {
+    fn publication_rejects_before_capture_and_all_recipients_share_admitted_bytes() -> Result<()> {
         let h = actor(1);
         h.with(|r| {
             let a = Principal::from_slice(&[2]);
@@ -2401,7 +2407,13 @@ mod heap_tests {
                     },
                 )?;
             }
-            let bytes = vec![9; 1_950_001];
+            let limit = r.settings.max_batch_bytes as usize - BATCH_BASE_BYTES as usize - 512;
+            let oversized = vec![9; limit + 1];
+            r.publish(b"no subscribers", oversized.clone())?;
+            assert_eq!(r.publish(b"topic", oversized), Err(Error::Bounds));
+            assert_eq!(r.stats()?.subscriptions, 2);
+            assert_eq!(r.stats()?.publications, 0);
+            let bytes = vec![9; limit];
             r.publish(b"topic", bytes.clone())?;
             assert!(r.fanout_one(0)?);
             assert!(r.fanout_one(0)?);

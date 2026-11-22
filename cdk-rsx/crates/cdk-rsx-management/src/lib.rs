@@ -715,8 +715,6 @@ fn request_bytes(
 pub struct HttpRequest {
     args: HttpRequestArgs,
     reservation: Reservation,
-    #[cfg(feature = "transform-closure")]
-    transform_guard: Option<std::sync::Arc<transform_closure::TransformGuard>>,
 }
 
 impl HttpRequest {
@@ -729,8 +727,6 @@ impl HttpRequest {
                 ..Default::default()
             },
             reservation: Reservation::default(),
-            #[cfg(feature = "transform-closure")]
-            transform_guard: None,
         }
     }
 
@@ -744,8 +740,6 @@ impl HttpRequest {
                 ..args
             },
             reservation: Reservation::default(),
-            #[cfg(feature = "transform-closure")]
-            transform_guard: None,
         }
     }
 
@@ -851,30 +845,6 @@ impl HttpRequest {
         self
     }
 
-    /// Sets a transform implemented as a closure, instead of an exported query method.
-    ///
-    /// Each node runs it on its own response. The closure is deregistered when this builder is
-    /// dropped, so a builder that is never sent does not leak it.
-    ///
-    /// # Panics
-    ///
-    /// Panics if a transform has already been set, as the two would conflict.
-    #[cfg(feature = "transform-closure")]
-    #[cfg_attr(docsrs, doc(cfg(feature = "transform-closure")))]
-    pub fn with_transform_closure(
-        mut self,
-        transform_func: impl FnOnce(HttpRequestResult) -> HttpRequestResult + 'static,
-    ) -> Self {
-        assert!(
-            self.args.transform.is_none(),
-            "a transform is already set on this outcall"
-        );
-        let (transform, guard) = transform_closure::register(transform_func);
-        self.args.transform = Some(transform);
-        self.transform_guard = Some(std::sync::Arc::new(guard));
-        self
-    }
-
     /// Returns the arguments the outcall will be made with.
     pub fn args(&self) -> &HttpRequestArgs {
         &self.args
@@ -919,9 +889,6 @@ impl HttpRequest {
             .with_cycles(cycles)
             .await?
             .management();
-        // The transform guard, if any, must outlive the call.
-        #[cfg(feature = "transform-closure")]
-        drop(self.transform_guard);
         Ok(result?)
     }
 }
@@ -975,8 +942,6 @@ impl HttpRequest {
 pub struct FlexibleHttpRequest {
     args: FlexibleHttpRequestArgs,
     reservation: Reservation,
-    #[cfg(feature = "transform-closure")]
-    transform_guard: Option<std::sync::Arc<transform_closure::TransformGuard>>,
 }
 
 impl FlexibleHttpRequest {
@@ -988,8 +953,6 @@ impl FlexibleHttpRequest {
                 ..Default::default()
             },
             reservation: Reservation::default(),
-            #[cfg(feature = "transform-closure")]
-            transform_guard: None,
         }
     }
 
@@ -998,8 +961,6 @@ impl FlexibleHttpRequest {
         Self {
             args,
             reservation: Reservation::default(),
-            #[cfg(feature = "transform-closure")]
-            transform_guard: None,
         }
     }
 
@@ -1111,30 +1072,6 @@ impl FlexibleHttpRequest {
         self
     }
 
-    /// Sets a transform implemented as a closure, instead of an exported query method.
-    ///
-    /// Each node runs it on its own response. The closure is deregistered when this builder is
-    /// dropped, so a builder that is never sent does not leak it.
-    ///
-    /// # Panics
-    ///
-    /// Panics if a transform has already been set, as the two would conflict.
-    #[cfg(feature = "transform-closure")]
-    #[cfg_attr(docsrs, doc(cfg(feature = "transform-closure")))]
-    pub fn with_transform_closure(
-        mut self,
-        transform_func: impl FnOnce(HttpRequestResult) -> HttpRequestResult + 'static,
-    ) -> Self {
-        assert!(
-            self.args.transform.is_none(),
-            "a transform is already set on this flexible outcall"
-        );
-        let (transform, guard) = transform_closure::register(transform_func);
-        self.args.transform = Some(transform);
-        self.transform_guard = Some(std::sync::Arc::new(guard));
-        self
-    }
-
     /// Returns the arguments the outcall will be made with.
     pub fn args(&self) -> &FlexibleHttpRequestArgs {
         &self.args
@@ -1177,9 +1114,6 @@ impl FlexibleHttpRequest {
                 .with_cycles(cycles)
                 .await?
                 .management();
-        // The transform guard, if any, must outlive the call.
-        #[cfg(feature = "transform-closure")]
-        drop(self.transform_guard);
         Ok(result?)
     }
 }
@@ -1195,78 +1129,6 @@ pub fn transform_context_from_query(
             method: candid_function_name,
             principal: cdk_rsx::api::canister_self(),
         }),
-    }
-}
-
-#[cfg(feature = "transform-closure")]
-mod transform_closure {
-    use super::{HttpRequestResult, Principal, TransformArgs, TransformContext};
-    use candid::{decode_one, encode_one};
-    use slotmap::{DefaultKey, Key, KeyData, SlotMap};
-    use std::cell::RefCell;
-
-    thread_local! {
-        #[allow(clippy::type_complexity)]
-        static TRANSFORMS: RefCell<SlotMap<DefaultKey, Box<dyn FnOnce(HttpRequestResult) -> HttpRequestResult>>> = RefCell::default();
-    }
-
-    #[cfg_attr(
-        target_family = "wasm",
-        unsafe(export_name = "canister_query <cdk-rsx internal> http_transform")
-    )]
-    #[cfg_attr(
-        not(target_family = "wasm"),
-        unsafe(export_name = "canister_query_cdk_rsx_internal.http_transform")
-    )]
-    extern "C" fn http_transform() {
-        cdk_rsx_executor::in_tracking_query_executor_context(|| {
-            use cdk_rsx::api::{msg_arg_data, msg_caller, msg_reply};
-            if msg_caller() != Principal::management_canister() {
-                cdk_rsx::trap(
-                    "This function is internal to cdk-rsx and should not be called externally.",
-                );
-            }
-            let arg_bytes = msg_arg_data();
-            let transform_args: TransformArgs = decode_one(&arg_bytes).unwrap();
-            let int = u64::from_be_bytes(transform_args.context[..].try_into().unwrap());
-            let key = DefaultKey::from(KeyData::from_ffi(int));
-            let func = TRANSFORMS.with(|transforms| transforms.borrow_mut().remove(key));
-            let Some(func) = func else {
-                cdk_rsx::trap(format!("Missing transform function for request {int}"));
-            };
-            let transformed = func(transform_args.response);
-            let encoded = encode_one(transformed).unwrap();
-            msg_reply(encoded);
-        });
-    }
-
-    /// Deregisters a transform closure when dropped.
-    ///
-    /// A request builder holds this until its call completes, so that a builder which is dropped
-    /// without being sent does not leak the closure.
-    #[derive(Debug)]
-    pub struct TransformGuard(DefaultKey);
-
-    impl Drop for TransformGuard {
-        fn drop(&mut self) {
-            TRANSFORMS.with(|transforms| transforms.borrow_mut().remove(self.0));
-        }
-    }
-
-    /// Registers `transform_func` and returns the [`TransformContext`] that routes to it, plus a
-    /// guard that deregisters it when dropped.
-    pub fn register(
-        transform_func: impl FnOnce(HttpRequestResult) -> HttpRequestResult + 'static,
-    ) -> (TransformContext, TransformGuard) {
-        let transform_func = Box::new(transform_func) as _;
-        let key = TRANSFORMS.with(|transforms| transforms.borrow_mut().insert(transform_func));
-        let guard = TransformGuard(key);
-        let context = guard.0.data().as_ffi().to_be_bytes().to_vec();
-        let transform = super::transform_context_from_query(
-            "<cdk-rsx internal> http_transform".to_string(),
-            context,
-        );
-        (transform, guard)
     }
 }
 

@@ -70,6 +70,54 @@ fn adapted_upstream_workflows_use_the_current_authoring_contract() {
 }
 
 #[test]
+fn parallel_branch_entries_respect_ownership() {
+    let mut graph = json!({
+        "FormatVersion": 1,
+        "Workflow": {"Id": "fixture.branch.ownership", "Version": 1},
+        "Modules": {"M": "./Memory", "R": "./Rules", "O": "./Operations"},
+        "Types": {"Data": "M.Progress", "Error": "M.Error", "Memory": "M.Memory", "Operations": "O.Operations"},
+        "Progress": ["Input", "First", "Second"],
+        "StartAt": "Outer",
+        "States": {
+            "Outer": {
+                "Type": "Parallel", "Input": "Input", "Next": "Done",
+                "Branches": [{"StartAt": "Inner", "Result": "First", "Merge": "R.first"}]
+            },
+            "Inner": {
+                "Type": "Parallel", "Input": "Input", "Next": "OuterResult",
+                "Branches": [{"StartAt": "InnerResult", "Result": "Second", "Merge": "R.second"}]
+            },
+            "OuterResult": {"Type": "Succeed", "Input": "Input"},
+            "InnerResult": {"Type": "Succeed", "Input": "Input"},
+            "Done": {"Type": "Succeed", "Input": "Input"}
+        }
+    });
+    check(&graph.to_string()).expect("nested parallel branches have distinct owners");
+
+    let states = &mut graph["States"];
+    states["Outer"]["Next"] = json!("Inner");
+    states["Outer"]["Branches"][0]["StartAt"] = json!("OuterResult");
+    states["Inner"]["Next"] = json!("Done");
+    check(&graph.to_string()).expect("sequential parallel branches can be disjoint");
+
+    let states = &mut graph["States"];
+    states["Inner"]["Branches"][0]["StartAt"] = json!("OuterResult");
+    states
+        .as_object_mut()
+        .unwrap()
+        .shift_remove("InnerResult")
+        .unwrap();
+    let error = check(&graph.to_string()).unwrap_err();
+    assert!(
+        error.0.iter().any(
+            |diagnostic| diagnostic.path == "/States/Inner/Branches/0/StartAt"
+                && diagnostic.message.contains("isolated branch of Outer")
+        ),
+        "{error}"
+    );
+}
+
+#[test]
 fn target_bindings_reject_undeclared_modules() {
     let source = include_str!("fixtures/remote.takt.json");
     let mut bindings: cdk_rsx_takt_generator::RustBindings =

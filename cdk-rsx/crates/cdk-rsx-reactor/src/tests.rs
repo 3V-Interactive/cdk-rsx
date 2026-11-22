@@ -1300,10 +1300,13 @@ fn scheduler_twenty_thousand_commands_complete_without_count_cap() -> Result<()>
 }
 
 #[test]
-fn oversized_owed_reply_commits_once_and_keeps_exact_bytes_after_rejection_and_loss() -> Result<()>
-{
-    let mut a = Harness::new(1, Settings::default())?;
-    let mut b = Harness::new(2, Settings::default())?;
+fn admitted_reply_commits_once_and_keeps_exact_bytes_after_ack_loss() -> Result<()> {
+    let settings = Settings {
+        max_batch_bytes: 1024,
+        ..Settings::default()
+    };
+    let mut a = Harness::new(1, settings)?;
+    let mut b = Harness::new(2, settings)?;
     a.peer(b.id)?;
     b.peer(a.id)?;
     let address = update!(a, |r| r.request_encoded_until(
@@ -1326,7 +1329,7 @@ fn oversized_owed_reply_commits_once_and_keeps_exact_bytes_after_rejection_and_l
         || 0
     ))?;
     update!(a, |r| r.finish_exchange(&mut request, Some(ack), 0))?;
-    let body = vec![0x5a; 1_950_001];
+    let body = vec![0x5a; settings.max_batch_bytes as usize - 256 - 512 - "large".len()];
     let effects = Cell::new(0);
     update!(b, |r| r.process_one(Priority::Interactive, 0, |_, _, _| {
         effects.set(effects.get() + 1);
@@ -1349,18 +1352,87 @@ fn oversized_owed_reply_commits_once_and_keeps_exact_bytes_after_rejection_and_l
         0,
         || 0
     ))?;
-    assert_eq!(ack, Acknowledgement::Rejected(Rejection::TooLarge));
-    update!(b, |r| r.finish_exchange(&mut response, Some(ack), 0))?;
+    assert_eq!(
+        ack,
+        Acknowledgement::Accepted(vec![Prefix {
+            priority: Priority::Control,
+            accepted: 1,
+        }])
+    );
+    update!(b, |r| r.finish_exchange(&mut response, None, 0))?;
     let due = runtime_read!(b, |runtime| runtime.outgoing_readiness(0))
         .deadline
         .unwrap();
     let mut retry = update!(b, |r| r.prepare_exchange(Priority::Control, due))?.unwrap();
     assert_eq!(retry.batch, original);
-    update!(b, |r| r.finish_exchange(&mut retry, None, due))?;
+    let retry_ack = update!(a, |r| r.receive_fixture(
+        b.id,
+        retry.batch.to_batch(),
+        due,
+        || 0
+    ))?;
+    assert_eq!(retry_ack, ack);
+    update!(b, |r| r.finish_exchange(&mut retry, Some(retry_ack), due))?;
+    assert!(update!(a, |r| r.process_one(
+        Priority::Control,
+        due,
+        |_, _, _| { unreachable!() }
+    ))?);
     assert_eq!(effects.get(), 1);
-    assert_eq!(read!(b, |r| r.stats())?.outgoing, 1);
-    assert_eq!(read!(a, |r| r.result(address))?, None);
+    assert_eq!(read!(b, |r| r.stats())?.outgoing, 0);
+    assert_eq!(read!(a, |r| r.result(address))?, Some(Outcome::Reply(body)));
     assert_eq!(b.runtime.scheduler.stats().callback_units, 0);
+    Ok(())
+}
+
+#[test]
+fn oversized_handler_reply_traps() -> Result<()> {
+    let settings = Settings {
+        max_batch_bytes: 1024,
+        ..Settings::default()
+    };
+    let mut receiver = Harness::new(1, settings)?;
+    let sender = principal(2);
+    receiver.peer(sender)?;
+    let name = "route";
+    let request = packet(
+        Priority::Interactive,
+        vec![Frame {
+            sequence: 1,
+            required_reader: 1,
+            payload: Payload::Request {
+                origin: origin(sender),
+                id: 1,
+                route: name.into(),
+                body: vec![],
+                expires_at: None,
+            },
+        }],
+    );
+    let ack = update!(receiver, |r| r.receive_fixture(sender, request, 0, || 0))?;
+    assert_eq!(
+        ack,
+        Acknowledgement::Accepted(vec![Prefix {
+            priority: Priority::Interactive,
+            accepted: 1,
+        }])
+    );
+    // The native trap unwinds. Discard the fixture because only the IC can
+    // roll back the scheduler and handler state.
+    let handler_called = Cell::new(false);
+    let outcome = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+        update!(receiver, |r| r.process_one(
+            Priority::Interactive,
+            0,
+            |_, _, _| {
+                handler_called.set(true);
+                let size = settings.max_batch_bytes as usize - 256 - 512 - name.len() + 1;
+                Ok(Decision::Reply(vec![0; size]))
+            }
+        ))
+    }));
+    assert!(handler_called.get());
+    assert!(outcome.is_err());
     Ok(())
 }
 
