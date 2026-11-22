@@ -148,6 +148,20 @@ class MeasurementContext(unittest.TestCase):
         host.write_text("const roots = 17000;\n")
         self.assertNotEqual(before, runner.workload_hash(self.root, "heavy16"))
 
+    def test_lifecycle_entrypoints_do_not_change_benchmark_workloads(self):
+        pocketic = self.root / "tests/pocketic"
+        pocketic.mkdir(parents=True)
+        before = {suite: runner.workload_hash(self.root, suite) for suite in runner.CONFIG["suites"]}
+        for name in ("sdk-lifecycle.mjs", "candid-lifecycle.mjs"):
+            (pocketic / name).write_text("// standalone lifecycle check\n")
+        for suite, expected in before.items():
+            with self.subTest(suite=suite):
+                self.assertEqual(expected, runner.workload_hash(self.root, suite))
+
+        (pocketic / "session.mjs").write_text("// shared benchmark session helper\n")
+        for suite, expected in before.items():
+            with self.subTest(suite=suite):
+                self.assertNotEqual(expected, runner.workload_hash(self.root, suite))
 
     def test_actual_measurement_adapter_is_in_context_not_product_sources(self):
         value = self.context()
