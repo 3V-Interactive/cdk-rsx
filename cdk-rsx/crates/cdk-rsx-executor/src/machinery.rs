@@ -86,24 +86,11 @@ pub(crate) use crate::hot_control::{
 
 /// A registered task in the executor.
 pub(crate) struct Task {
-    /// Should be `TaskFuture` in all cases
-    future: Pin<Box<dyn Future<Output = ()>>>,
-    /// If Some, this task will always resume during that method, regardless of where the waker is woken from.
-    /// If None, this task will resume wherever it is awoken from.
-    method_binding: Option<MethodId>,
-    // While this task is executing, `CURRENT_METHOD` will be set to this value.
-    set_current_method_var: MethodId,
-}
-
-// Actually using the default value would be a memory leak. This only exists for `take`.
-impl Default for Task {
-    fn default() -> Self {
-        Self {
-            future: Box::pin(std::future::pending()),
-            method_binding: None,
-            set_current_method_var: MethodId::null(),
-        }
-    }
+    // Temporarily absent while the executor polls outside the registry borrow.
+    future: Option<Pin<Box<dyn Future<Output = ()>>>>,
+    // The owning method, or the null context for a migratory task. Wakers
+    // use this binding even while the future is out of the slot.
+    method_binding: MethodId,
 }
 
 /// Execute an update function in a context that allows calling [`spawn_protected`] and [`spawn_migratory`].
@@ -253,8 +240,12 @@ pub(crate) fn poll_all() {
         }
     }
     while let Some(task_id) = pop_wakeup(method_id, kind == ContextKind::Update) {
-        // Temporarily remove the task from the table. We need to execute it while `TASKS` is not borrowed, because it may schedule more tasks.
-        let Some(mut task) = TASKS.with_borrow_mut(|tasks| tasks.get_mut(task_id).map(take)) else {
+        // Move the future out to poll with TASKS unborrowed. The slot still
+        // holds the binding so a wake from inside poll reaches its method.
+        let Some((mut future, binding)) = TASKS.with_borrow_mut(|tasks| {
+            let task = tasks.get_mut(task_id)?;
+            Some((task.future.take()?, task.method_binding))
+        }) else {
             // This waker handle appears to be dead. The most likely cause is that the method returned before
             // a canceled call came back.
             continue;
@@ -262,19 +253,19 @@ pub(crate) fn poll_all() {
             // one tries to re-wake, the responsibility for re-trapping lies with CallFuture.
         };
         let waker = Waker::from(Arc::new(TaskWaker { task_id }));
-        let prev_current_method_var = CURRENT_METHOD.replace(Some(task.set_current_method_var));
+        let prev_current_method_var = CURRENT_METHOD.replace(Some(binding));
         CURRENT_TASK_ID.set(Some(task_id));
-        let poll = task.future.as_mut().poll(&mut Context::from_waker(&waker));
+        let poll = future.as_mut().poll(&mut Context::from_waker(&waker));
         CURRENT_TASK_ID.set(None);
         CURRENT_METHOD.set(prev_current_method_var);
         match poll {
             Poll::Pending => {
-                // more to do, put the task back in the table
-                TASKS.with_borrow_mut(|tasks| {
-                    if let Some(t) = tasks.get_mut(task_id) {
-                        *t = task;
-                    }
+                // Restore the future if the task was not cancelled during poll.
+                let discarded = TASKS.with_borrow_mut(|tasks| match tasks.get_mut(task_id) {
+                    Some(task) => task.future.replace(future),
+                    None => Some(future),
                 });
+                drop(discarded);
             }
             Poll::Ready(()) => {
                 // task complete, remove its entry from the table fully
@@ -377,7 +368,8 @@ impl Wake for TaskWaker {
     fn wake(self: Arc<Self>) {
         TASKS.with_borrow_mut(|tasks| {
             if let Some(task) = tasks.get(self.task_id) {
-                if let Some(method_id) = task.method_binding {
+                let method_id = task.method_binding;
+                if !method_id.is_null() {
                     METHODS.with_borrow_mut(|methods| {
                         if let Some(method) = methods.get_mut(method_id) {
                             method.wakeups.push_back(self.task_id);
@@ -411,9 +403,8 @@ pub fn spawn_migratory(f: impl Future<Output = ()> + 'static) -> TaskHandle {
         panic!("unprotected spawns cannot be made within a query context");
     }
     let task = Task {
-        future: Box::pin(f),
-        method_binding: None,
-        set_current_method_var: MethodId::null(),
+        future: Some(Box::pin(f)),
+        method_binding: MethodId::null(),
     };
     let task_id = TASKS.with_borrow_mut(|tasks| tasks.insert(task));
     MIGRATORY_WAKEUPS.with_borrow_mut(|unattached| {
@@ -438,9 +429,8 @@ pub fn spawn_protected(f: impl Future<Output = ()> + 'static) -> TaskHandle {
         panic!("`spawn_protected` cannot be called outside of a tracked method context");
     }
     let task = Task {
-        future: Box::pin(f),
-        method_binding: Some(method_id),
-        set_current_method_var: method_id,
+        future: Some(Box::pin(f)),
+        method_binding: method_id,
     };
     let task_id = TASKS.with_borrow_mut(|tasks| tasks.insert(task));
     METHODS.with_borrow_mut(|methods| {
@@ -614,6 +604,38 @@ mod tests {
         assert_eq!(migratory.polls.get(), 2);
         in_callback_executor_context_for(callback, || {});
         assert_eq!(protected.polls.get(), 2);
+        assert!(crate::is_idle());
+        crate::shutdown().unwrap();
+    }
+
+    #[test]
+    fn protected_query_self_wakes_are_polled_in_the_current_entry() {
+        let signal = Signal::default();
+        let callback = in_tracking_query_executor_context(|| {
+            let signal = signal.clone();
+            spawn_protected(std::future::poll_fn(move |cx| {
+                assert!(QUERY_EXECUTION.get());
+                let polls = signal.polls.get();
+                signal.polls.set(polls + 1);
+                match polls {
+                    0 | 2 => {
+                        cx.waker().wake_by_ref();
+                        Poll::Pending
+                    }
+                    1 => {
+                        *signal.waker.borrow_mut() = Some(cx.waker().clone());
+                        Poll::Pending
+                    }
+                    3 => Poll::Ready(()),
+                    _ => panic!("polled after completion"),
+                }
+            }));
+            extend_current_method_context()
+        });
+        assert_eq!(signal.polls.get(), 2);
+        in_callback_executor_context_for(callback, || signal.wake());
+        assert_eq!(signal.polls.get(), 4);
+        assert!(MIGRATORY_WAKEUPS.inspect(|wakes| wakes.is_none_or(VecDeque::is_empty)));
         assert!(crate::is_idle());
         crate::shutdown().unwrap();
     }

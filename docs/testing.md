@@ -19,7 +19,7 @@ python3 tools/test.py run --suite static --suite tooling --cargo-home tmp/depend
 python3 tools/test.py run --task 'host:*ashroot-scale*' --cargo-home tmp/dependencies
 
 # Inspect or select every registered action, including optional actions.
-python3 tools/test.py list --all
+python3 tools/test.py list --all --cargo-home tmp/dependencies
 python3 tools/test.py run --all --cargo-home tmp/dependencies
 ```
 

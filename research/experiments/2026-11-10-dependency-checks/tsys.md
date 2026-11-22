@@ -1,8 +1,8 @@
 # Dependency-driven checks
 
 Design researched against `4da7591f6e408cf8833b4184f120b53a28a97520` and implemented
-in the existing harness. Use [testing](docs/testing.md) for commands and current
-scope, and [PR benchmarks](docs/ci-benchmarks.md) for comparison/history rules.
+in the existing harness. Use [testing](../../../docs/testing.md) for commands and current
+scope, and [PR benchmarks](../../../docs/ci-benchmarks.md) for comparison/history rules.
 
 The implementation includes Cargo-backed selection, old/current runner inputs,
 frozen plans, common results, four IC comparison adapters, deterministic fuzz
@@ -34,11 +34,11 @@ or maintenance-free discovery of arbitrary code.
 
 | Keep | Change |
 | --- | --- |
-| [Executor and registry](tools/test.py) | Replace handwritten Cargo dependency parsing; retain workers, prerequisites, cache leases, timeouts and selective commands. |
-| [Benchmark adapters](benches/ci/run.py) | Register them with the same planner and common result envelope. |
-| [Verification input inventories](verification/docs/architecture.md) | Expose their existing paths through pure input adapters; keep proof commands, controls, requirements and receipts in their current runners. |
-| [Fuzz runner](tests/fuzz/run.py) | Select its existing deterministic smoke action through the graph. |
-| [Trusted PR reporter](.github/workflows/benchmark-comment.yml) | Render the common JSON and validate the exact tested revisions. |
+| [Executor and registry](../../../tools/test.py) | Replace handwritten Cargo dependency parsing; retain workers, prerequisites, cache leases, timeouts and selective commands. |
+| [Benchmark adapters](../../../benches/ci/run.py) | Register them with the same planner and common result envelope. |
+| [Verification input inventories](../../../verification/docs/architecture.md) | Expose their existing paths through pure input adapters; keep proof commands, controls, requirements and receipts in their current runners. |
+| [Fuzz runner](../../../tests/fuzz/run.py) | Select its existing deterministic smoke action through the graph. |
+| [Trusted PR reporter](../../../.github/workflows/benchmark-comment.yml) | Render the common JSON and validate the exact tested revisions. |
 
 The former selector reconstructed dependencies from TOML and retained all
 ownerless, host and tooling tasks. Its separate benchmark workflow always ran

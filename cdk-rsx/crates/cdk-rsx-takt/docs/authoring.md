@@ -58,6 +58,11 @@ the concrete `Ops` used with `generated::Workflow` is checked through that trait
 Pure predicates and mappings belong in Rules, and individual effects belong in
 Operations. The graph owns their sequence, retries and recovery.
 
+Give each parallel branch its own states and terminal paths. A branch can
+contain a nested `Parallel`, whose branches have their own states. Reuse Rules
+and Operations when branches need the same behavior. The generator rejects a
+`Branches[].StartAt` that enters another branch's states.
+
 ## Register and include
 
 In the application's `build.rs`:
