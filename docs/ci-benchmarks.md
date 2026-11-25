@@ -113,5 +113,9 @@ python3 benches/ci/run.py --source-root "$PWD" --suite heavy16 \
 ```
 
 Use `--history local` or `--history none` to avoid GitHub artifact lookup; an
-absent baseline is measured. Keep the dependency cache exclusively owned and the
-output fresh. See [measurement](benchmarks.md) for complete runtime qualification.
+absent baseline is measured. Outside GitHub Actions a measured base is kept in
+ignored `tmp/benchmark-baselines/<suite>/` and reused for the same base commit,
+workload, PocketIC binary and measurement context. Editing the adapter or the
+workload changes that context, so the base is measured again. `--history none`
+neither reads nor writes kept bases. Delete the directory to force a fresh
+measurement. Keep the dependency cache exclusively owned and the output fresh. See [measurement](benchmarks.md) for complete runtime qualification.
