@@ -18,6 +18,10 @@ node tests/pocketic/timer-cancellation.mjs \
   "$POCKET_IC_BIN"
 ```
 
+`pump_fault` traps each Reactor pump that reaches the send driver. The
+harness task `integration:reactor-wake-recovery` uses it to check that the
+controller pumps again after the SDK discards its wake.
+
 The runners take an artifact stem, a fresh result directory and the qualified
 PocketIC executable. They preserve real physical callbacks and SDK cleanup;
 no ingress callback impersonation or runtime replacement is used.

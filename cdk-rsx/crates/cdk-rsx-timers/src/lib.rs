@@ -15,6 +15,7 @@
 //! remain the case in the future, but means that if the system is under heavy load, timers may begin to
 //! slow down by a lot as the self-calls begin to time out and the timers are rescheduled for the next global
 //! timer tick. This also means that each executed timer incurs the cycle cost of a canister call.
+//! A canister that cannot pay for that call keeps its due timers queued and tries again a minute later.
 //!
 //! <div class="warning">
 //!
@@ -77,7 +78,7 @@ pub fn set_timer(delay: Duration, future: impl Future<Output = ()> + 'static) ->
     let scheduled_time = get_scheduled_time(delay);
     let key = TASKS.with_borrow_mut(|tasks| tasks.insert(Task::Once(Box::pin(future))));
     TIMERS.with_borrow_mut(|timers| timers.push(Timer::new(key, scheduled_time)));
-    state::update_ic0_timer();
+    state::rearm_ic0_timer();
     key
 }
 
@@ -129,7 +130,7 @@ where
     TIMERS.with_borrow_mut(|timers| {
         timers.push(Timer::new(key, scheduled_time));
     });
-    state::update_ic0_timer();
+    state::rearm_ic0_timer();
     key
 }
 
@@ -175,7 +176,7 @@ pub fn set_timer_interval_serial(interval: Duration, func: impl AsyncFnMut() + '
     TIMERS.with_borrow_mut(|timers| {
         timers.push(Timer::new(key, scheduled_time));
     });
-    state::update_ic0_timer();
+    state::rearm_ic0_timer();
     key
 }
 

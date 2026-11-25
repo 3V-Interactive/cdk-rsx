@@ -3,6 +3,7 @@
 pub mod api;
 pub mod counters;
 pub mod root;
+mod timers;
 
 #[cdk_rsx::update]
 fn echo(value: u64) -> u64 {

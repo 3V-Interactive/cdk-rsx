@@ -299,14 +299,8 @@ fn shutdown_checked(reader_upgrade: bool) -> Result<()> {
     let controller = CONTROLLER.with_borrow_mut(Option::take);
     if let Some(controller) = controller {
         controller.runtime.scheduler.clear_wake();
-        let immediate = controller.immediate.borrow_mut().take();
-        let deadline = controller.deadline.borrow_mut().take();
-        if let Some(id) = immediate {
-            cdk_rsx_timers::clear_timer(id);
-        }
-        if let Some((_, id)) = deadline {
-            cdk_rsx_timers::clear_timer(id);
-        }
+        controller.cancel_immediate();
+        controller.cancel_deadline();
         controller.runtime.shutdown()?;
     }
     Ok(())
@@ -318,35 +312,81 @@ pub fn is_shutdown() -> bool {
 fn controller() -> Rc<Controller> {
     CONTROLLER.with_borrow(|v| v.as_ref().expect("Reactor runtime not restored").clone())
 }
+/// How long the controller waits to pump again after the SDK discarded one
+/// of its timers without running it.
+const LOST_WAKE_RETRY: Duration = Duration::from_secs(60);
+
+/// Captured by each controller timer. The SDK drops a timer unrun when its
+/// message traps or its self-call is rejected for good. Rollback restores the
+/// saved handle in both cases, so the controller must forget it here.
+struct Wake<const DEADLINE: bool>(Option<Rc<Controller>>);
+impl<const DEADLINE: bool> Wake<DEADLINE> {
+    fn begin(mut self) -> Rc<Controller> {
+        self.0.take().expect("a controller wake starts once")
+    }
+}
+impl<const DEADLINE: bool> Drop for Wake<DEADLINE> {
+    fn drop(&mut self) {
+        let Some(controller) = self.0.take() else {
+            return;
+        };
+        // The controller's own cancellations take the handle before clearing
+        // the timer. A handle that is still saved names this discarded timer.
+        let stale = if DEADLINE {
+            controller.deadline.borrow_mut().take().is_some()
+        } else {
+            controller.immediate.borrow_mut().take().is_some()
+        };
+        if stale && controller.immediate.borrow().is_none() {
+            controller.wake_after(LOST_WAKE_RETRY);
+        }
+    }
+}
 impl Controller {
     fn request_wake(self: &Rc<Self>) {
         if self.pumping.get() || self.continuing.get() || self.immediate.borrow().is_some() {
             return;
         }
-        let c = self.clone();
-        let id = cdk_rsx_timers::set_timer(Duration::ZERO, async move {
+        self.wake_after(Duration::ZERO);
+    }
+    fn wake_after(self: &Rc<Self>, delay: Duration) {
+        let wake = Wake::<false>(Some(self.clone()));
+        let id = cdk_rsx_timers::set_timer(delay, async move {
+            let c = wake.begin();
             c.immediate.borrow_mut().take();
             c.pump().await;
         });
         *self.immediate.borrow_mut() = Some(id);
     }
+    // Release the handle borrow before the timer drops its captured wake.
+    fn cancel_immediate(&self) {
+        let id = self.immediate.borrow_mut().take();
+        if let Some(id) = id {
+            cdk_rsx_timers::clear_timer(id);
+        }
+    }
+    fn cancel_deadline(&self) {
+        let saved = self.deadline.borrow_mut().take();
+        if let Some((_, id)) = saved {
+            cdk_rsx_timers::clear_timer(id);
+        }
+    }
     fn arm(self: &Rc<Self>, plan: WakePlan) {
         if plan.immediate && !self.continuing.get() {
             self.request_wake();
-        } else if let Some(id) = self.immediate.borrow_mut().take() {
-            cdk_rsx_timers::clear_timer(id);
+        } else {
+            self.cancel_immediate();
         }
         if self.deadline.borrow().as_ref().map(|v| v.0) == plan.deadline {
             return;
         }
-        if let Some((_, id)) = self.deadline.borrow_mut().take() {
-            cdk_rsx_timers::clear_timer(id);
-        }
+        self.cancel_deadline();
         if let Some(at) = plan.deadline {
-            let c = self.clone();
+            let wake = Wake::<true>(Some(self.clone()));
             let id = cdk_rsx_timers::set_timer(
                 Duration::from_nanos(at.saturating_sub(cdk_rsx::api::time())),
                 async move {
+                    let c = wake.begin();
                     c.deadline.borrow_mut().take();
                     if !c.continuing.get() {
                         c.pump().await;

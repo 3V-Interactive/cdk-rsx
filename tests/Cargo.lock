@@ -92,6 +92,7 @@ dependencies = [
  "cdk-rsx-engine-nyxus",
  "cdk-rsx-memory-abi",
  "cdk-rsx-store",
+ "cdk-rsx-timers",
 ]
 
 [[package]]

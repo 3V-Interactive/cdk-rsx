@@ -11,6 +11,7 @@ crate-type = ["cdylib", "rlib"]
 
 [dependencies]
 cdk-rsx = { path = "../../../cdk-rsx/crates/cdk-rsx" }
+cdk-rsx-timers.workspace = true
 cdk-rsx-engine-nyxus = { path = "../../../cdk-rsx/crates/cdk-rsx-engine-nyxus" }
 cdk-rsx-collections = { path = "../../../cdk-rsx/crates/cdk-rsx-collections" }
 cdk-rsx-store = { path = "../../../cdk-rsx/crates/cdk-rsx-store" }

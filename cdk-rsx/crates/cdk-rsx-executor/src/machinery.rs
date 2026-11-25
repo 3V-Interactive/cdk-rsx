@@ -95,14 +95,19 @@ pub(crate) struct Task {
 
 /// Execute an update function in a context that allows calling [`spawn_protected`] and [`spawn_migratory`].
 pub fn in_tracking_executor_context<R>(f: impl FnOnce() -> R) -> R {
-    setup_panic_hook();
-    let method = METHODS.with_borrow_mut(|methods| methods.insert(MethodContext::new_update()));
-    let guard = MethodHandle::for_method(method);
-    enter_current_method(guard, || {
+    in_tracking_executor_context_without_poll(|| {
         let res = f();
         poll_all();
         res
     })
+}
+
+/// Track callbacks from SDK dispatch without polling task futures on exit.
+#[doc(hidden)]
+pub fn in_tracking_executor_context_without_poll<R>(f: impl FnOnce() -> R) -> R {
+    setup_panic_hook();
+    let method = METHODS.with_borrow_mut(|methods| methods.insert(MethodContext::new_update()));
+    enter_current_method(MethodHandle::for_method(method), f)
 }
 
 /// Execute a function in a context that is not tracked across callbacks, able to call [`spawn_migratory`]
