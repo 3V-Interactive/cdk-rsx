@@ -13,6 +13,8 @@ thread_local! {
     pub(crate) static TIMERS: Reclaimable<BinaryHeap<Timer>> = const { Reclaimable::new() };
     static MOST_RECENT: Cell<Option<u64>> = const { Cell::new(None) };
     pub(crate) static ALL_CALLS: Cell<usize> = const { Cell::new(0) };
+    /// The global timer last declined a dispatch for lack of cycles.
+    pub(crate) static STARVED: Cell<bool> = const { Cell::new(false) };
 }
 
 pub(crate) enum Task {
@@ -111,9 +113,17 @@ pub(crate) fn update_ic0_timer() {
     reconcile_ic0_timer(false);
 }
 
-/// Like [`update_ic0_timer`], but forces updating unconditionally. Should only be called from canister_global_timer.
-pub(crate) fn update_ic0_timer_clean() {
+/// Reassert the deadline even if the physical wake was consumed without a
+/// committed update to the cache.
+pub(crate) fn rearm_ic0_timer() {
     reconcile_ic0_timer(true);
+}
+
+/// Wake at `time` while the due timers stay queued. The next registration,
+/// retry or changed head reasserts the earliest live deadline.
+pub(crate) fn defer_ic0_timer(time: u64) {
+    set_ic0_timer(time);
+    MOST_RECENT.set(Some(time));
 }
 
 fn reconcile_ic0_timer(force: bool) {
@@ -191,6 +201,7 @@ pub(crate) fn shutdown() -> Result<(), &'static str> {
     let tasks = TASKS.take();
     let timers = TIMERS.take();
     MOST_RECENT.set(None);
+    STARVED.set(false);
     TIMER_COUNTER.set(0);
     #[cfg(target_family = "wasm")]
     cdk_rsx_sys::global_timer_set(0);
@@ -253,7 +264,7 @@ mod cancellation_tests {
             TIMERS.with_borrow(|timers| timers.peek().unwrap().task),
             second
         );
-        update_ic0_timer_clean();
+        rearm_ic0_timer();
         assert_eq!(TEST_IC0_TIMER.get(), (10, 2));
         crate::clear_timer(second);
         reset();
@@ -267,7 +278,7 @@ mod cancellation_tests {
         TIMERS.with_borrow_mut(|_| crate::clear_timer(first));
         assert_eq!(TEST_IC0_TIMER.get(), (10, 1));
         assert_eq!(MOST_RECENT.get(), Some(10));
-        update_ic0_timer_clean();
+        rearm_ic0_timer();
         assert_eq!(TEST_IC0_TIMER.get(), (20, 2));
         crate::clear_timer(last);
         reset();
@@ -301,10 +312,28 @@ mod cancellation_tests {
     }
 
     #[test]
+    fn deferred_wake_keeps_the_queue_and_yields_to_registration_and_cancellation() {
+        reset();
+        let overdue = once(10);
+        let later = once(20);
+        defer_ic0_timer(70);
+        assert_eq!(TEST_IC0_TIMER.get(), (70, 2));
+        assert_eq!(TIMERS.with_borrow(|timers| timers.peek().unwrap().time), 10);
+        // An unchanged head still differs from the deferred wake.
+        update_ic0_timer();
+        assert_eq!(TEST_IC0_TIMER.get(), (10, 3));
+        defer_ic0_timer(70);
+        crate::clear_timer(overdue);
+        assert_eq!(TEST_IC0_TIMER.get(), (20, 5));
+        crate::clear_timer(later);
+        reset();
+    }
+
+    #[test]
     fn reconciliation_does_not_recreate_released_backing() {
         reset();
         update_ic0_timer();
-        update_ic0_timer_clean();
+        rearm_ic0_timer();
         assert!(TIMERS.inspect(|value| value.is_none()));
         assert!(TASKS.inspect(|value| value.is_none()));
         assert_eq!(TEST_IC0_TIMER.get(), (0, 0));

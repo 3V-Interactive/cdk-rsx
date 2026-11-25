@@ -6,6 +6,19 @@ use slotmap::Key;
 
 use crate::state::{self, ALL_CALLS, TASKS, TIMERS, Task, TaskId, Timer};
 
+/// How long the global timer waits after a dispatch it could not pay for.
+/// The due timers stay queued in order. A deposit cannot run Wasm, so this
+/// also bounds the delay before funded work resumes in an unfrozen canister.
+const STARVED_RETRY_NANOS: u64 = 60_000_000_000;
+
+/// Why the global timer stopped before draining its due timers.
+enum Deferral {
+    /// The condition clears as outstanding calls return.
+    NextRound,
+    /// The canister cannot pay for the self-call.
+    Starved,
+}
+
 fn reschedule_timer(id: TaskId, base: u64, interval: Duration, retry: bool) {
     // The original dispatch already advanced the periodic schedule.
     if retry {
@@ -31,7 +44,7 @@ fn reschedule_timer(id: TaskId, base: u64, interval: Duration, retry: bool) {
 // This function is called by the IC at or after the timestamp provided to `ic0.global_timer_set`.
 #[unsafe(export_name = "canister_global_timer")]
 extern "C" fn global_timer() {
-    cdk_rsx_executor::in_tracking_executor_context(|| {
+    cdk_rsx_executor::in_tracking_executor_context_without_poll(|| {
         let mut canister_self = [0; 32];
         let canister_self = {
             let sz = cdk_rsx_sys::canister_self_size();
@@ -44,6 +57,7 @@ extern "C" fn global_timer() {
         let now = cdk_rsx_sys::time();
         let mut insn_count = 0;
         let mut first = true;
+        let mut starved = false;
         // Pop in timestamp/insertion order against the one captured `now`.
         // Release the heap before dispatch: error cleanup may drop captures
         // whose destructors schedule or cancel another registration.
@@ -69,20 +83,25 @@ extern "C" fn global_timer() {
             let Some(timer) = timer else { break };
             match do_timer(timer, canister_self, now) {
                 ControlFlow::Continue(()) => continue,
-                ControlFlow::Break(reschedule) => {
-                    if let Some(timer) = reschedule {
-                        TIMERS.with_borrow_mut(|timers| timers.push(timer));
-                    }
+                ControlFlow::Break((timer, deferral)) => {
+                    TIMERS.with_borrow_mut(|timers| timers.push(timer));
+                    starved = matches!(deferral, Deferral::Starved);
                     break;
                 }
             }
         }
 
-        state::update_ic0_timer_clean();
+        if starved {
+            // Rearming at the overdue head would run this hook every round
+            // until the balance changes.
+            state::defer_ic0_timer(now.saturating_add(STARVED_RETRY_NANOS));
+        } else {
+            state::rearm_ic0_timer();
+        }
     });
 }
 
-fn do_timer(timer: Timer, canister_self: &[u8], now: u64) -> ControlFlow<Option<Timer>> {
+fn do_timer(timer: Timer, canister_self: &[u8], now: u64) -> ControlFlow<(Timer, Deferral)> {
     let timer_scheduled_time = timer.time;
     let retry = timer.is_retry();
     if TASKS.with_borrow(|tasks| tasks.contains_key(timer.task)) {
@@ -97,7 +116,7 @@ fn do_timer(timer: Timer, canister_self: &[u8], now: u64) -> ControlFlow<Option<
                 )
                 .as_bytes(),
             );
-            return ControlFlow::Break(Some(timer));
+            return ControlFlow::Break((timer, Deferral::NextRound));
         } else {
             let skip = TASKS.with_borrow(|tasks| {
                 let task = &tasks[task_id];
@@ -158,10 +177,13 @@ fn do_timer(timer: Timer, canister_self: &[u8], now: u64) -> ControlFlow<Option<
         let cost = cdk_rsx_sys::cost_call(METHOD_NAME.len() as u64, arguments.len() as u64);
         // --- no allocations between the liquid cycles check and call_perform
         if liquid_cycles < cost {
-            cdk_rsx_sys::debug_print(
-                b"[cdk-rsx-timers] unable to schedule timer: not enough liquid cycles",
-            );
-            return ControlFlow::Break(Some(env.timer));
+            // Report the first decline of an episode, not every retry.
+            if !state::STARVED.replace(true) {
+                cdk_rsx_sys::debug_print(
+                    b"[cdk-rsx-timers] unable to schedule timer: not enough liquid cycles",
+                );
+            }
+            return ControlFlow::Break((env.timer, Deferral::Starved));
         }
         let env = Box::<CallEnv>::into_raw(env) as usize;
         // 5. Make self-call with the timer ID as argument
@@ -206,8 +228,11 @@ fn do_timer(timer: Timer, canister_self: &[u8], now: u64) -> ControlFlow<Option<
             );
             // If the attempted call failed, we will try to execute the timer again later.
             // This error most likely will recur if any more timers are scheduled this round.
-            return ControlFlow::Break(Some(env.timer));
+            // The balance passed the gate above. Queue and callback limits
+            // clear within rounds.
+            return ControlFlow::Break((env.timer, Deferral::NextRound));
         } else {
+            state::STARVED.set(false);
             // 6: Add this call to the semaphores
             state::increment_all_calls();
             // A regular periodic tick advances when it dispatches successfully.
@@ -268,17 +293,16 @@ unsafe extern "C" fn timer_scope_callback(env: usize) {
                 )
                 .expect("invalid SDK timer response");
             }
-            2 | 6 => {
+            code @ (2 | 6) => {
+                log_rejection("timer call rejected, retrying", code);
                 // The task may already have run or been canceled.
                 if TASKS.with_borrow(|tasks| tasks.contains_key(task_id)) {
                     TIMERS.with_borrow_mut(|timers| timers.push(timer.into_retry()));
-                    state::update_ic0_timer();
+                    state::rearm_ic0_timer();
                 }
                 return;
             }
-            x => {
-                log_failure(x);
-            }
+            code => log_rejection("timer failed", code),
         }
         // 10. Delete one-shot tasks
         remove_terminal_once(task_id);
@@ -299,7 +323,7 @@ fn remove_terminal_once(task_id: TaskId) {
     drop(terminal);
 }
 
-fn log_failure(code: u32) {
+fn log_rejection(outcome: &str, code: u32) {
     let reject_data_size = cdk_rsx_sys::msg_reject_msg_size();
     let mut reject_data = Vec::with_capacity(reject_data_size);
     cdk_rsx_sys::msg_reject_msg_copy_uninit(
@@ -312,7 +336,7 @@ fn log_failure(code: u32) {
     }
     cdk_rsx_sys::debug_print(
         format!(
-            "[cdk-rsx-timers] timer failed (code {code}): {}",
+            "[cdk-rsx-timers] {outcome} (code {code}): {}",
             String::from_utf8_lossy(&reject_data)
         )
         .as_bytes(),

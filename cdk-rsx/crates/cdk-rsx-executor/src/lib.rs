@@ -128,6 +128,9 @@ pub use machinery::{
     spawn_migratory, spawn_protected,
 };
 
+#[doc(hidden)]
+pub use machinery::in_tracking_executor_context_without_poll;
+
 /// The active endpoint/callback is a query, including replicated queries.
 #[doc(hidden)]
 pub fn is_query_context() -> bool {
