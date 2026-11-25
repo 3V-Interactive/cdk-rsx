@@ -301,6 +301,28 @@ def local_baseline(source, base, task_id, context):
     return None
 
 
+def cached_baseline_path(source, base, report):
+    """One file per exact base revision and everything a comparison requires to match."""
+    key = fingerprint({name: report[name] for name in ("suite", "workloadSha256", "serverSha256", "context")})
+    return source / "tmp/benchmark-baselines" / report["suite"] / f"{base}-{key}.json"
+
+
+def cached_baseline(path, base):
+    try:
+        before = result_tools.read_json(path)
+        result_tools.validate_benchmark(before, commit=base)
+        return before
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+
+
+def save_cached_baseline(path, before):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temporary = path.with_name(f".{path.name}.{os.getpid()}")
+    temporary.write_text(json.dumps(before, sort_keys=True))
+    os.replace(temporary, path)
+
+
 def baseline_command(args, source, output, binary):
     command = [sys.executable, str(Path(__file__).resolve()), "--source-root", str(source),
                "--output", str(output), "--suite", args.suite, "--pocket-ic", str(binary),
@@ -342,6 +364,16 @@ def complete_comparison(report, args, source, output, binary, env, *, lookup=Non
         if "runId" in saved:
             report["baseline"]["runId"] = saved["runId"]
         return
+    # A developer machine keeps each measured base. Hosted runs use trusted history only.
+    cache = cached_baseline_path(source, base, report) if allow_dirty and args.history != "none" else None
+    before = cached_baseline(cache, base) if cache else None
+    if before:
+        try:
+            report["comparison"] = compare(before)
+            report["baseline"] = {"commit": base, "origin": "local-cache", "path": str(cache)}
+            return
+        except ValueError:
+            pass
     with impact_tools.snapshot(source, base) as frozen:
         if workload_hash(frozen, args.suite) != report["workloadSha256"] and definition_only_change(source, base, args.suite, frozen):
             report["comparison"] = compare(None, allow_new=True)
@@ -362,6 +394,8 @@ def complete_comparison(report, args, source, output, binary, env, *, lookup=Non
             raise
         before = result_tools.read_json(destination / "report.json")
         report["comparison"] = compare(before)
+        if cache:
+            save_cached_baseline(cache, before)
         report["baseline"] = {"commit": base, "origin": "measured", "path": "baseline/report.json"}
 
 
