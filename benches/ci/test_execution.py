@@ -339,6 +339,61 @@ class BaselineExecution(unittest.TestCase):
         self.assertEqual(self.report["baseline"]["origin"], "measured")
         self.assertEqual(self.report["comparison"]["status"], "passed")
 
+    def test_measured_base_is_kept_locally_and_reused_only_for_the_same_context(self):
+        frozen = self.root / "frozen"
+        frozen.mkdir()
+        @contextmanager
+        def snapshot(source, revision):
+            yield frozen
+        runs = []
+        def launch(command, **kwargs):
+            runs.append(command)
+            destination = Path(command[command.index("--output") + 1])
+            destination.mkdir()
+            (destination / "report.json").write_text(json.dumps(payload(BASE)))
+        def measure():
+            self.report = dirty_payload()
+            self.output = self.root / f"output-{len(runs)}-{self.report['context']['target']}"
+            self.output.mkdir()
+            with patch.dict(os.environ, {"GITHUB_ACTIONS": "false"}), \
+                 patch.object(runner.impact_tools, "snapshot", snapshot), \
+                 patch.object(runner, "workload_hash", return_value=HASH), \
+                 patch.object(runner, "link_environment"):
+                self.execute(lookup=lambda *args: None, execute=launch)
+        measure()
+        self.assertEqual((len(runs), self.report["baseline"]["origin"]), (1, "measured"))
+        measure()
+        self.assertEqual((len(runs), self.report["baseline"]["origin"]), (1, "local-cache"))
+        self.assertEqual(self.report["comparison"]["status"], "passed")
+        saved = Path(self.report["baseline"]["path"])
+        self.assertEqual(saved.parent, self.root / "tmp/benchmark-baselines/heavy16")
+        self.assertTrue(saved.name.startswith(BASE + "-"))
+        # A different compiler, runtime or workload never matches a kept base.
+        original = dirty_payload
+        def other():
+            value = original()
+            value["context"]["target"] = "wasm32-unknown-unknown"
+            return value
+        with patch.object(sys.modules[__name__], "dirty_payload", other), \
+             self.assertRaisesRegex(ValueError, "Unmatched workload, context"):
+            measure()
+        self.assertEqual(len(runs), 2)
+
+    def test_hosted_runs_ignore_a_kept_local_base(self):
+        report = payload()
+        path = runner.cached_baseline_path(self.root, BASE, report)
+        runner.save_cached_baseline(path, payload(BASE))
+        self.assertEqual(runner.cached_baseline(path, BASE)["sourceCommit"], BASE)
+        self.assertIsNone(runner.cached_baseline(path, HEAD))
+        @contextmanager
+        def snapshot(*args):
+            raise RuntimeError("measured")
+            yield
+        with patch.dict(os.environ, {"GITHUB_ACTIONS": "true"}), \
+             patch.object(runner.impact_tools, "snapshot", snapshot), \
+             self.assertRaisesRegex(RuntimeError, "measured"):
+            self.execute(lookup=lambda *args: None)
+
     def test_history_none_still_measures_base_instead_of_calling_missing_success(self):
         self.args.history = "none"
         @contextmanager

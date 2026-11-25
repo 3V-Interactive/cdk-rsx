@@ -151,6 +151,38 @@ commands = [
 ]
 
 [[task]]
+id = "integration:timer-recovery"
+suite = "integration"
+owner = "cdk-rsx-timers"
+node_packages = ["tests/pocketic"]
+rust = true
+node = true
+pocketic = true
+timeout = 1800
+dependencies = ["prepare:wire-runtime"]
+packages = ["tests/canisters/async-probe/Cargo.toml"]
+commands = [
+  ["python3", "cdk-rsx/tools/build-app.py", "--manifest-path", "tests/canisters/async-probe/Cargo.toml", "--name", "timer-recovery", "--out-dir", "{scratch}/artifacts", "--offline", "--locked"],
+  ["node", "tests/pocketic/lifecycle/timer-recovery.mjs", "{scratch}/artifacts/timer-recovery", "{pocketic}"]
+]
+
+[[task]]
+id = "integration:reactor-wake-recovery"
+suite = "integration"
+owner = "cdk-rsx-reactor"
+node_packages = ["tests/pocketic"]
+rust = true
+node = true
+pocketic = true
+timeout = 1800
+dependencies = ["prepare:wire-runtime"]
+packages = ["tests/canisters/rrt-callback-probe/Cargo.toml"]
+commands = [
+  ["python3", "cdk-rsx/tools/build-app.py", "--manifest-path", "tests/canisters/rrt-callback-probe/Cargo.toml", "--package", "rrt-callback-probe-canister", "--name", "reactor-wake-recovery", "--out-dir", "{scratch}/artifacts", "--offline", "--locked"],
+  ["node", "tests/pocketic/lifecycle/reactor-wake-recovery.mjs", "{scratch}/artifacts/reactor-wake-recovery", "{pocketic}"]
+]
+
+[[task]]
 id = "fuzz:smoke"
 suite = "fuzz"
 rust = true

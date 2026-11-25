@@ -64,6 +64,11 @@ fn controls(reject_receive: bool, hold_native: bool, fault_exchange: bool, fault
         })
     }));
 }
+/// Test-only: trap every Reactor pump that reaches the send driver.
+#[update]
+fn pump_fault(on: bool) {
+    probe::PUMP_FAULT.set(on);
+}
 /// Test-only ACK faults: ordinary, malformed, or one byte beyond the ACK budget.
 #[update]
 fn reply_mode(mode: u8) {

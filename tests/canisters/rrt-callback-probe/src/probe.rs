@@ -26,6 +26,10 @@ impl Probe {
         self.memory.view(scope).write()
     }
 }
+thread_local! {
+    // Heap-only so a trapped pump cannot clear it.
+    pub(crate) static PUMP_FAULT: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+}
 pub struct Adapter {
     pub reactor: Rc<cdk_rsx_reactor::Reactor>,
     pub probe: Rc<Probe>,
@@ -67,6 +71,9 @@ impl cdk_rsx_reactor::ic::Host for Adapter {
         priority: cdk_rsx_reactor::Priority,
         now: u64,
     ) -> Result<Option<cdk_rsx_reactor::Exchange>> {
+        if PUMP_FAULT.get() {
+            cdk_rsx::trap("intentional Reactor pump trap");
+        }
         let exchange = self.reactor.view(scope).prepare_exchange(priority, now)?;
         if let Some(exchange) = &exchange {
             #[cfg(feature = "tripwire")]
