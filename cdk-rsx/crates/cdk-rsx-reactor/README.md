@@ -28,6 +28,13 @@ completion does not end an outstanding physical callback. Controller shutdown
 and the actor's full-drain check precede KEEP. SDK cleanup opens a fresh Store
 frame after a real callback trap.
 
+The controller pumps from one-shot SDK timers. The SDK discards a timer
+without running it when its message traps, or when its self-call is rejected
+for good, as happens to a wake in flight when the canister is stopped. The
+controller then forgets that timer and pumps again 60 seconds later. A pump
+that keeps trapping therefore runs once a minute, and other wake requests
+wait for that retry. A deadline pump that completes sooner cancels it.
+
 ## Author bounded replies and events
 
 Install matching `max_batch_bytes` and `max_batch_items` settings across peers
