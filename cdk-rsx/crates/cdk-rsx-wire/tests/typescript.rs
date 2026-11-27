@@ -6,8 +6,8 @@ use std::{cell::Cell, collections::BTreeMap};
 fn method_bindings_keep_sdk_domains_and_have_no_frame_identity() {
     let types = BTreeMap::from([("Amount".into(), json!({"k":"nat","check":"positive"}))]);
     let methods = [json!({"name":"pay","mode":"update",
-        "request":{"k":"tuple","items":[{"k":"principal"},{"k":"ref","name":"Amount"}]},
-        "response":{"k":"result","ok":{"k":"int"},"err":{"k":"text"}},
+        "request":{"k":"extension-tuple","items":[{"k":"principal"},{"k":"ref","name":"Amount"}],"extensions":[]},
+        "response":{"k":"extension-tuple","items":[{"k":"result","ok":{"k":"int"},"err":{"k":"text"}}],"extensions":[]},
         "requestBytes":128,"responseBytes":128,"requestNodes":64,"responseNodes":64,
         "requestDepth":16,"responseDepth":16})];
     let called = Cell::new(false);
@@ -30,7 +30,7 @@ fn method_bindings_keep_sdk_domains_and_have_no_frame_identity() {
 
 #[test]
 fn evolving_bindings_render_nested_extensions_and_the_logical_reply() {
-    let methods = [json!({"name":"pay","mode":"update","evolution":true,
+    let methods = [json!({"name":"pay","mode":"update",
         "request":{"k":"extension-tuple","items":[{"k":"extension-record","fields":[
             {"name":"owner","value":{"k":"principal"}}],"extensions":[
             {"id":7,"name":"amount","value":{"k":"nat"},"required":false}]}],"extensions":[]},
@@ -68,6 +68,26 @@ fn standalone_payloads_use_the_published_payload_shape() {
     assert!(output.contains("encode: (value: readonly [bigint, globalThis.Uint8Array])"));
     assert!(!output.contains("encodeRequest"));
     assert!(!output.contains("methodName"));
+}
+
+#[test]
+fn standalone_payloads_require_a_byte_for_the_sparse_root() {
+    for bytes in [0, 1] {
+        let payload = json!({"name":"Empty","schema":{"k":"unit"},
+            "bytes":bytes,"nodes":8,"depth":4});
+        let result = typescript::generate_payload_registry(
+            &BTreeMap::new(),
+            &[payload],
+            "./wire-runtime.mjs",
+            &BTreeMap::new(),
+            |_| {},
+        );
+        if bytes == 0 {
+            assert_eq!(result, Err(GenerationError::Schema));
+        } else {
+            assert!(result.is_ok());
+        }
+    }
 }
 
 #[test]

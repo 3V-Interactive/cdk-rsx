@@ -25,11 +25,11 @@ for(const name of ['v1','v2','bad-policy','undeclared-source','trap-after-save']
   assert.equal(manifest.sourceUnchangedDuringBuild,true);
   artifacts[name]={manifest,filesChecked,wasm:await readFile(stem+'.wasm'),
     iface:JSON.parse(await readFile(stem+'.wire.json','utf8'))};
-  assert.equal(artifacts[name].iface.constructor.requestBytes,1);
-  assert.equal(artifacts[name].iface.constructor.requestAllocation,256);
-  assert.equal(artifacts[name].iface.constructor.requestNodes,8);
+  assert.equal(artifacts[name].iface.constructor.requestBytes,2);
+  assert.equal(artifacts[name].iface.constructor.requestAllocation,1024);
+  assert.equal(artifacts[name].iface.constructor.requestNodes,16);
   assert.equal(artifacts[name].iface.constructor.requestDepth,4);
-  assert.deepEqual(artifacts[name].iface.constructor.request,{k:'tuple',items:[{k:'u',bits:64}]});
+  assert.deepEqual(artifacts[name].iface.constructor.request,{k:'extension-tuple',items:[{k:'tuple',items:[{k:'u',bits:64}]}],extensions:[],projected:true});
 }
 const session=await createSession({binary,subnets:1}),{pic}=session;
 const actor=(id,artifact)=>createWireActor({pic,canisterId:id,interface:artifact.iface});
@@ -47,8 +47,8 @@ async function rejected(name,expected,operation) {
 const pass=name=>{checks.push(name);console.log(name)};
 try {
   const id=await pic.createCanister({cycles:100_000_000_000_000n});
-  const oversizedInit=Uint8Array.of(128,1);
-  const widened={...artifacts.v1.iface,constructor:{...artifacts.v1.iface.constructor,requestBytes:2}};
+  const oversizedInit=Uint8Array.of(128,1,0);
+  const widened={...artifacts.v1.iface,constructor:{...artifacts.v1.iface.constructor,requestBytes:3}};
   assert.deepEqual(encodeWireInit(widened,[128n]),oversizedInit,'Oversized input must remain a valid Wire u64 tuple');
   await rejected('constructor byte budget',/raw request exceeds endpoint byte allowance[\s\S]*CanisterCalledTrap/,
     ()=>pic.installCode({canisterId:id,wasm:gzipSync(artifacts.v1.wasm),arg:oversizedInit}));
@@ -56,6 +56,9 @@ try {
   pass('private root descriptor carries constructor limits; valid oversized integer tuple rejects before decoding');
   let app=actor(id,artifacts.v1);
   assert.equal(await app.generation(),1n);
+  for (const [long, length] of [[false,1],[true,256]]) {
+    assert.deepEqual(await app.evolving_reply(long),{value:42n,label:{some:'x'.repeat(length)}});
+  }
   await app.put(7n,91n);
   await app.put(8n,92n);
   const assertOld=async()=>{

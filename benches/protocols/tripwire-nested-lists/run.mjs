@@ -27,8 +27,12 @@ async function loadArtifact(path, codec) {
   assert.deepEqual([...checked.manifest.features].sort(),['default',codec].sort());
   const runtime=await import(pathToFileURL(stem+'.wire.runtime.mjs').href);
   const methods=new Map(iface.methods.map(method=>[method.name,runtime.createMethodCodec(method,iface.types)]));
+  const constructor=Object.hasOwn(iface,'constructor')&&iface.constructor;
+  const init=!constructor||constructor.request.k==='unit'?new Uint8Array():runtime.createPayloadCodec({schema:constructor.request,
+    bytes:constructor.requestBytes,nodes:constructor.requestNodes,depth:constructor.requestDepth},iface.types).encode([null]);
+  const snapshotArgs=iface.methods.find(method=>method.name==='snapshot').request.k==='unit'?null:[];
   const wasm=get('.wasm');
-  return {wasm, methods, moduleHash:digest(wasm).sha256,
+  return {wasm, methods, init, snapshotArgs, moduleHash:digest(wasm).sha256,
     receipt:{codec,manifestPath:path,manifest:digest(await readFile(path)),preparedWasm:digest(wasm),
       commit:checked.manifest.commit,features:checked.manifest.features,sourceFiles:checked.sourceFiles,filesChecked:checked.filesChecked}};
 }
@@ -75,13 +79,13 @@ export async function main(argv=process.argv.slice(2)) {
     };
     const snapshot=async codec=>{
       const selected=loaded[codec].methods.get('snapshot');
-      const raw=await session.pic.queryCall({canisterId:canisters[codec],sender:owner,method:'snapshot',arg:selected.encodeRequest(null)});
+      const raw=await session.pic.queryCall({canisterId:canisters[codec],sender:owner,method:'snapshot',arg:selected.encodeRequest(loaded[codec].snapshotArgs)});
       return {...selected.decodeResponse(new Uint8Array(raw))};
     };
     for(const codec of CODECS) {
       const canisterId=await session.pic.createCanister({sender:owner,controllers:[owner],cycles:100_000_000_000_000_000n});
       canisters[codec]=canisterId;
-      await session.pic.installCode({canisterId,sender:owner,wasm:loaded[codec].wasm,arg:new Uint8Array()});
+      await session.pic.installCode({canisterId,sender:owner,wasm:loaded[codec].wasm,arg:loaded[codec].init});
       const test=fixtures.warmup, result=await call(codec,test);
       checkReply(test,result.report,states[codec]);
       warmup.push({codec,request:digest(result.request),reply:digest(result.raw),included:false});

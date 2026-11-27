@@ -147,7 +147,10 @@ pub fn header_hash(header: &RecordHeader, commitment: &Hash) -> Hash {
         cdk_rsx_reactor::wire::PAYLOAD_LIMITS,
         &mut [0; 128],
         |bytes| {
-            hash.update(bytes);
+            // The V3 commitment owns the fixed header bytes. The Wire helper
+            // writes an empty message extension block after that exact core.
+            let header = bytes.strip_suffix(&[0]).expect("empty header extensions");
+            hash.update(header);
         },
     )
     .expect("validated bounded record header");
@@ -281,7 +284,10 @@ mod tests {
         body.extend_from_slice(&original.payload);
         let expected_commitment = *blake3::hash(&body).as_bytes();
         let mut public = Vec::from(b"rechain/header-chain/v3\0".as_slice());
-        public.extend_from_slice(&encode_header(&original.header).unwrap());
+        let header = encode_header(&original.header).unwrap();
+        #[cfg(not(feature = "tripwire-workload"))]
+        let header = header.strip_suffix(&[0]).unwrap();
+        public.extend_from_slice(&header);
         public.extend_from_slice(&expected_commitment);
         let expected_hash = *blake3::hash(&public).as_bytes();
         let restricted = original.read_view(ReadDecision::Restricted);

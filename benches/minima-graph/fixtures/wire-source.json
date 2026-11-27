@@ -1,5 +1,5 @@
 {
-  "source": "Canonical builder target-independent native root::wire_interface descriptor from endpoint-qualified graph fixture source f9ac974a; this is a generated host codec test fixture, not an owned persisted schema. Rust DTOs remain authoritative.",
-  "wireSha256": "48deeb9db0702935b5a2e18eeb4992c30cf9df3d1001f2daab1c1274563e3669",
-  "artifactManifestSha256": "ecbc638b252590f64bc9980bbee3962284bfa878e03a55fdc4d61968fedc3a78"
+  "source": "Canonical builder native descriptor for the Minima graph endpoints using IC Wire fa647d7, with the current neighbors reply node allowance. Rust DTOs are authoritative.",
+  "wireSha256": "65723b930bc1db378a79c74df284231111818e478881e702e04fb8029fc351ec",
+  "artifactManifestSha256": "06f6688953a4f872c74b6e93bff2d57dccbcbb420b88b7678d347bc4bed1b9ea"
 }

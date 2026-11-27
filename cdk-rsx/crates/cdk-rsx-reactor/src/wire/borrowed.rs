@@ -159,7 +159,7 @@ mod tests {
     };
     use cdk_rsx::wire::upstream::{
         Direction, Error,
-        evolution::{ExtensionsWriter, encode_projected_into},
+        evolution::{ExtensionsWriter, Projected, encode_projected_into},
     };
     fn batch() -> Batch {
         let origin = Origin {
@@ -369,9 +369,8 @@ mod tests {
                     vec![frame],
                     field(&segment_ctx, &mut segment_fields, 42),
                 );
-                Ok((
-                    WIRE_VERSION,
-                    vec![segment],
+                Ok(Projected::new(
+                    (WIRE_VERSION, vec![segment]),
                     field(context, &mut packet_fields, 41),
                 ))
             },
@@ -399,8 +398,8 @@ mod tests {
                 input,
                 peer::frame(RECEIVE_METHOD_ID, Direction::Request),
                 PAYLOAD_LIMITS,
-                |packet: peer::BatchRecord<'_>, context| {
-                    let payload = packet.segments[0].frames[0].payload;
+                |packet: Projected<'_, peer::BatchRecord<'_>>, context| {
+                    let payload = packet.core.segments[0].frames[0].payload;
                     let payload_context = context.child().child().child().child().child();
                     payload
                         .visit(&payload_context, |id, field| {
@@ -484,11 +483,10 @@ mod tests {
                                 )?;
                                 frames.push((2, 1, malformed, Extensions::empty()));
                             }
-                            Ok((
+                            Ok(Projected::empty((
                                 WIRE_VERSION,
                                 vec![(Priority::Interactive, frames, Extensions::empty())],
-                                Extensions::empty(),
-                            ))
+                            )))
                         },
                     )
                     .unwrap();

@@ -1,16 +1,22 @@
 {
   "registryPackage": "ic-wire",
-  "version": "0.30.2",
-  "upstreamCommit": "da71e41b48d8cfdb2fcbdb8f277bfd82f9b2b7ad",
-  "source": "Git dependency pinned to infu/ic-wire pull request 1 for the Newstack benchmark. The SDK facade retains its domain types and client metadata.",
-  "repository": "https://github.com/infu/ic-wire",
-  "pullRequest": "https://github.com/infu/ic-wire/pull/1",
+  "version": "0.31.1",
+  "upstreamCommit": "e3cb620dec0e74e5f57c459fb343c911a6f71a6b",
+  "source": "Git dependency pinned to dragginzgame/ic-wire pull request 17. The SDK facade retains its domain types and client metadata.",
+  "repository": "https://github.com/dragginzgame/ic-wire",
+  "pullRequest": "https://github.com/dragginzgame/ic-wire/pull/17",
   "sourceVcs": {
     "ic-wire": {
       "git": {
-        "sha1": "da71e41b48d8cfdb2fcbdb8f277bfd82f9b2b7ad"
+        "sha1": "e3cb620dec0e74e5f57c459fb343c911a6f71a6b"
       },
       "path_in_vcs": "crates/ic-wire"
+    },
+    "ic-wire-derive": {
+      "git": {
+        "sha1": "e3cb620dec0e74e5f57c459fb343c911a6f71a6b"
+      },
+      "path_in_vcs": "crates/ic-wire-derive"
     }
   }
 }

@@ -10,8 +10,8 @@ use cdk_rsx::page_profile::scope_block;
 use cdk_rsx::wire::upstream::{
     Direction, Encoding, Error, Limits,
     evolution::{
-        Extensions, OpaqueOpen, WriteContext, decode_projected, encode_projected_to_slice,
-        encode_projected_to_slice_with, inline::preserve_incompatible,
+        Extensions, OpaqueOpen, Projected, WriteContext, decode_projected,
+        encode_projected_to_slice, encode_projected_to_slice_with, inline::preserve_incompatible,
     },
 };
 use serde::{
@@ -134,7 +134,7 @@ fn encode_receive_batch_with_limits(batch: &SharedBatch, limits: Limits) -> Resu
                     context: out.context(),
                     scratch: &scratch,
                 };
-                out.write(&(batch.version, segments, Extensions::empty()))
+                out.write(&Projected::empty((batch.version, segments)))
             },
         )?
         .len();
@@ -157,8 +157,6 @@ pub(super) struct BatchRecord<'a> {
     pub version: u32,
     #[serde(borrow)]
     pub segments: Vec<SegmentRecord<'a>>,
-    #[serde(borrow)]
-    pub extensions: Extensions<'a>,
 }
 
 #[derive(Deserialize)]
@@ -198,8 +196,9 @@ pub(super) fn decode_batch(
             input,
             encoding,
             limits,
-            |batch: BatchRecord<'_>, context| {
+            |batch: Projected<'_, BatchRecord<'_>>, context| {
                 batch.extensions.visit(context, |_, _| Ok(()))?;
+                let batch = batch.core;
                 // Each step crosses a sequence field and then its record element.
                 let segment_context = context.child().child();
                 let frame_context = segment_context.child().child();
@@ -281,7 +280,7 @@ pub fn encode_ack(value: &Acknowledgement) -> Result<Vec<u8>, Error> {
                         )?
                     }
                 };
-                Ok((open, extensions))
+                Ok(Projected::new(open, extensions))
             },
         )?;
         own_completed(completed)
@@ -295,50 +294,51 @@ pub fn decode_ack(input: &[u8]) -> Result<Acknowledgement, Error> {
             input,
             frame(RECEIVE_METHOD_ID, Direction::Response),
             ACK_LIMITS,
-            |(ack, extensions): (OpaqueOpen<'_>, Extensions<'_>), context| {
-                payload::skip_additions(extensions, context)?;
-                ack.visit(&context.child(), |id, field| match id {
-                    ACK_ACCEPTED => field.project(
-                        |(prefixes, extensions): (Vec<PrefixRecord<'_>>, Extensions<'_>),
-                         context| {
-                            payload::skip_additions(extensions, context)?;
-                            let prefix_context = context.child().child();
-                            context.admit_allocation::<Prefix>(prefixes.len())?;
-                            let mut accepted = Vec::new();
-                            accepted
-                                .try_reserve_exact(prefixes.len())
-                                .map_err(|_| Error::Allocation)?;
-                            for prefix in prefixes {
-                                payload::skip_additions(prefix.extensions, &prefix_context)?;
-                                accepted.push(Prefix {
-                                    priority: prefix.priority,
-                                    accepted: prefix.accepted,
-                                });
-                            }
-                            Ok(Acknowledgement::Accepted(accepted))
-                        },
-                    ),
-                    ACK_REJECTED => field.project(
-                        |(reason, extensions): (OpaqueOpen<'_>, Extensions<'_>), context| {
-                            payload::skip_additions(extensions, context)?;
-                            let reason = reason
-                                .visit(&context.child(), |id, field| {
-                                    let reason = match id {
-                                        1 => Rejection::Unauthorized,
-                                        2 => Rejection::Version,
-                                        3 => Rejection::TooLarge,
-                                        _ => return Err(Error::Incompatible),
-                                    };
-                                    field.decode::<()>()?;
-                                    Ok(reason)
-                                })?
-                                .ok_or(Error::Malformed)?;
-                            Ok(Acknowledgement::Rejected(reason))
-                        },
-                    ),
-                    _ => Err(Error::Incompatible),
-                })?
-                .ok_or(Error::Malformed)
+            |ack: Projected<'_, OpaqueOpen<'_>>, context| {
+                payload::skip_additions(ack.extensions, context)?;
+                ack.core
+                    .visit(&context.child(), |id, field| match id {
+                        ACK_ACCEPTED => field.project(
+                            |(prefixes, extensions): (Vec<PrefixRecord<'_>>, Extensions<'_>),
+                             context| {
+                                payload::skip_additions(extensions, context)?;
+                                let prefix_context = context.child().child();
+                                context.admit_allocation::<Prefix>(prefixes.len())?;
+                                let mut accepted = Vec::new();
+                                accepted
+                                    .try_reserve_exact(prefixes.len())
+                                    .map_err(|_| Error::Allocation)?;
+                                for prefix in prefixes {
+                                    payload::skip_additions(prefix.extensions, &prefix_context)?;
+                                    accepted.push(Prefix {
+                                        priority: prefix.priority,
+                                        accepted: prefix.accepted,
+                                    });
+                                }
+                                Ok(Acknowledgement::Accepted(accepted))
+                            },
+                        ),
+                        ACK_REJECTED => field.project(
+                            |(reason, extensions): (OpaqueOpen<'_>, Extensions<'_>), context| {
+                                payload::skip_additions(extensions, context)?;
+                                let reason = reason
+                                    .visit(&context.child(), |id, field| {
+                                        let reason = match id {
+                                            1 => Rejection::Unauthorized,
+                                            2 => Rejection::Version,
+                                            3 => Rejection::TooLarge,
+                                            _ => return Err(Error::Incompatible),
+                                        };
+                                        field.decode::<()>()?;
+                                        Ok(reason)
+                                    })?
+                                    .ok_or(Error::Malformed)?;
+                                Ok(Acknowledgement::Rejected(reason))
+                            },
+                        ),
+                        _ => Err(Error::Incompatible),
+                    })?
+                    .ok_or(Error::Malformed)
             },
         )
     })
@@ -407,7 +407,7 @@ fn encode_control<T: Serialize, const MAX: usize>(
     scope_block!(cdk_rsx::page_profile::labels::WIRE_ENCODE, {
         let mut output = [0; MAX];
         let completed = encode_projected_to_slice(&mut output, encoding, limits, |_| {
-            Ok((value, Extensions::empty()))
+            Ok(Projected::empty(value))
         })?;
         own_completed(completed)
     })
@@ -432,9 +432,9 @@ fn decode_control<'de, T: Deserialize<'de>>(
             input,
             encoding,
             limits,
-            |(value, extensions): (T, Extensions<'_>), context| {
-                extensions.visit(context, |_, _| Ok(()))?;
-                Ok(value)
+            |message: Projected<'_, T>, context| {
+                message.extensions.visit(context, |_, _| Ok(()))?;
+                Ok(message.core)
             },
         )
     })
@@ -587,7 +587,7 @@ mod tests {
                     &(prefixes, Extensions::empty()),
                     &mut scratch,
                 )?;
-                Ok((case, Extensions::empty()))
+                Ok(Projected::empty(case))
             },
         )
         .unwrap();

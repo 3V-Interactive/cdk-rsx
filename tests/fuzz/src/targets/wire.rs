@@ -1,4 +1,4 @@
-//! Bounded ordinary Wire: independent positional encoder and malformed frames.
+//! Bounded Wire: independent payload encoder and malformed frames.
 //!
 //! Header: id:u64, method:u16, text token count:u8 (mod 33), text tokens,
 //! body length:u8 (mod 97), body bytes, score count:u8 (mod 17), scores:u16,
@@ -99,6 +99,7 @@ fn expected(packet: &Packet) -> Vec<u8> {
     if let Some(epoch) = packet.epoch {
         unsigned(epoch as u64, &mut bytes);
     }
+    bytes.push(0); // Empty sparse root extension block.
     bytes
 }
 
@@ -202,6 +203,7 @@ pub fn run(data: &[u8]) {
     let nested = tree(&mut Input::new(raw), 5);
     let mut expected = Vec::new();
     tree_bytes(&nested, &mut expected);
+    expected.push(0); // Fixed nested enum inside a sparse message root.
     // Encoder and decoder charge different Serde visits. The generated tree
     // has at most63 nodes; leave room for both accounting paths, then separately
     // exercise tight admission limits on arbitrary input below.

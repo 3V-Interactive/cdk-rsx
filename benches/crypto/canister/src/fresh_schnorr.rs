@@ -427,6 +427,8 @@ mod tests {
     }
     #[test]
     fn schnorr_wire500_full_width_records_fit_exact_visitor_budget() {
+        use cdk_rsx::wire::{self, Error, LimitKind, Limits};
+
         let request = (
             vec![
                 FreshSchnorrItem {
@@ -441,29 +443,33 @@ mod tests {
             255u8,
             true,
         );
-        let less = cdk_rsx::wire::Limits {
-            nodes: crate::SCHNORR_REQUEST.nodes - 1,
+        // The standalone producer shares its budget across sizing and writing.
+        let producer = Limits {
+            allocation: crate::SCHNORR_REQUEST.bytes + 16 * (500 * 1732 + 148),
+            nodes: 8 * (500 * 200 + 6),
             ..crate::SCHNORR_REQUEST
         };
-        assert!(cdk_rsx::wire::encode(&request, less).is_err());
-        let less_encode_allocation = cdk_rsx::wire::Limits {
-            allocation: crate::SCHNORR_REQUEST.allocation - 1,
-            ..crate::SCHNORR_REQUEST
-        };
-        assert!(cdk_rsx::wire::encode(&request, less_encode_allocation).is_err());
-        let bytes = cdk_rsx::wire::encode(&request, crate::SCHNORR_REQUEST).unwrap();
-        assert_eq!(bytes.len(), 97504);
+        assert_eq!(
+            wire::encode(&request, Limits { nodes: producer.nodes - 1, ..producer }),
+            Err(Error::Limit(LimitKind::Nodes))
+        );
+        assert_eq!(
+            wire::encode(&request, Limits { allocation: producer.allocation - 1, ..producer }),
+            Err(Error::Limit(LimitKind::Allocation))
+        );
+        let bytes = wire::encode(&request, producer).unwrap();
+        assert_eq!(bytes.len(), 97505);
         // Decoding has a smaller exact traversal allowance than encoding.
         // Retain its independent boundary instead of testing encoder slack.
-        let decode_allocation = crate::SCHNORR_REQUEST.bytes + 8 * (500 * 1076 + 84);
+        let decode_allocation = crate::SCHNORR_REQUEST.bytes + 8 * (500 * 1076 + 196);
         let less_allocation = cdk_rsx::wire::Limits {
             allocation: decode_allocation - 1,
             ..crate::SCHNORR_REQUEST
         };
-        assert!(
-            cdk_rsx::wire::decode::<(Vec<FreshSchnorrItem>, u8, bool)>(&bytes, less_allocation)
-                .is_err()
-        );
+        assert!(matches!(
+            wire::decode::<(Vec<FreshSchnorrItem>, u8, bool)>(&bytes, less_allocation),
+            Err(Error::Limit(LimitKind::Allocation))
+        ));
         let exact_decode = cdk_rsx::wire::Limits {
             allocation: decode_allocation,
             ..crate::SCHNORR_REQUEST

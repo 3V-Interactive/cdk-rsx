@@ -15,8 +15,8 @@ call counts are recorded, and the first/last word of every chunk plus 32 spaced
 words are independently queried. This is initialized logical canister memory,
 not a claim about physical resident RAM, compression or OS page-cache contents.
 
-Each measurement interval has one no-op update beforehand. The measure endpoint
-uses fixed canonical Nat64 arguments and a fixed tuple reply. A body counter
+Each measurement interval has one no-op update beforehand. The host uses
+Postcard for the probe's raw Nat64 arguments and fixed tuple replies. A body counter
 starts after decoding/bounds checks and ends after the requested loads/stores.
 A second counter runs after replying and records sum/count/last in globals.
 That second measure includes the complete raw endpoint through reply plus small

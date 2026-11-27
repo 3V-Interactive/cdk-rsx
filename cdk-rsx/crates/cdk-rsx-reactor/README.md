@@ -54,8 +54,8 @@ Keep typed results bounded and test their largest valid encoded values.
 Use `typed::Endpoint::dispatch_evolving` with `typed::{encode_evolving, decode_evolving}`
 to use a route DTO's Wire evolution projection in both directions. Derive
 `Wire` on evolving records. Add an optional field with `#[wire(id = N)]` and
-keep its ID attached to its original meaning. Provide scratch for present
-extensions and open-case bodies.
+keep its ID attached to its original meaning. IC Wire stages present reply
+extensions and open case bodies within the route's resource limits.
 Preflight variable results before changing business state. If a route allows
 an effect to commit without the full result, define a compact typed outcome
 that says the result is unavailable and preserves the original effect

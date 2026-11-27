@@ -25,6 +25,11 @@ const fn limits(nodes: usize) -> Limits {
 pub const RECORD_REQUEST: Limits = limits(RECORD_NODES);
 pub const PACKED_REQUEST: Limits = limits(PACKED_NODES);
 pub const OPEN_RESPONSE: Limits = limits(RECORD_NODES);
+pub const OPEN_RECORD_RESPONSE: Limits = Limits {
+    // Reply preparation and two visits to the envelope, stats, and rows.
+    nodes: 1 + 8 * (27 + 3 * MAX_RECORDS),
+    ..OPEN_RESPONSE
+};
 
 #[derive(
     Clone, Copy, Debug, cdk_rsx::serde::Serialize, cdk_rsx::serde::Deserialize, cdk_rsx::WireType,

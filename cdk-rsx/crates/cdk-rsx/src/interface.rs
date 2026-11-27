@@ -8,7 +8,6 @@ pub struct Method {
     pub package: &'static str,
     pub name: &'static str,
     pub mode: &'static str,
-    pub evolution: bool,
     pub request_limits: Limits,
     pub response_limits: Limits,
     pub signature: fn(&mut Registry) -> (Schema, Schema),
@@ -68,18 +67,15 @@ fn export_interface(
         valid(m.request_limits)?;
         valid(m.response_limits)?;
         let (request, response) = (m.signature)(&mut registry);
-        let mut metadata = json!({"name":m.name,"mode":m.mode,"request":request,"response":response,
+        let metadata = json!({"name":m.name,"mode":m.mode,"request":request,"response":response,
             "requestBytes":m.request_limits.bytes,"responseBytes":m.response_limits.bytes,
             "requestAllocation":m.request_limits.allocation,"responseAllocation":m.response_limits.allocation,
             "requestNodes":m.request_limits.nodes,"responseNodes":m.response_limits.nodes,
             "requestDepth":m.request_limits.depth,"responseDepth":m.response_limits.depth});
-        if m.evolution {
-            metadata["evolution"] = true.into();
-        }
         output.push(metadata);
     }
     let mut constructor = constructor.map(|(f, limits)| {
-        json!({"request":f(&mut registry),"requestBytes":limits.bytes,
+        json!({"request":evolution_tuple(vec![f(&mut registry)]),"requestBytes":limits.bytes,
         "requestAllocation":limits.allocation,"requestNodes":limits.nodes,
         "requestDepth":limits.depth})
     });
@@ -189,8 +185,8 @@ mod tests {
         }
     }
     inventory::submit! {
-        Method { package: "deduplicated-snapshots", name: "state", mode: "query", evolution: false, request_limits: crate::wire::DEFAULT_LIMITS,
-            response_limits: crate::wire::DEFAULT_LIMITS, signature: |r| (EquivalentSnapshot::wire_type(r), PublicSnapshot::wire_type(r)) }
+        Method { package: "deduplicated-snapshots", name: "state", mode: "query", request_limits: crate::wire::DEFAULT_LIMITS,
+            response_limits: crate::wire::DEFAULT_LIMITS, signature: |r| (evolution_tuple(vec![EquivalentSnapshot::wire_type(r)]), evolution_tuple(vec![PublicSnapshot::wire_type(r)])) }
     }
     inventory::submit! {
         PayloadType { package: "deduplicated-snapshots", name: "Snapshot", schema: PublicSnapshot::wire_type }
@@ -200,8 +196,8 @@ mod tests {
     #[derive(WireType)]
     struct UnitB;
     inventory::submit! {
-        Method { package: "payload-generated-alias-collision", name: "state", mode: "query", evolution: false, request_limits: crate::wire::DEFAULT_LIMITS,
-            response_limits: crate::wire::DEFAULT_LIMITS, signature: |r| (<()>::wire_type(r), UnitA::wire_type(r)) }
+        Method { package: "payload-generated-alias-collision", name: "state", mode: "query", request_limits: crate::wire::DEFAULT_LIMITS,
+            response_limits: crate::wire::DEFAULT_LIMITS, signature: |r| (evolution_tuple(vec![]), evolution_tuple(vec![UnitA::wire_type(r)])) }
     }
     inventory::submit! {
         PayloadType { package: "payload-generated-alias-collision", name: "Type1", schema: <()>::wire_type }
@@ -216,8 +212,8 @@ mod tests {
         PayloadType { package: "payload-coexists", name: "PublicSnapshot", schema: PublicSnapshot::wire_type }
     }
     inventory::submit! {
-        Method { package: "payload-coexists", name: "state", mode: "query", evolution: false, request_limits: crate::wire::DEFAULT_LIMITS,
-            response_limits: crate::wire::DEFAULT_LIMITS, signature: |r| (<()>::wire_type(r), PublicSnapshot::wire_type(r)) }
+        Method { package: "payload-coexists", name: "state", mode: "query", request_limits: crate::wire::DEFAULT_LIMITS,
+            response_limits: crate::wire::DEFAULT_LIMITS, signature: |r| (evolution_tuple(vec![]), evolution_tuple(vec![PublicSnapshot::wire_type(r)])) }
     }
     inventory::submit! { PayloadType { package: "payload-duplicate", name: "Snapshot", schema: u32::wire_type } }
     inventory::submit! { PayloadType { package: "payload-duplicate", name: "Snapshot", schema: u64::wire_type } }
@@ -226,8 +222,8 @@ mod tests {
     inventory::submit! { PayloadType { package: "payload-keyword", name: "as", schema: u32::wire_type } }
     inventory::submit! { PayloadType { package: "payload-invalid-schema", name: "Missing", schema: |_| json!({"k":"ref","name":"NotRegistered"}) } }
     inventory::submit! {
-        Method { package: "payload-definition-conflict", name: "state", mode: "query", evolution: false, request_limits: crate::wire::DEFAULT_LIMITS,
-            response_limits: crate::wire::DEFAULT_LIMITS, signature: |r| (<()>::wire_type(r), PublicSnapshot::wire_type(r)) }
+        Method { package: "payload-definition-conflict", name: "state", mode: "query", request_limits: crate::wire::DEFAULT_LIMITS,
+            response_limits: crate::wire::DEFAULT_LIMITS, signature: |r| (evolution_tuple(vec![]), evolution_tuple(vec![PublicSnapshot::wire_type(r)])) }
     }
     inventory::submit! {
         PayloadType { package: "payload-definition-conflict", name: "OtherSnapshot", schema: |r| {
@@ -252,9 +248,9 @@ mod tests {
         .unwrap();
         assert_eq!(value["types"].as_object().unwrap().len(), 2);
         let canonical = json!({"k":"ref","name":"Type0"});
-        assert_eq!(value["methods"][0]["request"], canonical);
-        assert_eq!(value["methods"][0]["response"], canonical);
-        assert_eq!(value["constructor"]["request"], canonical);
+        assert_eq!(value["methods"][0]["request"]["items"][0], canonical);
+        assert_eq!(value["methods"][0]["response"]["items"][0], canonical);
+        assert_eq!(value["constructor"]["request"]["items"][0], canonical);
         assert_eq!(value["types"]["Snapshot"], canonical);
     }
     #[test]
@@ -276,10 +272,10 @@ mod tests {
         .unwrap();
         assert_eq!(value["methods"].as_array().unwrap().len(), 1);
         assert_eq!(
-            value["methods"][0]["response"],
+            value["methods"][0]["response"]["items"][0],
             value["types"]["PublicSnapshot"]
         );
-        assert_eq!(value["constructor"]["request"]["k"], "ref");
+        assert_eq!(value["constructor"]["request"]["items"][0]["k"], "ref");
         let service: Schema =
             serde_json::from_str(&export_service("payload-coexists").unwrap()).unwrap();
         assert_eq!(

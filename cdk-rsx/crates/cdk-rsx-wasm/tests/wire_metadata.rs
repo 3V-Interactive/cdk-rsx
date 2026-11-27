@@ -47,7 +47,8 @@ fn installed_wire_is_compact_and_preserves_schema_strings_and_clients() {
             {"name": "label with spaces λ", "value": {"k": "text"}}
         ]}},
         "methods": [{"name": "lookup", "mode": "query",
-            "request": {"k": "ref", "name": "Named"}, "response": {"k": "unit"},
+            "request": {"k": "extension-tuple", "items": [{"k": "ref", "name": "Named"}], "extensions": []},
+            "response": {"k": "extension-tuple", "items": [{"k": "unit"}], "extensions": []},
             "requestBytes": 2097152, "responseBytes": 2097152,
             "requestAllocation": 67108864, "responseAllocation": 67108864,
             "requestNodes": 1048576, "responseNodes": 1048576,
@@ -80,7 +81,7 @@ fn installed_wire_is_compact_and_preserves_schema_strings_and_clients() {
     );
 
     let mut changed = interface.clone();
-    changed["methods"][0]["response"] = json!({"k": "bool"});
+    changed["methods"][0]["response"]["items"][0] = json!({"k": "bool"});
     assert!(check_wire(&installed, &serde_json::to_vec(&changed).unwrap()).is_err());
     let mut changed = interface.clone();
     changed["methods"][0]["requestBytes"] = json!(1048576);

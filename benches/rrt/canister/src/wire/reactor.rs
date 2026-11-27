@@ -15,10 +15,7 @@ use cdk_rsx::{
         },
     },
 };
-use cdk_rsx_reactor::{
-    Context, Decision, Error, Result, typed,
-    wire::{MAX_WIRE_BYTES, PAYLOAD_LIMITS},
-};
+use cdk_rsx_reactor::{Context, Decision, Error, Result, typed, wire::MAX_WIRE_BYTES};
 use serde::{Deserialize, Deserializer, de::Error as _};
 
 impl<'de: 'a, 'a> Deserialize<'de> for NatRef<'a> {
@@ -68,7 +65,7 @@ pub(crate) fn encode_command(command: CommandRef<'_>) -> Result<Vec<u8>> {
             expire_at: command.metadata.expire_at,
         },
     };
-    typed::encode_evolving(&payload, &mut [])
+    typed::encode_evolving(&payload)
 }
 
 pub(crate) fn decode_command(bytes: &[u8]) -> Result<Command> {
@@ -125,27 +122,7 @@ pub(crate) fn dispatch(
 }
 
 pub(crate) fn encode_dispatch_reply(reply: DispatchOutput) -> Result<Vec<u8>> {
-    let reply = Response::new(reply.result, reply.caller, reply.metrics);
-    let Err(error) = &reply.value else {
-        return typed::encode_evolving(&reply, &mut []);
-    };
-
-    // Three enclosing open cases is the maximum. Each staging step can reuse
-    // the admitted logical error size plus its small case and empty-block prefix.
-    // Only an error reply needs this staging buffer.
-    let bytes = cdk_rsx::wire::encoded_len(error, PAYLOAD_LIMITS)
-        .map_err(|_| Error::Codec("dispatch error size"))?;
-    let capacity = bytes * 3 + 32; // bytes has already passed MAX_WIRE_BYTES.
-    let mut stack = [0; 64];
-    if capacity <= stack.len() {
-        return typed::encode_evolving(&reply, &mut stack[..capacity]);
-    }
-    let mut scratch = Vec::new();
-    scratch
-        .try_reserve_exact(capacity)
-        .map_err(|_| Error::Codec("dispatch error scratch"))?;
-    scratch.resize(capacity, 0);
-    typed::encode_evolving(&reply, &mut scratch)
+    typed::encode_evolving(&Response::new(reply.result, reply.caller, reply.metrics))
 }
 
 pub(crate) fn decode_dispatch_reply(bytes: &[u8]) -> Result<Response<DispatchResult>> {
@@ -170,6 +147,8 @@ fn prepare_case<'s, 'de>(
 macro_rules! open_cases {
     ($name:ident { $($id:literal => $case:ident $(($ty:ty))?),+ $(,)? }) => {
         impl<'de> inline::Inline<'de> for $name {
+            const MAY_STAGE: bool = false $(|| open_cases!(@may_stage $($ty)?))+;
+
             type Encoded<'s> = OpaqueOpen<'s>;
             type Decoded = OpaqueOpen<'de>;
 
@@ -231,6 +210,8 @@ macro_rules! open_cases {
     };
     (@type $ty:ty) => { $ty };
     (@type) => { () };
+    (@may_stage $ty:ty) => { true };
+    (@may_stage) => { false };
 }
 
 open_cases!(Kind {
@@ -272,6 +253,7 @@ open_cases!(DispatchError {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use cdk_rsx_reactor::wire::PAYLOAD_LIMITS;
 
     #[derive(Wire)]
     #[wire(crate = "cdk_rsx::wire::upstream")]
@@ -313,7 +295,7 @@ mod tests {
         assert_eq!(next.metadata.client_tag, None);
 
         next.metadata.client_tag = Some(37);
-        let payload = typed::encode_evolving(&next, &mut [0; 32]).unwrap();
+        let payload = typed::encode_evolving(&next).unwrap();
         let decoded = decode_command(&payload).unwrap();
         assert_eq!(
             cdk_rsx::wire::encode(&old, PAYLOAD_LIMITS).unwrap(),

@@ -230,7 +230,11 @@ mod tests {
                 bob: 255,
             })
             .collect::<Vec<_>>();
-        let bytes = cdk_rsx::wire::encode(&(cases, u64::MAX), super::SMALL).unwrap();
+        let producer = cdk_rsx::wire::Limits {
+            nodes: 8 * (3 * cases.len() + 5),
+            ..super::SMALL
+        };
+        let bytes = cdk_rsx::wire::encode(&(cases, u64::MAX), producer).unwrap();
         let (decoded, _): (Vec<crate::api::EqualityProbe>, u64) =
             cdk_rsx::wire::decode(&bytes, super::SMALL).unwrap();
         assert_eq!(decoded.len(), 1024);

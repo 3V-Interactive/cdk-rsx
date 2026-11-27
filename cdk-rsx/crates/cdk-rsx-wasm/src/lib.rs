@@ -877,6 +877,13 @@ pub fn wire_interface(bytes: &[u8]) -> Result<Value> {
             "Wire constructor must be an object or null"
         );
         validate_limits(constructor, "request")?;
+        ensure!(
+            constructor["request"]["k"] == "extension-tuple"
+                && constructor["request"]["items"]
+                    .as_array()
+                    .is_some_and(|items| items.len() == 1),
+            "Wire constructor requires one logical argument tuple inside a sparse root"
+        );
         cdk_rsx_wire::typescript::validate_payload_schema(&types, &constructor["request"])
             .map_err(|e| anyhow::anyhow!("invalid Wire constructor: {e:?}"))?;
     }

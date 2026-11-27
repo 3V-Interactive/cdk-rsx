@@ -4,7 +4,10 @@ use crate::{
     wire::{Context, Decision, Origin, PAYLOAD_LIMITS, SendError, WorkPriority},
 };
 use crate::{Error, Result};
-use cdk_rsx::wire::upstream::{Encoding, evolution::Evolving};
+use cdk_rsx::wire::{
+    evolve::{decode_payload, encode_payload},
+    upstream::Evolving,
+};
 use serde::{Serialize, de::DeserializeOwned};
 use std::marker::PhantomData;
 pub struct Endpoint<I, O> {
@@ -92,36 +95,26 @@ impl<I: Serialize + DeserializeOwned, O: Serialize + DeserializeOwned> Endpoint<
 
 impl<I: for<'de> Evolving<'de>, O: Evolving<'static>> Endpoint<I, O> {
     /// Decode the request's evolution projection and encode the declared reply type.
-    /// Scratch is for present reply extensions and open variant payloads.
     pub fn dispatch_evolving(
         &self,
         context: Context,
         bytes: &[u8],
-        scratch: &mut [u8],
         handler: impl FnOnce(Context, I) -> Result<Decision<O>>,
     ) -> Result<Decision<Vec<u8>>> {
-        Self::dispatch_with(
-            context,
-            decode_evolving(bytes),
-            |value| encode_evolving(value, scratch),
-            handler,
-        )
+        Self::dispatch_with(context, decode_evolving(bytes), encode_evolving, handler)
     }
 }
 
 /// Encode an evolving route value, including its nested projections.
-/// Reactor supplies route selection. Pass scratch for any fields and case bodies staged by the DTO.
-pub fn encode_evolving<'de, T: Evolving<'de>>(value: &T, scratch: &mut [u8]) -> Result<Vec<u8>> {
-    let mut output = Vec::new();
-    value
-        .encode_evolving(&mut output, Encoding::Payload, PAYLOAD_LIMITS, scratch)
-        .map_err(|_| Error::InvalidInput("Reactor evolving payload encoding"))?;
-    Ok(output)
+/// Reactor supplies route selection and Wire manages staging under the route's limits.
+pub fn encode_evolving<'de, T: Evolving<'de>>(value: &T) -> Result<Vec<u8>> {
+    encode_payload(value, PAYLOAD_LIMITS)
+        .map_err(|_| Error::InvalidInput("Reactor evolving payload encoding"))
 }
 
 /// Admit one complete route value using the DTO's evolution projection.
 pub fn decode_evolving<'de, T: Evolving<'de>>(bytes: &'de [u8]) -> Result<T> {
-    T::decode_evolving(bytes, Encoding::Payload, PAYLOAD_LIMITS)
+    decode_payload(bytes, PAYLOAD_LIMITS)
         .map_err(|_| Error::InvalidInput("Reactor evolving payload decoding"))
 }
 
@@ -163,7 +156,7 @@ mod tests {
     #[test]
     fn evolving_route_validates_and_skips_unknown_extensions() {
         // Core u8 followed by a length-prefixed extension block.
-        assert_eq!(encode_evolving(&Number(11), &mut []).unwrap(), [11, 0]);
+        assert_eq!(encode_evolving(&Number(11)).unwrap(), [11, 0]);
         assert_eq!(decode_evolving::<Number>(&[11, 0]).unwrap(), Number(11));
         assert_eq!(
             decode_evolving::<Number>(&[11, 3, 7, 1, 255]).unwrap(),
@@ -184,7 +177,7 @@ mod tests {
         let old = Request {
             reading: Number(11),
         };
-        let sent = encode_evolving(&old, &mut []).unwrap();
+        let sent = encode_evolving(&old).unwrap();
         let new: Request<Counter> = decode_evolving(&sent).unwrap();
         assert_eq!(
             new.reading,
@@ -200,7 +193,7 @@ mod tests {
                 previous: Some(11),
             },
         };
-        let sent = encode_evolving(&new, &mut [0; 3]).unwrap();
+        let sent = encode_evolving(&new).unwrap();
         assert_eq!(sent, [12, 3, 7, 1, 11, 0]);
         assert_eq!(
             decode_evolving::<Request<Number>>(&sent).unwrap(),

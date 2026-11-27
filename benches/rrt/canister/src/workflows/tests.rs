@@ -247,8 +247,8 @@ fn participant(host: &Host, ticket: &flow::CallTicket) -> Vec<u8> {
         #[cfg(not(feature = "tripwire-workload"))]
         return cdk_rsx_reactor::typed::encode_evolving(
             &wire::reactor::Response::new(Nat::from(total), request.caller(), None),
-            &mut [],
-        ).unwrap();
+        )
+        .unwrap();
     }
 }
 fn complete_child(host: &Host) {

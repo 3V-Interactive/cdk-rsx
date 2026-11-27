@@ -250,7 +250,7 @@ export function createPayloadCodec(metadata: unknown, registry: unknown = {}, ch
   dataObject(meta,['schema','bytes','nodes','depth']);
   if (!types || typeof types !== 'object' || Array.isArray(types)) return fail('value');
   for (const key of ['bytes','nodes','depth'] as const) {
-    if (!Number.isSafeInteger(meta[key]) || meta[key] < (key === 'bytes' ? 0 : 1)) return fail('value');
+    if (!Number.isSafeInteger(meta[key]) || meta[key] < 1) return fail('value');
   }
   const prepared = graph(meta.schema,types);
   // Metadata is one contract for the codec's lifetime. Freeze only reachable
@@ -279,15 +279,10 @@ export function createMethodCodec(metadata: unknown, types: unknown = {}, checks
     nodes:meta[name+'Nodes'],depth:meta[name+'Depth']},types,checks);
   const request = side('request'), response = side('response');
   Object.freeze(meta);
-  if (meta.evolution === true) {
-    if (!own(meta,'evolution') || meta.request.k !== 'extension-tuple' ||
-        meta.response.k !== 'extension-tuple' || meta.response.items.length !== 1 || meta.response.extensions.length !== 0)
-      return fail('value');
-    return {encodeRequest:request.encode,decodeRequest:request.decode,
-      encodeResponse:(value: unknown) => response.encode([value]),
-      decodeResponse:(bytes: Uint8Array) => (response.decode(bytes) as [unknown])[0]};
-  }
-  if ('evolution' in meta) return fail('value');
+  if ('evolution' in meta || meta.request.k !== 'extension-tuple' ||
+      meta.response.k !== 'extension-tuple' || meta.response.items.length !== 1 || meta.response.extensions.length !== 0)
+    return fail('value');
   return {encodeRequest:request.encode,decodeRequest:request.decode,
-    encodeResponse:response.encode,decodeResponse:response.decode};
+    encodeResponse:(value: unknown) => response.encode([value]),
+    decodeResponse:(bytes: Uint8Array) => (response.decode(bytes) as [unknown])[0]};
 }

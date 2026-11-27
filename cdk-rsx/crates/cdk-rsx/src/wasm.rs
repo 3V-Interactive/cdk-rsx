@@ -28,7 +28,7 @@ pub fn argument_with_limits<T: serde::de::DeserializeOwned>(limits: crate::wire:
 }
 
 #[doc(hidden)]
-pub fn __argument_evolving<T: for<'de> crate::wire::upstream::evolution::inline::Inline<'de>>(
+pub fn __argument_evolving<T: for<'de> crate::wire::upstream::evolution::Evolving<'de>>(
     limits: crate::wire::Limits,
 ) -> T {
     let len = cdk_rsx_sys::msg_arg_data_size();
@@ -47,13 +47,12 @@ pub fn __argument_evolving<T: for<'de> crate::wire::upstream::evolution::inline:
 }
 
 #[doc(hidden)]
-pub fn __reply_evolving<T: crate::wire::upstream::evolution::inline::Inline<'static>>(
-    value: T,
-    limits: crate::wire::Limits,
-    scratch: &mut [u8],
-) -> Result<(), crate::wire::Error> {
+pub fn __reply_evolving<T>(value: T, limits: crate::wire::Limits) -> Result<(), crate::wire::Error>
+where
+    T: crate::wire::upstream::evolution::inline::InlineMessage<'static>,
+{
     cdk_rsx_page_profile::scope_block!(cdk_rsx_page_profile::labels::WIRE_ENCODE, {
-        crate::wire::evolve::with_encoded_payload(value, limits, scratch, |bytes| {
+        crate::wire::evolve::with_encoded_payload(value, limits, |bytes| {
             crate::api::msg_reply(bytes)
         })
     })

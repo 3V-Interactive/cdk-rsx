@@ -60,7 +60,7 @@ pub(super) fn encode_request(request: Request) -> Result<Vec<u8>> {
             id: request.target.id,
         },
     };
-    encode_evolving(&payload, &mut [])
+    encode_evolving(&payload)
 }
 
 pub(super) fn decode_request(bytes: &[u8]) -> Option<Request> {
@@ -87,7 +87,7 @@ pub(super) fn encode_notice(notice: Notice) -> Result<Vec<u8>> {
         topic: notice.topic.into(),
         payload: notice.payload.into(),
     };
-    encode_evolving(&payload, &mut [])
+    encode_evolving(&payload)
 }
 
 pub(super) fn decode_notice(bytes: &[u8]) -> Option<Notice> {
@@ -168,7 +168,7 @@ mod tests {
         next.trace = Some(u64::MAX);
         next.topic.partition = Some(69);
         next.target.generation = Some(72);
-        let new = encode_evolving(&next, &mut [0; 64]).unwrap();
+        let new = encode_evolving(&next).unwrap();
         assert_eq!(decode_request(&new), Some(request));
     }
 
@@ -184,7 +184,7 @@ mod tests {
         let mut next = decode_evolving::<NextNotice>(&old).unwrap();
         assert_eq!(next.observed_at, None);
         next.observed_at = Some(17);
-        let mut new = encode_evolving(&next, &mut [0; 16]).unwrap();
+        let mut new = encode_evolving(&next).unwrap();
         assert_eq!(decode_notice(&new), Some(notice));
         new.pop();
         assert_eq!(decode_notice(&new), None);
