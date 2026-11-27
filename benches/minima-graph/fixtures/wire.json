@@ -1,7 +1,14 @@
 {
   "constructor": {
     "request": {
-      "k": "unit"
+      "extensions": [],
+      "items": [
+        {
+          "k": "unit"
+        }
+      ],
+      "k": "extension-tuple",
+      "projected": true
     },
     "requestAllocation": 67108864,
     "requestBytes": 2097152,
@@ -15,6 +22,7 @@
       "mode": "update",
       "name": "bfs_start",
       "request": {
+        "extensions": [],
         "items": [
           {
             "bits": 64,
@@ -39,14 +47,22 @@
             "k": "u"
           }
         ],
-        "k": "tuple"
+        "k": "extension-tuple",
+        "projected": true
       },
       "requestAllocation": 524288,
       "requestBytes": 65536,
       "requestDepth": 12,
       "requestNodes": 8192,
       "response": {
-        "k": "unit"
+        "extensions": [],
+        "items": [
+          {
+            "k": "unit"
+          }
+        ],
+        "k": "extension-tuple",
+        "projected": true
       },
       "responseAllocation": 1048576,
       "responseBytes": 32768,
@@ -57,6 +73,7 @@
       "mode": "update",
       "name": "bfs_step",
       "request": {
+        "extensions": [],
         "items": [
           {
             "bits": 32,
@@ -71,15 +88,23 @@
             "k": "u"
           }
         ],
-        "k": "tuple"
+        "k": "extension-tuple",
+        "projected": true
       },
       "requestAllocation": 524288,
       "requestBytes": 65536,
       "requestDepth": 12,
       "requestNodes": 8192,
       "response": {
-        "k": "ref",
-        "name": "Type0"
+        "extensions": [],
+        "items": [
+          {
+            "k": "ref",
+            "name": "Type0"
+          }
+        ],
+        "k": "extension-tuple",
+        "projected": true
       },
       "responseAllocation": 1048576,
       "responseBytes": 32768,
@@ -90,6 +115,7 @@
       "mode": "update",
       "name": "freeze",
       "request": {
+        "extensions": [],
         "items": [
           {
             "bits": 64,
@@ -109,15 +135,23 @@
             "k": "bool"
           }
         ],
-        "k": "tuple"
+        "k": "extension-tuple",
+        "projected": true
       },
       "requestAllocation": 67108864,
       "requestBytes": 2097152,
       "requestDepth": 12,
       "requestNodes": 1048576,
       "response": {
-        "k": "ref",
-        "name": "Type3"
+        "extensions": [],
+        "items": [
+          {
+            "k": "ref",
+            "name": "Type3"
+          }
+        ],
+        "k": "extension-tuple",
+        "projected": true
       },
       "responseAllocation": 1048576,
       "responseBytes": 32768,
@@ -128,6 +162,7 @@
       "mode": "update",
       "name": "grow",
       "request": {
+        "extensions": [],
         "items": [
           {
             "bits": 64,
@@ -137,15 +172,23 @@
             "k": "bool"
           }
         ],
-        "k": "tuple"
+        "k": "extension-tuple",
+        "projected": true
       },
       "requestAllocation": 524288,
       "requestBytes": 65536,
       "requestDepth": 12,
       "requestNodes": 8192,
       "response": {
-        "k": "ref",
-        "name": "Type3"
+        "extensions": [],
+        "items": [
+          {
+            "k": "ref",
+            "name": "Type3"
+          }
+        ],
+        "k": "extension-tuple",
+        "projected": true
       },
       "responseAllocation": 1048576,
       "responseBytes": 32768,
@@ -156,6 +199,7 @@
       "mode": "update",
       "name": "intersection",
       "request": {
+        "extensions": [],
         "items": [
           {
             "bits": 64,
@@ -180,15 +224,23 @@
             "k": "u"
           }
         ],
-        "k": "tuple"
+        "k": "extension-tuple",
+        "projected": true
       },
       "requestAllocation": 524288,
       "requestBytes": 65536,
       "requestDepth": 12,
       "requestNodes": 8192,
       "response": {
-        "k": "ref",
-        "name": "Type4"
+        "extensions": [],
+        "items": [
+          {
+            "k": "ref",
+            "name": "Type4"
+          }
+        ],
+        "k": "extension-tuple",
+        "projected": true
       },
       "responseAllocation": 1048576,
       "responseBytes": 32768,
@@ -199,6 +251,7 @@
       "mode": "update",
       "name": "lookup",
       "request": {
+        "extensions": [],
         "items": [
           {
             "item": {
@@ -208,15 +261,23 @@
             "k": "list"
           }
         ],
-        "k": "tuple"
+        "k": "extension-tuple",
+        "projected": true
       },
       "requestAllocation": 524288,
       "requestBytes": 65536,
       "requestDepth": 12,
       "requestNodes": 8192,
       "response": {
-        "k": "ref",
-        "name": "Type6"
+        "extensions": [],
+        "items": [
+          {
+            "k": "ref",
+            "name": "Type6"
+          }
+        ],
+        "k": "extension-tuple",
+        "projected": true
       },
       "responseAllocation": 1048576,
       "responseBytes": 32768,
@@ -227,6 +288,7 @@
       "mode": "update",
       "name": "mutate",
       "request": {
+        "extensions": [],
         "items": [
           {
             "item": {
@@ -239,15 +301,23 @@
             "k": "bool"
           }
         ],
-        "k": "tuple"
+        "k": "extension-tuple",
+        "projected": true
       },
       "requestAllocation": 524288,
       "requestBytes": 65536,
       "requestDepth": 12,
       "requestNodes": 8192,
       "response": {
-        "k": "ref",
-        "name": "Type8"
+        "extensions": [],
+        "items": [
+          {
+            "k": "ref",
+            "name": "Type8"
+          }
+        ],
+        "k": "extension-tuple",
+        "projected": true
       },
       "responseAllocation": 1048576,
       "responseBytes": 32768,
@@ -258,6 +328,7 @@
       "mode": "update",
       "name": "neighbors",
       "request": {
+        "extensions": [],
         "items": [
           {
             "bits": 64,
@@ -285,33 +356,51 @@
             "k": "u"
           }
         ],
-        "k": "tuple"
+        "k": "extension-tuple",
+        "projected": true
       },
       "requestAllocation": 524288,
       "requestBytes": 65536,
       "requestDepth": 12,
       "requestNodes": 8192,
       "response": {
-        "k": "ref",
-        "name": "Type10"
+        "extensions": [],
+        "items": [
+          {
+            "k": "ref",
+            "name": "Type10"
+          }
+        ],
+        "k": "extension-tuple",
+        "projected": true
       },
       "responseAllocation": 1048576,
       "responseBytes": 32768,
       "responseDepth": 12,
-      "responseNodes": 32768
+      "responseNodes": 32865
     },
     {
       "mode": "update",
       "name": "noop",
       "request": {
-        "k": "unit"
+        "extensions": [],
+        "items": [],
+        "k": "extension-tuple",
+        "projected": true
       },
       "requestAllocation": 524288,
       "requestBytes": 65536,
       "requestDepth": 12,
       "requestNodes": 8192,
       "response": {
-        "k": "unit"
+        "extensions": [],
+        "items": [
+          {
+            "k": "unit"
+          }
+        ],
+        "k": "extension-tuple",
+        "projected": true
       },
       "responseAllocation": 1048576,
       "responseBytes": 32768,
@@ -322,6 +411,7 @@
       "mode": "update",
       "name": "reset",
       "request": {
+        "extensions": [],
         "items": [
           {
             "bits": 8,
@@ -338,15 +428,23 @@
             "k": "bool"
           }
         ],
-        "k": "tuple"
+        "k": "extension-tuple",
+        "projected": true
       },
       "requestAllocation": 524288,
       "requestBytes": 65536,
       "requestDepth": 12,
       "requestNodes": 8192,
       "response": {
-        "k": "ref",
-        "name": "Type3"
+        "extensions": [],
+        "items": [
+          {
+            "k": "ref",
+            "name": "Type3"
+          }
+        ],
+        "k": "extension-tuple",
+        "projected": true
       },
       "responseAllocation": 1048576,
       "responseBytes": 32768,
@@ -357,6 +455,7 @@
       "mode": "update",
       "name": "scan",
       "request": {
+        "extensions": [],
         "items": [
           {
             "item": {
@@ -380,15 +479,23 @@
             "k": "u"
           }
         ],
-        "k": "tuple"
+        "k": "extension-tuple",
+        "projected": true
       },
       "requestAllocation": 524288,
       "requestBytes": 65536,
       "requestDepth": 12,
       "requestNodes": 8192,
       "response": {
-        "k": "ref",
-        "name": "Type12"
+        "extensions": [],
+        "items": [
+          {
+            "k": "ref",
+            "name": "Type12"
+          }
+        ],
+        "k": "extension-tuple",
+        "projected": true
       },
       "responseAllocation": 1048576,
       "responseBytes": 32768,
@@ -399,15 +506,25 @@
       "mode": "query",
       "name": "status",
       "request": {
-        "k": "unit"
+        "extensions": [],
+        "items": [],
+        "k": "extension-tuple",
+        "projected": true
       },
       "requestAllocation": 524288,
       "requestBytes": 65536,
       "requestDepth": 12,
       "requestNodes": 8192,
       "response": {
-        "k": "ref",
-        "name": "Type3"
+        "extensions": [],
+        "items": [
+          {
+            "k": "ref",
+            "name": "Type3"
+          }
+        ],
+        "k": "extension-tuple",
+        "projected": true
       },
       "responseAllocation": 1048576,
       "responseBytes": 32768,

@@ -555,7 +555,11 @@ mod tests {
             105
         ];
         let query = (items.clone(), 32u8, 160u16, 7u8, true, 1u8);
-        let bytes = cdk_rsx::wire::encode(&query, crate::RADIX_REQUEST).unwrap();
+        let producer = cdk_rsx::wire::Limits {
+            nodes: 8 * (105 * 200 + 9),
+            ..crate::RADIX_REQUEST
+        };
+        let bytes = cdk_rsx::wire::encode(&query, producer).unwrap();
         let (decoded, _, _, _, _, _): (Vec<FreshSchnorrItem>, u8, u16, u8, bool, u8) =
             cdk_rsx::wire::decode(&bytes, crate::RADIX_REQUEST).unwrap();
         assert_eq!(decoded.len(), 105);
@@ -566,7 +570,7 @@ mod tests {
             160u16,
             7u8,
         );
-        let bytes = cdk_rsx::wire::encode(&update, crate::RADIX_REQUEST).unwrap();
+        let bytes = cdk_rsx::wire::encode(&update, producer).unwrap();
         let (_, proof, _, _, _): (Vec<FreshSchnorrItem>, ByteBuf, u8, u16, u8) =
             cdk_rsx::wire::decode(&bytes, crate::RADIX_REQUEST).unwrap();
         assert_eq!(proof.len(), 2052);
@@ -575,10 +579,41 @@ mod tests {
         reply.item_errors = vec![255; 105];
         reply.rejected_indices = vec![u16::MAX; 105];
         reply.proof = proof;
-        let bytes = cdk_rsx::wire::encode(&reply, crate::RADIX_RESPONSE).unwrap();
-        let decoded: RadixQueryReport =
-            cdk_rsx::wire::decode(&bytes, crate::RADIX_RESPONSE).unwrap();
+        use cdk_rsx::wire::{self, evolve::Fixed};
+
+        #[derive(wire::upstream::Wire)]
+        #[wire(crate = "::cdk_rsx::wire::upstream")]
+        struct Reply(Fixed<RadixQueryReport>);
+
+        let bytes = wire::evolve::with_encoded_payload(
+            Reply(Fixed(reply)),
+            crate::RADIX_QUERY_RESPONSE,
+            <[u8]>::to_vec,
+        )
+        .unwrap();
+        let Reply(Fixed(decoded)) =
+            wire::evolve::decode_payload(&bytes, crate::RADIX_QUERY_RESPONSE).unwrap();
         assert_eq!(decoded.accepted.len(), 105);
+
+        #[derive(wire::upstream::Wire)]
+        #[wire(crate = "::cdk_rsx::wire::upstream")]
+        struct PackedReply(Fixed<crate::api::PackedRadixQueryReport>);
+
+        let mut packed = super::packed::query(&[], 8, 160, 7, true, 0);
+        packed.accepted = ByteBuf::from(vec![255; 100 * 192]);
+        packed.proof = ByteBuf::from(vec![255; 3976]);
+        packed.item_errors = vec![255; 105];
+        packed.rejected_indices = vec![u16::MAX; 5];
+        let bytes = wire::evolve::with_encoded_payload(
+            PackedReply(Fixed(packed)),
+            crate::PACKED_QUERY_RESPONSE,
+            <[u8]>::to_vec,
+        )
+        .unwrap();
+        let PackedReply(Fixed(decoded)) =
+            wire::evolve::decode_payload(&bytes, crate::PACKED_QUERY_RESPONSE).unwrap();
+        assert_eq!(decoded.accepted.len(), 100 * 192);
+        assert_eq!(decoded.proof.len(), 3976);
     }
     #[test]
     fn fresh_checkpoint_query_and_update_keep_all_records_and_full_checks() {

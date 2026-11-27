@@ -30,8 +30,8 @@ const record = {k: 'record', fields: [{name: 'public_x', value: fixed32}, {name:
   ...['public_y', 'nonce_y'].map(name => ({name, value: {k: 'option', item: fixed32}}))]};
 const iface = {format: 'cdk-rsx-wire-v1', encoding: 'postcard', constructor: null, types: {}, methods:
   Object.entries(CHECKPOINT_TRANSPORTS).map(([transport, names]) => ({name: names.update, mode: 'update',
-    request: {k: 'tuple', items: [transport === 'packed' ? bytes : {k: 'list', item: record}, bytes, u8, u16, u8]},
-    response: {k: 'unit'}, requestBytes: 32768, requestAllocation: transport === 'packed' ? 262144 : 4194304,
+    request: {k: 'extension-tuple', projected: true, items: [transport === 'packed' ? bytes : {k: 'list', item: record}, bytes, u8, u16, u8], extensions: []},
+    response: {k: 'extension-tuple', projected: true, items: [{k: 'unit'}], extensions: []}, requestBytes: 32768, requestAllocation: transport === 'packed' ? 262144 : 4194304,
     requestNodes: transport === 'packed' ? 512 : 84032, requestDepth: transport === 'packed' ? 8 : 16,
     responseBytes: 32768, responseAllocation: 262144, responseNodes: 4096, responseDepth: 16}))};
 const plan = buildSecurityPlan();

@@ -1,69 +1,58 @@
 //! Transient views of one receive argument. Nothing here owns payload storage.
-use super::{Batch, Frame, Outcome, Payload, Priority};
+use super::{Batch, FRAME_BASE_BYTES, Frame, Outcome, Payload, Priority};
 use cdk_rsx::Principal;
-use serde::{Deserialize, Serialize};
 
 /// A bounded decoded receive packet. Borrowed fields remain valid only while
 /// the caller owns its argument buffer. Queues store copied immutable owners.
-#[derive(Debug, Serialize, Deserialize)]
+#[derive(Debug)]
 pub struct BatchRef<'a> {
     pub(crate) version: u32,
-    #[serde(borrow)]
     pub(crate) segments: Vec<SegmentRef<'a>>,
 }
-#[derive(Debug, Serialize, Deserialize)]
+#[derive(Debug)]
 pub(crate) struct SegmentRef<'a> {
     pub priority: Priority,
-    #[serde(borrow)]
     pub frames: Vec<FrameRef<'a>>,
 }
-#[derive(Clone, Copy, Debug, Serialize, Deserialize)]
+#[derive(Clone, Copy, Debug)]
 pub(crate) struct OriginRef<'a> {
     pub caller: Principal,
     pub issuer: Principal,
-    #[serde(borrow, with = "cdk_rsx::wire::bytes")]
     pub operation: &'a [u8],
 }
-#[derive(Clone, Copy, Debug, Serialize, Deserialize)]
+#[derive(Clone, Copy, Debug)]
 pub(crate) enum OutcomeRef<'a> {
-    Reply(#[serde(borrow, with = "cdk_rsx::wire::bytes")] &'a [u8]),
+    Reply(&'a [u8]),
     Expired,
 }
-#[derive(Clone, Copy, Debug, Serialize, Deserialize)]
+#[derive(Clone, Copy, Debug)]
 pub(crate) enum PayloadRef<'a> {
     Request {
-        #[serde(borrow)]
         origin: OriginRef<'a>,
         id: u64,
         route: &'a str,
-        #[serde(borrow, with = "cdk_rsx::wire::bytes")]
         body: &'a [u8],
         expires_at: Option<u64>,
     },
     Response {
         id: u64,
         route: &'a str,
-        #[serde(borrow)]
         outcome: OutcomeRef<'a>,
     },
     Notify {
-        #[serde(borrow)]
         origin: OriginRef<'a>,
         route: &'a str,
-        #[serde(borrow, with = "cdk_rsx::wire::bytes")]
         body: &'a [u8],
     },
     Event {
         id: u64,
-        #[serde(borrow, with = "cdk_rsx::wire::bytes")]
         body: &'a [u8],
     },
 }
-#[derive(Clone, Copy, Debug, Serialize, Deserialize)]
+#[derive(Clone, Copy, Debug)]
 pub(crate) struct FrameRef<'a> {
     pub sequence: u64,
     pub required_reader: u32,
-    #[serde(borrow)]
     pub payload: PayloadRef<'a>,
 }
 impl FrameRef<'_> {
@@ -89,7 +78,7 @@ impl FrameRef<'_> {
             }
             PayloadRef::Event { body, .. } => body.len(),
         };
-        512 + size as u64
+        FRAME_BASE_BYTES + size as u64
     }
 }
 
@@ -164,7 +153,14 @@ impl<'a> From<&'a Frame> for FrameRef<'a> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::wire::{Origin, Outcome, PAYLOAD_LIMITS, RECEIVE_METHOD_ID, Segment, WIRE_VERSION};
+    use crate::{
+        SharedBatch,
+        wire::{Origin, Outcome, PAYLOAD_LIMITS, RECEIVE_METHOD_ID, Segment, WIRE_VERSION, peer},
+    };
+    use cdk_rsx::wire::upstream::{
+        Direction, Error,
+        evolution::{ExtensionsWriter, Projected, encode_projected_into},
+    };
     fn batch() -> Batch {
         let origin = Origin {
             caller: Principal::from_slice(&[1]),
@@ -235,13 +231,8 @@ mod tests {
     #[test]
     fn every_payload_matches_producer_bytes_and_borrows_only_the_argument() {
         let owned = batch();
-        let raw = cdk_rsx::wire::encode_request(RECEIVE_METHOD_ID, &owned, PAYLOAD_LIMITS).unwrap();
-        let borrowed: BatchRef<'_> =
-            cdk_rsx::wire::decode_request(RECEIVE_METHOD_ID, &raw, PAYLOAD_LIMITS).unwrap();
-        assert_eq!(
-            cdk_rsx::wire::encode_request(RECEIVE_METHOD_ID, &borrowed, PAYLOAD_LIMITS).unwrap(),
-            raw
-        );
+        let raw = peer::encode_receive_batch(&SharedBatch::from(owned.clone())).unwrap();
+        let borrowed = peer::decode_receive_batch(&raw).unwrap();
         for (reference, owned) in borrowed.segments[0]
             .frames
             .iter()
@@ -273,52 +264,32 @@ mod tests {
                 PayloadRef::Event { body, .. } => within(&raw, body),
             }
         }
-        assert_eq!(
-            cdk_rsx::wire::encode_request(
-                RECEIVE_METHOD_ID,
-                &BatchRef::from(&owned),
-                PAYLOAD_LIMITS
-            )
-            .unwrap(),
-            raw
-        );
     }
     #[test]
     fn borrowed_batch_still_rejects_framing_truncation_trailing_and_zero_budgets() {
-        let raw =
-            cdk_rsx::wire::encode_request(RECEIVE_METHOD_ID, &batch(), PAYLOAD_LIMITS).unwrap();
+        let raw = peer::encode_receive_batch(&SharedBatch::from(batch())).unwrap();
         assert!(
-            cdk_rsx::wire::decode_response::<BatchRef<'_>>(RECEIVE_METHOD_ID, &raw, PAYLOAD_LIMITS)
-                .is_err()
+            peer::decode_batch(
+                &raw,
+                peer::frame(RECEIVE_METHOD_ID, Direction::Response),
+                PAYLOAD_LIMITS
+            )
+            .is_err()
         );
         assert!(
-            cdk_rsx::wire::decode_request::<BatchRef<'_>>(
-                RECEIVE_METHOD_ID + 1,
+            peer::decode_batch(
                 &raw,
+                peer::frame(RECEIVE_METHOD_ID + 1, Direction::Request),
                 PAYLOAD_LIMITS
             )
             .is_err()
         );
         for end in [0, 10, 11, raw.len() - 1] {
-            assert!(
-                cdk_rsx::wire::decode_request::<BatchRef<'_>>(
-                    RECEIVE_METHOD_ID,
-                    &raw[..end],
-                    PAYLOAD_LIMITS
-                )
-                .is_err()
-            );
+            assert!(peer::decode_receive_batch(&raw[..end]).is_err());
         }
         let mut trailing = raw.clone();
         trailing.push(0);
-        assert!(
-            cdk_rsx::wire::decode_request::<BatchRef<'_>>(
-                RECEIVE_METHOD_ID,
-                &trailing,
-                PAYLOAD_LIMITS
-            )
-            .is_err()
-        );
+        assert!(peer::decode_receive_batch(&trailing).is_err());
         for refused in [
             cdk_rsx::wire::Limits {
                 allocation: 0,
@@ -334,9 +305,201 @@ mod tests {
             },
         ] {
             assert!(
-                cdk_rsx::wire::decode_request::<BatchRef<'_>>(RECEIVE_METHOD_ID, &raw, refused)
-                    .is_err()
+                peer::decode_batch(
+                    &raw,
+                    peer::frame(RECEIVE_METHOD_ID, Direction::Request),
+                    refused
+                )
+                .is_err()
             );
+        }
+    }
+
+    #[test]
+    fn nested_peer_extensions_are_skipped_and_all_extents_are_checked() {
+        use crate::wire::payload::{OriginRecord, REQUEST, RequestRecord};
+        use cdk_rsx::wire::upstream::evolution::{
+            Extensions, OpaqueOpen, WriteContext, decode_projected,
+        };
+
+        fn field<'a>(context: &WriteContext<'_>, output: &'a mut [u8], id: u32) -> Extensions<'a> {
+            let mut writer = ExtensionsWriter::new(output);
+            writer.push(context, id, &(id as u8 + 56)).unwrap();
+            writer.finish()
+        }
+
+        let mut packet_fields = [0; 16];
+        let mut segment_fields = [0; 16];
+        let mut frame_fields = [0; 16];
+        let mut request_fields = [0; 16];
+        let mut origin_fields = [0; 16];
+        let mut scratch = [0; 128];
+        let mut bytes = Vec::new();
+        encode_projected_into(
+            &mut bytes,
+            peer::frame(RECEIVE_METHOD_ID, Direction::Request),
+            PAYLOAD_LIMITS,
+            |context| {
+                let segment_ctx = context.child().child();
+                let frame_ctx = segment_ctx.child().child();
+                let payload_ctx = frame_ctx.child();
+                let request_ctx = payload_ctx.child().child();
+                let request = RequestRecord {
+                    origin: OriginRecord {
+                        caller: Principal::from_slice(&[1]),
+                        issuer: Principal::from_slice(&[2]),
+                        operation: &[3, 4],
+                        extensions: field(&request_ctx.child(), &mut origin_fields, 45),
+                    },
+                    id: 7,
+                    route: "work",
+                    body: &[0, 255, 1],
+                    expires_at: None,
+                    extensions: field(&request_ctx, &mut request_fields, 44),
+                };
+                let payload = OpaqueOpen::write(&payload_ctx, REQUEST, &request, &mut scratch)?;
+                let frame = (
+                    1u64,
+                    1u32,
+                    payload,
+                    field(&frame_ctx, &mut frame_fields, 43),
+                );
+                let segment = (
+                    Priority::Interactive,
+                    vec![frame],
+                    field(&segment_ctx, &mut segment_fields, 42),
+                );
+                Ok(Projected::new(
+                    (WIRE_VERSION, vec![segment]),
+                    field(context, &mut packet_fields, 41),
+                ))
+            },
+        )
+        .unwrap();
+        let borrowed = peer::decode_receive_batch(&bytes).unwrap();
+        assert_eq!(borrowed.segments[0].frames.len(), 1);
+        let PayloadRef::Request {
+            origin,
+            route,
+            body,
+            ..
+        } = borrowed.segments[0].frames[0].payload
+        else {
+            panic!("expected request");
+        };
+        assert_eq!(body, [0, 255, 1]);
+        within(&bytes, origin.operation);
+        within(&bytes, route.as_bytes());
+        within(&bytes, body);
+
+        // A newer reader knows the optional request field at ID 44.
+        let read_hint = |input: &[u8]| {
+            decode_projected(
+                input,
+                peer::frame(RECEIVE_METHOD_ID, Direction::Request),
+                PAYLOAD_LIMITS,
+                |packet: Projected<'_, peer::BatchRecord<'_>>, context| {
+                    let payload = packet.core.segments[0].frames[0].payload;
+                    let payload_context = context.child().child().child().child().child();
+                    payload
+                        .visit(&payload_context, |id, field| {
+                            assert_eq!(id, REQUEST);
+                            field.project(|request: RequestRecord<'_>, context| {
+                                let mut hint = None;
+                                request.extensions.visit(context, |id, field| {
+                                    if id == 44 {
+                                        hint = Some(field.decode::<u8>()?);
+                                    }
+                                    Ok(())
+                                })?;
+                                Ok(hint)
+                            })
+                        })
+                        .map(Option::flatten)
+                },
+            )
+        };
+        let old = peer::encode_receive_batch(&SharedBatch::from(batch())).unwrap();
+        assert_eq!(read_hint(&old), Ok(None));
+        assert_eq!(read_hint(&bytes), Ok(Some(100)));
+
+        for id in 41..=45u8 {
+            let span = [3, id, 1, id + 56];
+            let start = bytes
+                .windows(span.len())
+                .position(|part| part == span)
+                .unwrap();
+            let mut malformed = bytes.clone();
+            malformed[start + 2] = 2;
+            assert!(matches!(
+                peer::decode_receive_batch(&malformed),
+                Err(Error::Malformed)
+            ));
+        }
+    }
+
+    #[test]
+    fn unknown_required_cases_reject_and_do_not_hide_malformed_known_siblings() {
+        use crate::wire::payload::{EVENT, RESPONSE, ResponseRecord};
+        use cdk_rsx::wire::upstream::evolution::{Extensions, OpaqueOpen};
+
+        for (unknown, malformed_case) in [
+            (OpaqueOpen::absent(), true),
+            (OpaqueOpen::unit(127).unwrap(), false),
+        ] {
+            for unknown_outcome in [false, true] {
+                for malformed_sibling in [false, true] {
+                    let (mut response_scratch, mut event_scratch) = ([0; 64], [0; 64]);
+                    let mut bytes = Vec::new();
+                    encode_projected_into(
+                        &mut bytes,
+                        peer::frame(RECEIVE_METHOD_ID, Direction::Request),
+                        PAYLOAD_LIMITS,
+                        |context| {
+                            let payload_ctx = context.child().child().child().child().child();
+                            let first = if unknown_outcome {
+                                let response = ResponseRecord {
+                                    id: 1,
+                                    route: "work",
+                                    outcome: unknown,
+                                    extensions: Extensions::empty(),
+                                };
+                                OpaqueOpen::write(
+                                    &payload_ctx,
+                                    RESPONSE,
+                                    &response,
+                                    &mut response_scratch,
+                                )?
+                            } else {
+                                unknown
+                            };
+                            let mut frames = vec![(1u64, 1u32, first, Extensions::empty())];
+                            if malformed_sibling {
+                                let malformed = OpaqueOpen::write(
+                                    &payload_ctx,
+                                    EVENT,
+                                    &17u8,
+                                    &mut event_scratch,
+                                )?;
+                                frames.push((2, 1, malformed, Extensions::empty()));
+                            }
+                            Ok(Projected::empty((
+                                WIRE_VERSION,
+                                vec![(Priority::Interactive, frames, Extensions::empty())],
+                            )))
+                        },
+                    )
+                    .unwrap();
+                    let expected = if malformed_sibling || malformed_case {
+                        Error::Malformed
+                    } else {
+                        Error::Incompatible
+                    };
+                    assert!(
+                        matches!(peer::decode_receive_batch(&bytes), Err(error) if error == expected)
+                    );
+                }
+            }
         }
     }
 }

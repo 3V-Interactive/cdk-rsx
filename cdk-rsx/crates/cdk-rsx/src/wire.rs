@@ -3,7 +3,8 @@
 
 use cdk_rsx_page_profile::scope_block;
 pub use cdk_rsx_wire::{
-    DEFAULT_LIMITS, Error, Int, Limits, Nat, WIRE_POLICY, assert_limits, bytes,
+    DEFAULT_LIMITS, Error, Int, LimitKind, Limits, Nat, WIRE_POLICY, assert_limits, bytes, evolve,
+    upstream,
 };
 #[cfg(not(target_family = "wasm"))]
 pub use cdk_rsx_wire::{Registry, Schema, WireBytesType, WireType, bytes_schema, serde_json};

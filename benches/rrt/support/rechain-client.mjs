@@ -2,11 +2,11 @@ import assert from 'node:assert/strict';
 import {blake3} from '@noble/hashes/blake3';
 import {execFileSync} from 'node:child_process';
 import {isAbsolute} from 'node:path';
-import {createMethodCodec} from '../../../tests/pocketic/wire-runtime.mjs';
+import {createPayloadCodec} from '../../../tests/pocketic/wire-runtime.mjs';
 import {Cbor, Certificate, lookup_path, lookupResultToBuffer, reconstruct} from '@icp-sdk/core/agent';
 
 export const formatV3 = {
-  version: 3n, payload_encoding: 'ic-wire', payload_profile: 'native-0.4', block_hash: 'blake3-header-body-v3',
+  version: 3n, payload_encoding: 'ic-wire', payload_profile: 'sparse-1', block_hash: 'blake3-header-body-v3',
 };
 
 export function queryOk(result) {
@@ -54,7 +54,8 @@ export function bindRechainInterface(actor, iface, manifest, tripwireHeader=null
   assert.equal(iface.format, 'cdk-rsx-wire-v1');
   const method = iface.methods.find(item => item.name === 'get_blocks');
   assert.ok(method, 'Generated get_blocks contract required');
-  const result = shape(method.response, iface.types);
+  const response = method.response.items[0];
+  const result = shape(response, iface.types);
   assert.equal(result.k, 'result');
   const blocks = shape(field(result.ok, 'blocks', iface.types), iface.types);
   assert.equal(blocks.k, 'list');
@@ -70,17 +71,18 @@ export function bindRechainInterface(actor, iface, manifest, tripwireHeader=null
   } else {
     assert.equal(tripwireHeader, null);
     const header = field(readBlock, 'header', iface.types);
-const codec = createMethodCodec({request: header, response: {k:'unit'},
-  requestBytes: 16_384, requestNodes: 16_384, requestDepth: 32,
-  responseBytes: 1, responseNodes: 1, responseDepth: 1}, iface.types);
-encodeHeader = value => {
-  const context = value.context, contract = context.contract;
-  return codec.encodeRequest({...value, read_policy: Uint8Array.from(value.read_policy), context: {...context,
-    source: context.source?.toUint8Array ? context.source.toUint8Array() : Uint8Array.from(context.source),
-    genesis: Array.from(context.genesis), phash: context.phash === null ? null : {some: Array.from(context.phash.some)},
-    contract: {...contract, schema_id: Array.from(contract.schema_id), record_hook_id: Array.from(contract.record_hook_id),
-      read_hook_id: Array.from(contract.read_hook_id)}}});
-};
+    const codec = createPayloadCodec({schema:{k:'extension-tuple',items:[header],extensions:[]},
+      bytes:16_384, nodes:16_384, depth:32}, iface.types);
+    encodeHeader = value => {
+      const context = value.context, contract = context.contract;
+      const projected = codec.encode([{...value, read_policy: Uint8Array.from(value.read_policy), context: {...context,
+        source: context.source?.toUint8Array ? context.source.toUint8Array() : Uint8Array.from(context.source),
+        genesis: Array.from(context.genesis), phash: context.phash === null ? null : {some: Array.from(context.phash.some)},
+        contract: {...contract, schema_id: Array.from(contract.schema_id), record_hook_id: Array.from(contract.record_hook_id),
+          read_hook_id: Array.from(contract.read_hook_id)}}}]);
+      assert.equal(projected.at(-1), 0, 'V3 header has an empty message extension block');
+      return projected.subarray(0, -1);
+    };
   }
   binding = {format: profile.format, encodeHeader,
     hash: block => { exactFields(block, ['disclosure', 'header', 'payload_commitment']); return hashV3Block(block, encodeHeader); },

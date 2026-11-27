@@ -7,11 +7,10 @@ touched. It is a source map, without per-call cost claims. Use
 installed artifact; [runtime memory](runtime-memory.md) defines allocation and
 control placement.
 
-Wire endpoints use the published `ic-wire =0.7.21` codec; explicit Tripwire
-endpoints follow the scoped source path below. Earlier measured baselines remain
-historical evidence for their pinned SDK and codec revisions; their instruction
-and page costs do not describe this implementation. No current codec cost is
-asserted here.
+Typed query and update methods use sparse tuple roots for requests and replies.
+The IC method name routes these payloads. Measured costs belong to the exact SDK
+sources and pinned Wire revision recorded in the benchmark receipts. Explicit
+Tripwire endpoints follow the scoped source path below.
 
 [Persistence qualification](compatibility.md) resolves SDK implementation
 identities during the build. Its compiler-emitted inventory stays in Wasm custom
@@ -19,6 +18,12 @@ sections, outside initialized heap data; ordinary calls neither read a registry
 nor hash source files. Upgrade admission keeps its compiled contract comparison.
 
 ## One synchronous call, from entry to reply
+
+The bounded IC argument copy hands bytes to the generated Wire projection. The
+request and reply tuples each have an extension block. Use `#[evolve]` on an argument or the `evolve_reply` method option to
+project a nested Wire declaration. The other tuple fields use their Serde
+layouts inside those roots. Wire manages temporary storage for reply extensions
+under the response allowance. The generated reply first tries stack output.
 
 1. The [endpoint macro](../cdk-rsx/crates/cdk-rsx-macros/src/export.rs) enters an
    update or query executor context, runs declared guards and invokes the handler.
@@ -30,7 +35,7 @@ nor hash source files. Upgrade admission keeps its compiled contract comparison.
 
 2. [Argument handling](../cdk-rsx/crates/cdk-rsx/src/wasm.rs) checks the request's
    byte allowance before copying IC argument bytes, then decodes the declared
-   parameter tuple with the published native codec under Wire's allocation,
+   parameter tuple with the bounded codec under Wire's allocation,
    node and depth limits. Small requests
    use [scoped scratch](../cdk-rsx/crates/cdk-rsx/src/memory.rs); larger requests use
    ordinary runtime backing. The [Wire wrappers](../cdk-rsx/crates/cdk-rsx/src/wire.rs)
@@ -156,10 +161,10 @@ nor hash source files. Upgrade admission keeps its compiled contract comparison.
 
 7. For Wire methods, [reply handling](../cdk-rsx/crates/cdk-rsx/src/wasm.rs)
    encodes the declared return value under the response budget before appending
-   bytes and replying. The upstream encoder measures its bounded size, then
-   writes the encoding; allocation admission also charges visited input values.
-   Scratch output avoids a codec output allocation when it fits but retains
-   both passes and the configured allocation allowance. Raw and Tripwire methods
+   bytes and replying. The upstream encoder tries writing into a stack
+   output buffer for short replies. A larger reply uses the owned encoder, which
+   measures the size before writing under the same traversal allowance.
+   Allocation admission charges visited input values in either destination. Raw and Tripwire methods
    instead pass the returned `AsRef<[u8]>` prefix to
    [the raw reply call](../cdk-rsx/crates/cdk-rsx/src/api.rs), without a codec pass.
    Result destruction, temporary buffer release and executor-context removal
@@ -169,6 +174,22 @@ nor hash source files. Upgrade admission keeps its compiled contract comparison.
 The precise instructions and memory regions depend on target, generated code,
 record layout, allocation history and request shape. The sequence above does not
 assign a fixed charge to any stage.
+
+## Reactor peer calls
+
+The raw Reactor receive method copies the bounded IC argument, then projects
+the [peer frame and its open payload cases](../cdk-rsx/crates/cdk-rsx-reactor/src/wire/peer.rs)
+under one Wire budget. The decoded route, operation, and body slices borrow
+the argument until Reactor retains the accepted prefix. Known fields and
+extension extents are validated before the receive core changes delivery state.
+The acknowledgement encodes stable decision tags and sparse prefix records.
+
+On send, Reactor stages each case in reusable scratch and writes it to the
+bounded batch output. Nested reply cases require their own staged extent.
+Typed route dispatch decodes and encodes the DTO's
+[evolution projection](../cdk-rsx/crates/cdk-rsx-reactor/src/typed.rs).
+The exact heap-page and instruction measurements belong to the installed
+Heavy16 artifact and its complete trace.
 
 ## Placement and page attribution
 

@@ -1077,6 +1077,7 @@ fn wire_frame_checks_method_direction_and_exact_consumption() -> Result<()> {
 }
 
 #[test]
+#[cfg(not(feature = "tripwire"))]
 fn maximum_wire_envelope_and_1024_frames_use_the_actual_sdk_decoder() -> Result<()> {
     let a = principal(1);
     let mut f = frame(a, 1, 1);
@@ -1087,19 +1088,17 @@ fn maximum_wire_envelope_and_1024_frames_use_the_actual_sdk_decoder() -> Result<
     };
     let saved = packet(Priority::Interactive, vec![f]);
     let shared = SharedBatch::from(saved.clone());
-    let bytes = cdk_rsx::wire::encode_request(RECEIVE_METHOD_ID, &shared, PAYLOAD_LIMITS).unwrap();
+    let bytes = encode_receive_batch(&shared).unwrap();
     assert!(bytes.len() > 1_899_000 && bytes.len() < 2_000_000);
-    let decoded: Batch =
-        cdk_rsx::wire::decode_request(RECEIVE_METHOD_ID, &bytes, PAYLOAD_LIMITS).unwrap();
+    let decoded = peer::decode_receive_batch(&bytes).unwrap();
     assert_eq!(decoded.segments[0].frames.len(), 1);
     let saved = packet(
         Priority::Interactive,
         (1..=1024).map(|n| frame(a, n, 1)).collect(),
     );
     let shared = SharedBatch::from(saved.clone());
-    let bytes = cdk_rsx::wire::encode_request(RECEIVE_METHOD_ID, &shared, PAYLOAD_LIMITS).unwrap();
-    let decoded: Batch =
-        cdk_rsx::wire::decode_request(RECEIVE_METHOD_ID, &bytes, PAYLOAD_LIMITS).unwrap();
+    let bytes = encode_receive_batch(&shared).unwrap();
+    let decoded = peer::decode_receive_batch(&bytes).unwrap();
     assert_eq!(decoded.segments[0].frames.len(), 1024);
     Ok(())
 }
@@ -1443,7 +1442,7 @@ fn receive_fixture_bytes(batch: &Batch) -> Vec<u8> {
     }
     #[cfg(not(feature = "tripwire"))]
     {
-        cdk_rsx::wire::encode_request(RECEIVE_METHOD_ID, batch, PAYLOAD_LIMITS).unwrap()
+        encode_receive_batch(&SharedBatch::from(batch.clone())).unwrap()
     }
 }
 fn with_receive_fixture<R>(bytes: &[u8], consume: impl for<'a> FnOnce(BatchRef<'a>) -> R) -> R {
@@ -1456,7 +1455,7 @@ fn with_receive_fixture<R>(bytes: &[u8], consume: impl for<'a> FnOnce(BatchRef<'
     }
     #[cfg(not(feature = "tripwire"))]
     {
-        consume(cdk_rsx::wire::decode_request(RECEIVE_METHOD_ID, bytes, PAYLOAD_LIMITS).unwrap())
+        consume(peer::decode_receive_batch(bytes).unwrap())
     }
 }
 
@@ -1577,8 +1576,17 @@ fn prepared_frames_keep_payload_identity_after_queue_growth_and_partial_ack() ->
     ))?
     .unwrap();
     let mut first = update!(a, |r| r.prepare_exchange(Priority::Interactive, 0))?.unwrap();
-    let first_bytes =
-        cdk_rsx::wire::encode_request(RECEIVE_METHOD_ID, &first.batch, PAYLOAD_LIMITS).unwrap();
+    let encode = |batch: &SharedBatch| {
+        #[cfg(feature = "tripwire")]
+        {
+            crate::tripwire::encode_envelope(batch)
+        }
+        #[cfg(not(feature = "tripwire"))]
+        {
+            encode_receive_batch(batch).unwrap()
+        }
+    };
+    let first_bytes = encode(&first.batch);
     let SharedPayload::Request { body: saved, .. } = &first.batch.segments[0].frames[0].payload
     else {
         panic!("saved request missing")
@@ -1613,10 +1621,7 @@ fn prepared_frames_keep_payload_identity_after_queue_growth_and_partial_ack() ->
         0,
     ))?;
     assert_eq!(read!(a, |r| r.stats())?.outgoing, 128);
-    assert_eq!(
-        cdk_rsx::wire::encode_request(RECEIVE_METHOD_ID, &first.batch, PAYLOAD_LIMITS).unwrap(),
-        first_bytes,
-    );
+    assert_eq!(encode(&first.batch), first_bytes);
     let SharedPayload::Request { body: saved, .. } = &first.batch.segments[0].frames[0].payload
     else {
         panic!("saved request changed after acknowledgement")

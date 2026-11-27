@@ -52,7 +52,7 @@ fn final_packaging_requires_the_transform_and_keeps_query_out_of_wire() {
             .to_string()
             .contains("profile-pages")
     );
-    let did = br#"{"format":"cdk-rsx-wire-v1","encoding":"postcard","types":{},"methods":[{"name":"test","mode":"update","request":{"k":"unit"},"response":{"k":"unit"},"requestBytes":2097152,"responseBytes":2097152,"requestAllocation":33554432,"responseAllocation":33554432,"requestNodes":1048576,"responseNodes":1048576,"requestDepth":64,"responseDepth":64}],"constructor":null}"#;
+    let did = br#"{"format":"cdk-rsx-wire-v1","encoding":"postcard","types":{},"methods":[{"name":"test","mode":"update","request":{"k":"extension-tuple","items":[],"extensions":[]},"response":{"k":"extension-tuple","items":[{"k":"unit"}],"extensions":[]},"requestBytes":2097152,"responseBytes":2097152,"requestAllocation":33554432,"responseAllocation":33554432,"requestNodes":1048576,"responseNodes":1048576,"requestDepth":64,"responseDepth":64}],"constructor":null}"#;
     wasm_encoder::CustomSection {
         name: cdk_rsx_wasm::WIRE_NAME.into(),
         data: (&did[..]).into(),
@@ -64,7 +64,7 @@ fn final_packaging_requires_the_transform_and_keeps_query_out_of_wire() {
     assert!(
         cdk_rsx_wasm::check_wire(
             &out,
-            br#"{"format":"cdk-rsx-wire-v1","encoding":"postcard","types":{},"methods":[{"name":"test","mode":"update","request":{"k":"unit"},"response":{"k":"unit"},"requestBytes":2097152,"responseBytes":2097152,"requestAllocation":33554432,"responseAllocation":33554432,"requestNodes":1048576,"responseNodes":1048576,"requestDepth":64,"responseDepth":64},{"name":"__cdk_rsx_page_profile","mode":"query","request":{"k":"unit"},"response":{"k":"unit"},"requestBytes":2097152,"responseBytes":2097152,"requestAllocation":33554432,"responseAllocation":33554432,"requestNodes":1048576,"responseNodes":1048576,"requestDepth":64,"responseDepth":64}],"constructor":null}"#
+            br#"{"format":"cdk-rsx-wire-v1","encoding":"postcard","types":{},"methods":[{"name":"test","mode":"update","request":{"k":"extension-tuple","items":[],"extensions":[]},"response":{"k":"extension-tuple","items":[{"k":"unit"}],"extensions":[]},"requestBytes":2097152,"responseBytes":2097152,"requestAllocation":33554432,"responseAllocation":33554432,"requestNodes":1048576,"responseNodes":1048576,"requestDepth":64,"responseDepth":64},{"name":"__cdk_rsx_page_profile","mode":"query","request":{"k":"extension-tuple","items":[],"extensions":[]},"response":{"k":"extension-tuple","items":[{"k":"unit"}],"extensions":[]},"requestBytes":2097152,"responseBytes":2097152,"requestAllocation":33554432,"responseAllocation":33554432,"requestNodes":1048576,"responseNodes":1048576,"requestDepth":64,"responseDepth":64}],"constructor":null}"#
         )
         .is_err()
     );

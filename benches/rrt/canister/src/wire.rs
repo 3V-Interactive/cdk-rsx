@@ -4,6 +4,8 @@ use cdk_rsx::wire::{Int, Nat};
 pub use cdk_rsx_rechain::idempotency::Metadata;
 use cdk_rsx_rechain::idempotency::MetadataRef;
 use serde::{Deserialize, Serialize};
+#[cfg(not(feature = "tripwire-workload"))]
+pub(crate) mod reactor;
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Kind {
     Open,
@@ -118,18 +120,32 @@ impl Action {
 pub enum TransactionError {
     DuplicateOf(Nat),
     TooOld,
-    CreatedInFuture {
-        ledger_time: Int,
-    },
-    TransactionExpired {
-        ledger_time: Int,
-    },
+    CreatedInFuture(LedgerTime),
+    TransactionExpired(LedgerTime),
     CreatedAtTimeRequired,
     InvalidIdentity(String),
-    IdempotencyCapacityExceeded {
-        #[serde(rename = "maxRecords")]
-        max_records: Nat,
-    },
+    IdempotencyCapacityExceeded(ReplayCapacity),
+}
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(
+    not(feature = "tripwire-workload"),
+    derive(cdk_rsx::wire::upstream::Wire),
+    wire(crate = "cdk_rsx::wire::upstream")
+)]
+pub struct LedgerTime {
+    pub ledger_time: Int,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(
+    not(feature = "tripwire-workload"),
+    derive(cdk_rsx::wire::upstream::Wire),
+    wire(crate = "cdk_rsx::wire::upstream")
+)]
+pub struct ReplayCapacity {
+    #[cfg_attr(feature = "tripwire-workload", serde(rename = "maxRecords"))]
+    #[cfg_attr(not(feature = "tripwire-workload"), wire(rename = "maxRecords"))]
+    pub max_records: Nat,
 }
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum BusinessError {
@@ -142,16 +158,25 @@ pub enum BusinessError {
 pub enum LibraryError {
     StorageFull,
     StorageUnavailable,
-    TransactionTooLarge {
-        #[serde(rename = "actualBytes")]
-        actual_bytes: Nat,
-        #[serde(rename = "maxBytes")]
-        max_bytes: Nat,
-    },
+    TransactionTooLarge(TransactionSize),
     PayloadEncodingFailed(String),
     RecordTransformFailed(String),
     ReadTransformFailed(String),
     BlindingKeyUnavailable,
+}
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(
+    not(feature = "tripwire-workload"),
+    derive(cdk_rsx::wire::upstream::Wire),
+    wire(crate = "cdk_rsx::wire::upstream")
+)]
+pub struct TransactionSize {
+    #[cfg_attr(feature = "tripwire-workload", serde(rename = "actualBytes"))]
+    #[cfg_attr(not(feature = "tripwire-workload"), wire(rename = "actualBytes"))]
+    pub actual_bytes: Nat,
+    #[cfg_attr(feature = "tripwire-workload", serde(rename = "maxBytes"))]
+    #[cfg_attr(not(feature = "tripwire-workload"), wire(rename = "maxBytes"))]
+    pub max_bytes: Nat,
 }
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum DispatchError {
@@ -160,9 +185,15 @@ pub enum DispatchError {
 }
 pub type DispatchResult = core::result::Result<Nat, DispatchError>;
 #[derive(Clone, Debug, Serialize, Deserialize)]
+#[cfg_attr(
+    not(feature = "tripwire-workload"),
+    derive(cdk_rsx::wire::upstream::Wire),
+    wire(crate = "cdk_rsx::wire::upstream")
+)]
 pub struct Metrics {
     pub instructions: u64,
-    #[serde(rename = "elapsedNanos")]
+    #[cfg_attr(feature = "tripwire-workload", serde(rename = "elapsedNanos"))]
+    #[cfg_attr(not(feature = "tripwire-workload"), wire(rename = "elapsedNanos"))]
     pub elapsed_nanos: u64,
 }
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -172,6 +203,11 @@ pub struct DispatchOutput {
     pub metrics: Option<Metrics>,
 }
 #[derive(Clone, Debug, Serialize, Deserialize)]
+#[cfg_attr(
+    not(feature = "tripwire-workload"),
+    derive(cdk_rsx::wire::upstream::Wire),
+    wire(crate = "cdk_rsx::wire::upstream")
+)]
 pub struct ObserveInput {
     pub run: Nat,
     pub job: Nat,

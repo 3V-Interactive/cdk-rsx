@@ -7,6 +7,13 @@ use serde::{Serialize, de::DeserializeOwned};
 #[doc(hidden)]
 pub fn assert_arguments<T: DeserializeOwned>() {}
 
+/// Require an evolution argument whose decoded value owns its payload.
+#[doc(hidden)]
+pub fn assert_evolving_argument<
+    T: for<'de> crate::wire::upstream::evolution::inline::Inline<'de>,
+>() {
+}
+
 pub fn decode_arguments<T: DeserializeOwned>(bytes: &[u8]) -> Result<T, crate::wire::Error> {
     decode_arguments_with_limits(bytes, crate::wire::DEFAULT_LIMITS)
 }
@@ -47,8 +54,8 @@ pub(crate) fn with_request_bytes<R>(
 
 #[cfg(target_family = "wasm")]
 pub use crate::wasm::{
-    argument, argument_bytes, argument_bytes_with_limit, argument_with_limits, reply,
-    reply_with_limits,
+    __argument_evolving, __reply_evolving, argument, argument_bytes, argument_bytes_with_limit,
+    argument_with_limits, reply, reply_with_limits,
 };
 
 #[cfg(test)]
@@ -95,8 +102,8 @@ mod tests {
             assert_eq!(decoded, value);
         }
         let result = with_request_bytes(
-            2,
-            |out| out.copy_from_slice(&[1, 0]),
+            3,
+            |out| out.copy_from_slice(&[1, 0, 0]),
             || unreachable!(),
             decode_arguments::<u8>,
         );

@@ -9,7 +9,7 @@ license.workspace = true
 publish = false
 
 [dependencies]
-ic-wire = "=0.7.21"
+ic-wire = { version = "=0.31.1", git = "https://github.com/dragginzgame/ic-wire.git", rev = "e3cb620dec0e74e5f57c459fb343c911a6f71a6b", features = ["derive"] }
 serde = { version = "=1.0.229", features = ["derive"] }
 # Serde fixes serde_core, but its serde_derive requirement permits newer releases.
 serde_derive = "=1.0.229"
@@ -22,4 +22,4 @@ sha2 = "0.10"
 
 [target.'cfg(not(target_family = "wasm"))'.dependencies]
 serde_json = "1"
-ic-wire = { version = "=0.7.21", features = ["typescript"] }
+ic-wire = { version = "=0.31.1", git = "https://github.com/dragginzgame/ic-wire.git", rev = "e3cb620dec0e74e5f57c459fb343c911a6f71a6b", features = ["typescript"] }

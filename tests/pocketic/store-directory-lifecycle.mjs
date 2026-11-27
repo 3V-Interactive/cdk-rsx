@@ -42,7 +42,7 @@ try {
   const iface = JSON.parse(await readFile(stem + '.wire.json', 'utf8'));
   assert.equal(iface.format, 'cdk-rsx-wire-v1');
   assert.equal(iface.encoding, 'postcard');
-  assert.deepEqual(iface.constructor.request, {k: 'unit'});
+  assert.deepEqual(iface.constructor.request, {k: 'extension-tuple', items: [{k: 'unit'}], extensions: [], projected: true});
   const init = encodeWireInit(iface, []);
   assert.deepEqual(init, new Uint8Array());
   const methods = new Map(iface.methods.map(method => [method.name, method.mode]));

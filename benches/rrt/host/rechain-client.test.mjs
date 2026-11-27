@@ -15,7 +15,9 @@ const headerSchema = record({format:integer(16),context:record({
   blinding_epoch:integer(64)}),read_policy:{k:'bytes'}});
 function fixtureInterface() {
   return {format:'cdk-rsx-wire-v1',encoding:'postcard',types:{Header:headerSchema},methods:[{
-    name:'get_blocks',response:{k:'result',ok:record({blocks:{k:'list',item:record({block:record({header:{k:'ref',name:'Header'},payload_commitment:hash,disclosure:{k:'unit'}})})}}),err:{k:'unit'}}}]};
+    name:'get_blocks',response:{k:'extension-tuple',extensions:[],items:[
+      {k:'result',ok:record({blocks:{k:'list',item:record({block:record({header:{k:'ref',name:'Header'},payload_commitment:hash,disclosure:{k:'unit'}})})}}),err:{k:'unit'}},
+    ]}}]};
 }
 function fixture() {
   const header = {format:3,context:{source:Uint8Array.of(4),genesis:new Uint8Array(32).fill(7),chain:0,index:0n,

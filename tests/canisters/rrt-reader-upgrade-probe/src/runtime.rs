@@ -118,12 +118,7 @@ impl Host for Adapter {
     fn prepare(&self, scope: &Scope<'_>, priority: Priority, now: u64) -> Result<Option<Exchange>> {
         let exchange = self.reactor.view(scope).prepare_exchange(priority, now)?;
         if let Some(exchange) = &exchange {
-            let bytes = cdk_rsx::wire::encode_request(
-                cdk_rsx_reactor::wire::RECEIVE_METHOD_ID,
-                &exchange.batch,
-                cdk_rsx_reactor::wire::PAYLOAD_LIMITS,
-            )
-            .unwrap();
+            let bytes = cdk_rsx_reactor::wire::encode_receive_batch(&exchange.batch).unwrap();
             self.observer.view(scope).prepared(&bytes)?;
         }
         Ok(exchange)

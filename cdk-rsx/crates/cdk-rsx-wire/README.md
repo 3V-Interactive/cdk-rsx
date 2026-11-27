@@ -1,18 +1,19 @@
 # Shared bounded Wire contracts
 
-This crate reexports the native Serde/Postcard codec from the published
-`ic-wire =0.7.21` crate. It has no Store or Candid runtime dependency. Public SDK
-methods and controlled peer protocols share it; see the [Wire guide](docs/guide.md).
+Public SDK methods and controlled peer protocols use the Serde/Postcard codec
+through this crate. The manifest pins an exact revision of the IC Wire
+evolution PR. See the [Wire guide](docs/guide.md) for the endpoint contract.
 
-`encode`/`decode` operate on complete unframed values under `Limits`;
+`encode` and `decode` wrap logical values in a sparse message root under `Limits`.
 `encode_request`/`decode_request` and response counterparts use the explicit
 method/direction envelope. Decoding consumes the complete input without a second
 canonicalizing pass. `DEFAULT_LIMITS` is the public endpoint default.
 
-Native encoding measures the admitted size before writing. Allocation
-accounting charges visited input values as well as the encoded-byte allowance;
-scratch, slices and reusable buffers retain that allowance and both passes.
-Custom serializers must be deterministic across sizing and writing.
+Owned encoding measures the admitted size before writing. Generated replies
+first try stack output. Wire manages temporary extension storage within the
+encoder's limits. Allocation accounting includes visited input values and the
+encoded-byte allowance. Custom serializers must be deterministic across
+sizing and writing.
 
 `WireType` derive and its registry are native-only schema tooling. They preserve
 Serde field/variant declaration order and never create Wasm interface tables.

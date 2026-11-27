@@ -7,7 +7,8 @@ use proptest::prelude::*;
 
 const WIRE_LIMITS: cdk_rsx_wire::Limits = cdk_rsx_wire::Limits {
     bytes: 2048,
-    allocation: 8192,
+    // The largest generated key pays for both sizing and writing its magnitude.
+    allocation: 16 * 1024,
     nodes: 1024,
     depth: 8,
 };

@@ -33,13 +33,8 @@ const LIVE_RESPONSE: cdk_rsx::wire::Limits = cdk_rsx::wire::Limits {
     depth: 12,
 };
 const BULK_REQUEST: cdk_rsx::wire::Limits = cdk_rsx::wire::Limits {
-    // Native Serde encoding admits four nodes per visited value: a hinted
-    // record visits134 values and the outer tuple visits four more.
+    // Ingress covers both the 500 public-key rows and the 500 hinted records.
     bytes: 131072,
-    // On 64-bit targets the encoder charges 1414 units per full record and
-    // 146 for the outer values. Vec iteration serializes references, including
-    // each signature byte; its allowance exceeds the decoder's 662/106 units.
-    // The 500 public keys require only 1056 units/key plus 96 outer units.
     allocation: 131072 + 8 * (500 * 1414 + 146),
     nodes: 4 * (500 * 134 + 4),
     depth: 16,
@@ -51,21 +46,15 @@ const BULK_RESPONSE: cdk_rsx::wire::Limits = cdk_rsx::wire::Limits {
     depth: 16,
 };
 const FRESH_REQUEST: cdk_rsx::wire::Limits = cdk_rsx::wire::Limits {
-    // A full hinted record with SEC1-65 visits199 values. Native Serde
-    // encoding charges four nodes/value; outer tuple/list/backend/control=4.
+    // One ingress decode covers 500 full hinted SEC1-65 records.
     bytes: 131072,
-    // Two byte Vecs make encoder admission (2498 units/row +116 outer)
-    // exceed decoder admission (884 units/row +84 outer) on 64-bit targets.
     allocation: 131072 + 8 * (500 * 2498 + 116),
     nodes: 4 * (500 * 199 + 4),
     depth: 16,
 };
 const SCHNORR_REQUEST: cdk_rsx::wire::Limits = cdk_rsx::wire::Limits {
-    // Full P/R-hinted row: struct1 + arrays33+33 + signatureVec65 +
-    // optional Y values34+34 =200 visits. Native encode uses4 nodes/visit.
+    // One ingress decode covers 500 rows with both point hints.
     bytes: 131072,
-    // Encoder admission requires 1732 units/full row +116 outer on 64-bit
-    // targets; the decoder needs 1076/84. Cover both complete 500-row paths.
     allocation: 131072 + 8 * (500 * 1732 + 116),
     nodes: 4 * (500 * 200 + 4),
     depth: 16,
@@ -83,6 +72,11 @@ const RADIX_RESPONSE: cdk_rsx::wire::Limits = cdk_rsx::wire::Limits {
     allocation: 4194304,
     nodes: 4 * (105 * 202 + 64),
     depth: 16,
+};
+const RADIX_QUERY_RESPONSE: cdk_rsx::wire::Limits = cdk_rsx::wire::Limits {
+    // Reply preparation plus sizing and writing the maximum accepted cohort.
+    nodes: 1 + 8 * (105 * 202 + 64),
+    ..RADIX_RESPONSE
 };
 
 #[cdk_rsx::query(request_limits=REQUEST,response_limits=RESPONSE)]
@@ -185,7 +179,7 @@ fn fresh_verify_schnorr(
     fresh_schnorr::verify(&items, backend, control)
 }
 
-#[cdk_rsx::query(request_limits=RADIX_REQUEST,response_limits=RADIX_RESPONSE)]
+#[cdk_rsx::query(request_limits=RADIX_REQUEST,response_limits=RADIX_QUERY_RESPONSE)]
 fn fresh_schnorr_radix_query(
     items: Vec<api::FreshSchnorrItem>,
     digit_bits: u8,
@@ -215,7 +209,7 @@ fn fresh_schnorr_radix_verify(
     radix::verify(&items, &proof, digit_bits, challenge_bits, window_bits)
 }
 
-#[cdk_rsx::query(request_limits=RADIX_REQUEST,response_limits=RADIX_RESPONSE)]
+#[cdk_rsx::query(request_limits=RADIX_REQUEST,response_limits=RADIX_QUERY_RESPONSE)]
 fn fresh_schnorr_radix_fast_query(
     items: Vec<api::FreshSchnorrItem>,
     digit_bits: u8,
@@ -260,7 +254,15 @@ const PACKED_RESPONSE: cdk_rsx::wire::Limits = cdk_rsx::wire::Limits {
 };
 
 #[cfg(feature = "wasm-schnorr-msm-simd")]
-#[cdk_rsx::query(request_limits=PACKED_REQUEST,response_limits=PACKED_RESPONSE)]
+const PACKED_QUERY_RESPONSE: cdk_rsx::wire::Limits = cdk_rsx::wire::Limits {
+    // Allow both visits to 105 packed rows, the largest checkpoint proof,
+    // error and rejected-index vectors, and fixed reply fields.
+    allocation: PACKED_RESPONSE.bytes + 16 * (105 * 192 + 3976 + 2 * 105 * 16 + 1024),
+    ..PACKED_RESPONSE
+};
+
+#[cfg(feature = "wasm-schnorr-msm-simd")]
+#[cdk_rsx::query(request_limits=PACKED_REQUEST,response_limits=PACKED_QUERY_RESPONSE)]
 fn fresh_schnorr_radix_packed_query(
     records: cdk_rsx::wire::bytes::ByteBuf,
     digit_bits: u8,
@@ -293,12 +295,12 @@ fn fresh_schnorr_radix_packed_verify(
 
 /// Public synthetic laboratory seeds only. Never expose this benchmark as an
 /// application signing service. No input or derived key is retained.
-#[cdk_rsx::update(request_limits=interop::LIMITS,response_limits=interop::LIMITS)]
+#[cdk_rsx::update(request_limits=interop::LIMITS,response_limits=interop::RESPONSE_LIMITS)]
 fn interop_signatures(algorithm: u8, rows: Vec<interop::SignRow>) -> interop::SignReport {
     interop::signatures(algorithm, rows)
 }
 
-#[cdk_rsx::update(request_limits=interop::LIMITS,response_limits=interop::LIMITS)]
+#[cdk_rsx::update(request_limits=interop::LIMITS,response_limits=interop::RESPONSE_LIMITS)]
 fn interop_x25519(rows: Vec<interop::DhRow>) -> interop::DhReport {
     interop::agreements(rows)
 }
@@ -306,10 +308,24 @@ fn interop_x25519(rows: Vec<interop::DhRow>) -> interop::DhReport {
 #[cfg(test)]
 mod wire_limits_tests {
     use super::*;
+    use cdk_rsx::wire::{Error, LimitKind, Limits};
+
+    // The standalone producer shares its budget across sizing and writing.
+    const KEY_PRODUCER: Limits = Limits {
+        allocation: BULK_REQUEST.bytes + 16 * (500 * 1056 + 144),
+        nodes: 8 * (500 * 66 + 4),
+        ..BULK_REQUEST
+    };
+    const BULK_PRODUCER: Limits = Limits {
+        allocation: BULK_REQUEST.bytes + 16 * (500 * 1414 + 162),
+        nodes: 8 * (500 * 134 + 6),
+        ..BULK_REQUEST
+    };
+
     #[test]
     fn bulk_wire_admits_all_500_maximum_width_records_and_key_inputs() {
         let keys = vec![vec![255u8; 65]; 500];
-        let encoded = cdk_rsx::wire::encode(&(keys,), BULK_REQUEST).unwrap();
+        let encoded = cdk_rsx::wire::encode(&(keys,), KEY_PRODUCER).unwrap();
         let (decoded,): (Vec<Vec<u8>>,) = cdk_rsx::wire::decode(&encoded, BULK_REQUEST).unwrap();
         assert_eq!(decoded.len(), 500);
         let items = (0..500)
@@ -321,20 +337,23 @@ mod wire_limits_tests {
             })
             .collect::<Vec<_>>();
         let request = (u64::MAX, items, true);
-        let one_node_short = cdk_rsx::wire::Limits {
-            nodes: BULK_REQUEST.nodes - 1,
-            ..BULK_REQUEST
+        let one_node_short = Limits {
+            nodes: BULK_PRODUCER.nodes - 1,
+            ..BULK_PRODUCER
         };
-        assert!(
-            cdk_rsx::wire::encode(&request, one_node_short).is_err(),
-            "500 full records require exactly268016 native encode nodes"
+        assert_eq!(
+            cdk_rsx::wire::encode(&request, one_node_short),
+            Err(Error::Limit(LimitKind::Nodes))
         );
-        let one_allocation_byte_short = cdk_rsx::wire::Limits {
-            allocation: BULK_REQUEST.allocation - 1,
-            ..BULK_REQUEST
+        let one_allocation_byte_short = Limits {
+            allocation: BULK_PRODUCER.allocation - 1,
+            ..BULK_PRODUCER
         };
-        assert!(cdk_rsx::wire::encode(&request, one_allocation_byte_short).is_err());
-        let encoded = cdk_rsx::wire::encode(&request, BULK_REQUEST).unwrap();
+        assert_eq!(
+            cdk_rsx::wire::encode(&request, one_allocation_byte_short),
+            Err(Error::Limit(LimitKind::Allocation))
+        );
+        let encoded = cdk_rsx::wire::encode(&request, BULK_PRODUCER).unwrap();
         assert!(encoded.len() <= 131072);
         let (_, decoded, control): (u64, Vec<api::LiveItem>, bool) =
             cdk_rsx::wire::decode(&encoded, BULK_REQUEST).unwrap();
@@ -356,7 +375,7 @@ mod wire_limits_tests {
     }
 }
 
-#[cdk_rsx::update(request_limits=live_symmetric::api::RECORD_REQUEST,response_limits=live_symmetric::api::OPEN_RESPONSE)]
+#[cdk_rsx::update(request_limits=live_symmetric::api::RECORD_REQUEST,response_limits=live_symmetric::api::OPEN_RECORD_RESPONSE)]
 fn fresh_open_symmetric(
     request: live_symmetric::api::RecordRequest,
 ) -> live_symmetric::api::RecordReport {

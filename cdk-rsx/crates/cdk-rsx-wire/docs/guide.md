@@ -1,13 +1,11 @@
 # Bounded Wire interfaces
 
-Ordinary `#[cdk_rsx::update]` and `#[cdk_rsx::query]` endpoints use the published
-`ic-wire =0.7.21` native Serde/Postcard codec through `cdk-rsx-wire`. The SDK does
-not carry a codec fork. There is one public format and no Candid
-reader, fallback, schema negotiation, or saved-request conversion. Fixed external
-IC protocols such as management calls, HTTP transforms and HTTP gateway
-envelopes retain the Candid bytes required by the IC; ordinary Wire applications
-do not add that codec to the core SDK dependency graph.
-
+Ordinary `#[cdk_rsx::update]` and `#[cdk_rsx::query]` endpoints use one
+evolving Serde/Postcard message format through `cdk-rsx-wire`. The manifest
+pins an exact revision of [IC Wire PR #17](https://github.com/dragginzgame/ic-wire/pull/17).
+Fixed IC protocols
+such as management calls, HTTP transforms and HTTP gateway envelopes use their
+IC-specified Candid contracts.
 ```rust,ignore
 use cdk_rsx::Principal;
 #[cdk_rsx::dto]
@@ -24,12 +22,21 @@ Persistent storage still follows its engine's own contracts; this attribute adds
 message codecs and interface metadata, not serialization to Nyxus collections.
 Shared DTO crates without the SDK can keep the explicit derives.
 
-A request encodes the function's parameter tuple: `(request,)`, `(a, b)`, or
-`()`. A response encodes the declared return value directly. The IC method name
-selects the contract, so public payloads have no redundant method envelope.
-Struct fields and enum indices follow their Serde declaration order. Changing
-that order changes the protocol. Peers update contracts together and preserve
-exact retained retry bytes; no compatibility reader is generated.
+The SDK generates a sparse tuple for the method parameters and a one-slot
+sparse tuple for the declared return type. Generated clients pass the parameter
+tuple and unpack the return value. An empty extension block costs one byte
+per direction. The IC method name selects the contract.
+
+Use `#[evolve]` on an argument or `evolve_reply` on the method to compose
+a Wire-derived DTO inside the method tuple. Wire manages temporary extension
+storage within the encoder's limits.
+[Evolution conventions and examples](evolution.md)
+
+Publish the generated schema and client with the service. Heavy16 qualifies
+the sparse-root contract on a fresh fleet. SDK-produced application and
+persistence payloads use the same sparse root. Rechain's V3 canonical header
+commitment covers its established header field bytes, and its body commitment
+covers the exact action bytes stored with each block.
 
 `WireType` emits native-only interface metadata, not runtime Wasm type tables.
 Descriptor generation shares exactly equal anonymous definitions across distinct
@@ -103,8 +110,9 @@ tuple, using the same `Limits` type and compile-time validation. It defaults to
 expression. Avoid target-dependent values such as `size_of::<usize>()` or
 target-specific configuration when defining those limits.
 
-Native encoding first measures the bounded serialized size, then serializes into
-the selected destination. Both passes enforce the declared traversal limits.
+Owned encoding measures the bounded serialized size, then writes under the same
+traversal allowance. Generated replies try writing into a stack buffer before
+allocating owned output for a larger payload.
 Its allocation allowance includes the encoded-byte allowance and conservative
 charges for visited input values, including values that are already live.
 Scratch or reusable output storage does not reduce that accounting allowance.
@@ -116,8 +124,9 @@ serialize consistently across the sizing and writing passes.
 The default numerical allowances fit both memory profiles. Allocation accounting
 uses checked arithmetic and the actual target's visited value sizes; it is not
 a promise that native, memory32 and memory64 objects allocate identical bytes.
-The defaults admit an ordinary `Vec<u8>` near the encoded byte ceiling. A
-plain vector still visits each element; use `#[serde(with = "cdk_rsx::wire::bytes")]` for byte-buffer DTO fields.
+An ordinary `Vec<u8>` near the encoded byte ceiling fits the default decode
+budget. A producer that visits every byte may need a larger allowance. Use
+`#[serde(with = "cdk_rsx::wire::bytes")]` for byte-buffer DTO fields.
 
 Keep finite business-count, encoded-byte, allocation, node and depth limits.
 Fitting the encoded byte cap does not establish native decode admission: a
@@ -136,11 +145,13 @@ full consumption and traversal bounds without a canonicalizing re-encode.
 
 ## Calls, clients, and artifacts
 
-`Call::with_args(&tuple)` and `with_arg(value)` encode bounded Wire.
-`with_args_with_limits` selects a peer-specific request budget.
-`with_response_limits` caps successful callback bytes before copying them and
-sets the subsequent decoding budget. `Response::wire::<Return>()` decodes the
-actual return value. A locally oversized response is an uncertain successful
+`Call::with_args(&tuple)` and `with_arg(value)` encode bounded Wire with
+fixed argument slots inside the sparse root. A call without explicit arguments
+sends the empty tuple. `with_args_with_limits` selects a peer-specific request
+budget. `with_response_limits` caps successful callback bytes before copying
+them and sets the subsequent decoding budget. `Response::wire::<Return>()`
+decodes a fixed reply slot. For nested evolving parameters or replies, use
+`wire::evolve` with a corresponding Wire-derived request or reply tuple. A locally oversized response is an uncertain successful
 peer execution, not a clean rejection authorizing a replacement effect.
 Raw calls preserve exact supplied bytes, including required management messages.
 
@@ -162,7 +173,9 @@ schemas and composes request/response payload codecs as
 `createMethodCodec(method, types, checks)`. All byte serialization and parsing
 run in the official runtime. `createPayloadCodec({schema, bytes, nodes, depth},
 types, checks)` is the separate standalone payload API, with `encode` and
-`decode` methods. The SDK stores no duplicate JavaScript codec.
+`decode` methods. Its schema identifies the sparse top-level tuple or record.
+Generated named-payload bindings wrap a standalone logical value in that root.
+The SDK stores no duplicate JavaScript codec.
 
 The generic client codec uses arrays for tuples, objects for records,
 `{tag, value}` for enums, `null`/`{some}` for options, `{ok}`/`{err}` for results,

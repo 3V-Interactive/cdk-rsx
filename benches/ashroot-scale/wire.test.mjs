@@ -21,6 +21,8 @@ test('artifact-owned SDK codecs roundtrip every public protocol method without I
     async updateCall({method,arg}){assert.equal(method,'run');const codec=codecs.get(method),[req]=hostValue(codec.decodeRequest(arg));seen.push(method);
       const result=world.apply(req);return codec.encodeResponse({code:result.code,count:result.count,digest:0n,api_instructions:0n,frame_instructions:0n});}};
   const client=transport({pic,canisterId:'owned-test-id',iface,runtime});assert.deepEqual(await client.app.get(0,1n),optional(world.primary(0)[0]));
+  assert.deepEqual(client.init,Uint8Array.of(0));
+  assert.deepEqual(codecs.get('info').decodeRequest(client.encode('info',[]).arg),[]);
   const out=await client.app.run(request(OPS.UPSERT,0,2n,{seed:18n,score:888n}));assert.deepEqual([out.code,out.count],[0,1n]);
   for(const method of iface.methods.filter(m=>/^api_\d{3}$/.test(m.name))){const id=Number(method.name.slice(4));const value=await client.app[method.name]({table:0,key:1n,payload:payload(id)});
     assert.equal(value.method,id);assert.deepEqual(value.payload,payload(id));}

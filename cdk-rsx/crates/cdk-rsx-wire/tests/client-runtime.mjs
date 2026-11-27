@@ -7,35 +7,61 @@ import {resolve} from 'node:path';
 assert.ok(process.env.CDK_RSX_WIRE_RUNTIME, 'Set CDK_RSX_WIRE_RUNTIME to the generated wire-runtime.mjs');
 const {createMethodCodec, createPayloadCodec, WireError} = await import(pathToFileURL(resolve(process.env.CDK_RSX_WIRE_RUNTIME)).href);
 const limits = {bytes:4096,nodes:4096,depth:32};
-const codec = (schema, types = {}, checks = {}, policy = limits) => createPayloadCodec({schema,...policy},types,checks);
+const tuple = items => ({k:'extension-tuple',items,extensions:[]});
+const codec = (schema, types = {}, checks = {}, policy = limits) => {
+  const wire = createPayloadCodec({schema:tuple([schema]),...policy},types,checks);
+  return {encode: value => wire.encode([value]), decode: bytes => wire.decode(bytes)[0]};
+};
 const rejected = (action, code) => assert.throws(action,error => error instanceof WireError && (!code || error.code === code));
 
 test('SDK domain scalar byte goldens and canonical constraints', () => {
   const nat = codec({k:'nat'}), int = codec({k:'int'}), principal = codec({k:'principal'});
   for (const [value,bytes] of [[0n,[0]],[255n,[1,255]],[256n,[2,0,1]],[(1n<<128n)-1n,[16,...Array(16).fill(255)]]]) {
-    assert.deepEqual([...nat.encode(value)],bytes); assert.equal(nat.decode(Uint8Array.from(bytes)),value);
+    assert.deepEqual([...nat.encode(value)],[...bytes,0]); assert.equal(nat.decode(Uint8Array.from([...bytes,0])),value);
   }
-  assert.deepEqual([...int.encode(-256n)],[1,2,0,1]);
-  assert.equal(int.decode(Uint8Array.from([1,2,0,1])),-256n);
-  assert.deepEqual([...principal.encode(Uint8Array.from([1,2,3]))],[3,1,2,3]);
+  assert.deepEqual([...int.encode(-256n)],[1,2,0,1,0]);
+  assert.equal(int.decode(Uint8Array.from([1,2,0,1,0])),-256n);
+  assert.deepEqual([...principal.encode(Uint8Array.from([1,2,3]))],[3,1,2,3,0]);
   rejected(() => nat.encode(-1n),'value');
-  rejected(() => nat.decode(Uint8Array.from([1,0])),'malformed');
-  rejected(() => int.decode(Uint8Array.from([1,0])),'malformed');
+  rejected(() => nat.decode(Uint8Array.from([1,0,0])),'malformed');
+  rejected(() => int.decode(Uint8Array.from([1,0,0])),'malformed');
   rejected(() => principal.encode(new Uint8Array(30)),'value');
 });
 
-test('methods are paired payloads and unit constructors are empty', () => {
-  const request = {k:'tuple',items:[{k:'principal'},{k:'nat'}]};
-  const method = createMethodCodec({request,response:{k:'int'},requestBytes:128,responseBytes:128,
+test('method and constructor payloads have sparse roots', () => {
+  const request = tuple([{k:'principal'},{k:'nat'}]);
+  const method = createMethodCodec({request,response:tuple([{k:'int'}]),requestBytes:128,responseBytes:128,
     requestNodes:64,responseNodes:64,requestDepth:16,responseDepth:16});
   const value = [Uint8Array.from([1,2]),256n];
-  assert.deepEqual([...method.encodeRequest(value)],[2,1,2,2,0,1]);
+  assert.deepEqual([...method.encodeRequest(value)],[2,1,2,2,0,1,0]);
   assert.deepEqual(method.decodeRequest(method.encodeRequest(value)),value);
-  assert.deepEqual([...method.encodeResponse(-1n)],[1,1,1]);
+  assert.deepEqual([...method.encodeResponse(-1n)],[1,1,1,0]);
   assert.equal(method.decodeResponse(method.encodeResponse(-1n)),-1n);
-  const init = codec({k:'unit'},{},{},{bytes:0,nodes:1,depth:1});
-  assert.deepEqual(init.encode(null),new Uint8Array()); assert.equal(init.decode(new Uint8Array()),null);
+  const init = codec({k:'unit'},{},{},{bytes:1,nodes:8,depth:4});
+  assert.deepEqual(init.encode(null),Uint8Array.of(0)); assert.equal(init.decode(Uint8Array.of(0)),null);
+  const zeroBudget = {schema:tuple([]),...limits,bytes:0};
+  rejected(() => createPayloadCodec(zeroBudget),'value');
+  assert.equal(Object.isFrozen(zeroBudget),false);
+  rejected(() => createPayloadCodec({schema:{k:'unit'},...limits}),'value');
   rejected(() => createPayloadCodec({request,response:{k:'unit'},requestBytes:128}),'value');
+});
+
+test('evolving methods preserve domain values across sparse records', () => {
+  const record = extensions => ({k:'extension-record',fields:[{name:'amount',value:{k:'nat'}}],extensions});
+  const evolve = extensions => createMethodCodec({
+    request:tuple([{k:'principal'},record(extensions)]), response:tuple([{k:'int'}]),
+    requestBytes:128,responseBytes:128,requestNodes:64,responseNodes:64,requestDepth:16,responseDepth:16});
+  const first = evolve([]), second = evolve([{id:9,name:'delta',value:{k:'int'},required:false}]);
+  const owner = Uint8Array.of(3);
+  const firstBytes = first.encodeRequest([owner,{amount:7n}]);
+  assert.deepEqual([...firstBytes],[1,3,1,7,0,0]);
+  assert.equal(second.decodeRequest(firstBytes)[1].delta,null);
+  const secondBytes = second.encodeRequest([owner,{amount:7n,delta:{some:-2n}}]);
+  assert.deepEqual([...secondBytes],[1,3,1,7,5,9,3,1,1,2,0]);
+  assert.equal(first.decodeRequest(secondBytes)[1].amount,7n);
+  assert.equal(second.decodeRequest(secondBytes)[1].delta.some,-2n);
+  assert.deepEqual([...second.encodeResponse(-2n)],[1,1,2,0]);
+  assert.equal(first.decodeResponse(second.encodeResponse(-2n)),-2n);
 });
 
 test('recursive aliases project only domain branches and preserve owned bytes', () => {
@@ -66,35 +92,35 @@ test('validators observe semantic values once, including aliases and containers'
   calls.length = 0; assert.equal(checked.decode(bytes).n,7n); assert.equal(calls.length,4);
   rejected(() => codec({k:'nat',check:'missing'}).encode(1n),'value');
   const positive = codec({k:'nat',check:'positive'},{},{positive:n=>{if(n===0n) throw new WireError('value');}});
-  rejected(() => positive.decode(Uint8Array.from([0])),'value');
+  rejected(() => positive.decode(Uint8Array.from([0,0])),'value');
 });
 
 test('ordinary schemas bypass projection under immutable codec metadata', () => {
   let reads = 0, checks = 0;
   const ordinary = codec({k:'record',fields:[{name:'n',value:{k:'u',bits:64,check:'n'}}]},
     {Unused:{k:'nat'}},{n:()=>checks++});
-  assert.deepEqual([...ordinary.encode({get n(){reads++;return 7n;}})],[7]);
+  assert.deepEqual([...ordinary.encode({get n(){reads++;return 7n;}})],[7,0]);
   assert.equal(reads,1); assert.equal(checks,1);
   const types = {Value:{k:'u',bits:64}}, reference = codec({k:'ref',name:'Value'},types);
-  assert.equal(reference.decode(Uint8Array.from([7])),7n);
+  assert.equal(reference.decode(Uint8Array.from([7,0])),7n);
   assert.throws(() => {types.Value = {k:'bool'};},TypeError);
   const replacement = codec({k:'ref',name:'Value'},{Value:{k:'bool'}});
-  assert.equal(replacement.decode(Uint8Array.from([1])),true);
+  assert.equal(replacement.decode(Uint8Array.from([1,0])),true);
 });
 
 test('codec construction freezes reachable metadata without freezing payloads', () => {
   const domain = {k:'nat'}, field = {name:'amount',value:domain}, fields = [field];
   const schema = {k:'record',fields}, unused = {k:'bool'}, types = {Unused:unused};
-  const metadata = {schema,...limits}, instance = createPayloadCodec(metadata,types);
+  const metadata = {schema:tuple([schema]),...limits}, instance = createPayloadCodec(metadata,types);
   for (const value of [metadata,types,schema,fields,field,domain]) assert.ok(Object.isFrozen(value));
   assert.equal(Object.isFrozen(unused),false);
   assert.throws(() => {domain.k = 'bool';},TypeError);
   assert.throws(() => {field.name = 'other';},TypeError);
   assert.throws(() => fields.push(field),TypeError);
   assert.throws(() => {metadata.bytes = 1;},TypeError);
-  const value = {amount:1n}; instance.encode(value); value.amount = 2n;
-  assert.deepEqual([...instance.encode(value)],[1,2]);
-  const method = {request:{k:'unit'},response:{k:'nat'},requestBytes:8,responseBytes:8,
+  const value = {amount:1n}; instance.encode([value]); value.amount = 2n;
+  assert.deepEqual([...instance.encode([value])],[1,2,0]);
+  const method = {request:tuple([]),response:tuple([{k:'nat'}]),requestBytes:8,responseBytes:8,
     requestNodes:16,responseNodes:16,requestDepth:8,responseDepth:8};
   createMethodCodec(method); assert.ok(Object.isFrozen(method));
 });

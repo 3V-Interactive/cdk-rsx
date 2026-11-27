@@ -23,6 +23,11 @@ const OUTPUT: cdk_rsx::wire::Limits = cdk_rsx::wire::Limits {
     nodes: 32768,
     depth: 12,
 };
+const NEIGHBOR_OUTPUT: cdk_rsx::wire::Limits = cdk_rsx::wire::Limits {
+    // Reply preparation plus both visits to 1,024 four-value edges.
+    nodes: 1 + 8 * (1024 * 4 + 12),
+    ..OUTPUT
+};
 #[cdk_rsx::update(request_limits=SMALL,response_limits=OUTPUT)]
 fn noop() {}
 #[cdk_rsx::update(request_limits=SMALL,response_limits=OUTPUT)]
@@ -49,7 +54,7 @@ fn grow(vertices: u64, trap: bool) -> api::State {
 fn lookup(edges: Vec<api::EdgeInput>) -> api::Lookups {
     root::with(|app| app.lab().lookup(edges))
 }
-#[cdk_rsx::update(request_limits=SMALL,response_limits=OUTPUT)]
+#[cdk_rsx::update(request_limits=SMALL,response_limits=NEIGHBOR_OUTPUT)]
 fn neighbors(
     vertex: u64,
     incoming: bool,
@@ -94,7 +99,7 @@ fn intersection(
 
 #[cfg(test)]
 mod wire_tests {
-    use super::{BUILD, OUTPUT, SMALL, api};
+    use super::{BUILD, NEIGHBOR_OUTPUT, OUTPUT, SMALL, api};
     use cdk_rsx::serde::{Serialize, de::DeserializeOwned};
     use std::fmt::Debug;
 
@@ -206,7 +211,7 @@ mod wire_tests {
                 revision: u64::MAX,
                 measurement: maximum_measurement(),
             },
-            OUTPUT,
+            NEIGHBOR_OUTPUT,
         );
         roundtrip(
             &api::Scans {
@@ -296,14 +301,15 @@ mod wire_tests {
         // Max-width values exercise the decoder allowance, independently of the
         // business vertex-domain validation that runs after decoding.
         let args = (u64::MAX, true, vec![edge; 65536], false);
-        // Native producers charge four traversal nodes per serialized value;
-        // their allowance is independent of this endpoint's decoder allowance.
+        // The standalone producer sizes and writes the sparse payload. Its
+        // allowance is independent of the endpoint's single decode.
         let producer = cdk_rsx::wire::Limits {
-            nodes: 2 * 1024 * 1024,
+            allocation: BUILD.bytes + 16 * (65536 * 64 + 164),
+            nodes: 8 * (65536 * 5 + 7),
             ..BUILD
         };
         let bytes = cdk_rsx::wire::encode(&args, producer).expect("maximum bounded build encode");
-        assert_eq!(bytes.len(), 65536 * 30 + 15);
+        assert_eq!(bytes.len(), 65536 * 30 + 16);
         assert!(bytes.len() < BUILD.bytes);
         let decoded: (u64, bool, Vec<EdgeInput>, bool) =
             cdk_rsx::wire::decode(&bytes, BUILD).expect("maximum bounded build decode");
@@ -315,7 +321,9 @@ mod wire_tests {
         };
         assert!(matches!(
             cdk_rsx::wire::decode::<(u64, bool, Vec<EdgeInput>, bool)>(&bytes, insufficient_heap),
-            Err(cdk_rsx::wire::Error::Limit)
+            Err(cdk_rsx::wire::Error::Limit(
+                cdk_rsx::wire::LimitKind::Allocation
+            ))
         ));
         let insufficient_nodes = cdk_rsx::wire::Limits {
             nodes: 65536,
@@ -323,7 +331,7 @@ mod wire_tests {
         };
         assert!(matches!(
             cdk_rsx::wire::decode::<(u64, bool, Vec<EdgeInput>, bool)>(&bytes, insufficient_nodes),
-            Err(cdk_rsx::wire::Error::Limit)
+            Err(cdk_rsx::wire::Error::Limit(cdk_rsx::wire::LimitKind::Nodes))
         ));
     }
 }

@@ -43,7 +43,7 @@ type ObserveAdmission = wire::ObserveInput;
 #[cfg(feature = "tripwire-workload")]
 type ObserveResponse = protocol::ObserveOutputNumbers;
 #[cfg(not(feature = "tripwire-workload"))]
-type ObserveResponse = wire::ObserveOutput;
+type ObserveResponse = wire::reactor::Response<Nat>;
 
 fn route(
     app: &root::RootView<'_, cdk_rsx_store::Scope<'_>>,
@@ -78,36 +78,37 @@ fn route(
         #[cfg(feature = "tripwire-workload")]
         return protocol::dispatch_command(context, bytes, dispatch);
         #[cfg(not(feature = "tripwire-workload"))]
-        return Endpoint::<wire::Command, wire::DispatchOutput>::new("work.dispatch").dispatch(
-            context,
-            bytes,
-            |context, command| dispatch(context, command.as_ref()),
-        );
+        return wire::reactor::dispatch(context, bytes, dispatch);
     }
     if route == "work.observe" {
-        return Endpoint::<ObserveAdmission, ObserveResponse>::new("work.observe").dispatch(
-            context,
-            bytes,
-            |context, _| {
-                let before = app
-                    .config()
-                    .telemetry()?
-                    .then(|| cdk_rsx::api::performance_counter(0));
-                #[cfg(feature = "tripwire-workload")]
-                let total = app.select().total_value()?;
-                #[cfg(not(feature = "tripwire-workload"))]
-                let total = app.select().total()?;
-                let metrics = before.map(|before| wire::Metrics {
-                    instructions: cdk_rsx::api::performance_counter(0) - before,
-                    elapsed_nanos: 0,
-                });
-                Ok(Decision::Reply(ObserveResponse {
-                    total,
-                    caller: context.origin.caller,
-                    metrics,
-                }))
-            },
-        );
+        let endpoint = Endpoint::<ObserveAdmission, ObserveResponse>::new("work.observe");
+        let observe = |context: Context, _| {
+            let before = app
+                .config()
+                .telemetry()?
+                .then(|| cdk_rsx::api::performance_counter(0));
+            #[cfg(feature = "tripwire-workload")]
+            let total = app.select().total_value()?;
+            #[cfg(not(feature = "tripwire-workload"))]
+            let total = app.select().total()?;
+            let metrics = before.map(|before| wire::Metrics {
+                instructions: cdk_rsx::api::performance_counter(0) - before,
+                elapsed_nanos: 0,
+            });
+            #[cfg(feature = "tripwire-workload")]
+            let reply = ObserveResponse {
+                total,
+                caller: context.origin.caller,
+                metrics,
+            };
+            #[cfg(not(feature = "tripwire-workload"))]
+            let reply = ObserveResponse::new(total, context.origin.caller, metrics);
+            Ok(Decision::Reply(reply))
+        };
+        #[cfg(feature = "tripwire-workload")]
+        return endpoint.dispatch(context, bytes, observe);
+        #[cfg(not(feature = "tripwire-workload"))]
+        return endpoint.dispatch_evolving(context, bytes, observe);
     }
     Ok(Decision::Blocked)
 }
@@ -147,7 +148,7 @@ fn test_reject_next(count: Nat) -> bool {
 }
 #[cfg(not(feature = "tripwire-workload"))]
 #[cdk_rsx::update]
-fn start(kind: api::Workflow, args: api::Start) -> api::Admission {
+fn start(kind: api::Workflow, #[evolve] args: api::Start) -> api::Admission {
     match start_workflow(kind, args.into()) {
         Ok(id) => api::Admission::Ok(id.into()),
         Err(error) => api::Admission::Err(error),

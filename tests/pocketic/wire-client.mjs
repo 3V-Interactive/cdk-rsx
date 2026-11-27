@@ -1,5 +1,5 @@
 // PocketIC transport for the SDK's generated Wire interface; codec stays shared.
-import {createMethodCodec} from './wire-runtime.mjs';
+import {createMethodCodec, createPayloadCodec} from './wire-runtime.mjs';
 
 const interfaces = new WeakMap();
 
@@ -35,6 +35,8 @@ function hostValue(schema, value, types, output, depth, maximum) {
   if (depth > maximum) throw new RangeError('Wire value exceeds depth limit');
   const s = shape(schema, types);
   const child = (item, v) => hostValue(item, v, types, output, depth + 1, maximum);
+  const extension = (field, v) => field.required ? child(field.value, v)
+    : v === null ? null : mapPayload(v, 'some', field.value, child);
   switch (s.k) {
     case 'newtype': return child(s.item, value);
     case 'principal': return !output && value?.toUint8Array ? value.toUint8Array() : value;
@@ -46,17 +48,29 @@ function hostValue(schema, value, types, output, depth, maximum) {
       }
       return Array.isArray(value) ? value.map(v => child(s.item, v)) : value;
     }
-    case 'tuple': return Array.isArray(value) ? value.map((v, i) => s.items[i] ? child(s.items[i], v) : v) : value;
-    case 'record': {
+    case 'tuple':
+    case 'extension-tuple': return Array.isArray(value) ? value.map((v, i) => {
+      if (s.items[i]) return child(s.items[i], v);
+      const field = s.k === 'extension-tuple' && s.extensions[i - s.items.length];
+      return field ? extension(field, v) : v;
+    }) : value;
+    case 'record':
+    case 'extension-record': {
       if (!value || typeof value !== 'object' || Array.isArray(value)) return value;
       const fields = new Map(s.fields.map(field => [field.name, field.value]));
-      return Object.fromEntries(Reflect.ownKeys(value).map(key => [key,
-        fields.has(key) ? child(fields.get(key), value[key]) : value[key]]));
+      const extensions = new Map((s.k === 'extension-record' ? s.extensions : []).map(field => [field.name, field]));
+      return Object.fromEntries(Reflect.ownKeys(value).map(key => {
+        const field = extensions.get(key);
+        if (field) return [key, extension(field, value[key])];
+        return [key, fields.has(key) ? child(fields.get(key), value[key]) : value[key]];
+      }));
     }
-    case 'option': return value === null ? null : mapPayload(value, 'some', s.item, child);
+    case 'option':
+    case 'recover': return value === null ? null : mapPayload(value, 'some', s.item, child);
     case 'result': return value && Object.hasOwn(value, 'ok')
       ? mapPayload(value, 'ok', s.ok, child) : mapPayload(value, 'err', s.err, child);
-    case 'enum': {
+    case 'enum':
+    case 'open-variant': {
       const variant = s.variants.find(v => v.name === value?.tag);
       return variant ? mapPayload(value, 'value', variant.value, child) : value;
     }
@@ -78,13 +92,13 @@ function contract(iface, name) {
 
 export function encodeWireArgs(iface, name, args) {
   const {method, codec, types} = contract(iface, name);
-  return codec.encodeRequest(hostValue(method.request, args.length ? args : null,
+  return codec.encodeRequest(hostValue(method.request, args,
     types, false, 1, method.requestDepth));
 }
 
 export function decodeWireResponse(iface, name, bytes) {
   const {method, codec, types} = contract(iface, name);
-  return hostValue(method.response, codec.decodeResponse(bytes), types, true, 1, method.responseDepth);
+  return hostValue(method.response.items[0], codec.decodeResponse(bytes), types, true, 2, method.responseDepth);
 }
 
 export function encodeWireInit(iface, args) {
@@ -93,11 +107,9 @@ export function encodeWireInit(iface, args) {
     if (args.length) throw new TypeError('Canister has no constructor arguments');
     return new Uint8Array();
   }
-  // Constructors have no response; the shared codec's unused response contract
-  // is unit. This does not add a frame or any bytes to the request.
-  const codec = createMethodCodec({...init, response: {k: 'unit'},
-    responseBytes: 1, responseNodes: 1, responseDepth: 1}, types);
-  return codec.encodeRequest(hostValue(init.request, args.length ? args : null,
+  const codec = createPayloadCodec({schema:init.request, bytes:init.requestBytes,
+    nodes:init.requestNodes, depth:init.requestDepth}, types);
+  return codec.encode(hostValue(init.request, [args.length ? args : null],
     types, false, 1, init.requestDepth));
 }
 

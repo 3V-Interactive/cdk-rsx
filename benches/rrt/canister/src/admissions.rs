@@ -35,9 +35,9 @@ impl From<api::Start> for Input {
         Self {
             run: args.run.try_to_u64(),
             job: args.job.try_to_u64(),
-            left: args.left,
-            right: args.right,
-            child: args.child,
+            left: args.left.0,
+            right: args.right.0,
+            child: args.child.0,
             units: args.units.try_to_u64(),
             delay_millis: args.delay_millis.try_to_u64(),
         }
@@ -412,7 +412,7 @@ mod tests {
 
     #[test]
     fn wire_normalization_keeps_overflow_and_owner_rejection_inside_admission() {
-        use cdk_rsx::wire::Nat;
+        use cdk_rsx::wire::{Nat, evolve::Fixed};
         let owner = Principal::anonymous();
         let store = cdk_rsx_store::Store::default();
         let admissions = Harness::install(&store, owner);
@@ -420,9 +420,9 @@ mod tests {
             let mut input = api::Start {
                 run: 1u64.into(),
                 job: 2u64.into(),
-                left: owner,
-                right: owner,
-                child: owner,
+                left: Fixed(owner),
+                right: Fixed(owner),
+                child: Fixed(owner),
                 units: 3u64.into(),
                 delay_millis: 4u64.into(),
             };

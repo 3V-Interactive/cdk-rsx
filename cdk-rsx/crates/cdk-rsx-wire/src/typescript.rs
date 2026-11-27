@@ -1,6 +1,7 @@
-//! SDK domain metadata and client declarations over the published IC Wire codec.
+//! SDK domain metadata and client declarations over the IC Wire codec.
+use ic_wire::typescript::{SchemaLimits, ValidatedRegistry};
 use serde_json::{Value, json};
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::BTreeMap;
 
 pub use ic_wire::typescript::{BulkLintReport, GenerationError};
 /// SDK value projection; all byte serialization/parsing delegates upstream.
@@ -20,13 +21,19 @@ fn visit(work: &mut usize, depth: usize) -> Result<(), GenerationError> {
     *work -= 1;
     Ok(())
 }
-fn lower(value: &Value, work: &mut usize, depth: usize) -> Result<Value, GenerationError> {
+fn lower(
+    value: &Value,
+    types: &BTreeMap<String, Value>,
+    work: &mut usize,
+    depth: usize,
+) -> Result<Value, GenerationError> {
     visit(work, depth)?;
     let kind = text(value, "k")?;
     let mut result = match kind {
         "principal" => json!({"k":"bytes","max":29}),
         "nat" => json!({"k":"bytes"}),
         "int" => json!({"k":"tuple","items":[{"k":"bool"},{"k":"bytes"}]}),
+        "packed-i16" => json!({"k":"packed","word":"i16","max":value["max"]}),
         _ => json!({"k":kind}),
     };
     for key in ["bits", "min", "max", "word", "check"] {
@@ -37,40 +44,74 @@ fn lower(value: &Value, work: &mut usize, depth: usize) -> Result<Value, Generat
             result[key] = item.clone();
         }
     }
+    for key in ["fixed", "projected", "required", "nonzero"] {
+        if let Some(item) = value.get(key) {
+            result[key] = Value::Bool(item.as_bool().ok_or(GenerationError::Schema)?);
+        }
+    }
     match kind {
-        "ref" => result["name"] = json!(text(value, "name")?),
-        "newtype" | "list" | "array" | "option" => {
-            result["item"] = lower(&value["item"], work, depth + 1)?
+        "ref" => {
+            let name = text(value, "name")?;
+            // Generated payload roots are private and cannot satisfy a reference.
+            if !types.contains_key(name) {
+                return Err(GenerationError::Schema);
+            }
+            result["name"] = json!(name);
+        }
+        "newtype" | "list" | "array" | "option" | "recover" => {
+            result["item"] = lower(&value["item"], types, work, depth + 1)?
         }
         "result" => {
-            result["ok"] = lower(&value["ok"], work, depth + 1)?;
-            result["err"] = lower(&value["err"], work, depth + 1)?;
+            result["ok"] = lower(&value["ok"], types, work, depth + 1)?;
+            result["err"] = lower(&value["err"], types, work, depth + 1)?;
         }
-        "tuple" => {
+        "tuple" | "extension-tuple" => {
             result["items"] = Value::Array(
                 value["items"]
                     .as_array()
                     .ok_or(GenerationError::Schema)?
                     .iter()
-                    .map(|item| lower(item, work, depth + 1))
+                    .map(|item| lower(item, types, work, depth + 1))
                     .collect::<Result<_, _>>()?,
             )
         }
-        "record" | "enum" => {
-            let key = if kind == "record" {
-                "fields"
-            } else {
-                "variants"
-            };
-            result[key] = Value::Array(value[key].as_array().ok_or(GenerationError::Schema)?.iter().map(|field| {
-                let mut output = json!({"name":text(field,"name")?,"value":lower(&field["value"],work,depth+1)?});
-                if kind == "enum" { output["id"] = json!(field["id"].as_u64().ok_or(GenerationError::Schema)?); }
-                Ok(output)
-            }).collect::<Result<_, GenerationError>>()?);
+        "record" | "extension-record" => {
+            result["fields"] = lower_members(&value["fields"], types, work, depth)?;
+        }
+        "enum" | "open-variant" => {
+            result["variants"] = lower_members(&value["variants"], types, work, depth)?;
         }
         _ => {}
     }
+    if matches!(kind, "extension-tuple" | "extension-record") {
+        result["extensions"] = lower_members(&value["extensions"], types, work, depth)?;
+    }
     Ok(result)
+}
+
+fn lower_members(
+    members: &Value,
+    types: &BTreeMap<String, Value>,
+    work: &mut usize,
+    depth: usize,
+) -> Result<Value, GenerationError> {
+    members
+        .as_array()
+        .ok_or(GenerationError::Schema)?
+        .iter()
+        .map(|field| {
+            let mut output = json!({"name":text(field,"name")?,
+                "value":lower(&field["value"], types, work, depth + 1)?});
+            if let Some(id) = field.get("id") {
+                output["id"] = json!(id.as_u64().ok_or(GenerationError::Schema)?);
+            }
+            if let Some(required) = field.get("required") {
+                output["required"] = json!(required.as_bool().ok_or(GenerationError::Schema)?);
+            }
+            Ok(output)
+        })
+        .collect::<Result<Vec<_>, _>>()
+        .map(Value::Array)
 }
 fn lower_types(
     types: &BTreeMap<String, Value>,
@@ -78,7 +119,7 @@ fn lower_types(
 ) -> Result<BTreeMap<String, Value>, GenerationError> {
     types
         .iter()
-        .map(|(name, node)| Ok((name.clone(), lower(node, work, 0)?)))
+        .map(|(name, node)| Ok((name.clone(), lower(node, types, work, 0)?)))
         .collect()
 }
 /// Validate SDK schemas after lowering only their scalar domain representation.
@@ -87,8 +128,77 @@ pub fn validate_payload_schema(
     schema: &Value,
 ) -> Result<(), GenerationError> {
     let mut work = WORK;
-    let types = lower_types(types, &mut work)?;
-    ic_wire::typescript::validate_payload_schema(&types, &lower(schema, &mut work, 0)?)
+    let mut lowered = lower_types(types, &mut work)?;
+    let mut next = 0;
+    let label = payload_label(&lowered, &mut next);
+    lowered.insert(label, lower(schema, types, &mut work, 0)?);
+    ValidatedRegistry::from_metadata(&lowered, SchemaLimits::default()).map(|_| ())
+}
+
+fn payload_label(types: &BTreeMap<String, Value>, next: &mut usize) -> String {
+    loop {
+        let label = format!("SdkPayload{next}");
+        *next += 1;
+        if !types.contains_key(&label) {
+            return label;
+        }
+    }
+}
+
+fn admit_payload_limits(
+    bytes: &Value,
+    nodes: &Value,
+    depth: &Value,
+) -> Result<(), GenerationError> {
+    let limits = [bytes, nodes, depth];
+    for value in limits {
+        if !value.as_u64().is_some_and(|limit| limit < (1 << 53)) {
+            return Err(GenerationError::Complexity);
+        }
+    }
+    if limits.into_iter().any(|value| value.as_u64() == Some(0)) {
+        return Err(GenerationError::Schema);
+    }
+    Ok(())
+}
+
+fn lint(
+    registry: &ValidatedRegistry,
+    labels: impl IntoIterator<Item = String>,
+    prefix: &str,
+    acknowledgements: &BTreeMap<String, String>,
+) -> Result<BulkLintReport, GenerationError> {
+    let roots = labels
+        .into_iter()
+        .map(|label| (label.clone(), label))
+        .collect();
+    let rebased = acknowledgements
+        .iter()
+        .map(|(original, reason)| {
+            let path = original
+                .strip_prefix(prefix)
+                .filter(|path| path.starts_with('/') && !path.starts_with("/~2"));
+            // ~2 cannot occur in a JSON pointer produced by Wire. Preserve
+            // stale acknowledgement checks for paths outside this prefix.
+            (
+                path.map_or_else(|| format!("/~2{original}"), str::to_owned),
+                reason.clone(),
+            )
+        })
+        .collect();
+    let mut report = registry.lint_bulk_roots(&roots, &rebased)?;
+    for warning in &mut report.warnings {
+        warning.path.insert_str(0, prefix);
+    }
+    for path in &mut report.stale_acknowledgements {
+        if path.starts_with("/~2") {
+            path.drain(..3);
+        } else {
+            path.insert_str(0, prefix);
+        }
+    }
+    report.stale_acknowledgements.sort();
+    Ok(report)
 }
 
 fn render(value: &Value, work: &mut usize, depth: usize) -> Result<String, GenerationError> {
@@ -110,28 +220,38 @@ fn render(value: &Value, work: &mut usize, depth: usize) -> Result<String, Gener
         "ref" => text(value, "name")?.into(),
         "newtype" => child(&value["item"])?,
         "list" | "array" => format!("globalThis.ReadonlyArray<{}>", child(&value["item"])?),
-        "option" => format!("null | {{ readonly some: {} }}", child(&value["item"])?),
+        "option" | "recover" => {
+            format!("null | {{ readonly some: {} }}", child(&value["item"])?)
+        }
         "result" => format!(
             "{{ readonly ok: {} }} | {{ readonly err: {} }}",
             child(&value["ok"])?,
             child(&value["err"])?
         ),
-        "tuple" => format!(
-            "readonly [{}]",
-            value["items"]
+        "tuple" | "extension-tuple" => {
+            let mut items = value["items"]
                 .as_array()
                 .ok_or(GenerationError::Schema)?
                 .iter()
                 .map(&mut child)
-                .collect::<Result<Vec<_>, _>>()?
-                .join(", ")
-        ),
-        "record" | "enum" => {
-            let variants = value["k"] == "enum";
+                .collect::<Result<Vec<_>, _>>()?;
+            if value["k"] == "extension-tuple" {
+                for entry in value["extensions"]
+                    .as_array()
+                    .ok_or(GenerationError::Schema)?
+                {
+                    let ty = child(&entry["value"])?;
+                    items.push(format!("null | {{ readonly some: {ty} }}"));
+                }
+            }
+            format!("readonly [{}]", items.join(", "))
+        }
+        "record" | "extension-record" | "enum" | "open-variant" => {
+            let variants = matches!(text(value, "k")?, "enum" | "open-variant");
             let fields = value[if variants { "variants" } else { "fields" }]
                 .as_array()
                 .ok_or(GenerationError::Schema)?;
-            let entries = fields
+            let mut entries = fields
                 .iter()
                 .map(|field| {
                     let name = json!(text(field, "name")?);
@@ -143,13 +263,35 @@ fn render(value: &Value, work: &mut usize, depth: usize) -> Result<String, Gener
                     })
                 })
                 .collect::<Result<Vec<_>, GenerationError>>()?;
+            if value["k"] == "extension-record" {
+                for entry in value["extensions"]
+                    .as_array()
+                    .ok_or(GenerationError::Schema)?
+                {
+                    let name = json!(text(entry, "name")?);
+                    let ty = child(&entry["value"])?;
+                    let ty = if entry["required"] == true {
+                        ty
+                    } else {
+                        format!("null | {{ readonly some: {ty} }}")
+                    };
+                    entries.push(format!("readonly {name}: {ty}"));
+                }
+            }
             if variants {
+                if value["k"] == "open-variant" && value["required"] != true {
+                    entries.push("null".into());
+                }
+                if entries.is_empty() {
+                    return Ok("never".into());
+                }
                 entries.join(" | ")
             } else {
                 format!("{{ {} }}", entries.join("; "))
             }
         }
         "packed-i16" => "globalThis.Int16Array".into(),
+        "packed" if value["word"] == "bool" => "globalThis.ReadonlyArray<boolean>".into(),
         "packed" => format!(
             "globalThis.{}",
             match text(value, "word")? {
@@ -160,7 +302,9 @@ fn render(value: &Value, work: &mut usize, depth: usize) -> Result<String, Gener
                 "u32" => "Uint32Array",
                 "i64" => "BigInt64Array",
                 "u64" => "BigUint64Array",
-                "hash32" => "Uint8Array",
+                "hash16" | "hash32" => "Uint8Array",
+                "finite-f32" => "Float32Array",
+                "finite-f64" => "Float64Array",
                 _ => return Err(GenerationError::Schema),
             }
         ),
@@ -172,6 +316,9 @@ fn source(
     runtime_module: &str,
     factory: &str,
 ) -> Result<(String, usize), GenerationError> {
+    if runtime_module.is_empty() || runtime_module.contains('\0') {
+        return Err(GenerationError::Schema);
+    }
     let mut output = format!(
         "// Generated SDK client declarations; codec implementation is upstream IC Wire.\nimport {{ {factory} as $createCodec }} from {};\n",
         json!(runtime_module)
@@ -191,6 +338,22 @@ fn source(
     Ok((output, work))
 }
 
+fn method_response(method: &Value) -> Result<&Value, GenerationError> {
+    let response = &method["response"];
+    if method.get("evolution").is_none()
+        && method["request"]["k"] == "extension-tuple"
+        && response["k"] == "extension-tuple"
+        && response["items"]
+            .as_array()
+            .is_some_and(|items| items.len() == 1)
+        && response["extensions"].as_array().is_some_and(Vec::is_empty)
+    {
+        Ok(&response["items"][0])
+    } else {
+        Err(GenerationError::Schema)
+    }
+}
+
 /// Generate paired public method codecs; payloads never acquire an IW envelope.
 /// Upstream validates structural schemas/budgets and emits all bulk diagnostics.
 pub fn generate_method_registry(
@@ -201,47 +364,50 @@ pub fn generate_method_registry(
     diagnostics: impl FnOnce(BulkLintReport),
 ) -> Result<String, GenerationError> {
     let mut work = WORK;
-    let lowered = lower_types(types, &mut work)?;
-    let mut names: BTreeMap<_, _> = types
-        .keys()
-        .map(|name| (name.clone(), json!({"k":"unit"})))
-        .collect();
-    let mut used: BTreeSet<_> = types.keys().cloned().collect();
-    let mut payloads = Vec::new();
+    let mut lowered = lower_types(types, &mut work)?;
     for method in methods {
         let name = text(method, "name")?;
-        if names.insert(name.into(), json!({"k":"unit"})).is_some()
-            || !matches!(text(method, "mode")?, "query" | "update")
+        if name == "globalThis"
+            || lowered.insert(name.into(), json!({"k":"unit"})).is_some()
+            || !matches!(
+                text(method, "mode")?,
+                "query" | "composite_query" | "update"
+            )
         {
             return Err(GenerationError::Schema);
         }
+    }
+    let mut labels = Vec::new();
+    let mut next = 0;
+    for method in methods {
         for side in ["request", "response"] {
-            let mut index = payloads.len();
-            let label = loop {
-                let label = format!("SdkPayload{index}");
-                if used.insert(label.clone()) {
-                    break label;
-                }
-                index += 1;
-            };
-            payloads.push(json!({"name":label,"schema":lower(&method[side],&mut work,0)?,
-                "bytes":method[format!("{side}Bytes")],"nodes":method[format!("{side}Nodes")],"depth":method[format!("{side}Depth")]}));
+            admit_payload_limits(
+                &method[format!("{side}Bytes")],
+                &method[format!("{side}Nodes")],
+                &method[format!("{side}Depth")],
+            )?;
+            let label = payload_label(&lowered, &mut next);
+            lowered.insert(label.clone(), lower(&method[side], types, &mut work, 0)?);
+            labels.push(label);
         }
     }
-    ic_wire::typescript::validate_payload_schema(&names, &json!({"k":"unit"}))?;
-    ic_wire::typescript::generate_payload_registry(
-        &lowered,
-        &payloads,
-        runtime_module,
-        acknowledgements,
-        diagnostics,
-    )?;
+    let registry = ValidatedRegistry::from_metadata(&lowered, SchemaLimits::default())?;
     let (mut output, mut work) = source(types, runtime_module, "createMethodCodec")?;
     for method in methods {
         let name = text(method, "name")?;
         let request = render(&method["request"], &mut work, 0)?;
-        let response = render(&method["response"], &mut work, 0)?;
+        let response = render(method_response(method)?, &mut work, 0)?;
         output.push_str(&format!("export const {name} = (() => {{ const codec = $createCodec({method}, $types); return {{ methodName: {}, mode: {} as const, encodeRequest: (value: {request}): globalThis.Uint8Array => codec.encodeRequest(value), decodeRequest: (bytes: globalThis.Uint8Array): {request} => codec.decodeRequest(bytes) as {request}, encodeResponse: (value: {response}): globalThis.Uint8Array => codec.encodeResponse(value), decodeResponse: (bytes: globalThis.Uint8Array): {response} => codec.decodeResponse(bytes) as {response} }}; }})();\n",json!(name),method["mode"]));
+    }
+    if methods.is_empty() {
+        diagnostics(lint(
+            &registry,
+            types.keys().cloned(),
+            "/types",
+            acknowledgements,
+        )?);
+    } else {
+        diagnostics(lint(&registry, labels, "/payloads", acknowledgements)?);
     }
     Ok(output)
 }
@@ -255,26 +421,40 @@ pub fn generate_payload_registry(
     diagnostics: impl FnOnce(BulkLintReport),
 ) -> Result<String, GenerationError> {
     let mut work = WORK;
-    let lowered = lower_types(types, &mut work)?;
-    let mut lowered_payloads = Vec::new();
+    let mut lowered = lower_types(types, &mut work)?;
+    let mut labels = Vec::new();
     for payload in payloads {
-        lowered_payloads.push(
-            json!({"name":text(payload,"name")?,"schema":lower(&payload["schema"],&mut work,0)?,
-            "bytes":payload["bytes"],"nodes":payload["nodes"],"depth":payload["depth"]}),
+        let name = text(payload, "name")?;
+        if name == "globalThis" || lowered.contains_key(name) {
+            return Err(GenerationError::Schema);
+        }
+        admit_payload_limits(&payload["bytes"], &payload["nodes"], &payload["depth"])?;
+        let core = lower(&payload["schema"], types, &mut work, 0)?;
+        lowered.insert(
+            name.into(),
+            json!({"k":"extension-tuple","items":[core],"extensions":[]}),
         );
+        labels.push(name.to_owned());
     }
-    ic_wire::typescript::generate_payload_registry(
-        &lowered,
-        &lowered_payloads,
-        runtime_module,
-        acknowledgements,
-        diagnostics,
-    )?;
+    let registry = ValidatedRegistry::from_metadata(&lowered, SchemaLimits::default())?;
     let (mut output, mut work) = source(types, runtime_module, "createPayloadCodec")?;
     for payload in payloads {
         let name = text(payload, "name")?;
         let ty = render(&payload["schema"], &mut work, 0)?;
-        output.push_str(&format!("export const {name} = (() => {{ const codec = $createCodec({payload}, $types); return {{ encode: (value: {ty}): globalThis.Uint8Array => codec.encode(value), decode: (bytes: globalThis.Uint8Array): {ty} => codec.decode(bytes) as {ty} }}; }})();\n"));
+        let mut metadata = payload.clone();
+        metadata["schema"] =
+            json!({"k":"extension-tuple","items":[payload["schema"]],"extensions":[]});
+        output.push_str(&format!("export const {name} = (() => {{ const codec = $createCodec({metadata}, $types); return {{ encode: (value: {ty}): globalThis.Uint8Array => codec.encode([value]), decode: (bytes: globalThis.Uint8Array): {ty} => (codec.decode(bytes) as [{ty}])[0] }}; }})();\n"));
+    }
+    if payloads.is_empty() {
+        diagnostics(lint(
+            &registry,
+            types.keys().cloned(),
+            "/types",
+            acknowledgements,
+        )?);
+    } else {
+        diagnostics(lint(&registry, labels, "/payloads", acknowledgements)?);
     }
     Ok(output)
 }

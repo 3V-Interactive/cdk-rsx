@@ -1,0 +1,173 @@
+# Evolve a Wire interface
+
+Canisters and callers can upgrade independently when their request and reply
+schemas stay compatible. Compatible additions keep the Candid-style
+behavior of filling in missing optional values and skipping unfamiliar fields.
+Each call still takes a single round trip. The canonical build emits schema
+metadata for client generation and offline compatibility checks. Messages
+carry Postcard values. A present extension carries a compact numeric ID, a
+length, and its value. Readers skip unknown IDs by length. An empty extension
+block costs one byte at each evolving record or tuple, and omitted extensions
+add no entries. Keeping schema descriptions in host tooling leaves the Wasm
+codec to process values and extension blocks.
+
+## Declare evolving types in V1
+
+Typed `#[cdk_rsx::query]` and `#[cdk_rsx::update]` methods automatically use
+sparse request and reply tuples. The SDK decodes the request before calling
+your Rust function and encodes the returned value. Its generated TypeScript
+client handles the same framing.
+
+From the first release, derive the upstream `Wire` on the DTOs you intend to
+evolve. Mark each such argument with `#[evolve]` and use `evolve_reply` for an
+automatically encoded evolving return value. Ordinary SDK `WireType` DTOs
+keep their fixed Serde layout inside those method tuples. An evolving DTO
+can also include an intentionally fixed subtree via `#[wire(fixed)]` or
+`cdk_rsx::wire::evolve::Fixed<T>`.
+
+```rust
+#[derive(cdk_rsx::wire::upstream::Wire)]
+#[wire(crate = "cdk_rsx::wire::upstream")]
+struct GetPost {
+    post_id: u64,
+}
+
+#[derive(cdk_rsx::wire::upstream::Wire)]
+#[wire(crate = "cdk_rsx::wire::upstream")]
+struct GetPostReply {
+    found: bool,
+}
+
+#[cdk_rsx::query(evolve_reply)]
+fn get_post(#[evolve] request: GetPost) -> GetPostReply {
+    GetPostReply {
+        found: request.post_id == 42,
+    }
+}
+```
+
+The derive writes an extension block from V1 even when the types have only
+core fields. Switching an existing fixed DTO to this layout changes its
+bytes. Coordinate that switch with its callers before relying on independent
+upgrades.
+
+## Add fields in V2 and later
+
+Edit the original declarations in place. Keep the method name, mode, and
+parameter types stable. In V2, add one tagged field to each type.
+
+```rust
+#[derive(cdk_rsx::wire::upstream::Wire)]
+#[wire(crate = "cdk_rsx::wire::upstream")]
+struct GetPost {
+    post_id: u64,
+    #[wire(id = 1)]
+    include_comment_count: Option<bool>,
+}
+
+#[derive(cdk_rsx::wire::upstream::Wire)]
+#[wire(crate = "cdk_rsx::wire::upstream")]
+struct GetPostReply {
+    found: bool,
+    #[wire(id = 1)]
+    comment_count: Option<u32>,
+}
+```
+
+The V2 handler treats a missing `include_comment_count` as `None` and can
+return `Some(count)` when it has a count to report. A V1 caller reads `found`
+and skips the new reply field. A V2 caller reading a V1 reply sees
+`comment_count: None`. In V3, an additional request field such as
+`include_author: Option<bool>` can use `#[wire(id = 2)]`.
+
+Use fresh positive IDs within each record and preserve the meaning and wire
+type of every published ID. Two different records can each use ID 1. Keep
+untagged core fields in their original order and preserve their types. An
+untagged addition changes that positional core, even if its Rust type is
+`Option<T>`. To stop sending an optional field, keep its ID reserved and
+write `None`. Keep the schema declaration if supported code still uses it.
+
+## Append a tuple slot or evolve a nested value
+
+For a tuple struct, keep the published positions and append an optional
+tagged slot. The ID is its one-based position in the full tuple. This V2
+appends a slot to the V1 `Page(u32, bool)`.
+
+```rust
+#[derive(cdk_rsx::wire::upstream::Wire)]
+#[wire(crate = "cdk_rsx::wire::upstream")]
+struct Page(u32, bool, #[wire(id = 3)] Option<u16>);
+```
+
+Append consecutive IDs for later slots. Keep unused published slots in the
+schema and send absence. V2 reads a missing slot as `None` and V1 skips a
+present slot it does not know. The SDK generates the outer method tuple,
+so put appendable slots in a Wire-derived DTO instead of adding parameters
+to the method signature.
+
+Record and tuple additions follow the same rules inside lists, arrays,
+options, results, and other Wire-derived records. Give each nested DTO
+its own `Wire` derive and declare additions at that DTO. For example,
+adding a tagged field to a `Filter` inside a list of filters gives each
+element its own optional value. Missing or unknown extensions leave the
+element's known fields and siblings readable.
+
+## Choose an open variant and its recovery boundary
+
+Use a stable numeric ID per case when the protocol declares an open variant.
+Old cases remain readable. An old reader maps an unfamiliar case in an
+optional `OpenSlot` to `None` at that slot. For a required
+`OpenSlot<'a, State, true>`, an unfamiliar case clears the nearest declared
+`RecoverSlot`. That branch becomes `None` and decoding continues to check the
+known siblings. A required unknown case with no recovery boundary reports
+incompatibility. Malformed known values, invalid lengths, and exhausted
+limits still fail decoding.
+
+Declare open slots and recovery through IC Wire's explicit projection API.
+Use `Evolve` for the case declaration and `RecoverSlot::project` for the
+bounded optional branch. Ordinary Rust `Option<T>` still encodes absence
+and presence through Serde. Declaring a recovery boundary takes an explicit
+projection, including `decode_extensions_in` if a missing required
+extension should drop that branch.
+[IC Wire open-slot and recovery examples](https://github.com/dragginzgame/ic-wire/blob/e3cb620dec0e74e5f57c459fb343c911a6f71a6b/docs/design/evolution.md#choose-where-recovery-is-allowed)
+
+## Check both message directions before upgrading
+
+Read the table from the perspective of the service upgrade. The same
+rules apply to fields inside nested values.
+
+| Change in V2 | V1 request read by V2 | V2 reply read by V1 |
+| --- | --- | --- |
+| Add an optional tagged record field | V2 supplies `None` | V1 skips the new field |
+| Append an optional tuple slot | V2 supplies `None` | V1 skips the new slot |
+| Add an open variant case | V2 accepts existing cases | An unfamiliar case clears its optional slot or the nearest declared recovery branch. A required case outside recovery is incompatible. |
+| Add a required tagged record field | Incompatible if V1 omits it, unless an explicitly recovering projection can drop that branch | V1 skips the new field |
+
+A required named extension uses `#[wire(id = N, required)]` on a
+non-optional field. A new client that requires a field in a reply cannot
+read a V1 reply that omits it without a declared recovery boundary. Keep
+new request fields optional while old callers can still send that request.
+
+Keep the shipped `.wire.json` descriptor and generated client for each
+supported release. Build the candidate and test V1 requests against the
+V2 reader and V2 replies against the V1 reader. Also test V2 requests on
+V1 and V1 replies on V2 when new callers must work with old services.
+Check expected branch loss, malformed known values, and endpoint limits
+with versioned fixtures. Use the same checks against each supported
+baseline for V3 and later. [Client and artifact generation](guide.md#calls-clients-and-artifacts)
+
+Newstack's `check-wire` checks one built Wasm against its descriptor and
+exports. IC Wire's offline `evolution-upgrade` qualification example
+compares old requests against new readers and new replies against old
+readers. It reports dropped data separately from breaking changes. That
+checker takes per-method IC Wire manifests and a `modes.json` per release.
+Newstack's canonical build emits its SDK `.wire.json` descriptor, so use
+versioned SDK fixtures for that build's release-to-release checks.
+[Upstream manifest comparison](https://github.com/dragginzgame/ic-wire/blob/e3cb620dec0e74e5f57c459fb343c911a6f71a6b/docs/design/evolution.md#check-upgrades-from-shipped-metadata)
+
+For Rust inter-canister calls with nested evolving DTOs, share Wire-derived
+request and reply tuple types. Use `wire::evolve::encode_payload` with
+`Call::take_raw_args`, set the callback limit via `with_response_limits`,
+and decode `Response::into_bytes()` with `wire::evolve::decode_payload`.
+`Call::with_args` and `Response::wire` use fixed inner values. Keep the
+original bytes for durable peer retries.

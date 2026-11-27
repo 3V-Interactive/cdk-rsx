@@ -10,4 +10,4 @@ publish = false
 upstream-lz4 = { package = "lz4_flex", version = "=0.14.0", default-features = false, features = ["safe-encode", "safe-decode", "checked-decode"] }
 cdk-rsx = { path = "../../../cdk-rsx/crates/cdk-rsx" }
 cdk-rsx-reactor = { path = "../../../cdk-rsx/crates/cdk-rsx-reactor", features = ["tripwire"] }
-serde_json = "=1.0.149"
+serde_json = "=1.0.154"

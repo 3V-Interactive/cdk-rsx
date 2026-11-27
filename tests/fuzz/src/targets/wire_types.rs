@@ -137,8 +137,8 @@ pub fn run(data: &[u8]) {
     assert!(decode::<Nat>(&trailing, ROOM).is_err(), "Nat kept a trailing zero");
     let empty = encode(&cdk_rsx_wire::bytes::Bytes::new(&[]), ROOM).unwrap();
     assert_eq!(decode::<Nat>(&empty, ROOM).unwrap(), Nat::default());
-    let mut negative_zero = encode(&true, ROOM).unwrap();
-    negative_zero.extend_from_slice(&empty);
+    // Sign, empty magnitude and one sparse root extension block.
+    let negative_zero = [1, 0, 0];
     assert!(decode::<Int>(&negative_zero, ROOM).is_err(), "Int accepted negative zero");
     if let Ok(value) = decode::<Int>(raw, limits) {
         assert!(!(value.is_negative() && value.magnitude().as_le_bytes().is_empty()));

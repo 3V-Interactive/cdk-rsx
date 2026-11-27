@@ -7,7 +7,7 @@ import {fileURLToPath, pathToFileURL} from 'node:url';
 import {gzipSync} from 'node:zlib';
 import {createWireActor} from '../../tests/pocketic/wire-client.mjs';
 import {createSession, inspectCanister, json, traceCall} from './measurement.mjs';
-import {executionRows, expected, loadArtifact, profileDetails, stats, value} from './run.mjs';
+import {executionRows, expected, loadArtifact, methodCore, profileDetails, stats, value} from './run.mjs';
 import {counterPositions, xxh64U64LE} from './sketches.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -155,10 +155,11 @@ function interfaceChecks(iface) {
   const deref = schema => {while (schema.k === 'ref') schema = iface.types[schema.name]; return schema;};
   for (const [name, bits] of [['seed_operations', [64, 32]], ['exercise', [8, 64, 32]]]) {
     const method = iface.methods.find(method => method.name === name); assert.ok(method, `Missing ${name}`);
-    assert.equal(method.mode, 'update'); const request = deref(method.request);
-    assert.equal(request.k, 'tuple'); assert.deepEqual(request.items.map(item => deref(item).bits), bits);
-    assert.ok(request.items.every(item => deref(item).k === 'u'));
-    const response = deref(method.response);
+    assert.equal(method.mode, 'update');
+    const request = methodCore(method.request, bits.length);
+    assert.deepEqual(request.map(item => deref(item).bits), bits);
+    assert.ok(request.every(item => deref(item).k === 'u'));
+    const response = deref(methodCore(method.response, 1)[0]);
     if (name === 'seed_operations') assert.equal(response.k, 'unit');
     else {
       assert.equal(response.k, 'record');
