@@ -29,6 +29,28 @@ fn method_bindings_keep_sdk_domains_and_have_no_frame_identity() {
 }
 
 #[test]
+fn evolving_bindings_render_nested_extensions_and_the_logical_reply() {
+    let methods = [json!({"name":"pay","mode":"update","evolution":true,
+        "request":{"k":"extension-tuple","items":[{"k":"extension-record","fields":[
+            {"name":"owner","value":{"k":"principal"}}],"extensions":[
+            {"id":7,"name":"amount","value":{"k":"nat"},"required":false}]}],"extensions":[]},
+        "response":{"k":"extension-tuple","items":[{"k":"int"}],"extensions":[]},
+        "requestBytes":128,"responseBytes":128,"requestNodes":64,"responseNodes":64,
+        "requestDepth":16,"responseDepth":16})];
+    let output = typescript::generate_method_registry(
+        &BTreeMap::new(),
+        &methods,
+        "./wire-runtime.mjs",
+        &BTreeMap::new(),
+        |_| {},
+    )
+    .unwrap();
+    assert!(output.contains("readonly \"owner\": globalThis.Uint8Array"));
+    assert!(output.contains("readonly \"amount\": null | { readonly some: bigint }"));
+    assert!(output.contains("encodeResponse: (value: bigint)"));
+}
+
+#[test]
 fn standalone_payloads_use_the_published_payload_shape() {
     let payloads = [
         json!({"name":"Snapshot","schema":{"k":"tuple","items":[{"k":"nat"},{"k":"bytes"}]},

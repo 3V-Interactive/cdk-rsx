@@ -54,7 +54,8 @@ export function bindRechainInterface(actor, iface, manifest, tripwireHeader=null
   assert.equal(iface.format, 'cdk-rsx-wire-v1');
   const method = iface.methods.find(item => item.name === 'get_blocks');
   assert.ok(method, 'Generated get_blocks contract required');
-  const result = shape(method.response, iface.types);
+  const response = method.evolution ? method.response.items[0] : method.response;
+  const result = shape(response, iface.types);
   assert.equal(result.k, 'result');
   const blocks = shape(field(result.ok, 'blocks', iface.types), iface.types);
   assert.equal(blocks.k, 'list');

@@ -23,6 +23,10 @@ queued entry, completion or snapshot releases its owner.
 Retries reuse each saved frame's payload bytes, origin and sequence. Reactor
 assembles each exchange from the eligible queued frames. A partial
 acknowledgement removes the accepted prefix, leaving the suffix queued.
+Wire exchanges use sparse extension blocks on batches, segments and frames.
+Acknowledgements and turn messages carry their own extension blocks. Borrowed
+reads check each block's field extents against the existing message budget
+before admission to the receive core.
 Response mailboxes authenticate the original address and attempt. Logical
 completion does not end an outstanding physical callback. Controller shutdown
 and the actor's full-drain check precede KEEP. SDK cleanup opens a fresh Store
@@ -43,6 +47,8 @@ frame bytes, the encoded payload, and the route name for a reply. Use the
 smallest configured allowance when defining result limits for a route.
 
 Keep typed results bounded and test their largest valid encoded values.
+Use `typed::Endpoint::dispatch_evolving` with `typed::{encode_evolving, decode_evolving}`
+to give a route body a sparse extension block around its ordinary Serde fields.
 Preflight variable results before changing business state. If a route allows
 an effect to commit without the full result, define a compact typed outcome
 that says the result is unavailable and preserves the original effect

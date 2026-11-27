@@ -86,22 +86,22 @@ fn rewrite_refs(schema: &mut Schema, aliases: &BTreeMap<String, String>) {
                 schema["name"] = canonical.clone().into();
             }
         }
-        Some("newtype" | "list" | "array" | "option") => {
+        Some("newtype" | "list" | "array" | "option" | "recover") => {
             rewrite_refs(&mut schema["item"], aliases);
         }
         Some("result") => {
             rewrite_refs(&mut schema["ok"], aliases);
             rewrite_refs(&mut schema["err"], aliases);
         }
-        Some("tuple") => {
+        Some("tuple" | "extension-tuple") => {
             if let Some(items) = schema["items"].as_array_mut() {
                 for item in items {
                     rewrite_refs(item, aliases);
                 }
             }
         }
-        Some("record" | "enum") => {
-            let key = if schema["k"] == "record" {
+        Some("record" | "extension-record" | "enum" | "open-variant") => {
+            let key = if matches!(schema["k"].as_str(), Some("record" | "extension-record")) {
                 "fields"
             } else {
                 "variants"
@@ -113,6 +113,11 @@ fn rewrite_refs(schema: &mut Schema, aliases: &BTreeMap<String, String>) {
             }
         }
         _ => {}
+    }
+    if let Some(extensions) = schema.get_mut("extensions").and_then(Schema::as_array_mut) {
+        for extension in extensions {
+            rewrite_refs(&mut extension["value"], aliases);
+        }
     }
 }
 macro_rules! scalar {

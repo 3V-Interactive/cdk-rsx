@@ -38,6 +38,25 @@ test('methods are paired payloads and unit constructors are empty', () => {
   rejected(() => createPayloadCodec({request,response:{k:'unit'},requestBytes:128}),'value');
 });
 
+test('evolving methods preserve domain values across sparse records', () => {
+  const tuple = items => ({k:'extension-tuple',items,extensions:[]});
+  const record = extensions => ({k:'extension-record',fields:[{name:'amount',value:{k:'nat'}}],extensions});
+  const evolve = extensions => createMethodCodec({evolution:true,
+    request:tuple([{k:'principal'},record(extensions)]), response:tuple([{k:'int'}]),
+    requestBytes:128,responseBytes:128,requestNodes:64,responseNodes:64,requestDepth:16,responseDepth:16});
+  const first = evolve([]), second = evolve([{id:9,name:'delta',value:{k:'int'},required:false}]);
+  const owner = Uint8Array.of(3);
+  const firstBytes = first.encodeRequest([owner,{amount:7n}]);
+  assert.deepEqual([...firstBytes],[1,3,1,7,0,0]);
+  assert.equal(second.decodeRequest(firstBytes)[1].delta,null);
+  const secondBytes = second.encodeRequest([owner,{amount:7n,delta:{some:-2n}}]);
+  assert.deepEqual([...secondBytes],[1,3,1,7,5,9,3,1,1,2,0]);
+  assert.equal(first.decodeRequest(secondBytes)[1].amount,7n);
+  assert.equal(second.decodeRequest(secondBytes)[1].delta.some,-2n);
+  assert.deepEqual([...second.encodeResponse(-2n)],[1,1,2,0]);
+  assert.equal(first.decodeResponse(second.encodeResponse(-2n)),-2n);
+});
+
 test('recursive aliases project only domain branches and preserve owned bytes', () => {
   const types = {Tree:{k:'record',fields:[{name:'n',value:{k:'nat'}},{name:'body',value:{k:'bytes'}},
     {name:'children',value:{k:'list',item:{k:'ref',name:'Tree'}}}]}};

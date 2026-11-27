@@ -6,11 +6,15 @@
 include!(concat!(env!("OUT_DIR"), "/source_policy.rs"));
 
 use ic_wire::{Direction, Encoding};
+#[doc(hidden)]
+pub use ic_wire as upstream;
 pub use ic_wire::{Error, LimitKind, Limits};
 /// Serialize byte buffers as bytes rather than a sequence of individual integers.
 pub use serde_bytes as bytes;
 
 use serde::{Deserialize, Deserializer, Serialize, Serializer, de::Error as _};
+
+pub mod evolve;
 
 pub fn encode<T: Serialize + ?Sized>(value: &T, limits: Limits) -> Result<Vec<u8>, Error> {
     ic_wire::encode(value, Encoding::Payload, limits)

@@ -44,6 +44,11 @@ fn lower(
             result[key] = item.clone();
         }
     }
+    for key in ["fixed", "projected", "required", "nonzero"] {
+        if let Some(item) = value.get(key) {
+            result[key] = Value::Bool(item.as_bool().ok_or(GenerationError::Schema)?);
+        }
+    }
     match kind {
         "ref" => {
             let name = text(value, "name")?;
@@ -53,14 +58,14 @@ fn lower(
             }
             result["name"] = json!(name);
         }
-        "newtype" | "list" | "array" | "option" => {
+        "newtype" | "list" | "array" | "option" | "recover" => {
             result["item"] = lower(&value["item"], types, work, depth + 1)?
         }
         "result" => {
             result["ok"] = lower(&value["ok"], types, work, depth + 1)?;
             result["err"] = lower(&value["err"], types, work, depth + 1)?;
         }
-        "tuple" => {
+        "tuple" | "extension-tuple" => {
             result["items"] = Value::Array(
                 value["items"]
                     .as_array()
@@ -70,21 +75,43 @@ fn lower(
                     .collect::<Result<_, _>>()?,
             )
         }
-        "record" | "enum" => {
-            let key = if kind == "record" {
-                "fields"
-            } else {
-                "variants"
-            };
-            result[key] = Value::Array(value[key].as_array().ok_or(GenerationError::Schema)?.iter().map(|field| {
-                let mut output = json!({"name":text(field,"name")?,"value":lower(&field["value"],types,work,depth+1)?});
-                if kind == "enum" { output["id"] = json!(field["id"].as_u64().ok_or(GenerationError::Schema)?); }
-                Ok(output)
-            }).collect::<Result<_, GenerationError>>()?);
+        "record" | "extension-record" => {
+            result["fields"] = lower_members(&value["fields"], types, work, depth)?;
+        }
+        "enum" | "open-variant" => {
+            result["variants"] = lower_members(&value["variants"], types, work, depth)?;
         }
         _ => {}
     }
+    if matches!(kind, "extension-tuple" | "extension-record") {
+        result["extensions"] = lower_members(&value["extensions"], types, work, depth)?;
+    }
     Ok(result)
+}
+
+fn lower_members(
+    members: &Value,
+    types: &BTreeMap<String, Value>,
+    work: &mut usize,
+    depth: usize,
+) -> Result<Value, GenerationError> {
+    members
+        .as_array()
+        .ok_or(GenerationError::Schema)?
+        .iter()
+        .map(|field| {
+            let mut output = json!({"name":text(field,"name")?,
+                "value":lower(&field["value"], types, work, depth + 1)?});
+            if let Some(id) = field.get("id") {
+                output["id"] = json!(id.as_u64().ok_or(GenerationError::Schema)?);
+            }
+            if let Some(required) = field.get("required") {
+                output["required"] = json!(required.as_bool().ok_or(GenerationError::Schema)?);
+            }
+            Ok(output)
+        })
+        .collect::<Result<Vec<_>, _>>()
+        .map(Value::Array)
 }
 fn lower_types(
     types: &BTreeMap<String, Value>,
@@ -192,28 +219,38 @@ fn render(value: &Value, work: &mut usize, depth: usize) -> Result<String, Gener
         "ref" => text(value, "name")?.into(),
         "newtype" => child(&value["item"])?,
         "list" | "array" => format!("globalThis.ReadonlyArray<{}>", child(&value["item"])?),
-        "option" => format!("null | {{ readonly some: {} }}", child(&value["item"])?),
+        "option" | "recover" => {
+            format!("null | {{ readonly some: {} }}", child(&value["item"])?)
+        }
         "result" => format!(
             "{{ readonly ok: {} }} | {{ readonly err: {} }}",
             child(&value["ok"])?,
             child(&value["err"])?
         ),
-        "tuple" => format!(
-            "readonly [{}]",
-            value["items"]
+        "tuple" | "extension-tuple" => {
+            let mut items = value["items"]
                 .as_array()
                 .ok_or(GenerationError::Schema)?
                 .iter()
                 .map(&mut child)
-                .collect::<Result<Vec<_>, _>>()?
-                .join(", ")
-        ),
-        "record" | "enum" => {
-            let variants = value["k"] == "enum";
+                .collect::<Result<Vec<_>, _>>()?;
+            if value["k"] == "extension-tuple" {
+                for entry in value["extensions"]
+                    .as_array()
+                    .ok_or(GenerationError::Schema)?
+                {
+                    let ty = child(&entry["value"])?;
+                    items.push(format!("null | {{ readonly some: {ty} }}"));
+                }
+            }
+            format!("readonly [{}]", items.join(", "))
+        }
+        "record" | "extension-record" | "enum" | "open-variant" => {
+            let variants = matches!(text(value, "k")?, "enum" | "open-variant");
             let fields = value[if variants { "variants" } else { "fields" }]
                 .as_array()
                 .ok_or(GenerationError::Schema)?;
-            let entries = fields
+            let mut entries = fields
                 .iter()
                 .map(|field| {
                     let name = json!(text(field, "name")?);
@@ -225,13 +262,35 @@ fn render(value: &Value, work: &mut usize, depth: usize) -> Result<String, Gener
                     })
                 })
                 .collect::<Result<Vec<_>, GenerationError>>()?;
+            if value["k"] == "extension-record" {
+                for entry in value["extensions"]
+                    .as_array()
+                    .ok_or(GenerationError::Schema)?
+                {
+                    let name = json!(text(entry, "name")?);
+                    let ty = child(&entry["value"])?;
+                    let ty = if entry["required"] == true {
+                        ty
+                    } else {
+                        format!("null | {{ readonly some: {ty} }}")
+                    };
+                    entries.push(format!("readonly {name}: {ty}"));
+                }
+            }
             if variants {
+                if value["k"] == "open-variant" && value["required"] != true {
+                    entries.push("null".into());
+                }
+                if entries.is_empty() {
+                    return Ok("never".into());
+                }
                 entries.join(" | ")
             } else {
                 format!("{{ {} }}", entries.join("; "))
             }
         }
         "packed-i16" => "globalThis.Int16Array".into(),
+        "packed" if value["word"] == "bool" => "globalThis.ReadonlyArray<boolean>".into(),
         "packed" => format!(
             "globalThis.{}",
             match text(value, "word")? {
@@ -242,7 +301,9 @@ fn render(value: &Value, work: &mut usize, depth: usize) -> Result<String, Gener
                 "u32" => "Uint32Array",
                 "i64" => "BigInt64Array",
                 "u64" => "BigUint64Array",
-                "hash32" => "Uint8Array",
+                "hash16" | "hash32" => "Uint8Array",
+                "finite-f32" => "Float32Array",
+                "finite-f64" => "Float64Array",
                 _ => return Err(GenerationError::Schema),
             }
         ),
@@ -274,6 +335,24 @@ fn source(
         json!(serde_json::to_string(types).map_err(|_| GenerationError::Schema)?)
     ));
     Ok((output, work))
+}
+
+fn method_response(method: &Value) -> Result<&Value, GenerationError> {
+    let response = &method["response"];
+    match method.get("evolution") {
+        None => Ok(response),
+        Some(Value::Bool(true))
+            if method["request"]["k"] == "extension-tuple"
+                && response["k"] == "extension-tuple"
+                && response["items"]
+                    .as_array()
+                    .is_some_and(|items| items.len() == 1)
+                && response["extensions"].as_array().is_some_and(Vec::is_empty) =>
+        {
+            Ok(&response["items"][0])
+        }
+        _ => Err(GenerationError::Schema),
+    }
 }
 
 /// Generate paired public method codecs; payloads never acquire an IW envelope.
@@ -315,7 +394,7 @@ pub fn generate_method_registry(
     for method in methods {
         let name = text(method, "name")?;
         let request = render(&method["request"], &mut work, 0)?;
-        let response = render(&method["response"], &mut work, 0)?;
+        let response = render(method_response(method)?, &mut work, 0)?;
         output.push_str(&format!("export const {name} = (() => {{ const codec = $createCodec({method}, $types); return {{ methodName: {}, mode: {} as const, encodeRequest: (value: {request}): globalThis.Uint8Array => codec.encodeRequest(value), decodeRequest: (bytes: globalThis.Uint8Array): {request} => codec.decodeRequest(bytes) as {request}, encodeResponse: (value: {response}): globalThis.Uint8Array => codec.encodeResponse(value), decodeResponse: (bytes: globalThis.Uint8Array): {response} => codec.decodeResponse(bytes) as {response} }}; }})();\n",json!(name),method["mode"]));
     }
     if methods.is_empty() {

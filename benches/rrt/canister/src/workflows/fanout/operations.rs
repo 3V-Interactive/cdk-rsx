@@ -141,7 +141,7 @@ impl<S: Services> flow::RemoteOperation<M::Progress, M::Error> for Remote<'_, S>
         };
         #[cfg(not(feature = "tripwire-workload"))]
         let (total, caller) = {
-            let Ok(reply) = flow::decode_message::<wire::ObserveOutput>(bytes) else {
+            let Ok(reply) = cdk_rsx_reactor::typed::decode_evolving::<wire::ObserveOutput>(bytes) else {
                 return flow::Reply::Unknown;
             };
             (shared::number(&reply.total), reply.caller)
