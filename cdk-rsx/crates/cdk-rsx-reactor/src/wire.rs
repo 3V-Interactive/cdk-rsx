@@ -6,10 +6,14 @@ use serde::{Deserialize, Serialize};
 
 #[cfg(not(feature = "tripwire"))]
 mod borrowed;
+#[cfg(not(feature = "tripwire"))]
+pub(crate) mod peer;
 #[cfg(feature = "tripwire")]
 use crate::transport::tripwire as borrowed;
 pub use borrowed::BatchRef;
 pub(crate) use borrowed::{FrameRef, OutcomeRef, PayloadRef};
+#[cfg(not(feature = "tripwire"))]
+pub use peer::{decode_ack, encode_ack, encode_receive_batch};
 
 pub const WIRE_VERSION: u32 = 1;
 pub const RECEIVE_METHOD_ID: u64 = 0x52544301;

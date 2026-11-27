@@ -176,12 +176,16 @@ fn saved_request<T: flow::coordination::MessageEncode>(
     args: &T,
     expires_at: u64,
 ) -> flow::Request {
+    #[cfg(feature = "tripwire-workload")]
+    let args = flow::encode_message(args);
+    #[cfg(not(feature = "tripwire-workload"))]
+    let args = cdk_rsx_reactor::typed::encode_evolving(args);
     flow::Request {
         canister,
         caller,
         route: route.into(),
         reader_version: context.reader_version,
-        args: flow::encode_message(args).expect("typed request").into(),
+        args: args.expect("typed request").into(),
         expires_at: Some(expires_at),
         transport: flow::Transport::Reactor,
         priority: context.priority,
@@ -199,7 +203,7 @@ fn dispatch_reply(
     }
     #[cfg(not(feature = "tripwire-workload"))]
     {
-        let reply: wire::DispatchOutput = flow::decode_message(bytes)
+        let reply: wire::DispatchOutput = cdk_rsx_reactor::typed::decode_evolving(bytes)
             .map_err(|_| cdk_rsx_reactor::Error::Codec("dispatch reply"))?;
         Ok((reply.result.map(|block| number(&block)), reply.caller))
     }

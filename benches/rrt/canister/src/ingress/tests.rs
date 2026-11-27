@@ -68,9 +68,9 @@ fn reference_request(packet: StartPacket<'_>) -> Result<(Workflow, admissions::I
         api::Start {
             run: reference_nat(packet.run()?)?,
             job: reference_nat(packet.job()?)?,
-            left: codec::read_principal(packet.left())?,
-            right: codec::read_principal(packet.right())?,
-            child: codec::read_principal(packet.child())?,
+            left: cdk_rsx::wire::evolve::Fixed(codec::read_principal(packet.left())?),
+            right: cdk_rsx::wire::evolve::Fixed(codec::read_principal(packet.right())?),
+            child: cdk_rsx::wire::evolve::Fixed(codec::read_principal(packet.child())?),
             units: reference_nat(packet.units()?)?,
             delay_millis: reference_nat(packet.delay_millis()?)?,
         }

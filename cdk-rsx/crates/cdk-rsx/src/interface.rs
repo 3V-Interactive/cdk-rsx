@@ -8,11 +8,18 @@ pub struct Method {
     pub package: &'static str,
     pub name: &'static str,
     pub mode: &'static str,
+    pub evolution: bool,
     pub request_limits: Limits,
     pub response_limits: Limits,
     pub signature: fn(&mut Registry) -> (Schema, Schema),
 }
 inventory::collect!(Method);
+
+/// Metadata for the sparse tuple which frames an evolved request or reply.
+#[doc(hidden)]
+pub fn evolution_tuple(items: Vec<Schema>) -> Schema {
+    json!({"k":"extension-tuple","items":items,"extensions":[],"projected":true})
+}
 /// Explicit build-time export for a binary payload outside a typed method
 /// signature, such as the body of a standard IC HTTP gateway response.
 /// Register only under `cfg(not(target_family = "wasm"))`, like `Method`.
@@ -61,11 +68,15 @@ fn export_interface(
         valid(m.request_limits)?;
         valid(m.response_limits)?;
         let (request, response) = (m.signature)(&mut registry);
-        output.push(json!({"name":m.name,"mode":m.mode,"request":request,"response":response,
+        let mut metadata = json!({"name":m.name,"mode":m.mode,"request":request,"response":response,
             "requestBytes":m.request_limits.bytes,"responseBytes":m.response_limits.bytes,
             "requestAllocation":m.request_limits.allocation,"responseAllocation":m.response_limits.allocation,
             "requestNodes":m.request_limits.nodes,"responseNodes":m.response_limits.nodes,
-            "requestDepth":m.request_limits.depth,"responseDepth":m.response_limits.depth}));
+            "requestDepth":m.request_limits.depth,"responseDepth":m.response_limits.depth});
+        if m.evolution {
+            metadata["evolution"] = true.into();
+        }
+        output.push(metadata);
     }
     let mut constructor = constructor.map(|(f, limits)| {
         json!({"request":f(&mut registry),"requestBytes":limits.bytes,
@@ -178,7 +189,7 @@ mod tests {
         }
     }
     inventory::submit! {
-        Method { package: "deduplicated-snapshots", name: "state", mode: "query", request_limits: crate::wire::DEFAULT_LIMITS,
+        Method { package: "deduplicated-snapshots", name: "state", mode: "query", evolution: false, request_limits: crate::wire::DEFAULT_LIMITS,
             response_limits: crate::wire::DEFAULT_LIMITS, signature: |r| (EquivalentSnapshot::wire_type(r), PublicSnapshot::wire_type(r)) }
     }
     inventory::submit! {
@@ -189,7 +200,7 @@ mod tests {
     #[derive(WireType)]
     struct UnitB;
     inventory::submit! {
-        Method { package: "payload-generated-alias-collision", name: "state", mode: "query", request_limits: crate::wire::DEFAULT_LIMITS,
+        Method { package: "payload-generated-alias-collision", name: "state", mode: "query", evolution: false, request_limits: crate::wire::DEFAULT_LIMITS,
             response_limits: crate::wire::DEFAULT_LIMITS, signature: |r| (<()>::wire_type(r), UnitA::wire_type(r)) }
     }
     inventory::submit! {
@@ -205,7 +216,7 @@ mod tests {
         PayloadType { package: "payload-coexists", name: "PublicSnapshot", schema: PublicSnapshot::wire_type }
     }
     inventory::submit! {
-        Method { package: "payload-coexists", name: "state", mode: "query", request_limits: crate::wire::DEFAULT_LIMITS,
+        Method { package: "payload-coexists", name: "state", mode: "query", evolution: false, request_limits: crate::wire::DEFAULT_LIMITS,
             response_limits: crate::wire::DEFAULT_LIMITS, signature: |r| (<()>::wire_type(r), PublicSnapshot::wire_type(r)) }
     }
     inventory::submit! { PayloadType { package: "payload-duplicate", name: "Snapshot", schema: u32::wire_type } }
@@ -215,7 +226,7 @@ mod tests {
     inventory::submit! { PayloadType { package: "payload-keyword", name: "as", schema: u32::wire_type } }
     inventory::submit! { PayloadType { package: "payload-invalid-schema", name: "Missing", schema: |_| json!({"k":"ref","name":"NotRegistered"}) } }
     inventory::submit! {
-        Method { package: "payload-definition-conflict", name: "state", mode: "query", request_limits: crate::wire::DEFAULT_LIMITS,
+        Method { package: "payload-definition-conflict", name: "state", mode: "query", evolution: false, request_limits: crate::wire::DEFAULT_LIMITS,
             response_limits: crate::wire::DEFAULT_LIMITS, signature: |r| (<()>::wire_type(r), PublicSnapshot::wire_type(r)) }
     }
     inventory::submit! {

@@ -14,6 +14,13 @@ artifact integrity receipts keep SHA-256. The
 records +3.22% replicated instructions and unchanged simulated latency/capacity
 for its pinned artifact. Later source changes require fresh qualification.
 
+This benchmark branch uses sparse Wire request and reply roots for typed
+public methods, including a nested evolving `Start` record. Reactor batches,
+segments, frames and acknowledgements carry sparse extensions. The
+`work.dispatch`, `work.observe` and Takt schedule peer messages also have
+sparse roots. Rechain block commitments and workflow identity keys keep
+their own byte contracts. Install the same benchmark image on all peers.
+
 Build and run from the repository root with a qualified PocketIC executable:
 
 ```sh
@@ -22,6 +29,8 @@ export POCKET_IC_BIN=/absolute/path/to/pocket-ic
 python3 benches/rrt/tools/build.py \
   --output benches/rrt/tmp/build --target-dir "$CARGO_TARGET_DIR" \
   --pocket-ic "$POCKET_IC_BIN"
+export CDK_RSX_WIRE_RUNTIME
+CDK_RSX_WIRE_RUNTIME=$(jq -r '.wireRuntime.module.path' benches/rrt/tmp/build/manifest.json)
 python3 benches/rrt/tools/run.py --artifact benches/rrt/tmp/build \
   --output benches/rrt/tmp/heavy16
 node benches/rrt/tools/lifecycle.mjs \

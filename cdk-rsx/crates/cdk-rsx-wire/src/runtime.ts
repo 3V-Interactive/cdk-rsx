@@ -9,7 +9,8 @@ type Node = {schema: Schema; children: Node[]; parents: Set<Node>; domain: boole
 const fail = (code: 'value' | 'limit' | 'malformed'): never => {throw new WireError(code);};
 const own = (value: object, name: PropertyKey) => Object.hasOwn(value, name);
 const kinds = new Set(['unit','bool','bytes','text','u','i','float','packed','packed-i16',
-  'principal','nat','int','ref','newtype','list','array','option','result','tuple','record','enum']);
+  'principal','nat','int','ref','newtype','list','array','option','recover','result','tuple',
+  'record','enum','extension-tuple','extension-record','open-variant']);
 
 function dataObject(value: object, required: string[] = []) {
   if (!value || typeof value !== 'object') return fail('value');
@@ -25,12 +26,23 @@ function graph(schema: Schema, types: Types) {
     if (--remaining < 0 || depth > 64) return fail('value');
     dataObject(value,['k']);
     if (!value || typeof value !== 'object' || Array.isArray(value) || !kinds.has(value.k)) return fail('value');
-    for (const key of ['min','max','check']) if (key in value && !own(value,key)) return fail('value');
+    for (const key of ['min','max','check','required','nonzero']) if (key in value && !own(value,key)) return fail('value');
     const known = found.get(value);
     if (known) return known;
     const node: Node = {schema: value, children: [], parents: new Set(), domain: ['principal','nat','int','packed-i16'].includes(value.k)};
     found.set(value, node); nodes.push(node);
     const child = (item: Schema) => {const next = collect(item, depth + 1); node.children.push(next); next.parents.add(node);};
+    const members = (key: string, memberKeys: string[]) => {
+      dataObject(value,[key]);
+      const fields = value[key];
+      if (!Array.isArray(fields) || fields.length > remaining) return fail('value');
+      dataObject(fields); structures.push(fields);
+      for (const field of fields) {
+        dataObject(field,memberKeys); structures.push(field);
+        if (typeof field.name !== 'string') return fail('value');
+        child(field.value);
+      }
+    };
     switch (value.k) {
       case 'u': case 'i': case 'float': dataObject(value,['bits']); break;
       case 'packed': dataObject(value,['word']); break;
@@ -40,26 +52,20 @@ function graph(schema: Schema, types: Types) {
         if (typeof value.name !== 'string' || !own(types, value.name)) return fail('value');
         if (!own(Object.getOwnPropertyDescriptor(types,value.name)!,'value')) return fail('value');
         references.add(value.name); child(types[value.name]!); break;
-      case 'newtype': case 'list': case 'array': case 'option':
+      case 'newtype': case 'list': case 'array': case 'option': case 'recover':
         dataObject(value,value.k === 'array' ? ['item','max'] : ['item']); child(value.item); break;
       case 'result': dataObject(value,['ok','err']); child(value.ok); child(value.err); break;
-      case 'tuple':
+      case 'tuple': case 'extension-tuple':
         dataObject(value,['items']);
         if (!Array.isArray(value.items) || value.items.length > remaining) return fail('value');
         dataObject(value.items); structures.push(value.items);
-        for (const item of value.items) child(item); break;
-      case 'record': case 'enum': {
-        const key = value.k === 'record' ? 'fields' : 'variants'; dataObject(value,[key]);
-        const fields = value[key];
-        if (!Array.isArray(fields) || fields.length > remaining) return fail('value');
-        dataObject(fields); structures.push(fields);
-        for (const field of fields) {
-          dataObject(field,value.k === 'record' ? ['name','value'] : ['name','value','id']); structures.push(field);
-          if (!field || typeof field.name !== 'string') return fail('value');
-          child(field.value);
-        }
-      }
+        for (const item of value.items) child(item);
+        break;
+      case 'record': case 'extension-record': members('fields',['name','value']); break;
+      case 'enum': case 'open-variant': members('variants',['name','value','id']); break;
     }
+    if (value.k === 'extension-record' || value.k === 'extension-tuple')
+      members('extensions',['name','value','id','required']);
     return node;
   }
   const root = collect(schema, 0);
@@ -94,18 +100,20 @@ function lowered(root: Node, found: WeakMap<object, Node>, references: Set<strin
     // Checks on projected containers belong to semantic values, not their
     // structural byte representation. The projection invokes them exactly once.
     const value: Schema = {k:s.k}; copies.set(node, value);
-    for (const key of ['bits','min','max','word','name']) if (own(s,key)) value[key] = s[key];
+    for (const key of ['bits','min','max','word','name','required','nonzero']) if (own(s,key)) value[key] = s[key];
     const child = (index: number) => lower(node.children[index]!);
+    const members = (key: string, start: number) => s[key].map((field: Schema, index: number) =>
+      ({...field,value:child(start + index)}));
     switch (s.k) {
-      case 'newtype': case 'list': case 'array': case 'option': value.item = child(0); break;
+      case 'newtype': case 'list': case 'array': case 'option': case 'recover': value.item = child(0); break;
       case 'result': value.ok = child(0); value.err = child(1); break;
-      case 'tuple': value.items = node.children.map(lower); break;
-      case 'record': case 'enum': {
-        const key = s.k === 'record' ? 'fields' : 'variants';
-        value[key] = s[key].map((field: Schema, index: number) => ({name:field.name,value:child(index),
-          ...(s.k === 'enum' ? {id:field.id} : {})}));
-      }
+      case 'tuple': case 'extension-tuple':
+        value.items = s.items.map((_: Schema, index: number) => child(index)); break;
+      case 'record': case 'extension-record': value.fields = members('fields',0); break;
+      case 'enum': case 'open-variant': value.variants = members('variants',0); break;
     }
+    if (s.k === 'extension-record') value.extensions = members('extensions',s.fields.length);
+    if (s.k === 'extension-tuple') value.extensions = members('extensions',s.items.length);
     return value;
   }
   const registry: Record<string, Schema> = Object.create(null);
@@ -167,6 +175,11 @@ function project(node: Node, value: unknown, encode: boolean, budget: Projection
   if (encode) check(s,value,checks);
   if (s.k !== 'ref') budget.visit(depth);
   const child = (index: number, item: unknown) => project(node.children[index]!,item,encode,budget,checks,depth + 1);
+  const extension = (index: number, field: Schema, item: unknown) => {
+    budget.visit(depth + 1);
+    if (field.required) return child(index,item);
+    return item === null ? null : {some:child(index,object(item,['some']).some)};
+  };
   let result: unknown;
   switch (s.k) {
     case 'ref': result = project(node.children[0]!,value,encode,budget,checks,depth); break;
@@ -189,29 +202,37 @@ function project(node: Node, value: unknown, encode: boolean, budget: Projection
       }
       break;
     case 'newtype': result = child(0,value); break;
-    case 'option': result = value === null ? null : {some:child(0,object(value,['some']).some)}; break;
+    case 'option': case 'recover':
+      result = value === null ? null : {some:child(0,object(value,['some']).some)}; break;
     case 'result': {
       const ok = !!value && typeof value === 'object' && own(value,'ok');
       const key = ok ? 'ok' : 'err'; result = {[key]:child(ok ? 0 : 1,object(value,[key])[key])}; break;
     }
-    case 'list': case 'array': case 'tuple': {
+    case 'list': case 'array': case 'tuple': case 'extension-tuple': {
       if (!Array.isArray(value)) return fail('value');
       if (value.length > budget.nodes) return fail('limit');
       if (s.max !== undefined && value.length > s.max) return fail('limit');
-      if ((s.k === 'array' && value.length !== s.max) || (s.k === 'tuple' && value.length !== node.children.length)) return fail('value');
+      const tuple = s.k === 'tuple' || s.k === 'extension-tuple';
+      if ((s.k === 'array' && value.length !== s.max) || (tuple && value.length !== node.children.length)) return fail('value');
       const output: unknown[] = new Array(value.length);
       for (let i = 0; i < value.length; i++) {
         if (!own(value,i)) return fail('value');
-        output[i] = child(s.k === 'tuple' ? i : 0,value[i]);
+        output[i] = s.k === 'extension-tuple' && i >= s.items.length
+          ? extension(i,s.extensions[i - s.items.length],value[i])
+          : child(tuple ? i : 0,value[i]);
       }
       result = output; break;
     }
-    case 'record': {
-      const fields = s.fields as Schema[], input = object(value,fields.map(field => field.name));
+    case 'record': case 'extension-record': {
+      const fields = s.fields as Schema[], extensions = (s.k === 'extension-record' ? s.extensions : []) as Schema[];
+      const input = object(value,[...fields,...extensions].map(field => field.name));
       const output: Record<string, unknown> = Object.create(null);
-      fields.forEach((field,index) => {output[field.name] = child(index,input[field.name]);}); result = output; break;
+      fields.forEach((field,index) => {output[field.name] = child(index,input[field.name]);});
+      extensions.forEach((field,index) => {output[field.name] = extension(fields.length + index,field,input[field.name]);});
+      result = output; break;
     }
-    case 'enum': {
+    case 'enum': case 'open-variant': {
+      if (s.k === 'open-variant' && !s.required && value === null) {result = null; break;}
       const input = object(value,['tag','value']);
       const index = (s.variants as Schema[]).findIndex(variant => variant.name === input.tag);
       if (index < 0) return fail('value');
@@ -258,6 +279,15 @@ export function createMethodCodec(metadata: unknown, types: unknown = {}, checks
     nodes:meta[name+'Nodes'],depth:meta[name+'Depth']},types,checks);
   const request = side('request'), response = side('response');
   Object.freeze(meta);
+  if (meta.evolution === true) {
+    if (!own(meta,'evolution') || meta.request.k !== 'extension-tuple' ||
+        meta.response.k !== 'extension-tuple' || meta.response.items.length !== 1 || meta.response.extensions.length !== 0)
+      return fail('value');
+    return {encodeRequest:request.encode,decodeRequest:request.decode,
+      encodeResponse:(value: unknown) => response.encode([value]),
+      decodeResponse:(bytes: Uint8Array) => (response.decode(bytes) as [unknown])[0]};
+  }
+  if ('evolution' in meta) return fail('value');
   return {encodeRequest:request.encode,decodeRequest:request.decode,
     encodeResponse:response.encode,decodeResponse:response.decode};
 }

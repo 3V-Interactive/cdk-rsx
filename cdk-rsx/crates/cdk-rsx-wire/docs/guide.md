@@ -32,6 +32,25 @@ Struct fields and enum indices follow their Serde declaration order. Changing
 that order changes the protocol. Peers update contracts together and preserve
 exact retained retry bytes; no compatibility reader is generated.
 
+### Evolving methods
+
+Use `#[cdk_rsx::update(evolution)]` or `#[cdk_rsx::query(evolution)]` to give
+both directions a sparse root. The IC method name still routes the call. An
+empty extension block costs one byte per direction. Generated clients encode
+the argument tuple and unwrap the one-slot reply tuple.
+
+Mark an argument `#[evolve]` or add `evolve_reply` to the method attribute
+to project a nested DTO through the upstream Wire derive. Put
+`#[derive(cdk_rsx::wire::upstream::Wire)]` and
+`#[wire(crate = "cdk_rsx::wire::upstream")]` on the struct. Add an optional
+field using `#[wire(id = N)]`. Other argument and reply slots keep their
+existing Serde layout. Use `cdk_rsx::wire::evolve::Fixed<T>` for an external
+Serde type that should keep its representation inside an evolving DTO.
+
+An evolution method changes the endpoint's byte contract. Publish its generated
+schema and client with the service. The positional to sparse switch in the
+Heavy16 fixture uses fresh canisters and a homogeneous fleet.
+
 `WireType` emits native-only interface metadata, not runtime Wasm type tables.
 Descriptor generation shares exactly equal anonymous definitions across distinct
 Rust DTOs. Field names, ordering, bounds and all other metadata must match;

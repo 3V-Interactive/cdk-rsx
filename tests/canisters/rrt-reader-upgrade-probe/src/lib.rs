@@ -88,11 +88,7 @@ async fn replay_packet() -> u64 {
             .with_raw_args(&packet)
             .await,
     );
-    let ack: cdk_rsx_reactor::Acknowledgement = checked(cdk_rsx::wire::decode_response(
-        cdk_rsx_reactor::wire::RECEIVE_METHOD_ID,
-        &response.into_bytes(),
-        cdk_rsx_reactor::wire::ACK_LIMITS,
-    ));
+    let ack = checked(cdk_rsx_reactor::wire::decode_ack(&response.into_bytes()));
     match ack {
         cdk_rsx_reactor::Acknowledgement::Accepted(prefixes) => prefixes[0].accepted,
         other => panic!("expected stored-prefix replay ACK: {other:?}"),

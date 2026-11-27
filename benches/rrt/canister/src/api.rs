@@ -1,16 +1,17 @@
 pub use crate::flows::Workflow;
 use cdk_rsx::Principal;
-use cdk_rsx::wire::Nat;
+use cdk_rsx::wire::{Nat, evolve::Fixed};
 
-#[derive(Clone, Debug, cdk_rsx::WireType, serde::Deserialize, serde::Serialize)]
+#[derive(Clone, Debug, cdk_rsx::wire::upstream::Wire)]
+#[wire(crate = "::cdk_rsx::wire::upstream")]
 pub struct Start {
     pub run: Nat,
     pub job: Nat,
-    pub left: Principal,
-    pub right: Principal,
-    pub child: Principal,
+    pub left: Fixed<Principal>,
+    pub right: Fixed<Principal>,
+    pub child: Fixed<Principal>,
     pub units: Nat,
-    #[serde(rename = "delayMillis")]
+    #[wire(rename = "delayMillis")]
     pub delay_millis: Nat,
 }
 #[derive(Clone, Debug, cdk_rsx::WireType, serde::Deserialize, serde::Serialize)]

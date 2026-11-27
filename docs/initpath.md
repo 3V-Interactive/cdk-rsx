@@ -7,11 +7,12 @@ touched. It is a source map, without per-call cost claims. Use
 installed artifact; [runtime memory](runtime-memory.md) defines allocation and
 control placement.
 
-Wire endpoints use the published `ic-wire =0.7.21` codec; explicit Tripwire
-endpoints follow the scoped source path below. Earlier measured baselines remain
-historical evidence for their pinned SDK and codec revisions; their instruction
-and page costs do not describe this implementation. No current codec cost is
-asserted here.
+The benchmark branch pins `ic-wire 0.30.2` to the Git revision recorded in the
+[Wire adapter](../cdk-rsx/crates/cdk-rsx-wire/UPSTREAM.json). Typed query and
+update methods with the `evolution` option use sparse tuple roots for requests
+and replies. The IC method name routes these headerless payloads. Explicit
+Tripwire endpoints follow the scoped source path below. Measured costs belong to
+the exact SDK and codec revisions in the corresponding benchmark receipts.
 
 [Persistence qualification](compatibility.md) resolves SDK implementation
 identities during the build. Its compiler-emitted inventory stays in Wasm custom
@@ -19,6 +20,13 @@ sections, outside initialized heap data; ordinary calls neither read a registry
 nor hash source files. Upgrade admission keeps its compiled contract comparison.
 
 ## One synchronous call, from entry to reply
+
+For an evolving method, the same bounded IC argument copy hands the bytes to
+the Wire projection. The generated request and reply tuples have an extension
+block. Use `#[evolve]` on an argument or the `evolve_reply` method option to
+project a nested Wire declaration. The other tuple fields use their Serde
+layouts inside those roots. Set `evolution_scratch` to cover present reply
+extensions. The generated reply uses the existing small stack output path.
 
 1. The [endpoint macro](../cdk-rsx/crates/cdk-rsx-macros/src/export.rs) enters an
    update or query executor context, runs declared guards and invokes the handler.

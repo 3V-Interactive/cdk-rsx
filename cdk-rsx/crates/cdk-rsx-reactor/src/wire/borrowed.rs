@@ -1,6 +1,7 @@
 //! Transient views of one receive argument. Nothing here owns payload storage.
 use super::{Batch, Frame, Outcome, Payload, Priority};
 use cdk_rsx::Principal;
+use cdk_rsx::wire::upstream::evolution::Extensions;
 use serde::{Deserialize, Serialize};
 
 /// A bounded decoded receive packet. Borrowed fields remain valid only while
@@ -10,12 +11,16 @@ pub struct BatchRef<'a> {
     pub(crate) version: u32,
     #[serde(borrow)]
     pub(crate) segments: Vec<SegmentRef<'a>>,
+    #[serde(borrow)]
+    pub(super) extensions: Extensions<'a>,
 }
 #[derive(Debug, Serialize, Deserialize)]
 pub(crate) struct SegmentRef<'a> {
     pub priority: Priority,
     #[serde(borrow)]
     pub frames: Vec<FrameRef<'a>>,
+    #[serde(borrow)]
+    pub(super) extensions: Extensions<'a>,
 }
 #[derive(Clone, Copy, Debug, Serialize, Deserialize)]
 pub(crate) struct OriginRef<'a> {
@@ -65,6 +70,8 @@ pub(crate) struct FrameRef<'a> {
     pub required_reader: u32,
     #[serde(borrow)]
     pub payload: PayloadRef<'a>,
+    #[serde(borrow)]
+    pub(super) extensions: Extensions<'a>,
 }
 impl FrameRef<'_> {
     pub fn wire_bound(&self) -> u64 {
@@ -105,8 +112,10 @@ impl<'a> From<&'a Batch> for BatchRef<'a> {
                 .map(|segment| SegmentRef {
                     priority: segment.priority,
                     frames: segment.frames.iter().map(FrameRef::from).collect(),
+                    extensions: Extensions::empty(),
                 })
                 .collect(),
+            extensions: Extensions::empty(),
         }
     }
 }
@@ -157,6 +166,7 @@ impl<'a> From<&'a Frame> for FrameRef<'a> {
             sequence: frame.sequence,
             required_reader: frame.required_reader,
             payload,
+            extensions: Extensions::empty(),
         }
     }
 }
@@ -164,7 +174,14 @@ impl<'a> From<&'a Frame> for FrameRef<'a> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::wire::{Origin, Outcome, PAYLOAD_LIMITS, RECEIVE_METHOD_ID, Segment, WIRE_VERSION};
+    use crate::{
+        SharedBatch,
+        wire::{Origin, Outcome, PAYLOAD_LIMITS, RECEIVE_METHOD_ID, Segment, WIRE_VERSION, peer},
+    };
+    use cdk_rsx::wire::upstream::{
+        Direction, Error,
+        evolution::{ExtensionsWriter, encode_projected_into},
+    };
     fn batch() -> Batch {
         let origin = Origin {
             caller: Principal::from_slice(&[1]),
@@ -235,11 +252,13 @@ mod tests {
     #[test]
     fn every_payload_matches_producer_bytes_and_borrows_only_the_argument() {
         let owned = batch();
-        let raw = cdk_rsx::wire::encode_request(RECEIVE_METHOD_ID, &owned, PAYLOAD_LIMITS).unwrap();
-        let borrowed: BatchRef<'_> =
-            cdk_rsx::wire::decode_request(RECEIVE_METHOD_ID, &raw, PAYLOAD_LIMITS).unwrap();
+        let raw = peer::encode_receive_batch(&SharedBatch::from(owned.clone())).unwrap();
+        let borrowed = peer::decode_receive_batch(&raw).unwrap();
+        let encoding = peer::frame(RECEIVE_METHOD_ID, Direction::Request);
+        let mut output = Vec::new();
         assert_eq!(
-            cdk_rsx::wire::encode_request(RECEIVE_METHOD_ID, &borrowed, PAYLOAD_LIMITS).unwrap(),
+            encode_projected_into(&mut output, encoding, PAYLOAD_LIMITS, |_| Ok(&borrowed))
+                .unwrap(),
             raw
         );
         for (reference, owned) in borrowed.segments[0]
@@ -273,52 +292,38 @@ mod tests {
                 PayloadRef::Event { body, .. } => within(&raw, body),
             }
         }
+        let projection = BatchRef::from(&owned);
         assert_eq!(
-            cdk_rsx::wire::encode_request(
-                RECEIVE_METHOD_ID,
-                &BatchRef::from(&owned),
-                PAYLOAD_LIMITS
-            )
-            .unwrap(),
+            encode_projected_into(&mut output, encoding, PAYLOAD_LIMITS, |_| Ok(&projection))
+                .unwrap(),
             raw
         );
     }
     #[test]
     fn borrowed_batch_still_rejects_framing_truncation_trailing_and_zero_budgets() {
-        let raw =
-            cdk_rsx::wire::encode_request(RECEIVE_METHOD_ID, &batch(), PAYLOAD_LIMITS).unwrap();
+        let raw = peer::encode_receive_batch(&SharedBatch::from(batch())).unwrap();
         assert!(
-            cdk_rsx::wire::decode_response::<BatchRef<'_>>(RECEIVE_METHOD_ID, &raw, PAYLOAD_LIMITS)
-                .is_err()
+            peer::decode_batch(
+                &raw,
+                peer::frame(RECEIVE_METHOD_ID, Direction::Response),
+                PAYLOAD_LIMITS
+            )
+            .is_err()
         );
         assert!(
-            cdk_rsx::wire::decode_request::<BatchRef<'_>>(
-                RECEIVE_METHOD_ID + 1,
+            peer::decode_batch(
                 &raw,
+                peer::frame(RECEIVE_METHOD_ID + 1, Direction::Request),
                 PAYLOAD_LIMITS
             )
             .is_err()
         );
         for end in [0, 10, 11, raw.len() - 1] {
-            assert!(
-                cdk_rsx::wire::decode_request::<BatchRef<'_>>(
-                    RECEIVE_METHOD_ID,
-                    &raw[..end],
-                    PAYLOAD_LIMITS
-                )
-                .is_err()
-            );
+            assert!(peer::decode_receive_batch(&raw[..end]).is_err());
         }
         let mut trailing = raw.clone();
         trailing.push(0);
-        assert!(
-            cdk_rsx::wire::decode_request::<BatchRef<'_>>(
-                RECEIVE_METHOD_ID,
-                &trailing,
-                PAYLOAD_LIMITS
-            )
-            .is_err()
-        );
+        assert!(peer::decode_receive_batch(&trailing).is_err());
         for refused in [
             cdk_rsx::wire::Limits {
                 allocation: 0,
@@ -334,9 +339,76 @@ mod tests {
             },
         ] {
             assert!(
-                cdk_rsx::wire::decode_request::<BatchRef<'_>>(RECEIVE_METHOD_ID, &raw, refused)
-                    .is_err()
+                peer::decode_batch(
+                    &raw,
+                    peer::frame(RECEIVE_METHOD_ID, Direction::Request),
+                    refused
+                )
+                .is_err()
             );
+        }
+    }
+
+    #[test]
+    fn nested_peer_extensions_are_skipped_and_all_extents_are_checked() {
+        let batch = batch();
+        let mut projected = BatchRef::from(&batch);
+        let mut packet_fields = [0; 16];
+        let mut segment_fields = [0; 16];
+        let mut frame_fields = [0; 16];
+        let mut bytes = Vec::new();
+        encode_projected_into(
+            &mut bytes,
+            peer::frame(RECEIVE_METHOD_ID, Direction::Request),
+            PAYLOAD_LIMITS,
+            |context| {
+                let mut packet = ExtensionsWriter::new(&mut packet_fields);
+                packet.push(context, 41, &97u8)?;
+                projected.extensions = packet.finish();
+
+                let segment_context = context.child().child();
+                let mut segment = ExtensionsWriter::new(&mut segment_fields);
+                segment.push(&segment_context, 42, &98u8)?;
+                projected.segments[0].extensions = segment.finish();
+
+                let mut frame = ExtensionsWriter::new(&mut frame_fields);
+                frame.push(&segment_context.child().child(), 43, &99u8)?;
+                projected.segments[0].frames[0].extensions = frame.finish();
+                Ok(projected)
+            },
+        )
+        .unwrap();
+        let borrowed = peer::decode_receive_batch(&bytes).unwrap();
+        assert_eq!(
+            borrowed.segments[0].frames.len(),
+            batch.segments[0].frames.len()
+        );
+        let PayloadRef::Request {
+            origin,
+            route,
+            body,
+            ..
+        } = borrowed.segments[0].frames[0].payload
+        else {
+            panic!("expected request");
+        };
+        assert_eq!(body, [0, 255, 1]);
+        within(&bytes, origin.operation);
+        within(&bytes, route.as_bytes());
+        within(&bytes, body);
+
+        for (id, value) in [(41, 97), (42, 98), (43, 99)] {
+            let span = [3, id, 1, value];
+            let start = bytes
+                .windows(span.len())
+                .position(|part| part == span)
+                .unwrap();
+            let mut malformed = bytes.clone();
+            malformed[start + 2] = 2;
+            assert!(matches!(
+                peer::decode_receive_batch(&malformed),
+                Err(Error::Malformed)
+            ));
         }
     }
 }

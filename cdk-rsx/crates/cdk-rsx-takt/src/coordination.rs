@@ -125,6 +125,23 @@ fn decode<T: MessageDecode>(bytes: &[u8]) -> Option<T> {
 fn decode<T: MessageDecode>(bytes: &[u8]) -> Option<T> {
     cdk_rsx::wire::decode(bytes, cdk_rsx_reactor::wire::PAYLOAD_LIMITS).ok()
 }
+
+// Peer payloads have sparse roots. The ordinary codec above still defines the
+// topic keys, origin IDs, and local event handoff.
+fn encode_peer<T: MessageEncode>(value: T) -> Result<Vec<u8>> {
+    #[cfg(feature = "tripwire-workload")]
+    return encode(value);
+    #[cfg(not(feature = "tripwire-workload"))]
+    cdk_rsx_reactor::typed::encode_evolving(&value)
+}
+
+fn decode_peer<T: MessageDecode>(bytes: &[u8]) -> Option<T> {
+    #[cfg(feature = "tripwire-workload")]
+    return decode(bytes);
+    #[cfg(not(feature = "tripwire-workload"))]
+    cdk_rsx_reactor::typed::decode_evolving(bytes).ok()
+}
+
 #[derive(Clone, Debug)]
 pub struct Plan {
     pub destination: Principal,
@@ -248,7 +265,7 @@ impl<I: MessageEncode + MessageDecode> Receiver<I> {
         topic: impl FnOnce(&I) -> Topic,
         send: impl FnOnce(I) -> Outcome<u64>,
     ) -> Result<Decision<Vec<u8>>> {
-        let Some(request) = decode(bytes) else {
+        let Some(request) = decode_peer(bytes) else {
             return Ok(Decision::Blocked);
         };
         match self.receive(reactor, context, request, authorize, topic, send)? {
@@ -484,7 +501,7 @@ impl CoordinatorView<'_, Scope<'_>> {
             origin,
             ROUTE,
             |address| {
-                encode(Request {
+                encode_peer(Request {
                     workflow: plan.workflow,
                     version: plan.version.into(),
                     input: plan.input,
@@ -523,7 +540,7 @@ impl CoordinatorView<'_, Scope<'_>> {
                 chain,
                 key: p.key.clone(),
             })?;
-            let notice = encode(Notice {
+            let notice = encode_peer(Notice {
                 chain,
                 block: block.into(),
                 topic: p.key,
@@ -566,7 +583,7 @@ impl CoordinatorView<'_, Scope<'_>> {
         else {
             return Ok(true);
         };
-        let Some(notice) = decode::<Notice>(&bytes) else {
+        let Some(notice) = decode_peer::<Notice>(&bytes) else {
             return Ok(true);
         };
         let event = encode(Event {
