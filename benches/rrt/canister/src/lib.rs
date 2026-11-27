@@ -43,7 +43,7 @@ type ObserveAdmission = wire::ObserveInput;
 #[cfg(feature = "tripwire-workload")]
 type ObserveResponse = protocol::ObserveOutputNumbers;
 #[cfg(not(feature = "tripwire-workload"))]
-type ObserveResponse = wire::ObserveOutput;
+type ObserveResponse = wire::reactor::Response<Nat>;
 
 fn route(
     app: &root::RootView<'_, cdk_rsx_store::Scope<'_>>,
@@ -78,10 +78,7 @@ fn route(
         #[cfg(feature = "tripwire-workload")]
         return protocol::dispatch_command(context, bytes, dispatch);
         #[cfg(not(feature = "tripwire-workload"))]
-        return Endpoint::<wire::Command, wire::DispatchOutput>::new("work.dispatch")
-            .dispatch_evolving(context, bytes, |context, command| {
-                dispatch(context, command.as_ref())
-            });
+        return wire::reactor::dispatch(context, bytes, dispatch);
     }
     if route == "work.observe" {
         let endpoint = Endpoint::<ObserveAdmission, ObserveResponse>::new("work.observe");
@@ -98,16 +95,20 @@ fn route(
                 instructions: cdk_rsx::api::performance_counter(0) - before,
                 elapsed_nanos: 0,
             });
-            Ok(Decision::Reply(ObserveResponse {
+            #[cfg(feature = "tripwire-workload")]
+            let reply = ObserveResponse {
                 total,
                 caller: context.origin.caller,
                 metrics,
-            }))
+            };
+            #[cfg(not(feature = "tripwire-workload"))]
+            let reply = ObserveResponse::new(total, context.origin.caller, metrics);
+            Ok(Decision::Reply(reply))
         };
         #[cfg(feature = "tripwire-workload")]
         return endpoint.dispatch(context, bytes, observe);
         #[cfg(not(feature = "tripwire-workload"))]
-        return endpoint.dispatch_evolving(context, bytes, observe);
+        return endpoint.dispatch_evolving(context, bytes, &mut [], observe);
     }
     Ok(Decision::Blocked)
 }

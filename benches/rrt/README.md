@@ -16,10 +16,11 @@ for its pinned artifact. Later source changes require fresh qualification.
 
 This benchmark branch uses sparse Wire request and reply roots for typed
 public methods, including a nested evolving `Start` record. Reactor batches,
-segments, frames and acknowledgements carry sparse extensions. The
-`work.dispatch`, `work.observe` and Takt schedule peer messages also have
-sparse roots. Rechain block commitments and workflow identity keys keep
-their own byte contracts. Install the same benchmark image on all peers.
+segments, frames and payload records carry sparse extensions. Payload cases
+use stable tags. The `work.dispatch`, `work.observe` and Takt schedule message
+types project their own evolving fields. Rechain block commitments and
+workflow identity keys have independent byte contracts. Install the same
+benchmark image on all peers.
 
 Build and run from the repository root with a qualified PocketIC executable:
 

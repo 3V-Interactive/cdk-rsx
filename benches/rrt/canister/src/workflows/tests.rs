@@ -2,7 +2,7 @@
 //! Controlled participants replace IC transport; PocketIC qualifies the real wire and scheduler separately.
 use super::*;
 #[cfg(not(feature = "tripwire-workload"))]
-use cdk_rsx_reactor::typed::{decode_evolving as decode_route, encode_evolving as encode_route};
+use cdk_rsx_reactor::typed::decode_evolving as decode_route;
 use cdk_rsx_store::{Actor, ChildSlot, MemoryKey, ModuleChildren, ModuleMemory, Scope, Store};
 use cdk_rsx_takt::PayloadSize;
 use cdk_rsx_takt::{Definition, Known, Phase, Run, Status};
@@ -217,27 +217,38 @@ fn participant(host: &Host, ticket: &flow::CallTicket) -> Vec<u8> {
         canister: request.canister(),
     };
     if request.route() == "work.dispatch" {
+        #[cfg(feature = "tripwire-workload")]
         let command: wire::Command = decode_route(request.args()).unwrap();
+        #[cfg(not(feature = "tripwire-workload"))]
+        let command = wire::reactor::decode_command(request.args()).unwrap();
         let result = remote
             .dispatch(request.caller(), ticket.context.now, command.as_ref())
             .unwrap();
-        encode_route(&wire::DispatchOutput {
+        let output = wire::DispatchOutput {
             result,
             caller: request.caller(),
             metrics: None,
-        })
-        .unwrap()
+        };
+        #[cfg(feature = "tripwire-workload")]
+        return encode_route(&output).unwrap();
+        #[cfg(not(feature = "tripwire-workload"))]
+        return wire::reactor::encode_dispatch_reply(output).unwrap();
     } else {
         let _: wire::ObserveInput = decode_route(request.args()).unwrap();
         let mut state = host.state.borrow_mut();
         state.observes += 1;
         let total = *state.totals.get(&request.canister()).unwrap_or(&0);
-        encode_route(&wire::ObserveOutput {
+        #[cfg(feature = "tripwire-workload")]
+        return encode_route(&wire::ObserveOutput {
             total: total.into(),
             caller: request.caller(),
             metrics: None,
-        })
-        .unwrap()
+        }).unwrap();
+        #[cfg(not(feature = "tripwire-workload"))]
+        return cdk_rsx_reactor::typed::encode_evolving(
+            &wire::reactor::Response::new(Nat::from(total), request.caller(), None),
+            &mut [],
+        ).unwrap();
     }
 }
 fn complete_child(host: &Host) {
@@ -531,10 +542,11 @@ fn native_command_producers_keep_all_three_exact_memo_contracts() {
                 kind,
                 detail,
             );
-            assert_eq!(
-                encode_route(&input).unwrap(),
-                encode_route(&expected).unwrap()
-            );
+            #[cfg(feature = "tripwire-workload")]
+            let expected_route = encode_route(&expected).unwrap();
+            #[cfg(not(feature = "tripwire-workload"))]
+            let expected_route = wire::reactor::encode_command(expected.as_ref()).unwrap();
+            assert_eq!(input.encode_route().unwrap(), expected_route);
             assert_eq!(
                 cdk_rsx::wire::encode(&input, cdk_rsx_reactor::wire::PAYLOAD_LIMITS).unwrap(),
                 cdk_rsx::wire::encode(&expected, cdk_rsx_reactor::wire::PAYLOAD_LIMITS).unwrap(),

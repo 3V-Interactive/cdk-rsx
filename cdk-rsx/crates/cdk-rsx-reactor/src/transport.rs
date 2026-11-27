@@ -21,7 +21,7 @@ use std::ops::Deref;
 use std::{cell::RefCell, collections::BTreeMap as TransientMap, rc::Rc as ServiceRc};
 type Alarm = (u64, u64);
 type Wake = ServiceRc<dyn for<'s> Fn(&Scope<'s>, Address)>;
-const BATCH_BASE_BYTES: u64 = 256;
+pub(crate) const BATCH_BASE_BYTES: u64 = 256;
 
 /// Byte ownership accepted at a transport ingress. Saved retained owners are
 /// cloned/moved directly; transient DTOs are copied once into the retained domain.
@@ -76,6 +76,11 @@ impl From<Origin> for SavedOrigin {
     }
 }
 impl SavedOrigin {
+    #[cfg(not(feature = "tripwire"))]
+    pub(crate) fn wire_parts(&self) -> (Principal, Principal, &[u8]) {
+        (self.caller, self.issuer, self.operation.as_slice())
+    }
+
     fn snapshot(&self) -> Origin {
         Origin {
             caller: self.caller,
@@ -199,6 +204,11 @@ impl From<FrameRef<'_>> for SharedFrame {
     }
 }
 impl SharedFrame {
+    #[cfg(not(feature = "tripwire"))]
+    pub(crate) fn wire_bound(&self) -> u64 {
+        self.wire_bytes
+    }
+
     fn to_owned(&self) -> Frame {
         Frame {
             sequence: self.sequence,
@@ -955,8 +965,10 @@ impl ReactorView<'_, Scope<'_>> {
             return Ok(Err(SendError::UnknownPeer));
         }
         let body = bytes.into_bytes();
-        let wire_bytes =
-            512 + route.len() as u64 + body.len() as u64 + origin.operation.len() as u64;
+        let wire_bytes = FRAME_BASE_BYTES
+            + route.len() as u64
+            + body.len() as u64
+            + origin.operation.len() as u64;
         if !self.admits_frame(wire_bytes) {
             return Ok(Err(SendError::TooLarge));
         }
@@ -994,8 +1006,10 @@ impl ReactorView<'_, Scope<'_>> {
             return Ok(Err(SendError::UnknownPeer));
         }
         let body = bytes.into_bytes();
-        let wire_bytes =
-            512 + route.len() as u64 + body.len() as u64 + origin.operation.len() as u64;
+        let wire_bytes = FRAME_BASE_BYTES
+            + route.len() as u64
+            + body.len() as u64
+            + origin.operation.len() as u64;
         if !self.admits_frame(wire_bytes) {
             return Ok(Err(SendError::TooLarge));
         }
@@ -1226,7 +1240,8 @@ impl ReactorView<'_, Scope<'_>> {
         #[cfg(feature = "tripwire")]
         let mut packet = tripwire::RetainedPacket::new();
         #[cfg(feature = "tripwire")]
-        let mut remaining_bytes = (bytes - BATCH_BASE_BYTES) as usize - 512 * count;
+        let mut remaining_bytes =
+            (bytes - BATCH_BASE_BYTES) as usize - FRAME_BASE_BYTES as usize * count;
         for segment in segments {
             let priority = segment.priority;
             #[cfg(feature = "tripwire")]
@@ -1238,7 +1253,7 @@ impl ReactorView<'_, Scope<'_>> {
                 let (frame_wire_bytes, frame_remaining) = {
                     let remaining = remaining_bytes;
                     let wire_bytes = frame.wire_bound();
-                    remaining_bytes -= wire_bytes as usize - 512;
+                    remaining_bytes -= wire_bytes as usize - FRAME_BASE_BYTES as usize;
                     (wire_bytes, remaining)
                 };
                 let accepted = self
@@ -1434,7 +1449,7 @@ impl ReactorView<'_, Scope<'_>> {
                     };
                     match result {
                         Decision::Reply(reply) => {
-                            let mut wire_bytes = 512 + route_name.len() as u64;
+                            let mut wire_bytes = FRAME_BASE_BYTES + route_name.len() as u64;
                             let outcome = if let Some(bytes) = reply {
                                 wire_bytes += bytes.len() as u64;
                                 if !self.admits_frame(wire_bytes) {
@@ -1762,7 +1777,7 @@ impl ReactorView<'_, Scope<'_>> {
         if !s.topics.contains_key(topic) {
             return Ok(());
         }
-        if !self.admits_frame(512 + payload.len() as u64) {
+        if !self.admits_frame(FRAME_BASE_BYTES + payload.len() as u64) {
             return Err(Error::Bounds);
         }
         let id = s.next_publication;
@@ -1799,7 +1814,7 @@ impl ReactorView<'_, Scope<'_>> {
             };
             (id, address, p.body.clone(), p.required_reader)
         };
-        let wire_bytes = 512 + body.len() as u64;
+        let wire_bytes = FRAME_BASE_BYTES + body.len() as u64;
         self.queue_shared(
             address.canister,
             Priority::Control,

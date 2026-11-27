@@ -111,7 +111,7 @@ impl<S: Services> flow::RemoteOperation<M::Progress, M::Error> for Remote<'_, S>
             b.target,
             r.caller,
             "work.dispatch",
-            &command(
+            command(
                 r,
                 match b.kind {
                     M::Kind::Open => wire::Kind::Open,
@@ -120,7 +120,8 @@ impl<S: Services> flow::RemoteOperation<M::Progress, M::Error> for Remote<'_, S>
                     M::Kind::Close => wire::Kind::Close,
                     M::Kind::Audit => wire::Kind::Audit,
                 },
-            ),
+            )
+            .encode_route(),
             r.expires_at,
         ))
     }

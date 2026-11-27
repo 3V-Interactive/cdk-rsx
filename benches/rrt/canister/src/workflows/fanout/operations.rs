@@ -120,12 +120,16 @@ impl<S: Services> flow::RemoteOperation<M::Progress, M::Error> for Remote<'_, S>
             job: r.job.into(),
             slot: b.slot.into(),
         };
+        #[cfg(feature = "tripwire-workload")]
+        let args = flow::encode_message(&input);
+        #[cfg(not(feature = "tripwire-workload"))]
+        let args = cdk_rsx_reactor::typed::encode_evolving(&input, &mut []);
         flow::RemotePreparation::Request(shared::saved_request(
             self.services.reactor(),
             b.target,
             r.caller,
             "work.observe",
-            &input,
+            args,
             r.expires_at,
         ))
     }
@@ -141,10 +145,12 @@ impl<S: Services> flow::RemoteOperation<M::Progress, M::Error> for Remote<'_, S>
         };
         #[cfg(not(feature = "tripwire-workload"))]
         let (total, caller) = {
-            let Ok(reply) = cdk_rsx_reactor::typed::decode_evolving::<wire::ObserveOutput>(bytes) else {
+            let Ok(reply) =
+                cdk_rsx_reactor::typed::decode_evolving::<wire::reactor::Response<cdk_rsx::wire::Nat>>(bytes)
+            else {
                 return flow::Reply::Unknown;
             };
-            (shared::number(&reply.total), reply.caller)
+            (shared::number(&reply.value), reply.caller())
         };
         flow::Reply::Ok(M::Reply { total, caller })
     }

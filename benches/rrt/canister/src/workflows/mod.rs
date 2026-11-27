@@ -79,6 +79,13 @@ pub(crate) struct CommandInput<'a> {
     detail: Option<(u64, u64)>,
 }
 impl CommandInput<'_> {
+    fn encode_route(&self) -> cdk_rsx_reactor::Result<Vec<u8>> {
+        #[cfg(feature = "tripwire-workload")]
+        return flow::encode_message(self);
+        #[cfg(not(feature = "tripwire-workload"))]
+        self.with_ref(wire::reactor::encode_command)
+    }
+
     fn with_ref<R>(&self, consume: impl FnOnce(wire::CommandRef<'_>) -> R) -> R {
         let run = wire::NatBytes::new(self.run);
         let job = wire::NatBytes::new(self.job);
@@ -168,18 +175,14 @@ fn dispatch<S: Services>(
 ) -> cdk_rsx_reactor::Result<wire::DispatchResult> {
     command.with_ref(|command| services.dispatch(caller, now, command))
 }
-fn saved_request<T: flow::coordination::MessageEncode>(
+fn saved_request(
     context: flow::ReactorContext,
     canister: Principal,
     caller: Principal,
     route: &str,
-    args: &T,
+    args: cdk_rsx_reactor::Result<Vec<u8>>,
     expires_at: u64,
 ) -> flow::Request {
-    #[cfg(feature = "tripwire-workload")]
-    let args = flow::encode_message(args);
-    #[cfg(not(feature = "tripwire-workload"))]
-    let args = cdk_rsx_reactor::typed::encode_evolving(args);
     flow::Request {
         canister,
         caller,
@@ -203,9 +206,10 @@ fn dispatch_reply(
     }
     #[cfg(not(feature = "tripwire-workload"))]
     {
-        let reply: wire::DispatchOutput = cdk_rsx_reactor::typed::decode_evolving(bytes)
+        let reply = wire::reactor::decode_dispatch_reply(bytes)
             .map_err(|_| cdk_rsx_reactor::Error::Codec("dispatch reply"))?;
-        Ok((reply.result.map(|block| number(&block)), reply.caller))
+        let caller = reply.caller();
+        Ok((reply.value.map(|block| number(&block)), caller))
     }
 }
 fn is_unavailable(error: &wire::DispatchError) -> bool {
