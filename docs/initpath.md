@@ -178,6 +178,22 @@ The precise instructions and memory regions depend on target, generated code,
 record layout, allocation history and request shape. The sequence above does not
 assign a fixed charge to any stage.
 
+## Reactor peer calls
+
+The raw Reactor receive method copies the bounded IC argument, then projects
+the [peer frame and its open payload cases](../cdk-rsx/crates/cdk-rsx-reactor/src/wire/peer.rs)
+under one Wire budget. The decoded route, operation, and body slices borrow
+the argument until Reactor retains the accepted prefix. Known fields and
+extension extents are validated before the receive core changes delivery state.
+The acknowledgement encodes stable decision tags and sparse prefix records.
+
+On send, Reactor stages each case in reusable scratch and writes it to the
+bounded batch output. Nested reply cases require their own staged extent.
+Typed route dispatch decodes and encodes the DTO's
+[evolution projection](../cdk-rsx/crates/cdk-rsx-reactor/src/typed.rs).
+The exact heap-page and instruction measurements belong to the installed
+Heavy16 artifact and its complete trace.
+
 ## Placement and page attribution
 
 [Platform geometry](../cdk-rsx/crates/cdk-rsx-platform/src/profile.rs) reserves
