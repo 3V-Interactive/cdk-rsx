@@ -3,14 +3,20 @@ import assert from 'node:assert/strict';
 import {createMethodCodec} from '../pocketic/wire-runtime.mjs';
 
 const ref=name=>({k:'ref',name});
-const codec=(request,types,checks={},limits={})=>createMethodCodec({request,response:{k:'unit'},requestBytes:1024,responseBytes:1,requestNodes:1024,responseNodes:1,requestDepth:16,responseDepth:1,...limits},types,checks);
+const sparse=(...items)=>({k:'extension-tuple',items,extensions:[]});
+function codec(request,types,checks={},limits={}) {
+ const c=createMethodCodec({request:sparse(request),response:sparse({k:'unit'}),
+   requestBytes:1024,responseBytes:1,requestNodes:1024,responseNodes:2,
+   requestDepth:16,responseDepth:2,...limits},types,checks);
+ return {encodeRequest:value=>c.encodeRequest([value]),decodeRequest:bytes=>c.decodeRequest(bytes)[0]};
+}
 const invalid=fn=>assert.throws(fn,error=>error.code==='value');
 
 test('acyclic alias resolution preserves all scalar validators and their order',()=>{
  const seen=[],request={...ref('A'),check:'outer'},types={A:{...ref('B'),check:'alias'},B:{k:'u',bits:32,check:'scalar'}};
  const c=codec(request,types,Object.fromEntries(['outer','alias','scalar'].map(name=>[name,value=>seen.push([name,value])])));
- assert.deepEqual(c.encodeRequest(300),Uint8Array.of(172,2));assert.deepEqual(seen,[['outer',300],['alias',300],['scalar',300]]);
- seen.length=0;assert.equal(c.decodeRequest(Uint8Array.of(172,2)),300);assert.deepEqual(seen,[['outer',300],['alias',300],['scalar',300]]);
+ assert.deepEqual(c.encodeRequest(300),Uint8Array.of(172,2,0));assert.deepEqual(seen,[['outer',300],['alias',300],['scalar',300]]);
+ seen.length=0;assert.equal(c.decodeRequest(Uint8Array.of(172,2,0)),300);assert.deepEqual(seen,[['outer',300],['alias',300],['scalar',300]]);
 });
 
 test('alias cycles, missing names and inherited or undefined targets are rejected',()=>{
@@ -30,8 +36,8 @@ test('recursive concrete nodes and repeated sibling references use independent a
 
 test('each codec freezes its metadata while separate registries define separate contracts',()=>{
  const request=ref('Scalar'),types={Scalar:{k:'u',bits:8}},a=codec(request,types),b=codec(request,{Scalar:{k:'u',bits:32}});
- assert.deepEqual(a.encodeRequest(128),Uint8Array.of(128));assert.deepEqual(b.encodeRequest(128),Uint8Array.of(128,1));
+ assert.deepEqual(a.encodeRequest(128),Uint8Array.of(128,0));assert.deepEqual(b.encodeRequest(128),Uint8Array.of(128,1,0));
  assert.throws(()=>{types.Scalar={k:'u',bits:32}},TypeError);
  assert.throws(()=>{types.Scalar.bits=32},TypeError);
- assert.deepEqual(a.encodeRequest(128),Uint8Array.of(128));
+ assert.deepEqual(a.encodeRequest(128),Uint8Array.of(128,0));
 });

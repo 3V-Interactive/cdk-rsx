@@ -68,9 +68,9 @@ test('packed admission rejects missing hints, non-fixed fields, bad byte ranges 
 const bytes = {k: 'bytes'}, u8 = {k: 'u', bits: 8}, u16 = {k: 'u', bits: 16};
 const names = CHECKPOINT_TRANSPORTS.packed;
 const iface = {format: 'cdk-rsx-wire-v1', encoding: 'postcard', constructor: null, types: {}, methods: [
-  {id: '17', name: names.query, mode: 'query', request: {k: 'tuple', items: [bytes, u8, u16, u8, {k: 'bool'}, u8]},
-    response: {k: 'record', fields: [{name: 'accepted', value: bytes}, {name: 'proof', value: bytes}]}},
-  {id: '18', name: names.update, mode: 'update', request: {k: 'tuple', items: [bytes, bytes, u8, u16, u8]}, response: {k: 'unit'}},
+  {id: '17', name: names.query, mode: 'query', request: {k: 'extension-tuple', projected: true, items: [bytes, u8, u16, u8, {k: 'bool'}, u8], extensions: []},
+    response: {k: 'extension-tuple', projected: true, items: [{k: 'record', fields: [{name: 'accepted', value: bytes}, {name: 'proof', value: bytes}]}], extensions: []}},
+  {id: '18', name: names.update, mode: 'update', request: {k: 'extension-tuple', projected: true, items: [bytes, bytes, u8, u16, u8], extensions: []}, response: {k: 'extension-tuple', projected: true, items: [{k: 'unit'}], extensions: []}},
 ].map(method => ({...method, requestBytes: 32768, requestAllocation: 262144, requestNodes: 512, requestDepth: 8,
   responseBytes: 32768, responseAllocation: 262144, responseNodes: 4096, responseDepth: 16}))};
 

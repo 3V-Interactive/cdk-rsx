@@ -1,15 +1,19 @@
 mod probe;
 use anyhow::{Result, ensure};
-use cdk_rsx_wire::{DEFAULT_LIMITS, decode, encode};
 use ic_principal::Principal;
 use pocket_ic::{PocketIc, PocketIcBuilder};
-use serde::Serialize;
+use serde::{Serialize, de::DeserializeOwned};
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 use std::{collections::BTreeSet, fs, path::PathBuf, time::Instant};
 
 fn sha(bytes: &[u8]) -> String {
     format!("{:x}", Sha256::digest(bytes))
+}
+fn decode<T: DeserializeOwned>(bytes: &[u8]) -> Result<T> {
+    let (value, remaining) = postcard::take_from_bytes(bytes)?;
+    ensure!(remaining.is_empty(), "trailing bytes in raw probe reply");
+    Ok(value)
 }
 fn call<A: Serialize>(
     pic: &PocketIc,
@@ -18,7 +22,7 @@ fn call<A: Serialize>(
     args: A,
     query: bool,
 ) -> Vec<u8> {
-    let args = encode(&args, DEFAULT_LIMITS).unwrap();
+    let args = postcard::to_allocvec(&args).unwrap();
     let result = if query {
         pic.query_call(cid, Principal::anonymous(), method, args)
     } else {
@@ -29,11 +33,11 @@ fn call<A: Serialize>(
 fn stats(pic: &PocketIc, cid: Principal) -> [u64; 11] {
     let bytes = call(pic, cid, "stats", (), true);
     let (a, b, c, d, e, f, g, h, i, j, k): (u64, u64, u64, u64, u64, u64, u64, u64, u64, u64, u64) =
-        decode(&bytes, DEFAULT_LIMITS).unwrap();
+        decode(&bytes).unwrap();
     [a, b, c, d, e, f, g, h, i, j, k]
 }
 fn sample(bytes: &[u8]) -> (u64, u64, u64) {
-    decode(bytes, DEFAULT_LIMITS).unwrap()
+    decode(bytes).unwrap()
 }
 fn selected(op: u64, index: u64, words: u64) -> Vec<u64> {
     match op {
@@ -76,7 +80,7 @@ fn interval(
 ) -> Value {
     let before = stats(pic, cid);
     let empty = call(pic, cid, "noop", (), false);
-    decode::<()>(&empty, DEFAULT_LIMITS).unwrap();
+    decode::<()>(&empty).unwrap();
     let mut rows = Vec::new();
     let mut touched = BTreeSet::new();
     let mut write_indices = BTreeSet::new();
@@ -146,7 +150,7 @@ fn main() -> Result<()> {
     assert!(!pic.auto_progress_enabled());
     let cid = pic.create_canister();
     pic.add_cycles(cid, 10_000_000_000_000_000u128);
-    pic.install_canister(cid, wasm.clone(), encode(&(), DEFAULT_LIMITS)?, None);
+    pic.install_canister(cid, wasm.clone(), postcard::to_allocvec(&())?, None);
     let initial = memory(&pic, cid);
     let started = Instant::now();
     call(&pic, cid, "configure", (n,), false);
@@ -162,7 +166,7 @@ fn main() -> Result<()> {
     let started = Instant::now();
     while offset < n {
         let len = (n - offset).min(probe::CHUNK);
-        let done: u64 = decode(&call(&pic, cid, "populate", (), false), DEFAULT_LIMITS)?;
+        let done: u64 = decode(&call(&pic, cid, "populate", (), false))?;
         assert_eq!(done, offset + len);
         chunks.push(json!({"payload_offset":offset,"bytes":len,"prepared_after":done}));
         offset = done;

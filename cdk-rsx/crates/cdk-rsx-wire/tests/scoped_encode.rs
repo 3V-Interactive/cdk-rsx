@@ -1,6 +1,5 @@
-use cdk_rsx_wire::{Error, Limits, bytes::Bytes, encode, with_encoded};
+use cdk_rsx_wire::{Error, LimitKind, Limits, bytes::Bytes, encode, with_encoded};
 use core::cell::Cell;
-use core::mem::size_of_val;
 use serde::{Serialize, Serializer};
 use std::alloc::{GlobalAlloc, Layout, System};
 
@@ -65,7 +64,7 @@ fn allocations<R>(refuse: bool, action: impl FnOnce() -> R) -> (R, usize) {
 
 const LIMITS: Limits = Limits {
     bytes: 8192,
-    allocation: 65536,
+    allocation: 131_072,
     nodes: 65536,
     depth: 64,
 };
@@ -95,7 +94,7 @@ impl Serialize for Counted<'_> {
 }
 
 #[test]
-fn scratch_boundary_and_large_outputs_match_owned_bytes_after_two_passes() {
+fn scratch_boundary_and_large_outputs_match_owned_bytes() {
     for length in [0, 1, 63, 64, 126, 127, 128, 129, 255, 512, 4096] {
         let payload = vec![0x91; length];
         let expected = encode(&Bytes::new(&payload), LIMITS).unwrap();
@@ -107,8 +106,14 @@ fn scratch_boundary_and_large_outputs_match_owned_bytes_after_two_passes() {
             })
         });
         assert_eq!(result, Ok(true), "payload length {length}");
-        assert_eq!(visits.get(), 2, "payload length {length}");
-        assert_eq!(count == 0, expected.len() <= 128, "payload length {length}");
+        let fits_scratch = expected.len() <= scratch.len();
+        // The owned fallback performs its own preflight after the scratch admission.
+        assert_eq!(
+            visits.get(),
+            if fits_scratch { 2 } else { 3 },
+            "payload length {length}"
+        );
+        assert_eq!(count == 0, fits_scratch, "payload length {length}");
     }
 }
 
@@ -133,29 +138,38 @@ fn byte_traversal_and_allocation_allowances_never_expose_partial_reply() {
         let encoded_size = encode(&value, LIMITS).unwrap().len();
         let exact = Limits {
             bytes: encoded_size,
-            allocation: encoded_size + (2 * size_of_val(&value) + length) * 8,
+            allocation: encoded_size
+                + if encoded_size <= scratch.len() { 1 } else { 2 }
+                    * (4 * size_of::<(&&Bytes, &[u8])>() + length)
+                    * 8,
             ..LIMITS
         };
         assert_eq!(
             with_encoded(value, exact, &mut scratch, |bytes| bytes.len()),
             Ok(exact.bytes)
         );
-        for limits in [
-            Limits {
-                bytes: exact.bytes - 1,
-                ..exact
-            },
-            Limits { nodes: 0, ..exact },
-            Limits { depth: 0, ..exact },
-            Limits {
-                allocation: exact.allocation - 1,
-                ..exact
-            },
+        for (limits, kind) in [
+            (
+                Limits {
+                    bytes: exact.bytes - 1,
+                    ..exact
+                },
+                LimitKind::Bytes,
+            ),
+            (Limits { nodes: 0, ..exact }, LimitKind::Nodes),
+            (Limits { depth: 0, ..exact }, LimitKind::Depth),
+            (
+                Limits {
+                    allocation: exact.allocation - 1,
+                    ..exact
+                },
+                LimitKind::Allocation,
+            ),
         ] {
             let consumed = Cell::new(false);
             assert_eq!(
                 with_encoded(value, limits, &mut scratch, |_| consumed.set(true)),
-                Err(Error::Limit)
+                Err(Error::Limit(kind))
             );
             assert!(!consumed.get());
         }
@@ -169,7 +183,7 @@ fn byte_traversal_and_allocation_allowances_never_expose_partial_reply() {
                 &mut scratch,
                 |_| ()
             ),
-            Err(Error::Limit)
+            Err(Error::Limit(LimitKind::Allocation))
         );
     }
 }
@@ -187,18 +201,18 @@ fn failed_heap_fallback_reports_allocation_after_preflight() {
     });
     assert_eq!(result, Err(Error::Allocation));
     assert_eq!(count, 1);
-    assert_eq!(visits.get(), 1);
+    assert_eq!(visits.get(), 2);
     assert!(!consumed.get());
 }
 
 #[test]
 fn serializer_failure_on_the_write_pass_does_not_publish_bytes() {
-    struct Fails<'a>(&'a Cell<u32>, &'a [u8]);
+    struct Fails<'a>(&'a Cell<u32>, &'a [u8], u32);
     impl Serialize for Fails<'_> {
         fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
             self.0.set(self.0.get() + 1);
             let result = serializer.serialize_bytes(self.1)?;
-            if self.0.get() == 2 {
+            if self.0.get() == self.2 {
                 Err(serde::ser::Error::custom(
                     "failure after output was written",
                 ))
@@ -212,15 +226,20 @@ fn serializer_failure_on_the_write_pass_does_not_publish_bytes() {
         let visits = Cell::new(0);
         let consumed = Cell::new(false);
         let mut scratch = [0; 128];
+        let write_pass = if length < scratch.len() { 2 } else { 3 };
         assert_eq!(
-            with_encoded(Fails(&visits, &payload), LIMITS, &mut scratch, |_| consumed
-                .set(true)),
+            with_encoded(
+                Fails(&visits, &payload, write_pass),
+                LIMITS,
+                &mut scratch,
+                |_| consumed.set(true)
+            ),
             Err(Error::Malformed)
         );
-        assert_eq!(visits.get(), 2);
+        assert_eq!(visits.get(), write_pass);
         assert!(!consumed.get());
         assert_eq!(
-            with_encoded(&9u8, LIMITS, &mut scratch, |bytes| bytes == [9]),
+            with_encoded(&9u8, LIMITS, &mut scratch, |bytes| bytes == [9, 0]),
             Ok(true)
         );
     }

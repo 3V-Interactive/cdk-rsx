@@ -6,7 +6,7 @@ import {appendFile, mkdir, readFile, readdir, writeFile} from 'node:fs/promises'
 import {dirname, join, resolve} from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 import {gzipSync} from 'node:zlib';
-import {loadArtifact, stats, executionRows, profileDetails} from './run.mjs';
+import {loadArtifact, methodCore, stats, executionRows, profileDetails} from './run.mjs';
 import {createSession, inspectCanister, json, traceCall} from './measurement.mjs';
 import {createWireActor} from '../../tests/pocketic/wire-client.mjs';
 
@@ -261,7 +261,11 @@ function checkInterface(iface) {
     sketch_members: ['query', tuple(u(8), u(64), u(32)), {k: 'list', item: bool}]};
   for (const [name, [mode, request, response]] of Object.entries(methods)) {
     const method = iface.methods.find(m => m.name === name); assert.ok(method, `Missing sketch method ${name}`);
-    assert.equal(method.mode, mode); shape(method.request, request); shape(method.response, response);
+    assert.equal(method.mode, mode);
+    const requestItems = request.items ?? [];
+    const core = methodCore(method.request, requestItems.length);
+    core.forEach((item, index) => shape(item, requestItems[index]));
+    shape(methodCore(method.response, 1)[0], response);
   }
 }
 

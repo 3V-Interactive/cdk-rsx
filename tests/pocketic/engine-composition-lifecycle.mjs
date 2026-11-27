@@ -39,8 +39,8 @@ async function artifact(name) {
   const iface = JSON.parse(wire);
   assert.equal(iface.format, 'cdk-rsx-wire-v1');
   assert.equal(iface.encoding, 'postcard');
-  assert.deepEqual(iface.constructor.request, {k: 'unit'});
-  assert.deepEqual(encodeWireInit(iface, []), new Uint8Array());
+  assert.deepEqual(iface.constructor.request, {k: 'extension-tuple', items: [{k: 'unit'}], extensions: [], projected: true});
+  assert.deepEqual(encodeWireInit(iface, []), Uint8Array.of(0));
   const methods = new Map(iface.methods.map(method => [method.name, method.mode]));
   for (const [method, mode] of [['seed', 'update'], ['mutate', 'update'], ['trap_after_change', 'update'], ['snapshot', 'query']]) {
     assert.equal(methods.get(method), mode, `${name}: ${method} interface mode`);

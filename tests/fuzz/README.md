@@ -71,7 +71,7 @@ Each target's source header documents its exact bytecode and bounds.
 | `ashroot_mutations` | Matched Nyxus/Hylix/Minima table mutations | Complete primary/index BTreeMap oracle after every operation and refusal, including bounded-prefix batches |
 | `ashroot_relations` | Cascade, Restrict and SetNull with nullable uniqueness | Independent closure/final-candidate oracle, grouped validity, refusal preservation and exact index state |
 | `ashroot_migration` | Actual V1→V2→V3 table conversions | Independent row/index/edge oracle, moved native and stable owners, removed-table retirement and source refusals |
-| `wire` | Bounded Wire frames | Independent positional encoder; malformed frames, method and direction identity |
+| `wire` | Bounded Wire frames | Independent sparse-root encoder; malformed frames, method and direction identity |
 | `wire_types` | Wire decoding of endpoint-shaped types, including Nyxus containers and `DEFAULT_LIMITS` argument tuples | Value round trip; byte limits; refused integer forms; hostile length prefixes; Nat and Int against native integers |
 | `tripwire` | Lazy requests, nested lists and source windows | Independent eager parser; boundary sweep of every directory word; ranged and chunked reads; byte limits; failing or lying Sources |
 | `minima_collections` | FixedVec, SlotArena, BitmapSet, FrozenPrefixSums, FrozenSortedMap, FrozenHashMap | std models; exact free-list reuse and generations; paged ranges resumed to completion; overflow refused before allocation |

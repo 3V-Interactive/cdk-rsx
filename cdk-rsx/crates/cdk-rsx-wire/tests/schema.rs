@@ -1,4 +1,6 @@
-use cdk_rsx_wire::{DEFAULT_LIMITS, Int, Nat, Registry, WireType, decode, encode};
+use cdk_rsx_wire::{
+    DEFAULT_LIMITS, Error, Int, LimitKind, Nat, Registry, WireType, decode, encode,
+};
 use core::mem::size_of_val;
 use serde::{Deserialize, Serialize};
 #[derive(Debug, PartialEq, Serialize, Deserialize, WireType)]
@@ -34,7 +36,7 @@ fn schema_keeps_source_order_and_real_variant_indices() {
     assert_eq!(schema["variants"][1]["id"], 1);
     assert_eq!(
         encode(&Choice::Alpha(300), DEFAULT_LIMITS).unwrap(),
-        vec![1, 172, 2]
+        vec![1, 172, 2, 0]
     );
     let value = Record {
         z: 300,
@@ -42,7 +44,7 @@ fn schema_keeps_source_order_and_real_variant_indices() {
         bytes: vec![1, 255],
     };
     let bytes = encode(&value, DEFAULT_LIMITS).unwrap();
-    assert_eq!(bytes, vec![172, 2, 1, 2, 1, 255]);
+    assert_eq!(bytes, vec![172, 2, 1, 2, 1, 255, 0]);
     assert_eq!(decode::<Record>(&bytes, DEFAULT_LIMITS).unwrap(), value);
 }
 #[test]
@@ -59,7 +61,7 @@ fn recursive_metadata_is_finite() {
 fn principal_and_integer_native_wire_are_not_candid() {
     let p = ic_principal::Principal::from_slice(&[1, 2, 3]);
     let bytes = encode(&p, DEFAULT_LIMITS).unwrap();
-    assert_eq!(bytes, vec![3, 1, 2, 3]);
+    assert_eq!(bytes, vec![3, 1, 2, 3, 0]);
     assert_eq!(
         decode::<ic_principal::Principal>(&bytes, DEFAULT_LIMITS).unwrap(),
         p
@@ -67,8 +69,8 @@ fn principal_and_integer_native_wire_are_not_candid() {
     assert!(Nat::from(255u64) < Nat::from(256u64));
     assert!(Int::from(-256i64) < Int::from(-255i64));
     let n = Nat::from(256u64);
-    assert_eq!(encode(&n, DEFAULT_LIMITS).unwrap(), vec![2, 0, 1]);
-    assert_eq!(decode::<Nat>(&[2, 0, 1], DEFAULT_LIMITS).unwrap(), n);
+    assert_eq!(encode(&n, DEFAULT_LIMITS).unwrap(), vec![2, 0, 1, 0]);
+    assert_eq!(decode::<Nat>(&[2, 0, 1, 0], DEFAULT_LIMITS).unwrap(), n);
     assert!(decode::<Nat>(&[1, 0], DEFAULT_LIMITS).is_err());
     assert!(decode::<Int>(&[1, 0], DEFAULT_LIMITS).is_err());
 }
@@ -81,7 +83,7 @@ fn public_budgets_reject_trailing_and_oversized_values() {
         depth: 4,
     };
     assert!(encode(&vec![1u8; 8], limits).is_err());
-    assert!(decode::<u64>(&[1, 0], limits).is_err());
+    assert!(decode::<u64>(&[1, 0, 0], limits).is_err());
     assert!(decode::<Vec<u64>>(&[255, 255, 255, 255, 15], limits).is_err());
 }
 
@@ -102,7 +104,7 @@ fn serde_bytes_preserves_optional_wrappers_and_aliases() {
     );
     assert_eq!(
         encode(&Account { subaccount: None }, DEFAULT_LIMITS).unwrap(),
-        [0]
+        [0, 0]
     );
     assert_eq!(
         encode(
@@ -112,23 +114,25 @@ fn serde_bytes_preserves_optional_wrappers_and_aliases() {
             DEFAULT_LIMITS
         )
         .unwrap(),
-        [1, 2, 0, 255]
+        [1, 2, 0, 255, 0]
     );
 }
 
 #[test]
 fn largest_byte_request_decodes_under_defaults_with_explicit_producer_admission() {
-    // This length uses three Postcard length bytes, exactly filling the cap.
-    let request = (vec![0x8du8; DEFAULT_LIMITS.bytes - 3],);
+    // Three Postcard length bytes and the root block fill the byte cap.
+    let request = (vec![0x8du8; DEFAULT_LIMITS.bytes - 4],);
     assert_eq!(
         encode(&request, DEFAULT_LIMITS),
-        Err(cdk_rsx_wire::Error::Limit)
+        Err(Error::Limit(LimitKind::Allocation))
     );
     // Upstream encoding charges both root/field geometry and the &u8 values
     // visited by Serde's sequence serializer. This is a producer policy only.
     let producer = cdk_rsx_wire::Limits {
+        nodes: DEFAULT_LIMITS.nodes * 2,
         allocation: DEFAULT_LIMITS.bytes
-            + 16 * (size_of_val(&request)
+            + 4096
+            + 32 * (size_of_val(&request)
                 + size_of::<Vec<u8>>()
                 + request.0.len() * size_of::<&u8>()),
         ..DEFAULT_LIMITS
@@ -144,7 +148,7 @@ fn largest_byte_request_decodes_under_defaults_with_explicit_producer_admission(
     let excessive = vec![0; DEFAULT_LIMITS.bytes - 2];
     assert_eq!(
         encode(&cdk_rsx_wire::bytes::Bytes::new(&excessive), DEFAULT_LIMITS),
-        Err(cdk_rsx_wire::Error::Limit)
+        Err(Error::Limit(LimitKind::Bytes))
     );
     // An impossible sequence length must be rejected before allocating it.
     assert!(decode::<Vec<u8>>(&[255, 255, 255, 255, 15], DEFAULT_LIMITS).is_err());
@@ -163,13 +167,15 @@ fn explicit_producer_admission_does_not_waive_default_decode_allocation() {
     let value = vec![[0u64; 4]; 300_000];
     assert_eq!(
         encode(&value, DEFAULT_LIMITS),
-        Err(cdk_rsx_wire::Error::Limit)
+        Err(Error::Limit(LimitKind::Allocation))
     );
     // Account for the Vec, each borrowed array, and its four scalar visits.
     // The consumer still receives only the actual unchanged default budget.
     let producer = cdk_rsx_wire::Limits {
+        nodes: DEFAULT_LIMITS.nodes * 2,
         allocation: DEFAULT_LIMITS.bytes
-            + 16 * (size_of_val(&value)
+            + 4096
+            + 32 * (size_of_val(&value)
                 + value.len() * (size_of::<&[u64; 4]>() + 4 * size_of::<u64>())),
         ..DEFAULT_LIMITS
     };
@@ -177,6 +183,6 @@ fn explicit_producer_admission_does_not_waive_default_decode_allocation() {
     assert!(encoded.len() < DEFAULT_LIMITS.bytes);
     assert_eq!(
         decode::<Vec<[u64; 4]>>(&encoded, DEFAULT_LIMITS),
-        Err(cdk_rsx_wire::Error::Limit)
+        Err(Error::Limit(LimitKind::Allocation))
     );
 }

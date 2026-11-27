@@ -44,22 +44,19 @@ impl TryFrom<WireAddress> for Address {
         })
     }
 }
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Request {
     pub workflow: String,
     pub version: u32,
-    #[serde(with = "cdk_rsx::wire::bytes")]
     pub input: Vec<u8>,
     pub topic: Topic,
     pub target: WireAddress,
 }
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Notice {
     pub chain: u8,
     pub block: u64,
-    #[serde(with = "cdk_rsx::wire::bytes")]
     pub topic: Vec<u8>,
-    #[serde(with = "cdk_rsx::wire::bytes")]
     pub payload: Vec<u8>,
 }
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -98,8 +95,17 @@ pub struct Publication {
 }
 #[cfg(feature = "tripwire-workload")]
 mod tripwire;
+#[cfg(not(feature = "tripwire-workload"))]
+mod wire;
+#[cfg(feature = "tripwire-workload")]
+use self::{
+    decode as decode_notice, decode as decode_request, encode as encode_notice,
+    encode as encode_request,
+};
 #[cfg(feature = "tripwire-workload")]
 pub use cdk_rsx_reactor::tripwire_codec::{Decode as MessageDecode, Encode as MessageEncode};
+#[cfg(not(feature = "tripwire-workload"))]
+use wire::{decode_notice, decode_request, encode_notice, encode_request};
 #[cfg(not(feature = "tripwire-workload"))]
 pub trait MessageEncode: Serialize {}
 #[cfg(not(feature = "tripwire-workload"))]
@@ -125,6 +131,20 @@ fn decode<T: MessageDecode>(bytes: &[u8]) -> Option<T> {
 fn decode<T: MessageDecode>(bytes: &[u8]) -> Option<T> {
     cdk_rsx::wire::decode(bytes, cdk_rsx_reactor::wire::PAYLOAD_LIMITS).ok()
 }
+
+// Topic keys and operation identities are fixed byte domains owned by Takt.
+// The message codec supplies their bounded core followed by an empty block.
+fn encode_identity<T: MessageEncode>(value: T) -> Result<Vec<u8>> {
+    let bytes = encode(value)?;
+    #[cfg(not(feature = "tripwire-workload"))]
+    let bytes = {
+        let mut bytes = bytes;
+        assert_eq!(bytes.pop(), Some(0), "empty identity extensions");
+        bytes
+    };
+    Ok(bytes)
+}
+
 #[derive(Clone, Debug)]
 pub struct Plan {
     pub destination: Principal,
@@ -223,7 +243,7 @@ impl<I: MessageEncode + MessageDecode> Receiver<I> {
         let Ok(target) = Address::try_from(request.target) else {
             return Ok(Decision::Blocked);
         };
-        let topic = encode(request.topic)?;
+        let topic = encode_identity(request.topic)?;
         if !reactor.subscribe(&topic, target)? {
             return Ok(Decision::Blocked);
         }
@@ -248,7 +268,7 @@ impl<I: MessageEncode + MessageDecode> Receiver<I> {
         topic: impl FnOnce(&I) -> Topic,
         send: impl FnOnce(I) -> Outcome<u64>,
     ) -> Result<Decision<Vec<u8>>> {
-        let Some(request) = decode(bytes) else {
+        let Some(request) = decode_request(bytes) else {
             return Ok(Decision::Blocked);
         };
         match self.receive(reactor, context, request, authorize, topic, send)? {
@@ -477,14 +497,14 @@ impl CoordinatorView<'_, Scope<'_>> {
     ) -> Result<std::result::Result<(), cdk_rsx_reactor::wire::SendError>> {
         let origin = self
             .reactor
-            .origin(plan.caller, encode(EventAddress::from(operation))?);
+            .origin(plan.caller, encode_identity(EventAddress::from(operation))?);
         let result = self.reactor.notify_with_event(
             plan.destination,
             plan.priority,
             origin,
             ROUTE,
             |address| {
-                encode(Request {
+                encode_request(Request {
                     workflow: plan.workflow,
                     version: plan.version.into(),
                     input: plan.input,
@@ -519,11 +539,11 @@ impl CoordinatorView<'_, Scope<'_>> {
         publications: impl IntoIterator<Item = Publication>,
     ) -> Result<()> {
         for p in publications {
-            let topic = encode(Topic {
+            let topic = encode_identity(Topic {
                 chain,
                 key: p.key.clone(),
             })?;
-            let notice = encode(Notice {
+            let notice = encode_notice(Notice {
                 chain,
                 block: block.into(),
                 topic: p.key,
@@ -566,7 +586,7 @@ impl CoordinatorView<'_, Scope<'_>> {
         else {
             return Ok(true);
         };
-        let Some(notice) = decode::<Notice>(&bytes) else {
+        let Some(notice): Option<Notice> = decode_notice(&bytes) else {
             return Ok(true);
         };
         let event = encode(Event {

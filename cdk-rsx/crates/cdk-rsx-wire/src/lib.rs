@@ -1,20 +1,226 @@
-//! Ordinary IC Wire payloads and method frames shared by controlled Rust peers.
+//! Evolving IC Wire payloads and method frames shared by controlled Rust peers.
 //!
 //! Consumers own protocol identities, deterministic field order, admission limits,
 //! authentication and exact retained retry bytes. No Candid reader is provided.
 
 include!(concat!(env!("OUT_DIR"), "/source_policy.rs"));
 
-pub use ic_wire::native::{
-    decode, decode_request, decode_response, encode, encode_into, encode_request,
-    encode_request_into, encode_request_to_slice, encode_response, encode_response_into,
-    encode_response_to_slice, encode_to_slice, encoded_frame_len, encoded_len, with_encoded,
+#[doc(hidden)]
+pub use ic_wire as upstream;
+use ic_wire::{
+    Direction, Encoding,
+    evolution::{
+        Projected, decode_projected, encode_projected_into, encode_projected_to_slice,
+        projected_len,
+    },
 };
-pub use ic_wire::{Error, Limits};
+pub use ic_wire::{Error, LimitKind, Limits};
 /// Serialize byte buffers as bytes rather than a sequence of individual integers.
 pub use serde_bytes as bytes;
 
 use serde::{Deserialize, Deserializer, Serialize, Serializer, de::Error as _};
+
+pub mod evolve;
+
+pub fn encode<T: Serialize + ?Sized>(value: &T, limits: Limits) -> Result<Vec<u8>, Error> {
+    encode_value(value, Encoding::Payload, limits)
+}
+
+pub fn encode_into<T: Serialize + ?Sized>(
+    value: &T,
+    limits: Limits,
+    storage: &mut Vec<u8>,
+) -> Result<(), Error> {
+    write_to_vec(value, Encoding::Payload, limits, storage)
+}
+
+pub fn encode_to_slice<'out, T: Serialize + ?Sized>(
+    value: &T,
+    limits: Limits,
+    storage: &'out mut [u8],
+) -> Result<&'out mut [u8], Error> {
+    write_to_slice(value, Encoding::Payload, limits, storage)
+}
+
+pub fn encoded_len<T: Serialize + ?Sized>(value: &T, limits: Limits) -> Result<usize, Error> {
+    projected_len(&Projected::empty(value), Encoding::Payload, limits)
+}
+
+pub fn decode<'de, T: Deserialize<'de>>(input: &'de [u8], limits: Limits) -> Result<T, Error> {
+    decode_value(input, Encoding::Payload, limits)
+}
+
+/// Lend the completed payload to a synchronous consumer, using caller scratch when it fits.
+///
+/// Larger payloads repeat admission when encoding into owned storage. The consumer runs
+/// only after successful encoding and after the input value is dropped.
+pub fn with_encoded<T: Serialize, R>(
+    value: T,
+    limits: Limits,
+    scratch: &mut [u8],
+    consume: impl FnOnce(&[u8]) -> R,
+) -> Result<R, Error> {
+    let len = encoded_len(&value, limits)?;
+    if let Some(output) = scratch.get_mut(..len) {
+        write_sized_slice(&value, Encoding::Payload, limits, output)?;
+        drop(value);
+        Ok(consume(output))
+    } else {
+        let bytes = encode(&value, limits)?;
+        drop(value);
+        Ok(consume(&bytes))
+    }
+}
+
+pub fn encode_request<T: Serialize + ?Sized>(
+    method: u64,
+    value: &T,
+    limits: Limits,
+) -> Result<Vec<u8>, Error> {
+    encode_value(value, request(method), limits)
+}
+
+pub fn encode_request_into<T: Serialize + ?Sized>(
+    method: u64,
+    value: &T,
+    limits: Limits,
+    storage: &mut Vec<u8>,
+) -> Result<(), Error> {
+    write_to_vec(value, request(method), limits, storage)
+}
+
+pub fn encode_request_to_slice<'out, T: Serialize + ?Sized>(
+    method: u64,
+    value: &T,
+    limits: Limits,
+    storage: &'out mut [u8],
+) -> Result<&'out mut [u8], Error> {
+    write_to_slice(value, request(method), limits, storage)
+}
+
+pub fn decode_request<'de, T: Deserialize<'de>>(
+    method: u64,
+    input: &'de [u8],
+    limits: Limits,
+) -> Result<T, Error> {
+    decode_value(input, request(method), limits)
+}
+
+pub fn encode_response<T: Serialize + ?Sized>(
+    method: u64,
+    value: &T,
+    limits: Limits,
+) -> Result<Vec<u8>, Error> {
+    encode_value(value, response(method), limits)
+}
+
+pub fn encode_response_into<T: Serialize + ?Sized>(
+    method: u64,
+    value: &T,
+    limits: Limits,
+    storage: &mut Vec<u8>,
+) -> Result<(), Error> {
+    write_to_vec(value, response(method), limits, storage)
+}
+
+pub fn encode_response_to_slice<'out, T: Serialize + ?Sized>(
+    method: u64,
+    value: &T,
+    limits: Limits,
+    storage: &'out mut [u8],
+) -> Result<&'out mut [u8], Error> {
+    write_to_slice(value, response(method), limits, storage)
+}
+
+pub fn decode_response<'de, T: Deserialize<'de>>(
+    method: u64,
+    input: &'de [u8],
+    limits: Limits,
+) -> Result<T, Error> {
+    decode_value(input, response(method), limits)
+}
+
+pub fn encoded_frame_len<T: Serialize + ?Sized>(value: &T, limits: Limits) -> Result<usize, Error> {
+    projected_len(&Projected::empty(value), request(0), limits)
+}
+
+fn request(method: u64) -> Encoding {
+    Encoding::Frame {
+        method,
+        direction: Direction::Request,
+    }
+}
+
+fn response(method: u64) -> Encoding {
+    Encoding::Frame {
+        method,
+        direction: Direction::Response,
+    }
+}
+
+fn write_to_slice<'out, T: Serialize + ?Sized>(
+    value: &T,
+    encoding: Encoding,
+    limits: Limits,
+    storage: &'out mut [u8],
+) -> Result<&'out mut [u8], Error> {
+    let len = projected_len(&Projected::empty(value), encoding, limits)?;
+    let output = storage
+        .get_mut(..len)
+        .ok_or(Error::Limit(LimitKind::Output))?;
+    write_sized_slice(value, encoding, limits, output)?;
+    Ok(output)
+}
+
+fn write_sized_slice<T: Serialize + ?Sized>(
+    value: &T,
+    encoding: Encoding,
+    limits: Limits,
+    output: &mut [u8],
+) -> Result<(), Error> {
+    let expected = output.len();
+    let written =
+        encode_projected_to_slice(output, encoding, limits, |_| Ok(Projected::empty(value)))?;
+    if written.len() != expected {
+        return Err(Error::Malformed);
+    }
+    Ok(())
+}
+
+fn encode_value<T: Serialize + ?Sized>(
+    value: &T,
+    encoding: Encoding,
+    limits: Limits,
+) -> Result<Vec<u8>, Error> {
+    let mut output = Vec::new();
+    write_to_vec(value, encoding, limits, &mut output)?;
+    Ok(output)
+}
+
+fn write_to_vec<T: Serialize + ?Sized>(
+    value: &T,
+    encoding: Encoding,
+    limits: Limits,
+    output: &mut Vec<u8>,
+) -> Result<(), Error> {
+    encode_projected_into(output, encoding, limits, |_| Ok(Projected::empty(value))).map(|_| ())
+}
+
+fn decode_value<'de, T: Deserialize<'de>>(
+    input: &'de [u8],
+    encoding: Encoding,
+    limits: Limits,
+) -> Result<T, Error> {
+    decode_projected(
+        input,
+        encoding,
+        limits,
+        |message: Projected<'de, T>, context| {
+            message.extensions.visit(context, |_, _| Ok(()))?;
+            Ok(message.core)
+        },
+    )
+}
 
 /// Arbitrary unsigned integer: minimal little-endian magnitude; zero is empty.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Hash)]

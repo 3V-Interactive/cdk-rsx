@@ -323,7 +323,7 @@ fn startup_preserves_original_bodies_and_replays_only_active_data() {
         2
     );
     cdk_rsx_wasm::check_wire(&out, br#"{"format":"cdk-rsx-wire-v1","encoding":"postcard","types":{},"methods":[],"constructor":null}"#).unwrap();
-    assert!(cdk_rsx_wasm::check_wire(&out, br#"{"format":"cdk-rsx-wire-v1","encoding":"postcard","types":{},"methods":[{"name":"changed","mode":"update","request":{"k":"unit"},"response":{"k":"unit"},"requestBytes":2097152,"responseBytes":2097152,"requestAllocation":33554432,"responseAllocation":33554432,"requestNodes":1048576,"responseNodes":1048576,"requestDepth":64,"responseDepth":64}],"constructor":null}"#).is_err());
+    assert!(cdk_rsx_wasm::check_wire(&out, br#"{"format":"cdk-rsx-wire-v1","encoding":"postcard","types":{},"methods":[{"name":"changed","mode":"update","request":{"k":"extension-tuple","items":[],"extensions":[]},"response":{"k":"extension-tuple","items":[{"k":"unit"}],"extensions":[]},"requestBytes":2097152,"responseBytes":2097152,"requestAllocation":33554432,"responseAllocation":33554432,"requestNodes":1048576,"responseNodes":1048576,"requestDepth":64,"responseDepth":64}],"constructor":null}"#).is_err());
     assert!(transform(&out, None).is_err());
 }
 
@@ -441,11 +441,11 @@ fn metadata_collision_and_malformed_input_rejected() {
 #[test]
 fn wire_must_match_final_method_names_and_modes() {
     let raw = module("(func (export \"canister_query value\"))");
-    transform(&raw, Some(r#"{"format":"cdk-rsx-wire-v1","encoding":"postcard","types":{},"methods":[{"name":"value","mode":"query","request":{"k":"unit"},"response":{"k":"u","bits":64},"requestBytes":2097152,"responseBytes":2097152,"requestAllocation":33554432,"responseAllocation":33554432,"requestNodes":1048576,"responseNodes":1048576,"requestDepth":64,"responseDepth":64}],"constructor":null}"#)).unwrap();
+    transform(&raw, Some(r#"{"format":"cdk-rsx-wire-v1","encoding":"postcard","types":{},"methods":[{"name":"value","mode":"query","request":{"k":"extension-tuple","items":[],"extensions":[]},"response":{"k":"extension-tuple","items":[{"k":"u","bits":64}],"extensions":[]},"requestBytes":2097152,"responseBytes":2097152,"requestAllocation":33554432,"responseAllocation":33554432,"requestNodes":1048576,"responseNodes":1048576,"requestDepth":64,"responseDepth":64}],"constructor":null}"#)).unwrap();
     for did in [
         r#"{"format":"cdk-rsx-wire-v1","encoding":"postcard","types":{},"methods":[],"constructor":null}"#,
-        r#"{"format":"cdk-rsx-wire-v1","encoding":"postcard","types":{},"methods":[{"name":"value","mode":"update","request":{"k":"unit"},"response":{"k":"u","bits":64},"requestBytes":2097152,"responseBytes":2097152,"requestAllocation":33554432,"responseAllocation":33554432,"requestNodes":1048576,"responseNodes":1048576,"requestDepth":64,"responseDepth":64}],"constructor":null}"#,
-        r#"{"format":"cdk-rsx-wire-v1","encoding":"postcard","types":{},"methods":[{"name":"missing","mode":"query","request":{"k":"unit"},"response":{"k":"unit"},"requestBytes":2097152,"responseBytes":2097152,"requestAllocation":33554432,"responseAllocation":33554432,"requestNodes":1048576,"responseNodes":1048576,"requestDepth":64,"responseDepth":64}],"constructor":null}"#,
+        r#"{"format":"cdk-rsx-wire-v1","encoding":"postcard","types":{},"methods":[{"name":"value","mode":"update","request":{"k":"extension-tuple","items":[],"extensions":[]},"response":{"k":"extension-tuple","items":[{"k":"u","bits":64}],"extensions":[]},"requestBytes":2097152,"responseBytes":2097152,"requestAllocation":33554432,"responseAllocation":33554432,"requestNodes":1048576,"responseNodes":1048576,"requestDepth":64,"responseDepth":64}],"constructor":null}"#,
+        r#"{"format":"cdk-rsx-wire-v1","encoding":"postcard","types":{},"methods":[{"name":"missing","mode":"query","request":{"k":"extension-tuple","items":[],"extensions":[]},"response":{"k":"extension-tuple","items":[{"k":"unit"}],"extensions":[]},"requestBytes":2097152,"responseBytes":2097152,"requestAllocation":33554432,"responseAllocation":33554432,"requestNodes":1048576,"responseNodes":1048576,"requestDepth":64,"responseDepth":64}],"constructor":null}"#,
     ] {
         assert!(transform(&raw, Some(did)).is_err(), "accepted {did}");
     }
@@ -476,7 +476,7 @@ fn timer_transport_is_the_only_private_sdk_export() {
     assert!(
         transform(
             &with_metadata(module(&paired)),
-            Some(r#"{"format":"cdk-rsx-wire-v1","encoding":"postcard","types":{},"methods":[{"name":"<cdk-rsx internal> timer_executor","mode":"update","request":{"k":"unit"},"response":{"k":"unit"},"requestBytes":2097152,"responseBytes":2097152,"requestAllocation":33554432,"responseAllocation":33554432,"requestNodes":1048576,"responseNodes":1048576,"requestDepth":64,"responseDepth":64}],"constructor":null}"#)
+            Some(r#"{"format":"cdk-rsx-wire-v1","encoding":"postcard","types":{},"methods":[{"name":"<cdk-rsx internal> timer_executor","mode":"update","request":{"k":"extension-tuple","items":[],"extensions":[]},"response":{"k":"extension-tuple","items":[{"k":"unit"}],"extensions":[]},"requestBytes":2097152,"responseBytes":2097152,"requestAllocation":33554432,"responseAllocation":33554432,"requestNodes":1048576,"responseNodes":1048576,"requestDepth":64,"responseDepth":64}],"constructor":null}"#)
         )
         .is_err()
     );
@@ -498,7 +498,7 @@ fn raw_methods_are_explicit_and_excluded_from_public_wire() {
     let (out, profile) = transform(&raw, Some(r#"{"format":"cdk-rsx-wire-v1","encoding":"postcard","types":{},"methods":[],"constructor":null}"#)).unwrap();
     assert_eq!(profile["raw_methods"]["private_wire"], "update");
     cdk_rsx_wasm::check_wire(&out, br#"{"format":"cdk-rsx-wire-v1","encoding":"postcard","types":{},"methods":[],"constructor":null}"#).unwrap();
-    assert!(transform(&raw, Some(r#"{"format":"cdk-rsx-wire-v1","encoding":"postcard","types":{},"methods":[{"name":"private_wire","mode":"update","request":{"k":"unit"},"response":{"k":"unit"},"requestBytes":2097152,"responseBytes":2097152,"requestAllocation":33554432,"responseAllocation":33554432,"requestNodes":1048576,"responseNodes":1048576,"requestDepth":64,"responseDepth":64}],"constructor":null}"#)).is_err());
+    assert!(transform(&raw, Some(r#"{"format":"cdk-rsx-wire-v1","encoding":"postcard","types":{},"methods":[{"name":"private_wire","mode":"update","request":{"k":"extension-tuple","items":[],"extensions":[]},"response":{"k":"extension-tuple","items":[{"k":"unit"}],"extensions":[]},"requestBytes":2097152,"responseBytes":2097152,"requestAllocation":33554432,"responseAllocation":33554432,"requestNodes":1048576,"responseNodes":1048576,"requestDepth":64,"responseDepth":64}],"constructor":null}"#)).is_err());
     assert!(transform(&raw_with("query\tprivate_wire\n"), Some(r#"{"format":"cdk-rsx-wire-v1","encoding":"postcard","types":{},"methods":[],"constructor":null}"#)).is_err());
     assert!(transform(&raw_with("update\tmissing\n"), Some(r#"{"format":"cdk-rsx-wire-v1","encoding":"postcard","types":{},"methods":[],"constructor":null}"#)).is_err());
     assert!(
@@ -520,7 +520,7 @@ fn raw_methods_are_explicit_and_excluded_from_public_wire() {
 #[test]
 fn wire_constructor_and_resource_limits_are_validated() {
     let good = serde_json::json!({"format":"cdk-rsx-wire-v1","encoding":"postcard","types":{},"methods":[],
-        "constructor":{"request":{"k":"tuple","items":[{"k":"u","bits":64}]},"requestBytes":1024,"requestAllocation":8192,"requestNodes":32,"requestDepth":8}});
+        "constructor":{"request":{"k":"extension-tuple","items":[{"k":"tuple","items":[{"k":"u","bits":64}]}],"extensions":[]},"requestBytes":1024,"requestAllocation":8192,"requestNodes":32,"requestDepth":8}});
     assert!(cdk_rsx_wasm::wire_interface(&serde_json::to_vec(&good).unwrap()).is_ok());
     for (key, bad) in [
         ("request", serde_json::json!({"k":"ref","name":"Missing"})),

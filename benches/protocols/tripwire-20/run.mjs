@@ -64,8 +64,15 @@ async function artifact(path, codec) {
   for (const method of iface.methods) {assert.equal(method.mode, 'update'); assert.equal(method.requestBytes, 2 * 1024 * 1024);}
   for (const method of rawMethods) assert.equal(inspected.raw_methods[method], 'update');
   assert.deepEqual([...checked.manifest.features].sort(), codec === 'empty' ? ['default'] : ['default', codec].sort());
-  const wasm = get('.wasm'), rawWasm = get('.raw.wasm');
-  return {codec, wasm, iface, runtimePath: stem + '.wire.runtime.mjs', moduleHash: sha256(wasm), manifestPath: path,
+  const wasm = get('.wasm'), rawWasm = get('.raw.wasm'), runtimePath = stem + '.wire.runtime.mjs';
+  const constructor = Object.hasOwn(iface, 'constructor') && iface.constructor;
+  let init = new Uint8Array();
+  if (constructor && constructor.request.k !== 'unit') {
+    const runtime = await import(pathToFileURL(runtimePath).href);
+    init = runtime.createPayloadCodec({schema:constructor.request, bytes:constructor.requestBytes,
+      nodes:constructor.requestNodes, depth:constructor.requestDepth}, iface.types).encode([null]);
+  }
+  return {codec, wasm, iface, init, runtimePath, moduleHash: sha256(wasm), manifestPath: path,
     receipt: {codec, manifestPath: path, manifest: digest(await readFile(path)), preparedWasm: digest(wasm), rawWasm: digest(rawWasm),
       rawMethods: inspected.raw_methods, features: checked.manifest.features, commit: checked.manifest.commit, sourceFiles: checked.sourceFiles,
       filesChecked: checked.filesChecked, operators: inspected.operators, simdOperators: inspected.simd_operators,
@@ -183,7 +190,7 @@ export async function main(argv = process.argv.slice(2)) {
     const canisters = {};
     for (const codec of CODECS) {
       const canisterId = await session.pic.createCanister({cycles: 100_000_000_000_000_000n});
-      await session.pic.installCode({canisterId, wasm: loaded[codec].wasm, arg: new Uint8Array()});
+      await session.pic.installCode({canisterId, wasm: loaded[codec].wasm, arg: loaded[codec].init});
       canisters[codec] = canisterId;
       const test = {...scenario('case01', 4), numericBoundary: '73', input: 73n, expected: 74n}, request = selected[codec].encode(test.method, test.input);
       const reply = new Uint8Array(await session.pic.updateCall({canisterId, method: test.method, arg: request}));

@@ -4,8 +4,8 @@ import {readFile} from 'node:fs/promises';
 import {encodeWireArgs,decodeWireResponse} from '../../tests/pocketic/wire-client.mjs';
 import {createMethodCodec} from '../../tests/pocketic/wire-runtime.mjs';
 import {population,request,validate} from './symmetric-wire-vectors.mjs';
-// The fixture is native-derived DTO reflection. IDs17/18 are test identities,
-// never installed IDs: actual runs always load the canonical artifact interface.
+// The fixture contains the native-derived methods and their reachable types.
+// Actual runs load the full canonical artifact interface.
 const iface=JSON.parse(await readFile(new URL('./symmetric-wire-codec.fixture.json',import.meta.url)));
 test('Actual byte schemas admit500×2048 ciphertexts with bounded traversal',()=>{
   const corpus=population(0,500,2048,false);

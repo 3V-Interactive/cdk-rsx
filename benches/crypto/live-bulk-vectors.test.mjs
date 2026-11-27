@@ -28,8 +28,8 @@ test('100/500 actual bulk record arguments admit all hint bytes inside128KiB', (
     {name: 'key_index', value: {k: 'u', bits: 16}}, {name: 'digest', value: digest},
     {name: 'signature', value: {k: 'list', item: byte}}, {name: 'hint', value: {k: 'option', item: digest}}]};
   const iface = {format: 'cdk-rsx-wire-v1', encoding: 'postcard', types: {}, constructor: null,
-    methods: [{name: 'live_verify_ecdsa_bulk', mode: 'update', request: {k: 'tuple', items: [
-      {k: 'u', bits: 64}, {k: 'list', item}, {k: 'bool'}]}, response: {k: 'unit'},
+    methods: [{name: 'live_verify_ecdsa_bulk', mode: 'update', request: {k: 'extension-tuple', projected: true, items: [
+      {k: 'u', bits: 64}, {k: 'list', item}, {k: 'bool'}], extensions: []}, response: {k: 'extension-tuple', projected: true, items: [{k: 'unit'}], extensions: []},
     requestBytes: 131072, requestAllocation: 4194304, requestNodes: 268016, requestDepth: 16,
     responseBytes: 65536, responseAllocation: 1048576, responseNodes: 65536, responseDepth: 16}]};
   for (const count of [1, 100, 500]) {
@@ -39,6 +39,6 @@ test('100/500 actual bulk record arguments admit all hint bytes inside128KiB', (
     const hinted = encodeWireArgs(iface, 'live_verify_ecdsa_bulk', [1n, values(true), false]);
     assert.equal(hinted.length - ordinary.length, count * 32);
     assert.ok(hinted.length <= 131072);
-    if (count === 100) {assert.equal(ordinary.length, 9903); assert.equal(hinted.length, 13103);}
+    if (count === 100) {assert.equal(ordinary.length, 9904); assert.equal(hinted.length, 13104);}
   }
 });

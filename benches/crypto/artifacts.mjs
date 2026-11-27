@@ -70,7 +70,8 @@ export async function loadArtifact(path) {
     assert.equal(method.mode, ['cases', 'footprint', radix[0], radixFast[0], radixPacked[0]].includes(method.name) ? 'query' : 'update');
     if (radixPacked.includes(method.name)) {
       for (const [field, value] of Object.entries({requestBytes: 32768, requestAllocation: 262144,
-        requestNodes: 512, requestDepth: 8, responseBytes: 32768, responseAllocation: 262144,
+        requestNodes: 512, requestDepth: 8, responseBytes: 32768,
+        responseAllocation: method.name === radixPacked[0] ? 489088 : 262144,
         responseNodes: 4096, responseDepth: 16})) assert.equal(method[field], value, `${method.name}.${field}`);
     } else if (radix.includes(method.name) || radixFast.includes(method.name)) {
       assert.equal(method.requestBytes, 32768);

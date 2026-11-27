@@ -66,23 +66,23 @@ fn dispatch_errors() -> [DispatchError; 17] {
         DispatchError::App(B::Unavailable),
         DispatchError::App(B::Transaction(T::DuplicateOf(5u64.into()))),
         DispatchError::App(B::Transaction(T::TooOld)),
-        DispatchError::App(B::Transaction(T::CreatedInFuture {
+        DispatchError::App(B::Transaction(T::CreatedInFuture(LedgerTime {
             ledger_time: (-7i64).into(),
-        })),
-        DispatchError::App(B::Transaction(T::TransactionExpired {
+        }))),
+        DispatchError::App(B::Transaction(T::TransactionExpired(LedgerTime {
             ledger_time: 8u64.into(),
-        })),
+        }))),
         DispatchError::App(B::Transaction(T::CreatedAtTimeRequired)),
         DispatchError::App(B::Transaction(T::InvalidIdentity("hé".into()))),
-        DispatchError::App(B::Transaction(T::IdempotencyCapacityExceeded {
+        DispatchError::App(B::Transaction(T::IdempotencyCapacityExceeded(ReplayCapacity {
             max_records: 99u64.into(),
-        })),
+        }))),
         DispatchError::Rechain(L::StorageFull),
         DispatchError::Rechain(L::StorageUnavailable),
-        DispatchError::Rechain(L::TransactionTooLarge {
+        DispatchError::Rechain(L::TransactionTooLarge(TransactionSize {
             actual_bytes: 3u64.into(),
             max_bytes: 2u64.into(),
-        }),
+        })),
         DispatchError::Rechain(L::PayloadEncodingFailed("payload".into())),
         DispatchError::Rechain(L::RecordTransformFailed("record".into())),
         DispatchError::Rechain(L::ReadTransformFailed("read".into())),

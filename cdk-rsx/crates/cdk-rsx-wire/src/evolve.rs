@@ -1,0 +1,135 @@
+//! Wire projections for nested evolving SDK types.
+
+use crate::{Error, Int, LimitKind, Limits, Nat};
+use ic_wire::{
+    Encoding,
+    evolution::{Evolving, inline},
+};
+use serde::{Deserialize, Serialize};
+
+/// Keep a subtree's ordinary Serde layout inside an evolving value.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(transparent)]
+pub struct Fixed<T>(pub T);
+
+impl<T> inline::Fixed for Fixed<T> {}
+impl inline::Fixed for Nat {}
+impl inline::Fixed for Int {}
+
+/// Encode an evolving value. The IC method name already routes the payload.
+pub fn encode_payload<'de, T: Evolving<'de>>(value: &T, limits: Limits) -> Result<Vec<u8>, Error> {
+    ic_wire::encode(value, Encoding::Payload, limits)
+}
+
+/// Admit and project one complete evolving payload.
+pub fn decode_payload<'de, T: Evolving<'de>>(bytes: &'de [u8], limits: Limits) -> Result<T, Error> {
+    ic_wire::decode(bytes, Encoding::Payload, limits)
+}
+
+/// Lend a complete evolving reply, using stack output for short replies.
+pub fn with_encoded_payload<'de, T: inline::InlineMessage<'de>, R>(
+    value: T,
+    limits: Limits,
+    consume: impl FnOnce(&[u8]) -> R,
+) -> Result<R, Error> {
+    let mut stack = [0; 128];
+    let result = ic_wire::encode_to_slice(&value, Encoding::Payload, limits, &mut stack);
+    match result {
+        Ok(bytes) => {
+            drop(value);
+            Ok(consume(bytes))
+        }
+        Err(Error::Limit(LimitKind::Output)) => {
+            let bytes = encode_payload(&value, limits)?;
+            drop(value);
+            Ok(consume(&bytes))
+        }
+        Err(error) => Err(error),
+    }
+}
+
+#[cfg(not(target_family = "wasm"))]
+mod metadata;
+#[cfg(not(target_family = "wasm"))]
+pub use metadata::schema_for;
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const LIMITS: Limits = Limits {
+        bytes: 4096,
+        allocation: 64 * 1024,
+        nodes: 1024,
+        depth: 16,
+    };
+
+    #[derive(Debug, PartialEq, ic_wire::Wire)]
+    struct Original {
+        count: Nat,
+        owner: Fixed<ic_principal::Principal>,
+    }
+
+    #[derive(Debug, PartialEq, ic_wire::Wire)]
+    struct WithTag {
+        count: Nat,
+        owner: Fixed<ic_principal::Principal>,
+        #[wire(id = 7)]
+        label: Option<String>,
+    }
+
+    #[test]
+    fn evolving_payloads_skip_and_supply_optional_fields() {
+        let count = Nat::from(42_u64);
+        let owner = Fixed(ic_principal::Principal::anonymous());
+        let original = Original {
+            count: count.clone(),
+            owner,
+        };
+        let old = encode_payload(&original, LIMITS).unwrap();
+        assert_eq!(old.last(), Some(&0));
+        assert_eq!(
+            decode_payload::<WithTag>(&old, LIMITS),
+            Ok(WithTag {
+                count: count.clone(),
+                owner,
+                label: None
+            }),
+        );
+
+        for length in [1, 256] {
+            let added = WithTag {
+                count: count.clone(),
+                owner,
+                label: Some("x".repeat(length)),
+            };
+            let expected = encode_payload(&added, LIMITS).unwrap();
+            let actual = with_encoded_payload(added, LIMITS, <[u8]>::to_vec).unwrap();
+            assert_eq!(actual, expected);
+            assert_eq!(
+                decode_payload::<WithTag>(&actual, LIMITS).unwrap().label,
+                Some("x".repeat(length)),
+            );
+            assert_eq!(
+                decode_payload::<Original>(&actual, LIMITS),
+                Ok(Original {
+                    count: count.clone(),
+                    owner
+                })
+            );
+        }
+    }
+
+    #[cfg(not(target_family = "wasm"))]
+    #[test]
+    fn derives_supply_nested_metadata_and_sdk_domain_types() {
+        let mut registry = crate::Registry::default();
+        let reference = schema_for::<WithTag>(&mut registry);
+        let root = &registry.types[reference["name"].as_str().unwrap()];
+        assert_eq!(root["k"], "extension-record");
+        assert_eq!(root["fields"][0]["value"]["k"], "nat");
+        assert_eq!(root["fields"][1]["value"]["k"], "principal");
+        assert_eq!(root["extensions"][0]["id"], 7);
+        assert_eq!(root["extensions"][0]["value"]["k"], "text");
+    }
+}

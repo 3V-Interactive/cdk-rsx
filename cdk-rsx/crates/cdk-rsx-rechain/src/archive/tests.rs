@@ -384,7 +384,7 @@ fn invalid_acknowledgements_keep_the_pending_identity_and_local_blocks() {
 #[test]
 fn archive_authentication_capacity_and_complete_request_validation() {
     let h = Harness::new(Limits {
-        max_bytes: 2,
+        max_bytes: 4,
         ..capacity(10)
     });
     h.seed(4);
@@ -431,7 +431,7 @@ fn archive_authentication_capacity_and_complete_request_validation() {
             assert_eq!(ack.accepted, 2);
             assert!(ack.full);
             assert_eq!(server.total_records().unwrap(), 2);
-            assert_eq!(server.total_bytes().unwrap(), 2);
+            assert_eq!(server.total_bytes().unwrap(), 4);
             assert_eq!(
                 server.append(source(), request.clone()).unwrap().unwrap(),
                 ack

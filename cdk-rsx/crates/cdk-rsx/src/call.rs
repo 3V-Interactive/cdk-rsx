@@ -195,8 +195,8 @@ impl<'m> Call<'m, '_> {
             cycles: 0,
             // Default to 300-second timeout.
             timeout_seconds: Some(300),
-            // Bytes for empty arguments.
-            encoded_args: Cow::Borrowed(&[]),
+            // Zero-length sparse root for an empty argument tuple.
+            encoded_args: Cow::Borrowed(&[0]),
             response_limits: DEFAULT_LIMITS,
         }
     }
@@ -211,8 +211,8 @@ impl<'m> Call<'m, '_> {
             method,
             cycles: 0,
             timeout_seconds: None,
-            // Bytes for empty arguments.
-            encoded_args: Cow::Borrowed(&[]),
+            // Zero-length sparse root for an empty argument tuple.
+            encoded_args: Cow::Borrowed(&[0]),
             response_limits: DEFAULT_LIMITS,
         }
     }
@@ -1304,6 +1304,16 @@ mod rejection_origin_tests {
             assert!(!failure.is_clean_reject());
             assert!(!failure.is_immediately_retryable());
         }
+    }
+
+    #[test]
+    fn default_call_arguments_encode_an_empty_wire_tuple() {
+        let expected = crate::wire::encode(&(), DEFAULT_LIMITS).unwrap();
+        let bounded = Call::bounded_wait(Principal::anonymous(), "typed");
+        let unbounded = Call::unbounded_wait(Principal::anonymous(), "typed");
+        assert_eq!(bounded.encoded_args.as_ref(), expected);
+        assert_eq!(unbounded.encoded_args.as_ref(), expected);
+        assert!(unbounded.with_raw_args(&[]).encoded_args.is_empty());
     }
 
     #[test]

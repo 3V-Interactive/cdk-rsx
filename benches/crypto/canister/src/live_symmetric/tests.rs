@@ -189,30 +189,69 @@ fn wire_admits_500_real_2048_byte_records_with_exact_node_bounds() {
     for row in &mut source.records {
         row.aad = vec![255; 33].into();
     }
-    let nodes = RECORD_NODES;
-    let too_small = Limits {
-        nodes: nodes - 1,
+    // Two producer passes include the original tuple values and two
+    // additional visits per pass for the sparse envelope.
+    let producer = Limits {
+        nodes: 2 * RECORD_REQUEST.nodes + 16,
         ..RECORD_REQUEST
     };
-    assert!(wire::encode(&(source.clone(),), too_small).is_err());
-    let encoded = wire::encode(&(source.clone(),), RECORD_REQUEST).unwrap();
+    let too_small = Limits {
+        nodes: producer.nodes - 1,
+        ..producer
+    };
+    assert_eq!(
+        wire::encode(&(source.clone(),), too_small),
+        Err(wire::Error::Limit(wire::LimitKind::Nodes))
+    );
+    let encoded = wire::encode(&(source.clone(),), producer).unwrap();
     assert!(encoded.len() < MAX_WIRE_BYTES);
     assert!(encoded.len() > 1_000_000);
     let (decoded,): (RecordRequest,) = wire::decode(&encoded, RECORD_REQUEST).unwrap();
     assert_eq!(decoded.records.len(), 500);
     assert_eq!(decoded.records[499].body.len(), 2048);
+
+    #[derive(wire::upstream::Wire)]
+    #[wire(crate = "::cdk_rsx::wire::upstream")]
+    struct Reply(wire::evolve::Fixed<RecordReport>);
+
+    let reply = RecordReport {
+        stats: OpenStats::new(decoded.config),
+        outputs: decoded
+            .records
+            .into_iter()
+            .map(|record| OpenOutput {
+                authenticated: true,
+                body: record.body,
+            })
+            .collect(),
+    };
+    let encoded = wire::evolve::with_encoded_payload(
+        Reply(wire::evolve::Fixed(reply)),
+        OPEN_RECORD_RESPONSE,
+        <[u8]>::to_vec,
+    )
+    .unwrap();
+    let Reply(wire::evolve::Fixed(decoded)) =
+        wire::evolve::decode_payload(&encoded, OPEN_RECORD_RESPONSE).unwrap();
+    assert_eq!(decoded.outputs.len(), 500);
+    assert_eq!(decoded.outputs[499].body.len(), 2048);
+
     let packed = pack(source);
-    assert!(
+    let producer = Limits {
+        nodes: 2 * PACKED_REQUEST.nodes + 16,
+        ..PACKED_REQUEST
+    };
+    assert_eq!(
         wire::encode(
             &(packed.clone(),),
             Limits {
-                nodes: PACKED_NODES - 1,
-                ..PACKED_REQUEST
+                nodes: producer.nodes - 1,
+                ..producer
             }
-        )
-        .is_err()
+        ),
+        Err(wire::Error::Limit(wire::LimitKind::Nodes))
     );
-    let encoded = wire::encode(&(packed,), PACKED_REQUEST).unwrap();
+    let encoded = wire::encode(&(packed,), producer).unwrap();
     let (decoded,): (PackedRequest,) = wire::decode(&encoded, PACKED_REQUEST).unwrap();
     assert_eq!(decoded.body_lengths.len(), 500);
     assert_eq!(decoded.bodies.len(), 500 * 2048);
@@ -222,19 +261,22 @@ fn bytes_adapter_keeps_postcard_bytes_and_reduces_traversal() {
     let bytebuf = ByteBuf::from(vec![255; 2048]);
     let ordinary = vec![255u8; 2048];
     let generous = Limits {
-        nodes: 10000,
+        nodes: 8 * (ordinary.len() + 3),
         ..RECORD_REQUEST
     };
     assert_eq!(
         wire::encode(&bytebuf, generous).unwrap(),
         wire::encode(&ordinary, generous).unwrap()
     );
-    let four = Limits {
-        nodes: 4,
+    let byte_span = Limits {
+        nodes: 8 * 3,
         ..RECORD_REQUEST
     };
-    assert!(wire::encode(&bytebuf, four).is_ok());
-    assert!(wire::encode(&ordinary, four).is_err());
+    assert!(wire::encode(&bytebuf, byte_span).is_ok());
+    assert_eq!(
+        wire::encode(&ordinary, byte_span),
+        Err(wire::Error::Limit(wire::LimitKind::Nodes))
+    );
 }
 
 #[test]
@@ -310,21 +352,24 @@ fn live_cohort_hooks_open_uniform_and_ragged_100_records() {
 
 #[test]
 fn native_reflection_matches_the_host_codec_fixture() {
-    use cdk_rsx::wire::{Registry, WireType};
     let fixture: wire::serde_json::Value =
         wire::serde_json::from_str(include_str!("../../../symmetric-wire-codec.fixture.json"))
             .unwrap();
-    let mut registry = Registry::default();
-    let records_request = <(RecordRequest,)>::wire_type(&mut registry);
-    let records_response = RecordReport::wire_type(&mut registry);
-    let packed_request = <(PackedRequest,)>::wire_type(&mut registry);
-    let packed_response = PackedReport::wire_type(&mut registry);
-    assert_eq!(
-        fixture["types"],
-        wire::serde_json::to_value(registry.types).unwrap()
-    );
-    assert_eq!(fixture["methods"][0]["request"], records_request);
-    assert_eq!(fixture["methods"][0]["response"], records_response);
-    assert_eq!(fixture["methods"][1]["request"], packed_request);
-    assert_eq!(fixture["methods"][1]["response"], packed_response);
+    let descriptor: wire::serde_json::Value =
+        wire::serde_json::from_str(&crate::root::wire_interface().unwrap()).unwrap();
+
+    assert_eq!(fixture["constructor"], descriptor["constructor"]);
+    for (name, schema) in fixture["types"].as_object().unwrap() {
+        assert_eq!(schema, &descriptor["types"][name], "{name}");
+    }
+    for method in fixture["methods"].as_array().unwrap() {
+        let name = &method["name"];
+        let current = descriptor["methods"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|declared| &declared["name"] == name)
+            .unwrap();
+        assert_eq!(method, current, "{name}");
+    }
 }

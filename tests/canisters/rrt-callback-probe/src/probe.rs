@@ -79,12 +79,7 @@ impl cdk_rsx_reactor::ic::Host for Adapter {
             #[cfg(feature = "tripwire")]
             let packet = cdk_rsx_reactor::tripwire::encode_envelope(&exchange.batch);
             #[cfg(not(feature = "tripwire"))]
-            let packet = cdk_rsx::wire::encode_request(
-                cdk_rsx_reactor::wire::RECEIVE_METHOD_ID,
-                &exchange.batch,
-                cdk_rsx_reactor::wire::PAYLOAD_LIMITS,
-            )
-            .unwrap();
+            let packet = cdk_rsx_reactor::wire::encode_receive_batch(&exchange.batch).unwrap();
             let mut saved = self.probe.write(scope)?;
             if saved.packet.is_empty() {
                 saved.packet.extend_from_slice(&packet);

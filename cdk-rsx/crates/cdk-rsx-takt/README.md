@@ -34,6 +34,11 @@ Physical catalogs independently certify every reachable saved representation.
 The JSON generator emits typed definitions and source maps; it does not own
 application memory or add a separate host queue.
 
+Takt scheduling requests and committed-event notices use sparse Wire peer
+records. Requests also allow additive fields in their nested topic and return
+address records. Topic keys, operation identities, workflow arguments and
+local event handoff each use their own existing codecs.
+
 Cold `migration::Planner<Source, Target>` conversions cover unattempted local
 work, absolute waits, joins and terminal results. Saved tasks and unresolved
 effects remain on their source definition. See the

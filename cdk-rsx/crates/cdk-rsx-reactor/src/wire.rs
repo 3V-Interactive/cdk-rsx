@@ -6,16 +6,23 @@ use serde::{Deserialize, Serialize};
 
 #[cfg(not(feature = "tripwire"))]
 mod borrowed;
+#[cfg(not(feature = "tripwire"))]
+mod payload;
+#[cfg(not(feature = "tripwire"))]
+pub(crate) mod peer;
 #[cfg(feature = "tripwire")]
 use crate::transport::tripwire as borrowed;
 pub use borrowed::BatchRef;
 pub(crate) use borrowed::{FrameRef, OutcomeRef, PayloadRef};
+#[cfg(not(feature = "tripwire"))]
+pub use peer::{decode_ack, encode_ack, encode_receive_batch};
 
 pub const WIRE_VERSION: u32 = 1;
 pub const RECEIVE_METHOD_ID: u64 = 0x52544301;
 pub const TURN_METHOD_ID: u64 = 0x52544302;
 pub const MAX_WIRE_BYTES: usize = 2_000_000;
 pub const MAX_TURN_WIRE_BYTES: usize = 64;
+pub(crate) const FRAME_BASE_BYTES: u64 = 512;
 pub const PAYLOAD_LIMITS: cdk_rsx::wire::Limits = cdk_rsx::wire::Limits {
     bytes: MAX_WIRE_BYTES,
     allocation: 66_000_000,
@@ -120,7 +127,7 @@ pub fn frame_bound(payload: &Payload) -> u64 {
         }
         Payload::Event { body, .. } => body.len(),
     };
-    512 + size as u64
+    FRAME_BASE_BYTES + size as u64
 }
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Segment {

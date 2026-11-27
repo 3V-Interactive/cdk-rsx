@@ -23,6 +23,14 @@ queued entry, completion or snapshot releases its owner.
 Retries reuse each saved frame's payload bytes, origin and sequence. Reactor
 assembles each exchange from the eligible queued frames. A partial
 acknowledgement removes the accepted prefix, leaving the suffix queued.
+Wire exchanges use sparse extension blocks on batches, segments and frames.
+Each transport payload case has a stable tag and a bounded body. The records
+inside a case, including the origin and response body, carry sparse extensions.
+Borrowed reads validate extents and known fields against the shared message
+budget before admission. An unknown required case leaves the batch
+unacknowledged and eligible for retry. Acknowledgements use stable decision
+and rejection tags with sparse prefix records. Turn messages carry their
+own extension blocks.
 Response mailboxes authenticate the original address and attempt. Logical
 completion does not end an outstanding physical callback. Controller shutdown
 and the actor's full-drain check precede KEEP. SDK cleanup opens a fresh Store
@@ -43,6 +51,11 @@ frame bytes, the encoded payload, and the route name for a reply. Use the
 smallest configured allowance when defining result limits for a route.
 
 Keep typed results bounded and test their largest valid encoded values.
+Use `typed::Endpoint::dispatch_evolving` with `typed::{encode_evolving, decode_evolving}`
+to use a route DTO's Wire evolution projection in both directions. Derive
+`Wire` on evolving records. Add an optional field with `#[wire(id = N)]` and
+keep its ID attached to its original meaning. IC Wire stages present reply
+extensions and open case bodies within the route's resource limits.
 Preflight variable results before changing business state. If a route allows
 an effect to commit without the full result, define a compact typed outcome
 that says the result is unavailable and preserves the original effect

@@ -7,15 +7,11 @@ export function expectVariant(value, tag) {
   return value.value;
 }
 
-// Fixed negative test vector for the internal Reactor protocol, not a public
-// unframed endpoint: RECEIVE_METHOD_ID=0x52544301, Batch{version:1,segments:[]}.
-// Keep its bytes tied to cdk-rsx-reactor/src/wire.rs and its shared framed codec.
+// Reactor receive for an empty v1 batch with an empty sparse extension block.
 export async function assertReactorUnauthorized(pic, canisterId, sender) {
-  const payload = Uint8Array.of(73, 87, 1, 67, 84, 82, 0, 0, 0, 0, 0, 1, 0);
+  const payload = Uint8Array.of(73, 87, 1, 67, 84, 82, 0, 0, 0, 0, 0, 1, 0, 0);
   const response = await pic.client.updateCall({canisterId, sender, method: 'reactor_receive', payload});
-  // Response direction=1, Acknowledgement::Rejected=1, Rejection::Unauthorized=0.
-  const expected = payload.slice();
-  expected[10] = 1;
-  expected[11] = 1;
+  // Response direction 1, open Rejected case 2, open Unauthorized reason 1.
+  const expected = Uint8Array.of(...payload.subarray(0, 10), 1, 5, 2, 2, 0, 0);
   assert.deepEqual(Uint8Array.from(response.body), expected);
 }
