@@ -1,4 +1,6 @@
-use cdk_rsx_wire::{DEFAULT_LIMITS, Int, Nat, Registry, WireType, decode, encode};
+use cdk_rsx_wire::{
+    DEFAULT_LIMITS, Error, Int, LimitKind, Nat, Registry, WireType, decode, encode,
+};
 use core::mem::size_of_val;
 use serde::{Deserialize, Serialize};
 #[derive(Debug, PartialEq, Serialize, Deserialize, WireType)]
@@ -122,7 +124,7 @@ fn largest_byte_request_decodes_under_defaults_with_explicit_producer_admission(
     let request = (vec![0x8du8; DEFAULT_LIMITS.bytes - 3],);
     assert_eq!(
         encode(&request, DEFAULT_LIMITS),
-        Err(cdk_rsx_wire::Error::Limit)
+        Err(Error::Limit(LimitKind::Allocation))
     );
     // Upstream encoding charges both root/field geometry and the &u8 values
     // visited by Serde's sequence serializer. This is a producer policy only.
@@ -144,7 +146,7 @@ fn largest_byte_request_decodes_under_defaults_with_explicit_producer_admission(
     let excessive = vec![0; DEFAULT_LIMITS.bytes - 2];
     assert_eq!(
         encode(&cdk_rsx_wire::bytes::Bytes::new(&excessive), DEFAULT_LIMITS),
-        Err(cdk_rsx_wire::Error::Limit)
+        Err(Error::Limit(LimitKind::Bytes))
     );
     // An impossible sequence length must be rejected before allocating it.
     assert!(decode::<Vec<u8>>(&[255, 255, 255, 255, 15], DEFAULT_LIMITS).is_err());
@@ -163,7 +165,7 @@ fn explicit_producer_admission_does_not_waive_default_decode_allocation() {
     let value = vec![[0u64; 4]; 300_000];
     assert_eq!(
         encode(&value, DEFAULT_LIMITS),
-        Err(cdk_rsx_wire::Error::Limit)
+        Err(Error::Limit(LimitKind::Allocation))
     );
     // Account for the Vec, each borrowed array, and its four scalar visits.
     // The consumer still receives only the actual unchanged default budget.
@@ -177,6 +179,6 @@ fn explicit_producer_admission_does_not_waive_default_decode_allocation() {
     assert!(encoded.len() < DEFAULT_LIMITS.bytes);
     assert_eq!(
         decode::<Vec<[u64; 4]>>(&encoded, DEFAULT_LIMITS),
-        Err(cdk_rsx_wire::Error::Limit)
+        Err(Error::Limit(LimitKind::Allocation))
     );
 }
