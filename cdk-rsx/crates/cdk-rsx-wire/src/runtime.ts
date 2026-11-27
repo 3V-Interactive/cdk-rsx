@@ -1,4 +1,4 @@
-// SDK domain values over published IC Wire. This module never parses wire bytes.
+// SDK domain values over IC Wire. This module never parses wire bytes.
 import {createPayloadCodec as upstreamPayloadCodec, WireError} from './wire-codec.mjs';
 export {WireError};
 
@@ -28,7 +28,7 @@ function graph(schema: Schema, types: Types) {
     for (const key of ['min','max','check']) if (key in value && !own(value,key)) return fail('value');
     const known = found.get(value);
     if (known) return known;
-    const node: Node = {schema: value, children: [], parents: new Set(), domain: ['principal','nat','int'].includes(value.k)};
+    const node: Node = {schema: value, children: [], parents: new Set(), domain: ['principal','nat','int','packed-i16'].includes(value.k)};
     found.set(value, node); nodes.push(node);
     const child = (item: Schema) => {const next = collect(item, depth + 1); node.children.push(next); next.parents.add(node);};
     switch (value.k) {
@@ -90,6 +90,7 @@ function lowered(root: Node, found: WeakMap<object, Node>, references: Set<strin
     if (s.k === 'principal') return {k:'bytes',max:29};
     if (s.k === 'nat') return {k:'bytes'};
     if (s.k === 'int') return {k:'tuple',items:[{k:'bool'},{k:'bytes'}]};
+    if (s.k === 'packed-i16') return {k:'packed',word:'i16',max:s.max};
     // Checks on projected containers belong to semantic values, not their
     // structural byte representation. The projection invokes them exactly once.
     const value: Schema = {k:s.k}; copies.set(node, value);
@@ -169,6 +170,7 @@ function project(node: Node, value: unknown, encode: boolean, budget: Projection
   let result: unknown;
   switch (s.k) {
     case 'ref': result = project(node.children[0]!,value,encode,budget,checks,depth); break;
+    case 'packed-i16': result = value; break;
     case 'principal':
       if (!(value instanceof Uint8Array) || value.length > 29) return fail(encode ? 'value' : 'malformed');
       budget.charge(1 + value.length); result = value; break;

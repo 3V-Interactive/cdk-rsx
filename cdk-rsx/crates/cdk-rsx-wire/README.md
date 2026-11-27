@@ -1,8 +1,8 @@
 # Shared bounded Wire contracts
 
-This crate reexports the native Serde/Postcard codec from the published
-`ic-wire =0.7.21` crate. It has no Store or Candid runtime dependency. Public SDK
-methods and controlled peer protocols share it; see the [Wire guide](docs/guide.md).
+Public SDK methods and controlled peer protocols use the Serde/Postcard codec
+through this crate. The benchmark branch pins `ic-wire` to the schema-evolution
+PR. See the [Wire guide](docs/guide.md) for the endpoint contract.
 
 `encode`/`decode` operate on complete unframed values under `Limits`;
 `encode_request`/`decode_request` and response counterparts use the explicit

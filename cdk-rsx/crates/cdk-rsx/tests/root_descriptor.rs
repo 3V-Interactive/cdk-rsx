@@ -69,6 +69,6 @@ fn constructor_metadata_carries_the_declared_decode_budget() {
     assert_eq!(excessive.len(), limits.bytes + 1);
     assert_eq!(
         cdk_rsx::decode_arguments_with_limits::<(u64,)>(&excessive, limits),
-        Err(cdk_rsx::wire::Error::Limit)
+        Err(cdk_rsx::wire::Error::Limit(cdk_rsx::wire::LimitKind::Bytes))
     );
 }

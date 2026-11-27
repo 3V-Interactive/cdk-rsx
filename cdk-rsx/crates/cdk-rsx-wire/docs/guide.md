@@ -1,8 +1,9 @@
 # Bounded Wire interfaces
 
-Ordinary `#[cdk_rsx::update]` and `#[cdk_rsx::query]` endpoints use the published
-`ic-wire =0.7.21` native Serde/Postcard codec through `cdk-rsx-wire`. The SDK does
-not carry a codec fork. There is one public format and no Candid
+Ordinary `#[cdk_rsx::update]` and `#[cdk_rsx::query]` endpoints on this benchmark
+branch use the Serde/Postcard codec from [IC Wire PR #1](https://github.com/infu/ic-wire/pull/1)
+through `cdk-rsx-wire`. Cargo pins the evaluated revision in the manifest and
+lockfiles. There is one public format and no Candid
 reader, fallback, schema negotiation, or saved-request conversion. Fixed external
 IC protocols such as management calls, HTTP transforms and HTTP gateway
 envelopes retain the Candid bytes required by the IC; ordinary Wire applications
