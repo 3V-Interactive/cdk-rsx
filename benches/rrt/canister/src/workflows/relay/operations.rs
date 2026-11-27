@@ -113,7 +113,7 @@ impl<S: Services> flow::RemoteOperation<M::Progress, M::Error> for Remote<'_, S>
             b.target,
             r.caller,
             "work.dispatch",
-            &command(r, wire::Kind::Audit),
+            command(r, wire::Kind::Audit).encode_route(),
             r.expires_at,
         ))
     }

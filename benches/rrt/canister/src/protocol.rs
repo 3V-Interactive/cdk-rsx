@@ -357,14 +357,14 @@ fn error_args(error: &DispatchError) -> DispatchErrorMessageArgs<'_> {
             (3, n.as_le_bytes(), empty, false, "")
         }
         DispatchError::App(B::Transaction(T::TooOld)) => (4, empty, empty, false, ""),
-        DispatchError::App(B::Transaction(T::CreatedInFuture { ledger_time })) => (
+        DispatchError::App(B::Transaction(T::CreatedInFuture(LedgerTime { ledger_time }))) => (
             5,
             ledger_time.magnitude().as_le_bytes(),
             empty,
             ledger_time.is_negative(),
             "",
         ),
-        DispatchError::App(B::Transaction(T::TransactionExpired { ledger_time })) => (
+        DispatchError::App(B::Transaction(T::TransactionExpired(LedgerTime { ledger_time }))) => (
             6,
             ledger_time.magnitude().as_le_bytes(),
             empty,
@@ -377,15 +377,17 @@ fn error_args(error: &DispatchError) -> DispatchErrorMessageArgs<'_> {
         DispatchError::App(B::Transaction(T::InvalidIdentity(text))) => {
             (8, empty, empty, false, text.as_str())
         }
-        DispatchError::App(B::Transaction(T::IdempotencyCapacityExceeded { max_records })) => {
+        DispatchError::App(B::Transaction(T::IdempotencyCapacityExceeded(ReplayCapacity {
+            max_records,
+        }))) => {
             (9, max_records.as_le_bytes(), empty, false, "")
         }
         DispatchError::Rechain(L::StorageFull) => (10, empty, empty, false, ""),
         DispatchError::Rechain(L::StorageUnavailable) => (11, empty, empty, false, ""),
-        DispatchError::Rechain(L::TransactionTooLarge {
+        DispatchError::Rechain(L::TransactionTooLarge(TransactionSize {
             actual_bytes,
             max_bytes,
-        }) => (
+        })) => (
             12,
             actual_bytes.as_le_bytes(),
             max_bytes.as_le_bytes(),
@@ -421,23 +423,23 @@ fn read_error(v: DispatchErrorMessage<'_>) -> Result<DispatchError> {
         2 => DispatchError::App(B::Unavailable),
         3 => DispatchError::App(B::Transaction(T::DuplicateOf(read_nat(v.first()?)?))),
         4 => DispatchError::App(B::Transaction(T::TooOld)),
-        5 => DispatchError::App(B::Transaction(T::CreatedInFuture {
+        5 => DispatchError::App(B::Transaction(T::CreatedInFuture(LedgerTime {
             ledger_time: signed(v.negative()?, read_nat(v.first()?)?)?,
-        })),
-        6 => DispatchError::App(B::Transaction(T::TransactionExpired {
+        }))),
+        6 => DispatchError::App(B::Transaction(T::TransactionExpired(LedgerTime {
             ledger_time: signed(v.negative()?, read_nat(v.first()?)?)?,
-        })),
+        }))),
         7 => DispatchError::App(B::Transaction(T::CreatedAtTimeRequired)),
         8 => DispatchError::App(B::Transaction(T::InvalidIdentity(codec::text(v.text()?)?))),
-        9 => DispatchError::App(B::Transaction(T::IdempotencyCapacityExceeded {
+        9 => DispatchError::App(B::Transaction(T::IdempotencyCapacityExceeded(ReplayCapacity {
             max_records: read_nat(v.first()?)?,
-        })),
+        }))),
         10 => DispatchError::Rechain(L::StorageFull),
         11 => DispatchError::Rechain(L::StorageUnavailable),
-        12 => DispatchError::Rechain(L::TransactionTooLarge {
+        12 => DispatchError::Rechain(L::TransactionTooLarge(TransactionSize {
             actual_bytes: read_nat(v.first()?)?,
             max_bytes: read_nat(v.second()?)?,
-        }),
+        })),
         13 => DispatchError::Rechain(L::PayloadEncodingFailed(codec::text(v.text()?)?)),
         14 => DispatchError::Rechain(L::RecordTransformFailed(codec::text(v.text()?)?)),
         15 => DispatchError::Rechain(L::ReadTransformFailed(codec::text(v.text()?)?)),

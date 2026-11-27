@@ -44,22 +44,19 @@ impl TryFrom<WireAddress> for Address {
         })
     }
 }
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Request {
     pub workflow: String,
     pub version: u32,
-    #[serde(with = "cdk_rsx::wire::bytes")]
     pub input: Vec<u8>,
     pub topic: Topic,
     pub target: WireAddress,
 }
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Notice {
     pub chain: u8,
     pub block: u64,
-    #[serde(with = "cdk_rsx::wire::bytes")]
     pub topic: Vec<u8>,
-    #[serde(with = "cdk_rsx::wire::bytes")]
     pub payload: Vec<u8>,
 }
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -98,8 +95,17 @@ pub struct Publication {
 }
 #[cfg(feature = "tripwire-workload")]
 mod tripwire;
+#[cfg(not(feature = "tripwire-workload"))]
+mod wire;
+#[cfg(feature = "tripwire-workload")]
+use self::{
+    decode as decode_notice, decode as decode_request, encode as encode_notice,
+    encode as encode_request,
+};
 #[cfg(feature = "tripwire-workload")]
 pub use cdk_rsx_reactor::tripwire_codec::{Decode as MessageDecode, Encode as MessageEncode};
+#[cfg(not(feature = "tripwire-workload"))]
+use wire::{decode_notice, decode_request, encode_notice, encode_request};
 #[cfg(not(feature = "tripwire-workload"))]
 pub trait MessageEncode: Serialize {}
 #[cfg(not(feature = "tripwire-workload"))]
@@ -124,22 +130,6 @@ fn decode<T: MessageDecode>(bytes: &[u8]) -> Option<T> {
 #[cfg(not(feature = "tripwire-workload"))]
 fn decode<T: MessageDecode>(bytes: &[u8]) -> Option<T> {
     cdk_rsx::wire::decode(bytes, cdk_rsx_reactor::wire::PAYLOAD_LIMITS).ok()
-}
-
-// Peer payloads have sparse roots. The ordinary codec above still defines the
-// topic keys, origin IDs, and local event handoff.
-fn encode_peer<T: MessageEncode>(value: T) -> Result<Vec<u8>> {
-    #[cfg(feature = "tripwire-workload")]
-    return encode(value);
-    #[cfg(not(feature = "tripwire-workload"))]
-    cdk_rsx_reactor::typed::encode_evolving(&value)
-}
-
-fn decode_peer<T: MessageDecode>(bytes: &[u8]) -> Option<T> {
-    #[cfg(feature = "tripwire-workload")]
-    return decode(bytes);
-    #[cfg(not(feature = "tripwire-workload"))]
-    cdk_rsx_reactor::typed::decode_evolving(bytes).ok()
 }
 
 #[derive(Clone, Debug)]
@@ -265,7 +255,7 @@ impl<I: MessageEncode + MessageDecode> Receiver<I> {
         topic: impl FnOnce(&I) -> Topic,
         send: impl FnOnce(I) -> Outcome<u64>,
     ) -> Result<Decision<Vec<u8>>> {
-        let Some(request) = decode_peer(bytes) else {
+        let Some(request) = decode_request(bytes) else {
             return Ok(Decision::Blocked);
         };
         match self.receive(reactor, context, request, authorize, topic, send)? {
@@ -501,7 +491,7 @@ impl CoordinatorView<'_, Scope<'_>> {
             origin,
             ROUTE,
             |address| {
-                encode_peer(Request {
+                encode_request(Request {
                     workflow: plan.workflow,
                     version: plan.version.into(),
                     input: plan.input,
@@ -540,7 +530,7 @@ impl CoordinatorView<'_, Scope<'_>> {
                 chain,
                 key: p.key.clone(),
             })?;
-            let notice = encode_peer(Notice {
+            let notice = encode_notice(Notice {
                 chain,
                 block: block.into(),
                 topic: p.key,
@@ -583,7 +573,7 @@ impl CoordinatorView<'_, Scope<'_>> {
         else {
             return Ok(true);
         };
-        let Some(notice) = decode_peer::<Notice>(&bytes) else {
+        let Some(notice): Option<Notice> = decode_notice(&bytes) else {
             return Ok(true);
         };
         let event = encode(Event {

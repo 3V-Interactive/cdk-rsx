@@ -322,16 +322,16 @@ fn convert(
             Err(E::App(wire::BusinessError::Transaction(match e {
                 I::DuplicateOf(id) => T::DuplicateOf(id.into()),
                 I::TooOld => T::TooOld,
-                I::CreatedInFuture { ledger_time } => T::CreatedInFuture {
+                I::CreatedInFuture { ledger_time } => T::CreatedInFuture(wire::LedgerTime {
                     ledger_time: ledger_time.into(),
-                },
-                I::TransactionExpired { ledger_time } => T::TransactionExpired {
+                }),
+                I::TransactionExpired { ledger_time } => T::TransactionExpired(wire::LedgerTime {
                     ledger_time: ledger_time.into(),
-                },
+                }),
                 I::CreatedAtTimeRequired => T::CreatedAtTimeRequired,
-                I::Capacity { max_records } => T::IdempotencyCapacityExceeded {
+                I::Capacity { max_records } => T::IdempotencyCapacityExceeded(wire::ReplayCapacity {
                     max_records: max_records.into(),
-                },
+                }),
             })))
         }
         Err(D::Rechain(e)) => Err(E::Rechain(match e {
@@ -344,10 +344,10 @@ fn convert(
             L::TransactionTooLarge {
                 actual_bytes,
                 max_bytes,
-            } => W::TransactionTooLarge {
+            } => W::TransactionTooLarge(wire::TransactionSize {
                 actual_bytes: actual_bytes.into(),
                 max_bytes: max_bytes.into(),
-            },
+            }),
         })),
     }
 }
