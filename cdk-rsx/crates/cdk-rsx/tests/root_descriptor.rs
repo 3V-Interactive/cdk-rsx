@@ -7,9 +7,9 @@ use cdk_rsx::wire::{DEFAULT_LIMITS, Limits};
 #[allow(dead_code)]
 mod application {
     const INIT_LIMITS: cdk_rsx::wire::Limits = cdk_rsx::wire::Limits {
-        bytes: 4,
-        allocation: 256,
-        nodes: 4,
+        bytes: 5,
+        allocation: 1024,
+        nodes: 16,
         depth: 4,
     };
 
@@ -55,7 +55,7 @@ fn constructor_metadata_carries_the_declared_decode_budget() {
     };
     assert_eq!(
         (limits.bytes, limits.allocation, limits.nodes, limits.depth),
-        (4, 256, 4, 4)
+        (5, 1024, 16, 4)
     );
 
     let value = (0x0fff_ffff_u64,);

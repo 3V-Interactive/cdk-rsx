@@ -8,9 +8,9 @@
 pub mod memory;
 
 const INIT_LIMITS: cdk_rsx::wire::Limits = cdk_rsx::wire::Limits {
-    bytes: 1,
-    allocation: 256,
-    nodes: 8,
+    bytes: 2,
+    allocation: 1024,
+    nodes: 16,
     depth: 4,
 };
 use crate::scores::{self, Scores};
@@ -201,4 +201,19 @@ mod tests {
         })
         .unwrap();
     }
+}
+
+#[cfg(test)]
+#[test]
+fn constructor_budget_accepts_a_message_with_a_sparse_root() {
+    use cdk_rsx::wire::{Error, LimitKind};
+
+    assert_eq!(
+        cdk_rsx::wire::decode::<(u64,)>(&[0, 0], INIT_LIMITS),
+        Ok((0,))
+    );
+    assert_eq!(
+        cdk_rsx::wire::decode::<(u64,)>(&[128, 1, 0], INIT_LIMITS),
+        Err(Error::Limit(LimitKind::Bytes)),
+    );
 }

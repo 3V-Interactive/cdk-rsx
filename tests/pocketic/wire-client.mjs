@@ -1,5 +1,5 @@
 // PocketIC transport for the SDK's generated Wire interface; codec stays shared.
-import {createMethodCodec} from './wire-runtime.mjs';
+import {createMethodCodec, createPayloadCodec} from './wire-runtime.mjs';
 
 const interfaces = new WeakMap();
 
@@ -92,14 +92,13 @@ function contract(iface, name) {
 
 export function encodeWireArgs(iface, name, args) {
   const {method, codec, types} = contract(iface, name);
-  return codec.encodeRequest(hostValue(method.request, method.evolution || args.length ? args : null,
+  return codec.encodeRequest(hostValue(method.request, args,
     types, false, 1, method.requestDepth));
 }
 
 export function decodeWireResponse(iface, name, bytes) {
   const {method, codec, types} = contract(iface, name);
-  const schema = method.evolution ? method.response.items[0] : method.response;
-  return hostValue(schema, codec.decodeResponse(bytes), types, true, method.evolution ? 2 : 1, method.responseDepth);
+  return hostValue(method.response.items[0], codec.decodeResponse(bytes), types, true, 2, method.responseDepth);
 }
 
 export function encodeWireInit(iface, args) {
@@ -108,11 +107,9 @@ export function encodeWireInit(iface, args) {
     if (args.length) throw new TypeError('Canister has no constructor arguments');
     return new Uint8Array();
   }
-  // Constructors have no response; the shared codec's unused response contract
-  // is unit. This does not add a frame or any bytes to the request.
-  const codec = createMethodCodec({...init, response: {k: 'unit'},
-    responseBytes: 1, responseNodes: 1, responseDepth: 1}, types);
-  return codec.encodeRequest(hostValue(init.request, args.length ? args : null,
+  const codec = createPayloadCodec({schema:init.request, bytes:init.requestBytes,
+    nodes:init.requestNodes, depth:init.requestDepth}, types);
+  return codec.encode(hostValue(init.request, [args.length ? args : null],
     types, false, 1, init.requestDepth));
 }
 

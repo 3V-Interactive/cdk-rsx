@@ -43,7 +43,7 @@ async function artifact(name) {
   const raw = await readFile(stem + '.raw.wasm').catch(error => error.code === 'ENOENT' ? null : Promise.reject(error));
   const inspection = JSON.parse(await readFile(stem + '.inspect.json', 'utf8'));
   const iface = JSON.parse(await readFile(stem + '.wire.json', 'utf8'));
-  assert.deepEqual(iface.constructor.request, {k: 'unit'});
+  assert.deepEqual(iface.constructor.request, {k: 'extension-tuple', items: [{k: 'unit'}], extensions: [], projected: true});
   const methods = new Map(iface.methods.map(method => [method.name, method.mode]));
   for (const name of ['seed', 'insert', 'replace', 'remove', 'clear', 'trap_after_change']) assert.equal(methods.get(name), 'update');
   assert.equal(methods.get('snapshot'), 'query');

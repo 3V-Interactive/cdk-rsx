@@ -3,13 +3,13 @@ use cdk_rsx_wire::{
     Error, Int, LimitKind, Limits, Nat, decode, decode_request, decode_response, encode,
     encode_request, encode_response,
 };
-use core::mem::size_of_val;
+
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 
 const LIMITS: Limits = Limits {
     bytes: 4096,
-    allocation: 65536,
+    allocation: 131_072,
     nodes: 4096,
     depth: 64,
 };
@@ -50,10 +50,10 @@ fn values_and_frames_round_trip_with_encoder_goldens() {
         );
     }
     // These bytes are encoder goldens, independent of decoder acceptance.
-    assert_eq!(encode(&128u64, LIMITS).unwrap(), [0x80, 1]);
+    assert_eq!(encode(&128u64, LIMITS).unwrap(), [0x80, 1, 0]);
     assert_eq!(
         encode_request(7, &128u64, LIMITS).unwrap(),
-        [b'I', b'W', 7, 0, 0, 0, 0, 0, 0, 0, 0, 0x80, 1]
+        [b'I', b'W', 7, 0, 0, 0, 0, 0, 0, 0, 0, 0x80, 1, 0]
     );
 }
 
@@ -64,7 +64,7 @@ fn decode_requires_no_serializer_and_never_calls_one() {
         value: u64,
     }
     assert_eq!(
-        decode::<DecodeOnly>(&[17], LIMITS).unwrap(),
+        decode::<DecodeOnly>(&[17, 0], LIMITS).unwrap(),
         DecodeOnly { value: 17 }
     );
     #[derive(Debug, PartialEq, Deserialize)]
@@ -74,12 +74,15 @@ fn decode_requires_no_serializer_and_never_calls_one() {
             panic!("production decode must never invoke Serialize")
         }
     }
-    assert_eq!(decode::<Explosive>(&[17], LIMITS).unwrap(), Explosive(17));
+    assert_eq!(
+        decode::<Explosive>(&[17, 0], LIMITS).unwrap(),
+        Explosive(17)
+    );
 }
 
 #[test]
 fn postcard_accepts_overlong_primitives_and_lengths() {
-    for (alternate, value) in [([0x80, 0], 0), ([0x81, 0], 1)] {
+    for (alternate, value) in [([0x80, 0, 0], 0), ([0x81, 0, 0], 1)] {
         assert_eq!(decode::<u64>(&alternate, LIMITS), Ok(value));
         for direction in [0, 1] {
             let mut frame = encode_request(7, &0u64, LIMITS).unwrap();
@@ -93,28 +96,28 @@ fn postcard_accepts_overlong_primitives_and_lengths() {
             }
         }
     }
-    assert_eq!(decode::<String>(&[0x80, 0], LIMITS), Ok(String::new()));
-    assert_eq!(decode::<Vec<u8>>(&[0x80, 0], LIMITS), Ok(Vec::new()));
+    assert_eq!(decode::<String>(&[0x80, 0, 0], LIMITS), Ok(String::new()));
+    assert_eq!(decode::<Vec<u8>>(&[0x80, 0, 0], LIMITS), Ok(Vec::new()));
 }
 
 #[test]
 fn domain_integer_minimality_is_checked_without_a_comparison_pass() {
     assert_eq!(Nat::from_le_bytes(vec![0]), Err(Error::Malformed));
     assert_eq!(Int::new(true, Nat::default()), Err(Error::Malformed));
-    assert_eq!(decode::<Nat>(&[1, 0], LIMITS), Err(Error::Malformed));
-    assert_eq!(decode::<Int>(&[1, 0], LIMITS), Err(Error::Malformed));
-    assert_eq!(decode::<Int>(&[0, 1, 0], LIMITS), Err(Error::Malformed));
-    assert_eq!(decode::<Nat>(&[0], LIMITS), Ok(Nat::default()));
-    assert_eq!(decode::<Int>(&[0, 0], LIMITS), Ok(Int::default()));
+    assert_eq!(decode::<Nat>(&[1, 0, 0], LIMITS), Err(Error::Malformed));
+    assert_eq!(decode::<Int>(&[1, 0, 0], LIMITS), Err(Error::Malformed));
+    assert_eq!(decode::<Int>(&[0, 1, 0, 0], LIMITS), Err(Error::Malformed));
+    assert_eq!(decode::<Nat>(&[0, 0], LIMITS), Ok(Nat::default()));
+    assert_eq!(decode::<Int>(&[0, 0, 0], LIMITS), Ok(Int::default()));
 }
 
 #[test]
 fn typed_maps_own_order_and_duplicate_normalization() {
-    let reordered = decode::<BTreeMap<u8, u8>>(&[2, 2, 20, 1, 10], LIMITS).unwrap();
+    let reordered = decode::<BTreeMap<u8, u8>>(&[2, 2, 20, 1, 10, 0], LIMITS).unwrap();
     assert_eq!(reordered, BTreeMap::from([(1, 10), (2, 20)]));
-    assert_eq!(encode(&reordered, LIMITS).unwrap(), [2, 1, 10, 2, 20]);
+    assert_eq!(encode(&reordered, LIMITS).unwrap(), [2, 1, 10, 2, 20, 0]);
     assert_eq!(
-        decode::<BTreeMap<u8, u8>>(&[2, 1, 10, 1, 20], LIMITS).unwrap(),
+        decode::<BTreeMap<u8, u8>>(&[2, 1, 10, 1, 20, 0], LIMITS).unwrap(),
         BTreeMap::from([(1, 20)])
     );
 }
@@ -157,24 +160,42 @@ fn framing_malformed_values_and_complete_consumption_still_reject() {
 #[test]
 fn every_input_budget_keeps_its_exact_boundary() {
     let limits = Limits {
-        bytes: 10,
-        allocation: 74,
-        nodes: 1,
-        depth: 1,
+        bytes: 11,
+        allocation: 11 + 3 * size_of::<(u64, &[u8])>() * 8,
+        nodes: 6,
+        depth: 2,
     };
     let bytes = encode(&u64::MAX, LIMITS).unwrap();
     assert_eq!(decode::<u64>(&bytes, limits), Ok(u64::MAX));
     for (refused, kind) in [
-        (Limits { bytes: 9, ..limits }, LimitKind::Bytes),
         (
             Limits {
-                allocation: 73,
+                bytes: limits.bytes - 1,
+                ..limits
+            },
+            LimitKind::Bytes,
+        ),
+        (
+            Limits {
+                allocation: limits.allocation - 1,
                 ..limits
             },
             LimitKind::Allocation,
         ),
-        (Limits { nodes: 0, ..limits }, LimitKind::Nodes),
-        (Limits { depth: 0, ..limits }, LimitKind::Depth),
+        (
+            Limits {
+                nodes: limits.nodes - 1,
+                ..limits
+            },
+            LimitKind::Nodes,
+        ),
+        (
+            Limits {
+                depth: limits.depth - 1,
+                ..limits
+            },
+            LimitKind::Depth,
+        ),
     ] {
         assert_eq!(decode::<u64>(&bytes, refused), Err(Error::Limit(kind)));
     }
@@ -195,13 +216,25 @@ fn every_input_budget_keeps_its_exact_boundary() {
         assert_eq!(decode::<String>(&bytes, refused), Err(Error::Limit(kind)));
     }
     let exact = Limits {
-        bytes: 11,
-        allocation: 11,
+        bytes: 12,
+        allocation: 12 + 3 * size_of::<((), &[u8])>() * 8,
         ..LIMITS
     };
-    let frame = encode_request(7, &(), exact).unwrap();
+    let frame = encode_request(7, &(), LIMITS).unwrap();
     assert_eq!(decode_request::<()>(7, &frame, exact), Ok(()));
-    for short in 0..11 {
+    let refused = Limits {
+        allocation: exact.allocation - 1,
+        ..exact
+    };
+    assert_eq!(
+        decode_request::<()>(7, &frame, refused),
+        Err(Error::Limit(LimitKind::Allocation))
+    );
+    assert_eq!(
+        decode_request::<()>(8, &frame, refused),
+        Err(Error::Identity)
+    );
+    for short in 0..exact.bytes {
         assert_eq!(
             decode_request::<()>(
                 7,
@@ -213,22 +246,12 @@ fn every_input_budget_keeps_its_exact_boundary() {
             ),
             Err(Error::Limit(LimitKind::Bytes))
         );
-        let refused = Limits {
-            allocation: short,
-            ..exact
-        };
-        assert_eq!(
-            decode_request::<()>(7, &frame, refused),
-            Err(Error::Limit(LimitKind::Allocation))
-        );
-        assert_eq!(
-            decode_request::<()>(8, &frame, refused),
-            Err(Error::Identity)
-        );
-        assert_eq!(
-            decode_request::<()>(7, &frame[..short], refused),
-            Err(Error::Malformed)
-        );
+        if short < 11 {
+            assert_eq!(
+                decode_request::<()>(7, &frame[..short], exact),
+                Err(Error::Malformed)
+            );
+        }
     }
 }
 
@@ -275,14 +298,13 @@ fn huge_zero_sized_sequences_and_nested_values_cannot_bypass_budgets() {
 
 #[test]
 fn borrowing_keeps_input_admission_and_uses_the_borrowed_value_geometry() {
-    // The visitor is unchanged: root value geometry plus borrowed text length,
-    // multiplied by the existing conservative factor8. No serializer is run.
-    let bytes = [3, b'a', b'b', b'c'];
+    // The value's two fields are charged by their seeds and visitors.
+    let bytes = [3, b'a', b'b', b'c', 0];
     let limits = Limits {
         bytes: bytes.len(),
-        allocation: bytes.len() + (size_of::<&str>() + 3) * 8,
-        nodes: 1,
-        depth: 1,
+        allocation: bytes.len() + (3 * size_of::<(&str, &[u8])>() + 3) * 8,
+        nodes: 6,
+        depth: 2,
     };
     let text: &str = decode(&bytes, limits).unwrap();
     assert_eq!(text, "abc");
@@ -311,7 +333,7 @@ fn borrowing_keeps_input_admission_and_uses_the_borrowed_value_geometry() {
     );
     assert_eq!(decode::<&str>(&[1, 255], LIMITS), Err(Error::Malformed));
     assert_eq!(
-        decode::<&str>(&[3, b'a', b'b', b'c', 0], LIMITS),
+        decode::<&str>(&[3, b'a', b'b', b'c', 0, 0], LIMITS),
         Err(Error::Trailing)
     );
 }
@@ -337,6 +359,7 @@ fn encoder_visits_twice_and_reuses_successful_storage() {
     assert_eq!(output.as_ptr(), pointer);
     let mut expected = vec![0x80, 8];
     expected.extend_from_slice(&payload);
+    expected.push(0);
     assert_eq!(output, expected);
     let durable = output.clone();
     let small = Limits {
@@ -351,7 +374,7 @@ fn encoder_visits_twice_and_reuses_successful_storage() {
     assert!(output.is_empty());
     assert_eq!(durable, expected);
     encode_into(&7u64, LIMITS, &mut output).unwrap();
-    assert_eq!(output, [7]);
+    assert_eq!(output, [7, 0]);
     assert_eq!(durable, expected);
 }
 
@@ -383,9 +406,9 @@ fn serialization_failure_clears_reused_output_without_a_capacity_promise() {
     );
     assert_eq!(visits.get(), 2);
     assert!(output.is_empty());
-    assert_eq!(durable, [b'I', b'W', 7, 0, 0, 0, 0, 0, 0, 0, 0, 19]);
+    assert_eq!(durable, [b'I', b'W', 7, 0, 0, 0, 0, 0, 0, 0, 0, 19, 0]);
     encode_into(&23u64, LIMITS, &mut output).unwrap();
-    assert_eq!(output, [23]);
+    assert_eq!(output, [23, 0]);
 }
 
 #[test]
@@ -401,15 +424,15 @@ fn slice_output_checks_capacity_before_writing_and_preserves_frames() {
     let mut storage = [0; 128];
     assert_eq!(
         encode_to_slice(&value, LIMITS, &mut storage).unwrap(),
-        [0x80, 1, 1, b'x']
+        [0x80, 1, 1, b'x', 0]
     );
     assert_eq!(
         encode_request_to_slice(7, &value, LIMITS, &mut storage).unwrap(),
-        [b'I', b'W', 7, 0, 0, 0, 0, 0, 0, 0, 0, 0x80, 1, 1, b'x']
+        [b'I', b'W', 7, 0, 0, 0, 0, 0, 0, 0, 0, 0x80, 1, 1, b'x', 0]
     );
     assert_eq!(
         encode_response_to_slice(7, &value, LIMITS, &mut storage).unwrap(),
-        [b'I', b'W', 7, 0, 0, 0, 0, 0, 0, 0, 1, 0x80, 1, 1, b'x']
+        [b'I', b'W', 7, 0, 0, 0, 0, 0, 0, 0, 1, 0x80, 1, 1, b'x', 0]
     );
 }
 
@@ -420,7 +443,8 @@ fn encoder_keeps_byte_and_traversal_limits_in_both_passes() {
         let expected = encode(&payload, LIMITS).unwrap();
         let exact = Limits {
             bytes: expected.len(),
-            allocation: expected.len() + (2 * size_of_val(&payload) + length) * 8,
+            allocation: expected.len()
+                + (8 * size_of::<(&serde_bytes::ByteBuf, &[u8])>() + 2 * length) * 8,
             ..LIMITS
         };
         assert_eq!(encode(&payload, exact).unwrap(), expected);

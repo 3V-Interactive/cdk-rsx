@@ -258,6 +258,14 @@ function checkShape(schema, wanted, iface) {
   }
 }
 
+export function methodCore(schema, length) {
+  assert.equal(schema.k, 'extension-tuple');
+  assert.equal(schema.projected, true);
+  assert.deepEqual(schema.extensions, []);
+  assert.equal(schema.items.length, length);
+  return schema.items;
+}
+
 function checkInterface(iface) {
   assert.equal(iface.format, 'cdk-rsx-wire-v1');
   const u = bits => ({k: 'u', bits}), unit = {k: 'unit'}, bool = {k: 'bool'};
@@ -283,8 +291,10 @@ function checkInterface(iface) {
     const method = iface.methods.find(method => method.name === name);
     assert.ok(method, `Missing expected Wire method ${name}`);
     assert.equal(method.mode, mode);
-    checkShape(method.request, request, iface);
-    checkShape(method.response, response, iface);
+    const requestItems = request.items ?? [];
+    const core = methodCore(method.request, requestItems.length);
+    core.forEach((item, index) => checkShape(item, requestItems[index], iface));
+    checkShape(methodCore(method.response, 1)[0], response, iface);
   }
 }
 

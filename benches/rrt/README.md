@@ -14,8 +14,8 @@ artifact integrity receipts keep SHA-256. The
 records +3.22% replicated instructions and unchanged simulated latency/capacity
 for its pinned artifact. Later source changes require fresh qualification.
 
-This benchmark branch uses sparse Wire request and reply roots for typed
-public methods, including a nested evolving `Start` record. Reactor batches,
+The benchmark uses sparse Wire request and reply roots for typed public
+methods, including a nested evolving `Start` record. Reactor batches,
 segments, frames and payload records carry sparse extensions. Payload cases
 use stable tags. The `work.dispatch`, `work.observe` and Takt schedule message
 types project their own evolving fields. Rechain block commitments and

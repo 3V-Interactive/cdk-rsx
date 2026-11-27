@@ -123,7 +123,7 @@ impl<S: Services> flow::RemoteOperation<M::Progress, M::Error> for Remote<'_, S>
         #[cfg(feature = "tripwire-workload")]
         let args = flow::encode_message(&input);
         #[cfg(not(feature = "tripwire-workload"))]
-        let args = cdk_rsx_reactor::typed::encode_evolving(&input, &mut []);
+        let args = cdk_rsx_reactor::typed::encode_evolving(&input);
         flow::RemotePreparation::Request(shared::saved_request(
             self.services.reactor(),
             b.target,

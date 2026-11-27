@@ -150,12 +150,13 @@ fn admit_payload_limits(
     nodes: &Value,
     depth: &Value,
 ) -> Result<(), GenerationError> {
-    for value in [bytes, nodes, depth] {
+    let limits = [bytes, nodes, depth];
+    for value in limits {
         if !value.as_u64().is_some_and(|limit| limit < (1 << 53)) {
             return Err(GenerationError::Complexity);
         }
     }
-    if nodes.as_u64() == Some(0) || depth.as_u64() == Some(0) {
+    if limits.into_iter().any(|value| value.as_u64() == Some(0)) {
         return Err(GenerationError::Schema);
     }
     Ok(())
@@ -339,19 +340,17 @@ fn source(
 
 fn method_response(method: &Value) -> Result<&Value, GenerationError> {
     let response = &method["response"];
-    match method.get("evolution") {
-        None => Ok(response),
-        Some(Value::Bool(true))
-            if method["request"]["k"] == "extension-tuple"
-                && response["k"] == "extension-tuple"
-                && response["items"]
-                    .as_array()
-                    .is_some_and(|items| items.len() == 1)
-                && response["extensions"].as_array().is_some_and(Vec::is_empty) =>
-        {
-            Ok(&response["items"][0])
-        }
-        _ => Err(GenerationError::Schema),
+    if method.get("evolution").is_none()
+        && method["request"]["k"] == "extension-tuple"
+        && response["k"] == "extension-tuple"
+        && response["items"]
+            .as_array()
+            .is_some_and(|items| items.len() == 1)
+        && response["extensions"].as_array().is_some_and(Vec::is_empty)
+    {
+        Ok(&response["items"][0])
+    } else {
+        Err(GenerationError::Schema)
     }
 }
 
@@ -370,7 +369,10 @@ pub fn generate_method_registry(
         let name = text(method, "name")?;
         if name == "globalThis"
             || lowered.insert(name.into(), json!({"k":"unit"})).is_some()
-            || !matches!(text(method, "mode")?, "query" | "update")
+            || !matches!(
+                text(method, "mode")?,
+                "query" | "composite_query" | "update"
+            )
         {
             return Err(GenerationError::Schema);
         }
@@ -427,7 +429,11 @@ pub fn generate_payload_registry(
             return Err(GenerationError::Schema);
         }
         admit_payload_limits(&payload["bytes"], &payload["nodes"], &payload["depth"])?;
-        lowered.insert(name.into(), lower(&payload["schema"], types, &mut work, 0)?);
+        let core = lower(&payload["schema"], types, &mut work, 0)?;
+        lowered.insert(
+            name.into(),
+            json!({"k":"extension-tuple","items":[core],"extensions":[]}),
+        );
         labels.push(name.to_owned());
     }
     let registry = ValidatedRegistry::from_metadata(&lowered, SchemaLimits::default())?;
@@ -435,7 +441,10 @@ pub fn generate_payload_registry(
     for payload in payloads {
         let name = text(payload, "name")?;
         let ty = render(&payload["schema"], &mut work, 0)?;
-        output.push_str(&format!("export const {name} = (() => {{ const codec = $createCodec({payload}, $types); return {{ encode: (value: {ty}): globalThis.Uint8Array => codec.encode(value), decode: (bytes: globalThis.Uint8Array): {ty} => codec.decode(bytes) as {ty} }}; }})();\n"));
+        let mut metadata = payload.clone();
+        metadata["schema"] =
+            json!({"k":"extension-tuple","items":[payload["schema"]],"extensions":[]});
+        output.push_str(&format!("export const {name} = (() => {{ const codec = $createCodec({metadata}, $types); return {{ encode: (value: {ty}): globalThis.Uint8Array => codec.encode([value]), decode: (bytes: globalThis.Uint8Array): {ty} => (codec.decode(bytes) as [{ty}])[0] }}; }})();\n"));
     }
     if payloads.is_empty() {
         diagnostics(lint(

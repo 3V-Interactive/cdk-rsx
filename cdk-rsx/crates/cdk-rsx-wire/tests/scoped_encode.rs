@@ -1,6 +1,5 @@
 use cdk_rsx_wire::{Error, LimitKind, Limits, bytes::Bytes, encode, with_encoded};
 use core::cell::Cell;
-use core::mem::size_of_val;
 use serde::{Serialize, Serializer};
 use std::alloc::{GlobalAlloc, Layout, System};
 
@@ -65,7 +64,7 @@ fn allocations<R>(refuse: bool, action: impl FnOnce() -> R) -> (R, usize) {
 
 const LIMITS: Limits = Limits {
     bytes: 8192,
-    allocation: 65536,
+    allocation: 131_072,
     nodes: 65536,
     depth: 64,
 };
@@ -139,7 +138,10 @@ fn byte_traversal_and_allocation_allowances_never_expose_partial_reply() {
         let encoded_size = encode(&value, LIMITS).unwrap().len();
         let exact = Limits {
             bytes: encoded_size,
-            allocation: encoded_size + (2 * size_of_val(&value) + length) * 8,
+            allocation: encoded_size
+                + if encoded_size <= scratch.len() { 1 } else { 2 }
+                    * (4 * size_of::<(&&Bytes, &[u8])>() + length)
+                    * 8,
             ..LIMITS
         };
         assert_eq!(
@@ -237,7 +239,7 @@ fn serializer_failure_on_the_write_pass_does_not_publish_bytes() {
         assert_eq!(visits.get(), write_pass);
         assert!(!consumed.get());
         assert_eq!(
-            with_encoded(&9u8, LIMITS, &mut scratch, |bytes| bytes == [9]),
+            with_encoded(&9u8, LIMITS, &mut scratch, |bytes| bytes == [9, 0]),
             Ok(true)
         );
     }

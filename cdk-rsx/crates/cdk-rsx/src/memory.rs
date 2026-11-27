@@ -102,8 +102,8 @@ mod tests {
             assert_eq!(decoded, value);
         }
         let result = with_request_bytes(
-            2,
-            |out| out.copy_from_slice(&[1, 0]),
+            3,
+            |out| out.copy_from_slice(&[1, 0, 0]),
             || unreachable!(),
             decode_arguments::<u8>,
         );

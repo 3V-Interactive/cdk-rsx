@@ -355,10 +355,10 @@ The host uses OpenSSL ChaCha20-Poly1305/AES-GCM, HChaCha plus OpenSSL for
 XChaCha, public BigInt POLYVAL plus OpenSSL AES for RFC 8452 GCM-SIV, and a
 CC0-derived final Ascon BigInt reference checked against all 100 retained official
 AEAD KATs. The exact public corpus, every primary request and every response's `.wire` bytes are archived. Binary reply fields also retain compact Base64 in JSON. Valid/invalid/mixed tag populations check every returned status and
-every plaintext/wiped byte. `symmetric-wire-codec.fixture.json` is a native-derived
-host-test fixture with test identities 17/18; actual calls always use identifiers
-from their canonical artifact interface. No server is needed for the native and
-host correctness tests.
+every plaintext/wiped byte. `symmetric-wire-codec.fixture.json` contains the
+native method descriptors and their reachable types for host tests. Live runs
+load the full canonical artifact interface. The native and host correctness
+tests run without a server.
 
 ## Live bidirectional interoperability
 

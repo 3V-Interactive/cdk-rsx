@@ -1,9 +1,9 @@
-//! Sparse Wire projections for SDK methods that opt into schema evolution.
+//! Wire projections for nested evolving SDK types.
 
 use crate::{Error, Int, LimitKind, Limits, Nat};
 use ic_wire::{
     Encoding,
-    evolution::{encode_projected_to_slice_with, inline},
+    evolution::{Evolving, inline},
 };
 use serde::{Deserialize, Serialize};
 
@@ -17,43 +17,30 @@ impl inline::Fixed for Nat {}
 impl inline::Fixed for Int {}
 
 /// Encode an evolving value. The IC method name already routes the payload.
-pub fn encode_payload<'de, T: inline::Inline<'de>>(
-    value: &T,
-    limits: Limits,
-    scratch: &mut [u8],
-) -> Result<Vec<u8>, Error> {
-    let mut output = Vec::new();
-    inline::encode(value, &mut output, Encoding::Payload, limits, scratch)?;
-    Ok(output)
+pub fn encode_payload<'de, T: Evolving<'de>>(value: &T, limits: Limits) -> Result<Vec<u8>, Error> {
+    ic_wire::encode(value, Encoding::Payload, limits)
 }
 
 /// Admit and project one complete evolving payload.
-pub fn decode_payload<'de, T: inline::Inline<'de>>(
-    bytes: &'de [u8],
-    limits: Limits,
-) -> Result<T, Error> {
-    inline::decode(bytes, Encoding::Payload, limits)
+pub fn decode_payload<'de, T: Evolving<'de>>(bytes: &'de [u8], limits: Limits) -> Result<T, Error> {
+    ic_wire::decode(bytes, Encoding::Payload, limits)
 }
 
 /// Lend a complete evolving reply, using stack output for short replies.
-pub fn with_encoded_payload<'de, T: inline::Inline<'de>, R>(
+pub fn with_encoded_payload<'de, T: inline::InlineMessage<'de>, R>(
     value: T,
     limits: Limits,
-    scratch: &mut [u8],
     consume: impl FnOnce(&[u8]) -> R,
 ) -> Result<R, Error> {
     let mut stack = [0; 128];
-    let result = encode_projected_to_slice_with(&mut stack, Encoding::Payload, limits, |out| {
-        let (staged, _) = value.prepare(&out.context(), scratch)?;
-        out.write(&staged)
-    });
+    let result = ic_wire::encode_to_slice(&value, Encoding::Payload, limits, &mut stack);
     match result {
         Ok(bytes) => {
             drop(value);
             Ok(consume(bytes))
         }
         Err(Error::Limit(LimitKind::Output)) => {
-            let bytes = encode_payload(&value, limits, scratch)?;
+            let bytes = encode_payload(&value, limits)?;
             drop(value);
             Ok(consume(&bytes))
         }
@@ -99,7 +86,7 @@ mod tests {
             count: count.clone(),
             owner,
         };
-        let old = encode_payload(&original, LIMITS, &mut []).unwrap();
+        let old = encode_payload(&original, LIMITS).unwrap();
         assert_eq!(old.last(), Some(&0));
         assert_eq!(
             decode_payload::<WithTag>(&old, LIMITS),
@@ -116,10 +103,13 @@ mod tests {
                 owner,
                 label: Some("x".repeat(length)),
             };
-            let mut scratch = [0; 512];
-            let expected = encode_payload(&added, LIMITS, &mut scratch).unwrap();
-            let actual = with_encoded_payload(added, LIMITS, &mut scratch, <[u8]>::to_vec).unwrap();
+            let expected = encode_payload(&added, LIMITS).unwrap();
+            let actual = with_encoded_payload(added, LIMITS, <[u8]>::to_vec).unwrap();
             assert_eq!(actual, expected);
+            assert_eq!(
+                decode_payload::<WithTag>(&actual, LIMITS).unwrap().label,
+                Some("x".repeat(length)),
+            );
             assert_eq!(
                 decode_payload::<Original>(&actual, LIMITS),
                 Ok(Original {

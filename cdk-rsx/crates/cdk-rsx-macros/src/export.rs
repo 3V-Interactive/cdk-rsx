@@ -12,9 +12,7 @@ struct ExportAttributes {
     composite: bool,
     raw: bool,
     tripwire: bool,
-    evolution: bool,
     evolve_reply: bool,
-    evolution_scratch: Option<syn::Expr>,
     max_arg_bytes: Option<syn::Expr>,
     request_limits: Option<syn::Expr>,
     response_limits: Option<syn::Expr>,
@@ -31,8 +29,7 @@ impl syn::parse::Parse for ExportAttributes {
                 return Err(Error::new(key.span(), "duplicate endpoint option"));
             }
             match name.as_str() {
-                "manual_reply" | "composite" | "raw" | "tripwire" | "evolution"
-                | "evolve_reply" => {
+                "manual_reply" | "composite" | "raw" | "tripwire" | "evolve_reply" => {
                     let value = if input.peek(syn::Token![=]) {
                         input.parse::<syn::Token![=]>()?;
                         input.parse::<syn::LitBool>()?.value()
@@ -45,8 +42,6 @@ impl syn::parse::Parse for ExportAttributes {
                         out.raw = value;
                     } else if name == "tripwire" {
                         out.tripwire = value;
-                    } else if name == "evolution" {
-                        out.evolution = value;
                     } else if name == "evolve_reply" {
                         out.evolve_reply = value;
                     } else {
@@ -65,10 +60,6 @@ impl syn::parse::Parse for ExportAttributes {
                 "max_arg_bytes" => {
                     input.parse::<syn::Token![=]>()?;
                     out.max_arg_bytes = Some(input.parse()?);
-                }
-                "evolution_scratch" => {
-                    input.parse::<syn::Token![=]>()?;
-                    out.evolution_scratch = Some(input.parse()?);
                 }
                 "name" => {
                     input.parse::<syn::Token![=]>()?;
@@ -194,16 +185,11 @@ fn dfn_macro(
             "raw and tripwire endpoints cannot use lifecycle, manual_reply or typed codec options",
         ));
     }
-    if attrs.evolution && (raw_protocol || method.is_lifecycle() || attrs.manual_reply) {
+    let typed_method = !raw_protocol && !method.is_lifecycle();
+    if (!typed_method || attrs.manual_reply) && attrs.evolve_reply {
         return Err(Error::new(
             attr_span,
-            "evolution requires an automatically replied typed query/update endpoint",
-        ));
-    }
-    if !attrs.evolution && (attrs.evolve_reply || attrs.evolution_scratch.is_some()) {
-        return Err(Error::new(
-            attr_span,
-            "evolve_reply and evolution_scratch require evolution",
+            "evolve_reply requires an automatically replied typed endpoint",
         ));
     }
     if raw_protocol != attrs.max_arg_bytes.is_some() {
@@ -228,13 +214,13 @@ fn dfn_macro(
             .filter(|attr| attr.path().is_ident("evolve"));
         let marker = markers.next();
         if let Some(marker) = marker {
-            if !attrs.evolution
+            if !typed_method
                 || markers.next().is_some()
                 || !matches!(marker.meta, syn::Meta::Path(_))
             {
                 return Err(Error::new_spanned(
                     marker,
-                    "one #[evolve] argument marker is allowed on an evolution endpoint",
+                    "one #[evolve] argument marker is allowed on a typed Wire endpoint",
                 ));
             }
         }
@@ -369,7 +355,7 @@ fn dfn_macro(
         ReturnType::Default => quote!(()),
         ReturnType::Type(_, ty) => quote!(#ty),
     };
-    let evolution_types = attrs.evolution.then(|| {
+    let evolution_types = typed_method.then(|| {
         let wire_types = arg_types.iter().zip(&evolving_args).map(|(ty, evolving)| {
             if *evolving {
                 quote!(#ty)
@@ -382,16 +368,20 @@ fn dfn_macro(
         } else {
             quote!(#cratename::wire::evolve::Fixed<#ret_type>)
         };
+        let reply = (!attrs.manual_reply).then(|| {
+            quote! {
+                #[cfg(target_family = "wasm")]
+                #[derive(#cratename::wire::upstream::Wire)]
+                #[wire(crate = "::cdk_rsx::wire::upstream")]
+                struct __CdkRsxEvolvingReply(#reply_type);
+            }
+        });
         quote! {
             #[cfg(target_family = "wasm")]
             #[derive(#cratename::wire::upstream::Wire)]
             #[wire(crate = "::cdk_rsx::wire::upstream")]
             struct __CdkRsxEvolvingRequest(#(#wire_types,)*);
-
-            #[cfg(target_family = "wasm")]
-            #[derive(#cratename::wire::upstream::Wire)]
-            #[wire(crate = "::cdk_rsx::wire::upstream")]
-            struct __CdkRsxEvolvingReply(#reply_type);
+            #reply
         }
     });
     if !method.can_have_args() {
@@ -411,7 +401,7 @@ fn dfn_macro(
         }
     } else if attrs.tripwire || method.is_lifecycle() {
         quote! {}
-    } else if attrs.evolution {
+    } else {
         let bindings = arg_tuple.iter().zip(&evolving_args).map(|(arg, evolving)| {
             if *evolving {
                 quote!(#arg)
@@ -423,11 +413,6 @@ fn dfn_macro(
             const __CDK_RSX_REQUEST_LIMITS: #cratename::wire::Limits = #cratename::wire::assert_limits(#request_limits);
             let __CdkRsxEvolvingRequest(#(#bindings,)*) =
                 #cratename::__argument_evolving(__CDK_RSX_REQUEST_LIMITS);
-        }
-    } else {
-        quote! {
-            const __CDK_RSX_REQUEST_LIMITS: #cratename::wire::Limits = #cratename::wire::assert_limits(#request_limits);
-            let ( #( #arg_tuple, )* ) = #cratename::argument_with_limits(__CDK_RSX_REQUEST_LIMITS);
         }
     };
 
@@ -471,28 +456,18 @@ fn dfn_macro(
         quote! { #cratename::api::msg_reply(result); }
     } else if method.is_lifecycle() || attrs.manual_reply {
         quote! {}
-    } else if attrs.evolution {
+    } else {
         let value = if attrs.evolve_reply {
             quote!(result)
         } else {
             quote!(#cratename::wire::evolve::Fixed(result))
         };
-        let scratch = attrs
-            .evolution_scratch
-            .as_ref()
-            .map_or_else(|| quote!(0), |size| quote!(#size));
         quote! {
             const __CDK_RSX_RESPONSE_LIMITS: #cratename::wire::Limits = #cratename::wire::assert_limits(#response_limits);
             #cratename::__reply_evolving(
-                __CdkRsxEvolvingReply(#value), __CDK_RSX_RESPONSE_LIMITS, &mut [0; #scratch],
+                __CdkRsxEvolvingReply(#value), __CDK_RSX_RESPONSE_LIMITS,
             )
             .unwrap_or_else(|error| #cratename::api::trap(format!("Wire reply rejected: {error}")));
-        }
-    } else {
-        quote! {
-            const __CDK_RSX_RESPONSE_LIMITS: #cratename::wire::Limits = #cratename::wire::assert_limits(#response_limits);
-            #cratename::reply_with_limits(result, __CDK_RSX_RESPONSE_LIMITS)
-                .unwrap_or_else(|error| #cratename::api::trap(format!("Wire reply rejected: {error}")));
         }
     };
 
@@ -569,8 +544,7 @@ fn dfn_macro(
         } else {
             "update"
         };
-        let evolution = attrs.evolution;
-        let signature = if evolution {
+        let signature = {
             let request = arg_types.iter().zip(&evolving_args).map(|(ty, evolving)| {
                 if *evolving {
                     quote!(#cratename::wire::evolve::schema_for::<#ty>(registry))
@@ -589,15 +563,8 @@ fn dfn_macro(
                     #cratename::interface::evolution_tuple(vec![#reply]),
                 )
             }
-        } else {
-            quote! {
-                (
-                    <(#(#arg_types,)*) as #cratename::wire::WireType>::wire_type(registry),
-                    <#ret_type as #cratename::wire::WireType>::wire_type(registry),
-                )
-            }
         };
-        let assert_arguments = if evolution {
+        let assert_arguments = {
             let checks = arg_types.iter().zip(&evolving_args).map(|(ty, evolving)| {
                 if *evolving {
                     quote!(let _ = #cratename::assert_evolving_argument::<#ty>;)
@@ -606,8 +573,6 @@ fn dfn_macro(
                 }
             });
             quote!(#(#checks)*)
-        } else {
-            quote!(let _ = #cratename::assert_arguments::<(#(#arg_types,)*)>;)
         };
         quote! {
             #[cfg(not(target_family = "wasm"))]
@@ -617,7 +582,6 @@ fn dfn_macro(
                     package: concat!(env!("CARGO_PKG_NAME"), "@", env!("CARGO_PKG_VERSION"), ":", env!("CARGO_MANIFEST_DIR")),
                     name: #function_name,
                     mode: #mode,
-                    evolution: #evolution,
                     request_limits: #cratename::wire::assert_limits(#request_limits),
                     response_limits: #cratename::wire::assert_limits(#response_limits),
                     signature: |registry| {
@@ -740,9 +704,9 @@ mod tests {
         )
         .unwrap()
         .to_string();
-        assert!(scalar.contains("reply_with_limits (result"));
-        assert!(singleton.contains("reply_with_limits (result"));
-        assert!(pair.contains("reply_with_limits (result"));
+        assert!(scalar.contains("__reply_evolving"));
+        assert!(singleton.contains("__reply_evolving"));
+        assert!(pair.contains("__reply_evolving"));
     }
     #[test]
     fn conditions_cover_the_export_and_native_descriptor() {
@@ -757,7 +721,7 @@ mod tests {
         )
         .unwrap()
         .to_string();
-        assert_eq!(out.matches("cfg (feature = \"enabled\")").count(), 3);
+        assert_eq!(out.matches("cfg (feature = \"enabled\")").count(), 4);
         assert!(out.contains("inventory :: submit"));
     }
     #[test]

@@ -45,10 +45,25 @@ mod timer_executor;
 const TIMER_METHOD_ID: u64 = 0x52535801;
 const TIMER_LIMITS: cdk_rsx_wire::Limits = cdk_rsx_wire::Limits {
     bytes: 32,
-    allocation: 1024,
-    nodes: 8,
+    allocation: 2048,
+    nodes: 32,
     depth: 4,
 };
+
+#[cfg(test)]
+#[test]
+fn timer_frames_fit_the_compiled_allowance() {
+    let request = cdk_rsx_wire::encode_request(TIMER_METHOD_ID, &u64::MAX, TIMER_LIMITS).unwrap();
+    assert_eq!(
+        cdk_rsx_wire::decode_request(TIMER_METHOD_ID, &request, TIMER_LIMITS),
+        Ok(u64::MAX)
+    );
+    let reply = cdk_rsx_wire::encode_response(TIMER_METHOD_ID, &(), TIMER_LIMITS).unwrap();
+    assert_eq!(
+        cdk_rsx_wire::decode_response(TIMER_METHOD_ID, &reply, TIMER_LIMITS),
+        Ok(())
+    );
+}
 
 /// Type returned by the [`set_timer`] and [`set_timer_interval`] functions. Pass to [`clear_timer`] to remove the timer.
 #[doc(inline)]

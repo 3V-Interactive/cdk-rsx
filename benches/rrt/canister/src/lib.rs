@@ -16,7 +16,7 @@ pub mod wire;
 pub mod workflows;
 
 #[cfg(feature = "instruction-profile")]
-#[cdk_rsx::query(evolution)]
+#[cdk_rsx::query]
 fn instruction_profile() -> cdk_rsx_reactor::profile::Snapshot {
     cdk_rsx_reactor::profile::snapshot()
 }
@@ -108,12 +108,12 @@ fn route(
         #[cfg(feature = "tripwire-workload")]
         return endpoint.dispatch(context, bytes, observe);
         #[cfg(not(feature = "tripwire-workload"))]
-        return endpoint.dispatch_evolving(context, bytes, &mut [], observe);
+        return endpoint.dispatch_evolving(context, bytes, observe);
     }
     Ok(Decision::Blocked)
 }
 
-#[cdk_rsx::update(evolution, name = "addPeer")]
+#[cdk_rsx::update(name = "addPeer")]
 fn add_peer(peer: Principal) -> bool {
     root::with(|app| {
         if cdk_rsx::api::msg_caller() != app.select().owner()? || peer == Principal::anonymous() {
@@ -123,7 +123,7 @@ fn add_peer(peer: Principal) -> bool {
         Ok(true)
     })
 }
-#[cdk_rsx::update(evolution, name = "setEndpointTelemetry")]
+#[cdk_rsx::update(name = "setEndpointTelemetry")]
 fn set_endpoint_telemetry(enabled: bool) -> bool {
     root::with(|app| {
         if cdk_rsx::api::msg_caller() != app.select().owner()? {
@@ -133,7 +133,7 @@ fn set_endpoint_telemetry(enabled: bool) -> bool {
         Ok(true)
     })
 }
-#[cdk_rsx::update(evolution)]
+#[cdk_rsx::update]
 fn test_reject_next(count: Nat) -> bool {
     root::with(|app| {
         let Some(count) = count.try_to_u64().and_then(|n| u8::try_from(n).ok()) else {
@@ -147,7 +147,7 @@ fn test_reject_next(count: Nat) -> bool {
     })
 }
 #[cfg(not(feature = "tripwire-workload"))]
-#[cdk_rsx::update(evolution)]
+#[cdk_rsx::update]
 fn start(kind: api::Workflow, #[evolve] args: api::Start) -> api::Admission {
     match start_workflow(kind, args.into()) {
         Ok(id) => api::Admission::Ok(id.into()),
@@ -178,7 +178,7 @@ fn start_workflow(
         })
     })
 }
-#[cdk_rsx::query(evolution)]
+#[cdk_rsx::query]
 fn request_status(request: Nat) -> Option<api::RequestStatus> {
     let Some(id) = request.try_to_u64() else {
         return None;
@@ -186,7 +186,7 @@ fn request_status(request: Nat) -> Option<api::RequestStatus> {
     let caller = cdk_rsx::api::msg_caller();
     root::read(|app| app.admissions().status(caller, id))
 }
-#[cdk_rsx::query(evolution)]
+#[cdk_rsx::query]
 fn state() -> metrics::Stats {
     let flags = cdk_rsx_reactor::ic::stats();
     root::read(|app| {
@@ -213,13 +213,13 @@ fn state() -> metrics::Stats {
     })
 }
 
-#[cdk_rsx::query(evolution)]
+#[cdk_rsx::query]
 fn takt_inspect(request: flows::InspectionRequest) -> flows::InspectionResponse {
     let caller = cdk_rsx::api::msg_caller();
     root::read(|app| app.flows().inspect(caller, request, cdk_rsx::api::time()))
 }
 
-#[cdk_rsx::update(evolution, name = "setWorkflowTracing")]
+#[cdk_rsx::update(name = "setWorkflowTracing")]
 fn set_workflow_tracing(kind: flows::Workflow, enabled: bool) -> bool {
     root::with(|app| {
         if cdk_rsx::api::msg_caller() != app.select().owner()? {
@@ -386,7 +386,7 @@ fn reactor_self() -> std::result::Result<(), String> {
         Err("Reactor continuation is private".into())
     }
 }
-#[cdk_rsx::query(evolution)]
+#[cdk_rsx::query]
 fn get_blocks(
     requests: Vec<cdk_rsx_rechain::wire::TransactionRange>,
     chain: Option<u8>,
@@ -399,7 +399,7 @@ fn get_blocks(
         )
     })
 }
-#[cdk_rsx::query(evolution)]
+#[cdk_rsx::query]
 fn get_chain_info(
     request: cdk_rsx_rechain::wire::GetChainInfoArgs,
     chain: Option<u8>,
@@ -409,11 +409,11 @@ fn get_chain_info(
             .wire_chain_info(cdk_rsx::api::canister_self(), &request, chain)
     })
 }
-#[cdk_rsx::query(evolution)]
+#[cdk_rsx::query]
 fn get_format() -> cdk_rsx_rechain::wire::Format {
     cdk_rsx_rechain::wire::format()
 }
-#[cdk_rsx::query(evolution)]
+#[cdk_rsx::query]
 fn get_tip_certificate(
     chain: Option<u8>,
 ) -> std::result::Result<
@@ -422,7 +422,7 @@ fn get_tip_certificate(
 > {
     cdk_rsx_rechain::ic::get_tip_certificate(chain)
 }
-#[cdk_rsx::update(evolution, guard=cdk_rsx::guards::controller)]
+#[cdk_rsx::update(guard=cdk_rsx::guards::controller)]
 fn rechain_retry_maintenance() {
     cdk_rsx_rechain::ic::retry_maintenance()
 }

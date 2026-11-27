@@ -65,7 +65,7 @@ pub fn format() -> Format {
         payload_profile: if cfg!(feature = "tripwire-workload") {
             "fixed-header-v1"
         } else {
-            "native-0.4"
+            "sparse-1"
         }
         .into(),
         block_hash: crate::block::HASH_FORMAT.into(),

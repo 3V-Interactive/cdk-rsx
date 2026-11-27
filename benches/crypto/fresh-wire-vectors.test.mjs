@@ -10,8 +10,8 @@ function iface() {
     {name: 'public_key', value: {k: 'list', item: byte}}, {name: 'digest', value: digest},
     {name: 'signature', value: {k: 'list', item: byte}}, {name: 'hint', value: {k: 'option', item: digest}}]};
   return {format: 'cdk-rsx-wire-v1', encoding: 'postcard', types: {}, constructor: null,
-    methods: [{name: 'fresh_verify_ecdsa', mode: 'update', request: {k: 'tuple', items: [
-      {k: 'list', item: row}, byte, {k: 'bool'}]}, response: {k: 'unit'},
+    methods: [{name: 'fresh_verify_ecdsa', mode: 'update', request: {k: 'extension-tuple', projected: true, items: [
+      {k: 'list', item: row}, byte, {k: 'bool'}], extensions: []}, response: {k: 'extension-tuple', projected: true, items: [{k: 'unit'}], extensions: []},
     requestBytes: 131072, requestAllocation: 4194304, requestNodes: 398016, requestDepth: 16,
     responseBytes: 65536, responseAllocation: 1048576, responseNodes: 65536, responseDepth: 16}]};
 }
@@ -25,8 +25,8 @@ test('fresh100-person primary has100 supplied keys and hints; both encodings pre
     const normal = encodeWireArgs(iface(), 'fresh_verify_ecdsa', [freshRecords(population, 100, false, 'valid', encoding), 0, false]);
     const hinted = encodeWireArgs(iface(), 'fresh_verify_ecdsa', [supplied, 0, false]);
     assert.equal(hinted.length - normal.length, 3200);
-    assert.equal(normal.length, encoding === 'compressed' ? 13203 : 16403);
-    assert.equal(hinted.length, encoding === 'compressed' ? 16403 : 19603);
+    assert.equal(normal.length, encoding === 'compressed' ? 13204 : 16404);
+    assert.equal(hinted.length, encoding === 'compressed' ? 16404 : 19604);
   }
 });
 test('reused corpus cannot relabel repeated people/signatures or tampered data as distinct', () => {
@@ -42,7 +42,7 @@ test('fresh decoder admits500 complete wide keys/signatures/hints within128KiB',
   const items = Array.from({length: 500}, () => ({public_key: new Uint8Array(65), digest: new Uint8Array(32),
     signature: new Uint8Array(64), hint: {some: new Uint8Array(32)}}));
   const bytes = encodeWireArgs(iface(), 'fresh_verify_ecdsa', [items, 255, true]);
-  assert.equal(bytes.length, 98004);
+  assert.equal(bytes.length, 98005);
 });
 test('fresh outputs cannot claim a prepared prior-call table or skip records', () => {
   const report = {ok: true, error: '', control: false, backend: 1, logical_operations: 100,
@@ -62,7 +62,7 @@ test('wide-G IDs preserve complete packets and require actual call-local scratch
     const supplied = freshRecords(population, 100, true, 'valid', encoding);
     for (const backend of [12, 13, 14]) {
       const packet = encodeWireArgs(iface(), 'fresh_verify_ecdsa', [supplied, backend, false]);
-      assert.equal(packet.length, encoding === 'compressed' ? 16403 : 19603);
+      assert.equal(packet.length, encoding === 'compressed' ? 16404 : 19604);
       const report = {ok: true, error: '', control: false, backend, logical_operations: 100,
         verified: Array(100).fill(true), item_errors: Array(100).fill(0), native_tables_built: 100, within_call_key_reuses: 0,
         batch_workspace_capacity: 100, batch_workspace_bytes: 173256n, batch_completed_tiles: 1,
@@ -91,9 +91,9 @@ test('Q16..19 reuse the existing packet/corpus schema and report complete fresh 
     const baseline = encodeWireArgs(iface(), 'fresh_verify_ecdsa', [supplied, 11, false]);
     for (const [backend, bytes] of [[16, 48456n], [17, 90056n], [18, 173256n], [19, 339656n]]) {
       const packet = encodeWireArgs(iface(), 'fresh_verify_ecdsa', [supplied, backend, false]);
-      assert.equal(packet.length, encoding === 'compressed' ? 16403 : 19603);
-      assert.deepEqual(packet.slice(0, -2), baseline.slice(0, -2));
-      assert.equal(packet.at(-2), backend); assert.equal(packet.at(-1), 0);
+      assert.equal(packet.length, encoding === 'compressed' ? 16404 : 19604);
+      assert.deepEqual(packet.slice(0, -3), baseline.slice(0, -3));
+      assert.equal(packet.at(-3), backend); assert.equal(packet.at(-2), 0); assert.equal(packet.at(-1), 0);
       const report = {ok: true, error: '', control: false, backend, logical_operations: 100,
         verified: Array(100).fill(true), item_errors: Array(100).fill(0), native_tables_built: 100, within_call_key_reuses: 0,
         batch_workspace_capacity: 100, batch_workspace_bytes: bytes, batch_completed_tiles: 1,
@@ -134,8 +134,8 @@ test('SIMD20/21 preserve the actual packets and require every independent fresh 
     const controlPacket=encodeWireArgs(iface(),'fresh_verify_ecdsa',[supplied,14,false]);
     for(const backend of [20,21]) {
       const packet=encodeWireArgs(iface(),'fresh_verify_ecdsa',[supplied,backend,false]);
-      assert.deepEqual(packet.slice(0,-2),controlPacket.slice(0,-2));
-      assert.equal(packet.length,encoding==='compressed'?16403:19603);
+      assert.deepEqual(packet.slice(0,-3),controlPacket.slice(0,-3));
+      assert.equal(packet.length,encoding==='compressed'?16404:19604);
       const report={ok:true,error:'',control:false,backend,logical_operations:100,
         verified:Array(100).fill(true),item_errors:Array(100).fill(0),native_tables_built:100,within_call_key_reuses:0,
         batch_workspace_capacity:100,batch_workspace_bytes:263056n,batch_completed_tiles:1,

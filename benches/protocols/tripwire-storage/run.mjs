@@ -43,11 +43,15 @@ async function artifact(path, codec) {
   const wasm = get('.wasm');
   const runtime = await import(pathToFileURL(stem + '.wire.runtime.mjs').href);
   const methods = new Map(iface.methods.map(method => [method.name, runtime.createMethodCodec(method, iface.types)]));
+  const constructor = Object.hasOwn(iface, 'constructor') && iface.constructor;
+  const init = !constructor || constructor.request.k === 'unit' ? new Uint8Array() : runtime.createPayloadCodec({
+    schema:constructor.request, bytes:constructor.requestBytes, nodes:constructor.requestNodes,
+    depth:constructor.requestDepth}, iface.types).encode([null]);
   const sdkSources = checked.manifest.sources.filter(record => record.path.includes('/cdk-rsx/'))
     .map(record => ({path: record.path.split('/cdk-rsx/')[1], bytes: record.bytes, sha256: record.sha256}))
     .sort((a, b) => a.path.localeCompare(b.path));
   assert.ok(sdkSources.length > 0, 'Canonical artifact must identify its SDK sources');
-  return {codec, wasm, methods, sdkSources, moduleHash: sha256(wasm),
+  return {codec, wasm, methods, init, sdkSources, moduleHash: sha256(wasm),
     receipt: {manifestPath: path, manifest: digest(await readFile(path)), preparedWasm: digest(wasm), rawWasm: digest(get('.raw.wasm')),
       features: checked.manifest.features, commit: checked.manifest.commit, filesChecked: checked.filesChecked, sourceFiles: checked.sourceFiles,
       rawMethods: inspected.raw_methods, typedMethods: iface.methods.map(method => ({name: method.name, mode: method.mode, requestBytes: method.requestBytes})),
@@ -98,7 +102,7 @@ export async function main(argv = process.argv.slice(2)) {
     const canisters = {};
     for (const codec of CODECS) {
       canisters[codec] = await session.pic.createCanister({cycles: 100_000_000_000_000_000n});
-      await session.pic.installCode({canisterId: canisters[codec], wasm: loaded[codec].wasm, arg: new Uint8Array()});
+      await session.pic.installCode({canisterId: canisters[codec], wasm: loaded[codec].wasm, arg: loaded[codec].init});
       inspections.push({codec, phase: 'installed-empty', observation: await inspectCanister(session, canisters[codec], {label: `${codec}-installed-empty`})});
     }
     const uploadArg = (codec, method, input) => codec === 'wire' ? loaded[codec].methods.get(method).encodeRequest([input]) : encodeUpload(layout, input);

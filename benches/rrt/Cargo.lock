@@ -674,8 +674,8 @@ dependencies = [
 
 [[package]]
 name = "ic-wire"
-version = "0.30.2"
-source = "git+https://github.com/infu/ic-wire.git?rev=da71e41b48d8cfdb2fcbdb8f277bfd82f9b2b7ad#da71e41b48d8cfdb2fcbdb8f277bfd82f9b2b7ad"
+version = "0.31.1"
+source = "git+https://github.com/dragginzgame/ic-wire.git?rev=e3cb620dec0e74e5f57c459fb343c911a6f71a6b#e3cb620dec0e74e5f57c459fb343c911a6f71a6b"
 dependencies = [
  "bytemuck",
  "ic-wire-derive",
@@ -687,8 +687,8 @@ dependencies = [
 
 [[package]]
 name = "ic-wire-derive"
-version = "0.30.2"
-source = "git+https://github.com/infu/ic-wire.git?rev=da71e41b48d8cfdb2fcbdb8f277bfd82f9b2b7ad#da71e41b48d8cfdb2fcbdb8f277bfd82f9b2b7ad"
+version = "0.31.1"
+source = "git+https://github.com/dragginzgame/ic-wire.git?rev=e3cb620dec0e74e5f57c459fb343c911a6f71a6b#e3cb620dec0e74e5f57c459fb343c911a6f71a6b"
 dependencies = [
  "proc-macro2",
  "quote",

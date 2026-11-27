@@ -1,13 +1,19 @@
-//! Ordinary IC Wire payloads and method frames shared by controlled Rust peers.
+//! Evolving IC Wire payloads and method frames shared by controlled Rust peers.
 //!
 //! Consumers own protocol identities, deterministic field order, admission limits,
 //! authentication and exact retained retry bytes. No Candid reader is provided.
 
 include!(concat!(env!("OUT_DIR"), "/source_policy.rs"));
 
-use ic_wire::{Direction, Encoding};
 #[doc(hidden)]
 pub use ic_wire as upstream;
+use ic_wire::{
+    Direction, Encoding,
+    evolution::{
+        Projected, decode_projected, encode_projected_into, encode_projected_to_slice,
+        projected_len,
+    },
+};
 pub use ic_wire::{Error, LimitKind, Limits};
 /// Serialize byte buffers as bytes rather than a sequence of individual integers.
 pub use serde_bytes as bytes;
@@ -17,7 +23,7 @@ use serde::{Deserialize, Deserializer, Serialize, Serializer, de::Error as _};
 pub mod evolve;
 
 pub fn encode<T: Serialize + ?Sized>(value: &T, limits: Limits) -> Result<Vec<u8>, Error> {
-    ic_wire::encode(value, Encoding::Payload, limits)
+    encode_value(value, Encoding::Payload, limits)
 }
 
 pub fn encode_into<T: Serialize + ?Sized>(
@@ -25,7 +31,7 @@ pub fn encode_into<T: Serialize + ?Sized>(
     limits: Limits,
     storage: &mut Vec<u8>,
 ) -> Result<(), Error> {
-    ic_wire::encode_into(value, Encoding::Payload, limits, storage).map(|_| ())
+    write_to_vec(value, Encoding::Payload, limits, storage)
 }
 
 pub fn encode_to_slice<'out, T: Serialize + ?Sized>(
@@ -37,11 +43,11 @@ pub fn encode_to_slice<'out, T: Serialize + ?Sized>(
 }
 
 pub fn encoded_len<T: Serialize + ?Sized>(value: &T, limits: Limits) -> Result<usize, Error> {
-    ic_wire::encoded_len(value, Encoding::Payload, limits)
+    projected_len(&Projected::empty(value), Encoding::Payload, limits)
 }
 
 pub fn decode<'de, T: Deserialize<'de>>(input: &'de [u8], limits: Limits) -> Result<T, Error> {
-    ic_wire::decode(input, Encoding::Payload, limits)
+    decode_value(input, Encoding::Payload, limits)
 }
 
 /// Lend the completed payload to a synchronous consumer, using caller scratch when it fits.
@@ -54,17 +60,15 @@ pub fn with_encoded<T: Serialize, R>(
     scratch: &mut [u8],
     consume: impl FnOnce(&[u8]) -> R,
 ) -> Result<R, Error> {
-    match ic_wire::encode_to_slice(&value, Encoding::Payload, limits, scratch) {
-        Ok(bytes) => {
-            drop(value);
-            Ok(consume(bytes))
-        }
-        Err(Error::Limit(LimitKind::Output)) => {
-            let bytes = encode(&value, limits)?;
-            drop(value);
-            Ok(consume(&bytes))
-        }
-        Err(error) => Err(error),
+    let len = encoded_len(&value, limits)?;
+    if let Some(output) = scratch.get_mut(..len) {
+        write_sized_slice(&value, Encoding::Payload, limits, output)?;
+        drop(value);
+        Ok(consume(output))
+    } else {
+        let bytes = encode(&value, limits)?;
+        drop(value);
+        Ok(consume(&bytes))
     }
 }
 
@@ -73,7 +77,7 @@ pub fn encode_request<T: Serialize + ?Sized>(
     value: &T,
     limits: Limits,
 ) -> Result<Vec<u8>, Error> {
-    ic_wire::encode(value, request(method), limits)
+    encode_value(value, request(method), limits)
 }
 
 pub fn encode_request_into<T: Serialize + ?Sized>(
@@ -82,7 +86,7 @@ pub fn encode_request_into<T: Serialize + ?Sized>(
     limits: Limits,
     storage: &mut Vec<u8>,
 ) -> Result<(), Error> {
-    ic_wire::encode_into(value, request(method), limits, storage).map(|_| ())
+    write_to_vec(value, request(method), limits, storage)
 }
 
 pub fn encode_request_to_slice<'out, T: Serialize + ?Sized>(
@@ -99,7 +103,7 @@ pub fn decode_request<'de, T: Deserialize<'de>>(
     input: &'de [u8],
     limits: Limits,
 ) -> Result<T, Error> {
-    ic_wire::decode(input, request(method), limits)
+    decode_value(input, request(method), limits)
 }
 
 pub fn encode_response<T: Serialize + ?Sized>(
@@ -107,7 +111,7 @@ pub fn encode_response<T: Serialize + ?Sized>(
     value: &T,
     limits: Limits,
 ) -> Result<Vec<u8>, Error> {
-    ic_wire::encode(value, response(method), limits)
+    encode_value(value, response(method), limits)
 }
 
 pub fn encode_response_into<T: Serialize + ?Sized>(
@@ -116,7 +120,7 @@ pub fn encode_response_into<T: Serialize + ?Sized>(
     limits: Limits,
     storage: &mut Vec<u8>,
 ) -> Result<(), Error> {
-    ic_wire::encode_into(value, response(method), limits, storage).map(|_| ())
+    write_to_vec(value, response(method), limits, storage)
 }
 
 pub fn encode_response_to_slice<'out, T: Serialize + ?Sized>(
@@ -133,11 +137,11 @@ pub fn decode_response<'de, T: Deserialize<'de>>(
     input: &'de [u8],
     limits: Limits,
 ) -> Result<T, Error> {
-    ic_wire::decode(input, response(method), limits)
+    decode_value(input, response(method), limits)
 }
 
 pub fn encoded_frame_len<T: Serialize + ?Sized>(value: &T, limits: Limits) -> Result<usize, Error> {
-    ic_wire::encoded_len(value, request(0), limits)
+    projected_len(&Projected::empty(value), request(0), limits)
 }
 
 fn request(method: u64) -> Encoding {
@@ -160,8 +164,62 @@ fn write_to_slice<'out, T: Serialize + ?Sized>(
     limits: Limits,
     storage: &'out mut [u8],
 ) -> Result<&'out mut [u8], Error> {
-    let written = ic_wire::encode_to_slice(value, encoding, limits, storage)?.len();
-    Ok(&mut storage[..written])
+    let len = projected_len(&Projected::empty(value), encoding, limits)?;
+    let output = storage
+        .get_mut(..len)
+        .ok_or(Error::Limit(LimitKind::Output))?;
+    write_sized_slice(value, encoding, limits, output)?;
+    Ok(output)
+}
+
+fn write_sized_slice<T: Serialize + ?Sized>(
+    value: &T,
+    encoding: Encoding,
+    limits: Limits,
+    output: &mut [u8],
+) -> Result<(), Error> {
+    let expected = output.len();
+    let written =
+        encode_projected_to_slice(output, encoding, limits, |_| Ok(Projected::empty(value)))?;
+    if written.len() != expected {
+        return Err(Error::Malformed);
+    }
+    Ok(())
+}
+
+fn encode_value<T: Serialize + ?Sized>(
+    value: &T,
+    encoding: Encoding,
+    limits: Limits,
+) -> Result<Vec<u8>, Error> {
+    let mut output = Vec::new();
+    write_to_vec(value, encoding, limits, &mut output)?;
+    Ok(output)
+}
+
+fn write_to_vec<T: Serialize + ?Sized>(
+    value: &T,
+    encoding: Encoding,
+    limits: Limits,
+    output: &mut Vec<u8>,
+) -> Result<(), Error> {
+    encode_projected_into(output, encoding, limits, |_| Ok(Projected::empty(value))).map(|_| ())
+}
+
+fn decode_value<'de, T: Deserialize<'de>>(
+    input: &'de [u8],
+    encoding: Encoding,
+    limits: Limits,
+) -> Result<T, Error> {
+    decode_projected(
+        input,
+        encoding,
+        limits,
+        |message: Projected<'de, T>, context| {
+            message.extensions.visit(context, |_, _| Ok(()))?;
+            Ok(message.core)
+        },
+    )
 }
 
 /// Arbitrary unsigned integer: minimal little-endian magnitude; zero is empty.

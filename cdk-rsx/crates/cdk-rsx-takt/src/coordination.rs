@@ -132,6 +132,19 @@ fn decode<T: MessageDecode>(bytes: &[u8]) -> Option<T> {
     cdk_rsx::wire::decode(bytes, cdk_rsx_reactor::wire::PAYLOAD_LIMITS).ok()
 }
 
+// Topic keys and operation identities are fixed byte domains owned by Takt.
+// The message codec supplies their bounded core followed by an empty block.
+fn encode_identity<T: MessageEncode>(value: T) -> Result<Vec<u8>> {
+    let bytes = encode(value)?;
+    #[cfg(not(feature = "tripwire-workload"))]
+    let bytes = {
+        let mut bytes = bytes;
+        assert_eq!(bytes.pop(), Some(0), "empty identity extensions");
+        bytes
+    };
+    Ok(bytes)
+}
+
 #[derive(Clone, Debug)]
 pub struct Plan {
     pub destination: Principal,
@@ -230,7 +243,7 @@ impl<I: MessageEncode + MessageDecode> Receiver<I> {
         let Ok(target) = Address::try_from(request.target) else {
             return Ok(Decision::Blocked);
         };
-        let topic = encode(request.topic)?;
+        let topic = encode_identity(request.topic)?;
         if !reactor.subscribe(&topic, target)? {
             return Ok(Decision::Blocked);
         }
@@ -484,7 +497,7 @@ impl CoordinatorView<'_, Scope<'_>> {
     ) -> Result<std::result::Result<(), cdk_rsx_reactor::wire::SendError>> {
         let origin = self
             .reactor
-            .origin(plan.caller, encode(EventAddress::from(operation))?);
+            .origin(plan.caller, encode_identity(EventAddress::from(operation))?);
         let result = self.reactor.notify_with_event(
             plan.destination,
             plan.priority,
@@ -526,7 +539,7 @@ impl CoordinatorView<'_, Scope<'_>> {
         publications: impl IntoIterator<Item = Publication>,
     ) -> Result<()> {
         for p in publications {
-            let topic = encode(Topic {
+            let topic = encode_identity(Topic {
                 chain,
                 key: p.key.clone(),
             })?;

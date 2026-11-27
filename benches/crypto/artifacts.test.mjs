@@ -11,19 +11,21 @@ async function fixture(directory, extraEndpoints = [], extraOverrides = {}) {
   const sources = [{path: '/recorded/crypto/src/lib.rs', bytes: source.length, sha256: sha(source)}];
   const archive = {format: 'cdk-rsx-exact-source-v1', recorded_build_root: '/recorded/crypto', commit: 'fixture',
     files: [{path: 'src/lib.rs', bytes: source.length, sha256: sha(source), contents_base64: source.toString('base64')}]};
+  const request = {k: 'extension-tuple', items: [], extensions: [], projected: true};
+  const response = {k: 'extension-tuple', items: [{k: 'unit'}], extensions: [], projected: true};
   const iface = {format: 'cdk-rsx-wire-v1', encoding: 'postcard', constructor: null, types: {},
     methods: ['cases', 'setup', 'run', 'clear', 'noop', 'footprint', 'live_prepare_ecdsa', 'live_verify_ecdsa', 'live_prepare_ecdsa_keys', 'live_verify_ecdsa_bulk', 'fresh_verify_ecdsa', 'fresh_verify_schnorr', 'fresh_open_symmetric', 'fresh_open_symmetric_packed'].map(name => ({name,
-      mode: ['cases', 'footprint'].includes(name) ? 'query' : 'update', request: {k: 'unit'}, response: {k: 'unit'},
+      mode: ['cases', 'footprint'].includes(name) ? 'query' : 'update', request, response,
       requestBytes: name.startsWith('fresh_open_symmetric') ? 2 * 1024 * 1024 : ['fresh_verify_ecdsa', 'fresh_verify_schnorr'].includes(name) ? 131072 : name.startsWith('live_') ? 512 : 4096,
       requestAllocation: name.startsWith('fresh_open_symmetric') ? name.endsWith('_packed') ? 27181056 : 39428096 : 65536, requestNodes: name.startsWith('fresh_open_symmetric') ? name.endsWith('_packed') ? 4056 : 10036 : 1024, requestDepth: name.startsWith('fresh_open_symmetric') ? 16 : 12,
       responseBytes: name.startsWith('fresh_open_symmetric') ? 2 * 1024 * 1024 : ['fresh_verify_ecdsa', 'fresh_verify_schnorr'].includes(name) ? 65536 : name.startsWith('live_') ? 4096 : 262144,
-      responseAllocation: name.startsWith('fresh_open_symmetric') ? 39428096 : 4194304, responseNodes: name.startsWith('fresh_open_symmetric') ? 10036 : 131072, responseDepth: 16}))};
+      responseAllocation: name.startsWith('fresh_open_symmetric') ? 39428096 : 4194304, responseNodes: name === 'fresh_open_symmetric' ? 12217 : name === 'fresh_open_symmetric_packed' ? 10036 : 131072, responseDepth: 16}))};
   for (const name of extraEndpoints) iface.methods.push({name, mode: name.endsWith('_query') ? 'query' : 'update',
-    request: {k: 'unit'}, response: {k: 'unit'}, requestBytes: 32768, responseBytes: 32768,
+    request, response, requestBytes: 32768, responseBytes: 32768,
     requestAllocation: name.includes('_packed_') ? 262144 : 4194304,
-    responseAllocation: name.includes('_packed_') ? 262144 : 4194304,
+    responseAllocation: name.includes('_packed_') ? name.endsWith('_query') ? 489088 : 262144 : 4194304,
     requestNodes: name.includes('_packed_') ? 512 : 4 * (105 * 200 + 8),
-    responseNodes: name.includes('_packed_') ? 4096 : 4 * (105 * 202 + 64),
+    responseNodes: name.includes('_packed_') ? 4096 : name.endsWith('_query') ? 170193 : 85096,
     requestDepth: name.includes('_packed_') ? 8 : 16, responseDepth: 16, ...extraOverrides});
   const canonicalBuild = {target: 'wasm64-unknown-unknown', runtime: 'typed-root', features: [], debug_artifacts: false};
   const texts = {'wasm': Buffer.from('test-only module bytes'), 'raw.wasm': Buffer.from('raw'),
