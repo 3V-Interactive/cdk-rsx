@@ -11,6 +11,21 @@ block costs one byte at each evolving record or tuple, and omitted extensions
 add no entries. Keeping schema descriptions in host tooling leaves the Wasm
 codec to process values and extension blocks.
 
+## Choose the application lifecycle
+
+New applications start as prototypes. Replace superseded message formats,
+update their callers together, and reinstall disposable local canisters when
+their saved state must be replaced. After the user declares production, record
+which shipped client and peer contracts each change must preserve. If an
+existing ICP deployment's status is unclear, ask the user whether it has
+entered production before choosing a compatibility or reinstall path.
+[Application evolution policy](../../../../docs/evolution.md)
+
+Wire compatibility governs messages exchanged by clients and peers. Store
+KEEP admission governs whether new Wasm can reopen persisted state. Test each
+boundary when a release changes both.
+[Store upgrades](../../cdk-rsx-store/docs/upgrades.md)
+
 ## Declare evolving types in V1
 
 Typed `#[cdk_rsx::query]` and `#[cdk_rsx::update]` methods automatically use
@@ -18,9 +33,9 @@ sparse request and reply tuples. The SDK decodes the request before calling
 your Rust function and encodes the returned value. Its generated TypeScript
 client handles the same framing.
 
-From the first release, use `#[derive(ic_wire::Wire)]` on the DTOs you intend
-to evolve. Add the same exact IC Wire version the SDK uses to your app's
-`[dependencies]`.
+From the first supported release, use `#[derive(ic_wire::Wire)]` on the DTOs
+you intend to evolve. Add the same exact IC Wire version the SDK uses to your
+app's `[dependencies]`.
 
 ```toml
 ic-wire = "=0.34.0"
@@ -159,13 +174,16 @@ non-optional field. A new client that requires a field in a reply cannot
 read a V1 reply that omits it without a declared recovery boundary. Keep
 new request fields optional while old callers can still send that request.
 
-Keep the shipped `.wire.json` descriptor and generated client for each
-supported release. Build the candidate and test V1 requests against the
-V2 reader and V2 replies against the V1 reader. Also test V2 requests on
-V1 and V1 replies on V2 when new callers must work with old services.
-Check expected branch loss, malformed known values, and endpoint limits
-with versioned fixtures. Use the same checks against each supported
-baseline for V3 and later. [Client and artifact generation](guide.md#calls-clients-and-artifacts)
+Keep the shipped `.wire.json` descriptor, generated client, runtime and codec
+together for each supported release. Build the candidate and test V1 requests
+against the V2 reader and V2 replies against the V1 reader. Also test V2
+requests on V1 and V1 replies on V2 when new callers must work with old
+services.
+Exercise a present extension and a missing field. Check expected branch loss,
+malformed known values, and endpoint limits with versioned fixtures. Use the
+same checks against each supported baseline for V3 and later.
+[Client and artifact generation](guide.md#calls-clients-and-artifacts) ·
+[Host codec tests](../tests/client-runtime.mjs)
 
 Newstack's `check-wire` checks one built Wasm against its descriptor and
 exports. IC Wire's offline `evolution-upgrade` qualification example

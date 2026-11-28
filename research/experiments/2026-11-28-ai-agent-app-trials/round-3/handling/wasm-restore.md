@@ -1,11 +1,12 @@
 # Fully qualified Wasm predecessor restore
 
 The maintained Ashroot fixture qualifies the restore idiom used in the
-[maintenance desk](../xx4-maintenance.md). Its root compares the saved catalog
-with `<memory::v1::Memory as ModuleMemory>::CONTRACT` inside the Wasm restoration
-branch, reopens the shared Hylix/Minima provider, and delegates the V1 database
-to the target owner. App authors should verify this branch on Wasm, which
-type-checks the predecessor lookup that native descriptor generation omits.
+[maintenance desk](../xx4-maintenance.md). After generated catalog admission,
+its Wasm restore callback compares the retained module tag from
+`Store::root_contract()` with `<memory::v1::Memory as ModuleMemory>::CONTRACT`.
+It selects the typed predecessor, reopens the shared Hylix/Minima provider,
+and delegates the V1 database to the target owner. Verify this branch on Wasm,
+which type-checks the predecessor lookup that native descriptor generation omits.
 V2 moves unchanged primary storage and reindexes a mixed
 Nyxus, Hylix and Minima database. The added age index is on the Nyxus People
 table. The Hylix Cars and Locks rows and indexes are also included in the

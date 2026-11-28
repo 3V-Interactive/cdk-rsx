@@ -200,7 +200,20 @@ and what evidence would justify using it later.
 
 ## Trial method
 
-1. Run six apps in parallel, starting with apps 1–6. Give each agent the
+Assign each new app as a prototype. Replace superseded Wire, data and table
+formats in place and reinstall disposable local canisters when a fresh image
+is needed. Mark a production transition only in an explicit compatibility
+test. In that assignment, identify the simulated shipped baseline and the
+contracts the agent must preserve. If a real ICP deployment's production
+status is unclear, ask the user whether it has entered production before
+choosing a compatibility or reinstall path. Real deployment and upgrade work
+requires separate authorization.
+[Application evolution policy](../../../docs/evolution.md) ·
+[Agent skill](../../../.agents/skills/cdk-rsx-app-evolution/SKILL.md) ·
+[Installed admission source review and replay](round-3/handling/evolution-admission.md)
+
+1. Group work in waves of six apps, starting with apps 1–6. Use at most five
+   active subagents and start the sixth as an agent finishes. Give each agent the
    product rules, an entry point to the SDK docs, an agreed budget, the mock
    contracts and the visible acceptance checks. Start from the site's planning
    brief. Ask for a state owner per fact,
@@ -213,9 +226,10 @@ and what evidence would justify using it later.
    artifact directories. Track clean setup time separately from iteration time.
    Have an evaluator run a small independent test against the actual installed
    artifact. Each slice checks the normal path, a refusal or duplicate, and the
-   feature-specific condition in the table. Test upgrades with records created
-   earlier in V1 and use a V2 artifact. Give the agent one small change request
-   after the first working slice to exercise day-two work.
+   feature-specific condition in the table. For an assigned upgrade test,
+   create the baseline records in V1 and use a separate V2 artifact. Give the
+   agent one small change request after the first working slice to exercise
+   day-two work.
 3. Repeat selected tasks with fresh agents using checkout-only guidance or
    checkout plus the site and film transcripts. Keep tasks, tools and budgets
    identical. Compare where agents found the first runnable example, inferred
@@ -244,11 +258,13 @@ output in fresh private directories under `tmp/`.
 
 ## IC Wire schema evolution
 
-Exercise shipped clients across a real canister upgrade. Build V1 and V2
-canonically into separate output directories. Freeze the generated V1 client,
-runtime, codec and descriptor from the actual V1 artifact. Run V1 on V1, then
-use that same V1 client and contract against installed V2 with populated state.
-Verify old fields and behavior while V2 actually emits a present extension.
+Simulate a production transition on disposable PocketIC canisters for these
+assigned cases. Before implementing V2, record which V1 interfaces and
+persisted state the test treats as shipped. Build V1 and V2 canonically into
+separate output directories. Freeze the generated V1 client, runtime, codec
+and descriptor from the actual V1 artifact and reuse them in the replay.
+Run V1 on V1, then use that same V1 client against installed V2 with populated
+state. Verify old fields and behavior while V2 emits a present extension.
 Use the generated V2 client to check the new values and, where exercised, to
 read V1 replies with the new fields absent. Record the exact matrix executed.
 [Wire evolution guide](../../../cdk-rsx/crates/cdk-rsx-wire/docs/evolution.md)
@@ -259,8 +275,9 @@ read V1 replies with the new fields absent. Record the exact matrix executed.
 | 4. Maintenance desk | Tagged optional addition to an evolving nested record returned in a list. Verify retained rows and the old projection for all items. |
 | 6. History archive | Append an optional tagged tuple slot while a chunked upload is live. Verify the old status shape and exact stored content. |
 
-Declare evolving DTOs at V1. Keep IDs and positional core slots stable. For
-these trials, change wire DTOs independently of the persisted record layouts.
+Declare evolving DTOs at V1 and keep IDs and positional core slots stable.
+Change Wire DTOs independently of persisted layouts. Verify the message
+compatibility matrix and Store KEEP admission as distinct acceptance checks.
 Test malformed, absent or oversized data separately from forward-compatible
 unknown fields. The canonical `check-wire` check validates a Wasm and its own
 descriptor. Agreement across versions needs both shipped clients and the

@@ -5,6 +5,8 @@ source identity. A new compiler, macro or SDK optimization can preserve that
 contract. The qualification tool approves an exact implementation fingerprint
 under an existing contract after review and tests of the actual artifacts.
 It does not translate bytes or make incompatible layouts compatible.
+For choosing when an app starts preserving releases and which contracts
+a release changes, see [application evolution](evolution.md).
 
 The current approved index is empty. Flattening the SDK changed its source-policy
 scope from `sdk/ver1/crates` to `sdk/crates`; earlier approvals do not qualify
