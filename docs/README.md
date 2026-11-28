@@ -10,6 +10,7 @@ compression libraries.
 | Build an application with the pinned compiler | [Quickstart from a fresh clone](building.md#build-quickstart-from-a-fresh-clone), [Building](building.md) |
 | Choose an engine and compose private memories | [Engine selection](engines.md), [Store authoring](../cdk-rsx/crates/cdk-rsx-store/docs/authoring.md) |
 | Understand the persistent module tree | [Store architecture](../cdk-rsx/crates/cdk-rsx-store/docs/architecture.md) |
+| Decide when to preserve compatibility and plan a production release | [Application evolution](evolution.md) |
 | Change memory and qualify an upgrade | [Store upgrades](../cdk-rsx/crates/cdk-rsx-store/docs/upgrades.md), [build compatibility](compatibility.md) |
 | Choose or implement collections | [Collections](../cdk-rsx/crates/cdk-rsx-collections/docs/guide.md), [Minima](../cdk-rsx/crates/cdk-rsx-collections-minima/docs/guide.md) |
 | Store exact relationships | [Graph guide](../cdk-rsx/crates/cdk-rsx-graph/docs/guide.md) |

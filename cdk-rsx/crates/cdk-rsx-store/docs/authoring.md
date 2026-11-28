@@ -43,8 +43,10 @@ Active service code uses `memory::current`. Frozen parents pin exact child
 `memory::vN::Memory` types, so changing `current` cannot retarget an old contract.
 Versions belong to each owner: a root V4 may still attach governance V2. Do not
 renumber unchanged children to match their parent.
-Freeze supported upgrade inputs; remove abandoned prototype formats instead of
-adding compatibility readers.
+Use the [application evolution guide](../../../../docs/evolution.md) to choose
+which baselines to support. For each supported predecessor, freeze its exact
+owner declarations and interpretation inputs. See
+[root catalog admission](upgrades.md#contract-admission).
 
 Keep the complete source-local converter in its target `memory/vN.rs`, including
 its target action list, limits and mapping helpers. A parent converter delegates

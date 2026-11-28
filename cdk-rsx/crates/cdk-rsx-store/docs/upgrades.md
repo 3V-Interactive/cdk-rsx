@@ -5,6 +5,8 @@ rebuilds transient services. Replacing the executable does not convert saved
 bytes. The default application policy requires logical and transport work to
 drain before KEEP. See [conventions](authoring.md) for file ownership and
 [status](../../../../docs/status.md) for supported boundaries.
+Choose the application phase and its supported baseline in
+[application evolution](../../../../docs/evolution.md) before planning a migration.
 
 ## Single-upgrade migration policy
 

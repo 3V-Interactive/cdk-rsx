@@ -48,10 +48,12 @@ error[E0284]: type annotations needed: cannot satisfy `root::memory::v1::Memory<
 ```
 
 The `module_memory!` marker has a defaulted generic parameter. Use the
-fully qualified `<v1::Memory as ModuleMemory>::CONTRACT` to select the concrete
-version when comparing the saved catalog contract. The two-image Ashroot
-fixture's root uses this form. The native checks had passed because this branch
-only runs on the Wasm target. The first build logs remain in
+fully qualified `<v1::Memory as ModuleMemory>::CONTRACT` to select the
+concrete version when comparing the retained module tag returned by
+`Store::root_contract()`. The generated hook checks the complete catalog
+before this callback runs. The two-image Ashroot fixture uses this form.
+The native checks had passed because this branch only runs on the Wasm target.
+The first build logs remain in
 `tmp/ai-app-trials-round3/xx4/installed.2Rhh9S/`.
 [Maintained root restore wiring](../../../../tests/canisters/ashroot-probe/src/root/mod.rs)
 
