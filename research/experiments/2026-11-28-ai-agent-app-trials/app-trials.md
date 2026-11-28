@@ -86,6 +86,14 @@ graph traversal. The wave exercises the project skills for creating and
 maintaining an app alongside the installed feature checks.
 [Wave 2 reports](wave-2/overview.md)
 
+## Wave 3 complete local apps
+
+Fresh agents continued with the six projects numbered 13–18. Each project
+includes a documented client, a runnable demo, an installed acceptance test,
+and working notes. The recorded scope covers daily metrics, branch inventory,
+depot dispatch, purchasing history, outage status, and sensor ingestion.
+[Wave 3 reports](wave-3/overview.md)
+
 ## Source baseline
 
 Inspected 28 November 2026 at unified repository commit
