@@ -183,7 +183,7 @@ export async function main(argv = process.argv.slice(2)) {
     }
     await save(join(output, 'artifacts.json'), {artifacts: Object.fromEntries(Object.entries(loaded).map(([codec, data]) => [codec, data.receipt])),
       tripwireLayout: {path: resolve(args.layout), ...digest(layoutBytes)}, candidHost: candid,
-      codecLabels: {tripwire: 'SDK Tripwire at frozen SDK revision', wire: 'Published ic-wire 0.7.21, ordinary typed SDK path', candid: 'SDK Candid 0.10.38 optimized cache; host @dfinity/candid 3.4.3'},
+      codecLabels: {tripwire: 'SDK Tripwire at frozen SDK revision', wire: 'IC Wire, ordinary typed SDK path', candid: 'SDK Candid 0.10.38 optimized cache; host @dfinity/candid 3.4.3'},
       sizeScope: args.empty ? 'Separate 20-endpoint single-codec images and identical empty-feature control. Raw/prepared uncompressed byte sizes; no mixed-codec image.' : 'No empty control or section-size inspection requested; canonical file lengths remain provenance fields.'});
     process.env.CDK_RSX_BENCH_TMPDIR ??= '/dev/shm/tw20';
     session = await createSession({outputDir: output, ...(args['pocket-ic'] ? {binaryPath: args['pocket-ic']} : {})});

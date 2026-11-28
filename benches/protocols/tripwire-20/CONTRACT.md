@@ -2,7 +2,7 @@
 
 The build owner records the exact SDK revision and generated compact layouts.
 This is a benchmark-only exception permitting Candid domain DTOs. Compare
-Tripwire, published ic-wire 0.7.21, and SDK Candid 0.10.38 (optimized cache),
+Tripwire, the SDK's pinned IC Wire release, and SDK Candid 0.10.38 (optimized cache),
 through the same SDK guards/executor/root and wasm64 compiler/preparation.
 
 Build one package with exactly one of `tripwire`, `wire`, `candid` features,

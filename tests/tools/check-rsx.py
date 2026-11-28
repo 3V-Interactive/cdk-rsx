@@ -38,13 +38,15 @@ assert 'cdk-rsx-candid' in runtime_dependencies('cdk-rsx-management'), 'fixed ma
 wire = runtime_dependencies('cdk-rsx-wire')
 assert {'ic-wire', 'ic-wire-derive'} <= wire and 'cdk-rsx-ic-wire' not in wire, 'the upstream IC Wire codec and derive are required'
 wire_upstream = json.loads((ROOT / 'crates/cdk-rsx-wire/UPSTREAM.json').read_text())
-wire_rev = wire_upstream['upstreamCommit']
-wire_source = f"git+{wire_upstream['repository']}.git?rev={wire_rev}#{wire_rev}"
 for wire_name in ('ic-wire', 'ic-wire-derive'):
     wire_packages = [package for package in packages.values() if package['name'] == wire_name]
     assert len(wire_packages) == 1, ('one upstream package is required', wire_name, wire_packages)
-    assert wire_packages[0]['version'] == wire_upstream['version'], (wire_name, 'unexpected version')
-    assert wire_packages[0]['source'] == wire_source, (wire_name, 'unexpected revision')
+    package = wire_packages[0]
+    assert package['version'] == wire_upstream['version'], (wire_name, 'unexpected version')
+    assert package['source'] == wire_upstream['source'], (wire_name, 'unexpected registry')
+    vcs_path = Path(package['manifest_path']).with_name('.cargo_vcs_info.json')
+    vcs = json.loads(vcs_path.read_text())
+    assert vcs == wire_upstream['sourceVcs'][wire_name], (wire_name, 'unexpected release provenance')
 assert not (ROOT / 'crates/cdk-rsx-ic-wire').exists(), 'the local IC Wire fork must be removed'
 for package in packages.values():
     name = package['name']
