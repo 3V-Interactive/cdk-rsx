@@ -1,4 +1,4 @@
-//! Ordinary typed SDK endpoints on published ic-wire 0.7.21.
+//! Ordinary typed SDK endpoints using the SDK's Wire codec.
 use crate::model::{
     self, Ack, Blob, BlobReq, Hash, Profile, ProfileOut, Rows, Stats, Transfer, Triple,
 };

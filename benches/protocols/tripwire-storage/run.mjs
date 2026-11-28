@@ -95,7 +95,7 @@ export async function main(argv = process.argv.slice(2)) {
     const layoutBytes = await readFile(resolve(args.layout)), layout = parseLayout(JSON.parse(layoutBytes));
     await writeFile(join(output, 'layout.json'), layoutBytes, {flag: 'wx'});
     await save(join(output, 'artifacts.json'), {sdkRevision: args['sdk-revision'], artifacts: Object.fromEntries(CODECS.map(codec => [codec, loaded[codec].receipt])),
-      layout: {path: resolve(args.layout), ...digest(layoutBytes)}, codecLabels: {wire: 'Published ic-wire 0.7.21 ordinary typed byte-adapted endpoints', tripwire: 'Scoped Tripwire direct allocator destination / bounded Hylix reader'},
+      layout: {path: resolve(args.layout), ...digest(layoutBytes)}, codecLabels: {wire: 'IC Wire, ordinary typed byte-adapted endpoints', tripwire: 'Scoped Tripwire direct allocator destination / bounded Hylix reader'},
       scope: 'Separate Nyxus+Hylix images, identical private module tree/provider setup; no Candid or mixed upload codec image.'});
     process.env.CDK_RSX_BENCH_TMPDIR ??= '/dev/shm/tws';
     session = await createSession({outputDir: output, ...(args['pocket-ic'] ? {binaryPath: args['pocket-ic']} : {})});

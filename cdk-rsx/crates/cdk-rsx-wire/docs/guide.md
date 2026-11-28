@@ -1,9 +1,8 @@
 # Bounded Wire interfaces
 
 Ordinary `#[cdk_rsx::update]` and `#[cdk_rsx::query]` endpoints use one
-evolving Serde/Postcard message format through `cdk-rsx-wire`. The manifest
-pins an exact revision of [IC Wire PR #17](https://github.com/dragginzgame/ic-wire/pull/17).
-Fixed IC protocols
+evolving Serde/Postcard message format through `cdk-rsx-wire` and its pinned
+[IC Wire release](https://crates.io/crates/ic-wire). Fixed IC protocols
 such as management calls, HTTP transforms and HTTP gateway envelopes use their
 IC-specified Candid contracts.
 ```rust,ignore

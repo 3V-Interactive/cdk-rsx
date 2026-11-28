@@ -1,20 +1,19 @@
 {
   "registryPackage": "ic-wire",
-  "version": "0.31.1",
-  "upstreamCommit": "e3cb620dec0e74e5f57c459fb343c911a6f71a6b",
-  "source": "Git dependency pinned to dragginzgame/ic-wire pull request 17. The SDK facade retains its domain types and client metadata.",
+  "version": "0.34.0",
+  "upstreamCommit": "6f88ba11c33385f3ab51ea866a30425798d7e94e",
+  "source": "registry+https://github.com/rust-lang/crates.io-index",
   "repository": "https://github.com/dragginzgame/ic-wire",
-  "pullRequest": "https://github.com/dragginzgame/ic-wire/pull/17",
   "sourceVcs": {
     "ic-wire": {
       "git": {
-        "sha1": "e3cb620dec0e74e5f57c459fb343c911a6f71a6b"
+        "sha1": "6f88ba11c33385f3ab51ea866a30425798d7e94e"
       },
       "path_in_vcs": "crates/ic-wire"
     },
     "ic-wire-derive": {
       "git": {
-        "sha1": "e3cb620dec0e74e5f57c459fb343c911a6f71a6b"
+        "sha1": "6f88ba11c33385f3ab51ea866a30425798d7e94e"
       },
       "path_in_vcs": "crates/ic-wire-derive"
     }

@@ -129,7 +129,7 @@ bounded optional branch. Ordinary Rust `Option<T>` still encodes absence
 and presence through Serde. Declaring a recovery boundary takes an explicit
 projection, including `decode_extensions_in` if a missing required
 extension should drop that branch.
-[IC Wire open-slot and recovery examples](https://github.com/dragginzgame/ic-wire/blob/e3cb620dec0e74e5f57c459fb343c911a6f71a6b/docs/design/evolution.md#choose-where-recovery-is-allowed)
+[IC Wire open-slot and recovery examples](https://github.com/dragginzgame/ic-wire/blob/6f88ba11c33385f3ab51ea866a30425798d7e94e/docs/design/evolution.md#choose-where-recovery-is-allowed)
 
 ## Check both message directions before upgrading
 
@@ -163,7 +163,7 @@ readers. It reports dropped data separately from breaking changes. That
 checker takes per-method IC Wire manifests and a `modes.json` per release.
 Newstack's canonical build emits its SDK `.wire.json` descriptor, so use
 versioned SDK fixtures for that build's release-to-release checks.
-[Upstream manifest comparison](https://github.com/dragginzgame/ic-wire/blob/e3cb620dec0e74e5f57c459fb343c911a6f71a6b/docs/design/evolution.md#check-upgrades-from-shipped-metadata)
+[Upstream manifest comparison](https://github.com/dragginzgame/ic-wire/blob/6f88ba11c33385f3ab51ea866a30425798d7e94e/docs/design/evolution.md#check-upgrades-from-shipped-metadata)
 
 For Rust inter-canister calls with nested evolving DTOs, share Wire-derived
 request and reply tuple types. Use `wire::evolve::encode_payload` with

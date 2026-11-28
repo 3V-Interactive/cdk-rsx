@@ -40,8 +40,9 @@ python3 /path/to/cdk-rsx/tools/build-app.py \
 
 The builder requires an existing `Cargo.lock`, cached dependencies for the
 application and SDK, and Node 24 or newer for generated host runtime modules. Prepare
-those before the locked offline build. Cargo resolves IC Wire at the exact Git
-revision in the SDK and maintained workspace lockfiles.
+those before the locked offline build. Cargo resolves the published IC Wire
+runtime and derive crates at the matching version recorded in the SDK and
+maintained workspace lockfiles.
 
 The canister library has `crate-type = ["cdylib", "rlib"]`. Its SDK root declaration
 exports one native descriptor symbol for the builder and a callable

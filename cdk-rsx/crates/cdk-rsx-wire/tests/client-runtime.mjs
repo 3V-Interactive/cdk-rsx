@@ -46,6 +46,20 @@ test('method and constructor payloads have sparse roots', () => {
   rejected(() => createPayloadCodec({request,response:{k:'unit'},requestBytes:128}),'value');
 });
 
+test('standalone codecs honor fixed newtype layouts with and without SDK domains', () => {
+  let reads = 0;
+  for (const [item, value, bytes] of [[{k:'u',bits:8},7,[7,0]],[{k:'nat'},7n,[1,7,0]]]) {
+    const schema = {k:'newtype',item:tuple([item])};
+    const payload = createPayloadCodec({schema,...limits});
+    assert.deepEqual([...payload.encode([value])],bytes);
+    assert.deepEqual(payload.decode(Uint8Array.from(bytes)),[value]);
+    rejected(() => createPayloadCodec({schema:{...schema,fixed:true},...limits}),'value');
+    const inherited = Object.assign(Object.create({get fixed(){reads++;return true;}}),schema);
+    rejected(() => createPayloadCodec({schema:inherited,...limits}),'value');
+  }
+  assert.equal(reads,0);
+});
+
 test('evolving methods preserve domain values across sparse records', () => {
   const record = extensions => ({k:'extension-record',fields:[{name:'amount',value:{k:'nat'}}],extensions});
   const evolve = extensions => createMethodCodec({
