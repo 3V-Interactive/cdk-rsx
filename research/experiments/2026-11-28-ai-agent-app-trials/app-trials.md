@@ -69,6 +69,15 @@ the authoring fixes and external mixed-engine Ashroot package rehearsal.
 The cross-wave review records what is fixed and what each next trial should
 exercise. [Wave review](round-2/wave-review.md)
 
+## Round 3 application follow-ups
+
+The same six agents continued their apps in fresh folders and passed the
+installed follow-up checks. The marketplace now keeps durable status after
+workflow expiry, the DAO verifies certified awards, and the maintenance desk
+reindexes populated state in one upgrade. The forum checked exact Wire request
+limits, and the Minima and Hylix apps checked late-trap rollback and recovery.
+[Round 3 results and skill inputs](round-3/overview.md)
+
 ## Source baseline
 
 Inspected 28 November 2026 at unified repository commit
