@@ -75,3 +75,7 @@ two builds with identical source inventories, Wire descriptors and ordered
 logical remap destinations. Same-artifact KEEP passed. KEEP across those
 build roots rejected in both directions and preserved all 33 Quickstart
 scores and write access. [Build-root control](build-roots.md)
+
+The follow-up covers the maintained Reactor path, bounded requests, Wasm
+restore, cross-root qualification and the certificate byte fields.
+[Fixes and qualification](handling/overview.md)
