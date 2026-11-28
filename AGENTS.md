@@ -81,6 +81,8 @@ Obtain authorization for the specific operation on the live canister.
 When delegating an app or evolution test, state the phase and the contracts
 under test. For an explicit evolution exercise, simulate the production
 switch locally, freeze and populate V1, then preserve the supported source
-and client through the V2 checks. Give app agents the
-[app evolution skill](.agents/skills/cdk-rsx-app-evolution/SKILL.md) and the
-[evolution guide](docs/evolution.md).
+and client through the V2 checks. Give new-app agents the
+[app creation skill](.agents/skills/cdk-rsx-app-create/SKILL.md). Give agents
+maintaining an existing app the
+[app maintenance and evolution skill](.agents/skills/cdk-rsx-app-evolution/SKILL.md)
+and the [evolution guide](docs/evolution.md).
