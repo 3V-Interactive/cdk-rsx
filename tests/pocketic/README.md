@@ -31,6 +31,9 @@ state; an explicitly selected server and its viewer remain owned by the caller.
 `RRT_PIC_SERVER_URL` selects an existing server; `RRT_PIC_STATE_DIR` overrides
 the temporary-state directory. Otherwise factory sessions use
 `tests/tmp/pocketic-state` and callers may supply `stateDirectory` explicitly.
+Keep the state root short because PocketIC creates Unix sockets beneath it.
+Results can live in a separate, deeper directory. Instance creation failures
+from a locally launched server report its state directory and recent stderr.
 
 Sessions allow five minutes of host wall time per PocketIC operation by default.
 This also bounds reads of an already accepted tick result; it never permits

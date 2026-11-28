@@ -6,8 +6,9 @@ Its root module is private, so the canonical builder links the generated
 native descriptor symbol. The unused `(u64,)` constructor has a two-byte
 encoded budget, including the sparse Wire root. The two-byte encoding of
 `[0n]` succeeds. The valid three-byte encoding of `[128n]` rejects before
-copying or decoding. Native metadata reports the same tuple and limits.
-After the rejected installation rolls back, that canister accepts `[0n]`.
+copying or decoding. A malformed varint produces the constructor's generic
+decode trap. Native metadata reports the same tuple and limits. The same
+canister accepts `[0n]` after those rejected installations.
 
 The typed `put_text` update caps the complete IC Wire frame at 132 bytes and
 keeps the default allocation, node, and depth allowances. On PocketIC, the
@@ -15,7 +16,11 @@ largest key and 120 UTF-8 text bytes fit exactly. An overlong string with a
 short key still fits the frame cap and returns a domain error. The runner
 also sends a valid 133-byte frame using the same schema with a larger
 test-only encoder allowance. The canister rejects it before copying or
-decoding. Both refusals preserve the score and last recorded key.
+decoding. Both refusals preserve the score and last recorded key. The runner
+also sends one legal in-cap request to three otherwise identical endpoints
+with narrow allocation, node, or depth allowances. Each traps with the
+corresponding Wire reason. A truncated frame still gets a generic decode
+trap, and none of those calls changes the stored state.
 
 The scores owner uses an explicitly tagged Nyxus enum for the last recorded
 key. The fixture declares both the engine and memory ABI crates as direct

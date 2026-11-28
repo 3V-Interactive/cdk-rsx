@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {createReadStream} from 'node:fs';
 import {mkdir, open, readFile} from 'node:fs/promises';
-import {basename, dirname, join, resolve} from 'node:path';
+import {basename, dirname, resolve} from 'node:path';
 import {parseArgs} from 'node:util';
 import {pathToFileURL} from 'node:url';
 import {IDL} from '@icp-sdk/core/candid';
@@ -201,7 +201,7 @@ try {
   const packaged = await loadArtifact('packaged', values.packaged);
   const checkout = values.checkout ? await loadArtifact('checkout', values.checkout) : null;
   if (checkout) assert.deepEqual(checkout.descriptor, packaged.descriptor, 'Public Quickstart interface changed');
-  session = await createSession({binary, subnets: 1, stateDirectory: join(dirname(result), 'sessions')});
+  session = await createSession({binary, subnets: 1});
   const {pic} = session;
   await exerciseKeep(pic, 'packagedKeep', packaged, packaged, 'admit', true);
   if (checkout) {

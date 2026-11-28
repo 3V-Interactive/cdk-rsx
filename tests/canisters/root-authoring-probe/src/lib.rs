@@ -27,6 +27,24 @@ fn put_text(key: u64, text: String) -> Result<(), ()> {
     Ok(())
 }
 
+#[cdk_rsx::update(request_limits = cdk_rsx::wire::Limits {
+    allocation: TEXT_REQUEST_LIMITS.bytes,
+    ..TEXT_REQUEST_LIMITS
+})]
+fn put_text_allocation_limit(key: u64, text: String) -> Result<(), ()> {
+    put_text(key, text)
+}
+
+#[cdk_rsx::update(request_limits = cdk_rsx::wire::Limits { nodes: 1, ..TEXT_REQUEST_LIMITS })]
+fn put_text_nodes_limit(key: u64, text: String) -> Result<(), ()> {
+    put_text(key, text)
+}
+
+#[cdk_rsx::update(request_limits = cdk_rsx::wire::Limits { depth: 1, ..TEXT_REQUEST_LIMITS })]
+fn put_text_depth_limit(key: u64, text: String) -> Result<(), ()> {
+    put_text(key, text)
+}
+
 #[cdk_rsx::query]
 fn get(key: u64) -> Option<u64> {
     root::read(|app| Ok(app.scores().get(key)?))

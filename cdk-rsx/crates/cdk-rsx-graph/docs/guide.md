@@ -165,10 +165,13 @@ pages both backends and returns exact common neighbors.
 
 Minima cursors own admitted Nyxus continuation data and can be stored by their
 owner with the corresponding `CONTRACT` in memory dependencies. They bind graph
-identity, revision and vertex count. A logical mutation rejects an old cursor,
-including a completed one. `Reachability::Unreachable` requires exhausting the
-search; budget or capacity exhaustion returns `Inconclusive`. A valid self path
-has distance zero. Weights do not affect BFS distance.
+identity, revision and vertex count. Either cursor's `resume` returns
+`CursorError::Stale` when the graph differs, including after completion. The
+caller can report stale as a normal application refusal. `CursorError::Storage`
+preserves the underlying failure. Abort a failed persistent update so the IC
+can roll back. `Reachability::Unreachable` requires exhausting the search.
+Budget or capacity exhaustion returns `Inconclusive`. A valid self path has
+distance zero. Weights do not affect BFS distance.
 
 Minima BFS retains its visited table, queue and saved edge batch beyond node
 workspace. Include their initialization, capacity and cleanup in complete-call costs.
