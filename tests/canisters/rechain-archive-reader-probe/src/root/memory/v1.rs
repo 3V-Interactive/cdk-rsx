@@ -13,7 +13,7 @@ pub struct Data {
 cdk_rsx_store::module_memory! {
     owner = crate::root,
     data = Data,
-    sources = [include_str!("../../api.rs"), include_str!("../../service.rs")],
+    sources = [include_str!("../../api.rs"), include_str!("../../records.rs"), include_str!("../../records/v1.rs"), include_str!("../../service.rs")],
     dependencies = [];
     pub struct Memory;
     pub struct Children {

@@ -94,11 +94,11 @@ cdk-rsx = { version = "=0.1.0", path = "crates/cdk-rsx" }
 cdk-rsx-store = { version = "=0.1.0", path = "crates/cdk-rsx-store" }
 cdk-rsx-collections = { version = "=0.1.0", path = "crates/cdk-rsx-collections" }
 cdk-rsx-timers = { version = "=0.1.0", path = "crates/cdk-rsx-timers" }
-cdk-rsx-reactor = { path = "crates/cdk-rsx-reactor" }
-cdk-rsx-rechain = { path = "crates/cdk-rsx-rechain" }
-cdk-rsx-takt = { path = "crates/cdk-rsx-takt" }
-cdk-rsx-takt-derive = { path = "crates/cdk-rsx-takt-derive" }
-cdk-rsx-takt-generator = { path = "crates/cdk-rsx-takt-generator" }
+cdk-rsx-reactor = { version = "=0.1.0", path = "crates/cdk-rsx-reactor" }
+cdk-rsx-rechain = { version = "=0.1.0", path = "crates/cdk-rsx-rechain" }
+cdk-rsx-takt = { version = "=0.1.0", path = "crates/cdk-rsx-takt" }
+cdk-rsx-takt-derive = { version = "=0.1.0", path = "crates/cdk-rsx-takt-derive" }
+cdk-rsx-takt-generator = { version = "=0.1.0", path = "crates/cdk-rsx-takt-generator" }
 serde = { version = "1", features = ["derive", "rc"] }
 serde_json = "1"
 

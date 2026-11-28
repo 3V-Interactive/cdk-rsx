@@ -1,11 +1,11 @@
 use crate::{
     api,
+    records::Envelope,
     root::{self, Role, checked},
 };
 use cdk_rsx::{Principal, call::Call};
 use cdk_rsx_reactor::Priority;
 use cdk_rsx_rechain::{Chain, ChainConfig, RecordContract, archive, reader, wire};
-use std::convert::Infallible;
 
 pub const GENESIS: [u8; 32] = [0xa7; 32];
 pub const ARCHIVE_LIMITS: archive::Limits = archive::Limits {
@@ -19,7 +19,7 @@ pub const READER_LIMITS: reader::Limits = reader::Limits {
     max_redirect_depth: 1,
 };
 pub const RECORD_CONTRACT: RecordContract = RecordContract {
-    schema_id: [16; 32],
+    schema_id: [17; 32],
     ..RecordContract::IDENTITY
 };
 
@@ -27,7 +27,7 @@ struct Records;
 impl Chain for Records {
     const ID: u8 = 0;
     const CONTRACT: RecordContract = RECORD_CONTRACT;
-    type Action = u64;
+    type Action = Envelope;
 }
 
 pub fn chain(source: Principal) -> ChainConfig<'static> {
@@ -44,7 +44,7 @@ pub fn chain(source: Principal) -> ChainConfig<'static> {
     .with_domain(source, GENESIS)
 }
 
-pub fn publish(value: u64) -> Result<u64, String> {
+pub fn publish(record: Envelope) -> Result<u64, String> {
     let app = root::current();
     let Role::Source(history, _) = &app.role else {
         return Err("publish through the source".into());
@@ -55,7 +55,7 @@ pub fn publish(value: u64) -> Result<u64, String> {
             return Ok(Err("record limit reached".into()));
         }
         Ok(history
-            .dispatch::<Records, _>(&value, &(), cdk_rsx::api::time(), |_, _| Ok(()))?
+            .dispatch::<Records, _>(&record, &(), cdk_rsx::api::time(), |_, _| Ok(()))?
             .map_err(|error| format!("{error:?}")))
     }))
 }
@@ -143,17 +143,28 @@ pub async fn scan(accept_at_most: u8) -> Result<api::Progress, String> {
     let result = checked(app.write_scope(|scope| {
         reader
             .view(scope)
-            .apply::<u64, Infallible>(poll, |rows, first| {
+            .apply::<Envelope, String>(poll, |rows, first| {
                 let accepted = rows.len().min(accept_at_most.into());
+                let decoded = match rows
+                    .iter()
+                    .map(Envelope::project)
+                    .collect::<Result<Vec<_>, _>>()
+                {
+                    Ok(decoded) => decoded,
+                    Err(error) => return reader::ReadResult::Err { accepted: 0, error },
+                };
                 checked(
                     projection
                         .view(scope)
-                        .append_prefix(first, &rows[..accepted]),
+                        .append_prefix(first, &decoded[..accepted]),
                 );
                 reader::ReadResult::Ok(accepted as u32)
             })
     }))
     .map_err(|error| format!("Reader rejected prefix: {error:?}"))?;
+    if let Some(error) = result.error {
+        return Err(error);
+    }
     Ok(api::Progress {
         first_block: result.first,
         supplied: result.supplied,
@@ -178,4 +189,14 @@ pub fn snapshot() -> Result<api::Snapshot, String> {
             active_permits: app.runtime.scheduler.stats().permits,
         })
     })))
+}
+
+pub fn projection_entries() -> Result<Vec<(u64, u8, u64)>, String> {
+    let app = root::current();
+    let Role::Indexer(_, projection) = &app.role else {
+        return Err("entries belong to the indexer".into());
+    };
+    Ok(checked(
+        app.read_scope(|scope| projection.view(scope).entries()),
+    ))
 }

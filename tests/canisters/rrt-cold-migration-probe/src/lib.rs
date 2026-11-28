@@ -1,8 +1,8 @@
-//! Two-image qualification fixture for an admitted cold local definition change.
+//! Qualification fixture for cold conversion and side-by-side workflow definitions.
 #![feature(arbitrary_self_types_pointers)]
 #![cfg_attr(not(target_family = "wasm"), allow(dead_code, unused_imports))]
 mod configuration;
-#[cfg(feature = "revision2")]
+#[cfg(all(feature = "revision2", not(feature = "side-by-side")))]
 mod evolution;
 mod flows;
 pub mod root;
@@ -75,6 +75,16 @@ fn workflow(id: u64) -> Option<WorkflowState> {
 #[update]
 fn launch(absolute_deadline: u64) -> u64 {
     root::with(|view| view.launch(absolute_deadline))
+}
+#[cfg(feature = "side-by-side")]
+#[query]
+fn workflow_v2(id: u64) -> Option<WorkflowState> {
+    root::read(|view| view.workflow_v2(id))
+}
+#[cfg(feature = "side-by-side")]
+#[update]
+fn launch_v2(absolute_deadline: u64) -> u64 {
+    root::with(|view| view.launch_v2(absolute_deadline))
 }
 #[update(raw, max_arg_bytes = 2_000_000)]
 fn reactor_receive(bytes: Vec<u8>) -> Vec<u8> {

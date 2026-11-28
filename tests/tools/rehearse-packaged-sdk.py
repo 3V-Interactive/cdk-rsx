@@ -19,6 +19,12 @@ import tomllib
 ROOT = Path(__file__).resolve().parents[2]
 QUICKSTART = ROOT / "tests/canisters/quickstart"
 ASHROOT = ROOT / "tests/canisters/ashroot-probe"
+CHAT = ROOT / "tests/canisters/rrt-chat"
+QUICKSTART_EXAMPLE = Path("examples/quickstart")
+QUICKSTART_HOST = Path("tools/pocketic-quickstart")
+HOST_FILES = ("package.json", "package-lock.json", "packaged-quickstart.mjs",
+              "session.mjs", "strict-tick.mjs", "verify-build.mjs")
+CREATION_SKILL = Path("skills/cdk-rsx-app-create")
 CRATES_IO = "registry+https://github.com/rust-lang/crates.io-index"
 
 
@@ -63,38 +69,78 @@ def archive_tools(output, archive_directory):
     manifest = tomllib.loads((output / "Cargo.toml").read_text())
     release = manifest["workspace"]["package"]
     version = release["version"]
+    example = output / QUICKSTART_EXAMPLE
+    create_app(example, release, QUICKSTART, "packaged-quickstart")
+    shutil.copy2(output / "rust-toolchain.toml", example)
+    host = output / QUICKSTART_HOST
+    host.mkdir()
+    for name in HOST_FILES:
+        shutil.copy2(ROOT / "tests/pocketic" / name, host)
+    # The shared host runner reads its executable pin at the same relative path
+    # in the checkout and archive.
+    pin_path = Path("benches/ci/config.json")
+    pin = json.loads((ROOT / pin_path).read_text())
+    archive_pin = output / pin_path
+    archive_pin.parent.mkdir(parents=True)
+    write_json(archive_pin, {key: pin[key] for key in ("pocketIcSha256", "pocketIcUrl")})
+    sources[pin_path.as_posix()] = digest(archive_pin)
+    for directory in (example, host):
+        for path in sorted(directory.rglob("*")):
+            if path.is_file():
+                sources[path.relative_to(output).as_posix()] = digest(path)
     write_json(output / "SDK-SOURCE.json", {"commit": commit, "version": version, "files": sources})
     archive = archive_directory / f"cdk-rsx-tools-{version}.tar.gz"
-    with archive.open("xb") as file, gzip.GzipFile(fileobj=file, mtime=0, filename="") as stream:
+    with archive.open("xb") as file, gzip.GzipFile(fileobj=file, mode="wb", mtime=0, filename="") as stream:
         with tarfile.open(fileobj=stream, mode="w") as bundle:
             bundle.add(output, arcname=f"cdk-rsx-{version}", filter=archive_entry)
     return archive, release
 
 
-def create_app(output, release, fixture_directory, name):
+def create_app(output, release, fixture_directory, name, extra_features=None):
     fixture = tomllib.loads((fixture_directory / "Cargo.toml").read_text())
+    workspace = tomllib.loads((ROOT / "tests/Cargo.toml").read_text())["workspace"]["dependencies"]
     shutil.copytree(fixture_directory / "src", output / "src")
-    dependencies = []
-    for dependency, options in sorted(fixture["dependencies"].items()):
-        registry = {"version": f'={release["version"]}'}
-        registry.update({key: value for key, value in options.items() if key != "path"})
-        declaration = ", ".join(f"{key} = {json.dumps(value)}" for key, value in registry.items())
-        dependencies.append(f"{dependency} = {{ {declaration} }}\n")
-    features = fixture.get("features", {})
+    build_script = fixture_directory / "build.rs"
+    if build_script.is_file():
+        shutil.copy2(build_script, output)
+    dependencies = {}
+    requested = set()
+    for section in ("dependencies", "build-dependencies"):
+        entries = fixture.get(section, {})
+        if not entries:
+            continue
+        lines = []
+        for dependency, options in sorted(entries.items()):
+            registry = {"version": options} if isinstance(options, str) else dict(options)
+            if registry.pop("workspace", False):
+                inherited = workspace[dependency]
+                inherited = {"version": inherited} if isinstance(inherited, str) else inherited
+                registry = inherited | registry
+            if dependency.startswith("cdk-rsx"):
+                registry.pop("path", None)
+                registry["version"] = f'={release["version"]}'
+                requested.add(dependency)
+            if "path" in registry or "version" not in registry:
+                raise ValueError(f"{name}: {dependency} cannot be resolved from the registry")
+            declaration = ", ".join(f"{key} = {json.dumps(value)}" for key, value in registry.items())
+            lines.append(f"{dependency} = {{ {declaration} }}\n")
+        dependencies[section] = "".join(lines)
+    features = fixture.get("features", {}) | (extra_features or {})
     feature_declarations = "".join(f"{key} = {json.dumps(value)}\n" for key, value in features.items())
     (output / "Cargo.toml").write_text(
         f'[package]\nname = "{name}"\nversion = "0.1.0"\n'
         f'edition = "{release["edition"]}"\nrust-version = "{release["rust-version"]}"\n'
-        'publish = false\n\n[lib]\ncrate-type = ["cdylib", "rlib"]\n'
+        'publish = false\n\n[workspace]\n\n[lib]\ncrate-type = ["cdylib", "rlib"]\n'
         + ("\n[features]\n" + feature_declarations if features else "")
-        + "\n[dependencies]\n" + "".join(dependencies)
+        + "".join(f"\n[{section}]\n{entries}" for section, entries in dependencies.items())
     )
-    return sorted(fixture["dependencies"])
+    return sorted(requested)
 
 
-def publish_set(metadata, requested):
+def publish_set(metadata, requested, patches):
     packages = {entry["name"]: entry for entry in metadata["packages"]}
     included = set()
+    registry = {}
     pending = list(requested)
     while pending:
         name = pending.pop()
@@ -105,13 +151,37 @@ def publish_set(metadata, requested):
             raise ValueError(f"{name} disables publishing")
         included.add(name)
         for dependency in package["dependencies"]:
-            if dependency["kind"] == "dev" or dependency.get("path") is None:
+            if dependency["kind"] == "dev":
                 continue
             child = dependency["name"]
-            if child not in packages or dependency["req"] != f"={packages[child]['version']}":
-                raise ValueError(f"{name}: unpinned or unbundled release dependency {child}")
-            pending.append(child)
-    return [packages[name] for name in sorted(included)]
+            if child in packages and dependency.get("path") is not None:
+                if dependency["req"] != f"={packages[child]['version']}":
+                    raise ValueError(f"{name}: unpinned release dependency {child}")
+                pending.append(child)
+            elif dependency.get("path") is not None or child in patches:
+                requirement = dependency["req"]
+                if child.startswith("cdk-rsx") or not requirement.startswith("="):
+                    raise ValueError(f"{name}: unpinned or unbundled release dependency {child}")
+                if registry.setdefault(child, requirement) != requirement:
+                    raise ValueError(f"{name}: conflicting registry requirement for {child}")
+    return [packages[name] for name in sorted(included)], registry
+
+
+def registry_inputs(cargo, output, requirements, env):
+    if not requirements:
+        return None
+    project = output / "registry-inputs"
+    project.mkdir()
+    (project / "lib.rs").touch()
+    manifest = project / "Cargo.toml"
+    manifest.write_text(
+        '[package]\nname = "rsx-rehearsal-registry-inputs"\nversion = "0.1.0"\n'
+        'edition = "2024"\npublish = false\n\n[lib]\npath = "lib.rs"\n\n[dependencies]\n'
+        + "".join(f"{name} = {json.dumps(req)}\n" for name, req in sorted(requirements.items()))
+    )
+    run(cargo, "generate-lockfile", cwd=project, env=env)
+    run(cargo, "fetch", "--locked", cwd=project, env=env)
+    return manifest
 
 
 def stage_archives(packages, archives, vendor):
@@ -156,21 +226,55 @@ def check_consumer(metadata, lock, checksums, vendor):
         raise ValueError(f"packaged dependencies and selected closure differ: {checksums.keys() - selected}")
 
 
-def rehearse(output, pocket_ic, mixed_ashroot=False):
+def smoke_authoring(app, sdk, metadata, version):
+    roots = {package["name"]: Path(package["manifest_path"]).parent
+             for package in metadata["packages"] if package["version"] == version}
+    bundled = sdk / "crates/cdk-rsx" / CREATION_SKILL
+    packaged = roots["cdk-rsx"] / CREATION_SKILL
+    installed = app / ".agents" / CREATION_SKILL
+    shutil.copytree(bundled, installed)
+    skill = "SKILL.md"
+    if (installed / skill).read_bytes() != (packaged / skill).read_bytes():
+        raise ValueError("installed creation skill differs from the resolved facade package")
+    consumer = roots["cdk-rsx"] / "docs/consumer.md"
+    guide = roots["cdk-rsx-store"] / "docs/authoring.md"
+    if "Bind services once, borrow access per call" not in guide.read_text():
+        raise ValueError("resolved Store package is missing its authoring guide")
+    return {
+        "installed_skill": str(installed.relative_to(app) / skill),
+        "skill_sha256": digest(installed / skill),
+        "resolved_consumer_guide": str(consumer),
+        "resolved_consumer_guide_sha256": digest(consumer),
+        "resolved_store_authoring": str(guide),
+        "resolved_store_authoring_sha256": digest(guide),
+    }
+
+
+def export_tools(output):
     if output.is_relative_to(ROOT):
         raise ValueError("use a fresh output directory outside the harness checkout")
     output.mkdir()
-    app, vendor = (output / name for name in ("consumer", "vendor"))
     with tempfile.TemporaryDirectory(dir=output) as snapshot:
         archive, release = archive_tools(Path(snapshot) / "sdk-tools", output)
-        with tarfile.open(archive, "r:gz") as bundle:
-            bundle.extractall(output)
+    return archive, release
+
+
+def rehearse(output, pocket_ic, mixed_ashroot=False, orchestration=False):
+    archive, release = export_tools(output)
+    app, vendor = (output / name for name in ("consumer", "vendor"))
+    with tarfile.open(archive, "r:gz") as bundle:
+        bundle.extractall(output)
     sdk = output / f'cdk-rsx-{release["version"]}'
     if mixed_ashroot:
         requested = create_app(app, release, ASHROOT, "ashroot-probe-canister")
         artifact_name, features = "ashroot", ["--features", "mixed"]
+    elif orchestration:
+        requested = create_app(app, release, CHAT, "rrt-chat-canister",
+                               {"release-tripwire": ["cdk-rsx-reactor/tripwire"]})
+        artifact_name, features = "rrt-chat", []
     else:
-        requested = create_app(app, release, QUICKSTART, "packaged-quickstart")
+        shutil.copytree(sdk / QUICKSTART_EXAMPLE, app)
+        requested = sorted(tomllib.loads((app / "Cargo.toml").read_text())["dependencies"])
         artifact_name, features = "quickstart", []
     toolchain = tomllib.loads((sdk / "rust-toolchain.toml").read_text())["toolchain"]["channel"]
     env = dict(os.environ, RUSTUP_HOME=str(sdk / ".rustup"), RUSTUP_TOOLCHAIN=toolchain,
@@ -194,10 +298,13 @@ def rehearse(output, pocket_ic, mixed_ashroot=False):
     run(cargo, "fetch", "--locked", cwd=sdk, env=env)
     metadata = json.loads(run(cargo, "metadata", "--no-deps", "--format-version", "1",
                               "--offline", "--locked", cwd=sdk, env=env, capture=True))
-    packages = publish_set(metadata, requested)
+    patches = tomllib.loads((sdk / "Cargo.toml").read_text()).get("patch", {}).get("crates-io", {})
+    packages, registry = publish_set(metadata, requested, patches)
+    sync_manifest = registry_inputs(cargo, output, registry, env)
     run(cargo, "package", "--locked", "--offline", "--target", host,
         *[arg for entry in packages for arg in ("-p", entry["name"])], cwd=sdk, env=env)
-    run(cargo, "vendor", "--locked", "--offline", "--versioned-dirs", vendor, cwd=sdk, env=env)
+    sync = ["--sync", sync_manifest] if sync_manifest else []
+    run(cargo, "vendor", "--locked", "--offline", "--versioned-dirs", *sync, vendor, cwd=sdk, env=env)
     sysroot = Path(run(rustc, "--print", "sysroot", cwd=sdk, env=env, capture=True).strip())
     for directory in (sysroot / "lib/rustlib/src/rust/library/vendor").iterdir():
         destination = vendor / directory.name
@@ -218,12 +325,16 @@ def rehearse(output, pocket_ic, mixed_ashroot=False):
     env.update(CARGO_HOME=str(consumer_home), CARGO_TARGET_DIR=str(output / "consumer-target"))
     run(cargo, "generate-lockfile", "--offline", cwd=app, env=env)
     locked = tomllib.loads((app / "Cargo.lock").read_text())
+    # Check the archive closure with the optional codec selected. Build Chat
+    # with IC Wire because the codec feature selects a different transport.
+    closure_features = ["--features", "release-tripwire"] if orchestration else features
     metadata = json.loads(run(cargo, "metadata", "--format-version", "1", "--offline", "--locked",
-                              *features, cwd=app, env=env, capture=True))
+                              *closure_features, cwd=app, env=env, capture=True))
     check_consumer(metadata, locked, checksums, vendor)
     write_json(output / "release-inputs.json", {
         "bundle": {"file": archive.name, "sha256": digest(archive)},
         "consumer_lock_sha256": digest(app / "Cargo.lock"),
+        "consumer_authoring": smoke_authoring(app, sdk, metadata, release["version"]),
         "sdk_packages": [{"name": name, "version": version, "sha256": checksum}
                          for (name, version), checksum in sorted(checksums.items())],
     })
@@ -241,18 +352,31 @@ def rehearse(output, pocket_ic, mixed_ashroot=False):
         run("node", ROOT / "tests/pocketic/ashroot-lifecycle.mjs", f"--mixed={artifact / artifact_name}",
             f"--pocket-ic={pocket_ic}", f"--output={result}", cwd=ROOT, env=host_env)
         shutil.copyfile(result / "result.json", output / "result.json")
-    else:
-        run("node", ROOT / "tests/pocketic/packaged-quickstart.mjs", f"--packaged={artifact / artifact_name}",
-            f"--pocket-ic={pocket_ic}", f"--result={output / 'result.json'}", cwd=ROOT)
+    elif not orchestration:
+        host = sdk / QUICKSTART_HOST
+        node_env = dict(os.environ, npm_config_cache=str(output / "npm-cache"))
+        run("npm", "ci", "--ignore-scripts", cwd=host, env=node_env)
+        run("node", host / "packaged-quickstart.mjs", f"--packaged={artifact / artifact_name}",
+            f"--pocket-ic={pocket_ic}", f"--result={output / 'result.json'}", cwd=host)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", required=True, type=Path, help="new directory outside the checkout")
-    parser.add_argument("--pocket-ic", required=True, type=Path, help="qualified local PocketIC binary")
-    parser.add_argument("--mixed-ashroot", action="store_true", help="rehearse the mixed-engine Ashroot probe")
+    parser.add_argument("--pocket-ic", type=Path, help="qualified local PocketIC binary")
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--mixed-ashroot", action="store_true", help="rehearse the mixed-engine Ashroot probe")
+    modes.add_argument("--orchestration", action="store_true", help="package and build the Chat canister")
+    modes.add_argument("--bundle-only", action="store_true", help="export matching tools and Quickstart")
     args = parser.parse_args()
-    rehearse(args.output.resolve(), args.pocket_ic.resolve(strict=True), args.mixed_ashroot)
+    if args.bundle_only:
+        archive, _ = export_tools(args.output.resolve())
+        print(archive)
+    else:
+        if not args.orchestration and args.pocket_ic is None:
+            parser.error("--pocket-ic is required for installed rehearsals")
+        pocket_ic = args.pocket_ic.resolve(strict=True) if args.pocket_ic else None
+        rehearse(args.output.resolve(), pocket_ic, args.mixed_ashroot, args.orchestration)
 
 
 if __name__ == "__main__":

@@ -1336,6 +1336,7 @@ dependencies = [
  "cdk-rsx-reactor",
  "cdk-rsx-rechain",
  "cdk-rsx-store",
+ "ic-wire",
 ]
 
 [[package]]

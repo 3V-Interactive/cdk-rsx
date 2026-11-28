@@ -1,4 +1,4 @@
-//! Declarative root catalogs and one owner-delegated predecessor transition.
+//! Declarative root catalogs and owner-delegated predecessor transitions.
 #[cfg_attr(not(feature = "revision2"), cdk_rsx::root(
     state = App, init = initialize, restore = restore, check = check_upgrade,
     shutdown = shutdown, error = cdk_rsx_reactor::Error
@@ -30,6 +30,8 @@ struct Bindings {
     reactor: Rc<cdk_rsx_reactor::Reactor>,
     takt: Rc<cdk_rsx_takt::Runtime>,
     engine: Rc<cdk_rsx_takt::Engine<flows::Data, u32>>,
+    #[cfg(feature = "side-by-side")]
+    engine_v2: Rc<cdk_rsx_takt::Engine<u128, u32>>,
 }
 #[cdk_rsx::service(actor = actor, error = cdk_rsx_reactor::Error)]
 pub struct App {
@@ -65,6 +67,11 @@ fn initialize((): ()) -> Result<()> {
             scope,
             cdk_rsx_takt::memory::v1::Workflow::<flows::Data, u32>::create(scope)?,
         )?;
+        #[cfg(feature = "side-by-side")]
+        children.workflow_v2.attach(
+            scope,
+            cdk_rsx_takt::memory::v1::Workflow::<u128, u32>::create(scope)?,
+        )?;
         drop(children);
         Ok(root)
     })?;
@@ -84,7 +91,9 @@ fn restore() -> Result<()> {
             store.open(&Mem::KEY)?
         } else {
             let old = store.open(&memory::v1::KEY)?;
+            #[cfg(not(feature = "side-by-side"))]
             let plan = crate::evolution::plan();
+            #[cfg(not(feature = "side-by-side"))]
             old.read(|scope, root| {
                 let child = root
                     .children(scope, &memory::v1::KEY)?
@@ -97,7 +106,7 @@ fn restore() -> Result<()> {
             })?;
             old.upgrade(
                 &memory::v1::KEY,
-                &memory::v2::KEY,
+                &Mem::KEY,
                 |_, data| Ok(data),
                 |upgrade, old, next| {
                     let scope = upgrade.scope();
@@ -107,6 +116,7 @@ fn restore() -> Result<()> {
                         .attach(scope, old.reactor.take(scope)?.unwrap())?;
                     next.takt_runtime
                         .attach(scope, old.takt_runtime.take(scope)?.unwrap())?;
+                    #[cfg(not(feature = "side-by-side"))]
                     next.workflow.attach(
                         scope,
                         cdk_rsx_takt::memory::evolve(
@@ -115,6 +125,15 @@ fn restore() -> Result<()> {
                             &plan,
                         )?,
                     )?;
+                    #[cfg(feature = "side-by-side")]
+                    {
+                        next.workflow
+                            .attach(scope, old.workflow.take(scope)?.unwrap())?;
+                        next.workflow_v2.attach(
+                            scope,
+                            cdk_rsx_takt::memory::v1::Workflow::<u128, u32>::create(scope)?,
+                        )?;
+                    }
                     Ok(())
                 },
             )?
@@ -158,19 +177,25 @@ fn bind(actor: Actor<Mem::Memory>) -> Result<App> {
         })())
     })??;
     let takt = cdk_rsx_takt::Runtime::bind(takt, Configuration::runtime_settings(), scheduler)?;
-    let engine = Rc::new(cdk_rsx_takt::Engine::bind(
-        workflow,
-        NAMESPACE,
-        workflow_settings(),
-        takt.clone(),
-    )?);
-    cdk_rsx_takt::driver::attach(
-        store.clone(),
-        engine.clone(),
-        flows::Current,
-        reactor.clone(),
-        |_| 99,
-    )?;
+    let engine = bind_workflow(&store, workflow, NAMESPACE, flows::Current, &takt, &reactor)?;
+    #[cfg(feature = "side-by-side")]
+    let engine_v2 = {
+        let workflow_v2 = actor.read(|scope, root| {
+            Ok(root
+                .children(scope, &Mem::KEY)?
+                .workflow_v2
+                .reference(scope)?
+                .unwrap())
+        })?;
+        bind_workflow(
+            &store,
+            workflow_v2,
+            crate::configuration::v2::NAMESPACE,
+            flows::v2::Flow,
+            &takt,
+            &reactor,
+        )?
+    };
     let app = App::new(
         actor,
         Rc::new(Bindings {
@@ -178,9 +203,11 @@ fn bind(actor: Actor<Mem::Memory>) -> Result<App> {
             reactor,
             takt,
             engine,
+            #[cfg(feature = "side-by-side")]
+            engine_v2,
         }),
     );
-    // Validate the newly selected definition after conversion and before timers.
+    // Validate each registered definition before arming the controller.
     app.read(|view| view.check_local())?;
     #[cfg(target_family = "wasm")]
     cdk_rsx_reactor::ic::start(
@@ -189,6 +216,29 @@ fn bind(actor: Actor<Mem::Memory>) -> Result<App> {
         app.bindings.reactor_runtime.clone(),
     );
     Ok(app)
+}
+fn bind_workflow<F: cdk_rsx_takt::Definition<Error = u32> + 'static>(
+    store: &Store,
+    memory: cdk_rsx_store::ModuleRef<cdk_rsx_takt::memory::v1::Workflow<F::Data, u32>>,
+    namespace: u64,
+    definition: F,
+    takt: &Rc<cdk_rsx_takt::Runtime>,
+    reactor: &Rc<cdk_rsx_reactor::Reactor>,
+) -> Result<Rc<cdk_rsx_takt::Engine<F::Data, u32>>> {
+    let engine = Rc::new(cdk_rsx_takt::Engine::bind(
+        memory,
+        namespace,
+        workflow_settings(),
+        takt.clone(),
+    )?);
+    cdk_rsx_takt::driver::attach(
+        store.clone(),
+        engine.clone(),
+        definition,
+        reactor.clone(),
+        |_| 99,
+    )?;
+    Ok(engine)
 }
 impl AppView<'_, ReadScope<'_>> {
     fn check_local(&self) -> Result<()> {
@@ -222,8 +272,14 @@ impl<A: Access> AppView<'_, A> {
         let stats = bindings.takt.view(self.access()).stats()?;
         let scheduler = bindings.reactor_runtime.scheduler.stats();
         Ok(State {
-            revision: if cfg!(feature = "revision2") { 2 } else { 1 },
-            carrier_bits: if cfg!(feature = "revision2") { 128 } else { 64 },
+            revision: if cfg!(feature = "side-by-side") {
+                3
+            } else if cfg!(feature = "revision2") {
+                2
+            } else {
+                1
+            },
+            carrier_bits: (size_of::<flows::Data>() * 8) as u32,
             pending: stats.pending,
             logical: stats.logical_calls,
             physical: stats.physical_calls,
@@ -232,41 +288,57 @@ impl<A: Access> AppView<'_, A> {
         })
     }
     pub fn workflow(&self, id: u64) -> Result<Option<WorkflowState>> {
-        let engine = self.service.bindings.engine.view(self.access());
-        Ok(engine.snapshot(id)?.map(|snapshot| {
-            let node = snapshot.nodes.first();
-            let result = match &snapshot.status {
-                cdk_rsx_takt::Status::Succeeded(value) => Some(value.to_string()),
-                _ => None,
-            };
-            WorkflowState {
-                id: snapshot.id,
-                version: snapshot.version,
-                signature: snapshot.signature.map_or(vec![], |value| value.to_vec()),
-                input: snapshot.input.to_string(),
-                result,
-                status: format!("{:?}", snapshot.status),
-                created: snapshot.created_at,
-                finished: snapshot.finished_at,
-                expires: snapshot.expires_at,
-                phase: node.map_or(String::new(), |node| format!("{:?}", node.phase)),
-                step: node.map(|node| node.step),
-                wake: node.and_then(|node| node.wake_at),
-                key: node.map_or(vec![], |node| {
-                    vec![
-                        node.key.namespace,
-                        node.key.execution,
-                        u64::from(node.key.node),
-                        node.key.visit,
-                        u64::from(node.key.version),
-                    ]
-                }),
-                attempt: node.map_or(0, |node| node.attempt),
-                uncertain: node.is_some_and(|node| node.uncertain),
-                retained_events: engine.history_metadata(id).unwrap().retained,
-            }
-        }))
+        workflow_state(&self.service.bindings.engine.view(self.access()), id)
     }
+    #[cfg(feature = "side-by-side")]
+    pub fn workflow_v2(&self, id: u64) -> Result<Option<WorkflowState>> {
+        workflow_state(&self.service.bindings.engine_v2.view(self.access()), id)
+    }
+}
+fn workflow_state<D>(
+    engine: &cdk_rsx_takt::EngineView<'_, impl Access, D, u32>,
+    id: u64,
+) -> Result<Option<WorkflowState>>
+where
+    D: cdk_rsx_takt::PayloadContract
+        + cdk_rsx_takt::PayloadSize
+        + Clone
+        + std::fmt::Debug
+        + ToString,
+{
+    Ok(engine.snapshot(id)?.map(|snapshot| {
+        let node = snapshot.nodes.first();
+        let result = match &snapshot.status {
+            cdk_rsx_takt::Status::Succeeded(value) => Some(value.to_string()),
+            _ => None,
+        };
+        WorkflowState {
+            id: snapshot.id,
+            version: snapshot.version,
+            signature: snapshot.signature.map_or(vec![], |value| value.to_vec()),
+            input: snapshot.input.to_string(),
+            result,
+            status: format!("{:?}", snapshot.status),
+            created: snapshot.created_at,
+            finished: snapshot.finished_at,
+            expires: snapshot.expires_at,
+            phase: node.map_or(String::new(), |node| format!("{:?}", node.phase)),
+            step: node.map(|node| node.step),
+            wake: node.and_then(|node| node.wake_at),
+            key: node.map_or(vec![], |node| {
+                vec![
+                    node.key.namespace,
+                    node.key.execution,
+                    u64::from(node.key.node),
+                    node.key.visit,
+                    u64::from(node.key.version),
+                ]
+            }),
+            attempt: node.map_or(0, |node| node.attempt),
+            uncertain: node.is_some_and(|node| node.uncertain),
+            retained_events: engine.history_metadata(id).unwrap().retained,
+        }
+    }))
 }
 impl AppView<'_, Scope<'_>> {
     pub fn launch(&self, at: u64) -> Result<u64> {
@@ -276,6 +348,21 @@ impl AppView<'_, Scope<'_>> {
             .engine
             .view(self.access())
             .send(&flows::Current, flows::input(at), cdk_rsx::api::time(), 32)?
+            .unwrap())
+    }
+    #[cfg(feature = "side-by-side")]
+    pub fn launch_v2(&self, at: u64) -> Result<u64> {
+        Ok(self
+            .service
+            .bindings
+            .engine_v2
+            .view(self.access())
+            .send(
+                &flows::v2::Flow,
+                flows::v2::input(at),
+                cdk_rsx::api::time(),
+                32,
+            )?
             .unwrap())
     }
 }

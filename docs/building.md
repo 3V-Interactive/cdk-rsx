@@ -191,7 +191,9 @@ The release rehearsal packages the registry dependencies Quickstart uses and
 exports a matching SDK tools bundle. It creates an app outside the checkout,
 checks that its lockfile selects the exact staged archives, and uses the
 bundle to build, install and call the app with the generated client. This uses
-a local Cargo source replacement and the pinned PocketIC executable.
+a local Cargo source replacement and the pinned PocketIC executable. The
+same flow installs the bundled creation skill into the external app and
+locates the Store guide through resolved Cargo metadata.
 
 ```sh
 rsx_rehearsal="$(mktemp -d /tmp/rsx-release.XXXXXX)"
@@ -199,9 +201,16 @@ python3 tests/tools/rehearse-packaged-sdk.py \
   --output "$rsx_rehearsal/run" --pocket-ic "$POCKET_IC_BIN"
 ```
 
-Prepare the locked [PocketIC host tools](../tests/pocketic/README.md) first.
-The output includes the versioned tools archive, crate checksums, external app
-lockfile, canonical artifacts and installed test result. The tools bundle
-supplies the pinned nightly, rust-src setup, build helpers and compatibility
-inputs used for those libraries. Moving across checkout and packaged baselines
-calls for separate [compatibility qualification](compatibility.md).
+The rehearsal installs the bundled host tools from their npm lock. Its output
+includes the versioned tools archive, crate checksums, external app lockfile,
+canonical artifacts and installed test result. The tools bundle supplies the
+pinned nightly, rust-src setup, build helpers and compatibility inputs used for
+those libraries. Moving across checkout and packaged baselines calls for
+separate [compatibility qualification](compatibility.md).
+
+Use `--bundle-only` to export the tools, standalone Quickstart, and skill
+files without packaging or installing a canister. Use `--orchestration` to
+package the Reactor, Rechain and Takt closure and build the external Chat
+fixture from it. The rehearsal selects registry versions of dependencies
+that the checkout resolves through local sources.
+[Release consumer guide](../cdk-rsx/crates/cdk-rsx/docs/consumer.md)

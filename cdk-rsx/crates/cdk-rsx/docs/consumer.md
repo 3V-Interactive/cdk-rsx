@@ -1,0 +1,99 @@
+# Use CDK RSX from a release
+
+Use the `cdk-rsx-tools-<version>.tar.gz` bundle for the same version as the
+application's `cdk-rsx` dependency. The extracted `cdk-rsx-<version>/`
+directory contains the pinned toolchain, canonical builder, Quickstart,
+and the SDK skills. Quickstart's standalone manifest uses registry versions.
+
+## Build Quickstart
+
+Install Rustup, a native build toolchain, Python 3.11 or newer, and Node.js
+24 or newer. Set `sdk` to the absolute path of the extracted SDK directory.
+Use a fresh application copy and artifact directory.
+
+```sh
+sdk=/absolute/path/to/cdk-rsx-VERSION
+cp -R "$sdk/examples/quickstart" quickstart
+cd quickstart
+bash "$sdk/tools/wasm-retain/setup.sh"
+source "$sdk/tools/env.sh"
+cargo generate-lockfile
+cargo fetch --locked
+cargo fetch --manifest-path "$sdk/Cargo.toml" --locked
+python3 "$sdk/tools/build-app.py" \
+  --manifest-path "$PWD/Cargo.toml" --out-dir "$PWD/../quickstart-artifacts" \
+  --name quickstart --offline --locked
+```
+
+Install `quickstart.wasm` from the artifact directory. Keep the generated
+`.wire.ts`, runtime and codec files together when using its client. Keep the
+application lock and the prepared artifact's build receipts for a release
+you intend to upgrade. Set distinct `CARGO_HOME` and `CARGO_TARGET_DIR`
+paths before sourcing the environment when running builds in parallel.
+For an app entering production, use the resolved packages and toolchain
+that you intend to support for upgrades. Treat a checkout build and a
+registry build as distinct baselines until the exact pair is qualified.
+
+## Try the generated client locally
+
+Set `POCKET_IC_BIN` to the PocketIC executable listed in the bundle's
+`benches/ci/config.json`. The bundled runner checks its hash, installs
+Quickstart, and uses the generated client to check retained scores and fresh
+writes after KEEP. Run it from the application directory.
+
+```sh
+npm ci --ignore-scripts --prefix "$sdk/tools/pocketic-quickstart"
+node "$sdk/tools/pocketic-quickstart/packaged-quickstart.mjs" \
+  --packaged="$PWD/../quickstart-artifacts/quickstart" \
+  --pocket-ic="$POCKET_IC_BIN" --result="$PWD/../quickstart-result.json"
+```
+
+## Install skills in the application
+
+Open a terminal in the application directory. Select the skills for the work
+you do in that project. For Codex, install the creation skill from the bundle
+with GitHub CLI or copy its directory as shown below.
+
+```sh
+gh skill install "$sdk/crates/cdk-rsx/skills" cdk-rsx-app-create \
+  --from-local --agent codex --scope project
+```
+
+For a manual install, copy `crates/cdk-rsx/skills/cdk-rsx-app-create` from
+the bundle into `.agents/skills/`. Use `.claude/skills/` for Claude Code, or
+your agent's documented project skill directory. Open an agent session in
+the app so it can discover the files. The facade package also carries the
+[skill sources](../skills/cdk-rsx-app-create/SKILL.md) under `skills/`.
+
+| Skill | When to use it |
+| --- | --- |
+| `cdk-rsx-app-create` | Start a new canister and prove a feature with its generated client. |
+| `cdk-rsx-app-evolution` | Change an existing app or plan its first production release. |
+| `cdk-rsx-takt-evolution` | Change a workflow definition while preserving admitted executions. |
+| `cdk-rsx-rechain-evolution` | Add history actions or payload fields for independently upgraded readers. |
+
+## Find the source and guides for the resolved version
+
+After fetching dependencies, run `cargo metadata --locked --format-version 1`
+in the app. Follow its `resolve` graph to the selected package and open the
+directory containing that package's `manifest_path`. That directory holds
+`src/`, the README, and the crate's included guides. This works with registry,
+workspace, and vendored dependencies. Before resolving the app, use the same
+relative files under `crates/` in the matching SDK bundle. Crypto and
+compression packages are grouped under their library directories there.
+
+| Task | Package | File |
+| --- | --- | --- |
+| Start and build | `cdk-rsx` | `docs/consumer.md` |
+| Declare roots, memory owners, and scoped services | `cdk-rsx-store` | `docs/authoring.md` |
+| Open or convert an installed memory contract | `cdk-rsx-store` | `docs/upgrades.md` |
+| Restore timed work | `cdk-rsx-timers` | `README.md` |
+| Bound public and peer calls | `cdk-rsx-wire` | `docs/guide.md` |
+| Add Wire fields or cases | `cdk-rsx-wire` | `docs/evolution.md` |
+| Evolve tables and indexes | `cdk-rsx-ashroot` | `docs/authoring.md` |
+| Select retained heap, encoded stable records, or fixed-width stable collections | `cdk-rsx-engine-nyxus`, `cdk-rsx-engine-hylix`, `cdk-rsx-engine-minima` | `README.md` in each engine |
+| Author exact graph operations | `cdk-rsx-graph` | `docs/guide.md` |
+| Start Reactor and send a typed request | `cdk-rsx-reactor` | `README.md` |
+| Author or evolve a workflow | `cdk-rsx-takt` | `docs/authoring.md`, `docs/evolution.md` |
+| Record and evolve history | `cdk-rsx-rechain` | `README.md`, `docs/history-evolution.md` |
+| Serve certified HTTP and Rechain history | `cdk-rsx-rechain` | `docs/composed-http-certification.md` |

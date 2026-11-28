@@ -20,4 +20,4 @@ cdk-rsx-timers.workspace = true
 serde.workspace = true
 cdk-rsx-collections = { workspace = true }
 cdk-rsx-memory-abi = { workspace = true }
-cdk-rsx-compression-lz4 = { path = "../compression/lz4", optional = true }
+cdk-rsx-compression-lz4 = { version = "=0.1.0", path = "../compression/lz4", optional = true }

@@ -1,0 +1,31 @@
+---
+name: cdk-rsx-app-create
+description: Start a CDK RSX canister and prove its first feature through a generated IC Wire client.
+---
+
+# Create a CDK RSX application
+
+Start in prototype mode. Choose one user journey, who can perform it, and an
+observable refusal. Start with one canister and add a peer for a distinct
+authority or delivery boundary.
+
+Read `docs/consumer.md` in the `cdk-rsx` package. In a release bundle it is
+under `crates/cdk-rsx/`. In an existing app, locate the package using
+`manifest_path` from `cargo metadata --locked --format-version 1`. In the SDK
+checkout it is under `cdk-rsx/crates/cdk-rsx/`.
+
+1. Start from Quickstart's typed root and private owner. Read the Store
+   authoring guide for versioned constructors, attached child slots, generic
+   read views and concrete write scopes. Pick an engine and the smallest set
+   of SDK components the feature needs. Use the typed Quickstart root with
+   Reactor startup and the shared scheduler for a Rechain app.
+2. Default to bounded IC Wire for app and peer methods. Check the largest
+   valid request and reply with their actual byte and visitor limits.
+   For raw or typed guards, see Endpoint guards in the facade README.
+3. Build the prepared Wasm with the pinned tools. Install locally and use the
+   generated client and its matching runtime to exercise the flow, the refusal,
+   and retained readback. Record which build and installed checks ran.
+
+Change prototype contracts in place and reinstall disposable state. Use
+`cdk-rsx-app-evolution` when planning a supported baseline or working with
+an existing deployment.

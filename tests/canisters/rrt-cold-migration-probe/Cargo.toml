@@ -14,6 +14,7 @@ path = "src/bin/wire.rs"
 
 [features]
 revision2 = []
+side-by-side = ["revision2"]
 
 [dependencies]
 cdk-rsx-engine-nyxus.workspace = true

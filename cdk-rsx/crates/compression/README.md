@@ -10,7 +10,7 @@ They import no IC API and do not depend on persistence or benchmark canisters.
 Use the root [test harness](../../../docs/testing.md) to select a package:
 
 ```sh
-python3 tools/test.py run --crate cdk-rsx-compression-lz4 --jobs 4
+python3 tools/test.py run --crate cdk-rsx-compression-oracle --jobs 4
 ```
 
 The [compression benchmark](../../../benches/compression/README.md) owns fixture,

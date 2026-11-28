@@ -26,6 +26,9 @@ Consult [status](../../../docs/status.md) for current limitations and
 [source provenance](UPSTREAM.md) for the fork's origin and historical changes.
 The package retains its [Apache-2.0 license](LICENSE).
 
+The [release guide](docs/consumer.md) covers building without a checkout,
+finding the resolved crate sources, and installing the app skills.
+
 ## Endpoint guards
 
 In a query or update, `guard = path::authorize` names a zero-argument

@@ -8,6 +8,7 @@ compression libraries.
 | Task | Guide |
 | --- | --- |
 | Build an application with the pinned compiler | [Quickstart from a fresh clone](building.md#build-quickstart-from-a-fresh-clone), [Building](building.md) |
+| Use an SDK release and install its skills | [Release Quickstart and package guides](../cdk-rsx/crates/cdk-rsx/docs/consumer.md) |
 | Choose an engine and compose private memories | [Engine selection](engines.md), [Store authoring](../cdk-rsx/crates/cdk-rsx-store/docs/authoring.md) |
 | Understand the persistent module tree | [Store architecture](../cdk-rsx/crates/cdk-rsx-store/docs/architecture.md) |
 | Decide when to preserve compatibility and plan a production release | [Application evolution](evolution.md) |

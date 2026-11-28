@@ -19,3 +19,33 @@ Run this local fixture with the repository test runner and a qualified
 ```sh
 python3 tools/test.py run --task integration:rechain-archive-reader
 ```
+
+## Rehearse mixed-version history
+
+The default build is the fixture's simulated production V1. The
+`evolution-v2` build adds an optional tagged transfer memo and two action
+kinds. Both retain the same Rechain block and record-family identities.
+Their [application envelope](src/records.rs) keeps a stable group, action ID,
+and bounded body. Its economic group requires the projection to understand
+the effect. The auxiliary group promises that unknown actions have no
+effect on the V1 transfer view.
+
+The rehearsal installs the V1 source, archive and indexer, populates the
+chain and stores a Reader checkpoint. Only the source upgrades to V2. The
+original TS client can still publish a transfer. The V1 archive accepts
+both versions, and the V1 indexer verifies each link through an unknown
+auxiliary note before matching its checkpoint hash to the certified tip.
+The V1 codec reads the old core of a new transfer with a present memo.
+The V2 codec reads a historical transfer with the memo absent. A V2
+indexer replays all records, including the new actions.
+
+The runner also checks tampered archive bytes, an unknown economic action
+that the V1 projection refuses, and a malformed known payload that prevents
+projection of the same batch's valid leading record. Projection rows and
+the acknowledged Reader prefix are committed together. The simulated
+production baseline is the default build of this fixture at the tested
+revision.
+
+```sh
+python3 tools/test.py run --task integration:rechain-evolution
+```
