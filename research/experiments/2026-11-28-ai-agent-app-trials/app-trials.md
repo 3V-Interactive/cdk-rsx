@@ -78,6 +78,14 @@ reindexes populated state in one upgrade. The forum checked exact Wire request
 limits, and the Minima and Hylix apps checked late-trap rollback and recovery.
 [Round 3 results and skill inputs](round-3/overview.md)
 
+## Wave 2 app trials and SDK skills
+
+The next six portfolio apps cover client-side HPKE, signed release manifests,
+restored timers, native graph adjacency, stable sorted indexes, and resumable
+graph traversal. The wave exercises the project skills for creating and
+maintaining an app alongside the installed feature checks.
+[Wave 2 reports](wave-2/overview.md)
+
 ## Source baseline
 
 Inspected 28 November 2026 at unified repository commit
