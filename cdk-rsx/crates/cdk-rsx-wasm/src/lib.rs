@@ -394,10 +394,16 @@ fn transform_impl(raw: &[u8], wire: Option<&str>, keep_names: bool) -> Result<(V
         );
     }
     let export = |name: &str| {
-        exports
-            .iter()
-            .find(|e| e.name == name)
-            .with_context(|| format!("missing required export {name}"))
+        exports.iter().find(|e| e.name == name).with_context(|| {
+            if name == ABI_ADMIT_EXPORT {
+                format!(
+                    "missing required export {name}. Use `#[cdk_rsx::root(state = ...)]` \
+                     to generate the admission export, as shown in Quickstart."
+                )
+            } else {
+                format!("missing required export {name}")
+            }
+        })
     };
     ensure!(
         !exports

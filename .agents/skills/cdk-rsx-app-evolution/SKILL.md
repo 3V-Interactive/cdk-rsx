@@ -54,6 +54,12 @@ Keep pure Wire changes and storage changes as separate checks even when they
 ship together. Compiler or SDK changes that alter an installed catalog
 identity need the [build qualification workflow](../../../docs/compatibility.md).
 
+In a KEEP rehearsal, check that Archive Readers resume their saved routes.
+For apps that compose certified HTTP with Rechain, verify both branches after
+restore.
+[Archive replay](../../../docs/orchestration.md#history-replay-and-archives) ·
+[Composed certification](../../../docs/orchestration.md#composed-certification)
+
 ## Hand off app experiments
 
 Tell the subagent which phase to use, which maintained examples to read

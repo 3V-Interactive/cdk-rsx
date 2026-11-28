@@ -303,43 +303,76 @@ fn authorization_shape_gap_and_budget_validate_before_admission() -> Result<()> 
 
 #[test]
 fn request_response_mailbox_keeps_exact_source_bytes() -> Result<()> {
+    #[derive(Debug, PartialEq, serde::Deserialize, serde::Serialize)]
+    struct Echo(#[serde(with = "cdk_rsx::wire::bytes")] Vec<u8>);
+
+    #[derive(Debug, PartialEq, serde::Deserialize, serde::Serialize)]
+    struct Receipt(Echo);
+
+    let echo = typed::Endpoint::<Echo, Receipt>::new("echo");
     let mut a = Harness::new(1, Settings::default())?;
     let mut b = Harness::new(2, Settings::default())?;
     a.peer(b.id)?;
     b.peer(a.id)?;
-    let body = vec![7; 80_000];
-    let address = update!(a, |r| r.request_encoded_until(
+    let input = Echo(vec![7; 80_000]);
+    let encoded = echo.encode(&input)?;
+    let address = update!(a, |r| echo.request(
+        &r,
         b.id,
         WorkPriority::Interactive,
         origin(a.id),
-        "echo",
-        1,
-        body.clone(),
+        &input,
         None,
         0
     ))?
     .unwrap();
+    let ready = Rc::new(Cell::new(false));
+    let signal = ready.clone();
+    update!(a, |r| r.watch(
+        address,
+        Rc::new(move |_, delivered| {
+            assert_eq!(delivered, address);
+            signal.set(true);
+        })
+    ))?;
+
     assert!(exchange(&mut a, &mut b, 0)?);
+    assert_eq!(read!(a, |r| r.stats())?.outgoing, 0);
+    assert!(!ready.get());
+    assert_eq!(read!(a, |r| r.result(address))?, None);
     update!(b, |r| r.process_one(
         Priority::Interactive,
         0,
         |c, route, bytes| {
-            assert_eq!(c.origin, origin(a.id));
-            assert_eq!(route, "echo");
-            assert_eq!(bytes, &body);
-            Ok(Decision::Reply(bytes.to_vec()))
+            assert_eq!(route, echo.route);
+            assert_eq!(bytes, &encoded);
+            echo.dispatch(c, bytes, |context, request| {
+                assert_eq!(context.origin, origin(a.id));
+                assert_eq!(request, input);
+                Ok(Decision::Reply(Receipt(request)))
+            })
         }
     ))?;
     assert!(exchange(&mut b, &mut a, 0)?);
+    assert!(!ready.get());
     update!(a, |r| r.process_one(
         Priority::Control,
         0,
         |_, _, _| panic!("response must not enter router")
     ))?;
-    assert_eq!(read!(a, |r| r.result(address))?, Some(Outcome::Reply(body)));
-    assert!(update!(a, |r| r.take_result(address))?.is_some());
+    assert!(ready.get());
+    assert!(read!(a, |r| r.assert_drained()).is_err());
+    update!(a, |r| {
+        let Some(Outcome::Reply(bytes)) = r.take_result(address)? else {
+            panic!("expected an echo receipt");
+        };
+        assert_eq!(bytes, encoded);
+        assert_eq!(echo.decode(&bytes)?, Receipt(input));
+        Ok(())
+    })?;
     assert!(update!(a, |r| r.take_result(address))?.is_none());
-    assert_eq!(read!(a, |r| r.stats())?.outgoing, 0);
+    read!(a, |r| r.assert_drained())?;
+    read!(b, |r| r.assert_drained())?;
     Ok(())
 }
 

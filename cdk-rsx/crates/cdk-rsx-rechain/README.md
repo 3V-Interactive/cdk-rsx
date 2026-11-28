@@ -107,6 +107,9 @@ Generated IC Wire clients expose the query's certificate, CBOR witness and tip
 hash as `Uint8Array`. Earlier generated clients can still decode the reply as
 byte lists.
 
+To certify an HTTP page alongside history, follow the
+[composed HTTP certification recipe](docs/composed-http-certification.md).
+
 Public fingerprints do not prove payload availability or that a redaction is
 complete. Certification trees retain IC-mandated SHA-256; application hashes and
 replay identities use BLAKE3. See [composition](../../../docs/orchestration.md#composed-certification),

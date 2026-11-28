@@ -79,3 +79,6 @@ certification, including after restoration.
   node allowance. Raising the allowance admitted the same page. Tripwire
   remained opt-in and used a separate Rust packet builder.
   [Sensor notes](xx18-field-sensor-ingest.md)
+
+[SDK and authoring follow-up](follow-up.md) records the maintained fixes,
+recipes, and archive Reader regression check.

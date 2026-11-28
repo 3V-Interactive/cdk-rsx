@@ -6,6 +6,7 @@ members = [
     "canisters/rrt-callback-probe",
     "canisters/rrt-pending-local-probe",
     "canisters/rrt-reader-upgrade-probe",
+    "canisters/rechain-archive-reader-probe",
     "canisters/rrt-cold-migration-probe",
     "canisters/async-probe",
     "canisters/quickstart",
