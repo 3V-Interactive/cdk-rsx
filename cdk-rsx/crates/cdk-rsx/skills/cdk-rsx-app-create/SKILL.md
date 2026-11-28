@@ -14,9 +14,11 @@ under `crates/cdk-rsx/`. In an existing app, locate the package using
 `manifest_path` from `cargo metadata --locked --format-version 1`. In the SDK
 checkout it is under `cdk-rsx/crates/cdk-rsx/`.
 
-1. Start from Quickstart's typed root and private owner. Read the Store
-   authoring guide for versioned constructors, attached child slots, generic
-   read views and concrete write scopes. Pick an engine and the smallest set
+1. Start from Quickstart's typed root and private owner. In the Store authoring
+   guide, use **Declare the record** for the derive's direct dependencies and
+   **Bind services once, borrow access per call** for read and write scopes.
+   Follow the owner-folder conventions for versioned constructors and exact
+   child slots. Pick an engine and the smallest set
    of SDK components the feature needs. Use the typed Quickstart root with
    Reactor startup and the shared scheduler for a Rechain app.
 2. Default to bounded IC Wire for app and peer methods. Check the largest

@@ -22,6 +22,9 @@ status, body and selected headers. Set `IC-CertificateExpression` in the
 response and insert the entry into the tree. Pass the tree's complete labeled
 digest to Rechain.
 
+If a helper returns an entry built from local values, pass `Cow::Owned(path)`
+and `Cow::Owned(certification)` to `HttpCertificationTreeEntry::new`.
+
 ```rust,ignore
 cdk_rsx_rechain::ic::set_application_root(http_tree.root_hash());
 ```
@@ -31,7 +34,7 @@ and register the HTTP branch after Rechain starts, including after a drained
 KEEP. Refresh registration in the same synchronous transition that commits a
 public change. Keep rendering inputs deterministic across rebuilds and let
 Reactor drive deferred Rechain tip publication.
-[Rechain IC API](../src/ic.rs#L39) · [Rechain startup example](../../../../tests/canisters/rrt-rechain-basic/src/lib.rs#L77)
+[Rechain IC API](../src/ic.rs#L39) · [Rechain startup example](../../../../tests/canisters/rrt-rechain-basic/src/lib.rs#L77) · [Reactor host without peer routes](../../../../tests/canisters/rechain-archive-reader-probe/src/root/mod.rs#L286)
 
 ## Serve the two proofs
 

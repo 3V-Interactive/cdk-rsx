@@ -34,6 +34,20 @@ For an app entering production, use the resolved packages and toolchain
 that you intend to support for upgrades. Treat a checkout build and a
 registry build as distinct baselines until the exact pair is qualified.
 
+## Build a supported KEEP candidate
+
+For the simplest rehearsal, build V1 and V2 at the same real paths for the
+app, SDK, compiler sources, Cargo home, and Cargo target. Use a fresh artifact
+directory for each version and preserve the original V1 receipts and client.
+Build path changes can change the compiler class through path remapping even
+when app source, crate versions, and Wire schema match.
+
+If KEEP reports `root catalog rejected`, compare the effective
+`compiler/<target>` entries in the two `.policies.json` files as well as the
+app's declared predecessor. A changed compiler class requires qualification
+of the exact pair. The bundle ships the qualification tool at
+`tools/qualify-compat.py`.
+
 ## Try the generated client locally
 
 Set `POCKET_IC_BIN` to the PocketIC executable listed in the bundle's
@@ -81,6 +95,8 @@ directory containing that package's `manifest_path`. That directory holds
 workspace, and vendored dependencies. Before resolving the app, use the same
 relative files under `crates/` in the matching SDK bundle. Crypto and
 compression packages are grouped under their library directories there.
+For a linked shared guide or test fixture outside the bundle, browse the
+package's `repository` at the `commit` recorded in `SDK-SOURCE.json`.
 
 | Task | Package | File |
 | --- | --- | --- |

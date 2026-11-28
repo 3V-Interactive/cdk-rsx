@@ -29,6 +29,16 @@ Reactor, scheduler and other owners' shutdown checks. The installed old
 program runs the check and teardown, so include this lifecycle in the
 first supported image. [Takt lifecycle](../src/runtime.rs#L155)
 
+For a scoped generated workflow, the driver's `DefinitionFactory::View`
+is the definition used for admission and execution. Set `LOCAL_UPGRADE_SOURCE`
+on that definition and include the same contract in the owner declaration.
+A wrapper around `generated::Workflow<Ops>` can supply the source contract
+and forward the generated signature, bounds, and behavior. Build it from the
+active Store write scope when starting an execution and during driver turns.
+Include the graph, operation implementations, configuration, and helpers that
+interpret pending work in the frozen source contract.
+[Definition factory](../src/types.rs#L343) · [Workflow authoring](authoring.md)
+
 Pause new physical dispatch if necessary to let live callbacks retire.
 Durable waiting work can remain at the local-work boundary. Rust futures,
 physical permits, callback environments and borrowed memory are transient.
