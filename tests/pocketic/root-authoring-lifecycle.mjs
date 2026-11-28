@@ -52,6 +52,8 @@ try {
   assert.deepEqual(encodeWireInit(widened,[128n]),oversizedInit,'Oversized input must remain a valid Wire u64 tuple');
   await rejected('constructor byte budget',/raw request exceeds endpoint byte allowance[\s\S]*CanisterCalledTrap/,
     ()=>pic.installCode({canisterId:id,wasm:gzipSync(artifacts.v1.wasm),arg:oversizedInit}));
+  await rejected('malformed constructor',/invalid or excessive Wire arguments[\s\S]*CanisterCalledTrap/,
+    ()=>pic.installCode({canisterId:id,wasm:gzipSync(artifacts.v1.wasm),arg:Uint8Array.of(0x80)}));
   await pic.installCode({canisterId:id,wasm:gzipSync(artifacts.v1.wasm),arg:encodeWireInit(artifacts.v1.iface,[0n])});
   pass('private root descriptor carries constructor limits; valid oversized integer tuple rejects before decoding');
   let app=actor(id,artifacts.v1);
@@ -83,6 +85,25 @@ try {
   assert.deepEqual(await app.get(wideKey),{some:120n});
   assert.deepEqual(await app.last_score_key(),{some:wideKey});
   pass('maximum UTF-8 request succeeds, domain limit returns a typed refusal, and a valid cap-plus-one frame traps without mutation');
+
+  const validText=encodeWireArgs(iface,'put_text',[rejectedKey,maxText]);
+  for (const [kind,expected] of [
+    ['allocation',/Wire request rejected: wire allocation limit[\s\S]*CanisterCalledTrap/],
+    ['nodes',/Wire request rejected: wire nodes limit[\s\S]*CanisterCalledTrap/],
+    ['depth',/Wire request rejected: wire depth limit[\s\S]*CanisterCalledTrap/],
+  ]) {
+    const method=`put_text_${kind}_limit`;
+    const bounded=iface.methods.find(candidate=>candidate.name===method);
+    assert.deepEqual(bounded.request,textMethod.request);
+    assert.ok(validText.length<=bounded.requestBytes);
+    await rejected(`typed update ${kind} budget`,expected,
+      ()=>pic.updateCall({canisterId:id,method,arg:validText}));
+  }
+  await rejected('malformed typed update',/invalid or excessive evolving Wire arguments[\s\S]*CanisterCalledTrap/,
+    ()=>pic.updateCall({canisterId:id,method:'put_text',arg:validText.slice(0,-1)}));
+  assert.equal(await app.get(rejectedKey),null);
+  assert.deepEqual(await app.last_score_key(),{some:wideKey});
+  pass('same legal frame reports allocation, nodes, and depth independently; malformed frame keeps its generic trap');
 
   for (const [long, length] of [[false,1],[true,256]]) {
     assert.deepEqual(await app.evolving_reply(long),{value:42n,label:{some:'x'.repeat(length)}});

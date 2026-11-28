@@ -114,6 +114,8 @@ fn largest_receipt_request_fits() {
 expressions, evaluating equally in native metadata and Wasm. Invalid
 budgets fail compilation. Input byte admission precedes the IC argument copy;
 reply encoding completes under its budget before appending any reply bytes.
+Typed request traps distinguish a raw byte-cap refusal from Wire allocation,
+node and depth refusals. Malformed requests get a generic decode trap.
 The root attribute accepts `request_limits = INIT_LIMITS` for its constructor
 tuple, using the same `Limits` type and compile-time validation. It defaults to
 `DEFAULT_LIMITS`. Native metadata and initialization use the same declared

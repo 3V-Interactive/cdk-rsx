@@ -42,17 +42,50 @@ pub const GRAPH_ALGORITHMS_POLICY: [u8; 32] = crate::contract(
     ],
 );
 
+/// Failures while resuming a persisted graph cursor.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum CursorError {
+    /// The graph identity, revision or vertex count differs from the snapshot.
+    Stale,
+    /// A provider or graph operation failed. Abort a persistent update for rollback.
+    Storage(Error),
+}
+
+impl From<Error> for CursorError {
+    fn from(error: Error) -> Self {
+        Self::Storage(error)
+    }
+}
+
+impl core::fmt::Display for CursorError {
+    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+        match self {
+            Self::Stale => f.write_str("stale graph cursor"),
+            Self::Storage(error) => core::fmt::Display::fmt(error, f),
+        }
+    }
+}
+
+impl core::error::Error for CursorError {
+    fn source(&self) -> Option<&(dyn core::error::Error + 'static)> {
+        match self {
+            Self::Stale => None,
+            Self::Storage(error) => Some(error),
+        }
+    }
+}
+
 fn validate_graph<G: GraphRead + ?Sized>(
     graph: &G,
     identity: CollectionId,
     revision: u64,
     vertices: u64,
-) -> Result<()> {
+) -> core::result::Result<(), CursorError> {
     if graph.identity() != identity
         || graph.revision() != revision
         || graph.vertex_count() != vertices
     {
-        return Err(Error::InvalidInput("stale graph cursor"));
+        return Err(CursorError::Stale);
     }
     Ok(())
 }
@@ -283,8 +316,8 @@ impl BfsCursor {
         }
     }
 
-    /// Continue this graph revision. A stale graph rejects before cursor changes,
-    /// even after a conclusive result. Zero work performs no graph reads.
+    /// Continue this graph revision. Returns [`CursorError::Stale`] before cursor
+    /// changes, even after a conclusive result. Zero work performs no graph reads.
     ///
     /// Capacity stops preserve the exact unprocessed edge. They never authorize
     /// Unreachable; start a new cursor with larger bounds to explore further.
@@ -296,7 +329,7 @@ impl BfsCursor {
         storage: &dyn Storage,
         budget: BfsBudget,
         workspace: &mut Workspace<'_>,
-    ) -> Result<BfsProgress> {
+    ) -> core::result::Result<BfsProgress, CursorError> {
         validate_graph(graph, self.identity, self.revision, self.vertices)?;
         // Validate the provider even for a terminal/zero-budget fast path.
         storage.validate(self.identity)?;
@@ -360,7 +393,7 @@ impl BfsCursor {
                 edges_examined += 1;
                 let edge = self.batch[self.batch_at];
                 if edge.target >= self.vertices {
-                    return Err(Error::Corrupt("graph neighbor vertex"));
+                    return Err(Error::Corrupt("graph neighbor vertex").into());
                 }
                 if edge.target == self.target {
                     self.distance = self.active_depth + 1;
@@ -396,7 +429,7 @@ impl BfsCursor {
                 &mut self.batch[..take],
             )?;
             if page.written > take || (page.written == 0 && page.has_more) {
-                return Err(Error::Corrupt("graph neighbor progress"));
+                return Err(Error::Corrupt("graph neighbor progress").into());
             }
             batches += 1;
             edges_loaded += page.written;
@@ -542,6 +575,8 @@ impl IntersectionCursor {
 
     /// Sorted merge of exact identities. An empty output or zero result budget
     /// performs no neighbor reads. This does not declare the intersection empty.
+    /// Returns [`CursorError::Stale`] before cursor changes. Abort failed persistent
+    /// operations on other errors and rely on IC rollback.
     pub fn resume<G: GraphRead + ?Sized>(
         &mut self,
         graph: &G,
@@ -549,7 +584,7 @@ impl IntersectionCursor {
         budget: IntersectionBudget,
         output: &mut [CommonNeighbor],
         workspace: &mut Workspace<'_>,
-    ) -> Result<IntersectionProgress> {
+    ) -> core::result::Result<IntersectionProgress, CursorError> {
         validate_graph(graph, self.identity, self.revision, self.vertices)?;
         storage.validate(self.identity)?;
         let mut adjacency = Adjacency::new(graph, storage, workspace);
@@ -599,7 +634,7 @@ impl IntersectionCursor {
                     &mut stream.batch[..take],
                 )?;
                 if page.written > take || (page.written == 0 && page.has_more) {
-                    return Err(Error::Corrupt("graph neighbor progress"));
+                    return Err(Error::Corrupt("graph neighbor progress").into());
                 }
                 batches += 1;
                 edges_loaded += page.written;

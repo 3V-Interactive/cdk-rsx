@@ -68,7 +68,12 @@ export async function createSession({binary, subnets = 8, processingTimeoutMs = 
       if (Date.now() >= deadline) throw new Error(`PocketIC startup timed out: ${diagnostics}`);
       await delay(100);
     }
-    const pic = await PocketIc.create(`http://127.0.0.1:${port}`, instanceOptions(subnets, processingTimeoutMs));
+    const pic = await PocketIc.create(`http://127.0.0.1:${port}`, instanceOptions(subnets, processingTimeoutMs))
+      .catch(cause => {
+        const stderr = diagnostics.trimEnd();
+        const message = `PocketIC instance creation failed (state directory: ${directory}): ${cause}`;
+        throw new Error(stderr ? `${message}\n${stderr}` : message, {cause});
+      });
     return configureSession(pic, shutdown, () => diagnostics, observeTick);
   } catch (error) {await shutdown(); throw error}
 }

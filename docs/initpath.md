@@ -36,7 +36,9 @@ under the response allowance. The generated reply first tries stack output.
 2. [Argument handling](../cdk-rsx/crates/cdk-rsx/src/wasm.rs) checks the request's
    byte allowance before copying IC argument bytes, then decodes the declared
    parameter tuple with the bounded codec under Wire's allocation,
-   node and depth limits. Small requests
+   node and depth limits. A shared cold trap helper reports which of those
+   allowances was exceeded and keeps a generic diagnostic for malformed
+   requests. Small requests
    use [scoped scratch](../cdk-rsx/crates/cdk-rsx/src/memory.rs); larger requests use
    ordinary runtime backing. The [Wire wrappers](../cdk-rsx/crates/cdk-rsx/src/wire.rs)
    keep profiling scopes around direct codec calls. Decoded values are owned and

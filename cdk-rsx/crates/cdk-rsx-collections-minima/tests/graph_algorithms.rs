@@ -1,5 +1,5 @@
 use cdk_rsx_collections_minima::graph::algorithms::{
-    BfsBudget, BfsCursor, BfsLimits, BfsStop, CommonNeighbor, IntersectionBudget,
+    BfsBudget, BfsCursor, BfsLimits, BfsStop, CommonNeighbor, CursorError, IntersectionBudget,
     IntersectionCursor, IntersectionStatus, IntersectionStop, Reachability,
 };
 use cdk_rsx_collections_minima::graph::csr::{FrozenGraph, FrozenGraphBuildConfig};
@@ -905,10 +905,9 @@ fn bfs_zero_budgets_capacity_stops_and_saved_batch_do_not_fake_unreachable() {
         Reachability::Reachable { distance: 0 }
     );
     let (foreign, _) = arena();
-    assert!(
-        reflexive
-            .resume(&graph, &foreign, BfsBudget::default(), &mut workspace)
-            .is_err()
+    assert_eq!(
+        reflexive.resume(&graph, &foreign, BfsBudget::default(), &mut workspace),
+        Err(CursorError::Storage(Error::InvalidInput("foreign Minima owner"))),
     );
     let empty =
         FrozenGraph::build(&mut storage, 0, false, vec![], config(), &mut workspace).unwrap();
@@ -996,6 +995,11 @@ fn both_cursors_reject_revision_and_collection_replacement_before_continuation()
         graph: &graph,
         revision: 2,
     };
+    let replaced = Revision {
+        graph: &other,
+        revision: old.revision(),
+    };
+    let (foreign, _) = arena();
     let mut bfs = BfsCursor::new(
         &old,
         0,
@@ -1008,44 +1012,51 @@ fn both_cursors_reject_revision_and_collection_replacement_before_continuation()
         },
     )
     .unwrap();
-    assert!(
-        bfs.resume(&changed, &storage, BfsBudget::default(), &mut workspace)
-            .is_err()
+    assert_eq!(
+        bfs.resume(&changed, &foreign, BfsBudget::default(), &mut workspace),
+        Err(CursorError::Stale),
     );
-    assert!(
-        bfs.resume(&other, &storage, BfsBudget::default(), &mut workspace)
-            .is_err()
+    assert_eq!(
+        bfs.resume(&replaced, &storage, BfsBudget::default(), &mut workspace),
+        Err(CursorError::Stale),
     );
     assert_eq!(bfs.visited_count(), 1);
     let mut intersection = IntersectionCursor::new(&old, 0, 1, Direction::Outgoing, None).unwrap();
-    assert!(
-        intersection
-            .resume(
-                &changed,
-                &storage,
-                IntersectionBudget::default(),
-                &mut [],
-                &mut workspace
-            )
-            .is_err()
+    assert_eq!(
+        intersection.resume(
+            &changed,
+            &foreign,
+            IntersectionBudget::default(),
+            &mut [],
+            &mut workspace
+        ),
+        Err(CursorError::Stale),
     );
-    assert!(
-        intersection
-            .resume(
-                &other,
-                &storage,
-                IntersectionBudget::default(),
-                &mut [],
-                &mut workspace
-            )
-            .is_err()
+    assert_eq!(
+        intersection.resume(
+            &replaced,
+            &storage,
+            IntersectionBudget::default(),
+            &mut [],
+            &mut workspace
+        ),
+        Err(CursorError::Stale),
+    );
+    assert_eq!(
+        intersection.resume(
+            &old,
+            &foreign,
+            IntersectionBudget::default(),
+            &mut [],
+            &mut workspace
+        ),
+        Err(CursorError::Storage(Error::InvalidInput("foreign Minima owner"))),
     );
     let mut terminal =
         BfsCursor::new(&old, 0, 0, Direction::Outgoing, None, BfsLimits::default()).unwrap();
-    assert!(
-        terminal
-            .resume(&changed, &storage, BfsBudget::default(), &mut workspace)
-            .is_err()
+    assert_eq!(
+        terminal.resume(&changed, &storage, BfsBudget::default(), &mut workspace),
+        Err(CursorError::Stale),
     );
 }
 
