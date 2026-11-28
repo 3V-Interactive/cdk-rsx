@@ -1,0 +1,21 @@
+---
+name: cdk-rsx-takt-evolution
+description: Evolve a Takt workflow definition or rehearse KEEP with admitted work still pending.
+---
+
+# Evolve a Takt workflow
+
+Read `docs/evolution.md` in the app's resolved `cdk-rsx-takt` package.
+Use the package's `manifest_path` from `cargo metadata --locked --format-version 1`
+or the corresponding crate in the SDK release bundle.
+
+Confirm the app phase using the app evolution workflow. Inspect each saved
+execution's definition, task, wait or address. Choose which existing
+executions finish on their installed definition and which have a supported
+conversion checkpoint. Pin the old code and owner contract accordingly.
+
+Rehearse a populated KEEP at the supported boundary. Check that existing
+execution IDs and deadlines survive, that new starts use the new definition,
+and that physical-callback refusal and failed admission preserve the old
+installation. When the app uses Reactor delivery, test its separately
+supported transport boundary and the exact saved request bytes.

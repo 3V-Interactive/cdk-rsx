@@ -14,19 +14,44 @@ pub fn create<'s>(
 
 impl<A: Access> View<'_, A> {
     pub fn rows(&self) -> Result<Vec<u64>> {
-        Ok(self.memory.read()?.rows.to_vec())
+        Ok(self
+            .memory
+            .read()?
+            .rows
+            .iter()
+            .filter(|entry| entry.kind == crate::records::TRANSFER)
+            .map(|entry| entry.value)
+            .collect())
+    }
+
+    pub fn entries(&self) -> Result<Vec<(u64, u8, u64)>> {
+        Ok(self
+            .memory
+            .read()?
+            .rows
+            .iter()
+            .map(|entry| (entry.index, entry.kind, entry.value))
+            .collect())
     }
 }
 
 impl View<'_, Scope<'_>> {
-    pub fn append_prefix(&self, first: u64, prefix: &[u64]) -> Result<()> {
+    pub fn append_prefix(&self, first: u64, prefix: &[Option<(u8, u64)>]) -> Result<()> {
         let mut state = self.memory.write()?;
-        if state.rows.len() as u64 != first
-            || state.rows.len() + prefix.len() > crate::api::MAX_RECORDS
+        if state.rows.last().is_some_and(|entry| entry.index >= first)
+            || first.saturating_add(prefix.len() as u64) > crate::api::MAX_RECORDS as u64
         {
             return Err(Error::Corrupt("unexpected projected prefix"));
         }
-        state.rows.extend_from_slice(prefix);
+        for (offset, entry) in prefix.iter().enumerate() {
+            if let Some((kind, value)) = entry {
+                state.rows.push(memory::current::Entry {
+                    index: first + offset as u64,
+                    kind: *kind,
+                    value: *value,
+                });
+            }
+        }
         Ok(())
     }
 }

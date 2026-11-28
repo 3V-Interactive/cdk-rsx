@@ -50,6 +50,17 @@ dimension. If an owner retains interpreted Wire bytes, include the relevant
 Wire and schema contract in that owner's persisted meaning.
 [Persisted interpretation inputs](../cdk-rsx/crates/cdk-rsx-store/docs/upgrades.md#contract-admission)
 
+## Pending work and history
+
+An app that retains workflows, peer messages, or a verifiable log also
+freezes the contracts those owners use to resume and replay work.
+
+| Contract | What to check |
+| --- | --- |
+| Takt definitions and execution state | Rebind supported installed definitions and route new work to the new one, or convert explicitly supported states. Preserve execution IDs and deadlines. [Workflow evolution](../cdk-rsx/crates/cdk-rsx-takt/docs/evolution.md) |
+| Reactor delivery and reader capability | Check the durable addresses, saved retry bytes, and physical callback boundary independently of the peer DTO schema. [Reactor upgrade guidance](../cdk-rsx/crates/cdk-rsx-reactor/README.md#author-bounded-replies-and-events) |
+| Rechain records and projections | Verify the same original history and certified tip across archive boundaries. Exercise older projections with actual new fields and kinds. [Record family evolution](../cdk-rsx/crates/cdk-rsx-rechain/docs/history-evolution.md) |
+
 ## What the installed upgrade checks
 
 An application has one typed Store root. Its owning child slots and child
@@ -60,8 +71,9 @@ declarations and interpretation inputs, compiler and kernel policies, and
 the selected root policies. It is a fingerprint of the storage contract.
 [Catalog implementation](../cdk-rsx/crates/cdk-rsx-store/src/catalog.rs)
 
-1. The old canister runs its upgrade checks and clean teardown. Establish
-   application and transport drain through the root's lifecycle callbacks.
+1. The old canister runs its upgrade checks and clean teardown. Use the
+   root's lifecycle callbacks to enforce its supported pending-work boundary
+   and physical callback quiescence.
    With `wasm_memory_persistence: opt keep`, the IC stages the new code and
    retains Wasm main memory along with stable memory.
    [Lifecycle and pending work](../cdk-rsx/crates/cdk-rsx-store/docs/upgrades.md#lifecycle-and-pending-work)

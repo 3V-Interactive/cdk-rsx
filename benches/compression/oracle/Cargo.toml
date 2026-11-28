@@ -11,3 +11,6 @@ upstream-lz4 = { package = "lz4_flex", version = "=0.14.0", default-features = f
 cdk-rsx = { path = "../../../cdk-rsx/crates/cdk-rsx" }
 cdk-rsx-reactor = { path = "../../../cdk-rsx/crates/cdk-rsx-reactor", features = ["tripwire"] }
 serde_json = "=1.0.154"
+
+[dev-dependencies]
+cdk-rsx-compression-lz4 = { path = "../../../cdk-rsx/crates/compression/lz4" }

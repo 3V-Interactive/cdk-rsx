@@ -138,4 +138,4 @@ Compilation checks names, carrier coverage and typed connections. Custom size
 estimators must still be pure and truthful; type checking does not prove those
 properties. Build and recovery tests remain necessary for behavior and durable
 effects. Keep workflow definition versions, memory versions and the library's
-memory version separate; see [upgrade boundaries](../../../../docs/orchestration.md#workflow-evolution-and-upgrade-boundaries).
+memory version separate. [Workflow evolution](evolution.md)

@@ -194,6 +194,38 @@ commands = [
 ]
 
 [[task]]
+id = "integration:rechain-evolution"
+suite = "integration"
+owner = "cdk-rsx-rechain"
+node_packages = ["tests/pocketic"]
+rust = true
+node = true
+pocketic = true
+timeout = 1800
+packages = ["tests/canisters/rechain-archive-reader-probe/Cargo.toml"]
+commands = [
+  ["python3", "cdk-rsx/tools/build-app.py", "--manifest-path", "tests/canisters/rechain-archive-reader-probe/Cargo.toml", "--name", "rechain-v1", "--out-dir", "{scratch}/artifacts", "--offline", "--locked"],
+  ["python3", "cdk-rsx/tools/build-app.py", "--manifest-path", "tests/canisters/rechain-archive-reader-probe/Cargo.toml", "--features", "evolution-v2", "--name", "rechain-v2", "--out-dir", "{scratch}/artifacts", "--offline", "--locked"],
+  ["node", "tests/pocketic/rechain-evolution.mjs", "{scratch}/artifacts/rechain-v1", "{scratch}/artifacts/rechain-v2", "{pocketic}", "{scratch}/results"]
+]
+
+[[task]]
+id = "integration:takt-side-by-side"
+suite = "integration"
+owner = "cdk-rsx-takt"
+node_packages = ["tests/pocketic"]
+rust = true
+node = true
+pocketic = true
+timeout = 1800
+packages = ["tests/canisters/rrt-cold-migration-probe/Cargo.toml"]
+commands = [
+  ["python3", "cdk-rsx/tools/build-app.py", "--manifest-path", "tests/canisters/rrt-cold-migration-probe/Cargo.toml", "--name", "takt-v1", "--out-dir", "{scratch}/artifacts", "--offline", "--locked"],
+  ["python3", "cdk-rsx/tools/build-app.py", "--manifest-path", "tests/canisters/rrt-cold-migration-probe/Cargo.toml", "--features", "side-by-side", "--name", "takt-successor", "--out-dir", "{scratch}/artifacts", "--offline", "--locked"],
+  ["node", "tests/pocketic/takt-side-by-side-lifecycle.mjs", "{scratch}/artifacts/takt-v1", "{scratch}/artifacts/takt-successor", "{pocketic}", "{scratch}/results"]
+]
+
+[[task]]
 id = "fuzz:smoke"
 suite = "fuzz"
 rust = true

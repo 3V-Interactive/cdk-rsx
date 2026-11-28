@@ -51,6 +51,9 @@ The release follow-up exercised the smallest SDK package set used by
 Quickstart, improved two authoring paths, and replayed the three Wire cases
 with frozen original clients. [Packaged Quickstart and fresh replays](release-replay/packaged-quickstart.md)
 
+[Release and evolution readiness](release-replay/readiness.md) records the
+no-checkout skills path and the follow-up Takt and Rechain rehearsals.
+
 ## Round 2 rebuilds
 
 The six original agents rebuilt the same app slices in fresh ignored folders

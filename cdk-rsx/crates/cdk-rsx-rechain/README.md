@@ -109,6 +109,8 @@ byte lists.
 
 To certify an HTTP page alongside history, follow the
 [composed HTTP certification recipe](docs/composed-http-certification.md).
+For new record kinds and supported old projections, see
+[record family evolution](docs/history-evolution.md).
 
 Public fingerprints do not prove payload availability or that a redaction is
 complete. Certification trees retain IC-mandated SHA-256; application hashes and

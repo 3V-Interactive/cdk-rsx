@@ -3,6 +3,7 @@
 
 mod api;
 mod projection;
+mod records;
 mod root;
 mod service;
 
@@ -23,7 +24,34 @@ fn operator() -> Result<(), String> {
 #[cdk_rsx::update]
 fn publish(value: u64) -> Result<u64, String> {
     operator()?;
-    service::publish(value)
+    service::publish(records::transfer(&records::Transfer::new(value))?)
+}
+
+#[cdk_rsx::update]
+fn publish_transfer(#[evolve] transfer: records::Transfer) -> Result<u64, String> {
+    operator()?;
+    service::publish(records::transfer(&transfer)?)
+}
+
+#[cfg(feature = "evolution-v2")]
+#[cdk_rsx::update]
+fn publish_note(value: u64) -> Result<u64, String> {
+    operator()?;
+    service::publish(records::note(value)?)
+}
+
+#[cfg(feature = "evolution-v2")]
+#[cdk_rsx::update]
+fn publish_fee(value: u64) -> Result<u64, String> {
+    operator()?;
+    service::publish(records::fee(value)?)
+}
+
+#[cfg(feature = "evolution-v2")]
+#[cdk_rsx::update]
+fn publish_invalid_transfer() -> Result<u64, String> {
+    operator()?;
+    service::publish(records::invalid_transfer())
 }
 
 #[cdk_rsx::update]
@@ -118,4 +146,17 @@ async fn scan(accept_at_most: u8) -> Result<api::Progress, String> {
 #[cdk_rsx::query]
 fn snapshot() -> Result<api::Snapshot, String> {
     service::snapshot()
+}
+
+#[cdk_rsx::query]
+fn projection_entries() -> Result<Vec<(u64, u8, u64)>, String> {
+    service::projection_entries()
+}
+
+#[cdk_rsx::query]
+fn get_tip_certificate() -> Result<Option<wire::DataCertificate>, wire::ChainError> {
+    if !matches!(&root::current().role, Role::Source(..)) {
+        return Err(wire::ChainError::ReadRejected("query the source".into()));
+    }
+    cdk_rsx_rechain::ic::get_tip_certificate(Some(0))
 }

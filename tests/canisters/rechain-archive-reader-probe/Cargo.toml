@@ -8,6 +8,9 @@ publish = false
 [lib]
 crate-type = ["cdylib", "rlib"]
 
+[features]
+evolution-v2 = []
+
 [dependencies]
 cdk-rsx.workspace = true
 cdk-rsx-collections.workspace = true
@@ -15,3 +18,4 @@ cdk-rsx-engine-nyxus.workspace = true
 cdk-rsx-reactor.workspace = true
 cdk-rsx-rechain.workspace = true
 cdk-rsx-store.workspace = true
+ic-wire = "=0.34.0"

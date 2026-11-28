@@ -1,3 +1,4 @@
+//! Cross-check the checkout codec against the independently published codec.
 use cdk_rsx_compression_lz4::block;
 
 fn input(length: usize, pattern: usize) -> Vec<u8> {
@@ -20,19 +21,28 @@ fn input(length: usize, pattern: usize) -> Vec<u8> {
 #[test]
 fn upstream_and_local_blocks_decode_each_others_output() {
     let mut lengths = (0..=40).collect::<Vec<_>>();
-    lengths.extend([255, 256, 4095, 4096, 65_534, 65_535, 65_536, 131_073, 2_000_000]);
+    lengths.extend([
+        255, 256, 4095, 4096, 65_534, 65_535, 65_536, 131_073, 2_000_000,
+    ]);
     for length in lengths {
         for pattern in 0..4 {
             let original = input(length, pattern);
             let mut local = vec![0; block::get_maximum_output_size(length)];
             let local_len = block::compress_into(&original, &mut local).unwrap();
             let mut reference = vec![0; upstream_lz4::block::get_maximum_output_size(length)];
-            let reference_len = upstream_lz4::block::compress_into(&original, &mut reference).unwrap();
+            let reference_len =
+                upstream_lz4::block::compress_into(&original, &mut reference).unwrap();
             let mut restored = vec![0; length];
-            assert_eq!(upstream_lz4::block::decompress_into(&local[..local_len], &mut restored).unwrap(), length);
+            assert_eq!(
+                upstream_lz4::block::decompress_into(&local[..local_len], &mut restored).unwrap(),
+                length
+            );
             assert_eq!(restored, original);
             restored.fill(0xa5);
-            assert_eq!(block::decompress_into(&reference[..reference_len], &mut restored).unwrap(), length);
+            assert_eq!(
+                block::decompress_into(&reference[..reference_len], &mut restored).unwrap(),
+                length
+            );
             assert_eq!(restored, original);
         }
     }

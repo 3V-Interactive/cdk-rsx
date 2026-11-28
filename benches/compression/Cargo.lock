@@ -96,6 +96,7 @@ name = "cdk-rsx-compression-oracle"
 version = "0.1.0"
 dependencies = [
  "cdk-rsx",
+ "cdk-rsx-compression-lz4",
  "cdk-rsx-reactor",
  "lz4_flex 0.14.0 (registry+https://github.com/rust-lang/crates.io-index)",
  "serde_json",
