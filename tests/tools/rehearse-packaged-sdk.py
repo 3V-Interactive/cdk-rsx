@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Package the Quickstart SDK closure and run it outside the repository."""
+"""Package an SDK dependency set and run its canister outside the repository."""
 
 import argparse
 import gzip
@@ -18,6 +18,7 @@ import tomllib
 
 ROOT = Path(__file__).resolve().parents[2]
 QUICKSTART = ROOT / "tests/canisters/quickstart"
+ASHROOT = ROOT / "tests/canisters/ashroot-probe"
 CRATES_IO = "registry+https://github.com/rust-lang/crates.io-index"
 
 
@@ -70,17 +71,25 @@ def archive_tools(output, archive_directory):
     return archive, release
 
 
-def create_app(output, release):
-    fixture = tomllib.loads((QUICKSTART / "Cargo.toml").read_text())
-    dependencies = sorted(fixture["dependencies"])
-    shutil.copytree(QUICKSTART / "src", output / "src")
+def create_app(output, release, fixture_directory, name):
+    fixture = tomllib.loads((fixture_directory / "Cargo.toml").read_text())
+    shutil.copytree(fixture_directory / "src", output / "src")
+    dependencies = []
+    for dependency, options in sorted(fixture["dependencies"].items()):
+        registry = {"version": f'={release["version"]}'}
+        registry.update({key: value for key, value in options.items() if key != "path"})
+        declaration = ", ".join(f"{key} = {json.dumps(value)}" for key, value in registry.items())
+        dependencies.append(f"{dependency} = {{ {declaration} }}\n")
+    features = fixture.get("features", {})
+    feature_declarations = "".join(f"{key} = {json.dumps(value)}\n" for key, value in features.items())
     (output / "Cargo.toml").write_text(
-        '[package]\nname = "packaged-quickstart"\nversion = "0.1.0"\n'
+        f'[package]\nname = "{name}"\nversion = "0.1.0"\n'
         f'edition = "{release["edition"]}"\nrust-version = "{release["rust-version"]}"\n'
-        'publish = false\n\n[lib]\ncrate-type = ["cdylib", "rlib"]\n\n[dependencies]\n'
-        + "".join(f'{name} = "={release["version"]}"\n' for name in dependencies)
+        'publish = false\n\n[lib]\ncrate-type = ["cdylib", "rlib"]\n'
+        + ("\n[features]\n" + feature_declarations if features else "")
+        + "\n[dependencies]\n" + "".join(dependencies)
     )
-    return dependencies
+    return sorted(fixture["dependencies"])
 
 
 def publish_set(metadata, requested):
@@ -147,7 +156,7 @@ def check_consumer(metadata, lock, checksums, vendor):
         raise ValueError(f"packaged dependencies and selected closure differ: {checksums.keys() - selected}")
 
 
-def rehearse(output, pocket_ic):
+def rehearse(output, pocket_ic, mixed_ashroot=False):
     if output.is_relative_to(ROOT):
         raise ValueError("use a fresh output directory outside the harness checkout")
     output.mkdir()
@@ -157,7 +166,12 @@ def rehearse(output, pocket_ic):
         with tarfile.open(archive, "r:gz") as bundle:
             bundle.extractall(output)
     sdk = output / f'cdk-rsx-{release["version"]}'
-    requested = create_app(app, release)
+    if mixed_ashroot:
+        requested = create_app(app, release, ASHROOT, "ashroot-probe-canister")
+        artifact_name, features = "ashroot", ["--features", "mixed"]
+    else:
+        requested = create_app(app, release, QUICKSTART, "packaged-quickstart")
+        artifact_name, features = "quickstart", []
     toolchain = tomllib.loads((sdk / "rust-toolchain.toml").read_text())["toolchain"]["channel"]
     env = dict(os.environ, RUSTUP_HOME=str(sdk / ".rustup"), RUSTUP_TOOLCHAIN=toolchain,
                CARGO_HOME=str(output / "package-home"), CARGO_TARGET_DIR=str(output / "package-target"),
@@ -205,7 +219,7 @@ def rehearse(output, pocket_ic):
     run(cargo, "generate-lockfile", "--offline", cwd=app, env=env)
     locked = tomllib.loads((app / "Cargo.lock").read_text())
     metadata = json.loads(run(cargo, "metadata", "--format-version", "1", "--offline", "--locked",
-                              cwd=app, env=env, capture=True))
+                              *features, cwd=app, env=env, capture=True))
     check_consumer(metadata, locked, checksums, vendor)
     write_json(output / "release-inputs.json", {
         "bundle": {"file": archive.name, "sha256": digest(archive)},
@@ -215,17 +229,30 @@ def rehearse(output, pocket_ic):
     })
     artifact = output / "artifacts"
     run(sys.executable, sdk / "tools/build-app.py", "--manifest-path", app / "Cargo.toml",
-        "--name", "quickstart", "--out-dir", artifact, "--offline", "--locked", cwd=app, env=env)
-    run("node", ROOT / "tests/pocketic/packaged-quickstart.mjs", f"--packaged={artifact / 'quickstart'}",
-        f"--pocket-ic={pocket_ic}", f"--result={output / 'result.json'}", cwd=ROOT)
+        "--name", artifact_name, "--out-dir", artifact, "--offline", "--locked", *features,
+        cwd=app, env=env)
+    if mixed_ashroot:
+        results = ROOT / "tests/tmp"
+        results.mkdir(exist_ok=True)
+        result = Path(tempfile.mkdtemp(prefix="packaged-ashroot-", dir=results)) / "installed"
+        host_env = dict(os.environ, CDK_RSX_WIRE_RUNTIME=str(artifact / f"{artifact_name}.wire.runtime.mjs"))
+        host_env.pop("LD_LIBRARY_PATH", None)
+        host_env.pop("LD_PRELOAD", None)
+        run("node", ROOT / "tests/pocketic/ashroot-lifecycle.mjs", f"--mixed={artifact / artifact_name}",
+            f"--pocket-ic={pocket_ic}", f"--output={result}", cwd=ROOT, env=host_env)
+        shutil.copyfile(result / "result.json", output / "result.json")
+    else:
+        run("node", ROOT / "tests/pocketic/packaged-quickstart.mjs", f"--packaged={artifact / artifact_name}",
+            f"--pocket-ic={pocket_ic}", f"--result={output / 'result.json'}", cwd=ROOT)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", required=True, type=Path, help="new directory outside the checkout")
     parser.add_argument("--pocket-ic", required=True, type=Path, help="qualified local PocketIC binary")
+    parser.add_argument("--mixed-ashroot", action="store_true", help="rehearse the mixed-engine Ashroot probe")
     args = parser.parse_args()
-    rehearse(args.output.resolve(), args.pocket_ic.resolve(strict=True))
+    rehearse(args.output.resolve(), args.pocket_ic.resolve(strict=True), args.mixed_ashroot)
 
 
 if __name__ == "__main__":
