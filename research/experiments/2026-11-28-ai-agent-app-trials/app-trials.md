@@ -66,6 +66,9 @@ The follow-up compares the six apps with the maintained benchmarks and records
 the authoring fixes and external mixed-engine Ashroot package rehearsal.
 [Authoring and release follow-up](round-2/follow-up.md)
 
+The cross-wave review records what is fixed and what each next trial should
+exercise. [Wave review](round-2/wave-review.md)
+
 ## Source baseline
 
 Inspected 28 November 2026 at unified repository commit
@@ -111,8 +114,10 @@ storyboards under `research/`.
 ## Application portfolio
 
 Every canister app starts with a canonical wasm64 build, Store where it holds
-durable state, and a generated Wire client for a typed endpoint. The table names
-each app’s additional focus. Start with one canister and add a peer when the
+durable state, and a generated IC Wire client for a typed endpoint. Use IC Wire
+for public and peer calls. Tripwire is an experimental performance path for a
+deliberate comparison. The table names each app's additional focus. Start with
+one canister and add a peer when the
 feature depends on separate authority or delivery. A small client that completes
 the user journey is enough. Use local peers, simulated payments and synthetic
 data. Keep user-facing IDs separate from internal storage handles.
@@ -120,7 +125,7 @@ data. Keep user-facing IDs separate from internal storage handles.
 | # | App and first usable feature | SDK focus | What the trial must prove |
 | --- | --- | --- | --- |
 | 1 | **Neighborhood forum.** Residents post repair questions, reply, and browse a board. Moderators close or remove discussions. | Store, Nyxus `Map`, `Set` and `SharedString` | Seed a board and perform a populated KEEP upgrade. Check that replies, permissions and bounded pagination still work, including a page with tied sort keys. |
-| 2 | **Cooperative grants DAO.** Members propose grants, vote and see which awards used the cooperative’s sandbox budget. | Ashroot on Nyxus for unique votes, Rechain reducers and certified history | Freeze eligibility at proposal opening. Reject a repeat vote and a second payout, then verify the resulting decision history independently. |
+| 2 | **Cooperative grants DAO.** Members propose grants, vote and see which awards used the cooperative’s sandbox budget. | Ashroot on Nyxus for unique votes, Rechain reducers and verifiable history | Freeze eligibility at proposal opening. Reject a repeat vote and a second payout, then verify the resulting decision history independently. |
 | 3 | **Used-equipment marketplace.** Buyers reserve a listing, pay with a mock ledger, and track or cancel an order. | Takt JSON and generator, Reactor, Nyxus workflow and delivery state, bounded Wire peers | Have the ledger commit but withhold the result. Keep the order pending and settle the original attempt from its receipt without a second debit or sale. |
 | 4 | **Rental maintenance desk.** Tenants submit work orders. Managers assign contractors and filter jobs by property, status and due date. | Ashroot on Hylix, composite indexes, `Restrict` and `SetNull` relationships | Removing a contractor clears optional assignments. A property with attached work orders is protected. Verify both integrity rules and queries after KEEP. |
 | 5 | **Community tool library.** Staff issue and return tools and browse availability by branch. | Minima `SlotArena` and `BitmapSet`, Nyxus-owned descriptors | Return a loan, issue a new one that reuses the slot, and reject a delayed duplicate return. After KEEP the live checkout still agrees with the availability index. |
@@ -136,7 +141,7 @@ data. Keep user-facing IDs separate from internal storage handles.
 | 15 | **Courier dispatch network.** A central dispatcher sends pickup jobs to depot peers and shows delivery progress. | Standalone Reactor ordered queues, prefix ACKs, exact retries and shared permits | Inject partial acceptance and a lost ACK. Verify FIFO within the configured route, duplicate handling, eventual permit recovery under known completions, and progress for a quiet depot under competing load. |
 | 16 | **Public purchasing archive.** Residents search municipal awards while a separate indexer builds a searchable view from history. | Rechain certified log, archive transfer and Reader, Reactor permits | Replay through an archive redirect. Stop after accepting a prefix and restart the indexer from its saved cursor. Compare the exact projected rows and reject an invalid chain or prefix. |
 | 17 | **Utility outage status page.** Operators publish outage updates and resolutions, while subscribers browse public history. | Rechain record hooks, certified tips and composed HTTP certification | Append an update with an internal note omitted from the public record. Verify the HTTP response and the history against the composed root, including after restoration. |
-| 18 | **Field sensor batch upload.** Registered stations submit batches and operators spot missing readings. | Synchronous Tripwire header-first and nested list reads for ingest, Wire for status | Use the explicit Rust builder, reject an unauthorized station before opening readings, and exercise the largest supported valid batch and a malformed nested frame. |
+| 18 | **Field sensor batch upload.** Registered stations submit batches and operators spot missing readings. | IC Wire baseline and an experimental Tripwire comparison for synchronous header-first ingest | Keep status on IC Wire. Compare equivalent accepted and rejected work and exercise the largest valid batch and malformed inputs. In the Tripwire variant, use the explicit Rust builder and reject an unauthorized station before opening readings. |
 | 19 | **Product recall registry.** Manufacturers publish text bulletins and searchable affected serial numbers. | Ashroot with Hylix bulletins and Minima fixed-width serials under one stable-memory authority | Start with Nyxus serial rows and explicitly recode them to Minima on a populated upgrade. Preserve matches and verify that a failing conversion restores V1. Plan shared stable authority from V1. |
 | 20 | **Event permit portal.** An applicant submits a request. Independent reviewers decide in parallel and the applicant can supply missing evidence. | Takt `Parallel`, `AwaitEvent` and `Wait`, Nyxus typed progress and generated bindings | Deliver approvals out of order and repeat a document event. Verify a single terminal outcome and a deadline path. Use a separate local-wait case if exercising cold workflow migration. |
 
@@ -270,7 +275,11 @@ client tooling that an external app author needs to discover. Check these
 against local manifests where possible. Keep packaging readiness separate
 from app correctness and from the release decision.
 
-## Shared setup and packaging findings
+## Wave 1 setup and packaging findings
+
+The observations below describe the first-wave source. The later local
+rehearsals verify updated metadata and the packaged Quickstart and Ashroot
+closures. [Release follow-up](round-2/follow-up.md#local-package-rehearsal)
 
 - The first offline app lock attempts found older Wire releases in the warmed
   dependency cache. Fetching dependencies into each private cache resolved

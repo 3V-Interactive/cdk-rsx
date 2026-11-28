@@ -18,9 +18,17 @@ sparse request and reply tuples. The SDK decodes the request before calling
 your Rust function and encodes the returned value. Its generated TypeScript
 client handles the same framing.
 
-From the first release, derive the upstream `Wire` on the DTOs you intend to
-evolve. Mark each such argument with `#[evolve]` and use `evolve_reply` for an
-automatically encoded evolving return value. Ordinary SDK `WireType` DTOs
+From the first release, use `#[derive(ic_wire::Wire)]` on the DTOs you intend
+to evolve. Add the same exact IC Wire version the SDK uses to your app's
+`[dependencies]`.
+
+```toml
+ic-wire = "=0.34.0"
+```
+
+Cargo resolves one `ic-wire` package that the app and SDK share. Mark each
+evolving argument with `#[evolve]` and use `evolve_reply` for an automatically
+encoded evolving return value. Ordinary SDK `WireType` DTOs
 keep their fixed Serde layout inside those method tuples. Use
 `cdk_rsx::wire::evolve::Fixed<T>` to preserve the ordinary Serde layout of a
 field inside an evolving DTO. For example, a field
@@ -28,14 +36,12 @@ field inside an evolving DTO. For example, a field
 values `Fixed(None)` or `Fixed(Some(refusal))`.
 
 ```rust
-#[derive(cdk_rsx::wire::upstream::Wire)]
-#[wire(crate = "cdk_rsx::wire::upstream")]
+#[derive(ic_wire::Wire)]
 struct GetPost {
     post_id: u64,
 }
 
-#[derive(cdk_rsx::wire::upstream::Wire)]
-#[wire(crate = "cdk_rsx::wire::upstream")]
+#[derive(ic_wire::Wire)]
 struct GetPostReply {
     found: bool,
 }
@@ -48,6 +54,12 @@ fn get_post(#[evolve] request: GetPost) -> GetPostReply {
 }
 ```
 
+If the app gets IC Wire through the SDK alone, use
+`#[derive(cdk_rsx::wire::upstream::Wire)]` with
+`#[wire(crate = "::cdk_rsx::wire::upstream")]`. The string gives the upstream
+derive a Rust path to the SDK's reexport of the same crate. The derive
+otherwise emits paths under `::ic_wire`, which a direct dependency supplies.
+
 The derive writes an extension block from V1 even when the types have only
 core fields. Switching an existing fixed DTO to this layout changes its
 bytes. Coordinate that switch with its callers before relying on independent
@@ -59,16 +71,14 @@ Edit the original declarations in place. Keep the method name, mode, and
 parameter types stable. In V2, add one tagged field to each type.
 
 ```rust
-#[derive(cdk_rsx::wire::upstream::Wire)]
-#[wire(crate = "cdk_rsx::wire::upstream")]
+#[derive(ic_wire::Wire)]
 struct GetPost {
     post_id: u64,
     #[wire(id = 1)]
     include_comment_count: Option<bool>,
 }
 
-#[derive(cdk_rsx::wire::upstream::Wire)]
-#[wire(crate = "cdk_rsx::wire::upstream")]
+#[derive(ic_wire::Wire)]
 struct GetPostReply {
     found: bool,
     #[wire(id = 1)]
@@ -96,8 +106,7 @@ tagged slot. The ID is its one-based position in the full tuple. This V2
 appends a slot to the V1 `Page(u32, bool)`.
 
 ```rust
-#[derive(cdk_rsx::wire::upstream::Wire)]
-#[wire(crate = "cdk_rsx::wire::upstream")]
+#[derive(ic_wire::Wire)]
 struct Page(u32, bool, #[wire(id = 3)] Option<u16>);
 ```
 
