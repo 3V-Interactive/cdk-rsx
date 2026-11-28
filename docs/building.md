@@ -160,12 +160,7 @@ and path remappings. Unqualified changes to that class reject KEEP. Build
 upgrade and diagnostic images with the same profile and debug options unless
 their exact implementation fingerprints have been explicitly
 [qualified under the same persistence contract](compatibility.md).
-Establish the release baseline in a pinned environment with stable real paths
-for the app, SDK, compiler sources, Cargo home and target. Use fresh artifact
-directories. Moving only the Cargo home and target paths can change the
-compiler class even when the source and Wire descriptor match. Compare the
-effective `compiler/<target>` entries in both `.policies.json` receipts when
-preflighting a KEEP upgrade.
+[Build paths and KEEP diagnosis](../cdk-rsx/crates/cdk-rsx/docs/consumer.md#build-a-supported-keep-candidate) ·
 [Installed build-root control](../research/experiments/2026-11-28-ai-agent-app-trials/round-3/build-roots.md)
 
 `--debug-artifacts` changes the raw class even though deployed debug sections

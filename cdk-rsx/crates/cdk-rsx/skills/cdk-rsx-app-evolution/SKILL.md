@@ -33,10 +33,11 @@ directories. The same files are under `crates/` in the SDK release bundle.
    evolution guide directly. Use `cdk-rsx-rechain-evolution` for history
    changes or the Rechain history evolution guide directly. Rehearse saved
    archive routing and both certification branches when the app uses them.
-3. On a supported KEEP path, populate the exact baseline locally. Test
-   retained state, the changed behavior and a fresh write. Exercise a
-   rejection or rollback for memory changes. Run the original client on
-   actual replies containing any new optional fields.
+3. Before freezing the baseline, test the largest legal request and reply
+   using the Wire guide. On a supported KEEP path, populate the exact baseline
+   locally. Test retained state, the changed behavior and a fresh write.
+   Exercise a rejection or rollback for memory changes. Run the original
+   client on actual replies containing any new optional fields.
 
 When delegating a rehearsal, name the supported baseline and the contracts
 under test. Keep production obligations within that rehearsal. Record the

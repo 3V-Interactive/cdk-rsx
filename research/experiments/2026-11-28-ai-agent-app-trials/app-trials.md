@@ -97,6 +97,14 @@ and working notes. The recorded scope covers daily metrics, branch inventory,
 depot dispatch, purchasing history, outage status, and sensor ingestion.
 [Wave 3 reports](wave-3/overview.md)
 
+## Wave 4 release consumption and evolution apps
+
+Six fresh agents built the remaining product recall registry and permit portal,
+plus new implementations of the forum, grants DAO, courier dispatch, and outage
+status briefs. The wave exercised the release bundle, Takt continuation, Rechain
+record-family evolution, standalone Reactor delivery, and composed certification.
+[Wave 4 app reports and guide changes](wave-4/overview.md)
+
 ## Source baseline
 
 Inspected 28 November 2026 at unified repository commit
