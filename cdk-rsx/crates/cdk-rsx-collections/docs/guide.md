@@ -150,6 +150,29 @@ owners and payload share one allocation, and final retirement rejects live
 guards. [Upgrades](../../cdk-rsx-store/docs/upgrades.md#convert-within-each-owner) owns named `OwnedRecord`
 and consuming map transforms.
 
+### Resume a bounded blob upload
+
+Keep the editor and published `Blob` in the owner's versioned Hylix record.
+An optional draft holds a fresh upload ID, declared length, next offset and
+`hylix::Vec<Blob>` of accepted parts. Bound the total length so publication
+fits in one update. Authorize the editor before every write and check the
+upload ID on writes to an existing draft.
+
+1. In the bounded Wire chunk endpoint, require the exact next offset and a
+   nonempty part of length `min(part_limit, remaining)`. Append with
+   `Blob::from_slice` and advance the offset in the same write frame.
+2. After KEEP, the root reopens the arena and binds the existing owner.
+   Read the saved offset and resume with the same upload ID.
+3. When all bytes are present, build the final blob with `Blob::from_reader`.
+   Use one part-sized scratch buffer and fill it from the corresponding draft
+   part with `Blob::read_range`. Publish with `hylix::replace`, which retires
+   the previous blob, and retire the draft and its parts with
+   `hylix::retire(draft.take())` in the same write frame. Cancel retires only
+   the draft.
+
+[Provider format and reopen](../../../../tests/canisters/hylix-probe/src/root/mod.rs) ·
+[Installed archive trial](../../../../research/experiments/2026-11-28-ai-agent-app-trials/round-2/xx6-archive.md)
+
 ## Minima
 
 [Minima](../../cdk-rsx-collections-minima/docs/guide.md) keeps scalar control and move-only descriptors in rooted

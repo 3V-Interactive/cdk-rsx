@@ -52,10 +52,11 @@ cdk_rsx_ashroot::table! {
 An owning Nyxus row can instead derive `NyxusData`; Hylix owning rows use their
 real scoped constructors. Neither kind needs `Clone`. `projection!` captures its
 inline body; its dependencies capture external helpers and configuration.
-`table!` also accepts an optional `validate: |row| ...` returning
-`cdk_rsx_ashroot::Result<()>`. It emits the ordinary candidate-validation method and
-captures the inline body in the selected table policy alongside the supplied
-policy. External helpers and configuration still belong in that supplied policy.
+Write the `table!` fields in the order shown, with `backend` before `position`.
+An optional `validate: |row| ...` after `policy` returns
+`cdk_rsx_ashroot::Result<()>`. The macro emits the candidate-validation method
+and captures the inline body alongside the supplied table policy. External
+helpers and configuration still belong in that supplied policy.
 `record!` preserves ordinary field attributes, including Serde/Wire annotations.
 Conditional `cfg`/`cfg_attr` fields reject at compilation; use an ordinary struct
 with explicit engine implementations for conditional persisted layouts.
@@ -142,7 +143,10 @@ The helper retains the SDK's complete physical/ownership certificates. Its
 internal generic parameters normalize child projections for the pinned
 reflection compiler; callers use ordinary `Memory`,
 `Actor<Memory>`, the owner-private module `KEY` and named attachment fields. It
-also accepts ordinary SDK module memory markers in the same child group.
+also accepts ordinary SDK module memory markers in the same child group. Use
+it at each ancestor with named slots when an attached child contains an Ashroot
+database. This includes the application root when the database is nested in
+another domain's memory.
 When the database is the domain's entire persistent state, attach that opaque
 database directly; an extra empty persistent wrapper adds no useful ownership.
 

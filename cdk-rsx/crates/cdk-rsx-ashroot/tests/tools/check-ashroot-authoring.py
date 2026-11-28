@@ -197,6 +197,14 @@ CASES = [
     {"name": "record_conditional_field_attribute", "extra": r'''
         cdk_rsx_ashroot::record! { struct Conditional { #[cfg_attr(all(), cfg(any()))] hidden:u64, visible:u64 } }
         ''', "codes": [], "pattern": r"record! does not support field cfg or cfg_attr"},
+    {"name": "table_field_order", "extra": r'''
+        cdk_rsx_ashroot::table! {
+            unsafe Unordered {
+                key: u64, row: Row, position: I0, backend: Nyxus,
+                indexes: cdk_rsx_ashroot::list![], policy: POLICY,
+            }
+        }
+        ''', "codes": [], "pattern": r"table! expects key, row, backend, position, indexes, policy"},
     {"name": "query_cannot_write", "body": r'''
         actor.read(|scope, _| {
             db.insert::<Source>(scope, 1, Row { score: 7, parent: 0, has_parent: false }).unwrap();
