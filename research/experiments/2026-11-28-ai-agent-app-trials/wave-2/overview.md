@@ -78,6 +78,10 @@ and host runner passed with a shorter private PocketIC state path. The replay
 recipe records the working setting and the observed startup symptom.
 [Component dependency explorer](xx12-component-dependency-explorer.md)
 
+The follow-up reproduced the Unix socket bind failure and narrowed the
+Minima error to native code generation with the app's tuple-valued map.
+[Issue triage and controls](handling.md)
+
 ## Standalone creation skill check
 
 Copied the maintained Quickstart source into a new standalone Cargo package
