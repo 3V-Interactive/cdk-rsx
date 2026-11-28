@@ -14,14 +14,14 @@ hylix = ["dep:cdk-rsx-engine-hylix"]
 minima = ["dep:cdk-rsx-engine-minima", "dep:cdk-rsx-collections-minima"]
 
 [dependencies]
-cdk-rsx-store = { path = "../cdk-rsx-store" }
-cdk-rsx-collections = { path = "../cdk-rsx-collections" }
-cdk-rsx-engine-nyxus = { path = "../cdk-rsx-engine-nyxus" }
-cdk-rsx-memory-abi = { path = "../cdk-rsx-memory-abi" }
-cdk-rsx-source-policy = { path = "../cdk-rsx-source-policy" }
-cdk-rsx-engine-hylix = { path = "../cdk-rsx-engine-hylix", optional = true }
-cdk-rsx-engine-minima = { path = "../cdk-rsx-engine-minima", optional = true }
-cdk-rsx-collections-minima = { path = "../cdk-rsx-collections-minima", optional = true }
+cdk-rsx-store.workspace = true
+cdk-rsx-collections.workspace = true
+cdk-rsx-engine-nyxus.workspace = true
+cdk-rsx-memory-abi.workspace = true
+cdk-rsx-source-policy = { version = "=0.1.0", path = "../cdk-rsx-source-policy" }
+cdk-rsx-engine-hylix = { version = "=0.1.0", path = "../cdk-rsx-engine-hylix", optional = true }
+cdk-rsx-engine-minima = { version = "=0.1.0", path = "../cdk-rsx-engine-minima", optional = true }
+cdk-rsx-collections-minima = { version = "=0.1.0", path = "../cdk-rsx-collections-minima", optional = true }
 
 [dev-dependencies]
 cdk-rsx-platform = { path = "../cdk-rsx-platform" }

@@ -62,6 +62,10 @@ upgrade across two Python hash seeds. The round-two reports capture the
 remaining authoring friction, skill inputs, and exact evidence for each lane.
 [Round 2 results and controls](round-2/overview.md)
 
+The follow-up compares the six apps with the maintained benchmarks and records
+the authoring fixes and external mixed-engine Ashroot package rehearsal.
+[Authoring and release follow-up](round-2/follow-up.md)
+
 ## Source baseline
 
 Inspected 28 November 2026 at unified repository commit
@@ -158,6 +162,27 @@ Give the agent a route from each target to its owning guide.
 [Reactor](../../../cdk-rsx/crates/cdk-rsx-reactor/README.md) ·
 [Rechain](../../../cdk-rsx/crates/cdk-rsx-rechain/README.md) ·
 [Takt](../../../cdk-rsx/crates/cdk-rsx-takt/docs/authoring.md)
+
+## Reference apps and conventions
+
+Give each agent the governing convention and a maintained canister that shows
+the relevant SDK pattern. Start with Quickstart for a declarative root,
+`module_memory!` for named child slots, private owner `memory/vN.rs` files,
+and public endpoints that delegate to domain methods. Pin exact child versions
+and keep the rules that interpret retained state in the owning version.
+[Store conventions](../../../cdk-rsx/crates/cdk-rsx-store/docs/authoring.md) ·
+[Quickstart](../../../tests/canisters/quickstart/README.md)
+
+| App pattern | Reference to copy |
+| --- | --- |
+| Managed tables and relationships | Use the Ashroot conventions for domain-local schemas, opaque database ownership and bounded writes. The mixed probe shows composition. The overhead benchmark shows explicit source policies and versioned table sets. [Ashroot conventions](../../../cdk-rsx/crates/cdk-rsx-ashroot/docs/convention.md) · [Mixed probe](../../../tests/canisters/ashroot-probe/README.md) · [Overhead benchmark](../../../benches/ashroot-overhead/src/domain/checked/memory/v1.rs) |
+| Durable workflows and history | Use Heavy16's workflow registration, versioned ledger and separation of business effects from delivery. The smaller Chat and Rechain fixtures isolate one path. [Heavy16 source layout](../../../benches/rrt/README.md#source-layout-and-native-checks) · [Chat](../../../tests/canisters/rrt-chat/README.md) · [Basic Rechain](../../../tests/canisters/rrt-rechain-basic/README.md) |
+| Minima and Hylix ownership | Use the Minima benchmark's single stable provider and retained descriptors, or the Hylix probe's arena reopening and retirement. Use the shared authority fixture where the app needs both. [Minima root](../../../benches/minima/src/root/mod.rs) · [Hylix probe](../../../tests/canisters/hylix-probe/README.md) · [Mixed engine fixture](../../../tests/canisters/engine-composition-probe/README.md) |
+
+Take the ownership and verification patterns into the app. Keep load generation,
+profiling and generated scale matrices in their benchmark harnesses. In the trial
+notes, name a relevant SDK capability that the slice omits, why it was omitted,
+and what evidence would justify using it later.
 
 ## Trial method
 

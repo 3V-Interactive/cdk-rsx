@@ -6,12 +6,13 @@ version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
+description = "Fixed-width persistent collections for the Minima storage engine"
 
 [dependencies]
-cdk-rsx-graph = { path = "../cdk-rsx-graph" }
-cdk-rsx-engine-minima = { path = "../cdk-rsx-engine-minima" }
-cdk-rsx-engine-nyxus = { path = "../cdk-rsx-engine-nyxus" }
-cdk-rsx-source-policy = { path = "../cdk-rsx-source-policy" }
+cdk-rsx-graph = { version = "=0.1.0", path = "../cdk-rsx-graph" }
+cdk-rsx-engine-minima = { version = "=0.1.0", path = "../cdk-rsx-engine-minima" }
+cdk-rsx-engine-nyxus.workspace = true
+cdk-rsx-source-policy = { version = "=0.1.0", path = "../cdk-rsx-source-policy" }
 
 [dev-dependencies]
 cdk-rsx-graph-nyxus = { path = "../cdk-rsx-graph-nyxus" }
