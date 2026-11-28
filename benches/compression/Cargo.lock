@@ -393,8 +393,9 @@ dependencies = [
 
 [[package]]
 name = "ic-wire"
-version = "0.31.1"
-source = "git+https://github.com/dragginzgame/ic-wire.git?rev=e3cb620dec0e74e5f57c459fb343c911a6f71a6b#e3cb620dec0e74e5f57c459fb343c911a6f71a6b"
+version = "0.34.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "44d006cdf1ce2779bd5643d9febb42164061e6aa066dc44ffb08d8d8800bec74"
 dependencies = [
  "bytemuck",
  "ic-wire-derive",
@@ -406,8 +407,9 @@ dependencies = [
 
 [[package]]
 name = "ic-wire-derive"
-version = "0.31.1"
-source = "git+https://github.com/dragginzgame/ic-wire.git?rev=e3cb620dec0e74e5f57c459fb343c911a6f71a6b#e3cb620dec0e74e5f57c459fb343c911a6f71a6b"
+version = "0.34.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "addc9e28e21dca2dabda96b93ec39d8fcebc38c4b37524b6a4949e7827573bb1"
 dependencies = [
  "proc-macro2",
  "quote",

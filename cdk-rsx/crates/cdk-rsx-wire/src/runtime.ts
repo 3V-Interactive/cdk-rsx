@@ -26,7 +26,7 @@ function graph(schema: Schema, types: Types) {
     if (--remaining < 0 || depth > 64) return fail('value');
     dataObject(value,['k']);
     if (!value || typeof value !== 'object' || Array.isArray(value) || !kinds.has(value.k)) return fail('value');
-    for (const key of ['min','max','check','required','nonzero']) if (key in value && !own(value,key)) return fail('value');
+    for (const key of ['min','max','check','required','nonzero','fixed']) if (key in value && !own(value,key)) return fail('value');
     const known = found.get(value);
     if (known) return known;
     const node: Node = {schema: value, children: [], parents: new Set(), domain: ['principal','nat','int','packed-i16'].includes(value.k)};
@@ -100,7 +100,7 @@ function lowered(root: Node, found: WeakMap<object, Node>, references: Set<strin
     // Checks on projected containers belong to semantic values, not their
     // structural byte representation. The projection invokes them exactly once.
     const value: Schema = {k:s.k}; copies.set(node, value);
-    for (const key of ['bits','min','max','word','name','required','nonzero']) if (own(s,key)) value[key] = s[key];
+    for (const key of ['bits','min','max','word','name','required','nonzero','fixed']) if (own(s,key)) value[key] = s[key];
     const child = (index: number) => lower(node.children[index]!);
     const members = (key: string, start: number) => s[key].map((field: Schema, index: number) =>
       ({...field,value:child(start + index)}));
