@@ -51,6 +51,17 @@ The release follow-up exercised the smallest SDK package set used by
 Quickstart, improved two authoring paths, and replayed the three Wire cases
 with frozen original clients. [Packaged Quickstart and fresh replays](release-replay/packaged-quickstart.md)
 
+## Round 2 rebuilds
+
+The six original agents rebuilt the same app slices in fresh ignored folders
+against the release follow-up commit. All six passed on PocketIC, including
+the forum, maintenance desk, and archive checks with both V1 and V2 clients.
+Three lanes reproduced an intermittent KEEP rejection tied to the order of
+equal-length path remaps. The builder fix passed a separate populated
+upgrade across two Python hash seeds. The round-two reports capture the
+remaining authoring friction, skill inputs, and exact evidence for each lane.
+[Round 2 results and controls](round-2/overview.md)
+
 ## Source baseline
 
 Inspected 28 November 2026 at unified repository commit

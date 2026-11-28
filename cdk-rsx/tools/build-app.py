@@ -358,10 +358,10 @@ def archive_sources(sources):
 
 def source_remappings(metadata, cargo_home, target, rust_sources):
     """Give every local Cargo source a stable path without changing known roots."""
-    remappings = sorted({
+    remappings = list({
         (str(SDK.resolve()), "/icrustmem"), (str(Path(cargo_home).resolve()), "/cargo"),
         (str(Path(target).resolve()), "/build"), (str(Path(rust_sources).resolve()), "/rust-src"),
-    }, key=lambda pair: len(pair[0]))
+    })
 
     def covered(path, roots):
         return any(path.is_relative_to(root) for root, _ in roots)
@@ -382,7 +382,9 @@ def source_remappings(metadata, cargo_home, target, rust_sources):
         if previous != str(directory):
             raise ValueError(f"local package path mapping {logical} is ambiguous: {previous}, {directory}")
     remappings.extend((physical, logical) for logical, physical in sorted(local.items()))
-    return sorted(remappings, key=lambda pair: len(pair[0]))
+    # Prefix length controls precedence. Unrelated equal-length prefixes need
+    # a stable order too because the ABI class hashes the complete Rust flags.
+    return sorted(remappings, key=lambda pair: (len(pair[0]), pair[1], pair[0]))
 
 
 def debug_source_archive(sources, generated_directories, remappings, installed_sha256):

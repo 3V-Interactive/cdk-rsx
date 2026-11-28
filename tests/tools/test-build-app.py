@@ -994,6 +994,28 @@ class BuildTests(unittest.TestCase):
 
 
 class CliTests(unittest.TestCase):
+    def test_equal_length_remappings_are_stable_across_hash_seeds(self):
+        probe = """
+import json
+from pathlib import Path
+import runpy
+import sys
+
+remap = runpy.run_path(sys.argv[1])["source_remappings"]
+remap.__globals__["SDK"] = Path("/remap-test/sdk-source")
+metadata = {"workspace_root": "/remap-test/application", "packages": []}
+print(json.dumps(remap(metadata, "/remap-test/cargo-home", "/remap-test/build", "/remap-test/rust/src")))
+"""
+        expected = ["/build", "/rust-src", "/cargo", "/icrustmem", "/workspace"]
+        for seed in ("0", "1", "4", "8"):
+            with self.subTest(seed=seed):
+                output = subprocess.check_output(
+                    [sys.executable, "-c", probe, SPEC.origin],
+                    env=dict(os.environ, PYTHONHASHSEED=seed),
+                    text=True,
+                )
+                self.assertEqual([logical for _, logical in json.loads(output)], expected)
+
     def test_cli_preserves_repeated_feature_arguments_and_switches(self):
         argv = ["build-app.py", "--manifest-path", "app space/Cargo.toml", "--out-dir", "output space",
                 "-p", "hyphenated-app", "-F", "one,two", "--features", "three four",
