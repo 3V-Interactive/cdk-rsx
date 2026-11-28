@@ -80,7 +80,11 @@ recipe records the working setting and the observed startup symptom.
 
 The follow-up reproduced the Unix socket bind failure and narrowed the
 Minima error to native code generation with the app's tuple-valued map.
-[Issue triage and controls](handling.md)
+A standard-library-only program then isolated the compiler's reflection
+failure. The harness, Wire and cursor changes have separate checks.
+[Issue triage and controls](handling.md) ·
+[Compiler reproduction](codegen-reduction.md) ·
+[Fix qualification](qualification.md)
 
 ## Standalone creation skill check
 
