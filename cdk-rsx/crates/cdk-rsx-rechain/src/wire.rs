@@ -75,7 +75,11 @@ pub fn format() -> Format {
 pub enum Tip {
     Empty,
     Unrecorded,
-    Tip { index: Nat, hash: Vec<u8> },
+    Tip {
+        index: Nat,
+        #[serde(with = "cdk_rsx::wire::bytes")]
+        hash: Vec<u8>,
+    },
 }
 #[derive(Clone, Debug, cdk_rsx::WireType, serde::Deserialize, serde::Serialize)]
 pub struct CertifiedTip {
@@ -84,7 +88,9 @@ pub struct CertifiedTip {
 }
 #[derive(Clone, Debug, cdk_rsx::WireType, serde::Deserialize, serde::Serialize)]
 pub struct DataCertificate {
+    #[serde(with = "cdk_rsx::wire::bytes")]
     pub certificate: Vec<u8>,
+    #[serde(with = "cdk_rsx::wire::bytes")]
     pub hash_tree: Vec<u8>,
     pub tips: Vec<CertifiedTip>,
 }

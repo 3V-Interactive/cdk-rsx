@@ -103,6 +103,10 @@ on install and restore. Reactor drives deferred publication and clears its
 timers on drained shutdown. [Basic Rechain startup](../../../tests/canisters/rrt-rechain-basic/src/lib.rs#L77) ·
 [Root lifecycle](../../../tests/canisters/rrt-rechain-basic/src/root/mod.rs#L187)
 
+Generated IC Wire clients expose the query's certificate, CBOR witness and tip
+hash as `Uint8Array`. Earlier generated clients can still decode the reply as
+byte lists.
+
 Public fingerprints do not prove payload availability or that a redaction is
 complete. Certification trees retain IC-mandated SHA-256; application hashes and
 replay identities use BLAKE3. See [composition](../../../docs/orchestration.md#composed-certification),
