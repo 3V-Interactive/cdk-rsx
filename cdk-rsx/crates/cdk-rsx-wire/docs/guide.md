@@ -1,8 +1,9 @@
 # Bounded Wire interfaces
 
-Ordinary `#[cdk_rsx::update]` and `#[cdk_rsx::query]` endpoints use one
-evolving Serde/Postcard message format through `cdk-rsx-wire` and its pinned
-[IC Wire release](https://crates.io/crates/ic-wire). Fixed IC protocols
+Use IC Wire for ordinary application and peer protocols. The SDK's
+`#[cdk_rsx::update]` and `#[cdk_rsx::query]` endpoints use the Serde/Postcard
+format from [IC Wire 0.34.0](https://crates.io/crates/ic-wire/0.34.0)
+through `cdk-rsx-wire`. Fixed IC protocols
 such as management calls, HTTP transforms and HTTP gateway envelopes use their
 IC-specified Candid contracts.
 ```rust,ignore
@@ -224,9 +225,9 @@ Custom validators remain trusted consumer code.
 
 ## Explicit controlled frames
 
-[Tripwire](../../cdk-rsx-tripwire/docs/guide.md) is a separate explicit endpoint format for fixed areas
-and lazy IC argument reads. Choose it when admission checks or processing should
-access only selected parts of a large message. It does not use Wire decoding.
+[Tripwire](../../cdk-rsx-tripwire/docs/guide.md) is an experimental opt-in
+performance format for fixed areas and lazy IC argument reads. Use it in
+explicit performance experiments that read selected parts of a large message.
 
 `wire::encode`/`decode` are unframed and accept explicit `Limits`.
 `encode_request`/`decode_request` and response counterparts add/check the existing

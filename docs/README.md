@@ -15,7 +15,7 @@ compression libraries.
 | Store exact relationships | [Graph guide](../cdk-rsx/crates/cdk-rsx-graph/docs/guide.md) |
 | Maintain tables, indexes and foreign keys | [Ashroot](../cdk-rsx/crates/cdk-rsx-ashroot/README.md) |
 | Compose delivery, history and workflows | [Orchestration](orchestration.md), [Takt authoring](../cdk-rsx/crates/cdk-rsx-takt/docs/authoring.md) |
-| Define bounded public and peer messages | [Wire](../cdk-rsx/crates/cdk-rsx-wire/docs/guide.md), [Tripwire](../cdk-rsx/crates/cdk-rsx-tripwire/docs/guide.md) |
+| Define bounded public and peer messages | [IC Wire, the recommended default](../cdk-rsx/crates/cdk-rsx-wire/docs/guide.md) |
 | Evolve a Wire interface across releases | [Wire evolution](../cdk-rsx/crates/cdk-rsx-wire/docs/evolution.md) |
 | Choose cryptographic or compression primitives | [Crypto](../cdk-rsx/crates/crypto/README.md), [compression](../cdk-rsx/crates/compression/README.md) |
 | Understand memory and method entry | [Runtime memory](runtime-memory.md), [call path](initpath.md) |

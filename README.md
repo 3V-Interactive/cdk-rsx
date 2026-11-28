@@ -38,8 +38,8 @@ crates.
 | [Reactor](cdk-rsx/crates/cdk-rsx-reactor/README.md) | Durable ordered delivery and fair scheduling. Tracks response addresses, callback permits and exact retry bytes. |
 | [Rechain](cdk-rsx/crates/cdk-rsx-rechain/README.md) | Typed reducers and certified, replayable history. Includes bounded reading and archive-transfer primitives. |
 | [Takt](cdk-rsx/crates/cdk-rsx-takt/README.md) | Typed workflow execution with durable progress and call accounting. Its [generator](cdk-rsx/crates/cdk-rsx-takt-generator/README.md) turns workflow JSON into Rust bindings. |
-| [Wire](cdk-rsx/crates/cdk-rsx-wire/README.md) | Bounded application and peer message contracts. Supplies SDK types and client integration around IC Wire. |
-| [Tripwire](cdk-rsx/crates/cdk-rsx-tripwire/README.md) | Explicit header-first endpoints with selective field reads. Generates borrowed builders for its scoped transport contract. |
+| [IC Wire](cdk-rsx/crates/cdk-rsx-wire/README.md) | Default and recommended format for bounded application and peer messages. The SDK supplies types and generated clients. |
+| [Tripwire](cdk-rsx/crates/cdk-rsx-tripwire/README.md) | Experimental performance format for explicit header-first endpoints with selective field reads and borrowed builders. |
 | [Crypto](cdk-rsx/crates/crypto/README.md) | Grouped cryptographic primitives and protocol compositions with explicit inputs. Each family documents its formats, upstream provenance and experimental limits. |
 | [Compression](cdk-rsx/crates/compression/README.md) | Reusable LZ4 block compression and checked decompression. Algorithms use borrowed input and caller-owned output without IC dependencies. |
 

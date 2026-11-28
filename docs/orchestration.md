@@ -31,13 +31,14 @@ are under [canister/src/workflows](../benches/rrt/canister/src/workflows).
 probes are standalone test fixtures; generic host support belongs to
 [tests/pocketic](../tests/pocketic/README.md).
 
-By default, public application endpoints and internal messages use the shared Wire contracts.
-RRT also offers an explicit compiled Tripwire transport (`tripwire`) and the
-Fourcans workload contracts (`tripwire-workload`). Reactor's optional
-`tripwire_codec` module provides the bounded value-message traits, scalar frames
-and principal helpers used by Takt, Rechain and applications. Its
+Use IC Wire by default for public application endpoints and internal messages.
+RRT also offers an experimental Tripwire transport (`tripwire`) and the
+Fourcans workload contracts (`tripwire-workload`) for performance studies.
+Reactor's optional `tripwire_codec` module provides the bounded value-message
+traits, scalar frames and principal helpers used by Takt, Rechain and
+applications. Its
 `tripwire-workload` feature is independent of Reactor's `tripwire` transport
-feature. Wire remains the default.
+feature.
 Build all communicating peers with the same contracts. This prototype mode is
 fresh-install only: there is no old queue/history decoder, and a physical memory
 signature does not infer the meaning of arbitrary saved byte buffers. Resolve

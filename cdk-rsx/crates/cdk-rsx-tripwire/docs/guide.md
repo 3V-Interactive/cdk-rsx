@@ -1,6 +1,7 @@
 # Tripwire
 
-Tripwire is the SDK's explicit compact positional message format. An endpoint
+Tripwire is an opt-in experimental performance format. Use [IC Wire](../../cdk-rsx-wire/docs/guide.md)
+for ordinary application and peer protocols. A Tripwire endpoint
 loads a small compiled fixed area and accesses named fields; large payloads stay
 in the IC's argument storage until requested. It uses fixed-width values and
 cumulative payload boundaries, without Serde, Rust pointers or a full-message
