@@ -2,12 +2,33 @@
 
 The ordinary `root-authoring-lifecycle.mjs` fixture covers compiled admission,
 declared owner conversion, KEEP and rollback after a restore callback error.
-Its root module is private, so the canonical builder must link the generated
-native descriptor symbol. Its unused `(u64,)` constructor has a one-byte encoded
-budget: normal installs pass `[0n]`; the valid two-byte encoding of `[128n]` must
-reject before copying or decoding. Native metadata reports the same tuple and
-limits. After the rejected installation rolls back, that canister accepts the
-normal one-byte input.
+Its root module is private, so the canonical builder links the generated
+native descriptor symbol. The unused `(u64,)` constructor has a two-byte
+encoded budget, including the sparse Wire root. The two-byte encoding of
+`[0n]` succeeds. The valid three-byte encoding of `[128n]` rejects before
+copying or decoding. Native metadata reports the same tuple and limits.
+After the rejected installation rolls back, that canister accepts `[0n]`.
+
+The scores owner uses an explicitly tagged Nyxus enum for the last recorded
+key. The fixture declares both the engine and memory ABI crates as direct
+dependencies and enables `arbitrary_self_types_pointers` at the crate root.
+The generated Wire client sees `Option<u64>`. The lifecycle runner checks
+the unset case at install, a recorded payload across KEEP and root conversion,
+and a new payload after upgrade. [Versioned memory](src/scores/memory/v1.rs) ·
+[Owner projection](src/scores/mod.rs) · [Manifest](Cargo.toml)
+
+Build the fixture on wasm64 from the repository root after preparing the
+[toolchain and dependency seed](../../../docs/testing.md#prepare-the-environment).
+Point `CARGO_HOME` at your prepared private cache.
+
+```sh
+probe=$(mktemp -d "$PWD/tmp/root-authoring.XXXXXX")
+export CARGO_TARGET_DIR="$probe/target" TMPDIR="$probe/temp"
+source tools/env.sh
+python3 cdk-rsx/tools/build-app.py \
+  --manifest-path tests/Cargo.toml --package root-authoring-probe-canister \
+  --name root-authoring --out-dir "$probe/artifacts" --offline --locked
+```
 
 `tests/pocketic/transient-recovery.mjs` adds a separate quiescent Runtime-recovery
 check. Build the normal artifact and the `trap-after-save` feature with the

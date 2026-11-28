@@ -4,6 +4,12 @@
 use serde::{Deserialize, Serialize};
 use std::{collections::BTreeMap, fs, path::Path};
 
+/// Package-owned recipe inputs for the build-host fingerprint producers.
+#[doc(hidden)]
+pub const RECIPE_MANIFEST: &str = include_str!("../Cargo.toml");
+#[doc(hidden)]
+pub const RECIPE_SOURCE: &str = include_str!("lib.rs");
+
 pub const CONTEXT_ENV: &str = "CDK_RSX_COMPAT_CONTEXT";
 pub const ALIASES_ENV: &str = "CDK_RSX_COMPAT_ALIASES";
 pub const TOOLING_ENV: &str = "CDK_RSX_COMPAT_TOOLING";

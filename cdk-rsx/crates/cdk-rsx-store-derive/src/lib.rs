@@ -6,6 +6,16 @@ use syn::{
     spanned::Spanned,
 };
 
+/// Package-owned source inputs for the Store kernel contract.
+#[doc(hidden)]
+#[proc_macro]
+pub fn __memory_policy_sources(input: TokenStream) -> TokenStream {
+    let _ = parse_macro_input!(input as syn::parse::Nothing);
+    let manifest = include_str!("../Cargo.toml");
+    let source = include_str!("lib.rs");
+    quote!(&[#manifest, #source]).into()
+}
+
 /// Declare one frozen module version. Data defaults to Data, Children to ().
 /// Identity defaults to the module path plus marker name; source is the
 /// declaration's source file. Generic markers require explicit semantic inputs.

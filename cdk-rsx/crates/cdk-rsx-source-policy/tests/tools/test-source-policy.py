@@ -85,7 +85,7 @@ cdk-rsx-source-policy = {{ path = "../crates/policy" }}
 # manifest marker A
 """
 WORKSPACE = """[workspace]
-members = ["package", "crates/policy"]
+members = ["package", "crates/policy", "crates/cdk-rsx-compat"]
 resolver = "3"
 """
 # The copied product manifest inherits its complete package metadata. Keep the
@@ -108,7 +108,7 @@ def old_mtimes(root):
 def fixture_inputs(checkout):
     """Record all fixture bytes, including deliberately unselected inputs."""
     files = [checkout / "Cargo.toml", checkout / "Cargo.lock"]
-    for name in ("package", "crates/policy", "compatibility"):
+    for name in ("package", "crates/policy", "crates/cdk-rsx-compat"):
         files.extend(path for path in (checkout / name).rglob("*") if path.is_file())
     return [(path.relative_to(checkout).as_posix(), path.read_bytes())
             for path in sorted(files)]
@@ -224,14 +224,14 @@ def run(output, target):
     write(baseline / "package/src/unrelated.rs", "pub const VALUE: u8 = 1;\n")
     write(baseline / "package/src/unreferenced/nested/alpha.rs", "// unrelated A\n")
     write(baseline / "package/README.md", "Fixture documentation A.\n")
-    for relative in ("Cargo.toml", "src/lib.rs"):
-        source = SDK / "crates/cdk-rsx-source-policy" / relative
-        destination = baseline / "crates/policy" / relative
-        destination.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(source, destination)
-    compatibility = baseline / "compatibility/resolve.rs"
-    compatibility.parent.mkdir(parents=True, exist_ok=True)
-    shutil.copyfile(SDK / "compatibility/resolve.rs", compatibility)
+    for source_package, fixture_package in (
+        ("cdk-rsx-source-policy", "policy"), ("cdk-rsx-compat", "cdk-rsx-compat")
+    ):
+        for relative in ("Cargo.toml", "src/lib.rs"):
+            source = SDK / "crates" / source_package / relative
+            destination = baseline / "crates" / fixture_package / relative
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(source, destination)
     probe.cargo(baseline, "lock", ["generate-lockfile", "--offline"])
     probe.cargo(baseline, "metadata", ["metadata", "--format-version", "1", "--offline", "--locked"])
     baseline_policy = probe.build(baseline, "baseline")
@@ -304,7 +304,7 @@ def run(output, target):
         replace_equal(root / "crates/policy/src/lib.rs", 'b"producer"', 'b"Producer"')
 
     def implementation_resolver(root):
-        replace_equal(root / "compatibility/resolve.rs",
+        replace_equal(root / "crates/cdk-rsx-compat/src/lib.rs",
                       '"CDK_RSX_COMPAT_CONTEXT"', '"CDK_RSX_COMPAT_CONTEYT"')
 
     def implementation_docs(root):

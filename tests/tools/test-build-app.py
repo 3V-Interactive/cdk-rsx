@@ -11,6 +11,7 @@ import io
 import json
 import os
 from pathlib import Path
+import shlex
 import subprocess
 import sys
 import tempfile
@@ -22,6 +23,7 @@ from unittest.mock import patch
 SPEC = importlib.util.spec_from_file_location("build_app", Path(__file__).resolve().parents[2] / "cdk-rsx/tools/build-app.py")
 builder = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(builder)
+REAL_RUN = builder.run
 TEST_TMP = Path(os.environ.get("TMPDIR", Path(__file__).resolve().parents[2] / "tests/tmp")).resolve()
 TEST_TMP.mkdir(parents=True, exist_ok=True)
 
@@ -179,11 +181,11 @@ class BuildTests(unittest.TestCase):
         (self.sdk / ".cargo").mkdir(parents=True)
         for relative in ("rust-toolchain.toml", ".cargo/config.toml"):
             (self.sdk / relative).write_text((builder.SDK / relative).read_text())
-        for relative in ("tools/build-app.py", "tools/wire_runtime.py", "tools/compatibility.py", "tools/env.sh",
-                         "compatibility/resolve.rs"):
+        for relative in ("tools/build-app.py", "tools/wire_runtime.py", "tools/compatibility.py", "tools/env.sh"):
             path = self.sdk / relative
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text("fixture production helper: " + relative)
+        (self.sdk / "compatibility").mkdir()
         (self.sdk / "compatibility/approved.json").write_text(json.dumps({
             "format": "cdk-rsx-compat-registry-v1", "qualifications": []}))
         (self.sdk / "Cargo.toml").write_text("[workspace]\n")
@@ -303,7 +305,7 @@ class BuildTests(unittest.TestCase):
             self.assertEqual(env["RUSTC"], str(compiler))
             self.assertEqual(env["RUSTDOC"], str(compiler_bin / "rustdoc"))
 
-    def run_process(self, argv, *, cwd, env, capture=False, label=None, pass_fds=()):
+    def run_process(self, argv, *, cwd, env, capture=False, capture_stderr=False, label=None, pass_fds=()):
         argv = list(map(str, argv))
         self.processes.append((argv, cwd, dict(env)))
         if argv[0] == "rustup":
@@ -829,6 +831,53 @@ class BuildTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "--offline --locked"):
             builder.build(self.args)
         self.assertEqual(self.builds, [])
+
+    def test_metadata_failure_preserves_cargo_error_and_hints_only_for_offline_dependency_misses(self):
+        cases = (
+            (self.manifest, "application",
+             "error: no matching package named `serde` found\n"
+             "note: offline mode (via `--offline`) can sometimes cause surprising resolution failures\n"),
+            (self.manifest, "application",
+             "error: failed to select a version for the requirement `ic-wire = \"=0.34.0\"`\n"
+             "note: offline mode (via `--offline`) can sometimes cause surprising resolution failures\n"),
+            (self.sdk / "Cargo.toml", "SDK workspace",
+             "error: failed to download `cipher v0.5.2`\n\nCaused by:\n"
+             "  attempting to make an HTTP request, but --offline was specified\n"),
+            (self.manifest, None,
+             "error: cannot update the lock file because --locked was passed\n"),
+        )
+        for manifest, stage, diagnostic in cases:
+            stderr = io.StringIO()
+
+            def run(argv, **kwargs):
+                selected = "metadata" in argv and argv[argv.index("--manifest-path") + 1] == manifest
+                if selected:
+                    failure = subprocess.CompletedProcess(argv, 101, "", diagnostic)
+                    with patch.object(builder, "execute", return_value=failure) as execute:
+                        try:
+                            return REAL_RUN(argv, **kwargs)
+                        finally:
+                            self.assertTrue(execute.call_args.kwargs["capture_stderr"])
+                return self.run_process(argv, **kwargs)
+
+            with (
+                self.subTest(manifest=manifest, diagnostic=diagnostic),
+                patch.object(builder, "run", side_effect=run),
+                redirect_stderr(stderr),
+            ):
+                with self.assertRaises(subprocess.CalledProcessError) as error:
+                    builder.build(self.args)
+                self.assertEqual(error.exception.returncode, 101)
+                self.assertEqual(error.exception.stderr, diagnostic)
+                output = stderr.getvalue()
+                self.assertIn(diagnostic, output)
+                if stage:
+                    self.assertIn(f"{stage} Cargo metadata", output)
+                    self.assertIn(f"cargo fetch --locked --manifest-path {shlex.quote(str(manifest))}", output)
+                    self.assertEqual(output.count("cargo fetch --locked --manifest-path"), 1)
+                else:
+                    self.assertNotIn("cargo fetch", output)
+                self.assertEqual(self.builds, [])
 
     def test_relative_environment_paths_resolve_from_invocation_directory(self):
         for key in ("CARGO_HOME", "CARGO_TARGET_DIR", "TMPDIR"):

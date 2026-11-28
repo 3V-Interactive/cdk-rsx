@@ -63,10 +63,16 @@ code need not become part of the frozen memory contract.
 
 ## Declare the record
 
+List `cdk-rsx-engine-nyxus` in the application's direct dependencies when you
+derive `NyxusData`. The expansion uses the engine crate path even when you
+import the derive through Collections.
+[Probe manifest](../../../../tests/canisters/root-authoring-probe/Cargo.toml)
+
 For example, `src/scores/memory/v1.rs` can declare a Nyxus score map:
 
 ```rust
-use cdk_rsx_collections::nyxus::{Map, NyxusData};
+use cdk_rsx_collections::nyxus::Map;
+use cdk_rsx_engine_nyxus::NyxusData;
 
 #[repr(C)]
 #[derive(NyxusData)]
@@ -105,6 +111,36 @@ contract. Saved Wire bytes require the exact frozen Wire/schema
 contract on their owner; a generic byte carrier cannot infer it. Manual opaque
 infrastructure proofs must supply complete own/helper interpretation policies.
 See [upgrade contracts](upgrades.md#contract-admission).
+
+### Retain a tagged enum
+
+Use an explicit byte tag for a retained `u64` that can be absent. Add
+`cdk-rsx-memory-abi` as a direct dependency and place
+`#![feature(arbitrary_self_types_pointers)]` in the canister crate root. Build
+the canister for wasm64 with the pinned compiler.
+[Canonical build guide](../../../../docs/building.md)
+
+```rust
+use cdk_rsx_engine_nyxus::NyxusData;
+use cdk_rsx_memory_abi::Tagged;
+
+#[repr(C, u8)]
+#[derive(NyxusData, Tagged)]
+pub(in crate::scores) enum LastScoreKey {
+    Unset = 0,
+    Recorded(u64) = 1,
+}
+```
+
+Use explicit `u8` literals for every case and keep them in the frozen owner
+version. Match the stored cases in the owner and return `Option<u64>` as an
+ordinary Wire value at the endpoint. A native `cargo check` can accept the
+`NyxusData` derive before code generation checks the physical layout. The
+canonical wasm64 build can reject a retained `Option<u64>` with `native enum
+requires an explicit tagged representation`. The root authoring probe checks
+both cases and preserves the recorded payload across KEEP.
+[Root authoring probe](../../../../tests/canisters/root-authoring-probe/README.md) ·
+[Native enum layout and niche rules](../../cdk-rsx-memory-abi/README.md)
 
 ## Discharge authoring obligations explicitly
 

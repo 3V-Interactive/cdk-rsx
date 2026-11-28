@@ -133,14 +133,14 @@ mod tests {
     #[test]
     fn generated_catalog_uses_actor_alias_and_explicit_sources() {
         let target = const { cdk_rsx_store::catalog::<Mem::Memory>() };
-        assert_eq!(__cdk_rsx_catalog_digest(), target.digest(&[ROOT_POLICY]));
+        let policies = [cdk_rsx::transient::__ROOT_POLICY, ROOT_POLICY];
+        assert_eq!(__cdk_rsx_catalog_digest(), target.digest(&policies));
         assert!(__cdk_rsx_admit_digest(1, __cdk_rsx_catalog_digest()));
         assert!(!__cdk_rsx_admit_digest(1, [0; 32]));
         assert!(!__cdk_rsx_admit_digest(7, __cdk_rsx_catalog_digest()));
         #[cfg(feature = "v2")]
         {
-            let source =
-                const { cdk_rsx_store::catalog::<memory::v1::Memory>() }.digest(&[ROOT_POLICY]);
+            let source = const { cdk_rsx_store::catalog::<memory::v1::Memory>() }.digest(&policies);
             assert_eq!(
                 __cdk_rsx_admit_digest(1, source),
                 !cfg!(feature = "undeclared-source")
@@ -196,6 +196,7 @@ mod tests {
                 .unwrap();
             assert_eq!(after.identity(), before);
             assert_eq!(view.scores().get(7)?, Some(91));
+            assert_eq!(view.scores().last_score_key()?, Some(7));
             assert_eq!(view.generation()?, 2);
             Ok(())
         })

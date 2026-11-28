@@ -6,6 +6,21 @@ pub use cdk_rsx_executor::lifecycle::{Reclaimable, ReclaimableKey};
 use cdk_rsx_platform::profile::{
     BOOTSTRAP_BASE, ROOT_CLEAN_MARKER_MAGIC, ROOT_CLEAN_MARKER_OFFSET,
 };
+
+/// Root wiring and old-code teardown policy used by the admission catalog.
+#[doc(hidden)]
+pub const __ROOT_POLICY: [u8; 32] = {
+    let root = cdk_rsx_macros::__root_policy_source!().as_bytes();
+    let transient = include_bytes!("transient.rs");
+    cdk_rsx_const_sha256::Sha256::new()
+        .update(b"cdk-rsx-root-lifecycle-policy-v1\0")
+        .update(&(root.len() as u64).to_le_bytes())
+        .update(root)
+        .update(&(transient.len() as u64).to_le_bytes())
+        .update(transient)
+        .finalize()
+};
+
 thread_local! {
     // A nonowning old-code inventory, never persisted in a retained contract.
     static INVENTORY: std::cell::Cell<Option<&'static [TransientRoot]>> = const { std::cell::Cell::new(None) };

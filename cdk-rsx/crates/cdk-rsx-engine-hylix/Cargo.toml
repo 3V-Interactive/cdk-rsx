@@ -11,7 +11,8 @@ rust-version.workspace = true
 working-set-profile = []
 
 [dependencies]
-cdk-rsx-source-policy = { path = "../cdk-rsx-source-policy" }
-cdk-rsx-platform = { path = "../cdk-rsx-platform" }
+cdk-rsx-const-sha256 = { version = "=0.1.0", path = "../cdk-rsx-const-sha256" }
+cdk-rsx-source-policy = { version = "=0.1.0", path = "../cdk-rsx-source-policy" }
+cdk-rsx-platform = { version = "=0.1.0", path = "../cdk-rsx-platform" }
 ic_principal = "=0.1.5"
-cdk-rsx-engine-hylix-derive = { path = "../cdk-rsx-engine-hylix-derive" }
+cdk-rsx-engine-hylix-derive = { version = "=0.1.0", path = "../cdk-rsx-engine-hylix-derive" }

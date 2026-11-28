@@ -14,24 +14,21 @@ mod working_set;
 
 /// Hylix allocator anchor layout, separate from application record contracts.
 pub const HYLIX_FORMAT: [u8; 8] = *b"RSXBUF02";
-pub const HYLIX_POLICY: [u8; 32] = cdk_rsx_source_policy::source_policy!(
-    "../Cargo.toml",
-    "lib.rs",
-    "arena.rs",
-    "working_set.rs",
-    "plain.rs",
-    "codec.rs",
-    "context.rs",
-    "context/hot.rs",
-    "../../cdk-rsx-engine-hylix-derive/Cargo.toml",
-    "../../cdk-rsx-engine-hylix-derive/src/lib.rs",
-    "../../cdk-rsx-platform/Cargo.toml",
-    "../../cdk-rsx-platform/src/wasm.rs",
-    "../../cdk-rsx-platform/src/stable_capacity.rs",
-    "../../cdk-rsx-platform/src/memory.rs",
-    "../../cdk-rsx-platform/src/memory/error.rs",
-    "../../cdk-rsx-platform/src/profile.rs"
-);
+pub const HYLIX_POLICY: [u8; 32] = cdk_rsx_const_sha256::Sha256::new()
+    .update(b"cdk-rsx-hylix-storage-package-policy-v1\0")
+    .update(&cdk_rsx_source_policy::source_policy!(
+        "../Cargo.toml",
+        "lib.rs",
+        "arena.rs",
+        "working_set.rs",
+        "plain.rs",
+        "codec.rs",
+        "context.rs",
+        "context/hot.rs"
+    ))
+    .update(&cdk_rsx_engine_hylix_derive::__package_policy!())
+    .update(&cdk_rsx_platform::__HYLIX_STORAGE_POLICY)
+    .finalize();
 pub use arena::{Arena, Block, Storage};
 pub use cdk_rsx_engine_hylix_derive::{Codec, HylixValue};
 pub use cdk_rsx_platform::memory::{MemoryError as Error, MemoryResult as Result};

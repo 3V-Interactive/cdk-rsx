@@ -354,7 +354,7 @@ def tooling_fingerprint(documents, sdk, *, excluded=()):
                 if child.get("source") is None:
                     pending.append(dependency)
 
-    for relative in ("tools/build-app.py", "tools/wire_runtime.py", "tools/compatibility.py", "tools/env.sh", "compatibility/resolve.rs"):
+    for relative in ("tools/build-app.py", "tools/wire_runtime.py", "tools/compatibility.py", "tools/env.sh"):
         path = sdk / relative
         raw = path.read_bytes()
         local_files[relative] = {"name": relative, "bytes": len(raw), "sha256": hashlib.sha256(raw).hexdigest()}

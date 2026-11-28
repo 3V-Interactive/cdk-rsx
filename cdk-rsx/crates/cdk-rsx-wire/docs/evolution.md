@@ -21,9 +21,11 @@ client handles the same framing.
 From the first release, derive the upstream `Wire` on the DTOs you intend to
 evolve. Mark each such argument with `#[evolve]` and use `evolve_reply` for an
 automatically encoded evolving return value. Ordinary SDK `WireType` DTOs
-keep their fixed Serde layout inside those method tuples. An evolving DTO
-can also include an intentionally fixed subtree via `#[wire(fixed)]` or
-`cdk_rsx::wire::evolve::Fixed<T>`.
+keep their fixed Serde layout inside those method tuples. Use
+`cdk_rsx::wire::evolve::Fixed<T>` to preserve the ordinary Serde layout of a
+field inside an evolving DTO. For example, a field
+`refusal: Fixed<Option<Refusal>>` can wrap a regular SDK DTO and take the
+values `Fixed(None)` or `Fixed(Some(refusal))`.
 
 ```rust
 #[derive(cdk_rsx::wire::upstream::Wire)]

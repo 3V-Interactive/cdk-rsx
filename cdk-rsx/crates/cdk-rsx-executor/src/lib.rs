@@ -59,6 +59,12 @@ mod method_registry;
 mod root_control;
 use lifecycle::ReclaimableKey as _;
 
+/// Executor code that interprets the Wasm root and transient control headers.
+#[doc(hidden)]
+#[cfg(target_family = "wasm")]
+pub const __ROOT_POLICY: [u8; 32] =
+    cdk_rsx_source_policy::source_policy!("root_control.rs", "hot_control.rs", "lifecycle.rs");
+
 /// Whether all executor tasks and callback-owned method contexts have drained.
 /// Invoke outside an executor context, at the upgrade boundary.
 pub fn is_idle() -> bool {

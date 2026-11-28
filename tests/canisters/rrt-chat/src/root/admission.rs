@@ -5,7 +5,7 @@ const GRAPH: [u8; 32] = cdk_rsx_memory_abi::semantic_source(
     &[include_str!("../workflows/send/send.takt.json")],
 );
 fn catalog() -> [u8; 32] {
-    CATALOG.digest(&[GRAPH])
+    CATALOG.digest(&[cdk_rsx::transient::__ROOT_POLICY, GRAPH])
 }
 thread_local! {static ADMITTED:std::cell::Cell<bool>=const{std::cell::Cell::new(false)};}
 #[unsafe(export_name = "__cdk_rsx_memory_abi_admit")]

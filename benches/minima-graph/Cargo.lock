@@ -21,6 +21,7 @@ checksum = "95832e849adfb21180ccb6826a99da14e5d266ae5c2e668e1602cf234f153797"
 name = "cdk-rsx"
 version = "0.1.0"
 dependencies = [
+ "cdk-rsx-const-sha256",
  "cdk-rsx-executor",
  "cdk-rsx-macros",
  "cdk-rsx-page-profile",
@@ -69,6 +70,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "cdk-rsx-compat"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "cdk-rsx-const-sha256"
 version = "0.1.0"
 
@@ -76,6 +85,7 @@ version = "0.1.0"
 name = "cdk-rsx-engine-hylix"
 version = "0.1.0"
 dependencies = [
+ "cdk-rsx-const-sha256",
  "cdk-rsx-engine-hylix-derive",
  "cdk-rsx-platform",
  "cdk-rsx-source-policy",
@@ -86,6 +96,7 @@ dependencies = [
 name = "cdk-rsx-engine-hylix-derive"
 version = "0.1.0"
 dependencies = [
+ "cdk-rsx-const-sha256",
  "proc-macro2",
  "quote",
  "syn 2.0.119",
@@ -105,6 +116,7 @@ dependencies = [
 name = "cdk-rsx-engine-nyxus"
 version = "0.1.0"
 dependencies = [
+ "cdk-rsx-const-sha256",
  "cdk-rsx-engine-nyxus-derive",
  "cdk-rsx-platform",
  "cdk-rsx-source-policy",
@@ -115,6 +127,7 @@ dependencies = [
 name = "cdk-rsx-engine-nyxus-derive"
 version = "0.1.0"
 dependencies = [
+ "cdk-rsx-const-sha256",
  "proc-macro2",
  "quote",
  "syn 2.0.119",
@@ -125,6 +138,7 @@ name = "cdk-rsx-executor"
 version = "0.1.0"
 dependencies = [
  "cdk-rsx-platform",
+ "cdk-rsx-source-policy",
  "cdk-rsx-sys",
  "slotmap",
  "smallvec",
@@ -150,13 +164,12 @@ dependencies = [
 name = "cdk-rsx-memory-abi"
 version = "0.1.0"
 dependencies = [
+ "cdk-rsx-compat",
  "cdk-rsx-const-sha256",
  "cdk-rsx-engine-hylix",
  "cdk-rsx-engine-nyxus",
  "cdk-rsx-memory-abi-derive",
  "cdk-rsx-platform",
- "serde",
- "serde_json",
  "sha2",
 ]
 
@@ -179,16 +192,16 @@ name = "cdk-rsx-platform"
 version = "0.1.0"
 dependencies = [
  "cdk-rsx-page-profile",
+ "cdk-rsx-source-policy",
 ]
 
 [[package]]
 name = "cdk-rsx-source-policy"
 version = "0.1.0"
 dependencies = [
+ "cdk-rsx-compat",
  "proc-macro2",
  "quote",
- "serde",
- "serde_json",
  "sha2",
  "syn 2.0.119",
 ]

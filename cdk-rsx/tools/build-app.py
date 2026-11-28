@@ -93,14 +93,15 @@ def materialize_compatibility_aliases(target_directory, payload):
     return destination
 
 
-def execute(argv, *, cwd, env, capture=False, pass_fds=()):
+def execute(argv, *, cwd, env, capture=False, capture_stderr=False, pass_fds=()):
     # Shared-path writers retain the same open-file-description locks if this
     # Python process is killed. Normal cancellation kills/reaps its process group.
     command = list(map(str, argv))
     with subprocess.Popen(command, cwd=cwd, env=env, text=True, pass_fds=pass_fds,
-                          start_new_session=True, stdout=subprocess.PIPE if capture else None) as child:
+                          start_new_session=True, stdout=subprocess.PIPE if capture else None,
+                          stderr=subprocess.PIPE if capture_stderr else None) as child:
         try:
-            stdout, _ = child.communicate()
+            stdout, stderr = child.communicate()
         except BaseException:
             try:
                 os.killpg(child.pid, signal.SIGKILL)
@@ -108,14 +109,37 @@ def execute(argv, *, cwd, env, capture=False, pass_fds=()):
                 pass
             child.wait()
             raise
-        return subprocess.CompletedProcess(command, child.returncode, stdout)
+        return subprocess.CompletedProcess(command, child.returncode, stdout, stderr)
 
 
-def run(argv, *, cwd, env, capture=False, label=None, pass_fds=()):
+def run(argv, *, cwd, env, capture=False, capture_stderr=False, label=None, pass_fds=()):
     print("+ " + (label or shlex.join(map(str, argv))), file=sys.stderr, flush=True)
-    result = execute(argv, cwd=cwd, env=env, capture=capture, pass_fds=pass_fds)
+    result = execute(argv, cwd=cwd, env=env, capture=capture, capture_stderr=capture_stderr,
+                     pass_fds=pass_fds)
+    if result.stderr:
+        print(result.stderr, file=sys.stderr, end="", flush=True)
     result.check_returncode()
     return result.stdout
+
+
+def cargo_metadata(cargo, manifest, options, *, stage, env, pass_fds=()):
+    command = [cargo, "metadata", "--format-version=1", "--manifest-path", manifest, *options]
+    try:
+        return json.loads(run(command, cwd=manifest.parent, env=env, capture=True,
+                              capture_stderr=True, pass_fds=pass_fds))
+    except subprocess.CalledProcessError as error:
+        diagnostic = error.stderr or ""
+        missing_archive = "attempting to make an HTTP request, but --offline was specified" in diagnostic
+        missing_index_entry = "offline mode (via `--offline`)" in diagnostic and (
+            "no matching package named " in diagnostic
+            or "failed to select a version for the requirement " in diagnostic
+        )
+        if missing_archive or missing_index_entry:
+            fetch = shlex.join(["cargo", "fetch", "--locked", "--manifest-path", str(manifest)])
+            print(f"build-app: {stage} Cargo metadata could not resolve offline dependencies. "
+                  f"Run this command with the pinned SDK environment and the same CARGO_HOME.\n  {fetch}",
+                  file=sys.stderr, flush=True)
+        raise
 
 
 def cargo_build(cargo, arguments, *, cwd, env, pass_fds=()):
@@ -443,11 +467,8 @@ def build(args):
         feature_options.append("--all-features")
     if args.no_default_features:
         feature_options.append("--no-default-features")
-    metadata = json.loads(run(
-        [cargo, "metadata", "--format-version=1", "--manifest-path", manifest,
-         *feature_options, *cargo_options],
-        cwd=manifest.parent, env=native_env, capture=True,
-    ))
+    metadata = cargo_metadata(cargo, manifest, [*feature_options, *cargo_options],
+                              stage="application", env=native_env)
     package, library = select_package(metadata, manifest, args.package)
     name = args.name or package["name"]
     if not name or name in (".", "..") or Path(name).name != name or "/" in name or "\\" in name:
@@ -484,10 +505,9 @@ def build(args):
         with tempfile.TemporaryDirectory(prefix=".cdk-rsx-build-", dir=output) as staging:
             stage = Path(staging)
             tool_options = cargo_options
-            tool_metadata = json.loads(run(
-                [cargo, "metadata", "--format-version=1", "--manifest-path", SDK / "Cargo.toml", *tool_options],
-                cwd=SDK, env=native_env, capture=True, pass_fds=destination_fds,
-            ))
+            tool_metadata = cargo_metadata(cargo, SDK / "Cargo.toml", tool_options,
+                                           stage="SDK workspace", env=native_env,
+                                           pass_fds=destination_fds)
             documents = [metadata, tool_metadata]
             registry_path = SDK / "compatibility/approved.json"
             candidate_path = getattr(args, "compatibility_candidate", None)

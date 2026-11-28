@@ -87,6 +87,24 @@ compiler, then runs native SDK and qualification-tool tests. The
 records the suite, exact artifacts and limits; the synthetic approval stays out
 of the product's registry.
 
+Check prepared wasm64 and the matching generated TypeScript client with the
+qualified PocketIC binary. Pass the canonical artifact stem and a fresh
+result file. [Packaged Quickstart runner](packaged-quickstart.mjs)
+
+```sh
+node tests/pocketic/packaged-quickstart.mjs \
+  --packaged=/absolute/artifacts/quickstart --pocket-ic="$POCKET_IC_BIN" \
+  --result="$PWD/tmp/package-rehearsal/result.json"
+```
+
+It populates Quickstart with known scores, checks public reads and update
+refusals, then validates KEEP and fresh writes. To test KEEP both ways on
+separate populated canisters, add `--checkout=/absolute/checkout-artifacts/quickstart`
+and `--expect-cross-keep=admit` or `--expect-cross-keep=reject`. A rejected
+upgrade must preserve the original module hash, scores, and future writes.
+Use the artifact receipts from the package-resolution rehearsal to identify
+the tested dependency closure.
+
 Factory orchestration and benchmark runners import these helpers and
 [wire-client.mjs](wire-client.mjs), the PocketIC transport adapter for generated
 Wire interfaces. The adapter uses the product's shared codec; codec and generated

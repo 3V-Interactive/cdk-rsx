@@ -25,10 +25,6 @@ tripwire-nested-lists = ["wire"]
 tripwire-methods = ["methods-1"]
 tripwire-20 = ["wire"]
 
-[package_inputs]
-cdk-rsx-source-policy = ["cdk-rsx/compatibility/resolve.rs"]
-cdk-rsx-memory-abi = ["cdk-rsx/compatibility/resolve.rs", "cdk-rsx/crates/cdk-rsx-memory-abi-derive/Cargo.toml", "cdk-rsx/crates/cdk-rsx-memory-abi-derive/src/lib.rs", "cdk-rsx/crates/cdk-rsx-platform/Cargo.toml", "cdk-rsx/crates/cdk-rsx-platform/src/profile.rs"]
-
 [node_package_overrides]
 "tests/rrt-chat/" = ["tests/pocketic", "tests/rrt-chat"]
 "benches/rrt/" = ["tests/pocketic", "benches/rrt"]

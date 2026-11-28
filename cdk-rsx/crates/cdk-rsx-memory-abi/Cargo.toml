@@ -8,17 +8,18 @@ edition.workspace = true
 rust-version.workspace = true
 
 [dependencies]
-cdk-rsx-engine-nyxus = { path = "../cdk-rsx-engine-nyxus" }
-cdk-rsx-engine-hylix = { path = "../cdk-rsx-engine-hylix" }
+cdk-rsx-engine-nyxus = { version = "=0.1.0", path = "../cdk-rsx-engine-nyxus" }
+cdk-rsx-engine-hylix = { version = "=0.1.0", path = "../cdk-rsx-engine-hylix" }
 sha2 = "0.10"
-cdk-rsx-const-sha256 = { path = "../cdk-rsx-const-sha256" }
-cdk-rsx-memory-abi-derive = { path = "../cdk-rsx-memory-abi-derive" }
-cdk-rsx-platform = { path = "../cdk-rsx-platform" }
+cdk-rsx-const-sha256 = { version = "=0.1.0", path = "../cdk-rsx-const-sha256" }
+cdk-rsx-memory-abi-derive = { version = "=0.1.0", path = "../cdk-rsx-memory-abi-derive" }
+cdk-rsx-platform = { version = "=0.1.0", path = "../cdk-rsx-platform" }
 
 [build-dependencies]
+cdk-rsx-compat = { version = "=0.1.0", path = "../cdk-rsx-compat" }
+cdk-rsx-memory-abi-derive = { version = "=0.1.0", path = "../cdk-rsx-memory-abi-derive" }
+cdk-rsx-platform = { version = "=0.1.0", path = "../cdk-rsx-platform" }
 sha2 = "0.10"
-serde = { version = "1", features = ["derive"] }
-serde_json = "1"
 
 [dev-dependencies]
 cdk-rsx-engine-nyxus = { path = "../cdk-rsx-engine-nyxus" }
