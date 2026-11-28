@@ -85,18 +85,27 @@ a payload does not renumber their existing reflected type identities.
 ## Limits and owned values
 
 `wire::DEFAULT_LIMITS` allows 2 MiB encoded bytes, 64 MiB conservative native allocation
-accounting, 9,437,184 visited nodes, and depth 64. These are SDK defaults, not a
-claim that every IC context has the same transport cap. Override them explicitly:
+accounting, 9,437,184 visited nodes, and depth 64. Set the byte cap for your
+application and transport. Keep the default allocation allowance unless you
+need a tighter one and have tested it. This receipt request uses a 128-byte
+cap and a separate 32 KiB allowance.
 
-```rust,ignore
-const RESPONSE: cdk_rsx::wire::Limits = cdk_rsx::wire::Limits {
-    bytes: 3 * 1024 * 1024,
-    allocation: 64 * 1024 * 1024,
-    nodes: 4 * 1024 * 1024,
-    depth: 64,
+```rust
+use cdk_rsx::wire;
+
+const RECEIPT: wire::Limits = wire::Limits {
+    bytes: 128,
+    allocation: 32 * 1024,
+    nodes: 128,
+    depth: 8,
 };
-#[cdk_rsx::query(response_limits = RESPONSE)]
-fn download() -> Vec<u8> { /* bounded application result */ }
+
+#[test]
+fn largest_receipt_request_fits() {
+    let args = (u64::MAX,);
+    let bytes = wire::encode(&args, RECEIPT).unwrap();
+    assert_eq!(wire::decode::<(u64,)>(&bytes, RECEIPT).unwrap(), args);
+}
 ```
 
 `request_limits` and `response_limits` must be target-independent constant
@@ -109,11 +118,11 @@ tuple, using the same `Limits` type and compile-time validation. It defaults to
 expression. Avoid target-dependent values such as `size_of::<usize>()` or
 target-specific configuration when defining those limits.
 
-Owned encoding measures the bounded serialized size, then writes under the same
-traversal allowance. Generated replies try writing into a stack buffer before
-allocating owned output for a larger payload.
-Its allocation allowance includes the encoded-byte allowance and conservative
-charges for visited input values, including values that are already live.
+Owned encoding debits the same meter for sizing and writing. Generated replies
+try writing into a stack buffer before allocating owned output for a larger
+payload. The allocation allowance includes the full configured byte cap and
+conservative charges for visited input values, including values that are
+already live.
 Scratch or reusable output storage does not reduce that accounting allowance.
 Decoding checks conservative allocation accounting before visitor allocations.
 Neither allowance is actual total heap/RSS or an instruction budget. Custom
@@ -131,12 +140,13 @@ Keep finite business-count, encoded-byte, allocation, node and depth limits.
 Fitting the encoded byte cap does not establish native decode admission: a
 vector can exhaust conservative visitor accounting before business code runs.
 An allocation allowance is an accounting ceiling, not a preallocated buffer.
-Test the largest valid request against the endpoint's actual decode limits and
-the largest reply against its actual encode limits. Include maximum list
-counts, value lengths and present nested extensions. Check encoding in Rust
-and on the installed canister because the JavaScript codec has a different
-allocation model. See the [Wire crate](../README.md) and
-[codec tests](../src/lib.rs) for the bounded codec contract.
+Exercise the largest legal request and reply through the actual Rust encode and
+decode paths with the declared limits, then repeat through the installed
+endpoint. Include maximum list counts, value lengths, and present nested
+extensions. A length probe via `encoded_len` covers the sizing pass alone.
+[Marketplace receipt check](../../../../research/experiments/2026-11-28-ai-agent-app-trials/round-2/xx3-marketplace.md#installed-checks-and-timings) ·
+[Maintenance page check](../../../../research/experiments/2026-11-28-ai-agent-app-trials/round-2/xx4-maintenance.md#measuring-the-allowance-before-installing)
+
 Request and response limits may differ for a method that accepts a
 small request and returns a bounded page of larger results.
 
@@ -187,10 +197,21 @@ The generic client codec uses arrays for tuples, objects for records,
 `bigint` for wide integers and Nat/Int, and byte arrays for principals and bytes.
 Transport adapters can turn only `k: "principal"` nodes into their Principal
 object type. Unit is `null`, including the `value` of a unit enum case.
-Low-level generated decoders can return records with a null prototype. In
-JavaScript tests compare their fields directly or normalize them before strict
-comparison against plain objects. The JSON schema preserves the semantic
-difference between principals and ordinary bytes.
+The JSON schema preserves the semantic difference between principals and
+ordinary bytes. Low-level generated decoders can return records with a null
+prototype. In Node strict assertions, spread a flat record into a plain
+object or project the needed fields from nested records. Here `pending` and
+`page` are decoded records.
+
+```js
+import assert from 'node:assert/strict';
+
+assert.deepEqual({ ...pending }, { status: 'Pending', can_reconcile: true, attempt: 1 });
+assert.deepEqual(
+  page.tickets.map(({ order, summary }) => ({ order, summary })),
+  [{ order: 17n, summary: 'Door does not close' }, { order: 23n, summary: 'Boiler pressure' }],
+);
+```
 
 The official JavaScript runtime enforces its encoded-byte, node and depth
 limits. Those limits do not model native allocation accounting or JavaScript

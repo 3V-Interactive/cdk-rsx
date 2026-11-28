@@ -263,9 +263,9 @@ on IC rollback.
 
 ## Account for child ownership
 
-For named single-child attachments, `module_memory!` declares the memory and its
-accounted child group together. Fields name exact module memory types; the
-helper supplies their `ChildSlot` wrappers:
+For named child slots, `module_memory!` declares the memory and its accounted
+child group together. Fields name exact module memory types. The helper supplies
+their `ChildSlot` wrappers.
 
 ```rust
 cdk_rsx_store::module_memory! {
@@ -282,8 +282,11 @@ cdk_rsx_store::module_memory! {
 It preserves the ordinary physical/ownership certificates and owner-private
 `KEY`; the child group uses concrete generic parameters for reflected types.
 Optional `sources = [include_str!("v2/rules.rs")]` before `dependencies` captures
-additional files. The regular `#[memory]` and `module_children!` declarations remain useful
-for custom groups, including `ChildMap<K, M>` dynamic children.
+additional files. Use this declaration at every ancestor with named slots when
+a nested owner contains an Ashroot database. Custom groups, including
+`ChildMap<K, M>` dynamic children, use `#[memory]` with `module_children!`.
+[Quickstart root](../../../../tests/canisters/quickstart/src/root/memory/v1.rs) ·
+[Ashroot binding guide](../../cdk-rsx-ashroot/docs/authoring.md#install-and-bind-through-the-owning-application)
 
 Create and take return move-only `Detached` tickets. Attach the ticket
 inside the same write scope; an unconsumed ticket retires its module during

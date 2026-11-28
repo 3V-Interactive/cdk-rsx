@@ -237,6 +237,10 @@ into Data publishes ownership. Drop returns owned blocks through retained
 authority without consulting a transient active-provider context. Nonowning
 `SlotId`/collection identities do not manufacture another durable owner.
 
+A retained `Option<SlotId>` in Nyxus Data fails layout admission. Declare
+explicit cases such as `Shelved = 0` and `Borrowed(SlotId) = 1` in the
+owner's versioned memory. [Store tagged-enum recipe](../cdk-rsx-store/docs/authoring.md#retain-a-tagged-enum)
+
 Retained admission carries each selected carrier's interpretation policy
 automatically through its required `NyxusData` proof. Typed `CONTRACT`s include
 the owning production source, shared helper algorithms, base engine and erased
