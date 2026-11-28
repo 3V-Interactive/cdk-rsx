@@ -86,10 +86,11 @@ a payload does not renumber their existing reflected type identities.
 ## Limits and owned values
 
 `wire::DEFAULT_LIMITS` allows 2 MiB encoded bytes, 64 MiB conservative native allocation
-accounting, 9,437,184 visited nodes, and depth 64. Set the byte cap for your
-application and transport. Keep the default allocation allowance unless you
-need a tighter one and have tested it. This receipt request uses a 128-byte
-cap and a separate 32 KiB allowance.
+accounting, 9,437,184 visited nodes, and depth 64. Start with
+`wire::Limits { bytes: MAX_FRAME, ..wire::DEFAULT_LIMITS }` for the full
+encoded frame. Tighten other allowances independently when the application
+needs it and the largest legal frame passes. This receipt request uses a
+128-byte cap and a separate 32 KiB allowance.
 
 ```rust
 use cdk_rsx::wire;
@@ -145,6 +146,10 @@ Exercise the largest legal request and reply through the actual Rust encode and
 decode paths with the declared limits, then repeat through the installed
 endpoint. Include maximum list counts, value lengths, and present nested
 extensions. A length probe via `encoded_len` covers the sizing pass alone.
+Check that a well-formed frame just over the request cap is rejected and leaves
+application state intact. The forum trial sends this fixture as raw bytes
+because the generated client enforces the advertised cap.
+[Forum request limits](../../../../research/experiments/2026-11-28-ai-agent-app-trials/round-3/xx1-forum.md#installed-results) ·
 [Marketplace receipt check](../../../../research/experiments/2026-11-28-ai-agent-app-trials/round-2/xx3-marketplace.md#installed-checks-and-timings) ·
 [Maintenance page check](../../../../research/experiments/2026-11-28-ai-agent-app-trials/round-2/xx4-maintenance.md#measuring-the-allowance-before-installing)
 

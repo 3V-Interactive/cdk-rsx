@@ -13,9 +13,10 @@ header verification remained the source of the expected certified tip. The
 post-upgrade test fixture splits the remaining 35 credits into four awards to
 exercise adaptive publication.
 
-The app exposes Rechain's standard `get_tip_certificate` query. At init and
-restore it starts the publisher from the durable chain and attaches the
-Reactor scheduler's wake callback to a coalesced SDK timer. The timer opens a
+The app exposes Rechain's standard `get_tip_certificate` query. This trial
+used an experimental local wake adapter for its standalone certification case.
+At init and restore it starts the publisher from the durable chain and attaches
+the Reactor scheduler's wake callback to a coalesced SDK timer. The timer opens a
 fresh Store write frame, runs the scheduler and rearms from its wake plan. The
 root shutdown clears the wake callback and timer before dropping the Rechain
 controller and scheduler. The app keeps its local-history structure and uses
@@ -85,12 +86,12 @@ artifact verification, including startup of the owned server.
 
 ## Skill input
 
-- `cdk_rsx_rechain::ic::start` registers a maintenance driver and publishes the
-  current durable tip. The application must drive the scheduler for future
-  adaptive deadlines. Basic Rechain shows this through the full Reactor
-  peer controller. A local-history certification recipe can show just the
-  wake adapter, including fresh scopes and shutdown, so a small application
-  doesn't have to derive its integration from a peer-transport example.
+- Follow Basic Rechain for the usual startup path. Start the Reactor IC
+  controller, then pass its scheduler to `cdk_rsx_rechain::ic::start` to publish
+  the durable tip and register certification maintenance. Run this path on
+  install and restore, with Reactor owning timer wakeups and teardown.
+  [Startup](../../../../tests/canisters/rrt-rechain-basic/src/lib.rs#L77) ·
+  [Root lifecycle](../../../../tests/canisters/rrt-rechain-basic/src/root/mod.rs#L187)
 - The certified tip and most recent persisted award can differ during a burst.
   A valid certificate authenticates the published prefix. Verify the proof
   against that exact index and hash, and handle the interval before the next
