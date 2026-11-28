@@ -1,6 +1,18 @@
 //! Persisted physical contract shared by the page provider and Wasm startup.
 //! Runtime and Store claim pages on demand under one platform address limit.
 
+/// Physical profile interpretation used by Store.
+#[doc(hidden)]
+pub const __PROFILE_POLICY: [u8; 32] = cdk_rsx_source_policy::source_policy!("profile.rs");
+
+/// Lend the package's physical profile recipe to the ABI build host.
+#[doc(hidden)]
+#[cfg(not(target_family = "wasm"))]
+pub const __ABI_RECIPE: [(&str, &[u8]); 2] = [
+    ("Cargo.toml", include_bytes!("../Cargo.toml")),
+    ("src/profile.rs", include_bytes!("profile.rs")),
+];
+
 /// Preserve the full 1 MiB stack and add a 32 KiB top slice. Small ordinary
 /// frames can share a tracked 64 KiB region with the first linked statics.
 /// This controls placement, not an upper bound on an application's live frames.
@@ -177,17 +189,8 @@ mod tests {
         );
     }
     #[test]
-    fn stack_reservation_and_linker_share_the_same_extended_bound() {
-        let linker_profile = include_str!("../../../.cargo/config.toml");
-        assert!(linker_profile.contains(&format!("-zstack-size={STACK_SIZE}")));
+    fn stack_reservation_has_the_extended_bound() {
         assert_eq!(STACK_SIZE, 1024 * 1024 + 32 * 1024);
-        assert!(linker_profile.contains(&format!("--global-base={STATIC_DATA_BASE}")));
-        assert_eq!(
-            linker_profile
-                .matches(&format!("--initial-memory={INITIAL_MEMORY}"))
-                .count(),
-            2
-        );
         assert_eq!(STATIC_DATA_BASE, 1085440);
         // Disjoint live byte ranges can occupy one tracked region. This is
         // geometry only: actual frame sizes and hot-static addresses are

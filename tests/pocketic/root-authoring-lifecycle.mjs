@@ -56,6 +56,7 @@ try {
   pass('private root descriptor carries constructor limits; valid oversized integer tuple rejects before decoding');
   let app=actor(id,artifacts.v1);
   assert.equal(await app.generation(),1n);
+  assert.equal(await app.last_score_key(),null);
   for (const [long, length] of [[false,1],[true,256]]) {
     assert.deepEqual(await app.evolving_reply(long),{value:42n,label:{some:'x'.repeat(length)}});
   }
@@ -66,10 +67,11 @@ try {
     assert.deepEqual(await app.get(7n),{some:91n});
     assert.deepEqual(await app.get(8n),{some:92n});
     assert.equal(await app.get(999n),null);
+    assert.deepEqual(await app.last_score_key(),{some:8n});
   };
   await upgrade(id,artifacts.v1);
   await assertOld();
-  pass('generated defaults admit populated exact-artifact KEEP');
+  pass('generated defaults admit populated exact-artifact KEEP and preserve a retained tagged payload');
   for(const name of ['bad-policy','undeclared-source']) {
     await rejected(name,/root catalog rejected[\s\S]*CanisterCalledTrap/,()=>upgrade(id,artifacts[name]));
     await assertOld();
@@ -87,6 +89,7 @@ try {
     assert.deepEqual(await app.get(7n),{some:91n});
     assert.deepEqual(await app.get(8n),{some:92n});
     assert.equal(await app.get(999n),null);
+    assert.deepEqual(await app.last_score_key(),{some:8n});
   };
   await assertNew();
   await rejected('published target rejects downgrade',/root catalog rejected[\s\S]*CanisterCalledTrap/,
@@ -96,6 +99,7 @@ try {
   await assertNew();
   await app.put(9n,93n);
   assert.deepEqual(await app.get(9n),{some:93n});
+  assert.deepEqual(await app.last_score_key(),{some:9n});
   pass('declared owner conversion publishes V2 catalog; downgrade rejects at admission and V2 KEEP remains writable');
   await writeFile(join(output,'result.json'),stringify({status:'PASS',checks,failures,
     server:{path:binary,sha256:sha(await readFile(binary))},ownedInstance:pic.client.instancePath,

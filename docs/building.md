@@ -28,21 +28,25 @@ fetches the other registered test and benchmark workspaces. [Quickstart source](
 
 ## Build your application
 
-Install the pinned compiler once, then use the canonical manifest-based builder.
+Install the pinned compiler once. For a new application without a lockfile,
+run `cargo generate-lockfile --manifest-path /path/to/app/Cargo.toml` after
+sourcing the environment below. Fetch both the app and SDK workspace locks
+into the Cargo home used by the canonical builder.
 
 ```sh
 bash /path/to/cdk-rsx/tools/wasm-retain/setup.sh
 source /path/to/cdk-rsx/tools/env.sh
+cargo fetch --manifest-path /path/to/app/Cargo.toml --locked
+cargo fetch --manifest-path /path/to/cdk-rsx/Cargo.toml --locked
 python3 /path/to/cdk-rsx/tools/build-app.py \
   --manifest-path /path/to/app/Cargo.toml \
   --out-dir /path/to/app/artifacts --offline --locked
 ```
 
-The builder requires an existing `Cargo.lock`, cached dependencies for the
-application and SDK, and Node 24 or newer for generated host runtime modules. Prepare
-those before the locked offline build. Cargo resolves the published IC Wire
-runtime and derive crates at the matching version recorded in the SDK and
-maintained workspace lockfiles.
+The builder uses full locked metadata for the app and SDK workspace. It needs
+Node 24 or newer for generated host runtime modules. Cargo resolves the
+published IC Wire runtime and derive crates at the matching version recorded
+in the SDK and maintained workspace lockfiles.
 
 The canister library has `crate-type = ["cdylib", "rlib"]`. Its SDK root declaration
 exports one native descriptor symbol for the builder and a callable
@@ -172,3 +176,24 @@ artifact hashes when reproducing a build: matching source hashes alone do not
 establish binary identity. A changed binary needs its own
 qualification, since layout can affect charged pages even when Rust algorithms
 are unchanged.
+
+## Rehearse the Quickstart release
+
+The release rehearsal packages the registry dependencies Quickstart uses and
+exports a matching SDK tools bundle. It creates an app outside the checkout,
+checks that its lockfile selects the exact staged archives, and uses the
+bundle to build, install and call the app with the generated client. This uses
+a local Cargo source replacement and the pinned PocketIC executable.
+
+```sh
+rsx_rehearsal="$(mktemp -d /tmp/rsx-release.XXXXXX)"
+python3 tests/tools/rehearse-packaged-sdk.py \
+  --output "$rsx_rehearsal/run" --pocket-ic "$POCKET_IC_BIN"
+```
+
+Prepare the locked [PocketIC host tools](../tests/pocketic/README.md) first.
+The output includes the versioned tools archive, crate checksums, external app
+lockfile, canonical artifacts and installed test result. The tools bundle
+supplies the pinned nightly, rust-src setup, build helpers and compatibility
+inputs used for those libraries. Moving across checkout and packaged baselines
+calls for separate [compatibility qualification](compatibility.md).

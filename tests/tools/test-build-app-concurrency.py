@@ -308,14 +308,13 @@ class ConcurrencyTests(unittest.TestCase):
         self.children = []
         self.logs = []
         self.configs = {}
-        for relative in ("sdk/bin", "sdk/.cargo", "events", "workers", "output", "temporary"):
+        for relative in ("sdk/bin", "sdk/.cargo", "sdk/compatibility", "events", "workers", "output", "temporary"):
             (self.root / relative).mkdir(parents=True)
         for relative in ("rust-toolchain.toml", ".cargo/config.toml"):
             (self.root / "sdk" / relative).write_bytes((builder.SDK / relative).read_bytes())
         (self.root / "sdk/Cargo.toml").write_text("[workspace]\n")
         (self.root / "sdk/Cargo.lock").write_text("version = 4\n")
-        for relative in ("tools/build-app.py", "tools/wire_runtime.py", "tools/compatibility.py", "tools/env.sh",
-                         "compatibility/resolve.rs"):
+        for relative in ("tools/build-app.py", "tools/wire_runtime.py", "tools/compatibility.py", "tools/env.sh"):
             path = self.root / "sdk" / relative
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text("fixture production helper: " + relative)

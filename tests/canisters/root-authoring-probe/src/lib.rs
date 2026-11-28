@@ -1,4 +1,5 @@
 //! Generated admission and publication through an intentional typed root upgrade.
+#![feature(arbitrary_self_types_pointers)]
 #![cfg_attr(not(target_family = "wasm"), allow(dead_code))]
 mod root;
 mod runtime;
@@ -11,6 +12,10 @@ fn put(key: u64, value: u64) {
 #[cdk_rsx::query]
 fn get(key: u64) -> Option<u64> {
     root::read(|app| Ok(app.scores().get(key)?))
+}
+#[cdk_rsx::query]
+fn last_score_key() -> Option<u64> {
+    root::read(|app| Ok(app.scores().last_score_key()?))
 }
 #[cdk_rsx::query]
 fn generation() -> u64 {

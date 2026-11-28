@@ -200,7 +200,10 @@ pub fn expand(attr: TokenStream, item: TokenStream) -> syn::Result<TokenStream> 
             ::cdk_rsx::transient::TransientRoot { name: stringify!(#root), clear: #clear, is_clear: #inspect },
         });
         let generated = quote! {
-            const __CDK_RSX_POLICIES: &[[u8; 32]] = &[#(#policies),*];
+            const __CDK_RSX_POLICIES: &[[u8; 32]] = &[
+                ::cdk_rsx::transient::__ROOT_POLICY,
+                #(#policies),*
+            ];
             const __CDK_RSX_TARGET_CATALOG: ::cdk_rsx_store::Catalog = ::cdk_rsx_store::catalog::<<#state as ::cdk_rsx_store::binding::RootService>::Memory>();
             #(#source_catalogs)*
             ::std::thread_local! { static __CDK_RSX_ADMITTED: ::std::cell::Cell<bool> = const { ::std::cell::Cell::new(false) }; }
@@ -346,6 +349,7 @@ mod tests {
         assert!(output.contains("domain_shutdown () ?"));
         assert!(output.contains("take (& CACHE)"));
         assert!(output.contains("AppView"));
+        assert!(output.contains("transient :: __ROOT_POLICY"));
         assert!(!output.contains("COLLECTIONS_POLICY"));
         assert!(!output.contains("WIRE_POLICY"));
         assert!(output.contains("RootService > :: Memory"));

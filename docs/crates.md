@@ -61,6 +61,7 @@ development guidance. The package links below are the canonical local API guides
 
 | Package guide | Responsibility |
 | --- | --- |
+| [`cdk-rsx-compat`](../cdk-rsx/crates/cdk-rsx-compat/README.md) | Build-host resolver for exact compatibility qualifications |
 | [`cdk-rsx-source-policy`](../cdk-rsx/crates/cdk-rsx-source-policy/README.md) | Build-host fingerprints for explicit source interpretation recipes |
 | [`cdk-rsx-const-sha256`](../cdk-rsx/crates/cdk-rsx-const-sha256/README.md) | Compile-time SHA-256 for contract material |
 | [`cdk-rsx-wasm`](../cdk-rsx/crates/cdk-rsx-wasm/README.md) | Canonical Wasm preparation, validation and Wire client artifacts |

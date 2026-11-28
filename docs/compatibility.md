@@ -12,6 +12,13 @@ the relocated implementation. The [previous records](../research/experiments/202
 retain their original bytes and identities. Qualify rebuilt artifacts with fresh
 native and actual IC evidence before approving aliases for the new scope.
 
+Cargo archives form a distinct baseline. The packaged source-policy producer
+uses its raw identity for declarations and selected source files because an
+archive provides no checked-out SDK hierarchy for classifying eligible leaves.
+The compiler class includes the actual package-owned recipes and the resolved
+dependency closure. Establish the installed baseline using the packaged
+closure and the canonical builder.
+
 ## What stays checked
 
 The compiled root still includes complete target layouts, allocator/kernel

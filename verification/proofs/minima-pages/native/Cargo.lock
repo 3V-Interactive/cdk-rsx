@@ -12,6 +12,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "cdk-rsx-compat"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "cdk-rsx-const-sha256"
 version = "0.1.0"
 
@@ -29,6 +37,7 @@ dependencies = [
 name = "cdk-rsx-engine-nyxus"
 version = "0.1.0"
 dependencies = [
+ "cdk-rsx-const-sha256",
  "cdk-rsx-engine-nyxus-derive",
  "cdk-rsx-platform",
  "cdk-rsx-source-policy",
@@ -39,6 +48,7 @@ dependencies = [
 name = "cdk-rsx-engine-nyxus-derive"
 version = "0.1.0"
 dependencies = [
+ "cdk-rsx-const-sha256",
  "proc-macro2",
  "quote",
  "syn 2.0.119",
@@ -53,16 +63,16 @@ name = "cdk-rsx-platform"
 version = "0.1.0"
 dependencies = [
  "cdk-rsx-page-profile",
+ "cdk-rsx-source-policy",
 ]
 
 [[package]]
 name = "cdk-rsx-source-policy"
 version = "0.1.0"
 dependencies = [
+ "cdk-rsx-compat",
  "proc-macro2",
  "quote",
- "serde",
- "serde_json",
  "sha2",
  "syn 2.0.119",
 ]

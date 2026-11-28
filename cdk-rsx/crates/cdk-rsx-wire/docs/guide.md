@@ -132,10 +132,12 @@ Fitting the encoded byte cap does not establish native decode admission: a
 vector can exhaust conservative visitor accounting before business code runs.
 An allocation allowance is an accounting ceiling, not a preallocated buffer.
 Test the largest valid request against the endpoint's actual decode limits and
-configure the producer's traversal allowance separately. Use the
-[Wire crate](../README.md) and its
-[codec tests](../src/lib.rs) for the bounded codec
-contract. Request and response limits may differ for a method that accepts a
+the largest reply against its actual encode limits. Include maximum list
+counts, value lengths and present nested extensions. Check encoding in Rust
+and on the installed canister because the JavaScript codec has a different
+allocation model. See the [Wire crate](../README.md) and
+[codec tests](../src/lib.rs) for the bounded codec contract.
+Request and response limits may differ for a method that accepts a
 small request and returns a bounded page of larger results.
 
 Generated arguments require `DeserializeOwned`. Their input buffer can be
@@ -173,15 +175,22 @@ schemas and composes request/response payload codecs as
 run in the official runtime. `createPayloadCodec({schema, bytes, nodes, depth},
 types, checks)` is the separate standalone payload API, with `encode` and
 `decode` methods. Its schema identifies the sparse top-level tuple or record.
-Generated named-payload bindings wrap a standalone logical value in that root.
-The SDK stores no duplicate JavaScript codec.
+Named payload registration emits a schema entry in the descriptor's `types`
+map and a TypeScript type alias. Use the generated runtime's
+`createPayloadCodec` with the schema that matches the producer's framing and
+a reference to the named type inside it. For a payload encoded as one value
+in a sparse tuple, use an `extension-tuple` schema with one `ref` item and no
+outer extensions. The SDK stores no duplicate JavaScript codec.
 
 The generic client codec uses arrays for tuples, objects for records,
 `{tag, value}` for enums, `null`/`{some}` for options, `{ok}`/`{err}` for results,
 `bigint` for wide integers and Nat/Int, and byte arrays for principals and bytes.
 Transport adapters can turn only `k: "principal"` nodes into their Principal
-object type. Unit is `null`. The JSON schema preserves the semantic difference
-between principals and ordinary bytes.
+object type. Unit is `null`, including the `value` of a unit enum case.
+Low-level generated decoders can return records with a null prototype. In
+JavaScript tests compare their fields directly or normalize them before strict
+comparison against plain objects. The JSON schema preserves the semantic
+difference between principals and ordinary bytes.
 
 The official JavaScript runtime enforces its encoded-byte, node and depth
 limits. Those limits do not model native allocation accounting or JavaScript

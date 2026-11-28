@@ -38,6 +38,7 @@ fn target() -> [u8; 32] {
         &[
             cdk_rsx_engine_nyxus::ALLOCATOR_POLICY,
             cdk_rsx_store::MODULE_POLICY,
+            cdk_rsx::transient::__ROOT_POLICY,
         ],
     )
 }

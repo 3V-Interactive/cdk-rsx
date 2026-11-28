@@ -6,6 +6,7 @@ pub(crate) fn new<'s>(
         &v1::KEY,
         v1::Data {
             values: cdk_rsx_collections::nyxus::Map::new(),
+            last_score_key: v1::LastScoreKey::Unset,
         },
     )
 }

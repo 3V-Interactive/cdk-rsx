@@ -390,21 +390,23 @@ macro_rules! module_children {
 #[cfg(test)]
 mod tests;
 
-pub const MODULE_POLICY: [u8; 32] = cdk_rsx_source_policy::source_policy!(
-    "../Cargo.toml",
-    "lib.rs",
-    "backend.rs",
-    "scope.rs",
-    "children.rs",
-    "catalog.rs",
-    "binding.rs",
-    "hylix.rs",
-    "../../cdk-rsx-store-derive/Cargo.toml",
-    "../../cdk-rsx-store-derive/src/lib.rs",
-    "../../cdk-rsx-executor/src/root_control.rs",
-    "../../cdk-rsx-executor/src/hot_control.rs",
-    "../../cdk-rsx-executor/src/lifecycle.rs",
-    "../../cdk-rsx-platform/src/profile.rs",
-    "../../cdk-rsx-macros/src/root.rs",
-    "../../cdk-rsx/src/transient.rs"
+pub const MODULE_POLICY: [u8; 32] = cdk_rsx_memory_abi::semantic_contract(
+    "cdk-rsx-store-module-policy-v2",
+    cdk_rsx_store_derive::__memory_policy_sources!(),
+    &[
+        cdk_rsx_source_policy::source_policy!(
+            "../Cargo.toml",
+            "lib.rs",
+            "backend.rs",
+            "scope.rs",
+            "children.rs",
+            "catalog.rs",
+            "binding.rs",
+            "hylix.rs"
+        ),
+        cdk_rsx_platform::profile::__PROFILE_POLICY,
+        // Native Store does not bind the executor's Wasm root control.
+        #[cfg(target_family = "wasm")]
+        cdk_rsx_executor::__ROOT_POLICY,
+    ],
 );

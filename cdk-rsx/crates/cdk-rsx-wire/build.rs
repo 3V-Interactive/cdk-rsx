@@ -25,16 +25,11 @@ fn field(hash: &mut Sha256, name: &str, bytes: &[u8]) {
 
 fn main() {
     let mut hash = Sha256::new();
-    hash.update(b"cdk-rsx-wire-source-policy-v1\0");
+    hash.update(b"cdk-rsx-wire-source-policy-v2\0");
     // The manifest pins the published codec exactly. The canonical builder's
     // tooling contract also includes resolved registry checksums/features and
     // dependency edges; no vendored codec sources belong to this package.
-    let mut paths = vec![
-        PathBuf::from("Cargo.toml"),
-        PathBuf::from("build.rs"),
-        PathBuf::from("../cdk-rsx/Cargo.toml"),
-        PathBuf::from("../cdk-rsx/src/wire.rs"),
-    ];
+    let mut paths = vec![PathBuf::from("Cargo.toml"), PathBuf::from("build.rs")];
     for directory in ["src"] {
         // Watching directories also catches newly added Rust implementation files.
         println!("cargo:rerun-if-changed={directory}");
@@ -61,6 +56,6 @@ fn main() {
     let digest: [u8; 32] = hash.finalize().into();
     fs::write(
         PathBuf::from(env::var_os("OUT_DIR").unwrap()).join("source_policy.rs"),
-        format!("/// Exact Wire source, selected target and dependency interpretation policy. Compose it into contracts for persisted Wire bytes.\npub const WIRE_POLICY: [u8; 32] = {digest:?};\n"),
+        format!("/// Exact standalone Wire source, selected target and dependency interpretation policy. The CDK facade composes its wrapper policy separately.\npub const WIRE_POLICY: [u8; 32] = {digest:?};\n"),
     ).unwrap();
 }

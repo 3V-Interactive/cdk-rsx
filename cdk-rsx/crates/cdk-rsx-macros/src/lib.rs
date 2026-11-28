@@ -16,6 +16,15 @@ mod root;
 mod service;
 mod service_view;
 
+/// Package-owned root expansion source for the facade lifecycle contract.
+#[doc(hidden)]
+#[proc_macro]
+pub fn __root_policy_source(input: TokenStream) -> TokenStream {
+    let _ = syn::parse_macro_input!(input as syn::parse::Nothing);
+    let source = include_str!("root.rs");
+    quote::quote!(#source).into()
+}
+
 /// Make an existing authored view available to generated service composition.
 ///
 /// Mark the inherent impl containing `view`, using

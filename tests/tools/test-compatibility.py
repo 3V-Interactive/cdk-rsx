@@ -113,15 +113,20 @@ class Integrity(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary:
             sdk = Path(temporary)
             for relative in ("tools/build-app.py", "tools/wire_runtime.py", "tools/compatibility.py", "tools/env.sh",
-                             "compatibility/resolve.rs", "crates/macro/Cargo.toml", "crates/macro/src/lib.rs"):
+                             "crates/macro/Cargo.toml", "crates/macro/src/lib.rs",
+                             "crates/resolver/Cargo.toml", "crates/resolver/src/lib.rs"):
                 path = sdk / relative
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_text("production input")
+            (sdk / "compatibility").mkdir()
             (sdk / "Cargo.lock").write_text("version = 4\n")
             document = {"workspace_root": str(sdk), "packages": [{
                 "id": "macro", "name": "local-macro", "version": "1.0.0", "source": None,
-                "manifest_path": str(sdk / "crates/macro/Cargo.toml"), "targets": [{"kind": ["proc-macro"]}]}],
-                "resolve": {"nodes": [{"id": "macro", "features": [], "dependencies": []}]}}
+                "manifest_path": str(sdk / "crates/macro/Cargo.toml"), "targets": [{"kind": ["proc-macro"]}]},
+                {"id": "resolver", "name": "local-resolver", "version": "1.0.0", "source": None,
+                 "manifest_path": str(sdk / "crates/resolver/Cargo.toml"), "targets": [{"kind": ["lib"]}]}],
+                "resolve": {"nodes": [{"id": "macro", "features": [], "dependencies": ["resolver"]},
+                                      {"id": "resolver", "features": [], "dependencies": []}]}}
             before = tooling_fingerprint([document], sdk)[0]
             (sdk / "compatibility/approved.json").write_text("changed approval data")
             (sdk / "app.rs").write_text("changed application business code")
@@ -130,6 +135,9 @@ class Integrity(unittest.TestCase):
             self.assertNotEqual(before, tooling_fingerprint([document], sdk)[0])
             document["resolve"]["nodes"][0]["features"] = []
             (sdk / "crates/macro/src/lib.rs").write_text("changed production input")
+            self.assertNotEqual(before, tooling_fingerprint([document], sdk)[0])
+            (sdk / "crates/macro/src/lib.rs").write_text("production input")
+            (sdk / "crates/resolver/src/lib.rs").write_text("changed resolver input")
             self.assertNotEqual(before, tooling_fingerprint([document], sdk)[0])
 
 

@@ -12,6 +12,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "cdk-rsx-compat"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "cdk-rsx-const-sha256"
 version = "0.1.0"
 
@@ -29,6 +37,7 @@ dependencies = [
 name = "cdk-rsx-engine-nyxus"
 version = "0.1.0"
 dependencies = [
+ "cdk-rsx-const-sha256",
  "cdk-rsx-engine-nyxus-derive",
  "cdk-rsx-platform",
  "cdk-rsx-source-policy",
@@ -39,6 +48,7 @@ dependencies = [
 name = "cdk-rsx-engine-nyxus-derive"
 version = "0.1.0"
 dependencies = [
+ "cdk-rsx-const-sha256",
  "proc-macro2",
  "quote",
  "syn 2.0.119",
@@ -53,16 +63,16 @@ name = "cdk-rsx-platform"
 version = "0.1.0"
 dependencies = [
  "cdk-rsx-page-profile",
+ "cdk-rsx-source-policy",
 ]
 
 [[package]]
 name = "cdk-rsx-source-policy"
 version = "0.1.0"
 dependencies = [
+ "cdk-rsx-compat",
  "proc-macro2",
  "quote",
- "serde",
- "serde_json",
  "sha2",
  "syn 2.0.119",
 ]
@@ -137,6 +147,14 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "cf8baf1c55e62ffcace7a9f06f4bd9cd3f0c4beb022d3b367256b91b87513d98"
 
 [[package]]
+name = "minima-wrappers-native"
+version = "0.0.0"
+dependencies = [
+ "cdk-rsx-engine-minima",
+ "cdk-rsx-platform",
+]
+
+[[package]]
 name = "proc-macro2"
 version = "1.0.107"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -206,14 +224,6 @@ dependencies = [
  "cfg-if",
  "cpufeatures",
  "digest",
-]
-
-[[package]]
-name = "minima-wrappers-native"
-version = "0.0.0"
-dependencies = [
- "cdk-rsx-engine-minima",
- "cdk-rsx-platform",
 ]
 
 [[package]]
