@@ -1,8 +1,8 @@
 # Shared bounded Wire contracts
 
 Public SDK methods and controlled peer protocols use the Serde/Postcard codec
-through this crate. The manifest pins an exact revision of the IC Wire
-evolution PR. See the [Wire guide](docs/guide.md) for the endpoint contract.
+through this crate. The SDK pins the published IC Wire release in its manifest.
+See the [Wire guide](docs/guide.md) for the endpoint contract.
 
 `encode` and `decode` wrap logical values in a sparse message root under `Limits`.
 `encode_request`/`decode_request` and response counterparts use the explicit
