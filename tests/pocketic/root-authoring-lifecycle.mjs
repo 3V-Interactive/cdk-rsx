@@ -14,7 +14,7 @@ assert.ok(within&&!within.startsWith('..')&&!within.startsWith('/'));
 const load=path=>import(pathToFileURL(join(source,path)));
 const {verifyBuild}=await load('tests/pocketic/verify-build.mjs');
 const {createSession}=await load('tests/pocketic/session.mjs');
-const {createWireActor,encodeWireInit}=await load('tests/pocketic/wire-client.mjs');
+const {createWireActor,encodeWireArgs,encodeWireInit}=await load('tests/pocketic/wire-client.mjs');
 const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
 const stringify=value=>JSON.stringify(value,(_,v)=>typeof v==='bigint'?v.toString():v,2)+'\n';
 const checks=[],failures=[],artifacts={};
@@ -57,6 +57,33 @@ try {
   let app=actor(id,artifacts.v1);
   assert.equal(await app.generation(),1n);
   assert.equal(await app.last_score_key(),null);
+
+  const iface=artifacts.v1.iface;
+  const textMethod=iface.methods.find(method=>method.name==='put_text');
+  const wideKey=(1n<<64n)-1n;
+  const maxText='é'.repeat(60),overlongText=maxText+'x';
+  assert.equal(textMethod.requestBytes,132);
+  assert.equal(encodeWireArgs(iface,'put_text',[wideKey,maxText]).length,132);
+  assert.deepEqual(await app.put_text(wideKey,maxText),{ok:null});
+  assert.deepEqual(await app.get(wideKey),{some:120n});
+
+  const shortKey=7n;
+  assert.ok(encodeWireArgs(iface,'put_text',[shortKey,overlongText]).length<=textMethod.requestBytes);
+  assert.deepEqual(await app.put_text(shortKey,overlongText),{err:null});
+  assert.equal(await app.get(shortKey),null);
+  assert.deepEqual(await app.last_score_key(),{some:wideKey});
+
+  const widenedText={...iface,methods:[{...textMethod,requestBytes:133}]};
+  const rejectedKey=wideKey-1n;
+  const oversizedText=encodeWireArgs(widenedText,'put_text',[rejectedKey,overlongText]);
+  assert.equal(oversizedText.length,133);
+  await rejected('typed update byte budget',/raw request exceeds endpoint byte allowance[\s\S]*CanisterCalledTrap/,
+    ()=>pic.updateCall({canisterId:id,method:'put_text',arg:oversizedText}));
+  assert.equal(await app.get(rejectedKey),null);
+  assert.deepEqual(await app.get(wideKey),{some:120n});
+  assert.deepEqual(await app.last_score_key(),{some:wideKey});
+  pass('maximum UTF-8 request succeeds, domain limit returns a typed refusal, and a valid cap-plus-one frame traps without mutation');
+
   for (const [long, length] of [[false,1],[true,256]]) {
     assert.deepEqual(await app.evolving_reply(long),{value:42n,label:{some:'x'.repeat(length)}});
   }

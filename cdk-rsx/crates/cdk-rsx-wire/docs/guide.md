@@ -147,9 +147,9 @@ decode paths with the declared limits, then repeat through the installed
 endpoint. Include maximum list counts, value lengths, and present nested
 extensions. A length probe via `encoded_len` covers the sizing pass alone.
 Check that a well-formed frame just over the request cap is rejected and leaves
-application state intact. The forum trial sends this fixture as raw bytes
-because the generated client enforces the advertised cap.
-[Forum request limits](../../../../research/experiments/2026-11-28-ai-agent-app-trials/round-3/xx1-forum.md#installed-results) ·
+application state intact. The root-authoring probe sends this fixture as raw
+bytes because the generated client enforces the advertised cap.
+[Installed request-limit example](../../../../tests/canisters/root-authoring-probe/README.md) ·
 [Marketplace receipt check](../../../../research/experiments/2026-11-28-ai-agent-app-trials/round-2/xx3-marketplace.md#installed-checks-and-timings) ·
 [Maintenance page check](../../../../research/experiments/2026-11-28-ai-agent-app-trials/round-2/xx4-maintenance.md#measuring-the-allowance-before-installing)
 

@@ -9,6 +9,14 @@ encoded budget, including the sparse Wire root. The two-byte encoding of
 copying or decoding. Native metadata reports the same tuple and limits.
 After the rejected installation rolls back, that canister accepts `[0n]`.
 
+The typed `put_text` update caps the complete IC Wire frame at 132 bytes and
+keeps the default allocation, node, and depth allowances. On PocketIC, the
+largest key and 120 UTF-8 text bytes fit exactly. An overlong string with a
+short key still fits the frame cap and returns a domain error. The runner
+also sends a valid 133-byte frame using the same schema with a larger
+test-only encoder allowance. The canister rejects it before copying or
+decoding. Both refusals preserve the score and last recorded key.
+
 The scores owner uses an explicitly tagged Nyxus enum for the last recorded
 key. The fixture declares both the engine and memory ABI crates as direct
 dependencies and enables `arbitrary_self_types_pointers` at the crate root.
