@@ -31,6 +31,13 @@ are under [canister/src/workflows](../benches/rrt/canister/src/workflows).
 probes are standalone test fixtures; generic host support belongs to
 [tests/pocketic](../tests/pocketic/README.md).
 
+For a new Rechain app, use the generated typed root from Quickstart and
+take Reactor and Rechain startup and shutdown from Basic Rechain. The
+typed root generates the Wasm admission export and retained catalog.
+Basic Rechain's existing low-level root supplies its own admission module.
+[Quickstart root](../tests/canisters/quickstart/src/root/mod.rs) ·
+[Basic Rechain startup](../tests/canisters/rrt-rechain-basic/README.md)
+
 Use IC Wire by default for public application endpoints and internal messages.
 RRT also offers an experimental Tripwire transport (`tripwire`) and the
 Fourcans workload contracts (`tripwire-workload`) for performance studies.
@@ -96,6 +103,9 @@ effect. See [Wire](../cdk-rsx/crates/cdk-rsx-wire/docs/guide.md) and [status](st
 Reader, archive Store and transfer Coordinator owners. The Reader binds a saved
 cursor to one source and chain, traverses bounded archive redirects, checks the
 contiguous hash chain and advances only the application's acknowledged prefix.
+A resumed reader uses its saved archive range before asking the source for the
+next range. Apply rows and acknowledge their prefix in the same local write
+frame.
 Archive transfers persist exact retry bytes and release local history only after
 validating the accepted prefix. Count retention and explicit prefix targets are
 maintenance operations; local-only producers attach no archive owner.
@@ -106,6 +116,7 @@ creation, funding, monitoring/upgrades and age/byte retention triggers are not
 implemented. These primitives do not establish a complete archive-fleet
 lifecycle. `memory::configure` separately supports admission-limit/catalog
 changes before the actor's one Rechain Runtime binding, preserving history.
+[Installed archive and Reader replay](../tests/canisters/rechain-archive-reader-probe/README.md)
 
 ## Workflow evolution and upgrade boundaries
 
@@ -205,6 +216,7 @@ serving queries. Canisters without an application branch retain their Rechain
 root alone. HTTP request bounds, response certification, cache policy and public
 snapshot freshness belong to the application; composition grants no write or
 financial authority.
+[Composed HTTP certification recipe](../cdk-rsx/crates/cdk-rsx-rechain/docs/composed-http-certification.md)
 
 ## Physical delivery and acknowledgements
 
@@ -229,6 +241,7 @@ not turn a trapped callback's synthetic error into a confirmed remote reject.
 The existing guard/drop and fresh Store-frame boundaries remain in effect;
 neither a view nor a memory guard crosses the awaited call. This metadata is
 transient and does not change retained messages or their Wire format.
+[Standalone Reactor request recipe](../cdk-rsx/crates/cdk-rsx-reactor/README.md#send-a-standalone-request)
 
 ## Build and qualify
 

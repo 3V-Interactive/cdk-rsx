@@ -40,6 +40,12 @@ This also bounds reads of an already accepted tick result; it never permits
 resubmitting the mutation. Callers can supply `processingTimeoutMs` explicitly.
 This deadline does not change simulated time, instruction budgets or work.
 
+Await mutations one at a time when a runner shares one instance across
+actors. The strict ticker submits each tick once and polls accepted work.
+Use `pic.tick()` when the test only needs a scheduler round, and use a
+positive `pic.advanceTime(ms)` when advancing a timer deadline. A tick can
+advance time below the millisecond precision of the host clock wrapper.
+
 SDK fixture runners live beside these helpers:
 
 - `sdk-lifecycle.mjs`
@@ -125,6 +131,7 @@ placement and pin checks.
 
 The orchestration [arena](../canisters/rrt-arena-probe/README.md),
 [callback](../canisters/rrt-callback-probe/README.md),
+[archive Reader](../canisters/rechain-archive-reader-probe/README.md),
 [pending-local](../canisters/rrt-pending-local-probe/),
 [reader-upgrade](../canisters/rrt-reader-upgrade-probe/README.md) and
 [cold-migration](../canisters/rrt-cold-migration-probe/README.md) probes use the

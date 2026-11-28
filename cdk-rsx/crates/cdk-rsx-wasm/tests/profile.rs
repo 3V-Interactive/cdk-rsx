@@ -120,16 +120,31 @@ fn typed_root_requires_shutdown_then_fresh_statics_then_catalog_before_startup()
 
 #[test]
 fn typed_root_rejects_missing_or_mistyped_admission_and_shutdown() {
-    for extra in [
-        "",
-        r#"(func (export "__cdk_rsx_memory_abi_admit") (param i32) (result i32) i32.const 1)"#,
-        r#"(func (export "canister_pre_upgrade"))"#,
-        r#"(func (export "canister_pre_upgrade")) (func (export "__cdk_rsx_memory_abi_admit"))"#,
-        r#"(func (export "canister_pre_upgrade")) (func (export "__cdk_rsx_memory_abi_admit") (param i64) (result i32) i32.const 1)"#,
+    for (extra, expected) in [
+        ("", "missing required export canister_pre_upgrade"),
+        (
+            r#"(func (export "__cdk_rsx_memory_abi_admit") (param i32) (result i32) i32.const 1)"#,
+            "missing required export canister_pre_upgrade",
+        ),
+        (
+            r#"(func (export "canister_pre_upgrade"))"#,
+            "missing required export __cdk_rsx_memory_abi_admit. Use `#[cdk_rsx::root(state = ...)]` \
+             to generate the admission export, as shown in Quickstart.",
+        ),
+        (
+            r#"(func (export "canister_pre_upgrade")) (func (export "__cdk_rsx_memory_abi_admit"))"#,
+            "__cdk_rsx_memory_abi_admit must have signature (i32) -> i32",
+        ),
+        (
+            r#"(func (export "canister_pre_upgrade")) (func (export "__cdk_rsx_memory_abi_admit") (param i64) (result i32) i32.const 1)"#,
+            "__cdk_rsx_memory_abi_admit must have signature (i32) -> i32",
+        ),
     ] {
-        assert!(
-            transform(&module_unchecked(extra), None).is_err(),
-            "accepted {extra}"
+        let error = transform(&module_unchecked(extra), None).unwrap_err();
+        assert_eq!(
+            error.to_string(),
+            expected,
+            "unexpected diagnostic for {extra}"
         );
     }
 }

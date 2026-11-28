@@ -179,6 +179,21 @@ commands = [
 ]
 
 [[task]]
+id = "integration:rechain-archive-reader"
+suite = "integration"
+owner = "cdk-rsx-rechain"
+node_packages = ["tests/pocketic"]
+rust = true
+node = true
+pocketic = true
+timeout = 1800
+packages = ["tests/canisters/rechain-archive-reader-probe/Cargo.toml"]
+commands = [
+  ["python3", "cdk-rsx/tools/build-app.py", "--manifest-path", "tests/canisters/rechain-archive-reader-probe/Cargo.toml", "--name", "rechain-archive-reader", "--out-dir", "{scratch}/artifacts", "--offline", "--locked"],
+  ["node", "tests/pocketic/rechain-archive-reader.mjs", "{scratch}/artifacts/rechain-archive-reader", "{pocketic}", "{scratch}/results"]
+]
+
+[[task]]
 id = "fuzz:smoke"
 suite = "fuzz"
 rust = true

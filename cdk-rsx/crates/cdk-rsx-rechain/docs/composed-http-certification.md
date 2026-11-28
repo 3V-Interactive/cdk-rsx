@@ -1,0 +1,109 @@
+# Certify an HTTP page and Rechain history
+
+A status page can render a bounded public event projection and expose the same
+events as Rechain records. Rechain publishes one certified root for both
+surfaces. The HTTP branch is labeled `http_expr` and sorts before `rechain`.
+[Root composition](../../../../docs/orchestration.md#composed-certification)
+
+## Register the HTTP branch
+
+The SDK pins `ic_certification::HashTree` to `ic-certification` 3.2.0. With
+`ic-http-certification = "=3.2.0"`, resolve both libraries to the same instance of
+`ic-certification`. A standalone workspace using the checked-out SDK needs the
+`[patch.crates-io]` entry from the SDK manifest at its own workspace root, with
+the path adjusted to the SDK's `vendor/ic-certification` directory. Check the
+resolved sources with `cargo tree -i ic-certification@3.2.0`.
+[SDK workspace patch](../../../Cargo.toml) · [Rechain dependency pin](../Cargo.toml)
+
+Build an `HttpCertificationTree` from a deterministic snapshot of retained
+public state. For an exact `GET /` route, use `HttpCertificationPath::exact`
+and `HttpCertification::full` with a v2 CEL expression that covers the response
+status, body and selected headers. Set `IC-CertificateExpression` in the
+response and insert the entry into the tree. Pass the tree's complete labeled
+digest to Rechain.
+
+```rust,ignore
+cdk_rsx_rechain::ic::set_application_root(http_tree.root_hash());
+```
+
+Start Reactor and then Rechain with its scheduler on install and restore. Rebuild
+and register the HTTP branch after Rechain starts, including after a drained
+KEEP. Refresh registration in the same synchronous transition that commits a
+public change. Keep rendering inputs deterministic across rebuilds and let
+Reactor drive deferred Rechain tip publication.
+[Rechain IC API](../src/ic.rs#L39) · [Rechain startup example](../../../../tests/canisters/rrt-rechain-basic/src/lib.rs#L77)
+
+## Serve the two proofs
+
+Use Candid at the fixed IC HTTP gateway boundary and bounded IC Wire for the
+application's history queries. For the v2 route in `http_request`, build the
+response and its witness from the same public snapshot and certification entry.
+Trap if composing the branch fails. Read the data certificate in the query and
+attach the composed witness to the HTTP response.
+
+```rust,ignore
+let branch = http_tree
+    .witness(&entry, request.url())
+    .expect("HTTP route witness");
+let witness = cdk_rsx_rechain::ic::application_witness(branch)
+    .expect("public snapshot matches the registered branch");
+let certificate = cdk_rsx::api::data_certificate().expect("certified query");
+ic_http_certification::utils::add_v2_certificate_header(
+    &certificate,
+    &mut response,
+    &witness,
+    &entry.path.to_expr_path(),
+);
+```
+
+Expose `ic::get_tip_certificate` via a typed IC Wire query. Its generated
+TypeScript client returns the certificate, CBOR `hash_tree`, and tip hash as
+`Uint8Array`. Have the record hook encode just the public DTO with `block::encode`
+and return it as `RecordedPayload`. Register its schema with a native
+`cdk_rsx::interface::PayloadType` if the DTO only appears inside stored bytes.
+Give the generated runtime's `createPayloadCodec` a reference to that name in
+the descriptor's `types` map.
+[Typed tip query](../../../../tests/canisters/rrt-rechain-basic/src/lib.rs#L204) · [Payload descriptor registration](../../cdk-rsx-wire/docs/guide.md#payloads-outside-typed-methods)
+
+## Verify both surfaces
+
+1. Verify the exact HTTP request and response with an HTTP v2 verifier such as
+   `ic-response-verification` 3.2.0 using the expected canister, trusted root key
+   and current time. Flip one body byte and require verification to fail.
+2. Verify the Rechain certificate signature, canister scope and freshness.
+   Decode the CBOR witness and compare its reconstructed root with the canister's
+   signed `certified_data`. Check the state and any tip index and hash against
+   the leaves under `rechain/chains/<one-byte chain id>`. Recompute V3 BLAKE3
+   body commitments for `Original` records from the exact payload and opening
+   bytes. Verify header hashes and links through the certified tip. Each event
+   decodes as a complete IC Wire frame. The V3 header hash covers the canonical
+   header bytes before the trailing empty extension block. Require rejection of
+   a changed tip or witness.
+   [Rechain V3 bytes](../src/block.rs#L129) · [Host verification example](../../../../benches/rrt/support/rechain-client.mjs#L208)
+3. Compare the independently authenticated roots when both queries observe the
+   same published state. For a local KEEP rehearsal, populate the canister, let
+   Reactor publish its tip, drain, upgrade and verify both branches again.
+   After an unchanged-image KEEP, compare the restored body and root with their
+   pre-upgrade values, then mutate state and verify the new proofs.
+   [KEEP rehearsal](../../../../docs/evolution.md)
+
+## Run the native composition checks
+
+From the repository root, run the maintained Publisher tests with the pinned
+compiler. They cover the common root, mismatched and missing application
+witnesses, deferred publication, and re-registration after restoring chain tips.
+[Native certification tests](../src/certification.rs#L215)
+
+```bash
+mkdir -p tmp
+run_dir=$(mktemp -d "$PWD/tmp/rechain-cert.XXXXXX")
+export CARGO_HOME="$run_dir/cargo-home" CARGO_TARGET_DIR="$run_dir/target" TMPDIR="$run_dir/temp"
+source tools/env.sh
+cargo test --manifest-path cdk-rsx/Cargo.toml --locked -p cdk-rsx-rechain --lib 'certification::tests::'
+```
+
+The installed Wave 3 outage-status experiment exercised the HTTP v2 verifier and
+Rechain certificate checks in PocketIC, including altered body and proof
+rejection, a populated same-image KEEP, and a subsequent write. Its loopback
+bridge relayed the page after verifying the raw HTTP response.
+[Wave 3 installed results](../../../../research/experiments/2026-11-28-ai-agent-app-trials/wave-3/xx17-outage-status.md)

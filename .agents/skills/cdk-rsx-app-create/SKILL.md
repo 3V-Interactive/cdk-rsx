@@ -24,8 +24,10 @@ root probe's explicit [`arguments` tuple](../../../tests/canisters/root-authorin
   owner, and attachments, provider startup and binding in the root.
   Put persisted records and the rules that interpret them in the owner's
   `memory/v1.rs`. Use `module_memory!` for named child slots. Pin attached
-  owner versions in root memory and use `memory::current` in active services.
-  [Store authoring](../../../cdk-rsx/crates/cdk-rsx-store/docs/authoring.md)
+  owner versions in root memory and use `memory::current` for active
+  constructors and services. Keep reads generic over `Access` and put
+  mutations on `View<'_, Scope<'_>>`.
+  [Store read and write views](../../../cdk-rsx/crates/cdk-rsx-store/docs/authoring.md#bind-services-once-borrow-access-per-call)
 - Use Nyxus for ordinary retained maps, sets and records. Pick Hylix when
   the owner needs stable-backed encoded collections, or Minima for its
   specialized fixed-width stable collections. A Minima descriptor can live
@@ -38,7 +40,9 @@ root probe's explicit [`arguments` tuple](../../../tests/canisters/root-authorin
   [graph guide](../../../cdk-rsx/crates/cdk-rsx-graph/docs/guide.md) for exact
   adjacency and bounded traversals, and the
   [orchestration guide](../../../docs/orchestration.md) for delivery,
-  verifiable history or workflows. Use the [crypto catalog](../../../cdk-rsx/crates/crypto/README.md)
+  verifiable history or workflows. Use the typed Quickstart root with
+  [Basic Rechain's scheduler wiring](../../../tests/canisters/rrt-rechain-basic/README.md)
+  for a new Rechain app. Use the [crypto catalog](../../../cdk-rsx/crates/crypto/README.md)
   to find a precise primitive, its inputs and its interoperability tests.
   Start from a maintained example linked by the component guide.
 - Use bounded IC Wire for public and peer calls. Keep business IDs separate
@@ -47,7 +51,8 @@ root probe's explicit [`arguments` tuple](../../../tests/canisters/root-authorin
   allowances when the feature needs them. Exercise the largest legal input
   and output. If a frame within the byte cap traps, try the exact bytes, DTO
   and limits with the native Rust codec to identify which allowance failed.
-  [Wire authoring](../../../cdk-rsx/crates/cdk-rsx-wire/docs/guide.md#limits-and-owned-values)
+  [Wire authoring](../../../cdk-rsx/crates/cdk-rsx-wire/docs/guide.md#limits-and-owned-values) ·
+  [Endpoint guards](../../../cdk-rsx/crates/cdk-rsx/README.md#endpoint-guards)
 
 ## Build and prove the first feature
 
