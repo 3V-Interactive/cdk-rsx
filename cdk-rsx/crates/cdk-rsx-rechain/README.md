@@ -98,6 +98,11 @@ Archive canister lifecycle, key provisioning, automatic age/byte maintenance and
 physical-call draining remain host responsibilities.
 
 Certified tips publish V3 chain hashes through the shared Reactor scheduler.
+Start the Reactor IC controller and pass its scheduler to `rechain::ic::start`
+on install and restore. Reactor drives deferred publication and clears its
+timers on drained shutdown. [Basic Rechain startup](../../../tests/canisters/rrt-rechain-basic/src/lib.rs#L77) ·
+[Root lifecycle](../../../tests/canisters/rrt-rechain-basic/src/root/mod.rs#L187)
+
 Public fingerprints do not prove payload availability or that a redaction is
 complete. Certification trees retain IC-mandated SHA-256; application hashes and
 replay identities use BLAKE3. See [composition](../../../docs/orchestration.md#composed-certification),

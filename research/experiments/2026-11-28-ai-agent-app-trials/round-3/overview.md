@@ -53,12 +53,15 @@ give separate evidence for lifecycle and schema compatibility.
   converge on one local durable business write. In a lifetime test, read
   the raw workflow snapshot at expiry to distinguish deletion from a
   status view that filters expired results. [Marketplace recipe](xx3-marketplace.md)
-- A local Rechain app needs a scheduler driver for deferred certification.
-  The DAO uses a small local timer adapter and checks a signed prefix
-  against its exact index until the latest tip is published. The canonical
-  build also emitted opaque-byte lints for Rechain's certificate, witness
+- Use the shared Reactor IC controller for Rechain timers. Basic Rechain
+  starts Reactor and registers Rechain on the same scheduler at install
+  and restore. This DAO trial used an experimental local timer adapter
+  to exercise deferred certification. It checks a signed prefix against
+  its exact index until the latest tip is published. The canonical build
+  also emitted opaque-byte lints for Rechain's certificate, witness
   and hash fields, which are described as `list<u8>`. A change to those
-  public representations needs a client compatibility check. [DAO integration](xx2-grants-dao.md)
+  public representations needs a client compatibility check. [Basic Rechain startup](../../../../tests/canisters/rrt-rechain-basic/src/lib.rs#L77) ·
+  [DAO integration](xx2-grants-dao.md)
 - A rollback probe needs an observable late write and both logical and
   physical checks. The Minima and Hylix tests verify actual state mutation
   before trapping, compare stable bytes after rejection, then perform
