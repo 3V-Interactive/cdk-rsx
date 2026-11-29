@@ -3,9 +3,11 @@
 from contextlib import redirect_stderr
 from pathlib import Path
 import io
+import json
 import runpy
 import shutil
 import subprocess
+import tarfile
 import tempfile
 import tomllib
 import unittest
@@ -71,6 +73,19 @@ hash = { package = "cdk-rsx-hash", path = "../sdk/vendor/hash", version = "=1.8.
         with self.assertRaisesRegex(ValueError, "published vendor input differs: src/lib.rs"):
             STAGER["verify_vendor_sources"](self.root, files)
 
+    def test_facade_only_consumer_can_find_its_skill_and_guide(self):
+        skill = STAGER["CREATION_SKILL"] / "SKILL.md"
+        self.write(Path("sdk/crates/cdk-rsx") / skill, "# SDK skill\n")
+        self.write(Path("vendor/cdk-rsx") / skill, "# SDK skill\n")
+        guide = self.write("vendor/cdk-rsx/docs/consumer.md", "# Consumer guide\n")
+        metadata = {"packages": [{"name": "cdk-rsx", "version": "0.1.0",
+                                 "manifest_path": str(self.root / "vendor/cdk-rsx/Cargo.toml")}]}
+        app = self.root / "app"
+        evidence = STAGER["smoke_authoring"](app, self.root / "sdk", metadata, "0.1.0")
+        self.assertEqual((app / evidence["installed_skill"]).read_text(), "# SDK skill\n")
+        self.assertEqual(evidence["resolved_consumer_guide"], str(guide))
+        self.assertNotIn("resolved_store_authoring", evidence)
+
 
 class ReleaseLinks(unittest.TestCase):
     def setUp(self):
@@ -105,10 +120,7 @@ class ReleaseLinks(unittest.TestCase):
 [This stays literal](../../../missing.md)
 ```
 """)
-        subprocess.run(["git", "add", "."], cwd=self.checkout, check=True)
-        subprocess.run(["git", "-c", "user.name=Release Test", "-c", "user.email=test@example.com",
-                        "commit", "--quiet", "-m", "fixtures"], cwd=self.checkout, check=True)
-        self.commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=self.checkout, text=True).strip()
+        self.commit = self.commit_fixture()
         shutil.copytree(self.checkout / "cdk-rsx", self.bundle)
         for source, destination in release_docs.EXAMPLES.items():
             shutil.copytree(self.checkout / source / "src", self.bundle / destination / "src")
@@ -121,6 +133,12 @@ class ReleaseLinks(unittest.TestCase):
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(text)
         return path
+
+    def commit_fixture(self):
+        subprocess.run(["git", "add", "."], cwd=self.checkout, check=True)
+        subprocess.run(["git", "-c", "user.name=Release Test", "-c", "user.email=test@example.com",
+                        "commit", "--quiet", "-m", "fixtures"], cwd=self.checkout, check=True)
+        return subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=self.checkout, text=True).strip()
 
     def project(self):
         release_docs.project(self.checkout, self.bundle, self.repository, self.commit, ["crates/facade"])
@@ -154,6 +172,54 @@ class ReleaseLinks(unittest.TestCase):
         (self.bundle / "crates/facade/README.md").write_text("[Untracked](../../../tests/untracked.md)\n")
         with self.assertRaisesRegex(ValueError, "link target absent at"):
             self.project()
+
+    def test_export_reads_sdk_guides_fixtures_and_host_from_one_commit(self):
+        self.write("cdk-rsx/Cargo.toml", f"""\
+[workspace]
+members = ["crates/facade"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.100"
+repository = "{self.repository}"
+""")
+        self.write("cdk-rsx/crates/facade/Cargo.toml", '[package]\nname = "cdk-rsx"\nversion.workspace = true\n')
+        self.write("cdk-rsx/rust-toolchain.toml", '[toolchain]\nchannel = "stable"\n')
+        self.write(STAGER["FIXTURE_WORKSPACE"], '[workspace]\n\n[profile.release]\nlto = "thin"\ncodegen-units = 1\n')
+        for path in (*release_docs.EXAMPLES, STAGER["ASHROOT"]):
+            self.write(path / "Cargo.toml", f'[package]\nname = "{path.name}"\n')
+        for name in STAGER["HOST_FILES"]:
+            self.write(release_docs.POCKETIC_HOST / name, "// Committed host\n")
+        self.write(STAGER["POCKETIC_PIN"], '{"pocketIcSha256":"hash","pocketIcUrl":"url"}')
+        frozen = self.commit_fixture()
+
+        self.write("cdk-rsx/untracked.txt", "Untracked\n")
+        self.write("docs/evolution.md", "# Dirty guide\n")
+        self.write(release_docs.QUICKSTART / "src/root.rs", "// Dirty fixture\n")
+        self.write(release_docs.POCKETIC_HOST / "packaged-quickstart.mjs", "// Dirty host\n")
+        (self.checkout / "cdk-rsx/crates/facade/docs/authoring.md").unlink()
+
+        export_tools = STAGER["export_tools"]
+        with redirect_stderr(io.StringIO()):
+            with export_tools(self.bundle.parent / "release", git_root=self.checkout) as (_, archive, _, _):
+                with tarfile.open(archive) as bundle:
+                    prefix = "cdk-rsx-0.1.0"
+                    paths = set(bundle.getnames())
+                    self.assertNotIn(f"{prefix}/untracked.txt", paths)
+                    expected = {
+                        "docs/evolution.md": b"# Guide\n",
+                        "examples/quickstart/src/root.rs": b"// Root\n",
+                        "tools/pocketic-quickstart/packaged-quickstart.mjs": b"// Committed host\n",
+                        "crates/facade/docs/authoring.md": b"# Authoring\n",
+                    }
+                    receipt = json.load(bundle.extractfile(f"{prefix}/SDK-SOURCE.json"))
+                    self.assertEqual(receipt["commit"], frozen)
+                    for path, content in expected.items():
+                        self.assertEqual(bundle.extractfile(f"{prefix}/{path}").read(), content)
+                    example = bundle.extractfile(f"{prefix}/examples/quickstart/Cargo.toml").read().decode()
+                    self.assertEqual(tomllib.loads(example)["profile"]["release"],
+                                     {"lto": "thin", "codegen-units": 1})
 
 
 if __name__ == "__main__":

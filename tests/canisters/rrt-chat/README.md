@@ -23,8 +23,9 @@ in application memory. This canister configures its Rechain chain with
    their views from the driver's current write scope. [Generator registration](build.rs) ·
    [Send graph](src/workflows/send/send.takt.json) · [Scoped definition](src/workflows/send/mod.rs)
 
-Chat uses drained KEEP. Dispatch pause holds scheduled work so the root can
-refuse KEEP while a send is pending. Resume dispatch and let the workflows and
+Chat uses drained KEEP. Reactor can store an incoming business reply while
+scheduled work is paused. A pending reply can prevent KEEP after the SDK
+callback counters reach zero. Resume dispatch and let the workflows and
 transport drain before retrying the upgrade. The root then clears the runtime
 services and rebinds them on restore.
 [Root lifecycle](src/root/mod.rs) ·
@@ -45,10 +46,12 @@ node "$sdk/tools/pocketic-quickstart/rrt-chat/run.mjs" \
 ```
 
 The runner uses generated Wire methods to populate two local canisters and
-send a message across them. It checks that a caller cannot impersonate the
-sender, that a pending send prevents KEEP, and that the same prepared image
-can restore the message history and workflow result after draining. A second
-send checks that dispatch works after restore. [Generated-client runner](../../pocketic/rrt-chat/run.mjs)
+send a message across them. It checks sender authorization, then lets a
+business reply reach the paused source. KEEP refuses with zero SDK callbacks
+and preserves the queued reply and the Running source. After manual resume,
+the original send completes once. A drained KEEP preserves history and the
+workflow result, and a second send checks dispatch after restore.
+[Generated-client runner](../../pocketic/rrt-chat/run.mjs)
 
 ## Test from the checkout
 

@@ -15,11 +15,16 @@ import {installSingleSubmissionTick} from './strict-tick.mjs';
 // Host allowance only: replica time, instruction budgets and work stay fixed.
 export const DEFAULT_PROCESSING_TIMEOUT_MS = 300_000;
 
-export async function pocketIcHashes(binary) {
-  const {pocketIcSha256: pin} = JSON.parse(await readFile(new URL('../../benches/ci/config.json', import.meta.url)));
+export async function pocketIcHashes(binary, {consumer = false} = {}) {
+  const {pocketIcSha256: benchmarkPin} = JSON.parse(await readFile(new URL('../../benches/ci/config.json', import.meta.url)));
   const digest = createHash('sha256');
   for await (const bytes of createReadStream(binary)) digest.update(bytes);
-  return {pin, sha256: digest.digest('hex')};
+  const sha256 = digest.digest('hex');
+  if (consumer && sha256 !== benchmarkPin) {
+    const {pocketIcSha256: pin} = JSON.parse(await readFile(new URL('./consumer-pocketic.json', import.meta.url)));
+    return {pin, sha256};
+  }
+  return {pin: benchmarkPin, sha256};
 }
 
 export async function finishSessionReport(session, resultFile, report) {

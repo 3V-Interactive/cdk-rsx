@@ -57,12 +57,12 @@ def suffix(target):
     return urlunsplit(("", "", "", parsed.query, parsed.fragment or (f"L{line[1]}" if line else "")))
 
 
-def project(checkout, bundle, repository, commit, members):
+def project(checkout, bundle, repository, commit, members, *, git_root=None):
     """Create release docs without changing authored files or extracted crate bytes."""
     sdk = checkout / "cdk-rsx"
     packages = [sdk / member for member in members]
     tracked = subprocess.check_output(
-        ["git", "ls-tree", "-r", "--name-only", "-z", commit], cwd=checkout, text=True,
+        ["git", "ls-tree", "-r", "--name-only", "-z", commit], cwd=git_root or checkout, text=True,
     )
     files = {Path(name) for name in tracked.split("\0") if name}
     directories = {parent for path in files for parent in path.parents}

@@ -4,7 +4,7 @@ import {dirname, resolve} from 'node:path';
 import {parseArgs} from 'node:util';
 import {Principal} from '@icp-sdk/core/principal';
 import {callGenerated, loadGeneratedArtifact} from '../generated-artifact.mjs';
-import {createSession, finishSessionReport, pocketIcHashes} from '../session.mjs';
+import {canisterStatus, createSession, finishSessionReport, pocketIcHashes, untilTick} from '../session.mjs';
 
 const {values} = parseArgs({options: {
   artifact: {type: 'string'}, 'pocket-ic': {type: 'string'}, result: {type: 'string'},
@@ -38,7 +38,7 @@ function ok(reply) {
 await mkdir(dirname(result), {recursive: true});
 const resultFile = await open(result, 'wx');
 try {
-  const {pin, sha256} = await pocketIcHashes(binary);
+  const {pin, sha256} = await pocketIcHashes(binary, {consumer: true});
   report.serverSha256 = sha256;
   assert.equal(sha256, pin, 'PocketIC differs from its repository pin');
 
@@ -93,21 +93,46 @@ try {
 
   const body = new TextEncoder().encode('Hello from the shared scheduler');
   const message = {sender: user, target: channel, nonce: 1n, body};
+  const history = () => call(target, member, 'history', channel, 0n, 10n);
   assert.equal((await call(source, owner, 'send', message)).tag, 'err');
-  assert.equal((await call(source, owner, 'set_dispatch_paused', true)).paused, true);
+  const pause = (id, flag) => call(id, owner, 'set_dispatch_paused', flag);
+  assert.equal((await pause(target, true)).paused, true);
   const first = ok(await call(source, member, 'send', message));
-  assert.equal((await call(source, member, 'workflow_status', first)).tag, 'Pending');
+  await untilTick(pic, 'request accepted by paused target', async () => {
+    const {transport} = await call(target, owner, 'stats');
+    return transport.incoming === 1n;
+  });
+  assert.deepEqual(await history(), []);
+  assert.equal((await pause(source, true)).paused, true);
+  assert.equal((await pause(target, false)).paused, false);
+  const heldReply = await untilTick(pic, 'business reply retained by paused source', async () => {
+    const status = await pause(source, true);
+    const {transport, pending} = await call(source, owner, 'stats');
+    return status.paused && status.pending_call_callbacks === 0n && status.pending_timer_callbacks === 0
+      && transport.incoming === 1n && {transport, pending, status};
+  });
+  assert.equal(heldReply.pending, 1n);
+  assert.equal(heldReply.transport.completions, 1n);
+  const pending = await call(source, member, 'workflow_status', first);
+  assert.equal(pending.tag, 'Pending');
+  const populated = await history();
+  const beforeKeep = await canisterStatus(pic, source, owner);
+  assert.deepEqual(beforeKeep.status, {running: null});
   await assert.rejects(keep(source), /KEEP requires full business and transport drain/);
-  assert.equal((await call(source, member, 'workflow_status', first)).tag, 'Pending');
-  assert.equal((await call(source, owner, 'set_dispatch_paused', false)).paused, false);
+  assert.deepEqual(await canisterStatus(pic, source, owner), beforeKeep);
+  assert.deepEqual(await call(source, member, 'workflow_status', first), pending);
+  assert.deepEqual(await history(), populated);
+  assert.deepEqual(await pause(source, true), heldReply.status);
+  assert.deepEqual((await call(source, owner, 'stats')).transport, heldReply.transport);
+  assert.equal((await pause(source, false)).paused, false);
   assert.equal(await settle(first), 1n);
   assert.ok((await call(source, owner, 'stats')).metrics.sentBatches > 0n);
-  const history = () => call(target, member, 'history', channel, 0n, 10n);
-  const populated = await history();
+  assert.deepEqual(await history(), populated);
   assert.equal(populated.length, 1);
   assert.equal(populated[0].sender, user);
   assert.deepEqual(populated[0].body, body);
-  report.checks.workflow = {remoteDelivery: true, senderGuard: true, pendingKeepRejected: true};
+  report.checks.workflow = {remoteDelivery: true, senderGuard: true, pausedReplyKeepRejected: true,
+    retainedReplyConsumed: true};
 
   await keep(target);
   await keep(source);
