@@ -20,14 +20,16 @@ old workflow owner can move unchanged. [Engine binding](../src/engine.rs) ·
 
 ## Choose the supported KEEP boundary
 
-The default lifecycle drains business work and transport. For unchanged,
-entirely local work, a root can use `Runtime::check_local_upgrade` and
-`suspend_local_work`. They validate the bound definitions and namespaces and
-preserve admitted Ready, timed Waiting and Joining executions. Rebind their
-drivers before arming the controller on restore. Keep the root's SDK,
-Reactor, scheduler and other owners' shutdown checks. The installed old
-program runs the check and teardown, so include this lifecycle in the
-first supported image. [Takt lifecycle](../src/runtime.rs#L155)
+The default lifecycle drains business work and transport. A root can use
+`Runtime::check_local_upgrade` and `suspend_local_work` to continue pending work
+under unchanged definitions. They validate the bound definitions and namespaces
+and preserve Ready, timed Waiting and Joining executions. They also preserve
+queued requests that have never started an attempt and known native or handler
+replies awaiting consumption after their physical work has retired. Rebind the
+drivers before arming the controller on restore. Keep the root's SDK, Reactor,
+scheduler and other owners' shutdown checks. The installed old program runs
+the check and teardown, so include this lifecycle in the first supported image.
+[Takt lifecycle](../src/runtime.rs#L155)
 
 For a scoped generated workflow, the driver's `DefinitionFactory::View`
 is the definition used for admission and execution. Set `LOCAL_UPGRADE_SOURCE`
@@ -39,20 +41,22 @@ Include the graph, operation implementations, configuration, and helpers that
 interpret pending work in the frozen source contract.
 [Definition factory](../src/types.rs#L343) · [Workflow authoring](authoring.md)
 
-Pause new physical dispatch if necessary to let live callbacks retire.
-Durable waiting work can remain at the local-work boundary. Rust futures,
-physical permits, callback environments and borrowed memory are transient.
-A timeout or dropped waiter can leave a callback pending. The management
-upgrade can run while the canister is Running and its old lifecycle checks
-pass. [IC upgrade specification](https://docs.internetcomputer.org/references/ic-interface-spec/management-canister/#ic-method-install_code)
+Use the controller update `set_dispatch_paused(true)` before KEEP. Takt leaves
+prepared requests queued with their exact bytes and gives live callbacks time
+to retire. Queued work resumes automatically after KEEP, or call
+`set_dispatch_paused(false)` if you decide to continue with the current image.
+Rust futures, physical permits, callback environments and borrowed memory
+are transient. The root's callback and work checks still apply, including when
+a timeout or dropped waiter leaves a callback pending.
+[Dispatch pause](../../cdk-rsx/docs/dispatch.md)
 
-Saved tasks, unresolved response or event addresses, and uncertain effects
-need a separate supported boundary. Reactor's future-reader profile retains
-eligible inbox frames for a newer transport reader. Keeping Takt remote work
-would additionally require rebuilding watches and ready notifications from
-retained task identities and validating the matching transport state before
-teardown. A coordinated workflow or event also needs its address binding.
-Keep original retry bytes and attempt identities through any such restore.
+Attempted requests awaiting retry, unresolved response or event addresses, and
+uncertain effects still need a separate supported boundary. Reactor's
+future-reader profile retains eligible inbox frames for a newer transport
+reader. Restoring addressed Takt work would require rebuilding watches and
+ready notifications from retained task identities and validating the matching
+transport state before teardown. Keep original retry bytes and attempt
+identities through any such restore.
 
 ## Convert selected executions
 

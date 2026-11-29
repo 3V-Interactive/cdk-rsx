@@ -23,6 +23,7 @@
 //! The module defines various error types to handle different failure scenarios during inter-canister calls:
 //!
 //! - The base error cases:
+//!   - [`DispatchPaused`]: The controller paused outgoing calls before this request was dispatched.
 //!   - [`InsufficientLiquidCycleBalance`]: Errors when the liquid cycle balance is insufficient to perform the call.
 //!   - [`CallPerformFailed`]: Errors when the `ic0.call_perform` operation fails.
 //!   - [`CallRejected`]: Errors when an inter-canister call is rejected.
@@ -45,9 +46,8 @@ thread_local! {
     static PENDING_CALLBACKS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
 }
 
-#[cfg(target_family = "wasm")]
-pub(crate) fn callbacks_drained() -> bool {
-    PENDING_CALLBACKS.get() == 0
+pub(crate) fn pending_callbacks() -> u64 {
+    PENDING_CALLBACKS.get() as u64
 }
 use crate::Principal;
 use crate::wire::{DEFAULT_LIMITS, Limits};
@@ -499,6 +499,10 @@ impl<const CAPACITY: usize> CallbackResponse for BufferedResponse<CAPACITY> {
 /// - Wire decoding of the response failed.
 #[derive(Error, Debug, Clone)]
 pub enum Error {
+    /// Outgoing calls are paused. The request was not dispatched.
+    #[error(transparent)]
+    DispatchPaused(#[from] DispatchPaused),
+
     /// The peer replied, but its bytes exceeded the configured local cap.
     #[error(transparent)]
     ResponseLimitExceeded(#[from] ResponseLimitExceeded),
@@ -528,6 +532,10 @@ pub enum Error {
 /// This encapsulates all possible [`enum@Error`] except for the [`WireDecodeFailed`] variant.
 #[derive(Error, Debug, Clone)]
 pub enum CallFailed {
+    /// Outgoing calls are paused. The request was not dispatched.
+    #[error(transparent)]
+    DispatchPaused(#[from] DispatchPaused),
+
     /// The peer replied, but its bytes exceeded the configured local cap.
     #[error(transparent)]
     ResponseLimitExceeded(#[from] ResponseLimitExceeded),
@@ -548,9 +556,11 @@ pub enum CallFailed {
 /// The error type of [`Call::oneway`].
 ///
 /// This encapsulates all possible errors that can occur when sending a oneway call.
-/// Therefore, it includes the [`InsufficientLiquidCycleBalance`] and [`CallPerformFailed`] variants.
 #[derive(Error, Debug, Clone)]
 pub enum OnewayError {
+    /// Outgoing calls are paused. The request was not dispatched.
+    #[error(transparent)]
+    DispatchPaused(#[from] DispatchPaused),
     /// The liquid cycle balance is insufficient to perform the call.
     #[error(transparent)]
     InsufficientLiquidCycleBalance(#[from] InsufficientLiquidCycleBalance),
@@ -562,6 +572,7 @@ pub enum OnewayError {
 impl From<OnewayError> for Error {
     fn from(e: OnewayError) -> Self {
         match e {
+            OnewayError::DispatchPaused(e) => Error::DispatchPaused(e),
             OnewayError::InsufficientLiquidCycleBalance(e) => {
                 Error::InsufficientLiquidCycleBalance(e)
             }
@@ -573,6 +584,7 @@ impl From<OnewayError> for Error {
 impl From<CallFailed> for Error {
     fn from(e: CallFailed) -> Self {
         match e {
+            CallFailed::DispatchPaused(e) => Error::DispatchPaused(e),
             CallFailed::InsufficientLiquidCycleBalance(e) => {
                 Error::InsufficientLiquidCycleBalance(e)
             }
@@ -582,6 +594,11 @@ impl From<CallFailed> for Error {
         }
     }
 }
+
+/// The dispatch gate refused the request before cycle checks or enqueueing.
+#[derive(Error, Debug, Clone, Copy)]
+#[error("outgoing dispatch is paused")]
+pub struct DispatchPaused;
 
 /// Represents an error that occurs when the liquid cycle balance is insufficient to perform the call.
 ///
@@ -762,6 +779,16 @@ impl CallErrorExt for CallPerformFailed {
     }
 }
 
+impl CallErrorExt for DispatchPaused {
+    fn is_clean_reject(&self) -> bool {
+        true
+    }
+
+    fn is_immediately_retryable(&self) -> bool {
+        false
+    }
+}
+
 impl CallErrorExt for CallRejected {
     fn is_clean_reject(&self) -> bool {
         // Here we apply a conservative whitelist of reject codes that are considered clean.
@@ -802,6 +829,7 @@ impl CallErrorExt for WireDecodeFailed {
 impl CallErrorExt for Error {
     fn is_clean_reject(&self) -> bool {
         match self {
+            Error::DispatchPaused(e) => e.is_clean_reject(),
             Error::InsufficientLiquidCycleBalance(e) => e.is_clean_reject(),
             Error::CallPerformFailed(e) => e.is_clean_reject(),
             Error::CallRejected(e) => e.is_clean_reject(),
@@ -812,6 +840,7 @@ impl CallErrorExt for Error {
 
     fn is_immediately_retryable(&self) -> bool {
         match self {
+            Error::DispatchPaused(e) => e.is_immediately_retryable(),
             Error::InsufficientLiquidCycleBalance(e) => e.is_immediately_retryable(),
             Error::CallPerformFailed(e) => e.is_immediately_retryable(),
             Error::CallRejected(e) => e.is_immediately_retryable(),
@@ -824,6 +853,7 @@ impl CallErrorExt for Error {
 impl CallErrorExt for CallFailed {
     fn is_clean_reject(&self) -> bool {
         match self {
+            CallFailed::DispatchPaused(e) => e.is_clean_reject(),
             CallFailed::InsufficientLiquidCycleBalance(e) => e.is_clean_reject(),
             CallFailed::CallPerformFailed(e) => e.is_clean_reject(),
             CallFailed::CallRejected(e) => e.is_clean_reject(),
@@ -833,6 +863,7 @@ impl CallErrorExt for CallFailed {
 
     fn is_immediately_retryable(&self) -> bool {
         match self {
+            CallFailed::DispatchPaused(e) => e.is_immediately_retryable(),
             CallFailed::InsufficientLiquidCycleBalance(e) => e.is_immediately_retryable(),
             CallFailed::CallPerformFailed(e) => e.is_immediately_retryable(),
             CallFailed::CallRejected(e) => e.is_immediately_retryable(),
@@ -844,6 +875,7 @@ impl CallErrorExt for CallFailed {
 impl CallErrorExt for OnewayError {
     fn is_clean_reject(&self) -> bool {
         match self {
+            OnewayError::DispatchPaused(e) => e.is_clean_reject(),
             OnewayError::InsufficientLiquidCycleBalance(e) => e.is_clean_reject(),
             OnewayError::CallPerformFailed(e) => e.is_clean_reject(),
         }
@@ -851,6 +883,7 @@ impl CallErrorExt for OnewayError {
 
     fn is_immediately_retryable(&self) -> bool {
         match self {
+            OnewayError::DispatchPaused(e) => e.is_immediately_retryable(),
             OnewayError::InsufficientLiquidCycleBalance(e) => e.is_immediately_retryable(),
             OnewayError::CallPerformFailed(e) => e.is_immediately_retryable(),
         }
@@ -899,6 +932,9 @@ impl<'m, 'a> Call<'m, 'a> {
 impl Call<'_, '_> {
     /// Sends the call and ignores the reply.
     pub fn oneway(&self) -> Result<(), OnewayError> {
+        if crate::dispatch::is_paused() {
+            return Err(DispatchPaused.into());
+        }
         self.check_liquid_cycle_balance_sufficient()?;
         match self.perform::<Response>(None) {
             0 => Ok(()),
@@ -1073,6 +1109,9 @@ impl<R: CallbackResponse> std::future::Future for CallFuture<'_, '_, R> {
         let mut state = self_ref.state.write().unwrap();
         match mem::take(&mut *state) {
             CallFutureState::Prepared { call } => {
+                if crate::dispatch::is_paused() {
+                    return Poll::Ready(Err(DispatchPaused.into()));
+                }
                 if let Err(e) = call.check_liquid_cycle_balance_sufficient() {
                     *state = CallFutureState::PostComplete;
                     Poll::Ready(Err(e.into()))
@@ -1249,6 +1288,28 @@ fn panic_when_encode_fails(err: crate::wire::Error) -> Vec<u8> {
 #[cfg(test)]
 mod rejection_origin_tests {
     use super::*;
+
+    #[test]
+    fn paused_calls_are_refused_before_the_native_system_api_is_needed() {
+        assert!(cdk_rsx_executor::dispatch::set_paused(true));
+        let call = || Call::bounded_wait(Principal::anonymous(), "paused_target");
+        let mut future = std::pin::pin!(call().into_future());
+        let mut context = Context::from_waker(Waker::noop());
+        let Poll::Ready(Err(failure @ CallFailed::DispatchPaused(_))) =
+            std::future::Future::poll(future.as_mut(), &mut context)
+        else {
+            panic!("paused call was not refused");
+        };
+        let reject = call().oneway().unwrap_err();
+        assert!(matches!(reject, OnewayError::DispatchPaused(_)));
+        for error in [Error::from(failure), Error::from(reject)] {
+            assert!(matches!(error, Error::DispatchPaused(_)));
+            assert!(error.is_clean_reject());
+            assert!(!error.is_immediately_retryable());
+        }
+        assert_eq!(pending_callbacks(), 0);
+        assert!(cdk_rsx_executor::dispatch::set_paused(false));
+    }
 
     #[test]
     fn cleanup_is_not_inferred_from_the_reject_code_or_message() {

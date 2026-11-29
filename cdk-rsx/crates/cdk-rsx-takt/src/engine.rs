@@ -19,7 +19,7 @@ use cdk_rsx_store::{
     Access, ModuleRef, Scope,
     binding::{Memory, MemoryView},
 };
-use std::{cell::RefCell, ops::Deref, rc::Rc};
+use std::{cell::RefCell, collections::BTreeMap, ops::Deref, rc::Rc};
 
 struct PayloadSizing<D, E> {
     data: Option<fn(&D) -> usize>,
@@ -378,14 +378,18 @@ impl<
     /// Only the registered lifecycle driver invokes this cold state scan.
     pub(crate) fn local_upgrade(&self, version: u32, signature: Option<[u8; 32]>) -> Result<u32> {
         let state = self.read_state()?;
-        if state.logical_calls != 0
-            || state.active_calls != 0
-            || !state.physical.is_empty()
-            || !state.calls.is_empty()
-            || !state.coordinated.is_empty()
-        {
+        if state.logical_calls != 0 || state.active_calls != 0 || !state.physical.is_empty() {
             return Err(Error::InvalidInput("local-work KEEP has remote call state"));
         }
+        let mut queued = BTreeMap::new();
+        for (queue, coordinated) in [(&state.calls, false), (&state.coordinated, true)] {
+            for work in queue {
+                if queued.insert(*work, coordinated).is_some() {
+                    return Err(Error::Corrupt("duplicate workflow call queue entry"));
+                }
+            }
+        }
+        let mut received = BTreeMap::new();
         let mut pending = 0u32;
         for execution in state.executions.values() {
             if !matches!(execution.status, SharedStatus::Running) {
@@ -399,10 +403,48 @@ impl<
             }
             let nodes = execution.nodes.read(self.access)?;
             for node in nodes.values() {
-                if !matches!(node.phase, Phase::Ready | Phase::Waiting | Phase::Joining)
-                    || node.task.is_some()
-                    || node.producer.is_some()
-                {
+                let eligible = match (node.phase, node.task.as_ref()) {
+                    (Phase::Ready | Phase::Waiting | Phase::Joining, None) => {
+                        node.producer.is_none()
+                    }
+                    (Phase::QueuedCall | Phase::Received, Some(task))
+                        if node.producer.is_none()
+                            && node.wake.is_none()
+                            && !node.visit_finished
+                            && !task.uncertain
+                            && task.external.is_none()
+                            && task.key == Self::key(self.namespace, execution, node) =>
+                    {
+                        let work = Self::work(execution, node);
+                        let coordinated = match (task.handler, task.request.as_ref()) {
+                            (true, None) => Some(false),
+                            (false, Some(request)) => Some(request.transport == Transport::Reactor),
+                            _ => None,
+                        };
+                        if node.phase == Phase::QueuedCall {
+                            task.attempt == 0
+                                && task.retries == [0; 16]
+                                && task.resolved_through == 0
+                                && task.reply.is_none()
+                                && !node.queued
+                                && coordinated
+                                    .is_some_and(|lane| queued.remove(&work) == Some(lane))
+                        } else {
+                            task.attempt > 0
+                                && coordinated == Some(false)
+                                && node.queued
+                                && matches!(
+                                    task.reply.as_ref(),
+                                    Some(
+                                        SharedOutcome::Ok(_) | SharedOutcome::Err(Failure::App(_))
+                                    )
+                                )
+                                && received.insert(work, false).is_none()
+                        }
+                    }
+                    _ => false,
+                };
+                if !eligible {
                     return Err(Error::InvalidInput(
                         "local-work KEEP has nonlocal or uncertain nodes",
                     ));
@@ -412,6 +454,21 @@ impl<
         }
         if pending != state.pending {
             return Err(Error::Corrupt("local-work pending accounting"));
+        }
+        if !queued.is_empty() {
+            return Err(Error::Corrupt("unmatched workflow call queue entry"));
+        }
+        if !received.is_empty() {
+            for work in &state.ready {
+                if let Some(seen) = received.get_mut(work)
+                    && std::mem::replace(seen, true)
+                {
+                    return Err(Error::Corrupt("duplicate workflow reply queue entry"));
+                }
+            }
+            if received.values().any(|&seen| !seen) {
+                return Err(Error::Corrupt("missing workflow reply queue entry"));
+            }
         }
         Ok(pending)
     }

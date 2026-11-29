@@ -43,6 +43,28 @@ fn private_application_module_exports_one_callable_native_descriptor() {
 }
 
 #[test]
+fn every_root_adds_the_bounded_dispatch_control_update() {
+    let interface: serde_json::Value =
+        serde_json::from_str(&application::wire_interface().unwrap()).unwrap();
+    let methods = interface["methods"].as_array().unwrap();
+    let [method] = methods.as_slice() else {
+        panic!("expected one SDK method, found {methods:?}");
+    };
+    assert_eq!(method["name"], "set_dispatch_paused");
+    assert_eq!(method["mode"], "update");
+    assert_eq!(method["request"]["items"][0]["k"], "bool");
+    assert_eq!(method["requestBytes"], cdk_rsx::dispatch::__LIMITS.bytes);
+    assert_eq!(method["responseBytes"], cdk_rsx::dispatch::__LIMITS.bytes);
+    let response = &method["response"]["items"][0];
+    let fields = interface["types"][response["name"].as_str().unwrap()]["fields"]
+        .as_array()
+        .unwrap();
+    assert_eq!(fields[0]["name"], "paused");
+    assert_eq!(fields[1]["name"], "pending_call_callbacks");
+    assert_eq!(fields[2]["name"], "pending_timer_callbacks");
+}
+
+#[test]
 fn constructor_metadata_carries_the_declared_decode_budget() {
     let interface: serde_json::Value =
         serde_json::from_str(&application::wire_interface().unwrap()).unwrap();

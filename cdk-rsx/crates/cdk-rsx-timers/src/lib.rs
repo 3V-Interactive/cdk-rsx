@@ -229,3 +229,20 @@ fn get_scheduled_time(delay: Duration) -> u64 {
 pub fn shutdown() -> Result<(), &'static str> {
     state::shutdown()
 }
+
+/// Reconcile the IC wake without removing timer registrations when dispatch is held.
+#[doc(hidden)]
+pub fn dispatch_changed() {
+    if cdk_rsx_executor::dispatch::is_paused() {
+        state::disarm_ic0_timer();
+    } else {
+        state::rearm_ic0_timer();
+    }
+}
+
+/// Count already dispatched timer calls whose callbacks have yet to retire.
+#[doc(hidden)]
+pub fn pending_callbacks() -> u32 {
+    // The global timer caps the count at 250.
+    state::ALL_CALLS.get() as u32
+}

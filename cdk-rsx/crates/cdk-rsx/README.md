@@ -29,6 +29,12 @@ The package retains its [Apache-2.0 license](LICENSE).
 The [release guide](docs/consumer.md) covers building without a checkout,
 finding the resolved crate sources, and installing the app skills.
 
+## Upgrade dispatch control
+
+The generated typed root exposes one controller-only method to pause or
+resume new SDK calls before an upgrade.
+[Pause outgoing dispatch for KEEP](docs/dispatch.md)
+
 ## Endpoint guards
 
 In a query or update, `guard = path::authorize` names a zero-argument

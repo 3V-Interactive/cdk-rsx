@@ -44,6 +44,9 @@ fn reschedule_timer(id: TaskId, base: u64, interval: Duration, retry: bool) {
 // This function is called by the IC at or after the timestamp provided to `ic0.global_timer_set`.
 #[unsafe(export_name = "canister_global_timer")]
 extern "C" fn global_timer() {
+    if cdk_rsx_executor::dispatch::is_paused() {
+        return;
+    }
     cdk_rsx_executor::in_tracking_executor_context_without_poll(|| {
         let mut canister_self = [0; 32];
         let canister_self = {

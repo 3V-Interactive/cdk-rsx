@@ -152,9 +152,9 @@ impl Runtime {
         Ok(lease)
     }
 
-    /// Opt-in upgrade-boundary validation for unchanged, entirely local work.
-    /// Every registered driver checks its exact compiled definition, saved
-    /// nodes and addressed transport. No normal readiness/step path scans here.
+    /// Opt-in upgrade-boundary validation for unchanged definitions, including
+    /// eligible pending dispatch and known replies. Every registered driver
+    /// checks its saved nodes and addressed transport in this cold scan.
     /// The composing root must still run the SDK callback/executor gate and
     /// every other owner's ordinary physical/addressed shutdown checks.
     pub fn check_local_upgrade(&self, scope: &ReadScope<'_>) -> Result<()> {
@@ -184,7 +184,7 @@ impl Runtime {
         Ok(())
     }
 
-    /// Detach transient drivers while preserving validated local queues and
+    /// Detach transient drivers while preserving validated workflow queues and
     /// absolute deadlines. Rebind/validate the same definitions before arming
     /// the new controller. This does not replace full-drain `shutdown`.
     pub fn suspend_local_work(&self, scope: &Scope<'_>) -> Result<()> {
@@ -222,9 +222,12 @@ impl<A: Access> RuntimeView<'_, A> {
     pub(crate) fn can_start(&self, native: bool) -> Result<bool> {
         let c = self.read()?.counts;
         Ok(c.logical_calls < self.settings.max_concurrent
-            && (!native
-                || (c.physical_calls < self.settings.max_physical
-                    && self.scheduler.can_acquire(Priority::Interactive, 2))))
+            && if native {
+                c.physical_calls < self.settings.max_physical
+                    && self.scheduler.can_acquire(Priority::Interactive, 2)
+            } else {
+                !cdk_rsx::dispatch::is_paused()
+            })
     }
 }
 impl RuntimeView<'_, Scope<'_>> {

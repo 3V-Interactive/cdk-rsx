@@ -50,6 +50,8 @@
 //! Tasks can be either *protected* or *migratory*. Protected tasks are attached to the method that spawned them,
 //! when awoken will not resume until that method continues, and will be canceled if the method returns before they complete.
 //! Migratory tasks are not attached to any method, and will resume in whatever method wakes them.
+#[doc(hidden)]
+pub mod dispatch;
 #[cfg(target_family = "wasm")]
 mod hot_control;
 #[doc(hidden)]
