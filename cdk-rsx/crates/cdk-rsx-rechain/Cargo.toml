@@ -3,6 +3,7 @@ license-file = "../../../LICENSE-ICP3V.md"
 repository.workspace = true
 readme = "README.md"
 name = "cdk-rsx-rechain"
+description = "Certified, replayable history for CDK RSX canisters"
 version.workspace = true
 edition.workspace = true
 [features]

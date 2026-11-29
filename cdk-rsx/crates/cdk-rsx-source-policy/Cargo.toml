@@ -2,6 +2,7 @@
 repository.workspace = true
 readme = "README.md"
 name = "cdk-rsx-source-policy"
+description = "Source fingerprints for CDK RSX memory contracts"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

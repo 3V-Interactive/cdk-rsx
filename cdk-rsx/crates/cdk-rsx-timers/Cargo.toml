@@ -2,6 +2,7 @@
 repository.workspace = true
 readme = "README.md"
 name = "cdk-rsx-timers"
+description = "Async timers for CDK RSX canisters"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

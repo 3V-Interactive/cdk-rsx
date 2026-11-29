@@ -1,18 +1,12 @@
 //! Exercises the actual X-only kernel source with the actual checked native
 //! lane primitives and an independent direct u128 100-term field convolution.
-#![cfg(all(
-    feature = "x25519-simd128",
-    not(any(target_arch = "wasm32", target_arch = "wasm64"))
-))]
+#![cfg(not(any(target_arch = "wasm32", target_arch = "wasm64")))]
 
 mod backend {
     pub mod serial {
         pub mod wasm_simd128 {
             pub mod lanes {
-                include!(concat!(
-                    env!("CARGO_MANIFEST_DIR"),
-                    "/../vendor/curve25519-dalek/src/backend/serial/wasm_simd128/lanes.rs"
-                ));
+                include!("../src/backend/serial/wasm_simd128/lanes.rs");
             }
             pub mod field {
                 #[derive(Clone, Copy)]
@@ -22,10 +16,7 @@ mod backend {
     }
 }
 mod kernel {
-    include!(concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/../vendor/curve25519-dalek/src/montgomery/simd128/field.rs"
-    ));
+    include!("../src/montgomery/simd128/field.rs");
 }
 use backend::serial::wasm_simd128::field::Fe;
 const BITS: [usize; 10] = [26, 25, 26, 25, 26, 25, 26, 25, 26, 25];

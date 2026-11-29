@@ -77,18 +77,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "blake3"
-version = "1.8.7"
-dependencies = [
- "arrayvec",
- "cc",
- "cfg-if",
- "constant_time_eq",
- "cpufeatures 0.3.1",
- "zeroize",
-]
-
-[[package]]
 name = "block-buffer"
 version = "0.10.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -193,11 +181,23 @@ name = "cdk-rsx-const-sha256"
 version = "0.1.0"
 
 [[package]]
+name = "cdk-rsx-crypto-blake3"
+version = "1.8.7"
+dependencies = [
+ "arrayvec",
+ "cc",
+ "cfg-if",
+ "constant_time_eq",
+ "cpufeatures 0.3.1",
+ "zeroize",
+]
+
+[[package]]
 name = "cdk-rsx-crypto-hash"
 version = "0.1.0"
 dependencies = [
  "blake2",
- "blake3",
+ "cdk-rsx-crypto-blake3",
  "hkdf",
  "hmac",
  "sha2",
@@ -321,9 +321,9 @@ dependencies = [
 name = "cdk-rsx-rechain"
 version = "0.1.0"
 dependencies = [
- "blake3",
  "cdk-rsx",
  "cdk-rsx-collections",
+ "cdk-rsx-crypto-blake3",
  "cdk-rsx-engine-nyxus",
  "cdk-rsx-memory-abi",
  "cdk-rsx-reactor",
@@ -398,7 +398,7 @@ dependencies = [
 name = "cdk-rsx-takt-generator"
 version = "0.1.0"
 dependencies = [
- "blake3",
+ "cdk-rsx-crypto-blake3",
  "jsonschema",
  "serde",
  "serde_json",
@@ -1091,9 +1091,9 @@ checksum = "d6f6ff9a378485b298a5286656da665ba74413d36db0979633275d2e708145d4"
 name = "rrt-fourcans-canister"
 version = "0.1.0"
 dependencies = [
- "blake3",
  "cdk-rsx",
  "cdk-rsx-collections",
+ "cdk-rsx-crypto-blake3",
  "cdk-rsx-engine-nyxus",
  "cdk-rsx-memory-abi",
  "cdk-rsx-reactor",

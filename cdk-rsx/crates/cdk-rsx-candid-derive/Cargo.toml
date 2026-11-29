@@ -5,7 +5,6 @@ name = "cdk-rsx-candid-derive"
 version = "0.10.38"
 authors = ["DFINITY Team"]
 build = false
-publish = false
 include = [
     "UPSTREAM.md",
     "UPSTREAM.json",
@@ -20,8 +19,6 @@ autoexamples = false
 autotests = false
 autobenches = false
 description = "Macros implementation of #[derive(CandidType)] for the Candid."
-homepage = "https://docs.rs/candid_derive"
-documentation = "https://docs.rs/candid_derive"
 readme = "README.md"
 keywords = [
     "internet-computer",

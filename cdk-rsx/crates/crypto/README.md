@@ -11,6 +11,28 @@ foundations include [hash/MAC/KDF](hash/README.md), [symmetric encryption](symme
 [Security checks](SECURITY.md) and [implementation status](TODO.md) distinguish
 standard formats from experimental constructions and remaining review work.
 
+## Registry packages
+
+Use the family crate for the primitive you need. Cargo resolves the SDK's
+optimized sources under separate package names. This preserves the upstream
+Rust import names and lets independent reference tests keep their upstream
+registry dependencies.
+
+| Package | Source provenance |
+| --- | --- |
+| `cdk-rsx-crypto-blake3` | [BLAKE3](vendor/blake3/) |
+| `cdk-rsx-crypto-curve25519-dalek` | [Curve25519 Dalek](vendor/curve25519-dalek/) |
+| `cdk-rsx-crypto-ed25519-dalek` | [Ed25519 Dalek](vendor/ed25519-dalek/) |
+| `cdk-rsx-crypto-x25519-dalek` | [X25519 Dalek](vendor/x25519-dalek/) |
+| `cdk-rsx-crypto-k256` | [k256](vendor/k256/) |
+| `cdk-rsx-crypto-mlkem-portable` | [FIPS 203 portable backend](vendor/fips203/) |
+
+Each family guide records its production interfaces, experimental variants,
+and test evidence. The registry uses the same feature defaults as the SDK
+workspace. [Package rehearsal](../../../docs/building.md#rehearse-the-quickstart-release)
+
+## Develop and qualify
+
 Use the root [test harness](../../../docs/testing.md) to select one package:
 
 ```sh

@@ -2,6 +2,7 @@
 repository.workspace = true
 readme = "README.md"
 name = "cdk-rsx"
+description = "Rust SDK for Internet Computer canisters"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

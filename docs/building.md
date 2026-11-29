@@ -220,8 +220,8 @@ that tree. Prepare release artifacts from the release commit so hosted links
 reach that source.
 
 Use `--orchestration` to package the Reactor, Rechain and Takt closure and
-build the external Chat fixture from it. The rehearsal selects registry
-versions of dependencies that the checkout resolves through local sources.
+build the external Chat fixture from it. Registry resolution retains the
+SDK's namespaced BLAKE3 implementation and its pinned version.
 [Release consumer guide](../cdk-rsx/crates/cdk-rsx/docs/consumer.md)
 
 For an app trial, give `--stage-consumers` the directory of a canister
@@ -242,3 +242,18 @@ private copy of the `consumer-home/config.toml` source replacement, its own
 Cargo target, and a fresh artifact directory. `release-inputs.json` records
 the bundle and crate hashes, each consumer lock, and its selected SDK
 packages. Run the app's installed tests with the prepared artifacts.
+
+Add `--all-packages` to verify Cargo archives for every SDK workspace member,
+including crypto libraries, their optimized dependency packages, and host
+tools. The crypto release probe uses the same optimized curves and hashing
+archives that downstream apps resolve.
+
+```sh
+rsx_rehearsal="$(mktemp -d /tmp/rsx-sdk-packages.XXXXXX)"
+python3 tests/tools/rehearse-packaged-sdk.py \
+  --output "$rsx_rehearsal/run" --all-packages \
+  --stage-consumers tests/canisters/crypto-release-probe \
+  --stage-consumers tests/canisters/candid-probe
+```
+
+[Installed crypto probe](../tests/canisters/crypto-release-probe/README.md)

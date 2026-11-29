@@ -6,11 +6,11 @@ version = "0.1.0"
 edition = "2024"
 rust-version.workspace = true
 license = "Apache-2.0"
-publish = false
+description = "Ethereum hashing and authorization primitives for CDK RSX"
 
 [dependencies]
-cdk-rsx-crypto-hash = { path = "../hash" }
-cdk-rsx-crypto-secp256k1 = { path = "../secp256k1" }
+cdk-rsx-crypto-hash = { version = "=0.1.0", path = "../hash" }
+cdk-rsx-crypto-secp256k1 = { version = "=0.1.0", path = "../secp256k1" }
 
 [dev-dependencies]
 hex-literal = "=0.4.1"

@@ -6,14 +6,14 @@ version = "0.1.0"
 edition = "2024"
 rust-version.workspace = true
 license = "MIT OR Apache-2.0"
-publish = false
+description = "Garbled-circuit primitives and WebAssembly SIMD kernels"
 
 [dependencies]
-aes-kernels = { package = "cdk-rsx-crypto-aes", path = "../aes", default-features = false, optional = true }
+aes-kernels = { package = "cdk-rsx-crypto-aes", version = "=0.1.0", path = "../aes", default-features = false, optional = true }
 aes = { version = "=0.8.4", default-features = false, features = ["zeroize"] }
 # Reuse the existing pinned BLAKE3 directly without compiling unrelated hash,
 # MAC and SIMD experiment kernels into every native reference build.
-blake3 = { version = "=1.8.7", path = "../vendor/blake3", default-features = false, features = ["pure", "zeroize", "prepared_prefix64"] }
+blake3 = { version = "=1.8.7", package = "cdk-rsx-crypto-blake3", path = "../vendor/blake3", default-features = false, features = ["pure", "zeroize", "prepared_prefix64"] }
 subtle = { version = "=2.6.1", default-features = false }
 zeroize = { version = "=1.9.1", default-features = false }
 

@@ -3,6 +3,7 @@ license-file = "../../../LICENSE-ICP3V.md"
 repository.workspace = true
 readme = "README.md"
 name = "cdk-rsx-engine-nyxus"
+description = "Retained heap engine for CDK RSX"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

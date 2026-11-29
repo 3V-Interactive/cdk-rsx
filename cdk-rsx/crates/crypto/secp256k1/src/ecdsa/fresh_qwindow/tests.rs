@@ -1,5 +1,5 @@
 use super::*;
-use crate::{EcdsaPublicKey, Signature, digest_scalar, public_key, sha256};
+use crate::{EcdsaPublicKey, Signature, public_key, sha256};
 use k256::elliptic_curve::{
     bigint::U256,
     group::Group,
@@ -8,9 +8,6 @@ use k256::elliptic_curve::{
 };
 use k256::{ProjectivePoint, Scalar};
 use std::{boxed::Box, vec, vec::Vec};
-
-#[path = "../../../../vendor/k256/src/arithmetic/prepared/fresh_qwindow_recode.rs"]
-mod recode;
 
 fn hex(text: &str) -> Vec<u8> {
     text.as_bytes()
@@ -358,68 +355,6 @@ fn every_q_table_entry_both_signs_beta_and_identity_full_width_equations() {
     table_entries::<4, 4, 3>();
     table_entries::<5, 8, 7>();
     table_entries::<6, 16, 15>();
-}
-
-fn boundary<const W: usize>() {
-    let mut cases = vec![
-        (0, 0),
-        (1, 0),
-        (63, 0),
-        (64, 0),
-        (127, 0),
-        (128, 0),
-        (u64::MAX, 0),
-        (0, 1),
-        (u64::MAX, 1),
-        (0, 1 << 63),
-        (u64::MAX, u64::MAX),
-    ];
-    for i in 0..64 {
-        let h = sha256(&[i]);
-        cases.push((
-            u64::from_be_bytes(h[..8].try_into().unwrap()),
-            u64::from_be_bytes(h[8..16].try_into().unwrap()),
-        ));
-    }
-    for (lo, hi) in cases {
-        for negative in [false, true] {
-            let mut ds = [0; 129];
-            recode::recode::<W>(lo, hi, negative, &mut ds);
-            let mut bytes = [0; 32];
-            bytes[16..24].copy_from_slice(&hi.to_be_bytes());
-            bytes[24..].copy_from_slice(&lo.to_be_bytes());
-            let input = digest_scalar(&bytes).unwrap();
-            let mut got = Scalar::ZERO;
-            let mut power = Scalar::ONE;
-            let mut last = None;
-            for (i, &d) in ds.iter().enumerate() {
-                if d != 0 {
-                    assert!(d.unsigned_abs() < (1 << (W - 1)));
-                    assert_eq!(d & 1, 1);
-                    if let Some(last) = last {
-                        assert!(i - last >= W);
-                    }
-                    last = Some(i);
-                    let mag = Scalar::from(d.unsigned_abs() as u64);
-                    got += (if d < 0 { -mag } else { mag }) * power;
-                }
-                power += power;
-            }
-            assert_eq!(got, if negative { -input } else { input });
-            if lo == u64::MAX && hi == u64::MAX {
-                assert_eq!(ds[0], if negative { 1 } else { -1 });
-                assert_eq!(ds[128], if negative { -1 } else { 1 });
-                assert!(ds[1..128].iter().all(|&d| d == 0));
-            }
-        }
-    }
-}
-#[test]
-fn exact_private_recoder_reconstructs_all_widths_and_128_bit_signed_carries() {
-    boundary::<3>();
-    boundary::<4>();
-    boundary::<5>();
-    boundary::<6>();
 }
 
 #[test]

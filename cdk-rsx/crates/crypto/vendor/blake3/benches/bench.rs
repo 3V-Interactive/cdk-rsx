@@ -9,6 +9,10 @@ use blake3::{BLOCK_LEN, CHUNK_LEN};
 use rand::prelude::*;
 use test::Bencher;
 
+#[allow(dead_code)]
+#[path = "../reference_impl/reference_impl.rs"]
+mod reference_impl;
+
 const KIB: usize = 1024;
 
 // This struct randomizes two things:

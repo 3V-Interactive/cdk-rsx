@@ -2,6 +2,7 @@
 repository.workspace = true
 readme = "README.md"
 name = "cdk-rsx-collections"
+description = "Owner-scoped persistent collections for Nyxus and Hylix"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

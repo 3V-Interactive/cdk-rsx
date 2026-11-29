@@ -1,13 +1,6 @@
 [workspace]
 exclude = [
     "vendor/ic-certification",
-    "crates/crypto/vendor/fips203",
-    "crates/crypto/vendor/k256",
-    "crates/crypto/vendor/curve25519-dalek",
-    "crates/crypto/vendor/ed25519-dalek",
-    "crates/crypto/vendor/x25519-dalek",
-    "crates/crypto/vendor/blake3",
-    "crates/crypto/vendor/blake3/reference_impl",
     "crates/compression/vendor/lz4_flex",
 ]
 members = [
@@ -26,6 +19,12 @@ members = [
     "crates/crypto/saber",
     "crates/crypto/secp256k1",
     "crates/crypto/symmetric",
+    "crates/crypto/vendor/blake3",
+    "crates/crypto/vendor/curve25519-dalek",
+    "crates/crypto/vendor/ed25519-dalek",
+    "crates/crypto/vendor/fips203",
+    "crates/crypto/vendor/k256",
+    "crates/crypto/vendor/x25519-dalek",
     "crates/compression/lz4",
     "crates/cdk-rsx-ashroot",
     "crates/cdk-rsx-dcid",
@@ -84,7 +83,7 @@ codegen-units = 1
 lto = "thin"
 
 [workspace.dependencies]
-blake3 = { version = "=1.8.7", path = "crates/crypto/vendor/blake3", default-features = false, features = ["pure", "zeroize", "wasm32_simd"] }
+blake3 = { package = "cdk-rsx-crypto-blake3", version = "=1.8.7", path = "crates/crypto/vendor/blake3", default-features = false, features = ["pure", "zeroize", "wasm32_simd"] }
 cdk-rsx-sys = { version = "=0.1.0", path = "crates/cdk-rsx-sys" }
 cdk-rsx-platform = { version = "=0.1.0", path = "crates/cdk-rsx-platform" }
 cdk-rsx-engine-nyxus = { version = "=0.1.0", path = "crates/cdk-rsx-engine-nyxus" }
@@ -103,7 +102,6 @@ serde = { version = "1", features = ["derive", "rc"] }
 serde_json = "1"
 
 [patch.crates-io]
-curve25519-dalek = { path = "crates/crypto/vendor/curve25519-dalek" }
 ic-certification = { path = "vendor/ic-certification" }
 
 # Keep SDK tests at their ordinary optimization level. Crypto/compression retain

@@ -1,14 +1,74 @@
-"""Check the documented release layout and the pinned links to omitted source."""
+"""Check the SDK release layout, package inputs, and pinned documentation."""
 
 from contextlib import redirect_stderr
 from pathlib import Path
 import io
+import runpy
 import shutil
 import subprocess
 import tempfile
+import tomllib
 import unittest
 
 import release_docs
+
+
+STAGER = runpy.run_path(str(Path(__file__).with_name("rehearse-packaged-sdk.py")))
+
+
+class ReleaseCrates(unittest.TestCase):
+    def setUp(self):
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        self.root = Path(temporary.name)
+
+    def write(self, path, content):
+        output = self.root / path
+        output.parent.mkdir(parents=True, exist_ok=True)
+        output.write_text(content)
+        return output
+
+    def test_consumer_uses_workspace_versions_and_keeps_dependency_aliases(self):
+        release = {"version": "0.1.0", "edition": "2024", "rust-version": "1.100"}
+        members = ["facade", "vendor/hash"]
+        self.write("sdk/facade/Cargo.toml", '[package]\nname = "cdk-rsx"\nversion.workspace = true\n')
+        self.write("sdk/vendor/hash/Cargo.toml", '[package]\nname = "cdk-rsx-hash"\nversion = "1.8.7"\n')
+        versions = STAGER["release_versions"](self.root / "sdk", {"members": members, "package": release})
+        self.write("fixture/src/lib.rs", "")
+        self.write("fixture/Cargo.toml", """\
+[package]
+name = "fixture"
+
+[dependencies]
+cdk-rsx = { path = "../sdk/facade" }
+hash = { workspace = true, features = ["extra"] }
+
+[workspace.dependencies]
+hash = { package = "cdk-rsx-hash", path = "../sdk/vendor/hash", version = "=1.8.7", features = ["base"] }
+""")
+        output = self.root / "consumer"
+        packages = STAGER["create_app"](output, release, versions, self.root / "fixture", "fixture")
+        self.assertEqual(packages, ["cdk-rsx", "cdk-rsx-hash"])
+        dependencies = tomllib.loads((output / "Cargo.toml").read_text())["dependencies"]
+        self.assertEqual(dependencies, {
+            "cdk-rsx": {"version": "=0.1.0"},
+            "hash": {"package": "cdk-rsx-hash", "version": "=1.8.7", "features": ["base", "extra"]},
+        })
+
+    def test_vendored_archive_keeps_implementation_license_and_provenance(self):
+        for name in ("src/lib.rs", "c/backend.c", "build.rs", "LICENSE-MIT", "upstream-source.json"):
+            self.write(name, name)
+        files = {path.relative_to(self.root).as_posix(): STAGER["digest"](path)
+                 for path in self.root.rglob("*") if path.is_file()}
+        files["Cargo.toml"] = "normalized metadata"
+        STAGER["verify_vendor_sources"](self.root, files)
+        for name in ("src/lib.rs", "c/backend.c", "build.rs", "LICENSE-MIT", "upstream-source.json"):
+            without_input = {key: value for key, value in files.items() if key != name}
+            with self.assertRaisesRegex(ValueError, "published vendor input differs"):
+                STAGER["verify_vendor_sources"](self.root, without_input)
+        files["src/lib.rs"] = "stock source checksum"
+        with self.assertRaisesRegex(ValueError, "published vendor input differs: src/lib.rs"):
+            STAGER["verify_vendor_sources"](self.root, files)
 
 
 class ReleaseLinks(unittest.TestCase):

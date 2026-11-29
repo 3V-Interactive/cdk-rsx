@@ -12,19 +12,21 @@
 [package]
 edition = "2021"
 rust-version = "1.60.0"
-name = "curve25519-dalek"
+name = "cdk-rsx-crypto-curve25519-dalek"
 version = "4.1.3"
 authors = [
     "Isis Lovecruft <isis@patternsinthevoid.net>",
     "Henry de Valence <hdevalence@hdevalence.ca>",
 ]
 exclude = [
+    "Cargo.toml.orig",
+    ".cargo_vcs_info.json",
     "**/.gitignore",
     ".gitignore",
 ]
 description = "A pure-Rust implementation of group operations on ristretto255 and Curve25519"
 homepage = "https://github.com/dalek-cryptography/curve25519-dalek"
-documentation = "https://docs.rs/curve25519-dalek"
+documentation = "https://docs.rs/cdk-rsx-crypto-curve25519-dalek"
 readme = "README.md"
 keywords = [
     "cryptography",
@@ -38,7 +40,7 @@ categories = [
     "no-std",
 ]
 license = "BSD-3-Clause"
-repository = "https://github.com/dalek-cryptography/curve25519-dalek/tree/main/curve25519-dalek"
+repository = "https://github.com/Neutrinomic/cdk-rsx-harness"
 
 [package.metadata.docs.rs]
 features = [
@@ -54,6 +56,14 @@ rustdoc-args = [
     "--cfg",
     "docsrs",
 ]
+
+[lib]
+name = "curve25519_dalek"
+
+[[test]]
+name = "cdk-rsx-x25519-field"
+path = "tests/cdk-rsx-x25519-field.rs"
+required-features = ["experimental-montgomery-simd128"]
 
 [[bench]]
 name = "dalek_benchmarks"

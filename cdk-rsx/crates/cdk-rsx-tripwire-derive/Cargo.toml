@@ -2,6 +2,7 @@
 repository.workspace = true
 readme = "README.md"
 name = "cdk-rsx-tripwire-derive"
+description = "Derives for Tripwire payload schemas"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

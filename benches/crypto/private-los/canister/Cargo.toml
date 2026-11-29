@@ -28,7 +28,7 @@ cdk-rsx-store = { path = "../../../../cdk-rsx/crates/cdk-rsx-store" }
 cdk-rsx-platform = { path = "../../../../cdk-rsx/crates/cdk-rsx-platform" }
 cdk-rsx-crypto-private-los = { path = "../../../../cdk-rsx/crates/crypto/private-los", features = ["fixture-label-selection"] }
 cdk-rsx-crypto-garbled-circuit = { path = "../../../../cdk-rsx/crates/crypto/garbled-circuit" }
-blake3 = { version = "=1.8.7", path = "../../../../cdk-rsx/crates/crypto/vendor/blake3", default-features = false, features = ["pure"] }
+blake3 = { package = "cdk-rsx-crypto-blake3", version = "=1.8.7", path = "../../../../cdk-rsx/crates/crypto/vendor/blake3", default-features = false, features = ["pure"] }
 
 [target.'cfg(not(target_family = "wasm"))'.dependencies]
 serde_json = "=1.0.154"
