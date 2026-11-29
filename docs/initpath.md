@@ -44,7 +44,9 @@ under the response allowance. The generated reply first tries stack output.
    keep profiling scopes around direct codec calls. Decoded values are owned and
    may allocate independently through the ordinary runtime allocator.
    Raw methods instead copy bounded bytes for the handler's explicit protocol.
-   See [Wire](../cdk-rsx/crates/cdk-rsx-wire/docs/guide.md).
+   Typed methods use a 400 KiB frame cap per direction by default. Large
+   directions opt in through their declared limits.
+   [Wire limits](../cdk-rsx/crates/cdk-rsx-wire/docs/guide.md#limits-and-owned-values)
 
    [Tripwire](../cdk-rsx/crates/cdk-rsx-tripwire/docs/guide.md) methods instead lend a scoped IC argument source to a
    generated request handle. After byte-limit and truncation admission they copy

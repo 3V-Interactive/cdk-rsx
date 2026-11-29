@@ -416,7 +416,7 @@ mod tests {
 /// traversal and encoded output requests, not arbitrary user serializers or
 /// total process memory. Bulk byte adapters avoid per-element traversal charges.
 pub const DEFAULT_LIMITS: Limits = Limits {
-    bytes: 2 * 1024 * 1024,
+    bytes: 400 * 1024,
     allocation: 64 * 1024 * 1024,
     nodes: 9 * 1024 * 1024,
     depth: 64,

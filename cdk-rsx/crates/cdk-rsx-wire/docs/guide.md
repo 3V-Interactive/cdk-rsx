@@ -92,19 +92,19 @@ those limits. Requests and replies can have different budgets.
 [SDK defaults](../src/lib.rs#L415) ·
 [IC Wire meter](https://raw.githubusercontent.com/dragginzgame/ic-wire/6f88ba11c33385f3ab51ea866a30425798d7e94e/crates/ic-wire/src/meter.rs)
 
-`wire::DEFAULT_LIMITS` allows 2 MiB encoded bytes, 64 MiB conservative native
-allocation accounting, 9,437,184 visited nodes, and depth 64. Choose finite
-business bounds and a full-frame byte cap first. Keep the default visitor
-allowances until the full-size endpoint test gives you a reason to tighten one.
+`wire::DEFAULT_LIMITS` allows **400 KiB** per encoded frame, 64 MiB of
+conservative Rust allocation accounting, 9,437,184 visited nodes, and depth
+64. Enforce business bounds for record counts and field lengths. Start with
+the roomy defaults even when initial examples are small. Tighten frame or
+visitor limits only after a populated simulation covers the app's largest
+legal requests and replies on its intended Wasm target.
 
-```rust
-use cdk_rsx::wire;
-
-const LIST_REPLY_LIMITS: wire::Limits = wire::Limits {
-    bytes: 8 * 1024,
-    ..wire::DEFAULT_LIMITS
-};
-```
+For files and other large payloads, opt in to **2 MiB** on the direction that
+carries the data. Use `request_limits = cdk_rsx::wire::LARGE_PAYLOAD_LIMITS`
+for uploads or `response_limits = cdk_rsx::wire::LARGE_PAYLOAD_LIMITS` for
+downloads. A full frame includes Wire framing and DTO metadata. Size file
+chunks with room for both, and test the matching generated client.
+[IC message limits](https://docs.internetcomputer.org/references/resource-limits/#message-limits)
 
 `request_limits` and `response_limits` must be target-independent constant
 expressions, evaluating equally in native metadata and Wasm. Invalid
@@ -185,7 +185,9 @@ advertised byte cap. Repeat these checks when the shape or limits change.
 fixed argument slots inside the sparse root. A call without explicit arguments
 sends the empty tuple. `with_args_with_limits` selects a peer-specific request
 budget. `with_response_limits` caps successful callback bytes before copying
-them and sets the subsequent decoding budget. `Response::wire::<Return>()`
+them and sets the subsequent decoding budget. Both use the ordinary default
+unless the caller supplies a budget. Match the peer's large-payload direction
+explicitly when needed. `Response::wire::<Return>()`
 decodes a fixed reply slot. For nested evolving parameters or replies, use
 `wire::evolve` with a corresponding Wire-derived request or reply tuple. A locally oversized response is an uncertain successful
 peer execution, not a clean rejection authorizing a replacement effect.

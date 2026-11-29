@@ -1,5 +1,6 @@
 use cdk_rsx_wire::{
-    DEFAULT_LIMITS, Error, Int, LimitKind, Nat, Registry, WireType, decode, encode,
+    DEFAULT_LIMITS, Error, Int, LARGE_PAYLOAD_LIMITS, LimitKind, Nat, Registry, WireType, decode,
+    encode,
 };
 use core::mem::size_of_val;
 use serde::{Deserialize, Serialize};
@@ -119,35 +120,63 @@ fn serde_bytes_preserves_optional_wrappers_and_aliases() {
 }
 
 #[test]
-fn largest_byte_request_decodes_under_defaults_with_explicit_producer_admission() {
-    // Three Postcard length bytes and the root block fill the byte cap.
-    let request = (vec![0x8du8; DEFAULT_LIMITS.bytes - 4],);
+fn ordinary_frame_cap_admits_full_frame_and_large_budget_allows_bigger_value() {
+    let body = vec![0xa5; DEFAULT_LIMITS.bytes - 3];
+    // Three length bytes and one sparse root byte.
+    let full = cdk_rsx_wire::bytes::Bytes::new(&body[..body.len() - 1]);
+    let encoded = encode(full, DEFAULT_LIMITS).unwrap();
+    assert_eq!(encoded.len(), 400 * 1024);
+    let decoded: serde_bytes::ByteBuf = decode(&encoded, DEFAULT_LIMITS).unwrap();
+    assert_eq!(decoded.as_ref(), full.as_ref());
+
+    let larger = cdk_rsx_wire::bytes::Bytes::new(&body);
     assert_eq!(
-        encode(&request, DEFAULT_LIMITS),
+        encode(larger, DEFAULT_LIMITS),
+        Err(Error::Limit(LimitKind::Bytes))
+    );
+    let encoded = encode(larger, LARGE_PAYLOAD_LIMITS).unwrap();
+    assert_eq!(encoded.len(), DEFAULT_LIMITS.bytes + 1);
+    assert_eq!(
+        decode::<serde_bytes::ByteBuf>(&encoded, DEFAULT_LIMITS),
+        Err(Error::Limit(LimitKind::Bytes))
+    );
+    let decoded: serde_bytes::ByteBuf = decode(&encoded, LARGE_PAYLOAD_LIMITS).unwrap();
+    assert_eq!(decoded.as_ref(), body);
+}
+
+#[test]
+fn largest_byte_request_decodes_under_large_limits_with_explicit_producer_admission() {
+    // Three Postcard length bytes and the root block fill the byte cap.
+    let request = (vec![0x8du8; LARGE_PAYLOAD_LIMITS.bytes - 4],);
+    assert_eq!(
+        encode(&request, LARGE_PAYLOAD_LIMITS),
         Err(Error::Limit(LimitKind::Allocation))
     );
     // Upstream encoding charges both root/field geometry and the &u8 values
     // visited by Serde's sequence serializer. This is a producer policy only.
     let producer = cdk_rsx_wire::Limits {
-        nodes: DEFAULT_LIMITS.nodes * 2,
-        allocation: DEFAULT_LIMITS.bytes
+        nodes: LARGE_PAYLOAD_LIMITS.nodes * 2,
+        allocation: LARGE_PAYLOAD_LIMITS.bytes
             + 4096
             + 32 * (size_of_val(&request)
                 + size_of::<Vec<u8>>()
                 + request.0.len() * size_of::<&u8>()),
-        ..DEFAULT_LIMITS
+        ..LARGE_PAYLOAD_LIMITS
     };
     let encoded = encode(&request, producer).unwrap();
-    assert_eq!(encoded.len(), DEFAULT_LIMITS.bytes);
+    assert_eq!(encoded.len(), 2 * 1024 * 1024);
     // A bulk byte projection preserves the exact tuple payload and fits the
     // ordinary producer allowance without per-element admission.
     let bulk = (&cdk_rsx_wire::bytes::Bytes::new(&request.0),);
-    assert_eq!(encode(&bulk, DEFAULT_LIMITS).unwrap(), encoded);
-    let (decoded,): (Vec<u8>,) = decode(&encoded, DEFAULT_LIMITS).unwrap();
+    assert_eq!(encode(&bulk, LARGE_PAYLOAD_LIMITS).unwrap(), encoded);
+    let (decoded,): (Vec<u8>,) = decode(&encoded, LARGE_PAYLOAD_LIMITS).unwrap();
     assert_eq!(decoded, request.0);
-    let excessive = vec![0; DEFAULT_LIMITS.bytes - 2];
+    let excessive = vec![0; LARGE_PAYLOAD_LIMITS.bytes - 2];
     assert_eq!(
-        encode(&cdk_rsx_wire::bytes::Bytes::new(&excessive), DEFAULT_LIMITS),
+        encode(
+            &cdk_rsx_wire::bytes::Bytes::new(&excessive),
+            LARGE_PAYLOAD_LIMITS
+        ),
         Err(Error::Limit(LimitKind::Bytes))
     );
     // An impossible sequence length must be rejected before allocating it.
@@ -163,26 +192,26 @@ fn zero_sized_sequences_still_have_a_finite_default_node_budget() {
 }
 
 #[test]
-fn explicit_producer_admission_does_not_waive_default_decode_allocation() {
+fn explicit_producer_admission_does_not_waive_large_decode_allocation() {
     let value = vec![[0u64; 4]; 300_000];
     assert_eq!(
-        encode(&value, DEFAULT_LIMITS),
+        encode(&value, LARGE_PAYLOAD_LIMITS),
         Err(Error::Limit(LimitKind::Allocation))
     );
     // Account for the Vec, each borrowed array, and its four scalar visits.
-    // The consumer still receives only the actual unchanged default budget.
+    // The receiver still uses the ordinary visitor allowance for large frames.
     let producer = cdk_rsx_wire::Limits {
-        nodes: DEFAULT_LIMITS.nodes * 2,
-        allocation: DEFAULT_LIMITS.bytes
+        nodes: LARGE_PAYLOAD_LIMITS.nodes * 2,
+        allocation: LARGE_PAYLOAD_LIMITS.bytes
             + 4096
             + 32 * (size_of_val(&value)
                 + value.len() * (size_of::<&[u64; 4]>() + 4 * size_of::<u64>())),
-        ..DEFAULT_LIMITS
+        ..LARGE_PAYLOAD_LIMITS
     };
     let encoded = encode(&value, producer).unwrap();
-    assert!(encoded.len() < DEFAULT_LIMITS.bytes);
+    assert!(encoded.len() < LARGE_PAYLOAD_LIMITS.bytes);
     assert_eq!(
-        decode::<Vec<[u64; 4]>>(&encoded, DEFAULT_LIMITS),
+        decode::<Vec<[u64; 4]>>(&encoded, LARGE_PAYLOAD_LIMITS),
         Err(Error::Limit(LimitKind::Allocation))
     );
 }

@@ -187,6 +187,8 @@ including full pages where applicable. Replay each supported client and
 service pairing with the client's original runtime files and published caps.
 A wire-compatible addition still needs the new reply to fit the supported
 V1 client's budget with the field present.
+When adopting the 400 KiB default, preserve any larger supported request or
+reply cap explicitly and rehearse it with the original client.
 Use the same checks against each supported baseline for V3 and later.
 [Populated endpoint rehearsal](guide.md#rehearse-a-maximum-size-reply) ·
 [Client and artifact generation](guide.md#calls-clients-and-artifacts) ·
