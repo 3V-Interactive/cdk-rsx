@@ -24,8 +24,6 @@ exclude = [
     "Cargo.toml.orig",
     ".cargo_vcs_info.json",
     ".gitignore",
-    "TESTVECTORS",
-    "VALIDATIONVECTORS",
     "res/*",
 ]
 autolib = false
