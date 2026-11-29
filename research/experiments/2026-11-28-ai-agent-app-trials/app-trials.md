@@ -55,6 +55,8 @@ with frozen original clients. [Packaged Quickstart and fresh replays](release-re
 no-checkout skills path and the follow-up Takt and Rechain rehearsals.
 [Controller dispatch pause](release-replay/dispatch-pause.md) checks the
 generated switch and retained Takt work through Running KEEP.
+[Ordinary and large Wire frame limits](release-replay/wire-default-limits.md)
+records full-frame checks and installed file payloads.
 
 ## Round 2 rebuilds
 

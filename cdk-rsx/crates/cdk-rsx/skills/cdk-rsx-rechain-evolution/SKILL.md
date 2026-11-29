@@ -19,7 +19,7 @@ archive boundary and check all links through the certified tip. Exercise a
 present tagged addition, an unfamiliar action, a later familiar action, and
 a refusal where the projection depends on unavailable semantics. Fill a page
 with mixed records and read it through the old client's published limits.
-Keep generous reply headroom and tighten only after a populated replay covers
-the largest supported page. See **Limits and owned values** in the Wire guide.
+Keep generous reply headroom and test proposed tighter limits on the largest
+supported page. See **Limits and owned values** in the Wire guide.
 For source KEEP, use the resolved `cdk-rsx` package's `docs/dispatch.md` and
 the source's owner-specific transport and archive checks.

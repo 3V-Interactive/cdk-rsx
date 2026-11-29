@@ -24,7 +24,8 @@ checkout it is under `cdk-rsx/crates/cdk-rsx/`.
 2. Default to bounded IC Wire for app and peer methods. Set business bounds
    and keep the 400 KiB frame cap and generous visitor defaults above the
    expected traffic. Use the 2 MiB opt-in for file or other large-payload
-   directions. Tighten only after a realistic populated simulation passes.
+   directions. Tighten only if the proposed limits pass a realistic populated
+   simulation.
    See **Limits and owned values** in the Wire guide.
    For raw or typed guards, see Endpoint guards in the facade README.
 3. Build the prepared Wasm with the pinned tools. Install locally and use the
