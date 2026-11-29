@@ -1,12 +1,10 @@
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {mkdir, readFile, writeFile} from 'node:fs/promises';
-import {join, resolve} from 'node:path';
-import {pathToFileURL} from 'node:url';
-import {IDL} from '@icp-sdk/core/candid';
+import {join} from 'node:path';
 import {Principal} from '@icp-sdk/core/principal';
-import {createSession} from './session.mjs';
-import {verifyBuild} from './verify-build.mjs';
+import {callGenerated, loadGeneratedArtifact} from './generated-artifact.mjs';
+import {canisterStatus, createSession, untilTick} from './session.mjs';
 
 const [sourceStem, successorStem, binary, output] = process.argv.slice(2);
 assert.ok(sourceStem && successorStem && binary && output,
@@ -16,20 +14,10 @@ const sha = bytes => createHash('sha256').update(bytes).digest('hex');
 const json = value => JSON.stringify(value, (_, item) => typeof item === 'bigint' ? item.toString() : item, 2) + '\n';
 
 async function loadArtifact(stem, features) {
-  stem = resolve(stem);
-  const {manifest, filesChecked} = await verifyBuild(stem + '.manifest.json');
-  assert.equal(manifest.format, 'cdk-rsx-typed-root-artifacts-v1');
-  assert.equal(manifest.canonicalBuild.target, 'wasm64-unknown-unknown');
-  assert.ok(manifest.sourceUnchangedDuringBuild);
+  const {manifest, filesChecked, wasm, wire, constructor} = await loadGeneratedArtifact(stem);
   assert.deepEqual([...manifest.canonicalBuild.features].sort(), features);
-  const descriptor = JSON.parse(await readFile(stem + '.wire.json', 'utf8'));
-  const schema = descriptor.constructor;
-  const {createPayloadCodec} = await import(pathToFileURL(stem + '.wire.runtime.mjs'));
-  const init = createPayloadCodec({schema: schema.request, bytes: schema.requestBytes,
-    nodes: schema.requestNodes, depth: schema.requestDepth, allocation: schema.requestAllocation}, descriptor.types);
   return {
-    arg: init.encode([null]), wasm: await readFile(stem + '.wasm'),
-    wire: await import(pathToFileURL(stem + '.wire.ts')),
+    arg: constructor.encode([null]), wasm, wire,
     receipt: {commit: manifest.commit, filesChecked, wasmSha256: manifest.wasmSha256},
   };
 }
@@ -43,37 +31,16 @@ await mkdir(output);
 const session = await createSession({binary, subnets: 1});
 const {pic} = session;
 const pass = name => { checks.push(name); console.log(name); };
+const until = (label, read) => untilTick(pic, label, read);
 
 function client(artifact, canisterId) {
-  return async (method, ...args) => {
-    const spec = artifact.wire[method];
-    const request = {canisterId, sender: controller, method: spec.methodName, arg: spec.encodeRequest(args)};
-    const reply = spec.mode === 'query' ? await pic.queryCall(request) : await pic.updateCall(request);
-    return spec.decodeResponse(reply);
-  };
-}
-
-async function until(label, read) {
-  for (let round = 0; round < 100; round++) {
-    const value = await read();
-    if (value) return value;
-    await pic.tick();
-  }
-  throw new Error(`Did not settle: ${label}`);
+  return (method, ...args) => callGenerated(pic, canisterId, controller, artifact.wire[method], args);
 }
 
 async function status(id) {
-  const request = IDL.Record({canister_id: IDL.Principal});
-  const response = IDL.Record({status: IDL.Variant({running: IDL.Null, stopping: IDL.Null, stopped: IDL.Null}),
-    module_hash: IDL.Opt(IDL.Vec(IDL.Nat8))});
-  const reply = await pic.client.updateCall({
-    canisterId: Principal.managementCanister(), sender: controller,
-    effectivePrincipal: {canisterId: id}, method: 'canister_status',
-    payload: new Uint8Array(IDL.encode([request], [{canister_id: id}])),
-  });
-  const [{status, module_hash: [module]}] = IDL.decode([response], reply.body);
+  const {status, moduleHash} = await canisterStatus(pic, id, controller);
   assert.deepEqual(status, {running: null});
-  return Buffer.from(module).toString('hex');
+  return moduleHash;
 }
 
 async function keep(canisterId, image) {

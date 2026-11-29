@@ -1,15 +1,12 @@
 // Exercise the canonical Quickstart Wasm and its generated client on a pinned local IC.
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
-import {createReadStream} from 'node:fs';
 import {mkdir, open, readFile} from 'node:fs/promises';
-import {basename, dirname, resolve} from 'node:path';
+import {dirname, resolve} from 'node:path';
 import {parseArgs} from 'node:util';
-import {pathToFileURL} from 'node:url';
-import {IDL} from '@icp-sdk/core/candid';
 import {Principal} from '@icp-sdk/core/principal';
-import {createSession} from './session.mjs';
-import {verifyBuild} from './verify-build.mjs';
+import {callGenerated, loadGeneratedArtifact} from './generated-artifact.mjs';
+import {canisterStatus, createSession, finishSessionReport, pocketIcHashes} from './session.mjs';
 
 const {values} = parseArgs({options: {
   packaged: {type: 'string'},
@@ -43,80 +40,36 @@ rows.push([(1n << 64n) - 1n, (2 ** 32) - 1]);
 const populatedRows = [initialScore, ...rows];
 const fresh = 5000n;
 const missing = 5001n;
-const statusRequest = IDL.Record({canister_id: IDL.Principal});
-const statusResponse = IDL.Record({module_hash: IDL.Opt(IDL.Vec(IDL.Nat8))});
 const keepOptions = {skip_pre_upgrade: [], wasm_memory_persistence: [{keep: null}]};
 const report = {status: 'FAIL', artifacts: {}, checks: {}};
 let session;
 
 async function loadArtifact(role, path) {
-  const stem = resolve(path);
-  const receipt = stem + '.manifest.json';
-  const {manifest, filesChecked} = await verifyBuild(receipt);
-  assert.equal(manifest.format, 'cdk-rsx-typed-root-artifacts-v1');
-  assert.equal(manifest.sourceUnchangedDuringBuild, true);
-  assert.equal(manifest.canonicalBuild.target, 'wasm64-unknown-unknown');
-  const manifestSha256 = sha(await readFile(receipt));
-  const completion = await readFile(stem + '.SHA256SUMS', 'utf8');
-  assert.ok(completion.split('\n').includes(`${manifestSha256}  ${basename(receipt)}`),
-    'Canonical completion checksum must cover the verified manifest');
+  const {stem, manifest, manifestSha256, filesChecked, hashes, wasm, descriptor, wire: client, constructor} =
+    await loadGeneratedArtifact(path, {requireCompletion: true});
 
-  const outputs = new Map(manifest.outputs.map(row => [row.path, row]));
-  const readOutput = async suffix => {
-    const path = stem + suffix;
-    const expected = outputs.get(path);
-    assert.ok(expected, `No verified output for ${path}`);
-    const bytes = await readFile(path);
-    assert.equal(bytes.length, expected.bytes, path);
-    assert.equal(sha(bytes), expected.sha256, path);
-    return bytes;
-  };
-  const [wasm, metadata] = await Promise.all([
-    readOutput('.wasm'), readOutput('.wire.json'), readOutput('.wire.ts'),
-    readOutput('.wire.runtime.mjs'), readOutput('.wire.codec.mjs'),
-  ]);
-  const wasmSha256 = sha(wasm);
-  assert.equal(wasmSha256, manifest.wasmSha256);
-  const descriptor = JSON.parse(metadata);
-  const client = await import(pathToFileURL(stem + '.wire.ts'));
   for (const [name, mode] of Object.entries(methods)) {
     assert.equal(client[name]?.methodName, name, 'Expected generated Quickstart method');
     assert.equal(client[name].mode, mode, name);
   }
 
-  const {createPayloadCodec} = await import(pathToFileURL(stem + '.wire.runtime.mjs'));
-  const init = descriptor.constructor;
-  const initCodec = createPayloadCodec({
-    schema: init.request, bytes: init.requestBytes, nodes: init.requestNodes, depth: init.requestDepth,
-  }, descriptor.types);
+  const {wasmSha256} = manifest;
   report.artifacts[role] = {
     stem, commit: manifest.commit, package: manifest.package, filesChecked,
     manifestSha256, wasmSha256,
-    schemaSha256: sha(metadata), clientSha256: outputs.get(stem + '.wire.ts').sha256,
-    runtimeSha256: outputs.get(stem + '.wire.runtime.mjs').sha256,
-    codecSha256: outputs.get(stem + '.wire.codec.mjs').sha256,
+    schemaSha256: hashes['.wire.json'], clientSha256: hashes['.wire.ts'],
+    runtimeSha256: hashes['.wire.runtime.mjs'], codecSha256: hashes['.wire.codec.mjs'],
   };
   // The constructor places its complete (u64, u32) tuple in one Wire slot.
-  return {wasm, arg: initCodec.encode([initialScore]), client, descriptor, wasmSha256};
+  return {wasm, arg: constructor.encode([initialScore]), client, descriptor, wasmSha256};
 }
 
 function useClient(pic, canisterId, artifact, sender = controller) {
-  return async (name, ...args) => {
-    const spec = artifact.client[name];
-    const request = {canisterId, sender, method: spec.methodName, arg: spec.encodeRequest(args)};
-    const reply = spec.mode === 'query' ? await pic.queryCall(request) : await pic.updateCall(request);
-    return spec.decodeResponse(reply);
-  };
+  return (name, ...args) => callGenerated(pic, canisterId, sender, artifact.client[name], args);
 }
 
 async function moduleHash(pic, id) {
-  const reply = await pic.client.updateCall({
-    canisterId: Principal.managementCanister(), effectivePrincipal: {canisterId: id},
-    sender: controller, method: 'canister_status',
-    payload: new Uint8Array(IDL.encode([statusRequest], [{canister_id: id}])),
-  });
-  const [{module_hash: [hash]}] = IDL.decode([statusResponse], reply.body);
-  return Buffer.from(hash).toString('hex');
+  return (await canisterStatus(pic, id, controller)).moduleHash;
 }
 
 async function verifyRows(call, expected) {
@@ -195,11 +148,9 @@ await mkdir(dirname(result), {recursive: true});
 const resultFile = await open(result, 'wx');
 try {
   report.runnerSha256 = sha(await readFile(new URL(import.meta.url)));
-  const pin = JSON.parse(await readFile(new URL('../../benches/ci/config.json', import.meta.url))).pocketIcSha256;
-  const binaryHash = createHash('sha256');
-  for await (const bytes of createReadStream(binary)) binaryHash.update(bytes);
-  report.server = {path: binary, sha256: binaryHash.digest('hex')};
-  assert.equal(report.server.sha256, pin, 'PocketIC differs from its repository pin');
+  const {pin, sha256} = await pocketIcHashes(binary);
+  report.server = {path: binary, sha256};
+  assert.equal(sha256, pin, 'PocketIC differs from its repository pin');
 
   const packaged = await loadArtifact('packaged', values.packaged);
   const checkout = values.checkout ? await loadArtifact('checkout', values.checkout) : null;
@@ -218,17 +169,5 @@ try {
   report.error = String(error.stack ?? error);
   throw error;
 } finally {
-  try {
-    await session?.shutdown();
-  } catch (error) {
-    report.status = 'FAIL';
-    report.cleanupError = String(error);
-    throw error;
-  } finally {
-    try {
-      await resultFile.writeFile(JSON.stringify(report, null, 2) + '\n');
-    } finally {
-      await resultFile.close();
-    }
-  }
+  await finishSessionReport(session, resultFile, report);
 }

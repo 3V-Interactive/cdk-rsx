@@ -1,13 +1,10 @@
 import assert from 'node:assert/strict';
-import {createHash} from 'node:crypto';
-import {mkdir, readFile, writeFile} from 'node:fs/promises';
+import {mkdir, writeFile} from 'node:fs/promises';
 import {join, resolve} from 'node:path';
-import {pathToFileURL} from 'node:url';
 import {parseArgs} from 'node:util';
-import {IDL} from '@icp-sdk/core/candid';
 import {Principal} from '@icp-sdk/core/principal';
-import {createSession} from '../session.mjs';
-import {verifyBuild} from '../verify-build.mjs';
+import {callGenerated, loadGeneratedArtifact} from '../generated-artifact.mjs';
+import {canisterStatus, createSession, pocketIcHashes, untilTick} from '../session.mjs';
 
 const {values} = parseArgs({options: Object.fromEntries(
   ['v1', 'v2', 'pocket-ic', 'output'].map(name => [name, {type: 'string'}]),
@@ -16,27 +13,16 @@ for (const name of ['v1', 'v2', 'pocket-ic', 'output']) assert.ok(values[name], 
 assert.ok(!process.env.RRT_PIC_SERVER_URL, 'Use a private pinned PocketIC instance');
 const output = resolve(values.output);
 const binary = resolve(values['pocket-ic']);
-const sha = bytes => createHash('sha256').update(bytes).digest('hex');
-const pin = JSON.parse(await readFile(new URL('../../../benches/ci/config.json', import.meta.url))).pocketIcSha256;
-assert.equal(sha(await readFile(binary)), pin, 'PocketIC binary must match repository pin');
+const {pin, sha256} = await pocketIcHashes(binary);
+assert.equal(sha256, pin, 'PocketIC binary must match repository pin');
 
 async function loadImage(stem) {
-  const path = resolve(stem);
-  const receipt = path + '.manifest.json';
-  const {manifest, filesChecked} = await verifyBuild(receipt);
-  assert.equal(manifest.canonicalBuild.target, 'wasm64-unknown-unknown');
-  const wasm = await readFile(path + '.wasm');
-  assert.equal(sha(wasm), manifest.wasmSha256);
-  const iface = JSON.parse(await readFile(path + '.wire.json'));
-  const client = await import(pathToFileURL(path + '.wire.ts'));
-  const {createPayloadCodec} = await import(pathToFileURL(path + '.wire.runtime.mjs'));
-  const init = iface.constructor;
-  const arg = createPayloadCodec({schema: init.request, bytes: init.requestBytes,
-    nodes: init.requestNodes, depth: init.requestDepth}, iface.types).encode([null]);
+  const {manifestSha256, manifest, filesChecked, wasm, descriptor: iface, wire: client, constructor} =
+    await loadGeneratedArtifact(stem);
   const sourceArchive = manifest.outputs.find(file => file.path.endsWith('.source-archive.json.gz'));
   assert.ok(sourceArchive, 'Canonical receipt must bind the source archive');
-  return {wasm, iface, client, arg, identity: {
-    commit: manifest.commit, wasm: manifest.wasmSha256, receipt: sha(await readFile(receipt)),
+  return {wasm, iface, client, arg: constructor.encode([null]), identity: {
+    commit: manifest.commit, wasm: manifest.wasmSha256, receipt: manifestSha256,
     sourceArchive: sourceArchive.sha256, sourceFiles: manifest.sources.length, filesChecked,
     buildSeconds: manifest.buildSeconds,
   }};
@@ -47,9 +33,6 @@ const controller = Principal.selfAuthenticating(Uint8Array.of(42));
 const outside = Principal.anonymous();
 const remoteInput = (1n << 64n) - 1n;
 const callBytes = Uint8Array.of(188, 2, 0, 0, 0, 0, 0, 0);
-const statusRequest = IDL.Record({canister_id: IDL.Principal});
-const statusResponse = IDL.Record({status: IDL.Variant({running: IDL.Null, stopping: IDL.Null, stopped: IDL.Null}),
-  module_hash: IDL.Opt(IDL.Vec(IDL.Nat8))});
 await mkdir(output);
 const session = await createSession({binary, subnets: 1, stateDirectory: '/tmp'});
 const {pic} = session;
@@ -57,18 +40,13 @@ const started = performance.now();
 const checks = [];
 const snapshots = {};
 const pass = check => { checks.push(check); console.log(check); };
+const until = (label, read) => untilTick(pic, label, read);
 const writeResult = report => writeFile(join(output, 'result.json'), JSON.stringify(report,
   (_, value) => typeof value === 'bigint' ? value.toString() : value, 2) + '\n');
 
 function actor(id, sender) {
-  const calls = baseline.iface.methods.map(({name}) => {
-    const spec = baseline.client[name];
-    return [name, async (...args) => {
-      const request = {canisterId: id, sender, method: spec.methodName, arg: spec.encodeRequest(args)};
-      const reply = spec.mode === 'query' ? await pic.queryCall(request) : await pic.updateCall(request);
-      return spec.decodeResponse(reply);
-    }];
-  });
+  const calls = baseline.iface.methods.map(({name}) =>
+    [name, (...args) => callGenerated(pic, id, sender, baseline.client[name], args)]);
   return Object.fromEntries(calls);
 }
 
@@ -78,24 +56,12 @@ async function install() {
   return id;
 }
 async function status(id, expectedModule) {
-  const reply = await pic.client.updateCall({
-    canisterId: Principal.managementCanister(), effectivePrincipal: {canisterId: id}, sender: controller,
-    method: 'canister_status', payload: new Uint8Array(IDL.encode([statusRequest], [{canister_id: id}])),
-  });
-  const [{status, module_hash: [module]}] = IDL.decode([statusResponse], reply.body);
+  const {status, moduleHash} = await canisterStatus(pic, id, controller);
   assert.deepEqual(status, {running: null});
-  assert.equal(Buffer.from(module).toString('hex'), expectedModule);
+  assert.equal(moduleHash, expectedModule);
 }
 async function ticks(count) {
   for (let round = 0; round < count; round++) await pic.tick();
-}
-async function until(label, read) {
-  for (let round = 0; round < 100; round++) {
-    const value = await read();
-    if (value) return value;
-    await pic.tick();
-  }
-  throw new Error(`Did not settle: ${label}`);
 }
 async function keep(id) {
   // Give the install-code debit time to refill without advancing IC time.

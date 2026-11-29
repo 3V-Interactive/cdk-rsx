@@ -25,7 +25,7 @@ CHAT = ROOT / "tests/canisters/rrt-chat"
 QUICKSTART_EXAMPLE = release_docs.QUICKSTART_RELEASE
 QUICKSTART_HOST = release_docs.POCKETIC_RELEASE
 HOST_FILES = ("package.json", "package-lock.json", "packaged-quickstart.mjs",
-              "session.mjs", "strict-tick.mjs", "verify-build.mjs",
+              "generated-artifact.mjs", "session.mjs", "strict-tick.mjs", "verify-build.mjs",
               "hylix-quickstart/run.mjs", "rrt-chat/run.mjs")
 CREATION_SKILL = Path("skills/cdk-rsx-app-create")
 CRATES_IO = "registry+https://github.com/rust-lang/crates.io-index"
@@ -416,38 +416,34 @@ def rehearse(output, pocket_ic, mixed_ashroot=False, orchestration=False, stage_
     }
     env.update(CARGO_HOME=str(consumer_home), CARGO_TARGET_DIR=str(output / "consumer-target"))
     if stage_consumers:
+        closure_features = ["--all-features"]
         digest_groups["consumers"] = {}
-        for consumer in consumers:
-            shutil.copy2(sdk / "rust-toolchain.toml", consumer)
-            run(cargo, "generate-lockfile", "--offline", cwd=consumer, env=env)
-            locked = tomllib.loads((consumer / "Cargo.lock").read_text())
-            metadata = json.loads(run(cargo, "metadata", "--format-version", "1", "--offline", "--locked",
-                                      "--all-features", cwd=consumer, env=env, capture=True))
-            selected = check_consumer(metadata, locked, checksums, vendor, complete=False)
+    else:
+        # Check Chat's optional codec closure and build its IC Wire transport.
+        closure_features = ["--features", "release-tripwire"] if orchestration else features
+    for consumer in consumers or [app]:
+        shutil.copy2(sdk / "rust-toolchain.toml", consumer)
+        run(cargo, "generate-lockfile", "--offline", cwd=consumer, env=env)
+        lock = consumer / "Cargo.lock"
+        locked = tomllib.loads(lock.read_text())
+        metadata = json.loads(run(cargo, "metadata", "--format-version", "1", "--offline", "--locked",
+                                  *closure_features, cwd=consumer, env=env, capture=True))
+        selected = check_consumer(metadata, locked, checksums, vendor,
+                                  complete=not (stage_consumers or all_packages))
+        lock_sha256 = digest(lock)
+        authoring = smoke_authoring(consumer, sdk, metadata, release["version"])
+        if stage_consumers:
             digest_groups["consumers"][consumer.name] = {
-                "lock_sha256": digest(consumer / "Cargo.lock"),
+                "lock_sha256": lock_sha256,
                 "sdk_packages": [{"name": name, "version": version} for name, version in sorted(selected)],
-                "authoring": smoke_authoring(consumer, sdk, metadata, release["version"]),
+                "authoring": authoring,
             }
-        receipt = output / ".release-inputs.json"
-        write_json(receipt, digest_groups)
-        receipt.replace(output / "release-inputs.json")
-        return
-    (app / "rust-toolchain.toml").write_bytes((sdk / "rust-toolchain.toml").read_bytes())
-    run(cargo, "generate-lockfile", "--offline", cwd=app, env=env)
-    locked = tomllib.loads((app / "Cargo.lock").read_text())
-    # Check the archive closure with the optional codec selected. Build Chat
-    # with IC Wire because the codec feature selects a different transport.
-    closure_features = ["--features", "release-tripwire"] if orchestration else features
-    metadata = json.loads(run(cargo, "metadata", "--format-version", "1", "--offline", "--locked",
-                              *closure_features, cwd=app, env=env, capture=True))
-    check_consumer(metadata, locked, checksums, vendor, complete=not all_packages)
-    write_json(output / "release-inputs.json", {
-        **digest_groups,
-        "consumer_lock_sha256": digest(app / "Cargo.lock"),
-        "consumer_authoring": smoke_authoring(app, sdk, metadata, release["version"]),
-    })
-    if all_packages and pocket_ic is None and not orchestration:
+        else:
+            digest_groups.update(consumer_lock_sha256=lock_sha256, consumer_authoring=authoring)
+    receipt = output / ".release-inputs.json"
+    write_json(receipt, digest_groups)
+    receipt.replace(output / "release-inputs.json")
+    if stage_consumers or (all_packages and pocket_ic is None and not orchestration):
         return
     artifact = output / "artifacts"
     run(sys.executable, sdk / "tools/build-app.py", "--manifest-path", app / "Cargo.toml",

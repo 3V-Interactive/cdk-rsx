@@ -1,12 +1,11 @@
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {mkdir, readFile, writeFile} from 'node:fs/promises';
-import {join, resolve} from 'node:path';
-import {pathToFileURL} from 'node:url';
+import {join} from 'node:path';
 import {Cbor, Certificate, lookup_path, lookupResultToBuffer, reconstruct} from '@icp-sdk/core/agent';
 import {Principal} from '@icp-sdk/core/principal';
+import {callGenerated, loadGeneratedArtifact} from './generated-artifact.mjs';
 import {createSession} from './session.mjs';
-import {verifyBuild} from './verify-build.mjs';
 
 const [v1Stem, v2Stem, binary, output] = process.argv.slice(2);
 assert.ok(v1Stem && v2Stem && binary && output, 'Pass both artifact stems, the PocketIC binary, and a fresh result directory');
@@ -15,28 +14,17 @@ const sha = bytes => createHash('sha256').update(bytes).digest('hex');
 const json = value => JSON.stringify(value, (_, item) => typeof item === 'bigint' ? item.toString() : item, 2) + '\n';
 
 async function load(stem, features) {
-  stem = resolve(stem);
-  const {manifest, filesChecked} = await verifyBuild(stem + '.manifest.json');
-  assert.equal(manifest.canonicalBuild.target, 'wasm64-unknown-unknown');
-  assert.equal(manifest.sourceUnchangedDuringBuild, true);
+  const {manifest, filesChecked, hashes, wasm, descriptor, wire, createPayloadCodec, constructor: init} =
+    await loadGeneratedArtifact(stem);
   assert.deepEqual(manifest.features, features);
-  const wasm = await readFile(stem + '.wasm');
-  const descriptorBytes = await readFile(stem + '.wire.json');
-  const clientBytes = await readFile(stem + '.wire.ts');
-  const descriptor = JSON.parse(descriptorBytes);
-  const wire = await import(pathToFileURL(stem + '.wire.ts'));
-  const {createPayloadCodec} = await import(pathToFileURL(stem + '.wire.runtime.mjs'));
-  const ctor = descriptor.constructor;
-  const init = createPayloadCodec({schema: ctor.request, bytes: ctor.requestBytes,
-    nodes: ctor.requestNodes, depth: ctor.requestDepth}, descriptor.types);
   // A fixed Wire record payload has the ordinary outer empty extension block.
   const record = createPayloadCodec({schema: {k: 'extension-tuple',
     items: [{k: 'ref', name: 'FixtureRecord'}], extensions: []}, bytes: 32, nodes: 64, depth: 8}, descriptor.types);
   const transfer = createPayloadCodec({schema: {k: 'ref', name: 'FixtureTransfer'},
     bytes: 24, nodes: 32, depth: 8}, descriptor.types);
   const evidence = {commit: manifest.commit, features, files_checked: filesChecked,
-    source_records_sha256: sha(JSON.stringify(manifest.sources)), wasm_sha256: sha(wasm),
-    descriptor_sha256: sha(descriptorBytes), client_sha256: sha(clientBytes)};
+    source_records_sha256: sha(JSON.stringify(manifest.sources)), wasm_sha256: manifest.wasmSha256,
+    descriptor_sha256: hashes['.wire.json'], client_sha256: hashes['.wire.ts']};
   return {wasm, wire, init, record, transfer, evidence};
 }
 
@@ -54,10 +42,7 @@ await mkdir(output);
 const session = await createSession({binary, subnets: 1});
 const {pic} = session;
 
-async function call(id, method, ...args) {
-  const request = {canisterId: id, sender: operator, method: method.methodName, arg: method.encodeRequest(args)};
-  return method.decodeResponse(await (method.mode === 'query' ? pic.queryCall(request) : pic.updateCall(request)));
-}
+const call = (id, method, ...args) => callGenerated(pic, id, operator, method, args);
 
 function ok(reply) {
   assert.ok(Object.hasOwn(reply, 'ok'), json(reply));

@@ -17,10 +17,8 @@ pub fn __package_policy(input: TokenStream) -> TokenStream {
     // the qualification inventory emitted into the final Wasm target.
     const POLICY: [u8; 32] = cdk_rsx_const_sha256::Sha256::new()
         .update(b"cdk-rsx-hylix-derive-package-v1\0")
-        .update(&(MANIFEST.len() as u64).to_le_bytes())
-        .update(MANIFEST)
-        .update(&(SOURCE.len() as u64).to_le_bytes())
-        .update(SOURCE)
+        .update_length_prefixed(MANIFEST)
+        .update_length_prefixed(SOURCE)
         .finalize();
     let bytes = POLICY;
     quote!([#(#bytes),*]).into()

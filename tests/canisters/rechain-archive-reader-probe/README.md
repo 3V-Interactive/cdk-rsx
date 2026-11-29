@@ -13,12 +13,8 @@ reject that response while preserving the checkpoint and projection. Once the
 fault is cleared, the Reader resumes at the saved archive route, reads the live
 tail and leaves each source value in the projection exactly once.
 
-Run this local fixture with the repository test runner and a qualified
-`POCKET_IC_BIN`.
-
-```sh
-python3 tools/test.py run --task integration:rechain-archive-reader
-```
+The archive and mixed-version rehearsals share the prepared V1 artifact.
+Each runner starts its own PocketIC session.
 
 ## Rehearse mixed-version history
 
@@ -47,6 +43,9 @@ projection of the same batch's valid leading record. Projection rows and
 the acknowledged Reader prefix are committed together. The simulated
 production baseline is the default build of this fixture at the tested
 revision.
+
+Run both rehearsals with the repository test runner and a qualified
+`POCKET_IC_BIN`.
 
 ```sh
 python3 tools/test.py run --task integration:rechain-evolution

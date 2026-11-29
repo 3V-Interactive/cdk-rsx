@@ -1,13 +1,10 @@
 import assert from 'node:assert/strict';
-import {createHash} from 'node:crypto';
-import {createReadStream} from 'node:fs';
-import {mkdir, open, readFile} from 'node:fs/promises';
+import {mkdir, open} from 'node:fs/promises';
 import {dirname, resolve} from 'node:path';
 import {parseArgs} from 'node:util';
-import {pathToFileURL} from 'node:url';
 import {Principal} from '@icp-sdk/core/principal';
-import {createSession} from '../session.mjs';
-import {verifyBuild} from '../verify-build.mjs';
+import {callGenerated, loadGeneratedArtifact} from '../generated-artifact.mjs';
+import {createSession, finishSessionReport, pocketIcHashes} from '../session.mjs';
 
 const {values} = parseArgs({options: {
   artifact: {type: 'string'}, 'pocket-ic': {type: 'string'}, result: {type: 'string'},
@@ -41,25 +38,14 @@ function ok(reply) {
 await mkdir(dirname(result), {recursive: true});
 const resultFile = await open(result, 'wx');
 try {
-  const pin = JSON.parse(await readFile(new URL('../../../benches/ci/config.json', import.meta.url))).pocketIcSha256;
-  const binaryHash = createHash('sha256');
-  for await (const bytes of createReadStream(binary)) binaryHash.update(bytes);
-  report.serverSha256 = binaryHash.digest('hex');
-  assert.equal(report.serverSha256, pin, 'PocketIC differs from its repository pin');
+  const {pin, sha256} = await pocketIcHashes(binary);
+  report.serverSha256 = sha256;
+  assert.equal(sha256, pin, 'PocketIC differs from its repository pin');
 
-  const {manifest, filesChecked} = await verifyBuild(stem + '.manifest.json');
+  const {manifest, filesChecked, wasm, wire, constructor} = await loadGeneratedArtifact(stem);
   assert.equal(manifest.package, 'rrt-chat-canister');
-  assert.equal(manifest.canonicalBuild.target, 'wasm64-unknown-unknown');
-  assert.equal(manifest.sourceUnchangedDuringBuild, true);
-  const wasm = await readFile(stem + '.wasm');
-  assert.equal(createHash('sha256').update(wasm).digest('hex'), manifest.wasmSha256);
   report.artifact = {wasmSha256: manifest.wasmSha256, filesChecked};
 
-  const wire = await import(pathToFileURL(stem + '.wire.ts'));
-  const {createPayloadCodec} = await import(pathToFileURL(stem + '.wire.runtime.mjs'));
-  const {constructor: init, types} = JSON.parse(await readFile(stem + '.wire.json', 'utf8'));
-  const constructor = createPayloadCodec({schema: init.request, bytes: init.requestBytes,
-    nodes: init.requestNodes, depth: init.requestDepth}, types);
   // The constructor takes one Rust tuple. Principal fields hold raw bytes.
   const arg = constructor.encode([[owner.toUint8Array(), 64n, 1_000_000_000n, 10n, 1_900_000n, 40n]]);
 
@@ -70,12 +56,7 @@ try {
     await pic.installCode({canisterId, sender: owner, wasm, arg});
     return canisterId;
   }
-  async function call(canisterId, sender, name, ...args) {
-    const method = wire[name];
-    const request = {canisterId, sender, method: method.methodName, arg: method.encodeRequest(args)};
-    const reply = method.mode === 'update' ? await pic.updateCall(request) : await pic.queryCall(request);
-    return method.decodeResponse(reply);
-  }
+  const call = (canisterId, sender, name, ...args) => callGenerated(pic, canisterId, sender, wire[name], args);
   function keep(canisterId) {
     return pic.upgradeCanister({canisterId, sender: owner, wasm,
       upgradeModeOptions: {skip_pre_upgrade: [], wasm_memory_persistence: [{keep: null}]}});
@@ -144,14 +125,5 @@ try {
   report.error = String(error.stack ?? error);
   throw error;
 } finally {
-  try {
-    await session?.shutdown();
-  } catch (error) {
-    report.status = 'FAIL';
-    report.cleanupError = String(error);
-    throw error;
-  } finally {
-    try { await resultFile.writeFile(JSON.stringify(report, null, 2) + '\n'); }
-    finally { await resultFile.close(); }
-  }
+  await finishSessionReport(session, resultFile, report);
 }

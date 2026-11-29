@@ -1,15 +1,61 @@
 import {spawn} from 'node:child_process';
+import {createHash} from 'node:crypto';
 import {once} from 'node:events';
+import {createReadStream} from 'node:fs';
 import {mkdtemp, readFile, rm, mkdir} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
 import assert from 'node:assert/strict';
 import {join, resolve} from 'node:path';
 import {setTimeout as delay} from 'node:timers/promises';
 import {PocketIc} from '@dfinity/pic';
+import {IDL} from '@icp-sdk/core/candid';
+import {Principal} from '@icp-sdk/core/principal';
 import {installSingleSubmissionTick} from './strict-tick.mjs';
 
 // Host allowance only: replica time, instruction budgets and work stay fixed.
 export const DEFAULT_PROCESSING_TIMEOUT_MS = 300_000;
+
+export async function pocketIcHashes(binary) {
+  const {pocketIcSha256: pin} = JSON.parse(await readFile(new URL('../../benches/ci/config.json', import.meta.url)));
+  const digest = createHash('sha256');
+  for await (const bytes of createReadStream(binary)) digest.update(bytes);
+  return {pin, sha256: digest.digest('hex')};
+}
+
+export async function finishSessionReport(session, resultFile, report) {
+  try {
+    await session?.shutdown();
+  } catch (error) {
+    report.status = 'FAIL';
+    report.cleanupError = String(error);
+    throw error;
+  } finally {
+    try { await resultFile.writeFile(JSON.stringify(report, null, 2) + '\n'); }
+    finally { await resultFile.close(); }
+  }
+}
+
+const statusRequest = IDL.Record({canister_id: IDL.Principal});
+const statusResponse = IDL.Record({status: IDL.Variant({running: IDL.Null, stopping: IDL.Null, stopped: IDL.Null}),
+  module_hash: IDL.Opt(IDL.Vec(IDL.Nat8))});
+
+export async function canisterStatus(pic, canisterId, sender) {
+  const reply = await pic.client.updateCall({
+    canisterId: Principal.managementCanister(), effectivePrincipal: {canisterId}, sender,
+    method: 'canister_status', payload: new Uint8Array(IDL.encode([statusRequest], [{canister_id: canisterId}])),
+  });
+  const [{status, module_hash: [module]}] = IDL.decode([statusResponse], reply.body);
+  return {status, moduleHash: Buffer.from(module).toString('hex')};
+}
+
+export async function untilTick(pic, label, read) {
+  for (let round = 0; round < 100; round++) {
+    const value = await read();
+    if (value) return value;
+    await pic.tick();
+  }
+  throw new Error(`Did not settle: ${label}`);
+}
 
 export function instanceOptions(subnets = 8, processingTimeoutMs = DEFAULT_PROCESSING_TIMEOUT_MS) {
   return {application: Array.from({length: subnets}, () => ({state: {type: 'new'},
