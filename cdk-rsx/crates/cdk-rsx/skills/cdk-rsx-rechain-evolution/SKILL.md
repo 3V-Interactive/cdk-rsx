@@ -17,4 +17,7 @@ continue through an unfamiliar action.
 Freeze a real old client for the rehearsal. Read original bytes across the
 archive boundary and check all links through the certified tip. Exercise a
 present tagged addition, an unfamiliar action, a later familiar action, and
-a refusal where the projection depends on unavailable semantics.
+a refusal where the projection depends on unavailable semantics. Fill a page
+with mixed records and read it through the old client's published limits.
+For source KEEP, use the resolved `cdk-rsx` package's `docs/dispatch.md` and
+the source's owner-specific transport and archive checks.

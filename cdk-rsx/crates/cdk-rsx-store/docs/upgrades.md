@@ -230,9 +230,13 @@ and [ownership API](../../cdk-rsx-collections/src/hylix/ownership.rs).
 
 ## Lifecycle and pending work
 
-Use root `check`/`shutdown` callbacks to enforce application drain. Generated
-teardown releases registered transient roots. SDK frame/executor/timer quiescence
-alone does not drain workflows. Library cache teardown follows SDK destructors;
+Use root `check`/`shutdown` callbacks to enforce the app's supported pending-work
+boundary. The generated controller switch holds new dispatch while SDK
+callbacks retire. The installed root still checks executor quiescence and each
+owner's retained work. Generated teardown releases registered transient roots.
+[Pause outgoing dispatch for KEEP](../../cdk-rsx/docs/dispatch.md)
+
+Library cache teardown follows SDK destructors.
 [runtime memory](../../../../docs/runtime-memory.md) explains the typed persistent/Runtime boundary
 and final owner/provider checks. A task timeout does not end a physical remote
 handler or free its slot. No scope, guard, future or arbitrary Rust static becomes
@@ -247,10 +251,11 @@ admission excludes references into that domain. See
 [runtime recovery](../../../../docs/runtime-memory.md#keep-and-measurement) for the boundary and
 the separate possibility of leaked retained owners.
 
-The SDK does not infer application quiescence or restore pending application
-work automatically. A root `check` callback must reject upgrade while work
-depends on live handlers or transient bindings; `shutdown` releases explicit
-application resources before generated teardown clears registered roots.
+The generated root opens dispatch before calling restore. The app rebinds its
+owners and rebuilds transient services for admitted pending work. A root
+`check` callback must reject upgrade while work depends on live handlers or
+transient bindings. `shutdown` releases explicit application resources before
+generated teardown clears registered roots.
 
 ## Qualification
 
