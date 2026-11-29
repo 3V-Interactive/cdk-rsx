@@ -35,7 +35,7 @@ pub fn Done<Ops:Bindings>()->flow::migration::Node<Workflow<Ops>,<Progress as M:
 pub struct Workflow<Ops> { pub operations: Ops }
 impl<Ops> Workflow<Ops> { pub fn new(operations: Ops) -> Self { Self { operations } } }
 #[allow(unused_variables)] impl<Ops: Bindings> flow::Definition for Workflow<Ops> {
-type Data = Progress; type Error = Error;
+type Data = Progress; type Error = Error; const LOCAL_UPGRADE_SOURCE: Option<[u8; 32]> = Ops::LOCAL_UPGRADE_SOURCE;
 const ID: &'static str = WORKFLOW_ID; const VERSION: u32 = DEFINITION_VERSION; const START: u32 = START;
 const SIGNATURE:Option<[u8;32]>=Some([189, 80, 71, 163, 226, 183, 13, 70, 43, 117, 39, 119, 70, 87, 236, 121, 228, 181, 230, 186, 213, 203, 7, 66, 184, 131, 218, 96, 123, 33, 140, 244]);
 fn kind(&self, node:u32)->flow::NodeKind { match node {
@@ -84,7 +84,7 @@ let _:bool=R::all(error);
 let _:flow::Backoff=flow::Backoff { interval_millis:1,multiplier:2,max_delay_millis:3,max_retries:3 };
 }}
 /// Implement on the application's scoped Operations value. Every edge is statically typed.
-#[allow(non_snake_case)] pub trait Bindings {
+#[allow(non_snake_case)] pub trait Bindings { const LOCAL_UPGRADE_SOURCE: Option<[u8; 32]> = None;
 fn send(&self, context: flow::Context, value: <Progress as M::__takt_Progress::Request>::Payload) -> impl std::future::Future<Output=flow::Reply<<Progress as M::__takt_Progress::Result>::Payload,Error>>+'static;
 }
 pub fn settings(mut settings: flow::Settings) -> flow::Settings { settings.max_data_bytes = 16384; settings.max_error_bytes = 1024; settings.trace_events = 0; settings }

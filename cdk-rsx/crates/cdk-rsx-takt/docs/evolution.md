@@ -21,9 +21,10 @@ old workflow owner can move unchanged. [Engine binding](../src/engine.rs) ·
 ## Choose the supported KEEP boundary
 
 The default lifecycle drains business work and transport. A root can use
-`Runtime::check_local_upgrade` and `suspend_local_work` to continue pending work
-under unchanged definitions. They validate the bound definitions and namespaces
-and preserve Ready, timed Waiting and Joining executions. They also preserve
+`Runtime::suspend_local_work` before upgrade and `check_local_upgrade` after
+restore to continue pending work under unchanged definitions. They validate the
+bound definitions and namespaces and preserve Ready, timed Waiting and Joining
+executions. They also preserve
 queued requests that have never started an attempt and known native or handler
 replies awaiting consumption after their physical work has retired. Rebind the
 drivers before arming the controller on restore. Keep the root's SDK, Reactor,
@@ -31,14 +32,13 @@ scheduler and other owners' shutdown checks. The installed old program runs
 the check and teardown, so include this lifecycle in the first supported image.
 [Takt lifecycle](../src/runtime.rs#L155)
 
-For a scoped generated workflow, the driver's `DefinitionFactory::View`
-is the definition used for admission and execution. Set `LOCAL_UPGRADE_SOURCE`
-on that definition and include the same contract in the owner declaration.
-A wrapper around `generated::Workflow<Ops>` can supply the source contract
-and forward the generated signature, bounds, and behavior. Build it from the
-active Store write scope when starting an execution and during driver turns.
-Include the graph, operation implementations, configuration, and helpers that
-interpret pending work in the frozen source contract.
+For a scoped generated workflow, set `LOCAL_UPGRADE_SOURCE` on the operations
+type's implementation of `generated::Bindings`. The generator forwards it to
+`generated::Workflow<Ops>`, which the driver's `DefinitionFactory::View` uses
+for admission and execution. Include the same contract in the owner
+declaration. Pin the graph, operation implementations, configuration, and
+helpers that interpret pending work. The default is `None`, which keeps the
+full-drain policy.
 [Definition factory](../src/types.rs#L343) · [Workflow authoring](authoring.md)
 
 Use the controller update `set_dispatch_paused(true)` before KEEP. Takt leaves

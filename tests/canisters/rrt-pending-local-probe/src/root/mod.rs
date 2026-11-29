@@ -41,7 +41,7 @@ pub fn install(store: Store) -> Result<Rc<App>> {
         )?;
         children
             .workflow
-            .attach(scope, cdk_rsx_takt::memory::v1::Workflow::create(scope)?)?;
+            .attach(scope, crate::flow::Memory::create(scope)?)?;
         drop(children);
         Ok(root)
     })?;

@@ -6,7 +6,7 @@ cdk_rsx_store::module_children! {
         pub(crate) reactor_runtime: ChildSlot<cdk_rsx_reactor::memory::RuntimeMemory>,
         pub(crate) reactor: ChildSlot<cdk_rsx_reactor::memory::ReactorMemory>,
         pub(crate) takt_runtime: ChildSlot<cdk_rsx_takt::memory::v1::RuntimeMemory>,
-        pub(crate) workflow: ChildSlot<cdk_rsx_takt::memory::v1::Workflow<u64,u32>>,
+        pub(crate) workflow: ChildSlot<crate::flow::Memory>,
     }
 }
 pub(crate) const KEY: MemoryKey<Memory> = unsafe { MemoryKey::new() };
@@ -23,7 +23,7 @@ unsafe impl ModuleMemory for Memory {
             cdk_rsx_reactor::memory::RuntimeMemory::CONTRACT,
             cdk_rsx_reactor::memory::ReactorMemory::CONTRACT,
             cdk_rsx_takt::memory::v1::RuntimeMemory::CONTRACT,
-            <cdk_rsx_takt::memory::v1::Workflow<u64, u32>>::CONTRACT,
+            crate::flow::Memory::CONTRACT,
             crate::flow::CONTRACT,
         ],
     );

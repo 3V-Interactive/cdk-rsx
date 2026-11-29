@@ -76,7 +76,7 @@ def main():
         manifest = ('[package]\nname="takt-input-' + case +
                     '"\nversion="0.1.0"\nedition="2024"\n[workspace]\n' +
                     '[build-dependencies]\ncdk-rsx-takt-generator={path=' +
-                    json.dumps(str(GENERATOR)) + '}\nblake3={path=' +
+                    json.dumps(str(GENERATOR)) + '}\nblake3={package="cdk-rsx-crypto-blake3",path=' +
                     json.dumps(str(ROOT / "cdk-rsx/crates/crypto/vendor/blake3")) +
                     ',version="=1.8.7",default-features=false,features=["pure","zeroize","wasm32_simd"]}\n')
         consumer = "fn main() {\n" + "".join(

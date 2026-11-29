@@ -241,12 +241,15 @@ fn bind_workflow<F: cdk_rsx_takt::Definition<Error = u32> + 'static>(
     Ok(engine)
 }
 impl AppView<'_, ReadScope<'_>> {
-    fn check_local(&self) -> Result<()> {
+    fn check_reactor(&self) -> Result<()> {
         self.service
             .bindings
             .reactor
             .view(self.access())
-            .assert_drained()?;
+            .assert_drained()
+    }
+    fn check_local(&self) -> Result<()> {
+        self.check_reactor()?;
         self.service
             .bindings
             .takt
@@ -367,7 +370,7 @@ impl AppView<'_, Scope<'_>> {
     }
 }
 fn check_upgrade() -> Result<()> {
-    read(|view| view.check_local());
+    read(|view| view.check_reactor());
     Ok(())
 }
 fn shutdown() -> Result<()> {

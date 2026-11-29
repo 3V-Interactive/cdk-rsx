@@ -11,7 +11,7 @@ pub struct App {
     pub reactor_runtime: Rc<cdk_rsx_reactor::Runtime>,
     pub reactor: Rc<cdk_rsx_reactor::Reactor>,
     pub takt_runtime: Rc<cdk_rsx_takt::Runtime>,
-    pub engine: Rc<cdk_rsx_takt::Engine<u64, u32>>,
+    pub engine: Rc<cdk_rsx_takt::Engine<crate::flow::Progress, u32>>,
     pub workflow_driver: std::cell::Cell<Option<cdk_rsx_reactor::scheduler::DriverId>>,
 }
 impl App {
@@ -21,11 +21,12 @@ impl App {
     pub fn read<R>(&self, f: impl for<'s> FnOnce(&ReadScope<'s>) -> Result<R>) -> Result<R> {
         self.store.read(|scope| Ok(f(scope)))?
     }
+    pub fn check_reactor(&self) -> Result<()> {
+        self.read(|scope| self.reactor.view(scope).assert_drained())
+    }
     pub fn check_local(&self) -> Result<()> {
-        self.read(|scope| {
-            self.reactor.view(scope).assert_drained()?;
-            self.takt_runtime.check_local_upgrade(scope)
-        })
+        self.check_reactor()?;
+        self.read(|scope| self.takt_runtime.check_local_upgrade(scope))
     }
     pub fn bind_driver(&self) -> Result<()> {
         if cfg!(feature = "revision2") {
