@@ -189,6 +189,8 @@ impl Driver {
                         )
                         .change_timeout(seconds.max(1))
                         .with_raw_args(ticket.request.args())
+                        // Native workflow routes own their raw response protocol.
+                        .with_response_limits(cdk_rsx::wire::LARGE_PAYLOAD_LIMITS)
                         .await;
                         let bytes = reply.ok().map(|r| r.into_bytes());
                         callback(&store, |scope| {
