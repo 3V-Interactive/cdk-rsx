@@ -95,15 +95,16 @@ those limits. Requests and replies can have different budgets.
 `wire::DEFAULT_LIMITS` allows **400 KiB** per encoded frame, 64 MiB of
 conservative Rust allocation accounting, 9,437,184 visited nodes, and depth
 64. Enforce business bounds for record counts and field lengths. Start with
-the roomy defaults even when initial examples are small. Tighten frame or
-visitor limits only after a populated simulation covers the app's largest
-legal requests and replies on its intended Wasm target.
+the roomy defaults even when initial examples are small. Run proposed
+tighter limits against the app's largest legal requests and replies in a
+populated simulation on its intended Wasm target before adopting them.
 
 For files and other large payloads, opt in to **2 MiB** on the direction that
 carries the data. Use `request_limits = cdk_rsx::wire::LARGE_PAYLOAD_LIMITS`
 for uploads or `response_limits = cdk_rsx::wire::LARGE_PAYLOAD_LIMITS` for
 downloads. A full frame includes Wire framing and DTO metadata. Size file
-chunks with room for both, and test the matching generated client.
+chunks with room for both and for the IC message envelope. Verify the
+largest chunk through the matching generated client on the intended target.
 [IC message limits](https://docs.internetcomputer.org/references/resource-limits/#message-limits)
 
 `request_limits` and `response_limits` must be target-independent constant

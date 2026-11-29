@@ -35,8 +35,8 @@ directories. The same files are under `crates/` in the SDK release bundle.
    archive routing and both certification branches when the app uses them.
 3. Before freezing a baseline or shipping a Wire change, test actual DTOs,
    largest legal requests, and populated full replies on the intended Wasm
-   target. Leave generous headroom above expected traffic and tighten only
-   after those tests pass. Preserve larger published caps explicitly when
+   target. Leave generous headroom above expected traffic. Test the proposed
+   smaller limits before tightening. Preserve larger published caps when
    switching to the 400 KiB default. Follow **Rehearse a maximum-size reply**
    in the Wire guide and run supported original clients on populated candidate
    replies under their published limits.
