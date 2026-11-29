@@ -224,7 +224,8 @@ def verify_vendor_sources(source, archive_files):
     generated = {"Cargo.toml", "Cargo.toml.orig", "Cargo.lock", ".cargo_vcs_info.json"}
     required = {path.relative_to(source).as_posix()
                 for directory in ("src", "c")
-                for path in (source / directory).rglob("*") if path.is_file()}
+                for path in (source / directory).rglob("*")
+                if path.is_file() and path.name != ".gitignore"}
     required.update(path.name for path in source.glob("LICENSE*") if path.is_file())
     required.add("upstream-source.json")
     if (source / "build.rs").is_file():
