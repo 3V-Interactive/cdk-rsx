@@ -84,9 +84,14 @@ class ReleaseLinks(unittest.TestCase):
         for guide in release_docs.SHARED_GUIDES:
             self.write(f"docs/{guide}", "# Guide\n")
         self.write("cdk-rsx/README.md", "[Guide](../docs/evolution.md)\n"
-                   "[Owner](../tests/canisters/quickstart/src/root.rs#L1)\n")
-        self.write("tests/canisters/quickstart/README.md", "[Local source](src/root.rs)\n")
-        self.write("tests/canisters/quickstart/src/root.rs", "// Root\n")
+                   "[Owner](../tests/canisters/quickstart/src/root.rs#L1)\n"
+                   "[Chat](../tests/canisters/rrt-chat/README.md)\n")
+        for name in release_docs.EXAMPLES:
+            self.write(name / "README.md", "[Local source](src/root.rs)\n")
+            self.write(name / "src/root.rs", "// Root\n")
+        self.write("tests/canisters/hylix-quickstart/README.md", "[Local source](src/root.rs)\n"
+                   "[Installed runner](../../pocketic/hylix-quickstart/run.mjs)\n")
+        runner = self.write("tests/pocketic/hylix-quickstart/run.mjs", "// Runner\n")
         self.write("tests/fixture with space/source.rs", "// Fixture\n")
         self.write("cdk-rsx/crates/facade/docs/authoring.md", "# Authoring\n")
         self.package_doc = self.write("cdk-rsx/crates/facade/README.md", """\
@@ -105,9 +110,11 @@ class ReleaseLinks(unittest.TestCase):
                         "commit", "--quiet", "-m", "fixtures"], cwd=self.checkout, check=True)
         self.commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=self.checkout, text=True).strip()
         shutil.copytree(self.checkout / "cdk-rsx", self.bundle)
-        quickstart = self.bundle / release_docs.QUICKSTART_RELEASE
-        quickstart.mkdir(parents=True)
-        shutil.copytree(self.checkout / release_docs.QUICKSTART / "src", quickstart / "src")
+        for source, destination in release_docs.EXAMPLES.items():
+            shutil.copytree(self.checkout / source / "src", self.bundle / destination / "src")
+        runner_target = self.bundle / release_docs.POCKETIC_RELEASE / "hylix-quickstart/run.mjs"
+        runner_target.parent.mkdir(parents=True)
+        shutil.copy2(runner, runner_target)
 
     def write(self, path, text):
         path = self.checkout / path
@@ -132,6 +139,9 @@ class ReleaseLinks(unittest.TestCase):
         self.assertEqual(self.package_doc.read_bytes(), original)
         self.assertIn("(docs/evolution.md)", (self.bundle / "README.md").read_text())
         self.assertIn("(examples/quickstart/src/root.rs#L1)", (self.bundle / "README.md").read_text())
+        self.assertIn("(examples/rrt-chat/README.md)", (self.bundle / "README.md").read_text())
+        hylix = (self.bundle / "examples/hylix-quickstart/README.md").read_text()
+        self.assertIn("(../../tools/pocketic-quickstart/hylix-quickstart/run.mjs)", hylix)
         with redirect_stderr(io.StringIO()):
             release_docs.check(self.bundle)
             release_docs.check(package)

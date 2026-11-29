@@ -10,8 +10,11 @@ Use the [SDK documentation](../docs/README.md) to start developing and the
 introduces the main libraries and links tests, benchmarks, research and formal
 verification.
 
-Start with the [Quickstart canister](../tests/canisters/quickstart/README.md) and
-the [release Quickstart build](crates/cdk-rsx/docs/consumer.md#build-quickstart).
+Start with the [release build guide](crates/cdk-rsx/docs/consumer.md#build-quickstart)
+and select the example for your application.
+[Quickstart](../tests/canisters/quickstart/README.md) ·
+[Hylix Quickstart](../tests/canisters/hylix-quickstart/README.md) ·
+[Reactor, Rechain and Takt chat](../tests/canisters/rrt-chat/README.md)
 
 | Source | Purpose |
 | --- | --- |

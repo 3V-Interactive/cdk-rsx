@@ -10,6 +10,7 @@ members = [
     "canisters/rrt-cold-migration-probe",
     "canisters/async-probe",
     "canisters/quickstart",
+    "canisters/hylix-quickstart",
     "canisters/shop",
     "canisters/hylix-probe",
     "canisters/root-authoring-probe",

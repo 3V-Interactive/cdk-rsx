@@ -7,6 +7,10 @@ before the original prepared plan is committed. A failure after persistent
 mutation traps so IC rollback covers history, reducers and synchronous listener.
 No Store view crosses an await. Services are transient, nonowning bindings.
 
+The tools bundle includes `examples/rrt-chat`. It binds a synchronous reducer
+and starts Rechain on the shared Reactor scheduler.
+[Chat example](../../../tests/canisters/rrt-chat/README.md)
+
 ## Record and read hooks
 
 A chain declares `Action`, `CONTRACT`, `record` and `read`. The defaults record the

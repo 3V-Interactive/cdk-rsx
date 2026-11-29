@@ -61,6 +61,13 @@ helpers and configuration still belong in that supplied policy.
 Conditional `cfg`/`cfg_attr` fields reject at compilation; use an ordinary struct
 with explicit engine implementations for conditional persisted layouts.
 
+If a Hylix row such as `details: Text<MAX_DETAILS>` triggers a compiler
+`AliasConst` ICE during const evaluation of `DeclaredMemory::__CDK_RSX_ABI`,
+spell the same width as a literal in the row, such as `details: Text<3072>`.
+Let the row field infer the type at `Text::new` call sites and build the
+canister for wasm64 to exercise its admission metadata.
+[Store authoring and compiler workarounds](../../cdk-rsx-store/docs/authoring.md#work-around-pinned-reflection-compiler-failures)
+
 `POLICY` is a frozen source contract, not an arbitrary version number. Include
 additional interpreting sources explicitly and actually select their policies
 in the owning declarations. Use `semantic_contract` to include compiled

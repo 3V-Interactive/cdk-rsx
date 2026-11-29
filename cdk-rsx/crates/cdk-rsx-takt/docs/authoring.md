@@ -5,6 +5,11 @@ connections, policies and operation references. Each workflow's handwritten
 `memory/vN.rs` owns its complete persisted payloads, error, carrier and memory
 contract. Generation supplies typed ports and wiring without a runtime registry.
 
+The tools bundle includes `examples/rrt-chat`. It attaches its generated send
+workflow to Reactor's shared scheduler and uses a scoped definition during
+driver turns.
+[Chat example](../../../../tests/canisters/rrt-chat/README.md)
+
 ## Keep the inputs together
 
 ```text

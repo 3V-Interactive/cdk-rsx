@@ -7,6 +7,13 @@ an actor scope is active. Select Hylix explicitly with `memory(..., hylix)` for
 a complete Data record. Its collection facades live in
 `cdk_rsx_collections::hylix`.
 
+The release bundle's `examples/hylix-quickstart` shows a typed Store root
+with one stable-memory provider and a private Hylix counter. Use
+`Arena::format` only during install. On KEEP, `Arena::open` checks the same
+arena contract before the root rebinds its services. The generated-client
+example verifies the populated stable image and a fresh write after restore.
+[Hylix Quickstart](../../../tests/canisters/hylix-quickstart/README.md)
+
 `Arena<M>` exclusively owns a platform `Memory` provider. Its `RSXBUF02` anchor
 holds the compiled 32-byte contract, logical frontier, extent/descriptor lists,
 optional root and segment geometry. Protected 64-byte slab descriptors occupy

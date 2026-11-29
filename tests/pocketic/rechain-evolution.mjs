@@ -31,8 +31,8 @@ async function load(stem, features) {
     nodes: ctor.requestNodes, depth: ctor.requestDepth}, descriptor.types);
   // A fixed Wire record payload has the ordinary outer empty extension block.
   const record = createPayloadCodec({schema: {k: 'extension-tuple',
-    items: [descriptor.types.FixtureRecord], extensions: []}, bytes: 32, nodes: 64, depth: 8}, descriptor.types);
-  const transfer = createPayloadCodec({schema: descriptor.types.FixtureTransfer,
+    items: [{k: 'ref', name: 'FixtureRecord'}], extensions: []}, bytes: 32, nodes: 64, depth: 8}, descriptor.types);
+  const transfer = createPayloadCodec({schema: {k: 'ref', name: 'FixtureTransfer'},
     bytes: 24, nodes: 32, depth: 8}, descriptor.types);
   const evidence = {commit: manifest.commit, features, files_checked: filesChecked,
     source_records_sha256: sha(JSON.stringify(manifest.sources)), wasm_sha256: sha(wasm),
@@ -70,7 +70,9 @@ async function range(id, start, length) {
 
 function disclosed(item, kind) {
   assert.equal(item.block.disclosure.tag, 'Original');
-  const [record] = v1.record.decode(item.block.disclosure.value.payload);
+  const {payload} = item.block.disclosure.value;
+  const [record] = v1.record.decode(payload);
+  assert.deepEqual(v1.record.encode([record]), payload);
   assert.equal(record.kind, kind);
   return record;
 }
@@ -119,7 +121,9 @@ try {
   assert.equal(ok(await call(oldIndexer, v1.wire.scan, 1)).next_block, 1n);
   const original = (await range(archive, 0n, 1n)).blocks[0];
   const historical = disclosed(original, 1);
-  assert.deepEqual({...v2.transfer.decode(historical.body)}, {amount: 11n, memo: null});
+  const previousTransfer = v2.transfer.decode(historical.body);
+  assert.deepEqual({...previousTransfer}, {amount: 11n, memo: null});
+  assert.deepEqual(v2.transfer.encode(previousTransfer), historical.body);
   await pic.upgradeCanister({canisterId: source, sender: operator, wasm: v2.wasm, arg: constructor(v2, 0),
     upgradeModeOptions: {skip_pre_upgrade: [], wasm_memory_persistence: [{keep: null}]}});
   assert.deepEqual((await range(archive, 0n, 1n)).blocks[0], original);
@@ -139,6 +143,8 @@ try {
   const evolved = v2.transfer.decode(transfer.body);
   assert.equal(evolved.amount, 1009n);
   assert.equal(evolved.memo.some, 815);
+  assert.deepEqual(v2.transfer.encode(evolved), transfer.body);
+  pass('The generated codecs reproduced the Rust bytes for the fixed envelope and evolving transfer body.');
   pass('The original V1 archive stored V2 records and the old payload decoder ignored a present V2 memo.');
 
   const resume = ok(await call(oldIndexer, v1.wire.scan, 4));

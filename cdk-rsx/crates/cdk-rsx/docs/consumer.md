@@ -3,33 +3,40 @@
 Use the `cdk-rsx-tools-<version>.tar.gz` bundle for the same version as the
 application's `cdk-rsx` dependency. The extracted `cdk-rsx-<version>/`
 directory contains the pinned toolchain, canonical builder, Quickstart,
-and the SDK skills. Quickstart's standalone manifest uses registry versions.
+the other runnable examples, and the SDK skills. The example manifests use
+registry versions.
 
 ## Build Quickstart
 
 Install Rustup, a native build toolchain, Python 3.11 or newer, and Node.js
 24 or newer. Set `sdk` to the absolute path of the extracted SDK directory.
-Use a fresh application copy and artifact directory.
+Choose the example to build. Keep logs, artifacts, and build caches beside
+the application directory so they can change while the builder checks the
+source snapshot.
 
 ```sh
 sdk=/absolute/path/to/cdk-rsx-VERSION
-cp -R "$sdk/examples/quickstart" quickstart
-cd quickstart
+example=quickstart
+run=$(mktemp -d)
+cp -R "$sdk/examples/$example" "$run/app"
+cd "$run/app"
 bash "$sdk/tools/wasm-retain/setup.sh"
+export CARGO_HOME="$run/cargo-home" CARGO_TARGET_DIR="$run/target" TMPDIR="$run/tmp"
 source "$sdk/tools/env.sh"
 cargo generate-lockfile
 cargo fetch --locked
 cargo fetch --manifest-path "$sdk/Cargo.toml" --locked
 python3 "$sdk/tools/build-app.py" \
-  --manifest-path "$PWD/Cargo.toml" --out-dir "$PWD/../quickstart-artifacts" \
-  --name quickstart --offline --locked
+  --manifest-path "$PWD/Cargo.toml" --out-dir "$run/artifacts" \
+  --name "$example" --offline --locked >"$run/build.log" 2>&1
 ```
 
-Install `quickstart.wasm` from the artifact directory. Keep the generated
+Install the prepared `$run/artifacts/$example.wasm`. Keep the generated
 `.wire.ts`, runtime and codec files together when using its client. Keep the
 application lock and the prepared artifact's build receipts for a release
-you intend to upgrade. Set distinct `CARGO_HOME` and `CARGO_TARGET_DIR`
-paths before sourcing the environment when running builds in parallel.
+you intend to upgrade. A snapshot failure names the first changed, added, or
+removed input. Use `--generated-dir` for generated files that need to live in
+the application directory.
 For an app entering production, use the resolved packages and toolchain
 that you intend to support for upgrades. Treat a checkout build and a
 registry build as distinct baselines until the exact pair is qualified.
@@ -68,9 +75,21 @@ writes after KEEP. Run it from the application directory.
 ```sh
 npm ci --ignore-scripts --prefix "$sdk/tools/pocketic-quickstart"
 node "$sdk/tools/pocketic-quickstart/packaged-quickstart.mjs" \
-  --packaged="$PWD/../quickstart-artifacts/quickstart" \
-  --pocket-ic="$POCKET_IC_BIN" --result="$PWD/../quickstart-result.json"
+  --packaged="$run/artifacts/quickstart" \
+  --pocket-ic="$POCKET_IC_BIN" --result="$run/quickstart-result.json"
 ```
+
+## Runnable examples
+
+Set `example` to the matching directory name in the build command. Each
+example's README in the tools bundle shows its generated client and installed
+checks.
+
+| Directory in the tools bundle | What it exercises |
+| --- | --- |
+| `examples/quickstart` | Nyxus scoped access, a non-unit Wire constructor, and original-client KEEP. |
+| `examples/hylix-quickstart` | One stable-memory provider, a private Hylix owner, and reopening retained state during KEEP. |
+| `examples/rrt-chat` | A typed root, shared Reactor scheduler, Rechain history, generated Takt workflow, and drained KEEP. |
 
 ## Install skills in the application
 
@@ -108,7 +127,7 @@ compression packages are grouped under their library directories there.
 Open `docs/README.md` at the bundle root for offline links to shared guides,
 including the evolution guide. Links from a crate guide to files outside its
 package point to the exact repository commit recorded in `SDK-SOURCE.json`.
-The bundle also includes the runnable Quickstart example and its README.
+Use the bundle's `examples/` for the runnable source and README for each example.
 
 | Task | Package | File |
 | --- | --- | --- |

@@ -28,9 +28,9 @@ for(const name of ['quickstart','shop','async']) {
     iface:JSON.parse(await readFile(stem+'.wire.json','utf8'))};
 }
 const session=await createSession({binary,subnets:1}), {pic}=session;
-async function install(name) {
+async function install(name, args = []) {
   const artifact=artifacts[name], id=await pic.createCanister({cycles:100_000_000_000_000n});
-  const arg=encodeWireInit(artifact.iface,[]);
+  const arg=encodeWireInit(artifact.iface,args);
   await pic.installCode({canisterId:id,wasm:gzipSync(artifact.wasm),arg});
   return {id,actor:createWireActor({pic,canisterId:id,interface:artifact.iface}),artifact,arg};
 }
@@ -40,13 +40,15 @@ async function keep(cell) {
 }
 const pass=name=>{checks.push(name);console.log(name)};
 try {
-  const quick=await install('quickstart');
-  assert.equal(await quick.actor.count(),0n);
+  const quick=await install('quickstart',[1n,23]);
+  assert.equal(await quick.actor.count(),1n);
+  assert.deepEqual(await quick.actor.get(1n),{some:23});
   await quick.actor.put(7n,99);
   assert.deepEqual(await quick.actor.get(7n),{some:99});
   assert.equal(await quick.actor.remove(8n),false);
   await keep(quick);
-  assert.equal(await quick.actor.count(),1n);
+  assert.equal(await quick.actor.count(),2n);
+  assert.deepEqual(await quick.actor.get(1n),{some:23});
   assert.deepEqual(await quick.actor.get(7n),{some:99});
   assert.equal(await quick.actor.remove(7n),true);
   assert.equal(await quick.actor.get(7n),null);

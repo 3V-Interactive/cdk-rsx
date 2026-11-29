@@ -8,6 +8,8 @@ description: Evolve a Takt workflow definition or rehearse KEEP with admitted wo
 Read `docs/evolution.md` in the app's resolved `cdk-rsx-takt` package.
 Use the package's `manifest_path` from `cargo metadata --locked --format-version 1`
 or the corresponding crate in the SDK release bundle.
+For generated workflow binding and a drained KEEP, see `examples/rrt-chat`
+in the tools bundle.
 
 Confirm the app phase using the app evolution workflow. Inspect each saved
 execution's definition, task, wait or address. Choose which existing

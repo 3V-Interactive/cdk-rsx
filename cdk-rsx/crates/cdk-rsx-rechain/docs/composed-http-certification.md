@@ -65,9 +65,29 @@ TypeScript client returns the certificate, CBOR `hash_tree`, and tip hash as
 `Uint8Array`. Have the record hook encode just the public DTO with `block::encode`
 and return it as `RecordedPayload`. Register its schema with a native
 `cdk_rsx::interface::PayloadType` if the DTO only appears inside stored bytes.
-Give the generated runtime's `createPayloadCodec` a reference to that name in
-the descriptor's `types` map.
+`block::encode` frames the fixed DTO as one value in a sparse tuple with an
+empty extension block. Give the generated runtime that tuple schema and the
+same payload limits. For a registered type named `PublicRecord`, the decoded
+tuple contains one record.
+
+```js
+const codec = createPayloadCodec({
+  schema: {
+    k: 'extension-tuple',
+    items: [{k: 'ref', name: 'PublicRecord'}],
+    extensions: [],
+  },
+  bytes, nodes, depth,
+}, descriptor.types);
+const [record] = codec.decode(payload);
+```
+
+When the hook writes a directly evolving payload with
+`wire::evolve::encode_payload`, use the registered evolving root schema
+itself, such as `{k: 'ref', name: 'PublicTransfer'}`. For an evolving body
+inside a fixed envelope, decode the envelope tuple first and then the body.
 [Typed tip query](../../../../tests/canisters/rrt-rechain-basic/src/lib.rs#L204) · [Payload descriptor registration](../../cdk-rsx-wire/docs/guide.md#payloads-outside-typed-methods)
+[Standalone payload codec](../../cdk-rsx-wire/docs/guide.md#calls-clients-and-artifacts) · [Installed byte round trip](../../../../tests/canisters/rechain-archive-reader-probe/README.md#rehearse-mixed-version-history)
 
 ## Verify both surfaces
 

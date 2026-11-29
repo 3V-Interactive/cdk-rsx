@@ -23,6 +23,8 @@ Use `docs/consumer.md` in the resolved `cdk-rsx` package to find the
 app's matching guides. Resolve packages with
 `cargo metadata --locked --format-version 1` and open their `manifest_path`
 directories. The same files are under `crates/` in the SDK release bundle.
+For working local KEEP commands, see **Runnable examples** in that consumer
+guide.
 
 1. Identify affected contracts separately. Read the Wire evolution guide for
    client or peer messages, Store upgrades for owner and root admission,
