@@ -11,6 +11,7 @@ members = [
     "canisters/async-probe",
     "canisters/quickstart",
     "canisters/hylix-quickstart",
+    "canisters/crypto-release-probe",
     "canisters/shop",
     "canisters/hylix-probe",
     "canisters/root-authoring-probe",
