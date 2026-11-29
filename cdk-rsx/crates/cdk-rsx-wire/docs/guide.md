@@ -162,6 +162,28 @@ Generated arguments require `DeserializeOwned`. Their input buffer can be
 released while the decoded value remains owned across `await`. Decoding checks
 full consumption and traversal bounds without a canonicalizing re-encode.
 
+### Rehearse a maximum-size reply
+
+The [full-page reply test](../tests/reply_budget.rs) uses the one-slot
+frame emitted by an `evolve_reply` endpoint. It fills every row, uses
+maximum-width fields and present tagged additions, and runs the same
+scoped encode path as a generated reply. It decodes the complete result
+and checks node and allocation refusals with the encoded byte cap held
+constant. An ordinary typed reply uses a `Fixed<Page>` inside that slot.
+
+Set `sdk` to the checkout's `cdk-rsx` directory or the extracted tools
+bundle. After fetching its locked dependencies, run the test.
+
+```sh
+source "$sdk/tools/env.sh"
+cargo test --manifest-path "$sdk/Cargo.toml" --offline --locked \
+  -p cdk-rsx-wire --test reply_budget
+```
+
+For your endpoint, substitute its actual DTO, legal page count, and
+`response_limits`. Check the same page through the installed endpoint
+before freezing its release contract.
+
 ## Calls, clients, and artifacts
 
 `Call::with_args(&tuple)` and `with_arg(value)` encode bounded Wire with

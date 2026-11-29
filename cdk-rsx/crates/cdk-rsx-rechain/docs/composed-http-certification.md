@@ -8,11 +8,12 @@ surfaces. The HTTP branch is labeled `http_expr` and sorts before `rechain`.
 ## Register the HTTP branch
 
 The SDK pins `ic_certification::HashTree` to `ic-certification` 3.2.0. With
-`ic-http-certification = "=3.2.0"`, resolve both libraries to the same instance of
-`ic-certification`. A standalone workspace using the checked-out SDK needs the
-`[patch.crates-io]` entry from the SDK manifest at its own workspace root, with
-the path adjusted to the SDK's `vendor/ic-certification` directory. Check the
-resolved sources with `cargo tree -i ic-certification@3.2.0`.
+`ic-http-certification = "=3.2.0"`, use `cargo tree -i ic-certification@3.2.0`
+to verify that Rechain and HTTP certification share one resolved instance.
+Registry consumers use the stock crate for both. A standalone workspace using
+the checked-out SDK needs the `[patch.crates-io]` entry from the SDK manifest
+at its own workspace root, with the path adjusted to the SDK's
+`vendor/ic-certification` directory.
 [SDK workspace patch](../../../Cargo.toml) · [Rechain dependency pin](../Cargo.toml)
 
 Build an `HttpCertificationTree` from a deterministic snapshot of retained
@@ -71,7 +72,7 @@ the descriptor's `types` map.
 ## Verify both surfaces
 
 1. Verify the exact HTTP request and response with an HTTP v2 verifier such as
-   `ic-response-verification` 3.2.0 using the expected canister, trusted root key
+   `ic-response-verification` using the expected canister, trusted root key
    and current time. Flip one body byte and require verification to fail.
 2. Verify the Rechain certificate signature, canister scope and freshness.
    Decode the CBOR witness and compare its reconstructed root with the canister's

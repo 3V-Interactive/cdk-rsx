@@ -42,11 +42,17 @@ directory for each version and preserve the original V1 receipts and client.
 Build path changes can change the compiler class through path remapping even
 when app source, crate versions, and Wire schema match.
 
-If KEEP reports `root catalog rejected`, compare the effective
-`compiler/<target>` entries in the two `.policies.json` files as well as the
-app's declared predecessor. A changed compiler class requires qualification
-of the exact pair. The bundle ships the qualification tool at
-`tools/qualify-compat.py`.
+Use the original build manifests to check the target and effective compiler
+policies before KEEP.
+
+```sh
+python3 "$sdk/tools/qualify-compat.py" preflight \
+  --baseline /build/v1/app.manifest.json --candidate /build/v2/app.manifest.json
+```
+
+A changed compiler class requires qualification of the exact pair. If the
+classes match, check the declared predecessor and rehearse a populated
+upgrade. Keep the referenced artifacts in their original build directories.
 
 ## Try the generated client locally
 
@@ -95,8 +101,10 @@ directory containing that package's `manifest_path`. That directory holds
 workspace, and vendored dependencies. Before resolving the app, use the same
 relative files under `crates/` in the matching SDK bundle. Crypto and
 compression packages are grouped under their library directories there.
-For a linked shared guide or test fixture outside the bundle, browse the
-package's `repository` at the `commit` recorded in `SDK-SOURCE.json`.
+Open `docs/README.md` at the bundle root for offline links to shared guides,
+including the evolution guide. Links from a crate guide to files outside its
+package point to the exact repository commit recorded in `SDK-SOURCE.json`.
+The bundle also includes the runnable Quickstart example and its README.
 
 | Task | Package | File |
 | --- | --- | --- |
