@@ -109,6 +109,13 @@ status briefs. The wave exercised the release bundle, Takt continuation, Rechain
 record-family evolution, standalone Reactor delivery, and composed certification.
 [Wave 4 app reports and guide changes](wave-4/overview.md)
 
+## Wave 5 no-clone application trials
+
+Six agents authored fresh apps using version-matched skills and actual staged
+Cargo archives outside Git. The trials covered the ordinary and large Wire
+profiles, original clients across KEEP, and the controller dispatch switch.
+[Wave 5 reports](wave-5/overview.md)
+
 ## Source baseline
 
 Inspected 28 November 2026 at unified repository commit
