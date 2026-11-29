@@ -320,8 +320,7 @@ def export_tools(output):
         raise ValueError("use a fresh output directory outside the harness checkout")
     output.mkdir()
     with tempfile.TemporaryDirectory(dir=output) as snapshot:
-        archive, release = archive_tools(Path(snapshot) / "sdk-tools", output)
-    return archive, release
+        return archive_tools(Path(snapshot) / "sdk-tools", output)
 
 
 def rehearse(output, pocket_ic, mixed_ashroot=False, orchestration=False, stage_consumers=(), all_packages=False):
