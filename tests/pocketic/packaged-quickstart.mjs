@@ -201,7 +201,9 @@ try {
   const packaged = await loadArtifact('packaged', values.packaged);
   const checkout = values.checkout ? await loadArtifact('checkout', values.checkout) : null;
   if (checkout) assert.deepEqual(checkout.descriptor, packaged.descriptor, 'Public Quickstart interface changed');
-  session = await createSession({binary, subnets: 1});
+  // Release bundles can be deeply nested. PocketIC creates Unix sockets
+  // under the unique session directory, so use a short default parent.
+  session = await createSession({binary, subnets: 1, stateDirectory: '/tmp'});
   const {pic} = session;
   await exerciseKeep(pic, 'packagedKeep', packaged, packaged, 'admit', true);
   if (checkout) {

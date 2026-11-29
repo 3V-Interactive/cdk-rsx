@@ -10,6 +10,9 @@ Use the [SDK documentation](../docs/README.md) to start developing and the
 introduces the main libraries and links tests, benchmarks, research and formal
 verification.
 
+Start with the [Quickstart canister](../tests/canisters/quickstart/README.md) and
+the [release Quickstart build](crates/cdk-rsx/docs/consumer.md#build-quickstart).
+
 | Source | Purpose |
 | --- | --- |
 | [Cargo.toml](Cargo.toml) | SDK workspace and dependency configuration |

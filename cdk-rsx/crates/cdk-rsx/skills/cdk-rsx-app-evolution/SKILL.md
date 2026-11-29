@@ -34,7 +34,9 @@ directories. The same files are under `crates/` in the SDK release bundle.
    changes or the Rechain history evolution guide directly. Rehearse saved
    archive routing and both certification branches when the app uses them.
 3. Before freezing the baseline, test the largest legal request and reply
-   using the Wire guide. On a supported KEEP path, populate the exact baseline
+   using **Rehearse a maximum-size reply** in the Wire guide. Check the target
+   and compiler policies using **Build a supported KEEP candidate** in the
+   consumer guide. On a supported KEEP path, populate the exact baseline
    locally. Test retained state, the changed behavior and a fresh write.
    Exercise a rejection or rollback for memory changes. Run the original
    client on actual replies containing any new optional fields.

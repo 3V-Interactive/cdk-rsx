@@ -3,8 +3,10 @@
 Real lifecycle evidence is a separate required qualification gate. These tests
 exercise evidence binding, rejection, and index-last publication.
 """
+from contextlib import redirect_stderr, redirect_stdout
 import copy
 import importlib.util
+from io import StringIO
 import json
 from pathlib import Path
 import shutil
@@ -64,11 +66,11 @@ class QualificationTests(unittest.TestCase):
         save(self.suite_path, self.suite)
 
     def manifest(self, name, compiler, *, aliases=None, status="approved", sources=None,
-                 context="a" * 64, directory=None, mutate=None):
+                 context="a" * 64, directory=None, mutate=None, target="wasm64-unknown-unknown"):
         directory = directory or self.root / name
         directory.mkdir(parents=True)
         aliases = aliases or copy.deepcopy(CLI.EMPTY_ALIASES)
-        rows = [{"scope": "compiler/wasm64-unknown-unknown", "raw": compiler,
+        rows = [{"scope": f"compiler/{target}", "raw": compiler,
                  "identity": compiler, "context": context},
                 {"scope": "recipe/cdk-rsx-source-policy", "raw": "3" * 64,
                  "identity": "3" * 64, "context": context},
@@ -79,7 +81,8 @@ class QualificationTests(unittest.TestCase):
             row["identity"] = mapping.get((row["scope"], row["context"], row["raw"]), row["raw"])
         inventory = {"format": "cdk-rsx-policy-inputs-v1", "entries": rows}
         memory = dict.fromkeys(CLI.GEOMETRY, 1)
-        memory.update(profile="test-wasm64-v1", memory64=True, pointer_width=64,
+        memory64 = target.startswith("wasm64-")
+        memory.update(profile=f"test-{target}-v1", memory64=memory64, pointer_width=64 if memory64 else 32,
                       typed_root={"contract": "test-catalog-v1"})
         outputs = []
         for suffix, data in (("wasm", ("prepared-" + name).encode()), ("raw.wasm", ("raw-" + name).encode())):
@@ -92,7 +95,7 @@ class QualificationTests(unittest.TestCase):
                  "features": [], "sourceUnchangedDuringBuild": True, "wasmSha256": outputs[0]["sha256"],
                  "sources": sources or [CLI.record(self.new_source)], "outputs": outputs,
                  "canonicalBuild": {"package": "app", "library": "app", "features": [],
-                                    "target": "wasm64-unknown-unknown", "runtime": "typed-root",
+                                    "target": target, "runtime": "typed-root",
                                     "source_unchanged_during_build": True, "raw_wasm_sha256": outputs[1]["sha256"],
                                     "compatibility": {"status": status, "context": context, "aliases": aliases,
                                                       "aliases_sha256": CLI.hashlib.sha256(CLI.canonical_bytes(aliases)).hexdigest()}}}
@@ -169,6 +172,49 @@ class QualificationTests(unittest.TestCase):
         inventory.write_text("{}")
         with self.assertRaisesRegex(ValueError, "changed"):
             CLI.artifact_manifest(self.raw)
+
+    def test_preflight_compares_effective_compiler_identity(self):
+        context = "b" * 64
+        aliases = {"format": CLI.EMPTY_ALIASES["format"],
+                   "entries": [dict(self.planned["changes"][0], context=context)]}
+
+        def change_features(receipt):
+            receipt["features"] = receipt["canonicalBuild"]["features"] = ["v2"]
+
+        updated = self.manifest("approved-v2", "2" * 64, aliases=aliases, context=context,
+                                mutate=change_features)
+        self.old_source.unlink()
+        report = CLI.preflight(self.old, updated)
+        self.assertEqual(report["status"], "compiler-policy-match")
+        self.assertEqual(report["baseline"]["compiler"]["identity"], report["candidate"]["compiler"]["identity"])
+        self.assertNotEqual(report["baseline"]["compiler"]["raw"], report["candidate"]["compiler"]["raw"])
+        self.assertIn("predecessor", report["next_check"])
+
+    def test_preflight_exit_status_and_path_remaps(self):
+        remap = "--remap-path-prefix=/elsewhere/app=/workspace"
+
+        def change_remap(receipt):
+            receipt["canonicalBuild"]["rustflags"] = [remap]
+
+        relocated = self.manifest("relocated", "2" * 64, mutate=change_remap)
+        other_target = self.manifest("other-target", "1" * 64, target="wasm32-unknown-unknown")
+        for candidate, exit_code, status in ((self.old, 0, "compiler-policy-match"),
+                                             (relocated, 1, "compiler-policy-mismatch"),
+                                             (other_target, 1, "target-mismatch")):
+            with self.subTest(status=status), redirect_stdout(StringIO()) as out:
+                actual = CLI.main(["preflight", "--baseline", str(self.old), "--candidate", str(candidate)])
+                self.assertEqual(actual, exit_code)
+                report = json.loads(out.getvalue())
+                self.assertEqual(report["status"], status)
+                if candidate == relocated:
+                    self.assertEqual(report["path_remaps"], {"baseline": [], "candidate": [remap]})
+                    self.assertIn("original build paths", report["next_check"])
+        relocated.with_name("app.policies.json").write_text("{}")
+        with redirect_stdout(StringIO()) as out, redirect_stderr(StringIO()) as err:
+            actual = CLI.main(["preflight", "--baseline", str(self.old), "--candidate", str(relocated)])
+        self.assertEqual(actual, 2)
+        self.assertEqual(out.getvalue(), "")
+        self.assertIn("pinned input changed", err.getvalue())
 
     def test_unknown_scope_and_geometry_cannot_be_aliased(self):
         value = CLI.load_document(self.raw)

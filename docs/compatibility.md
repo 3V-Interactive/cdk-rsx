@@ -41,6 +41,33 @@ one-way reader extension is insufficient: every implementation using that
 identity must understand states written by every other supported member.
 Tests support this claim; they do not prove arbitrary semantic equivalence.
 
+## Check compiler policy before KEEP
+
+Compare the normal build receipts for the installed baseline and proposed
+upgrade. Keep each artifact directory at its original path with its completion
+marker and all listed outputs. The emitted policy inventories supply the
+compiler records even after app sources change. Set `sdk` to the checkout's
+`cdk-rsx` directory or the extracted tools bundle.
+
+```sh
+python3 "$sdk/tools/qualify-compat.py" preflight \
+  --baseline /build/old/app.manifest.json \
+  --candidate /build/new/app.manifest.json
+```
+
+The report gives the effective and raw compiler identities, the Wasm hashes,
+and the recorded path remaps when they differ. Exit `0` means the compiler
+policy matches. If the root contract changed, check that the candidate declares
+the installed root as a predecessor. Rehearse KEEP with populated state to
+exercise actual admission and data retention.
+
+Exit `1` means the target or effective compiler policy differs. The compiler
+identity includes the Rust flags, which contain absolute path remaps. For a
+path-only change, rebuild the candidate with the baseline's app and SDK
+paths, Cargo home and target directories, and Rust source path. Publish the
+candidate artifacts to a separate output directory.
+Exit `2` means an artifact receipt or one of its outputs failed validation.
+
 ## Compare, test, approve
 
 Build the frozen baseline and unqualified candidate with the

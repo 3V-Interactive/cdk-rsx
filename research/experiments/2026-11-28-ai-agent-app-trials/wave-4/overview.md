@@ -48,6 +48,9 @@ inputs and how to rerun it.
 
 ## Links in extracted guides
 
+The [packaged consumer follow-up](consumer-follow-up.md) records the release
+layout changes and the standalone replays of permits, recall, and outage.
+
 The packaged forum found both the Store and Wire guides through the resolved
 Cargo manifests. A separate audit checked each relative link occurrence in
 the actual packaged Markdown. Each guide matched its frozen checkout source.

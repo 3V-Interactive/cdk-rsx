@@ -151,9 +151,10 @@ boundaries they exercise.
 The root catalog admits the current or exact supported source representation
 before retained pointers are opened. Upgrades use management
 `wasm_memory_persistence = keep`, registered old-code transient teardown and
-explicit owner-local conversion. Drain application work and remote handlers
-before upgrading. See [lifecycle and pending work](../cdk-rsx/crates/cdk-rsx-store/docs/upgrades.md#lifecycle-and-pending-work)
-for the required checks. Unknown images reject rather than reformat.
+explicit owner-local conversion. Retire physical handlers before upgrading.
+Drain pending application work unless the owner supports retaining it, such
+as eligible Takt local waits. See [lifecycle and pending work](../cdk-rsx/crates/cdk-rsx-store/docs/upgrades.md#lifecycle-and-pending-work)
+for the required checks. Unknown installed contracts are rejected.
 
 KEEP admission includes the compiler/ABI class, including exact compiler flags
 and path remappings. Unqualified changes to that class reject KEEP. Build
@@ -204,8 +205,39 @@ those libraries. Moving across checkout and packaged baselines calls for
 separate [compatibility qualification](compatibility.md).
 
 Use `--bundle-only` to export the tools, standalone Quickstart, and skill
-files without packaging or installing a canister. Use `--orchestration` to
-package the Reactor, Rechain and Takt closure and build the external Chat
-fixture from it. The rehearsal selects registry versions of dependencies
-that the checkout resolves through local sources.
+files without packaging or installing a canister. Start at the bundle's
+`README.md` for local links to the Quickstart source, shared guides and crate
+map. Crate docs keep same-package links relative and use links pinned to the
+release commit for cross-package guides and harness fixtures. The rehearsal
+checks the local links in the extracted tools bundle and each extracted
+`.crate`.
+
+Use the extracted release tree as the source for packaging. The rehearsal
+projects the links while preparing the bundle from canonical checkout docs,
+records the projected file hashes in `SDK-SOURCE.json`, and packages from
+that tree. Prepare release artifacts from the release commit so hosted links
+reach that source.
+
+Use `--orchestration` to package the Reactor, Rechain and Takt closure and
+build the external Chat fixture from it. The rehearsal selects registry
+versions of dependencies that the checkout resolves through local sources.
 [Release consumer guide](../cdk-rsx/crates/cdk-rsx/docs/consumer.md)
+
+For an app trial, give `--stage-consumers` the directory of a canister
+fixture. The stager copies `src/` and an optional `build.rs`, then renders a
+standalone manifest with the fixture's normal and build dependencies,
+features, and release profile. Repeat the flag to stage one archive set for
+several fixtures.
+
+```sh
+rsx_rehearsal="$(mktemp -d /tmp/rsx-consumers.XXXXXX)"
+python3 tests/tools/rehearse-packaged-sdk.py \
+  --output "$rsx_rehearsal/run" \
+  --stage-consumers /path/to/canister-fixture
+```
+
+Start each build from its prepared `consumers/<package>/` and give it a
+private copy of the `consumer-home/config.toml` source replacement, its own
+Cargo target, and a fresh artifact directory. `release-inputs.json` records
+the bundle and crate hashes, each consumer lock, and its selected SDK
+packages. Run the app's installed tests with the prepared artifacts.
