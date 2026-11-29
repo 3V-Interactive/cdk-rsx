@@ -60,6 +60,7 @@ hash = { package = "cdk-rsx-hash", path = "../sdk/vendor/hash", version = "=1.8.
             self.write(name, name)
         files = {path.relative_to(self.root).as_posix(): STAGER["digest"](path)
                  for path in self.root.rglob("*") if path.is_file()}
+        self.write("c/.gitignore", "target/\n")
         files["Cargo.toml"] = "normalized metadata"
         STAGER["verify_vendor_sources"](self.root, files)
         for name in ("src/lib.rs", "c/backend.c", "build.rs", "LICENSE-MIT", "upstream-source.json"):
