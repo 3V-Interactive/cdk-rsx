@@ -125,6 +125,7 @@ profile can retain admitted local executions under their exact definition, and
 its cold planner can convert selected states. Reactor's separate reader-upgrade
 profile retains eligible future-reader inbox frames. Both use the old image's
 lifecycle checks, including physical callback drain.
+[Generated controller switch](../cdk-rsx/crates/cdk-rsx/docs/dispatch.md) ·
 [Takt definition and execution evolution](../cdk-rsx/crates/cdk-rsx-takt/docs/evolution.md) ·
 [Reactor reader capability](../cdk-rsx/crates/cdk-rsx-reactor/README.md#author-bounded-replies-and-events) ·
 [Store upgrade rules](../cdk-rsx/crates/cdk-rsx-store/docs/upgrades.md)

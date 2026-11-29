@@ -73,9 +73,12 @@ the selected root policies. It is a fingerprint of the storage contract.
 
 1. The old canister runs its upgrade checks and clean teardown. Use the
    root's lifecycle callbacks to enforce its supported pending-work boundary
-   and physical callback quiescence.
+   and physical callback quiescence. The generated controller switch pauses
+   new dispatch while the canister stays Running. A successful upgrade opens
+   dispatch before restore.
    With `wasm_memory_persistence: opt keep`, the IC stages the new code and
    retains Wasm main memory along with stable memory.
+   [Dispatch control](../cdk-rsx/crates/cdk-rsx/docs/dispatch.md) ·
    [Lifecycle and pending work](../cdk-rsx/crates/cdk-rsx-store/docs/upgrades.md#lifecycle-and-pending-work)
 2. The prepared successor checks the fixed bootstrap and the clean-teardown
    marker, then resets and replays its statics. Its generated admission hook

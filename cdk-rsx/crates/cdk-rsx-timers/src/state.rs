@@ -119,6 +119,11 @@ pub(crate) fn rearm_ic0_timer() {
     reconcile_ic0_timer(true);
 }
 
+pub(crate) fn disarm_ic0_timer() {
+    set_ic0_timer(0);
+    MOST_RECENT.set(None);
+}
+
 /// Wake at `time` while the due timers stay queued. The next registration,
 /// retry or changed head reasserts the earliest live deadline.
 pub(crate) fn defer_ic0_timer(time: u64) {
@@ -127,6 +132,9 @@ pub(crate) fn defer_ic0_timer(time: u64) {
 }
 
 fn reconcile_ic0_timer(force: bool) {
+    if cdk_rsx_executor::dispatch::is_paused() {
+        return;
+    }
     TIMERS.with(|slot| {
         // do_timer can release method contexts whose destructors cancel another
         // registration. Its heap borrow ends before the mandatory clean update.
@@ -232,6 +240,32 @@ mod cancellation_tests {
     }
     fn once(time: u64) -> TaskId {
         schedule(time, Task::Once(Box::pin(async {})))
+    }
+
+    #[test]
+    fn dispatch_pause_preserves_timer_order_and_rearms_on_resume() {
+        reset();
+        let first = once(10);
+        assert!(cdk_rsx_executor::dispatch::set_paused(true));
+        crate::dispatch_changed();
+        assert_eq!(TEST_IC0_TIMER.get(), (0, 2));
+        crate::clear_timer(first);
+        let next = once(20);
+        let later = once(30);
+        rearm_ic0_timer();
+        assert_eq!(TEST_IC0_TIMER.get(), (0, 2));
+
+        assert!(cdk_rsx_executor::dispatch::set_paused(false));
+        crate::dispatch_changed();
+        assert_eq!(TEST_IC0_TIMER.get(), (20, 3));
+        assert_eq!(
+            TIMERS.with_borrow(|timers| timers.peek().unwrap().task),
+            next
+        );
+        crate::clear_timer(next);
+        assert_eq!(TEST_IC0_TIMER.get(), (30, 4));
+        assert!(TASKS.with_borrow(|tasks| tasks.contains_key(later)));
+        reset();
     }
 
     #[test]

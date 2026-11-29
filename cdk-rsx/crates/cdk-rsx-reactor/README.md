@@ -72,6 +72,16 @@ wait for that retry. A deadline pump that completes sooner cancels it.
    scheduler with `runtime.scheduler.shutdown()` in the root's teardown. Bind
    the retained memory and start the controller again on restore.
 
+The SDK controller dispatch switch holds new Reactor exchanges and scheduled
+turns. An exchange already in flight can acknowledge frames and release its
+permit. The canister still accepts peer ingress, and unsent frames retain
+their exact saved bytes. Explicit resume wakes pending work. Successful KEEP
+rebinds the controller with dispatch enabled. The root's Reactor upgrade
+checks still apply, including the ordinary drain of addressed work and
+outgoing transport. Pausing with unresolved work can require resuming to
+finish delivery before trying KEEP again.
+[Controller dispatch switch](../cdk-rsx/docs/dispatch.md)
+
 Physical completion returns a callback permit. A usable logical ACK advances
 the accepted prefix per priority lane. A business receipt comes from the
 handler and is delivered through the response mailbox. If a physical reply

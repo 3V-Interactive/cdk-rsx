@@ -17,5 +17,7 @@ conversion checkpoint. Pin the old code and owner contract accordingly.
 Rehearse a populated KEEP at the supported boundary. Check that existing
 execution IDs and deadlines survive, that new starts use the new definition,
 and that physical-callback refusal and failed admission preserve the old
-installation. When the app uses Reactor delivery, test its separately
-supported transport boundary and the exact saved request bytes.
+installation. Use the SDK controller method `set_dispatch_paused` to hold
+new attempts, confirm callback retirement, and check that eligible queued
+requests resume after KEEP. When the app uses Reactor delivery, test its
+separately supported transport boundary and the exact saved request bytes.

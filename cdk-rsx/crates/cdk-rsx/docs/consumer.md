@@ -54,6 +54,10 @@ A changed compiler class requires qualification of the exact pair. If the
 classes match, check the declared predecessor and rehearse a populated
 upgrade. Keep the referenced artifacts in their original build directories.
 
+Use the generated controller switch to hold new dispatch during the KEEP
+rehearsal and check that dispatch resumes after a successful restore.
+[Pause outgoing dispatch for KEEP](dispatch.md)
+
 ## Try the generated client locally
 
 Set `POCKET_IC_BIN` to the PocketIC executable listed in the bundle's

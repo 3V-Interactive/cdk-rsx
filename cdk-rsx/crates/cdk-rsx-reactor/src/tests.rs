@@ -630,6 +630,82 @@ fn contact_failure_keeps_exact_frames_and_new_traffic_cannot_reset_backoff() -> 
 }
 
 #[test]
+fn dispatch_pause_keeps_queued_frames_while_existing_exchange_finishes() -> Result<()> {
+    struct Paused;
+    impl Drop for Paused {
+        fn drop(&mut self) {
+            cdk_rsx::dispatch::__set_paused(false);
+        }
+    }
+
+    let mut a = Harness::new(1, Settings::default())?;
+    let first = principal(2);
+    let pending = principal(3);
+    a.peer(first)?;
+    a.peer(pending)?;
+    update!(a, |r| r.notify_encoded(
+        first,
+        WorkPriority::Interactive,
+        origin(a.id),
+        "count",
+        1,
+        vec![7],
+        0
+    ))?
+    .unwrap();
+    let mut flight = update!(a, |r| r.prepare_exchange(Priority::Interactive, 0))?.unwrap();
+    cdk_rsx::dispatch::__set_paused(true);
+    let paused = Paused;
+
+    update!(a, |r| r.notify_encoded(
+        pending,
+        WorkPriority::Interactive,
+        origin(a.id),
+        "count",
+        1,
+        vec![9],
+        0
+    ))?
+    .unwrap();
+    assert!(update!(a, |r| r.prepare_exchange(Priority::Interactive, 0))?.is_none());
+    let stats = read!(a, |r| r.stats())?;
+    assert_eq!(
+        (stats.active_calls, stats.attempts, stats.outgoing),
+        (1, 1, 2)
+    );
+
+    update!(a, |r| r.finish_exchange(
+        &mut flight,
+        Some(Acknowledgement::Accepted(vec![Prefix {
+            priority: Priority::Interactive,
+            accepted: 1,
+        }])),
+        0,
+    ))?;
+    assert_eq!(a.runtime.scheduler.stats().permits, 0);
+    let readiness = runtime_read!(a, |runtime| runtime.outgoing_readiness(0));
+    assert_eq!((readiness.priority, readiness.backlog), (None, 1));
+    assert!(read!(a, |r| r.assert_drained()).is_err());
+
+    drop(paused);
+    let mut next = update!(a, |r| r.prepare_exchange(Priority::Interactive, 0))?.unwrap();
+    assert_eq!(next.destination, pending);
+    assert_eq!(
+        next.batch.to_batch(),
+        packet(Priority::Interactive, vec![frame(a.id, 1, 9)]),
+    );
+    update!(a, |r| r.finish_exchange(
+        &mut next,
+        Some(Acknowledgement::Accepted(vec![Prefix {
+            priority: Priority::Interactive,
+            accepted: 1,
+        }])),
+        0,
+    ))?;
+    read!(a, |r| r.assert_drained())
+}
+
+#[test]
 fn expired_request_replies_without_router_effect_and_oversize_send_has_no_orphan() -> Result<()> {
     let mut a = Harness::new(1, Settings::default())?;
     let mut b = Harness::new(2, Settings::default())?;

@@ -92,6 +92,11 @@ under the response allowance. The generated reply first tries stack output.
    that same budget; the builder links it through the root's descriptor symbol
    independently of the enclosing Rust module.
 
+   The generated `set_dispatch_paused` update follows the same bounded Wire
+   path with a controller guard. It switches a transient dispatch flag that
+   SDK calls and the timer driver read before submitting a physical call.
+   [Upgrade dispatch control](../cdk-rsx/crates/cdk-rsx/docs/dispatch.md)
+
 3. Generated root access borrows the bound application and enters its actor's
    read or write frame. [Store](../cdk-rsx/crates/cdk-rsx-store/src/backend.rs)
    borrows an attached Hylix provider when present; no provider means no such

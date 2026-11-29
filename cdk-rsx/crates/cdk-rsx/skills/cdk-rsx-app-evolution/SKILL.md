@@ -37,7 +37,10 @@ directories. The same files are under `crates/` in the SDK release bundle.
    using **Rehearse a maximum-size reply** in the Wire guide. Check the target
    and compiler policies using **Build a supported KEEP candidate** in the
    consumer guide. On a supported KEEP path, populate the exact baseline
-   locally. Test retained state, the changed behavior and a fresh write.
+   locally. Follow **Pause outgoing dispatch for KEEP** in the resolved
+   facade's `docs/dispatch.md`. Check the callback counts and rehearse
+   automatic resume after KEEP. Test retained state, the changed behavior
+   and a fresh write.
    Exercise a rejection or rollback for memory changes. Run the original
    client on actual replies containing any new optional fields.
 
