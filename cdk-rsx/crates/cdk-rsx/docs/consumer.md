@@ -48,6 +48,9 @@ app, SDK, compiler sources, Cargo home, and Cargo target. Use a fresh artifact
 directory for each version and preserve the original V1 receipts and client.
 Build path changes can change the compiler class through path remapping even
 when app source, crate versions, and Wire schema match.
+Use the installed lockfile's SDK dependency versions and the matching tools
+bundle for an app-only release. KEEP across different published SDK package
+sets needs its own qualification, including for a version-only SDK bump.
 
 Use the original build manifests to check the target and effective compiler
 policies before KEEP.
@@ -67,12 +70,18 @@ rehearsal and check that dispatch resumes after a successful restore.
 
 ## Try the generated client locally
 
-Set `POCKET_IC_BIN` to the PocketIC executable listed in the bundle's
-`benches/ci/config.json`. The bundled runner checks its hash, installs
-Quickstart, and uses the generated client to check retained scores and fresh
-writes after KEEP. Run it from the application directory.
+On Linux x86-64, download the pinned public PocketIC build and run the example
+from the application directory. The runner checks the executable hash before
+launching it, installs Quickstart, and uses the generated client to check
+retained scores and fresh writes after KEEP.
 
 ```sh
+pin="$sdk/tools/pocketic-quickstart/consumer-pocketic.json"
+url="$(node -p 'require(process.argv[1]).url' "$pin")"
+curl -fsSL "$url" -o "$run/pocket-ic.gz"
+gzip -dc "$run/pocket-ic.gz" > "$run/pocket-ic"
+chmod +x "$run/pocket-ic"
+export POCKET_IC_BIN="$run/pocket-ic"
 npm ci --ignore-scripts --prefix "$sdk/tools/pocketic-quickstart"
 node "$sdk/tools/pocketic-quickstart/packaged-quickstart.mjs" \
   --packaged="$run/artifacts/quickstart" \

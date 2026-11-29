@@ -24,7 +24,7 @@ await mkdir(dirname(result), {recursive: true});
 const output = await open(result, 'wx');
 const report = {status: 'FAIL'};
 try {
-  const {pin, sha256} = await pocketIcHashes(binary);
+  const {pin, sha256} = await pocketIcHashes(binary, {consumer: true});
   report.pocketIcSha256 = sha256;
   assert.equal(sha256, pin);
 

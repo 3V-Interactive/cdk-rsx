@@ -228,6 +228,21 @@ commands = [
 ]
 
 [[task]]
+id = "integration:chat-lifecycle"
+suite = "integration"
+owner = "cdk-rsx-reactor"
+node_packages = ["tests/pocketic"]
+rust = true
+node = true
+pocketic = true
+timeout = 1800
+packages = ["tests/canisters/rrt-chat/Cargo.toml"]
+commands = [
+  ["python3", "cdk-rsx/tools/build-app.py", "--manifest-path", "tests/canisters/rrt-chat/Cargo.toml", "--name", "rrt-chat", "--out-dir", "{scratch}/artifacts", "--offline", "--locked"],
+  ["node", "tests/pocketic/rrt-chat/run.mjs", "--artifact={scratch}/artifacts/rrt-chat", "--pocket-ic={pocketic}", "--result={scratch}/results/chat.json"]
+]
+
+[[task]]
 id = "fuzz:smoke"
 suite = "fuzz"
 rust = true

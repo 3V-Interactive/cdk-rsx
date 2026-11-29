@@ -21,6 +21,14 @@ The compiler class includes the actual package-owned recipes and the resolved
 dependency closure. Establish the installed baseline using the packaged
 closure and the canonical builder.
 
+Keep the installed app's locked SDK package set for app-only KEEP releases.
+Changing SDK package versions changes the recorded compiler and recipe
+identities, even when the Rust sources are identical. The packaged qualifier
+currently lacks the SDK source scopes needed to approve that transition.
+Both directions of a version-only Quickstart rehearsal rejected the candidate
+and preserved the running image and its scores.
+[Packaged version rehearsal](../research/experiments/2026-11-28-ai-agent-app-trials/release-replay/sdk-version-keep.md)
+
 ## What stays checked
 
 The compiled root still includes complete target layouts, allocator/kernel

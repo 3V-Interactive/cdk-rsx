@@ -33,12 +33,14 @@ keeps queued timer registrations in the same image. On KEEP, the root
 rebuilds transient timers from durable state through its restore path.
 
 Use Takt's exact-definition KEEP contract to retain supported executions.
-Reactor checks its own permitted transport state, including addressed work.
-The callback counts tell the controller when SDK physical dispatch has
-drained. The installed old lifecycle decides whether the retained state
-admits KEEP.
+Reactor can store inbound frames during the pause. In a workflow coordinated
+through Reactor, a peer reply can be waiting in the old image with both SDK
+callback counts at zero. The installed root still checks admitted transport
+state. For a root that requires drained addressed work, resume dispatch and
+settle that work before retrying KEEP.
 [Takt evolution](../../cdk-rsx-takt/docs/evolution.md) ·
-[Reactor upgrade guidance](../../cdk-rsx-reactor/README.md#author-bounded-replies-and-events)
+[Reactor upgrade guidance](../../cdk-rsx-reactor/README.md#author-bounded-replies-and-events) ·
+[Installed coordinated reply rehearsal](../../../../tests/canisters/rrt-chat/README.md#run-the-packaged-example)
 
 A hand-written call through SDK `Call` returns `DispatchPaused` before
 submitting anything to the IC. App code can use a durable queue when it

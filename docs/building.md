@@ -209,15 +209,16 @@ Use `--bundle-only` to export the tools, runnable examples, and skill files
 without packaging or installing a canister. Start at the bundle's `README.md`
 for local links to Quickstart, Hylix Quickstart, the orchestration example,
 shared guides and the crate map. Crate docs keep same-package links relative
-and use links pinned to the release commit for cross-package guides and harness fixtures. The rehearsal
-checks the local links in the extracted tools bundle and each extracted
-`.crate`.
+and link to the release commit for cross-package guides and harness fixtures.
+The rehearsal checks the local links in the extracted tools bundle and each
+extracted `.crate`.
 
-Use the extracted release tree as the source for packaging. The rehearsal
-projects the links while preparing the bundle from canonical checkout docs,
-records the projected file hashes in `SDK-SOURCE.json`, and packages from
-that tree. Prepare release artifacts from the release commit so hosted links
-reach that source.
+The exporter reads one committed Git tree for the SDK, guides, examples, and
+host files. It projects the docs links, records the resulting file hashes in
+`SDK-SOURCE.json`, and packages from that tree. Commit release inputs before
+exporting. For a public release, attach the bundle to the matching GitHub
+release after the harness becomes public. The versioned source links use the
+same repository and commit.
 
 Use `--orchestration` to package the Reactor, Rechain and Takt closure and
 build the external Chat fixture from it. Registry resolution retains the

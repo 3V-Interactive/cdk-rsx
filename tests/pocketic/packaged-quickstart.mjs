@@ -148,7 +148,7 @@ await mkdir(dirname(result), {recursive: true});
 const resultFile = await open(result, 'wx');
 try {
   report.runnerSha256 = sha(await readFile(new URL(import.meta.url)));
-  const {pin, sha256} = await pocketIcHashes(binary);
+  const {pin, sha256} = await pocketIcHashes(binary, {consumer: true});
   report.server = {path: binary, sha256};
   assert.equal(sha256, pin, 'PocketIC differs from its repository pin');
 
