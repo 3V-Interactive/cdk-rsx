@@ -40,3 +40,18 @@ downgrade. All seven pending-work native tests passed.
 The native generator suite passed, and the build-freshness fixture passed eight
 same-size JSON changes over older mtimes. The freshness fixture now selects
 the namespaced optimized BLAKE3 package used by the real workflow build scripts.
+
+The four-image pending-work runner then passed all ten groups from clean
+`a8292326f0d8fd112b88ff8e368c2a4bad448ca8` on the same pinned PocketIC binary.
+It used the V1 artifact's generated Wire runtime and verified 1,911 file
+hashes per prepared image. It refused a changed source at catalog admission,
+refused a changed namespace during rebinding, and preserved the original
+operation through explicit reconciliation without reissuing the call.
+[Four-image runner](../../../../tests/pocketic/pending-local-lifecycle.mjs)
+
+| Role | Prepared Wasm SHA-256 |
+| --- | --- |
+| V1 | `8c82399901cc144b76c843e08f6ae93397cce81cf5299272780ff093b971f2fa` |
+| V2 | `b3ffa54efa8e5235fdb9c7c63b430839514bd609f86cbcc8acee2b203b5b01f7` |
+| Changed definition | `34a95751a3f329a4c4f4ce9adc79161b8e8fcd364eea683bcdf299c6636af025` |
+| Changed namespace | `e4e0f2426fda24bdfe4cad6106df6f482f4cdf3380ae3f434a5270cb12828f61` |

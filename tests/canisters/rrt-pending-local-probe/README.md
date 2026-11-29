@@ -19,8 +19,10 @@ the same graph/source contracts but binds namespace 2; the runtime's cached
 namespace-bound identity rejects it before the controller can arm. Build all four variants with the
 canonical SDK builder, then run `tests/pocketic/pending-local-lifecycle.mjs` with
 `--runtime-root`, `--output`, `--pocket-ic`, `--v1`, `--v2`, and
-`--bad-definition`, and `--bad-namespace` artifact stems. Use the pinned JS modules and shared server
-as recorded in the [upgrade review](../../../research/experiments/2026-10-20-store-next/ic-upgrades.md).
+`--bad-definition`, and `--bad-namespace` artifact stems. Set
+`CDK_RSX_WIRE_RUNTIME="$V1_STEM.wire.runtime.mjs"` with an absolute V1 stem.
+Use the pinned JS modules and server from the
+[upgrade review](../../../research/experiments/2026-10-20-store-next/ic-upgrades.md).
 
 ## Rehearse the dispatch pause
 
