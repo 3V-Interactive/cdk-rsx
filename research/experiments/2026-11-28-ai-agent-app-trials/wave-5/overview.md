@@ -99,3 +99,7 @@ accepted a fresh write. The prepared control Wasm SHA-256 was
   that error. Freeze the original app and test inputs until the corresponding
   full receipts have been verified.
   [Canonical build guide](../../../../docs/building.md#build-your-application)
+
+The signed registry finding led to a separate release rehearsal covering all
+SDK packages and the optimized crypto dependencies they select.
+[Package publication follow-up](../release-replay/crypto-packages.md)
