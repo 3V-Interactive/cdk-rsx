@@ -31,12 +31,12 @@ are under [canister/src/workflows](../benches/rrt/canister/src/workflows).
 probes are standalone test fixtures; generic host support belongs to
 [tests/pocketic](../tests/pocketic/README.md).
 
-For a new Rechain app, use the generated typed root from Quickstart and
-take Reactor and Rechain startup and shutdown from Basic Rechain. The
-typed root generates the Wasm admission export and retained catalog.
-Basic Rechain's existing low-level root supplies its own admission module.
-[Quickstart root](../tests/canisters/quickstart/src/root/mod.rs) ·
-[Basic Rechain startup](../tests/canisters/rrt-rechain-basic/README.md)
+For a new app, start from the typed Chat root with its shared Reactor
+scheduler, Rechain startup, and generated Takt registration. Its generated
+root supplies the Wasm admission export and retained catalog. The Basic
+Rechain fixture shows the lower-level admission wiring and recorded history.
+[Chat example](../tests/canisters/rrt-chat/README.md) ·
+[Basic Rechain](../tests/canisters/rrt-rechain-basic/README.md)
 
 Use IC Wire by default for public application endpoints and internal messages.
 RRT also offers an experimental Tripwire transport (`tripwire`) and the

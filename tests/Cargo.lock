@@ -901,6 +901,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "hylix-quickstart-canister"
+version = "0.1.0"
+dependencies = [
+ "cdk-rsx",
+ "cdk-rsx-engine-hylix",
+ "cdk-rsx-platform",
+ "cdk-rsx-store",
+]
+
+[[package]]
 name = "ic-certification"
 version = "3.2.0"
 dependencies = [

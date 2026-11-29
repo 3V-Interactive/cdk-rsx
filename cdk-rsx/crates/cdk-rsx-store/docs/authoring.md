@@ -114,6 +114,30 @@ contract on their owner; a generic byte carrier cannot infer it. Manual opaque
 infrastructure proofs must supply complete own/helper interpretation policies.
 See [upgrade contracts](upgrades.md#contract-admission).
 
+### Work around pinned reflection compiler failures
+
+If native code generation reports duplicate `drop_glue` for a retained map
+with an array key alias such as `type Key = [u8; WIDTH]`, use the equivalent
+literal width in the alias or declare a named key type. The signed release
+registry used a transparent `NyxusData` key with the width in its own field.
+
+```rust
+const WIDTH: usize = 32;
+
+#[repr(transparent)]
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, cdk_rsx_engine_nyxus::NyxusData)]
+struct ProjectKey([u8; WIDTH]);
+```
+
+If const evaluation of a reflected field fails with `expected a computed
+const` and `AliasConst`, use the same width as a literal in that field's
+const-generic type, for example `Text<3072>`. Exercise the canonical Wasm
+build. A check-only build can leave an associated ABI constant unevaluated.
+For already frozen layouts, follow the ordinary upgrade qualification for
+the changed source declaration.
+[Native drop-glue reduction](../../../../research/experiments/2026-11-28-ai-agent-app-trials/wave-2/codegen-reduction.md) ·
+[Const reflection reduction](../../../../research/experiments/2026-11-28-ai-agent-app-trials/release-replay/named-const-reflection.md)
+
 ### Retain a tagged enum
 
 Use an explicit byte tag for a retained `u64` that can be absent. Add

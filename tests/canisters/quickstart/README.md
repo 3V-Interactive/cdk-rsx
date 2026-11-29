@@ -17,3 +17,18 @@ Use the [release Quickstart build](../../../cdk-rsx/crates/cdk-rsx/docs/consumer
 with the tools bundle, or the [checkout build](../../../docs/building.md#build-quickstart-from-a-fresh-clone)
 with a harness clone. Native tests check mutation and service rebind.
 PocketIC lifecycle checks use the prepared Wasm.
+
+## Pass the initial score from a generated client
+
+The [root](src/root/mod.rs) declares `arguments = (u64, u32)` and forwards
+the tuple to the scores owner for installation. The generated descriptor
+places the complete Rust tuple in one outer Wire slot. Build the constructor
+codec from `descriptor.constructor` and `descriptor.types` using the
+application's `.wire.runtime.mjs`, then pass `initCodec.encode([[1n, 23]])`
+as the raw install argument for player 1 and score 23.
+
+Import `get` from the generated `.wire.ts` to read the initial score. Send
+`get.encodeRequest([1n])` to `get.methodName`, then pass the raw reply to
+`get.decodeResponse`. The result is `{ some: 23 }`. The installed runner
+checks this row at install, after populating the map, and after KEEP.
+[Generated-client runner](../../pocketic/packaged-quickstart.mjs)

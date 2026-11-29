@@ -821,10 +821,36 @@ class BuildTests(unittest.TestCase):
                 self.manifest.write_text(self.manifest.read_text() + "# changed during build\n")
             return result
         with patch.object(builder, "run", side_effect=change_source):
-            with self.assertRaisesRegex(ValueError, "source inputs changed during build"):
+            with self.assertRaises(ValueError) as error:
                 builder.build(self.args)
+        self.assertIn(f"changed {str(self.manifest)!r}", str(error.exception))
         self.assertFalse((self.output / f"{self.args.name}.SHA256SUMS").exists())
         self.assertEqual((self.output / f"{self.args.name}.wasm").read_bytes(), previous)
+
+    def test_source_snapshot_names_added_and_removed_inputs(self):
+        log = self.manifest.parent / "build.log"
+        original = self.run_process
+        for action in ("added", "removed", "explicit source removed"):
+            with self.subTest(action=action):
+                self.args.source_file = [str(log)] if action == "explicit source removed" else []
+                if action != "added":
+                    log.write_text("log before the build\n")
+
+                def mutate_log(argv, **kwargs):
+                    result = original(argv, **kwargs)
+                    if "prepare" in list(map(str, argv)):
+                        if action == "added":
+                            log.write_text("log during the build\n")
+                        else:
+                            log.unlink()
+                    return result
+
+                with patch.object(builder, "run", side_effect=mutate_log):
+                    with self.assertRaises(ValueError) as error:
+                        builder.build(self.args)
+                self.assertIn(f"{action.split()[-1]} {str(log)!r}", str(error.exception))
+                self.assertIn("--generated-dir", str(error.exception))
+                self.assertFalse((self.output / f"{self.args.name}.SHA256SUMS").exists())
 
     def test_canonical_build_requires_offline_locked_dependencies(self):
         self.args.offline = False

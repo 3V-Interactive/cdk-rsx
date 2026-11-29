@@ -37,7 +37,9 @@ both versions, and the V1 indexer verifies each link through an unknown
 auxiliary note before matching its checkpoint hash to the certified tip.
 The V1 codec reads the old core of a new transfer with a present memo.
 The V2 codec reads a historical transfer with the memo absent. A V2
-indexer replays all records, including the new actions.
+indexer replays all records, including the new actions. The generated
+codecs also decode and re-encode the original Rust-produced bytes for the
+fixed record envelope and the evolving transfer body.
 
 The runner also checks tampered archive bytes, an unknown economic action
 that the V1 projection refuses, and a malformed known payload that prevents

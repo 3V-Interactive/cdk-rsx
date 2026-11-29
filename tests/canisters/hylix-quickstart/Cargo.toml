@@ -1,0 +1,16 @@
+[package]
+name = "hylix-quickstart-canister"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+cdk-rsx = { path = "../../../cdk-rsx/crates/cdk-rsx" }
+cdk-rsx-engine-hylix = { path = "../../../cdk-rsx/crates/cdk-rsx-engine-hylix" }
+cdk-rsx-platform = { path = "../../../cdk-rsx/crates/cdk-rsx-platform" }
+cdk-rsx-store = { path = "../../../cdk-rsx/crates/cdk-rsx-store" }

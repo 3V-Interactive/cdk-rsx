@@ -18,6 +18,13 @@ SHARED_GUIDES = (
 )
 QUICKSTART = Path("tests/canisters/quickstart")
 QUICKSTART_RELEASE = Path("examples/quickstart")
+EXAMPLES = {
+    QUICKSTART: QUICKSTART_RELEASE,
+    Path("tests/canisters/hylix-quickstart"): Path("examples/hylix-quickstart"),
+    Path("tests/canisters/rrt-chat"): Path("examples/rrt-chat"),
+}
+POCKETIC_HOST = Path("tests/pocketic")
+POCKETIC_RELEASE = Path("tools/pocketic-quickstart")
 
 
 def documents(root):
@@ -61,7 +68,8 @@ def project(checkout, bundle, repository, commit, members):
     directories = {parent for path in files for parent in path.parents}
     sources = {path: sdk / path.relative_to(bundle) for path in documents(bundle)}
     guides = [(Path("docs") / name, Path("docs") / name) for name in SHARED_GUIDES]
-    guides.append((QUICKSTART / "README.md", QUICKSTART_RELEASE / "README.md"))
+    guides.extend((source / "README.md", destination / "README.md")
+                  for source, destination in EXAMPLES.items())
     for original, relative in guides:
         destination = bundle / relative
         destination.parent.mkdir(parents=True, exist_ok=True)
@@ -71,8 +79,11 @@ def project(checkout, bundle, repository, commit, members):
     def bundled(path):
         if path.is_relative_to(sdk):
             return bundle / path.relative_to(sdk)
-        if path.is_relative_to(checkout / QUICKSTART):
-            return bundle / QUICKSTART_RELEASE / path.relative_to(checkout / QUICKSTART)
+        for source, destination in EXAMPLES.items():
+            if path.is_relative_to(checkout / source):
+                return bundle / destination / path.relative_to(checkout / source)
+        if path.is_relative_to(checkout / POCKETIC_HOST):
+            return bundle / POCKETIC_RELEASE / path.relative_to(checkout / POCKETIC_HOST)
         if path.is_relative_to(checkout / "docs"):
             return bundle / path.relative_to(checkout)
         return None

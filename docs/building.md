@@ -205,11 +205,11 @@ pinned nightly, rust-src setup, build helpers and compatibility inputs used for
 those libraries. Moving across checkout and packaged baselines calls for
 separate [compatibility qualification](compatibility.md).
 
-Use `--bundle-only` to export the tools, standalone Quickstart, and skill
-files without packaging or installing a canister. Start at the bundle's
-`README.md` for local links to the Quickstart source, shared guides and crate
-map. Crate docs keep same-package links relative and use links pinned to the
-release commit for cross-package guides and harness fixtures. The rehearsal
+Use `--bundle-only` to export the tools, runnable examples, and skill files
+without packaging or installing a canister. Start at the bundle's `README.md`
+for local links to Quickstart, Hylix Quickstart, the orchestration example,
+shared guides and the crate map. Crate docs keep same-package links relative
+and use links pinned to the release commit for cross-package guides and harness fixtures. The rehearsal
 checks the local links in the extracted tools bundle and each extracted
 `.crate`.
 

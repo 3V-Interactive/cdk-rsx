@@ -8,6 +8,7 @@ outputs are replaceable; readers need the destination lock or their own snapshot
 
 import argparse
 import base64
+from collections import defaultdict
 from contextlib import contextmanager, ExitStack
 import fcntl
 import gzip
@@ -310,7 +311,7 @@ def source_snapshot(metadata, *, output, target, cargo_home, extra_files=(), gen
     if not debug_sources:
         excluded.append(Path(cargo_home).resolve())
     files = {Path(__file__).resolve()}
-    files.update(Path(path).resolve(strict=True) for path in extra_files)
+    files.update(Path(path).resolve() for path in extra_files)
     workspaces = {SDK.resolve()}
     for document in metadata:
         if document.get("workspace_root"):
@@ -337,6 +338,27 @@ def source_snapshot(metadata, *, output, target, cargo_home, extra_files=(), gen
     if debug_sources and rust_sources:
         files.update((Path(rust_sources) / "library").rglob("*.rs"))
     return [record(path) for path in sorted(files)]
+
+
+def first_source_difference(before, after):
+    if before == after:
+        return None
+
+    previous = defaultdict(list)
+    current = defaultdict(list)
+    for snapshot, by_path in ((before, previous), (after, current)):
+        for row in snapshot:
+            by_path[row["path"]].append(row)
+    for path in sorted(previous.keys() | current.keys()):
+        if path not in previous:
+            return "added", path
+        if path not in current:
+            return "removed", path
+        if previous[path] != current[path]:
+            return "changed", path
+
+    # Paths resolved through aliases can change order in the recorded snapshot.
+    return "reordered", next(new["path"] for old, new in zip(before, after) if old != new)
 
 
 def write_gzip(path, value):
@@ -623,12 +645,20 @@ def build(args):
             if node_identity(node["path"]) != node:
                 raise ValueError("Node executable changed during Wire client generation")
             (stage / f"{name}.toolchain.txt").write_text(compiler)
-            after = source_snapshot(documents, output=output, target=env["CARGO_TARGET_DIR"],
-                                    cargo_home=env["CARGO_HOME"], extra_files=tracked_files,
-                                    generated_dirs=generated_dirs,
-                                    debug_sources=debug_artifacts, rust_sources=rust_sources)
-            if before != after:
-                raise ValueError("source inputs changed during build; freeze inputs and rebuild")
+            try:
+                after = source_snapshot(documents, output=output, target=env["CARGO_TARGET_DIR"],
+                                        cargo_home=env["CARGO_HOME"], extra_files=tracked_files,
+                                        generated_dirs=generated_dirs,
+                                        debug_sources=debug_artifacts, rust_sources=rust_sources)
+            except FileNotFoundError as error:
+                difference = "removed", error.filename
+            else:
+                difference = first_source_difference(before, after)
+            if difference is not None:
+                action, path = difference
+                raise ValueError(f"source inputs changed during build ({action} {path!r}). "
+                                 "Freeze inputs and rebuild. Keep logs and generated files beside "
+                                 "the app or declare their directory with --generated-dir.")
             if alias_inputs() != (aliases, compatibility_inputs):
                 raise ValueError("compatibility registry/candidate changed during build")
             if tooling_fingerprint(documents, SDK, excluded=tooling_excluded)[0] != tooling:

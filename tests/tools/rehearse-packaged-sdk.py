@@ -23,9 +23,10 @@ QUICKSTART = ROOT / release_docs.QUICKSTART
 ASHROOT = ROOT / "tests/canisters/ashroot-probe"
 CHAT = ROOT / "tests/canisters/rrt-chat"
 QUICKSTART_EXAMPLE = release_docs.QUICKSTART_RELEASE
-QUICKSTART_HOST = Path("tools/pocketic-quickstart")
+QUICKSTART_HOST = release_docs.POCKETIC_RELEASE
 HOST_FILES = ("package.json", "package-lock.json", "packaged-quickstart.mjs",
-              "session.mjs", "strict-tick.mjs", "verify-build.mjs")
+              "session.mjs", "strict-tick.mjs", "verify-build.mjs",
+              "hylix-quickstart/run.mjs", "rrt-chat/run.mjs")
 CREATION_SKILL = Path("skills/cdk-rsx-app-create")
 CRATES_IO = "registry+https://github.com/rust-lang/crates.io-index"
 
@@ -81,13 +82,19 @@ def archive_tools(output, archive_directory):
     release = workspace["package"]
     versions = release_versions(output, workspace)
     version = release["version"]
-    example = output / QUICKSTART_EXAMPLE
-    create_app(example, release, versions, QUICKSTART, "packaged-quickstart")
-    shutil.copy2(output / "rust-toolchain.toml", example)
+    for source, destination in release_docs.EXAMPLES.items():
+        fixture = ROOT / source
+        name = tomllib.loads((fixture / "Cargo.toml").read_text())["package"]["name"]
+        if fixture == QUICKSTART:
+            name = "packaged-quickstart"
+        example = output / destination
+        create_app(example, release, versions, fixture, name)
+        shutil.copy2(output / "rust-toolchain.toml", example)
     host = output / QUICKSTART_HOST
-    host.mkdir()
     for name in HOST_FILES:
-        shutil.copy2(ROOT / "tests/pocketic" / name, host)
+        destination = host / name
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(ROOT / release_docs.POCKETIC_HOST / name, destination)
     # The shared host runner reads its executable pin at the same relative path
     # in the checkout and archive.
     pin_path = Path("benches/ci/config.json")

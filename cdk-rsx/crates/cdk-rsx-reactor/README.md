@@ -45,6 +45,10 @@ wait for that retry. A deadline pump that completes sooner cancels it.
 
 ## Send a standalone request
 
+The tools bundle includes `examples/rrt-chat`. It binds Reactor, Rechain, and
+Takt in one typed root and exercises cross-canister delivery and drained KEEP.
+[Chat example](../../../tests/canisters/rrt-chat/README.md)
+
 1. Attach `RuntimeMemory` and `ReactorMemory` to the Store root. Bind both on
    install and restore with the local canister ID and installed reader version.
    Authorize the peer with `add_peer` on both canisters. [Root memory](../../../tests/canisters/rrt-callback-probe/src/root/memory/v1.rs) · [Install and bind](../../../tests/canisters/rrt-callback-probe/src/root/mod.rs)

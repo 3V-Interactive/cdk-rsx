@@ -37,8 +37,10 @@ const sha = bytes => createHash('sha256').update(bytes).digest('hex');
 const controller = Principal.selfAuthenticating(Uint8Array.of(1));
 const outsider = Principal.selfAuthenticating(Uint8Array.of(2));
 const methods = {count: 'query', get: 'query', put: 'update', remove: 'update'};
+const initialScore = [1n, 23];
 const rows = Array.from({length: 32}, (_, i) => [BigInt(i * 7 + 7), i * 8 + 3]);
 rows.push([(1n << 64n) - 1n, (2 ** 32) - 1]);
+const populatedRows = [initialScore, ...rows];
 const fresh = 5000n;
 const missing = 5001n;
 const statusRequest = IDL.Record({canister_id: IDL.Principal});
@@ -94,7 +96,8 @@ async function loadArtifact(role, path) {
     runtimeSha256: outputs.get(stem + '.wire.runtime.mjs').sha256,
     codecSha256: outputs.get(stem + '.wire.codec.mjs').sha256,
   };
-  return {wasm, arg: initCodec.encode([null]), client, descriptor, wasmSha256};
+  // The constructor places its complete (u64, u32) tuple in one Wire slot.
+  return {wasm, arg: initCodec.encode([initialScore]), client, descriptor, wasmSha256};
 }
 
 function useClient(pic, canisterId, artifact, sender = controller) {
@@ -128,9 +131,9 @@ async function seed(pic, artifact) {
   });
   await pic.installCode({canisterId: id, sender: controller, wasm: artifact.wasm, arg: artifact.arg});
   const call = useClient(pic, id, artifact);
-  await verifyRows(call, []);
+  await verifyRows(call, [initialScore]);
   for (const [key, score] of rows) assert.equal(await call('put', key, score), null);
-  await verifyRows(call, rows);
+  await verifyRows(call, populatedRows);
   return {id, call};
 }
 
@@ -146,7 +149,7 @@ async function verifyRefusals(pic, id, artifact, call) {
   }), /invalid or excessive evolving Wire arguments/);
   assert.equal(await call('remove', missing), false);
   assert.equal(await call('get', fresh), null);
-  await verifyRows(call, rows);
+  await verifyRows(call, populatedRows);
   report.checks.packagedRefusals = {controllerGuard: true, malformedWire: true, missingKey: true};
 }
 
@@ -156,7 +159,7 @@ async function verifyFreshWrites(call) {
   assert.equal(await call('put', fresh, 998), null);
   assert.equal(await call('remove', secondKey), true);
   assert.equal(await call('get', secondKey), null);
-  await verifyRows(call, [[firstKey, 997], ...rows.slice(2), [fresh, 998]]);
+  await verifyRows(call, [initialScore, [firstKey, 997], ...rows.slice(2), [fresh, 998]]);
 }
 
 async function exerciseKeep(pic, name, from, to, expected, checkRefusals = false) {
@@ -180,12 +183,12 @@ async function exerciseKeep(pic, name, from, to, expected, checkRefusals = false
     await upgrade;
     assert.equal(await moduleHash(pic, id), to.wasmSha256);
     retainedCall = useClient(pic, id, to);
-    if (from !== to) await verifyRows(call, rows);
+    if (from !== to) await verifyRows(call, populatedRows);
   }
-  await verifyRows(retainedCall, rows);
+  await verifyRows(retainedCall, populatedRows);
   await verifyFreshWrites(retainedCall);
-  report.checks[name] = {expected, rows: rows.length, statePreserved: true, freshWrites: true, rejection};
-  console.log(`${name}: ${expected}, ${rows.length} scores preserved, fresh writes passed`);
+  report.checks[name] = {expected, rows: populatedRows.length, statePreserved: true, freshWrites: true, rejection};
+  console.log(`${name}: ${expected}, ${populatedRows.length} scores preserved, fresh writes passed`);
 }
 
 await mkdir(dirname(result), {recursive: true});
