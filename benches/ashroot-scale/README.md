@@ -43,19 +43,20 @@ The native upgrade test mutates source fields independently of the row factory,
 then checks all rows and indexes. Actual IC upgrade qualification must use fresh
 V1/V2 images from this same source generation and target/environment.
 
-The common schema axis has seven public methods and eight declared Rust DTOs.
+The common schema axis has seven workload methods and eight application Rust
+DTOs. The published descriptor also contains the SDK's controller update.
 Optional `api10` or `api100` adds 10 or 100 distinct methods and two distinct
 request/response DTOs per method. These methods perform a point read plus payload
 roundtrip, cycling six nested Wire shapes. This isolates method/DTO costs from
 table-count costs. Every method reaches private storage and exposes an owned
 protocol row. Native checks exercise every handler, encode/decode every DTO,
 reject oversized Vec/text payloads, and verify declared counts against `info`.
-`Info.named_dtos` counts distinct declared Rust DTOs: API100 reports208 even when
-the SDK shares their definitions into20 published Wire shapes. Reports separately
-count `publishedWireDefinitions` from each actual descriptor and record
-`declaredRustDtos` from the source declaration or runtime `Info`. Old receipts
-without a declared count report it as unknown. Stable memory types never become
-public protocol records.
+`Info.named_dtos` counts distinct declared application Rust DTOs. API100 reports
+208 even when several DTOs share the same Wire shape. Reports count workload
+methods separately from all published methods, count `publishedWireDefinitions`
+from each actual descriptor, and record `declaredRustDtos` from the source
+declaration or runtime `Info`. Old receipts without a declared count report
+it as unknown. Stable memory types never become public protocol records.
 
 `generate.py` owns generated Rust files; this is a benchmark generator, not an
 Ashroot product authoring layer. `generate.py --check` detects stale output.

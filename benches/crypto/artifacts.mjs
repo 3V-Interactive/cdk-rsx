@@ -48,6 +48,7 @@ export async function loadArtifact(path) {
   assert.deepEqual(JSON.parse(required('build.json')), manifest.canonicalBuild);
   const memory = JSON.parse(required('memory.json'));
   assert.equal(memory.memory64, true); assert.equal(memory.pointer_width, 64);
+  const applicationMethods = iface.methods.filter(method => method.name !== 'set_dispatch_paused');
   const names = ['cases', 'setup', 'run', 'clear', 'noop', 'footprint', 'live_prepare_ecdsa', 'live_verify_ecdsa', 'live_prepare_ecdsa_keys', 'live_verify_ecdsa_bulk', 'fresh_verify_ecdsa', 'fresh_verify_schnorr', 'fresh_open_symmetric', 'fresh_open_symmetric_packed'];
   const interop = ['interop_signatures', 'interop_x25519'];
   const present = iface.methods.filter(method => interop.includes(method.name)).map(method => method.name);
@@ -64,9 +65,9 @@ export async function loadArtifact(path) {
   const radixPackedPresent = iface.methods.filter(method => radixPacked.includes(method.name)).map(method => method.name);
   assert.ok(radixPackedPresent.length === 0 || radixPackedPresent.length === radixPacked.length,
     'Packed radix experiment endpoints must appear together');
-  assert.deepEqual(iface.methods.map(method => method.name).sort(), [...names, ...present, ...radixPresent,
+  assert.deepEqual(applicationMethods.map(method => method.name).sort(), [...names, ...present, ...radixPresent,
     ...radixFastPresent, ...radixPackedPresent].sort());
-  for (const method of iface.methods) {
+  for (const method of applicationMethods) {
     assert.equal(method.mode, ['cases', 'footprint', radix[0], radixFast[0], radixPacked[0]].includes(method.name) ? 'query' : 'update');
     if (radixPacked.includes(method.name)) {
       for (const [field, value] of Object.entries({requestBytes: 32768, requestAllocation: 262144,

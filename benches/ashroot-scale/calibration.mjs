@@ -2,15 +2,15 @@
 import assert from 'node:assert/strict';
 import {World,OPS,optional,unwrap,request,summary,target,bytesDigest,integer} from './oracle.mjs';
 
-export function capabilities(iface,info){const names=new Set(iface.methods.map(m=>m.name));
+export function capabilities(iface,info){const workload=iface.methods.filter(m=>m.name!=='set_dispatch_paused'),names=new Set(workload.map(m=>m.name));
   for(const name of['info','get','page','score','inspect','run'])assert.ok(names.has(name),`Missing ${name}`);
-  const full=names.has('indexes'),extra=iface.methods.filter(m=>/^api_\d{3}$/.test(m.name)).length;
-  assert.ok([0,10,100].includes(extra));assert.equal(iface.methods.length,(full?7:6)+extra);
+  const full=names.has('indexes'),extra=workload.filter(m=>/^api_\d{3}$/.test(m.name)).length;
+  assert.ok([0,10,100].includes(extra));assert.equal(workload.length,(full?7:6)+extra);
   for(let id=0;id<extra;id++)assert.ok(names.has(`api_${String(id).padStart(3,'0')}`));
   if(full){assert.equal(info.public_methods,7+extra);assert.equal(info.named_dtos,8+extra*2);assert.equal(info.extra_methods,extra);}
   else assert.equal(extra,0,'Capacity-only fixture has no protocol-size axis');
   return{generation:full?'schema-api-v2':'capacity-v1',indexes:full,upgrade:full,extraMethods:extra,
-    methods:iface.methods.length,declaredRustDtos:full?info.named_dtos:null,publishedWireDefinitions:Object.keys(iface.types).length};}
+    methods:workload.length,publishedMethods:iface.methods.length,declaredRustDtos:full?info.named_dtos:null,publishedWireDefinitions:Object.keys(iface.types).length};}
 export function configFrom(info,configuration){const config={tables:Number(info.tables),indexes:Number(info.base_indexes),repeated:info.repeated,
   relations:configuration.relationships==='on',engine:configuration.engine};
   assert.equal(config.tables,configuration.tables);assert.equal(config.indexes,configuration.ordinaryIndexesPerTable);

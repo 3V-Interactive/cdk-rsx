@@ -15,8 +15,9 @@ const semantic=r=>({checksum:r.checksum,found:r.found,estimate:r.estimate,auxili
 export function checkInterface(iface) {
   assert.equal(iface.format,'cdk-rsx-wire-v1');assert.equal(iface.encoding,'postcard');
   const modes={noop:'update',seed:'update',freeze:'update',measure:'update',status:'query',rateless_reset:'update',rateless_difference:'query',graph_flush:'update',mutate:'update',rebuild_static:'update',phobic_indices:'query',refine_probe:'update',probe_status:'query',delete_roundtrip:'update',reject_build:'update'};
-  assert.deepEqual(iface.methods.map(x=>x.name).sort(),Object.keys(modes).sort());
-  for(const method of iface.methods) {
+  const applicationMethods=iface.methods.filter(m=>m.name!=='set_dispatch_paused');
+  assert.deepEqual(applicationMethods.map(x=>x.name).sort(),Object.keys(modes).sort());
+  for(const method of applicationMethods) {
     assert.equal(method.mode,modes[method.name]);
     assert.ok(method.requestBytes<=128);assert.ok(method.responseBytes<=8192);
     assert.ok(method.requestNodes<=32);assert.ok(method.responseNodes<=1024);

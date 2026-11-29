@@ -18,8 +18,9 @@ async function loadArtifact(path,codec){
  const get=suffix=>{const raw=checked.outputs.get(stem+suffix);assert.ok(raw,`Missing ${suffix}`);return raw;};
  const iface=JSON.parse(get('.wire.json')),inspect=JSON.parse(get('.inspect.json')),expected=[...METHODS].sort();
  const raw=Object.keys(inspect.raw_methods).filter(name=>!name.startsWith('<cdk-rsx internal>')).sort();
- assert.deepEqual(iface.methods.map(method=>method.name).sort(),codec==='wire'?expected:[]);assert.deepEqual(raw,codec==='tripwire'?expected:[]);
- for(const method of iface.methods){assert.equal(method.mode,'update');assert.equal(method.requestBytes,2*1024*1024);}
+ const applicationMethods=iface.methods.filter(method=>method.name!=='set_dispatch_paused');
+ assert.deepEqual(applicationMethods.map(method=>method.name).sort(),codec==='wire'?expected:[]);assert.deepEqual(raw,codec==='tripwire'?expected:[]);
+ for(const method of applicationMethods){assert.equal(method.mode,'update');assert.equal(method.requestBytes,2*1024*1024);}
  for(const method of raw)assert.equal(inspect.raw_methods[method],'update');
  assert.deepEqual([...checked.manifest.features].sort(),['default',codec].sort());
  const wasm=get('.wasm'),runtimePath=stem+'.wire.runtime.mjs',constructor=Object.hasOwn(iface,'constructor')&&iface.constructor;
