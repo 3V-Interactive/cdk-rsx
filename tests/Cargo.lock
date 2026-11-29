@@ -1500,6 +1500,7 @@ dependencies = [
  "cdk-rsx-reactor",
  "cdk-rsx-store",
  "cdk-rsx-takt",
+ "cdk-rsx-timers",
  "serde",
 ]
 

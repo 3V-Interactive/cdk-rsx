@@ -29,11 +29,12 @@ async function artifact(path, codec) {
   const checked = await verifyFrozenArtifact(path), stem = path.slice(0, -'.manifest.json'.length);
   const get = suffix => {const raw = checked.outputs.get(stem + suffix); assert.ok(raw, `Missing ${suffix}`); return raw;};
   const iface = JSON.parse(get('.wire.json')), inspected = JSON.parse(get('.inspect.json'));
-  const typed = iface.methods.map(method => method.name).sort();
+  const applicationMethods = iface.methods.filter(method => method.name !== 'set_dispatch_paused');
+  const typed = applicationMethods.map(method => method.name).sort();
   const raw = Object.keys(inspected.raw_methods).filter(name => !name.startsWith('<cdk-rsx internal>')).sort();
   assert.deepEqual(typed, [...COMMON, ...(codec === 'wire' ? UPLOADS : [])].sort());
   assert.deepEqual(raw, codec === 'tripwire' ? UPLOADS : []);
-  for (const method of iface.methods) assert.equal(method.mode, method.name.startsWith('read_') ? 'query' : 'update');
+  for (const method of applicationMethods) assert.equal(method.mode, method.name.startsWith('read_') ? 'query' : 'update');
   for (const method of UPLOADS) {
     if (codec === 'wire') assert.equal(iface.methods.find(item => item.name === method).requestBytes, 2 * 1024 * 1024);
     else assert.equal(inspected.raw_methods[method], 'update');

@@ -20,6 +20,24 @@ canonical SDK builder, then run `tests/pocketic/pending-local-lifecycle.mjs` wit
 `--bad-definition`, and `--bad-namespace` artifact stems. Use the pinned JS modules and shared server
 as recorded in the [upgrade review](../../../research/experiments/2026-10-20-store-next/ic-upgrades.md).
 
+## Rehearse the dispatch pause
+
+Use `python3 tools/test.py run --task integration:dispatch-pause` to build
+V1 and `revision2` and run the
+[dispatch pause rehearsal](../../pocketic/dispatch/pause-lifecycle.mjs).
+It installs two canisters so the peer can hold a real physical callback while
+the target pauses. It checks controller authorization, queued request bytes,
+raw-call and timer admission, manual resume, failed restore, and automatic
+resume after a successful Running KEEP.
+
+To replay existing canonical artifacts, pass their original stems.
+
+```sh
+node tests/pocketic/dispatch/pause-lifecycle.mjs \
+  --pocket-ic="$POCKET_IC_BIN" --v1="$V1_STEM" --v2="$V2_STEM" \
+  --output="$RSX_TRIAL/dispatch-result"
+```
+
 This is not active definition migration, unresolved remote-work restoration or
 cross-compiler qualification. Never use the fixture controls as an application
 authoring pattern.

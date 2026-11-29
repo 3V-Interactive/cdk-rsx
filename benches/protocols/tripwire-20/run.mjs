@@ -57,11 +57,12 @@ async function artifact(path, codec) {
   const checked = await verifyFrozenArtifact(path), stem = path.slice(0, -'.manifest.json'.length);
   const get = suffix => {const raw = checked.outputs.get(stem + suffix); assert.ok(raw, `Missing ${suffix}`); return raw;};
   const iface = JSON.parse(get('.wire.json')), inspected = JSON.parse(get('.inspect.json'));
-  const methods = iface.methods.map(method => method.name).sort();
+  const applicationMethods = iface.methods.filter(method => method.name !== 'set_dispatch_paused');
+  const methods = applicationMethods.map(method => method.name).sort();
   const rawMethods = Object.keys(inspected.raw_methods).filter(name => !name.startsWith('<cdk-rsx internal>')).sort();
   assert.deepEqual(methods, codec === 'wire' ? METHODS : []);
   assert.deepEqual(rawMethods, codec === 'tripwire' || codec === 'candid' ? METHODS : []);
-  for (const method of iface.methods) {assert.equal(method.mode, 'update'); assert.equal(method.requestBytes, 2 * 1024 * 1024);}
+  for (const method of applicationMethods) {assert.equal(method.mode, 'update'); assert.equal(method.requestBytes, 2 * 1024 * 1024);}
   for (const method of rawMethods) assert.equal(inspected.raw_methods[method], 'update');
   assert.deepEqual([...checked.manifest.features].sort(), codec === 'empty' ? ['default'] : ['default', codec].sort());
   const wasm = get('.wasm'), rawWasm = get('.raw.wasm'), runtimePath = stem + '.wire.runtime.mjs';

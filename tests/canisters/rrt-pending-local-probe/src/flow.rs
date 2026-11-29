@@ -65,7 +65,7 @@ impl Definition for Flow<'_, '_> {
             },
             2 => Step::Remote {
                 request: Request {
-                    canister: crate::self_id(),
+                    canister: crate::checked(self.factory.probe.read(self.scope)).peer,
                     caller: crate::self_id(),
                     route: "native_echo".into(),
                     reader_version: 1,

@@ -60,6 +60,10 @@ fn now() -> u64 {
     cdk_rsx::api::time()
 }
 #[query]
+fn dispatch_paused() -> bool {
+    cdk_rsx::dispatch::is_paused()
+}
+#[query]
 fn driver_ordinal() -> String {
     checked(runtime::with(|a| {
         Ok(format!("{:?}", a.workflow_driver.get().unwrap()))
@@ -76,6 +80,34 @@ fn controls(hold_native: bool, fault_reply: bool, trap_restore: bool) {
             Ok(())
         })
     }));
+}
+#[update(guard = cdk_rsx::guards::controller)]
+fn pair_dispatch_peer(peer: Principal) {
+    checked(runtime::with(|a| {
+        a.with(|s| {
+            a.probe.write(s)?.peer = peer;
+            Ok(())
+        })
+    }));
+}
+#[update(guard = cdk_rsx::guards::controller)]
+fn arm_dispatch_timer() {
+    cdk_rsx_timers::set_timer(std::time::Duration::ZERO, async {
+        checked(runtime::with(|a| {
+            a.with(|s| {
+                a.probe.write(s)?.timer_fires += 1;
+                Ok(())
+            })
+        }));
+    });
+}
+#[update(guard = cdk_rsx::guards::controller)]
+async fn probe_raw_dispatch() -> (bool, bool) {
+    use cdk_rsx::call::{Call, CallFailed, OnewayError};
+    let call = Call::bounded_wait(self_id(), "gate_step").with_raw_args(&[]);
+    let oneway = matches!(call.oneway(), Err(OnewayError::DispatchPaused(_)));
+    let awaited = matches!(call.await, Err(CallFailed::DispatchPaused(_)));
+    (oneway, awaited)
 }
 #[update]
 fn launch(input: u64) -> u64 {
@@ -118,6 +150,7 @@ pub struct State {
     callback_units: u32,
     permits: u32,
     native_calls: u64,
+    timer_fires: u64,
     sentinel: u64,
     local_upgrade_error: Option<String>,
 }
@@ -135,6 +168,7 @@ fn state() -> State {
                 callback_units: ss.callback_units,
                 permits: ss.permits,
                 native_calls: saved.native_calls,
+                timer_fires: saved.timer_fires,
                 sentinel: saved.sentinel,
                 local_upgrade_error: a
                     .takt_runtime
@@ -208,7 +242,16 @@ fn self_only() -> std::result::Result<(), String> {
         Err("private continuation".into())
     }
 }
-#[update(raw,max_arg_bytes=8,guard=self_only)]
+fn fixture_peer() -> std::result::Result<(), String> {
+    let caller = cdk_rsx::api::msg_caller();
+    let peer = checked(runtime::with(|a| a.read(|s| Ok(a.probe.read(s)?.peer))));
+    if caller == self_id() || caller == peer {
+        Ok(())
+    } else {
+        Err("test peer required".into())
+    }
+}
+#[update(raw,max_arg_bytes=8,guard=fixture_peer)]
 async fn native_echo(bytes: Vec<u8>) -> Vec<u8> {
     checked(runtime::with(|a| {
         a.with(|s| {

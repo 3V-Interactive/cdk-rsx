@@ -31,7 +31,7 @@ async function artifact(row){
   assert.equal(layout.format,'tripwire-methods-layout-v1');assert.ok([0,1,10,100].includes(count));
   const expected=Array.from({length:count},(_,i)=>`method${String(i+1).padStart(3,'0')}`);
   assert.deepEqual(Object.keys(inspect.raw_methods).filter(name=>!name.startsWith('<cdk-rsx')).sort(),expected);
-  assert.deepEqual(iface.methods,[]);
+  assert.deepEqual(iface.methods.filter(method=>method.name!=='set_dispatch_paused'),[]);
   const logical=layout.methods.map(record=>({method:record.method,builder:record.builder,
     request:JSON.parse(record.request.descriptor).fields.map(({name,kind,bound})=>({name,kind,bound})),
     response:JSON.parse(record.response.descriptor).fields.map(({name,kind,bound})=>({name,kind,bound}))}));

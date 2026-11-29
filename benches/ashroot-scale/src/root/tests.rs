@@ -255,8 +255,11 @@ fn public_interface_counts_separate_declared_dtos_and_published_definitions(){
     let package=concat!(env!("CARGO_PKG_NAME"),"@",env!("CARGO_PKG_VERSION"),":",env!("CARGO_MANIFEST_DIR"));
     let descriptor=cdk_rsx::interface::export_service(package).unwrap();
     let descriptor:serde_json::Value=serde_json::from_str(&descriptor).unwrap();
-    assert_eq!(descriptor["methods"].as_array().unwrap().len(),usize::from(config::PUBLIC_METHODS));
+    let methods=descriptor["methods"].as_array().unwrap();
+    assert_eq!(methods.len(),usize::from(config::PUBLIC_METHODS)+1);
+    let control=methods.iter().find(|method|method["name"]=="set_dispatch_paused").unwrap();
+    assert_eq!(control["mode"],"update");
     assert_eq!(info().named_dtos,config::NAMED_DTOS);
     let published_definitions=descriptor["types"].as_object().unwrap().len();
-    assert!(published_definitions>0 && published_definitions<=usize::from(config::NAMED_DTOS));
+    assert!(published_definitions>0 && published_definitions<=usize::from(config::NAMED_DTOS)+1);
 }

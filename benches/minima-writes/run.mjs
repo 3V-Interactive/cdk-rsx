@@ -16,8 +16,9 @@ const save=(path,value)=>writeFile(path,JSON.stringify(value,json,2)+'\n',{flag:
 export function checkInterface(iface){
   assert.equal(iface.format,'cdk-rsx-wire-v1');assert.equal(iface.encoding,'postcard');
   const modes={noop:'update',exercise:'update',mark:'update',status:'query'};
-  assert.deepEqual(iface.methods.map(x=>x.name).sort(),Object.keys(modes).sort());
-  for(const method of iface.methods){assert.equal(method.mode,modes[method.name]);assert.ok(method.requestBytes<=128&&method.responseBytes<=2048);assert.ok(method.requestNodes<=32&&method.responseNodes<=128);}
+  const applicationMethods=iface.methods.filter(m=>m.name!=='set_dispatch_paused');
+  assert.deepEqual(applicationMethods.map(x=>x.name).sort(),Object.keys(modes).sort());
+  for(const method of applicationMethods){assert.equal(method.mode,modes[method.name]);assert.ok(method.requestBytes<=128&&method.responseBytes<=2048);assert.ok(method.requestNodes<=32&&method.responseNodes<=128);}
 }
 async function sources(){
   const names=['run.mjs','oracles.mjs','oracles.test.mjs','executions.mjs','executions.test.mjs','compare.mjs','README.md','../minima/measurement.mjs','../minima/run.mjs','../minima/sketches.mjs','../minima/pic-http.mjs','../minima-papers/run.mjs','../../tests/pocketic/wire-client.mjs','../../tests/pocketic/wire-runtime.mjs', '../../tests/pocketic/.generated/wire-runtime.mjs', '../../tests/pocketic/.generated/wire-codec.mjs','../../tests/pocketic/verify-build.mjs','../../tests/pocketic/package-lock.json'];

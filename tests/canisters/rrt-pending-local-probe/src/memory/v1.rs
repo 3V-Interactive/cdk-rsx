@@ -2,13 +2,28 @@
 use cdk_rsx_collections::nyxus::NyxusData;
 use cdk_rsx_store::{MemoryKey, ModuleMemory};
 #[repr(C)]
-#[derive(Default, NyxusData)]
+#[derive(NyxusData)]
 pub struct State {
+    pub(crate) peer: cdk_rsx::Principal,
     pub(crate) hold_native: bool,
     pub(crate) fault_reply: bool,
     pub(crate) trap_restore: bool,
     pub(crate) native_calls: u64,
+    pub(crate) timer_fires: u64,
     pub(crate) sentinel: u64,
+}
+impl Default for State {
+    fn default() -> Self {
+        Self {
+            peer: crate::self_id(),
+            hold_native: false,
+            fault_reply: false,
+            trap_restore: false,
+            native_calls: 0,
+            timer_fires: 0,
+            sentinel: 0,
+        }
+    }
 }
 pub struct Memory;
 pub(crate) const KEY: MemoryKey<Memory> = unsafe { MemoryKey::new() };

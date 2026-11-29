@@ -226,6 +226,22 @@ commands = [
 ]
 
 [[task]]
+id = "integration:dispatch-pause"
+suite = "integration"
+owner = "cdk-rsx"
+node_packages = ["tests/pocketic"]
+rust = true
+node = true
+pocketic = true
+timeout = 1800
+packages = ["tests/canisters/rrt-pending-local-probe/Cargo.toml"]
+commands = [
+  ["python3", "cdk-rsx/tools/build-app.py", "--manifest-path", "tests/canisters/rrt-pending-local-probe/Cargo.toml", "--name", "dispatch-v1", "--out-dir", "{scratch}/artifacts", "--offline", "--locked"],
+  ["python3", "cdk-rsx/tools/build-app.py", "--manifest-path", "tests/canisters/rrt-pending-local-probe/Cargo.toml", "--features", "revision2", "--name", "dispatch-v2", "--out-dir", "{scratch}/artifacts", "--offline", "--locked"],
+  ["node", "tests/pocketic/dispatch/pause-lifecycle.mjs", "--v1={scratch}/artifacts/dispatch-v1", "--v2={scratch}/artifacts/dispatch-v2", "--pocket-ic={pocketic}", "--output={scratch}/results"]
+]
+
+[[task]]
 id = "fuzz:smoke"
 suite = "fuzz"
 rust = true

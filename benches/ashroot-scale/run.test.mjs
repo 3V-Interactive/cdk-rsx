@@ -77,8 +77,9 @@ test('public capabilities and paired upgrade identity reject mismatches',()=>{
   target.canonicalBuild.compatibility.context_inputs.packages[1].features.push('unexpected-sdk-feature');assert.throws(()=>assertPair(source,target),/beyond declared application/);
 });
 test('metadata deduplication leaves declared DTOs and method coverage unchanged',()=>{
-  const cap=capabilities(iface(100,true,20),info(config,1,100));
-  assert.equal(cap.methods,107);assert.equal(cap.declaredRustDtos,208);assert.equal(cap.publishedWireDefinitions,20);
+  const current=iface(100,true,21);current.methods.push({name:'set_dispatch_paused',mode:'update'});
+  const cap=capabilities(current,info(config,1,100));
+  assert.equal(cap.methods,107);assert.equal(cap.publishedMethods,108);assert.equal(cap.declaredRustDtos,208);assert.equal(cap.publishedWireDefinitions,21);
   assert.throws(()=>capabilities(iface(100,true,20),{...info(config,1,100),named_dtos:20}));
   const old=capabilities(iface(0,false),info(config,1,0,false));
   assert.equal(old.declaredRustDtos,null);assert.equal(old.publishedWireDefinitions,7);

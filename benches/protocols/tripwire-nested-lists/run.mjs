@@ -22,7 +22,8 @@ async function loadArtifact(path, codec) {
   const get=suffix=>{const value=checked.outputs.get(stem+suffix); assert.ok(value,`Missing ${suffix}`); return value;};
   const iface=JSON.parse(get('.wire.json')), inspect=JSON.parse(get('.inspect.json'));
   const raw=Object.keys(inspect.raw_methods).filter(n=>!n.startsWith('<cdk-rsx internal>')).sort();
-  assert.deepEqual(iface.methods.map(v=>v.name).sort(),codec==='wire'?['order_fixed','order_variable','snapshot']:['snapshot']);
+  const applicationMethods=iface.methods.filter(method=>method.name!=='set_dispatch_paused');
+  assert.deepEqual(applicationMethods.map(v=>v.name).sort(),codec==='wire'?['order_fixed','order_variable','snapshot']:['snapshot']);
   assert.deepEqual(raw,codec==='tripwire'?['order_fixed','order_variable']:[]);
   assert.deepEqual([...checked.manifest.features].sort(),['default',codec].sort());
   const runtime=await import(pathToFileURL(stem+'.wire.runtime.mjs').href);

@@ -5,7 +5,6 @@ const DIRECTORY: Physical = physical::<cdk_rsx_store::PhysicalDirectory>();
 const HEAP: Physical = physical_type(cdk_rsx_engine_nyxus::allocator_layout_types()[0]);
 const SLAB: Physical = physical_type(cdk_rsx_engine_nyxus::allocator_layout_types()[1]);
 const PAGE: Physical = physical_type(cdk_rsx_engine_nyxus::allocator_layout_types()[2]);
-const FREE: Physical = physical_type(cdk_rsx_engine_nyxus::allocator_layout_types()[3]);
 const RR: Physical = physical::<PhysicalModule<cdk_rsx_reactor::memory::RuntimeMemory>>();
 const REACTOR: Physical = physical::<PhysicalModule<cdk_rsx_reactor::memory::ReactorMemory>>();
 const TR: Physical = physical::<PhysicalModule<cdk_rsx_takt::memory::v1::RuntimeMemory>>();
@@ -19,7 +18,6 @@ fn target() -> [u8; 32] {
             &HEAP,
             &SLAB,
             &PAGE,
-            &FREE,
             &crate::root::memory::current::ABI,
             &crate::memory::current::ABI,
             &RR,
