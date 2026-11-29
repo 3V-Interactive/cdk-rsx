@@ -103,3 +103,7 @@ accepted a fresh write. The prepared control Wasm SHA-256 was
 The signed registry finding led to a separate release rehearsal covering all
 SDK packages and the optimized crypto dependencies they select.
 [Package publication follow-up](../release-replay/crypto-packages.md)
+
+The Rechain recipe, builder diagnostic, runnable examples and compiler
+workarounds were verified in a separate authoring follow-up.
+[Release authoring follow-up](../release-replay/authoring-follow-up.md)

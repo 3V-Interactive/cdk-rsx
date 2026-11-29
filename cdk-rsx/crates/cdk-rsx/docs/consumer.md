@@ -89,7 +89,7 @@ checks.
 | --- | --- |
 | `examples/quickstart` | Nyxus scoped access, a non-unit Wire constructor, and original-client KEEP. |
 | `examples/hylix-quickstart` | One stable-memory provider, a private Hylix owner, and reopening retained state during KEEP. |
-| `examples/rrt-chat` | A typed root, shared Reactor scheduler, Rechain history, generated Takt workflow, and drained KEEP. |
+| `examples/rrt-chat` | A typed root, shared Reactor scheduler, Rechain reducers, generated Takt workflow, and drained KEEP. |
 
 ## Install skills in the application
 
