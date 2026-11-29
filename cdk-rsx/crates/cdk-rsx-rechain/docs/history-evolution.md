@@ -52,6 +52,10 @@ checkpoint that includes those effects.
 ## Rehearse with the original client
 
 Freeze a V1 client, Reader and archive. Populate V1 and archive a prefix.
+For a source KEEP, use the installed typed root's dispatch switch and check
+the source's retained archive and transport state before upgrading.
+[Pause outgoing dispatch for KEEP](../../cdk-rsx/docs/dispatch.md)
+
 KEEP-upgrade the source, then append a familiar action with a present tagged
 field, an unfamiliar action and another familiar action. Check that V1
 verifies through the certified tip and keeps original positions for the

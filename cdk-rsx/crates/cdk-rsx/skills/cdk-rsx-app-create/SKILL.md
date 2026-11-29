@@ -21,13 +21,17 @@ checkout it is under `cdk-rsx/crates/cdk-rsx/`.
    child slots. Pick an engine and the smallest set
    of SDK components the feature needs. Use the typed Quickstart root with
    Reactor startup and the shared scheduler for a Rechain app.
-2. Default to bounded IC Wire for app and peer methods. Check the largest
-   valid request and reply with their actual byte and visitor limits.
+2. Default to bounded IC Wire for app and peer methods. Choose business bounds
+   and byte caps first. Use **Limits and owned values** in the Wire guide when
+   choosing or diagnosing the visitor limits.
    For raw or typed guards, see Endpoint guards in the facade README.
 3. Build the prepared Wasm with the pinned tools. Install locally and use the
    generated client and its matching runtime to exercise the flow, the refusal,
-   and retained readback. Record which build and installed checks ran.
+   and retained readback. Seed realistic data that exercises the largest legal
+   request and reply. Include full pages and populated optional fields when
+   the app exposes them. Record which build and installed checks ran.
 
 Change prototype contracts in place and reinstall disposable state. Use
 `cdk-rsx-app-evolution` when planning a supported baseline or working with
-an existing deployment.
+an existing deployment. The typed root already generates the controller
+dispatch switch documented in the facade's `docs/dispatch.md`.

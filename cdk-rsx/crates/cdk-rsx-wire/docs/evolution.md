@@ -23,8 +23,10 @@ entered production before choosing a compatibility or reinstall path.
 
 Wire compatibility governs messages exchanged by clients and peers. Store
 KEEP admission governs whether new Wasm can reopen persisted state. Test each
-boundary when a release changes both.
-[Store upgrades](../../cdk-rsx-store/docs/upgrades.md)
+boundary when a release changes both. For a source KEEP, follow the installed
+root's controller procedure.
+[Store upgrades](../../cdk-rsx-store/docs/upgrades.md) ·
+[Pause outgoing dispatch for KEEP](../../cdk-rsx/docs/dispatch.md)
 
 ## Declare evolving types in V1
 
@@ -179,9 +181,14 @@ together for each supported release. Build the candidate and test V1 requests
 against the V2 reader and V2 replies against the V1 reader. Also test V2
 requests on V1 and V1 replies on V2 when new callers must work with old
 services.
-Exercise a present extension and a missing field. Check expected branch loss,
-malformed known values, and endpoint limits with versioned fixtures. Use the
-same checks against each supported baseline for V3 and later.
+Exercise present and missing extensions, expected branch loss, and malformed
+known values. Seed V1 and V2 for their largest legal requests and replies,
+including full pages where applicable. Replay each supported client and
+service pairing with the client's original runtime files and published caps.
+A wire-compatible addition still needs the new reply to fit the supported
+V1 client's budget with the field present.
+Use the same checks against each supported baseline for V3 and later.
+[Populated endpoint rehearsal](guide.md#rehearse-a-maximum-size-reply) ·
 [Client and artifact generation](guide.md#calls-clients-and-artifacts) ·
 [Host codec tests](../tests/client-runtime.mjs)
 

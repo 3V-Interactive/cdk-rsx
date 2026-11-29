@@ -33,16 +33,18 @@ directories. The same files are under `crates/` in the SDK release bundle.
    evolution guide directly. Use `cdk-rsx-rechain-evolution` for history
    changes or the Rechain history evolution guide directly. Rehearse saved
    archive routing and both certification branches when the app uses them.
-3. Before freezing the baseline, test the largest legal request and reply
-   using **Rehearse a maximum-size reply** in the Wire guide. Check the target
-   and compiler policies using **Build a supported KEEP candidate** in the
-   consumer guide. On a supported KEEP path, populate the exact baseline
-   locally. Follow **Pause outgoing dispatch for KEEP** in the resolved
-   facade's `docs/dispatch.md`. Check the callback counts and rehearse
-   automatic resume after KEEP. Test retained state, the changed behavior
-   and a fresh write.
-   Exercise a rejection or rollback for memory changes. Run the original
-   client on actual replies containing any new optional fields.
+3. Before freezing a baseline or shipping a Wire change, test actual DTOs,
+   largest legal requests, and populated full replies on the intended Wasm
+   target. Follow **Rehearse a maximum-size reply** in the Wire guide. Run
+   supported original clients on candidate replies with new fields present and
+   their published limits.
+4. For KEEP, check the build policies using **Build a supported KEEP candidate**
+   in the consumer guide. Populate the exact installed baseline locally.
+   Follow the resolved facade's `docs/dispatch.md` for the generated controller
+   switch, callback counts and owner checks. Rehearse manual resume, failed KEEP
+   preserving the pause, and automatic resume after success where dispatch
+   matters. Check retained state, changed behavior, and a fresh write. Exercise
+   rejection or rollback for memory changes.
 
 When delegating a rehearsal, name the supported baseline and the contracts
 under test. Keep production obligations within that rehearsal. Record the

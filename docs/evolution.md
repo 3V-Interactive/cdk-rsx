@@ -73,9 +73,10 @@ the selected root policies. It is a fingerprint of the storage contract.
 
 1. The old canister runs its upgrade checks and clean teardown. Use the
    root's lifecycle callbacks to enforce its supported pending-work boundary
-   and physical callback quiescence. The generated controller switch pauses
-   new dispatch while the canister stays Running. A successful upgrade opens
-   dispatch before restore.
+   and physical callback quiescence. Controllers can call the generated
+   `set_dispatch_paused(true)` on the installed image and wait for its SDK
+   callbacks to retire while the canister stays Running. Owner-specific
+   admission still runs before teardown.
    With `wasm_memory_persistence: opt keep`, the IC stages the new code and
    retains Wasm main memory along with stable memory.
    [Dispatch control](../cdk-rsx/crates/cdk-rsx/docs/dispatch.md) ·
@@ -92,13 +93,15 @@ the selected root policies. It is a fingerprint of the storage contract.
    the retained root module's semantic contract tag and lets the application
    select the source version during this step. Owners convert only their
    own data or delegate opaque children to their owners.
-   Restore rebinds transient services after conversion.
+   The generated root opens dispatch before invoking restore. Restore rebinds
+   transient services after conversion.
    [Versioned restore example](../tests/canisters/ashroot-probe/src/root/mod.rs#L54)
 4. After restore finishes and installs the target app, the generated root
    publishes the target catalog digest. The IC commits the upgrade as a
-   whole. If admission or conversion traps, the IC keeps the old module
-   and state. A downgrade also needs the exact saved catalog and a
-   supported path. [Installed admission and rollback probe](../tests/canisters/root-authoring-probe/README.md)
+   whole. A failed KEEP preserves the old module, retained state, and dispatch
+   pause. Use `set_dispatch_paused(false)` to resume manually if abandoning
+   the upgrade. A downgrade needs the exact saved catalog and a supported path.
+   [Installed admission and rollback probe](../tests/canisters/root-authoring-probe/README.md)
 
 `previous` lists exact predecessor root types. The successor compiles their
 catalogs using its selected compiler and root policies. Keep the supported

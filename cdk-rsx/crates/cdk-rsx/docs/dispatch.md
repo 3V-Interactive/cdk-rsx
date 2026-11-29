@@ -6,6 +6,9 @@ through the app's generated client. The method name is reserved on typed roots.
 Ordinary app queries and local endpoints remain available while the canister
 is Running.
 
+Check that the installed baseline and its generated client expose the switch.
+For an earlier baseline, follow the shutdown procedure that image supports.
+
 1. Call `set_dispatch_paused(true)`. Repeating the call returns the current
    snapshot. Wait for both `pending_call_callbacks` and
    `pending_timer_callbacks` to reach zero. They count SDK dispatch still
@@ -42,3 +45,8 @@ submitting anything to the IC. App code can use a durable queue when it
 needs to preserve such an intent. Direct `ic0` calls outside SDK dispatch
 are outside this switch and its callback counts.
 [SDK call API](../src/call.rs)
+
+In a local rehearsal, populate the installed baseline before pausing it.
+Exercise manual resume, a failed KEEP that preserves the pause and retained
+work, and a successful Running KEEP that resumes dispatch on its own.
+[Installed dispatch pause fixture](../../../../tests/canisters/rrt-pending-local-probe/README.md#rehearse-the-dispatch-pause)

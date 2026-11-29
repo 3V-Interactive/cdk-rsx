@@ -73,6 +73,10 @@ identity. [Planner](../src/migration.rs) · [Owner conversion](../src/memory/mod
 For a production rehearsal, populate V1 with a timed wait or other supported
 pending state and record execution IDs, versions and absolute deadlines.
 Upgrade to the admitted target, observe one existing execution continue, and
-start fresh work on the new definition. Check that a refused lifecycle or
-admission preserves the old installation and its ability to complete work.
+start fresh work on the new definition. If the app dispatches IC calls, hold a
+real callback while paused and verify early KEEP refusal. When it retires,
+rehearse KEEP with any supported attempt-zero request or known unaddressed
+reply the app uses. Check that a request is sent once, a saved reply is consumed
+without a resend, and a failed restore keeps the same work and pause.
+[Dispatch pause fixture](../../../../tests/canisters/rrt-pending-local-probe/README.md#rehearse-the-dispatch-pause) ·
 [Two-definition fixture](../../../../tests/canisters/rrt-cold-migration-probe/README.md#run-v1-and-v2-side-by-side)

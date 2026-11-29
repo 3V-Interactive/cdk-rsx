@@ -152,9 +152,10 @@ The root catalog admits the current or exact supported source representation
 before retained pointers are opened. Upgrades use management
 `wasm_memory_persistence = keep`, registered old-code transient teardown and
 explicit owner-local conversion. Retire physical handlers before upgrading.
-Drain pending application work unless the owner supports retaining it, such
-as eligible Takt local waits. See [lifecycle and pending work](../cdk-rsx/crates/cdk-rsx-store/docs/upgrades.md#lifecycle-and-pending-work)
-for the required checks. Unknown installed contracts are rejected.
+The generated switch pauses new dispatch while callbacks retire and the
+canister stays Running. Check what pending work the installed owners can retain.
+[Dispatch control](../cdk-rsx/crates/cdk-rsx/docs/dispatch.md) ·
+[Lifecycle and pending work](../cdk-rsx/crates/cdk-rsx-store/docs/upgrades.md#lifecycle-and-pending-work)
 
 KEEP admission includes the compiler/ABI class, including exact compiler flags
 and path remappings. Unqualified changes to that class reject KEEP. Build

@@ -85,29 +85,25 @@ a payload does not renumber their existing reflected type identities.
 
 ## Limits and owned values
 
-`wire::DEFAULT_LIMITS` allows 2 MiB encoded bytes, 64 MiB conservative native allocation
-accounting, 9,437,184 visited nodes, and depth 64. Start with
-`wire::Limits { bytes: MAX_FRAME, ..wire::DEFAULT_LIMITS }` for the full
-encoded frame. Tighten other allowances independently when the application
-needs it and the largest legal frame passes. This receipt request uses a
-128-byte cap and a separate 32 KiB allowance.
+The endpoint owner chooses `request_limits` and `response_limits`. CDK RSX
+supplies defaults, validates the chosen limits, and records them in the
+generated `.wire.json`. IC Wire 0.34.0 meters Rust encoding and decoding with
+those limits. Requests and replies can have different budgets.
+[SDK defaults](../src/lib.rs#L415) ·
+[IC Wire meter](https://raw.githubusercontent.com/dragginzgame/ic-wire/6f88ba11c33385f3ab51ea866a30425798d7e94e/crates/ic-wire/src/meter.rs)
+
+`wire::DEFAULT_LIMITS` allows 2 MiB encoded bytes, 64 MiB conservative native
+allocation accounting, 9,437,184 visited nodes, and depth 64. Choose finite
+business bounds and a full-frame byte cap first. Keep the default visitor
+allowances until the full-size endpoint test gives you a reason to tighten one.
 
 ```rust
 use cdk_rsx::wire;
 
-const RECEIPT: wire::Limits = wire::Limits {
-    bytes: 128,
-    allocation: 32 * 1024,
-    nodes: 128,
-    depth: 8,
+const LIST_REPLY_LIMITS: wire::Limits = wire::Limits {
+    bytes: 8 * 1024,
+    ..wire::DEFAULT_LIMITS
 };
-
-#[test]
-fn largest_receipt_request_fits() {
-    let args = (u64::MAX,);
-    let bytes = wire::encode(&args, RECEIPT).unwrap();
-    assert_eq!(wire::decode::<(u64,)>(&bytes, RECEIPT).unwrap(), args);
-}
 ```
 
 `request_limits` and `response_limits` must be target-independent constant
@@ -122,41 +118,28 @@ tuple, using the same `Limits` type and compile-time validation. It defaults to
 expression. Avoid target-dependent values such as `size_of::<usize>()` or
 target-specific configuration when defining those limits.
 
-Owned encoding debits the same meter for sizing and writing. Generated replies
-try writing into a stack buffer before allocating owned output for a larger
-payload. The allocation allowance includes the full configured byte cap and
-conservative charges for visited input values, including values that are
-already live.
-Scratch or reusable output storage does not reduce that accounting allowance.
-Decoding checks conservative allocation accounting before visitor allocations.
-Neither allowance is actual total heap/RSS or an instruction budget. Custom
-Serde implementations remain trusted for work outside visited values and must
-serialize consistently across the sizing and writing passes.
+The allocation meter reserves the full configured byte cap, then debits the
+remaining allowance for visited Rust value sizes and text or byte spans.
+IC Wire weights those visit charges by eight within the allowance. This is
+conservative accounting, including for already-owned and borrowed values and
+when the encoder can use stack output. It depends on the target's Rust layouts
+and is separate from actual heap usage. Increasing `bytes` alone leaves less
+room for visits. A producer that visits each byte in a `Vec<u8>` may need
+more allowance. For opaque buffers, use
+`#[serde(with = "cdk_rsx::wire::bytes")]`.
 
-The default numerical allowances fit both memory profiles. Allocation accounting
-uses checked arithmetic and the actual target's visited value sizes; it is not
-a promise that native, memory32 and memory64 objects allocate identical bytes.
-An ordinary `Vec<u8>` near the encoded byte ceiling fits the default decode
-budget. A producer that visits every byte may need a larger allowance. Use
-`#[serde(with = "cdk_rsx::wire::bytes")]` for byte-buffer DTO fields.
+For `wire allocation limit`, identify the rejecting method and direction first.
+`Wire request rejected` occurs during Rust admission, before the handler.
+`Wire reply rejected` occurs during Rust encoding, after the handler returns.
+Read that build's `requestAllocation` or `responseAllocation` in `.wire.json`
+alongside the byte, node, and depth caps. Reproduce with the same value, then
+adjust the allowance that refused it while keeping the tested business and
+frame bounds. Generated TypeScript's byte, node, and depth checks leave the
+native allocation check to Rust.
 
-Keep finite business-count, encoded-byte, allocation, node and depth limits.
-Fitting the encoded byte cap does not establish native decode admission: a
-vector can exhaust conservative visitor accounting before business code runs.
-An allocation allowance is an accounting ceiling, not a preallocated buffer.
-Exercise the largest legal request and reply through the actual Rust encode and
-decode paths with the declared limits, then repeat through the installed
-endpoint. Include maximum list counts, value lengths, and present nested
-extensions. A length probe via `encoded_len` covers the sizing pass alone.
-Check that a well-formed frame just over the request cap is rejected and leaves
-application state intact. The root-authoring probe sends this fixture as raw
-bytes because the generated client enforces the advertised cap.
-[Installed request-limit example](../../../../tests/canisters/root-authoring-probe/README.md) ·
-[Marketplace receipt check](../../../../research/experiments/2026-11-28-ai-agent-app-trials/round-2/xx3-marketplace.md#installed-checks-and-timings) ·
-[Maintenance page check](../../../../research/experiments/2026-11-28-ai-agent-app-trials/round-2/xx4-maintenance.md#measuring-the-allowance-before-installing)
-
-Request and response limits may differ for a method that accepts a
-small request and returns a bounded page of larger results.
+Decoding checks the budget before visitor allocations. Custom Serde code owns
+work outside visited values and must serialize consistently across sizing and
+writing passes.
 
 Generated arguments require `DeserializeOwned`. Their input buffer can be
 released while the decoded value remains owned across `await`. Decoding checks
@@ -180,9 +163,21 @@ cargo test --manifest-path "$sdk/Cargo.toml" --offline --locked \
   -p cdk-rsx-wire --test reply_budget
 ```
 
-For your endpoint, substitute its actual DTO, legal page count, and
-`response_limits`. Check the same page through the installed endpoint
-before freezing its release contract.
+For your app, use its actual DTOs, generated tuple shape and declared limits.
+A length probe via `encoded_len` checks only sizing. Rehearse the largest
+legal request and reply through the codec, then install on the intended Wasm
+target and use its matching generated client.
+
+Include wide integers, maximum UTF-8 byte lengths, present optional fields,
+and the largest nested collections the app accepts. For a paginated read,
+use normal app writes or peer traffic to fill a page and leave a second page.
+Confirm that the full response decodes and the cursor continues correctly. If a
+well-formed update can exceed the request byte cap, send it as raw bytes and
+check that retained state is unchanged. The generated client enforces the
+advertised byte cap. Repeat these checks when the shape or limits change.
+[Installed request-limit example](../../../../tests/canisters/root-authoring-probe/README.md) ·
+[Recall registry full-page replay](../../../../research/experiments/2026-11-28-ai-agent-app-trials/wave-4/xx19-product-recall.md) ·
+[Controller status budget](../../../../research/experiments/2026-11-28-ai-agent-app-trials/release-replay/dispatch-pause.md#checks-without-a-workflow-fixture)
 
 ## Calls, clients, and artifacts
 
