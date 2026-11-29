@@ -38,29 +38,9 @@ pub fn source_policy(arguments: TokenStream) -> TokenStream {
                 ));
             }
         }
-        let resolver = resolver()?;
-        let raw_producer = producer()?;
-        let sdk = checkout_sdk_root(Path::new(env!("CARGO_MANIFEST_DIR")), MANIFEST);
-        let producer = producer_identity(&resolver, raw_producer, sdk.is_some());
-        let mut records =
-            vec![resolver.record(compatibility::PRODUCER_SCOPE, raw_producer, producer)];
-        let scope = match sdk {
-            Some(root) => compatibility::sdk_scope(root, &caller, &names)?,
-            None => None,
-        };
-        let value = if let Some(scope) = scope {
-            // A qualified producer never silently qualifies changed SDK files.
-            // Every SDK leaf hashes the RAW producer and actual selected bytes.
-            let raw = source_digest(raw_producer, inputs);
-            let identity = resolver.resolve(&scope, raw);
-            records.push(resolver.record(&scope, raw, identity));
-            identity
-        } else {
-            // An application's files are mandatory inputs. Only the producer
-            // component can be qualified; this result is never directly aliased.
-            source_digest(producer, inputs)
-        };
-        Ok(Emission { value, records })
+        emit_policy(Some((&caller, &names)), |producer| {
+            Ok(source_digest(producer, inputs))
+        })
     })();
     finish(result)
 }
@@ -70,17 +50,35 @@ pub fn source_policy(arguments: TokenStream) -> TokenStream {
 #[proc_macro]
 pub fn declaration_policy(arguments: TokenStream) -> TokenStream {
     let source = arguments.to_string();
-    let result = (|| {
-        let resolver = resolver()?;
-        let raw = producer()?;
-        let sdk = checkout_sdk_root(Path::new(env!("CARGO_MANIFEST_DIR")), MANIFEST);
-        let producer = producer_identity(&resolver, raw, sdk.is_some());
-        Ok(Emission {
-            value: declaration_digest(producer, production(&source)?),
-            records: vec![resolver.record(compatibility::PRODUCER_SCOPE, raw, producer)],
-        })
-    })();
-    finish(result)
+    finish(emit_policy(None, |producer| {
+        Ok(declaration_digest(producer, production(&source)?))
+    }))
+}
+
+fn emit_policy(
+    source: Option<(&Path, &[String])>,
+    hash_leaf: impl FnOnce([u8; 32]) -> Result<[u8; 32], String>,
+) -> Result<Emission, String> {
+    let resolver = resolver()?;
+    let raw_producer = producer()?;
+    let sdk = checkout_sdk_root(Path::new(env!("CARGO_MANIFEST_DIR")), MANIFEST);
+    let producer = producer_identity(&resolver, raw_producer, sdk.is_some());
+    let mut records = vec![resolver.record(compatibility::PRODUCER_SCOPE, raw_producer, producer)];
+    let scope = match (sdk, source) {
+        (Some(root), Some((caller, names))) => compatibility::sdk_scope(root, caller, names)?,
+        _ => None,
+    };
+    let value = if let Some(scope) = scope {
+        // SDK source leaves require their own qualification of the raw producer and files.
+        let raw = hash_leaf(raw_producer)?;
+        let identity = resolver.resolve(&scope, raw);
+        records.push(resolver.record(&scope, raw, identity));
+        identity
+    } else {
+        // For declarations and application files, only the producer can be qualified.
+        hash_leaf(producer)?
+    };
+    Ok(Emission { value, records })
 }
 
 fn checkout_sdk_root<'a>(package: &'a Path, manifest: &str) -> Option<&'a Path> {

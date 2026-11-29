@@ -1,14 +1,12 @@
 // Install the prepared registry consumer and exercise its generated IC Wire client.
 import assert from 'node:assert/strict';
-import {createHash, createPublicKey, verify} from 'node:crypto';
-import {createReadStream} from 'node:fs';
-import {mkdir, open, readFile} from 'node:fs/promises';
+import {createPublicKey, verify} from 'node:crypto';
+import {mkdir, open} from 'node:fs/promises';
 import {dirname, resolve} from 'node:path';
 import {parseArgs} from 'node:util';
-import {pathToFileURL} from 'node:url';
 import {Principal} from '@icp-sdk/core/principal';
-import {createSession} from '../session.mjs';
-import {verifyBuild} from '../verify-build.mjs';
+import {callGenerated, loadGeneratedArtifact} from '../generated-artifact.mjs';
+import {createSession, finishSessionReport, pocketIcHashes} from '../session.mjs';
 
 const {values} = parseArgs({options: {
   artifact: {type: 'string'},
@@ -22,7 +20,6 @@ assert.ok(!process.env.RRT_PIC_SERVER_URL, 'Use the pinned local PocketIC server
 const stem = resolve(values.artifact);
 const binary = resolve(values['pocket-ic']);
 const result = resolve(values.result);
-const sha = bytes => createHash('sha256').update(bytes).digest('hex');
 
 // RFC 8032 section 7.1, TEST 2. Keep all private inputs out of the canister.
 const publicKey = Buffer.from('3d4017c3e843895a92b70aa74d1b7ebc9c982ccf2ec4968cc0cd55f12af4660c', 'hex');
@@ -47,27 +44,12 @@ const resultFile = await open(result, 'wx');
 const report = {status: 'FAIL', artifact: {}, checks: {}};
 let session;
 try {
-  const pin = JSON.parse(await readFile(new URL('../../../benches/ci/config.json', import.meta.url))).pocketIcSha256;
-  const binaryHash = createHash('sha256');
-  for await (const bytes of createReadStream(binary)) binaryHash.update(bytes);
-  report.pocketIcSha256 = binaryHash.digest('hex');
-  assert.equal(report.pocketIcSha256, pin);
+  const {pin, sha256} = await pocketIcHashes(binary);
+  report.pocketIcSha256 = sha256;
+  assert.equal(sha256, pin);
 
-  const manifestPath = stem + '.manifest.json';
-  const {manifest, filesChecked} = await verifyBuild(manifestPath);
-  assert.equal(manifest.format, 'cdk-rsx-typed-root-artifacts-v1');
-  assert.equal(manifest.canonicalBuild.target, 'wasm64-unknown-unknown');
-  assert.equal(manifest.sourceUnchangedDuringBuild, true);
-  const wasm = await readFile(stem + '.wasm');
-  assert.equal(sha(wasm), manifest.wasmSha256);
-  const descriptor = JSON.parse(await readFile(stem + '.wire.json', 'utf8'));
-  const wire = await import(pathToFileURL(stem + '.wire.ts'));
-  const {createPayloadCodec} = await import(pathToFileURL(stem + '.wire.runtime.mjs'));
-  const init = descriptor.constructor;
-  const constructor = createPayloadCodec({schema: init.request, bytes: init.requestBytes,
-    nodes: init.requestNodes, depth: init.requestDepth}, descriptor.types);
-  report.artifact = {filesChecked, commit: manifest.commit, wasmSha256: manifest.wasmSha256,
-    manifestSha256: sha(await readFile(manifestPath))};
+  const {manifestSha256, manifest, filesChecked, wasm, wire, constructor} = await loadGeneratedArtifact(stem);
+  report.artifact = {filesChecked, commit: manifest.commit, wasmSha256: manifest.wasmSha256, manifestSha256};
 
   session = await createSession({binary, subnets: 1, stateDirectory: '/tmp'});
   const {pic} = session;
@@ -79,9 +61,7 @@ try {
   async function query(name, args) {
     const method = wire[name];
     assert.equal(method.mode, 'query');
-    const reply = await pic.queryCall({canisterId, sender, method: method.methodName,
-      arg: method.encodeRequest(args)});
-    return method.decodeResponse(reply);
+    return callGenerated(pic, canisterId, sender, method, args);
   }
 
   const spki = Buffer.concat([Buffer.from('302a300506032b6570032100', 'hex'), publicKey]);
@@ -115,17 +95,5 @@ try {
   report.error = String(error.stack ?? error);
   throw error;
 } finally {
-  try {
-    await session?.shutdown();
-  } catch (error) {
-    report.status = 'FAIL';
-    report.cleanupError = String(error);
-    throw error;
-  } finally {
-    try {
-      await resultFile.writeFile(JSON.stringify(report, null, 2) + '\n');
-    } finally {
-      await resultFile.close();
-    }
-  }
+  await finishSessionReport(session, resultFile, report);
 }

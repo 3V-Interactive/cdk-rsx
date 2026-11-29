@@ -1,30 +1,16 @@
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {mkdir, readFile, writeFile} from 'node:fs/promises';
-import {join, resolve} from 'node:path';
-import {pathToFileURL} from 'node:url';
+import {join} from 'node:path';
 import {Principal} from '@icp-sdk/core/principal';
+import {callGenerated, loadGeneratedArtifact} from './generated-artifact.mjs';
 import {createSession} from './session.mjs';
-import {verifyBuild} from './verify-build.mjs';
 
 const [artifact, binary, output] = process.argv.slice(2);
 assert.ok(artifact && binary && output, 'Pass the artifact stem, PocketIC binary, and fresh result directory');
 assert.ok(!process.env.RRT_PIC_SERVER_URL, 'This regression uses its own PocketIC server');
 
-const stem = resolve(artifact);
-const {manifest, filesChecked} = await verifyBuild(stem + '.manifest.json');
-assert.equal(manifest.format, 'cdk-rsx-typed-root-artifacts-v1');
-assert.equal(manifest.canonicalBuild.target, 'wasm64-unknown-unknown');
-assert.equal(manifest.sourceUnchangedDuringBuild, true);
-const descriptor = JSON.parse(await readFile(stem + '.wire.json', 'utf8'));
-const wasm = await readFile(stem + '.wasm');
-const wire = await import(pathToFileURL(stem + '.wire.ts'));
-const {createPayloadCodec} = await import(pathToFileURL(stem + '.wire.runtime.mjs'));
-const schema = descriptor.constructor;
-const init = createPayloadCodec({
-  schema: schema.request, bytes: schema.requestBytes, nodes: schema.requestNodes,
-  depth: schema.requestDepth, allocation: schema.requestAllocation,
-}, descriptor.types);
+const {manifest, filesChecked, wasm, wire, constructor: init} = await loadGeneratedArtifact(artifact);
 const operator = Principal.selfAuthenticating(Uint8Array.of(1, 6));
 const records = [11n, 47n, 139n, 1009n, 909n];
 const checks = [];
@@ -37,11 +23,7 @@ const session = await createSession({binary, subnets: 1});
 const {pic} = session;
 const pass = name => { checks.push(name); console.log(name); };
 
-async function call(canisterId, spec, ...args) {
-  const request = {canisterId, sender: operator, method: spec.methodName, arg: spec.encodeRequest(args)};
-  const reply = spec.mode === 'query' ? await pic.queryCall(request) : await pic.updateCall(request);
-  return spec.decodeResponse(reply);
-}
+const call = (canisterId, spec, ...args) => callGenerated(pic, canisterId, operator, spec, args);
 
 function ok(result) {
   assert.ok(Object.hasOwn(result, 'ok'), json(result));
