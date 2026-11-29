@@ -30,7 +30,7 @@ pub struct DispatchStatus {
 #[doc(hidden)]
 pub const __LIMITS: crate::wire::Limits = crate::wire::Limits {
     bytes: 64,
-    allocation: 1024,
+    allocation: 8 * 1024,
     nodes: 32,
     depth: 8,
 };
@@ -61,5 +61,28 @@ pub fn __set_paused(paused: bool) -> DispatchStatus {
         paused,
         pending_call_callbacks: crate::call::pending_callbacks(),
         pending_timer_callbacks: cdk_rsx_timers::pending_callbacks(),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::wire::evolve::{self, Fixed};
+
+    #[derive(crate::wire::upstream::Wire)]
+    #[wire(crate = "crate::wire::upstream")]
+    struct Reply(Fixed<DispatchStatus>);
+
+    #[test]
+    fn full_width_dispatch_status_fits_the_scoped_wire_reply() {
+        let status = DispatchStatus {
+            paused: true,
+            pending_call_callbacks: u64::MAX,
+            pending_timer_callbacks: u32::MAX,
+        };
+        let frame = evolve::with_encoded_payload(Reply(Fixed(status)), __LIMITS, <[u8]>::to_vec)
+            .expect("the generated status shape must fit its published allowance");
+        let decoded = evolve::decode_payload::<Reply>(&frame, __LIMITS).unwrap();
+        assert_eq!(decoded.0.0, status);
     }
 }
