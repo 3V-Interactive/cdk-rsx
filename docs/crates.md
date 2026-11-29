@@ -70,6 +70,9 @@ development guidance. The package links below are the canonical local API guides
 ## Crypto
 
 These packages stay grouped under [`crates/crypto`](../cdk-rsx/crates/crypto/README.md).
+The [optimized dependency sources](../cdk-rsx/crates/crypto/README.md#registry-packages)
+have their own package names so these libraries select the measured
+implementations through ordinary Cargo resolution.
 
 | Package guide | Responsibility |
 | --- | --- |

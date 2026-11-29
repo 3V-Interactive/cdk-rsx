@@ -90,18 +90,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "blake3"
-version = "1.8.7"
-dependencies = [
- "arrayvec",
- "cc",
- "cfg-if",
- "constant_time_eq",
- "cpufeatures 0.3.1",
- "zeroize",
-]
-
-[[package]]
 name = "block-buffer"
 version = "0.10.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -189,8 +177,8 @@ name = "cdk-rsx-crypto-batch"
 version = "0.1.0"
 dependencies = [
  "cdk-rsx-crypto-hash",
+ "cdk-rsx-crypto-k256",
  "chacha20 0.9.1",
- "k256",
  "rand_core",
  "sha2",
 ]
@@ -235,15 +223,55 @@ dependencies = [
 ]
 
 [[package]]
+name = "cdk-rsx-crypto-blake3"
+version = "1.8.7"
+dependencies = [
+ "arrayvec",
+ "cc",
+ "cfg-if",
+ "constant_time_eq",
+ "cpufeatures 0.3.1",
+ "zeroize",
+]
+
+[[package]]
+name = "cdk-rsx-crypto-curve25519-dalek"
+version = "4.1.3"
+dependencies = [
+ "cfg-if",
+ "cpufeatures 0.2.17",
+ "curve25519-dalek-derive",
+ "digest",
+ "fiat-crypto",
+ "rustc_version",
+ "subtle",
+ "zeroize",
+]
+
+[[package]]
 name = "cdk-rsx-crypto-curves"
 version = "0.1.0"
 dependencies = [
- "curve25519-dalek",
- "ed25519-dalek",
+ "cdk-rsx-crypto-curve25519-dalek",
+ "cdk-rsx-crypto-ed25519-dalek",
+ "cdk-rsx-crypto-x25519-dalek",
  "rand_core",
  "sha2",
  "subtle",
- "x25519-dalek",
+ "zeroize",
+]
+
+[[package]]
+name = "cdk-rsx-crypto-ed25519-dalek"
+version = "2.2.0"
+dependencies = [
+ "cdk-rsx-crypto-curve25519-dalek",
+ "ed25519",
+ "merlin",
+ "rand_core",
+ "serde",
+ "sha2",
+ "subtle",
  "zeroize",
 ]
 
@@ -259,8 +287,8 @@ name = "cdk-rsx-crypto-garbled-circuit"
 version = "0.1.0"
 dependencies = [
  "aes",
- "blake3",
  "cdk-rsx-crypto-aes",
+ "cdk-rsx-crypto-blake3",
  "subtle",
  "zeroize",
 ]
@@ -270,9 +298,9 @@ name = "cdk-rsx-crypto-gc-bench"
 version = "0.1.0"
 dependencies = [
  "aes",
- "blake3",
  "cdk-rsx",
  "cdk-rsx-crypto-aes",
+ "cdk-rsx-crypto-blake3",
  "cdk-rsx-crypto-garbled-circuit",
  "cdk-rsx-crypto-prg",
  "cdk-rsx-platform",
@@ -287,7 +315,7 @@ name = "cdk-rsx-crypto-hash"
 version = "0.1.0"
 dependencies = [
  "blake2",
- "blake3",
+ "cdk-rsx-crypto-blake3",
  "hkdf",
  "hmac",
  "sha2",
@@ -305,6 +333,17 @@ dependencies = [
  "chacha20poly1305",
  "rand_core",
  "zeroize",
+]
+
+[[package]]
+name = "cdk-rsx-crypto-k256"
+version = "0.13.4"
+dependencies = [
+ "cfg-if",
+ "ecdsa",
+ "elliptic-curve",
+ "sha2",
+ "signature",
 ]
 
 [[package]]
@@ -329,7 +368,7 @@ dependencies = [
 name = "cdk-rsx-crypto-prg"
 version = "0.1.0"
 dependencies = [
- "blake3",
+ "cdk-rsx-crypto-blake3",
  "chacha20 0.10.2",
  "cipher 0.5.2",
  "zeroize",
@@ -348,8 +387,8 @@ dependencies = [
 name = "cdk-rsx-crypto-private-los-bench"
 version = "0.1.0"
 dependencies = [
- "blake3",
  "cdk-rsx",
+ "cdk-rsx-crypto-blake3",
  "cdk-rsx-crypto-garbled-circuit",
  "cdk-rsx-crypto-private-los",
  "cdk-rsx-platform",
@@ -379,8 +418,8 @@ dependencies = [
 name = "cdk-rsx-crypto-secp256k1"
 version = "0.1.0"
 dependencies = [
+ "cdk-rsx-crypto-k256",
  "crypto-bigint 0.6.1",
- "k256",
 ]
 
 [[package]]
@@ -396,6 +435,15 @@ dependencies = [
  "poly1305",
  "polyval",
  "subtle",
+ "zeroize",
+]
+
+[[package]]
+name = "cdk-rsx-crypto-x25519-dalek"
+version = "2.0.1"
+dependencies = [
+ "cdk-rsx-crypto-curve25519-dalek",
+ "rand_core",
  "zeroize",
 ]
 
@@ -740,20 +788,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "curve25519-dalek"
-version = "4.1.3"
-dependencies = [
- "cfg-if",
- "cpufeatures 0.2.17",
- "curve25519-dalek-derive",
- "digest",
- "fiat-crypto",
- "rustc_version",
- "subtle",
- "zeroize",
-]
-
-[[package]]
 name = "curve25519-dalek-derive"
 version = "0.1.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -813,20 +847,6 @@ checksum = "115531babc129696a58c64a4fef0a8bf9e9698629fb97e9e40767d235cfbcd53"
 dependencies = [
  "pkcs8",
  "signature",
-]
-
-[[package]]
-name = "ed25519-dalek"
-version = "2.2.0"
-dependencies = [
- "curve25519-dalek",
- "ed25519",
- "merlin",
- "rand_core",
- "serde",
- "sha2",
- "subtle",
- "zeroize",
 ]
 
 [[package]]
@@ -1029,17 +1049,6 @@ name = "itoa"
 version = "1.0.18"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "8f42a60cbdf9a97f5d2305f08a87dc4e09308d1276d28c869c684d7777685682"
-
-[[package]]
-name = "k256"
-version = "0.13.4"
-dependencies = [
- "cfg-if",
- "ecdsa",
- "elliptic-curve",
- "sha2",
- "signature",
-]
 
 [[package]]
 name = "keccak"
@@ -1443,15 +1452,6 @@ name = "version_check"
 version = "0.9.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "0b928f33d975fc6ad9f86c8f283853ad26bdd5b10b7f1542aa2fa15e2289105a"
-
-[[package]]
-name = "x25519-dalek"
-version = "2.0.1"
-dependencies = [
- "curve25519-dalek",
- "rand_core",
- "zeroize",
-]
 
 [[package]]
 name = "zeroize"

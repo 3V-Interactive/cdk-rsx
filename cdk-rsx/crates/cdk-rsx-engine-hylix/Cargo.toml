@@ -2,6 +2,7 @@
 repository.workspace = true
 readme = "README.md"
 name = "cdk-rsx-engine-hylix"
+description = "Encoded stable-memory engine for CDK RSX"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

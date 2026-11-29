@@ -2,11 +2,11 @@
 repository.workspace = true
 readme = "README.md"
 name = "cdk-rsx-management"
+description = "CDK RSX calls to the Internet Computer management canister"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
-publish = false
 
 [package.metadata.docs.rs]
 default-target = "wasm64-unknown-unknown"
@@ -17,7 +17,7 @@ path = "../cdk-rsx-candid"
 version = "=0.10.38"
 
 [dependencies.cdk-rsx]
-path = "../cdk-rsx"
+workspace = true
 
 [dependencies.ic-management-canister-types]
 package = "cdk-rsx-management-types"

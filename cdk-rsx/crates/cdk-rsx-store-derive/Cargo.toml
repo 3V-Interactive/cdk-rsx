@@ -2,6 +2,7 @@
 repository.workspace = true
 readme = "README.md"
 name = "cdk-rsx-store-derive"
+description = "Macros for declaring CDK RSX memory owners"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

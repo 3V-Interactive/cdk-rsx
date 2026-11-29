@@ -2,6 +2,7 @@
 repository.workspace = true
 readme = "README.md"
 name = "cdk-rsx-engine-nyxus-derive"
+description = "Derives for Nyxus retained types"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

@@ -29,18 +29,12 @@ const fn gen_zeta_table() -> [Z; 256] {
     }
     result
 }
-#[path = "../../vendor/fips203/src/ntt/simd128.rs"]
+#[path = "../src/ntt/simd128.rs"]
 mod kernel;
-fn zeta(i: usize) -> u32 {
-    pow(17, ((i as u8).reverse_bits() >> 1) as u32)
-}
+fn zeta(i: usize) -> u32 { pow(17, ((i as u8).reverse_bits() >> 1) as u32) }
 fn reference_ntt(poly: &mut [Z; 256], inverse: bool) {
     let mut i = if inverse { 127 } else { 1 };
-    let lengths = if inverse {
-        [2, 4, 8, 16, 32, 64, 128]
-    } else {
-        [128, 64, 32, 16, 8, 4, 2]
-    };
+    let lengths = if inverse { [2, 4, 8, 16, 32, 64, 128] } else { [128, 64, 32, 16, 8, 4, 2] };
     for len in lengths {
         for start in (0..256).step_by(2 * len) {
             let z = zeta(i);
@@ -102,10 +96,7 @@ fn ntt_and_inverse_match_integer_reference_for_random_and_basis_polynomials() {
         let mut reference_inverse = original;
         kernel::ntt_inv(&mut arbitrary_inverse);
         reference_ntt(&mut reference_inverse, true);
-        assert_eq!(
-            arbitrary_inverse, reference_inverse,
-            "arbitrary inverse case {case}"
-        );
+        assert_eq!(arbitrary_inverse, reference_inverse, "arbitrary inverse case {case}");
     }
 }
 #[test]

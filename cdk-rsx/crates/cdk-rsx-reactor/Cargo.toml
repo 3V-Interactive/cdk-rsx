@@ -2,6 +2,7 @@
 repository.workspace = true
 readme = "README.md"
 name = "cdk-rsx-reactor"
+description = "Durable delivery and scheduling for CDK RSX canisters"
 version.workspace = true
 edition.workspace = true
 license.workspace = true

@@ -10,9 +10,10 @@
 # See Cargo.toml.orig for the original contents.
 
 [package]
+exclude = ["Cargo.toml.orig", ".cargo_vcs_info.json"]
 edition = "2021"
 rust-version = "1.65"
-name = "k256"
+name = "cdk-rsx-crypto-k256"
 version = "0.13.4"
 authors = ["RustCrypto Developers"]
 build = false
@@ -26,7 +27,7 @@ signing/verification/public-key recovery, Taproot Schnorr signatures (BIP340),
 Elliptic Curve Diffie-Hellman (ECDH), and general-purpose secp256k1 elliptic
 curve group operations which can be used to implement arbitrary protocols
 """
-documentation = "https://docs.rs/k256"
+documentation = "https://docs.rs/cdk-rsx-crypto-k256"
 readme = "README.md"
 keywords = [
     "bitcoin",
@@ -41,7 +42,7 @@ categories = [
     "no-std",
 ]
 license = "Apache-2.0 OR MIT"
-repository = "https://github.com/RustCrypto/elliptic-curves/tree/master/k256"
+repository = "https://github.com/Neutrinomic/cdk-rsx-harness"
 
 [package.metadata.docs.rs]
 features = [
@@ -57,6 +58,11 @@ rustdoc-args = [
 [lib]
 name = "k256"
 path = "src/lib.rs"
+
+[[test]]
+name = "cdk-rsx-recode"
+path = "tests/cdk-rsx-recode.rs"
+required-features = ["sha256", "arithmetic"]
 
 [[bench]]
 name = "ecdsa"

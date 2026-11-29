@@ -212,6 +212,8 @@ cover eight RFC6979/digest-boundary vectors, all 19 pinned official BIP340
 vectors, 306 independently generated Python integer-oracle ECDSA cases, low/high-S
 policy, hint rejection, batch corruption and recovery, inversion boundaries,
 experimental-format round trips, and native/midstate BIP340 parity over SHA
-padding boundaries and interleaved malformed signatures. Tests must be run before claiming qualification.
+padding boundaries and interleaved malformed signatures. The [wNAF carry and
+sign tests](../vendor/k256/tests/cdk-rsx-recode.rs) run in the `k256` fork,
+which owns the private recoders. Tests must be run before claiming qualification.
 See [the research notes](../../../../research/crypto/secp256k1.md) for measurement scope and
 remaining optimization hypotheses.

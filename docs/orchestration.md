@@ -139,7 +139,7 @@ state and Reactor reader generations.
 ## Hash contracts
 
 Rechain blocks and transaction replay fingerprints use the optimized
-[`blake3` 1.8.7 vendor](../cdk-rsx/crates/crypto/vendor/blake3/) with `pure`, `zeroize`
+[`cdk-rsx-crypto-blake3` 1.8.7](../cdk-rsx/crates/crypto/vendor/blake3/) with `pure`, `zeroize`
 and `wasm32_simd` enabled. Current RRT Rechain advertises
 `blake3-header-body-v3`: its body commitment hashes
 `b"rechain/body-commitment/v3\0" || opening[32] || payload-length-u64-le || payload`,

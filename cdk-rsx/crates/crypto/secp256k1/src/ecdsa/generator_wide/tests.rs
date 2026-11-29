@@ -7,9 +7,6 @@ use k256::elliptic_curve::{bigint::U256, group::Group, ops::Reduce, point::Affin
 use k256::{NativeVerificationTable, ProjectivePoint, PublicKey, Scalar};
 use std::{boxed::Box, vec, vec::Vec};
 
-#[path = "../../../../vendor/k256/src/arithmetic/prepared/generator_wide_recode.rs"]
-mod recode;
-
 const WINDOWS: &[FreshEcdsaGeneratorWindow] = &[
     FreshEcdsaGeneratorWindow::Window8,
     FreshEcdsaGeneratorWindow::Window10,
@@ -27,69 +24,6 @@ fn hex(t: &str) -> Vec<u8> {
         .chunks_exact(2)
         .map(|b| u8::from_str_radix(core::str::from_utf8(b).unwrap(), 16).unwrap())
         .collect()
-}
-
-fn check_recode<const W: usize>() {
-    let mut cases = vec![
-        (0, 0),
-        (1, 0),
-        ((1u64 << (W - 1)) - 1, 0),
-        (1u64 << (W - 1), 0),
-        ((1u64 << W) - 1, 0),
-        (1u64 << W, 0),
-        (u64::MAX, 0),
-        (0, 1),
-        (u64::MAX, 1),
-        (0, 1 << 63),
-        (u64::MAX, u64::MAX),
-        (0xaaaaaaaaaaaaaaaa, 0x5555555555555555),
-    ];
-    for i in 0..128u64 {
-        let h = sha256(&i.to_be_bytes());
-        cases.push((
-            u64::from_be_bytes(h[..8].try_into().unwrap()),
-            u64::from_be_bytes(h[8..16].try_into().unwrap()),
-        ));
-    }
-    for (lo, hi) in cases {
-        for negative in [false, true] {
-            let mut out = [222i16; 129];
-            recode::recode::<W>(lo, hi, negative, &mut out);
-            let mut bytes = [0; 32];
-            bytes[16..24].copy_from_slice(&hi.to_be_bytes());
-            bytes[24..].copy_from_slice(&lo.to_be_bytes());
-            let expected = crate::digest_scalar(&bytes).unwrap();
-            let mut actual = Scalar::ZERO;
-            let mut power = Scalar::ONE;
-            let mut prev = None;
-            for (index, &digit) in out.iter().enumerate() {
-                if digit != 0 {
-                    assert_eq!(digit & 1, 1);
-                    assert!(usize::from(digit.unsigned_abs()) < (1 << (W - 1)));
-                    if let Some(prev) = prev {
-                        assert!(index - prev >= W)
-                    }
-                    prev = Some(index);
-                    let d = Scalar::from(u64::from(digit.unsigned_abs()));
-                    actual += (if digit < 0 { -d } else { d }) * power;
-                }
-                power += power;
-            }
-            assert_eq!(actual, if negative { -expected } else { expected });
-            if lo == u64::MAX && hi == u64::MAX {
-                assert_eq!(out[0], if negative { 1 } else { -1 });
-                assert_eq!(out[128], if negative { -1 } else { 1 });
-                assert!(out[1..128].iter().all(|&d| d == 0));
-            }
-        }
-    }
-}
-#[test]
-fn signed_wide_recoders_reconstruct_every_width_carry_sign_and_glv_edge() {
-    check_recode::<8>();
-    check_recode::<10>();
-    check_recode::<12>();
-    check_recode::<14>();
 }
 
 #[test]
