@@ -53,6 +53,8 @@ with frozen original clients. [Packaged Quickstart and fresh replays](release-re
 
 [Release and evolution readiness](release-replay/readiness.md) records the
 no-checkout skills path and the follow-up Takt and Rechain rehearsals.
+[Controller dispatch pause](release-replay/dispatch-pause.md) checks the
+generated switch and retained Takt work through Running KEEP.
 
 ## Round 2 rebuilds
 
