@@ -9,6 +9,14 @@ from the source workspace, and a facade-only app can stage its skill and guide.
 [Exporter](../../../../tests/tools/rehearse-packaged-sdk.py) ·
 [Regression test](../../../../tests/tools/test-release-docs.py)
 
+An export from `bbda73f40f53cb202298fcd18dcf83d1e13de265` recorded 1,689 files.
+The bundle-only export and full Cargo rehearsal produced the same archive
+SHA-256 `aef2fcdd6606685a919478681beb98828747fdd90929258e14105c297c990e25`.
+Cargo verified all 61 archives. A fresh Git-free Quickstart resolved its
+dependencies from the staged archives and prepared wasm64 with SHA-256
+`8ab5e103a28803bf73c166cf53e948810bf4ac0a3f006ab37797cd1b5fa9aeda`.
+The public runtime passed KEEP with all 34 scores and fresh writes.
+
 The public Linux x86-64 PocketIC 16.1.0 executable has SHA-256
 `b44e1eccd66e02328146b3e209e3403e3a3428a25d25555aca2f67500e5ae9db`.
 The maintained generated-client runners verified and replayed the prepared
@@ -40,6 +48,9 @@ retains that history and send result. The original client submits a second
 send and observes its completion. This also passed on the qualified benchmark
 binary with SHA-256
 `6a9a75ad9b4551d2b0f4a0d954ffb8bd5bbd0ebc44ac00290679b06ad0b2f8e6`.
+The registered `integration:chat-lifecycle` task also passed with a fresh
+checkout build from `bbda73f40f53cb202298fcd18dcf83d1e13de265` and prepared
+Wasm SHA-256 `627e2bd8b760f99c82d279a078f17125e467588b235aca7a10607afb0c8cfdd1`.
 The public replay uses a separate, explicitly pinned executable.
 [Installed Chat runner](../../../../tests/pocketic/rrt-chat/run.mjs) ·
 [Dispatch guide](../../../../cdk-rsx/crates/cdk-rsx/docs/dispatch.md)
