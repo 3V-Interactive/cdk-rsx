@@ -36,7 +36,7 @@ pub fn Done<Ops:Bindings>()->flow::migration::Node<Workflow<Ops>,<Progress as M:
 pub struct Workflow<Ops> { pub operations: Ops }
 impl<Ops> Workflow<Ops> { pub fn new(operations: Ops) -> Self { Self { operations } } }
 #[allow(unused_variables)] impl<Ops: Bindings> flow::Definition for Workflow<Ops> {
-type Data = Progress; type Error = Error;
+type Data = Progress; type Error = Error; const LOCAL_UPGRADE_SOURCE: Option<[u8; 32]> = Ops::LOCAL_UPGRADE_SOURCE;
 const ID: &'static str = WORKFLOW_ID; const VERSION: u32 = DEFINITION_VERSION; const START: u32 = START;
 const SIGNATURE:Option<[u8;32]>=Some([127, 239, 78, 158, 227, 98, 101, 43, 185, 162, 104, 156, 241, 224, 139, 23, 201, 108, 172, 135, 11, 147, 162, 172, 196, 90, 87, 99, 103, 174, 50, 126]);
 fn kind(&self, node:u32)->flow::NodeKind { match node {
@@ -81,7 +81,7 @@ fn join(&self,node:u32,input:&Progress,branches:&[Progress])->Progress { match n
 _=>input.clone() } }
 }
 /// Implement on the application's scoped Operations value. Every edge is statically typed.
-#[allow(non_snake_case)] pub trait Bindings {
+#[allow(non_snake_case)] pub trait Bindings { const LOCAL_UPGRADE_SOURCE: Option<[u8; 32]> = None;
 }
 impl Bindings for () {}
 pub fn settings(mut settings: flow::Settings) -> flow::Settings { settings.max_data_bytes = 16384; settings.max_error_bytes = 1024; settings.trace_events = 0; settings }

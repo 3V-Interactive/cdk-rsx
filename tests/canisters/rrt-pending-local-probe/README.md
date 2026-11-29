@@ -1,9 +1,11 @@
 # Pending local-work KEEP probe
 
-This qualification canister opts native RRT into unchanged local work across
-KEEP. Its root pins the full definition source/configuration contract; ordinary
-applications and definitions retain full-drain policy. Native schemas, the
-compiler class and retained anchors remain strictly admitted.
+This qualification canister retains unchanged workflow work across KEEP. Its
+scoped operations supply the source contract on the generated `Bindings`
+implementation, and the root includes that same contract. The
+[graph](src/flow/flow.takt.json) defines the local wait and native call.
+Native schemas, the compiler class and retained anchors remain strictly
+admitted. [Takt KEEP authoring](../../../cdk-rsx/crates/cdk-rsx-takt/docs/evolution.md)
 
 `launch(absolute_ns)` saves a local wait. `launch(u64::MAX)` sends a real native
 self-call. Fixture controls can hold its physical handler, trap its reply mapper,

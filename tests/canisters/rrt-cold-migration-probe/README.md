@@ -6,8 +6,8 @@ Two images use the existing generated root catalog admission and owner-local
 Takt's typed `memory::evolve`, then binds `Workflow<u128,u32>` and graph two.
 
 The old image opts into only its own frozen local-work contract through the
-existing `check_local_upgrade` / `suspend_local_work` boundary. The new image
-checks its converted target definition before starting Reactor's controller.
+existing `suspend_local_work` boundary. The new image calls
+`check_local_upgrade` after rebinding and before starting Reactor's controller.
 Both images keep the SDK callback/executor gate, the original Reactor shutdown
 checks and the root's declared catalog policy. There is no custom admission
 export, SDK edit, pending-task exception or direct owner-memory access.

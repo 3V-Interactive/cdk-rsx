@@ -28,5 +28,8 @@ cdk-rsx-takt.workspace = true
 cdk-rsx-timers.workspace = true
 serde.workspace = true
 
+[build-dependencies]
+cdk-rsx-takt-generator.workspace = true
+
 [target.'cfg(target_family = "wasm")'.dependencies]
 cdk-rsx-platform.workspace = true

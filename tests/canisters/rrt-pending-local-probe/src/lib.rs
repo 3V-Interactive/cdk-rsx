@@ -48,7 +48,7 @@ fn restore() -> cdk_rsx_store::Result<()> {
 }
 fn check() -> cdk_rsx_store::Result<()> {
     cdk_rsx_store::assert_quiescent();
-    checked(runtime::with(|a| a.check_local()));
+    checked(runtime::with(|a| a.check_reactor()));
     Ok(())
 }
 #[query]
@@ -119,7 +119,7 @@ fn launch(input: u64) -> u64 {
             };
             Ok(a.engine
                 .view(s)
-                .send(&f.view(s), input, cdk_rsx::api::time(), 32)?
+                .send(&f.view(s), flow::Progress::Value(input), cdk_rsx::api::time(), 32)?
                 .unwrap())
         })
     }))
@@ -134,7 +134,7 @@ fn reconcile(id: u64, value: u64) {
             engine
                 .resolve(
                     n.operation_key.unwrap_or(n.key),
-                    cdk_rsx_takt::Known::Ok(value),
+                    cdk_rsx_takt::Known::Ok(flow::Progress::Value(value)),
                     cdk_rsx::api::time(),
                 )?
                 .unwrap();
@@ -194,12 +194,12 @@ pub struct WorkflowState {
     wake: Option<u64>,
     request: Vec<u8>,
 }
-fn project(snapshot: cdk_rsx_takt::Snapshot<u64, u32>) -> WorkflowState {
+fn project(snapshot: cdk_rsx_takt::Snapshot<flow::Progress, u32>) -> WorkflowState {
     let n = snapshot.nodes.first();
     WorkflowState {
         id: snapshot.id,
         version: snapshot.version,
-        input: snapshot.input,
+        input: snapshot.input.value(),
         status: format!("{:?}", snapshot.status),
         created: snapshot.created_at,
         finished: snapshot.finished_at,

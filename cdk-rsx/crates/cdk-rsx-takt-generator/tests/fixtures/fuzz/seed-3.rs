@@ -149,7 +149,7 @@ pub fn N056<Ops:Bindings>()->flow::migration::Node<Workflow<Ops>,<Progress as B:
 pub struct Workflow<Ops> { pub operations: Ops }
 impl<Ops> Workflow<Ops> { pub fn new(operations: Ops) -> Self { Self { operations } } }
 #[allow(unused_variables)] impl<Ops: Bindings> flow::Definition for Workflow<Ops> {
-type Data = Progress; type Error = Error;
+type Data = Progress; type Error = Error; const LOCAL_UPGRADE_SOURCE: Option<[u8; 32]> = Ops::LOCAL_UPGRADE_SOURCE;
 const ID: &'static str = WORKFLOW_ID; const VERSION: u32 = DEFINITION_VERSION; const START: u32 = START;
 const SIGNATURE:Option<[u8;32]>=Some([22, 242, 195, 224, 106, 235, 27, 227, 165, 213, 6, 242, 207, 64, 49, 225, 52, 122, 133, 63, 176, 28, 44, 163, 9, 251, 119, 151, 216, 81, 189, 133]);
 fn kind(&self, node:u32)->flow::NodeKind { match node {
@@ -533,7 +533,7 @@ _=>input.clone() } }
 impl<Ops:Bindings> Workflow<Ops>{ #[allow(dead_code,unused_variables)] fn __takt_check_declared_references(&self,error:&Error){
 }}
 /// Implement on the application's scoped Operations value. Every edge is statically typed.
-#[allow(non_snake_case)] pub trait Bindings {
+#[allow(non_snake_case)] pub trait Bindings { const LOCAL_UPGRADE_SOURCE: Option<[u8; 32]> = None;
 type OperationAdd1<'a>: flow::TransformOperation<Progress,Input=<Progress as B::__takt_Progress::Stage>::Payload,Output=<Progress as B::__takt_Progress::Stage>::Payload> where Self:'a;
 fn add1(&self)->Self::OperationAdd1<'_>;
 type OperationAdd3<'a>: flow::TransformOperation<Progress,Input=<Progress as B::__takt_Progress::Stage>::Payload,Output=<Progress as B::__takt_Progress::Stage>::Payload> where Self:'a;

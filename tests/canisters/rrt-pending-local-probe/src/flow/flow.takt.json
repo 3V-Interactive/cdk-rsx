@@ -1,0 +1,45 @@
+{
+  "FormatVersion": 1,
+  "Workflow": {"Id": "probe.pending-local", "Version": 1},
+  "Modules": {"M": "./memory/v1", "R": "./Rules", "O": "./Operations"},
+  "Types": {
+    "Memory": "M.Memory",
+    "Data": "M.Progress",
+    "Error": "M.Error",
+    "Operations": "O.Operations"
+  },
+  "Progress": ["Value"],
+  "Defaults": {
+    "TimeoutMillis": 300000,
+    "CallTimeoutMillis": 300000,
+    "OnExhausted": "Pause"
+  },
+  "StartAt": "Route",
+  "States": {
+    "Route": {
+      "Type": "Choice",
+      "Input": "Value",
+      "Routes": [
+        {"Select": "R.native", "Next": "Echo"},
+        {"Select": "R.local", "Next": "Wait"}
+      ]
+    },
+    "Echo": {
+      "Type": "Remote",
+      "Operation": "ops.echo",
+      "Contract": "R.ECHO",
+      "Input": "Value",
+      "Output": "Value",
+      "Next": "Result"
+    },
+    "Wait": {"Type": "Wait", "Input": "Value", "Delay": "R.delay", "Next": "Result"},
+    "Result": {
+      "Type": "Transform",
+      "Handler": "R.result",
+      "Input": "Value",
+      "Output": "Value",
+      "Next": "Done"
+    },
+    "Done": {"Type": "Succeed", "Input": "Value"}
+  }
+}
