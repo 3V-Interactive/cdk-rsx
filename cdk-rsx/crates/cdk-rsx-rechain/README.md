@@ -82,6 +82,10 @@ Payloads, headers, openings, counters and private commitment material use retain
 Nyxus containers. Limits count records and the logical retained header, payload
 and opening bytes; they are not physical page quotas. Read responses are bounded
 by their actual encoded metadata and disclosed body, with a bounded record count.
+The standard `wire_get_blocks` page can exceed the ordinary Wire frame cap.
+Declare `response_limits = cdk_rsx::wire::LARGE_PAYLOAD_LIMITS` when exposing
+that page budget, and check the full page through the generated client.
+[Wire limits and rehearsal](../cdk-rsx-wire/docs/guide.md#limits-and-owned-values)
 
 An optional `archive::Store` independently pins source, genesis and each chain's
 read contract. Authenticated append retains original immutable records and checks

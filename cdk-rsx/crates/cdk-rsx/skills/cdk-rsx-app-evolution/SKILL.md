@@ -35,9 +35,11 @@ directories. The same files are under `crates/` in the SDK release bundle.
    archive routing and both certification branches when the app uses them.
 3. Before freezing a baseline or shipping a Wire change, test actual DTOs,
    largest legal requests, and populated full replies on the intended Wasm
-   target. Follow **Rehearse a maximum-size reply** in the Wire guide. Run
-   supported original clients on candidate replies with new fields present and
-   their published limits.
+   target. Leave generous headroom above expected traffic and tighten only
+   after those tests pass. Preserve larger published caps explicitly when
+   switching to the 400 KiB default. Follow **Rehearse a maximum-size reply**
+   in the Wire guide and run supported original clients on populated candidate
+   replies under their published limits.
 4. For KEEP, check the build policies using **Build a supported KEEP candidate**
    in the consumer guide. Populate the exact installed baseline locally.
    Follow the resolved facade's `docs/dispatch.md` for the generated controller

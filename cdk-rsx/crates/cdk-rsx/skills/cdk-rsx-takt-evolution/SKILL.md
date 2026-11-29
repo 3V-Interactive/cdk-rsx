@@ -22,3 +22,7 @@ described in the resolved `cdk-rsx` package's `docs/dispatch.md`. Check that
 an eligible queued request is sent once and a known saved reply is consumed
 without a resend after automatic resume. When the app uses Reactor delivery,
 test its separately supported transport boundary and the exact request bytes.
+
+For changed peer methods, keep Wire budgets comfortably above expected traffic
+until populated tests cover the largest legal envelopes. Use **Limits and
+owned values** in the resolved Wire guide.

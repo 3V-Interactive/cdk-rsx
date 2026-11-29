@@ -21,9 +21,11 @@ checkout it is under `cdk-rsx/crates/cdk-rsx/`.
    child slots. Pick an engine and the smallest set
    of SDK components the feature needs. Use the typed Quickstart root with
    Reactor startup and the shared scheduler for a Rechain app.
-2. Default to bounded IC Wire for app and peer methods. Choose business bounds
-   and byte caps first. Use **Limits and owned values** in the Wire guide when
-   choosing or diagnosing the visitor limits.
+2. Default to bounded IC Wire for app and peer methods. Set business bounds
+   and keep the 400 KiB frame cap and generous visitor defaults above the
+   expected traffic. Use the 2 MiB opt-in for file or other large-payload
+   directions. Tighten only after a realistic populated simulation passes.
+   See **Limits and owned values** in the Wire guide.
    For raw or typed guards, see Endpoint guards in the facade README.
 3. Build the prepared Wasm with the pinned tools. Install locally and use the
    generated client and its matching runtime to exercise the flow, the refusal,
