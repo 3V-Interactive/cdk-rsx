@@ -31,35 +31,15 @@ mod vectors {
     #[cfg(not(feature = "digest"))]
     use sha2::{digest::Digest, Sha512};
 
-    use std::{
-        fs::File,
-        io::{BufRead, BufReader},
-        ops::Neg,
-    };
+    use std::ops::Neg;
 
     // TESTVECTORS is taken from sign.input.gz in agl's ed25519 Golang
     // package. It is a selection of test cases from
     // http://ed25519.cr.yp.to/python/sign.input
     #[test]
     fn against_reference_implementation() {
-        // TestGolden
-        let mut line: String;
-        let mut lineno: usize = 0;
-
-        let f = File::open("TESTVECTORS");
-        if f.is_err() {
-            println!(
-                "This test is only available when the code has been cloned \
-                 from the git repository, since the TESTVECTORS file is large \
-                 and is therefore not included within the distributed crate."
-            );
-            panic!();
-        }
-        let file = BufReader::new(f.unwrap());
-
-        for l in file.lines() {
-            lineno += 1;
-            line = l.unwrap();
+        for (index, line) in include_str!("../TESTVECTORS").lines().enumerate() {
+            let lineno = index + 1;
 
             let parts: Vec<&str> = line.split(':').collect();
             assert_eq!(parts.len(), 5, "wrong number of fields in line {}", lineno);
@@ -334,7 +314,7 @@ mod integrations {
         );
     }
 
-    #[cfg(feature = "digest")]
+    #[cfg(feature = "hazmat")]
     #[test]
     fn sign_verify_digest_equivalence() {
         // TestSignVerify
