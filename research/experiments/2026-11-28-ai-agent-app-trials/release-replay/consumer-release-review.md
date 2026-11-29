@@ -17,6 +17,13 @@ dependencies from the staged archives and prepared wasm64 with SHA-256
 `8ab5e103a28803bf73c166cf53e948810bf4ac0a3f006ab37797cd1b5fa9aeda`.
 The public runtime passed KEEP with all 34 scores and fresh writes.
 
+The combined SDK and tools code at
+`35ec524b1b66e54d09d5f14ee991a85f1f037976` passed the same 61-archive
+rehearsal and installed Quickstart checks. Its tools bundle SHA-256 was
+`b3729e753dc8f3105023bfd2ae64f8c11a5d3b5a04ebcff4125d769ba240b5fd` and its
+fresh prepared wasm64 SHA-256 was
+`4b6c2953cf35d7b04fc23fcc6e5367f13da373a73aa14211767ffdd31be78918`.
+
 The public Linux x86-64 PocketIC 16.1.0 executable has SHA-256
 `b44e1eccd66e02328146b3e209e3403e3a3428a25d25555aca2f67500e5ae9db`.
 The maintained generated-client runners verified and replayed the prepared
