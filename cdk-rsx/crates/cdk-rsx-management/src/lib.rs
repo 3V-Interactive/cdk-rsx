@@ -31,7 +31,9 @@ trait ManagementRequest: Sized {
 }
 impl ManagementRequest for Call<'_, '_> {
     fn management_arg<A: CandidType>(self, value: A) -> Self {
+        // Management replies can include large HTTP bodies or snapshot chunks.
         self.take_raw_args(candid::encode_one(value).expect("management argument encoding"))
+            .with_response_limits(cdk_rsx::wire::LARGE_PAYLOAD_LIMITS)
     }
 }
 trait ManagementResponse {

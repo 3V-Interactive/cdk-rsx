@@ -397,7 +397,7 @@ fn reactor_self() -> std::result::Result<(), String> {
         Err("Reactor continuation is private".into())
     }
 }
-#[cdk_rsx::query]
+#[cdk_rsx::query(response_limits = cdk_rsx::wire::LARGE_PAYLOAD_LIMITS)]
 fn get_blocks(
     requests: Vec<cdk_rsx_rechain::wire::TransactionRange>,
     chain: Option<u8>,
