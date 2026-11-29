@@ -103,7 +103,9 @@ inside a fixed envelope, decode the envelope tuple first and then the body.
    decodes as a complete IC Wire frame. The V3 header hash covers the canonical
    header bytes before the trailing empty extension block. Require rejection of
    a changed tip or witness.
-   [Rechain V3 bytes](../src/block.rs#L129) · [Host verification example](../../../../benches/rrt/support/rechain-client.mjs#L208)
+   The installed example uses PocketIC's root key and clock. Use the expected
+   network's trusted root key and the client's current time outside the fixture.
+   [Rechain V3 bytes](../src/block.rs#L129) · [Host verifier](../../../../tests/pocketic/rechain-verification.mjs) · [Installed check](../../../../tests/pocketic/rechain-evolution.mjs)
 3. Compare the independently authenticated roots when both queries observe the
    same published state. For a local KEEP rehearsal, populate the canister, let
    Reactor publish its tip, drain, upgrade and verify both branches again.

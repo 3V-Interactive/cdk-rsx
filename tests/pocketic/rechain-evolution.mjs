@@ -2,9 +2,9 @@ import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {mkdir, readFile, writeFile} from 'node:fs/promises';
 import {join} from 'node:path';
-import {Cbor, Certificate, lookup_path, lookupResultToBuffer, reconstruct} from '@icp-sdk/core/agent';
 import {Principal} from '@icp-sdk/core/principal';
 import {callGenerated, loadGeneratedArtifact} from './generated-artifact.mjs';
+import {blockHeaderSchema, hashV3Block, verifyTipCertificate, wireHeaderEncoder} from './rechain-verification.mjs';
 import {createSession} from './session.mjs';
 
 const [v1Stem, v2Stem, binary, output] = process.argv.slice(2);
@@ -25,7 +25,8 @@ async function load(stem, features) {
   const evidence = {commit: manifest.commit, features, files_checked: filesChecked,
     source_records_sha256: sha(JSON.stringify(manifest.sources)), wasm_sha256: manifest.wasmSha256,
     descriptor_sha256: hashes['.wire.json'], client_sha256: hashes['.wire.ts']};
-  return {wasm, wire, init, record, transfer, evidence};
+  const encodeHeader = wireHeaderEncoder(blockHeaderSchema(descriptor), descriptor.types, createPayloadCodec);
+  return {wasm, wire, init, record, transfer, encodeHeader, evidence};
 }
 
 const v1 = await load(v1Stem, []);
@@ -62,29 +63,39 @@ function disclosed(item, kind) {
   return record;
 }
 
-async function verifyTip(id, snapshot) {
+async function verifyTip(source, archive, snapshot) {
   // Rechain may defer publication during writing bursts. Let its Reactor timer run.
   await pic.advanceTime(1001);
   for (let i = 0; i < 6; i++) await pic.tick();
-  const proof = ok(await call(id, v1.wire.get_tip_certificate)).some;
-  const rootKey = await pic.getPubKey(await pic.getCanisterSubnetId(id));
-  const certificate = await Certificate.create({certificate: proof.certificate, rootKey: Uint8Array.from(rootKey),
-    principal: {canisterId: id}, disableTimeVerification: true});
-  const tree = Cbor.decode(proof.hash_tree);
-  const root = lookupResultToBuffer(certificate.lookup_path(['canister', id.toUint8Array(), 'certified_data']));
-  assert.ok(root);
-  assert.deepEqual(Buffer.from(await reconstruct(tree)), Buffer.from(root));
-  const tipPath = label => ['rechain', 'chains', Uint8Array.of(0), label];
-  const leaf = label => Buffer.from(lookupResultToBuffer(lookup_path(tipPath(label), tree)));
+  const proof = ok(await call(source, v1.wire.get_tip_certificate)).some;
+  await verifyTipCertificate(pic, source, proof);
+  assert.equal(proof.tips.length, 1);
   const [tip] = proof.tips;
-  const index = snapshot.next_block - 1n;
   assert.equal(tip.chain, 0);
   assert.equal(tip.tip.tag, 'Tip');
-  assert.equal(tip.tip.value.index, index);
-  assert.deepEqual(leaf('state'), Buffer.of(2));
-  assert.deepEqual(leaf('last_block_index'), Buffer.of(Number(index))); // fixture is capped at 16 records
-  assert.deepEqual(leaf('last_block_hash'), Buffer.from(tip.tip.value.hash));
-  assert.deepEqual(leaf('last_block_hash'), Buffer.from(snapshot.last_hash.some));
+  assert.equal(tip.tip.value.index, snapshot.next_block - 1n);
+  const certifiedHash = Uint8Array.from(tip.tip.value.hash);
+  assert.deepEqual(certifiedHash, Uint8Array.from(snapshot.last_hash.some));
+
+  // Check the original bytes on both sides of the fixture's archive boundary.
+  const prefix = await range(archive, 0n, 4n);
+  const suffix = await range(source, 4n, snapshot.next_block - 4n);
+  const blocks = [...prefix.blocks, ...suffix.blocks];
+  assert.equal(prefix.blocks.length, 4);
+  assert.equal(BigInt(blocks.length), snapshot.next_block);
+  let parent = null;
+  for (const [offset, {id, block}] of blocks.entries()) {
+    const {context} = block.header;
+    assert.equal(id, BigInt(offset));
+    assert.equal(context.index, id);
+    assert.equal(context.chain, tip.chain);
+    assert.deepEqual(Uint8Array.from(context.source), source.toUint8Array());
+    assert.deepEqual(context.phash === null ? null : Uint8Array.from(context.phash.some), parent);
+    assert.equal(block.disclosure.tag, 'Original');
+    parent = hashV3Block(block, v1.encodeHeader);
+  }
+  assert.deepEqual(parent, certifiedHash);
+  return proof;
 }
 
 try {
@@ -138,6 +149,8 @@ try {
   assert.equal(ok(await call(oldIndexer, v1.wire.scan, 1)).next_block, 3n);
   const beforeUnknown = ok(await call(oldIndexer, v1.wire.snapshot));
   ok(await call(archive, v1.wire.corrupt_archive, true));
+  const servedNote = (await range(archive, 3n, 1n)).blocks[0];
+  assert.throws(() => hashV3Block(servedNote.block, v1.encodeHeader), /body\/opening commitment mismatch/);
   const corrupted = await call(oldIndexer, v1.wire.scan, 4);
   assert.match(corrupted.err, /InvalidRecord \{ id: 3/);
   assert.deepEqual(ok(await call(oldIndexer, v1.wire.snapshot)), beforeUnknown);
@@ -152,8 +165,8 @@ try {
   ]);
   const old = snapshots.old = ok(await call(oldIndexer, v1.wire.snapshot));
   assert.equal(old.active_permits, 0);
-  await verifyTip(source, old);
-  pass('The still-installed V1 indexer refused a tampered unknown note, then verified the intact note and reached the signed tip.');
+  await verifyTip(source, archive, old);
+  pass('The V1 indexer and generated client refused the tampered unknown note and verified the intact history to the signed tip.');
 
   assert.equal(ok(await call(source, v2.wire.publish_fee, 7n)), 5n);
   assert.match((await call(oldIndexer, v1.wire.scan, 4)).err, /^unsupported required action 2$/);
@@ -166,7 +179,7 @@ try {
   ]);
   const current = snapshots.current = ok(await call(newIndexer, v2.wire.snapshot));
   assert.equal(current.active_permits, 0);
-  await verifyTip(source, current);
+  const proof = await verifyTip(source, archive, current);
   pass('V1 stopped at an unknown required fee. A new V2 projection replayed the full history and recorded both new kinds.');
 
   assert.equal(ok(await call(source, v1.wire.publish_transfer, {amount: 600n})), 6n);
@@ -175,9 +188,20 @@ try {
   assert.deepEqual(ok(await call(newIndexer, v2.wire.snapshot)), current);
   pass('A committed malformed known action refused the whole batch before projecting its valid leading transfer.');
 
+  const changedTip = structuredClone(proof);
+  changedTip.tips[0].tip.value.hash[0] ^= 1;
+  await assert.rejects(() => verifyTipCertificate(pic, source, changedTip));
+  const changedWitness = structuredClone(proof);
+  changedWitness.hash_tree[changedWitness.hash_tree.length - 1] ^= 1;
+  await assert.rejects(() => verifyTipCertificate(pic, source, changedWitness));
+  await pic.advanceTime(6 * 60 * 1000);
+  await assert.rejects(() => verifyTipCertificate(pic, source, proof), /signed more than 5 minutes in the past/);
+  pass('Certificate verification rejected an altered tip, an altered witness, and a stale proof.');
+
   await writeFile(join(output, 'result.json'), json({status: 'PASS', checks, snapshots,
     artifacts: {v1: v1.evidence, v2: v2.evidence}, server_sha256: sha(await readFile(binary)),
-    runner_sha256: sha(await readFile(new URL(import.meta.url)))}));
+    runner_sha256: sha(await readFile(new URL(import.meta.url))),
+    verifier_sha256: sha(await readFile(new URL('./rechain-verification.mjs', import.meta.url)))}));
 } catch (error) {
   await writeFile(join(output, 'failure.json'), json({status: 'FAIL', checks, snapshots, error: String(error)}));
   throw error;

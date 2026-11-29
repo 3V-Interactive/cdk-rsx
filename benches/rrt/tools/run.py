@@ -117,6 +117,7 @@ def main():
         for path in (source / directory).glob("*.mjs"):
             pinned[str(path)] = digest(path)
     for relative in ("tests/pocketic/reactor-wire.mjs",
+                     "tests/pocketic/rechain-verification.mjs",
                      "benches/rrt/package.json",
                      "benches/rrt/package-lock.json",
                      "benches/rrt/tools/audit.mjs", "tests/pocketic/session.mjs",

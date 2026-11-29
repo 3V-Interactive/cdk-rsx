@@ -7,7 +7,8 @@ import {resolve} from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 import {flagValue, instructionBudget, checkWasm, reserveResults, selectBlockVerifier} from '../support/run-io.mjs';
 import {Principal} from '@icp-sdk/core/principal';
-import {getBlocks, getTipCertificate, hashBlock, verifyTipCertificate} from '../support/rechain-client.mjs';
+import {getBlocks, getTipCertificate, hashBlock} from '../support/rechain-client.mjs';
+import {verifyTipCertificate} from '../../../tests/pocketic/rechain-verification.mjs';
 import {group, options, states, drained, json, owner, canisterLogs, kinds, heavyKinds, receiptTimes, latencySummary} from './support.mjs';
 import {load, expectedWork} from './load.mjs';
 import {report} from './report.mjs';
@@ -98,6 +99,7 @@ for (const url of [...['../../../tests/pocketic/native-memory-trace.mjs',
   '../../../tests/pocketic/verify-build.mjs',
   '../../../tests/pocketic/package.json',
   '../../../tests/pocketic/package-lock.json',
+  '../../../tests/pocketic/rechain-verification.mjs',
   '../support/run-io.mjs', '../support/harness.mjs', '../support/rechain-client.mjs', '../support/tripwire-client.mjs',
   '../../../tests/pocketic/resources.mjs',
   '../../../tests/pocketic/session.mjs',

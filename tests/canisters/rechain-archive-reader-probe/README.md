@@ -35,7 +35,11 @@ The V1 codec reads the old core of a new transfer with a present memo.
 The V2 codec reads a historical transfer with the memo absent. A V2
 indexer replays all records, including the new actions. The generated
 codecs also decode and re-encode the original Rust-produced bytes for the
-fixed record envelope and the evolving transfer body.
+fixed record envelope and the evolving transfer body. The original generated
+client's header codec feeds independent JavaScript BLAKE3 verification from
+the archive through the source's signed tip. The host verifies freshness with
+the replica clock and rejects a changed tip, a changed witness, and a stale
+certificate.
 
 The runner also checks tampered archive bytes, an unknown economic action
 that the V1 projection refuses, and a malformed known payload that prevents

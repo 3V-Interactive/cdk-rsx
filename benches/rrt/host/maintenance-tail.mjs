@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {states, drained, canisterLogs} from './support.mjs';
-import {getBlocks, getTipCertificate, hashBlock, verifyTipCertificate} from '../support/rechain-client.mjs';
+import {getBlocks, getTipCertificate, hashBlock} from '../support/rechain-client.mjs';
+import {verifyTipCertificate} from '../../../tests/pocketic/rechain-verification.mjs';
 import {instructions} from './runtime-metrics.mjs';
 
 const workflows = ['local', 'parallel', 'sequence', 'scheduled', 'child', 'fanout', 'relay'];
