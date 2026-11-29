@@ -242,6 +242,12 @@ owning method context. Wire decoding is a separate operation on the owned
 response. An oversized or undecodable successful response does not prove the
 remote effect failed.
 
+Reactor applies its ACK and continuation frame limits at the
+[outbound call sites](../cdk-rsx/crates/cdk-rsx-reactor/src/ic.rs), before the
+callback can copy the reply into Wasm memory. A successful peer reply that
+exceeds its ACK limit retires the physical delivery reservation. Reactor still
+needs a valid ACK before it can acknowledge the delivered frames.
+
 For a small bounded reply, `Call::into_future_with_response_buffer::<CAPACITY>()`
 keeps owned response bytes inline in the call state. Its compile-time capacity
 is at most 2 KiB and supplies an additional pre-copy byte limit. The state keeps

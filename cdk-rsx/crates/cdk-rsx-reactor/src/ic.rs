@@ -413,7 +413,8 @@ impl Controller {
         while full && !dispatch::is_paused() {
             let bytes = encode_turn_request();
             let call = cdk_rsx::call::Call::bounded_wait(self.runtime.canister, "reactor_turn")
-                .with_raw_args(&bytes);
+                .with_raw_args(&bytes)
+                .with_response_limits(crate::wire::TURN_LIMITS);
             full = match call.await {
                 Ok(response) => decode_turn_response(&response.into_bytes()),
                 Err(_) => false,
@@ -496,10 +497,10 @@ impl Driver for TransportDriver {
                             "reactor_receive",
                         )
                         .change_timeout(exchange.timeout_millis.div_ceil(1000))
-                        .take_raw_args(packet);
+                        .take_raw_args(packet)
+                        .with_response_limits(crate::wire::ACK_LIMITS);
                         #[cfg(feature = "tripwire")]
                         let result = call
-                            .with_response_limits(crate::wire::ACK_LIMITS)
                             .into_future_with_response_buffer::<{
                                 crate::tripwire::AckPacket::FIXED_LEN
                                     + 3 * (1 + std::mem::size_of::<u64>())
