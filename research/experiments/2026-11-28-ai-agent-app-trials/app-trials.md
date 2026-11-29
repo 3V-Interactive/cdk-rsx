@@ -116,6 +116,14 @@ Cargo archives outside Git. The trials covered the ordinary and large Wire
 profiles, original clients across KEEP, and the controller dispatch switch.
 [Wave 5 reports](wave-5/overview.md)
 
+## Wave 6 packaged SDK application trials
+
+Six fresh agents built from the 61-archive staging replay of the SDK after
+the release and lifecycle cleanup. The wave covers optimized crypto,
+Minima cursor retention, mixed-engine conversion, pending Takt definitions,
+Rechain projections and standalone Reactor delivery.
+[Wave 6 results and package identities](wave-6/overview.md)
+
 ## Source baseline
 
 Inspected 28 November 2026 at unified repository commit
