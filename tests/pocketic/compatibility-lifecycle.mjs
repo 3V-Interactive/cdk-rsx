@@ -2,7 +2,6 @@
 import assert from 'node:assert/strict';
 import {readFile, writeFile, mkdir} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
-import {gzipSync} from 'node:zlib';
 import {dirname, resolve} from 'node:path';
 import {tmpdir} from 'node:os';
 import {Principal} from '@icp-sdk/core/principal';
@@ -58,12 +57,12 @@ try {
   const {pic} = session;
   const call = (id, entry, name, ...args) => callGenerated(pic, id, controller, entry.wire[name], args);
   const stableImage = async id => Buffer.from(await pic.getStableMemory(id));
-  const upgrade = (id, entry) => pic.upgradeCanister({canisterId: id, sender: controller, wasm: gzipSync(entry.wasm),
+  const upgrade = (id, entry) => pic.upgradeCanister({canisterId: id, sender: controller, wasm: entry.wasm,
     arg: entry.constructor.encode([null]),
     upgradeModeOptions: {skip_pre_upgrade: [], wasm_memory_persistence: [{keep: null}]}});
   async function populate(entry) {
     const id = await pic.createCanister({sender: controller, controllers: [controller], cycles: 100_000_000_000_000n});
-    await pic.installCode({canisterId: id, sender: controller, wasm: gzipSync(entry.wasm), arg: entry.constructor.encode([null])});
+    await pic.installCode({canisterId: id, sender: controller, wasm: entry.wasm, arg: entry.constructor.encode([null])});
     await call(id, entry, 'seed', 256);
     return id;
   }
