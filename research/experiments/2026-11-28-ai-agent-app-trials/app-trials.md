@@ -142,6 +142,14 @@ local replay. The follow-up records a packaged host clock defect and gaps
 in the distribution of multi-image examples.
 [Wave 8 reports and findings](wave-8/overview.md)
 
+## Wave 9 varied packaged app rehearsals
+
+Fresh apps exercise retained graph adjacency, Minima Rateless IBLT, composed
+certification, Hylix archives with checked LZ4, Takt cold workflow evolution,
+and packaged RSA-PSS verification. The reports record installed controls,
+original-client KEEP, and what the packaged skills and guides supplied.
+[Wave 9 reports and findings](wave-9/overview.md)
+
 ## Source baseline
 
 Inspected 28 November 2026 at unified repository commit
