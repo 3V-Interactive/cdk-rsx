@@ -23,6 +23,13 @@ type Alarm = (u64, u64);
 type Wake = ServiceRc<dyn for<'s> Fn(&Scope<'s>, Address)>;
 pub(crate) const BATCH_BASE_BYTES: u64 = 256;
 
+/// A workflow-owned address whose first reply is still in Reactor's inbox.
+pub struct QueuedReply {
+    pub address: Address,
+    pub producer: Principal,
+    pub route: String,
+}
+
 /// Byte ownership accepted at a transport ingress. Saved retained owners are
 /// cloned/moved directly; transient DTOs are copied once into the retained domain.
 pub trait IntoBytes {
@@ -386,17 +393,25 @@ impl Runtime {
         drop((leases, watches));
         Ok(())
     }
+    pub(crate) fn clear_watches(&self) {
+        let watches = std::mem::take(&mut *self.watches.borrow_mut());
+        drop(watches);
+    }
     pub(crate) fn add_lease(&self, kind: TransportKind, lease: Lease) {
         self.leases.borrow_mut()[kind as usize] = Some(lease);
     }
 }
 impl<A: Access> RuntimeView<'_, A> {
-    pub(crate) fn assert_reader_upgrade_ready(&self) -> Result<()> {
-        let saved = self.indexes.borrow();
-        if !saved.in_flight.is_empty()
+    fn has_outbound_or_event_work(saved: &Indexes) -> bool {
+        !saved.in_flight.is_empty()
             || saved.outgoing != 0
             || saved.subscriptions != 0
             || saved.recipients != 0
+    }
+
+    pub(crate) fn assert_reader_upgrade_ready(&self) -> Result<()> {
+        let saved = self.indexes.borrow();
+        if Self::has_outbound_or_event_work(&saved)
             || saved.ready.iter().any(|queue| !queue.is_empty())
             || saved.delayed.iter().any(|queue| !queue.is_empty())
             || !self.watches.borrow().is_empty()
@@ -410,11 +425,8 @@ impl<A: Access> RuntimeView<'_, A> {
 
     pub fn assert_drained(&self) -> Result<()> {
         let saved = self.indexes.borrow();
-        if !saved.in_flight.is_empty()
+        if Self::has_outbound_or_event_work(&saved)
             || saved.incoming != 0
-            || saved.outgoing != 0
-            || saved.subscriptions != 0
-            || saved.recipients != 0
             || !self.watches.borrow().is_empty()
         {
             return Err(Error::InvalidInput(
@@ -642,6 +654,77 @@ impl Reactor {
     }
 }
 impl<A: Access> ReactorView<'_, A> {
+    /// Check a paused controller's inbox against the composing owner's exact
+    /// saved addresses. Every completion must still be awaiting its one reply.
+    /// The caller separately proves workflow identity and callback quiescence.
+    pub fn check_queued_reply_upgrade(&self, replies: &[QueuedReply]) -> Result<()> {
+        let watches = self.runtime.watches.borrow();
+        if watches.len() != replies.len()
+            || replies.iter().any(|reply| !watches.contains_key(&reply.address.id))
+        {
+            return Err(Error::InvalidInput("queued-reply KEEP has unmatched watches"));
+        }
+        self.check_queued_replies(replies.iter())
+    }
+
+    fn check_queued_replies<'a>(&self, replies: impl Iterator<Item = &'a QueuedReply>) -> Result<()> {
+        let state = self.state.borrow();
+        let indexes = self.runtime.indexes.borrow();
+        if RuntimeView::<A>::has_outbound_or_event_work(&indexes) {
+            return Err(Error::InvalidInput("Reactor has outstanding outbound or event work"));
+        }
+        let mut awaiting = TransientMap::new();
+        for reply in replies {
+            let completion = state.completions.get(&reply.address.id);
+            if reply.address.canister != self.runtime.canister
+                || !completion.is_some_and(|c| {
+                    c.kind == CompletionKind::Response
+                        && c.producer == reply.producer
+                        && c.route.as_ref().is_some_and(|route| route.as_str() == reply.route)
+                        && c.value.is_none()
+                        && !c.fenced
+                })
+                || awaiting.insert(reply.address.id, reply).is_some()
+            {
+                return Err(Error::InvalidInput("queued-reply KEEP has unmatched completion owners"));
+            }
+        }
+        if state.active_calls != 0
+            || !state.publications.is_empty()
+            || !state.topics.is_empty()
+            || state.completions.len() != awaiting.len()
+            || indexes.incoming != awaiting.len() as u64
+        {
+            return Err(Error::InvalidInput("queued-reply KEEP requires one inbox reply per address"));
+        }
+        for (peer, state) in state.peers.iter() {
+            for (lane, queue) in state.lanes.iter().enumerate() {
+                for (_, entry) in queue.incoming.iter() {
+                    let SharedPayload::Response {
+                        id,
+                        route,
+                        outcome: SharedOutcome::Reply(_),
+                    } = &entry.frame.payload else {
+                        return Err(Error::InvalidInput("queued-reply KEEP has unrelated inbox work"));
+                    };
+                    if lane != Priority::Control.rank()
+                        || entry.blocked
+                        || entry.frame.required_reader > self.runtime.reader_version
+                        || !awaiting.remove(id).is_some_and(|reply| {
+                            reply.producer == peer.0 && route.as_str() == reply.route
+                        })
+                    {
+                        return Err(Error::InvalidInput("queued-reply KEEP has an unmatched inbox reply"));
+                    }
+                }
+            }
+        }
+        if !awaiting.is_empty() {
+            return Err(Error::InvalidInput("queued-reply KEEP has missing inbox replies"));
+        }
+        Ok(())
+    }
+
     /// Opt-in cold KEEP boundary for frames retained by an older reader.
     /// The host must separately drain business work. Addressed results, outgoing
     /// work, subscriptions and physical calls still require full drain.
@@ -1132,6 +1215,18 @@ impl ReactorView<'_, Scope<'_>> {
             .insert(address.id, wake.clone());
         if ready {
             wake(self.state.memory.scope(), address);
+        }
+        Ok(())
+    }
+    /// Rebind all owners after restore and before starting the IC controller.
+    /// Reply processing keeps the original Reactor inbox order.
+    pub fn restore_queued_reply_watches(&self, replies: Vec<(QueuedReply, Wake)>) -> Result<()> {
+        if !self.runtime.watches.borrow().is_empty() {
+            return Err(Error::InvalidInput("queued-reply KEEP watches are already bound"));
+        }
+        self.check_queued_replies(replies.iter().map(|(reply, _)| reply))?;
+        for (reply, wake) in replies {
+            self.watch(reply.address, wake)?;
         }
         Ok(())
     }

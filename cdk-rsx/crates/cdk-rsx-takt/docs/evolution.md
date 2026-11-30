@@ -50,13 +50,38 @@ are transient. The root's callback and work checks still apply, including when
 a timeout or dropped waiter leaves a callback pending.
 [Dispatch pause](../../cdk-rsx/docs/dispatch.md)
 
-Attempted requests awaiting retry, unresolved response or event addresses, and
-uncertain effects still need a separate supported boundary. Reactor's
-future-reader profile retains eligible inbox frames for a newer transport
-reader. Restoring addressed Takt work would require rebuilding watches and
-ready notifications from retained task identities and validating the matching
-transport state before teardown. Keep original retry bytes and attempt
-identities through any such restore.
+### Keep a queued Reactor reply
+
+A root can opt into KEEP at the point where its shared Reactor has already
+accepted a reply for every outstanding Takt call. Each call must be a
+first attempt with an unchanged definition and the original saved request,
+address and deadline. Reactor must hold one matching response frame per
+address. Its sender, route and address must match the saved request and
+completion. All physical callbacks must retire.
+
+Keep those completion watches owned by the Takt driver. A Reactor watch can
+replace a callback at the same address, so application code using this
+checkpoint must leave the driver as the sole watch owner.
+
+Use `Runtime::check_queued_reply_upgrade` from the root check and
+`Runtime::suspend_queued_reply_work` from shutdown. The latter rechecks the
+boundary and detaches both the Reactor IC controller and the Takt drivers.
+Keep the scheduler and other owners' shutdown checks. On restore, attach all
+original definitions, call `Runtime::restore_queued_reply_work` in a write
+scope, then start the Reactor IC controller. Restore rebuilds the transient
+watches. Reactor consumes the retained frames in their saved order and Takt
+applies its normal deadline and reply mapping. A response can still require
+application-level reconciliation. Ship the policy in the installed baseline
+whose replies you plan to keep.
+
+This checkpoint refuses requests still waiting for a reply, already-deposited
+completions, retries, unresolved events, tasks already marked uncertain, and
+unrelated transport work. It uses a single shared Reactor with unchanged
+readable frames. Reactor's future-reader profile is a separate upgrade
+boundary.
+[Takt lifecycle](../src/runtime.rs) ·
+[Installed Chat lifecycle](../../../../tests/pocketic/rrt-chat/run.mjs) ·
+[Reactor reader evolution](../../cdk-rsx-reactor/README.md#author-bounded-replies-and-events)
 
 ## Convert selected executions
 

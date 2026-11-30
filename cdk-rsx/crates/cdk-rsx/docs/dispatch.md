@@ -36,8 +36,11 @@ Use Takt's exact-definition KEEP contract to retain supported executions.
 Reactor can store inbound frames during the pause. In a workflow coordinated
 through Reactor, a peer reply can be waiting in the old image with both SDK
 callback counts at zero. The installed root still checks admitted transport
-state. For a root that requires drained addressed work, resume dispatch and
-settle that work before retrying KEEP.
+state. A root that opts into Takt's queued-reply KEEP can preserve a matching
+reply in Reactor's accepted inbox and let the original workflow claim it after
+restore. For a root that requires drained addressed work, resume dispatch and
+settle that work before retrying KEEP. Follow the boundary implemented in the
+installed image.
 [Takt evolution](../../cdk-rsx-takt/docs/evolution.md) ·
 [Reactor upgrade guidance](../../cdk-rsx-reactor/README.md#author-bounded-replies-and-events) ·
 [Installed coordinated reply rehearsal](../../../../tests/canisters/rrt-chat/README.md#run-the-packaged-example)

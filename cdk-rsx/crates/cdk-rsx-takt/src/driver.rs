@@ -3,7 +3,7 @@
 use crate::Result;
 use crate::{CallTicket, HandlerFuture, Key, Runtime};
 use cdk_rsx_reactor::{
-    Address, WorkPriority,
+    Address, QueuedReply, Reactor, WorkPriority,
     scheduler::{Lease, Readiness, Step},
 };
 use cdk_rsx_store::{ReadScope, Scope, Store};
@@ -20,6 +20,17 @@ pub struct Target {
     pub address: Address,
 }
 pub type Wake = Rc<dyn Fn(Target)>;
+pub(crate) type PendingReply = (Target, QueuedReply);
+pub(crate) type ReplyUpgrade<'a> = (&'a Reactor, &'a mut Vec<PendingReply>);
+
+pub(crate) fn reactor_wake(
+    wake: Wake,
+    key: Key,
+    attempt: u32,
+) -> Rc<dyn for<'s> Fn(&Scope<'s>, Address)> {
+    Rc::new(move |_, address| wake(Target { key, attempt, address }))
+}
+
 /// Infrastructure callbacks bind an engine to its immutable graph definition.
 pub trait Host: 'static {
     fn namespace(&self) -> u64;
@@ -33,6 +44,15 @@ pub trait Host: 'static {
         Err(crate::Error::InvalidInput(
             "driver has no local-work upgrade contract",
         ))
+    }
+    #[doc(hidden)]
+    fn queued_reply_upgrade(
+        &self,
+        scope: &ReadScope<'_>,
+        _reactor: &Reactor,
+        _replies: &mut Vec<(Target, QueuedReply)>,
+    ) -> Result<u32> {
+        self.local_upgrade(scope)
     }
     fn readiness(&self, scope: &ReadScope<'_>, now: u64) -> Readiness<WorkPriority>;
     fn step(
@@ -126,14 +146,17 @@ impl Drop for NativeGuard {
     }
 }
 impl Driver {
-    fn local_upgrade(&self, scope: &ReadScope<'_>) -> Result<u32> {
+    fn local_upgrade(&self, scope: &ReadScope<'_>, upgrade: Option<ReplyUpgrade<'_>>) -> Result<u32> {
         let incoming = self.incoming.borrow();
         if !incoming.0.is_empty() || !incoming.1.is_empty() {
             return Err(crate::Error::InvalidInput(
                 "local-work KEEP has addressed completions",
             ));
         }
-        self.host.local_upgrade(scope)
+        match upgrade {
+            Some((reactor, replies)) => self.host.queued_reply_upgrade(scope, reactor, replies),
+            None => self.host.local_upgrade(scope),
+        }
     }
     fn wake(&self) -> Wake {
         let weak = self.weak.borrow().clone();
@@ -256,15 +279,15 @@ pub fn start(
     let s = d.clone();
     let local = Rc::downgrade(&d);
     let lease = runtime
-        .register(
+        .register_driver(
             namespace,
             move |scope, now| r.readiness(scope, now),
             move |scope, now| s.step(scope, now),
-            move |scope| {
+            move |scope, upgrade| {
                 local
                     .upgrade()
                     .ok_or(crate::Error::InvalidInput("local-work driver is detached"))?
-                    .local_upgrade(scope)
+                    .local_upgrade(scope, upgrade)
             },
         )
         .inspect_err(|_| runtime.unbind_coordinated(namespace, &wake))?;
@@ -404,6 +427,15 @@ struct WorkflowHost<F: crate::DefinitionFactory> {
     reactor: Rc<cdk_rsx_reactor::Reactor>,
     send_error: fn(cdk_rsx_reactor::wire::SendError) -> F::Error,
 }
+impl<F: crate::DefinitionFactory + 'static> WorkflowHost<F> {
+    fn upgrade_signature(&self) -> Result<Option<[u8; 32]>> {
+        if <F::View<'_, '_> as crate::Definition>::LOCAL_UPGRADE_SOURCE.is_some() {
+            self.engine.bind_definition::<F::View<'_, '_>>()
+        } else {
+            Ok(None)
+        }
+    }
+}
 impl<F: crate::DefinitionFactory + 'static> Host for WorkflowHost<F> {
     fn namespace(&self) -> u64 {
         self.engine.namespace().expect("workflow namespace")
@@ -415,14 +447,24 @@ impl<F: crate::DefinitionFactory + 'static> Host for WorkflowHost<F> {
     }
     fn local_upgrade(&self, scope: &ReadScope<'_>) -> Result<u32> {
         self.reactor.view(scope).assert_drained()?;
-        let signature = if <F::View<'_, '_> as crate::Definition>::LOCAL_UPGRADE_SOURCE.is_some() {
-            self.engine.bind_definition::<F::View<'_, '_>>()?
-        } else {
-            None
-        };
         self.engine
             .view(scope)
-            .local_upgrade(<F::View<'_, '_> as crate::Definition>::VERSION, signature)
+            .local_upgrade(<F::View<'_, '_> as crate::Definition>::VERSION, self.upgrade_signature()?)
+    }
+    fn queued_reply_upgrade(
+        &self,
+        scope: &ReadScope<'_>,
+        reactor: &Reactor,
+        replies: &mut Vec<(Target, QueuedReply)>,
+    ) -> Result<u32> {
+        if !std::ptr::eq(self.reactor.as_ref(), reactor) {
+            return Err(crate::Error::InvalidInput("queued-reply KEEP uses another Reactor binding"));
+        }
+        self.engine.view(scope).pending_upgrade(
+            <F::View<'_, '_> as crate::Definition>::VERSION,
+            self.upgrade_signature()?,
+            Some(replies),
+        )
     }
     fn readiness(&self, access: &ReadScope<'_>, now: u64) -> Readiness<WorkPriority> {
         cdk_rsx_reactor::profile::scoped(
@@ -461,13 +503,7 @@ impl<F: crate::DefinitionFactory + 'static> Host for WorkflowHost<F> {
                                 engine.launch_reactor(
                                     &self.reactor.view(access),
                                     &ticket,
-                                    Rc::new(move |_, address| {
-                                        wake(Target {
-                                            key,
-                                            attempt,
-                                            address,
-                                        })
-                                    }),
+                                    reactor_wake(wake, key, attempt),
                                     self.send_error,
                                     now,
                                 )?;
