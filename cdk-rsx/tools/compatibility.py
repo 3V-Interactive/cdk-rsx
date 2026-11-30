@@ -113,7 +113,8 @@ def verified_sdk_packages(metadata, tool_metadata, sdk, cargo_home, archives=Non
         manifest = Path(package["manifest_path"])
         directory = manifest.resolve(strict=True).parent
         if manifest != directory / "Cargo.toml":
-            raise ValueError(f"SDK package manifest is not canonical: {manifest}")
+            raise ValueError(f"SDK package manifest is not canonical: {manifest}. "
+                             "Use a physical copy of the verified archive sources for the Cargo directory source.")
         owned = verify_package_source(directory, archive.resolve())
         scope = names[name][1]
         roots[str(directory)] = scope

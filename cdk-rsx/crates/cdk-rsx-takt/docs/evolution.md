@@ -66,11 +66,13 @@ checkpoint must leave the driver as the sole watch owner.
 Use `Runtime::check_queued_reply_upgrade` from the root check and
 `Runtime::suspend_queued_reply_work` from shutdown. The latter rechecks the
 boundary and detaches both the Reactor IC controller and the Takt drivers.
-Keep the scheduler and other owners' shutdown checks. On restore, attach all
-original definitions, call `Runtime::restore_queued_reply_work` in a write
-scope, then start the Reactor IC controller. Restore rebuilds the transient
-watches. Reactor consumes the retained frames in their saved order and Takt
-applies its normal deadline and reply mapping. A response can still require
+Keep the scheduler and other owners' shutdown checks. On restore, register
+every supported driver on the same Takt runtime and Reactor. If both V1 and
+V2 can own pending work, register both at their retained namespaces. Call
+`Runtime::restore_queued_reply_work` once in a write scope after registration,
+then start the Reactor IC controller. Reactor consumes the retained frames
+in their saved order and Takt applies its normal deadline and reply mapping.
+A response can still require
 application-level reconciliation. Ship the policy in the installed baseline
 whose replies you plan to keep.
 
@@ -78,9 +80,10 @@ This checkpoint refuses requests still waiting for a reply, already-deposited
 completions, retries, unresolved events, tasks already marked uncertain, and
 unrelated transport work. It uses a single shared Reactor with unchanged
 readable frames. Reactor's future-reader profile is a separate upgrade
-boundary.
+boundary. In the tools bundle, open `examples/rrt-chat/README.md` for the
+queued-reply and rollback commands.
 [Takt lifecycle](../src/runtime.rs) ·
-[Installed Chat lifecycle](../../../../tests/pocketic/rrt-chat/run.mjs) ·
+[Installed Chat lifecycle](../../../../tests/canisters/rrt-chat/README.md#rehearse-keep-with-a-queued-reply) ·
 [Reactor reader evolution](../../cdk-rsx-reactor/README.md#author-bounded-replies-and-events)
 
 ## Convert selected executions

@@ -5,7 +5,7 @@ import {readFile, writeFile, mkdir} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {gzipSync} from 'node:zlib';
 import {resolve} from 'node:path';
-import {createSession} from '../../../tests/pocketic/session.mjs';
+import {createBenchmarkSession} from '../host/session.mjs';
 import {group, states, enqueueRoots, heavyKinds, json} from '../host/support.mjs';
 import {readRawTrace} from '../../../tests/pocketic/native-memory-trace.mjs';
 
@@ -35,7 +35,7 @@ const stringify = value => JSON.stringify(value, json, 2) + '\n';
 await mkdir(output, {recursive: true});
 const write = (name, value) => writeFile(`${output}/${name}`, stringify(value));
 const started = Date.now();
-const session = await createSession({stateDirectory: new URL('../tmp/pocketic-state/', import.meta.url), binary, subnets: 1, processingTimeoutMs: 900_000});
+const session = await createBenchmarkSession({stateDirectory: new URL('../tmp/pocketic-state/', import.meta.url), binary, subnets: 1, processingTimeoutMs: 900_000});
 const pic = session.pic;
 const instanceId = Number(pic.client.instancePath.split('/').at(-1));
 const receipt = {mode, started: new Date().toISOString(), instanceId,

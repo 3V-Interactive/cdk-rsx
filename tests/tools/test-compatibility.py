@@ -230,6 +230,13 @@ checksum = "{self.checksum}"
         with self.assertRaisesRegex(ValueError, "source contains a symlink"):
             self.verify()
 
+    def test_symlinked_package_directory_explains_how_to_recover(self):
+        linked = self.root / "linked-package"
+        linked.symlink_to(self.release, target_is_directory=True)
+        self.package["manifest_path"] = str(linked / "Cargo.toml")
+        with self.assertRaisesRegex(ValueError, "Use a physical copy of the verified archive sources"):
+            self.verify()
+
 
 class SourcePaths(unittest.TestCase):
     def remappings(self, root, metadata):

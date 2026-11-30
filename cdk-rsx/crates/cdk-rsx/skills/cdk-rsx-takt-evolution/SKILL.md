@@ -10,8 +10,8 @@ Use the package's `manifest_path` from `cargo metadata --locked --format-version
 or the corresponding crate in the SDK release bundle.
 For a runnable generated workflow and pending-work KEEP, see
 `examples/takt-pending/README.md` in the tools bundle. For addressed Reactor
-calls, use **Keep a queued Reactor reply** in the evolution guide to choose
-the KEEP boundary.
+calls, use **Keep a queued Reactor reply** in the evolution guide and the
+queued-reply rehearsal in `examples/rrt-chat/README.md`.
 
 Confirm the app phase using the app evolution workflow. Inspect each saved
 execution's definition, task, wait or address. Choose which existing

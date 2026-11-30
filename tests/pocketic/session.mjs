@@ -4,7 +4,6 @@ import {once} from 'node:events';
 import {createReadStream} from 'node:fs';
 import {mkdtemp, readFile, rm, mkdir} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
-import assert from 'node:assert/strict';
 import {join, resolve} from 'node:path';
 import {setTimeout as delay} from 'node:timers/promises';
 import {PocketIc} from '@dfinity/pic';
@@ -141,12 +140,6 @@ export async function createSession({binary, subnets = 8, processingTimeoutMs = 
 
 function configureSession(pic, shutdown, diagnostics, observeTick) {
   installSingleSubmissionTick(pic, observeTick);
-  const getTime = pic.getTime.bind(pic);
-  pic.getTime = async () => {
-    const raw = await getTime(), millis = Math.round(raw);
-    assert.ok(Math.abs(raw - millis) < 0.001, 'Unexpected nonintegral benchmark clock');
-    return millis;
-  };
   // Unsupported scheduler profiling stays absent; heap tracing is independent.
   let profileSupported = true;
   const profile = async () => {

@@ -30,6 +30,11 @@ node "$host/rechain-archive-reader.mjs" "$v1" "$POCKET_IC_BIN" "$run/archive-res
 
 For mixed-version history, keep the original artifact and generated client.
 Build the `evolution-v2` candidate from the same application directory.
+The feature switch keeps the application source files in place. When you edit
+the source of your own app between builds, load the original client in your
+rehearsal with the saved manifest hash and frozen V1 source directory. Use
+the live-source loader for the current candidate.
+[Verify a frozen app and build the candidate](../../../cdk-rsx/crates/cdk-rsx/docs/consumer.md#build-a-supported-keep-candidate)
 
 ```sh
 python3 "$sdk/tools/build-app.py" --manifest-path "$run/app/Cargo.toml" \
