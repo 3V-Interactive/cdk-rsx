@@ -12,7 +12,7 @@ rust-version.workspace = true
 proc-macro = true
 
 [dependencies]
-cdk-rsx-const-sha256 = { version = "=0.1.0", path = "../cdk-rsx-const-sha256" }
+cdk-rsx-compat = { version = "=0.1.0", path = "../cdk-rsx-compat", features = ["proc-macro"] }
 proc-macro2 = "1"
 quote = "1"
 syn = { version = "2", features = ["full", "visit-mut"] }

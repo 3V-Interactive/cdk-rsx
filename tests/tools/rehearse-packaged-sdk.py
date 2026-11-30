@@ -464,7 +464,8 @@ def rehearse(output, pocket_ic, mixed_ashroot=False, orchestration=False, stage_
         return
     artifact = output / "artifacts"
     run(sys.executable, sdk / "tools/build-app.py", "--manifest-path", app / "Cargo.toml",
-        "--name", artifact_name, "--out-dir", artifact, "--offline", "--locked", *features,
+        "--name", artifact_name, "--out-dir", artifact, "--offline", "--locked",
+        "--compatibility-package-archives", output / "package-target/package", *features,
         cwd=app, env=env)
     if mixed_ashroot:
         results = ROOT / "tests/tmp"

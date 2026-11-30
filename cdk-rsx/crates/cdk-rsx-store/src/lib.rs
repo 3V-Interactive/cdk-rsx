@@ -391,9 +391,10 @@ macro_rules! module_children {
 mod tests;
 
 pub const MODULE_POLICY: [u8; 32] = cdk_rsx_memory_abi::semantic_contract(
-    "cdk-rsx-store-module-policy-v2",
-    cdk_rsx_store_derive::__memory_policy_sources!(),
+    "cdk-rsx-store-module-policy-v3",
+    &[],
     &[
+        cdk_rsx_store_derive::__package_policy!(),
         cdk_rsx_source_policy::source_policy!(
             "../Cargo.toml",
             "lib.rs",

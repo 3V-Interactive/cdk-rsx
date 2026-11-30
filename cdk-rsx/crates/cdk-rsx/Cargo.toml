@@ -16,6 +16,7 @@ page-profile = ["cdk-rsx-page-profile/markers", "cdk-rsx-platform/page-profile"]
 
 [dependencies]
 cdk-rsx-const-sha256 = { version = "=0.1.0", path = "../cdk-rsx-const-sha256" }
+cdk-rsx-source-policy = { version = "=0.1.0", path = "../cdk-rsx-source-policy" }
 cdk-rsx-platform = { version = "=0.1.0", path = "../cdk-rsx-platform" }
 cdk-rsx-page-profile = { version = "=0.1.0", path = "../cdk-rsx-page-profile" }
 cdk-rsx-wire = { version = "=0.1.0", path = "../cdk-rsx-wire" }

@@ -9,17 +9,12 @@ use syn::{Data, DeriveInput, GenericParam, parse_macro_input, parse_quote};
 #[proc_macro]
 pub fn __package_policy(input: TokenStream) -> TokenStream {
     assert!(input.is_empty(), "package policy takes no arguments");
-    const MANIFEST: &[u8] = include_bytes!("../Cargo.toml");
-    const SOURCE: &[u8] = include_bytes!("lib.rs");
-    // Host-only macro recipes are raw. Resolving an alias here would bypass
-    // the qualification inventory emitted into the final Wasm target.
-    const POLICY: [u8; 32] = cdk_rsx_const_sha256::Sha256::new()
-        .update(b"cdk-rsx-nyxus-derive-package-v1\0")
-        .update_length_prefixed(MANIFEST)
-        .update_length_prefixed(SOURCE)
-        .finalize();
-    let bytes = POLICY;
-    quote!([#(#bytes),*]).into()
+    cdk_rsx_compat::emit_package_recipe(
+        std::path::Path::new(env!("CARGO_MANIFEST_DIR")),
+        env!("CARGO_PKG_NAME"),
+        include_str!("../Cargo.toml"),
+        include_bytes!("lib.rs"),
+    )
 }
 
 #[proc_macro_derive(NyxusData)]

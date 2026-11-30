@@ -28,8 +28,9 @@ import tomllib
 SDK = Path(__file__).resolve().parents[1]
 if str(SDK / "tools") not in sys.path:
     sys.path.insert(0, str(SDK / "tools"))
-from compatibility import (build_context, canonical_bytes, load_document, load_registry,
-                           merge_aliases, tooling_fingerprint, validate_inventory)
+from compatibility import (PACKAGE_ROOTS_ENV, build_context, canonical_bytes, load_document,
+                           load_registry, merge_aliases, tooling_fingerprint, validate_inventory,
+                           verified_sdk_packages)
 from wire_runtime import node_identity, transform as transform_wire_runtime
 WASM_TARGET = "wasm64-unknown-unknown"
 BUILD_STD_CRATES = "std,panic_abort"
@@ -240,8 +241,9 @@ def native_interface(cargo, common, host, manifest, native_env, pass_fds, packag
     return native_app
 
 
-def wasm_application(cargo, common, manifest, env, pass_fds, package, library):
-    messages = cargo_build(cargo, [*common, "--target", env["CARGO_BUILD_TARGET"], f"-Zbuild-std={BUILD_STD_CRATES}"],
+def wasm_application(cargo, common, manifest, env, pass_fds, package, library, package_config):
+    messages = cargo_build(cargo, [*common, "--config", package_config,
+                                 "--target", env["CARGO_BUILD_TARGET"], f"-Zbuild-std={BUILD_STD_CRATES}"],
                            cwd=manifest.parent, env=env, pass_fds=pass_fds)
     path, application = artifact(messages, package["id"], library["name"], ".wasm")
     application = dict(application, generated_source_directories=sorted({
@@ -447,7 +449,8 @@ def build(args):
     env = os.environ.copy()
     # Canonical provenance is reconstructed below, never inherited from an
     # earlier candidate build or applied to native descriptor/tool aliasing.
-    for key in ("CDK_RSX_COMPAT_CONTEXT", "CDK_RSX_COMPAT_ALIASES", "CDK_RSX_COMPAT_TOOLING"):
+    for key in ("CDK_RSX_COMPAT_CONTEXT", "CDK_RSX_COMPAT_ALIASES", "CDK_RSX_COMPAT_TOOLING",
+                PACKAGE_ROOTS_ENV):
         env.pop(key, None)
     for name, default in (
         ("CARGO_HOME", SDK / ".cargo-home"),
@@ -533,6 +536,11 @@ def build(args):
                                            stage="SDK workspace", env=native_env,
                                            pass_fds=destination_fds)
             documents = [metadata, tool_metadata]
+            archives = getattr(args, "compatibility_package_archives", None)
+            if archives is not None:
+                archives = Path(archives).resolve(strict=True)
+            package_inputs = verified_sdk_packages(metadata, tool_metadata, SDK, env["CARGO_HOME"], archives)
+            package_roots, package_records, package_files = package_inputs
             registry_path = SDK / "compatibility/approved.json"
             candidate_path = getattr(args, "compatibility_candidate", None)
             if candidate_path is not None:
@@ -556,7 +564,12 @@ def build(args):
             alias_bytes = canonical_bytes(aliases)
             alias_path = materialize_compatibility_aliases(env["CARGO_TARGET_DIR"], alias_bytes)
             wasm_env.update(CDK_RSX_COMPAT_CONTEXT=context, CDK_RSX_COMPAT_ALIASES=str(alias_path))
-            tracked_files = [*args.source_file, *compatibility_inputs, *tooling_inputs]
+            # Command-line Cargo configuration takes precedence over a consumer's
+            # [env] settings, including when the verified ownership map is empty.
+            package_config = stage / "package-ownership.toml"
+            ownership = json.dumps(canonical_bytes(package_roots).decode().strip())
+            package_config.write_text(f"[env]\n{PACKAGE_ROOTS_ENV} = {{value = {ownership}, force = true}}\n")
+            tracked_files = [*args.source_file, *compatibility_inputs, *tooling_inputs, *package_files]
             before = source_snapshot(documents, output=output, target=env["CARGO_TARGET_DIR"],
                                      cargo_home=env["CARGO_HOME"], extra_files=tracked_files,
                                      generated_dirs=generated_dirs,
@@ -591,7 +604,7 @@ def build(args):
                 native_app = native_interface(cargo, common, host, manifest, native_env,
                                               pass_fds, package, library, did_path)
                 raw_wasm, wasm_app = wasm_application(cargo, common, manifest, wasm_env,
-                                                     pass_fds, package, library)
+                                                     pass_fds, package, library, package_config)
                 if native_app["features"] != wasm_app["features"]:
                     raise ValueError("native descriptor and Wasm application feature sets differ")
                 raw_sha256 = hashlib.sha256(raw_wasm.read_bytes()).hexdigest()
@@ -661,6 +674,8 @@ def build(args):
                                  "the app or declare their directory with --generated-dir.")
             if alias_inputs() != (aliases, compatibility_inputs):
                 raise ValueError("compatibility registry/candidate changed during build")
+            if verified_sdk_packages(metadata, tool_metadata, SDK, env["CARGO_HOME"], archives) != package_inputs:
+                raise ValueError("compatibility SDK package inputs changed during build")
             if tooling_fingerprint(documents, SDK, excluded=tooling_excluded)[0] != tooling:
                 raise ValueError("compatibility tooling inputs changed during build")
             try:
@@ -698,6 +713,7 @@ def build(args):
                     "status": "candidate" if candidate_path is not None else "approved",
                     "context": context, "context_inputs": context_facts,
                     "tooling": {"sha256": tooling, "inputs": tooling_facts},
+                    "sdk_packages": package_records,
                     "aliases_sha256": hashlib.sha256(alias_bytes).hexdigest(), "aliases": aliases,
                     "registry": record(registry_path),
                     **({"candidate": record(candidate_path)} if candidate_path is not None else {}),
@@ -780,6 +796,8 @@ def argument_parser():
                         help="retain full canister backtrace names; default keeps names in raw host artifact only")
     parser.add_argument("--compatibility-candidate", metavar="FILE",
                         help="merge a proposed exact alias payload; label outputs as a qualification candidate")
+    parser.add_argument("--compatibility-package-archives", metavar="DIR",
+                        help="verify locked SDK .crate archives for a directory source replacement")
     parser.add_argument("--offline", action="store_true", required=True, help="use only cached Cargo dependencies")
     parser.add_argument("--locked", action="store_true", required=True, help="require existing, unchanged Cargo lockfiles")
     return parser

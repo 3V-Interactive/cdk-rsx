@@ -12,15 +12,12 @@ use serde::{Deserialize, Serialize};
 
 /// Source-qualified policy to include in memory contracts that interpret Wire bytes.
 pub const WIRE_POLICY: [u8; 32] = {
-    let manifest = include_bytes!("../Cargo.toml");
-    let wrappers = include_bytes!("wire.rs");
     cdk_rsx_const_sha256::Sha256::new()
-        .update(b"cdk-rsx-facade-wire-source-policy-v1\0")
-        .update(&cdk_rsx_wire::WIRE_POLICY)
-        .update(&(manifest.len() as u64).to_le_bytes())
-        .update(manifest)
-        .update(&(wrappers.len() as u64).to_le_bytes())
-        .update(wrappers)
+        .update(b"cdk-rsx-facade-wire-source-policy-v2\0")
+        // Emit the dependency's record here as well. ThinLTO can fold the
+        // standalone const into consumers without retaining its codegen unit.
+        .update(&cdk_rsx_wire::__wire_policy_recipe!())
+        .update(&cdk_rsx_source_policy::source_policy!("../Cargo.toml", "wire.rs"))
         .finalize()
 };
 

@@ -9,11 +9,14 @@ use syn::{
 /// Package-owned source inputs for the Store kernel contract.
 #[doc(hidden)]
 #[proc_macro]
-pub fn __memory_policy_sources(input: TokenStream) -> TokenStream {
+pub fn __package_policy(input: TokenStream) -> TokenStream {
     let _ = parse_macro_input!(input as syn::parse::Nothing);
-    let manifest = include_str!("../Cargo.toml");
-    let source = include_str!("lib.rs");
-    quote!(&[#manifest, #source]).into()
+    cdk_rsx_compat::emit_package_recipe(
+        std::path::Path::new(env!("CARGO_MANIFEST_DIR")),
+        env!("CARGO_PKG_NAME"),
+        include_str!("../Cargo.toml"),
+        include_bytes!("lib.rs"),
+    )
 }
 
 /// Declare one frozen module version. Data defaults to Data, Children to ().

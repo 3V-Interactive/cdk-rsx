@@ -398,6 +398,7 @@ dependencies = [
  "cdk-rsx-macros",
  "cdk-rsx-page-profile",
  "cdk-rsx-platform",
+ "cdk-rsx-source-policy",
  "cdk-rsx-store",
  "cdk-rsx-sys",
  "cdk-rsx-timers",
@@ -505,6 +506,7 @@ dependencies = [
 name = "cdk-rsx-compat"
 version = "0.1.0"
 dependencies = [
+ "cdk-rsx-const-sha256",
  "serde",
  "serde_json",
 ]
@@ -834,7 +836,7 @@ dependencies = [
 name = "cdk-rsx-engine-hylix-derive"
 version = "0.1.0"
 dependencies = [
- "cdk-rsx-const-sha256",
+ "cdk-rsx-compat",
  "proc-macro2",
  "quote",
  "syn 2.0.119",
@@ -867,7 +869,7 @@ dependencies = [
 name = "cdk-rsx-engine-nyxus-derive"
 version = "0.1.0"
 dependencies = [
- "cdk-rsx-const-sha256",
+ "cdk-rsx-compat",
  "proc-macro2",
  "quote",
  "syn 2.0.119",
@@ -1031,6 +1033,7 @@ dependencies = [
 name = "cdk-rsx-store-derive"
 version = "0.1.0"
 dependencies = [
+ "cdk-rsx-compat",
  "proc-macro2",
  "quote",
  "syn 2.0.119",
@@ -1116,6 +1119,7 @@ name = "cdk-rsx-wasm"
 version = "0.1.0"
 dependencies = [
  "anyhow",
+ "cdk-rsx-compat",
  "cdk-rsx-platform",
  "cdk-rsx-wire",
  "serde",
@@ -1130,6 +1134,7 @@ dependencies = [
 name = "cdk-rsx-wire"
 version = "0.1.0"
 dependencies = [
+ "cdk-rsx-compat",
  "cdk-rsx-macros",
  "ic-wire",
  "ic_principal",

@@ -203,15 +203,11 @@ fn main() {
     );
     let identity = resolver.resolve(&scope, raw);
     let record = resolver.record(&scope, raw, identity);
-    let bytes = record.as_bytes();
-    let len = bytes.len();
+    let record = compatibility::wasm_record(&record);
     let generated = format!(
         r#"pub const RAW_COMPILER_SOURCE_CLASS: [u8;32] = {raw:?};
 pub const COMPILER_SOURCE_CLASS: [u8;32] = {identity:?};
-#[cfg(target_family = "wasm")]
-#[used(compiler)]
-#[unsafe(link_section = "icp:private cdk-rsx-compatibility")]
-static __CDK_RSX_COMPILER_COMPATIBILITY: [u8;{len}] = {bytes:?};
+{record}
 "#
     );
     fs::write(

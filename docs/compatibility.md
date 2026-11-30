@@ -14,20 +14,27 @@ the relocated implementation. The [previous records](../research/experiments/202
 retain their original bytes and identities. Qualify rebuilt artifacts with fresh
 native and actual IC evidence before approving aliases for the new scope.
 
-Cargo archives form a distinct baseline. The packaged source-policy producer
-uses its raw identity for declarations and selected source files because an
-archive provides no checked-out SDK hierarchy for classifying eligible leaves.
-The compiler class includes the actual package-owned recipes and the resolved
-dependency closure. Establish the installed baseline using the packaged
-closure and the canonical builder.
-
 Keep the installed app's locked SDK package set for app-only KEEP releases.
 Changing SDK package versions changes the recorded compiler and recipe
-identities, even when the Rust sources are identical. The packaged qualifier
-currently lacks the SDK source scopes needed to approve that transition.
-Both directions of a version-only Quickstart rehearsal rejected the candidate
-and preserved the running image and its scores.
-[Packaged version rehearsal](../research/experiments/2026-11-28-ai-agent-app-trials/release-replay/sdk-version-keep.md)
+identities, even when the Rust sources are identical. Establish the installed
+baseline using the packaged closure and the canonical builder. Preserve that
+build's artifacts, archive checksums and resolved sources.
+
+The builder verifies selected crates.io SDK archives against the app's
+`Cargo.lock` and checks the exact extracted inputs against those archives.
+It looks in Cargo's registry cache by default. For a directory source
+replacement such as a staged release, add
+`--compatibility-package-archives /path/to/crate-archives` to both the
+baseline and successor builds, including the candidate command in the
+qualification suite. Keep these inputs available at their recorded paths
+for evidence checks. Without verified archives, the packaged implementation's
+recipes retain raw identities. An older baseline that lacks those scopes
+cannot use a proposed alias for them.
+
+The [earlier packaged version rehearsal](../research/experiments/2026-11-28-ai-agent-app-trials/release-replay/sdk-version-keep.md)
+records the refusal observed before archive scope verification. The
+[verified archive replay](../research/experiments/2026-11-28-ai-agent-app-trials/wave-7/packaged-keep.md)
+exercises a metadata-only SDK bump with provisional aliases.
 
 ## What stays checked
 
@@ -43,6 +50,9 @@ sources, concrete encoded widths and measured physical facts cannot be aliased.
 An unknown fingerprint retains its own identity and therefore cannot silently
 open an older image. Exact source, compiler, dependency and artifact identities
 remain in build receipts even when their effective persistence identity matches.
+The source producer and each explicit source leaf contribute separate
+fingerprints. Qualifying the producer leaves source and declaration bytes
+checked. A changed eligible leaf needs its own exact alias.
 
 Qualification means the implementations share one read/write invariant. A
 one-way reader extension is insufficient: every implementation using that
@@ -126,14 +136,15 @@ similar names.
 
 The builder extracts the emitted policy inventory from both raw and prepared
 Wasm and checks their agreement. Compiler-only retention keeps the inventory in
-custom sections without initializing a duplicate in linear memory. This
-inventory records policy inputs, not a
-complete physical-layout graph. Actual-target compatibility is exercised by
-KEEP through the unchanged compiled catalog guard; the qualification fixture
-must not use a predecessor conversion to hide a mismatch. It records the selected qualification context,
-aliases and their provenance. Selection is a tracked build input; changing it
-must not reuse stale constants from a warm Cargo cache. Registry and approval
-data stay outside the raw source fingerprints they qualify.
+custom sections without initializing a duplicate in linear memory. ThinLTO can
+fold a constant into consumers and omit its separate record. Actual-target
+KEEP still checks the complete compiled catalog. An omitted changed recipe
+needs a scoped record before the planner can propose its alias. The
+qualification fixture tests admission of the same contract without a
+predecessor conversion. The builder records the selected context, aliases and
+provenance. Selection is a tracked input, so a warm Cargo cache must pick up
+changes. Registry and approval data stay outside the raw source fingerprints
+they qualify.
 
 An explicit `--compatibility-candidate` build contains proposed identities and
 is labelled as a candidate. Its proposed identities must not be released
