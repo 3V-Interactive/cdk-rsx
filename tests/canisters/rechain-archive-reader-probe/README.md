@@ -16,6 +16,29 @@ tail and leaves each source value in the projection exactly once.
 The archive and mixed-version rehearsals share the prepared V1 artifact.
 Each runner starts its own PocketIC session.
 
+## Run from a release
+
+Use the [release build](../../../cdk-rsx/crates/cdk-rsx/docs/consumer.md#build-quickstart)
+with `example=rechain-archive-reader` and the default features for the simulated
+production V1. Use the [local host setup](../../../cdk-rsx/crates/cdk-rsx/docs/consumer.md#try-the-generated-client-locally)
+to set `host` and `POCKET_IC_BIN`.
+
+```sh
+v1="$run/artifacts/rechain-archive-reader"
+node "$host/rechain-archive-reader.mjs" "$v1" "$POCKET_IC_BIN" "$run/archive-result"
+```
+
+For mixed-version history, keep the original artifact and generated client.
+Build the `evolution-v2` candidate from the same application directory.
+
+```sh
+python3 "$sdk/tools/build-app.py" --manifest-path "$run/app/Cargo.toml" \
+  --name rechain-archive-reader --features evolution-v2 --offline --locked \
+  --out-dir "$run/artifacts-v2" >"$run/build-v2.log" 2>&1
+node "$host/rechain-evolution.mjs" "$v1" "$run/artifacts-v2/rechain-archive-reader" \
+  "$POCKET_IC_BIN" "$run/history-result"
+```
+
 ## Rehearse mixed-version history
 
 The default build is the fixture's simulated production V1. The

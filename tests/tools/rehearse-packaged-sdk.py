@@ -28,7 +28,9 @@ QUICKSTART_EXAMPLE = release_docs.QUICKSTART_RELEASE
 QUICKSTART_HOST = release_docs.POCKETIC_RELEASE
 HOST_FILES = ("package.json", "package-lock.json", "consumer-pocketic.json", "packaged-quickstart.mjs",
               "generated-artifact.mjs", "session.mjs", "strict-tick.mjs", "verify-build.mjs",
-              "hylix-quickstart/run.mjs", "rrt-chat/run.mjs")
+              "hylix-quickstart/run.mjs", "rrt-chat/run.mjs", "packaged-probes.mjs",
+              "dispatch/pause-lifecycle.mjs", "rechain-archive-reader.mjs", "rechain-evolution.mjs",
+              "rechain-verification.mjs")
 CREATION_SKILL = Path("skills/cdk-rsx-app-create")
 CRATES_IO = "registry+https://github.com/rust-lang/crates.io-index"
 
@@ -120,13 +122,9 @@ def create_app(output, release, versions, fixture_directory, name, extra_feature
     build_script = fixture_directory / "build.rs"
     if build_script.is_file():
         shutil.copy2(build_script, output)
-    dependencies = {}
     requested = set()
-    for section in ("dependencies", "build-dependencies"):
-        entries = fixture.get(section, {})
-        if not entries:
-            continue
-        lines = []
+
+    def registry_dependencies(entries):
         for dependency, options in sorted(entries.items()):
             registry = {"version": options} if isinstance(options, str) else dict(options)
             if registry.pop("workspace", False):
@@ -147,8 +145,18 @@ def create_app(output, release, versions, fixture_directory, name, extra_feature
             if "path" in registry or "version" not in registry:
                 raise ValueError(f"{name}: {dependency} cannot be resolved from the registry")
             declaration = ", ".join(f"{key} = {json.dumps(value)}" for key, value in registry.items())
-            lines.append(f"{dependency} = {{ {declaration} }}\n")
-        dependencies[section] = "".join(lines)
+            yield f"{dependency} = {{ {declaration} }}\n"
+
+    groups = [("", fixture)]
+    groups.extend((f"target.{json.dumps(target)}.", options)
+                  for target, options in fixture.get("target", {}).items())
+    dependency_sections = []
+    for prefix, group in groups:
+        for section in ("dependencies", "build-dependencies"):
+            if entries := group.get(section):
+                dependency_sections.append(f"\n[{prefix}{section}]\n" + "".join(registry_dependencies(entries)))
+    binaries = "".join("\n[[bin]]\n" + "".join(f"{key} = {json.dumps(value)}\n" for key, value in entry.items())
+                       for entry in fixture.get("bin", []))
     features = fixture.get("features", {}) | (extra_features or {})
     feature_declarations = "".join(f"{key} = {json.dumps(value)}\n" for key, value in features.items())
     profile = workspace.get("profile", {}).get("release", {})
@@ -157,8 +165,9 @@ def create_app(output, release, versions, fixture_directory, name, extra_feature
         f'[package]\nname = "{name}"\nversion = "0.1.0"\n'
         f'edition = "{release["edition"]}"\nrust-version = "{release["rust-version"]}"\n'
         'publish = false\n\n[workspace]\n\n[lib]\ncrate-type = ["cdylib", "rlib"]\n'
+        + binaries
         + ("\n[features]\n" + feature_declarations if features else "")
-        + "".join(f"\n[{section}]\n{entries}" for section, entries in dependencies.items())
+        + "".join(dependency_sections)
         + ("\n[profile.release]\n" + release_profile if profile else "")
     )
     return sorted(requested)
@@ -320,7 +329,7 @@ def export_tools(output, *, git_root=ROOT):
         raise ValueError("use a fresh output directory outside the harness checkout")
     output.mkdir()
     commit = run("git", "rev-parse", "--verify", "HEAD^{commit}", cwd=git_root, capture=True).strip()
-    paths = ("cdk-rsx", FIXTURE_WORKSPACE, POCKETIC_PIN, ASHROOT, *release_docs.EXAMPLES,
+    paths = ("cdk-rsx", FIXTURE_WORKSPACE, POCKETIC_PIN, *release_docs.EXAMPLES,
              *(Path("docs") / guide for guide in release_docs.SHARED_GUIDES),
              *(release_docs.POCKETIC_HOST / name for name in HOST_FILES))
     with tempfile.TemporaryDirectory(dir=output) as snapshot:
@@ -483,7 +492,7 @@ def main():
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument("--mixed-ashroot", action="store_true", help="rehearse the mixed-engine Ashroot probe")
     modes.add_argument("--orchestration", action="store_true", help="package and build the Chat canister")
-    modes.add_argument("--bundle-only", action="store_true", help="export matching tools and Quickstart")
+    modes.add_argument("--bundle-only", action="store_true", help="export matching tools and runnable examples")
     modes.add_argument("--stage-consumers", type=Path, action="append", metavar="APP",
                        help="stage archives and normalize an external app manifest; repeat for a shared archive set")
     args = parser.parse_args()

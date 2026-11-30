@@ -7,6 +7,31 @@ implementation, and the root includes that same contract. The
 Native schemas, the compiler class and retained anchors remain strictly
 admitted. [Takt KEEP authoring](../../../cdk-rsx/crates/cdk-rsx-takt/docs/evolution.md)
 
+## Run from a release
+
+Use the [release build](../../../cdk-rsx/crates/cdk-rsx/docs/consumer.md#build-quickstart)
+with `example=takt-pending` and the default features for the simulated production
+V1. Build the `revision2` candidate from the same application directory and
+keep the original V1 artifact and client. Use the
+[local host setup](../../../cdk-rsx/crates/cdk-rsx/docs/consumer.md#try-the-generated-client-locally)
+to set `host` and `POCKET_IC_BIN`.
+
+```sh
+python3 "$sdk/tools/build-app.py" --manifest-path "$run/app/Cargo.toml" \
+  --name takt-pending --features revision2 --offline --locked \
+  --out-dir "$run/artifacts-v2" >"$run/build-v2.log" 2>&1
+node "$host/dispatch/pause-lifecycle.mjs" --consumer \
+  --v1="$run/artifacts/takt-pending" --v2="$run/artifacts-v2/takt-pending" \
+  --pocket-ic="$POCKET_IC_BIN" --output="$run/dispatch-result"
+```
+
+The runner populates V1, pauses new dispatch with physical work outstanding,
+then upgrades after the physical reply retires. It verifies the retained queued
+work and automatic dispatch resume through the original client. The workflow
+definition stays the same between the two builds.
+
+## Qualify source admission from the checkout
+
 `launch(absolute_ns)` saves a local wait. `launch(u64::MAX)` sends a real native
 self-call. Fixture controls can hold its physical handler, trap its reply mapper,
 or trap after new-code retained rebinding. These are deliberate test controls.

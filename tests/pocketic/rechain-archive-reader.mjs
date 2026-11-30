@@ -4,11 +4,13 @@ import {mkdir, readFile, writeFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {Principal} from '@icp-sdk/core/principal';
 import {callGenerated, loadGeneratedArtifact} from './generated-artifact.mjs';
-import {createSession} from './session.mjs';
+import {createSession, pocketIcHashes} from './session.mjs';
 
 const [artifact, binary, output] = process.argv.slice(2);
 assert.ok(artifact && binary && output, 'Pass the artifact stem, PocketIC binary, and fresh result directory');
 assert.ok(!process.env.RRT_PIC_SERVER_URL, 'This regression uses its own PocketIC server');
+const {pin, sha256: binarySha256} = await pocketIcHashes(binary, {consumer: true});
+assert.equal(binarySha256, pin, 'PocketIC binary must match a supported pin');
 
 const {manifest, filesChecked, wasm, wire, constructor: init} = await loadGeneratedArtifact(artifact);
 const operator = Principal.selfAuthenticating(Uint8Array.of(1, 6));
@@ -93,7 +95,7 @@ try {
 
   await writeFile(join(output, 'result.json'), json({
     status: 'PASS', checks, snapshots, rejected,
-    server: {path: binary, sha256: sha(await readFile(binary))}, ownedInstance: pic.client.instancePath,
+    server: {path: binary, sha256: binarySha256}, ownedInstance: pic.client.instancePath,
     artifact: {
       commit: manifest.commit, wasm_sha256: manifest.wasmSha256, files_checked: filesChecked,
       source_records_sha256: sha(JSON.stringify(manifest.sources)),

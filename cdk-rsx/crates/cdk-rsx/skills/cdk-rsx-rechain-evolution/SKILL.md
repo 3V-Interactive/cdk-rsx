@@ -8,8 +8,8 @@ description: Extend Rechain records and reducers while preserving certified hist
 Read `docs/history-evolution.md` in the app's resolved `cdk-rsx-rechain`
 package. Locate it with `manifest_path` from
 `cargo metadata --locked --format-version 1` or in the SDK release bundle.
-For shared scheduler startup and drained KEEP, see `examples/rrt-chat` in the
-tools bundle.
+For the original client and a mixed-history archive reader rehearsal, see
+`examples/rechain-archive-reader/README.md` in the tools bundle.
 
 Confirm the app phase using the app evolution workflow. Identify the public
 record format, archive/read policy, supported projections and authoritative

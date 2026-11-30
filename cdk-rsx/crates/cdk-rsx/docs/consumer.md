@@ -52,6 +52,25 @@ Use the installed lockfile's SDK dependency versions and the matching tools
 bundle for an app-only release. KEEP across different published SDK package
 sets needs its own qualification, including for a version-only SDK bump.
 
+Before editing V1, verify and load its original artifact while its source is
+still at the build path. Copy that verified application tree to a frozen
+directory and retain the verified manifest SHA-256 with the installed
+baseline. On a later run, use the bundled loader with the original artifact
+stem and the saved source copy.
+
+```js
+const v1 = await loadGeneratedArtifact(v1Stem, {requireCompletion: true});
+// Save v1.manifestSha256 with the baseline before preparing V2.
+const original = await loadGeneratedArtifact(v1Stem, {
+  frozenApp: {sourceRoot: frozenV1Directory, manifestSha256: savedV1ManifestSha256},
+});
+```
+
+The frozen source directory mirrors the directory that held V1's Cargo
+manifest. The loader verifies its files using the original manifest and
+completion marker. All other inputs and outputs still verify at their
+recorded paths. Use the default live-source check on the current candidate.
+
 Use the original build manifests to check the target and effective compiler
 policies before KEEP.
 
@@ -68,12 +87,18 @@ Use the generated controller switch to hold new dispatch during the KEEP
 rehearsal and check that dispatch resumes after a successful restore.
 [Pause outgoing dispatch for KEEP](dispatch.md)
 
+The public PocketIC server exits after 60 idle seconds by default. A local
+runner that holds the populated V1 while building V2 can pass
+`createSession({binary, idleTtlSeconds: 600, subnets: 1})` to the bundled
+session helper. Choose a duration that covers the candidate build. The
+option sets the server idle lifetime in wall-clock seconds. Replica time
+and request processing limits keep their own settings.
+
 ## Try the generated client locally
 
-On Linux x86-64, download the pinned public PocketIC build and run the example
-from the application directory. The runner checks the executable hash before
-launching it, installs Quickstart, and uses the generated client to check
-retained scores and fresh writes after KEEP.
+On Linux x86-64, download the pinned public PocketIC build and prepare the
+host runner beside the application. Keep the extracted SDK available as a
+shared read-only directory after compiler setup.
 
 ```sh
 pin="$sdk/tools/pocketic-quickstart/consumer-pocketic.json"
@@ -82,11 +107,26 @@ curl -fsSL "$url" -o "$run/pocket-ic.gz"
 gzip -dc "$run/pocket-ic.gz" > "$run/pocket-ic"
 chmod +x "$run/pocket-ic"
 export POCKET_IC_BIN="$run/pocket-ic"
-npm ci --ignore-scripts --prefix "$sdk/tools/pocketic-quickstart"
-node "$sdk/tools/pocketic-quickstart/packaged-quickstart.mjs" \
+host="$run/pocketic-quickstart"
+cp -R "$sdk/tools/pocketic-quickstart" "$host"
+npm ci --ignore-scripts --prefix "$host"
+```
+
+For Quickstart, run the installed demo from the application directory. The
+runner checks the PocketIC executable hash, installs the prepared Wasm, and
+uses the generated client to check retained scores and fresh writes after KEEP.
+
+```sh
+node "$host/packaged-quickstart.mjs" \
   --packaged="$run/artifacts/quickstart" \
   --pocket-ic="$POCKET_IC_BIN" --result="$run/quickstart-result.json"
 ```
+
+The bundled generated-artifact loader returns a constructor codec. The
+Hylix Quickstart's unit constructor takes `constructor.encode([null])`.
+The Nyxus Quickstart takes one `(u64, u32)` value in the argument tuple,
+so its runner encodes `constructor.encode([[1n, 23]])`.
+[Wire client value shapes and decoded record assertions](../../cdk-rsx-wire/docs/guide.md#calls-clients-and-artifacts)
 
 ## Runnable examples
 
@@ -99,6 +139,10 @@ checks.
 | `examples/quickstart` | Nyxus scoped access, a non-unit Wire constructor, and original-client KEEP. |
 | `examples/hylix-quickstart` | One stable-memory provider, a private Hylix owner, and reopening retained state during KEEP. |
 | `examples/rrt-chat` | A typed root, shared Reactor scheduler, Rechain reducers, generated Takt workflow, and drained KEEP. |
+| `examples/ashroot-mixed` | Hylix and Minima tables sharing one stable-memory provider, foreign-key policies, and KEEP. Build with `--features mixed`. |
+| `examples/reactor-peer` | Two canisters exchanging deliveries through standalone Reactor and rehearsing drained KEEP. |
+| `examples/takt-pending` | A generated workflow retaining pending work through KEEP. Build V2 with `--features revision2`. |
+| `examples/rechain-archive-reader` | Certified history, a durable archive reader checkpoint, and an old client reading mixed history. Build V2 with `--features evolution-v2`. |
 
 ## Install skills in the application
 

@@ -15,13 +15,13 @@ the generated Hylix binding within each actor frame.
 ## Run from a release
 
 Follow the release build with `example=hylix-quickstart`. Set `POCKET_IC_BIN`
-to the executable in the bundle's runtime pin and run the installed example
-using the same `sdk` and `run` variables.
-[Release build](../../../cdk-rsx/crates/cdk-rsx/docs/consumer.md#build-quickstart)
+and `host` using the bundled host setup. Run the installed example using the
+same `run` variable.
+[Release build](../../../cdk-rsx/crates/cdk-rsx/docs/consumer.md#build-quickstart) ·
+[Host setup](../../../cdk-rsx/crates/cdk-rsx/docs/consumer.md#try-the-generated-client-locally)
 
 ```sh
-npm ci --ignore-scripts --prefix "$sdk/tools/pocketic-quickstart"
-node "$sdk/tools/pocketic-quickstart/hylix-quickstart/run.mjs" \
+node "$host/hylix-quickstart/run.mjs" \
   --artifact="$run/artifacts/hylix-quickstart" \
   --pocket-ic="$POCKET_IC_BIN" --result="$run/result.json"
 ```

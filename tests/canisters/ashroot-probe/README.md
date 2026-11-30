@@ -45,6 +45,25 @@ Every query snapshot includes all primary rows and every secondary/reverse index
 for an independent host oracle. Row values are fixed four-u64 fixture records;
 this probe does not establish arbitrary Hylix owning-row conversions.
 
+## Run from a release
+
+Use the [release build](../../../cdk-rsx/crates/cdk-rsx/docs/consumer.md#build-quickstart)
+with `example=ashroot-mixed` and add `--features mixed` to `build-app.py`.
+Use the [local host setup](../../../cdk-rsx/crates/cdk-rsx/docs/consumer.md#try-the-generated-client-locally)
+to set `host` and `POCKET_IC_BIN`.
+
+```sh
+node "$host/packaged-probes.mjs" ashroot-mixed "$run/artifacts/ashroot-mixed" \
+  "$POCKET_IC_BIN" "$run/ashroot-result"
+```
+
+The generated client seeds 32 rows in each table, compares the rows, indexes,
+and stable image across same-image KEEP, then exercises Restrict and the
+diamond Cascade on the restored tables. See the [root lifecycle](src/root/mod.rs),
+[shared stable authority](src/root/storage.rs), and [managed view](src/fleet/checked.rs).
+
+## Qualify migration from the checkout
+
 The companion features `reject-contract` and `trap-upgrade` exercise rejected
 interpretation and rollback after admitted restoration. The frozen V1 schema
 and root also support actual two-image conversions. `v2` adds an age index and

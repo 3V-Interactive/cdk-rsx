@@ -22,6 +22,10 @@ EXAMPLES = {
     QUICKSTART: QUICKSTART_RELEASE,
     Path("tests/canisters/hylix-quickstart"): Path("examples/hylix-quickstart"),
     Path("tests/canisters/rrt-chat"): Path("examples/rrt-chat"),
+    Path("tests/canisters/ashroot-probe"): Path("examples/ashroot-mixed"),
+    Path("tests/canisters/rrt-callback-probe"): Path("examples/reactor-peer"),
+    Path("tests/canisters/rrt-pending-local-probe"): Path("examples/takt-pending"),
+    Path("tests/canisters/rechain-archive-reader-probe"): Path("examples/rechain-archive-reader"),
 }
 POCKETIC_HOST = Path("tests/pocketic")
 POCKETIC_RELEASE = Path("tools/pocketic-quickstart")

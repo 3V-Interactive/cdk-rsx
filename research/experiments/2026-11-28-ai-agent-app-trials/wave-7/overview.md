@@ -118,3 +118,4 @@ the passing run. [Courier evidence](xx15-courier-dispatch.md#classification)
 The installed results support the tested runtime contracts. The observed
 failures were host orchestration, app or runner authoring, and documentation
 or diagnostic friction. The lane reports preserve the limits of each proof.
+[Follow-up tooling and example checks](follow-up.md)

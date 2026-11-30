@@ -5,11 +5,13 @@ import {join} from 'node:path';
 import {Principal} from '@icp-sdk/core/principal';
 import {callGenerated, loadGeneratedArtifact} from './generated-artifact.mjs';
 import {blockHeaderSchema, hashV3Block, verifyTipCertificate, wireHeaderEncoder} from './rechain-verification.mjs';
-import {createSession} from './session.mjs';
+import {createSession, pocketIcHashes} from './session.mjs';
 
 const [v1Stem, v2Stem, binary, output] = process.argv.slice(2);
 assert.ok(v1Stem && v2Stem && binary && output, 'Pass both artifact stems, the PocketIC binary, and a fresh result directory');
 assert.ok(!process.env.RRT_PIC_SERVER_URL, 'Use a private local PocketIC session');
+const {pin, sha256: binarySha256} = await pocketIcHashes(binary, {consumer: true});
+assert.equal(binarySha256, pin, 'PocketIC binary must match a supported pin');
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
 const json = value => JSON.stringify(value, (_, item) => typeof item === 'bigint' ? item.toString() : item, 2) + '\n';
 
@@ -199,7 +201,7 @@ try {
   pass('Certificate verification rejected an altered tip, an altered witness, and a stale proof.');
 
   await writeFile(join(output, 'result.json'), json({status: 'PASS', checks, snapshots,
-    artifacts: {v1: v1.evidence, v2: v2.evidence}, server_sha256: sha(await readFile(binary)),
+    artifacts: {v1: v1.evidence, v2: v2.evidence}, server_sha256: binarySha256,
     runner_sha256: sha(await readFile(new URL(import.meta.url))),
     verifier_sha256: sha(await readFile(new URL('./rechain-verification.mjs', import.meta.url)))}));
 } catch (error) {

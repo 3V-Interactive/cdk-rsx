@@ -33,14 +33,13 @@ services and rebinds them on restore.
 
 ## Run the packaged example
 
-Set `example=rrt-chat` when following the release build instructions. In the
-same shell, install the shared host dependencies and run the bundled example
-with the pinned PocketIC binary.
+Set `example=rrt-chat` when following the release build instructions. Set
+`POCKET_IC_BIN` and `host` using the bundled host setup in the same shell.
 [Release build](../../../cdk-rsx/crates/cdk-rsx/docs/consumer.md#build-quickstart) ·
 [Host setup](../../../cdk-rsx/crates/cdk-rsx/docs/consumer.md#try-the-generated-client-locally)
 
 ```sh
-node "$sdk/tools/pocketic-quickstart/rrt-chat/run.mjs" \
+node "$host/rrt-chat/run.mjs" \
   --artifact="$run/artifacts/rrt-chat" --pocket-ic="$POCKET_IC_BIN" \
   --result="$run/chat.json"
 ```

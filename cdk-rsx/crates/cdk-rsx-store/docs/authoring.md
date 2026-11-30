@@ -160,11 +160,13 @@ pub(in crate::scores) enum LastScoreKey {
 
 Use explicit `u8` literals for every case and keep them in the frozen owner
 version. Match the stored cases in the owner and return `Option<u64>` as an
-ordinary Wire value at the endpoint. A native `cargo check` can accept the
-`NyxusData` derive before code generation checks the physical layout. The
-canonical wasm64 build can reject a retained `Option<u64>` with `native enum
-requires an explicit tagged representation`. The root authoring probe checks
-both cases and preserves the recorded payload across KEEP.
+ordinary Wire value at the endpoint. Use the same `Unset = 0` and
+`Recorded(Snapshot) = 1` shape for an optional retained collection descriptor,
+where `Snapshot` owns the collection and implements `NyxusData`. A native
+`cargo check` can accept the derive before code generation checks the physical
+layout. The canonical wasm64 build can reject a retained `Option<u64>` with
+`native enum requires an explicit tagged representation`. The root authoring
+probe checks both `LastScoreKey` cases and preserves the payload across KEEP.
 [Root authoring probe](../../../../tests/canisters/root-authoring-probe/README.md) ·
 [Native enum layout and niche rules](../../cdk-rsx-memory-abi/README.md)
 
