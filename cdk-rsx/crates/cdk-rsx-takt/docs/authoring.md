@@ -111,6 +111,38 @@ source descriptors under generator control. The [Chat build script](../../../../
 and [Fourcans registration](../../../../benches/rrt/canister/src/workflows/build.rs) show
 single-graph and batch setup.
 
+## Return typed admission refusals
+
+`EngineView::send` returns a nested `Outcome`. Its inner `Problem::Busy`
+means the workflow owner or the shared runtime has reached its pending
+execution limit. `Problem::PayloadTooLarge` means the input exceeds the
+configured data limit. Both checks run before the engine assigns an execution ID.
+Expose these outcomes in the endpoint's Wire error type so callers can handle
+them as ordinary replies.
+
+For a purchase, validate the buyer and the listing first. Then admit the
+workflow and reserve the lot in the same synchronous write scope. Use zero
+inline steps when the workflow needs the reservation in place at its first
+step.
+
+```rust
+use cdk_rsx_takt::{Error, Problem};
+
+let execution = match engine.send(definition, input, now, 0)? {
+    Ok(execution) => execution,
+    Err(Problem::Busy) => return Ok(Err(PurchaseError::Busy)),
+    Err(Problem::PayloadTooLarge) => return Ok(Err(PurchaseError::PayloadTooLarge)),
+    Err(_) => return Err(Error::InvalidInput("unexpected workflow admission outcome")),
+};
+reserve(execution)?;
+Ok(Ok(execution))
+```
+
+Keep outer engine and Store errors on the endpoint's trap path so the IC can
+roll back failed writes. Fill the owner in a local test and check that a busy
+reply leaves the lot available. Free one slot and retry through the same
+client. [Admission implementation](../src/engine.rs)
+
 ## Check and scaffold
 
 Run from the repository root with a caller-owned Cargo target and the pinned

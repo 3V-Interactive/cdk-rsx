@@ -52,6 +52,35 @@ the original send completes once. A drained KEEP preserves history and the
 workflow result, and a second send checks dispatch after restore.
 [Generated-client runner](../../pocketic/rrt-chat/run.mjs)
 
+### Rehearse KEEP with a queued reply
+
+Build three variants from the same packaged Chat directory after setting up
+the release build. The V1 feature includes queued-reply admission in the old
+image. The V2 feature restores the saved reply, and the trap variant checks
+rollback after reattaching the watches.
+
+```sh
+for image in addressed-keep addressed-keep-v2 addressed-keep-restore-trap; do
+  python3 "$sdk/tools/build-app.py" --manifest-path "$run/app/Cargo.toml" \
+    --features "$image" --name "$image" --out-dir "$run/artifacts" \
+    --offline --locked >"$run/$image.log" 2>&1 || exit
+done
+v1="$run/artifacts/addressed-keep"
+node "$host/rrt-chat/run.mjs" --artifact="$v1" \
+  --candidate="$run/artifacts/addressed-keep-v2" \
+  --pocket-ic="$POCKET_IC_BIN" --result="$run/chat-queued.json"
+node "$host/rrt-chat/run.mjs" --artifact="$v1" \
+  --restore-trap="$run/artifacts/addressed-keep-restore-trap" \
+  --pocket-ic="$POCKET_IC_BIN" --result="$run/chat-rollback.json"
+```
+
+Each run populates a separate old canister. The candidate run proves automatic
+resume and one delivery. The trap run reads the preserved pause and then
+resumes the original execution manually. The candidate command also supports
+`--past-deadline` with a fresh result path. For apps with two supported
+definitions, register both drivers before restoring the watches.
+[Queued-reply lifecycle and restore order](../../../cdk-rsx/crates/cdk-rsx-takt/docs/evolution.md#keep-a-queued-reactor-reply)
+
 ## Test from the checkout
 
 Native tests cover authorization, duplicate and conflicting nonces, bounded

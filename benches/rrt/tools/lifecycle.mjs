@@ -23,14 +23,14 @@ if (process.env.CDK_RSX_WIRE_RUNTIME) assert.equal(resolve(process.env.CDK_RSX_W
 process.env.CDK_RSX_WIRE_RUNTIME = runtime;
 const {selectBlockVerifier} = await imported('benches/rrt/support/run-io.mjs');
 await selectBlockVerifier(manifest);
-const {createSession} = await imported('tests/pocketic/session.mjs');
+const {createBenchmarkSession} = await imported('benches/rrt/host/session.mjs');
 const {group, heavyKinds, upgrade, drive, drained, variant, some, args, snapshot, json} = await imported('benches/rrt/host/support.mjs');
 const {load} = await imported('benches/rrt/host/load.mjs');
 const {getBlocks} = await imported('benches/rrt/support/rechain-client.mjs');
 const checks = {};
 const durable = row => ({admitted: row.admitted, rejected: row.rejected, queuedRequests: row.queuedRequests, reclaimPending: row.reclaimPending, pending: row.pending, eventWaits: row.eventWaits, counts: row.counts, total: row.total, lastCaller: row.lastCaller, fingerprints: row.fingerprints, retryBytesMatch: row.retryBytesMatch, workflow: row.workflow, transport: row.transport, metrics: row.metrics});
 await mkdir(output, {recursive: false});
-const session = await createSession({stateDirectory: join(main, 'benches/rrt/tmp/pocketic-state'), binary: manifest.server.path, subnets: 1});
+const session = await createBenchmarkSession({stateDirectory: join(main, 'benches/rrt/tmp/pocketic-state'), binary: manifest.server.path, subnets: 1});
 try {
  const pic = session.pic; console.log(JSON.stringify({owned_instance:pic.client.instancePath}));
  const cells = await group(pic, {canisters:4,batchItems:1024,budget:500_000_000n,concurrency:4096,callbacks:40});

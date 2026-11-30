@@ -6,6 +6,24 @@ import {join} from 'node:path';
 import {PocketIc} from '@dfinity/pic';
 import {createSession} from './session.mjs';
 
+test('consumer sessions return fractional replica milliseconds', async t => {
+  const previous = process.env.RRT_PIC_SERVER_URL;
+  process.env.RRT_PIC_SERVER_URL = 'http://127.0.0.1:1';
+  t.after(() => {
+    if (previous === undefined) delete process.env.RRT_PIC_SERVER_URL;
+    else process.env.RRT_PIC_SERVER_URL = previous;
+  });
+  const replicaMillis = 1_795_867_200_000.0012;
+  t.mock.method(PocketIc, 'create', async () => ({
+    client: {serverClient: {request() {}}, instancePath: '/instances/0'},
+    getTime: async () => replicaMillis,
+    tearDown: async () => {},
+  }));
+  const session = await createSession({binary: 'unused-on-remote-server'});
+  t.after(() => session.shutdown());
+  assert.equal(await session.pic.getTime(), replicaMillis);
+});
+
 test('a qualified server uses its loader without ambient development libraries', async () => {
   const directory = await mkdtemp(join(tmpdir(), 'pocketic-loader-'));
   const binary = join(directory, 'server');
