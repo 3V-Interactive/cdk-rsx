@@ -132,6 +132,16 @@ wave repeated the public PocketIC idle timeout and frozen-artifact loader
 friction, and isolated a DDSketch constructor documentation error.
 [Wave 7 results and findings](wave-7/overview.md)
 
+## Wave 8 consecutive application upgrades
+
+Six fresh apps each kept one populated canister through two consecutive
+upgrades using the packaged SDK and skills. The trials cover public Wire,
+versioned owners, Ashroot, package-scoped qualification, Takt and Reactor,
+and Rechain. Each report includes client and refusal checks plus a runnable
+local replay. The follow-up records a packaged host clock defect and gaps
+in the distribution of multi-image examples.
+[Wave 8 reports and findings](wave-8/overview.md)
+
 ## Source baseline
 
 Inspected 28 November 2026 at unified repository commit
