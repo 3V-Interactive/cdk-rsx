@@ -1,5 +1,25 @@
 # Callback and timer lifecycle fixture
 
+## Run from a release
+
+Use the [release build](../../../cdk-rsx/crates/cdk-rsx/docs/consumer.md#build-quickstart)
+with `example=reactor-peer` and the default features. Use the
+[local host setup](../../../cdk-rsx/crates/cdk-rsx/docs/consumer.md#try-the-generated-client-locally)
+to set `host` and `POCKET_IC_BIN`.
+
+```sh
+node "$host/packaged-probes.mjs" reactor-peer "$run/artifacts/reactor-peer" \
+  "$POCKET_IC_BIN" "$run/reactor-result"
+```
+
+The runner installs two canisters and uses only their Reactor endpoints. It
+checks the exact received bytes, the decoded acknowledgement, and physical
+permit retirement. It then upgrades the drained sender with KEEP and sends a
+fresh notification through the restored peer. Follow [runtime startup](src/runtime.rs)
+and the `add_peer`, `send`, and `reactor_receive` [endpoints](src/lib.rs).
+
+## Qualify callbacks from the checkout
+
 The fixture exercises real callbacks, cleanup, physical permit return,
 uncertainty and timer cancellation. Build with the canonical
 [SDK builder](../../../docs/building.md):

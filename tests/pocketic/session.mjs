@@ -16,7 +16,11 @@ import {installSingleSubmissionTick} from './strict-tick.mjs';
 export const DEFAULT_PROCESSING_TIMEOUT_MS = 300_000;
 
 export async function pocketIcHashes(binary, {consumer = false} = {}) {
-  const {pocketIcSha256: benchmarkPin} = JSON.parse(await readFile(new URL('../../benches/ci/config.json', import.meta.url)));
+  const benchmark = await readFile(new URL('../../benches/ci/config.json', import.meta.url)).catch(error => {
+    if (!consumer || error.code !== 'ENOENT') throw error;
+    return null;
+  });
+  const benchmarkPin = benchmark && JSON.parse(benchmark).pocketIcSha256;
   const digest = createHash('sha256');
   for await (const bytes of createReadStream(binary)) digest.update(bytes);
   const sha256 = digest.digest('hex');
@@ -67,15 +71,19 @@ export function instanceOptions(subnets = 8, processingTimeoutMs = DEFAULT_PROCE
     enableDeterministicTimeSlicing: true, enableBenchmarkingInstructionLimits: false})), processingTimeoutMs};
 }
 
-export async function createSession({binary, subnets = 8, processingTimeoutMs = DEFAULT_PROCESSING_TIMEOUT_MS,
+export async function createSession({binary, subnets = 8, processingTimeoutMs = DEFAULT_PROCESSING_TIMEOUT_MS, idleTtlSeconds,
   stateDirectory = new URL('../tmp/pocketic-state/', import.meta.url), observeTick} = {}) {
   if (!binary) throw new Error('A PocketIC binary is required; pass --pocket-ic or POCKET_IC_BIN');
   const serverUrl = process.env.RRT_PIC_SERVER_URL;
   if (serverUrl) {
+    if (idleTtlSeconds !== undefined) throw new Error('idleTtlSeconds applies to a locally launched PocketIC binary');
     const pic = await PocketIc.create(serverUrl, instanceOptions(subnets, processingTimeoutMs));
     // The caller owns this server (and its viewer). Delete only our instance;
     // the server retains its bounded trace for inspection after the run.
     return configureSession(pic, () => pic.tearDown(), () => '', observeTick);
+  }
+  if (idleTtlSeconds !== undefined && (!Number.isSafeInteger(idleTtlSeconds) || idleTtlSeconds <= 0)) {
+    throw new Error('idleTtlSeconds must be a positive integer');
   }
   const stateRoot = process.env.RRT_PIC_STATE_DIR
     ? resolve(process.env.RRT_PIC_STATE_DIR)
@@ -87,8 +95,10 @@ export async function createSession({binary, subnets = 8, processingTimeoutMs = 
   // An ambient development-shell library path can replace its pinned libc.
   const serverEnvironment = {...process.env, TMPDIR: directory, TMP: directory, TEMP: directory};
   delete serverEnvironment.LD_LIBRARY_PATH;
-  const child = spawn(binary, ['--ip-addr', '127.0.0.1', '--port-file', portFile,
-    '--log-levels', 'pocket_ic_server=error,tower_http=error,axum::rejection=error'], {
+  const args = ['--ip-addr', '127.0.0.1', '--port-file', portFile,
+    '--log-levels', 'pocket_ic_server=error,tower_http=error,axum::rejection=error'];
+  if (idleTtlSeconds !== undefined) args.push('--ttl', String(idleTtlSeconds));
+  const child = spawn(binary, args, {
     stdio: ['ignore', 'ignore', 'pipe'], env: serverEnvironment,
   });
   let failure, diagnostics = '', closed = false;

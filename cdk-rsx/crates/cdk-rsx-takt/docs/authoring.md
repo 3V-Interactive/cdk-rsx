@@ -63,6 +63,13 @@ the concrete `Ops` used with `generated::Workflow` is checked through that trait
 Pure predicates and mappings belong in Rules, and individual effects belong in
 Operations. The graph owns their sequence, retries and recovery.
 
+For a `Local` node, `"Operation": "ops.run"` binds a `LocalOperation`
+adapter returned by the generated `Bindings` method. The generator calls its
+`run(context, value)`. `"Handler": "ops.run"` calls the bound handler
+directly with the context and borrowed stage value. Both return
+`Known<Output, Error>`. Choose the JSON form that matches your implementation.
+[Installed local handler](../../../../tests/canisters/rrt-pending-local-probe/src/flow/flow.takt.json)
+
 Give each parallel branch its own states and terminal paths. A branch can
 contain a nested `Parallel`, whose branches have their own states. Reuse Rules
 and Operations when branches need the same behavior. The generator rejects a

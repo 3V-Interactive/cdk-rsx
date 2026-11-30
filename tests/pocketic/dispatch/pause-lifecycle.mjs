@@ -7,14 +7,15 @@ import {callGenerated, loadGeneratedArtifact} from '../generated-artifact.mjs';
 import {canisterStatus, createSession, pocketIcHashes, untilTick} from '../session.mjs';
 
 const {values} = parseArgs({options: Object.fromEntries(
-  ['v1', 'v2', 'pocket-ic', 'output'].map(name => [name, {type: 'string'}]),
+  [...['v1', 'v2', 'pocket-ic', 'output'].map(name => [name, {type: 'string'}]),
+    ['consumer', {type: 'boolean'}]],
 )});
 for (const name of ['v1', 'v2', 'pocket-ic', 'output']) assert.ok(values[name], `Missing --${name}`);
 assert.ok(!process.env.RRT_PIC_SERVER_URL, 'Use a private pinned PocketIC instance');
 const output = resolve(values.output);
 const binary = resolve(values['pocket-ic']);
-const {pin, sha256} = await pocketIcHashes(binary);
-assert.equal(sha256, pin, 'PocketIC binary must match repository pin');
+const {pin, sha256} = await pocketIcHashes(binary, {consumer: values.consumer});
+assert.equal(sha256, pin, 'PocketIC binary must match a supported pin');
 
 async function loadImage(stem) {
   const {manifestSha256, manifest, filesChecked, wasm, descriptor: iface, wire: client, constructor} =

@@ -109,10 +109,13 @@ largest chunk through the matching generated client on the intended target.
 
 `request_limits` and `response_limits` must be target-independent constant
 expressions, evaluating equally in native metadata and Wasm. Invalid
-budgets fail compilation. Input byte admission precedes the IC argument copy;
-reply encoding completes under its budget before appending any reply bytes.
-Typed request traps distinguish a raw byte-cap refusal from Wire allocation,
-node and depth refusals. Malformed requests get a generic decode trap.
+budgets fail compilation. Reply encoding completes under its budget before
+appending any reply bytes.
+`raw request exceeds endpoint byte allowance` means the encoded argument is
+larger than the request byte cap. It traps before the argument copy. The
+separate `wire allocation limit`, `wire nodes limit`, and `wire depth limit`
+messages come from Rust Wire decoding. Malformed requests get a generic
+decode trap.
 The root attribute accepts `request_limits = INIT_LIMITS` for its constructor
 tuple, using the same `Limits` type and compile-time validation. It defaults to
 `DEFAULT_LIMITS`. Native metadata and initialization use the same declared
@@ -243,10 +246,13 @@ assert.deepEqual(
 
 The official JavaScript runtime enforces its encoded-byte, node and depth
 limits. Those limits do not model native allocation accounting or JavaScript
-heap usage. Byte-buffer and scalar-list schemas retain their distinct host
-representations. Codec construction freezes its metadata, top-level registry
-and reachable schema nodes, arrays and field descriptors for the codec's whole
-lifetime. Metadata must use own data properties; accessors reject. Construct a
+heap usage. An unannotated Rust `Vec<u8>` produces a list whose JavaScript
+value is a number array. A byte-buffer schema uses `Uint8Array`. Use
+`cdk_rsx::wire::bytes::ByteBuf` or annotate a field with
+`#[serde(with = "cdk_rsx::wire::bytes")]` for an opaque payload.
+Codec construction freezes its metadata, top-level registry and reachable
+schema nodes, arrays and field descriptors for the codec's whole lifetime.
+Metadata must use own data properties; accessors reject. Construct a
 new codec with new metadata to change a contract. Payload values are not frozen.
 Custom validators remain trusted consumer code.
 

@@ -37,13 +37,21 @@ class ReleaseCrates(unittest.TestCase):
         self.write("sdk/vendor/hash/Cargo.toml", '[package]\nname = "cdk-rsx-hash"\nversion = "1.8.7"\n')
         versions = STAGER["release_versions"](self.root / "sdk", {"members": members, "package": release})
         self.write("fixture/src/lib.rs", "")
+        self.write("fixture/src/bin/wire.rs", "fn main() {}\n")
         self.write("fixture/Cargo.toml", """\
 [package]
 name = "fixture"
 
+[[bin]]
+name = "wire-interface"
+path = "src/bin/wire.rs"
+
 [dependencies]
 cdk-rsx = { path = "../sdk/facade" }
 hash = { workspace = true, features = ["extra"] }
+
+[target.'cfg(target_family = "wasm")'.dependencies]
+hash = { workspace = true }
 
 [workspace.dependencies]
 hash = { package = "cdk-rsx-hash", path = "../sdk/vendor/hash", version = "=1.8.7", features = ["base"] }
@@ -51,11 +59,15 @@ hash = { package = "cdk-rsx-hash", path = "../sdk/vendor/hash", version = "=1.8.
         output = self.root / "consumer"
         packages = STAGER["create_app"](output, release, versions, self.root / "fixture", "fixture")
         self.assertEqual(packages, ["cdk-rsx", "cdk-rsx-hash"])
-        dependencies = tomllib.loads((output / "Cargo.toml").read_text())["dependencies"]
-        self.assertEqual(dependencies, {
+        manifest = tomllib.loads((output / "Cargo.toml").read_text())
+        self.assertEqual(manifest["dependencies"], {
             "cdk-rsx": {"version": "=0.1.0"},
             "hash": {"package": "cdk-rsx-hash", "version": "=1.8.7", "features": ["base", "extra"]},
         })
+        self.assertEqual(manifest["target"]['cfg(target_family = "wasm")']["dependencies"], {
+            "hash": {"package": "cdk-rsx-hash", "version": "=1.8.7", "features": ["base"]},
+        })
+        self.assertEqual(manifest["bin"], [{"name": "wire-interface", "path": "src/bin/wire.rs"}])
 
     def test_vendored_archive_keeps_implementation_license_and_provenance(self):
         for name in ("src/lib.rs", "c/backend.c", "build.rs", "LICENSE-MIT", "upstream-source.json"):
@@ -187,7 +199,7 @@ repository = "{self.repository}"
         self.write("cdk-rsx/crates/facade/Cargo.toml", '[package]\nname = "cdk-rsx"\nversion.workspace = true\n')
         self.write("cdk-rsx/rust-toolchain.toml", '[toolchain]\nchannel = "stable"\n')
         self.write(STAGER["FIXTURE_WORKSPACE"], '[workspace]\n\n[profile.release]\nlto = "thin"\ncodegen-units = 1\n')
-        for path in (*release_docs.EXAMPLES, STAGER["ASHROOT"]):
+        for path in release_docs.EXAMPLES:
             self.write(path / "Cargo.toml", f'[package]\nname = "{path.name}"\n')
         for name in STAGER["HOST_FILES"]:
             self.write(release_docs.POCKETIC_HOST / name, "// Committed host\n")
@@ -209,10 +221,12 @@ repository = "{self.repository}"
                     self.assertNotIn(f"{prefix}/untracked.txt", paths)
                     expected = {
                         "docs/evolution.md": b"# Guide\n",
-                        "examples/quickstart/src/root.rs": b"// Root\n",
-                        "tools/pocketic-quickstart/packaged-quickstart.mjs": b"// Committed host\n",
                         "crates/facade/docs/authoring.md": b"# Authoring\n",
                     }
+                    expected.update({f"{destination}/src/root.rs": b"// Root\n"
+                                     for destination in release_docs.EXAMPLES.values()})
+                    expected.update({f"tools/pocketic-quickstart/{name}": b"// Committed host\n"
+                                     for name in STAGER["HOST_FILES"]})
                     receipt = json.load(bundle.extractfile(f"{prefix}/SDK-SOURCE.json"))
                     self.assertEqual(receipt["commit"], frozen)
                     for path, content in expected.items():
