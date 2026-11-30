@@ -84,10 +84,13 @@ edition = "2024"
 cdk-rsx-source-policy = {{ path = "../crates/policy" }}
 # manifest marker A
 """
-WORKSPACE = """[workspace]
-members = ["package", "crates/policy", "crates/cdk-rsx-compat"]
-resolver = "3"
-"""
+COPIED_CRATES = (
+    ("cdk-rsx-source-policy", "policy"),
+    ("cdk-rsx-compat", "cdk-rsx-compat"),
+    ("cdk-rsx-const-sha256", "cdk-rsx-const-sha256"),
+)
+FIXTURE_MEMBERS = ["package", *(f"crates/{name}" for _, name in COPIED_CRATES)]
+WORKSPACE = f'[workspace]\nmembers = {json.dumps(FIXTURE_MEMBERS)}\nresolver = "3"\n'
 # The copied product manifest inherits its complete package metadata. Keep the
 # fixture aligned when workspace fields such as repository are added.
 WORKSPACE += "[workspace.package]\n" + (SDK / "Cargo.toml").read_text().split(
@@ -108,7 +111,7 @@ def old_mtimes(root):
 def fixture_inputs(checkout):
     """Record all fixture bytes, including deliberately unselected inputs."""
     files = [checkout / "Cargo.toml", checkout / "Cargo.lock"]
-    for name in ("package", "crates/policy", "crates/cdk-rsx-compat"):
+    for name in FIXTURE_MEMBERS:
         files.extend(path for path in (checkout / name).rglob("*") if path.is_file())
     return [(path.relative_to(checkout).as_posix(), path.read_bytes())
             for path in sorted(files)]
@@ -224,9 +227,7 @@ def run(output, target):
     write(baseline / "package/src/unrelated.rs", "pub const VALUE: u8 = 1;\n")
     write(baseline / "package/src/unreferenced/nested/alpha.rs", "// unrelated A\n")
     write(baseline / "package/README.md", "Fixture documentation A.\n")
-    for source_package, fixture_package in (
-        ("cdk-rsx-source-policy", "policy"), ("cdk-rsx-compat", "cdk-rsx-compat")
-    ):
+    for source_package, fixture_package in COPIED_CRATES:
         for relative in ("Cargo.toml", "src/lib.rs"):
             source = SDK / "crates" / source_package / relative
             destination = baseline / "crates" / fixture_package / relative
