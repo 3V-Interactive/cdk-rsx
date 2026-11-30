@@ -26,6 +26,7 @@ EXAMPLES = {
     Path("tests/canisters/rrt-callback-probe"): Path("examples/reactor-peer"),
     Path("tests/canisters/rrt-pending-local-probe"): Path("examples/takt-pending"),
     Path("tests/canisters/rechain-archive-reader-probe"): Path("examples/rechain-archive-reader"),
+    Path("tests/canisters/engine-composition-probe"): Path("examples/engine-composition-probe"),
 }
 POCKETIC_HOST = Path("tests/pocketic")
 POCKETIC_RELEASE = Path("tools/pocketic-quickstart")

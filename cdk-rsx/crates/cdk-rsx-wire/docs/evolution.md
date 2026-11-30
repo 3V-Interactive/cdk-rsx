@@ -203,6 +203,13 @@ Newstack's canonical build emits its SDK `.wire.json` descriptor, so use
 versioned SDK fixtures for that build's release-to-release checks.
 [Upstream manifest comparison](https://github.com/dragginzgame/ic-wire/blob/6f88ba11c33385f3ab51ea866a30425798d7e94e/docs/design/evolution.md#check-upgrades-from-shipped-metadata)
 
+The release bundle's `examples/quickstart` runs both controls with generated
+clients on populated KEEP upgrades. A required request field rejects the
+original writer. An optional reply field fits on a short page and exceeds
+the original client's cap on a full page. The supported successor makes the
+new request field optional and sends the expanded reply only on request.
+[Run the packaged Wire rehearsal](../../../../tests/canisters/quickstart/README.md#rehearse-wire-evolution-with-the-original-client)
+
 For Rust inter-canister calls with nested evolving DTOs, share Wire-derived
 request and reply tuple types. Use `wire::evolve::encode_payload` with
 `Call::take_raw_args`, set the callback limit via `with_response_limits`,

@@ -9,6 +9,11 @@ publish = false
 [lib]
 crate-type = ["cdylib", "rlib"]
 
+[features]
+wire-evolution = []
+wire-evolution-v2 = ["wire-evolution"]
+wire-evolution-breaking = ["wire-evolution-v2"]
+
 [dependencies]
 cdk-rsx = { path = "../../../cdk-rsx/crates/cdk-rsx" }
 cdk-rsx-engine-nyxus = { path = "../../../cdk-rsx/crates/cdk-rsx-engine-nyxus" }
