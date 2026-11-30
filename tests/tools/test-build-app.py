@@ -11,6 +11,7 @@ import io
 import json
 import os
 from pathlib import Path
+import shlex
 import subprocess
 import sys
 import tempfile
@@ -22,6 +23,7 @@ from unittest.mock import patch
 SPEC = importlib.util.spec_from_file_location("build_app", Path(__file__).resolve().parents[2] / "cdk-rsx/tools/build-app.py")
 builder = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(builder)
+REAL_RUN = builder.run
 TEST_TMP = Path(os.environ.get("TMPDIR", Path(__file__).resolve().parents[2] / "tests/tmp")).resolve()
 TEST_TMP.mkdir(parents=True, exist_ok=True)
 
@@ -179,11 +181,11 @@ class BuildTests(unittest.TestCase):
         (self.sdk / ".cargo").mkdir(parents=True)
         for relative in ("rust-toolchain.toml", ".cargo/config.toml"):
             (self.sdk / relative).write_text((builder.SDK / relative).read_text())
-        for relative in ("tools/build-app.py", "tools/wire_runtime.py", "tools/compatibility.py", "tools/env.sh",
-                         "compatibility/resolve.rs"):
+        for relative in ("tools/build-app.py", "tools/wire_runtime.py", "tools/compatibility.py", "tools/env.sh"):
             path = self.sdk / relative
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text("fixture production helper: " + relative)
+        (self.sdk / "compatibility").mkdir()
         (self.sdk / "compatibility/approved.json").write_text(json.dumps({
             "format": "cdk-rsx-compat-registry-v1", "qualifications": []}))
         (self.sdk / "Cargo.toml").write_text("[workspace]\n")
@@ -242,6 +244,7 @@ class BuildTests(unittest.TestCase):
             "RUSTUP_TOOLCHAIN": "unrelated-global-compiler",
             "CARGO_BUILD_TARGET": "unrelated-global-target",
             "CARGO_PROFILE_RELEASE_LTO": "false", "CARGO_PROFILE_RELEASE_OPT_LEVEL": "0",
+            "CDK_RSX_COMPAT_PACKAGE_ROOTS": '{"unverified":"consumer input"}',
         }
         self.enterContext(patch.object(builder, "SDK", self.sdk))
         self.enterContext(patch.dict(os.environ, self.environment, clear=True))
@@ -259,6 +262,9 @@ class BuildTests(unittest.TestCase):
             return [{"reason": "compiler-artifact", "package_id": self.tool_package["id"],
                      "target": {"name": "cdk-rsx-wasm"}, "executable": self.tool}]
         if arguments[arguments.index("--target") + 1] in builder.WASM_TARGETS:
+            config = Path(arguments[arguments.index("--config") + 1]).read_text()
+            self.assertIn('CDK_RSX_COMPAT_PACKAGE_ROOTS = {value = "{}", force = true}', config)
+            self.assertNotIn("CDK_RSX_COMPAT_PACKAGE_ROOTS", env)
             self.compat_context = env["CDK_RSX_COMPAT_CONTEXT"]
             return [artifact_message(self.app, self.raw_wasm, features=self.wasm_features)]
         return [
@@ -303,7 +309,7 @@ class BuildTests(unittest.TestCase):
             self.assertEqual(env["RUSTC"], str(compiler))
             self.assertEqual(env["RUSTDOC"], str(compiler_bin / "rustdoc"))
 
-    def run_process(self, argv, *, cwd, env, capture=False, label=None, pass_fds=()):
+    def run_process(self, argv, *, cwd, env, capture=False, capture_stderr=False, label=None, pass_fds=()):
         argv = list(map(str, argv))
         self.processes.append((argv, cwd, dict(env)))
         if argv[0] == "rustup":
@@ -819,16 +825,89 @@ class BuildTests(unittest.TestCase):
                 self.manifest.write_text(self.manifest.read_text() + "# changed during build\n")
             return result
         with patch.object(builder, "run", side_effect=change_source):
-            with self.assertRaisesRegex(ValueError, "source inputs changed during build"):
+            with self.assertRaises(ValueError) as error:
                 builder.build(self.args)
+        self.assertIn(f"changed {str(self.manifest)!r}", str(error.exception))
         self.assertFalse((self.output / f"{self.args.name}.SHA256SUMS").exists())
         self.assertEqual((self.output / f"{self.args.name}.wasm").read_bytes(), previous)
+
+    def test_source_snapshot_names_added_and_removed_inputs(self):
+        log = self.manifest.parent / "build.log"
+        original = self.run_process
+        for action in ("added", "removed", "explicit source removed"):
+            with self.subTest(action=action):
+                self.args.source_file = [str(log)] if action == "explicit source removed" else []
+                if action != "added":
+                    log.write_text("log before the build\n")
+
+                def mutate_log(argv, **kwargs):
+                    result = original(argv, **kwargs)
+                    if "prepare" in list(map(str, argv)):
+                        if action == "added":
+                            log.write_text("log during the build\n")
+                        else:
+                            log.unlink()
+                    return result
+
+                with patch.object(builder, "run", side_effect=mutate_log):
+                    with self.assertRaises(ValueError) as error:
+                        builder.build(self.args)
+                self.assertIn(f"{action.split()[-1]} {str(log)!r}", str(error.exception))
+                self.assertIn("--generated-dir", str(error.exception))
+                self.assertFalse((self.output / f"{self.args.name}.SHA256SUMS").exists())
 
     def test_canonical_build_requires_offline_locked_dependencies(self):
         self.args.offline = False
         with self.assertRaisesRegex(ValueError, "--offline --locked"):
             builder.build(self.args)
         self.assertEqual(self.builds, [])
+
+    def test_metadata_failure_preserves_cargo_error_and_hints_only_for_offline_dependency_misses(self):
+        cases = (
+            (self.manifest, "application",
+             "error: no matching package named `serde` found\n"
+             "note: offline mode (via `--offline`) can sometimes cause surprising resolution failures\n"),
+            (self.manifest, "application",
+             "error: failed to select a version for the requirement `ic-wire = \"=0.34.0\"`\n"
+             "note: offline mode (via `--offline`) can sometimes cause surprising resolution failures\n"),
+            (self.sdk / "Cargo.toml", "SDK workspace",
+             "error: failed to download `cipher v0.5.2`\n\nCaused by:\n"
+             "  attempting to make an HTTP request, but --offline was specified\n"),
+            (self.manifest, None,
+             "error: cannot update the lock file because --locked was passed\n"),
+        )
+        for manifest, stage, diagnostic in cases:
+            stderr = io.StringIO()
+
+            def run(argv, **kwargs):
+                selected = "metadata" in argv and argv[argv.index("--manifest-path") + 1] == manifest
+                if selected:
+                    failure = subprocess.CompletedProcess(argv, 101, "", diagnostic)
+                    with patch.object(builder, "execute", return_value=failure) as execute:
+                        try:
+                            return REAL_RUN(argv, **kwargs)
+                        finally:
+                            self.assertTrue(execute.call_args.kwargs["capture_stderr"])
+                return self.run_process(argv, **kwargs)
+
+            with (
+                self.subTest(manifest=manifest, diagnostic=diagnostic),
+                patch.object(builder, "run", side_effect=run),
+                redirect_stderr(stderr),
+            ):
+                with self.assertRaises(subprocess.CalledProcessError) as error:
+                    builder.build(self.args)
+                self.assertEqual(error.exception.returncode, 101)
+                self.assertEqual(error.exception.stderr, diagnostic)
+                output = stderr.getvalue()
+                self.assertIn(diagnostic, output)
+                if stage:
+                    self.assertIn(f"{stage} Cargo metadata", output)
+                    self.assertIn(f"cargo fetch --locked --manifest-path {shlex.quote(str(manifest))}", output)
+                    self.assertEqual(output.count("cargo fetch --locked --manifest-path"), 1)
+                else:
+                    self.assertNotIn("cargo fetch", output)
+                self.assertEqual(self.builds, [])
 
     def test_relative_environment_paths_resolve_from_invocation_directory(self):
         for key in ("CARGO_HOME", "CARGO_TARGET_DIR", "TMPDIR"):
@@ -945,6 +1024,28 @@ class BuildTests(unittest.TestCase):
 
 
 class CliTests(unittest.TestCase):
+    def test_equal_length_remappings_are_stable_across_hash_seeds(self):
+        probe = """
+import json
+from pathlib import Path
+import runpy
+import sys
+
+remap = runpy.run_path(sys.argv[1])["source_remappings"]
+remap.__globals__["SDK"] = Path("/remap-test/sdk-source")
+metadata = {"workspace_root": "/remap-test/application", "packages": []}
+print(json.dumps(remap(metadata, "/remap-test/cargo-home", "/remap-test/build", "/remap-test/rust/src")))
+"""
+        expected = ["/build", "/rust-src", "/cargo", "/icrustmem", "/workspace"]
+        for seed in ("0", "1", "4", "8"):
+            with self.subTest(seed=seed):
+                output = subprocess.check_output(
+                    [sys.executable, "-c", probe, SPEC.origin],
+                    env=dict(os.environ, PYTHONHASHSEED=seed),
+                    text=True,
+                )
+                self.assertEqual([logical for _, logical in json.loads(output)], expected)
+
     def test_cli_preserves_repeated_feature_arguments_and_switches(self):
         argv = ["build-app.py", "--manifest-path", "app space/Cargo.toml", "--out-dir", "output space",
                 "-p", "hyphenated-app", "-F", "one,two", "--features", "three four",

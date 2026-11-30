@@ -3,6 +3,9 @@
 pub mod root;
 pub mod scores;
 
+#[cfg(feature = "wire-evolution")]
+mod wire_example;
+
 #[cdk_rsx::update(guard = cdk_rsx::guards::controller)]
 fn put(player: u64, score: u32) {
     root::with(|app| app.scores().put(player, score));

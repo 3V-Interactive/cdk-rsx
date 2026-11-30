@@ -8,4 +8,3 @@ rust-version.workspace = true
 license = "MIT OR Apache-2.0"
 authors = ["Saleem Rashid <dev@saleemrashid.com>", "Cavey Cool <caveycool@gmail.com>", "Magnetar Fields <0xMAGNETAR@proton.me>"]
 description = "Const SHA-256 for cdk-rsx contract identities, adapted from sha2-const-stable"
-publish = false

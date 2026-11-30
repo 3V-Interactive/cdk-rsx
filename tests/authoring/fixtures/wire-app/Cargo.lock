@@ -21,10 +21,12 @@ checksum = "95832e849adfb21180ccb6826a99da14e5d266ae5c2e668e1602cf234f153797"
 name = "cdk-rsx"
 version = "0.1.0"
 dependencies = [
+ "cdk-rsx-const-sha256",
  "cdk-rsx-executor",
  "cdk-rsx-macros",
  "cdk-rsx-page-profile",
  "cdk-rsx-platform",
+ "cdk-rsx-source-policy",
  "cdk-rsx-sys",
  "cdk-rsx-timers",
  "cdk-rsx-tripwire",
@@ -39,6 +41,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "cdk-rsx-compat"
+version = "0.1.0"
+dependencies = [
+ "cdk-rsx-const-sha256",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "cdk-rsx-const-sha256"
 version = "0.1.0"
 
@@ -47,6 +58,7 @@ name = "cdk-rsx-executor"
 version = "0.1.0"
 dependencies = [
  "cdk-rsx-platform",
+ "cdk-rsx-source-policy",
  "cdk-rsx-sys",
  "slotmap",
  "smallvec",
@@ -70,6 +82,18 @@ name = "cdk-rsx-platform"
 version = "0.1.0"
 dependencies = [
  "cdk-rsx-page-profile",
+ "cdk-rsx-source-policy",
+]
+
+[[package]]
+name = "cdk-rsx-source-policy"
+version = "0.1.0"
+dependencies = [
+ "cdk-rsx-compat",
+ "proc-macro2",
+ "quote",
+ "sha2",
+ "syn 2.0.119",
 ]
 
 [[package]]
@@ -109,6 +133,7 @@ dependencies = [
 name = "cdk-rsx-wire"
 version = "0.1.0"
 dependencies = [
+ "cdk-rsx-compat",
  "cdk-rsx-macros",
  "ic-wire",
  "ic_principal",

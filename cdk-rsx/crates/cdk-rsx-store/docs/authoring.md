@@ -43,8 +43,10 @@ Active service code uses `memory::current`. Frozen parents pin exact child
 `memory::vN::Memory` types, so changing `current` cannot retarget an old contract.
 Versions belong to each owner: a root V4 may still attach governance V2. Do not
 renumber unchanged children to match their parent.
-Freeze supported upgrade inputs; remove abandoned prototype formats instead of
-adding compatibility readers.
+Use the [application evolution guide](../../../../docs/evolution.md) to choose
+which baselines to support. For each supported predecessor, freeze its exact
+owner declarations and interpretation inputs. See
+[root catalog admission](upgrades.md#contract-admission).
 
 Keep the complete source-local converter in its target `memory/vN.rs`, including
 its target action list, limits and mapping helpers. A parent converter delegates
@@ -63,10 +65,16 @@ code need not become part of the frozen memory contract.
 
 ## Declare the record
 
+List `cdk-rsx-engine-nyxus` in the application's direct dependencies when you
+derive `NyxusData`. The expansion uses the engine crate path even when you
+import the derive through Collections.
+[Probe manifest](../../../../tests/canisters/root-authoring-probe/Cargo.toml)
+
 For example, `src/scores/memory/v1.rs` can declare a Nyxus score map:
 
 ```rust
-use cdk_rsx_collections::nyxus::{Map, NyxusData};
+use cdk_rsx_collections::nyxus::Map;
+use cdk_rsx_engine_nyxus::NyxusData;
 
 #[repr(C)]
 #[derive(NyxusData)]
@@ -105,6 +113,62 @@ contract. Saved Wire bytes require the exact frozen Wire/schema
 contract on their owner; a generic byte carrier cannot infer it. Manual opaque
 infrastructure proofs must supply complete own/helper interpretation policies.
 See [upgrade contracts](upgrades.md#contract-admission).
+
+### Work around pinned reflection compiler failures
+
+If native code generation reports duplicate `drop_glue` for a retained map
+with an array key alias such as `type Key = [u8; WIDTH]`, use the equivalent
+literal width in the alias or declare a named key type. The signed release
+registry used a transparent `NyxusData` key with the width in its own field.
+
+```rust
+const WIDTH: usize = 32;
+
+#[repr(transparent)]
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, cdk_rsx_engine_nyxus::NyxusData)]
+struct ProjectKey([u8; WIDTH]);
+```
+
+If const evaluation of a reflected field fails with `expected a computed
+const` and `AliasConst`, use the same width as a literal in that field's
+const-generic type, for example `Text<3072>`. Exercise the canonical Wasm
+build. A check-only build can leave an associated ABI constant unevaluated.
+For already frozen layouts, follow the ordinary upgrade qualification for
+the changed source declaration.
+[Native drop-glue reduction](../../../../research/experiments/2026-11-28-ai-agent-app-trials/wave-2/codegen-reduction.md) ·
+[Const reflection reduction](../../../../research/experiments/2026-11-28-ai-agent-app-trials/release-replay/named-const-reflection.md)
+
+### Retain a tagged enum
+
+Use an explicit byte tag for a retained `u64` that can be absent. Add
+`cdk-rsx-memory-abi` as a direct dependency and place
+`#![feature(arbitrary_self_types_pointers)]` in the canister crate root. Build
+the canister for wasm64 with the pinned compiler.
+[Canonical build guide](../../../../docs/building.md)
+
+```rust
+use cdk_rsx_engine_nyxus::NyxusData;
+use cdk_rsx_memory_abi::Tagged;
+
+#[repr(C, u8)]
+#[derive(NyxusData, Tagged)]
+pub(in crate::scores) enum LastScoreKey {
+    Unset = 0,
+    Recorded(u64) = 1,
+}
+```
+
+Use explicit `u8` literals for every case and keep them in the frozen owner
+version. Match the stored cases in the owner and return `Option<u64>` as an
+ordinary Wire value at the endpoint. Use the same `Unset = 0` and
+`Recorded(Snapshot) = 1` shape for an optional retained collection descriptor,
+where `Snapshot` owns the collection and implements `NyxusData`. A native
+`cargo check` can accept the derive before code generation checks the physical
+layout. The canonical wasm64 build can reject a retained `Option<u64>` with
+`native enum requires an explicit tagged representation`. The root authoring
+probe checks both `LastScoreKey` cases and preserves the payload across KEEP.
+[Root authoring probe](../../../../tests/canisters/root-authoring-probe/README.md) ·
+[Native enum layout and niche rules](../../cdk-rsx-memory-abi/README.md)
 
 ## Discharge authoring obligations explicitly
 
@@ -227,9 +291,9 @@ on IC rollback.
 
 ## Account for child ownership
 
-For named single-child attachments, `module_memory!` declares the memory and its
-accounted child group together. Fields name exact module memory types; the
-helper supplies their `ChildSlot` wrappers:
+For named child slots, `module_memory!` declares the memory and its accounted
+child group together. Fields name exact module memory types. The helper supplies
+their `ChildSlot` wrappers.
 
 ```rust
 cdk_rsx_store::module_memory! {
@@ -246,8 +310,11 @@ cdk_rsx_store::module_memory! {
 It preserves the ordinary physical/ownership certificates and owner-private
 `KEY`; the child group uses concrete generic parameters for reflected types.
 Optional `sources = [include_str!("v2/rules.rs")]` before `dependencies` captures
-additional files. The regular `#[memory]` and `module_children!` declarations remain useful
-for custom groups, including `ChildMap<K, M>` dynamic children.
+additional files. Use this declaration at every ancestor with named slots when
+a nested owner contains an Ashroot database. Custom groups, including
+`ChildMap<K, M>` dynamic children, use `#[memory]` with `module_children!`.
+[Quickstart root](../../../../tests/canisters/quickstart/src/root/memory/v1.rs) ·
+[Ashroot binding guide](../../cdk-rsx-ashroot/docs/authoring.md#install-and-bind-through-the-owning-application)
 
 Create and take return move-only `Detached` tickets. Attach the ticket
 inside the same write scope; an unconsumed ticket retires its module during

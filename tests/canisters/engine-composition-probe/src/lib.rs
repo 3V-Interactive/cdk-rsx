@@ -8,6 +8,10 @@ mod root;
 #[cdk_rsx::update]
 fn seed(count: u32) {
     assert!((1..=256).contains(&count));
+    seed_both(count);
+}
+
+fn seed_both(count: u32) {
     root::with(|app| {
         app.payloads().seed(count)?;
         app.records().seed(count)
@@ -35,6 +39,10 @@ fn trap_after_change() {
 
 #[cdk_rsx::query]
 fn snapshot() -> api::Snapshot {
+    snapshot_both()
+}
+
+fn snapshot_both() -> api::Snapshot {
     root::read(|app| {
         Ok(api::Snapshot {
             migration: if cfg!(feature = "v2") { 2 } else { 1 },

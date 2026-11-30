@@ -1,5 +1,5 @@
 use super::*;
-use cdk_rsx_store::{ChildSlot, MemoryKey, ModuleMemory, Store};
+use cdk_rsx_store::{Actor, ChildSlot, MemoryKey, ModuleMemory, Store};
 
 struct Root;
 cdk_rsx_store::module_children! { struct Children {
@@ -34,8 +34,7 @@ impl Definition for Flow {
     }
 }
 
-#[test]
-fn failed_row_loans_leave_saved_and_detached_values_unchanged() -> Result<()> {
+fn open_engine() -> Result<(Actor<Root>, Engine<u64, u32>)> {
     let store = Store::default();
     let actor = store.install(&KEY, |scope| {
         let root = scope.create(&KEY, ())?;
@@ -62,6 +61,12 @@ fn failed_row_loans_leave_saved_and_detached_values_unchanged() -> Result<()> {
         cdk_rsx_reactor::scheduler::Scheduler::new(Default::default())?,
     )?;
     let engine = Engine::bind(workflow, 1, Default::default(), runtime)?;
+    Ok((actor, engine))
+}
+
+#[test]
+fn failed_row_loans_leave_saved_and_detached_values_unchanged() -> Result<()> {
+    let (actor, engine) = open_engine()?;
     actor.with(|scope, _| {
         Ok((|| -> Result<()> {
             let engine = engine.view(scope);
@@ -122,5 +127,126 @@ fn failed_row_loans_leave_saved_and_detached_values_unchanged() -> Result<()> {
             Ok(())
         })())
     })??;
+    Ok(())
+}
+
+struct PendingFlow(Transport);
+impl Definition for PendingFlow {
+    type Data = u64;
+    type Error = u32;
+    const ID: &'static str = "test/dispatch-pause";
+    const VERSION: u32 = 1;
+    const START: u32 = 0;
+    const SIGNATURE: Option<[u8; 32]> = Some([1; 32]);
+    const LOCAL_UPGRADE_SOURCE: Option<[u8; 32]> = Some([2; 32]);
+
+    fn kind(&self, node: u32) -> NodeKind {
+        if node == 0 {
+            NodeKind::Remote
+        } else {
+            NodeKind::Control
+        }
+    }
+
+    fn step(&self, node: u32, input: &u64, _: &Context) -> Step<u64, u32> {
+        if node != 0 {
+            return Step::Succeed(*input);
+        }
+        Step::Remote {
+            request: Request {
+                canister: Principal::from_slice(&[1]),
+                caller: Principal::from_slice(&[2]),
+                route: "effect".into(),
+                reader_version: 1,
+                args: input.to_le_bytes().to_vec().into(),
+                expires_at: None,
+                transport: self.0,
+                priority: Priority::Interactive,
+            },
+            next: Some(1),
+        }
+    }
+}
+
+#[test]
+fn pause_preserves_unattempted_requests_and_keep_refuses_attempt_debt() -> Result<()> {
+    for transport in [Transport::NativeUpdate, Transport::Reactor] {
+        let (actor, engine) = open_engine()?;
+        let flow = PendingFlow(transport);
+        let signature = engine.bind_definition::<PendingFlow>()?;
+        actor.with(|scope, _| {
+            Ok((|| -> Result<()> {
+                let engine = engine.view(scope);
+                cdk_rsx::dispatch::__set_paused(true);
+                let admitted = engine.send(&flow, 19, 0, 32);
+                let selected = engine.run_one(&flow, 1);
+                let readiness = engine.readiness(1);
+                cdk_rsx::dispatch::__set_paused(false);
+
+                let id = admitted?.unwrap();
+                assert!(matches!(selected?, Run::Idle));
+                assert_eq!(readiness?.priority, None);
+                assert_eq!(engine.runtime.stats()?.logical_calls, 0);
+                assert_eq!(engine.runtime.stats()?.physical_calls, 0);
+                let work = &engine.snapshot(id)?.unwrap().nodes[0];
+                assert_eq!(work.phase, Phase::QueuedCall);
+                assert_eq!(work.attempt, 0);
+                assert_eq!(
+                    work.request.as_ref().unwrap().args.as_ref(),
+                    &19u64.to_le_bytes()
+                );
+                assert_eq!(engine.local_upgrade(PendingFlow::VERSION, signature)?, 1);
+
+                let execution = engine.execution(id)?.unwrap();
+                let mut node = engine.node_entry(&execution, 0)?.unwrap();
+                node.task.as_mut().unwrap().attempt = 1;
+                engine.save_node(&execution, &mut node)?;
+                assert!(
+                    engine
+                        .local_upgrade(PendingFlow::VERSION, signature)
+                        .is_err()
+                );
+                Ok(())
+            })())
+        })??;
+    }
+    Ok(())
+}
+
+#[test]
+fn keep_accepts_only_known_and_physically_retired_pending_replies() -> Result<()> {
+    for reply in [Reply::Ok(23), Reply::Err(9), Reply::Unknown] {
+        let (actor, engine) = open_engine()?;
+        let flow = PendingFlow(Transport::NativeUpdate);
+        let signature = engine.bind_definition::<PendingFlow>()?;
+        let known = reply != Reply::Unknown;
+        actor.with(|scope, _| {
+            Ok((|| -> Result<()> {
+                let engine = engine.view(scope);
+                let id = engine.send(&flow, 19, 0, 32)?.unwrap();
+                let Run::Call(ticket) = engine.run_one(&flow, 1)? else {
+                    panic!("expected a native launch");
+                };
+                assert!(engine.reply(&ticket, reply, 2)?);
+                assert!(
+                    engine
+                        .local_upgrade(PendingFlow::VERSION, signature)
+                        .is_err()
+                );
+                assert!(engine.physical_exit(&ticket)?);
+                assert_eq!(
+                    engine.snapshot(id)?.unwrap().nodes[0].phase,
+                    Phase::Received
+                );
+                let admission = engine.local_upgrade(PendingFlow::VERSION, signature);
+                if known {
+                    assert_eq!(admission?, 1);
+                } else {
+                    assert!(admission.is_err());
+                }
+                Ok(())
+            })())
+        })??;
+    }
     Ok(())
 }

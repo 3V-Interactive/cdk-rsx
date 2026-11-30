@@ -36,13 +36,17 @@ under the response allowance. The generated reply first tries stack output.
 2. [Argument handling](../cdk-rsx/crates/cdk-rsx/src/wasm.rs) checks the request's
    byte allowance before copying IC argument bytes, then decodes the declared
    parameter tuple with the bounded codec under Wire's allocation,
-   node and depth limits. Small requests
+   node and depth limits. A shared cold trap helper reports which of those
+   allowances was exceeded and keeps a generic diagnostic for malformed
+   requests. Small requests
    use [scoped scratch](../cdk-rsx/crates/cdk-rsx/src/memory.rs); larger requests use
    ordinary runtime backing. The [Wire wrappers](../cdk-rsx/crates/cdk-rsx/src/wire.rs)
    keep profiling scopes around direct codec calls. Decoded values are owned and
    may allocate independently through the ordinary runtime allocator.
    Raw methods instead copy bounded bytes for the handler's explicit protocol.
-   See [Wire](../cdk-rsx/crates/cdk-rsx-wire/docs/guide.md).
+   Typed methods use a 400 KiB frame cap per direction by default. Large
+   directions opt in through their declared limits.
+   [Wire limits](../cdk-rsx/crates/cdk-rsx-wire/docs/guide.md#limits-and-owned-values)
 
    [Tripwire](../cdk-rsx/crates/cdk-rsx-tripwire/docs/guide.md) methods instead lend a scoped IC argument source to a
    generated request handle. After byte-limit and truncation admission they copy
@@ -89,6 +93,11 @@ under the response allowance. The generated reply first tries stack output.
    `request_limits` constructor budget. The generated native descriptor carries
    that same budget; the builder links it through the root's descriptor symbol
    independently of the enclosing Rust module.
+
+   The generated `set_dispatch_paused` update follows the same bounded Wire
+   path with a controller guard. It switches a transient dispatch flag that
+   SDK calls and the timer driver read before submitting a physical call.
+   [Upgrade dispatch control](../cdk-rsx/crates/cdk-rsx/docs/dispatch.md)
 
 3. Generated root access borrows the bound application and enters its actor's
    read or write frame. [Store](../cdk-rsx/crates/cdk-rsx-store/src/backend.rs)
@@ -232,6 +241,12 @@ response bytes before copying them, stores the callback result and wakes the
 owning method context. Wire decoding is a separate operation on the owned
 response. An oversized or undecodable successful response does not prove the
 remote effect failed.
+
+Reactor applies its ACK and continuation frame limits at the
+[outbound call sites](../cdk-rsx/crates/cdk-rsx-reactor/src/ic.rs), before the
+callback can copy the reply into Wasm memory. A successful peer reply that
+exceeds its ACK limit retires the physical delivery reservation. Reactor still
+needs a valid ACK before it can acknowledge the delivered frames.
 
 For a small bounded reply, `Call::into_future_with_response_buffer::<CAPACITY>()`
 keeps owned response bytes inline in the call state. Its compile-time capacity

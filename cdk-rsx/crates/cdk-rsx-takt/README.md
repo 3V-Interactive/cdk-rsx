@@ -42,7 +42,7 @@ local event handoff each use their own existing codecs.
 Cold `migration::Planner<Source, Target>` conversions cover unattempted local
 work, absolute waits, joins and terminal results. Saved tasks and unresolved
 effects remain on their source definition. See the
-[upgrade guide](../../../docs/orchestration.md#workflow-evolution-and-upgrade-boundaries)
+[workflow evolution guide](docs/evolution.md)
 and [two-image fixture](../../../tests/canisters/rrt-cold-migration-probe/README.md) for frozen
 version-specific contracts and admitted owner conversion.
 
@@ -52,4 +52,4 @@ qualify a newly compiled artifact automatically.
 
 ## Package guides
 
-[Workflow authoring](docs/authoring.md).
+[Workflow authoring](docs/authoring.md) · [Workflow evolution](docs/evolution.md)

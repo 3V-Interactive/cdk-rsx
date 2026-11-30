@@ -1228,3 +1228,131 @@ fn restricted_read_bounds_original_hash_work_even_when_disclosures_are_tiny() {
     );
     assert!(block::encode(&reply).unwrap().len() < 1024);
 }
+
+mod certificate_wire {
+    use crate::wire::{ChainError, DataCertificate, Tip};
+    use cdk_rsx::wire::{self, DEFAULT_LIMITS, Nat, Registry, WireType};
+
+    #[derive(Debug, PartialEq, Eq, serde::Deserialize, serde::Serialize, cdk_rsx::WireType)]
+    enum ListTip {
+        Empty,
+        Unrecorded,
+        Tip { index: Nat, hash: Vec<u8> },
+    }
+
+    #[derive(Debug, PartialEq, Eq, serde::Deserialize, serde::Serialize, cdk_rsx::WireType)]
+    struct ListCertifiedTip {
+        chain: u8,
+        tip: ListTip,
+    }
+
+    #[derive(Debug, PartialEq, Eq, serde::Deserialize, serde::Serialize, cdk_rsx::WireType)]
+    struct ListCertificate {
+        certificate: Vec<u8>,
+        hash_tree: Vec<u8>,
+        tips: Vec<ListCertifiedTip>,
+    }
+
+    #[test]
+    fn certificate_reply_preserves_existing_payload_bytes() {
+        for (certificate_len, witness_len) in [(0, 0), (127, 128), (760, 218)] {
+            let previous = ListCertificate {
+                certificate: (0..certificate_len).map(|byte| byte as u8).collect(),
+                hash_tree: (0..witness_len).map(|byte| !(byte as u8)).collect(),
+                tips: vec![
+                    ListCertifiedTip {
+                        chain: 0,
+                        tip: ListTip::Empty,
+                    },
+                    ListCertifiedTip {
+                        chain: 3,
+                        tip: ListTip::Unrecorded,
+                    },
+                    ListCertifiedTip {
+                        chain: 7,
+                        tip: ListTip::Tip {
+                            index: 65_537u64.into(),
+                            hash: (224..=255).collect(),
+                        },
+                    },
+                ],
+            };
+            let list_reply = (Ok::<_, ChainError>(Some(&previous)),);
+            let list_bytes = wire::encode(&list_reply, DEFAULT_LIMITS).unwrap();
+            let byte_reply: (Result<Option<DataCertificate>, ChainError>,) =
+                wire::decode(&list_bytes, DEFAULT_LIMITS).unwrap();
+            let decoded = byte_reply.0.as_ref().unwrap().as_ref().unwrap();
+            assert_eq!(decoded.certificate, previous.certificate);
+            assert_eq!(decoded.hash_tree, previous.hash_tree);
+            assert_eq!(
+                decoded.tips.iter().map(|tip| tip.chain).collect::<Vec<_>>(),
+                [0, 3, 7]
+            );
+            assert!(matches!(decoded.tips[0].tip, Tip::Empty));
+            assert!(matches!(decoded.tips[1].tip, Tip::Unrecorded));
+            assert!(matches!(&decoded.tips[2].tip, Tip::Tip { index, hash }
+                if index.try_to_u64() == Some(65_537) && hash.iter().copied().eq(224..=255)));
+
+            let byte_bytes = wire::encode(&byte_reply, DEFAULT_LIMITS).unwrap();
+            assert_eq!(byte_bytes, list_bytes);
+            let restored: (Result<Option<ListCertificate>, ChainError>,) =
+                wire::decode(&byte_bytes, DEFAULT_LIMITS).unwrap();
+            assert_eq!(restored.0.unwrap().unwrap(), previous);
+
+            if certificate_len == 760 {
+                let limits = wire::Limits {
+                    nodes: 512,
+                    ..DEFAULT_LIMITS
+                };
+                assert_eq!(
+                    wire::encode(&list_reply, limits),
+                    Err(wire::Error::Limit(wire::LimitKind::Nodes))
+                );
+                assert_eq!(wire::encode(&byte_reply, limits).unwrap(), byte_bytes);
+                assert!(matches!(
+                    wire::decode::<(Result<Option<ListCertificate>, ChainError>,)>(
+                        &byte_bytes,
+                        limits
+                    ),
+                    Err(wire::Error::Limit(wire::LimitKind::Nodes))
+                ));
+                assert!(
+                    wire::decode::<(Result<Option<DataCertificate>, ChainError>,)>(
+                        &list_bytes,
+                        limits
+                    )
+                    .is_ok()
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn certificate_schemas_advertise_byte_buffers_for_all_three_fields() {
+        let mut registry = Registry::default();
+        let list = ListCertificate::wire_type(&mut registry);
+        let list_tip = ListTip::wire_type(&mut registry);
+        let bytes = DataCertificate::wire_type(&mut registry);
+        let byte_tip = Tip::wire_type(&mut registry);
+        let list = &registry.types[list["name"].as_str().unwrap()];
+        let bytes = &registry.types[bytes["name"].as_str().unwrap()];
+        for (position, name) in ["certificate", "hash_tree"].into_iter().enumerate() {
+            let old = &list["fields"][position];
+            let new = &bytes["fields"][position];
+            assert_eq!(old["name"], name);
+            assert_eq!(new["name"], name);
+            assert_eq!(old["value"]["k"], "list");
+            assert_eq!(old["value"]["item"]["bits"], 8);
+            assert_eq!(new["value"]["k"], "bytes");
+        }
+        let list_tip = &registry.types[list_tip["name"].as_str().unwrap()];
+        let byte_tip = &registry.types[byte_tip["name"].as_str().unwrap()];
+        let old = &list_tip["variants"][2]["value"]["fields"][1];
+        let new = &byte_tip["variants"][2]["value"]["fields"][1];
+        assert_eq!(old["name"], "hash");
+        assert_eq!(new["name"], "hash");
+        assert_eq!(old["value"]["k"], "list");
+        assert_eq!(old["value"]["item"]["bits"], 8);
+        assert_eq!(new["value"]["k"], "bytes");
+    }
+}

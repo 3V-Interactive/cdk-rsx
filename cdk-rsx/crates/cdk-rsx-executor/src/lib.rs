@@ -50,6 +50,8 @@
 //! Tasks can be either *protected* or *migratory*. Protected tasks are attached to the method that spawned them,
 //! when awoken will not resume until that method continues, and will be canceled if the method returns before they complete.
 //! Migratory tasks are not attached to any method, and will resume in whatever method wakes them.
+#[doc(hidden)]
+pub mod dispatch;
 #[cfg(target_family = "wasm")]
 mod hot_control;
 #[doc(hidden)]
@@ -58,6 +60,12 @@ mod machinery;
 mod method_registry;
 mod root_control;
 use lifecycle::ReclaimableKey as _;
+
+/// Executor code that interprets the Wasm root and transient control headers.
+#[doc(hidden)]
+#[cfg(target_family = "wasm")]
+pub const __ROOT_POLICY: [u8; 32] =
+    cdk_rsx_source_policy::source_policy!("root_control.rs", "hot_control.rs", "lifecycle.rs");
 
 /// Whether all executor tasks and callback-owned method contexts have drained.
 /// Invoke outside an executor context, at the upgrade boundary.

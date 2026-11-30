@@ -6,6 +6,19 @@ use syn::{
     spanned::Spanned,
 };
 
+/// Package-owned source inputs for the Store kernel contract.
+#[doc(hidden)]
+#[proc_macro]
+pub fn __package_policy(input: TokenStream) -> TokenStream {
+    let _ = parse_macro_input!(input as syn::parse::Nothing);
+    cdk_rsx_compat::emit_package_recipe(
+        std::path::Path::new(env!("CARGO_MANIFEST_DIR")),
+        env!("CARGO_PKG_NAME"),
+        include_str!("../Cargo.toml"),
+        include_bytes!("lib.rs"),
+    )
+}
+
 /// Declare one frozen module version. Data defaults to Data, Children to ().
 /// Identity defaults to the module path plus marker name; source is the
 /// declaration's source file. Generic markers require explicit semantic inputs.

@@ -3,12 +3,23 @@
 
 use cdk_rsx_page_profile::scope_block;
 pub use cdk_rsx_wire::{
-    DEFAULT_LIMITS, Error, Int, LimitKind, Limits, Nat, WIRE_POLICY, assert_limits, bytes, evolve,
-    upstream,
+    DEFAULT_LIMITS, Error, Int, LARGE_PAYLOAD_LIMITS, LimitKind, Limits, Nat, assert_limits, bytes,
+    evolve, upstream,
 };
 #[cfg(not(target_family = "wasm"))]
 pub use cdk_rsx_wire::{Registry, Schema, WireBytesType, WireType, bytes_schema, serde_json};
 use serde::{Deserialize, Serialize};
+
+/// Source-qualified policy to include in memory contracts that interpret Wire bytes.
+pub const WIRE_POLICY: [u8; 32] = {
+    cdk_rsx_const_sha256::Sha256::new()
+        .update(b"cdk-rsx-facade-wire-source-policy-v2\0")
+        // Emit the dependency's record here as well. ThinLTO can fold the
+        // standalone const into consumers without retaining its codegen unit.
+        .update(&cdk_rsx_wire::__wire_policy_recipe!())
+        .update(&cdk_rsx_source_policy::source_policy!("../Cargo.toml", "wire.rs"))
+        .finalize()
+};
 
 pub fn encode<T: Serialize + ?Sized>(value: &T, limits: Limits) -> Result<Vec<u8>, Error> {
     scope_block!(cdk_rsx_page_profile::labels::WIRE_ENCODE, {

@@ -163,3 +163,32 @@ fn reopen() -> Result<()> {
     #[cfg(not(target_family = "wasm"))]
     Err(Error::NotInstalled)
 }
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn both_engines_keep_their_values_and_generations() {
+        super::install(()).unwrap();
+        crate::seed_both(256);
+        let original = crate::snapshot_both();
+        assert_eq!(original.minima.values.len(), 256);
+        assert_eq!(original.hylix.keys, (0..256).collect::<Vec<_>>());
+        assert_eq!(original.hylix.blob.len(), 100_000);
+
+        crate::change_both(1);
+        let changed = crate::snapshot_both();
+        assert_eq!(
+            changed.minima.values,
+            (0..256).map(|i| i * 17 + 1012).collect::<Vec<_>>()
+        );
+        assert_eq!(
+            changed.hylix.values,
+            (0..256).map(|i| i * 31 + 1020).collect::<Vec<_>>()
+        );
+        assert_eq!(changed.hylix.keys, original.hylix.keys);
+        assert_eq!(changed.hylix.blob.len(), 6000);
+        assert_eq!(changed.minima.previous_slot, original.minima.current_slot);
+        assert_ne!(changed.minima.current_slot, original.minima.current_slot);
+        assert!(!changed.minima.previous_valid);
+    }
+}

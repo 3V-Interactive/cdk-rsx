@@ -89,6 +89,18 @@ fn const_vectors_match_independent_sha256() {
     }
 }
 #[test]
+fn length_prefix_uses_eight_little_endian_bytes() {
+    const DIGEST: [u8; 32] = Sha256::new()
+        .update(b"package-policy\0")
+        .update_length_prefixed(b"")
+        .update_length_prefixed(&pattern::<257>())
+        .finalize();
+    assert_eq!(
+        DIGEST,
+        decode("086df5b363561e0442e34a96cb14f4cce4c3b86c5a3c1b617d7c5f4f78c5f1bc")
+    );
+}
+#[test]
 fn cloned_streams_have_independent_suffixes() {
     let prefix = Sha256::new().update(b"prefix");
     assert_eq!(

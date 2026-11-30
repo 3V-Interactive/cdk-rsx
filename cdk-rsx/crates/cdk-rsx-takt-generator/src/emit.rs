@@ -440,7 +440,14 @@ impl<'a> Emitter<'a> {
                 .unwrap();
             self.method(method.clone(),format!("type {associated}<'a>: {operation_trait} where Self:'a;\nfn {method}(&self)->Self::{associated}<'_>;"), &path);
         }
-        self.add("pub struct Workflow<Ops> { pub operations: Ops }\nimpl<Ops> Workflow<Ops> { pub fn new(operations: Ops) -> Self { Self { operations } } }\n#[allow(unused_variables)] impl<Ops: Bindings> flow::Definition for Workflow<Ops> {\ntype Data = Progress; type Error = Error;\nconst ID: &'static str = WORKFLOW_ID; const VERSION: u32 = DEFINITION_VERSION; const START: u32 = START;", "/Types/Operations");
+        self.add(concat!(
+            "pub struct Workflow<Ops> { pub operations: Ops }\n",
+            "impl<Ops> Workflow<Ops> { pub fn new(operations: Ops) -> Self { Self { operations } } }\n",
+            "#[allow(unused_variables)] impl<Ops: Bindings> flow::Definition for Workflow<Ops> {\n",
+            "type Data = Progress; type Error = Error; ",
+            "const LOCAL_UPGRADE_SOURCE: Option<[u8; 32]> = Ops::LOCAL_UPGRADE_SOURCE;\n",
+            "const ID: &'static str = WORKFLOW_ID; const VERSION: u32 = DEFINITION_VERSION; const START: u32 = START;",
+        ), "/Types/Operations");
         self.add(
             format!(
                 "const SIGNATURE:Option<[u8;32]>=Some({:?});",
@@ -486,7 +493,11 @@ impl<'a> Emitter<'a> {
         self.inspection_profile()?;
         self.receive()?;
         self.declared_references()?;
-        self.add("/// Implement on the application's scoped Operations value. Every edge is statically typed.\n#[allow(non_snake_case)] pub trait Bindings {", "/Types/Operations");
+        self.add(concat!(
+            "/// Implement on the application's scoped Operations value. Every edge is statically typed.\n",
+            "#[allow(non_snake_case)] pub trait Bindings { ",
+            "const LOCAL_UPGRADE_SOURCE: Option<[u8; 32]> = None;",
+        ), "/Types/Operations");
         for method in self.methods.values().cloned().collect::<Vec<_>>() {
             self.add(method.declaration, &method.path);
         }

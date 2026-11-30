@@ -1,4 +1,5 @@
 //! Source qualification complements, and never replaces, physical reflection.
+use cdk_rsx_compat as compatibility;
 use sha2::{Digest, Sha256};
 use std::{
     env, fs,
@@ -6,9 +7,6 @@ use std::{
     path::{Path, PathBuf},
     process::Command,
 };
-
-#[path = "../../compatibility/resolve.rs"]
-mod compatibility;
 
 fn word(hash: &mut Sha256, value: &[u8]) {
     hash.update((value.len() as u64).to_le_bytes());
@@ -81,7 +79,7 @@ fn main() {
     println!("cargo:rerun-if-changed={}", library.display());
     println!("cargo:rerun-if-changed={}", sysroot.join("lib").display());
     let mut hash = Sha256::new();
-    word(&mut hash, b"cdk-rsx-compiler-source-class-v1");
+    word(&mut hash, b"cdk-rsx-compiler-source-class-v2");
     word(&mut hash, version.as_bytes());
     // The canonical builder pins the trusted producer/build dependency closure.
     // Registry records, their paths and the resolution context stay detached.
@@ -173,13 +171,30 @@ fn main() {
         "src/rooted.rs",
         "src/tagged.rs",
         "build.rs",
-        "../../compatibility/resolve.rs",
-        "../cdk-rsx-memory-abi-derive/Cargo.toml",
-        "../cdk-rsx-memory-abi-derive/src/lib.rs",
-        "../cdk-rsx-platform/Cargo.toml",
-        "../cdk-rsx-platform/src/profile.rs",
     ] {
         file(&mut hash, name, Path::new(name));
+    }
+    // Cargo chooses and tracks these exact-version build dependencies. Hash
+    // their recipe bytes without assuming a workspace sibling layout.
+    for (owner, recipe) in [
+        (
+            "cdk-rsx-compat",
+            [
+                ("Cargo.toml", compatibility::RECIPE_MANIFEST.as_bytes()),
+                ("src/lib.rs", compatibility::RECIPE_SOURCE.as_bytes()),
+            ],
+        ),
+        (
+            "cdk-rsx-memory-abi-derive",
+            cdk_rsx_memory_abi_derive::__abi_recipe!(),
+        ),
+        ("cdk-rsx-platform", cdk_rsx_platform::profile::__ABI_RECIPE),
+    ] {
+        word(&mut hash, owner.as_bytes());
+        for (path, bytes) in recipe {
+            word(&mut hash, path.as_bytes());
+            word(&mut hash, bytes);
+        }
     }
     let raw: [u8; 32] = hash.finalize().into();
     let scope = format!(
@@ -188,15 +203,11 @@ fn main() {
     );
     let identity = resolver.resolve(&scope, raw);
     let record = resolver.record(&scope, raw, identity);
-    let bytes = record.as_bytes();
-    let len = bytes.len();
+    let record = compatibility::wasm_record(&record);
     let generated = format!(
         r#"pub const RAW_COMPILER_SOURCE_CLASS: [u8;32] = {raw:?};
 pub const COMPILER_SOURCE_CLASS: [u8;32] = {identity:?};
-#[cfg(target_family = "wasm")]
-#[used(compiler)]
-#[unsafe(link_section = "icp:private cdk-rsx-compatibility")]
-static __CDK_RSX_COMPILER_COMPATIBILITY: [u8;{len}] = {bytes:?};
+{record}
 "#
     );
     fs::write(

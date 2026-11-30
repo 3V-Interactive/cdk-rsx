@@ -2,17 +2,17 @@
 repository.workspace = true
 readme = "README.md"
 name = "cdk-rsx-tripwire-derive"
+description = "Derives for Tripwire payload schemas"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
-publish = false
 
 [lib]
 proc-macro = true
 
 [dependencies]
-cdk-rsx-const-sha256 = { path = "../cdk-rsx-const-sha256" }
+cdk-rsx-const-sha256 = { version = "=0.1.0", path = "../cdk-rsx-const-sha256" }
 proc-macro2 = "1"
 quote = "1"
 syn = { version = "2", features = ["full"] }

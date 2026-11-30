@@ -36,12 +36,12 @@ def prose(text):
     return re.sub(r"(`+)([\s\S]*?)\1", lambda match: blank(match[0]), "".join(lines))
 
 
-def destination(text, start):
-    """Read a Markdown destination, including angle paths and nested parentheses."""
+def destination_span(text, start):
+    """Locate a Markdown destination, including angle paths and nested parentheses."""
     index, depth = start, 0
     if text[start:start + 1] == "<":
         end = text.find(">", start + 1)
-        return text[start + 1:end] if end >= 0 else ""
+        return (start + 1, end) if end >= 0 else (start, start)
     while index < len(text):
         char = text[index]
         if char == "\\" and index + 1 < len(text):
@@ -54,31 +54,40 @@ def destination(text, start):
         elif char == ")":
             depth -= 1
         index += 1
-    return text[start:index]
+    return start, index
 
 
-def links(text):
+def link_spans(text):
     text = prose(text)
     definitions = {}
     normalize = lambda label: " ".join(label.split()).casefold()
     pattern = r"^ {0,3}\[([^\]\n]+)\]:[ \t]*(?:\n[ \t]+)?"
     for match in re.finditer(pattern, text, re.M):
-        definitions.setdefault(normalize(match[1]), destination(text, match.end()))
+        definitions.setdefault(normalize(match[1]), destination_span(text, match.end()))
     text = re.sub(pattern + r"[^\n]*", lambda match: blank(match[0]), text, flags=re.M)
     for match in re.finditer(r"(?<!\\)\]\([ \t\n]*", text):
-        yield match.start(), destination(text, match.end()), None
+        yield match.start(), destination_span(text, match.end()), None
     references = list(re.finditer(r"(?<!\\)\[([^\]\n]+)\][ \t]*\[([^\]\n]*)\]", text))
     for match in references:
         label = normalize(match[2] or match[1])
-        yield match.start(), definitions.get(label, ""), None if label in definitions else label
+        yield match.start(), definitions.get(label), None if label in definitions else label
     for match in re.finditer(r"(?<!\\)\[([^\]\n]+)\](?![\[(])", text):
         label = normalize(match[1])
         if label in definitions and not any(full.start() <= match.start() < full.end() for full in references):
             yield match.start(), definitions[label], None
 
 
+def links(text):
+    for offset, span, undefined in link_spans(text):
+        yield offset, text[slice(*span)] if span else "", undefined
+
+
+def link_destination(target):
+    return html.unescape(re.sub(r"\\([!\"#$%&'()*+,\-./:;<=>?@\[\]\\^_`{|}~])", r"\1", target))
+
+
 def local_target(target):
-    target = html.unescape(re.sub(r"\\([!\"#$%&'()*+,\-./:;<=>?@\[\]\\^_`{|}~])", r"\1", target))
+    target = link_destination(target)
     if not target or target.startswith(("#", "//")):
         return None
     if "://" not in target:

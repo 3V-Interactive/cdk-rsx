@@ -1,6 +1,6 @@
 # Candid codec fork
 
-The SDK's private fork of the Candid binary codec, used for fixed external IC
+The SDK's fork of the Candid binary codec, used for fixed external IC
 protocols such as [management calls](../cdk-rsx-management/README.md). The package
 name is `cdk-rsx-candid`; its Rust library name remains `candid`. Ordinary
 application and peer interfaces use [Wire](../cdk-rsx-wire/README.md).
@@ -11,7 +11,7 @@ values and textual output. See [the local API source](src/lib.rs) and
 [source provenance](UPSTREAM.md). Upstream API documentation is a reference for
 the imported codec, rather than a description of this fork's lifecycle changes.
 
-The private SDK fork registers its six runtime TLS cache owners with the lower
+The SDK fork registers its six runtime TLS cache owners with the lower
 executor lifecycle. Generated SDK teardown releases them after application,
 timer and executor destruction, then checks them again before the real transient
 allocator gate. Core SDK and Wire crates remain independent of Candid.

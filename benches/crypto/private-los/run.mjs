@@ -87,8 +87,9 @@ export async function main(argv=process.argv.slice(2)){
   try{
     const {loadArtifact,createWireActor,encodeWireArgs,artifactPath}=await localTools(output,opt.artifact);
     artifact=await loadArtifact(artifactPath,'private-los',iface=>{
-      assert.deepEqual(iface.methods.map(m=>m.name).sort(),['catalog','setup','run','clear','footprint','probe','noop'].sort());
-      for(const m of iface.methods)assert.equal(m.mode,['catalog','footprint'].includes(m.name)?'query':'update');
+      const applicationMethods = iface.methods.filter(method => method.name !== 'set_dispatch_paused');
+      assert.deepEqual(applicationMethods.map(m=>m.name).sort(),['catalog','setup','run','clear','footprint','probe','noop'].sort());
+      for(const m of applicationMethods)assert.equal(m.mode,['catalog','footprint'].includes(m.name)?'query':'update');
     });
     const manifest=JSON.parse(await readFile(artifact.receipt.manifestPath,'utf8'));
     assert.equal(manifest.canonicalBuild.target,'wasm64-unknown-unknown');assert.equal(manifest.canonicalBuild.runtime,'typed-root');

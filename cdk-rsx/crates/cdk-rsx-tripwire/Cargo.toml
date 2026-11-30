@@ -2,18 +2,18 @@
 repository.workspace = true
 readme = "README.md"
 name = "cdk-rsx-tripwire"
+description = "Experimental header-first transport for CDK RSX"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
-publish = false
 
 [dependencies]
-cdk-rsx-sys = { path = "../cdk-rsx-sys" }
-cdk-rsx-tripwire-derive = { path = "../cdk-rsx-tripwire-derive" }
+cdk-rsx-sys = { version = "=0.1.0", path = "../cdk-rsx-sys" }
+cdk-rsx-tripwire-derive = { version = "=0.1.0", path = "../cdk-rsx-tripwire-derive" }
 
 [package.metadata.docs.rs]
 default-target = "wasm64-unknown-unknown"
 
 [target.'cfg(not(target_family = "wasm"))'.dependencies]
-cdk-rsx-const-sha256 = { path = "../cdk-rsx-const-sha256" }
+cdk-rsx-const-sha256 = { version = "=0.1.0", path = "../cdk-rsx-const-sha256" }

@@ -3,6 +3,20 @@ use proc_macro::TokenStream;
 use quote::quote;
 use syn::{Data, DeriveInput, Expr, Fields, Lit, ext::IdentExt, parse_macro_input};
 
+/// Lend the recipe bytes of the proc macro selected by Cargo.
+#[doc(hidden)]
+#[proc_macro]
+pub fn __abi_recipe(input: TokenStream) -> TokenStream {
+    assert!(input.is_empty(), "ABI recipe takes no arguments");
+    let span = proc_macro2::Span::call_site();
+    let manifest = syn::LitByteStr::new(include_bytes!("../Cargo.toml"), span);
+    let source = syn::LitByteStr::new(include_bytes!("lib.rs"), span);
+    quote! {
+        [("Cargo.toml", #manifest as &[u8]), ("src/lib.rs", #source as &[u8])]
+    }
+    .into()
+}
+
 #[proc_macro_derive(Tagged)]
 pub fn tagged(input: TokenStream) -> TokenStream {
     match derive(parse_macro_input!(input as DeriveInput)) {

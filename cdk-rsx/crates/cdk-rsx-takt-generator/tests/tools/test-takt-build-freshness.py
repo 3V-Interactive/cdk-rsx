@@ -42,10 +42,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out-dir", type=Path)
     args = parser.parse_args()
-    common_git = Path(subprocess.check_output(
-        ["git", "rev-parse", "--path-format=absolute", "--git-common-dir"],
-        cwd=ROOT, text=True).strip())
-    temporary = common_git.parent / "tests/tmp"
+    temporary = ROOT / "tests/tmp"
     temporary.mkdir(parents=True, exist_ok=True)
     output = (args.out_dir.resolve() if args.out_dir else
               Path(tempfile.mkdtemp(prefix="takt-build-input-", dir=temporary)))
@@ -76,7 +73,7 @@ def main():
         manifest = ('[package]\nname="takt-input-' + case +
                     '"\nversion="0.1.0"\nedition="2024"\n[workspace]\n' +
                     '[build-dependencies]\ncdk-rsx-takt-generator={path=' +
-                    json.dumps(str(GENERATOR)) + '}\nblake3={path=' +
+                    json.dumps(str(GENERATOR)) + '}\nblake3={package="cdk-rsx-crypto-blake3",path=' +
                     json.dumps(str(ROOT / "cdk-rsx/crates/crypto/vendor/blake3")) +
                     ',version="=1.8.7",default-features=false,features=["pure","zeroize","wasm32_simd"]}\n')
         consumer = "fn main() {\n" + "".join(

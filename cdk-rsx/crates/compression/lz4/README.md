@@ -7,7 +7,10 @@ policy. Decoding remains checked, including malformed lengths and offsets.
 [UPSTREAM.json](UPSTREAM.json) records the exact initial 0.14.0 source hashes;
 the vendored source retains its MIT [license](../vendor/lz4_flex/LICENSE).
 Selected integration changes are listed in [PATCHES.md](PATCHES.md).
-The registry implementation is used independently in interoperability tests.
+The local compression oracle compares the checkout codec with the registry
+implementation. The published wrapper resolves the checked LZ4 0.14.0
+package. The bundled SDK workspace uses the vendored encoder below.
+[Interoperability tests](../../../../benches/compression/oracle/tests/interoperability.rs)
 The selected Wasm64+SIMD128 encoder compares long match prefixes in bounded
 16-byte vectors after an inline scalar comparison. Every vector load stays
 within both initialized borrowed slices; scalar tails retain exact mismatch

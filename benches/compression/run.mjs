@@ -95,10 +95,11 @@ export async function main(argv = process.argv.slice(2)) {
     await save(join(output, 'host-receipt.json'), {started: new Date().toISOString(), argv, options: opt,
       node: process.version, source: await sources(executable), pocketIcSha256: PINNED_POCKET_IC_SHA256});
     artifact = await loadArtifact(opt.artifact, 'compression', iface => {
+      const applicationMethods = iface.methods.filter(method => method.name !== 'set_dispatch_paused');
       const names = ['setup','reference','run','sample','footprint','clear','noop','probe'];
       if (iface.methods.some(method => method.name === 'match_probe')) names.push('match_probe');
-      assert.deepEqual(iface.methods.map(method => method.name).sort(), names.sort());
-      for (const method of iface.methods) assert.equal(method.mode, ['sample','footprint'].includes(method.name) ? 'query' : 'update');
+      assert.deepEqual(applicationMethods.map(method => method.name).sort(), names.sort());
+      for (const method of applicationMethods) assert.equal(method.mode, ['sample','footprint'].includes(method.name) ? 'query' : 'update');
     });
     artifact.manifestPath = artifact.receipt.manifestPath;
     const canonical = JSON.parse(await readFile(artifact.manifestPath, 'utf8')).canonicalBuild;

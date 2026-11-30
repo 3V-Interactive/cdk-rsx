@@ -80,6 +80,13 @@ impl Sha256 {
         self
     }
 
+    /// Add an input prefixed by its length as a little-endian `u64`.
+    #[must_use]
+    pub const fn update_length_prefixed(self, input: &[u8]) -> Self {
+        self.update(&(input.len() as u64).to_le_bytes())
+            .update(input)
+    }
+
     /// Append standard padding and return the 32-byte digest.
     #[must_use]
     pub const fn finalize(mut self) -> [u8; 32] {

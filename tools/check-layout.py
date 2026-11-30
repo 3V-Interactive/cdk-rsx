@@ -30,9 +30,14 @@ def main():
         data = tomllib.loads(manifest.read_text())
         package = data["package"]
         relative = directory.relative_to(SDK / "crates")
-        expected = ("cdk-rsx-" + "-".join(relative.parts)
-                    if relative.parts[0] in ("crypto", "compression") else directory.name)
-        if package["name"] != expected:
+        if relative.parts[:2] == ("crypto", "vendor"):
+            # Vendored backends keep upstream directories and use SDK registry names.
+            name_matches = package["name"].startswith("cdk-rsx-crypto-")
+        else:
+            expected = ("cdk-rsx-" + "-".join(relative.parts)
+                        if relative.parts[0] in ("crypto", "compression") else directory.name)
+            name_matches = package["name"] == expected
+        if not name_matches:
             problems.append(f"Package name/layout disagree: {member}: {package['name']}")
         readme = package.get("readme", "README.md")
         if not isinstance(readme, str) or not (directory / readme).is_file():

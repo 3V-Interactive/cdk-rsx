@@ -5,12 +5,37 @@ source identity. A new compiler, macro or SDK optimization can preserve that
 contract. The qualification tool approves an exact implementation fingerprint
 under an existing contract after review and tests of the actual artifacts.
 It does not translate bytes or make incompatible layouts compatible.
+For choosing when an app starts preserving releases and which contracts
+a release changes, see [application evolution](evolution.md).
 
 The current approved index is empty. Flattening the SDK changed its source-policy
 scope from `sdk/ver1/crates` to `sdk/crates`; earlier approvals do not qualify
 the relocated implementation. The [previous records](../research/experiments/2026-11-10-sdk-flatten/previous-compatibility/approved.json)
 retain their original bytes and identities. Qualify rebuilt artifacts with fresh
 native and actual IC evidence before approving aliases for the new scope.
+
+Keep the installed app's locked SDK package set for app-only KEEP releases.
+Changing SDK package versions changes the recorded compiler and recipe
+identities, even when the Rust sources are identical. Establish the installed
+baseline using the packaged closure and the canonical builder. Preserve that
+build's artifacts, archive checksums and resolved sources.
+
+The builder verifies selected crates.io SDK archives against the app's
+`Cargo.lock` and checks the exact extracted inputs against those archives.
+It looks in Cargo's registry cache by default. For a directory source
+replacement such as a staged release, add
+`--compatibility-package-archives /path/to/crate-archives` to both the
+baseline and successor builds, including the candidate command in the
+qualification suite. Use physical copies of the selected package directories
+in the replacement tree. Keep these inputs available at their recorded paths
+for evidence checks. Without verified archives, the packaged implementation's
+recipes retain raw identities. An older baseline that lacks those scopes
+cannot use a proposed alias for them.
+
+The [earlier packaged version rehearsal](../research/experiments/2026-11-28-ai-agent-app-trials/release-replay/sdk-version-keep.md)
+records the refusal observed before archive scope verification. The
+[verified archive replay](../research/experiments/2026-11-28-ai-agent-app-trials/wave-7/packaged-keep.md)
+exercises a metadata-only SDK bump with provisional aliases.
 
 ## What stays checked
 
@@ -26,32 +51,67 @@ sources, concrete encoded widths and measured physical facts cannot be aliased.
 An unknown fingerprint retains its own identity and therefore cannot silently
 open an older image. Exact source, compiler, dependency and artifact identities
 remain in build receipts even when their effective persistence identity matches.
+The source producer and each explicit source leaf contribute separate
+fingerprints. Qualifying the producer leaves source and declaration bytes
+checked. A changed eligible leaf needs its own exact alias.
 
 Qualification means the implementations share one read/write invariant. A
 one-way reader extension is insufficient: every implementation using that
 identity must understand states written by every other supported member.
 Tests support this claim; they do not prove arbitrary semantic equivalence.
 
+## Check compiler policy before KEEP
+
+Compare the normal build receipts for the installed baseline and proposed
+upgrade. Keep each artifact directory at its original path with its completion
+marker and all listed outputs. The emitted policy inventories supply the
+compiler records even after app sources change. Set `sdk` to the checkout's
+`cdk-rsx` directory or the extracted tools bundle.
+
+```sh
+python3 "$sdk/tools/qualify-compat.py" preflight \
+  --baseline /build/old/app.manifest.json \
+  --candidate /build/new/app.manifest.json
+```
+
+The report gives the effective and raw compiler identities, the Wasm hashes,
+and the recorded path remaps when they differ. Exit `0` means the compiler
+policy matches. If the root contract changed, check that the candidate declares
+the installed root as a predecessor. Rehearse KEEP with populated state to
+exercise actual admission and data retention.
+
+Exit `1` means the target or effective compiler policy differs. The compiler
+identity includes the Rust flags, which contain absolute path remaps. For a
+path-only change, rebuild the candidate with the baseline's app and SDK
+paths, Cargo home and target directories, and Rust source path. Publish the
+candidate artifacts to a separate output directory.
+Exit `2` means an artifact receipt or one of its outputs failed validation.
+
 ## Compare, test, approve
+
+The [packaged qualification example](../tests/canisters/engine-composition-probe/README.md#rehearse-a-packaged-sdk-upgrade)
+shows how to retain both locked source trees, build the controls, and run the
+native and installed gates from two extracted release bundles. The example
+stops after verifying provisional evidence.
 
 Build the frozen baseline and unqualified candidate with the
 [canonical builder](building.md), retaining separate output directories and
 source trees. Both artifacts must contain the compiler-emitted policy inventory;
 do not invent inventories for older Wasm or rebuild the baseline through the
-candidate SDK. From the repository root, use
-[qualify-compat.py](../cdk-rsx/tools/qualify-compat.py):
+candidate SDK. Use the [qualifier](../cdk-rsx/tools/qualify-compat.py) from the
+candidate bundle.
 
 ```sh
-python3 cdk-rsx/tools/qualify-compat.py plan \
+python3 "$sdk/tools/qualify-compat.py" plan \
   --baseline /build/old/app.manifest.json \
   --candidate /build/new/app.manifest.json --output /build/plan
 
-python3 cdk-rsx/tools/qualify-compat.py run \
+python3 "$sdk/tools/qualify-compat.py" run \
   --plan /build/plan/plan.json --suite /build/suite.json --output /build/run
 
-python3 cdk-rsx/tools/qualify-compat.py approve \
+python3 "$sdk/tools/qualify-compat.py" approve \
   --qualification /build/run/qualification.json --review /build/review.json \
-  --registry cdk-rsx/compatibility/approved.json
+  --registry "$sdk/compatibility/approved.json"
 ```
 
 `plan` verifies completed artifact receipts and proposes exact scoped aliases.
@@ -82,14 +142,15 @@ similar names.
 
 The builder extracts the emitted policy inventory from both raw and prepared
 Wasm and checks their agreement. Compiler-only retention keeps the inventory in
-custom sections without initializing a duplicate in linear memory. This
-inventory records policy inputs, not a
-complete physical-layout graph. Actual-target compatibility is exercised by
-KEEP through the unchanged compiled catalog guard; the qualification fixture
-must not use a predecessor conversion to hide a mismatch. It records the selected qualification context,
-aliases and their provenance. Selection is a tracked build input; changing it
-must not reuse stale constants from a warm Cargo cache. Registry and approval
-data stay outside the raw source fingerprints they qualify.
+custom sections without initializing a duplicate in linear memory. ThinLTO can
+fold a constant into consumers and omit its separate record. Actual-target
+KEEP still checks the complete compiled catalog. An omitted changed recipe
+needs a scoped record before the planner can propose its alias. The
+qualification fixture tests admission of the same contract without a
+predecessor conversion. The builder records the selected context, aliases and
+provenance. Selection is a tracked input, so a warm Cargo cache must pick up
+changes. Registry and approval data stay outside the raw source fingerprints
+they qualify.
 
 An explicit `--compatibility-candidate` build contains proposed identities and
 is labelled as a candidate. Its proposed identities must not be released

@@ -25,6 +25,9 @@ fn required<T>(r: cdk_rsx_reactor::Result<T>) -> T {
     r.unwrap_or_else(|e| panic!("chat storage failure: {e}"))
 }
 impl generated::Bindings for SendView<'_, Scope<'_>> {
+    #[cfg(feature = "addressed-keep")]
+    const LOCAL_UPGRADE_SOURCE: Option<[u8; 32]> = Some(crate::root::SEND_GRAPH);
+
     fn deliver(
         &self,
         context: &flow::Context,

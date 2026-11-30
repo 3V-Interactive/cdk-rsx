@@ -115,8 +115,9 @@ export async function main(argv=process.argv.slice(2)) {
   try {
     const {loadArtifact,createWireActor,encodeWireArgs,artifactPath}=await localTools(output,opt.artifact);
     artifact=await loadArtifact(artifactPath,'garbled-circuit',iface=>{
-      assert.deepEqual(iface.methods.map(m=>m.name).sort(),['setup','run','clear','noop','footprint','probe_equality','probe_xof','probe_game_prg','probe_aes','probe_secret_batch'].sort());
-      for (const method of iface.methods) assert.equal(method.mode,method.name==='footprint'?'query':'update');
+      const applicationMethods = iface.methods.filter(method => method.name !== 'set_dispatch_paused');
+      assert.deepEqual(applicationMethods.map(m=>m.name).sort(),['setup','run','clear','noop','footprint','probe_equality','probe_xof','probe_game_prg','probe_aes','probe_secret_batch'].sort());
+      for (const method of applicationMethods) assert.equal(method.mode,method.name==='footprint'?'query':'update');
     });
     const manifest=JSON.parse(await readFile(artifact.receipt.manifestPath,'utf8'));
     assert.equal(manifest.canonicalBuild.target,'wasm64-unknown-unknown');

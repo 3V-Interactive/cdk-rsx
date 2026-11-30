@@ -45,6 +45,56 @@ Every query snapshot includes all primary rows and every secondary/reverse index
 for an independent host oracle. Row values are fixed four-u64 fixture records;
 this probe does not establish arbitrary Hylix owning-row conversions.
 
+## Run from a release
+
+Use the [release build](../../../cdk-rsx/crates/cdk-rsx/docs/consumer.md#build-quickstart)
+with `example=ashroot-mixed` and add `--features mixed` to `build-app.py`.
+Use the [local host setup](../../../cdk-rsx/crates/cdk-rsx/docs/consumer.md#try-the-generated-client-locally)
+to set `host` and `POCKET_IC_BIN`.
+
+```sh
+node "$host/packaged-probes.mjs" ashroot-mixed "$run/artifacts/ashroot-mixed" \
+  "$POCKET_IC_BIN" "$run/ashroot-result"
+```
+
+The generated client seeds 32 rows in each table, compares the rows, indexes,
+and stable image across same-image KEEP, then exercises Restrict and the
+diamond Cascade on the restored tables. See the [root lifecycle](src/root/mod.rs),
+[shared stable authority](src/root/storage.rs), and [managed view](src/fleet/checked.rs).
+
+### Replay Reindex and Recode
+
+Keep the mixed V1 artifact from the initial release build. Build V2 and V3
+from the same app directory and lockfile. Each feature selection uses the
+same Wire methods with a different installed database schema.
+
+```sh
+(
+set -e
+for schema in v2 v3; do
+  python3 "$sdk/tools/build-app.py" --manifest-path "$run/app/Cargo.toml" \
+    --out-dir "$run/artifacts-$schema" --name ashroot-mixed \
+    --features "mixed,$schema" --offline --locked
+done
+node "$host/packaged-probes.mjs" ashroot-mixed "$run/artifacts/ashroot-mixed" \
+  "$POCKET_IC_BIN" "$run/ashroot-migration-result" \
+  --reindex "$run/artifacts-v2/ashroot-mixed" \
+  --recode "$run/artifacts-v3/ashroot-mixed"
+)
+```
+
+The runner seeds one canister and upgrades it twice. V2 uses `Reindex` to
+retain the primary rows and add an ordered age index. A V2 insert must
+survive the next upgrade. V3 uses `Recode` to move People to Hylix, Cars to
+Minima, and Passes to Nyxus. It also converts Cars to nullable owners and
+changes the score index projection. The original client reads both
+successors. All three clients agree on the converted snapshot, and a V3
+delete exercises `SetNull` on the converted relationship.
+[V2 index migration](src/fleet/memory/v2.rs) ·
+[V3 row and engine conversion](src/fleet/memory/v3.rs)
+
+## Qualify migration from the checkout
+
 The companion features `reject-contract` and `trap-upgrade` exercise rejected
 interpretation and rollback after admitted restoration. The frozen V1 schema
 and root also support actual two-image conversions. `v2` adds an age index and

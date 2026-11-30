@@ -39,6 +39,18 @@ impl<A: Access> View<'_, A> {
     pub fn count(&self) -> Result<u64> {
         Ok(self.memory.read()?.scores.len() as u64)
     }
+
+    #[cfg(feature = "wire-evolution")]
+    pub(crate) fn page(&self, first_player: u64) -> Result<Vec<(u64, u32)>> {
+        Ok(self
+            .memory
+            .read()?
+            .scores
+            .range(first_player..)
+            .take(8)
+            .map(|(&player, &score)| (player, score))
+            .collect())
+    }
 }
 impl View<'_, Scope<'_>> {
     pub fn put(&self, player: u64, score: u32) -> Result<()> {

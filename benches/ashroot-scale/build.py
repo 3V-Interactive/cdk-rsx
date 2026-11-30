@@ -170,7 +170,8 @@ def main():
         (artifact / "scale.sections.txt").write_text(sections)
         interface = json.loads((artifact / "scale.wire.json").read_text())
         sizes["publicInterface"] = {
-            "applicationMethods": len(interface["methods"]),
+            "applicationMethods": sum(m["name"] != "set_dispatch_paused" for m in interface["methods"]),
+            "publishedMethods": len(interface["methods"]),
             "queries": sum(m["mode"] == "query" for m in interface["methods"]),
             "updates": sum(m["mode"] == "update" for m in interface["methods"]),
             "declaredRustDtos": 8 + 2 * a.public_api,

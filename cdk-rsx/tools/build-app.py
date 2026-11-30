@@ -8,6 +8,7 @@ outputs are replaceable; readers need the destination lock or their own snapshot
 
 import argparse
 import base64
+from collections import defaultdict
 from contextlib import contextmanager, ExitStack
 import fcntl
 import gzip
@@ -27,8 +28,9 @@ import tomllib
 SDK = Path(__file__).resolve().parents[1]
 if str(SDK / "tools") not in sys.path:
     sys.path.insert(0, str(SDK / "tools"))
-from compatibility import (build_context, canonical_bytes, load_document, load_registry,
-                           merge_aliases, tooling_fingerprint, validate_inventory)
+from compatibility import (PACKAGE_ROOTS_ENV, build_context, canonical_bytes, load_document,
+                           load_registry, merge_aliases, tooling_fingerprint, validate_inventory,
+                           verified_sdk_packages)
 from wire_runtime import node_identity, transform as transform_wire_runtime
 WASM_TARGET = "wasm64-unknown-unknown"
 BUILD_STD_CRATES = "std,panic_abort"
@@ -93,14 +95,15 @@ def materialize_compatibility_aliases(target_directory, payload):
     return destination
 
 
-def execute(argv, *, cwd, env, capture=False, pass_fds=()):
+def execute(argv, *, cwd, env, capture=False, capture_stderr=False, pass_fds=()):
     # Shared-path writers retain the same open-file-description locks if this
     # Python process is killed. Normal cancellation kills/reaps its process group.
     command = list(map(str, argv))
     with subprocess.Popen(command, cwd=cwd, env=env, text=True, pass_fds=pass_fds,
-                          start_new_session=True, stdout=subprocess.PIPE if capture else None) as child:
+                          start_new_session=True, stdout=subprocess.PIPE if capture else None,
+                          stderr=subprocess.PIPE if capture_stderr else None) as child:
         try:
-            stdout, _ = child.communicate()
+            stdout, stderr = child.communicate()
         except BaseException:
             try:
                 os.killpg(child.pid, signal.SIGKILL)
@@ -108,14 +111,37 @@ def execute(argv, *, cwd, env, capture=False, pass_fds=()):
                 pass
             child.wait()
             raise
-        return subprocess.CompletedProcess(command, child.returncode, stdout)
+        return subprocess.CompletedProcess(command, child.returncode, stdout, stderr)
 
 
-def run(argv, *, cwd, env, capture=False, label=None, pass_fds=()):
+def run(argv, *, cwd, env, capture=False, capture_stderr=False, label=None, pass_fds=()):
     print("+ " + (label or shlex.join(map(str, argv))), file=sys.stderr, flush=True)
-    result = execute(argv, cwd=cwd, env=env, capture=capture, pass_fds=pass_fds)
+    result = execute(argv, cwd=cwd, env=env, capture=capture, capture_stderr=capture_stderr,
+                     pass_fds=pass_fds)
+    if result.stderr:
+        print(result.stderr, file=sys.stderr, end="", flush=True)
     result.check_returncode()
     return result.stdout
+
+
+def cargo_metadata(cargo, manifest, options, *, stage, env, pass_fds=()):
+    command = [cargo, "metadata", "--format-version=1", "--manifest-path", manifest, *options]
+    try:
+        return json.loads(run(command, cwd=manifest.parent, env=env, capture=True,
+                              capture_stderr=True, pass_fds=pass_fds))
+    except subprocess.CalledProcessError as error:
+        diagnostic = error.stderr or ""
+        missing_archive = "attempting to make an HTTP request, but --offline was specified" in diagnostic
+        missing_index_entry = "offline mode (via `--offline`)" in diagnostic and (
+            "no matching package named " in diagnostic
+            or "failed to select a version for the requirement " in diagnostic
+        )
+        if missing_archive or missing_index_entry:
+            fetch = shlex.join(["cargo", "fetch", "--locked", "--manifest-path", str(manifest)])
+            print(f"build-app: {stage} Cargo metadata could not resolve offline dependencies. "
+                  f"Run this command with the pinned SDK environment and the same CARGO_HOME.\n  {fetch}",
+                  file=sys.stderr, flush=True)
+        raise
 
 
 def cargo_build(cargo, arguments, *, cwd, env, pass_fds=()):
@@ -215,8 +241,9 @@ def native_interface(cargo, common, host, manifest, native_env, pass_fds, packag
     return native_app
 
 
-def wasm_application(cargo, common, manifest, env, pass_fds, package, library):
-    messages = cargo_build(cargo, [*common, "--target", env["CARGO_BUILD_TARGET"], f"-Zbuild-std={BUILD_STD_CRATES}"],
+def wasm_application(cargo, common, manifest, env, pass_fds, package, library, package_config):
+    messages = cargo_build(cargo, [*common, "--config", package_config,
+                                 "--target", env["CARGO_BUILD_TARGET"], f"-Zbuild-std={BUILD_STD_CRATES}"],
                            cwd=manifest.parent, env=env, pass_fds=pass_fds)
     path, application = artifact(messages, package["id"], library["name"], ".wasm")
     application = dict(application, generated_source_directories=sorted({
@@ -286,7 +313,7 @@ def source_snapshot(metadata, *, output, target, cargo_home, extra_files=(), gen
     if not debug_sources:
         excluded.append(Path(cargo_home).resolve())
     files = {Path(__file__).resolve()}
-    files.update(Path(path).resolve(strict=True) for path in extra_files)
+    files.update(Path(path).resolve() for path in extra_files)
     workspaces = {SDK.resolve()}
     for document in metadata:
         if document.get("workspace_root"):
@@ -315,6 +342,27 @@ def source_snapshot(metadata, *, output, target, cargo_home, extra_files=(), gen
     return [record(path) for path in sorted(files)]
 
 
+def first_source_difference(before, after):
+    if before == after:
+        return None
+
+    previous = defaultdict(list)
+    current = defaultdict(list)
+    for snapshot, by_path in ((before, previous), (after, current)):
+        for row in snapshot:
+            by_path[row["path"]].append(row)
+    for path in sorted(previous.keys() | current.keys()):
+        if path not in previous:
+            return "added", path
+        if path not in current:
+            return "removed", path
+        if previous[path] != current[path]:
+            return "changed", path
+
+    # Paths resolved through aliases can change order in the recorded snapshot.
+    return "reordered", next(new["path"] for old, new in zip(before, after) if old != new)
+
+
 def write_gzip(path, value):
     Path(path).write_bytes(gzip.compress(json.dumps(value, separators=(",", ":")).encode(), mtime=0))
 
@@ -334,10 +382,10 @@ def archive_sources(sources):
 
 def source_remappings(metadata, cargo_home, target, rust_sources):
     """Give every local Cargo source a stable path without changing known roots."""
-    remappings = sorted({
+    remappings = list({
         (str(SDK.resolve()), "/icrustmem"), (str(Path(cargo_home).resolve()), "/cargo"),
         (str(Path(target).resolve()), "/build"), (str(Path(rust_sources).resolve()), "/rust-src"),
-    }, key=lambda pair: len(pair[0]))
+    })
 
     def covered(path, roots):
         return any(path.is_relative_to(root) for root, _ in roots)
@@ -358,7 +406,9 @@ def source_remappings(metadata, cargo_home, target, rust_sources):
         if previous != str(directory):
             raise ValueError(f"local package path mapping {logical} is ambiguous: {previous}, {directory}")
     remappings.extend((physical, logical) for logical, physical in sorted(local.items()))
-    return sorted(remappings, key=lambda pair: len(pair[0]))
+    # Prefix length controls precedence. Unrelated equal-length prefixes need
+    # a stable order too because the ABI class hashes the complete Rust flags.
+    return sorted(remappings, key=lambda pair: (len(pair[0]), pair[1], pair[0]))
 
 
 def debug_source_archive(sources, generated_directories, remappings, installed_sha256):
@@ -399,7 +449,8 @@ def build(args):
     env = os.environ.copy()
     # Canonical provenance is reconstructed below, never inherited from an
     # earlier candidate build or applied to native descriptor/tool aliasing.
-    for key in ("CDK_RSX_COMPAT_CONTEXT", "CDK_RSX_COMPAT_ALIASES", "CDK_RSX_COMPAT_TOOLING"):
+    for key in ("CDK_RSX_COMPAT_CONTEXT", "CDK_RSX_COMPAT_ALIASES", "CDK_RSX_COMPAT_TOOLING",
+                PACKAGE_ROOTS_ENV):
         env.pop(key, None)
     for name, default in (
         ("CARGO_HOME", SDK / ".cargo-home"),
@@ -443,11 +494,8 @@ def build(args):
         feature_options.append("--all-features")
     if args.no_default_features:
         feature_options.append("--no-default-features")
-    metadata = json.loads(run(
-        [cargo, "metadata", "--format-version=1", "--manifest-path", manifest,
-         *feature_options, *cargo_options],
-        cwd=manifest.parent, env=native_env, capture=True,
-    ))
+    metadata = cargo_metadata(cargo, manifest, [*feature_options, *cargo_options],
+                              stage="application", env=native_env)
     package, library = select_package(metadata, manifest, args.package)
     name = args.name or package["name"]
     if not name or name in (".", "..") or Path(name).name != name or "/" in name or "\\" in name:
@@ -484,11 +532,15 @@ def build(args):
         with tempfile.TemporaryDirectory(prefix=".cdk-rsx-build-", dir=output) as staging:
             stage = Path(staging)
             tool_options = cargo_options
-            tool_metadata = json.loads(run(
-                [cargo, "metadata", "--format-version=1", "--manifest-path", SDK / "Cargo.toml", *tool_options],
-                cwd=SDK, env=native_env, capture=True, pass_fds=destination_fds,
-            ))
+            tool_metadata = cargo_metadata(cargo, SDK / "Cargo.toml", tool_options,
+                                           stage="SDK workspace", env=native_env,
+                                           pass_fds=destination_fds)
             documents = [metadata, tool_metadata]
+            archives = getattr(args, "compatibility_package_archives", None)
+            if archives is not None:
+                archives = Path(archives).resolve(strict=True)
+            package_inputs = verified_sdk_packages(metadata, tool_metadata, SDK, env["CARGO_HOME"], archives)
+            package_roots, package_records, package_files = package_inputs
             registry_path = SDK / "compatibility/approved.json"
             candidate_path = getattr(args, "compatibility_candidate", None)
             if candidate_path is not None:
@@ -512,7 +564,12 @@ def build(args):
             alias_bytes = canonical_bytes(aliases)
             alias_path = materialize_compatibility_aliases(env["CARGO_TARGET_DIR"], alias_bytes)
             wasm_env.update(CDK_RSX_COMPAT_CONTEXT=context, CDK_RSX_COMPAT_ALIASES=str(alias_path))
-            tracked_files = [*args.source_file, *compatibility_inputs, *tooling_inputs]
+            # Command-line Cargo configuration takes precedence over a consumer's
+            # [env] settings, including when the verified ownership map is empty.
+            package_config = stage / "package-ownership.toml"
+            ownership = json.dumps(canonical_bytes(package_roots).decode().strip())
+            package_config.write_text(f"[env]\n{PACKAGE_ROOTS_ENV} = {{value = {ownership}, force = true}}\n")
+            tracked_files = [*args.source_file, *compatibility_inputs, *tooling_inputs, *package_files]
             before = source_snapshot(documents, output=output, target=env["CARGO_TARGET_DIR"],
                                      cargo_home=env["CARGO_HOME"], extra_files=tracked_files,
                                      generated_dirs=generated_dirs,
@@ -547,7 +604,7 @@ def build(args):
                 native_app = native_interface(cargo, common, host, manifest, native_env,
                                               pass_fds, package, library, did_path)
                 raw_wasm, wasm_app = wasm_application(cargo, common, manifest, wasm_env,
-                                                     pass_fds, package, library)
+                                                     pass_fds, package, library, package_config)
                 if native_app["features"] != wasm_app["features"]:
                     raise ValueError("native descriptor and Wasm application feature sets differ")
                 raw_sha256 = hashlib.sha256(raw_wasm.read_bytes()).hexdigest()
@@ -601,14 +658,24 @@ def build(args):
             if node_identity(node["path"]) != node:
                 raise ValueError("Node executable changed during Wire client generation")
             (stage / f"{name}.toolchain.txt").write_text(compiler)
-            after = source_snapshot(documents, output=output, target=env["CARGO_TARGET_DIR"],
-                                    cargo_home=env["CARGO_HOME"], extra_files=tracked_files,
-                                    generated_dirs=generated_dirs,
-                                    debug_sources=debug_artifacts, rust_sources=rust_sources)
-            if before != after:
-                raise ValueError("source inputs changed during build; freeze inputs and rebuild")
+            try:
+                after = source_snapshot(documents, output=output, target=env["CARGO_TARGET_DIR"],
+                                        cargo_home=env["CARGO_HOME"], extra_files=tracked_files,
+                                        generated_dirs=generated_dirs,
+                                        debug_sources=debug_artifacts, rust_sources=rust_sources)
+            except FileNotFoundError as error:
+                difference = "removed", error.filename
+            else:
+                difference = first_source_difference(before, after)
+            if difference is not None:
+                action, path = difference
+                raise ValueError(f"source inputs changed during build ({action} {path!r}). "
+                                 "Freeze inputs and rebuild. Keep logs and generated files beside "
+                                 "the app or declare their directory with --generated-dir.")
             if alias_inputs() != (aliases, compatibility_inputs):
                 raise ValueError("compatibility registry/candidate changed during build")
+            if verified_sdk_packages(metadata, tool_metadata, SDK, env["CARGO_HOME"], archives) != package_inputs:
+                raise ValueError("compatibility SDK package inputs changed during build")
             if tooling_fingerprint(documents, SDK, excluded=tooling_excluded)[0] != tooling:
                 raise ValueError("compatibility tooling inputs changed during build")
             try:
@@ -646,6 +713,7 @@ def build(args):
                     "status": "candidate" if candidate_path is not None else "approved",
                     "context": context, "context_inputs": context_facts,
                     "tooling": {"sha256": tooling, "inputs": tooling_facts},
+                    "sdk_packages": package_records,
                     "aliases_sha256": hashlib.sha256(alias_bytes).hexdigest(), "aliases": aliases,
                     "registry": record(registry_path),
                     **({"candidate": record(candidate_path)} if candidate_path is not None else {}),
@@ -728,6 +796,8 @@ def argument_parser():
                         help="retain full canister backtrace names; default keeps names in raw host artifact only")
     parser.add_argument("--compatibility-candidate", metavar="FILE",
                         help="merge a proposed exact alias payload; label outputs as a qualification candidate")
+    parser.add_argument("--compatibility-package-archives", metavar="DIR",
+                        help="verify locked SDK .crate archives for a directory source replacement")
     parser.add_argument("--offline", action="store_true", required=True, help="use only cached Cargo dependencies")
     parser.add_argument("--locked", action="store_true", required=True, help="require existing, unchanged Cargo lockfiles")
     return parser

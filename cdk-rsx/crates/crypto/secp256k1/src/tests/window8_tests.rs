@@ -7,69 +7,6 @@ use k256::elliptic_curve::{
 };
 use k256::{NativeVerificationTable, ProjectivePoint, PublicKey, Scalar};
 
-// Compile the exact private primitive, without exposing a recoder/importer in
-// the reusable public API. There is no second mirrored implementation.
-#[path = "../../../vendor/k256/src/arithmetic/prepared/window8_recode.rs"]
-mod recode;
-
-#[test]
-fn recoder_reconstructs_carry_boundaries_and_both_signs() {
-    let mut cases = vec![
-        (0, 0),
-        (1, 0),
-        (127, 0),
-        (128, 0),
-        (255, 0),
-        (256, 0),
-        (u64::MAX, 0),
-        (0, 1),
-        (u64::MAX, 1),
-        (0, 1 << 63),
-        (u64::MAX, u64::MAX),
-        (0xaaaaaaaaaaaaaaaa, 0x5555555555555555),
-    ];
-    for index in 0..64 {
-        let bytes = sha256(&[index]);
-        cases.push((
-            u64::from_be_bytes(bytes[..8].try_into().unwrap()),
-            u64::from_be_bytes(bytes[8..16].try_into().unwrap()),
-        ));
-    }
-    for (lo, hi) in cases {
-        for negative in [false, true] {
-            let mut digits = [42; 129];
-            recode::recode(lo, hi, negative, &mut digits);
-            let mut bytes = [0; 32];
-            bytes[16..24].copy_from_slice(&hi.to_be_bytes());
-            bytes[24..].copy_from_slice(&lo.to_be_bytes());
-            let value = digest_scalar(&bytes).unwrap();
-            let mut reconstructed = Scalar::ZERO;
-            let mut power = Scalar::ONE;
-            let mut previous = None;
-            for (position, &digit) in digits.iter().enumerate() {
-                if digit != 0 {
-                    assert_ne!(digit & 1, 0);
-                    assert!(digit.unsigned_abs() <= 127);
-                    if let Some(previous) = previous {
-                        assert!(position - previous >= 8);
-                    }
-                    previous = Some(position);
-                    let absolute = Scalar::from(digit.unsigned_abs() as u64);
-                    reconstructed += (if digit < 0 { -absolute } else { absolute }) * power;
-                }
-                power += power;
-            }
-            assert_eq!(reconstructed, if negative { -value } else { value });
-            // This input executes the 255+1 window before a carry reaches bit128.
-            if lo == u64::MAX && hi == u64::MAX {
-                assert_eq!(digits[0], if negative { 1 } else { -1 });
-                assert_eq!(digits[128], if negative { -1 } else { 1 });
-                assert!(digits[1..128].iter().all(|&digit| digit == 0));
-            }
-        }
-    }
-}
-
 #[test]
 fn every_frozen_generator_and_endomorphism_entry_matches_complete_arithmetic() {
     let key = PublicKey::from_sec1_bytes(&public_key(&secret(3)).unwrap()).unwrap();

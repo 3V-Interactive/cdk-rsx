@@ -66,8 +66,8 @@ test('current and candidate radix endpoints retain explicit paired bounds and mo
   for (const extra of [current, [...current, ...fast]]) {
     const directory = await mkdtemp(join(tmpdir(), 'crypto-artifact-radix-test-'));
     try {
-      const {path} = await fixture(directory, extra), artifact = await loadArtifact(path);
-      assert.equal(artifact.iface.methods.length, 14 + extra.length);
+      const {path} = await fixture(directory, [...extra, 'set_dispatch_paused']), artifact = await loadArtifact(path);
+      assert.equal(artifact.iface.methods.length, 15 + extra.length);
       for (const name of extra) assert.equal(artifact.iface.methods.find(method => method.name === name).mode,
         name.endsWith('_query') ? 'query' : 'update');
     } finally {await rm(directory, {recursive: true, force: true});}

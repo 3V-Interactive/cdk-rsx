@@ -11,6 +11,23 @@ block costs one byte at each evolving record or tuple, and omitted extensions
 add no entries. Keeping schema descriptions in host tooling leaves the Wasm
 codec to process values and extension blocks.
 
+## Choose the application lifecycle
+
+New applications start as prototypes. Replace superseded message formats,
+update their callers together, and reinstall disposable local canisters when
+their saved state must be replaced. After the user declares production, record
+which shipped client and peer contracts each change must preserve. If an
+existing ICP deployment's status is unclear, ask the user whether it has
+entered production before choosing a compatibility or reinstall path.
+[Application evolution policy](../../../../docs/evolution.md)
+
+Wire compatibility governs messages exchanged by clients and peers. Store
+KEEP admission governs whether new Wasm can reopen persisted state. Test each
+boundary when a release changes both. For a source KEEP, follow the installed
+root's controller procedure.
+[Store upgrades](../../cdk-rsx-store/docs/upgrades.md) ·
+[Pause outgoing dispatch for KEEP](../../cdk-rsx/docs/dispatch.md)
+
 ## Declare evolving types in V1
 
 Typed `#[cdk_rsx::query]` and `#[cdk_rsx::update]` methods automatically use
@@ -18,22 +35,30 @@ sparse request and reply tuples. The SDK decodes the request before calling
 your Rust function and encodes the returned value. Its generated TypeScript
 client handles the same framing.
 
-From the first release, derive the upstream `Wire` on the DTOs you intend to
-evolve. Mark each such argument with `#[evolve]` and use `evolve_reply` for an
-automatically encoded evolving return value. Ordinary SDK `WireType` DTOs
-keep their fixed Serde layout inside those method tuples. An evolving DTO
-can also include an intentionally fixed subtree via `#[wire(fixed)]` or
-`cdk_rsx::wire::evolve::Fixed<T>`.
+From the first supported release, use `#[derive(ic_wire::Wire)]` on the DTOs
+you intend to evolve. Add the same exact IC Wire version the SDK uses to your
+app's `[dependencies]`.
+
+```toml
+ic-wire = "=0.34.0"
+```
+
+Cargo resolves one `ic-wire` package that the app and SDK share. Mark each
+evolving argument with `#[evolve]` and use `evolve_reply` for an automatically
+encoded evolving return value. Ordinary SDK `WireType` DTOs
+keep their fixed Serde layout inside those method tuples. Use
+`cdk_rsx::wire::evolve::Fixed<T>` to preserve the ordinary Serde layout of a
+field inside an evolving DTO. For example, a field
+`refusal: Fixed<Option<Refusal>>` can wrap a regular SDK DTO and take the
+values `Fixed(None)` or `Fixed(Some(refusal))`.
 
 ```rust
-#[derive(cdk_rsx::wire::upstream::Wire)]
-#[wire(crate = "cdk_rsx::wire::upstream")]
+#[derive(ic_wire::Wire)]
 struct GetPost {
     post_id: u64,
 }
 
-#[derive(cdk_rsx::wire::upstream::Wire)]
-#[wire(crate = "cdk_rsx::wire::upstream")]
+#[derive(ic_wire::Wire)]
 struct GetPostReply {
     found: bool,
 }
@@ -46,6 +71,12 @@ fn get_post(#[evolve] request: GetPost) -> GetPostReply {
 }
 ```
 
+If the app gets IC Wire through the SDK alone, use
+`#[derive(cdk_rsx::wire::upstream::Wire)]` with
+`#[wire(crate = "::cdk_rsx::wire::upstream")]`. The string gives the upstream
+derive a Rust path to the SDK's reexport of the same crate. The derive
+otherwise emits paths under `::ic_wire`, which a direct dependency supplies.
+
 The derive writes an extension block from V1 even when the types have only
 core fields. Switching an existing fixed DTO to this layout changes its
 bytes. Coordinate that switch with its callers before relying on independent
@@ -57,16 +88,14 @@ Edit the original declarations in place. Keep the method name, mode, and
 parameter types stable. In V2, add one tagged field to each type.
 
 ```rust
-#[derive(cdk_rsx::wire::upstream::Wire)]
-#[wire(crate = "cdk_rsx::wire::upstream")]
+#[derive(ic_wire::Wire)]
 struct GetPost {
     post_id: u64,
     #[wire(id = 1)]
     include_comment_count: Option<bool>,
 }
 
-#[derive(cdk_rsx::wire::upstream::Wire)]
-#[wire(crate = "cdk_rsx::wire::upstream")]
+#[derive(ic_wire::Wire)]
 struct GetPostReply {
     found: bool,
     #[wire(id = 1)]
@@ -94,8 +123,7 @@ tagged slot. The ID is its one-based position in the full tuple. This V2
 appends a slot to the V1 `Page(u32, bool)`.
 
 ```rust
-#[derive(cdk_rsx::wire::upstream::Wire)]
-#[wire(crate = "cdk_rsx::wire::upstream")]
+#[derive(ic_wire::Wire)]
 struct Page(u32, bool, #[wire(id = 3)] Option<u16>);
 ```
 
@@ -148,13 +176,23 @@ non-optional field. A new client that requires a field in a reply cannot
 read a V1 reply that omits it without a declared recovery boundary. Keep
 new request fields optional while old callers can still send that request.
 
-Keep the shipped `.wire.json` descriptor and generated client for each
-supported release. Build the candidate and test V1 requests against the
-V2 reader and V2 replies against the V1 reader. Also test V2 requests on
-V1 and V1 replies on V2 when new callers must work with old services.
-Check expected branch loss, malformed known values, and endpoint limits
-with versioned fixtures. Use the same checks against each supported
-baseline for V3 and later. [Client and artifact generation](guide.md#calls-clients-and-artifacts)
+Keep the shipped `.wire.json` descriptor, generated client, runtime and codec
+together for each supported release. Build the candidate and test V1 requests
+against the V2 reader and V2 replies against the V1 reader. Also test V2
+requests on V1 and V1 replies on V2 when new callers must work with old
+services.
+Exercise present and missing extensions, expected branch loss, and malformed
+known values. Seed V1 and V2 for their largest legal requests and replies,
+including full pages where applicable. Replay each supported client and
+service pairing with the client's original runtime files and published caps.
+A wire-compatible addition still needs the new reply to fit the supported
+V1 client's budget with the field present.
+When adopting the 400 KiB default, preserve any larger supported request or
+reply cap explicitly and rehearse it with the original client.
+Use the same checks against each supported baseline for V3 and later.
+[Populated endpoint rehearsal](guide.md#rehearse-a-maximum-size-reply) ·
+[Client and artifact generation](guide.md#calls-clients-and-artifacts) ·
+[Host codec tests](../tests/client-runtime.mjs)
 
 Newstack's `check-wire` checks one built Wasm against its descriptor and
 exports. IC Wire's offline `evolution-upgrade` qualification example
@@ -164,6 +202,13 @@ checker takes per-method IC Wire manifests and a `modes.json` per release.
 Newstack's canonical build emits its SDK `.wire.json` descriptor, so use
 versioned SDK fixtures for that build's release-to-release checks.
 [Upstream manifest comparison](https://github.com/dragginzgame/ic-wire/blob/6f88ba11c33385f3ab51ea866a30425798d7e94e/docs/design/evolution.md#check-upgrades-from-shipped-metadata)
+
+The release bundle's `examples/quickstart` runs both controls with generated
+clients on populated KEEP upgrades. A required request field rejects the
+original writer. An optional reply field fits on a short page and exceeds
+the original client's cap on a full page. The supported successor makes the
+new request field optional and sends the expanded reply only on request.
+[Run the packaged Wire rehearsal](../../../../tests/canisters/quickstart/README.md#rehearse-wire-evolution-with-the-original-client)
 
 For Rust inter-canister calls with nested evolving DTOs, share Wire-derived
 request and reply tuple types. Use `wire::evolve::encode_payload` with

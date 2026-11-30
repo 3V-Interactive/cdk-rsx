@@ -25,3 +25,22 @@ Start with the [memory and service examples](../cdk-rsx-store/docs/authoring.md)
 Consult [status](../../../docs/status.md) for current limitations and
 [source provenance](UPSTREAM.md) for the fork's origin and historical changes.
 The package retains its [Apache-2.0 license](LICENSE).
+
+The [release guide](docs/consumer.md) covers building without a checkout,
+finding the resolved crate sources, and installing the app skills.
+
+## Upgrade dispatch control
+
+The generated typed root exposes one controller-only method to pause or
+resume new SDK calls before an upgrade.
+[Pause outgoing dispatch for KEEP](docs/dispatch.md)
+
+## Endpoint guards
+
+In a query or update, `guard = path::authorize` names a zero-argument
+function returning `Result<(), String>`. Typed, raw and Tripwire endpoints
+use the same signature. The generated Wasm calls guards before it copies
+or decodes the request. A guard's error string becomes the IC reject
+message and the handler does not run. Use a canonical Wasm build to check
+the endpoint expansion.
+[Bounded Wire interfaces](../cdk-rsx-wire/docs/guide.md)

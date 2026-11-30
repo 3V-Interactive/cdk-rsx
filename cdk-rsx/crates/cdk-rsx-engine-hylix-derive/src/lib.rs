@@ -6,6 +6,19 @@ use quote::{format_ident, quote};
 use syn::visit_mut::VisitMut;
 use syn::{Data, DeriveInput, Fields, GenericParam, Generics, parse_macro_input, parse_quote};
 
+/// Fingerprint the actual derive package selected by Cargo.
+#[doc(hidden)]
+#[proc_macro]
+pub fn __package_policy(input: TokenStream) -> TokenStream {
+    assert!(input.is_empty(), "package policy takes no arguments");
+    cdk_rsx_compat::emit_package_recipe(
+        std::path::Path::new(env!("CARGO_MANIFEST_DIR")),
+        env!("CARGO_PKG_NAME"),
+        include_str!("../Cargo.toml"),
+        include_bytes!("lib.rs"),
+    )
+}
+
 #[proc_macro_derive(Codec)]
 pub fn codec(input: TokenStream) -> TokenStream {
     expand(parse_macro_input!(input as DeriveInput), false)

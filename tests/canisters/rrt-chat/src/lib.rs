@@ -289,14 +289,25 @@ fn stats() -> metrics::Stats {
 #[cfg(test)]
 mod tests;
 
+#[cfg(feature = "addressed-keep")]
+#[cdk_rsx::query]
+fn keep_state() -> (u32, bool) {
+    let revision = if cfg!(feature = "addressed-keep-v2") { 2 } else { 1 };
+    (revision, cdk_rsx::dispatch::is_paused())
+}
+
 #[cfg(target_family = "wasm")]
-fn start_runtime(app: std::rc::Rc<root::Root>) -> Result<()> {
+fn start_runtime(app: std::rc::Rc<root::Root>, _restoring: bool) -> Result<()> {
     let runtime = app.reactor().runtime_handle();
-    cdk_rsx_reactor::ic::start(
-        app.store().clone(),
-        std::rc::Rc::new(ReactorHost(app.clone())),
-        runtime.clone(),
-    );
+    let start_reactor = || {
+        cdk_rsx_reactor::ic::start(
+            app.store().clone(),
+            std::rc::Rc::new(ReactorHost(app.clone())),
+            runtime.clone(),
+        );
+    };
+    #[cfg(not(feature = "addressed-keep"))]
+    start_reactor();
     cdk_rsx_takt::driver::attach(
         app.store().clone(),
         app.send().engine.clone(),
@@ -304,6 +315,16 @@ fn start_runtime(app: std::rc::Rc<root::Root>) -> Result<()> {
         app.reactor().clone(),
         |e| workflows::send::error(format!("{e:?}")),
     )?;
+    #[cfg(feature = "addressed-keep")]
+    {
+        if _restoring {
+            app.restore_queued_replies()?;
+            if cfg!(feature = "addressed-keep-restore-trap") {
+                cdk_rsx::trap("fixture trap after reattaching queued reply watches");
+            }
+        }
+        start_reactor();
+    }
     app.read(|view| {
         cdk_rsx_rechain::ic::start(view.rechain(), runtime.scheduler.clone());
         Ok(())
@@ -397,7 +418,7 @@ fn reactor_self() -> std::result::Result<(), String> {
         Err("Reactor continuation is private".into())
     }
 }
-#[cdk_rsx::query]
+#[cdk_rsx::query(response_limits = cdk_rsx::wire::LARGE_PAYLOAD_LIMITS)]
 fn get_blocks(
     requests: Vec<cdk_rsx_rechain::wire::TransactionRange>,
     chain: Option<u8>,

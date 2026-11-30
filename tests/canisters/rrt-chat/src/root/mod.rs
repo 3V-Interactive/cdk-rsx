@@ -1,6 +1,19 @@
 //! Root ownership, startup wiring and lifecycle only.
 #[cfg(target_family = "wasm")]
 mod admission;
+#[cfg(any(target_family = "wasm", feature = "addressed-keep"))]
+pub(crate) const SEND_GRAPH: [u8; 32] = cdk_rsx_memory_abi::semantic_source(
+    "chat/send/definition",
+    &[
+        include_str!("../workflows/send/send.takt.json"),
+        #[cfg(feature = "addressed-keep")]
+        include_str!("../workflows/send/operations.rs"),
+        #[cfg(feature = "addressed-keep")]
+        include_str!("../workflows/send/rules.rs"),
+        #[cfg(feature = "addressed-keep")]
+        include_str!("../workflows/send/memory/v1.rs"),
+    ],
+);
 #[cdk_rsx::root(init=initialize,restore=restore,check=check_upgrade,shutdown=shutdown,arguments=Init)]
 pub mod memory;
 use cdk_rsx::{
@@ -127,6 +140,15 @@ impl Root {
     pub fn send(&self) -> &Rc<crate::workflows::send::Send> {
         &self.services.send
     }
+    #[cfg(all(target_family = "wasm", feature = "addressed-keep"))]
+    pub fn restore_queued_replies(&self) -> Result<()> {
+        self.actor.with(|scope, _| {
+            Ok(self
+                .services
+                .flow
+                .restore_queued_reply_work(scope, self.reactor()))
+        })?
+    }
 }
 impl Services {
     fn bind(access: &impl Access, root: ModuleRef<Mem::Memory>) -> Result<Self> {
@@ -229,13 +251,13 @@ pub fn read<T>(f: impl for<'a, 's> FnOnce(RootView<'a, ReadScope<'s>>) -> Result
 pub fn with<T>(f: impl for<'a, 's> FnOnce(RootView<'a, Scope<'s>>) -> Result<T>) -> T {
     checked(current().with(f))
 }
-fn install_app(root: Rc<Root>) -> Result<()> {
+fn install_app(root: Rc<Root>, _restoring: bool) -> Result<()> {
     APP.with_borrow_mut(|slot| {
         assert!(slot.is_none());
         *slot = Some(root.clone())
     });
     #[cfg(target_family = "wasm")]
-    crate::start_runtime(root)?;
+    crate::start_runtime(root, _restoring)?;
     #[cfg(target_family = "wasm")]
     admission::publish();
     Ok(())
@@ -246,13 +268,13 @@ fn initialize(args: Init) -> Result<()> {
     let store = Store::initialize()?;
     #[cfg(not(target_family = "wasm"))]
     let store = Store::default();
-    install_app(Root::install(&store, data)?)
+    install_app(Root::install(&store, data)?, false)
 }
 fn restore() -> Result<()> {
     #[cfg(target_family = "wasm")]
     {
         let store = unsafe { Store::reopen() }?;
-        install_app(Root::reopen(&store)?)
+        install_app(Root::reopen(&store)?, true)
     }
     #[cfg(not(target_family = "wasm"))]
     {
@@ -264,30 +286,39 @@ fn restore() -> Result<()> {
 fn check_upgrade() -> Result<()> {
     cdk_rsx_store::assert_quiescent();
     current().read(|app| {
-        let s = app.reactor().stats()?;
-        let work = app.flow().stats()?;
-        if work.pending != 0
-            || work.logical_calls != 0
-            || work.physical_calls != 0
-            || s.incoming != 0
-            || s.outgoing != 0
-            || s.completions != 0
-            || s.active_calls != 0
-            || s.publications != 0
-            || s.recipients != 0
-            || s.subscriptions != 0
+        #[cfg(feature = "addressed-keep")]
+        return app.flow().check_queued_reply_upgrade(app.access, app.root.reactor());
+        #[cfg(not(feature = "addressed-keep"))]
         {
-            return Err(Error::InvalidInput(
-                "KEEP requires full business and transport drain",
-            ));
+            let s = app.reactor().stats()?;
+            let work = app.flow().stats()?;
+            if work.pending != 0
+                || work.logical_calls != 0
+                || work.physical_calls != 0
+                || s.incoming != 0
+                || s.outgoing != 0
+                || s.completions != 0
+                || s.active_calls != 0
+                || s.publications != 0
+                || s.recipients != 0
+                || s.subscriptions != 0
+            {
+                return Err(Error::InvalidInput(
+                    "KEEP requires full business and transport drain",
+                ));
+            }
+            Ok(())
         }
-        Ok(())
     })
 }
 fn clear_app() {
     if let Some(root) = APP.take().flatten() {
+        #[cfg(feature = "addressed-keep")]
+        checked(root.services.flow.suspend_queued_reply_work(root.reactor()));
+        #[cfg(not(feature = "addressed-keep"))]
         checked(cdk_rsx_reactor::ic::shutdown());
         cdk_rsx_rechain::ic::shutdown();
+        #[cfg(not(feature = "addressed-keep"))]
         checked(root.with(|view| view.flow().shutdown()));
         checked(root.services.runtime.shutdown());
         checked(root.services.runtime.scheduler.shutdown());

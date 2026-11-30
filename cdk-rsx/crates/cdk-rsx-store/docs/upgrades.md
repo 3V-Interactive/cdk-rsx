@@ -5,6 +5,8 @@ rebuilds transient services. Replacing the executable does not convert saved
 bytes. The default application policy requires logical and transport work to
 drain before KEEP. See [conventions](authoring.md) for file ownership and
 [status](../../../../docs/status.md) for supported boundaries.
+Choose the application phase and its supported baseline in
+[application evolution](../../../../docs/evolution.md) before planning a migration.
 
 ## Single-upgrade migration policy
 
@@ -138,6 +140,13 @@ Declare a supported predecessor on the root attribute:
 pub mod memory;
 ```
 
+When the Wasm restore callback compares a predecessor declared with
+`module_memory!`, use
+`<memory::v1::Memory as cdk_rsx_store::ModuleMemory>::CONTRACT`. This selects
+the marker's default child group. Build the successor for the actual target
+and install it over populated V1 state to exercise the Wasm restore branch.
+[Ashroot restore example](../../../../tests/canisters/ashroot-probe/src/root/mod.rs#L54)
+
 Only the current catalog or an exact declared predecessor is admitted. The
 predecessor is compiled with the same selected root policies; changing a policy
 does not silently authorize old bytes. Checked startup runs after static replay
@@ -221,9 +230,13 @@ and [ownership API](../../cdk-rsx-collections/src/hylix/ownership.rs).
 
 ## Lifecycle and pending work
 
-Use root `check`/`shutdown` callbacks to enforce application drain. Generated
-teardown releases registered transient roots. SDK frame/executor/timer quiescence
-alone does not drain workflows. Library cache teardown follows SDK destructors;
+Use root `check`/`shutdown` callbacks to enforce the app's supported pending-work
+boundary. The generated controller switch holds new dispatch while SDK
+callbacks retire. The installed root still checks executor quiescence and each
+owner's retained work. Generated teardown releases registered transient roots.
+[Pause outgoing dispatch for KEEP](../../cdk-rsx/docs/dispatch.md)
+
+Library cache teardown follows SDK destructors.
 [runtime memory](../../../../docs/runtime-memory.md) explains the typed persistent/Runtime boundary
 and final owner/provider checks. A task timeout does not end a physical remote
 handler or free its slot. No scope, guard, future or arbitrary Rust static becomes
@@ -238,10 +251,11 @@ admission excludes references into that domain. See
 [runtime recovery](../../../../docs/runtime-memory.md#keep-and-measurement) for the boundary and
 the separate possibility of leaked retained owners.
 
-The SDK does not infer application quiescence or restore pending application
-work automatically. A root `check` callback must reject upgrade while work
-depends on live handlers or transient bindings; `shutdown` releases explicit
-application resources before generated teardown clears registered roots.
+The generated root opens dispatch before calling restore. The app rebinds its
+owners and rebuilds transient services for admitted pending work. A root
+`check` callback must reject upgrade while work depends on live handlers or
+transient bindings. `shutdown` releases explicit application resources before
+generated teardown clears registered roots.
 
 ## Qualification
 

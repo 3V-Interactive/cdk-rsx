@@ -32,9 +32,9 @@ unacknowledged and eligible for retry. Acknowledgements use stable decision
 and rejection tags with sparse prefix records. Turn messages carry their
 own extension blocks.
 Response mailboxes authenticate the original address and attempt. Logical
-completion does not end an outstanding physical callback. Controller shutdown
-and the actor's full-drain check precede KEEP. SDK cleanup opens a fresh Store
-frame after a real callback trap.
+completion does not end an outstanding physical callback. In the default
+lifecycle, the actor checks full drain and shuts down the controller before
+KEEP. SDK cleanup opens a fresh Store frame after a real callback trap.
 
 The controller pumps from one-shot SDK timers. The SDK discards a timer
 without running it when its message traps, or when its self-call is rejected
@@ -42,6 +42,73 @@ for good, as happens to a wake in flight when the canister is stopped. The
 controller then forgets that timer and pumps again 60 seconds later. A pump
 that keeps trapping therefore runs once a minute, and other wake requests
 wait for that retry. A deadline pump that completes sooner cancels it.
+
+## Send a standalone request
+
+The tools bundle includes `examples/rrt-chat`. It binds Reactor, Rechain, and
+Takt in one typed root and exercises cross-canister delivery and drained KEEP.
+[Chat example](../../../tests/canisters/rrt-chat/README.md)
+
+1. Attach `RuntimeMemory` and `ReactorMemory` to the Store root. Bind both on
+   install and restore with the local canister ID and installed reader version.
+   Authorize the peer with `add_peer` on both canisters. [Root memory](../../../tests/canisters/rrt-callback-probe/src/root/memory/v1.rs) · [Install and bind](../../../tests/canisters/rrt-callback-probe/src/root/mod.rs)
+2. Implement `ic::Host` with the Store scope the controller supplies. Forward
+   its methods to `receive`, `process_one`, `fanout_one`, `prepare_exchange`
+   and `finish_exchange` on the Reactor view. Expose bounded `reactor_receive`
+   through `ic::receive_wire` and the self-guarded `reactor_turn` through
+   `ic::turn_wire`. Start timers with `ic::start(store, host, runtime)` after
+   binding. [Host](../../../tests/canisters/rrt-callback-probe/src/probe.rs) · [Exports](../../../tests/canisters/rrt-callback-probe/src/lib.rs) · [Controller lifecycle](../../../tests/canisters/rrt-callback-probe/src/runtime.rs)
+3. Declare an `Endpoint<Input, Receipt>` and call `Endpoint::request` in a
+   write frame. Give each business operation a stable `Origin::operation` and
+   save its returned `Address` with the pending work. Register a synchronous
+   `watch` after saving the address. A ready result can invoke the watch
+   immediately. On the peer, route `process_one` through
+   `Endpoint::dispatch`. Commit the business effect and its receipt in the
+   handler's Store frame before returning `Decision::Reply`. Use the operation
+   ID to look up the committed receipt if the app sees the same operation again.
+4. Consume the mailbox with `take_result(address)` in the scope supplied to
+   the watch or in a later write frame. Decode `Outcome::Reply` with
+   `Endpoint::decode` and settle the pending operation in the same frame.
+   Reconcile `Outcome::Expired` according to the app's rules.
+   Before ordinary KEEP, drain app-owned pending work and check
+   `ReactorView::assert_drained` to include unresolved and unclaimed addresses.
+   Shut down the controller with `ic::shutdown()` and release the shared
+   scheduler with `runtime.scheduler.shutdown()` in the root's teardown. Bind
+   the retained memory and start the controller again on restore.
+
+The SDK controller dispatch switch holds new Reactor exchanges and scheduled
+turns. An exchange already in flight can acknowledge frames and release its
+permit. The canister still accepts peer ingress, and unsent frames retain
+their exact saved bytes. Explicit resume wakes pending work. Successful KEEP
+rebinds the controller with dispatch enabled. The root's Reactor upgrade
+checks still apply, including the ordinary drain of addressed work and
+outgoing transport. Pausing with unresolved work can require resuming to
+finish delivery before trying KEEP again.
+Takt-owned calls can use an explicit checkpoint for replies already queued
+in the Reactor inbox.
+[Controller dispatch switch](../cdk-rsx/docs/dispatch.md) ·
+[Takt queued-reply KEEP](../cdk-rsx-takt/docs/evolution.md#keep-a-queued-reactor-reply)
+
+Physical completion returns a callback permit. A usable logical ACK advances
+the accepted prefix per priority lane. A business receipt comes from the
+handler and is delivered through the response mailbox. If a physical reply
+carries no usable ACK, Reactor retries the remaining frames with their exact
+saved payload bytes, origins and sequence numbers. A new exchange can group
+those frames differently. [Physical delivery and acknowledgements](../../../docs/orchestration.md#physical-delivery-and-acknowledgements)
+
+Run the typed `request` → `watch` → `take_result` example from the repository
+root with the pinned compiler, prepared Cargo home and isolated target. It checks
+that the ACK leaves the mailbox pending and that taking the receipt clears
+the address for drain. [Example source](src/tests.rs) · [Test setup](../../../docs/testing.md#prepare-the-environment)
+
+```sh
+source tools/env.sh
+cargo test --manifest-path cdk-rsx/Cargo.toml -p cdk-rsx-reactor --offline --locked \
+  request_response_mailbox_keeps_exact_source_bytes
+```
+
+Run the callback fixture to check the installed Host, including a physical
+reply with a malformed ACK, exact retry and drained KEEP. [Build and run](../../../tests/canisters/rrt-callback-probe/README.md) · [PocketIC and Wire runtime setup](../../../tests/pocketic/README.md)
 
 ## Author bounded replies and events
 

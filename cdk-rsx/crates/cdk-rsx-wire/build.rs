@@ -1,4 +1,5 @@
 //! Source-qualified Wire interpretation. All filesystem work runs on the build host.
+use cdk_rsx_compat as compatibility;
 use sha2::{Digest, Sha256};
 use std::{
     env, fs,
@@ -24,17 +25,30 @@ fn field(hash: &mut Sha256, name: &str, bytes: &[u8]) {
 }
 
 fn main() {
+    for name in [
+        compatibility::CONTEXT_ENV,
+        compatibility::ALIASES_ENV,
+        compatibility::PACKAGE_ROOTS_ENV,
+    ] {
+        println!("cargo:rerun-if-env-changed={name}");
+    }
+    let context = env::var(compatibility::CONTEXT_ENV).ok();
+    let aliases = env::var_os(compatibility::ALIASES_ENV).map(PathBuf::from);
+    if let Some(path) = &aliases {
+        println!("cargo:rerun-if-changed={}", path.display());
+    }
+    let resolver = compatibility::Resolver::load(context.as_deref(), aliases.as_deref())
+        .unwrap_or_else(|error| panic!("Wire compatibility: {error}"));
+    let roots = compatibility::PackageRoots::parse(
+        env::var(compatibility::PACKAGE_ROOTS_ENV).ok().as_deref(),
+    )
+    .unwrap_or_else(|error| panic!("Wire compatibility: {error}"));
     let mut hash = Sha256::new();
-    hash.update(b"cdk-rsx-wire-source-policy-v1\0");
+    hash.update(b"cdk-rsx-wire-source-policy-v2\0");
     // The manifest pins the published codec exactly. The canonical builder's
     // tooling contract also includes resolved registry checksums/features and
     // dependency edges; no vendored codec sources belong to this package.
-    let mut paths = vec![
-        PathBuf::from("Cargo.toml"),
-        PathBuf::from("build.rs"),
-        PathBuf::from("../cdk-rsx/Cargo.toml"),
-        PathBuf::from("../cdk-rsx/src/wire.rs"),
-    ];
+    let mut paths = vec![PathBuf::from("Cargo.toml"), PathBuf::from("build.rs")];
     for directory in ["src"] {
         // Watching directories also catches newly added Rust implementation files.
         println!("cargo:rerun-if-changed={directory}");
@@ -58,9 +72,30 @@ fn main() {
     for (name, value) in configuration {
         field(&mut hash, &name, value.as_bytes());
     }
-    let digest: [u8; 32] = hash.finalize().into();
+    let (digest, record) = compatibility::package_recipe(
+        &resolver,
+        &roots,
+        Path::new(env!("CARGO_MANIFEST_DIR")),
+        env!("CARGO_PKG_NAME"),
+        include_str!("Cargo.toml"),
+        hash.finalize().into(),
+    );
+    let record = compatibility::wasm_record(&record);
     fs::write(
         PathBuf::from(env::var_os("OUT_DIR").unwrap()).join("source_policy.rs"),
-        format!("/// Exact Wire source, selected target and dependency interpretation policy. Compose it into contracts for persisted Wire bytes.\npub const WIRE_POLICY: [u8; 32] = {digest:?};\n"),
-    ).unwrap();
+        format!(
+            r#"#[doc(hidden)]
+#[macro_export]
+macro_rules! __wire_policy_recipe {{
+    () => {{{{
+        {record}
+        {digest:?}
+    }}}};
+}}
+/// Standalone Wire source, selected target and dependency interpretation policy.
+pub const WIRE_POLICY: [u8; 32] = __wire_policy_recipe!();
+"#
+        ),
+    )
+    .unwrap();
 }

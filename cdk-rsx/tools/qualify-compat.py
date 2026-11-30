@@ -5,6 +5,9 @@ This coordinator binds evidence to exact inputs/artifacts; trusted runners and
 an explicit owner review establish its meaning. It cannot infer Rust semantic
 equivalence from a passing command. No aliases are installed by plan or run.
 
+Use preflight --baseline OLD.manifest.json --candidate NEW.manifest.json to
+compare effective compiler policies for a KEEP rehearsal using existing builds.
+
 Workflow: plan --baseline OLD.manifest.json --candidate RAW.manifest.json
 --output PLAN; run --plan PLAN/plan.json --suite SUITE.json --output RUN;
 approve --qualification RUN/qualification.json --review REVIEW.json
@@ -128,13 +131,14 @@ def completion(path, outputs):
     return record(marker)
 
 
-def artifact_manifest(path, *, candidate=False):
+def artifact_manifest(path, *, candidate=False, include_rustflags=False):
     path = Path(path).resolve(strict=True)
     require(path.name.endswith(".manifest.json"), "expected canonical *.manifest.json")
     value = document(path, "cdk-rsx-typed-root-artifacts-v1")
     build = value.get("canonicalBuild", {})
     require(value.get("implementation") == "cdk-rsx"
             and value.get("sourceUnchangedDuringBuild") is True
+            and isinstance(build, dict)
             and build.get("source_unchanged_during_build") is True
             and build.get("runtime") == "typed-root", "not a complete canonical typed-root build")
     outputs = [checked(row) for row in value.get("outputs", [])]
@@ -155,9 +159,9 @@ def artifact_manifest(path, *, candidate=False):
     require(value.get("wasmSha256") == wasm["sha256"]
             and build.get("raw_wasm_sha256") == raw["sha256"], "Wasm role/hash mismatch")
     compat = build.get("compatibility", {})
-    require(compat.get("status") in ("approved", "candidate"),
+    require(isinstance(compat, dict) and compat.get("status") in ("approved", "candidate"),
             "missing build compatibility provenance")
-    require(candidate or compat["status"] == "approved", "baseline is an unapproved candidate")
+    require(candidate or compat["status"] == "approved", f"build uses unapproved candidate identities: {path}")
     aliases = validate_aliases(compat.get("aliases"))
     require(compat.get("aliases_sha256") == hashlib.sha256(canonical_bytes(aliases)).hexdigest(),
             "build alias payload hash mismatch")
@@ -172,7 +176,8 @@ def artifact_manifest(path, *, candidate=False):
     memory = load_document(output("memory.json")["path"])
     require(all(key in memory for key in GEOMETRY), "missing target geometry facts")
     sources = value.get("sources")
-    require(isinstance(sources, list) and sources, "missing frozen source closure")
+    require(isinstance(sources, list) and sources and all(isinstance(row, dict) for row in sources),
+            "missing frozen source closure")
     require(len({row.get("path") for row in sources}) == len(sources), "duplicate source inputs")
     configuration = {"package": value.get("package"), "library": build.get("library"),
                      "target": target, "features": sorted(value.get("features", [])),
@@ -180,9 +185,15 @@ def artifact_manifest(path, *, candidate=False):
     require(configuration["package"] == build.get("package")
             and configuration["features"] == sorted(build.get("features", [])),
             "package/features disagree with build receipt")
-    return {"manifest": record(path), "completion": published, "wasm": wasm, "raw_wasm": raw,
-            "configuration": configuration, "policies": inventories[0], "aliases": aliases,
-            "context": context, "sources": sources, "compatibility_status": compat["status"]}
+    receipt = {"manifest": record(path), "completion": published, "wasm": wasm, "raw_wasm": raw,
+               "configuration": configuration, "policies": inventories[0], "aliases": aliases,
+               "context": context, "sources": sources, "compatibility_status": compat["status"]}
+    if include_rustflags:
+        flags = build.get("rustflags", [])
+        require(isinstance(flags, list) and all(isinstance(flag, str) for flag in flags),
+                f"invalid recorded Rust flags: {path}")
+        receipt["rustflags"] = flags
+    return receipt
 
 
 def by_scope(inventory):
@@ -190,6 +201,35 @@ def by_scope(inventory):
     result = {row["scope"]: row for row in rows}
     require(len(rows) == len(result), "one exact policy per scope is required")
     require(all(eligible_scope(scope) for scope in result), "ineligible SDK policy scope")
+    return result
+
+
+def preflight(baseline_path, candidate_path):
+    result, remaps = {}, {}
+    for role, path in (("baseline", baseline_path), ("candidate", candidate_path)):
+        artifact = artifact_manifest(path, include_rustflags=True)
+        scope = f"compiler/{artifact['configuration']['target']}"
+        policy = by_scope(artifact["policies"])[scope]
+        result[role] = {"manifest": artifact["manifest"]["path"],
+                        "wasm_sha256": artifact["wasm"]["sha256"],
+                        "compiler": {key: policy[key] for key in ("scope", "identity", "raw")}}
+        remaps[role] = [flag for flag in artifact["rustflags"] if flag.startswith("--remap-path-prefix=")]
+
+    baseline, candidate = result["baseline"]["compiler"], result["candidate"]["compiler"]
+    if baseline["scope"] != candidate["scope"]:
+        result.update(status="target-mismatch", next_check="Build the candidate for the installed Wasm target.")
+    elif baseline["identity"] != candidate["identity"]:
+        result.update(status="compiler-policy-mismatch", next_check=(
+            "Compare recorded path remaps, Rust flags, pinned toolchains and SDK dependency closures. "
+            "For a path-only change, rebuild the candidate at the original build paths."
+        ))
+    else:
+        result.update(status="compiler-policy-match", next_check=(
+            "If the root changed, check that the candidate declares the installed root as a predecessor. "
+            "Rehearse KEEP with populated state."
+        ))
+    if remaps["baseline"] != remaps["candidate"]:
+        result["path_remaps"] = remaps
     return result
 
 
@@ -633,6 +673,9 @@ def verify_registry(path):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     commands = parser.add_subparsers(dest="command", required=True)
+    item = commands.add_parser("preflight", help="compare compiler policies in two completed build receipts")
+    item.add_argument("--baseline", required=True)
+    item.add_argument("--candidate", required=True)
     item = commands.add_parser("plan")
     item.add_argument("--baseline", required=True)
     item.add_argument("--candidate", required=True)
@@ -652,6 +695,10 @@ def main(argv=None):
     choice.add_argument("--plan")
     args = parser.parse_args(argv)
     try:
+        if args.command == "preflight":
+            result = preflight(args.baseline, args.candidate)
+            print(json.dumps(result, indent=2))
+            return 0 if result["status"] == "compiler-policy-match" else 1
         if args.command == "plan":
             result = plan(args.baseline, args.candidate, args.output)
         elif args.command == "run":
@@ -670,6 +717,9 @@ def main(argv=None):
         print(json.dumps(result, sort_keys=True))
         return 0
     except (ValueError, OSError, KeyError, TypeError) as error:
+        if args.command == "preflight":
+            print(f"KEEP preflight rejected: {error}", file=sys.stderr)
+            return 2
         print(f"compatibility qualification rejected: {error}", file=sys.stderr)
         return 1
 

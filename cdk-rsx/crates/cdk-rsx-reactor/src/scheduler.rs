@@ -618,7 +618,14 @@ impl Scheduler {
     pub fn instruction_budget(&self) -> u64 {
         self.0.borrow().settings.instruction_budget
     }
+    pub(crate) fn dispatch_resumed(&self) {
+        let mut core = self.0.borrow_mut();
+        core.capacity_dirty = !core.capacity.is_empty();
+    }
     pub fn can_acquire(&self, p: Priority, weight: u32) -> bool {
+        if cdk_rsx::dispatch::is_paused() {
+            return false;
+        }
         let c = self.0.borrow();
         let limit = c.settings.max_callbacks
             - if p == Priority::Control {

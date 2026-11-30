@@ -1,5 +1,5 @@
 //! Root composition and one transient service graph.
-#[cdk_rsx::root(state = App, init = install, restore = reopen)]
+#[cdk_rsx::root(state = App, init = install, restore = reopen, arguments = (u64, u32))]
 pub mod memory;
 use crate::scores::{self, Scores};
 use cdk_rsx_store::{Actor, Error, Result, Store};
@@ -12,13 +12,13 @@ pub(crate) struct App {
     scores: Scores,
 }
 impl App {
-    pub(crate) fn install(store: &Store) -> Result<Self> {
+    pub(crate) fn install(store: &Store, seed: (u64, u32)) -> Result<Self> {
         let actor = store.install(&Mem::KEY, |scope| {
             let root = scope.create(&Mem::KEY, ())?;
             root.reference()
                 .children(scope, &Mem::KEY)?
                 .scores
-                .attach(scope, scores::memory::new(scope)?)?;
+                .attach(scope, scores::memory::new(scope, seed)?)?;
             Ok(root)
         })?;
         Self::bind(actor)
@@ -38,12 +38,12 @@ impl App {
         Ok(Self::new(actor, scores))
     }
 }
-fn install((): ()) -> Result<()> {
+fn install(seed: (u64, u32)) -> Result<()> {
     #[cfg(target_family = "wasm")]
     let store = Store::initialize()?;
     #[cfg(not(target_family = "wasm"))]
     let store = Store::default();
-    save(App::install(&store)?);
+    save(App::install(&store, seed)?);
     Ok(())
 }
 fn reopen() -> Result<()> {

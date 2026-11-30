@@ -3,9 +3,10 @@
 use crate::Result;
 use crate::transport::TransportKind as Kind;
 use crate::{
-    Acknowledgement, Exchange, Priority, Runtime,
+    Acknowledgement, Exchange, Priority, QueuedReply, Reactor, Runtime,
     scheduler::{Driver, Readiness, Step, WakePlan},
 };
+use cdk_rsx::dispatch;
 use cdk_rsx_store::{ReadScope, Scope, Store};
 use cdk_rsx_timers::TimerId;
 use std::{
@@ -40,9 +41,9 @@ impl PhysicalDisposition {
         use cdk_rsx::call::CallFailed;
         match error {
             CallFailed::ResponseLimitExceeded(_) => Self::ReplyReceived,
-            CallFailed::InsufficientLiquidCycleBalance(_) | CallFailed::CallPerformFailed(_) => {
-                Self::NotDispatched
-            }
+            CallFailed::DispatchPaused(_)
+            | CallFailed::InsufficientLiquidCycleBalance(_)
+            | CallFailed::CallPerformFailed(_) => Self::NotDispatched,
             CallFailed::CallRejected(rejection) => {
                 rejected_disposition(rejection.raw_reject_code(), rejection.is_cleanup())
             }
@@ -127,6 +128,7 @@ pub fn start(store: Store, host: Rc<dyn Host>, runtime: Rc<Runtime>) {
         assert!(slot.is_none(), "Reactor controller already installed");
         *slot = Some(c.clone());
     });
+    dispatch::set_resume_hook(Some(resume_dispatch));
     let weak = Rc::downgrade(&c);
     c.runtime.scheduler.set_wake(Rc::new(move || {
         if let Some(c) = weak.upgrade() {
@@ -214,7 +216,7 @@ fn encode_batch_request(batch: &crate::SharedBatch) -> Vec<u8> {
 }
 /// Only the installed controller's guarded self-call endpoint invokes this.
 pub fn turn() -> bool {
-    controller().run_turn()
+    !dispatch::is_paused() && controller().run_turn()
 }
 /// Actual controller state, including scheduled timer and in-flight continuation.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -237,14 +239,47 @@ pub fn stats() -> ControllerStats {
 }
 /// Detach the old controller and its scheduled futures before service Drop.
 pub fn shutdown() -> Result<()> {
-    shutdown_checked(false)
+    shutdown_checked(|controller| {
+        read_frame(&controller.store, |scope| controller.runtime.view(scope).assert_drained())
+    })
 }
 /// Opt-in teardown after `ReactorView::assert_reader_upgrade_ready` and the
 /// host's business-drain check. Only future-reader inbox work may remain.
 pub fn shutdown_for_reader_upgrade() -> Result<()> {
-    shutdown_checked(true)
+    shutdown_checked(|controller| {
+        read_frame(&controller.store, |scope| {
+            controller.runtime.view(scope).assert_reader_upgrade_ready()
+        })
+    })
 }
-fn shutdown_checked(reader_upgrade: bool) -> Result<()> {
+
+/// Detach a controller whose only pending transport is the composing owner's
+/// exact queued replies. The root must also run its normal executor and callback
+/// admission checks before teardown.
+pub fn shutdown_for_queued_reply_upgrade(
+    reactor: &Reactor,
+    expected: impl FnOnce(&ReadScope<'_>) -> Result<Vec<QueuedReply>>,
+) -> Result<()> {
+    if is_shutdown() {
+        return Err(crate::Error::InvalidInput("queued-reply KEEP needs a bound Reactor controller"));
+    }
+    shutdown_checked(|controller| {
+        if !Rc::ptr_eq(&reactor.runtime_handle(), &controller.runtime) {
+            return Err(crate::Error::InvalidInput("queued-reply KEEP uses another Reactor controller"));
+        }
+        read_frame(&controller.store, |scope| {
+            let replies = expected(scope)?;
+            if !replies.is_empty() && !dispatch::is_paused() {
+                return Err(crate::Error::InvalidInput("queued-reply KEEP requires paused dispatch"));
+            }
+            reactor.view(scope).check_queued_reply_upgrade(&replies)
+        })?;
+        controller.runtime.clear_watches();
+        Ok(())
+    })
+}
+
+fn shutdown_checked(check: impl FnOnce(&Controller) -> Result<()>) -> Result<()> {
     let state = stats();
     if state.pumping || state.continuing {
         return Err(crate::Error::InvalidInput(
@@ -253,19 +288,13 @@ fn shutdown_checked(reader_upgrade: bool) -> Result<()> {
     }
     CONTROLLER.with_borrow(|saved| -> Result<()> {
         if let Some(controller) = saved {
-            read_frame(&controller.store, |scope| {
-                let runtime = controller.runtime.view(scope);
-                if reader_upgrade {
-                    runtime.assert_reader_upgrade_ready()
-                } else {
-                    runtime.assert_drained()
-                }
-            })?;
+            check(controller)?;
         }
         Ok(())
     })?;
     let controller = CONTROLLER.with_borrow_mut(Option::take);
     if let Some(controller) = controller {
+        dispatch::set_resume_hook(None);
         controller.runtime.scheduler.clear_wake();
         controller.cancel_immediate();
         controller.cancel_deadline();
@@ -279,6 +308,13 @@ pub fn is_shutdown() -> bool {
 }
 fn controller() -> Rc<Controller> {
     CONTROLLER.with_borrow(|v| v.as_ref().expect("Reactor runtime not restored").clone())
+}
+fn resume_dispatch() {
+    let controller = controller();
+    controller.runtime.scheduler.dispatch_resumed();
+    // A pre-pause delayed retry must not postpone the first turn after resume.
+    controller.cancel_immediate();
+    controller.request_wake();
 }
 /// How long the controller waits to pump again after the SDK discarded one
 /// of its timers without running it.
@@ -305,14 +341,18 @@ impl<const DEADLINE: bool> Drop for Wake<DEADLINE> {
         } else {
             controller.immediate.borrow_mut().take().is_some()
         };
-        if stale && controller.immediate.borrow().is_none() {
+        if stale && controller.immediate.borrow().is_none() && !dispatch::is_paused() {
             controller.wake_after(LOST_WAKE_RETRY);
         }
     }
 }
 impl Controller {
     fn request_wake(self: &Rc<Self>) {
-        if self.pumping.get() || self.continuing.get() || self.immediate.borrow().is_some() {
+        if self.pumping.get()
+            || self.continuing.get()
+            || self.immediate.borrow().is_some()
+            || dispatch::is_paused()
+        {
             return;
         }
         self.wake_after(Duration::ZERO);
@@ -340,6 +380,9 @@ impl Controller {
         }
     }
     fn arm(self: &Rc<Self>, plan: WakePlan) {
+        if dispatch::is_paused() {
+            return;
+        }
         if plan.immediate && !self.continuing.get() {
             self.request_wake();
         } else {
@@ -385,7 +428,7 @@ impl Controller {
         plan.immediate
     }
     async fn pump(self: Rc<Self>) {
-        if self.continuing.replace(true) {
+        if dispatch::is_paused() || self.continuing.replace(true) {
             return;
         }
         let mut reset = ControllerReset {
@@ -393,10 +436,11 @@ impl Controller {
             active: true,
         };
         let mut full = self.run_turn();
-        while full {
+        while full && !dispatch::is_paused() {
             let bytes = encode_turn_request();
             let call = cdk_rsx::call::Call::bounded_wait(self.runtime.canister, "reactor_turn")
-                .with_raw_args(&bytes);
+                .with_raw_args(&bytes)
+                .with_response_limits(crate::wire::TURN_LIMITS);
             full = match call.await {
                 Ok(response) => decode_turn_response(&response.into_bytes()),
                 Err(_) => false,
@@ -479,10 +523,10 @@ impl Driver for TransportDriver {
                             "reactor_receive",
                         )
                         .change_timeout(exchange.timeout_millis.div_ceil(1000))
-                        .take_raw_args(packet);
+                        .take_raw_args(packet)
+                        .with_response_limits(crate::wire::ACK_LIMITS);
                         #[cfg(feature = "tripwire")]
                         let result = call
-                            .with_response_limits(crate::wire::ACK_LIMITS)
                             .into_future_with_response_buffer::<{
                                 crate::tripwire::AckPacket::FIXED_LEN
                                     + 3 * (1 + std::mem::size_of::<u64>())
@@ -535,8 +579,8 @@ impl Drop for ExchangeGuard {
 mod physical_completion_tests {
     use super::*;
     use cdk_rsx::call::{
-        CallFailed, CallPerformFailed, CallRejected, InsufficientLiquidCycleBalance,
-        ResponseLimitExceeded,
+        CallFailed, CallPerformFailed, CallRejected, DispatchPaused,
+        InsufficientLiquidCycleBalance, ResponseLimitExceeded,
     };
 
     #[test]
@@ -576,6 +620,7 @@ mod physical_completion_tests {
     #[test]
     fn failures_before_dispatch_can_retire_the_reserved_delivery() {
         for error in [
+            CallFailed::DispatchPaused(DispatchPaused),
             CallFailed::InsufficientLiquidCycleBalance(InsufficientLiquidCycleBalance {
                 available: 1,
                 required: 2,

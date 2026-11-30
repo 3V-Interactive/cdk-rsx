@@ -1,9 +1,8 @@
 import assert from 'node:assert/strict';
-import {blake3} from '@noble/hashes/blake3';
 import {execFileSync} from 'node:child_process';
 import {isAbsolute} from 'node:path';
+import {blockHeaderSchema, hashV3Block, wireHeaderEncoder} from '../../../tests/pocketic/rechain-verification.mjs';
 import {createPayloadCodec} from '../../../tests/pocketic/wire-runtime.mjs';
-import {Cbor, Certificate, lookup_path, lookupResultToBuffer, reconstruct} from '@icp-sdk/core/agent';
 
 export const formatV3 = {
   version: 3n, payload_encoding: 'ic-wire', payload_profile: 'sparse-1', block_hash: 'blake3-header-body-v3',
@@ -15,28 +14,8 @@ export function queryOk(result) {
   }
   return result.ok;
 }
-
-// The generated artifact describes the canonical header schema. This helper
-// adapts host byte-array values only; the SDK owns every byte of serialization.
 const actorProfiles = new WeakMap(), blockProfiles = new WeakMap();
 const formatTripwire={version:3n,payload_encoding:'tripwire',payload_profile:'fixed-header-v1',block_hash:'blake3-tripwire-header-body-v3'};
-const bodyDomain = new TextEncoder().encode('rechain/body-commitment/v3\0');
-const headerDomain = new TextEncoder().encode('rechain/header-chain/v3\0');
-function shape(schema, types) {
-  let left = Object.keys(types).length + 1;
-  while (schema?.k === 'ref') {
-    assert.ok(--left > 0 && Object.hasOwn(types, schema.name), 'Invalid generated Wire reference');
-    schema = types[schema.name];
-  }
-  return schema;
-}
-function field(schema, name, types) {
-  const value = shape(schema, types);
-  assert.equal(value.k, 'record');
-  const found = value.fields.find(item => item.name === name);
-  assert.ok(found, `Generated Wire record omits ${name}`);
-  return found.value;
-}
 // Select the current implementation from the pinned artifact, never from a
 // returned block's shape or advertised runtime version.
 function profileFor(manifest) {
@@ -48,83 +27,28 @@ function profileFor(manifest) {
   return {format: manifest.features.includes('tripwire-workload') ? formatTripwire : formatV3};
 }
 export function rechainFormat(manifest) { return profileFor(manifest).format; }
-function exactFields(value, names) { assert.deepEqual(Object.keys(value).sort(), [...names].sort()); }
 export function bindRechainInterface(actor, iface, manifest, tripwireHeader=null) {
   const profile = profileFor(manifest);
-  assert.equal(iface.format, 'cdk-rsx-wire-v1');
-  const method = iface.methods.find(item => item.name === 'get_blocks');
-  assert.ok(method, 'Generated get_blocks contract required');
-  const response = method.response.items[0];
-  const result = shape(response, iface.types);
-  assert.equal(result.k, 'result');
-  const blocks = shape(field(result.ok, 'blocks', iface.types), iface.types);
-  assert.equal(blocks.k, 'list');
-  const readBlock = field(blocks.item, 'block', iface.types);
-  const blockSchema = shape(readBlock, iface.types);
-  assert.equal(blockSchema.k, 'record');
-  let binding;
-  assert.deepEqual(blockSchema.fields.map(item => item.name).sort(), ['disclosure', 'header', 'payload_commitment']);
+  const header = blockHeaderSchema(iface);
   let encodeHeader;
   if (profile.format === formatTripwire) {
     assert.equal(typeof tripwireHeader, 'function', 'Artifact requires its Tripwire header contract');
     encodeHeader = tripwireHeader;
   } else {
     assert.equal(tripwireHeader, null);
-    const header = field(readBlock, 'header', iface.types);
-    const codec = createPayloadCodec({schema:{k:'extension-tuple',items:[header],extensions:[]},
-      bytes:16_384, nodes:16_384, depth:32}, iface.types);
-    encodeHeader = value => {
-      const context = value.context, contract = context.contract;
-      const projected = codec.encode([{...value, read_policy: Uint8Array.from(value.read_policy), context: {...context,
-        source: context.source?.toUint8Array ? context.source.toUint8Array() : Uint8Array.from(context.source),
-        genesis: Array.from(context.genesis), phash: context.phash === null ? null : {some: Array.from(context.phash.some)},
-        contract: {...contract, schema_id: Array.from(contract.schema_id), record_hook_id: Array.from(contract.record_hook_id),
-          read_hook_id: Array.from(contract.read_hook_id)}}}]);
-      assert.equal(projected.at(-1), 0, 'V3 header has an empty message extension block');
-      return projected.subarray(0, -1);
-    };
+    encodeHeader = wireHeaderEncoder(header, iface.types, createPayloadCodec);
   }
-  binding = {format: profile.format, encodeHeader,
-    hash: block => { exactFields(block, ['disclosure', 'header', 'payload_commitment']); return hashV3Block(block, encodeHeader); },
+  const binding = {format: profile.format, encodeHeader,
+    hash: block => hashV3Block(block, encodeHeader),
     payload: originalPayloadV3, parent: block => block.header.context.phash,
     check: (item, result) => { assert.equal(item.block.header.context.index, item.id); assert.equal(item.block.header.context.chain, result.chain); }};
 
   actorProfiles.set(actor, binding);
   return binding;
 }
-export function bodyCommitment(payload, opening) {
-  const bytes = Uint8Array.from(payload), blind = Uint8Array.from(opening);
-  assert.equal(blind.length, 32);
-  const length = new Uint8Array(8);
-  new DataView(length.buffer).setBigUint64(0, BigInt(bytes.length), true);
-  return new Uint8Array(blake3.create().update(bodyDomain).update(blind).update(length).update(bytes).digest());
-}
 function originalPayloadV3(block) {
   assert.equal(block.disclosure.tag, 'Original', 'Typed action checks require original disclosed bytes');
   return Uint8Array.from(block.disclosure.value.payload);
-}
-// BLAKE3 body/header reconstruction is independent of Rust. Certificate trees
-// below retain IC-mandated SHA-256. Redacted bytes never replace committed bytes.
-function hashV3Block(block, encodeHeader) {
-  assert.equal(block.header.format, 3);
-  assert.ok(typeof encodeHeader === 'function', 'Bind the actor generated Wire header codec before verification');
-  const context = block.header.context;
-  assert.equal(context.phash === null, context.index === 0n);
-  if (context.phash !== null) assert.equal(context.phash.some.length, 32);
-  assert.equal(block.payload_commitment.length, 32);
-  assert.ok(['Original', 'Redacted', 'Restricted'].includes(block.disclosure.tag));
-  if (block.disclosure.tag === 'Original') {
-    const {payload, opening} = block.disclosure.value;
-    assert.deepEqual(bodyCommitment(payload, opening), Uint8Array.from(block.payload_commitment), 'Original body/opening commitment mismatch');
-    if (context.contract.commitment.tag === 'Public') {
-      assert.equal(context.blinding_epoch, 0n);
-      assert.deepEqual(Uint8Array.from(opening), new Uint8Array(32));
-    } else {assert.equal(context.contract.commitment.tag, 'Blinded'); assert.ok(context.blinding_epoch > 0n);}
-  } else if (block.disclosure.tag === 'Restricted') {
-    assert.equal(block.disclosure.value, null);
-  } else {assert.deepEqual(Object.keys(block.disclosure.value), ['payload']);}
-  return new Uint8Array(blake3.create().update(headerDomain).update(encodeHeader(block.header))
-    .update(Uint8Array.from(block.payload_commitment)).digest());
 }
 
 export function hashBlock(block, binding = blockProfiles.get(block)) {
@@ -202,38 +126,5 @@ export function assertTipMatches(certificate, result) {
     const last = result.blocks.find(item => item.id === result.log_length - 1n);
     assert.ok(last, 'The final block is required to verify its certified tip');
     assert.deepEqual(saved.tip, {tag: 'Tip', value: {index: last.id, hash: hashBlock(last.block)}});
-  }
-}
-
-export async function verifyTipCertificate(pic, canisterId, proof) {
-  const subnet = (await pic.getNnsSubnet())?.id ?? await pic.getCanisterSubnetId(canisterId);
-  assert.ok(subnet);
-  const rootKey = new Uint8Array(await pic.getPubKey(subnet));
-  const certificate = await Certificate.create({certificate: Uint8Array.from(proof.certificate), rootKey,
-    principal: {canisterId}, disableTimeVerification: true});
-  const witness = Cbor.decode(Uint8Array.from(proof.hash_tree));
-  const certifiedRoot = lookupResultToBuffer(certificate.lookup_path(['canister', canisterId.toUint8Array(), 'certified_data']));
-  assert.ok(certifiedRoot);
-  assert.deepEqual(await reconstruct(witness), certifiedRoot);
-  const seen = new Set();
-  const path = (chain, field) => ['rechain', 'chains', Uint8Array.of(chain), field];
-  for (const {chain, tip} of proof.tips) {
-    assert.ok(!seen.has(chain), `Certificate repeated chain ${chain}`);
-    seen.add(chain);
-    const state = lookupResultToBuffer(lookup_path(path(chain, 'state'), witness));
-    const hash = lookupResultToBuffer(lookup_path(path(chain, 'last_block_hash'), witness));
-    const index = lookupResultToBuffer(lookup_path(path(chain, 'last_block_index'), witness));
-    if (tip.tag === 'Tip') {
-      assert.deepEqual(state, Uint8Array.of(2));
-      assert.deepEqual(hash, Uint8Array.from(tip.value.hash));
-      let value = tip.value.index;
-      const bytes = [];
-      do {const byte = Number(value & 127n); value >>= 7n; bytes.push(byte | (value ? 128 : 0))} while (value);
-      assert.deepEqual(index, Uint8Array.from(bytes));
-    } else {
-      assert.deepEqual(state, Uint8Array.of(tip.tag === 'Empty' ? 0 : 1));
-      assert.equal(hash, undefined);
-      assert.equal(index, undefined);
-    }
   }
 }

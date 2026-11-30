@@ -8,6 +8,7 @@ import json
 import os
 from pathlib import Path
 import re
+import tarfile
 import tomllib
 
 
@@ -20,6 +21,11 @@ MAX_DOCUMENT_BYTES = 8 * 1024 * 1024
 TARGETS = ("wasm32-unknown-unknown", "wasm64-unknown-unknown")
 HEX = re.compile(r"[0-9a-f]{64}\Z")
 FIELDS = {"context", "scope", "raw", "identity"}
+PACKAGE_ROOTS_ENV = "CDK_RSX_COMPAT_PACKAGE_ROOTS"
+CRATES_IO = {"registry+https://github.com/rust-lang/crates.io-index",
+             "sparse+https://index.crates.io/"}
+PACKAGE_RECIPES = {"cdk-rsx-engine-hylix-derive", "cdk-rsx-engine-nyxus-derive",
+                   "cdk-rsx-store-derive", "cdk-rsx-wire"}
 
 
 def canonical_bytes(document):
@@ -29,6 +35,95 @@ def canonical_bytes(document):
 def sha256_file(path):
     with Path(path).open("rb") as stream:
         return hashlib.file_digest(stream, "sha256").hexdigest()
+
+
+def verify_package_source(directory, archive):
+    """Bind the exact source Cargo selected to the checksum-verified archive."""
+    inputs = set()
+    with tarfile.open(archive, "r:gz") as bundle:
+        for member in bundle:
+            parts = member.name.split("/")
+            if (parts[0] != archive.stem or any(part in ("", ".", "..") for part in parts)
+                    or not (member.isfile() or member.isdir())):
+                raise ValueError(f"invalid SDK package archive entry: {member.name}")
+            if member.isdir():
+                continue
+            if len(parts) == 1:
+                raise ValueError(f"invalid SDK package archive file: {member.name}")
+            path = directory.joinpath(*parts[1:])
+            if path in inputs or path.resolve(strict=True) != path or not path.is_file():
+                raise ValueError(f"invalid SDK package source file: {path}")
+            with bundle.extractfile(member) as source:
+                expected = hashlib.file_digest(source, "sha256").hexdigest()
+            if sha256_file(path) != expected:
+                raise ValueError(f"SDK package source differs from its locked archive: {path}")
+            inputs.add(path)
+    if directory / "Cargo.toml" not in inputs:
+        raise ValueError(f"SDK package archive lacks Cargo.toml: {archive}")
+    actual = set()
+    for current, children, names in os.walk(directory):
+        current = Path(current)
+        for child in [*children, *names]:
+            path = current / child
+            if path.is_symlink():
+                raise ValueError(f"SDK package source contains a symlink: {path}")
+        actual.update(current / name for name in names)
+    actual.difference_update({directory / ".cargo-ok", directory / ".cargo-checksum.json"})
+    if actual != inputs:
+        raise ValueError(f"SDK package files differ from its locked archive: {directory}")
+    return inputs
+
+
+def verified_sdk_packages(metadata, tool_metadata, sdk, cargo_home, archives=None):
+    """Find Cargo's SDK package owners; path and foreign registry sources are ineligible."""
+    sdk = Path(sdk).resolve()
+    members = set(tool_metadata.get("workspace_members", ()))
+    names = {}
+    for package in tool_metadata["packages"]:
+        if package["id"] not in members or package.get("source") is not None:
+            continue
+        directory = Path(package["manifest_path"]).resolve().parent
+        if directory.is_relative_to(sdk / "crates") and package.get("repository"):
+            names[package["name"]] = (package["repository"], directory.relative_to(sdk).as_posix())
+    lock = Path(metadata["workspace_root"]) / "Cargo.lock"
+    checksums = {(package["name"], package["version"], package.get("source")): package.get("checksum")
+                 for package in tomllib.loads(lock.read_text()).get("package", [])}
+    resolved = {node["id"] for node in metadata["resolve"]["nodes"]}
+    roots, records, inputs = {}, [], set()
+    for package in metadata["packages"]:
+        name, version, source = package["name"], package["version"], package.get("source")
+        if (package["id"] not in resolved or source not in CRATES_IO or name not in names
+                or package.get("repository") != names[name][0]):
+            continue
+        checksum = _hash(checksums.get((name, version, source)), "locked SDK package checksum")
+        filename = f"{name}-{version}.crate"
+        if archives is not None:
+            candidates = [archives / filename]
+            if not candidates[0].is_file():
+                raise ValueError(f"locked SDK package archive is missing: {candidates[0]}")
+        else:
+            candidates = sorted((Path(cargo_home) / "registry/cache").glob(f"*/{filename}"))
+        archive = next((path for path in candidates if path.is_file() and sha256_file(path) == checksum), None)
+        if archive is None:
+            if candidates:
+                raise ValueError(f"SDK package archive checksum differs from Cargo.lock: {candidates[0]}")
+            # A source replacement can support ordinary builds without an
+            # archive. Its leaves remain raw until the archive is supplied.
+            continue
+        manifest = Path(package["manifest_path"])
+        directory = manifest.resolve(strict=True).parent
+        if manifest != directory / "Cargo.toml":
+            raise ValueError(f"SDK package manifest is not canonical: {manifest}. "
+                             "Use a physical copy of the verified archive sources for the Cargo directory source.")
+        owned = verify_package_source(directory, archive.resolve())
+        scope = names[name][1]
+        roots[str(directory)] = scope
+        inputs.add(archive.resolve())
+        inputs.update(owned)
+        archive_record = {"path": str(archive.resolve()), "bytes": archive.stat().st_size, "sha256": checksum}
+        records.append({"name": name, "version": version, "source": source,
+                        "archive": archive_record, "root": str(directory), "scope": scope})
+    return roots, sorted(records, key=canonical_bytes), sorted(inputs)
 
 
 def _pairs(pairs):
@@ -65,6 +160,8 @@ def eligible_scope(scope):
         return False
     if scope == "recipe/cdk-rsx-source-policy":
         return True
+    if scope.startswith("recipe/package/") and scope.removeprefix("recipe/package/") in PACKAGE_RECIPES:
+        return True
     if scope in {f"compiler/{target}" for target in TARGETS}:
         return True
     if not scope.startswith("sdk/crates/") or ":" not in scope:
@@ -72,7 +169,8 @@ def eligible_scope(scope):
     caller, names = scope.removeprefix("sdk/").split(":", 1)
     parts = caller.split("/")
     if (len(parts) < 4 or any(part in ("", ".", "..") for part in parts)
-            or not caller.endswith(".rs") or not parts[1].startswith("cdk-rsx-")
+            or not caller.endswith(".rs")
+            or not (parts[1] == "cdk-rsx" or parts[1].startswith("cdk-rsx-"))
             or not re.fullmatch(r"[A-Za-z0-9_./-]+", caller)):
         return False
     return bool(names and re.fullmatch(r"[A-Za-z0-9_./,-]+", names)
@@ -354,7 +452,7 @@ def tooling_fingerprint(documents, sdk, *, excluded=()):
                 if child.get("source") is None:
                     pending.append(dependency)
 
-    for relative in ("tools/build-app.py", "tools/wire_runtime.py", "tools/compatibility.py", "tools/env.sh", "compatibility/resolve.rs"):
+    for relative in ("tools/build-app.py", "tools/wire_runtime.py", "tools/compatibility.py", "tools/env.sh"):
         path = sdk / relative
         raw = path.read_bytes()
         local_files[relative] = {"name": relative, "bytes": len(raw), "sha256": hashlib.sha256(raw).hexdigest()}

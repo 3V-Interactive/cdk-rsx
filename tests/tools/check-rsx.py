@@ -65,9 +65,17 @@ for identifier in metadata['workspace_members']:
     package = packages[identifier]
     folder = Path(package['manifest_path']).parent
     relative = folder.relative_to(ROOT / 'crates')
-    expected = ('cdk-rsx-' + '-'.join(relative.parts)
-                if relative.parts[0] in ('crypto', 'compression') else folder.name)
+    if relative.parts[:2] == ('crypto', 'vendor'):
+        name = 'mlkem-portable' if folder.name == 'fips203' else folder.name
+        expected = f'cdk-rsx-crypto-{name}'
+    elif relative.parts[0] in ('crypto', 'compression'):
+        expected = 'cdk-rsx-' + '-'.join(relative.parts)
+    else:
+        expected = folder.name
     assert package['name'] == expected and expected.startswith('cdk-rsx'), folder
+    assert package['publish'] != [], (expected, 'SDK workspace package disables publishing')
+    assert package['description'], (expected, 'registry package description')
+    assert package['license'] or package['license_file'], (expected, 'registry package license')
 removed_collection_path = 'cdk_rsx_' + 'store::collections'
 for base in (ROOT / 'crates', ROOT / 'examples', ROOT / 'tools',
              FACTORY / 'tests/canisters', FACTORY / 'tests/authoring', FACTORY / 'tests/tools'):

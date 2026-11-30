@@ -174,6 +174,9 @@ macro_rules! table {
             concat!(module_path!(),"::",stringify!($name)),
             &[stringify!($validate)],&[$policy])
     };
+    (unsafe $vis:vis $name:ident { $($fields:tt)* }) => {
+        compile_error!("table! expects key, row, backend, position, indexes, policy, and optional validate in that order");
+    };
 }
 
 /// A typed pure projection. Explicit dependencies cover helpers/configuration

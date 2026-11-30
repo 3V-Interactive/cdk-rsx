@@ -31,11 +31,20 @@ state; an explicitly selected server and its viewer remain owned by the caller.
 `RRT_PIC_SERVER_URL` selects an existing server; `RRT_PIC_STATE_DIR` overrides
 the temporary-state directory. Otherwise factory sessions use
 `tests/tmp/pocketic-state` and callers may supply `stateDirectory` explicitly.
+Keep the state root short because PocketIC creates Unix sockets beneath it.
+Results can live in a separate, deeper directory. Instance creation failures
+from a locally launched server report its state directory and recent stderr.
 
 Sessions allow five minutes of host wall time per PocketIC operation by default.
 This also bounds reads of an already accepted tick result; it never permits
 resubmitting the mutation. Callers can supply `processingTimeoutMs` explicitly.
 This deadline does not change simulated time, instruction budgets or work.
+
+Await mutations one at a time when a runner shares one instance across
+actors. The strict ticker submits each tick once and polls accepted work.
+Use `pic.tick()` when the test only needs a scheduler round, and use a
+positive `pic.advanceTime(ms)` when advancing a timer deadline. A tick can
+advance time below the millisecond precision of the host clock wrapper.
 
 SDK fixture runners live beside these helpers:
 
@@ -87,6 +96,24 @@ compiler, then runs native SDK and qualification-tool tests. The
 records the suite, exact artifacts and limits; the synthetic approval stays out
 of the product's registry.
 
+Check prepared wasm64 and the matching generated TypeScript client with the
+qualified PocketIC binary. Pass the canonical artifact stem and a fresh
+result file. [Packaged Quickstart runner](packaged-quickstart.mjs)
+
+```sh
+node tests/pocketic/packaged-quickstart.mjs \
+  --packaged=/absolute/artifacts/quickstart --pocket-ic="$POCKET_IC_BIN" \
+  --result="$PWD/tmp/package-rehearsal/result.json"
+```
+
+It populates Quickstart with known scores, checks public reads and update
+refusals, then validates KEEP and fresh writes. To test KEEP both ways on
+separate populated canisters, add `--checkout=/absolute/checkout-artifacts/quickstart`
+and `--expect-cross-keep=admit` or `--expect-cross-keep=reject`. A rejected
+upgrade must preserve the original module hash, scores, and future writes.
+Use the artifact receipts from the package-resolution rehearsal to identify
+the tested dependency closure.
+
 Factory orchestration and benchmark runners import these helpers and
 [wire-client.mjs](wire-client.mjs), the PocketIC transport adapter for generated
 Wire interfaces. The adapter uses the product's shared codec; codec and generated
@@ -104,6 +131,7 @@ placement and pin checks.
 
 The orchestration [arena](../canisters/rrt-arena-probe/README.md),
 [callback](../canisters/rrt-callback-probe/README.md),
+[archive Reader](../canisters/rechain-archive-reader-probe/README.md),
 [pending-local](../canisters/rrt-pending-local-probe/),
 [reader-upgrade](../canisters/rrt-reader-upgrade-probe/README.md) and
 [cold-migration](../canisters/rrt-cold-migration-probe/README.md) probes use the

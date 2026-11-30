@@ -6,11 +6,11 @@ version = "0.1.0"
 edition = "2024"
 rust-version.workspace = true
 license = "MIT OR Apache-2.0"
-publish = false
+description = "Fixed-suite X25519 Base HPKE for CDK RSX"
 
 [dependencies]
-cdk-rsx-crypto-curves = { path = "../curves", default-features = false }
-cdk-rsx-crypto-hash = { path = "../hash" }
+cdk-rsx-crypto-curves = { version = "=0.1.0", path = "../curves", default-features = false }
+cdk-rsx-crypto-hash = { version = "=0.1.0", path = "../hash" }
 chacha20poly1305 = { version = "=0.10.1", default-features = false }
 rand_core = { version = "=0.6.4", default-features = false }
 zeroize = { version = "=1.9.1", default-features = false }

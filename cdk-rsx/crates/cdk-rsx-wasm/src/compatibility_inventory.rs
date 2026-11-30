@@ -26,34 +26,6 @@ fn hash(value: &str) -> bool {
             .all(|byte| byte.is_ascii_digit() || (b'a'..=b'f').contains(&byte))
 }
 
-fn scope(value: &str) -> bool {
-    if value.len() > 2048 {
-        return false;
-    }
-    if matches!(
-        value,
-        "recipe/cdk-rsx-source-policy"
-            | "compiler/wasm32-unknown-unknown"
-            | "compiler/wasm64-unknown-unknown"
-    ) {
-        return true;
-    }
-    let Some((caller, recipes)) = value.strip_prefix("sdk/").and_then(|s| s.split_once(':')) else {
-        return false;
-    };
-    let parts: Vec<_> = caller.split('/').collect();
-    let path_byte = |byte: u8| byte.is_ascii_alphanumeric() || b"_./-".contains(&byte);
-    caller.starts_with("crates/")
-        && parts.len() >= 4
-        && parts[1].starts_with("cdk-rsx-")
-        && caller.ends_with(".rs")
-        && !parts.iter().any(|part| matches!(*part, "" | "." | ".."))
-        && caller.bytes().all(path_byte)
-        && recipes.split(',').all(|recipe| {
-            !recipe.is_empty() && !recipe.starts_with('/') && recipe.bytes().all(path_byte)
-        })
-}
-
 /// Extract bounded newline-JSON records using the existing Wasm parser. Equal
 /// records may occur in several codegen units; conflicting identities reject.
 pub fn inventory(wasm: &[u8]) -> Result<Value> {
@@ -90,7 +62,7 @@ pub fn inventory(wasm: &[u8]) -> Result<Value> {
             );
             let row: Record = serde_json::from_str(line).context("invalid compatibility record")?;
             ensure!(
-                scope(&row.scope),
+                cdk_rsx_compat::eligible_scope(&row.scope),
                 "ineligible compatibility scope: {}",
                 row.scope
             );

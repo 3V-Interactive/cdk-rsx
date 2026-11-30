@@ -303,43 +303,76 @@ fn authorization_shape_gap_and_budget_validate_before_admission() -> Result<()> 
 
 #[test]
 fn request_response_mailbox_keeps_exact_source_bytes() -> Result<()> {
+    #[derive(Debug, PartialEq, serde::Deserialize, serde::Serialize)]
+    struct Echo(#[serde(with = "cdk_rsx::wire::bytes")] Vec<u8>);
+
+    #[derive(Debug, PartialEq, serde::Deserialize, serde::Serialize)]
+    struct Receipt(Echo);
+
+    let echo = typed::Endpoint::<Echo, Receipt>::new("echo");
     let mut a = Harness::new(1, Settings::default())?;
     let mut b = Harness::new(2, Settings::default())?;
     a.peer(b.id)?;
     b.peer(a.id)?;
-    let body = vec![7; 80_000];
-    let address = update!(a, |r| r.request_encoded_until(
+    let input = Echo(vec![7; 80_000]);
+    let encoded = echo.encode(&input)?;
+    let address = update!(a, |r| echo.request(
+        &r,
         b.id,
         WorkPriority::Interactive,
         origin(a.id),
-        "echo",
-        1,
-        body.clone(),
+        &input,
         None,
         0
     ))?
     .unwrap();
+    let ready = Rc::new(Cell::new(false));
+    let signal = ready.clone();
+    update!(a, |r| r.watch(
+        address,
+        Rc::new(move |_, delivered| {
+            assert_eq!(delivered, address);
+            signal.set(true);
+        })
+    ))?;
+
     assert!(exchange(&mut a, &mut b, 0)?);
+    assert_eq!(read!(a, |r| r.stats())?.outgoing, 0);
+    assert!(!ready.get());
+    assert_eq!(read!(a, |r| r.result(address))?, None);
     update!(b, |r| r.process_one(
         Priority::Interactive,
         0,
         |c, route, bytes| {
-            assert_eq!(c.origin, origin(a.id));
-            assert_eq!(route, "echo");
-            assert_eq!(bytes, &body);
-            Ok(Decision::Reply(bytes.to_vec()))
+            assert_eq!(route, echo.route);
+            assert_eq!(bytes, &encoded);
+            echo.dispatch(c, bytes, |context, request| {
+                assert_eq!(context.origin, origin(a.id));
+                assert_eq!(request, input);
+                Ok(Decision::Reply(Receipt(request)))
+            })
         }
     ))?;
     assert!(exchange(&mut b, &mut a, 0)?);
+    assert!(!ready.get());
     update!(a, |r| r.process_one(
         Priority::Control,
         0,
         |_, _, _| panic!("response must not enter router")
     ))?;
-    assert_eq!(read!(a, |r| r.result(address))?, Some(Outcome::Reply(body)));
-    assert!(update!(a, |r| r.take_result(address))?.is_some());
+    assert!(ready.get());
+    assert!(read!(a, |r| r.assert_drained()).is_err());
+    update!(a, |r| {
+        let Some(Outcome::Reply(bytes)) = r.take_result(address)? else {
+            panic!("expected an echo receipt");
+        };
+        assert_eq!(bytes, encoded);
+        assert_eq!(echo.decode(&bytes)?, Receipt(input));
+        Ok(())
+    })?;
     assert!(update!(a, |r| r.take_result(address))?.is_none());
-    assert_eq!(read!(a, |r| r.stats())?.outgoing, 0);
+    read!(a, |r| r.assert_drained())?;
+    read!(b, |r| r.assert_drained())?;
     Ok(())
 }
 
@@ -594,6 +627,82 @@ fn contact_failure_keeps_exact_frames_and_new_traffic_cannot_reset_backoff() -> 
     ))?;
     assert_eq!(read!(a, |r| r.stats())?.outgoing, 2);
     Ok(())
+}
+
+#[test]
+fn dispatch_pause_keeps_queued_frames_while_existing_exchange_finishes() -> Result<()> {
+    struct Paused;
+    impl Drop for Paused {
+        fn drop(&mut self) {
+            cdk_rsx::dispatch::__set_paused(false);
+        }
+    }
+
+    let mut a = Harness::new(1, Settings::default())?;
+    let first = principal(2);
+    let pending = principal(3);
+    a.peer(first)?;
+    a.peer(pending)?;
+    update!(a, |r| r.notify_encoded(
+        first,
+        WorkPriority::Interactive,
+        origin(a.id),
+        "count",
+        1,
+        vec![7],
+        0
+    ))?
+    .unwrap();
+    let mut flight = update!(a, |r| r.prepare_exchange(Priority::Interactive, 0))?.unwrap();
+    cdk_rsx::dispatch::__set_paused(true);
+    let paused = Paused;
+
+    update!(a, |r| r.notify_encoded(
+        pending,
+        WorkPriority::Interactive,
+        origin(a.id),
+        "count",
+        1,
+        vec![9],
+        0
+    ))?
+    .unwrap();
+    assert!(update!(a, |r| r.prepare_exchange(Priority::Interactive, 0))?.is_none());
+    let stats = read!(a, |r| r.stats())?;
+    assert_eq!(
+        (stats.active_calls, stats.attempts, stats.outgoing),
+        (1, 1, 2)
+    );
+
+    update!(a, |r| r.finish_exchange(
+        &mut flight,
+        Some(Acknowledgement::Accepted(vec![Prefix {
+            priority: Priority::Interactive,
+            accepted: 1,
+        }])),
+        0,
+    ))?;
+    assert_eq!(a.runtime.scheduler.stats().permits, 0);
+    let readiness = runtime_read!(a, |runtime| runtime.outgoing_readiness(0));
+    assert_eq!((readiness.priority, readiness.backlog), (None, 1));
+    assert!(read!(a, |r| r.assert_drained()).is_err());
+
+    drop(paused);
+    let mut next = update!(a, |r| r.prepare_exchange(Priority::Interactive, 0))?.unwrap();
+    assert_eq!(next.destination, pending);
+    assert_eq!(
+        next.batch.to_batch(),
+        packet(Priority::Interactive, vec![frame(a.id, 1, 9)]),
+    );
+    update!(a, |r| r.finish_exchange(
+        &mut next,
+        Some(Acknowledgement::Accepted(vec![Prefix {
+            priority: Priority::Interactive,
+            accepted: 1,
+        }])),
+        0,
+    ))?;
+    read!(a, |r| r.assert_drained())
 }
 
 #[test]

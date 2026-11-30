@@ -1,6 +1,6 @@
 # Candid type derive
 
-Implements `#[derive(CandidType)]` for the SDK's private
+Implements `#[derive(CandidType)]` for the SDK's
 [Candid codec fork](../cdk-rsx-candid/README.md). Applications use the codec's
 reexport; this procedural-macro crate is an implementation detail.
 

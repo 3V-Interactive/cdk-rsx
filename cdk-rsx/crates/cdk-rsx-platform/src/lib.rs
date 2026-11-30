@@ -24,6 +24,35 @@ pub use memory::{
 };
 pub use profile::{ANCHOR_SIZE, ARENA_LIMIT, CONTROL_BASE, STATIC_LIMIT, WASM_PAGE};
 
+/// Platform sources that interpret Nyxus allocator payloads.
+#[doc(hidden)]
+pub const __NYXUS_ALLOCATOR_POLICY: [u8; 32] = cdk_rsx_source_policy::source_policy!(
+    "../Cargo.toml",
+    "lib.rs",
+    "profile.rs",
+    "page_reservation.rs",
+    "transient.rs",
+    "wasm.rs",
+    "runtime_heap.rs",
+    "allocation.rs",
+    "stable_capacity.rs",
+    "memory.rs",
+    "memory/error.rs",
+    "memory/region.rs",
+    "memory/page_pool.rs"
+);
+
+/// Platform sources that interpret Hylix stable storage.
+#[doc(hidden)]
+pub const __HYLIX_STORAGE_POLICY: [u8; 32] = cdk_rsx_source_policy::source_policy!(
+    "../Cargo.toml",
+    "wasm.rs",
+    "stable_capacity.rs",
+    "memory.rs",
+    "memory/error.rs",
+    "profile.rs"
+);
+
 pub mod allocation;
 pub use allocation::{WritePriority, with_allocation_priority};
 #[cfg(any(target_family = "wasm", test))]

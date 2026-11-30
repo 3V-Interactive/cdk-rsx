@@ -3,6 +3,7 @@ license-file = "../../../LICENSE-ICP3V.md"
 repository.workspace = true
 readme = "README.md"
 name = "cdk-rsx-takt-generator"
+description = "Rust code generation for Takt workflow graphs"
 version.workspace = true
 edition.workspace = true
 

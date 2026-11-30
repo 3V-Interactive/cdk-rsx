@@ -31,13 +31,21 @@ are under [canister/src/workflows](../benches/rrt/canister/src/workflows).
 probes are standalone test fixtures; generic host support belongs to
 [tests/pocketic](../tests/pocketic/README.md).
 
-By default, public application endpoints and internal messages use the shared Wire contracts.
-RRT also offers an explicit compiled Tripwire transport (`tripwire`) and the
-Fourcans workload contracts (`tripwire-workload`). Reactor's optional
-`tripwire_codec` module provides the bounded value-message traits, scalar frames
-and principal helpers used by Takt, Rechain and applications. Its
+For a new app, start from the typed Chat root with its shared Reactor
+scheduler, Rechain startup, and generated Takt registration. Its generated
+root supplies the Wasm admission export and retained catalog. The Basic
+Rechain fixture shows the lower-level admission wiring and recorded history.
+[Chat example](../tests/canisters/rrt-chat/README.md) ·
+[Basic Rechain](../tests/canisters/rrt-rechain-basic/README.md)
+
+Use IC Wire by default for public application endpoints and internal messages.
+RRT also offers an experimental Tripwire transport (`tripwire`) and the
+Fourcans workload contracts (`tripwire-workload`) for performance studies.
+Reactor's optional `tripwire_codec` module provides the bounded value-message
+traits, scalar frames and principal helpers used by Takt, Rechain and
+applications. Its
 `tripwire-workload` feature is independent of Reactor's `tripwire` transport
-feature. Wire remains the default.
+feature.
 Build all communicating peers with the same contracts. This prototype mode is
 fresh-install only: there is no old queue/history decoder, and a physical memory
 signature does not infer the meaning of arbitrary saved byte buffers. Resolve
@@ -95,6 +103,9 @@ effect. See [Wire](../cdk-rsx/crates/cdk-rsx-wire/docs/guide.md) and [status](st
 Reader, archive Store and transfer Coordinator owners. The Reader binds a saved
 cursor to one source and chain, traverses bounded archive redirects, checks the
 contiguous hash chain and advances only the application's acknowledged prefix.
+A resumed reader uses its saved archive range before asking the source for the
+next range. Apply rows and acknowledge their prefix in the same local write
+frame.
 Archive transfers persist exact retry bytes and release local history only after
 validating the accepted prefix. Count retention and explicit prefix targets are
 maintenance operations; local-only producers attach no archive owner.
@@ -105,56 +116,30 @@ creation, funding, monitoring/upgrades and age/byte retention triggers are not
 implemented. These primitives do not establish a complete archive-fleet
 lifecycle. `memory::configure` separately supports admission-limit/catalog
 changes before the actor's one Rechain Runtime binding, preserving history.
+[Installed archive and Reader replay](../tests/canisters/rechain-archive-reader-probe/README.md)
 
 ## Workflow evolution and upgrade boundaries
 
-Full business/transport drain remains the default, including the RRT benchmark
-root. Nyxus RRT's existing source-pinned unchanged-local-work KEEP exception is
-documented in [SDK upgrades](../cdk-rsx/crates/cdk-rsx-store/docs/upgrades.md).
-These boundaries do not restore live physical handlers from retained Wasm memory.
+The default RRT lifecycle drains business work and transport. Takt's local-work
+profile can retain eligible pending work under its exact definition, and its
+cold planner can convert selected states. Reactor's separate reader-upgrade
+profile retains eligible future-reader inbox frames. Use the generated switch
+to pause dispatch while callbacks retire. The old image still runs both SDK
+and owner lifecycle checks.
+[Generated controller switch](../cdk-rsx/crates/cdk-rsx/docs/dispatch.md) ·
+[Takt definition and execution evolution](../cdk-rsx/crates/cdk-rsx-takt/docs/evolution.md) ·
+[Reactor reader capability](../cdk-rsx/crates/cdk-rsx-reactor/README.md#author-bounded-replies-and-events) ·
+[Store upgrade rules](../cdk-rsx/crates/cdk-rsx-store/docs/upgrades.md)
 
-[Reactor](../cdk-rsx/crates/cdk-rsx-reactor/README.md) exposes an explicit
-future-reader upgrade profile: the host drains business work, checks
-`assert_reader_upgrade_ready`, then uses `ic::shutdown_for_reader_upgrade`.
-Only unblocked inbox frames requiring a newer reader may remain; physical calls,
-outgoing work, addresses, watches, subscriptions and publications still block
-the profile. Cold restoration binds a nondecreasing installed generation and
-calls `restore_reader(now)` before starting the controller. It preserves bytes,
-sequence prefixes and original due times. Reader generations gate installed
-capabilities; they do not convert incompatible positional Wire schemas. This
-Reactor generation is independent of Rechain's block Reader. The
-[reader-upgrade fixture](../tests/canisters/rrt-reader-upgrade-probe/README.md)
-qualifies this boundary separately from Heavy16.
-
-Nyxus Takt also exposes a cold
-[`migration::Planner<Source, Target>`](../cdk-rsx/crates/cdk-rsx-takt/src/migration.rs)
-with owner-local
-[`memory::check_migration` / `memory::evolve`](../cdk-rsx/crates/cdk-rsx-takt/src/memory/mod.rs).
-Typed conversions support Ready work without a saved task, absolute timed waits,
-active parallel joins and retained terminal results, including a changed data
-carrier.
-An `AwaitEvent` node stays on its original definition in both Ready and entered
-states. The planner checks target bounds and the complete source state before
-installation. Saved tasks, uncertainty, physical handlers and unresolved response
-or event addresses reject conversion. Conversion runs no handler, clock or
-participant effect and creates no replacement request identity.
-
-The [native fixture](../cdk-rsx/crates/cdk-rsx-takt/tests/migration.rs) covers
-conversion and join resumption. The [two-image IC fixture](../tests/canisters/rrt-cold-migration-probe/README.md)
-demonstrates an admitted carrier/definition change with an absolute wait and
-terminal results. Each frozen root version includes only its own definition's
-complete interpretation contract in memory `dependencies`; V2 declares V1 as
-its predecessor. V1 needs no future graph or converter. Keep version-specific
-contracts out of shared root `policies`, which also apply to predecessors.
-The installed source must already permit safe local-work teardown; the target
-previews/converts its owner before binding the new definition and controller.
-No SDK admission, callback or physical-drain guard is relaxed.
-Native conversion, actual KEEP and full Motoko feature coverage remain distinct claims.
+Rechain's public block Reader persists its replay cursor and exact chain identity.
+Its payload and projection contracts evolve separately from both Takt execution
+state and Reactor reader generations.
+[Rechain history evolution](../cdk-rsx/crates/cdk-rsx-rechain/docs/history-evolution.md)
 
 ## Hash contracts
 
 Rechain blocks and transaction replay fingerprints use the optimized
-[`blake3` 1.8.7 vendor](../cdk-rsx/crates/crypto/vendor/blake3/) with `pure`, `zeroize`
+[`cdk-rsx-crypto-blake3` 1.8.7](../cdk-rsx/crates/crypto/vendor/blake3/) with `pure`, `zeroize`
 and `wasm32_simd` enabled. Current RRT Rechain advertises
 `blake3-header-body-v3`: its body commitment hashes
 `b"rechain/body-commitment/v3\0" || opening[32] || payload-length-u64-le || payload`,
@@ -204,6 +189,7 @@ serving queries. Canisters without an application branch retain their Rechain
 root alone. HTTP request bounds, response certification, cache policy and public
 snapshot freshness belong to the application; composition grants no write or
 financial authority.
+[Composed HTTP certification recipe](../cdk-rsx/crates/cdk-rsx-rechain/docs/composed-http-certification.md)
 
 ## Physical delivery and acknowledgements
 
@@ -228,6 +214,7 @@ not turn a trapped callback's synthetic error into a confirmed remote reject.
 The existing guard/drop and fresh Store-frame boundaries remain in effect;
 neither a view nor a memory guard crosses the awaited call. This metadata is
 transient and does not change retained messages or their Wire format.
+[Standalone Reactor request recipe](../cdk-rsx/crates/cdk-rsx-reactor/README.md#send-a-standalone-request)
 
 ## Build and qualify
 

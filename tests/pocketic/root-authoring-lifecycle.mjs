@@ -14,7 +14,7 @@ assert.ok(within&&!within.startsWith('..')&&!within.startsWith('/'));
 const load=path=>import(pathToFileURL(join(source,path)));
 const {verifyBuild}=await load('tests/pocketic/verify-build.mjs');
 const {createSession}=await load('tests/pocketic/session.mjs');
-const {createWireActor,encodeWireInit}=await load('tests/pocketic/wire-client.mjs');
+const {createWireActor,encodeWireArgs,encodeWireInit}=await load('tests/pocketic/wire-client.mjs');
 const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
 const stringify=value=>JSON.stringify(value,(_,v)=>typeof v==='bigint'?v.toString():v,2)+'\n';
 const checks=[],failures=[],artifacts={};
@@ -52,10 +52,59 @@ try {
   assert.deepEqual(encodeWireInit(widened,[128n]),oversizedInit,'Oversized input must remain a valid Wire u64 tuple');
   await rejected('constructor byte budget',/raw request exceeds endpoint byte allowance[\s\S]*CanisterCalledTrap/,
     ()=>pic.installCode({canisterId:id,wasm:gzipSync(artifacts.v1.wasm),arg:oversizedInit}));
+  await rejected('malformed constructor',/invalid or excessive Wire arguments[\s\S]*CanisterCalledTrap/,
+    ()=>pic.installCode({canisterId:id,wasm:gzipSync(artifacts.v1.wasm),arg:Uint8Array.of(0x80)}));
   await pic.installCode({canisterId:id,wasm:gzipSync(artifacts.v1.wasm),arg:encodeWireInit(artifacts.v1.iface,[0n])});
   pass('private root descriptor carries constructor limits; valid oversized integer tuple rejects before decoding');
   let app=actor(id,artifacts.v1);
   assert.equal(await app.generation(),1n);
+  assert.equal(await app.last_score_key(),null);
+
+  const iface=artifacts.v1.iface;
+  const textMethod=iface.methods.find(method=>method.name==='put_text');
+  const wideKey=(1n<<64n)-1n;
+  const maxText='é'.repeat(60),overlongText=maxText+'x';
+  assert.equal(textMethod.requestBytes,132);
+  assert.equal(encodeWireArgs(iface,'put_text',[wideKey,maxText]).length,132);
+  assert.deepEqual(await app.put_text(wideKey,maxText),{ok:null});
+  assert.deepEqual(await app.get(wideKey),{some:120n});
+
+  const shortKey=7n;
+  assert.ok(encodeWireArgs(iface,'put_text',[shortKey,overlongText]).length<=textMethod.requestBytes);
+  assert.deepEqual(await app.put_text(shortKey,overlongText),{err:null});
+  assert.equal(await app.get(shortKey),null);
+  assert.deepEqual(await app.last_score_key(),{some:wideKey});
+
+  const widenedText={...iface,methods:[{...textMethod,requestBytes:133}]};
+  const rejectedKey=wideKey-1n;
+  const oversizedText=encodeWireArgs(widenedText,'put_text',[rejectedKey,overlongText]);
+  assert.equal(oversizedText.length,133);
+  await rejected('typed update byte budget',/raw request exceeds endpoint byte allowance[\s\S]*CanisterCalledTrap/,
+    ()=>pic.updateCall({canisterId:id,method:'put_text',arg:oversizedText}));
+  assert.equal(await app.get(rejectedKey),null);
+  assert.deepEqual(await app.get(wideKey),{some:120n});
+  assert.deepEqual(await app.last_score_key(),{some:wideKey});
+  pass('maximum UTF-8 request succeeds, domain limit returns a typed refusal, and a valid cap-plus-one frame traps without mutation');
+
+  const validText=encodeWireArgs(iface,'put_text',[rejectedKey,maxText]);
+  for (const [kind,expected] of [
+    ['allocation',/Wire request rejected: wire allocation limit[\s\S]*CanisterCalledTrap/],
+    ['nodes',/Wire request rejected: wire nodes limit[\s\S]*CanisterCalledTrap/],
+    ['depth',/Wire request rejected: wire depth limit[\s\S]*CanisterCalledTrap/],
+  ]) {
+    const method=`put_text_${kind}_limit`;
+    const bounded=iface.methods.find(candidate=>candidate.name===method);
+    assert.deepEqual(bounded.request,textMethod.request);
+    assert.ok(validText.length<=bounded.requestBytes);
+    await rejected(`typed update ${kind} budget`,expected,
+      ()=>pic.updateCall({canisterId:id,method,arg:validText}));
+  }
+  await rejected('malformed typed update',/invalid or excessive evolving Wire arguments[\s\S]*CanisterCalledTrap/,
+    ()=>pic.updateCall({canisterId:id,method:'put_text',arg:validText.slice(0,-1)}));
+  assert.equal(await app.get(rejectedKey),null);
+  assert.deepEqual(await app.last_score_key(),{some:wideKey});
+  pass('same legal frame reports allocation, nodes, and depth independently; malformed frame keeps its generic trap');
+
   for (const [long, length] of [[false,1],[true,256]]) {
     assert.deepEqual(await app.evolving_reply(long),{value:42n,label:{some:'x'.repeat(length)}});
   }
@@ -66,10 +115,11 @@ try {
     assert.deepEqual(await app.get(7n),{some:91n});
     assert.deepEqual(await app.get(8n),{some:92n});
     assert.equal(await app.get(999n),null);
+    assert.deepEqual(await app.last_score_key(),{some:8n});
   };
   await upgrade(id,artifacts.v1);
   await assertOld();
-  pass('generated defaults admit populated exact-artifact KEEP');
+  pass('generated defaults admit populated exact-artifact KEEP and preserve a retained tagged payload');
   for(const name of ['bad-policy','undeclared-source']) {
     await rejected(name,/root catalog rejected[\s\S]*CanisterCalledTrap/,()=>upgrade(id,artifacts[name]));
     await assertOld();
@@ -87,6 +137,7 @@ try {
     assert.deepEqual(await app.get(7n),{some:91n});
     assert.deepEqual(await app.get(8n),{some:92n});
     assert.equal(await app.get(999n),null);
+    assert.deepEqual(await app.last_score_key(),{some:8n});
   };
   await assertNew();
   await rejected('published target rejects downgrade',/root catalog rejected[\s\S]*CanisterCalledTrap/,
@@ -96,6 +147,7 @@ try {
   await assertNew();
   await app.put(9n,93n);
   assert.deepEqual(await app.get(9n),{some:93n});
+  assert.deepEqual(await app.last_score_key(),{some:9n});
   pass('declared owner conversion publishes V2 catalog; downgrade rejects at admission and V2 KEEP remains writable');
   await writeFile(join(output,'result.json'),stringify({status:'PASS',checks,failures,
     server:{path:binary,sha256:sha(await readFile(binary))},ownedInstance:pic.client.instancePath,

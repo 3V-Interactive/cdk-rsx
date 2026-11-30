@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {blake3} from '@noble/hashes/blake3';
-import {formatV3, rechainFormat, bindRechainInterface, bodyCommitment, hashBlock, getBlocks, getChainInfo, assertTipMatches, relayMemos} from '../support/rechain-client.mjs';
+import {formatV3, rechainFormat, bindRechainInterface, hashBlock, getBlocks, getChainInfo, assertTipMatches, relayMemos} from '../support/rechain-client.mjs';
+import {bodyCommitment} from '../../../tests/pocketic/rechain-verification.mjs';
 
 const record = fields => ({k:'record',fields:Object.entries(fields).map(([name,value])=>({name,value}))});
 const integer = bits => ({k:'u',bits});

@@ -6,8 +6,8 @@ Two images use the existing generated root catalog admission and owner-local
 Takt's typed `memory::evolve`, then binds `Workflow<u128,u32>` and graph two.
 
 The old image opts into only its own frozen local-work contract through the
-existing `check_local_upgrade` / `suspend_local_work` boundary. The new image
-checks its converted target definition before starting Reactor's controller.
+existing `suspend_local_work` boundary. The new image calls
+`check_local_upgrade` after rebinding and before starting Reactor's controller.
 Both images keep the SDK callback/executor gate, the original Reactor shutdown
 checks and the root's declared catalog policy. There is no custom admission
 export, SDK edit, pending-task exception or direct owner-memory access.
@@ -57,3 +57,29 @@ same-target KEEP, undeclared downgrade rejection/rollback, original timer resume
 and fresh target admission. It records exact verified artifacts and its owned IC
 instance. Passing this fixture would qualify this cold local boundary only;
 attempted tasks, unresolved addresses and Hylix conversion remain outside it.
+
+## Run V1 and V2 side by side
+
+`side-by-side` builds an alternative successor of Root V1. It reattaches the
+unchanged V1 workflow owner under namespace 41 and creates the V2 owner under
+namespace 42. Both definitions register on one shared Takt runtime and Reactor
+scheduler. The original `workflow` query reads V1 IDs, while `launch_v2` and
+`workflow_v2` start and read work in the new namespace.
+
+Build the original V1 artifact as shown above, then build and exercise the
+alternative successor.
+
+```sh
+python3 cdk-rsx/tools/build-app.py \
+  --manifest-path tests/canisters/rrt-cold-migration-probe/Cargo.toml \
+  --features side-by-side --out-dir tests/tmp/takt-side-by-side --name probe --offline --locked
+node tests/pocketic/takt-side-by-side-lifecycle.mjs \
+  tests/tmp/cold-migration-v1/probe tests/tmp/takt-side-by-side/probe \
+  "$POCKET_IC_BIN" tests/tmp/takt-side-by-side-result
+```
+
+The runner calls management KEEP while the canister is Running. It verifies the
+exact predecessor, the original generated client, two pending workflows with
+independent namespaces, a refused downgrade and both original deadlines. The
+source and successor use the same local-work and physical quiescence gates.
+See the [workflow upgrade boundaries](../../../docs/orchestration.md#workflow-evolution-and-upgrade-boundaries).

@@ -1,0 +1,8 @@
+{
+  "crate": "fips203",
+  "version": "0.5.0",
+  "source": "https://crates.io/api/v1/crates/fips203/0.5.0/download",
+  "archive_sha256": "602e37d80ffd53e1b6037a91bbc471d94bd18a6d1f86493b721b7ef4609a013c",
+  "upstream_git_commit": "5564559d13accac0a428adc496186d072aa61c58",
+  "local_source_commit": "4da7591f6e408cf8833b4184f120b53a28a97520"
+}

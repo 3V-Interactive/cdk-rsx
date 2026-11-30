@@ -3,15 +3,16 @@ license-file = "../../../LICENSE-ICP3V.md"
 repository.workspace = true
 readme = "README.md"
 name = "cdk-rsx-store-derive"
+description = "Macros for declaring CDK RSX memory owners"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
-publish = false
 
 [lib]
 proc-macro = true
 
 [dependencies]
+cdk-rsx-compat = { version = "=0.1.0", path = "../cdk-rsx-compat", features = ["proc-macro"] }
 proc-macro2 = "1.0.106"
 quote = "1"
 syn = { version = "2", features = ["full", "extra-traits"] }

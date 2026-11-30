@@ -28,21 +28,25 @@ fetches the other registered test and benchmark workspaces. [Quickstart source](
 
 ## Build your application
 
-Install the pinned compiler once, then use the canonical manifest-based builder.
+Install the pinned compiler once. For a new application without a lockfile,
+run `cargo generate-lockfile --manifest-path /path/to/app/Cargo.toml` after
+sourcing the environment below. Fetch both the app and SDK workspace locks
+into the Cargo home used by the canonical builder.
 
 ```sh
 bash /path/to/cdk-rsx/tools/wasm-retain/setup.sh
 source /path/to/cdk-rsx/tools/env.sh
+cargo fetch --manifest-path /path/to/app/Cargo.toml --locked
+cargo fetch --manifest-path /path/to/cdk-rsx/Cargo.toml --locked
 python3 /path/to/cdk-rsx/tools/build-app.py \
   --manifest-path /path/to/app/Cargo.toml \
   --out-dir /path/to/app/artifacts --offline --locked
 ```
 
-The builder requires an existing `Cargo.lock`, cached dependencies for the
-application and SDK, and Node 24 or newer for generated host runtime modules. Prepare
-those before the locked offline build. Cargo resolves the published IC Wire
-runtime and derive crates at the matching version recorded in the SDK and
-maintained workspace lockfiles.
+The builder uses full locked metadata for the app and SDK workspace. It needs
+Node 24 or newer for generated host runtime modules. Cargo resolves the
+published IC Wire runtime and derive crates at the matching version recorded
+in the SDK and maintained workspace lockfiles.
 
 The canister library has `crate-type = ["cdylib", "rlib"]`. Its SDK root declaration
 exports one native descriptor symbol for the builder and a callable
@@ -147,15 +151,20 @@ boundaries they exercise.
 The root catalog admits the current or exact supported source representation
 before retained pointers are opened. Upgrades use management
 `wasm_memory_persistence = keep`, registered old-code transient teardown and
-explicit owner-local conversion. Drain application work and remote handlers
-before upgrading. See [lifecycle and pending work](../cdk-rsx/crates/cdk-rsx-store/docs/upgrades.md#lifecycle-and-pending-work)
-for the required checks. Unknown images reject rather than reformat.
+explicit owner-local conversion. Retire physical handlers before upgrading.
+The generated switch pauses new dispatch while callbacks retire and the
+canister stays Running. Check what pending work the installed owners can retain.
+[Dispatch control](../cdk-rsx/crates/cdk-rsx/docs/dispatch.md) ·
+[Lifecycle and pending work](../cdk-rsx/crates/cdk-rsx-store/docs/upgrades.md#lifecycle-and-pending-work)
 
 KEEP admission includes the compiler/ABI class, including exact compiler flags
 and path remappings. Unqualified changes to that class reject KEEP. Build
 upgrade and diagnostic images with the same profile and debug options unless
 their exact implementation fingerprints have been explicitly
 [qualified under the same persistence contract](compatibility.md).
+[Build paths and KEEP diagnosis](../cdk-rsx/crates/cdk-rsx/docs/consumer.md#build-a-supported-keep-candidate) ·
+[Installed build-root control](../research/experiments/2026-11-28-ai-agent-app-trials/round-3/build-roots.md)
+
 `--debug-artifacts` changes the raw class even though deployed debug sections
 are stripped; debug and normal images are not implicitly compatible.
 Changing the target never converts an existing retained native heap. Start a
@@ -172,3 +181,80 @@ artifact hashes when reproducing a build: matching source hashes alone do not
 establish binary identity. A changed binary needs its own
 qualification, since layout can affect charged pages even when Rust algorithms
 are unchanged.
+
+## Rehearse the Quickstart release
+
+The release rehearsal packages the registry dependencies Quickstart uses and
+exports a matching SDK tools bundle. It creates an app outside the checkout,
+checks that its lockfile selects the exact staged archives, and uses the
+bundle to build, install and call the app with the generated client. This uses
+a local Cargo source replacement and the pinned PocketIC executable. The
+same flow installs the bundled creation skill into the external app and
+locates the Store guide through resolved Cargo metadata.
+
+```sh
+rsx_rehearsal="$(mktemp -d /tmp/rsx-release.XXXXXX)"
+python3 tests/tools/rehearse-packaged-sdk.py \
+  --output "$rsx_rehearsal/run" --pocket-ic "$POCKET_IC_BIN"
+```
+
+The rehearsal installs the bundled host tools from their npm lock. Its output
+includes the versioned tools archive, crate checksums, external app lockfile,
+canonical artifacts and installed test result. The tools bundle supplies the
+pinned nightly, rust-src setup, build helpers and compatibility inputs used for
+those libraries. Moving across checkout and packaged baselines calls for
+separate [compatibility qualification](compatibility.md).
+
+Use `--bundle-only` to export the tools, runnable examples, and skill files
+without packaging or installing a canister. Start at the bundle's `README.md`
+for local links to Quickstart, Hylix Quickstart, the orchestration example,
+shared guides and the crate map. Crate docs keep same-package links relative
+and link to the release commit for cross-package guides and harness fixtures.
+The rehearsal checks the local links in the extracted tools bundle and each
+extracted `.crate`.
+
+The exporter reads one committed Git tree for the SDK, guides, examples, and
+host files. It projects the docs links, records the resulting file hashes in
+`SDK-SOURCE.json`, and packages from that tree. Commit release inputs before
+exporting. For a public release, attach the bundle to the matching GitHub
+release after the harness becomes public. The versioned source links use the
+same repository and commit.
+
+Use `--orchestration` to package the Reactor, Rechain and Takt closure and
+build the external Chat fixture from it. Registry resolution retains the
+SDK's namespaced BLAKE3 implementation and its pinned version.
+[Release consumer guide](../cdk-rsx/crates/cdk-rsx/docs/consumer.md)
+
+For an app trial, give `--stage-consumers` the directory of a canister
+fixture. The stager copies `src/` and an optional `build.rs`, then renders a
+standalone manifest with the fixture's normal and build dependencies,
+features, and release profile. Repeat the flag to stage one archive set for
+several fixtures.
+
+```sh
+rsx_rehearsal="$(mktemp -d /tmp/rsx-consumers.XXXXXX)"
+python3 tests/tools/rehearse-packaged-sdk.py \
+  --output "$rsx_rehearsal/run" \
+  --stage-consumers /path/to/canister-fixture
+```
+
+Start each build from its prepared `consumers/<package>/` and give it a
+private copy of the `consumer-home/config.toml` source replacement, its own
+Cargo target, and a fresh artifact directory. `release-inputs.json` records
+the bundle and crate hashes, each consumer lock, and its selected SDK
+packages. Run the app's installed tests with the prepared artifacts.
+
+Add `--all-packages` to verify Cargo archives for every SDK workspace member,
+including crypto libraries, their optimized dependency packages, and host
+tools. The crypto release probe uses the same optimized curves and hashing
+archives that downstream apps resolve.
+
+```sh
+rsx_rehearsal="$(mktemp -d /tmp/rsx-sdk-packages.XXXXXX)"
+python3 tests/tools/rehearse-packaged-sdk.py \
+  --output "$rsx_rehearsal/run" --all-packages \
+  --stage-consumers tests/canisters/crypto-release-probe \
+  --stage-consumers tests/canisters/candid-probe
+```
+
+[Installed crypto probe](../tests/canisters/crypto-release-probe/README.md)

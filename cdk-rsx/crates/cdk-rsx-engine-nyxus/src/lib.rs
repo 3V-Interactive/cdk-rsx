@@ -18,24 +18,14 @@ pub use cdk_rsx_source_policy::declaration_policy;
 #[doc(hidden)]
 pub use data::Interpretation;
 pub use data::NyxusData;
-pub const ALLOCATOR_POLICY: [u8; 32] = cdk_rsx_source_policy::source_policy!(
-    "../Cargo.toml",
-    "lib.rs",
-    "allocator.rs",
-    "data.rs",
-    "../../cdk-rsx-engine-nyxus-derive/Cargo.toml",
-    "../../cdk-rsx-engine-nyxus-derive/src/lib.rs",
-    "../../cdk-rsx-platform/Cargo.toml",
-    "../../cdk-rsx-platform/src/lib.rs",
-    "../../cdk-rsx-platform/src/profile.rs",
-    "../../cdk-rsx-platform/src/page_reservation.rs",
-    "../../cdk-rsx-platform/src/transient.rs",
-    "../../cdk-rsx-platform/src/wasm.rs",
-    "../../cdk-rsx-platform/src/runtime_heap.rs",
-    "../../cdk-rsx-platform/src/allocation.rs",
-    "../../cdk-rsx-platform/src/stable_capacity.rs",
-    "../../cdk-rsx-platform/src/memory.rs",
-    "../../cdk-rsx-platform/src/memory/error.rs",
-    "../../cdk-rsx-platform/src/memory/region.rs",
-    "../../cdk-rsx-platform/src/memory/page_pool.rs"
-);
+pub const ALLOCATOR_POLICY: [u8; 32] = cdk_rsx_const_sha256::Sha256::new()
+    .update(b"cdk-rsx-nyxus-allocator-package-policy-v1\0")
+    .update(&cdk_rsx_source_policy::source_policy!(
+        "../Cargo.toml",
+        "lib.rs",
+        "allocator.rs",
+        "data.rs"
+    ))
+    .update(&cdk_rsx_engine_nyxus_derive::__package_policy!())
+    .update(&cdk_rsx_platform::__NYXUS_ALLOCATOR_POLICY)
+    .finalize();

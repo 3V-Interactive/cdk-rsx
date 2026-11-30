@@ -36,7 +36,7 @@ pub fn Done<Ops:Bindings>()->flow::migration::Node<Workflow<Ops>,<Progress as M:
 pub struct Workflow<Ops> { pub operations: Ops }
 impl<Ops> Workflow<Ops> { pub fn new(operations: Ops) -> Self { Self { operations } } }
 #[allow(unused_variables)] impl<Ops: Bindings> flow::Definition for Workflow<Ops> {
-type Data = Progress; type Error = Error;
+type Data = Progress; type Error = Error; const LOCAL_UPGRADE_SOURCE: Option<[u8; 32]> = Ops::LOCAL_UPGRADE_SOURCE;
 const ID: &'static str = WORKFLOW_ID; const VERSION: u32 = DEFINITION_VERSION; const START: u32 = START;
 const SIGNATURE:Option<[u8;32]>=Some([45, 234, 27, 152, 97, 54, 245, 210, 251, 123, 8, 154, 106, 116, 39, 250, 163, 243, 4, 245, 198, 56, 217, 166, 223, 209, 3, 65, 174, 37, 19, 131]);
 fn kind(&self, node:u32)->flow::NodeKind { match node {
@@ -98,7 +98,7 @@ let _:flow::Backoff=flow::Backoff { interval_millis:1,multiplier:2,max_delay_mil
 fn coordination<T:flow::coordination::Coordination>(_:&T){} coordination(&self.operations.coordinator());
 }}
 /// Implement on the application's scoped Operations value. Every edge is statically typed.
-#[allow(non_snake_case)] pub trait Bindings {
+#[allow(non_snake_case)] pub trait Bindings { const LOCAL_UPGRADE_SOURCE: Option<[u8; 32]> = None;
 fn child(&self) -> flow::coordination::Child<'_,<Progress as M::__takt_Progress::Request>::Payload,Error>;
 type ReactorCoordinator<'a>:flow::coordination::Coordination where Self:'a;
 fn coordinator(&self)->Self::ReactorCoordinator<'_>;

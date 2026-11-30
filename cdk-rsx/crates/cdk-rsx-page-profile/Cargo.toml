@@ -2,11 +2,11 @@
 repository.workspace = true
 readme = "README.md"
 name = "cdk-rsx-page-profile"
+description = "Wasm page-access profiling scopes for CDK RSX"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
-publish = false
 
 [features]
 markers = []

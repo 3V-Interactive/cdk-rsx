@@ -7,6 +7,10 @@ before the original prepared plan is committed. A failure after persistent
 mutation traps so IC rollback covers history, reducers and synchronous listener.
 No Store view crosses an await. Services are transient, nonowning bindings.
 
+The tools bundle includes `examples/rrt-chat`. It binds a synchronous reducer
+and starts Rechain on the shared Reactor scheduler.
+[Chat example](../../../tests/canisters/rrt-chat/README.md)
+
 ## Record and read hooks
 
 A chain declares `Action`, `CONTRACT`, `record` and `read`. The defaults record the
@@ -82,6 +86,10 @@ Payloads, headers, openings, counters and private commitment material use retain
 Nyxus containers. Limits count records and the logical retained header, payload
 and opening bytes; they are not physical page quotas. Read responses are bounded
 by their actual encoded metadata and disclosed body, with a bounded record count.
+The standard `wire_get_blocks` page can exceed the ordinary Wire frame cap.
+Declare `response_limits = cdk_rsx::wire::LARGE_PAYLOAD_LIMITS` when exposing
+that page budget, and check the full page through the generated client.
+[Wire limits and rehearsal](../cdk-rsx-wire/docs/guide.md#limits-and-owned-values)
 
 An optional `archive::Store` independently pins source, genesis and each chain's
 read contract. Authenticated append retains original immutable records and checks
@@ -98,6 +106,20 @@ Archive canister lifecycle, key provisioning, automatic age/byte maintenance and
 physical-call draining remain host responsibilities.
 
 Certified tips publish V3 chain hashes through the shared Reactor scheduler.
+Start the Reactor IC controller and pass its scheduler to `rechain::ic::start`
+on install and restore. Reactor drives deferred publication and clears its
+timers on drained shutdown. [Basic Rechain startup](../../../tests/canisters/rrt-rechain-basic/src/lib.rs#L77) ·
+[Root lifecycle](../../../tests/canisters/rrt-rechain-basic/src/root/mod.rs#L187)
+
+Generated IC Wire clients expose the query's certificate, CBOR witness and tip
+hash as `Uint8Array`. Earlier generated clients can still decode the reply as
+byte lists.
+
+To certify an HTTP page alongside history, follow the
+[composed HTTP certification recipe](docs/composed-http-certification.md).
+For new record kinds and supported old projections, see
+[record family evolution](docs/history-evolution.md).
+
 Public fingerprints do not prove payload availability or that a redaction is
 complete. Certification trees retain IC-mandated SHA-256; application hashes and
 replay identities use BLAKE3. See [composition](../../../docs/orchestration.md#composed-certification),

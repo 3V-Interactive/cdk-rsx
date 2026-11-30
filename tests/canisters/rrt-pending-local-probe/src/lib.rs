@@ -48,7 +48,7 @@ fn restore() -> cdk_rsx_store::Result<()> {
 }
 fn check() -> cdk_rsx_store::Result<()> {
     cdk_rsx_store::assert_quiescent();
-    checked(runtime::with(|a| a.check_local()));
+    checked(runtime::with(|a| a.check_reactor()));
     Ok(())
 }
 #[query]
@@ -58,6 +58,10 @@ fn revision() -> u32 {
 #[query]
 fn now() -> u64 {
     cdk_rsx::api::time()
+}
+#[query]
+fn dispatch_paused() -> bool {
+    cdk_rsx::dispatch::is_paused()
 }
 #[query]
 fn driver_ordinal() -> String {
@@ -77,6 +81,34 @@ fn controls(hold_native: bool, fault_reply: bool, trap_restore: bool) {
         })
     }));
 }
+#[update(guard = cdk_rsx::guards::controller)]
+fn pair_dispatch_peer(peer: Principal) {
+    checked(runtime::with(|a| {
+        a.with(|s| {
+            a.probe.write(s)?.peer = peer;
+            Ok(())
+        })
+    }));
+}
+#[update(guard = cdk_rsx::guards::controller)]
+fn arm_dispatch_timer() {
+    cdk_rsx_timers::set_timer(std::time::Duration::ZERO, async {
+        checked(runtime::with(|a| {
+            a.with(|s| {
+                a.probe.write(s)?.timer_fires += 1;
+                Ok(())
+            })
+        }));
+    });
+}
+#[update(guard = cdk_rsx::guards::controller)]
+async fn probe_raw_dispatch() -> (bool, bool) {
+    use cdk_rsx::call::{Call, CallFailed, OnewayError};
+    let call = Call::bounded_wait(self_id(), "gate_step").with_raw_args(&[]);
+    let oneway = matches!(call.oneway(), Err(OnewayError::DispatchPaused(_)));
+    let awaited = matches!(call.await, Err(CallFailed::DispatchPaused(_)));
+    (oneway, awaited)
+}
 #[update]
 fn launch(input: u64) -> u64 {
     checked(runtime::with(|a| {
@@ -87,7 +119,7 @@ fn launch(input: u64) -> u64 {
             };
             Ok(a.engine
                 .view(s)
-                .send(&f.view(s), input, cdk_rsx::api::time(), 32)?
+                .send(&f.view(s), flow::Progress::Value(input), cdk_rsx::api::time(), 32)?
                 .unwrap())
         })
     }))
@@ -102,7 +134,7 @@ fn reconcile(id: u64, value: u64) {
             engine
                 .resolve(
                     n.operation_key.unwrap_or(n.key),
-                    cdk_rsx_takt::Known::Ok(value),
+                    cdk_rsx_takt::Known::Ok(flow::Progress::Value(value)),
                     cdk_rsx::api::time(),
                 )?
                 .unwrap();
@@ -118,6 +150,7 @@ pub struct State {
     callback_units: u32,
     permits: u32,
     native_calls: u64,
+    timer_fires: u64,
     sentinel: u64,
     local_upgrade_error: Option<String>,
 }
@@ -135,6 +168,7 @@ fn state() -> State {
                 callback_units: ss.callback_units,
                 permits: ss.permits,
                 native_calls: saved.native_calls,
+                timer_fires: saved.timer_fires,
                 sentinel: saved.sentinel,
                 local_upgrade_error: a
                     .takt_runtime
@@ -160,12 +194,12 @@ pub struct WorkflowState {
     wake: Option<u64>,
     request: Vec<u8>,
 }
-fn project(snapshot: cdk_rsx_takt::Snapshot<u64, u32>) -> WorkflowState {
+fn project(snapshot: cdk_rsx_takt::Snapshot<flow::Progress, u32>) -> WorkflowState {
     let n = snapshot.nodes.first();
     WorkflowState {
         id: snapshot.id,
         version: snapshot.version,
-        input: snapshot.input,
+        input: snapshot.input.value(),
         status: format!("{:?}", snapshot.status),
         created: snapshot.created_at,
         finished: snapshot.finished_at,
@@ -208,7 +242,16 @@ fn self_only() -> std::result::Result<(), String> {
         Err("private continuation".into())
     }
 }
-#[update(raw,max_arg_bytes=8,guard=self_only)]
+fn fixture_peer() -> std::result::Result<(), String> {
+    let caller = cdk_rsx::api::msg_caller();
+    let peer = checked(runtime::with(|a| a.read(|s| Ok(a.probe.read(s)?.peer))));
+    if caller == self_id() || caller == peer {
+        Ok(())
+    } else {
+        Err("test peer required".into())
+    }
+}
+#[update(raw,max_arg_bytes=8,guard=fixture_peer)]
 async fn native_echo(bytes: Vec<u8>) -> Vec<u8> {
     checked(runtime::with(|a| {
         a.with(|s| {

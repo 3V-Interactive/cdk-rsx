@@ -51,6 +51,8 @@ compare distinct key/encapsulation cohorts for each parameter set with the
 untouched registry pin, including byte-exact implicit-rejection outputs. The [research note](../../../../research/crypto/alternatives.md)
 describes implicit rejection and protocol limits. Installed qualification and
 targeted compiled-code review are recorded in the current reports linked above.
+The [integer polynomial oracles](../vendor/fips203/tests/cdk-rsx-simd-polynomials.rs)
+run in the portable fork with `simd128` or `simd128-q15`.
 
 
 The benchmark registers fresh-key encapsulation/decapsulation, which import and

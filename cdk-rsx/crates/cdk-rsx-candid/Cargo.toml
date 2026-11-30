@@ -5,7 +5,6 @@ name = "cdk-rsx-candid"
 version = "0.10.38"
 authors = ["DFINITY Team"]
 build = false
-publish = false
 include = [
     "UPSTREAM.md",
     "UPSTREAM.json",
@@ -21,7 +20,6 @@ autotests = false
 autobenches = false
 description = "Candid is an interface description language (IDL) for interacting with canisters running on the Internet Computer."
 homepage = "https://internetcomputer.org/docs/current/developer-docs/build/candid/candid-concepts"
-documentation = "https://docs.rs/candid"
 readme = "README.md"
 keywords = [
     "internet-computer",
@@ -80,6 +78,7 @@ version = "1.5.0"
 
 [dependencies.cdk-rsx-executor]
 path = "../cdk-rsx-executor"
+version = "=0.1.0"
 
 [dependencies.candid_derive]
 package = "cdk-rsx-candid-derive"

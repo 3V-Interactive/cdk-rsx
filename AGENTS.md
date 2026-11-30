@@ -13,7 +13,7 @@ one commit; update them together and use local documentation links. Keep origina
 SDK commits and historical source identities in written reports. The SDK's former
 branch tips are retained under `sdk-archive/` tags.
 
-This is an unreleased prototype. Replace superseded code, APIs and tests;
+This SDK is an unreleased prototype. Replace superseded code, APIs and tests;
 do not preserve abandoned formats, compatibility readers or legacy adapters.
 Keep root wiring declarative and memory owner-private. Source-known validation
 belongs in derives, generation or compilation; keep runtime checks for changing
@@ -66,3 +66,23 @@ Run `python3 tools/check-docs.py` and `python3 tools/research-index.py --check`
 after documentation moves. Summarize failures and findings in concise notes before
 removing experiment worktrees. Never delete another process's server, viewer, live state or leases.
 Use at most five active subagents across the team, including nested agents.
+
+## Application phases and agent handoffs
+
+Treat a new app as a prototype until the user declares it production. Replace
+superseded Wire, module memory and table contracts. Use fresh installs for
+disposable local canisters when the old state can be discarded. Keep the
+maintained SDK lifecycle fixtures that test explicit supported upgrades.
+
+For a deployed ICP app, ask whether that deployment has moved into
+production if its status is unclear. Preserve deployed state while you wait.
+Obtain authorization for the specific operation on the live canister.
+
+When delegating an app or evolution test, state the phase and the contracts
+under test. For an explicit evolution exercise, simulate the production
+switch locally, freeze and populate V1, then preserve the supported source
+and client through the V2 checks. Give new-app agents the
+[app creation skill](.agents/skills/cdk-rsx-app-create/SKILL.md). Give agents
+maintaining an existing app the
+[app maintenance and evolution skill](.agents/skills/cdk-rsx-app-evolution/SKILL.md)
+and the [evolution guide](docs/evolution.md).

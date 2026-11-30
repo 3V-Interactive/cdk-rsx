@@ -77,18 +77,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "blake3"
-version = "1.8.7"
-dependencies = [
- "arrayvec",
- "cc",
- "cfg-if",
- "constant_time_eq",
- "cpufeatures 0.3.1",
- "zeroize",
-]
-
-[[package]]
 name = "block-buffer"
 version = "0.10.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -135,10 +123,12 @@ dependencies = [
 name = "cdk-rsx"
 version = "0.1.0"
 dependencies = [
+ "cdk-rsx-const-sha256",
  "cdk-rsx-executor",
  "cdk-rsx-macros",
  "cdk-rsx-page-profile",
  "cdk-rsx-platform",
+ "cdk-rsx-source-policy",
  "cdk-rsx-sys",
  "cdk-rsx-timers",
  "cdk-rsx-tripwire",
@@ -173,6 +163,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "cdk-rsx-compat"
+version = "0.1.0"
+dependencies = [
+ "cdk-rsx-const-sha256",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "cdk-rsx-compression-lz4"
 version = "0.1.0"
 dependencies = [
@@ -184,11 +183,23 @@ name = "cdk-rsx-const-sha256"
 version = "0.1.0"
 
 [[package]]
+name = "cdk-rsx-crypto-blake3"
+version = "1.8.7"
+dependencies = [
+ "arrayvec",
+ "cc",
+ "cfg-if",
+ "constant_time_eq",
+ "cpufeatures 0.3.1",
+ "zeroize",
+]
+
+[[package]]
 name = "cdk-rsx-crypto-hash"
 version = "0.1.0"
 dependencies = [
  "blake2",
- "blake3",
+ "cdk-rsx-crypto-blake3",
  "hkdf",
  "hmac",
  "sha2",
@@ -201,6 +212,7 @@ dependencies = [
 name = "cdk-rsx-engine-hylix"
 version = "0.1.0"
 dependencies = [
+ "cdk-rsx-const-sha256",
  "cdk-rsx-engine-hylix-derive",
  "cdk-rsx-platform",
  "cdk-rsx-source-policy",
@@ -211,6 +223,7 @@ dependencies = [
 name = "cdk-rsx-engine-hylix-derive"
 version = "0.1.0"
 dependencies = [
+ "cdk-rsx-compat",
  "proc-macro2",
  "quote",
  "syn 2.0.119",
@@ -220,6 +233,7 @@ dependencies = [
 name = "cdk-rsx-engine-nyxus"
 version = "0.1.0"
 dependencies = [
+ "cdk-rsx-const-sha256",
  "cdk-rsx-engine-nyxus-derive",
  "cdk-rsx-platform",
  "cdk-rsx-source-policy",
@@ -230,6 +244,7 @@ dependencies = [
 name = "cdk-rsx-engine-nyxus-derive"
 version = "0.1.0"
 dependencies = [
+ "cdk-rsx-compat",
  "proc-macro2",
  "quote",
  "syn 2.0.119",
@@ -240,6 +255,7 @@ name = "cdk-rsx-executor"
 version = "0.1.0"
 dependencies = [
  "cdk-rsx-platform",
+ "cdk-rsx-source-policy",
  "cdk-rsx-sys",
  "slotmap",
  "smallvec",
@@ -258,13 +274,12 @@ dependencies = [
 name = "cdk-rsx-memory-abi"
 version = "0.1.0"
 dependencies = [
+ "cdk-rsx-compat",
  "cdk-rsx-const-sha256",
  "cdk-rsx-engine-hylix",
  "cdk-rsx-engine-nyxus",
  "cdk-rsx-memory-abi-derive",
  "cdk-rsx-platform",
- "serde",
- "serde_json",
  "sha2",
 ]
 
@@ -287,6 +302,7 @@ name = "cdk-rsx-platform"
 version = "0.1.0"
 dependencies = [
  "cdk-rsx-page-profile",
+ "cdk-rsx-source-policy",
 ]
 
 [[package]]
@@ -307,9 +323,9 @@ dependencies = [
 name = "cdk-rsx-rechain"
 version = "0.1.0"
 dependencies = [
- "blake3",
  "cdk-rsx",
  "cdk-rsx-collections",
+ "cdk-rsx-crypto-blake3",
  "cdk-rsx-engine-nyxus",
  "cdk-rsx-memory-abi",
  "cdk-rsx-reactor",
@@ -324,10 +340,9 @@ dependencies = [
 name = "cdk-rsx-source-policy"
 version = "0.1.0"
 dependencies = [
+ "cdk-rsx-compat",
  "proc-macro2",
  "quote",
- "serde",
- "serde_json",
  "sha2",
  "syn 2.0.119",
 ]
@@ -349,6 +364,7 @@ dependencies = [
 name = "cdk-rsx-store-derive"
 version = "0.1.0"
 dependencies = [
+ "cdk-rsx-compat",
  "proc-macro2",
  "quote",
  "syn 2.0.119",
@@ -385,7 +401,7 @@ dependencies = [
 name = "cdk-rsx-takt-generator"
 version = "0.1.0"
 dependencies = [
- "blake3",
+ "cdk-rsx-crypto-blake3",
  "jsonschema",
  "serde",
  "serde_json",
@@ -424,6 +440,7 @@ dependencies = [
 name = "cdk-rsx-wire"
 version = "0.1.0"
 dependencies = [
+ "cdk-rsx-compat",
  "cdk-rsx-macros",
  "ic-wire",
  "ic_principal",
@@ -1078,9 +1095,9 @@ checksum = "d6f6ff9a378485b298a5286656da665ba74413d36db0979633275d2e708145d4"
 name = "rrt-fourcans-canister"
 version = "0.1.0"
 dependencies = [
- "blake3",
  "cdk-rsx",
  "cdk-rsx-collections",
+ "cdk-rsx-crypto-blake3",
  "cdk-rsx-engine-nyxus",
  "cdk-rsx-memory-abi",
  "cdk-rsx-reactor",

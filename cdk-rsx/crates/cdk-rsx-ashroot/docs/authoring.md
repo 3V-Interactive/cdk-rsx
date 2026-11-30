@@ -52,13 +52,21 @@ cdk_rsx_ashroot::table! {
 An owning Nyxus row can instead derive `NyxusData`; Hylix owning rows use their
 real scoped constructors. Neither kind needs `Clone`. `projection!` captures its
 inline body; its dependencies capture external helpers and configuration.
-`table!` also accepts an optional `validate: |row| ...` returning
-`cdk_rsx_ashroot::Result<()>`. It emits the ordinary candidate-validation method and
-captures the inline body in the selected table policy alongside the supplied
-policy. External helpers and configuration still belong in that supplied policy.
+Write the `table!` fields in the order shown, with `backend` before `position`.
+An optional `validate: |row| ...` after `policy` returns
+`cdk_rsx_ashroot::Result<()>`. The macro emits the candidate-validation method
+and captures the inline body alongside the supplied table policy. External
+helpers and configuration still belong in that supplied policy.
 `record!` preserves ordinary field attributes, including Serde/Wire annotations.
 Conditional `cfg`/`cfg_attr` fields reject at compilation; use an ordinary struct
 with explicit engine implementations for conditional persisted layouts.
+
+If a Hylix row such as `details: Text<MAX_DETAILS>` triggers a compiler
+`AliasConst` ICE during const evaluation of `DeclaredMemory::__CDK_RSX_ABI`,
+spell the same width as a literal in the row, such as `details: Text<3072>`.
+Let the row field infer the type at `Text::new` call sites and build the
+canister for wasm64 to exercise its admission metadata.
+[Store authoring and compiler workarounds](../../cdk-rsx-store/docs/authoring.md#work-around-pinned-reflection-compiler-failures)
 
 `POLICY` is a frozen source contract, not an arbitrary version number. Include
 additional interpreting sources explicitly and actually select their policies
@@ -142,7 +150,10 @@ The helper retains the SDK's complete physical/ownership certificates. Its
 internal generic parameters normalize child projections for the pinned
 reflection compiler; callers use ordinary `Memory`,
 `Actor<Memory>`, the owner-private module `KEY` and named attachment fields. It
-also accepts ordinary SDK module memory markers in the same child group.
+also accepts ordinary SDK module memory markers in the same child group. Use
+it at each ancestor with named slots when an attached child contains an Ashroot
+database. This includes the application root when the database is nested in
+another domain's memory.
 When the database is the domain's entire persistent state, attach that opaque
 database directly; an extra empty persistent wrapper adds no useful ownership.
 
@@ -416,27 +427,36 @@ claimed by this initial crate.
 
 ## Versions and migrations
 
-Freeze the row/schema, projection, comparison, relationship and backend meaning
-that admission relies on. Adding/changing an index, projection or delete policy
-is a semantic change even when row/native field widths stay equal. It must not
-silently admit old bytes under the new policy or reuse a stale secondary index.
+Choose supported baselines with the
+[application evolution guide](../../../../docs/evolution.md). Freeze each
+supported schema's row, projection, comparison, relationship and backend
+contracts. Adding or changing an index, projection or delete policy changes
+the recorded interpretation even when row widths stay equal.
 
-Use `migration::Reindex` to rebuild indexes while moving unchanged primary
-storage, or `migration::Recode` to construct rows owned by another engine or row
-encoding. `migration::migrate` consumes the detached source database and returns
-the target ticket inside the parent's SDK owner-local converter. Target-ordered
+Reopen an unchanged database contract during SDK KEEP. For an admitted schema
+conversion, use `migration::Reindex` to move primary storage and rebuild target
+indexes, including relationship indexes. It requires the same key, row and
+backend types. Use `migration::Recode` to transform row values or build them for
+a different backend. A Recode mapper keeps the key type and stores exactly one
+target-owned row per source row with `Sink::store`.
+
+`migration::migrate` consumes the detached source database and returns the
+target ticket inside the parent's SDK owner-local converter. Target-ordered
 actions name source tables with `from::<OldTable,_>(mapper)`, or add a table with
 `New` or `Seed`. Tables can be reordered, added and removed; relationships and
 indexes can change. Mapped rows preserve primary IDs. `NativeValues` and
 `HylixValues` move owning fields when adding/removing row fields. Every target
 foreign key is checked against the complete new database before publication.
-It traps on refusal or failed conversion, including new uniqueness conflicts.
-The trap retains its phase, the available zero-based source/target table
-positions and the original error. For example, `Ashroot migration validate
+`migrate` traps on refusal or failed conversion, including new uniqueness
+conflicts. The IC rolls back the upgrade. A native harness must restore or
+discard its entire affected state after a failed conversion. The trap retains
+its phase, available zero-based source and target table positions, and the
+original error. For example, `Ashroot migration validate
 failed (target table 1): MissingParent { table: 0 }` identifies a target foreign
 validation failure instead of collapsing it into `Conversion`.
 See [engine changes](engines.md) and the
-[versioned domain converter](../../../../tests/canisters/ashroot-probe/src/fleet/memory/v2.rs).
+[versioned domain converter](../../../../tests/canisters/ashroot-probe/src/fleet/memory/v2.rs)
+used by the [maintained lifecycle fixture](../../../../tests/canisters/ashroot-probe/README.md).
 
 Keep the complete target action list, bounds and mapper helpers in that target
 `memory/vN.rs`; the root's converter delegates to its exact version. The selector

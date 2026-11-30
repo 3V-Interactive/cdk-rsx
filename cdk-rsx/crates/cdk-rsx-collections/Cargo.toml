@@ -2,16 +2,17 @@
 repository.workspace = true
 readme = "README.md"
 name = "cdk-rsx-collections"
+description = "Owner-scoped persistent collections for Nyxus and Hylix"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 
 [dependencies]
-cdk-rsx-source-policy = { path = "../cdk-rsx-source-policy" }
-cdk-rsx-collections-derive = { path = "../cdk-rsx-collections-derive" }
-cdk-rsx-engine-nyxus = { path = "../cdk-rsx-engine-nyxus" }
-cdk-rsx-engine-hylix = { path = "../cdk-rsx-engine-hylix" }
+cdk-rsx-source-policy = { version = "=0.1.0", path = "../cdk-rsx-source-policy" }
+cdk-rsx-collections-derive = { version = "=0.1.0", path = "../cdk-rsx-collections-derive" }
+cdk-rsx-engine-nyxus = { version = "=0.1.0", path = "../cdk-rsx-engine-nyxus" }
+cdk-rsx-engine-hylix = { version = "=0.1.0", path = "../cdk-rsx-engine-hylix" }
 serde = { version = "1", features = ["derive", "rc"] }
 
 [dev-dependencies]

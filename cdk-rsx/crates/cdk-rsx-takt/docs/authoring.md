@@ -5,6 +5,11 @@ connections, policies and operation references. Each workflow's handwritten
 `memory/vN.rs` owns its complete persisted payloads, error, carrier and memory
 contract. Generation supplies typed ports and wiring without a runtime registry.
 
+The tools bundle includes `examples/rrt-chat`. It attaches its generated send
+workflow to Reactor's shared scheduler and uses a scoped definition during
+driver turns.
+[Chat example](../../../../tests/canisters/rrt-chat/README.md)
+
 ## Keep the inputs together
 
 ```text
@@ -58,6 +63,13 @@ the concrete `Ops` used with `generated::Workflow` is checked through that trait
 Pure predicates and mappings belong in Rules, and individual effects belong in
 Operations. The graph owns their sequence, retries and recovery.
 
+For a `Local` node, `"Operation": "ops.run"` binds a `LocalOperation`
+adapter returned by the generated `Bindings` method. The generator calls its
+`run(context, value)`. `"Handler": "ops.run"` calls the bound handler
+directly with the context and borrowed stage value. Both return
+`Known<Output, Error>`. Choose the JSON form that matches your implementation.
+[Installed local handler](../../../../tests/canisters/rrt-pending-local-probe/src/flow/flow.takt.json)
+
 Give each parallel branch its own states and terminal paths. A branch can
 contain a nested `Parallel`, whose branches have their own states. Reuse Rules
 and Operations when branches need the same behavior. The generator rejects a
@@ -99,6 +111,38 @@ source descriptors under generator control. The [Chat build script](../../../../
 and [Fourcans registration](../../../../benches/rrt/canister/src/workflows/build.rs) show
 single-graph and batch setup.
 
+## Return typed admission refusals
+
+`EngineView::send` returns a nested `Outcome`. Its inner `Problem::Busy`
+means the workflow owner or the shared runtime has reached its pending
+execution limit. `Problem::PayloadTooLarge` means the input exceeds the
+configured data limit. Both checks run before the engine assigns an execution ID.
+Expose these outcomes in the endpoint's Wire error type so callers can handle
+them as ordinary replies.
+
+For a purchase, validate the buyer and the listing first. Then admit the
+workflow and reserve the lot in the same synchronous write scope. Use zero
+inline steps when the workflow needs the reservation in place at its first
+step.
+
+```rust
+use cdk_rsx_takt::{Error, Problem};
+
+let execution = match engine.send(definition, input, now, 0)? {
+    Ok(execution) => execution,
+    Err(Problem::Busy) => return Ok(Err(PurchaseError::Busy)),
+    Err(Problem::PayloadTooLarge) => return Ok(Err(PurchaseError::PayloadTooLarge)),
+    Err(_) => return Err(Error::InvalidInput("unexpected workflow admission outcome")),
+};
+reserve(execution)?;
+Ok(Ok(execution))
+```
+
+Keep outer engine and Store errors on the endpoint's trap path so the IC can
+roll back failed writes. Fill the owner in a local test and check that a busy
+reply leaves the lot available. Free one slot and retry through the same
+client. [Admission implementation](../src/engine.rs)
+
 ## Check and scaffold
 
 Run from the repository root with a caller-owned Cargo target and the pinned
@@ -138,4 +182,4 @@ Compilation checks names, carrier coverage and typed connections. Custom size
 estimators must still be pure and truthful; type checking does not prove those
 properties. Build and recovery tests remain necessary for behavior and durable
 effects. Keep workflow definition versions, memory versions and the library's
-memory version separate; see [upgrade boundaries](../../../../docs/orchestration.md#workflow-evolution-and-upgrade-boundaries).
+memory version separate. [Workflow evolution](evolution.md)

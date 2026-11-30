@@ -6,12 +6,13 @@ name = "cdk-rsx-engine-minima"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
+description = "Fixed-width stable block storage for cdk-rsx"
 
 [dependencies]
-cdk-rsx-source-policy = { path = "../cdk-rsx-source-policy" }
-cdk-rsx-engine-nyxus = { path = "../cdk-rsx-engine-nyxus" }
-cdk-rsx-platform = { path = "../cdk-rsx-platform" }
-cdk-rsx-const-sha256 = { path = "../cdk-rsx-const-sha256" }
+cdk-rsx-source-policy = { version = "=0.1.0", path = "../cdk-rsx-source-policy" }
+cdk-rsx-engine-nyxus.workspace = true
+cdk-rsx-platform.workspace = true
+cdk-rsx-const-sha256 = { version = "=0.1.0", path = "../cdk-rsx-const-sha256" }
 
 [dev-dependencies]
 cdk-rsx-engine-hylix = { path = "../cdk-rsx-engine-hylix" }
