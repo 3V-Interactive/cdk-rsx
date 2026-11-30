@@ -42,10 +42,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out-dir", type=Path)
     args = parser.parse_args()
-    common_git = Path(subprocess.check_output(
-        ["git", "rev-parse", "--path-format=absolute", "--git-common-dir"],
-        cwd=ROOT, text=True).strip())
-    temporary = common_git.parent / "tests/tmp"
+    temporary = ROOT / "tests/tmp"
     temporary.mkdir(parents=True, exist_ok=True)
     output = (args.out_dir.resolve() if args.out_dir else
               Path(tempfile.mkdtemp(prefix="takt-build-input-", dir=temporary)))
