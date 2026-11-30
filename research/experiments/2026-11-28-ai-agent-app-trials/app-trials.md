@@ -150,6 +150,9 @@ and packaged RSA-PSS verification. The reports record installed controls,
 original-client KEEP, and what the packaged skills and guides supplied.
 [Wave 9 reports and findings](wave-9/overview.md)
 
+[PR 7 local release checks](release-replay/pr-7-local-checks.md) records the
+required check replay, matched benchmark runs, and archive rehearsal.
+
 ## Source baseline
 
 Inspected 28 November 2026 at unified repository commit
