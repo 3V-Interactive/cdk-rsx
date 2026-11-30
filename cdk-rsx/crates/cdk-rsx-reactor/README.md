@@ -32,9 +32,9 @@ unacknowledged and eligible for retry. Acknowledgements use stable decision
 and rejection tags with sparse prefix records. Turn messages carry their
 own extension blocks.
 Response mailboxes authenticate the original address and attempt. Logical
-completion does not end an outstanding physical callback. Controller shutdown
-and the actor's full-drain check precede KEEP. SDK cleanup opens a fresh Store
-frame after a real callback trap.
+completion does not end an outstanding physical callback. In the default
+lifecycle, the actor checks full drain and shuts down the controller before
+KEEP. SDK cleanup opens a fresh Store frame after a real callback trap.
 
 The controller pumps from one-shot SDK timers. The SDK discards a timer
 without running it when its message traps, or when its self-call is rejected
@@ -84,7 +84,10 @@ rebinds the controller with dispatch enabled. The root's Reactor upgrade
 checks still apply, including the ordinary drain of addressed work and
 outgoing transport. Pausing with unresolved work can require resuming to
 finish delivery before trying KEEP again.
-[Controller dispatch switch](../cdk-rsx/docs/dispatch.md)
+Takt-owned calls can use an explicit checkpoint for replies already queued
+in the Reactor inbox.
+[Controller dispatch switch](../cdk-rsx/docs/dispatch.md) ·
+[Takt queued-reply KEEP](../cdk-rsx-takt/docs/evolution.md#keep-a-queued-reactor-reply)
 
 Physical completion returns a callback permit. A usable logical ACK advances
 the accepted prefix per priority lane. A business receipt comes from the

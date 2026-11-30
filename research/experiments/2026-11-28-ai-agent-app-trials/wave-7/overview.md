@@ -119,4 +119,5 @@ The installed results support the tested runtime contracts. The observed
 failures were host orchestration, app or runner authoring, and documentation
 or diagnostic friction. The lane reports preserve the limits of each proof.
 [Follow-up tooling and example checks](follow-up.md) ·
-[Version-only SDK package KEEP rehearsal](packaged-keep.md)
+[Version-only SDK package KEEP rehearsal](packaged-keep.md) ·
+[Queued Reactor reply KEEP rehearsal](addressed-keep.md)

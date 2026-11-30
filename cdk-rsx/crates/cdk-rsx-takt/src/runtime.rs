@@ -1,8 +1,10 @@
 //! One shared Nyxus admission/accounting runtime; Reactor owns turns/timers.
 use crate::{Error, Result};
 use crate::{EventKind, RuntimeSettings, memory::current as Mem, state::CallIdentity};
+use crate::driver::{PendingReply, ReplyUpgrade};
 pub use Mem::{RuntimeStats as Stats, WorkflowMetrics};
 use cdk_rsx_reactor::{
+    QueuedReply, Reactor,
     scheduler::{Lease, Permit, Readiness, Scheduler, Step, WorkDriver},
     wire::{Priority, WorkPriority},
 };
@@ -22,7 +24,7 @@ pub(crate) struct Coordinated<E> {
 
 struct Registration {
     lease: Lease<WorkPriority>,
-    local_upgrade: Box<dyn Fn(&ReadScope<'_>) -> Result<u32>>,
+    local_upgrade: Box<dyn Fn(&ReadScope<'_>, Option<ReplyUpgrade<'_>>) -> Result<u32>>,
 }
 
 pub struct Runtime {
@@ -136,6 +138,15 @@ impl Runtime {
         step: impl Fn(&Scope<'_>, u64) -> Result<Step<WorkPriority>> + 'static,
         local_upgrade: impl Fn(&ReadScope<'_>) -> Result<u32> + 'static,
     ) -> Result<Lease<WorkPriority>> {
+        self.register_driver(namespace, ready, step, move |scope, _| local_upgrade(scope))
+    }
+    pub(crate) fn register_driver(
+        &self,
+        namespace: u64,
+        ready: impl Fn(&ReadScope<'_>, u64) -> Readiness<WorkPriority> + 'static,
+        step: impl Fn(&Scope<'_>, u64) -> Result<Step<WorkPriority>> + 'static,
+        local_upgrade: impl Fn(&ReadScope<'_>, Option<ReplyUpgrade<'_>>) -> Result<u32> + 'static,
+    ) -> Result<Lease<WorkPriority>> {
         if self.leases.borrow().contains_key(&namespace) {
             return Err(Error::AlreadyExists);
         }
@@ -158,9 +169,17 @@ impl Runtime {
     /// The composing root must still run the SDK callback/executor gate and
     /// every other owner's ordinary physical/addressed shutdown checks.
     pub fn check_local_upgrade(&self, scope: &ReadScope<'_>) -> Result<()> {
+        self.check_pending_upgrade(scope, None)
+    }
+
+    fn check_pending_upgrade(
+        &self,
+        scope: &ReadScope<'_>,
+        mut upgrade: Option<ReplyUpgrade<'_>>,
+    ) -> Result<()> {
         let counts = self.view(scope).stats()?;
         let scheduler = self.scheduler.stats();
-        if counts.logical_calls != 0
+        if (upgrade.is_none() && counts.logical_calls != 0)
             || counts.physical_calls != 0
             || !self.permits.borrow().is_empty()
             || scheduler.callback_units != 0
@@ -172,14 +191,18 @@ impl Runtime {
         }
         let mut pending = 0u32;
         for registration in self.leases.borrow().values() {
+            let next = upgrade.as_mut().map(|(reactor, replies)| (*reactor, &mut **replies));
             pending = pending
-                .checked_add((registration.local_upgrade)(scope)?)
+                .checked_add((registration.local_upgrade)(scope, next)?)
                 .ok_or(Error::Overflow)?;
         }
         if pending != counts.pending {
             return Err(Error::InvalidInput(
                 "local-work KEEP has unbound pending workflows",
             ));
+        }
+        if upgrade.is_some_and(|(_, replies)| replies.len() != counts.logical_calls as usize) {
+            return Err(Error::Corrupt("queued-reply runtime accounting"));
         }
         Ok(())
     }
@@ -191,6 +214,51 @@ impl Runtime {
         self.check_local_upgrade(&scope.read_only())?;
         self.clear_bindings();
         Ok(())
+    }
+
+    fn queued_reply_targets(&self, scope: &ReadScope<'_>, reactor: &Reactor) -> Result<Vec<PendingReply>> {
+        let mut replies = Vec::new();
+        self.check_pending_upgrade(scope, Some((reactor, &mut replies)))?;
+        Ok(replies)
+    }
+
+    fn queued_reply_owners(&self, scope: &ReadScope<'_>, reactor: &Reactor) -> Result<Vec<QueuedReply>> {
+        Ok(self.queued_reply_targets(scope, reactor)?.into_iter().map(|(_, reply)| reply).collect())
+    }
+
+    /// Opt into KEEP with first-attempt addressed replies accepted by the one
+    /// shared Reactor inbox. The SDK root and other owners must still admit KEEP.
+    pub fn check_queued_reply_upgrade(&self, scope: &ReadScope<'_>, reactor: &Reactor) -> Result<()> {
+        let replies = self.queued_reply_owners(scope, reactor)?;
+        if !replies.is_empty() && !cdk_rsx::dispatch::is_paused() {
+            return Err(Error::InvalidInput("queued-reply KEEP requires paused dispatch"));
+        }
+        reactor.view(scope).check_queued_reply_upgrade(&replies)
+    }
+
+    /// Detach both the Reactor IC controller and Takt driver bindings after rechecking
+    /// the queued-reply boundary. The retained inbox, call IDs and deadlines stay put.
+    pub fn suspend_queued_reply_work(&self, reactor: &Reactor) -> Result<()> {
+        cdk_rsx_reactor::ic::shutdown_for_queued_reply_upgrade(reactor, |scope| {
+            self.queued_reply_owners(scope, reactor)
+        })?;
+        self.clear_bindings();
+        Ok(())
+    }
+
+    /// Recreate process-local watches after attaching all the original workflow
+    /// definitions. Call this before starting the new Reactor IC controller.
+    pub fn restore_queued_reply_work(&self, scope: &Scope<'_>, reactor: &Reactor) -> Result<()> {
+        let targets = self.queued_reply_targets(&scope.read_only(), reactor)?;
+        let bindings = self.coordinated.borrow();
+        let mut replies = Vec::with_capacity(targets.len());
+        for (target, reply) in targets {
+            let (_, wake) = bindings
+                .get(&target.key.namespace)
+                .ok_or(Error::Corrupt("queued-reply workflow watch has no driver"))?;
+            replies.push((reply, crate::driver::reactor_wake(wake.clone(), target.key, target.attempt)));
+        }
+        reactor.view(scope).restore_queued_reply_watches(replies)
     }
 
     fn clear_bindings(&self) {

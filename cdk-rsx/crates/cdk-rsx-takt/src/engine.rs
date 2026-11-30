@@ -375,12 +375,25 @@ impl<
     pub fn pending(&self) -> Result<u32> {
         Ok(self.read_state()?.pending)
     }
-    /// Only the registered lifecycle driver invokes this cold state scan.
     pub(crate) fn local_upgrade(&self, version: u32, signature: Option<[u8; 32]>) -> Result<u32> {
+        self.pending_upgrade(version, signature, None)
+    }
+
+    /// Only the registered lifecycle driver invokes this cold state scan.
+    pub(crate) fn pending_upgrade(
+        &self,
+        version: u32,
+        signature: Option<[u8; 32]>,
+        mut replies: Option<&mut Vec<crate::driver::PendingReply>>,
+    ) -> Result<u32> {
         let state = self.read_state()?;
-        if state.logical_calls != 0 || state.active_calls != 0 || !state.physical.is_empty() {
+        if (replies.is_none() && state.logical_calls != 0)
+            || state.active_calls != 0
+            || !state.physical.is_empty()
+        {
             return Err(Error::InvalidInput("local-work KEEP has remote call state"));
         }
+        let first_reply = replies.as_ref().map_or(0, |replies| replies.len());
         let mut queued = BTreeMap::new();
         for (queue, coordinated) in [(&state.calls, false), (&state.coordinated, true)] {
             for work in queue {
@@ -407,15 +420,50 @@ impl<
                     (Phase::Ready | Phase::Waiting | Phase::Joining, None) => {
                         node.producer.is_none()
                     }
-                    (Phase::QueuedCall | Phase::Received, Some(task))
+                    (Phase::Calling | Phase::QueuedCall | Phase::Received, Some(task))
                         if node.producer.is_none()
-                            && node.wake.is_none()
                             && !node.visit_finished
                             && !task.uncertain
-                            && task.external.is_none()
                             && task.key == Self::key(self.namespace, execution, node) =>
                     {
                         let work = Self::work(execution, node);
+                        if node.phase == Phase::Calling {
+                            let (Some(replies), Some(request), Some(address), Some(wake)) = (
+                                replies.as_mut(),
+                                task.request.as_ref(),
+                                task.external.into_option(),
+                                node.wake.as_ref(),
+                            ) else {
+                                return Err(Error::InvalidInput("queued-reply KEEP has an unowned call"));
+                            };
+                            if task.handler
+                                || request.transport != Transport::Reactor
+                                || task.attempt != 1
+                                || task.retries != [0; 16]
+                                || task.resolved_through != 0
+                                || task.reply.is_some()
+                                || node.queued
+                                || !matches!(state.wakes.get(wake), Some(Wake::Node(owner)) if *owner == work)
+                            {
+                                return Err(Error::InvalidInput("queued-reply KEEP has an ineligible call"));
+                            }
+                            let address = cdk_rsx_reactor::Address {
+                                canister: address.canister,
+                                id: address.id,
+                            };
+                            replies.push((
+                                crate::driver::Target { key: task.key, attempt: task.attempt, address },
+                                cdk_rsx_reactor::QueuedReply {
+                                    address,
+                                    producer: request.canister,
+                                    route: request.route.as_str().into(),
+                                },
+                            ));
+                            continue;
+                        }
+                        if node.wake.is_some() || task.external.is_some() {
+                            return Err(Error::InvalidInput("local-work KEEP has an addressed task"));
+                        }
                         let coordinated = match (task.handler, task.request.as_ref()) {
                             (true, None) => Some(false),
                             (false, Some(request)) => Some(request.transport == Transport::Reactor),
@@ -454,6 +502,9 @@ impl<
         }
         if pending != state.pending {
             return Err(Error::Corrupt("local-work pending accounting"));
+        }
+        if replies.is_some_and(|replies| replies.len() - first_reply != state.logical_calls as usize) {
+            return Err(Error::Corrupt("queued-reply workflow accounting"));
         }
         if !queued.is_empty() {
             return Err(Error::Corrupt("unmatched workflow call queue entry"));
@@ -1820,13 +1871,7 @@ impl<'a, 's, D: PayloadContract + PayloadSize + Clone, E: PayloadContract + Payl
                     if let Some(error) = self.request_reactor(
                         &binding.reactor.view(self.state.scope()),
                         &ticket,
-                        Rc::new(move |_, address| {
-                            wake(crate::driver::Target {
-                                key,
-                                attempt,
-                                address,
-                            })
-                        }),
+                        crate::driver::reactor_wake(wake, key, attempt),
                         now,
                     )? {
                         self.apply_reply_to::<true>(

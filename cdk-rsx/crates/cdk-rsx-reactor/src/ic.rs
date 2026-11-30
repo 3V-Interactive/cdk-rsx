@@ -3,7 +3,7 @@
 use crate::Result;
 use crate::transport::TransportKind as Kind;
 use crate::{
-    Acknowledgement, Exchange, Priority, Runtime,
+    Acknowledgement, Exchange, Priority, QueuedReply, Reactor, Runtime,
     scheduler::{Driver, Readiness, Step, WakePlan},
 };
 use cdk_rsx::dispatch;
@@ -239,14 +239,47 @@ pub fn stats() -> ControllerStats {
 }
 /// Detach the old controller and its scheduled futures before service Drop.
 pub fn shutdown() -> Result<()> {
-    shutdown_checked(false)
+    shutdown_checked(|controller| {
+        read_frame(&controller.store, |scope| controller.runtime.view(scope).assert_drained())
+    })
 }
 /// Opt-in teardown after `ReactorView::assert_reader_upgrade_ready` and the
 /// host's business-drain check. Only future-reader inbox work may remain.
 pub fn shutdown_for_reader_upgrade() -> Result<()> {
-    shutdown_checked(true)
+    shutdown_checked(|controller| {
+        read_frame(&controller.store, |scope| {
+            controller.runtime.view(scope).assert_reader_upgrade_ready()
+        })
+    })
 }
-fn shutdown_checked(reader_upgrade: bool) -> Result<()> {
+
+/// Detach a controller whose only pending transport is the composing owner's
+/// exact queued replies. The root must also run its normal executor and callback
+/// admission checks before teardown.
+pub fn shutdown_for_queued_reply_upgrade(
+    reactor: &Reactor,
+    expected: impl FnOnce(&ReadScope<'_>) -> Result<Vec<QueuedReply>>,
+) -> Result<()> {
+    if is_shutdown() {
+        return Err(crate::Error::InvalidInput("queued-reply KEEP needs a bound Reactor controller"));
+    }
+    shutdown_checked(|controller| {
+        if !Rc::ptr_eq(&reactor.runtime_handle(), &controller.runtime) {
+            return Err(crate::Error::InvalidInput("queued-reply KEEP uses another Reactor controller"));
+        }
+        read_frame(&controller.store, |scope| {
+            let replies = expected(scope)?;
+            if !replies.is_empty() && !dispatch::is_paused() {
+                return Err(crate::Error::InvalidInput("queued-reply KEEP requires paused dispatch"));
+            }
+            reactor.view(scope).check_queued_reply_upgrade(&replies)
+        })?;
+        controller.runtime.clear_watches();
+        Ok(())
+    })
+}
+
+fn shutdown_checked(check: impl FnOnce(&Controller) -> Result<()>) -> Result<()> {
     let state = stats();
     if state.pumping || state.continuing {
         return Err(crate::Error::InvalidInput(
@@ -255,14 +288,7 @@ fn shutdown_checked(reader_upgrade: bool) -> Result<()> {
     }
     CONTROLLER.with_borrow(|saved| -> Result<()> {
         if let Some(controller) = saved {
-            read_frame(&controller.store, |scope| {
-                let runtime = controller.runtime.view(scope);
-                if reader_upgrade {
-                    runtime.assert_reader_upgrade_ready()
-                } else {
-                    runtime.assert_drained()
-                }
-            })?;
+            check(controller)?;
         }
         Ok(())
     })?;
