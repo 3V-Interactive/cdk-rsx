@@ -142,3 +142,6 @@ The Rechain trial also found historical implementation details in packaged
 `UPSTREAM.md` that need an explicit historical label.
 [Marketplace admission](xx3-marketplace-takt-reactor.md#installed-coverage-and-failures) ·
 [Historical Rechain guidance](xx16-purchasing-rechain.md#developer-experience-and-diagnostics)
+
+The [packaged upgrade follow-up](follow-up.md) records the fixes and their
+installed verification.
