@@ -10,6 +10,8 @@ import {canisterStatus, createSession, finishSessionReport, pocketIcHashes} from
 
 const {values} = parseArgs({options: {
   packaged: {type: 'string'},
+  'packaged-frozen-app': {type: 'string'},
+  'packaged-manifest-sha256': {type: 'string'},
   checkout: {type: 'string'},
   'expect-cross-keep': {type: 'string'},
   'pocket-ic': {type: 'string'},
@@ -19,6 +21,10 @@ for (const name of ['packaged', 'pocket-ic', 'result']) {
   assert.ok(values[name], `Missing --${name}=...`);
 }
 const expectedCrossKeep = values['expect-cross-keep'];
+const frozenApp = values['packaged-frozen-app'];
+const frozenManifestSha256 = values['packaged-manifest-sha256'];
+assert.equal(frozenApp === undefined, frozenManifestSha256 === undefined,
+  'Use --packaged-frozen-app and --packaged-manifest-sha256 together');
 assert.equal(values.checkout === undefined, expectedCrossKeep === undefined,
   'Use --checkout and --expect-cross-keep together');
 if (values.checkout !== undefined) {
@@ -44,9 +50,9 @@ const keepOptions = {skip_pre_upgrade: [], wasm_memory_persistence: [{keep: null
 const report = {status: 'FAIL', artifacts: {}, checks: {}};
 let session;
 
-async function loadArtifact(role, path) {
+async function loadArtifact(role, path, frozenApp) {
   const {stem, manifest, manifestSha256, filesChecked, hashes, wasm, descriptor, wire: client, constructor} =
-    await loadGeneratedArtifact(path, {requireCompletion: true});
+    await loadGeneratedArtifact(path, {requireCompletion: true, frozenApp});
 
   for (const [name, mode] of Object.entries(methods)) {
     assert.equal(client[name]?.methodName, name, 'Expected generated Quickstart method');
@@ -112,7 +118,9 @@ async function verifyFreshWrites(call) {
   assert.equal(await call('put', fresh, 998), null);
   assert.equal(await call('remove', secondKey), true);
   assert.equal(await call('get', secondKey), null);
-  await verifyRows(call, [initialScore, [firstKey, 997], ...rows.slice(2), [fresh, 998]]);
+  const changedRows = [initialScore, [firstKey, 997], ...rows.slice(2), [fresh, 998]];
+  await verifyRows(call, changedRows);
+  return changedRows;
 }
 
 async function exerciseKeep(pic, name, from, to, expected, checkRefusals = false) {
@@ -139,7 +147,8 @@ async function exerciseKeep(pic, name, from, to, expected, checkRefusals = false
     if (from !== to) await verifyRows(call, populatedRows);
   }
   await verifyRows(retainedCall, populatedRows);
-  await verifyFreshWrites(retainedCall);
+  const changedRows = await verifyFreshWrites(call);
+  if (retainedCall !== call) await verifyRows(retainedCall, changedRows);
   report.checks[name] = {expected, rows: populatedRows.length, statePreserved: true, freshWrites: true, rejection};
   console.log(`${name}: ${expected}, ${populatedRows.length} scores preserved, fresh writes passed`);
 }
@@ -152,7 +161,9 @@ try {
   report.server = {path: binary, sha256};
   assert.equal(sha256, pin, 'PocketIC differs from its repository pin');
 
-  const packaged = await loadArtifact('packaged', values.packaged);
+  const packaged = await loadArtifact('packaged', values.packaged, frozenApp === undefined ? undefined : {
+    sourceRoot: resolve(frozenApp), manifestSha256: frozenManifestSha256,
+  });
   const checkout = values.checkout ? await loadArtifact('checkout', values.checkout) : null;
   if (checkout) assert.deepEqual(checkout.descriptor, packaged.descriptor, 'Public Quickstart interface changed');
   // Release bundles can be deeply nested. PocketIC creates Unix sockets

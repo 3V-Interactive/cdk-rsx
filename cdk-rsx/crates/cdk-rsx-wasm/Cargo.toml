@@ -9,6 +9,7 @@ rust-version.workspace = true
 license.workspace = true
 
 [dependencies]
+cdk-rsx-compat = { version = "=0.1.0", path = "../cdk-rsx-compat" }
 cdk-rsx-platform.workspace = true
 cdk-rsx-wire.workspace = true
 anyhow = "1"

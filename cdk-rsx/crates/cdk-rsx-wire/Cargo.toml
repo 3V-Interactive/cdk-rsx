@@ -18,6 +18,7 @@ ic_principal = { version = "=0.1.5", features = ["serde"] }
 cdk-rsx-macros = { version = "=0.1.0", path = "../cdk-rsx-macros" }
 
 [build-dependencies]
+cdk-rsx-compat = { version = "=0.1.0", path = "../cdk-rsx-compat" }
 sha2 = "0.10"
 
 [target.'cfg(not(target_family = "wasm"))'.dependencies]

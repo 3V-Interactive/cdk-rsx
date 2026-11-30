@@ -2,9 +2,11 @@
 """Host-only integrity/context tests; no compiler, Cargo or server invocation."""
 import hashlib
 import importlib.util
+import io
 import os
 import sys
 from pathlib import Path
+import tarfile
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -14,7 +16,8 @@ sys.path.insert(0, str(SDK_TOOLS))
 
 from compatibility import (ALIASES_FORMAT, INVENTORY_FORMAT, build_context, canonical_bytes,
                            eligible_scope, load_document, load_registry, merge_aliases,
-                           sha256_file, tooling_fingerprint, validate_aliases, validate_inventory)
+                           sha256_file, tooling_fingerprint, validate_aliases, validate_inventory,
+                           verified_sdk_packages)
 
 
 CONTEXT = "c" * 64
@@ -139,6 +142,93 @@ class Integrity(unittest.TestCase):
             (sdk / "crates/macro/src/lib.rs").write_text("production input")
             (sdk / "crates/resolver/src/lib.rs").write_text("changed resolver input")
             self.assertNotEqual(before, tooling_fingerprint([document], sdk)[0])
+
+
+class PackageOwnership(unittest.TestCase):
+    def setUp(self):
+        self.root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.name = "cdk-rsx-owned"
+        self.version = "0.1.0"
+        self.source = "registry+https://github.com/rust-lang/crates.io-index"
+        self.repository = "https://example.test/sdk"
+        self.release = self.root / "vendor" / f"{self.name}-{self.version}"
+        self.archives = self.root / "archives"
+        self.archive = self.archives / f"{self.name}-{self.version}.crate"
+        self.sdk = self.root / "sdk"
+        self.app = self.root / "app"
+        sdk_manifest = self.sdk / "crates" / self.name / "Cargo.toml"
+        for directory in (self.archives, self.release, self.app, sdk_manifest.parent):
+            directory.mkdir(parents=True)
+        contents = b'[package]\nname = "cdk-rsx-owned"\nversion = "0.1.0"\n'
+        self.manifest = self.release / "Cargo.toml"
+        self.manifest.write_bytes(contents)
+        sdk_manifest.write_bytes(contents)
+        with tarfile.open(self.archive, "w:gz") as bundle:
+            member = tarfile.TarInfo(f"{self.archive.stem}/Cargo.toml")
+            member.size = len(contents)
+            bundle.addfile(member, io.BytesIO(contents))
+        self.checksum = sha256_file(self.archive)
+        self.lock = self.app / "Cargo.lock"
+        self.lock.write_text(f'''
+[[package]]
+name = "{self.name}"
+version = "{self.version}"
+source = "{self.source}"
+checksum = "{self.checksum}"
+''')
+        self.package = {"id": "release", "name": self.name, "version": self.version,
+                        "manifest_path": str(self.manifest), "source": self.source,
+                        "repository": self.repository}
+        self.metadata = {"workspace_root": str(self.app), "packages": [self.package],
+                         "resolve": {"nodes": [{"id": "release"}]}}
+        self.tools = {"workspace_members": ["sdk"], "packages": [
+            dict(self.package, id="sdk", source=None, manifest_path=str(sdk_manifest))]}
+
+    def verify(self, *, explicit=True):
+        return verified_sdk_packages(self.metadata, self.tools, self.sdk, self.root / "cargo",
+                                     self.archives if explicit else None)
+
+    def test_exact_registry_owner_and_archive_are_recorded(self):
+        roots, records, inputs = self.verify()
+        self.assertEqual(roots, {str(self.release): f"crates/{self.name}"})
+        self.assertEqual(records[0]["archive"], {
+            "path": str(self.archive), "bytes": self.archive.stat().st_size, "sha256": self.checksum})
+        self.assertEqual(set(inputs), {self.archive, self.manifest})
+        self.assertEqual(self.verify(explicit=False), ({}, [], []))
+        cache = self.root / "cargo/registry/cache/crates.io"
+        cache.mkdir(parents=True)
+        (cache / self.archive.name).write_bytes(self.archive.read_bytes())
+        self.assertEqual(self.verify(explicit=False)[0], roots)
+
+    def test_path_patch_and_foreign_registry_are_ineligible(self):
+        for source in (None, "registry+https://example.test/index"):
+            with self.subTest(source=source):
+                self.package["source"] = source
+                self.assertEqual(self.verify(), ({}, [], []))
+        self.package["source"] = self.source
+        self.package["repository"] = "https://example.test/impostor"
+        self.assertEqual(self.verify(), ({}, [], []))
+
+    def test_archive_and_unpacked_sources_are_verified_separately(self):
+        self.manifest.write_bytes(b"changed source")
+        with self.assertRaisesRegex(ValueError, "source differs from its locked archive"):
+            self.verify()
+        self.archive.write_bytes(b"changed archive")
+        with self.assertRaisesRegex(ValueError, "archive checksum differs"):
+            self.verify()
+        self.archive.unlink()
+        with self.assertRaisesRegex(ValueError, "locked SDK package archive is missing"):
+            self.verify()
+
+    def test_unarchived_sources_and_symlinks_are_rejected(self):
+        extra = self.release / "extra.rs"
+        extra.write_bytes(b"unarchived")
+        with self.assertRaisesRegex(ValueError, "files differ from its locked archive"):
+            self.verify()
+        extra.unlink()
+        extra.symlink_to(self.manifest)
+        with self.assertRaisesRegex(ValueError, "source contains a symlink"):
+            self.verify()
 
 
 class SourcePaths(unittest.TestCase):

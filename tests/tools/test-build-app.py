@@ -244,6 +244,7 @@ class BuildTests(unittest.TestCase):
             "RUSTUP_TOOLCHAIN": "unrelated-global-compiler",
             "CARGO_BUILD_TARGET": "unrelated-global-target",
             "CARGO_PROFILE_RELEASE_LTO": "false", "CARGO_PROFILE_RELEASE_OPT_LEVEL": "0",
+            "CDK_RSX_COMPAT_PACKAGE_ROOTS": '{"unverified":"consumer input"}',
         }
         self.enterContext(patch.object(builder, "SDK", self.sdk))
         self.enterContext(patch.dict(os.environ, self.environment, clear=True))
@@ -261,6 +262,9 @@ class BuildTests(unittest.TestCase):
             return [{"reason": "compiler-artifact", "package_id": self.tool_package["id"],
                      "target": {"name": "cdk-rsx-wasm"}, "executable": self.tool}]
         if arguments[arguments.index("--target") + 1] in builder.WASM_TARGETS:
+            config = Path(arguments[arguments.index("--config") + 1]).read_text()
+            self.assertIn('CDK_RSX_COMPAT_PACKAGE_ROOTS = {value = "{}", force = true}', config)
+            self.assertNotIn("CDK_RSX_COMPAT_PACKAGE_ROOTS", env)
             self.compat_context = env["CDK_RSX_COMPAT_CONTEXT"]
             return [artifact_message(self.app, self.raw_wasm, features=self.wasm_features)]
         return [

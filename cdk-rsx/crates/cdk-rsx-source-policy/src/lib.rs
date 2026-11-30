@@ -1,5 +1,5 @@
 //! Build-host fingerprints of explicit production-source interpretation recipes.
-#![feature(proc_macro_tracked_path, proc_macro_tracked_env)]
+#![feature(proc_macro_tracked_path)]
 
 use cdk_rsx_compat as compatibility;
 use proc_macro::{Span, TokenStream};
@@ -8,7 +8,7 @@ use sha2::{Digest, Sha256};
 use std::{fs, path::Path};
 use syn::{Item, Meta, Token, parse::Parser, punctuated::Punctuated, visit_mut::VisitMut};
 
-const DOMAIN: &[u8] = b"cdk-rsx-production-source-policy-v2\0";
+const DOMAIN: &[u8] = b"cdk-rsx-production-source-policy-v3\0";
 const MANIFEST: &str = include_str!("../Cargo.toml");
 
 /// Hash the caller's production source, or explicit files relative to it.
@@ -38,9 +38,7 @@ pub fn source_policy(arguments: TokenStream) -> TokenStream {
                 ));
             }
         }
-        emit_policy(Some((&caller, &names)), |producer| {
-            Ok(source_digest(producer, inputs))
-        })
+        emit_policy(Some((&caller, &names)), source_digest(inputs))
     })();
     finish(result)
 }
@@ -49,79 +47,49 @@ pub fn source_policy(arguments: TokenStream) -> TokenStream {
 /// No declaration result or token stream is a resolver lookup key.
 #[proc_macro]
 pub fn declaration_policy(arguments: TokenStream) -> TokenStream {
-    let source = arguments.to_string();
-    finish(emit_policy(None, |producer| {
-        Ok(declaration_digest(producer, production(&source)?))
-    }))
+    finish(
+        production(&arguments.to_string())
+            .and_then(|tokens| emit_policy(None, declaration_digest(tokens))),
+    )
 }
 
-fn emit_policy(
-    source: Option<(&Path, &[String])>,
-    hash_leaf: impl FnOnce([u8; 32]) -> Result<[u8; 32], String>,
-) -> Result<Emission, String> {
-    let resolver = resolver()?;
+fn emit_policy(source: Option<(&Path, &[String])>, raw_leaf: [u8; 32]) -> Result<Emission, String> {
+    let (resolver, packages) = compatibility::proc_macro_inputs()?;
     let raw_producer = producer()?;
-    let sdk = checkout_sdk_root(Path::new(env!("CARGO_MANIFEST_DIR")), MANIFEST);
-    let producer = producer_identity(&resolver, raw_producer, sdk.is_some());
+    let package = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let sdk = compatibility::checkout_sdk_root(package, MANIFEST);
+    let producer = producer_identity(
+        &resolver,
+        raw_producer,
+        sdk.is_some() || packages.owns(package),
+    );
     let mut records = vec![resolver.record(compatibility::PRODUCER_SCOPE, raw_producer, producer)];
     let scope = match (sdk, source) {
         (Some(root), Some((caller, names))) => compatibility::sdk_scope(root, caller, names)?,
+        (None, Some((caller, names))) => match compatibility::tracked_env("CARGO_MANIFEST_DIR")? {
+            Some(package) => packages.source_scope(Path::new(&package), caller, names)?,
+            None => None,
+        },
         _ => None,
     };
-    let value = if let Some(scope) = scope {
-        // SDK source leaves require their own qualification of the raw producer and files.
-        let raw = hash_leaf(raw_producer)?;
-        let identity = resolver.resolve(&scope, raw);
-        records.push(resolver.record(&scope, raw, identity));
+    let leaf = if let Some(scope) = scope {
+        let identity = resolver.resolve(&scope, raw_leaf);
+        records.push(resolver.record(&scope, raw_leaf, identity));
         identity
     } else {
-        // For declarations and application files, only the producer can be qualified.
-        hash_leaf(producer)?
+        raw_leaf
     };
+    let value = bind_producer(producer, leaf);
     Ok(Emission { value, records })
 }
 
-fn checkout_sdk_root<'a>(package: &'a Path, manifest: &str) -> Option<&'a Path> {
-    let crates = package.parent()?;
-    // Cargo normalizes an archive manifest's workspace-inherited version.
-    // Standalone packages have no checkout hierarchy that proves SDK scope.
-    if crates.file_name()? != "crates"
-        || !manifest
-            .lines()
-            .any(|line| line.trim() == "version.workspace = true")
-    {
-        return None;
-    }
-    crates.parent()
-}
-
-fn producer_identity(
-    resolver: &compatibility::Resolver,
-    raw: [u8; 32],
-    checkout: bool,
-) -> [u8; 32] {
-    if checkout {
+fn producer_identity(resolver: &compatibility::Resolver, raw: [u8; 32], owned: bool) -> [u8; 32] {
+    if owned {
         resolver.resolve(compatibility::PRODUCER_SCOPE, raw)
     } else {
-        // SDK leaves from a package may be indistinguishable from application
-        // callers. Applying a producer alias here could qualify both at once.
+        // Without package ownership, keep the producer and source raw.
         raw
     }
-}
-fn tracked_env(name: &str) -> Result<Option<String>, String> {
-    match proc_macro::tracked::env_var(name) {
-        Ok(value) => Ok(Some(value)),
-        Err(std::env::VarError::NotPresent) => Ok(None),
-        Err(error) => Err(format!("compatibility environment {name}: {error}")),
-    }
-}
-fn resolver() -> Result<compatibility::Resolver, String> {
-    let context = tracked_env(compatibility::CONTEXT_ENV)?;
-    let aliases = tracked_env(compatibility::ALIASES_ENV)?;
-    if let Some(path) = &aliases {
-        proc_macro::tracked::path(Path::new(path));
-    }
-    compatibility::Resolver::load(context.as_deref(), aliases.as_deref().map(Path::new))
 }
 fn producer() -> Result<[u8; 32], String> {
     Ok(digest(vec![
@@ -141,11 +109,8 @@ fn producer() -> Result<[u8; 32], String> {
         ),
     ]))
 }
-fn source_digest(producer: [u8; 32], inputs: Vec<(String, Vec<u8>)>) -> [u8; 32] {
-    let mut framed = vec![
-        ("kind".to_owned(), b"source".to_vec()),
-        ("producer".to_owned(), producer.to_vec()),
-    ];
+fn source_digest(inputs: Vec<(String, Vec<u8>)>) -> [u8; 32] {
+    let mut framed = vec![("kind".to_owned(), b"source".to_vec())];
     framed.extend(
         inputs
             .into_iter()
@@ -153,11 +118,17 @@ fn source_digest(producer: [u8; 32], inputs: Vec<(String, Vec<u8>)>) -> [u8; 32]
     );
     digest(framed)
 }
-fn declaration_digest(producer: [u8; 32], tokens: Vec<u8>) -> [u8; 32] {
+fn declaration_digest(tokens: Vec<u8>) -> [u8; 32] {
     digest(vec![
         ("kind".to_owned(), b"declaration".to_vec()),
-        ("producer".to_owned(), producer.to_vec()),
         ("tokens".to_owned(), tokens),
+    ])
+}
+fn bind_producer(producer: [u8; 32], leaf: [u8; 32]) -> [u8; 32] {
+    digest(vec![
+        ("kind".to_owned(), b"bound-leaf".to_vec()),
+        ("producer".to_owned(), producer.to_vec()),
+        ("leaf".to_owned(), leaf.to_vec()),
     ])
 }
 struct Emission {
@@ -167,14 +138,11 @@ struct Emission {
 impl Emission {
     fn expression(self) -> proc_macro2::TokenStream {
         let values = self.value.iter();
-        let records = self.records.concat();
-        let len = records.len();
-        let bytes = syn::LitByteStr::new(records.as_bytes(), proc_macro2::Span::call_site());
+        let records: proc_macro2::TokenStream = compatibility::wasm_record(&self.records.concat())
+            .parse()
+            .expect("source policy record tokens");
         quote!({
-            #[cfg(target_family = "wasm")]
-            #[used(compiler)]
-            #[unsafe(link_section = "icp:private cdk-rsx-compatibility")]
-            static __CDK_RSX_COMPATIBILITY: [u8; #len] = *#bytes;
+            #records
             [#(#values),*]
         })
     }
@@ -346,15 +314,15 @@ mod tests {
         let workspace = "version.workspace = true";
         let packaged = r#"version = "0.1.0""#;
         assert_eq!(
-            checkout_sdk_root(&checkout.join("crates/policy"), workspace),
+            compatibility::checkout_sdk_root(&checkout.join("crates/policy"), workspace),
             Some(checkout)
         );
         assert_eq!(
-            checkout_sdk_root(&checkout.join("crates/policy"), packaged),
+            compatibility::checkout_sdk_root(&checkout.join("crates/policy"), packaged),
             None
         );
         assert_eq!(
-            checkout_sdk_root(&checkout.join("packages/policy"), workspace),
+            compatibility::checkout_sdk_root(&checkout.join("packages/policy"), workspace),
             None
         );
     }
@@ -379,22 +347,23 @@ mod tests {
         // Same-width scalars can have the same physical classification; the
         // untouched owner tokens must still keep their interpretation distinct.
         assert_ne!(
-            declaration_digest(effective, unsigned.clone()),
-            declaration_digest(effective, signed.clone())
+            bind_producer(effective, declaration_digest(unsigned.clone())),
+            bind_producer(effective, declaration_digest(signed.clone()))
         );
         assert_eq!(
-            declaration_digest(effective, unsigned.clone()),
-            declaration_digest(identity, unsigned.clone())
+            bind_producer(effective, declaration_digest(unsigned.clone())),
+            bind_producer(identity, declaration_digest(unsigned.clone()))
         );
         assert_ne!(
-            source_digest(effective, vec![("source".to_owned(), unsigned.clone())]),
-            source_digest(effective, vec![("source".to_owned(), signed)])
+            source_digest(vec![("source".to_owned(), unsigned.clone())]),
+            source_digest(vec![("source".to_owned(), signed)])
         );
-        // SDK raw leaves retain the raw producer, even when that producer has
-        // an effective class: changed actual source needs its own exact entry.
-        let raw_leaf = source_digest(raw, vec![("lib.rs".to_owned(), unsigned.clone())]);
-        let old_leaf = source_digest(identity, vec![("lib.rs".to_owned(), unsigned)]);
-        assert_ne!(raw_leaf, old_leaf);
+        // Producer and actual source require independent exact entries.
+        let raw_leaf = source_digest(vec![("lib.rs".to_owned(), unsigned)]);
+        assert_ne!(
+            bind_producer(raw, raw_leaf),
+            bind_producer(effective, raw_leaf)
+        );
         assert_eq!(
             resolver.resolve("sdk/crates/example/src/lib.rs:lib.rs", raw_leaf),
             raw_leaf
@@ -406,15 +375,9 @@ mod tests {
         let path =
             std::env::temp_dir().join(format!("cdk-rsx-policy-source-{}.rs", std::process::id()));
         fs::write(&path, "struct Data(u64);").unwrap();
-        let first = source_digest(
-            [7; 32],
-            vec![("source".to_owned(), read_source(&path).unwrap())],
-        );
+        let first = source_digest(vec![("source".to_owned(), read_source(&path).unwrap())]);
         fs::write(&path, "struct Data(i64);").unwrap();
-        let second = source_digest(
-            [7; 32],
-            vec![("source".to_owned(), read_source(&path).unwrap())],
-        );
+        let second = source_digest(vec![("source".to_owned(), read_source(&path).unwrap())]);
         assert_ne!(first, second);
         fs::remove_file(path).unwrap();
         let path = std::env::temp_dir().join(format!(

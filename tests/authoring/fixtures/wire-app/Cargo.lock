@@ -26,6 +26,7 @@ dependencies = [
  "cdk-rsx-macros",
  "cdk-rsx-page-profile",
  "cdk-rsx-platform",
+ "cdk-rsx-source-policy",
  "cdk-rsx-sys",
  "cdk-rsx-timers",
  "cdk-rsx-tripwire",
@@ -43,6 +44,7 @@ dependencies = [
 name = "cdk-rsx-compat"
 version = "0.1.0"
 dependencies = [
+ "cdk-rsx-const-sha256",
  "serde",
  "serde_json",
 ]
@@ -131,6 +133,7 @@ dependencies = [
 name = "cdk-rsx-wire"
 version = "0.1.0"
 dependencies = [
+ "cdk-rsx-compat",
  "cdk-rsx-macros",
  "ic-wire",
  "ic_principal",
