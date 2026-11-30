@@ -124,6 +124,14 @@ Minima cursor retention, mixed-engine conversion, pending Takt definitions,
 Rechain projections and standalone Reactor delivery.
 [Wave 6 results and package identities](wave-6/overview.md)
 
+## Wave 7 packaged SDK application trials
+
+All twelve fresh apps recorded passing installed results from one verified
+61-archive stage and packaged skills. Eight rehearsed populated KEEP. The
+wave repeated the public PocketIC idle timeout and frozen-artifact loader
+friction, and isolated a DDSketch constructor documentation error.
+[Wave 7 results and findings](wave-7/overview.md)
+
 ## Source baseline
 
 Inspected 28 November 2026 at unified repository commit
