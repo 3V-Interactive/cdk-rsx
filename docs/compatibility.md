@@ -26,7 +26,8 @@ It looks in Cargo's registry cache by default. For a directory source
 replacement such as a staged release, add
 `--compatibility-package-archives /path/to/crate-archives` to both the
 baseline and successor builds, including the candidate command in the
-qualification suite. Keep these inputs available at their recorded paths
+qualification suite. Use physical copies of the selected package directories
+in the replacement tree. Keep these inputs available at their recorded paths
 for evidence checks. Without verified archives, the packaged implementation's
 recipes retain raw identities. An older baseline that lacks those scopes
 cannot use a proposed alias for them.
@@ -88,24 +89,29 @@ Exit `2` means an artifact receipt or one of its outputs failed validation.
 
 ## Compare, test, approve
 
+The [packaged qualification example](../tests/canisters/engine-composition-probe/README.md#rehearse-a-packaged-sdk-upgrade)
+shows how to retain both locked source trees, build the controls, and run the
+native and installed gates from two extracted release bundles. The example
+stops after verifying provisional evidence.
+
 Build the frozen baseline and unqualified candidate with the
 [canonical builder](building.md), retaining separate output directories and
 source trees. Both artifacts must contain the compiler-emitted policy inventory;
 do not invent inventories for older Wasm or rebuild the baseline through the
-candidate SDK. From the repository root, use
-[qualify-compat.py](../cdk-rsx/tools/qualify-compat.py):
+candidate SDK. Use the [qualifier](../cdk-rsx/tools/qualify-compat.py) from the
+candidate bundle.
 
 ```sh
-python3 cdk-rsx/tools/qualify-compat.py plan \
+python3 "$sdk/tools/qualify-compat.py" plan \
   --baseline /build/old/app.manifest.json \
   --candidate /build/new/app.manifest.json --output /build/plan
 
-python3 cdk-rsx/tools/qualify-compat.py run \
+python3 "$sdk/tools/qualify-compat.py" run \
   --plan /build/plan/plan.json --suite /build/suite.json --output /build/run
 
-python3 cdk-rsx/tools/qualify-compat.py approve \
+python3 "$sdk/tools/qualify-compat.py" approve \
   --qualification /build/run/qualification.json --review /build/review.json \
-  --registry cdk-rsx/compatibility/approved.json
+  --registry "$sdk/compatibility/approved.json"
 ```
 
 `plan` verifies completed artifact receipts and proposes exact scoped aliases.

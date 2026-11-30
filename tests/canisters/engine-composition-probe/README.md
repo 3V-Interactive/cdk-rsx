@@ -20,6 +20,75 @@ populated same-artifact KEEP, rejected owner-contract upgrade and another KEEP
 followed by fresh writes. `trap-upgrade` additionally mutates both owners after
 app save during admitted restoration and traps, testing late rollback.
 
+## Rehearse a packaged SDK upgrade
+
+Use two extracted SDK tools bundles with their matching package sets. Choose
+the same probe source in both bundles. The example keeps populated Minima
+and Hylix owners while testing the proposed SDK identities through the real
+qualifier. The resulting evidence is provisional.
+
+Set `baseline_sdk` and `candidate_sdk` to the absolute bundle paths. Prepare
+private copies of the app and fetch both locked input sets into one Cargo
+home. Set `POCKET_IC_BIN` to the executable from the candidate bundle's
+[pinned PocketIC setup](../../../cdk-rsx/crates/cdk-rsx/docs/consumer.md#try-the-generated-client-locally).
+Keep the prepared app, SDK, archive, and host
+directories available through the replay and evidence verification.
+
+```sh
+baseline_sdk=/absolute/path/to/baseline-sdk
+candidate_sdk=/absolute/path/to/candidate-sdk
+work=$(mktemp -d)
+mkdir "$work/tmp"
+export CARGO_HOME="$work/cargo-home" CARGO_TARGET_DIR="$work/prep-target" TMPDIR="$work/tmp"
+
+prepare_probe() {
+  local sdk="$1" app="$2"
+  cp -R "$sdk/examples/engine-composition-probe" "$app"
+  bash "$sdk/tools/wasm-retain/setup.sh"
+  (
+    source "$sdk/tools/env.sh"
+    cargo generate-lockfile --manifest-path "$app/Cargo.toml"
+    cargo fetch --manifest-path "$app/Cargo.toml" --locked
+    cargo fetch --manifest-path "$sdk/Cargo.toml" --locked
+  )
+}
+
+prepare_probe "$baseline_sdk" "$work/baseline-app"
+prepare_probe "$candidate_sdk" "$work/candidate-app"
+host="$work/host"
+cp -R "$candidate_sdk/tools/pocketic-quickstart" "$host"
+npm ci --ignore-scripts --prefix "$host"
+
+python3 "$host/compatibility-suite.py" \
+  --baseline-sdk "$baseline_sdk" --candidate-sdk "$candidate_sdk" \
+  --baseline-app "$work/baseline-app" --candidate-app "$work/candidate-app" \
+  --pocket-ic "$POCKET_IC_BIN" --output "$work/qualification"
+```
+
+For local release stages, point the Cargo directory source replacement at a
+physical vendor tree containing both package sets, then resolve and fetch
+from it. Add `--baseline-archives` and `--candidate-archives` with the original
+`.crate` directories for the respective stages. The builder verifies each
+selected package tree against its locked archive. The example takes staged
+inputs from the release producer and uses the same commands for a locally
+staged version-only pair.
+
+The script builds both unqualified images in separate app roots. It saves the
+qualifier plan, then builds layout, meaning, and restore controls at the
+candidate's original build path while preserving separate exact source copies.
+It restores the ordinary candidate source before `run` rebuilds the candidate
+with the proposed aliases. The native gates test both recorded source trees.
+The installed gate exercises populated forward and reverse KEEP, fresh writes,
+and all four refusals. Each refused image works on fresh install. The layout
+control grows the retained record. The meaning control keeps its size and
+changes how the revision is stored and interpreted. `suite.json` records the
+commands and inputs, and
+`qualification/qualification.json` contains the verified evidence inside the
+chosen output directory. See the [qualification guide](../../../docs/compatibility.md#compare-test-approve)
+for adapting the suite to an app and reviewing the evidence.
+
+## Run the checkout lifecycle probes
+
 Build all companions from the same frozen source, target, debug mode and pinned
 environment using the canonical SDK builder and the fixture workspace's
 committed lockfile. From the factory root, with an exclusive `CARGO_TARGET_DIR`

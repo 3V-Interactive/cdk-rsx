@@ -4,14 +4,15 @@ import {pathToFileURL} from 'node:url';
 import {verifyBuild} from './verify-build.mjs';
 
 /** Load the original generated bindings and constructor from one prepared image. */
-export async function loadGeneratedArtifact(path, {requireCompletion = false, frozenApp} = {}) {
+export async function loadGeneratedArtifact(path, {requireCompletion = false, frozenApp,
+  target = 'wasm64-unknown-unknown'} = {}) {
   const stem = resolve(path);
   const manifestPath = stem + '.manifest.json';
   const suffixes = ['.wasm', '.wire.json', '.wire.ts', '.wire.runtime.mjs', '.wire.codec.mjs'];
   const {manifest, filesChecked, manifestSha256, outputs} = await verifyBuild(manifestPath,
     suffixes.map(suffix => stem + suffix), {requireCompletion, frozenApp});
   assert.equal(manifest.format, 'cdk-rsx-typed-root-artifacts-v1');
-  assert.equal(manifest.canonicalBuild.target, 'wasm64-unknown-unknown');
+  assert.equal(manifest.canonicalBuild.target, target);
   assert.equal(manifest.sourceUnchangedDuringBuild, true);
   const hashes = Object.fromEntries(suffixes.map(suffix => [suffix, outputs.get(stem + suffix).sha256]));
   assert.equal(hashes['.wasm'], manifest.wasmSha256);

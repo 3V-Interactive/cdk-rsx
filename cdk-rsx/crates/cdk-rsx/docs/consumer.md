@@ -136,13 +136,14 @@ checks.
 
 | Directory in the tools bundle | What it exercises |
 | --- | --- |
-| `examples/quickstart` | Nyxus scoped access, a non-unit Wire constructor, and original-client KEEP. |
+| `examples/quickstart` | Nyxus scoped access, a non-unit Wire constructor, and original-client KEEP. The Wire evolution variants exercise old clients against populated replies. |
 | `examples/hylix-quickstart` | One stable-memory provider, a private Hylix owner, and reopening retained state during KEEP. |
-| `examples/rrt-chat` | A typed root, shared Reactor scheduler, Rechain reducers, generated Takt workflow, and drained KEEP. |
-| `examples/ashroot-mixed` | Hylix and Minima tables sharing one stable-memory provider, foreign-key policies, and KEEP. Build with `--features mixed`. |
+| `examples/rrt-chat` | A shared Reactor scheduler, Rechain reducers, and a generated Takt workflow. Rehearse drained KEEP or keep an accepted reply with `addressed-keep` variants. |
+| `examples/ashroot-mixed` | Hylix and Minima tables sharing one stable-memory provider. Rehearse same-image KEEP, Reindex, and Recode. Start with `--features mixed`. |
 | `examples/reactor-peer` | Two canisters exchanging deliveries through standalone Reactor and rehearsing drained KEEP. |
 | `examples/takt-pending` | A generated workflow retaining pending work through KEEP. Build V2 with `--features revision2`. |
 | `examples/rechain-archive-reader` | Certified history, a durable archive reader checkpoint, and an old client reading mixed history. Build V2 with `--features evolution-v2`. |
+| `examples/engine-composition-probe` | Run the package-scoped KEEP qualifier with two SDK releases, native invariants, installed checks, and rollback controls. |
 
 ## Install skills in the application
 

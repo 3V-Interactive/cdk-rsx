@@ -32,3 +32,34 @@ Import `get` from the generated `.wire.ts` to read the initial score. Send
 `get.decodeResponse`. The result is `{ some: 23 }`. The installed runner
 checks this row at install, after populating the map, and after KEEP.
 [Generated-client runner](../../pocketic/packaged-quickstart.mjs)
+
+## Rehearse Wire evolution with the original client
+
+Use `example=quickstart` and follow the [release build and host setup](../../../cdk-rsx/crates/cdk-rsx/docs/consumer.md)
+to set `sdk`, `run`, `host`, and `POCKET_IC_BIN`. Build three variants from
+that same copied app. Keep each image with its original generated bindings.
+
+```sh
+for variant in wire-evolution wire-evolution-v2 wire-evolution-breaking
+do
+  python3 "$sdk/tools/build-app.py" --manifest-path "$run/app/Cargo.toml" \
+    --features "$variant" --name "$variant" --out-dir "$run/artifacts" \
+    --offline --locked >"$run/$variant.log" 2>&1
+done
+node "$host/wire-evolution.mjs" \
+  "$run/artifacts/wire-evolution" "$run/artifacts/wire-evolution-v2" \
+  "$run/artifacts/wire-evolution-breaking" "$POCKET_IC_BIN" "$run/wire-result"
+```
+
+The runner installs and populates V1 twice. Compatible V2 makes `overwrite`
+optional, so the original writer still works. V2 sends labels in the nested
+page rows only when the caller requests them. An ordinary V1 query receives
+the exact bytes it received before KEEP.
+
+The breaking variant passes its own metadata check and KEEP. Its required
+`overwrite` tag rejects the original writer. Its optional label also fits a
+short reply and exceeds the original client's 128-byte cap on a full page.
+These small caps make the failure observable with eight scores. Use the SDK
+defaults for ordinary endpoints and rehearse with your own full populations.
+[Versioned methods](src/wire_example.rs) ·
+[Wire evolution guide](../../../cdk-rsx/crates/cdk-rsx-wire/docs/evolution.md)

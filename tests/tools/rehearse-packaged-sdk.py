@@ -30,7 +30,8 @@ HOST_FILES = ("package.json", "package-lock.json", "consumer-pocketic.json", "pa
               "generated-artifact.mjs", "session.mjs", "strict-tick.mjs", "verify-build.mjs",
               "hylix-quickstart/run.mjs", "rrt-chat/run.mjs", "packaged-probes.mjs",
               "dispatch/pause-lifecycle.mjs", "rechain-archive-reader.mjs", "rechain-evolution.mjs",
-              "rechain-verification.mjs")
+              "rechain-verification.mjs", "wire-evolution.mjs", "compatibility-suite.py",
+              "compatibility-native.py", "compatibility-lifecycle.mjs")
 CREATION_SKILL = Path("skills/cdk-rsx-app-create")
 CRATES_IO = "registry+https://github.com/rust-lang/crates.io-index"
 
