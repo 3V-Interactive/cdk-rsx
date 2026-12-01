@@ -78,9 +78,27 @@ class SdkCitationScope(unittest.TestCase):
         self.assertIn(ROOT / 'docs/building.md', checker.current_paths())
         self.assertIn(ROOT / 'cdk-rsx/AGENTS.md', checker.current_paths())
 
+    def test_checkout_under_tmp_still_checks_authored_guides(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary) / 'tmp' / 'checkout'
+            guide = root / 'docs/guide.md'
+            guide.parent.mkdir(parents=True)
+            guide.touch()
+            with patch.object(checker, 'ROOT', root):
+                self.assertIn(guide, checker.current_paths())
+
     def test_qualification_note_keeps_its_available_exact_source(self):
         self.assertFalse(self.rejected('verification/docs/workstreams/minima-batch7.md',
             self.source('409a7176096c06c2dd9b7e491e8dc630951e83b4')))
+
+    def test_missing_original_uses_reviewed_publication_revision_for_same_path(self):
+        original = '409a7176096c06c2dd9b7e491e8dc630951e83b4'
+        published = '66cf55e42ea23810546c5361c10dd5168f833728'
+        results = [subprocess.CompletedProcess([], status) for status in (1, 0)]
+        with patch.object(checker.subprocess, 'run', side_effect=results) as git:
+            self.assertFalse(self.rejected('verification/docs/workstreams/minima-batch7.md', self.source(original)))
+        self.assertEqual([call.args[0][-1] for call in git.call_args_list],
+                         [f'{original}:docs/README.md', f'{published}:docs/README.md'])
 
     def test_historical_citation_still_rejects_mutable_or_missing_source(self):
         report = 'verification/docs/workstreams/minima-batch7.md'

@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://raw.githubusercontent.com/Neutrinomic/takt/main/generator/schema/workflow-v1.schema.json",
+  "$id": "https://raw.githubusercontent.com/3V-Interactive/cdk-rsx/main/cdk-rsx/crates/cdk-rsx-takt-generator/schema/workflow-v1.schema.json",
   "title": "Takt workflow document, format 1",
   "type": "object",
   "properties": {

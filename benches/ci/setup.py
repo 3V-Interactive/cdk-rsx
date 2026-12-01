@@ -5,6 +5,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import re
 import subprocess
 
 CONFIG = json.loads(Path(__file__).with_name("config.json").read_text())
@@ -35,8 +36,13 @@ def main():
         if args.output.exists():
             candidate = args.output
         else:
-            subprocess.run(["gh", "release", "download", "benchmark-runtime-6a9a75ad", "--repo",
-                            "Neutrinomic/cdk-rsx-harness", "--pattern", "pocket-ic", "--output", str(temporary)], check=True)
+            repository = CONFIG["repository"]
+            prefix = f"https://github.com/{repository}/releases/download/"
+            asset = re.fullmatch(re.escape(prefix) + r"([A-Za-z0-9][A-Za-z0-9._-]*)/pocket-ic", CONFIG["pocketIcUrl"])
+            if not asset:
+                raise ValueError("Invalid benchmark server release URL")
+            subprocess.run(["gh", "release", "download", asset[1], "--repo", repository,
+                            "--pattern", "pocket-ic", "--output", str(temporary)], check=True)
             candidate = temporary
         if not candidate.is_file() or candidate.stat().st_size > 500_000_000:
             raise ValueError("Benchmark server download exceeds size bound")

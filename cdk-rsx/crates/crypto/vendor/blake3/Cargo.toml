@@ -28,7 +28,7 @@ description = "the BLAKE3 hash function"
 documentation = "https://docs.rs/cdk-rsx-crypto-blake3"
 readme = "README.md"
 license = "CC0-1.0 OR Apache-2.0 OR Apache-2.0 WITH LLVM-exception"
-repository = "https://github.com/Neutrinomic/cdk-rsx-harness"
+repository = "https://github.com/3V-Interactive/cdk-rsx"
 
 [package.metadata.docs.rs]
 features = [

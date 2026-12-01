@@ -36,7 +36,8 @@ def compare(before, after, *, allow_new=False):
 
 def summarize(artifacts, base, tested, run_url, *, pr_head=None, suites=None, allow_new=False):
     """Regenerate Markdown from bounded JSON; never publish artifact Markdown."""
-    if not re.fullmatch(r"https://github\.com/Neutrinomic/cdk-rsx-harness/actions/runs/[0-9]+", run_url):
+    run_prefix = f"https://github.com/{CONFIG['repository']}/actions/runs/"
+    if not re.fullmatch(re.escape(run_prefix) + r"[0-9]+", run_url):
         raise ValueError("Unsafe workflow run link")
     artifacts = Path(artifacts)
     common = list(artifacts.rglob("results.json")) if artifacts.exists() else []

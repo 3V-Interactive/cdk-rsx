@@ -1,7 +1,8 @@
 {
   "schema": "newstack-pr-bench-plan-v1",
+  "repository": "3V-Interactive/cdk-rsx",
   "pocketIcSha256": "6a9a75ad9b4551d2b0f4a0d954ffb8bd5bbd0ebc44ac00290679b06ad0b2f8e6",
-  "pocketIcUrl": "https://github.com/Neutrinomic/cdk-rsx-harness/releases/download/benchmark-runtime-6a9a75ad/pocket-ic",
+  "pocketIcUrl": "https://github.com/3V-Interactive/cdk-rsx/releases/download/benchmark-runtime-6a9a75ad/pocket-ic",
   "instructionWarningPercent": 3,
   "capacityWarningPercent": 5,
   "latencyWarningPercent": 5,

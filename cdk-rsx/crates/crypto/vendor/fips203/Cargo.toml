@@ -49,7 +49,7 @@ categories = [
     "no-std",
 ]
 license = "MIT OR Apache-2.0"
-repository = "https://github.com/Neutrinomic/cdk-rsx-harness"
+repository = "https://github.com/3V-Interactive/cdk-rsx"
 
 [features]
 default = [

@@ -17,7 +17,7 @@ def module(name):
 
 report, runner, comment = module("report"), module("run"), module("comment")
 BASE, HEAD, HASH = "a" * 40, "b" * 40, "c" * 64
-URL = "https://github.com/Neutrinomic/cdk-rsx-harness/actions/runs/123"
+URL = "https://github.com/3V-Interactive/cdk-rsx/actions/runs/123"
 
 
 def sample(commit=BASE, instruction="100", work=HASH):

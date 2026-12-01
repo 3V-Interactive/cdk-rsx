@@ -28,3 +28,7 @@ test vectors belong with their benchmarks or tests.
 Historical reports retain their recorded revisions, paths and hashes. Those
 identities do not imply that raw files or original checkouts are still available.
 Reproduce measurements with fresh runs rather than reinterpreting old receipts.
+
+To inspect a cited SDK file in a public checkout, look up the original commit's
+published counterpart and use the same path with `git show`. The two reviewed
+commit mappings are recorded in the [documentation checker](../tools/check-docs.py).

@@ -47,7 +47,7 @@ categories = [
     "no-std",
 ]
 license = "BSD-3-Clause"
-repository = "https://github.com/Neutrinomic/cdk-rsx-harness"
+repository = "https://github.com/3V-Interactive/cdk-rsx"
 
 [package.metadata.docs.rs]
 features = [

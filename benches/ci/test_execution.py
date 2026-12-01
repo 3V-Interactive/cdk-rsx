@@ -231,7 +231,7 @@ class BaselineExecution(unittest.TestCase):
         self.root = Path(self.temporary.name)
         self.output = self.root / "output"
         self.output.mkdir()
-        self.args = argparse.Namespace(compare_base=BASE, history="github", repository="Neutrinomic/cdk-rsx-harness",
+        self.args = argparse.Namespace(compare_base=BASE, history="github", repository=runner.CONFIG["repository"],
             suite="heavy16", build_jobs=2, cargo_home=self.root / "cargo", target_dir=self.root / "target",
             clang=None, clang_resource_dir=None)
         self.report = payload()
@@ -470,11 +470,13 @@ class SnapshotEnvironment(unittest.TestCase):
         def launch(command, *, check, env=None):
             launched.append((command[0], os.environ if env is None else env))
             if command[0] == "gh":
+                self.assertEqual(command[1:8], ["release", "download", "benchmark-runtime-6a9a75ad", "--repo",
+                                                "3V-Interactive/cdk-rsx", "--pattern", "pocket-ic"])
                 Path(command[command.index("--output") + 1]).write_bytes(fixture)
 
         with patch.object(sys, "argv", ["setup", "--output", str(output)]), \
              patch.dict(os.environ, {"GH_TOKEN": "fixture-token", "GITHUB_TOKEN": "fixture-token"}), \
-             patch.object(installer, "CONFIG", {"pocketIcSha256": digest}), \
+             patch.dict(installer.CONFIG, {"pocketIcSha256": digest}), \
              patch.object(installer.subprocess, "run", side_effect=launch):
             installer.main()
             self.assertEqual(os.environ["GH_TOKEN"], "fixture-token")

@@ -10,7 +10,7 @@ import urllib.parse
 import urllib.request
 
 MARKER = "<!-- newstack-benchmark-summary -->"
-REPOSITORY = "Neutrinomic/cdk-rsx-harness"
+REPOSITORY = json.loads(Path(__file__).with_name("config.json").read_text())["repository"]
 HEX40 = re.compile(r"[0-9a-f]{40}")
 REFRESH_TITLE = re.compile(r"Checks PR #([1-9][0-9]{0,9}) base ([0-9a-f]{40}) head ([0-9a-f]{40})")
 

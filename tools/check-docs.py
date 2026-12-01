@@ -10,6 +10,11 @@ from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 HISTORICAL_SDK_REPOSITORY = "https://github.com/Neutrinomic/cdk-rsx"
+# Published counterparts for the cited paths verified during the history rewrite.
+HISTORICAL_SDK_PUBLICATION_REVISIONS = {
+    "409a7176096c06c2dd9b7e491e8dc630951e83b4": "66cf55e42ea23810546c5361c10dd5168f833728",
+    "16bbcc1f2f4a312631cad3ce74c6b2f044d09cd3": "c94343e76305ec64d93a3d9c9466ebf0c48d6994",
+}
 RESEARCH_ENTRIES = (
     "research/README.md",
     "research/experiments/README.md",
@@ -29,7 +34,7 @@ RESEARCH_ENTRIES = (
 def maintained_markdown(directory):
     """Check authored guides, preserving frozen vendored documentation as source."""
     return (path for path in directory.rglob("*.md")
-            if not {"vendor", "tmp", "target", "node_modules", ".rustup"} & set(path.parts)
+            if not {"vendor", "tmp", "target", "node_modules", ".rustup"} & set(path.relative_to(ROOT).parts)
             and not path.name.startswith("UPSTREAM-")
             and not path.is_relative_to(ROOT / "benches/rrt/controls/motoko/takt-fourcans"))
 
@@ -86,10 +91,15 @@ def check_sdk_citations(paths, engine):
             if target.startswith(prefixes):
                 parts = urlsplit(target).path.split("/", 5)
                 if historical(path) and len(parts) == 6 and re.fullmatch(r'[0-9a-f]{40}', parts[4]):
-                    found = subprocess.run(['git', '-C', str(ROOT), 'cat-file', '-e',
-                        parts[4] + ':' + unquote(parts[5])], stdout=subprocess.DEVNULL,
-                        stderr=subprocess.DEVNULL)
-                    if found.returncode:
+                    original = parts[4]
+                    source_path = unquote(parts[5])
+                    published = HISTORICAL_SDK_PUBLICATION_REVISIONS.get(original)
+                    revisions = (original, published) if published else (original,)
+                    found = any(subprocess.run(
+                        ['git', '-C', str(ROOT), 'cat-file', '-e', f'{revision}:{source_path}'],
+                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                    ).returncode == 0 for revision in revisions)
+                    if not found:
                         failures.append(f"{label}: missing historical SDK source {target}")
                 elif historical(path):
                     failures.append(f"{label}: historical SDK target must use an exact commit: {target}")

@@ -418,7 +418,7 @@ def argument_parser():
     parser.add_argument("--target-dir", type=Path, help="Exclusively owned warm Cargo target")
     parser.add_argument("--compare-base", help="Exact baseline commit; require a valid comparison")
     parser.add_argument("--history", choices=("github", "local", "none"), default="github")
-    parser.add_argument("--repository", default=os.environ.get("GITHUB_REPOSITORY", "Neutrinomic/cdk-rsx-harness"))
+    parser.add_argument("--repository", default=os.environ.get("GITHUB_REPOSITORY", CONFIG["repository"]))
     parser.add_argument("--clang", default=os.environ.get("NEWSTACK_CLANG"), help="Explicit crypto C compiler (no installation)")
     parser.add_argument("--clang-resource-dir", default=os.environ.get("NEWSTACK_CLANG_RESOURCE_DIR"), help="Explicit crypto Clang resource headers")
     return parser

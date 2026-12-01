@@ -74,7 +74,7 @@ own child directory.
 ## Runtime and trust boundary
 
 CI downloads the qualified PocketIC executable from the
-[benchmark runtime release](https://github.com/Neutrinomic/cdk-rsx-harness/releases/tag/benchmark-runtime-6a9a75ad).
+[benchmark runtime release](https://github.com/3V-Interactive/cdk-rsx/releases/tag/benchmark-runtime-6a9a75ad).
 [`setup.py`](../benches/ci/setup.py) verifies SHA-256
 `6a9a75ad9b4551d2b0f4a0d954ffb8bd5bbd0ebc44ac00290679b06ad0b2f8e6`.
 The original Nix interpreter and libraries come from the signed binary cache;
