@@ -13,8 +13,6 @@ one commit; update them together and use local documentation links. Keep origina
 SDK commits and historical source identities in written reports. The SDK's former
 branch tips are retained under `sdk-archive/` tags.
 
-This SDK is an unreleased prototype. Replace superseded code, APIs and tests;
-do not preserve abandoned formats, compatibility readers or legacy adapters.
 Keep root wiring declarative and memory owner-private. Source-known validation
 belongs in derives, generation or compilation; keep runtime checks for changing
 external inputs, ownership, bounds and installed contracts.
@@ -66,6 +64,21 @@ Run `python3 tools/check-docs.py` and `python3 tools/research-index.py --check`
 after documentation moves. Summarize failures and findings in concise notes before
 removing experiment worktrees. Never delete another process's server, viewer, live state or leases.
 Use at most five active subagents across the team, including nested agents.
+
+## SDK release compatibility
+
+Before the first public SDK release, replace superseded APIs and formats in
+place. The first public release establishes the baseline for supported APIs and
+Wire contracts. Preserve backward compatibility with the versions we support.
+
+For supported production deployments, preserve installed state across upgrades.
+Reopen memory whose contract is unchanged. When a change alters a supported
+retained layout or its interpretation, provide an explicit migration from the
+supported predecessor. Rehearse KEEP with populated state and verify rollback
+on rejection. Qualify changes to SDK, compiler or runtime identities against the
+exact supported builds.
+[Store upgrade rules](cdk-rsx/crates/cdk-rsx-store/docs/upgrades.md) ·
+[Build compatibility](docs/compatibility.md)
 
 ## Application phases and agent handoffs
 

@@ -2,8 +2,8 @@
 
 An Internet Computer SDK for wasm64 (default) and explicit wasm32 with the Nyxus persistent heap engine and
 the Hylix stable engine beneath one typed module tree.
-This unreleased source fork keeps the CDK call, executor and timer machinery,
-with bounded Wire endpoints and checked KEEP upgrades.
+The SDK provides CDK calls, an executor and timers, along with bounded Wire
+endpoints and checked KEEP upgrades.
 
 The SDK owns typed endpoint macros, the transient allocator and generated root
 lifecycle. Store supplies private module ownership and scoped access; the engines
@@ -27,7 +27,9 @@ Consult [status](../../../docs/status.md) for current limitations and
 The package retains its [Apache-2.0 license](LICENSE).
 
 The [release guide](docs/consumer.md) covers building without a checkout,
-finding the resolved crate sources, and installing the app skills.
+finding the resolved crate sources, and installing skills.
+[Deploy with ICP CLI](docs/deployment.md) for installs and upgrades on ICP.
+[Profile an application with PocketIC](docs/profiling.md) for local performance work.
 
 ## Upgrade dispatch control
 

@@ -1,14 +1,14 @@
 # cdk-rsx
 
-An experimental Rust SDK for Internet Computer canisters, with wasm64 as the
+A Rust SDK for Internet Computer canisters, with wasm64 as the
 default target and explicit wasm32 support. It combines private persistent
 module memory, bounded message codecs and durable orchestration. This repository
 contains the SDK and the tools used to test, measure and investigate it.
 
 Start with the [SDK documentation](docs/README.md). It links the architecture,
 build and development guides to the documentation owned by each crate.
-This is an unreleased prototype; read [current support and limits](docs/status.md)
-before relying on an API or upgrade contract.
+See [current support and limits](docs/status.md) for supported APIs and upgrade
+paths.
 
 ## Find your way
 

@@ -8,6 +8,8 @@ compression libraries.
 | Task | Guide |
 | --- | --- |
 | Build an application with the pinned compiler | [Quickstart from a fresh clone](building.md#build-quickstart-from-a-fresh-clone), [Building](building.md) |
+| Test an application locally with PocketIC | [Test through a generated Wire client](../cdk-rsx/crates/cdk-rsx/docs/consumer.md#try-the-generated-client-locally) |
+| Install or upgrade an application on ICP | [Deploy with ICP CLI](../cdk-rsx/crates/cdk-rsx/docs/deployment.md) |
 | Use an SDK release and install its skills | [Release Quickstart and package guides](../cdk-rsx/crates/cdk-rsx/docs/consumer.md) |
 | Choose an engine and compose private memories | [Engine selection](engines.md), [Store authoring](../cdk-rsx/crates/cdk-rsx-store/docs/authoring.md) |
 | Understand the persistent module tree | [Store architecture](../cdk-rsx/crates/cdk-rsx-store/docs/architecture.md) |
@@ -23,7 +25,7 @@ compression libraries.
 | Understand memory and method entry | [Runtime memory](runtime-memory.md), [call path](initpath.md) |
 | Select and run checks locally or in PRs | [Test harness](testing.md), [SDK qualification scopes](sdk-testing.md) |
 | Read PR performance changes and reproduce the CI screen | [PR benchmarks](ci-benchmarks.md) |
-| Measure and attribute execution costs | [Measurement](benchmarks.md), [profiling](profiling.md), [benchmark source](../benches/README.md) |
+| Profile and optimize canister execution | [Profiler setup and local workflow](../cdk-rsx/crates/cdk-rsx/docs/profiling.md), [interpreting profiles](profiling.md), [matched benchmarks](benchmarks.md) |
 | Understand support and remaining limits | [Status](status.md) |
 | Inspect formal contracts and proof scopes | [Verification](../verification/README.md) |
 | Find original experiments and measured findings | [Research catalog](../research/README.md) |

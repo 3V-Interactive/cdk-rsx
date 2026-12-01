@@ -155,6 +155,9 @@ class ReleaseLinks(unittest.TestCase):
         subprocess.run(["git", "init", "--quiet"], cwd=self.checkout, check=True)
         for guide in release_docs.SHARED_GUIDES:
             self.write(f"docs/{guide}", "# Guide\n")
+        self.write("docs/profiling.md", "[Profiler setup](../cdk-rsx/crates/facade/docs/profiling.md)\n")
+        self.write("cdk-rsx/crates/facade/docs/profiling.md", "# Profiler setup\n")
+        self.write("cdk-rsx/crates/facade/skills/cdk-rsx-profile/SKILL.md", "# Profiling skill\n")
         self.write("LICENSE.md", "[Source-available license](cdk-rsx/LICENSE-ICP3V.md)\n"
                    "[Apache license](cdk-rsx/LICENSE-APACHE)\n")
         self.write("cdk-rsx/LICENSE-ICP3V.md", "# Source-available license\n")
@@ -294,7 +297,10 @@ license-file = "LICENSE-ICP3V.md"
                         "LICENSE.md": b"[Source-available license](LICENSE-ICP3V.md)\n"
                                       b"[Apache license](LICENSE-APACHE)\n",
                         "docs/evolution.md": b"# Guide\n",
+                        "docs/profiling.md": b"[Profiler setup](../crates/facade/docs/profiling.md)\n",
                         "crates/facade/docs/authoring.md": b"# Authoring\n",
+                        "crates/facade/docs/profiling.md": b"# Profiler setup\n",
+                        "crates/facade/skills/cdk-rsx-profile/SKILL.md": b"# Profiling skill\n",
                         "crates/facade/LICENSE-ICP3V.md": b"# Source-available license\n",
                         str(kept_fixture): b"input vector\n",
                     }

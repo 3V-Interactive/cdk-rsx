@@ -7,10 +7,10 @@ the same module identities, attachment rules, scopes and checked root lifecycle.
 Experimental [Minima](../../cdk-rsx-collections-minima/docs/guide.md) collections combine retained descriptors and
 scalar control with fixed-width stable payloads beneath that same tree.
 
-This is an unreleased prototype. Superseded kernel formats and APIs are not
-supported. Use [conventions](authoring.md) for authoring and
-[status](../../../../docs/status.md) for the implemented boundary and [testing](../../../../docs/sdk-testing.md) for
-verification guidance.
+Store admits retained images against explicit memory contracts. See the
+[upgrade rules](upgrades.md) for admission and conversion, [conventions](authoring.md)
+for authoring, [status](../../../../docs/status.md) for supported usage, and
+[testing](../../../../docs/sdk-testing.md) for verification.
 
 ## Design boundaries
 

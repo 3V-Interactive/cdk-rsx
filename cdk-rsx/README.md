@@ -31,6 +31,5 @@ Follow [building](../docs/building.md) for the compiler and canonical builder,
 [current limits](../docs/status.md) for supported contracts. Shared guidance lives
 under root `docs/`; detailed APIs and authoring rules live beside their crates.
 
-This is unreleased source in the unified harness repository. Source relocation
-requires fresh builds and does not establish persistence compatibility or equal
-measured performance with an earlier artifact.
+Source relocation requires fresh builds. Qualify persistence compatibility and
+performance against the exact earlier artifact.

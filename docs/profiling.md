@@ -6,6 +6,11 @@ matched comparisons; [runtime memory](runtime-memory.md) describes the allocator
 The SDK supplies canonical build origins and a source symbolizer. Capture APIs
 and memory-charge geometry belong to the selected IC execution environment.
 
+For a local run, the [RSX Profiler guide](../cdk-rsx/crates/cdk-rsx/docs/profiling.md)
+covers the release binary, source build, and capture commands. Use the
+[`cdk-rsx-profile` skill](../cdk-rsx/crates/cdk-rsx/skills/cdk-rsx-profile/SKILL.md)
+to drive the workflow from an app.
+
 ## Execution and memory boundaries
 
 An update, timer entry, self-call or reply/reject callback begins a new physical

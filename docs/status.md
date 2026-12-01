@@ -1,7 +1,7 @@
 # Current support and limits
 
-This is an unreleased canister SDK with wasm64 as the default and an explicit
-wasm32 build target. Native targets support tests and tools. See the
+The SDK defaults to wasm64 and offers an explicit wasm32 build target.
+Native targets support tests and tools. See the
 [memory profiles](runtime-memory.md#target-memory-profiles) for address limits,
 retained-image separation and diagnostic restrictions. Verify lifecycle and
 performance against each exact installed target artifact.

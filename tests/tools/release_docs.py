@@ -15,7 +15,7 @@ CHECKER = runpy.run_path(str(Path(__file__).resolve().parents[2] / "cdk-rsx/tool
 LICENSE_MAP = Path("LICENSE.md")
 SHARED_GUIDES = (
     "README.md", "building.md", "compatibility.md", "crates.md", "engines.md",
-    "evolution.md", "orchestration.md", "runtime-memory.md",
+    "evolution.md", "orchestration.md", "profiling.md", "runtime-memory.md",
 )
 QUICKSTART = Path("tests/canisters/quickstart")
 QUICKSTART_RELEASE = Path("examples/quickstart")

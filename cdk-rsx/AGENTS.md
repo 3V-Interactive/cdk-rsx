@@ -1,13 +1,10 @@
 # Working on the SDK
 
-This is an unreleased prototype. Do not preserve legacy APIs, old storage
-formats, obsolete runtime copies or compatibility adapters.
-Replace superseded code, examples and tests together. Do not add migrations
-for our own abandoned prototype formats.
-
 SDK implementation changes belong in this directory within the harness repository.
-Follow the parent [instructions](../AGENTS.md). Neighboring repositories are read-only
-unless the user explicitly authorizes edits. Preserve unrelated user changes.
+Follow the parent [instructions](../AGENTS.md), including the
+[SDK release compatibility policy](../AGENTS.md#sdk-release-compatibility).
+Neighboring repositories are read-only unless the user explicitly authorizes
+edits. Preserve unrelated user changes.
 Use at most five active subagents, including nested delegations.
 
 Keep SDK build/client tools and crate-local tests here. Package documentation

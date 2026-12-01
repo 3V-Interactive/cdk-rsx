@@ -4,7 +4,8 @@ Use the `cdk-rsx-tools-<version>.tar.gz` bundle for the same version as the
 application's `cdk-rsx` dependency. The extracted `cdk-rsx-<version>/`
 directory contains the pinned toolchain, canonical builder, Quickstart,
 the other runnable examples, and the SDK skills. The example manifests use
-registry versions.
+registry versions. Find the matching tools archive in the SDK repository's
+releases.
 
 ## Build Quickstart
 
@@ -128,6 +129,8 @@ The Nyxus Quickstart takes one `(u64, u32)` value in the argument tuple,
 so its runner encodes `constructor.encode([[1n, 23]])`.
 [Wire client value shapes and decoded record assertions](../../cdk-rsx-wire/docs/guide.md#calls-clients-and-artifacts)
 
+For an install or upgrade on ICP, use the [ICP CLI deployment guide](deployment.md).
+
 ## Runnable examples
 
 Set `example` to the matching directory name in the build command. Each
@@ -147,27 +150,31 @@ checks.
 
 ## Install skills in the application
 
-Open a terminal in the application directory. Select the skills for the work
-you do in that project. For Codex, install the creation skill from the bundle
-with GitHub CLI or copy its directory as shown below.
+Open a terminal in the application directory and select the skill for the work
+you do in that project. For Codex, install it from the bundle with GitHub CLI.
+Replace the example skill name with one from the table.
 
 ```sh
 gh skill install "$sdk/crates/cdk-rsx/skills" cdk-rsx-app-create \
   --from-local --agent codex --scope project
 ```
 
-For a manual install, copy `crates/cdk-rsx/skills/cdk-rsx-app-create` from
-the bundle into `.agents/skills/`. Use `.claude/skills/` for Claude Code, or
+For a manual install, copy the selected directory from `crates/cdk-rsx/skills/`
+in the bundle into `.agents/skills/`. Use `.claude/skills/` for Claude Code, or
 your agent's documented project skill directory. Open an agent session in
 the app so it can discover the files. The facade package also carries the
-[skill sources](../skills/cdk-rsx-app-create/SKILL.md) under `skills/`.
+skill sources under `skills/`.
 
 | Skill | When to use it |
 | --- | --- |
 | `cdk-rsx-app-create` | Start a new canister and prove a feature with its generated client. |
+| [`cdk-rsx-app-build`](../skills/cdk-rsx-app-build/SKILL.md) | Build prepared Wasm and generate matching Wire clients. |
+| [`cdk-rsx-app-test`](../skills/cdk-rsx-app-test/SKILL.md) | Run local PocketIC tests with the prepared Wasm and generated Wire client. |
+| [`cdk-rsx-app-deploy`](../skills/cdk-rsx-app-deploy/SKILL.md) | Install or upgrade a canister using ICP CLI. |
 | `cdk-rsx-app-evolution` | Change an existing app or plan its first production release. |
 | `cdk-rsx-takt-evolution` | Change a workflow definition while preserving admitted executions. |
 | `cdk-rsx-rechain-evolution` | Add history actions or payload fields for independently upgraded readers. |
+| [`cdk-rsx-profile`](../skills/cdk-rsx-profile/SKILL.md) | Capture and compare local execution costs with the [RSX profiler](profiling.md). |
 
 ## Find the source and guides for the resolved version
 
