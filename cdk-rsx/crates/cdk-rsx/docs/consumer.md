@@ -4,8 +4,8 @@ Use the `cdk-rsx-tools-<version>.tar.gz` bundle for the same version as the
 application's `cdk-rsx` dependency. The extracted `cdk-rsx-<version>/`
 directory contains the pinned toolchain, canonical builder, Quickstart,
 the other runnable examples, and the SDK skills. The example manifests use
-registry versions. Find the matching tools archive in the SDK repository's
-releases.
+registry versions. Find the matching archive in the
+[CDK RSX releases](https://github.com/3V-Interactive/cdk-rsx/releases).
 
 ## Build Quickstart
 

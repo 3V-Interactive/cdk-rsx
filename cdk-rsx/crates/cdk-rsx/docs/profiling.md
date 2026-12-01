@@ -8,18 +8,22 @@ prepared Wasm and generated Wire client you use for functional tests.
 ## Get the profiler
 
 The `v16.1.0-profiler.1` archive targets Linux x86-64 with glibc 2.39 or
-newer. The repository currently requires GitHub access. For an account with
-access, download and verify the archive and its manifest together.
+newer. Download the archive, its manifest, and the published checksums from
+the public release.
 [Release and prerequisites](https://github.com/3V-Interactive/rsx-profiler/releases/tag/v16.1.0-profiler.1)
 
 ```sh
 profile_dir=$(mktemp -d)
 tag=v16.1.0-profiler.1
+release="https://github.com/3V-Interactive/rsx-profiler/releases/download/$tag"
 mkdir -p "$profile_dir/download" "$profile_dir/profiler"
-gh release download "$tag" --repo 3V-Interactive/rsx-profiler \
-  --pattern "$tag-linux-x86_64.tar.gz" --pattern SHA256SUMS \
-  --pattern release-manifest.json --dir "$profile_dir/download"
-(cd "$profile_dir/download" && sha256sum -c SHA256SUMS) &&
+(
+  cd "$profile_dir/download" &&
+  curl -fsSLO "$release/$tag-linux-x86_64.tar.gz" &&
+  curl -fsSLO "$release/SHA256SUMS" &&
+  curl -fsSLO "$release/release-manifest.json" &&
+  sha256sum -c SHA256SUMS
+) &&
   tar -xzf "$profile_dir/download/$tag-linux-x86_64.tar.gz" -C "$profile_dir/profiler"
 profiler_bin="$profile_dir/profiler/bin/pocket-ic-server"
 profiler_helper="$profile_dir/profiler/viewer/memory_access_viewer.py"
