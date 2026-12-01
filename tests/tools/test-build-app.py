@@ -201,6 +201,9 @@ class BuildTests(unittest.TestCase):
         self.host = "x86_64-unknown-linux-gnu"
         self.rustc = str(self.root / "compiler bin" / "rustc")
         self.compiler = f"rustc 1.99.0-nightly\nhost: {self.host}\n"
+        objcopy = self.root / f"lib/rustlib/{self.host}/bin/rust-objcopy"
+        objcopy.parent.mkdir(parents=True)
+        objcopy.write_bytes(b"pinned objcopy fixture")
         self.tool = str(self.root / "native tool bin" / "cdk-rsx-wasm")
         Path(self.tool).parent.mkdir()
         Path(self.tool).write_bytes(b"native preparation tool fixture")
@@ -228,7 +231,7 @@ class BuildTests(unittest.TestCase):
             manifest_path=str(self.manifest), out_dir=str(self.output), package=None,
             name="named artifact ; $literal", features=["alpha,beta", "gamma delta"],
             all_features=True, no_default_features=True, offline=True, locked=True, source_file=[],
-            generated_dir=[], debug_artifacts=False,
+            generated_dir=[], debug_artifacts=False, archive_sources=False,
         )
         self.environment = {
             "PATH": os.environ.get("PATH", ""),
@@ -456,7 +459,7 @@ class BuildTests(unittest.TestCase):
             javascript = source.with_suffix(".mjs")
             self.assertEqual(javascript.read_bytes(), b"// transformed fixture\n" + source.read_bytes())
         checksums = (self.output / f"{self.args.name}.SHA256SUMS").read_text().splitlines()
-        self.assertEqual(len(checksums), 20)
+        self.assertEqual(len(checksums), 19)
         for line in checksums:
             digest, filename = line.split("  ", 1)
             self.assertEqual(digest, hashlib.sha256((self.output / filename).read_bytes()).hexdigest())
@@ -585,6 +588,7 @@ class BuildTests(unittest.TestCase):
             self.assertNotIn("--filter-platform", command)
 
     def optional_source_fixture(self):
+        self.args.archive_sources = True
         """Real files outside the app root; only enabled metadata reveals them."""
         files = {
             "optional-envelope/Cargo.toml": '[package]\nname="optional-envelope"\nversion="0.1.0"\n',
@@ -678,7 +682,8 @@ class BuildTests(unittest.TestCase):
                 builder.build(self.args)
         self.assertFalse((self.output / f"{self.args.name}.SHA256SUMS").exists())
 
-    def test_canonical_transform_and_source_archive_are_always_published(self):
+    def test_canonical_transform_and_opt_in_source_archive(self):
+        self.args.archive_sources = True
         builder.build(self.args)
         prepare = next(argv for argv, _, _ in self.processes if "prepare" in argv)
         self.assertFalse(set(prepare) & {"--page-profile", "--static-root", "--typed-root"})
@@ -689,14 +694,54 @@ class BuildTests(unittest.TestCase):
         self.assertEqual(manifest["format"], "cdk-rsx-typed-root-artifacts-v1")
         self.assertTrue(manifest["sourceUnchangedDuringBuild"])
         self.assertEqual(manifest["canonicalBuild"]["runtime"], "typed-root")
-        archive = json.loads(gzip.decompress((self.output / f"{self.args.name}.source-archive.json.gz").read_bytes()))
+        self.assertTrue(manifest["canonicalBuild"]["source_archive"])
+        archive_path = self.output / f"{self.args.name}.source-archive.json.gz"
+        self.assertEqual(archive_path.stat().st_mode & 0o777, 0o600)
+        archive = json.loads(gzip.decompress(archive_path.read_bytes()))
         self.assertEqual(len(archive["files"]), len(manifest["sources"]))
         for row in archive["files"]:
             import base64
             self.assertEqual(hashlib.sha256(base64.b64decode(row["contents_base64"])).hexdigest(), row["sha256"])
         self.assertEqual((self.output / f"{self.args.name}.raw.wasm").read_bytes(), self.raw_wasm.read_bytes())
 
+    def test_default_and_debug_builds_do_not_publish_source_bytes(self):
+        app = self.manifest.parent
+        ignored = app / ".env"
+        ignored.write_text("test-only local configuration\n")
+        (app / ".gitignore").write_text(".env\n")
+        cargo_config = Path(self.environment["CARGO_HOME"]) / "config.toml"
+        cargo_config.parent.mkdir()
+        cargo_config.write_text('[env]\nLOCAL_TEST_SETTING = "test-only Cargo configuration"\n')
+        archive_names = [f"{self.args.name}.{suffix}"
+                         for suffix in ("source-archive.json.gz", "debug-sources.json.gz")]
+        for debug in (False, True):
+            with self.subTest(debug=debug):
+                self.args.debug_artifacts = debug
+                builder.build(self.args)
+                manifest = json.loads((self.output / f"{self.args.name}.manifest.json").read_text())
+                recorded = {Path(row["path"]) for row in manifest["sources"]}
+                self.assertTrue({ignored, cargo_config} <= recorded)
+                self.assertFalse(manifest["canonicalBuild"]["source_archive"])
+                self.assertFalse(set(archive_names) & {Path(row["path"]).name for row in manifest["outputs"]})
+                for name in archive_names:
+                    self.assertFalse((self.output / name).exists())
+
+    def test_rebuild_without_archival_removes_old_private_sidecars(self):
+        self.args.debug_artifacts = self.args.archive_sources = True
+        builder.build(self.args)
+        paths = [self.output / f"{self.args.name}.{suffix}"
+                 for suffix in ("source-archive.json.gz", "debug-sources.json.gz")]
+        for path in paths:
+            self.assertEqual(path.stat().st_mode & 0o777, 0o600)
+        self.args.archive_sources = False
+        builder.build(self.args)
+        marker = (self.output / f"{self.args.name}.SHA256SUMS").read_text()
+        for path in paths:
+            self.assertFalse(path.exists())
+            self.assertNotIn(path.name, marker)
+
     def test_generated_roots_keep_archives_stable_across_other_outputs_and_custom_targets(self):
+        self.args.archive_sources = True
         app = self.manifest.parent
         source = app / "src/lib.rs"
         source.parent.mkdir()
@@ -773,10 +818,7 @@ class BuildTests(unittest.TestCase):
                 builder.generated_directories([document], [root])
 
     def test_debug_bundle_keeps_release_flags_strips_before_prepare_and_archives_generated_source(self):
-        self.args.debug_artifacts = True
-        objcopy = Path(self.rustc).parent.parent / f"lib/rustlib/{self.host}/bin/rust-objcopy"
-        objcopy.parent.mkdir(parents=True)
-        objcopy.write_bytes(b"pinned objcopy fixture")
+        self.args.debug_artifacts = self.args.archive_sources = True
         generated = Path(self.environment["CARGO_TARGET_DIR"]) / "generated/workflow"
         generated.mkdir(parents=True)
         (generated / "flow.rs").write_text("pub fn generated() {}\n")

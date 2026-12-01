@@ -8,6 +8,9 @@ performance against each exact installed target artifact.
 Use [conventions](../cdk-rsx/crates/cdk-rsx-store/docs/authoring.md), the [architecture](../cdk-rsx/crates/cdk-rsx-store/docs/architecture.md) and the canonical
 [builder](building.md) for current application work.
 
+The production deployment terms for the memory and orchestration packages are
+in the [repository license map](../LICENSE.md).
+
 ## Implemented foundation
 
 | Area | Current behavior |

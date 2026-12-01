@@ -1,11 +1,11 @@
 [package]
-license-file = "../../../LICENSE-ICP3V.md"
 repository.workspace = true
 readme = "README.md"
 name = "cdk-rsx-takt-derive"
 description = "Derives for Takt workflow progress"
 version.workspace = true
 edition.workspace = true
+license-file.workspace = true
 
 [lib]
 proc-macro = true

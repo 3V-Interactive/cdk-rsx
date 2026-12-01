@@ -32,14 +32,35 @@ def require(condition, message):
         raise ValueError(message)
 
 
-def load_bundle(manifest_path):
+def trusted_executable(command, artifact_directory):
+    located = shutil.which(os.fspath(command))
+    require(located, f"executable not found: {command}")
+    path = Path(os.path.abspath(located))
+    resolved = path.resolve(strict=True)
+    require(not path.is_relative_to(artifact_directory)
+            and not resolved.is_relative_to(artifact_directory),
+            f"select a trusted executable outside the artifact directory: {command}")
+    return resolved
+
+
+def default_wasm_tool():
+    target, host = os.environ.get("CARGO_TARGET_DIR"), os.environ.get("ICRUSTMEM_HOST_TARGET")
+    if target and host:
+        tool = Path(target) / host / "release" / "cdk-rsx-wasm"
+        if shutil.which(tool):
+            return tool
+    return shutil.which("cdk-rsx-wasm")
+
+
+def load_bundle(manifest_path, wasm_tool):
     manifest_path = Path(manifest_path).resolve()
     manifest = read_json(manifest_path)
     require(manifest.get("canonicalBuild", {}).get("debug_artifacts"), "artifact has no optimized DWARF bundle")
     paths = {}
     for row in manifest["outputs"]:
         path = manifest_path.parent / Path(row["path"]).name
-        require(path.stat().st_size == row["bytes"] and digest(path) == row["sha256"],
+        require(not path.is_symlink() and path.is_file()
+                and path.stat().st_size == row["bytes"] and digest(path) == row["sha256"],
                 f"artifact hash mismatch: {path.name}")
         paths[path.name] = path
     stem = manifest_path.name.removesuffix(".manifest.json")
@@ -49,23 +70,26 @@ def load_bundle(manifest_path):
     require(origin["raw_sha256"] == digest(raw), "raw DWARF module hash mismatch")
     require(origin["installed_sha256"] == digest(installed) == manifest["wasmSha256"],
             "installed module hash mismatch")
+    tool = trusted_executable(wasm_tool, manifest_path.parent)
+    origin_tool = {"path": str(tool), "sha256": digest(tool)}
     with tempfile.TemporaryDirectory(prefix="rsx-check-origins-") as temporary:
         check = Path(temporary) / "origin.json"
-        subprocess.run([paths[f"{stem}.wasm-tool"], "origin-map", raw, installed, check], check=True)
+        subprocess.run([tool, "origin-map", raw, installed, check], check=True)
         require(read_json(check) == origin, "SDK origin map differs from exact function bodies")
-    archive = read_json(paths[f"{stem}.debug-sources.json.gz"])
-    require(archive.get("format") == "cdk-rsx-debug-sources-v1", "unsupported debug source archive")
-    require(archive["installed_sha256"] == origin["installed_sha256"], "source bundle module hash mismatch")
     sources = {}
-    for row in archive["files"]:
-        contents = base64.b64decode(row["contents_base64"], validate=True)
-        require(len(contents) == row["bytes"] and hashlib.sha256(contents).hexdigest() == row["sha256"],
-                f"source hash mismatch: {row['path']}")
-        name = os.path.normpath(row["path"])
-        require(name not in sources or sources[name]["sha256"] == row["sha256"],
-                f"ambiguous source path: {name}")
-        sources[name] = dict(row, contents=contents)
-    return manifest, raw, origin, sources
+    if source_archive := paths.get(f"{stem}.debug-sources.json.gz"):
+        archive = read_json(source_archive)
+        require(archive.get("format") == "cdk-rsx-debug-sources-v1", "unsupported debug source archive")
+        require(archive["installed_sha256"] == origin["installed_sha256"], "source bundle module hash mismatch")
+        for row in archive["files"]:
+            contents = base64.b64decode(row["contents_base64"], validate=True)
+            require(len(contents) == row["bytes"] and hashlib.sha256(contents).hexdigest() == row["sha256"],
+                    f"source hash mismatch: {row['path']}")
+            name = os.path.normpath(row["path"])
+            require(name not in sources or sources[name]["sha256"] == row["sha256"],
+                    f"ambiguous source path: {name}")
+            sources[name] = dict(row, contents=contents)
+    return manifest, raw, origin, sources, origin_tool
 
 
 def raw_pc(origin, function_index, body_offset, *, allow_end=False):
@@ -127,6 +151,8 @@ def physical_function_names(raw):
     reader, demangler = shutil.which("llvm-readobj"), shutil.which("c++filt")
     if not reader or not demangler:
         return {}, None
+    reader = trusted_executable(reader, raw.parent)
+    demangler = trusted_executable(demangler, raw.parent)
     output = subprocess.check_output([reader, "--symbols", raw], text=True)
     indexed = []
     for record in output.split("  Symbol {")[1:]:
@@ -145,8 +171,8 @@ def physical_function_names(raw):
     return {index: name for (index, _), name in zip(indexed, names)}, tools
 
 
-def analyze(manifest_path, trace_path, symbolizer, top_blocks=200):
-    manifest, raw, origin, sources = load_bundle(manifest_path)
+def analyze(manifest_path, trace_path, symbolizer, wasm_tool, top_blocks=200):
+    manifest, raw, origin, sources, origin_tool = load_bundle(manifest_path, wasm_tool)
     trace = read_json(trace_path)
     blocks = {}
     dynamic_sites = {}
@@ -219,6 +245,7 @@ def analyze(manifest_path, trace_path, symbolizer, top_blocks=200):
         if pc is not None:
             pcs.append(pc)
             site["source_points"].append({"boundary": "original-operation", "raw_dwarf_pc": str(pc)})
+    symbolizer = trusted_executable(symbolizer, raw.parent)
     frames = symbolize_points(raw, pcs, symbolizer, sources, manifest["compiler"])
     physical_names, name_tools = physical_function_names(raw)
     for block in [*ranked, *ranked_dynamic]:
@@ -238,13 +265,13 @@ def analyze(manifest_path, trace_path, symbolizer, top_blocks=200):
                               **{key: str(value) for key, value in costs.items()},
                               "attributed_instructions": str(sum(costs.values()))})
     function_rows.sort(key=lambda row: int(row["attributed_instructions"]), reverse=True)
-    symbolizer = Path(symbolizer).resolve()
     all_points = [point for block in [*ranked, *ranked_dynamic] for point in block["source_points"]]
     return {"format": "cdk-rsx-symbolized-charge-blocks-v1", "installed_sha256": origin["installed_sha256"],
             "raw_sha256": origin["raw_sha256"], "server_generation": trace.get("server_generation"),
             "server_binary_hash": trace.get("server_binary_hash"),
             "trace_sha256": digest(trace_path), "trace_truncated": trace.get("truncated"),
             "analyzer_sha256": digest(__file__),
+            "origin_tool": origin_tool,
             "physical_name_tools": name_tools,
             "dwarf_function_names": "short names; physical_name uses the exact Wasm ElementIndex",
             "symbolizer": {"path": str(symbolizer), "sha256": digest(symbolizer),
@@ -265,13 +292,16 @@ def main():
     parser.add_argument("--artifact", type=Path, required=True, help="canonical <name>.manifest.json")
     parser.add_argument("--trace", type=Path, required=True)
     parser.add_argument("--llvm-symbolizer", default=shutil.which("llvm-symbolizer"))
+    parser.add_argument("--wasm-tool", help="trusted cdk-rsx-wasm executable outside the artifact directory")
     parser.add_argument("--top-blocks", type=int, default=200)
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     try:
         require(args.llvm_symbolizer, "llvm-symbolizer is required; pass --llvm-symbolizer")
         require(args.top_blocks > 0, "--top-blocks must be positive")
-        report = analyze(args.artifact, args.trace, args.llvm_symbolizer, args.top_blocks)
+        wasm_tool = args.wasm_tool or default_wasm_tool()
+        require(wasm_tool, "build cdk-rsx-wasm from the SDK and pass its executable with --wasm-tool")
+        report = analyze(args.artifact, args.trace, args.llvm_symbolizer, wasm_tool, args.top_blocks)
         args.output.write_text(json.dumps(report, indent=2) + "\n")
     except (ValueError, OSError, subprocess.CalledProcessError) as error:
         parser.exit(1, f"wasm-symbolize: {error}\n")

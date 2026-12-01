@@ -449,6 +449,9 @@ def main(argv=None):
     save()
     started = time.monotonic()
     env = dict(os.environ)
+    # Keep GitHub authentication in this process for exact baseline lookup.
+    env.pop("GH_TOKEN", None)
+    env.pop("GITHUB_TOKEN", None)
     env.pop("LD_LIBRARY_PATH", None)
     env.pop("RRT_PIC_SERVER_URL", None)  # --pocket-ic names the qualified executable, not an ambient viewer
     env["npm_config_cache"] = str(output / "npm-cache")
@@ -503,14 +506,18 @@ def main(argv=None):
                         command.extend(["--" + name.replace("_", "-"), getattr(args, name)])
                 run(command)
             else:
+                # The exact base may use a builder that archives source by default.
+                help_text = subprocess.check_output([*builder, "--help"], cwd=source, env=env, text=True)
+                archive_option = ["--archive-sources"] if "--archive-sources" in help_text else []
                 run([*builder, "--manifest-path", manifests[-1], "--package", package[args.suite],
-                     "--name", stem, "--out-dir", artifact, "--offline", "--locked"])
+                     "--name", stem, "--out-dir", artifact, *archive_option, "--offline", "--locked"])
             run([sys.executable, sdk / "tools/wire_runtime.py", "--wasm-tool", artifact / f"{stem}.wasm-tool",
                  "--out-dir", output / "wire-runtime"])
             if args.suite == "collections":
                 reject = output / "reject-artifact"
                 run([*builder, "--manifest-path", manifests[-1], "--package", package[args.suite],
-                     "--name", "collections", "--features", "reject-contract", "--out-dir", reject, "--offline", "--locked"])
+                     "--name", "collections", "--features", "reject-contract", "--out-dir", reject,
+                     *archive_option, "--offline", "--locked"])
                 options = CONFIG["collections"]
                 run(["node", source / "benches/minima-graph/run.mjs", "--artifact", artifact, "--reject-artifact", reject,
                      "--out", results, "--pocket-ic", binary, "--samples", options["samples"], "--vertices", options["vertices"],

@@ -19,7 +19,7 @@ node --test benches/compression/*.test.mjs
 python3 cdk-rsx/tools/build-app.py \
   --manifest-path benches/compression/Cargo.toml --package cdk-rsx-compression-bench \
   --name compression-bench --out-dir /absolute/fresh-artifact \
-  --debug-artifacts --offline --locked
+  --debug-artifacts --archive-sources --offline --locked
 ```
 
 Use the existing locked `tests/pocketic` host package. Generate its generic

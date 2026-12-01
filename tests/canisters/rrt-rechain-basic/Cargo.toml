@@ -1,9 +1,9 @@
 [package]
-license-file = "../../../LICENSE-ICP3V.md"
 name = "rrt-rechain-basic-canister"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
+license-file = "../../../cdk-rsx/LICENSE-ICP3V.md"
 [lib]
 crate-type = ["cdylib", "rlib"]
 [dependencies]

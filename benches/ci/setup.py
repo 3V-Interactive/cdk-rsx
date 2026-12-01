@@ -21,15 +21,17 @@ def main():
     parser.add_argument("--output", required=True, type=Path)
     parser.add_argument("--skip-runtime", action="store_true", help="Use already installed exact Nix paths")
     args = parser.parse_args()
+    runtime_env = dict(os.environ)
+    runtime_env.pop("GH_TOKEN", None)
+    runtime_env.pop("GITHUB_TOKEN", None)
     if not args.skip_runtime:
-        subprocess.run(["nix-store", "--realise", *RUNTIME], check=True)
+        subprocess.run(["nix-store", "--realise", *RUNTIME], env=runtime_env, check=True)
     if args.output.is_symlink():
         raise ValueError("Cached executable must not be a symlink")
     args.output.parent.mkdir(parents=True, exist_ok=True)
     temporary = args.output.with_suffix(".download")
     try:
-        # The harness repository is private. gh authenticates this one fixed
-        # release request using the read-only job token, including asset redirects.
+        # gh can authenticate this fixed release request with the read-only job token.
         if args.output.exists():
             candidate = args.output
         else:
@@ -45,9 +47,7 @@ def main():
             temporary.rename(args.output)
     finally:
         temporary.unlink(missing_ok=True)
-    env = dict(os.environ)
-    env.pop("LD_LIBRARY_PATH", None)
-    subprocess.run([str(args.output.resolve()), "--version"], env=env, check=True)
+    subprocess.run([str(args.output.resolve()), "--version"], env={}, check=True)
 
 
 if __name__ == "__main__":

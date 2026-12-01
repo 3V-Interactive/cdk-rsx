@@ -1,5 +1,4 @@
 [package]
-license-file = "../../../LICENSE-ICP3V.md"
 repository.workspace = true
 readme = "README.md"
 name = "cdk-rsx-memory-abi"
@@ -7,6 +6,7 @@ description = "Retained-memory layout contracts for CDK RSX"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
+license-file.workspace = true
 
 [dependencies]
 cdk-rsx-engine-nyxus = { version = "=0.1.0", path = "../cdk-rsx-engine-nyxus" }

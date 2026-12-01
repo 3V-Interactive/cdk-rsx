@@ -1,8 +1,7 @@
 # Source Reactor protocol models
 
-These are unchanged protocol models from `reactor` commit
-`be86e32e6638a2eee7439dfd4a889b654ac651ee`. The source package declares
-See the repository licensing terms and the source provenance in ../UPSTREAM.md.
+These protocol models come from `reactor` commit
+`be86e32e6638a2eee7439dfd4a889b654ac651ee`. See the [source provenance](../UPSTREAM.md).
 
 Run with caches and output inside this repository:
 

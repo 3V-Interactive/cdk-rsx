@@ -53,3 +53,7 @@ qualify a newly compiled artifact automatically.
 ## Package guides
 
 [Workflow authoring](docs/authoring.md) · [Workflow evolution](docs/evolution.md)
+
+## License
+
+This crate is available under the [ICP3V License](../../LICENSE-ICP3V.md).

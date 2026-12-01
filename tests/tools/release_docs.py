@@ -12,6 +12,7 @@ from urllib.parse import quote, urlsplit, urlunsplit
 
 
 CHECKER = runpy.run_path(str(Path(__file__).resolve().parents[2] / "cdk-rsx/tools/check-docs.py"))
+LICENSE_MAP = Path("LICENSE.md")
 SHARED_GUIDES = (
     "README.md", "building.md", "compatibility.md", "crates.md", "engines.md",
     "evolution.md", "orchestration.md", "runtime-memory.md",
@@ -35,6 +36,7 @@ POCKETIC_RELEASE = Path("tools/pocketic-quickstart")
 def documents(root):
     return sorted(path for path in root.rglob("*.md")
                   if "vendor" not in path.relative_to(root).parts
+                  and path.name != "LICENSE-ICP3V.md"
                   and not path.name.startswith("UPSTREAM-"))
 
 
@@ -62,7 +64,7 @@ def suffix(target):
     return urlunsplit(("", "", "", parsed.query, parsed.fragment or (f"L{line[1]}" if line else "")))
 
 
-def project(checkout, bundle, repository, commit, members, *, git_root=None):
+def project(checkout, bundle, repository, commit, members, *, git_root=None, license_links=None):
     """Create release docs without changing authored files or extracted crate bytes."""
     sdk = checkout / "cdk-rsx"
     packages = [sdk / member for member in members]
@@ -72,7 +74,9 @@ def project(checkout, bundle, repository, commit, members, *, git_root=None):
     files = {Path(name) for name in tracked.split("\0") if name}
     directories = {parent for path in files for parent in path.parents}
     sources = {path: sdk / path.relative_to(bundle) for path in documents(bundle)}
-    guides = [(Path("docs") / name, Path("docs") / name) for name in SHARED_GUIDES]
+    license_links = license_links or {}
+    guides = [(LICENSE_MAP, LICENSE_MAP), *((Path("docs") / name, Path("docs") / name)
+                                             for name in SHARED_GUIDES)]
     guides.extend((source / "README.md", destination / "README.md")
                   for source, destination in EXAMPLES.items())
     for original, relative in guides:
@@ -82,6 +86,8 @@ def project(checkout, bundle, repository, commit, members, *, git_root=None):
         sources[destination] = checkout / original
 
     def bundled(path):
+        if path == checkout / LICENSE_MAP:
+            return bundle / LICENSE_MAP
         if path.is_relative_to(sdk):
             return bundle / path.relative_to(sdk)
         for source, destination in EXAMPLES.items():
@@ -100,6 +106,9 @@ def project(checkout, bundle, repository, commit, members, *, git_root=None):
             actual = (source.parent / local).resolve()
             if not actual.is_relative_to(checkout):
                 raise ValueError(f"link escapes checkout: {target}")
+            if license_copy := license_links.get(package, {}).get(actual):
+                relative = os.path.relpath(license_copy, destination.parent)
+                return quote(relative, safe="/") + suffix(target)
             if package is not None and actual.is_relative_to(package):
                 return target
             in_bundle = bundled(actual)

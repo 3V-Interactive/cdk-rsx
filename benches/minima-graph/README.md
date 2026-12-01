@@ -27,9 +27,9 @@ inherit no qualification from earlier Minima fixtures.
 ```sh
 source tools/env.sh
 python3 cdk-rsx/tools/build-app.py --manifest-path benches/minima-graph/Cargo.toml \
-  --out-dir /absolute/new/good --offline --locked
+  --out-dir /absolute/new/good --archive-sources --offline --locked
 python3 cdk-rsx/tools/build-app.py --manifest-path benches/minima-graph/Cargo.toml \
-  --out-dir /absolute/new/reject --features reject-contract --offline --locked
+  --out-dir /absolute/new/reject --features reject-contract --archive-sources --offline --locked
 node --test benches/minima-graph/*.test.mjs
 node benches/minima-graph/run.mjs --self-test
 node benches/minima-graph/run.mjs --artifact /absolute/good \

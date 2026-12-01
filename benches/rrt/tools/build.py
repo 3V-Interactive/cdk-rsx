@@ -52,6 +52,7 @@ def main():
     Path(env["TMPDIR"]).mkdir(parents=True, exist_ok=True)
     command = [sys.executable, str(builder_path), "--manifest-path", str(ROOT / relative / "Cargo.toml"),
                "--package", package, "--name", "reactor_cell", "--out-dir", str(output), "--offline", "--locked",
+               "--archive-sources",
                "--source-file", str(Path(__file__).resolve()), "--source-file", str(ROOT / "tools/env.sh")]
     if args.features:
         command.extend(["--features", args.features])

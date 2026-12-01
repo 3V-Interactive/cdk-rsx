@@ -367,6 +367,11 @@ def write_gzip(path, value):
     Path(path).write_bytes(gzip.compress(json.dumps(value, separators=(",", ":")).encode(), mtime=0))
 
 
+def write_source_archive(path, archive):
+    write_gzip(path, archive)
+    path.chmod(0o600)
+
+
 def archive_sources(sources):
     root = Path(os.path.commonpath([str(Path(row["path"]).parent) for row in sources]))
     files = []
@@ -508,6 +513,7 @@ def build(args):
     rust_sources = compiler_dir.parent / "lib/rustlib/src/rust"
     remappings = source_remappings(metadata, env["CARGO_HOME"], env["CARGO_TARGET_DIR"], rust_sources)
     debug_artifacts = getattr(args, "debug_artifacts", False)
+    include_source_archive = getattr(args, "archive_sources", False)
     keep_names = getattr(args, "keep_names", False)
     # Capture full function names in the raw host artifact in both modes.
     # DWARF stays out of ordinary release output; debug mode keeps its sidecars.
@@ -683,12 +689,16 @@ def build(args):
                                                  text=True, stderr=subprocess.DEVNULL).strip()
             except subprocess.CalledProcessError:
                 commit = None
-            archive = archive_sources(before)
-            archive["commit"] = commit
-            write_gzip(stage / f"{name}.source-archive.json.gz", archive)
-            if debug_artifacts:
-                write_gzip(stage / f"{name}.debug-sources.json.gz", debug_source_archive(
-                    before, wasm_app["generated_source_directories"], remappings, record(wasm_path)["sha256"]))
+            source_archive = stage / f"{name}.source-archive.json.gz"
+            debug_sources = stage / f"{name}.debug-sources.json.gz"
+            if include_source_archive:
+                archive = archive_sources(before)
+                archive["commit"] = commit
+                write_source_archive(source_archive, archive)
+                if debug_artifacts:
+                    write_source_archive(debug_sources, debug_source_archive(
+                        before, wasm_app["generated_source_directories"], remappings,
+                        record(wasm_path)["sha256"]))
             receipt = {
                 "manifest_path": str(manifest), "package": package["name"], "library": library["name"],
                 "features": wasm_app["features"], "feature_options": feature_options,
@@ -704,6 +714,7 @@ def build(args):
                 "runtime": "typed-root", "source_unchanged_during_build": True,
                 "source_files": len(before), "build_seconds": time.monotonic() - started,
                 "debug_artifacts": debug_artifacts,
+                "source_archive": include_source_archive,
                 "names": {"installed": "retained" if keep_names else "external",
                           "raw_artifact": f"{name}.raw.wasm", "origin_map": f"{name}.origin.json",
                           "backtraces": "full function names" if keep_names else
@@ -729,13 +740,14 @@ def build(args):
             (stage / f"{name}.build.json").write_text(json.dumps(receipt, indent=2) + "\n")
             artifacts = [stage / f"{name}.{suffix}" for suffix in (
                 "wasm", "raw.wasm", "wire.json", "wire.ts", "memory.json", "inspect.json", "toolchain.txt", "build.json",
-                "metadata.json.gz", "source-before.json", "source-archive.json.gz", "wasm-tool",
+                "metadata.json.gz", "source-before.json", "wasm-tool",
                 "raw.policies.json", "policies.json", "origin.json",
             )]
             artifacts.extend([*runtime_sources, *runtime_javascript])
             if debug_artifacts:
-                artifacts.extend(stage / f"{name}.{suffix}" for suffix in
-                                 ("stripped.raw.wasm", "debug-sources.json.gz"))
+                artifacts.append(stage / f"{name}.stripped.raw.wasm")
+            source_archives = (source_archive, debug_sources)
+            artifacts.extend(path for path in source_archives if path.is_file())
             manifest_path = stage / f"{name}.manifest.json"
             manifest_path.write_text(json.dumps({
                 "format": "cdk-rsx-typed-root-artifacts-v1", "implementation": "cdk-rsx",
@@ -752,6 +764,10 @@ def build(args):
             ))
             for path in artifacts:
                 path.replace(output / path.name)
+            # Retire prior private sidecars before marking this build complete.
+            for path in source_archives:
+                if path not in artifacts:
+                    (output / path.name).unlink(missing_ok=True)
             staged_marker.replace(marker)  # The only completion publication, always last.
     print(f"Prepared {output / (name + '.wasm')}\nWire   {output / (name + '.wire.json')}")
 
@@ -791,7 +807,9 @@ def argument_parser():
     parser.add_argument("--generated-dir", action="append", default=[],
                         help="exclude a generated output tree from source snapshots; repeat for multiple directories")
     parser.add_argument("--debug-artifacts", action="store_true",
-                        help="keep optimized DWARF/source sidecars; strip DWARF before SDK prepare")
+                        help="keep optimized DWARF sidecars; strip DWARF before SDK prepare")
+    parser.add_argument("--archive-sources", action="store_true",
+                        help="write private exact source archives, including local config and ignored inputs")
     parser.add_argument("--keep-names", action="store_true",
                         help="retain full canister backtrace names; default keeps names in raw host artifact only")
     parser.add_argument("--compatibility-candidate", metavar="FILE",

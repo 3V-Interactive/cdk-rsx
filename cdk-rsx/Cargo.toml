@@ -73,6 +73,7 @@ version = "0.1.0"
 edition = "2024"
 rust-version = "1.100"
 license = "Apache-2.0"
+license-file = "LICENSE-ICP3V.md"
 repository = "https://github.com/Neutrinomic/cdk-rsx-harness"
 
 [profile.release]

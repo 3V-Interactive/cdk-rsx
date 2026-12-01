@@ -132,3 +132,7 @@ measures the ordinary identity/public path against its pinned V2 control:
 +3.22% replicated instructions, unchanged exact work, simulated latency and
 grown capacity. This does not qualify high-volume private policies or actual-IC
 archive/Reader lifecycle.
+
+## License
+
+This crate is available under the [ICP3V License](../../LICENSE-ICP3V.md).

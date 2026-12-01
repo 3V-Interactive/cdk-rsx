@@ -56,3 +56,7 @@ Native tests establish allocator/provider invariants, not IC throughput.
 See [testing](../../../docs/sdk-testing.md) for qualification requirements and the
 [engine guide](../../../docs/engines.md) for engine boundaries.
 StableMemory is an independent byte provider.
+
+## License
+
+This crate is available under the [ICP3V License](../../LICENSE-ICP3V.md).

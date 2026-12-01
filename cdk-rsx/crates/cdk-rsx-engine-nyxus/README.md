@@ -46,3 +46,7 @@ Platform owns the shared Heap implementation. See
 [runtime memory](../../../docs/runtime-memory.md) for allocation behavior,
 [conventions](../cdk-rsx-store/docs/authoring.md) for application authoring and
 [upgrades](../cdk-rsx-store/docs/upgrades.md) for admission and conversion.
+
+## License
+
+This crate is available under the [ICP3V License](../../LICENSE-ICP3V.md).

@@ -149,3 +149,7 @@ The `spec/` protocol models remain useful checks of delivery, ordering,
 subscriptions, reservations and scheduling. They do not establish Rust lifetime
 or compiled-ABI safety. Native tests and actual IC fixtures cover those separate
 boundaries. See [RRT](../../../docs/orchestration.md) for build and lifecycle policy.
+
+## License
+
+This crate is available under the [ICP3V License](../../LICENSE-ICP3V.md).

@@ -81,7 +81,7 @@ The builder resolves full locked offline metadata, uses checksum/content freshne
 source-builds the pinned standard library and captures exact local package,
 configuration and generator inputs before/after compilation. This includes
 optional local dependencies enabled by the selected features, with their
-manifests, build scripts and package assets in the source archive. It creates a fresh
+manifests, build scripts and package assets in the hashed source snapshot. It creates a fresh
 native typed Wire descriptor, builds raw Wasm for the selected target, then runs `cdk-rsx-wasm prepare`,
 `inspect`, `check-wire` and client generation. Prepare always installs the checked
 native-root startup; there is no ordinary/exact-artifact fallback. Deploy the
@@ -105,7 +105,13 @@ alone does not establish sufficient native visitor allowance.
 
 Outputs include the prepared and raw Wasm, Wire JSON/client codecs, memory/inspect
 metadata, raw/prepared compiler-emitted policy inventories, compiler facts,
-source archive, build receipt and `SHA256SUMS`. The builder removes the previous
+source hashes, build receipt and `SHA256SUMS`. Pass `--archive-sources` for a
+private exact-source archive. It includes ignored package files and effective
+Cargo configuration. Review its contents before sharing it. The builder writes
+source archives with owner-only permissions and removes stale source archives
+for the same build name after a successful rebuild without them.
+
+The builder removes the previous
 `SHA256SUMS` for that build name after acquiring the destination lock, then
 writes the new marker last. A failure during preflight can leave the previous
 marker in place. Check the builder's exit status before using the output from
@@ -118,8 +124,10 @@ and bodies to the installed artifact. Canister backtraces require those matching
 host artifacts to recover full names. Pass `--keep-names` to retain names in the
 installed module at the cost of its uncompressed size. This changes no function
 body, data, export, compatibility or Wire contract. The receipt records the
-selected names policy. `--debug-artifacts` additionally retains optimized DWARF
-and source sidecars; its strict debug-only stripping check remains unchanged.
+selected names policy. `--debug-artifacts` retains optimized DWARF and verifies
+that stripping it changes only debug sections. Combine it with
+`--archive-sources` to include source text, dependencies and generated Rust in
+the private debug source archive.
 
 Wasm builds remap source, Cargo, target and Rust-source paths in both ordinary
 and debug mode. Panic locations use these logical paths instead of embedding
@@ -215,10 +223,26 @@ extracted `.crate`.
 
 The exporter reads one committed Git tree for the SDK, guides, examples, and
 host files. It projects the docs links, records the resulting file hashes in
-`SDK-SOURCE.json`, and packages from that tree. Commit release inputs before
-exporting. For a public release, attach the bundle to the matching GitHub
-release after the harness becomes public. The versioned source links use the
-same repository and commit.
+`SDK-SOURCE.json`, and packages from that tree. The tools bundle keeps upstream
+implementation, licenses, and provenance. The source checkout retains
+vendored CI workflows and captured comparator runs.
+
+For distribution, run the full rehearsal from a checkout at the final SDK tag
+after the tag is available in the release repository. Use `--release-tag` to
+verify the tag against the repository URL in the SDK manifest. The tag must
+point at the checkout's commit, and the same commit anchors cross-package docs
+links and appears in `release-inputs.json`.
+
+```sh
+rsx_rehearsal="$(mktemp -d /tmp/rsx-release.XXXXXX)"
+python3 tests/tools/rehearse-packaged-sdk.py \
+  --output "$rsx_rehearsal/run" --release-tag "$RELEASE_TAG" \
+  --all-packages --pocket-ic "$POCKET_IC_BIN"
+```
+
+Attach the tools archive to the matching GitHub release once the repository
+is public. Check that the generated source links resolve from outside the
+checkout before uploading the crate archives.
 
 Use `--orchestration` to package the Reactor, Rechain and Takt closure and
 build the external Chat fixture from it. Registry resolution retains the

@@ -20,11 +20,11 @@ assert.equal(sha256, pin, 'PocketIC binary must match a supported pin');
 async function loadImage(stem) {
   const {manifestSha256, manifest, filesChecked, wasm, descriptor: iface, wire: client, constructor} =
     await loadGeneratedArtifact(stem);
-  const sourceArchive = manifest.outputs.find(file => file.path.endsWith('.source-archive.json.gz'));
-  assert.ok(sourceArchive, 'Canonical receipt must bind the source archive');
+  const sourceSnapshot = manifest.outputs.find(file => file.path.endsWith('.source-before.json'));
+  assert.ok(sourceSnapshot, 'Canonical receipt must bind the source snapshot');
   return {wasm, iface, client, arg: constructor.encode([null]), identity: {
     commit: manifest.commit, wasm: manifest.wasmSha256, receipt: manifestSha256,
-    sourceArchive: sourceArchive.sha256, sourceFiles: manifest.sources.length, filesChecked,
+    sourceSnapshot: sourceSnapshot.sha256, sourceFiles: manifest.sources.length, filesChecked,
     buildSeconds: manifest.buildSeconds,
   }};
 }

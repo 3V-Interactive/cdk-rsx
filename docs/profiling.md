@@ -96,25 +96,31 @@ readable names inside the canister justify the additional uncompressed bytes.
 
 For source locations, use the canonical builder's `--debug-artifacts` option.
 It retains optimized DWARF, verifies that stripping changes only debug sections,
-and records the raw/installed body origin map and hashed source archive, including
-generated code and dependencies. See [building](building.md).
+and records the raw/installed body origin map. Add `--archive-sources` when you
+also need the exact source text in the report, including generated code and
+dependencies. Review the source archive before sharing it. See [building](building.md).
 
 The SDK [symbolizer](../cdk-rsx/tools/wasm-symbolize.py) consumes that bundle and an
 exported instruction trace. Run from the SDK root, using the manifest and trace
 for the exact installed application:
 
 ```sh
+source tools/env.sh
+cargo build --offline --locked --release --target "$ICRUSTMEM_HOST_TARGET" \
+  -p cdk-rsx-wasm --bin cdk-rsx-wasm
 python3 tools/wasm-symbolize.py \
   --artifact /absolute/path/to/app.manifest.json \
   --trace /absolute/path/to/trace.json.gz \
   --output /absolute/path/to/source-profile.json
 ```
 
-It requires `llvm-symbolizer` and verifies the bundle, source hashes, body map
-and trace's installed module hash. An older artifact cannot borrow a new build's
-debug information without exact installed-byte equality. Archive the trace and
-canonical bundle together; checkout paths and timestamps do not prove which
-code ran.
+The symbolizer verifies the bundle hashes, optional archived sources, body map,
+and trace's installed module hash. It uses `llvm-symbolizer` and independently
+recomputes the body map with the SDK's host tool. The host tool is found in the
+configured Cargo target directory or on `PATH`. Use `--wasm-tool` to select an
+independently built SDK tool explicitly. Executables in the artifact directory
+are rejected, including a tool listed in the manifest. Preserve the trace and
+matching debug bundle together to verify installed-byte equality.
 
 Check runtime `module.origin_map_truncated` and `stack_details_truncated`
 separately from ledger, block, page and read-range completeness. Canonical SDK

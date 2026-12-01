@@ -134,3 +134,7 @@ tests assert actual bridge selection and changed interpretation for erased
 record/map key/value codecs, separately from equal physical layouts. Native
 recursive `Rc<Self>` has its own const-construction check. These are tested
 compiler-recipe constraints, not a general Rust ABI guarantee.
+
+## License
+
+This crate is available under the [ICP3V License](../../LICENSE-ICP3V.md).

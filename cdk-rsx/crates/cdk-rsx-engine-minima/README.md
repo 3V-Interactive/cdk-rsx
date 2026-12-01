@@ -129,3 +129,7 @@ Validate expected rejection before mutation. Provider mutation failures abort
 the physical execution and rely on IC rollback; no local journal is maintained.
 Native hosts catching an abort must restore the complete image and dependent
 retained descriptors before reuse.
+
+## License
+
+This crate is available under the [ICP3V License](../../LICENSE-ICP3V.md).

@@ -1,7 +1,7 @@
 # Provenance
 
-The Rust implementation derives from the earlier RSX port at `7bb84623`, itself
-a port of Neutrinomic/rechain. See the repository licensing terms for this port.
+The Rust implementation derives from the earlier RSX port at `7bb84623`,
+which was based on `Neutrinomic/rechain`.
 
 The earlier SDK implementation used IC Wire 0.4.4. The
 [crate README](README.md) describes the current interfaces, and the

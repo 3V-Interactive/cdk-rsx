@@ -413,7 +413,7 @@ class ConcurrencyTests(unittest.TestCase):
             "bytes": (self.root / "sdk/bin/node").stat().st_size,
             "sha256": hashlib.sha256((self.root / "sdk/bin/node").read_bytes()).hexdigest()})
         lines = (output / f"{name}.SHA256SUMS").read_text().splitlines()
-        self.assertEqual(len(lines), 20)
+        self.assertEqual(len(lines), 19)
         for line in lines:
             digest, filename = line.split("  ", 1)
             self.assertEqual(hashlib.sha256((output / filename).read_bytes()).hexdigest(), digest)

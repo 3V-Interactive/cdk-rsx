@@ -29,3 +29,7 @@ files and leaves complete schemas and adapter choices to the author.
 
 See [Takt authoring](../cdk-rsx-takt/docs/authoring.md) for commands, file roles
 and compiler-check boundaries, and [RRT](../../../docs/orchestration.md) for lifecycle guidance.
+
+## License
+
+This crate is available under the [ICP3V License](../../LICENSE-ICP3V.md).

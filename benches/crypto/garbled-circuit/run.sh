@@ -31,7 +31,7 @@ python3 benches/crypto/native-reference-receipt.py --suite equality8 \
   --out "$gc_run_root/native-reference-receipt.json"
 python3 cdk-rsx/tools/build-app.py --manifest-path "$gc_manifest" \
   --package cdk-rsx-crypto-gc-bench --name gc-bench --out-dir "$gc_run_root/artifact" \
-  --generated-dir "$gc_run_root" --debug-artifacts --offline --locked
+  --generated-dir "$gc_run_root" --debug-artifacts --archive-sources --offline --locked
 node benches/crypto/garbled-circuit/run.mjs --artifact "$gc_run_root/artifact" \
   --reference "$gc_run_root/native-reference.json" --reference-receipt "$gc_run_root/native-reference-receipt.json" \
   --out "$gc_run_root/results" --pocket-ic "$gc_pic_bin" --samples 2
@@ -48,7 +48,7 @@ for gc_prg_variant in ${GC_PRG_VARIANTS-control selected}; do
   python3 cdk-rsx/tools/build-app.py --manifest-path "$gc_manifest" \
     --package cdk-rsx-crypto-gc-bench --name "gc-bench-$gc_prg_variant" "${gc_prg_features[@]}" \
     --out-dir "$gc_run_root/$gc_prg_variant-artifact" --generated-dir "$gc_run_root" \
-    --debug-artifacts --offline --locked
+    --debug-artifacts --archive-sources --offline --locked
   node benches/crypto/garbled-circuit/run.mjs --artifact "$gc_run_root/$gc_prg_variant-artifact" \
     --reference "$gc_run_root/native-reference.json" --reference-receipt "$gc_run_root/native-reference-receipt.json" \
     --out "$gc_run_root/$gc_prg_variant-results" --pocket-ic "$gc_pic_bin" --samples 2 "${gc_prg_cases[@]}"
@@ -58,7 +58,7 @@ python3 cdk-rsx/tools/build-app.py --manifest-path "$gc_manifest" \
   --package cdk-rsx-crypto-gc-bench --name gc-bench-instrumented \
   --features instrumentation --features prg-xof4 --features prg-query-batch --features aes-narrow --features game-prg-simd \
   --out-dir "$gc_run_root/instrumented-artifact" --generated-dir "$gc_run_root" \
-  --debug-artifacts --offline --locked
+  --debug-artifacts --archive-sources --offline --locked
 node benches/crypto/garbled-circuit/run.mjs --artifact "$gc_run_root/instrumented-artifact" \
   --reference "$gc_run_root/native-reference.json" --reference-receipt "$gc_run_root/native-reference-receipt.json" \
   --out "$gc_run_root/instrumented-checks" --pocket-ic "$gc_pic_bin" --correctness-only --instrumented

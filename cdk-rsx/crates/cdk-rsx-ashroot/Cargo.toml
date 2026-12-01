@@ -1,11 +1,11 @@
 [package]
-license-file = "../../../LICENSE-ICP3V.md"
 repository.workspace = true
 readme = "README.md"
 name = "cdk-rsx-ashroot"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
+license-file.workspace = true
 description = "Optional typed tables, maintained indexes and relationships for cdk-rsx"
 
 [features]

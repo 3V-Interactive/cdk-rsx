@@ -167,3 +167,7 @@ guards remain. Native execution then stays quarantined until its test host
 restores the complete snapshot and calls the unsafe rollback reset; IC execution
 uses whole-message trap rollback. A stale guard never becomes valid in a later
 frame, including one for a different arena.
+
+## License
+
+This crate is available under the [ICP3V License](../../LICENSE-ICP3V.md).

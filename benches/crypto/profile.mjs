@@ -58,7 +58,7 @@ export function profile(measurement) {
 }
 export async function symbolize(artifact, tracePath, output, selection) {
   if (selection === 'none') return {status: 'disabled'};
-  if (!artifact.receipt.debugArtifacts) return {status: 'unavailable', reason: 'Artifact has no canonical DWARF/origin/source sidecars'};
+  if (!artifact.receipt.debugArtifacts) return {status: 'unavailable', reason: 'Artifact has no canonical DWARF bundle'};
   const script = fileURLToPath(new URL('../../cdk-rsx/tools/wasm-symbolize.py', import.meta.url));
   const args = [script, '--artifact', artifact.manifestPath, '--trace', tracePath, '--output', output];
   if (selection !== 'auto') args.push('--llvm-symbolizer', selection);

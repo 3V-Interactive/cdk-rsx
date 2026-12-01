@@ -38,9 +38,15 @@ class ReleaseCrates(unittest.TestCase):
         versions = STAGER["release_versions"](self.root / "sdk", {"members": members, "package": release})
         self.write("fixture/src/lib.rs", "")
         self.write("fixture/src/bin/wire.rs", "fn main() {}\n")
+        self.write("fixture/licenses/example.txt", "Example license\n")
+        self.write("fixture/NOTICE", "Example attribution\n")
         self.write("fixture/Cargo.toml", """\
 [package]
 name = "fixture"
+license-file.workspace = true
+
+[workspace.package]
+license-file = "licenses/example.txt"
 
 [[bin]]
 name = "wire-interface"
@@ -68,6 +74,45 @@ hash = { package = "cdk-rsx-hash", path = "../sdk/vendor/hash", version = "=1.8.
             "hash": {"package": "cdk-rsx-hash", "version": "=1.8.7", "features": ["base"]},
         })
         self.assertEqual(manifest["bin"], [{"name": "wire-interface", "path": "src/bin/wire.rs"}])
+        self.assertEqual(manifest["package"]["license-file"], "example.txt")
+        self.assertEqual((output / "example.txt").read_text(), "Example license\n")
+        self.assertEqual((output / "NOTICE").read_text(), "Example attribution\n")
+
+    def test_published_license_file_matches_inherited_source(self):
+        license_file = self.write("sdk/LICENSE-ICP3V.md", "License text\n")
+        manifest = self.write("sdk/crates/covered/Cargo.toml", '[package]\nlicense-file.workspace = true\n')
+        sdk, directory = self.root / "sdk", manifest.parent
+        links = STAGER["materialize_licenses"](sdk, directory, {"license-file": license_file.name})
+        local = directory / license_file.name
+        self.assertEqual(links, {license_file: local})
+        self.assertEqual(local.read_bytes(), license_file.read_bytes())
+        package = {"name": "covered", "version": "0.1.0", "manifest_path": str(manifest),
+                   "license": None, "license_file": "../../LICENSE-ICP3V.md"}
+        basename = "covered-0.1.0"
+        archive = self.root / f"{basename}.crate"
+        manifest_contents = '[package]\nlicense-file = "LICENSE-ICP3V.md"\n'
+        for folder, contents in (("matching", license_file.read_text()), ("altered", "Changed text\n")):
+            with tarfile.open(archive, "w:gz") as bundle:
+                for name, payload in (("Cargo.toml", manifest_contents), (license_file.name, contents)):
+                    data = payload.encode()
+                    info = tarfile.TarInfo(f"{basename}/{name}")
+                    info.size = len(data)
+                    bundle.addfile(info, io.BytesIO(data))
+            args = ([package], self.root, self.root / folder, sdk)
+            if folder == "matching":
+                self.assertIn(("covered", "0.1.0"), STAGER["stage_archives"](*args))
+            else:
+                with self.assertRaisesRegex(ValueError, "published license file differs"):
+                    STAGER["stage_archives"](*args)
+
+    def test_spdx_text_projection_keeps_existing_notices(self):
+        apache = self.write("sdk/LICENSE-APACHE", "Apache-2.0 text\n")
+        self.write("sdk/LICENSE-MIT", "Workspace MIT text\n")
+        manifest = self.write("sdk/package/Cargo.toml", '[package]\nlicense = "MIT OR Apache-2.0"\n')
+        local_mit = self.write("sdk/package/LICENSE-MIT", "Upstream MIT copyright and terms\n")
+        STAGER["materialize_licenses"](self.root / "sdk", manifest.parent, {})
+        self.assertEqual(local_mit.read_text(), "Upstream MIT copyright and terms\n")
+        self.assertEqual((manifest.parent / apache.name).read_bytes(), apache.read_bytes())
 
     def test_vendored_archive_keeps_implementation_license_and_provenance(self):
         for name in ("src/lib.rs", "c/backend.c", "build.rs", "LICENSE-MIT", "upstream-source.json"):
@@ -110,7 +155,12 @@ class ReleaseLinks(unittest.TestCase):
         subprocess.run(["git", "init", "--quiet"], cwd=self.checkout, check=True)
         for guide in release_docs.SHARED_GUIDES:
             self.write(f"docs/{guide}", "# Guide\n")
+        self.write("LICENSE.md", "[Source-available license](cdk-rsx/LICENSE-ICP3V.md)\n"
+                   "[Apache license](cdk-rsx/LICENSE-APACHE)\n")
+        self.write("cdk-rsx/LICENSE-ICP3V.md", "# Source-available license\n")
+        self.write("cdk-rsx/LICENSE-APACHE", "Apache license\n")
         self.write("cdk-rsx/README.md", "[Guide](../docs/evolution.md)\n"
+                   "[Licensing](../LICENSE.md)\n"
                    "[Owner](../tests/canisters/quickstart/src/root.rs#L1)\n"
                    "[Chat](../tests/canisters/rrt-chat/README.md)\n")
         for name in release_docs.EXAMPLES:
@@ -125,6 +175,7 @@ class ReleaseLinks(unittest.TestCase):
 [Guide](docs/authoring.md#authoring)
 [Workflow][flow], or see [flow].
 [Fixture directory](<../../../tests/fixture with space>)
+[License](../../LICENSE-ICP3V.md)
 
 [flow]: <../../../tests/fixture with space/source.rs:12> "Workflow source"
 
@@ -134,6 +185,7 @@ class ReleaseLinks(unittest.TestCase):
 """)
         self.commit = self.commit_fixture()
         shutil.copytree(self.checkout / "cdk-rsx", self.bundle)
+        shutil.copy2(self.bundle / "LICENSE-ICP3V.md", self.bundle / "crates/facade")
         for source, destination in release_docs.EXAMPLES.items():
             shutil.copytree(self.checkout / source / "src", self.bundle / destination / "src")
         runner_target = self.bundle / release_docs.POCKETIC_RELEASE / "hylix-quickstart/run.mjs"
@@ -153,7 +205,11 @@ class ReleaseLinks(unittest.TestCase):
         return subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=self.checkout, text=True).strip()
 
     def project(self):
-        release_docs.project(self.checkout, self.bundle, self.repository, self.commit, ["crates/facade"])
+        package = self.checkout / "cdk-rsx/crates/facade"
+        license_links = {package: {self.checkout / "cdk-rsx/LICENSE-ICP3V.md":
+                                   self.bundle / "crates/facade/LICENSE-ICP3V.md"}}
+        release_docs.project(self.checkout, self.bundle, self.repository, self.commit, ["crates/facade"],
+                             license_links=license_links)
 
     def test_shared_and_standalone_package_links(self):
         original = self.package_doc.read_bytes()
@@ -166,10 +222,13 @@ class ReleaseLinks(unittest.TestCase):
         self.assertIn(f'[flow]: <{hosted}> "Workflow source"', readme)
         self.assertIn(f"[Fixture directory](<{directory}>)", readme)
         self.assertIn("[This stays literal](../../../missing.md)", readme)
+        self.assertIn("[License](LICENSE-ICP3V.md)", readme)
         self.assertEqual(self.package_doc.read_bytes(), original)
         self.assertIn("(docs/evolution.md)", (self.bundle / "README.md").read_text())
         self.assertIn("(examples/quickstart/src/root.rs#L1)", (self.bundle / "README.md").read_text())
         self.assertIn("(examples/rrt-chat/README.md)", (self.bundle / "README.md").read_text())
+        self.assertIn("(LICENSE.md)", (self.bundle / "README.md").read_text())
+        self.assertIn("(LICENSE-ICP3V.md)", (self.bundle / "LICENSE.md").read_text())
         hylix = (self.bundle / "examples/hylix-quickstart/README.md").read_text()
         self.assertIn("(../../tools/pocketic-quickstart/hylix-quickstart/run.mjs)", hylix)
         with redirect_stderr(io.StringIO()):
@@ -195,15 +254,24 @@ version = "0.1.0"
 edition = "2024"
 rust-version = "1.100"
 repository = "{self.repository}"
+license-file = "LICENSE-ICP3V.md"
 """)
-        self.write("cdk-rsx/crates/facade/Cargo.toml", '[package]\nname = "cdk-rsx"\nversion.workspace = true\n')
+        self.write("cdk-rsx/crates/facade/Cargo.toml", '[package]\nname = "cdk-rsx"\n'
+                   'version.workspace = true\nlicense-file.workspace = true\n')
         self.write("cdk-rsx/rust-toolchain.toml", '[toolchain]\nchannel = "stable"\n')
-        self.write(STAGER["FIXTURE_WORKSPACE"], '[workspace]\n\n[profile.release]\nlto = "thin"\ncodegen-units = 1\n')
+        self.write(STAGER["FIXTURE_WORKSPACE"], '[workspace]\n\n[workspace.package]\nlicense = "Apache-2.0"\n'
+                   '\n[profile.release]\nlto = "thin"\ncodegen-units = 1\n')
         for path in release_docs.EXAMPLES:
-            self.write(path / "Cargo.toml", f'[package]\nname = "{path.name}"\n')
+            self.write(path / "Cargo.toml", f'[package]\nname = "{path.name}"\nlicense.workspace = true\n')
         for name in STAGER["HOST_FILES"]:
             self.write(release_docs.POCKETIC_HOST / name, "// Committed host\n")
         self.write(STAGER["POCKETIC_PIN"], '{"pocketIcSha256":"hash","pocketIcUrl":"url"}')
+        vendor = STAGER["CRYPTO_VENDOR"]
+        workflow = vendor / "test-vendor/.github/workflows/test.yml"
+        for path in (workflow, *(vendor / name for name in STAGER["COMPARATOR_OUTPUTS"])):
+            self.write(Path("cdk-rsx") / path, "omitted evidence\n")
+        kept_fixture = vendor / "k256/audit/comparator/bip340.csv"
+        self.write(Path("cdk-rsx") / kept_fixture, "input vector\n")
         frozen = self.commit_fixture()
 
         self.write("cdk-rsx/untracked.txt", "Untracked\n")
@@ -214,26 +282,60 @@ repository = "{self.repository}"
 
         export_tools = STAGER["export_tools"]
         with redirect_stderr(io.StringIO()):
-            with export_tools(self.bundle.parent / "release", git_root=self.checkout) as (_, archive, _, _):
+            with export_tools(self.bundle.parent / "release", git_root=self.checkout) as (_, commit, archive, _, _):
                 with tarfile.open(archive) as bundle:
                     prefix = "cdk-rsx-0.1.0"
                     paths = set(bundle.getnames())
                     self.assertNotIn(f"{prefix}/untracked.txt", paths)
+                    self.assertNotIn(f"{prefix}/{workflow}", paths)
+                    self.assertTrue(all(f"{prefix}/{vendor / name}" not in paths
+                                        for name in STAGER["COMPARATOR_OUTPUTS"]))
                     expected = {
+                        "LICENSE.md": b"[Source-available license](LICENSE-ICP3V.md)\n"
+                                      b"[Apache license](LICENSE-APACHE)\n",
                         "docs/evolution.md": b"# Guide\n",
                         "crates/facade/docs/authoring.md": b"# Authoring\n",
+                        "crates/facade/LICENSE-ICP3V.md": b"# Source-available license\n",
+                        str(kept_fixture): b"input vector\n",
                     }
                     expected.update({f"{destination}/src/root.rs": b"// Root\n"
+                                     for destination in release_docs.EXAMPLES.values()})
+                    expected.update({f"{destination}/LICENSE-APACHE": b"Apache license\n"
                                      for destination in release_docs.EXAMPLES.values()})
                     expected.update({f"tools/pocketic-quickstart/{name}": b"// Committed host\n"
                                      for name in STAGER["HOST_FILES"]})
                     receipt = json.load(bundle.extractfile(f"{prefix}/SDK-SOURCE.json"))
+                    self.assertEqual(commit, frozen)
                     self.assertEqual(receipt["commit"], frozen)
+                    self.assertEqual(set(receipt["files"]), {
+                        name.removeprefix(f"{prefix}/") for name in paths
+                        if bundle.getmember(name).isfile() and name != f"{prefix}/SDK-SOURCE.json"
+                    })
                     for path, content in expected.items():
                         self.assertEqual(bundle.extractfile(f"{prefix}/{path}").read(), content)
                     example = bundle.extractfile(f"{prefix}/examples/quickstart/Cargo.toml").read().decode()
                     self.assertEqual(tomllib.loads(example)["profile"]["release"],
                                      {"lto": "thin", "codegen-units": 1})
+                    self.assertEqual(tomllib.loads(example)["package"]["license"], "Apache-2.0")
+
+    def test_release_tag_must_be_advertised_at_the_exported_commit(self):
+        remote = self.bundle.parent / "remote.git"
+        subprocess.run(["git", "init", "--quiet", "--bare", remote], check=True)
+        subprocess.run(["git", "config", f"url.{remote.as_uri()}.insteadOf", self.repository],
+                       cwd=self.checkout, check=True)
+        subprocess.run(["git", "-c", "user.name=Release Test", "-c", "user.email=test@example.com",
+                        "tag", "--annotate", "v0.1.0", "-m", "Release test"], cwd=self.checkout, check=True)
+        verify = STAGER["verify_release_tag"]
+        with redirect_stderr(io.StringIO()):
+            with self.assertRaisesRegex(ValueError, "must point to checked-out commit"):
+                verify(self.repository, self.commit, "v0.1.0", self.checkout)
+            subprocess.run(["git", "push", "--quiet", remote, "refs/tags/v0.1.0"],
+                           cwd=self.checkout, check=True)
+            verify(self.repository, self.commit, "v0.1.0", self.checkout)
+            self.write("cdk-rsx/README.md", "# New source\n")
+            next_commit = self.commit_fixture()
+            with self.assertRaisesRegex(ValueError, "must point to checked-out commit"):
+                verify(self.repository, next_commit, "v0.1.0", self.checkout)
 
 
 if __name__ == "__main__":

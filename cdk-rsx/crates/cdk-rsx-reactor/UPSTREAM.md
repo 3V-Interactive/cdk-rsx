@@ -1,8 +1,7 @@
 # Source provenance
 
-This is a Rust/RSX port of Neutrinomic `n-reactor` in the sibling `reactor`
-repository, commit `be86e32e6638a2eee7439dfd4a889b654ac651ee` (2026-10-18
-research snapshot). Source was inspected read-only. See the repository licensing terms for this port.
+This is a Rust/RSX port of `n-reactor` in the sibling `reactor` repository,
+commit `be86e32e6638a2eee7439dfd4a889b654ac651ee` (2026-10-18 research snapshot).
 
 The Scheduler, Transport, Typed, Events and complete memory/v1.mo implementation
 informed this crate. The [original port research](../../../research/experiments/rrt/reactor.md)

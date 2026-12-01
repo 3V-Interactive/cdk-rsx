@@ -39,7 +39,7 @@ node --test benches/crypto/*.test.mjs
 python3 cdk-rsx/tools/build-app.py \
   --manifest-path benches/crypto/Cargo.toml --package cdk-rsx-crypto-bench \
   --name crypto-bench --out-dir "$PWD/playground/crypto-artifact-001" \
-  --debug-artifacts --offline --locked
+  --debug-artifacts --archive-sources --offline --locked
 ```
 
 The workspace lockfile must first be resolved when dependencies are added. The
@@ -177,13 +177,16 @@ the runner keeps these identities separate rather than confusing transport
 compression with a code change.
 
 With canonical debug artifacts, source resolution runs automatically using
-`llvm-symbolizer` on PATH. `--symbolize PATH` selects a binary;
-`--symbolize none` disables it. Missing sidecars or tools are recorded explicitly
-as unavailable, while the complete charge ledger remains usable. Resolve an
-archived trace independently with:
+`llvm-symbolizer` on PATH and `cdk-rsx-wasm` from the configured SDK build
+environment or PATH. `--symbolize PATH` selects the LLVM binary.
+`--symbolize none` disables resolution. Missing sidecars or tools are recorded
+as unavailable, while the complete charge ledger remains usable. For a trace
+from a different machine, follow the [profiling guide](../../docs/profiling.md#rank-charges-and-resolve-source)
+to build a trusted local tool and resolve the trace.
 
 ```sh
 python3 cdk-rsx/tools/wasm-symbolize.py \
+  --wasm-tool "$CARGO_TARGET_DIR/$ICRUSTMEM_HOST_TARGET/release/cdk-rsx-wasm" \
   --artifact /absolute/crypto-bench.manifest.json \
   --trace /absolute/trace.json.gz --output /absolute/source-profile.json
 ```

@@ -63,6 +63,13 @@ class RunnerProcesses(unittest.TestCase):
         self.assertEqual(report, json.loads((self.output / "report.json").read_text()))
         return {record["id"]: record for record in report["tasks"]}, report
 
+    def test_nonbenchmark_worker_cannot_inherit_github_tokens(self):
+        task = self.task("environment", "import os; assert 'GH_TOKEN' not in os.environ and 'GITHUB_TOKEN' not in os.environ")
+        with mock.patch.dict(os.environ, {"GH_TOKEN": "fixture-token", "GITHUB_TOKEN": "fixture-token"}):
+            results, _ = self.execute([task])
+            self.assertEqual(os.environ["GH_TOKEN"], "fixture-token")
+        self.assertEqual(results["environment"]["status"], "passed")
+
     def test_independent_processes_actually_overlap_and_keep_private_temp(self):
         # Both processes must reach the barrier; a sequential scheduler times out.
         barrier = self.root / "barrier"

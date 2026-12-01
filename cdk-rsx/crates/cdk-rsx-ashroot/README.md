@@ -65,3 +65,7 @@ identity, persistence compatibility or measured performance.
 ## Package guides
 
 [Authoring](docs/authoring.md), [Conventions](docs/convention.md), [Engines and migration](docs/engines.md).
+
+## License
+
+This crate is available under the [ICP3V License](../../LICENSE-ICP3V.md).

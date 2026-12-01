@@ -7,6 +7,8 @@ become implicit facade dependencies.
 
 Use [the documentation entry point](README.md) for shared architecture and
 development guidance. The package links below are the canonical local API guides.
+See the [repository license map](../LICENSE.md) for the ICP3V packages and the
+terms for the remaining workspace.
 
 ## Runtime and protocol
 

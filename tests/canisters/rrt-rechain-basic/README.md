@@ -1,7 +1,8 @@
 # Basic Rechain canister
 
 Port of `rechain/examples/basic`, preserving its public operations and canonical
-`Add : nat | Create : {id : nat; name : text}` actions. This port uses ICP3V 1.0.
+`Add : nat | Create : {id : nat; name : text}` actions. This port uses
+[ICP3V 1.0](../../../cdk-rsx/LICENSE-ICP3V.md).
 
 `root/memory/v1.rs` attaches the shared Rechain runtime, shared Reactor transport,
 Counter and Objects memories. `root/mod.rs` constructs their transient bindings.

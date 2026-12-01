@@ -191,7 +191,7 @@ def plan(args, environ: dict[str, str] | None = None) -> dict:
         generated.add(output)
     command = [sys.executable, str(canonical), "--manifest-path", str(BENCH / "Cargo.toml"),
                "--package", PACKAGE, "--name", NAME, "--wasm-target", TARGET,
-               "--offline", "--locked", "--source-file", str(Path(__file__).resolve())]
+               "--offline", "--locked", "--archive-sources", "--source-file", str(Path(__file__).resolve())]
     if output:
         command.extend(["--out-dir", str(output)])
     if args.debug_artifacts:

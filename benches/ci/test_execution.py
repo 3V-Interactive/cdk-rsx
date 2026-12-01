@@ -440,7 +440,9 @@ class SnapshotEnvironment(unittest.TestCase):
             arguments = ["benchmark", "--source-root", str(root), "--output", str(root / "result"),
                          "--suite", "heavy16", "--pocket-ic", str(binary)]
             with patch.object(sys, "argv", arguments), \
-                 patch.dict(os.environ, {"RRT_PIC_SERVER_URL": "http://owned-viewer.invalid", "LD_LIBRARY_PATH": "/ambient/libraries"}), \
+                 patch.dict(os.environ, {"RRT_PIC_SERVER_URL": "http://owned-viewer.invalid",
+                                         "LD_LIBRARY_PATH": "/ambient/libraries",
+                                         "GH_TOKEN": "fixture-token", "GITHUB_TOKEN": "fixture-token"}), \
                  patch.object(runner, "source_identity", return_value=identity), \
                  patch.object(runner, "sha", return_value=runner.CONFIG["pocketIcSha256"]), \
                  patch.object(runner, "workload_hash", return_value=HASH), \
@@ -449,9 +451,39 @@ class SnapshotEnvironment(unittest.TestCase):
                 with self.assertRaisesRegex(RuntimeError, "synthetic launch boundary"):
                     runner.main()
                 self.assertEqual(os.environ["RRT_PIC_SERVER_URL"], "http://owned-viewer.invalid")
+                self.assertEqual(os.environ["GH_TOKEN"], "fixture-token")
             self.assertEqual(len(launched), 1)
             self.assertNotIn("RRT_PIC_SERVER_URL", launched[0])
             self.assertNotIn("LD_LIBRARY_PATH", launched[0])
+            self.assertNotIn("GH_TOKEN", launched[0])
+            self.assertNotIn("GITHUB_TOKEN", launched[0])
+
+    def test_server_installer_scopes_github_authentication_to_the_download(self):
+        installer_spec = importlib.util.spec_from_file_location("benchmark_setup", Path(__file__).with_name("setup.py"))
+        installer = importlib.util.module_from_spec(installer_spec)
+        installer_spec.loader.exec_module(installer)
+        output = self.root / "download" / "pocket-ic"
+        fixture = b"synthetic pinned executable"
+        digest = runner.hashlib.sha256(fixture).hexdigest()
+        launched = []
+
+        def launch(command, *, check, env=None):
+            launched.append((command[0], os.environ if env is None else env))
+            if command[0] == "gh":
+                Path(command[command.index("--output") + 1]).write_bytes(fixture)
+
+        with patch.object(sys, "argv", ["setup", "--output", str(output)]), \
+             patch.dict(os.environ, {"GH_TOKEN": "fixture-token", "GITHUB_TOKEN": "fixture-token"}), \
+             patch.object(installer, "CONFIG", {"pocketIcSha256": digest}), \
+             patch.object(installer.subprocess, "run", side_effect=launch):
+            installer.main()
+            self.assertEqual(os.environ["GH_TOKEN"], "fixture-token")
+            self.assertEqual([name for name, _ in launched], ["nix-store", "gh", str(output)])
+            for name in ("GH_TOKEN", "GITHUB_TOKEN"):
+                self.assertNotIn(name, launched[0][1])
+                self.assertIn(name, launched[1][1])
+                self.assertNotIn(name, launched[2][1])
+        self.assertEqual(output.read_bytes(), fixture)
 
     def setUp(self):
         self.temporary = tempfile.TemporaryDirectory()

@@ -81,7 +81,8 @@ The original Nix interpreter and libraries come from the signed binary cache;
 the executable is not patched. Its runtime identity does not establish complete
 IC source/build provenance. Historical measurements retain their original identities.
 
-PR execution uses a read-only token and no secrets. The default-branch
+The release download and exact GitHub baseline lookup use read-only tokens.
+Build, test and measurement commands run without those tokens. The default-branch
 [reporting workflow](../.github/workflows/benchmark-comment.yml) validates the
 originating Checks run, open PR, current target base, PR head and tested merge
 commit. Stale results cannot replace the comment. It reads bounded JSON as data,

@@ -6,3 +6,7 @@ Implements the recursive data-only whitelist used by `NyxusData`. Applications n
 
 Implementation and crate-local tests live in this package. Shared development
 and qualification guidance starts at the [SDK documentation](../../../docs/README.md).
+
+## License
+
+This crate is available under the [ICP3V License](../../LICENSE-ICP3V.md).

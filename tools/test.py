@@ -545,6 +545,10 @@ class Runner:
                 env["CDK_RSX_WIRE_RUNTIME"] = str(self.output / "rrt-wire-runtime/wire-runtime.mjs")
             if task.suite == "benchmark":
                 env["CARGO_NET_OFFLINE"] = "false"  # explicit locked preparation; builds remain --offline
+            else:
+                # Only benchmark history lookup needs GitHub authentication.
+                env.pop("GH_TOKEN", None)
+                env.pop("GITHUB_TOKEN", None)
             if task.clean_checkout and subprocess.check_output(
                     ["git", "status", "--porcelain=v1"], cwd=self.root).strip():
                 raise ValueError("This qualification-admission test requires a clean committed checkout")

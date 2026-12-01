@@ -81,3 +81,7 @@ with [engine boundaries](../../../docs/engines.md),
 ## Package guides
 
 [Authoring](docs/authoring.md), [Architecture](docs/architecture.md), [Upgrades](docs/upgrades.md).
+
+## License
+
+This crate is available under the [ICP3V License](../../LICENSE-ICP3V.md).

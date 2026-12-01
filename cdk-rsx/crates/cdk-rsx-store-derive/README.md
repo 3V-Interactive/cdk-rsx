@@ -6,3 +6,7 @@ Generates owner-private version declarations, memory markers and compiled catalo
 
 Implementation and crate-local tests live in this package. Shared development
 and qualification guidance starts at the [SDK documentation](../../../docs/README.md).
+
+## License
+
+This crate is available under the [ICP3V License](../../LICENSE-ICP3V.md).

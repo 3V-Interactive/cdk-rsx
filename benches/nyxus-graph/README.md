@@ -55,9 +55,9 @@ builder, offline and locked, using an exclusively owned target and cache.
 ```sh
 source tools/env.sh
 python3 cdk-rsx/tools/build-app.py --manifest-path benches/nyxus-graph/Cargo.toml \
-  --out-dir /absolute/new/primary --offline --locked
+  --out-dir /absolute/new/primary --archive-sources --offline --locked
 python3 cdk-rsx/tools/build-app.py --manifest-path benches/nyxus-graph/Cargo.toml \
-  --out-dir /absolute/new/reject --features reject-contract --offline --locked
+  --out-dir /absolute/new/reject --features reject-contract --archive-sources --offline --locked
 node --test benches/nyxus-graph/oracles.test.mjs benches/minima-graph/artifacts.test.mjs
 node benches/nyxus-graph/run.mjs --artifact /absolute/primary \
   --reject-artifact /absolute/reject \

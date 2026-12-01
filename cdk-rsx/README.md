@@ -10,6 +10,9 @@ Use the [SDK documentation](../docs/README.md) to start developing and the
 introduces the main libraries and links tests, benchmarks, research and formal
 verification.
 
+The memory and orchestration packages use [ICP3V 1.0](LICENSE-ICP3V.md).
+See the [license map](../LICENSE.md) for covered packages and other terms.
+
 Start with the [release build guide](crates/cdk-rsx/docs/consumer.md#build-quickstart)
 and select the example for your application.
 [Quickstart](../tests/canisters/quickstart/README.md) ·

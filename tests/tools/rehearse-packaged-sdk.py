@@ -8,6 +8,7 @@ from hashlib import sha256
 import json
 import os
 from pathlib import Path
+import re
 import shlex
 import shutil
 import subprocess
@@ -15,6 +16,7 @@ import sys
 import tarfile
 import tempfile
 import tomllib
+from urllib.parse import urlsplit
 
 import release_docs
 
@@ -34,6 +36,23 @@ HOST_FILES = ("package.json", "package-lock.json", "consumer-pocketic.json", "pa
               "compatibility-native.py", "compatibility-lifecycle.mjs")
 CREATION_SKILL = Path("skills/cdk-rsx-app-create")
 CRATES_IO = "registry+https://github.com/rust-lang/crates.io-index"
+CRYPTO_VENDOR = Path("crates/crypto/vendor")
+COMPARATOR_OUTPUTS = (
+    "ed25519-dalek/audit/prepared-comparator/build-serial32.txt",
+    "ed25519-dalek/audit/prepared-comparator/build-serial64.txt",
+    "ed25519-dalek/audit/prepared-comparator/result-serial32.json",
+    "ed25519-dalek/audit/prepared-comparator/result-serial64.json",
+    "k256/audit/comparator/original-run-provenance.json",
+    "k256/audit/comparator/result.json",
+)
+SPDX_LICENSE_FILES = {
+    "Apache-2.0": ("LICENSE-APACHE", "LICENSE_A2"),
+    "Apache-2.0 WITH LLVM-exception": ("MOTOKO-LICENSE", "LICENSE_A2LLVM"),
+    "BSD-3-Clause": (),
+    "CC0-1.0": ("LICENSE_CC0",),
+    "MIT": ("LICENSE-MIT",),
+    "Unlicense": ("LICENSE-UPSTREAM",),
+}
 
 
 def run(*command, cwd, env=None, capture=False):
@@ -69,12 +88,83 @@ def release_versions(sdk, workspace):
     return versions
 
 
-def archive_tools(source_root, commit, archive_directory, git_root):
+def notice_files(directory):
+    return sorted(path for path in directory.iterdir() if path.is_file()
+                  and path.name.startswith(("LICENSE", "NOTICE", "COPYING", "COPYRIGHT",
+                                           "MOTOKO-LICENSE", "MOTOKO-NOTICE")))
+
+
+def package_license(package, workspace, directory, workspace_root):
+    expression, license_file = package.get("license"), package.get("license-file")
+    if expression == {"workspace": True}:
+        expression = workspace["license"]
+    if license_file == {"workspace": True}:
+        license_file = workspace_root / workspace["license-file"]
+    elif license_file:
+        license_file = directory / license_file
+    return expression, license_file
+
+
+def materialize_licenses(sdk, directory, workspace):
+    """Make standalone crate and example notices available in the staged tree."""
+    manifest = tomllib.loads((directory / "Cargo.toml").read_text())["package"]
+    expression, license_file = package_license(manifest, workspace, directory, sdk)
+    if license_file:
+        if not license_file.is_file():
+            raise ValueError(f"{directory.name}: missing license file {license_file}")
+        local = directory / license_file.name
+        if license_file != local:
+            if not local.exists():
+                shutil.copy2(license_file, local)
+            elif digest(local) != digest(license_file):
+                raise ValueError(f"{directory.name}: license copy differs from {license_file}")
+        return {license_file: local}
+    if not expression:
+        raise ValueError(f"{directory.name}: no package license")
+    terms = re.split(r" OR | AND ", expression.replace("(", "").replace(")", ""))
+    for term in terms:
+        candidates = SPDX_LICENSE_FILES.get(term)
+        if candidates is None:
+            raise ValueError(f"{directory.name}: no text mapping for {term}")
+        if len(terms) == 1 and (directory / "LICENSE").is_file():
+            continue
+        if any((directory / path).is_file() for path in candidates):
+            continue
+        if term not in ("Apache-2.0", "MIT"):
+            raise ValueError(f"{directory.name}: missing license text for {term}")
+        source = sdk / candidates[0]
+        shutil.copy2(source, directory / source.name)
+    return {}
+
+
+def verify_release_tag(repository, commit, tag, git_root):
+    ref = f"refs/tags/{tag}"
+    run("git", "check-ref-format", ref, cwd=git_root)
+    url = urlsplit(repository)
+    if url.scheme != "https" or not url.hostname or url.username is not None or url.query or url.fragment:
+        raise ValueError("a release tag check requires an HTTPS repository URL without credentials")
+    peeled = ref + "^{}"
+    advertised = run("git", "ls-remote", "--", repository, ref, peeled, cwd=git_root, capture=True)
+    refs = {name: oid for oid, name in (line.split("\t") for line in advertised.splitlines())}
+    if refs.get(peeled, refs.get(ref)) != commit:
+        raise ValueError(f"release tag {tag} must point to checked-out commit {commit} at {repository}")
+
+
+def archive_tools(source_root, commit, archive_directory, git_root, release_tag):
     output = source_root / "cdk-rsx"
     workspace = tomllib.loads((output / "Cargo.toml").read_text())["workspace"]
     release = workspace["package"]
+    if release_tag is not None:
+        verify_release_tag(release["repository"], commit, release_tag, git_root)
+    vendor = output / CRYPTO_VENDOR
+    for workflows in vendor.glob("*/.github"):
+        shutil.rmtree(workflows)
+    for name in COMPARATOR_OUTPUTS:
+        (vendor / name).unlink(missing_ok=True)
     versions = release_versions(output, workspace)
     version = release["version"]
+    license_links = {output / member: materialize_licenses(output, output / member, release)
+                     for member in workspace["members"]}
     for source, destination in release_docs.EXAMPLES.items():
         fixture = source_root / source
         name = tomllib.loads((fixture / "Cargo.toml").read_text())["package"]["name"]
@@ -83,6 +173,7 @@ def archive_tools(source_root, commit, archive_directory, git_root):
         example = output / destination
         create_app(example, release, versions, fixture, name,
                    workspace_manifest=source_root / FIXTURE_WORKSPACE)
+        materialize_licenses(output, example, release)
         shutil.copy2(output / "rust-toolchain.toml", example)
     host = output / QUICKSTART_HOST
     for name in HOST_FILES:
@@ -96,7 +187,7 @@ def archive_tools(source_root, commit, archive_directory, git_root):
     archive_pin.parent.mkdir(parents=True)
     write_json(archive_pin, {key: pin[key] for key in ("pocketIcSha256", "pocketIcUrl")})
     release_docs.project(source_root, output, release["repository"], commit, workspace["members"],
-                         git_root=git_root)
+                         git_root=git_root, license_links=license_links)
     sources = {path.relative_to(output).as_posix(): digest(path)
                for path in output.rglob("*") if path.is_file()}
     write_json(output / "SDK-SOURCE.json", {"commit": commit, "version": version, "files": sources})
@@ -123,6 +214,15 @@ def create_app(output, release, versions, fixture_directory, name, extra_feature
     build_script = fixture_directory / "build.rs"
     if build_script.is_file():
         shutil.copy2(build_script, output)
+    for notice in notice_files(fixture_directory):
+        shutil.copy2(notice, output)
+    inheritance = workspace.get("workspace", {}).get("package", {})
+    expression, license_file = package_license(fixture["package"], inheritance, fixture_directory,
+                                               workspace_manifest.parent if workspace_manifest else fixture_directory)
+    license_line = f"license = {json.dumps(expression)}\n" if expression else ""
+    if license_file:
+        shutil.copy2(license_file, output / license_file.name)
+        license_line += f"license-file = {json.dumps(license_file.name)}\n"
     requested = set()
 
     def registry_dependencies(entries):
@@ -165,6 +265,7 @@ def create_app(output, release, versions, fixture_directory, name, extra_feature
     (output / "Cargo.toml").write_text(
         f'[package]\nname = "{name}"\nversion = "0.1.0"\n'
         f'edition = "{release["edition"]}"\nrust-version = "{release["rust-version"]}"\n'
+        f'{license_line}'
         'publish = false\n\n[workspace]\n\n[lib]\ncrate-type = ["cdylib", "rlib"]\n'
         + binaries
         + ("\n[features]\n" + feature_declarations if features else "")
@@ -269,6 +370,18 @@ def stage_archives(packages, archives, vendor, sdk):
         package_source = Path(package["manifest_path"]).parent
         files = {path.relative_to(extracted).as_posix(): digest(path)
                  for path in extracted.rglob("*") if path.is_file()}
+        normalized = tomllib.loads((extracted / "Cargo.toml").read_text())["package"]
+        if normalized.get("license") != package.get("license"):
+            raise ValueError(f"{basename}: published license expression differs")
+        if license_file := package.get("license_file"):
+            original = (package_source / license_file).resolve()
+            expected = (original.relative_to(package_source).as_posix()
+                        if original.is_relative_to(package_source) else original.name)
+            if normalized.get("license-file") != expected or files.get(expected) != digest(original):
+                raise ValueError(f"{basename}: published license file differs")
+        for notice in notice_files(package_source):
+            if files.get(notice.name) != digest(notice):
+                raise ValueError(f"{basename}: published notice differs: {notice.name}")
         # Vendored upstream documentation is kept at its original source and
         # may link to files in the upstream workspace.
         if "vendor" in package_source.relative_to(sdk).parts:
@@ -325,12 +438,12 @@ def smoke_authoring(app, sdk, metadata, version):
 
 
 @contextmanager
-def export_tools(output, *, git_root=ROOT):
+def export_tools(output, *, git_root=ROOT, release_tag=None):
     if output.is_relative_to(git_root):
         raise ValueError("use a fresh output directory outside the harness checkout")
     output.mkdir()
     commit = run("git", "rev-parse", "--verify", "HEAD^{commit}", cwd=git_root, capture=True).strip()
-    paths = ("cdk-rsx", FIXTURE_WORKSPACE, POCKETIC_PIN, *release_docs.EXAMPLES,
+    paths = ("cdk-rsx", release_docs.LICENSE_MAP, FIXTURE_WORKSPACE, POCKETIC_PIN, *release_docs.EXAMPLES,
              *(Path("docs") / guide for guide in release_docs.SHARED_GUIDES),
              *(release_docs.POCKETIC_HOST / name for name in HOST_FILES))
     with tempfile.TemporaryDirectory(dir=output) as snapshot:
@@ -343,13 +456,14 @@ def export_tools(output, *, git_root=ROOT):
                     if not (member.isdir() or member.isfile()):
                         raise ValueError(f"release input is not a regular file: {member.name}")
                 bundle.extractall(source, filter="data")
-        yield source, *archive_tools(source, commit, output, git_root)
+        yield source, commit, *archive_tools(source, commit, output, git_root, release_tag)
 
 
-def rehearse(output, pocket_ic, mixed_ashroot=False, orchestration=False, stage_consumers=(), all_packages=False):
+def rehearse(output, pocket_ic, mixed_ashroot=False, orchestration=False, stage_consumers=(), all_packages=False,
+             *, release_tag=None):
     app, vendor = (output / name for name in ("consumer", "vendor"))
     consumers = []
-    with export_tools(output) as (source_root, archive, release, versions):
+    with export_tools(output, release_tag=release_tag) as (source_root, commit, archive, release, versions):
         with tarfile.open(archive, "r:gz") as bundle:
             bundle.extractall(output, filter="data")
         sdk = output / f'cdk-rsx-{release["version"]}'
@@ -428,6 +542,7 @@ def rehearse(output, pocket_ic, mixed_ashroot=False, orchestration=False, stage_
         f'directory = {json.dumps(str(vendor))}\n'
     )
     digest_groups = {
+        "source_commit": commit,
         "bundle": {"file": archive.name, "sha256": digest(archive)},
         "sdk_packages": [{"name": name, "version": version, "sha256": checksum}
                          for (name, version), checksum in sorted(checksums.items())],
@@ -491,6 +606,8 @@ def main():
     parser.add_argument("--output", required=True, type=Path, help="new directory outside the checkout")
     parser.add_argument("--pocket-ic", type=Path, help="qualified local PocketIC binary")
     parser.add_argument("--all-packages", action="store_true", help="verify every SDK workspace crate archive")
+    parser.add_argument("--release-tag", metavar="TAG",
+                        help="require the manifest repository to advertise TAG at the checked-out commit")
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument("--mixed-ashroot", action="store_true", help="rehearse the mixed-engine Ashroot probe")
     modes.add_argument("--orchestration", action="store_true", help="package and build the Chat canister")
@@ -501,7 +618,7 @@ def main():
     if args.bundle_only:
         if args.all_packages:
             parser.error("--bundle-only cannot verify crate archives")
-        with export_tools(args.output.resolve()) as (_, archive, _, _):
+        with export_tools(args.output.resolve(), release_tag=args.release_tag) as (_, _, archive, _, _):
             print(archive)
     else:
         if args.pocket_ic is None and (args.mixed_ashroot or not (
@@ -511,7 +628,7 @@ def main():
         pocket_ic = args.pocket_ic.resolve(strict=True) if args.pocket_ic else None
         consumers = [path.resolve(strict=True) for path in args.stage_consumers or ()]
         rehearse(args.output.resolve(), pocket_ic, args.mixed_ashroot, args.orchestration, consumers,
-                 args.all_packages)
+                 args.all_packages, release_tag=args.release_tag)
 
 
 if __name__ == "__main__":

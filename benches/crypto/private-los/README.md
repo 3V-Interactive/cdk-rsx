@@ -43,7 +43,7 @@ python3 cdk-rsx/tools/build-app.py \
   --manifest-path benches/crypto/Cargo.toml \
   --package cdk-rsx-crypto-private-los-bench --name private-los-bench \
   --features aes-narrow,prg-xof4,prg-query-batch \
-  --out-dir /absolute/fresh/los-run/artifact --debug-artifacts --offline --locked
+  --out-dir /absolute/fresh/los-run/artifact --debug-artifacts --archive-sources --offline --locked
 node benches/crypto/private-los/run.mjs \
   --artifact /absolute/fresh/los-run/artifact \
   --reference /absolute/fresh/los-run/native-reference.json \

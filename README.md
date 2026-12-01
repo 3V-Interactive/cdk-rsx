@@ -45,6 +45,10 @@ crates.
 
 ## Work in this repository
 
+The memory and orchestration packages use the source-available ICP3V license.
+Other packages declare their own terms. See the [license map](LICENSE.md) and
+[contribution guide](CONTRIBUTING.md).
+
 Use an ordinary clone; SDK and harness source share one commit, with no
 submodules. Follow [building](docs/building.md) for the pinned compiler and
 canonical artifacts, and [testing](docs/testing.md) to select a crate, suite or
