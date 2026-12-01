@@ -38,6 +38,8 @@ bash /path/to/cdk-rsx/tools/wasm-retain/setup.sh
 source /path/to/cdk-rsx/tools/env.sh
 cargo fetch --manifest-path /path/to/app/Cargo.toml --locked
 cargo fetch --manifest-path /path/to/cdk-rsx/Cargo.toml --locked
+cargo fetch --manifest-path /path/to/app/Cargo.toml --locked \
+  --target wasm64-unknown-unknown -Zbuild-std=std,panic_abort
 python3 /path/to/cdk-rsx/tools/build-app.py \
   --manifest-path /path/to/app/Cargo.toml \
   --out-dir /path/to/app/artifacts --offline --locked
@@ -74,7 +76,8 @@ lifecycle; select each complete record's engine in its Memory declaration.
 Canisters default to wasm64. Select memory32 explicitly with
 `--wasm-target wasm32-unknown-unknown`; native descriptors and the Wasm tool
 still build for the host. The prepared module's profile must match the requested
-target. See [target memory profiles](runtime-memory.md#target-memory-profiles)
+target. Use the same target when fetching the standard library dependencies.
+See [target memory profiles](runtime-memory.md#target-memory-profiles)
 for limits and retained-image separation.
 
 The builder resolves full locked offline metadata, uses checksum/content freshness,

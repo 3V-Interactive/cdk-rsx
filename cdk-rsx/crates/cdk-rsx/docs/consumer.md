@@ -27,6 +27,7 @@ source "$sdk/tools/env.sh"
 cargo generate-lockfile
 cargo fetch --locked
 cargo fetch --manifest-path "$sdk/Cargo.toml" --locked
+cargo fetch --locked --target wasm64-unknown-unknown -Zbuild-std=std,panic_abort
 python3 "$sdk/tools/build-app.py" \
   --manifest-path "$PWD/Cargo.toml" --out-dir "$run/artifacts" \
   --name "$example" --offline --locked >"$run/build.log" 2>&1
