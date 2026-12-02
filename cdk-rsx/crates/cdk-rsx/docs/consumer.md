@@ -9,7 +9,7 @@ To reproduce a v0.1.0 build, use that release's exact tools and instructions.
 
 ## Agent quickstart
 
-Share the SDK release link with your coding agent and give it this task:
+Share the SDK release link with your coding agent and give it this task.
 
 > Set up CDK RSX from this release. Create `counter-app`, install the matching
 > skills for this agent, and build the counter locally.
@@ -25,8 +25,8 @@ and download `SHA256SUMS` and the executable for your host. Choose
 `cdk-rsx-linux-x86_64`, `cdk-rsx-linux-arm64`, `cdk-rsx-macos-x86_64`, or
 `cdk-rsx-macos-arm64`. On Apple Silicon, choose the macOS ARM64 executable.
 Check the executable's SHA-256 against its entry in `SHA256SUMS`, then install
-it on your `PATH` as `cdk-rsx`. For example, from the download directory on
-Apple Silicon:
+it on your `PATH` as `cdk-rsx`. On Apple Silicon, run these commands from the
+download directory.
 
 ```sh
 asset=cdk-rsx-macos-arm64

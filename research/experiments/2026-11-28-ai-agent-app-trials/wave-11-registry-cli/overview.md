@@ -71,6 +71,30 @@ generated evidence live in ignored `playground/` folders.
   controls for a compiler reduction.
   [Store workarounds](../../../../cdk-rsx/crates/cdk-rsx-store/docs/authoring.md#work-around-pinned-reflection-compiler-failures)
 
+## Native CLI onboarding follow-up
+
+`cdk-rsx new PATH --agent codex` or `--agent claude` now creates the Rust
+starter and installs the skills selected from its Cargo graph. A cold
+crates.io counter run built, verified its artifacts, and passed populated KEEP
+on local PocketIC. Claude setup selected the Takt skill for the permit
+starter. A forced offline cache miss left the new source available for
+`skills sync` to retry.
+
+The release matrix stages the same installed CLI executable that ran the
+examples on each host. A local Linux release-format check verified the
+executable's checksum, created the Rechain starter and its Claude skill, and
+opened the 0.1.1 guide from the resolved crate. The matching draft release
+receives the native executables and their checksums and notices.
+[Agent quickstart](../../../../cdk-rsx/crates/cdk-rsx/docs/consumer.md#agent-quickstart) ·
+[Native CLI release workflow](../../../../docs/building.md#attach-the-tested-native-cli-to-a-release)
+
+The Linux x86-64 package replay at `13de4cc33dcb865cc37581c963ec6c44796a6e61`
+used `new --agent` for all four starters and passed all installed scenarios.
+Its release-input receipt SHA-256 was
+`be2fc42105aee3e22b51c8e3df9d1db28803dbc67007e96fdee116697d761e52`.
+The tested executable SHA-256 was
+`0a44e55ded2873c948fc8c056c3e620bc1066002532a41e82deabf6c01523094`.
+
 ## Release checklist
 
 - [x] Publish the first SDK crates and verify the hosted Quickstart.
@@ -86,12 +110,14 @@ generated evidence live in ignored `playground/` folders.
   staged archives and the app commands ran without Python on `PATH`.
   [Package rehearsal](../../../../docs/building.md#rehearse-the-cargo-installed-examples)
 - [ ] Confirm the final release commit and run the [packaged-example matrix](../../../../.github/workflows/tools-quickstart.yml)
-  on Linux x86-64, Linux ARM64 and both macOS hosts. Check the versioned source
+  on Linux x86-64, Linux ARM64 and both macOS hosts. Attach the tested native
+  CLI executables to the version's draft release. Check the versioned source
   links and the installed skill and example files in the exact release archives.
-- [ ] Publish the new versions in dependency order, then install the CLI
-  from crates.io with a fresh Cargo home. Check `new`, `build`, `docs`, skill
-  sync and a local populated KEEP before switching the SDK site's Quickstart.
-  [Consumer guide](../../../../cdk-rsx/crates/cdk-rsx/docs/consumer.md)
+- [ ] Publish the new crates in dependency order. From a fresh Cargo home,
+  use the downloaded CLI to check `new --agent`, `build`, `docs`, and a local
+  populated KEEP. Publish the release and switch the SDK site's Quickstart.
+  [Release workflow](../../../../docs/building.md#attach-the-tested-native-cli-to-a-release) ·
+  [Agent quickstart](../../../../cdk-rsx/crates/cdk-rsx/docs/consumer.md#agent-quickstart)
 - [ ] Qualify the exact old and new artifacts before claiming that production
   canisters built with the v0.1.0 tools support KEEP into the new CLI release.
   Same-SDK application trials do not establish that cross-release boundary.

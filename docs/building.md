@@ -1,8 +1,8 @@
 # Build an application
 
 For an app using published SDK crates, follow the
-[Cargo CLI guide](../cdk-rsx/crates/cdk-rsx/docs/consumer.md). The commands
-below cover SDK checkout builds and tools-bundle rehearsals.
+[Cargo CLI guide](../cdk-rsx/crates/cdk-rsx/docs/consumer.md). This guide
+covers SDK checkout builds and release checks.
 
 ## Build Quickstart from a fresh clone
 
@@ -258,9 +258,11 @@ checksums are in `release-inputs.json`.
 
 ## Attach the tested native CLI to a release
 
-Push the final version tag and create its GitHub draft release. Link the
+Put the workflow on the default branch, then push the final version tag and
+create its GitHub draft release. Link the
 [agent quickstart](../cdk-rsx/crates/cdk-rsx/docs/consumer.md#agent-quickstart)
 at that tag from the release notes. Dispatch the package checks for the tag.
+[GitHub workflow dispatch](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#workflow_dispatch)
 
 ```sh
 gh workflow run tools-quickstart.yml --ref "$release_tag" -f attach_cli=true
@@ -277,8 +279,8 @@ the versioned release. [Consumer install and setup](../cdk-rsx/crates/cdk-rsx/do
 
 ## Rehearse the Quickstart release
 
-The release rehearsal packages the registry dependencies Quickstart uses and
-exports a matching SDK tools bundle. It creates an app outside the checkout,
+For a tools-bundle release, this rehearsal packages the registry dependencies
+Quickstart uses and exports a matching bundle. It creates an app outside the checkout,
 checks that its lockfile selects the exact staged archives, and uses the
 bundle to build, install and call the app with the generated client. This uses
 a local Cargo source replacement and the supplied PocketIC executable. The
