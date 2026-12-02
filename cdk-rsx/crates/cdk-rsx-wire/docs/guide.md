@@ -198,7 +198,7 @@ peer execution, not a clean rejection authorizing a replacement effect.
 Raw calls preserve exact supplied bytes, including required management messages.
 
 The root declaration's native `wire_interface()` generates `.wire.json`.
-Canonical `build-app.py` links its generated descriptor symbol independently of
+`cdk-rsx build` links its generated descriptor symbol independently of
 the enclosing module's name or visibility, embeds it in `icp:public cdk-rsx:wire`,
 validates methods/modes against exports, and publishes `.wire.ts` plus
 application-named runtime files. The `.wire.runtime.mts` file is the SDK semantic
@@ -208,6 +208,10 @@ bindings import. No `.did` is generated
 for our canisters. Tools that need the generic Wire codec without an application
 descriptor can use the [Wasm tool's runtime exporter](../../cdk-rsx-wasm/README.md).
 TypeScript uses the same native-only schema.
+
+For a TypeScript frontend, keep the generated `.wire.ts` with both `.mts`
+sources and both `.mjs` runtime modules. TypeScript resolves the `.mjs` imports
+to the matching `.mts` sources for type checking.
 
 The SDK adapter projects Principal, Nat and Int semantic values into upstream
 schemas and composes request/response payload codecs as
